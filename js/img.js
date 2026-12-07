@@ -1,0 +1,1 @@
+this.SQ_IMG={};
