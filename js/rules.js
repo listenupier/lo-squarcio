@@ -1,0 +1,394 @@
+/* Lo Squarcio — motore di regole. Gira solo sul telefono del master (fonte di verità). */
+(function(root){
+const D=typeof module!=='undefined'?require('./data.js'):root.SQ_DATA;
+const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA}=D;
+const SQ={D,rng:Math.random};
+const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
+const tira=([n,f,b=0])=>{let t=b;for(let i=0;i<n;i++)t+=d(f);return t};
+const pick=a=>a[Math.floor(SQ.rng()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=([n,f,b=0])=>n?`${n}d${f}${b?'+'+b:''}`:'0';
+SQ.fmt=fmt;
+
+/* ---------- personaggi ---------- */
+SQ.lvl=p=>Math.min(10,1+Math.floor((p.xp||0)/100));
+SQ.stat=(p,s)=>(RAZZE[p.razza]?.[s]||0)+(GILDE[p.gilda]?.[s]||0)+Math.floor((SQ.lvl(p)-1)/3);
+SQ.hpMax=p=>12+(RAZZE[p.razza]?.hp||0)+(GILDE[p.gilda]?.hp||0)+4*(SQ.lvl(p)-1);
+SQ.passiva=(p,k)=>(p.zaino||[]).reduce((t,i)=>t+((OGGETTI[i]?.tipo==='reliquia'&&OGGETTI[i].fx?.[k])||0),0);
+SQ.dif=p=>10+Math.floor(SQ.stat(p,'AGI')/2)+(OGGETTI[p.armatura]?.dif||0);
+SQ.abilita=p=>(GILDE[p.gilda]?.ab||[]).filter(a=>a.lv<=SQ.lvl(p));
+SQ.eco=e=>e>=10?["Smarrito",0]:e>=7?["Visioni",-2]:e>=4?["Sussurri",-1]:["Lucido",0];
+SQ.fama=f=>{let r=0;FAMA.forEach((x,i)=>{if(f>=x.min)r=i});return r};
+SQ.nuovoPg=({id,owner,nome,razza,gilda,ritratto})=>{
+ const g=GILDE[gilda]?gilda:'lanterna',r=RAZZE[razza]?razza:'umano',k=GILDE[g].kit;
+ const p={id,owner,nome:String(nome||'Senza nome').slice(0,30),razza:r,gilda:g,ritratto:ritratto?1:0,xp:0,eco:0,cicatrice:0,lumite:20,
+  arma:k.find(i=>OGGETTI[i].tipo==='arma'),armatura:k.find(i=>OGGETTI[i].tipo==='armatura'),zaino:k.filter(i=>!['arma','armatura'].includes(OGGETTI[i].tipo)),stato:'ok'};
+ p.hp=SQ.hpMax(p);return p;
+};
+function pulisciPg(pg,dev){
+ if(!pg||typeof pg.id!=='string'||!pg.id)return null;
+ const p=SQ.nuovoPg({id:pg.id.slice(0,20),owner:dev,nome:pg.nome,razza:pg.razza,gilda:pg.gilda,ritratto:pg.ritratto});
+ p.xp=clamp(+pg.xp||0,0,2000);p.lumite=clamp(+pg.lumite||0,0,99999);p.cicatrice=clamp(+pg.cicatrice||0,0,9);p.eco=clamp(+pg.eco||0,p.cicatrice,9);
+ if(OGGETTI[pg.arma]?.tipo==='arma')p.arma=pg.arma;if(OGGETTI[pg.armatura]?.tipo==='armatura')p.armatura=pg.armatura;
+ if(Array.isArray(pg.zaino))p.zaino=pg.zaino.filter(i=>OGGETTI[i]).slice(0,30);
+ p.hp=clamp(+pg.hp||1,1,SQ.hpMax(p));if(pg.stato==='morto')return null;return p;
+}
+
+/* ---------- campagna ---------- */
+SQ.nuovaCampagna=nome=>({v:2,nome:String(nome||'Campagna').slice(0,40),t:Date.now(),fama:0,stratoMax:-1,fatte:{},missione:'',pgs:{},membri:[],
+ fase:'citta',strato:0,mappa:null,stanza:null,combat:null,capo:0,accampati:false,smarriti:[],uid:1,log:[],flash:null,giorno:1});
+const log=(S,txt,tipo='',chi='')=>{S.log.unshift({t:Date.now(),txt,tipo,chi});if(S.log.length>120)S.log.length=120};
+const flash=(S,f)=>{S.flash={t:Date.now()+Math.random(),...f}};
+SQ.log=log;
+const attivi=S=>S.membri.map(id=>S.pgs[id]).filter(p=>p&&p.stato==='ok');
+const nonMorti=S=>S.membri.map(id=>S.pgs[id]).filter(p=>p&&p.stato!=='morto');
+SQ.attivi=attivi;
+SQ.capo=S=>{const a=attivi(S);return a.length?a[S.capo%a.length]:null};
+SQ.puoScendere=(S,s)=>s===0||(S.stratoMax>=s-1&&(!STRATI[s].req||!!S.fatte[STRATI[s].req]));
+SQ.disponibile=(S,m)=>!S.fatte[m.id]&&m.req.every(r=>S.fatte[r]);
+SQ.prezzo=(i,mercante)=>Math.ceil((OGGETTI[i].prezzo||0)*(mercante?1.25:1));
+SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&OGGETTI[i].rar<=SQ.fama(S.fama));
+
+function eco(S,p,n){
+ if(!p||p.stato==='morto')return;
+ p.eco=clamp((p.eco||0)+n,p.cicatrice||0,10);
+ if(p.eco>=10){
+  p.stato='morto';p.hp=0;S.membri=S.membri.filter(x=>x!==p.id);
+  S.smarriti.push({id:'smarrito_'+p.id,nome:p.nome,s:S.strato,lvl:SQ.lvl(p),lumite:p.lumite});
+  log(S,`L'Eco lo sommerge. ${p.nome} non c'è più: ora vaga nello Squarcio come Smarrito.`,'morte',p.nome);
+  flash(S,{k:'morte',tit:p.nome+' è Smarrito',sub:"L'Eco ha vinto. Il personaggio è perso per sempre."});
+  togliDaOrdine(S,p.id);
+ }
+}
+function togliDaOrdine(S,id){const C=S.combat;if(!C)return false;const i=C.ordine.indexOf(id);if(i<0)return false;C.ordine.splice(i,1);const cur=i===C.idx;if(i<=C.idx)C.idx--;return cur}
+function ferisci(S,p,n){
+ if(!p||p.stato!=='ok')return;
+ p.hp=clamp(p.hp-n,0,SQ.hpMax(p));
+ if(p.hp===0){p.stato='terra';log(S,'è a terra!','fail',p.nome)}
+}
+function cura(p,n){if(p.stato==='ok'||p.stato==='terra'){p.hp=clamp(p.hp+n,0,SQ.hpMax(p));if(p.stato==='terra'&&p.hp>0)p.stato='ok'}}
+function daiXp(S,p,n){if(!p||p.stato==='morto')return;const l=SQ.lvl(p);p.xp+=Math.round(n*(p.razza==='umano'?1.1:1));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
+function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
+function oggettoCasuale(s,bonus=0){
+ const max=clamp(Math.floor(s*0.7)+bonus,0,3);
+ const pool=Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&OGGETTI[i].rar<=max&&OGGETTI[i].rar>=Math.max(0,max-1));
+ return pick(pool);
+}
+function recupero(S,p){
+ const tieni=(p.zaino||[]).filter(i=>OGGETTI[i].tipo==='chiave'||i==='maschera_tessitore');
+ const persi=(p.zaino||[]).length-tieni.length;
+ p.zaino=tieni;p.stato='recuperato';p.hp=1;p.cicatrice=Math.min(9,(p.cicatrice||0)+1);p.eco=Math.max(p.eco,p.cicatrice);
+ log(S,`viene recuperato dall'Ordine della Corda e riportato in città. Perde lo zaino (${persi} oggetti) e porta una nuova cicatrice d'Eco.`,'fail',p.nome);
+}
+
+/* ---------- mappa ---------- */
+SQ.generaMappa=(s,missione)=>{
+ const R=6,nodi=[],righe=[];let id=0;
+ for(let r=0;r<R;r++){const n=r===0||r===R-1?1:(d(2)+1);righe.push([]);for(let c=0;c<n;c++){const x=(c+1)/(n+1);const nd={id:id++,r,c,x,y:r/(R-1),tipo:'mostro',link:[],visto:false,fatto:false};nodi.push(nd);righe[r].push(nd)}}
+ for(let r=0;r<R-1;r++){const A=righe[r],B=righe[r+1];const k=(i,a,b)=>b===1?0:Math.round(i*(b-1)/Math.max(1,a-1));
+  B.forEach((nb,j)=>{const a=A[A.length===1?0:k(j,B.length,A.length)];if(!a.link.includes(nb.id))a.link.push(nb.id)});
+  A.forEach((na,i)=>{const b=B[B.length===1?0:k(i,A.length,B.length)];if(!na.link.includes(b.id))na.link.push(b.id);
+   if(B.length>1&&SQ.rng()<0.35){const j=clamp(B.indexOf(b)+(SQ.rng()<.5?-1:1),0,B.length-1);if(!na.link.includes(B[j].id))na.link.push(B[j].id)}});
+ }
+ const pesi=[['mostro',38],['evento',24],['reperto',11],['trappola',12],['riposo',6],['mercante',4],['elite',5]];
+ const tot=pesi.reduce((t,x)=>t+x[1],0);
+ nodi.forEach(n=>{if(n.r===0){n.tipo='ingresso';n.visto=n.fatto=true;return}if(n.r===R-1){n.tipo='fondo';return}
+  let x=SQ.rng()*tot;for(const[t,w]of pesi){if((x-=w)<0){n.tipo=t;break}}if(n.tipo==='elite'&&n.r<2)n.tipo='mostro'});
+ const tarde=nodi.filter(n=>n.r>=3&&n.r<R-1);
+ if(!tarde.some(n=>n.tipo==='riposo'))pick(tarde).tipo='riposo';
+ if(missione){const cand=tarde.filter(n=>n.tipo!=='riposo');(cand.length?pick(cand):pick(tarde)).tipo='missione'}
+ return {nodi,pos:0};
+};
+SQ.raggiungibili=S=>{if(!S.mappa)return[];const n=S.mappa.nodi[S.mappa.pos];return n?n.link:[]};
+
+/* ---------- mostri ---------- */
+function creaNemico(S,id,mod){
+ let m;
+ if(id.startsWith('smarrito_')){const x=S.smarriti.find(z=>z.id===id);if(!x)return null;
+  m={n:'Smarrito: '+x.nome,vita:20+x.lvl*6+x.s*6,atk:3+x.lvl+x.s,dif:12+Math.floor(x.lvl/2)+x.s,danno:[2,6,x.s],eco:2,t:'Era uno di voi.'};}
+ else m=MOSTRI[id];
+ if(!m)return null;
+ const alfa=mod==='alfa';
+ const vita=Math.round(m.vita*(alfa?1.6:1));
+ return {uid:'n'+(S.uid++),id,n:m.n+(alfa?' alfa':''),hp:vita,max:vita,atk:m.atk+(alfa?1:0),dif:m.dif,danno:m.danno,eco:m.eco||0,abil:m.abil||'',elite:!!(m.elite||alfa),stordito:false};
+}
+function pescaMostri(S,tipo){
+ const s=S.strato,pool=Object.keys(MOSTRI).filter(k=>MOSTRI[k].s===s&&!MOSTRI[k].elite);
+ const party=attivi(S).length||1;
+ if(tipo==='fondo'){const g=Object.keys(MOSTRI).find(k=>MOSTRI[k].s===s&&MOSTRI[k].elite);const l=[g];if(party>=3)l.push(pick(pool));return l.map(x=>[x])}
+ if(tipo==='elite')return [[pick(pool),'alfa']].concat(party>=3?[[pick(pool)]]:[]);
+ const sm=S.smarriti.filter(x=>x.s===s);
+ if(sm.length&&SQ.rng()<0.35)return [[pick(sm).id]];
+ const n=clamp(1+Math.floor((party-1)/2)+(SQ.rng()<0.3?1:0),1,3);
+ return Array.from({length:n},()=>[pick(pool)]);
+}
+function iniziaCombattimento(S,lista,origine){
+ const nemici=lista.map(([id,mod])=>creaNemico(S,id,mod)).filter(Boolean);
+ S.combat={nemici,ordine:attivi(S).map(p=>p.id),idx:0,round:1,guardia:{},fiuto:0,veleno:{},origine:origine||'mostro'};
+ S.fase='combattimento';
+ log(S,`Combattimento! ${nemici.map(n=>n.n).join(', ')}.`,'mst','');
+ flash(S,{k:'carta',tit:nemici.map(n=>n.n).join(' · '),sub:nemici.length>1?`${nemici.length} nemici`:MOSTRI[nemici[0].id]?.t||'',img:{mostro:nemici[0].id},tipo:origine});
+ if(!S.combat.ordine.length)sconfitta(S);
+}
+const vivi=S=>S.combat.nemici.filter(n=>n.hp>0);
+SQ.diTurno=S=>S.combat?S.combat.ordine[S.combat.idx]:null;
+
+function avanzaTurno(S){
+ const C=S.combat;if(!C)return;
+ if(!vivi(S).length)return vittoria(S);
+ for(let g=0;g<60;g++){
+  C.idx++;
+  if(C.idx>=C.ordine.length){turnoMostri(S);if(!S.combat)return;C.round++;C.guardia={};C.idx=0;
+   C.ordine=C.ordine.filter(id=>S.pgs[id]&&S.pgs[id].stato!=='morto'&&S.membri.includes(id));
+   attivi(S).forEach(p=>{if(!C.ordine.includes(p.id))C.ordine.push(p.id)});}
+  if(!attivi(S).length)return sconfitta(S);
+  if(!vivi(S).length)return vittoria(S);
+  const p=S.pgs[C.ordine[C.idx]];if(p&&p.stato==='ok')return;
+ }
+ sconfitta(S);
+}
+function turnoMostri(S){
+ const C=S.combat;
+ for(const m of vivi(S)){
+  if(m.stordito){m.stordito=false;log(S,'è stordito e non attacca.','',m.n);continue}
+  if(m.abil==='rigenera'&&m.hp<m.max){m.hp=Math.min(m.max,m.hp+4);log(S,'si rigenera (+4).','',m.n)}
+  const bersagli=attivi(S);if(!bersagli.length)break;
+  const colpi=m.abil==='doppio'?2:1;
+  for(let k=0;k<colpi;k++){
+   const lista=m.abil==='area'?attivi(S):[SQ.rng()<0.5?attivi(S).sort((a,b)=>a.hp/SQ.hpMax(a)-b.hp/SQ.hpMax(b))[0]:pick(attivi(S))].filter(Boolean);
+   for(const p of lista){
+    const n=d(20),tot=n+m.atk-SQ.passiva(p,'protezione'),dif=SQ.dif(p)+(C.guardia[p.id]||0);
+    if(n===20||(n!==1&&tot>=dif)){
+     let dn=tira(m.danno)*(n===20?2:1);if(m.abil==='area')dn=Math.ceil(dn/2);if(m.abil==='veleno')dn+=d(4);
+     ferisci(S,p,dn);
+     log(S,`colpisce ${p.nome}${n===20?' con un CRITICO':''}: ${dn} danni (${p.hp}/${SQ.hpMax(p)}).`,'fail',m.n);
+     if(m.abil==='ruba'&&p.lumite>0){const r=Math.min(p.lumite,d(6)*2);p.lumite-=r;log(S,`ruba ${r} lumite a ${p.nome}.`,'fail',m.n)}
+     if(m.eco&&(m.elite||n>=17))eco(S,p,m.eco);
+    }else log(S,`attacca ${p.nome} ma manca (${tot} contro ${dif}).`,'',m.n);
+   }
+  }
+ }
+}
+function vittoria(S){
+ const C=S.combat,s=S.strato,cand=nonMorti(S).filter(p=>p.stato!=='recuperato');
+ let xp=0,lum=0,ogg=C.fiuto;
+ C.nemici.forEach(n=>{const sm=n.id.startsWith('smarrito_');xp+=(n.elite?40:12)*(s+1);lum+=(n.elite?3:1)*d(6)*(s+1)*2;if(n.elite||sm||SQ.rng()<0.3)ogg++;
+  if(sm){const x=S.smarriti.find(z=>z.id===n.id);if(x){lum+=x.lumite||0;S.smarriti=S.smarriti.filter(z=>z!==x)}}});
+ const quota=Math.ceil(lum/Math.max(1,cand.length));
+ cand.forEach(p=>{daiXp(S,p,xp);lumite(p,quota)});
+ const trovati=[];for(let i=0;i<ogg;i++){const it=oggettoCasuale(s,C.nemici.some(n=>n.elite)?1:0);const p=pick(cand.filter(x=>x.stato==='ok'))||cand[0];if(p&&it){p.zaino.push(it);trovati.push(`${OGGETTI[it].n} (${p.nome})`)}}
+ log(S,`Vittoria! +${xp} XP a testa, ${quota} lumite a testa.${trovati.length?' Bottino: '+trovati.join(', ')+'.':''}`,'crit','');
+ nonMorti(S).filter(p=>p.stato==='terra').forEach(p=>recupero(S,p));
+ const origine=C.origine;S.combat=null;
+ let extra='';
+ if(origine==='fondo'){S.stratoMax=Math.max(S.stratoMax,s);S.fama+=1;extra=' Il guardiano è caduto: la via verso il basso è aperta.';
+  const m=MISSIONI.find(x=>x.tipo==='elite'&&x.s===s&&SQ.disponibile(S,x));if(m)completaMissione(S,m,SQ.capo(S)||cand[0]);}
+ if(origine==='elite')S.fama+=1;
+ S.fase=S.stanza?'stanza':'mappa';if(S.stanza)S.stanza.risolta=true;
+ flash(S,{k:'vittoria',tit:'Vittoria',sub:`+${xp} XP · ${quota} lumite a testa${trovati.length?' · '+trovati.length+' oggetti':''}${extra}`});
+}
+function sconfitta(S){
+ nonMorti(S).forEach(p=>recupero(S,p));
+ S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;
+ log(S,"La compagnia è caduta. L'Ordine della Corda vi riporta in superficie, uno per uno.",'morte','');
+ flash(S,{k:'sconfitta',tit:'Sconfitta',sub:"Vi risvegliate al tempio di Orlo. Gli zaini sono rimasti laggiù."});
+}
+function completaMissione(S,m,p){
+ S.fatte[m.id]={chi:p?p.nome:'la compagnia',t:Date.now()};if(S.missione===m.id)S.missione='';
+ S.fama+=m.premio.fama;const cand=nonMorti(S).filter(x=>x.stato!=='recuperato');cand.forEach(x=>{lumite(x,Math.ceil(m.premio.lumite/cand.length));daiXp(S,x,60)});
+ if(p)p.zaino.push(m.ogg);
+ log(S,`★ Missione «${m.n}» completata! ${OGGETTI[m.ogg].n} trovato. +${m.premio.fama} fama, ${m.premio.lumite} lumite divisa.`,'crit',p?p.nome:'');
+ flash(S,{k:'missione',tit:'Missione compiuta',sub:`${m.n} · ${OGGETTI[m.ogg].n}`,img:{oggetto:m.ogg}});
+}
+
+/* ---------- stanze ---------- */
+function entraStanza(S,nodo){
+ nodo.visto=true;S.mappa.pos=nodo.id;S.capo=(S.capo+1)%Math.max(1,attivi(S).length);
+ const capo=SQ.capo(S),s=S.strato;
+ S.stanza={tipo:nodo.tipo,nodo:nodo.id,risolta:false};
+ const T=nodo.tipo;
+ if(T==='mostro'||T==='elite'||T==='fondo'){nodo.fatto=true;S.stanza.risolta=false;return iniziaCombattimento(S,pescaMostri(S,T),T)}
+ S.fase='stanza';nodo.fatto=true;
+ if(T==='reperto'){
+  const it=oggettoCasuale(s,SQ.rng()<0.25?1:0),lum=d(6)*(s+1)*3;
+  if(capo){capo.zaino.push(it)}attivi(S).forEach(p=>lumite(p,Math.ceil(lum/attivi(S).length)));
+  S.stanza.oggetto=it;S.stanza.risolta=true;
+  log(S,`Reperto! ${OGGETTI[it].n} va a ${capo?capo.nome:'nessuno'}, ${lum} lumite divisa.`,'crit','');
+  flash(S,{k:'carta',tit:OGGETTI[it].n,sub:`Reperto · a ${capo?capo.nome:'—'} · +${lum} lumite`,img:{oggetto:it},tipo:'reperto'});
+ }
+ else if(T==='trappola'){
+  const tr=pick(TRAPPOLE);S.stanza.trappola=tr.id;S.stanza.esiti=[];
+  attivi(S).forEach(p=>{const b=SQ.stat(p,tr.stat)+SQ.passiva(p,'trappole')+(p.razza==='falenide'?2:0)+(tr.stat==='MEN'?SQ.eco(p.eco)[1]:0);const n=d(20),ok=n!==1&&(n===20||n+b>=tr.cd);
+   let dn=0;if(!ok){dn=tira(tr.danno);ferisci(S,p,dn);if(tr.eco)eco(S,p,tr.eco)}
+   S.stanza.esiti.push({chi:p.nome,n,tot:n+b,ok,dn,eco:ok?0:tr.eco});
+   log(S,`${tr.n}: ${n}+${b}=${n+b} contro ${tr.cd} → ${ok?'evitata':'colpito, '+dn+' danni'+(tr.eco?' e +'+tr.eco+' Eco':'')}.`,ok?'':'fail',p.nome)});
+  S.stanza.risolta=true;
+  flash(S,{k:'carta',tit:tr.n,sub:tr.t,tipo:'trappola'});
+  if(!attivi(S).length)sconfitta(S);
+ }
+ else if(T==='evento'){const ev=pick(EVENTI);S.stanza.evento=ev.id;flash(S,{k:'carta',tit:ev.n,sub:ev.t,tipo:'evento'});log(S,`Evento: ${ev.n}. Decide ${capo?capo.nome:'il master'}.`,'mst','')}
+ else if(T==='riposo'){flash(S,{k:'carta',tit:'Riposo',sub:'Un anfratto asciutto, lontano dai rumori.',tipo:'riposo'});log(S,'Un luogo sicuro per riposare.','mst','')}
+ else if(T==='mercante'){const pool=Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&OGGETTI[i].rar<=clamp(Math.floor(s*0.7)+1,0,3));S.stanza.merce=[pick(pool),pick(pool),pick(pool)].filter((x,i,a)=>a.indexOf(x)===i);
+  flash(S,{k:'carta',tit:'Mercante errante',sub:'Non parla. Indica la merce e alza le dita.',tipo:'mercante'});log(S,'Un mercante errante. Prezzi alti, ma siete lontani dalla città.','mst','')}
+ else if(T==='missione'){const m=MISSIONI.find(x=>x.id===S.missione);S.stanza.missione=m?.id;flash(S,{k:'carta',tit:m?m.n:'Missione',sub:m?m.t:'',tipo:'missione',img:m?{oggetto:m.ogg}:null});log(S,`Il luogo della missione: ${m?.n}.`,'mst','')}
+}
+function effetti(S,eff,p){
+ const tgt=eff.tutti?attivi(S):[p].filter(Boolean);const out=[];
+ tgt.forEach(x=>{
+  if(eff.hp){if(eff.hp>0)cura(x,eff.hp);else ferisci(S,x,-eff.hp)}
+  if(eff.eco)eco(S,x,eff.eco);
+  if(eff.lumite)lumite(x,eff.lumite);
+  if(eff.xp)daiXp(S,x,eff.xp);
+ });
+ if(eff.hp)out.push((eff.hp>0?'+':'')+eff.hp+' vita');if(eff.eco)out.push((eff.eco>0?'+':'')+eff.eco+' Eco');if(eff.lumite)out.push((eff.lumite>0?'+':'')+eff.lumite+' lumite');if(eff.xp)out.push('+'+eff.xp+' XP');
+ if(eff.tutti&&out.length)out[out.length-1]+=' a tutti';
+ if(eff.oggetto&&p){const it=eff.oggetto==='caso'?oggettoCasuale(S.strato):eff.oggetto==='raro'?oggettoCasuale(S.strato,1):eff.oggetto;p.zaino.push(it);out.push(OGGETTI[it].n)}
+ return out.join(', ');
+}
+
+/* ---------- combattimento: mosse ---------- */
+function attacco(S,p,bersaglio,fx={}){
+ const C=S.combat,arma=OGGETTI[p.arma]||{stat:'FOR',danno:[1,4],tiro:0};
+ const st=fx.stat||arma.stat,mod=SQ.stat(p,st)+(fx.dado?0:(arma.tiro||0))+(fx.tiro||0)+(st==='MEN'?SQ.eco(p.eco)[1]:0);
+ const n=d(20),tot=n+mod,crit=fx.critico||n>=(fx.critDa||20),colpo=fx.sicuro||crit||(n!==1&&tot>=bersaglio.dif);
+ let dn=0;
+ if(colpo){dn=fx.dado?tira(fx.dado)+SQ.stat(p,st):tira(arma.danno)+SQ.stat(p,st);dn+=(fx.danno||0)+SQ.passiva(p,'danno');
+  if(fx.extra)dn+=tira(fx.extra);if(C.veleno[p.id]){dn+=tira(C.veleno[p.id]);delete C.veleno[p.id]}
+  if(crit)dn*=2;dn*=(fx.mult||1);
+  if(bersaglio.abil==='corazza'&&!fx.ignora)dn=Math.max(1,dn-3);
+  if(fx.esecuzione&&bersaglio.hp<=bersaglio.max/2)dn=bersaglio.hp;
+  bersaglio.hp=Math.max(0,bersaglio.hp-dn);}
+ return {n,mod,tot,crit,colpo,dn,dis:n===1};
+}
+function mossa(S,a,p){
+ const C=S.combat,vv=vivi(S);let bers=vv.find(n=>n.uid===a.target)||vv[0];
+ let txt='',fl=null;
+ if(a.m==='attacca'||a.m==='abil'){
+  let fx={},ab=null;
+  if(a.m==='abil'){ab=SQ.abilita(p)[a.ab|0];if(!ab)return 'Abilità non disponibile';fx=ab.fx;eco(S,p,ab.eco);if(p.stato==='morto'){avanzaTurno(S);return null}}
+  const nome=ab?ab.n:'Attacca';
+  if(!fx.tipo||fx.tipo==='colpo'){
+   const tg=fx.area?vv:[bers];const parti=[];let primo=null;
+   for(const t of tg){for(let k=0;k<(fx.doppio?2:1);k++){if(t.hp<=0)break;const r=attacco(S,p,t,fx);primo=primo||r;
+    parti.push(`${t.n}: d20 ${r.n}${r.mod>=0?'+':''}${r.mod}=${r.tot} contro ${t.dif} → ${r.colpo?(r.crit?'CRITICO, ':'')+r.dn+' danni'+(t.hp<=0?', abbattuto!':` (${t.hp}/${t.max})`):'mancato'}`);
+    }}
+   txt=`${nome} → ${parti.join(' · ')}.`;fl={k:'dado',d:primo.n,tot:primo.tot,esito:primo.crit?'CRITICO':primo.dis?'DISASTRO':primo.colpo?'COLPITO':'MANCATO',ok:primo.colpo,chi:p.nome,az:nome};
+  }else if(fx.tipo==='guardia'){attivi(S).forEach(x=>C.guardia[x.id]=(C.guardia[x.id]||0)+fx.dif);txt=`${nome}: +${fx.dif} difesa a tutta la compagnia.`}
+  else if(fx.tipo==='cura'){const tg=fx.tutti?attivi(S):[attivi(S).concat(nonMorti(S).filter(x=>x.stato==='terra')).sort((a,b)=>a.hp/SQ.hpMax(a)-b.hp/SQ.hpMax(b))[0]];
+   const pz=tg.map(x=>{const q=tira(fx.dado)+SQ.stat(p,'MEN');cura(x,q);if(fx.ecoMeno)eco(S,x,-fx.ecoMeno);return `${x.nome} +${q}`});txt=`${nome}: ${pz.join(', ')}.`}
+  else if(fx.tipo==='rialza'){const t=nonMorti(S).find(x=>x.stato==='terra');if(!t){eco(S,p,-ab.eco);return 'Nessun alleato a terra'}t.stato='ok';t.hp=Math.ceil(SQ.hpMax(t)/2);if(!C.ordine.includes(t.id))C.ordine.push(t.id);txt=`${nome}: ${t.nome} si rialza con ${t.hp} vita.`}
+  else if(fx.tipo==='purifica'){attivi(S).forEach(x=>eco(S,x,-fx.eco));txt=`${nome}: −${fx.eco} Eco a tutta la compagnia.`}
+  else if(fx.tipo==='stordisci'){vv.forEach(n=>n.stordito=true);txt=`${nome}: i nemici sono accecati.`}
+  else if(fx.tipo==='fiuto'){C.fiuto++;txt=`${nome}: annusa l'aria. Ci sarà qualcosa da trovare.`}
+  else if(fx.tipo==='fuga'){if(C.origine==='fondo'){eco(S,p,-ab.eco);return 'Dal guardiano non si fugge'}log(S,`${nome}: la compagnia sparisce nel buio.`,'crit',p.nome);return fuga(S,true)}
+ }
+ else if(a.m==='resisti'){const b=SQ.stat(p,'MEN'),n=d(20),ok=n!==1&&(n===20||n+b>=12);if(ok)eco(S,p,-2);txt=`Resiste all'Eco: d20 ${n}+${b}=${n+b} contro 12 → ${ok?'−2 Eco':'i sussurri restano'}.`;fl={k:'dado',d:n,tot:n+b,esito:ok?'RESISTE':'FALLITO',ok,chi:p.nome,az:"Resisti all'Eco"}}
+ else if(a.m==='difendi'){C.guardia[p.id]=(C.guardia[p.id]||0)+4;txt='Si mette in guardia: +4 difesa fino al prossimo round.'}
+ else if(a.m==='fuggi'){const n=d(20),tot=n+SQ.stat(p,'AGI'),cd=STRATI[S.strato].fuga+(C.origine==='fondo'?99:0);
+  if(n!==1&&tot>=cd){log(S,`Fuga! d20 ${n}+${SQ.stat(p,'AGI')}=${tot} contro ${cd}: la compagnia scappa.`,'crit',p.nome);flash(S,{k:'dado',d:n,tot,esito:'FUGA RIUSCITA',ok:true,chi:p.nome,az:'Fuggi'});return fuga(S,false)}
+  txt=`Tenta la fuga: d20 ${n}+${SQ.stat(p,'AGI')}=${tot} contro ${C.origine==='fondo'?'— (dal guardiano non si fugge)':cd}: fallita.`;fl={k:'dado',d:n,tot,esito:'FUGA FALLITA',ok:false,chi:p.nome,az:'Fuggi'}}
+ else if(a.m==='usa'){const e=usaOggetto(S,p,a.item,true);if(typeof e==='string'&&e.startsWith('!'))return e.slice(1);txt=e}
+ else return 'Mossa sconosciuta';
+ log(S,txt,fl&&!fl.ok?'fail':fl?.esito==='CRITICO'?'crit':'',p.nome);
+ if(fl)flash(S,fl);
+ avanzaTurno(S);return null;
+}
+function fuga(S){
+ const C=S.combat;S.combat=null;S.fase='mappa';
+ nonMorti(S).filter(p=>p.stato==='terra').forEach(p=>recupero(S,p));
+ const nodo=S.mappa?.nodi[S.mappa.pos];if(nodo&&C.origine!=='evento'){nodo.fatto=false;}
+ // si torna al nodo da cui si era arrivati
+ if(S.mappa){const prev=S.mappa.nodi.find(n=>n.link.includes(S.mappa.pos)&&n.fatto);if(prev)S.mappa.pos=prev.id}
+ S.stanza=null;return null;
+}
+function usaOggetto(S,p,item,inCombat){
+ const i=p.zaino.indexOf(item),o=OGGETTI[item];
+ if(i<0||!o||o.tipo!=='consumo')return '!Oggetto non utilizzabile';
+ if(o.combat&&!inCombat)return '!Si usa solo in combattimento';
+ const fx=o.fx,parti=[];
+ if(fx.rialza){const t=nonMorti(S).find(x=>x.stato==='terra');if(!t)return '!Nessun alleato a terra';t.stato='ok';t.hp=fx.rialza;if(S.combat&&!S.combat.ordine.includes(t.id))S.combat.ordine.push(t.id);parti.push(`${t.nome} si rialza`)}
+ if(fx.cura){const q=tira(fx.cura);cura(p,q);parti.push(`+${q} vita`)}
+ if(fx.eco){eco(S,p,-fx.eco);parti.push(`−${fx.eco} Eco`)}
+ if(fx.bomba&&S.combat){vivi(S).forEach(n=>{const q=tira(fx.bomba);n.hp=Math.max(0,n.hp-q);parti.push(`${n.n} −${q}`)})}
+ if(fx.veleno&&S.combat){S.combat.veleno[p.id]=fx.veleno;parti.push('lama avvelenata')}
+ p.zaino.splice(i,1);
+ return `Usa ${o.n}: ${parti.join(', ')}.`;
+}
+
+/* ---------- applica: unico punto d'ingresso ---------- */
+SQ.applica=(S,a,ctx)=>{
+ if(!a||typeof a.type!=='string')return 'Azione non valida';
+ const M=!!ctx.master,p=a.pid?S.pgs[a.pid]:null;
+ const mio=p&&(p.owner===ctx.dev||M);
+ const err=(()=>{switch(a.type){
+ case 'unisci':{const pg=pulisciPg(a.pg,ctx.dev);if(!pg)return 'Personaggio non valido';
+  const ex=S.pgs[pg.id];if(ex&&ex.owner!==ctx.dev)return 'Personaggio di un altro giocatore';if(ex?.stato==='morto')return 'Questo personaggio è Smarrito';
+  if(!ex)S.pgs[pg.id]=pg;if(!S.membri.includes(pg.id)){S.membri.push(pg.id);log(S,'si unisce alla compagnia.','',S.pgs[pg.id].nome)}
+  if(S.combat&&!S.combat.ordine.includes(pg.id)&&S.pgs[pg.id].stato==='ok')S.combat.ordine.push(pg.id);return}
+ case 'lascia':{if(!mio)return 'Non tuo';S.membri=S.membri.filter(x=>x!==a.pid);log(S,'lascia la compagnia.','',p.nome);if(S.combat&&togliDaOrdine(S,a.pid))avanzaTurno(S);else if(S.combat&&!attivi(S).length)sconfitta(S);return}
+ case 'compra':{if(!mio)return 'Non tuo';const o=OGGETTI[a.item];const merc=S.fase==='stanza'&&S.stanza?.tipo==='mercante';
+  if(!o||!o.prezzo)return 'Non in vendita';if(S.fase!=='citta'&&!merc)return 'Il negozio è in città';
+  if(merc&&!S.stanza.merce.includes(a.item))return 'Il mercante non ce l\'ha';if(!merc&&!SQ.negozio(S).includes(a.item))return 'Serve più fama';
+  const pr=SQ.prezzo(a.item,merc);if(p.lumite<pr)return 'Lumite insufficiente';p.lumite-=pr;p.zaino.push(a.item);log(S,`compra ${o.n} per ${pr} lumite.`,'',p.nome);return}
+ case 'vendi':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Si vende in città';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!o.prezzo)return 'Non vendibile';p.zaino.splice(i,1);const v=Math.floor(o.prezzo/2);p.lumite+=v;log(S,`vende ${o.n} per ${v} lumite.`,'',p.nome);return}
+ case 'equip':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!['arma','armatura'].includes(o?.tipo))return 'Non equipaggiabile';
+  const slot=o.tipo;const old=p[slot];p.zaino.splice(i,1);if(old)p.zaino.push(old);p[slot]=a.item;log(S,`impugna ${o.n}.`,'',p.nome);return}
+ case 'usa':{if(!mio)return 'Non tuo';if(S.combat){if(SQ.diTurno(S)!==a.pid)return 'Non è il tuo turno';return mossa(S,{m:'usa',item:a.item},p)}
+  if(p.stato!=='ok'&&p.stato!=='recuperato')return 'Non puoi';const r=usaOggetto(S,p,a.item,false);if(r.startsWith('!'))return r.slice(1);log(S,r,'',p.nome);return}
+ case 'cicatrice':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';if(!p.cicatrice)return 'Nessuna cicatrice';const c=60*p.cicatrice;if(p.lumite<c)return `Servono ${c} lumite`;p.lumite-=c;p.cicatrice--;p.eco=Math.max(p.cicatrice,p.eco-1);log(S,`fa purificare una cicatrice d'Eco al tempio (${c} lumite).`,'',p.nome);return}
+ case 'tempio':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';const pt=Math.max(0,p.eco-(p.cicatrice||0)),c=pt*8;if(p.lumite<c)return `Servono ${c} lumite`;
+  p.lumite-=c;p.eco=p.cicatrice||0;p.hp=SQ.hpMax(p);if(p.stato==='recuperato'||p.stato==='terra')p.stato='ok';log(S,`riposa al tempio: ferite curate${pt?`, −${pt} Eco (${c} lumite)`:''}.`,'',p.nome);return}
+ case 'scelta':{const st=S.stanza;if(S.fase!=='stanza'||!st||st.risolta)return 'Niente da scegliere';const capo=SQ.capo(S);if(!M&&capo?.owner!==ctx.dev)return 'Decide il capo-cordata';
+  if(st.tipo==='evento'){const ev=EVENTI.find(e=>e.id===st.evento),o=ev?.o[a.idx|0];if(!o)return 'Scelta non valida';
+   let ok=true,tiro='';if(o.stat&&capo){const b=SQ.stat(capo,o.stat)+SQ.passiva(capo,'eventi')+(o.stat==='MEN'?SQ.eco(capo.eco)[1]:0),n=d(20);ok=n!==1&&(n===20||n+b>=o.cd);tiro=` d20 ${n}+${b}=${n+b} contro ${o.cd}:`;flash(S,{k:'dado',d:n,tot:n+b,esito:ok?'RIUSCITO':'FALLITO',ok,chi:capo.nome,az:o.n})}
+   const eff=ok?o.ok:o.ko;const res=effetti(S,eff,capo);st.risolta=true;st.esito={scelta:o.n,ok,r:eff.r,res};
+   log(S,`«${o.n}»${tiro} ${eff.r||''} ${res?'('+res+')':''}`,ok?'':'fail',capo?capo.nome:'');
+   if(eff.mostro){st.risolta=false;iniziaCombattimento(S,pescaMostri(S,'mostro'),'evento')}else if(!attivi(S).length)sconfitta(S);return}
+  if(st.tipo==='riposo'){const tg=attivi(S).concat(nonMorti(S).filter(x=>x.stato==='terra'));if(a.idx===1)tg.forEach(x=>eco(S,x,-2));else tg.forEach(x=>{cura(x,Math.ceil(SQ.hpMax(x)*0.4))});st.risolta=true;log(S,a.idx===1?'La compagnia medita: −2 Eco a tutti.':'La compagnia riposa: +40% vita a tutti.','crit','');return}
+  if(st.tipo==='missione'){const m=MISSIONI.find(x=>x.id===st.missione);if(!m||!capo)return 'Nessuna missione';const b=SQ.stat(capo,m.stat)+SQ.passiva(capo,'eventi')+(m.stat==='MEN'?SQ.eco(capo.eco)[1]:0),n=d(20),ok=n!==1&&(n===20||n+b>=m.cd);
+   flash(S,{k:'dado',d:n,tot:n+b,esito:ok?'RIUSCITO':'FALLITO',ok,chi:capo.nome,az:m.n});
+   if(ok){st.risolta=true;completaMissione(S,m,capo)}else{const dn=d(6);ferisci(S,capo,dn);eco(S,capo,1);log(S,`Prova della missione: d20 ${n}+${b}=${n+b} contro ${m.cd}. Fallita: −${dn} vita, +1 Eco. Potete riprovare.`,'fail',capo.nome);if(!attivi(S).length)sconfitta(S)}return}
+  return 'Niente da scegliere'}
+ case 'mossa':{if(!S.combat)return 'Nessun combattimento';if(SQ.diTurno(S)!==a.pid)return 'Non è il tuo turno';if(!mio)return 'Non tuo';if(p.stato!=='ok')return 'Sei a terra';return mossa(S,a,p)}
+ /* --- comandi del master --- */
+ default:if(!M)return 'Solo il master';
+ }
+ switch(a.type){
+ case 'missione':if(S.fase!=='citta')return 'Si sceglie in città';if(a.qid&&!SQ.disponibile(S,MISSIONI.find(m=>m.id===a.qid)||{req:['x']}))return 'Missione non disponibile';S.missione=a.qid||'';if(a.qid)log(S,`La compagnia accetta la missione «${MISSIONI.find(m=>m.id===a.qid).n}».`,'mst','');return;
+ case 'scendi':{const s=a.strato|0;if(S.fase!=='citta')return 'Siete già laggiù';if(!STRATI[s]||!SQ.puoScendere(S,s))return 'Strato non ancora raggiungibile';
+  nonMorti(S).forEach(p=>{if(p.stato==='recuperato'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}});
+  if(!attivi(S).length)return 'Nessuno in compagnia';
+  S.strato=s;const m=MISSIONI.find(x=>x.id===S.missione&&x.s===s&&x.tipo==='prova');S.mappa=SQ.generaMappa(s,!!m);S.fase='mappa';S.stanza=null;S.giorno++;
+  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(p.razza==='ombrita'?1:0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
+  log(S,`La compagnia scende: ${STRATI[s].n}.${STRATI[s].eco?' L\'Eco si fa sentire.':''}`,'mst','');
+  flash(S,{k:'strato',tit:STRATI[s].n,sub:STRATI[s].t,img:{strato:s}});return}
+ case 'oltre':{const n=S.mappa?.nodi[S.mappa.pos];if(S.fase!=='stanza'||n?.tipo!=='fondo'||!S.stanza?.risolta)return 'Prima sconfiggete il guardiano';const s=S.strato+1;if(!STRATI[s])return 'Questo è il fondo';if(!SQ.puoScendere(S,s))return 'Serve l\'oggetto chiave: '+(MISSIONI.find(m=>m.id===STRATI[s].req)?.n||'');
+  S.strato=s;const m=MISSIONI.find(x=>x.id===S.missione&&x.s===s&&x.tipo==='prova');S.mappa=SQ.generaMappa(s,!!m);S.fase='mappa';S.stanza=null;
+  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(p.razza==='ombrita'?1:0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
+  log(S,`Più giù: ${STRATI[s].n}.`,'mst','');flash(S,{k:'strato',tit:STRATI[s].n,sub:STRATI[s].t,img:{strato:s}});return}
+ case 'vai':{if(S.fase!=='mappa'&&!(S.fase==='stanza'&&S.stanza?.risolta))return 'Prima risolvete la stanza';const n=S.mappa?.nodi[a.nodo];if(!n||!SQ.raggiungibili(S).includes(n.id))return 'Stanza non raggiungibile';S.accampati=false;entraStanza(S,n);return}
+ case 'continua':if(S.fase!=='stanza'||!S.stanza?.risolta)return 'La stanza non è risolta';S.fase='mappa';return;
+ case 'risali':if(S.combat)return 'Non durante il combattimento';if(S.fase==='citta')return 'Siete già in città';
+  S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;nonMorti(S).forEach(p=>{if(p.stato==='terra')recupero(S,p);else if(p.stato==='recuperato')p.stato='ok'});
+  log(S,'La compagnia risale a Orlo con il bottino.','mst','');flash(S,{k:'citta',tit:'Ritorno a Orlo',sub:'Luce del sole, rumore di carrucole, odore di pane.'});return;
+ case 'accampa':if(S.combat||S.fase==='citta')return 'Ci si accampa solo laggiù, fuori dal combattimento';S.accampati=true;attivi(S).forEach(p=>eco(S,p,1));log(S,'La compagnia si accampa per la notte (+1 Eco a tutti). La prossima sessione riparte da qui.','mst','');return;
+ case 'm.salta':if(!S.combat)return 'Nessun combattimento';log(S,'Il master salta il turno di '+(S.pgs[SQ.diTurno(S)]?.nome||'?')+'.','mst','');avanzaTurno(S);return;
+ case 'm.hp':if(!p)return 'Chi?';if(a.v<0)ferisci(S,p,-a.v);else cura(p,a.v);log(S,`${a.v<0?'subisce '+(-a.v)+' danni':'recupera '+a.v+' vita'} (${p.hp}/${SQ.hpMax(p)}).`,'mst',p.nome);if(S.combat&&!attivi(S).length)sconfitta(S);return;
+ case 'm.eco':if(!p)return 'Chi?';eco(S,p,a.v);if(p.stato!=='morto')log(S,`Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}.`,'mst',p.nome);return;
+ case 'm.xp':if(!p)return 'Chi?';daiXp(S,p,a.v);log(S,`+${a.v} XP dal master.`,'mst',p.nome);return;
+ case 'm.lumite':if(!p)return 'Chi?';lumite(p,a.v);log(S,`${a.v>0?'+':''}${a.v} lumite dal master.`,'mst',p.nome);return;
+ case 'm.nemico':{const id=a.id&&MOSTRI[a.id]?a.id:null;if(!id)return 'Mostro?';if(S.combat){const n=creaNemico(S,id);S.combat.nemici.push(n);log(S,`Il master aggiunge: ${n.n}.`,'mst','')}else{if(S.fase==='citta')return 'In città no';iniziaCombattimento(S,[[id]],'master')}return}
+ case 'm.ferisci':{const n=S.combat?.nemici.find(x=>x.uid===a.uid);if(!n)return 'Nemico?';n.hp=clamp(n.hp-a.v,0,n.max);log(S,`${a.v>0?'subisce '+a.v+' danni':'recupera '+(-a.v)} (${n.hp}/${n.max}).`,'mst',n.n);if(!vivi(S).length)vittoria(S);return}
+ case 'm.ripesca':{const st=S.stanza;if(S.fase==='combattimento'&&S.combat&&S.combat.round===1&&S.combat.idx===0){S.combat=null;const n=S.mappa.nodi[S.mappa.pos];iniziaCombattimento(S,pescaMostri(S,n.tipo==='evento'?'mostro':n.tipo),n.tipo);log(S,'Il master cambia la carta.','mst','');return}
+  if(S.fase!=='stanza'||!st||st.risolta||st.tipo!=='evento')return 'Si può ripescare solo un evento non risolto o un combattimento appena iniziato';let ev;do{ev=pick(EVENTI)}while(ev.id===st.evento&&EVENTI.length>1);st.evento=ev.id;flash(S,{k:'carta',tit:ev.n,sub:ev.t,tipo:'evento'});log(S,'Il master cambia la carta: '+ev.n+'.','mst','');return}
+ case 'm.capo':{const i=attivi(S).findIndex(x=>x.id===a.pid);if(i<0)return 'Chi?';S.capo=i;log(S,'è il nuovo capo-cordata.','mst',S.pgs[a.pid].nome);return}
+ case 'm.log':{const t=String(a.txt||'').trim().slice(0,200);if(!t)return 'Vuoto';log(S,t,'mst','Master');return}
+ case 'm.scena':S.scena=String(a.txt||'').slice(0,1000);if(S.scena)log(S,'Il master descrive la scena.','mst','');return;
+ case 'm.dado':{const f=[4,6,8,10,12,20,100].includes(a.f)?a.f:20,n=d(f);log(S,`tira un d${f}: ${n}.`,'mst','Master');flash(S,{k:'dado',d:n,tot:n,esito:'d'+f,ok:true,chi:'Master',az:'Tiro libero'});return}
+ case 'm.via':if(!p)return 'Chi?';return SQ.applica(S,{type:'lascia',pid:a.pid},{dev:p.owner,master:true});
+ default:return 'Azione sconosciuta';
+ }})();
+ return err||null;
+};
+if(typeof module!=='undefined')module.exports=SQ;else root.SQ=SQ;
+})(this);
