@@ -188,10 +188,10 @@ function vittoria(S){
  flash(S,{k:'vittoria',tit:'Vittoria',sub:`+${xp} XP · ${quota} lumite a testa${trovati.length?' · '+trovati.length+' oggetti':''}${extra}`});
 }
 function sconfitta(S){
- nonMorti(S).forEach(p=>recupero(S,p));
+ const vivi=nonMorti(S);vivi.filter(p=>p.stato!=='recuperato').forEach(p=>recupero(S,p));
  S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;
  log(S,"La compagnia è caduta. L'Ordine della Corda vi riporta in superficie, uno per uno.",'morte','');
- flash(S,{k:'sconfitta',tit:'Sconfitta',sub:"Vi risvegliate al tempio di Orlo. Gli zaini sono rimasti laggiù."});
+ flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?"Vi risvegliate al tempio di Orlo. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Lo Squarcio ha preso tutta la compagnia."});
 }
 function completaMissione(S,m,p){
  S.fatte[m.id]={chi:p?p.nome:'la compagnia',t:Date.now()};if(S.missione===m.id)S.missione='';
@@ -296,7 +296,8 @@ function mossa(S,a,p){
 function fuga(S){
  const C=S.combat;S.combat=null;S.fase='mappa';
  nonMorti(S).filter(p=>p.stato==='terra').forEach(p=>recupero(S,p));
- const nodo=S.mappa?.nodi[S.mappa.pos];if(nodo&&C.origine!=='evento'){nodo.fatto=false;}
+ if(C.origine==='master'||C.origine==='evento'){S.stanza=null;return null}
+ const nodo=S.mappa?.nodi[S.mappa.pos];if(nodo)nodo.fatto=false;
  // si torna al nodo da cui si era arrivati
  if(S.mappa){const prev=S.mappa.nodi.find(n=>n.link.includes(S.mappa.pos)&&n.fatto);if(prev)S.mappa.pos=prev.id}
  S.stanza=null;return null;
@@ -371,10 +372,10 @@ SQ.applica=(S,a,ctx)=>{
  case 'risali':if(S.combat)return 'Non durante il combattimento';if(S.fase==='citta')return 'Siete già in città';
   S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;nonMorti(S).forEach(p=>{if(p.stato==='terra')recupero(S,p);else if(p.stato==='recuperato')p.stato='ok'});
   log(S,'La compagnia risale a Orlo con il bottino.','mst','');flash(S,{k:'citta',tit:'Ritorno a Orlo',sub:'Luce del sole, rumore di carrucole, odore di pane.'});return;
- case 'accampa':if(S.combat||S.fase==='citta')return 'Ci si accampa solo laggiù, fuori dal combattimento';S.accampati=true;attivi(S).forEach(p=>eco(S,p,1));log(S,'La compagnia si accampa per la notte (+1 Eco a tutti). La prossima sessione riparte da qui.','mst','');return;
+ case 'accampa':if(S.combat||S.fase==='citta')return 'Ci si accampa solo laggiù, fuori dal combattimento';if(S.accampati)return 'Siete già accampati';S.accampati=true;attivi(S).forEach(p=>eco(S,p,1));log(S,'La compagnia si accampa per la notte (+1 Eco a tutti). La prossima sessione riparte da qui.','mst','');return;
  case 'm.salta':if(!S.combat)return 'Nessun combattimento';log(S,'Il master salta il turno di '+(S.pgs[SQ.diTurno(S)]?.nome||'?')+'.','mst','');avanzaTurno(S);return;
- case 'm.hp':if(!p)return 'Chi?';if(a.v<0)ferisci(S,p,-a.v);else cura(p,a.v);log(S,`${a.v<0?'subisce '+(-a.v)+' danni':'recupera '+a.v+' vita'} (${p.hp}/${SQ.hpMax(p)}).`,'mst',p.nome);if(S.combat&&!attivi(S).length)sconfitta(S);return;
- case 'm.eco':if(!p)return 'Chi?';eco(S,p,a.v);if(p.stato!=='morto')log(S,`Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}.`,'mst',p.nome);return;
+ case 'm.hp':{if(!p)return 'Chi?';const cur=SQ.diTurno(S)===p.id;if(a.v<0)ferisci(S,p,-a.v);else cura(p,a.v);log(S,`${a.v<0?'subisce '+(-a.v)+' danni':'recupera '+a.v+' vita'} (${p.hp}/${SQ.hpMax(p)}).`,'mst',p.nome);if(S.combat&&!attivi(S).length)sconfitta(S);else if(S.combat&&cur&&p.stato!=='ok')avanzaTurno(S);return}
+ case 'm.eco':{if(!p)return 'Chi?';const cur=SQ.diTurno(S)===p.id;eco(S,p,a.v);if(p.stato!=='morto')log(S,`Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}.`,'mst',p.nome);else if(S.combat&&!attivi(S).length)sconfitta(S);else if(S.combat&&cur)avanzaTurno(S);return}
  case 'm.xp':if(!p)return 'Chi?';daiXp(S,p,a.v);log(S,`+${a.v} XP dal master.`,'mst',p.nome);return;
  case 'm.lumite':if(!p)return 'Chi?';lumite(p,a.v);log(S,`${a.v>0?'+':''}${a.v} lumite dal master.`,'mst',p.nome);return;
  case 'm.nemico':{const id=a.id&&MOSTRI[a.id]?a.id:null;if(!id)return 'Mostro?';if(S.combat){const n=creaNemico(S,id);S.combat.nemici.push(n);log(S,`Il master aggiunge: ${n.n}.`,'mst','')}else{if(S.fase==='citta')return 'In città no';iniziaCombattimento(S,[[id]],'master')}return}

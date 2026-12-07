@@ -100,3 +100,18 @@ test('500 partite simulate',()=>{
  }
  console.log('BILANCIAMENTO',JSON.stringify(stat));
 });
+test('morte per Eco del giocatore di turno: il turno passa',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'ratto'},M);
+ const t=SQ.diTurno(S);SQ.applica(S,{type:'m.eco',pid:t,v:10},M);
+ assert.ok(S.combat===null||(SQ.diTurno(S)&&SQ.diTurno(S)!==t));
+});
+test('giocatore di turno a terra: il turno passa',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'ratto'},M);
+ const t=SQ.diTurno(S);SQ.applica(S,{type:'m.hp',pid:t,v:-999},M);
+ assert.ok(S.combat===null||SQ.diTurno(S)!==t);
+});
+test('sconfitta non punisce due volte chi era già recuperato',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);S.pgs.pa.stato='recuperato';S.pgs.pa.cicatrice=1;
+ SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);SQ.applica(S,{type:'m.hp',pid:'pb',v:-999},M);
+ assert.equal(S.pgs.pa.cicatrice,1);
+});

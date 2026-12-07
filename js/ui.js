@@ -9,7 +9,7 @@ const LS={get(k,f=null){try{const v=localStorage.getItem(SL+k);return v==null?f:
 const rid=n=>Array.from({length:n},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
 const DEV=LS.get('sq_dev')||(()=>{const v=rid(12);LS.set('sq_dev',v);return v})();
 
-const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq_mio'),tab:'gioco',target:null,flashVisto:0,turnoVisto:'',nuovo:{razza:'umano',gilda:'lanterna',ritratto:0}};
+const APP={aperti:new Set(),mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq_mio'),tab:'gioco',target:null,flashVisto:0,turnoVisto:'',nuovo:{razza:'umano',gilda:'lanterna',ritratto:0}};
 const salvaMiei=()=>LS.set('sq_miei',APP.miei);
 const master=()=>APP.mode==='host';
 const S=()=>APP.S;
@@ -27,7 +27,7 @@ function manda(a){
  if(master()){const e=SQ.applica(APP.S,a,{dev:DEV,master:true});if(e)return toast(e);cambiato()}
  else NET.manda(a);
 }
-function esci(){NET.chiudi();if(APP.mode==='client')LS.del('sq_join');if(APP.mode==='host')LS.del('sq_hostcode');APP.mode='home';APP.S=null;stato('Non collegato');render()}
+function esci(){NET.chiudi();if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;stato('Non collegato');render()}
 function sync(){const s=S();if(!s)return;for(const id in s.pgs){const p=s.pgs[id];if(p.owner===DEV)APP.miei[id]=p}salvaMiei()}
 let tT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',2600);try{navigator.vibrate?.(60)}catch(x){}}
 
@@ -56,12 +56,12 @@ function tabellone(){
  let k=`<svg class="mp" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tabellone dello strato">`;
  m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]);const att=n.id===m.pos&&raggiung.has(l);k+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}" stroke="${att?'#5fe0bf':'#c9a96a'}" stroke-width="${att?3:2}" stroke-dasharray="${att?'':'4 5'}" fill="none" opacity="${att?.9:.45}"/>`}));
  m.nodi.forEach(n=>{const [x,y]=P(n),r=raggiung.has(n.id),cur=n.id===m.pos,vis=n.visto||n.tipo==='fondo'||n.tipo==='missione';
-  const col=n.fatto&&!cur?'#4a5a54':n.tipo==='fondo'?'#ff6b5a':n.tipo==='missione'?'#f0c868':n.tipo==='elite'?'#ff9a6a':'#c9a96a';
+  const col=n.fatto&&!cur?'#4a5a54':!vis?'#c9a96a':n.tipo==='fondo'?'#ff6b5a':n.tipo==='missione'?'#f0c868':n.tipo==='elite'?'#ff9a6a':'#c9a96a';
   k+=`<g class="nodo ${r&&master()?'r':''}" transform="translate(${x} ${y})" ${r&&master()?`data-a='${JSON.stringify({type:'vai',nodo:n.id})}' tabindex="0" role="button" aria-label="Vai alla stanza ${esc(vis?SQ_DATA.STANZE[n.tipo].n:'sconosciuta')}"`:''}>
-  <circle class="o" r="${n.tipo==='fondo'?22:17}" fill="#0b1411" stroke="${r?'#5fe0bf':col}" stroke-width="${r?3:2}"/>${vis?ART.simbolo(n.tipo,col):`<text y="5" text-anchor="middle" font-size="15" font-family="Cinzel,serif" fill="#6a7a74">?</text>`}
+  <circle class="o" r="${n.tipo==='fondo'?22:17}" fill="#0b1411" stroke="${r?'#5fe0bf':col}" stroke-width="${r?3:2}"/>${vis?ART.simbolo(n.tipo,col):`<circle r="4" fill="#6a7a74"/>`}
   ${cur?`<circle r="9" cx="16" cy="-16" fill="#5fe0bf" stroke="#04110d" stroke-width="2"/><circle r="3" cx="16" cy="-16" fill="#04110d"/>`:''}</g>`});
  k+='</svg>';
- return `<div class="board">${ART.strato(s.strato,'bg')}${k}</div><p class="xs mut" style="margin:6px 2px 0">${master()?'Tocca una stanza illuminata per entrare.':'Il master sposta la compagnia: decidete a voce la strada.'} Legenda: ⌂ ingresso · ? evento · ★ missione · ▼ guardiano.</p>`;
+ return `<div class="board">${ART.strato(s.strato,'bg')}${k}</div><p class="xs mut" style="margin:6px 2px 0">${master()?'Tocca una stanza illuminata per entrare.':'Il master sposta la compagnia: decidete a voce la strada.'} Le stanze coperte si scoprono entrando. ★ missione · ▼ guardiano.</p>`;
 }
 
 /* ---------- viste del gioco per fase ---------- */
@@ -88,7 +88,7 @@ function vCitta(){
   h+=`<div class="sec">Tempio della Corda</div><div class="box"><p class="sm">Cura tutte le ferite. Purificare l'Eco costa 8 lumite a punto (oltre la cicatrice). Hai ${P.lumite} lumite.</p>
   <div class="row">${btn({type:'tempio',pid:P.id},`Riposa al tempio (${pt*8} lumite)`,'pri')}${P.cicatrice?btn({type:'cicatrice',pid:P.id},`Purifica cicatrice (${60*P.cicatrice})`):''}</div></div>`;
   const T={arma:'Armi',armatura:'Armature',consumo:'Consumabili',reliquia:'Reliquie'};
-  h+=`<div class="sec">Negozio di Orlo</div><p class="xs mut">${esc(P.nome)}: ${P.lumite} lumite. Più fama, più merce.</p>`+Object.keys(T).map(t=>{const l=SQ.negozio(s).filter(id=>OGGETTI[id].tipo===t);return l.length?`<details class="box"><summary>${T[t]} (${l.length})</summary>${l.map(id=>oggetto(id,btn({type:'compra',pid:P.id,item:id},`Compra · ${SQ.prezzo(id)} lumite`,'',P.lumite<SQ.prezzo(id)))).join('')}</details>`:''}).join('');
+  h+=`<div class="sec">Negozio di Orlo</div><p class="xs mut">${esc(P.nome)}: ${P.lumite} lumite. Più fama, più merce.</p>`+Object.keys(T).map(t=>{const l=SQ.negozio(s).filter(id=>OGGETTI[id].tipo===t);return l.length?`<details class="box" data-k="neg-${t}" ${APP.aperti.has('neg-'+t)?'open':''}><summary>${T[t]} (${l.length})</summary>${l.map(id=>oggetto(id,btn({type:'compra',pid:P.id,item:id},`Compra · ${SQ.prezzo(id)} lumite`,'',P.lumite<SQ.prezzo(id)))).join('')}</details>`:''}).join('');
  }
  return h;
 }
@@ -103,7 +103,7 @@ function vMappa(){
  let h=`<div class="row sp" style="margin-bottom:8px"><h2 style="margin:0">${esc(STRATI[s.strato].n)}</h2><span class="pill">Strato ${s.strato+1}</span></div>`;
  if(s.accampati)h+=`<div class="box" style="border-color:var(--oro)"><b>Siete accampati.</b> <span class="sm mut">Riprendete scegliendo la prossima stanza.</span></div>`;
  h+=entraBox()+tabellone();
- if(master())h+=`<div class="row mt">${btn({type:'risali'},'Risali a Orlo')}${btn({type:'accampa'},'Accampatevi (fine serata)')}</div>`;
+ if(master())h+=`<div class="row mt">${btn({type:'risali'},'Risali a Orlo')}${s.accampati?'':btn({type:'accampa'},'Accampatevi<small> · fine serata, +1 Eco a tutti</small>')}</div>`;
  h+=`<div class="sec">Compagnia</div>`+party();
  return h;
 }
@@ -125,6 +125,7 @@ function vStanza(){
   if(n.tipo==='fondo')h+=`<div class="box turnbox"><h3>Il guardiano è caduto</h3><div class="mosse">${btn({type:'oltre'},`Scendi più giù<small>${STRATI[s.strato+1]?esc(STRATI[s.strato+1].n):'questo è il fondo'}</small>`,'pri',!STRATI[s.strato+1])}${btn({type:'risali'},'Risali a Orlo<small>con il bottino</small>')}</div></div>`;
   else h+=`<div class="row">${btn({type:'continua'},'Torna al tabellone','pri')}</div>`;
  }
+ if(master()&&!st.risolta)h+=`<div class="row mt">${btn({type:'risali'},'Risali a Orlo')}</div>`;
  if(st.risolta&&n.tipo!=='fondo')h+=`<div class="sec">Prossima stanza</div>`+tabellone();
  h+=`<div class="sec">Compagnia</div>`+party();
  return h;
@@ -133,7 +134,7 @@ function vCombattimento(){
  const s=S(),C=s.combat,tid=SQ.diTurno(s),tp=s.pgs[tid];const vivi=C.nemici.filter(n=>n.hp>0);
  if(!vivi.find(n=>n.uid===APP.target))APP.target=vivi[0]?.uid;
  const mio=tp&&(tp.owner===DEV||master());
- let h=`<div class="row sp" style="margin-bottom:8px"><h2 style="margin:0">Combattimento</h2><span class="pill red">Round ${C.round}</span></div>`;
+ let h=entraBox()+`<div class="row sp" style="margin-bottom:8px"><h2 style="margin:0">Combattimento</h2><span class="pill red">Round ${C.round}</span></div>`;
  h+=`<div class="carte nemici">${C.nemici.map(n=>cartaMostro(n,n.uid===APP.target&&mio)).join('')}</div>`;
  if(mio){const ab=SQ.abilita(tp),cons=tp.zaino.filter(i=>OGGETTI[i]?.tipo==='consumo'),arma=OGGETTI[tp.arma];
   h+=`<div class="box turnbox mt"><div class="row sp"><h3 style="margin:0">${tp.owner===DEV?'Il tuo turno':'Turno di '+esc(tp.nome)+' (agisci tu, master)'}</h3><span class="xs mut">bersaglio: tocca una carta</span></div>
@@ -165,6 +166,7 @@ function vScheda(){
   <div class="bars mt" style="display:grid;gap:4px"><div class="row sp xs"><span>Vita ${p.hp}/${hm(p)}</span><span>Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}${p.cicatrice?` · cicatrice ${p.cicatrice}`:''}</span></div><div class="bar"><i style="width:${p.hp/hm(p)*100}%"></i></div>${pips(p)}</div>
   <div class="stats mt"><div><b>${SQ.stat(p,'FOR')}</b><span>Forza</span></div><div><b>${SQ.stat(p,'AGI')}</b><span>Agilità</span></div><div><b>${SQ.stat(p,'MEN')}</b><span>Mente</span></div></div>
   <div class="stats mt" style="grid-template-columns:1fr 1fr"><div><b>${SQ.dif(p)}</b><span>Difesa</span></div><div><b>${SQ.fmt(OGGETTI[p.arma]?.danno||[1,4])}</b><span>Danno</span></div></div></div>`;
+  if(al&&!s.combat)h+=`<button class="ghost full" data-u="lascia:${esc(p.id)}">Lascia la compagnia</button>`;
   h+=`<div class="sec">Equipaggiamento</div>${oggetto(p.arma)}${oggetto(p.armatura)}`;
   h+=`<div class="sec">Zaino (${p.zaino.length})</div>`+(p.zaino.map(id=>{const o=OGGETTI[id],a=[];if(al&&['arma','armatura'].includes(o.tipo)&&!s.combat)a.push(btn({type:'equip',pid:p.id,item:id},'Equipaggia'));if(al&&o.tipo==='consumo'&&!o.combat&&!s.combat)a.push(btn({type:'usa',pid:p.id,item:id},'Usa'));if(al&&citta&&o.prezzo)a.push(btn({type:'vendi',pid:p.id,item:id},`Vendi · ${Math.floor(o.prezzo/2)}`));return oggetto(id,a.join(''))}).join('')||'<p class="mut sm">Vuoto.</p>');
   h+=`<div class="sec">Abilità di gilda</div>`+GILDE[p.gilda].ab.map(a=>`<div class="abil ${a.lv>lv(p)?'lock':''}"><b>${esc(a.n)}</b> <span class="xs mut">liv ${a.lv} · ${a.eco} Eco</span><div class="sm">${esc(a.t)}</div></div>`).join('');
@@ -201,7 +203,7 @@ function vMaster(){
  return `<div class="box"><h2>Fai entrare i giocatori</h2><div class="code">${esc(APP.code)}</div><div class="qr mt">${qr}</div><p class="xs mut" style="text-align:center;overflow-wrap:anywhere">${esc(link)}</p><button class="full" data-u="copialink">Copia il link</button><p class="xs mut">${NET.collegati} telefoni collegati.</p></div>
  <div class="box"><h3>Tiri liberi</h3><div class="row">${[4,6,8,10,12,20,100].map(f=>btn({type:'m.dado',f},'d'+f)).join('')}</div>
  <label for="mev">Scrivi nel diario (lo vedono tutti)</label><div class="row"><input id="mev" maxlength="200" style="flex:1" placeholder="Dal buio emerge un Corista vuoto"><button data-u="mev">Scrivi</button></div></div>
- <div class="box"><h3>Salvataggio</h3><p class="sm mut">La partita si salva da sola su questo telefono. Per spostarla su un altro telefono copia il salvataggio e incollalo là.</p><div class="row"><button data-u="copiasave">Copia salvataggio</button><button class="dang" data-u="esci">Chiudi il tavolo</button></div></div>`;
+ <div class="box"><h3>Salvataggio</h3><p class="sm mut">La partita si salva da sola su questo telefono. Per spostarla su un altro telefono copia il salvataggio e incollalo là.</p><div class="row"><button data-u="copiasave">Copia salvataggio</button><button class="dang" data-u="chiudi">Chiudi il tavolo</button></div></div>`;
 }
 
 /* ---------- render ---------- */
@@ -242,10 +244,12 @@ document.addEventListener('click',e=>{
  switch(k){
   case 'tab':APP.tab=v;scrollTo(0,0);return render();
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entraTavolo(c)}
-  case 'nuova':{APP.S=SQ.nuovaCampagna(($('#tn').value||'').trim()||'Campagna senza nome');LS.set('sq_host',APP.S);APP.tab='master';return apriTavolo(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''))}
+  case 'nuova':{if(LS.get('sq_host')&&u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}APP.S=SQ.nuovaCampagna(($('#tn').value||'').trim()||'Campagna senza nome');LS.set('sq_host',APP.S);APP.tab='master';return apriTavolo(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''))}
   case 'riapri':APP.S=LS.get('sq_host');return apriTavolo(LS.get('sq_hostcode')||Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''));
   case 'importa':{try{const x=JSON.parse($('#imp').value);if(x?.v!==2||!x.pgs||!Array.isArray(x.log))throw 0;APP.S=x;LS.set('sq_host',x);apriTavolo(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''))}catch(z){toast('Salvataggio non valido')}return}
   case 'esci':return esci();
+  case 'chiudi':if(u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}return esci();
+  case 'lascia':return manda({type:'lascia',pid:v});
   case 'unisci':{const p=APP.miei[v];if(p){APP.mio=v;LS.set('sq_mio',v);manda({type:'unisci',pg:p})}return}
   case 'usa':APP.mio=v;LS.set('sq_mio',v);return render();
   case 'razza':APP.nuovo.razza=v;return render();
@@ -257,6 +261,7 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
 
 /* ---------- avvio ---------- */
 render();
