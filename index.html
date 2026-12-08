@@ -3,158 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050404">
+<meta name="theme-color" content="#170f0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>I Nomi nella Lumite</title>
-<meta name="description" content="Gioco di ruolo dark fantasy horror da giocare insieme a voce, ognuno dal proprio telefono. Nessun master: la storia la racconta il gioco.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
-<style>
-/* VOICE: grimdark, crudele, da leggere ad alta voce tra amici
-   IDEA: un volume di manga dark fantasy aperto sul telefono: vignette, riquadri di narrazione, fumetti, onomatopee
-   PICTURE: vignette a inchiostro con tratteggio incrociato, una per scena; mostri a tutta vignetta con linee cinetiche
-   COLOUR and TYPE: pagina nera, inchiostro color osso, un solo rosso sangue, verde lumite raro; Shippori Mincho (narrazione), Zen Kaku Gothic (interfaccia), Dela Gothic (onomatopee)
-   LAYOUT: colonna da telefono a vignette, barra in basso, voto sotto il pollice */
-:root{color-scheme:dark;--ink:#050404;--pan:#14110f;--pan2:#1d1915;--osso:#e4ddc9;--mut:#a89f8c;--line:#e4ddc9;--sang:#a3141c;--sangl:#d12a33;--lum:#3fb59a;--eco:#9b7fd1}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-::selection{background:var(--sang);color:var(--osso)}
-html{scroll-padding-top:70px;scrollbar-color:#3a332c var(--ink)}
-body{margin:0;background:var(--ink);color:var(--osso);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-h1,h2,h3,.mn{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;line-height:1.08;margin:0 0 .35em;text-wrap:balance}
-h2{font-size:25px}h3{font-size:19px}
-.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:46px;padding:6px 14px;border-radius:0;border:2.5px solid var(--osso);background:var(--pan);cursor:pointer;font-weight:900;transition:transform .12s cubic-bezier(.2,.8,.2,1),background .15s}
-button:active{transform:translate(1px,2px)}
-button.pri{background:var(--osso);color:var(--ink)}
-button.sang{background:var(--sang);border-color:var(--sang);color:var(--osso)}
-button.ghost{background:transparent;border-color:#4a433b}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sangl);outline-offset:2px}
-button:disabled{opacity:.6;cursor:not-allowed;border-style:dashed}
-input,select,textarea{width:100%;min-height:48px;padding:8px 12px;border-radius:0;border:2.5px solid var(--osso);background:var(--pan);caret-color:var(--sangl)}
-label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
-.wrap{max-width:640px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 22px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.full{width:100%}.mt{margin-top:12px}
-.pan{background:var(--pan);border:3px solid var(--osso);padding:14px;margin-bottom:12px}
-.narr{background:var(--osso);color:var(--ink);border:3px solid var(--ink);outline:3px solid var(--osso);padding:14px 16px;margin:6px 3px 14px;font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:17.5px;line-height:1.6}
-.tone{background-image:radial-gradient(#3a332c 1.1px,transparent 1.3px);background-size:5px 5px}
-.tag{display:inline-block;padding:1px 8px;border:2px solid currentColor;font-size:13px;font-weight:900;white-space:nowrap}
-.tag.s{color:var(--sangl)}.tag.e{color:var(--eco)}.tag.l{color:var(--lum)}
-.sec{font:800 19px/1 "Shippori Mincho B1",serif;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
-.sec::after{content:"";flex:1;height:3px;background:var(--osso)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<meta name="description" content="Gioco di ruolo dark fantasy horror da tavolo, da giocare insieme a voce, ognuno dal proprio telefono. Nessun master: la storia la racconta il gioco.">
+<link rel="preload" href="fonts/shippori-mincho-b1-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tavolo.css">
 </head>
 <body>
-
-<style>
-header.top{position:sticky;top:0;z-index:6;background:var(--ink);border-bottom:3px solid var(--osso);padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 8px}
-header.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
-header.top b{font:800 17px/1 "Shippori Mincho B1",serif;white-space:nowrap}
-#stato{flex:1;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#stato i{display:inline-block;width:8px;height:8px;background:var(--mut);margin-right:6px;vertical-align:1px}
-#stato.ok i{background:var(--lum)}#stato.ko i{background:var(--sangl)}
-#audio{min-height:36px;padding:0 10px;font-size:13px;border-width:2px}
-</style>
-<header class="top"><div class="in"><b>I Nomi nella Lumite</b><span id="stato"><i></i>Non collegato</span><button id="audio" class="ghost" aria-pressed="true">Suono</button></div></header>
-
-<style>
-/* vignette */
-.vig{position:relative;border:3px solid var(--osso);background:var(--ink);overflow:hidden;margin-bottom:10px}
-.vig>svg,.vig>img{display:block;width:100%;height:auto}
-.vig.cut{clip-path:polygon(0 0,100% 0,100% 90%,0 100%)}
-.vig .cap{position:absolute;left:10px;top:10px;background:var(--osso);color:var(--ink);border:2px solid var(--ink);padding:3px 10px;font:800 15px "Shippori Mincho B1",serif}
-.hero{position:relative;border:3px solid var(--osso);overflow:hidden;margin-bottom:12px;background:var(--ink)}
-.hero>svg{display:block;width:100%;height:auto}
-.hero .tx{position:absolute;left:14px;right:14px;bottom:12px}
-.hero h1{font-size:clamp(34px,10vw,54px);margin:0;text-shadow:0 0 18px #000,0 0 3px #000}
-.hero p{margin:4px 0 0;font:700 15px "Shippori Mincho B1",serif;text-shadow:0 0 8px #000}
-.sfx{position:absolute;font:400 34px/1 "Dela Gothic One",sans-serif;color:var(--sangl);transform:rotate(-9deg);pointer-events:none;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke}
-/* scelte votate */
-.voti{display:grid;gap:8px}
-.voti button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;align-items:center;padding:10px 12px;min-height:58px}
-.voti button b{font-size:17px}.voti button small{grid-column:1;font-weight:500;font-size:13px;color:var(--mut)}
-.voti button .tal{grid-row:1/3;grid-column:2;font:400 22px "Dela Gothic One";letter-spacing:.08em;color:var(--sangl)}
-.voti button[aria-pressed=true]{background:var(--osso);color:var(--ink)}
-.voti button[aria-pressed=true] small{color:#4a433b}
-.esito{border:3px solid var(--osso);background:var(--pan2);padding:12px 14px;margin:8px 0 12px}
-.esito.ko{border-color:var(--sangl)}
-/* compagnia */
-.party{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.pc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;border:2.5px solid var(--osso);background:var(--pan);padding:6px}
-.pc .ri{width:48px;height:48px;display:block;border:2px solid var(--osso)}
-.pc.turn{background:var(--osso);color:var(--ink)}.pc.turn .mut{color:#4a433b}
-.pc.giu{opacity:.5}
-.pc .nm{font-weight:900;font-size:14px;line-height:1.2}
-.bar{height:7px;border:1.5px solid currentColor;margin-top:3px}.bar i{display:block;height:100%;background:var(--sangl);transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:3px}.pips i{height:6px;border:1px solid currentColor}.pips i.on{background:var(--eco);border-color:var(--eco)}.pips i.sc{background:currentColor}
-/* tabellone */
-.board{border:3px solid var(--osso);background:var(--ink);position:relative}
-.board svg{display:block;width:100%;height:auto}
-.nodo{cursor:pointer}.nodo.r rect.o{animation:pul 1.6s ease-in-out infinite}
-@keyframes pul{50%{stroke-width:6}}
-/* combattimento */
-.nemici{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
-.nem{position:relative;border:3px solid var(--osso);background:var(--ink);padding:0;min-height:0;text-align:left;display:block;font-weight:500}
-.nem svg{display:block;width:100%;height:clamp(110px,24vh,180px)}
-.nem .nn{background:var(--osso);color:var(--ink);padding:4px 6px;font:800 14px/1.15 "Shippori Mincho B1",serif}
-.nem .ta{display:flex;gap:2px;padding:4px 6px 6px;flex-wrap:wrap}.nem .ta i{width:6px;height:10px;background:var(--osso);transform:skewX(-14deg)}.nem .ta i.x{background:#3a332c}
-.nem .st{font-size:12px;padding:0 6px 6px;color:var(--mut)}
-.nem[aria-pressed=true]{outline:4px solid var(--sangl);outline-offset:-1px}
-.nem.morto{filter:grayscale(1) brightness(.35)}
-.nem.hit{animation:hit .45s}
-@keyframes hit{20%{transform:translate(-6px,2px)}45%{transform:translate(5px,-2px)}70%{transform:translate(-3px,1px)}}
-.mosse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.mosse button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:56px;line-height:1.15}
-.mosse button small{font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
-.mosse button.sang small,.mosse button.pri small{color:inherit;opacity:.85}
-/* oggetti, scheda */
-.ogg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:2.5px solid var(--osso);background:var(--pan);margin-bottom:8px}
-.ogg svg{width:44px;height:44px}.ogg .a{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.ogg .a button{min-height:40px;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.stats div{border:2.5px solid var(--osso);background:var(--pan);padding:6px;text-align:center}.stats b{display:block;font:400 28px/1 "Dela Gothic One";color:var(--osso)}.stats span{font-size:12.5px;color:var(--mut)}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.pick button{padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700}
-.pick button svg{width:72px;height:72px;border:2px solid var(--osso)}
-.pick button[aria-pressed=true]{background:var(--osso);color:var(--ink)}
-.abil{padding:8px 10px;border:2.5px solid var(--osso);margin-bottom:6px;background:var(--pan)}.abil.lock{opacity:.4}
-.log{list-style:none;margin:0;padding:0}.log li{padding:8px 0;border-bottom:1.5px solid #2c2722;font-size:15px}
-.log li.crit b{color:var(--lum)}.log li.fail b{color:var(--sangl)}.log li.mst{color:var(--mut)}.log li.morte{color:var(--sangl);font-weight:700}
-.log time{font-size:12px;color:var(--mut);margin-right:6px}
-.code{font:400 54px/1 "Dela Gothic One";letter-spacing:.12em;text-align:center}
-.qr{display:flex;justify-content:center}.qr svg{width:190px;height:190px;background:var(--osso);padding:6px}
-details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:900}
-</style>
+<header class="top"><div class="in"><b>I Nomi nella Lumite</b><span id="stato"><i></i>Non collegato</span><button id="audio" aria-pressed="true" aria-label="Suono acceso"></button></div></header>
 <main class="wrap" id="app"></main>
-
-<style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--ink);border-top:3px solid var(--osso);padding-bottom:env(safe-area-inset-bottom);z-index:7}
-nav.tabs button{border:0;background:transparent;min-height:60px;color:var(--mut);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
-nav.tabs button svg{width:22px;height:22px}
-nav.tabs button[aria-current=page]{color:var(--ink);background:var(--osso)}
-nav.tabs .dot{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:9px;background:var(--sangl)}
-/* sovrapposizione: macchia d'inchiostro, carte, dadi, titoli di capitolo */
-#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:var(--ink);padding:24px;clip-path:circle(0 at 50% 50%)}
-#ov.on{display:flex;animation:ink .55s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes ink{from{clip-path:circle(0 at 50% 55%)}to{clip-path:circle(150% at 50% 55%)}}
-#ov .burst{position:absolute;inset:0;pointer-events:none;opacity:.5}
-#ov .box{position:relative;text-align:center;width:min(360px,88vw)}
-#ov .dd{width:min(170px,48vw);margin:0 auto;animation:roll .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes roll{0%{transform:rotate(-540deg) scale(.3);opacity:0}70%{transform:rotate(14deg) scale(1.08)}100%{transform:none}}
-#ov .es{font:400 34px/1.05 "Dela Gothic One";margin-top:12px;animation:slam .35s .55s cubic-bezier(.2,.8,.2,1) both}
-@keyframes slam{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
-#ov .es.ok{color:var(--osso)}#ov .es.ko{color:var(--sangl)}
-#ov p{margin:8px 0 0}
-#ov .tit{font:800 clamp(34px,10vw,52px)/1.05 "Shippori Mincho B1",serif;animation:slam .5s .15s cubic-bezier(.2,.8,.2,1) both}
-#ov .vig{animation:slam .45s .1s cubic-bezier(.2,.8,.2,1) both}
-#ov .chiudi{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;background:var(--sang);color:var(--osso);border:2.5px solid var(--osso);padding:10px 16px;font-weight:900;display:none;max-width:90vw;text-align:center}
-</style>
-<nav class="tabs" id="tabs"></nav>
+<nav class="tabs" id="tabs" aria-label="Sezioni"></nav>
 <div id="ov" role="dialog" aria-live="assertive"></div>
 <div id="toast" role="status"></div>
-
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="js/data.js"></script>
@@ -169,6 +31,8 @@ nav.tabs .dot{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:
 <script src="js/art.js"></script>
 <script src="js/ink.js"></script>
 <script src="js/vis.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/suoni.js"></script>
 <script src="js/sfx.js"></script>
 <script src="js/net.js"></script>
 <script src="js/ui.js"></script>
