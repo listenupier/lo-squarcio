@@ -17,8 +17,24 @@ const host=()=>APP.mode==='host';
 /* ---------- disegni e icone ---------- */
 const ico=(k,cls='ic')=>IC[k]?IC[k](cls):'';
 const icoIn=(k,x,y,s,col)=>IC[k]?IC[k]('').replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" height="${s}" style="color:${col}" `):'';
-const ritratto=(p,cls='')=>INK?.ritratti?.[p.razza]?INK.ritratti[p.razza](p.gilda,cls):ART.ritratto(p.razza,p.gilda,cls);
-const mostro=(id,cls='')=>{if(INK?.mostri){if(String(id).startsWith('smarrito_')&&INK.mostri.smarrito)return INK.mostri.smarrito(cls);if(INK.mostri[id])return INK.mostri[id](cls)}return ART.mostro(id,cls)};
+const IMG=window.SQ_IMG;
+const emblemaOverlay=gilda=>{
+ const svg=ART.emblema(gilda,'em-svg');
+ return `<span class="pg-em" title="${esc(GILDE[gilda]?.n||gilda)}">${IMG?.wrap?IMG.wrap('em_'+gilda,svg,'em-slot',gilda):svg}</span>`;
+};
+const ritratto=(p,cls='')=>{
+ const base=INK?.ritratti?.[p.razza]?INK.ritratti[p.razza](p.gilda,cls):ART.ritratto(p.razza,p.gilda,cls);
+ const key='pg_'+p.razza+(p.genere==='f'?'_f':'');
+ const img=IMG?.wrap?IMG.wrap(key,base,'pg-slot '+cls,p.nome||p.razza):base;
+ return `<span class="pg-wrap ${cls}">${img}${p.gilda?emblemaOverlay(p.gilda):''}</span>`;
+};
+const mostro=(id,cls='')=>{
+ let base;
+ if(INK?.mostri&&String(id).startsWith('smarrito_')&&INK.mostri.smarrito)base=INK.mostri.smarrito(cls);
+ else if(INK?.mostri?.[id])base=INK.mostri[id](cls);
+ else base=ART.mostro(id,cls);
+ return IMG?.wrap?IMG.wrap('m_'+id,base,'m-slot '+cls,id):base;
+};
 const dado=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L92 28 L92 72 L50 96 L8 72 L8 28Z" fill="#e8e0cb" stroke="#14100c" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 4 L72 60 L28 60Z" fill="#f4eedd"/><path d="M8 28 L28 60 L8 72Z M92 28 L72 60 L92 72Z" fill="#c9bc9c"/><path d="M28 60 L50 96 L72 60Z" fill="#b5a682"/><path d="M50 4 L72 60 L28 60Z M28 60 L8 28 M72 60 L92 28 M28 60 L50 96 L72 60 M8 72 L28 60 M92 72 L72 60" stroke="#14100c" stroke-width="2" fill="none" stroke-linejoin="round"/><text x="50" y="52" text-anchor="middle" font-family="'Dela Gothic One'" font-size="${String(n).length>1?21:25}" fill="${n==20?'#a3141c':n==1?'#5a0a10':'#14100c'}">${n}</text></svg>`;
 const VS=['corda','radici','ossa','nebbia','campana','coro'];
 const vignetta=(vis,strato,cls='')=>VIS[vis]?VIS[vis](cls):VIS[VS[strato??0]]?VIS[VS[strato??0]](cls):ART.strato(strato??0,cls);

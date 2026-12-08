@@ -224,3 +224,10 @@ details>summary::-webkit-details-marker{display:none}
 .mano .carta.trascina{position:fixed;z-index:50;box-shadow:0 0 0 2px var(--ottone2),inset 0 0 0 5px var(--carta),0 30px 40px -12px #000}
 
 .carta .row > svg.ic{width:44px;height:44px;flex:none;color:var(--inch)}
+
+/* Baratro: overlay immagine + emblema classe su ritratto razza con fallback SVG */
+.pg-wrap{position:relative;display:block;width:100%;height:100%}
+.art-slot{position:relative;display:block;width:100%;height:100%}
+.art-slot>.art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.pg-em{position:absolute;right:-3px;bottom:-3px;width:36%;height:36%;z-index:2;background:#14100c;border:1.5px solid #a3141c;border-radius:50%;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden}
+.pg-em svg,.pg-em img{width:100%;height:100%;display:block;object-fit:contain}
