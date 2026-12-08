@@ -119,7 +119,7 @@ function pescaMostri(S,tipo){
  if(tipo==='elite')return [[pick(pool),'alfa']].concat(party>=3?[[pick(pool)]]:[]);
  const sm=S.smarriti.filter(x=>x.s===s);
  if(sm.length&&SQ.rng()<0.35)return [[pick(sm).id]];
- const n=clamp(1+Math.floor((party-1)/2)+(SQ.rng()<0.3?1:0),1,3);
+ const n=clamp(1+Math.floor((party-1)/3)+(SQ.rng()<0.25?1:0),1,3);
  return Array.from({length:n},()=>[pick(pool)]);
 }
 function iniziaCombattimento(S,lista,origine){
@@ -177,8 +177,9 @@ function vittoria(S){
  const quota=Math.ceil(lum/Math.max(1,cand.length));
  cand.forEach(p=>{daiXp(S,p,xp);lumite(p,quota)});
  const trovati=[];for(let i=0;i<ogg;i++){const it=oggettoCasuale(s,C.nemici.some(n=>n.elite)?1:0);const p=pick(cand.filter(x=>x.stato==='ok'))||cand[0];if(p&&it){p.zaino.push(it);trovati.push(`${OGGETTI[it].n} (${p.nome})`)}}
- log(S,`Vittoria! +${xp} XP a testa, ${quota} lumite a testa.${trovati.length?' Bottino: '+trovati.join(', ')+'.':''}`,'crit','');
+ log(S,`Vittoria! Riprendete fiato (+25% vita). +${xp} XP a testa, ${quota} lumite a testa.${trovati.length?' Bottino: '+trovati.join(', ')+'.':''}`,'crit','');
  nonMorti(S).filter(p=>p.stato==='terra').forEach(p=>recupero(S,p));
+ attivi(S).forEach(p=>cura(p,Math.ceil(SQ.hpMax(p)*0.25)));
  const origine=C.origine;S.combat=null;
  let extra='';
  if(origine==='fondo'){S.stratoMax=Math.max(S.stratoMax,s);S.fama+=1;extra=' Il guardiano è caduto: la via verso il basso è aperta.';
@@ -391,5 +392,6 @@ SQ.applica=(S,a,ctx)=>{
  }})();
  return err||null;
 };
+SQ._={eco,ferisci,cura,daiXp,lumite,iniziaCombattimento,pescaMostri,oggettoCasuale,flash,log,attivi,nonMorti,recupero,sconfitta,d,tira,pick};
 if(typeof module!=='undefined')module.exports=SQ;else root.SQ=SQ;
 })(this);

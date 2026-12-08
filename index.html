@@ -3,143 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070d0b">
+<meta name="theme-color" content="#050404">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Lo Squarcio</title>
-<meta name="description" content="Gioco di ruolo dark fantasy da giocare a voce con gli amici, ognuno dal proprio telefono: tabellone, carte, dadi e schede sono tutti nell'app.">
+<title>I Nomi nella Lumite</title>
+<meta name="description" content="Gioco di ruolo dark fantasy horror da giocare insieme a voce, ognuno dal proprio telefono. Nessun master: la storia la racconta il gioco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
-/* VOICE: cupo, misterioso, ma leggibile al tavolo con gli amici
-   IDEA: la scatola di un gioco da tavolo dark fantasy, aperta sul telefono: tabellone, carte, segnalini
-   PICTURE: lo strato illustrato in testa, il tabellone a nodi, le carte che si girano a tutto schermo
-   COLOUR and TYPE: nero abisso, luce di lumite verde-acqua, ottone delle cornici, corallo per il pericolo, viola per l'Eco; Cinzel + Alegreya Sans
-   LAYOUT: colonna da telefono, barra in basso, pannello d'azione sotto il pollice */
-:root{color-scheme:dark;--bg:#070d0b;--bg2:#0d1714;--card:#111d19;--card2:#16251f;--ink:#e6efe9;--mut:#8fa69d;--line:#243832;--lum:#5fe0bf;--lumd:#0f3a30;--oro:#c9a96a;--red:#ff6b5a;--eco:#b48cff;--ok:#7ee08a}
+/* VOICE: grimdark, crudele, da leggere ad alta voce tra amici
+   IDEA: un volume di manga dark fantasy aperto sul telefono: vignette, riquadri di narrazione, fumetti, onomatopee
+   PICTURE: vignette a inchiostro con tratteggio incrociato, una per scena; mostri a tutta vignetta con linee cinetiche
+   COLOUR and TYPE: pagina nera, inchiostro color osso, un solo rosso sangue, verde lumite raro; Shippori Mincho (narrazione), Zen Kaku Gothic (interfaccia), Dela Gothic (onomatopee)
+   LAYOUT: colonna da telefono a vignette, barra in basso, voto sotto il pollice */
+:root{color-scheme:dark;--ink:#050404;--pan:#14110f;--pan2:#1d1915;--osso:#e4ddc9;--mut:#a89f8c;--line:#e4ddc9;--sang:#a3141c;--sangl:#d12a33;--lum:#3fb59a;--eco:#9b7fd1}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{scroll-padding-top:70px}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0,#10201b 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0 0 .4em;letter-spacing:.01em;text-wrap:balance}
-h2{font-size:22px}h3{font-size:17px}
+::selection{background:var(--sang);color:var(--osso)}
+html{scroll-padding-top:70px;scrollbar-color:#3a332c var(--ink)}
+body{margin:0;background:var(--ink);color:var(--osso);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+h1,h2,h3,.mn{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;line-height:1.08;margin:0 0 .35em;text-wrap:balance}
+h2{font-size:25px}h3{font-size:19px}
 .mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-weight:700;transition:transform .08s}
-button:active{transform:scale(.97)}
-button.pri{background:linear-gradient(180deg,#6ff0cf,#2fb391);color:#04110d;border-color:#7ff5d6;box-shadow:0 0 18px rgba(95,224,191,.25)}
-button.oro{background:linear-gradient(180deg,#e2c487,#a5843f);color:#1a1205;border-color:#efd8a6}
-button.ghost{background:transparent}
-button.dang{color:var(--red);border-color:#5a2a24}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--lum);outline-offset:2px}
-button:disabled{opacity:.4;cursor:not-allowed}
-input,select,textarea{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#0a1411}
+button{min-height:46px;padding:6px 14px;border-radius:0;border:2.5px solid var(--osso);background:var(--pan);cursor:pointer;font-weight:900;transition:transform .12s cubic-bezier(.2,.8,.2,1),background .15s}
+button:active{transform:translate(1px,2px)}
+button.pri{background:var(--osso);color:var(--ink)}
+button.sang{background:var(--sang);border-color:var(--sang);color:var(--osso)}
+button.ghost{background:transparent;border-color:#4a433b}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sangl);outline-offset:2px}
+button:disabled{opacity:.38;cursor:not-allowed}
+input,select,textarea{width:100%;min-height:48px;padding:8px 12px;border-radius:0;border:2.5px solid var(--osso);background:var(--pan);caret-color:var(--sangl)}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
-.wrap{max-width:720px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-left)) 20px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sp{justify-content:space-between}
-.full{width:100%}
-.mt{margin-top:12px}
-.box{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;background:var(--lumd);color:var(--lum);font-size:13px;font-weight:800;white-space:nowrap}
-.pill.eco{background:#2a1d40;color:var(--eco)}.pill.red{background:#3a1814;color:var(--red)}.pill.oro{background:#33280f;color:var(--oro)}
-.sec{font:800 13px/1 "Alegreya Sans";color:var(--oro);letter-spacing:.08em;margin:18px 0 8px;text-transform:uppercase}
+.wrap{max-width:640px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.full{width:100%}.mt{margin-top:12px}
+.pan{background:var(--pan);border:3px solid var(--osso);padding:14px;margin-bottom:12px}
+.narr{background:var(--osso);color:var(--ink);border:3px solid var(--ink);outline:3px solid var(--osso);padding:14px 16px;margin:6px 3px 14px;font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:17.5px;line-height:1.6}
+.tone{background-image:radial-gradient(#3a332c 1.1px,transparent 1.3px);background-size:5px 5px}
+.tag{display:inline-block;padding:1px 8px;border:2px solid currentColor;font-size:13px;font-weight:900;white-space:nowrap}
+.tag.s{color:var(--sangl)}.tag.e{color:var(--eco)}.tag.l{color:var(--lum)}
+.sec{font:800 19px/1 "Shippori Mincho B1",serif;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:3px;background:var(--osso)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header.top{position:sticky;top:0;z-index:6;background:rgba(7,13,11,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-left)) 8px}
-header.top .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
-header.top b{font:900 19px/1 Cinzel,serif;letter-spacing:.04em}
+header.top{position:sticky;top:0;z-index:6;background:var(--ink);border-bottom:3px solid var(--osso);padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 8px}
+header.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+header.top b{font:800 17px/1 "Shippori Mincho B1",serif;white-space:nowrap}
 #stato{flex:1;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#stato i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:5px;vertical-align:1px}
-#stato.ok i{background:var(--lum);box-shadow:0 0 8px var(--lum)}#stato.ko i{background:var(--red)}
-#audio{min-height:36px;padding:0 10px;font-size:13px}
+#stato i{display:inline-block;width:8px;height:8px;background:var(--mut);margin-right:6px;vertical-align:1px}
+#stato.ok i{background:var(--lum)}#stato.ko i{background:var(--sangl)}
+#audio{min-height:36px;padding:0 10px;font-size:13px;border-width:2px}
 </style>
-<header class="top"><div class="in"><b>Lo Squarcio</b><span id="stato"><i></i>Non collegato</span><button id="audio" class="ghost" aria-pressed="true">Suono sì</button></div></header>
+<header class="top"><div class="in"><b>I Nomi nella Lumite</b><span id="stato"><i></i>Non collegato</span><button id="audio" class="ghost" aria-pressed="true">Suono</button></div></header>
 
 <style>
-/* banner illustrato */
-.banner{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;aspect-ratio:16/8;background:#000}
-.banner>svg,.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.banner .tx{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 12px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
-.banner h1{font-size:clamp(26px,7vw,40px);margin:0;text-shadow:0 2px 12px #000}
-.banner p{margin:4px 0 0;color:#cfe0d8;font-size:14px;text-shadow:0 1px 6px #000}
-/* carte */
-.carta{position:relative;border-radius:14px;background:linear-gradient(160deg,#1d2c26,#0b1411);border:2px solid var(--oro);box-shadow:0 0 0 3px #0a1210 inset,0 8px 24px rgba(0,0,0,.5);overflow:hidden;display:flex;flex-direction:column}
-.carta .art{position:relative;aspect-ratio:200/190;background:radial-gradient(circle at 50% 40%,#1b2d27,#050908);overflow:hidden}
-.carta .art svg,.carta .art img{width:100%;height:100%;display:block;object-fit:cover}
-.carta .nm{font:800 14px/1.1 Cinzel,serif;text-align:center;padding:6px 6px 2px}
-.carta .st{display:flex;justify-content:center;gap:8px;font-size:13px;font-weight:800;padding:2px 6px 8px;color:var(--mut);flex-wrap:wrap}
-.carta.sel{border-color:var(--lum);box-shadow:0 0 0 3px var(--lum),0 0 24px rgba(95,224,191,.4)}
-.carta.morto{filter:grayscale(1) brightness(.4)}
-.carta .hp{height:7px;margin:0 8px 8px;border-radius:9px;background:#2a1512;overflow:hidden}.carta .hp i{display:block;height:100%;background:linear-gradient(90deg,#ff6b5a,#ff9a6a);transition:width .4s}
-.carta .tag{position:absolute;top:6px;left:6px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#33280f;color:var(--oro)}
-.carte{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.carte.nemici{grid-template-columns:repeat(auto-fit,minmax(100px,150px));justify-content:center}
-.ogg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0b1512;margin-bottom:8px}
-.ogg svg{width:44px;height:44px}.ogg .a{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.ogg .a button{min-height:38px;font-size:14px}
+/* vignette */
+.vig{position:relative;border:3px solid var(--osso);background:var(--ink);overflow:hidden;margin-bottom:10px}
+.vig>svg,.vig>img{display:block;width:100%;height:auto}
+.vig.cut{clip-path:polygon(0 0,100% 0,100% 90%,0 100%)}
+.vig .cap{position:absolute;left:10px;top:10px;background:var(--osso);color:var(--ink);border:2px solid var(--ink);padding:3px 10px;font:800 15px "Shippori Mincho B1",serif}
+.hero{position:relative;border:3px solid var(--osso);overflow:hidden;margin-bottom:12px;background:var(--ink)}
+.hero>svg{display:block;width:100%;height:auto}
+.hero .tx{position:absolute;left:14px;right:14px;bottom:12px}
+.hero h1{font-size:clamp(34px,10vw,54px);margin:0;text-shadow:0 0 18px #000,0 0 3px #000}
+.hero p{margin:4px 0 0;font:700 15px "Shippori Mincho B1",serif;text-shadow:0 0 8px #000}
+.sfx{position:absolute;font:400 34px/1 "Dela Gothic One",sans-serif;color:var(--sangl);transform:rotate(-9deg);pointer-events:none;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke}
+/* scelte votate */
+.voti{display:grid;gap:8px}
+.voti button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;align-items:center;padding:10px 12px;min-height:58px}
+.voti button b{font-size:17px}.voti button small{grid-column:1;font-weight:500;font-size:13px;color:var(--mut)}
+.voti button .tal{grid-row:1/3;grid-column:2;font:400 22px "Dela Gothic One";letter-spacing:.08em;color:var(--sangl)}
+.voti button[aria-pressed=true]{background:var(--osso);color:var(--ink)}
+.voti button[aria-pressed=true] small{color:#4a433b}
+.esito{border:3px solid var(--osso);background:var(--pan2);padding:12px 14px;margin:8px 0 12px}
+.esito.ko{border-color:var(--sangl)}
+/* compagnia */
+.party{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;border:2.5px solid var(--osso);background:var(--pan);padding:6px}
+.pc .ri{width:48px;height:48px;display:block;border:2px solid var(--osso)}
+.pc.turn{background:var(--osso);color:var(--ink)}.pc.turn .mut{color:#4a433b}
+.pc.giu{opacity:.5}
+.pc .nm{font-weight:900;font-size:14px;line-height:1.2}
+.bar{height:7px;border:1.5px solid currentColor;margin-top:3px}.bar i{display:block;height:100%;background:var(--sangl);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:3px}.pips i{height:6px;border:1px solid currentColor}.pips i.on{background:var(--eco);border-color:var(--eco)}.pips i.sc{background:currentColor}
+/* tabellone */
+.board{border:3px solid var(--osso);background:var(--ink);position:relative}
+.board svg{display:block;width:100%;height:auto}
+.nodo{cursor:pointer}.nodo.r rect.o{animation:pul 1.6s ease-in-out infinite}
+@keyframes pul{50%{stroke-width:6}}
+/* combattimento */
+.nemici{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.nem{position:relative;border:3px solid var(--osso);background:var(--ink);padding:0;min-height:0;text-align:left;display:block;font-weight:500}
+.nem svg{display:block;width:100%;height:auto}
+.nem .nn{background:var(--osso);color:var(--ink);padding:4px 6px;font:800 14px/1.15 "Shippori Mincho B1",serif}
+.nem .ta{display:flex;gap:2px;padding:4px 6px 6px;flex-wrap:wrap}.nem .ta i{width:6px;height:10px;background:var(--osso);transform:skewX(-14deg)}.nem .ta i.x{background:#3a332c}
+.nem .st{font-size:12px;padding:0 6px 6px;color:var(--mut)}
+.nem[aria-pressed=true]{outline:4px solid var(--sangl);outline-offset:-1px}
+.nem.morto{filter:grayscale(1) brightness(.35)}
+.nem.hit{animation:hit .45s}
+@keyframes hit{20%{transform:translate(-6px,2px)}45%{transform:translate(5px,-2px)}70%{transform:translate(-3px,1px)}}
+.mosse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mosse button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:56px;line-height:1.15}
+.mosse button small{font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
+.mosse button.sang small,.mosse button.pri small{color:inherit;opacity:.85}
+/* oggetti, scheda */
+.ogg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:2.5px solid var(--osso);background:var(--pan);margin-bottom:8px}
+.ogg svg{width:44px;height:44px}.ogg .a{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.ogg .a button{min-height:40px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stats div{border:2.5px solid var(--osso);background:var(--pan);padding:6px;text-align:center}.stats b{display:block;font:400 28px/1 "Dela Gothic One";color:var(--osso)}.stats span{font-size:12.5px;color:var(--mut)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pick button{padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700}
+.pick button svg{width:72px;height:72px;border:2px solid var(--osso)}
+.pick button[aria-pressed=true]{background:var(--osso);color:var(--ink)}
+.abil{padding:8px 10px;border:2.5px solid var(--osso);margin-bottom:6px;background:var(--pan)}.abil.lock{opacity:.4}
+.log{list-style:none;margin:0;padding:0}.log li{padding:8px 0;border-bottom:1.5px solid #2c2722;font-size:15px}
+.log li.crit b{color:var(--lum)}.log li.fail b{color:var(--sangl)}.log li.mst{color:var(--mut)}.log li.morte{color:var(--sangl);font-weight:700}
+.log time{font-size:12px;color:var(--mut);margin-right:6px}
+.code{font:400 54px/1 "Dela Gothic One";letter-spacing:.12em;text-align:center}
+.qr{display:flex;justify-content:center}.qr svg{width:190px;height:190px;background:var(--osso);padding:6px}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:900}
 </style>
 <main class="wrap" id="app"></main>
 
 <style>
-/* compagnia */
-.party{display:grid;gap:8px}
-.pc{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:#0b1512}
-.pc svg.ri{width:52px;height:52px;border-radius:12px}
-.pc.turn{border-color:var(--lum);box-shadow:0 0 0 2px var(--lum) inset,0 0 20px rgba(95,224,191,.2)}
-.pc.giu{opacity:.55}
-.pc .nm{font-weight:800}.pc .bars{display:grid;gap:3px;margin-top:3px}
-.bar{height:7px;border-radius:9px;background:#2a1512;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
-.pips{display:flex;gap:2px}.pips i{flex:1;height:7px;border-radius:2px;background:#22202c}.pips i.on{background:var(--eco);box-shadow:0 0 6px var(--eco)}.pips i.sc{background:#5a3a7a}
-/* tabellone */
-.board{position:relative;border-radius:18px;overflow:hidden;border:2px solid #3a3220;background:#050a08;box-shadow:0 0 0 4px #0a0f0d inset}
-.board>svg.bg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
-.board>svg.mp{position:relative;display:block;width:100%;height:auto}
-.nodo{cursor:pointer}.nodo.r circle.o{animation:pul 1.4s ease-in-out infinite}
-@keyframes pul{50%{stroke-width:6;stroke-opacity:.4}}
-/* azioni */
-.mosse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.mosse button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:6px}
-.mosse button small{font-weight:500;font-size:12px;color:var(--mut)}
-.mosse button.pri small{color:#08352a}
-.turnbox{border:2px solid var(--lum);box-shadow:0 0 30px rgba(95,224,191,.15)}
-.log{list-style:none;margin:0;padding:0}.log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.log li.crit b{color:var(--lum)}.log li.fail b{color:var(--red)}.log li.mst{color:#cdb8ff}.log li.morte{color:var(--red);font-weight:700}
-.log time{font-size:12px;color:var(--mut);margin-right:6px}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.pick button{min-height:auto;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
-.pick button svg{width:64px;height:64px;border-radius:10px}
-.pick button[aria-pressed=true]{border-color:var(--lum);box-shadow:0 0 0 2px var(--lum) inset;background:#0f2a24}
-.code{font:900 46px/1 Cinzel,serif;letter-spacing:.14em;text-align:center;color:var(--lum);text-shadow:0 0 20px rgba(95,224,191,.4)}
-.qr{display:flex;justify-content:center}.qr svg{width:190px;height:190px;background:#fff;border-radius:12px;padding:6px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
-.stats div{background:#0a1411;border:1px solid var(--line);border-radius:10px;padding:6px}.stats b{display:block;font:800 22px/1 Cinzel,serif;color:var(--lum)}
-.stats span{font-size:12px;color:var(--mut)}
-.abil{padding:8px 10px;border-left:3px solid var(--lum);background:#0a1411;border-radius:0 10px 10px 0;margin-bottom:6px}.abil.lock{opacity:.45;border-color:var(--line)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--ink);border-top:3px solid var(--osso);padding-bottom:env(safe-area-inset-bottom);z-index:7}
+nav.tabs button{border:0;background:transparent;min-height:60px;color:var(--mut);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--ink);background:var(--osso)}
+nav.tabs .dot{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:9px;background:var(--sangl)}
+/* sovrapposizione: macchia d'inchiostro, carte, dadi, titoli di capitolo */
+#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:var(--ink);padding:24px;clip-path:circle(0 at 50% 50%)}
+#ov.on{display:flex;animation:ink .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes ink{from{clip-path:circle(0 at 50% 55%)}to{clip-path:circle(150% at 50% 55%)}}
+#ov .burst{position:absolute;inset:0;pointer-events:none;opacity:.5}
+#ov .box{position:relative;text-align:center;width:min(360px,88vw)}
+#ov .dd{width:min(170px,48vw);margin:0 auto;animation:roll .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes roll{0%{transform:rotate(-540deg) scale(.3);opacity:0}70%{transform:rotate(14deg) scale(1.08)}100%{transform:none}}
+#ov .es{font:400 34px/1.05 "Dela Gothic One";margin-top:12px;animation:slam .35s .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slam{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
+#ov .es.ok{color:var(--osso)}#ov .es.ko{color:var(--sangl)}
+#ov p{margin:8px 0 0}
+#ov .tit{font:800 clamp(34px,10vw,52px)/1.05 "Shippori Mincho B1",serif;animation:slam .5s .15s cubic-bezier(.2,.8,.2,1) both}
+#ov .vig{animation:slam .45s .1s cubic-bezier(.2,.8,.2,1) both}
+#ov .chiudi{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;background:var(--sang);color:var(--osso);border:2.5px solid var(--osso);padding:10px 16px;font-weight:900;display:none;max-width:90vw;text-align:center}
 </style>
 <nav class="tabs" id="tabs"></nav>
-<style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(10,18,15,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:7}
-nav.tabs button{border:0;border-radius:0;background:transparent;min-height:60px;color:var(--mut);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-nav.tabs button svg{width:22px;height:22px}
-nav.tabs button[aria-current=page]{color:var(--lum);box-shadow:0 -3px 0 var(--lum) inset}
-nav.tabs button .dot{width:7px;height:7px;border-radius:50%;background:var(--red);position:absolute;margin:-18px 0 0 22px}
-/* sovrapposizione: carte girate e dadi */
-#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(2,5,4,.82);backdrop-filter:blur(3px);padding:24px;perspective:900px}
-#ov.on{display:flex}
-#ov .fl{width:min(300px,78vw);transform-style:preserve-3d;animation:flip .7s cubic-bezier(.2,.8,.2,1) both;text-align:center}
-@keyframes flip{from{transform:rotateY(180deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
-#ov .dd{width:min(180px,50vw);margin:0 auto;animation:roll .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes roll{0%{transform:rotate(-540deg) scale(.3);opacity:0}70%{transform:rotate(20deg) scale(1.1)}100%{transform:none}}
-#ov .es{font:900 30px/1.1 Cinzel,serif;margin-top:12px}
-#ov .es.ok{color:var(--lum)}#ov .es.ko{color:var(--red)}
-#ov p{color:#cfe0d8;margin:8px 0 0}
-#ov .big{font:900 34px/1.1 Cinzel,serif;color:var(--oro);text-shadow:0 0 30px rgba(201,169,106,.5)}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;background:#3a1814;color:#ffd9d2;border:1px solid #6a2a20;padding:10px 16px;border-radius:12px;font-weight:700;display:none;max-width:90vw;text-align:center}
-.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-</style>
 <div id="ov" role="dialog" aria-live="assertive"></div>
 <div id="toast" role="status"></div>
 
@@ -147,8 +159,16 @@ nav.tabs button .dot{width:7px;height:7px;border-radius:50%;background:var(--red
 <script src="lib/qrcode.js"></script>
 <script src="js/data.js"></script>
 <script src="js/rules.js"></script>
+<script src="js/content/storia1.js"></script>
+<script src="js/content/storia2.js"></script>
+<script src="js/content/eventi.js"></script>
+<script src="js/content/png.js"></script>
+<script src="js/content/varie.js"></script>
+<script src="js/campagna.js"></script>
 <script src="js/img.js"></script>
 <script src="js/art.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/vis.js"></script>
 <script src="js/sfx.js"></script>
 <script src="js/net.js"></script>
 <script src="js/ui.js"></script>
