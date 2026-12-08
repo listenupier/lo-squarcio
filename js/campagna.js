@@ -100,6 +100,7 @@ function entra(S,nodo){
  if(n.tipo==='fondo'&&!cap.boss){n.visto=n.fatto=true;S.mappa.pos=n.id;S.stanza={tipo:'fondo',nodo:n.id,risolta:true};S.fase='stanza';return vaiA(S,cap.chiusura)}
  const e=SQ.applica(S,{type:'vai',nodo},{dev:'cpu',master:true});if(e)return e;
  if(S.stanza?.tipo==='mercante')S.stanza.risolta=true;
+ if(S.stanza?.tipo==='trappola')_.nonMorti(S).filter(p=>p.stato==='terra').forEach(p=>{p.stato='ok';p.hp=1;_.log(S,'si rialza a fatica, con una sola goccia di forza.','fail',p.nome)});
  if(S.combat){if(n.tipo==='fondo'&&cap.boss&&S.combat.nemici[0]?.id!==cap.boss){S.combat=null;_.iniziaCombattimento(S,[[cap.boss]],'fondo')}variante(S)}
  if(S.stanza?.tipo==='evento'&&!S.stanza.risolta){
   const pers=C.PERSONALI.filter(p=>!c.personali.includes(p.id)&&C.requisito(S,p.req));

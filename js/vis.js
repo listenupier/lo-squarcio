@@ -69,7 +69,7 @@ campana:function(c){var h=U('campana');return S('campana','Una campana di bronzo
 <path d="M60 170h24M240 180h30M100 188h18" stroke-width="1" opacity=".25"/>`,
 A('campana','sway','50% 0',4.5,'transform:rotate(-2.4deg)','transform:rotate(2.4deg)'));},
 
-volto:function(c){var h=U('volto'),s='',t='';for(var i=0;i<8;i++){s+='M'+(176+i*1.6)+' '+(62+i*10)+'l8 4M';}
+volto:function(c){var h=U('volto'),s='',t='';for(var i=0;i<8;i++){s+='M'+(176+i*1.6)+' '+(62+i*10)+'l8 4';}
 for(i=0;i<7;i++){t+='M'+(143+i*5.2)+' 128v14';}
 return S('volto','Un volto umano cucito, appeso come una maschera',c,
 `<path d="M160 0V22" stroke-width="3"/>

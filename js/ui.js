@@ -79,6 +79,7 @@ function vCitta(){
  let h=`<div class="hero">${vignetta(VS[cap.strato],cap.strato)}<div class="tx"><p>Capitolo ${c.cap+1} di ${C.CAP.length}</p><h1>${esc(cap.titolo)}</h1></div></div>`;
  h+=`<div class="narr">${esc(c.cap===0?'Orlo. La piattaforma del Taglio. Il vento che sale dal basso sa di ferro.':cap.sinossi)}</div>`;
  if(c.descr)h+=`<p class="sm mut">${esc(c.descr)}</p>`;
+ if(!m.length)h+=`<div class="esito ko"><b>Nessuno è rimasto.</b><p class="sm" style="margin:4px 0 0">Tutta la compagnia è perduta. Create nuovi condannati nella scheda Scheda e unitevi: la campagna riparte da questo capitolo.</p></div>`;
  h+=entraBox()+`<div class="sec">La compagnia</div>`+party();
  if(p){const pronto=!!c.pronti[p.id],np=m.filter(x=>c.pronti[x.id]).length;
   h+=`<div class="pan mt"><div class="row sp"><b>${np} di ${m.length} pronti</b><span class="xs mut">si scende quando tutti sono pronti</span></div><button class="${pronto?'ghost':'sang'} full mt" data-a='${JSON.stringify({type:'pronto',pid:p.id})}'>${pronto?'Aspetta, non sono pronto':'Sono pronto, scendiamo'}</button></div>`;
@@ -101,10 +102,10 @@ function vScena(){
   h+=`<div class="esito ${e.ok?'':'ko'}"><div class="row sp"><b>${esc(e.scelta)}</b>${e.prova?`<span class="tag ${e.ok?'':'s'}">${esc(e.chi)}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}</span>`:''}</div><p class="mn" style="font-size:16.5px;margin:8px 0 4px;line-height:1.5">${esc(e.testo)}</p>${e.res?`<p class="xs mut" style="margin:0">${esc(e.res)}</p>`:''}</div>`;
   return h+(p?btn({type:'avanti',pid:p.id},e.mostro?'Combattete':'Avanti','sang full'):entraBox());
  }
- const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length;
+ const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
  h+=`<div class="row sp" style="margin:4px 2px 8px"><b class="sm">Votate. Vince la maggioranza.</b><span class="xs mut">${nv} di ${m.length} hanno votato</span></div>`;
- h+=`<div class="voti">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;return `<button aria-pressed="${!!mia}" ${p?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled'}><b>${esc(o.t)}</b><span class="tal" aria-label="${chi.length} voti">${tacche(chi.length)}</span><small>${o.prova?`Prova di ${STAT[o.prova.stat]}, ${o.prova.cd} o più. `:''}${o.req?.gilda?esc(GILDE[o.req.gilda].n)+'. ':o.req?.razza?esc(RAZZE[o.req.razza].n)+'. ':''}${chi.length?'Votato da '+esc(chi.join(', ')):''}</small></button>`}).join('')}</div>`;
- return h+(p?'':entraBox());
+ h+=`<div class="voti">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;return `<button aria-pressed="${!!mia}" ${puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled'}><b>${esc(o.t)}</b><span class="tal" aria-label="${chi.length} voti">${tacche(chi.length)}</span><small>${o.prova?`Prova di ${STAT[o.prova.stat]}, ${o.prova.cd} o più. `:''}${o.req?.gilda?esc(GILDE[o.req.gilda].n)+'. ':o.req?.razza?esc(RAZZE[o.req.razza].n)+'. ':''}${chi.length?'Votato da '+esc(chi.join(', ')):''}</small></button>`}).join('')}</div>`;
+ return h+(p&&!puo?'<p class="sm mut">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>':'')+(p?'':entraBox());
 }
 
 /* ---------- tabellone con voto della strada ---------- */
@@ -183,7 +184,7 @@ function vScheda(){
  }
  if(lista.length>1)h+=`<div class="sec">I tuoi condannati</div><div class="pick">${lista.map(x=>`<button data-u="usa:${esc(x.id)}" aria-pressed="${x.id===p?.id}">${ritratto(x,'')}<b>${esc(x.nome)}</b><span class="xs">liv ${lv(x)}${x.stato==='morto'?', Smarrito':''}</span></button>`).join('')}</div>`;
  const N=APP.nuovo;
- h+=`<details class="pan mt" ${lista.length?'':'open'}><summary><h2 style="margin:0">Nuovo condannato</h2></summary>
+ h+=`<details class="pan mt" data-k="nuovo" ${!lista.length||APP.aperti.has('nuovo')?'open':''}><summary><h2 style="margin:0">Nuovo condannato</h2></summary>
  <label for="pn">Nome</label><input id="pn" maxlength="30" placeholder="Iseo Mezzacorda" autocomplete="off" style="font-size:20px">
  <div class="sec">Razza</div><div class="pick">${Object.entries(RAZZE).map(([k,r])=>`<button data-u="razza:${k}" aria-pressed="${N.razza===k}">${ritratto({razza:k,gilda:N.gilda},'')}<b>${esc(r.n)}</b><span class="xs">FOR ${r.FOR} AGI ${r.AGI} MEN ${r.MEN}</span></button>`).join('')}</div><p class="sm">${esc(RAZZE[N.razza].t)}</p>
  <div class="sec">Gilda</div><div class="pick">${Object.entries(GILDE).map(([k,g])=>`<button data-u="gilda:${k}" aria-pressed="${N.gilda===k}">${ART.emblema(k)}<b>${esc(g.n)}</b></button>`).join('')}</div>
@@ -217,6 +218,7 @@ function render(){
  $('#app').innerHTML=APP.tab==='gioco'?vTavoloGioco():APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo();
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp'].includes(act))$('#'+act).focus({preventScroll:true});
  mostraFlash();avvisa(dafare);
+ if(SFX.on&&s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente(s.strato);else SFX.fermaAmb?.();
 }
 let ovT;
 function mostraFlash(){
@@ -235,14 +237,14 @@ function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s
 
 /* ---------- eventi ---------- */
 $('#ov').addEventListener('click',()=>$('#ov').classList.remove('on'));
-$('#audio').addEventListener('click',e=>{SFX.on=!SFX.on;e.target.textContent=SFX.on?'Suono':'Muto';e.target.setAttribute('aria-pressed',SFX.on)});
+$('#audio').addEventListener('click',e=>{SFX.on=!SFX.on;render();e.target.textContent=SFX.on?'Suono':'Muto';e.target.setAttribute('aria-pressed',SFX.on)});
 $('#audio').textContent=SFX.on?'Suono':'Muto';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
 document.addEventListener('click',e=>{
  SFX.sblocca();
  const t=e.target.closest('[data-t]');if(t){APP.target=t.dataset.t;return render()}
- const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;return manda(JSON.parse(a.dataset.a))}
+ const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);if(x.type==='compra')toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Fatto. Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');return manda(x)}
  const u=e.target.closest('[data-u]');if(!u)return;const [k,v]=u.dataset.u.split(':');
  switch(k){
   case 'tab':APP.tab=v;scrollTo(0,0);return render();

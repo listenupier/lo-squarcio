@@ -31,7 +31,7 @@ button.pri{background:var(--osso);color:var(--ink)}
 button.sang{background:var(--sang);border-color:var(--sang);color:var(--osso)}
 button.ghost{background:transparent;border-color:#4a433b}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sangl);outline-offset:2px}
-button:disabled{opacity:.38;cursor:not-allowed}
+button:disabled{opacity:.6;cursor:not-allowed;border-style:dashed}
 input,select,textarea{width:100%;min-height:48px;padding:8px 12px;border-radius:0;border:2.5px solid var(--osso);background:var(--pan);caret-color:var(--sangl)}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 .wrap{max-width:640px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 22px}
@@ -97,7 +97,7 @@ header.top b{font:800 17px/1 "Shippori Mincho B1",serif;white-space:nowrap}
 /* combattimento */
 .nemici{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .nem{position:relative;border:3px solid var(--osso);background:var(--ink);padding:0;min-height:0;text-align:left;display:block;font-weight:500}
-.nem svg{display:block;width:100%;height:auto}
+.nem svg{display:block;width:100%;height:clamp(110px,24vh,180px)}
 .nem .nn{background:var(--osso);color:var(--ink);padding:4px 6px;font:800 14px/1.15 "Shippori Mincho B1",serif}
 .nem .ta{display:flex;gap:2px;padding:4px 6px 6px;flex-wrap:wrap}.nem .ta i{width:6px;height:10px;background:var(--osso);transform:skewX(-14deg)}.nem .ta i.x{background:#3a332c}
 .nem .st{font-size:12px;padding:0 6px 6px;color:var(--mut)}

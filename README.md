@@ -1,12 +1,12 @@
-# Lo Squarcio
+# I Nomi nella Lumite
 
-Gioco di ruolo dark fantasy da giocare a voce con gli amici, ognuno dal proprio telefono.
-Tabellone, carte, dadi, segnalini e schede sono tutti nell'app. Nessun account.
+Gioco di ruolo dark fantasy horror da giocare insieme a voce, ognuno dal proprio telefono.
+Nessun master: la storia la racconta il gioco, si vota tutti dal telefono. Campagna di 12 capitoli.
 
 Gioca: https://listenupier.github.io/lo-squarcio/
 
-- Il master apre il tavolo e tiene il telefono acceso: è lui che tiene la partita.
-- Gli altri entrano con il codice di 4 caratteri o il QR.
-- Test delle regole: `node --test test/rules.test.js`
+- Un telefono apre la lobby e tiene la partita (tenetelo acceso); gli altri entrano con il codice o il QR.
+- Test: `node --test test/rules.test.js test/campagna.test.js`
+- Storia e regole di scrittura: `docs/storia/bibbia.md`
 
 Librerie incluse in `lib/`: PeerJS 1.5.4 (MIT), qrcode-generator 1.4.4 (MIT).
