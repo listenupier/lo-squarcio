@@ -15,7 +15,9 @@ Work in two steps. Do not skip step 1.
 
 Save everything into a folder `art/`, using the exact file names below. Convert each image to `.webp` at quality 82 when you are done. Then build `art/_provino.png`, a contact sheet of all assets with their file names written under them, so they can be reviewed at a glance.
 
-Finally, either push the `art/` folder to the GitHub repo `listenupier/lo-squarcio` on a new branch called `arte`, or zip it as `arte.zip`. Ask the user which one before doing it.
+Do the generation with a script, not by hand: write a Python script that calls the Gemini API with the user's AI Studio API key (read it from the environment variable `GEMINI_API_KEY`, never write it into a file that gets committed). The script loops over every asset listed below, attaches the reference images, saves the files and skips any file that already exists, so a run that stops can resume. After the style anchor is approved, run the whole set in one go.
+
+Delivery: clone `https://github.com/listenupier/lo-squarcio`, create a branch called `arte`, put the `art/` folder at the top of the repo (only the `.webp` files, the contact sheet and a `art/prompts.json` with the prompt used for each file), commit and push the branch. Do not touch any other file and do not push to `main`. If pushing fails because of permissions, zip the folder as `arte.zip` and tell the user.
 
 ## HOUSE STYLE (append to every prompt)
 
