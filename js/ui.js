@@ -264,13 +264,13 @@ function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s
 function gioca(el,x,y){
  const a=JSON.parse(el.dataset.gioca);
  if(el.dataset.mira){const sotto=document.elementsFromPoint(x,y).find(n=>n.closest?.('[data-t]'));const t=sotto?.closest('[data-t]');if(t)APP.target=t.dataset.t;a.target=APP.target}
- el.classList.add('via');SFX.play(a.type==='voto'?'gettone':'carta_posa');APP.su=null;
+ el.classList.add('via');SFX.play(a.type==='voto'?'gettone':'carta_posa',.45);APP.su=null;
  setTimeout(()=>manda(a),180);
 }
 let tr=null;
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.mano .carta[data-gioca]');if(!el)return;tr={el,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}});
 document.addEventListener('pointermove',e=>{if(!tr||e.pointerId!==tr.id)return;const dx=e.clientX-tr.x0,dy=e.clientY-tr.y0;
- if(!tr.on&&dy<-12&&Math.abs(dy)>Math.abs(dx)*1.2){tr.on=true;const r=tr.el.getBoundingClientRect(),ph=document.createElement('div');ph.className='posto';ph.style.cssText=`flex:0 0 ${r.width}px;height:${r.height}px`;tr.el.after(ph);tr.ph=ph;Object.assign(tr.el.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:0});tr.el.classList.add('trascina');try{tr.el.setPointerCapture(e.pointerId)}catch(x){}SFX.play('carta_scivola',.6)}
+ if(!tr.on&&dy<-12&&Math.abs(dy)>Math.abs(dx)*1.2){tr.on=true;const r=tr.el.getBoundingClientRect(),ph=document.createElement('div');ph.className='posto';ph.style.cssText=`flex:0 0 ${r.width}px;height:${r.height}px`;tr.el.after(ph);tr.ph=ph;Object.assign(tr.el.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:0});tr.el.classList.add('trascina');try{tr.el.setPointerCapture(e.pointerId)}catch(x){}SFX.play('carta_scivola',.3)}
  if(tr.on){e.preventDefault();tr.el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/20}deg) scale(1.05)`;
   document.querySelectorAll('.nem.bersaglio').forEach(n=>n.classList.remove('bersaglio'));if(tr.el.dataset.mira){const t=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest?.('[data-t]')).find(Boolean);if(t)t.classList.add('bersaglio')}}},{passive:false});
 document.addEventListener('pointerup',e=>{if(!tr||e.pointerId!==tr.id)return;const t=tr;tr=null;const dy=e.clientY-t.y0;document.querySelectorAll('.nem.bersaglio').forEach(n=>n.classList.remove('bersaglio'));
@@ -279,20 +279,20 @@ document.addEventListener('pointercancel',()=>{if(tr){tr.el.classList.remove('tr
 
 /* ---------- eventi ---------- */
 $('#ov').addEventListener('click',()=>$('#ov').classList.remove('on'));
-$('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;if(SFX.on)SFX.play('tocca');render()});
+$('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
 document.addEventListener('click',e=>{
  SFX.sblocca();
  const mc=e.target.closest('.mano .carta');
- if(mc){if(mc.dataset.trascinata)return;if(!mc.dataset.gioca){SFX.play('errore',.5);return}if(APP.su===mc.dataset.k)return gioca(mc,e.clientX,e.clientY);APP.su=mc.dataset.k;SFX.play('carta_scivola',.5);document.querySelectorAll('.mano .carta.su').forEach(n=>n.classList.remove('su'));mc.classList.add('su');return}
- const t=e.target.closest('[data-t]');if(t){APP.target=t.dataset.t;SFX.play('tocca');const sel=APP.su&&document.querySelector(`.mano .carta[data-k="${APP.su}"][data-mira]`);if(sel)return gioca(sel,0,0);return render()}
- const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);SFX.play(x.type==='voto'?'gettone':x.type==='compra'?'lumite':x.type==='pronto'?'gettone':'tocca');if(x.type==='compra')toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');return manda(x)}
- const u=e.target.closest('[data-u]');if(!u)return;const [k,v]=u.dataset.u.split(':');SFX.play('tocca',.6);
+ if(mc){if(mc.dataset.trascinata)return;if(!mc.dataset.gioca){SFX.play('errore',.5);return}if(APP.su===mc.dataset.k)return gioca(mc,e.clientX,e.clientY);APP.su=mc.dataset.k;SFX.play('carta_scivola',.25);document.querySelectorAll('.mano .carta.su').forEach(n=>n.classList.remove('su'));mc.classList.add('su');return}
+ const t=e.target.closest('[data-t]');if(t){APP.target=t.dataset.t;SFX.play('tocca',.25);const sel=APP.su&&document.querySelector(`.mano .carta[data-k="${APP.su}"][data-mira]`);if(sel)return gioca(sel,0,0);return render()}
+ const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);if(['voto','pronto'].includes(x.type))SFX.play('gettone',.45);else if(x.type==='compra')SFX.play('lumite',.5);if(x.type==='compra')toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');return manda(x)}
+ const u=e.target.closest('[data-u]');if(!u)return;const [k,v]=u.dataset.u.split(':');
  switch(k){
-  case 'tab':APP.tab=v;scrollTo(0,0);SFX.play('pagina',.5);return render();
+  case 'tab':APP.tab=v;scrollTo(0,0);return render();
   case 'neg':APP.negozio=v;return render();
-  case 'ogg':APP.ogg=APP.ogg===+v?null:+v;SFX.play('carta_gira',.6);return render();
+  case 'ogg':APP.ogg=APP.ogg===+v?null:+v;return render();
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entra(c)}
   case 'nuova':{if(LS.get('sq_lobby')&&u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}APP.S=C.nuova(($('#tn').value||'').trim()||'Compagnia senza nome');LS.set('sq_lobby',APP.S);APP.tab='tavolo';return apriLobby(codice())}
   case 'riapri':APP.S=LS.get('sq_lobby');return apriLobby(LS.get('sq_hostcode')||codice());

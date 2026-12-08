@@ -5,7 +5,7 @@ const MAP=root.SQ_SUONI||{};
 let ctx=null,master=null,on=true,buf={},carica={},bed=null;
 try{on=localStorage.getItem('sq_audio')!=='0'}catch(e){}
 function avvia(){
- if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination)}catch(e){return null}
+ if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}catch(e){return null}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}catch(e){}
   precarica()}
@@ -47,7 +47,7 @@ function play(n,vol=1,quando=0){
 function ambiente(key){
  if(!on||!key){ferma();return}if(bed&&bed.key===key)return;if(!ctx)return;avvia();
  const u=file(key);ferma();if(!u)return;const mio={key};bed=mio;
- prendi(u).then(b=>{if(bed!==mio||!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(master);s.start();g.gain.linearRampToValueAtTime(.55,ctx.currentTime+3);mio.s=s;mio.g=g});
+ prendi(u).then(b=>{if(bed!==mio||!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(master);s.start();g.gain.linearRampToValueAtTime(.35,ctx.currentTime+3);mio.s=s;mio.g=g});
 }
 function ferma(){if(!bed||!ctx)return;const b=bed;bed=null;if(b.g){const t=ctx.currentTime;b.g.gain.cancelScheduledValues(t);b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+1.5);setTimeout(()=>{try{b.s.stop()}catch(e){}},1700)}}
 root.SQ_SFX={
