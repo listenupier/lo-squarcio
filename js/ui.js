@@ -265,6 +265,7 @@ function render(){
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suono acceso':'Suono spento');
  mostraFlash();suoniNuovi();feritePg();avvisa(dafare);
+ document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
 }
 let ovT;
@@ -337,3 +338,10 @@ const t0=(Q.get('t')||'').toUpperCase();
 if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
 else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
 }
+
+/* Inclinazione 3D delle carte al tocco: effetto prospettiva, nessun costo se non si tocca. */
+(function(){const el=()=>document.getElementById('app');let cur=null;
+ const rot=(c,e)=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(600px) rotateX(${(-y*12).toFixed(1)}deg) rotateY(${(x*14).toFixed(1)}deg)`};
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const c=e.target.closest&&e.target.closest('.carta.nem,.mano .carta');if(cur&&cur!==c){cur.style.transform='';cur=null}if(c&&!c.classList.contains('trascina')){cur=c;rot(c,e)}},{passive:true});
+ document.addEventListener('pointerleave',()=>{if(cur){cur.style.transform='';cur=null}},true);
+})();
