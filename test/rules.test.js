@@ -169,3 +169,8 @@ test('chi è mancato recupera esperienza quando torna',()=>{
  const S=party();S.pgs.pa.xp=600;const c=SQ.nuovoPg({id:'pc',owner:'c',nome:'Ultimo',razza:'calatini',gilda:'cerusico'});
  SQ.applica(S,{type:'unisci',pg:c},{dev:'c'});assert.ok(S.pgs.pc.xp>=200);
 });
+test('modalità Onore: la disfatta chiude la campagna',()=>{
+ const S=party();S.c={cap:0,fase:'citta',segni:{}};
+ SQ.applica(S,{type:'onore'},{dev:'host'});assert.ok(S.onore);
+ SQ._sconfitta(S);assert.equal(S.c.fase,'epilogo');assert.ok(S.c.onoreCaduta);
+});
