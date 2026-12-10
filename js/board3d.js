@@ -313,6 +313,8 @@
       const wallMat = new THREE.MeshStandardMaterial({ color: 0x1c1613, roughness: 0.95 });
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x13222a, roughness: 0.35, metalness: 0.2 });
+      let wallCount = 0;
+      let waterCount = 0;
 
       const celle = mappa.celle || [];
       for (let y = 0; y < rows; y++) {
@@ -322,21 +324,27 @@
           if (val !== 1 && val !== 2) continue;
           const wpos = gridToWorld(x, y, cols, rows, TILE_SIZE);
           if (val === 1) {
-            const wall = new THREE.Mesh(wallGeo, wallMat.clone());
+            const wall = new THREE.Mesh(wallGeo, wallMat);
             wall.position.set(wpos.x, 0.36, wpos.z);
             mapGroup.add(wall);
+            wallCount++;
           } else {
-            const water = new THREE.Mesh(waterGeo, waterMat.clone());
+            const water = new THREE.Mesh(waterGeo, waterMat);
             water.rotation.x = -Math.PI / 2;
             water.position.set(wpos.x, 0.015, wpos.z);
             mapGroup.add(water);
+            waterCount++;
           }
         }
       }
-      wallGeo.dispose();
-      wallMat.dispose();
-      waterGeo.dispose();
-      waterMat.dispose();
+      if (wallCount === 0) {
+        wallGeo.dispose();
+        wallMat.dispose();
+      }
+      if (waterCount === 0) {
+        waterGeo.dispose();
+        waterMat.dispose();
+      }
 
       // Lumite PointLights
       const luci = Array.isArray(mappa.luci) ? mappa.luci : [];
@@ -532,6 +540,14 @@
           resolve({ valore, crit: Boolean(opts.crit), fumble: Boolean(opts.fumble) });
           return;
         }
+        if (state.diceAnim) {
+          const prev = state.diceAnim;
+          state.diceAnim = null;
+          if (prev.mesh.parent) fxGroup.remove(prev.mesh);
+          prev.mesh.geometry.dispose();
+          prev.mesh.material.dispose();
+          prev.resolve(prev.payload);
+        }
         const color = opts.crit ? 0x3fb59a : (opts.fumble ? 0xa3141c : 0xe8e0cb);
         const geo = new THREE.IcosahedronGeometry(0.45, 0);
         const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.15 });
@@ -565,6 +581,7 @@
     function handleTap(clientX, clientY) {
       if (!state.mappa) return;
       const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const ndc = new THREE.Vector2(
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1
@@ -630,6 +647,11 @@
       }
     }
 
+    function onPointerCancel(e) {
+      pointers.delete(e.pointerId);
+      lastPinchDist = 0;
+    }
+
     function onWheel(e) {
       e.preventDefault();
       const factor = e.deltaY > 0 ? 0.9 : 1.1;
@@ -651,7 +673,7 @@
     dom.addEventListener('pointerdown', onPointerDown);
     dom.addEventListener('pointermove', onPointerMove);
     dom.addEventListener('pointerup', onPointerUp);
-    dom.addEventListener('pointercancel', onPointerUp);
+    dom.addEventListener('pointercancel', onPointerCancel);
     dom.addEventListener('wheel', onWheel, { passive: false });
     root.addEventListener('resize', onResize);
 
@@ -674,7 +696,7 @@
         dom.removeEventListener('pointerdown', onPointerDown);
         dom.removeEventListener('pointermove', onPointerMove);
         dom.removeEventListener('pointerup', onPointerUp);
-        dom.removeEventListener('pointercancel', onPointerUp);
+        dom.removeEventListener('pointercancel', onPointerCancel);
         dom.removeEventListener('wheel', onWheel);
         root.removeEventListener('resize', onResize);
         disposeGroup(mapGroup);
