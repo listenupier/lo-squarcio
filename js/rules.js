@@ -1,7 +1,7 @@
 /* Lo Squarcio — motore di regole. Gira solo sul telefono del master (fonte di verità). */
 (function(root){
 const D=typeof module!=='undefined'?require('./data.js'):root.SQ_DATA;
-const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA,RAZZA_ALIAS,GILDA_ALIAS}=D;
+const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA,RAZZA_ALIAS,GILDA_ALIAS,SEDE}=D;
 const SQ={D,rng:Math.random};
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
 /* SRD 5.1 (CC-BY-4.0): vantaggio/svantaggio. Non si sommano: contano solo come +1, -1 o 0. */
@@ -15,10 +15,17 @@ SQ.fmt=fmt;
 
 /* ---------- personaggi ---------- */
 SQ.lvl=p=>Math.min(10,1+Math.floor((p.xp||0)/100));
-SQ.stat=(p,s)=>(RAZZE[p.razza]?.[s]||0)+(GILDE[p.gilda]?.[s]||0)+Math.floor((SQ.lvl(p)-1)/3);
-SQ.hpMax=p=>12+(RAZZE[p.razza]?.hp||0)+(GILDE[p.gilda]?.hp||0)+4*(SQ.lvl(p)-1);
+/* bonus da razza (forze e debolezze) e da equipaggiamento (sempre, o per affinità di classe/razza) */
+SQ.affine=(p,o)=>!!(o&&o.aff&&((o.aff.gilda||[]).includes(p.gilda)||(o.aff.razza||[]).includes(p.razza)));
+SQ.portati=p=>[p.arma,p.armatura,...(p.zaino||[]).filter(i=>OGGETTI[i]?.tipo==='reliquia')].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).map(i=>OGGETTI[i]).filter(Boolean);
+SQ.bonus=(p,k)=>{let t=(RAZZE[p.razza]?.fx?.[k])||0;for(const o of SQ.portati(p)){t+=(o.bonus?.[k])||0;if(SQ.affine(p,o))t+=(o.aff.bonus?.[k])||0}return t};
+SQ.minimo=(p,k,def)=>{let v=RAZZE[p.razza]?.fx?.[k]||def;for(const o of SQ.portati(p)){if(o.bonus?.[k])v=Math.min(v,o.bonus[k]);if(SQ.affine(p,o)&&o.aff.bonus?.[k])v=Math.min(v,o.aff.bonus[k])}return v};
+/* punti statistica: uno a livello, salire costa 1, poi 2, poi 3 punti (massimo +3 per statistica) */
+SQ.punti=p=>Math.max(0,SQ.lvl(p)-1-Object.values(p.alloc||{}).reduce((t,k)=>t+k*(k+1)/2,0));
+SQ.stat=(p,s)=>(RAZZE[p.razza]?.[s]||0)+(GILDE[p.gilda]?.[s]||0)+((p.alloc||{})[s]||0)+SQ.bonus(p,s);
+SQ.hpMax=p=>Math.max(6,12+(RAZZE[p.razza]?.hp||0)+(GILDE[p.gilda]?.hp||0)+4*(SQ.lvl(p)-1)+SQ.bonus(p,'hp'));
 SQ.passiva=(p,k)=>(p.zaino||[]).reduce((t,i)=>t+((OGGETTI[i]?.tipo==='reliquia'&&OGGETTI[i].fx?.[k])||0),0);
-SQ.dif=p=>10+Math.floor(SQ.stat(p,'AGI')/2)+(OGGETTI[p.armatura]?.dif||0);
+SQ.dif=p=>10+Math.floor(SQ.stat(p,'AGI')/2)+(OGGETTI[p.armatura]?.dif||0)+SQ.bonus(p,'dif');
 SQ.abilita=p=>(GILDE[p.gilda]?.ab||[]).filter(a=>a.lv<=SQ.lvl(p));
 SQ.eco=e=>e>=10?["Smarrito",0]:e>=7?["Visioni",-2]:e>=4?["Sussurri",-1]:["Lucido",0];
 SQ.fama=f=>{let r=0;FAMA.forEach((x,i)=>{if(f>=x.min)r=i});return r};
@@ -53,8 +60,8 @@ SQ.attivi=attivi;
 SQ.capo=S=>{const a=attivi(S);return a.length?a[S.capo%a.length]:null};
 SQ.puoScendere=(S,s)=>s===0||(S.stratoMax>=s-1&&(!STRATI[s].req||!!S.fatte[STRATI[s].req]));
 SQ.disponibile=(S,m)=>!S.fatte[m.id]&&m.req.every(r=>S.fatte[r]);
-SQ.prezzo=(i,mercante)=>Math.ceil((OGGETTI[i].prezzo||0)*(mercante?1.25:1));
-SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&OGGETTI[i].rar<=SQ.fama(S.fama));
+SQ.prezzo=(i,mercante,p)=>Math.ceil((OGGETTI[i]?.prezzo||0)*(mercante?1.25:1)*(1-(p?SQ.bonus(p,'sconto'):0)));
+SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&!OGGETTI[i].unico&&OGGETTI[i].rar<=Math.min(3,SQ.fama(S.fama)+((S.sede||{}).armeria||0)));
 
 function eco(S,p,n){
  if(!p||p.stato==='morto')return;
@@ -74,13 +81,15 @@ function ferisci(S,p,n){
  if(p.hp===0){p.stato='terra';log(S,'è a terra!','fail',p.nome)}
 }
 function cura(p,n){if(p.stato==='ok'||p.stato==='terra'){p.hp=clamp(p.hp+n,0,SQ.hpMax(p));if(p.stato==='terra'&&p.hp>0)p.stato='ok'}}
-function daiXp(S,p,n){if(!p||p.stato==='morto')return;const l=SQ.lvl(p);p.xp+=Math.round(n*(1+(RAZZE[p.razza]?.xp||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
+function daiXp(S,p,n){if(!p||p.stato==='morto')return;const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
 function oggettoCasuale(s,bonus=0){
- const max=clamp(Math.floor(s*0.7)+bonus,0,3);
- const pool=Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&OGGETTI[i].rar<=max&&OGGETTI[i].rar>=Math.max(0,max-1));
- return pick(pool);
+ /* grado del bottino: Comune, Raro, Epico, Mitico (Leggendario solo dai capi). Più si scende, più è facile trovare di meglio. */
+ const r=SQ.rng()*100+s*4+bonus*15,grado=r<55?0:r<82?1:r<95?2:3;
+ for(let g=grado;g>=0;g--){const pool=Object.keys(OGGETTI).filter(i=>{const o=OGGETTI[i];return o.prezzo&&!o.capo&&o.tipo!=='chiave'&&(o.rar||0)===g});if(pool.length)return pick(pool)}
+ return null;
 }
+function oggettoCapo(){return pick(Object.keys(OGGETTI).filter(i=>OGGETTI[i].capo))}
 function recupero(S,p){
  const tieni=(p.zaino||[]).filter(i=>OGGETTI[i].tipo==='chiave'||i==='maschera_tessitore');
  const persi=(p.zaino||[]).length-tieni.length;
@@ -226,7 +235,7 @@ function entraStanza(S,nodo){
  }
  else if(T==='trappola'){
   const tr=pick(TRAPPOLE);S.stanza.trappola=tr.id;S.stanza.esiti=[];
-  attivi(S).forEach(p=>{const b=SQ.stat(p,tr.stat)+SQ.passiva(p,'trappole')+(RAZZE[p.razza]?.trappole||0)+(tr.stat==='MEN'?SQ.eco(p.eco)[1]:0);const n=d(20),ok=n!==1&&(n===20||n+b>=tr.cd);
+  attivi(S).forEach(p=>{const b=SQ.stat(p,tr.stat)+SQ.passiva(p,'trappole')+SQ.bonus(p,'trappole')+(tr.stat==='MEN'?SQ.eco(p.eco)[1]:0);const n=d(20),ok=n!==1&&(n===20||n+b>=tr.cd);
    let dn=0;if(!ok){dn=tira(tr.danno);ferisci(S,p,dn);if(tr.eco)eco(S,p,tr.eco)}
    S.stanza.esiti.push({chi:p.nome,n,tot:n+b,ok,dn,eco:ok?0:tr.eco});
    log(S,`${tr.n}: ${n}+${b}=${n+b} contro ${tr.cd} → ${ok?'evitata':'colpito, '+dn+' danni'+(tr.eco?' e +'+tr.eco+' Eco':'')}.`,ok?'':'fail',p.nome)});
@@ -236,7 +245,7 @@ function entraStanza(S,nodo){
  }
  else if(T==='evento'){const ev=pick(EVENTI);S.stanza.evento=ev.id;flash(S,{k:'carta',tit:ev.n,sub:ev.t,tipo:'evento'});log(S,`Evento: ${ev.n}. Decide ${capo?capo.nome:'il master'}.`,'mst','')}
  else if(T==='riposo'){flash(S,{k:'carta',tit:'Riposo',sub:'Un anfratto asciutto, lontano dai rumori.',tipo:'riposo'});log(S,'Un luogo sicuro per riposare.','mst','')}
- else if(T==='mercante'){const pool=Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&OGGETTI[i].rar<=clamp(Math.floor(s*0.7)+1,0,3));S.stanza.merce=[pick(pool),pick(pool),pick(pool)].filter((x,i,a)=>a.indexOf(x)===i);
+ else if(T==='mercante'){const pool=Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&!OGGETTI[i].capo&&OGGETTI[i].rar<=clamp(Math.floor(s*0.7)+1,0,3));const unici=pool.filter(i=>OGGETTI[i].unico);S.stanza.merce=[pick(pool),pick(pool),unici.length?pick(unici):pick(pool),pick(pool)].filter((x,i,a)=>a.indexOf(x)===i);
   flash(S,{k:'carta',tit:'Mercante errante',sub:'Non parla. Indica la merce e alza le dita.',tipo:'mercante'});log(S,'Un mercante errante. Prezzi alti, ma siete lontani dalla città.','mst','')}
  else if(T==='missione'){const m=MISSIONI.find(x=>x.id===S.missione);S.stanza.missione=m?.id;flash(S,{k:'carta',tit:m?m.n:'Missione',sub:m?m.t:'',tipo:'missione',img:m?{oggetto:m.ogg}:null});log(S,`Il luogo della missione: ${m?.n}.`,'mst','')}
 }
@@ -257,10 +266,10 @@ function effetti(S,eff,p){
 /* ---------- combattimento: mosse ---------- */
 function attacco(S,p,bersaglio,fx={}){
  const C=S.combat,arma=OGGETTI[p.arma]||{stat:'FOR',danno:[1,4],tiro:0};
- const st=fx.stat||arma.stat,mod=SQ.stat(p,st)+(fx.dado?0:(arma.tiro||0))+(fx.tiro||0)+(st==='MEN'?SQ.eco(p.eco)[1]:0);
- const n=SQ.d20(SQ.vantaggio(fx,bersaglio)),tot=n+mod,crit=fx.critico||n>=(fx.critDa||20),colpo=fx.sicuro||crit||(n!==1&&tot>=bersaglio.dif);
+ const st=fx.stat||arma.stat,mod=SQ.stat(p,st)+(fx.dado?0:(arma.tiro||0))+(fx.tiro||0)+SQ.bonus(p,'tiro')+((C.legame&&C.legame[p.id])||0)+(st==='MEN'?SQ.eco(p.eco)[1]:0);
+ const n=SQ.d20(SQ.vantaggio(fx,bersaglio)),tot=n+mod,crit=fx.critico||n>=Math.min(fx.critDa||20,SQ.minimo(p,'critDa',20)),colpo=fx.sicuro||crit||(n!==1&&tot>=bersaglio.dif);
  let dn=0;
- if(colpo){dn=fx.dado?tira(fx.dado)+SQ.stat(p,st):tira(arma.danno)+SQ.stat(p,st);dn+=(fx.danno||0)+SQ.passiva(p,'danno');
+ if(colpo){dn=fx.dado?tira(fx.dado)+SQ.stat(p,st):tira(arma.danno)+SQ.stat(p,st);dn+=(fx.danno||0)+SQ.passiva(p,'danno')+SQ.bonus(p,'danno')+(fx.dado?0:(arma.dannoPiu||0));dn=Math.max(1,dn);
   if(fx.extra)dn+=tira(fx.extra);if(C.veleno[p.id]){dn+=tira(C.veleno[p.id]);delete C.veleno[p.id]}
   if(crit)dn*=2;dn*=(fx.mult||1);
   if(bersaglio.abil==='corazza'&&!fx.ignora)dn=Math.max(1,dn-3);
@@ -339,7 +348,7 @@ SQ.applica=(S,a,ctx)=>{
  case 'compra':{if(!mio)return 'Non tuo';const o=OGGETTI[a.item];const merc=S.fase==='stanza'&&S.stanza?.tipo==='mercante';
   if(!o||!o.prezzo)return 'Non in vendita';if(S.fase!=='citta'&&!merc)return 'Il negozio è in città';
   if(merc&&!S.stanza.merce.includes(a.item))return 'Il mercante non ce l\'ha';if(!merc&&!SQ.negozio(S).includes(a.item))return 'Serve più fama';
-  const pr=SQ.prezzo(a.item,merc);if(p.lumite<pr)return 'Lumite insufficiente';p.lumite-=pr;p.zaino.push(a.item);log(S,`compra ${o.n} per ${pr} lumite.`,'',p.nome);return}
+  const pr=SQ.prezzo(a.item,merc,p);if(p.lumite<pr)return 'Lumite insufficiente';p.lumite-=pr;p.zaino.push(a.item);log(S,`compra ${o.n} per ${pr} lumite.`,'',p.nome);return}
  case 'vendi':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Si vende in città';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!o.prezzo)return 'Non vendibile';p.zaino.splice(i,1);const v=Math.floor(o.prezzo/2);p.lumite+=v;log(S,`vende ${o.n} per ${v} lumite.`,'',p.nome);return}
  case 'equip':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!['arma','armatura'].includes(o?.tipo))return 'Non equipaggiabile';
   const slot=o.tipo;const old=p[slot];p.zaino.splice(i,1);if(old)p.zaino.push(old);p[slot]=a.item;log(S,`impugna ${o.n}.`,'',p.nome);return}
@@ -369,12 +378,12 @@ SQ.applica=(S,a,ctx)=>{
   nonMorti(S).forEach(p=>{if(p.stato==='recuperato'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}});
   if(!attivi(S).length)return 'Nessuno in compagnia';
   S.strato=s;const m=MISSIONI.find(x=>x.id===S.missione&&x.s===s&&x.tipo==='prova');S.mappa=SQ.generaMappa(s,!!m);S.fase='mappa';S.stanza=null;S.giorno++;
-  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(RAZZE[p.razza]?.ecoMeno||0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
+  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-SQ.bonus(p,'ecoMeno')+SQ.bonus(p,'ecoPiu')-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
   log(S,`La compagnia scende: ${STRATI[s].n}.${STRATI[s].eco?' L\'Eco si fa sentire.':''}`,'mst','');
   flash(S,{k:'strato',tit:STRATI[s].n,sub:STRATI[s].t,img:{strato:s}});return}
  case 'oltre':{const n=S.mappa?.nodi[S.mappa.pos];if(S.fase!=='stanza'||n?.tipo!=='fondo'||!S.stanza?.risolta)return 'Prima sconfiggete il guardiano';const s=S.strato+1;if(!STRATI[s])return 'Questo è il fondo';if(!SQ.puoScendere(S,s))return 'Serve l\'oggetto chiave: '+(MISSIONI.find(m=>m.id===STRATI[s].req)?.n||'');
   S.strato=s;const m=MISSIONI.find(x=>x.id===S.missione&&x.s===s&&x.tipo==='prova');S.mappa=SQ.generaMappa(s,!!m);S.fase='mappa';S.stanza=null;
-  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(RAZZE[p.razza]?.ecoMeno||0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
+  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-SQ.bonus(p,'ecoMeno')+SQ.bonus(p,'ecoPiu')-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
   log(S,`Più giù: ${STRATI[s].n}.`,'mst','');flash(S,{k:'strato',tit:STRATI[s].n,sub:STRATI[s].t,img:{strato:s}});return}
  case 'vai':{if(S.fase!=='mappa'&&!(S.fase==='stanza'&&S.stanza?.risolta))return 'Prima risolvete la stanza';const n=S.mappa?.nodi[a.nodo];if(!n||!SQ.raggiungibili(S).includes(n.id))return 'Stanza non raggiungibile';S.accampati=false;entraStanza(S,n);return}
  case 'continua':if(S.fase!=='stanza'||!S.stanza?.risolta)return 'La stanza non è risolta';S.fase='mappa';return;

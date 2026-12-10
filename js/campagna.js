@@ -13,12 +13,12 @@ C.carica=(src)=>{
  const S1=src.SQ_STORIA1||{capitoli:[],scene:[]},S2=src.SQ_STORIA2||{capitoli:[],scene:[],finali:[]},S3=src.SQ_STORIA3||{capitoli:[],scene:[]};
  C.CAP=[...S1.capitoli,...S2.capitoli,...S3.capitoli].sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
  C.SCENE={};[...S1.scene,...S2.scene,...S3.scene,...(src.SQ_PERSONALI||[]),...(src.SQ_EVENTI2||[])].forEach(s=>C.SCENE[s.id]=s);
- C.FINALI=S2.finali||[];C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
+ C.FINALI=[...(S2.finali||[]),...(S3.finali||[])];C.SORTEGGI={...(S1.sorteggi||{}),...(S2.sorteggi||{}),...(S3.sorteggi||{})};C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
  C.STANZE=src.SQ_STANZE||[];C.VAR=src.SQ_VARIANTI||{stanze:[],mostri:[]};C.LUOGHI=src.SQ_LUOGHI||{citta:[],taglio:[]};
 };
 if(!node)C.carica(G);
 
-C.nuova=nome=>{const S=SQ.nuovaCampagna(nome);S.v=3;S.c={cap:0,fase:'citta',scena:null,esito:null,voti:{},votoT:0,pronti:{},segni:{},png:{},visti:[],personali:[],lettore:0,stanze:0,chiave:[],dopo:null,descr:'',turnoT:0,turnoK:'',finale:null};return S};
+C.nuova=nome=>{const S=SQ.nuovaCampagna(nome);S.v=3;S.c={cap:0,fase:'citta',scena:null,esito:null,voti:{},votoT:0,pronti:{},segni:{},png:{},visti:[],personali:[],lettore:0,stanze:0,chiave:[],dopo:null,descr:'',turnoT:0,turnoK:'',finale:null};C.estrai(S);return S};
 
 /* ---------- condizioni ---------- */
 const membri=S=>_.attivi(S);
@@ -28,13 +28,22 @@ C.requisito=(S,r)=>{
  if(r.razza&&!m.some(p=>p.razza===r.razza))return false;
  if(r.segno&&!c.segni[r.segno])return false;
  if(r.nonSegno&&c.segni[r.nonSegno])return false;
+ if(r.estratto&&Object.entries(r.estratto).some(([k,v])=>(c.estr||{})[k]!==v))return false;
+ if(r.segni&&r.segni.some(x=>!c.segni[x]))return false;
  if(r.oggetto&&!m.some(p=>p.zaino.includes(r.oggetto)||p.arma===r.oggetto||p.armatura===r.oggetto))return false;
  if(r.png){const v=c.png[r.png.id]||0;if(r.png.rel>0?v<r.png.rel:v>r.png.rel)return false}
  if(r.segni&&!r.segni.every(x=>c.segni[x]))return false;
  return true;
 };
 C.scelte=(S,sc)=>{const l=(sc?.scelte||[]).map((o,i)=>({...o,i})).filter(o=>C.requisito(S,o.req));return l.length?l:(sc?.scelte||[]).slice(0,1).map((o,i)=>({...o,i}))};
-C.scena=S=>C.SCENE[S.c.scena];
+/* Varietà: a ogni nuova partita si estraggono la versione di ogni capitolo e le varianti dei testi.
+   Un capitolo può avere versioni:[{apertura,chiave,boss,chiusura,sinossi,...}]; una scena testi:["…","…"]. */
+const hash=(str)=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+C.cap=(S,i)=>{const b=C.CAP[i];if(!b)return b;const v=b.versioni;if(!v||!v.length)return b;const k=(S.c.estr&&S.c.estr['v_'+b.id])|0;return k?{...b,...v[k-1]}:b};
+C.scena=S=>{const sc=C.SCENE[S.c.scena];if(!sc||!sc.testi||!sc.testi.length)return sc;const k=hash((S.c.seme||0)+':'+sc.id)%(sc.testi.length+1);return k?{...sc,testo:sc.testi[k-1]}:sc};
+C.estrai=S=>{const c=S.c;c.seme=c.seme||(Date.now()^Math.floor(SQ.rng()*1e9))>>>0;c.estr=c.estr||{};
+ C.CAP.forEach(b=>{if(b.versioni&&b.versioni.length&&c.estr['v_'+b.id]==null)c.estr['v_'+b.id]=hash(c.seme+':'+b.id)%(b.versioni.length+1)});
+ for(const [k,lista] of Object.entries(C.SORTEGGI||{}))if(c.estr[k]==null&&lista.length)c.estr[k]=lista[hash(c.seme+':'+k)%lista.length]};
 C.lettore=S=>{const m=membri(S);return m.length?m[S.c.lettore%m.length]:null};
 C.testo=(S,t)=>String(t||'').replace(/\{nome\}/g,C.lettore(S)?.nome||'');
 
@@ -67,19 +76,19 @@ function vaiA(S,dest){
  const sc=C.SCENE[dest];_.flash(S,{k:'scena',tit:sc.titolo,vis:sc.vis});
 }
 C.iniziaCapitolo=S=>{
- const c=S.c,cap=C.CAP[c.cap];if(!cap)return 'La campagna è finita';
+ const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
  _.nonMorti(S).forEach(p=>{if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}});
  const m=membri(S);if(!m.length)return 'Nessuno al tavolo';
  S.strato=cap.strato;S.mappa=SQ.generaMappa(cap.strato,false);S.fase='mappa';S.stanza=null;S.giorno++;
  c.stratiVisti=c.stratiVisti||[];const primo=!c.stratiVisti.includes(cap.strato);if(primo)c.stratiVisti.push(cap.strato);
- if(primo)m.forEach(p=>{const e=Math.max(0,SQ.D.STRATI[cap.strato].eco-(RAZZE[p.razza]?.ecoMeno||0)-SQ.passiva(p,'ecoScudo'));if(e)_.eco(S,p,e)});
+ if(primo)m.forEach(p=>{const e=Math.max(0,SQ.D.STRATI[cap.strato].eco-SQ.bonus(p,'ecoMeno')+SQ.bonus(p,'ecoPiu')-SQ.passiva(p,'ecoScudo'));if(e)_.eco(S,p,e)});
  c.stanze=0;c.chiave=[];c.pronti={};
  _.log(S,`Capitolo ${c.cap+1}: ${cap.titolo}.`,'mst','');
  _.flash(S,{k:'capitolo',tit:`Capitolo ${c.cap+1}`,sub:cap.titolo,strato:cap.strato});
  vaiA(S,cap.apertura);
 };
 function fineCapitolo(S){
- const c=S.c,cap=C.CAP[c.cap];
+ const c=S.c,cap=C.cap(S,c.cap);
  if(cap?.missione&&!S.fatte[cap.missione]){S.fatte[cap.missione]={chi:'la compagnia',t:Date.now()};const m=SQ.D.MISSIONI.find(x=>x.id===cap.missione);const cp=SQ.capo(S);if(m&&cp)cp.zaino.push(m.ogg)}
  S.stratoMax=Math.max(S.stratoMax,cap?cap.strato:0);S.fama+=2;
  _.nonMorti(S).forEach(p=>{if(p.stato==='terra')_.recupero(S,p);else if(p.stato==='recuperato')p.stato='ok'});
@@ -89,14 +98,14 @@ function fineCapitolo(S){
  _.flash(S,{k:'citta',tit:'Ritorno a Orlo',sub:c.descr});
 }
 function dopoStanza(S){
- const c=S.c,cap=C.CAP[c.cap];if(!cap||!S.mappa)return;
+ const c=S.c,cap=C.cap(S,c.cap);if(!cap||!S.mappa)return;
  const n=S.mappa.nodi[S.mappa.pos],key=S.giorno+':'+S.mappa.pos;c._visto=c._visto||{};if(c._visto[key])return;c._visto[key]=1;
  if(n?.tipo==='fondo'&&S.stanza?.risolta)return vaiA(S,cap.chiusura);
  const k=(cap.chiave||[]).find(x=>x.dopo<=c.stanze&&!c.chiave.includes(x.scena));
  if(k){c.chiave.push(k.scena);return vaiA(S,k.scena)}
 }
 function entra(S,nodo){
- const c=S.c,cap=C.CAP[c.cap],n=S.mappa.nodi[nodo];
+ const c=S.c,cap=C.cap(S,c.cap),n=S.mappa.nodi[nodo];
  c.stanze++;const L=C.STANZE[S.strato]||[];c.descr=L.length?_.pick(L):'';
  if(n.tipo==='fondo'&&!cap.boss){n.visto=n.fatto=true;S.mappa.pos=n.id;S.stanza={tipo:'fondo',nodo:n.id,risolta:true};S.fase='stanza';return vaiA(S,cap.chiusura)}
  const e=SQ.applica(S,{type:'vai',nodo},{dev:'cpu',master:true});if(e)return e;

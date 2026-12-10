@@ -98,7 +98,7 @@ function entraBox(){
 
 /* ---------- città ---------- */
 function vCitta(){
- const s=S(),c=s.c,cap=C.CAP[c.cap],p=mio(),m=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto');
+ const s=S(),c=s.c,cap=C.cap(s,c.cap),p=mio(),m=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto');
  if(!cap)return vEpilogo();
  let h=`<div class="hero">${vignetta(VS[cap.strato],cap.strato)}<div class="tx"><p>Capitolo ${c.cap+1} di ${C.CAP.length}</p><h1>${esc(cap.titolo)}</h1></div></div>`;
  h+=`<div class="carta storia"><div class="tx">${esc(c.cap===0?'Orlo. La piattaforma del Taglio. Il vento che sale dal basso sa di ferro.':cap.sinossi)}</div>${c.descr?`<p class="sm" style="color:#4a3f30;margin:8px 2px 0">${esc(c.descr)}</p>`:''}</div>`;
@@ -158,7 +158,7 @@ function tabellone(){
  return `<div class="board" style="--sf:url(${IMG?.url?IMG.url('sfondo_'+String((s.strato??0)+1).padStart(2,'0')):''})">${k}</svg></div>`;
 }
 function vGioco(){
- const s=S(),c=s.c,cap=C.CAP[c.cap];
+ const s=S(),c=s.c,cap=C.cap(s,c.cap);
  if(s.combat)return vCombattimento();
  let h=party()+`<div class="row sp" style="margin:0 2px 8px"><h2 style="margin:0">${esc(STRATI[s.strato].n)}</h2><span class="xs mut">Capitolo ${c.cap+1}: ${esc(cap?.titolo||'')}</span></div>`;
  const st=s.stanza;
