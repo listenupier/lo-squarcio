@@ -10,9 +10,9 @@ const C={};
 
 /* ---------- contenuti ---------- */
 C.carica=(src)=>{
- const S1=src.SQ_STORIA1||{capitoli:[],scene:[]},S2=src.SQ_STORIA2||{capitoli:[],scene:[],finali:[]};
- C.CAP=[...S1.capitoli,...S2.capitoli].sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
- C.SCENE={};[...S1.scene,...S2.scene,...(src.SQ_PERSONALI||[]),...(src.SQ_EVENTI2||[])].forEach(s=>C.SCENE[s.id]=s);
+ const S1=src.SQ_STORIA1||{capitoli:[],scene:[]},S2=src.SQ_STORIA2||{capitoli:[],scene:[],finali:[]},S3=src.SQ_STORIA3||{capitoli:[],scene:[]};
+ C.CAP=[...S1.capitoli,...S2.capitoli,...S3.capitoli].sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
+ C.SCENE={};[...S1.scene,...S2.scene,...S3.scene,...(src.SQ_PERSONALI||[]),...(src.SQ_EVENTI2||[])].forEach(s=>C.SCENE[s.id]=s);
  C.FINALI=S2.finali||[];C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
  C.STANZE=src.SQ_STANZE||[];C.VAR=src.SQ_VARIANTI||{stanze:[],mostri:[]};C.LUOGHI=src.SQ_LUOGHI||{citta:[],taglio:[]};
 };
@@ -60,6 +60,7 @@ function vaiA(S,dest){
   return dopoStanza(S);
  }
  if(dest==='fine_capitolo')return fineCapitolo(S);
+ if(dest==='fine_campagna'&&C.CAP[c.cap+1])return fineCapitolo(S);
  if(dest==='fine_campagna'){c.fase='epilogo';c.scena=null;_.log(S,'Fine della campagna.','morte','');return}
  if(!C.SCENE[dest]){_.log(S,'(scena mancante: '+dest+')','mst','');return vaiA(S,'continua')}
  c.scena=dest;c.fase='scena';c.lettore++;

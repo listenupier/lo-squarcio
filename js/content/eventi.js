@@ -431,4 +431,65 @@ this.SQ_EVENTI2=[
  scelte:[
   {t:"Passatele davanti, tenetele la mano",prova:{stat:"AGI",cd:12},ok:{testo:"Contate con lei. Al quarantesimo nodo smette di tremare. Dall'altra parte, dice: «Mio padre mi chiama. Non dirlo a nessuno».",xp:35,png:{id:"nessa",rel:1},vai:"continua"},ko:{testo:"Un'asse cede. Vi aggrappate in due alla stessa corda. Nessa non lascia la vostra mano, ma voi vi sbucciate i palmi.",hp:-5,xp:20,png:{id:"nessa",rel:1},vai:"continua"}},
   {t:"Ordinatele di smettere di contare",ok:{testo:"Nessa smette. Per un momento il suo viso è nudo. Attraversa da sola, rigida, senza dire una parola. Poi, a metà, ricomincia a contare.",eco:1,xp:15,png:{id:"nessa",rel:-1},vai:"continua"}}]},
+/* ===== STRATI 6-11 ===== */
+{id:"s6_sordo_lampada",titolo:'Un sordinato regge una lampada spenta',vis:"lanterna",strati:[6],peso:2,
+ testo:'In un anfratto, un sordinato regge una lampada spenta con entrambe le mani. Vi guarda. La lampada è fredda, ma lui la porta come se fosse piena. Ti indica la strada con il mento, poi si tocca il petto.',
+ scelte:[
+  {t:'Accendete la lampada con la vostra lumite',ok:{testo:'Si accende. Per un attimo vedete il suo viso intero, giovane. Poi lui sparisce, e la lampada resta.',lumite:-25,xp:25,vai:"continua"}},
+  {t:'Passate oltre',ok:{testo:'Dietro di voi, il suono di una mano che cade a terra.',eco:1,vai:"continua"}}]},
+{id:"s6_tre_toccate",titolo:'Tre colpi sul muro',vis:"mano",strati:[6],peso:2,
+ testo:"Tre colpi sul muro, ripetuti. Poi un quarto, più forte. Poi nulla. Qualcuno, dall'altra parte, vi sta chiamando a gesti.",
+ scelte:[
+  {t:'Rispondete con tre colpi',prova:{stat:'MEN',cd:13},ok:{testo:"Il muro risponde. Una porta si apre dove non c'era. Dietro, una scorta di candele.",lumite:60,xp:25,vai:"continua"},ko:{testo:'Il muro si tace. Qualcosa, dentro, ride senza suono.',eco:1,vai:"continua"}},
+  {t:'Ignorate',ok:{testo:"I colpi continuano per un po', poi si fanno lenti.",xp:10,vai:"continua"}}]},
+{id:"s7_tariffa",titolo:'Il pedaggio del ribasso',vis:"moneta",strati:[7],peso:2,
+ testo:"Una figura nell'acqua vi tende la mano aperta. Con l'altra regge una piccola bilancia. «Un pedaggio per chi sale. Un peso per chi scende».",
+ scelte:[
+  {t:'Pagate trenta lumite',ok:{testo:'Annuisce, e vi lascia un sasso liscio. Scalda le mani.',lumite:-30,xp:25,vai:"continua"}},
+  {t:'Rifiutate',prova:{stat:'FOR',cd:14},ok:{testo:'Lo spingete via. Affonda senza lamentarsi.',xp:25,vai:"continua"},ko:{testo:"Vi tira giù per un istante. L'acqua è fredda come una promessa.",hp:-5,vai:"continua"}}]},
+{id:"s7_radici_voce",titolo:'Radici che sussurrano',vis:"radici",strati:[7],peso:2,
+ testo:'Le radici vi toccano le spalle. Sussurrano nomi di persone che conoscete. Una di loro ha la voce di vostra madre.',
+ scelte:[
+  {t:'Ascoltate',ok:{testo:'Dice cose che non potevate sapere. Piangete senza capire perché.',eco:1,xp:35,vai:"continua"}},
+  {t:'Tagliate le radici',ok:{testo:'Cola un liquido tiepido. Il sussurro si interrompe a metà di una parola.',xp:20,vai:"continua"}}]},
+{id:"s8_ergastolano_chiede",titolo:'Il condannato a vita',vis:"volto",strati:[8],peso:2,
+ testo:'Un uomo incatenato vi guarda dal fondo della cella. Non chiede la libertà. Chiede solo di sapere che anno è.',
+ scelte:[
+  {t:"Ditegli l'anno",ok:{testo:"Annuisce. Non è l'anno che sperava. Pianto lento, senza rumore.",xp:30,eco:1,vai:"continua"}},
+  {t:'Mentite',ok:{testo:'Sorride, felice. Poi si addormenta con la testa sulle ginocchia.',xp:20,vai:"continua"}}]},
+{id:"s8_chiave_vecchia",titolo:'Il portachiavi',vis:"corda",strati:[8],peso:2,
+ testo:'Su un chiodo, un mazzo di chiavi di ferro nero. Nessuna è la stessa. Una porta vicina ha una serratura che le somiglia.',
+ scelte:[
+  {t:'Provate le chiavi',prova:{stat:'AGI',cd:14},ok:{testo:'Una gira. Dietro, un piccolo tesoro, e una candela accesa.',lumite:80,xp:25,vai:"continua"},ko:{testo:'Le chiavi tintinnano troppo. Qualcuno, in fondo alla galleria, si accorge di voi.',hp:-4,eco:1,vai:"continua"}},
+  {t:'Lasciate il mazzo',ok:{testo:"Il mazzo ondeggia piano. Tintinna per un po' dopo che siete passati.",xp:10,vai:"continua"}}]},
+{id:"s9_registro_riga",titolo:'Una riga lasciata a metà',vis:"lettera",strati:[9],peso:2,
+ testo:"Su un leggio, un registro aperto. L'ultima riga è incompleta: «Il condannato…» e poi niente. La penna è ancora calda.",
+ scelte:[
+  {t:'Completate la riga',ok:{testo:'Scrivete un nome a caso. Si illumina. Lontano, un pianto cessa.',xp:30,eco:1,vai:"continua"}},
+  {t:'Strappate la pagina',ok:{testo:'La pagina sanguina inchiostro. Un nome, da qualche parte, è libero.',xp:25,lumite:40,vai:"continua"}}]},
+{id:"s9_cancellatore",titolo:'Il cancellatore',vis:"maschera",strati:[9],peso:2,
+ testo:'Un uomo con una gomma nera strofina i nomi di una pagina. Dove passa, resta solo carta bianca. «Mi pagano a ore», dice, senza alzare gli occhi.',
+ scelte:[
+  {t:'Chiedete cosa cancella',ok:{testo:'«Chi non serve più. Chi è già morto due volte». Non vuole dire altro.',xp:30,vai:"continua"}},
+  {t:'Offrite il vostro nome da cancellare',ok:{testo:'Si ferma. Per la prima volta alza la testa. «Non ancora», dice.',xp:40,eco:1,vai:"continua"}}]},
+{id:"s10_gettato_saluta",titolo:'Un gettato che saluta',vis:"volto",strati:[10],peso:2,
+ testo:'Una figura magra, le braccia troppo lunghe, si avvicina. Vi saluta con la mano, lentamente, come qualcuno che ha dimenticato come si fa.',
+ scelte:[
+  {t:'Salutate',ok:{testo:'Il gettato sorride. Vi offre qualcosa: un dente. Lo accettate.',xp:30,lumite:30,vai:"continua"}},
+  {t:"Estraete l'arma",ok:{testo:'Non si difende. Cade in avanti, in ginocchio, e resta così.',xp:15,eco:1,vai:"continua"}}]},
+{id:"s10_ossa_cantano",titolo:'Le ossa che cantano',vis:"ossa",strati:[10],peso:2,
+ testo:'Il vento nel pozzo soffia tra le costole di un cadavere. Ne esce una melodia triste, perfetta, che sembra conoscervi.',
+ scelte:[
+  {t:'Cantate con lei',prova:{stat:'MEN',cd:14},ok:{testo:'Le ossa si accordano. La melodia vi accompagna a lungo, come una lanterna.',xp:35,eco:-1,vai:"continua"},ko:{testo:"Stonate. Il canto si interrompe. L'aria diventa fredda.",eco:1,vai:"continua"}},
+  {t:'Spezzate la melodia',ok:{testo:'Le ossa cadono. Nel silenzio, sentite finalmente il vostro respiro.',xp:15,vai:"continua"}}]},
+{id:"s11_voce_staccata",titolo:'Una voce senza bocca',vis:"coro",strati:[11],peso:2,
+ testo:"Una voce fluttua nel buio, staccata dalla bocca che la pronunciava. Ripete una parola sola, sempre diversa. Dopo un po' capite che è il nome di qualcuno che vi ha voluto bene.",
+ scelte:[
+  {t:'Rispondete alla voce',ok:{testo:'La voce tace, soddisfatta. Si dissolve in un sospiro.',xp:40,eco:1,vai:"continua"}},
+  {t:'Ignorate',ok:{testo:"La voce vi segue per un po'. Poi si perde in mezzo alle altre.",xp:15,eco:1,vai:"continua"}}]},
+{id:"s11_candela_ultima",titolo:"L'ultima candela",vis:"lumite",strati:[11],peso:2,
+ testo:'Su un ripiano, una candela accesa. Qualcuno la mantiene viva da molto tempo: la cera è fresca. Accanto, un pezzo di carta con una sola frase: «Per chi arriva fin qui».',
+ scelte:[
+  {t:'Prendete la candela',ok:{testo:'È calda in un modo che nessuna fiamma dovrebbe essere. Si spegne e si riaccende quando respirate.',lumite:100,xp:40,vai:"continua"}},
+  {t:'Lasciate che bruci',ok:{testo:"Il fuoco si alza un po'. Come un cenno di riconoscenza.",xp:30,eco:-1,vai:"continua"}}]},
 ];
