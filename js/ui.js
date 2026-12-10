@@ -1,4 +1,4 @@
-/* I Nomi nella Lumite — il tavolo da gioco. Nessun master: carte da votare, dadi, pedine. */
+/* Baratro — il tavolo da gioco. Nessun master: carte da votare, dadi, pedine. */
 {
 const {RAZZE,GILDE,RAZZA_ALIAS,GILDA_ALIAS,STRATI,MOSTRI,OGGETTI,TRAPPOLE}=SQ_DATA;
 const ART=SQ_ART,SFX=SQ_SFX,NET=SQ_NET,C=SQ_C,INK=window.SQ_INK,VIS=window.SQ_VIS||{},IC=window.SQ_ICO||{};

@@ -114,7 +114,7 @@ this.SQ_STORIA2={
    "id": "c12",
    "atto": 6,
    "strato": 5,
-   "titolo": "I Nomi nella Lumite",
+   "titolo": "Baratro",
    "sinossi": "Davanti al coro. Il finale dipende da ciò che avete scelto.",
    "apertura": "c12_porta",
    "stanze": 5,
@@ -2236,7 +2236,7 @@ this.SQ_STORIA2={
   },
   {
    "id": "c12_scelta",
-   "titolo": "I Nomi nella Lumite",
+   "titolo": "Baratro",
    "testo": "Il coro tace. Il muro di facce, i nomi che brillano, il vostro, lo spazio vuoto. Tutti hanno il fiato in gola. Uno di voi dovrà parlare per tutti.",
    "vis": "coro",
    "scelte": [
