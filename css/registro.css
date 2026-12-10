@@ -133,3 +133,19 @@ label{font:italic 400 15px "IM Fell English",serif;color:#a99a7c}
 .intento.area{background:linear-gradient(180deg,#7a2a10,#3a1206)}
 .intento.st0{background:linear-gradient(180deg,#3a3a42,#1a1a20);color:#c9c4d6}
 .intento .ie{color:#c8b0ff;font-weight:800}
+/* costo in Eco: gemma viola in alto a sinistra, come le carte dei deckbuilder */
+.mano .carta.ha-costo{padding-top:14px}
+.costo{position:absolute;left:-8px;top:-10px;width:34px;height:34px;display:grid;place-items:center;z-index:2;
+ font:800 19px/1 "Grenze Gotisch",serif;color:#f4ecff;text-shadow:0 1px 0 #000;
+ background:radial-gradient(circle at 35% 30%,#c9b0ff,#6a4aa8 45%,#2a1648 80%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 3px 3px #000)}
+.mano .carta .ic{width:42px;height:42px}
+.mano .carta{padding:12px 12px 10px}
+.mano .carta .ds{font:400 15px/1.35 "IM Fell English",serif}
+@media (min-width:900px) and (pointer:fine){
+ .vassoio{position:static;background:none;padding-top:10px}
+ .nemici .nem{flex:0 1 210px;max-width:210px}
+}
+@media (max-width:899px){.pick{grid-template-columns:repeat(3,1fr)}.pick.g2{grid-template-columns:1fr 1fr}.pick .carta b{font-size:16px}.pick .carta .xs{font-size:11.5px}}
+.pick .strato-t{display:none}.pick .st{display:block;margin-top:2px;font-size:11px}
+@media (max-width:899px){.pick .carta{padding:8px 4px}.pick .carta .xs{font-size:10.5px;letter-spacing:-.01em}.pick button .pg-wrap{width:64px;height:64px}}
+.pick .st{color:#6b5232;font-style:italic;font-family:"IM Fell English",serif;font-size:12px}

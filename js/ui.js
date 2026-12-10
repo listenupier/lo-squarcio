@@ -76,7 +76,7 @@ function descrOgg(o){return o.tipo==='arma'?`${STAT[o.stat]} · ${SQ.fmt(o.danno
 const chiVota=v=>{const s=S();return s.membri.map(id=>s.pgs[id]).filter(p=>p&&s.c.voti[p.id]===v)};
 const li=l=>`<li class="${esc(l.tipo)}"><time>${new Date(l.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</time>${l.chi?`<b>${esc(l.chi)}</b> `:''}${esc(l.txt)}</li>`;
 /* una carta della mano: si tocca per alzarla, si trascina in su (o si ritocca) per giocarla */
-function cartaMano({k,a,mira,ic,nm,ds,extra='',cls=''}){return `<div class="carta ${cls} ${APP.su===k?'su':''}" role="button" tabindex="0" data-k="${esc(k)}" ${a?`data-gioca='${esc(JSON.stringify(a))}'`:''} ${mira?'data-mira="1"':''} aria-label="${esc(nm)}">${ic||''}<div class="nm">${esc(nm)}</div><div class="ds">${ds}</div>${extra}</div>`}
+function cartaMano({k,a,mira,ic,nm,ds,extra='',cls='',costo}){return `<div class="carta ${cls} ${APP.su===k?'su':''} ${costo!=null?'ha-costo':''}" role="button" tabindex="0" data-k="${esc(k)}" ${a?`data-gioca='${esc(JSON.stringify(a))}'`:''} ${mira?'data-mira="1"':''} aria-label="${esc(nm)}">${costo!=null?`<span class="costo" title="Costo in Eco">${costo}</span>`:''}${ic||''}<div class="nm">${esc(nm)}</div><div class="ds">${ds}</div>${extra}</div>`}
 
 /* ---------- home ---------- */
 function vHome(){
@@ -185,7 +185,7 @@ function vCombattimento(){
  h+='</div>';
  if(mioT){const ab=SQ.abilita(tp),cons=tp.zaino.filter(i=>OGGETTI[i]?.tipo==='consumo'),arma=OGGETTI[tp.arma];
   const carte=[{k:'att',a:{type:'mossa',pid:tid,m:'attacca'},mira:1,ic:ico(tp.arma?'o_'+tp.arma:'m_attacca'),nm:'Colpisci',ds:`${esc(arma?.n||'A mani nude')}, ${SQ.fmt(arma?.danno||[1,4])}`}]
-   .concat(ab.map((x,i)=>({k:'ab'+i,a:{type:'mossa',pid:tid,m:'abil',ab:i},mira:x.fx.tipo==='colpo',ic:ico(`a_${tp.gilda}_${GILDE[tp.gilda].ab.indexOf(x)}`),nm:x.n,ds:`${esc(x.t)} <b>${x.eco} Eco</b>`,cls:tp.eco+x.eco>=10?'off':''})))
+   .concat(ab.map((x,i)=>({k:'ab'+i,a:{type:'mossa',pid:tid,m:'abil',ab:i},mira:x.fx.tipo==='colpo',ic:ico(`a_${tp.gilda}_${GILDE[tp.gilda].ab.indexOf(x)}`),nm:x.n,costo:x.eco,ds:`${esc(x.t)}`,cls:tp.eco+x.eco>=10?'off':''})))
    .concat([{k:'dif',a:{type:'mossa',pid:tid,m:'difendi'},ic:ico('m_difendi'),nm:'Difenditi',ds:'+4 difesa questo round'},{k:'res',a:{type:'mossa',pid:tid,m:'resisti'},ic:ico('m_resisti'),nm:"Resisti all'Eco",ds:'Mente 12+: −2 Eco'}])
    .concat(cons.map((i,j)=>({k:'u'+j+i,a:{type:'mossa',pid:tid,m:'usa',item:i},ic:ico('o_'+i),nm:OGGETTI[i].n,ds:esc(OGGETTI[i].t)})))
    .concat([{k:'fug',a:Cb.origine==='fondo'?null:{type:'mossa',pid:tid,m:'fuggi'},ic:ico('m_fuggi'),nm:'Fuggi',ds:Cb.origine==='fondo'?'Dal guardiano non si fugge':`Agilità ${STRATI[s.strato].fuga}+`,cls:Cb.origine==='fondo'?'off':''}]);
@@ -367,4 +367,4 @@ document.addEventListener('keydown',e=>{
  const tab={g:'gioco',s:'scheda',d:'diario',l:'lobby'}[e.key.toLowerCase()];
  if(tab){const b=document.querySelector(`nav.tabs [data-u="tab:${tab}"]`);if(b){b.click();e.preventDefault()}}
 });
-(new MutationObserver(()=>{document.querySelectorAll('.mano .carta').forEach((c,i)=>{if(i<9)c.dataset.k=String(i+1)})})).observe(document.body,{childList:true,subtree:true});
+(new MutationObserver(()=>{document.querySelectorAll('.mano .carta').forEach((c,i)=>{if(i<9&&c.dataset.tasto!==String(i+1))c.dataset.tasto=String(i+1)})})).observe(document.body,{childList:true,subtree:true});
