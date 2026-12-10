@@ -253,3 +253,28 @@ details>summary::-webkit-details-marker{display:none}
 /* Più si scende, meno luce: vignetta che si stringe con la profondità (--buio 0..1) */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 38%,transparent calc(75% - 55%*var(--buio,0)),rgba(0,0,0,calc(.15 + .75*var(--buio,0))) 100%);transition:background 1.6s}
 .carta.nem,.mano .carta{transition:transform .18s ease-out;will-change:transform}
+#dadi3d{position:fixed;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity .25s}#dadi3d.on{opacity:1}
+#dadi3d canvas{width:100%!important;height:100%!important}
+
+/* ===== Versione PC (web): stesso gioco, tavolo largo ===== */
+@media (min-width:900px) and (pointer:fine){
+ header.top .in{max-width:1120px}
+ .wrap{max-width:1120px;padding-top:20px}
+ nav.tabs{left:50%;right:auto;width:min(620px,92vw);transform:translateX(-50%);bottom:12px;border-radius:16px;overflow:hidden}
+ .hero{min-height:300px}
+ .hero .hero-key{height:300px}
+ .pick{grid-template-columns:repeat(6,1fr)!important}
+ .pick .strato-t{display:none}
+ .pick.g2{grid-template-columns:repeat(2,minmax(0,260px))!important}
+ .mano{flex-wrap:wrap;justify-content:center;overflow:visible;margin:0;padding-inline:0}
+ .mano .carta{flex:0 0 220px;min-height:190px}
+ .mano .carta:hover{transform:translateY(-10px) rotate(0)!important;box-shadow:0 0 0 2px var(--ottone2),0 26px 34px -12px rgba(0,0,0,.95)}
+ .vassoio{position:sticky;bottom:84px;margin:6px 0 0}
+ .carta.nem{max-width:230px}
+ #ov .box{transform:scale(1.25)}
+ body{font-size:17px}
+}
+.tasto{display:none}
+@media (min-width:900px) and (pointer:fine){.mano .carta[data-k]::after{content:attr(data-k);position:absolute;top:6px;right:8px;font:700 12px/1 system-ui;color:#6b5a3a;border:1px solid #8a7547;border-radius:4px;padding:2px 5px;background:rgba(255,248,230,.6)}}
+.pick .st{display:none}
+@media (min-width:900px) and (pointer:fine){.pick .st{display:block;margin-top:2px}}

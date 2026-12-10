@@ -46,5 +46,22 @@ const D3={
   requestAnimationFrame(step);
  }
 };
+/* Dado fisico (three.js + cannon-es, libreria MIT 3d-dice/dice-box-threejs, in lib/). Il risultato è deciso dalle regole
+   e imposto con la notazione 1d20@N: il dado rotola davvero e si ferma su quel numero. Se qualcosa va storto resta il d20 su canvas. */
+let box=null,prova=null;
+const carica=()=>new Promise((ok,ko)=>{if(root['dice-box-threejs'])return ok();const sc=document.createElement('script');sc.src='lib/dice-box-threejs.umd.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
+D3.fisico=async n=>{
+ try{
+  if(!root.WebGLRenderingContext)return false;
+  if(!prova)prova=(async()=>{await carica();const M=root['dice-box-threejs'],DB=M.default||M.DiceBox||M;
+   let h=document.getElementById('dadi3d');if(!h){h=document.createElement('div');h.id='dadi3d';document.body.appendChild(h)}
+   const b=new DB('#dadi3d',{theme_colorset:'white',theme_material:'plastic',shadows:true,sounds:false,theme_surface:'green-felt',light_intensity:.8,strength:1.2});await b.initialize();box=b;return true})();
+  await prova;if(!box)return false;
+  document.getElementById('dadi3d').classList.add('on');
+  await Promise.race([box.roll('1d20@'+(Math.max(1,Math.min(20,n|0)))),new Promise((_,r)=>setTimeout(()=>r('timeout'),4000))]);
+  return true;
+ }catch(e){prova=null;return false}
+};
+D3.nascondi=()=>{const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
 root.SQ_DADO3D=D3;
 })(this);
