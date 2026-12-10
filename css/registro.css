@@ -1,0 +1,135 @@
+/* ============================================================
+   BARATRO — "Il Registro"
+   L'interfaccia è il tavolo della Matricola: fogli di registro invecchiati,
+   panno cucito, ottone brunito, ceralacca. Un solo colore vivo: il sangue.
+   Tipi: Grenze Gotisch (titoli), IM Fell English (testo narrato), Alegreya Sans (interfaccia).
+   ============================================================ */
+:root{
+ --pece:#100c09;--fumo:#2b221b;--ferro:#3a332c;
+ --perg:#dccba3;--perg2:#ccb68a;--perg3:#a88f5f;--inch:#1d140c;--inch2:#4a3823;
+ --ottone:#94713f;--ottone2:#d4b072;--sang:#7e0f15;--sangl:#c3262e;--lacca:#9d1b22;
+ --carta:var(--perg);--carta2:var(--perg2);--osso:#e3d6b8;--mut:#9a8b70;
+ --grana:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .04 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+ --macchie:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 1.2 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+ --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .35' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .07 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+body{font-family:"Alegreya Sans",system-ui,sans-serif;font-size:16.5px;color:var(--osso);
+ background:
+  radial-gradient(120% 70% at 50% 0%,rgba(150,90,40,.10),transparent 60%),
+  radial-gradient(140% 90% at 50% 40%,transparent 35%,rgba(0,0,0,.8) 100%),
+  var(--grana),
+  repeating-linear-gradient(91deg,rgba(255,220,170,.016) 0 1px,transparent 1px 7px,rgba(0,0,0,.10) 7px 9px,transparent 9px 19px),
+  linear-gradient(180deg,#1d140d,#0f0a07);background-attachment:fixed}
+/* grana su tutto lo schermo, come pellicola */
+body::before{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;background:var(--grana);opacity:.22;mix-blend-mode:overlay;animation:grana 1.2s steps(6) infinite}
+@keyframes grana{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+h1,h2,h3,.mn{font-family:"Grenze Gotisch",serif;font-weight:800;letter-spacing:.005em}
+
+/* ---------- testata ---------- */
+header.top{background:linear-gradient(180deg,rgba(8,5,3,.97),rgba(8,5,3,.86));border-bottom:0;box-shadow:0 1px 0 #2a1f15,0 2px 0 rgba(212,176,114,.08),0 10px 24px -10px #000}
+header.top b{font:800 22px/1 "Grenze Gotisch",serif;color:var(--ottone2);letter-spacing:.01em;text-shadow:0 1px 0 #000}
+#audio{background:radial-gradient(circle at 35% 30%,#3a2c1e,#16100a);box-shadow:0 0 0 1px #000,0 0 0 2.5px #5c4529,inset 0 1px 0 rgba(255,220,160,.12)}
+
+/* ---------- il panno: tavolo verde-nero cucito ---------- */
+.mat{border-radius:6px;padding:16px 14px;
+ background:var(--grana),radial-gradient(120% 90% at 50% 15%,#1d2a22,#0e1612 75%);
+ box-shadow:inset 0 0 0 1px #050806,inset 0 0 40px rgba(0,0,0,.75),0 0 0 1px #000,0 0 0 4px #2a1d12,0 0 0 5px #000,0 18px 34px -14px #000}
+.mat::before{inset:7px;border-radius:3px;opacity:1;mix-blend-mode:normal;background:none;border:1.5px dashed rgba(170,150,110,.22)}
+.mat .tit{font:italic 400 15.5px/1.2 "IM Fell English",serif;color:#a6b39f;letter-spacing:0;text-transform:none;margin:0 0 12px}
+
+/* ---------- carte: fogli di registro ---------- */
+.carta{border-radius:3px;color:var(--inch);
+ background:var(--macchie),var(--fibre),var(--grana),radial-gradient(140% 120% at 40% 30%,#ebdcb9,var(--perg) 50%,var(--perg2) 88%,var(--perg3));
+ background-blend-mode:multiply,multiply,multiply,normal;
+ box-shadow:inset 0 0 0 1px rgba(60,40,15,.45),inset 0 0 22px rgba(110,65,20,.38),inset 0 0 3px rgba(40,25,10,.5),0 1px 0 rgba(255,240,200,.15),0 16px 26px -12px rgba(0,0,0,.95),0 3px 5px rgba(0,0,0,.55)}
+.carta .art{border-radius:1px;box-shadow:0 0 0 1px var(--inch),0 0 0 3px rgba(214,196,155,.6),0 0 0 4px rgba(29,20,12,.55)}
+.carta .art .art-img,.carta .art img{filter:sepia(.18) contrast(1.06) saturate(.85)}
+.carta .nm{font:800 22px/1.02 "Grenze Gotisch",serif;letter-spacing:.005em;color:#1a0f08}
+.carta .tx{font:400 18px/1.5 "IM Fell English",Georgia,serif;color:#241a10;hyphens:auto}
+.carta .tx::first-letter{font:400 3.1em/.78 "IM Fell English",serif;float:left;margin:.06em .1em 0 0;color:var(--lacca)}
+.carta .meta,.mano .carta .ds,.banco .carta .ds,.nem .st{color:var(--inch2)}
+.carta p.sm,.carta .sm{font-family:"IM Fell English",serif;font-size:16px}
+.carta.dorso{background:url(https://raw.githubusercontent.com/listenupier/lo-squarcio/arte/art/dorso_carta.webp) center/cover,#0a0705;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px var(--ottone),inset 0 0 22px #000,0 14px 26px -10px #000}
+
+/* ---------- sezioni ---------- */
+.sec{font:800 25px/1 "Grenze Gotisch",serif;color:var(--ottone2);margin:28px 2px 12px;text-shadow:0 1px 0 #000}
+.sec::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--sangl);box-shadow:0 0 0 2px #000,0 0 10px rgba(195,38,46,.5);flex:0 0 auto}
+.sec::after{height:0;border-top:1px solid #5c4529;border-bottom:1px solid #000;background:none}
+
+/* ---------- pulsanti: ceralacca, ottone, ferro ---------- */
+.bt{border-radius:3px;font:800 17px/1 "Alegreya Sans",sans-serif;letter-spacing:.02em;min-height:52px;
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);padding:8px 26px;
+ background:linear-gradient(180deg,#e3c385,#b48a4c 45%,#7c5a2c 100%);color:#1c1006;text-shadow:0 1px 0 rgba(255,235,190,.5);
+ box-shadow:inset 0 1px 0 rgba(255,245,215,.6),inset 0 -2px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(60,35,10,.6)}
+.bt:active{transform:translateY(2px);filter:brightness(.92);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.bt.sang{color:#f3e3c4;text-shadow:0 -1px 0 rgba(0,0,0,.6);background:var(--grana),radial-gradient(130% 160% at 50% 0%,#c8343b,#8e141a 55%,#4e070b);background-blend-mode:overlay,normal;
+ box-shadow:inset 0 1px 0 rgba(255,180,170,.35),inset 0 -3px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(30,0,0,.8),inset 0 0 14px rgba(0,0,0,.4)}
+.bt.leg{color:var(--osso);text-shadow:0 -1px 0 #000;background:var(--grana),linear-gradient(180deg,#4a4038,#2a231d 55%,#17120e);background-blend-mode:overlay,normal;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.5),inset 0 0 0 1px #000}
+.bt:disabled{filter:grayscale(.9) brightness(.55) contrast(.9)}
+
+/* ---------- barra in basso: placca di ferro ---------- */
+nav.tabs{background:var(--grana),linear-gradient(180deg,#221a14,#0d0907);background-blend-mode:overlay,normal;box-shadow:0 -1px 0 #000,0 -2px 0 rgba(212,176,114,.12),0 -14px 30px -10px #000}
+nav.tabs button{font:700 13px/1.1 "Alegreya Sans",sans-serif;color:#8a7c64}
+nav.tabs button[aria-current=page]{color:var(--ottone2)}
+nav.tabs button[aria-current=page]::before{left:30%;right:30%;height:2px;border-radius:0;background:var(--sangl);box-shadow:0 0 12px var(--sangl)}
+
+/* ---------- pedine: medaglioni d'ottone ---------- */
+.pedina .anello{padding:3px;background:conic-gradient(from 180deg,var(--sangl) calc(var(--hp)*1%),#1a110b 0);box-shadow:0 0 0 1px #000,0 0 0 3px #6b5030,0 0 0 4px #000,0 8px 14px -4px #000}
+.pedina .anello>svg,.pedina .anello .art-slot{box-shadow:0 0 0 1.5px #000}
+.pedina .nm{font:700 13px/1.1 "Alegreya Sans",sans-serif;color:#d8c9a8}
+
+/* ---------- nemici ---------- */
+.nem .nm{font:800 18px/1 "Grenze Gotisch",serif}
+.nem .vita{gap:1px;flex-wrap:nowrap;height:9px;padding:1px;background:#1a0d08;box-shadow:inset 0 0 0 1px #000}
+.nem .vita i{flex:1;height:100%;border-radius:0;background:linear-gradient(180deg,#d0353c,#7e0f15)}
+.nem .vita i.x{background:#3a2a1f}
+.nem[aria-pressed=true]{outline:2px solid var(--sangl);outline-offset:3px}
+.nem.bersaglio{outline:2px solid var(--ottone2);outline-offset:3px}
+.danno{font:800 46px/1 "Grenze Gotisch",serif;color:#e6363e;-webkit-text-stroke:3px #120202}
+
+/* ---------- mano ---------- */
+.mano .carta .nm{font-size:21px}
+.mano .carta .ic{color:#2a1a0c;filter:drop-shadow(0 1px 0 rgba(255,240,200,.4))}
+.mano .carta.su{outline:2px solid var(--ottone2);outline-offset:2px}
+.mano .carta.mia{outline:3px solid var(--sangl);outline-offset:2px}
+.mano-t{font:italic 400 15.5px/1.2 "IM Fell English",serif;color:#cdbf9f}
+
+/* ---------- hero e sovrapposizioni ---------- */
+.hero{border-radius:4px;box-shadow:0 0 0 1px #000,0 0 0 4px #2a1d12,0 0 0 5px #000,0 22px 40px -16px #000}
+.hero h1{font:800 clamp(48px,14vw,84px)/.9 "Grenze Gotisch",serif;color:#efe0bd;letter-spacing:-.005em;text-shadow:0 2px 0 #000,0 0 30px rgba(0,0,0,.9)}
+.hero p{font:italic 400 18px/1.35 "IM Fell English",serif;color:#e0d1ae;max-width:34ch}
+.hero .tx{background:linear-gradient(transparent,rgba(5,3,2,.88) 60%)}
+#ov{background:radial-gradient(70% 55% at 50% 50%,rgba(30,18,10,.88),rgba(3,2,1,.97))}
+#ov .es{font:800 52px/1 "Grenze Gotisch",serif;letter-spacing:.01em}
+#ov .titolo{font:800 clamp(42px,12vw,72px)/1 "Grenze Gotisch",serif;color:#efe0bd}
+#ov .mn{font:italic 400 20px "IM Fell English",serif}
+#toast{border-radius:2px;font-family:"Alegreya Sans",sans-serif}
+input,textarea{border-radius:2px;border:1px solid #000;box-shadow:inset 0 0 0 1px #4a3a2a,inset 0 3px 8px rgba(0,0,0,.7);background:#0b0806;font-family:"IM Fell English",serif;font-size:19px}
+label{font:italic 400 15px "IM Fell English",serif;color:#a99a7c}
+.pick .carta[aria-pressed=true]{outline:3px solid var(--sangl);outline-offset:2px;box-shadow:inset 0 0 0 1px rgba(60,40,15,.45),inset 0 0 22px rgba(140,30,20,.35),0 16px 26px -12px #000}
+.pick .carta b{font:800 18px/1 "Grenze Gotisch",serif}
+@media (pointer:coarse){body::before{animation:none;opacity:.16}}
+/* ---------- tabellone sullo sfondo dello strato ---------- */
+.board{border-radius:4px;margin:-4px;padding:4px;background:linear-gradient(180deg,rgba(6,8,6,.55),rgba(4,5,4,.92)),var(--sf,none) center/cover;box-shadow:inset 0 0 60px #000}
+.stanza .alone{animation:alone 2.2s ease-in-out infinite;transform-origin:center}
+@keyframes alone{50%{opacity:.45;transform:scale(1.15)}}
+.stanza:hover .fr,.stanza:focus-visible .fr{transform:translateY(-3px) scale(1.06)}
+/* filtri del mercato come linguette di registro */
+.chips button,.filtri button,[data-u^="cat:"]{border-radius:2px!important;font:700 14.5px "Alegreya Sans",sans-serif}
+.schede{display:flex;gap:0;border-bottom:1px solid #5c4529;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.schede button{flex:1 0 auto;border:0;border-radius:0!important;background:none!important;box-shadow:none!important;padding:10px 12px 9px;font:700 15px "Alegreya Sans",sans-serif;color:#8a7c64;position:relative;min-height:44px}
+.schede button[aria-pressed=true]{color:var(--ottone2)}
+.schede button[aria-pressed=true]::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:2px;background:var(--sangl);box-shadow:0 0 8px var(--sangl)}
+.banco .carta .row .bt{min-height:42px;padding:6px 16px;font-size:15px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}
+.banco .carta .nm{font-size:19px}
+.prezzo{font:800 18px "Grenze Gotisch",serif;color:#2a1a0c}
+/* intenzione del mostro: targhetta sopra la carta */
+.nem{overflow:visible;margin-top:16px}
+.intento{position:absolute;left:50%;top:-15px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:5px;white-space:nowrap;padding:4px 10px 4px 8px;
+ font:700 12.5px/1 "Alegreya Sans",sans-serif;color:#f1e2c2;background:linear-gradient(180deg,#5a1014,#2a0608);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,160,150,.25),0 4px 10px -2px #000;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
+.intento svg{width:14px;height:14px}
+.intento.area{background:linear-gradient(180deg,#7a2a10,#3a1206)}
+.intento.st0{background:linear-gradient(180deg,#3a3a42,#1a1a20);color:#c9c4d6}
+.intento .ie{color:#c8b0ff;font-weight:800}

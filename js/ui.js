@@ -136,22 +136,26 @@ function vScena(){
  return h+(p?'':entraBox());
 }
 
+/* intenzione del mostro (stile Slay the Spire): cosa farà al suo turno, letto dalle sue regole */
+const intento=n=>{if(n.hp<=0)return '';if(n.stordito)return `<div class="intento st0" title="Stordito">Salta il turno</div>`;
+ const dn=SQ.fmt(n.danno||[1,4]),a=n.abil,t={area:`Colpisce tutti · ${dn}÷2`,doppio:`Due colpi · ${dn}`,veleno:`Colpo velenoso · ${dn}+1d4`,ruba:`Colpo e furto · ${dn}`,rigenera:`Colpo · ${dn} · si rigenera`}[a]||`Colpo · ${dn}`;
+ return `<div class="intento ${a==='area'?'area':''}" title="Intenzione">${ico('m_attacca','')}<span>${esc(t)}</span>${n.eco?`<b class="ie">+${n.eco} Eco</b>`:''}</div>`};
 /* ---------- tabellone: stanze come carte coperte, pedina che si sposta ---------- */
 function tabellone(){
  const s=S(),m=s.mappa,W=320,H=440,rg=new Set(SQ.raggiungibili(s)),p=mio(),c=s.c,puo=p&&p.stato==='ok';
  const P=n=>[30+n.x*(W-60),36+n.y*(H-72)];
- let k=`<svg class="mappa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tabellone dello strato"><defs><pattern id="dors" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#0a0807"/><line y2="8" stroke="#3a2a14" stroke-width="3"/></pattern><filter id="omb"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".7"/></filter></defs>`;
- m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]),att=n.id===m.pos&&rg.has(l);k+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}" stroke="${att?'#e0c48c':'#5b6b60'}" stroke-width="${att?3:1.6}" stroke-dasharray="${att?'6 5':'2 6'}" stroke-linecap="round" fill="none"/>`}));
+ let k=`<svg class="mappa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tabellone dello strato"><defs><pattern id="dors" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="#0a0807"/><image href="${IMG?.url?IMG.url('dorso_carta'):''}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern><radialGradient id="alone"><stop offset="0" stop-color="#e0b866" stop-opacity=".55"/><stop offset="1" stop-color="#e0b866" stop-opacity="0"/></radialGradient><filter id="omb"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".7"/></filter></defs>`;
+ m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]),att=n.id===m.pos&&rg.has(l);k+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}" stroke="${att?'#e0b866':'#6b5a40'}" stroke-width="${att?3:1.6}" stroke-dasharray="${att?'6 5':'2 6'}" stroke-linecap="round" fill="none"/>`}));
  m.nodi.forEach(n=>{const [x,y]=P(n),r=rg.has(n.id),cur=n.id===m.pos,vis=n.visto||n.tipo==='fondo',voti=chiVota(n.id),mia=p&&c.voti[p.id]===n.id;
   const w=n.tipo==='fondo'?40:30,h=n.tipo==='fondo'?52:40,rot=((n.id*37)%9-4)*.8;
   k+=`<g class="stanza ${r?'r':''}" transform="translate(${x} ${y}) rotate(${rot})" ${r&&puo?`data-a='${JSON.stringify({type:'voto',pid:p.id,v:n.id})}' tabindex="0" role="button" aria-label="Vota questa stanza${voti.length?', '+voti.length+' voti':''}"`:''}>
-  <g class="fr" filter="url(#omb)"><rect class="bordo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="${vis?(n.fatto&&!cur?'#a99f88':'#e8e0cb'):'url(#dors)'}" stroke="${mia?'#d8343d':r?'#b08d57':'#2a1d0e'}" stroke-width="${mia||r?2.5:1}"/>
+  ${r?`<circle class="alone" r="${w}" fill="url(#alone)"/>`:''}<g class="fr" filter="url(#omb)"><rect class="bordo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="${vis?(n.fatto&&!cur?'#9e8c66':'#dccba3'):'url(#dors)'}" stroke="${mia?'#d8343d':r?'#b08d57':'#2a1d0e'}" stroke-width="${mia||r?2.5:1}"/>
   ${vis?icoIn('s_'+n.tipo,-w/2+4,-h/2+6,w-8,n.tipo==='fondo'?'#a3141c':'#14100c'):`<circle r="4" fill="#b08d57"/>`}</g>
   ${voti.map((v,i)=>`<circle cx="${-w/2+6+i*11}" cy="${h/2+8}" r="6" fill="${colore(v.id)}" stroke="#2a1d0e" stroke-width="1.5"/>`).join('')}</g>`});
  const pp=P(m.nodi[m.pos]),da=APP.meeple&&APP.meeple.g===S().giorno?APP.meeple:{x:pp[0],y:pp[1]};
  k+=`<g id="meeple" transform="translate(${da.x+16} ${da.y-20})" data-x="${pp[0]+16}" data-y="${pp[1]-20}" filter="url(#omb)"><path d="M0 -14 a6 6 0 1 1 .1 0 Z M-9 10 L-6 -2 Q0 -8 6 -2 L9 10 Z" fill="#a3141c" stroke="#2a0508" stroke-width="1.5"/><circle cy="-14" r="6" fill="#a3141c" stroke="#2a0508" stroke-width="1.5"/></g>`;
  APP.meeple={x:pp[0],y:pp[1],g:S().giorno};
- return `<div class="board">${k}</svg></div>`;
+ return `<div class="board" style="--sf:url(${IMG?.url?IMG.url('sfondo_'+String((s.strato??0)+1).padStart(2,'0')):''})">${k}</svg></div>`;
 }
 function vGioco(){
  const s=S(),c=s.c,cap=C.CAP[c.cap];
@@ -176,7 +180,7 @@ function vCombattimento(){
  const mioT=tp&&tp.owner===DEV;
  let h=party()+`<div class="mat"><div class="tit">Round ${Cb.round} · ${mioT?'tocca a te':'tocca a '+esc(tp?.nome||'—')}</div><div class="nemici">${Cb.nemici.map(n=>{
   const prima=APP.hpPrima[n.uid],colpo=prima!=null&&n.hp<prima?prima-n.hp:0;APP.hpPrima[n.uid]=n.hp;const T=Math.min(24,Math.ceil(n.max/3)),pieni=Math.ceil(n.hp/n.max*T);
-  return `<button class="carta nem ${n.hp<=0?'morto':''} ${colpo?'hit':''}" data-t="${esc(n.uid)}" aria-pressed="${n.uid===APP.target&&mioT}" aria-label="${esc(n.n)}, vita ${n.hp} su ${n.max}"><div class="art">${mostro(n.id)}</div>${colpo?`<svg class="sangue" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 30 l30 -18 l-22 22 l40 6 l-40 2 l20 18 l-28 -14 l-6 20 l-4 -22 l-26 10 l20 -16 l-30 -10 l32 4z" fill="#a3141c" opacity=".85"/></svg><span class="danno">−${colpo}</span>`:''}<div class="nm">${esc(n.n)}</div><div class="vita">${Array.from({length:T},(_,i)=>`<i class="${i<pieni?'':'x'}"></i>`).join('')}</div><div class="st"><span>${ico('m_attacca','')}+${n.atk}</span><span>${ico('c_difesa','')}${n.dif}</span></div>${n.var?`<div class="xs" style="color:#4a3f30">${esc(n.var)}</div>`:''}</button>`}).join('')}</div>`;
+  return `<button class="carta nem ${n.hp<=0?'morto':''} ${colpo?'hit':''}" data-t="${esc(n.uid)}" aria-pressed="${n.uid===APP.target&&mioT}" aria-label="${esc(n.n)}, vita ${n.hp} su ${n.max}">${intento(n)}<div class="art">${mostro(n.id)}</div>${colpo?`<svg class="sangue" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 30 l30 -18 l-22 22 l40 6 l-40 2 l20 18 l-28 -14 l-6 20 l-4 -22 l-26 10 l20 -16 l-30 -10 l32 4z" fill="#a3141c" opacity=".85"/></svg><span class="danno">−${colpo}</span>`:''}<div class="nm">${esc(n.n)}</div><div class="vita">${Array.from({length:T},(_,i)=>`<i class="${i<pieni?'':'x'}"></i>`).join('')}</div><div class="st"><span>${ico('m_attacca','')}+${n.atk}</span><span>${ico('c_difesa','')}${n.dif}</span></div>${n.var?`<div class="xs" style="color:#4a3f30">${esc(n.var)}</div>`:''}</button>`}).join('')}</div>`;
  const ult=s.log[0];if(ult)h+=`<p class="sm" style="margin:12px 4px 0;color:#c8bca0">${ult.chi?`<b style="color:var(--carta)">${esc(ult.chi)}</b> `:''}${esc(ult.txt)}</p>`;
  h+='</div>';
  if(mioT){const ab=SQ.abilita(tp),cons=tp.zaino.filter(i=>OGGETTI[i]?.tipo==='consumo'),arma=OGGETTI[tp.arma];
@@ -337,6 +341,16 @@ render();
 const t0=(Q.get('t')||'').toUpperCase();
 if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
 else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
+/* Demo per controlli visivi: ?locale&demo=combat&strato=7&m=ergastolano,guardiano_ceppi (non usata nel gioco normale) */
+(function(){const Q=new URLSearchParams(location.search);if(!Q.has('demo'))return;
+ const st=Math.max(0,Math.min(11,+Q.get('strato')||0)),S0=C.nuova('Compagnia di prova');
+ [['Bruna Sette','cavatori','cerusico','f',DEV],['Iseo','calatini','scorticatore','m','x1'],['Agnese','falenidi','laudese','f','x2']].forEach(([n,r,g,ge,o],i)=>C.applica(S0,{type:'unisci',pg:SQ.nuovoPg({id:'d'+i,owner:o,nome:n,razza:r,gilda:g,genere:ge})},{dev:o}));
+ APP.mode='host';APP.S=S0;APP.tab='gioco';
+ if(Q.get('demo')==='combat'){S0.c.fase='gioco';S0.fase='citta';S0.strato=st;try{SQ.applica(S0,{type:'scendi',strato:0},{dev:'host',master:true})}catch(e){}S0.strato=st;
+  (Q.get('m')||'ergastolano,guardiano_ceppi').split(',').forEach(id=>SQ.applica(S0,{type:'m.nemico',id},{dev:'host',master:true}));}
+ setTimeout(render,50);
+})();
+
 }
 
 /* Inclinazione 3D delle carte al tocco: effetto prospettiva, nessun costo se non si tocca. */
