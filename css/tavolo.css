@@ -277,6 +277,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
  body{font-size:17px}
 }
 .tasto{display:none}
-@media (min-width:900px) and (pointer:fine){.mano .carta[data-k]::after{content:attr(data-k);position:absolute;top:6px;right:8px;font:700 12px/1 system-ui;color:#6b5a3a;border:1px solid #8a7547;border-radius:4px;padding:2px 5px;background:rgba(255,248,230,.6)}}
+@media (min-width:900px) and (pointer:fine){.mano .carta[data-tasto]::after{content:attr(data-tasto);position:absolute;top:6px;right:8px;font:700 12px/1 system-ui;color:#6b5a3a;border:1px solid #8a7547;border-radius:4px;padding:2px 5px;background:rgba(255,248,230,.6)}}
 .pick .st{display:none}
 @media (min-width:900px) and (pointer:fine){.pick .st{display:block;margin-top:2px}}
