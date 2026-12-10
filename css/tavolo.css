@@ -248,3 +248,4 @@ details>summary::-webkit-details-marker{display:none}
 .hero .tx{z-index:3;background:linear-gradient(transparent,rgba(0,0,0,.72));margin:0;left:0;right:0;bottom:0;padding:40px 16px 14px}
 #ov .dado canvas.d3{width:150px;height:150px;display:block;margin:0 auto;filter:drop-shadow(0 18px 10px rgba(0,0,0,.7))}
 #ov .dado:has(canvas.d3){animation:none;width:150px;height:150px}
+.carta.dorso{background-image:url(https://raw.githubusercontent.com/listenupier/lo-squarcio/arte/art/dorso_carta.webp);background-size:cover;background-position:center}
