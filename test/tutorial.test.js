@@ -80,6 +80,8 @@ test('avanzaStep completa tutti i 4 step in sequenza con simulazione reale SQ_RU
   assert.equal(st.ultimoEsito.azione, 'prova');
   assert.ok(Number.isInteger(st.ultimoEsito.tiro));
   assert.ok(Number.isInteger(st.ultimoEsito.tot));
+  assert.equal(st.ultimoEsito.cd, 10);
+  assert.equal(typeof st.ultimoEsito.successo, 'boolean');
 
   // Step 2: attacca (rng alto per colpire)
   const hpPrima = st.nemici[0].hp;

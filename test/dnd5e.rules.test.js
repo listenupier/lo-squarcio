@@ -283,3 +283,24 @@ test('export browser IIFE popola globalThis.SQ_RULES5E quando module non è defi
   assert.ok(sandbox.globalThis.SQ_RULES5E);
   assert.equal(sandbox.globalThis.SQ_RULES5E.mod(14), 2);
 });
+
+test('SQ.applica unisci preserva razza, classe, stats e campi 5e di un PG 5e', () => {
+  const SQ = require('../js/rules.js');
+  const S = SQ.nuovaCampagna('Test 5e');
+  const pg5e = {
+    ...R.creaDaArchetipo('ombra', { id: 'pg5e_1', owner: 'dev1', nome: 'Lira' }),
+    v5e: true
+  };
+  assert.equal(pg5e.stato, 'ok');
+  const err = SQ.applica(S, { type: 'unisci', pg: pg5e }, { dev: 'dev1' });
+  assert.equal(err, null);
+  const salvato = S.pgs['pg5e_1'];
+  assert.ok(salvato);
+  assert.equal(salvato.v5e, true);
+  assert.equal(salvato.razza, pg5e.razza);
+  assert.equal(salvato.classe, pg5e.classe);
+  assert.deepEqual(salvato.stats, pg5e.stats);
+  assert.equal(salvato.stato, 'ok');
+  assert.equal(salvato.hpMax, pg5e.hpMax);
+  assert.equal(SQ.attivi(S).length, 1);
+});

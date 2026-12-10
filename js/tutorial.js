@@ -33,7 +33,7 @@
       id: 'lumite_eco',
       titolo: 'Passo 4 · Lumite ed Eco',
       istruzione: 'Accendi la lumite per illuminare il buio e osserva il peso dell\'Eco.',
-      consiglio: 'Senza luce o Scurovisione negli strati profondi sei Accecato. L\'Eco sale: 4 Sussurri, 7 Visioni, 10 Smarrito.',
+      consiglio: 'Senza luce o Scurovisione negli strati profondi sei Accecato. L\'Eco sale: 3 Sussurri, 4 Sotto Stress, 7 Fratturato, 10 Smarrito.',
       azioneRichiesta: 'lumite_eco'
     }
   ];
@@ -185,9 +185,9 @@
         abilita,
         tiro: res.tiro,
         tot: res.tot,
-        cd: res.cd,
-        successo: res.successo,
-        messaggio: `Percezione: d20(${res.tiro}) -> totale ${res.tot} vs CD ${res.cd} (${res.successo ? 'riuscita!' : 'fallita, ma hai imparato il tiro!'}).`
+        cd,
+        successo: res.ok,
+        messaggio: `Percezione: d20(${res.tiro}) -> totale ${res.tot} vs CD ${cd} (${res.ok ? 'riuscita!' : 'fallita, ma hai imparato il tiro!'}).`
       };
     } else if (azione === 'attacca') {
       const bersaglio = nemici.find((n) => n.hp > 0) || nemici[0];

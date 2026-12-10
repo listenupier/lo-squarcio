@@ -173,10 +173,28 @@
 
     const muri = estraiMuriDaCelle(celle, cols, rows);
     const numLuci = s >= 8 ? 1 : (s >= 4 ? 2 : 3);
+    const floorTiles = [];
+    for (let y = 1; y < rows - 1; y++) {
+      for (let x = 1; x < cols - 1; x++) {
+        if (celle[y][x] === 0) floorTiles.push({ x, y });
+      }
+    }
+    if (floorTiles.length === 0) {
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (celle[y][x] === 0) floorTiles.push({ x, y });
+        }
+      }
+    }
     const luci = [];
     for (let i = 0; i < numLuci; i++) {
-      const lx = Math.floor(rng() * (cols - 2)) + 1;
-      const ly = Math.floor(rng() * (rows - 2)) + 1;
+      let lx = Math.floor(rng() * (cols - 2)) + 1;
+      let ly = Math.floor(rng() * (rows - 2)) + 1;
+      if (celle[ly][lx] !== 0 && floorTiles.length > 0) {
+        const picked = floorTiles[Math.floor(rng() * floorTiles.length)];
+        lx = picked.x;
+        ly = picked.y;
+      }
       const rc = s >= 8 ? 2 : 3;
       const rp = s >= 8 ? 4 : 6;
       luci.push({ x: lx, y: ly, raggioChiara: rc, raggioPenombra: rp });

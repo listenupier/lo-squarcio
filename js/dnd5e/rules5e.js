@@ -89,7 +89,7 @@
       cicatrice: 0,
       follia: [],
       condizioni: [],
-      stato: 'attivo',
+      stato: 'ok',
       morte: { successi: 0, fallimenti: 0 },
       dadiVitaDisp: lvl
     };

@@ -476,15 +476,15 @@
             new THREE.PlaneGeometry(0.68, 0.09),
             new THREE.MeshBasicMaterial({ color: 0x170f0a, side: THREE.DoubleSide })
           );
-          hpBg.position.set(0, 1.04, 0);
-          rootObj.add(hpBg);
+          hpBg.position.set(0, 0.52, 0.002);
+          standee.add(hpBg);
 
           const hpFill = new THREE.Mesh(
             new THREE.PlaneGeometry(0.64, 0.06),
             new THREE.MeshBasicMaterial({ color: tok.tipo === 'mostro' ? 0xd8343d : 0x3fb59a, side: THREE.DoubleSide })
           );
-          hpFill.position.set(0, 1.04, 0.005);
-          rootObj.add(hpFill);
+          hpFill.position.set(0, 0.52, 0.006);
+          standee.add(hpFill);
 
           tokenGroup.add(rootObj);
           entry = {
@@ -492,6 +492,7 @@
             base,
             ring,
             standee,
+            hpBg,
             hpFill,
             targetX: wp.x,
             targetZ: wp.z,
@@ -509,7 +510,7 @@
         entry.ring.material.color.setHex(baseColor);
         entry.ring.visible = Boolean(tok.turno);
 
-        const maxHp = Math.max(1, tok.maxHp || 1);
+        const maxHp = Math.max(1, tok.maxHp ?? tok.hpMax ?? 1);
         const ratio = Math.max(0, Math.min(1, (tok.hp ?? maxHp) / maxHp));
         entry.hpFill.scale.x = Math.max(0.01, ratio);
         entry.hpFill.visible = ratio > 0;

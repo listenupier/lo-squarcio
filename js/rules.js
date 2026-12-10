@@ -27,11 +27,43 @@ SQ.nuovoPg=({id,owner,nome,razza,gilda,ritratto})=>{
 };
 function pulisciPg(pg,dev){
  if(!pg||typeof pg.id!=='string'||!pg.id)return null;
+ if(pg.stato==='morto')return null;
+ if(pg.v5e&&pg.stats){
+  const stats={FOR:10,DES:10,COS:10,INT:10,SAG:10,CAR:10};
+  for(const k of Object.keys(stats))if(Number.isFinite(+pg.stats[k]))stats[k]=clamp(+pg.stats[k],1,30);
+  const cic=clamp(+pg.cicatrice||0,0,9);
+  const hMax=clamp(+pg.hpMax||1,1,999);
+  const p={
+   id:pg.id.slice(0,20),owner:dev,nome:String(pg.nome||'Senza nome').slice(0,30),ritratto:pg.ritratto?1:0,
+   v5e:true,razza:String(pg.razza||'umano').slice(0,30),classe:String(pg.classe||'guerriero').slice(0,30),
+   livello:clamp(+pg.livello||1,1,20),xp:clamp(+pg.xp||0,0,999999),lumite:clamp(+pg.lumite||0,0,99999),
+   cicatrice:cic,eco:clamp(+pg.eco||0,cic,9),stats,
+   competenze:Array.isArray(pg.competenze)?pg.competenze.map(String).slice(0,20):[],
+   armi:Array.isArray(pg.armi)?pg.armi.map(String).slice(0,10):[],
+   armatura:pg.armatura?String(pg.armatura).slice(0,30):null,scudo:Boolean(pg.scudo),
+   incantesimi:Array.isArray(pg.incantesimi)?pg.incantesimi.map(String).slice(0,30):[],
+   semePaura:pg.semePaura?String(pg.semePaura).slice(0,30):null,
+   sfinimento:clamp(+pg.sfinimento||0,0,6),ca:clamp(+pg.ca||10,1,40),
+   hpMax:hMax,hp:clamp(+pg.hp||1,1,hMax),
+   zaino:Array.isArray(pg.zaino)?pg.zaino.filter(i=>OGGETTI[i]).slice(0,30):[],
+   stato:'ok'
+  };
+  if(Array.isArray(pg.tsCompetenti))p.tsCompetenti=pg.tsCompetenti.map(String).slice(0,6);
+  if(Number.isFinite(+pg.velBase))p.velBase=clamp(+pg.velBase,0,30);
+  if(Number.isFinite(+pg.scurovisione))p.scurovisione=clamp(+pg.scurovisione,0,120);
+  if(Number.isFinite(+pg.bonusHpLivello))p.bonusHpLivello=clamp(+pg.bonusHpLivello,0,10);
+  if(Array.isArray(pg.follia))p.follia=pg.follia.slice(0,10);
+  if(Array.isArray(pg.condizioni))p.condizioni=pg.condizioni.map(String).slice(0,20);
+  if(pg.morte&&typeof pg.morte==='object')p.morte={successi:clamp(+pg.morte.successi||0,0,3),fallimenti:clamp(+pg.morte.fallimenti||0,0,3)};
+  if(Number.isFinite(+pg.dadiVitaDisp))p.dadiVitaDisp=clamp(+pg.dadiVitaDisp,0,20);
+  if(Array.isArray(pg.equip))p.equip=pg.equip.map(String).slice(0,30);
+  return p;
+ }
  const p=SQ.nuovoPg({id:pg.id.slice(0,20),owner:dev,nome:pg.nome,razza:pg.razza,gilda:pg.gilda,ritratto:pg.ritratto});
  p.xp=clamp(+pg.xp||0,0,2000);p.lumite=clamp(+pg.lumite||0,0,99999);p.cicatrice=clamp(+pg.cicatrice||0,0,9);p.eco=clamp(+pg.eco||0,p.cicatrice,9);
  if(OGGETTI[pg.arma]?.tipo==='arma')p.arma=pg.arma;if(OGGETTI[pg.armatura]?.tipo==='armatura')p.armatura=pg.armatura;
  if(Array.isArray(pg.zaino))p.zaino=pg.zaino.filter(i=>OGGETTI[i]).slice(0,30);
- p.hp=clamp(+pg.hp||1,1,SQ.hpMax(p));if(pg.stato==='morto')return null;return p;
+ p.hp=clamp(+pg.hp||1,1,SQ.hpMax(p));return p;
 }
 
 /* ---------- campagna ---------- */

@@ -75,6 +75,9 @@ test('generaStanza garantisce connettività BFS 4-direzionale tra tutti gli spaw
       for (const sp of [...m.spawnPg, ...m.spawnMostri]) {
         assert.equal(m.celle[sp.y][sp.x], 0, `spawn (${sp.x},${sp.y}) deve essere calpestabile`);
       }
+      for (const l of m.luci) {
+        assert.equal(m.celle[l.y][l.x], 0, `luce (${l.x},${l.y}) deve essere su pavimento calpestabile`);
+      }
 
       const reachable = bfsReachable(m.celle, m.spawnPg[0]);
       for (const sp of [...m.spawnPg, ...m.spawnMostri]) {
