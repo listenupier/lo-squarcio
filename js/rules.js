@@ -4,6 +4,9 @@ const D=typeof module!=='undefined'?require('./data.js'):root.SQ_DATA;
 const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA,RAZZA_ALIAS,GILDA_ALIAS}=D;
 const SQ={D,rng:Math.random};
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
+/* SRD 5.1 (CC-BY-4.0): vantaggio/svantaggio. Non si sommano: contano solo come +1, -1 o 0. */
+SQ.d20=v=>{const a=d(20);if(!v)return a;const b=d(20);return v>0?Math.max(a,b):Math.min(a,b)};
+SQ.vantaggio=(fx,bersaglio)=>Math.max(-1,Math.min(1,(fx&&fx.vantaggio?1:0)+(bersaglio&&bersaglio.stordito?1:0)-(fx&&fx.svantaggio?1:0)));
 const tira=([n,f,b=0])=>{let t=b;for(let i=0;i<n;i++)t+=d(f);return t};
 const pick=a=>a[Math.floor(SQ.rng()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -252,7 +255,7 @@ function effetti(S,eff,p){
 function attacco(S,p,bersaglio,fx={}){
  const C=S.combat,arma=OGGETTI[p.arma]||{stat:'FOR',danno:[1,4],tiro:0};
  const st=fx.stat||arma.stat,mod=SQ.stat(p,st)+(fx.dado?0:(arma.tiro||0))+(fx.tiro||0)+(st==='MEN'?SQ.eco(p.eco)[1]:0);
- const n=d(20),tot=n+mod,crit=fx.critico||n>=(fx.critDa||20),colpo=fx.sicuro||crit||(n!==1&&tot>=bersaglio.dif);
+ const n=SQ.d20(SQ.vantaggio(fx,bersaglio)),tot=n+mod,crit=fx.critico||n>=(fx.critDa||20),colpo=fx.sicuro||crit||(n!==1&&tot>=bersaglio.dif);
  let dn=0;
  if(colpo){dn=fx.dado?tira(fx.dado)+SQ.stat(p,st):tira(arma.danno)+SQ.stat(p,st);dn+=(fx.danno||0)+SQ.passiva(p,'danno');
   if(fx.extra)dn+=tira(fx.extra);if(C.veleno[p.id]){dn+=tira(C.veleno[p.id]);delete C.veleno[p.id]}

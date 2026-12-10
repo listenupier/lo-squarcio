@@ -115,3 +115,14 @@ test('sconfitta non punisce due volte chi era già recuperato',()=>{
  SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);SQ.applica(S,{type:'m.hp',pid:'pb',v:-999},M);
  assert.equal(S.pgs.pa.cicatrice,1);
 });
+test('SRD: vantaggio prende il migliore di due d20, svantaggio il peggiore',()=>{
+ const seq=[3,17];let i=0;const old=SQ.rng;
+ SQ.rng=()=>(seq[i++%2]-1)/20+0.0001;
+ assert.equal(SQ.d20(1),17);i=0;assert.equal(SQ.d20(-1),3);i=0;assert.equal(SQ.d20(0),3);
+ SQ.rng=old;
+});
+test('SRD: contro un nemico stordito si attacca con vantaggio',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);
+ const t=S.combat.nemici[0];assert.equal(SQ.vantaggio({},t),0);t.stordito=true;assert.equal(SQ.vantaggio({},t),1);
+ assert.equal(SQ.vantaggio({vantaggio:true},t),2>1?1:1);
+});
