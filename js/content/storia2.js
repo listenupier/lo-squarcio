@@ -2413,7 +2413,7 @@ this.SQ_STORIA2={
       "testo": "Non dite niente. Le lampade restano accese. Voi non le guardate.",
       "xp": 60,
       "lumite": 100,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     },
     {
@@ -2421,7 +2421,7 @@ this.SQ_STORIA2={
      "ok": {
       "testo": "Parlate in piazza. Metà vi crede. L'altra metà chiude la finestra.",
       "xp": 60,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     }
    ]
@@ -2516,7 +2516,7 @@ this.SQ_STORIA2={
      "ok": {
       "testo": "Siete vivi. Siete cambiati. La città brilla di volti.",
       "xp": 60,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     },
     {
@@ -2524,7 +2524,7 @@ this.SQ_STORIA2={
      "ok": {
       "testo": "Il coro vi accoglie. Per la prima volta nessuno ha più fame.",
       "xp": 60,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     }
    ]
@@ -2627,7 +2627,7 @@ this.SQ_STORIA2={
       "testo": "Il tempo passa. Il nome sulla lista non pesa più.",
       "xp": 60,
       "lumite": 120,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     },
     {
@@ -2635,7 +2635,7 @@ this.SQ_STORIA2={
      "ok": {
       "testo": "Un giorno taglierete anche questa. Non ora.",
       "xp": 60,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     }
    ]
@@ -2724,7 +2724,7 @@ this.SQ_STORIA2={
      "ok": {
       "testo": "Parlate. Non vi credono. Poi le lampade si spengono.",
       "xp": 60,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     },
     {
@@ -2732,7 +2732,7 @@ this.SQ_STORIA2={
      "ok": {
       "testo": "Lasciate che Orlo scopra da solo. Voi avete pagato.",
       "xp": 60,
-      "vai": "fine_campagna"
+      "vai": "c12_ponte"
      }
     }
    ]

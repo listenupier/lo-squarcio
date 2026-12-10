@@ -1,4 +1,4 @@
-# Baratro
+# Il Baratro
 
 Gioco di ruolo dark fantasy horror da giocare insieme a voce, ognuno dal proprio telefono.
 Nessun master: la storia la racconta il gioco, si vota tutti dal telefono. Campagna di 12 capitoli.

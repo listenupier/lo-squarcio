@@ -164,3 +164,21 @@ body.vfx-on.trema{animation:none}
 .vfx-num.lum{font:700 20px "Alegreya Sans",sans-serif;color:#7ff5d6;-webkit-text-stroke:0;text-shadow:0 2px 4px #000}
 .vfx-num.eco{font:700 20px "Alegreya Sans",sans-serif;color:#c8b0ff;-webkit-text-stroke:0;text-shadow:0 2px 4px #000}
 .mappa .stanza .fr{transform-box:fill-box;transform-origin:center}
+/* ---------- rarità: Comune, Raro, Epico, Mitico, Leggendario ---------- */
+.rar{display:inline-block;font:700 10.5px/1 "Alegreya Sans",sans-serif;letter-spacing:.02em;padding:3px 6px 2px;margin:0 0 4px;border-radius:2px;color:#f3ead6;background:#6b5f50}
+.rar.r1{background:#2f5f99}.rar.r2{background:#6c3aa8}.rar.r3{background:#b0601c}.rar.r4{background:linear-gradient(90deg,#9a6a1c,#e7c26a,#9a6a1c);color:#1c1006}
+.carta.rar-b.r1{box-shadow:inset 0 0 0 2px rgba(47,95,153,.55),inset 0 0 18px rgba(47,95,153,.18),0 14px 24px -12px #000}
+.carta.rar-b.r2{box-shadow:inset 0 0 0 2px rgba(108,58,168,.6),inset 0 0 20px rgba(108,58,168,.22),0 14px 24px -12px #000}
+.carta.rar-b.r3{box-shadow:inset 0 0 0 2px rgba(176,96,28,.7),inset 0 0 22px rgba(176,96,28,.25),0 14px 24px -12px #000}
+.carta.rar-b.r4{box-shadow:inset 0 0 0 2px #d9b25e,inset 0 0 26px rgba(231,194,106,.4),0 0 18px rgba(231,194,106,.35),0 14px 24px -12px #000;animation:legg 3s ease-in-out infinite}
+@keyframes legg{50%{box-shadow:inset 0 0 0 2px #f0d58a,inset 0 0 30px rgba(231,194,106,.55),0 0 28px rgba(231,194,106,.55),0 14px 24px -12px #000}}
+.carta.affine::after{content:"Affine";position:absolute;top:6px;right:6px;font:700 10px "Alegreya Sans",sans-serif;color:#1c1006;background:#d4b072;padding:2px 5px;border-radius:2px}
+.tratto{font-family:"IM Fell English",serif;color:#d8c9a8;font-style:italic}
+.legami{color:#cdbf9f}
+.cassa b{font:800 20px "Grenze Gotisch",serif;color:#2a1a0c}
+.banco.sede .carta .nm .xs{color:#9d1b22;letter-spacing:.1em}
+.sch-rt{width:112px;height:112px;flex:none;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #000,0 0 0 3px #6b5030}
+.sch-rt .pg-wrap,.sch-rt .art-slot{width:100%!important;height:100%!important;display:block}
+.sch-rt img,.sch-rt svg{width:100%;height:100%;object-fit:cover;border-radius:0}
+.sch-rt .pg-em{width:34px;height:34px;right:2px;bottom:2px}
+.carta .row.sp>b>svg,.carta .row.sp>b svg{width:20px;height:20px;vertical-align:-4px;display:inline-block}

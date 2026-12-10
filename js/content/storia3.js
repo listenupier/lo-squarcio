@@ -16,6 +16,10 @@ const capitoli=[
 ];
 
 const scene=[
+ /* ---- ponte: i finali del Coro non sono la fine ---- */
+ sc('c12_ponte','Non è finita','pozzo','Per un momento credete che sia finita. Poi la lumite sotto i piedi si incrina, e dalla crepa sale un freddo che il Coro non aveva. Le voci del Coro tacciono tutte insieme, come bestie che sentono arrivare qualcosa di più grande. Più in basso, qualcuno sta leggendo un elenco. Il primo nome è il vostro.',[
+  ch('Scendete nella crepa','Il Coro vi lascia passare senza una parola. Aveva paura anche lui.','fine_capitolo',{xp:60,eco:1}),
+  ch('Tornate un momento a Orlo','Orlo è uguale a prima. Siete voi che non lo siete più. Poi tornate alla crepa.','fine_capitolo',{xp:40})]),
  /* ---- c13 La Sordina ---- */
  sc('c13_silenzio','Il silenzio','nebbia','Scendete oltre il Coro. I passi smettono di fare rumore. Parlate e le parole cadono dalla bocca come sassi in un pozzo asciutto. Le lanterne ardono senza sibilo. Qualcuno ha spento il mondo.',[
   ch('Comunicate a gesti, uno alla volta','Vi toccate le spalle, vi indicate la strada. Funziona, finché nessuno ha fretta.','c13_silenzio_2',{xp:20}),
