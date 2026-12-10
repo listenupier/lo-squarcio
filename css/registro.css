@@ -149,3 +149,18 @@ label{font:italic 400 15px "IM Fell English",serif;color:#a99a7c}
 .pick .strato-t{display:none}.pick .st{display:block;margin-top:2px;font-size:11px}
 @media (max-width:899px){.pick .carta{padding:8px 4px}.pick .carta .xs{font-size:10.5px;letter-spacing:-.01em}.pick button .pg-wrap{width:64px;height:64px}}
 .pick .st{color:#6b5232;font-style:italic;font-family:"IM Fell English",serif;font-size:12px}
+/* ---------- effetti di combattimento ---------- */
+#vfx{position:fixed;inset:0;z-index:19;pointer-events:none}
+.vfx-lampo{position:fixed;inset:0;z-index:18;pointer-events:none;mix-blend-mode:screen}
+.vfx-num{position:fixed;z-index:21;pointer-events:none;font:800 44px/1 "Grenze Gotisch",serif;color:#f2e4c4;-webkit-text-stroke:2px #120202;text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.9);white-space:nowrap}
+.vfx-num.dn{color:#ff4a4f}
+.vfx-num.crit{font-size:58px;color:#ffd35a;-webkit-text-stroke:3px #2a0404;letter-spacing:.02em}
+.vfx-num.crit.dn{color:#ff3238}
+.vfx-num.miss{font:italic 400 30px "IM Fell English",serif;color:#cfc3a6;-webkit-text-stroke:0;text-shadow:0 2px 6px #000}
+.vfx-num.ferita{font-size:34px;color:#ff4a4f}
+body.vfx-on .nem .sangue,body.vfx-on .nem .danno{display:none}
+body.vfx-on.trema{animation:none}
+.vfx-lucc{position:fixed;z-index:21;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,248,225,.55) 48%,transparent 60%) no-repeat;background-size:60% 100%;mix-blend-mode:overlay}
+.vfx-num.lum{font:700 20px "Alegreya Sans",sans-serif;color:#7ff5d6;-webkit-text-stroke:0;text-shadow:0 2px 4px #000}
+.vfx-num.eco{font:700 20px "Alegreya Sans",sans-serif;color:#c8b0ff;-webkit-text-stroke:0;text-shadow:0 2px 4px #000}
+.mappa .stanza .fr{transform-box:fill-box;transform-origin:center}
