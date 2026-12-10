@@ -11,7 +11,7 @@ const rid=n=>Array.from({length:n},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.f
 const codice=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 const DEV=LS.get('sq_dev')||(()=>{const v=rid(12);LS.set('sq_dev',v);return v})();
 const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq_mio'),tab:'gioco',target:null,su:null,flashVisto:0,hpPrima:{},pgPrima:{},logVisto:0,meeple:null,negozio:'arma',ogg:null,aperti:new Set(),tutorial:null,nuovo:{razza:'umano',gilda:'lanterna',classe:'guerriero',archetipo:'muro',modo:'archetipo',semePaura:'buio_assoluto'}};
-const is5e=p=>Boolean(p&&(p.v5e===true||(p.stats&&typeof p.stats.FOR==='number')));
+const is5e=p=>!!(p&&(p.v5e||p.stats)&&p.stats);
 const fmtMod=v=>{const m=R5?R5.mod(v):Math.floor((v-10)/2);return(m>=0?'+':'')+m};
 const getGeminiKey=()=>{try{return localStorage.getItem('sq_gemini_key')||''}catch(e){return ''}};
 const setGeminiKey=k=>{try{if(k)localStorage.setItem('sq_gemini_key',k);else localStorage.removeItem('sq_gemini_key')}catch(e){}};
@@ -199,8 +199,9 @@ function vCombattimento(){
  const ult=s.log[0];if(ult)h+=`<p class="sm" style="margin:12px 4px 0;color:#c8bca0">${ult.chi?`<b style="color:var(--carta)">${esc(ult.chi)}</b> `:''}${esc(ult.txt)}</p>`;
  h+='</div>';
  if(B3D&&MAP)h+=`<div class="board3d-wrap mt"><div id="board3d-combat" style="width:100%;height:100%"></div><div class="board3d-hud"><button class="bt board3d-toggle" data-u="vista3d">Vista 2.5D / Top-Down</button></div></div>`;
- if(mioT){const ab=SQ.abilita(tp),cons=tp.zaino.filter(i=>OGGETTI[i]?.tipo==='consumo'),arma=OGGETTI[tp.arma];
-  const carte=[{k:'att',a:{type:'mossa',pid:tid,m:'attacca'},mira:1,ic:ico(tp.arma?'o_'+tp.arma:'m_attacca'),nm:'Colpisci',ds:`${esc(arma?.n||'A mani nude')}, ${SQ.fmt(arma?.danno||[1,4])}`}]
+ if(mioT){const ab=SQ.abilita(tp),cons=tp.zaino.filter(i=>OGGETTI[i]?.tipo==='consumo'),arma=OGGETTI[tp.arma],arma5e=is5e(tp)&&tp.armi?.[0]?D5?.ARMI?.[tp.armi[0]]:null;
+  const armaNome=arma5e?.nome||arma?.n||'A mani nude',armaDanno=arma5e?.danno||arma?.danno||[1,4];
+  const carte=[{k:'att',a:{type:'mossa',pid:tid,m:'attacca'},mira:1,ic:ico(tp.arma?'o_'+tp.arma:'m_attacca'),nm:'Colpisci',ds:`${esc(armaNome)}, ${SQ.fmt(armaDanno)}`}]
    .concat(ab.map((x,i)=>({k:'ab'+i,a:{type:'mossa',pid:tid,m:'abil',ab:i},mira:x.fx.tipo==='colpo',ic:ico(`a_${tp.gilda}_${GILDE[tp.gilda].ab.indexOf(x)}`),nm:x.n,ds:`${esc(x.t)} <b>${x.eco} Eco</b>`,cls:tp.eco+x.eco>=10?'off':''})))
    .concat([{k:'dif',a:{type:'mossa',pid:tid,m:'difendi'},ic:ico('m_difendi'),nm:'Difenditi',ds:'+4 difesa questo round'},{k:'res',a:{type:'mossa',pid:tid,m:'resisti'},ic:ico('m_resisti'),nm:"Resisti all'Eco",ds:'Mente 12+: −2 Eco'}])
    .concat(cons.map((i,j)=>({k:'u'+j+i,a:{type:'mossa',pid:tid,m:'usa',item:i},ic:ico('o_'+i),nm:OGGETTI[i].n,ds:esc(OGGETTI[i].t)})))
@@ -234,7 +235,7 @@ function vScheda(){
   <div class="row sp sm mt"><b>${ico('c_vita','')} PF ${p.hp}/${hpTot}</b><b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b></div><div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>${p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:#4a3f30">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
   if(e5){
    const seme=D5.SEMI_PAURA.find(x=>x.id===p.semePaura);
-   h+=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<div class="stat"><div><b>${p.stats[k]}</b><span>${k} (${fmtMod(p.stats[k])})</span></div></div>`).join('')}</div>`;
+   h+=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>{const v=p.stats?.[k]??10;return`<div class="stat"><div><b>${v}</b><span>${k} (${fmtMod(v)})</span></div></div>`}).join('')}</div>`;
    h+=`<div class="stats mt" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><div>${ico('c_difesa','')}<b>${R5.calcolaCA(p)}</b><span>CA</span></div></div><div class="stat"><div><b>${p.sfinimento||0}</b><span>Sfinimento</span></div></div><div class="stat"><div><b style="font-size:14px">${esc(seme?.nome||'—')}</b><span>Seme di Paura</span></div></div></div>`;
   }else{
    h+=`<div class="stats">${['FOR','AGI','MEN'].map(k=>`<div class="stat"><div>${ico(SI[k],'')}<b>${SQ.stat(p,k)}</b><span>${STAT[k]}</span></div></div>`).join('')}</div>
@@ -304,22 +305,34 @@ function feritePg(){const s=S();if(!s)return;let colpito=false;for(const id of s
  if(colpito){document.body.classList.remove('trema');void document.body.offsetWidth;document.body.classList.add('trema');try{navigator.vibrate?.(90)}catch(e){}}}
 
 /* ---------- board 3D ---------- */
-let b3dCtrl=null,b3dHost=null,b3dMapKey='',b3dMapCache=null;
+let b3dCtrl=null,b3dMode=null,b3dBox=null,b3dMapKey='',b3dMapCache=null;
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat');
- if(!el||!B3D){if(b3dCtrl){b3dCtrl.dispose();b3dCtrl=null;b3dHost=null}return}
- if(b3dHost!==el){if(b3dCtrl){b3dCtrl.dispose();b3dCtrl=null}b3dHost=el;b3dCtrl=B3D.init(el)}
- if(el.id==='board3d-tut'&&APP.tutorial){
+ const mode=el?.id==='board3d-tut'?'tut':el?.id==='board3d-combat'?'combat':null;
+ if(!el||!B3D||!mode){if(b3dCtrl){b3dCtrl.dispose();b3dCtrl=null}b3dMode=null;b3dBox=null;b3dMapKey='';return}
+ if(b3dMode!==mode){
+  if(b3dCtrl){b3dCtrl.dispose();b3dCtrl=null}
+  b3dMode=mode;b3dMapKey='';
+  b3dBox=document.createElement('div');b3dBox.style.cssText='width:100%;height:100%';
+  el.appendChild(b3dBox);
+  b3dCtrl=B3D.init(b3dBox);
+ }else if(b3dBox&&b3dBox.parentNode!==el){
+  el.appendChild(b3dBox);
+ }
+ if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
-  b3dCtrl.caricaMappa(t.mappa,0);
+  if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}
   if(t.visibilita)b3dCtrl.aggiornaFog(t.visibilita);
   const tokens=[{id:t.pg.id||'pg_tut',tipo:'pg',nome:t.pg.nome||'Iseo',x:t.pgPos.x,y:t.pgPos.y,hp:t.pg.hp,hpMax:t.pg.hpMax||12}]
    .concat(t.nemici.filter(n=>n.hp>0).map(n=>({id:n.uid,tipo:'mostro',nome:n.nome,x:n.x,y:n.y,hp:n.hp,hpMax:n.max})));
   b3dCtrl.aggiornaPedine(tokens);
- }else if(el.id==='board3d-combat'&&S()?.combat&&MAP){
+ }else if(mode==='combat'&&S()?.combat&&MAP){
   const s=S(),key=`${s.strato}:${s.giorno}:${s.mappa?.pos||0}`;
-  if(b3dMapKey!==key||!b3dMapCache){b3dMapKey=key;b3dMapCache=MAP.generaStanza({strato:s.strato||0,seed:(s.giorno||1)*31+(s.mappa?.pos||0),cols:8,rows:6})}
-  b3dCtrl.caricaMappa(b3dMapCache,s.strato||0);
+  if(b3dMapKey!==key||!b3dMapCache){
+   b3dMapKey=key;
+   b3dMapCache=MAP.generaStanza({strato:s.strato||0,seed:(s.giorno||1)*31+(s.mappa?.pos||0),cols:8,rows:6});
+   b3dCtrl.caricaMappa(b3dMapCache,s.strato||0);
+  }
   const pgToks=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto').map((p,i)=>{
    const sp=b3dMapCache.spawnPg[i%b3dMapCache.spawnPg.length]||{x:1,y:4};
    return{id:p.id,tipo:'pg',nome:p.nome,x:sp.x,y:sp.y,hp:p.hp,hpMax:is5e(p)?(p.hpMax||R5?.hpMax(p)||12):hm(p)};
