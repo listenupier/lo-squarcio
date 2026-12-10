@@ -28,17 +28,18 @@ const emblemaOverlay=gilda=>{
  return `<span class="pg-em" title="${esc(GILDE[gilda]?.n||gilda)}">${IMG?.wrap?IMG.wrap('em_'+gilda,svg,'em-slot',gilda):svg}</span>`;
 };
 const ritratto=(p,cls='')=>{
- const base=INK?.ritratti?.[p.razza]?INK.ritratti[p.razza](p.gilda,cls):ART.ritratto(p.razza,p.gilda,cls);
- const key='pg_'+p.razza+(p.genere==='f'?'_f':'');
- const img=IMG?.wrap?IMG.wrap(key,base,'pg-slot '+cls,p.nome||p.razza):base;
- return `<span class="pg-wrap ${cls}">${img}${p.gilda?emblemaOverlay(p.gilda):''}</span>`;
+ const skin=D5?.RAZZE?.[p.razza]?.skinDefault||p.razza;
+ const base=INK?.ritratti?.[skin]?INK.ritratti[skin](p.gilda,cls):ART.ritratto(skin,p.gilda,cls);
+ const key='pg_'+skin+(p.genere==='f'?'_f':'');
+ const img=IMG?.wrap?IMG.wrap(key,base,'pg-slot '+cls,esc(p.nome||p.razza)):base;
+ return `<span class="pg-wrap ${esc(cls)}">${img}${p.gilda?emblemaOverlay(p.gilda):''}</span>`;
 };
 const mostro=(id,cls='')=>{
  let base;
  if(INK?.mostri&&String(id).startsWith('smarrito_')&&INK.mostri.smarrito)base=INK.mostri.smarrito(cls);
  else if(INK?.mostri?.[id])base=INK.mostri[id](cls);
  else base=ART.mostro(id,cls);
- return IMG?.wrap?IMG.wrap('m_'+id,base,'m-slot '+cls,id):base;
+ return IMG?.wrap?IMG.wrap('m_'+id,base,'m-slot '+cls,esc(id)):base;
 };
 const dado=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L92 28 L92 72 L50 96 L8 72 L8 28Z" fill="#e8e0cb" stroke="#14100c" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 4 L72 60 L28 60Z" fill="#f4eedd"/><path d="M8 28 L28 60 L8 72Z M92 28 L72 60 L92 72Z" fill="#c9bc9c"/><path d="M28 60 L50 96 L72 60Z" fill="#b5a682"/><path d="M50 4 L72 60 L28 60Z M28 60 L8 28 M72 60 L92 28 M28 60 L50 96 L72 60 M8 72 L28 60 M92 72 L72 60" stroke="#14100c" stroke-width="2" fill="none" stroke-linejoin="round"/><text x="50" y="52" text-anchor="middle" font-family="'Dela Gothic One'" font-size="${String(n).length>1?21:25}" fill="${n==20?'#a3141c':n==1?'#5a0a10':'#14100c'}">${n}</text></svg>`;
 const VS=['corda','radici','ossa','nebbia','campana','coro'];
@@ -137,13 +138,27 @@ function vCitta(){
 function vEpilogo(){const s=S();return `<div class="hero">${vignetta('coro',5)}<div class="tx"><h1>Fine</h1><p>${esc(s.nome)}</p></div></div><div class="carta storia"><div class="tx">La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite.</div></div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`}
 
 /* ---------- scena: carta della storia + mano di scelte ---------- */
+function aigmBox(){
+ if(!AIGM||!host()||!getGeminiKey())return '';
+ const r=APP.aiRisposta;
+ let h=`<div class="carta mt"><div class="sec" style="margin-top:0">Master IA (Gemini)</div>
+ <div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Chiedi al Master IA cosa succede…" style="flex:1"><button class="bt" data-u="chiedi-ai" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Chiedi'}</button></div>`;
+ if(r){
+  h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.narrazione)}</p>`;
+  if(r.png)h+=`<p class="xs mut" style="margin:4px 0"><b>${esc(r.png.id)}:</b> «${esc(r.png.battuta)}»</p>`;
+  if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita)} (CD ${esc(r.richiesta_tiro.cd)})</p>`;
+  if(Array.isArray(r.scelte_rapide)&&r.scelte_rapide.length)h+=`<div class="row mt" style="flex-wrap:wrap;gap:6px">${r.scelte_rapide.map((sc,i)=>`<button class="bt" style="font-size:12px;padding:4px 8px" data-u="ai-scelta:${i}">${esc(sc)}</button>`).join('')}</div>`;
+  h+='</div>';
+ }
+ return h+'</div>';
+}
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
  let h=party()+`<div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:''}</div>
  <div class="carta storia" data-key="${esc(sc.id)}"><div class="art">${vignetta(sc.vis,s.strato)}</div><div class="nm">${esc(sc.titolo)}</div><div class="tx">${esc(C.testo(s,sc.testo))}</div></div>`;
  if(c.esito){const e=c.esito;
   h+=`<div class="giro mt"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div>`;
-  return h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox());
+  return h+aigmBox()+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox());
  }
  h+='</div>';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
@@ -152,7 +167,7 @@ function vScena(){
   const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${STAT[o.prova.stat]} ${o.prova.cd}+`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
   return cartaMano({k:'v'+o.i,a:puo?{type:'voto',pid:p.id,v:o.i}:null,ic:ico(o.req?.gilda?'g_'+o.req.gilda:o.req?.razza?'r_'+o.req.razza:o.prova?SI[o.prova.stat]:'u_voto'),nm:o.t,ds:`<span class="meta">${ds}</span>`,extra:`<div class="gettoni">${chi.map(get).join('')}</div>`,cls:mia?'mia':''})}).join('')}</div></div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
- return h+(p?'':entraBox());
+ return h+aigmBox()+(p?'':entraBox());
 }
 
 /* ---------- tabellone: stanze come carte coperte, pedina che si sposta ---------- */
@@ -163,7 +178,7 @@ function tabellone(){
  m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]),att=n.id===m.pos&&rg.has(l);k+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}" stroke="${att?'#e0c48c':'#5b6b60'}" stroke-width="${att?3:1.6}" stroke-dasharray="${att?'6 5':'2 6'}" stroke-linecap="round" fill="none"/>`}));
  m.nodi.forEach(n=>{const [x,y]=P(n),r=rg.has(n.id),cur=n.id===m.pos,vis=n.visto||n.tipo==='fondo',voti=chiVota(n.id),mia=p&&c.voti[p.id]===n.id;
   const w=n.tipo==='fondo'?40:30,h=n.tipo==='fondo'?52:40,rot=((n.id*37)%9-4)*.8;
-  k+=`<g class="stanza ${r?'r':''}" transform="translate(${x} ${y}) rotate(${rot})" ${r&&puo?`data-a='${JSON.stringify({type:'voto',pid:p.id,v:n.id})}' tabindex="0" role="button" aria-label="Vota questa stanza${voti.length?', '+voti.length+' voti':''}"`:''}>
+  k+=`<g class="stanza ${r?'r':''}" transform="translate(${x} ${y}) rotate(${rot})" ${r&&puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:n.id}))}' tabindex="0" role="button" aria-label="Vota questa stanza${voti.length?', '+voti.length+' voti':''}"`:''}>
   <g class="fr" filter="url(#omb)"><rect class="bordo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="${vis?(n.fatto&&!cur?'#a99f88':'#e8e0cb'):'url(#dors)'}" stroke="${mia?'#d8343d':r?'#b08d57':'#2a1d0e'}" stroke-width="${mia||r?2.5:1}"/>
   ${vis?icoIn('s_'+n.tipo,-w/2+4,-h/2+6,w-8,n.tipo==='fondo'?'#a3141c':'#14100c'):`<circle r="4" fill="#b08d57"/>`}</g>
   ${voti.map((v,i)=>`<circle cx="${-w/2+6+i*11}" cy="${h/2+8}" r="6" fill="${colore(v.id)}" stroke="#2a1d0e" stroke-width="1.5"/>`).join('')}</g>`});
@@ -181,11 +196,11 @@ function vGioco(){
  if(st&&s.fase==='stanza'){
   if(st.tipo==='reperto')h+=`<div class="giro"><div class="carta" style="margin-bottom:12px"><div class="row" style="flex-wrap:nowrap">${ico('o_'+st.oggetto,'ic')}<div><div class="nm" style="margin:0">${esc(OGGETTI[st.oggetto]?.n||'')}</div><div class="meta">Reperto: va nello zaino del capo-cordata. La lumite è divisa.</div></div></div></div></div>`;
   if(st.tipo==='trappola'){const tr=TRAPPOLE.find(t=>t.id===st.trappola);h+=`<div class="giro"><div class="carta" style="margin-bottom:12px"><div class="row" style="flex-wrap:nowrap">${ico('s_trappola','ic')}<div><div class="nm" style="margin:0">${esc(tr?.n)}</div><div class="meta">${esc(tr?.t)}</div></div></div>${(st.esiti||[]).map(e=>`<div class="row sp sm"><b>${esc(e.chi)}</b><span>${e.n} → ${e.tot}: ${e.ok?'evitata':`−${e.dn} vita${e.eco?', +'+e.eco+' Eco':''}`}</span></div>`).join('')}</div></div>`}
-  if(st.tipo==='riposo'&&!st.risolta){const p=mio(),puo=p&&p.stato==='ok';return h+`<div class="vassoio"><div class="mano-t"><span>Riposo: trascinate una carta sul tappeto</span></div><div class="mano">${[['Dormite','+40% vita a tutti','s_riposo'],['Meditate','−2 Eco a tutti','m_resisti']].map(([t,d,ic],i)=>cartaMano({k:'r'+i,a:puo?{type:'voto',pid:p.id,v:i}:null,ic:ico(ic),nm:t,ds:d,extra:`<div class="gettoni">${chiVota(i).map(get).join('')}</div>`,cls:p&&c.voti[p.id]===i?'mia':''})).join('')}</div></div>`+entraBox()}
+  if(st.tipo==='riposo'&&!st.risolta){const p=mio(),puo=p&&p.stato==='ok';return h+`<div class="vassoio"><div class="mano-t"><span>Riposo: trascinate una carta sul tappeto</span></div><div class="mano">${[['Dormite','+40% vita a tutti','s_riposo'],['Meditate','−2 Eco a tutti','m_resisti']].map(([t,d,ic],i)=>cartaMano({k:'r'+i,a:puo?{type:'voto',pid:p.id,v:i}:null,ic:ico(ic),nm:t,ds:d,extra:`<div class="gettoni">${chiVota(i).map(get).join('')}</div>`,cls:p&&c.voti[p.id]===i?'mia':''})).join('')}</div></div>`+aigmBox()+entraBox()}
   if(st.tipo==='mercante'){const p=mio();h+=`<div class="sec">Un mercante senza lingua</div><div class="banco">${(st.merce||[]).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,true);return `<div class="carta">${ico('o_'+id)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${p?bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr):''}</div></div>`}).join('')}</div>`}
  }
  h+=`<div class="mat"><div class="tit">Toccate una carta bordata d'ottone per votare la strada</div>${tabellone()}</div>`;
- return h+entraBox();
+ return h+aigmBox()+entraBox();
 }
 
 /* ---------- combattimento: nemici sul tappeto, mano di azioni ---------- */
@@ -323,8 +338,9 @@ function montaBoard3D(){
   const t=APP.tutorial;
   if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}
   if(t.visibilita)b3dCtrl.aggiornaFog(t.visibilita);
-  const tokens=[{id:t.pg.id||'pg_tut',tipo:'pg',nome:t.pg.nome||'Iseo',x:t.pgPos.x,y:t.pgPos.y,hp:t.pg.hp,hpMax:t.pg.hpMax||12}]
-   .concat(t.nemici.filter(n=>n.hp>0).map(n=>({id:n.uid,tipo:'mostro',nome:n.nome,x:n.x,y:n.y,hp:n.hp,hpMax:n.max})));
+  const tmh=t.pg.hpMax||12;
+  const tokens=[{id:t.pg.id||'pg_tut',tipo:'pg',nome:t.pg.nome||'Iseo',x:t.pgPos.x,y:t.pgPos.y,hp:t.pg.hp,hpMax:tmh,maxHp:tmh,turno:true}]
+   .concat(t.nemici.filter(n=>n.hp>0).map(n=>({id:n.uid,tipo:'mostro',nome:n.nome,x:n.x,y:n.y,hp:n.hp,hpMax:n.max,maxHp:n.max})));
   b3dCtrl.aggiornaPedine(tokens);
  }else if(mode==='combat'&&S()?.combat&&MAP){
   const s=S(),key=`${s.strato}:${s.giorno}:${s.mappa?.pos||0}`;
@@ -333,13 +349,15 @@ function montaBoard3D(){
    b3dMapCache=MAP.generaStanza({strato:s.strato||0,seed:(s.giorno||1)*31+(s.mappa?.pos||0),cols:8,rows:6});
    b3dCtrl.caricaMappa(b3dMapCache,s.strato||0);
   }
+  const tid=SQ.diTurno(s);
   const pgToks=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto').map((p,i)=>{
    const sp=b3dMapCache.spawnPg[i%b3dMapCache.spawnPg.length]||{x:1,y:4};
-   return{id:p.id,tipo:'pg',nome:p.nome,x:sp.x,y:sp.y,hp:p.hp,hpMax:is5e(p)?(p.hpMax||R5?.hpMax(p)||12):hm(p)};
+   const mh=is5e(p)?(p.hpMax||R5?.hpMax(p)||12):hm(p);
+   return{id:p.id,tipo:'pg',nome:p.nome,x:sp.x,y:sp.y,hp:p.hp,hpMax:mh,maxHp:mh,turno:tid===p.id};
   });
   const mToks=s.combat.nemici.filter(n=>n.hp>0).map((n,i)=>{
    const sp=b3dMapCache.spawnMostri[i%b3dMapCache.spawnMostri.length]||{x:6,y:1};
-   return{id:n.uid,tipo:'mostro',nome:n.n,x:sp.x,y:sp.y,hp:n.hp,hpMax:n.max};
+   return{id:n.uid,tipo:'mostro',nome:n.n,x:sp.x,y:sp.y,hp:n.hp,hpMax:n.max,maxHp:n.max};
   });
   const luci=pgToks.map(t=>({x:t.x,y:t.y,raggioChiara:2,raggioPenombra:4}));
   if(luci.length)b3dCtrl.aggiornaFog(MAP.calcolaVisibilita(b3dMapCache,luci));
@@ -350,12 +368,12 @@ function montaBoard3D(){
 /* ---------- render ---------- */
 const NOMI={gioco:'Gioco',scheda:'Scheda',diario:'Diario',tavolo:'Lobby'},TI={gioco:'u_gioco',scheda:'u_scheda',diario:'u_diario',tavolo:'u_lobby'};
 function render(){
- const keep={};['pn','jc','tn','imp','gemini-key'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
+ const keep={};['pn','jc','tn','imp','gemini-key','ai-ask'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
  $('#app').innerHTML=APP.tab==='gioco'?(APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo();
- for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key'].includes(act))$('#'+act).focus({preventScroll:true});
+ for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suono acceso':'Suono spento');
  montaBoard3D();
@@ -420,7 +438,7 @@ document.addEventListener('click',e=>{
   case 'usa':APP.mio=v;LS.set('sq_mio',v);return render();
   case 'razza':APP.nuovo.razza=v;return render();
   case 'gilda':APP.nuovo.gilda=v;return render();
-  case 'modo':APP.nuovo.modo=v;return render();
+  case 'modo':APP.nuovo.modo=v;if(v==='custom')APP.nuovo.archetipo=null;else if(!APP.nuovo.archetipo)APP.nuovo.archetipo=D5?.ARCHETIPI?.[0]?.id||'muro';return render();
   case 'arch':{const ar=D5?.ARCHETIPI.find(a=>a.id===v);if(ar){APP.nuovo.archetipo=ar.id;APP.nuovo.razza=ar.razza;APP.nuovo.classe=ar.classe;APP.nuovo.semePaura=ar.semePaura}return render()}
   case 'razza5e':APP.nuovo.razza=v;return render();
   case 'classe5e':APP.nuovo.classe=v;return render();
@@ -428,10 +446,21 @@ document.addEventListener('click',e=>{
   case 'tutorial':{if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
-  case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();u.textContent=m==='top'?'Vista Top-Down':'Vista 2.5D'}return}
+  case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();u.textContent=m==='topdown'?'Vista 2.5D':'Vista Top-Down'}return}
   case 'salva_key':{const val=($('#gemini-key')?.value||'').trim();setGeminiKey(val);toast(val?'Master IA attivo':'Modalità Regista Offline');return render()}
   case 'cancella_key':{setGeminiKey('');if($('#gemini-key'))$('#gemini-key').value='';toast('Chiave rimossa');return render()}
-  case 'crea':{const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome})}else{const cl=D5.CLASSI[N.classe];const armaDef=cl?.armi?.includes('da_guerra')?'spada_lunga':'pugnale';p=R5.creaPg({id:rid(10),owner:DEV,nome,razza:N.razza,classe:N.classe,semePaura:N.semePaura,armi:[armaDef]})}p.v5e=true;p.gilda=GILDE[N.gilda]?N.gilda:'lanterna';p.ritratto=1;p.lumite=20;p.zaino=p.zaino||p.equip||[]}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(`${nome} è pronto per il Taglio`);if(S())APP.tab='gioco';return render()}
+  case 'ai-scelta':{const sc=APP.aiRisposta?.scelte_rapide?.[+v];if(sc&&$('#ai-ask')){$('#ai-ask').value=sc;$('#ai-ask').focus()}return}
+  case 'chiedi-ai':{
+   if(!AIGM||!host()||!getGeminiKey()||!S())return;
+   const txt=($('#ai-ask')?.value||'').trim();
+   if(!txt){toast('Scrivi un’azione o una domanda');return $('#ai-ask')?.focus()}
+   APP.aiLoading=true;render();
+   AIGM.chiediAlMaster({apiKey:getGeminiKey(),stato:{strato:S().strato,membri:S().membri.map(id=>S().pgs[id]).filter(Boolean)},azioneGiocatore:txt,scenaAncora:C.scena(S())})
+    .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;if($('#ai-ask'))$('#ai-ask').value='';render()})
+    .catch(()=>{APP.aiLoading=false;toast('Errore Master IA');render()});
+   return;
+  }
+  case 'crea':{const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome})}else{const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);const arr=[15,14,13,12,10,8];const stats={};ord.forEach((k,i)=>{stats[k]=arr[i]});const competenze=(c.abilitaScelta||[]).slice(0,c.numAbilita||2);const armi=c.armi?.includes('da_guerra')?[c.statPri==='DES'?'stocco':'spada_lunga']:c.armi?.includes('spada_corta')?['spada_corta']:c.armi?.includes('bastone')?['bastone']:c.armi?.includes('semplici')?['mazza']:['pugnale'];const armMap={pesante:'cotta_maglia',media:'corazza_scaglie',leggera:'armatura_cuoio'};const armatura=armMap[c.armaturaMax]||null;const incantesimi=c.incantatore?Object.values(D5.INCANTESIMI).filter(sp=>sp.livello<=1&&sp.classi?.includes(c.id)).slice(0,4).map(sp=>sp.id):[];p=R5.creaPg({id:rid(10),owner:DEV,nome,razza:N.razza,classe:N.classe,semePaura:N.semePaura,stats,competenze,armi,armatura,scudo:!!c.scudo,incantesimi})}p.v5e=true;p.gilda=GILDE[N.gilda]?N.gilda:'lanterna';p.ritratto=1;p.lumite=20;p.zaino=p.zaino||p.equip||[]}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(`${nome} è pronto per il Taglio`);if(S())APP.tab='gioco';return render()}
   case 'copialink':case 'copiasave':{const txt=k==='copialink'?location.origin+location.pathname+'?t='+APP.code:JSON.stringify(S());navigator.clipboard?.writeText(txt).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto per selezionare'));return}
  }
 });
