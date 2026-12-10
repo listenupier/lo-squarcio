@@ -6,7 +6,10 @@ Copia tutto quello che c'è sotto la riga in Antigravity. Il blocco è scritto i
 
 ## TASK
 
-You are producing the illustration set for a mobile web RPG called «I Nomi nella Lumite»: a grim, horror dark-fantasy campaign about convicts lowered into a bottomless chasm. Use Google's Gemini image model through Google AI Studio or the Gemini API (the "Gemini 2.5 Flash Image" / "Nano Banana" model, or the Pro image model if available).
+You are producing the illustration set for a mobile web RPG called «I Nomi nella Lumite»: a grim, horror dark-fantasy campaign about convicts lowered into a bottomless chasm. Two Google tools are available. Use each for what it is good at:
+
+- **Google Flow** (labs.google/flow, the user's Google AI subscription credits): use it, driving the browser, ONLY for step 1, the style anchor and its variations. The user reviews it there, and Flow's agent and character tools help the user refine the look by talking. Download the approved image as `00_stile.png`.
+- **Gemini API** (Google AI Studio key, model "Nano Banana 2" = `gemini-3.1-flash-image`, or Nano Banana Pro for the portraits if the budget allows): use it for EVERY other asset, from a script. Flow has no API, so do not try to make 90 images through Flow's web page.
 
 Work in two steps. Do not skip step 1.
 

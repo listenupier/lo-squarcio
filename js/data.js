@@ -1,63 +1,107 @@
 /* Lo Squarcio — contenuti di gioco (carte, mostri, oggetti, eventi) */
 (function(root){
-const RAZZE={
- umano:{n:"Umano dell'Orlo",FOR:1,AGI:1,MEN:1,hp:3,t:"Nati nella città costruita sul bordo. Versatili e testardi: nessun punto debole, nessun dono speciale. Guadagnano il 10% di XP in più."},
- gravano:{n:"Gravano",FOR:3,AGI:0,MEN:0,hp:6,t:"Pelle di pietra viva, scesi dalle montagne quando lo Squarcio si aprì. Lenti, quasi impossibili da abbattere."},
- falenide:{n:"Falenide",FOR:0,AGI:3,MEN:1,hp:1,t:"Popolo dalle ali di polvere, vedono nel buio totale. Agili e fragili: +2 a evitare le trappole."},
- ombrita:{n:"Ombrita",FOR:0,AGI:1,MEN:3,hp:2,t:"Nati dentro lo Squarcio, da madri che scesero troppo. Scendendo prendono 1 Eco in meno. Gli altri non si fidano."}
+/* Razze: 24, derivate da razze.js (id, nome, strato, bonus) + tratti passivi */
+const _RZ=(typeof module!=='undefined')?require('./razze.js'):root.SQ_RAZZE;
+const TRATTI={
+ calatini:{xp:.1,txt:"Guadagnano il 10% di XP in più."},
+ falenidi:{trappole:2,txt:"+2 a evitare le trappole."},
+ tumari:{ecoMeno:1,txt:"Scendendo prendono 1 Eco in meno."},
+ uruli:{ecoMeno:1,txt:"Scendendo prendono 1 Eco in meno."}
 };
+const RAZZE=Object.fromEntries(_RZ.map(r=>{const t=TRATTI[r.id]||{};const {txt,...fx}=t;
+ return [r.id,{n:r.nome,FOR:r.FOR,AGI:r.AGI,MEN:r.MEN,hp:r.hp,strato:r.strato,t:r.descrizione+(txt?' '+txt:''),...fx}]}));
+/* nomi vecchi (salvataggi e contenuti precedenti) -> nomi nuovi */
+const RAZZA_ALIAS={umano:'calatini',gravano:'cavatori',falenide:'falenidi',ombrita:'tumari'};
+const GILDA_ALIAS={lanterna:'cavatore',cartografi:'cordaio',mano:'lumitaro',corda:'cerusico',lame:'scorticatore'};
+
+/* Classi: 12. Ogni classe ha 4 abilità dai livelli 1, 4, 7, 10. */
+const RUOLI={
+ tank:[[1,1,"Tutta la compagnia +3 difesa fino al tuo prossimo turno.",{tipo:"guardia",dif:3,tutti:true}],[4,1,"Attacco con +2 al tiro e +4 danni.",{tipo:"colpo",tiro:2,danno:4}],[7,2,"Colpisci tutti i nemici.",{tipo:"colpo",area:true}],[10,2,"Attacco con +5 al tiro, danni raddoppiati.",{tipo:"colpo",tiro:5,mult:2}]],
+ ariete:[[1,1,"Attacco con +1 al tiro e +3 danni.",{tipo:"colpo",tiro:1,danno:3}],[4,1,"Tutta la compagnia +3 difesa fino al tuo prossimo turno.",{tipo:"guardia",dif:3,tutti:true}],[7,2,"Colpisci tutti i nemici.",{tipo:"colpo",area:true}],[10,2,"Attacco con +4 al tiro, danni raddoppiati.",{tipo:"colpo",tiro:4,mult:2}]],
+ scout:[[1,1,"Attacco con +4 al tiro.",{tipo:"colpo",tiro:4}],[4,1,"La compagnia fugge senza tirare.",{tipo:"fuga"}],[7,2,"Colpisci tutti i nemici.",{tipo:"colpo",area:true}],[10,2,"Il colpo è sempre critico.",{tipo:"colpo",critico:true}]],
+ scout2:[[1,1,"Se vincete questo scontro trovate un oggetto in più.",{tipo:"fiuto"}],[4,1,"Attacco con +4 al tiro.",{tipo:"colpo",tiro:4}],[7,2,"La compagnia fugge senza tirare.",{tipo:"fuga"}],[10,2,"Il colpo è sempre critico.",{tipo:"colpo",critico:true}]],
+ arcano:[[1,1,"Attacco con la Mente: 2d6 + Mente danni, ignora le corazze.",{tipo:"colpo",stat:"MEN",dado:[2,6],ignora:true}],[4,1,"Se vincete questo scontro trovate un oggetto in più.",{tipo:"fiuto"}],[7,2,"Tutti i nemici saltano il prossimo attacco.",{tipo:"stordisci",tutti:true}],[10,3,"4d8 danni, colpisce sempre.",{tipo:"colpo",stat:"MEN",dado:[4,8],sicuro:true}]],
+ arcano2:[[1,1,"Tutti i nemici saltano il prossimo attacco.",{tipo:"stordisci",tutti:true}],[4,1,"Attacco con la Mente: 2d6 + Mente danni, ignora le corazze.",{tipo:"colpo",stat:"MEN",dado:[2,6],ignora:true}],[7,2,"La compagnia fugge senza tirare.",{tipo:"fuga"}],[10,3,"4d8 danni, colpisce sempre.",{tipo:"colpo",stat:"MEN",dado:[4,8],sicuro:true}]],
+ arcano3:[[1,1,"Se vincete questo scontro trovate un oggetto in più.",{tipo:"fiuto"}],[4,1,"Attacco con la Mente: 2d6 + Mente danni, ignora le corazze.",{tipo:"colpo",stat:"MEN",dado:[2,6],ignora:true}],[7,2,"Tutti i nemici saltano il prossimo attacco.",{tipo:"stordisci",tutti:true}],[10,3,"4d8 danni, colpisce sempre.",{tipo:"colpo",stat:"MEN",dado:[4,8],sicuro:true}]],
+ cura:[[1,1,"Cura l'alleato più ferito di 2d6 + Mente e gli toglie 1 Eco.",{tipo:"cura",dado:[2,6],ecoMeno:1}],[4,1,"Rialza un alleato a terra con metà vita.",{tipo:"rialza"}],[7,2,"Cura tutta la compagnia di 1d8 + Mente.",{tipo:"cura",dado:[1,8],tutti:true}],[10,1,"Toglie 3 Eco a ogni alleato.",{tipo:"purifica",eco:3,tutti:true}]],
+ cura2:[[1,1,"Rialza un alleato a terra con metà vita.",{tipo:"rialza"}],[4,1,"Cura l'alleato più ferito di 2d6 + Mente e gli toglie 1 Eco.",{tipo:"cura",dado:[2,6],ecoMeno:1}],[7,2,"Cura tutta la compagnia di 1d8 + Mente.",{tipo:"cura",dado:[1,8],tutti:true}],[10,1,"Toglie 3 Eco a ogni alleato.",{tipo:"purifica",eco:3,tutti:true}]],
+ coro:[[1,1,"Tutta la compagnia +2 difesa fino al tuo prossimo turno.",{tipo:"guardia",dif:2,tutti:true}],[4,1,"Cura tutta la compagnia di 1d6 + Mente.",{tipo:"cura",dado:[1,6],tutti:true}],[7,2,"Rialza un alleato a terra con metà vita.",{tipo:"rialza"}],[10,1,"Toglie 3 Eco a ogni alleato.",{tipo:"purifica",eco:3,tutti:true}]],
+ lama:[[1,1,"Attacco con +4 al tiro, critico già con 18.",{tipo:"colpo",tiro:4,critDa:18}],[4,1,"Attacco con 1d8 danni in più.",{tipo:"colpo",extra:[1,8]}],[7,2,"Attacchi due volte.",{tipo:"colpo",doppio:true}],[10,2,"Se il nemico è sotto metà vita e lo colpisci, muore.",{tipo:"colpo",esecuzione:true}]],
+ lama2:[[1,1,"Attacco con +3 al tiro e +3 danni.",{tipo:"colpo",tiro:3,danno:3}],[4,1,"Attacco con 1d8 danni in più.",{tipo:"colpo",extra:[1,8]}],[7,2,"Se il nemico è sotto metà vita e lo colpisci, muore.",{tipo:"colpo",esecuzione:true}],[10,2,"Attacchi due volte.",{tipo:"colpo",doppio:true}]]
+};
+const mk=(ruolo,nomi)=>RUOLI[ruolo].map((r,i)=>({lv:r[0],n:nomi[i],eco:r[1],t:r[2],fx:r[3]}));
+/* fam = famiglia di icone/emblema SVG usata come ripiego se manca l'immagine */
 const GILDE={
- lanterna:{n:"Lanterna di Ferro",stat:"FOR",hp:6,FOR:1,col:"#e0a040",t:"Avanguardia e scorta. Scendono per primi, risalgono per ultimi.",kit:["spada_lunga","scaglie","bende"],
-  ab:[{lv:1,n:"Muro di Ferro",eco:1,t:"Tutta la compagnia +3 difesa fino al tuo prossimo turno.",fx:{tipo:"guardia",dif:3,tutti:true}},
-      {lv:4,n:"Fendente",eco:1,t:"Attacco con +2 al tiro e +4 danni.",fx:{tipo:"colpo",tiro:2,danno:4}},
-      {lv:7,n:"Grido di Guerra",eco:2,t:"Colpisci tutti i nemici.",fx:{tipo:"colpo",area:true}},
-      {lv:10,n:"Ultima Lanterna",eco:2,t:"Attacco con +5 al tiro, danni raddoppiati.",fx:{tipo:"colpo",tiro:5,mult:2}}]},
- cartografi:{n:"Cartografi del Silenzio",stat:"AGI",hp:3,AGI:1,col:"#7fc8e0",t:"Esploratori. Conoscono i passaggi e sanno quando tacere.",kit:["arco_corto","cuoio","lanterna_lumite"],
-  ab:[{lv:1,n:"Tiro Mirato",eco:1,t:"Attacco con +4 al tiro.",fx:{tipo:"colpo",tiro:4}},
-      {lv:4,n:"Via Sicura",eco:1,t:"La compagnia fugge senza tirare.",fx:{tipo:"fuga"}},
-      {lv:7,n:"Pioggia di Frecce",eco:2,t:"Colpisci tutti i nemici.",fx:{tipo:"colpo",area:true}},
-      {lv:10,n:"Occhio del Fondo",eco:2,t:"Il colpo è sempre critico.",fx:{tipo:"colpo",critico:true}}]},
- mano:{n:"Mano Cinerea",stat:"MEN",hp:3,MEN:1,col:"#b0a090",t:"Cercatori di reliquie e alchimisti. Vendono tutto, a volte anche i compagni.",kit:["pugnale","guanti_amianto","fiala_esplosiva"],
-  ab:[{lv:1,n:"Fiala Acida",eco:1,t:"Attacco con la Mente: 2d6 + Mente danni, ignora le corazze.",fx:{tipo:"colpo",stat:"MEN",dado:[2,6],ignora:true}},
-      {lv:4,n:"Fiuto del Reperto",eco:1,t:"Se vincete questo scontro trovate un oggetto in più.",fx:{tipo:"fiuto"}},
-      {lv:7,n:"Polvere Accecante",eco:2,t:"Tutti i nemici saltano il prossimo attacco.",fx:{tipo:"stordisci",tutti:true}},
-      {lv:10,n:"Trasmutazione",eco:3,t:"4d8 danni, colpisce sempre.",fx:{tipo:"colpo",stat:"MEN",dado:[4,8],sicuro:true}}]},
- corda:{n:"Ordine della Corda",stat:"MEN",hp:4,MEN:1,col:"#e07a7a",t:"Guaritori e recuperatori. Nessuno resta giù se c'è una corda.",kit:["bastone","abiti_cerati","corda_benedetta"],
-  ab:[{lv:1,n:"Ultimo Nodo",eco:1,t:"Cura l'alleato più ferito di 2d6 + Mente e gli toglie 1 Eco.",fx:{tipo:"cura",dado:[2,6],ecoMeno:1}},
-      {lv:4,n:"Rialzare",eco:1,t:"Rialza un alleato a terra con metà vita.",fx:{tipo:"rialza"}},
-      {lv:7,n:"Benedizione",eco:2,t:"Cura tutta la compagnia di 1d8 + Mente.",fx:{tipo:"cura",dado:[1,8],tutti:true}},
-      {lv:10,n:"Corda dell'Anima",eco:1,t:"Toglie 3 Eco a ogni alleato.",fx:{tipo:"purifica",eco:3,tutti:true}}]},
- lame:{n:"Lame Spezzate",stat:"AGI",hp:4,AGI:1,col:"#a080e0",t:"Cacciatori di taglie. Colpiscono dove fa male.",kit:["due_pugnali","mantello_scuro","veleno_ragno"],
-  ab:[{lv:1,n:"Colpo nell'Ombra",eco:1,t:"Attacco con +4 al tiro, critico già con 18.",fx:{tipo:"colpo",tiro:4,critDa:18}},
-      {lv:4,n:"Lama Avvelenata",eco:1,t:"Attacco con 1d8 danni in più.",fx:{tipo:"colpo",extra:[1,8]}},
-      {lv:7,n:"Danza delle Lame",eco:2,t:"Attacchi due volte.",fx:{tipo:"colpo",doppio:true}},
-      {lv:10,n:"Esecuzione",eco:2,t:"Se il nemico è sotto metà vita e lo colpisci, muore.",fx:{tipo:"colpo",esecuzione:true}}]}
+ cerusico:{n:"Cerusico",stat:"MEN",hp:4,MEN:1,col:"#e07a7a",fam:"corda",t:"Chirurgo di porto, cura tagliando. Nessuno resta giù se c'è un ago.",kit:["pugnale","abiti_cerati","bende"],ab:mk("cura",["Ultimo Punto","Rimettere in piedi","Giro di Bende","Sala Operatoria"])},
+ laudese:{n:"Laudese",stat:"MEN",hp:4,MEN:1,col:"#d8b86a",fam:"corda",t:"Canta le laudi della compagnia. La voce tiene insieme chi sta per cedere.",kit:["verga","abiti_cerati","incenso"],ab:mk("coro",["Lauda di Scudo","Salmodia","Voce che Rialza","Coro Pieno"])},
+ campanaro:{n:"Campanaro",stat:"FOR",hp:5,FOR:1,col:"#c9a24a",fam:"lanterna",t:"Suona a martello. Ogni rintocco pesa quanto un colpo.",kit:["falce","scaglie","bende"],ab:mk("ariete",["Rintocco","Cordone Teso","Stormo","Campana a Morto"])},
+ cordaio:{n:"Cordaio",stat:"AGI",hp:3,AGI:1,col:"#7fc8e0",fam:"cartografi",t:"Lavora le corde della Calata. Sa legare, issare e tagliare al momento giusto.",kit:["arco_corto","cuoio","lanterna_lumite"],ab:mk("scout",["Capo Teso","Via Sicura","Rete di Cime","Ultimo Nodo"])},
+ smoccolatore:{n:"Smoccolatore",stat:"MEN",hp:3,MEN:1,col:"#b0a090",fam:"mano",t:"Spegne i lumi. Quello che non si vede non può colpirti.",kit:["pugnale","mantello_scuro","fiala_aria"],ab:mk("arcano2",["Spegni il Lume","Moccolo Incandescente","Uscita nel Buio","Sala al Buio"])},
+ cavatore:{n:"Cavatore",stat:"FOR",hp:6,FOR:1,col:"#e0a040",fam:"lanterna",t:"Viene dal Ribasso. Mani da cava, schiena da bestia da soma.",kit:["ascia","scaglie","bende"],ab:mk("tank",["Puntello","Colpo di Piccone","Frana","Ultimo Filone"])},
+ fondachiere:{n:"Fondachiere",stat:"AGI",hp:3,AGI:1,col:"#a98f5a",fam:"cartografi",t:"Mercante di fondaco. Conosce il prezzo di ogni cosa, e di ogni persona.",kit:["balestra","cuoio","tonico"],ab:mk("scout2",["Occhio per il Prezzo","Tiro Calcolato","Uscita di Dogana","Saldo in Sangue"])},
+ scorticatore:{n:"Scorticatore",stat:"AGI",hp:4,AGI:1,col:"#a080e0",fam:"lame",t:"Mastro di pelle. Colpisce dove la carne è già aperta.",kit:["due_pugnali","mantello_scuro","veleno_ragno"],ab:mk("lama",["Primo Taglio","Lama Avvelenata","Danza di Coltelli","Pelle a Pelle"])},
+ confessore:{n:"Confessore",stat:"MEN",hp:3,MEN:1,col:"#c8b0a0",fam:"mano",t:"Ascolta e conosce i segreti. Chi si è confessato non ha più difese.",kit:["bastone","abiti_cerati","sale_nero"],ab:mk("arcano3",["Orecchio al Pertugio","Parola Acida","Silenzio Imposto","Assoluzione Nera"])},
+ cucitore:{n:"Cucitore",stat:"MEN",hp:5,MEN:1,col:"#d09a8a",fam:"corda",t:"Ricuce corpi e morti. L'ago non fa differenza.",kit:["pugnale","cuoio","bende"],ab:mk("cura2",["Punto Alzato","Filo Doppio","Cucitura Lunga","Ultima Cucitura"])},
+ lumitaro:{n:"Lumitaro",stat:"MEN",hp:3,MEN:1,col:"#5fe0bf",fam:"mano",t:"Vive della lumite. La brucia dentro di sé, a prezzo del proprio nome.",kit:["pugnale","guanti_amianto","fiala_esplosiva"],ab:mk("arcano",["Scintilla","Fiuto di Cristallo","Bagliore Accecante","Fusione"])},
+ esattore:{n:"Esattore",stat:"FOR",hp:4,FOR:1,col:"#c84a3a",fam:"lame",t:"Riscuote ciò che gli è dovuto. Un debito non si cancella con la morte.",kit:["spada_lunga","scaglie","bende"],ab:mk("lama2",["Conto Aperto","Interesse","Conto Saldato","Rata Finale"])}
 };
 const STRATI=[
- {n:"La Gola Verde",p:"0–300 m",eco:0,col:["#3f7a5c","#16302a"],t:"Pareti coperte di muschio luminoso, carrucole e baracche dei minatori. Qui scendono anche i ragazzini.",fuga:10},
- {n:"Foresta Capovolta",p:"300 m – 1,2 km",eco:1,col:["#2f6a4a","#0f2219"],t:"Alberi che crescono verso il basso dalle pareti. La gravità qui è capricciosa.",fuga:12,req:"q1"},
- {n:"Cattedrale delle Ossa",p:"1,2 – 3 km",eco:1,col:["#6a6250","#1c1914"],t:"Colonne fatte di scheletri di creature enormi. Qualcuno, laggiù, canta.",fuga:13},
- {n:"Mare di Nebbia",p:"3 – 6 km",eco:2,col:["#5a7484","#121c24"],t:"Un oceano di nebbia densa che si respira a fatica. Sotto, si muove qualcosa.",fuga:14,req:"q4"},
- {n:"Città del Primo Popolo",p:"6 – 10 km",eco:2,col:["#7a6a40","#1a1608"],t:"Rovine di chi viveva qui prima dell'umanità. Le campane suonano da sole.",fuga:15,req:"q5"},
- {n:"Il Fondo",p:"oltre",eco:3,col:["#4a2a5a","#0a050e"],t:"Nessuno è mai tornato a raccontarlo. Chi ci arriva sente chiamare il proprio nome.",fuga:17,req:"q6"}
+ {n:"La Calata",p:"0–250 m",eco:0,col:["#5d6e62","#1d2621"],t:"Porto sul bordo, gru, banchine, corde. Luce diurna tagliata dal vento.",fuga:10},
+ {n:"Il Fondaco",p:"250–600 m",eco:0,col:["#695d4a","#201c15"],t:"Magazzini e dogane di mercanti stranieri scavati nella roccia.",fuga:11,req:"q1"},
+ {n:"I Broli",p:"600 m – 1,2 km",eco:1,col:["#3a5e44","#111f16"],t:"Frutteti murati in fondo alla terra, luce diffusa e nebbia umida.",fuga:12},
+ {n:"Il Caìgo",p:"1,2 – 2 km",eco:1,col:["#5a6b73","#141b20"],t:"Nebbia fitta, persone legate a una corda per non perdersi.",fuga:13,req:"q4"},
+ {n:"Lo Stormo",p:"2 – 3,2 km",eco:1,col:["#6e5c3e","#1a150c"],t:"Torri campanarie sommerse, campane di bronzo illuminate solo da lanterne.",fuga:14,req:"q5"},
+ {n:"Le Discenderie",p:"3,2 – 4,5 km",eco:2,col:["#4f463c","#14110e"],t:"Rampe di miniera, binari arrugginiti, carrelli nel buio delle lanterne.",fuga:14,req:"q6"},
+ {n:"La Sordina",p:"4,5 – 6 km",eco:2,col:["#3c474a","#0e1214"],t:"Silenzio imposto, tutto attutito. Solo rare macchie di lumite.",fuga:15},
+ {n:"Il Ribasso",p:"6 – 7,5 km",eco:2,col:["#2c424a","#0a1114"],t:"Gallerie basse allagate d'acqua nera, bagliori di lumite sotto il pelo.",fuga:16},
+ {n:"L'Ergastolo",p:"7,5 – 9 km",eco:2,col:["#3e3232","#0d0a0a"],t:"Celle scavate nel banco, ceppi e catene. Una sola fonte di luce per scena.",fuga:16},
+ {n:"La Matricola",p:"9 – 11 km",eco:3,col:["#3a3530","#0b0908"],t:"Registri di pietra, numeri incisi, nessun nome. Volti metà in ombra.",fuga:17},
+ {n:"Il Kaiadas",p:"11 – 13 km",eco:3,col:["#2b1e24","#070507"],t:"La fossa dove si gettano i condannati. Quasi buio totale, solo lumite e sangue.",fuga:18},
+ {n:"Il Baratro",p:"oltre",eco:3,col:["#1c1224","#050308"],t:"Il fondo, quasi buio assoluto. Prevale il nero pieno e l'appello del Coro.",fuga:19}
 ];
 /* mostri: vita, atk (bonus al tiro), dif, danno [n,d,+], eco inflitta a colpo, abil */
 const MOSTRI={
+ /* 25 mostri di Baratro (strati 1..12 -> indici s:0..11) */
+ topo_sentina:{n:"Topo di sentina",s:0,vita:8,atk:2,dif:10,danno:[1,4,1],eco:0,t:"Grosso come un cane, denti storti, puzza di banchina."},
+ impiccato_gassa:{n:"Impiccato alla gassa",s:0,elite:1,vita:26,atk:4,dif:12,danno:[1,8,1],eco:1,t:"Pende dalla gassa del molo da cent'anni. Non è morto abbastanza."},
+ pesatore_falso:{n:"Pesatore falso",s:1,vita:11,atk:3,dif:11,danno:[1,6,0],eco:0,abil:"ruba",t:"Fuso alle bilance doganali arrugginite. Ruba lumite a ogni colpo."},
+ sigillo_vivo:{n:"Sigillo vivo",s:1,vita:12,atk:3,dif:12,danno:[1,6,1],eco:0,t:"Ammasso strisciante di ceralacca bollente e anelli di ferro."},
+ potatore_senza_testa:{n:"Potatore senza testa",s:2,vita:15,atk:4,dif:12,danno:[1,8,0],eco:0,t:"Cesoie arrugginite e rami innestati che spuntano dal collo."},
+ madre_brolo:{n:"Madre del Brolo",s:2,elite:1,vita:38,atk:5,dif:13,danno:[1,10,2],eco:1,abil:"rigenera",t:"Un tronco che respira nei frutteti murati. Ogni round ricresce di 4 vita."},
+ barcaiolo_cieco:{n:"Barcaiolo cieco",s:3,vita:20,atk:5,dif:13,danno:[1,10,1],eco:0,t:"Getta lenze d'osso nella nebbia guidato da un'esca di lumite."},
+ medusa_caigo:{n:"Medusa del Caìgo",s:3,vita:18,atk:5,dif:13,danno:[1,8,1],eco:0,abil:"veleno",t:"Traslucida, galleggia nel caìgo con mani umane appese ai filamenti."},
+ caigo_che_cammina:{n:"Caìgo che cammina",s:3,elite:1,vita:44,atk:6,dif:14,danno:[2,6,1],eco:1,abil:"area",t:"Nebbia viva condensata attorno a corde e cadaveri."},
+ battaglio_vivo:{n:"Battaglio vivo",s:4,vita:22,atk:6,dif:14,danno:[1,10,1],eco:1,t:"Battaglio di bronzo che striscia su catene spezzate e vibra nel cranio."},
+ campanaro:{n:"Il Campanaro",s:4,elite:1,vita:66,atk:7,dif:16,danno:[2,8,3],eco:1,abil:"area",t:"Suona le campane annegate. Ogni rintocco è un ricordo che non è tuo."},
+ mulo_cava:{n:"Mulo di cava",s:5,vita:24,atk:6,dif:14,danno:[2,6,1],eco:0,t:"Bestia da soma cieca fusa al giogo e alle cinghie di miniera."},
+ carrello_senza_guida:{n:"Carrello senza guida",s:5,vita:26,atk:6,dif:15,danno:[2,6,2],eco:0,abil:"corazza",t:"Carrello di ferro lanciato sui binari, colmo di ossa e lumite."},
+ il_muto:{n:"Il Muto",s:6,vita:26,atk:7,dif:15,danno:[2,6,1],eco:1,t:"Bocca cucita e orecchie sproporzionate: sente il battito del cuore."},
+ sordinato:{n:"Sordinato",s:6,elite:1,vita:52,atk:7,dif:15,danno:[2,8,1],eco:1,abil:"doppio",t:"Predatore acustico sigillato nella cera, cassa toracica vuota."},
+ annegato_ribasso:{n:"Annegato del Ribasso",s:7,vita:28,atk:7,dif:15,danno:[2,6,1],eco:0,abil:"veleno",t:"Gonfio d'acqua nera. Ha ancora lo stemma di gilda."},
+ scimmia_radice:{n:"Scimmia-radice",s:7,vita:26,atk:7,dif:15,danno:[1,8,2],eco:0,abil:"doppio",t:"Scimmia pallida e cieca con arti allungati a radice. Attacca due volte."},
+ ergastolano:{n:"Ergastolano",s:8,vita:32,atk:7,dif:16,danno:[2,6,2],eco:1,t:"Prigioniero inselvatichito che agita catene spezzate nel buio."},
+ guardiano_ceppi:{n:"Guardiano dei ceppi",s:8,vita:36,atk:7,dif:16,danno:[2,6,2],eco:0,abil:"corazza",t:"Automa carceriere arrugginito che trascina ceppi di ferro."},
+ matricolato:{n:"Matricolato",s:9,vita:34,atk:8,dif:16,danno:[2,8,1],eco:1,t:"Volto cancellato, pelle coperta di numeri incisi a coltello."},
+ scrivano_matricola:{n:"Scrivano della Matricola",s:9,elite:1,vita:60,atk:8,dif:16,danno:[2,8,2],eco:1,abil:"doppio",t:"Cieco con troppe braccia: incide numeri vivi nella carne."},
+ il_gettato:{n:"Il Gettato",s:10,vita:38,atk:8,dif:17,danno:[2,8,2],eco:1,t:"Ossa rotte e ricomposte storte: è caduto nel Kaiadas ed è risalito."},
+ ossario_strisciante:{n:"Ossario strisciante",s:10,vita:40,atk:8,dif:17,danno:[2,8,2],eco:0,abil:"corazza",t:"Un ammasso di ossa che si trascina. Le prime 3 ferite di ogni colpo non contano."},
+ voce_staccata:{n:"Voce staccata",s:11,vita:42,atk:9,dif:17,danno:[2,8,2],eco:2,t:"La tua voce, staccata da te nel buio assoluto. Ti chiama."},
+ l_appello:{n:"L'Appello",s:11,elite:1,vita:85,atk:9,dif:17,danno:[3,8,2],eco:2,abil:"area",t:"Boss finale del Baratro. Migliaia di bocche che chiamano il tuo nome."},
+ /* alias legacy per compatibilità con campagna e test esistenti */
  ratto:{n:"Ratto di cava",s:0,vita:8,atk:2,dif:10,danno:[1,4,1],eco:0,t:"Grosso come un cane, cieco, affamato."},
  ladro:{n:"Ladro di corde",s:0,vita:10,atk:3,dif:11,danno:[1,6,0],eco:0,abil:"ruba",t:"Un disperato che taglia le corde altrui. Se colpisce, ruba lumite."},
- cordaio:{n:"Il Cordaio Impiccato",s:0,elite:1,vita:26,atk:4,dif:12,danno:[1,8,1],eco:1,t:"Pende dalla corda maestra da cent'anni. Non è morto abbastanza."},
+ cordaio:{n:"Il Cordaio Impiccato",s:0,vita:26,atk:4,dif:12,danno:[1,8,1],eco:1,t:"Pende dalla corda maestra da cent'anni. Non è morto abbastanza."},
  scimmia:{n:"Scimmia-radice",s:1,vita:14,atk:4,dif:12,danno:[1,6,1],eco:0,abil:"doppio",t:"Corre a testa in giù sui rami. Attacca due volte."},
  falco:{n:"Falco senz'occhi",s:1,vita:12,atk:6,dif:13,danno:[1,8,0],eco:0,t:"Caccia a orecchio. Non sbaglia quasi mai."},
  madre:{n:"Madre delle Radici",s:1,elite:1,vita:38,atk:5,dif:13,danno:[1,10,2],eco:1,abil:"rigenera",t:"Un tronco che respira. Ogni round ricresce di 4 vita."},
  corista:{n:"Corista vuoto",s:2,vita:18,atk:5,dif:13,danno:[1,8,1],eco:1,t:"Una tunica senza nessuno dentro. Canta, e il canto entra nella testa."},
  ossario:{n:"Ossario strisciante",s:2,vita:24,atk:5,dif:14,danno:[1,10,0],eco:0,abil:"corazza",t:"Un ammasso di ossa che si trascina. Le prime 3 ferite di ogni colpo non contano."},
- tessitore:{n:"Tessitore di Volti",s:2,elite:1,vita:48,atk:6,dif:14,danno:[2,6,2],eco:1,abil:"doppio",t:"Indossa i volti degli esploratori scomparsi. Uno ti somiglia."},
+ tessitore:{n:"Tessitore di Volti",s:2,vita:48,atk:6,dif:14,danno:[2,6,2],eco:1,abil:"doppio",t:"Indossa i volti degli esploratori scomparsi. Uno ti somiglia."},
  medusa:{n:"Medusa d'aria",s:3,vita:22,atk:6,dif:14,danno:[1,10,1],eco:0,abil:"veleno",t:"Galleggia nella nebbia. I filamenti bruciano a lungo: +1d4 danni."},
  pescatore:{n:"Pescatore cieco",s:3,vita:26,atk:6,dif:15,danno:[2,6,1],eco:0,t:"Getta lenze d'osso nella nebbia. Oggi ha abboccato qualcuno."},
- leviatano:{n:"Leviatano di Nebbia",s:3,elite:1,vita:54,atk:6,dif:15,danno:[2,8,2],eco:1,abil:"area",t:"Solo una parte di lui emerge. Basta. Colpisce tutta la compagnia."},
+ leviatano:{n:"Leviatano di Nebbia",s:3,vita:54,atk:6,dif:15,danno:[2,8,2],eco:1,abil:"area",t:"Solo una parte di lui emerge. Basta. Colpisce tutta la compagnia."},
  guardiano:{n:"Guardiano di bronzo",s:4,vita:34,atk:7,dif:16,danno:[2,6,2],eco:0,abil:"corazza",t:"Un automa del Primo Popolo. Obbedisce a ordini dati diecimila anni fa."},
  annegato:{n:"Annegato",s:4,vita:28,atk:7,dif:15,danno:[2,6,1],eco:0,abil:"veleno",t:"Era uno di voi. Ha ancora lo stemma di gilda."},
- campanaro:{n:"Il Campanaro",s:4,elite:1,vita:66,atk:7,dif:16,danno:[2,8,3],eco:1,abil:"area",t:"Suona le campane annegate. Ogni rintocco è un ricordo che non è tuo."},
  eco_vivente:{n:"Eco vivente",s:5,vita:38,atk:8,dif:16,danno:[2,8,0],eco:1,t:"La tua voce, staccata da te. Ti chiama."},
  riflesso:{n:"Riflesso",s:5,vita:34,atk:8,dif:17,danno:[2,6,3],eco:1,abil:"doppio",t:"Ha la tua faccia e conosce le tue mosse."},
  chiamante:{n:"Ciò che chiama",s:5,elite:1,vita:85,atk:9,dif:17,danno:[3,8,2],eco:2,abil:"area",t:"Il fondo dello Squarcio. Conosce il tuo nome da prima che nascessi."}
@@ -188,6 +232,6 @@ const STANZE={
  ingresso:{n:"Ingresso",ic:"⌂"},mostro:{n:"Mostro"},elite:{n:"Élite"},reperto:{n:"Reperto"},evento:{n:"Evento"},
  trappola:{n:"Trappola"},riposo:{n:"Riposo"},mercante:{n:"Mercante"},missione:{n:"Missione"},fondo:{n:"Guardiano"}
 };
-const D={RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA,STANZE};
+const D={RAZZE,GILDE,RAZZA_ALIAS,GILDA_ALIAS,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA,STANZE};
 if(typeof module!=='undefined')module.exports=D;else root.SQ_DATA=D;
 })(this);
