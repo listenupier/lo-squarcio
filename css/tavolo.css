@@ -231,3 +231,18 @@ details>summary::-webkit-details-marker{display:none}
 .art-slot>.art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .pg-em{position:absolute;right:-3px;bottom:-3px;width:36%;height:36%;z-index:2;background:#14100c;border:1.5px solid #a3141c;border-radius:50%;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden}
 .pg-em svg,.pg-em img{width:100%;height:100%;display:block;object-fit:contain}
+
+.pick.g2{grid-template-columns:1fr 1fr}
+.strato-t{margin:10px 2px 4px;letter-spacing:.04em}
+.pg-em.solo{position:relative;right:auto;bottom:auto;width:56px;height:56px;margin:0 auto 4px;display:block}
+.art-slot>svg{display:block;width:100%;height:auto}
+.hero .art-slot.bg-slot{display:block;height:auto}
+.hero h1 .art-slot{display:block;height:auto}
+.hero h1 .art-slot>.art-img{position:static;height:auto;max-height:90px;object-fit:contain}
+.pick button .pg-wrap{width:76px;height:76px}
+.pick button .pg-slot{border-radius:50%;overflow:hidden}
+.pick button .pg-slot>.art-img{border-radius:50%}
+.hero .hero-key{height:300px;overflow:hidden}
+.hero .hero-key>.art-img{object-position:60% 55%}
+.hero .hero-key>svg{height:100%;object-fit:cover}
+.hero .tx{z-index:3;background:linear-gradient(transparent,rgba(0,0,0,.72));margin:0;left:0;right:0;bottom:0;padding:40px 16px 14px}

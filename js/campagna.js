@@ -71,7 +71,7 @@ C.iniziaCapitolo=S=>{
  const m=membri(S);if(!m.length)return 'Nessuno al tavolo';
  S.strato=cap.strato;S.mappa=SQ.generaMappa(cap.strato,false);S.fase='mappa';S.stanza=null;S.giorno++;
  c.stratiVisti=c.stratiVisti||[];const primo=!c.stratiVisti.includes(cap.strato);if(primo)c.stratiVisti.push(cap.strato);
- if(primo)m.forEach(p=>{const e=Math.max(0,SQ.D.STRATI[cap.strato].eco-(p.razza==='ombrita'?1:0)-SQ.passiva(p,'ecoScudo'));if(e)_.eco(S,p,e)});
+ if(primo)m.forEach(p=>{const e=Math.max(0,SQ.D.STRATI[cap.strato].eco-(RAZZE[p.razza]?.ecoMeno||0)-SQ.passiva(p,'ecoScudo'));if(e)_.eco(S,p,e)});
  c.stanze=0;c.chiave=[];c.pronti={};
  _.log(S,`Capitolo ${c.cap+1}: ${cap.titolo}.`,'mst','');
  _.flash(S,{k:'capitolo',tit:`Capitolo ${c.cap+1}`,sub:cap.titolo,strato:cap.strato});

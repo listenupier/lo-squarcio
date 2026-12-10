@@ -1,7 +1,7 @@
 /* Lo Squarcio — motore di regole. Gira solo sul telefono del master (fonte di verità). */
 (function(root){
 const D=typeof module!=='undefined'?require('./data.js'):root.SQ_DATA;
-const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA}=D;
+const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA,RAZZA_ALIAS,GILDA_ALIAS}=D;
 const SQ={D,rng:Math.random};
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
 const tira=([n,f,b=0])=>{let t=b;for(let i=0;i<n;i++)t+=d(f);return t};
@@ -19,15 +19,16 @@ SQ.dif=p=>10+Math.floor(SQ.stat(p,'AGI')/2)+(OGGETTI[p.armatura]?.dif||0);
 SQ.abilita=p=>(GILDE[p.gilda]?.ab||[]).filter(a=>a.lv<=SQ.lvl(p));
 SQ.eco=e=>e>=10?["Smarrito",0]:e>=7?["Visioni",-2]:e>=4?["Sussurri",-1]:["Lucido",0];
 SQ.fama=f=>{let r=0;FAMA.forEach((x,i)=>{if(f>=x.min)r=i});return r};
-SQ.nuovoPg=({id,owner,nome,razza,gilda,ritratto})=>{
- const g=GILDE[gilda]?gilda:'lanterna',r=RAZZE[razza]?razza:'umano',k=GILDE[g].kit;
- const p={id,owner,nome:String(nome||'Senza nome').slice(0,30),razza:r,gilda:g,ritratto:ritratto?1:0,xp:0,eco:0,cicatrice:0,lumite:20,
+SQ.nuovoPg=({id,owner,nome,razza,gilda,ritratto,genere})=>{
+ razza=RAZZA_ALIAS[razza]||razza;gilda=GILDA_ALIAS[gilda]||gilda;
+ const g=GILDE[gilda]?gilda:'cavatore',r=RAZZE[razza]?razza:'calatini',k=GILDE[g].kit;
+ const p={id,owner,nome:String(nome||'Senza nome').slice(0,30),razza:r,gilda:g,genere:genere==='f'?'f':'m',ritratto:ritratto?1:0,xp:0,eco:0,cicatrice:0,lumite:20,
   arma:k.find(i=>OGGETTI[i].tipo==='arma'),armatura:k.find(i=>OGGETTI[i].tipo==='armatura'),zaino:k.filter(i=>!['arma','armatura'].includes(OGGETTI[i].tipo)),stato:'ok'};
  p.hp=SQ.hpMax(p);return p;
 };
 function pulisciPg(pg,dev){
  if(!pg||typeof pg.id!=='string'||!pg.id)return null;
- const p=SQ.nuovoPg({id:pg.id.slice(0,20),owner:dev,nome:pg.nome,razza:pg.razza,gilda:pg.gilda,ritratto:pg.ritratto});
+ const p=SQ.nuovoPg({id:pg.id.slice(0,20),owner:dev,nome:pg.nome,razza:pg.razza,gilda:pg.gilda,genere:pg.genere,ritratto:pg.ritratto});
  p.xp=clamp(+pg.xp||0,0,2000);p.lumite=clamp(+pg.lumite||0,0,99999);p.cicatrice=clamp(+pg.cicatrice||0,0,9);p.eco=clamp(+pg.eco||0,p.cicatrice,9);
  if(OGGETTI[pg.arma]?.tipo==='arma')p.arma=pg.arma;if(OGGETTI[pg.armatura]?.tipo==='armatura')p.armatura=pg.armatura;
  if(Array.isArray(pg.zaino))p.zaino=pg.zaino.filter(i=>OGGETTI[i]).slice(0,30);
@@ -67,7 +68,7 @@ function ferisci(S,p,n){
  if(p.hp===0){p.stato='terra';log(S,'è a terra!','fail',p.nome)}
 }
 function cura(p,n){if(p.stato==='ok'||p.stato==='terra'){p.hp=clamp(p.hp+n,0,SQ.hpMax(p));if(p.stato==='terra'&&p.hp>0)p.stato='ok'}}
-function daiXp(S,p,n){if(!p||p.stato==='morto')return;const l=SQ.lvl(p);p.xp+=Math.round(n*(p.razza==='umano'?1.1:1));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
+function daiXp(S,p,n){if(!p||p.stato==='morto')return;const l=SQ.lvl(p);p.xp+=Math.round(n*(1+(RAZZE[p.razza]?.xp||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
 function oggettoCasuale(s,bonus=0){
  const max=clamp(Math.floor(s*0.7)+bonus,0,3);
@@ -219,7 +220,7 @@ function entraStanza(S,nodo){
  }
  else if(T==='trappola'){
   const tr=pick(TRAPPOLE);S.stanza.trappola=tr.id;S.stanza.esiti=[];
-  attivi(S).forEach(p=>{const b=SQ.stat(p,tr.stat)+SQ.passiva(p,'trappole')+(p.razza==='falenide'?2:0)+(tr.stat==='MEN'?SQ.eco(p.eco)[1]:0);const n=d(20),ok=n!==1&&(n===20||n+b>=tr.cd);
+  attivi(S).forEach(p=>{const b=SQ.stat(p,tr.stat)+SQ.passiva(p,'trappole')+(RAZZE[p.razza]?.trappole||0)+(tr.stat==='MEN'?SQ.eco(p.eco)[1]:0);const n=d(20),ok=n!==1&&(n===20||n+b>=tr.cd);
    let dn=0;if(!ok){dn=tira(tr.danno);ferisci(S,p,dn);if(tr.eco)eco(S,p,tr.eco)}
    S.stanza.esiti.push({chi:p.nome,n,tot:n+b,ok,dn,eco:ok?0:tr.eco});
    log(S,`${tr.n}: ${n}+${b}=${n+b} contro ${tr.cd} → ${ok?'evitata':'colpito, '+dn+' danni'+(tr.eco?' e +'+tr.eco+' Eco':'')}.`,ok?'':'fail',p.nome)});
@@ -361,12 +362,12 @@ SQ.applica=(S,a,ctx)=>{
   nonMorti(S).forEach(p=>{if(p.stato==='recuperato'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}});
   if(!attivi(S).length)return 'Nessuno in compagnia';
   S.strato=s;const m=MISSIONI.find(x=>x.id===S.missione&&x.s===s&&x.tipo==='prova');S.mappa=SQ.generaMappa(s,!!m);S.fase='mappa';S.stanza=null;S.giorno++;
-  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(p.razza==='ombrita'?1:0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
+  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(RAZZE[p.razza]?.ecoMeno||0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
   log(S,`La compagnia scende: ${STRATI[s].n}.${STRATI[s].eco?' L\'Eco si fa sentire.':''}`,'mst','');
   flash(S,{k:'strato',tit:STRATI[s].n,sub:STRATI[s].t,img:{strato:s}});return}
  case 'oltre':{const n=S.mappa?.nodi[S.mappa.pos];if(S.fase!=='stanza'||n?.tipo!=='fondo'||!S.stanza?.risolta)return 'Prima sconfiggete il guardiano';const s=S.strato+1;if(!STRATI[s])return 'Questo è il fondo';if(!SQ.puoScendere(S,s))return 'Serve l\'oggetto chiave: '+(MISSIONI.find(m=>m.id===STRATI[s].req)?.n||'');
   S.strato=s;const m=MISSIONI.find(x=>x.id===S.missione&&x.s===s&&x.tipo==='prova');S.mappa=SQ.generaMappa(s,!!m);S.fase='mappa';S.stanza=null;
-  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(p.razza==='ombrita'?1:0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
+  attivi(S).forEach(p=>{const e=Math.max(0,STRATI[s].eco-(RAZZE[p.razza]?.ecoMeno||0)-SQ.passiva(p,'ecoScudo'));if(e)eco(S,p,e)});
   log(S,`Più giù: ${STRATI[s].n}.`,'mst','');flash(S,{k:'strato',tit:STRATI[s].n,sub:STRATI[s].t,img:{strato:s}});return}
  case 'vai':{if(S.fase!=='mappa'&&!(S.fase==='stanza'&&S.stanza?.risolta))return 'Prima risolvete la stanza';const n=S.mappa?.nodi[a.nodo];if(!n||!SQ.raggiungibili(S).includes(n.id))return 'Stanza non raggiungibile';S.accampati=false;entraStanza(S,n);return}
  case 'continua':if(S.fase!=='stanza'||!S.stanza?.risolta)return 'La stanza non è risolta';S.fase='mappa';return;
