@@ -220,7 +220,7 @@ function vScheda(){
  h+=`<div class="mat mt"><details data-k="nuovo" ${!lista.length||APP.aperti.has('nuovo')?'open':''}><summary><h2 style="margin:0;color:var(--carta)">Nuovo condannato</h2></summary>
  <label for="pn">Nome</label><input id="pn" maxlength="30" placeholder="Iseo Mezzacorda" autocomplete="off" style="font-size:20px">
  <div class="sec">Genere</div><div class="pick g2"><button class="carta" data-u="genere:m" aria-pressed="${N.genere!=='f'}"><b>Uomo</b></button><button class="carta" data-u="genere:f" aria-pressed="${N.genere==='f'}"><b>Donna</b></button></div>
- <div class="sec">Razza</div>${[...new Set(Object.values(RAZZE).map(r=>r.strato))].map(st=>`<div class="xs mut strato-t">${esc(STRATI[st]?.n||'')}</div><div class="pick">${Object.entries(RAZZE).filter(([,r])=>r.strato===st).map(([k,r])=>`<button class="carta" data-u="razza:${k}" aria-pressed="${N.razza===k}">${ritratto({razza:k,gilda:N.gilda,genere:N.genere})}<b>${esc(r.n)}</b><span class="xs">FOR ${r.FOR} · AGI ${r.AGI} · MEN ${r.MEN}</span></button>`).join('')}</div>`).join('')}<p class="sm">${esc(RAZZE[N.razza].t)}</p>
+ <div class="sec">Razza</div><div class="pick">${[...new Set(Object.values(RAZZE).map(r=>r.strato))].map(st=>`<div class="xs mut strato-t" style="grid-column:1/-1">${esc(STRATI[st]?.n||'')}</div>${Object.entries(RAZZE).filter(([,r])=>r.strato===st).map(([k,r])=>`<button class="carta" data-u="razza:${k}" aria-pressed="${N.razza===k}">${ritratto({razza:k,gilda:N.gilda,genere:N.genere})}<b>${esc(r.n)}</b><span class="xs">FOR ${r.FOR} · AGI ${r.AGI} · MEN ${r.MEN}</span><span class="xs mut st">${esc(STRATI[st]?.n||'')}</span></button>`).join('')}`).join('')}</div><p class="sm">${esc(RAZZE[N.razza].t)}</p>
  <div class="sec">Classe</div><div class="pick">${Object.entries(GILDE).map(([k,g])=>`<button class="carta" data-u="gilda:${k}" aria-pressed="${N.gilda===k}">${emblemaOverlay(k).replace('pg-em','pg-em solo')}<b>${esc(g.n)}</b></button>`).join('')}</div>
  <p class="sm">${esc(GILDE[N.gilda].t)} <b>Prima abilità:</b> ${esc(GILDE[N.gilda].ab[0].n)}: ${esc(GILDE[N.gilda].ab[0].t)}</p><p class="xs mut">Parte con ${GILDE[N.gilda].kit.map(i=>esc(OGGETTI[i].n)).join(', ')} e 20 lumite.</p>
  <button class="bt sang full" data-u="crea">Crea il condannato</button></details></div>`;
@@ -277,7 +277,7 @@ function mostraFlash(){
  else if(f.k==='capitolo'){h=`<div class="box"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');SFX.play('corda',.8,.4)}
  else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:#e8e0cb">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:#4a3f30">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
- ov.innerHTML=h+`<p class="chiudi">Tocca per chiudere</p>`;ov.querySelectorAll('canvas.d3').forEach(c=>window.SQ_DADO3D.anima(c));ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);ovT=setTimeout(()=>ov.classList.remove('on'),dur);
+ ov.innerHTML=h+`<p class="chiudi">Tocca per chiudere</p>`;ov.querySelectorAll('canvas.d3').forEach(c=>{c.style.visibility='hidden';window.SQ_DADO3D.fisico(+c.dataset.n).then(ok=>{if(!ok){c.style.visibility='';window.SQ_DADO3D.anima(c)}})});ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);if(f.k==='dado')dur=4200;ovT=setTimeout(()=>{ov.classList.remove('on');window.SQ_DADO3D?.nascondi()},dur);
 }
 let avvisato='';
 function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s.combat?SQ.diTurno(s)+s.combat.round+':'+s.combat.idx:'v'+(s.c.scena||s.mappa?.pos);if(avvisato===k)return;avvisato=k;SFX.play('pronto',.7);try{navigator.vibrate?.([80,60,80])}catch(e){}}
@@ -345,3 +345,12 @@ else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_
  document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const c=e.target.closest&&e.target.closest('.carta.nem,.mano .carta');if(cur&&cur!==c){cur.style.transform='';cur=null}if(c&&!c.classList.contains('trascina')){cur=c;rot(c,e)}},{passive:true});
  document.addEventListener('pointerleave',()=>{if(cur){cur.style.transform='';cur=null}},true);
 })();
+
+/* Scorciatoie da tastiera (PC): 1-9 = carta in mano (due volte per giocarla), G/S/D/L = schede */
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+ if(/^[1-9]$/.test(e.key)){const c=document.querySelectorAll('.mano .carta')[+e.key-1];if(c){c.click();e.preventDefault()}return}
+ const tab={g:'gioco',s:'scheda',d:'diario',l:'lobby'}[e.key.toLowerCase()];
+ if(tab){const b=document.querySelector(`nav.tabs [data-u="tab:${tab}"]`);if(b){b.click();e.preventDefault()}}
+});
+(new MutationObserver(()=>{document.querySelectorAll('.mano .carta').forEach((c,i)=>{if(i<9)c.dataset.k=String(i+1)})})).observe(document.body,{childList:true,subtree:true});

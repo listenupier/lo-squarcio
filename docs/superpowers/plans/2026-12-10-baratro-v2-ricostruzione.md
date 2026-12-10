@@ -18,3 +18,5 @@
 
 ## Criteri di fine
 Test verdi; partita simulata completa; screenshot 390px senza errori; deploy con scripts/deploy.sh.
+
+8. **Versione PC (web)**: stesso codice, layout a colonne oltre 900px (tavolo + diario/scheda laterali), carte più grandi, tilt 3D al mouse, scorciatoie da tastiera (1-9 carte, spazio conferma, Tab cambia scheda). Test a 1440x900.
