@@ -43,6 +43,9 @@ SQ.nuovaCampagna=nome=>({v:2,nome:String(nome||'Campagna').slice(0,40),t:Date.no
  fase:'citta',strato:0,mappa:null,stanza:null,combat:null,capo:0,accampati:false,smarriti:[],uid:1,log:[],flash:null,giorno:1});
 const log=(S,txt,tipo='',chi='')=>{S.log.unshift({t:Date.now(),txt,tipo,chi});if(S.log.length>120)S.log.length=120};
 const flash=(S,f)=>{S.flash={t:Date.now()+Math.random(),...f}};
+/* eventi visivi del combattimento: la UI li disegna in ordine (solo presentazione, nessun effetto sulle regole) */
+const ARMA_VFX={pugnale:'taglio',due_pugnali:'taglio',spada_lunga:'fendente',falce:'fendente',lama_lumite:'fendente',ascia:'mazzata',bastone:'mazzata',verga:'mazzata',arco_corto:'freccia',balestra:'freccia'};
+const vfx=(S,e)=>{S.vfxN=(S.vfxN||0)+1;S.vfx=(S.vfx||[]).concat({n:S.vfxN,...e}).slice(-12)};
 SQ.log=log;
 const attivi=S=>S.membri.map(id=>S.pgs[id]).filter(p=>p&&p.stato==='ok');
 const nonMorti=S=>S.membri.map(id=>S.pgs[id]).filter(p=>p&&p.stato!=='morto');
@@ -164,11 +167,11 @@ function turnoMostri(S){
     const n=d(20),tot=n+m.atk-SQ.passiva(p,'protezione'),dif=SQ.dif(p)+(C.guardia[p.id]||0);
     if(n===20||(n!==1&&tot>=dif)){
      let dn=tira(m.danno)*(n===20?2:1);if(m.abil==='area')dn=Math.ceil(dn/2);if(m.abil==='veleno')dn+=d(4);
-     ferisci(S,p,dn);
+     ferisci(S,p,dn);vfx(S,{k:'artiglio',da:m.uid,a:p.id,dn,crit:n===20,morto:p.stato!=='ok'});
      log(S,`colpisce ${p.nome}${n===20?' con un CRITICO':''}: ${dn} danni (${p.hp}/${SQ.hpMax(p)}).`,'fail',m.n);
      if(m.abil==='ruba'&&p.lumite>0){const r=Math.min(p.lumite,d(6)*2);p.lumite-=r;log(S,`ruba ${r} lumite a ${p.nome}.`,'fail',m.n)}
      if(m.eco&&(m.elite||n>=17))eco(S,p,m.eco);
-    }else log(S,`attacca ${p.nome} ma manca (${tot} contro ${dif}).`,'',m.n);
+    }else{vfx(S,{k:'parato',da:m.uid,a:p.id});log(S,`attacca ${p.nome} ma manca (${tot} contro ${dif}).`,'',m.n)}
    }
   }
  }
@@ -274,21 +277,22 @@ function mossa(S,a,p){
   const nome=ab?ab.n:'Attacca';
   if(!fx.tipo||fx.tipo==='colpo'){
    const tg=fx.area?vv:[bers];const parti=[];let primo=null;
-   for(const t of tg){for(let k=0;k<(fx.doppio?2:1);k++){if(t.hp<=0)break;const r=attacco(S,p,t,fx);primo=primo||r;
+   const kv=fx.stat==='MEN'?'arcano':fx.area?'onda':(ARMA_VFX[p.arma]||'pugno');
+   for(const t of tg){for(let k=0;k<(fx.doppio?2:1);k++){if(t.hp<=0)break;const r=attacco(S,p,t,fx);primo=primo||r;vfx(S,{k:r.colpo?kv:'mancato',da:p.id,a:t.uid,dn:r.colpo?r.dn:0,crit:!!r.crit,morto:t.hp<=0});
     parti.push(`${t.n}: d20 ${r.n}${r.mod>=0?'+':''}${r.mod}=${r.tot} contro ${t.dif} → ${r.colpo?(r.crit?'CRITICO, ':'')+r.dn+' danni'+(t.hp<=0?', abbattuto!':` (${t.hp}/${t.max})`):'mancato'}`);
     }}
    txt=`${nome} → ${parti.join(' · ')}.`;fl={k:'dado',d:primo.n,tot:primo.tot,esito:primo.crit?'CRITICO':primo.dis?'DISASTRO':primo.colpo?'COLPITO':'MANCATO',ok:primo.colpo,chi:p.nome,az:nome};
-  }else if(fx.tipo==='guardia'){attivi(S).forEach(x=>C.guardia[x.id]=(C.guardia[x.id]||0)+fx.dif);txt=`${nome}: +${fx.dif} difesa a tutta la compagnia.`}
+  }else if(fx.tipo==='guardia'){attivi(S).forEach(x=>C.guardia[x.id]=(C.guardia[x.id]||0)+fx.dif);vfx(S,{k:'scudo',da:p.id,a:attivi(S).map(x=>x.id)});txt=`${nome}: +${fx.dif} difesa a tutta la compagnia.`}
   else if(fx.tipo==='cura'){const tg=fx.tutti?attivi(S):[attivi(S).concat(nonMorti(S).filter(x=>x.stato==='terra')).sort((a,b)=>a.hp/SQ.hpMax(a)-b.hp/SQ.hpMax(b))[0]];
-   const pz=tg.map(x=>{const q=tira(fx.dado)+SQ.stat(p,'MEN');cura(x,q);if(fx.ecoMeno)eco(S,x,-fx.ecoMeno);return `${x.nome} +${q}`});txt=`${nome}: ${pz.join(', ')}.`}
-  else if(fx.tipo==='rialza'){const t=nonMorti(S).find(x=>x.stato==='terra');if(!t){eco(S,p,-ab.eco);return 'Nessun alleato a terra'}t.stato='ok';t.hp=Math.ceil(SQ.hpMax(t)/2);if(!C.ordine.includes(t.id))C.ordine.push(t.id);txt=`${nome}: ${t.nome} si rialza con ${t.hp} vita.`}
-  else if(fx.tipo==='purifica'){attivi(S).forEach(x=>eco(S,x,-fx.eco));txt=`${nome}: −${fx.eco} Eco a tutta la compagnia.`}
-  else if(fx.tipo==='stordisci'){vv.forEach(n=>n.stordito=true);txt=`${nome}: i nemici sono accecati.`}
+   vfx(S,{k:'cura',da:p.id,a:tg.map(x=>x.id)});const pz=tg.map(x=>{const q=tira(fx.dado)+SQ.stat(p,'MEN');cura(x,q);if(fx.ecoMeno)eco(S,x,-fx.ecoMeno);return `${x.nome} +${q}`});txt=`${nome}: ${pz.join(', ')}.`}
+  else if(fx.tipo==='rialza'){const t=nonMorti(S).find(x=>x.stato==='terra');if(!t){eco(S,p,-ab.eco);return 'Nessun alleato a terra'}t.stato='ok';t.hp=Math.ceil(SQ.hpMax(t)/2);vfx(S,{k:'cura',da:p.id,a:[t.id]});if(!C.ordine.includes(t.id))C.ordine.push(t.id);txt=`${nome}: ${t.nome} si rialza con ${t.hp} vita.`}
+  else if(fx.tipo==='purifica'){attivi(S).forEach(x=>eco(S,x,-fx.eco));vfx(S,{k:'luce',da:p.id,a:attivi(S).map(x=>x.id)});txt=`${nome}: −${fx.eco} Eco a tutta la compagnia.`}
+  else if(fx.tipo==='stordisci'){vv.forEach(n=>n.stordito=true);vfx(S,{k:'buio',da:p.id,a:vv.map(n=>n.uid)});txt=`${nome}: i nemici sono accecati.`}
   else if(fx.tipo==='fiuto'){C.fiuto++;txt=`${nome}: annusa l'aria. Ci sarà qualcosa da trovare.`}
   else if(fx.tipo==='fuga'){if(C.origine==='fondo'){eco(S,p,-ab.eco);return 'Dal guardiano non si fugge'}log(S,`${nome}: la compagnia sparisce nel buio.`,'crit',p.nome);return fuga(S,true)}
  }
  else if(a.m==='resisti'){const b=SQ.stat(p,'MEN'),n=d(20),ok=n!==1&&(n===20||n+b>=12);if(ok)eco(S,p,-2);txt=`Resiste all'Eco: d20 ${n}+${b}=${n+b} contro 12 → ${ok?'−2 Eco':'i sussurri restano'}.`;fl={k:'dado',d:n,tot:n+b,esito:ok?'RESISTE':'FALLITO',ok,chi:p.nome,az:"Resisti all'Eco"}}
- else if(a.m==='difendi'){C.guardia[p.id]=(C.guardia[p.id]||0)+4;txt='Si mette in guardia: +4 difesa fino al prossimo round.'}
+ else if(a.m==='difendi'){C.guardia[p.id]=(C.guardia[p.id]||0)+4;vfx(S,{k:'scudo',da:p.id,a:[p.id]});txt='Si mette in guardia: +4 difesa fino al prossimo round.'}
  else if(a.m==='fuggi'){const n=d(20),tot=n+SQ.stat(p,'AGI'),cd=STRATI[S.strato].fuga+(C.origine==='fondo'?99:0);
   if(n!==1&&tot>=cd){log(S,`Fuga! d20 ${n}+${SQ.stat(p,'AGI')}=${tot} contro ${cd}: la compagnia scappa.`,'crit',p.nome);flash(S,{k:'dado',d:n,tot,esito:'FUGA RIUSCITA',ok:true,chi:p.nome,az:'Fuggi'});return fuga(S,false)}
   txt=`Tenta la fuga: d20 ${n}+${SQ.stat(p,'AGI')}=${tot} contro ${C.origine==='fondo'?'— (dal guardiano non si fugge)':cd}: fallita.`;fl={k:'dado',d:n,tot,esito:'FUGA FALLITA',ok:false,chi:p.nome,az:'Fuggi'}}

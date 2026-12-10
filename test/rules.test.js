@@ -126,3 +126,9 @@ test('SRD: contro un nemico stordito si attacca con vantaggio',()=>{
  const t=S.combat.nemici[0];assert.equal(SQ.vantaggio({},t),0);t.stordito=true;assert.equal(SQ.vantaggio({},t),1);
  assert.equal(SQ.vantaggio({vantaggio:true},t),2>1?1:1);
 });
+test('ogni attacco produce un evento visivo numerato',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);
+ const prima=S.vfxN||0;const chi=SQ.diTurno(S);const p=S.pgs[chi];
+ if(p){SQ.applica(S,{type:'mossa',pid:chi,m:'attacca',target:S.combat.nemici[0].uid},{dev:p.owner});
+  assert.ok((S.vfxN||0)>prima);assert.ok(['mancato','pugno','taglio','fendente','mazzata','freccia'].includes(S.vfx.find(e=>e.n===prima+1).k))}
+});
