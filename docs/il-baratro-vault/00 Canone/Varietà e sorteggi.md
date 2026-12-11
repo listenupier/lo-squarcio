@@ -8,9 +8,9 @@ A ogni nuova partita il gioco estrae questi valori. Ogni scena deve funzionare c
 | Chiave | Valori | Dove pesa |
 | --- | --- | --- |
 | `scheggia` | `morti`, `consiglio`, `culto` | Chi ha acceso la scheggia ([[Canone]] §2). Rivelato nel cap. 11. |
-| `traditore` | `nessa`, `maren`, `ivo` | [[L'Eclisse]], cap. 6; ritorno nel cap. 17. Nel cap. 5 cambia solo un dettaglio minore delle veglie, mai chi è sospetto. |
+| `traditore` | `nessa`, `maren`, `ivo` | [[La Notte della Bocca]], cap. 6; ritorno nel cap. 17. Nel cap. 5 cambia solo un dettaglio minore delle veglie, mai chi è sospetto. |
 | `capo_culto` | `cerafredda`, `livia`, `gaudenzio` | Il volto della [[Santa Gola]] dal cap. 1. |
-| `marchiati` | 2 giocatori a caso | Chi riceve il Nome Aperto nell'Eclisse. |
+| `marchiati` | 2 giocatori a caso | Chi riceve il Nome Aperto nella Notte della Bocca. |
 | `versione_cNN` | `A`, `B`, `C` | Ogni capitolo ha 3 versioni della stessa tappa. |
 | `testo` | 1–3 | Variante del testo di ogni scena che ne ha. |
 

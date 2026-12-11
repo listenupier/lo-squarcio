@@ -26,8 +26,8 @@ Scene di raccordo e di bivio: c05_frutteto, c05_ivo_incontro, c05_refettorio (in
 
 ## Collegamenti
 - Viene da: [[C03 Gravità storta]] e [[C04 Il Tessitore di Volti]]. [[Maren la Cieca]], [[Ivo Mezzaluce]] e [[Nessa Tagliacorda]] camminano con la compagnia; Ivo è ormai uno di voi, e i suoi due Grigi rimasti ([[Personaggi minori#Perpetua Bigio]], [[Personaggi minori#Duilio il Mulo]]) lo seguono.
-- Porta a: [[C06 La Madre delle Radici]]. Segni creati: `c05_bruno_ha_tagliato` (letto da Nessa nell'Eclisse), `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`, `ivo_amico` (rapporto con Ivo).
-- Indizi dell'Eclisse seminati qui: il sale al cancello, le offerte ai piedi dei tronchi, le sedie attorno al pozzo coperto, il novizio che dice «ci sono posti per tutti». Vedi [[L'Eclisse]].
+- Porta a: [[C06 La Madre delle Radici]]. Segni creati: `c05_bruno_ha_tagliato` (letto da Nessa nella Notte della Bocca), `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`, `ivo_amico` (rapporto con Ivo).
+- Indizi della Notte della Bocca seminati qui: il sale al cancello, le offerte ai piedi dei tronchi, le sedie attorno al pozzo coperto, il novizio che dice «ci sono posti per tutti». Vedi [[La Notte della Bocca]].
 
 ## Versione A (completa)
 
@@ -435,6 +435,6 @@ LOG
 
 ## Da collegare
 - `ivo_amico` creato (rapporto con Ivo) e letto in [[C06 La Madre delle Radici]] e [[C17 Il Kaiadas]].
-- Tutti i segni `c05_*` sono letti in C06: `c05_bruno_ha_tagliato` (Nessa), `c05_nessa_vuota` (fuoco, Eclisse di Nessa), `c05_maren_ferita` (fuoco, Eclisse di Maren), `c05_indizi_culto` (notte della Bocca), `c05_mappa_firmata` (Eclisse di Ivo).
+- Tutti i segni `c05_*` sono letti in C06: `c05_bruno_ha_tagliato` (Nessa), `c05_nessa_vuota` (fuoco, Notte della Bocca di Nessa), `c05_maren_ferita` (fuoco, Notte della Bocca di Maren), `c05_indizi_culto` (notte della Bocca), `c05_mappa_firmata` (Notte della Bocca di Ivo).
 - Routing: le tre veglie sono in catena (c05_visione → c05_veglia_nessa → c05_veglia_maren → c05_veglia_ivo → c05_fine) e si giocano sempre tutte. Nelle scelte 3 e 4 di ciascuna veglia c'è la stessa scelta in due versioni con Requisito esclusivo (`?sorteggio: traditore=X` / `!sorteggio: traditore=X`): il tavolo ne vede una sola e non sa quale. Il traditore si rivela da C06, non prima.
 - Fatti adottati: Nessa 24 anni, spedizione di Bruno di sedici (undici sotto, cinque sopra); Anselmo Vetraio (seggio della Lanterna) nel canto; Tullio e Casimiro già avanti verso il Caìgo; Perpetua e Duilio scendono al frutteto basso.

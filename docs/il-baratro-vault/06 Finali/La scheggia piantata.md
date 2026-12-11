@@ -1,7 +1,7 @@
 ---
 tipo: finale
 nome: La scheggia piantata
-richiede: [nome_aperto, eclisse_compiuta]
+richiede: [nome_aperto, bocca_compiuta]
 esclude: [traditore_ucciso, traditore_risparmiato]
 sorteggio: scheggia=culto
 tono: tragico
@@ -16,7 +16,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *nutre*. Sorte del traditore: *vincitore*. Interi: *metà*. Tono: *tragico*.
 
-**Segni richiesti:** `nome_aperto`, `eclisse_compiuta`. **Segni esclusi:** `traditore_ucciso`, `traditore_risparmiato`.
+**Segni richiesti:** `nome_aperto`, `bocca_compiuta`. **Segni esclusi:** `traditore_ucciso`, `traditore_risparmiato`.
 
 **Sorteggio:** `scheggia=culto`.
 

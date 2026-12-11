@@ -32,4 +32,4 @@ La lama sugli innocenti per «aprire» la colpa. Il sale nelle ferite aperte. Il
 - [[Ordine della Corda]]: li tollerano; non sopportano i Recuperatori.
 
 ## Come cambia nella storia
-All'inizio sono un rumore di fondo; nel [[C06 La Madre delle Radici]] sono i killer dell'Eclisse. Dal C11 sono la squadra che vi dà la caccia. Con `lumite_rivelata` alcuni disertano, altri raddoppiano il fervore: la squadra si spacca. Nel [[C17 Il Kaiadas]] arrivano con il traditore e sono quasi tutti morti entro la fine del capitolo.
+All'inizio sono un rumore di fondo; nel [[C06 La Madre delle Radici]] sono i killer della Notte della Bocca. Dal C11 sono la squadra che vi dà la caccia. Con `lumite_rivelata` alcuni disertano, altri raddoppiano il fervore: la squadra si spacca. Nel [[C17 Il Kaiadas]] arrivano con il traditore e sono quasi tutti morti entro la fine del capitolo.

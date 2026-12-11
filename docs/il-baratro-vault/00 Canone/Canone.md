@@ -24,7 +24,7 @@ Perché proprio voi: accanto al nome di ognuno di voi, sulla scheggia, c'è il n
 **Chi ha davvero acceso la scheggia [sorteggio]:**
 - **A — I morti.** La chiamata è vera dall'inizio: l'Appello vi vuole.
 - **B — Il Consiglio.** Orsola ha fatto incidere la scheggia per mandare giù condannati sacrificabili ad aprire la via al fondo. La chiamata è falsa, ma l'Appello la sente e la rende vera.
-- **C — Il culto.** La [[Santa Gola]] ha bisogno di «nomi interi», vivi già chiamati dal fondo, per il rito dell'Eclisse. La scheggia l'ha piantata il traditore.
+- **C — Il culto.** La [[Santa Gola]] ha bisogno di «nomi interi», vivi già chiamati dal fondo, per il rito della Notte della Bocca. La scheggia l'ha piantata il traditore.
 
 ## 3. L'Eco
 
@@ -38,9 +38,9 @@ Vedi [[Santa Gola]]. Crede che il Baratro sia la gola di un dio affamato e che n
 
 Vedi [[Brulli]]. Scesi senza nome: minatori, disertori e condannati ai quali l'Eco ha mangiato il nome senza farli diventare Smarriti. Vivono in bande, scuoiati dalla lumite, e saccheggiano gli insediamenti del profondo. Uccidono, mutilano, rapiscono per vendere corpi alla Santa Gola. La violenza sessuale fa parte della loro crudeltà e si racconta solo dalle conseguenze, mai in scena.
 
-## 6. L'Eclisse (fine del capitolo 6)
+## 6. La Notte della Bocca (fine del capitolo 6)
 
-Vedi [[L'Eclisse]]. Nel frutteto più basso dei [[03 I Broli|Broli]], durante la Notte della Bocca, il **traditore [sorteggio tra [[Nessa Tagliacorda]], [[Maren la Cieca]], [[Ivo Mezzaluce]]]** pronuncia i nomi della compagnia davanti alla Santa Gola in cambio di ciò che desidera. Tutti i compagni non giocanti presenti vengono massacrati sotto gli occhi dei giocatori. I personaggi dei giocatori sopravvivono, ma due di loro (estratti) ricevono **il Nome Aperto**: una ferita a forma di bocca sul petto che sussurra e attira le creature del fondo fino alla fine. Il traditore scende con il culto e riappare nel capitolo 17, più potente.
+Vedi [[La Notte della Bocca]]. Nel frutteto più basso dei [[03 I Broli|Broli]], durante la Notte della Bocca, il **traditore [sorteggio tra [[Nessa Tagliacorda]], [[Maren la Cieca]], [[Ivo Mezzaluce]]]** pronuncia i nomi della compagnia davanti alla Santa Gola in cambio di ciò che desidera. Tutti i compagni non giocanti presenti vengono massacrati sotto gli occhi dei giocatori. I personaggi dei giocatori sopravvivono, ma due di loro (estratti) ricevono **il Nome Aperto**: una ferita a forma di bocca sul petto che sussurra e attira le creature del fondo fino alla fine. Il traditore scende con il culto e riappare nel capitolo 17, più potente.
 
 ## 7. Le colpe dei protagonisti
 

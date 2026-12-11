@@ -244,7 +244,7 @@ REGIA
 - Fate dire alla lumite la frase sui «nomi interi» con una voce di sala d'archivio, fredda e ordinata.
 
 LOG
-- Scoperto: la scheggia l'ha piantata il traditore per la Santa Gola; vi volevano «interi», vivi e chiamati, per il rito dell'[[L'Eclisse|Eclisse]].
+- Scoperto: la scheggia l'ha piantata il traditore per la Santa Gola; vi volevano «interi», vivi e chiamati, per il rito della [[La Notte della Bocca|Notte della Bocca]].
 - Personaggi: nessuno.
 - Segni: letto ?segno: nome_aperto.
 - Aperto: cosa ottiene il traditore a questo punto.

@@ -2,13 +2,13 @@
 tipo: canone
 stato: bozza
 ---
-# L'Eclisse
+# La Notte della Bocca
 
-La descrizione dell'Eclisse vive **solo qui**. Le scene di [[C06 La Madre delle Radici]] la mettono in scena e linkano questa nota senza spiegarla. Le regole di fondo sono in [[Canone]] §6; i sorteggi (`traditore`, `marchiati`, `capo_culto`) in [[Varietà e sorteggi]]. Le note dei tre traditori ([[Nessa Tagliacorda]], [[Maren la Cieca]], [[Ivo Mezzaluce]]) hanno le motivazioni di fondo e gli indizi dei capitoli 1–5: qui sono ripresi solo come sono messi in scena.
+La descrizione della Notte della Bocca vive **solo qui**. Le scene di [[C06 La Madre delle Radici]] la mettono in scena e linkano questa nota senza spiegarla. Le regole di fondo sono in [[Canone]] §6; i sorteggi (`traditore`, `marchiati`, `capo_culto`) in [[Varietà e sorteggi]]. Le note dei tre traditori ([[Nessa Tagliacorda]], [[Maren la Cieca]], [[Ivo Mezzaluce]]) hanno le motivazioni di fondo e gli indizi dei capitoli 1–5: qui sono ripresi solo come sono messi in scena.
 
 ## Che cos'è
 
-Un rito della [[Santa Gola]] chiamato **Notte della Bocca**. Nel frutteto più basso dei [[03 I Broli|Broli]], la luce diffusa dello strato viene tirata dentro un pozzo rotondo, **la Bocca**, e tutta la lumite del luogo si spegne. Chi sta nel buio sente i nomi. Il culto lo chiama «assaggio». I giocatori lo chiamano, dopo, l'Eclisse.
+Un rito della [[Santa Gola]] chiamato **Notte della Bocca**. Nel frutteto più basso dei [[03 I Broli|Broli]], la luce diffusa dello strato viene tirata dentro un pozzo rotondo, **la Bocca**, e tutta la lumite del luogo si spegne. Chi sta nel buio sente i nomi. Il culto lo chiama «assaggio». I giocatori lo chiamano, dopo, la Notte della Bocca.
 
 Il rito non nasce per la compagnia. La compagnia è l'occasione: il culto aspetta la Notte della Bocca, e il traditore porta i nomi giusti.
 
@@ -22,14 +22,14 @@ Il rito non nasce per la compagnia. La compagnia è l'occasione: il culto aspett
 
 1. **Il cerchio.** I Mondatori stendono sale attorno al pozzo e alla compagnia. Chi è dentro non viene toccato, finché il rito non lo chiede.
 2. **L'invito.** Il capo del culto chiede chi ha un nome da portare alla Gola. Il traditore esce dalla fila. Nessuno lo ha spinto.
-3. **I nomi.** Il traditore pronuncia, uno per uno, i nomi interi della compagnia davanti alla Bocca. A ogni nome un cristallo dell'orlo si accende e la luce del frutteto scende di un grado, finché resta solo la Bocca. Questo è l'**eclisse**.
+3. **I nomi.** Il traditore pronuncia, uno per uno, i nomi interi della compagnia davanti alla Bocca. A ogni nome un cristallo dell'orlo si accende e la luce del frutteto scende di un grado, finché resta solo la Bocca. Questo è l'**notte della bocca**.
 4. **Il prezzo.** Al buio, i Mondatori uccidono i compagni non giocanti presenti, che non sono «chiamati»: i loro nomi vanno alla Gola con il corpo. I giocatori restano vivi perché, per il culto, hanno già un nome in fondo.
 5. **Il Nome Aperto.** Due giocatori (sorteggio `marchiati`) ricevono la Bocca addosso. Il traditore se ne va con il culto.
 
 ## Il Nome Aperto
 
 - **Aspetto.** Sullo sterno, una bocca con labbra di cicatrice pallida. Non sanguina. Si apre e si chiude da sola.
-- **Voce.** Ripete sottovoce i nomi detti nell'Eclisse, **con la voce di chi li ha pronunciati**. Di notte è più forte.
+- **Voce.** Ripete sottovoce i nomi detti nella Notte della Bocca, **con la voce di chi li ha pronunciati**. Di notte è più forte.
 - **Effetto di gioco.** Attira le creature del fondo: più si scende, più chiamano. Non guarisce con nessuna cura comune.
 - **Sollievo.** Dire ad alta voce i nomi dei morti la acquieta per una notte e fa cadere un grano di lumite chiara ([[C07 Respirare]]). La lumite liquida del Leviatano la ritrae per un tempo ([[C08 Il Leviatano]]).
 - **Fine.** Chiude solo alla fine del viaggio, e solo in certi [[Finali]].
@@ -60,11 +60,11 @@ Tutti i compagni non giocanti presenti, tranne il traditore: i due fra Nessa, Ma
 
 | Segno | Dove si legge nel C06 | Effetto |
 | --- | --- | --- |
-| `ivo_amico` | Nido, strage, Eclisse di Ivo | Ivo si trattiene, avverte, lascia qualcosa. Cambia il suo ritorno nel [[C17 Il Kaiadas]]. |
+| `ivo_amico` | Nido, strage, Notte della Bocca di Ivo | Ivo si trattiene, avverte, lascia qualcosa. Cambia il suo ritorno nel [[C17 Il Kaiadas]]. |
 | `tessa_liberata` | La notte della Bocca | Tessa è fra i prigionieri e dice una cosa vera. |
-| `indovinello_maren` | Eclisse di Maren, strage | Maren ha una ultima parola per chi l'ha ascoltata. |
-| `c05_bruno_ha_tagliato` | Eclisse di Nessa, strage | Nessa sa già ciò che il padre ha fatto. |
-| `c05_nessa_vuota`, `c05_maren_ferita` | Fuoco, Eclisse | Il prezzo pagato nel C05 si vede anche qui. |
+| `indovinello_maren` | Notte della Bocca di Maren, strage | Maren ha una ultima parola per chi l'ha ascoltata. |
+| `c05_bruno_ha_tagliato` | Notte della Bocca di Nessa, strage | Nessa sa già ciò che il padre ha fatto. |
+| `c05_nessa_vuota`, `c05_maren_ferita` | Fuoco, Notte della Bocca | Il prezzo pagato nel C05 si vede anche qui. |
 
 ## Limiti di rappresentazione
 
@@ -72,7 +72,7 @@ Tutti i compagni non giocanti presenti, tranne il traditore: i due fra Nessa, Ma
 - La violenza sessuale esiste nel mondo, non si mostra mai e non compare in questa notte. Se viene evocata dopo, solo nelle conseguenze.
 - I giocatori non compiono atrocità: possono provare a fermare, a gridare, a prendere un ultimo gesto, mai a vincere.
 
-## Dopo l'Eclisse
+## Dopo la Notte della Bocca
 
 - [[C07 Respirare]]: il lutto, il marchio che attira le creature.
 - [[C08 Il Leviatano]]: [[Orsola Fumo]] offre il rimedio e il patto.
@@ -81,4 +81,4 @@ Tutti i compagni non giocanti presenti, tranne il traditore: i due fra Nessa, Ma
 
 ## Dove viene messa in scena
 
-[[C06 La Madre delle Radici]], scene `c06_notte_bocca`, `c06_capo_*`, `c06_eclisse_*`, `c06_strage_*`, `c06_nome_aperto`.
+[[C06 La Madre delle Radici]], scene `c06_notte_bocca`, `c06_capo_*`, `c06_bocca_*`, `c06_strage_*`, `c06_nome_aperto`.

@@ -511,6 +511,6 @@ Stessa tappa, in un'altra ora: la taverna di notte, quando si appendono i mosche
 - I segni di C01 (`c01_ghita_salva`, `c01_ragazzo_salvo`, `c01_fila_intera`, `c01_fila_muta`, `c01_corda_detta`, `c01_corda_taciuta`) sono letti qui. Le quattro scene `c02_scampato_*` sono alternative: il motore deve aprire quella la cui Condizione è vera (c02_taverna punta alla prima per convenzione).
 - Il ladro non dice il proprio nome (come da nota). Il fischio d'osso (oggetto Fischio del ladro) è nuovo: da citare in C14 se serve.
 - Nino (ragazzo scampato) ha nome scelto per non collidere con Tobia Potatore.
-- Indizi per l'[[L'Eclisse]], solo Nessa è presente in C02: il gesto di saluto del culto davanti al Mondatore (c02_taverna), la mano in tasca e la cosa bianca portata all'orecchio (c02_veglia), la targhetta in bianco, il frammento infilato nella tasca dove ne ha già un altro (c02_dopo).
+- Indizi per la [[La Notte della Bocca]], solo Nessa è presente in C02: il gesto di saluto del culto davanti al Mondatore (c02_taverna), la mano in tasca e la cosa bianca portata all'orecchio (c02_veglia), la targhetta in bianco, il frammento infilato nella tasca dove ne ha già un altro (c02_dopo).
 - Il ritmo di tre battute lente e una breve ricompare nello scricchiolio della carrucola (c02_voce): è il ritmo del canto del culto di C01.
 - Minori nuovi: il barista di Cappio Basso, Ghita e Nino (da aggiungere a Personaggi minori solo se il revisore vuole destini).

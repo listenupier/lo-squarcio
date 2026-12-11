@@ -8,12 +8,12 @@ atto: V
 versioni: [A, B, C]
 personaggi: [Bruno Tagliacorda, Nessa Tagliacorda]
 segni_creati: [bruno_salvo, bruno_abbandonato, c09_nome_udito, c09_pozzo_ascoltato, c09_corda_tagliata, c09_bugia_a_bruno]
-segni_letti: [nome_aperto, eclisse_compiuta, c09_nome_udito, c09_pozzo_ascoltato, c09_corda_tagliata, c09_bugia_a_bruno]
+segni_letti: [nome_aperto, bocca_compiuta, c09_nome_udito, c09_pozzo_ascoltato, c09_corda_tagliata, c09_bugia_a_bruno]
 stato: bozza
 ---
 # C09 Le campane
 
-**Sinossi.** Sotto Orlo e sotto l'Eclisse, la compagnia sbuca nella città di bronzo del [[Primo Popolo]]: torri campanarie sommerse, campane che suonano da sole. Da un pozzo una voce d'uomo ripete «Nessa… scusa». È [[Bruno Tagliacorda]], vivo, mezzo cristallo, con ventidue voci nel fianco: confessa la corda tagliata. Chi lo porta su si porta dietro la sua colpa; chi lo lascia la lascia a lui.
+**Sinossi.** Sotto Orlo e sotto la Notte della Bocca, la compagnia sbuca nella città di bronzo del [[Primo Popolo]]: torri campanarie sommerse, campane che suonano da sole. Da un pozzo una voce d'uomo ripete «Nessa… scusa». È [[Bruno Tagliacorda]], vivo, mezzo cristallo, con ventidue voci nel fianco: confessa la corda tagliata. Chi lo porta su si porta dietro la sua colpa; chi lo lascia la lascia a lui.
 
 ## Struttura
 - **APERTURA**: c09_piazza
@@ -23,7 +23,7 @@ stato: bozza
 - **CHIUSURA**: c09_uscita_salvo / c09_uscita_solo (a seconda di `bruno_salvo` o `bruno_abbandonato`)
 
 ## Collegamenti
-- Viene da: [[C08 Il Leviatano]] e da [[C06 La Madre delle Radici]] (segni letti: `nome_aperto`, `eclisse_compiuta`; il sorteggio `traditore` decide la scena con Bruno e la figlia).
+- Viene da: [[C08 Il Leviatano]] e da [[C06 La Madre delle Radici]] (segni letti: `nome_aperto`, `bocca_compiuta`; il sorteggio `traditore` decide la scena con Bruno e la figlia).
 - Porta a: [[C10 Il Campanaro]] (`bruno_salvo` decide quale scelta fa il Campanaro se lo lasciate scegliere; `c09_nome_udito` pesa nel libro dei conti), [[C12 Il Coro]] (`bruno_salvo`, `bruno_abbandonato`, `c09_bugia_a_bruno`), [[C17 Il Kaiadas]] (`bruno_salvo`, `bruno_abbandonato`).
 
 ## Versione A (completa)
@@ -284,7 +284,7 @@ REGIA
 - Non fate parlare Bruno per un respiro intero dopo «Con loro». Fate parlare le voci.
 
 LOG
-- Scoperto: Bruno sa che sua figlia è morta nell'[[L'Eclisse|Eclisse]] e che qualcuno dei suoi l'ha venduta.
+- Scoperto: Bruno sa che sua figlia è morta nella [[La Notte della Bocca|Notte della Bocca]] e che qualcuno dei suoi l'ha venduta.
 - Personaggi: [[Bruno Tagliacorda]], [[Nessa Tagliacorda]] (morta).
 - Segni: letto ?sorteggio traditore (maren o ivo).
 - Aperto: cosa farà Bruno di questa notizia.

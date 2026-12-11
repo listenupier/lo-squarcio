@@ -27,7 +27,7 @@ Sa che la sua dottrina è vera solo se qualcuno, prima di lui, ha dato qualcosa 
 
 ## Arco
 - **C01.** Lo vedete a Orlo, al Taglio, mentre la fila dei condannati riceve la sua benedizione. È il primo a leggere il vostro nome ad alta voce. Come volto del culto, tutti i riferimenti alla Santa Gola nei primi capitoli passano da lui.
-- **C06.** Presiede la Notte della Bocca. Il [[L'Eclisse|traditore]] parla a lui.
+- **C06.** Presiede la Notte della Bocca. Il [[La Notte della Bocca|traditore]] parla a lui.
 - **C17.** Scende nel Kaiadas con il traditore. Qui si decide la sua fine.
 - **Come muore o vince.** Muore nel C17, se lo costringete a un'ultima offerta: si getta nel pozzo per dare l'unico nome che ancora crede di avere, e le sue candele si spengono. Se il Taglio non viene fermato nei finali, vince: il Consiglio gli concede una cerimonia pubblica, e i condannati parlano da sé. Lo uccidono i Gettati, se li salutate nel C17 senza sgomento: lo riconoscono per ciò che è.
 - Vedi [[Registro dei segni]]: `traditore_risparmiato` e `traditore_ucciso` cambiano chi gli sta accanto.

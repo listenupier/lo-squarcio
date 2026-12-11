@@ -8,12 +8,12 @@ atto: IV
 versioni: [A, B, C]
 personaggi: [Orsola Fumo]
 segni_creati: [c07_lettere_prese, c07_scrittura_riconosciuta, c07_nomi_detti, c07_marchiati_esca, c07_bocche_ascoltate, c07_grigio_in_pace]
-segni_letti: [nome_aperto, eclisse_compiuta, c06_maren_ultima_parola, c06_nessa_ultima_parola, c07_grigio_in_pace]
+segni_letti: [nome_aperto, bocca_compiuta, c06_maren_ultima_parola, c06_nessa_ultima_parola, c07_grigio_in_pace]
 stato: bozza
 ---
 # C07 Respirare
 
-**Sinossi.** Dopo l'[[L'Eclisse|Eclisse]] la compagnia scende nel [[04 Il Caìgo]], una nebbia che si respira a fatica, legati a una corda per non perdersi. Il Nome Aperto chiama le creature della nebbia. Al fuoco di una zattera si fa il lutto. Su un Grigio morto ci sono le lettere di [[Orsola Fumo]], e un altro Grigio, con due bocche, chiede di essere finito.
+**Sinossi.** Dopo la [[La Notte della Bocca|Notte della Bocca]] la compagnia scende nel [[04 Il Caìgo]], una nebbia che si respira a fatica, legati a una corda per non perdersi. Il Nome Aperto chiama le creature della nebbia. Al fuoco di una zattera si fa il lutto. Su un Grigio morto ci sono le lettere di [[Orsola Fumo]], e un altro Grigio, con due bocche, chiede di essere finito.
 
 ## Struttura
 - **APERTURA**: c07_respirare
@@ -25,7 +25,7 @@ stato: bozza
 Scene di raccordo e di bivio: c07_richiamo (prova di squadra), c07_passerella (la scelta che costa), c07_due_bocche_nomi. Il lutto (l'intimità) è in tre scene gemelle, una per partita, scelta dal sorteggio `traditore`: c07_lutto_nessa, c07_lutto_maren, c07_lutto_ivo.
 
 ## Collegamenti
-- Viene da: [[C06 La Madre delle Radici]]. Legge `nome_aperto` e `eclisse_compiuta` (il marchio e il lutto), `c06_maren_ultima_parola` e `c06_nessa_ultima_parola` (lutto). I compagni sono solo i giocatori: i non giocanti sono morti o se ne sono andati.
+- Viene da: [[C06 La Madre delle Radici]]. Legge `nome_aperto` e `bocca_compiuta` (il marchio e il lutto), `c06_maren_ultima_parola` e `c06_nessa_ultima_parola` (lutto). I compagni sono solo i giocatori: i non giocanti sono morti o se ne sono andati.
 - Porta a: [[C08 Il Leviatano]]. Segni creati: `c07_lettere_prese`, `c07_scrittura_riconosciuta` (Orsola lo sa), `c07_bocche_ascoltate`, `c07_marchiati_esca`, `c07_nomi_detti` (le facce nella lumite liquida). Il segno `c07_grigio_in_pace` si legge nella chiusura.
 - Primo indizio forte sulla natura della lumite: dire i nomi dei morti ad alta voce lascia sulla mano un grano di lumite chiara. Nessuno lo spiega.
 

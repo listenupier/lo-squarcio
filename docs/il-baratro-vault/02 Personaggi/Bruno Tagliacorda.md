@@ -21,7 +21,7 @@ La verità è semplice e peggiora le cose: la corda non era tirata dal basso da 
 ## Arco
 - **C02.** Presente solo come voce: la sua ultima frase, «Scusatemi. Non c'era altro modo.», pronunciata da chi pende dalla corda. Il segno `cordaio_frammento` la fa riudire nel [[C17 Il Kaiadas]], con la sua voce.
 - **C03–C08.** Assente. Lasciato dietro di sé: una pagina dalla calligrafia di cordaio incisa sul muro di un Brolo, un moschettone con le sue iniziali. Il segno `moschettone_preso` (C01) è il suo moschettone: all'Appello lo riconoscerà.
-- **C09.** Lo trovate tra due campane. Ha la lucidità di uno che ha parlato da solo per giorni. Confessa. Le scelte decidono se lo portate con voi (`bruno_salvo`) o lo lasciate (`bruno_abbandonato`). Vedi [[Registro dei segni]]. Se Nessa è viva, la prima cosa che dice è il suo nome; se è morta, il segno `eclisse_compiuta` gli dà la ragione per tacere.
+- **C09.** Lo trovate tra due campane. Ha la lucidità di uno che ha parlato da solo per giorni. Confessa. Le scelte decidono se lo portate con voi (`bruno_salvo`) o lo lasciate (`bruno_abbandonato`). Vedi [[Registro dei segni]]. Se Nessa è viva, la prima cosa che dice è il suo nome; se è morta, il segno `bocca_compiuta` gli dà la ragione per tacere.
 - **C10–C16.** Con `bruno_salvo` lo accompagnate, ma la lumite avanza e ogni gradino apre una bocca. Con `bruno_abbandonato` resta tra le campane: il [[Il Coro|Coro]] gli parla.
 - **C12.** Il Coro lo chiama per nome. Con `bruno_salvo` sta con voi davanti al Coro; con `bruno_abbandonato` il Coro lo cita come testimone.
 - **C17–C18.** Se vivo e `bruno_salvo`, parla all'Appello in vostra vece, o si getta al suo posto. Se `bruno_abbandonato`, nel Kaiadas arriva a voi la sua voce, fatta con le ventidue.

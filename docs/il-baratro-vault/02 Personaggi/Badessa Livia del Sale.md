@@ -27,7 +27,7 @@ La sua dottrina è solo una lunga giustificazione di una carestia. Se la Gola no
 
 ## Arco
 - **C01.** Compare in margine al Taglio con le sue suore, a distribuire pane di sale ai condannati. Ha per voi una frase gentile e un sacchetto di sale.
-- **C06.** Presiede la Notte della Bocca. Il [[L'Eclisse|traditore]] consegna i nomi a lei, e lei li annota in un quaderno.
+- **C06.** Presiede la Notte della Bocca. Il [[La Notte della Bocca|traditore]] consegna i nomi a lei, e lei li annota in un quaderno.
 - **C17.** Scende nel Kaiadas. Ha portato con sé una giara di salamoia: dentro, una novizia che ha dubitato.
 - **Come muore o vince.** Muore nel C17 se le aprite la sua stessa giara: si fa conservare, e il sale la finisce in poche ore. Vince nei finali dove il Taglio continua: Orlo le intitola una cappella e la dispensa diventa istituzione. Può morire per mano dei novizi, se scoprono che la loro giara è già pronta.
 - Vedi [[Registro dei segni]] per i segni che cambiano le sue compagne.

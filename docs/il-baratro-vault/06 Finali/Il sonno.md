@@ -46,7 +46,7 @@ LOG
 
 ### SCENA f02_chi_canta — Chi non canta
 Immagine: coro
-Testo: Dall'altra parte del cerchio chi vi ha venduti alla Gola non canta. Sta in piedi con le mani aperte, e nessuno lo ha fermato. Aspetta che il Coro chiuda gli occhi per ultimo, e quando succede sorride come uno che ha sentito il proprio nome. Ha ciò che aveva chiesto la notte dell'Eclisse: ve ne accorgete dal modo in cui la lumite si piega verso di lui.
+Testo: Dall'altra parte del cerchio chi vi ha venduti alla Gola non canta. Sta in piedi con le mani aperte, e nessuno lo ha fermato. Aspetta che il Coro chiuda gli occhi per ultimo, e quando succede sorride come uno che ha sentito il proprio nome. Ha ciò che aveva chiesto la notte della Notte della Bocca: ve ne accorgete dal modo in cui la lumite si piega verso di lui.
 
 SCELTE
 1. Cantate più forte, a denti stretti → f02_lampade

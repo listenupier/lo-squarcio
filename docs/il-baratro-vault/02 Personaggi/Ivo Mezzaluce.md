@@ -1,9 +1,9 @@
 ---
 tipo: personaggio
-ruolo: Capitano della Cordata Grigia; compagno ambiguo; candidato al tradimento dell'Eclisse
+ruolo: Capitano della Cordata Grigia; compagno ambiguo; candidato al tradimento della Notte della Bocca
 fazione: "[[Cordata Grigia]]"
 prima_apparizione: c03
-destini: [massacrato_nell_Eclisse, traditore_risparmiato, traditore_ucciso]
+destini: [massacrato_nella_Notte_della_Bocca, traditore_risparmiato, traditore_ucciso]
 ---
 # Ivo Mezzaluce
 
@@ -21,11 +21,11 @@ Ride quando ha paura e ha imparato a usare la risata come moneta. Se si fida dav
 ## Arco
 - **C03.** Vi trova sulle radici capovolte. Dice di essere in pellegrinaggio. Vi allunga un pezzo di pane. Da qui comincia il rapporto con la compagnia, che il [[Registro dei segni]] traduce nel segno `ivo_amico`.
 - **C04–C05.** Si siede al fuoco, racconta storie che si smentiscono da sole. Il segno `ivo_amico` nasce se il rapporto arriva a 2: lo capite perché ride meno.
-- **C06.** Alla Madre delle Radici i suoi uomini restano incastrati: li trovate appesi nel nido, alcuni ancora vivi. Poi l'Eclisse.
-- **C07–C08.** Con la compagnia non c'è più: o è con la Gola (traditore) o è morto nell'Eclisse. Restano i suoi Grigi, con le lettere di Orsola e le lame di lumite nelle costole.
+- **C06.** Alla Madre delle Radici i suoi uomini restano incastrati: li trovate appesi nel nido, alcuni ancora vivi. Poi la Notte della Bocca.
+- **C07–C08.** Con la compagnia non c'è più: o è con la Gola (traditore) o è morto nella Notte della Bocca. Restano i suoi Grigi, con le lettere di Orsola e le lame di lumite nelle costole.
 - **C17.** Solo se traditore. Vedi sotto.
-- **Rami.** Massacrato nell'Eclisse (due sorteggi su tre) · traditore risparmiato · traditore ucciso.
-- **Con `ivo_amico`.** Se non è il traditore, nell'Eclisse è l'ultimo a morire e lascia un segno. Se è il traditore, esita: tace un nome, o lo dice piano. Nel C17 torna meno certo di sé.
+- **Rami.** Massacrato nella Notte della Bocca (due sorteggi su tre) · traditore risparmiato · traditore ucciso.
+- **Con `ivo_amico`.** Se non è il traditore, nella Notte della Bocca è l'ultimo a morire e lascia un segno. Se è il traditore, esita: tace un nome, o lo dice piano. Nel C17 torna meno certo di sé.
 
 ## Voce
 Registro scherzoso e a scatti, pieno di diminutivi e soprannomi. Corregge sé stesso a metà frase. Ogni battuta ha dietro una cifra o un favore.
@@ -49,7 +49,7 @@ Basso, ossuto, ali che sembrano ricavate da una garza sporca. Un orecchio forato
 - **C05.** Di notte non dorme e guarda la scheggia. Lascia sulle pietre piccole piume bruciate che nessuno nota.
 - **Falsa pista se innocente:** i nomi ripetuti sono un modo di imparare a ricordarsi, perché i falenidi dimenticano. La piuma è il cappello che si sfalda.
 
-**Nell'Eclisse.** Dice i nomi uno per uno ridendo, come brindisi, e quando ha finito la risata si spegne. Se `ivo_amico`, guarda per terra durante il nome di chi più gli è stato vicino. Non ha le mani ferme.
+**Nella Notte della Bocca.** Dice i nomi uno per uno ridendo, come brindisi, e quando ha finito la risata si spegne. Se `ivo_amico`, guarda per terra durante il nome di chi più gli è stato vicino. Non ha le mani ferme.
 
 **Nel C17.** Torna con ali di lumite blu, dure come vetro, e un seguito di Mondatori che lo trattano come un pari. Non dice più «gloria». Se `ivo_amico`, un momento prima di colpire dice il vostro nome per intero e sbaglia una sillaba, come chi ha dimenticato come si fa.
 

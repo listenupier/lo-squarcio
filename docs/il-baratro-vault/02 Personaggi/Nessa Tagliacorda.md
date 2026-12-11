@@ -1,9 +1,9 @@
 ---
 tipo: personaggio
-ruolo: Compagna di viaggio; figlia di Bruno; candidata al tradimento dell'Eclisse
+ruolo: Compagna di viaggio; figlia di Bruno; candidata al tradimento della Notte della Bocca
 fazione: "[[Ordine della Corda]]"
 prima_apparizione: c02
-destini: [massacrata_nell_Eclisse, traditrice_risparmiata, traditrice_uccisa]
+destini: [massacrata_nella_Notte_della_Bocca, traditrice_risparmiata, traditrice_uccisa]
 ---
 # Nessa Tagliacorda
 
@@ -21,10 +21,10 @@ Tiene insieme due cose che non stanno insieme: ha passato dieci anni a odiare un
 ## Arco
 - **C02.** Chiede di scendere con voi. Dopo il Cordaio non dice niente per un'ora, poi spiega come si fa il settimo nodo.
 - **C03–C05.** Impara a fidarsi a metà. Parla del padre solo se glielo si chiede di sera, accanto a un fuoco, e mai due volte. Il segno `cordaio_frammento` o `cordaio_bruciato` (vedi [[Registro dei segni]]) cambia come lo guarda dopo il C02.
-- **C06.** L'[[L'Eclisse|Eclisse]]. Se il sorteggio `traditore` non è lei, muore con gli altri compagni non giocanti, tra i primi, mentre cerca di tenere ferme le corde. Se è lei, sopravvive e scende col culto.
+- **C06.** La [[La Notte della Bocca|Notte della Bocca]]. Se il sorteggio `traditore` non è lei, muore con gli altri compagni non giocanti, tra i primi, mentre cerca di tenere ferme le corde. Se è lei, sopravvive e scende col culto.
 - **C09.** Se è viva e traditrice, non è presente: Bruno la chiama dal pozzo e nessuno risponde. Se è morta, Bruno chiede di lei e il `bruno_salvo` o il `bruno_abbandonato` decide che cosa gli dite. Sono i segni che pesano di più sulla sua assenza.
 - **C17.** Solo se traditrice: ritorna, più forte, e porta la Santa Gola fin dentro il Kaiadas. Qui scegliete `traditore_risparmiato` o `traditore_ucciso`, e la scelta si legge nel [[C18 Il Baratro]].
-- **Rami.** Massacrata nell'Eclisse (due sorteggi su tre) · traditrice risparmiata · traditrice uccisa.
+- **Rami.** Massacrata nella Notte della Bocca (due sorteggi su tre) · traditrice risparmiata · traditrice uccisa.
 
 ## Voce
 Registro basso, dialettale di porto, frasi corte. Dà ordini come se chiedesse il sale. Usa «mio padre» e «Bruno», mai altro. Conta ad alta voce quando ha qualcosa da non dire.
@@ -48,7 +48,7 @@ Bassa, spalle da portuale, capelli neri legati con una cordicella di canapa, cic
 - **C05.** La sera sparisce per un'ora. Torna con le mani lavate. Nessuno, nel coro vuoto, la nomina: le tuniche cantano il nome di tutti salvo il suo.
 - **Falsa pista se innocente:** una notte parla in sogno di un altro uomo e dice «Papà». Il tic del conto la fa sembrare in trance.
 
-**Nell'Eclisse.** Pronuncia i nomi della compagnia uno dopo l'altro, contando, nell'ordine in cui avete acceso il fuoco. Piange senza fare rumore e non smette di contare. Non guarda i giocatori fino all'ultimo nome, poi sì.
+**Nella Notte della Bocca.** Pronuncia i nomi della compagnia uno dopo l'altro, contando, nell'ordine in cui avete acceso il fuoco. Piange senza fare rumore e non smette di contare. Non guarda i giocatori fino all'ultimo nome, poi sì.
 
 **Nel C17.** Torna nel Kaiadas alla testa di una squadra di Mondatori, con un avambraccio trasformato in lumite chiara. Cerca ancora suo padre. Se avete `bruno_salvo` lo trova per primo e deve scegliere tra lui e voi; se avete `bruno_abbandonato` vi chiede dove l'avete lasciato prima di alzare l'arma.
 

@@ -28,7 +28,7 @@ Ogni nota inizia con un blocco di proprietà (frontmatter). Lo script di control
 
 ## Come si scrivono le scene
 
-Il formato è in [[Formato delle scene]]. Ogni scena ha un ID unico (`c06_rito`). Le scelte dicono dove portano (`→ c06_dopo`) e quali segni creano (`+segno: eclisse_sopravvissuti`) o leggono (`?segno: nessa_traditrice`).
+Il formato è in [[Formato delle scene]]. Ogni scena ha un ID unico (`c06_rito`). Le scelte dicono dove portano (`→ c06_dopo`) e quali segni creano (`+segno: bocca_sopravvissuti`) o leggono (`?segno: nessa_traditrice`).
 
 ## Il controllo di coerenza
 

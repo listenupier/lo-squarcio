@@ -8,7 +8,7 @@ atto: IX
 versioni: [A, B, C]
 personaggi: [L'Appello, Orsola Fumo, Bruno Tagliacorda, Tessa, Il ladro di corde, Nessa Tagliacorda, Maren la Cieca, Ivo Mezzaluce]
 segni_creati: []
-segni_letti: [moschettone_preso, patto_orsola, orsola_tradita, c11_patto_tenuto, lumite_rivelata, pagina_strappata, nome_scritto, traditore_risparmiato, traditore_ucciso, c17_traditore_sfuggito, bruno_salvo, bruno_abbandonato, ladro_liberato, coro_ascoltato, eclisse_compiuta, nome_aperto, campane_zitte, campane_riparate, c12_sonno, c12_coro_libero, c12_signora, c12_cuore, ivo_amico, indovinello_maren, tessa_liberata, tessa_finita, cordaio_frammento, cordaio_bruciato, c13_voce_venduta, c13_sottrazione, c14_corda_ladro, c15_cella_toccata, c15_chiave_nera, c15_tessa_sciolta, c16_penna_presa, c17_gettati_salutati, c17_capo_morto, disfatta_2, disfatta_3]
+segni_letti: [moschettone_preso, patto_orsola, orsola_tradita, c11_patto_tenuto, lumite_rivelata, pagina_strappata, nome_scritto, traditore_risparmiato, traditore_ucciso, c17_traditore_sfuggito, bruno_salvo, bruno_abbandonato, ladro_liberato, coro_ascoltato, bocca_compiuta, nome_aperto, campane_zitte, campane_riparate, c12_sonno, c12_coro_libero, c12_signora, c12_cuore, ivo_amico, indovinello_maren, tessa_liberata, tessa_finita, cordaio_frammento, cordaio_bruciato, c13_voce_venduta, c13_sottrazione, c14_corda_ladro, c15_cella_toccata, c15_chiave_nera, c15_tessa_sciolta, c16_penna_presa, c17_gettati_salutati, c17_capo_morto, disfatta_2, disfatta_3]
 stato: bozza
 ---
 # C18 Il Baratro
@@ -23,7 +23,7 @@ stato: bozza
 - **CHIUSURA**: c18_ultima, e da lì uno dei sette esiti del fondo (c18_fine_libera, c18_fine_domina, c18_fine_chiude, c18_fine_nutre, c18_fine_entra, c18_fine_vende, c18_fine_cade)
 
 ## Collegamenti
-- Viene da: [[C17 Il Kaiadas]] (`traditore_risparmiato`, `traditore_ucciso`, `c17_traditore_sfuggito`, `c17_gettati_salutati`, `c17_capo_morto`), [[C16 La Matricola]] (`pagina_strappata`, `nome_scritto`, `c16_penna_presa`), [[C15 L'Ergastolo]] (`c15_cella_toccata`, `c15_chiave_nera`, `c15_tessa_sciolta`), [[C14 Il Ribasso]] (`c14_corda_ladro`, `ladro_liberato`), [[C13 La Sordina]] (`c13_voce_venduta`, `c13_sottrazione`), [[C12 Il Coro]] (`coro_ascoltato`, `c12_*`), [[C11 Ciò che chiama]] (`orsola_tradita`), [[C10 Il Campanaro]] (`campane_zitte` / `campane_riparate`, `lumite_rivelata`), [[C09 Le campane]] (`bruno_salvo` / `bruno_abbandonato`), [[C08 Il Leviatano]] (`patto_orsola`), [[C06 La Madre delle Radici]] (`eclisse_compiuta`, `nome_aperto`, ivo_amico), [[C01 La corda tagliata]] (`moschettone_preso`).
+- Viene da: [[C17 Il Kaiadas]] (`traditore_risparmiato`, `traditore_ucciso`, `c17_traditore_sfuggito`, `c17_gettati_salutati`, `c17_capo_morto`), [[C16 La Matricola]] (`pagina_strappata`, `nome_scritto`, `c16_penna_presa`), [[C15 L'Ergastolo]] (`c15_cella_toccata`, `c15_chiave_nera`, `c15_tessa_sciolta`), [[C14 Il Ribasso]] (`c14_corda_ladro`, `ladro_liberato`), [[C13 La Sordina]] (`c13_voce_venduta`, `c13_sottrazione`), [[C12 Il Coro]] (`coro_ascoltato`, `c12_*`), [[C11 Ciò che chiama]] (`orsola_tradita`), [[C10 Il Campanaro]] (`campane_zitte` / `campane_riparate`, `lumite_rivelata`), [[C09 Le campane]] (`bruno_salvo` / `bruno_abbandonato`), [[C08 Il Leviatano]] (`patto_orsola`), [[C06 La Madre delle Radici]] (`bocca_compiuta`, `nome_aperto`, ivo_amico), [[C01 La corda tagliata]] (`moschettone_preso`).
 - Porta a: i ventisette [[Finali]], uno per ogni riga «Finale:».
 
 ## Versione A (completa)
@@ -464,7 +464,7 @@ Testo: Dare da mangiare alla Gola vuol dire dare ciò che il culto ha sempre chi
 
 SCELTE
 1. Date i nomi interi alla Gola → fine_campagna
-   Requisito: ?segno: nome_aperto, ?segno: eclisse_compiuta, !segno: traditore_ucciso, !segno: traditore_risparmiato, ?sorteggio: scheggia=culto
+   Requisito: ?segno: nome_aperto, ?segno: bocca_compiuta, !segno: traditore_ucciso, !segno: traditore_risparmiato, ?sorteggio: scheggia=culto
    Riuscita: il traditore vi aspetta con i Mondatori: la scheggia era sua. I nomi interi vengono dati alla Gola. Effetti: xp 150
    Finale: [[La scheggia piantata]]
 2. Date Orsola alla Gola → fine_campagna

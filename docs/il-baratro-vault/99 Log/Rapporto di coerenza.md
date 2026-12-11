@@ -3,7 +3,7 @@ tipo: rapporto
 ---
 # Rapporto di coerenza
 
-Generato da `verifica.py` il 2026-12-11 08:14.
+Generato da `verifica.py` il 2026-12-11 08:15.
 
 Note: 132 · capitoli: 18 · scene: 441 · segni in uso: 79 · finali: 27.
 
@@ -13,6 +13,7 @@ Note: 132 · capitoli: 18 · scene: 441 · segni in uso: 79 · finali: 27.
 
 | Segno | Creato in | Letto in |
 | --- | --- | --- |
+| `bocca_compiuta` | 04 Capitoli/C06 La Madre delle Radici.md, 04 Capitoli/C06 La Madre delle Radici.md (proprietà) | 04 Capitoli/C18 Il Baratro.md |
 | `bruno_abbandonato` | 04 Capitoli/C09 Le campane.md, 04 Capitoli/C09 Le campane.md (proprietà) | 04 Capitoli/C09 Le campane.md, 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C17 Il Kaiadas.md, 04 Capitoli/C18 Il Baratro.md |
 | `bruno_salvo` | 04 Capitoli/C09 Le campane.md, 04 Capitoli/C09 Le campane.md (proprietà) | 04 Capitoli/C09 Le campane.md, 04 Capitoli/C10 Il Campanaro.md, 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C13 La Sordina.md, 04 Capitoli/C14 Il Ribasso.md, 04 Capitoli/C17 Il Kaiadas.md, 04 Capitoli/C18 Il Baratro.md |
 | `c01_corda_detta` | 04 Capitoli/C01 La corda tagliata.md, 04 Capitoli/C01 La corda tagliata.md (proprietà) | 04 Capitoli/C02 Il Cordaio Impiccato.md |
@@ -77,7 +78,6 @@ Note: 132 · capitoli: 18 · scene: 441 · segni in uso: 79 · finali: 27.
 | `coro_ascoltato` | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C12 Il Coro.md (proprietà) | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C13 La Sordina.md, 04 Capitoli/C18 Il Baratro.md |
 | `disfatta_2` | — | 04 Capitoli/C18 Il Baratro.md |
 | `disfatta_3` | — | 04 Capitoli/C18 Il Baratro.md |
-| `eclisse_compiuta` | 04 Capitoli/C06 La Madre delle Radici.md, 04 Capitoli/C06 La Madre delle Radici.md (proprietà) | 04 Capitoli/C18 Il Baratro.md |
 | `indovinello_maren` | 04 Capitoli/C03 Gravità storta.md, 04 Capitoli/C03 Gravità storta.md (proprietà) | 04 Capitoli/C06 La Madre delle Radici.md, 04 Capitoli/C16 La Matricola.md, 04 Capitoli/C17 Il Kaiadas.md, 04 Capitoli/C18 Il Baratro.md |
 | `ivo_amico` | 04 Capitoli/C03 Gravità storta.md, 04 Capitoli/C03 Gravità storta.md (proprietà), 04 Capitoli/C04 Il Tessitore di Volti.md, 04 Capitoli/C04 Il Tessitore di Volti.md (proprietà), 04 Capitoli/C05 Il coro vuoto.md, 04 Capitoli/C05 Il coro vuoto.md (proprietà) | 04 Capitoli/C04 Il Tessitore di Volti.md, 04 Capitoli/C05 Il coro vuoto.md, 04 Capitoli/C06 La Madre delle Radici.md, 04 Capitoli/C17 Il Kaiadas.md, 04 Capitoli/C18 Il Baratro.md |
 | `ladro_liberato` | 04 Capitoli/C02 Il Cordaio Impiccato.md, 04 Capitoli/C02 Il Cordaio Impiccato.md (proprietà) | 04 Capitoli/C14 Il Ribasso.md, 04 Capitoli/C18 Il Baratro.md |

@@ -32,14 +32,14 @@ Il taglio è di dieci anni fa. Ma in C01 il moschettone è «tiepido», in C04 i
 
 ### 1.5 Duilio (A) (risolto) Nota: schiena rotta portata a gamba spezzata; restano aperte le domande sul quinto Grigio e sui numeri.
 - C03 `c03_caduta` scelta 2 (`c03_duilio_spezzato`): ha la schiena rotta, «non si rialza». C04 `c04_sali` lo mostra a terra. C05 `c05_ivo_incontro`: cammina avanti con Perpetua come esploratore e dice «Porto io». Fix: in C03 farlo ferito a una gamba, non alla schiena; o in C05 portarlo su una barella. (risolto)
-- C06: muore nel nido solo con la scelta 1 (`c06_perpetua_per_prima`); con le scelte 2 e 3 è liberato e poi muore nella strage dell'Eclisse. Va bene, ma i **destini** in Personaggi minori sono impossibili: (2) «porta un ferito fino alla zattera del Caìgo»; (3) «con nome_aperto fra voi, è l'unico a non spaventarsi». Nome Aperto nasce *dopo* l'Eclisse che li uccide tutti. Stesso problema per **Perpetua** (destino 2 «se ivo_amico accusa Ivo dopo l'Eclisse»: la scena `c06_strage_ivo` scelta 2 la uccide) e per **Ettore Rastro** (destino 3 «se sopravvive indica la strada del Caìgo»: `c06_notte_bocca` lo impicca sempre). Fix: riscrivere i destini a quello che il capitolo permette davvero, oppure far sopravvivere uno di loro all'Eclisse (la cosa migliore: vedi proposta 9). (risolto)
+- C06: muore nel nido solo con la scelta 1 (`c06_perpetua_per_prima`); con le scelte 2 e 3 è liberato e poi muore nella strage della Notte della Bocca. Va bene, ma i **destini** in Personaggi minori sono impossibili: (2) «porta un ferito fino alla zattera del Caìgo»; (3) «con nome_aperto fra voi, è l'unico a non spaventarsi». Nome Aperto nasce *dopo* la Notte della Bocca che li uccide tutti. Stesso problema per **Perpetua** (destino 2 «se ivo_amico accusa Ivo dopo la Notte della Bocca»: la scena `c06_strage_ivo` scelta 2 la uccide) e per **Ettore Rastro** (destino 3 «se sopravvive indica la strada del Caìgo»: `c06_notte_bocca` lo impicca sempre). Fix: riscrivere i destini a quello che il capitolo permette davvero, oppure far sopravvivere uno di loro alla Notte della Bocca (la cosa migliore: vedi proposta 9). (risolto)
 - C06 `c06_nido`: «ha già preso un altro Grigio» (una radice a forma di uomo). I Grigi in cordata sono Perpetua, Duilio, Tullio, Casimiro. Chi è il quinto?
 - C03 `c03_fuoco`, Ivo: «Quattro, siamo» è ambiguo (quattro con lui o senza?). C06 `c06_fuoco`: «sono sei» (con i morti di Ivo) non torna con quattro. (risolto)
 - C05: Tullio e Casimiro vanno «avanti verso il Caìgo» e quindi saltano i Broli, ma le lettere di Tullio («Caro Ivo») si trovano sul suo corpo ai Broli. La nota di Tullio dice «Strato Caìgo».
 
 ### 1.6 Orsola e Ivo (B)
 - C01 `c01_te`: Orsola dice «Ho già mandato qualcuno a precedervi». C03 e la nota di Ivo: Ivo viene «cinque giorni dietro di voi». Fix: «a seguirvi». (risolto)
-- Il motivo di Ivo nella nota (debito con Orsola, un posto nel seguito, morti restituiti) non è quello di `c06_eclisse_ivo` («Dodici anni a disegnare strade per altri… mappa intera col mio nome… registro cancellato»), che suona come il motivo di **Maren**. Fix: dare a Ivo parole sul debito; spostare il registro e la mappa a Maren.
+- Il motivo di Ivo nella nota (debito con Orsola, un posto nel seguito, morti restituiti) non è quello di `c06_bocca_ivo` («Dodici anni a disegnare strade per altri… mappa intera col mio nome… registro cancellato»), che suona come il motivo di **Maren**. Fix: dare a Ivo parole sul debito; spostare il registro e la mappa a Maren.
 - Nessa: la nota dice «non è tra i presenti al Consiglio», ma in `c01_nodo` e `c01_consiglio` c'è. Il suo «permesso di discesa di tre giorni» (`c02_nessa`) non spiega perché resta fino a C06. (risolto)
 
 ### 1.7 Numeri fissi con giocatori variabili (B)
@@ -59,14 +59,14 @@ C05: sedici tuniche, sedici nomi, un posto libero e un «diciassettesimo nome» 
 ### 1.10 Le mani di Maren e l'ala di Ivo (C)
 `c03_maren_mano` (mano schiacciata, «mano che le resta»), `c05_maren_ferita` (dita sinistre di cristallo) e `c05_veglia_maren` («la mano buona»): quale mano? L'ala di carta di Ivo (`c04_ivo_ali`) non è mai più citata fino alle ali di lumite in C17, e in C06 vola.
 
-### 1.11 L'Eclisse (B)
-- Nome Aperto «ripete i nomi pronunciati nell'Eclisse», ma in C07 le scene di lutto elencano solo i compagni morti e non i nomi dei due marchiati.
+### 1.11 La Notte della Bocca (B)
+- Nome Aperto «ripete i nomi pronunciati nella Notte della Bocca», ma in C07 le scene di lutto elencano solo i compagni morti e non i nomi dei due marchiati.
 - La battuta di Maren morente «La risposta apre una pagina bianca» (`c06_strage_nessa/ivo`) è fissa, anche se l'indovinello non è stato risolto, e mostra una conoscenza del C16. Fix: renderla condizionale o toglierla.
-- La nota dell'Eclisse dice «Il C06 non lo dice» (che il traditore pianta la scheggia), ma C06 mostra apertamente chi è il traditore.
+- La nota della Notte della Bocca dice «Il C06 non lo dice» (che il traditore pianta la scheggia), ma C06 mostra apertamente chi è il traditore.
 - Ettore parla del sacchetto di sale «tre sere fa» e di innestati «tre giorni»: chi? Mai risolto; e i compagni già in viaggio con voi non possono essere stati.
 
 ### 1.12 Il ritmo delle bacchette (C)
-«Tre colpi lenti e uno breve» (canto dei Mondatori, scricchiolio del Cordaio in `c02_voce`, dogana, baracche), «tre colpi, uno, tre» (`c05_veglia_maren`, nota Eclisse) e «uno, tre, uno» (gessetto). Se sono tre indizi diversi va detto; se è un solo codice va unificato.
+«Tre colpi lenti e uno breve» (canto dei Mondatori, scricchiolio del Cordaio in `c02_voce`, dogana, baracche), «tre colpi, uno, tre» (`c05_veglia_maren`, nota Notte della Bocca) e «uno, tre, uno» (gessetto). Se sono tre indizi diversi va detto; se è un solo codice va unificato.
 
 ### 1.13 Orsola e il rimedio in C08 (B)
 `c08_orsola`: le scelte 2 e 3 promettono «Rimedio per tutti e due», ma portano a `continua`, non a `c08_rimedio`, che dice che basta per uno («Per l'altro, dopo il Leviatano»). La promessa non è mantenuta in C08, e le scelte 2-3 sono migliori della 1 senza costo. Fix: far passare tutte e tre per `c08_rimedio`, o scrivere cosa succede «dopo il Leviatano».
@@ -113,7 +113,7 @@ Mancano in Personaggi minori (39 schede, nessuna dei due); C01 «Da collegare» 
 ## 2. Rivelazioni
 
 ### 2.1 Lumite fatta di nomi (B)
-La catena è ripetuta, non cresce. C07 (dite i nomi dei morti, nasce un granello chiaro) → C08 `c08_uova` scelta 3 e `c08_liquido` (volti nel liquido, nome pronunciato = granello) → C09 nicchie (stessa luce delle lampade di Orlo) → C10 `c10_verita` (i vasetti dicono i loro nomi: prova) → C16 `c16_verita` (Orlo brucia 64 nomi a notte, 12.044 lampade). Quattro scene mostrano lo stesso meccanismo; solo C16 aggiunge un fatto nuovo (Orlo sa e lo fa). Il Canone chiede «indizi C1-6». Fino a C06 gli indizi sulla lumite sono deboli: cartellini di baracche e dogana (C01, C03) e la tavoletta di Cerafredda (C01). Fix: spostare un indizio forte prima dell'Eclisse (per esempio in C04 il Tessitore usa nomi per fare i volti) e togliere la ripetizione in C08.
+La catena è ripetuta, non cresce. C07 (dite i nomi dei morti, nasce un granello chiaro) → C08 `c08_uova` scelta 3 e `c08_liquido` (volti nel liquido, nome pronunciato = granello) → C09 nicchie (stessa luce delle lampade di Orlo) → C10 `c10_verita` (i vasetti dicono i loro nomi: prova) → C16 `c16_verita` (Orlo brucia 64 nomi a notte, 12.044 lampade). Quattro scene mostrano lo stesso meccanismo; solo C16 aggiunge un fatto nuovo (Orlo sa e lo fa). Il Canone chiede «indizi C1-6». Fino a C06 gli indizi sulla lumite sono deboli: cartellini di baracche e dogana (C01, C03) e la tavoletta di Cerafredda (C01). Fix: spostare un indizio forte prima della Notte della Bocca (per esempio in C04 il Tessitore usa nomi per fare i volti) e togliere la ripetizione in C08.
 
 ### 2.2 `lumite_rivelata` è sempre vero dopo C10 (A) (risolto)
 Le tre scelte di `c10_verita` mettono tutte il segno. Quindi `?segno: lumite_rivelata` in C11, C12, C14, C16, C17 e in molti finali non è un vero requisito. In pratica nessuno ha mai `!lumite_rivelata`. Fix: far dipendere il segno da una scelta (chi rifiuta di guardare non lo ha) o toglierlo dai requisiti.
@@ -124,10 +124,10 @@ C01-C04: gli indizi sono giusti, uguali per tutti e tre e senza sorteggio:
 - Maren: il ritmo di unghie, il cerchio a tre linee coperto, non chiede i nomi, «già passata di qui, al contrario», il varco mai percorso.
 - Ivo: due dita alle labbra e sale nella piuma, «quello della scheggia», ripete i nomi, «Ho già mandato qualcuno», lettere «Caro Ivo».
 
-Ma **C05** `c05_veglia_nessa/maren/ivo` hanno `?sorteggio: traditore=...`: esce solo la veglia del vero traditore. Il tavolo capisce chi è e il Canone («sospetto C9, prova C10») salta. Le false piste della nota Eclisse (Papà nel sonno di Nessa, codice della cartografa, piuma e cappello) non sono mai messe in scena per gli innocenti. Inoltre Maren ha una frase esplicita del Tessitore sul suo passato e Nessa una su «per averlo intero»: forza diversa tra i tre. Fix: in C05 giocare **tutte e tre** le veglie in ogni partita, con due elementi innocenti e uno colpevole indistinguibili per forma (stesso numero di battute, stesso tipo di gesto). Il traditore si rivela da C06.
+Ma **C05** `c05_veglia_nessa/maren/ivo` hanno `?sorteggio: traditore=...`: esce solo la veglia del vero traditore. Il tavolo capisce chi è e il Canone («sospetto C9, prova C10») salta. Le false piste della nota Notte della Bocca (Papà nel sonno di Nessa, codice della cartografa, piuma e cappello) non sono mai messe in scena per gli innocenti. Inoltre Maren ha una frase esplicita del Tessitore sul suo passato e Nessa una su «per averlo intero»: forza diversa tra i tre. Fix: in C05 giocare **tutte e tre** le veglie in ogni partita, con due elementi innocenti e uno colpevole indistinguibili per forma (stesso numero di battute, stesso tipo di gesto). Il traditore si rivela da C06.
 
 ### 2.4 Ma il C06 lo rivela comunque (B)
-In C06 il traditore è mostrato apertamente e in C07 si sente la voce del Nome Aperto. Quindi l'equità conta solo C01-C05. Se l'idea del Canone è che il tavolo sospetti fino a C09, l'Eclisse dovrebbe nascondere chi ha parlato. Va deciso (domanda D1).
+In C06 il traditore è mostrato apertamente e in C07 si sente la voce del Nome Aperto. Quindi l'equità conta solo C01-C05. Se l'idea del Canone è che il tavolo sospetti fino a C09, la Notte della Bocca dovrebbe nascondere chi ha parlato. Va deciso (domanda D1).
 
 ### 2.5 La scheggia (B)
 `scheggia` (morti, consiglio, culto): C01 non dà nessun indizio che distingua i tre. La frase di Orsola «trovate chi vi chiama» ha senso solo se `consiglio` è una bugia. Il C11 rivela il sorteggio ma in `c11_scheggia_culto` il testo è impossibile (vedi 1.16). Il senso dei tre sorteggi per il lettore non è mai riassunto in C16: chi ha chiamato che cosa?
@@ -146,8 +146,8 @@ La nota di Bruno dice che l'Appello tirava la corda (C01 mostra il taglio dal ba
 
 ## 3. Punti deboli e noiosi
 
-1. **Scelte finte, C05 `c05_fine`**: tutte le opzioni portano allo stesso punto con xp diversi. L'Eclisse è inevitabile anche se avvertita (novizio, lavagna, `c05_indizi_culto`): è giusto come momento sacro, ma dare agli avvisi un effetto (per esempio il giocatore che si prepara perde meno vita).
-2. **C06 `c06_notte_bocca`**: le quattro scelte portano alla stessa scena del capo; `c06_capo_*` portano a `c06_eclisse_nessa` per convenzione, con testo identico per tre capi e tre scelte. Le coppie gemelle `c06_strage_*` e `c07_lutto_*` sono quasi uguali tra loro (il testo copiato).
+1. **Scelte finte, C05 `c05_fine`**: tutte le opzioni portano allo stesso punto con xp diversi. La Notte della Bocca è inevitabile anche se avvertita (novizio, lavagna, `c05_indizi_culto`): è giusto come momento sacro, ma dare agli avvisi un effetto (per esempio il giocatore che si prepara perde meno vita).
+2. **C06 `c06_notte_bocca`**: le quattro scelte portano alla stessa scena del capo; `c06_capo_*` portano a `c06_bocca_nessa` per convenzione, con testo identico per tre capi e tre scelte. Le coppie gemelle `c06_strage_*` e `c07_lutto_*` sono quasi uguali tra loro (il testo copiato).
 3. **C08**: `c08_orsola` scelte 2-3 dominano la 1 senza costo (le conseguenze del patto vengono solo da C11); `c08_tregua` e `c08_leviatano`: tutte le scelte vanno alla stessa scena e cambiano solo xp.
 4. **C09**: ogni scelta di `c09_scelta` crea `bruno_salvo` anche in caso di fallimento; `c09_piazza`, `c09_nicchie`, `c09_bruno` hanno scelte con solo xp.
 5. **C11 `c11_presa`**: nessun segno.
@@ -189,7 +189,7 @@ La nota di Bruno dice che l'Appello tirava la corda (C01 mostra il taglio dal ba
 3. **Marchiati contro non marchiati** esiste solo in C07-C08. In C09-C18 i marchiati non hanno più un vantaggio né uno svantaggio distinti, a parte c18_leggio scelta 3 (`nome_aperto`).
 4. **`c08_rimedio`** è l'unico caso in cui i due marchiati devono accordarsi; e Orsola lo risolve.
 5. **Il dilemma di C17** sceglie il prigioniero a caso, ma i giocatori non possono rifiutarsi di votare chi: manca la discussione fra loro.
-6. **Nessa, Maren, Ivo prima dell'Eclisse** si oppongono solo a parole. Un esempio: C05 `c05_anfiteatro` mette Maren contro Nessa, ma senza costo per il giocatore che sceglie.
+6. **Nessa, Maren, Ivo prima della Notte della Bocca** si oppongono solo a parole. Un esempio: C05 `c05_anfiteatro` mette Maren contro Nessa, ma senza costo per il giocatore che sceglie.
 7. **C18**: la scelta finale è «discutete davvero», ma nessuna opzione differenzia chi propone da chi paga. Il costo di «entra» ricade sempre sul PNG (Bruno, Nessa, Maren) o su «uno di voi» senza regola per scegliere.
 
 **Totale sezione 4: 7 problemi.**
@@ -200,7 +200,7 @@ La nota di Bruno dice che l'Appello tirava la corda (C01 mostra il taglio dal ba
 
 1. **C05, tre veglie per tutti** (`c05_veglia_nessa/maren/ivo`): giocarle ogni partita, due false e una vera, con la stessa forma. Dà il vero gioco di indagine.
 2. **C04 `c04_banco`**: il Tessitore chiede ai giocatori di votare, a voce, chi ha detto un nome che non doveva. Un piccolo processo di squadra con indizio.
-3. **C06 `c06_notte_bocca`**: prima dell'Eclisse, ogni giocatore sceglie in segreto (foglietto) chi tenere d'occhio. Il master legge la scelta dopo l'Eclisse e chi aveva scelto bene ha un vantaggio.
+3. **C06 `c06_notte_bocca`**: prima della Notte della Bocca, ogni giocatore sceglie in segreto (foglietto) chi tenere d'occhio. Il master legge la scelta dopo la Notte della Bocca e chi aveva scelto bene ha un vantaggio.
 4. **C08 `c08_orsola`**: far passare tutte e tre le scelte per `c08_rimedio`, con regola chiara: il rimedio basta per uno, i due marchiati lo giocano a sorte o ne discutono. È l'occasione di un vero litigio.
 5. **C09 `c09_confessione`**: due versioni della confessione di Bruno (cambia in base a `c01_corda_netta`), così chi ha letto bene gli indizi di C01 sente che contavano.
 6. **C10 `c10_verita`**: il segno `lumite_rivelata` solo per chi guarda i vasetti; chi chiude gli occhi non lo ha e certi finali cambiano. Rende i finali meno automatici.
@@ -243,11 +243,11 @@ La nota di Bruno dice che l'Appello tirava la corda (C01 mostra il taglio dal ba
 - D: Il ladro è «unico testimone vivo» del taglio? | Sì, unico da sotto | Si cambia in «uno dei testimoni» | consigliata: 1 | categoria: Il ladro di corde
 - D: Come nasce «Tommaso Greve» in C14? | Si aggiunge una lista di dieci nomi nella nota del ladro | Si toglie il nome e si dice «uno dei suoi morti» | Si usa un nome fra quelli del Coro dei sedici in C05 | consigliata: 3 | categoria: C14
 - D: Quanto dura la schiena di Duilio? | Ferita alla gamba, cammina in C05 | Schiena rotta, lo portano in barella | Resta com'è e C05 lo toglie | consigliata: 1 | categoria: C03
-- D: Chi sopravvive all'Eclisse? | Nessun PNG (si riscrivono i destini di Duilio, Perpetua, Ettore) | Duilio o Perpetua fino a C09 | Uno a scelta con un segno | consigliata: 2 | categoria: C06
+- D: Chi sopravvive alla Notte della Bocca? | Nessun PNG (si riscrivono i destini di Duilio, Perpetua, Ettore) | Duilio o Perpetua fino a C09 | Uno a scelta con un segno | consigliata: 2 | categoria: C06
 - D: Chi è l'altro Grigio preso dalla Madre in C06? | Un quinto Grigio mai nominato, nella scheda | Si toglie la frase | consigliata: 2 | categoria: C06
-- D: Ivo ha il motivo del debito o del registro cancellato? | Debito di Orsola (si riscrive `c06_eclisse_ivo`) | Registro e mappa, e il debito va a Maren | consigliata: 1 | categoria: Motivo del traditore
+- D: Ivo ha il motivo del debito o del registro cancellato? | Debito di Orsola (si riscrive `c06_bocca_ivo`) | Registro e mappa, e il debito va a Maren | consigliata: 1 | categoria: Motivo del traditore
 - D: Le veglie di C05 si giocano per tutti e tre i candidati? | Sì, tutte ogni partita | Solo la vera e una falsa | No, come ora | consigliata: 1 | categoria: C05
-- D: Dopo l'Eclisse il tavolo sa chi è il traditore? | Sì, lo sa subito | Lo sa dopo C09 | Lo sa solo dopo C16 | consigliata: 2 | categoria: C06-C09
+- D: Dopo la Notte della Bocca il tavolo sa chi è il traditore? | Sì, lo sa subito | Lo sa dopo C09 | Lo sa solo dopo C16 | consigliata: 2 | categoria: C06-C09
 - D: La battuta di Maren «La risposta apre una pagina bianca» in C06 resta? | Sì ma solo se l'indovinello è risolto | Si toglie | Resta com'è | consigliata: 1 | categoria: C06
 - D: Che cosa significa «Fondo»? | Il fondo delle Discenderie, dove nasce la lumite | Il Fondaco | Il Baratro | consigliata: 1 | categoria: Terminologia
 - D: Il patto con Orsola in C08 e la rottura in C11 convivono? | La rottura toglie `patto_orsola` | I finali usano `orsola_tradita` per escludere | Si crea un segno `patto_rifiutato` per il rifiuto di C08 | consigliata: 1 | categoria: C08-C11

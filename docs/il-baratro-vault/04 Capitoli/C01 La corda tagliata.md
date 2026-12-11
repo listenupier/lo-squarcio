@@ -499,6 +499,6 @@ Stessa tappa, in un'altra stagione del Taglio: la giornata di festa del culto, c
 - I segni `c01_ghita_salva`, `c01_ragazzo_salvo`, `c01_fila_intera`, `c01_fila_muta`, `c01_corda_detta`, `c01_corda_taciuta` sono letti in C02 (taverna e Nessa). `c01_te_bevuto` è letto in C03 (Maren).
 - Le tre scene `c01_culto_cerafredda`, `c01_culto_livia`, `c01_culto_gaudenzio` sono alternative: il motore deve aprire quella la cui Condizione `capo_culto` è vera (c01_taglio punta alla prima per convenzione).
 - Personaggi minori nuovi da aggiungere a `02 Personaggi/Personaggi minori.md`: Ghita (condannata di mezza età, parlò in piazza contro il Consiglio), Nino (ragazzo di sedici anni, condannato per un sacco di noci; nome scelto per non collidere con Tobia Potatore).
-- Il gesto dei Mondatori (due dita alle labbra a ogni battuta lenta, ritmo di tre lente e una breve) è un indizio per l'[[L'Eclisse]]: lo riprendono Maren (C03, batte il ritmo) e Ivo (C03, tic di due dita alle labbra).
+- Il gesto dei Mondatori (due dita alle labbra a ogni battuta lenta, ritmo di tre lente e una breve) è un indizio per la [[La Notte della Bocca]]: lo riprendono Maren (C03, batte il ritmo) e Ivo (C03, tic di due dita alle labbra).
 - Indizio per Nessa: la mano in tasca e il suono di vetro (c01_nodo).
 - Nota sul canone: Cerafredda raccoglie nomi su una tavoletta (indizio sulla lumite), Livia usa il sale per «tenere il nome in bocca»: coerente con §1 del Canone, mai spiegato.

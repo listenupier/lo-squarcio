@@ -23,7 +23,7 @@ Tutti i finali di *Il Baratro*: una nota ciascuno in questa cartella, con tre sc
 | [[Il Coro al guinzaglio]] | `coro_ascoltato`, `campane_riparate`, `lumite_rivelata`, `traditore_risparmiato` | `c11_patto_tenuto`, `campane_zitte` | — | vittoria che è sconfitta | domina | risparmiato | tutti |
 | [[La Signora del Fondo]] | `c12_signora`, `patto_orsola`, `traditore_risparmiato` | `orsola_tradita` | — | vittoria che è sconfitta | vende | risparmiato | tutti |
 | [[Il debito saldato]] | `patto_orsola`, `disfatta_2` | `orsola_tradita` | `scheggia=consiglio` | tragico | vende | vincitore | uno solo |
-| [[La scheggia piantata]] | `nome_aperto`, `eclisse_compiuta` | `traditore_ucciso`, `traditore_risparmiato` | `scheggia=culto` | tragico | nutre | vincitore | metà |
+| [[La scheggia piantata]] | `nome_aperto`, `bocca_compiuta` | `traditore_ucciso`, `traditore_risparmiato` | `scheggia=culto` | tragico | nutre | vincitore | metà |
 | [[La Gola sazia]] | `orsola_tradita`, `lumite_rivelata`, `coro_ascoltato`, `traditore_risparmiato` | `campane_riparate` | — | ambiguo | nutre | risparmiato | quasi tutti |
 | [[Il cuore]] | `c12_cuore`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato` | `c11_patto_tenuto` | — | amaro | entra | risparmiato | quasi tutti |
 | [[Il posto di Bruno]] | `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato` | `bruno_abbandonato`, `c11_patto_tenuto`, `coro_ascoltato` | `traditore=nessa` | tragico | entra | risparmiato | tutti, tranne Bruno |
@@ -57,12 +57,12 @@ Ogni finale è un punto in uno spazio a tre assi. I segni lunghi e i sorteggi st
 
 ### Asse 2: la sorte del traditore
 
-Il traditore è uno solo, tra [[Nessa Tagliacorda]], [[Maren la Cieca]] e [[Ivo Mezzaluce]] (sorteggio `traditore`). Gli altri due muoiono nell'Eclisse, quindi nei finali i compagni non giocanti vivi sono solo il traditore (se lo avete lasciato in vita), [[Bruno Tagliacorda]] (con `bruno_salvo`), [[Tessa]] (con `tessa_liberata`) e [[Orsola Fumo]]. I segni che dicono cosa è accaduto al traditore sono due, e sono quelli del C17.
+Il traditore è uno solo, tra [[Nessa Tagliacorda]], [[Maren la Cieca]] e [[Ivo Mezzaluce]] (sorteggio `traditore`). Gli altri due muoiono nella Notte della Bocca, quindi nei finali i compagni non giocanti vivi sono solo il traditore (se lo avete lasciato in vita), [[Bruno Tagliacorda]] (con `bruno_salvo`), [[Tessa]] (con `tessa_liberata`) e [[Orsola Fumo]]. I segni che dicono cosa è accaduto al traditore sono due, e sono quelli del C17.
 
 - **Ucciso.** Segno `traditore_ucciso`. Nessun epilogo per lui o lei, e un nome in più sul libro.
 - **Risparmiato.** Segno `traditore_risparmiato`. È al fondo con voi. Sopravvive, e nell'epilogo porta il peso di ciò che ha fatto.
 - **Salvato.** Segno `traditore_risparmiato` più un legame: `ivo_amico` per Ivo ([[La candela]]), `bruno_salvo` e `moschettone_preso` per Nessa ([[Le corde sciolte]]), `tessa_liberata` per chiunque sia ([[Le facce rimesse]]). Risparmiato è lasciar vivere, salvato è tirare fuori.
-- **Vincitore.** Né `traditore_ucciso` né `traditore_risparmiato`: il traditore non è stato fermato nel C17 e arriva al fondo prima di voi, o con voi alle spalle. Ottiene ciò che aveva chiesto alla [[Santa Gola]] la notte dell'Eclisse. Vedi «Da collegare».
+- **Vincitore.** Né `traditore_ucciso` né `traditore_risparmiato`: il traditore non è stato fermato nel C17 e arriva al fondo prima di voi, o con voi alle spalle. Ottiene ciò che aveva chiesto alla [[Santa Gola]] la notte della Notte della Bocca. Vedi «Da collegare».
 
 ### Asse 3: quanti restano interi
 

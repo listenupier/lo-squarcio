@@ -7,7 +7,7 @@ Database della sceneggiatura. Come si usa: [[Come funziona questo vault]].
 
 ## Canone
 - [[Canone]] — le regole fisse e i segreti
-- [[L'Eclisse]] — il tradimento alla fine del primo movimento
+- [[La Notte della Bocca]] — il tradimento alla fine del primo movimento
 - [[Varietà e sorteggi]] — cosa cambia da una partita all'altra
 - [[Tono e divieti]] · [[Formato delle scene]]
 

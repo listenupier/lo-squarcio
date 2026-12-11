@@ -13,13 +13,13 @@ stato: bozza
 ---
 # C17 Il Kaiadas
 
-**Sinossi.** Il pozzo dove si gettavano i condannati, prima che Orlo esistesse. Si scende con le ossa di chi è caduto prima. Sul fondo vivono i Gettati: braccia troppo lunghe per cadere, pelle liscia come cera. Sono i discendenti di quelli che sono sopravvissuti alla caduta. Il frammento del Cordaio parla con la voce di [[Bruno Tagliacorda]], o il suo nome manca. Poi il culto scende, e con il culto il traditore dell'Eclisse, più forte: qui si decide se vive o muore.
+**Sinossi.** Il pozzo dove si gettavano i condannati, prima che Orlo esistesse. Si scende con le ossa di chi è caduto prima. Sul fondo vivono i Gettati: braccia troppo lunghe per cadere, pelle liscia come cera. Sono i discendenti di quelli che sono sopravvissuti alla caduta. Il frammento del Cordaio parla con la voce di [[Bruno Tagliacorda]], o il suo nome manca. Poi il culto scende, e con il culto il traditore della Notte della Bocca, più forte: qui si decide se vive o muore.
 
 ## Struttura
 - **APERTURA**: c17_orlo
 - **CHIAVE 1**: c17_ossario (dopo la 2ª stanza)
 - **CHIAVE 2**: c17_arrivo (dopo la 4ª stanza)
-- **BOSS**: il traditore dell'[[L'Eclisse|Eclisse]] ([[Nessa Tagliacorda]], [[Maren la Cieca]] o [[Ivo Mezzaluce]], secondo il sorteggio `traditore`), in forma di dilemma più che di duello (scena c17_dilemma)
+- **BOSS**: il traditore della [[La Notte della Bocca|Notte della Bocca]] ([[Nessa Tagliacorda]], [[Maren la Cieca]] o [[Ivo Mezzaluce]], secondo il sorteggio `traditore`), in forma di dilemma più che di duello (scena c17_dilemma)
 - **CHIUSURA**: c17_fondo
 
 ## Collegamenti
@@ -196,7 +196,7 @@ REGIA
 - Fate cadere sale vero sul tavolo, a manciate, uno ogni dieci secondi. Se non c'è sale, zucchero, e nessuno lo mangia.
 
 LOG
-- Scoperto: il culto è sceso dopo di voi; il traditore dell'Eclisse è tra loro.
+- Scoperto: il culto è sceso dopo di voi; il traditore della Notte della Bocca è tra loro.
 - Personaggi: nessuno (il traditore compare nelle scene seguenti).
 - Segni: ?sorteggio traditore.
 - Aperto: chi sta al centro.

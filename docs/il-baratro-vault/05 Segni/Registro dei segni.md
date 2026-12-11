@@ -12,10 +12,10 @@ I segni lunghi del Canone: nascono presto e pesano tardi. I segni di un solo cap
 | `cordaio_bruciato` | c02 | c17 | Avete bruciato il Cordaio: nel Kaiadas il suo nome manca, e qualcuno lo cerca. |
 | `ladro_liberato` | c02 | c14, c18 | Avete liberato il ladro di corde dalla gabbia: è lui a mandarvi il messaggio nel Ribasso. |
 | `indovinello_maren` | c03 | c16 | Avete risolto l'indovinello di Maren: la risposta apre la pagina bianca della Matricola. |
-| `ivo_amico` | c03–c05 | c06, c17 | Ivo si fida di voi (rapporto ≥ 2). Cambia l'Eclisse e il suo ritorno. |
+| `ivo_amico` | c03–c05 | c06, c17 | Ivo si fida di voi (rapporto ≥ 2). Cambia la Notte della Bocca e il suo ritorno. |
 | `tessa_liberata` | c04 | c15 | Avete liberato Tessa: la ritrovate viva nell'Ergastolo. |
 | `tessa_finita` | c04 | c15 | Avete posto fine a Tessa: nell'Ergastolo una cella porta il suo nome. |
-| `eclisse_compiuta` | c06 | c07–c18 | L'Eclisse è avvenuta (sempre). |
+| `bocca_compiuta` | c06 | c07–c18 | La Notte della Bocca è avvenuta (sempre). |
 | `nome_aperto` | c06 | c07–c18 | Almeno due della compagnia portano il marchio. |
 | `patto_orsola` | c08 | c11, c12, c14, c18 | Avete accettato il patto di Orsola in C08. Non si toglie: chi lo rompe in C11 ha anche `orsola_tradita`. |
 | `orsola_tradita` | c08–c11 | c12, c14, c18 | Avete rifiutato Orsola in C08 o rotto il patto in C11. |

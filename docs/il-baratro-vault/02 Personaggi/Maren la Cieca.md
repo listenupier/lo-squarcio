@@ -1,9 +1,9 @@
 ---
 tipo: personaggio
-ruolo: Cartografa cieca; custode dell'indovinello; candidata al tradimento dell'Eclisse
+ruolo: Cartografa cieca; custode dell'indovinello; candidata al tradimento della Notte della Bocca
 fazione: indipendente
 prima_apparizione: c03
-destini: [massacrata_nell_Eclisse, traditrice_risparmiata, traditrice_uccisa]
+destini: [massacrata_nella_Notte_della_Bocca, traditrice_risparmiata, traditrice_uccisa]
 ---
 # Maren la Cieca
 
@@ -21,11 +21,11 @@ Ama i luoghi più delle persone che li attraversano. Mette i vostri nomi sulla m
 ## Arco
 - **C03.** Vi riceve nella torre. Vi fa un indovinello: *«Nasce con te e lo usano gli altri. Si consuma quando lo usi tu. Chi lo perde non sa di averlo perso. Cos'è?»* La risposta è **il nome**. Se la trovate, `indovinello_maren` apre la pagina bianca della Matricola nel [[C16 La Matricola]]. Alla fine del capitolo decide di seguirvi.
 - **C04–C05.** Cammina con la mano sulla corda, conta i passi a voce bassa e non sbaglia mai. Sostiene che i luoghi la «riconoscono».
-- **C06.** L'Eclisse. Se non è la traditrice, muore con gli altri compagni non giocanti. Se è lei, sopravvive. La pagina strappata del suo diario («Giorno 31… Mi riconosce») la trovate tra C04 e C06 e dice più di quanto lei avrebbe voluto.
+- **C06.** La Notte della Bocca. Se non è la traditrice, muore con gli altri compagni non giocanti. Se è lei, sopravvive. La pagina strappata del suo diario («Giorno 31… Mi riconosce») la trovate tra C04 e C06 e dice più di quanto lei avrebbe voluto.
 - **C09–C16.** Se è viva, è traditrice e non è con voi. Se è morta, le sue mappe sono rimaste in tasca ai giocatori e guidano il resto del viaggio.
 - **C16.** Con `indovinello_maren` la pagina bianca si apre. Il segno vale anche se Maren è morta: la risposta è una parola, non una persona.
 - **C17.** Solo se traditrice: torna, con una mappa dell'ultimo strato. Vedi [[Registro dei segni]] per `traditore_risparmiato` e `traditore_ucciso`.
-- **Rami.** Massacrata nell'Eclisse (due su tre) · traditrice risparmiata · traditrice uccisa.
+- **Rami.** Massacrata nella Notte della Bocca (due su tre) · traditrice risparmiata · traditrice uccisa.
 
 ## Voce
 Registro asciutto, tecnico, ironico a mezza bocca. Misura tutto: «a tre passi», «un quarto di corda». Pone le domande come fosse una verifica. Non dà un'informazione se non l'ha scambiata.
@@ -49,7 +49,7 @@ Alta, magra, una benda di tela cerata sulle orbite, dita macchiate d'inchiostro 
 - **C05.** Di notte bisbiglia con una mano sul muro: tre colpi, uno, tre.
 - **Falsa pista se innocente:** i colpi sono un codice da cartografa, il suo modo di misurare la profondità. La pista col simbolo è un vecchio tracciato dismesso.
 
-**Nell'Eclisse.** Legge i nomi dalla sua mappa a voce alta, uno per uno, a tono piatto, come si leggono i toponimi. Quando arriva ai giocatori si ferma e li legge con più calma. Non ha mai urlato in vita sua: non comincia ora.
+**Nella Notte della Bocca.** Legge i nomi dalla sua mappa a voce alta, uno per uno, a tono piatto, come si leggono i toponimi. Quando arriva ai giocatori si ferma e li legge con più calma. Non ha mai urlato in vita sua: non comincia ora.
 
 **Nel C17.** Torna con una benda nuova e due occhi di lumite incastonati, bianchi, che vedono. Conduce lei la Santa Gola sulla strada giusta, perché sa dove la mappa finisce. Se avete `indovinello_maren`, sa che sapete la risposta, e la teme.
 

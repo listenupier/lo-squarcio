@@ -371,7 +371,7 @@ Stessa tappa, con un Tessitore più mercante e meno macellaio.
 - `c04_volto_bruno`: letto in c04_soglia. In [[C09 Le campane]] Bruno ha mezza faccia di lumite: il volto strappato (la metà destra) può esservi reso, se il revisore vuole aggancio (nel brief del capitolo C09 compare l'opzione «rendetegli il volto»).
 - Il Tessitore muore sempre qui (nota del personaggio). Il suo volto sfaldato resta sul pavimento.
 - Duilio, Perpetua, Tullio e Casimiro compaiono come grigi in c04_sali; il destino di Duilio (nota: muore nel nido, C06) non è toccato qui.
-- Indizi per l'[[L'Eclisse]]:
+- Indizi per la [[La Notte della Bocca]]:
   - Nessa: chiede ai compagni di dire i nomi a voce alta «per l'ordine di marcia» (c04_banco); chiede al Tessitore il prezzo di «averlo intero» (c04_volti); il canto dei Mondatori che conosce (c04_soglia).
   - Maren: indica un varco che «non ha mai percorso» (c04_fili); il Tessitore dice che è già passata di qui «al contrario» (c04_volti); non si stacca dallo scaffale degli occhi (c04_teste); sa cosa ci si aspetta da lei, «non è una frase mia» (c04_soglia).
   - Ivo: ripete i nomi nei posti sbagliati e ride in ritardo (c04_banco); chiede se una faccia si può rimettere a un morto (c04_volti); il tic delle dita alle labbra (c04_soglia).

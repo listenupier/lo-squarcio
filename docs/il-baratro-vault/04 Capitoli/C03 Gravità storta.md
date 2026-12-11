@@ -28,7 +28,7 @@ Scene di raccordo e di bivio: c03_archivio, c03_ivo_mappe, c03_sala_pesi (prova 
 - Viene da: [[C02 Il Cordaio Impiccato]] e [[C01 La corda tagliata]]. Legge `c01_te_bevuto` (Orsola), `moschettone_preso`, `cordaio_frammento` e `cordaio_bruciato`: Maren annusa ciò che portate addosso.
 - Porta a: `indovinello_maren` (C16: la risposta apre la pagina bianca della Matricola); `ivo_amico` (C06 e C17); `c03_maren_mano` e `c03_duilio_spezzato` (letti in [[C04 Il Tessitore di Volti]]).
 - Primo indizio sulla lumite (§1 del Canone): la tavola dei dazi e i cartellini dei barili in c03_dogana. Mai spiegato.
-- Da qui Maren e Ivo viaggiano con voi, insieme a [[Nessa Tagliacorda]], fino all'Eclisse (C06).
+- Da qui Maren e Ivo viaggiano con voi, insieme a [[Nessa Tagliacorda]], fino alla Notte della Bocca (C06).
 
 ## Versione A (completa)
 
@@ -305,8 +305,8 @@ Stessa tappa, con un Fondaco abitato: un mercato di notte nell'archivio.
 - `indovinello_maren`: letto in C16 (la risposta, «un nome», apre la pagina bianca della Matricola).
 - `ivo_amico`: letto in C06 e C17. Può nascere anche in C04 o C05; qui nasce se si condividono le mappe e poi si divide il pane al fuoco.
 - `c03_maren_mano` e `c03_duilio_spezzato`: letti in [[C04 Il Tessitore di Volti]] (c04_sali).
-- I quattro grigi sono quelli della nota di Ivo: Perpetua Bigio, Duilio il Mulo, Tullio Spago, Casimiro Due Bocche. Duilio è ferito in c03_caduta solo se si sceglie Maren, ma non muore (la nota lo vuole morto nel nido, C06). Tullio e Casimiro compaiono morti/vivi in C07: il revisore decida come arrivano lì dopo l'Eclisse (nota: se la Cordata non c'è più alla fine di C06, restano fuori scena).
-- Indizi per l'[[L'Eclisse]] (i tre possibili traditori):
+- I quattro grigi sono quelli della nota di Ivo: Perpetua Bigio, Duilio il Mulo, Tullio Spago, Casimiro Due Bocche. Duilio è ferito in c03_caduta solo se si sceglie Maren, ma non muore (la nota lo vuole morto nel nido, C06). Tullio e Casimiro compaiono morti/vivi in C07: il revisore decida come arrivano lì dopo la Notte della Bocca (nota: se la Cordata non c'è più alla fine di C06, restano fuori scena).
+- Indizi per la [[La Notte della Bocca]] (i tre possibili traditori):
   - Maren: batte con l'unghia il ritmo del canto del culto (tre lente e una breve); copre un segno del culto sulla mappa; non chiede i nomi; sa del tè di Orsola; copre con la mano il segno del cerchio a tre linee; non chiede i nomi perché li conosce già (c03_archivio, c03_fuoco).
   - Ivo: sa chi siete prima che vi presentiate («quello della scheggia»), tic di due dita alle labbra, grano di sale sul cappello, nome cancellato sulla mappa, «i soldi di Orsola» (c03_ivo, c03_ivo_mappe).
   - Nessa: presente in scena senza battute rilevanti in C03; i suoi indizi sono in C01, C02 e C04.

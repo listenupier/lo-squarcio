@@ -27,7 +27,7 @@ Predica la fame e non ce l'ha. Vive dei sensi altrui: quando un condannato grida
 
 ## Arco
 - **C01.** Benedice il Taglio in piazza, come ogni settimana. La folla gli porta noci; lui ne accetta una sola e la lascia cadere.
-- **C06.** Presiede la Notte della Bocca. Il [[L'Eclisse|traditore]] ripete i nomi davanti a lui.
+- **C06.** Presiede la Notte della Bocca. Il [[La Notte della Bocca|traditore]] ripete i nomi davanti a lui.
 - **C17.** Scende nel Kaiadas con un corteo di fedeli ormai ridotto. Qui si decide.
 - **Come muore o vince.** Muore nel C17 se la sua fame ritorna di colpo, per effetto del Kaiadas o di un nome: si getta su un corpo e si fa uccidere. Vince nei finali dove il Taglio continua: Orlo lo fa «voce della città» e le mondature diventano settimanali. Può essere ucciso dalla folla, nel finale in cui l'Appello cade e la lumite smette di brillare sopra Orlo.
 - Vedi [[Registro dei segni]]: `lumite_rivelata` è il segno che lo mette più in pericolo, perché una città che sa non gli porge più il pane.

@@ -7,7 +7,7 @@ movimento: I
 atto: III
 versioni: [A, B, C]
 personaggi: [Nessa Tagliacorda, Maren la Cieca, Ivo Mezzaluce, La Madre delle Radici, Tessa, Diacono Cerafredda, Badessa Livia del Sale, Vescovo Gaudenzio]
-segni_creati: [eclisse_compiuta, nome_aperto, c06_perpetua_per_prima, c06_duilio_per_primo, c06_maren_ultima_parola, c06_nessa_ultima_parola]
+segni_creati: [bocca_compiuta, nome_aperto, c06_perpetua_per_prima, c06_duilio_per_primo, c06_maren_ultima_parola, c06_nessa_ultima_parola]
 segni_letti: [ivo_amico, tessa_liberata, indovinello_maren, c05_bruno_ha_tagliato, c05_nessa_vuota, c05_maren_ferita, c05_indizi_culto, c05_mappa_firmata]
 stato: bozza
 ---
@@ -22,12 +22,12 @@ stato: bozza
 - **BOSS**: La Madre delle Radici (c06_madre, fase 1; c06_madre_cuore, fase 2)
 - **CHIUSURA**: c06_nome_aperto
 
-Scene di raccordo e di bivio: c06_radici_bivio, c06_tagliare (la scelta che costa; prova di squadra al punto 3), c06_notte_bocca. L'[[L'Eclisse|Eclisse]] vera e propria, in scene gemelle (una per partita): `c06_capo_*` (sorteggio `capo_culto`), `c06_eclisse_*` e `c06_strage_*` (sorteggio `traditore`). Intimità: c06_fuoco.
+Scene di raccordo e di bivio: c06_radici_bivio, c06_tagliare (la scelta che costa; prova di squadra al punto 3), c06_notte_bocca. La [[La Notte della Bocca|Notte della Bocca]] vera e propria, in scene gemelle (una per partita): `c06_capo_*` (sorteggio `capo_culto`), `c06_bocca_*` e `c06_strage_*` (sorteggio `traditore`). Intimità: c06_fuoco.
 
 ## Collegamenti
-- Viene da: [[C05 Il coro vuoto]]. Legge `ivo_amico` (nido, strage, Eclisse di Ivo), `tessa_liberata` (notte della Bocca, da [[C04 Il Tessitore di Volti]]), `indovinello_maren` (da [[C03 Gravità storta]]; Eclisse di Maren, strage), `c05_bruno_ha_tagliato`, `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`.
-- Porta a: `eclisse_compiuta` e `nome_aperto` (sempre; pesano da [[C07 Respirare]] a [[C18 Il Baratro]]); `c06_perpetua_per_prima` e `c06_duilio_per_primo` (letti nella chiusura); `c06_maren_ultima_parola` e `c06_nessa_ultima_parola` (letti nel lutto di C07).
-- Tutto ciò che è fissato sull'Eclisse (motivi, indizi, morti, Nome Aperto) è in [[L'Eclisse]]: qui si mette in scena soltanto.
+- Viene da: [[C05 Il coro vuoto]]. Legge `ivo_amico` (nido, strage, Notte della Bocca di Ivo), `tessa_liberata` (notte della Bocca, da [[C04 Il Tessitore di Volti]]), `indovinello_maren` (da [[C03 Gravità storta]]; Notte della Bocca di Maren, strage), `c05_bruno_ha_tagliato`, `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`.
+- Porta a: `bocca_compiuta` e `nome_aperto` (sempre; pesano da [[C07 Respirare]] a [[C18 Il Baratro]]); `c06_perpetua_per_prima` e `c06_duilio_per_primo` (letti nella chiusura); `c06_maren_ultima_parola` e `c06_nessa_ultima_parola` (letti nel lutto di C07).
+- Tutto ciò che è fissato sulla Notte della Bocca (motivi, indizi, morti, Nome Aperto) è in [[La Notte della Bocca]]: qui si mette in scena soltanto.
 
 ## Versione A (completa)
 
@@ -319,11 +319,11 @@ DIALOGO
 - [[Diacono Cerafredda]] (ai Mondatori): «Chi ha qualcosa da dire alla Gola, lo dica ora. Gli altri aspettino.»
 
 SCELTE
-1. Chiedete cosa vuole la Gola → c06_eclisse_nessa
+1. Chiedete cosa vuole la Gola → c06_bocca_nessa
    Riuscita: «Nomi interi. Quelli che nessuno ha detto per sbaglio.» Dice «nomi» come si dice «pane». Effetti: xp 15
-2. Dite che nessuno parlerà → c06_eclisse_nessa
+2. Dite che nessuno parlerà → c06_bocca_nessa
    Riuscita: «Qualcuno ha già parlato,» risponde la voce senza rialzi. Effetti: eco +1
-3. Guardate i vostri, uno a uno → c06_eclisse_nessa
+3. Guardate i vostri, uno a uno → c06_bocca_nessa
    Riuscita: Uno di loro non ha mai guardato la Bocca. Uno non ha mai guardato voi. Effetti: xp 10
 
 AMBIENTE
@@ -348,11 +348,11 @@ DIALOGO
 - [[Badessa Livia del Sale]] (aprendo il quaderno): «Chi ha un nome da portare alla Gola? Non butto via niente.»
 
 SCELTE
-1. Chiedete cosa vuole la Gola → c06_eclisse_nessa
+1. Chiedete cosa vuole la Gola → c06_bocca_nessa
    Riuscita: «Che niente vada sprecato, figlio. Un nome fresco marcisce. Un nome salato dura.» Effetti: xp 15
-2. Dite che nessuno parlerà → c06_eclisse_nessa
+2. Dite che nessuno parlerà → c06_bocca_nessa
    Riuscita: «Qualcuno ha già parlato, tesoro.» Segna una riga sul quaderno. Effetti: eco +1
-3. Guardate i vostri, uno a uno → c06_eclisse_nessa
+3. Guardate i vostri, uno a uno → c06_bocca_nessa
    Riuscita: Uno di loro non ha mai guardato la Bocca. Uno non ha mai guardato voi. Effetti: xp 10
 
 AMBIENTE
@@ -377,11 +377,11 @@ DIALOGO
 - [[Vescovo Gaudenzio]] (con un cenno): «Chi ha un nome da portarle, venga avanti, venga avanti. Per me non c'è premura.»
 
 SCELTE
-1. Chiedete cosa vuole la Gola → c06_eclisse_nessa
+1. Chiedete cosa vuole la Gola → c06_bocca_nessa
    Riuscita: «Ha fame, figliuolo. Chi ha fame ha ragione. È semplice.» Sorride. Effetti: xp 15
-2. Dite che nessuno parlerà → c06_eclisse_nessa
+2. Dite che nessuno parlerà → c06_bocca_nessa
    Riuscita: «Qualcuno ha già parlato, caro,» dice, e addenta il pane per la prima volta. Effetti: eco +1
-3. Guardate i vostri, uno a uno → c06_eclisse_nessa
+3. Guardate i vostri, uno a uno → c06_bocca_nessa
    Riuscita: Uno di loro non ha mai guardato la Bocca. Uno non ha mai guardato voi. Effetti: xp 10
 
 AMBIENTE
@@ -396,7 +396,7 @@ LOG
 - Segni: nessuno.
 - Aperto: chi avanza.
 
-### SCENA c06_eclisse_nessa — Il conto
+### SCENA c06_bocca_nessa — Il conto
 Immagine: lanterna
 Condizione: ?sorteggio: traditore=nessa
 Testo: Nessa va al bordo della Bocca senza farsi tenere. Ha in pugno la corda dei nodi. A ogni passo la luce del frutteto scende, come se qualcuno la tirasse con un filo. Si ferma. Dice un nome, e un nodo scorre. Poi un altro. Le lanterne si spengono una dopo l'altra. Piange senza rumore e non smette di contare, nell'ordine in cui avete acceso il fuoco. Non guarda nessuno di voi fino all'ultimo nome. Poi sì.
@@ -433,7 +433,7 @@ LOG
 - Segni: letti ?c05_bruno_ha_tagliato, ?c05_nessa_vuota.
 - Aperto: chi muore.
 
-### SCENA c06_eclisse_maren — Le stazioni
+### SCENA c06_bocca_maren — Le stazioni
 Immagine: mappa
 Condizione: ?sorteggio: traditore=maren
 Testo: Maren non ha il bastone. Cammina diritta verso la Bocca con un foglio piegato in mano. Si ferma sull'orlo e legge i nomi dal foglio, uno per uno, a tono piatto, come si leggono i toponimi. A ogni nome un cristallo dell'orlo si accende e la luce del frutteto scende di un grado. Quando arriva ai vostri si ferma e li legge con più calma. Non ha mai alzato la voce in vita sua. Non la alza ora.
@@ -470,7 +470,7 @@ LOG
 - Segni: letti ?indovinello_maren, ?c05_maren_ferita.
 - Aperto: chi muore.
 
-### SCENA c06_eclisse_ivo — I brindisi
+### SCENA c06_bocca_ivo — I brindisi
 Immagine: mappa
 Condizione: ?sorteggio: traditore=ivo
 Testo: Ivo vola, per quanto le ali glielo concedano, fino al bordo della Bocca e si posa. Ha la mappa spiegata, e con la punta del coltello segue il margine dove avete firmato. Dice i nomi uno per uno ridendo, come brindisi. A ogni nome un cristallo dell'orlo si accende e la luce scende. Quando ha finito la risata si spegne. Le mani gli tremano. Le ali battono come sempre quando mente.
@@ -628,16 +628,16 @@ DIALOGO
 SCELTE
 1. Contate chi avete tagliato per primo → fine_capitolo
    Requisito: ?segno: c06_perpetua_per_prima
-   Riuscita: Perpetua, tra i corpi. Duilio non c'è: la sua scarpa è ancora allacciata sul ramo. I conti non tornano e non torneranno. Effetti: xp 10, eco +1, +segno: eclisse_compiuta, +segno: nome_aperto
+   Riuscita: Perpetua, tra i corpi. Duilio non c'è: la sua scarpa è ancora allacciata sul ramo. I conti non tornano e non torneranno. Effetti: xp 10, eco +1, +segno: bocca_compiuta, +segno: nome_aperto
 2. Contate chi avete tagliato per primo → fine_capitolo
    Requisito: ?segno: c06_duilio_per_primo
-   Riuscita: Duilio, tra i corpi, con un braccio ancora teso a portare. Perpetua ha una radice in gola, e non è più una voce. Effetti: xp 10, eco +1, +segno: eclisse_compiuta, +segno: nome_aperto
+   Riuscita: Duilio, tra i corpi, con un braccio ancora teso a portare. Perpetua ha una radice in gola, e non è più una voce. Effetti: xp 10, eco +1, +segno: bocca_compiuta, +segno: nome_aperto
 3. Tirate fuori il potatore dal melo → fine_capitolo
-   Riuscita: Tobia Potatore esce dal tronco cavo senza guardarvi. «Non l'ho visto.» Poi: «Teneva qualcosa in mano, e non l'ha lasciato nemmeno dopo.» Effetti: xp 20, +segno: eclisse_compiuta, +segno: nome_aperto
+   Riuscita: Tobia Potatore esce dal tronco cavo senza guardarvi. «Non l'ho visto.» Poi: «Teneva qualcosa in mano, e non l'ha lasciato nemmeno dopo.» Effetti: xp 20, +segno: bocca_compiuta, +segno: nome_aperto
 4. Guardate il marchio → fine_capitolo
-   Riuscita: La bocca si richiude, si riapre. Ha una lingua pallida, che si muove come per un nome che non finisce. Effetti: xp 10, eco +1, +segno: eclisse_compiuta, +segno: nome_aperto
+   Riuscita: La bocca si richiude, si riapre. Ha una lingua pallida, che si muove come per un nome che non finisce. Effetti: xp 10, eco +1, +segno: bocca_compiuta, +segno: nome_aperto
 5. Ricomponete i corpi → fine_capitolo
-   Riuscita: Li stendete in fila, sul sale, con le mani sul petto. Il sale non si scioglie. Effetti: xp 10, eco -1, +segno: eclisse_compiuta, +segno: nome_aperto
+   Riuscita: Li stendete in fila, sul sale, con le mani sul petto. Il sale non si scioglie. Effetti: xp 10, eco -1, +segno: bocca_compiuta, +segno: nome_aperto
 
 AMBIENTE
 - Sul bordo della Bocca, dove stava chi ha parlato, il cristallo è ancora caldo, e ha preso la forma di una mano.
@@ -648,7 +648,7 @@ REGIA
 LOG
 - Scoperto: il Nome Aperto sta sul petto di due di voi e ripete i nomi detti nella voce di chi li ha detti.
 - Personaggi: chi ha tradito se ne va col culto; i compagni sono morti.
-- Segni: +eclisse_compiuta, +nome_aperto; letti ?c06_perpetua_per_prima, ?c06_duilio_per_primo.
+- Segni: +bocca_compiuta, +nome_aperto; letti ?c06_perpetua_per_prima, ?c06_duilio_per_primo.
 - Aperto: la discesa, marchiati; il ritorno di chi ha parlato.
 
 ## Versione B (scaletta)
@@ -668,14 +668,14 @@ LOG
 4. Prova di squadra: spingere la zattera contro la corrente con l'albero che tira.
 5. Scelta che costa: la canna d'aria basta per uno; Perpetua o Duilio (stessi segni).
 6. Il boss ha il cuore sul fondo: un frutto che si stacca con le mani.
-7. Fuoco sulla zattera, intimità; poi i Mondatori arrivano su barche piatte con le lanterne; l'Eclisse si compie nell'acqua, intorno alla Bocca, che è un gorgo.
+7. Fuoco sulla zattera, intimità; poi i Mondatori arrivano su barche piatte con le lanterne; la Notte della Bocca si compie nell'acqua, intorno alla Bocca, che è un gorgo.
 8. Chiusura: Nome Aperto, stessi segni, il traditore sale su una barca nera.
 
 ## Da collegare
-- `eclisse_compiuta` e `nome_aperto`: creati in tutti i percorsi di c06_nome_aperto; da leggere in C07–C18 (già letti in [[C09 Le campane]]).
+- `bocca_compiuta` e `nome_aperto`: creati in tutti i percorsi di c06_nome_aperto; da leggere in C07–C18 (già letti in [[C09 Le campane]]).
 - `c06_maren_ultima_parola` e `c06_nessa_ultima_parola`: letti nel lutto di [[C07 Respirare]].
 - `c06_perpetua_per_prima` e `c06_duilio_per_primo`: letti in questa stessa chiusura e nella strage di Ivo.
-- Convenzione di routing: le scene `c06_capo_*`, `c06_eclisse_*`, `c06_strage_*` sono gemelle (una per partita, scelta dalla Condizione `?sorteggio:`). Le scelte puntano alla prima gemella (`c06_capo_cerafredda`, `c06_eclisse_nessa`, `c06_strage_nessa`): il motore deve entrare nella gemella la cui Condizione è vera.
+- Convenzione di routing: le scene `c06_capo_*`, `c06_bocca_*`, `c06_strage_*` sono gemelle (una per partita, scelta dalla Condizione `?sorteggio:`). Le scelte puntano alla prima gemella (`c06_capo_cerafredda`, `c06_bocca_nessa`, `c06_strage_nessa`): il motore deve entrare nella gemella la cui Condizione è vera.
 - Fatti adottati dalle note nuove: Ivo e i suoi Grigi viaggiano con la compagnia fin dal C03; Perpetua e Duilio sono gli unici due Grigi nel nido; Tullio e Casimiro sono già avanti nel Caìgo; i tre capi del culto sono alternativi (uno per partita); la Madre muore in c06_madre_cuore.
 - Tobia Potatore compare solo come testimone; Ettore Rastro appare vivo in c06_frutteto_basso e appeso nell'AMBIENTE di c06_notte_bocca.
 - Oggetti nuovi da registrare: Mappa del Fondo di Ivo, Bussola di Ivo, Corda dei nodi di Nessa, Mappa di Maren, Mappa del frutteto di Ivo, Carboncino di Maren, Frutto della Madre, Resina della Madre.

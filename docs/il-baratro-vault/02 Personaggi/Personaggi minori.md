@@ -87,13 +87,13 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Strato:** [[02 Il Fondaco]]
 - **Chi è:** Grigia della [[Cordata Grigia]], cinquant'anni. Ha fatto da madre a metà della cordata e da carceriere all'altra metà, senza distinguere.
 - **Voce:** Materna, rigida. «Il capitano ha detto una cosa. Il debito un'altra.»
-- **Destini:** (1) Resta intrappolata dalla Madre nel [[C06 La Madre delle Radici]]; liberata, vi segue. (2) Se tagliate la sua radice per prima (`c06_perpetua_per_prima`) e Ivo è il traditore, nell'Eclisse grida contro il suo capitano e una lama la fa tacere: muore con i Grigi, come tutti i compagni presenti. (3) Se lasciata nel nido, diventa un innesto.
+- **Destini:** (1) Resta intrappolata dalla Madre nel [[C06 La Madre delle Radici]]; liberata, vi segue. (2) Se tagliate la sua radice per prima (`c06_perpetua_per_prima`) e Ivo è il traditore, nella Notte della Bocca grida contro il suo capitano e una lama la fa tacere: muore con i Grigi, come tutti i compagni presenti. (3) Se lasciata nel nido, diventa un innesto.
 
 ## Duilio il Mulo
 - **Strato:** [[02 Il Fondaco]]
 - **Chi è:** Grigio colossale che porta il carico di tutti. Parla poco e ricorda ogni cosa che è stata detta in sua presenza.
 - **Voce:** Lento, monosillabi. «Porto io.»
-- **Destini:** (1) Se tagliate prima la radice di Perpetua (`c06_perpetua_per_prima`), muore nel nido della Madre, sotto il peso di un altro. (2) Se tagliate la sua radice per prima (`c06_duilio_per_primo`), esce dal nido a fatica e cammina con voi fino alla notte della Bocca, dove muore nell'Eclisse con un braccio ancora teso a portare. (3) Con la gamba spezzata in C03 (`c03_duilio_spezzato`), zoppica ma porta il carico: «Porto io» è l'ultima cosa che dice a un vivo.
+- **Destini:** (1) Se tagliate prima la radice di Perpetua (`c06_perpetua_per_prima`), muore nel nido della Madre, sotto il peso di un altro. (2) Se tagliate la sua radice per prima (`c06_duilio_per_primo`), esce dal nido a fatica e cammina con voi fino alla notte della Bocca, dove muore nella Notte della Bocca con un braccio ancora teso a portare. (3) Con la gamba spezzata in C03 (`c03_duilio_spezzato`), zoppica ma porta il carico: «Porto io» è l'ultima cosa che dice a un vivo.
 
 ## Tullio Spago
 - **Strato:** [[04 Il Caìgo]]
@@ -111,19 +111,19 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Strato:** [[03 I Broli]]
 - **Chi è:** Potatore del frutteto più basso, brolante, quarant'anni. Si è nascosto nel tronco cavo di un melo durante la Notte della Bocca e ha visto massacrare i compagni.
 - **Voce:** Parla senza guardare. «Non dico niente. Non l'ho visto.»
-- **Destini:** (1) Se lo trovate dopo l'[[L'Eclisse|Eclisse]], descrive il gesto del traditore senza saperne il nome. (2) Se lo portate con voi, muore nel Caìgo per la lumite che gli cresce in bocca. (3) Se lo lasciate, lo ritrovate più tardi tra i Mondatori, convertito.
+- **Destini:** (1) Se lo trovate dopo la [[La Notte della Bocca|Notte della Bocca]], descrive il gesto del traditore senza saperne il nome. (2) Se lo portate con voi, muore nel Caìgo per la lumite che gli cresce in bocca. (3) Se lo lasciate, lo ritrovate più tardi tra i Mondatori, convertito.
 
 ## Cesira Innesto
 - **Strato:** [[03 I Broli]]
 - **Chi è:** Innestata: un braccio è un ramo di susino. Cucina per gli uomini del frutteto e porta fiori in tasca.
 - **Voce:** Ironica, di campagna. «Mi fa male quando piove. Tanto per sapere.»
-- **Destini:** (1) Dopo la morte della Madre, il ramo secca e lei lo taglia da sola. (2) Se la curate, il braccio fiorisce una volta e poi muore. (3) Con `eclisse_compiuta`, è uccisa dai Mondatori per aver nascosto un ferito.
+- **Destini:** (1) Dopo la morte della Madre, il ramo secca e lei lo taglia da sola. (2) Se la curate, il braccio fiorisce una volta e poi muore. (3) Con `bocca_compiuta`, è uccisa dai Mondatori per aver nascosto un ferito.
 
 ## Ettore Rastro
 - **Strato:** [[03 I Broli]]
 - **Chi è:** Guardiano del cancello del frutteto più basso. Apre ai rituali e non fa domande, a meno che non venga pagato per farle.
 - **Voce:** Svogliato, stanco. «Il cancello è aperto. Anche per voi.»
-- **Destini:** (1) Se lo interrogate prima dell'Eclisse, ha visto qualcuno consegnare un sacchetto di sale. (2) Muore nell'Eclisse, appeso al cancello. (3) Se lo pagate o lo convincete a parlare, prima di essere appeso vi dice da dove è venuto il sale: dal lato che porta al Caìgo.
+- **Destini:** (1) Se lo interrogate prima della Notte della Bocca, ha visto qualcuno consegnare un sacchetto di sale. (2) Muore nella Notte della Bocca, appeso al cancello. (3) Se lo pagate o lo convincete a parlare, prima di essere appeso vi dice da dove è venuto il sale: dal lato che porta al Caìgo.
 
 ## Isotta Nebbia
 - **Strato:** [[04 Il Caìgo]]
@@ -159,7 +159,7 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Strato:** [[06 Le Discenderie]]
 - **Chi è:** Mulattiere. Guida carrelli sui binari delle Discenderie con muli che hanno gli occhi bianchi per il buio.
 - **Voce:** Franco, amichevole. «I muli sentono prima. Se si fermano, anche voi.»
-- **Destini:** (1) Se lo pagate, vi porta oltre il cancello dei Mondatori. (2) Con `eclisse_compiuta` e un mulo ucciso, vi addebita il prezzo. (3) Se i Brulli lo trovano, i suoi muli tornano senza di lui.
+- **Destini:** (1) Se lo pagate, vi porta oltre il cancello dei Mondatori. (2) Con `bocca_compiuta` e un mulo ucciso, vi addebita il prezzo. (3) Se i Brulli lo trovano, i suoi muli tornano senza di lui.
 
 ## Nanni Quattrodita
 - **Strato:** [[06 Le Discenderie]]
