@@ -2,7 +2,7 @@
 tipo: finale
 nome: La candela
 richiede: [ivo_amico, traditore_risparmiato, lumite_rivelata]
-esclude: [patto_orsola]
+esclude: [c11_patto_tenuto]
 sorteggio: traditore=ivo
 tono: tragico
 fondo: chiude
@@ -16,7 +16,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *chiude*. Sorte del traditore: *salvato*. Interi: *metà*. Tono: *tragico*.
 
-**Segni richiesti:** `ivo_amico`, `traditore_risparmiato`, `lumite_rivelata`. **Segni esclusi:** `patto_orsola`.
+**Segni richiesti:** `ivo_amico`, `traditore_risparmiato`, `lumite_rivelata`. **Segni esclusi:** `c11_patto_tenuto`.
 
 **Sorteggio:** `traditore=ivo`.
 

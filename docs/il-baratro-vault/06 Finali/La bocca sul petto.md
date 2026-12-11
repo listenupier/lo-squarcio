@@ -2,7 +2,7 @@
 tipo: finale
 nome: La bocca sul petto
 richiede: [nome_aperto, lumite_rivelata, traditore_ucciso]
-esclude: [patto_orsola, pagina_strappata]
+esclude: [c11_patto_tenuto, pagina_strappata]
 tono: amaro
 fondo: entra
 traditore: ucciso
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *entra*. Sorte del traditore: *ucciso*. Interi: *quasi tutti*. Tono: *amaro*.
 
-**Segni richiesti:** `nome_aperto`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `patto_orsola`, `pagina_strappata`.
+**Segni richiesti:** `nome_aperto`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `c11_patto_tenuto`, `pagina_strappata`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

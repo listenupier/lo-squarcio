@@ -2,7 +2,7 @@
 tipo: finale
 nome: Il nuovo Scrivano
 richiede: [nome_scritto, lumite_rivelata, traditore_ucciso]
-esclude: [pagina_strappata, patto_orsola]
+esclude: [pagina_strappata, c11_patto_tenuto]
 tono: vittoria che è sconfitta
 fondo: domina
 traditore: ucciso
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *domina*. Sorte del traditore: *ucciso*. Interi: *tutti*. Tono: *vittoria che è sconfitta*.
 
-**Segni richiesti:** `nome_scritto`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `pagina_strappata`, `patto_orsola`.
+**Segni richiesti:** `nome_scritto`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `pagina_strappata`, `c11_patto_tenuto`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

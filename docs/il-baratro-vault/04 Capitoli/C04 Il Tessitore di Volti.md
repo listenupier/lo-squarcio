@@ -153,7 +153,7 @@ SCELTE
    Riuscita: Maren disegna con la mano che le resta. Il tratto è meno sicuro, e lei se ne accorge. «Con una mano si disegna quello che serve.» Effetti: xp 15, rapporto: Maren la Cieca +1
 4. Sedetevi accanto a Duilio → c04_teste
    Requisito: ?segno: c03_duilio_spezzato
-   Riuscita: Duilio non porta niente, per la prima volta. Ivo gli passa il pane. «Portava tutto. Adesso lo portiamo noi.» Duilio dice una parola sola: «Porto io.» Effetti: xp 15, rapporto: Ivo Mezzaluce +1
+   Riuscita: Duilio, la gamba steccata, non porta niente per la prima volta. Ivo gli passa il pane. «Portava tutto. Adesso lo portiamo noi.» Duilio dice una parola sola: «Porto io.» Effetti: xp 15, rapporto: Ivo Mezzaluce +1
 5. Mangiate in silenzio → c04_teste
    Riuscita: Il sale vi asciuga la bocca. Qualcuno racconta una storia e non la finisce. Nessuno gliela chiede. Effetti: vita +6, eco +1
 6. Restate con Ivo finché non tace → c04_teste

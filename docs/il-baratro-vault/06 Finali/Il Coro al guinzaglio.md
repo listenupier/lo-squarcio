@@ -2,7 +2,7 @@
 tipo: finale
 nome: Il Coro al guinzaglio
 richiede: [coro_ascoltato, campane_riparate, lumite_rivelata, traditore_risparmiato]
-esclude: [patto_orsola, campane_zitte]
+esclude: [c11_patto_tenuto, campane_zitte]
 tono: vittoria che è sconfitta
 fondo: domina
 traditore: risparmiato
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *domina*. Sorte del traditore: *risparmiato*. Interi: *tutti*. Tono: *vittoria che è sconfitta*.
 
-**Segni richiesti:** `coro_ascoltato`, `campane_riparate`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `patto_orsola`, `campane_zitte`.
+**Segni richiesti:** `coro_ascoltato`, `campane_riparate`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `c11_patto_tenuto`, `campane_zitte`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

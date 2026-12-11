@@ -2,7 +2,7 @@
 tipo: finale
 nome: Il cuore
 richiede: [c12_cuore, coro_ascoltato, lumite_rivelata, traditore_risparmiato]
-esclude: [patto_orsola]
+esclude: [c11_patto_tenuto]
 tono: amaro
 fondo: entra
 traditore: risparmiato
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *entra*. Sorte del traditore: *risparmiato*. Interi: *quasi tutti*. Tono: *amaro*.
 
-**Segni richiesti:** `c12_cuore`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `patto_orsola`.
+**Segni richiesti:** `c12_cuore`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `c11_patto_tenuto`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

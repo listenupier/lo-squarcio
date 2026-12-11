@@ -22,7 +22,7 @@ stato: bozza
 - **BOSS**: nessuno
 - **CHIUSURA**: c05_fine
 
-Scene di raccordo e di bivio: c05_frutteto, c05_ivo_incontro, c05_refettorio (indizi del culto), c05_visione. Scene gemelle, una sola per partita, scelta dal sorteggio `traditore`: c05_veglia_nessa, c05_veglia_maren, c05_veglia_ivo (l'intimità, con il suo indizio). Prova di squadra: c05_anfiteatro (scelta 3). Scelta che costa: c05_anfiteatro (scelte 1 e 2).
+Scene di raccordo e di bivio: c05_frutteto, c05_ivo_incontro, c05_refettorio (indizi del culto), c05_visione. Tre veglie in fila, giocate tutte e tre in ogni partita: c05_veglia_nessa, c05_veglia_maren, c05_veglia_ivo (l'intimità, con un momento sospetto per ciascuno). Il sorteggio `traditore` cambia solo un dettaglio piccolo nella scelta di approfondimento (sapore del sale, età del gessetto, odore dell'inchiostro), mai chi è sospetto. Prova di squadra: c05_anfiteatro (scelta 3). Scelta che costa: c05_anfiteatro (scelte 1 e 2).
 
 ## Collegamenti
 - Viene da: [[C03 Gravità storta]] e [[C04 Il Tessitore di Volti]]. [[Maren la Cieca]], [[Ivo Mezzaluce]] e [[Nessa Tagliacorda]] camminano con la compagnia; Ivo è ormai uno di voi, e i suoi due Grigi rimasti ([[Personaggi minori#Perpetua Bigio]], [[Personaggi minori#Duilio il Mulo]]) lo seguono.
@@ -145,7 +145,7 @@ Testo: Sotto un portico di costole, [[Ivo Mezzaluce]] mangia una pera a spicchi 
 DIALOGO
 - [[Ivo Mezzaluce]] (le ali che sbattono appena): «Gloria. Questo posto mi piace pochissimo. Per la gloria, ovviamente.»
 - [[Ivo Mezzaluce]] (a Perpetua e Duilio): «Domattina scendete al frutteto basso. Un razzo verde se siete arrivati, due se la strada è libera.»
-- [[Personaggi minori#Duilio il Mulo|Duilio]] (alzando il carico): «Porto io.»
+- [[Personaggi minori#Duilio il Mulo|Duilio]] (zoppo, la gamba steccata, alzando il carico): «Porto io.»
 
 SCELTE
 1. Dividete il pane con lui → continua
@@ -280,57 +280,67 @@ LOG
 
 ### SCENA c05_veglia_nessa — La corda dei nodi
 Immagine: fuoco
-Condizione: ?sorteggio: traditore=nessa
-Testo: Il fuoco è una lanterna e un fiammifero tenuto basso. Nessa fa nodi piccoli nella corda, uno dopo l'altro, con le labbra che si muovono. Arrivata in fondo ricomincia. Poco fa è sparita per un'ora e ha le mani lavate. Sul panno accanto a lei c'è un mucchietto di sale che nessuno ha portato. Alza gli occhi alla fiamma, non a voi. «Ditemi il nome intero. Uno a testa. Per l'ordine di marcia.»
+Testo: Prima veglia. Il fuoco è una lanterna e un fiammifero tenuto basso. Nessa fa nodi piccoli nella corda, uno dopo l'altro, con le labbra che si muovono. Arrivata in fondo ricomincia. Poco fa è sparita per un'ora e ha le mani lavate. Sul panno accanto a lei c'è un mucchietto di sale che nessuno ha portato. Alza gli occhi alla fiamma, non a voi. «Ditemi il nome intero. Uno a testa. Per l'ordine di marcia.»
 
 DIALOGO
 - [[Nessa Tagliacorda]] (contando): «Uno. Due. Tre. Il quarto è mio. E uno in più, che non dico.»
 
 SCELTE
-1. Datele il vostro nome intero → c05_fine
+1. Datele il vostro nome intero → c05_veglia_maren
    Riuscita: Lo annoda stretto, con due giri. «Così.» Non vi guarda mentre lo fa. Effetti: xp 10, rapporto: Nessa Tagliacorda +1
-2. Datele solo il nome che usate → c05_fine
+2. Datele solo il nome che usate → c05_veglia_maren
    Riuscita: Annuisce. Il nodo è più lento. Non insiste. Effetti: xp 10
-3. Chiedete chi è il nodo in più → c05_fine
+3. Chiedetele dove è stata un'ora → c05_veglia_maren
+   Requisito: ?sorteggio: traditore=nessa
    Prova: MEN 13
-   Riuscita: «Quello che non ha ancora risposto.» Poi scuote la testa: «Dormi.» Effetti: xp 25
+   Riuscita: «A guardare il frutteto basso.» Il sale sul panno sa di rame, come una moneta tenuta in bocca. Effetti: xp 25
+   Fallimento: Sorride, e il sorriso non arriva agli occhi. «Dormi.» Effetti: eco +1
+4. Chiedetele dove è stata un'ora → c05_veglia_maren
+   Requisito: !sorteggio: traditore=nessa
+   Prova: MEN 13
+   Riuscita: «A guardare il frutteto basso.» Il sale sul panno sa di pera, come tutto il brolo. Effetti: xp 25
    Fallimento: Sorride, e il sorriso non arriva agli occhi. «Dormi.» Effetti: eco +1
 
 AMBIENTE
 - Nel sale c'è l'impronta di un pollice, tonda, di chi lo ha stretto per un pezzo.
 
 REGIA
-- Nessun suono, tranne i nodi. Lasciate un silenzio dopo «che non dico».
+- Nessun suono, tranne i nodi. Lasciate un silenzio dopo «che non dico». Le scelte 3 e 4 sono la stessa scelta per i giocatori: il master mostra quella valida. Cambia solo il sapore del sale, e va detto con la stessa voce in entrambi i casi.
 
 LOG
-- Scoperto: Nessa raccoglie i nomi di tutti, e li annoda.
+- Scoperto: Nessa è sparita un'ora, raccoglie i nomi di tutti e li annoda.
 - Personaggi: [[Nessa Tagliacorda]].
 - Segni: nessuno.
-- Aperto: il nodo in più.
+- Aperto: il nodo in più; dove è stata.
 
 ### SCENA c05_veglia_maren — I tre colpi
 Immagine: fuoco
-Condizione: ?sorteggio: traditore=maren
-Testo: Maren non dorme. Siede con la schiena a una costola e batte sul legno tre colpi, uno, tre, piano, con le nocche. Le dita della mano buona disegnano sul ginocchio il chiostro, i muri, la porta di sale. Quando passate, ferma la mano. «Ditemi una parola, una qualsiasi. Disegno le voci. Le tuniche cantano come in chiesa, sapete. In tono basso. Mi ricorda un posto.»
+Testo: Seconda veglia. Maren non dorme. Siede con la schiena a una costola e batte sul legno tre colpi, uno, tre, piano, con le nocche. Le dita della mano buona disegnano sul ginocchio il chiostro, i muri, la porta di sale. Quando passate, ferma la mano. «Ditemi una parola, una qualsiasi. Disegno le voci. Le tuniche cantano come in chiesa, sapete. In tono basso. Mi ricorda un posto.»
 
 DIALOGO
 - [[Maren la Cieca]] (la testa piegata): «Il vostro nome sta bene qui, sotto il torrente. Gli altri li metto dopo.»
 
 SCELTE
-1. Ditele una frase intera → c05_fine
+1. Ditele una frase intera → c05_veglia_ivo
    Riuscita: La disegna sul ginocchio con due dita. «Ecco. Ti riconoscerei in mezzo al coro.» Effetti: xp 10, rapporto: Maren la Cieca +1
-2. Offritevi di vegliare al posto suo → c05_fine
+2. Offritevi di vegliare al posto suo → c05_veglia_ivo
    Riuscita: Rifiuta. Poi accetta la prima ora. Si sdraia sul fianco e non si addormenta. Effetti: xp 15
-3. Chiedetele per chi sono i tre colpi → c05_fine
+3. Chiedetele per chi sono i tre colpi → c05_veglia_ivo
+   Requisito: ?sorteggio: traditore=maren
    Prova: MEN 13
-   Riuscita: «Per nessuno. È come misuro la profondità.» Si ferma un istante di troppo. Effetti: xp 25
+   Riuscita: «Per nessuno. È come misuro la profondità.» Si ferma un istante di troppo, e il gessetto sul muro è fresco. Effetti: xp 25
+   Fallimento: «Vento, ragazzo,» dice, e non c'è vento. Effetti: eco +1
+4. Chiedetele per chi sono i tre colpi → c05_veglia_ivo
+   Requisito: !sorteggio: traditore=maren
+   Prova: MEN 13
+   Riuscita: «Per nessuno. È come misuro la profondità.» Si ferma un istante di troppo, e il gessetto sul muro è vecchio. Effetti: xp 25
    Fallimento: «Vento, ragazzo,» dice, e non c'è vento. Effetti: eco +1
 
 AMBIENTE
 - Sul muro dietro Maren, a un palmo da terra, ci sono tre segni a gessetto: uno, tre, uno.
 
 REGIA
-- Tre colpi lenti e uno breve, a intervalli irregolari. Non spiegateli.
+- Tre colpi lenti e uno breve, a intervalli irregolari. Non spiegateli. Le scelte 3 e 4 sono la stessa per i giocatori: il master mostra quella valida, con la stessa voce, e cambia solo l'età del gessetto.
 
 LOG
 - Scoperto: Maren batte colpi sul legno; sa come cantano le tuniche senza che nessuno glielo abbia detto.
@@ -340,8 +350,7 @@ LOG
 
 ### SCENA c05_veglia_ivo — La mappa sicura
 Immagine: mappa
-Condizione: ?sorteggio: traditore=ivo
-Testo: Ivo arriva col buio, una pera in tasca e la mappa sotto il braccio. La stende sul panno, ferma gli angoli con i vostri stivali. Ha segnato il chiostro, il refettorio, la scala d'innesti. Il frutteto basso è un cerchio d'inchiostro nuovo, nitido, con una sola parola: sicuro. In fondo c'è un margine bianco. Non ha dormito e guarda la scheggia nelle vostre mani. «Firmate, gloria. Nome e data.»
+Testo: Terza veglia. Ivo arriva col buio, una pera in tasca e la mappa sotto il braccio. La stende sul panno, ferma gli angoli con i vostri stivali. Ha segnato il chiostro, il refettorio, la scala d'innesti. Il frutteto basso è un cerchio d'inchiostro nuovo, nitido, con una sola parola: sicuro. In fondo c'è un margine bianco. Non ha dormito e guarda la scheggia nelle vostre mani. «Firmate, gloria. Nome e data.»
 
 DIALOGO
 - [[Ivo Mezzaluce]] (le ali che sbattono): «Se la mappa scende, scende con voi. Per la gloria. Un nome in fondo, un po' di fama.»
@@ -352,15 +361,21 @@ SCELTE
 2. Rifiutate: i nomi restano vostri → c05_fine
    Riuscita: Ride, e le ali battono. «Giusto. Non si regalano.» Poi non ride più. Effetti: xp 10
 3. Guardate l'inchiostro del frutteto basso → c05_fine
+   Requisito: ?sorteggio: traditore=ivo
    Prova: MEN 13
-   Riuscita: Il cerchio è asciutto da ore, e la parola sicuro è più scura delle altre. L'ha tracciata prima di arrivare. Effetti: xp 25
+   Riuscita: Il cerchio è asciutto da ore, e la parola sicuro è più scura delle altre. L'ha tracciata prima di arrivare, con un inchiostro che sa di sale. Effetti: xp 25
+   Fallimento: Ivo vi sfila la mappa con una battuta e la arrotola. Effetti: eco +1
+4. Guardate l'inchiostro del frutteto basso → c05_fine
+   Requisito: !sorteggio: traditore=ivo
+   Prova: MEN 13
+   Riuscita: Il cerchio è asciutto da ore, e la parola sicuro è più scura delle altre. L'ha tracciata prima di arrivare, con un inchiostro che sa di ferro. Effetti: xp 25
    Fallimento: Ivo vi sfila la mappa con una battuta e la arrotola. Effetti: eco +1
 
 AMBIENTE
 - Sul panno, accanto alla mappa, una piuma bruciata che nessuno ha visto cadere.
 
 REGIA
-- Parlate da Ivo con voce più chiara e troppo veloce. Lasciate un colpo d'ali dopo «sicuro».
+- Parlate da Ivo con voce più chiara e troppo veloce. Lasciate un colpo d'ali dopo «sicuro». Le scelte 3 e 4 sono la stessa per i giocatori: il master mostra quella valida, con la stessa voce, e cambia solo l'odore dell'inchiostro.
 
 LOG
 - Scoperto: Ivo ha tracciato il frutteto basso come sicuro, con inchiostro già asciutto.
@@ -405,7 +420,7 @@ LOG
 4. Il refettorio è una cantina: botti di sale, un pozzo coperto, il novizio dei Mondatori che offre sale come si offrirebbe vino. Segno `c05_indizi_culto`.
 5. Al centro, sedici tuniche appese a un albero cavo cantano in cerchio. Maren e Nessa sono attirate dal vento: la scelta che costa è tra legare Maren al tronco o strappare Nessa dai fili (segni `c05_maren_ferita` o `c05_nessa_vuota`); prova di squadra: tenere tutti la stessa nota.
 6. Il ricordo di Bruno arriva da una pera morsicata: stesso contenuto, undici uomini sotto la corda, segno `c05_bruno_ha_tagliato`.
-7. Veglia gemella secondo il `traditore`; il segno `ivo_amico` si crea nel pane diviso con Ivo.
+7. Tre veglie in fila, una per candidato, ciascuna con un momento sospetto; il segno `ivo_amico` si crea nel pane diviso con Ivo.
 8. Chiusura: le tuniche si voltano a nord; un solo razzo; il sale cambia posto.
 
 ## Versione C (scaletta)
@@ -415,11 +430,11 @@ LOG
 4. Ivo manda i Grigi avanti e racconta la sua versione del debito; segno `ivo_amico`.
 5. Un coro di sedici tuniche in una cripta rotonda con soffitto a volta: Maren e Nessa entrano da sole nel cerchio; stessa scelta, stessa prova di squadra.
 6. Il ricordo di Bruno si vede attraverso il vetro di un vaso: undici uomini, la lama da sinistra. Segno `c05_bruno_ha_tagliato`.
-7. Veglia gemella: in una cella di conserve, con la scelta tra nome intero, firma o tre colpi.
+7. Tre veglie in fila: in una cella di conserve, con la scelta tra nome intero, tre colpi o firma.
 8. Chiusura: un razzo verde, una sola volta, e le tuniche tutte voltate a nord.
 
 ## Da collegare
 - `ivo_amico` creato (rapporto con Ivo) e letto in [[C06 La Madre delle Radici]] e [[C17 Il Kaiadas]].
 - Tutti i segni `c05_*` sono letti in C06: `c05_bruno_ha_tagliato` (Nessa), `c05_nessa_vuota` (fuoco, Eclisse di Nessa), `c05_maren_ferita` (fuoco, Eclisse di Maren), `c05_indizi_culto` (notte della Bocca), `c05_mappa_firmata` (Eclisse di Ivo).
-- Convenzione di routing: le tre scene `c05_veglia_*` sono gemelle; il motore entra in quella la cui Condizione è vera (`?sorteggio: traditore=...`). Le scelte di c05_visione puntano a `c05_veglia_nessa`: va letto come «alla veglia gemella».
+- Routing: le tre veglie sono in catena (c05_visione → c05_veglia_nessa → c05_veglia_maren → c05_veglia_ivo → c05_fine) e si giocano sempre tutte. Nelle scelte 3 e 4 di ciascuna veglia c'è la stessa scelta in due versioni con Requisito esclusivo (`?sorteggio: traditore=X` / `!sorteggio: traditore=X`): il tavolo ne vede una sola e non sa quale. Il traditore si rivela da C06, non prima.
 - Fatti adottati: Nessa 24 anni, spedizione di Bruno di sedici (undici sotto, cinque sopra); Anselmo Vetraio (seggio della Lanterna) nel canto; Tullio e Casimiro già avanti verso il Caìgo; Perpetua e Duilio scendono al frutteto basso.

@@ -42,7 +42,7 @@ Bassa, spalle da portuale, capelli neri legati con una cordicella di canapa, cic
 **Motivo.** Quando Bruno sparì, la [[Santa Gola]] fu l'unica a bussare alla sua porta. Un mondatore le disse che il dio aveva «preso suo padre in prestito» e che con i nomi giusti l'avrebbe restituito intero, insieme agli undici della corda. Lei ha creduto a una cosa sola: che Bruno si potesse riavere vivo e interrogare. Ai nomi della compagnia non pensa come a persone: li conta come nodi di una corda che serve per salire.
 
 **Indizi da seminare (cap. 1–5):**
-- **C01.** Nessa non è tra i presenti al Consiglio ma qualcuno l'ha vista in fondo, con un sale grigio sul bordo della manica. Se `scheggia` è `culto`, la scheggia è passata per le sue mani.
+- **C01.** Nessa è presente al Consiglio (c01_consiglio) e al nodo (c01_nodo): tiene una mano in tasca, e dalla tasca si sente un suono di vetro. Se `scheggia` è `culto`, la scheggia è passata per le sue mani.
 - **C02.** Non si spaventa dei Mondatori e ne conosce il gesto di saluto. Quando le chiedete dove ha imparato, racconta una bugia più lunga del necessario.
 - **C03–C04.** Chiama «il Cordaio» per nome di battesimo. Chiede ai compagni di dirle ad alta voce come si chiamano, «per l'ordine di marcia».
 - **C05.** La sera sparisce per un'ora. Torna con le mani lavate. Nessuno, nel coro vuoto, la nomina: le tuniche cantano il nome di tutti salvo il suo.

@@ -426,7 +426,7 @@ DIALOGO
 - [[Orsola Fumo]] (versando, senza fretta): «Bevete, cari. Siete pallidi.»
 - [[Orsola Fumo]]: «La grazia è semplice. Scendete nella Gola, trovate chi vi chiama, risalite con il nome. Chi rifiuta torna sulla piattaforma, e la procedura riprende dove si era fermata.»
 - [[Orsola Fumo]] (spostando la tazza di mezzo dito verso di voi): «Ognuno di voi ha un debito, cari. Il nome accanto al vostro è il conto aperto. Pagatelo laggiù, e nessuno lo scriverà quassù.»
-- [[Orsola Fumo]] (come per caso, ripiegando il tovagliolo): «Ho già mandato qualcuno a precedervi, cari. Più in basso troverete anche una cartografa cieca, che mi deve un favore, e un falenide con la sua cordata, che pago io. Siate gentili con tutti e due.»
+- [[Orsola Fumo]] (come per caso, ripiegando il tovagliolo): «Ho già mandato qualcuno a precedervi, cari: più in basso troverete una cartografa cieca, che mi deve un favore. E ho mandato qualcuno a seguirvi, a cinque giorni: un falenide con la sua cordata, che pago io. Siate gentili con tutti e due.»
 
 SCELTE
 1. Bevete il tè di Orsola → c01_consiglio

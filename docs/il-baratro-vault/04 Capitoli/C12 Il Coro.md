@@ -276,7 +276,7 @@ SCELTE
 2. Liberate la sua voce: il Coro Libero → c12_libero
    Requisito: ?segno: coro_ascoltato
 3. Consegnatelo a Orsola: la Signora del Fondo → c12_signora
-   Requisito: ?segno: patto_orsola
+   Requisito: ?segno: patto_orsola, !segno: orsola_tradita
 4. Prendetelo dentro di voi: il Cuore → c12_cuore
 5. Scendete senza decidere → c12_sotto
    Effetti: eco +1
@@ -452,6 +452,6 @@ LOG
 ## Da collegare
 - `coro_ascoltato`: letto qui (c12_svolta) ma atteso anche in [[C13 La Sordina]] e [[C18 Il Baratro]] (come da Registro).
 - `c12_sonno`, `c12_coro_libero`, `c12_signora`, `c12_cuore`: letti qui in c12_sotto per il tono dell'ultima scena; devono pesare anche in [[C13 La Sordina]] (il silenzio dopo il Coro) e in [[C18 Il Baratro]].
-- `c12_signora` richiede `patto_orsola`; la svolta è raggiungibile solo da chi ha accettato il patto in [[C08 Il Leviatano]].
+- `c12_signora` richiede `patto_orsola` e non `orsola_tradita`; la svolta è raggiungibile solo da chi ha accettato il patto in [[C08 Il Leviatano]] e non lo ha rotto in [[C11 Ciò che chiama]].
 - `campane_zitte` e `campane_riparate`: letti in c12_corridoio; [[C13 La Sordina]] deve rileggerli.
 - Nessuna svolta porta a `fine_campagna`: tutte arrivano a c12_sotto e poi a `fine_capitolo`.

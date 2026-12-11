@@ -17,11 +17,12 @@ I segni lunghi del Canone: nascono presto e pesano tardi. I segni di un solo cap
 | `tessa_finita` | c04 | c15 | Avete posto fine a Tessa: nell'Ergastolo una cella porta il suo nome. |
 | `eclisse_compiuta` | c06 | c07–c18 | L'Eclisse è avvenuta (sempre). |
 | `nome_aperto` | c06 | c07–c18 | Almeno due della compagnia portano il marchio. |
-| `patto_orsola` | c08 | c11, c12, c18 | Avete accettato il patto di Orsola. |
-| `orsola_tradita` | c08–c11 | c18 | Avete rotto il patto. |
+| `patto_orsola` | c08 | c11, c12, c14, c18 | Avete accettato il patto di Orsola in C08. Non si toglie: chi lo rompe in C11 ha anche `orsola_tradita`. |
+| `orsola_tradita` | c08–c11 | c12, c14, c18 | Avete rifiutato Orsola in C08 o rotto il patto in C11. |
+| `c11_patto_tenuto` | c11 | c18 e i finali | Avete tenuto fede al patto in C11. I finali che escludono il patto escludono questo segno, non `patto_orsola`: chi rompe il patto non resta chiuso fuori. |
 | `bruno_salvo` | c09 | c12, c17, c18 | Avete portato Bruno con voi. |
 | `bruno_abbandonato` | c09 | c12, c17 | Avete lasciato Bruno tra le campane. |
-| `lumite_rivelata` | c10 | c11–c18 | Sapete che la lumite è fatta di nomi. |
+| `lumite_rivelata` | c10 | c11–c18 | Sapete che la lumite è fatta di nomi: l'avete letto nei vasetti. Non lo ha chi in C10 (`c10_verita`) volta le spalle senza leggere: per lui le scelte e i finali che lo richiedono restano chiusi. |
 | `campane_zitte` | c10 | c12, c13 | Avete zittito le campane. |
 | `campane_riparate` | c10 | c12, c13 | Avete riparato le campane. |
 | `coro_ascoltato` | c12 | c13, c18 | Avete ascoltato il Coro fino in fondo. |

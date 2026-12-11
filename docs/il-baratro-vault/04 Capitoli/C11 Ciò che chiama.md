@@ -7,7 +7,7 @@ movimento: II
 atto: VI
 versioni: [A, B, C]
 personaggi: [Orsola Fumo, Bruno Tagliacorda]
-segni_creati: [orsola_tradita, c11_morti_detti]
+segni_creati: [orsola_tradita, c11_patto_tenuto, c11_morti_detti]
 segni_letti: [lumite_rivelata, patto_orsola, c10_nomi_letti, c10_pagine_strappate]
 stato: bozza
 ---
@@ -24,7 +24,7 @@ stato: bozza
 
 ## Collegamenti
 - Viene da: [[C10 Il Campanaro]] (segni letti: `lumite_rivelata`, `c10_nomi_letti`, `c10_pagine_strappate`), [[C08 Il Leviatano]] (`patto_orsola`).
-- Porta a: [[C12 Il Coro]] (`orsola_tradita`, `c11_morti_detti`, sorteggio `scheggia` già rivelato), [[C18 Il Baratro]] (`orsola_tradita`).
+- Porta a: [[C12 Il Coro]] (`orsola_tradita`, `c11_morti_detti`, sorteggio `scheggia` già rivelato), [[C18 Il Baratro]] (`orsola_tradita`, `c11_patto_tenuto`: chi ha il patto e lo rompe qui non è escluso dai finali).
 
 ## Versione A (completa)
 
@@ -223,7 +223,7 @@ LOG
 ### SCENA c11_scheggia_culto — La Santa Gola
 Immagine: incavo_culto
 Condizione: ?sorteggio: scheggia=culto
-Testo: L'incavo ha un bordo di sale grosso, quello della [[Santa Gola]]. Sul retro della scheggia, sotto i vostri nomi, uno spillo d'osso è stato piantato di traverso. Chi l'ha messo aveva la mano leggera e il tempo di farlo. Era una mano che conoscete: viveva con voi. «Nomi interi», dice la lumite, in una voce che non è dei morti. «Vivi già chiamati.»
+Testo: L'incavo ha un bordo di sale grosso, quello della [[Santa Gola]]. Sul retro della scheggia, sotto i vostri nomi, uno spillo d'osso è stato piantato di traverso. Chi l'ha messo aveva la mano leggera e il tempo di farlo. Era una mano che avete visto al lavoro, giù per le corde, e che non ha mai tremato. «Nomi interi», dice la lumite, in una voce che non è dei morti. «Vivi già chiamati.»
 
 DIALOGO
 - I vostri morti (dal letto, piano): «Non siamo stati noi. Ci hanno usati. Ci hanno detto che era per salvarvi.»
@@ -238,7 +238,7 @@ SCELTE
    Riuscita: la bocca sul petto sussurra una sillaba che non è sua, in una voce che conoscete. Effetti: eco +1, xp 50
 
 AMBIENTE
-- Tra il sale dell'incavo, un capello lungo, ancora lucido. Nessuno lo prende.
+- Tra il sale dell'incavo, una goccia di cera nera, ancora molle. Nessuno la tocca.
 
 REGIA
 - Fate dire alla lumite la frase sui «nomi interi» con una voce di sala d'archivio, fredda e ordinata.
@@ -260,12 +260,18 @@ SCELTE
 1. Ricordatele il patto → c11_orsola_patto
    Requisito: ?segno: patto_orsola
 2. Ascoltate cosa vuole → c11_orsola_vuole
+   Requisito: !segno: patto_orsola
 3. Puntate l'arma su Orsola → c11_presa
-   Effetti: xp 20
+   Effetti: xp 20, +segno: orsola_tradita
+   (Per chi ha il patto è la rottura; chi non lo ha firmato ha già `orsola_tradita` da C08.)
 4. Lasciate parlare Venanzio → c11_orsola_vuole
-   Requisito: ?segno: c08_venanzio_fiala
+   Requisito: ?segno: c08_venanzio_fiala, !segno: patto_orsola
    Effetti: xp 30, eco -1
    (Venanzio Sughero, salvato con la fiala, si mette tra Orsola e voi: le guardie esitano, ed Orsola parla prima di ordinare.)
+5. Lasciate parlare Venanzio → c11_orsola_patto
+   Requisito: ?segno: c08_venanzio_fiala, ?segno: patto_orsola
+   Effetti: xp 30, eco -1
+   (Stessa scena della 4 per chi ha il patto: Venanzio si mette in mezzo e Orsola ricorda a tutti che cosa è stato firmato.)
 
 AMBIENTE
 - Le guardie non guardano il letto. Una di loro ha già i guanti di cuoio fradici di lumite.
@@ -289,7 +295,7 @@ DIALOGO
 
 SCELTE
 1. Tenete fede al patto → c11_presa
-   Effetti: rapporto: Orsola Fumo +1, xp 20
+   Effetti: rapporto: Orsola Fumo +1, xp 20, +segno: c11_patto_tenuto
 2. Rompete il patto davanti a lei → c11_presa
    Effetti: xp 30, +segno: orsola_tradita
 
@@ -302,7 +308,7 @@ REGIA
 LOG
 - Scoperto: Orsola vuole che apriate la strada.
 - Personaggi: [[Orsola Fumo]].
-- Segni: letto ?segno: patto_orsola; +orsola_tradita (se rompete il patto).
+- Segni: letto ?segno: patto_orsola; +c11_patto_tenuto (se tenete fede) oppure +orsola_tradita (se rompete il patto). Il patto rotto non esclude più dai finali: i finali leggono `c11_patto_tenuto`, non `patto_orsola`.
 - Aperto: cosa accade al Coro quando lei entra.
 
 ### SCENA c11_orsola_vuole — Quello che vuole
@@ -413,6 +419,6 @@ LOG
 
 ## Da collegare
 - `orsola_tradita` e `c11_morti_detti` sono letti in [[C12 Il Coro]] (scene c12_corridoio e c12_nome).
-- `orsola_tradita` è atteso anche in [[C18 Il Baratro]] (registro).
+- `orsola_tradita` è atteso anche in [[C18 Il Baratro]] (registro). `c11_patto_tenuto` (creato in c11_orsola_patto scelta 1) è letto da C18 e da tutti i finali che prima escludevano `patto_orsola`: chi ha il patto e lo rompe in C11 (o puntando l'arma su Orsola) ha `patto_orsola` e `orsola_tradita` ma non `c11_patto_tenuto`, e non resta escluso. Chi ha il patto non ha l'opzione «ascoltate» (scelte 2 e 4): passa dalla scena del patto o rompe.
 - Il sorteggio `scheggia` è usato con requisiti esclusivi nella scena c11_scheggia; ogni scena figlia ha `Condizione`.
 - Nella scena c11_fondo il cappello da marinaio richiama il Leviatano di [[C08 Il Leviatano]] (c'erano facce nel liquido): da confermare con chi scrive C08.

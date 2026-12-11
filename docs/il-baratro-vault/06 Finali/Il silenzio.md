@@ -2,7 +2,7 @@
 tipo: finale
 nome: Il silenzio
 richiede: [campane_zitte, lumite_rivelata, traditore_risparmiato]
-esclude: [campane_riparate, patto_orsola]
+esclude: [campane_riparate, c11_patto_tenuto]
 tono: amaro
 fondo: chiude
 traditore: risparmiato
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *chiude*. Sorte del traditore: *risparmiato*. Interi: *quasi tutti*. Tono: *amaro*.
 
-**Segni richiesti:** `campane_zitte`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `campane_riparate`, `patto_orsola`.
+**Segni richiesti:** `campane_zitte`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `campane_riparate`, `c11_patto_tenuto`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

@@ -2,7 +2,7 @@
 tipo: finale
 nome: Il secondo taglio
 richiede: [moschettone_preso, lumite_rivelata, traditore_ucciso]
-esclude: [bruno_salvo, patto_orsola]
+esclude: [bruno_salvo, c11_patto_tenuto]
 tono: tragico
 fondo: chiude
 traditore: ucciso
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *chiude*. Sorte del traditore: *ucciso*. Interi: *nessuno risale*. Tono: *tragico*.
 
-**Segni richiesti:** `moschettone_preso`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `bruno_salvo`, `patto_orsola`.
+**Segni richiesti:** `moschettone_preso`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `bruno_salvo`, `c11_patto_tenuto`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

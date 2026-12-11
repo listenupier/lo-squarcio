@@ -2,7 +2,7 @@
 tipo: finale
 nome: Il posto di Bruno
 richiede: [bruno_salvo, moschettone_preso, traditore_risparmiato]
-esclude: [bruno_abbandonato, patto_orsola, coro_ascoltato]
+esclude: [bruno_abbandonato, c11_patto_tenuto, coro_ascoltato]
 sorteggio: traditore=nessa
 tono: tragico
 fondo: entra
@@ -16,7 +16,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *entra*. Sorte del traditore: *risparmiato*. Interi: *tutti, tranne Bruno*. Tono: *tragico*.
 
-**Segni richiesti:** `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`. **Segni esclusi:** `bruno_abbandonato`, `patto_orsola`, `coro_ascoltato`.
+**Segni richiesti:** `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`. **Segni esclusi:** `bruno_abbandonato`, `c11_patto_tenuto`, `coro_ascoltato`.
 
 **Sorteggio:** `traditore=nessa`.
 

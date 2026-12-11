@@ -254,7 +254,7 @@ LOG
 ### SCENA c14_messaggio_nessuno — Il secchio vuoto
 Immagine: secchio_vuoto
 Condizione: !segno: ladro_liberato, !segno: patto_orsola
-Testo: Lo straccio nel secchio è bianco. Lo svolgete. Dentro c'è un pizzico di sale grigio, e nient'altro. Il capo della corda, in alto, è tagliato netto: l'hanno tagliato dopo averlo calato. Chiunque abbia mandato il secchio ha lasciato soltanto il sale. Ciro Fango annusa il pizzico e si ritrae di due passi. «Mondatori» dice. «Sono passati da qui, tre giorni prima di voi.»
+Testo: Lo straccio nel secchio è bianco. Lo svolgete. Dentro c'è un pizzico di sale grigio, e nient'altro. Il capo della corda, in alto, è tagliato netto: l'hanno tagliato dopo averlo calato. Chiunque abbia mandato il secchio ha lasciato soltanto il sale. Ciro Fango annusa il pizzico e si ritrae di due passi. «Mondatori» dice. «Sono passati da qui, e non erano quelli che vi seguono.»
 
 SCELTE
 1. Seguite il sale fino alla riva → fine_capitolo
@@ -271,7 +271,7 @@ REGIA
 - Fate passare un pizzico vero di sale. Chi lo tiene, lo lascia cadere nel palmo dell'altro.
 
 LOG
-- Scoperto: nessuno ha mandato nulla; il culto è passato prima di voi.
+- Scoperto: qualcuno ha calato il secchio e lo ha tagliato dopo, lasciando solo sale; il culto è passato di qui con un'altra squadra, non quella che vi segue.
 - Personaggi: [[Personaggi minori#Ciro Fango]].
 - Segni: nessuno.
 - Aperto: chi guida i Mondatori.

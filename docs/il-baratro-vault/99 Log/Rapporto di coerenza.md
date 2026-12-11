@@ -3,9 +3,9 @@ tipo: rapporto
 ---
 # Rapporto di coerenza
 
-Generato da `verifica.py` il 2026-12-11 07:54.
+Generato da `verifica.py` il 2026-12-11 08:14.
 
-Note: 131 · capitoli: 18 · scene: 441 · segni in uso: 78 · finali: 27.
+Note: 132 · capitoli: 18 · scene: 441 · segni in uso: 79 · finali: 27.
 
 **Nessun problema: la storia torna.**
 
@@ -53,6 +53,7 @@ Note: 131 · capitoli: 18 · scene: 441 · segni in uso: 78 · finali: 27.
 | `c10_nomi_letti` | 04 Capitoli/C10 Il Campanaro.md, 04 Capitoli/C10 Il Campanaro.md (proprietà) | 04 Capitoli/C11 Ciò che chiama.md |
 | `c10_pagine_strappate` | 04 Capitoli/C10 Il Campanaro.md, 04 Capitoli/C10 Il Campanaro.md (proprietà) | 04 Capitoli/C11 Ciò che chiama.md |
 | `c11_morti_detti` | 04 Capitoli/C11 Ciò che chiama.md, 04 Capitoli/C11 Ciò che chiama.md (proprietà) | 04 Capitoli/C11 Ciò che chiama.md, 04 Capitoli/C12 Il Coro.md |
+| `c11_patto_tenuto` | 04 Capitoli/C11 Ciò che chiama.md, 04 Capitoli/C11 Ciò che chiama.md (proprietà) | 04 Capitoli/C18 Il Baratro.md |
 | `c12_coro_libero` | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C12 Il Coro.md (proprietà) | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C13 La Sordina.md, 04 Capitoli/C18 Il Baratro.md |
 | `c12_cuore` | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C12 Il Coro.md (proprietà) | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C13 La Sordina.md, 04 Capitoli/C18 Il Baratro.md |
 | `c12_signora` | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C12 Il Coro.md (proprietà) | 04 Capitoli/C12 Il Coro.md, 04 Capitoli/C13 La Sordina.md, 04 Capitoli/C18 Il Baratro.md |

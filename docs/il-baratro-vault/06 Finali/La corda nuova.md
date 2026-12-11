@@ -2,7 +2,7 @@
 tipo: finale
 nome: La corda nuova
 richiede: [ladro_liberato, lumite_rivelata, traditore_risparmiato]
-esclude: [patto_orsola]
+esclude: [c11_patto_tenuto]
 tono: amaro
 fondo: chiude
 traditore: risparmiato
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *chiude*. Sorte del traditore: *risparmiato*. Interi: *tutti*. Tono: *amaro*.
 
-**Segni richiesti:** `ladro_liberato`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `patto_orsola`.
+**Segni richiesti:** `ladro_liberato`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `c11_patto_tenuto`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

@@ -2,7 +2,7 @@
 tipo: finale
 nome: L'archivista cieca
 richiede: [indovinello_maren, traditore_risparmiato]
-esclude: [patto_orsola]
+esclude: [c11_patto_tenuto]
 sorteggio: traditore=maren
 tono: ambiguo
 fondo: entra
@@ -16,7 +16,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *entra*. Sorte del traditore: *risparmiato*. Interi: *tutti, tranne Maren*. Tono: *ambiguo*.
 
-**Segni richiesti:** `indovinello_maren`, `traditore_risparmiato`. **Segni esclusi:** `patto_orsola`.
+**Segni richiesti:** `indovinello_maren`, `traditore_risparmiato`. **Segni esclusi:** `c11_patto_tenuto`.
 
 **Sorteggio:** `traditore=maren`.
 

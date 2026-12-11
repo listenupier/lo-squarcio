@@ -8,7 +8,7 @@ atto: IX
 versioni: [A, B, C]
 personaggi: [L'Appello, Orsola Fumo, Bruno Tagliacorda, Tessa, Il ladro di corde, Nessa Tagliacorda, Maren la Cieca, Ivo Mezzaluce]
 segni_creati: []
-segni_letti: [moschettone_preso, patto_orsola, orsola_tradita, lumite_rivelata, pagina_strappata, nome_scritto, traditore_risparmiato, traditore_ucciso, c17_traditore_sfuggito, bruno_salvo, bruno_abbandonato, ladro_liberato, coro_ascoltato, eclisse_compiuta, nome_aperto, campane_zitte, campane_riparate, c12_sonno, c12_coro_libero, c12_signora, c12_cuore, ivo_amico, indovinello_maren, tessa_liberata, tessa_finita, cordaio_frammento, cordaio_bruciato, c13_voce_venduta, c13_sottrazione, c14_corda_ladro, c15_cella_toccata, c15_chiave_nera, c15_tessa_sciolta, c16_penna_presa, c17_gettati_salutati, c17_capo_morto, disfatta_2, disfatta_3]
+segni_letti: [moschettone_preso, patto_orsola, orsola_tradita, c11_patto_tenuto, lumite_rivelata, pagina_strappata, nome_scritto, traditore_risparmiato, traditore_ucciso, c17_traditore_sfuggito, bruno_salvo, bruno_abbandonato, ladro_liberato, coro_ascoltato, eclisse_compiuta, nome_aperto, campane_zitte, campane_riparate, c12_sonno, c12_coro_libero, c12_signora, c12_cuore, ivo_amico, indovinello_maren, tessa_liberata, tessa_finita, cordaio_frammento, cordaio_bruciato, c13_voce_venduta, c13_sottrazione, c14_corda_ladro, c15_cella_toccata, c15_chiave_nera, c15_tessa_sciolta, c16_penna_presa, c17_gettati_salutati, c17_capo_morto, disfatta_2, disfatta_3]
 stato: bozza
 ---
 # C18 Il Baratro
@@ -341,11 +341,11 @@ SCELTE
    Riuscita: l'Appello si ferma per la prima volta, e i morti hanno il tempo di rispondere. Effetti: xp 150
    Finale: [[Il foglio bianco]]
 2. Leggete voi i nomi, a turni, fino all'ultimo → fine_campagna
-   Requisito: ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: patto_orsola, !segno: pagina_strappata
+   Requisito: ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: c11_patto_tenuto, !segno: pagina_strappata
    Riuscita: due restano al leggio finché la voce dura. Effetti: xp 150
    Finale: [[La voce di tutti]]
 3. Aprite il muro al Coro → fine_campagna
-   Requisito: ?segno: c12_coro_libero, ?segno: campane_zitte, ?segno: coro_ascoltato, !segno: patto_orsola, !segno: traditore_ucciso, !segno: traditore_risparmiato
+   Requisito: ?segno: c12_coro_libero, ?segno: campane_zitte, ?segno: coro_ascoltato, !segno: c11_patto_tenuto, !segno: traditore_ucciso, !segno: traditore_risparmiato
    Riuscita: il Coro sale a Orlo cantando. Nessuno di voi resta del tutto umano. Effetti: xp 150
    Finale: [[La notte di Orlo]]
 4. Fate leggere il nome che avete scritto → fine_campagna
@@ -353,11 +353,11 @@ SCELTE
    Riuscita: con quel nome pagato, i morti si sciolgono. Qualcuno della compagnia non risale. Effetti: xp 150
    Finale: [[La pagina piena]]
 5. Lasciate che Bruno confessi il primo taglio → fine_campagna
-   Requisito: ?segno: bruno_salvo, ?segno: moschettone_preso, ?segno: traditore_risparmiato, ?segno: coro_ascoltato, !segno: bruno_abbandonato, !segno: patto_orsola, ?sorteggio: traditore=nessa
+   Requisito: ?segno: bruno_salvo, ?segno: moschettone_preso, ?segno: traditore_risparmiato, ?segno: coro_ascoltato, !segno: bruno_abbandonato, !segno: c11_patto_tenuto, ?sorteggio: traditore=nessa
    Riuscita: l'Appello lo riconosce. Le ventidue voci escono dal braccio. Nessa non viene respinta. Effetti: xp 150
    Finale: [[Le corde sciolte]]
 6. Fate cucire a Tessa una faccia a ogni morto → fine_campagna
-   Requisito: ?segno: tessa_liberata, ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: patto_orsola, !segno: tessa_finita
+   Requisito: ?segno: tessa_liberata, ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto, !segno: tessa_finita
    Riuscita: chi ha una faccia se ne va. Non sapete dove. Effetti: xp 150
    Finale: [[Le facce rimesse]]
 7. Fate parlare il frammento del Cordaio → fine_campagna
@@ -386,11 +386,11 @@ Testo: Comandare vuol dire prendere ciò che c'è: la penna, o il Coro. Non è u
 
 SCELTE
 1. Raccogliete la penna di lumite → fine_campagna
-   Requisito: ?segno: nome_scritto, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: pagina_strappata, !segno: patto_orsola
+   Requisito: ?segno: nome_scritto, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: pagina_strappata, !segno: c11_patto_tenuto
    Riuscita: decidete chi viene detto e chi no. Nessuno vi ferma, e questo è il guaio. Effetti: xp 150
    Finale: [[Il nuovo Scrivano]]
 2. Comandate il Coro con le campane → fine_campagna
-   Requisito: ?segno: coro_ascoltato, ?segno: campane_riparate, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: patto_orsola, !segno: campane_zitte
+   Requisito: ?segno: coro_ascoltato, ?segno: campane_riparate, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto, !segno: campane_zitte
    Riuscita: con le campane riparate il Coro obbedisce. Orlo si inginocchia. Il Coro non sa più dormire. Effetti: xp 150
    Finale: [[Il Coro al guinzaglio]]
 3. Fate ciò che potete → fine_campagna
@@ -415,7 +415,7 @@ Testo: Chiudere vuol dire che il libro si chiude, la candela si spegne, la corda
 
 SCELTE
 1. Chiudete il libro → fine_campagna
-   Requisito: ?segno: campane_zitte, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: campane_riparate, !segno: patto_orsola
+   Requisito: ?segno: campane_zitte, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: campane_riparate, !segno: c11_patto_tenuto
    Riuscita: i nomi smettono di posarsi. I morti nuovi restano morti e basta. Effetti: xp 150
    Finale: [[Il silenzio]]
 2. Cantate la ninnananna al Coro → fine_campagna
@@ -423,11 +423,11 @@ SCELTE
    Riuscita: dorme. Il Taglio continua, e il traditore ha ottenuto ciò che voleva. Effetti: xp 150
    Finale: [[Il sonno]]
 3. Dite all'Appello che il Taglio finirà → fine_campagna
-   Requisito: ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: patto_orsola, !segno: campane_riparate
+   Requisito: ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: c11_patto_tenuto, !segno: campane_riparate
    Riuscita: Orlo resta senza luce, e voi sapete perché. Effetti: xp 150
    Finale: [[Le lampade spente]]
 4. Spegnete la candela, e riprendete Ivo → fine_campagna
-   Requisito: ?segno: ivo_amico, ?segno: traditore_risparmiato, ?segno: lumite_rivelata, !segno: patto_orsola, ?sorteggio: traditore=ivo
+   Requisito: ?segno: ivo_amico, ?segno: traditore_risparmiato, ?segno: lumite_rivelata, !segno: c11_patto_tenuto, ?sorteggio: traditore=ivo
    Riuscita: Ivo si getta verso l'ultima luce. Lo strappate. La salita al buio costa metà della compagnia. Effetti: xp 150
    Finale: [[La candela]]
 5. Chiudete il Baratro e risalite → fine_campagna
@@ -435,11 +435,11 @@ SCELTE
    Riuscita: salendo trovate le tazze di Orsola, una per strato, ogni volta più fredde. Alla Calata vi aspetta il tavolato. Effetti: xp 150
    Finale: [[Il tè freddo]]
 6. Tagliate voi la corda maestra → fine_campagna
-   Requisito: ?segno: moschettone_preso, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: bruno_salvo, !segno: patto_orsola
+   Requisito: ?segno: moschettone_preso, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: bruno_salvo, !segno: c11_patto_tenuto
    Riuscita: tagliate come ha fatto Bruno. Nessuno viene dietro di voi. Restate sotto a leggere. Effetti: xp 150
    Finale: [[Il secondo taglio]]
 7. Salite con la corda del ladro → fine_campagna
-   Requisito: ?segno: ladro_liberato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: patto_orsola
+   Requisito: ?segno: ladro_liberato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto
    Riuscita: la corda fatta di fili rubati vi porta tutti vivi fino a Orlo. Il fondo non ha smesso. Effetti: xp 150
    Finale: [[La corda nuova]]
 8. Fate ciò che potete → fine_campagna
@@ -493,11 +493,11 @@ Testo: Qualcuno prende il posto dell'Appello. Il leggio è fatto per una persona
 
 SCELTE
 1. Uno di voi entra nel muro del Coro → fine_campagna
-   Requisito: ?segno: c12_cuore, ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: patto_orsola
+   Requisito: ?segno: c12_cuore, ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto
    Riuscita: il Taglio finisce, la lumite smette di crescere. Orlo si affama, lentamente. Effetti: xp 150
    Finale: [[Il cuore]]
 2. Bruno sale al leggio → fine_campagna
-   Requisito: ?segno: bruno_salvo, ?segno: moschettone_preso, ?segno: traditore_risparmiato, !segno: bruno_abbandonato, !segno: patto_orsola, !segno: coro_ascoltato, ?sorteggio: traditore=nessa
+   Requisito: ?segno: bruno_salvo, ?segno: moschettone_preso, ?segno: traditore_risparmiato, !segno: bruno_abbandonato, !segno: c11_patto_tenuto, !segno: coro_ascoltato, ?sorteggio: traditore=nessa
    Riuscita: Bruno prende il posto dell'Appello. Nessa, la traditrice risparmiata, lo guarda farlo. Effetti: xp 150
    Finale: [[Il posto di Bruno]]
 3. Nessa prende il leggio → fine_campagna
@@ -505,11 +505,11 @@ SCELTE
    Riuscita: il nome di Bruno è nel libro. Nessa, che avete risparmiata, prende il posto dell'Appello. Effetti: xp 150
    Finale: [[La figlia dell'Appello]]
 4. Maren siede al leggio → fine_campagna
-   Requisito: ?segno: indovinello_maren, ?segno: traditore_risparmiato, !segno: patto_orsola, ?sorteggio: traditore=maren
+   Requisito: ?segno: indovinello_maren, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto, ?sorteggio: traditore=maren
    Riuscita: Maren, che ha risolto l'indovinello e che avete risparmiata, legge con le dita, anche se ora ha occhi che vedono. Effetti: xp 150
    Finale: [[L'archivista cieca]]
 5. Uno dei marchiati diventa il lettore → fine_campagna
-   Requisito: ?segno: nome_aperto, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: patto_orsola, !segno: pagina_strappata
+   Requisito: ?segno: nome_aperto, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: c11_patto_tenuto, !segno: pagina_strappata
    Riuscita: la ferita del Nome Aperto sa già leggere. Uno dei marchiati diventa l'Appello che cammina. Effetti: xp 150
    Finale: [[La bocca sul petto]]
 6. Fate ciò che potete → fine_campagna
@@ -542,7 +542,7 @@ SCELTE
    Riuscita: Orsola vi mostra che la scheggia era sua. Il debito si salda con la consegna del fondo, e con i nomi dei compagni che il viaggio vi ha già tolto. Effetti: xp 150
    Finale: [[Il debito saldato]]
 3. Portate su i nomi e vendeteli alle famiglie → fine_campagna
-   Requisito: ?segno: lumite_rivelata, ?segno: cordaio_frammento, !segno: patto_orsola, !segno: cordaio_bruciato, !segno: traditore_ucciso, !segno: traditore_risparmiato
+   Requisito: ?segno: lumite_rivelata, ?segno: cordaio_frammento, !segno: c11_patto_tenuto, !segno: cordaio_bruciato, !segno: traditore_ucciso, !segno: traditore_risparmiato
    Riuscita: è più onesto del Taglio, e funziona meglio. Effetti: xp 150
    Finale: [[Il commercio dei nomi]]
 4. Fate ciò che potete → fine_campagna
@@ -608,7 +608,7 @@ LOG
 ## Da collegare
 - Ogni scelta degli esiti (`c18_fine_*`) ha una riga «Finale:» con il nome del finale. Coperti tutti i ventisette finali di `06 Finali`: libera (7), domina (2), chiude (7), nutre (2), entra (5), vende (3), cade (1). Il fallback «Fate ciò che potete» nomina [[Il silenzio]], come da regola 4 di [[Finali]].
 - Le `Requisito` ripropongono `richiede` ed `esclude` di ogni finale, più il sorteggio quando c'è (`?sorteggio: traditore=...`, `?sorteggio: scheggia=...`). Se un finale cambia condizioni, va riallineata la riga corrispondente.
-- Letti qui: `moschettone_preso`, `patto_orsola`, `orsola_tradita`, `lumite_rivelata`, `pagina_strappata`, `nome_scritto`, `traditore_ucciso`, `traditore_risparmiato`, `c17_traditore_sfuggito`, `bruno_salvo`, `bruno_abbandonato`, `ladro_liberato`, `coro_ascoltato`, `c13_voce_venduta`, `c13_sottrazione`, `c14_corda_ladro`, `c15_cella_toccata`, `c15_chiave_nera`, `c15_tessa_sciolta`, `c16_penna_presa`, `c17_gettati_salutati`, `c17_capo_morto`, `disfatta_2`, `disfatta_3`.
+- Letti qui: `moschettone_preso`, `patto_orsola`, `orsola_tradita`, `c11_patto_tenuto`, `lumite_rivelata`, `pagina_strappata`, `nome_scritto`, `traditore_ucciso`, `traditore_risparmiato`, `c17_traditore_sfuggito`, `bruno_salvo`, `bruno_abbandonato`, `ladro_liberato`, `coro_ascoltato`, `c13_voce_venduta`, `c13_sottrazione`, `c14_corda_ladro`, `c15_cella_toccata`, `c15_chiave_nera`, `c15_tessa_sciolta`, `c16_penna_presa`, `c17_gettati_salutati`, `c17_capo_morto`, `disfatta_2`, `disfatta_3`.
 - Nessuna scelta di C18 crea segni: i finali sono le uniche conseguenze.
 - `disfatta_2` e `disfatta_3` sono creati dal motore (Canone §10); qui li leggo soltanto.
 - Il Lettore Undicesimo ([[Personaggi minori#Il Lettore Undicesimo]]) compare in c18_voci e può essere ripreso negli epiloghi.

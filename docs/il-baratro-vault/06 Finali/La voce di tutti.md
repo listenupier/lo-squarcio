@@ -2,7 +2,7 @@
 tipo: finale
 nome: La voce di tutti
 richiede: [coro_ascoltato, lumite_rivelata, traditore_ucciso]
-esclude: [patto_orsola, pagina_strappata]
+esclude: [c11_patto_tenuto, pagina_strappata]
 tono: amaro
 fondo: libera
 traditore: ucciso
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *libera*. Sorte del traditore: *ucciso*. Interi: *metà*. Tono: *amaro*.
 
-**Segni richiesti:** `coro_ascoltato`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `patto_orsola`, `pagina_strappata`.
+**Segni richiesti:** `coro_ascoltato`, `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `c11_patto_tenuto`, `pagina_strappata`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

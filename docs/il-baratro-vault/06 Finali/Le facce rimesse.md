@@ -2,7 +2,7 @@
 tipo: finale
 nome: Le facce rimesse
 richiede: [tessa_liberata, coro_ascoltato, lumite_rivelata, traditore_risparmiato]
-esclude: [patto_orsola, tessa_finita]
+esclude: [c11_patto_tenuto, tessa_finita]
 tono: ambiguo
 fondo: libera
 traditore: salvato
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *libera*. Sorte del traditore: *salvato*. Interi: *tutti*. Tono: *ambiguo*.
 
-**Segni richiesti:** `tessa_liberata`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `patto_orsola`, `tessa_finita`.
+**Segni richiesti:** `tessa_liberata`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato`. **Segni esclusi:** `c11_patto_tenuto`, `tessa_finita`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

@@ -29,6 +29,18 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Voce:** Svelto, in rima forzata. «Due monete, un gradino, una favola.»
 - **Destini:** (1) Se lo pagate, vi avverte che i Mondatori chiedono di voi. (2) Se lo rifiutate, vende il vostro passaggio al culto. (3) Se lo ascoltate fino in fondo, vi indica un ponte che il Consiglio ha dimenticato di sorvegliare.
 
+## Ghita
+- **Strato:** [[01 La Calata]]
+- **Chi è:** Condannata del Taglio, quarantadue anni, legata alla vostra stessa corda. Ha parlato in piazza contro il Consiglio e ne paga il prezzo con la schiena dritta. Conta i secondi, perché è l'unica cosa che le hanno lasciato.
+- **Voce:** Secca, senza grazie. «Non vi dico grazie. Se lo dico, è come se mi andasse bene.»
+- **Destini:** (1) Con `c01_ghita_salva`, siede a Cappio Basso con un pane intero e gusci di noce davanti, e porta il peso del ragazzo caduto al suo posto. (2) Con `c01_ragazzo_salvo`, cade in quaranta secondi di silenzio, e a Cappio Basso resta di lei il posto vuoto. (3) Con `c01_fila_intera`, sta con Nino, nel debito che il culto non ha ancora riscosso.
+
+## Nino
+- **Strato:** [[01 La Calata]]
+- **Chi è:** Ragazzo di sedici anni, condannato per un sacco di noci. Ha il labbro tagliato dai denti e non sa come si dice a una madre che un figlio è tornato, o non è tornato.
+- **Voce:** Veloce, la voce che si rompe. «Io le noci le ho solo rubate.»
+- **Destini:** (1) Con `c01_ragazzo_salvo`, siede accanto al camino con un guscio di noce in mano e vi scrive l'indirizzo di sua madre. (2) Con `c01_ghita_salva`, cade urlando un nome che non è il suo; la sua testa di gesso vi aspetta nella bottega del [[Il Tessitore di Volti|Tessitore]]. (3) Con `c01_fila_intera`, resta con Ghita, e il sale della Badessa gli è già sulla spalla.
+
 ## Mena Aghi
 - **Strato:** [[01 La Calata]]
 - **Chi è:** La donna che cuce un uomo con il braccio gonfio. Sotto la pelle verde qualcosa luccica: la lumite sta crescendo in lui da questa mattina.
@@ -75,13 +87,13 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Strato:** [[02 Il Fondaco]]
 - **Chi è:** Grigia della [[Cordata Grigia]], cinquant'anni. Ha fatto da madre a metà della cordata e da carceriere all'altra metà, senza distinguere.
 - **Voce:** Materna, rigida. «Il capitano ha detto una cosa. Il debito un'altra.»
-- **Destini:** (1) Resta intrappolata dalla Madre nel [[C06 La Madre delle Radici]]; liberata, vi segue. (2) Se `ivo_amico`, accusa Ivo davanti a tutti dopo l'Eclisse. (3) Se lasciata nel nido, diventa un innesto.
+- **Destini:** (1) Resta intrappolata dalla Madre nel [[C06 La Madre delle Radici]]; liberata, vi segue. (2) Se tagliate la sua radice per prima (`c06_perpetua_per_prima`) e Ivo è il traditore, nell'Eclisse grida contro il suo capitano e una lama la fa tacere: muore con i Grigi, come tutti i compagni presenti. (3) Se lasciata nel nido, diventa un innesto.
 
 ## Duilio il Mulo
 - **Strato:** [[02 Il Fondaco]]
 - **Chi è:** Grigio colossale che porta il carico di tutti. Parla poco e ricorda ogni cosa che è stata detta in sua presenza.
 - **Voce:** Lento, monosillabi. «Porto io.»
-- **Destini:** (1) Muore nel nido della Madre, sotto il peso di un altro. (2) Se salvato, porta un ferito fino alla zattera del Caìgo. (3) Con `nome_aperto` fra voi, è l'unico a non spaventarsi.
+- **Destini:** (1) Se tagliate prima la radice di Perpetua (`c06_perpetua_per_prima`), muore nel nido della Madre, sotto il peso di un altro. (2) Se tagliate la sua radice per prima (`c06_duilio_per_primo`), esce dal nido a fatica e cammina con voi fino alla notte della Bocca, dove muore nell'Eclisse con un braccio ancora teso a portare. (3) Con la gamba spezzata in C03 (`c03_duilio_spezzato`), zoppica ma porta il carico: «Porto io» è l'ultima cosa che dice a un vivo.
 
 ## Tullio Spago
 - **Strato:** [[04 Il Caìgo]]
@@ -111,7 +123,7 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Strato:** [[03 I Broli]]
 - **Chi è:** Guardiano del cancello del frutteto più basso. Apre ai rituali e non fa domande, a meno che non venga pagato per farle.
 - **Voce:** Svogliato, stanco. «Il cancello è aperto. Anche per voi.»
-- **Destini:** (1) Se lo interrogate prima dell'Eclisse, ha visto qualcuno consegnare un sacchetto di sale. (2) Muore nell'Eclisse, appeso al cancello. (3) Se sopravvive, è lui a indicarvi la strada del Caìgo.
+- **Destini:** (1) Se lo interrogate prima dell'Eclisse, ha visto qualcuno consegnare un sacchetto di sale. (2) Muore nell'Eclisse, appeso al cancello. (3) Se lo pagate o lo convincete a parlare, prima di essere appeso vi dice da dove è venuto il sale: dal lato che porta al Caìgo.
 
 ## Isotta Nebbia
 - **Strato:** [[04 Il Caìgo]]

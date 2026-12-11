@@ -2,7 +2,7 @@
 tipo: finale
 nome: Le corde sciolte
 richiede: [bruno_salvo, moschettone_preso, traditore_risparmiato, coro_ascoltato]
-esclude: [bruno_abbandonato, patto_orsola]
+esclude: [bruno_abbandonato, c11_patto_tenuto]
 sorteggio: traditore=nessa
 tono: amaro
 fondo: libera
@@ -16,7 +16,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *libera*. Sorte del traditore: *salvato*. Interi: *quasi tutti*. Tono: *amaro*.
 
-**Segni richiesti:** `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`, `coro_ascoltato`. **Segni esclusi:** `bruno_abbandonato`, `patto_orsola`.
+**Segni richiesti:** `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`, `coro_ascoltato`. **Segni esclusi:** `bruno_abbandonato`, `c11_patto_tenuto`.
 
 **Sorteggio:** `traditore=nessa`.
 

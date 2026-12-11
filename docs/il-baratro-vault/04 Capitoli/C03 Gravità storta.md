@@ -238,11 +238,11 @@ SCELTE
 1. Tirate la catena di Duilio → c03_fuoco
    Riuscita: Duilio arriva sul parapetto e si regge in due.  Maren non ce la fa: la catena le scappa di mano, e la mano che la teneva si chiude nell'anello di ferro. Si sente. Dice solo «Ah», come davanti a un conto sbagliato. Effetti: xp 20, rapporto: Ivo Mezzaluce +1, +segno: c03_maren_mano
 2. Tirate la catena di Maren → c03_fuoco
-   Riuscita: Maren arriva sul parapetto con il registro stretto al petto. Duilio cade sul piatto più basso di una bilancia e non si rialza: la schiena. Ivo scende a prenderlo senza una battuta. Effetti: eco +1, rapporto: Ivo Mezzaluce -1, +segno: c03_duilio_spezzato
+   Riuscita: Maren arriva sul parapetto con il registro stretto al petto. Duilio cade sul piatto più basso di una bilancia e la gamba sinistra si spezza sotto il ginocchio. Ivo scende a prenderlo senza una battuta, e lo fa rialzare a metà. Effetti: eco +1, rapporto: Ivo Mezzaluce -1, +segno: c03_duilio_spezzato
 3. Tentate di prenderli entrambi → c03_fuoco
    Prova: SQUADRA FOR 30
    Riuscita: Siete in troppi per una catena sola, e basta. Il peso si divide. Ivo prende Duilio per la cinghia, voi Maren per il polso. A Duilio resta una caviglia storta. Effetti: xp 40, vita -3
-   Fallimento: Il peso vi trascina tutti. Duilio scivola sul piatto di una bilancia. Maren cade sulla mano. Effetti: vita -5, +segno: c03_duilio_spezzato, +segno: c03_maren_mano
+   Fallimento: Il peso vi trascina tutti. Duilio scivola sul piatto di una bilancia e la gamba si piega male. Maren cade sulla mano. Effetti: vita -5, +segno: c03_duilio_spezzato, +segno: c03_maren_mano
 
 AMBIENTE
 - Nel registro che Maren stringe al petto, tra una pagina e l'altra, spunta il bordo di una foglia secca.
@@ -263,7 +263,7 @@ Testo: Una cantina senza finestre, lontano dalle bilance. Accendete un fuoco con
 SCELTE
 1. Passate a Ivo il pane e il fiasco → fine_capitolo
    Requisito: ?segno: c03_mappe_condivise
-   Riuscita: Ivo lo prende e per un attimo non ha niente da dire. «Quattro, siamo. Pagati in anticipo. Sono l'unico che ha ancora il cappello.» Effetti: xp 25, rapporto: Ivo Mezzaluce +1, +segno: ivo_amico
+   Riuscita: Ivo lo prende e per un attimo non ha niente da dire. «Cinque, siamo: io e quattro grigi. Pagati in anticipo. Sono l'unico che ha ancora il cappello.» Effetti: xp 25, rapporto: Ivo Mezzaluce +1, +segno: ivo_amico
 2. Ascoltate Maren raccontare → fine_capitolo
    Riuscita: «Nei sogni, il trentunesimo giorno, tocco una campana. La più piccola. Non è sulla mappa: la sento.» Si stringe le dita. «Non si ferma. Dorme.» Effetti: xp 20
 3. Chiedete a Maren dove vuole arrivare → fine_capitolo

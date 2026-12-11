@@ -187,6 +187,8 @@ SCELTE
    Riuscita: i frammenti si spengono uno per uno, e in ognuno una voce finisce a metà del nome. Effetti: vita -2, eco +1, +segno: lumite_rivelata
 3. Chiedete all'automa cosa suona → c10_campanaro
    Effetti: xp 30, +segno: lumite_rivelata
+4. Voltate le spalle ai vasetti, senza leggere → c10_campanaro
+   Riuscita: Vi tappate le orecchie e contate i passi del Campanaro. Il frammento finisce il suo nome senza di voi. «Non è vero,» dite. Non ancora. Effetti: xp 10, eco +1
 
 AMBIENTE
 - La lumite che portate in tasca, se ne avete, ha smesso di fare luce e ha cominciato a fare un suono. Piccolo, in tono con i vasetti.
@@ -197,7 +199,7 @@ REGIA
 LOG
 - Scoperto: la lumite è fatta di nomi; ogni frammento ha una voce e un nome; il Taglio è un commercio.
 - Personaggi: [[Il Campanaro]] (arriva).
-- Segni: +lumite_rivelata.
+- Segni: +lumite_rivelata (non la ha chi volta le spalle ai vasetti: è l'unico modo di non saperlo, e chiude alcuni finali).
 - Aperto: l'automa ha qualcosa da dire, ma prima vuole il libro.
 
 ### SCENA c10_campanaro — Il Campanaro
@@ -365,5 +367,5 @@ LOG
 - `c10_nomi_letti` e `c10_pagine_strappate` sono letti in [[C11 Ciò che chiama]] (scene c11_voci e c11_orsola_vuole).
 - `c10_braccio_di_bruno` è letto in [[C12 Il Coro]] (scena c12_addii).
 - `campane_zitte` e `campane_riparate` sono letti in C12 (scene c12_corridoio) e da [[C13 La Sordina]].
-- `lumite_rivelata`: letto in C11 e C12; atteso in [[C16 La Matricola]] (verità intera).
+- `lumite_rivelata`: letto in C11, C12, C14, C16, C17 e nei finali; è un filtro vero perché c10_verita ha una scelta (la 4) che non lo crea. Le altre tre lo creano; le scelte che lo richiedono non sono mai l'unica strada, e ogni scena finale di C18 ha «Fate ciò che potete».
 - Convenzione per le scene doppie a seconda del segno (`c10_discesa_zitte` / `c10_discesa_riparate`): ognuna ha `Condizione` e viene raggiunta da una sola scelta, quindi non serve alcun router.

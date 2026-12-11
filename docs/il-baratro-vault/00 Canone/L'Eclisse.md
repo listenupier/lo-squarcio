@@ -46,6 +46,8 @@ Il motivo deve essere comprensibile e insopportabile. Nessuno dei tre mente su c
 
 **Indizi piantati nel [[C05 Il coro vuoto]]** (leggibili solo dopo): Nessa conta i nodi e ne conta uno in più, sparisce un'ora e torna con le mani lavate; Maren batte tre colpi, uno, tre, sul legno e dice che le tuniche cantano «come in chiesa»; Ivo non dorme, guarda la scheggia, fa firmare la sua mappa e segna «sicuro» il frutteto basso con inchiostro asciutto da ore.
 
+**Equità degli indizi.** Le tre veglie di C05 si giocano tutte e tre in ogni partita, con la stessa forma (un gesto sospetto, una richiesta ai giocatori, una scelta di approfondimento). Il sorteggio `traditore` cambia solo un dettaglio piccolo dentro la scelta di approfondimento (sapore del sale, età del gessetto, odore dell'inchiostro), non chi risulta sospetto: fino a C06 il tavolo ha tre sospettati.
+
 **Se la scheggia è del culto** ([[Canone]] §2, caso C): il traditore è chi l'ha piantata. Il C06 non lo dice; lo dirà il [[C11 Ciò che chiama]].
 
 ## Chi muore

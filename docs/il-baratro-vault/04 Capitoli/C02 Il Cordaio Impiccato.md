@@ -185,7 +185,7 @@ Immagine: corda
 Testo: [[Nessa Tagliacorda|Nessa]] si alza quando le passate accanto. Ha le mani rosse di nodi, e la destra, di nuovo, in tasca. «Uno, due, tre.» Si ferma. «Vengo con voi. So le corde, so medicare, so cos'ha fatto mio padre.» Non è una richiesta. «Se muoio, muoio col cavo in mano. Voglio solo sapere chi l'ha tagliato.»
 
 DIALOGO
-- [[Nessa Tagliacorda]] (guardando il fuoco, non voi): «Il Consiglio mi ha dato un permesso di discesa di tre giorni. Per cercare la corda. Non per cercare lui. Ho letto la riga due volte.»
+- [[Nessa Tagliacorda]] (guardando il fuoco, non voi): «Il Consiglio mi ha dato un permesso di discesa senza data. Per cercare la corda. Non per cercare lui. Ho letto la riga due volte.»
 - [[Nessa Tagliacorda]]: «Non vi chiedo di fidarvi. Vi chiedo di non lasciarmi indietro.»
 
 SCELTE
@@ -207,7 +207,7 @@ REGIA
 - Nessa parla e conta con la stessa voce piatta. Dopo «cos'ha fatto mio padre», una breve pausa.
 
 LOG
-- Scoperto: Nessa ha un permesso di discesa di tre giorni e vuole sapere chi ha tagliato la corda di suo padre.
+- Scoperto: Nessa ha un permesso di discesa senza data e vuole sapere chi ha tagliato la corda di suo padre.
 - Personaggi: Nessa Tagliacorda (compagna da ora).
 - Segni: ?c01_corda_taciuta, ?c01_corda_detta.
 - Aperto: cosa tiene nella tasca; perché dice «so cos'ha fatto».
@@ -370,7 +370,7 @@ LOG
 
 ### SCENA c02_voce — Una voce di gola rotta
 Immagine: corda
-Testo: Dal fondo della corda arriva uno scricchiolio ritmico. Uno, due, tre. Poi una voce di gola rotta: «Scusatemi. Non c'era altro modo.» Non è la voce di un cordaio. Ha un accento che conoscete, e la cadenza di chi chiede perdono. Il cappio gira piano verso di voi.
+Testo: Dal fondo della corda arriva uno scricchiolio ritmico. Uno, due, tre. Poi una voce di gola rotta: «Scusatemi. Non c'era altro modo.» Non è la voce di un cordaio. Ha la cadenza di chi chiede perdono, e Nessa si è fermata con le dita sul cavo. Il cappio gira piano verso di voi.
 
 DIALOGO
 - [[Nessa Tagliacorda]] (immobile, le dita sul cavo): «Mio padre non ha mai chiesto scusa a nessuno. Mai. Neanche a mia madre.»
@@ -392,7 +392,7 @@ REGIA
 - La voce del Cordaio entra a metà battuta dello scricchiolio. Silenzio prima. Nessuna musica.
 
 LOG
-- Scoperto: la voce che ripete «Scusatemi. Non c'era altro modo» ha l'accento di Bruno.
+- Scoperto: la voce che ripete «Scusatemi. Non c'era altro modo» non è di un cordaio, ha la cadenza di chi chiede perdono.
 - Personaggi: Nessa Tagliacorda, il Cordaio.
 - Segni: nessuno.
 - Aperto: perché Bruno chiede scusa a una corda.

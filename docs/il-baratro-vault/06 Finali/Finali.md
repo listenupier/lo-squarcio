@@ -9,33 +9,33 @@ Tutti i finali di *Il Baratro*: una nota ciascuno in questa cartella, con tre sc
 
 | Finale | Richiede | Esclude | Sorteggio | Tono | Fondo | Traditore | Interi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [[Il silenzio]] | `campane_zitte`, `lumite_rivelata`, `traditore_risparmiato` | `campane_riparate`, `patto_orsola` | — | amaro | chiude | risparmiato | quasi tutti |
+| [[Il silenzio]] | `campane_zitte`, `lumite_rivelata`, `traditore_risparmiato` | `campane_riparate`, `c11_patto_tenuto` | — | amaro | chiude | risparmiato | quasi tutti |
 | [[Il sonno]] | `c12_sonno`, `campane_riparate` | `campane_zitte`, `traditore_ucciso`, `traditore_risparmiato` | — | amaro | chiude | vincitore | tutti |
-| [[Le lampade spente]] | `lumite_rivelata`, `traditore_ucciso` | `patto_orsola`, `campane_riparate` | — | ambiguo | chiude | ucciso | quasi tutti |
-| [[La candela]] | `ivo_amico`, `traditore_risparmiato`, `lumite_rivelata` | `patto_orsola` | `traditore=ivo` | tragico | chiude | salvato | metà |
+| [[Le lampade spente]] | `lumite_rivelata`, `traditore_ucciso` | `c11_patto_tenuto`, `campane_riparate` | — | ambiguo | chiude | ucciso | quasi tutti |
+| [[La candela]] | `ivo_amico`, `traditore_risparmiato`, `lumite_rivelata` | `c11_patto_tenuto` | `traditore=ivo` | tragico | chiude | salvato | metà |
 | [[Il tè freddo]] | `orsola_tradita`, `traditore_ucciso` | — | — | tragico | chiude | ucciso | tutti, condannati |
 | [[Il foglio bianco]] | `pagina_strappata`, `lumite_rivelata`, `traditore_risparmiato` | `nome_scritto` | — | ambiguo | libera | risparmiato | tutti |
-| [[La voce di tutti]] | `coro_ascoltato`, `lumite_rivelata`, `traditore_ucciso` | `patto_orsola`, `pagina_strappata` | — | amaro | libera | ucciso | metà |
-| [[La notte di Orlo]] | `c12_coro_libero`, `campane_zitte`, `coro_ascoltato` | `patto_orsola`, `traditore_ucciso`, `traditore_risparmiato` | — | tragico | libera | vincitore | nessuno |
+| [[La voce di tutti]] | `coro_ascoltato`, `lumite_rivelata`, `traditore_ucciso` | `c11_patto_tenuto`, `pagina_strappata` | — | amaro | libera | ucciso | metà |
+| [[La notte di Orlo]] | `c12_coro_libero`, `campane_zitte`, `coro_ascoltato` | `c11_patto_tenuto`, `traditore_ucciso`, `traditore_risparmiato` | — | tragico | libera | vincitore | nessuno |
 | [[La pagina piena]] | `nome_scritto`, `coro_ascoltato`, `traditore_ucciso` | `pagina_strappata` | — | tragico | libera | ucciso | uno in meno |
-| [[Le corde sciolte]] | `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`, `coro_ascoltato` | `bruno_abbandonato`, `patto_orsola` | `traditore=nessa` | amaro | libera | salvato | quasi tutti |
-| [[Il nuovo Scrivano]] | `nome_scritto`, `lumite_rivelata`, `traditore_ucciso` | `pagina_strappata`, `patto_orsola` | — | vittoria che è sconfitta | domina | ucciso | tutti |
-| [[Il Coro al guinzaglio]] | `coro_ascoltato`, `campane_riparate`, `lumite_rivelata`, `traditore_risparmiato` | `patto_orsola`, `campane_zitte` | — | vittoria che è sconfitta | domina | risparmiato | tutti |
+| [[Le corde sciolte]] | `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`, `coro_ascoltato` | `bruno_abbandonato`, `c11_patto_tenuto` | `traditore=nessa` | amaro | libera | salvato | quasi tutti |
+| [[Il nuovo Scrivano]] | `nome_scritto`, `lumite_rivelata`, `traditore_ucciso` | `pagina_strappata`, `c11_patto_tenuto` | — | vittoria che è sconfitta | domina | ucciso | tutti |
+| [[Il Coro al guinzaglio]] | `coro_ascoltato`, `campane_riparate`, `lumite_rivelata`, `traditore_risparmiato` | `c11_patto_tenuto`, `campane_zitte` | — | vittoria che è sconfitta | domina | risparmiato | tutti |
 | [[La Signora del Fondo]] | `c12_signora`, `patto_orsola`, `traditore_risparmiato` | `orsola_tradita` | — | vittoria che è sconfitta | vende | risparmiato | tutti |
 | [[Il debito saldato]] | `patto_orsola`, `disfatta_2` | `orsola_tradita` | `scheggia=consiglio` | tragico | vende | vincitore | uno solo |
 | [[La scheggia piantata]] | `nome_aperto`, `eclisse_compiuta` | `traditore_ucciso`, `traditore_risparmiato` | `scheggia=culto` | tragico | nutre | vincitore | metà |
 | [[La Gola sazia]] | `orsola_tradita`, `lumite_rivelata`, `coro_ascoltato`, `traditore_risparmiato` | `campane_riparate` | — | ambiguo | nutre | risparmiato | quasi tutti |
-| [[Il cuore]] | `c12_cuore`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato` | `patto_orsola` | — | amaro | entra | risparmiato | quasi tutti |
-| [[Il posto di Bruno]] | `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato` | `bruno_abbandonato`, `patto_orsola`, `coro_ascoltato` | `traditore=nessa` | tragico | entra | risparmiato | tutti, tranne Bruno |
+| [[Il cuore]] | `c12_cuore`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato` | `c11_patto_tenuto` | — | amaro | entra | risparmiato | quasi tutti |
+| [[Il posto di Bruno]] | `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato` | `bruno_abbandonato`, `c11_patto_tenuto`, `coro_ascoltato` | `traditore=nessa` | tragico | entra | risparmiato | tutti, tranne Bruno |
 | [[La figlia dell'Appello]] | `bruno_abbandonato`, `moschettone_preso`, `traditore_risparmiato` | `bruno_salvo` | `traditore=nessa` | tragico | entra | risparmiato | tutti, tranne Nessa |
-| [[L'archivista cieca]] | `indovinello_maren`, `traditore_risparmiato` | `patto_orsola` | `traditore=maren` | ambiguo | entra | risparmiato | tutti, tranne Maren |
-| [[La bocca sul petto]] | `nome_aperto`, `lumite_rivelata`, `traditore_ucciso` | `patto_orsola`, `pagina_strappata` | — | amaro | entra | ucciso | quasi tutti |
-| [[Il commercio dei nomi]] | `lumite_rivelata`, `cordaio_frammento` | `patto_orsola`, `cordaio_bruciato`, `traditore_ucciso`, `traditore_risparmiato` | — | amaro | vende | vincitore | quasi tutti |
+| [[L'archivista cieca]] | `indovinello_maren`, `traditore_risparmiato` | `c11_patto_tenuto` | `traditore=maren` | ambiguo | entra | risparmiato | tutti, tranne Maren |
+| [[La bocca sul petto]] | `nome_aperto`, `lumite_rivelata`, `traditore_ucciso` | `c11_patto_tenuto`, `pagina_strappata` | — | amaro | entra | ucciso | quasi tutti |
+| [[Il commercio dei nomi]] | `lumite_rivelata`, `cordaio_frammento` | `c11_patto_tenuto`, `cordaio_bruciato`, `traditore_ucciso`, `traditore_risparmiato` | — | amaro | vende | vincitore | quasi tutti |
 | [[I Recuperatori]] | `disfatta_3` | — | — | tragico | cade | vincitore | nessuno |
-| [[Il secondo taglio]] | `moschettone_preso`, `lumite_rivelata`, `traditore_ucciso` | `bruno_salvo`, `patto_orsola` | — | tragico | chiude | ucciso | nessuno risale |
-| [[Le facce rimesse]] | `tessa_liberata`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato` | `patto_orsola`, `tessa_finita` | — | ambiguo | libera | salvato | tutti |
+| [[Il secondo taglio]] | `moschettone_preso`, `lumite_rivelata`, `traditore_ucciso` | `bruno_salvo`, `c11_patto_tenuto` | — | tragico | chiude | ucciso | nessuno risale |
+| [[Le facce rimesse]] | `tessa_liberata`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato` | `c11_patto_tenuto`, `tessa_finita` | — | ambiguo | libera | salvato | tutti |
 | [[La confessione nel frammento]] | `cordaio_frammento`, `moschettone_preso`, `bruno_abbandonato`, `traditore_ucciso` | `cordaio_bruciato`, `bruno_salvo` | — | amaro | libera | ucciso | quasi tutti |
-| [[La corda nuova]] | `ladro_liberato`, `lumite_rivelata`, `traditore_risparmiato` | `patto_orsola` | — | amaro | chiude | risparmiato | tutti |
+| [[La corda nuova]] | `ladro_liberato`, `lumite_rivelata`, `traditore_risparmiato` | `c11_patto_tenuto` | — | amaro | chiude | risparmiato | tutti |
 
 **Conteggio per tono.** tragico: 10, amaro: 9, ambiguo: 5, vittoria che è sconfitta: 3. In totale 27 finali.
 
@@ -93,37 +93,22 @@ Più finali possono essere ammessi da uno stesso insieme di segni. Si sceglie co
 
 ## Da collegare
 
-C18 Il Baratro non esiste ancora al momento della consegna, quindi nessun finale risulta raggiunto. Quando C18 sarà scritto, ogni riga «Finale:» seguita dal nome del finale tra doppie parentesi quadre dovrà coprire almeno le condizioni qui sotto; i nomi che C18 citerà e che mancano vanno aggiunti come note.
+**Stato: collegato.** [[C18 Il Baratro]] esiste ed è scritto: la scelta di `c18_ultima` porta a una delle sette scene `c18_fine_*` (una per verbo del fondo), e in ognuna ogni finale ha una scelta con un `Requisito` identico a `richiede` e `esclude` della sua nota, più il sorteggio dove c'è. Tutti e 27 i finali hanno una scelta in C18; nessuno è irraggiungibile.
 
-**Nuovi segni da creare o leggere in C17/C18.** Per «vincitore» serve che C17 permetta di non uccidere né risparmiare il traditore (nessuno dei due segni). Le svolte del C12 (`c12_sonno`, `c12_coro_libero`, `c12_signora`, `c12_cuore`) sono già lette da [[Il sonno]], [[La notte di Orlo]], [[La Signora del Fondo]] e [[Il cuore]]; vanno letti anche da C13 come dice il C12.
+**Da dove si raggiunge ciascun finale.**
 
-**Finali non ancora raggiunti da C18 e condizione che servirebbe:**
+- `c18_fine_libera`: [[Il foglio bianco]] (scelta 1), [[La voce di tutti]] (scelta 2), [[La notte di Orlo]] (scelta 3), [[La pagina piena]] (scelta 4), [[Le corde sciolte]] (scelta 5), [[Le facce rimesse]] (scelta 6), [[La confessione nel frammento]] (scelta 7)
+- `c18_fine_domina`: [[Il nuovo Scrivano]] (scelta 1), [[Il Coro al guinzaglio]] (scelta 2)
+- `c18_fine_chiude`: [[Il silenzio]] (scelta 1), [[Il sonno]] (scelta 2), [[Le lampade spente]] (scelta 3), [[La candela]] (scelta 4), [[Il tè freddo]] (scelta 5), [[Il secondo taglio]] (scelta 6), [[La corda nuova]] (scelta 7)
+- `c18_fine_nutre`: [[La scheggia piantata]] (scelta 1), [[La Gola sazia]] (scelta 2)
+- `c18_fine_entra`: [[Il cuore]] (scelta 1), [[Il posto di Bruno]] (scelta 2), [[La figlia dell'Appello]] (scelta 3), [[L'archivista cieca]] (scelta 4), [[La bocca sul petto]] (scelta 5)
+- `c18_fine_vende`: [[La Signora del Fondo]] (scelta 1), [[Il debito saldato]] (scelta 2), [[Il commercio dei nomi]] (scelta 3)
+- `c18_fine_cade`: [[I Recuperatori]] (scelta 1)
 
-- [[Il silenzio]]: verbo del fondo «chiude», con `campane_zitte`, `lumite_rivelata`, `traditore_risparmiato`, senza `campane_riparate`, `patto_orsola`.
-- [[Il sonno]]: verbo del fondo «chiude», con `c12_sonno`, `campane_riparate`, senza `campane_zitte`, `traditore_ucciso`, `traditore_risparmiato`.
-- [[Le lampade spente]]: verbo del fondo «chiude», con `lumite_rivelata`, `traditore_ucciso`, senza `patto_orsola`, `campane_riparate`.
-- [[La candela]]: verbo del fondo «chiude», con `ivo_amico`, `traditore_risparmiato`, `lumite_rivelata`, senza `patto_orsola`, sorteggio `traditore=ivo`.
-- [[Il tè freddo]]: verbo del fondo «chiude», con `orsola_tradita`, `traditore_ucciso`.
-- [[Il foglio bianco]]: verbo del fondo «libera», con `pagina_strappata`, `lumite_rivelata`, `traditore_risparmiato`, senza `nome_scritto`.
-- [[La voce di tutti]]: verbo del fondo «libera», con `coro_ascoltato`, `lumite_rivelata`, `traditore_ucciso`, senza `patto_orsola`, `pagina_strappata`.
-- [[La notte di Orlo]]: verbo del fondo «libera», con `c12_coro_libero`, `campane_zitte`, `coro_ascoltato`, senza `patto_orsola`, `traditore_ucciso`, `traditore_risparmiato`.
-- [[La pagina piena]]: verbo del fondo «libera», con `nome_scritto`, `coro_ascoltato`, `traditore_ucciso`, senza `pagina_strappata`.
-- [[Le corde sciolte]]: verbo del fondo «libera», con `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`, `coro_ascoltato`, senza `bruno_abbandonato`, `patto_orsola`, sorteggio `traditore=nessa`.
-- [[Il nuovo Scrivano]]: verbo del fondo «domina», con `nome_scritto`, `lumite_rivelata`, `traditore_ucciso`, senza `pagina_strappata`, `patto_orsola`.
-- [[Il Coro al guinzaglio]]: verbo del fondo «domina», con `coro_ascoltato`, `campane_riparate`, `lumite_rivelata`, `traditore_risparmiato`, senza `patto_orsola`, `campane_zitte`.
-- [[La Signora del Fondo]]: verbo del fondo «vende», con `c12_signora`, `patto_orsola`, `traditore_risparmiato`, senza `orsola_tradita`.
-- [[Il debito saldato]]: verbo del fondo «vende», con `patto_orsola`, `disfatta_2`, senza `orsola_tradita`, sorteggio `scheggia=consiglio`.
-- [[La scheggia piantata]]: verbo del fondo «nutre», con `nome_aperto`, `eclisse_compiuta`, senza `traditore_ucciso`, `traditore_risparmiato`, sorteggio `scheggia=culto`.
-- [[La Gola sazia]]: verbo del fondo «nutre», con `orsola_tradita`, `lumite_rivelata`, `coro_ascoltato`, `traditore_risparmiato`, senza `campane_riparate`.
-- [[Il cuore]]: verbo del fondo «entra», con `c12_cuore`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato`, senza `patto_orsola`.
-- [[Il posto di Bruno]]: verbo del fondo «entra», con `bruno_salvo`, `moschettone_preso`, `traditore_risparmiato`, senza `bruno_abbandonato`, `patto_orsola`, `coro_ascoltato`, sorteggio `traditore=nessa`.
-- [[La figlia dell'Appello]]: verbo del fondo «entra», con `bruno_abbandonato`, `moschettone_preso`, `traditore_risparmiato`, senza `bruno_salvo`, sorteggio `traditore=nessa`.
-- [[L'archivista cieca]]: verbo del fondo «entra», con `indovinello_maren`, `traditore_risparmiato`, senza `patto_orsola`, sorteggio `traditore=maren`.
-- [[La bocca sul petto]]: verbo del fondo «entra», con `nome_aperto`, `lumite_rivelata`, `traditore_ucciso`, senza `patto_orsola`, `pagina_strappata`.
-- [[Il commercio dei nomi]]: verbo del fondo «vende», con `lumite_rivelata`, `cordaio_frammento`, senza `patto_orsola`, `cordaio_bruciato`, `traditore_ucciso`, `traditore_risparmiato`.
-- [[I Recuperatori]]: verbo del fondo «cade», con `disfatta_3`.
-- [[Il secondo taglio]]: verbo del fondo «chiude», con `moschettone_preso`, `lumite_rivelata`, `traditore_ucciso`, senza `bruno_salvo`, `patto_orsola`.
-- [[Le facce rimesse]]: verbo del fondo «libera», con `tessa_liberata`, `coro_ascoltato`, `lumite_rivelata`, `traditore_risparmiato`, senza `patto_orsola`, `tessa_finita`.
-- [[La confessione nel frammento]]: verbo del fondo «libera», con `cordaio_frammento`, `moschettone_preso`, `bruno_abbandonato`, `traditore_ucciso`, senza `cordaio_bruciato`, `bruno_salvo`.
-- [[La corda nuova]]: verbo del fondo «chiude», con `ladro_liberato`, `lumite_rivelata`, `traditore_risparmiato`, senza `patto_orsola`.
+**Regole di raccordo.**
 
+- In ogni scena `c18_fine_*` tranne `c18_fine_cade` l'ultima scelta, «Fate ciò che potete», non ha requisiti e porta a [[Il silenzio]]: chi non soddisfa nessun finale di quel verbo non resta senza uscita. [[I Recuperatori]] si raggiunge solo con `disfatta_3` (`c18_fine_cade`).
+- **Traditore «vincitore».** Né `traditore_ucciso` né `traditore_risparmiato`: si ottiene nel dilemma di [[C17 Il Kaiadas]] con le scelte 3 e 4, che creano `c17_traditore_sfuggito`. Questo segno è letto da `c18_fuoco` e `c18_libro`, non dai finali: i finali «vincitore» ([[Il sonno]], [[La notte di Orlo]], [[La scheggia piantata]], [[Il debito saldato]], [[Il commercio dei nomi]], [[I Recuperatori]]) escludono i due segni di C17 o non li richiedono.
+- **Il patto con Orsola.** I finali che prima escludevano `patto_orsola` escludono ora `c11_patto_tenuto`, creato in C11 solo da chi tiene fede al patto. Chi accetta il patto in C08 e lo rompe in C11 ha `patto_orsola` e `orsola_tradita` ma non `c11_patto_tenuto`: non resta chiuso fuori. [[La Signora del Fondo]] e [[Il debito saldato]] richiedono `patto_orsola` ed escludono `orsola_tradita`.
+- **Le svolte di C12** (`c12_sonno`, `c12_coro_libero`, `c12_signora`, `c12_cuore`) sono lette da C13 e dai finali [[Il sonno]], [[La notte di Orlo]], [[La Signora del Fondo]] e [[Il cuore]].
+- **Lumite rivelata.** `lumite_rivelata` è un filtro vero: chi in C10 volta le spalle ai vasetti non lo ha, e per lui restano chiusi i finali che lo richiedono.

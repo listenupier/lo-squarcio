@@ -2,7 +2,7 @@
 tipo: finale
 nome: Il commercio dei nomi
 richiede: [lumite_rivelata, cordaio_frammento]
-esclude: [patto_orsola, cordaio_bruciato, traditore_ucciso, traditore_risparmiato]
+esclude: [c11_patto_tenuto, cordaio_bruciato, traditore_ucciso, traditore_risparmiato]
 tono: amaro
 fondo: vende
 traditore: vincitore
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *vende*. Sorte del traditore: *vincitore*. Interi: *quasi tutti*. Tono: *amaro*.
 
-**Segni richiesti:** `lumite_rivelata`, `cordaio_frammento`. **Segni esclusi:** `patto_orsola`, `cordaio_bruciato`, `traditore_ucciso`, `traditore_risparmiato`.
+**Segni richiesti:** `lumite_rivelata`, `cordaio_frammento`. **Segni esclusi:** `c11_patto_tenuto`, `cordaio_bruciato`, `traditore_ucciso`, `traditore_risparmiato`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

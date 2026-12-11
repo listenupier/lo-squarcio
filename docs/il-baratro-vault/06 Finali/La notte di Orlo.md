@@ -2,7 +2,7 @@
 tipo: finale
 nome: La notte di Orlo
 richiede: [c12_coro_libero, campane_zitte, coro_ascoltato]
-esclude: [patto_orsola, traditore_ucciso, traditore_risparmiato]
+esclude: [c11_patto_tenuto, traditore_ucciso, traditore_risparmiato]
 tono: tragico
 fondo: libera
 traditore: vincitore
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *libera*. Sorte del traditore: *vincitore*. Interi: *nessuno*. Tono: *tragico*.
 
-**Segni richiesti:** `c12_coro_libero`, `campane_zitte`, `coro_ascoltato`. **Segni esclusi:** `patto_orsola`, `traditore_ucciso`, `traditore_risparmiato`.
+**Segni richiesti:** `c12_coro_libero`, `campane_zitte`, `coro_ascoltato`. **Segni esclusi:** `c11_patto_tenuto`, `traditore_ucciso`, `traditore_risparmiato`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 

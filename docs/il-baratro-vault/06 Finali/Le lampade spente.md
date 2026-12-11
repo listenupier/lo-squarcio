@@ -2,7 +2,7 @@
 tipo: finale
 nome: Le lampade spente
 richiede: [lumite_rivelata, traditore_ucciso]
-esclude: [patto_orsola, campane_riparate]
+esclude: [c11_patto_tenuto, campane_riparate]
 tono: ambiguo
 fondo: chiude
 traditore: ucciso
@@ -15,7 +15,7 @@ stato: bozza
 
 **Assi.** Al fondo la compagnia: *chiude*. Sorte del traditore: *ucciso*. Interi: *quasi tutti*. Tono: *ambiguo*.
 
-**Segni richiesti:** `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `patto_orsola`, `campane_riparate`.
+**Segni richiesti:** `lumite_rivelata`, `traditore_ucciso`. **Segni esclusi:** `c11_patto_tenuto`, `campane_riparate`.
 
 Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 
