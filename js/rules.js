@@ -230,6 +230,9 @@ function vittoria(S){
 function sconfitta(S){
  const vivi=nonMorti(S);vivi.filter(p=>p.stato!=='recuperato'&&p.stato!=='caduto').forEach(p=>{recupero(S,p);p.lumite=Math.floor((p.lumite||0)/2)});
  S.disfatte=(S.disfatte||0)+1;if(S.c&&S.c.segni)S.c.segni['disfatta_'+Math.min(3,S.disfatte)]=true;
+ if(S.onore){S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;if(S.c){S.c.fase='epilogo';S.c.scena=null;S.c.onoreCaduta=true}
+  log(S,"Modalità Onore: la compagnia è caduta e nessuno verrà a prendervi.",'morte','');
+  flash(S,{k:'sconfitta',tit:'La corda è tagliata',sub:'Modalità Onore: la campagna finisce qui.'});return}
  S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;
  log(S,"La compagnia è caduta. L'Ordine della Corda vi riporta in superficie, uno per uno.",'morte','');
  flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?"Vi risvegliate al tempio di Orlo. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Lo Squarcio ha preso tutta la compagnia."});
@@ -385,7 +388,8 @@ SQ.applica=(S,a,ctx)=>{
  case 'usa':{if(!mio)return 'Non tuo';if(S.combat){if(SQ.diTurno(S)!==a.pid)return 'Non è il tuo turno';return mossa(S,{m:'usa',item:a.item},p)}
   if(p.stato!=='ok'&&p.stato!=='recuperato')return 'Non puoi';const r=usaOggetto(S,p,a.item,false);if(r.startsWith('!'))return r.slice(1);log(S,r,'',p.nome);return}
  case 'cicatrice':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';if(!p.cicatrice)return 'Nessuna cicatrice';const c=60*p.cicatrice;if(p.lumite<c)return `Servono ${c} lumite`;p.lumite-=c;p.cicatrice--;p.eco=Math.max(p.cicatrice,p.eco-1);log(S,`fa purificare una cicatrice d'Eco al tempio (${c} lumite).`,'',p.nome);return}
- case 'punto':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';if(!['FOR','AGI','MEN'].includes(a.stat))return 'Statistica?';p.alloc=p.alloc||{};const k=p.alloc[a.stat]||0;if(k>=3)return 'Già al massimo (+3)';if(SQ.punti(p)<k+1)return `Servono ${k+1} punti`;p.alloc[a.stat]=k+1;log(S,`allena ${a.stat}: ora +${k+1}.`,'',p.nome);return}
+ case 'onore':{if(S.combat)return 'Non ora';if(S.c&&S.c.cap>0)return 'Si sceglie solo prima del primo capitolo';S.onore=!S.onore;log(S,S.onore?'Modalità Onore attiva: una disfatta chiude la campagna.':'Modalità Onore disattivata.','','');return null}
+  case 'punto':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';if(!['FOR','AGI','MEN'].includes(a.stat))return 'Statistica?';p.alloc=p.alloc||{};const k=p.alloc[a.stat]||0;if(k>=3)return 'Già al massimo (+3)';if(SQ.punti(p)<k+1)return `Servono ${k+1} punti`;p.alloc[a.stat]=k+1;log(S,`allena ${a.stat}: ora +${k+1}.`,'',p.nome);return}
  case 'versa':{if(!mio)return 'Non tuo';const n=Math.floor(+a.n||0);if(n<=0||n>p.lumite)return 'Quanto?';p.lumite-=n;S.cassa=(S.cassa||0)+n;log(S,`versa ${n} lumite nella cassa comune (ora ${S.cassa}).`,'',p.nome);return}
  case 'costruisci':{if(!p&&!M)return 'Chi?';if(S.fase!=='citta')return 'La sede è a Orlo';const e=SEDE[a.edificio];if(!e)return 'Edificio?';S.sede=S.sede||{};const l=S.sede[a.edificio]||0;if(l>=3)return 'Già al massimo';const c=e.costi[l];if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;S.sede[a.edificio]=l+1;log(S,`La compagnia costruisce: ${e.n} livello ${l+1} (${e.liv[l]}). Pagato dalla cassa: ${c}.`,'crit',p?.nome||'');return}
  case 'potenzia':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'La fucina è a Orlo';const slot=a.slot==='armatura'?'armatura':'arma',id=p[slot];if(!id)return 'Niente da potenziare';const o=OGGETTI[id],base=o.base||id,liv=o.liv||0;
@@ -446,6 +450,6 @@ SQ.applica=(S,a,ctx)=>{
  return err||null;
 };
 SQ._={eco,ferisci,cura,daiXp,lumite,iniziaCombattimento,pescaMostri,oggettoCasuale,flash,log,attivi,nonMorti,recupero,sconfitta,d,tira,pick};
-SQ._tiroMorte=tiroMorte;SQ._vittoria=vittoria;
+SQ._tiroMorte=tiroMorte;SQ._vittoria=vittoria;SQ._sconfitta=sconfitta;
 if(typeof module!=='undefined')module.exports=SQ;else root.SQ=SQ;
 })(this);
