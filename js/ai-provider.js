@@ -5,7 +5,7 @@
   'use strict';
   const isNode = typeof module !== 'undefined' && module.exports;
 
-  const GEMINI_DEFAULT = 'gemini-2.5-flash';
+  const GEMINI_DEFAULT = 'gemini-flash-latest'; // alias di Google: segue l'ultimo Flash (2.5 Flash ritirato, risponde 404)
   const TIMEOUT_MS = 30000;
 
   function getFetch(fetchFn) {

@@ -237,7 +237,7 @@ test('chiediAlMaster chiama endpoint Gemini corretto e ritorna risposta validata
 
   assert.equal(
     capturedUrl,
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
   );
   assert.equal(capturedInit.headers['x-goog-api-key'], 'secret+key');
   assert.ok(!capturedUrl.includes('key='));
