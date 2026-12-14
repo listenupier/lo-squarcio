@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-> Scritto con `/impeccable init` il 14 dicembre 2026 leggendo solo il repository (CLAUDE.md, README.md, CREDITS.md, `docs/superpowers/handoff-claude-code.md`, `docs/storia/bibbia.md`, `docs/il-baratro-vault/00 Canone/Tono e divieti.md`). Pietro ha risposto su esperienza richiesta e durata della campagna; ogni voce «DA DEFINIRE» è ancora una domanda aperta, non una decisione.
+> Scritto con `/impeccable init` il 14 dicembre 2026 leggendo solo il repository (CLAUDE.md, README.md, CREDITS.md, `docs/superpowers/handoff-claude-code.md`, `docs/storia/bibbia.md`, `docs/il-baratro-vault/00 Canone/Tono e divieti.md`). Pietro ha risposto alle domande il 14 dicembre; ogni voce «DA DEFINIRE» è ancora una domanda aperta, non una decisione.
 
 ## Platform
 
@@ -16,7 +16,8 @@ web
 - Il gioco resta «solo tra amici»: non è in pubblicazione e non cerca un pubblico esterno.
 - Esperienza richiesta: zero. Chi non ha mai giocato a D&D deve poter iniziare. La prima fase è un tutorial accompagnato che spiega le regole mentre si gioca; poi l'accompagnamento sparisce, perché dopo un po' non serve più (Pietro, 14 dic 2026).
 - Durata: la campagna è lunga, più incontri e molte ore di gioco, anche un mese. Non si esaurisce in una serata (Pietro, 14 dic 2026).
-- DA DEFINIRE: quante persone per tavolo (minimo e massimo), durata di un singolo incontro.
+- Giocatori per tavolo: fino a 8. Il voto e i turni devono reggere un gruppo numeroso (Pietro, 14 dic 2026).
+- Durata di un incontro: più di 2 ore. Servono salvataggi a metà partita (Pietro, 14 dic 2026).
 
 ## Product Purpose
 
@@ -47,8 +48,8 @@ Gioco di ruolo dark fantasy horror cooperativo, campagna lunga. Il Master è un'
 - La chiave dell'IA si inserisce solo nel pannello Master IA, salvata nel browser; mai nel repository.
 - `main` e `gh-pages` non si toccano senza decisione esplicita di Pietro; deploy solo con `scripts/deploy.sh`.
 - Da fare secondo l'handoff: dettatura vocale per il Master IA (oggi assente; tenere sempre la scrittura); tabellone sul telefono con mappa intera a schermo, ritratti al posto delle lettere, caselle raggiungibili evidenziate, interazione a tocco ancora da provare.
-- DA DEFINIRE: se le vecchie campagne storia1/2/3 restano in `index.html` (toglierle rompe i salvataggi in corso).
-- DA DEFINIRE: telefono più vecchio o più lento che deve far girare il tabellone 3D.
+- Vecchie campagne storia1/2/3 in `index.html`: da rimuovere più avanti, dopo che i salvataggi in corso sono finiti (Pietro, 14 dic 2026).
+- Telefono minimo: il tabellone 3D deve reggere su un telefono di fascia media di 3-4 anni fa (Pietro, 14 dic 2026).
 
 ## Brand Commitments
 
@@ -57,7 +58,7 @@ Gioco di ruolo dark fantasy horror cooperativo, campagna lunga. Il Master è un'
 - Divieti permanenti: niente nomi o elementi riconoscibili di Berserk, Dark Souls, Bloodborne, Blasphemous; niente mostri di Wizards (Mind Flayer, Beholder) né aggiunte di altri autori al mito di Lovecraft. Non copiare testo da Player's Handbook, DMG o Monster Manual: solo regole e numeri.
 - Violenza sessuale: solo come conseguenza raccontata, mai mostrata, mai fatta dai giocatori, mai su minori.
 - Asset esistenti: icone game-icons.net (CC BY 3.0, 114 icone elencate in CREDITS.md); font Shippori Mincho B1, Zen Kaku Gothic New, Dela Gothic One (OFL); arte nel branch `arte`.
-- DA DEFINIRE: `Tono e divieti.md` cita ancora Berserk, Elden Ring e Darkest Dungeon come riferimenti di tono, mentre CLAUDE.md vieta gli elementi di Berserk. Va chiarito se restano riferimenti di atmosfera o vanno tolti.
+- Berserk, Elden Ring e Darkest Dungeon restano solo come riferimento di atmosfera nei documenti interni: nessun elemento riconoscibile nel gioco né nel testo (Pietro, 14 dic 2026).
 
 ## Evidence on Hand
 
@@ -77,4 +78,4 @@ Gioco di ruolo dark fantasy horror cooperativo, campagna lunga. Il Master è un'
 
 ## Accessibility & Inclusion
 
-- DA DEFINIRE: nessuno standard o bisogno specifico documentato (daltonismo, dimensione del testo, giocatori che non leggono bene lo schermo durante la partita a voce).
+- Nessun requisito per ora: l'accessibilità si aggiunge più avanti (scelta di Pietro, 14 dic 2026).
