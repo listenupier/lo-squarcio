@@ -178,6 +178,7 @@
       st.msg = {};
     }
     potaLog(st);
+    specchia(S);
     return null;
   }
 
@@ -206,10 +207,26 @@
     st.modo = {};
     st.msg = {};
     potaLog(st);
+    specchia(S);
     return null;
   }
 
   // Scrive nei PG della partita ciò che è successo nello scontro. Stati legacy: ok / terra / recuperato.
+  // Durante lo scontro la scheda dei PG (barra vita, Eco, slot) segue subito i valori reali, senza cambiare lo stato.
+  function specchia(S) {
+    const st = S.combat5e;
+    if (!st || !st.scontro) return;
+    for (const c of Object.values(st.scontro.creature)) {
+      if (c.lato !== 'pg') continue;
+      const p = S.pgs[c.id];
+      if (!p) continue;
+      p.hp = Math.max(0, Math.min(p.hpMax, c.hp));
+      if (c.slot) p.slot = { ...c.slot };
+      if (Number.isFinite(c.san)) p.san = c.san;
+      if (root.SQ && root.SQ.sanSync) root.SQ.sanSync(p);
+    }
+  }
+
   function riportaNeiPg(S) {
     const st = S.combat5e;
     for (const c of Object.values(st.scontro.creature)) {

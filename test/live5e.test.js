@@ -277,3 +277,14 @@ test('aumento di caratteristica: si sceglie ai livelli 4, 8... e rispetta i limi
   const D = require('../js/dnd5e/data5e.js');
   assert.equal(D.XP_LIVELLI.length, 20);
 });
+
+test('durante lo scontro la scheda del PG segue i PF reali', () => {
+  const S = gruppo(2);
+  SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
+  const c = Object.values(S.combat5e.scontro.creature).find((x) => x.lato === 'pg');
+  c.hp = Math.max(0, c.hp - 3);
+  L5.tick(S, Date.now() + 1); // qualsiasi passo del motore sincronizza
+  L5.applica(S, { k: 'bottone', tipo: 'fine' }, { dev: devDi(S), master: true });
+  const p = S.pgs[c.id];
+  assert.equal(p.hp, S.combat5e.scontro.creature[c.id].hp);
+});
