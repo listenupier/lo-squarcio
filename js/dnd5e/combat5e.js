@@ -85,7 +85,7 @@
     }
     const base = {
       tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, tot: r.tot,
-      tiro: { dado: 'd20', valore: r.tiro, mod: r.mod, totale: r.tot, contro: r.ca, vantaggio: r.vantaggio,
+      tiro: { dado: 'd20', valore: r.tiro, dadi: r.dadi, mod: r.mod, totale: r.tot, contro: r.ca, vantaggio: r.vantaggio,
         esito: r.crit ? 'critico' : r.colpito ? 'successo' : r.fumble ? 'fallimento critico' : 'fallimento' },
       colpito: r.colpito, crit: r.crit, danni: r.danni, motivi: r.motivi
     };
