@@ -121,3 +121,17 @@ test('tiro: campi veri del motore (dado "d20", esito successo/fallimento/critico
   assert.equal(v.dadi.length, 1);
   assert.equal(v.modo, 'Vantaggio');
 });
+
+test('tiro: tiro.dadi del motore, due d20 affiancati, acceso quello scelto', () => {
+  const D3 = carica();
+  const sv = D3.modelloTiro({ tipo: 'mancato', colpito: false, tiro: { dado: 'd20', valore: 6, dadi: [6, 17], mod: 3, totale: 9, contro: 14, vantaggio: 'svantaggio', esito: 'fallimento' } });
+  uguale(sv.dadi, [{ n: 6, spento: false }, { n: 17, spento: true }]);
+  assert.equal(sv.modo, 'Svantaggio');
+  const uno = D3.modelloTiro({ tipo: 'colpo', colpito: true, inflitti: 4, tiro: { dado: 'd20', valore: 11, dadi: [11], mod: 3, totale: 14, contro: 12, vantaggio: null, esito: 'successo' } });
+  assert.equal(uno.dadi.length, 1);
+  assert.equal(uno.modo, '');
+  // salvezza con due dadi ma vantaggio null: etichetta dedotta dal dado scelto
+  const ts = D3.modelloTiro({ tipo: 'salvezza', colpito: false, tiro: { dado: 'd20', valore: 15, dadi: [3, 15], mod: 1, totale: 16, contro: 13, vantaggio: null, esito: 'successo' } });
+  assert.equal(ts.modo, 'Vantaggio');
+  uguale(ts.dadi, [{ n: 15, spento: false }, { n: 3, spento: true }]);
+});

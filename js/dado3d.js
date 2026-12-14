@@ -96,7 +96,7 @@ const rigaTiro=(t,attacco)=>{
 };
 const dadiTiro=t=>{
  if(!t||t.valore==null)return [];
- if(t.vantaggio&&Array.isArray(t.dadi)&&t.dadi.length===2){const i=t.dadi.indexOf(t.valore),j=i<0?1:1-i;return [{n:t.valore,spento:false},{n:t.dadi[j],spento:true}]}
+ if(Array.isArray(t.dadi)&&t.dadi.length===2){const i=t.dadi.indexOf(t.valore),j=i<0?1:1-i;return [{n:t.valore,spento:false},{n:t.dadi[j],spento:true}]}
  return [{n:t.valore,spento:false}];
 };
 const modelloTiro=(e,nome)=>{
@@ -110,7 +110,7 @@ const modelloTiro=(e,nome)=>{
   numero:t&&t.valore!=null?t.valore:(danno?inf:null),
   sotto:t&&t.valore!=null?'':(danno?'danni':''),
   riga:rigaTiro(t,attacco),
-  modo:v?(String(v).toLowerCase().startsWith('sv')?'Svantaggio':'Vantaggio'):'',
+  modo:v?(String(v).toLowerCase().startsWith('sv')?'Svantaggio':'Vantaggio'):(t&&Array.isArray(t.dadi)&&t.dadi.length===2&&t.dadi[0]!==t.dadi[1]?(t.valore===Math.max(...t.dadi)?'Vantaggio':'Svantaggio'):''),
   esito:testoEsito(e),
   danno:t&&t.valore!=null?danno:''
  };
