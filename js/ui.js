@@ -551,11 +551,12 @@ let ev5eVisto=0,ev5eDi=null;
 function numeriDanno5e(v){const V=window.SQ_VFX;if(!V||!b3dCtrl||!b3dCtrl.posizioneSchermo||!Array.isArray(v.eventi))return;
  const di=APP.scontro5e||'live',ult=v.eventi.length?v.eventi[v.eventi.length-1].id:0;
  if(di!==ev5eDi||ult<ev5eVisto){ev5eDi=di;ev5eVisto=ult;return} /* scontro nuovo: il passato non si rigioca */
- let k=0;const num=(p,val,o)=>{const d=k++;setTimeout(()=>V.numeroFluttuante(p.x+(d?(d%2?30:-30):0),p.y-d*10,val,o),d*180)}; /* più colpi insieme: uno dopo l'altro */
- for(const e of v.eventi){if(e.id<=ev5eVisto)continue;const pos=b3dCtrl.posizioneSchermo(e.a);if(!pos)continue;
+ let k=0;const nuovi=[];const num=(p,val,o)=>{const d=k++;setTimeout(()=>V.numeroFluttuante(p.x+(d?(d%2?30:-30):0),p.y-d*10,val,o),d*180)}; /* più colpi insieme: uno dopo l'altro */
+ for(const e of v.eventi){if(e.id<=ev5eVisto)continue;nuovi.push(e);const pos=b3dCtrl.posizioneSchermo(e.a);if(!pos)continue;
   if(e.tipo==='colpo'&&e.inflitti>0)num(pos,-e.inflitti,{crit:e.crit});
   else if(e.tipo==='cura'&&e.inflitti>0)num(pos,e.inflitti,{tipo:'cura'});
   else if(e.tipo==='mancato')num(pos,0,{tipo:'mancato'})}
+ try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol)})}catch(x){} /* overlay del tiro (dado3d.js) */
  ev5eVisto=ult}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');

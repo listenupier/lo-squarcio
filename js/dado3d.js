@@ -70,5 +70,84 @@ D3.fisico=async n=>{
  }catch(e){prova=null;return false}
 };
 D3.nascondi=()=>{const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
+/* ---- Overlay del tiro nello scontro 5e: per ogni attacco/tiro un d20 che ruota ~900ms, poi il numero grande,
+   la riga «valore + mod = totale contro CA/CD» e l'esito. Parte pura (modello) + parte DOM (mostraTiri). ---- */
+const TIRO_MS={rotazione:900,totale:1800,uscita:200};
+const ATTACCO=['colpo','mancato'];
+const ESITI={critico:['Critico!','crit'],'fallimento critico':['Fallimento critico','fumble'],colpito:['Colpito','ok'],mancato:['Mancato','ko'],riuscito:['Riuscito','ok'],fallito:['Fallito','ko']};
+/* d20 naturale: dado assente, 20 o 'd20' */
+const naturale=t=>(t.dado==null||t.dado===20||t.dado==='d20')?t.valore:null;
+const testoEsito=e=>{
+ const t=e.tiro||{},nat=naturale(t),ts=e.tipo==='salvezza';
+ let k=typeof t.esito==='string'?t.esito.toLowerCase():'';
+ if(k==='successo')k=ts?'':'colpito';else if(k==='fallimento')k=ts?'':'mancato';
+ if(ts&&!ESITI[k])return e.colpito===false?{testo:'Resiste',cls:'ok'}:{testo:'Fallisce',cls:'ko'};
+ if(ESITI[k])return {testo:ESITI[k][0],cls:ESITI[k][1]};
+ if(nat===1)return {testo:'Fallimento critico',cls:'fumble'};
+ if(e.crit===true||nat===20)return {testo:'Critico!',cls:'crit'};
+ return e.colpito===false?{testo:'Mancato',cls:'ko'}:{testo:'Colpito',cls:'ok'};
+};
+const rigaTiro=(t,attacco)=>{
+ if(!t||t.valore==null)return '';
+ const mod=+t.mod||0,tot=t.totale!=null?t.totale:t.valore+mod;
+ let r=`${t.valore} ${mod<0?'−':'+'} ${Math.abs(mod)} = ${tot}`;
+ if(t.contro!=null)r+=` contro ${t.controTipo||(t.tipo&&t.tipo!=='attacco'?'CD':attacco?'CA':'CD')} ${t.contro}`;
+ return r;
+};
+const dadiTiro=t=>{
+ if(!t||t.valore==null)return [];
+ if(t.vantaggio&&Array.isArray(t.dadi)&&t.dadi.length===2){const i=t.dadi.indexOf(t.valore),j=i<0?1:1-i;return [{n:t.valore,spento:false},{n:t.dadi[j],spento:true}]}
+ return [{n:t.valore,spento:false}];
+};
+const modelloTiro=(e,nome)=>{
+ const t=e.tiro||null,attacco=ATTACCO.includes(e.tipo),inf=+e.inflitti||0;
+ const dd=Array.isArray(e.dadiDanno)?e.dadiDanno:[],tipo=e.tipoDanno?` · ${e.tipoDanno}`:'';
+ const danno=e.colpito!==false&&inf>0?(dd.length?`${dd.join(' + ')} → `:'')+`${inf} danni${tipo}`:'';
+ const v=t&&t.vantaggio;
+ return {
+  chi:(typeof nome==='function'&&(nome(e.da)||nome(e.a)))||'',
+  dadi:dadiTiro(t),
+  numero:t&&t.valore!=null?t.valore:(danno?inf:null),
+  sotto:t&&t.valore!=null?'':(danno?'danni':''),
+  riga:rigaTiro(t,attacco),
+  modo:v?(String(v).toLowerCase().startsWith('sv')?'Svantaggio':'Vantaggio'):'',
+  esito:testoEsito(e),
+  danno:t&&t.valore!=null?danno:''
+ };
+};
+const tiriDaMostrare=ev=>Array.isArray(ev)?ev.filter(e=>e&&(e.tiro||ATTACCO.includes(e.tipo))).slice(-3):[];
+Object.assign(D3,{TIRO_MS,testoEsito,rigaTiro,modelloTiro,tiriDaMostrare});
+
+/* parte DOM: una coda, un tiro alla volta; non blocca il tavolo (solo la carta del tiro prende il tocco, e la chiude) */
+const escT=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let coda=[],tiroT=[],tiroOpz={};
+const chiudiTiro=()=>{tiroT.forEach(clearTimeout);tiroT=[];coda=[];const h=document.getElementById('tiro5e');if(h)h.innerHTML=''};
+const prossimoTiro=()=>{
+ const h=document.getElementById('tiro5e'),m=coda.shift();if(!h||!m)return;
+ const rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?TIRO_MS.rotazione:0;
+ h.innerHTML=`<div class="tiro-carta${rid?' rid':''}" role="status" aria-live="polite">`+
+  (m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>`:''}</div>`:'')+
+  `<div class="tiro-dadi">${m.dadi.map(d=>`<div class="tiro-d${d.spento?' spento':''}">${D3.html(d.n)}<b class="tiro-n">${d.n}</b></div>`).join('')}`+
+  (!conDado&&m.numero!=null?`<div class="tiro-d senza"><b class="tiro-n">${m.numero}</b></div>`:'')+`</div>`+
+  (m.sotto?`<div class="tiro-sotto">${m.sotto}</div>`:'')+
+  (m.riga?`<div class="tiro-riga">${escT(m.riga)}</div>`:'')+
+  `<div class="tiro-es ${m.esito.cls}">${escT(m.esito.testo)}</div>`+
+  (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'')+`</div>`;
+ const c=h.firstChild;c.addEventListener('click',chiudiTiro);
+ c.style.setProperty('--rot',rot+'ms');
+ h.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));
+ if(conDado&&tiroOpz.suono)try{tiroOpz.suono('dado_lancio',.7)}catch(x){}
+ tiroT.push(setTimeout(()=>{c.classList.add('fermo');if(tiroOpz.suono)try{tiroOpz.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}},rot));
+ tiroT.push(setTimeout(()=>c.classList.add('via'),TIRO_MS.totale-TIRO_MS.uscita));
+ tiroT.push(setTimeout(()=>{if(c.parentNode)c.remove();prossimoTiro()},TIRO_MS.totale));
+};
+D3.mostraTiri=(eventi,opz={})=>{
+ if(typeof document==='undefined')return;
+ const nuovi=tiriDaMostrare(eventi).map(e=>modelloTiro(e,opz.nome));if(!nuovi.length)return;
+ tiroOpz=opz;let h=document.getElementById('tiro5e');
+ if(!h){h=document.createElement('div');h.id='tiro5e';document.body.appendChild(h)}
+ const libero=!h.firstChild;coda=coda.concat(nuovi).slice(-3);if(libero)prossimoTiro();
+};
+D3.chiudiTiro=chiudiTiro;
 root.SQ_DADO3D=D3;
 })(this);

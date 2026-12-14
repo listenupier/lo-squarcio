@@ -364,5 +364,31 @@ nav.tabs .dot{animation-iteration-count:3}
 .carta-nemico5e .cn-difese{margin:8px 0 0;font-size:14px;color:var(--mut)}
 @media (min-width:900px){.carta-nemico5e{bottom:96px}}
 
+<<<<<<< Updated upstream
 #salvato{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:20;font:700 11px/1 'Alegreya Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cfc6ad;background:#0009;border-radius:10px;padding:5px 9px;opacity:0;transition:opacity .3s;pointer-events:none}
 #salvato.on{opacity:.85}
+=======
+/* ===== Tiro dello scontro 5e: d20 che ruota (~900ms), poi numero grande, riga del tiro ed esito. Non blocca il tavolo ===== */
+#tiro5e{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));z-index:24;display:flex;justify-content:center;pointer-events:none}
+.tiro-carta{pointer-events:auto;cursor:pointer;min-width:210px;max-width:min(320px,86vw);padding:10px 18px 14px;border-radius:14px;text-align:center;color:#efe0bd;background:rgba(12,9,6,.96);border:1px solid rgba(201,162,90,.45);box-shadow:0 12px 30px rgba(0,0,0,.6);animation:tiroEntra .18s ease-out both;transition:opacity .2s,transform .2s}
+.tiro-carta.via{opacity:0;transform:translateY(-8px)}
+@keyframes tiroEntra{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+.tiro-chi{font:italic 400 15px "IM Fell English",serif;color:#c9bca0;margin-bottom:2px}
+.tiro-dadi{display:flex;align-items:center;justify-content:center;gap:10px}
+.tiro-d{position:relative;width:120px;height:120px}
+.tiro-d canvas.d3{width:100%;height:100%;display:block;transition:opacity .2s;filter:drop-shadow(0 10px 8px rgba(0,0,0,.6))}
+.tiro-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 76px/1 "Grenze Gotisch",serif;color:#fff4dc;text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.95);opacity:0;transform:scale(.6)}
+.tiro-d.spento{width:60px;height:60px;opacity:.4;filter:grayscale(1)}
+.tiro-d.spento .tiro-n{font-size:32px}
+.tiro-d.senza{width:auto;height:auto;min-height:84px}
+.tiro-d.senza .tiro-n{position:static;height:84px}
+.tiro-sotto{font:400 14px "IM Fell English",serif;color:#c9bca0;margin-top:-6px}
+.tiro-riga{font:600 17px/1.2 "IM Fell English",serif;margin-top:4px;opacity:0}
+.tiro-es{font:400 30px/1.05 "Grenze Gotisch",serif;margin-top:4px;opacity:0;transform:scale(.8)}
+.tiro-es.ok{color:var(--carta)}.tiro-es.ko{color:#a89c86}.tiro-es.crit{color:var(--ottone2)}.tiro-es.fumble{color:var(--sangl)}
+.tiro-danno{font:400 15px "IM Fell English",serif;color:#e6c9a0;margin-top:2px;opacity:0}
+.fermo .tiro-n,.fermo .tiro-es{opacity:1;transform:none;transition:opacity .18s,transform .24s cubic-bezier(.2,.9,.3,1.3)}
+.fermo .tiro-riga,.fermo .tiro-danno{opacity:1;transition:opacity .2s .08s}
+.fermo .tiro-d:not(.spento) canvas.d3{opacity:.4}
+.tiro-carta.rid,.tiro-carta.rid .tiro-n,.tiro-carta.rid .tiro-es{animation:none;transform:none}
+>>>>>>> Stashed changes
