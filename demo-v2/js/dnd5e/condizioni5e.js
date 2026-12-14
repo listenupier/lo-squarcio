@@ -82,7 +82,7 @@
     // Schivata: vantaggio ai TS di Destrezza finché puoi muoverti e non sei incapacitato
     const schiva = stat === 'DES' && c.schivata && !incapacitato(c) && velocita(c) !== 0;
     const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio) || schiva, svantaggio, sfinimento: c.sfinimento || 0, bonus, rng: opts.rng });
-    return { ok: e.tot >= cd, autoFallito: false, tot: e.tot, tiro: e.scelto, bonus };
+    return { ok: e.tot >= cd, autoFallito: false, tot: e.tot, tiro: e.scelto, dadi: e.dadi, bonus };
   }
 
   function prova(c, abilita, cd, opts = {}) {
