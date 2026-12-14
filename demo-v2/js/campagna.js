@@ -314,7 +314,7 @@ function risolviScena(S){
  if(o.prova){const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd);
   _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:chi.nome,az:o.t})}
  const eff=(ok?o.ok:o.ko)||o.ok||{};const res=applicaEffetti(S,eff,chi);
- c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat}:null,vai:eff.vai||'continua',mostro:eff.mostro||null};
+ c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null};
  _.log(S,`«${o.t}»${o.prova?` (${o.prova.stat} ${d}→${tot} su ${o.prova.cd})`:''}: ${c.esito.testo} ${res?'('+res+')':''}`,o.prova&&!ok?'fail':'',chi?.nome||'');
  c.voti={};c.votoT=0;
  if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}

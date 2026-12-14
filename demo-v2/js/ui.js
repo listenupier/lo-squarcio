@@ -609,12 +609,25 @@ function animaRender(){
 }
 /* ---------- render ---------- */
 const NOMI={gioco:'Gioco',scheda:'Scheda',diario:'Diario',tavolo:'Lobby'},TI={gioco:'u_gioco',scheda:'u_scheda',diario:'u_diario',tavolo:'u_lobby'};
+/* Ridisegno: nello scontro 5e il riquadro del tabellone 3D (#board3d-s5e col suo canvas) resta al suo posto;
+   si sostituisce solo quello che sta prima e dopo (titolo, pulsanti, PF, cronaca). Altrimenti tutto come prima. */
+function scriviApp(html){
+ const app=$('#app'),vecchio=app.querySelector(':scope>.board3d-wrap');
+ if(!vecchio||!vecchio.querySelector('#board3d-s5e canvas')){app.innerHTML=html;return}
+ const t=document.createElement('template');t.innerHTML=html;const nuovo=t.content.querySelector(':scope>.board3d-wrap');
+ if(!nuovo||!nuovo.querySelector('#board3d-s5e')){app.innerHTML=html;return}
+ while(app.firstChild&&app.firstChild!==vecchio)app.firstChild.remove();
+ while(vecchio.nextSibling)vecchio.nextSibling.remove();
+ const nodi=[...t.content.childNodes],i=nodi.indexOf(nuovo);
+ vecchio.before(...nodi.slice(0,i));vecchio.after(...nodi.slice(i+1));
+ const hv=vecchio.querySelector('.board3d-hud'),hn=nuovo.querySelector('.board3d-hud');if(hv&&hn&&hv.innerHTML!==hn.innerHTML)hv.innerHTML=hn.innerHTML;
+}
 function render(){
  const keep={};['pn','jc','tn','imp','gemini-key','ai-ask'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
- $('#app').innerHTML=APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo();
+ scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
  animaRender();
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
