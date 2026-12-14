@@ -68,10 +68,19 @@
             body: JSON.stringify(body),
             signal: t.signal
           });
-          if (!res || !res.ok) return null;
+          if (!res || !res.ok) {
+            let msg = '';
+            try { const j = await res.json(); msg = (j && j.error && j.error.message) || ''; } catch (z) { /* corpo non JSON */ }
+            SQ_AIPROV.ultimoErrore = 'Gemini ' + (res ? res.status : 'senza risposta') + (msg ? ': ' + msg.slice(0, 140) : '');
+            return null;
+          }
+          SQ_AIPROV.ultimoErrore = null;
           const data = await res.json();
-          return estraiTestoGemini(data);
+          const testo = estraiTestoGemini(data);
+          if (!testo) SQ_AIPROV.ultimoErrore = 'Gemini ha risposto senza testo (filtro o risposta vuota)';
+          return testo;
         } catch (e) {
+          SQ_AIPROV.ultimoErrore = 'Gemini non raggiungibile: ' + ((e && e.name === 'AbortError') ? 'tempo scaduto' : 'rete o blocco del browser');
           return null;
         } finally {
           t.libera();
@@ -126,7 +135,7 @@
     return Object.keys(PROVIDER);
   }
 
-  const SQ_AIPROV = { PROVIDER, ottieni, elenco, GEMINI_DEFAULT };
+  const SQ_AIPROV = { PROVIDER, ottieni, elenco, GEMINI_DEFAULT, ultimoErrore: null };
   if (isNode) module.exports = SQ_AIPROV;
   root.SQ_AIPROV = SQ_AIPROV;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
