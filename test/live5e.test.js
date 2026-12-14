@@ -288,3 +288,19 @@ test('durante lo scontro la scheda del PG segue i PF reali', () => {
   const p = S.pgs[c.id];
   assert.equal(p.hp, S.combat5e.scontro.creature[c.id].hp);
 });
+
+test('bottino 5e: il danno ai nemici diventa merito e il lumite si divide tutto', () => {
+  const S = gruppo(2);
+  SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
+  const sc = S.combat5e.scontro;
+  const pgs = Object.values(sc.creature).filter((c) => c.lato === 'pg');
+  const nem = Object.values(sc.creature).find((c) => c.lato !== 'pg');
+  sc.esito = 'vittoria'; sc.finito = true;
+  sc.merito = { [pgs[0].id]: 30, [pgs[1].id]: 10 };
+  Object.values(sc.creature).filter((c) => c.lato !== 'pg').forEach((c) => { c.hp = 0; c.stato = 'morto'; });
+  const prima = pgs.map((c) => S.pgs[c.id].lumite);
+  SQ._.fine5e(S);
+  const dopo = pgs.map((c) => S.pgs[c.id].lumite - prima[pgs.indexOf(c)]);
+  assert.ok(dopo[0] > dopo[1], 'chi ha fatto più danno prende più lumite');
+  assert.ok(nem);
+});

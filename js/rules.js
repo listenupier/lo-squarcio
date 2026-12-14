@@ -306,7 +306,7 @@ function vittoria(S){
   const m=MISSIONI.find(x=>x.tipo==='elite'&&x.s===s&&SQ.disponibile(S,x));if(m)completaMissione(S,m,SQ.capo(S)||cand[0]);}
  if(origine==='elite')S.fama+=1;
  S.fase=S.stanza?'stanza':'mappa';if(S.stanza)S.stanza.risolta=true;
- flash(S,{k:'vittoria',tit:'Vittoria',sub:`+${xpTesta} XP · ${resto} lumite divisi per merito · ${cassa} alla cassa${trovati.length?' · '+trovati.length+' oggetti':''}${extra}`});
+ flash(S,{k:'vittoria',tit:'Vittoria',sub:`+${xpTesta} XP · lumite: ${vivi2.map(p=>p.nome+' +'+(quote[p.id]||0)).join(', ')} · ${cassa} alla cassa${trovati.length?' · '+trovati.length+' oggetti':''}${extra}`});
 }
 function sconfitta(S){
  const vivi=nonMorti(S);vivi.filter(p=>p.stato!=='recuperato'&&p.stato!=='caduto').forEach(p=>{recupero(S,p);p.lumite=Math.floor((p.lumite||0)/2)});
@@ -546,7 +546,7 @@ function fine5e(S){
  const vinto=st.scontro.esito==='vittoria';
  L5().riportaNeiPg(S);Object.values(S.pgs).forEach(p=>{if(is5ePg(p))ecoDaSan(p)});
  S.combat5e=null;
- if(vinto){S.combat={nemici:st.nemici.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{},origine:st.origine,xp5e:st.xp5e,ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
+ if(vinto){S.combat={nemici:st.nemici.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{...(st.scontro.merito||{})},origine:st.origine,xp5e:st.xp5e,ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
  else sconfitta(S);
 }
 SQ.tick5e=(S,ora)=>{if(!S.combat5e)return 'nulla';const r=L5().tick(S,ora);if(L5().finito(S))fine5e(S);return r};
