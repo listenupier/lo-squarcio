@@ -322,13 +322,13 @@ const CONDIZIONI={
 };
 
 const ARMI={
- pugnale:{id:'pugnale',nome:'Pugnale',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'perforante',stat:'DES',proprieta:['accurata','leggera','lancio']},
+ pugnale:{id:'pugnale',nome:'Pugnale',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'perforante',stat:'DES',proprieta:['accurata','leggera','lancio'],gittata:[4,12]},
  bastone:{id:'bastone',nome:'Bastone ferrato',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'contundente',stat:'FOR',proprieta:['versatile']},
  mazza:{id:'mazza',nome:'Mazza',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'contundente',stat:'FOR',proprieta:[]},
- lancia:{id:'lancia',nome:'Lancia',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'FOR',proprieta:['lancio','versatile']},
- giavellotto:{id:'giavellotto',nome:'Giavellotto',tipo:'distanza',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'FOR',proprieta:['lancio']},
- arco_corto:{id:'arco_corto',nome:'Arco corto',tipo:'distanza',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'DES',proprieta:['due_mani','munizioni']},
- balestra_leggera:{id:'balestra_leggera',nome:'Balestra leggera',tipo:'distanza',cat:'semplici',danno:[1,8],dannoTipo:'perforante',stat:'DES',proprieta:['due_mani','ricarica']},
+ lancia:{id:'lancia',nome:'Lancia',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'FOR',proprieta:['lancio','versatile'],gittata:[4,12]},
+ giavellotto:{id:'giavellotto',nome:'Giavellotto',tipo:'distanza',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'FOR',proprieta:['lancio'],gittata:[6,24]},
+ arco_corto:{id:'arco_corto',nome:'Arco corto',tipo:'distanza',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'DES',proprieta:['due_mani','munizioni'],gittata:[16,64]},
+ balestra_leggera:{id:'balestra_leggera',nome:'Balestra leggera',tipo:'distanza',cat:'semplici',danno:[1,8],dannoTipo:'perforante',stat:'DES',proprieta:['due_mani','ricarica'],gittata:[16,64]},
  spada_corta:{id:'spada_corta',nome:'Spada corta',tipo:'mischia',cat:'da_guerra',danno:[1,6],dannoTipo:'perforante',stat:'DES',proprieta:['accurata','leggera']},
  stocco:{id:'stocco',nome:'Stocco',tipo:'mischia',cat:'da_guerra',danno:[1,8],dannoTipo:'perforante',stat:'DES',proprieta:['accurata']},
  spada_lunga:{id:'spada_lunga',nome:'Spada lunga',tipo:'mischia',cat:'da_guerra',danno:[1,8],dannoTipo:'tagliente',stat:'FOR',proprieta:['versatile']},
@@ -336,8 +336,8 @@ const ARMI={
  martello_guerra:{id:'martello_guerra',nome:'Martello da guerra',tipo:'mischia',cat:'da_guerra',danno:[1,8],dannoTipo:'contundente',stat:'FOR',proprieta:['versatile']},
  spadone:{id:'spadone',nome:'Spadone',tipo:'mischia',cat:'da_guerra',danno:[2,6],dannoTipo:'tagliente',stat:'FOR',proprieta:['pesante','due_mani']},
  ascia_bipenne:{id:'ascia_bipenne',nome:'Ascia bipenne',tipo:'mischia',cat:'da_guerra',danno:[1,12],dannoTipo:'tagliente',stat:'FOR',proprieta:['pesante','due_mani']},
- arco_lungo:{id:'arco_lungo',nome:'Arco lungo',tipo:'distanza',cat:'da_guerra',danno:[1,8],dannoTipo:'perforante',stat:'DES',proprieta:['pesante','due_mani','munizioni']},
- balestra_pesante:{id:'balestra_pesante',nome:'Balestra pesante',tipo:'distanza',cat:'da_guerra',danno:[1,10],dannoTipo:'perforante',stat:'DES',proprieta:['pesante','due_mani','ricarica']}
+ arco_lungo:{id:'arco_lungo',nome:'Arco lungo',tipo:'distanza',cat:'da_guerra',danno:[1,8],dannoTipo:'perforante',stat:'DES',proprieta:['pesante','due_mani','munizioni'],gittata:[30,120]},
+ balestra_pesante:{id:'balestra_pesante',nome:'Balestra pesante',tipo:'distanza',cat:'da_guerra',danno:[1,10],dannoTipo:'perforante',stat:'DES',proprieta:['pesante','due_mani','ricarica'],gittata:[20,80]}
 };
 
 const ARMATURE={

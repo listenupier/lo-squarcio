@@ -1,0 +1,161 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+// I moduli del browser si appoggiano a globalThis come nella pagina
+globalThis.SQ_DATA = require('../js/data.js');
+const DEMO = require('../js/scontro5e-demo.js');
+const CB = require('../js/dnd5e/combat5e.js');
+const G = require('../js/dnd5e/griglia5e.js');
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function nuova(seed = 7) {
+  return DEMO.avvia({ strato: 1, seed, rng: mulberry(seed) });
+}
+const pgDiTurno = (demo) => CB.attivo(demo.scontro);
+
+test('avvia: 2 PG e 3 mostri su caselle libere e diverse; tocca a un PG', () => {
+  const demo = nuova();
+  const cs = Object.values(demo.scontro.creature);
+  assert.equal(cs.filter((c) => c.lato === 'pg').length, 2);
+  assert.equal(cs.filter((c) => c.lato === 'mostri').length, 3);
+  const posti = new Set(cs.map((c) => `${c.x},${c.y}`));
+  assert.equal(posti.size, 5);
+  for (const c of cs) assert.ok(G.libera(demo.scontro.mappa, c.x, c.y));
+  if (!demo.scontro.finito) assert.equal(pgDiTurno(demo).lato, 'pg');
+});
+
+test('tocco su un muro: messaggio e nessun cambiamento', () => {
+  const demo = nuova();
+  const m = demo.scontro.mappa;
+  let muro = null;
+  for (let y = 0; y < m.rows && !muro; y++) for (let x = 0; x < m.cols && !muro; x++) if (m.celle[y][x] !== 0) muro = { x, y };
+  assert.ok(muro);
+  const prima = JSON.stringify(demo.scontro);
+  const r = DEMO.tocca(demo, muro, { rng: mulberry(1) });
+  assert.ok(r.messaggio);
+  assert.equal(r.demo.selezione, null);
+  assert.equal(JSON.stringify(r.demo.scontro), prima);
+});
+
+test('movimento a due tocchi: il primo mostra, il secondo muove', () => {
+  const demo = nuova();
+  const p = pgDiTurno(demo);
+  const raggiunte = G.raggiungibili(demo.scontro.mappa, Object.values(demo.scontro.creature), p, demo.scontro.turno.movimento);
+  const [k] = [...raggiunte.keys()];
+  const [x, y] = k.split(',').map(Number);
+  const da = { x: p.x, y: p.y };
+  let r = DEMO.tocca(demo, { x, y }, { rng: mulberry(2) });
+  assert.equal(r.demo.selezione.tipo, 'muovi');
+  assert.ok(Array.isArray(r.demo.selezione.anteprima.percorso));
+  assert.ok(Array.isArray(r.demo.selezione.anteprima.opportunita));
+  assert.deepEqual({ x: p.x, y: p.y }, da);
+  r = DEMO.tocca(r.demo, { x, y }, { rng: mulberry(2) });
+  assert.deepEqual({ x: p.x, y: p.y }, { x, y });
+  assert.equal(r.demo.selezione, null);
+});
+
+test('attacco a due tocchi con probabilità di colpire', () => {
+  const demo = nuova();
+  const p = pgDiTurno(demo);
+  const m = Object.values(demo.scontro.creature).find((c) => c.lato === 'mostri');
+  // porta il mostro accanto al PG per la prova
+  const vicino = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]
+    .map(([dx, dy]) => ({ x: p.x + dx, y: p.y + dy }))
+    .find((c) => G.libera(demo.scontro.mappa, c.x, c.y) &&
+      !Object.values(demo.scontro.creature).some((o) => o.x === c.x && o.y === c.y));
+  m.x = vicino.x;
+  m.y = vicino.y;
+  m.ca = p.attacchi[0].bonus + 5; // serve 5 o più: 16/20
+  let r = DEMO.tocca(demo, { x: m.x, y: m.y }, { rng: mulberry(3) });
+  assert.equal(r.demo.selezione.tipo, 'attacca');
+  assert.equal(r.demo.selezione.anteprima.probabilita, 0.8);
+  assert.equal(demo.scontro.turno.azione, true);
+  r = DEMO.tocca(r.demo, { x: m.x, y: m.y }, { rng: mulberry(3) });
+  assert.equal(demo.scontro.turno.azione, false);
+  assert.ok(demo.log.some((t) => /colpisce|manca/.test(t)));
+});
+
+test('toccare un mostro nascosto nella nebbia non lo rivela', () => {
+  const demo = nuova();
+  const p = pgDiTurno(demo);
+  const m = Object.values(demo.scontro.creature).find((c) => c.lato === 'mostri');
+  // porta il mostro nell'angolo più lontano e spegne la scurovisione dei PG
+  Object.values(demo.scontro.creature).forEach((c) => { if (c.lato === 'pg') c.scurovisione = 0; });
+  const mp = demo.scontro.mappa;
+  let lontano = null;
+  for (let y = 0; y < mp.rows; y++) for (let x = 0; x < mp.cols; x++) {
+    if (!G.libera(mp, x, y) || Object.values(demo.scontro.creature).some((o) => o.x === x && o.y === y)) continue;
+    if (!lontano || G.distanza({ x, y }, p) > G.distanza(lontano, p)) lontano = { x, y };
+  }
+  m.x = lontano.x;
+  m.y = lontano.y;
+  assert.ok(G.distanza(m, p) > 4);
+  const r = DEMO.tocca(demo, { x: m.x, y: m.y }, { rng: mulberry(4) });
+  assert.equal(r.messaggio, 'Non vedi nulla lì.');
+  assert.ok(!r.messaggio.includes(m.nome));
+});
+
+test('fine turno: i mostri giocano da soli e il turno torna a un PG', () => {
+  const demo = nuova();
+  for (let i = 0; i < 4 && !demo.scontro.finito; i++) DEMO.bottone(demo, 'fine', { rng: mulberry(10 + i) });
+  if (!demo.scontro.finito) assert.equal(pgDiTurno(demo).lato, 'pg');
+});
+
+test('vista: pedine nel formato del tabellone, niente mostri nel buio', () => {
+  const demo = nuova();
+  const v = DEMO.vista(demo);
+  assert.ok(v.visibilita instanceof Uint8Array);
+  const cols = demo.scontro.mappa.cols;
+  for (const t of v.pedine) {
+    assert.ok(['pg', 'mostro'].includes(t.tipo));
+    assert.ok(Number.isFinite(t.hpMax));
+    if (t.tipo === 'mostro') {
+      const accanto = Object.values(demo.scontro.creature).some((c) => c.lato === 'pg' && c.stato === 'attivo' && G.distanza(c, t) <= 1);
+      assert.ok(v.visibilita[t.y * cols + t.x] > 0 || accanto);
+    }
+  }
+  assert.ok(v.pedine.some((t) => t.turno));
+  assert.ok(Array.isArray(v.celleMovimento));
+  assert.ok(Array.isArray(v.log));
+});
+
+test('partita simulata finisce entro 60 round', () => {
+  for (const seed of [3, 11, 29]) {
+    const demo = nuova(seed);
+    const rng = mulberry(seed * 7);
+    for (let passo = 0; passo < 2000 && !demo.scontro.finito; passo++) {
+      const p = pgDiTurno(demo);
+      const nemici = Object.values(demo.scontro.creature).filter((c) => c.lato === 'mostri' && c.stato === 'attivo');
+      const vicino = nemici.find((n) => G.distanza(n, p) <= 1);
+      if (p.stato === 'attivo' && vicino && demo.scontro.turno.azione) {
+        DEMO.tocca(demo, vicino, { rng });
+        DEMO.tocca(demo, vicino, { rng });
+        continue;
+      }
+      if (p.stato === 'attivo' && demo.scontro.turno.movimento > 0 && nemici.length) {
+        const raggiunte = G.raggiungibili(demo.scontro.mappa, Object.values(demo.scontro.creature), p, demo.scontro.turno.movimento);
+        const best = [...raggiunte.keys()].map((k) => k.split(',').map(Number))
+          .sort((a, b) => G.distanza({ x: a[0], y: a[1] }, nemici[0]) - G.distanza({ x: b[0], y: b[1] }, nemici[0]))[0];
+        if (best && G.distanza({ x: best[0], y: best[1] }, nemici[0]) < G.distanza(p, nemici[0])) {
+          DEMO.tocca(demo, { x: best[0], y: best[1] }, { rng });
+          DEMO.tocca(demo, { x: best[0], y: best[1] }, { rng });
+          continue;
+        }
+      }
+      DEMO.bottone(demo, 'fine', { rng });
+    }
+    assert.equal(demo.scontro.finito, true, `seed ${seed} non finito`);
+    assert.ok(['vittoria', 'sconfitta'].includes(demo.scontro.esito));
+    assert.ok(demo.scontro.round <= 60, `seed ${seed}: ${demo.scontro.round} round`);
+  }
+});

@@ -175,6 +175,28 @@
       disposed: false
     };
 
+    // Zoom che fa entrare tutta la mappa nel riquadro (anche in verticale sul telefono)
+    function zoomAdatto() {
+      if (!state.mappa) return 1;
+      const w = containerEl.clientWidth || 360;
+      const h = containerEl.clientHeight || 320;
+      const asp = w / h;
+      const cols = state.mappa.cols || 10;
+      const rows = state.mappa.rows || 10;
+      let larg;
+      let alt;
+      if (state.vista === 'iso') {
+        larg = ((cols + rows) * TILE_SIZE) / Math.SQRT2;
+        alt = larg * 0.62 + 1.2;
+      } else {
+        larg = cols * TILE_SIZE;
+        alt = rows * TILE_SIZE;
+      }
+      const margine = 1.08;
+      const z = Math.min((frustumSize * asp) / (larg * margine), frustumSize / (alt * margine));
+      return Math.max(0.3, Math.min(1.4, z));
+    }
+
     function updateCameraTransform() {
       const w = containerEl.clientWidth || 360;
       const h = containerEl.clientHeight || 320;
@@ -383,7 +405,8 @@
 
       state.panX = 0;
       state.panZ = 0;
-      state.zoom = Math.max(0.75, Math.min(1.4, 10 / Math.max(cols, rows)));
+      state.zoomManuale = false;
+      state.zoom = zoomAdatto();
       updateCameraTransform();
       requestRender();
     }
@@ -530,6 +553,7 @@
 
     function toggleVista() {
       state.vista = state.vista === 'iso' ? 'topdown' : 'iso';
+      if (!state.zoomManuale) state.zoom = zoomAdatto();
       updateCameraTransform();
       requestRender();
       return state.vista;
@@ -631,7 +655,8 @@
         const pts = Array.from(pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (lastPinchDist > 0) {
-          state.zoom = Math.max(0.45, Math.min(2.8, state.zoom * (dist / lastPinchDist)));
+          state.zoomManuale = true;
+          state.zoom = Math.max(0.3, Math.min(2.8, state.zoom * (dist / lastPinchDist)));
           updateCameraTransform();
           requestRender();
         }
@@ -656,7 +681,8 @@
     function onWheel(e) {
       e.preventDefault();
       const factor = e.deltaY > 0 ? 0.9 : 1.1;
-      state.zoom = Math.max(0.45, Math.min(2.8, state.zoom * factor));
+      state.zoomManuale = true;
+      state.zoom = Math.max(0.3, Math.min(2.8, state.zoom * factor));
       updateCameraTransform();
       requestRender();
     }
@@ -666,6 +692,7 @@
       const w = containerEl.clientWidth || 360;
       const h = containerEl.clientHeight || 320;
       renderer.setSize(w, h);
+      if (!state.zoomManuale) state.zoom = zoomAdatto();
       updateCameraTransform();
       requestRender();
     }

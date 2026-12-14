@@ -3,6 +3,7 @@
 const {RAZZE,GILDE,RAZZA_ALIAS,GILDA_ALIAS,STRATI,MOSTRI,OGGETTI,TRAPPOLE,RARITA,SEDE}=SQ_DATA;
 const ART=SQ_ART,SFX=SQ_SFX,NET=SQ_NET,C=SQ_C,INK=window.SQ_INK,VIS=window.SQ_VIS||{},IC=window.SQ_ICO||{};
 const D5=window.SQ_DND5E,R5=window.SQ_RULES5E,MAP=window.SQ_MAPGEN,B3D=window.SQ_BOARD3D,AIGM=window.SQ_AIGM,TUT=window.SQ_TUTORIAL;
+const S5D=window.SQ_SCONTRO5E_DEMO;
 const AIPOL=window.SQ_AIPOLICY,AISCH=window.SQ_AISCHEMA,AIPRV=window.SQ_AIPROV;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,6 +124,24 @@ function vTutorial(){
  h+=`<button class="bt leg full mt" data-u="tut_esci">Esci dal tutorial</button>`;
  return h;
 }
+/* Scontro tattico 5e (demo fase 1): primo tocco = anteprima, secondo tocco = azione */
+function vScontro5e(){
+ const d=APP.scontro5e;if(!d||!S5D)return '';
+ const v=S5D.vista(d),r=v.risorse||{};
+ let h=`<div class="hero">${vignetta('corda',0)}<div class="tx"><p>Scontro 5e · Round ${v.round}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
+ h+=`<div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div><div class="board3d-hud"><button class="bt board3d-toggle" data-u="vista3d">Vista 2.5D / Top-Down</button></div></div>`;
+ if(v.messaggio)h+=`<div class="carta mt" style="border-left:4px solid var(--sangl)"><div class="sm">${esc(v.messaggio)}</div></div>`;
+ if(!v.esito&&v.tuoTurno){
+  h+=`<p class="sm mut" style="margin:8px 0">Movimento: <b>${r.movimento}</b> quadretti · Azione: <b>${r.azione?'sì':r.attacchiRimasti>0?r.attacchiRimasti+' attacchi':'usata'}</b>. Tocca una casella verde per vedere il percorso, una rossa per vedere la probabilità; tocca di nuovo per agire.</p>`;
+  h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div>`;
+ }
+ if(v.esito)h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
+ h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: ${p.hp}/${p.hpMax} PF${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}</div>`).join('')}</div>`;
+ h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.map(t=>`<div class="xs">${esc(t)}</div>`).join('')}</div>`;
+ h+=`<button class="bt leg full mt" data-u="s5e_esci">Esci dallo scontro</button>`;
+ return h;
+}
+function tocca5e(cell){if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
 function entraBox(){
  const s=S(),liberi=Object.values(APP.miei).filter(p=>!s.membri.includes(p.id)&&p.stato!=='morto');
  if(mio())return '';
@@ -498,19 +517,23 @@ function feritePg(){const s=S();if(!s)return;let colpito=false;for(const id of s
 /* ---------- board 3D ---------- */
 let b3dCtrl=null,b3dMode=null,b3dBox=null,b3dMapKey='',b3dMapCache=null;
 function montaBoard3D(){
- const el=$('#board3d-tut')||$('#board3d-combat');
- const mode=el?.id==='board3d-tut'?'tut':el?.id==='board3d-combat'?'combat':null;
+ const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');
+ const mode=el?.id==='board3d-tut'?'tut':el?.id==='board3d-combat'?'combat':el?.id==='board3d-s5e'?'s5e':null;
  if(!el||!B3D||!mode){if(b3dCtrl){b3dCtrl.dispose();b3dCtrl=null}b3dMode=null;b3dBox=null;b3dMapKey='';return}
  if(b3dMode!==mode){
   if(b3dCtrl){b3dCtrl.dispose();b3dCtrl=null}
   b3dMode=mode;b3dMapKey='';
   b3dBox=document.createElement('div');b3dBox.style.cssText='width:100%;height:100%';
   el.appendChild(b3dBox);
-  b3dCtrl=B3D.init(b3dBox);
+  b3dCtrl=B3D.init(b3dBox,mode==='s5e'?{onCellClick:tocca5e,onTokenClick:tocca5e}:undefined);
  }else if(b3dBox&&b3dBox.parentNode!==el){
   el.appendChild(b3dBox);
  }
- if(mode==='tut'&&APP.tutorial){
+ if(mode==='s5e'&&APP.scontro5e){
+  const d=APP.scontro5e,v=S5D.vista(d),key='s5e:'+(d.scontro.mappa.id||'');
+  if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(d.scontro.mappa,d.scontro.mappa.strato||0)}
+  b3dCtrl.aggiornaFog(v.visibilita);b3dCtrl.aggiornaPedine(v.pedine);b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco);
+ }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
   if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}
   if(t.visibilita)b3dCtrl.aggiornaFog(t.visibilita);
@@ -548,7 +571,7 @@ function render(){
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
- $('#app').innerHTML=APP.tab==='gioco'?(APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo();
+ $('#app').innerHTML=APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo();
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
@@ -625,6 +648,9 @@ document.addEventListener('click',e=>{
   case 'tutorial':{if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
+  case 's5e':{if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000});return render()}
+  case 's5e_esci':{APP.scontro5e=null;return render()}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();u.textContent=m==='topdown'?'Vista 2.5D':'Vista Top-Down'}return}
   case 'salva_key':{const val=($('#gemini-key')?.value||'').trim();setGeminiKey(val);toast(val?'Master IA attivo':'Modalità Regista Offline');return render()}
   case 'cancella_key':{setGeminiKey('');if($('#gemini-key'))$('#gemini-key').value='';toast('Chiave rimossa');return render()}
@@ -675,7 +701,9 @@ if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
 else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
 /* Demo per controlli visivi: ?locale&demo=combat&strato=7&m=ergastolano,guardiano_ceppi (non usata nel gioco normale) */
 (function(){const Q=new URLSearchParams(location.search);if(!Q.has('demo'))return;
- const st=Math.max(0,Math.min(11,+Q.get('strato')||0)),S0=C.nuova('Compagnia di prova');
+ const st=Math.max(0,Math.min(11,+Q.get('strato')||0));
+ if(Q.get('demo')==='scontro5e'){if(S5D){APP.scontro5e=S5D.avvia({strato:st,seed:+Q.get('seed')||Date.now()%100000});APP.tab='gioco';setTimeout(render,50)}return}
+ const S0=C.nuova('Compagnia di prova');
  [['Bruna Sette','cavatori','cerusico','f',DEV],['Iseo','calatini','scorticatore','m','x1'],['Agnese','falenidi','laudese','f','x2']].forEach(([n,r,g,ge,o],i)=>C.applica(S0,{type:'unisci',pg:SQ.nuovoPg({id:'d'+i,owner:o,nome:n,razza:r,gilda:g,genere:ge})},{dev:o}));
  APP.mode='host';APP.S=S0;APP.tab='gioco';APP.mio='d0';APP.miei={d0:S0.pgs.d0};
  if(Q.get('demo')==='combat'){S0.c.fase='gioco';S0.fase='citta';S0.strato=st;try{SQ.applica(S0,{type:'scendi',strato:0},{dev:'host',master:true})}catch(e){}S0.strato=st;
