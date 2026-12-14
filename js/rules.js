@@ -449,10 +449,15 @@ function usaOggetto(S,p,item,inCombat){
 /* ---------- applica: unico punto d'ingresso ---------- */
 SQ.applica=(S,a,ctx)=>{
  if(!a||typeof a.type!=='string')return 'Azione non valida';
- if(S.combat5e&&['lascia','unisci','equip','usa','m.nemico','m.hp','m.eco','m.xp'].includes(a.type))return 'Combattimento in corso';
+ if(S.combat5e&&['lascia','unisci','riprendi','equip','usa','m.nemico','m.hp','m.eco','m.xp'].includes(a.type))return 'Combattimento in corso';
  const M=!!ctx.master,p=a.pid?S.pgs[a.pid]:null;
  const mio=p&&(p.owner===ctx.dev||M);
  const err=(()=>{switch(a.type){
+ case 'riprendi':{ /* partita ripresa: un telefono si prende un personaggio già nel gruppo (telefono cambiato, salvataggio importato, memoria cancellata) */
+  const pg=S.pgs[a.pid];if(!pg||!S.membri.includes(pg.id))return 'Personaggio non trovato';if(pg.stato==='morto')return 'Questo personaggio è Smarrito';
+  if(S.combat||S.combat5e)return 'Non durante uno scontro';
+  if(attivi(S).some(x=>x.owner===ctx.dev&&x.id!==pg.id))return 'Hai già un personaggio al tavolo';
+  if(pg.owner!==ctx.dev){pg.owner=ctx.dev;log(S,'riprende il suo posto al tavolo.','',pg.nome)}return}
  case 'unisci':{const pg=pulisciPg(a.pg,ctx.dev);if(!pg)return 'Personaggio non valido';
   const ex=S.pgs[pg.id];if(ex&&ex.owner!==ctx.dev)return 'Personaggio di un altro giocatore';if(ex?.stato==='morto')return 'Questo personaggio è Smarrito';
   if(!ex)S.pgs[pg.id]=pg;if(!S.membri.includes(pg.id)){const altri=S.membri.map(i=>S.pgs[i]).filter(x=>x&&x.stato!=='morto');

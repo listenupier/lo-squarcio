@@ -167,8 +167,10 @@ function tocca5e(cell){if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca
 function entraBox(){
  const s=S(),liberi=Object.values(APP.miei).filter(p=>!s.membri.includes(p.id)&&p.stato!=='morto');
  if(mio())return '';
- if(!liberi.length)return `<div class="mat"><div class="tit">Siediti al tavolo</div><div class="carta"><p class="sm" style="margin:0 0 8px">Prima crea il tuo ${PGN}.</p><button class="bt full" data-u="tab:scheda">Crea il personaggio</button></div></div>`;
- return `<div class="mat"><div class="tit">Scegli chi porti al tavolo</div><div class="pick">${liberi.map(p=>`<button class="carta" data-u="unisci:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">liv ${lv(p)}</span></button>`).join('')}</div></div>`;
+ const ripresi=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto'&&x.owner!==DEV);
+ const blocco=ripresi.length?`<div class="mat"><div class="tit">Partita ripresa: chi sei?</div><p class="xs" style="color:#4a3f30;margin:0 0 6px">Tocca il personaggio che giocavi. Se è già di un altro telefono in questa sessione, lascialo a lui.</p><div class="pick">${ripresi.map(p=>`<button class="carta" data-u="riprendi:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">liv ${lv(p)} · PF ${p.hp}</span></button>`).join('')}</div></div>`:'';
+ if(!liberi.length)return blocco+`<div class="mat"><div class="tit">Siediti al tavolo</div><div class="carta"><p class="sm" style="margin:0 0 8px">Prima crea il tuo ${PGN}.</p><button class="bt full" data-u="tab:scheda">Crea il personaggio</button></div></div>`;
+ return blocco+`<div class="mat"><div class="tit">Scegli chi porti al tavolo</div><div class="pick">${liberi.map(p=>`<button class="carta" data-u="unisci:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">liv ${lv(p)}</span></button>`).join('')}</div></div>`;
 }
 
 /* ---------- città ---------- */
@@ -705,6 +707,7 @@ document.addEventListener('click',e=>{
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entra(c)}
   case 'nuova':{if(LS.get('sq_lobby')&&u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}APP.S=C.nuova(($('#tn').value||'').trim()||'Compagnia senza nome');LS.set('sq_lobby',APP.S);APP.tab='tavolo';return apriLobby(codice())}
   case 'ripristina':{const b=LS.get('sq_bk',[])[+v];if(!b){return}APP.S=b.S;LS.set('sq_lobby',b.S);return apriLobby(LS.get('sq_hostcode')||codice())}
+  case 'riprendi':{APP.mio=v;LS.set('sq_mio',v);SFX.play('gettone');manda({type:'riprendi',pid:v});return}
   case 'nuovo_pg':APP.creaNuovo=true;return render();
   case 'nuovo_pg_x':APP.creaNuovo=false;return render();
   case 'riapri':APP.S=LS.get('sq_lobby');return apriLobby(LS.get('sq_hostcode')||codice());

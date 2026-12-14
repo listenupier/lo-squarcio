@@ -304,3 +304,13 @@ test('bottino 5e: il danno ai nemici diventa merito e il lumite si divide tutto'
   assert.ok(dopo[0] > dopo[1], 'chi ha fatto più danno prende più lumite');
   assert.ok(nem);
 });
+
+test('partita ripresa: un telefono nuovo si riprende un personaggio del gruppo', () => {
+  const S = gruppo(2);
+  assert.equal(SQ.applica(S, { type: 'riprendi', pid: 'p0' }, { dev: 'nuovo' }), null);
+  assert.equal(S.pgs.p0.owner, 'nuovo');
+  assert.match(SQ.applica(S, { type: 'riprendi', pid: 'p1' }, { dev: 'nuovo' }), /già un personaggio/);
+  assert.equal(SQ.applica(S, { type: 'riprendi', pid: 'zzz' }, { dev: 'altro' }), 'Personaggio non trovato');
+  SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
+  assert.equal(SQ.applica(S, { type: 'riprendi', pid: 'p1' }, { dev: 'altro' }), 'Combattimento in corso');
+});
