@@ -9,6 +9,39 @@
     0x1c1718, 0x211b15, 0x191214, 0x0d0b0e
   ];
 
+  /* ---------- animazioni leggere del tabellone (pure, testabili) ----------
+     Entrate con ease-out; durate brevi; con "riduci movimento" niente onde né rimbalzi. */
+  const ONDA_PASSO_MS = 90;    // ritardo per ogni passo di distanza dal personaggio
+  const ONDA_MAX_PASSI = 6;
+  const ENTRATA_MS = 220;      // comparsa di una cella raggiungibile
+  const PULSA_MS = 280;        // pulsazione della cella toccata
+  const RIMBALZO_MS = 260;     // rimbalzo della pedina attiva all'arrivo
+  const OPACITA_CELLA = 0.42;
+  const clamp01 = (t) => Math.max(0, Math.min(1, t));
+  const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+
+  function ritardoOnda(cella, origine) {
+    if (!cella || !origine) return 0;
+    const passi = Math.max(Math.abs(cella.x - origine.x), Math.abs(cella.y - origine.y));
+    return Math.min(passi, ONDA_MAX_PASSI) * ONDA_PASSO_MS;
+  }
+  function entrataCella(t) {
+    const e = easeOut(t);
+    return { opacita: e, scala: 0.6 + 0.4 * e };
+  }
+  function pulsazione(t) {
+    return 1 + 0.18 * Math.sin(Math.PI * clamp01(t));
+  }
+  function rimbalzo(t) {
+    const u = clamp01(t);
+    if (u === 0 || u === 1) return 0;
+    return 0.1 * Math.abs(Math.sin(2 * Math.PI * u)) * (1 - u);
+  }
+  function chiaveCelle(mov = [], att = [], origine = null) {
+    const k = (l) => (l || []).map((c) => c.x + ',' + c.y).join(';');
+    return k(mov) + '|' + k(att) + '|' + (origine ? origine.x + ',' + origine.y : '-');
+  }
+
   function gridToWorld(gx, gy, cols, rows, tileSize = TILE_SIZE) {
     const x = (gx - (cols - 1) / 2) * tileSize;
     const z = (gy - (rows - 1) / 2) * tileSize;
@@ -109,6 +142,7 @@
     const onCellClick = typeof options.onCellClick === 'function' ? options.onCellClick : () => {};
     const onTokenClick = typeof options.onTokenClick === 'function' ? options.onTokenClick : () => {};
     const isMobile = detectMobile(options);
+    const RID = Boolean(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     let renderer;
     try {
@@ -172,6 +206,9 @@
       fogCtx: null,
       fogTex: null,
       diceAnim: null,
+      chiaveCelle: '',
+      onda: null,
+      impulsi: [],
       rafId: 0,
       disposed: false
     };
@@ -236,12 +273,53 @@
         if (Math.abs(dx) > 0.005 || Math.abs(dz) > 0.005) {
           entry.root.position.x += dx * 0.24;
           entry.root.position.z += dz * 0.24;
+          entry.inMoto = true;
           active = true;
         } else {
           entry.root.position.x = entry.targetX;
           entry.root.position.z = entry.targetZ;
+          if (entry.inMoto) {
+            entry.inMoto = false;
+            if (entry.token && entry.token.turno && !RID) entry.rimbalzoDa = now;
+          }
+        }
+        // pedina attiva: piccolo rimbalzo all'arrivo
+        if (entry.rimbalzoDa) {
+          const t = (now - entry.rimbalzoDa) / RIMBALZO_MS;
+          entry.root.position.y = rimbalzo(t);
+          if (t >= 1) { entry.rimbalzoDa = 0; entry.root.position.y = 0; } else active = true;
         }
       });
+
+      // celle raggiungibili: compaiono a onda dal personaggio
+      if (state.onda) {
+        let fatte = true;
+        for (const c of state.onda.celle) {
+          const t = (now - state.onda.start - c.ritardo) / ENTRATA_MS;
+          const e = entrataCella(t);
+          c.mesh.material.opacity = OPACITA_CELLA * e.opacita;
+          c.mesh.scale.set(e.scala, e.scala, 1);
+          if (t < 1) fatte = false;
+        }
+        if (fatte) state.onda = null; else active = true;
+      }
+
+      // cella toccata: pulsazione breve d'ottone (con "riduci movimento" solo il colore che sfuma)
+      if (state.impulsi.length) {
+        state.impulsi = state.impulsi.filter((imp) => {
+          const t = (now - imp.start) / PULSA_MS;
+          if (t >= 1) {
+            fxGroup.remove(imp.mesh);
+            imp.mesh.geometry.dispose();
+            imp.mesh.material.dispose();
+            return false;
+          }
+          imp.mesh.material.opacity = 0.6 * (1 - easeOut(t));
+          if (!RID) { const k = pulsazione(t); imp.mesh.scale.set(k, k, 1); }
+          return true;
+        });
+        if (state.impulsi.length) active = true;
+      }
 
       // 3D d20 roll animation
       if (state.diceAnim) {
@@ -297,6 +375,8 @@
       state.mappa = mappa;
       disposeGroup(mapGroup);
       disposeGroup(highlightGroup);
+      state.chiaveCelle = '';
+      state.onda = null;
       disposeGroup(lightGroup);
       state.fogMesh = null;
 
@@ -430,8 +510,14 @@
     }
 
     function evidenziaCelle(celleMovimento = [], celleAttacco = []) {
-      disposeGroup(highlightGroup);
       if (!state.mappa) return;
+      const attivo = state.tokens.find((t) => t.turno);
+      const origine = attivo ? { x: attivo.x, y: attivo.y } : null;
+      const chiave = chiaveCelle(celleMovimento, celleAttacco, origine);
+      if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
+      state.chiaveCelle = chiave;
+      disposeGroup(highlightGroup);
+      const celleOnda = [];
       const cols = state.mappa.cols || 10;
       const rows = state.mappa.rows || 10;
       const geo = new THREE.PlaneGeometry(TILE_SIZE * 0.88, TILE_SIZE * 0.88);
@@ -441,13 +527,17 @@
           const mat = new THREE.MeshBasicMaterial({
             color,
             transparent: true,
-            opacity: 0.42,
+            opacity: RID ? OPACITA_CELLA : 0,
             depthWrite: false
           });
           const m = new THREE.Mesh(geo.clone(), mat);
           const wp = gridToWorld(c.x, c.y, cols, rows, TILE_SIZE);
           m.rotation.x = -Math.PI / 2;
           m.position.set(wp.x, 0.025, wp.z);
+          if (!RID) {
+            m.scale.set(0.6, 0.6, 1);
+            celleOnda.push({ mesh: m, ritardo: ritardoOnda(c, origine) });
+          }
           highlightGroup.add(m);
         }
       };
@@ -455,6 +545,7 @@
       addCells(celleMovimento, 0x3fb59a);
       addCells(celleAttacco, 0xa3141c);
       geo.dispose();
+      state.onda = celleOnda.length ? { start: performance.now(), celle: celleOnda } : null;
       requestRender();
     }
 
@@ -604,6 +695,19 @@
     let dragDist = 0;
     let lastPinchDist = 0;
 
+    function pulsaCella(cell) {
+      const wp = gridToWorld(cell.x, cell.y, state.mappa.cols, state.mappa.rows, TILE_SIZE);
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(TILE_SIZE * 0.92, TILE_SIZE * 0.92),
+        new THREE.MeshBasicMaterial({ color: 0xe0c48c, transparent: true, opacity: 0.6, depthWrite: false })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(wp.x, 0.03, wp.z);
+      fxGroup.add(mesh);
+      state.impulsi.push({ mesh, start: performance.now() });
+      requestRender();
+    }
+
     function handleTap(clientX, clientY) {
       if (!state.mappa) return;
       const rect = renderer.domElement.getBoundingClientRect();
@@ -619,6 +723,7 @@
       const cell = worldToGrid(hit.x, hit.z, state.mappa.cols, state.mappa.rows, TILE_SIZE);
       if (cell.x < 0 || cell.x >= state.mappa.cols || cell.y < 0 || cell.y >= state.mappa.rows) return;
 
+      pulsaCella(cell);
       const tok = state.tokens.find((t) => t.x === cell.x && t.y === cell.y);
       if (tok) onTokenClick(tok);
       else onCellClick(cell);
@@ -744,7 +849,8 @@
     init,
     gridToWorld,
     worldToGrid,
-    calcolaColoreFog
+    calcolaColoreFog,
+    anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }
   };
 
   if (typeof module !== 'undefined') module.exports = SQ_BOARD3D;

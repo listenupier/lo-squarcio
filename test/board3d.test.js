@@ -103,3 +103,51 @@ test('export browser IIFE popola globalThis.SQ_BOARD3D quando module non è defi
   assert.equal(typeof sandbox.globalThis.SQ_BOARD3D.worldToGrid, 'function');
   assert.equal(typeof sandbox.globalThis.SQ_BOARD3D.calcolaColoreFog, 'function');
 });
+
+test('anim.ritardoOnda: 90ms per passo di distanza (Chebyshev) dal personaggio, tetto a 6 passi', () => {
+  const { ritardoOnda, ONDA_PASSO_MS } = SQ_BOARD3D.anim;
+  assert.ok(ONDA_PASSO_MS >= 80 && ONDA_PASSO_MS <= 120);
+  assert.equal(ritardoOnda({ x: 3, y: 3 }, { x: 3, y: 3 }), 0);
+  assert.equal(ritardoOnda({ x: 4, y: 3 }, { x: 3, y: 3 }), ONDA_PASSO_MS);
+  assert.equal(ritardoOnda({ x: 5, y: 1 }, { x: 3, y: 3 }), 2 * ONDA_PASSO_MS);
+  assert.equal(ritardoOnda({ x: 30, y: 3 }, { x: 0, y: 3 }), 6 * ONDA_PASSO_MS);
+  assert.equal(ritardoOnda({ x: 4, y: 3 }, null), 0);
+});
+
+test('anim.entrataCella: ease-out da trasparente e piccola a opacità e scala piene', () => {
+  const { entrataCella } = SQ_BOARD3D.anim;
+  const a = entrataCella(0), m = entrataCella(0.5), b = entrataCella(1), oltre = entrataCella(3);
+  assert.equal(a.opacita, 0);
+  assert.ok(a.scala < 1 && a.scala >= 0.5);
+  assert.equal(b.opacita, 1);
+  assert.equal(b.scala, 1);
+  assert.deepEqual(oltre, b);
+  // ease-out: a metà tempo è già oltre la metà del percorso
+  assert.ok(m.opacita > 0.5);
+});
+
+test('anim.pulsazione e anim.rimbalzo partono e finiscono a riposo e restano piccoli', () => {
+  const { pulsazione, rimbalzo } = SQ_BOARD3D.anim;
+  assert.equal(pulsazione(0), 1);
+  assert.equal(pulsazione(1), 1);
+  assert.ok(pulsazione(0.5) > 1 && pulsazione(0.5) <= 1.2);
+  assert.equal(rimbalzo(0), 0);
+  assert.equal(rimbalzo(1), 0);
+  let max = 0;
+  for (let t = 0; t <= 1; t += 0.01) max = Math.max(max, rimbalzo(t));
+  assert.ok(max > 0 && max <= 0.12);
+});
+
+test('anim.durate restano brevi (150-350ms)', () => {
+  const { ENTRATA_MS, PULSA_MS, RIMBALZO_MS } = SQ_BOARD3D.anim;
+  for (const d of [ENTRATA_MS, PULSA_MS, RIMBALZO_MS]) assert.ok(d >= 150 && d <= 350, String(d));
+});
+
+test('anim.chiaveCelle cambia solo quando cambiano celle o origine (niente onda a ogni ridisegno)', () => {
+  const { chiaveCelle } = SQ_BOARD3D.anim;
+  const k1 = chiaveCelle([{ x: 1, y: 2 }], [{ x: 3, y: 3 }], { x: 1, y: 1 });
+  assert.equal(k1, chiaveCelle([{ x: 1, y: 2 }], [{ x: 3, y: 3 }], { x: 1, y: 1 }));
+  assert.notEqual(k1, chiaveCelle([{ x: 1, y: 3 }], [{ x: 3, y: 3 }], { x: 1, y: 1 }));
+  assert.notEqual(k1, chiaveCelle([{ x: 1, y: 2 }], [{ x: 3, y: 3 }], { x: 2, y: 1 }));
+  assert.notEqual(k1, chiaveCelle([], [{ x: 1, y: 2 }, { x: 3, y: 3 }], { x: 1, y: 1 }));
+});
