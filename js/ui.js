@@ -4,6 +4,7 @@ const {RAZZE,GILDE,RAZZA_ALIAS,GILDA_ALIAS,STRATI,MOSTRI,OGGETTI,TRAPPOLE,RARITA
 const ART=SQ_ART,SFX=SQ_SFX,NET=SQ_NET,C=SQ_C,INK=window.SQ_INK,VIS=window.SQ_VIS||{},IC=window.SQ_ICO||{};
 const D5=window.SQ_DND5E,R5=window.SQ_RULES5E,MAP=window.SQ_MAPGEN,B3D=window.SQ_BOARD3D,AIGM=window.SQ_AIGM,TUT=window.SQ_TUTORIAL;
 const S5D=window.SQ_SCONTRO5E_DEMO;
+const L5=window.SQ_LIVE5E;
 const AIPOL=window.SQ_AIPOLICY,AISCH=window.SQ_AISCHEMA,AIPRV=window.SQ_AIPROV;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -125,10 +126,14 @@ function vTutorial(){
  return h;
 }
 /* Scontro tattico 5e (demo fase 1): primo tocco = anteprima, secondo tocco = azione */
+/* Scontro 5e: demo locale (APP.scontro5e) oppure partita vera (S().combat5e, vista per questo telefono) */
+const live5=()=>!APP.scontro5e&&!!(S()&&S().combat5e&&L5);
+function vista5(){return APP.scontro5e&&S5D?S5D.vista(APP.scontro5e):live5()?L5.vista(S(),DEV):null}
+function scontro5eAttivo(){return APP.scontro5e?APP.scontro5e.scontro:live5()?S().combat5e.scontro:null}
 function vScontro5e(){
- const d=APP.scontro5e;if(!d||!S5D)return '';
- const v=S5D.vista(d),r=v.risorse||{};
- let h=`<div class="hero">${vignetta('corda',0)}<div class="tx"><p>Scontro 5e · Round ${v.round}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
+ const v=vista5();if(!v)return '';
+ const r=v.risorse||{};
+ let h=`<div class="hero">${vignetta('corda',0)}<div class="tx"><p>Scontro 5e · Round ${v.round}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Aspetta: tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
  h+=`<div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div><div class="board3d-hud"><button class="bt board3d-toggle" data-u="vista3d">Vista 2.5D / Top-Down</button></div></div>`;
  if(v.messaggio)h+=`<div class="carta mt" style="border-left:4px solid var(--sangl)"><div class="sm">${esc(v.messaggio)}</div></div>`;
  if(!v.esito&&v.tuoTurno){
@@ -136,13 +141,13 @@ function vScontro5e(){
   h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div>`;
   if(v.azioni&&v.azioni.length)h+=`<div class="sec">Altre azioni</div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${v.azioni.map(a=>`<button class="bt leg full" style="font-size:.8rem;padding:8px 4px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
  }
- if(v.esito)h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
- h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: ${p.hp}/${p.hpMax} PF${Number.isFinite(p.san)?` · SAN ${p.san}`:''}${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}${p.condizioni&&p.condizioni.length?' · '+esc(p.condizioni.join(', ')):''}</div>`).join('')}</div>`;
+ if(v.esito&&!live5())h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
+ h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: ${p.hp}/${p.hpMax} PF${Number.isFinite(p.san)?` · Eco ${p.san}`:''}${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}${p.condizioni&&p.condizioni.length?' · '+esc(p.condizioni.join(', ')):''}</div>`).join('')}</div>`;
  h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.map(t=>`<div class="xs">${esc(t)}</div>`).join('')}</div>`;
- h+=`<button class="bt leg full mt" data-u="s5e_esci">Esci dallo scontro</button>`;
+ if(!live5())h+=`<button class="bt leg full mt" data-u="s5e_esci">Esci dallo scontro</button>`;
  return h;
 }
-function tocca5e(cell){if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
+function tocca5e(cell){if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca',.25);manda({type:'s5e',k:'tocca',x:cell.x,y:cell.y});return render()}if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
 function entraBox(){
  const s=S(),liberi=Object.values(APP.miei).filter(p=>!s.membri.includes(p.id)&&p.stato!=='morto');
  if(mio())return '';
@@ -380,6 +385,7 @@ function tabellone(){
 }
 function vGioco(){
  const s=S(),c=s.c,cap=C.cap(s,c.cap);
+ if(s.combat5e&&L5)return vScontro5e();
  if(s.combat)return vCombattimento();
  let h=party()+`<div class="row sp" style="margin:0 2px 8px"><h2 style="margin:0">${esc(STRATI[s.strato].n)}</h2><span class="xs mut">Capitolo ${c.cap+1}: ${esc(cap?.titolo||'')}</span></div>`;
  const st=s.stanza;
@@ -423,7 +429,7 @@ function vTavoloGioco(){
  const c=s.c;
  if(c.fase==='epilogo')return vEpilogo();
  if(c.fase==='citta')return vCitta();
- if(c.fase==='scena'&&!s.combat)return vScena();
+ if(c.fase==='scena'&&!s.combat&&!s.combat5e)return vScena();
  return vGioco();
 }
 
@@ -447,11 +453,11 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   }else{
    h+=`<div class="stats">${['FOR','AGI','MEN'].map(k=>`<div class="stat"><div>${ico(SI[k],'')}<b>${SQ.stat(p,k)}</b><span>${STAT[k]}</span></div></div>`).join('')}</div>
    <div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:260px;margin-inline:auto"><div class="stat"><div>${ico('c_difesa','')}<b>${SQ.dif(p)}</b><span>Difesa</span></div></div><div class="stat"><div>${ico('c_danno','')}<b style="font-size:22px">${SQ.fmt(OGGETTI[p.arma]?.danno||[1,4])}</b><span>Danno</span></div></div></div>`;
-   const pu=SQ.punti(p);if(pu>0&&al&&!s.combat)h+=`<div class="carta mt punti"><b>${pu} ${pu===1?'punto':'punti'} da spendere</b><p class="xs" style="margin:2px 0 8px;color:#4a3f30">Ogni livello dà un punto. Salire costa 1, poi 2, poi 3 punti (massimo +3).</p><div class="row">${['FOR','AGI','MEN'].map(k=>{const q=(p.alloc||{})[k]||0;return bt({type:'punto',pid:p.id,stat:k},`+ ${STAT[k]} · ${q+1}`,'leg',q>=3||pu<q+1)}).join('')}</div></div>`;
+   const pu=SQ.punti(p);if(pu>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pu} ${pu===1?'punto':'punti'} da spendere</b><p class="xs" style="margin:2px 0 8px;color:#4a3f30">Ogni livello dà un punto. Salire costa 1, poi 2, poi 3 punti (massimo +3).</p><div class="row">${['FOR','AGI','MEN'].map(k=>{const q=(p.alloc||{})[k]||0;return bt({type:'punto',pid:p.id,stat:k},`+ ${STAT[k]} · ${q+1}`,'leg',q>=3||pu<q+1)}).join('')}</div></div>`;
    if(RAZZE[p.razza]?.tratto)h+=`<p class="sm mt tratto">${esc(RAZZE[p.razza].tratto)}</p>`;
    if(s&&s.legami){const L=s.membri.filter(id=>id!==p.id&&s.pgs[id]).map(id=>[s.pgs[id].nome,SQ.legame(s,p.id,id)]).filter(x=>x[1]>0);if(L.length)h+=`<p class="sm legami">Legami: ${L.map(([n,v])=>`${esc(n)} ${'●'.repeat(Math.min(10,v))}${v>=10?' (fratelli di corda: +2 al tiro)':v>=4?' (+1 al tiro)':''}`).join(' · ')}</p>`}
   }
-  if(al&&!s.combat)h+=`<button class="bt leg full mt" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
+  if(al&&!s.combat&&!s.combat5e)h+=`<button class="bt leg full mt" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
   if(e5){
    const armi5e=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean);
    const arm5e=p.armatura?D5.ARMATURE[p.armatura]:null;
@@ -460,7 +466,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
    const zaino=p.zaino||[];
    h+=`<div class="sec">Addosso</div><div class="zaino">${[p.arma,p.armatura].filter(id=>id&&OGGETTI[id]).map(id=>`<div class="carta rar-b r${OGGETTI[id].rar||0} ${SQ.affine(p,OGGETTI[id])?'affine':''}">${ico('o_'+id)}${rarita(OGGETTI[id])}${esc(OGGETTI[id].n)}<span class="xs" style="font-weight:500;color:#4a3f30">${esc(descrOgg(OGGETTI[id]))}</span></div>`).join('')}</div>`;
    h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button class="carta rar-b r${OGGETTI[id]?.rar||0} ${SQ.affine(p,OGGETTI[id])?'affine':''}" data-u="ogg:${j}" aria-pressed="${APP.ogg===j}">${ico('o_'+id)}${rarita(OGGETTI[id])}${esc(OGGETTI[id]?.n)}</button>`).join('')||'<p class="mut sm">Vuoto.</p>'}</div>`;
-   const j=APP.ogg,id=zaino[j];if(id!=null&&OGGETTI[id]){const o=OGGETTI[id],a=[];if(al&&['arma','armatura'].includes(o.tipo)&&!s.combat)a.push(bt({type:'equip',pid:p.id,item:id},'Equipaggia'));if(al&&o.tipo==='consumo'&&!o.combat&&!s.combat)a.push(bt({type:'usa',pid:p.id,item:id},'Usa'));if(al&&citta&&o.prezzo)a.push(bt({type:'vendi',pid:p.id,item:id},`Vendi · ${Math.floor(o.prezzo/2)}`,'leg'));
+   const j=APP.ogg,id=zaino[j];if(id!=null&&OGGETTI[id]){const o=OGGETTI[id],a=[];if(al&&['arma','armatura'].includes(o.tipo)&&!s.combat&&!s.combat5e)a.push(bt({type:'equip',pid:p.id,item:id},'Equipaggia'));if(al&&o.tipo==='consumo'&&!o.combat&&!s.combat)a.push(bt({type:'usa',pid:p.id,item:id},'Usa'));if(al&&citta&&o.prezzo)a.push(bt({type:'vendi',pid:p.id,item:id},`Vendi · ${Math.floor(o.prezzo/2)}`,'leg'));
     h+=`<div class="giro mt"><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('o_'+id,'ic')}<div><div class="nm" style="margin:0">${esc(o.n)}</div><div class="meta">${esc(descrOgg(o))}</div></div></div>${a.length?`<div class="row mt">${a.join('')}</div>`:''}</div></div>`}
    if(GILDE[p.gilda])h+=`<div class="sec">Abilità</div><div class="zaino" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${GILDE[p.gilda].ab.map((a,i)=>`<div class="carta" style="${a.lv>lv(p)?'filter:grayscale(1) brightness(.6)':''};text-align:left;align-items:flex-start">${ico(`a_${p.gilda}_${i}`)}<b>${esc(a.n)}</b><span class="xs" style="font-weight:500;color:#4a3f30">${esc(a.t)}</span><span class="xs">liv ${a.lv} · ${a.eco} Eco</span></div>`).join('')}</div>`;
   }
@@ -530,9 +536,9 @@ function montaBoard3D(){
  }else if(b3dBox&&b3dBox.parentNode!==el){
   el.appendChild(b3dBox);
  }
- if(mode==='s5e'&&APP.scontro5e){
-  const d=APP.scontro5e,v=S5D.vista(d),key='s5e:'+(d.scontro.mappa.id||'');
-  if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(d.scontro.mappa,d.scontro.mappa.strato||0)}
+ if(mode==='s5e'&&vista5()){
+  const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
+  if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S().strato||0)}
   b3dCtrl.aggiornaFog(v.visibilita);b3dCtrl.aggiornaPedine(v.pedine);b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco);
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
@@ -570,7 +576,7 @@ const NOMI={gioco:'Gioco',scheda:'Scheda',diario:'Diario',tavolo:'Lobby'},TI={gi
 function render(){
  const keep={};['pn','jc','tn','imp','gemini-key','ai-ask'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
- const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
+ const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
  $('#app').innerHTML=APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo();
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
@@ -594,7 +600,7 @@ function mostraFlash(){
  ov.innerHTML=h+`<p class="chiudi">Tocca per chiudere</p>`;try{window.SQ_VFX?.ov(f,ov)}catch(e){}ov.querySelectorAll('canvas.d3').forEach(c=>{c.style.visibility='hidden';window.SQ_DADO3D.fisico(+c.dataset.n).then(ok=>{if(!ok){c.style.visibility='';window.SQ_DADO3D.anima(c)}})});ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);if(f.k==='dado')dur=3000;ovT=setTimeout(()=>{ov.classList.remove('on');window.SQ_DADO3D?.nascondi()},dur);
 }
 let avvisato='';
-function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s.combat?SQ.diTurno(s)+s.combat.round+':'+s.combat.idx:'v'+(s.c.scena||s.mappa?.pos);if(avvisato===k)return;avvisato=k;SFX.play('pronto',.7);try{navigator.vibrate?.([80,60,80])}catch(e){}}
+function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s.combat5e&&L5?'5e'+s.combat5e.turnoK:s.combat?SQ.diTurno(s)+s.combat.round+':'+s.combat.idx:'v'+(s.c.scena||s.mappa?.pos);if(avvisato===k)return;avvisato=k;SFX.play('pronto',.7);try{navigator.vibrate?.([80,60,80])}catch(e){}}
 
 /* ---------- carte trascinabili ---------- */
 function gioca(el,x,y){
@@ -649,7 +655,7 @@ document.addEventListener('click',e=>{
   case 'tutorial':{if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
-  case 's5e':{if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e':{if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
   case 's5e_esci':{APP.scontro5e=null;return render()}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();u.textContent=m==='topdown'?'Vista 2.5D':'Vista Top-Down'}return}

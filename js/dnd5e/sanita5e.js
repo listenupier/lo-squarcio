@@ -95,7 +95,7 @@
   function controlla(s, opts = {}) {
     const rng = opts.rng || Math.random;
     const vede = (s.sanita && s.sanita.vede) || vedeDefault;
-    if (!s.sanita) s.sanita = { visti: {}, vede };
+    if (!s.sanita) s.sanita = { visti: {} };
     const eventi = [];
     const emetti = (ev) => { eventi.push(ev); if (ev.testo) s.log.push(ev.testo); };
     const tutte = Object.values(s.creature);
@@ -116,7 +116,7 @@
         emetti({ tipo: 'sanita', id: p.id, mostro: m.id, cd: r.cd, tot: r.tot, perdita: r.perdita, san: p.san,
           testo: r.riuscito
             ? `${p.nome} vede ${nomeM} e regge (TS Saggezza ${r.tot} contro CD ${r.cd}).`
-            : `${p.nome} vede ${nomeM}: perde ${r.perdita} Sanità (TS ${r.tot} contro CD ${r.cd}), ne restano ${p.san}.` });
+            : `${p.nome} vede ${nomeM}: perde ${r.perdita} Eco (TS ${r.tot} contro CD ${r.cd}), ne restano ${p.san}.` });
         if (r.follia) emetti({ tipo: 'follia', id: p.id, effetto: r.follia.effetto, turni: r.follia.turni, testo: `${p.nome} impazzisce: ${r.follia.nome}, per ${r.follia.turni} round.` });
         if (r.indefinita) emetti({ tipo: 'follia_indefinita', id: p.id, follia: r.indefinita.id, testo: `Qualcosa si rompe in ${p.nome} per sempre: ${r.indefinita.nome}.` });
         if (r.perduto) emetti({ tipo: 'perduto', id: p.id, testo: `${p.nome} non è più se stesso: la sua mente si dissolve.` });
@@ -128,10 +128,12 @@
 
   // Aggancia la Sanità allo scontro: dopo ogni mossa riuscita il motore chiama s.orrore
   function collega(s, opts = {}) {
-    s.sanita = { visti: {}, vede: opts.vede || vedeDefault };
-    s.orrore = (scontro, eventi, rng) => {
+    // Le funzioni sono NON enumerabili: lo stato resta clonabile (BroadcastChannel) e serializzabile (JSON)
+    s.sanita = { visti: (s.sanita && s.sanita.visti) || {} };
+    Object.defineProperty(s.sanita, 'vede', { value: opts.vede || vedeDefault, enumerable: false, writable: true, configurable: true });
+    Object.defineProperty(s, 'orrore', { value: (scontro, eventi, rng) => {
       eventi.push(...controlla(scontro, { rng }));
-    };
+    }, enumerable: false, writable: true, configurable: true });
     return s;
   }
 

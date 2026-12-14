@@ -270,7 +270,7 @@ function fineCapitolo(S){
  if(cap?.missione&&!S.fatte[cap.missione]){S.fatte[cap.missione]={chi:'la compagnia',t:Date.now()};const m=SQ.D.MISSIONI.find(x=>x.id===cap.missione);const cp=SQ.capo(S);if(m&&cp)cp.zaino.push(m.ogg)}
  S.stratoMax=Math.max(S.stratoMax,cap?cap.strato:0);S.fama+=2;
  _.nonMorti(S).forEach(p=>{if(p.stato==='terra')_.recupero(S,p);else if(p.stato==='recuperato')p.stato='ok'});
- c.cap++;c.fase='citta';c.scena=null;S.fase='citta';S.mappa=null;S.stanza=null;S.combat=null;
+ c.cap++;c.fase='citta';c.scena=null;S.fase='citta';S.mappa=null;S.stanza=null;S.combat=null;S.combat5e=null;
  const v=C.LUOGHI.citta;c.descr=v.length?_.pick(v):'';
  _.log(S,`Fine del capitolo: ${cap?.titolo||''}. La compagnia torna a Orlo.`,'crit','');
  _.flash(S,{k:'citta',tit:'Ritorno a Orlo',sub:c.descr});
@@ -289,7 +289,8 @@ function entra(S,nodo){
  const e=SQ.applica(S,{type:'vai',nodo},{dev:'cpu',master:true});if(e)return e;
  if(S.stanza?.tipo==='mercante')S.stanza.risolta=true;
  if(S.stanza?.tipo==='trappola')_.nonMorti(S).filter(p=>p.stato==='terra').forEach(p=>{p.stato='ok';p.hp=1;_.log(S,'si rialza a fatica, con una sola goccia di forza.','fail',p.nome)});
- if(S.combat){if(n.tipo==='fondo'&&cap.boss&&S.combat.nemici[0]?.id!==cap.boss){S.combat=null;_.iniziaCombattimento(S,[[cap.boss]],'fondo')}variante(S)}
+ if(S.combat5e){if(n.tipo==='fondo'&&cap.boss&&S.combat5e.nemici[0]?.id!==cap.boss){S.combat5e=null;_.iniziaCombattimento(S,[[cap.boss]],'fondo')}}
+ else if(S.combat){if(n.tipo==='fondo'&&cap.boss&&S.combat.nemici[0]?.id!==cap.boss){S.combat=null;_.iniziaCombattimento(S,[[cap.boss]],'fondo')}variante(S)}
  if(S.stanza?.tipo==='evento'&&!S.stanza.risolta){
   const pers=C.PERSONALI.filter(p=>!c.personali.includes(p.id)&&C.requisito(S,p.req));
   let ev=null;
@@ -331,7 +332,7 @@ C.votazione=S=>{
  if(c.fase==='citta')return {tipo:'pronti'};
  if(c.fase==='scena')return c.esito?{tipo:'avanti'}:{tipo:'scena'};
  if(c.fase==='gioco'){
-  if(S.combat)return null;
+  if(S.combat||S.combat5e)return null;
   if(S.fase==='stanza'&&S.stanza&&!S.stanza.risolta&&S.stanza.tipo==='riposo')return {tipo:'riposo'};
   if(S.fase==='mappa'||(S.fase==='stanza'&&S.stanza?.risolta))return {tipo:'strada'};
  }
@@ -362,13 +363,14 @@ C.applica=(S,a,ctx)=>{
  case 'pronto':{if(!mio||p.stato==='morto')return 'Non tuo';if(c.fase!=='citta')return 'Siete già laggiù';c.pronti[p.id]=!c.pronti[p.id];const m=_.nonMorti(S);if(m.length&&m.every(x=>c.pronti[x.id]))return C.iniziaCapitolo(S);return}
  case 'tick':{if(ctx.dev!=='host')return 'No';
   if(c.votoT&&Date.now()-c.votoT>TEMPO_VOTO)return risolvi(S);
+  if(S.combat5e){const r=SQ.tick5e(S,Date.now());if(r!=='nulla')return r}
   if(S.combat){const k=SQ.diTurno(S)+':'+S.combat.round+':'+S.combat.idx;if(c.turnoK!==k){c.turnoK=k;c.turnoT=Date.now();return}if(Date.now()-c.turnoT>TEMPO_TURNO){c.turnoK='';return SQ.applica(S,{type:'mossa',pid:SQ.diTurno(S),m:'difendi'},{dev:'cpu',master:true})}}
   return 'nulla'}
- case 'mossa':case 'usa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
+ case 'mossa':case 's5e':case 'usa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
  default:return 'Azione non disponibile';
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si ricomincia il capitolo
- if(!S.combat){
+ if(!S.combat&&!S.combat5e){
   if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
   else if(c.dopo){const d=c.dopo;c.dopo=null;vaiA(S,d)}
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);

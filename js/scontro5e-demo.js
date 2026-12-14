@@ -74,7 +74,7 @@
   }
 
   function mostriDelloStrato(strato) {
-    const M = (root.SQ_DATA && root.SQ_DATA.MOSTRI) || {};
+    const M = ((root.SQ_DATA || (isNode && require('./data.js'))) || {}).MOSTRI || {};
     let pool = Object.keys(M).filter((k) => M[k].s === strato && !M[k].elite);
     if (!pool.length) pool = Object.keys(M).filter((k) => !M[k].elite);
     return pool.map((k) => ({ id: k, ...M[k] }));
@@ -95,6 +95,12 @@
   const livelloPerStrato = (strato) => LIVELLO_PER_STRATO[Math.max(0, Math.min(LIVELLO_PER_STRATO.length - 1, strato))];
   // I nemici seguono i giocatori in partita (1-5 telefoni)
   const mostriPerGiocatori = (n) => Math.max(2, Math.min(7, n + 1));
+
+  // Sanità: vede solo ciò che la luce dei PG mostra (o chi gli sta addosso). Si ricollega a ogni caricamento.
+  function collegaSanita(demo) {
+    SA.collega(demo.scontro, { vede: (s, p, m) => m.stato === 'attivo' && visibile(demo, visibilitaPg(demo).visibilita, m) &&
+      G.copertura(s.mappa, [], p, m).livello < 3 });
+  }
 
   function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, rng = Math.random } = {}) {
     archetipi = archetipi || ORDINE_ARCHETIPI.slice(0, Math.max(1, Math.min(5, giocatori)));
@@ -120,9 +126,7 @@
       log: ['Lo scontro comincia. Tira l\'iniziativa.'],
       messaggio: ''
     };
-    // Sanità: vede solo ciò che la luce dei PG mostra (o chi gli sta addosso)
-    SA.collega(demo.scontro, { vede: (s, p, m) => m.stato === 'attivo' && visibile(demo, visibilitaPg(demo).visibilita, m) &&
-      G.copertura(s.mappa, [], p, m).livello < 3 });
+    collegaSanita(demo);
     aggiungiLog(demo, SA.controlla(demo.scontro, { rng }));
     giocaMostri(demo, rng);
     return demo;
@@ -381,7 +385,7 @@
     };
   }
 
-  const SQ_SCONTRO5E_DEMO = { avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori };
+  const SQ_SCONTRO5E_DEMO = { avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori, collegaSanita, giocaMostri, celleLibere, aggiungiLog, mostriDelloStrato };
 
   if (isNode) module.exports = SQ_SCONTRO5E_DEMO;
   else root.SQ_SCONTRO5E_DEMO = SQ_SCONTRO5E_DEMO;
