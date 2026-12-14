@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-> Scritto con `/impeccable init` il 14 dicembre 2026 leggendo solo il repository (CLAUDE.md, README.md, CREDITS.md, `docs/superpowers/handoff-claude-code.md`, `docs/storia/bibbia.md`, `docs/il-baratro-vault/00 Canone/Tono e divieti.md`). L'intervista con Pietro non è stata fatta: ogni voce «DA DEFINIRE» è una domanda aperta, non una decisione.
+> Scritto con `/impeccable init` il 14 dicembre 2026 leggendo solo il repository (CLAUDE.md, README.md, CREDITS.md, `docs/superpowers/handoff-claude-code.md`, `docs/storia/bibbia.md`, `docs/il-baratro-vault/00 Canone/Tono e divieti.md`). Pietro ha risposto su esperienza richiesta e durata della campagna; ogni voce «DA DEFINIRE» è ancora una domanda aperta, non una decisione.
 
 ## Platform
 
@@ -14,7 +14,9 @@ web
 - Un telefono apre la lobby e tiene la partita (va tenuto acceso); gli altri entrano con il codice o il QR.
 - Non c'è un master umano: tutti i giocatori sono giocatori e votano dal telefono.
 - Il gioco resta «solo tra amici»: non è in pubblicazione e non cerca un pubblico esterno.
-- DA DEFINIRE: quante persone per tavolo (minimo e massimo), quanta esperienza di D&D si dà per scontata, durata tipica di una sessione.
+- Esperienza richiesta: zero. Chi non ha mai giocato a D&D deve poter iniziare. La prima fase è un tutorial accompagnato che spiega le regole mentre si gioca; poi l'accompagnamento sparisce, perché dopo un po' non serve più (Pietro, 14 dic 2026).
+- Durata: la campagna è lunga, più incontri e molte ore di gioco, anche un mese. Non si esaurisce in una serata (Pietro, 14 dic 2026).
+- DA DEFINIRE: quante persone per tavolo (minimo e massimo), durata di un singolo incontro.
 
 ## Product Purpose
 
@@ -70,7 +72,8 @@ Gioco di ruolo dark fantasy horror cooperativo, campagna lunga. Il Master è un'
 1. Il motore decide, l'IA racconta: nessun esito di regole affidato al modello.
 2. La partita non si ferma mai: senza IA o rete si gioca con il racconto locale.
 3. Il telefono è il tavolo: tutto si fa con una mano, a voce, in gruppo.
-4. Il canone del vault vince: tono e divieti valgono per ogni testo, anche per l'interfaccia.
+4. Si parte da zero: all'inizio il gioco insegna le regole giocando, poi si fa da parte.
+5. Il canone del vault vince: tono e divieti valgono per ogni testo, anche per l'interfaccia.
 
 ## Accessibility & Inclusion
 
