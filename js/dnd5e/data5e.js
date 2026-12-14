@@ -1,10 +1,10 @@
-/* Baratro D&D 5e — Database modulare SRD 5.2 + meccaniche dark fantasy di Orlo */
+/* Baratro D&D 5e — Database modulare SRD 5.2 + meccaniche dark fantasy di Aldrenn */
 (function(root){
 'use strict';
 
 const RAZZE={
  umano:{
-  id:'umano',nome:'Umano',ruoloOrlo:"Cittadino dell'Orlo",vel:6,scurovisione:0,bonusHpLivello:0,
+  id:'umano',nome:'Umano',ruoloOrlo:"Cittadino di Aldrenn",vel:6,scurovisione:0,bonusHpLivello:0,
   skinDefault:'calatini',
   tratti:[
    {id:'versatile',nome:'Versatile',desc:'Ottieni +1 competenza abilità extra e Ispirazione Eroica dopo ogni Riposo Lungo.'},
@@ -459,7 +459,7 @@ const ECO_FOLLIA_BREVE=[
 ];
 
 const ECO_FOLLIA_LUNGA=[
- {tiro:1,id:'voce_altrui',nome:'Voce Altrui',desc:'Svantaggio alle prove di Carisma finché non riposi a Orlo.'},
+ {tiro:1,id:'voce_altrui',nome:'Voce Altrui',desc:'Svantaggio alle prove di Carisma finché non riposi ad Aldrenn.'},
  {tiro:2,id:'fame_lumite',nome:'Fame di Lumite',desc:'Se vedi lumite non raccolta, devi superare TS SAG CD 13 per ignorarla.'},
  {tiro:3,id:'insonnia',nome:'Insonnia',desc:'Il prossimo Riposo Breve non riduce Eco.'},
  {tiro:4,id:'ombra_storta',nome:'Ombra Storta',desc:'Vedi un alleato come nemico al primo round del prossimo scontro (TS SAG CD 12).'},
@@ -477,17 +477,17 @@ const SEMI_PAURA=[
 ];
 
 const STRATI_LUCE=[
- {strato:0,nome:'La Calata',luce:'chiara'},
- {strato:1,nome:'Il Fondaco',luce:'chiara'},
- {strato:2,nome:'I Broli',luce:'penombra'},
- {strato:3,nome:'Il Caìgo',luce:'penombra'},
- {strato:4,nome:'Lo Stormo',luce:'penombra'},
- {strato:5,nome:'Le Discenderie',luce:'buio'},
- {strato:6,nome:'La Sordina',luce:'buio'},
- {strato:7,nome:'Il Ribasso',luce:'buio'},
+ {strato:0,nome:'Haldrim',luce:'chiara'},
+ {strato:1,nome:'Vessarak',luce:'chiara'},
+ {strato:2,nome:'Corvenne',luce:'penombra'},
+ {strato:3,nome:'Dolmor',luce:'penombra'},
+ {strato:4,nome:'Ymrath',luce:'penombra'},
+ {strato:5,nome:'Selvane',luce:'buio'},
+ {strato:6,nome:'Noruun',luce:'buio'},
+ {strato:7,nome:'Thessalor',luce:'buio'},
  {strato:8,nome:"L'Ergastolo",luce:'buio'},
- {strato:9,nome:'La Matricola',luce:'buio_eco'},
- {strato:10,nome:'Il Kaiadas',luce:'buio_eco'},
+ {strato:9,nome:'Aumeril',luce:'buio_eco'},
+ {strato:10,nome:'Dhurgaal',luce:'buio_eco'},
  {strato:11,nome:'Il Baratro',luce:'buio_eco'}
 ];
 

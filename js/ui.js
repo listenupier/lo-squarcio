@@ -162,7 +162,7 @@ function vCitta(){
  const s=S(),c=s.c,cap=C.cap(s,c.cap),p=mio(),m=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto');
  if(!cap)return vEpilogo();
  let h=`<div class="hero">${vignetta(VS[cap.strato],cap.strato)}<div class="tx"><p>Capitolo ${c.cap+1} di ${C.CAP.length}</p><h1>${esc(cap.titolo)}</h1></div></div>`;
- h+=`<div class="carta storia"><div class="tx">${esc(c.cap===0?'Orlo. La piattaforma del Taglio. Il vento che sale dal basso sa di ferro.':cap.sinossi)}</div>${c.descr?`<p class="sm" style="color:#4a3f30;margin:8px 2px 0">${esc(c.descr)}</p>`:''}</div>`;
+ h+=`<div class="carta storia"><div class="tx">${esc(c.cap===0?'Aldrenn. La piattaforma del Taglio. Il vento che sale dal basso sa di ferro.':cap.sinossi)}</div>${c.descr?`<p class="sm" style="color:#4a3f30;margin:8px 2px 0">${esc(c.descr)}</p>`:''}</div>`;
  h+=`<div class="sec">La compagnia</div>`+party();
  if(!m.length)h+=`<div class="carta" style="margin-bottom:12px"><b>Nessuno è rimasto.</b><p class="sm" style="margin:4px 0 0">Tutta la compagnia è perduta. Create nuovi condannati in Scheda e sedetevi: si riparte da questo capitolo.</p></div>`;
  h+=entraBox();
@@ -183,7 +183,7 @@ function vCitta(){
  }
  return h;
 }
-function vEpilogo(){const s=S();return `<div class="hero">${vignetta('coro',5)}<div class="tx"><h1>Fine</h1><p>${esc(s.nome)}</p></div></div><div class="carta storia"><div class="tx">${s.c&&s.c.onoreCaduta?"Nessuna corda scende a prendervi. Il Registro di Orlo segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite."}</div></div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`}
+function vEpilogo(){const s=S();return `<div class="hero">${vignetta('coro',5)}<div class="tx"><h1>Fine</h1><p>${esc(s.nome)}</p></div></div><div class="carta storia"><div class="tx">${s.c&&s.c.onoreCaduta?"Nessuna corda scende a prendervi. Il Registro di Aldrenn segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite."}</div></div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`}
 
 /* ---------- scena: carta della storia + mano di scelte ---------- */
 const AI_TABS=[['azione','Azione'],['dialogo','Dialogo'],['scena','Scena']];

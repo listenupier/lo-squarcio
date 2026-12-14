@@ -272,8 +272,8 @@ function fineCapitolo(S){
  _.nonMorti(S).forEach(p=>{if(p.stato==='terra')_.recupero(S,p);else if(p.stato==='recuperato')p.stato='ok'});
  c.cap++;c.fase='citta';c.scena=null;S.fase='citta';S.mappa=null;S.stanza=null;S.combat=null;S.combat5e=null;
  const v=C.LUOGHI.citta;c.descr=v.length?_.pick(v):'';
- _.log(S,`Fine del capitolo: ${cap?.titolo||''}. La compagnia torna a Orlo.`,'crit','');
- _.flash(S,{k:'citta',tit:'Ritorno a Orlo',sub:c.descr});
+ _.log(S,`Fine del capitolo: ${cap?.titolo||''}. La compagnia torna ad Aldrenn.`,'crit','');
+ _.flash(S,{k:'citta',tit:'Ritorno ad Aldrenn',sub:c.descr});
 }
 function dopoStanza(S){
  const c=S.c,cap=C.cap(S,c.cap);if(!cap||!S.mappa)return;

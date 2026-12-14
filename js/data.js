@@ -66,17 +66,17 @@ const GILDE={
  esattore:{n:"Esattore",stat:"FOR",hp:4,FOR:1,col:"#c84a3a",fam:"lame",t:"Riscuote ciò che gli è dovuto. Un debito non si cancella con la morte.",kit:["spada_lunga","scaglie","bende"],ab:mk("lama2",["Conto Aperto","Interesse","Conto Saldato","Rata Finale"])}
 };
 const STRATI=[
- {n:"La Calata",p:"0–250 m",eco:0,col:["#5d6e62","#1d2621"],t:"Porto sul bordo, gru, banchine, corde. Luce diurna tagliata dal vento.",fuga:10},
- {n:"Il Fondaco",p:"250–600 m",eco:0,col:["#695d4a","#201c15"],t:"Magazzini e dogane di mercanti stranieri scavati nella roccia.",fuga:11,req:"q1"},
- {n:"I Broli",p:"600 m – 1,2 km",eco:1,col:["#3a5e44","#111f16"],t:"Frutteti murati in fondo alla terra, luce diffusa e nebbia umida.",fuga:12},
- {n:"Il Caìgo",p:"1,2 – 2 km",eco:1,col:["#5a6b73","#141b20"],t:"Nebbia fitta, persone legate a una corda per non perdersi.",fuga:13,req:"q4"},
- {n:"Lo Stormo",p:"2 – 3,2 km",eco:1,col:["#6e5c3e","#1a150c"],t:"Torri campanarie sommerse, campane di bronzo illuminate solo da lanterne.",fuga:14,req:"q5"},
- {n:"Le Discenderie",p:"3,2 – 4,5 km",eco:2,col:["#4f463c","#14110e"],t:"Rampe di miniera, binari arrugginiti, carrelli nel buio delle lanterne.",fuga:14,req:"q6"},
- {n:"La Sordina",p:"4,5 – 6 km",eco:2,col:["#3c474a","#0e1214"],t:"Silenzio imposto, tutto attutito. Solo rare macchie di lumite.",fuga:15},
- {n:"Il Ribasso",p:"6 – 7,5 km",eco:2,col:["#2c424a","#0a1114"],t:"Gallerie basse allagate d'acqua nera, bagliori di lumite sotto il pelo.",fuga:16},
- {n:"L'Ergastolo",p:"7,5 – 9 km",eco:2,col:["#3e3232","#0d0a0a"],t:"Celle scavate nel banco, ceppi e catene. Una sola fonte di luce per scena.",fuga:16},
- {n:"La Matricola",p:"9 – 11 km",eco:3,col:["#3a3530","#0b0908"],t:"Registri di pietra, numeri incisi, nessun nome. Volti metà in ombra.",fuga:17},
- {n:"Il Kaiadas",p:"11 – 13 km",eco:3,col:["#2b1e24","#070507"],t:"La fossa dove si gettano i condannati. Quasi buio totale, solo lumite e sangue.",fuga:18},
+ {n:"Haldrim",p:"0–250 m",eco:0,col:["#5d6e62","#1d2621"],t:"Porto sul bordo, gru, banchine, corde. Luce diurna tagliata dal vento.",fuga:10},
+ {n:"Vessarak",p:"250–600 m",eco:0,col:["#695d4a","#201c15"],t:"Magazzini e dogane di mercanti stranieri scavati nella roccia.",fuga:11,req:"q1"},
+ {n:"Corvenne",p:"600 m – 1,2 km",eco:1,col:["#3a5e44","#111f16"],t:"Frutteti murati in fondo alla terra, luce diffusa e nebbia umida.",fuga:12},
+ {n:"Dolmor",p:"1,2 – 2 km",eco:1,col:["#5a6b73","#141b20"],t:"Nebbia fitta, persone legate a una corda per non perdersi.",fuga:13,req:"q4"},
+ {n:"Ymrath",p:"2 – 3,2 km",eco:1,col:["#6e5c3e","#1a150c"],t:"Torri campanarie sommerse, campane di bronzo illuminate solo da lanterne.",fuga:14,req:"q5"},
+ {n:"Selvane",p:"3,2 – 4,5 km",eco:2,col:["#4f463c","#14110e"],t:"Rampe di miniera, binari arrugginiti, carrelli nel buio delle lanterne.",fuga:14,req:"q6"},
+ {n:"Noruun",p:"4,5 – 6 km",eco:2,col:["#3c474a","#0e1214"],t:"Silenzio imposto, tutto attutito. Solo rare macchie di lumite.",fuga:15},
+ {n:"Thessalor",p:"6 – 7,5 km",eco:2,col:["#2c424a","#0a1114"],t:"Gallerie basse allagate d'acqua nera, bagliori di lumite sotto il pelo.",fuga:16},
+ {n:"Xhorneth",p:"7,5 – 9 km",eco:2,col:["#3e3232","#0d0a0a"],t:"Celle scavate nel banco, ceppi e catene. Una sola fonte di luce per scena.",fuga:16},
+ {n:"Aumeril",p:"9 – 11 km",eco:3,col:["#3a3530","#0b0908"],t:"Registri di pietra, numeri incisi, nessun nome. Volti metà in ombra.",fuga:17},
+ {n:"Dhurgaal",p:"11 – 13 km",eco:3,col:["#2b1e24","#070507"],t:"La fossa dove si gettano i condannati. Quasi buio totale, solo lumite e sangue.",fuga:18},
  {n:"Il Baratro",p:"oltre",eco:3,col:["#1c1224","#050308"],t:"Il fondo, quasi buio assoluto. Prevale il nero pieno e l'appello del Coro.",fuga:19}
 ];
 /* mostri: vita, atk (bonus al tiro), dif, danno [n,d,+], eco inflitta a colpo, abil */
