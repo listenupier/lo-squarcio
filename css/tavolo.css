@@ -364,10 +364,9 @@ nav.tabs .dot{animation-iteration-count:3}
 .carta-nemico5e .cn-difese{margin:8px 0 0;font-size:14px;color:var(--mut)}
 @media (min-width:900px){.carta-nemico5e{bottom:96px}}
 
-<<<<<<< Updated upstream
 #salvato{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:20;font:700 11px/1 'Alegreya Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cfc6ad;background:#0009;border-radius:10px;padding:5px 9px;opacity:0;transition:opacity .3s;pointer-events:none}
 #salvato.on{opacity:.85}
-=======
+
 /* ===== Tiro dello scontro 5e: d20 che ruota (~900ms), poi numero grande, riga del tiro ed esito. Non blocca il tavolo ===== */
 #tiro5e{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));z-index:24;display:flex;justify-content:center;pointer-events:none}
 .tiro-carta{pointer-events:auto;cursor:pointer;min-width:210px;max-width:min(320px,86vw);padding:10px 18px 14px;border-radius:14px;text-align:center;color:#efe0bd;background:rgba(12,9,6,.96);border:1px solid rgba(201,162,90,.45);box-shadow:0 12px 30px rgba(0,0,0,.6);animation:tiroEntra .18s ease-out both;transition:opacity .2s,transform .2s}
@@ -391,4 +390,3 @@ nav.tabs .dot{animation-iteration-count:3}
 .fermo .tiro-riga,.fermo .tiro-danno{opacity:1;transition:opacity .2s .08s}
 .fermo .tiro-d:not(.spento) canvas.d3{opacity:.4}
 .tiro-carta.rid,.tiro-carta.rid .tiro-n,.tiro-carta.rid .tiro-es{animation:none;transform:none}
->>>>>>> Stashed changes
