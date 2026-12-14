@@ -15,6 +15,7 @@
   const dadi = (d) => {
     if (!Array.isArray(d)) return '';
     const [n, f, b] = d;
+    if (!(n > 0)) return String(b || 0);
     return `${n}d${f}${b > 0 ? '+' + b : b < 0 ? '−' + Math.abs(b) : ''}`;
   };
   const nomeManovra = (m) => {
@@ -65,8 +66,20 @@
     };
   }
 
+  /* Carta dell'alleato: stessi dati della carta nemico, più i suoi incantesimi (nomi dal catalogo, se c'è) */
+  function datiAlleato(pedina, creatura, catalogo) {
+    const d = datiCarta(pedina, creatura, null);
+    const inc = (creatura && creatura.incantesimi) || [];
+    const spell = inc.map((id) => {
+      const sp = catalogo && catalogo[id];
+      if (!sp) return { nome: nomeManovra(id), testo: 'incantesimo' };
+      return { nome: sp.nome || nomeManovra(id), testo: sp.livello ? `incantesimo di livello ${sp.livello}` : 'trucchetto (gratis, a volontà)' };
+    });
+    return { ...d, nome: (pedina && pedina.nome) || (creatura && creatura.nome) || 'Alleato', alleato: true, azioni: d.azioni.concat(spell) };
+  }
+
   function html(d, imgUrl) {
-    const ritratto = imgUrl
+    const ritratto = d.ritrattoHtml ? d.ritrattoHtml : imgUrl
       ? `<img class="cn-img" src="${esc(imgUrl)}" alt="" onerror="this.remove()">`
       : '';
     return `<div class="cn-testa">
@@ -117,7 +130,7 @@
     if (!daRiaprire(chiusa, String(d.id), ora())) return false;
     if (el) { el.remove(); el = null; }
     const box = root.document.createElement('section');
-    box.className = 'carta-nemico5e';
+    box.className = 'carta-nemico5e' + (d.alleato ? ' alleato' : '');
     box.dataset.id = String(d.id);
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-labelledby', 'cn-nome');
@@ -136,10 +149,15 @@
   }
 
   /* Aggancio dal tabellone: tok = pedina toccata, sc = scontro attivo, v = vista dopo il tocco */
-  function dalTocco(tok, sc, v) {
-    if (!tok || tok.tipo !== 'mostro') return false;
+  function dalTocco(tok, sc, v, opz = {}) {
+    if (!tok || (tok.tipo !== 'mostro' && tok.tipo !== 'pg')) return false;
     const pedina = (v && (v.pedine || []).find((p) => p.id === tok.id)) || tok;
     const creatura = sc && sc.creature ? sc.creature[tok.id] : null;
+    if (tok.tipo === 'pg') {
+      const cat = root.SQ_DND5E && root.SQ_DND5E.INCANTESIMI;
+      const rt = opz.ritratto ? opz.ritratto(tok.id) : '';
+      return apri({ ...datiAlleato(pedina, creatura, cat), ritrattoHtml: rt || null }, null);
+    }
     const NV = root.SQ_NEMICI5E;
     const scheda = NV && creatura ? NV.scheda(creatura.tipoMostro) : null;
     const d = datiCarta(pedina, creatura, scheda);
@@ -148,7 +166,7 @@
     return apri(d, url);
   }
 
-  const SQ_CARTA5E = { datiCarta, html, daRiaprire, apri, chiudi, dalTocco, APRI_MS, CHIUDI_MS };
+  const SQ_CARTA5E = { datiCarta, datiAlleato, html, daRiaprire, apri, chiudi, dalTocco, APRI_MS, CHIUDI_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_CARTA5E;
   else root.SQ_CARTA5E = SQ_CARTA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

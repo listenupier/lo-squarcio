@@ -553,6 +553,9 @@ function feritePg(){const s=S();if(!s)return;let colpito=false;for(const id of s
 /* ---------- board 3D ---------- */
 let b3dCtrl=null,b3dMode=null,b3dBox=null,b3dMapKey='',b3dMapCache=null;
 /* Solo grafica dello scontro 5e. Ritratti dei nemici v2 sui segnalini 3D (se l'immagine non c'è resta l'iniziale). */
+/* fascia del gruppo e carta alleato (js/fascia-gruppo5e.js, js/carta-nemico5e.js): ritratto del PG e tocco = evidenza + carta */
+function ritrattoPg5e(id){const p=scontro5eAttivo()?.creature?.[id]?.ref;try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
+function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!NV||!IM||!pedine)return pedine;
  return pedine.map(p=>{if(p.tipo!=='mostro')return p;const c=sc.creature&&sc.creature[p.id],img=c&&NV.scheda(c.tipoMostro)?.img;return img&&IM.files[img]?{...p,imgUrl:IM.url(img)}:p})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
@@ -577,7 +580,7 @@ function montaBoard3D(){
   b3dMode=mode;b3dMapKey='';
   b3dBox=document.createElement('div');b3dBox.style.cssText='width:100%;height:100%';
   el.appendChild(b3dBox);
-  b3dCtrl=B3D.init(b3dBox,mode==='s5e'?{onCellClick:tocca5e,onTokenClick:t=>{tocca5e(t);window.SQ_CARTA5E?.dalTocco(t,scontro5eAttivo(),vista5())}}:undefined);
+  b3dCtrl=B3D.init(b3dBox,mode==='s5e'?{onCellClick:tocca5e,onTokenClick:t=>{tocca5e(t);window.SQ_CARTA5E?.dalTocco(t,scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}}:undefined);
  }else if(b3dBox&&b3dBox.parentNode!==el){
   el.appendChild(b3dBox);
  }
@@ -655,6 +658,7 @@ function render(){
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
  $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suono acceso':'Suono spento');
  montaBoard3D();
+ window.SQ_FASCIA5E?.aggiorna(APP.tab==='gioco'?vista5():null,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e});
  mostraFlash();suoniNuovi();feritePg();avvisa(dafare);
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();

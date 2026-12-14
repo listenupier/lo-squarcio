@@ -392,3 +392,35 @@ nav.tabs .dot{animation-iteration-count:3}
 .fermo .tiro-riga,.fermo .tiro-danno{opacity:1;transition:opacity .2s .08s}
 .fermo .tiro-d:not(.spento) canvas.d3{opacity:.4}
 .tiro-carta.rid,.tiro-carta.rid .tiro-n,.tiro-carta.rid .tiro-es{animation:none;transform:none}
+
+/* ===== Fascia del gruppo nello scontro 5e: sopra le schede in basso, un riquadro per personaggio (js/fascia-gruppo5e.js) ===== */
+#fascia5e{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;padding:6px 8px;background:linear-gradient(180deg,rgba(13,9,7,.86),#0d0907);border-top:1px solid rgba(201,162,90,.28)}
+body.fascia5e .wrap{padding-bottom:96px}
+.fg-pg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:48px;padding:5px 7px;border-radius:10px;background:#1a130e;box-shadow:inset 0 0 0 1px rgba(201,162,90,.22);color:var(--carta);transition:box-shadow .2s,background-color .2s}
+.fg-pg:focus-visible{outline:2px solid var(--ottone2);outline-offset:1px}
+.fg-pg.turno{box-shadow:inset 0 0 0 2px var(--ottone2)}
+.fg-pg.colpito{background:#3a1418}
+.fg-rt{position:relative;flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#2a2019;display:grid;place-items:center}
+.fg-rt>*:not(.fg-x){width:100%;height:100%;object-fit:cover}
+.fg-iniz{font:800 18px/34px "Grenze Gotisch",serif;text-align:center;color:var(--ottone2)}
+.fg-x{display:none;position:absolute;inset:0}
+.fg-x::before,.fg-x::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:3px;margin-top:-1.5px;background:var(--sangl);border-radius:2px;transform:rotate(45deg)}
+.fg-x::after{transform:rotate(-45deg)}
+.fg-pg.terra .fg-rt>*:not(.fg-x){filter:grayscale(1) brightness(.7)}
+.fg-pg.terra .fg-x{display:block}
+.fg-pg.terra .fg-nome{color:var(--mut)}
+.fg-dati{flex:1;min-width:0;display:grid;gap:3px}
+.fg-nome{font:600 13px/1.1 "Alegreya Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fg-barra{position:relative;height:7px;border-radius:4px;background:#0b0806;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+.fg-barra i{position:absolute;inset:0;transform-origin:0 50%}
+.fg-perso{background:#8a2a2a}
+.fg-perso.flash{background:#ff5a4a}
+.fg-pf{background:#3fb59a;transition:background-color .2s}
+.fg-pg.basso .fg-pf{background:var(--sangl)}
+.fg-pg.pulsa .fg-pf{animation:fgPulsa .45s ease-in-out 3}
+@keyframes fgPulsa{50%{opacity:.35}}
+.fg-riga{display:flex;justify-content:space-between;gap:4px;font:400 12px/1 "Alegreya Sans",sans-serif;color:#cfc6ad;white-space:nowrap}
+.fg-num{display:inline-block;font-weight:700;color:var(--carta)}
+.fg-pg.basso .fg-num{color:#ff8a7a}
+@media (min-width:900px) and (pointer:fine){#fascia5e{left:50%;right:auto;width:min(620px,92vw);transform:translateX(-50%);bottom:84px;border-radius:12px;border:1px solid rgba(201,162,90,.28)}}
+body.fascia5e .carta-nemico5e{bottom:calc(136px + env(safe-area-inset-bottom))}

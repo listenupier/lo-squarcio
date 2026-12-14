@@ -37,6 +37,13 @@
     if (u === 0 || u === 1) return 0;
     return 0.1 * Math.abs(Math.sin(2 * Math.PI * u)) * (1 - u);
   }
+  /* evidenza di una pedina (tocco sulla fascia del gruppo): anello d'ottone che pulsa 3 volte e si spegne */
+  const EVIDENZA_MS = 1200;
+  const CENTRA_MS = 350;
+  function anelloEvidenza(t) {
+    const u = clamp01(t);
+    return { scala: 1 + 0.3 * Math.abs(Math.sin(3 * Math.PI * u)), opacita: 0.95 * (1 - u * u) };
+  }
   function chiaveCelle(mov = [], att = [], origine = null) {
     const k = (l) => (l || []).map((c) => c.x + ',' + c.y).join(';');
     return k(mov) + '|' + k(att) + '|' + (origine ? origine.x + ',' + origine.y : '-');
@@ -75,6 +82,7 @@
       aggiornaFog() { renderPending = true; },
       evidenziaCelle() { renderPending = true; },
       posizioneSchermo() { return null; },
+      evidenziaPedina() { renderPending = true; return false; },
       toggleVista() {
         vista = vista === 'iso' ? 'topdown' : 'iso';
         renderPending = true;
@@ -248,6 +256,8 @@
       chiaveCelle: '',
       onda: null,
       impulsi: [],
+      evidenze: [],
+      centra: null,
       rafId: 0,
       disposed: false
     };
@@ -358,6 +368,33 @@
           return true;
         });
         if (state.impulsi.length) active = true;
+      }
+
+      // pedina evidenziata: anello d'ottone pulsante (con "riduci movimento" solo la dissolvenza)
+      if (state.evidenze.length) {
+        state.evidenze = state.evidenze.filter((ev) => {
+          const t = (now - ev.start) / ev.ms;
+          if (t >= 1 || state.disposed) {
+            if (ev.mesh.parent) ev.mesh.parent.remove(ev.mesh);
+            ev.mesh.geometry.dispose();
+            ev.mesh.material.dispose();
+            return false;
+          }
+          const a = anelloEvidenza(t);
+          ev.mesh.material.opacity = a.opacita;
+          if (!RID) ev.mesh.scale.set(a.scala, a.scala, 1);
+          return true;
+        });
+        if (state.evidenze.length) active = true;
+      }
+      // tabellone che si centra sulla pedina evidenziata
+      if (state.centra) {
+        const c = state.centra;
+        const e = c.ms > 0 ? easeOut((now - c.start) / c.ms) : 1;
+        state.panX = c.daX + (c.aX - c.daX) * e;
+        state.panZ = c.daZ + (c.aZ - c.daZ) * e;
+        updateCameraTransform();
+        if (e >= 1) state.centra = null; else active = true;
       }
 
       // 3D d20 roll animation
@@ -757,6 +794,24 @@
       requestRender();
     }
 
+    /* Evidenzia una pedina: anello d'ottone pulsante per 1,2s e tabellone centrato su di lei. Non cambia selezioni né celle. */
+    function evidenziaPedina(idPedina, ms = EVIDENZA_MS) {
+      const entry = state.tokenEntries.get(idPedina);
+      if (!entry || state.disposed) return false;
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.46, 0.6, 32),
+        new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = 0.06;
+      mesh.renderOrder = 10;
+      entry.root.add(mesh);
+      state.evidenze.push({ mesh, start: performance.now(), ms });
+      state.centra = { daX: state.panX, daZ: state.panZ, aX: entry.targetX, aZ: entry.targetZ, start: performance.now(), ms: RID ? 0 : CENTRA_MS };
+      requestRender();
+      return true;
+    }
+
     function handleTap(clientX, clientY) {
       if (!state.mappa) return;
       const rect = renderer.domElement.getBoundingClientRect();
@@ -869,6 +924,7 @@
       aggiornaFog,
       evidenziaCelle,
       posizioneSchermo,
+      evidenziaPedina,
       toggleVista,
       getVista() { return state.vista; },
       animaDado3D,
@@ -902,7 +958,7 @@
     calcolaColoreFog,
     proiettaSuSchermo,
     ritaglioRitratto,
-    anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }
+    anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, anelloEvidenza, EVIDENZA_MS, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }
   };
 
   if (typeof module !== 'undefined') module.exports = SQ_BOARD3D;
