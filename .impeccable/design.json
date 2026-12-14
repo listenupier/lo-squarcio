@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T14:20:00Z",
+  "title": "Design System: Il Baratro",
+  "extensions": {
+    "colorMeta": {
+      "ottone": { "role": "primary", "displayName": "Ottone", "canonical": "#94713f", "tonalRamp": ["#2a1f10", "#45331b", "#614826", "#7d5d32", "#94713f", "#b08d57", "#d4b072", "#efe0bd"] },
+      "sangue": { "role": "secondary", "displayName": "Sangue", "canonical": "#7e0f15", "tonalRamp": ["#2a0608", "#4e070b", "#7e0f15", "#9d1b22", "#c3262e", "#d8343d", "#e6363e", "#f3c8c4"] },
+      "lumite": { "role": "tertiary", "displayName": "Lumite", "canonical": "#3fb59a", "tonalRamp": ["#0d2a23", "#14433a", "#1d5e51", "#287a69", "#3fb59a", "#6cc9b2", "#9eddcd", "#d6f2ea"] },
+      "eco": { "role": "tertiary", "displayName": "Eco", "canonical": "#9b7fd1", "tonalRamp": ["#211936", "#352857", "#4b3a7a", "#66519e", "#9b7fd1", "#b39fdd", "#cdc0e9", "#ebe5f6"] },
+      "pergamena": { "role": "neutral", "displayName": "Pergamena", "canonical": "#dccba3" },
+      "pece": { "role": "neutral", "displayName": "Pece", "canonical": "#100c09" },
+      "panno": { "role": "neutral", "displayName": "Panno", "canonical": "#101815" },
+      "legno": { "role": "neutral", "displayName": "Legno", "canonical": "#170f0a" }
+    },
+    "tavoloOverriddenValues": {
+      "note": "Valori di :root in css/tavolo.css che css/registro.css (caricato dopo) sovrascrive su tutte le schermate.",
+      "--carta": "#e8e0cb",
+      "--carta2": "#d8ceb4",
+      "--inch": "#14100c",
+      "--ottone": "#b08d57",
+      "--ottone2": "#e0c48c",
+      "--sang": "#a3141c",
+      "--sangl": "#d8343d",
+      "--osso": "#e8e0cb",
+      "--mut": "#9d927b"
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display gotico", "purpose": "Titolo dell'apertura." },
+      "headline": { "displayName": "Titolo di sezione", "purpose": "Sezioni (.sec)." },
+      "title": { "displayName": "Nome della carta", "purpose": "Nomi di carte e nemici." },
+      "body-narrative": { "displayName": "Racconto", "purpose": "Testo delle carte e narrazione, IM Fell." },
+      "body": { "displayName": "Interfaccia", "purpose": "Testo d'interfaccia." },
+      "label": { "displayName": "Etichetta", "purpose": "Tab e nomi delle pedine." }
+    },
+    "shadows": [
+      { "name": "carta", "value": "inset 0 0 0 1px rgba(60,40,15,.45), inset 0 0 22px rgba(110,65,20,.38), 0 16px 26px -12px rgba(0,0,0,.95)", "purpose": "Carte del Registro." },
+      { "name": "tappeto", "value": "0 0 0 4px #2a1d12, 0 18px 34px -14px #000", "purpose": ".mat e .hero." },
+      { "name": "om", "value": "0 1px 0 rgba(255,255,255,.04) inset, 0 10px 24px -8px rgba(0,0,0,.85), 0 2px 4px rgba(0,0,0,.6)", "purpose": "Oggetti del Tavolo, pannello 3D." },
+      { "name": "pulsante-rilievo", "value": "inset 0 1px 0 rgba(255,245,215,.6), inset 0 -2px 0 rgba(0,0,0,.35)", "purpose": ".bt del Registro." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Andamento predefinito del Tavolo." },
+      { "name": "timbro", "value": "cubic-bezier(.2,.9,.3,1.2)", "purpose": "Timbro, con rimbalzo." },
+      { "name": "rotola", "value": "1.05s cubic-bezier(.2,.7,.3,1)", "purpose": "Lancio del dado." }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "640px" },
+      { "name": "desktop", "value": "900px and (pointer: fine)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pulsante Registro",
+      "kind": "button",
+      "refersTo": "button-registro",
+      "description": "Azione principale: placca d'ottone con angoli tagliati.",
+      "html": "<button class=\"ds-bt\">Scendete</button>",
+      "css": ".ds-bt { font: 800 17px/1 'Alegreya Sans', sans-serif; letter-spacing: .02em; color: #1c1006; background: linear-gradient(#e3c385, #b48a4c 45%, #7c5a2c); border: 0; border-radius: 3px; min-height: 52px; padding: 8px 26px; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); box-shadow: inset 0 1px 0 rgba(255,245,215,.6), inset 0 -2px 0 rgba(0,0,0,.35); cursor: pointer; } .ds-bt:hover { filter: brightness(1.05); } .ds-bt:focus-visible { outline: 3px solid #d4b072; outline-offset: 3px; } .ds-bt:active { transform: translateY(2px); filter: brightness(.92); }"
+    },
+    {
+      "name": "Pulsante Sangue",
+      "kind": "button",
+      "refersTo": "button-registro-sangue",
+      "description": "Scelta rischiosa o che costa.",
+      "html": "<button class=\"ds-bt-sang\">Taglia la corda</button>",
+      "css": ".ds-bt-sang { font: 800 17px/1 'Alegreya Sans', sans-serif; color: #f3e3c4; background: linear-gradient(#c8343b, #8e141a 45%, #4e070b); border: 0; border-radius: 3px; min-height: 52px; padding: 8px 26px; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); cursor: pointer; } .ds-bt-sang:hover { filter: brightness(1.08); } .ds-bt-sang:focus-visible { outline: 3px solid #d4b072; outline-offset: 3px; } .ds-bt-sang:active { transform: translateY(2px); filter: brightness(.92); }"
+    },
+    {
+      "name": "Carta",
+      "kind": "card",
+      "refersTo": "card-registro",
+      "description": "Carta di pergamena: nome in gotico, testo in IM Fell.",
+      "html": "<div class=\"ds-carta\"><b class=\"ds-nm\">Lama di ferro</b><p class=\"ds-tx\">Colpite chi vi sta davanti. Se sanguina, sanguina ancora.</p></div>",
+      "css": ".ds-carta { width: 220px; padding: 12px 12px 10px; border-radius: 3px; background: linear-gradient(160deg, #dccba3, #ccb68a); color: #1d140c; box-shadow: inset 0 0 0 1px rgba(60,40,15,.45), inset 0 0 22px rgba(110,65,20,.38), 0 16px 26px -12px rgba(0,0,0,.95); } .ds-nm { display: block; font: 800 22px/1.02 'Grenze Gotisch', serif; } .ds-tx { margin: 8px 0 0; font: 400 18px/1.5 'IM Fell English', serif; color: #241a10; } .ds-tx::first-letter { font-size: 3.1em; line-height: .78; float: left; margin-right: 4px; }"
+    },
+    {
+      "name": "Pannello",
+      "kind": "card",
+      "refersTo": "panel-mat",
+      "description": "Il panno del tavolo che contiene una sezione.",
+      "html": "<section class=\"ds-mat\"><span class=\"ds-tit\">Il gruppo</span></section>",
+      "css": ".ds-mat { padding: 16px 14px; border-radius: 6px; background: radial-gradient(#16211c, #101815); color: #e3d6b8; box-shadow: inset 0 0 0 2px #3b4a40, 0 0 0 4px #2a1d12, 0 18px 34px -14px #000; } .ds-tit { font: italic 400 15.5px/1.2 'IM Fell English', serif; color: #d4b072; }"
+    },
+    {
+      "name": "Campo di testo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo scuro con ombra interna.",
+      "html": "<input class=\"ds-in\" placeholder=\"Il tuo nome\">",
+      "css": ".ds-in { min-height: 48px; padding: 0 12px; border: 1px solid #000; border-radius: 2px; background: #0b0806; color: #e3d6b8; font: 400 19px 'IM Fell English', serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.7); caret-color: #c3262e; } .ds-in:focus-visible { outline: 3px solid #d4b072; outline-offset: 3px; }"
+    },
+    {
+      "name": "Dado del tabellone",
+      "kind": "custom",
+      "refersTo": "dice-board3d",
+      "description": "Risultato del tiro sul tabellone 3D; verde lumite se critico.",
+      "html": "<button class=\"ds-dado\">d20 · 17</button><button class=\"ds-dado ds-crit\">d20 · 20</button>",
+      "css": ".ds-dado { height: 52px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #94713f; background: #170f0a; color: #d4b072; font: 800 16px/1 'Dela Gothic One', sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.75); cursor: pointer; } .ds-dado:hover { border-color: #d4b072; } .ds-dado:focus-visible { outline: 3px solid #d4b072; outline-offset: 3px; } .ds-dado:active { transform: translateY(2px); } .ds-crit { color: #3fb59a; border-color: #3fb59a; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Due mondi distinti",
+    "overview": "Il gioco ha due materie. Il Registro è il libro dei condannati: pergamena macchiata, inchiostro, ottone e sangue rappreso, titoli in gotico, testo narrativo in un corsivo da stampa antica. Serve per la storia, le carte, le schede e tutto quello che si legge. Il Tavolo è il tavolo da gioco in fondo al pozzo: legno scuro, panno verde, pedine, dadi, il bagliore verde della lumite e il viola dell'Eco. Serve per il tabellone 3D, gli scontri e tutto quello che si tocca e si muove. Pietro ha scelto (14 dic 2026) che i due mondi restino distinti: registro per storia e schede, tavolo per tabellone e scontri.",
+    "keyCharacteristics": [
+      "Fondo quasi nero e caldo (pece, legno), mai nero neutro.",
+      "Ottone per l'azione, sangue per il pericolo e la scelta che costa, lumite ed Eco solo per la magia del mondo.",
+      "Superfici materiche: grana, macchie e fibre della carta sono texture SVG generate, non immagini.",
+      "Tre voci tipografiche con ruoli fissi: gotico per i nomi, corsivo antico per il racconto, sans per i comandi."
+    ],
+    "rules": [
+      { "name": "The Cold Magic Rule", "body": "Verde lumite e viola Eco compaiono solo per cose soprannaturali o per i tiri critici: mai per comandi, stati di interfaccia o decorazione.", "section": "colors" },
+      { "name": "The Blood Costs Rule", "body": "Il rosso sangue segna un rischio, un danno o una scelta: non si usa per evidenziare elementi neutri.", "section": "colors" },
+      { "name": "The Weight Rule", "body": "Ogni cosa che si può prendere ha un'ombra che cade verso il basso; il testo e i fondi non ne hanno.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usare il Registro (pergamena, gotico, IM Fell) per storia, carte e schede, e il Tavolo (legno, panno, pillole, dadi) per tabellone e scontri.",
+      "Do tenere l'ottone (#94713f, #d4b072) per l'azione principale e il sangue (#7e0f15, #c3262e) per rischio e danno.",
+      "Do mantenere bersagli di tocco alti almeno 48px e la barra di navigazione in basso sul telefono.",
+      "Do rispettare `prefers-reduced-motion` in ogni nuova animazione."
+    ],
+    "donts": [
+      "Don't usare lumite (#3fb59a) o Eco (#9b7fd1) per comandi, stati o decorazione.",
+      "Don't aggiungere un terzo stile o mescolare forme dei due mondi nello stesso componente nuovo (per esempio pillola del Tavolo con angoli tagliati del Registro).",
+      "Don't usare il nero neutro (#000) come fondo: i fondi sono pece o legno.",
+      "Don't usare nomi, simboli o elementi riconoscibili di Berserk, Elden Ring, Darkest Dungeon, Dark Souls, Bloodborne o Blasphemous nell'interfaccia."
+    ]
+  }
+}
