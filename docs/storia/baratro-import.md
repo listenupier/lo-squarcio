@@ -1,6 +1,6 @@
 # Import del vault «Il Baratro»
 
-Generato il 2026-12-12 dalla cartella `Il Baratro`.
+Generato il 2026-12-14 dalla cartella `il-baratro-vault`.
 Comando: `node scripts/vault-import.js --vault "<cartella>"`
 
 ## Cosa è stato importato
@@ -37,12 +37,12 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 | --- | --- | --- |
 | Moschettone della corda maestra | `moschettone` | per grado (moschettone) |
 | Frutto della Madre | `raro` | per grado (raro) |
-| Corda dei nodi di Nessa | `corda_benedetta` | per grado (corda_benedetta) |
-| Carboncino di Maren | `caso` | per grado (caso) |
-| Mappa di Maren | `raro` | per grado (raro) |
-| Mappa del frutteto di Ivo | `raro` | per grado (raro) |
-| Mappa del Fondo di Ivo | `raro` | per grado (raro) |
-| Bussola di Ivo | `bussola` | per grado (bussola) |
+| Corda dei nodi di Gnese | `raro` | per grado (raro) |
+| Carboncino di Zanetta | `caso` | per grado (caso) |
+| Mappa di Zanetta | `raro` | per grado (raro) |
+| Mappa del frutteto di Alvise | `raro` | per grado (raro) |
+| Mappa del Fondo di Alvise | `raro` | per grado (raro) |
+| Bussola di Alvise | `bussola` | per grado (bussola) |
 | sale grosso | `sale_nero` | per grado (sale_nero) |
 | gancio di gru | `caso` | per grado (caso) |
 | anello di bitta | `raro` | per grado (raro) |
@@ -55,8 +55,8 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 | marchio di dogana | `raro` | per grado (raro) |
 | lettera del Consiglio | `raro` | per grado (raro) |
 | mappa di pietra | `raro` | per grado (raro) |
-| pagina di debito | `caso` | per grado (caso) |
-| ago d'argento | `raro` | per grado (raro) |
+| pagina di debito | `pagina_bianca` | per grado (pagina_bianca) |
+| ago d'argento | `ago_sudario` | per grado (ago_sudario) |
 | moneta d'argento | `moneta` | per grado (moneta) |
 | chiave di ferro | `chiave_osso` | per grado (chiave_osso) |
 | lama da innesto | `lama_lumite` | per grado (lama_lumite) |
@@ -67,19 +67,19 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 | cesoia da potatura | `caso` | per grado (caso) |
 | favo di denti | `caso` | per grado (caso) |
 | anello di legno | `caso` | per grado (caso) |
-| corda di nebbia | `corda_benedetta` | per grado (corda_benedetta) |
+| corda di nebbia | `caso` | per grado (caso) |
 | garza bagnata | `caso` | per grado (caso) |
-| coltello da guardia | `caso` | per grado (caso) |
+| coltello da guardia | `coltello_cima` | per grado (coltello_cima) |
 | borsa di sale | `caso` | per grado (caso) |
-| corda da legato | `corda_benedetta` | per grado (corda_benedetta) |
-| battaglio spezzato | `battaglio` | per grado (battaglio) |
+| corda da legato | `caso` | per grado (caso) |
+| battaglio spezzato | `battaglio_rotto` | per nome |
 | anello di bronzo | `caso` | per grado (caso) |
 | chiodo di torre | `caso` | per grado (caso) |
 | frammento di bronzo | `raro` | per grado (raro) |
 | campanella d'acqua | `campanella` | per grado (campanella) |
 | campana piccola | `caso` | per grado (caso) |
 | anello da cavatore | `caso` | per grado (caso) |
-| scalpello del Consiglio | `raro` | per grado (raro) |
+| scalpello del Consiglio | `scalpello_conciatore` | per grado (scalpello_conciatore) |
 | roccia luminosa | `caso` | per grado (caso) |
 | collare di mula | `caso` | per grado (caso) |
 | lanterna da mulattiere | `lanterna_lumite` | per grado (lanterna_lumite) |
@@ -100,13 +100,18 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 | penna di corvo | `caso` | per grado (caso) |
 | dado di pietra | `caso` | per grado (caso) |
 | lumetta da archivio | `caso` | per grado (caso) |
-| osso inciso | `caso` | per grado (caso) |
-| pagina del fondo | `raro` | per grado (raro) |
+| osso inciso | `osso_gettato` | per grado (osso_gettato) |
+| pagina del fondo | `pagina_bianca` | per grado (pagina_bianca) |
 | frammento di squarcio | `raro` | per grado (raro) |
 | scheggia di specchio | `raro` | per grado (raro) |
 
 ### Personaggi senza PNG nel gioco
 
+- Gnese Cima
+- Adelasia Cassone
+- Zanetta Spluga
+- Alvise Mezzaluce
+- Giobatta Cima
 - Tessa
 
 ### Effetti non riconosciuti
@@ -125,11 +130,11 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 - : vita +4
 - : eco -1
 - : lumite 10
-- : rapporto: Nessa Tagliacorda -1
-- : rapporto: Nessa Tagliacorda +1
-- : rapporto: Orsola Fumo +1
+- : rapporto: Gnese Cima -1
+- : rapporto: Gnese Cima +1
+- : rapporto: Adelasia Cassone +1
 - : lumite 30
-- : rapporto: Orsola Fumo -1
+- : rapporto: Adelasia Cassone -1
 - : lumite 25
 - : lumite -20
 - : lumite -30
@@ -140,15 +145,15 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 - : vita -6
 - : xp 40
 - : xp 30
-- : rapporto: Maren la Cieca -1
+- : rapporto: Zanetta Spluga -1
 - : lumite 40
-- : rapporto: Ivo Mezzaluce -1
+- : rapporto: Alvise Mezzaluce -1
 - : vita -5
 - : lumite 35
 - : xp 60
 - : vita -8
 - : vita +3
-- : rapporto: Ivo Mezzaluce +1
+- : rapporto: Alvise Mezzaluce +1
 - : xp 5
 - : oggetto: Resina della Madre (comune)
 - : lumite +60
@@ -160,7 +165,7 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 - : lumite +100
 - : lumite +50
 - : xp 70
-- : rapporto: Bruno Tagliacorda +1
+- : rapporto: Giobatta Cima +1
 - : lumite +150
 - : xp 80
 - : lumite 60

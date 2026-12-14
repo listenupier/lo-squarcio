@@ -6,14 +6,14 @@ strato: "[[05 Lo Stormo]]"
 movimento: II
 atto: V
 versioni: [A, B, C]
-personaggi: [Il Campanaro, Bruno Tagliacorda, Orsola Fumo]
+personaggi: [Il Campanaro, Giobatta Cima, Adelasia Cassone]
 segni_creati: [lumite_rivelata, campane_zitte, campane_riparate, c10_pagine_strappate, c10_nomi_letti, c10_braccio_di_bruno]
 segni_letti: [nome_aperto, bruno_salvo, c09_nome_udito]
 stato: bozza
 ---
 # C10 Il Campanaro
 
-**Sinossi.** Nel cuore dello Stormo l'ultimo automa del [[Primo Popolo]] suona mille campane, una alla volta, da quarant'anni. Tre vecchi Coristi di cristallo cantano un accordo sempre uguale. In un archivio c'è il libro dei conti: ogni settimana, tre barili di lumite dal Taglio; ogni condannato firmato dal [[Consiglio di Orlo]], l'ultima firma di [[Orsola Fumo]]. La compagnia scopre che il Taglio è un commercio e che la lumite è fatta di nomi. Poi decide cosa farne delle campane.
+**Sinossi.** Nel cuore dello Stormo l'ultimo automa del [[Primo Popolo]] suona mille campane, una alla volta, da quarant'anni. Tre vecchi Coristi di cristallo cantano un accordo sempre uguale. In un archivio c'è il libro dei conti: ogni settimana, tre barili di lumite dal Taglio; ogni condannato firmato dal [[Reggimento di Orlo]], l'ultima firma di [[Adelasia Cassone]]. La compagnia scopre che il Taglio è un commercio e che la lumite è fatta di nomi. Poi decide cosa farne delle campane.
 
 ## Struttura
 - **APERTURA**: c10_sala
@@ -23,7 +23,7 @@ stato: bozza
 - **CHIUSURA**: c10_discesa_zitte / c10_discesa_riparate (a seconda di `campane_zitte` o `campane_riparate`)
 
 ## Collegamenti
-- Viene da: [[C09 Le campane]] (segni letti: `bruno_salvo` decide cosa sceglie l'automa e se Bruno si butta sulla corda; `c09_nome_udito` apre la prima riga del libro; `nome_aperto` risuona negli affreschi).
+- Viene da: [[C09 Le campane]] (segni letti: `bruno_salvo` decide cosa sceglie l'automa e se Giobatta si butta sulla corda; `c09_nome_udito` apre la prima riga del libro; `nome_aperto` risuona negli affreschi).
 - Porta a: [[C11 Ciò che chiama]] (`lumite_rivelata`, `c10_nomi_letti`, `c10_pagine_strappate`), [[C12 Il Coro]] (`campane_zitte` / `campane_riparate`, `lumite_rivelata`, `c10_braccio_di_bruno`), [[C13 La Sordina]] (`campane_zitte` / `campane_riparate`).
 
 ## Versione A (completa)
@@ -119,14 +119,14 @@ Immagine: focolare_bronzo
 Testo: Dietro i Coristi, una nicchia con un fornello di bronzo ancora tiepido. Vi sedete in cerchio, spalla contro spalla. Il fumo sale dritto, sottile. Chi porta il Nome Aperto si accosta al fuoco con la mano sul petto. Fuori, le campane battono a un'altra velocità, più lenta, come chi dorme.
 
 DIALOGO
-- [[Bruno Tagliacorda]] (se è con voi, piano, a una persona sola): «Dammi il nome. Lo leggo io. Non l'ho fatto mai per nessuno.»
+- [[Giobatta Cima]] (se è con voi, piano, a una persona sola): «Dammi il nome. Lo leggo io. Non l'ho fatto mai per nessuno.»
 
 SCELTE
 1. Leggetevi i nomi a turno ad alta voce → c10_libro
    Effetti: eco -1, xp 30
-2. Fatevi leggere il nome da Bruno → c10_libro
+2. Fatevi leggere il nome da Giobatta → c10_libro
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno lo legge una volta, poi una seconda, e la terza volta le ventidue voci lo dicono con lui. Effetti: eco -1, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta lo legge una volta, poi una seconda, e la terza volta le ventidue voci lo dicono con lui. Effetti: eco -1, rapporto: Giobatta Cima +1
 3. Dormite a turni senza dire niente → c10_libro
    Effetti: vita +4
 
@@ -138,16 +138,16 @@ REGIA
 
 LOG
 - Scoperto: leggere ad alta voce il proprio nome toglie un po' di Eco anche qui, senza il tempio.
-- Personaggi: [[Bruno Tagliacorda]] (se salvo).
+- Personaggi: [[Giobatta Cima]] (se salvo).
 - Segni: letto ?segno: bruno_salvo.
 - Aperto: perché i nomi, detti, tengono.
 
 ### SCENA c10_libro — Il libro dei conti
 Immagine: archivio_bronzo
-Testo: Nell'archivio c'è un libro di conti scritto con inchiostro ancora fresco, in mano di Orlo. Una cassa, calata di recente con una corda, lo teneva dentro. Ogni riga: un nome, una data, una colpa, la firma del Consiglio, una cifra di lumite. A fine pagina, una somma. Tre barili a settimana. Sull'ultima riga la firma è di Orsola Fumo.
+Testo: Nell'archivio c'è un libro di conti scritto con inchiostro ancora fresco, in mano di Orlo. Una cassa, calata di recente con una corda, lo teneva dentro. Ogni riga: un nome, una data, una colpa, la firma del Consiglio, una cifra di lumite. A fine pagina, una somma. Tre barili a settimana. Sull'ultima riga la firma è di Adelasia Cassone.
 
 DIALOGO
-- La riga in fondo (Orsola Fumo, in grafia pulita): «Visto. O. Fumo.»
+- La riga in fondo (Adelasia Cassone, in grafia pulita): «Visto. O. Fumo.»
 
 SCELTE
 1. Strappate le pagine → c10_verita
@@ -167,8 +167,8 @@ REGIA
 - Leggete lentamente almeno cinque righe del libro: nome, data, colpa. Lasciate che il numero di righe da solo faccia il peso.
 
 LOG
-- Scoperto: il Consiglio firma ogni condanna; l'ultima firma è di Orsola; tre barili a settimana.
-- Personaggi: [[Orsola Fumo]] (firma), [[Consiglio di Orlo]] (nominato).
+- Scoperto: il Consiglio firma ogni condanna; l'ultima firma è di Adelasia; tre barili a settimana.
+- Personaggi: [[Adelasia Cassone]] (firma), [[Reggimento di Orlo]] (nominato).
 - Segni: +c10_pagine_strappate o +c10_nomi_letti; letto ?segno: c09_nome_udito.
 - Aperto: cosa c'è nei vasetti.
 
@@ -219,9 +219,9 @@ SCELTE
    Prova: SQUADRA AGI 30
    Riuscita: la campana cade sull'avambraccio e lo spezza di netto. La corda si allenta. Effetti: xp 70
    Fallimento: la campana cade di striscio e prende chi è sospeso. Effetti: vita -8, xp 40
-3. Fate scegliere a Bruno: si butta sulla corda → c10_battaglio
+3. Fate scegliere a Giobatta: si butta sulla corda → c10_battaglio
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno afferra la corda con il braccio di cristallo. Il cristallo regge un attimo, poi esplode. Chi era sospeso scende. Effetti: xp 70, +segno: c10_braccio_di_bruno
+   Riuscita: Giobatta afferra la corda con il braccio di cristallo. Il cristallo regge un attimo, poi esplode. Chi era sospeso scende. Effetti: xp 70, +segno: c10_braccio_di_bruno
 
 BARK
 - Il Campanaro · entra in combattimento · «Non toccate i conti.»
@@ -237,8 +237,8 @@ REGIA
 
 LOG
 - Scoperto: il Campanaro difende il libro e il ritmo; è un automa senza volontà propria che ha contato quarant'anni.
-- Personaggi: [[Il Campanaro]], [[Bruno Tagliacorda]] (se salvo).
-- Segni: +c10_braccio_di_bruno (se Bruno si sacrifica); letto ?segno: bruno_salvo.
+- Personaggi: [[Il Campanaro]], [[Giobatta Cima]] (se salvo).
+- Segni: +c10_braccio_di_bruno (se Giobatta si sacrifica); letto ?segno: bruno_salvo.
 - Aperto: cosa farne delle campane.
 
 ### SCENA c10_battaglio — Il battaglio
@@ -281,9 +281,9 @@ SCELTE
 1. Lasciate che l'automa decida → c10_discesa_zitte
    Requisito: !segno: bruno_salvo
    Riuscita: l'automa prende le forbici e taglia una corda alla volta, senza fretta, dalla più bassa alla più alta. Effetti: eco +1, +segno: campane_zitte
-2. Lasciate che Bruno parli per le campane → c10_discesa_riparate
+2. Lasciate che Giobatta parli per le campane → c10_discesa_riparate
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno dice: «Una corda tagliata si può riannodare», e l'automa prende il cesto. Effetti: xp 40, rapporto: Bruno Tagliacorda +1, +segno: campane_riparate
+   Riuscita: Giobatta dice: «Una corda tagliata si può riannodare», e l'automa prende il cesto. Effetti: xp 40, rapporto: Giobatta Cima +1, +segno: campane_riparate
 3. Ripensateci: tornate alla leva → c10_battaglio
    Effetti: xp 10
 
@@ -294,9 +294,9 @@ REGIA
 - Se potete, fate durare il silenzio prima della risposta il doppio di quanto sembra giusto.
 
 LOG
-- Scoperto: l'automa sceglie in base a chi parla per i vivi; Bruno, se presente, parla.
-- Personaggi: [[Il Campanaro]], [[Bruno Tagliacorda]] (se salvo).
-- Segni: +campane_zitte (senza Bruno) o +campane_riparate (con Bruno); letto ?segno: bruno_salvo.
+- Scoperto: l'automa sceglie in base a chi parla per i vivi; Giobatta, se presente, parla.
+- Personaggi: [[Il Campanaro]], [[Giobatta Cima]] (se salvo).
+- Segni: +campane_zitte (senza Giobatta) o +campane_riparate (con Giobatta); letto ?segno: bruno_salvo.
 - Aperto: cosa farà il Coro quando sentirà il silenzio o le campane.
 
 ### SCENA c10_discesa_zitte — Dopo il silenzio
@@ -347,9 +347,9 @@ LOG
 2. Gli affreschi sono bassorilievi di bronzo; l'ultimo mostra un cerchio di cristalli con la bocca aperta (`nome_aperto` letto).
 3. I Coristi sono quattro, non tre, e cantano all'interno di campane capovolte (stessa rivelazione: «tre barili»).
 4. Intimità: il fonditore ha lasciato un forno; si leggono i nomi a vicenda come nella versione A (`bruno_salvo` letto).
-5. Il libro dei conti è una serie di targhe di bronzo, una per settimana, ognuna con le firme del Consiglio e l'ultima di Orsola. Bruciare la targa dà `c10_pagine_strappate`; leggere i nomi dà `c10_nomi_letti`.
+5. Il libro dei conti è una serie di targhe di bronzo, una per settimana, ognuna con le firme del Consiglio e l'ultima di Adelasia. Bruciare la targa dà `c10_pagine_strappate`; leggere i nomi dà `c10_nomi_letti`.
 6. I campioni di lumite sono dentro le campane piccole: ogni campana suona un nome. `lumite_rivelata`.
-7. Boss: [[Il Campanaro]] con un banditore di bronzo per braccio. Scelta di costo: uno è appeso alla campana grande; Bruno (se salvo) si offre di tenere la corda (`c10_braccio_di_bruno`), oppure si taglia (vita -6).
+7. Boss: [[Il Campanaro]] con un banditore di bronzo per braccio. Scelta di costo: uno è appeso alla campana grande; Giobatta (se salvo) si offre di tenere la corda (`c10_braccio_di_bruno`), oppure si taglia (vita -6).
 8. Scelta finale identica: `campane_zitte`, `campane_riparate`, o l'automa decide (secondo `bruno_salvo`).
 
 ## Versione C (scaletta)
@@ -360,7 +360,7 @@ LOG
 4. Intimità: un'isola di bronzo con un fuoco di sego; si leggono i nomi a vicenda.
 5. Il libro dei conti galleggia, rilegato in pelle di pesce, con inchiostro che non si scioglie. Ogni pagina ha una voce che la legge: `c10_nomi_letti` se la si ascolta, `c10_pagine_strappate` se la si porta via.
 6. Sotto la passerella, un letto di vasetti di vetro: la lumite parla. `lumite_rivelata`.
-7. Il Campanaro cala la passerella sui giocatori. Scelta di costo: chi tiene la passerella in alto (vita -6) o chi taglia le funi (Bruno, se salvo, `c10_braccio_di_bruno`).
+7. Il Campanaro cala la passerella sui giocatori. Scelta di costo: chi tiene la passerella in alto (vita -6) o chi taglia le funi (Giobatta, se salvo, `c10_braccio_di_bruno`).
 8. Scelta finale: forbici (`campane_zitte`), corde nuove (`campane_riparate`) o l'automa decide.
 
 ## Da collegare

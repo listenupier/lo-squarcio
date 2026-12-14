@@ -23,7 +23,7 @@ Perché proprio voi: accanto al nome di ognuno di voi, sulla scheggia, c'è il n
 
 **Chi ha davvero acceso la scheggia [sorteggio]:**
 - **A — I morti.** La chiamata è vera dall'inizio: l'Appello vi vuole.
-- **B — Il Consiglio.** Orsola ha fatto incidere la scheggia per mandare giù condannati sacrificabili ad aprire la via al fondo. La chiamata è falsa, ma l'Appello la sente e la rende vera.
+- **B — Il Consiglio.** Adelasia ha fatto incidere la scheggia per mandare giù condannati sacrificabili ad aprire la via al fondo. La chiamata è falsa, ma l'Appello la sente e la rende vera.
 - **C — Il culto.** La [[Santa Gola]] ha bisogno di «nomi interi», vivi già chiamati dal fondo, per il rito della Notte della Bocca. La scheggia l'ha piantata il traditore.
 
 ## 3. L'Eco
@@ -32,7 +32,7 @@ L'Eco è il proprio nome che si consuma: ogni volta che si usa la lumite o si sc
 
 ## 4. Il culto: la Santa Gola
 
-Vedi [[Santa Gola]]. Crede che il Baratro sia la gola di un dio affamato e che nutrirlo di nomi sia l'unico modo per impedirgli di salire a divorare Orlo. È alleato del Consiglio: benedice il Taglio, ne riceve lumite. I suoi inquisitori, i **Mondatori**, «mondano» i corpi dalla colpa con il fuoco, le lame e il sale. Il volto del culto è **[sorteggio]** tra tre capi: [[Diacono Cerafredda]], [[Badessa Livia del Sale]], [[Vescovo Gaudenzio]].
+Vedi [[Santa Gola]]. Crede che il Baratro sia la gola di un dio affamato e che nutrirlo di nomi sia l'unico modo per impedirgli di salire a divorare Orlo. È alleato del Consiglio: benedice il Taglio, ne riceve lumite. I suoi inquisitori, i **Mondatori**, «mondano» i corpi dalla colpa con il fuoco, le lame e il sale. Il volto del culto è **[sorteggio]** tra tre capi: [[Diacono Cerafredda]], [[Madre Bonadonna del Sale]], [[Vescovo Gaudenzio]].
 
 ## 5. I predoni: i Brulli
 
@@ -40,7 +40,7 @@ Vedi [[Brulli]]. Scesi senza nome: minatori, disertori e condannati ai quali l'E
 
 ## 6. La Notte della Bocca (fine del capitolo 6)
 
-Vedi [[La Notte della Bocca]]. Nel frutteto più basso dei [[03 I Broli|Broli]], durante la Notte della Bocca, il **traditore [sorteggio tra [[Nessa Tagliacorda]], [[Maren la Cieca]], [[Ivo Mezzaluce]]]** pronuncia i nomi della compagnia davanti alla Santa Gola in cambio di ciò che desidera. Tutti i compagni non giocanti presenti vengono massacrati sotto gli occhi dei giocatori. I personaggi dei giocatori sopravvivono, ma due di loro (estratti) ricevono **il Nome Aperto**: una ferita a forma di bocca sul petto che sussurra e attira le creature del fondo fino alla fine. Il traditore scende con il culto e riappare nel capitolo 17, più potente.
+Vedi [[La Notte della Bocca]]. Nel frutteto più basso dei [[03 I Broli|Broli]], durante la Notte della Bocca, il **traditore [sorteggio tra [[Gnese Cima]], [[Zanetta Spluga]], [[Alvise Mezzaluce]]]** pronuncia i nomi della compagnia davanti alla Santa Gola in cambio di ciò che desidera. Tutti i compagni non giocanti presenti vengono massacrati sotto gli occhi dei giocatori. I personaggi dei giocatori sopravvivono, ma due di loro (estratti) ricevono **il Nome Aperto**: una ferita a forma di bocca sul petto che sussurra e attira le creature del fondo fino alla fine. Il traditore scende con il culto e riappare nel capitolo 17, più potente.
 
 ## 7. Le colpe dei protagonisti
 
@@ -50,7 +50,7 @@ Ogni giocatore, creando il personaggio, sceglie o estrae una colpa. Ognuna porta
 2. Ha venduto un compagno di cava al Consiglio per pagare un debito.
 3. Ha appiccato l'incendio del Fondaco in cui morì una famiglia.
 4. Ha ucciso il padre, che picchiava la madre.
-5. Ha tagliato una corda, come Bruno, per alleggerire una cordata.
+5. Ha tagliato una corda, come Giobatta, per alleggerire una cordata.
 6. Ha denunciato al culto una vicina, poi bruciata.
 7. Ha sbagliato una cura e lasciato morire un bambino.
 8. Ha disertato una guardia e lasciato entrare i Brulli in un villaggio.

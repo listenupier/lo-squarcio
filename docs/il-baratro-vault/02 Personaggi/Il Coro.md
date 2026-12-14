@@ -19,12 +19,12 @@ Essere ascoltato. Ogni voce vuole che l'ultima parola sia sua, e tutte insieme v
 È fatto di morti che non si sopportano. I più vecchi vogliono riposo, i più recenti vogliono vendetta, i bambini non sanno di essere morti. Non ha una volontà sola: la finge. Per questo parla con la voce dei vostri morti, che sono i soli che abbiate la forza di ascoltare.
 
 ## Arco
-- **C05.** Le tuniche cantano i nomi della spedizione di Bruno. Il canto finirà col nome di chi ha tagliato la corda: è il Coro che vi mostra, per la prima volta, che cosa sa.
+- **C05.** Le tuniche cantano i nomi della spedizione di Giobatta. Il canto finirà col nome di chi ha tagliato la corda: è il Coro che vi mostra, per la prima volta, che cosa sa.
 - **C09–C10.** Le campane lo sentono. Il [[Il Campanaro|Campanaro]] lo sa e non lo dice.
-- **C11.** Parla con le voci dei vostri morti, quelle incise accanto ai vostri nomi sulla scheggia. Chiede di scendere. Se `patto_orsola`, Orsola vuole il Coro per sé e le sue guardie arrivano.
+- **C11.** Parla con le voci dei vostri morti, quelle incise accanto ai vostri nomi sulla scheggia. Chiede di scendere. Se `patto_orsola`, Adelasia vuole il Coro per sé e le sue guardie arrivano.
 - **C12.** Lo affrontate o lo ascoltate. Con `coro_ascoltato` lo avete sentito fino in fondo: sapete che non sa che cosa vuole. Con `campane_zitte` smette di essere trattenuto dai rintocchi e può lasciare la lumite. Con `campane_riparate` dorme, e con lui chi lo ascolta. Vedi [[Registro dei segni]].
-- **C13 e finali.** Tutte le scelte sul Coro sono svolte, non fini. Nel finale «Il Coro Libero» risale. Nel «Sonno» si addormenta. Con Orsola, serve da corpo a una regina.
-- **Rami.** Liberato dalle campane zitte · ascoltato e poi lasciato · usato da Orsola · addormentato.
+- **C13 e finali.** Tutte le scelte sul Coro sono svolte, non fini. Nel finale «Il Coro Libero» risale. Nel «Sonno» si addormenta. Con Adelasia, serve da corpo a una regina.
+- **Rami.** Liberato dalle campane zitte · ascoltato e poi lasciato · usato da Adelasia · addormentato.
 
 ## Voce
 Registro corale: parla al plurale in prima e in terza, mescola voci di donne, uomini, bambini. Ripete le frasi che sente. Ogni tanto una voce sola si stacca e dice un nome. Tutte le voci usano il «noi» tranne una, che dice «io» e non si nomina.

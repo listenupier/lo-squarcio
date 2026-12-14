@@ -28,7 +28,7 @@ SCELTE
    Riuscita: Un corpo sale, avvolto in una tela, con il viso di un uomo che avete già perso. Effetti: xp 25, eco +1
    Fallimento: La fune vi brucia i palmi e vi trascina nel buio. Effetti: vita -6
 2. Tagliate la fune e lasciate andare il peso → continua
-   Riuscita: Il peso sparisce con un tonfo lontano. Effetti: xp 15, rapporto: Nessa Tagliacorda -1
+   Riuscita: Il peso sparisce con un tonfo lontano. Effetti: xp 15, rapporto: Gnese Cima -1
 REGIA
 - Il tonfo deve arrivare dopo un tempo troppo lungo.
 
@@ -108,7 +108,7 @@ SCELTE
    Riuscita: Il sapore è di ferro e di pioggia, e il riflesso sparisce. Effetti: eco -1, xp 30
    Fallimento: Il riflesso vi entra in gola e vi stringe la lingua. Effetti: eco +2, vita -4
 2. Gettate una pietra nella pozza → continua
-   Riuscita: La pietra cade senza rumore, e il riflesso vi sorride. Effetti: xp 10, rapporto: Maren la Cieca -1
+   Riuscita: La pietra cade senza rumore, e il riflesso vi sorride. Effetti: xp 10, rapporto: Zanetta Spluga -1
 REGIA
 - Il riflesso deve muoversi un istante dopo di voi.
 
@@ -132,7 +132,7 @@ Testo: Un grido di bambino arriva da una gola di roccia. Dentro c'è una trappol
 SCELTE
 1. Tagliate la corda e prendete il bambino → continua
    Prova: AGI 12
-   Riuscita: Il bambino cade tra le vostre braccia e vi morde la spalla. Effetti: xp 25, rapporto: Nessa Tagliacorda +1
+   Riuscita: Il bambino cade tra le vostre braccia e vi morde la spalla. Effetti: xp 25, rapporto: Gnese Cima +1
    Fallimento: La corda vi strappa il polso. Effetti: vita -5
 2. Lasciate il bambino e proseguite → continua
    Riuscita: Il grido sale ancora per qualche passo, poi tace. Effetti: xp 10, eco +1
@@ -144,7 +144,7 @@ Immagine: due uomini legati a una fune tesa
 Testo: Due uomini sono legati alla stessa corda. Uno dei due si è addormentato, e il peso dell'altro lo trascina verso il dirupo. Il compagno sveglio vi chiede di tagliare la corda, altrimenti cadranno insieme. Il sonnolento vi guarda, e le labbra gli dicono di no, senza voce.
 SCELTE
 1. Tagliate la corda, come chiede il compagno → continua
-   Riuscita: Il dormiente cade senza un grido, e il compagno vi ringrazia piangendo. Effetti: xp 20, rapporto: Bruno Tagliacorda -1
+   Riuscita: Il dormiente cade senza un grido, e il compagno vi ringrazia piangendo. Effetti: xp 20, rapporto: Giobatta Cima -1
    Fallimento: La corda non cede e voi siete trascinati. Effetti: vita -6
 2. Tirate su entrambi con la fune → continua
    Prova: SQUADRA FOR 24

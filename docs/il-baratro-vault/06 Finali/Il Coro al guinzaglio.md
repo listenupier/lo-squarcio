@@ -80,17 +80,17 @@ REGIA
 
 LOG
 - Scoperto: Il Consiglio si arrende al Coro.
-- Personaggi: Consiglio di Orlo, Il Coro
+- Personaggi: Reggimento di Orlo, Il Coro
 - Segni: nessuno creato
 - Aperto: Cosa si fa di mille morti obbedienti.
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Marcia in testa con la corda nuova a tracolla. Quando il Coro dice «uno», lei sente che sta contando con loro.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Dice che il Coro non ha bisogno di una mappa, perché ha un padrone. Non si sa se lo dica a voi.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Chiede di non marciare davanti, e poi marcia davanti. Il cappello gli cade e lui non lo riprende.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Chiede scusa a ogni morto che gli passa accanto. Sono mille. Dura fino a sera.
-- **[[Orsola Fumo]]** (se vive): È in prima fila, a mani aperte, con la tazza ancora in una. Sorride a chi la guarda e non chiede niente.
+- **[[Gnese Cima]]** (se è lei la traditrice): Marcia in testa con la corda nuova a tracolla. Quando il Coro dice «uno», lei sente che sta contando con loro.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Dice che il Coro non ha bisogno di una mappa, perché ha un padrone. Non si sa se lo dica a voi.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Chiede di non marciare davanti, e poi marcia davanti. Il cappello gli cade e lui non lo riprende.
+- **[[Giobatta Cima]]** (se lo avete portato): Chiede scusa a ogni morto che gli passa accanto. Sono mille. Dura fino a sera.
+- **[[Adelasia Cassone]]** (se vive): È in prima fila, a mani aperte, con la tazza ancora in una. Sorride a chi la guarda e non chiede niente.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

@@ -86,12 +86,12 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Torna a Orlo con la corda nuova e conta i nodi fino a sette. Non dice a chi li ha contati.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Disegna una mappa senza nomi. Le dita si fermano ogni volta nello stesso punto.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Dice «gloria» a un bicchiere vuoto, poi lo riempie. Il cappello con la piuma bruciata resta sul gancio e nessuno lo tocca.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Non sente più le ventidue voci. Chiede scusa lo stesso, al muro, ogni sera.
+- **[[Gnese Cima]]** (se è lei la traditrice): Torna a Orlo con la corda nuova e conta i nodi fino a sette. Non dice a chi li ha contati.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Disegna una mappa senza nomi. Le dita si fermano ogni volta nello stesso punto.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Dice «gloria» a un bicchiere vuoto, poi lo riempie. Il cappello con la piuma bruciata resta sul gancio e nessuno lo tocca.
+- **[[Giobatta Cima]]** (se lo avete portato): Non sente più le ventidue voci. Chiede scusa lo stesso, al muro, ogni sera.
 - **[[Tessa]]** (se liberata): Cuce senza guardare. Le braccia nuove hanno una pelle che non è la sua, e le serve per lavorare.
-- **[[Orsola Fumo]]** (se vive): Riceve la notizia con la tazza in mano e la posa senza rumore. Fa preparare una seconda commissione.
+- **[[Adelasia Cassone]]** (se vive): Riceve la notizia con la tazza in mano e la posa senza rumore. Fa preparare una seconda commissione.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

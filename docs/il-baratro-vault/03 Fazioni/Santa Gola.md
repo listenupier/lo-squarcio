@@ -7,12 +7,12 @@ tipo: fazione
 Nutrire il Baratro. Crede che sia la gola di un dio affamato e che l'unico modo di impedirgli di salire a divorare Orlo sia dargli nomi. Per questo benedice il Taglio, protegge le mondature e cerca i «nomi interi»: vivi già chiamati dal fondo, il cui nome non è ancora stato usato. Il rito che vuole compiere è la [[La Notte della Bocca|Notte della Bocca]]. Vuole anche scendere: dove il dio ha la bocca, il culto crede di dover stare.
 
 ## Come agisce
-Con il consenso e con la paura. In città: sermoni, benedizioni, pane di sale ai condannati, liste di famiglie. Nel profondo: la squadra di [[Mondatori]], che purifica i corpi dalla colpa con il fuoco, le lame e il sale, e una rete di informatori. Pianta traditori (secondo il sorteggio `traditore`: [[Nessa Tagliacorda]], [[Maren la Cieca]] o [[Ivo Mezzaluce]]) nelle compagnie in discesa, e li ricompensa con ciò che desiderano. In una partita con `scheggia = culto`, la scheggia l'ha piantata il traditore.
+Con il consenso e con la paura. In città: sermoni, benedizioni, pane di sale ai condannati, liste di famiglie. Nel profondo: la squadra di [[Mondatori]], che purifica i corpi dalla colpa con il fuoco, le lame e il sale, e una rete di informatori. Pianta traditori (secondo il sorteggio `traditore`: [[Gnese Cima]], [[Zanetta Spluga]] o [[Alvise Mezzaluce]]) nelle compagnie in discesa, e li ricompensa con ciò che desiderano. In una partita con `scheggia = culto`, la scheggia l'ha piantata il traditore.
 
 ## Chi la guida
 Il volto del culto è un solo capo per partita, dal sorteggio `capo_culto` ([[Varietà e sorteggi]]):
 - [[Diacono Cerafredda]]: ha perso il proprio nome. La cera che chiude la bocca.
-- [[Badessa Livia del Sale]]: ha perso i figli. Il sale che conserva.
+- [[Madre Bonadonna del Sale]]: ha perso i figli. Il sale che conserva.
 - [[Vescovo Gaudenzio]]: ha perso la fame. La mondatura in piazza.
 
 Qualunque sia, la liturgia di fondo è la stessa e i capi differiscono per dottrina e crudeltà.
@@ -31,7 +31,7 @@ A Orlo, nel tempio che legge ad alta voce i nomi dei vivi per cancellare l'Eco (
 Cera nelle orecchie, salamoia fino al collo, famiglie estratte e bruciate in piazza. Ogni crudeltà ha un motivo dichiarato (il nome deve restare intero, deve conservarsi, deve essere reso) e un testimone che la benedice.
 
 ## Rapporto con le altre fazioni
-- [[Consiglio di Orlo]]: alleato. Gli presta la benedizione e riceve lumite.
+- [[Reggimento di Orlo]]: alleato. Gli presta la benedizione e riceve lumite.
 - [[Mondatori]]: il suo braccio.
 - [[Brulli]]: fornitori di corpi, disprezzati, pagati.
 - [[Ordine della Corda]]: tollerato, spiato.

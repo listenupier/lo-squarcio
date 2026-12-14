@@ -73,7 +73,7 @@ const scene=[
  /* ---- c16 La Matricola ---- */
  sc('c16_registro','Il Registro','lettera','Una sala senza pareti. Solo scaffali di registri, fino al soffitto, fino al buio. Un\'ombra con una penna scrive senza posa. Ogni riga è un nome. Ogni nome è già barrato.',[
   ch('Cercate il vostro nome','Lo trovate subito. È scritto con inchiostro fresco, e la riga non è ancora barrata.','c16_registro_2',{xp:35,eco:1}),
-  ch('Cercate un nome che conoscete','Orsola è lì. Nessa pure. E Bruno, con una crocetta accanto.','c16_registro_2',{xp:30,eco:1})]),
+  ch('Cercate un nome che conoscete','Adelasia è lì. Gnese pure. E Giobatta, con una crocetta accanto.','c16_registro_2',{xp:30,eco:1})]),
  sc('c16_registro_2','Ciò che è scritto','occhio','Ogni riga ha una data. Le date più antiche sono sbiadite. Le più recenti sono ancora umide. L\'ultima riga di ogni pagina ha sempre una data uguale: oggi.',[
   ch('Strappate una pagina','Sentite un lamento lungo. Ma la pagina è vostra.','continua',{xp:25,lumite:40}),
   ch('Lasciate tutto com\'è','Le righe si muovono appena, come bestie addormentate.','continua',{xp:15})]),
@@ -108,7 +108,7 @@ const scene=[
   ch('Aspettate gli altri','Contate i volti. Siete tutti. Poi entrate insieme.','c18_soglia_2',{xp:30})]),
  sc('c18_soglia_2','La Chiamata','coro','Il buio parla. Non una voce: un coro di mille voci, tutte vostre. «Ben arrivati. Vi aspettavamo dal primo giorno». Alle loro spalle, intravedete i volti di tutti i condannati che hanno scelto di non salire.',[
   ch('Chiedete chi siano','«Siamo l\'elenco. Siamo ciò che resta quando nessuno viene più chiamato».','continua',{xp:40}),
-  ch('Cercate Bruno tra le voci','Una sola voce risponde, riconoscibile: «Scusa».','continua',{xp:40,png:{id:'bruno',rel:1}},{req:{segno:'bruno_salvo'}})]),
+  ch('Cercate Giobatta tra le voci','Una sola voce risponde, riconoscibile: «Scusa».','continua',{xp:40,png:{id:'bruno',rel:1}},{req:{segno:'bruno_salvo'}})]),
  sc('c18_voci','Le voci','volto','Nel buio camminano figure semplici, con la faccia coperta da una pagina. Leggono ad alta voce i nomi, uno dopo l\'altro, senza mai sbagliare. Non c\'è rancore. Solo la meticolosità di chi non ha altro da fare.',[
   ch('Ascoltate la lista','Dopo un po\' sentite il vostro nome. Non fa paura. Fa solo un enorme sollievo.','continua',{xp:35,eco:1}),
   ch('Tappate la bocca a un lettore','Si ferma. Ma gli altri continuano, più forti.','continua',{xp:25})]),

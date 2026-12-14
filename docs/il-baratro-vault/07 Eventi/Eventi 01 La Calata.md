@@ -41,18 +41,18 @@ SCELTE
    Riuscita: Nella stiva ci sono sei casse di lumite non ancora fuse. Effetti: lumite +60, xp 30
    Fallimento: Il portello si chiude sopra di voi, e per un momento non vedete niente. Effetti: vita -5, eco +1
 2. Tagliate il filo della sua bocca → continua
-   Riuscita: Il marinaio grida un nome che non è il suo, e poi ride. Effetti: xp 15, rapporto: Nessa Tagliacorda +1
+   Riuscita: Il marinaio grida un nome che non è il suo, e poi ride. Effetti: xp 15, rapporto: Gnese Cima +1
 REGIA
 - Il rumore dell'acqua contro lo scafo, sempre uguale.
 
 ### SCENA e04_cassa — La cassa di prova
 Immagine: cassa di legno con timbro del Consiglio
-Testo: Una cassa di legno chiaro è aperta sulla banchina, con il timbro del Consiglio di Orlo. Dentro ci sono cinque ciotole di terracotta e una lista di nomi scritti a mano. Un funzionario, il cappello basso, controlla le firme senza alzare gli occhi.
+Testo: Una cassa di legno chiaro è aperta sulla banchina, con il timbro del Reggimento di Orlo. Dentro ci sono cinque ciotole di terracotta e una lista di nomi scritti a mano. Un funzionario, il cappello basso, controlla le firme senza alzare gli occhi.
 SCELTE
 1. Chiedete chi ha scritto i nomi → continua
    Prova: MEN 10
    Riuscita: Il funzionario indica una riga, e la riga porta il vostro nome di strada. Effetti: xp 25, eco +1
-   Fallimento: Il funzionario vi fa segnare il libro dei debiti. Effetti: xp 5, rapporto: Ivo Mezzaluce -1
+   Fallimento: Il funzionario vi fa segnare il libro dei debiti. Effetti: xp 5, rapporto: Alvise Mezzaluce -1
 2. Prendete una ciotola e andatevene → continua
    Riuscita: Nessuno vi ferma. La ciotola è ancora tiepida. Effetti: oggetto: ciotola di terracotta (Comune), xp 10
 REGIA
@@ -64,7 +64,7 @@ Testo: Un ragazzo di dodici anni vi segue per tre banchine, con un sacco di iuta
 SCELTE
 1. Aprite il sacco con il coltello → continua
    Prova: FOR 10
-   Riuscita: Dentro c'è un gatto di porto, vivo, con una corda al collo. Effetti: xp 20, rapporto: Bruno Tagliacorda +1
+   Riuscita: Dentro c'è un gatto di porto, vivo, con una corda al collo. Effetti: xp 20, rapporto: Giobatta Cima +1
    Fallimento: Il ragazzo vi morde il polso e scappa. Effetti: vita -3
 2. Date al ragazzo le vostre monete → continua
    Riuscita: Lui sparisce nel vicolo, e il sacco resta fermo. Effetti: xp 15
@@ -108,7 +108,7 @@ SCELTE
    Fallimento: Il cavo vi scortica i palmi. Effetti: vita -5
 2. Tagliate il cavo e lasciate affondare → continua
    Prova: SQUADRA FOR 24
-   Riuscita: La chiatta scivola via e porta con sé i sacchi di un usuraio. Effetti: xp 30, rapporto: Ivo Mezzaluce +1
+   Riuscita: La chiatta scivola via e porta con sé i sacchi di un usuraio. Effetti: xp 30, rapporto: Alvise Mezzaluce +1
 REGIA
 - Fate contare il tempo: il cavaiolo guarda l'orologio del porto.
 
@@ -147,7 +147,7 @@ SCELTE
    Riuscita: Nella secchia c'è acqua chiara e una sola moneta di lumite. Effetti: lumite +50, xp 25
    Fallimento: La corda si spezza e il secchio sparisce. Effetti: vita -4
 2. Tagliate la corda e tornate a casa → continua
-   Riuscita: Il canto cessa, e per sempre. Effetti: xp 15, rapporto: Nessa Tagliacorda -1
+   Riuscita: Il canto cessa, e per sempre. Effetti: xp 15, rapporto: Gnese Cima -1
 REGIA
 - Il conteggio deve fermarsi all'improvviso.
 

@@ -108,7 +108,7 @@ this.SQ_EVENTI2=[
   {t:"Prendete la mappa e andate",ok:{testo:"La pergamena è calda. La gola nord è tracciata in rosso. Brenno non vi chiede di restare, ma non smette di guardarvi andare.",xp:25,eco:1,png:{id:"brenno_radice",rel:-1},vai:"continua"}},
   {t:"Steccategli la gamba e portatelo",prova:{stat:"FOR",cd:12},ok:{testo:"Brenno è pesante come un masso. Arrivate a un tratto sicuro. Vi lascia la mappa, senza dire niente, e solo dopo vi dice grazie.",xp:35,png:{id:"brenno_radice",rel:1},oggetto:"bende",vai:"continua"},ko:{testo:"Il ramo cede. Cadete in due su una radice. Brenno non si lamenta. Voi sì.",hp:-7,png:{id:"brenno_radice",rel:1},vai:"continua"}}]},
 {id:"s1_lisa_taglia",titolo:"Niente di personale",vis:"lama",strati:[1,2],png:"lisa_ragno",peso:2,
- testo:"Lisa Ragno è seduta su un tronco, affila un coltello sottile. Davanti ha un cappuccio sporco di terra. Dentro, una testa di Grigio con gli occhi aperti. «Niente di personale. Il vostro amico Ivo vale di più».",
+ testo:"Lisa Ragno è seduta su un tronco, affila un coltello sottile. Davanti ha un cappuccio sporco di terra. Dentro, una testa di Grigio con gli occhi aperti. «Niente di personale. Il vostro amico Alvise vale di più».",
  scelte:[
   {t:"Offritele il doppio per lasciar stare",ok:{testo:"Lisa pesa la borsa con la mano. «Niente di personale». Rimette il coltello nel fodero e non si volta.",lumite:-60,png:{id:"lisa_ragno",rel:1},vai:"continua"}},
   {t:"Colpitela prima che si alzi",prova:{stat:"AGI",cd:13},ok:{testo:"Siete più veloci. Lisa cade seduta, con una smorfia di sorpresa vera. «Nemmeno questo è personale», dice.",xp:30,png:{id:"lisa_ragno",rel:-1},vai:"continua"},ko:{testo:"Lisa vi taglia la mano con un movimento solo. Ride, senza cattiveria.",hp:-7,png:{id:"lisa_ragno",rel:-1},vai:"continua"}}]},
@@ -140,18 +140,18 @@ this.SQ_EVENTI2=[
 {id:"s1_cenno_lettera",titolo:"Cenno e la lettera",vis:"lettera",strati:[1,2],png:"cenno_grigio",peso:2,
  testo:"Cenno, un Grigio sporco di sangue e muschio, vi aspetta dietro un tronco. Stringe una lettera con il sigillo spezzato. «Siamo vivi, per ora. Questa la vendo. Il prezzo è un posto sicuro. Al fuoco, con voi».",
  scelte:[
-  {t:"Accoglietelo e prendete la lettera",ok:{testo:"La lettera è di Orsola Fumo, scritta in un bel corsivo. «Eliminate i testimoni». Cenno dorme vicino al fuoco, per la prima volta in giorni.",xp:35,eco:1,png:{id:"cenno_grigio",rel:1},vai:"continua"}},
+  {t:"Accoglietelo e prendete la lettera",ok:{testo:"La lettera è di Adelasia Cassone, scritta in un bel corsivo. «Eliminate i testimoni». Cenno dorme vicino al fuoco, per la prima volta in giorni.",xp:35,eco:1,png:{id:"cenno_grigio",rel:1},vai:"continua"}},
   {t:"Prendete la lettera, cacciatelo",prova:{stat:"FOR",cd:12},ok:{testo:"Cenno si arrende senza lottare. Vi guarda, mentre leggete. «Per ora, almeno, ora sapete».",xp:25,png:{id:"cenno_grigio",rel:-1},vai:"continua"},ko:{testo:"Cenno è più svelto. Vi lascia un morso sul polso e scappa con la lettera.",hp:-5,png:{id:"cenno_grigio",rel:-1},vai:"continua"}}]},
 {id:"s1_cenno_ritorno",titolo:"Il disertore",vis:"lettera",strati:[1,2],png:"cenno_grigio",req:{png:{id:"cenno_grigio",rel:1}},peso:2,
- testo:"Cenno vi chiama dall'ombra di un tronco, trafelato. Dietro di lui, a cento passi, la lanterna di Ivo ondeggia. «Ci cercano. Ho la mappa dei suoi. Datemi un'ora di vantaggio, o vendetemi».",
+ testo:"Cenno vi chiama dall'ombra di un tronco, trafelato. Dietro di lui, a cento passi, la lanterna di Alvise ondeggia. «Ci cercano. Ho la mappa dei suoi. Datemi un'ora di vantaggio, o vendetemi».",
  scelte:[
-  {t:"Fermate gli inseguitori",prova:{stat:"AGI",cd:13},ok:{testo:"Tendete un filo tra due tronchi. Due grigi cadono. Ivo fischia, richiama i suoi. Cenno vi lascia la mappa.",xp:35,vai:"continua"},ko:{testo:"Il filo si spezza. Una freccia vi trapassa il polpaccio.",hp:-7,xp:15,vai:"continua"}},
-  {t:"Consegnatelo a Ivo per un favore",ok:{testo:"Ivo vi paga con una mappa buona. Cenno vi guarda mentre lo legano. Ha una lacrima sola.",lumite:35,eco:2,png:{id:"cenno_grigio",rel:-1},vai:"continua"}}]},
-{id:"s1_ivo_mappe",titolo:"Il baratto di Ivo",vis:"mappa",strati:[1,2,3],png:"ivo",peso:2,
- testo:"Ivo Mezzaluce atterra davanti a voi con un battito d'ali di polvere. Ha una mappa arrotolata e un sorriso. «Che puntualità, per la gloria. Vi propongo uno scambio. La mia strada per la vostra, senza trucchi».",
+  {t:"Fermate gli inseguitori",prova:{stat:"AGI",cd:13},ok:{testo:"Tendete un filo tra due tronchi. Due grigi cadono. Alvise fischia, richiama i suoi. Cenno vi lascia la mappa.",xp:35,vai:"continua"},ko:{testo:"Il filo si spezza. Una freccia vi trapassa il polpaccio.",hp:-7,xp:15,vai:"continua"}},
+  {t:"Consegnatelo a Alvise per un favore",ok:{testo:"Alvise vi paga con una mappa buona. Cenno vi guarda mentre lo legano. Ha una lacrima sola.",lumite:35,eco:2,png:{id:"cenno_grigio",rel:-1},vai:"continua"}}]},
+{id:"s1_ivo_mappe",titolo:"Il baratto di Alvise",vis:"mappa",strati:[1,2,3],png:"ivo",peso:2,
+ testo:"Alvise Mezzaluce atterra davanti a voi con un battito d'ali di polvere. Ha una mappa arrotolata e un sorriso. «Che puntualità, per la gloria. Vi propongo uno scambio. La mia strada per la vostra, senza trucchi».",
  scelte:[
-  {t:"Scambiate le mappe davvero",ok:{testo:"Ivo copia in fretta. La sua mappa è onesta, o quasi. «Per la gloria, siete bravi». Le sue ali tremano un po'.",lumite:-20,xp:20,png:{id:"ivo",rel:1},vai:"continua"}},
-  {t:"Gli date una mappa falsa",prova:{stat:"MEN",cd:13},ok:{testo:"Ivo ci casca. Ve ne andate con la sua, vera, e con un nodo sullo stomaco.",xp:30,eco:1,png:{id:"ivo",rel:-1},vai:"continua"},ko:{testo:"Ivo capisce a metà. Le ali sbattono. Vi vendica con un sasso in pieno viso.",hp:-6,png:{id:"ivo",rel:-1},vai:"continua"}}]},
+  {t:"Scambiate le mappe davvero",ok:{testo:"Alvise copia in fretta. La sua mappa è onesta, o quasi. «Per la gloria, siete bravi». Le sue ali tremano un po'.",lumite:-20,xp:20,png:{id:"ivo",rel:1},vai:"continua"}},
+  {t:"Gli date una mappa falsa",prova:{stat:"MEN",cd:13},ok:{testo:"Alvise ci casca. Ve ne andate con la sua, vera, e con un nodo sullo stomaco.",xp:30,eco:1,png:{id:"ivo",rel:-1},vai:"continua"},ko:{testo:"Alvise capisce a metà. Le ali sbattono. Vi vendica con un sasso in pieno viso.",hp:-6,png:{id:"ivo",rel:-1},vai:"continua"}}]},
 {id:"s1_scimmie_festa",titolo:"Scimmie nel soffitto",vis:"radici",strati:[1],peso:2,
  testo:"Da un ramo pende un corpo in tunica, sgozzato da poco, i piedi ancora mossi da tic. Sopra, tre scimmie-radice mangiano in silenzio e vi fissano senza smettere. Una tiene in mano un sacchetto di lumite.",
  scelte:[
@@ -208,11 +208,11 @@ this.SQ_EVENTI2=[
  scelte:[
   {t:"Combattete accanto a lei",ok:{testo:"Rina combatte piangendo senza fiato. Tum, tum. Dopo, tace per ore.",xp:25,png:{id:"rina_pietra",rel:1},mostro:"corista",vai:"continua"}},
   {t:"Dite che sono già perduti",prova:{stat:"MEN",cd:13},ok:{testo:"Rina vi guarda. Poi annuisce, lenta. «Tum, tum. Forse. Andiamo». Vi fa strada fino a un deposito.",xp:30,lumite:30,eco:1,png:{id:"rina_pietra",rel:-1},vai:"continua"},ko:{testo:"Rina vi colpisce al petto con il pugno di pietra. Un colpo solo. Tum.",hp:-8,png:{id:"rina_pietra",rel:-1},vai:"continua"}}]},
-{id:"s2_maren_indovinello",titolo:"Maren e il filo",vis:"torre",strati:[1,2],png:"maren",peso:2,
- testo:"Maren la Cieca è seduta su un ramo a testa in giù. Con un dito traccia una mappa sulla corteccia. È stanca, e parla per indovinelli. «Quello che cade verso l'alto torna sempre. Indovina chi. Rispondi giusto e ti do una via».",
+{id:"s2_maren_indovinello",titolo:"Zanetta e il filo",vis:"torre",strati:[1,2],png:"maren",peso:2,
+ testo:"Zanetta Spluga è seduta su un ramo a testa in giù. Con un dito traccia una mappa sulla corteccia. È stanca, e parla per indovinelli. «Quello che cade verso l'alto torna sempre. Indovina chi. Rispondi giusto e ti do una via».",
  scelte:[
-  {t:"Rispondete: «Chi ha perso la corda»",prova:{stat:"MEN",cd:13},ok:{testo:"Maren sorride con la bocca. «Quasi. Ma abbastanza». Vi traccia una via sicura sulla corteccia.",xp:35,png:{id:"maren",rel:1},vai:"continua"},ko:{testo:"«No», dice Maren. «Sbagliato». Un'ombra vi passa sugli occhi. Per un attimo siete ciechi.",hp:-3,eco:2,png:{id:"maren",rel:-1},vai:"continua"}},
-  {t:"Chiedetele di non parlare per enigmi",ok:{testo:"Maren tace a lungo. Poi, piano: «Mi costa molto». Vi dà una via vera. Ha le mani che tremano.",xp:20,lumite:-20,eco:1,png:{id:"maren",rel:1},vai:"continua"}}]},
+  {t:"Rispondete: «Chi ha perso la corda»",prova:{stat:"MEN",cd:13},ok:{testo:"Zanetta sorride con la bocca. «Quasi. Ma abbastanza». Vi traccia una via sicura sulla corteccia.",xp:35,png:{id:"maren",rel:1},vai:"continua"},ko:{testo:"«No», dice Zanetta. «Sbagliato». Un'ombra vi passa sugli occhi. Per un attimo siete ciechi.",hp:-3,eco:2,png:{id:"maren",rel:-1},vai:"continua"}},
+  {t:"Chiedetele di non parlare per enigmi",ok:{testo:"Zanetta tace a lungo. Poi, piano: «Mi costa molto». Vi dà una via vera. Ha le mani che tremano.",xp:20,lumite:-20,eco:1,png:{id:"maren",rel:1},vai:"continua"}}]},
 {id:"s2_ossario_baratto",titolo:"Il baratto dell'ossario",vis:"ossa",strati:[2],peso:2,
  testo:"Un ossario strisciante si ferma davanti a voi. Non attacca. Dentro, tra le costole, brilla un frammento di lumite grande come una mela. L'ammasso si china. Offre. Vuole un pezzo di voi in cambio.",
  scelte:[
@@ -234,10 +234,10 @@ this.SQ_EVENTI2=[
   {t:"Scendete a raccogliere tutto",prova:{stat:"AGI",cd:13},ok:{testo:"Raccogliete sacche piene. Il corpo in fondo ha il volto di un compagno. Non lo riconoscete. Lui sì.",lumite:75,eco:2,vai:"continua"},ko:{testo:"Una vertebra cede. Cadete sul corpo. Si muove sotto di voi, lento.",hp:-6,lumite:30,eco:1,vai:"continua"}},
   {t:"Prendetene una sola",ok:{testo:"Una sacca, calda come un cuore. La lumite dentro canta piano. Non la dimenticherete.",lumite:30,eco:1,xp:10,vai:"continua"}}]},
 {id:"s2_ivo_notte",titolo:"Un fuoco per due gilde",vis:"fuoco",strati:[2,3],png:"ivo",req:{png:{id:"ivo",rel:1}},peso:2,
- testo:"Ivo ha acceso un fuoco di ossa in una nicchia. Un solo bicchiere, e tre Grigi che dormono. «Per la gloria, sedetevi. Mi serve parlare con qualcuno che non mi paghi». Vi porge la fiasca. Il liquore sa di cenere.",
+ testo:"Alvise ha acceso un fuoco di ossa in una nicchia. Un solo bicchiere, e tre Grigi che dormono. «Per la gloria, sedetevi. Mi serve parlare con qualcuno che non mi paghi». Vi porge la fiasca. Il liquore sa di cenere.",
  scelte:[
-  {t:"Sedete e bevete con lui",ok:{testo:"Parlate poco. Ivo dice i nomi dei suoi morti, tutti. Poi dorme. Voi no. Il fuoco ha il rumore di una voce.",hp:6,eco:1,xp:25,png:{id:"ivo",rel:1},vai:"continua"}},
-  {t:"Prendete la sua mappa mentre dorme",prova:{stat:"AGI",cd:13},ok:{testo:"Ivo russa piano. La mappa è vostra, e lo sguardo dei Grigi dormienti non si muove.",xp:35,lumite:30,eco:1,png:{id:"ivo",rel:-1},vai:"continua"},ko:{testo:"Un Grigio apre gli occhi e vi pianta il gomito nel fianco. Ivo si sveglia con calma.",hp:-5,png:{id:"ivo",rel:-1},vai:"continua"}}]},
+  {t:"Sedete e bevete con lui",ok:{testo:"Parlate poco. Alvise dice i nomi dei suoi morti, tutti. Poi dorme. Voi no. Il fuoco ha il rumore di una voce.",hp:6,eco:1,xp:25,png:{id:"ivo",rel:1},vai:"continua"}},
+  {t:"Prendete la sua mappa mentre dorme",prova:{stat:"AGI",cd:13},ok:{testo:"Alvise russa piano. La mappa è vostra, e lo sguardo dei Grigi dormienti non si muove.",xp:35,lumite:30,eco:1,png:{id:"ivo",rel:-1},vai:"continua"},ko:{testo:"Un Grigio apre gli occhi e vi pianta il gomito nel fianco. Alvise si sveglia con calma.",hp:-5,png:{id:"ivo",rel:-1},vai:"continua"}}]},
 /* ===== STRATO 3 — Mare di Nebbia ===== */
 {id:"s3_ulfo_zattera",titolo:"La nave è la nave",vis:"acqua",strati:[3],png:"ulfo_remo",peso:2,
  testo:"Una zattera di ossa e corda galleggia nella nebbia. Ulfo Remo è al timone con un remo spaccato. Quattro uomini remano senza voce, la testa bassa. «La nave è la nave. Salite, e pagate la traversata».",
@@ -260,7 +260,7 @@ this.SQ_EVENTI2=[
   {t:"Liberatelo nella nebbia",ok:{testo:"Il pesce affonda senza fretta. Sentite qualcosa lasciarvi: una nota, un peso. Nives vi benedice con un dito bagnato.",eco:-2,lumite:-20,png:{id:"nives_lenza",rel:1},vai:"continua"}},
   {t:"Vendetelo alla Mano Cinerea",ok:{testo:"Nives lo infila in un sacco. Il pesce vi guarda finché non si chiude. Vi pagano bene, in seguito. Vi sentite più leggeri e peggiori.",lumite:60,eco:1,png:{id:"nives_lenza",rel:-1},vai:"continua"}}]},
 {id:"s3_marzia_lettera",titolo:"Contiamoci",vis:"lettera",strati:[3,4],png:"marzia_fune",peso:2,
- testo:"Marzia Fune sta seduta con tre uomini su un relitto. Sono magri, stanchi. Lei tiene una lettera sul ginocchio, con il sigillo di Orsola. «Contiamoci. Tre. Sono tre. Questa dice che devono morire. Non so come dirglielo».",
+ testo:"Marzia Fune sta seduta con tre uomini su un relitto. Sono magri, stanchi. Lei tiene una lettera sul ginocchio, con il sigillo di Adelasia. «Contiamoci. Tre. Sono tre. Questa dice che devono morire. Non so come dirglielo».",
  scelte:[
   {t:"Leggete la lettera a tutti",prova:{stat:"MEN",cd:14},ok:{testo:"Un silenzio lungo. Poi uno dei tre si alza e dice: «Allora non scendiamo. Torniamo». Marzia piange senza fare rumore.",xp:35,png:{id:"marzia_fune",rel:1},vai:"continua"},ko:{testo:"Il più giovane urla e vi colpisce. Marzia lo ferma. Ma qualcosa tra voi è rotto.",hp:-5,xp:15,png:{id:"marzia_fune",rel:1},vai:"continua"}},
   {t:"Chiedete la lettera e tacete",ok:{testo:"Marzia ve la dà con le mani che tremano. «Contiamoci, ancora». Un uomo vi guarda con sospetto. Non sa niente. Per ora.",eco:1,xp:25,png:{id:"marzia_fune",rel:-1},vai:"continua"}}]},
@@ -279,13 +279,13 @@ this.SQ_EVENTI2=[
  scelte:[
   {t:"Accettate il patto, pagate prima",ok:{testo:"Tetto remando senza una parola. La nebbia vi scorre accanto. Dopo molto, sentite il suo respiro. Era più forte del vostro.",lumite:-35,xp:25,png:{id:"tetto_ombrita",rel:1},vai:"continua"}},
   {t:"Chiedete di nuovo dove sia la riva",prova:{stat:"MEN",cd:14},ok:{testo:"Tetto non vi risponde. Poi, quando siete a metà, dice: «La riva è chi ti aspetta». Vi lascia dove siete.",xp:35,eco:1,png:{id:"tetto_ombrita",rel:-1},vai:"continua"},ko:{testo:"Tetto vi guarda e smette di remare. Vi lascia sull'acqua per un'ora, in silenzio, e la nebbia vi parla.",eco:3,png:{id:"tetto_ombrita",rel:-1},vai:"continua"}}]},
-{id:"s3_orsola_te",titolo:"Il tè di Orsola",vis:"fuoco",strati:[3],png:"orsola",peso:2,
- testo:"Su una piattaforma illuminata a lumite c'è un tavolo apparecchiato. Orsola Fumo versa il tè con le mani guantate. Due guardie sono a dieci passi, ferme. «Sedetevi, cari. Il tè è ancora caldo».",
+{id:"s3_orsola_te",titolo:"Il tè di Adelasia",vis:"fuoco",strati:[3],png:"orsola",peso:2,
+ testo:"Su una piattaforma illuminata a lumite c'è un tavolo apparecchiato. Adelasia Cassone versa il tè con le mani guantate. Due guardie sono a dieci passi, ferme. «Sedetevi, cari. Il tè è ancora caldo».",
  scelte:[
-  {t:"Sedete e ascoltate le sue offerte",ok:{testo:"Orsola parla di patti, di lumite, di un futuro senza Taglio. Ha una voce di zucchero. Bevete. Ve ne andate con un anello d'oro.",hp:6,lumite:40,eco:1,png:{id:"orsola",rel:1},vai:"continua"}},
-  {t:"Versate il tè in faccia a un'ombra",prova:{stat:"AGI",cd:14},ok:{testo:"Le guardie scattano. Vi sottraete per un soffio. Orsola, immobile, sorride. «Cari, che peccato».",xp:35,png:{id:"orsola",rel:-1},vai:"continua"},ko:{testo:"Una guardia vi blocca il braccio. Orsola soffia sul tè. «Cari, vi ho dato un'occasione».",hp:-7,png:{id:"orsola",rel:-1},vai:"continua"}}]},
+  {t:"Sedete e ascoltate le sue offerte",ok:{testo:"Adelasia parla di patti, di lumite, di un futuro senza Taglio. Ha una voce di zucchero. Bevete. Ve ne andate con un anello d'oro.",hp:6,lumite:40,eco:1,png:{id:"orsola",rel:1},vai:"continua"}},
+  {t:"Versate il tè in faccia a un'ombra",prova:{stat:"AGI",cd:14},ok:{testo:"Le guardie scattano. Vi sottraete per un soffio. Adelasia, immobile, sorride. «Cari, che peccato».",xp:35,png:{id:"orsola",rel:-1},vai:"continua"},ko:{testo:"Una guardia vi blocca il braccio. Adelasia soffia sul tè. «Cari, vi ho dato un'occasione».",hp:-7,png:{id:"orsola",rel:-1},vai:"continua"}}]},
 {id:"s3_vesto_ordine",titolo:"Ordine ricevuto",vis:"lanterna",strati:[3,5],png:"vesto_guardia",peso:2,
- testo:"Vesto, capitano delle guardie di Orsola, vi aspetta ritto in una galleria. Alle spalle ha sei uomini con le balestre abbassate. «Ordine ricevuto. Non vi toccheremo. Ma dovete consegnarmi ogni lettera».",
+ testo:"Vesto, capitano delle guardie di Adelasia, vi aspetta ritto in una galleria. Alle spalle ha sei uomini con le balestre abbassate. «Ordine ricevuto. Non vi toccheremo. Ma dovete consegnarmi ogni lettera».",
  scelte:[
   {t:"Consegnate le lettere",ok:{testo:"Vesto le legge. Le brucia con la mano sinistra. Poi, a bassa voce: «Non è personale. È l'ordine».",xp:20,lumite:-30,png:{id:"vesto_guardia",rel:1},vai:"continua"}},
   {t:"Fingete di consegnare, poi fuggite",prova:{stat:"AGI",cd:14},ok:{testo:"Le lettere sono false. Voi siete già dietro l'angolo. Vesto non vi insegue. Vi guarda andare, con la bocca dura.",xp:35,png:{id:"vesto_guardia",rel:-1},vai:"continua"},ko:{testo:"Una balestra scatta. Il dardo vi centra la coscia. Vesto abbassa la mano: «Ordine ricevuto».",hp:-8,png:{id:"vesto_guardia",rel:-1},vai:"continua"}}]},
@@ -321,15 +321,15 @@ this.SQ_EVENTI2=[
   {t:"Dite che è asciutta",ok:{testo:"Lena sorride, e per un attimo la sua faccia è quella di prima. Vi dà un anello di bronzo e va via. Lascia una scia d'acqua.",lumite:30,eco:1,png:{id:"lena_annegata",rel:1},vai:"continua"}},
   {t:"Dite che sta annegando da un pezzo",prova:{stat:"MEN",cd:15},ok:{testo:"Lena urla e crolla in una pozza. Quando si alza, ha occhi diversi. «Grazie». Vi dà un nome vero, scritto sul braccio.",xp:40,eco:2,png:{id:"lena_annegata",rel:-1},vai:"continua"},ko:{testo:"Lena vi affoga con le mani. Per dieci secondi non avete aria. Poi vi lascia, piangendo.",hp:-8,png:{id:"lena_annegata",rel:-1},vai:"continua"}}]},
 {id:"s4_radu_presto",titolo:"Presto, presto",vis:"mappa",strati:[4,5],png:"radu_sale",peso:2,
- testo:"Radu Sale corre verso di voi, un sacco sulla spalla, la faccia sporca di polvere di bronzo. Si ferma. «Presto, presto. Ho due guardie di Orsola alle calcagna. Nascondetemi o vendetemi, ma decidete adesso».",
+ testo:"Radu Sale corre verso di voi, un sacco sulla spalla, la faccia sporca di polvere di bronzo. Si ferma. «Presto, presto. Ho due guardie di Adelasia alle calcagna. Nascondetemi o vendetemi, ma decidete adesso».",
  scelte:[
   {t:"Nascondetelo in un'ombra",prova:{stat:"AGI",cd:15},ok:{testo:"Le guardie passano senza voltarsi. Radu vi dà una mappa, una vera. «Presto, presto. Non vi ho visti, mai».",xp:35,png:{id:"radu_sale",rel:1},vai:"continua"},ko:{testo:"Le guardie vi trovano. Un dardo vi sfiora il fianco. Radu scappa lasciando il sacco.",hp:-6,lumite:30,png:{id:"radu_sale",rel:-1},vai:"continua"}},
   {t:"Consegnatelo alle guardie",ok:{testo:"Le guardie lo trascinano via. Radu vi guarda e non grida. Una moneta d'oro rotola ai vostri piedi.",lumite:70,eco:2,png:{id:"radu_sale",rel:-1},vai:"continua"}}]},
 {id:"s4_cesco_due",titolo:"Due volte",vis:"lama",strati:[4,5],png:"cesco_doppio",peso:2,
- testo:"Cesco Doppio appoggia due coltelli su un tavolo di bronzo. Un terzo tiene tra i denti. «Orsola manda un saluto. Due volte, a chi se lo merita». Nel sacco, due lettere sigillate: una per voi, una per un altro.",
+ testo:"Cesco Doppio appoggia due coltelli su un tavolo di bronzo. Un terzo tiene tra i denti. «Adelasia manda un saluto. Due volte, a chi se lo merita». Nel sacco, due lettere sigillate: una per voi, una per un altro.",
  scelte:[
   {t:"Prendete la lettera, lasciatelo",ok:{testo:"Cesco non protesta. Legge il vostro viso e se ne va. «Due volte. Forse più».",xp:25,eco:1,png:{id:"cesco_doppio",rel:1},vai:"continua"}},
-  {t:"Combattetelo per le lettere",prova:{stat:"AGI",cd:16},ok:{testo:"Cesco cade sul bronzo. Le lettere sono vostre. Orsola vi ha scritto «cari» due volte.",xp:40,lumite:30,png:{id:"cesco_doppio",rel:-1},vai:"continua"},ko:{testo:"Il primo colpo vi taglia. Il secondo, lo stesso punto. Cesco vi lascia a terra.",hp:-9,png:{id:"cesco_doppio",rel:-1},vai:"continua"}}]},
+  {t:"Combattetelo per le lettere",prova:{stat:"AGI",cd:16},ok:{testo:"Cesco cade sul bronzo. Le lettere sono vostre. Adelasia vi ha scritto «cari» due volte.",xp:40,lumite:30,png:{id:"cesco_doppio",rel:-1},vai:"continua"},ko:{testo:"Il primo colpo vi taglia. Il secondo, lo stesso punto. Cesco vi lascia a terra.",hp:-9,png:{id:"cesco_doppio",rel:-1},vai:"continua"}}]},
 {id:"s4_ilse_rintocco",titolo:"Un rintocco",vis:"campana",strati:[4],png:"ilse_battaglio",peso:2,
  testo:"Ilse Battaglio ha l'orecchio incollato a una campana grande quanto una casa. Trema tutta. La campana vibra senza battaglio. «Un rintocco. Sentite? Mia madre. Mi chiama. Vi prego, tenetemi».",
  scelte:[
@@ -338,8 +338,8 @@ this.SQ_EVENTI2=[
 {id:"s4_bruno_scuse",titolo:"Scusate",vis:"volto",strati:[4,5],png:"bruno",peso:2,
  testo:"Un uomo siede tra due campane, col braccio destro che brilla di verde fino alla spalla. Metà faccia è cristallo. Quando alza gli occhi, sono quelli di un padre. «Scusate. Il braccio parla. Non ascoltatelo».",
  scelte:[
-  {t:"Gli prendete il braccio tra le mani",prova:{stat:"MEN",cd:16},ok:{testo:"Il braccio canta con voci di morti. Bruno trema. «Scusate». Una voce nuova dice: «Dì a Nessa che non sono stato io». Poi tace.",xp:40,eco:2,png:{id:"bruno",rel:1},vai:"continua"},ko:{testo:"Il braccio vi stringe il polso. Vi cola dentro qualcosa di caldo. Bruno piange. «Scusate, scusate».",hp:-5,eco:3,png:{id:"bruno",rel:1},vai:"continua"}},
-  {t:"Gli chiedete cosa ha fatto alla corda",ok:{testo:"Bruno tace. Poi, con un'altra voce: «L'ho tagliata io». Torna alla sua. «Scusate. Scusate».",xp:20,eco:1,png:{id:"bruno",rel:-1},vai:"continua"}}]},
+  {t:"Gli prendete il braccio tra le mani",prova:{stat:"MEN",cd:16},ok:{testo:"Il braccio canta con voci di morti. Giobatta trema. «Scusate». Una voce nuova dice: «Dì a Gnese che non sono stato io». Poi tace.",xp:40,eco:2,png:{id:"bruno",rel:1},vai:"continua"},ko:{testo:"Il braccio vi stringe il polso. Vi cola dentro qualcosa di caldo. Giobatta piange. «Scusate, scusate».",hp:-5,eco:3,png:{id:"bruno",rel:1},vai:"continua"}},
+  {t:"Gli chiedete cosa ha fatto alla corda",ok:{testo:"Giobatta tace. Poi, con un'altra voce: «L'ho tagliata io». Torna alla sua. «Scusate. Scusate».",xp:20,eco:1,png:{id:"bruno",rel:-1},vai:"continua"}}]},
 {id:"s4_tobia_e_allora",titolo:"E allora",vis:"ossa",strati:[4,5],png:"tobia_nodo",peso:2,
  testo:"Tobia Nodo siede su un sacco. Intorno a lui, ossa ripulite con cura, di un uomo intero. Ride a vuoto. «E allora. Mi hanno lasciato qui. Avevo fame. Siete di Orlo, potete assolvermi. Fatemi un segno».",
  scelte:[
@@ -391,16 +391,16 @@ this.SQ_EVENTI2=[
  scelte:[
   {t:"Promettetele di portarla su",ok:{testo:"Ila sorride per la prima volta. Vi dà un sacchetto di cristalli, il suo tesoro. Poi si volta. Sa già che mentite, e lo accetta.",lumite:55,eco:1,png:{id:"ila_fondo",rel:1},vai:"continua"}},
   {t:"Ditele che non salirà mai",prova:{stat:"MEN",cd:16},ok:{testo:"Ila vi guarda. «Come è giusto». Non piange. Spegne la lanterna e vi dà la strada più sicura. Resta al buio.",xp:40,eco:1,png:{id:"ila_fondo",rel:-1},vai:"continua"},ko:{testo:"Ila vi ringhia contro. Un coltello d'osso vi apre l'avambraccio. «Come è giusto», dice, e fugge nel buio.",hp:-7,png:{id:"ila_fondo",rel:-1},vai:"continua"}}]},
-{id:"s5_bruno_braccio",titolo:"Il braccio di Bruno",vis:"lumite",strati:[5],png:"bruno",req:{png:{id:"bruno",rel:1}},peso:2,
- testo:"Bruno vi ha seguiti in silenzio fino a una spaccatura. Il braccio destro ha ormai preso la spalla. Vi tende un coltello. «Scusate. Tagliatelo. Prima che parli con voce di Nessa». Sulla fronte ha già un'altra voce.",
+{id:"s5_bruno_braccio",titolo:"Il braccio di Giobatta",vis:"lumite",strati:[5],png:"bruno",req:{png:{id:"bruno",rel:1}},peso:2,
+ testo:"Giobatta vi ha seguiti in silenzio fino a una spaccatura. Il braccio destro ha ormai preso la spalla. Vi tende un coltello. «Scusate. Tagliatelo. Prima che parli con voce di Gnese». Sulla fronte ha già un'altra voce.",
  scelte:[
-  {t:"Tagliate il braccio di Bruno",prova:{stat:"FOR",cd:17},ok:{testo:"Il braccio cade e canta ancora. Bruno sviene. Il taglio è netto. Resta un moncone caldo. Il braccio, per terra, chiama Nessa con la sua voce.",xp:40,eco:2,png:{id:"bruno",rel:1},vai:"continua"},ko:{testo:"Il coltello rimbalza sul cristallo. Il braccio vi afferra la gola, per un momento. Bruno urla.",hp:-8,eco:2,png:{id:"bruno",rel:1},vai:"continua"}},
-  {t:"Rifiutate e lo lasciate com'è",ok:{testo:"Bruno annuisce e si copre il braccio con la mano buona. «Scusate». Le voci, dentro, si fanno più forti.",eco:2,png:{id:"bruno",rel:-1},vai:"continua"}}]},
-{id:"s5_orsola_offerta",titolo:"L'offerta di Orsola",vis:"consiglio",strati:[5],png:"orsola",peso:2,
- testo:"Orsola Fumo vi aspetta su un tappeto steso sulla pietra viva. Ha due guardie e un samovar. «Cari, siete arrivati fin qui. Vi offro un posto nel mio Fondo. Tutto quello che toccate, lumite. Vi basta un nome».",
+  {t:"Tagliate il braccio di Giobatta",prova:{stat:"FOR",cd:17},ok:{testo:"Il braccio cade e canta ancora. Giobatta sviene. Il taglio è netto. Resta un moncone caldo. Il braccio, per terra, chiama Gnese con la sua voce.",xp:40,eco:2,png:{id:"bruno",rel:1},vai:"continua"},ko:{testo:"Il coltello rimbalza sul cristallo. Il braccio vi afferra la gola, per un momento. Giobatta urla.",hp:-8,eco:2,png:{id:"bruno",rel:1},vai:"continua"}},
+  {t:"Rifiutate e lo lasciate com'è",ok:{testo:"Giobatta annuisce e si copre il braccio con la mano buona. «Scusate». Le voci, dentro, si fanno più forti.",eco:2,png:{id:"bruno",rel:-1},vai:"continua"}}]},
+{id:"s5_orsola_offerta",titolo:"L'offerta di Adelasia",vis:"consiglio",strati:[5],png:"orsola",peso:2,
+ testo:"Adelasia Cassone vi aspetta su un tappeto steso sulla pietra viva. Ha due guardie e un samovar. «Cari, siete arrivati fin qui. Vi offro un posto nel mio Fondo. Tutto quello che toccate, lumite. Vi basta un nome».",
  scelte:[
-  {t:"Firmate il patto con il vostro nome",ok:{testo:"La penna non raschia. Il nome è scritto, bello, nero. Orsola sorride. Vi offre il tè. Non lo bevete.",lumite:75,eco:3,xp:20,png:{id:"orsola",rel:1},vai:"continua"}},
-  {t:"Rovesciate il samovar sulle guardie",prova:{stat:"AGI",cd:17},ok:{testo:"Il vapore acido acceca una guardia. Orsola non si muove. «Cari, che peccato». Un'altra guardia vi insegue, poi si ferma.",xp:40,eco:1,png:{id:"orsola",rel:-1},vai:"continua"},ko:{testo:"Il vapore vi scotta le mani. Le guardie vi bloccano. Orsola vi guarda con pietà.",hp:-9,png:{id:"orsola",rel:-1},vai:"continua"}}]},
+  {t:"Firmate il patto con il vostro nome",ok:{testo:"La penna non raschia. Il nome è scritto, bello, nero. Adelasia sorride. Vi offre il tè. Non lo bevete.",lumite:75,eco:3,xp:20,png:{id:"orsola",rel:1},vai:"continua"}},
+  {t:"Rovesciate il samovar sulle guardie",prova:{stat:"AGI",cd:17},ok:{testo:"Il vapore acido acceca una guardia. Adelasia non si muove. «Cari, che peccato». Un'altra guardia vi insegue, poi si ferma.",xp:40,eco:1,png:{id:"orsola",rel:-1},vai:"continua"},ko:{testo:"Il vapore vi scotta le mani. Le guardie vi bloccano. Adelasia vi guarda con pietà.",hp:-9,png:{id:"orsola",rel:-1},vai:"continua"}}]},
 {id:"s5_eco_vivente",titolo:"La voce staccata",vis:"occhio",strati:[5],peso:2,
  testo:"Davanti a voi c'è una figura con la vostra voce. Non ha bocca. Parla dal petto, a tre toni: «Venite. Non siete mai stati soli. Qui nessuno vi giudica». Dietro di lei, un tunnel che sale verso il buio.",
  scelte:[
@@ -427,10 +427,10 @@ this.SQ_EVENTI2=[
   {t:"Uccidetelo con un colpo solo",prova:{stat:"FOR",cd:16},ok:{testo:"Cade con il sorriso di chi aspettava. La lumite nel petto si spegne piano. Ve ne dà un pezzo.",xp:30,lumite:60,eco:2,vai:"continua"},ko:{testo:"Non riuscite. Lui urla, voi gridate. Il colpo arriva dopo, brutto.",hp:-5,eco:3,xp:15,vai:"continua"}},
   {t:"Portatelo su di peso",prova:{stat:"FOR",cd:17},ok:{testo:"Pesa come un blocco di marmo. Lo trascinate per ore. Quando arrivate al bordo, non è più umano. Ma respira.",xp:40,hp:-5,eco:1,vai:"continua"},ko:{testo:"Cedete il fiato. Lo lasciate a metà strada. Vi grida dietro. Non vi giudicate.",hp:-6,eco:2,vai:"continua"}}]},
 {id:"s1_nessa_nodi",titolo:"Uno, due, tre",vis:"corda",strati:[0,1,2],png:"nessa",peso:2,
- testo:"Nessa Tagliacorda si è fermata a metà di un ponte di corde. Ha le mani bianche sul passamano. Conta i nodi a voce alta: «Uno, due, tre». Sotto, il vuoto non ha fondo. «Non riesco. Tra i nodi, sento una voce».",
+ testo:"Gnese Cima si è fermata a metà di un ponte di corde. Ha le mani bianche sul passamano. Conta i nodi a voce alta: «Uno, due, tre». Sotto, il vuoto non ha fondo. «Non riesco. Tra i nodi, sento una voce».",
  scelte:[
-  {t:"Passatele davanti, tenetele la mano",prova:{stat:"AGI",cd:12},ok:{testo:"Contate con lei. Al quarantesimo nodo smette di tremare. Dall'altra parte, dice: «Mio padre mi chiama. Non dirlo a nessuno».",xp:35,png:{id:"nessa",rel:1},vai:"continua"},ko:{testo:"Un'asse cede. Vi aggrappate in due alla stessa corda. Nessa non lascia la vostra mano, ma voi vi sbucciate i palmi.",hp:-5,xp:20,png:{id:"nessa",rel:1},vai:"continua"}},
-  {t:"Ordinatele di smettere di contare",ok:{testo:"Nessa smette. Per un momento il suo viso è nudo. Attraversa da sola, rigida, senza dire una parola. Poi, a metà, ricomincia a contare.",eco:1,xp:15,png:{id:"nessa",rel:-1},vai:"continua"}}]},
+  {t:"Passatele davanti, tenetele la mano",prova:{stat:"AGI",cd:12},ok:{testo:"Contate con lei. Al quarantesimo nodo smette di tremare. Dall'altra parte, dice: «Mio padre mi chiama. Non dirlo a nessuno».",xp:35,png:{id:"nessa",rel:1},vai:"continua"},ko:{testo:"Un'asse cede. Vi aggrappate in due alla stessa corda. Gnese non lascia la vostra mano, ma voi vi sbucciate i palmi.",hp:-5,xp:20,png:{id:"nessa",rel:1},vai:"continua"}},
+  {t:"Ordinatele di smettere di contare",ok:{testo:"Gnese smette. Per un momento il suo viso è nudo. Attraversa da sola, rigida, senza dire una parola. Poi, a metà, ricomincia a contare.",eco:1,xp:15,png:{id:"nessa",rel:-1},vai:"continua"}}]},
 /* ===== STRATI 6-11 ===== */
 {id:"s6_sordo_lampada",titolo:'Un sordinato regge una lampada spenta',vis:"lanterna",strati:[6],peso:2,
  testo:'In un anfratto, un sordinato regge una lampada spenta con entrambe le mani. Vi guarda. La lampada è fredda, ma lui la porta come se fosse piena. Ti indica la strada con il mento, poi si tocca il petto.',

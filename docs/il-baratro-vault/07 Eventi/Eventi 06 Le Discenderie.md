@@ -15,7 +15,7 @@ SCELTE
    Riuscita: Il carrello riparte, e la mano cade sul binario, con un anello. Effetti: xp 30, oggetto: anello da cavatore (Comune)
    Fallimento: La leva vi scivola e vi schiaccia le dita. Effetti: vita -6
 2. Aprite il carrello e tirate fuori la donna → continua
-   Riuscita: La donna è viva, con gli occhi bianchi, e non parla. Effetti: xp 25, rapporto: Nessa Tagliacorda +1
+   Riuscita: La donna è viva, con gli occhi bianchi, e non parla. Effetti: xp 25, rapporto: Gnese Cima +1
 REGIA
 - Il binario deve cigolare come un osso che si riallinea.
 
@@ -28,7 +28,7 @@ SCELTE
    Riuscita: I cristalli vi scottano il palmo, e il conducente si rimette a dormire. Effetti: lumite +80, xp 30
    Fallimento: Il carrello sbanda e vi trascina con sé nella rampa. Effetti: vita -7
 2. Dite al conducente che non venderete niente → continua
-   Riuscita: Lui vi augura di morire in fretta, e poi si addormenta. Effetti: xp 15, rapporto: Bruno Tagliacorda +1
+   Riuscita: Lui vi augura di morire in fretta, e poi si addormenta. Effetti: xp 15, rapporto: Giobatta Cima +1
 REGIA
 - Il carrello deve scendere con uno scatto ogni dieci metri.
 
@@ -62,14 +62,14 @@ REGIA
 
 ### SCENA e05_scalpello — Lo scalpello del Consiglio
 Immagine: scalpello con sigillo del Consiglio
-Testo: Uno scalpello di ferro nuovo è appoggiato su una cassa, con il sigillo del Consiglio di Orlo inciso sul manico. Un funzionario vi chiede di usarlo per segnare la roccia con il numero del vostro turno. Dice che la roccia segnata non crolla. Lo scalpello è freddo, ma nel metallo corre un battito.
+Testo: Uno scalpello di ferro nuovo è appoggiato su una cassa, con il sigillo del Reggimento di Orlo inciso sul manico. Un funzionario vi chiede di usarlo per segnare la roccia con il numero del vostro turno. Dice che la roccia segnata non crolla. Lo scalpello è freddo, ma nel metallo corre un battito.
 SCELTE
 1. Segnate la roccia con il vostro numero → continua
    Prova: MEN 11
    Riuscita: La roccia tace e il segno resta. Effetti: xp 25, oggetto: scalpello del Consiglio (Raro)
    Fallimento: Il numero si incide sulla vostra mano. Effetti: vita -4
 2. Gettate lo scalpello nel pozzo → continua
-   Riuscita: Lo scalpello sparisce con un tonfo lungo. Effetti: xp 10, rapporto: Ivo Mezzaluce -1
+   Riuscita: Lo scalpello sparisce con un tonfo lungo. Effetti: xp 10, rapporto: Alvise Mezzaluce -1
 REGIA
 - Il battito dello scalpello deve arrivare due volte, anche quando lo lasciate.
 
@@ -82,7 +82,7 @@ SCELTE
    Riuscita: La luce è forte e bianca, e vi dà la vista per tutta la galleria. Effetti: oggetto: lampada di lumite (Raro), xp 30, eco +1
    Fallimento: La luce si spegne e il nome resta sul banco. Effetti: vita -4, eco +1
 2. Pagate con un nome di un compagno → continua
-   Riuscita: Il lumitaio vi passa la lampada e vi dice di non guardarvi indietro. Effetti: xp 20, rapporto: Ivo Mezzaluce +1
+   Riuscita: Il lumitaio vi passa la lampada e vi dice di non guardarvi indietro. Effetti: xp 20, rapporto: Alvise Mezzaluce +1
 REGIA
 - Il fuoco verde deve fare un suono di respiro quando si accende.
 
@@ -134,7 +134,7 @@ SCELTE
    Riuscita: Il carrello parte senza sforzo, e la tavola diventa leggera come una piuma. Effetti: xp 30, eco -1
    Fallimento: La corda vi sfila dalle mani e vi colpisce il petto. Effetti: vita -5, eco +1
 2. Gettate la tavola nel pozzo → continua
-   Riuscita: Il guardiano vi sorride, con i denti di una donna. Effetti: xp 15, rapporto: Nessa Tagliacorda -1
+   Riuscita: Il guardiano vi sorride, con i denti di una donna. Effetti: xp 15, rapporto: Gnese Cima -1
 REGIA
 - Le tavole devono sbattere l'una contro l'altra a ogni scossa.
 

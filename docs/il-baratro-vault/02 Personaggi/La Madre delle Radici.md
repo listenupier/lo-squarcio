@@ -20,7 +20,7 @@ Non restare sola. Tiene a sé chi attraversa i frutteti, gli innesta una radice 
 Per crescere deve prendere, e quando prende si ferisce. Ha imparato a tenere vivi gli innestati perché una cosa viva è più lenta a marcire. Ha un frutto più grosso di un pugno, di cristallo e legno, che porta da secoli. Non sa a chi appartenga.
 
 ## Arco
-- **C05–C06.** Il frutteto più basso porta il suo odore dolce e di rame. Se c'è, la [[Cordata Grigia]] è già intrappolata nel suo nido: cinque grigi appesi per le caviglie, con le fibre in bocca. Ivo, il quinto, ha le ali inchiodate al tronco.
+- **C05–C06.** Il frutteto più basso porta il suo odore dolce e di rame. Se c'è, la [[Cordata Grigia]] è già intrappolata nel suo nido: cinque grigi appesi per le caviglie, con le fibre in bocca. Alvise, il quinto, ha le ali inchiodate al tronco.
 - **C06.** Il boss. Poi il frutto del tronco: prenderlo, schiacciarlo o darlo ai sopravvissuti. Poi la [[La Notte della Bocca|Notte della Bocca]], nello stesso frutteto, e il segno `bocca_compiuta`. Vedi [[Registro dei segni]].
 - **Come muore.** Sempre nel C06: uccisa in combattimento, o bruciata con il frutteto. In ogni caso non vede l'alba dopo la Notte della Bocca.
 - **Rami.** Uccisa in combattimento · bruciata con il frutteto · uccisa dal suo stesso frutto (se lo schiacciate sotto lo stivale).

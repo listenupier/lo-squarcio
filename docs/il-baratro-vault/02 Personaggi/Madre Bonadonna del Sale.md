@@ -5,14 +5,14 @@ fazione: "[[Santa Gola]]"
 prima_apparizione: c01
 destini: [morta_nella_salina_del_Kaiadas, vittoriosa_con_la_dispensa_aperta, uccisa_dai_suoi_novizi]
 ---
-# Badessa Livia del Sale
+# Madre Bonadonna del Sale
 
 *Variante del sorteggio `capo_culto = livia`. Vedi [[Varietà e sorteggi]]. Le altre due varianti sono [[Diacono Cerafredda]] e [[Vescovo Gaudenzio]].*
 
 ## Chi è
 Badessa del convento delle saline, sotto Orlo, e capo del culto della [[Santa Gola]] nella versione più materna. Cinquantaquattro anni, un viso largo e buono. Cura i malati, protegge i novizi, cuce il lino con le sue mani. I suoi inquisitori, i [[Mondatori]], le obbediscono come a una madre.
 
-Ha perso i figli. Non per la peste né per le armi: li ha dati. In un anno di carestia, quando le saline non producevano più, due bambini furono i primi nomi consegnati alla Gola per far tornare l'acqua. L'acqua tornò. Livia non ricorda più le loro facce. Sa che c'erano, che erano due, e tiene due sedie vuote al tavolo del refettorio.
+Ha perso i figli. Non per la peste né per le armi: li ha dati. In un anno di carestia, quando le saline non producevano più, due bambini furono i primi nomi consegnati alla Gola per far tornare l'acqua. L'acqua tornò. Bonadonna non ricorda più le loro facce. Sa che c'erano, che erano due, e tiene due sedie vuote al tavolo del refettorio.
 
 ## Cosa vuole
 Che niente sia sprecato. Per lei un nome non conservato è un lutto inutile. Vuole che il Taglio diventi un lavoro di dispensa: ogni condannato salato, riposto, utilizzato quando serve. Vuole che i suoi figli, in qualche forma, siano serviti a qualcosa.

@@ -20,7 +20,7 @@ Chiudere il registro. La sua pagina bianca, l'ultima, non è stata scritta in ne
 Scrive per ordine e ha imparato la calligrafia del condannato. Sa che ogni nome è un uomo e ha smesso di leggerli per non impazzire. Ricorda soltanto i nomi che ha scritto storti.
 
 ## Arco
-- **C16.** Il boss. Il registro, l'ombra con la penna, la penna di lumite lunga come un braccio (la prendete o la lasciate), la pagina bianca. Con `indovinello_maren`, la pagina bianca si apre: la risposta di Maren è il suo punto debole. Vedi [[Registro dei segni]].
+- **C16.** Il boss. Il registro, l'ombra con la penna, la penna di lumite lunga come un braccio (la prendete o la lasciate), la pagina bianca. Con `indovinello_maren`, la pagina bianca si apre: la risposta di Zanetta è il suo punto debole. Vedi [[Registro dei segni]].
 - **Cade.** Sempre nel C16. Dal registro si solleva una pagina sola, bianca, pulita: «per l'ultimo», sembra dire il silenzio.
 - **Dopo.** Il segno `pagina_strappata` o `nome_scritto` pesa nel [[C18 Il Baratro]]. Nessuno lo ritrova.
 - **Rami.** Ucciso e la penna presa · ucciso e la penna lasciata · scritto dalla propria penna (se gli porgete un nome sbagliato).

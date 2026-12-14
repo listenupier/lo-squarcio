@@ -86,11 +86,11 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Ha ottenuto ciò che aveva chiesto e dorme a un passo dal Coro, la corda legata alla vita. Non sogna la voce del padre.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Ha ottenuto ciò che aveva chiesto: gli occhi nuovi vedono il Coro che dorme. Dice che è meno bello di come lo toccava.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Ride troppo forte in piazza e poi tace. Dice che il debito con Orsola è sciolto, e non dice come.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Il braccio di cristallo canta più piano, adesso, quasi una ninnananna. Bruno si scusa con le sue ventidue voci per averle tenute sveglie.
-- **[[Orsola Fumo]]** (se vive): Manda un biglietto di ringraziamento con un sigillo nuovo. Sotto, in calligrafia piccola, aggiunge un'altra missione.
+- **[[Gnese Cima]]** (se è lei la traditrice): Ha ottenuto ciò che aveva chiesto e dorme a un passo dal Coro, la corda legata alla vita. Non sogna la voce del padre.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Ha ottenuto ciò che aveva chiesto: gli occhi nuovi vedono il Coro che dorme. Dice che è meno bello di come lo toccava.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Ride troppo forte in piazza e poi tace. Dice che il debito con Adelasia è sciolto, e non dice come.
+- **[[Giobatta Cima]]** (se lo avete portato): Il braccio di cristallo canta più piano, adesso, quasi una ninnananna. Giobatta si scusa con le sue ventidue voci per averle tenute sveglie.
+- **[[Adelasia Cassone]]** (se vive): Manda un biglietto di ringraziamento con un sigillo nuovo. Sotto, in calligrafia piccola, aggiunge un'altra missione.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

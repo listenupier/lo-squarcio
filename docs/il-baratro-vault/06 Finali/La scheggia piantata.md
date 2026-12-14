@@ -89,12 +89,12 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Ha ciò che chiedeva, e nessuno la vede più. Sul gradino resta un pezzo di corda annodato a sette.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Ha ciò che chiedeva: due occhi che vedono la Gola. Non li copre.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Ha ciò che chiedeva, e il contratto con Orsola non lo cerca più. Sul gradino resta una piuma bruciata.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Il braccio di cristallo ha cantato forte sul bordo. Bruno si è tirato indietro, con una scusa, per non cadere.
+- **[[Gnese Cima]]** (se è lei la traditrice): Ha ciò che chiedeva, e nessuno la vede più. Sul gradino resta un pezzo di corda annodato a sette.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Ha ciò che chiedeva: due occhi che vedono la Gola. Non li copre.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Ha ciò che chiedeva, e il contratto con Adelasia non lo cerca più. Sul gradino resta una piuma bruciata.
+- **[[Giobatta Cima]]** (se lo avete portato): Il braccio di cristallo ha cantato forte sul bordo. Giobatta si è tirato indietro, con una scusa, per non cadere.
 - **[[Tessa]]** (se liberata): Ha cucito la bocca di un marchiato prima che si aprisse. Il marchiato ha vissuto una notte.
-- **[[Orsola Fumo]]** (se vive): Ha ordinato la sospensione di tutti i Mondatori a Orlo. Dura quattro giorni.
+- **[[Adelasia Cassone]]** (se vive): Ha ordinato la sospensione di tutti i Mondatori a Orlo. Dura quattro giorni.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

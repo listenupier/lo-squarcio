@@ -53,7 +53,7 @@ test('chiediAzione ricade sul fallback se il provider fallisce o il JSON e rotto
 test('chiediDialogo restituisce la battuta del personaggio', async () => {
   const res = await AIGM.chiediDialogo({
     apiKey: 'k',
-    personaggio: { id: 'nessa', nome: 'Nessa Tagliacorda', voce: 'Secca', vuole: 'Suo padre' },
+    personaggio: { id: 'nessa', nome: 'Gnese Cima', voce: 'Secca', vuole: 'Suo padre' },
     testoGiocatore: 'Scendiamo insieme?',
     fetchFn: okFetch(rawDialogo)
   });
@@ -65,7 +65,7 @@ test('chiediDialogo restituisce la battuta del personaggio', async () => {
 test('chiediDialogo ricade sul fallback se la risposta non ha battuta', async () => {
   const res = await AIGM.chiediDialogo({
     apiKey: 'k',
-    personaggio: { id: 'nessa', nome: 'Nessa Tagliacorda' },
+    personaggio: { id: 'nessa', nome: 'Gnese Cima' },
     testoGiocatore: 'Chi sei?',
     fetchFn: okFetch({ emozione: 'paura' })
   });
@@ -85,7 +85,7 @@ test('narraScena riscrive il testo ma non la meccanica', async () => {
 
 test('il fallback del dialogo usa le battute del personaggio', () => {
   const fb = AIGM.fallbackDialogo({
-    personaggio: { nome: 'Nessa', battute: ['Non risalite.'] },
+    personaggio: { nome: 'Gnese', battute: ['Non risalite.'] },
     testoGiocatore: 'Andiamo?'
   });
   assert.equal(fb.sorgente, 'fallback');
@@ -95,14 +95,14 @@ test('il fallback del dialogo usa le battute del personaggio', () => {
 test('costruisciContesto include scena, party, PNG e memoria', () => {
   const c = AIGM.costruisciContesto({
     stato: { strato: 3, fase: 'scena', party: [{ nome: 'Kael', hp: 18, hpMax: 24 }], segni: ['ivo_amico'] },
-    scenaAncora: { titolo: 'La torre', testo: 'Maren disegna alla memoria.' },
-    personaggio: { nome: 'Maren la Cieca', voce: 'Parla piano', segreto: 'Ha toccato le campane' },
+    scenaAncora: { titolo: 'La torre', testo: 'Zanetta disegna alla memoria.' },
+    personaggio: { nome: 'Zanetta Spluga', voce: 'Parla piano', segreto: 'Ha toccato le campane' },
     memo: { scambi: [{ ruolo: 'Giocatore', testo: 'Avete toccato le campane?' }] }
   });
   assert.ok(c.includes('strato 3'));
   assert.ok(c.includes('Kael'));
   assert.ok(c.includes('La torre'));
-  assert.ok(c.includes('Maren la Cieca'));
+  assert.ok(c.includes('Zanetta Spluga'));
   assert.ok(c.includes('Ha toccato le campane'));
   assert.ok(c.includes('Avete toccato le campane'));
   assert.ok(c.includes('ivo_amico'));

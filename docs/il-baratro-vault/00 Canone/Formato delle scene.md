@@ -14,7 +14,7 @@ Varianti:                                  (facoltative, fino a 3)
 - Seconda versione del testo.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (piano, senza guardarvi): «Gloria. Che bello vedervi.»
+- [[Alvise Mezzaluce]] (piano, senza guardarvi): «Gloria. Che bello vedervi.»
 
 SCELTE
 1. Testo della scelta (max 8 parole) → c06_dopo

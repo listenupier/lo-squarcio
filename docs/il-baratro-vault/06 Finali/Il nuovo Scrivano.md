@@ -86,9 +86,9 @@ LOG
 
 ## Epilogo
 
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Gli date la penna una volta sola. Scrive «scusa» e non riesce a cancellarlo.
+- **[[Giobatta Cima]]** (se lo avete portato): Gli date la penna una volta sola. Scrive «scusa» e non riesce a cancellarlo.
 - **[[Tessa]]** (se liberata): Non tocca la penna. Cuce un guanto di pelle per chi la tiene, perché brucia.
-- **[[Orsola Fumo]]** (se vive): Vi manda una lista di nomi in ordine alfabetico. In fondo ha lasciato lo spazio per il suo.
+- **[[Adelasia Cassone]]** (se vive): Vi manda una lista di nomi in ordine alfabetico. In fondo ha lasciato lo spazio per il suo.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

@@ -4,13 +4,13 @@ tipo: fazione
 # Ordine della Corda
 
 ## Cosa vuole
-Che le corde reggano. È la corporazione di chi sa scendere e risalire: guide, cordai, soccorritori. Il suo compito è mantenere le corde maestre e portare su i vivi e i morti. Dopo il taglio di [[Bruno Tagliacorda]] ha un secondo compito, che non nomina: lavare l'onta di una corda recisa a freddo, il peggior crimine che l'Ordine conosca.
+Che le corde reggano. È la corporazione di chi sa scendere e risalire: guide, cordai, soccorritori. Il suo compito è mantenere le corde maestre e portare su i vivi e i morti. Dopo il taglio di [[Giobatta Cima]] ha un secondo compito, che non nomina: lavare l'onta di una corda recisa a freddo, il peggior crimine che l'Ordine conosca.
 
 ## Come agisce
 Con il mestiere. Controlla ogni corda in uso, vende il passaggio, tiene registro dei morti con un moschettone per ciascuno (appeso nelle taverne, sui tavoli di Cappio Basso). I Recuperatori sono la sua squadra più nota: scendono a riportare su ciò che resta, compresi i vivi che il Consiglio vuole indietro. Sono neutri finché qualcuno non paga.
 
 ## Chi la guida
-La Capocorda [[Personaggi minori#Ilda Brusca]]. Tra i Recuperatori, [[Personaggi minori#Tarcisio Maglia]]. Tra gli ex, Bruno ([[Bruno Tagliacorda]]) e la figlia [[Nessa Tagliacorda]], che l'Ordine non ha mai ammesso del tutto. Il Maestro cordaio [[Il Cordaio Impiccato|Gaspare Berrà]] ne era l'anima fino alla notte del taglio.
+La Capocorda [[Personaggi minori#Ilda Brusca]]. Tra i Recuperatori, [[Personaggi minori#Tarcisio Maglia]]. Tra gli ex, Giobatta ([[Giobatta Cima]]) e la figlia [[Gnese Cima]], che l'Ordine non ha mai ammesso del tutto. Il Maestro cordaio [[Il Cordaio Impiccato|Gaspare Berrà]] ne era l'anima fino alla notte del taglio.
 
 ## Dove sta
 Nella [[01 La Calata]]: la taverna Cappio Basso, la scala di servizio, le gru. Il suo filo scende fino alle [[06 Le Discenderie]] e, per chi ha il ladro dalla sua parte (`ladro_liberato`), fino al [[12 Il Baratro]].
@@ -26,7 +26,7 @@ Nella [[01 La Calata]]: la taverna Cappio Basso, la scala di servizio, le gru. I
 La condanna dei ladri di corda alla gabbia sul ponte, senz'acqua. Il disprezzo per i figli dei tagliacorde. Il rispetto che diventa omertà, quando un caduto è un compagno e il suo nome è sconveniente.
 
 ## Rapporto con le altre fazioni
-- [[Consiglio di Orlo]]: padrone, e capro espiatorio nel caso dei sette cordai impiccati.
+- [[Reggimento di Orlo]]: padrone, e capro espiatorio nel caso dei sette cordai impiccati.
 - [[Santa Gola]]: tollerata, temuta. L'Ordine non entra nelle sue funzioni.
 - [[Mondatori]]: li evita.
 - [[Brulli]]: li uccide a vista.

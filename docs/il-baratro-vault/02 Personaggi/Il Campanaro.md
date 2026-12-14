@@ -22,7 +22,7 @@ Il suo compito lo lega agli stessi morti che lo costringono. Ogni nome confermat
 - **C09.** Le sue campane suonano da sole nella piazza di bronzo. Non lo vedete, ma sentite quando è in ritardo.
 - **C10.** Nella sala del battaglio vi dice la verità, per frammenti, perché non ha altro modo di parlare: con i vecchi Coristi di cristallo, con il libro dei conti. Prova della lumite: `lumite_rivelata`. Poi vi mette davanti alla leva d'osso, alle corde nuove e alle forbici da cordaio.
 - **Rami.** Se zittite le campane: `campane_zitte`. Se le riparate: `campane_riparate`. Se gli chiedete di scegliere, sceglie lui. Vedi [[Registro dei segni]]. Le campane zitte e quelle riparate pesano diversamente nel [[C12 Il Coro|C12]], nel [[C13 La Sordina|C13]] e nei finali.
-- **Se gli chiedete di scegliere.** Decide di zittire tutte le campane tranne una: la più piccola, quella che Maren toccò. Dopo, non parla più.
+- **Se gli chiedete di scegliere.** Decide di zittire tutte le campane tranne una: la più piccola, quella che Zanetta toccò. Dopo, non parla più.
 
 ## Voce
 Registro metallico, ritmato. Parla per frasi che sembrano conteggi. Ripete l'ultima parola dell'interlocutore come per confermarla. Non ha tono, ma ha pause.

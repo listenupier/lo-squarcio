@@ -7,7 +7,7 @@ Questo vault è il **database della sceneggiatura** di *Il Baratro*. Si apre con
 
 ## La regola d'oro: ogni fatto vive in una nota sola
 
-- Chi è un personaggio, come parla, cosa vuole: solo nella sua nota nella cartella `02 Personaggi`. I capitoli lo richiamano con `[[Nessa Tagliacorda]]`, non lo ridescrivono.
+- Chi è un personaggio, come parla, cosa vuole: solo nella sua nota nella cartella `02 Personaggi`. I capitoli lo richiamano con `[[Gnese Cima]]`, non lo ridescrivono.
 - Cos'è uno strato: solo nella sua nota in `01 Strati`.
 - Le regole del mondo e le decisioni di fondo: solo nel [[Canone]].
 - Ogni segno (la bandierina che una scelta lascia): solo nel [[Registro dei segni]].

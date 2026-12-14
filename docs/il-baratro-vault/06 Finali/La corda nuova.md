@@ -86,10 +86,10 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Riconosce nella corda i nodi dei cordai della Calata e non dice niente. Paga al ladro una cena, senza un grazie.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Ha chiesto al ladro di che colore sia la corda. Lui ha mentito, e lei lo ha capito.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Dice al ladro che è il vero eroe della storia. Il ladro lo ricorda, e glielo fa pagare.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Chiede scusa al ladro per averlo fatto rubare tanto. Il ladro dice che ha rubato per scelta.
+- **[[Gnese Cima]]** (se è lei la traditrice): Riconosce nella corda i nodi dei cordai della Calata e non dice niente. Paga al ladro una cena, senza un grazie.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Ha chiesto al ladro di che colore sia la corda. Lui ha mentito, e lei lo ha capito.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Dice al ladro che è il vero eroe della storia. Il ladro lo ricorda, e glielo fa pagare.
+- **[[Giobatta Cima]]** (se lo avete portato): Chiede scusa al ladro per averlo fatto rubare tanto. Il ladro dice che ha rubato per scelta.
 - **[[Tessa]]** (se liberata): Cuce una tasca interna al mantello del ladro. Lui ha chiesto perché, e lei ha risposto: «Per i fili.»
 - **[[Il ladro di corde]]**: Non torna a Orlo. Ha una corda da rimettere in ordine, dice, e un debito da non dire.
 

@@ -6,7 +6,7 @@ strato: "[[07 La Sordina]]"
 movimento: III
 atto: VII
 versioni: [A, B, C]
-personaggi: [Il Mastro del Silenzio, Il Coro, Bruno Tagliacorda]
+personaggi: [Il Mastro del Silenzio, Il Coro, Giobatta Cima]
 segni_creati: [c13_alfabeto_mani, c13_voce_venduta, c13_sottrazione]
 segni_letti: [campane_zitte, campane_riparate, coro_ascoltato, c12_sonno, c12_coro_libero, c12_signora, c12_cuore, nome_aperto, bruno_salvo]
 stato: bozza
@@ -68,7 +68,7 @@ SCELTE
    Riuscita: il canto vi ha seguiti giù per la scala e qui si rompe a pezzi. Ogni bocca ne tiene un pezzo. Effetti: eco +1, xp 30
 3. Contate la polvere che sale dietro di voi → c13_vibrazione
    Requisito: ?segno: c12_signora
-   Riuscita: le guardie di Orsola scendono in ordine, a un'ora di scala. Non le sentite: contate la polvere. Effetti: xp 30
+   Riuscita: le guardie di Adelasia scendono in ordine, a un'ora di scala. Non le sentite: contate la polvere. Effetti: xp 30
 4. Seguite il battito nello sterno → c13_vibrazione
    Requisito: ?segno: c12_cuore
    Riuscita: chi porta la cicatrice verde sente il Coro battere a tempo sbagliato rispetto al proprio. Effetti: eco +1, xp 30
@@ -155,9 +155,9 @@ SCELTE
    Effetti: eco -1, xp 30
 2. Vegliate a turni, con la mano alzata → c13_cucitura
    Effetti: vita +4
-3. Lasciate dormire Bruno, per una volta senza le sue voci → c13_cucitura
+3. Lasciate dormire Giobatta, per una volta senza le sue voci → c13_cucitura
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno chiude gli occhi. Le ventidue voci nel braccio si fermano con lui, come tutte le cose in questo strato. Dorme otto ore. Effetti: xp 40, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta chiude gli occhi. Le ventidue voci nel braccio si fermano con lui, come tutte le cose in questo strato. Dorme otto ore. Effetti: xp 40, rapporto: Giobatta Cima +1
 
 AMBIENTE
 - Qualcuno ha disposto sei sassi in cerchio attorno al fuoco: sei posti, uno per ogni lingua tagliata che ha mangiato qui.
@@ -166,8 +166,8 @@ REGIA
 - Fate una pausa di dieci secondi senza dire niente, poi riprendete. Chi vuole dire una cosa la dica con le mani.
 
 LOG
-- Scoperto: nel silenzio le voci di Bruno tacciono; è l'unico posto dove può dormire.
-- Personaggi: [[Bruno Tagliacorda]] (se salvo), [[Personaggi minori#Fiato]].
+- Scoperto: nel silenzio le voci di Giobatta tacciono; è l'unico posto dove può dormire.
+- Personaggi: [[Giobatta Cima]] (se salvo), [[Personaggi minori#Fiato]].
 - Segni: ?bruno_salvo.
 - Aperto: la fila dei Sordinati in ginocchio.
 
@@ -292,7 +292,7 @@ LOG
 1. Apertura: invece di una scala di vetro, un corridoio rivestito di cuoio chiodato; chi parla vede la sua voce muoversi come fumo.
 2. Raccordo: le bocche sono incise in rilievo; ogni segno (`c12_*`, `coro_ascoltato`, `campane_*`) si legge in una bocca diversa.
 3. Chiave 1: la sala non ha mani incise ma una parete di dita mozze in fila; Fiato fa da maestra. Prova di squadra MEN per imparare l'alfabeto (`c13_alfabeto_mani`).
-4. Intimità: il fuoco si accende su una campana capovolta; Bruno (se salvo) dorme.
+4. Intimità: il fuoco si accende su una campana capovolta; Giobatta (se salvo) dorme.
 5. Chiave 2: la fila dei Sordinati attende davanti a una campana sorda; il Mastro li batte con un battaglio ricoperto di feltro.
 6. Boss: il Mastro con la lama di vetro; un compagno smette di respirare. Stessa scelta: affrontare, dare la voce (`c13_voce_venduta`), parlare a gesti (`c13_sottrazione`).
 7. Dopo: le lingue sono dentro vasi di sale; leggere i nomi dà `c13_sottrazione`.

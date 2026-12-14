@@ -1,14 +1,14 @@
 ---
 tipo: personaggio
-ruolo: Compagna di viaggio; figlia di Bruno; candidata al tradimento della Notte della Bocca
+ruolo: Compagna di viaggio; figlia di Giobatta; candidata al tradimento della Notte della Bocca
 fazione: "[[Ordine della Corda]]"
 prima_apparizione: c02
 destini: [massacrata_nella_Notte_della_Bocca, traditrice_risparmiata, traditrice_uccisa]
 ---
-# Nessa Tagliacorda
+# Gnese Cima
 
 ## Chi è
-Ventiquattro anni, cordaia della Calata e medica da campo. Ha le mani rosse di nodi e il cognome di un insulto: «Tagliacorda» era il soprannome di suo padre [[Bruno Tagliacorda]], la guida che dieci anni fa tagliò la corda maestra con undici persone appese sotto. Il nome è rimasto alla famiglia. Lei lo porta intero, perché cambiarlo vorrebbe dire dargli ragione.
+Ventiquattro anni, cordaia della Calata e medica da campo. Ha le mani rosse di nodi e il cognome di un insulto: «Tagliacorda» era il soprannome di suo padre [[Giobatta Cima]], la guida che dieci anni fa tagliò la corda maestra con undici persone appese sotto. Il nome è rimasto alla famiglia. Lei lo porta intero, perché cambiarlo vorrebbe dire dargli ragione.
 
 L'[[Ordine della Corda]] la tollera per l'abilità e non le ha mai dato il grado. Conta: nodi, passi, gradini, stelle che non ci sono. Quando smette di contare è il momento di preoccuparsi.
 
@@ -16,18 +16,18 @@ L'[[Ordine della Corda]] la tollera per l'abilità e non le ha mai dato il grado
 Trovare suo padre e farsi dire dalla sua bocca perché ha tagliato. Che sia vivo o morto, per lei, viene dopo. Non cerca il perdono per lui: cerca la frase esatta che ha detto in cima alla corda, perché la voce del [[Il Cordaio Impiccato|Cordaio Impiccato]] la ripete senza spiegarla.
 
 ## Conflitto interno
-Tiene insieme due cose che non stanno insieme: ha passato dieci anni a odiare un vigliacco e ha sempre saputo che Bruno non era un vigliacco. Se scopre che aveva ragione di tagliare, perde l'odio. Se scopre che non l'aveva, perde il padre. Per questo rinvia ogni domanda diretta e fa i conti con le mani.
+Tiene insieme due cose che non stanno insieme: ha passato dieci anni a odiare un vigliacco e ha sempre saputo che Giobatta non era un vigliacco. Se scopre che aveva ragione di tagliare, perde l'odio. Se scopre che non l'aveva, perde il padre. Per questo rinvia ogni domanda diretta e fa i conti con le mani.
 
 ## Arco
 - **C02.** Chiede di scendere con voi. Dopo il Cordaio non dice niente per un'ora, poi spiega come si fa il settimo nodo.
 - **C03–C05.** Impara a fidarsi a metà. Parla del padre solo se glielo si chiede di sera, accanto a un fuoco, e mai due volte. Il segno `cordaio_frammento` o `cordaio_bruciato` (vedi [[Registro dei segni]]) cambia come lo guarda dopo il C02.
 - **C06.** La [[La Notte della Bocca|Notte della Bocca]]. Se il sorteggio `traditore` non è lei, muore con gli altri compagni non giocanti, tra i primi, mentre cerca di tenere ferme le corde. Se è lei, sopravvive e scende col culto.
-- **C09.** Se è viva e traditrice, non è presente: Bruno la chiama dal pozzo e nessuno risponde. Se è morta, Bruno chiede di lei e il `bruno_salvo` o il `bruno_abbandonato` decide che cosa gli dite. Sono i segni che pesano di più sulla sua assenza.
+- **C09.** Se è viva e traditrice, non è presente: Giobatta la chiama dal pozzo e nessuno risponde. Se è morta, Giobatta chiede di lei e il `bruno_salvo` o il `bruno_abbandonato` decide che cosa gli dite. Sono i segni che pesano di più sulla sua assenza.
 - **C17.** Solo se traditrice: ritorna, più forte, e porta la Santa Gola fin dentro il Kaiadas. Qui scegliete `traditore_risparmiato` o `traditore_ucciso`, e la scelta si legge nel [[C18 Il Baratro]].
 - **Rami.** Massacrata nella Notte della Bocca (due sorteggi su tre) · traditrice risparmiata · traditrice uccisa.
 
 ## Voce
-Registro basso, dialettale di porto, frasi corte. Dà ordini come se chiedesse il sale. Usa «mio padre» e «Bruno», mai altro. Conta ad alta voce quando ha qualcosa da non dire.
+Registro basso, dialettale di porto, frasi corte. Dà ordini come se chiedesse il sale. Usa «mio padre» e «Giobatta», mai altro. Conta ad alta voce quando ha qualcosa da non dire.
 
 - «Vengo con voi. So le corde, so medicare. Non è una richiesta.»
 - «Mio padre sapeva scrivere. Non cucire.»
@@ -39,10 +39,10 @@ Registro basso, dialettale di porto, frasi corte. Dà ordini come se chiedesse i
 Bassa, spalle da portuale, capelli neri legati con una cordicella di canapa, cicatrici di corda su entrambi i palmi. Porta una giacca che era di un uomo più grande e tiene sempre le maniche rimboccate fino al gomito.
 
 ## Se è il traditore
-**Motivo.** Quando Bruno sparì, la [[Santa Gola]] fu l'unica a bussare alla sua porta. Un mondatore le disse che il dio aveva «preso suo padre in prestito» e che con i nomi giusti l'avrebbe restituito intero, insieme agli undici della corda. Lei ha creduto a una cosa sola: che Bruno si potesse riavere vivo e interrogare. Ai nomi della compagnia non pensa come a persone: li conta come nodi di una corda che serve per salire.
+**Motivo.** Quando Giobatta sparì, la [[Santa Gola]] fu l'unica a bussare alla sua porta. Un mondatore le disse che il dio aveva «preso suo padre in prestito» e che con i nomi giusti l'avrebbe restituito intero, insieme agli undici della corda. Lei ha creduto a una cosa sola: che Giobatta si potesse riavere vivo e interrogare. Ai nomi della compagnia non pensa come a persone: li conta come nodi di una corda che serve per salire.
 
 **Indizi da seminare (cap. 1–5):**
-- **C01.** Nessa è presente al Consiglio (c01_consiglio) e al nodo (c01_nodo): tiene una mano in tasca, e dalla tasca si sente un suono di vetro. Se `scheggia` è `culto`, la scheggia è passata per le sue mani.
+- **C01.** Gnese è presente al Consiglio (c01_consiglio) e al nodo (c01_nodo): tiene una mano in tasca, e dalla tasca si sente un suono di vetro. Se `scheggia` è `culto`, la scheggia è passata per le sue mani.
 - **C02.** Non si spaventa dei Mondatori e ne conosce il gesto di saluto. Quando le chiedete dove ha imparato, racconta una bugia più lunga del necessario.
 - **C03–C04.** Chiama «il Cordaio» per nome di battesimo. Chiede ai compagni di dirle ad alta voce come si chiamano, «per l'ordine di marcia».
 - **C05.** La sera sparisce per un'ora. Torna con le mani lavate. Nessuno, nel coro vuoto, la nomina: le tuniche cantano il nome di tutti salvo il suo.

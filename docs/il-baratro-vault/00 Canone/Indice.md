@@ -20,9 +20,9 @@ Database della sceneggiatura. Come si usa: [[Come funziona questo vault]].
 
 ## Il mondo
 - Strati: [[01 La Calata]] · [[02 Il Fondaco]] · [[03 I Broli]] · [[04 Il Caìgo]] · [[05 Lo Stormo]] · [[06 Le Discenderie]] · [[07 La Sordina]] · [[08 Il Ribasso]] · [[09 L'Ergastolo]] · [[10 La Matricola]] · [[11 Il Kaiadas]] · [[12 Il Baratro]]
-- Personaggi principali: [[Nessa Tagliacorda]] · [[Bruno Tagliacorda]] · [[Orsola Fumo]] · [[Maren la Cieca]] · [[Ivo Mezzaluce]] · [[Il Campanaro]] · [[Il Coro]] · [[L'Appello]]
-- Il culto: [[Santa Gola]] · [[Diacono Cerafredda]] · [[Badessa Livia del Sale]] · [[Vescovo Gaudenzio]]
-- Fazioni: [[Consiglio di Orlo]] · [[Santa Gola]] · [[Mondatori]] · [[Brulli]] · [[Cordata Grigia]] · [[Primo Popolo]] · [[Ordine della Corda]]
+- Personaggi principali: [[Gnese Cima]] · [[Giobatta Cima]] · [[Adelasia Cassone]] · [[Zanetta Spluga]] · [[Alvise Mezzaluce]] · [[Il Campanaro]] · [[Il Coro]] · [[L'Appello]]
+- Il culto: [[Santa Gola]] · [[Diacono Cerafredda]] · [[Madre Bonadonna del Sale]] · [[Vescovo Gaudenzio]]
+- Fazioni: [[Reggimento di Orlo]] · [[Santa Gola]] · [[Mondatori]] · [[Brulli]] · [[Cordata Grigia]] · [[Primo Popolo]] · [[Ordine della Corda]]
 - Personaggi minori: [[Personaggi minori]]
 
 ## Esiti

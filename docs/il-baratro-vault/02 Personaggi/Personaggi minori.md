@@ -23,7 +23,7 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Voce:** Cadenzato, da lettura. «Per la colpa di cui è stato letto, sia detto, sia finito.»
 - **Destini:** (1) Legge i vostri nomi nel [[C01 La corda tagliata]]. (2) Con `lumite_rivelata` smette di leggere: Orlo resta senza voce e il Consiglio ne cerca un'altra. (3) Con `traditore_ucciso` o `traditore_risparmiato` letto in piazza, è il primo a dire il nome vero, e ne perde la voce.
 
-## Pino Carrucola
+## Menico Carrucola
 - **Strato:** [[01 La Calata]]
 - **Chi è:** Un ragazzo di quindici anni delle baracche appese alle carrucole. Vende il passaggio per due monete di lumite e conosce ogni appiglio della scala.
 - **Voce:** Svelto, in rima forzata. «Due monete, un gradino, una favola.»
@@ -49,7 +49,7 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 
 ## Ilda Brusca
 - **Strato:** [[01 La Calata]]
-- **Chi è:** Capocorda dell'[[Ordine della Corda]], sessant'anni, mani deformate dai nodi. Non ha mai perdonato il taglio di Bruno e non lo dà a vedere.
+- **Chi è:** Capocorda dell'[[Ordine della Corda]], sessant'anni, mani deformate dai nodi. Non ha mai perdonato il taglio di Giobatta e non lo dà a vedere.
 - **Voce:** Scarna, di mestiere. «Una corda tagliata non si discute. Si denuncia.»
 - **Destini:** (1) Con `ladro_liberato`, manda i Recuperatori dietro di voi. (2) Con `moschettone_preso`, esige il moschettone indietro: è proprietà dell'Ordine. (3) Se la compagnia cade, ordina il recupero e decide chi lasciare (`disfatta_1`).
 
@@ -75,7 +75,7 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Strato:** [[02 Il Fondaco]]
 - **Chi è:** Dragomanno, interprete a ore: parla le lingue dei sordinati, dei caighi, dei gettati. Gira il Fondaco con una cartella di appunti e un cappello nuovo.
 - **Voce:** Svelto, sempre due lingue insieme. «Traduco tutto. Anche quello che non volete sentire.»
-- **Destini:** (1) Se lo assoldate, nel [[C17 Il Kaiadas]] vi traduce i gettati, e dice di no a una parola. (2) Se cade con voi (`disfatta_2`), lo prendono i Brulli per venderlo. (3) Se lo lasciate, finisce al servizio del Consiglio come interprete delle lettere di Orsola.
+- **Destini:** (1) Se lo assoldate, nel [[C17 Il Kaiadas]] vi traduce i gettati, e dice di no a una parola. (2) Se cade con voi (`disfatta_2`), lo prendono i Brulli per venderlo. (3) Se lo lasciate, finisce al servizio del Consiglio come interprete delle lettere di Adelasia.
 
 ## Ugo Filo
 - **Strato:** [[02 Il Fondaco]]
@@ -83,23 +83,23 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 - **Voce:** Sottovoce, a scatti. «Non è colpa mia. Mi hanno detto di cucire.»
 - **Destini:** (1) Con `tessa_liberata`, la aiuta a camminare e sparisce con lei. (2) Con `tessa_finita`, si uccide con lo stesso ago. (3) Se lo risparmiate, vende al Fondaco la storia della vostra visita.
 
-## Perpetua Bigio
+## Bastiana Bigio
 - **Strato:** [[02 Il Fondaco]]
 - **Chi è:** Grigia della [[Cordata Grigia]], cinquant'anni. Ha fatto da madre a metà della cordata e da carceriere all'altra metà, senza distinguere.
 - **Voce:** Materna, rigida. «Il capitano ha detto una cosa. Il debito un'altra.»
-- **Destini:** (1) Resta intrappolata dalla Madre nel [[C06 La Madre delle Radici]]; liberata, vi segue. (2) Se tagliate la sua radice per prima (`c06_perpetua_per_prima`) e Ivo è il traditore, nella Notte della Bocca grida contro il suo capitano e una lama la fa tacere: muore con i Grigi, come tutti i compagni presenti. (3) Se lasciata nel nido, diventa un innesto.
+- **Destini:** (1) Resta intrappolata dalla Madre nel [[C06 La Madre delle Radici]]; liberata, vi segue. (2) Se tagliate la sua radice per prima (`c06_perpetua_per_prima`) e Alvise è il traditore, nella Notte della Bocca grida contro il suo capitano e una lama la fa tacere: muore con i Grigi, come tutti i compagni presenti. (3) Se lasciata nel nido, diventa un innesto.
 
 ## Duilio il Mulo
 - **Strato:** [[02 Il Fondaco]]
 - **Chi è:** Grigio colossale che porta il carico di tutti. Parla poco e ricorda ogni cosa che è stata detta in sua presenza.
 - **Voce:** Lento, monosillabi. «Porto io.»
-- **Destini:** (1) Se tagliate prima la radice di Perpetua (`c06_perpetua_per_prima`), muore nel nido della Madre, sotto il peso di un altro. (2) Se tagliate la sua radice per prima (`c06_duilio_per_primo`), esce dal nido a fatica e cammina con voi fino alla notte della Bocca, dove muore nella Notte della Bocca con un braccio ancora teso a portare. (3) Con la gamba spezzata in C03 (`c03_duilio_spezzato`), zoppica ma porta il carico: «Porto io» è l'ultima cosa che dice a un vivo.
+- **Destini:** (1) Se tagliate prima la radice di Bastiana (`c06_perpetua_per_prima`), muore nel nido della Madre, sotto il peso di un altro. (2) Se tagliate la sua radice per prima (`c06_duilio_per_primo`), esce dal nido a fatica e cammina con voi fino alla notte della Bocca, dove muore nella Notte della Bocca con un braccio ancora teso a portare. (3) Con la gamba spezzata in C03 (`c03_duilio_spezzato`), zoppica ma porta il carico: «Porto io» è l'ultima cosa che dice a un vivo.
 
 ## Tullio Spago
 - **Strato:** [[04 Il Caìgo]]
 - **Chi è:** Il Grigio morto steso sulla zattera, con le dita di lumite fino al gomito. Aveva in tasca il pacchetto di lettere con il sigillo della Mano Cinerea.
 - **Voce:** Sulla carta, calligrafia piccola. «Capitano, qui il debito si paga con la schiena.»
-- **Destini:** (1) Se prendete le lettere, le istruzioni di [[Orsola Fumo]] vi arrivano prima del suo patto. (2) Se spezzate le dita, la lumite vi canta il suo nome e l'Eco sale. (3) Se riconoscete la scrittura, Orsola saprà che sapete.
+- **Destini:** (1) Se prendete le lettere, le istruzioni di [[Adelasia Cassone]] vi arrivano prima del suo patto. (2) Se spezzate le dita, la lumite vi canta il suo nome e l'Eco sale. (3) Se riconoscete la scrittura, Adelasia saprà che sapete.
 
 ## Casimiro Due Bocche
 - **Strato:** [[04 Il Caìgo]]
@@ -133,9 +133,9 @@ Ogni sezione è un personaggio. I capitoli lo richiamano con `[[Personaggi minor
 
 ## Venanzio Sughero
 - **Strato:** [[04 Il Caìgo]]
-- **Chi è:** La guardia di Orsola che vi segue con la branchia sulla guancia gonfia e rossa. Ha ordini di uccidervi e un tappo di sughero in mano.
+- **Chi è:** La guardia di Adelasia che vi segue con la branchia sulla guancia gonfia e rossa. Ha ordini di uccidervi e un tappo di sughero in mano.
 - **Voce:** Rauco, ansimante. «Ordini. Dovrei uccidervi. Aiutatemi.»
-- **Destini:** (1) Se gli date la fiala d'aria, nel [[C11 Ciò che chiama]] si mette tra Orsola e voi. (2) Se lo lasciate soffocare, muore guardandovi. (3) Se gli strappate la branchia, vive muto e vi segue come una pena.
+- **Destini:** (1) Se gli date la fiala d'aria, nel [[C11 Ciò che chiama]] si mette tra Adelasia e voi. (2) Se lo lasciate soffocare, muore guardandovi. (3) Se gli strappate la branchia, vive muto e vi segue come una pena.
 
 ## Cristoforo Batacchio
 - **Strato:** [[05 Lo Stormo]]

@@ -6,14 +6,14 @@ strato: "[[01 La Calata]]"
 movimento: I
 atto: I
 versioni: [A, B, C]
-personaggi: [Nessa Tagliacorda, Orsola Fumo, Diacono Cerafredda, Badessa Livia del Sale, Vescovo Gaudenzio]
+personaggi: [Gnese Cima, Adelasia Cassone, Diacono Cerafredda, Madre Bonadonna del Sale, Vescovo Gaudenzio]
 segni_creati: [moschettone_preso, c01_ghita_salva, c01_ragazzo_salvo, c01_fila_intera, c01_fila_muta, c01_te_bevuto, c01_corda_detta, c01_corda_taciuta]
 segni_letti: [moschettone_preso]
 stato: bozza
 ---
 # C01 La corda tagliata
 
-**Sinossi.** Sul tavolato del Taglio, tra una folla che mangia noci e un culto che canta, una scheggia di lumite con i vostri nomi ferma la leva. Prima di risalire dal [[Consiglio di Orlo]] scendete a guardare la corda maestra: qualcuno l'ha recisa, e vi ha lasciato il moschettone. Chi ha pagato il vostro posto sul tavolato non lo scoprite subito.
+**Sinossi.** Sul tavolato del Taglio, tra una folla che mangia noci e un culto che canta, una scheggia di lumite con i vostri nomi ferma la leva. Prima di risalire dal [[Reggimento di Orlo]] scendete a guardare la corda maestra: qualcuno l'ha recisa, e vi ha lasciato il moschettone. Chi ha pagato il vostro posto sul tavolato non lo scoprite subito.
 
 ## Struttura
 - **APERTURA**: c01_taglio
@@ -26,8 +26,8 @@ Scene di raccordo e di bivio: c01_culto_cerafredda, c01_culto_livia, c01_culto_g
 
 ## Collegamenti
 - Viene da: niente. È l'inizio della campagna.
-- Porta a: `moschettone_preso` pesa nel Kaiadas e davanti all'[[L'Appello]] (C18); i segni `c01_*` pesano subito, in [[C02 Il Cordaio Impiccato]] (Cappio Basso e Nessa); `c01_te_bevuto` viene letto in [[C03 Gravità storta]] (Maren).
-- Colpe ([[Canone]] §7): emergono nella lettura del banditore (c01_taglio), nel nome piccolo accanto ai vostri sulla scheggia (c01_scheggia) e nelle parole di Orsola (c01_te), senza mai nominare un personaggio giocante.
+- Porta a: `moschettone_preso` pesa nel Kaiadas e davanti all'[[L'Appello]] (C18); i segni `c01_*` pesano subito, in [[C02 Il Cordaio Impiccato]] (Cappio Basso e Gnese); `c01_te_bevuto` viene letto in [[C03 Gravità storta]] (Zanetta).
+- Colpe ([[Canone]] §7): emergono nella lettura del banditore (c01_taglio), nel nome piccolo accanto ai vostri sulla scheggia (c01_scheggia) e nelle parole di Adelasia (c01_te), senza mai nominare un personaggio giocante.
 
 ## Versione A (completa)
 
@@ -113,16 +113,16 @@ Condizione: ?sorteggio: capo_culto=livia
 Testo: Una donna tarchiata, in un saio chiaro macchiato di sale, sale sul tavolato con un secchio. Le mani sono screpolate. A ogni battito di ciglia dagli occhi le cade una polvere bianca. Prende il sale a manciate e lo strofina sulle labbra dei condannati, piano, come si lava un bambino. I [[Mondatori]] cantano a bocca chiusa: tre battute lente e una breve. Il sale brucia nei tagli.
 
 DIALOGO
-- [[Badessa Livia del Sale]] (a bassa voce, strofinando): «Il sale lava, figli. Il fuoco asciuga. Vi siete lavati?»
-- [[Badessa Livia del Sale]] (a Nino, non a voi): «Che il sale ti sia lieve, figlio. Che non ti si sciolga in bocca troppo presto.»
+- [[Madre Bonadonna del Sale]] (a bassa voce, strofinando): «Il sale lava, figli. Il fuoco asciuga. Vi siete lavati?»
+- [[Madre Bonadonna del Sale]] (a Nino, non a voi): «Che il sale ti sia lieve, figlio. Che non ti si sciolga in bocca troppo presto.»
 
 SCELTE
 1. Lasciate che vi tocchi → c01_scheggia
    Riuscita: Le dita sono ruvide e calde. Il sale vi entra nei tagli e tra i denti. «Brava gente.» Vi infila in tasca un sacchetto di sale. Effetti: vita -1, xp 10
 2. Voltate la faccia → c01_scheggia
-   Riuscita: Un Mondatore vi gira il mento con due dita. Livia sorride, ancora paziente: il sale lo riceverete lo stesso. Effetti: vita -2
+   Riuscita: Un Mondatore vi gira il mento con due dita. Bonadonna sorride, ancora paziente: il sale lo riceverete lo stesso. Effetti: vita -2
 3. Mordetele la mano → c01_scheggia
-   Riuscita: Le prendete un dito fino all'osso. Livia non grida: guarda la mano, poi voi. «Questo lo segno, figlio.» Il Mondatore vi rompe due denti con il manico. Effetti: vita -3, xp 10
+   Riuscita: Le prendete un dito fino all'osso. Bonadonna non grida: guarda la mano, poi voi. «Questo lo segno, figlio.» Il Mondatore vi rompe due denti con il manico. Effetti: vita -3, xp 10
 4. Dite che il sale lo conoscete → c01_scheggia
    Requisito: razza camalli
    Riuscita: «Lo so, figlio. Quelli dei moli sono gli unici a non piangere sopra.» Vi lascia più sale di tutti. Effetti: xp 15
@@ -131,11 +131,11 @@ AMBIENTE
 - I Mondatori si portano due dita alle labbra a ogni battuta lenta, tutti insieme, senza guardarsi.
 
 REGIA
-- Sibilo del sale nel secchio. La voce di Livia non sale mai sopra il sussurro, e non dà ordini: augura. Alternativa di c01_culto_cerafredda e c01_culto_gaudenzio: porta a c01_scheggia.
+- Sibilo del sale nel secchio. La voce di Bonadonna non sale mai sopra il sussurro, e non dà ordini: augura. Alternativa di c01_culto_cerafredda e c01_culto_gaudenzio: porta a c01_scheggia.
 
 LOG
-- Scoperto: il capo del culto al Taglio è Livia: sale sulle labbra dei condannati, sacchetti di sale ai graziati.
-- Personaggi: Badessa Livia del Sale, Mondatori.
+- Scoperto: il capo del culto al Taglio è Bonadonna: sale sulle labbra dei condannati, sacchetti di sale ai graziati.
+- Personaggi: Madre Bonadonna del Sale, Mondatori.
 - Segni: nessuno.
 - Aperto: perché il sale deve conservare il nome.
 
@@ -176,7 +176,7 @@ LOG
 
 ### SCENA c01_scheggia — La scheggia
 Immagine: lumite
-Testo: Un cavaliere del [[Consiglio di Orlo]] sfonda la folla con un panno di velluto tra le mani. Sul velluto c'è una scheggia di lumite lunga come un dito. Dentro, incisi a freddo, leggete i vostri nomi, uno sotto l'altro. Accanto a ciascuno, più piccolo, un altro nome. Il boia toglie la mano dalla leva. Nella folla qualcuno smette di masticare.
+Testo: Un cavaliere del [[Reggimento di Orlo]] sfonda la folla con un panno di velluto tra le mani. Sul velluto c'è una scheggia di lumite lunga come un dito. Dentro, incisi a freddo, leggete i vostri nomi, uno sotto l'altro. Accanto a ciascuno, più piccolo, un altro nome. Il boia toglie la mano dalla leva. Nella folla qualcuno smette di masticare.
 
 DIALOGO
 - Il cavaliere (affannato, a voi, non al boia): «Questi nomi. Sciogliete quelli che leggo. Il Consiglio li vuole interi.»
@@ -387,94 +387,94 @@ Varianti:
 - Alla stazione delle carrucole una ragazza in divisa dell'[[Ordine della Corda]] pesa un cavo sul palmo, poi lo srotola e lo conta, nodo dopo nodo. «Uno, due, tre.» Si ferma al sesto. Ha la voce piatta di chi la tiene ferma con le mani. Quando vi sente arrivare porta la destra in tasca, e non per il freddo.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (senza voltarsi): «Questa corda l'ha annodata mio padre. Il settimo nodo non c'è.»
-- [[Nessa Tagliacorda]] (contando di nuovo, più piano): «Sette, otto. Li ho contati tutti i giorni, da quando è sceso.»
+- [[Gnese Cima]] (senza voltarsi): «Questa corda l'ha annodata mio padre. Il settimo nodo non c'è.»
+- [[Gnese Cima]] (contando di nuovo, più piano): «Sette, otto. Li ho contati tutti i giorni, da quando è sceso.»
 
 SCELTE
 1. Chiedetele chi è suo padre → c01_te
-   Riuscita: «Bruno. Bruno Tagliacorda. Dieci anni fa. Tagliò la corda con undici persone appese sotto.» Le trema il labbro, solo quello. Effetti: xp 10, rapporto: Nessa Tagliacorda +1
+   Riuscita: «Giobatta. Giobatta Cima. Dieci anni fa. Tagliò la corda con undici persone appese sotto.» Le trema il labbro, solo quello. Effetti: xp 10, rapporto: Gnese Cima +1
 2. Ditele di non toccare nulla → c01_te
-   Riuscita: «Contare non è toccare.» Riprende: «Sette, otto.» Non vi guarda più. Effetti: rapporto: Nessa Tagliacorda -1
+   Riuscita: «Contare non è toccare.» Riprende: «Sette, otto.» Non vi guarda più. Effetti: rapporto: Gnese Cima -1
 3. Mostratele il nodo dell'Ordine → c01_te
    Requisito: classe cordaio
-   Riuscita: Lei risponde con il nodo di recupero. Parlate la stessa lingua di cavo, e nessuno dei due lo dice. Effetti: xp 15, rapporto: Nessa Tagliacorda +1
+   Riuscita: Lei risponde con il nodo di recupero. Parlate la stessa lingua di cavo, e nessuno dei due lo dice. Effetti: xp 15, rapporto: Gnese Cima +1
 4. Lasciatele tenere il moschettone → c01_te
    Requisito: ?segno: moschettone_preso
-   Riuscita: Lo prende con due dita, come si prende una cosa che morde. Lo stringe finché la mano non diventa bianca. Poi ve lo rende, senza una parola. Effetti: rapporto: Nessa Tagliacorda +1
+   Riuscita: Lo prende con due dita, come si prende una cosa che morde. Lo stringe finché la mano non diventa bianca. Poi ve lo rende, senza una parola. Effetti: rapporto: Gnese Cima +1
 5. Chiedetele cosa tiene in tasca → c01_te
    Prova: MEN 12
    Riuscita: «Il cavo di scorta» dice. Ma un cavo non tintinna contro una fibbia, e dalla tasca viene un suono sottile, di vetro. Effetti: xp 15
-   Fallimento: «Fatti i fatti tuoi.» Si volta dall'altra parte. Effetti: rapporto: Nessa Tagliacorda -1
+   Fallimento: «Fatti i fatti tuoi.» Si volta dall'altra parte. Effetti: rapporto: Gnese Cima -1
 
 AMBIENTE
 - Sul cavo, sopra il sesto nodo, c'è un segno di coltello: un taglio piccolo, fatto da chi voleva solo ricordare dove.
 
 REGIA
-- Il rumore dei nodi che scorrono tra le dita. Silenzio, quando Nessa si ferma.
+- Il rumore dei nodi che scorrono tra le dita. Silenzio, quando Gnese si ferma.
 
 LOG
-- Scoperto: la ragazza dell'Ordine è figlia di Bruno Tagliacorda, la guida che tagliò la corda con undici persone appese sotto. Nasconde qualcosa che tintinna.
-- Personaggi: Nessa Tagliacorda.
-- Segni: ?moschettone_preso (Nessa lo tiene in mano un momento).
+- Scoperto: la ragazza dell'Ordine è figlia di Giobatta Cima, la guida che tagliò la corda con undici persone appese sotto. Nasconde qualcosa che tintinna.
+- Personaggi: Gnese Cima.
+- Segni: ?moschettone_preso (Gnese lo tiene in mano un momento).
 - Aperto: cosa tiene nella tasca destra.
 
-### SCENA c01_te — Il tè di Orsola
+### SCENA c01_te — Il tè di Adelasia
 Immagine: consiglio
-Testo: Risalite con la scala di servizio. Il boia vi ha tolto i legacci, non lo sguardo. Nella sala dei tavoli lunghi la scheggia sta in mezzo, su velluto nuovo. [[Orsola Fumo]] ha messo una tazza davanti a ciascuno. Il seggio della Lanterna è vuoto da dieci anni, e la polvere sulla sedia è fresca. Sul tè galleggia una sola foglia.
+Testo: Risalite con la scala di servizio. Il boia vi ha tolto i legacci, non lo sguardo. Nella sala dei tavoli lunghi la scheggia sta in mezzo, su velluto nuovo. [[Adelasia Cassone]] ha messo una tazza davanti a ciascuno. Il seggio della Lanterna è vuoto da dieci anni, e la polvere sulla sedia è fresca. Sul tè galleggia una sola foglia.
 
 DIALOGO
-- [[Orsola Fumo]] (versando, senza fretta): «Bevete, cari. Siete pallidi.»
-- [[Orsola Fumo]]: «La grazia è semplice. Scendete nella Gola, trovate chi vi chiama, risalite con il nome. Chi rifiuta torna sulla piattaforma, e la procedura riprende dove si era fermata.»
-- [[Orsola Fumo]] (spostando la tazza di mezzo dito verso di voi): «Ognuno di voi ha un debito, cari. Il nome accanto al vostro è il conto aperto. Pagatelo laggiù, e nessuno lo scriverà quassù.»
-- [[Orsola Fumo]] (come per caso, ripiegando il tovagliolo): «Ho già mandato qualcuno a precedervi, cari: più in basso troverete una cartografa cieca, che mi deve un favore. E ho mandato qualcuno a seguirvi, a cinque giorni: un falenide con la sua cordata, che pago io. Siate gentili con tutti e due.»
+- [[Adelasia Cassone]] (versando, senza fretta): «Bevete, cari. Siete pallidi.»
+- [[Adelasia Cassone]]: «La grazia è semplice. Scendete nella Gola, trovate chi vi chiama, risalite con il nome. Chi rifiuta torna sulla piattaforma, e la procedura riprende dove si era fermata.»
+- [[Adelasia Cassone]] (spostando la tazza di mezzo dito verso di voi): «Ognuno di voi ha un debito, cari. Il nome accanto al vostro è il conto aperto. Pagatelo laggiù, e nessuno lo scriverà quassù.»
+- [[Adelasia Cassone]] (come per caso, ripiegando il tovagliolo): «Ho già mandato qualcuno a precedervi, cari: più in basso troverete una cartografa cieca, che mi deve un favore. E ho mandato qualcuno a seguirvi, a cinque giorni: un falenide con la sua cordata, che pago io. Siate gentili con tutti e due.»
 
 SCELTE
-1. Bevete il tè di Orsola → c01_consiglio
-   Riuscita: È dolce, e dietro la dolcezza c'è il ferro. Orsola annuisce. «Bravi, cari.» Effetti: rapporto: Orsola Fumo +1, +segno: c01_te_bevuto
+1. Bevete il tè di Adelasia → c01_consiglio
+   Riuscita: È dolce, e dietro la dolcezza c'è il ferro. Adelasia annuisce. «Bravi, cari.» Effetti: rapporto: Adelasia Cassone +1, +segno: c01_te_bevuto
 2. Rifiutate il tè, accettate la discesa → c01_consiglio
-   Riuscita: Orsola ritira la tazza senza fretta. «Come volete, cari. Il tè si fredda, la corda no.» Effetti: xp 10, rapporto: Orsola Fumo -1
+   Riuscita: Adelasia ritira la tazza senza fretta. «Come volete, cari. Il tè si fredda, la corda no.» Effetti: xp 10, rapporto: Adelasia Cassone -1
 3. Chiedete cosa sa di quei nomi → c01_consiglio
    Requisito: razza calatini
-   Riuscita: Orsola ha una pausa lunga una tazza. «Niente, cari. Niente che si dica a tavola.» Effetti: xp 15, rapporto: Orsola Fumo -1
+   Riuscita: Adelasia ha una pausa lunga una tazza. «Niente, cari. Niente che si dica a tavola.» Effetti: xp 15, rapporto: Adelasia Cassone -1
 
 AMBIENTE
 - Sul vassoio c'è una tazza in più, piena, per nessuno: fuma ancora.
 
 REGIA
-- Tintinnio di porcellana. Orsola parla sempre piano, come si parla in una stanza dove dorme qualcuno.
+- Tintinnio di porcellana. Adelasia parla sempre piano, come si parla in una stanza dove dorme qualcuno.
 
 LOG
-- Scoperto: Orsola offre la grazia (scendere, trovare chi vi chiama, risalire con il nome) e sa dei debiti dietro ogni nome sulla scheggia.
-- Personaggi: Orsola Fumo; annunciati Maren e Ivo.
+- Scoperto: Adelasia offre la grazia (scendere, trovare chi vi chiama, risalire con il nome) e sa dei debiti dietro ogni nome sulla scheggia.
+- Personaggi: Adelasia Cassone; annunciati Zanetta e Alvise.
 - Segni: +c01_te_bevuto se bevete.
 - Aperto: il seggio della Lanterna; la tazza in più.
 
 ### SCENA c01_consiglio — Cosa dire
 Immagine: consiglio
-Testo: Orsola poggia le dita sulla scheggia. «La corda era tagliata, cari?» Lo sa, oppure vuole sapere cosa sapete voi. Il banditore ha la penna pronta. Alla parete un arazzo mostra la Gola come un pozzo pieno d'oro. In fondo alla sala la ragazza dell'Ordine vi guarda e non conta niente.
+Testo: Adelasia poggia le dita sulla scheggia. «La corda era tagliata, cari?» Lo sa, oppure vuole sapere cosa sapete voi. Il banditore ha la penna pronta. Alla parete un arazzo mostra la Gola come un pozzo pieno d'oro. In fondo alla sala la ragazza dell'Ordine vi guarda e non conta niente.
 
 SCELTE
 1. Raccontate tutto al Consiglio → fine_capitolo
-   Riuscita: Il taglio netto, il sangue, il capello grigio. Il banditore scrive. Qualcuno sotto il tavolo smette di dondolare il piede. Effetti: xp 25, rapporto: Orsola Fumo +1, +segno: c01_corda_detta
+   Riuscita: Il taglio netto, il sangue, il capello grigio. Il banditore scrive. Qualcuno sotto il tavolo smette di dondolare il piede. Effetti: xp 25, rapporto: Adelasia Cassone +1, +segno: c01_corda_detta
 2. Tacete sul taglio → fine_capitolo
-   Riuscita: «La corda è rotta, ecco tutto.» Orsola annuisce piano. La ragazza dell'Ordine capisce di cosa avete taciuto. Effetti: xp 25, +segno: c01_corda_taciuta
+   Riuscita: «La corda è rotta, ecco tutto.» Adelasia annuisce piano. La ragazza dell'Ordine capisce di cosa avete taciuto. Effetti: xp 25, +segno: c01_corda_taciuta
 3. Mentite con mezza verità → fine_capitolo
    Requisito: classe lumitaro
    Prova: MEN 12
-   Riuscita: Date al Consiglio un taglio da frana. Orsola vi crede, o fa un buon lavoro. Effetti: lumite 30, +segno: c01_corda_taciuta
-   Fallimento: Orsola sorride. «Cari, che brutto mentire male.» Il banditore smette di scrivere. Effetti: rapporto: Orsola Fumo -1, eco +1, +segno: c01_corda_taciuta
+   Riuscita: Date al Consiglio un taglio da frana. Adelasia vi crede, o fa un buon lavoro. Effetti: lumite 30, +segno: c01_corda_taciuta
+   Fallimento: Adelasia sorride. «Cari, che brutto mentire male.» Il banditore smette di scrivere. Effetti: rapporto: Adelasia Cassone -1, eco +1, +segno: c01_corda_taciuta
 
 AMBIENTE
 - Sull'arazzo, in basso, c'è una fila di figure piccole che cadono. Nessuna ha una faccia.
 
 REGIA
-- Pausa prima della risposta di Orsola. Il tè nelle tazze ha smesso di fumare.
+- Pausa prima della risposta di Adelasia. Il tè nelle tazze ha smesso di fumare.
 
 LOG
 - Scoperto: il Consiglio vuole sapere cosa avete visto sul fondo del pozzo.
-- Personaggi: Orsola Fumo, Nessa Tagliacorda.
+- Personaggi: Adelasia Cassone, Gnese Cima.
 - Segni: +c01_corda_detta oppure +c01_corda_taciuta.
-- Aperto: come Nessa userà quello che ha saputo, o quello che non le avete detto.
+- Aperto: come Gnese userà quello che ha saputo, o quello che non le avete detto.
 
 ## Versione B (scaletta)
 Stessa tappa, con un altro scenario: il Taglio all'ora in cui scende la nebbia dei mercanti.
@@ -483,7 +483,7 @@ Stessa tappa, con un altro scenario: il Taglio all'ora in cui scende la nebbia d
 - La scelta che costa: sul barcone ci sono il vecchio Nardo e una ragazzina muta, legati insieme. Il Consiglio concede uno solo. I segni sono gli stessi di A (`c01_ghita_salva` ecc., con i nomi cambiati in scena e non nel segno).
 - Le baracche diventano una banchina di scaricatori che portano barili di lumite grezza: uno si scopre il petto e mostra il cristallo che gli è cresciuto sotto.
 - La corda maestra non si raggiunge a scala ma in barca, lungo la parete del pozzo: si trova il moschettone sul bordo di una chiatta. `moschettone_preso` nasce come in A.
-- Nessa è sul ponte di carico, conta i nodi di una gomena. Orsola riceve in cabina, con la teiera sul fornello a bordo.
+- Gnese è sul ponte di carico, conta i nodi di una gomena. Adelasia riceve in cabina, con la teiera sul fornello a bordo.
 
 ## Versione C (scaletta)
 Stessa tappa, in un'altra stagione del Taglio: la giornata di festa del culto, con processione.
@@ -492,13 +492,13 @@ Stessa tappa, in un'altra stagione del Taglio: la giornata di festa del culto, c
 - La scelta che costa: una madre e un figlio piccolo sono legati accanto ai giocatori. Il Consiglio può salvare solo uno dei due. Stessi segni di A.
 - Le baracche sono un mercato di corde di seconda mano; il minatore malato è un cordaio. Le scene rimangono equivalenti.
 - La corda maestra la si raggiunge con il montacarichi dei barili: sul fondo il moschettone è appeso a un chiodo, con un cartellino. `moschettone_preso` nasce come in A.
-- Nessa legge i nodi sulla corda di recupero, a una rastrelliera. Il tè di Orsola è servito sul sagrato, in tazze di stagno.
+- Gnese legge i nodi sulla corda di recupero, a una rastrelliera. Il tè di Adelasia è servito sul sagrato, in tazze di stagno.
 
 ## Da collegare
 - `moschettone_preso`: letto in C18 (registro). All'[[L'Appello]] il moschettone riconosce la prima corda tagliata.
-- I segni `c01_ghita_salva`, `c01_ragazzo_salvo`, `c01_fila_intera`, `c01_fila_muta`, `c01_corda_detta`, `c01_corda_taciuta` sono letti in C02 (taverna e Nessa). `c01_te_bevuto` è letto in C03 (Maren).
+- I segni `c01_ghita_salva`, `c01_ragazzo_salvo`, `c01_fila_intera`, `c01_fila_muta`, `c01_corda_detta`, `c01_corda_taciuta` sono letti in C02 (taverna e Gnese). `c01_te_bevuto` è letto in C03 (Zanetta).
 - Le tre scene `c01_culto_cerafredda`, `c01_culto_livia`, `c01_culto_gaudenzio` sono alternative: il motore deve aprire quella la cui Condizione `capo_culto` è vera (c01_taglio punta alla prima per convenzione).
 - Personaggi minori nuovi da aggiungere a `02 Personaggi/Personaggi minori.md`: Ghita (condannata di mezza età, parlò in piazza contro il Consiglio), Nino (ragazzo di sedici anni, condannato per un sacco di noci; nome scelto per non collidere con Tobia Potatore).
-- Il gesto dei Mondatori (due dita alle labbra a ogni battuta lenta, ritmo di tre lente e una breve) è un indizio per la [[La Notte della Bocca]]: lo riprendono Maren (C03, batte il ritmo) e Ivo (C03, tic di due dita alle labbra).
-- Indizio per Nessa: la mano in tasca e il suono di vetro (c01_nodo).
-- Nota sul canone: Cerafredda raccoglie nomi su una tavoletta (indizio sulla lumite), Livia usa il sale per «tenere il nome in bocca»: coerente con §1 del Canone, mai spiegato.
+- Il gesto dei Mondatori (due dita alle labbra a ogni battuta lenta, ritmo di tre lente e una breve) è un indizio per la [[La Notte della Bocca]]: lo riprendono Zanetta (C03, batte il ritmo) e Alvise (C03, tic di due dita alle labbra).
+- Indizio per Gnese: la mano in tasca e il suono di vetro (c01_nodo).
+- Nota sul canone: Cerafredda raccoglie nomi su una tavoletta (indizio sulla lumite), Bonadonna usa il sale per «tenere il nome in bocca»: coerente con §1 del Canone, mai spiegato.

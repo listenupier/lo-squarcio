@@ -83,7 +83,7 @@ SCELTE
    Riuscita: La campana suona e le lanterne si accendono tutte insieme. Effetti: xp 30, lumite +30
    Fallimento: La fune vi trascina sul pavimento. Effetti: vita -5
 2. Tagliate il nodo e fermate la fune → continua
-   Riuscita: Il ragazzo sorride e vi dice di aver già suonato troppe volte. Effetti: xp 15, rapporto: Bruno Tagliacorda +1
+   Riuscita: Il ragazzo sorride e vi dice di aver già suonato troppe volte. Effetti: xp 15, rapporto: Giobatta Cima +1
 REGIA
 - Ogni tiro deve essere più lento del precedente.
 

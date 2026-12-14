@@ -53,7 +53,7 @@ SCELTE
 2. Non guardate in basso → f23_conto
 
 AMBIENTE
-- Il nodo alla vita è stretto come lo stringeva Bruno.
+- Il nodo alla vita è stretto come lo stringeva Giobatta.
 
 REGIA
 - Silenzio, solo il cigolio della carrucola.
@@ -80,15 +80,15 @@ REGIA
 
 LOG
 - Scoperto: La compagnia torna senza aver fermato nulla.
-- Personaggi: Consiglio di Orlo
+- Personaggi: Reggimento di Orlo
 - Segni: nessuno creato
 - Aperto: Se la prossima compagnia lo saprà.
 
 ## Epilogo
 
-- **[[Bruno Tagliacorda]]** (se ha pagato o se vive): Se ha pagato: lo hanno lasciato tra le campane con ventidue voci. Se vive: si scusa con i Recuperatori, uno a uno.
+- **[[Giobatta Cima]]** (se ha pagato o se vive): Se ha pagato: lo hanno lasciato tra le campane con ventidue voci. Se vive: si scusa con i Recuperatori, uno a uno.
 - **[[Tessa]]** (se ha pagato o se vive): Se ha pagato: le braccia nuove non ce l'hanno fatta. Se vive: non cuce più.
-- **[[Orsola Fumo]]** (se vive): Vi manda a chiamare per ringraziarvi della discrezione. Non c'è stata nessuna discrezione, e lei lo sa.
+- **[[Adelasia Cassone]]** (se vive): Vi manda a chiamare per ringraziarvi della discrezione. Non c'è stata nessuna discrezione, e lei lo sa.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

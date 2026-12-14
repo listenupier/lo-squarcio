@@ -54,7 +54,7 @@ SCELTE
    Riuscita: La campana non suona, ma la sala si riempie di un calore lieve. Effetti: xp 30, vita +3
    Fallimento: La lingua vi morde il dito e lo tiene stretto. Effetti: vita -5
 2. Prendete la lingua e portatela via → continua
-   Riuscita: Il servitore vi sputa addosso una parola che non sentite. Effetti: xp 20, rapporto: Bruno Tagliacorda +1
+   Riuscita: Il servitore vi sputa addosso una parola che non sentite. Effetti: xp 20, rapporto: Giobatta Cima +1
 REGIA
 - La lingua deve restare sempre umida al tatto, come un corpo appena nato.
 
@@ -64,7 +64,7 @@ Testo: Un corridoio è chiuso da tende cucite con filo di rame. Dietro le tende 
 SCELTE
 1. Scucite la tenda con il coltello → continua
    Prova: AGI 13
-   Riuscita: Il padre si volta e vi guarda con gli occhi pieni di lumite. Effetti: lumite +30, xp 25, rapporto: Maren la Cieca +1
+   Riuscita: Il padre si volta e vi guarda con gli occhi pieni di lumite. Effetti: lumite +30, xp 25, rapporto: Zanetta Spluga +1
    Fallimento: Il filo di rame vi incide la mano. Effetti: vita -5
 2. Chiedete alla giovane il nome del padre → continua
    Riuscita: Lei lo dice sottovoce, e la tenda si allenta da sola. Effetti: xp 20, eco +1

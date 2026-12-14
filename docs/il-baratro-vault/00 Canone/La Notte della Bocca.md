@@ -4,7 +4,7 @@ stato: bozza
 ---
 # La Notte della Bocca
 
-La descrizione della Notte della Bocca vive **solo qui**. Le scene di [[C06 La Madre delle Radici]] la mettono in scena e linkano questa nota senza spiegarla. Le regole di fondo sono in [[Canone]] §6; i sorteggi (`traditore`, `marchiati`, `capo_culto`) in [[Varietà e sorteggi]]. Le note dei tre traditori ([[Nessa Tagliacorda]], [[Maren la Cieca]], [[Ivo Mezzaluce]]) hanno le motivazioni di fondo e gli indizi dei capitoli 1–5: qui sono ripresi solo come sono messi in scena.
+La descrizione della Notte della Bocca vive **solo qui**. Le scene di [[C06 La Madre delle Radici]] la mettono in scena e linkano questa nota senza spiegarla. Le regole di fondo sono in [[Canone]] §6; i sorteggi (`traditore`, `marchiati`, `capo_culto`) in [[Varietà e sorteggi]]. Le note dei tre traditori ([[Gnese Cima]], [[Zanetta Spluga]], [[Alvise Mezzaluce]]) hanno le motivazioni di fondo e gli indizi dei capitoli 1–5: qui sono ripresi solo come sono messi in scena.
 
 ## Che cos'è
 
@@ -16,7 +16,7 @@ Il rito non nasce per la compagnia. La compagnia è l'occasione: il culto aspett
 
 - **Luogo.** La Bocca è un pozzo orlato di cristalli come denti, sotto le radici della [[La Madre delle Radici|Madre]]. La Madre cresce sul pozzo e il culto la nutre di condannati. Con la Madre morta, la Bocca si scopre.
 - **Tempo.** Notte di nebbia bassa, la sera dopo l'ingresso dei Broli. Nel [[C05 Il coro vuoto|C05]] un novizio dei [[Mondatori]] lo dice a chiunque lo ascolti: «Ci sono posti per tutti.»
-- **Presenti.** La compagnia, i compagni non giocanti ancora con lei, i Mondatori a decine, le gabbie dei prigionieri, e il capo del culto estratto con `capo_culto`: [[Diacono Cerafredda]], [[Badessa Livia del Sale]] o [[Vescovo Gaudenzio]]. Presiede lui, o lei: gli altri due non ci sono.
+- **Presenti.** La compagnia, i compagni non giocanti ancora con lei, i Mondatori a decine, le gabbie dei prigionieri, e il capo del culto estratto con `capo_culto`: [[Diacono Cerafredda]], [[Madre Bonadonna del Sale]] o [[Vescovo Gaudenzio]]. Presiede lui, o lei: gli altri due non ci sono.
 
 ## Il rito, in cinque tempi
 
@@ -40,11 +40,11 @@ Il motivo deve essere comprensibile e insopportabile. Nessuno dei tre mente su c
 
 | Traditore | Cosa vuole | Cosa gli offre il culto | Perché si capisce | Perché non si perdona |
 | --- | --- | --- | --- | --- |
-| [[Nessa Tagliacorda]] | Suo padre [[Bruno Tagliacorda]] intero, da interrogare, e gli undici della corda con lui. | Il dio «ha preso Bruno in prestito» e lo restituisce per i nomi giusti. | Dieci anni di odio per un vigliacco che non è mai stato un vigliacco, e un'unica porta aperta. | Conta i nomi come nodi di una corda per salire. Non guarda i giocatori fino all'ultimo nome. |
-| [[Maren la Cieca]] | Occhi nuovi, e la strada fino al foglio che le manca: l'ultimo strato. | Vista di lumite del primo nome offerto, e l'itinerario del culto fino al Baratro. | È vecchia, cieca, a un foglio dalla mappa finita. | Chiama i vostri nomi come toponimi e non alza la voce. Per lei siete chiavi. |
-| [[Ivo Mezzaluce]] | Sciogliere il debito con [[Orsola Fumo]] e avere un posto dove nessuno gli chieda di pagare. | Il registro cancellato, un posto nel seguito del culto, i suoi morti «restituiti». | Ha perso uomini per una signora che versa il tè, ride per non contarli. | Brinda a ogni nome. Con `ivo_amico` guarda per terra proprio sul nome di chi gli era più vicino. |
+| [[Gnese Cima]] | Suo padre [[Giobatta Cima]] intero, da interrogare, e gli undici della corda con lui. | Il dio «ha preso Giobatta in prestito» e lo restituisce per i nomi giusti. | Dieci anni di odio per un vigliacco che non è mai stato un vigliacco, e un'unica porta aperta. | Conta i nomi come nodi di una corda per salire. Non guarda i giocatori fino all'ultimo nome. |
+| [[Zanetta Spluga]] | Occhi nuovi, e la strada fino al foglio che le manca: l'ultimo strato. | Vista di lumite del primo nome offerto, e l'itinerario del culto fino al Baratro. | È vecchia, cieca, a un foglio dalla mappa finita. | Chiama i vostri nomi come toponimi e non alza la voce. Per lei siete chiavi. |
+| [[Alvise Mezzaluce]] | Sciogliere il debito con [[Adelasia Cassone]] e avere un posto dove nessuno gli chieda di pagare. | Il registro cancellato, un posto nel seguito del culto, i suoi morti «restituiti». | Ha perso uomini per una signora che versa il tè, ride per non contarli. | Brinda a ogni nome. Con `ivo_amico` guarda per terra proprio sul nome di chi gli era più vicino. |
 
-**Indizi piantati nel [[C05 Il coro vuoto]]** (leggibili solo dopo): Nessa conta i nodi e ne conta uno in più, sparisce un'ora e torna con le mani lavate; Maren batte tre colpi, uno, tre, sul legno e dice che le tuniche cantano «come in chiesa»; Ivo non dorme, guarda la scheggia, fa firmare la sua mappa e segna «sicuro» il frutteto basso con inchiostro asciutto da ore.
+**Indizi piantati nel [[C05 Il coro vuoto]]** (leggibili solo dopo): Gnese conta i nodi e ne conta uno in più, sparisce un'ora e torna con le mani lavate; Zanetta batte tre colpi, uno, tre, sul legno e dice che le tuniche cantano «come in chiesa»; Alvise non dorme, guarda la scheggia, fa firmare la sua mappa e segna «sicuro» il frutteto basso con inchiostro asciutto da ore.
 
 **Equità degli indizi.** Le tre veglie di C05 si giocano tutte e tre in ogni partita, con la stessa forma (un gesto sospetto, una richiesta ai giocatori, una scelta di approfondimento). Il sorteggio `traditore` cambia solo un dettaglio piccolo dentro la scelta di approfondimento (sapore del sale, età del gessetto, odore dell'inchiostro), non chi risulta sospetto: fino a C06 il tavolo ha tre sospettati.
 
@@ -52,7 +52,7 @@ Il motivo deve essere comprensibile e insopportabile. Nessuno dei tre mente su c
 
 ## Chi muore
 
-Tutti i compagni non giocanti presenti, tranne il traditore: i due fra Nessa, Maren e Ivo che non hanno tradito, e i Grigi che i giocatori hanno tolto alla Madre ([[Personaggi minori#Perpetua Bigio]] e [[Personaggi minori#Duilio il Mulo]], se ancora vivi). Il culto non lascia testimoni oltre a quelli che gli servono. Un solo testimone sfugge: [[Personaggi minori#Tobia Potatore]], nascosto in un melo cavo.
+Tutti i compagni non giocanti presenti, tranne il traditore: i due fra Gnese, Zanetta e Alvise che non hanno tradito, e i Grigi che i giocatori hanno tolto alla Madre ([[Personaggi minori#Bastiana Bigio]] e [[Personaggi minori#Duilio il Mulo]], se ancora vivi). Il culto non lascia testimoni oltre a quelli che gli servono. Un solo testimone sfugge: [[Personaggi minori#Tobia Potatore]], nascosto in un melo cavo.
 
 [[Tessa]] liberata nel C04 (`tessa_liberata`) non muore: i Mondatori l'hanno ripresa e la portano via viva, in una gabbia, verso l'[[09 L'Ergastolo]].
 
@@ -60,10 +60,10 @@ Tutti i compagni non giocanti presenti, tranne il traditore: i due fra Nessa, Ma
 
 | Segno | Dove si legge nel C06 | Effetto |
 | --- | --- | --- |
-| `ivo_amico` | Nido, strage, Notte della Bocca di Ivo | Ivo si trattiene, avverte, lascia qualcosa. Cambia il suo ritorno nel [[C17 Il Kaiadas]]. |
+| `ivo_amico` | Nido, strage, Notte della Bocca di Alvise | Alvise si trattiene, avverte, lascia qualcosa. Cambia il suo ritorno nel [[C17 Il Kaiadas]]. |
 | `tessa_liberata` | La notte della Bocca | Tessa è fra i prigionieri e dice una cosa vera. |
-| `indovinello_maren` | Notte della Bocca di Maren, strage | Maren ha una ultima parola per chi l'ha ascoltata. |
-| `c05_bruno_ha_tagliato` | Notte della Bocca di Nessa, strage | Nessa sa già ciò che il padre ha fatto. |
+| `indovinello_maren` | Notte della Bocca di Zanetta, strage | Zanetta ha una ultima parola per chi l'ha ascoltata. |
+| `c05_bruno_ha_tagliato` | Notte della Bocca di Gnese, strage | Gnese sa già ciò che il padre ha fatto. |
 | `c05_nessa_vuota`, `c05_maren_ferita` | Fuoco, Notte della Bocca | Il prezzo pagato nel C05 si vede anche qui. |
 
 ## Limiti di rappresentazione
@@ -75,8 +75,8 @@ Tutti i compagni non giocanti presenti, tranne il traditore: i due fra Nessa, Ma
 ## Dopo la Notte della Bocca
 
 - [[C07 Respirare]]: il lutto, il marchio che attira le creature.
-- [[C08 Il Leviatano]]: [[Orsola Fumo]] offre il rimedio e il patto.
-- [[C09 Le campane]]: la ferita risponde alle campane; Bruno chiede di Nessa.
+- [[C08 Il Leviatano]]: [[Adelasia Cassone]] offre il rimedio e il patto.
+- [[C09 Le campane]]: la ferita risponde alle campane; Giobatta chiede di Gnese.
 - [[C17 Il Kaiadas]]: il ritorno del traditore, più potente; scelta `traditore_risparmiato` o `traditore_ucciso`.
 
 ## Dove viene messa in scena

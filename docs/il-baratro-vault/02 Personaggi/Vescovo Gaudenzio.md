@@ -7,10 +7,10 @@ destini: [morto_di_fame_nel_Kaiadas, vittorioso_come_voce_di_Orlo, ucciso_dalla_
 ---
 # Vescovo Gaudenzio
 
-*Variante del sorteggio `capo_culto = gaudenzio`. Vedi [[Varietà e sorteggi]]. Le altre due varianti sono [[Diacono Cerafredda]] e [[Badessa Livia del Sale]].*
+*Variante del sorteggio `capo_culto = gaudenzio`. Vedi [[Varietà e sorteggi]]. Le altre due varianti sono [[Diacono Cerafredda]] e [[Madre Bonadonna del Sale]].*
 
 ## Chi è
-Il vescovo di Orlo. Sessantasei anni, pingue, istruito, amato dalla città. Predica sul Taglio con una voce calda che riempie le piazze. È l'unico dei tre capi che il [[Consiglio di Orlo]] invita a cena. Orsola Fumo lo chiama «caro Gaudenzio» e non gli versa mai da bere due volte.
+Il vescovo di Orlo. Sessantasei anni, pingue, istruito, amato dalla città. Predica sul Taglio con una voce calda che riempie le piazze. È l'unico dei tre capi che il [[Reggimento di Orlo]] invita a cena. Adelasia Cassone lo chiama «caro Gaudenzio» e non gli versa mai da bere due volte.
 
 Ha perso la fame. Non quella metaforica: da vent'anni non sente più né fame né sete, e il pane gli sa di cenere. Accadde dopo la prima volta che nutrì la Gola con un nome, e non ha mai capito se è una grazia o una punizione. Mangia per abitudine, e quando mangia guarda gli altri farlo.
 

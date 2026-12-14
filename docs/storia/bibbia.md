@@ -67,7 +67,7 @@ CORS dal browser: preflight `OPTIONS` verificato (dicembre 2026, origine `https:
 - I PNG parlano come gente vera: dialetto di miniera, frasi spezzate, abitudini. Ogni PNG ha un tic verbale.
 - Le scelte sono **dilemmi veri**: entrambe hanno un costo. Mai «buona» contro «cattiva».
 - **Vietato**: «antica oscurità», «si risveglia», «un brivido vi percorre la schiena», «il destino», «sussurri ancestrali», «un'aura di mistero», «non siete soli», «improvvisamente», «come se», «avvolto nel mistero», «palpabile», «inquietante» (mostralo, non dirlo), punti esclamativi nelle descrizioni, domande retoriche al lettore.
-- Nomi propri brevi, italiani o storpiati dal dialetto di miniera (Nessa, Bruno Tagliacorda, Orsola, Ivo Mezzaluce). Niente nomi alla Tolkien con apostrofi.
+- Nomi propri brevi, italiani o storpiati dal dialetto di miniera (Gnese, Giobatta Cima, Adelasia, Alvise Mezzaluce). Niente nomi alla Tolkien con apostrofi.
 
 ## 3. Il mondo in breve
 - **Lo Squarcio**: voragine apertasi 300 anni fa nel Regno di Vael. Nessuno ne ha visto il fondo.
@@ -80,18 +80,18 @@ CORS dal browser: preflight `OPTIONS` verificato (dicembre 2026, origine `https:
 
 ## 4. Il segreto della campagna (solo per chi scrive)
 **La lumite è fatta di morti.** È il sedimento che lasciano i corpi di chi muore nello Squarcio: carne ed Eco che cristallizzano in settimane. Più gente muore laggiù, più lumite c'è. Il Consiglio lo sa da generazioni. Orlo condanna i debitori e i ladri al **Taglio**: vengono calati nella voragine senza corda, «per pagare in lumite».
-Il **Primo Popolo** lo scoprì per primo: scese fino al Fondo e si lasciò cristallizzare, diventando il **coro**, la fonte dell'Eco. Le campane della loro città servivano a tenerlo addormentato. Da 40 anni suonano da sole (Maren la Cieca le toccò): il coro è sveglio e ha fame, e l'Eco sale più in fretta.
+Il **Primo Popolo** lo scoprì per primo: scese fino al Fondo e si lasciò cristallizzare, diventando il **coro**, la fonte dell'Eco. Le campane della loro città servivano a tenerlo addormentato. Da 40 anni suonano da sole (Zanetta Spluga le toccò): il coro è sveglio e ha fame, e l'Eco sale più in fretta.
 **Ciò che chiama** è il coro: migliaia di voci in un'unica massa di carne e cristallo. Ha inciso i nomi dei giocatori nella lumite perché le loro famiglie, gilde o sangue sono legati a chi è morto laggiù, e perché vuole qualcuno che scenda **intero** e scelga: nutrirlo, liberarlo o diventarne il cuore.
-**Chi ha tagliato la corda maestra**: Bruno Tagliacorda, capo della spedizione scomparsa. Risaliva con mezza faccia già diventata cristallo, ha capito che stava portando il coro a Orlo e ha tagliato la corda sopra di sé. È ancora vivo, nella Città del Primo Popolo, a Eco 9: il braccio destro è lumite, parla con le voci dei suoi uomini morti.
-**Il traditore**: la consigliera **Orsola Fumo** della Mano Cinerea. Organizza le condanne al Taglio e le «spedizioni di raccolta» per far morire gente nei punti giusti. Vuole controllare il coro e quindi tutta la lumite. Finanzia la Cordata Grigia che segue i giocatori, e ne ha già sacrificati metà.
+**Chi ha tagliato la corda maestra**: Giobatta Cima, capo della spedizione scomparsa. Risaliva con mezza faccia già diventata cristallo, ha capito che stava portando il coro a Orlo e ha tagliato la corda sopra di sé. È ancora vivo, nella Città del Primo Popolo, a Eco 9: il braccio destro è lumite, parla con le voci dei suoi uomini morti.
+**Il traditore**: la consigliera **Adelasia Cassone** della Mano Cinerea. Organizza le condanne al Taglio e le «spedizioni di raccolta» per far morire gente nei punti giusti. Vuole controllare il coro e quindi tutta la lumite. Finanzia la Cordata Grigia che segue i giocatori, e ne ha già sacrificati metà.
 
 ## 5. Personaggi principali (ricorrenti nella storia)
-- **Nessa Tagliacorda** — Umana, Ordine della Corda, 19 anni. Figlia di Bruno. Testarda, conta ad alta voce i nodi quando ha paura («uno, due, tre…»). Vuole ritrovare il padre. Segreto: ha sentito la voce del padre nei sogni e non l'ha detto a nessuno.
-- **Bruno Tagliacorda** — Umano, ex capo della Lanterna di Ferro. Ha tagliato la corda. Parla in frasi brevi, si scusa sempre per le cose sbagliate. A Eco 9: a volte parla con la voce di altri.
-- **Orsola Fumo** — Umana, consigliera della Mano Cinerea. Gentile, precisa, offre sempre qualcosa (tè, lumite, aiuto). Tic: chiama tutti «cari». Traditrice.
-- **Maren la Cieca** — Ombrita, ex cartografa, 70 anni. Scese 40 anni fa, toccò le campane, tornò senza occhi. Vive in una torre sul bordo e disegna mappe a memoria. Parla per indovinelli solo quando è stanca. Sa più di quel che dice.
-- **Ivo Mezzaluce** — Falenide, Cartografi del Silenzio, guida della **gilda rivale** «la Cordata Grigia», pagata da Orsola. Sarcastico, affamato di fama, non cattivo. Può diventare alleato o nemico.
-- **Il Tessitore di Volti** — mostro della Cattedrale. Scuoia i morti e ne indossa i volti cuciti con tendini. Parla con le loro voci. Uno dei volti, quello di Bruno, non è stato strappato a un morto: è stato dato in cambio, e il volto «è ancora caldo»: indizio che Bruno è vivo.
+- **Gnese Cima** — Umana, Ordine della Corda, 19 anni. Figlia di Giobatta. Testarda, conta ad alta voce i nodi quando ha paura («uno, due, tre…»). Vuole ritrovare il padre. Segreto: ha sentito la voce del padre nei sogni e non l'ha detto a nessuno.
+- **Giobatta Cima** — Umano, ex capo della Lanterna di Ferro. Ha tagliato la corda. Parla in frasi brevi, si scusa sempre per le cose sbagliate. A Eco 9: a volte parla con la voce di altri.
+- **Adelasia Cassone** — Umana, consigliera della Mano Cinerea. Gentile, precisa, offre sempre qualcosa (tè, lumite, aiuto). Tic: chiama tutti «cari». Traditrice.
+- **Zanetta Spluga** — Ombrita, ex cartografa, 70 anni. Scese 40 anni fa, toccò le campane, tornò senza occhi. Vive in una torre sul bordo e disegna mappe a memoria. Parla per indovinelli solo quando è stanca. Sa più di quel che dice.
+- **Alvise Mezzaluce** — Falenide, Cartografi del Silenzio, guida della **gilda rivale** «la Cordata Grigia», pagata da Adelasia. Sarcastico, affamato di fama, non cattivo. Può diventare alleato o nemico.
+- **Il Tessitore di Volti** — mostro della Cattedrale. Scuoia i morti e ne indossa i volti cuciti con tendini. Parla con le loro voci. Uno dei volti, quello di Giobatta, non è stato strappato a un morto: è stato dato in cambio, e il volto «è ancora caldo»: indizio che Giobatta è vivo.
 - **Il Campanaro** — l'ultimo automa del Primo Popolo ancora fedele al suo compito: suonare. Non è malvagio; è rotto.
 
 ## 6. Atti e capitoli (circa 12 serate)
@@ -100,22 +100,22 @@ Ogni capitolo: scena/e di apertura → 4–7 stanze casuali dello strato con 1�
 | Cap. | Atto / strato | Titolo | Cosa succede | Scelta pesante | Segni possibili |
 |---|---|---|---|---|---|
 | 1 | I / Gola Verde | La corda tagliata | Siete condannati al Taglio, ognuno per una colpa sua. Sulla piattaforma, il frammento di lumite risalito con i vostri nomi ferma il boia. Il Consiglio vi offre la grazia: scendere e scoprire chi vi chiama. Prima discesa: il moschettone e il taglio netto sulla corda. | Dire al Consiglio del taglio o tacere | `verita_consiglio` / `segreto_corda` |
-| 2 | I / Gola Verde | Il Cordaio Impiccato | Nessa vi chiede di portarla con voi. Il Cordaio (boss) ripete l'ultima frase di Bruno. | Portare Nessa o lasciarla a Orlo | `nessa_con_voi` |
-| 3 | II / Foresta Capovolta | Gravità storta | Maren vi riceve nella torre e vi dà un indovinello. La Cordata Grigia di Ivo vi segue. | Condividere le mappe con Ivo o seminarlo | `ivo_amico` / `ivo_rivale` |
-| 4 | II / Foresta Capovolta | La Madre delle Radici | La Cordata Grigia è intrappolata dalla Madre. Diario di Maren trovato. | Salvare i rivali (costa) o lasciarli | `grigi_salvati` / `grigi_perduti` |
-| 5 | III / Cattedrale | Il coro vuoto | I Coristi cantano i nomi della spedizione. Prima visione: Bruno che taglia la corda. | Ascoltare il coro fino alla fine (+Eco, verità) o fuggire | `ascoltato_coro` |
-| 6 | III / Cattedrale | Il Tessitore di Volti | Il Tessitore indossa il volto di Bruno, «ancora caldo». La Porta senza Cardini. | Strappare il volto di Bruno (per Nessa) o lasciarlo | `volto_bruno` |
-| 7 | IV / Mare di Nebbia | Respirare | La maschera di branchia. Lettere di Orsola trovate su un Grigio morto. | Mandare le lettere a Orlo o tenerle come prova | `orsola_smascherata` / `prova_orsola` |
-| 8 | IV / Mare di Nebbia | Il Leviatano | Orsola scende di persona con le sue guardie e offre un patto. | Accettare il patto, rifiutarlo, fingere | `patto_orsola` / `contro_orsola` / `doppio_gioco` |
-| 9 | V / Città del Primo Popolo | Le campane | Trovate Bruno, vivo, a Eco 9. Confessa. | Riportare Bruno su (rischio) o lasciarlo | `bruno_salvo` / `bruno_lasciato` |
+| 2 | I / Gola Verde | Il Cordaio Impiccato | Gnese vi chiede di portarla con voi. Il Cordaio (boss) ripete l'ultima frase di Giobatta. | Portare Gnese o lasciarla a Orlo | `nessa_con_voi` |
+| 3 | II / Foresta Capovolta | Gravità storta | Zanetta vi riceve nella torre e vi dà un indovinello. La Cordata Grigia di Alvise vi segue. | Condividere le mappe con Alvise o seminarlo | `ivo_amico` / `ivo_rivale` |
+| 4 | II / Foresta Capovolta | La Madre delle Radici | La Cordata Grigia è intrappolata dalla Madre. Diario di Zanetta trovato. | Salvare i rivali (costa) o lasciarli | `grigi_salvati` / `grigi_perduti` |
+| 5 | III / Cattedrale | Il coro vuoto | I Coristi cantano i nomi della spedizione. Prima visione: Giobatta che taglia la corda. | Ascoltare il coro fino alla fine (+Eco, verità) o fuggire | `ascoltato_coro` |
+| 6 | III / Cattedrale | Il Tessitore di Volti | Il Tessitore indossa il volto di Giobatta, «ancora caldo». La Porta senza Cardini. | Strappare il volto di Giobatta (per Gnese) o lasciarlo | `volto_bruno` |
+| 7 | IV / Mare di Nebbia | Respirare | La maschera di branchia. Lettere di Adelasia trovate su un Grigio morto. | Mandare le lettere a Orlo o tenerle come prova | `orsola_smascherata` / `prova_orsola` |
+| 8 | IV / Mare di Nebbia | Il Leviatano | Adelasia scende di persona con le sue guardie e offre un patto. | Accettare il patto, rifiutarlo, fingere | `patto_orsola` / `contro_orsola` / `doppio_gioco` |
+| 9 | V / Città del Primo Popolo | Le campane | Trovate Giobatta, vivo, a Eco 9. Confessa. | Riportare Giobatta su (rischio) o lasciarlo | `bruno_salvo` / `bruno_lasciato` |
 | 10 | V / Città del Primo Popolo | Il Campanaro | La verità sul Primo Popolo e le campane. | Zittire le campane (l'Eco smette di salire ma il coro resta libero) o ripararle | `campane_zitte` / `campane_riparate` |
-| 11 | VI / Il Fondo | Ciò che chiama | Il coro parla con le voci di chi avete perso. Orsola arriva per prendersi il Fondo. | Combattere Orsola o lasciarla al coro | `orsola_caduta` |
+| 11 | VI / Il Fondo | Ciò che chiama | Il coro parla con le voci di chi avete perso. Adelasia arriva per prendersi il Fondo. | Combattere Adelasia o lasciarla al coro | `orsola_caduta` |
 | 12 | VI / Il Fondo | I Nomi nella Lumite | Davanti al coro. Il finale dipende dai segni. | La scelta finale | — |
 
 ## 7. Finali (scelti dai segni) — nessuno è un lieto fine pulito
 - **Il Sonno** (`campane_riparate` + `bruno_salvo` oppure `nessa_con_voi`): il coro torna a dormire. L'Eco rallenta. Risalite come eroi di una città che continua a vivere del Taglio, e ora sapete di cosa è fatta la luce di ogni lampada.
 - **Il Coro Libero** (`campane_zitte` + `ascoltato_coro`): il coro si sveglia del tutto e sale. Orlo cade in una notte. Chi sopravvive non è più del tutto umano, e nemmeno voi.
-- **La Signora del Fondo** (`patto_orsola` mantenuto): Orsola governa il coro e la lumite. Orlo è ricca e muta. Voi siete i suoi carnefici e scegliete chi va al Taglio.
+- **La Signora del Fondo** (`patto_orsola` mantenuto): Adelasia governa il coro e la lumite. Orlo è ricca e muta. Voi siete i suoi carnefici e scegliete chi va al Taglio.
 - **Il Cuore** (sempre disponibile): uno di voi entra nel coro e ne diventa il cuore. Il Taglio finisce, la lumite smette di crescere, Orlo comincia a morire di fame. Il suo nome resta inciso nella lumite per sempre.
 
 ## 8. Formato dei dati (per chi scrive i file)

@@ -86,9 +86,9 @@ LOG
 
 ## Epilogo
 
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Il braccio di lumite si spegne in una settimana, e con lui le ventidue voci. Resta un peso freddo che Bruno porta in una fascia.
+- **[[Giobatta Cima]]** (se lo avete portato): Il braccio di lumite si spegne in una settimana, e con lui le ventidue voci. Resta un peso freddo che Giobatta porta in una fascia.
 - **[[Tessa]]** (se liberata): Cuce al lume di candela e dice che la luce di sego è onesta. Non spiega.
-- **[[Orsola Fumo]]** (se vive): Paga a peso d'oro l'ultima lampada accesa di Orlo. La tiene sul tavolo e non la guarda.
+- **[[Adelasia Cassone]]** (se vive): Paga a peso d'oro l'ultima lampada accesa di Orlo. La tiene sul tavolo e non la guarda.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

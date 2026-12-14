@@ -13,7 +13,7 @@ Il primo archivista del [[Primo Popolo]], condannato da chi lo aveva nominato a 
 Chiama anche i vivi. La scheggia con i vostri nomi, accanto a un secondo nome per ciascuno, è un modo di chiamare: i vostri morti vi hanno indicati perché una colpa è un filo, e un filo si può tirare. Chi ha acceso la scheggia dipende dal sorteggio `scheggia` ([[Varietà e sorteggi]]): lui è sempre quello che risponde.
 
 ## Cosa vuole
-Smettere, e non sa dirlo. I nomi crescono più in fretta di quanto riesca a leggerli, perché Orlo getta condannati ogni settimana. Cerca qualcuno che lo sostituisca o che fermi il [[Consiglio di Orlo|Taglio]]. Vuole un lettore nuovo o un lettore in meno: qualunque cosa che alleggerisca la lista.
+Smettere, e non sa dirlo. I nomi crescono più in fretta di quanto riesca a leggerli, perché Orlo getta condannati ogni settimana. Cerca qualcuno che lo sostituisca o che fermi il [[Reggimento di Orlo|Taglio]]. Vuole un lettore nuovo o un lettore in meno: qualunque cosa che alleggerisca la lista.
 
 ## Conflitto interno
 Legge per amore di chi è caduto e per costrizione. Sa che chi legge sarà a sua volta tenuto, e non vuole infliggerlo a nessuno. Quando gli offrite di prendere il suo posto, la prima cosa che prova è il sollievo e la seconda il rimorso. Per questo non chiede mai: elenca.

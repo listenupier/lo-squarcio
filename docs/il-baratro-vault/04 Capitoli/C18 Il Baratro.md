@@ -6,7 +6,7 @@ strato: "[[12 Il Baratro]]"
 movimento: III
 atto: IX
 versioni: [A, B, C]
-personaggi: [L'Appello, Orsola Fumo, Bruno Tagliacorda, Tessa, Il ladro di corde, Nessa Tagliacorda, Maren la Cieca, Ivo Mezzaluce]
+personaggi: [L'Appello, Adelasia Cassone, Giobatta Cima, Tessa, Il ladro di corde, Gnese Cima, Zanetta Spluga, Alvise Mezzaluce]
 segni_creati: []
 segni_letti: [moschettone_preso, patto_orsola, orsola_tradita, c11_patto_tenuto, lumite_rivelata, pagina_strappata, nome_scritto, traditore_risparmiato, traditore_ucciso, c17_traditore_sfuggito, bruno_salvo, bruno_abbandonato, ladro_liberato, coro_ascoltato, bocca_compiuta, nome_aperto, campane_zitte, campane_riparate, c12_sonno, c12_coro_libero, c12_signora, c12_cuore, ivo_amico, indovinello_maren, tessa_liberata, tessa_finita, cordaio_frammento, cordaio_bruciato, c13_voce_venduta, c13_sottrazione, c14_corda_ladro, c15_cella_toccata, c15_chiave_nera, c15_tessa_sciolta, c16_penna_presa, c17_gettati_salutati, c17_capo_morto, disfatta_2, disfatta_3]
 stato: bozza
@@ -66,12 +66,12 @@ Testo: Il buio parla. Non una voce: un coro di mille voci, tutte vostre, a un to
 SCELTE
 1. Chiedete chi siano → c18_voci
    Riuscita: «Siamo l'elenco. Siamo ciò che resta quando nessuno viene più chiamato.» Effetti: xp 40
-2. Cercate Bruno tra le voci → c18_voci
+2. Cercate Giobatta tra le voci → c18_voci
    Requisito: ?segno: bruno_abbandonato
    Riuscita: una sola voce risponde, riconoscibile, fatta di ventidue: «Scusa.» Effetti: xp 40, eco +1
-3. Presentate Bruno alle voci → c18_voci
+3. Presentate Giobatta alle voci → c18_voci
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno dice i suoi ventidue nomi, uno per uno, e il buio ripete «Capo», ventidue volte, a bocca chiusa. Effetti: xp 50, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta dice i suoi ventidue nomi, uno per uno, e il buio ripete «Capo», ventidue volte, a bocca chiusa. Effetti: xp 50, rapporto: Giobatta Cima +1
 4. Lasciate cantare i Gettati → c18_voci
    Requisito: ?segno: c17_gettati_salutati
    Riuscita: i Gettati, rimasti alle vostre spalle, cantano lo stesso nome, a voce più bassa. Per un momento la bocca grande tace, per ascoltarli. Effetti: eco -1, xp 40
@@ -84,7 +84,7 @@ REGIA
 
 LOG
 - Scoperto: sotto il Coro, l'elenco; le voci sono quelle dei condannati che non sono saliti.
-- Personaggi: [[Bruno Tagliacorda]] (se salvo o come voce).
+- Personaggi: [[Giobatta Cima]] (se salvo o come voce).
 - Segni: ?bruno_abbandonato ?bruno_salvo ?c17_gettati_salutati.
 - Aperto: chi legge.
 
@@ -129,7 +129,7 @@ SCELTE
    Riuscita: è tiepida, e sul fondo ha tre granelli di lumite e un biglietto piegato: «Cari, il fondo è vostro. Con la mia firma.» Effetti: lumite 50, eco +1
 2. Raccogliete i cocci → c18_fuoco
    Requisito: ?segno: orsola_tradita
-   Riuscita: la tazza è rotta in tre pezzi, il tè versato in una macchia scura che sa di limone. Su un coccio, la firma di Orsola, ripassata due volte. Effetti: xp 40, eco +1
+   Riuscita: la tazza è rotta in tre pezzi, il tè versato in una macchia scura che sa di limone. Su un coccio, la firma di Adelasia, ripassata due volte. Effetti: xp 40, eco +1
 3. Lasciate la tazza → c18_fuoco
    Riuscita: la tazza resta a un palmo dal bordo. Qualcuno la berrà, o la romperà. Effetti: xp 20
 
@@ -140,8 +140,8 @@ REGIA
 - Fate passare una tazza vera, vuota. Chi la riceve la posa subito, e nessuno la riprende.
 
 LOG
-- Scoperto: Orsola ha lasciato qui, o ha rotto, la sua ultima tazza.
-- Personaggi: [[Orsola Fumo]] (la tazza).
+- Scoperto: Adelasia ha lasciato qui, o ha rotto, la sua ultima tazza.
+- Personaggi: [[Adelasia Cassone]] (la tazza).
 - Segni: ?patto_orsola ?orsola_tradita.
 - Aperto: chi si siede a quel tavolo.
 
@@ -352,9 +352,9 @@ SCELTE
    Requisito: ?segno: nome_scritto, ?segno: coro_ascoltato, ?segno: traditore_ucciso, !segno: pagina_strappata
    Riuscita: con quel nome pagato, i morti si sciolgono. Qualcuno della compagnia non risale. Effetti: xp 150
    Finale: [[La pagina piena]]
-5. Lasciate che Bruno confessi il primo taglio → fine_campagna
+5. Lasciate che Giobatta confessi il primo taglio → fine_campagna
    Requisito: ?segno: bruno_salvo, ?segno: moschettone_preso, ?segno: traditore_risparmiato, ?segno: coro_ascoltato, !segno: bruno_abbandonato, !segno: c11_patto_tenuto, ?sorteggio: traditore=nessa
-   Riuscita: l'Appello lo riconosce. Le ventidue voci escono dal braccio. Nessa non viene respinta. Effetti: xp 150
+   Riuscita: l'Appello lo riconosce. Le ventidue voci escono dal braccio. Gnese non viene respinta. Effetti: xp 150
    Finale: [[Le corde sciolte]]
 6. Fate cucire a Tessa una faccia a ogni morto → fine_campagna
    Requisito: ?segno: tessa_liberata, ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto, !segno: tessa_finita
@@ -362,7 +362,7 @@ SCELTE
    Finale: [[Le facce rimesse]]
 7. Fate parlare il frammento del Cordaio → fine_campagna
    Requisito: ?segno: cordaio_frammento, ?segno: moschettone_preso, ?segno: bruno_abbandonato, ?segno: traditore_ucciso, !segno: cordaio_bruciato, !segno: bruno_salvo
-   Riuscita: la voce di Bruno legge la propria riga intera, e l'Appello la ripete. Effetti: xp 150
+   Riuscita: la voce di Giobatta legge la propria riga intera, e l'Appello la ripete. Effetti: xp 150
    Finale: [[La confessione nel frammento]]
 8. Fate ciò che potete → fine_campagna
    Riuscita: nessuna strada è abbastanza larga: il libro si chiude per mano di chi resta. Effetti: xp 120
@@ -426,17 +426,17 @@ SCELTE
    Requisito: ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: c11_patto_tenuto, !segno: campane_riparate
    Riuscita: Orlo resta senza luce, e voi sapete perché. Effetti: xp 150
    Finale: [[Le lampade spente]]
-4. Spegnete la candela, e riprendete Ivo → fine_campagna
+4. Spegnete la candela, e riprendete Alvise → fine_campagna
    Requisito: ?segno: ivo_amico, ?segno: traditore_risparmiato, ?segno: lumite_rivelata, !segno: c11_patto_tenuto, ?sorteggio: traditore=ivo
-   Riuscita: Ivo si getta verso l'ultima luce. Lo strappate. La salita al buio costa metà della compagnia. Effetti: xp 150
+   Riuscita: Alvise si getta verso l'ultima luce. Lo strappate. La salita al buio costa metà della compagnia. Effetti: xp 150
    Finale: [[La candela]]
 5. Chiudete il Baratro e risalite → fine_campagna
    Requisito: ?segno: orsola_tradita, ?segno: traditore_ucciso
-   Riuscita: salendo trovate le tazze di Orsola, una per strato, ogni volta più fredde. Alla Calata vi aspetta il tavolato. Effetti: xp 150
+   Riuscita: salendo trovate le tazze di Adelasia, una per strato, ogni volta più fredde. Alla Calata vi aspetta il tavolato. Effetti: xp 150
    Finale: [[Il tè freddo]]
 6. Tagliate voi la corda maestra → fine_campagna
    Requisito: ?segno: moschettone_preso, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: bruno_salvo, !segno: c11_patto_tenuto
-   Riuscita: tagliate come ha fatto Bruno. Nessuno viene dietro di voi. Restate sotto a leggere. Effetti: xp 150
+   Riuscita: tagliate come ha fatto Giobatta. Nessuno viene dietro di voi. Restate sotto a leggere. Effetti: xp 150
    Finale: [[Il secondo taglio]]
 7. Salite con la corda del ladro → fine_campagna
    Requisito: ?segno: ladro_liberato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto
@@ -454,7 +454,7 @@ REGIA
 
 LOG
 - Scoperto: sette modi di chiudere il fondo; cambiano chi sale e a quale prezzo.
-- Personaggi: [[L'Appello]], [[Ivo Mezzaluce]] (se Ivo è il traditore e lo avete salvato), [[Orsola Fumo]] (le tazze).
+- Personaggi: [[L'Appello]], [[Alvise Mezzaluce]] (se Alvise è il traditore e lo avete salvato), [[Adelasia Cassone]] (le tazze).
 - Segni: letti molti segni lunghi (vedi le Requisito).
 - Aperto: il finale scelto (Finali).
 
@@ -467,7 +467,7 @@ SCELTE
    Requisito: ?segno: nome_aperto, ?segno: bocca_compiuta, !segno: traditore_ucciso, !segno: traditore_risparmiato, ?sorteggio: scheggia=culto
    Riuscita: il traditore vi aspetta con i Mondatori: la scheggia era sua. I nomi interi vengono dati alla Gola. Effetti: xp 150
    Finale: [[La scheggia piantata]]
-2. Date Orsola alla Gola → fine_campagna
+2. Date Adelasia alla Gola → fine_campagna
    Requisito: ?segno: orsola_tradita, ?segno: lumite_rivelata, ?segno: coro_ascoltato, ?segno: traditore_risparmiato, !segno: campane_riparate
    Riuscita: il Taglio si ferma. Non sapete se il culto avesse ragione. Effetti: xp 150
    Finale: [[La Gola sazia]]
@@ -483,7 +483,7 @@ REGIA
 
 LOG
 - Scoperto: due modi di nutrire la Gola: i nomi interi o un nemico.
-- Personaggi: [[Orsola Fumo]] (se tradita).
+- Personaggi: [[Adelasia Cassone]] (se tradita).
 - Segni: letti molti segni lunghi (vedi le Requisito).
 - Aperto: il finale scelto (Finali).
 
@@ -496,17 +496,17 @@ SCELTE
    Requisito: ?segno: c12_cuore, ?segno: coro_ascoltato, ?segno: lumite_rivelata, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto
    Riuscita: il Taglio finisce, la lumite smette di crescere. Orlo si affama, lentamente. Effetti: xp 150
    Finale: [[Il cuore]]
-2. Bruno sale al leggio → fine_campagna
+2. Giobatta sale al leggio → fine_campagna
    Requisito: ?segno: bruno_salvo, ?segno: moschettone_preso, ?segno: traditore_risparmiato, !segno: bruno_abbandonato, !segno: c11_patto_tenuto, !segno: coro_ascoltato, ?sorteggio: traditore=nessa
-   Riuscita: Bruno prende il posto dell'Appello. Nessa, la traditrice risparmiata, lo guarda farlo. Effetti: xp 150
-   Finale: [[Il posto di Bruno]]
-3. Nessa prende il leggio → fine_campagna
+   Riuscita: Giobatta prende il posto dell'Appello. Gnese, la traditrice risparmiata, lo guarda farlo. Effetti: xp 150
+   Finale: [[Il posto di Giobatta]]
+3. Gnese prende il leggio → fine_campagna
    Requisito: ?segno: bruno_abbandonato, ?segno: moschettone_preso, ?segno: traditore_risparmiato, !segno: bruno_salvo, ?sorteggio: traditore=nessa
-   Riuscita: il nome di Bruno è nel libro. Nessa, che avete risparmiata, prende il posto dell'Appello. Effetti: xp 150
+   Riuscita: il nome di Giobatta è nel libro. Gnese, che avete risparmiata, prende il posto dell'Appello. Effetti: xp 150
    Finale: [[La figlia dell'Appello]]
-4. Maren siede al leggio → fine_campagna
+4. Zanetta siede al leggio → fine_campagna
    Requisito: ?segno: indovinello_maren, ?segno: traditore_risparmiato, !segno: c11_patto_tenuto, ?sorteggio: traditore=maren
-   Riuscita: Maren, che ha risolto l'indovinello e che avete risparmiata, legge con le dita, anche se ora ha occhi che vedono. Effetti: xp 150
+   Riuscita: Zanetta, che ha risolto l'indovinello e che avete risparmiata, legge con le dita, anche se ora ha occhi che vedono. Effetti: xp 150
    Finale: [[L'archivista cieca]]
 5. Uno dei marchiati diventa il lettore → fine_campagna
    Requisito: ?segno: nome_aperto, ?segno: lumite_rivelata, ?segno: traditore_ucciso, !segno: c11_patto_tenuto, !segno: pagina_strappata
@@ -523,23 +523,23 @@ REGIA
 - Chi sale al leggio lo fa da solo. Gli altri aspettano che abbia finito di leggere il primo nome. Poi tacciono.
 
 LOG
-- Scoperto: cinque modi di prendere il posto dell'Appello: Bruno, Nessa, Maren, un marchiato, uno del Coro.
-- Personaggi: [[Bruno Tagliacorda]], [[Nessa Tagliacorda]], [[Maren la Cieca]], [[L'Appello]].
+- Scoperto: cinque modi di prendere il posto dell'Appello: Giobatta, Gnese, Zanetta, un marchiato, uno del Coro.
+- Personaggi: [[Giobatta Cima]], [[Gnese Cima]], [[Zanetta Spluga]], [[L'Appello]].
 - Segni: letti molti segni lunghi (vedi le Requisito).
 - Aperto: il finale scelto (Finali).
 
 ### SCENA c18_fine_vende — Vendere
 Immagine: fondo_venduto
-Testo: Vendere vuol dire che il fondo, o i nomi, o la compagnia stessa passano di mano. Orsola, o chi per lei, ha già fatto i conti: lo si vede dalla calligrafia, dai numeri, dalla cifra in fondo alla colonna. Nessuno vi obbliga. Le somme tornano comunque. Sulla tavola, accanto alla penna, un foglio con un solo spazio per la firma.
+Testo: Vendere vuol dire che il fondo, o i nomi, o la compagnia stessa passano di mano. Adelasia, o chi per lei, ha già fatto i conti: lo si vede dalla calligrafia, dai numeri, dalla cifra in fondo alla colonna. Nessuno vi obbliga. Le somme tornano comunque. Sulla tavola, accanto alla penna, un foglio con un solo spazio per la firma.
 
 SCELTE
-1. Mantenete il patto: il fondo va a Orsola → fine_campagna
+1. Mantenete il patto: il fondo va a Adelasia → fine_campagna
    Requisito: ?segno: c12_signora, ?segno: patto_orsola, ?segno: traditore_risparmiato, !segno: orsola_tradita
-   Riuscita: il fondo va a Orsola, voi ne avete il vantaggio. Siete i suoi carnefici di fiducia. Effetti: xp 150
+   Riuscita: il fondo va a Adelasia, voi ne avete il vantaggio. Siete i suoi carnefici di fiducia. Effetti: xp 150
    Finale: [[La Signora del Fondo]]
 2. Firmate il debito saldato → fine_campagna
    Requisito: ?segno: patto_orsola, ?segno: disfatta_2, !segno: orsola_tradita, ?sorteggio: scheggia=consiglio
-   Riuscita: Orsola vi mostra che la scheggia era sua. Il debito si salda con la consegna del fondo, e con i nomi dei compagni che il viaggio vi ha già tolto. Effetti: xp 150
+   Riuscita: Adelasia vi mostra che la scheggia era sua. Il debito si salda con la consegna del fondo, e con i nomi dei compagni che il viaggio vi ha già tolto. Effetti: xp 150
    Finale: [[Il debito saldato]]
 3. Portate su i nomi e vendeteli alle famiglie → fine_campagna
    Requisito: ?segno: lumite_rivelata, ?segno: cordaio_frammento, !segno: c11_patto_tenuto, !segno: cordaio_bruciato, !segno: traditore_ucciso, !segno: traditore_risparmiato
@@ -556,8 +556,8 @@ REGIA
 - Fate firmare un foglio vero, su un tavolo vero, anche a mano libera. Chi firma lo fa senza leggere.
 
 LOG
-- Scoperto: tre modi di vendere: a Orsola, al Consiglio, alle famiglie.
-- Personaggi: [[Orsola Fumo]], [[Consiglio di Orlo]].
+- Scoperto: tre modi di vendere: a Adelasia, al Consiglio, alle famiglie.
+- Personaggi: [[Adelasia Cassone]], [[Reggimento di Orlo]].
 - Segni: letti molti segni lunghi (vedi le Requisito).
 - Aperto: il finale scelto (Finali).
 
@@ -586,9 +586,9 @@ LOG
 ## Versione B (scaletta)
 **La sala del leggio capovolto.** Stesso scopo: la soglia, i lettori, l'Appello, gli esiti.
 1. Apertura: la soglia è un arco sospeso su un vuoto; per attraversarlo si cammina su una corda; la corda del ladro, se c'è (`ladro_liberato`), è già tesa.
-2. Chiamata: le voci vengono dal basso e dall'alto insieme; Bruno, se presente, ne riconosce una.
+2. Chiamata: le voci vengono dal basso e dall'alto insieme; Giobatta, se presente, ne riconosce una.
 3. Chiave 1: i lettori portano la pagina sul volto; chi non ha voce (`c13_voce_venduta`) viene letto dal petto.
-4. Raccordo: la tazza di Orsola, e il pane diviso; il traditore (risparmiato, ucciso o sfuggito) pesa su chi siede.
+4. Raccordo: la tazza di Adelasia, e il pane diviso; il traditore (risparmiato, ucciso o sfuggito) pesa su chi siede.
 5. Chiave 2 (costo): un compagno legge nomi non suoi; chi lo salva prende il suo posto (`eco +2`).
 6. Libro: moschettone, chiave nera, penna, pagina strappata, nome scritto: ogni segno apre una pagina diversa.
 7. Boss: l'Appello; stesse tre scelte (interrompere, ascoltare, portare via il libro).
@@ -599,7 +599,7 @@ LOG
 1. Apertura: la soglia è una porta di scaffali; dall'altra parte, il buio respira, scaffale dopo scaffale.
 2. Chiamata: i nomi sono scritti sulle pareti e si accendono quando li si nomina.
 3. Chiave 1: i lettori sono bibliotecari che camminano a ritroso, con la pagina davanti al volto.
-4. Raccordo: la tazza di Orsola è sul bancone; il pane è diviso sul tavolo di lettura.
+4. Raccordo: la tazza di Adelasia è sul bancone; il pane è diviso sul tavolo di lettura.
 5. Chiave 2: un compagno viene letto come un libro; un altro lo chiude con una mano.
 6. Libro: un leggio per ogni segno; si sceglie quale aprire per primo.
 7. Boss: l'Appello è una voce sola moltiplicata nei corridoi; si ferma con la risposta giusta.

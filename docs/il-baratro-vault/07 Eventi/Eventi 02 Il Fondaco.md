@@ -28,7 +28,7 @@ SCELTE
    Riuscita: Dentro c'è lana bianca e un bambolotto con il vostro volto cucito. Effetti: xp 30, oggetto: bambolotto di lana (Raro)
    Fallimento: Un fiato caldo vi esce in faccia e vi toglie l'aria. Effetti: vita -5
 2. Chiedete al mercante cosa c'è dentro → continua
-   Riuscita: Lui dice che è una persona che ha venduto il suo nome per la lana. Effetti: xp 15, rapporto: Bruno Tagliacorda -1
+   Riuscita: Lui dice che è una persona che ha venduto il suo nome per la lana. Effetti: xp 15, rapporto: Giobatta Cima -1
 REGIA
 - Fate sentire il respiro della balla sotto le dita, come un battito.
 
@@ -68,7 +68,7 @@ SCELTE
    Fallimento: Il sapore vi lascia un gusto amaro sulla lingua, come di chiodo. Effetti: vita -4, eco +1
 2. Chiedete alla donna dove sta il figlio venduto → continua
    Prova: MEN 13
-   Riuscita: Lei indica una porta, e dietro c'è una gabbia vuota con il nome del ragazzo inciso. Effetti: xp 30, rapporto: Ivo Mezzaluce +1
+   Riuscita: Lei indica una porta, e dietro c'è una gabbia vuota con il nome del ragazzo inciso. Effetti: xp 30, rapporto: Alvise Mezzaluce +1
 REGIA
 - La pentola deve bollire piano, ogni bolla fa un rumore di gola.
 
@@ -88,7 +88,7 @@ REGIA
 
 ### SCENA e07_sigillo — Il sigillo rubato
 Immagine: cassetto di legno con ceralacca
-Testo: In un cassetto trovate un sigillo di ceralacca nera, con il simbolo del Consiglio di Orlo. Il sigillo è caldo, come se qualcuno l'avesse appena usato. Una donna elegante, avvolta in un mantello di lana, si avvicina e vi tende la mano. Ha il volto coperto da un velo sottile di polvere di sale.
+Testo: In un cassetto trovate un sigillo di ceralacca nera, con il simbolo del Reggimento di Orlo. Il sigillo è caldo, come se qualcuno l'avesse appena usato. Una donna elegante, avvolta in un mantello di lana, si avvicina e vi tende la mano. Ha il volto coperto da un velo sottile di polvere di sale.
 SCELTE
 1. Consegnate il sigillo alla donna → continua
    Riuscita: Lei vi ringrazia con un sorriso e vi lascia una lettera sigillata. Effetti: xp 20, oggetto: lettera del Consiglio (Raro)

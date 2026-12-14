@@ -27,7 +27,7 @@ Massacri notturni, mutilazioni per far parlare, villaggi spogliati e bruciati, p
 ## Rapporto con le altre fazioni
 - [[Santa Gola]]: acquirente dei corpi. Si disprezzano e fanno affari.
 - [[Mondatori]]: nemici ufficiali, soci nel commercio.
-- [[Consiglio di Orlo]]: li definisce «fuorilegge» e riceve da loro la lumite recuperata.
+- [[Reggimento di Orlo]]: li definisce «fuorilegge» e riceve da loro la lumite recuperata.
 - [[Cordata Grigia]]: i Grigi sono Brulli mancati, e lo sanno.
 - [[Ordine della Corda]]: li uccide a vista.
 - [[Primo Popolo]]: non lo conoscono.

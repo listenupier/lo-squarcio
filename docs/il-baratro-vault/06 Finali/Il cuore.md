@@ -86,10 +86,10 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Ha tenuto la mano a chi è entrato fino al polso, e poi il cristallo l'ha separata. Conta i nodi sulla mano vuota.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Dice che il battito è nella pagina 31 del suo diario, già scritto. Non lo dice come una consolazione.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Gli porta una lampada ogni volta che passa, per anni. La lampada resta spenta.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Ha chiesto di entrare lui, e gli hanno detto di no. Si scusa con chi è dentro.
+- **[[Gnese Cima]]** (se è lei la traditrice): Ha tenuto la mano a chi è entrato fino al polso, e poi il cristallo l'ha separata. Conta i nodi sulla mano vuota.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Dice che il battito è nella pagina 31 del suo diario, già scritto. Non lo dice come una consolazione.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Gli porta una lampada ogni volta che passa, per anni. La lampada resta spenta.
+- **[[Giobatta Cima]]** (se lo avete portato): Ha chiesto di entrare lui, e gli hanno detto di no. Si scusa con chi è dentro.
 - **[[Tessa]]** (se liberata): Cuce un piccolo drappo e lo posa sul muro, davanti al nome. Dice che il muro ha freddo.
 
 ## Da collegare

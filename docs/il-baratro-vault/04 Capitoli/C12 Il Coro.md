@@ -6,7 +6,7 @@ strato: "[[06 Le Discenderie]]"
 movimento: II
 atto: VI
 versioni: [A, B, C]
-personaggi: [Il Coro, L'Appello, Bruno Tagliacorda, Orsola Fumo]
+personaggi: [Il Coro, L'Appello, Giobatta Cima, Adelasia Cassone]
 segni_creati: [coro_ascoltato, c12_sonno, c12_coro_libero, c12_signora, c12_cuore]
 segni_letti: [bruno_salvo, bruno_abbandonato, lumite_rivelata, campane_zitte, campane_riparate, patto_orsola, orsola_tradita, c11_morti_detti, c10_braccio_di_bruno, c09_bugia_a_bruno, coro_ascoltato]
 stato: bozza
@@ -68,7 +68,7 @@ SCELTE
    Requisito: ?segno: campane_riparate
 
 AMBIENTE
-- Una faccia ha i tratti di una guardia di Orsola; era sulla rampa fino a poco fa.
+- Una faccia ha i tratti di una guardia di Adelasia; era sulla rampa fino a poco fa.
 
 REGIA
 - Tenete il silenzio mentre i giocatori scelgono. Il corridoio si comporta secondo le campane.
@@ -147,22 +147,22 @@ SCELTE
    Effetti: eco +2, xp 30
 2. Lasciate lo spazio vuoto → c12_addii
    Effetti: xp 30
-3. Cercate il nome di Bruno → c12_addii
+3. Cercate il nome di Giobatta → c12_addii
    Requisito: ?segno: bruno_abbandonato
    Riuscita: c'è, scritto da poco, con la lumite ancora molle. Sotto, ventidue più piccoli. Effetti: eco +1, xp 30
-4. Fermate Bruno davanti allo spazio → c12_addii
+4. Fermate Giobatta davanti allo spazio → c12_addii
    Requisito: ?segno: bruno_salvo
-   Effetti: rapporto: Bruno Tagliacorda +1, xp 30
+   Effetti: rapporto: Giobatta Cima +1, xp 30
 
 AMBIENTE
-- Se Bruno è con voi, si ferma davanti allo spazio liscio e non dice niente. Le sue voci invece sì: tutte insieme, una sola parola, bassa.
+- Se Giobatta è con voi, si ferma davanti allo spazio liscio e non dice niente. Le sue voci invece sì: tutte insieme, una sola parola, bassa.
 
 REGIA
-- Se Bruno è con voi, fate dire alle ventidue voci «Capo» una volta, molto piano, e basta.
+- Se Giobatta è con voi, fate dire alle ventidue voci «Capo» una volta, molto piano, e basta.
 
 LOG
 - Scoperto: uno spazio libero nel muro dei nomi aspetta un nome in più.
-- Personaggi: [[Bruno Tagliacorda]] (se è con voi, o il suo nome sul muro).
+- Personaggi: [[Giobatta Cima]] (se è con voi, o il suo nome sul muro).
 - Segni: letto ?segno: bruno_abbandonato, letto ?segno: bruno_salvo.
 - Aperto: chi sarà scritto nello spazio.
 
@@ -171,19 +171,19 @@ Immagine: fuoco_coro
 Testo: Accendete un fuoco con le ultime schegge. Fa caldo, per un'ora. Qualcuno racconta una storia. Qualcuno non la finisce. Le voci del Coro si abbassano, come per ascoltare. Il fumo sale dritto, in una stanza dove non c'è un soffitto che lo fermi. Chi porta il Nome Aperto lo guarda fino all'ultimo.
 
 DIALOGO
-- [[Bruno Tagliacorda]] (se è con voi, rivolto al fuoco): «Nessa cantava male. Cantava lo stesso. Non l'ho mai detto a nessuno.»
+- [[Giobatta Cima]] (se è con voi, rivolto al fuoco): «Gnese cantava male. Cantava lo stesso. Non l'ho mai detto a nessuno.»
 
 SCELTE
 1. Dividete il pane → c12_chiamante
    Effetti: vita +4, xp 20
 2. Scrivete una lettera per Orlo → c12_chiamante
    Effetti: xp 30
-3. Ditegli la verità su Nessa → c12_chiamante
+3. Ditegli la verità su Gnese → c12_chiamante
    Requisito: ?segno: c09_bugia_a_bruno
-   Riuscita: Bruno ascolta senza muovere il volto. Poi si siede con la schiena girata. Effetti: eco +1, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta ascolta senza muovere il volto. Poi si siede con la schiena girata. Effetti: eco +1, rapporto: Giobatta Cima +1
 4. Chiedetegli del braccio che non ha più → c12_chiamante
    Requisito: ?segno: c10_braccio_di_bruno
-   Riuscita: Bruno dice: «Era l'unico pezzo di me che non aveva nomi dentro.» Effetti: rapporto: Bruno Tagliacorda +1, xp 30
+   Riuscita: Giobatta dice: «Era l'unico pezzo di me che non aveva nomi dentro.» Effetti: rapporto: Giobatta Cima +1, xp 30
 5. Mettete una guardia sulla rampa → c12_chiamante
    Requisito: ?segno: orsola_tradita
    Effetti: xp 30
@@ -196,7 +196,7 @@ REGIA
 
 LOG
 - Scoperto: il fuoco prima della fine; qualcuno dice ciò che non aveva detto.
-- Personaggi: [[Bruno Tagliacorda]] (se salvo), [[Orsola Fumo]] (alle spalle, se tradita).
+- Personaggi: [[Giobatta Cima]] (se salvo), [[Adelasia Cassone]] (alle spalle, se tradita).
 - Segni: letto ?segno: c09_bugia_a_bruno, ?segno: c10_braccio_di_bruno, ?segno: orsola_tradita.
 - Aperto: il Chiamante.
 
@@ -215,9 +215,9 @@ SCELTE
 2. Fatelo tacere leggendo i suoi nomi → c12_apre
    Requisito: ?segno: lumite_rivelata
    Riuscita: a ogni nome una bocca si chiude, in ordine, fino all'ultima. Effetti: eco +1, xp 70
-3. Lasciate che Bruno la tenga → c12_apre
+3. Lasciate che Giobatta la tenga → c12_apre
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno afferra la vena con la mano buona. Le sue ventidue voci gridano. Lui no. Effetti: xp 70, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta afferra la vena con la mano buona. Le sue ventidue voci gridano. Lui no. Effetti: xp 70, rapporto: Giobatta Cima +1
 
 BARK
 - Il Chiamante · entra in combattimento · «(tutte le bocche, il vostro nome.)»
@@ -233,7 +233,7 @@ REGIA
 
 LOG
 - Scoperto: il Chiamante è la voce del Coro che prende dentro i vivi; a metà scontro smette di chiamare e comincia a chiedere.
-- Personaggi: [[Bruno Tagliacorda]] (se salvo).
+- Personaggi: [[Giobatta Cima]] (se salvo).
 - Segni: letto ?segno: lumite_rivelata, ?segno: bruno_salvo.
 - Aperto: perché, a metà, si volta.
 
@@ -250,9 +250,9 @@ SCELTE
    Effetti: eco +1, xp 50, +segno: coro_ascoltato
 2. Chiedete cosa c'è più in basso → c12_svolta
    Effetti: xp 30
-3. Chiedete dei ventidue di Bruno → c12_svolta
+3. Chiedete dei ventidue di Giobatta → c12_svolta
    Requisito: ?segno: bruno_salvo
-   Riuscita: «Sono con noi. Anche lui, se vuole. Ma lui vuole restare con voi.» Effetti: xp 30, rapporto: Bruno Tagliacorda +1
+   Riuscita: «Sono con noi. Anche lui, se vuole. Ma lui vuole restare con voi.» Effetti: xp 30, rapporto: Giobatta Cima +1
 
 AMBIENTE
 - Nel petto aperto del Coro, tra i morti, c'è il cappello da marinaio del Leviatano. Non è lo stesso: è il suo gemello.
@@ -275,7 +275,7 @@ SCELTE
    Requisito: ?segno: campane_riparate
 2. Liberate la sua voce: il Coro Libero → c12_libero
    Requisito: ?segno: coro_ascoltato
-3. Consegnatelo a Orsola: la Signora del Fondo → c12_signora
+3. Consegnatelo a Adelasia: la Signora del Fondo → c12_signora
    Requisito: ?segno: patto_orsola, !segno: orsola_tradita
 4. Prendetelo dentro di voi: il Cuore → c12_cuore
 5. Scendete senza decidere → c12_sotto
@@ -347,14 +347,14 @@ LOG
 
 ### SCENA c12_signora — La Signora del Fondo
 Immagine: orsola_coro
-Testo: Orsola vi ha seguiti a distanza. Entra adesso, senza guardie, e il Coro si volta verso di lei come un cane che riconosce il padrone sbagliato. Siede sul bordo del petto aperto e posa le mani sulle facce, una dopo l'altra. Le bocche le dicono «Signora». Lei sorride, finalmente, senza fretta, come a una cena che va bene.
+Testo: Adelasia vi ha seguiti a distanza. Entra adesso, senza guardie, e il Coro si volta verso di lei come un cane che riconosce il padrone sbagliato. Siede sul bordo del petto aperto e posa le mani sulle facce, una dopo l'altra. Le bocche le dicono «Signora». Lei sorride, finalmente, senza fretta, come a una cena che va bene.
 
 DIALOGO
-- [[Orsola Fumo]] (accarezzando una faccia): «Buono. Buono. Ci siamo noi adesso.»
+- [[Adelasia Cassone]] (accarezzando una faccia): «Buono. Buono. Ci siamo noi adesso.»
 
 SCELTE
-1. Consegnate il Coro a Orsola → c12_sotto
-   Riuscita: Orsola vi ringrazia con un cenno, e sul bordo del letto una guardia vi porge una borsa. Effetti: lumite +150, eco +1, +segno: c12_signora
+1. Consegnate il Coro a Adelasia → c12_sotto
+   Riuscita: Adelasia vi ringrazia con un cenno, e sul bordo del letto una guardia vi porge una borsa. Effetti: lumite +150, eco +1, +segno: c12_signora
 2. Rompete il patto sul fatto, riprendetevi la scelta → c12_svolta
    Effetti: xp 20
 
@@ -362,11 +362,11 @@ AMBIENTE
 - Il Coro la chiama «Signora» con una voce un po' troppo uguale: le sillabe vengono tutte dalla stessa bocca.
 
 REGIA
-- Orsola parla piano, a sé stessa. Non rivolta a voi, tranne per l'ultima frase.
+- Adelasia parla piano, a sé stessa. Non rivolta a voi, tranne per l'ultima frase.
 
 LOG
-- Scoperto: Orsola prende il Coro; da qui, il Consiglio governa i morti.
-- Personaggi: [[Orsola Fumo]], [[Il Coro]].
+- Scoperto: Adelasia prende il Coro; da qui, il Consiglio governa i morti.
+- Personaggi: [[Adelasia Cassone]], [[Il Coro]].
 - Segni: +c12_signora.
 - Aperto: quanto dura prima che il Coro la riconosca.
 
@@ -431,9 +431,9 @@ LOG
 **La navata dei morti.** Stesso scopo: entrare nel Coro, abbatterne il capo, scoprire l'Appello.
 1. Apertura: la porta è un arco di campane rovesciate; entrando, ogni campana ripete uno dei vostri nomi. Prova di squadra FOR per spezzare un battaglio.
 2. Il corridoio è una navata di nicchie con facce: se `campane_zitte`, tutte urlano senza voce; se `campane_riparate`, dormono. Prova di squadra MEN o AGI.
-3. Il muro dei nomi con lo spazio libero: si legge `bruno_abbandonato` (nome nuovo) o `bruno_salvo` (Bruno si ferma).
+3. Il muro dei nomi con lo spazio libero: si legge `bruno_abbandonato` (nome nuovo) o `bruno_salvo` (Giobatta si ferma).
 4. Intimità: il fuoco con le ultime schegge, come in A (`c09_bugia_a_bruno`, `c10_braccio_di_bruno`, `orsola_tradita`).
-5. Boss: il Chiamante scende dal soffitto come un lampadario di facce. Scelta di costo: chi tiene la vena (vita -8, eco +2) oppure Bruno se salvo.
+5. Boss: il Chiamante scende dal soffitto come un lampadario di facce. Scelta di costo: chi tiene la vena (vita -8, eco +2) oppure Giobatta se salvo.
 6. Il Coro si apre e ha paura: guardano in basso. `coro_ascoltato` se lo si ascolta fino alla fine.
 7. Le quattro svolte: il Sonno (`c12_sonno`), il Coro Libero (`c12_coro_libero`), la Signora del Fondo (`c12_signora`), il Cuore (`c12_cuore`).
 8. Chiusura: la scala di vetro; tutte portano sotto.

@@ -6,14 +6,14 @@ strato: "[[01 La Calata]]"
 movimento: I
 atto: I
 versioni: [A, B, C]
-personaggi: [Nessa Tagliacorda, Il ladro di corde, Il Cordaio Impiccato]
+personaggi: [Gnese Cima, Il ladro di corde, Il Cordaio Impiccato]
 segni_creati: [ladro_liberato, cordaio_frammento, cordaio_bruciato, c02_nessa_dita]
 segni_letti: [c01_ghita_salva, c01_ragazzo_salvo, c01_fila_intera, c01_fila_muta, c01_corda_detta, c01_corda_taciuta]
 stato: bozza
 ---
 # C02 Il Cordaio Impiccato
 
-**Sinossi.** Nella taverna Cappio Basso Nessa chiede di scendere con voi. Sul ponte di corda una gabbia regge un ladro mezzo morto, e liberarlo costa. Più in basso, appeso alla corda maestra, il Cordaio ripete l'ultima frase di Bruno: «Scusatemi. Non c'era altro modo.» Dietro i denti ha un frammento di lumite.
+**Sinossi.** Nella taverna Cappio Basso Gnese chiede di scendere con voi. Sul ponte di corda una gabbia regge un ladro mezzo morto, e liberarlo costa. Più in basso, appeso alla corda maestra, il Cordaio ripete l'ultima frase di Giobatta: «Scusatemi. Non c'era altro modo.» Dietro i denti ha un frammento di lumite.
 
 ## Struttura
 - **APERTURA**: c02_taverna
@@ -25,15 +25,15 @@ stato: bozza
 Scene di raccordo e di bivio: c02_scampato_ghita, c02_scampato_nino, c02_scampato_intera, c02_scampato_muta (alternative: ne vale una, secondo i segni di C01), c02_nessa, c02_discesa (prova di squadra), c02_ladro, c02_veglia (intimità), c02_voce, c02_dopo.
 
 ## Collegamenti
-- Viene da: [[C01 La corda tagliata]]. Legge `c01_ghita_salva`, `c01_ragazzo_salvo`, `c01_fila_intera`, `c01_fila_muta` (chi è uscito dal Taglio al posto di chi), `c01_corda_detta` e `c01_corda_taciuta` (cosa sa Nessa del taglio).
+- Viene da: [[C01 La corda tagliata]]. Legge `c01_ghita_salva`, `c01_ragazzo_salvo`, `c01_fila_intera`, `c01_fila_muta` (chi è uscito dal Taglio al posto di chi), `c01_corda_detta` e `c01_corda_taciuta` (cosa sa Gnese del taglio).
 - Porta a: `ladro_liberato` (C14 e C18), `cordaio_frammento` e `cordaio_bruciato` (C17). `c02_nessa_dita` viene letto in [[C04 Il Tessitore di Volti]].
-- Nasce qui il rapporto con [[Nessa Tagliacorda]]: da ora è con voi fino al capitolo 6.
+- Nasce qui il rapporto con [[Gnese Cima]]: da ora è con voi fino al capitolo 6.
 
 ## Versione A (completa)
 
 ### SCENA c02_taverna — Cappio Basso
 Immagine: fuoco
-Testo: La taverna Cappio Basso odora di sego e di piedi. Ogni tavolo ha un moschettone appeso, uno per morto. Il barista conta le monete con la lingua tra i denti. «Pagate prima, scendete dopo.» Sopra il camino c'è un pezzo di corda annerita. Sotto, [[Nessa Tagliacorda|Nessa]] siede da sola e non beve. Nell'aria c'è il rumore di una sala che fa finta di non guardare.
+Testo: La taverna Cappio Basso odora di sego e di piedi. Ogni tavolo ha un moschettone appeso, uno per morto. Il barista conta le monete con la lingua tra i denti. «Pagate prima, scendete dopo.» Sopra il camino c'è un pezzo di corda annerita. Sotto, [[Gnese Cima|Gnese]] siede da sola e non beve. Nell'aria c'è il rumore di una sala che fa finta di non guardare.
 
 DIALOGO
 - Il barista (senza alzare gli occhi): «Chi scende paga la corda. Chi sale paga la sedia.»
@@ -52,7 +52,7 @@ SCELTE
    Fallimento: Il polso scrocchia. Il minatore ride. Voi no. Effetti: vita -3
 
 AMBIENTE
-- Alla finestra passa un Mondatore con il secchio del sale. Nessa, senza girarsi, si porta due dita alle labbra e le toglie subito.
+- Alla finestra passa un Mondatore con il secchio del sale. Gnese, senza girarsi, si porta due dita alle labbra e le toglie subito.
 - Sotto il bancone c'è una cassetta di moschettoni nuovi, già forati per il filo: la taverna li appende prima che servano.
 
 REGIA
@@ -60,7 +60,7 @@ REGIA
 
 LOG
 - Scoperto: a Cappio Basso si appende un moschettone per ogni morto; il Cordaio «guarda chi risale».
-- Personaggi: il barista, Nessa Tagliacorda.
+- Personaggi: il barista, Gnese Cima.
 - Segni: nessuno.
 - Aperto: chi, tra quelli del Taglio, è sceso e chi no.
 
@@ -182,44 +182,44 @@ LOG
 
 ### SCENA c02_nessa — Il cavo in mano
 Immagine: corda
-Testo: [[Nessa Tagliacorda|Nessa]] si alza quando le passate accanto. Ha le mani rosse di nodi, e la destra, di nuovo, in tasca. «Uno, due, tre.» Si ferma. «Vengo con voi. So le corde, so medicare, so cos'ha fatto mio padre.» Non è una richiesta. «Se muoio, muoio col cavo in mano. Voglio solo sapere chi l'ha tagliato.»
+Testo: [[Gnese Cima|Gnese]] si alza quando le passate accanto. Ha le mani rosse di nodi, e la destra, di nuovo, in tasca. «Uno, due, tre.» Si ferma. «Vengo con voi. So le corde, so medicare, so cos'ha fatto mio padre.» Non è una richiesta. «Se muoio, muoio col cavo in mano. Voglio solo sapere chi l'ha tagliato.»
 
 DIALOGO
-- [[Nessa Tagliacorda]] (guardando il fuoco, non voi): «Il Consiglio mi ha dato un permesso di discesa senza data. Per cercare la corda. Non per cercare lui. Ho letto la riga due volte.»
-- [[Nessa Tagliacorda]]: «Non vi chiedo di fidarvi. Vi chiedo di non lasciarmi indietro.»
+- [[Gnese Cima]] (guardando il fuoco, non voi): «Il Consiglio mi ha dato un permesso di discesa senza data. Per cercare la corda. Non per cercare lui. Ho letto la riga due volte.»
+- [[Gnese Cima]]: «Non vi chiedo di fidarvi. Vi chiedo di non lasciarmi indietro.»
 
 SCELTE
 1. Portatela con voi → c02_discesa
-   Riuscita: «Quattro» dice lei, e smette di contare. Si mette in spalla il suo cavo. Effetti: xp 15, rapporto: Nessa Tagliacorda +1
+   Riuscita: «Quattro» dice lei, e smette di contare. Si mette in spalla il suo cavo. Effetti: xp 15, rapporto: Gnese Cima +1
 2. Ditele del taglio e portatela → c02_discesa
    Requisito: ?segno: c01_corda_taciuta
-   Riuscita: Nessa ascolta fino in fondo. «Lo sapevo.» Poi: «Chi altro lo sa?» Vi segue. Effetti: xp 25, rapporto: Nessa Tagliacorda +1
+   Riuscita: Gnese ascolta fino in fondo. «Lo sapevo.» Poi: «Chi altro lo sa?» Vi segue. Effetti: xp 25, rapporto: Gnese Cima +1
 3. Ditele che il Consiglio lo sa già → c02_discesa
    Requisito: ?segno: c01_corda_detta
-   Riuscita: «Lo ha gridato il banditore stamattina, in piazza. Tagliata di netto.» Si morde l'interno della guancia. «A loro costava poco dirlo.» Viene lo stesso. Effetti: xp 10, rapporto: Nessa Tagliacorda -1
+   Riuscita: «Lo ha gridato il banditore stamattina, in piazza. Tagliata di netto.» Si morde l'interno della guancia. «A loro costava poco dirlo.» Viene lo stesso. Effetti: xp 10, rapporto: Gnese Cima -1
 4. Dite che dovrà obbedire → c02_discesa
-   Riuscita: «Obbedisco ai nodi, non agli uomini.» Si mette in spalla il cavo e passa avanti. Effetti: xp 10, rapporto: Nessa Tagliacorda -1
+   Riuscita: «Obbedisco ai nodi, non agli uomini.» Si mette in spalla il cavo e passa avanti. Effetti: xp 10, rapporto: Gnese Cima -1
 
 AMBIENTE
-- Sul tavolo di Nessa c'è un solo bicchiere, vuoto, capovolto sul sottobicchiere: lo ha rovesciato per non berlo.
+- Sul tavolo di Gnese c'è un solo bicchiere, vuoto, capovolto sul sottobicchiere: lo ha rovesciato per non berlo.
 
 REGIA
-- Nessa parla e conta con la stessa voce piatta. Dopo «cos'ha fatto mio padre», una breve pausa.
+- Gnese parla e conta con la stessa voce piatta. Dopo «cos'ha fatto mio padre», una breve pausa.
 
 LOG
-- Scoperto: Nessa ha un permesso di discesa senza data e vuole sapere chi ha tagliato la corda di suo padre.
-- Personaggi: Nessa Tagliacorda (compagna da ora).
+- Scoperto: Gnese ha un permesso di discesa senza data e vuole sapere chi ha tagliato la corda di suo padre.
+- Personaggi: Gnese Cima (compagna da ora).
 - Segni: ?c01_corda_taciuta, ?c01_corda_detta.
 - Aperto: cosa tiene nella tasca; perché dice «so cos'ha fatto».
 
 ### SCENA c02_discesa — I nodi con i nomi
 Immagine: corda
-Testo: La corda maestra scende nel buio con un cigolio regolare. Ogni dieci metri c'è un nodo, e ogni nodo ha un nome inciso nel cuoio: i nomi di chi è caduto. Il muschio vi lascia le mani verdi e luminose. Sale un odore dolce, di frutta lasciata troppo tempo nel sacco. Nessa scende per prima e tocca ogni nome con un dito.
+Testo: La corda maestra scende nel buio con un cigolio regolare. Ogni dieci metri c'è un nodo, e ogni nodo ha un nome inciso nel cuoio: i nomi di chi è caduto. Il muschio vi lascia le mani verdi e luminose. Sale un odore dolce, di frutta lasciata troppo tempo nel sacco. Gnese scende per prima e tocca ogni nome con un dito.
 
 SCELTE
-1. Scendete in cordata, Nessa in testa → c02_gabbia
+1. Scendete in cordata, Gnese in testa → c02_gabbia
    Prova: SQUADRA AGI 30
-   Riuscita: Nessa detta il ritmo con i nodi, e nessuno sbaglia un appoggio. Effetti: xp 20, rapporto: Nessa Tagliacorda +1
+   Riuscita: Gnese detta il ritmo con i nodi, e nessuno sbaglia un appoggio. Effetti: xp 20, rapporto: Gnese Cima +1
    Fallimento: Un nodo scorre. Due di voi si bruciano i palmi fino alla carne. Effetti: vita -3
 2. Leggete i nomi mentre scendete → c02_gabbia
    Prova: MEN 11
@@ -230,31 +230,31 @@ SCELTE
    Riuscita: La corda geme. I nodi tengono. Sotto di voi qualcuno ride di sollievo. Effetti: xp 15
 
 AMBIENTE
-- Il nome sul nodo che Nessa tocca più a lungo è scritto in una grafia che non è quella degli altri.
+- Il nome sul nodo che Gnese tocca più a lungo è scritto in una grafia che non è quella degli altri.
 
 REGIA
-- Il cigolio della corda scandisce il tempo. Una breve pausa a ogni nodo toccato da Nessa.
+- Il cigolio della corda scandisce il tempo. Una breve pausa a ogni nodo toccato da Gnese.
 
 LOG
 - Scoperto: i nodi della corda maestra portano i nomi dei caduti.
-- Personaggi: Nessa Tagliacorda.
+- Personaggi: Gnese Cima.
 - Segni: nessuno.
-- Aperto: il nome che Nessa tocca più a lungo.
+- Aperto: il nome che Gnese tocca più a lungo.
 
 ### SCENA c02_gabbia — La gabbia
 Immagine: corda
-Testo: Un ponte di corda attraversa la gola. A metà pende una gabbia di vimini con dentro un uomo che non si muove. Ha le labbra blu. Sulla gabbia c'è un cartello: «Ladro di corde». I minatori hanno lasciato sotto un secchio d'acqua. Il secchio è vuoto da giorni. Quando Nessa posa il piede sul ponte, il ponte si abbassa di una spanna.
+Testo: Un ponte di corda attraversa la gola. A metà pende una gabbia di vimini con dentro un uomo che non si muove. Ha le labbra blu. Sulla gabbia c'è un cartello: «Ladro di corde». I minatori hanno lasciato sotto un secchio d'acqua. Il secchio è vuoto da giorni. Quando Gnese posa il piede sul ponte, il ponte si abbassa di una spanna.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (guardando il cartello): «Chi taglia le corde, quaggiù, lo appendono a una. È la regola. È scritta da qualche parte.»
+- [[Gnese Cima]] (guardando il cartello): «Chi taglia le corde, quaggiù, lo appendono a una. È la regola. È scritta da qualche parte.»
 
 SCELTE
-1. Ordinate a Nessa di tenere la sagola → c02_ladro
-   Riuscita: Nessa avvolge la sagola attorno alla mano libera e tira. Il vimini cede, l'uomo cade tra le vostre braccia. Quando Nessa molla, la corda le porta via due dita. Non grida. Dice: «Otto.» Effetti: xp 15, rapporto: Nessa Tagliacorda -1, +segno: ladro_liberato, +segno: c02_nessa_dita
+1. Ordinate a Gnese di tenere la sagola → c02_ladro
+   Riuscita: Gnese avvolge la sagola attorno alla mano libera e tira. Il vimini cede, l'uomo cade tra le vostre braccia. Quando Gnese molla, la corda le porta via due dita. Non grida. Dice: «Otto.» Effetti: xp 15, rapporto: Gnese Cima -1, +segno: ladro_liberato, +segno: c02_nessa_dita
 2. Tenete voi la sagola, a mani nude → c02_ladro
    Prova: FOR 13
    Riuscita: I palmi si aprono, ma la sagola tiene. L'uomo cade tra le vostre braccia, leggero come un sacco di paglia. Effetti: vita -4, +segno: ladro_liberato
-   Fallimento: La sagola vi scappa. Nessa la prende al volo, e il peso se la porta via insieme alle dita. L'uomo cade lo stesso, vivo. Effetti: vita -3, +segno: ladro_liberato, +segno: c02_nessa_dita
+   Fallimento: La sagola vi scappa. Gnese la prende al volo, e il peso se la porta via insieme alle dita. L'uomo cade lo stesso, vivo. Effetti: vita -3, +segno: ladro_liberato, +segno: c02_nessa_dita
 3. Lasciatelo dov'è → c02_veglia
    Riuscita: Passate. Alle vostre spalle la gabbia dondola da sola. Effetti: eco +1
 
@@ -262,17 +262,17 @@ AMBIENTE
 - Il secchio sotto la gabbia ha il fondo segnato dal rosso della ruggine, e da un sedimento più chiaro: acqua evaporata, sale.
 
 REGIA
-- Il ponte che scende di una spanna: un colpo basso di corda tesa. Pausa lunga prima che Nessa si offra, se lo fa.
+- Il ponte che scende di una spanna: un colpo basso di corda tesa. Pausa lunga prima che Gnese si offra, se lo fa.
 
 LOG
 - Scoperto: i minatori appendono i ladri di corde in gabbia sopra il vuoto; liberare uno costa a chi tiene la corda.
-- Personaggi: Nessa Tagliacorda, il ladro di corde.
-- Segni: +ladro_liberato, +c02_nessa_dita (se Nessa tiene la corda).
+- Personaggi: Gnese Cima, il ladro di corde.
+- Segni: +ladro_liberato, +c02_nessa_dita (se Gnese tiene la corda).
 - Aperto: cosa sa il ladro del Cordaio.
 
 ### SCENA c02_ladro — Il filo del ladro
 Immagine: ossa
-Testo: L'uomo respira. Ha il naso rotto e sul polso un tatuaggio da cordaio: sei anelli, uno cancellato. Tossisce sangue sul vimini. Sulle spalle, segni di corda fatti e rifatti. Nessa ha una mano avvolta nella manica e non la guarda: guarda lui, perché è più facile. L'uomo vi osserva a lungo, come si pesa un carico.
+Testo: L'uomo respira. Ha il naso rotto e sul polso un tatuaggio da cordaio: sei anelli, uno cancellato. Tossisce sangue sul vimini. Sulle spalle, segni di corda fatti e rifatti. Gnese ha una mano avvolta nella manica e non la guarda: guarda lui, perché è più facile. L'uomo vi osserva a lungo, come si pesa un carico.
 
 DIALOGO
 - [[Il ladro di corde]] (a mezza bocca, la voce di chi non beve da giorni): «Non m'importa il vostro nome. M'importa il vostro peso.»
@@ -297,42 +297,42 @@ REGIA
 - Respiro rotto del ladro in primo piano. Il rumore del vimini che cede, sullo sfondo. Il ladro non dice grazie e non dice il proprio nome.
 
 LOG
-- Scoperto: il ladro è stato nella cordata di Bruno e ha visto il Cordaio dire l'ultima frase; vi lascia un fischio.
+- Scoperto: il ladro è stato nella cordata di Giobatta e ha visto il Cordaio dire l'ultima frase; vi lascia un fischio.
 - Personaggi: il ladro di corde.
 - Segni: ?ladro_liberato (implicito).
 - Aperto: dove va, con la sua corda.
 
 ### SCENA c02_veglia — Il conto dei nodi
 Immagine: fuoco
-Testo: Una cengia sopra il vuoto, la lanterna al minimo. Nessa avvolge un cavo di scorta in anelli uguali, uno dopo l'altro, senza guardarli. Fuori dal cerchio di luce la corda maestra continua a scendere. Il sego brucia con un sibilo che somiglia a una parola. Il pane è finito. C'è del formaggio, e un fiasco che il barista vi ha venduto a prezzo da amici.
+Testo: Una cengia sopra il vuoto, la lanterna al minimo. Gnese avvolge un cavo di scorta in anelli uguali, uno dopo l'altro, senza guardarli. Fuori dal cerchio di luce la corda maestra continua a scendere. Il sego brucia con un sibilo che somiglia a una parola. Il pane è finito. C'è del formaggio, e un fiasco che il barista vi ha venduto a prezzo da amici.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (guardando il cavo, non voi): «Conto i nodi quando non riesco a dormire. Mio padre me li contava per farmi addormentare.»
+- [[Gnese Cima]] (guardando il cavo, non voi): «Conto i nodi quando non riesco a dormire. Mio padre me li contava per farmi addormentare.»
 
 SCELTE
 1. Chiedetele di suo padre → c02_cordai
    Prova: MEN 12
-   Riuscita: «Contava i nodi per farmi dormire. Adesso li conto io, per lui.» Si asciuga la faccia con il dorso della mano. Effetti: xp 20, rapporto: Nessa Tagliacorda +1
-   Fallimento: Nessa si alza e va a sedersi più in là. Conta, ma non ad alta voce. Effetti: rapporto: Nessa Tagliacorda -1
+   Riuscita: «Contava i nodi per farmi dormire. Adesso li conto io, per lui.» Si asciuga la faccia con il dorso della mano. Effetti: xp 20, rapporto: Gnese Cima +1
+   Fallimento: Gnese si alza e va a sedersi più in là. Conta, ma non ad alta voce. Effetti: rapporto: Gnese Cima -1
 2. Fasciatele la mano → c02_cordai
    Requisito: ?segno: c02_nessa_dita
-   Riuscita: Lei si lascia fare con lo sguardo altrove. Il moncone è pulito, quasi ordinato. «Se la perdo tutta, i nodi li faccio con l'altra.» Effetti: xp 20, rapporto: Nessa Tagliacorda +1
+   Riuscita: Lei si lascia fare con lo sguardo altrove. Il moncone è pulito, quasi ordinato. «Se la perdo tutta, i nodi li faccio con l'altra.» Effetti: xp 20, rapporto: Gnese Cima +1
 3. Dormite a turni → c02_cordai
    Riuscita: Nel sonno qualcuno, accanto a voi, parla con la voce di un altro. Effetti: vita +6, eco +1
-4. Restate svegli a guardare Nessa → c02_cordai
+4. Restate svegli a guardare Gnese → c02_cordai
    Prova: MEN 11
    Riuscita: Quando crede che dormiate, tira fuori dalla tasca una cosa piccola e bianca, lunga come un dito. La porta all'orecchio. Parla, senza suono, e la rimette via. Effetti: xp 20
    Fallimento: Vi addormentate. Svegliandovi trovate la sua branda vuota e calda, e il suo cavo in ordine. Effetti: eco +1
 
 AMBIENTE
-- Nessa lega ogni anello con un nodo che non ha nome: uno diverso per ognuno.
+- Gnese lega ogni anello con un nodo che non ha nome: uno diverso per ognuno.
 
 REGIA
-- Il sego sibila. Lasciate una pausa lunga prima della domanda su suo padre: è il momento in cui parla Nessa, non voi.
+- Il sego sibila. Lasciate una pausa lunga prima della domanda su suo padre: è il momento in cui parla Gnese, non voi.
 
 LOG
-- Scoperto: Nessa conta i nodi per dormire; il padre li contava per lei.
-- Personaggi: Nessa Tagliacorda.
+- Scoperto: Gnese conta i nodi per dormire; il padre li contava per lei.
+- Personaggi: Gnese Cima.
 - Segni: ?c02_nessa_dita.
 - Aperto: la cosa bianca che tiene in tasca e porta all'orecchio.
 
@@ -370,10 +370,10 @@ LOG
 
 ### SCENA c02_voce — Una voce di gola rotta
 Immagine: corda
-Testo: Dal fondo della corda arriva uno scricchiolio ritmico. Uno, due, tre. Poi una voce di gola rotta: «Scusatemi. Non c'era altro modo.» Non è la voce di un cordaio. Ha la cadenza di chi chiede perdono, e Nessa si è fermata con le dita sul cavo. Il cappio gira piano verso di voi.
+Testo: Dal fondo della corda arriva uno scricchiolio ritmico. Uno, due, tre. Poi una voce di gola rotta: «Scusatemi. Non c'era altro modo.» Non è la voce di un cordaio. Ha la cadenza di chi chiede perdono, e Gnese si è fermata con le dita sul cavo. Il cappio gira piano verso di voi.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (immobile, le dita sul cavo): «Mio padre non ha mai chiesto scusa a nessuno. Mai. Neanche a mia madre.»
+- [[Gnese Cima]] (immobile, le dita sul cavo): «Mio padre non ha mai chiesto scusa a nessuno. Mai. Neanche a mia madre.»
 
 SCELTE
 1. Rispondete alla voce → c02_cordaio
@@ -382,8 +382,8 @@ SCELTE
    Fallimento: La voce vi risponde coi vostri toni. Vi segue per un'ora. Effetti: eco +1
 2. Tappatevi le orecchie e avanzate → c02_cordaio
    Riuscita: Il suono vi segue lo stesso, fin nello stomaco. Effetti: xp 10
-3. Tenete Nessa lontana dalla voce → c02_cordaio
-   Riuscita: «Non mi proteggere» dice Nessa. Poi non si muove più dalla vostra spalla. Effetti: xp 15, rapporto: Nessa Tagliacorda +1
+3. Tenete Gnese lontana dalla voce → c02_cordaio
+   Riuscita: «Non mi proteggere» dice Gnese. Poi non si muove più dalla vostra spalla. Effetti: xp 15, rapporto: Gnese Cima +1
 
 AMBIENTE
 - Lo scricchiolio è una corda nuova che passa in una carrucola vecchia, a tempo: tre colpi lenti e uno breve.
@@ -393,17 +393,17 @@ REGIA
 
 LOG
 - Scoperto: la voce che ripete «Scusatemi. Non c'era altro modo» non è di un cordaio, ha la cadenza di chi chiede perdono.
-- Personaggi: Nessa Tagliacorda, il Cordaio.
+- Personaggi: Gnese Cima, il Cordaio.
 - Segni: nessuno.
-- Aperto: perché Bruno chiede scusa a una corda.
+- Aperto: perché Giobatta chiede scusa a una corda.
 
 ### SCENA c02_cordaio — Il Cordaio Impiccato
 Immagine: corda
 Testo: [[Il Cordaio Impiccato]] pende dal punto più alto della corda maestra, una sagoma di cuoio e sego con la faccia di cera. Ogni volta che si volta, un cadavere più in basso si volta con lui. Il nodo sul collo non è fatto da mani vive. Scende lungo il cavo, a testa in giù, e ripete la frase una volta ancora, con tutta la gola.
 
 DIALOGO
-- [[Il Cordaio Impiccato]] (con la voce di Bruno, a gola rotta): «Scusatemi. Non c'era altro modo.»
-- [[Nessa Tagliacorda]] (a voi, a denti stretti): «Non è lui. Dite che non è lui.»
+- [[Il Cordaio Impiccato]] (con la voce di Giobatta, a gola rotta): «Scusatemi. Non c'era altro modo.»
+- [[Gnese Cima]] (a voi, a denti stretti): «Non è lui. Dite che non è lui.»
 
 SCELTE
 1. Affrontatelo sulla corda → c02_dopo
@@ -414,8 +414,8 @@ SCELTE
    Prova: SQUADRA AGI 30
    Riuscita: I cordai appesi cadono uno dopo l'altro, e ogni caduta toglie al Cordaio una voce. Effetti: xp 40
    Fallimento: I cavi vi frustano le mani. Il Cordaio ride con voci che non sono sue. Effetti: vita -4, eco +1
-3. Fate contare i nodi a Nessa → c02_dopo
-   Riuscita: Nessa conta. Il Cordaio conta con lei, uno, due, tre. Al sesto si ferma, perché sa che manca il settimo. Per un respiro intero non attacca. Effetti: xp 40, rapporto: Nessa Tagliacorda +1
+3. Fate contare i nodi a Gnese → c02_dopo
+   Riuscita: Gnese conta. Il Cordaio conta con lei, uno, due, tre. Al sesto si ferma, perché sa che manca il settimo. Per un respiro intero non attacca. Effetti: xp 40, rapporto: Gnese Cima +1
 
 BARK
 - Il Cordaio Impiccato · entra in combattimento · «Scusatemi.»
@@ -431,8 +431,8 @@ REGIA
 - Fase uno: il Cordaio scende e risale lungo il cavo. Fase due: si staccano i cadaveri e cadono sulla piattaforma. Tre colpi lenti e uno breve dello scricchiolio come base del combattimento. Silenzio di un respiro alla morte.
 
 LOG
-- Scoperto: il Cordaio ripete l'ultima frase di Bruno e smette di attaccare quando Nessa conta i nodi.
-- Personaggi: il Cordaio Impiccato, Nessa Tagliacorda.
+- Scoperto: il Cordaio ripete l'ultima frase di Giobatta e smette di attaccare quando Gnese conta i nodi.
+- Personaggi: il Cordaio Impiccato, Gnese Cima.
 - Segni: nessuno.
 - Aperto: chi ha annodato il settimo nodo.
 
@@ -445,8 +445,8 @@ SCELTE
    Riuscita: È caldo come una gola. Dentro la lumite si muove qualcosa, piccolo, a ritmo di respiro. Effetti: lumite 30, eco +1, xp 15, +segno: cordaio_frammento
 2. Date fuoco al corpo → c02_risalita
    Riuscita: Brucia a lungo, senza fumo. La lumite scoppietta come ossa. Più in basso, qualcosa risponde con un rumore di campana. Effetti: xp 15, +segno: cordaio_bruciato
-3. Lasciate che Nessa prenda il frammento → c02_risalita
-   Riuscita: Nessa taglia il nodo e prende il frammento prima che qualcuno lo chieda. «È suo» dice, o «è mio». Lo infila nella tasca dove ne ha già un altro. Effetti: xp 20, rapporto: Nessa Tagliacorda +1, +segno: cordaio_frammento
+3. Lasciate che Gnese prenda il frammento → c02_risalita
+   Riuscita: Gnese taglia il nodo e prende il frammento prima che qualcuno lo chieda. «È suo» dice, o «è mio». Lo infila nella tasca dove ne ha già un altro. Effetti: xp 20, rapporto: Gnese Cima +1, +segno: cordaio_frammento
 
 AMBIENTE
 - La riga incisa sul frammento è una sola parola, a rovescio: guardandola dal basso si legge «scusa».
@@ -456,7 +456,7 @@ REGIA
 
 LOG
 - Scoperto: dietro i denti del Cordaio c'è un frammento di lumite che si muove a ritmo di respiro.
-- Personaggi: Nessa Tagliacorda.
+- Personaggi: Gnese Cima.
 - Segni: +cordaio_frammento oppure +cordaio_bruciato.
 - Aperto: cosa dirà il frammento, o chi lo cercherà se bruciato.
 
@@ -471,8 +471,8 @@ SCELTE
    Fallimento: Distogliete lo sguardo. Non ricordate il rumore, solo la luce. Effetti: xp 10
 2. Voltate le spalle e salite → fine_capitolo
    Riuscita: Dietro di voi il boia fischietta. Il fischio si ferma a metà. Effetti: xp 10
-3. Prendete Nessa per il braccio → fine_capitolo
-   Riuscita: Nessa non conta. Si lascia portare via, con gli occhi sulla piattaforma e la destra in tasca. Effetti: xp 15, rapporto: Nessa Tagliacorda +1
+3. Prendete Gnese per il braccio → fine_capitolo
+   Riuscita: Gnese non conta. Si lascia portare via, con gli occhi sulla piattaforma e la destra in tasca. Effetti: xp 15, rapporto: Gnese Cima +1
 
 AMBIENTE
 - Un secchio di gusci di noce è rovesciato sul tavolato: la folla ha lasciato il sedimento della sua giornata.
@@ -482,35 +482,35 @@ REGIA
 
 LOG
 - Scoperto: il banditore ripete i nomi dei caduti quando sono già lontani; la lumite sulla parete si addensa.
-- Personaggi: Nessa Tagliacorda, il boia, il banditore.
+- Personaggi: Gnese Cima, il boia, il banditore.
 - Segni: nessuno.
 - Aperto: perché leggono il nome due volte.
 
 ## Versione B (scaletta)
 Stessa tappa, con una taverna diversa e un Cordaio diverso nel modo ma uguale nello scopo.
 - La taverna è il «Nodo Doppio», sull'acqua: un galleggiante ancorato sotto il ponte dei barili. I segni di C01 si leggono nella persona che serve il vino (la ragazzina muta, o il vecchio Nardo, o nessuno e due candele).
-- Nessa chiede di scendere sul pontile di recupero, non al tavolo: si offre di portare il cavo di sicurezza. Stesso rapporto e stesse dichiarazioni.
+- Gnese chiede di scendere sul pontile di recupero, non al tavolo: si offre di portare il cavo di sicurezza. Stesso rapporto e stesse dichiarazioni.
 - Il ponte è una passerella di tavole sopra il gorgo; la gabbia è una nassa da pesca con un uomo dentro. La scelta che costa: la nassa si libera solo con una corda tenuta da una mano. `ladro_liberato` e `c02_nessa_dita` come in A.
 - I cordai appesi sono sagome di cera sulle gru dismesse; il Cordaio è un impiccato che pende da una gru, e ripete «Scusatemi. Non c'era altro modo» con il rumore di una puleggia.
-- Il boss si combatte in cima alla gru, con la squadra che deve sbilanciare il contrappeso. Equivalente: si può far contare i nodi a Nessa.
+- Il boss si combatte in cima alla gru, con la squadra che deve sbilanciare il contrappeso. Equivalente: si può far contare i nodi a Gnese.
 - Il frammento è nella tasca del Cordaio, avvolto in un nodo. Si può prendere o bruciare insieme al cappio.
 
 ## Versione C (scaletta)
 Stessa tappa, in un'altra ora: la taverna di notte, quando si appendono i moschettoni dei morti del giorno.
 - La taverna si chiama «Il Moschettone Giusto». Un coro di minatori canta i nomi dei morti del giorno. I segni di C01 si leggono nel numero dei moschettoni appesi stamattina: due, uno, nessuno, due uguali.
-- Nessa si unisce quando i giocatori sono già alla porta: li ferma con il cavo teso a mezz'aria, come un confine.
+- Gnese si unisce quando i giocatori sono già alla porta: li ferma con il cavo teso a mezz'aria, come un confine.
 - La gabbia sta sulla corda stessa, con una carrucola: il ladro dondola sopra il vuoto. La scelta che costa è la stessa: una corda, una mano.
 - I cordai appesi sono veri cordai che hanno scelto di morire lì, in fila, ciascuno con il proprio nodo. Il Cordaio è l'ultimo della fila, non il primo.
-- Il boss si risolve anche senza uccidere: se Nessa conta e voi tagliate il nodo, il Cordaio si ferma. Il frammento resta tra i denti.
+- Il boss si risolve anche senza uccidere: se Gnese conta e voi tagliate il nodo, il Cordaio si ferma. Il frammento resta tra i denti.
 - Chiusura con la luce di fuori: il banditore, a mezzogiorno, legge i nomi dei condannati del giorno prima.
 
 ## Da collegare
 - `ladro_liberato`: letto in C14 (messaggio nel Ribasso) e C18.
-- `cordaio_frammento` e `cordaio_bruciato`: letti in C17 (nel Kaiadas il frammento parla con la voce di Bruno; se bruciato, il nome manca).
+- `cordaio_frammento` e `cordaio_bruciato`: letti in C17 (nel Kaiadas il frammento parla con la voce di Giobatta; se bruciato, il nome manca).
 - `c02_nessa_dita`: letto in [[C04 Il Tessitore di Volti]] (c04_sali).
 - I segni di C01 (`c01_ghita_salva`, `c01_ragazzo_salvo`, `c01_fila_intera`, `c01_fila_muta`, `c01_corda_detta`, `c01_corda_taciuta`) sono letti qui. Le quattro scene `c02_scampato_*` sono alternative: il motore deve aprire quella la cui Condizione è vera (c02_taverna punta alla prima per convenzione).
 - Il ladro non dice il proprio nome (come da nota). Il fischio d'osso (oggetto Fischio del ladro) è nuovo: da citare in C14 se serve.
 - Nino (ragazzo scampato) ha nome scelto per non collidere con Tobia Potatore.
-- Indizi per la [[La Notte della Bocca]], solo Nessa è presente in C02: il gesto di saluto del culto davanti al Mondatore (c02_taverna), la mano in tasca e la cosa bianca portata all'orecchio (c02_veglia), la targhetta in bianco, il frammento infilato nella tasca dove ne ha già un altro (c02_dopo).
+- Indizi per la [[La Notte della Bocca]], solo Gnese è presente in C02: il gesto di saluto del culto davanti al Mondatore (c02_taverna), la mano in tasca e la cosa bianca portata all'orecchio (c02_veglia), la targhetta in bianco, il frammento infilato nella tasca dove ne ha già un altro (c02_dopo).
 - Il ritmo di tre battute lente e una breve ricompare nello scricchiolio della carrucola (c02_voce): è il ritmo del canto del culto di C01.
 - Minori nuovi: il barista di Cappio Basso, Ghita e Nino (da aggiungere a Personaggi minori solo se il revisore vuole destini).

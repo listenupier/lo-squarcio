@@ -6,20 +6,20 @@ strato: "[[11 Il Kaiadas]]"
 movimento: III
 atto: IX
 versioni: [A, B, C]
-personaggi: [Il Cordaio Impiccato, Bruno Tagliacorda, Nessa Tagliacorda, Maren la Cieca, Ivo Mezzaluce, Diacono Cerafredda, Badessa Livia del Sale, Vescovo Gaudenzio]
+personaggi: [Il Cordaio Impiccato, Giobatta Cima, Gnese Cima, Zanetta Spluga, Alvise Mezzaluce, Diacono Cerafredda, Madre Bonadonna del Sale, Vescovo Gaudenzio]
 segni_creati: [traditore_risparmiato, traditore_ucciso, c17_traditore_sfuggito, c17_gettati_salutati, c17_capo_morto]
 segni_letti: [cordaio_frammento, cordaio_bruciato, bruno_salvo, bruno_abbandonato, ivo_amico, indovinello_maren, c14_corda_ladro, lumite_rivelata, nome_aperto]
 stato: bozza
 ---
 # C17 Il Kaiadas
 
-**Sinossi.** Il pozzo dove si gettavano i condannati, prima che Orlo esistesse. Si scende con le ossa di chi è caduto prima. Sul fondo vivono i Gettati: braccia troppo lunghe per cadere, pelle liscia come cera. Sono i discendenti di quelli che sono sopravvissuti alla caduta. Il frammento del Cordaio parla con la voce di [[Bruno Tagliacorda]], o il suo nome manca. Poi il culto scende, e con il culto il traditore della Notte della Bocca, più forte: qui si decide se vive o muore.
+**Sinossi.** Il pozzo dove si gettavano i condannati, prima che Orlo esistesse. Si scende con le ossa di chi è caduto prima. Sul fondo vivono i Gettati: braccia troppo lunghe per cadere, pelle liscia come cera. Sono i discendenti di quelli che sono sopravvissuti alla caduta. Il frammento del Cordaio parla con la voce di [[Giobatta Cima]], o il suo nome manca. Poi il culto scende, e con il culto il traditore della Notte della Bocca, più forte: qui si decide se vive o muore.
 
 ## Struttura
 - **APERTURA**: c17_orlo
 - **CHIAVE 1**: c17_ossario (dopo la 2ª stanza)
 - **CHIAVE 2**: c17_arrivo (dopo la 4ª stanza)
-- **BOSS**: il traditore della [[La Notte della Bocca|Notte della Bocca]] ([[Nessa Tagliacorda]], [[Maren la Cieca]] o [[Ivo Mezzaluce]], secondo il sorteggio `traditore`), in forma di dilemma più che di duello (scena c17_dilemma)
+- **BOSS**: il traditore della [[La Notte della Bocca|Notte della Bocca]] ([[Gnese Cima]], [[Zanetta Spluga]] o [[Alvise Mezzaluce]], secondo il sorteggio `traditore`), in forma di dilemma più che di duello (scena c17_dilemma)
 - **CHIUSURA**: c17_fondo
 
 ## Collegamenti
@@ -127,27 +127,27 @@ Condizione: ?segno: cordaio_frammento
 Testo: Il frammento di lumite che avete tolto al Cordaio si accende nella tasca. Dentro, una riga incisa, che nessuno ha mai saputo leggere, comincia a parlare con voce d'uomo, a bassa voce, con le pause di chi non ha dormito. Dice quello che il Cordaio ripeteva a ogni respiro, ma ora la voce ha un'età, e un peso, e un modo di prendere fiato prima dell'ultima parola.
 
 DIALOGO
-- La voce nel frammento ([[Bruno Tagliacorda]], dieci anni prima): «Scusatemi. Non c'era altro modo.»
+- La voce nel frammento ([[Giobatta Cima]], dieci anni prima): «Scusatemi. Non c'era altro modo.»
 - La voce nel frammento: «Mi chiamavano. Per nome. Tutti e sedici.»
 
 SCELTE
-1. Lasciate che Bruno risponda alla sua voce → c17_fuoco
+1. Lasciate che Giobatta risponda alla sua voce → c17_fuoco
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno ascolta, con la mano di cristallo sulla bocca. Poi risponde alla propria voce, piano: «Era vero.» Le ventidue voci non dicono niente. Effetti: eco -1, xp 60, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta ascolta, con la mano di cristallo sulla bocca. Poi risponde alla propria voce, piano: «Era vero.» Le ventidue voci non dicono niente. Effetti: eco -1, xp 60, rapporto: Giobatta Cima +1
 2. Ascoltate la frase fino in fondo → c17_fuoco
    Riuscita: la voce ripete, e a ogni ripetizione cade una parola. Alla terza resta solo «per nome». Effetti: eco +1, xp 40
 3. Date il frammento a Madre Costa → c17_fuoco
    Riuscita: lo prende con due dita e lo mette nella culla dei Gettati. La voce continua, a bocca chiusa, finché il neonato non si addormenta. Effetti: lumite -50, xp 40
 
 AMBIENTE
-- La riga incisa sul frammento, ora che la voce parla, si legge: è il nome di Bruno, ripetuto undici volte, ogni volta un po' più corto.
+- La riga incisa sul frammento, ora che la voce parla, si legge: è il nome di Giobatta, ripetuto undici volte, ogni volta un po' più corto.
 
 REGIA
 - Se avete registrato una voce d'uomo, fatela partire a volume basso. Altrimenti una voce sola, da leggere piano, senza recitare.
 
 LOG
-- Scoperto: il frammento del Cordaio parla con la voce di Bruno di dieci anni prima: lo chiamavano per nome; ha tagliato per non scendere.
-- Personaggi: [[Bruno Tagliacorda]] (voce; presente se salvo), [[Il Cordaio Impiccato]].
+- Scoperto: il frammento del Cordaio parla con la voce di Giobatta di dieci anni prima: lo chiamavano per nome; ha tagliato per non scendere.
+- Personaggi: [[Giobatta Cima]] (voce; presente se salvo), [[Il Cordaio Impiccato]].
 - Segni: ?cordaio_frammento ?bruno_salvo.
 - Aperto: chi lo chiamava.
 
@@ -156,9 +156,9 @@ Immagine: lanterna_ossa
 Testo: Sotto un cumulo di ossa, una lanterna di lumite ancora accesa. Non appartiene a nessuno. Vi sedete attorno, con le spalle contro il bordo dell'ossario che respira. Per un po' ascoltate quel respiro e vi accorgete di respirare con lui. I Gettati vi guardano da lontano, in cerchio, senza avvicinarsi. Qualcuno spezza il pane che resta in tante parti quanti siete.
 
 SCELTE
-1. Lasciate che Bruno parli ai Gettati con le sue voci → c17_arrivo
+1. Lasciate che Giobatta parli ai Gettati con le sue voci → c17_arrivo
    Requisito: ?segno: bruno_salvo
-   Riuscita: le ventidue voci dicono i loro nomi, uno per uno, e i Gettati li ripetono a occhi chiusi. Per la prima volta nessuna dice che è colpa sua. Effetti: eco -1, xp 50, rapporto: Bruno Tagliacorda +1
+   Riuscita: le ventidue voci dicono i loro nomi, uno per uno, e i Gettati li ripetono a occhi chiusi. Per la prima volta nessuna dice che è colpa sua. Effetti: eco -1, xp 50, rapporto: Giobatta Cima +1
 2. Ascoltate la voce che sale dal pozzo → c17_arrivo
    Requisito: ?segno: bruno_abbandonato
    Riuscita: da molto sopra una voce fatta di ventidue voci dice: «Non risalite. Scusate.» Nessuno risponde. Poi, più basso: «Tenetevi a destra.» Effetti: eco +1, xp 40
@@ -172,8 +172,8 @@ REGIA
 - Abbassate le luci. Una candela sola, come in C15, ma stavolta tenetela in mezzo, non in un angolo.
 
 LOG
-- Scoperto: l'ossario respira, e chi gli sta vicino respira con lui; Bruno, se salvo, parla ai Gettati con le sue voci.
-- Personaggi: [[Bruno Tagliacorda]] (se salvo o come voce).
+- Scoperto: l'ossario respira, e chi gli sta vicino respira con lui; Giobatta, se salvo, parla ai Gettati con le sue voci.
+- Personaggi: [[Giobatta Cima]] (se salvo o come voce).
 - Segni: ?bruno_salvo ?bruno_abbandonato.
 - Aperto: chi sta scendendo sul pozzo.
 
@@ -201,82 +201,82 @@ LOG
 - Segni: ?sorteggio traditore.
 - Aperto: chi sta al centro.
 
-### SCENA c17_traditore_nessa — Nessa
+### SCENA c17_traditore_nessa — Gnese
 Immagine: nessa_lumite
 Condizione: ?sorteggio: traditore=nessa
-Testo: Nessa ha un avambraccio trasformato in lumite chiara, e porta la mano come si porta un arnese. I capelli sono legati con una cordicella nuova. Alle sue spalle, quattro Mondatori con il sale in pugno. Non guarda voi. Guarda dietro di voi, tra le ossa, dove si muove qualcosa. Poi conta: uno, due, tre. Si ferma. Le dita tremano: ha contato un compagno in più, o in meno.
+Testo: Gnese ha un avambraccio trasformato in lumite chiara, e porta la mano come si porta un arnese. I capelli sono legati con una cordicella nuova. Alle sue spalle, quattro Mondatori con il sale in pugno. Non guarda voi. Guarda dietro di voi, tra le ossa, dove si muove qualcosa. Poi conta: uno, due, tre. Si ferma. Le dita tremano: ha contato un compagno in più, o in meno.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (secca, sottovoce): «Uno. Due. Tre. Siete in tre. Il quarto posto lo tengo io.»
-- [[Nessa Tagliacorda]]: «Dov'è?»
+- [[Gnese Cima]] (secca, sottovoce): «Uno. Due. Tre. Siete in tre. Il quarto posto lo tengo io.»
+- [[Gnese Cima]]: «Dov'è?»
 
 SCELTE
-1. Lasciate che Bruno le parli → c17_dilemma
+1. Lasciate che Giobatta le parli → c17_dilemma
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno esce dall'ombra con la mano di cristallo aperta. Nessa lo guarda. L'arma le cala di due dita. Lui dice: «Scusa.» Effetti: xp 70, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta esce dall'ombra con la mano di cristallo aperta. Gnese lo guarda. L'arma le cala di due dita. Lui dice: «Scusa.» Effetti: xp 70, rapporto: Giobatta Cima +1
 2. Ditele dove l'avete lasciato → c17_dilemma
    Requisito: ?segno: bruno_abbandonato
-   Riuscita: lo dite per intero, senza girarci intorno. Nessa non alza l'arma. Per un momento non conta niente. Effetti: eco +1, xp 50
+   Riuscita: lo dite per intero, senza girarci intorno. Gnese non alza l'arma. Per un momento non conta niente. Effetti: eco +1, xp 50
 3. Alzate l'arma → c17_dilemma
-   Riuscita: Nessa alza il mento, e i Mondatori si dispongono in semicerchio. Effetti: xp 20
+   Riuscita: Gnese alza il mento, e i Mondatori si dispongono in semicerchio. Effetti: xp 20
 
 AMBIENTE
-- Sul bordo della manica della giacca di Nessa, un sale grigio che prima non c'era.
+- Sul bordo della manica della giacca di Gnese, un sale grigio che prima non c'era.
 
 REGIA
-- Chi interpreta Nessa conta ad alta voce, ogni volta che ha qualcosa da non dire.
+- Chi interpreta Gnese conta ad alta voce, ogni volta che ha qualcosa da non dire.
 
 LOG
-- Scoperto: Nessa è con il culto, ha lumite chiara nel braccio e cerca ancora suo padre.
-- Personaggi: [[Nessa Tagliacorda]], [[Bruno Tagliacorda]] (se salvo).
+- Scoperto: Gnese è con il culto, ha lumite chiara nel braccio e cerca ancora suo padre.
+- Personaggi: [[Gnese Cima]], [[Giobatta Cima]] (se salvo).
 - Segni: ?bruno_salvo ?bruno_abbandonato.
 - Aperto: che cosa farà con voi.
 
-### SCENA c17_traditore_maren — Maren
+### SCENA c17_traditore_maren — Zanetta
 Immagine: maren_occhi
 Condizione: ?sorteggio: traditore=maren
-Testo: Maren ha una benda nuova e due occhi di lumite incastonati sotto, bianchi, che vedono. Cammina con una mano sulla corda, l'altra a mezz'aria, come se leggesse. La Santa Gola la segue a due passi, senza cercare di sorpassarla: la strada la conosce lei. Si ferma sul ripiano, sporge il mento verso di voi e vi guarda uno per uno, come si guardano toponimi su una carta.
+Testo: Zanetta ha una benda nuova e due occhi di lumite incastonati sotto, bianchi, che vedono. Cammina con una mano sulla corda, l'altra a mezz'aria, come se leggesse. La Santa Gola la segue a due passi, senza cercare di sorpassarla: la strada la conosce lei. Si ferma sul ripiano, sporge il mento verso di voi e vi guarda uno per uno, come si guardano toponimi su una carta.
 
 DIALOGO
-- [[Maren la Cieca]] (tecnica, a tono piatto): «Tre passi avanti c'è un gradino. Lo dico una volta: lo dico a pagamento.»
-- [[Maren la Cieca]]: «Il vostro nome sta bene lì. Gli altri li metto dopo.»
+- [[Zanetta Spluga]] (tecnica, a tono piatto): «Tre passi avanti c'è un gradino. Lo dico una volta: lo dico a pagamento.»
+- [[Zanetta Spluga]]: «Il vostro nome sta bene lì. Gli altri li metto dopo.»
 
 SCELTE
 1. Ditele la risposta dell'indovinello → c17_dilemma
    Requisito: ?segno: indovinello_maren
-   Riuscita: «Il nome.» Maren sobbalza, e per un attimo gli occhi nuovi non vedono niente. Poi la benda si stringe. Effetti: xp 60, eco -1
+   Riuscita: «Il nome.» Zanetta sobbalza, e per un attimo gli occhi nuovi non vedono niente. Poi la benda si stringe. Effetti: xp 60, eco -1
 2. Chiedetele cosa vede → c17_dilemma
    Riuscita: «Una strada» dice. «Una sola. Voi ci siete già.» Effetti: eco +1, xp 30
 3. Alzate l'arma → c17_dilemma
-   Riuscita: Maren inclina la testa, come se la mossa fosse già sulla mappa. Effetti: xp 20
+   Riuscita: Zanetta inclina la testa, come se la mossa fosse già sulla mappa. Effetti: xp 20
 
 AMBIENTE
 - Gli occhi di lumite hanno sotto una sottile riga nera: la prima linea di una mappa non finita.
 
 REGIA
-- Chi interpreta Maren parla con precisione, misurando: «a tre passi», «un quarto di corda».
+- Chi interpreta Zanetta parla con precisione, misurando: «a tre passi», «un quarto di corda».
 
 LOG
-- Scoperto: Maren ha occhi di lumite e guida la Santa Gola sulla strada giusta.
-- Personaggi: [[Maren la Cieca]].
+- Scoperto: Zanetta ha occhi di lumite e guida la Santa Gola sulla strada giusta.
+- Personaggi: [[Zanetta Spluga]].
 - Segni: ?indovinello_maren.
 - Aperto: che cosa farà con voi.
 
-### SCENA c17_traditore_ivo — Ivo
+### SCENA c17_traditore_ivo — Alvise
 Immagine: ivo_ali
 Condizione: ?sorteggio: traditore=ivo
-Testo: Ivo ha ali di lumite blu, dure come vetro, che sbattono senza rumore. Il cappello con la piuma bruciata non c'è più. I Mondatori lo trattano da pari: gli lasciano il passo, gli passano l'acqua. Non dice «gloria». Guarda voi con la bocca chiusa, come chi ha ancora in gola una battuta che non è riuscito a dire, e si decide a non dirla.
+Testo: Alvise ha ali di lumite blu, dure come vetro, che sbattono senza rumore. Il cappello con la piuma bruciata non c'è più. I Mondatori lo trattano da pari: gli lasciano il passo, gli passano l'acqua. Non dice «gloria». Guarda voi con la bocca chiusa, come chi ha ancora in gola una battuta che non è riuscito a dire, e si decide a non dirla.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (senza sorriso, a voce piatta): «Non sono venuto per parlare.»
-- [[Ivo Mezzaluce]]: «Quanto devo? Non lo so più. Hanno cancellato la cifra.»
+- [[Alvise Mezzaluce]] (senza sorriso, a voce piatta): «Non sono venuto per parlare.»
+- [[Alvise Mezzaluce]]: «Quanto devo? Non lo so più. Hanno cancellato la cifra.»
 
 SCELTE
 1. Ricordategli il pane → c17_dilemma
    Requisito: ?segno: ivo_amico
-   Riuscita: Ivo si ferma, poi dice il vostro nome per intero e sbaglia una sillaba, come chi ha dimenticato come si fa. Le ali si abbassano. Effetti: xp 70, eco -1
+   Riuscita: Alvise si ferma, poi dice il vostro nome per intero e sbaglia una sillaba, come chi ha dimenticato come si fa. Le ali si abbassano. Effetti: xp 70, eco -1
 2. Ditegli che non gli dovete niente → c17_dilemma
-   Riuscita: la bocca di Ivo si storce in un mezzo sorriso che non arriva a niente. Effetti: xp 30
+   Riuscita: la bocca di Alvise si storce in un mezzo sorriso che non arriva a niente. Effetti: xp 30
 3. Alzate l'arma → c17_dilemma
    Riuscita: le ali scattano in avanti. I Mondatori si fermano. Effetti: xp 20
 
@@ -284,11 +284,11 @@ AMBIENTE
 - Tra le ali di lumite, in un punto vicino alla spalla, la piuma bruciata del cappello è rimasta incastrata, nera su blu.
 
 REGIA
-- Chi interpreta Ivo non dice «gloria» per tutto il capitolo. Se qualcuno lo dice per lui, ride.
+- Chi interpreta Alvise non dice «gloria» per tutto il capitolo. Se qualcuno lo dice per lui, ride.
 
 LOG
-- Scoperto: Ivo ha ali di lumite blu e un seguito di Mondatori; non dice più «gloria».
-- Personaggi: [[Ivo Mezzaluce]].
+- Scoperto: Alvise ha ali di lumite blu e un seguito di Mondatori; non dice più «gloria».
+- Personaggi: [[Alvise Mezzaluce]].
 - Segni: ?ivo_amico.
 - Aperto: che cosa farà con voi.
 
@@ -327,7 +327,7 @@ REGIA
 
 LOG
 - Scoperto: il traditore vuole un nome intero in cambio di tutti; lo uccidete, lo risparmiate, o lo lasciate al culto.
-- Personaggi: il traditore ([[Nessa Tagliacorda]], [[Maren la Cieca]] o [[Ivo Mezzaluce]]).
+- Personaggi: il traditore ([[Gnese Cima]], [[Zanetta Spluga]] o [[Alvise Mezzaluce]]).
 - Segni: +traditore_ucciso o +traditore_risparmiato o +c17_traditore_sfuggito.
 - Aperto: il capo del culto, alle spalle.
 
@@ -351,7 +351,7 @@ REGIA
 
 LOG
 - Scoperto: il Kaiadas riconosce il capo del culto.
-- Personaggi: il capo del culto ([[Diacono Cerafredda]], [[Badessa Livia del Sale]] o [[Vescovo Gaudenzio]]).
+- Personaggi: il capo del culto ([[Diacono Cerafredda]], [[Madre Bonadonna del Sale]] o [[Vescovo Gaudenzio]]).
 - Segni: ?sorteggio capo_culto.
 - Aperto: chi muore e chi vince.
 
@@ -387,10 +387,10 @@ LOG
 ### SCENA c17_capo_livia — La Badessa
 Immagine: livia_giara
 Condizione: ?sorteggio: capo_culto=livia
-Testo: La [[Badessa Livia del Sale]] ha con sé una giara di salamoia grande come un bambino. Dentro, sott'acqua, il volto di una novizia che ha dubitato, con gli occhi aperti. Livia tiene la giara con le due braccia e la porta in avanti, come si porta un'ostia. I Mondatori, nel cerchio, si sono voltati dall'altra parte. Uno solo guarda la giara, e trema.
+Testo: La [[Madre Bonadonna del Sale]] ha con sé una giara di salamoia grande come un bambino. Dentro, sott'acqua, il volto di una novizia che ha dubitato, con gli occhi aperti. Bonadonna tiene la giara con le due braccia e la porta in avanti, come si porta un'ostia. I Mondatori, nel cerchio, si sono voltati dall'altra parte. Uno solo guarda la giara, e trema.
 
 DIALOGO
-- [[Badessa Livia del Sale]] (dolce, senza alzare la testa): «Cara figlia, conservati. Il sale fa bene.»
+- [[Madre Bonadonna del Sale]] (dolce, senza alzare la testa): «Cara figlia, conservati. Il sale fa bene.»
 
 SCELTE
 1. Apritele la giara → c17_fondo
@@ -406,7 +406,7 @@ REGIA
 
 LOG
 - Scoperto: la giara della Badessa ha un volto dentro; aprirla uccide lei.
-- Personaggi: [[Badessa Livia del Sale]].
+- Personaggi: [[Madre Bonadonna del Sale]].
 - Segni: +c17_capo_morto (se muore).
 - Aperto: chi dirige il culto, dopo.
 
@@ -466,7 +466,7 @@ LOG
 1. Apertura: invece di un pozzo, una scala a chiocciola fatta di ossa; il parapetto è fatto di costole; prova di squadra AGI per non scivolare.
 2. Raccordo: i Gettati abitano le nicchie della scala; la culla è sulla rampa, appesa a un gancio.
 3. Chiave 1: Madre Costa vive in un nicchione; si cerca l'osso col proprio nome. Il frammento del Cordaio (`cordaio_frammento`) parla; con `cordaio_bruciato` una sagoma di cenere sale le rampe.
-4. Intimità: una lanterna sotto un cumulo, il pane diviso; Bruno (se salvo) parla ai Gettati.
+4. Intimità: una lanterna sotto un cumulo, il pane diviso; Giobatta (se salvo) parla ai Gettati.
 5. Chiave 2: il culto scende dalla rampa opposta; si guadagna tempo a gettare ossa dal parapetto.
 6. Boss-dilemma: il traditore a metà scala, un compagno tenuto sul vuoto; stesse scelte (`traditore_ucciso`, `traditore_risparmiato`, `c17_traditore_sfuggito`).
 7. Capo del culto: il Diacono si getta dalla scala, la Badessa è stritolata dalla giara, il Vescovo cade sull'ossario (`c17_capo_morto`).

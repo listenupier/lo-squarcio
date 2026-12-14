@@ -86,11 +86,11 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Cammina in testa al Coro con la voce di suo padre in gola, e non sa se è la sua. Ha smesso di contare, perché non c'è più niente da tenere in ordine.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Sente la città intera sotto le dita e sotto gli occhi nuovi, e non decide quale dei due le dica di più. La mappa che disegna è la più grande che abbia mai fatto, e non la finisce.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Brilla di mezza luce in una città di lumite viva e dice «gloria» a ogni finestra. Le finestre rispondono.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Si scusa con la folla, che ora lo capisce. Non gli serve più essere perdonato.
-- **[[Orsola Fumo]]** (se vive): Resta sul balcone con il tè in mano mentre le lampade diventano facce. Offre una tazza al primo che sale, e quello la beve.
+- **[[Gnese Cima]]** (se è lei la traditrice): Cammina in testa al Coro con la voce di suo padre in gola, e non sa se è la sua. Ha smesso di contare, perché non c'è più niente da tenere in ordine.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Sente la città intera sotto le dita e sotto gli occhi nuovi, e non decide quale dei due le dica di più. La mappa che disegna è la più grande che abbia mai fatto, e non la finisce.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Brilla di mezza luce in una città di lumite viva e dice «gloria» a ogni finestra. Le finestre rispondono.
+- **[[Giobatta Cima]]** (se lo avete portato): Si scusa con la folla, che ora lo capisce. Non gli serve più essere perdonato.
+- **[[Adelasia Cassone]]** (se vive): Resta sul balcone con il tè in mano mentre le lampade diventano facce. Offre una tazza al primo che sale, e quello la beve.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

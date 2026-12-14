@@ -6,14 +6,14 @@ strato: "[[03 I Broli]]"
 movimento: I
 atto: III
 versioni: [A, B, C]
-personaggi: [Nessa Tagliacorda, Maren la Cieca, Ivo Mezzaluce, La Madre delle Radici, Tessa, Diacono Cerafredda, Badessa Livia del Sale, Vescovo Gaudenzio]
+personaggi: [Gnese Cima, Zanetta Spluga, Alvise Mezzaluce, La Madre delle Radici, Tessa, Diacono Cerafredda, Madre Bonadonna del Sale, Vescovo Gaudenzio]
 segni_creati: [bocca_compiuta, nome_aperto, c06_perpetua_per_prima, c06_duilio_per_primo, c06_maren_ultima_parola, c06_nessa_ultima_parola]
 segni_letti: [ivo_amico, tessa_liberata, indovinello_maren, c05_bruno_ha_tagliato, c05_nessa_vuota, c05_maren_ferita, c05_indizi_culto, c05_mappa_firmata]
 stato: bozza
 ---
 # C06 La Madre delle Radici
 
-**Sinossi.** Nel frutteto più basso dei [[03 I Broli|Broli]], [[La Madre delle Radici]] tiene appesi i Grigi di [[Ivo Mezzaluce]]. Dopo la sua morte arriva la Notte della Bocca: davanti al capo della [[Santa Gola]] il traditore pronuncia i nomi della compagnia, e i [[Mondatori]] massacrano chi non è un giocatore. Due di voi ricevono il Nome Aperto. È lo snodo della storia: tutto ciò che viene dopo porta questa ferita.
+**Sinossi.** Nel frutteto più basso dei [[03 I Broli|Broli]], [[La Madre delle Radici]] tiene appesi i Grigi di [[Alvise Mezzaluce]]. Dopo la sua morte arriva la Notte della Bocca: davanti al capo della [[Santa Gola]] il traditore pronuncia i nomi della compagnia, e i [[Mondatori]] massacrano chi non è un giocatore. Due di voi ricevono il Nome Aperto. È lo snodo della storia: tutto ciò che viene dopo porta questa ferita.
 
 ## Struttura
 - **APERTURA**: c06_frutteto_basso
@@ -25,7 +25,7 @@ stato: bozza
 Scene di raccordo e di bivio: c06_radici_bivio, c06_tagliare (la scelta che costa; prova di squadra al punto 3), c06_notte_bocca. La [[La Notte della Bocca|Notte della Bocca]] vera e propria, in scene gemelle (una per partita): `c06_capo_*` (sorteggio `capo_culto`), `c06_bocca_*` e `c06_strage_*` (sorteggio `traditore`). Intimità: c06_fuoco.
 
 ## Collegamenti
-- Viene da: [[C05 Il coro vuoto]]. Legge `ivo_amico` (nido, strage, Notte della Bocca di Ivo), `tessa_liberata` (notte della Bocca, da [[C04 Il Tessitore di Volti]]), `indovinello_maren` (da [[C03 Gravità storta]]; Notte della Bocca di Maren, strage), `c05_bruno_ha_tagliato`, `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`.
+- Viene da: [[C05 Il coro vuoto]]. Legge `ivo_amico` (nido, strage, Notte della Bocca di Alvise), `tessa_liberata` (notte della Bocca, da [[C04 Il Tessitore di Volti]]), `indovinello_maren` (da [[C03 Gravità storta]]; Notte della Bocca di Zanetta, strage), `c05_bruno_ha_tagliato`, `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`.
 - Porta a: `bocca_compiuta` e `nome_aperto` (sempre; pesano da [[C07 Respirare]] a [[C18 Il Baratro]]); `c06_perpetua_per_prima` e `c06_duilio_per_primo` (letti nella chiusura); `c06_maren_ultima_parola` e `c06_nessa_ultima_parola` (letti nel lutto di C07).
 - Tutto ciò che è fissato sulla Notte della Bocca (motivi, indizi, morti, Nome Aperto) è in [[La Notte della Bocca]]: qui si mette in scena soltanto.
 
@@ -39,7 +39,7 @@ Varianti:
 
 DIALOGO
 - [[Personaggi minori#Ettore Rastro|Ettore Rastro]] (senza alzarsi): «Il cancello è aperto. Anche per voi.»
-- [[Ivo Mezzaluce]] (guardando le tracce): «Gloria. Queste sono di Perpetua. Cammina col tallone sinistro storto.»
+- [[Alvise Mezzaluce]] (guardando le tracce): «Gloria. Queste sono di Bastiana. Cammina col tallone sinistro storto.»
 
 SCELTE
 1. Seguite le tracce dritte fino al tronco → continua
@@ -61,7 +61,7 @@ REGIA
 
 LOG
 - Scoperto: il frutteto basso ha le radici in movimento e le tracce dei Grigi dirette al tronco grande.
-- Personaggi: [[Personaggi minori#Ettore Rastro|Ettore Rastro]], [[Ivo Mezzaluce]].
+- Personaggi: [[Personaggi minori#Ettore Rastro|Ettore Rastro]], [[Alvise Mezzaluce]].
 - Segni: nessuno.
 - Aperto: chi ha portato il sale tre sere fa.
 
@@ -70,8 +70,8 @@ Immagine: radici
 Testo: Dove camminate, le impronte si richiudono. Le radici si sono ispessite, calde come cosce di cavallo, e il suolo fa su e giù, lento. Sul tronco accanto la corteccia ha una faccia: non scolpita, cresciuta. Occhi chiusi, bocca aperta, e nella bocca un dito vero, già legnoso, che indica il tronco grande. Dalle labbra di legno cola resina tiepida. Una voce di donna anziana ripete due sillabe, sotto la terra.
 
 DIALOGO
-- [[Maren la Cieca]] (la mano sulla corteccia): «Questa è ancora una persona, sotto. Canta la nota insieme agli altri.»
-- [[Nessa Tagliacorda]] (a mezza voce): «Se canta, qualcuno la tiene viva. Non ha senso, tenere viva una cosa per ucciderla.»
+- [[Zanetta Spluga]] (la mano sulla corteccia): «Questa è ancora una persona, sotto. Canta la nota insieme agli altri.»
+- [[Gnese Cima]] (a mezza voce): «Se canta, qualcuno la tiene viva. Non ha senso, tenere viva una cosa per ucciderla.»
 - La voce dalla terra: «Mara. Mara.»
 
 SCELTE
@@ -94,57 +94,57 @@ REGIA
 
 LOG
 - Scoperto: la Madre canta con la voce di chi tiene appeso; chiama un solo nome.
-- Personaggi: [[Maren la Cieca]], [[Nessa Tagliacorda]].
+- Personaggi: [[Zanetta Spluga]], [[Gnese Cima]].
 - Segni: nessuno.
 - Aperto: chi è Mara.
 
 ### SCENA c06_nido — Il nido
 Immagine: radici
-Testo: Il cerchio di radici è un nido. Due Grigi pendono per le caviglie, la testa a un palmo dal suolo, la bocca piena di fibre. Perpetua ha il mantello tirato sulla faccia. Duilio, enorme, dondola appena, e le radici gli stringono il petto fino a farne uscire il fiato a scatti. Dai loro polsi sono già cresciuti germogli. Il canto a bocca chiusa è il loro: la Madre canta con la loro gola.
+Testo: Il cerchio di radici è un nido. Due Grigi pendono per le caviglie, la testa a un palmo dal suolo, la bocca piena di fibre. Bastiana ha il mantello tirato sulla faccia. Duilio, enorme, dondola appena, e le radici gli stringono il petto fino a farne uscire il fiato a scatti. Dai loro polsi sono già cresciuti germogli. Il canto a bocca chiusa è il loro: la Madre canta con la loro gola.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (si lancia, poi si ferma): «Perpetua. Duilio. Gloria, non guardate me. Guardate le radici.»
+- [[Alvise Mezzaluce]] (si lancia, poi si ferma): «Bastiana. Duilio. Gloria, non guardate me. Guardate le radici.»
 - [[Personaggi minori#Duilio il Mulo|Duilio]] (a stento): «Porto io.»
 
 SCELTE
-1. Fermate Ivo prima che si getti sulle radici → c06_tagliare
+1. Fermate Alvise prima che si getti sulle radici → c06_tagliare
    Requisito: ?segno: ivo_amico
-   Riuscita: Ivo si ferma, le ali che sbattono. «Dimmi dove, gloria.» Per una volta non dice altro. Effetti: xp 20, rapporto: Ivo Mezzaluce +1
+   Riuscita: Alvise si ferma, le ali che sbattono. «Dimmi dove, gloria.» Per una volta non dice altro. Effetti: xp 20, rapporto: Alvise Mezzaluce +1
 2. Contate le radici maestre → c06_tagliare
    Prova: MEN 13
-   Riuscita: Sono quattro: due tengono Perpetua e Duilio, due vanno al tronco grande. Quelle del tronco sono le più grosse. Effetti: xp 20
+   Riuscita: Sono quattro: due tengono Bastiana e Duilio, due vanno al tronco grande. Quelle del tronco sono le più grosse. Effetti: xp 20
    Fallimento: Perdete il conto. Una radice si stringe di un dito. Effetti: vita -2
-3. Chiedete a Ivo cos'è successo → c06_tagliare
+3. Chiedete a Alvise cos'è successo → c06_tagliare
    Riuscita: «Mezz'ora, gloria. Un tronco che si è alzato come una casa. I preti col sale guardavano dal muro nord. Non hanno mosso un dito.» Effetti: xp 15
 
 AMBIENTE
 - A un metro da Duilio c'è una radice che ha già preso la forma di un uomo, e non ha più faccia.
 
 REGIA
-- Il canto cambia timbro: ora si sente anche la voce di Perpetua, dentro. Fate sentire la differenza.
+- Il canto cambia timbro: ora si sente anche la voce di Bastiana, dentro. Fate sentire la differenza.
 
 LOG
-- Scoperto: la Madre tiene Perpetua e Duilio; ha già preso un altro Grigio.
-- Personaggi: [[Personaggi minori#Perpetua Bigio]], [[Personaggi minori#Duilio il Mulo]], [[Ivo Mezzaluce]].
+- Scoperto: la Madre tiene Bastiana e Duilio; ha già preso un altro Grigio.
+- Personaggi: [[Personaggi minori#Bastiana Bigio]], [[Personaggi minori#Duilio il Mulo]], [[Alvise Mezzaluce]].
 - Segni: nessuno.
 - Aperto: chi dei due si può salvare.
 
 ### SCENA c06_tagliare — Quanto sangue
 Immagine: lama
-Testo: La Madre sente le lame prima di vedervi. Le radici attorno ai Grigi si stringono di un dito, tutte insieme, e dalla corteccia sale un odore di zucchero caldo. Dove tagliate, la linfa vi schizza sulle mani e brucia come sale sulle labbra. Avete il tempo di una sola radice maestra. Quella di Perpetua le chiude la gola. Quella di Duilio porta tutto il suo peso.
+Testo: La Madre sente le lame prima di vedervi. Le radici attorno ai Grigi si stringono di un dito, tutte insieme, e dalla corteccia sale un odore di zucchero caldo. Dove tagliate, la linfa vi schizza sulle mani e brucia come sale sulle labbra. Avete il tempo di una sola radice maestra. Quella di Bastiana le chiude la gola. Quella di Duilio porta tutto il suo peso.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (senza guardarvi, la voce rotta): «Decidete voi, gloria. Io non so scegliere tra i miei.»
-- [[Personaggi minori#Perpetua Bigio|Perpetua]] (dalla bocca piena di fibre): «Mmh. Mmh.»
+- [[Alvise Mezzaluce]] (senza guardarvi, la voce rotta): «Decidete voi, gloria. Io non so scegliere tra i miei.»
+- [[Personaggi minori#Bastiana Bigio|Bastiana]] (dalla bocca piena di fibre): «Mmh. Mmh.»
 
 SCELTE
-1. Tagliate per prima la radice di Perpetua → c06_madre
+1. Tagliate per prima la radice di Bastiana → c06_madre
    Prova: FOR 13
-   Riuscita: Perpetua cade in ginocchio, vomita linfa. Duilio, senza il suo peso sostenuto, sparisce nel legno con un solo respiro. Effetti: xp 20, eco +1, rapporto: Ivo Mezzaluce -1, +segno: c06_perpetua_per_prima
-   Fallimento: La linfa vi prende in faccia. Perpetua è libera, Duilio è già sparito. Effetti: vita -4, +segno: c06_perpetua_per_prima
+   Riuscita: Bastiana cade in ginocchio, vomita linfa. Duilio, senza il suo peso sostenuto, sparisce nel legno con un solo respiro. Effetti: xp 20, eco +1, rapporto: Alvise Mezzaluce -1, +segno: c06_perpetua_per_prima
+   Fallimento: La linfa vi prende in faccia. Bastiana è libera, Duilio è già sparito. Effetti: vita -4, +segno: c06_perpetua_per_prima
 2. Tagliate per prima la radice di Duilio → c06_madre
    Prova: FOR 15
-   Riuscita: La radice cede con un rumore di cavo. Duilio cade su un ginocchio e vi guarda. Perpetua ha una radice nuova nella gola, e canta con la voce della Madre. Effetti: xp 20, eco +1, rapporto: Ivo Mezzaluce -1, +segno: c06_duilio_per_primo
+   Riuscita: La radice cede con un rumore di cavo. Duilio cade su un ginocchio e vi guarda. Bastiana ha una radice nuova nella gola, e canta con la voce della Madre. Effetti: xp 20, eco +1, rapporto: Alvise Mezzaluce -1, +segno: c06_duilio_per_primo
    Fallimento: Duilio resta mezzo dentro il legno. Lo tirate fuori in due pezzi di tempo. Effetti: vita -4, +segno: c06_duilio_per_primo
 3. Colpite la radice maestra, tutti insieme → c06_madre
    Prova: SQUADRA FOR 36
@@ -159,7 +159,7 @@ REGIA
 
 LOG
 - Scoperto: la Madre si ferisce in chi la ferisce; non si possono salvare tutti.
-- Personaggi: [[Personaggi minori#Perpetua Bigio]], [[Personaggi minori#Duilio il Mulo]], [[Ivo Mezzaluce]].
+- Personaggi: [[Personaggi minori#Bastiana Bigio]], [[Personaggi minori#Duilio il Mulo]], [[Alvise Mezzaluce]].
 - Segni: +c06_perpetua_per_prima o +c06_duilio_per_primo, secondo la scelta.
 - Aperto: chi dei due paga.
 
@@ -169,7 +169,7 @@ Testo: Il frutteto cambia direzione. Tutti gli alberi, per cento passi, si incli
 
 DIALOGO
 - [[La Madre delle Radici]] (cento bocche, in coro): «Figli.»
-- [[Maren la Cieca]] (all'orecchio, mentre indietreggia): «Sotto. Il canto è più basso, sotto la radice grossa.»
+- [[Zanetta Spluga]] (all'orecchio, mentre indietreggia): «Sotto. Il canto è più basso, sotto la radice grossa.»
 
 SCELTE
 1. Tagliate le radici maestre → c06_madre_cuore
@@ -181,9 +181,9 @@ SCELTE
    Prova: MEN 14
    Riuscita: La corteccia si arriccia e cola resina verde. Il fuoco corre fino alle prime bocche e le chiude. Effetti: xp 30, lumite -20, eco +1
    Fallimento: La lumite si spegne, e la Madre vi prende il fiato. Effetti: vita -4, lumite -10
-3. Seguite Maren: colpite dove il canto è basso → c06_madre_cuore
+3. Seguite Zanetta: colpite dove il canto è basso → c06_madre_cuore
    Prova: MEN 13
-   Riuscita: Maren indica con due dita, e sotto la radice grossa c'è il punto molle. Effetti: xp 30
+   Riuscita: Zanetta indica con due dita, e sotto la radice grossa c'è il punto molle. Effetti: xp 30
 
 BARK
 - La Madre delle Radici · entra in combattimento · «Figli. Figli. Restate.»
@@ -198,17 +198,17 @@ REGIA
 
 LOG
 - Scoperto: la Madre è un'innestatrice; vuole una famiglia di frutti.
-- Personaggi: [[La Madre delle Radici]], [[Maren la Cieca]].
+- Personaggi: [[La Madre delle Radici]], [[Zanetta Spluga]].
 - Segni: nessuno.
 - Aperto: il frutto nel tronco.
 
 ### SCENA c06_madre_cuore — Il frutto del tronco
 Immagine: radici
-Testo: Il tronco si spacca come un fico maturo. Dentro, tra le fibre, c'è un frutto più grosso del vostro pugno: cristallo, legno e un dente umano. Batte due volte al minuto. Le cento bocche cambiano voce: ora hanno quella di Duilio, quella di Perpetua, quella di Ivo. Una radice vi cerca la mano con garbo, per non farvi male. Il frutteto trattiene il respiro.
+Testo: Il tronco si spacca come un fico maturo. Dentro, tra le fibre, c'è un frutto più grosso del vostro pugno: cristallo, legno e un dente umano. Batte due volte al minuto. Le cento bocche cambiano voce: ora hanno quella di Duilio, quella di Bastiana, quella di Alvise. Una radice vi cerca la mano con garbo, per non farvi male. Il frutteto trattiene il respiro.
 
 DIALOGO
 - [[La Madre delle Radici]] (con la voce di Duilio): «Porto io. Porto io.»
-- [[Ivo Mezzaluce]] (a denti stretti): «Gloria. Falla finire.»
+- [[Alvise Mezzaluce]] (a denti stretti): «Gloria. Falla finire.»
 
 SCELTE
 1. Staccate il frutto con le mani → c06_fuoco
@@ -218,7 +218,7 @@ SCELTE
 2. Schiacciatelo sotto lo stivale → c06_fuoco
    Riuscita: Il frutto esplode in una nebbia dolce. La Madre si affloscia in un mucchio di legno umido. Effetti: xp 30, eco +1
 3. Datelo ai sopravvissuti → c06_fuoco
-   Riuscita: Perpetua lo prende con due mani, lo stringe, e il canto si ferma. Resta solo il battito, nel suo petto. Effetti: xp 25, vita +4
+   Riuscita: Bastiana lo prende con due mani, lo stringe, e il canto si ferma. Resta solo il battito, nel suo petto. Effetti: xp 25, vita +4
 
 BARK
 - La Madre delle Radici · seconda fase · «Porto io. Porto io.»
@@ -232,43 +232,43 @@ REGIA
 
 LOG
 - Scoperto: il frutto è il cuore della Madre; le voci che usa sono quelle di chi tiene.
-- Personaggi: [[La Madre delle Radici]], [[Ivo Mezzaluce]].
+- Personaggi: [[La Madre delle Radici]], [[Alvise Mezzaluce]].
 - Segni: nessuno.
 - Aperto: chi sia Mara.
 
 ### SCENA c06_fuoco — Il fuoco di radici
 Immagine: fuoco
-Testo: Un fuoco di radici secche, che brucia verde e senza fumo. I Grigi salvati siedono sotto le camicie di Nessa, strappate in bende. Ivo ha le pere e le divide col coltello in spicchi uguali. Maren disegna il frutteto sul ginocchio. Nessuno canta. Sul tronco spaccato la linfa si è fermata in una crosta chiara. La sera cala sul frutteto come un panno steso piano su un tavolo.
+Testo: Un fuoco di radici secche, che brucia verde e senza fumo. I Grigi salvati siedono sotto le camicie di Gnese, strappate in bende. Alvise ha le pere e le divide col coltello in spicchi uguali. Zanetta disegna il frutteto sul ginocchio. Nessuno canta. Sul tronco spaccato la linfa si è fermata in una crosta chiara. La sera cala sul frutteto come un panno steso piano su un tavolo.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (porgendo uno spicchio): «Per la gloria. Il frutteto è finito, mangiamoci il frutteto.»
-- [[Nessa Tagliacorda]] (posando uno spicchio ai piedi della Madre): «Uno per ognuno. E uno per chi non c'è.»
+- [[Alvise Mezzaluce]] (porgendo uno spicchio): «Per la gloria. Il frutteto è finito, mangiamoci il frutteto.»
+- [[Gnese Cima]] (posando uno spicchio ai piedi della Madre): «Uno per ognuno. E uno per chi non c'è.»
 
 SCELTE
 1. Dividete le pere con tutti → c06_notte_bocca
-   Riuscita: Gli spicchi passano di mano in mano. Per un quarto d'ora il frutteto è una cucina. Effetti: xp 20, vita +4, eco -1, rapporto: Nessa Tagliacorda +1
+   Riuscita: Gli spicchi passano di mano in mano. Per un quarto d'ora il frutteto è una cucina. Effetti: xp 20, vita +4, eco -1, rapporto: Gnese Cima +1
 2. Fasciate le ferite dei Grigi → c06_notte_bocca
    Requisito: classe cerusico
-   Riuscita: La linfa ha lasciato la pelle rosa e dura come una crosta. Sotto la fasciatura il caldo cala. Effetti: xp 20, rapporto: Ivo Mezzaluce +1
-3. Chiedete a Nessa il nome di sua madre → c06_notte_bocca
+   Riuscita: La linfa ha lasciato la pelle rosa e dura come una crosta. Sotto la fasciatura il caldo cala. Effetti: xp 20, rapporto: Alvise Mezzaluce +1
+3. Chiedete a Gnese il nome di sua madre → c06_notte_bocca
    Requisito: ?segno: c05_nessa_vuota
-   Riuscita: Nessa apre la bocca e la richiude. Conta i nodi della corda, fino a ventiquattro, e non lo dice. Effetti: xp 25, eco +1
-4. Sedete accanto a Maren → c06_notte_bocca
+   Riuscita: Gnese apre la bocca e la richiude. Conta i nodi della corda, fino a ventiquattro, e non lo dice. Effetti: xp 25, eco +1
+4. Sedete accanto a Zanetta → c06_notte_bocca
    Requisito: ?segno: c05_maren_ferita
-   Riuscita: Maren fa suonare le dita di cristallo contro la tazza: un trillo piccolo. «Era la campana più piccola, quella che toccai.» Effetti: xp 25, eco +1
-5. Ascoltate Ivo raccontare i suoi → c06_notte_bocca
+   Riuscita: Zanetta fa suonare le dita di cristallo contro la tazza: un trillo piccolo. «Era la campana più piccola, quella che toccai.» Effetti: xp 25, eco +1
+5. Ascoltate Alvise raccontare i suoi → c06_notte_bocca
    Requisito: ?segno: ivo_amico
-   Riuscita: Li nomina uno per uno, senza ali che sbattono: sono sei. Poi Perpetua gli prende la mano e lui la lascia stare. Effetti: xp 25, rapporto: Ivo Mezzaluce +1
+   Riuscita: Li nomina uno per uno, senza ali che sbattono: sono sei. Poi Bastiana gli prende la mano e lui la lascia stare. Effetti: xp 25, rapporto: Alvise Mezzaluce +1
 
 AMBIENTE
 - Sul ramo più basso del tronco spaccato è rimasta appesa una scarpa da Grigio, allacciata, senza piede.
 
 REGIA
-- Il crepitare verde del fuoco, nessun fumo. Fate una pausa lunga dopo la frase di Nessa.
+- Il crepitare verde del fuoco, nessun fumo. Fate una pausa lunga dopo la frase di Gnese.
 
 LOG
-- Scoperto: i Grigi sopravvissuti sono Perpetua e forse Duilio; la sera sul frutteto basso è calma.
-- Personaggi: [[Nessa Tagliacorda]], [[Maren la Cieca]], [[Ivo Mezzaluce]].
+- Scoperto: i Grigi sopravvissuti sono Bastiana e forse Duilio; la sera sul frutteto basso è calma.
+- Personaggi: [[Gnese Cima]], [[Zanetta Spluga]], [[Alvise Mezzaluce]].
 - Segni: letti ?c05_nessa_vuota, ?c05_maren_ferita, ?ivo_amico.
 - Aperto: dopo la sera, i bracieri sul muro nord.
 
@@ -341,11 +341,11 @@ LOG
 ### SCENA c06_capo_livia — La Badessa
 Immagine: lanterna
 Condizione: ?sorteggio: capo_culto=livia
-Testo: La [[Badessa Livia del Sale]] cammina nel cerchio con una ciotola e un cucchiaio, e a ognuno di voi spolvera una spalla di sale, come si fa con la carne. Ha le mani screpolate e dagli occhi, a ogni battito di ciglia, le cade polvere bianca. Quando arriva alla Bocca si inginocchia e tocca con la lingua un cristallo dell'orlo. Un quaderno le spunta dalla manica.
+Testo: La [[Madre Bonadonna del Sale]] cammina nel cerchio con una ciotola e un cucchiaio, e a ognuno di voi spolvera una spalla di sale, come si fa con la carne. Ha le mani screpolate e dagli occhi, a ogni battito di ciglia, le cade polvere bianca. Quando arriva alla Bocca si inginocchia e tocca con la lingua un cristallo dell'orlo. Un quaderno le spunta dalla manica.
 
 DIALOGO
-- [[Badessa Livia del Sale]] (dolcissima): «Figlia, siediti. Non si lavora a stomaco vuoto.»
-- [[Badessa Livia del Sale]] (aprendo il quaderno): «Chi ha un nome da portare alla Gola? Non butto via niente.»
+- [[Madre Bonadonna del Sale]] (dolcissima): «Figlia, siediti. Non si lavora a stomaco vuoto.»
+- [[Madre Bonadonna del Sale]] (aprendo il quaderno): «Chi ha un nome da portare alla Gola? Non butto via niente.»
 
 SCELTE
 1. Chiedete cosa vuole la Gola → c06_bocca_nessa
@@ -359,11 +359,11 @@ AMBIENTE
 - Il quaderno ha una colonna di nomi già scritti, e accanto a ogni nome una piccola croce di sale.
 
 REGIA
-- La voce di Livia è calda e vicina. Lasciate che il sale caduto dalle ciglia faccia rumore sul terreno.
+- La voce di Bonadonna è calda e vicina. Lasciate che il sale caduto dalle ciglia faccia rumore sul terreno.
 
 LOG
 - Scoperto: la Badessa presiede e annota i nomi.
-- Personaggi: [[Badessa Livia del Sale]].
+- Personaggi: [[Madre Bonadonna del Sale]].
 - Segni: nessuno.
 - Aperto: chi avanza.
 
@@ -399,16 +399,16 @@ LOG
 ### SCENA c06_bocca_nessa — Il conto
 Immagine: lanterna
 Condizione: ?sorteggio: traditore=nessa
-Testo: Nessa va al bordo della Bocca senza farsi tenere. Ha in pugno la corda dei nodi. A ogni passo la luce del frutteto scende, come se qualcuno la tirasse con un filo. Si ferma. Dice un nome, e un nodo scorre. Poi un altro. Le lanterne si spengono una dopo l'altra. Piange senza rumore e non smette di contare, nell'ordine in cui avete acceso il fuoco. Non guarda nessuno di voi fino all'ultimo nome. Poi sì.
+Testo: Gnese va al bordo della Bocca senza farsi tenere. Ha in pugno la corda dei nodi. A ogni passo la luce del frutteto scende, come se qualcuno la tirasse con un filo. Si ferma. Dice un nome, e un nodo scorre. Poi un altro. Le lanterne si spengono una dopo l'altra. Piange senza rumore e non smette di contare, nell'ordine in cui avete acceso il fuoco. Non guarda nessuno di voi fino all'ultimo nome. Poi sì.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (contando): «Uno. Due. Tre. Quattro.»
-- [[Nessa Tagliacorda]] (la voce senza altezza): «Mi hanno detto che è vivo. Che lo riportano su intero, e gli undici con lui, se do ciò che pesa.»
+- [[Gnese Cima]] (contando): «Uno. Due. Tre. Quattro.»
+- [[Gnese Cima]] (la voce senza altezza): «Mi hanno detto che è vivo. Che lo riportano su intero, e gli undici con lui, se do ciò che pesa.»
 
 SCELTE
 1. Gridatele di fermarsi → c06_strage_nessa
    Prova: MEN 15
-   Riuscita: Nessa perde il conto. Ricomincia da capo, più piano. La luce scende lo stesso. Effetti: xp 30, eco +1
+   Riuscita: Gnese perde il conto. Ricomincia da capo, più piano. La luce scende lo stesso. Effetti: xp 30, eco +1
    Fallimento: Un Mondatore vi colpisce con l'asta alle reni. Effetti: vita -3
 2. Ricordatele ciò che ha visto → c06_strage_nessa
    Requisito: ?segno: c05_bruno_ha_tagliato
@@ -418,111 +418,111 @@ SCELTE
    Riuscita: Smette di contare. «Non ce l'ho più,» dice. Poi riprende il conto, un nodo indietro. Effetti: xp 30, eco +1
 4. Correte da lei → c06_strage_nessa
    Prova: FOR 15
-   Riuscita: Le strappate la corda dei nodi. Ha già detto tutti i nomi: la corda ne ha uno in più. Effetti: xp 30, oggetto: Corda dei nodi di Nessa (raro)
+   Riuscita: Le strappate la corda dei nodi. Ha già detto tutti i nomi: la corda ne ha uno in più. Effetti: xp 30, oggetto: Corda dei nodi di Gnese (raro)
    Fallimento: Il sale vi brucia le gambe prima che arriviate. Effetti: vita -5
 
 AMBIENTE
-- La corda di Nessa ha ventitré nodi fatti bene e uno, l'ultimo, ancora aperto.
+- La corda di Gnese ha ventitré nodi fatti bene e uno, l'ultimo, ancora aperto.
 
 REGIA
-- Solo la voce di Nessa, vicinissima, a ogni nome più bassa. A ogni nome, una luce meno.
+- Solo la voce di Gnese, vicinissima, a ogni nome più bassa. A ogni nome, una luce meno.
 
 LOG
-- Scoperto: Nessa è la traditrice; vuole suo padre, e gli undici, in cambio dei nomi.
-- Personaggi: [[Nessa Tagliacorda]].
+- Scoperto: Gnese è la traditrice; vuole suo padre, e gli undici, in cambio dei nomi.
+- Personaggi: [[Gnese Cima]].
 - Segni: letti ?c05_bruno_ha_tagliato, ?c05_nessa_vuota.
 - Aperto: chi muore.
 
 ### SCENA c06_bocca_maren — Le stazioni
 Immagine: mappa
 Condizione: ?sorteggio: traditore=maren
-Testo: Maren non ha il bastone. Cammina diritta verso la Bocca con un foglio piegato in mano. Si ferma sull'orlo e legge i nomi dal foglio, uno per uno, a tono piatto, come si leggono i toponimi. A ogni nome un cristallo dell'orlo si accende e la luce del frutteto scende di un grado. Quando arriva ai vostri si ferma e li legge con più calma. Non ha mai alzato la voce in vita sua. Non la alza ora.
+Testo: Zanetta non ha il bastone. Cammina diritta verso la Bocca con un foglio piegato in mano. Si ferma sull'orlo e legge i nomi dal foglio, uno per uno, a tono piatto, come si leggono i toponimi. A ogni nome un cristallo dell'orlo si accende e la luce del frutteto scende di un grado. Quando arriva ai vostri si ferma e li legge con più calma. Non ha mai alzato la voce in vita sua. Non la alza ora.
 
 DIALOGO
-- [[Maren la Cieca]] (piatta, senza voltarsi): «Stazione prima. Stazione seconda. Il vostro nome sta bene qui, sotto il torrente.»
-- [[Maren la Cieca]] (piano, al foglio): «Mi hanno promesso gli occhi. E il foglio che mi manca.»
+- [[Zanetta Spluga]] (piatta, senza voltarsi): «Stazione prima. Stazione seconda. Il vostro nome sta bene qui, sotto il torrente.»
+- [[Zanetta Spluga]] (piano, al foglio): «Mi hanno promesso gli occhi. E il foglio che mi manca.»
 
 SCELTE
 1. Gridatele di fermarsi → c06_strage_maren
    Prova: MEN 15
-   Riuscita: Maren inclina la testa verso la vostra voce, come ascoltando una stanza. Poi riprende dal nome dopo. Effetti: xp 30, eco +1
+   Riuscita: Zanetta inclina la testa verso la vostra voce, come ascoltando una stanza. Poi riprende dal nome dopo. Effetti: xp 30, eco +1
    Fallimento: Un Mondatore vi mette una mano sulla bocca, con cura, come a un bambino. Effetti: vita -2
 2. Rispondete all'indovinello ad alta voce → c06_strage_maren
    Requisito: ?segno: indovinello_maren
-   Riuscita: «Il nome.» Maren si ferma. «Sì. Per questo vi dico per ultimi.» Non finisce l'ultimo: lo lascia in bocca alla Bocca. Effetti: xp 30, oggetto: Carboncino di Maren (comune)
+   Riuscita: «Il nome.» Zanetta si ferma. «Sì. Per questo vi dico per ultimi.» Non finisce l'ultimo: lo lascia in bocca alla Bocca. Effetti: xp 30, oggetto: Carboncino di Zanetta (comune)
 3. Guardate le sue dita di cristallo → c06_strage_maren
    Requisito: ?segno: c05_maren_ferita
    Riuscita: Toccano l'orlo e suonano, una per una: la campana più piccola, che lei non ha mai smesso di sentire. Effetti: xp 20, eco +1
 4. Correte da lei → c06_strage_maren
    Prova: AGI 15
-   Riuscita: Le strappate il foglio. Contiene i vostri nomi in una grafia ordinata e, in fondo, una mappa del frutteto con una croce sul pozzo. Effetti: xp 30, oggetto: Mappa di Maren (raro)
+   Riuscita: Le strappate il foglio. Contiene i vostri nomi in una grafia ordinata e, in fondo, una mappa del frutteto con una croce sul pozzo. Effetti: xp 30, oggetto: Mappa di Zanetta (raro)
    Fallimento: Il sale vi brucia le gambe prima che arriviate. Effetti: vita -5
 
 AMBIENTE
-- Il foglio in mano a Maren non ha pieghe: è stato preparato con cura, giorni fa.
+- Il foglio in mano a Zanetta non ha pieghe: è stato preparato con cura, giorni fa.
 
 REGIA
 - Una voce da lettura, piatta, senza una sola esitazione. Che i nomi cadano nella stanza come sassi.
 
 LOG
-- Scoperto: Maren è la traditrice; ha letto i nomi come toponimi, in cambio di occhi e di una strada.
-- Personaggi: [[Maren la Cieca]].
+- Scoperto: Zanetta è la traditrice; ha letto i nomi come toponimi, in cambio di occhi e di una strada.
+- Personaggi: [[Zanetta Spluga]].
 - Segni: letti ?indovinello_maren, ?c05_maren_ferita.
 - Aperto: chi muore.
 
 ### SCENA c06_bocca_ivo — I brindisi
 Immagine: mappa
 Condizione: ?sorteggio: traditore=ivo
-Testo: Ivo vola, per quanto le ali glielo concedano, fino al bordo della Bocca e si posa. Ha la mappa spiegata, e con la punta del coltello segue il margine dove avete firmato. Dice i nomi uno per uno ridendo, come brindisi. A ogni nome un cristallo dell'orlo si accende e la luce scende. Quando ha finito la risata si spegne. Le mani gli tremano. Le ali battono come sempre quando mente.
+Testo: Alvise vola, per quanto le ali glielo concedano, fino al bordo della Bocca e si posa. Ha la mappa spiegata, e con la punta del coltello segue il margine dove avete firmato. Dice i nomi uno per uno ridendo, come brindisi. A ogni nome un cristallo dell'orlo si accende e la luce scende. Quando ha finito la risata si spegne. Le mani gli tremano. Le ali battono come sempre quando mente.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (ridendo): «Gloria. Gloria. Per la gloria.»
-- [[Ivo Mezzaluce]] (piano, a nessuno): «Dodici anni a disegnare strade per altri. Mi hanno promesso la mappa intera, col mio nome in basso, in inchiostro. E il registro cancellato.»
+- [[Alvise Mezzaluce]] (ridendo): «Gloria. Gloria. Per la gloria.»
+- [[Alvise Mezzaluce]] (piano, a nessuno): «Dodici anni a disegnare strade per altri. Mi hanno promesso la mappa intera, col mio nome in basso, in inchiostro. E il registro cancellato.»
 
 SCELTE
 1. Gridategli di fermarsi → c06_strage_ivo
    Prova: MEN 15
-   Riuscita: Ivo alza la testa, per un secondo. «Non ora, gloria,» dice. Poi riprende dal nome dopo. Effetti: xp 30, eco +1
+   Riuscita: Alvise alza la testa, per un secondo. «Non ora, gloria,» dice. Poi riprende dal nome dopo. Effetti: xp 30, eco +1
    Fallimento: Un Mondatore vi colpisce con l'asta alle reni. Effetti: vita -3
 2. Dite il suo nome, lentamente → c06_strage_ivo
    Requisito: ?segno: ivo_amico
-   Riuscita: Ivo guarda per terra. Il nome di chi gli era più vicino lo dice piano, quasi senza voce. Poi le ali si fermano. Effetti: xp 30, eco +1
+   Riuscita: Alvise guarda per terra. Il nome di chi gli era più vicino lo dice piano, quasi senza voce. Poi le ali si fermano. Effetti: xp 30, eco +1
 3. Mostrategli la vostra firma → c06_strage_ivo
    Requisito: ?segno: c05_mappa_firmata
-   Riuscita: Ivo la legge a voce alta, l'ultima, quella che avete scritto voi. La dice più piano delle altre. Effetti: xp 25
+   Riuscita: Alvise la legge a voce alta, l'ultima, quella che avete scritto voi. La dice più piano delle altre. Effetti: xp 25
 4. Correte da lui → c06_strage_ivo
    Prova: AGI 15
-   Riuscita: Gli strappate la mappa dal margine. In fondo ha già una riga di inchiostro nuovo con il suo nome, tracciato in anticipo. Effetti: xp 30, oggetto: Mappa del frutteto di Ivo (raro)
+   Riuscita: Gli strappate la mappa dal margine. In fondo ha già una riga di inchiostro nuovo con il suo nome, tracciato in anticipo. Effetti: xp 30, oggetto: Mappa del frutteto di Alvise (raro)
    Fallimento: Il sale vi brucia le gambe prima che arriviate. Effetti: vita -5
 
 AMBIENTE
-- Il nome di Ivo è già scritto in fondo alla mappa, in inchiostro nero, con una calligrafia più curata delle altre.
+- Il nome di Alvise è già scritto in fondo alla mappa, in inchiostro nero, con una calligrafia più curata delle altre.
 
 REGIA
 - Risate corte, a scatti, su ogni nome. Quando finisce, un'unica pausa lunga e basta.
 
 LOG
-- Scoperto: Ivo è il traditore; vende i nomi per il debito cancellato e un nome in fondo alla mappa.
-- Personaggi: [[Ivo Mezzaluce]].
+- Scoperto: Alvise è il traditore; vende i nomi per il debito cancellato e un nome in fondo alla mappa.
+- Personaggi: [[Alvise Mezzaluce]].
 - Segni: letti ?ivo_amico, ?c05_mappa_firmata.
 - Aperto: chi muore.
 
 ### SCENA c06_strage_nessa — Il prezzo
 Immagine: lama
 Condizione: ?sorteggio: traditore=nessa
-Testo: Il frutteto è buio, tranne la Bocca. I Mondatori entrano nel buio con le lame e il sale. Maren fa in tempo a girare la testa: la lama la prende sotto il mento e il sale le va in bocca insieme al sangue. Ivo apre le ali per ripararsi e gliele tengono aperte in due, poi le tagliano alla radice. I Grigi che avete tolto alle radici muoiono uno dopo l'altro, senza fretta. Nessa conta. Si ferma dove si fermano loro.
+Testo: Il frutteto è buio, tranne la Bocca. I Mondatori entrano nel buio con le lame e il sale. Zanetta fa in tempo a girare la testa: la lama la prende sotto il mento e il sale le va in bocca insieme al sangue. Alvise apre le ali per ripararsi e gliele tengono aperte in due, poi le tagliano alla radice. I Grigi che avete tolto alle radici muoiono uno dopo l'altro, senza fretta. Gnese conta. Si ferma dove si fermano loro.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (a gola piena, rivolto a voi): «Gloria. Per la—»
-- [[Maren la Cieca]] (con il sale in bocca, a stento): «La risposta apre una pagina bianca. Ricordatelo, giù.»
+- [[Alvise Mezzaluce]] (a gola piena, rivolto a voi): «Gloria. Per la—»
+- [[Zanetta Spluga]] (con il sale in bocca, a stento): «La risposta apre una pagina bianca. Ricordatelo, giù.»
 
 SCELTE
-1. Ivo vi chiama per nome → c06_nome_aperto
+1. Alvise vi chiama per nome → c06_nome_aperto
    Requisito: ?segno: ivo_amico
-   Riuscita: Ivo vi getta la sua custodia di cuoio prima di cadere. Dentro c'è la sua mappa del Fondo, a metà. Effetti: xp 30, oggetto: Mappa del Fondo di Ivo (raro), rapporto: Ivo Mezzaluce +1
-2. Ascoltate le ultime parole di Maren → c06_nome_aperto
+   Riuscita: Alvise vi getta la sua custodia di cuoio prima di cadere. Dentro c'è la sua mappa del Fondo, a metà. Effetti: xp 30, oggetto: Mappa del Fondo di Alvise (raro), rapporto: Alvise Mezzaluce +1
+2. Ascoltate le ultime parole di Zanetta → c06_nome_aperto
    Requisito: ?segno: indovinello_maren
-   Riuscita: Maren si tiene la gola con due mani e dice la frase intera, fino alla fine. Poi basta. Effetti: xp 30, +segno: c06_maren_ultima_parola
+   Riuscita: Zanetta si tiene la gola con due mani e dice la frase intera, fino alla fine. Poi basta. Effetti: xp 30, +segno: c06_maren_ultima_parola
 3. Gridate i loro nomi → c06_nome_aperto
    Riuscita: Gridate. Qualcuno vi sente, e il Mondatore più vicino sorride, come per una cosa fatta bene. Effetti: xp 10, eco +1
 
@@ -531,90 +531,90 @@ BARK
 - Mondatore · morte · «Il fuoco... asciuga.»
 
 AMBIENTE
-- Il sale caduto sulle ali di Ivo luccica come brina nel buio.
+- Il sale caduto sulle ali di Alvise luccica come brina nel buio.
 
 REGIA
-- Non descrivete il rumore: lasciatelo suonare. Una lunga pausa piena prima del conto di Nessa, che si ferma.
+- Non descrivete il rumore: lasciatelo suonare. Una lunga pausa piena prima del conto di Gnese, che si ferma.
 
 LOG
-- Scoperto: i Mondatori massacrano Maren, Ivo e i Grigi liberati; Nessa guarda.
-- Personaggi: [[Maren la Cieca]], [[Ivo Mezzaluce]], [[Nessa Tagliacorda]].
+- Scoperto: i Mondatori massacrano Zanetta, Alvise e i Grigi liberati; Gnese guarda.
+- Personaggi: [[Zanetta Spluga]], [[Alvise Mezzaluce]], [[Gnese Cima]].
 - Segni: letti ?ivo_amico, ?indovinello_maren; +c06_maren_ultima_parola (se ascoltata).
 - Aperto: il marchio.
 
 ### SCENA c06_strage_maren — Il prezzo
 Immagine: lama
 Condizione: ?sorteggio: traditore=maren
-Testo: Il frutteto è buio, tranne la Bocca. Nessa si butta sulle corde dei Mondatori per tenerli fermi: una lama le entra alle reni e lei cade contando, e si ferma al sette. Ivo apre le ali per ripararsi e gliele tengono aperte in due, poi le tagliano alla radice. I Grigi che avete tolto alle radici cadono uno dopo l'altro, senza fretta. Maren non si volta. Ascolta, con la testa inclinata, e basta.
+Testo: Il frutteto è buio, tranne la Bocca. Gnese si butta sulle corde dei Mondatori per tenerli fermi: una lama le entra alle reni e lei cade contando, e si ferma al sette. Alvise apre le ali per ripararsi e gliele tengono aperte in due, poi le tagliano alla radice. I Grigi che avete tolto alle radici cadono uno dopo l'altro, senza fretta. Zanetta non si volta. Ascolta, con la testa inclinata, e basta.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (a gola piena, rivolto a voi): «Gloria. Per la—»
-- [[Nessa Tagliacorda]] (a terra, con le mani sulla corda): «Dite a mio padre che l'ho visto. Che l'ho aspettato.»
+- [[Alvise Mezzaluce]] (a gola piena, rivolto a voi): «Gloria. Per la—»
+- [[Gnese Cima]] (a terra, con le mani sulla corda): «Dite a mio padre che l'ho visto. Che l'ho aspettato.»
 
 SCELTE
-1. Ivo vi chiama per nome → c06_nome_aperto
+1. Alvise vi chiama per nome → c06_nome_aperto
    Requisito: ?segno: ivo_amico
-   Riuscita: Ivo vi getta la sua custodia di cuoio prima di cadere. Dentro c'è la sua mappa del Fondo, a metà. Effetti: xp 30, oggetto: Mappa del Fondo di Ivo (raro), rapporto: Ivo Mezzaluce +1
-2. Ascoltate le ultime parole di Nessa → c06_nome_aperto
+   Riuscita: Alvise vi getta la sua custodia di cuoio prima di cadere. Dentro c'è la sua mappa del Fondo, a metà. Effetti: xp 30, oggetto: Mappa del Fondo di Alvise (raro), rapporto: Alvise Mezzaluce +1
+2. Ascoltate le ultime parole di Gnese → c06_nome_aperto
    Requisito: ?segno: c05_bruno_ha_tagliato
-   Riuscita: Nessa dice la frase intera, e non ha bisogno di contarla. Poi chiude la mano sulla corda. Effetti: xp 30, +segno: c06_nessa_ultima_parola
+   Riuscita: Gnese dice la frase intera, e non ha bisogno di contarla. Poi chiude la mano sulla corda. Effetti: xp 30, +segno: c06_nessa_ultima_parola
 3. Gridate i loro nomi → c06_nome_aperto
-   Riuscita: Gridate. Maren, in piedi sull'orlo della Bocca, non si volta. Effetti: xp 10, eco +1
+   Riuscita: Gridate. Zanetta, in piedi sull'orlo della Bocca, non si volta. Effetti: xp 10, eco +1
 
 BARK
 - Mondatore · colpo · «Il sale lava.»
 - Mondatore · morte · «Il fuoco... asciuga.»
 
 AMBIENTE
-- La corda di Nessa è rimasta stretta nel pugno, con un nodo ancora aperto.
+- La corda di Gnese è rimasta stretta nel pugno, con un nodo ancora aperto.
 
 REGIA
-- Il conto di Nessa si interrompe a sette. Fate durare quel silenzio più del resto.
+- Il conto di Gnese si interrompe a sette. Fate durare quel silenzio più del resto.
 
 LOG
-- Scoperto: i Mondatori massacrano Nessa, Ivo e i Grigi liberati; Maren resta sull'orlo.
-- Personaggi: [[Nessa Tagliacorda]], [[Ivo Mezzaluce]], [[Maren la Cieca]].
+- Scoperto: i Mondatori massacrano Gnese, Alvise e i Grigi liberati; Zanetta resta sull'orlo.
+- Personaggi: [[Gnese Cima]], [[Alvise Mezzaluce]], [[Zanetta Spluga]].
 - Segni: letti ?ivo_amico, ?c05_bruno_ha_tagliato; +c06_nessa_ultima_parola (se ascoltata).
 - Aperto: il marchio.
 
 ### SCENA c06_strage_ivo — Il prezzo
 Immagine: lama
 Condizione: ?sorteggio: traditore=ivo
-Testo: Il frutteto è buio, tranne la Bocca. I Mondatori entrano nel buio con le lame e il sale. Maren fa in tempo a girare la testa: la lama la prende sotto il mento e il sale le va in bocca insieme al sangue. Nessa si butta sulle corde dei Mondatori e cade contando, e si ferma al sette. I Grigi che avete tolto alle radici muoiono uno dopo l'altro. Ivo guarda i suoi, e non muove le ali.
+Testo: Il frutteto è buio, tranne la Bocca. I Mondatori entrano nel buio con le lame e il sale. Zanetta fa in tempo a girare la testa: la lama la prende sotto il mento e il sale le va in bocca insieme al sangue. Gnese si butta sulle corde dei Mondatori e cade contando, e si ferma al sette. I Grigi che avete tolto alle radici muoiono uno dopo l'altro. Alvise guarda i suoi, e non muove le ali.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (a mezza voce): «Avanzi, gloria. Erano già avanzi.»
-- [[Maren la Cieca]] (con il sale in bocca, a stento): «La risposta apre una pagina bianca. Ricordatelo, giù.»
+- [[Alvise Mezzaluce]] (a mezza voce): «Avanzi, gloria. Erano già avanzi.»
+- [[Zanetta Spluga]] (con il sale in bocca, a stento): «La risposta apre una pagina bianca. Ricordatelo, giù.»
 
 SCELTE
-1. Ivo lascia cadere la bussola → c06_nome_aperto
+1. Alvise lascia cadere la bussola → c06_nome_aperto
    Requisito: ?segno: ivo_amico
-   Riuscita: Ivo non vi guarda. La bussola cade ai vostri piedi, e l'ago punta verso il fondo. Effetti: xp 30, oggetto: Bussola di Ivo (raro)
-2. Perpetua grida contro il suo capitano → c06_nome_aperto
+   Riuscita: Alvise non vi guarda. La bussola cade ai vostri piedi, e l'ago punta verso il fondo. Effetti: xp 30, oggetto: Bussola di Alvise (raro)
+2. Bastiana grida contro il suo capitano → c06_nome_aperto
    Requisito: ?segno: c06_perpetua_per_prima
-   Riuscita: «Il capitano ha detto una cosa. Il debito un'altra!» Ivo non risponde. Una lama la fa tacere. Effetti: xp 20, eco +1
-3. Ascoltate le ultime parole di Maren → c06_nome_aperto
+   Riuscita: «Il capitano ha detto una cosa. Il debito un'altra!» Alvise non risponde. Una lama la fa tacere. Effetti: xp 20, eco +1
+3. Ascoltate le ultime parole di Zanetta → c06_nome_aperto
    Requisito: ?segno: indovinello_maren
-   Riuscita: Maren si tiene la gola con due mani e dice la frase intera, fino alla fine. Effetti: xp 30, +segno: c06_maren_ultima_parola
-4. Ascoltate le ultime parole di Nessa → c06_nome_aperto
+   Riuscita: Zanetta si tiene la gola con due mani e dice la frase intera, fino alla fine. Effetti: xp 30, +segno: c06_maren_ultima_parola
+4. Ascoltate le ultime parole di Gnese → c06_nome_aperto
    Requisito: ?segno: c05_bruno_ha_tagliato
-   Riuscita: Nessa dice: «Ditegli che l'ho visto.» E non ha bisogno di contarlo. Effetti: xp 30, +segno: c06_nessa_ultima_parola
+   Riuscita: Gnese dice: «Ditegli che l'ho visto.» E non ha bisogno di contarlo. Effetti: xp 30, +segno: c06_nessa_ultima_parola
 5. Gridate i loro nomi → c06_nome_aperto
-   Riuscita: Gridate. Ivo alza una mano, come per salutare, e la riabbassa. Effetti: xp 10, eco +1
+   Riuscita: Gridate. Alvise alza una mano, come per salutare, e la riabbassa. Effetti: xp 10, eco +1
 
 BARK
 - Mondatore · colpo · «Il sale lava.»
 - Mondatore · morte · «Il fuoco... asciuga.»
 
 AMBIENTE
-- Le caviglie di Ivo, quando le avete tagliate dalle radici, non avevano un graffio. Lo ricordate adesso.
+- Le caviglie di Alvise, quando le avete tagliate dalle radici, non avevano un graffio. Lo ricordate adesso.
 
 REGIA
-- Nessun suono dalle ali di Ivo. Lasciate sentire il rumore dei Mondatori e i nodi di Nessa che cadono.
+- Nessun suono dalle ali di Alvise. Lasciate sentire il rumore dei Mondatori e i nodi di Gnese che cadono.
 
 LOG
-- Scoperto: i Mondatori massacrano Maren, Nessa e i Grigi liberati; Ivo guarda i suoi morire.
-- Personaggi: [[Ivo Mezzaluce]], [[Maren la Cieca]], [[Nessa Tagliacorda]].
+- Scoperto: i Mondatori massacrano Zanetta, Gnese e i Grigi liberati; Alvise guarda i suoi morire.
+- Personaggi: [[Alvise Mezzaluce]], [[Zanetta Spluga]], [[Gnese Cima]].
 - Segni: letti ?ivo_amico, ?c06_perpetua_per_prima, ?indovinello_maren, ?c05_bruno_ha_tagliato; +c06_maren_ultima_parola, +c06_nessa_ultima_parola.
 - Aperto: il marchio.
 
@@ -628,10 +628,10 @@ DIALOGO
 SCELTE
 1. Contate chi avete tagliato per primo → fine_capitolo
    Requisito: ?segno: c06_perpetua_per_prima
-   Riuscita: Perpetua, tra i corpi. Duilio non c'è: la sua scarpa è ancora allacciata sul ramo. I conti non tornano e non torneranno. Effetti: xp 10, eco +1, +segno: bocca_compiuta, +segno: nome_aperto
+   Riuscita: Bastiana, tra i corpi. Duilio non c'è: la sua scarpa è ancora allacciata sul ramo. I conti non tornano e non torneranno. Effetti: xp 10, eco +1, +segno: bocca_compiuta, +segno: nome_aperto
 2. Contate chi avete tagliato per primo → fine_capitolo
    Requisito: ?segno: c06_duilio_per_primo
-   Riuscita: Duilio, tra i corpi, con un braccio ancora teso a portare. Perpetua ha una radice in gola, e non è più una voce. Effetti: xp 10, eco +1, +segno: bocca_compiuta, +segno: nome_aperto
+   Riuscita: Duilio, tra i corpi, con un braccio ancora teso a portare. Bastiana ha una radice in gola, e non è più una voce. Effetti: xp 10, eco +1, +segno: bocca_compiuta, +segno: nome_aperto
 3. Tirate fuori il potatore dal melo → fine_capitolo
    Riuscita: Tobia Potatore esce dal tronco cavo senza guardarvi. «Non l'ho visto.» Poi: «Teneva qualcosa in mano, e non l'ha lasciato nemmeno dopo.» Effetti: xp 20, +segno: bocca_compiuta, +segno: nome_aperto
 4. Guardate il marchio → fine_capitolo
@@ -654,7 +654,7 @@ LOG
 ## Versione B (scaletta)
 1. La Madre non è un albero ma un pergolato di vite madre, nella serra più bassa del brolo: le radici scendono dal soffitto e tengono i Grigi come grappoli.
 2. Ettore Rastro, al cancello, vende una scala di corda a chi paga, e non guarda in faccia nessuno.
-3. Il nido è una cantina di botti: Perpetua e Duilio sono appesi ai travi con corde di radice; la scelta che costa è la stessa (Perpetua o Duilio), i segni equivalenti.
+3. Il nido è una cantina di botti: Bastiana e Duilio sono appesi ai travi con corde di radice; la scelta che costa è la stessa (Bastiana o Duilio), i segni equivalenti.
 4. Prova di squadra: tutti spingono la botte maestra contro la radice grossa per romperla.
 5. Boss in due fasi: la vite si strangola da sola; il cuore è un grappolo che batte.
 6. Fuoco: pane di mosto e pere secche; intimità come nella versione A.
@@ -663,10 +663,10 @@ LOG
 
 ## Versione C (scaletta)
 1. Il frutteto più basso è allagato fino al ginocchio: l'acqua nera dei frutti marciti, con le radici che vi tirano per i polpacci.
-2. La Madre ha preso Perpetua e Duilio e li ha cuciti a un salice; il nido è sott'acqua e si respira con una canna.
+2. La Madre ha preso Bastiana e Duilio e li ha cuciti a un salice; il nido è sott'acqua e si respira con una canna.
 3. Un barcaiolo innestato (ramo di salice per un braccio) offre di passarvi in cambio di un nome; rifiutare o pagare cambia solo l'xp.
 4. Prova di squadra: spingere la zattera contro la corrente con l'albero che tira.
-5. Scelta che costa: la canna d'aria basta per uno; Perpetua o Duilio (stessi segni).
+5. Scelta che costa: la canna d'aria basta per uno; Bastiana o Duilio (stessi segni).
 6. Il boss ha il cuore sul fondo: un frutto che si stacca con le mani.
 7. Fuoco sulla zattera, intimità; poi i Mondatori arrivano su barche piatte con le lanterne; la Notte della Bocca si compie nell'acqua, intorno alla Bocca, che è un gorgo.
 8. Chiusura: Nome Aperto, stessi segni, il traditore sale su una barca nera.
@@ -674,8 +674,8 @@ LOG
 ## Da collegare
 - `bocca_compiuta` e `nome_aperto`: creati in tutti i percorsi di c06_nome_aperto; da leggere in C07–C18 (già letti in [[C09 Le campane]]).
 - `c06_maren_ultima_parola` e `c06_nessa_ultima_parola`: letti nel lutto di [[C07 Respirare]].
-- `c06_perpetua_per_prima` e `c06_duilio_per_primo`: letti in questa stessa chiusura e nella strage di Ivo.
+- `c06_perpetua_per_prima` e `c06_duilio_per_primo`: letti in questa stessa chiusura e nella strage di Alvise.
 - Convenzione di routing: le scene `c06_capo_*`, `c06_bocca_*`, `c06_strage_*` sono gemelle (una per partita, scelta dalla Condizione `?sorteggio:`). Le scelte puntano alla prima gemella (`c06_capo_cerafredda`, `c06_bocca_nessa`, `c06_strage_nessa`): il motore deve entrare nella gemella la cui Condizione è vera.
-- Fatti adottati dalle note nuove: Ivo e i suoi Grigi viaggiano con la compagnia fin dal C03; Perpetua e Duilio sono gli unici due Grigi nel nido; Tullio e Casimiro sono già avanti nel Caìgo; i tre capi del culto sono alternativi (uno per partita); la Madre muore in c06_madre_cuore.
+- Fatti adottati dalle note nuove: Alvise e i suoi Grigi viaggiano con la compagnia fin dal C03; Bastiana e Duilio sono gli unici due Grigi nel nido; Tullio e Casimiro sono già avanti nel Caìgo; i tre capi del culto sono alternativi (uno per partita); la Madre muore in c06_madre_cuore.
 - Tobia Potatore compare solo come testimone; Ettore Rastro appare vivo in c06_frutteto_basso e appeso nell'AMBIENTE di c06_notte_bocca.
-- Oggetti nuovi da registrare: Mappa del Fondo di Ivo, Bussola di Ivo, Corda dei nodi di Nessa, Mappa di Maren, Mappa del frutteto di Ivo, Carboncino di Maren, Frutto della Madre, Resina della Madre.
+- Oggetti nuovi da registrare: Mappa del Fondo di Alvise, Bussola di Alvise, Corda dei nodi di Gnese, Mappa di Zanetta, Mappa del frutteto di Alvise, Carboncino di Zanetta, Frutto della Madre, Resina della Madre.

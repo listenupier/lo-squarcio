@@ -86,7 +86,7 @@ LOG
 
 ## Epilogo
 
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Ha letto il ventiduesimo nome e ha smesso di scusarsi. Gli resta il braccio, che tace.
+- **[[Giobatta Cima]]** (se lo avete portato): Ha letto il ventiduesimo nome e ha smesso di scusarsi. Gli resta il braccio, che tace.
 - **[[Tessa]]** (se liberata): Non ha letto nessun nome: ha cucito le pagine rotte. Dice che è lo stesso lavoro.
 
 ## Da collegare

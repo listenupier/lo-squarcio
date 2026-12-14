@@ -99,7 +99,7 @@ SCELTE
    Fallimento: Il bambino vi morde la spalla e il sangue cola sul nido. Effetti: vita -5
 2. Chiedete alla donna il nome del padre → continua
    Prova: MEN 11
-   Riuscita: Lei vi dice un nome, e il bambino apre gli occhi bianchi. Effetti: xp 25, rapporto: Bruno Tagliacorda +1
+   Riuscita: Lei vi dice un nome, e il bambino apre gli occhi bianchi. Effetti: xp 25, rapporto: Giobatta Cima +1
    Fallimento: Lei vi risponde con il vostro nome. Effetti: eco +1, xp 5
 REGIA
 - Il nido deve scricchiolare sotto il peso del bambino, piano.

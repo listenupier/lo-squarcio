@@ -86,7 +86,7 @@ LOG
 
 ## Epilogo
 
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Chiede scusa alla fila che manca di un posto. Qualcuno lo fa smettere.
+- **[[Giobatta Cima]]** (se lo avete portato): Chiede scusa alla fila che manca di un posto. Qualcuno lo fa smettere.
 - **[[Tessa]]** (se liberata): Cuce un'etichetta con il nome del mancante nell'orlo di ogni giacca vostra. Dice che è per la lavanderia.
 
 ## Da collegare

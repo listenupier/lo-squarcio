@@ -87,10 +87,10 @@ LOG
 ## Epilogo
 
 - **[[Tessa]]**: Cuce nel sonno, e al mattino trova un punto in più sul braccio. Non lo scioglie.
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Ha cucito un solo punto a una faccia di cui non dice il nome. È venuto bene.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Tocca le facce una per una, quando le passate. Dice che sono tutte giuste, tranne una.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Si offre come modello per un naso. Tessa accetta, e il morto che lo riceve ride.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Ha chiesto che a una delle ventidue voci venga data una faccia. Tessa ha detto di sì, e lui ha pianto.
+- **[[Gnese Cima]]** (se è lei la traditrice): Ha cucito un solo punto a una faccia di cui non dice il nome. È venuto bene.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Tocca le facce una per una, quando le passate. Dice che sono tutte giuste, tranne una.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Si offre come modello per un naso. Tessa accetta, e il morto che lo riceve ride.
+- **[[Giobatta Cima]]** (se lo avete portato): Ha chiesto che a una delle ventidue voci venga data una faccia. Tessa ha detto di sì, e lui ha pianto.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

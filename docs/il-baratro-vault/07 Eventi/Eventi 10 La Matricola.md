@@ -15,7 +15,7 @@ SCELTE
    Riuscita: Il numero cade dalla sua pelle come sabbia, e l'uomo sospira. Effetti: xp 25, eco -1
    Fallimento: La lama vi scivola e incide la vostra pelle al posto suo. Effetti: vita -5, eco +1
 2. Restituite il coltello, chiedete chi l'ha inciso → continua
-   Riuscita: L'uomo indica una colonna, e sulla colonna c'è un numero che è il suo. Effetti: xp 20, rapporto: Ivo Mezzaluce +1
+   Riuscita: L'uomo indica una colonna, e sulla colonna c'è un numero che è il suo. Effetti: xp 20, rapporto: Alvise Mezzaluce +1
 REGIA
 - Le cifre devono cambiare ogni volta che la pietra le riflette.
 
@@ -54,7 +54,7 @@ SCELTE
    Riuscita: L'archivista lo scrive, e vi sentite più leggeri di un anno. Effetti: xp 30, eco -1
    Fallimento: L'archivista scrive un numero che non avete mai pensato. Effetti: eco +2
 2. Date un numero falso e sorridete → continua
-   Riuscita: L'archivista annuisce, e il numero falso diventa la vostra cella. Effetti: xp 20, rapporto: Nessa Tagliacorda -1
+   Riuscita: L'archivista annuisce, e il numero falso diventa la vostra cella. Effetti: xp 20, rapporto: Gnese Cima -1
 REGIA
 - La benda deve scivolare appena quando l'archivista si china.
 
@@ -122,7 +122,7 @@ SCELTE
    Riuscita: Il nome resta come un solco pulito, e il ragazzo annuisce. Effetti: xp 30, eco +1
    Fallimento: Il gesso si spezza e vi lascia una riga di polvere in gola. Effetti: vita -4, eco +1
 2. Scrivete il nome del ragazzo al posto suo → continua
-   Riuscita: Il ragazzo scompare, e il gesso lascia una riga più scura. Effetti: xp 20, rapporto: Bruno Tagliacorda -1
+   Riuscita: Il ragazzo scompare, e il gesso lascia una riga più scura. Effetti: xp 20, rapporto: Giobatta Cima -1
 REGIA
 - Il gesso deve scricchiolare sulla pietra come unghie che scavano.
 
@@ -163,6 +163,6 @@ SCELTE
    Riuscita: La firma si asciuga in fretta, e i giorni restano con voi. Effetti: xp 30, eco -1
    Fallimento: La penna si incastra nel palmo e vi scrive la firma sulla pelle. Effetti: vita -5, eco +1
 2. Strappate la pagina con il vostro numero → continua
-   Riuscita: L'impiegato si alza e vi fissa, poi strappa un'altra pagina. Effetti: xp 20, rapporto: Nessa Tagliacorda +1
+   Riuscita: L'impiegato si alza e vi fissa, poi strappa un'altra pagina. Effetti: xp 20, rapporto: Gnese Cima +1
 REGIA
 - La penna deve grattare la carta con un suono da unghia.

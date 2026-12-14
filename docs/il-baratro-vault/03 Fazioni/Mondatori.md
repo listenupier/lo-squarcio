@@ -10,7 +10,7 @@ Mondare. Un corpo che ha una colpa è sporco, e un nome sporco non può nutrire 
 In squadre di cinque o sei, con un anziano e un novizio. Vanno dove c'è sospetto: villaggi, cordate, compagnie. Arrestano, interrogano, mondano. La squadra che vi segue dal [[C11 Ciò che chiama|C11]] è guidata da [[Personaggi minori#Osvaldo Brace]], con [[Personaggi minori#Berta Calce]] e [[Personaggi minori#Lazzaro Sale]]. Sono i soli del culto che scendono nel profondo in numero.
 
 ## Chi la guida
-Il capo della [[Santa Gola]] sorteggiato: [[Diacono Cerafredda]], [[Badessa Livia del Sale]] o [[Vescovo Gaudenzio]]. Sul campo, un Mondatore anziano per squadra.
+Il capo della [[Santa Gola]] sorteggiato: [[Diacono Cerafredda]], [[Madre Bonadonna del Sale]] o [[Vescovo Gaudenzio]]. Sul campo, un Mondatore anziano per squadra.
 
 ## Dove sta
 Da Orlo lungo tutta la discesa fino alle [[06 Le Discenderie]]. Presidiano i cancelli, i binari e le casermette. Nell'[[09 L'Ergastolo]] tengono qualche cella. Sotto il Kaiadas non scendono, se non al seguito del traditore.
@@ -26,7 +26,7 @@ La lama sugli innocenti per «aprire» la colpa. Il sale nelle ferite aperte. Il
 
 ## Rapporto con le altre fazioni
 - [[Santa Gola]]: la fede e il braccio.
-- [[Consiglio di Orlo]]: li usa e finge di non vedere.
+- [[Reggimento di Orlo]]: li usa e finge di non vedere.
 - [[Brulli]]: nemici di mestiere e soci in affari: i Mondatori comprano corpi e uccidono chi li vende.
 - [[Cordata Grigia]]: la inseguono, perché è piena di lumite viva.
 - [[Ordine della Corda]]: li tollerano; non sopportano i Recuperatori.

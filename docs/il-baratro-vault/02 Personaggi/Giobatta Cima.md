@@ -1,14 +1,14 @@
 ---
 tipo: personaggio
-ruolo: Guida che tagliò la corda maestra; padre di Nessa; confessione del C09
+ruolo: Guida che tagliò la corda maestra; padre di Gnese; confessione del C09
 fazione: "[[Ordine della Corda]]"
 prima_apparizione: c02
 destini: [lasciato_tra_le_campane, portato_con_la_compagnia, morto_per_la_lumite, ceduto_ai_morti]
 ---
-# Bruno Tagliacorda
+# Giobatta Cima
 
 ## Chi è
-Guida dell'[[Ordine della Corda]], cinquantadue anni. Dieci anni fa guidò una spedizione del Consiglio lungo la corda maestra: sedici in cordata, undici sotto, cinque sopra. A metà discesa la corda cominciò a tirare verso il basso, come se qualcuno la salisse a mani. Bruno la tagliò. I cinque sopra si salvarono. Gli undici sotto furono letti dal banditore uno per uno la sera stessa e il Consiglio impiccò sette cordai per un difetto di fabbricazione che non c'era.
+Guida dell'[[Ordine della Corda]], cinquantadue anni. Dieci anni fa guidò una spedizione del Consiglio lungo la corda maestra: sedici in cordata, undici sotto, cinque sopra. A metà discesa la corda cominciò a tirare verso il basso, come se qualcuno la salisse a mani. Giobatta la tagliò. I cinque sopra si salvarono. Gli undici sotto furono letti dal banditore uno per uno la sera stessa e il Consiglio impiccò sette cordai per un difetto di fabbricazione che non c'era.
 
 Nel [[C02 Il Cordaio Impiccato|C02]] è solo una frase che il Cordaio ripete. Nel [[C09 Le campane|C09]] lo trovate vivo: mezza faccia di lumite chiara, il braccio destro un solo cristallo, ventidue voci dentro che dicono tutte che è colpa sua. La metà destra del volto gliel'ha portata via il [[Il Tessitore di Volti|Tessitore di Volti]] in cambio di un passaggio.
 
@@ -16,12 +16,12 @@ Nel [[C02 Il Cordaio Impiccato|C02]] è solo una frase che il Cordaio ripete. Ne
 Scendere. Ha deciso di farlo da solo, con le sue gambe, fino a trovare chi tirava la corda. Non cerca di essere assolto: vuole sapere se aveva ragione di credere che non c'era altro modo.
 
 ## Conflitto interno
-La verità è semplice e peggiora le cose: la corda non era tirata dal basso da un mostro, era tirata dall'[[L'Appello|Appello]], che chiamava i sedici per nome. Bruno ha sentito il proprio nome in testa e ha capito che chi scende per nome non risale. Ha tagliato per sé e per i quattro sopra di lui. Lo sa. Il tempo non ha reso più giusto il taglio, ha solo reso più lungo il conto.
+La verità è semplice e peggiora le cose: la corda non era tirata dal basso da un mostro, era tirata dall'[[L'Appello|Appello]], che chiamava i sedici per nome. Giobatta ha sentito il proprio nome in testa e ha capito che chi scende per nome non risale. Ha tagliato per sé e per i quattro sopra di lui. Lo sa. Il tempo non ha reso più giusto il taglio, ha solo reso più lungo il conto.
 
 ## Arco
 - **C02.** Presente solo come voce: la sua ultima frase, «Scusatemi. Non c'era altro modo.», pronunciata da chi pende dalla corda. Il segno `cordaio_frammento` la fa riudire nel [[C17 Il Kaiadas]], con la sua voce.
 - **C03–C08.** Assente. Lasciato dietro di sé: una pagina dalla calligrafia di cordaio incisa sul muro di un Brolo, un moschettone con le sue iniziali. Il segno `moschettone_preso` (C01) è il suo moschettone: all'Appello lo riconoscerà.
-- **C09.** Lo trovate tra due campane. Ha la lucidità di uno che ha parlato da solo per giorni. Confessa. Le scelte decidono se lo portate con voi (`bruno_salvo`) o lo lasciate (`bruno_abbandonato`). Vedi [[Registro dei segni]]. Se Nessa è viva, la prima cosa che dice è il suo nome; se è morta, il segno `bocca_compiuta` gli dà la ragione per tacere.
+- **C09.** Lo trovate tra due campane. Ha la lucidità di uno che ha parlato da solo per giorni. Confessa. Le scelte decidono se lo portate con voi (`bruno_salvo`) o lo lasciate (`bruno_abbandonato`). Vedi [[Registro dei segni]]. Se Gnese è viva, la prima cosa che dice è il suo nome; se è morta, il segno `bocca_compiuta` gli dà la ragione per tacere.
 - **C10–C16.** Con `bruno_salvo` lo accompagnate, ma la lumite avanza e ogni gradino apre una bocca. Con `bruno_abbandonato` resta tra le campane: il [[Il Coro|Coro]] gli parla.
 - **C12.** Il Coro lo chiama per nome. Con `bruno_salvo` sta con voi davanti al Coro; con `bruno_abbandonato` il Coro lo cita come testimone.
 - **C17–C18.** Se vivo e `bruno_salvo`, parla all'Appello in vostra vece, o si getta al suo posto. Se `bruno_abbandonato`, nel Kaiadas arriva a voi la sua voce, fatta con le ventidue.

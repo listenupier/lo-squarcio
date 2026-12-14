@@ -26,7 +26,7 @@ Nello [[05 Lo Stormo]], con la città di campane. Nella [[10 La Matricola]], con
 Archiviare i vivi come i morti. Condannare il proprio archivista a leggere per sempre. Togliere il nome per metterlo in lista. Nel Primo Popolo la crudeltà era una forma di cura: non lo dicevano, la praticavano.
 
 ## Rapporto con le altre fazioni
-- [[Consiglio di Orlo]]: ne ignora l'esistenza e brucia i suoi morti per illuminarsi, senza saperlo.
+- [[Reggimento di Orlo]]: ne ignora l'esistenza e brucia i suoi morti per illuminarsi, senza saperlo.
 - [[Santa Gola]]: ne ha ereditato la teologia senza saperlo.
 - [[Mondatori]]: non li conosce.
 - [[Brulli]]: non li conosce.

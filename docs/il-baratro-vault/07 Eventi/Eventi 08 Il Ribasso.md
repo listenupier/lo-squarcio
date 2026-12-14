@@ -41,7 +41,7 @@ SCELTE
    Riuscita: Uscite con gli stivali pieni di sangue scuro. Effetti: xp 25, vita -2
    Fallimento: Il fango vi risucchia di un passo, e le mani vi stringono più forte. Effetti: vita -7
 2. Date uno stivale alla donna → continua
-   Riuscita: Lei lo indossa e sparisce nell'acqua senza un rumore. Effetti: xp 20, rapporto: Bruno Tagliacorda +1
+   Riuscita: Lei lo indossa e sparisce nell'acqua senza un rumore. Effetti: xp 20, rapporto: Giobatta Cima +1
 REGIA
 - Il fango deve risucchiare con un suono di bocca che si apre.
 
@@ -134,7 +134,7 @@ SCELTE
    Riuscita: Le nasse cadono nell'acqua con un tonfo, e restano vuote. Effetti: xp 30, lumite +30
    Fallimento: Una nassa si apre e la carne vi cade addosso. Effetti: vita -5
 2. Tagliate la corda delle nasse → continua
-   Riuscita: Il pescatore vi insulta con la bocca piena d'acqua. Effetti: xp 15, rapporto: Nessa Tagliacorda +1
+   Riuscita: Il pescatore vi insulta con la bocca piena d'acqua. Effetti: xp 15, rapporto: Gnese Cima +1
 REGIA
 - La carne deve muoversi nelle nasse anche dopo che è caduta.
 

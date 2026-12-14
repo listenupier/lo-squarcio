@@ -6,14 +6,14 @@ strato: "[[03 I Broli]]"
 movimento: I
 atto: III
 versioni: [A, B, C]
-personaggi: [Nessa Tagliacorda, Maren la Cieca, Ivo Mezzaluce, Bruno Tagliacorda]
+personaggi: [Gnese Cima, Zanetta Spluga, Alvise Mezzaluce, Giobatta Cima]
 segni_creati: [ivo_amico, c05_bruno_ha_tagliato, c05_nessa_vuota, c05_maren_ferita, c05_indizi_culto, c05_mappa_firmata]
 segni_letti: [ivo_amico]
 stato: bozza
 ---
 # C05 Il coro vuoto
 
-**Sinossi.** Tra i frutteti murati dei [[03 I Broli|Broli]] la compagnia entra nel chiostro di una cattedrale di costole. Sedici tuniche vuote cantano i nomi della spedizione di [[Bruno Tagliacorda]], uno alla volta, e il canto finisce con il nome di chi ha tagliato la corda. Il ricordo mostra Bruno con la lama. Intorno, la [[Santa Gola]] prepara la Notte della Bocca: i segni ci sono tutti, e si leggono solo dopo.
+**Sinossi.** Tra i frutteti murati dei [[03 I Broli|Broli]] la compagnia entra nel chiostro di una cattedrale di costole. Sedici tuniche vuote cantano i nomi della spedizione di [[Giobatta Cima]], uno alla volta, e il canto finisce con il nome di chi ha tagliato la corda. Il ricordo mostra Giobatta con la lama. Intorno, la [[Santa Gola]] prepara la Notte della Bocca: i segni ci sono tutti, e si leggono solo dopo.
 
 ## Struttura
 - **APERTURA**: c05_cancello
@@ -25,22 +25,22 @@ stato: bozza
 Scene di raccordo e di bivio: c05_frutteto, c05_ivo_incontro, c05_refettorio (indizi del culto), c05_visione. Tre veglie in fila, giocate tutte e tre in ogni partita: c05_veglia_nessa, c05_veglia_maren, c05_veglia_ivo (l'intimità, con un momento sospetto per ciascuno). Il sorteggio `traditore` cambia solo un dettaglio piccolo nella scelta di approfondimento (sapore del sale, età del gessetto, odore dell'inchiostro), mai chi è sospetto. Prova di squadra: c05_anfiteatro (scelta 3). Scelta che costa: c05_anfiteatro (scelte 1 e 2).
 
 ## Collegamenti
-- Viene da: [[C03 Gravità storta]] e [[C04 Il Tessitore di Volti]]. [[Maren la Cieca]], [[Ivo Mezzaluce]] e [[Nessa Tagliacorda]] camminano con la compagnia; Ivo è ormai uno di voi, e i suoi due Grigi rimasti ([[Personaggi minori#Perpetua Bigio]], [[Personaggi minori#Duilio il Mulo]]) lo seguono.
-- Porta a: [[C06 La Madre delle Radici]]. Segni creati: `c05_bruno_ha_tagliato` (letto da Nessa nella Notte della Bocca), `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`, `ivo_amico` (rapporto con Ivo).
+- Viene da: [[C03 Gravità storta]] e [[C04 Il Tessitore di Volti]]. [[Zanetta Spluga]], [[Alvise Mezzaluce]] e [[Gnese Cima]] camminano con la compagnia; Alvise è ormai uno di voi, e i suoi due Grigi rimasti ([[Personaggi minori#Bastiana Bigio]], [[Personaggi minori#Duilio il Mulo]]) lo seguono.
+- Porta a: [[C06 La Madre delle Radici]]. Segni creati: `c05_bruno_ha_tagliato` (letto da Gnese nella Notte della Bocca), `c05_nessa_vuota`, `c05_maren_ferita`, `c05_indizi_culto`, `c05_mappa_firmata`, `ivo_amico` (rapporto con Alvise).
 - Indizi della Notte della Bocca seminati qui: il sale al cancello, le offerte ai piedi dei tronchi, le sedie attorno al pozzo coperto, il novizio che dice «ci sono posti per tutti». Vedi [[La Notte della Bocca]].
 
 ## Versione A (completa)
 
 ### SCENA c05_cancello — Il cancello del brolo
 Immagine: porta
-Testo: Il muro del brolo corre a perdita d'occhio, alto tre uomini, verde di muschio fino a metà. Il cancello è aperto. Sulla soglia qualcuno ha steso una riga di sale grosso, tirata dritta come col righello. Oltre, i frutteti stanno in file nella nebbia chiara. Lontano una sola nota tiene, senza mai prendere fiato. Maren gira la testa verso la nota. Nessa conta i pali del cancello e arriva a sette.
+Testo: Il muro del brolo corre a perdita d'occhio, alto tre uomini, verde di muschio fino a metà. Il cancello è aperto. Sulla soglia qualcuno ha steso una riga di sale grosso, tirata dritta come col righello. Oltre, i frutteti stanno in file nella nebbia chiara. Lontano una sola nota tiene, senza mai prendere fiato. Zanetta gira la testa verso la nota. Gnese conta i pali del cancello e arriva a sette.
 Varianti:
-- La porta del brolo è di legno nero, con il ferro lavorato a foglie e un'ombra di mano sulla maniglia, dove tutti hanno toccato. È socchiusa. Sulla soglia corre una riga di sale, e nel sale una fila di piedi nudi, tutti rivolti verso l'interno. Nessuna orma torna indietro. La nota che viene da dentro ha la stessa altezza del respiro di Maren.
-- Il muro si interrompe in un arco senza battenti, coperto di pere scolpite. La nebbia è bassa e chiara come latte. A terra c'è un cordone di sale grosso, e oltre il cordone l'erba è pettinata in una sola direzione. Una nota unica arriva da dentro. Nessa la misura contando a mezza voce, come si fa con una distanza.
+- La porta del brolo è di legno nero, con il ferro lavorato a foglie e un'ombra di mano sulla maniglia, dove tutti hanno toccato. È socchiusa. Sulla soglia corre una riga di sale, e nel sale una fila di piedi nudi, tutti rivolti verso l'interno. Nessuna orma torna indietro. La nota che viene da dentro ha la stessa altezza del respiro di Zanetta.
+- Il muro si interrompe in un arco senza battenti, coperto di pere scolpite. La nebbia è bassa e chiara come latte. A terra c'è un cordone di sale grosso, e oltre il cordone l'erba è pettinata in una sola direzione. Una nota unica arriva da dentro. Gnese la misura contando a mezza voce, come si fa con una distanza.
 
 DIALOGO
-- [[Maren la Cieca]] (la testa inclinata): «Quella nota la conosco. Non so da dove.»
-- [[Nessa Tagliacorda]] (contando i pali): «Sette. Il settimo è nuovo, guardate la corteccia.»
+- [[Zanetta Spluga]] (la testa inclinata): «Quella nota la conosco. Non so da dove.»
+- [[Gnese Cima]] (contando i pali): «Sette. Il settimo è nuovo, guardate la corteccia.»
 
 SCELTE
 1. Scavalcate la riga di sale → continua
@@ -63,7 +63,7 @@ REGIA
 
 LOG
 - Scoperto: il brolo è presidiato da una riga di sale e nessuna orma esce.
-- Personaggi: [[Nessa Tagliacorda]], [[Maren la Cieca]] con voi.
+- Personaggi: [[Gnese Cima]], [[Zanetta Spluga]] con voi.
 - Segni: nessuno.
 - Aperto: chi ha steso il sale, e per chi.
 
@@ -74,8 +74,8 @@ Varianti:
 - Il frutteto è una sala senza soffitto: file di alberi bassi, rami legati a spalliera, frutti che pesano come sassi. Le tuniche camminano tra le file con i cesti sul braccio e posano un frutto davanti a ogni tronco. Uno solo. Cantano senza aprire bocca, perché non ne hanno. L'aria è dolce e fredda come in una cantina.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (a mezza voce): «Raccolgono e non portano via. Ne lasciano uno a testa.»
-- [[Maren la Cieca]] (la mano sul tronco più vicino): «Si lascia il frutto a chi deve arrivare. Così si faceva, dove sono nata.»
+- [[Gnese Cima]] (a mezza voce): «Raccolgono e non portano via. Ne lasciano uno a testa.»
+- [[Zanetta Spluga]] (la mano sul tronco più vicino): «Si lascia il frutto a chi deve arrivare. Così si faceva, dove sono nata.»
 
 SCELTE
 1. Mangiate un frutto dall'offerta → continua
@@ -96,7 +96,7 @@ REGIA
 
 LOG
 - Scoperto: le tuniche lasciano un frutto a ogni albero, come per un ospite atteso.
-- Personaggi: [[Nessa Tagliacorda]], [[Maren la Cieca]].
+- Personaggi: [[Gnese Cima]], [[Zanetta Spluga]].
 - Segni: nessuno.
 - Aperto: chi sono gli ospiti.
 
@@ -105,8 +105,8 @@ Immagine: coro
 Testo: Una tunica cammina verso di voi senza nessuno dentro. Il cappuccio è pieno di buio, e il buio canta: una nota, poi due, poi tre sovrapposte. Reggono a fatica un nome, Anselmo Vetraio, consigliere del seggio della Lanterna, sparito dieci anni fa sulla corda maestra. La tunica si ferma a tre passi e aspetta che qualcuno risponda.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (senza voltarsi): «Era con mio padre. Il seggio della Lanterna è vuoto da allora.»
-- [[Maren la Cieca]] (piano): «Rispondetegli. Un nome che nessuno raccoglie cade.»
+- [[Gnese Cima]] (senza voltarsi): «Era con mio padre. Il seggio della Lanterna è vuoto da allora.»
+- [[Zanetta Spluga]] (piano): «Rispondetegli. Un nome che nessuno raccoglie cade.»
 
 SCELTE
 1. Rispondete col nome giusto → continua
@@ -134,39 +134,39 @@ REGIA
 
 LOG
 - Scoperto: i Coristi cantano nomi di persone sparite sulla corda maestra, dieci anni fa.
-- Personaggi: [[Nessa Tagliacorda]], [[Maren la Cieca]].
+- Personaggi: [[Gnese Cima]], [[Zanetta Spluga]].
 - Segni: nessuno.
 - Aperto: perché il coro tenga proprio questi nomi.
 
 ### SCENA c05_ivo_incontro — Il portico dei Grigi
 Immagine: lanterna
-Testo: Sotto un portico di costole, [[Ivo Mezzaluce]] mangia una pera a spicchi col coltello, seduto su un barile, come si fa coi frutti che non si vogliono toccare. Perpetua e Duilio, gli ultimi due Grigi, riparano le corde. Ivo apre le ali di un palmo, per salutare o per ripararsi. Tullio e Casimiro sono già avanti, giù verso il Caìgo, a battere la strada. Ivo ha una mappa spiegata sulle ginocchia.
+Testo: Sotto un portico di costole, [[Alvise Mezzaluce]] mangia una pera a spicchi col coltello, seduto su un barile, come si fa coi frutti che non si vogliono toccare. Bastiana e Duilio, gli ultimi due Grigi, riparano le corde. Alvise apre le ali di un palmo, per salutare o per ripararsi. Tullio e Casimiro sono già avanti, giù verso il Caìgo, a battere la strada. Alvise ha una mappa spiegata sulle ginocchia.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (le ali che sbattono appena): «Gloria. Questo posto mi piace pochissimo. Per la gloria, ovviamente.»
-- [[Ivo Mezzaluce]] (a Perpetua e Duilio): «Domattina scendete al frutteto basso. Un razzo verde se siete arrivati, due se la strada è libera.»
+- [[Alvise Mezzaluce]] (le ali che sbattono appena): «Gloria. Questo posto mi piace pochissimo. Per la gloria, ovviamente.»
+- [[Alvise Mezzaluce]] (a Bastiana e Duilio): «Domattina scendete al frutteto basso. Un razzo verde se siete arrivati, due se la strada è libera.»
 - [[Personaggi minori#Duilio il Mulo|Duilio]] (zoppo, la gamba steccata, alzando il carico): «Porto io.»
 
 SCELTE
 1. Dividete il pane con lui → continua
    Prova: MEN 12
-   Riuscita: Ivo prende il pane con due dita, come un regalo, e per un momento non ride. Effetti: xp 15, rapporto: Ivo Mezzaluce +1, +segno: ivo_amico
-   Fallimento: Ivo ride, un attimo in ritardo. Il pane lo mangia da solo. Effetti: rapporto: Ivo Mezzaluce +1
+   Riuscita: Alvise prende il pane con due dita, come un regalo, e per un momento non ride. Effetti: xp 15, rapporto: Alvise Mezzaluce +1, +segno: ivo_amico
+   Fallimento: Alvise ride, un attimo in ritardo. Il pane lo mangia da solo. Effetti: rapporto: Alvise Mezzaluce +1
 2. Chiedetegli per chi lavora davvero → continua
    Requisito: ?segno: ivo_amico
    Riuscita: «Per chi paga, gloria. Una signora col tè. Mi dà tre giorni per sette di debito.» Le ali stanno ferme. Effetti: xp 25
 3. Chiedete la strada per il frutteto basso → continua
-   Riuscita: Ivo disegna sul palmo: scala d'innesti dietro il refettorio, poi un muro da scendere a corda. Effetti: xp 10
+   Riuscita: Alvise disegna sul palmo: scala d'innesti dietro il refettorio, poi un muro da scendere a corda. Effetti: xp 10
 
 AMBIENTE
-- Il coltello di Ivo ha incise sull'impugnatura sette tacche, e una è stata limata via.
+- Il coltello di Alvise ha incise sull'impugnatura sette tacche, e una è stata limata via.
 
 REGIA
-- Ivo parla più veloce degli altri. Pause lunghe quando guarda Perpetua e Duilio.
+- Alvise parla più veloce degli altri. Pause lunghe quando guarda Bastiana e Duilio.
 
 LOG
-- Scoperto: Ivo manda Perpetua e Duilio avanti al frutteto basso, con un razzo come segnale.
-- Personaggi: [[Ivo Mezzaluce]], [[Personaggi minori#Perpetua Bigio]], [[Personaggi minori#Duilio il Mulo]].
+- Scoperto: Alvise manda Bastiana e Duilio avanti al frutteto basso, con un razzo come segnale.
+- Personaggi: [[Alvise Mezzaluce]], [[Personaggi minori#Bastiana Bigio]], [[Personaggi minori#Duilio il Mulo]].
 - Segni: +ivo_amico (se riuscito).
 - Aperto: che cosa troveranno in basso.
 
@@ -211,25 +211,25 @@ LOG
 
 ### SCENA c05_anfiteatro — L'anfiteatro
 Immagine: coro
-Testo: In fondo alla navata c'è un anfiteatro di costole. Sedici tuniche in cerchio, cappucci all'insù, cantano i nomi della spedizione di Bruno, uno alla volta. Maren fa un passo verso il cerchio, poi un altro, la mano tesa. Nessa la segue, a occhi aperti, senza battere le palpebre: sta cantando senza voce. Tra due tuniche c'è un posto libero, largo quanto una persona. Il filo che lo cuce, sul bordo, è bianco.
+Testo: In fondo alla navata c'è un anfiteatro di costole. Sedici tuniche in cerchio, cappucci all'insù, cantano i nomi della spedizione di Giobatta, uno alla volta. Zanetta fa un passo verso il cerchio, poi un altro, la mano tesa. Gnese la segue, a occhi aperti, senza battere le palpebre: sta cantando senza voce. Tra due tuniche c'è un posto libero, largo quanto una persona. Il filo che lo cuce, sul bordo, è bianco.
 
 DIALOGO
-- [[Maren la Cieca]] (senza voltarsi): «Vanno in ordine. L'ultimo nome è di chi ha tagliato.»
-- [[Nessa Tagliacorda]] (conta sottovoce, ferma): «Dodici. Tredici. Quattordici.»
+- [[Zanetta Spluga]] (senza voltarsi): «Vanno in ordine. L'ultimo nome è di chi ha tagliato.»
+- [[Gnese Cima]] (conta sottovoce, ferma): «Dodici. Tredici. Quattordici.»
 
 SCELTE
-1. Strappate Maren dal cerchio → c05_visione
+1. Strappate Zanetta dal cerchio → c05_visione
    Prova: FOR 14
-   Riuscita: Maren esce a mani aperte e vuote. Nessa resta in piedi per un verso intero e torna con gli occhi asciutti. Non ricorda più il nome di sua madre. Effetti: xp 25, eco +1, rapporto: Maren la Cieca +1, +segno: c05_nessa_vuota
-   Fallimento: Il cerchio vi trattiene il polso. Maren esce graffiata, Nessa resta due versi in più. Effetti: vita -3, +segno: c05_nessa_vuota
-2. Strappate Nessa dal cerchio → c05_visione
+   Riuscita: Zanetta esce a mani aperte e vuote. Gnese resta in piedi per un verso intero e torna con gli occhi asciutti. Non ricorda più il nome di sua madre. Effetti: xp 25, eco +1, rapporto: Zanetta Spluga +1, +segno: c05_nessa_vuota
+   Fallimento: Il cerchio vi trattiene il polso. Zanetta esce graffiata, Gnese resta due versi in più. Effetti: vita -3, +segno: c05_nessa_vuota
+2. Strappate Gnese dal cerchio → c05_visione
    Prova: FOR 14
-   Riuscita: Nessa esce urlando un numero. Maren resta un verso intero, poi la tirate fuori: le dita della sinistra sono cristallo fino al secondo nodo, e suonano se le sfiora. Effetti: xp 25, rapporto: Maren la Cieca -1, +segno: c05_maren_ferita
-   Fallimento: Nessa esce. Maren no. La tirate fuori dopo tre versi, con le dita di cristallo e il nome di un altro in bocca. Effetti: vita -3, eco +1, +segno: c05_maren_ferita
+   Riuscita: Gnese esce urlando un numero. Zanetta resta un verso intero, poi la tirate fuori: le dita della sinistra sono cristallo fino al secondo nodo, e suonano se le sfiora. Effetti: xp 25, rapporto: Zanetta Spluga -1, +segno: c05_maren_ferita
+   Fallimento: Gnese esce. Zanetta no. La tirate fuori dopo tre versi, con le dita di cristallo e il nome di un altro in bocca. Effetti: vita -3, eco +1, +segno: c05_maren_ferita
 3. Cantate più forte del coro, tutti insieme → c05_visione
    Prova: SQUADRA MEN 36
-   Riuscita: La vostra nota, storta e poco intonata, rompe il cerchio. Maren e Nessa cadono in ginocchio, intere. Effetti: xp 40, eco +1
-   Fallimento: Il coro vi copre. Strappate fuori Nessa, che ha perso il nome di sua madre, e Maren, che ha le dita di cristallo. Effetti: vita -4, eco +1, +segno: c05_nessa_vuota, +segno: c05_maren_ferita
+   Riuscita: La vostra nota, storta e poco intonata, rompe il cerchio. Zanetta e Gnese cadono in ginocchio, intere. Effetti: xp 40, eco +1
+   Fallimento: Il coro vi copre. Strappate fuori Gnese, che ha perso il nome di sua madre, e Zanetta, che ha le dita di cristallo. Effetti: vita -4, eco +1, +segno: c05_nessa_vuota, +segno: c05_maren_ferita
 
 BARK
 - Tunica vuota · colpo · «(un nome che non conoscete, cantato molto piano)»
@@ -243,7 +243,7 @@ REGIA
 
 LOG
 - Scoperto: il coro prende chi canta con lui; sedici nomi, sedici tuniche, un posto libero.
-- Personaggi: [[Maren la Cieca]], [[Nessa Tagliacorda]].
+- Personaggi: [[Zanetta Spluga]], [[Gnese Cima]].
 - Segni: +c05_nessa_vuota o +c05_maren_ferita, secondo la scelta.
 - Aperto: il diciassettesimo nome.
 
@@ -252,16 +252,16 @@ Immagine: corda
 Testo: Il canto arriva in fondo. L'ultimo nome non è cantato: è detto, piano, da una voce sola. Poi un ricordo che non è vostro. Una corda tesa nel buio. Un uomo alto e curvo con la lama nella sinistra. Sotto di lui undici uomini salgono appesi, ciechi, a bocca aperta, e la corda tira verso il basso come se qualcuno la salisse a mani. L'uomo alza il coltello. «Scusatemi.» La corda scatta.
 
 DIALOGO
-- [[Bruno Tagliacorda]] (nel ricordo, a nessuno): «Scusatemi. Non c'era altro modo.»
-- Tunica vuota (una voce sola, piano): «Bruno Tagliacorda.»
-- [[Nessa Tagliacorda]] (a bassa voce): «Taglia da sinistra. Lo faceva col pane.»
+- [[Giobatta Cima]] (nel ricordo, a nessuno): «Scusatemi. Non c'era altro modo.»
+- Tunica vuota (una voce sola, piano): «Giobatta Cima.»
+- [[Gnese Cima]] (a bassa voce): «Taglia da sinistra. Lo faceva col pane.»
 
 SCELTE
-1. Tenete Nessa mentre guarda → c05_veglia_nessa
-   Riuscita: Nessa non conta. Non parla. Dopo un po' dice: «L'ho visto fare. Non l'ho capito.» Effetti: xp 25, eco +1, rapporto: Nessa Tagliacorda +1, +segno: c05_bruno_ha_tagliato
+1. Tenete Gnese mentre guarda → c05_veglia_nessa
+   Riuscita: Gnese non conta. Non parla. Dopo un po' dice: «L'ho visto fare. Non l'ho capito.» Effetti: xp 25, eco +1, rapporto: Gnese Cima +1, +segno: c05_bruno_ha_tagliato
 2. Cercate il suo volto nel ricordo → c05_veglia_nessa
    Prova: MEN 15
-   Riuscita: Ha il naso di Nessa e la sua stessa maniera di stringere la mascella. Le lacrime gli scorrono sul volto senza che alzi la mano. Effetti: xp 30, +segno: c05_bruno_ha_tagliato
+   Riuscita: Ha il naso di Gnese e la sua stessa maniera di stringere la mascella. Le lacrime gli scorrono sul volto senza che alzi la mano. Effetti: xp 30, +segno: c05_bruno_ha_tagliato
    Fallimento: Il ricordo si chiude. Sentite il coltello nella vostra mano. Effetti: vita -3, eco +1, +segno: c05_bruno_ha_tagliato
 3. Uscite subito dal ricordo → c05_veglia_nessa
    Riuscita: Tornate. Avete la bocca piena di rame e la schiena fradicia. Effetti: xp 15, eco +1, +segno: c05_bruno_ha_tagliato
@@ -273,21 +273,21 @@ REGIA
 - La voce che dice il nome è una sola, vicinissima, senza eco. Poi suono di corda che schiocca. Pausa lunga.
 
 LOG
-- Scoperto: Bruno Tagliacorda ha tagliato la corda maestra, e sotto di lui c'erano undici uomini.
-- Personaggi: [[Bruno Tagliacorda]] (nel ricordo), [[Nessa Tagliacorda]].
+- Scoperto: Giobatta Cima ha tagliato la corda maestra, e sotto di lui c'erano undici uomini.
+- Personaggi: [[Giobatta Cima]] (nel ricordo), [[Gnese Cima]].
 - Segni: +c05_bruno_ha_tagliato.
 - Aperto: perché la corda tirava verso il basso.
 
 ### SCENA c05_veglia_nessa — La corda dei nodi
 Immagine: fuoco
-Testo: Prima veglia. Il fuoco è una lanterna e un fiammifero tenuto basso. Nessa fa nodi piccoli nella corda, uno dopo l'altro, con le labbra che si muovono. Arrivata in fondo ricomincia. Poco fa è sparita per un'ora e ha le mani lavate. Sul panno accanto a lei c'è un mucchietto di sale che nessuno ha portato. Alza gli occhi alla fiamma, non a voi. «Ditemi il nome intero. Uno a testa. Per l'ordine di marcia.»
+Testo: Prima veglia. Il fuoco è una lanterna e un fiammifero tenuto basso. Gnese fa nodi piccoli nella corda, uno dopo l'altro, con le labbra che si muovono. Arrivata in fondo ricomincia. Poco fa è sparita per un'ora e ha le mani lavate. Sul panno accanto a lei c'è un mucchietto di sale che nessuno ha portato. Alza gli occhi alla fiamma, non a voi. «Ditemi il nome intero. Uno a testa. Per l'ordine di marcia.»
 
 DIALOGO
-- [[Nessa Tagliacorda]] (contando): «Uno. Due. Tre. Il quarto è mio. E uno in più, che non dico.»
+- [[Gnese Cima]] (contando): «Uno. Due. Tre. Il quarto è mio. E uno in più, che non dico.»
 
 SCELTE
 1. Datele il vostro nome intero → c05_veglia_maren
-   Riuscita: Lo annoda stretto, con due giri. «Così.» Non vi guarda mentre lo fa. Effetti: xp 10, rapporto: Nessa Tagliacorda +1
+   Riuscita: Lo annoda stretto, con due giri. «Così.» Non vi guarda mentre lo fa. Effetti: xp 10, rapporto: Gnese Cima +1
 2. Datele solo il nome che usate → c05_veglia_maren
    Riuscita: Annuisce. Il nodo è più lento. Non insiste. Effetti: xp 10
 3. Chiedetele dove è stata un'ora → c05_veglia_maren
@@ -308,21 +308,21 @@ REGIA
 - Nessun suono, tranne i nodi. Lasciate un silenzio dopo «che non dico». Le scelte 3 e 4 sono la stessa scelta per i giocatori: il master mostra quella valida. Cambia solo il sapore del sale, e va detto con la stessa voce in entrambi i casi.
 
 LOG
-- Scoperto: Nessa è sparita un'ora, raccoglie i nomi di tutti e li annoda.
-- Personaggi: [[Nessa Tagliacorda]].
+- Scoperto: Gnese è sparita un'ora, raccoglie i nomi di tutti e li annoda.
+- Personaggi: [[Gnese Cima]].
 - Segni: nessuno.
 - Aperto: il nodo in più; dove è stata.
 
 ### SCENA c05_veglia_maren — I tre colpi
 Immagine: fuoco
-Testo: Seconda veglia. Maren non dorme. Siede con la schiena a una costola e batte sul legno tre colpi, uno, tre, piano, con le nocche. Le dita della mano buona disegnano sul ginocchio il chiostro, i muri, la porta di sale. Quando passate, ferma la mano. «Ditemi una parola, una qualsiasi. Disegno le voci. Le tuniche cantano come in chiesa, sapete. In tono basso. Mi ricorda un posto.»
+Testo: Seconda veglia. Zanetta non dorme. Siede con la schiena a una costola e batte sul legno tre colpi, uno, tre, piano, con le nocche. Le dita della mano buona disegnano sul ginocchio il chiostro, i muri, la porta di sale. Quando passate, ferma la mano. «Ditemi una parola, una qualsiasi. Disegno le voci. Le tuniche cantano come in chiesa, sapete. In tono basso. Mi ricorda un posto.»
 
 DIALOGO
-- [[Maren la Cieca]] (la testa piegata): «Il vostro nome sta bene qui, sotto il torrente. Gli altri li metto dopo.»
+- [[Zanetta Spluga]] (la testa piegata): «Il vostro nome sta bene qui, sotto il torrente. Gli altri li metto dopo.»
 
 SCELTE
 1. Ditele una frase intera → c05_veglia_ivo
-   Riuscita: La disegna sul ginocchio con due dita. «Ecco. Ti riconoscerei in mezzo al coro.» Effetti: xp 10, rapporto: Maren la Cieca +1
+   Riuscita: La disegna sul ginocchio con due dita. «Ecco. Ti riconoscerei in mezzo al coro.» Effetti: xp 10, rapporto: Zanetta Spluga +1
 2. Offritevi di vegliare al posto suo → c05_veglia_ivo
    Riuscita: Rifiuta. Poi accetta la prima ora. Si sdraia sul fianco e non si addormenta. Effetti: xp 15
 3. Chiedetele per chi sono i tre colpi → c05_veglia_ivo
@@ -337,49 +337,49 @@ SCELTE
    Fallimento: «Vento, ragazzo,» dice, e non c'è vento. Effetti: eco +1
 
 AMBIENTE
-- Sul muro dietro Maren, a un palmo da terra, ci sono tre segni a gessetto: uno, tre, uno.
+- Sul muro dietro Zanetta, a un palmo da terra, ci sono tre segni a gessetto: uno, tre, uno.
 
 REGIA
 - Tre colpi lenti e uno breve, a intervalli irregolari. Non spiegateli. Le scelte 3 e 4 sono la stessa per i giocatori: il master mostra quella valida, con la stessa voce, e cambia solo l'età del gessetto.
 
 LOG
-- Scoperto: Maren batte colpi sul legno; sa come cantano le tuniche senza che nessuno glielo abbia detto.
-- Personaggi: [[Maren la Cieca]].
+- Scoperto: Zanetta batte colpi sul legno; sa come cantano le tuniche senza che nessuno glielo abbia detto.
+- Personaggi: [[Zanetta Spluga]].
 - Segni: nessuno.
 - Aperto: con chi parla, battendo.
 
 ### SCENA c05_veglia_ivo — La mappa sicura
 Immagine: mappa
-Testo: Terza veglia. Ivo arriva col buio, una pera in tasca e la mappa sotto il braccio. La stende sul panno, ferma gli angoli con i vostri stivali. Ha segnato il chiostro, il refettorio, la scala d'innesti. Il frutteto basso è un cerchio d'inchiostro nuovo, nitido, con una sola parola: sicuro. In fondo c'è un margine bianco. Non ha dormito e guarda la scheggia nelle vostre mani. «Firmate, gloria. Nome e data.»
+Testo: Terza veglia. Alvise arriva col buio, una pera in tasca e la mappa sotto il braccio. La stende sul panno, ferma gli angoli con i vostri stivali. Ha segnato il chiostro, il refettorio, la scala d'innesti. Il frutteto basso è un cerchio d'inchiostro nuovo, nitido, con una sola parola: sicuro. In fondo c'è un margine bianco. Non ha dormito e guarda la scheggia nelle vostre mani. «Firmate, gloria. Nome e data.»
 
 DIALOGO
-- [[Ivo Mezzaluce]] (le ali che sbattono): «Se la mappa scende, scende con voi. Per la gloria. Un nome in fondo, un po' di fama.»
+- [[Alvise Mezzaluce]] (le ali che sbattono): «Se la mappa scende, scende con voi. Per la gloria. Un nome in fondo, un po' di fama.»
 
 SCELTE
 1. Firmate la mappa → c05_fine
-   Riuscita: Ivo soffia sull'inchiostro e si asciuga le dita sul mantello, con cura. «Bella calligrafia. Si capisce.» Effetti: xp 10, rapporto: Ivo Mezzaluce +1, +segno: c05_mappa_firmata
+   Riuscita: Alvise soffia sull'inchiostro e si asciuga le dita sul mantello, con cura. «Bella calligrafia. Si capisce.» Effetti: xp 10, rapporto: Alvise Mezzaluce +1, +segno: c05_mappa_firmata
 2. Rifiutate: i nomi restano vostri → c05_fine
    Riuscita: Ride, e le ali battono. «Giusto. Non si regalano.» Poi non ride più. Effetti: xp 10
 3. Guardate l'inchiostro del frutteto basso → c05_fine
    Requisito: ?sorteggio: traditore=ivo
    Prova: MEN 13
    Riuscita: Il cerchio è asciutto da ore, e la parola sicuro è più scura delle altre. L'ha tracciata prima di arrivare, con un inchiostro che sa di sale. Effetti: xp 25
-   Fallimento: Ivo vi sfila la mappa con una battuta e la arrotola. Effetti: eco +1
+   Fallimento: Alvise vi sfila la mappa con una battuta e la arrotola. Effetti: eco +1
 4. Guardate l'inchiostro del frutteto basso → c05_fine
    Requisito: !sorteggio: traditore=ivo
    Prova: MEN 13
    Riuscita: Il cerchio è asciutto da ore, e la parola sicuro è più scura delle altre. L'ha tracciata prima di arrivare, con un inchiostro che sa di ferro. Effetti: xp 25
-   Fallimento: Ivo vi sfila la mappa con una battuta e la arrotola. Effetti: eco +1
+   Fallimento: Alvise vi sfila la mappa con una battuta e la arrotola. Effetti: eco +1
 
 AMBIENTE
 - Sul panno, accanto alla mappa, una piuma bruciata che nessuno ha visto cadere.
 
 REGIA
-- Parlate da Ivo con voce più chiara e troppo veloce. Lasciate un colpo d'ali dopo «sicuro». Le scelte 3 e 4 sono la stessa per i giocatori: il master mostra quella valida, con la stessa voce, e cambia solo l'odore dell'inchiostro.
+- Parlate da Alvise con voce più chiara e troppo veloce. Lasciate un colpo d'ali dopo «sicuro». Le scelte 3 e 4 sono la stessa per i giocatori: il master mostra quella valida, con la stessa voce, e cambia solo l'odore dell'inchiostro.
 
 LOG
-- Scoperto: Ivo ha tracciato il frutteto basso come sicuro, con inchiostro già asciutto.
-- Personaggi: [[Ivo Mezzaluce]].
+- Scoperto: Alvise ha tracciato il frutteto basso come sicuro, con inchiostro già asciutto.
+- Personaggi: [[Alvise Mezzaluce]].
 - Segni: +c05_mappa_firmata (se firmata).
 - Aperto: chi gli ha detto che era sicuro.
 
@@ -388,8 +388,8 @@ Immagine: scala
 Testo: Il giorno qui non esiste, ma la luce cambia: la nebbia si fa più chiara e le tuniche, tutte insieme, si voltano a nord e restano così. Dal muro alto si vede il frutteto basso. Bracieri accesi, una fila lenta di cappucci, carri con gabbie. Un razzo verde sale dal fondo, una volta, e non ne segue un secondo. Sulla riga del cancello qualcuno ha spostato il sale di un dito.
 
 DIALOGO
-- [[Nessa Tagliacorda]] (a voce bassa): «Uno. Doveva essere due.»
-- [[Ivo Mezzaluce]] (le ali ferme): «Perpetua e Duilio sono arrivati. Il resto lo vedremo, gloria.»
+- [[Gnese Cima]] (a voce bassa): «Uno. Doveva essere due.»
+- [[Alvise Mezzaluce]] (le ali ferme): «Bastiana e Duilio sono arrivati. Il resto lo vedremo, gloria.»
 
 SCELTE
 1. Scendete subito verso il frutteto basso → fine_capitolo
@@ -408,33 +408,33 @@ REGIA
 - Un solo colpo di razzo, lontano. Silenzio. Poi il canto delle tuniche cambia nota e si spegne.
 
 LOG
-- Scoperto: il frutteto basso è pieno di Mondatori e di gabbie; Perpetua e Duilio hanno sparato un razzo solo.
-- Personaggi: [[Nessa Tagliacorda]], [[Ivo Mezzaluce]].
+- Scoperto: il frutteto basso è pieno di Mondatori e di gabbie; Bastiana e Duilio hanno sparato un razzo solo.
+- Personaggi: [[Gnese Cima]], [[Alvise Mezzaluce]].
 - Segni: nessuno.
 - Aperto: perché il secondo razzo non è partito.
 
 ## Versione B (scaletta)
-1. Il cancello è un lazzaretto: gli innestati dei Broli stendono le tuniche vuote ad asciugare su fili tra gli alberi; il vento canta i nomi della spedizione di Bruno dai cappucci appesi.
+1. Il cancello è un lazzaretto: gli innestati dei Broli stendono le tuniche vuote ad asciugare su fili tra gli alberi; il vento canta i nomi della spedizione di Giobatta dai cappucci appesi.
 2. Un frutteto di melograni: ogni frutto, aperto, ha dentro un dente umano e un nome inciso.
-3. Ivo e i suoi Grigi accampati in una serra rotta; Ivo manda Perpetua e Duilio avanti con il razzo verde.
+3. Alvise e i suoi Grigi accampati in una serra rotta; Alvise manda Bastiana e Duilio avanti con il razzo verde.
 4. Il refettorio è una cantina: botti di sale, un pozzo coperto, il novizio dei Mondatori che offre sale come si offrirebbe vino. Segno `c05_indizi_culto`.
-5. Al centro, sedici tuniche appese a un albero cavo cantano in cerchio. Maren e Nessa sono attirate dal vento: la scelta che costa è tra legare Maren al tronco o strappare Nessa dai fili (segni `c05_maren_ferita` o `c05_nessa_vuota`); prova di squadra: tenere tutti la stessa nota.
-6. Il ricordo di Bruno arriva da una pera morsicata: stesso contenuto, undici uomini sotto la corda, segno `c05_bruno_ha_tagliato`.
-7. Tre veglie in fila, una per candidato, ciascuna con un momento sospetto; il segno `ivo_amico` si crea nel pane diviso con Ivo.
+5. Al centro, sedici tuniche appese a un albero cavo cantano in cerchio. Zanetta e Gnese sono attirate dal vento: la scelta che costa è tra legare Zanetta al tronco o strappare Gnese dai fili (segni `c05_maren_ferita` o `c05_nessa_vuota`); prova di squadra: tenere tutti la stessa nota.
+6. Il ricordo di Giobatta arriva da una pera morsicata: stesso contenuto, undici uomini sotto la corda, segno `c05_bruno_ha_tagliato`.
+7. Tre veglie in fila, una per candidato, ciascuna con un momento sospetto; il segno `ivo_amico` si crea nel pane diviso con Alvise.
 8. Chiusura: le tuniche si voltano a nord; un solo razzo; il sale cambia posto.
 
 ## Versione C (scaletta)
 1. L'ingresso è una cantina di conserve: vasi di vetro con dentro nomi scritti su carta, sigillati con cera.
 2. I Mondatori hanno lasciato un refettorio in fretta: pane tiepido, sedie in cerchio, un pozzo nero, e un novizio che dice «ci sono posti per tutti». Segno `c05_indizi_culto`.
-3. Il corista canta Anselmo Vetraio; Nessa riconosce il nome.
-4. Ivo manda i Grigi avanti e racconta la sua versione del debito; segno `ivo_amico`.
-5. Un coro di sedici tuniche in una cripta rotonda con soffitto a volta: Maren e Nessa entrano da sole nel cerchio; stessa scelta, stessa prova di squadra.
-6. Il ricordo di Bruno si vede attraverso il vetro di un vaso: undici uomini, la lama da sinistra. Segno `c05_bruno_ha_tagliato`.
+3. Il corista canta Anselmo Vetraio; Gnese riconosce il nome.
+4. Alvise manda i Grigi avanti e racconta la sua versione del debito; segno `ivo_amico`.
+5. Un coro di sedici tuniche in una cripta rotonda con soffitto a volta: Zanetta e Gnese entrano da sole nel cerchio; stessa scelta, stessa prova di squadra.
+6. Il ricordo di Giobatta si vede attraverso il vetro di un vaso: undici uomini, la lama da sinistra. Segno `c05_bruno_ha_tagliato`.
 7. Tre veglie in fila: in una cella di conserve, con la scelta tra nome intero, tre colpi o firma.
 8. Chiusura: un razzo verde, una sola volta, e le tuniche tutte voltate a nord.
 
 ## Da collegare
-- `ivo_amico` creato (rapporto con Ivo) e letto in [[C06 La Madre delle Radici]] e [[C17 Il Kaiadas]].
-- Tutti i segni `c05_*` sono letti in C06: `c05_bruno_ha_tagliato` (Nessa), `c05_nessa_vuota` (fuoco, Notte della Bocca di Nessa), `c05_maren_ferita` (fuoco, Notte della Bocca di Maren), `c05_indizi_culto` (notte della Bocca), `c05_mappa_firmata` (Notte della Bocca di Ivo).
+- `ivo_amico` creato (rapporto con Alvise) e letto in [[C06 La Madre delle Radici]] e [[C17 Il Kaiadas]].
+- Tutti i segni `c05_*` sono letti in C06: `c05_bruno_ha_tagliato` (Gnese), `c05_nessa_vuota` (fuoco, Notte della Bocca di Gnese), `c05_maren_ferita` (fuoco, Notte della Bocca di Zanetta), `c05_indizi_culto` (notte della Bocca), `c05_mappa_firmata` (Notte della Bocca di Alvise).
 - Routing: le tre veglie sono in catena (c05_visione → c05_veglia_nessa → c05_veglia_maren → c05_veglia_ivo → c05_fine) e si giocano sempre tutte. Nelle scelte 3 e 4 di ciascuna veglia c'è la stessa scelta in due versioni con Requisito esclusivo (`?sorteggio: traditore=X` / `!sorteggio: traditore=X`): il tavolo ne vede una sola e non sa quale. Il traditore si rivela da C06, non prima.
-- Fatti adottati: Nessa 24 anni, spedizione di Bruno di sedici (undici sotto, cinque sopra); Anselmo Vetraio (seggio della Lanterna) nel canto; Tullio e Casimiro già avanti verso il Caìgo; Perpetua e Duilio scendono al frutteto basso.
+- Fatti adottati: Gnese 24 anni, spedizione di Giobatta di sedici (undici sotto, cinque sopra); Anselmo Vetraio (seggio della Lanterna) nel canto; Tullio e Casimiro già avanti verso il Caìgo; Bastiana e Duilio scendono al frutteto basso.

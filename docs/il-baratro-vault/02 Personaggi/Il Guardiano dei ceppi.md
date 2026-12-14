@@ -1,14 +1,14 @@
 ---
 tipo: personaggio
 ruolo: Carceriere dell'Ergastolo; incatenato a sé stesso; porta tutte le chiavi
-fazione: "[[Consiglio di Orlo]]"
+fazione: "[[Reggimento di Orlo]]"
 prima_apparizione: c15
 destini: [ucciso_e_la_chiave_presa, ucciso_e_la_chiave_gettata, derubato_di_una_chiave]
 ---
 # Il Guardiano dei ceppi
 
 ## Chi è
-Un uomo enorme, incatenato a sé stesso. Ha tutte le chiavi dell'[[09 L'Ergastolo|Ergastolo]] addosso e nessuna è la sua. Il [[Consiglio di Orlo]] lo condannò a vita a fare il carceriere, e per essere sicuro che non uscisse lo incatenò alle chiavi che avrebbero potuto liberarlo. Da trent'anni conta i condannati a vita nelle loro celle e li chiama per numero.
+Un uomo enorme, incatenato a sé stesso. Ha tutte le chiavi dell'[[09 L'Ergastolo|Ergastolo]] addosso e nessuna è la sua. Il [[Reggimento di Orlo]] lo condannò a vita a fare il carceriere, e per essere sicuro che non uscisse lo incatenò alle chiavi che avrebbero potuto liberarlo. Da trent'anni conta i condannati a vita nelle loro celle e li chiama per numero.
 
 Un tempo fu un boia. Eseguì il Taglio per sei anni, finché una sera si rifiutò di leggere il nome di un bambino. Fu l'unico che il Consiglio non uccise: lo promosse. «Non esiste uscita», dice. «Solo cambio di cella.»
 

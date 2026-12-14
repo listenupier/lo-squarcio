@@ -148,7 +148,7 @@ SCELTE
    Riuscita: Il giudice si toglie la maschera e vi mostra una faccia giovane. Effetti: xp 30, eco -1
    Fallimento: La verità vi scivola di bocca e il giudice vi condanna a un giorno di silenzio. Effetti: eco +1, vita -3
 2. Mentite con un nome non vostro → continua
-   Riuscita: Il giudice sorride e vi dà un permesso per la cella più bassa. Effetti: xp 20, rapporto: Ivo Mezzaluce -1
+   Riuscita: Il giudice sorride e vi dà un permesso per la cella più bassa. Effetti: xp 20, rapporto: Alvise Mezzaluce -1
    Fallimento: Il giudice vi tiene il nome in pegno. Effetti: eco +2
 REGIA
 - La maschera deve scricchiolare quando il giudice annuisce.

@@ -18,7 +18,7 @@ for (const f of ['storia1', 'storia2', 'eventi', 'png', 'varie', 'vault_storia']
 }
 C.carica(ctx);
 
-const LIVIA = 'Badessa Livia del Sale';
+const LIVIA = 'Madre Bonadonna del Sale';
 const SCENA_LIVIA = 'c01_culto_livia';
 
 function partita() {

@@ -161,7 +161,7 @@ const OGGETTI={
  amuleto:{n:"Amuleto di sale",tipo:"reliquia",fx:{ecoScudo:1},prezzo:90,rar:3,t:"Scendendo prendi 1 Eco in meno."},
  moschettone:{n:"Moschettone del Primo Cordaio",tipo:"chiave",t:"Apre la discesa alla Foresta Capovolta."},
  cristallo:{n:"Cristallo di lumite cantante",tipo:"chiave",t:"Vibra vicino alla Porta senza Cardini."},
- diario:{n:"Diario di Maren la Cieca",tipo:"chiave",t:"Indica la via per la Porta senza Cardini."},
+ diario:{n:"Diario di Zanetta Spluga",tipo:"chiave",t:"Indica la via per la Porta senza Cardini."},
  maschera_tessitore:{n:"Maschera del Tessitore",tipo:"reliquia",fx:{protezione:1},t:"Trofeo di caccia. I mostri hanno −1 al tiro contro di te."},
  chiave_osso:{n:"Chiave d'osso del Cantore",tipo:"chiave",t:"Apre la discesa al Mare di Nebbia."},
  maschera_branchia:{n:"Maschera di branchia",tipo:"chiave",t:"Permette di respirare oltre il Mare di Nebbia."},
@@ -274,7 +274,7 @@ const TRAPPOLE=[
 const MISSIONI=[
  {id:"q1",n:"La corda spezzata",s:0,tipo:"prova",stat:"MEN",cd:12,ogg:"moschettone",req:[],premio:{lumite:30,fama:2},t:"La corda maestra della Gola si è spezzata. Trovate il moschettone originale caduto nel muschio: senza, le gilde non vi autorizzano a scendere oltre."},
  {id:"q2",n:"Lumite che canta",s:1,tipo:"prova",stat:"MEN",cd:13,ogg:"cristallo",req:["q1"],premio:{lumite:50,fama:2},t:"Tra le radici della Foresta Capovolta c'è un cristallo che vibra. Gli studiosi dicono che risponde a una porta."},
- {id:"q3",n:"Il diario di Maren",s:1,tipo:"prova",stat:"AGI",cd:13,ogg:"diario",req:["q1"],premio:{lumite:50,fama:2},t:"Maren scese quarant'anni fa e tornò senza occhi. Il suo diario indica dove si trova la Porta senza Cardini."},
+ {id:"q3",n:"Il diario di Zanetta",s:1,tipo:"prova",stat:"AGI",cd:13,ogg:"diario",req:["q1"],premio:{lumite:50,fama:2},t:"Zanetta scese quarant'anni fa e tornò senza occhi. Il suo diario indica dove si trova la Porta senza Cardini."},
  {id:"q8",n:"Taglia: il Tessitore di Volti",s:2,tipo:"elite",mostro:"tessitore",ogg:"maschera_tessitore",req:["q1"],premio:{lumite:120,fama:3},t:"Una creatura che indossa i volti degli esploratori scomparsi. Ricompensa altissima dalla Mano Cinerea."},
  {id:"q4",n:"La porta senza cardini",s:2,tipo:"prova",stat:"MEN",cd:15,ogg:"chiave_osso",req:["q2","q3"],premio:{lumite:80,fama:3},t:"Con il diario trovate la porta, con il cristallo la fate cantare. Dietro c'è la chiave per il Mare di Nebbia."},
  {id:"q5",n:"Respirare la nebbia",s:3,tipo:"prova",stat:"AGI",cd:16,ogg:"maschera_branchia",req:["q4"],premio:{lumite:120,fama:3},t:"Nel Mare di Nebbia si soffoca. Un relitto di gilda conserva l'unica maschera che filtra l'aria."},

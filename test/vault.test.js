@@ -148,7 +148,7 @@ test('vaultContesto porta il canone della scena (DIALOGO, AMBIENTE, REGIA, LOG)'
 
 test('vaultPersona prende la voce dal vault e le righe di DIALOGO della scena', () => {
   const sc = C.vaultScena('c02_taverna');
-  const per = C.vaultPersona('Nessa Tagliacorda', sc);
+  const per = C.vaultPersona('Gnese Cima', sc);
   assert.ok(per, 'persona non trovata');
   assert.equal(per.id, 'nessa', 'PNG del gioco');
   assert.ok(per.voce.length > 10, 'voce');

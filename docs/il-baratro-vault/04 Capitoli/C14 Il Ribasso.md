@@ -6,7 +6,7 @@ strato: "[[08 Il Ribasso]]"
 movimento: III
 atto: VII
 versioni: [A, B, C]
-personaggi: [Il ladro di corde, Orsola Fumo, Bruno Tagliacorda]
+personaggi: [Il ladro di corde, Adelasia Cassone, Giobatta Cima]
 segni_creati: [c14_ribasso_pagato, c14_corda_ladro]
 segni_letti: [ladro_liberato, patto_orsola, orsola_tradita, lumite_rivelata, bruno_salvo]
 stato: bozza
@@ -151,9 +151,9 @@ SCELTE
    Effetti: vita +4, xp 20
 2. Parlate dei morti sotto il pelo → c14_secchio
    Riuscita: uno dice un nome. Un altro, un altro. Nessuno consola. L'acqua si fa un poco più ferma. Effetti: eco -1, xp 30
-3. Lasciate che Bruno canti a bocca chiusa → c14_secchio
+3. Lasciate che Giobatta canti a bocca chiusa → c14_secchio
    Requisito: ?segno: bruno_salvo
-   Riuscita: Bruno canta senza parole. Le ventidue voci nel braccio ascoltano, e per la durata del canto tacciono. Effetti: xp 40, rapporto: Bruno Tagliacorda +1
+   Riuscita: Giobatta canta senza parole. Le ventidue voci nel braccio ascoltano, e per la durata del canto tacciono. Effetti: xp 40, rapporto: Giobatta Cima +1
 
 AMBIENTE
 - Sul fango, impresse, due orme di bambino che entrano in acqua e non ne escono. Hanno la stessa lunghezza da anni.
@@ -163,7 +163,7 @@ REGIA
 
 LOG
 - Scoperto: sul fango si è al sicuro, per poco; l'acqua cambia chi l'ha pagata.
-- Personaggi: [[Bruno Tagliacorda]] (se salvo).
+- Personaggi: [[Giobatta Cima]] (se salvo).
 - Segni: ?bruno_salvo.
 - Aperto: chi sta per calare il secchio.
 
@@ -200,7 +200,7 @@ Condizione: ?segno: ladro_liberato
 Testo: Sul pezzo di straccio, in carbone, in una calligrafia da cordaio: «La Lunga arriva fin qui. Legatevi. Dieci anni di furti: nessuno ha mai pesato quanto. Sentii tirare dal basso, e non era un peso. Non ve lo dico ad alta voce. Il nome di uno dei miei: Tommaso Greve. Ditelo, se qualcuno lo chiede.» Non c'è firma. Sul bordo, il nodo da ladro, quello che avete già visto sulla gabbia.
 
 DIALOGO
-- [[Il ladro di corde]] (la voce, dal fondo della corda, lontanissima, senza che nessuno la senta): «Io ho un debito con Bruno. Non glielo dico.»
+- [[Il ladro di corde]] (la voce, dal fondo della corda, lontanissima, senza che nessuno la senta): «Io ho un debito con Giobatta. Non glielo dico.»
 
 SCELTE
 1. Agganciatevi alla corda → fine_capitolo
@@ -228,7 +228,7 @@ Condizione: !segno: ladro_liberato, ?segno: patto_orsola
 Testo: Dentro il secchio, un biglietto crema piegato in quattro, e accanto una tazza di porcellana. Il tè è tiepido, e sa di limone. Sul biglietto, in una grafia da cancelleria, pulita: «Cari, i miei ho dovuto fermarli io: non erano all'altezza. Il patto è in piedi, per quel che vale a questa profondità. Scendete, e non tardate: il tè si fredda. O. F.» Sul fondo della tazza, tre granelli di lumite.
 
 DIALOGO
-- [[Orsola Fumo]] (la grafia, ma si legge come una voce): «Vi offro sempre qualcosa, cari. Non è per gentilezza.»
+- [[Adelasia Cassone]] (la grafia, ma si legge come una voce): «Vi offro sempre qualcosa, cari. Non è per gentilezza.»
 
 SCELTE
 1. Bevete il tè → fine_capitolo
@@ -237,7 +237,7 @@ SCELTE
    Riuscita: l'acqua nera lo prende senza rumore, come una moneta. Effetti: xp 30, lumite 20
 3. Leggete il biglietto con un occhio ai fili del secchio → fine_capitolo
    Requisito: ?segno: orsola_tradita
-   Riuscita: la grafia è pulita, ma ha una piega nuova: la firma è ripassata due volte. Il patto che Orsola dice «in piedi» ha già rotto una gamba. Effetti: xp 40, eco +1
+   Riuscita: la grafia è pulita, ma ha una piega nuova: la firma è ripassata due volte. Il patto che Adelasia dice «in piedi» ha già rotto una gamba. Effetti: xp 40, eco +1
 
 AMBIENTE
 - La tazza ha una crepa sottile sul bordo. L'ha fatta il viaggio, o una mano.
@@ -246,10 +246,10 @@ REGIA
 - Fate passare una tazza vera, anche vuota, di mano in mano. Chi la tiene, la tiene fino alla fine.
 
 LOG
-- Scoperto: Orsola manda tè e biglietti anche qui; i suoi uomini sono morti a bordo.
-- Personaggi: [[Orsola Fumo]].
+- Scoperto: Adelasia manda tè e biglietti anche qui; i suoi uomini sono morti a bordo.
+- Personaggi: [[Adelasia Cassone]].
 - Segni: ?patto_orsola ?orsola_tradita.
-- Aperto: dove si trova Orsola ora.
+- Aperto: dove si trova Adelasia ora.
 
 ### SCENA c14_messaggio_nessuno — Il secchio vuoto
 Immagine: secchio_vuoto
@@ -282,8 +282,8 @@ LOG
 2. Raccordo: la tariffa è scritta sul fondo della chiatta, in carboncino; letta con `lumite_rivelata`, mostra l'unità (grammi di nome).
 3. Chiave 1: la bilancia è un'asta con due ceste appese a una trave; il contrappeso è Sisto Peso, che parla per cantilena.
 4. Cost-scelta: un compagno scivola in acqua e le radici lo prendono; si paga con la carne o con un nome (`c14_ribasso_pagato`).
-5. Intimità: una zattera di pelle di pesce; Bruno (se salvo) canta senza parole.
-6. Chiusura: il secchio scende da un pozzo; stesse tre varianti (ladro, Orsola, nessuno).
+5. Intimità: una zattera di pelle di pesce; Giobatta (se salvo) canta senza parole.
+6. Chiusura: il secchio scende da un pozzo; stesse tre varianti (ladro, Adelasia, nessuno).
 
 ## Versione C (scaletta)
 **La cisterna.** Stesso scopo, luogo e colpo di scena diversi.

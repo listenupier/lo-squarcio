@@ -1,16 +1,16 @@
 ---
 tipo: personaggio
 ruolo: Consigliera della Mano; promotrice del Taglio e della Cordata Grigia; offre il patto
-fazione: "[[Consiglio di Orlo]]"
+fazione: "[[Reggimento di Orlo]]"
 prima_apparizione: c01
 destini: [signora_del_fondo_col_patto_mantenuto, uccisa_dal_coro, tradita_e_sopravvissuta, assorbita_dalla_lumite]
 ---
-# Orsola Fumo
+# Adelasia Cassone
 
 ## Chi è
-Consigliera del seggio della Mano, sessantun anni, vedova, madre di nessuno. Presiede le sedute del [[Consiglio di Orlo]] perché è la sola che ricordi tutto. Versa il tè in tazze sottili a ogni ospite, e aspetta che siano loro a cominciare. Sigilla le lettere con la Mano Cinerea e paga la [[Cordata Grigia]].
+Consigliera del seggio della Mano, sessantun anni, vedova, madre di nessuno. Presiede le sedute del [[Reggimento di Orlo]] perché è la sola che ricordi tutto. Versa il tè in tazze sottili a ogni ospite, e aspetta che siano loro a cominciare. Sigilla le lettere con la Mano Cinerea e paga la [[Cordata Grigia]].
 
-Sa da quarant'anni che la lumite è fatta di nomi. È lei che ha firmato per ogni condannato che il Taglio ha buttato giù. Ha il libro dei conti. Il seggio della Lanterna è vuoto da dieci anni, da quando il suo titolare, Anselmo Vetraio, scese lungo la corda maestra con [[Bruno Tagliacorda]] e fu letto dal banditore con gli altri undici.
+Sa da quarant'anni che la lumite è fatta di nomi. È lei che ha firmato per ogni condannato che il Taglio ha buttato giù. Ha il libro dei conti. Il seggio della Lanterna è vuoto da dieci anni, da quando il suo titolare, Anselmo Vetraio, scese lungo la corda maestra con [[Giobatta Cima]] e fu letto dal banditore con gli altri undici.
 
 ## Cosa vuole
 Il Fondo. Vuole arrivare dove la lumite viene prodotta e rendere Orlo l'unico proprietario di quella fonte, per non dover più mandare giù nessuno. Si racconta che è l'unico modo di smettere di uccidere. Quando [[C11 Ciò che chiama|arriva]] nel Fondo, dice «Il coro è mio» e lo intende alla lettera.

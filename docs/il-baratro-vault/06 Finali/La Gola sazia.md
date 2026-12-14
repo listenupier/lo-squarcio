@@ -11,7 +11,7 @@ stato: bozza
 ---
 # La Gola sazia
 
-**In breve.** Date Orsola alla Gola. Il Taglio si ferma. Non sapete se il culto avesse ragione.
+**In breve.** Date Adelasia alla Gola. Il Taglio si ferma. Non sapete se il culto avesse ragione.
 
 **Assi.** Al fondo la compagnia: *nutre*. Sorte del traditore: *risparmiato*. Interi: *quasi tutti*. Tono: *ambiguo*.
 
@@ -23,10 +23,10 @@ Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 
 ### SCENA f16_offerta — L'offerta
 Immagine: gola
-Testo: [[Orsola Fumo|Orsola]] ha chiesto ciò che i Mondatori chiedono da quarant'anni: qualcosa da dare. Ora siete voi a offrirglielo. Le guardie del Consiglio sono in ginocchio con le armi posate, e Orsola siede sul gradino con la tazza vuota. Basta un passo per consegnarla alla bocca. La Gola, in basso, apre un poco la mascella.
+Testo: [[Adelasia Cassone|Adelasia]] ha chiesto ciò che i Mondatori chiedono da quarant'anni: qualcosa da dare. Ora siete voi a offrirglielo. Le guardie del Consiglio sono in ginocchio con le armi posate, e Adelasia siede sul gradino con la tazza vuota. Basta un passo per consegnarla alla bocca. La Gola, in basso, apre un poco la mascella.
 
 DIALOGO
-- [[Orsola Fumo]] (piano): «Cari. Il tè è ancora caldo. Sedetevi, parliamo del prezzo.»
+- [[Adelasia Cassone]] (piano): «Cari. Il tè è ancora caldo. Sedetevi, parliamo del prezzo.»
 
 SCELTE
 1. La spingete → f16_bordo
@@ -36,17 +36,17 @@ AMBIENTE
 - Il bordo è liscio come un tavolo apparecchiato.
 
 REGIA
-- Lasciate parlare Orsola a lungo. Non interrompetela.
+- Lasciate parlare Adelasia a lungo. Non interrompetela.
 
 LOG
-- Scoperto: La compagnia sceglie di dare Orsola alla Gola.
-- Personaggi: Orsola Fumo
+- Scoperto: La compagnia sceglie di dare Adelasia alla Gola.
+- Personaggi: Adelasia Cassone
 - Segni: nessuno creato
 - Aperto: Se la Gola accetta.
 
 ### SCENA f16_bordo — Il bordo
 Immagine: gola
-Testo: Il traditore, risparmiato, ve l'ha portata fin lì: ha voluto fare qualcosa di utile. Orsola cade senza gridare, e il suo nome non si deposita. Il fondo la prende e basta, e per un po' non succede nulla. Poi dalla bocca sale un fiato tiepido, che sa di pane. Qualcuno tra voi dice che il culto aveva ragione. Nessuno risponde.
+Testo: Il traditore, risparmiato, ve l'ha portata fin lì: ha voluto fare qualcosa di utile. Adelasia cade senza gridare, e il suo nome non si deposita. Il fondo la prende e basta, e per un po' non succede nulla. Poi dalla bocca sale un fiato tiepido, che sa di pane. Qualcuno tra voi dice che il culto aveva ragione. Nessuno risponde.
 
 SCELTE
 1. Restate a guardare → f16_fermo
@@ -59,8 +59,8 @@ REGIA
 - Un silenzio di quattro secondi. Poi il fiato.
 
 LOG
-- Scoperto: La Gola prende Orsola.
-- Personaggi: Orsola Fumo, Il traditore
+- Scoperto: La Gola prende Adelasia.
+- Personaggi: Adelasia Cassone, Il traditore
 - Segni: nessuno creato
 - Aperto: Cosa ha mangiato davvero la Gola.
 
@@ -86,10 +86,10 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Dice che a Orsola non hanno dato il tempo di finire il tè. Poi non dice altro, e per una volta non conta.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Ha disegnato la forma della Gola per capire se si può fidare di lei. Ha smesso a metà.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Brinda al fondo con una tazza che non è sua. Non beve.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Chiede scusa alla Gola in ginocchio, con le mani sul bordo. La Gola non risponde, e lui lo prende per un perdono.
+- **[[Gnese Cima]]** (se è lei la traditrice): Dice che a Adelasia non hanno dato il tempo di finire il tè. Poi non dice altro, e per una volta non conta.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Ha disegnato la forma della Gola per capire se si può fidare di lei. Ha smesso a metà.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Brinda al fondo con una tazza che non è sua. Non beve.
+- **[[Giobatta Cima]]** (se lo avete portato): Chiede scusa alla Gola in ginocchio, con le mani sul bordo. La Gola non risponde, e lui lo prende per un perdono.
 - **[[Tessa]]** (se liberata): Tiene i cocci della tazza nel grembiule. Li ricuce con un filo di rame, per distrazione.
 
 ## Da collegare

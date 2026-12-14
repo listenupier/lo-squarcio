@@ -23,7 +23,7 @@ Indice: [[Finali]]. Si arriva qui dalla fine di [[C18 Il Baratro]].
 
 ### SCENA f22_barili — Quel che si può portare
 Immagine: lumite
-Testo: Portate su ciò che potete. Il fondo regala nomi come una cava regala ghiaia: basta chinarsi. Riempite barili, cassette, la sacca con il frammento del Cordaio che parla con la voce di Bruno. L'Appello lascia fare: è stanco, e nessuno gli ha mai chiesto il permesso. Avete una merce che nessuno ha mai venduto onestamente.
+Testo: Portate su ciò che potete. Il fondo regala nomi come una cava regala ghiaia: basta chinarsi. Riempite barili, cassette, la sacca con il frammento del Cordaio che parla con la voce di Giobatta. L'Appello lascia fare: è stanco, e nessuno gli ha mai chiesto il permesso. Avete una merce che nessuno ha mai venduto onestamente.
 
 DIALOGO
 - [[L'Appello]] (senza alzare la testa): «Prendete. Prendete. Così qualcuno li ascolta.»
@@ -80,18 +80,18 @@ REGIA
 
 LOG
 - Scoperto: Il commercio dei nomi sostituisce il Taglio.
-- Personaggi: Compagnia, Consiglio di Orlo
+- Personaggi: Compagnia, Reggimento di Orlo
 - Segni: nessuno creato
 - Aperto: Cosa costerà, a lungo, vendere i morti.
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Tiene lei i conti, perché non si fida di nessuno. Quando sbaglia una somma ricomincia dal numero uno.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Si rifiuta di vendere i nomi che sa già, e li regala a chi chiede. Per questo la bottega perde.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Fa il banditore: ha una bella voce e sa fare le pause. Dice «gloria» a ogni cliente, e loro tornano.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Non vende nulla ma ascolta tutti. Dice scusa a chi non ha pagato abbastanza.
+- **[[Gnese Cima]]** (se è lei la traditrice): Tiene lei i conti, perché non si fida di nessuno. Quando sbaglia una somma ricomincia dal numero uno.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Si rifiuta di vendere i nomi che sa già, e li regala a chi chiede. Per questo la bottega perde.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Fa il banditore: ha una bella voce e sa fare le pause. Dice «gloria» a ogni cliente, e loro tornano.
+- **[[Giobatta Cima]]** (se lo avete portato): Non vende nulla ma ascolta tutti. Dice scusa a chi non ha pagato abbastanza.
 - **[[Tessa]]** (se liberata): Cuce le bustine per i frammenti con un filo diverso per ogni famiglia. Non perde mai un nome.
-- **[[Orsola Fumo]]** (se vive): Manda ogni mese una lettera di congratulazioni, e un contratto. Alla fine dell'anno ne firmerete uno.
+- **[[Adelasia Cassone]]** (se vive): Manda ogni mese una lettera di congratulazioni, e un contratto. Alla fine dell'anno ne firmerete uno.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

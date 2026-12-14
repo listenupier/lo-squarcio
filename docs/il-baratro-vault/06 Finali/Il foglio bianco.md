@@ -86,12 +86,12 @@ LOG
 
 ## Epilogo
 
-- **[[Nessa Tagliacorda]]** (se è lei la traditrice): Ha risposto a un nome a bassa voce durante la pausa e nessuno gliene chiede conto. Sul braccio conta i nodi senza muovere le labbra.
-- **[[Maren la Cieca]]** (se è lei la traditrice): Dice che il foglio è il punto che le mancava per chiudere la mappa. Lo tocca ogni sera con le dita.
-- **[[Ivo Mezzaluce]]** (se è lui il traditore): Giura che la pausa è stata la cosa più bella che abbia mai sentito, e poi non ne parla più.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Ha sentito il proprio nome nella pausa e ha risposto: «Presente.» Poi si è scusato per l'accento.
+- **[[Gnese Cima]]** (se è lei la traditrice): Ha risposto a un nome a bassa voce durante la pausa e nessuno gliene chiede conto. Sul braccio conta i nodi senza muovere le labbra.
+- **[[Zanetta Spluga]]** (se è lei la traditrice): Dice che il foglio è il punto che le mancava per chiudere la mappa. Lo tocca ogni sera con le dita.
+- **[[Alvise Mezzaluce]]** (se è lui il traditore): Giura che la pausa è stata la cosa più bella che abbia mai sentito, e poi non ne parla più.
+- **[[Giobatta Cima]]** (se lo avete portato): Ha sentito il proprio nome nella pausa e ha risposto: «Presente.» Poi si è scusato per l'accento.
 - **[[Tessa]]** (se liberata): Chiede se può tenere il foglio per cucirci sopra qualcosa. Le dite di no, e lei lo guarda lo stesso.
-- **[[Orsola Fumo]]** (se vive): Ha sentito la pausa dal fondo del Coro e ne ha capito il valore prima di voi. Cerca una pagina bianca in ogni registro di Orlo.
+- **[[Adelasia Cassone]]** (se vive): Ha sentito la pausa dal fondo del Coro e ne ha capito il valore prima di voi. Cerca una pagina bianca in ogni registro di Orlo.
 
 ## Da collegare
 - Raggiunto da [[C18 Il Baratro]]: vedi la condizione in [[Finali]].

@@ -6,14 +6,14 @@ strato: "[[04 Il Caìgo]]"
 movimento: I
 atto: IV
 versioni: [A, B, C]
-personaggi: [Orsola Fumo]
+personaggi: [Adelasia Cassone]
 segni_creati: [c07_lettere_prese, c07_scrittura_riconosciuta, c07_nomi_detti, c07_marchiati_esca, c07_bocche_ascoltate, c07_grigio_in_pace]
 segni_letti: [nome_aperto, bocca_compiuta, c06_maren_ultima_parola, c06_nessa_ultima_parola, c07_grigio_in_pace]
 stato: bozza
 ---
 # C07 Respirare
 
-**Sinossi.** Dopo la [[La Notte della Bocca|Notte della Bocca]] la compagnia scende nel [[04 Il Caìgo]], una nebbia che si respira a fatica, legati a una corda per non perdersi. Il Nome Aperto chiama le creature della nebbia. Al fuoco di una zattera si fa il lutto. Su un Grigio morto ci sono le lettere di [[Orsola Fumo]], e un altro Grigio, con due bocche, chiede di essere finito.
+**Sinossi.** Dopo la [[La Notte della Bocca|Notte della Bocca]] la compagnia scende nel [[04 Il Caìgo]], una nebbia che si respira a fatica, legati a una corda per non perdersi. Il Nome Aperto chiama le creature della nebbia. Al fuoco di una zattera si fa il lutto. Su un Grigio morto ci sono le lettere di [[Adelasia Cassone]], e un altro Grigio, con due bocche, chiede di essere finito.
 
 ## Struttura
 - **APERTURA**: c07_respirare
@@ -26,7 +26,7 @@ Scene di raccordo e di bivio: c07_richiamo (prova di squadra), c07_passerella (l
 
 ## Collegamenti
 - Viene da: [[C06 La Madre delle Radici]]. Legge `nome_aperto` e `bocca_compiuta` (il marchio e il lutto), `c06_maren_ultima_parola` e `c06_nessa_ultima_parola` (lutto). I compagni sono solo i giocatori: i non giocanti sono morti o se ne sono andati.
-- Porta a: [[C08 Il Leviatano]]. Segni creati: `c07_lettere_prese`, `c07_scrittura_riconosciuta` (Orsola lo sa), `c07_bocche_ascoltate`, `c07_marchiati_esca`, `c07_nomi_detti` (le facce nella lumite liquida). Il segno `c07_grigio_in_pace` si legge nella chiusura.
+- Porta a: [[C08 Il Leviatano]]. Segni creati: `c07_lettere_prese`, `c07_scrittura_riconosciuta` (Adelasia lo sa), `c07_bocche_ascoltate`, `c07_marchiati_esca`, `c07_nomi_detti` (le facce nella lumite liquida). Il segno `c07_grigio_in_pace` si legge nella chiusura.
 - Primo indizio forte sulla natura della lumite: dire i nomi dei morti ad alta voce lascia sulla mano un grano di lumite chiara. Nessuno lo spiega.
 
 ## Versione A (completa)
@@ -101,8 +101,8 @@ Testo: Un Grigio morto, steso sul bordo di una zattera ormeggiata alla corda. Ha
 
 DIALOGO
 - [[Personaggi minori#Tullio Spago|Tullio Spago]] (da un biglietto in tasca, calligrafia piccola): «Capitano, qui il debito si paga con la schiena.»
-- [[Orsola Fumo]] (dalle lettere, calligrafia gentile): «Caro Ivo, non aspettate i condannati. Fate in modo che non tornino tutti: le vedove costano meno dei vivi.»
-- [[Orsola Fumo]] (dalle lettere): «La procedura prosegue come previsto. Il nostro amico col sale tiene il suo calendario. Non intralciatelo.»
+- [[Adelasia Cassone]] (dalle lettere, calligrafia gentile): «Caro Alvise, non aspettate i condannati. Fate in modo che non tornino tutti: le vedove costano meno dei vivi.»
+- [[Adelasia Cassone]] (dalle lettere): «La procedura prosegue come previsto. Il nostro amico col sale tiene il suo calendario. Non intralciatelo.»
 
 SCELTE
 1. Prendete le lettere → c07_lutto_nessa
@@ -111,7 +111,7 @@ SCELTE
    Riuscita: Si spezzano con un suono di vetro sottile. Dentro il cristallo ci sono righe sottili, come scrittura. La lumite vi canta, un attimo, un nome: Tullio. Effetti: lumite +60, eco +1
 3. Riconoscete la scrittura sul sigillo → c07_lutto_nessa
    Prova: MEN 13
-   Riuscita: Mano gentile, tè nero, cera di Orlo: è la stessa mano che vi ha versato il tè nella sala del Consiglio. Orsola saprà che lo sapete. Effetti: xp 25, +segno: c07_scrittura_riconosciuta
+   Riuscita: Mano gentile, tè nero, cera di Orlo: è la stessa mano che vi ha versato il tè nella sala del Consiglio. Adelasia saprà che lo sapete. Effetti: xp 25, +segno: c07_scrittura_riconosciuta
    Fallimento: Il profumo vi riporta a una tazza. Non ricordate di chi. Effetti: eco +1
 
 AMBIENTE
@@ -121,18 +121,18 @@ REGIA
 - Leggete le lettere piano, senza recitare. Dopo «non intralciatelo», fermatevi.
 
 LOG
-- Scoperto: Orsola Fumo scrive ai Grigi di non far tornare tutti, e sa del calendario del culto.
-- Personaggi: [[Personaggi minori#Tullio Spago]], [[Orsola Fumo]] (nelle lettere).
+- Scoperto: Adelasia Cassone scrive ai Grigi di non far tornare tutti, e sa del calendario del culto.
+- Personaggi: [[Personaggi minori#Tullio Spago]], [[Adelasia Cassone]] (nelle lettere).
 - Segni: +c07_lettere_prese, +c07_scrittura_riconosciuta (se riuscite).
-- Aperto: quali altre cose sa Orsola.
+- Aperto: quali altre cose sa Adelasia.
 
 ### SCENA c07_lutto_nessa — La zattera di ossa
 Immagine: fuoco
 Condizione: ?sorteggio: traditore=nessa
-Testo: La zattera di ossa ha un fuoco acceso, impossibile in quest'aria: lumite verde che brucia senza fumo. Qualcuno ha lasciato pane secco. Il calore vi apre i polmoni. I due marchiati siedono con una mano sullo sterno, e le bocche, finalmente, dicono cose che si capiscono: Maren. Ivo. I Grigi, uno per uno. Con la voce di Nessa, che conta.
+Testo: La zattera di ossa ha un fuoco acceso, impossibile in quest'aria: lumite verde che brucia senza fumo. Qualcuno ha lasciato pane secco. Il calore vi apre i polmoni. I due marchiati siedono con una mano sullo sterno, e le bocche, finalmente, dicono cose che si capiscono: Zanetta. Alvise. I Grigi, uno per uno. Con la voce di Gnese, che conta.
 
 DIALOGO
-- Il Nome Aperto (dal petto di uno dei due, con la voce di Nessa): «Uno. Maren. Due. Ivo. Tre. Perpetua.»
+- Il Nome Aperto (dal petto di uno dei due, con la voce di Gnese): «Uno. Zanetta. Due. Alvise. Tre. Bastiana.»
 
 SCELTE
 1. Dite i nomi dei morti ad alta voce → c07_passerella
@@ -141,7 +141,7 @@ SCELTE
    Riuscita: Il pane è raffermo. Le bocche continuano il conto. Alle tre, una si ferma da sola. Effetti: vita +4, eco +1
 3. Tenete la mano sul marchio dell'altro → c07_passerella
    Riuscita: La bocca vi bagna il palmo, tiepida. Dopo un'ora, tace. Effetti: xp 25, eco +1
-4. Ripetete le ultime parole di Maren → c07_passerella
+4. Ripetete le ultime parole di Zanetta → c07_passerella
    Requisito: ?segno: c06_maren_ultima_parola
    Riuscita: Dire quelle parole fa tacere la bocca per un'ora: sono sue, e non le ha mai dette nessun altro. Effetti: xp 30, eco -1
 
@@ -149,21 +149,21 @@ AMBIENTE
 - Sul bordo della zattera, qualcuno ha scritto con il carbone una riga di nomi, e ne ha cancellato uno.
 
 REGIA
-- Il fuoco crepita verde. Quando la bocca conta con la voce di Nessa, abbassate il tono e fate pause tra i numeri.
+- Il fuoco crepita verde. Quando la bocca conta con la voce di Gnese, abbassate il tono e fate pause tra i numeri.
 
 LOG
-- Scoperto: il marchio conta i morti con la voce di Nessa; nominarli lo acquieta.
+- Scoperto: il marchio conta i morti con la voce di Gnese; nominarli lo acquieta.
 - Personaggi: nessuno oltre ai giocatori.
 - Segni: +c07_nomi_detti (se detti); letto ?c06_maren_ultima_parola.
-- Aperto: Nessa, e dove sta.
+- Aperto: Gnese, e dove sta.
 
 ### SCENA c07_lutto_maren — La zattera di ossa
 Immagine: fuoco
 Condizione: ?sorteggio: traditore=maren
-Testo: La zattera di ossa ha un fuoco acceso, impossibile in quest'aria: lumite verde che brucia senza fumo. Qualcuno ha lasciato pane secco. Il calore vi apre i polmoni. I due marchiati siedono con una mano sullo sterno, e le bocche, finalmente, dicono cose che si capiscono: Nessa. Ivo. I Grigi, uno per uno. Con la voce di Maren, piatta, come una lettura di toponimi.
+Testo: La zattera di ossa ha un fuoco acceso, impossibile in quest'aria: lumite verde che brucia senza fumo. Qualcuno ha lasciato pane secco. Il calore vi apre i polmoni. I due marchiati siedono con una mano sullo sterno, e le bocche, finalmente, dicono cose che si capiscono: Gnese. Alvise. I Grigi, uno per uno. Con la voce di Zanetta, piatta, come una lettura di toponimi.
 
 DIALOGO
-- Il Nome Aperto (dal petto di uno dei due, con la voce di Maren): «Stazione. Nessa. Stazione. Ivo. Stazione. Perpetua.»
+- Il Nome Aperto (dal petto di uno dei due, con la voce di Zanetta): «Stazione. Gnese. Stazione. Alvise. Stazione. Bastiana.»
 
 SCELTE
 1. Dite i nomi dei morti ad alta voce → c07_passerella
@@ -172,29 +172,29 @@ SCELTE
    Riuscita: Il pane è raffermo. Le bocche continuano la lettura. Alle tre, una si ferma da sola. Effetti: vita +4, eco +1
 3. Tenete la mano sul marchio dell'altro → c07_passerella
    Riuscita: La bocca vi bagna il palmo, tiepida. Dopo un'ora, tace. Effetti: xp 25, eco +1
-4. Ripetete le ultime parole di Nessa → c07_passerella
+4. Ripetete le ultime parole di Gnese → c07_passerella
    Requisito: ?segno: c06_nessa_ultima_parola
    Riuscita: Dire quelle parole fa tacere la bocca per un'ora: sono sue, e non le ha mai dette nessun altro. Effetti: xp 30, eco -1
 
 AMBIENTE
-- Dalla corda maestra, a un palmo dal fuoco, pende un nodo fatto bene: il settimo, di Nessa, senza più chi lo sciolga.
+- Dalla corda maestra, a un palmo dal fuoco, pende un nodo fatto bene: il settimo, di Gnese, senza più chi lo sciolga.
 
 REGIA
-- Il fuoco crepita verde. Quando la bocca legge con la voce di Maren, tono piatto, nessuna pausa emotiva.
+- Il fuoco crepita verde. Quando la bocca legge con la voce di Zanetta, tono piatto, nessuna pausa emotiva.
 
 LOG
-- Scoperto: il marchio legge i morti con la voce di Maren; nominarli lo acquieta.
+- Scoperto: il marchio legge i morti con la voce di Zanetta; nominarli lo acquieta.
 - Personaggi: nessuno oltre ai giocatori.
 - Segni: +c07_nomi_detti (se detti); letto ?c06_nessa_ultima_parola.
-- Aperto: Maren, e dove sta.
+- Aperto: Zanetta, e dove sta.
 
 ### SCENA c07_lutto_ivo — La zattera di ossa
 Immagine: fuoco
 Condizione: ?sorteggio: traditore=ivo
-Testo: La zattera di ossa ha un fuoco acceso, impossibile in quest'aria: lumite verde che brucia senza fumo. Qualcuno ha lasciato pane secco. Il calore vi apre i polmoni. I due marchiati siedono con una mano sullo sterno, e le bocche, finalmente, dicono cose che si capiscono: Nessa. Maren. I Grigi, uno per uno. Con la voce di Ivo, che ride a ogni nome, e poi smette.
+Testo: La zattera di ossa ha un fuoco acceso, impossibile in quest'aria: lumite verde che brucia senza fumo. Qualcuno ha lasciato pane secco. Il calore vi apre i polmoni. I due marchiati siedono con una mano sullo sterno, e le bocche, finalmente, dicono cose che si capiscono: Gnese. Zanetta. I Grigi, uno per uno. Con la voce di Alvise, che ride a ogni nome, e poi smette.
 
 DIALOGO
-- Il Nome Aperto (dal petto di uno dei due, con la voce di Ivo): «Gloria. Nessa. Gloria. Maren. Gloria. Perpetua.»
+- Il Nome Aperto (dal petto di uno dei due, con la voce di Alvise): «Gloria. Gnese. Gloria. Zanetta. Gloria. Bastiana.»
 
 SCELTE
 1. Dite i nomi dei morti ad alta voce → c07_passerella
@@ -206,7 +206,7 @@ SCELTE
 4. Ripetete le ultime parole dei morti → c07_passerella
    Requisito: ?segno: c06_maren_ultima_parola
    Riuscita: Dire quelle parole fa tacere la bocca per un'ora: sono sue, e non le ha mai dette nessun altro. Effetti: xp 30, eco -1
-5. Ripetete le ultime parole di Nessa → c07_passerella
+5. Ripetete le ultime parole di Gnese → c07_passerella
    Requisito: ?segno: c06_nessa_ultima_parola
    Riuscita: Le dite a mezza voce, senza contarle. La bocca tace più a lungo del solito. Effetti: xp 30, eco -1
 
@@ -214,13 +214,13 @@ AMBIENTE
 - Sul bordo della zattera, qualcuno ha inciso con il coltello una piuma bruciata.
 
 REGIA
-- Il fuoco crepita verde. Quando la bocca ride con la voce di Ivo, lasciate la risata spegnersi da sola, senza finire.
+- Il fuoco crepita verde. Quando la bocca ride con la voce di Alvise, lasciate la risata spegnersi da sola, senza finire.
 
 LOG
-- Scoperto: il marchio nomina i morti con la voce di Ivo; nominarli lo acquieta.
+- Scoperto: il marchio nomina i morti con la voce di Alvise; nominarli lo acquieta.
 - Personaggi: nessuno oltre ai giocatori.
 - Segni: +c07_nomi_detti (se detti); letti ?c06_maren_ultima_parola, ?c06_nessa_ultima_parola.
-- Aperto: Ivo, e dove sta.
+- Aperto: Alvise, e dove sta.
 
 ### SCENA c07_passerella — La catena
 Immagine: corda
@@ -287,10 +287,10 @@ LOG
 
 ### SCENA c07_due_bocche_nomi — I nomi
 Immagine: lettera
-Testo: La seconda bocca elenca per un quarto d'ora. Sono i nomi della Cordata Grigia, tutti, in ordine di arrivo. Tra i nomi ce n'è uno che uno di voi ha già letto sulla scheggia. Poi la bocca cambia ritmo e dice chi li ha mandati. «Orsola. Fumo. Orsola. Fumo.» Poi i barili: dove, quanti, e il molo dove scenderà per riempirli. «Il molo del Leviatano, a due giorni di corda.»
+Testo: La seconda bocca elenca per un quarto d'ora. Sono i nomi della Cordata Grigia, tutti, in ordine di arrivo. Tra i nomi ce n'è uno che uno di voi ha già letto sulla scheggia. Poi la bocca cambia ritmo e dice chi li ha mandati. «Adelasia. Fumo. Adelasia. Fumo.» Poi i barili: dove, quanti, e il molo dove scenderà per riempirli. «Il molo del Leviatano, a due giorni di corda.»
 
 DIALOGO
-- Casimiro (la bocca di sotto): «Orsola. Fumo. Quarantadue barili. Il molo. Il molo.»
+- Casimiro (la bocca di sotto): «Adelasia. Fumo. Quarantadue barili. Il molo. Il molo.»
 - Casimiro (la bocca di sopra, piano): «Adesso.»
 
 SCELTE
@@ -306,11 +306,11 @@ AMBIENTE
 - Tra i nomi, per un istante, il Grigio dice il vostro nome, e la bocca di sopra lo corregge.
 
 REGIA
-- La bocca di sotto va a fiato lungo, quasi cantata. Quando dice «Orsola. Fumo.», fermatevi un respiro in più.
+- La bocca di sotto va a fiato lungo, quasi cantata. Quando dice «Adelasia. Fumo.», fermatevi un respiro in più.
 
 LOG
-- Scoperto: Orsola scende al molo del Leviatano con quarantadue barili.
-- Personaggi: [[Personaggi minori#Casimiro Due Bocche]], [[Orsola Fumo]] (nei nomi).
+- Scoperto: Adelasia scende al molo del Leviatano con quarantadue barili.
+- Personaggi: [[Personaggi minori#Casimiro Due Bocche]], [[Adelasia Cassone]] (nei nomi).
 - Segni: +c07_grigio_in_pace (se riuscito).
 - Aperto: il molo.
 
@@ -335,8 +335,8 @@ REGIA
 - Il corno, due note. Silenzio. Poi lo scricchiolio delle pertiche contro la corda, ritmico, vicino.
 
 LOG
-- Scoperto: la colonna di Orsola scende lungo la corda maestra verso il molo.
-- Personaggi: [[Orsola Fumo]] (le guardie, per ora).
+- Scoperto: la colonna di Adelasia scende lungo la corda maestra verso il molo.
+- Personaggi: [[Adelasia Cassone]] (le guardie, per ora).
 - Segni: letto ?c07_grigio_in_pace.
 - Aperto: il patto.
 
@@ -362,5 +362,5 @@ LOG
 - `c07_lettere_prese`, `c07_scrittura_riconosciuta`, `c07_bocche_ascoltate`, `c07_marchiati_esca`, `c07_nomi_detti`: letti in [[C08 Il Leviatano]].
 - Dal segno `c07_nomi_detti` nasce il grano di lumite chiara: indizio forte sulla lumite fatta di nomi (§1 del [[Canone]]); nessuno lo spiega.
 - Convenzione di routing: le tre scene `c07_lutto_*` sono gemelle; le uscite di c07_grigio_morto puntano a `c07_lutto_nessa` e vanno lette come «alla gemella la cui Condizione è vera».
-- [[Personaggi minori#Tullio Spago]] e [[Personaggi minori#Casimiro Due Bocche]] sono i due Grigi avanti nel Caìgo (C05); Perpetua e Duilio muoiono o si salvano nel C06.
+- [[Personaggi minori#Tullio Spago]] e [[Personaggi minori#Casimiro Due Bocche]] sono i due Grigi avanti nel Caìgo (C05); Bastiana e Duilio muoiono o si salvano nel C06.
 - Il marchio nomina i morti con la voce del traditore: il lutto è gemello per questo.

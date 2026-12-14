@@ -5,7 +5,7 @@ this.SQ_STORIA2={
    "atto": 4,
    "strato": 3,
    "titolo": "Respirare",
-   "sinossi": "La nebbia si respira a fatica. Su un Grigio morto trovate le lettere di Orsola Fumo.",
+   "sinossi": "La nebbia si respira a fatica. Su un Grigio morto trovate le lettere di Adelasia Cassone.",
    "apertura": "c7_nebbia",
    "stanze": 5,
    "chiave": [
@@ -27,7 +27,7 @@ this.SQ_STORIA2={
    "atto": 4,
    "strato": 3,
    "titolo": "Il Leviatano",
-   "sinossi": "Orsola scende di persona con le sue guardie e offre un patto.",
+   "sinossi": "Adelasia scende di persona con le sue guardie e offre un patto.",
    "apertura": "c8_scia",
    "stanze": 5,
    "chiave": [
@@ -49,7 +49,7 @@ this.SQ_STORIA2={
    "atto": 5,
    "strato": 4,
    "titolo": "Le campane",
-   "sinossi": "Nella città del Primo Popolo trovate Bruno, vivo, e la sua confessione.",
+   "sinossi": "Nella città del Primo Popolo trovate Giobatta, vivo, e la sua confessione.",
    "apertura": "c9_campane",
    "stanze": 5,
    "chiave": [
@@ -93,7 +93,7 @@ this.SQ_STORIA2={
    "atto": 6,
    "strato": 5,
    "titolo": "Ciò che chiama",
-   "sinossi": "Il coro parla con le voci dei morti. Orsola arriva per prendersi il Fondo.",
+   "sinossi": "Il coro parla con le voci dei morti. Adelasia arriva per prendersi il Fondo.",
    "apertura": "c11_fondo",
    "stanze": 5,
    "chiave": [
@@ -166,12 +166,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Lasciate che Nessa conti",
+     "t": "Lasciate che Gnese conti",
      "req": {
       "segno": "nessa_con_voi"
      },
      "ok": {
-      "testo": "Nessa conta i nodi sottovoce. Il ritmo vi tiene in piedi. «Uno, due, tre.»",
+      "testo": "Gnese conta i nodi sottovoce. Il ritmo vi tiene in piedi. «Uno, due, tre.»",
       "xp": 20,
       "png": {
        "id": "nessa",
@@ -302,7 +302,7 @@ this.SQ_STORIA2={
       "gilda": "mano"
      },
      "ok": {
-      "testo": "Carta buona, calligrafia gentile. È di Orsola Fumo. Lo sapete dal tè versato sul bordo.",
+      "testo": "Carta buona, calligrafia gentile. È di Adelasia Cassone. Lo sapete dal tè versato sul bordo.",
       "xp": 30,
       "vai": "c7_lettere"
      }
@@ -311,14 +311,14 @@ this.SQ_STORIA2={
   },
   {
    "id": "c7_lettere",
-   "titolo": "Le lettere di Orsola",
+   "titolo": "Le lettere di Adelasia",
    "testo": "Tre lettere, stessa mano. «Cari, lasciate che la corda ceda al nodo basso. Se i Grigi muoiono, il Consiglio piangerà con me.» Parlano di Taglio, di punti giusti dove far cadere la gente, di morti che pagano. Un'impronta di tè sporca l'angolo.",
    "vis": "lettera",
    "scelte": [
     {
      "t": "Mandate le lettere a Orlo",
      "ok": {
-      "testo": "Un piccione di corda parte nella nebbia. Orlo saprà. Orsola saprà che sapete.",
+      "testo": "Un piccione di corda parte nella nebbia. Orlo saprà. Adelasia saprà che sapete.",
       "segno": "orsola_smascherata",
       "png": {
        "id": "orsola",
@@ -338,12 +338,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Leggetele a Nessa, poi tenetele",
+     "t": "Leggetele a Gnese, poi tenetele",
      "req": {
       "segno": "nessa_con_voi"
      },
      "ok": {
-      "testo": "Nessa le legge due volte. «Mio padre le aveva viste.» Stringe la corda fino a farsi male.",
+      "testo": "Gnese le legge due volte. «Mio padre le aveva viste.» Stringe la corda fino a farsi male.",
       "segno": "prova_orsola",
       "png": {
        "id": "nessa",
@@ -403,23 +403,23 @@ this.SQ_STORIA2={
   },
   {
    "id": "c7_ultimo",
-   "titolo": "Ivo nella nebbia",
-   "testo": "Ivo Mezzaluce emerge dalla nebbia con le ali bagnate. Ha perso metà della Cordata. Guarda il morto, poi voi. «Non l'ho ucciso io. Non questa volta, cari.» Imita la voce di Orsola e non ride.",
+   "titolo": "Alvise nella nebbia",
+   "testo": "Alvise Mezzaluce emerge dalla nebbia con le ali bagnate. Ha perso metà della Cordata. Guarda il morto, poi voi. «Non l'ho ucciso io. Non questa volta, cari.» Imita la voce di Adelasia e non ride.",
    "vis": "lanterna",
    "scelte": [
     {
-     "t": "Chiedetegli cosa sa di Orsola",
+     "t": "Chiedetegli cosa sa di Adelasia",
      "prova": {
       "stat": "MEN",
       "cd": 14
      },
      "ok": {
-      "testo": "Ivo parla a bassa voce. Pagava lei. Pagava sempre lei. Cinque Grigi mandati avanti senza corda.",
+      "testo": "Alvise parla a bassa voce. Pagava lei. Pagava sempre lei. Cinque Grigi mandati avanti senza corda.",
       "xp": 30,
       "vai": "continua"
      },
      "ko": {
-      "testo": "Ivo mente bene. Vi porta in un banco di nebbia sporca.",
+      "testo": "Alvise mente bene. Vi porta in un banco di nebbia sporca.",
       "hp": -4,
       "vai": "continua"
      }
@@ -427,7 +427,7 @@ this.SQ_STORIA2={
     {
      "t": "Ignoratelo e proseguite",
      "ok": {
-      "testo": "Ivo non vi segue. Sentite le sue ali battere forte, poi più piano.",
+      "testo": "Alvise non vi segue. Sentite le sue ali battere forte, poi più piano.",
       "vai": "continua"
      }
     },
@@ -437,7 +437,7 @@ this.SQ_STORIA2={
       "segno": "ivo_amico"
      },
      "ok": {
-      "testo": "Ivo beve tre sorsi e annuisce. «Mi ricorderò, cari.»",
+      "testo": "Alvise beve tre sorsi e annuisce. «Mi ricorderò, cari.»",
       "png": {
        "id": "ivo",
        "rel": 1
@@ -473,12 +473,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Ascoltate Nessa parlare del padre",
+     "t": "Ascoltate Gnese parlare del padre",
      "req": {
       "segno": "nessa_con_voi"
      },
      "ok": {
-      "testo": "Nessa racconta una canzone di corda che le cantava Bruno. S'interrompe a metà.",
+      "testo": "Gnese racconta una canzone di corda che le cantava Giobatta. S'interrompe a metà.",
       "png": {
        "id": "nessa",
        "rel": 1
@@ -517,7 +517,7 @@ this.SQ_STORIA2={
       "segno": "orsola_smascherata"
      },
      "ok": {
-      "testo": "Il piccione non torna. Torna una lettera: Orsola è «preoccupata per voi». Il sigillo è fresco.",
+      "testo": "Il piccione non torna. Torna una lettera: Adelasia è «preoccupata per voi». Il sigillo è fresco.",
       "xp": 30,
       "eco": 1,
       "vai": "fine_capitolo"
@@ -572,7 +572,7 @@ this.SQ_STORIA2={
   {
    "id": "c8_campo",
    "titolo": "Il tè",
-   "testo": "Su una piattaforma tirata con le corde c'è un tavolino apparecchiato. Fuma una teiera. Quattro guardie in piastre grigie, con la maschera di branchia. Orsola Fumo versa il tè in tazze sottili. «Cari, finalmente. Sedetevi.»",
+   "testo": "Su una piattaforma tirata con le corde c'è un tavolino apparecchiato. Fuma una teiera. Quattro guardie in piastre grigie, con la maschera di branchia. Adelasia Cassone versa il tè in tazze sottili. «Cari, finalmente. Sedetevi.»",
    "vis": "consiglio",
    "scelte": [
     {
@@ -587,7 +587,7 @@ this.SQ_STORIA2={
     {
      "t": "Restate in piedi",
      "ok": {
-      "testo": "Orsola sorride. Una guardia posa la mano sull'elsa.",
+      "testo": "Adelasia sorride. Una guardia posa la mano sull'elsa.",
       "vai": "c8_patto"
      }
     },
@@ -617,7 +617,7 @@ this.SQ_STORIA2={
     {
      "t": "Accettate il patto",
      "ok": {
-      "testo": "Orsola stringe la mano di ognuno. Ha le dita tiepide. «Bravi, cari.»",
+      "testo": "Adelasia stringe la mano di ognuno. Ha le dita tiepide. «Bravi, cari.»",
       "segno": "patto_orsola",
       "png": {
        "id": "orsola",
@@ -653,7 +653,7 @@ this.SQ_STORIA2={
       "vai": "continua"
      },
      "ko": {
-      "testo": "Orsola vi legge in faccia. «Cari. Che peccato.» Una guardia vi colpisce.",
+      "testo": "Adelasia vi legge in faccia. «Cari. Che peccato.» Una guardia vi colpisce.",
       "segno": "contro_orsola",
       "hp": -8,
       "vai": "continua"
@@ -664,7 +664,7 @@ this.SQ_STORIA2={
   {
    "id": "c8_guardia",
    "titolo": "La guardia che soffoca",
-   "testo": "Una guardia di Orsola vi segue da dieci passi. La branchia sulla guancia si gonfia, rossa. Cade in ginocchio e vi mostra un tappo di sughero. «Ordini. Dovrei uccidervi. Aiutatemi.»",
+   "testo": "Una guardia di Adelasia vi segue da dieci passi. La branchia sulla guancia si gonfia, rossa. Cade in ginocchio e vi mostra un tappo di sughero. «Ordini. Dovrei uccidervi. Aiutatemi.»",
    "vis": "maschera",
    "scelte": [
     {
@@ -713,7 +713,7 @@ this.SQ_STORIA2={
   {
    "id": "c8_nido",
    "titolo": "Le uova",
-   "testo": "Nella nebbia galleggiano uova grandi come botti. Dentro ognuna c'è un pesce senza squame con due occhi umani. Le guardie di Orsola le aprono a colpi d'ascia. «Per la lumite», dice una. Dal guscio colano fili d'oro.",
+   "testo": "Nella nebbia galleggiano uova grandi come botti. Dentro ognuna c'è un pesce senza squame con due occhi umani. Le guardie di Adelasia le aprono a colpi d'ascia. «Per la lumite», dice una. Dal guscio colano fili d'oro.",
    "vis": "uovo",
    "scelte": [
     {
@@ -763,7 +763,7 @@ this.SQ_STORIA2={
   {
    "id": "c8_spoglie",
    "titolo": "Il liquido",
-   "testo": "Il Leviatano si affloscia. Dalla ferita sgorga lumite liquida, azzurra e calda. Dentro galleggiano sagome: facce, mani, un cappello da marinaio. Orsola ordina di riempire i barili. Non guarda le facce.",
+   "testo": "Il Leviatano si affloscia. Dalla ferita sgorga lumite liquida, azzurra e calda. Dentro galleggiano sagome: facce, mani, un cappello da marinaio. Adelasia ordina di riempire i barili. Non guarda le facce.",
    "vis": "lumite",
    "scelte": [
     {
@@ -782,7 +782,7 @@ this.SQ_STORIA2={
       "cd": 15
      },
      "ok": {
-      "testo": "Rovesciate due barili. Le guardie non vi toccano. Orsola prende nota.",
+      "testo": "Rovesciate due barili. Le guardie non vi toccano. Adelasia prende nota.",
       "png": {
        "id": "orsola",
        "rel": -1
@@ -797,12 +797,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Dividete la parte con Orsola",
+     "t": "Dividete la parte con Adelasia",
      "req": {
       "segno": "patto_orsola"
      },
      "ok": {
-      "testo": "Orsola prende metà e vi lascia il resto. «Vedete, cari? Si può.»",
+      "testo": "Adelasia prende metà e vi lascia il resto. «Vedete, cari? Si può.»",
       "lumite": 120,
       "png": {
        "id": "orsola",
@@ -816,7 +816,7 @@ this.SQ_STORIA2={
   {
    "id": "c8_discesa",
    "titolo": "La luce in fondo",
-   "testo": "Orsola alza la tazza. Dietro di lei la nebbia finisce in una parete nera. In basso brillano luci verdi, regolari. Campane, lontano. Cinque secondi, e poi ancora. «La città, cari. Dopo di voi.»",
+   "testo": "Adelasia alza la tazza. Dietro di lei la nebbia finisce in una parete nera. In basso brillano luci verdi, regolari. Campane, lontano. Cinque secondi, e poi ancora. «La città, cari. Dopo di voi.»",
    "vis": "campana",
    "scelte": [
     {
@@ -830,7 +830,7 @@ this.SQ_STORIA2={
     {
      "t": "Fatela passare per prima",
      "ok": {
-      "testo": "Orsola scende ridendo. «Che gente diffidente.»",
+      "testo": "Adelasia scende ridendo. «Che gente diffidente.»",
       "xp": 20,
       "hp": 4,
       "vai": "fine_capitolo"
@@ -842,7 +842,7 @@ this.SQ_STORIA2={
       "segno": "contro_orsola"
      },
      "ok": {
-      "testo": "L'ultima guardia cade con la corda. Non urla. Orsola non si volta.",
+      "testo": "L'ultima guardia cade con la corda. Non urla. Adelasia non si volta.",
       "png": {
        "id": "orsola",
        "rel": -1
@@ -885,7 +885,7 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Cantate piano la canzone di Nessa",
+     "t": "Cantate piano la canzone di Gnese",
      "req": {
       "segno": "nessa_con_voi"
      },
@@ -1023,7 +1023,7 @@ this.SQ_STORIA2={
   {
    "id": "c9_pozzo",
    "titolo": "Il pozzo che parla",
-   "testo": "Nella piazza c'è un pozzo. Dal fondo una voce d'uomo dice un nome. «Nessa.» Poi: «Scusa.» Poi: «Scusa, scusa.» Dal bordo pende una corda marcia, appena tagliata.",
+   "testo": "Nella piazza c'è un pozzo. Dal fondo una voce d'uomo dice un nome. «Gnese.» Poi: «Scusa.» Poi: «Scusa, scusa.» Dal bordo pende una corda marcia, appena tagliata.",
    "vis": "pozzo",
    "scelte": [
     {
@@ -1052,7 +1052,7 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Lasciate rispondere Nessa",
+     "t": "Lasciate rispondere Gnese",
      "req": {
       "segno": "nessa_con_voi"
      },
@@ -1116,7 +1116,7 @@ this.SQ_STORIA2={
   },
   {
    "id": "c9_bruno",
-   "titolo": "Bruno Tagliacorda",
+   "titolo": "Giobatta Cima",
    "testo": "Un uomo siede tra due campane rotte. Mezza faccia è lumite chiara, trasparente. Il braccio destro è un solo cristallo. Alza l'occhio buono. «Ho sentito le campane cambiare. Scusate. Siete venuti per me.» Poi un'altra voce, da un altro uomo, dice: «Capo.»",
    "vis": "volto",
    "scelte": [
@@ -1126,7 +1126,7 @@ this.SQ_STORIA2={
       "segno": "volto_bruno"
      },
      "ok": {
-      "testo": "Bruno lo prende con la mano buona. Lo tiene un attimo. Lo ripone nella giacca. «Non è più mio.»",
+      "testo": "Giobatta lo prende con la mano buona. Lo tiene un attimo. Lo ripone nella giacca. «Non è più mio.»",
       "png": {
        "id": "bruno",
        "rel": 1
@@ -1138,7 +1138,7 @@ this.SQ_STORIA2={
     {
      "t": "Parlategli del Tessitore",
      "ok": {
-      "testo": "«Allora è stato lui a tenere caldo il mio volto.» Bruno ride, poi tossisce cristallo.",
+      "testo": "«Allora è stato lui a tenere caldo il mio volto.» Giobatta ride, poi tossisce cristallo.",
       "xp": 30,
       "vai": "c9_confessione"
      }
@@ -1146,7 +1146,7 @@ this.SQ_STORIA2={
     {
      "t": "Chiedetegli chi è",
      "ok": {
-      "testo": "«Bruno.» Poi: «Bruno.» Poi una terza voce: «Siete di Orlo?» Lui chiude l'occhio.",
+      "testo": "«Giobatta.» Poi: «Giobatta.» Poi una terza voce: «Siete di Orlo?» Lui chiude l'occhio.",
       "xp": 20,
       "vai": "c9_confessione"
      }
@@ -1171,7 +1171,7 @@ this.SQ_STORIA2={
     {
      "t": "Dite che lo perdonate",
      "ok": {
-      "testo": "Bruno inclina la testa. «Non serve.» Le voci tacciono per un respiro.",
+      "testo": "Giobatta inclina la testa. «Non serve.» Le voci tacciono per un respiro.",
       "png": {
        "id": "bruno",
        "rel": 1
@@ -1181,12 +1181,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Lasciate che Nessa lo abbracci",
+     "t": "Lasciate che Gnese lo abbracci",
      "req": {
       "segno": "nessa_con_voi"
      },
      "ok": {
-      "testo": "Nessa lo stringe. Il braccio di cristallo le apre la schiena. Non lo lascia.",
+      "testo": "Gnese lo stringe. Il braccio di cristallo le apre la schiena. Non lo lascia.",
       "png": {
        "id": "nessa",
        "rel": 1
@@ -1201,7 +1201,7 @@ this.SQ_STORIA2={
   {
    "id": "c9_scelta",
    "titolo": "Portarlo su",
-   "testo": "Bruno non cammina: la lumite gli cresce nel fianco e ogni passo apre una bocca nuova. Se lo portate su, il coro lo segue. Se lo lasciate, resta tra le campane con ventidue voci che ripetono che è colpa sua.",
+   "testo": "Giobatta non cammina: la lumite gli cresce nel fianco e ogni passo apre una bocca nuova. Se lo portate su, il coro lo segue. Se lo lasciate, resta tra le campane con ventidue voci che ripetono che è colpa sua.",
    "vis": "corda",
    "scelte": [
     {
@@ -1219,7 +1219,7 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Lasciate Bruno tra le campane",
+     "t": "Lasciate Giobatta tra le campane",
      "ok": {
       "testo": "Gli lasciate acqua e una lanterna. Lui non chiede nulla. Le voci ricominciano appena girate le spalle.",
       "segno": "bruno_lasciato",
@@ -1240,7 +1240,7 @@ this.SQ_STORIA2={
       "cd": 16
      },
      "ok": {
-      "testo": "La lama apre una bocca nel fianco. Bruno ride, poi smette. Resta una corda e un mantello.",
+      "testo": "La lama apre una bocca nel fianco. Giobatta ride, poi smette. Resta una corda e un mantello.",
       "segno": "bruno_salvo",
       "png": {
        "id": "bruno",
@@ -1250,7 +1250,7 @@ this.SQ_STORIA2={
       "vai": "c9_dopo"
      },
      "ko": {
-      "testo": "Il taglio apre troppo. Bruno muore in tre respiri, con tre voci diverse.",
+      "testo": "Il taglio apre troppo. Giobatta muore in tre respiri, con tre voci diverse.",
       "segno": "bruno_lasciato",
       "png": {
        "id": "bruno",
@@ -1285,12 +1285,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Date a Bruno la corda corta",
+     "t": "Date a Giobatta la corda corta",
      "req": {
       "segno": "bruno_salvo"
      },
      "ok": {
-      "testo": "Bruno la stringe al polso buono. «Così non mi perdo.»",
+      "testo": "Giobatta la stringe al polso buono. «Così non mi perdo.»",
       "png": {
        "id": "bruno",
        "rel": 1
@@ -1421,7 +1421,7 @@ this.SQ_STORIA2={
   {
    "id": "c10_ledger",
    "titolo": "Il libro dei conti",
-   "testo": "Nell'archivio c'è un libro di conti scritto da mani di Orlo, in inchiostro fresco. Ogni riga: un nome, una data, una cifra in lumite. Dal Taglio vengono tre barili a settimana. Il Consiglio firma per ogni condannato. L'ultima firma è di Orsola Fumo.",
+   "testo": "Nell'archivio c'è un libro di conti scritto da mani di Orlo, in inchiostro fresco. Ogni riga: un nome, una data, una cifra in lumite. Dal Taglio vengono tre barili a settimana. Il Consiglio firma per ogni condannato. L'ultima firma è di Adelasia Cassone.",
    "vis": "lettera",
    "scelte": [
     {
@@ -1564,7 +1564,7 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Chiamate Nessa per contare i gradini",
+     "t": "Chiamate Gnese per contare i gradini",
      "req": {
       "segno": "nessa_con_voi"
      },
@@ -1629,7 +1629,7 @@ this.SQ_STORIA2={
   {
    "id": "c11_voci",
    "titolo": "Le voci",
-   "testo": "I morti parlano, uno per volta, con le voci di chi avete perso. La madre di uno di voi chiede se ha mangiato. Un compagno ripete l'ultima battuta, la stessa, uguale. Una voce di donna dice: «Nessa». E poi: «Nessa. Nessa. Nessa.»",
+   "testo": "I morti parlano, uno per volta, con le voci di chi avete perso. La madre di uno di voi chiede se ha mangiato. Un compagno ripete l'ultima battuta, la stessa, uguale. Una voce di donna dice: «Gnese». E poi: «Gnese. Gnese. Gnese.»",
    "vis": "coro",
    "scelte": [
     {
@@ -1659,7 +1659,7 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Ascoltate Bruno chiedere perdono",
+     "t": "Ascoltate Giobatta chiedere perdono",
      "req": {
       "segno": "bruno_lasciato"
      },
@@ -1700,7 +1700,7 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Legate Bruno al palo",
+     "t": "Legate Giobatta al palo",
      "req": {
       "segno": "bruno_salvo"
      },
@@ -1714,7 +1714,7 @@ this.SQ_STORIA2={
       "vai": "continua"
      },
      "ko": {
-      "testo": "Bruno si apre. Dal petto escono ventidue voci. Muore guardandovi.",
+      "testo": "Giobatta si apre. Dal petto escono ventidue voci. Muore guardandovi.",
       "png": {
        "id": "bruno",
        "rel": -1
@@ -1821,8 +1821,8 @@ this.SQ_STORIA2={
   },
   {
    "id": "c11_orsola",
-   "titolo": "Orsola arriva",
-   "testo": "Orsola scende l'ultima rampa con quattro guardie. Il vestito è pulito. «Cari, che luogo. Ho aspettato quarant'anni di lavoro per arrivare qui.» Lascia cadere una tazza. Si rompe sul cristallo senza rumore. «Il coro è mio.»",
+   "titolo": "Adelasia arriva",
+   "testo": "Adelasia scende l'ultima rampa con quattro guardie. Il vestito è pulito. «Cari, che luogo. Ho aspettato quarant'anni di lavoro per arrivare qui.» Lascia cadere una tazza. Si rompe sul cristallo senza rumore. «Il coro è mio.»",
    "vis": "consiglio",
    "scelte": [
     {
@@ -1834,9 +1834,9 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Puntate l'arma su Orsola",
+     "t": "Puntate l'arma su Adelasia",
      "ok": {
-      "testo": "Le guardie alzano le asce. Orsola alza una mano: «Aspettate.»",
+      "testo": "Le guardie alzano le asce. Adelasia alza una mano: «Aspettate.»",
       "png": {
        "id": "orsola",
        "rel": -1
@@ -1860,13 +1860,13 @@ this.SQ_STORIA2={
   {
    "id": "c11_orsola_scelta",
    "titolo": "Chi resta",
-   "testo": "Orsola alza la mano. Il coro risponde con un lamento. Le guardie cadono in ginocchio: la lumite cresce loro dalle ginocchia e dai gomiti. «Cari. Aiutatemi.» Per la prima volta non sorride.",
+   "testo": "Adelasia alza la mano. Il coro risponde con un lamento. Le guardie cadono in ginocchio: la lumite cresce loro dalle ginocchia e dai gomiti. «Cari. Aiutatemi.» Per la prima volta non sorride.",
    "vis": "consiglio",
    "scelte": [
     {
-     "t": "Combattete le guardie di Orsola",
+     "t": "Combattete le guardie di Adelasia",
      "ok": {
-      "testo": "Le guardie sono ancora capaci di uccidere. Dopo di loro, Orsola resta sola.",
+      "testo": "Le guardie sono ancora capaci di uccidere. Dopo di loro, Adelasia resta sola.",
       "segno": "orsola_caduta",
       "togliSegno": "patto_orsola",
       "mostro": "guardiano",
@@ -1880,7 +1880,7 @@ this.SQ_STORIA2={
     {
      "t": "Lasciatela al coro",
      "ok": {
-      "testo": "La lumite sale. Orsola dice «Cari» ancora due volte. Poi la bocca si riempie e smette.",
+      "testo": "La lumite sale. Adelasia dice «Cari» ancora due volte. Poi la bocca si riempie e smette.",
       "segno": "orsola_caduta",
       "togliSegno": "patto_orsola",
       "eco": 1,
@@ -1894,7 +1894,7 @@ this.SQ_STORIA2={
       "segno": "patto_orsola"
      },
      "ok": {
-      "testo": "Orsola vi prende la mano. Le dita sono fredde ora. «Bravi, cari.»",
+      "testo": "Adelasia vi prende la mano. Le dita sono fredde ora. «Bravi, cari.»",
       "png": {
        "id": "orsola",
        "rel": 1
@@ -1931,12 +1931,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Chiamate Nessa per nome",
+     "t": "Chiamate Gnese per nome",
      "req": {
       "segno": "nessa_con_voi"
      },
      "ok": {
-      "testo": "Nessa vi guarda. Il padre, dentro il muro, dice: «Figlia». Lei non risponde.",
+      "testo": "Gnese vi guarda. Il padre, dentro il muro, dice: «Figlia». Lei non risponde.",
       "png": {
        "id": "nessa",
        "rel": -1
@@ -2103,12 +2103,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Cercate il nome del padre di Nessa",
+     "t": "Cercate il nome del padre di Gnese",
      "req": {
       "segno": "nessa_con_voi"
      },
      "ok": {
-      "testo": "Bruno Tagliacorda è scritto due volte. Una, ancora in rilievo.",
+      "testo": "Giobatta Cima è scritto due volte. Una, ancora in rilievo.",
       "xp": 30,
       "png": {
        "id": "nessa",
@@ -2143,12 +2143,12 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Cantate la canzone di Nessa",
+     "t": "Cantate la canzone di Gnese",
      "req": {
       "segno": "nessa_con_voi"
      },
      "ok": {
-      "testo": "Nessa canta con voi. La voce le si spezza alla terza strofa.",
+      "testo": "Gnese canta con voi. La voce le si spezza alla terza strofa.",
       "png": {
        "id": "nessa",
        "rel": 1
@@ -2184,7 +2184,7 @@ this.SQ_STORIA2={
      }
     },
     {
-     "t": "Chiedete di Bruno",
+     "t": "Chiedete di Giobatta",
      "req": {
       "segno": "bruno_salvo"
      },
@@ -2207,12 +2207,12 @@ this.SQ_STORIA2={
    "vis": "corda",
    "scelte": [
     {
-     "t": "Consegnate il Fondo a Orsola",
+     "t": "Consegnate il Fondo a Adelasia",
      "req": {
       "segno": "patto_orsola"
      },
      "ok": {
-      "testo": "Orsola sorride, la bocca nera di cristallo. «Bravi, cari.» Dietro di lei il coro le si piega.",
+      "testo": "Adelasia sorride, la bocca nera di cristallo. «Bravi, cari.» Dietro di lei il coro le si piega.",
       "vai": "la_signora_1"
      }
     },
@@ -2311,12 +2311,12 @@ this.SQ_STORIA2={
    "vis": "campana",
    "scelte": [
     {
-     "t": "Lasciate cantare Bruno",
+     "t": "Lasciate cantare Giobatta",
      "req": {
       "segno": "bruno_salvo"
      },
      "ok": {
-      "testo": "Bruno canta con ventidue voci. Il coro ascolta e chiude gli occhi, una faccia dopo l'altra.",
+      "testo": "Giobatta canta con ventidue voci. Il coro ascolta e chiude gli occhi, una faccia dopo l'altra.",
       "png": {
        "id": "bruno",
        "rel": 1
@@ -2381,7 +2381,7 @@ this.SQ_STORIA2={
     {
      "t": "Fate un nodo alla corda",
      "ok": {
-      "testo": "Una corda nuova, un nodo nuovo. Nessa lo conta.",
+      "testo": "Una corda nuova, un nodo nuovo. Gnese lo conta.",
       "xp": 30,
       "png": {
        "id": "nessa",
@@ -2532,13 +2532,13 @@ this.SQ_STORIA2={
   {
    "id": "la_signora_1",
    "titolo": "Il Fondo nelle sue mani",
-   "testo": "Orsola posa la mano sul muro. Il coro le risponde. «Bravi, cari. Avete fatto il vostro dovere.» Le guardie vi legano i polsi con corda nuova. Il tè fuma su un tavolino di cristallo. «Restate. Ho bisogno di voi.»",
+   "testo": "Adelasia posa la mano sul muro. Il coro le risponde. «Bravi, cari. Avete fatto il vostro dovere.» Le guardie vi legano i polsi con corda nuova. Il tè fuma su un tavolino di cristallo. «Restate. Ho bisogno di voi.»",
    "vis": "consiglio",
    "scelte": [
     {
      "t": "Accettate il ruolo",
      "ok": {
-      "testo": "Orsola sorride. Vi mette in mano la lista dei condannati.",
+      "testo": "Adelasia sorride. Vi mette in mano la lista dei condannati.",
       "xp": 40,
       "lumite": 120,
       "png": {
@@ -2569,7 +2569,7 @@ this.SQ_STORIA2={
     {
      "t": "Fingete di essere d'accordo",
      "ok": {
-      "testo": "Orsola vi guarda a lungo. «Cari, vi credo.» Non vi credo.",
+      "testo": "Adelasia vi guarda a lungo. «Cari, vi credo.» Non vi credo.",
       "xp": 30,
       "vai": "la_signora_2"
      }
@@ -2579,7 +2579,7 @@ this.SQ_STORIA2={
   {
    "id": "la_signora_2",
    "titolo": "La lista",
-   "testo": "La lista è lunga. Ogni nome è un debitore, un ladro, un nemico del Consiglio. Voi decidete chi scende. Nessuno, tra le vostre mani, ha una faccia. Orsola vi versa il tè e non chiede niente.",
+   "testo": "La lista è lunga. Ogni nome è un debitore, un ladro, un nemico del Consiglio. Voi decidete chi scende. Nessuno, tra le vostre mani, ha una faccia. Adelasia vi versa il tè e non chiede niente.",
    "vis": "lettera",
    "scelte": [
     {
@@ -2594,14 +2594,14 @@ this.SQ_STORIA2={
     {
      "t": "Strappate la lista",
      "ok": {
-      "testo": "Orsola la rimette in ordine con calma. «Cari, quanto tempo sprecato.»",
+      "testo": "Adelasia la rimette in ordine con calma. «Cari, quanto tempo sprecato.»",
       "hp": -4,
       "xp": 20,
       "vai": "la_signora_3"
      }
     },
     {
-     "t": "Nominate Orsola",
+     "t": "Nominate Adelasia",
      "ok": {
       "testo": "Scrivete il suo nome. Le guardie la guardano. Poi guardano voi.",
       "xp": 40,
@@ -2618,7 +2618,7 @@ this.SQ_STORIA2={
   {
    "id": "la_signora_3",
    "titolo": "Orlo ricca",
-   "testo": "Orlo è ricca e muta. Nessuno sa. Le lampade brillano, i barili arrivano pieni. Voi siete i carnefici del Consiglio: scegliete chi va al Taglio e chi resta. Orsola vi guarda dal balcone, con la tazza in mano.",
+   "testo": "Orlo è ricca e muta. Nessuno sa. Le lampade brillano, i barili arrivano pieni. Voi siete i carnefici del Consiglio: scegliete chi va al Taglio e chi resta. Adelasia vi guarda dal balcone, con la tazza in mano.",
    "vis": "moneta",
    "scelte": [
     {

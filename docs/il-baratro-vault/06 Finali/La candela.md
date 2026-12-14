@@ -12,7 +12,7 @@ stato: bozza
 ---
 # La candela
 
-**In breve.** Spegnete la candela dell'Appello. Ivo, risparmiato, si getta verso l'ultima luce e voi lo strappate. La salita al buio costa metà della compagnia.
+**In breve.** Spegnete la candela dell'Appello. Alvise, risparmiato, si getta verso l'ultima luce e voi lo strappate. La salita al buio costa metà della compagnia.
 
 **Assi.** Al fondo la compagnia: *chiude*. Sorte del traditore: *salvato*. Interi: *metà*. Tono: *tragico*.
 
@@ -29,7 +29,7 @@ Immagine: candela
 Testo: La candela è un mozzicone di sego fermo sul leggio, e la fiamma non si muove. È la sola luce del dodicesimo strato. Quando la spegnete, i nomi non smettono: smettono di avere un posto dove posarsi. L'Appello tace a metà frase. Poi il buio è completo, e dentro il buio la ferita sul petto di chi è marchiato comincia a parlare.
 
 DIALOGO
-- [[Ivo Mezzaluce]] (piano, senza guardarvi): «Gloria. Lasciatemene un dito di luce.»
+- [[Alvise Mezzaluce]] (piano, senza guardarvi): «Gloria. Lasciatemene un dito di luce.»
 
 SCELTE
 1. Soffiate sulla candela → f04_ali
@@ -43,13 +43,13 @@ REGIA
 
 LOG
 - Scoperto: La candela dell'Appello è spenta.
-- Personaggi: Ivo Mezzaluce, L'Appello
+- Personaggi: Alvise Mezzaluce, L'Appello
 - Segni: nessuno creato
 - Aperto: Se il buio si può attraversare.
 
 ### SCENA f04_ali — Le ali
 Immagine: candela
-Testo: Ivo si butta verso l'ultimo filo rosso dello stoppino come ci si butta in un pozzo. Lo prendete per i bordi delle ali. Le ali si strappano in due punti e il resto vi resta in mano, caldo. Lui non grida. Dopo un po' dice il vostro nome di battesimo, sbagliato di una lettera.
+Testo: Alvise si butta verso l'ultimo filo rosso dello stoppino come ci si butta in un pozzo. Lo prendete per i bordi delle ali. Le ali si strappano in due punti e il resto vi resta in mano, caldo. Lui non grida. Dopo un po' dice il vostro nome di battesimo, sbagliato di una lettera.
 
 SCELTE
 1. Lo caricate sulle spalle → f04_cieco
@@ -62,8 +62,8 @@ REGIA
 - Un respiro corto, poi silenzio. Sotto, il fruscio di carta strappata.
 
 LOG
-- Scoperto: Ivo è salvato dalla fiamma ma perde le ali.
-- Personaggi: Ivo Mezzaluce
+- Scoperto: Alvise è salvato dalla fiamma ma perde le ali.
+- Personaggi: Alvise Mezzaluce
 - Segni: nessuno creato
 - Aperto: Cosa farà un falenide senza ali.
 
@@ -83,14 +83,14 @@ REGIA
 
 LOG
 - Scoperto: Due della compagnia cadono nel buio.
-- Personaggi: Compagnia, Ivo Mezzaluce
+- Personaggi: Compagnia, Alvise Mezzaluce
 - Segni: nessuno creato
 - Aperto: Chi ha ancora una lanterna in tasca.
 
 ## Epilogo
 
-- **[[Ivo Mezzaluce]]** (salvato): Vive, con le ali tenute insieme da fili grigi. Non vola più e non dice più «gloria» a nessuno.
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Si scusa con il buio finché il braccio non si zittisce. Poi continua a scusarsi senza il braccio.
+- **[[Alvise Mezzaluce]]** (salvato): Vive, con le ali tenute insieme da fili grigi. Non vola più e non dice più «gloria» a nessuno.
+- **[[Giobatta Cima]]** (se lo avete portato): Si scusa con il buio finché il braccio non si zittisce. Poi continua a scusarsi senza il braccio.
 - **[[Tessa]]** (se liberata): Ha tenuto per mano chi cadeva e ha stretto troppo tardi. Cuce, adesso, con le dita che ricordano.
 
 ## Da collegare

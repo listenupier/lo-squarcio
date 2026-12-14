@@ -86,7 +86,7 @@ LOG
 
 ## Epilogo
 
-- **[[Bruno Tagliacorda]]** (se lo avete portato): Ha sentito il proprio nome dalla ferita, e ha risposto per educazione. La bocca lo ha corretto sul cognome.
+- **[[Giobatta Cima]]** (se lo avete portato): Ha sentito il proprio nome dalla ferita, e ha risposto per educazione. La bocca lo ha corretto sul cognome.
 - **[[Tessa]]** (se liberata): Cuce un colletto a fiori, per coprire senza nascondere. Il lettore lo porta, e la ferita lo accetta.
 
 ## Da collegare

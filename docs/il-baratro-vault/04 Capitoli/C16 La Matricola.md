@@ -6,14 +6,14 @@ strato: "[[10 La Matricola]]"
 movimento: III
 atto: VIII
 versioni: [A, B, C]
-personaggi: [Lo Scrivano, L'Appello, Maren la Cieca]
+personaggi: [Lo Scrivano, L'Appello, Zanetta Spluga]
 segni_creati: [pagina_strappata, nome_scritto, c16_penna_presa]
 segni_letti: [lumite_rivelata, indovinello_maren, c14_ribasso_pagato, c13_sottrazione]
 stato: bozza
 ---
 # C16 La Matricola
 
-**Sinossi.** Una sala senza pareti, fatta di scaffali di registri di pietra, con numeri incisi e nessun nome. Ogni nome che cade viene scritto lì, e ciò che è scritto non si cancella: si barra. Lo [[Lo Scrivano|Scrivano]] vi ha già scritti. Qui si capisce la verità intera sulla lumite e su cosa legge l'[[L'Appello|Appello]]. Poi lo Scrivano cade, e dal registro si solleva una pagina bianca: la risposta all'indovinello di [[Maren la Cieca]] la apre.
+**Sinossi.** Una sala senza pareti, fatta di scaffali di registri di pietra, con numeri incisi e nessun nome. Ogni nome che cade viene scritto lì, e ciò che è scritto non si cancella: si barra. Lo [[Lo Scrivano|Scrivano]] vi ha già scritti. Qui si capisce la verità intera sulla lumite e su cosa legge l'[[L'Appello|Appello]]. Poi lo Scrivano cade, e dal registro si solleva una pagina bianca: la risposta all'indovinello di [[Zanetta Spluga]] la apre.
 
 ## Struttura
 - **APERTURA**: c16_registro
@@ -39,7 +39,7 @@ SCELTE
 1. Cercate il vostro nome → c16_righe
    Riuscita: lo trovate subito. È scritto con inchiostro fresco, e la riga non è ancora barrata. Effetti: xp 35, eco +1
 2. Cercate un nome che conoscete → c16_righe
-   Riuscita: [[Orsola Fumo]] è lì, con la sua firma in margine. Accanto alla firma, una data: nessuna. Effetti: xp 30, eco +1
+   Riuscita: [[Adelasia Cassone]] è lì, con la sua firma in margine. Accanto alla firma, una data: nessuna. Effetti: xp 30, eco +1
 3. Chiedete a Cifrato dove sono i nomi → c16_righe
    Riuscita: «Non ci sono nomi. Ci sono numeri e righe. I nomi li ha l'altro, più giù.» Effetti: xp 20
 
@@ -187,7 +187,7 @@ SCELTE
    Prova: SQUADRA AGI 30
    Riuscita: l'ombra si spezza a metà, e il pennino cade in una pozza di inchiostro che non si asciuga. Effetti: xp 90, eco +1
    Fallimento: i pali di inchiostro prendono chi non salta. Il tratto è freddo come una lama. Effetti: vita -8, eco +1
-2. Dite la risposta di Maren → c16_penna
+2. Dite la risposta di Zanetta → c16_penna
    Requisito: ?segno: indovinello_maren
    Riuscita: «Il nome.» Una sola parola, detta a voce chiara, e la penna si ferma a mezz'aria. Per la prima volta l'ombra non ha da scrivere. Si siede, e si spegne. Effetti: xp 100, eco -1
 3. Porgetegli un nome falso → c16_penna
@@ -265,7 +265,7 @@ LOG
 ### SCENA c16_pagina_aperta — Il nome
 Immagine: pagina_aperta
 Condizione: ?segno: indovinello_maren
-Testo: La pagina si apre prima che la tocchiate. Sul bordo, in grafia piccola, di quando gli occhi c'erano, una sola parola, che conoscete: la risposta di Maren. Sotto la parola, uno spazio lungo e pulito, grande quanto un nome. Cifrato 4411, alle vostre spalle, dice la parola prima di voi, a voce piana, e subito si porta la mano alla bocca.
+Testo: La pagina si apre prima che la tocchiate. Sul bordo, in grafia piccola, di quando gli occhi c'erano, una sola parola, che conoscete: la risposta di Zanetta. Sotto la parola, uno spazio lungo e pulito, grande quanto un nome. Cifrato 4411, alle vostre spalle, dice la parola prima di voi, a voce piana, e subito si porta la mano alla bocca.
 
 DIALOGO
 - [[Personaggi minori#Cifrato 4411]]: «Il nome. Il quattro-quattro-uno-uno lo sapeva. Non l'ha detto.»
@@ -285,8 +285,8 @@ REGIA
 - Chi sceglie di scrivere un nome lo dice a voce alta. Gli altri non devono sapere in anticipo quale sarà.
 
 LOG
-- Scoperto: la risposta all'indovinello di Maren apre la pagina; si può scrivere un nome, strapparla o lasciarla.
-- Personaggi: [[Maren la Cieca]] (nominata), [[Personaggi minori#Cifrato 4411]].
+- Scoperto: la risposta all'indovinello di Zanetta apre la pagina; si può scrivere un nome, strapparla o lasciarla.
+- Personaggi: [[Zanetta Spluga]] (nominata), [[Personaggi minori#Cifrato 4411]].
 - Segni: +nome_scritto o +pagina_strappata o nessuno ?indovinello_maren.
 - Aperto: il Kaiadas, e chi viene letto per primo.
 
@@ -310,7 +310,7 @@ REGIA
 - Nessuna musica. Una sola goccia, quella di chi si taglia, su un foglio vero.
 
 LOG
-- Scoperto: senza la risposta di Maren, la pagina è sigillata; si può strappare o scriverci con il sangue.
+- Scoperto: senza la risposta di Zanetta, la pagina è sigillata; si può strappare o scriverci con il sangue.
 - Personaggi: [[Personaggi minori#Cifrato 4411]].
 - Segni: +pagina_strappata o +nome_scritto o nessuno ?indovinello_maren.
 - Aperto: il Kaiadas, e chi viene letto per primo.
@@ -332,7 +332,7 @@ LOG
 3. Chiave 1: la verità si ascolta, non si legge: tre matricolati la recitano come una filastrocca.
 4. Intimità: si divide il lume; ognuno legge il proprio numero a voce alta.
 5. Chiave 2: lo Scrivano barra uno di voi con un colpo di timbro; chi lo salva paga con un nome (`eco +2`).
-6. Boss: lo Scrivano in forma di timbro gigante che cala sul pavimento; si ferma con la risposta di Maren.
+6. Boss: lo Scrivano in forma di timbro gigante che cala sul pavimento; si ferma con la risposta di Zanetta.
 7. Chiusura: la pagina bianca, a cassetto, che si apre o resta chiusa; stessi segni.
 
 ## Da collegare

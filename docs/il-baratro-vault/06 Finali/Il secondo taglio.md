@@ -11,7 +11,7 @@ stato: bozza
 ---
 # Il secondo taglio
 
-**In breve.** Tagliate voi la corda maestra, come ha fatto Bruno. Nessuno viene dietro di voi. Restate sotto a leggere.
+**In breve.** Tagliate voi la corda maestra, come ha fatto Giobatta. Nessuno viene dietro di voi. Restate sotto a leggere.
 
 **Assi.** Al fondo la compagnia: *chiude*. Sorte del traditore: *ucciso*. Interi: *nessuno risale*. Tono: *tragico*.
 
@@ -43,7 +43,7 @@ LOG
 
 ### SCENA f24_nessuna — Senza ritorno
 Immagine: soglia
-Testo: Siete sotto. Non c'è più una corda, e nessuno la rimetterà: è per questo che l'avete tagliata. L'Appello vi guarda con qualcosa di simile alla gratitudine. Il traditore ucciso giace dove lo avete lasciato, con il suo nome già letto. Sapete cosa si prova: l'ha provato Bruno per anni, nel posto sbagliato.
+Testo: Siete sotto. Non c'è più una corda, e nessuno la rimetterà: è per questo che l'avete tagliata. L'Appello vi guarda con qualcosa di simile alla gratitudine. Il traditore ucciso giace dove lo avete lasciato, con il suo nome già letto. Sapete cosa si prova: l'ha provato Giobatta per anni, nel posto sbagliato.
 
 DIALOGO
 - [[L'Appello]] (piano): «Corde in discesa: nessuna. Lettori in sala: quattro. Si procede.»
@@ -86,7 +86,7 @@ LOG
 
 ## Epilogo
 
-- **[[Bruno Tagliacorda]]** (se è sopravvissuto tra le campane): Vede cadere la corda accanto a lui e la riconosce dal nodo. Capisce che qualcuno ha fatto, per una volta, la cosa che lui non ha saputo fare.
+- **[[Giobatta Cima]]** (se è sopravvissuto tra le campane): Vede cadere la corda accanto a lui e la riconosce dal nodo. Capisce che qualcuno ha fatto, per una volta, la cosa che lui non ha saputo fare.
 - **[[Tessa]]** (se liberata): Resta sopra, a Orlo. Cuce un moschettone nell'orlo di ogni mantello che le portano, e non dice per chi.
 
 ## Da collegare

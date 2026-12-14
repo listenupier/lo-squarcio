@@ -7,7 +7,7 @@ destini: [morto_nel_Kaiadas_offrendo_il_nome_che_non_ha, vittorioso_col_Taglio_i
 ---
 # Diacono Cerafredda
 
-*Variante del sorteggio `capo_culto = cerafredda`. Vedi [[Varietà e sorteggi]]. Le altre due varianti sono [[Badessa Livia del Sale]] e [[Vescovo Gaudenzio]]: in una partita ce n'è una sola.*
+*Variante del sorteggio `capo_culto = cerafredda`. Vedi [[Varietà e sorteggi]]. Le altre due varianti sono [[Madre Bonadonna del Sale]] e [[Vescovo Gaudenzio]]: in una partita ce n'è una sola.*
 
 ## Chi è
 Il volto della [[Santa Gola]] a Orlo e sul fondo. Benedice il Taglio, regge le candele, presiede i riti degli inquisitori, i [[Mondatori]]. Ha una voce bassa e uniforme, e un modo di restare fermo che mette a disagio chi gli parla.

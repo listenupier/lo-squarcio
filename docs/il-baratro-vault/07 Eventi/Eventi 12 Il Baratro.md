@@ -156,7 +156,7 @@ SCELTE
    Fallimento: La scheggia vi entra nel palmo e vi lega il polso al muro. Effetti: vita -8
 2. Chiedete all'uomo chi l'ha legato → continua
    Prova: MEN 13
-   Riuscita: Lui vi dice un nome, e il nome è quello di chi ha inciso il vostro. Effetti: xp 30, rapporto: Nessa Tagliacorda -1
+   Riuscita: Lui vi dice un nome, e il nome è quello di chi ha inciso il vostro. Effetti: xp 30, rapporto: Gnese Cima -1
    Fallimento: Lui vi dice solo il vostro nome, con gli occhi bianchi. Effetti: eco +2
 REGIA
 - La scheggia deve battere piano, un battito ogni tre respiri della scena.

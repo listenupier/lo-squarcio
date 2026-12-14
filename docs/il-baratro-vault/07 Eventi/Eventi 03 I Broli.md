@@ -28,7 +28,7 @@ SCELTE
    Riuscita: La lumite vi scalda il palmo e vi dà forza. Effetti: lumite +40, xp 20
    Fallimento: Il frutto vi scivola e vi bagna le dita di succo amaro. Effetti: vita -3
 2. Date alla bambina il frutto intero → continua
-   Riuscita: Lei lo divora e ride. Effetti: xp 15, rapporto: Maren la Cieca +1
+   Riuscita: Lei lo divora e ride. Effetti: xp 15, rapporto: Zanetta Spluga +1
 REGIA
 - Il frutto deve cadere con un tonfo umido, quasi carnoso.
 
@@ -51,7 +51,7 @@ Testo: Una scala di legno è appoggiata a un muro di cinta, e in cima c'è una g
 SCELTE
 1. Salite la scala e aprite la gabbia → continua
    Prova: AGI 14
-   Riuscita: Il bambino vi dice dove sta la via più bassa del frutteto. Effetti: xp 30, rapporto: Nessa Tagliacorda +1
+   Riuscita: Il bambino vi dice dove sta la via più bassa del frutteto. Effetti: xp 30, rapporto: Gnese Cima +1
    Fallimento: Un ramo vi colpisce la schiena e vi fa cadere. Effetti: vita -6
 2. Cantate la filastrocca con lui → continua
    Riuscita: Il bambino vi indica una pietra con un segno di calce. Effetti: xp 15, oggetto: pietra con segno (Comune)
@@ -94,7 +94,7 @@ SCELTE
 2. Chiedete chi era il loro capo → continua
    Prova: MEN 12
    Riuscita: L'uomo vi dice un nome, e il nome vi resta addosso come una pelle. Effetti: xp 25, eco +1
-   Fallimento: Vi dicono che vi somigliava. Effetti: xp 5, rapporto: Ivo Mezzaluce -1
+   Fallimento: Vi dicono che vi somigliava. Effetti: xp 5, rapporto: Alvise Mezzaluce -1
 REGIA
 - La pergola deve gocciolare, senza ritmo.
 
@@ -120,7 +120,7 @@ SCELTE
    Riuscita: Lui taglia il ramo di colpo, e il frutteto si riempie di un sospiro. Effetti: xp 30, oggetto: cesoia da potatura (Comune)
    Fallimento: La cesoia vi scivola e vi taglia un dito. Effetti: vita -7
 2. Chiedete all'uomo di fermarsi → continua
-   Riuscita: Lui si ferma e vi guarda con gli stessi occhi del ramo. Effetti: xp 15, rapporto: Bruno Tagliacorda +1
+   Riuscita: Lui si ferma e vi guarda con gli stessi occhi del ramo. Effetti: xp 15, rapporto: Giobatta Cima +1
 REGIA
 - Il taglio deve sentirsi nelle ossa, prima che nell'orecchio.
 

@@ -5,7 +5,7 @@ fazione: indipendente
 prima_apparizione: c03
 destini: [massacrata_nella_Notte_della_Bocca, traditrice_risparmiata, traditrice_uccisa]
 ---
-# Maren la Cieca
+# Zanetta Spluga
 
 ## Chi è
 Cartografa di sessantotto anni, senza occhi. La sua torre pende sul bordo di Orlo legata da tre catene, ed è piena di mappe: appese, arrotolate, cucite alle pareti con filo nero. Siede in mezzo e disegna nell'aria con le dita. Odora di inchiostro di seppia e di tabacco freddo.
@@ -23,7 +23,7 @@ Ama i luoghi più delle persone che li attraversano. Mette i vostri nomi sulla m
 - **C04–C05.** Cammina con la mano sulla corda, conta i passi a voce bassa e non sbaglia mai. Sostiene che i luoghi la «riconoscono».
 - **C06.** La Notte della Bocca. Se non è la traditrice, muore con gli altri compagni non giocanti. Se è lei, sopravvive. La pagina strappata del suo diario («Giorno 31… Mi riconosce») la trovate tra C04 e C06 e dice più di quanto lei avrebbe voluto.
 - **C09–C16.** Se è viva, è traditrice e non è con voi. Se è morta, le sue mappe sono rimaste in tasca ai giocatori e guidano il resto del viaggio.
-- **C16.** Con `indovinello_maren` la pagina bianca si apre. Il segno vale anche se Maren è morta: la risposta è una parola, non una persona.
+- **C16.** Con `indovinello_maren` la pagina bianca si apre. Il segno vale anche se Zanetta è morta: la risposta è una parola, non una persona.
 - **C17.** Solo se traditrice: torna, con una mappa dell'ultimo strato. Vedi [[Registro dei segni]] per `traditore_risparmiato` e `traditore_ucciso`.
 - **Rami.** Massacrata nella Notte della Bocca (due su tre) · traditrice risparmiata · traditrice uccisa.
 
