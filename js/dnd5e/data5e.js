@@ -467,6 +467,16 @@ const ECO_FOLLIA_LUNGA=[
  {tiro:6,id:'eco_persistente',nome:'Eco Persistente',desc:'Ogni volta che tiri 1 naturale su un d20, prendi +1 Eco.'}
 ];
 
+/* Background v2 (nomi dal file «Nomi scelti v2»). posizione = dove sta nella storia (Tono e storia). */
+const BACKGROUND=[
+ {id:'archivista',nome:"L'Archivista di Velmar",posizione:'complice',desc:'Ha catalogato i nomi dei morti senza chiedersi a cosa servissero.'},
+ {id:'cacciatore',nome:'Il Cacciatore Ghorun',posizione:'complice',desc:'Ha dato la caccia a ciò che il Concilio gli indicava, senza domande.'},
+ {id:'chirurgo',nome:'Il Chirurgo Sethis',posizione:'mercenario',desc:'Taglia, cuce e si fa pagare. Il resto non lo riguarda.'},
+ {id:'esule',nome:"L'Esule Iluen",posizione:'profeta',desc:'Sente cose che gli altri non sentono, e non è certo che siano false.'},
+ {id:'sangue',nome:'Il Sangue Morrel',posizione:'vittima',desc:'Una casata segnata: il sangue porta qualcosa che il Baratro vuole.'},
+ {id:'predone',nome:'Il Predone Drakan',posizione:'mercenario',desc:'Vive di ciò che trova nei luoghi dove gli altri non vanno.'}
+];
+
 const SEMI_PAURA=[
  {id:'buio_assoluto',nome:'Buio assoluto',desc:'Il nero pieno oltre la portata della lumite ti blocca il respiro.'},
  {id:'spazi_stretti',nome:'Spazi stretti',desc:'Cunicoli e celle basse fanno premere la roccia sulle tempie.'},
@@ -495,7 +505,7 @@ const XP_LIVELLI=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000
 
 const SQ_DND5E={
  RAZZE,CLASSI,ABILITA,CONDIZIONI,ARMI,ARMATURE,INCANTESIMI,
- ARCHETIPI,ECO_FOLLIA_BREVE,ECO_FOLLIA_LUNGA,SEMI_PAURA,STRATI_LUCE,XP_LIVELLI
+ ARCHETIPI,BACKGROUND,ECO_FOLLIA_BREVE,ECO_FOLLIA_LUNGA,SEMI_PAURA,STRATI_LUCE,XP_LIVELLI
 };
 
 if(typeof module!=='undefined')module.exports=SQ_DND5E;

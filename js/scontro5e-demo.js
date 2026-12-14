@@ -14,6 +14,8 @@
   const IA = req('./dnd5e/ia-mostri5e.js', 'SQ_IAMOSTRI5E');
   const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
   const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
+  const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
+  const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
 
   // Azioni che chiedono un bersaglio: il pulsante sceglie la modalità, poi si tocca il nemico (anteprima, poi conferma)
   const MODI = {
@@ -39,7 +41,11 @@
     nessuna_azione_bonus: 'Hai già usato l\'azione bonus.',
     copertura_totale: 'Un muro lo copre del tutto.',
     serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
-    serve_attacco_leggero: 'Prima attacca con un\'arma leggera.'
+    serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
+    niente_slot: 'Non hai più slot per questo incantesimo.',
+    fuori_gittata: 'È troppo lontano per questo incantesimo.',
+    incantesimo_non_disponibile: 'Questo incantesimo non si può ancora lanciare.',
+    incantesimo_sconosciuto: 'Non conosci questo incantesimo.'
   };
   const NOMI_CONDIZIONE = {
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
@@ -197,6 +203,32 @@
     return sel && sel.x === cella.x && sel.y === cella.y && sel.tipo === tipo;
   }
 
+  // Incantesimo con bersaglio: primo tocco = anteprima, secondo = lancio
+  function toccaIncantesimo(demo, c, cella, visto, rng, fine) {
+    const s = demo.scontro;
+    const id = demo.modo.slice(4);
+    const sp = D5I.INCANTESIMI[id];
+    const chi = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato !== 'morto');
+    const mod = MG.bersaglioDi(sp);
+    if ((mod === 'nemico' || mod === 'alleato') && (!chi || (chi.lato !== c.lato && !visto(chi)) || (mod === 'nemico' ? chi.lato === c.lato : chi.lato !== c.lato))) {
+      demo.modo = null;
+      demo.selezione = null;
+      return fine(`${sp.nome}: annullato.`);
+    }
+    if (stessaSelezione(demo.selezione, cella, demo.modo)) {
+      demo.selezione = null;
+      demo.modo = null;
+      const r = CB.azione(s, { tipo: 'incantesimo', id, bersaglio: chi && chi.id, x: cella.x, y: cella.y }, { rng });
+      aggiungiLog(demo, r.eventi);
+      return fine(r.ok ? '' : ERRORI[r.errore] || 'Non si può.');
+    }
+    const a = MG.anteprima(s, c, id, cella);
+    const nomi = a.bersagli.map((o) => o.nome).join(', ') || 'nessuno';
+    const det = [a.attacco != null ? `attacco +${a.attacco}` : '', a.cd != null ? `CD ${a.cd}` : '', a.dannoMedio != null ? `~${a.dannoMedio} danni` : ''].filter(Boolean).join(', ');
+    demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: chi && chi.id };
+    return fine(`${sp.nome}: colpisce ${nomi}${det ? ` (${det})` : ''}. Tocca di nuovo per lanciare.`);
+  }
+
   function tocca(demo, cella, opts = {}) {
     const rng = opts.rng || Math.random;
     const s = demo.scontro;
@@ -213,6 +245,7 @@
     }
     const { visibilita } = visibilitaPg(demo);
     const visto = (o) => visibile(demo, visibilita, o);
+    if (demo.modo && demo.modo.startsWith('inc:')) return toccaIncantesimo(demo, c, cella, visto, rng, fine);
     const bers = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato === 'attivo');
     if (bers && bers.lato !== c.lato && !visto(bers)) {
       demo.selezione = null;
@@ -300,6 +333,20 @@
     const rng = opts.rng || Math.random;
     demo.selezione = null;
     if (demo.scontro.finito) return { demo, messaggio: 'Lo scontro è finito.' };
+    if (tipo.startsWith('inc:')) {
+      const sp = D5I.INCANTESIMI[tipo.slice(4)];
+      if (!sp) return { demo, messaggio: ERRORI.incantesimo_sconosciuto };
+      if (MG.bersaglioDi(sp) === 'nessuno') {
+        demo.modo = null;
+        const r = CB.azione(demo.scontro, { tipo: 'incantesimo', id: sp.id }, { rng });
+        aggiungiLog(demo, r.eventi);
+        demo.messaggio = r.ok ? '' : ERRORI[r.errore] || 'Non si può.';
+        return { demo, messaggio: demo.messaggio };
+      }
+      demo.modo = demo.modo === tipo ? null : tipo;
+      demo.messaggio = demo.modo ? `${sp.nome}: tocca il bersaglio.` : '';
+      return { demo, messaggio: demo.messaggio };
+    }
     if (MODI[tipo]) {
       demo.modo = demo.modo === tipo ? null : tipo;
       demo.messaggio = demo.modo ? `${MODI[tipo].nome}: tocca il nemico accanto a te.` : '';
@@ -326,6 +373,10 @@
       { k: 'nascondi', n: 'Nascondi', ok: az },
       { k: 'prepara', n: 'Prepara', ok: az }
     ];
+    for (const e of MG.elenco(s, c)) {
+      if (e.motivo === 'presto') continue;
+      out.push({ k: 'inc:' + e.id, n: e.livello > 0 ? `${e.nome} ${e.livello}°` : e.nome, ok: e.ok, incantesimo: true });
+    }
     if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
     if (CO.ha(c, 'afferrato')) out.unshift({ k: 'liberati', n: 'Liberati', ok: az });
     return out;
@@ -358,6 +409,10 @@
       const nemici = tutte.filter((c) => c.lato !== 'pg' && c.stato === 'attivo' && visto(c));
       if (sel && sel.tipo !== 'muovi') {
         celleAttacco = [{ x: sel.x, y: sel.y }];
+      } else if (demo.modo && demo.modo.startsWith('inc:')) {
+        const sp = D5I.INCANTESIMI[demo.modo.slice(4)];
+        const alleati = tutte.filter((o) => o.lato === 'pg' && o.stato !== 'morto');
+        celleAttacco = (MG.bersaglioDi(sp) === 'alleato' ? alleati : nemici).filter((o) => G.distanza(o, att) <= Math.max(1, sp.gittata)).map((o) => ({ x: o.x, y: o.y }));
       } else if (demo.modo) {
         celleAttacco = nemici.filter((c) => G.distanza(c, att) <= 1).map((c) => ({ x: c.x, y: c.y }));
       } else if (puoAttaccare) {

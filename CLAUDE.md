@@ -5,7 +5,7 @@ Gioco di ruolo dark fantasy cooperativo, web app (HTML/JS statico) per telefono 
 Prima di agire leggi `docs/superpowers/handoff-claude-code.md`: ha lo stato, le decisioni di Pietro e i prossimi passi in ordine.
 
 ## Comandi
-- Test: `node --test test/*.test.js` (236 test, devono passare). Con `node --test test/` non funziona su Node 22.
+- Test: `node --test test/*.test.js` (255 test, devono passare). Con `node --test test/` non funziona su Node 22.
 - Controllo sintassi: `node --check js/*.js js/content/*.js js/dnd5e/*.js`
 - Vault (Obsidian): `docs/il-baratro-vault`; coerenza: `python3 verifica.py` nella cartella del vault, deve dare 0 problemi. Importazione nel gioco: `scripts/vault-import.js`.
 - Demo: `?locale&demo=combat&strato=N` e `?locale&demo=citta` (serve un server statico, es. `python -m http.server`).

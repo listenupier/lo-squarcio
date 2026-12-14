@@ -5,6 +5,7 @@
   const isNode = typeof module !== 'undefined';
   const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
+  const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
 
   const METRI_QUADRETTO = 1.5;
   const EXTRA_ATTACCO_2 = ['barbaro', 'ranger', 'paladino', 'monaco'];
@@ -78,6 +79,9 @@
       competenze: [...(pg.competenze || [])],
       ...(pg.tsCompetenti ? { tsCompetenti: [...pg.tsCompetenti] } : {}),
       attacchi,
+      incantesimi: [...(pg.incantesimi || [])],
+      slotMax: MG.slotsMassimi(pg.classe, pg.livello || 1),
+      slot: pg.slot ? { ...pg.slot } : MG.slotsMassimi(pg.classe, pg.livello || 1),
       scurovisione: quadrettiDaMetri(pg.scurovisione),
       ...(pg.san === 0 ? { stato: 'perduto' } : {}),
       san: Number.isFinite(pg.san) ? pg.san : Math.min(100, ((pg.stats && pg.stats.SAG) || 10) * 5),

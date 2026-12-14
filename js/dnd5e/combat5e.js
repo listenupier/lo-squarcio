@@ -8,6 +8,7 @@
   const DN = isNode ? require('./danno5e.js') : root.SQ_DANNO5E;
   const CR = isNode ? require('./creatura5e.js') : root.SQ_CREATURA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+  const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
 
   const lista = (s) => Object.values(s.creature);
   const ok = (eventi = []) => ({ ok: true, eventi });
@@ -94,6 +95,12 @@
     const d = DN.applicaDanno(bers, r.danni, r.tipoDanno, { crit: r.crit });
     emetti(s, eventi, { ...base, inflitti: d.inflitti,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un critico' : ''}: ${d.inflitti} danni.` });
+    dopoDanno(s, bers, d, eventi, rng);
+    return r;
+  }
+
+  // Dopo un danno: morte, caduta, concentrazione, prese
+  function dopoDanno(s, bers, d, eventi, rng) {
     if (d.stato === 'morto') {
       emetti(s, eventi, { tipo: 'morte', id: bers.id, testo: `${bers.nome} ${bers.lato === 'pg' ? 'muore' : 'cade e non si rialza'}.` });
     } else if (d.stato === 'privo_di_sensi' && bers.hp === 0) {
@@ -101,11 +108,19 @@
     }
     if (bers.concentrazione && d.inflitti > 0) {
       const cc = CO.controllaConcentrazione(bers, d.inflitti, { rng });
+      if (!cc.mantenuta) MG.rompiConcentrazione(s, bers);
       emetti(s, eventi, { tipo: 'concentrazione', id: bers.id, mantenuta: cc.mantenuta,
         testo: cc.mantenuta ? `${bers.nome} resta concentrato.` : `${bers.nome} perde la concentrazione.` });
     }
     verificaPrese(s, eventi);
-    return r;
+  }
+
+  // Danno senza tiro per colpire (incantesimi): stesso seguito di un colpo
+  function infliggi(s, att, bers, quantita, tipo, eventi, rng, testo) {
+    const d = DN.applicaDanno(bers, quantita, tipo, {});
+    emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? ` (${d.inflitti} dopo le difese)` : ''}.` });
+    dopoDanno(s, bers, d, eventi, rng);
+    return d;
   }
 
   function trascinati(s, c) {
@@ -368,6 +383,7 @@
     const uscente = attivo(s);
     if (uscente) {
       CO.scadenze(lista(s), 'fine', uscente.id);
+      for (const id of MG.ritiraSalvezze(uscente, rng)) emetti(s, eventi, { tipo: 'condizione_finita', id: uscente.id, testo: `${uscente.nome} si scrolla di dosso: ${id.replace(/_/g, ' ')}.` });
       for (const f of CO.tickTurni(uscente)) {
         if (f === 'follia') emetti(s, eventi, { tipo: 'rinsavisce', id: uscente.id, testo: `${uscente.nome} torna in sé.` });
       }
@@ -412,6 +428,7 @@
   // Dopo ogni mossa riuscita: gancio dell'orrore (Sanità), se collegato
   function azione(s, mossa, opts = {}) {
     const r = eseguiAzione(s, mossa, opts);
+    MG.ripulisci(s);
     if (r.ok && !s.finito && typeof s.orrore === 'function') {
       s.orrore(s, r.eventi, opts.rng || Math.random);
       controllaFine(s, r.eventi);
@@ -433,6 +450,8 @@
         return muovi(s, c, mossa.a || {}, eventi, rng);
       case 'attacca':
         return attacca(s, c, mossa, eventi, rng);
+      case 'incantesimo':
+        return MG.lancia(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'afferra':
       case 'spingi':
         return manovra(s, c, mossa, eventi, rng);
@@ -524,7 +543,7 @@
     return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
   }
 
-  const SQ_COMBAT5E = { creaScontro, attivo, azione, chiudi, vistoDa, cdManovra, passiDisponibili, controllaFine };
+  const SQ_COMBAT5E = { infliggi, creaScontro, attivo, azione, chiudi, vistoDa, cdManovra, passiDisponibili, controllaFine };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;

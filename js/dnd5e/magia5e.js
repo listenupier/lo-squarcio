@@ -1,0 +1,285 @@
+/* Baratro D&D 5e — Magia nello scontro: slot incantesimo (numeri 5e), trucchetti, attacchi, tiri salvezza,
+   aree, cure, condizioni con concentrazione. Nessun DOM. Gli effetti non ancora scritti (buff a gruppo, reazioni,
+   utilità) risultano non lanciabili invece di fallire in silenzio. */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
+  const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
+  const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
+  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+
+  const STAT_INC = { mago: 'INT', stregone: 'CAR', bardo: 'CAR', warlock: 'CAR', paladino: 'CAR', chierico: 'SAG', druido: 'SAG', ranger: 'SAG' };
+  // Slot per livello d'incantatore pieno (indice = livello - 1; valori = slot di livello 1, 2, 3...)
+  const PIENO = [[2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
+    [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1],
+    [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]];
+  const lvlSlotPatto = (l) => (l >= 9 ? 5 : Math.ceil(l / 2));
+  const nSlotPatto = (l) => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 2 ? 2 : 1);
+
+  const aOggetto = (arr) => { const o = {}; arr.forEach((n, i) => { if (n > 0) o[i + 1] = n; }); return o; };
+
+  function slotsMassimi(classe, livello) {
+    const l = Math.max(1, Math.min(20, Math.floor(livello) || 1));
+    const tipo = D5.CLASSI[classe] && D5.CLASSI[classe].incantatore;
+    if (tipo === 'pieno') return aOggetto(PIENO[l - 1]);
+    if (tipo === 'mezzo') return l < 2 ? {} : aOggetto(PIENO[Math.ceil(l / 2) - 1]);
+    if (tipo === 'patto') return { [lvlSlotPatto(l)]: nSlotPatto(l) };
+    return {};
+  }
+
+  const statInc = (c) => STAT_INC[c.classe] || 'INT';
+  const modInc = (c) => R5.mod((c.stats && c.stats[statInc(c)]) || 10);
+  const pbDi = (c) => R5.pb(c.livello || 1);
+  const cdIncantesimi = (c) => 8 + pbDi(c) + modInc(c);
+  const bonusAttacco = (c) => pbDi(c) + modInc(c);
+
+  const MODO_BERSAGLIO = {
+    // chi serve toccare: 'nemico', 'alleato', 'cella' (area), 'nessuno' (su di sé / tutti)
+    attacco: 'nemico', automatico: 'nemico', cura: 'alleato', buff: 'alleato'
+  };
+
+  function lanciabile(sp) {
+    if (!sp) return false;
+    if (sp.tempo !== 'azione' && sp.tempo !== 'bonus') return false;
+    if (['attacco', 'automatico', 'ts'].includes(sp.tipo)) return true;
+    if (sp.tipo === 'cura') return sp.id !== 'rinascita';
+    if (sp.tipo === 'buff') return Boolean(sp.pfTemp || sp.condizione);
+    return false;
+  }
+
+  function bersaglioDi(sp) {
+    if (sp.tipo === 'ts') return sp.area && ['cono', 'cubo', 'aura'].includes(sp.area) ? (sp.area === 'aura' ? 'nessuno' : 'cella') : sp.area ? 'cella' : 'nemico';
+    if (sp.tipo === 'cura' && sp.tutti) return 'nessuno';
+    if (sp.tipo === 'buff' && sp.gittata === 0) return 'nessuno';
+    return MODO_BERSAGLIO[sp.tipo] || 'nessuno';
+  }
+
+  function slotLibero(c, livelloMin, scelto) {
+    if (!livelloMin) return 0;
+    const s = c.slot || {};
+    if (scelto && scelto >= livelloMin && s[scelto] > 0) return scelto;
+    for (let l = livelloMin; l <= 9; l++) if (s[l] > 0) return l;
+    return null;
+  }
+
+  // Elenco per l'interfaccia: ogni incantesimo conosciuto, con motivo se ora non si può lanciare
+  function elenco(s, c) {
+    const out = [];
+    for (const id of c.incantesimi || []) {
+      const sp = D5.INCANTESIMI[id];
+      if (!sp) continue;
+      let motivo = null;
+      if (!lanciabile(sp)) motivo = 'presto';
+      else if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) motivo = 'azione';
+      else if (slotLibero(c, sp.livello) === null) motivo = 'slot';
+      out.push({ id, nome: sp.nome, livello: sp.livello, ok: !motivo, motivo, bersaglio: bersaglioDi(sp), tipo: sp.tipo, concentrazione: sp.concentrazione });
+    }
+    return out;
+  }
+
+  const scalaCantrip = (c) => { const l = c.livello || 1; return 1 + (l >= 5) + (l >= 11) + (l >= 17); };
+
+  function dadiDanno(c, sp) {
+    let [n, d, b] = [sp.danno[0], sp.danno[1], sp.bonus || 0];
+    if (sp.scalaCantrip) n *= scalaCantrip(c);
+    if (sp.aggMod) b += modInc(c);
+    return [n, d, b];
+  }
+
+  function creatureInArea(s, c, sp, cella) {
+    const tutte = Object.values(s.creature).filter((o) => o.stato !== 'morto');
+    const dist = (o) => Math.hypot(o.x - cella.x, o.y - cella.y);
+    if (sp.area === 'sfera') return tutte.filter((o) => dist(o) <= 4);
+    if (sp.area === 'muro') return tutte.filter((o) => dist(o) <= 1.5);
+    if (sp.area === 'aura') return tutte.filter((o) => o.id !== c.id && G.distanza(o, c) <= 3);
+    if (sp.area === 'cono' || sp.area === 'cubo') {
+      const vx = cella.x - c.x, vy = cella.y - c.y;
+      const lv = Math.hypot(vx, vy) || 1;
+      return tutte.filter((o) => {
+        if (o.id === c.id || G.distanza(o, c) > 3) return false;
+        const ox = o.x - c.x, oy = o.y - c.y;
+        const cos = (ox * vx + oy * vy) / ((Math.hypot(ox, oy) || 1) * lv);
+        return cos >= (sp.area === 'cono' ? 0.7 : 0.35);
+      });
+    }
+    return [];
+  }
+
+  function coperto(s, c, t) {
+    return G.copertura(s.mappa, Object.values(s.creature), c, t).livello === 3;
+  }
+
+  function rompiConcentrazione(s, c) {
+    if (!c) return;
+    for (const o of Object.values(s.creature)) {
+      o.condizioni = (o.condizioni || []).filter((x) => !(x && x.fonte === c.id && x.dati && x.dati.conc));
+    }
+    c.concentrazione = null;
+  }
+
+  // Condizioni a concentrazione il cui lanciatore non si concentra più (incapacitato, SAN 0, morto): spariscono
+  function ripulisci(s) {
+    const tutte = Object.values(s.creature);
+    for (const o of tutte) {
+      if (!o.condizioni || !o.condizioni.length) continue;
+      o.condizioni = o.condizioni.filter((x) => {
+        if (!(x && x.dati && x.dati.conc)) return true;
+        const f = s.creature[x.fonte];
+        return Boolean(f && f.concentrazione && f.stato === 'attivo');
+      });
+    }
+    for (const c of tutte) {
+      if (!c.concentrazione) continue;
+      const vive = tutte.some((o) => (o.condizioni || []).some((x) => x && x.fonte === c.id && x.dati && x.dati.conc));
+      if (!vive && c.concentrazione.spell && !c.concentrazione.nessunaCondizione) {
+        const sp = D5.INCANTESIMI[c.concentrazione.spell];
+        if (sp && (sp.condizione || sp.pfTemp)) c.concentrazione = null;
+      }
+    }
+  }
+
+  // Anteprima per l'interfaccia: chi verrà colpito, CD o probabilità, danno medio
+  function anteprima(s, c, id, cella) {
+    const sp = D5.INCANTESIMI[id];
+    if (!sp) return null;
+    const mod = bersaglioDi(sp);
+    const bers = Object.values(s.creature).find((o) => o.x === cella.x && o.y === cella.y && o.stato !== 'morto');
+    let bersagli = [];
+    if (mod === 'cella') bersagli = creatureInArea(s, c, sp, cella);
+    else if (mod === 'nessuno') bersagli = sp.tipo === 'ts' ? creatureInArea(s, c, sp, c) : [c];
+    else if (bers) bersagli = [bers];
+    const dm = sp.danno ? (() => { const [n, d, b] = dadiDanno(c, sp); return Math.round(n * (d + 1) / 2 + b); })() : null;
+    return { sp, bersagli, cd: sp.tipo === 'ts' ? cdIncantesimi(c) : null, dannoMedio: dm,
+      attacco: sp.tipo === 'attacco' ? bonusAttacco(c) : null };
+  }
+
+  function lancia(s, c, mossa, eventi, rng, H) {
+    const { emetti, colpisci, infliggi, controllaFine, ok, ko } = H;
+    const sp = D5.INCANTESIMI[mossa.id];
+    if (!sp || !(c.incantesimi || []).includes(sp.id)) return ko('incantesimo_sconosciuto');
+    if (!lanciabile(sp)) return ko('incantesimo_non_disponibile');
+    if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) return ko(sp.tempo === 'bonus' ? 'nessuna_azione_bonus' : 'nessuna_azione');
+    const liv = slotLibero(c, sp.livello, mossa.livelloSlot);
+    if (liv === null) return ko('niente_slot');
+
+    const mod = bersaglioDi(sp);
+    const tutte = Object.values(s.creature);
+    let principale = null;
+    let cella = null;
+    if (mod === 'nemico' || mod === 'alleato') {
+      principale = s.creature[mossa.bersaglio];
+      if (!principale || principale.stato === 'morto') return ko('bersaglio_non_valido');
+      if (mod === 'nemico' && (principale.lato === c.lato || principale.stato !== 'attivo')) return ko('bersaglio_non_valido');
+      if (mod === 'alleato' && principale.lato !== c.lato) return ko('bersaglio_non_valido');
+      if (G.distanza(c, principale) > Math.max(1, sp.gittata)) return ko('fuori_gittata');
+      if (principale.id !== c.id && sp.id !== 'fiamma_sacra' && coperto(s, c, principale)) return ko('copertura_totale');
+    } else if (mod === 'cella') {
+      cella = { x: mossa.x, y: mossa.y };
+      if (!Number.isFinite(cella.x) || !Number.isFinite(cella.y)) return ko('bersaglio_non_valido');
+      const gc = ['cono', 'cubo'].includes(sp.area) ? 99 : sp.gittata;
+      if (G.distanza(c, cella) > gc) return ko('fuori_gittata');
+    }
+
+    // si paga solo dopo i controlli
+    if (sp.tempo === 'bonus') s.turno.bonus = false;
+    else { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
+    if (sp.livello > 0) c.slot[liv] -= 1;
+    if (sp.concentrazione) rompiConcentrazione(s, c);
+    emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id,
+      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` (slot di ${liv}°)` : ''}.` });
+
+    if (sp.tipo === 'attacco') {
+      const raggi = sp.scalaRaggi ? scalaCantrip(c) : (sp.raggi || 1);
+      const att = {
+        id: sp.id, nome: sp.nome, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c),
+        danno: dadiDanno(c, sp), tipoDanno: sp.dannoTipo, portata: Math.max(1, sp.gittata), gittata: [sp.gittata, sp.gittata]
+      };
+      for (let i = 0; i < raggi && principale.stato !== 'morto'; i++) colpisci(s, c, principale, att, eventi, rng, 'incantesimo');
+    } else if (sp.tipo === 'automatico') {
+      const [n, d, b] = dadiDanno(c, sp);
+      const q = R5.tiraDadi([n, d, b], { rng }).tot;
+      infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza tiro: ${q} danni`);
+    } else if (sp.tipo === 'ts') {
+      const bersagli = mod === 'nemico' ? [principale] : creatureInArea(s, c, sp, mod === 'nessuno' ? c : cella)
+        .filter((o) => o.stato === 'attivo' && (sp.id === 'fiamma_sacra' || !coperto(s, c, o) || o.id === c.id));
+      const cd = cdIncantesimi(c);
+      const tiro = sp.danno ? R5.tiraDadi(dadiDanno(c, sp), { rng }).tot : 0;
+      if (!bersagli.length) emetti(s, eventi, { tipo: 'incantesimo', id: c.id, testo: 'Nessuno è stato colpito.' });
+      for (const t of bersagli) {
+        const r = CO.tiroSalvezza(t, sp.ts, cd, { rng });
+        emetti(s, eventi, { tipo: 'salvezza', id: t.id, ok: r.ok, tot: r.tot, cd,
+          testo: `${t.nome}: TS ${sp.ts} ${r.tot} contro CD ${cd}, ${r.ok ? 'resiste' : 'fallisce'}.` });
+        if (sp.danno) {
+          const q = r.ok ? (sp.livello === 0 ? 0 : Math.floor(tiro / 2)) : tiro;
+          if (q > 0) infliggi(s, c, t, q, sp.dannoTipo, eventi, rng, `${sp.nome} ferisce ${t.nome}: ${q} danni`);
+        }
+        if (sp.condizione && !r.ok && t.stato === 'attivo') {
+          CO.aggiungi(t, sp.condizione, { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione), rs: { stat: sp.ts, cd } } });
+          emetti(s, eventi, { tipo: 'condizione', id: t.id, testo: `${t.nome} è ${sp.condizione.replace(/_/g, ' ')}.` });
+        }
+      }
+    } else if (sp.tipo === 'cura') {
+      const bers = sp.tutti
+        ? tutte.filter((o) => o.lato === c.lato && o.stato !== 'morto' && G.distanza(o, c) <= sp.gittata).slice(0, 6)
+        : [principale];
+      const tiro = sp.cura ? R5.tiraDadi([sp.cura[0], sp.cura[1], sp.aggMod ? modInc(c) : 0], { rng }).tot : 0;
+      for (const t of bers) {
+        if (sp.cura) {
+          const q = Math.max(1, tiro);
+          const eraGiu = t.hp === 0;
+          t.hp = Math.min(t.hpMax, t.hp + q);
+          if (eraGiu && t.hp > 0) {
+            t.stato = 'attivo';
+            t.morte = { successi: 0, fallimenti: 0 };
+            CO.aggiungi(t, 'prono');
+          }
+          emetti(s, eventi, { tipo: 'cura', id: t.id, testo: `${t.nome} recupera ${q} PF${eraGiu ? ' e si rialza a fatica' : ''}.` });
+        }
+        if (sp.id === 'stabilizzare' && t.hp === 0 && t.stato === 'privo_di_sensi') {
+          t.stato = 'stabilizzato';
+          emetti(s, eventi, { tipo: 'stabile', id: t.id, testo: `${t.nome} è stabile.` });
+        }
+        for (const cond of sp.rimuoveCond || []) CO.togli(t, cond);
+        if (sp.sospendeFollia || sp.curaFollia) {
+          CO.togli(t, 'follia');
+          if (sp.curaFollia) t.follieIndefinite = [];
+          emetti(s, eventi, { tipo: 'rinsavisce', id: t.id, testo: `${t.nome} torna lucido.` });
+        }
+      }
+    } else if (sp.tipo === 'buff') {
+      const t = principale || c;
+      if (sp.pfTemp) {
+        t.hpTemp = Math.max(t.hpTemp || 0, sp.pfTemp);
+        emetti(s, eventi, { tipo: 'buff', id: t.id, testo: `${t.nome} guadagna ${sp.pfTemp} PF temporanei.` });
+      }
+      if (sp.condizione) {
+        CO.aggiungi(t, sp.condizione, { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione) } });
+        emetti(s, eventi, { tipo: 'buff', id: t.id, testo: `${t.nome} diventa ${sp.condizione.replace(/_/g, ' ')}.` });
+      }
+    }
+
+    if (sp.concentrazione && c.stato === 'attivo') CO.iniziaConcentrazione(c, { spell: sp.id });
+    controllaFine(s, eventi);
+    return ok(eventi);
+  }
+
+  // A fine turno chi porta una condizione da incantesimo può ritirare il salvataggio
+  function ritiraSalvezze(c, rng) {
+    const via = [];
+    for (const x of c.condizioni || []) {
+      if (!x || !x.dati || !x.dati.rs) continue;
+      const r = CO.tiroSalvezza(c, x.dati.rs.stat, x.dati.rs.cd, { rng });
+      if (r.ok) via.push(x);
+    }
+    if (via.length) c.condizioni = c.condizioni.filter((x) => !via.includes(x));
+    return via.map((x) => x.id);
+  }
+
+  const SQ_MAGIA5E = { slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
+    ritiraSalvezze, ripulisci, lanciabile, bersaglioDi, creatureInArea, slotLibero };
+
+  if (isNode) module.exports = SQ_MAGIA5E;
+  else root.SQ_MAGIA5E = SQ_MAGIA5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

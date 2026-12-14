@@ -102,6 +102,7 @@
     pg.san = pg.sanMax;
     pg.follieIndefinite = [];
     pg.stigmi = [];
+    pg.background = (D5.BACKGROUND || []).some((b) => b.id === opts.background) ? opts.background : null;
     return pg;
   }
 
@@ -122,7 +123,8 @@
       scudo: arch.scudo,
       incantesimi: arch.incantesimi,
       semePaura: arch.semePaura,
-      equip: arch.equip
+      equip: arch.equip,
+      background: opts.background
     });
   }
 

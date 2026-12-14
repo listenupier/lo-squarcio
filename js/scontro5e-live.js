@@ -205,6 +205,7 @@
       const p = S.pgs[c.id];
       if (!p) continue;
       p.hp = Math.max(0, Math.min(p.hpMax, c.hp));
+      if (c.slot) p.slot = { ...c.slot };
       if (Number.isFinite(c.san)) p.san = c.san;
       if (Array.isArray(c.follieIndefinite)) p.follieIndefinite = [...c.follieIndefinite];
       p.condizioni = [];

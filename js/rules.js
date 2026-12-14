@@ -5,6 +5,8 @@ const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,EVENTI,TRAPPOLE,MISSIONI,FAMA,RAZZA_ALI
 const SQ={D,rng:Math.random};
 /* scontro tattico 5e: moduli caricati più tardi nel browser, quindi si cercano al momento dell'uso */
 const L5=()=>typeof module!=='undefined'?require('./scontro5e-live.js'):root.SQ_LIVE5E;
+const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_DND5E;
+const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
 /* SRD 5.1 (CC-BY-4.0): vantaggio/svantaggio. Non si sommano: contano solo come +1, -1 o 0. */
@@ -68,6 +70,9 @@ function pulisciPg(pg,dev){
   p.follieIndefinite=Array.isArray(pg.follieIndefinite)?pg.follieIndefinite.map(String).slice(0,10):[];
   p.stigmi=Array.isArray(pg.stigmi)?pg.stigmi.map(String).slice(0,10):[];
   p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
+  if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotsMassimi(p.classe,p.livello||1);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
+  if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
+  ecoDaSan(p);
   if(Array.isArray(pg.tsCompetenti))p.tsCompetenti=pg.tsCompetenti.map(String).slice(0,6);
   if(Number.isFinite(+pg.velBase))p.velBase=clamp(+pg.velBase,0,30);
   if(Number.isFinite(+pg.scurovisione))p.scurovisione=clamp(+pg.scurovisione,0,120);
@@ -110,8 +115,19 @@ SQ.disponibile=(S,m)=>!S.fatte[m.id]&&m.req.every(r=>S.fatte[r]);
 SQ.prezzo=(i,mercante,p)=>Math.ceil((OGGETTI[i]?.prezzo||0)*(mercante?1.25:1)*(1-(p?SQ.bonus(p,'sconto'):0)));
 SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&!OGGETTI[i].unico&&OGGETTI[i].rar<=Math.min(3,SQ.fama(S.fama)+((S.sede||{}).armeria||0)));
 
+/* PG 5e: una sola Eco. Il contatore vero è la Sanità (SAN 0-sanMax); 1 punto Eco = 5 SAN. p.eco resta come valore derivato per barre e scheda. */
+const is5ePg=p=>!!(p&&p.v5e&&p.stats);
+function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==null?m:p.san)/m),0,9);return p.eco}
+/* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
+SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
+SQ.ecoPt=p=>is5ePg(p)?Math.max(0,Math.round(((p.sanMax||50)-(p.san==null?p.sanMax||50:p.san))/5)):Math.max(0,(p.eco||0)-(p.cicatrice||0));
 function eco(S,p,n){
  if(!p||p.stato==='morto')return;
+ if(is5ePg(p)){
+  const m=p.sanMax||50;p.san=clamp((p.san==null?m:p.san)-n*5,0,m);
+  if(p.san<=0&&p.stato!=='recuperato'){p.san=Math.max(5,Math.round(m*0.1));p.stato='recuperato';p.hp=Math.max(1,p.hp||0);log(S,'La mente si spezza. Viene riportato in superficie, svuotato, con poca Eco da cui ripartire.','fail',p.nome);togliDaOrdine(S,p.id)}
+  ecoDaSan(p);return;
+ }
  p.eco=clamp((p.eco||0)+n,p.cicatrice||0,10);
  if(p.eco>=10){
   p.stato='morto';p.hp=0;S.membri=S.membri.filter(x=>x!==p.id);
@@ -131,7 +147,7 @@ function cura(p,n){if(p.stato==='ok'||p.stato==='terra'){p.hp=clamp(p.hp+n,0,SQ.
 function daiXp(S,p,n){if(!p||p.stato==='morto')return;
  if(p.v5e){const l=p.livello||1;p.xp=(p.xp||0)+Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));
   const l2=Math.min(20,R5x().livelloDaXp(p.xp));
-  if(l2>l){p.livello=l2;p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;p.scelteInSospeso=(p.scelteInSospeso||0)+(l2-l);log(S,`sale al livello ${l2}! Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'scelta':'scelte'} da fare.`,'crit',p.nome)}
+  if(l2>l){p.livello=l2;p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=(p.scelteInSospeso||0)+(l2-l);log(S,`sale al livello ${l2}! Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'scelta':'scelte'} da fare.`,'crit',p.nome)}
   return}
  const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
@@ -455,15 +471,15 @@ SQ.applica=(S,a,ctx)=>{
  case 'potenzia':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'La fucina è ad Aldrenn';const slot=a.slot==='armatura'?'armatura':'arma',id=p[slot];if(!id)return 'Niente da potenziare';const o=OGGETTI[id],base=o.base||id,liv=o.liv||0;
   if(liv>=3)return 'Già al massimo (+3)';if(((S.sede||{}).fucina||0)<liv+1)return `Serve la fucina di livello ${liv+1}`;const c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;if(p.lumite<c)return `Servono ${c} lumite`;p.lumite-=c;p[slot]=base+'+'+(liv+1);log(S,`fa potenziare ${OGGETTI[base].n} alla fucina: ora +${liv+1} (${c} lumite).`,'',p.nome);return}
  case 'resuscita':{if(S.fase!=='citta')return 'Il tempio è ad Aldrenn';const t=S.pgs[a.pid];if(!t||t.stato!=='caduto')return 'Nessuno da riportare indietro';const c=40*SQ.lvl(t);if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;t.stato='ok';t.hp=Math.ceil(SQ.hpMax(t)/2);t.tm=null;t.stabile=false;t.cicatrice=Math.min(9,(t.cicatrice||0)+1);t.eco=Math.max(t.eco,t.cicatrice);log(S,`viene riportato indietro al tempio, chiamato per nome cento volte. Torna con una cicatrice (${c} lumite dalla cassa).`,'crit',t.nome);return}
- case 'tempio':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';const pt=Math.max(0,p.eco-(p.cicatrice||0)),inf=(S.sede||{}).infermeria||0,c=Math.round(pt*8*[1,.7,.4,0][inf]);if(p.lumite<c)return `Servono ${c} lumite`;
-  p.lumite-=c;p.eco=p.cicatrice||0;p.hp=SQ.hpMax(p);if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.tm=null;p.stabile=false}log(S,`riposa al tempio: ferite curate${pt?`, −${pt} Eco (${c} lumite)`:''}.`,'',p.nome);return}
+ case 'tempio':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';const pt=SQ.ecoPt(p),inf=(S.sede||{}).infermeria||0,c=Math.round(pt*8*[1,.7,.4,0][inf]);if(p.lumite<c)return `Servono ${c} lumite`;
+  p.lumite-=c;if(is5ePg(p)){p.san=p.sanMax||50;ecoDaSan(p);SQ.slotRipristina(p,1)}else p.eco=p.cicatrice||0;p.hp=SQ.hpMax(p);if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.tm=null;p.stabile=false}log(S,`riposa al tempio: ferite curate${pt?`, −${pt} Eco (${c} lumite)`:''}.`,'',p.nome);return}
  case 'scelta':{const st=S.stanza;if(S.fase!=='stanza'||!st||st.risolta)return 'Niente da scegliere';const capo=SQ.capo(S);if(!M&&capo?.owner!==ctx.dev)return 'Decide il capo-cordata';
   if(st.tipo==='evento'){const ev=EVENTI.find(e=>e.id===st.evento),o=ev?.o[a.idx|0];if(!o)return 'Scelta non valida';
    let ok=true,tiro='';if(o.stat&&capo){const b=SQ.stat(capo,o.stat)+SQ.passiva(capo,'eventi')+(o.stat==='MEN'?SQ.eco(capo.eco)[1]:0),n=d(20);ok=n!==1&&(n===20||n+b>=o.cd);tiro=` d20 ${n}+${b}=${n+b} contro ${o.cd}:`;flash(S,{k:'dado',d:n,tot:n+b,esito:ok?'RIUSCITO':'FALLITO',ok,chi:capo.nome,az:o.n})}
    const eff=ok?o.ok:o.ko;const res=effetti(S,eff,capo);st.risolta=true;st.esito={scelta:o.n,ok,r:eff.r,res};
    log(S,`«${o.n}»${tiro} ${eff.r||''} ${res?'('+res+')':''}`,ok?'':'fail',capo?capo.nome:'');
    if(eff.mostro){st.risolta=false;iniziaCombattimento(S,pescaMostri(S,'mostro'),'evento')}else if(!attivi(S).length)sconfitta(S);return}
-  if(st.tipo==='riposo'){const tg=attivi(S).concat(nonMorti(S).filter(x=>x.stato==='terra'));if(a.idx===1)tg.forEach(x=>eco(S,x,-2));else tg.forEach(x=>{cura(x,Math.ceil(SQ.hpMax(x)*0.4))});st.risolta=true;log(S,a.idx===1?'La compagnia medita: −2 Eco a tutti.':'La compagnia riposa: +40% vita a tutti.','crit','');return}
+  if(st.tipo==='riposo'){const tg=attivi(S).concat(nonMorti(S).filter(x=>x.stato==='terra'));if(a.idx===1)tg.forEach(x=>eco(S,x,-2));else tg.forEach(x=>{cura(x,Math.ceil(SQ.hpMax(x)*0.4))});tg.forEach(x=>SQ.slotRipristina(x,0.5));st.risolta=true;log(S,a.idx===1?'La compagnia medita: −2 Eco a tutti.':'La compagnia riposa: +40% vita a tutti.','crit','');return}
   if(st.tipo==='missione'){const m=MISSIONI.find(x=>x.id===st.missione);if(!m||!capo)return 'Nessuna missione';const b=SQ.stat(capo,m.stat)+SQ.passiva(capo,'eventi')+(m.stat==='MEN'?SQ.eco(capo.eco)[1]:0),n=d(20),ok=n!==1&&(n===20||n+b>=m.cd);
    flash(S,{k:'dado',d:n,tot:n+b,esito:ok?'RIUSCITO':'FALLITO',ok,chi:capo.nome,az:m.n});
    if(ok){st.risolta=true;completaMissione(S,m,capo)}else{const dn=d(6);ferisci(S,capo,dn);eco(S,capo,1);log(S,`Prova della missione: d20 ${n}+${b}=${n+b} contro ${m.cd}. Fallita: −${dn} vita, +1 Eco. Potete riprovare.`,'fail',capo.nome);if(!attivi(S).length)sconfitta(S)}return}
@@ -514,7 +530,7 @@ SQ.applica=(S,a,ctx)=>{
 function fine5e(S){
  const st=S.combat5e;if(!st)return;
  const vinto=st.scontro.esito==='vittoria';
- L5().riportaNeiPg(S);
+ L5().riportaNeiPg(S);Object.values(S.pgs).forEach(p=>{if(is5ePg(p))ecoDaSan(p)});
  S.combat5e=null;
  if(vinto){S.combat={nemici:st.nemici.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{},origine:st.origine,xp5e:st.xp5e,ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
  else sconfitta(S);

@@ -143,3 +143,68 @@ test('durante lo scontro: niente nuovo mostro, lascia o unisci', () => {
   assert.equal(SQ.applica(S, { type: 'lascia', pid: 'p0' }, { dev: 'd0' }), 'Combattimento in corso');
   assert.equal(S.combat5e.scontro, sc);
 });
+
+test('Eco legacy sui PG 5e = Sanità (1 Eco = 5 SAN), niente morte da Eco', () => {
+  const S = gruppo(2);
+  const p = S.pgs.p0, m = p.sanMax;
+  SQ._.eco(S, p, 2);
+  assert.equal(p.san, m - 10);
+  assert.ok(p.eco >= 1);
+  SQ._.eco(S, p, -1);
+  assert.equal(p.san, m - 5);
+  SQ._.eco(S, p, 99);
+  assert.notEqual(p.stato, 'morto');
+  assert.equal(p.stato, 'recuperato');
+  assert.ok(p.san >= 5);
+  assert.equal(S.smarriti.length, 0);
+});
+
+test('tempio ripristina la Sanità dei PG 5e', () => {
+  const S = gruppo(2);
+  const p = S.pgs.p0;
+  SQ._.eco(S, p, 3);
+  S.fase = 'citta';
+  p.lumite = 500;
+  assert.equal(SQ.applica(S, { type: 'tempio', pid: 'p0' }, { dev: 'd0' }), null);
+  assert.equal(p.san, p.sanMax);
+  assert.equal(p.eco, 0);
+});
+
+test('background v2 sul PG: 6 valori, validati, salvati', () => {
+  const D5 = require('../js/dnd5e/data5e.js');
+  assert.equal(D5.BACKGROUND.length, 6);
+  const p = R5.creaDaArchetipo('muro', { id: 'x', owner: 'd', background: 'chirurgo' });
+  assert.equal(p.background, 'chirurgo');
+  assert.equal(R5.creaDaArchetipo('muro', { id: 'y', owner: 'd', background: 'boh' }).background, null);
+  const S = SQ.nuovaCampagna('T');
+  p.v5e = true; p.gilda = 'cavatore'; p.genere = 'm'; p.zaino = [];
+  SQ.applica(S, { type: 'unisci', pg: p }, { dev: 'd' });
+  assert.equal(S.pgs.x.background, 'chirurgo');
+});
+
+test('incantesimo dal gioco vero: slot consumati e riportati nel PG', () => {
+  const S = SQ.nuovaCampagna('T');
+  for (const [id, dev, arch] of [['mg', 'd0', 'scintilla'], ['lad', 'd1', 'ombra']]) {
+    const p = pg5(id, dev, arch);
+    SQ.applica(S, { type: 'unisci', pg: p }, { dev });
+  }
+  SQ.applica(S, { type: 'scendi', strato: 0 }, M);
+  SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
+  const st = S.combat5e;
+  const mg = st.scontro.creature.mg;
+  mg.slot = { 1: 2 };
+  // porta il turno al mago e un nemico accanto
+  st.scontro.idx = st.scontro.ordine.indexOf('mg');
+  st.scontro.turno = { movimento: 6, azione: true, bonus: true, attacchiRimasti: 1 };
+  st.turnoK = `${st.scontro.round}:${st.scontro.idx}`;
+  const nem = Object.values(st.scontro.creature).find((c) => c.lato !== 'pg');
+  nem.x = mg.x + 1; nem.y = mg.y;
+  const v = L5.vista(S, 'd0');
+  assert.ok(v.azioni.some((a) => a.k === 'inc:dardo_incantato' && a.ok));
+  assert.equal(L5.applica(S, { k: 'bottone', tipo: 'inc:dardo_incantato' }, { dev: 'd0' }), null);
+  assert.equal(L5.applica(S, { k: 'tocca', x: nem.x, y: nem.y }, { dev: 'd0' }), null);
+  assert.equal(L5.applica(S, { k: 'tocca', x: nem.x, y: nem.y }, { dev: 'd0' }), null);
+  assert.equal(mg.slot[1], 1);
+  L5.riportaNeiPg(S);
+  assert.equal(S.pgs.mg.slot[1], 1);
+});
