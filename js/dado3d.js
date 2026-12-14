@@ -16,7 +16,12 @@ const qFromTo=(a,b)=>{const d=dot(a,b);if(d>.9999)return [1,0,0,0];if(d<-.9999)r
 /* faccia n-1 (ordine fisso) → faccia che mostrerà il numero */
 const faccia=n=>(Math.max(1,Math.min(20,n|0))-1);
 const ease=t=>1-Math.pow(1-t,3);
+const ridotto=()=>Boolean(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* arresto: un piccolo salto con schiacciamento, poi fermo */
+const ASSESTA_MS=220;
+const assesto=()=>[{transform:'none'},{transform:'translateY(-7px) scale(1.03,.97)',offset:.35},{transform:'translateY(0px) scale(.98,1.02)',offset:.7},{transform:'none'}];
 const D3={
+ ASSESTA_MS,assesto,ridotto,
  html:n=>`<canvas class="d3" width="260" height="260" data-n="${n|0}" aria-label="d20: ${n|0}" role="img"></canvas>`,
  anima(cv,ms=1500){
   if(!cv||!cv.getContext)return;const n=+cv.dataset.n||1,ctx=cv.getContext('2d'),W=cv.width,R=W*.36;
@@ -37,11 +42,13 @@ const D3={
      ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle='#2a0d10';ctx.font=`800 ${Math.round(W*.14)}px "Grenze Gotisch",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})()),0,0);ctx.restore()}
    }
   };
+  if(ridotto()){draw(front);return} /* niente rotazione: la faccia del risultato, subito */
   const step=now=>{
    const t=Math.min(1,(now-t0)/ms),e=ease(t);
    const q=qMul(qAx(ax,(1-e)*turns*Math.PI*2),front);
    draw(q);
    if(t<1&&cv.isConnected)requestAnimationFrame(step);
+   else if(t>=1&&cv.animate)cv.animate(assesto(),{duration:ASSESTA_MS,easing:'cubic-bezier(.2,.8,.3,1)'});
   };
   requestAnimationFrame(step);
  }
@@ -52,7 +59,7 @@ let box=null,prova=null;
 const carica=()=>new Promise((ok,ko)=>{if(root['dice-box-threejs'])return ok();const sc=document.createElement('script');sc.src='lib/dice-box-threejs.umd.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
 D3.fisico=async n=>{
  try{
-  if(!root.WebGLRenderingContext)return false;
+  if(ridotto()||!root.WebGLRenderingContext)return false;
   if(!prova)prova=(async()=>{await carica();const M=root['dice-box-threejs'],DB=M.default||M.DiceBox||M;
    let h=document.getElementById('dadi3d');if(!h){h=document.createElement('div');h.id='dadi3d';document.body.appendChild(h)}
    const b=new DB('#dadi3d',{theme_colorset:'white',theme_material:'plastic',shadows:true,sounds:false,theme_surface:'green-felt',light_intensity:.8,strength:1.2});await b.initialize();box=b;return true})();
