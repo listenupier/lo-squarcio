@@ -57,6 +57,14 @@
   function emetti(s, eventi, ev) {
     eventi.push(ev);
     if (ev.testo) s.log.push(ev.testo);
+    // merito per il bottino: danno inflitto ai nemici da ciascun personaggio
+    if (ev.da && ev.inflitti > 0 && s.creature) {
+      const da = s.creature[ev.da], a = s.creature[ev.a];
+      if (da && a && da.lato === 'pg' && a.lato !== 'pg') {
+        if (!s.merito) s.merito = {};
+        s.merito[ev.da] = (s.merito[ev.da] || 0) + ev.inflitti;
+      }
+    }
   }
 
   function controllaFine(s, eventi) {

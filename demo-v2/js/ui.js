@@ -167,8 +167,10 @@ function tocca5e(cell){if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca
 function entraBox(){
  const s=S(),liberi=Object.values(APP.miei).filter(p=>!s.membri.includes(p.id)&&p.stato!=='morto');
  if(mio())return '';
- if(!liberi.length)return `<div class="mat"><div class="tit">Siediti al tavolo</div><div class="carta"><p class="sm" style="margin:0 0 8px">Prima crea il tuo ${PGN}.</p><button class="bt full" data-u="tab:scheda">Crea il personaggio</button></div></div>`;
- return `<div class="mat"><div class="tit">Scegli chi porti al tavolo</div><div class="pick">${liberi.map(p=>`<button class="carta" data-u="unisci:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">liv ${lv(p)}</span></button>`).join('')}</div></div>`;
+ const ripresi=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto'&&x.owner!==DEV);
+ const blocco=ripresi.length?`<div class="mat"><div class="tit">Partita ripresa: chi sei?</div><p class="xs" style="color:#4a3f30;margin:0 0 6px">Tocca il personaggio che giocavi. Se è già di un altro telefono in questa sessione, lascialo a lui.</p><div class="pick">${ripresi.map(p=>`<button class="carta" data-u="riprendi:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">liv ${lv(p)} · PF ${p.hp}</span></button>`).join('')}</div></div>`:'';
+ if(!liberi.length)return blocco+`<div class="mat"><div class="tit">Siediti al tavolo</div><div class="carta"><p class="sm" style="margin:0 0 8px">Prima crea il tuo ${PGN}.</p><button class="bt full" data-u="tab:scheda">Crea il personaggio</button></div></div>`;
+ return blocco+`<div class="mat"><div class="tit">Scegli chi porti al tavolo</div><div class="pick">${liberi.map(p=>`<button class="carta" data-u="unisci:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">liv ${lv(p)}</span></button>`).join('')}</div></div>`;
 }
 
 /* ---------- città ---------- */
@@ -177,7 +179,7 @@ function vCitta(){
  if(!cap)return vEpilogo();
  const campo=cap.sosta==='campo',prima=C.cap(s,c.cap-1),stratoCampo=campo&&prima?prima.strato:cap.strato,nomeCampo=(STRATI[stratoCampo]||{}).n||'';
  let h=`<div class="hero">${vignetta(VS[stratoCampo],stratoCampo)}<div class="tx"><p>${campo?'Accampamento'+(nomeCampo?' · '+esc(nomeCampo):'')+' · prossimo: capitolo':'Capitolo'} ${c.cap+1} di ${C.CAP.length}</p><h1>${esc(cap.titolo)}</h1></div></div>`;
- if(campo)h+=`<div class="carta" style="margin-bottom:12px"><b>L'accampamento</b><p class="sm" style="margin:4px 0 0">Il capitolo è chiuso, ma non si risale: la superficie è troppo lontana. Avete acceso un fuoco al bordo di ${esc(nomeCampo||'questo strato')}. Qui ci si cura e si calma la mente, si compra dal mercante che segue le compagnie e si decide come proseguire. Quando ognuno posa il gettone, la discesa riprende. Ad Aldrenn si torna solo alla fine di ogni atto.</p></div>`;
+ if(campo)h+=`<div class="carta" style="margin-bottom:12px"><b>L'accampamento</b><p class="sm" style="margin:4px 0 0">Il capitolo è chiuso, ma non si risale: ${stratoCampo===0?'i Ceneri del Concilio sorvegliano le uscite delle cantine, e chi risale adesso dovrà rispondere a domande':'la superficie è troppo lontana'}. Avete acceso un fuoco al bordo di ${esc(nomeCampo||'questo strato')}. Qui ci si cura e si calma la mente, si compra dal mercante che segue le compagnie e si decide come proseguire. Quando ognuno posa il gettone, la discesa riprende. Ad Aldrenn si torna solo alla fine di ogni atto.</p></div>`;
  else if(V2&&c.cap>0)h+=`<div class="carta" style="margin-bottom:12px"><b>Ritorno ad Aldrenn</b><p class="sm" style="margin:4px 0 0">Finito l'atto, la compagnia risale in città. Qui ci sono il tempio, la sede, l'armeria e la fucina. Dal prossimo capitolo si scende di nuovo e ci si accampa giù.</p></div>`;
  h+=`<div class="carta storia"><div class="tx">${esc(c.cap===0&&!V2?'Aldrenn. La piattaforma del Taglio. Il vento che sale dal basso sa di ferro.':cap.sinossi)}</div>${c.descr?`<p class="sm" style="color:#4a3f30;margin:8px 2px 0">${esc(c.descr)}</p>`:''}</div>`;
  h+=`<div class="sec">La compagnia</div>`+party();
@@ -465,7 +467,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   const hpTot=e5?(p.hpMax||R5.hpMax(p)):hm(p);
   const liv=e5?(p.livello||R5.livelloDaXp(p.xp||0)):lv(p);
   h+=`<div class="carta" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><div class="sch-rt">${ritratto(e5?{...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}:p,'')}</div><div style="flex:1"><h2 style="margin:0">${esc(p.nome)}</h2><div class="meta">${e5?'':ico('r_'+p.razza,'')}${esc(razzaNm)} ${e5?'· ':ico('g_'+p.gilda,'')}${esc(gildaNm)}</div><div class="meta mt">${ico('c_livello','')}Livello ${liv} · ${p.xp||0} XP ${ico('c_lumite','')}${p.lumite??20}</div>${p.stato==='morto'?`<div class="meta" style="color:var(--sang)">${ico('u_morte','')}Smarrito per sempre</div>`:''}</div></div>
-  <div class="row sp sm mt"><b>${ico('c_vita','')} ${e5?'PF':'Vita'} ${p.hp}/${hpTot}</b><b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b></div><div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>${p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:#4a3f30">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
+  <div class="row sp sm mt"><b>${ico('c_vita','')} ${e5?'PF':'Vita'} ${p.hp}/${hpTot}</b><b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b></div><div class="row sp sm mt"><b>${ico('c_lumite','')} Lumite ${p.lumite||0}</b>${s?.cassa?`<span class="xs">Cassa comune ${s.cassa}</span>`:''}</div><div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>${p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:#4a3f30">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
   if(e5){
    const seme=D5.SEMI_PAURA.find(x=>x.id===p.semePaura);
    h+=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>{const v=p.stats?.[k]??10;return`<div class="stat"><div><b>${v}</b><span>${k} (${fmtMod(v)})</span></div></div>`}).join('')}</div>`;
@@ -705,6 +707,7 @@ document.addEventListener('click',e=>{
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entra(c)}
   case 'nuova':{if(LS.get('sq_lobby')&&u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}APP.S=C.nuova(($('#tn').value||'').trim()||'Compagnia senza nome');LS.set('sq_lobby',APP.S);APP.tab='tavolo';return apriLobby(codice())}
   case 'ripristina':{const b=LS.get('sq_bk',[])[+v];if(!b){return}APP.S=b.S;LS.set('sq_lobby',b.S);return apriLobby(LS.get('sq_hostcode')||codice())}
+  case 'riprendi':{APP.mio=v;LS.set('sq_mio',v);SFX.play('gettone');manda({type:'riprendi',pid:v});return}
   case 'nuovo_pg':APP.creaNuovo=true;return render();
   case 'nuovo_pg_x':APP.creaNuovo=false;return render();
   case 'riapri':APP.S=LS.get('sq_lobby');return apriLobby(LS.get('sq_hostcode')||codice());

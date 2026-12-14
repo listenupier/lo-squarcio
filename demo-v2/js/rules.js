@@ -306,7 +306,7 @@ function vittoria(S){
   const m=MISSIONI.find(x=>x.tipo==='elite'&&x.s===s&&SQ.disponibile(S,x));if(m)completaMissione(S,m,SQ.capo(S)||cand[0]);}
  if(origine==='elite')S.fama+=1;
  S.fase=S.stanza?'stanza':'mappa';if(S.stanza)S.stanza.risolta=true;
- flash(S,{k:'vittoria',tit:'Vittoria',sub:`+${xpTesta} XP · ${resto} lumite divisi per merito · ${cassa} alla cassa${trovati.length?' · '+trovati.length+' oggetti':''}${extra}`});
+ flash(S,{k:'vittoria',tit:'Vittoria',sub:`+${xpTesta} XP · lumite: ${vivi2.map(p=>p.nome+' +'+(quote[p.id]||0)).join(', ')} · ${cassa} alla cassa${trovati.length?' · '+trovati.length+' oggetti':''}${extra}`});
 }
 function sconfitta(S){
  const vivi=nonMorti(S);vivi.filter(p=>p.stato!=='recuperato'&&p.stato!=='caduto').forEach(p=>{recupero(S,p);p.lumite=Math.floor((p.lumite||0)/2)});
@@ -449,10 +449,15 @@ function usaOggetto(S,p,item,inCombat){
 /* ---------- applica: unico punto d'ingresso ---------- */
 SQ.applica=(S,a,ctx)=>{
  if(!a||typeof a.type!=='string')return 'Azione non valida';
- if(S.combat5e&&['lascia','unisci','equip','usa','m.nemico','m.hp','m.eco','m.xp'].includes(a.type))return 'Combattimento in corso';
+ if(S.combat5e&&['lascia','unisci','riprendi','equip','usa','m.nemico','m.hp','m.eco','m.xp'].includes(a.type))return 'Combattimento in corso';
  const M=!!ctx.master,p=a.pid?S.pgs[a.pid]:null;
  const mio=p&&(p.owner===ctx.dev||M);
  const err=(()=>{switch(a.type){
+ case 'riprendi':{ /* partita ripresa: un telefono si prende un personaggio già nel gruppo (telefono cambiato, salvataggio importato, memoria cancellata) */
+  const pg=S.pgs[a.pid];if(!pg||!S.membri.includes(pg.id))return 'Personaggio non trovato';if(pg.stato==='morto')return 'Questo personaggio è Smarrito';
+  if(S.combat||S.combat5e)return 'Non durante uno scontro';
+  if(attivi(S).some(x=>x.owner===ctx.dev&&x.id!==pg.id))return 'Hai già un personaggio al tavolo';
+  if(pg.owner!==ctx.dev){pg.owner=ctx.dev;log(S,'riprende il suo posto al tavolo.','',pg.nome)}return}
  case 'unisci':{const pg=pulisciPg(a.pg,ctx.dev);if(!pg)return 'Personaggio non valido';
   const ex=S.pgs[pg.id];if(ex&&ex.owner!==ctx.dev)return 'Personaggio di un altro giocatore';if(ex?.stato==='morto')return 'Questo personaggio è Smarrito';
   if(!ex)S.pgs[pg.id]=pg;if(!S.membri.includes(pg.id)){const altri=S.membri.map(i=>S.pgs[i]).filter(x=>x&&x.stato!=='morto');
@@ -546,7 +551,7 @@ function fine5e(S){
  const vinto=st.scontro.esito==='vittoria';
  L5().riportaNeiPg(S);Object.values(S.pgs).forEach(p=>{if(is5ePg(p))ecoDaSan(p)});
  S.combat5e=null;
- if(vinto){S.combat={nemici:st.nemici.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{},origine:st.origine,xp5e:st.xp5e,ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
+ if(vinto){S.combat={nemici:st.nemici.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{...(st.scontro.merito||{})},origine:st.origine,xp5e:st.xp5e,ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
  else sconfitta(S);
 }
 SQ.tick5e=(S,ora)=>{if(!S.combat5e)return 'nulla';const r=L5().tick(S,ora);if(L5().finito(S))fine5e(S);return r};
