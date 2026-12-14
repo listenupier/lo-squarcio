@@ -250,7 +250,7 @@ function vaiA(S,dest){
  if(dest==='fine_campagna'&&C.CAP[c.cap+1])return fineCapitolo(S);
  if(dest==='fine_campagna'){c.fase='epilogo';c.scena=null;_.log(S,'Fine della campagna.','morte','');return}
  if(!C.SCENE[dest]){_.log(S,'(scena mancante: '+dest+')','mst','');return vaiA(S,'continua')}
- c.scena=dest;c.fase='scena';c.lettore++;
+ c.scena=dest;c.fase='scena';c.lettore++;c.percorso=(c.percorso||[]).concat(dest).slice(-40);
  const sc=C.SCENE[dest];_.flash(S,{k:'scena',tit:sc.titolo,vis:sc.vis});
 }
 C.iniziaCapitolo=S=>{
@@ -260,13 +260,16 @@ C.iniziaCapitolo=S=>{
  S.strato=cap.strato;S.mappa=SQ.generaMappa(cap.strato,false);S.fase='mappa';S.stanza=null;S.giorno++;
  c.stratiVisti=c.stratiVisti||[];const primo=!c.stratiVisti.includes(cap.strato);if(primo)c.stratiVisti.push(cap.strato);
  if(primo)m.forEach(p=>{const e=Math.max(0,SQ.D.STRATI[cap.strato].eco-SQ.bonus(p,'ecoMeno')+SQ.bonus(p,'ecoPiu')-SQ.passiva(p,'ecoScudo'));if(e)_.eco(S,p,e)});
- c.stanze=0;c.chiave=[];c.pronti={};
+ c.stanze=0;c.chiave=[];c.pronti={};c.percorso=[];
  _.log(S,`Capitolo ${c.cap+1}: ${cap.titolo}.`,'mst','');
  _.flash(S,{k:'capitolo',tit:`Capitolo ${c.cap+1}`,sub:cap.titolo,strato:cap.strato});
  vaiA(S,cap.apertura);
 };
 function fineCapitolo(S){
  const c=S.c,cap=C.cap(S,c.cap);
+ /* riepilogo del capitolo appena chiuso: la schermata tra i capitoli mostra questo, non il prossimo (niente anticipazioni) */
+ c.ultimo={n:c.cap+1,titolo:cap?.titolo||'',scoperte:[...new Set((c.percorso||[]).map(id=>C.SCENE[id]?.log?.scoperto).filter(Boolean))].slice(0,8),
+  caduti:Object.values(S.pgs||{}).filter(p=>S.membri.includes(p.id)&&p.stato==='morto').map(p=>p.nome)};
  if(cap?.missione&&!S.fatte[cap.missione]){S.fatte[cap.missione]={chi:'la compagnia',t:Date.now()};const m=SQ.D.MISSIONI.find(x=>x.id===cap.missione);const cp=SQ.capo(S);if(m&&cp)cp.zaino.push(m.ogg)}
  S.stratoMax=Math.max(S.stratoMax,cap?cap.strato:0);S.fama+=2;
  _.nonMorti(S).forEach(p=>{if(p.stato==='terra')_.recupero(S,p);else if(p.stato==='recuperato')p.stato='ok'});
