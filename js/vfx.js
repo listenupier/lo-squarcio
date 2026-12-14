@@ -92,7 +92,7 @@ const FX={
 const NUM_MS=900;
 function statoNumero(t){const u=Math.max(0,Math.min(1,t)),e=1-Math.pow(1-u,3);
  return {dy:RID?0:(-42*e||0),alpha:u<.15?u/.15:u<.55?1:(1-u)/.45,scala:RID?1:(u<.2?.7+1.5*u:1)}}
-function stileNumero(valore,o={}){const cura=o.tipo==='cura';return {testo:(cura?'+':'−')+Math.abs(valore|0),col:cura?'#8fe8b8':'#ff6b6b',px:o.crit?34:26}}
+function stileNumero(valore,o={}){if(o.tipo==='mancato')return {testo:'mancato',col:'#a89f8c',px:18};const cura=o.tipo==='cura';return {testo:(cura?'+':'−')+Math.abs(valore|0),col:cura?'#8fe8b8':'#ff6b6b',px:o.crit?34:26}}
 function numeroFluttuante(x,y,valore,o={}){tela();parts.push({x,y,vx:0,vy:0,g:0,t:0,T:Math.round(NUM_MS/16.7),s:0,tipo:'nu',...stileNumero(valore,o)});avvia()}
 function crepe(t){for(let i=0;i<5;i++){const a=rnd(0,Math.PI*2),L=rnd(t.w*.25,t.w*.55);let x=t.x,y=t.y+t.h*.15;const pts=[[x,y]];for(let k=0;k<4;k++){x+=Math.cos(a+rnd(-.5,.5))*L/4;y+=Math.sin(a+rnd(-.5,.5))*L/4;pts.push([x,y])}parts.push({x:0,y:0,vx:0,vy:0,g:0,t:0,T:40,s:2,col:'#1a0f08',tipo:'cr',pts})}}
 

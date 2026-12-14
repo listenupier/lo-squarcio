@@ -38,3 +38,11 @@ test('numero fluttuante: testo e colore per danno, cura e critico', () => {
   assert.deepEqual({ ...V.stileNumero(5, { tipo: 'cura' }) }, { testo: '+5', col: '#8fe8b8', px: 26 });
   assert.equal(V.stileNumero(12, { crit: true }).px, 34);
 });
+
+test('numero fluttuante: «mancato» è un testo breve e spento', () => {
+  const V = carica();
+  const s = V.stileNumero(0, { tipo: 'mancato' });
+  assert.equal(s.testo, 'mancato');
+  assert.ok(s.px < 26);
+  assert.equal(s.col, '#a89f8c');
+});

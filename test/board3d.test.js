@@ -151,3 +151,20 @@ test('anim.chiaveCelle cambia solo quando cambiano celle o origine (niente onda 
   assert.notEqual(k1, chiaveCelle([{ x: 1, y: 2 }], [{ x: 3, y: 3 }], { x: 2, y: 1 }));
   assert.notEqual(k1, chiaveCelle([], [{ x: 1, y: 2 }, { x: 3, y: 3 }], { x: 1, y: 1 }));
 });
+
+test('proiettaSuSchermo: da coordinate normalizzate (-1..1) a pixel del riquadro, null se fuori dalla vista', () => {
+  const { proiettaSuSchermo } = SQ_BOARD3D;
+  const rect = { left: 10, top: 300, width: 200, height: 400 };
+  assert.deepEqual(proiettaSuSchermo({ x: 0, y: 0, z: 0 }, rect), { x: 110, y: 500 });
+  assert.deepEqual(proiettaSuSchermo({ x: -1, y: 1, z: 0.5 }, rect), { x: 10, y: 300 });
+  assert.deepEqual(proiettaSuSchermo({ x: 1, y: -1, z: -0.5 }, rect), { x: 210, y: 700 });
+  assert.equal(proiettaSuSchermo({ x: 0, y: 0, z: 1.2 }, rect), null);
+  assert.equal(proiettaSuSchermo(null, rect), null);
+  assert.equal(proiettaSuSchermo({ x: 0, y: 0, z: 0 }, { left: 0, top: 0, width: 0, height: 0 }), null);
+});
+
+test('posizioneSchermo in headless restituisce null senza lanciare', () => {
+  const ctrl = SQ_BOARD3D.init(null);
+  assert.equal(typeof ctrl.posizioneSchermo, 'function');
+  assert.equal(ctrl.posizioneSchermo('m1'), null);
+});

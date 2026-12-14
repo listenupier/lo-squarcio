@@ -74,6 +74,7 @@
       aggiornaPedine() { renderPending = true; },
       aggiornaFog() { renderPending = true; },
       evidenziaCelle() { renderPending = true; },
+      posizioneSchermo() { return null; },
       toggleVista() {
         vista = vista === 'iso' ? 'topdown' : 'iso';
         renderPending = true;
@@ -90,6 +91,16 @@
       },
       requestRender() { renderPending = true; return renderPending; },
       dispose() { renderPending = false; }
+    };
+  }
+
+  /* coordinate normalizzate della camera (-1..1, z dentro -1..1) → pixel dello schermo nel riquadro del tabellone */
+  function proiettaSuSchermo(ndc, rect) {
+    if (!ndc || !rect || !rect.width || !rect.height) return null;
+    if (ndc.z < -1 || ndc.z > 1) return null;
+    return {
+      x: Math.round(rect.left + ((ndc.x + 1) / 2) * rect.width),
+      y: Math.round(rect.top + ((1 - ndc.y) / 2) * rect.height)
     };
   }
 
@@ -116,6 +127,7 @@
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
+
     return tex;
   }
 
@@ -643,6 +655,18 @@
       requestRender();
     }
 
+    // dove sta la pedina sullo schermo (px, sopra la testa del segnalino): per i numeri di danno
+    const vTmp = new THREE.Vector3();
+    function posizioneSchermo(idPedina) {
+      const entry = state.tokenEntries.get(idPedina);
+      if (!entry || state.disposed) return null;
+      camera.updateMatrixWorld();
+      entry.root.getWorldPosition(vTmp);
+      vTmp.y += 1.05;
+      vTmp.project(camera);
+      return proiettaSuSchermo(vTmp, renderer.domElement.getBoundingClientRect());
+    }
+
     function toggleVista() {
       state.vista = state.vista === 'iso' ? 'topdown' : 'iso';
       if (!state.zoomManuale) state.zoom = zoomAdatto();
@@ -819,6 +843,7 @@
       aggiornaPedine,
       aggiornaFog,
       evidenziaCelle,
+      posizioneSchermo,
       toggleVista,
       getVista() { return state.vista; },
       animaDado3D,
@@ -850,6 +875,7 @@
     gridToWorld,
     worldToGrid,
     calcolaColoreFog,
+    proiettaSuSchermo,
     anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }
   };
 
