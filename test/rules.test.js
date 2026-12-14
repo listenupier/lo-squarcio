@@ -115,3 +115,62 @@ test('sconfitta non punisce due volte chi era già recuperato',()=>{
  SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);SQ.applica(S,{type:'m.hp',pid:'pb',v:-999},M);
  assert.equal(S.pgs.pa.cicatrice,1);
 });
+test('SRD: vantaggio prende il migliore di due d20, svantaggio il peggiore',()=>{
+ const seq=[3,17];let i=0;const old=SQ.rng;
+ SQ.rng=()=>(seq[i++%2]-1)/20+0.0001;
+ assert.equal(SQ.d20(1),17);i=0;assert.equal(SQ.d20(-1),3);i=0;assert.equal(SQ.d20(0),3);
+ SQ.rng=old;
+});
+test('SRD: contro un nemico stordito si attacca con vantaggio',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);
+ const t=S.combat.nemici[0];assert.equal(SQ.vantaggio({},t),0);t.stordito=true;assert.equal(SQ.vantaggio({},t),1);
+ assert.equal(SQ.vantaggio({vantaggio:true},t),2>1?1:1);
+});
+test('ogni attacco produce un evento visivo numerato',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);
+ const prima=S.vfxN||0;const chi=SQ.diTurno(S);const p=S.pgs[chi];
+ if(p){SQ.applica(S,{type:'mossa',pid:chi,m:'attacca',target:S.combat.nemici[0].uid},{dev:p.owner});
+  assert.ok((S.vfxN||0)>prima);assert.ok(['mancato','pugno','taglio','fendente','mazzata','freccia'].includes(S.vfx.find(e=>e.n===prima+1).k))}
+});
+test('punti statistica: uno a livello, costo crescente, massimo +3',()=>{
+ const S=party(),p=S.pgs.pa;p.xp=900;assert.equal(SQ.punti(p),9);const prima=SQ.stat(p,'FOR');
+ for(let i=0;i<3;i++)assert.equal(SQ.applica(S,{type:'punto',pid:'pa',stat:'FOR'},A),null);
+ assert.equal(SQ.stat(p,'FOR'),prima+3);assert.equal(SQ.punti(p),3);assert.match(SQ.applica(S,{type:'punto',pid:'pa',stat:'FOR'},A),/massimo/);
+ assert.match(SQ.applica(S,{type:'punto',pid:'pb',stat:'FOR'},A),/Non tuo/);
+});
+test('tratti di razza e affinità degli oggetti',()=>{
+ const S=party(),p=S.pgs.pa;p.razza='tacenti';assert.equal(SQ.minimo(p,'critDa',20),19);
+ p.gilda='cavatore';p.arma='picco_ribasso';assert.equal(SQ.bonus(p,'danno'),2);p.gilda='cordaio';assert.equal(SQ.bonus(p,'danno'),0);
+});
+test('fucina: serve la sede, poi potenzia l\'arma',()=>{
+ const S=party(),p=S.pgs.pa;p.arma='spada_lunga';p.lumite=500;S.fase='citta';
+ assert.match(SQ.applica(S,{type:'potenzia',pid:'pa',slot:'arma'},A),/fucina/);
+ S.cassa=200;assert.equal(SQ.applica(S,{type:'costruisci',pid:'pa',edificio:'fucina'},A),null);assert.equal(S.sede.fucina,1);
+ assert.equal(SQ.applica(S,{type:'potenzia',pid:'pa',slot:'arma'},A),null);assert.equal(p.arma,'spada_lunga+1');assert.equal(D.OGGETTI[p.arma].tiro,1);
+ assert.match(SQ.applica(S,{type:'potenzia',pid:'pa',slot:'arma'},A),/livello 2/);
+});
+test('a terra: tiri contro la morte fino a caduto, poi il tempio lo riporta indietro',()=>{
+ const S=party(),p=S.pgs.pa;SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);
+ p.stato='terra';p.hp=0;const old=SQ.rng;SQ.rng=()=>0.01;for(let i=0;i<3&&p.stato==='terra';i++)SQ._tiroMorte(S,p);SQ.rng=old;
+ assert.equal(p.stato,'caduto');S.combat=null;S.fase='citta';S.cassa=0;
+ assert.match(SQ.applica(S,{type:'resuscita',pid:'pa'},B),/cassa/);S.cassa=500;assert.equal(SQ.applica(S,{type:'resuscita',pid:'pa'},B),null);assert.equal(p.stato,'ok');assert.ok(p.cicatrice>=1);
+});
+test('vittoria: parte alla cassa comune, il resto diviso per merito',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);
+ S.combat.merito={pa:30,pb:0};S.combat.nemici.forEach(n=>n.hp=0);const la=S.pgs.pa.lumite,lb=S.pgs.pb.lumite;SQ._vittoria(S);
+ assert.ok(S.cassa>0);assert.ok(S.pgs.pa.lumite-la>S.pgs.pb.lumite-lb);
+});
+test('coprire un compagno e colpo coordinato',()=>{
+ const S=party();SQ.applica(S,{type:'scendi',strato:0},M);SQ.applica(S,{type:'m.nemico',id:'cordaio'},M);
+ const chi=SQ.diTurno(S),altro=chi==='pa'?'pb':'pa';const dev=chi==='pa'?A:B;
+ assert.equal(SQ.applica(S,{type:'mossa',pid:chi,m:'copri',ally:altro},dev),null);assert.ok(SQ.legame(S,chi,altro)>=0);
+});
+test('chi è mancato recupera esperienza quando torna',()=>{
+ const S=party();S.pgs.pa.xp=600;const c=SQ.nuovoPg({id:'pc',owner:'c',nome:'Ultimo',razza:'calatini',gilda:'cerusico'});
+ SQ.applica(S,{type:'unisci',pg:c},{dev:'c'});assert.ok(S.pgs.pc.xp>=200);
+});
+test('modalità Onore: la disfatta chiude la campagna',()=>{
+ const S=party();S.c={cap:0,fase:'citta',segni:{}};
+ SQ.applica(S,{type:'onore'},{dev:'host'});assert.ok(S.onore);
+ SQ._sconfitta(S);assert.equal(S.c.fase,'epilogo');assert.ok(S.c.onoreCaduta);
+});

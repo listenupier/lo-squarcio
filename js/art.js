@@ -73,7 +73,7 @@ A.emblemaG=(g,c)=>({
  mano:`<path d="M30 90 L30 40 Q30 32 38 32 Q44 32 44 40 L44 20 Q44 12 52 12 Q58 12 58 20 L58 30 Q58 24 66 24 Q72 24 72 32 L72 44 Q72 38 78 38 Q84 38 84 46 L84 70 Q84 90 64 90Z" fill="${c}"/>`,
  corda:`<path d="M20 50 Q20 20 50 20 Q80 20 80 50 Q80 80 50 80 Q30 80 30 60 Q30 40 50 40 Q70 40 70 56" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`,
  lame:`<path d="M20 90 L70 10 L78 16 L34 92Z M80 90 L30 10 L22 16 L66 92Z" fill="${c}"/>`
-}[g]||'');
+}[g]||(root.SQ_DATA?.GILDE[g]?.fam&&root.SQ_DATA.GILDE[g].fam!==g?A.emblemaG(root.SQ_DATA.GILDE[g].fam,c):''));
 A.emblema=(g,cls='')=>{const c=root.SQ_DATA?.GILDE[g]?.col||'#ccc';return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${A.emblemaG(g,c)}</svg>`};
 /* ---------- icone oggetti ---------- */
 A.oggetto=(id,cls='')=>{

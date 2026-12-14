@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert'),vm=require('vm'),fs=require('fs');
 const SQ=require('../js/rules.js'),C=require('../js/campagna.js');
-const ctx={};vm.createContext(ctx);for(const f of ['storia1','storia2','eventi','png','varie'])if(fs.existsSync(`js/content/${f}.js`))vm.runInContext(fs.readFileSync(`js/content/${f}.js`,'utf8'),ctx);
+const ctx={};vm.createContext(ctx);for(const f of ['storia1','storia2','storia3','eventi','png','varie'])if(fs.existsSync(`js/content/${f}.js`))vm.runInContext(fs.readFileSync(`js/content/${f}.js`,'utf8'),ctx);
 C.carica(ctx);
 let seed=3;SQ.rng=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 test('ogni vai porta a una scena esistente',()=>{
@@ -12,12 +12,12 @@ test('campagne simulate: nessun blocco, si arriva in fondo',()=>{
  const esiti={capitoli:0,finali:0,morti:0,blocchi:0,scene:new Set()};
  for(let g=0;g<40;g++){
   const S=C.nuova('Sim'),n=3+g%2,gil=Object.keys(SQ.D.GILDE),raz=Object.keys(SQ.D.RAZZE);
-  for(let i=0;i<n;i++)C.applica(S,{type:'unisci',pg:SQ.nuovoPg({id:'p'+i,owner:'d'+i,nome:'P'+i,razza:raz[(g+i)%4],gilda:gil[(g+i*2)%5]})},{dev:'d'+i});
+  for(let i=0;i<n;i++)C.applica(S,{type:'unisci',pg:SQ.nuovoPg({id:'p'+i,owner:'d'+i,nome:'P'+i,razza:raz[(g*3+i*5)%raz.length],gilda:gil[(g+i*2)%gil.length]})},{dev:'d'+i});
   let passi=0;
   while(S.c.fase!=='epilogo'&&passi<20000){passi++;
    const m=SQ.attivi(S);
    if(!m.length){ // tutti morti o recuperati: nuovi personaggi
-    for(let i=0;i<n;i++){const id='p'+i+'_'+passi;C.applica(S,{type:'unisci',pg:SQ.nuovoPg({id,owner:'d'+i,nome:'N'+i,razza:raz[i%4],gilda:gil[i%5]})},{dev:'d'+i})}
+    for(let i=0;i<n;i++){const id='p'+i+'_'+passi;C.applica(S,{type:'unisci',pg:SQ.nuovoPg({id,owner:'d'+i,nome:'N'+i,razza:raz[(i+passi)%raz.length],gilda:gil[(i+passi)%gil.length]})},{dev:'d'+i})}
     if(S.c.fase!=='citta'){esiti.blocchi++;break}
     continue}
    if(S.combat){const t=SQ.diTurno(S),p=S.pgs[t];const cura=p.zaino.find(i=>SQ.D.OGGETTI[i].fx?.cura);let a={type:'mossa',pid:t,m:'attacca'};if(p.hp<SQ.hpMax(p)*.35&&cura)a={type:'mossa',pid:t,m:'usa',item:cura};else if(p.eco>=7)a={type:'mossa',pid:t,m:'resisti'};

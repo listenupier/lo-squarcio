@@ -43,10 +43,24 @@ function play(n,vol=1,quando=0){
  if(u)prendi(u);
  setTimeout(()=>SINT[n]?.(),quando*1000);
 }
+/* Strati profondi (6-11): bordone sintetico. Più si scende, più è basso, stonato e vuoto. */
+function drone(n,mio){
+ const k=(n-6)/5,g=ctx.createGain(),f=ctx.createBiquadFilter(),os=[];
+ f.type='lowpass';f.frequency.value=520-380*k;f.Q.value=2+6*k;g.gain.value=0;
+ [[55-22*k,0],[55.7-22*k,-9-14*k],[82.4-30*k,7+10*k]].forEach(([fr,det],i)=>{const o=ctx.createOscillator();o.type=i?'sawtooth':'sine';o.frequency.value=fr;o.detune.value=det;const og=ctx.createGain();og.gain.value=i?.05:.16;o.connect(og).connect(f);o.start();os.push(o)});
+ const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.07+.05*k;lg.gain.value=90;l.connect(lg).connect(f.frequency);l.start();os.push(l);
+ const len=ctx.sampleRate*4,nb=ctx.createBuffer(1,len,ctx.sampleRate),d=nb.getChannelData(0);let y=0;for(let i=0;i<len;i++){y=y*.985+(Math.random()-.5)*.06;d[i]=y}
+ const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;const nf=ctx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=200+700*(1-k);nf.Q.value=.8;const ng=ctx.createGain();ng.gain.value=.5;ns.connect(nf).connect(ng).connect(g);ns.start();
+ f.connect(g);g.connect(master);g.gain.linearRampToValueAtTime(.3-.1*k,ctx.currentTime+4);
+ mio.g=g;mio.s={stop(){os.forEach(o=>{try{o.stop()}catch(e){}});try{ns.stop()}catch(e){}}};
+}
 /* letti d'ambiente in loop, con dissolvenza */
 function ambiente(key){
  if(!on||!key){ferma();return}if(bed&&bed.key===key)return;if(!ctx)return;avvia();
- const u=file(key);ferma();if(!u)return;const mio={key};bed=mio;
+ const u=file(key);ferma();const mio={key};
+ const dn=/^amb_(\d+)$/.exec(key);
+ if(!u&&dn&&+dn[1]>=6){bed=mio;drone(+dn[1],mio);return}
+ if(!u)return;bed=mio;
  prendi(u).then(b=>{if(bed!==mio||!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(master);s.start();g.gain.linearRampToValueAtTime(.35,ctx.currentTime+3);mio.s=s;mio.g=g});
 }
 function ferma(){if(!bed||!ctx)return;const b=bed;bed=null;if(b.g){const t=ctx.currentTime;b.g.gain.cancelScheduledValues(t);b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+1.5);setTimeout(()=>{try{b.s.stop()}catch(e){}},1700)}}

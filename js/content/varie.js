@@ -125,63 +125,63 @@ mostri:[
  {id:"silenzioso",prefisso:"Silenzioso",vita:1.1,atk:1,dif:2,testo:"Non fa rumore. Lo sentite solo quando è addosso."}
 ]};
 this.SQ_PERSONALI=[
-{id:"pers_umano",titolo:"Il pane del padre",vis:"specchio",req:{razza:"umano"},
+{id:"pers_umano",titolo:"Il pane del padre",vis:"specchio",req:{razza:"calatini"},
  testo:"Dalla parete sale la voce del padre dell'Umano. Si vendette al Consiglio per un anno di pane e gli lasciò il suo debito. Per questo è stato condannato al Taglio. Il cristallo porge una mano aperta con una crosta secca. «L'hai mangiato, il pane?» Sì. Tutti i giorni, per undici anni.",
  scelte:[
   {t:"Prendete la crosta dalla mano",ok:{testo:"La mangiate. Sa di polvere e di casa. La voce ringrazia e tace. Il debito adesso è vostro, intero.",eco:1,xp:30,segno:"colpa_umano",vai:"continua"}},
   {t:"Spezzate la mano di cristallo",prova:{stat:"FOR",cd:12},ok:{testo:"La mano si frantuma. Dentro non c'è niente. La voce urla una volta sola. Il silenzio dopo è peggio.",hp:-3,xp:20,vai:"continua"},ko:{testo:"Il cristallo regge e vi taglia il palmo fino all'osso. La voce ride piano, con la gola di un morto.",hp:-6,eco:1,vai:"continua"}},
   {t:"Giurate di non averlo mangiato",ok:{testo:"Mentite. Il cristallo si incrina e vi paga il silenzio in lumite. Ma la voce adesso sa quando mentite.",lumite:30,eco:1,vai:"continua"}}
  ]},
-{id:"pers_gravano",titolo:"La casa caduta",vis:"ossa",req:{razza:"gravano"},
+{id:"pers_gravano",titolo:"La casa caduta",vis:"ossa",req:{razza:"cavatori"},
  testo:"La pelle del Gravano si crepa sul dorso della mano. Dalla fessura esce polvere grigia e una ninnananna di montagna, cantata da sua madre. L'Eco gliel'ha rubata e la restituisce. Il Gravano spezzò un palo di ferro che reggeva Orlo. Cadde una casa. Dentro dormivano in sei. La ninnananna chiede, a bassa voce, se ne contò i nomi.",
  scelte:[
   {t:"Dite i sei nomi a voce alta",ok:{testo:"Li ricordate tutti. La pietra della mano si richiude, più sottile. La canzone smette. Pesa.",hp:-4,xp:30,segno:"colpa_gravano",vai:"continua"}},
   {t:"Zittite la canzone con un pugno",prova:{stat:"FOR",cd:13},ok:{testo:"Il pugno spacca la roccia e la voce con lei. Silenzio. Una scheggia della vostra pelle resta nel muro.",hp:-3,eco:1,vai:"continua"},ko:{testo:"La roccia regge. Il pugno no. La ninnananna riprende, più dolce, e vi segue per ore.",hp:-7,eco:1,vai:"continua"}},
   {t:"Giurate che non ne sapevate nulla",ok:{testo:"La canzone riprende più forte e non finisce. L'Eco ha imparato la bugia e ve la ripete di notte.",eco:2,lumite:30,vai:"continua"}}
  ]},
-{id:"pers_falenide",titolo:"La luce sul muro",vis:"lanterna",req:{razza:"falenide"},
+{id:"pers_falenide",titolo:"La luce sul muro",vis:"lanterna",req:{razza:"falenidi"},
  testo:"Le ali di polvere della Falenide si fanno pesanti. La luce di lumite sul muro la chiama, come ogni luce. A Orlo spense una via intera di lampade per averle vicine, e al buio un uomo sbagliò il ponte. Il suo volto è nel cristallo, e la guarda dal basso. «Non ti serve più volare» dice la luce con la sua voce.",
  scelte:[
   {t:"Toccate la luce con le ali",prova:{stat:"MEN",cd:12},ok:{testo:"Le ali bruciano di polvere e piacere. Quando la luce si stacca, sapete a memoria dove cade ogni uomo.",eco:1,xp:40,segno:"colpa_falenide",vai:"continua"},ko:{testo:"La luce vi tiene troppo. Le ali si strappano in due punti e il piacere non passa.",hp:-5,eco:2,vai:"continua"}},
   {t:"Chiudete gli occhi e camminate",ok:{testo:"Camminate al buio, a tentoni, con le ali piegate. L'uomo sul muro non vi guarda più. Perdete la strada per ore.",hp:-2,eco:-1,vai:"continua"}},
   {t:"Staccate il cristallo e portatelo via",ok:{testo:"Un pezzo caldo, pesante di un morto che non riuscite a guardare. In città vale parecchio.",lumite:50,eco:2,vai:"continua"}}
  ]},
-{id:"pers_ombrita",titolo:"La canzone della madre",vis:"pozzo",req:{razza:"ombrita"},
+{id:"pers_ombrita",titolo:"La canzone della madre",vis:"pozzo",req:{razza:"tumari"},
  testo:"L'Ombrita sente l'Eco come odore di casa. Dal pozzo sale il canto di una donna senza nome, con parole che sa da sempre senza averle imparate. È sua madre. Scese troppo, partorì sul bordo del Fondo, e il Consiglio segnò il figlio nei registri come debito. La voce non chiede di essere salvata. Chiede di restare.",
  scelte:[
   {t:"Cantate con lei fino in fondo",prova:{stat:"MEN",cd:13},ok:{testo:"La canzone ha un ultimo verso che nessuno vi aveva insegnato. Lo cantate. Lei tace, soddisfatta. Voi no.",xp:40,eco:2,segno:"colpa_ombrita",vai:"continua"},ko:{testo:"Sbagliate il verso. Il canto si fa acuto e vi colpisce dietro agli occhi.",eco:2,hp:-4,vai:"continua"}},
   {t:"Ditele che non tornerete",ok:{testo:"Il canto si spezza a metà. Dal pozzo sale un lamento sottile, poi niente. Qualcosa vi ha lasciati.",eco:-1,hp:-4,vai:"continua"}},
   {t:"Staccate il lumite attorno al pozzo",ok:{testo:"Cristalli rosa, che sanno di latte. Li staccate uno a uno. Il canto non smette, e ora vi segue.",lumite:40,eco:2,vai:"continua"}}
  ]},
-{id:"pers_lanterna",titolo:"Il cancello del ponte",vis:"porta",req:{gilda:"lanterna"},
+{id:"pers_lanterna",titolo:"Il cancello del ponte",vis:"porta",req:{gilda:"cavatore"},
  testo:"Il ferro della Lanterna sulle spalle del soldato si scalda. Dal muro sale l'eco di un cancello che si chiude. Quel giorno la scorta sbarrò il ponte con quaranta minatori ancora fuori, perché il carico valeva di più. Ordine del Consiglio, firma della Lanterna. Il Consiglio ritirò l'ordine e tenne la firma. I quaranta bussano, a turno, dall'altra parte del cristallo. Contate i colpi.",
  scelte:[
   {t:"Bussate a vostra volta",ok:{testo:"Rispondete a ogni colpo. Dopo l'ultimo la parete è fredda e liscia. Un peso in meno, un nome in più.",eco:1,xp:30,segno:"colpa_lanterna",vai:"continua"}},
   {t:"Forzate il cancello nel cristallo",prova:{stat:"FOR",cd:14},ok:{testo:"Forzate la lastra. Dietro, polvere e scarpe. Una vi cade sul piede. La tenete.",xp:40,hp:-4,vai:"continua"},ko:{testo:"La lastra non cede. Il cristallo si scheggia e vi apre la spalla. I colpi si fanno più forti.",hp:-8,eco:1,vai:"continua"}},
   {t:"Ordinate di proseguire senza voltarvi",ok:{testo:"Date le spalle ai colpi. Obbedire è facile. La scorta vi segue in silenzio, e conta anche lei.",eco:1,lumite:20,vai:"continua"}}
  ]},
-{id:"pers_cartografi",titolo:"La mappa falsa",vis:"mappa",req:{gilda:"cartografi"},
+{id:"pers_cartografi",titolo:"La mappa falsa",vis:"mappa",req:{gilda:"cordaio"},
  testo:"Il Cartografo srotola la mappa e l'inchiostro è fresco. C'è il tratto che disegnò per il Consiglio, un passaggio che non esiste. Sopra, una fila di piccole croci. Dodici. Lo pagarono bene. Lo hanno condannato per l'errore, non per la bugia. La lumite sul margine brilla: l'Eco vuole una cosa sola, la strada vera, disegnata adesso, a memoria.",
  scelte:[
   {t:"Disegnate la strada vera",prova:{stat:"MEN",cd:13},ok:{testo:"La mano disegna da sola. La strada è giusta e porta dritto a chi chiama. Le croci spariscono dal foglio.",xp:40,eco:1,segno:"colpa_cartografi",vai:"continua"},ko:{testo:"La mano disegna una strada sbagliata. Dodici croci nuove compaiono sul foglio, con i vostri nomi dentro.",eco:2,hp:-3,vai:"continua"}},
   {t:"Strappate la mappa a pezzi",ok:{testo:"I pezzi cadono nel vuoto senza rumore. La lumite si spegne sul margine. La strada vera resta nella testa e non esce.",eco:1,hp:-2,vai:"continua"}},
   {t:"Vendete la mappa a una compagnia",ok:{testo:"Un gruppo di passaggio la compra senza leggerla. Pagano in lumite. Li sentite allontanarsi lungo il tratto falso.",lumite:60,eco:2,vai:"continua"}}
  ]},
-{id:"pers_mano",titolo:"L'inventario",vis:"lettera",req:{gilda:"mano"},
+{id:"pers_mano",titolo:"L'inventario",vis:"lettera",req:{gilda:"lumitaro"},
  testo:"Il guanto della Mano Cinerea trova in tasca un'etichetta di inventario: «dito, destro, buono». Il Consiglio lo ha condannato per aver venduto reliquie false. Non erano false. Erano di un cercatore ancora vivo, pagato a pezzi per saldare un debito. Dalla parete sale la sua voce, che conta su una mano sola. «Me ne mancano due. Hai l'elenco?»",
  scelte:[
   {t:"Leggete l'elenco fino alla fine",ok:{testo:"Dito, dito, orecchio. Ogni voce è un prezzo. Il cercatore ringrazia di ogni cosa. Siete in pareggio, e vi duole.",xp:30,eco:1,segno:"colpa_mano",vai:"continua"}},
   {t:"Pagate il cercatore in lumite",ok:{testo:"Posate le monete nel cristallo. Il cercatore ride piano. Dice che non basta, e che per ora va bene.",lumite:-40,eco:-1,vai:"continua"}},
   {t:"Bruciate l'elenco",prova:{stat:"MEN",cd:12},ok:{testo:"La carta prende fuoco e il fuoco ha la sua voce. Muore con un lamento breve. Le vostre mani pesano di più.",eco:2,xp:20,vai:"continua"},ko:{testo:"Il fuoco risale la manica. La voce ride mentre vi brucia, e vi dice i prezzi.",hp:-6,eco:1,vai:"continua"}}
  ]},
-{id:"pers_corda",titolo:"Il nodo sciolto",vis:"corda",req:{gilda:"corda"},
+{id:"pers_corda",titolo:"Il nodo sciolto",vis:"corda",req:{gilda:"cerusico"},
  testo:"Il cordaio dell'Ordine sente una corda dove non dovrebbe esserci. Pende dal soffitto, nuova, annodata a cappio. All'altra estremità c'è una voce calma. Una volta, sul bordo, sciolse il nodo a un ferito troppo pesante per la carrucola e salvò altri due. Il Consiglio lo chiamò omicidio e condannò lui. La voce chiede: «Dimmi che era giusto.»",
  scelte:[
   {t:"Dite che era giusto",ok:{testo:"La voce tace. La corda si allenta e cade. Avete detto la verità, e la verità vi resta in gola.",xp:30,eco:1,segno:"colpa_corda",vai:"continua"}},
   {t:"Dite che era sbagliato",ok:{testo:"La corda si tende. Un nodo vi stringe la caviglia e poi si scioglie. Qualcuno vi perdona, o finge.",hp:-4,eco:-1,vai:"continua"}},
   {t:"Salite lungo la corda",prova:{stat:"FOR",cd:13},ok:{testo:"In cima non c'è nessuno, solo una benda macchiata. Tra le fasce c'è del lumite. Lo prendete.",lumite:30,xp:20,vai:"continua"},ko:{testo:"La corda si scioglie a metà. Cadete sulla roccia, e la voce non dice niente.",hp:-7,eco:1,vai:"continua"}}
  ]},
-{id:"pers_lame",titolo:"Il nome sul contratto",vis:"lama",req:{gilda:"lame"},
+{id:"pers_lame",titolo:"Il nome sul contratto",vis:"lama",req:{gilda:"scorticatore"},
  testo:"Sotto il mantello della Lama c'è un contratto che non ricorda di aver preso. Nome, taglia, luogo. L'ha eseguito. Era l'uomo sbagliato: un lampionaio con lo stesso nome del bersaglio. Per questo l'hanno condannata. Il lampionaio è qui, seduto nel cristallo con la lanterna spenta. Chiede soltanto perché la mano non ha esitato.",
  scelte:[
   {t:"Dite che la mano non esitò",ok:{testo:"La lanterna del lampionaio si accende, fioca. Vi guarda senza rancore. È peggio. Il suo sguardo vi resta addosso.",eco:1,xp:30,segno:"colpa_lame",vai:"continua"}},
