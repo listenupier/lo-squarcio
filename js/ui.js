@@ -541,7 +541,7 @@ function montaBoard3D(){
  }
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
-  if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S().strato||0)}
+  if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0)}
   b3dCtrl.aggiornaFog(v.visibilita);b3dCtrl.aggiornaPedine(v.pedine);b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco);
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
