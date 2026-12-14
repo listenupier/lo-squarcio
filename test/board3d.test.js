@@ -180,3 +180,15 @@ test('ritaglioRitratto: copre il cerchio partendo dalla parte alta del ritratto 
   assert.equal(l.sw, 400);
   assert.equal(l.sx, 200);                // orizzontale: centrato
 });
+
+test('evidenza pedina: anello che pulsa 3 volte in 1,2s e si spegne; senza tabellone non fa nulla', () => {
+  const { anelloEvidenza, EVIDENZA_MS } = SQ_BOARD3D.anim;
+  assert.equal(EVIDENZA_MS, 1200);
+  assert.equal(anelloEvidenza(0).scala, 1);
+  assert.ok(anelloEvidenza(0).opacita > 0.9);
+  assert.equal(anelloEvidenza(1).opacita, 0);
+  // tre picchi: a 1/6, 3/6, 5/6
+  for (const t of [1 / 6, 0.5, 5 / 6]) assert.ok(anelloEvidenza(t).scala > 1.29);
+  const ctrl = SQ_BOARD3D.init(null);
+  assert.equal(ctrl.evidenziaPedina('p1'), false);
+});

@@ -66,3 +66,25 @@ test('riaprire: non si riapre se è appena stata chiusa toccando lo stesso nemic
   assert.equal(C.daRiaprire({ id: 'm2', t: 1000 }, 'm1', 1100), true);
   assert.equal(C.daRiaprire(null, 'm1', 0), true);
 });
+
+test('carta alleato: PF e CA dalla creatura, attacchi e incantesimi con nomi dal catalogo', () => {
+  const crea = { id: 'p1', lato: 'pg', nome: 'Il Muro', hp: 9, hpMax: 14, ca: 17,
+    attacchi: [{ nome: 'Spada lunga', bonus: 5, danno: [1, 8, 3], tipoDanno: 'tagliente' }, { nome: "Colpo senz'armi", bonus: 4, danno: [0, 1, 3], tipoDanno: 'contundente' }],
+    incantesimi: ['dardo', 'ignoto'] };
+  const cat = { dardo: { nome: 'Dardo di fuoco', livello: 0 } };
+  const d = C.datiAlleato({ id: 'p1', tipo: 'pg', nome: 'Il Muro', hp: 9, hpMax: 14, condizioni: ['a terra'] }, crea, cat);
+  assert.equal(d.alleato, true);
+  assert.equal(d.nome, 'Il Muro');
+  assert.equal(d.hp, 9);
+  assert.equal(d.ca, 17);
+  assert.deepEqual(d.condizioni, ['a terra']);
+  assert.deepEqual(d.azioni.map((a) => a.nome), ['Spada lunga', "Colpo senz'armi", 'Dardo di fuoco', 'Ignoto']);
+  assert.equal(d.azioni[1].testo, '+4 a colpire · 3 contundente');
+  assert.equal(d.azioni[2].testo, 'trucchetto (gratis, a volontà)');
+});
+
+test('carta alleato: il ritratto passato come HTML sostituisce l\'immagine', () => {
+  const h = C.html({ ...C.datiAlleato({ id: 'p1', nome: 'Ilse', hp: 3, hpMax: 10 }, null, null), ritrattoHtml: '<svg class="rt"></svg>' }, null);
+  assert.match(h, /<svg class="rt"><\/svg>/);
+  assert.doesNotMatch(h, /cn-img/);
+});
