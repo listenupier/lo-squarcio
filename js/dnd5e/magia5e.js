@@ -210,6 +210,8 @@
       for (const t of bersagli) {
         const r = CO.tiroSalvezza(t, sp.ts, cd, { rng });
         emetti(s, eventi, { tipo: 'salvezza', id: t.id, ok: r.ok, tot: r.tot, cd,
+          tiro: { dado: 'd20', valore: r.tiro, mod: r.tot - r.tiro, totale: r.tot, contro: cd, vantaggio: null,
+            esito: r.tiro === 20 ? 'critico' : r.ok ? 'successo' : r.tiro === 1 ? 'fallimento critico' : 'fallimento' },
           testo: `${t.nome}: TS ${sp.ts} ${r.tot} contro CD ${cd}, ${r.ok ? 'resiste' : 'fallisce'}.` });
         if (sp.danno) {
           const q = r.ok ? (sp.livello === 0 ? 0 : Math.floor(tiro / 2)) : tiro;

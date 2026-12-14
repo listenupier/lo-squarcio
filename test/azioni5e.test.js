@@ -119,7 +119,7 @@ test('aiuto: il prossimo alleato attacca con vantaggio, poi l\'aiuto è consumat
   CB.azione(s, { tipo: 'fine' });
   const r = CB.azione(s, { tipo: 'attacca', bersaglio: 'm' }, { rng: seqRng([d20(2), d20(14), dado(1, 8)]) });
   const ev = r.eventi.find((e) => e.tipo === 'attacco');
-  assert.equal(ev.tiro, 14);
+  assert.equal(ev.tiro.valore, 14);
   assert.ok(ev.motivi.includes('un alleato ti aiuta'));
   assert.equal(CO.ha(m, 'aiuto'), false);
 });

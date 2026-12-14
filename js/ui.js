@@ -227,6 +227,8 @@ function aigmBox(){
   h+=`<div class="row" style="gap:6px;margin:6px 0"><select id="ai-vault" style="flex:1" ${host()?'':'disabled'}><option value="" ${!v||!v.cap?'selected':''}>— Nessun capitolo canonico —</option>${caps.map(c=>`<option value="${esc(c.id)}" ${v&&v.cap===c.id?'selected':''}>${esc(c.id)} · ${esc(c.titolo||'')}</option>`).join('')}</select><button class="bt" data-u="ai-vault">Applica</button></div>`;
   if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
  }
+ if(!getGeminiKey())h+=`<p class="xs" style="color:#4a3f30;margin:0 0 6px">Nessuna chiave Gemini: risponde il Regista offline (frasi del motore). La chiave si imposta in Lobby, «Master IA».</p>`;
+ else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:#8a2a20;margin:0 0 6px">Gemini non ha risposto (chiave errata, rete o limite): ho usato il Regista offline.</p>`;
  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
  if(tab==='azione'){
   h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1"><button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
@@ -262,7 +264,7 @@ function aigmBox(){
  if(chat.length){
   h+=`<div class="mt"><div class="xs" style="color:#4a3f30;margin-bottom:4px">Diario del Master</div>`+chat.slice(-6).map(l=>`<p class="xs" style="margin:3px 0;color:#2a1d0e">${l.chi?`<b>${esc(l.chi)}</b> `:''}${esc(l.testo)}</p>`).join('')+`</div>`;
  }
- if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:8px 0 0">${getGeminiKey()?'Il Master risponderà quando l’host validerà la tua proposta.':'Chiedi: l’host risponderà con il suo Master.'}</p>`;
+ if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:8px 0 0">${getGeminiKey()?'Il Master risponderà quando l’host validerà la tua proposta.':'Chiedi: l’host risponderà col Regista offline.'}</p>`;
  return h+'</div>';
 }
 /* ---------- Master IA: contesto, chiamata, conseguenze ---------- */
@@ -341,8 +343,6 @@ function masterApplica(res,pngId){
 /* Richiesta dal tavolo: l'host risponde per conto di tutti e applica. */
 async function rispostaMaster(m){
  const s=S();if(!s)return {type:'errore',e:'Partita non avviata'};
- const chiave=getGeminiKey();
- if(!chiave)return {type:'errore',e:'Il Master IA non ha una chiave su questo dispositivo'};
  const res=await masterChiedi(m.canale||'azione',m.testo||'',m.pngId);
  masterApplica(res,m.pngId);
  cambiato();
@@ -739,7 +739,7 @@ document.addEventListener('click',e=>{
    const pngId=canale==='dialogo'?($('#ai-png')?.value||APP.aiPng||''):'';
    APP.aiPng=pngId;
    if(host()){
-    if(!getGeminiKey()){toast('Il Master IA non ha una chiave su questo dispositivo');return}
+    if(!getGeminiKey())toast('Senza chiave Gemini risponde il Regista offline');
     APP.aiLoading=true;render();
     masterChiedi(canale,txt,pngId)
      .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;masterApplica(res,pngId);if($('#ai-ask'))$('#ai-ask').value='';cambiato();render()})

@@ -84,7 +84,9 @@
       emetti(s, eventi, { tipo: 'rivelato', id: att.id, testo: `${att.nome} esce dall'ombra.` });
     }
     const base = {
-      tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, tiro: r.tiro, tot: r.tot,
+      tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, tot: r.tot,
+      tiro: { dado: 'd20', valore: r.tiro, mod: r.mod, totale: r.tot, contro: r.ca, vantaggio: r.vantaggio,
+        esito: r.crit ? 'critico' : r.colpito ? 'successo' : r.fumble ? 'fallimento critico' : 'fallimento' },
       colpito: r.colpito, crit: r.crit, danni: r.danni, motivi: r.motivi
     };
     const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : tipoEv === 'preparato' ? 'Azione preparata: ' : '';
@@ -93,7 +95,7 @@
       return r;
     }
     const d = DN.applicaDanno(bers, r.danni, r.tipoDanno, { crit: r.crit });
-    emetti(s, eventi, { ...base, inflitti: d.inflitti,
+    emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un critico' : ''}: ${d.inflitti} danni.` });
     dopoDanno(s, bers, d, eventi, rng);
     return r;

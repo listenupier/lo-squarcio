@@ -84,9 +84,11 @@
       crit = true;
     }
     let danni = 0;
+    let dadiDanno = [];
     if (colpito) {
       const r = R5.tiraDadi(attacco.danno, { crit, rng: opts.rng });
       danni = Math.max(1, r.tot);
+      dadiDanno = r.tiri;
     }
     return {
       colpito,
@@ -94,6 +96,10 @@
       tiro: esito.scelto,
       dadi: esito.dadi,
       tot: esito.tot,
+      mod: esito.tot - esito.scelto,
+      vantaggio: fonti.vantaggio && !fonti.svantaggio ? 'vantaggio' : fonti.svantaggio && !fonti.vantaggio ? 'svantaggio' : null,
+      fumble: esito.fumble,
+      dadiDanno,
       danni,
       tipoDanno: attacco.tipoDanno,
       ca: caEffettiva,
