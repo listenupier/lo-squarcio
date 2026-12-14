@@ -1,0 +1,121 @@
+/* Baratro D&D 5e — I 48 nemici v2 (4 per strato: 3 comuni + 1 capo) più i due boss finali.
+   Nomi e concetti dal file «Nomi scelti v2» e dai prompt immagini. Numeri generati da una curva unica per strato e ruolo
+   (tarata con test/bilanciamento5e), così nessun mostro è fuori scala come i vecchi dati. Id = nome minuscolo. */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const CR_PER_STRATO = [0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  // Moltiplicatori per ruolo: gregario = poco vita; bruto = molta vita; artigliere = colpisce da lontano; capo = boss dello strato
+  const RUOLI = {
+    gregario: { hp: 0.85, ca: -1, atk: 0, dado: 0 },
+    bruto: { hp: 1.35, ca: 1, atk: 0, dado: 0 },
+    artigliere: { hp: 0.8, ca: 0, atk: 0, dado: 0 },
+    capo: { hp: 2.8, ca: 1, atk: 1, dado: 1 }
+  };
+  // Dado di danno per strato: [numero dadi, facce, bonus]
+  const DANNO_STRATO = [[1, 6, 0], [1, 6, 1], [1, 8, 1], [2, 6, 1], [2, 6, 2], [2, 8, 1], [2, 8, 1], [2, 8, 2], [2, 8, 2], [3, 6, 2], [3, 6, 2], [3, 8, 1]];
+
+  // [strato 0-11, nome, ruolo, nome attacco, tipo danno, extra]
+  const ELENCO = [
+    [0, 'Harkul', 'gregario', 'Gancio da carico', 'perforante'],
+    [0, 'Veyrn', 'gregario', 'Stretta di fune', 'contundente', { manovre: ['afferra'] }],
+    [0, 'Sodd', 'bruto', 'Sacco pesante', 'contundente'],
+    [0, 'Gruvar', 'capo', 'Catena di gru', 'contundente', { taglia: 'grande', manovre: ['afferra', 'spingi'] }],
+    [1, 'Ombrell', 'bruto', 'Fauci di stoffa', 'necrotico'],
+    [1, 'Sivane', 'artigliere', 'Tavoletta di cera', 'psichico', { gittata: [6, 12] }],
+    [1, 'Marchak', 'gregario', 'Marchio rovente', 'fuoco'],
+    [1, 'Dovren', 'capo', 'Sigillo di dogana', 'necrotico'],
+    [2, 'Isvar', 'bruto', 'Ramo innestato', 'contundente'],
+    [2, 'Moroth', 'gregario', 'Nube di insetti', 'perforante', { resistenze: ['contundente', 'perforante', 'tagliente'], vulnerabilita: ['fuoco'], taglia: 'piccola' }],
+    [2, 'Pellun', 'bruto', 'Frutto scoppiato', 'acido'],
+    [2, 'Sarvik', 'capo', 'Cesoie', 'tagliente'],
+    [3, 'Aelwyn', 'artigliere', 'Respiro di nebbia', 'freddo', { gittata: [4, 8] }],
+    [3, 'Lurr', 'artigliere', 'Esca di lanterna', 'psichico', { gittata: [6, 12] }],
+    [3, 'Dolven', 'gregario', 'Fune infinita', 'contundente', { manovre: ['afferra'] }],
+    [3, 'Mirak', 'capo', 'Corno del richiamo', 'tuono'],
+    [4, 'Nuvren', 'gregario', 'Campana annegata', 'contundente'],
+    [4, 'Ghel', 'bruto', 'Ruota che gira', 'contundente'],
+    [4, 'Isaule', 'artigliere', 'Rintocco', 'tuono', { gittata: [6, 12] }],
+    [4, 'Kordath', 'capo', 'Battaglio', 'contundente', { taglia: 'grande' }],
+    [5, 'Dolgrim', 'bruto', 'Carrello folle', 'contundente'],
+    [5, 'Vesk', 'gregario', 'Petto vuoto', 'necrotico'],
+    [5, 'Tilmar', 'artigliere', 'Lume di lumite', 'radioso', { gittata: [6, 12] }],
+    [5, 'Aurgon', 'capo', 'Piccone del turno', 'perforante'],
+    [6, 'Bardel', 'gregario', 'Mano sigillata', 'psichico'],
+    [6, 'Yune', 'bruto', 'Gong', 'tuono', { immunita: ['psichico'] }],
+    [6, 'Karth', 'artigliere', 'Lingua sciolta', 'psichico', { gittata: [6, 12] }],
+    [6, 'Menulor', 'capo', 'Maschera del rito', 'psichico'],
+    [7, 'Nereth', 'gregario', 'Acqua nera', 'necrotico'],
+    [7, 'Tuul', 'gregario', 'Dita striscianti', 'freddo', { manovre: ['afferra'], taglia: 'piccola' }],
+    [7, 'Vask', 'artigliere', 'Rete d\'ossa', 'perforante', { gittata: [6, 12] }],
+    [7, 'Emmerac', 'capo', 'Elmo di ottone', 'contundente'],
+    [8, 'Zhurak', 'gregario', 'Mazzo di chiavi', 'contundente'],
+    [8, 'Ael', 'bruto', 'Catena viva', 'contundente', { manovre: ['afferra'] }],
+    [8, 'Vorgul', 'gregario', 'Manette spezzate', 'contundente', { taglia: 'grande' }],
+    [8, 'Ithrenn', 'capo', 'Cento catene', 'contundente', { manovre: ['afferra', 'spingi'] }],
+    [9, 'Veth', 'gregario', 'Numeri dipinti', 'psichico'],
+    [9, 'Oroc', 'artigliere', 'Timbro', 'necrotico', { gittata: [6, 12] }],
+    [9, 'Lisaeu', 'artigliere', 'Mani d\'inchiostro', 'necrotico'],
+    [9, 'Kyrmund', 'capo', 'Abaco d\'osso', 'contundente'],
+    [10, 'Gaul', 'gregario', 'Ossa strisciate', 'necrotico'],
+    [10, 'Ymrik', 'bruto', 'Sedia di pietra', 'contundente'],
+    [10, 'Seloth', 'gregario', 'Ancora', 'contundente', { manovre: ['afferra'] }],
+    [10, 'Vhaalor', 'capo', 'Corona del primo gettato', 'necrotico'],
+    [11, 'Illyr', 'artigliere', 'Mano di cristallo', 'radioso', { gittata: [6, 12] }],
+    [11, 'Tsu', 'artigliere', 'Voce senza corpo', 'psichico', { gittata: [6, 12], resistenze: ['contundente', 'perforante', 'tagliente'] }],
+    [11, 'Valkor', 'bruto', 'Libro chiuso', 'psichico'],
+    [11, 'Yhuun', 'capo', 'Fauci della roccia', 'contundente', { taglia: 'grande' }]
+  ];
+
+  const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+  function genera(strato, nome, ruolo, attacco, tipo, extra = {}) {
+    const R = RUOLI[ruolo];
+    const base = strato <= 6 ? 9 + 5.5 * strato : 42 + 2.5 * (strato - 6);
+    const hp = Math.max(6, Math.round(base * R.hp));
+    const ca = clamp(10 + Math.round(strato * 0.65) + R.ca, 10, 18);
+    const bonus = 2 + Math.round(strato * 0.6) + R.atk;
+    const [n, d, b] = DANNO_STRATO[strato];
+    const capo = ruolo === 'capo';
+    const cr = capo ? CR_PER_STRATO[strato] + 2 : CR_PER_STRATO[strato];
+    const stats = {
+      FOR: clamp(10 + bonus, 6, 22), DES: clamp(10 + (ca - 10), 8, 22), COS: clamp(10 + Math.floor((hp - 8) / 8) * 2, 8, 22),
+      INT: 8 + Math.floor(strato / 2), SAG: 10 + Math.floor(strato / 2) + (capo ? 2 : 0), CAR: 8 + Math.floor(strato / 3) + (capo ? 2 : 0)
+    };
+    const att = { id: 'att_0', nome: attacco, bonus, danno: [n + R.dado, d, b], tipo };
+    if (extra.gittata) att.gittata = [...extra.gittata];
+    return {
+      id: slug(nome), nome, strato, ruolo, cr, ca, hp, maxHp: hp, vel: extra.vel || 6, taglia: extra.taglia || 'media', stats,
+      multiattacco: 1, manovre: extra.manovre || [], attacchi: [att],
+      resistenze: extra.resistenze || [], immunita: extra.immunita || [], vulnerabilita: extra.vulnerabilita || [],
+      scurovisione: 12, elite: capo, v2: true, img: `nemico_${String(strato + 1).padStart(2, '0')}_${slug(nome)}`
+    };
+  }
+
+  const NEMICI = {};
+  for (const [s, nome, ruolo, att, tipo, extra] of ELENCO) NEMICI[slug(nome)] = genera(s, nome, ruolo, att, tipo, extra);
+
+  // Boss finali: fuori scala di proposito (li guida il Master IA, il motore è la riserva)
+  const BOSS = {
+    tsathoggua: { id: 'tsathoggua', nome: 'Tsathoggua', strato: 11, ruolo: 'boss', cr: 14, ca: 17, hp: 170, maxHp: 170, vel: 4, taglia: 'enorme',
+      stats: { FOR: 22, DES: 8, COS: 22, INT: 14, SAG: 16, CAR: 18 }, multiattacco: 2, manovre: ['afferra'],
+      attacchi: [{ id: 'att_0', nome: 'Pseudopodo', bonus: 10, danno: [3, 8, 4], tipo: 'necrotico' }],
+      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: [], vulnerabilita: [], scurovisione: 24, elite: true, v2: true },
+    nyarlathotep: { id: 'nyarlathotep', nome: 'Nyarlathotep', strato: 11, ruolo: 'boss', cr: 16, ca: 18, hp: 200, maxHp: 200, vel: 6, taglia: 'grande',
+      stats: { FOR: 14, DES: 18, COS: 20, INT: 24, SAG: 20, CAR: 26 }, multiattacco: 2, manovre: [],
+      attacchi: [{ id: 'att_0', nome: 'Voce del Caos', bonus: 11, danno: [3, 8, 5], tipo: 'psichico', gittata: [6, 12] }],
+      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['psichico'], vulnerabilita: [], scurovisione: 24, elite: true, v2: true }
+  };
+  Object.assign(NEMICI, BOSS);
+
+  const scheda = (id) => NEMICI[id] || null;
+  const comuni = (strato) => Object.values(NEMICI).filter((n) => n.strato === strato && n.ruolo !== 'capo' && n.ruolo !== 'boss');
+  const capo = (strato) => Object.values(NEMICI).find((n) => n.strato === strato && n.ruolo === 'capo') || null;
+
+  const SQ_NEMICI5E = { NEMICI, ELENCO, RUOLI, scheda, comuni, capo, genera, slug };
+  if (isNode) module.exports = SQ_NEMICI5E;
+  else root.SQ_NEMICI5E = SQ_NEMICI5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

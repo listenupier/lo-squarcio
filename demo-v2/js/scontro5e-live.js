@@ -1,0 +1,265 @@
+/* Baratro — Scontro tattico 5e dentro la partita vera.
+   Stato serializzabile in S.combat5e (gira sull'host, i client lo ricevono con S). Nessun DOM.
+   I dadi vengono da un seed salvato nello stato: un salvataggio ripreso dà gli stessi tiri. */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const req = (p, g) => (isNode ? require(p) : root[g]);
+  const DEMO = () => req('./scontro5e-demo.js', 'SQ_SCONTRO5E_DEMO');
+  const CB = () => req('./dnd5e/combat5e.js', 'SQ_COMBAT5E');
+  const CR = () => req('./dnd5e/creatura5e.js', 'SQ_CREATURA5E');
+  const BR = () => req('./dnd5e/bridge.js', 'SQ_BRIDGE5E');
+  const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
+  const NV2 = () => req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
+  const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
+
+  const TEMPO_TURNO = 90000;
+  const MAX_LOG = 40;
+  // Punti esperienza per grado di sfida (numeri della regola 5e)
+  const XP_PER_GS = { 0: 10, 0.125: 25, 0.25: 50, 0.5: 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900,
+    8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000, 14: 11500, 15: 13000, 16: 15000, 17: 18000, 18: 20000,
+    19: 22000, 20: 25000, 21: 33000, 22: 41000, 23: 50000, 24: 62000, 25: 75000, 26: 90000, 27: 105000, 28: 120000,
+    29: 135000, 30: 155000 };
+  const xpPerGs = (gs) => {
+    const k = Object.keys(XP_PER_GS).map(Number).sort((a, b) => a - b).filter((x) => x <= (Number(gs) || 0)).pop();
+    return XP_PER_GS[k === undefined ? 0 : k];
+  };
+
+  const is5e = (p) => !!(p && p.v5e && p.stats);
+  // Il gioco usa lo scontro 5e solo se TUTTI i PG attivi sono 5e (i vecchi salvataggi restano col vecchio combattimento)
+  function puoUsare(S, attivi) {
+    return attivi.length > 0 && attivi.every(is5e) && !S.combat && !S.combat5e;
+  }
+
+  // Dadi deterministici dal seed: stesso seed e stesso contatore, stesso numero
+  function rngDi(st) {
+    return () => {
+      st.n = (st.n || 0) + 1;
+      let t = (st.seed + st.n * 0x6d2b79f5) >>> 0;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function schedaSmarrito(S, id) {
+    const x = (S.smarriti || []).find((z) => z.id === id);
+    if (!x) return null;
+    return { n: 'Smarrito: ' + x.nome, vita: 20 + x.lvl * 6 + x.s * 6, atk: 3 + x.lvl + x.s, dif: 12 + Math.floor(x.lvl / 2) + x.s,
+      danno: [2, 6, x.s], eco: 2, s: x.s, t: 'Era uno di voi.' };
+  }
+
+  // Quanti nemici: seguono i giocatori in partita. Nello scontro 5e i nemici sono i v2 dello strato:
+  // i vecchi id (capo/alfa/elite) diventano il capo v2, gli smarriti restano, gli id v2 (anche i boss) passano così come sono.
+  function listaNemici(S, lista, attivi, rng, origine) {
+    const D = DEMO();
+    const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
+    const NV = NV2();
+    const out = [];
+    let capo = origine === 'elite' || origine === 'fondo';
+    for (const [id, mod] of lista) {
+      if (id.startsWith('smarrito_') || NV.scheda(id)) out.push({ id, mod: mod || null });
+      else if ((M[id] && M[id].elite) || mod === 'alfa') capo = true;
+    }
+    if (capo && !out.some((n) => NV.scheda(n.id) && NV.scheda(n.id).elite)) {
+      const c = NV.capo(Math.max(0, Math.min(11, S.strato)));
+      if (c) out.unshift({ id: c.id, mod: null });
+    }
+    const bersaglio = D.mostriPerGiocatori(attivi.length);
+    const pool = D.mostriDelloStrato(S.strato);
+    while (out.length < bersaglio && pool.length) out.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null });
+    return out.slice(0, 7).map((n) => ({ ...n, elite: Boolean((NV.scheda(n.id) && NV.scheda(n.id).elite) || n.mod === 'alfa') }));
+  }
+
+  function avvia(S, lista, origine, opts = {}) {
+    const attivi = opts.attivi || S.membri.map((id) => S.pgs[id]).filter((p) => p && p.stato === 'ok');
+    const D = DEMO();
+    const st = { v: 1, seed: Number.isFinite(opts.seed) ? opts.seed : Math.floor(Math.random() * 1e9), n: 0, origine: origine || 'mostro',
+      strato: S.strato, turnoK: '', turnoT: 0, sel: {}, modo: {}, msg: {}, log: [], nemici: [], xp5e: 0 };
+    const rng = rngDi(st);
+    const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), cols: 10, rows: 8 });
+    const occupate = new Set();
+    const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
+    const nem = listaNemici(S, lista, attivi, rng, origine);
+    const postiM = D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
+    const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
+    const creature = attivi.map((p, i) => {
+      const c = CR().daPg(p, postiPg[i]);
+      delete c.ref;
+      return c;
+    });
+    let totaleXp = 0;
+    nem.forEach((n, i) => {
+      const v2 = NV2().scheda(n.id);
+      const base = v2 || (n.id.startsWith('smarrito_') ? schedaSmarrito(S, n.id) : M[n.id]);
+      if (!base) return;
+      const scheda = v2 ? v2 : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
+      const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
+      c.nome = `${scheda.nome} ${i + 1}`;
+      c.tipoMostro = n.id;
+      creature.push(c);
+      totaleXp += xpPerGs(scheda.cr);
+      st.nemici.push({ id: n.id, elite: n.elite });
+    });
+    st.xp5e = Math.round(totaleXp / Math.max(1, attivi.length));
+    st.scontro = CB().creaScontro({ mappa, creature, rng });
+    st.log.push("Lo scontro comincia. Tira l'iniziativa.");
+    S.combat5e = st;
+    pronto(S);
+    const demo = demoDi(st, null);
+    D.aggiungiLog(demo, SA().controlla(st.scontro, { rng }));
+    D.giocaMostri(demo, rng);
+    st.turnoK = chiaveTurno(st);
+    st.turnoT = Date.now();
+    return st;
+  }
+
+  function chiaveTurno(st) {
+    const s = st.scontro;
+    return `${s.round}:${s.idx}`;
+  }
+
+  // Un involucro con la forma della demo: selezione e modo sono per giocatore
+  function demoDi(st, dev) {
+    return { scontro: st.scontro, selezione: (dev && st.sel[dev]) || null, modo: (dev && st.modo[dev]) || null, log: st.log, eventi: st.eventi || (st.eventi = []), messaggio: '' };
+  }
+  function salvaDemo(st, dev, demo) {
+    if (!dev) return;
+    st.sel[dev] = demo.selezione || null;
+    st.modo[dev] = demo.modo || null;
+    st.msg[dev] = demo.messaggio || '';
+  }
+
+  // Dopo un caricamento (o su un client) le funzioni non ci sono più: si ricollegano
+  function pronto(S) {
+    const st = S.combat5e;
+    if (!st || !st.scontro) return null;
+    if (typeof st.scontro.orrore !== 'function') DEMO().collegaSanita(demoDi(st, null));
+    return st;
+  }
+
+  function potaLog(st) {
+    if (st.log.length > MAX_LOG) st.log.splice(0, st.log.length - MAX_LOG);
+    const l = st.scontro.log;
+    if (l && l.length > MAX_LOG) l.splice(0, l.length - MAX_LOG);
+  }
+
+  const finito = (S) => !!(S.combat5e && S.combat5e.scontro && S.combat5e.scontro.finito);
+
+  // a = {k:'tocca', x, y} | {k:'bottone', tipo}. Ritorna una stringa d'errore, come SQ.applica.
+  function applica(S, a, ctx = {}) {
+    const st = pronto(S);
+    if (!st) return 'Nessuno scontro';
+    const s = st.scontro;
+    if (s.finito) return 'Lo scontro è finito';
+    const att = CB().attivo(s);
+    const pg = att && att.lato === 'pg' ? S.pgs[att.id] : null;
+    if (!pg) return 'Tocca ai mostri';
+    const dev = ctx.dev || '';
+    if (!(pg.owner === dev || ctx.master)) return 'Non è il tuo turno';
+    const rng = rngDi(st);
+    const demo = demoDi(st, dev);
+    if (a.k === 'tocca') {
+      if (!Number.isFinite(a.x) || !Number.isFinite(a.y)) return 'Casella non valida';
+      DEMO().tocca(demo, { x: a.x | 0, y: a.y | 0 }, { rng });
+    } else if (a.k === 'bottone') {
+      if (typeof a.tipo !== 'string') return 'Azione non valida';
+      DEMO().bottone(demo, a.tipo, { rng });
+    } else return 'Azione sconosciuta';
+    salvaDemo(st, dev, demo);
+    // dopo una mossa che passa il turno, gli altri giocatori vedono ripartire l'orologio
+    const k = chiaveTurno(st);
+    if (k !== st.turnoK) {
+      st.turnoK = k;
+      st.turnoT = Date.now();
+      st.sel = {};
+      st.modo = {};
+      st.msg = {};
+    }
+    potaLog(st);
+    return null;
+  }
+
+  // Dopo 90 secondi il PG di turno fa Schivata e passa (come nel vecchio combattimento)
+  function tick(S, ora = Date.now()) {
+    const st = pronto(S);
+    if (!st || st.scontro.finito) return 'nulla';
+    const k = chiaveTurno(st);
+    if (st.turnoK !== k) {
+      st.turnoK = k;
+      st.turnoT = ora;
+      return null;
+    }
+    // salvataggio ripreso dopo una lunga pausa: l'orologio riparte, nessuno perde il turno
+    if (ora - st.turnoT > TEMPO_TURNO * 20) { st.turnoT = ora; return null; }
+    const att = CB().attivo(st.scontro);
+    if (!att || att.lato !== 'pg') return 'nulla';
+    if (ora - st.turnoT <= TEMPO_TURNO) return 'nulla';
+    const rng = rngDi(st);
+    const demo = demoDi(st, null);
+    CB().azione(st.scontro, { tipo: 'schivata' }, { rng });
+    DEMO().bottone(demo, 'fine', { rng });
+    st.turnoK = chiaveTurno(st);
+    st.turnoT = ora;
+    st.sel = {};
+    st.modo = {};
+    st.msg = {};
+    potaLog(st);
+    return null;
+  }
+
+  // Scrive nei PG della partita ciò che è successo nello scontro. Stati legacy: ok / terra / recuperato.
+  function riportaNeiPg(S) {
+    const st = S.combat5e;
+    for (const c of Object.values(st.scontro.creature)) {
+      if (c.lato !== 'pg') continue;
+      const p = S.pgs[c.id];
+      if (!p) continue;
+      p.hp = Math.max(0, Math.min(p.hpMax, c.hp));
+      if (c.slot) p.slot = { ...c.slot };
+      if (Number.isFinite(c.san)) p.san = c.san;
+      if (Array.isArray(c.follieIndefinite)) p.follieIndefinite = [...c.follieIndefinite];
+      p.condizioni = [];
+      if (c.stato === 'perduto') {
+        // SAN a 0: la mente si spezza. Il personaggio viene riportato in superficie in catatonia e riparte con poca Sanità.
+        p.stato = 'recuperato';
+        p.hp = Math.max(1, p.hp);
+        p.san = Math.max(5, Math.round((p.sanMax || 50) * 0.1));
+      } else if (c.stato === 'attivo') {
+        p.stato = 'ok';
+        if (p.hp < 1) p.hp = 1;
+      } else {
+        p.stato = 'terra';
+        p.hp = 0;
+      }
+    }
+  }
+
+  // Vista per un giocatore: ciò che la demo mostra, ma solo il PG di turno del giocatore può agire
+  function vista(S, dev) {
+    const st = pronto(S);
+    if (!st) return null;
+    const demo = demoDi(st, dev);
+    demo.messaggio = (dev && st.msg[dev]) || '';
+    const v = DEMO().vista(demo);
+    const att = CB().attivo(st.scontro);
+    const pg = att && att.lato === 'pg' ? S.pgs[att.id] : null;
+    const mio = !!(pg && pg.owner === dev && !st.scontro.finito);
+    v.tuoTurno = mio;
+    v.turnoDiMio = mio;
+    v.turnoDiPg = !!pg && !st.scontro.finito;
+    if (!mio) {
+      v.celleMovimento = [];
+      v.celleAttacco = [];
+      v.azioni = [];
+    }
+    v.nemici = st.nemici.length;
+    return v;
+  }
+
+  const SQ_LIVE5E = { TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+
+  if (isNode) module.exports = SQ_LIVE5E;
+  else root.SQ_LIVE5E = SQ_LIVE5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

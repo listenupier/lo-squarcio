@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "fonti": {
+    "watabou": {
+      "nome": "Watabou One Page Dungeon",
+      "licenza": "CC0 / Public Domain",
+      "formato": "json",
+      "url": "https://watabou.itch.io/one-page-dungeon"
+    },
+    "dyson_logos": {
+      "nome": "Dyson Logos Commercial-Free Maps",
+      "licenza": "Dyson Logos Free Commercial License",
+      "formato": "png/vtt",
+      "url": "https://dysonlogos.blog/maps/"
+    },
+    "2minutetabletop": {
+      "nome": "2-Minute Tabletop Free Battlemaps",
+      "licenza": "CC BY-NC 4.0",
+      "formato": "dd2vtt/png",
+      "url": "https://2minutetabletop.com/"
+    },
+    "opengameart_cc0": {
+      "nome": "OpenGameArt CC0 Dungeon Tiles",
+      "licenza": "CC0",
+      "formato": "png/json",
+      "url": "https://opengameart.org/"
+    }
+  },
+  "strati": [
+    { "strato": 0, "nome": "La Calata", "bioma": "porto", "cols": 14, "rows": 10, "fonte": "2minutetabletop" },
+    { "strato": 1, "nome": "Il Fondaco", "bioma": "magazzino", "cols": 14, "rows": 10, "fonte": "dyson_logos" },
+    { "strato": 2, "nome": "I Broli", "bioma": "frutteto", "cols": 14, "rows": 10, "fonte": "2minutetabletop" },
+    { "strato": 3, "nome": "Il Caìgo", "bioma": "nebbia", "cols": 14, "rows": 10, "fonte": "opengameart_cc0" },
+    { "strato": 4, "nome": "Lo Stormo", "bioma": "campanile", "cols": 14, "rows": 10, "fonte": "watabou" },
+    { "strato": 5, "nome": "Le Discenderie", "bioma": "miniera", "cols": 14, "rows": 10, "fonte": "dyson_logos" },
+    { "strato": 6, "nome": "La Sordina", "bioma": "silenzio", "cols": 14, "rows": 10, "fonte": "watabou" },
+    { "strato": 7, "nome": "Il Ribasso", "bioma": "allagato", "cols": 14, "rows": 10, "fonte": "2minutetabletop" },
+    { "strato": 8, "nome": "L'Ergastolo", "bioma": "prigione", "cols": 14, "rows": 10, "fonte": "watabou" },
+    { "strato": 9, "nome": "La Matricola", "bioma": "archivio", "cols": 14, "rows": 10, "fonte": "dyson_logos" },
+    { "strato": 10, "nome": "Il Kaiadas", "bioma": "fossa", "cols": 14, "rows": 10, "fonte": "opengameart_cc0" },
+    { "strato": 11, "nome": "Il Baratro", "bioma": "abisso", "cols": 14, "rows": 10, "fonte": "watabou" }
+  ]
+}

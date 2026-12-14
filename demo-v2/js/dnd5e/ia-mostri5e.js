@@ -1,0 +1,143 @@
+/* Baratro D&D 5e — Tattica semplice e deterministica dei mostri comuni (sceglie le mosse, gli esiti restano del motore) */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const CB = isNode ? require('./combat5e.js') : root.SQ_COMBAT5E;
+  const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
+  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+
+  const lista = (s) => Object.values(s.creature);
+  const eucl2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+  const perId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+  function mischia(m) {
+    return (m.attacchi || []).find((a) => a.tipo === 'mischia') || null;
+  }
+  function distanzaAtt(m) {
+    return (m.attacchi || []).find((a) => a.tipo === 'distanza') || null;
+  }
+  function minacciato(s, m) {
+    return lista(s).some((c) => c.lato !== m.lato && c.stato === 'attivo' && G.distanza(c, m) === 1);
+  }
+  function puoTirare(s, m, bers) {
+    const a = distanzaAtt(m);
+    if (!a || !a.gittata || minacciato(s, m)) return null;
+    if (G.distanza(m, bers) > a.gittata[1]) return null;
+    if (G.copertura(s.mappa, lista(s), m, bers).livello === 3) return null;
+    return a;
+  }
+
+  function celleDiAttacco(s, m, bers, raggiunte) {
+    const a = mischia(m);
+    if (!a) return [];
+    const out = [];
+    for (const [k, v] of raggiunte) {
+      const [x, y] = k.split(',').map(Number);
+      if (G.distanza({ x, y }, bers) <= a.portata) out.push({ x, y, costo: v.costo });
+    }
+    return out;
+  }
+
+  // Senza casella d'attacco raggiungibile: segue il percorso vero (non la linea d'aria) verso il bersaglio
+  function passoVerso(s, m, bers, raggiunte) {
+    const portata = (mischia(m) || { portata: 1 }).portata;
+    const tutto = G.raggiungibili(s.mappa, lista(s), m, s.mappa.cols * s.mappa.rows * 2);
+    let meta = null;
+    for (const [k, v] of tutto) {
+      const [x, y] = k.split(',').map(Number);
+      if (G.distanza({ x, y }, bers) > portata) continue;
+      if (!meta || v.costo < meta.costo || (v.costo === meta.costo && eucl2({ x, y }, bers) < eucl2(meta, bers))) meta = { x, y, costo: v.costo };
+    }
+    if (!meta) return null;
+    const via = G.percorso(tutto, meta);
+    for (let i = via.length - 1; i >= 0; i--) {
+      if (raggiunte.has(G.chiave(via[i].x, via[i].y))) return via[i];
+    }
+    return null;
+  }
+
+  function scegliBersaglio(s, m) {
+    const pg = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' && !CO.ha(c, 'invisibile'));
+    if (!pg.length) return null;
+    const passi = s.turno && CB.attivo(s) === m ? s.turno.movimento : m.vel;
+    const raggiunte = G.raggiungibili(s.mappa, lista(s), m, passi);
+    const a = mischia(m);
+    const attaccabili = pg.filter((p) =>
+      (a && G.distanza(m, p) <= a.portata) || puoTirare(s, m, p) || celleDiAttacco(s, m, p, raggiunte).length);
+    if (attaccabili.length) {
+      return attaccabili.sort((p, q) => (p.hp - q.hp) || perId(p, q))[0];
+    }
+    return pg.sort((p, q) => (G.distanza(m, p) - G.distanza(m, q)) || perId(p, q))[0];
+  }
+
+  function attaccaFinchePuo(s, m, bers, attacco, eventi, rng) {
+    let b = bers;
+    // manovra di scheda: prima afferra, poi colpisce
+    if ((m.manovre || []).includes('afferra') && attacco.tipo === 'mischia' && G.distanza(m, b) <= 1 &&
+        !CO.trova(b, 'afferrato').some((x) => x.fonte === m.id)) {
+      const r = CB.azione(s, { tipo: 'afferra', bersaglio: b.id }, { rng });
+      eventi.push(...r.eventi);
+    }
+    for (let i = 0; i < 8 && !s.finito; i++) {
+      const r = CB.azione(s, { tipo: 'attacca', bersaglio: b.id, attacco: attacco.id }, { rng });
+      eventi.push(...r.eventi);
+      if (!r.ok) break;
+      if (b.stato !== 'attivo') {
+        const altri = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' && !CO.ha(c, 'invisibile') &&
+          (attacco.tipo === 'distanza' ? G.distanza(m, c) <= (attacco.gittata ? attacco.gittata[1] : 1) : G.distanza(m, c) <= attacco.portata));
+        if (!altri.length) break;
+        b = altri.sort((p, q) => (p.hp - q.hp) || perId(p, q))[0];
+      }
+    }
+  }
+
+  function giocaTurno(s, opts = {}) {
+    const rng = opts.rng || Math.random;
+    const eventi = [];
+    const m = CB.attivo(s);
+    if (s.finito || !m) return eventi;
+    if (m.stato === 'attivo' && m.lato !== 'pg' && !CO.incapacitato(m)) {
+      if (CO.ha(m, 'prono')) {
+        const r = CB.azione(s, { tipo: 'rialzati' }, { rng });
+        eventi.push(...r.eventi);
+      }
+      const bers = scegliBersaglio(s, m);
+      const inPortataOra = bers && mischia(m) && G.distanza(m, bers) <= mischia(m).portata;
+      if (CO.ha(m, 'afferrato') && !inPortataOra && !puoTirare(s, m, bers || m)) {
+        const r = CB.azione(s, { tipo: 'liberati' }, { rng });
+        eventi.push(...r.eventi);
+      }
+      if (bers) {
+        const a = mischia(m);
+        if (a && G.distanza(m, bers) <= a.portata) {
+          attaccaFinchePuo(s, m, bers, a, eventi, rng);
+        } else if (puoTirare(s, m, bers)) {
+          attaccaFinchePuo(s, m, bers, puoTirare(s, m, bers), eventi, rng);
+        } else {
+          const raggiunte = G.raggiungibili(s.mappa, lista(s), m, CB.passiDisponibili(s, m));
+          let dest = celleDiAttacco(s, m, bers, raggiunte)
+            .sort((p, q) => (p.costo - q.costo) || (eucl2(p, bers) - eucl2(q, bers)))[0];
+          if (!dest) dest = passoVerso(s, m, bers, raggiunte);
+          if (dest) {
+            const r = CB.azione(s, { tipo: 'muovi', a: { x: dest.x, y: dest.y } }, { rng });
+            eventi.push(...r.eventi);
+          }
+          if (!s.finito && m.stato === 'attivo' && a && G.distanza(m, bers) <= a.portata) {
+            attaccaFinchePuo(s, m, bers, a, eventi, rng);
+          }
+        }
+      }
+    }
+    if (!s.finito) {
+      const r = CB.azione(s, { tipo: 'fine' }, { rng });
+      eventi.push(...r.eventi);
+    }
+    return eventi;
+  }
+
+  const SQ_IAMOSTRI5E = { scegliBersaglio, giocaTurno };
+
+  if (isNode) module.exports = SQ_IAMOSTRI5E;
+  else root.SQ_IAMOSTRI5E = SQ_IAMOSTRI5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

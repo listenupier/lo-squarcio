@@ -1,0 +1,471 @@
+/* Baratro — Demo dello scontro tattico 5e: stato, tocchi a due fasi (anteprima poi azione) e vista per il tabellone.
+   Nessun DOM qui: la vista in js/ui.js disegna ciò che restituisce vista(). */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const req = (p, g) => (isNode ? require(p) : root[g]);
+  const R5 = req('./dnd5e/rules5e.js', 'SQ_RULES5E');
+  const BR = req('./dnd5e/bridge.js', 'SQ_BRIDGE5E');
+  const CR = req('./dnd5e/creatura5e.js', 'SQ_CREATURA5E');
+  const G = req('./dnd5e/griglia5e.js', 'SQ_GRIGLIA5E');
+  const DN = req('./dnd5e/danno5e.js', 'SQ_DANNO5E');
+  const CB = req('./dnd5e/combat5e.js', 'SQ_COMBAT5E');
+  const IA = req('./dnd5e/ia-mostri5e.js', 'SQ_IAMOSTRI5E');
+  const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
+  const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
+  const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
+  const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
+  const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
+
+  // Azioni che chiedono un bersaglio: il pulsante sceglie la modalità, poi si tocca il nemico (anteprima, poi conferma)
+  const MODI = {
+    afferra: { nome: 'Afferra', mossa: { tipo: 'afferra' } },
+    spingi_via: { nome: 'Spingi via', mossa: { tipo: 'spingi', modo: 'indietro' } },
+    spingi_giu: { nome: 'Butta a terra', mossa: { tipo: 'spingi', modo: 'prono' } },
+    aiuto: { nome: 'Aiuta', mossa: { tipo: 'aiuto' } }
+  };
+  const ERRORI = {
+    nessuna_azione: 'Hai già usato l\'azione in questo turno.',
+    non_puo_agire: 'Sei a terra: puoi solo finire il turno.',
+    incapacitato: 'Non riesci ad agire.',
+    sei_visto: 'Ti vedono: serve un muro che ti copra quasi del tutto.',
+    non_sei_a_terra: 'Sei già in piedi.',
+    movimento_insufficiente: 'Non ti resta abbastanza movimento per rialzarti.',
+    non_sei_afferrato: 'Nessuno ti tiene.',
+    velocita_zero: 'Non puoi muoverti: sei bloccato.',
+    bersaglio_troppo_grande: 'È troppo grande per te.',
+    spinta_impossibile: 'Dietro di lui non c\'è spazio.',
+    gia_afferrato: 'Lo stai già tenendo.',
+    fuori_portata: 'Devi essergli accanto.',
+    bersaglio_non_valido: 'Non è un bersaglio valido.',
+    nessuna_azione_bonus: 'Hai già usato l\'azione bonus.',
+    copertura_totale: 'Un muro lo copre del tutto.',
+    serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
+    serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
+    niente_slot: 'Non hai più slot per questo incantesimo.',
+    fuori_gittata: 'È troppo lontano per questo incantesimo.',
+    incantesimo_non_disponibile: 'Questo incantesimo non si può ancora lanciare.',
+    incantesimo_sconosciuto: 'Non conosci questo incantesimo.'
+  };
+  const NOMI_CONDIZIONE = {
+    follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
+    stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato'
+  };
+  const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
+    .filter((v, i, a) => a.indexOf(v) === i);
+  const MAP = req('./mapgen.js', 'SQ_MAPGEN');
+
+  const MAX_LOG = 40;
+  const lista = (demo) => Object.values(demo.scontro.creature);
+
+  // Eventi strutturati per la grafica (numeri di danno, tiri): id progressivo, solo i tipi che servono
+  function evStrutturato(e) {
+    if (['attacco', 'opportunita', 'preparato', 'incantesimo'].includes(e.tipo) && typeof e.colpito === 'boolean') {
+      return { tipo: e.colpito ? 'colpo' : 'mancato', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: Boolean(e.crit), colpito: e.colpito };
+    }
+    if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true };
+    if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true };
+    if (e.tipo === 'morte') return { tipo: 'morte', a: e.id, inflitti: 0, crit: false, colpito: true };
+    if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };
+    return null;
+  }
+  function aggiungiLog(demo, eventi) {
+    if (!demo.eventi) demo.eventi = [];
+    for (const e of eventi || []) {
+      if (e.testo) demo.log.push(e.testo);
+      const x = evStrutturato(e);
+      if (x) {
+        const ult = demo.eventi.length ? demo.eventi[demo.eventi.length - 1].id : 0;
+        demo.eventi.push({ id: ult + 1, ...x });
+      }
+    }
+    if (demo.log.length > MAX_LOG) demo.log.splice(0, demo.log.length - MAX_LOG);
+    if (demo.eventi.length > 40) demo.eventi.splice(0, demo.eventi.length - 40);
+  }
+
+  function celleLibere(mappa, preferite, n, occupate) {
+    const out = [];
+    const prova = (c) => {
+      const k = G.chiave(c.x, c.y);
+      if (out.length < n && G.libera(mappa, c.x, c.y) && !occupate.has(k)) {
+        occupate.add(k);
+        out.push({ x: c.x, y: c.y });
+      }
+    };
+    (preferite || []).forEach(prova);
+    for (let y = 0; y < mappa.rows && out.length < n; y++) {
+      for (let x = 0; x < mappa.cols && out.length < n; x++) prova({ x, y });
+    }
+    return out;
+  }
+
+  // Nemici dello strato: i comuni v2 (3 per strato). Con {legacy:true} i vecchi mostri di data.js, solo per i test di confronto.
+  function mostriDelloStrato(strato, opts = {}) {
+    if (!opts.legacy) return NV2.comuni(Math.max(0, Math.min(11, strato)));
+    const M = ((root.SQ_DATA || (isNode && require('./data.js'))) || {}).MOSTRI || {};
+    let pool = Object.keys(M).filter((k) => M[k].s === strato && !M[k].elite);
+    if (!pool.length) pool = Object.keys(M).filter((k) => !M[k].elite);
+    return pool.map((k) => ({ id: k, ...M[k] }));
+  }
+
+  function giocaMostri(demo, rng) {
+    for (let i = 0; i < 50 && !demo.scontro.finito; i++) {
+      const c = CB.attivo(demo.scontro);
+      if (c.lato !== 'pg') aggiungiLog(demo, IA.giocaTurno(demo.scontro, { rng }));
+      else if (SA.automatico(c)) aggiungiLog(demo, SA.turnoFolle(demo.scontro, { rng }));
+      else break;
+    }
+  }
+
+  const ORDINE_ARCHETIPI = ['muro', 'ombra', 'corda', 'scintilla', 'segnato'];
+  // Livello del gruppo atteso per strato (tarato con le simulazioni, vedi test/bilanciamento)
+  const LIVELLO_PER_STRATO = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const livelloPerStrato = (strato) => LIVELLO_PER_STRATO[Math.max(0, Math.min(LIVELLO_PER_STRATO.length - 1, strato))];
+  // I nemici seguono i giocatori in partita (1-5 telefoni)
+  const mostriPerGiocatori = (n) => Math.max(2, Math.min(7, n + 1));
+
+  // Sanità: vede solo ciò che la luce dei PG mostra (o chi gli sta addosso). Si ricollega a ogni caricamento.
+  function collegaSanita(demo) {
+    SA.collega(demo.scontro, { vede: (s, p, m) => m.stato === 'attivo' && visibile(demo, visibilitaPg(demo).visibilita, m) &&
+      G.copertura(s.mappa, [], p, m).livello < 3 });
+  }
+
+  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, rng = Math.random } = {}) {
+    archetipi = archetipi || ORDINE_ARCHETIPI.slice(0, Math.max(1, Math.min(5, giocatori)));
+    nMostri = nMostri || mostriPerGiocatori(archetipi.length);
+    livello = livello || livelloPerStrato(strato);
+    const mappa = MAP.generaStanza({ strato, seed, cols: 10, rows: 8 });
+    const occupate = new Set();
+    const postiPg = celleLibere(mappa, mappa.spawnPg, archetipi.length, occupate);
+    const postiM = celleLibere(mappa, mappa.spawnMostri, nMostri, occupate);
+    const creature = archetipi.map((a, i) => CR.daPg(R5.creaDaArchetipo(a, { id: `pg_${a}`, livello }), postiPg[i]));
+    const pool = mostriDelloStrato(strato);
+    postiM.forEach((pos, i) => {
+      const m = pool[Math.floor(rng() * pool.length)];
+      const scheda = m.v2 ? m : BR.convertiMostroLegacy(m, strato);
+      const c = CR.daMostro(scheda, pos, `m${i + 1}`);
+      c.nome = `${scheda.nome} ${i + 1}`;
+      creature.push(c);
+    });
+    const demo = {
+      scontro: CB.creaScontro({ mappa, creature, rng }),
+      selezione: null,
+      modo: null,
+      log: ['Lo scontro comincia. Tira l\'iniziativa.'],
+      messaggio: ''
+    };
+    collegaSanita(demo);
+    aggiungiLog(demo, SA.controlla(demo.scontro, { rng }));
+    giocaMostri(demo, rng);
+    return demo;
+  }
+
+  function probabilita(att, bers, attacco, creature, mappa) {
+    const f = DN.fontiVantaggio(att, bers, attacco, { creature });
+    const cop = mappa ? G.copertura(mappa, creature, att, bers) : { livello: 0, bonusCa: 0 };
+    if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} CA)`);
+    const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) - attacco.bonus;
+    const p = Math.min(0.95, Math.max(0.05, (21 - serve) / 20));
+    let out = p;
+    if (f.vantaggio && !f.svantaggio) out = 1 - (1 - p) ** 2;
+    else if (f.svantaggio && !f.vantaggio) out = p * p;
+    return { probabilita: Math.round(out * 100) / 100, motivi: f.motivi };
+  }
+
+  // Seconda arma leggera come azione bonus, se l'azione Attacco ha già usato un'arma leggera
+  function attaccoSecondaArma(s, att, bers) {
+    if (!s.turno.bonus || !s.turno.leggeraUsata) return null;
+    const d = G.distanza(att, bers);
+    return (att.attacchi || []).find((a) => a.leggera && a.id !== s.turno.leggeraUsata && a.tipo === 'mischia' && d <= (a.portata || 1)) || null;
+  }
+
+  function attaccoUtile(att, bers, mappa) {
+    const d = G.distanza(att, bers);
+    const mis = (att.attacchi || []).find((a) => a.tipo === 'mischia' && d <= (a.portata || 1));
+    if (mis) return mis;
+    if (mappa && G.copertura(mappa, [], att, bers).livello === 3) return null;
+    return (att.attacchi || []).find((a) => a.tipo === 'distanza' && a.gittata && d <= a.gittata[1]) || null;
+  }
+
+  function visibilitaPg(demo) {
+    const s = demo.scontro;
+    const luci = lista(demo).filter((c) => c.lato === 'pg' && c.stato === 'attivo')
+      .map((c) => ({ x: c.x, y: c.y, raggioChiara: 2, raggioPenombra: Math.max(4, c.scurovisione || 0) }));
+    return { luci, visibilita: MAP.calcolaVisibilita(s.mappa, luci) };
+  }
+
+  function opportunitaLungo(demo, c, percorso) {
+    if (demo.scontro.turno.disimpegno) return [];
+    const nomi = [];
+    let prev = { x: c.x, y: c.y };
+    const usate = new Set();
+    for (const p of percorso) {
+      for (const e of lista(demo)) {
+        if (e.lato === c.lato || e.stato !== 'attivo' || !e.reazione || usate.has(e.id)) continue;
+        const a = (e.attacchi || []).find((x) => x.tipo === 'mischia');
+        if (!a) continue;
+        const port = a.portata || 1;
+        if (G.distanza(e, prev) <= port && G.distanza(e, p) > port) {
+          usate.add(e.id);
+          nomi.push(e.nome);
+        }
+      }
+      prev = p;
+    }
+    return nomi;
+  }
+
+  // Visibile se illuminato, oppure accanto a un PG attivo (chi ti sta addosso lo senti anche al buio)
+  function visibile(demo, visibilita, o) {
+    if (visibilita[o.y * demo.scontro.mappa.cols + o.x] > 0) return true;
+    return lista(demo).some((c) => c.lato === 'pg' && c.stato === 'attivo' && G.distanza(c, o) <= 1);
+  }
+
+  function stessaSelezione(sel, cella, tipo) {
+    return sel && sel.x === cella.x && sel.y === cella.y && sel.tipo === tipo;
+  }
+
+  // Incantesimo con bersaglio: primo tocco = anteprima, secondo = lancio
+  function toccaIncantesimo(demo, c, cella, visto, rng, fine) {
+    const s = demo.scontro;
+    const id = demo.modo.slice(4);
+    const sp = D5I.INCANTESIMI[id];
+    const chi = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato !== 'morto');
+    const mod = MG.bersaglioDi(sp);
+    if ((mod === 'nemico' || mod === 'alleato') && (!chi || (chi.lato !== c.lato && !visto(chi)) || (mod === 'nemico' ? chi.lato === c.lato : chi.lato !== c.lato))) {
+      demo.modo = null;
+      demo.selezione = null;
+      return fine(`${sp.nome}: annullato.`);
+    }
+    if (stessaSelezione(demo.selezione, cella, demo.modo)) {
+      demo.selezione = null;
+      demo.modo = null;
+      const r = CB.azione(s, { tipo: 'incantesimo', id, bersaglio: chi && chi.id, x: cella.x, y: cella.y }, { rng });
+      aggiungiLog(demo, r.eventi);
+      return fine(r.ok ? '' : ERRORI[r.errore] || 'Non si può.');
+    }
+    const a = MG.anteprima(s, c, id, cella);
+    const nomi = a.bersagli.map((o) => o.nome).join(', ') || 'nessuno';
+    const det = [a.attacco != null ? `attacco +${a.attacco}` : '', a.cd != null ? `CD ${a.cd}` : '', a.dannoMedio != null ? `~${a.dannoMedio} danni` : ''].filter(Boolean).join(', ');
+    demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: chi && chi.id };
+    return fine(`${sp.nome}: colpisce ${nomi}${det ? ` (${det})` : ''}. Tocca di nuovo per lanciare.`);
+  }
+
+  function tocca(demo, cella, opts = {}) {
+    const rng = opts.rng || Math.random;
+    const s = demo.scontro;
+    const fine = (messaggio) => {
+      demo.messaggio = messaggio;
+      return { demo, messaggio };
+    };
+    if (s.finito) return fine('Lo scontro è finito.');
+    const c = CB.attivo(s);
+    if (c.lato !== 'pg') return fine('Tocca ai mostri.');
+    if (c.stato !== 'attivo') {
+      demo.selezione = null;
+      return fine(c.stato === 'perduto' ? `${c.nome} ha perso la mente: tocca «Fine turno».` : `${c.nome} è a terra: tocca «Fine turno».`);
+    }
+    const { visibilita } = visibilitaPg(demo);
+    const visto = (o) => visibile(demo, visibilita, o);
+    if (demo.modo && demo.modo.startsWith('inc:')) return toccaIncantesimo(demo, c, cella, visto, rng, fine);
+    const bers = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato === 'attivo');
+    if (bers && bers.lato !== c.lato && !visto(bers)) {
+      demo.selezione = null;
+      return fine('Non vedi nulla lì.');
+    }
+    const aTerra = !bers && lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato !== 'morto');
+    if (aTerra) {
+      demo.selezione = null;
+      return fine(`${aTerra.nome} è a terra qui: puoi passarci, non fermarti.`);
+    }
+
+    if (demo.modo && MODI[demo.modo]) {
+      const modo = MODI[demo.modo];
+      if (!bers || bers.lato === c.lato) {
+        demo.modo = null;
+        demo.selezione = null;
+        return fine(`${modo.nome}: annullato.`);
+      }
+      if (G.distanza(c, bers) > 1) {
+        demo.selezione = null;
+        return fine(`${modo.nome}: devi essere accanto a ${bers.nome}.`);
+      }
+      if (stessaSelezione(demo.selezione, cella, demo.modo)) {
+        demo.selezione = null;
+        demo.modo = null;
+        const r = CB.azione(s, { ...modo.mossa, bersaglio: bers.id }, { rng });
+        aggiungiLog(demo, r.eventi);
+        return fine(r.ok ? (r.eventi[0] || {}).testo || '' : ERRORI[r.errore] || 'Non si può.');
+      }
+      let det = '';
+      if (modo.mossa.tipo !== 'aiuto') {
+        const cd = CB.cdManovra(c);
+        const usaFor = R5.mod(bers.stats.FOR || 10) >= R5.mod(bers.stats.DES || 10);
+        det = ` CD ${cd}: ${bers.nome} resiste con ${usaFor ? 'Forza' : 'Destrezza'}.`;
+      }
+      demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: bers.id };
+      return fine(`${modo.nome} ${bers.nome}.${det} Tocca di nuovo per farlo.`);
+    }
+
+    if (bers && bers.lato !== c.lato) {
+      const seconda = s.turno.attacchiRimasti <= 0 && !s.turno.azione ? attaccoSecondaArma(s, c, bers) : null;
+      const attacco = seconda || attaccoUtile(c, bers, s.mappa);
+      if (!attacco) {
+        demo.selezione = null;
+        return fine(`${bers.nome} è fuori portata o dietro un muro.`);
+      }
+      if (!seconda && s.turno.attacchiRimasti <= 0 && !s.turno.azione) {
+        demo.selezione = null;
+        return fine('Hai già usato l\'azione in questo turno.');
+      }
+      if (stessaSelezione(demo.selezione, cella, 'attacca')) {
+        demo.selezione = null;
+        const r = CB.azione(s, { tipo: 'attacca', bersaglio: bers.id, attacco: attacco.id, bonus: Boolean(seconda) }, { rng });
+        aggiungiLog(demo, r.eventi);
+        return fine(r.ok ? (r.eventi.find((e) => e.tipo === 'attacco') || {}).testo || '' : 'Attacco non possibile.');
+      }
+      const pr = probabilita(c, bers, attacco, lista(demo), s.mappa);
+      demo.selezione = { x: cella.x, y: cella.y, tipo: 'attacca', bersaglio: bers.id, anteprima: { attacco: attacco.id, ...pr } };
+      return fine(`${seconda ? 'Seconda arma (azione bonus): ' : ''}${attacco.nome} contro ${bers.nome}: ${Math.round(pr.probabilita * 100)}% di colpire${pr.motivi.length ? ` (${pr.motivi.join(', ')})` : ''}. Tocca di nuovo per attaccare.`);
+    }
+    if (bers) {
+      demo.selezione = null;
+      return fine(bers.id === c.id ? 'Sei qui.' : `C'è ${bers.nome}: puoi passarci, non fermarti.`);
+    }
+
+    const raggiunte = G.raggiungibili(s.mappa, lista(demo), c, CB.passiDisponibili(s, c));
+    const k = G.chiave(cella.x, cella.y);
+    if (!raggiunte.has(k)) {
+      demo.selezione = null;
+      return fine(G.libera(s.mappa, cella.x, cella.y) ? 'Non ci arrivi con il movimento che ti resta.' : 'Lì non si passa.');
+    }
+    if (stessaSelezione(demo.selezione, cella, 'muovi')) {
+      demo.selezione = null;
+      const r = CB.azione(s, { tipo: 'muovi', a: { x: cella.x, y: cella.y } }, { rng });
+      aggiungiLog(demo, r.eventi);
+      return fine(r.ok ? '' : 'Movimento non possibile.');
+    }
+    const percorso = G.percorso(raggiunte, cella);
+    const opportunita = opportunitaLungo(demo, c, percorso);
+    demo.selezione = { x: cella.x, y: cella.y, tipo: 'muovi', anteprima: { percorso, costo: raggiunte.get(k).costo, opportunita } };
+    return fine(`${raggiunte.get(k).costo} quadretti${opportunita.length ? `. Attenzione: ti attaccheranno ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
+  }
+
+  function bottone(demo, tipo, opts = {}) {
+    const rng = opts.rng || Math.random;
+    demo.selezione = null;
+    if (demo.scontro.finito) return { demo, messaggio: 'Lo scontro è finito.' };
+    if (tipo.startsWith('inc:')) {
+      const sp = D5I.INCANTESIMI[tipo.slice(4)];
+      if (!sp) return { demo, messaggio: ERRORI.incantesimo_sconosciuto };
+      if (MG.bersaglioDi(sp) === 'nessuno') {
+        demo.modo = null;
+        const r = CB.azione(demo.scontro, { tipo: 'incantesimo', id: sp.id }, { rng });
+        aggiungiLog(demo, r.eventi);
+        demo.messaggio = r.ok ? '' : ERRORI[r.errore] || 'Non si può.';
+        return { demo, messaggio: demo.messaggio };
+      }
+      demo.modo = demo.modo === tipo ? null : tipo;
+      demo.messaggio = demo.modo ? `${sp.nome}: tocca il bersaglio.` : '';
+      return { demo, messaggio: demo.messaggio };
+    }
+    if (MODI[tipo]) {
+      demo.modo = demo.modo === tipo ? null : tipo;
+      demo.messaggio = demo.modo ? `${MODI[tipo].nome}: tocca il nemico accanto a te.` : '';
+      return { demo, messaggio: demo.messaggio };
+    }
+    demo.modo = null;
+    const r = CB.azione(demo.scontro, { tipo }, { rng });
+    aggiungiLog(demo, r.eventi);
+    if (tipo === 'fine') giocaMostri(demo, rng);
+    demo.messaggio = r.ok ? (tipo === 'fine' ? '' : (r.eventi[0] || {}).testo || '') : (ERRORI[r.errore] || 'Non si può.');
+    return { demo, messaggio: demo.messaggio };
+  }
+
+  function azioniDisponibili(s, c) {
+    if (!c || c.lato !== 'pg' || c.stato !== 'attivo' || s.finito) return [];
+    const az = s.turno.azione;
+    const puoAtt = az || s.turno.attacchiRimasti > 0;
+    const accanto = Object.values(s.creature).some((o) => o.lato !== c.lato && o.stato === 'attivo' && G.distanza(o, c) <= 1);
+    const out = [
+      { k: 'afferra', n: 'Afferra', ok: puoAtt && accanto },
+      { k: 'spingi_via', n: 'Spingi via', ok: puoAtt && accanto },
+      { k: 'spingi_giu', n: 'Butta a terra', ok: puoAtt && accanto },
+      { k: 'aiuto', n: 'Aiuta', ok: az && accanto },
+      { k: 'nascondi', n: 'Nascondi', ok: az },
+      { k: 'prepara', n: 'Prepara', ok: az }
+    ];
+    for (const e of MG.elenco(s, c)) {
+      if (e.motivo === 'presto') continue;
+      out.push({ k: 'inc:' + e.id, n: e.livello > 0 ? `${e.nome} ${e.livello}°` : e.nome, ok: e.ok, incantesimo: true });
+    }
+    if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
+    if (CO.ha(c, 'afferrato')) out.unshift({ k: 'liberati', n: 'Liberati', ok: az });
+    return out;
+  }
+
+  function vista(demo) {
+    const s = demo.scontro;
+    const tutte = lista(demo);
+    const att = CB.attivo(s);
+    const { luci, visibilita } = visibilitaPg(demo);
+    const visto = (c) => visibile(demo, visibilita, c);
+    const pedine = tutte
+      .filter((c) => (c.lato === 'pg' ? c.stato !== 'morto' : c.stato === 'attivo' && visto(c)))
+      .map((c) => ({
+        id: c.id, tipo: c.lato === 'pg' ? 'pg' : 'mostro', nome: c.nome, x: c.x, y: c.y,
+        hp: c.hp, hpMax: c.hpMax, maxHp: c.hpMax, turno: !s.finito && att && att.id === c.id,
+        condizioni: condizioniDi(c)
+      }));
+    let celleMovimento = [];
+    let celleAttacco = [];
+    if (!s.finito && att && att.lato === 'pg' && att.stato === 'attivo') {
+      const sel = demo.selezione;
+      if (sel && sel.tipo === 'muovi') {
+        celleMovimento = sel.anteprima.percorso;
+      } else {
+        celleMovimento = [...G.raggiungibili(s.mappa, tutte, att, CB.passiDisponibili(s, att)).keys()]
+          .map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; });
+      }
+      const puoAttaccare = s.turno.azione || s.turno.attacchiRimasti > 0;
+      const nemici = tutte.filter((c) => c.lato !== 'pg' && c.stato === 'attivo' && visto(c));
+      if (sel && sel.tipo !== 'muovi') {
+        celleAttacco = [{ x: sel.x, y: sel.y }];
+      } else if (demo.modo && demo.modo.startsWith('inc:')) {
+        const sp = D5I.INCANTESIMI[demo.modo.slice(4)];
+        const alleati = tutte.filter((o) => o.lato === 'pg' && o.stato !== 'morto');
+        celleAttacco = (MG.bersaglioDi(sp) === 'alleato' ? alleati : nemici).filter((o) => G.distanza(o, att) <= Math.max(1, sp.gittata)).map((o) => ({ x: o.x, y: o.y }));
+      } else if (demo.modo) {
+        celleAttacco = nemici.filter((c) => G.distanza(c, att) <= 1).map((c) => ({ x: c.x, y: c.y }));
+      } else if (puoAttaccare) {
+        celleAttacco = nemici.filter((c) => attaccoUtile(att, c, s.mappa)).map((c) => ({ x: c.x, y: c.y }));
+      } else {
+        celleAttacco = nemici.filter((c) => attaccoSecondaArma(s, att, c)).map((c) => ({ x: c.x, y: c.y }));
+      }
+    }
+    return {
+      pedine,
+      celleMovimento,
+      celleAttacco,
+      luci,
+      visibilita,
+      log: demo.log.slice(-6),
+      eventi: (demo.eventi || []).slice(),
+      turnoDi: att ? att.nome : '',
+      tuoTurno: !s.finito && att && att.lato === 'pg',
+      risorse: s.turno ? { movimento: att && CO.velocita(att) === 0 ? 0 : s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
+      azioni: azioniDisponibili(s, att),
+      modo: demo.modo || null,
+      pg: tutte.filter((c) => c.lato === 'pg').map((c) => ({ id: c.id, nome: c.nome, hp: c.hp, hpMax: c.hpMax, stato: c.stato, condizioni: condizioniDi(c), san: c.san, sanMax: c.sanMax })),
+      round: s.round,
+      esito: s.esito,
+      messaggio: demo.messaggio
+    };
+  }
+
+  const SQ_SCONTRO5E_DEMO = { avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori, collegaSanita, giocaMostri, celleLibere, aggiungiLog, mostriDelloStrato };
+
+  if (isNode) module.exports = SQ_SCONTRO5E_DEMO;
+  else root.SQ_SCONTRO5E_DEMO = SQ_SCONTRO5E_DEMO;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
