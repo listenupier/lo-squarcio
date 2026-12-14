@@ -11,7 +11,7 @@ const $=s=>document.querySelector(s);
 const V2=!!window.SQ_CAMPAGNA_V2,PGN=V2?'personaggio':'condannato'; /* campagna v2: niente Taglio né condannati */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=new URLSearchParams(location.search),SL=(window.SQ_CAMPAGNA_V2?'v2_':'')+(Q.get('slot')||'').replace(/\W/g,'');
-const LS={get(k,f=null){try{const v=localStorage.getItem(SL+k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(SL+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(SL+k)}catch(e){}}};
+const LS={get(k,f=null){try{const v=localStorage.getItem(SL+k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(SL+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(SL+k)}catch(e){}}};
 const rid=n=>Array.from({length:n},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
 const codice=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 const DEV=LS.get('sq_dev')||(()=>{const v=rid(12);LS.set('sq_dev',v);return v})();
@@ -75,7 +75,17 @@ function apriLobby(code){
  render();
 }
 function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){APP.S=m.S;sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
-function cambiato(){LS.set('sq_lobby',APP.S);sync();render();NET.diffondi({type:'stato',S:APP.S})}
+/* Salvataggio automatico: a ogni cambiamento sul telefono dell'host; copie di sicurezza a ogni scena e dopo ogni scontro. */
+let saveK='',saveErr=0;
+function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
+ const ok=LS.set('sq_lobby',S0);
+ const k=(S0.c?.cap)+':'+(S0.c?.fase)+':'+(S0.c?.scena||'')+':'+(S0.combat5e||S0.combat?'c':'-');
+ if(ok&&k!==saveK){if(saveK){const bk=LS.get('sq_bk',[]);bk.unshift({t:Date.now(),k,cap:S0.c.cap,scena:S0.c.scena||S0.c.fase,S:S0});while(bk.length>3)bk.pop();if(!LS.set('sq_bk',bk))LS.set('sq_bk',bk.slice(0,1))}saveK=k}
+ const e=$('#salvato');
+ if(ok){saveErr=0;if(e){e.textContent='Salvato';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1200)}}
+ else if(!saveErr++)toast('Salvataggio automatico non riuscito: spazio del telefono pieno o browser bloccato. Usa «Copia salvataggio».');
+}
+function cambiato(){salvaAuto();sync();render();NET.diffondi({type:'stato',S:APP.S})}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
 function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato('Non collegato');render()}
 function sync(){const s=S();if(!s)return;for(const id in s.pgs){const p=s.pgs[id];if(p.owner===DEV)APP.miei[id]=p}salvaMiei()}
@@ -106,7 +116,7 @@ function vHome(){
  return `<div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div>
  <div class="mat"><div class="tit">Entra al tavolo</div><div class="carta"><label for="jc" style="color:#4a3f30;margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:400 32px 'Dela Gothic One';letter-spacing:.2em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>
  <div class="mat"><div class="tit">Apri una partita</div><div class="carta"><p class="sm" style="margin:0 0 8px;color:#4a3f30">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p>
- ${salv&&salv.v===3?`<button class="bt sang full" data-u="riapri">Riprendi «${esc(salv.nome)}»</button><p class="xs" style="color:#4a3f30">Capitolo ${Math.min(C.CAP.length,salv.c.cap+1)} di ${C.CAP.length}</p><details data-k="nuova" ${APP.aperti.has('nuova')?'open':''}><summary style="color:#4a3f30">Nuova campagna</summary>`:''}
+ ${salv&&salv.v===3?`<button class="bt sang full" data-u="riapri">Riprendi «${esc(salv.nome)}»</button><p class="xs" style="color:#4a3f30">Capitolo ${Math.min(C.CAP.length,salv.c.cap+1)} di ${C.CAP.length}</p>${(LS.get('sq_bk',[])||[]).length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:#4a3f30">Copie di sicurezza</summary>${LS.get('sq_bk',[]).map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(String(b.scena))} · ${new Date(b.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</button>`).join('')}</details>`:''}<details data-k="nuova" ${APP.aperti.has('nuova')?'open':''}><summary style="color:#4a3f30">Nuova campagna</summary>`:''}
  <label for="tn" style="color:#4a3f30">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${salv?'leg':''} full mt" data-u="nuova">${salv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>${salv?'</details>':''}
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:#4a3f30">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details>
  ${TUT?`<button class="bt full mt" data-u="tutorial">Tutorial guidato (Capitolo 0)</button>`:''}</div></div>
@@ -228,7 +238,7 @@ function aigmBox(){
   if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
  }
  if(!getGeminiKey())h+=`<p class="xs" style="color:#4a3f30;margin:0 0 6px">Nessuna chiave Gemini: risponde il Regista offline (frasi del motore). La chiave si imposta in Lobby, «Master IA».</p>`;
- else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:#8a2a20;margin:0 0 6px">Gemini non ha risposto (chiave errata, rete o limite): ho usato il Regista offline.</p>`;
+ else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:#8a2a20;margin:0 0 6px">${esc(window.SQ_AIPROV?.ultimoErrore||'Gemini non ha risposto o la risposta non era valida')}. Ho usato il Regista offline.</p>`;
  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
  if(tab==='azione'){
   h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1"><button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
@@ -688,6 +698,7 @@ document.addEventListener('click',e=>{
   case 'ogg':APP.ogg=APP.ogg===+v?null:+v;return render();
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entra(c)}
   case 'nuova':{if(LS.get('sq_lobby')&&u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}APP.S=C.nuova(($('#tn').value||'').trim()||'Compagnia senza nome');LS.set('sq_lobby',APP.S);APP.tab='tavolo';return apriLobby(codice())}
+  case 'ripristina':{const b=LS.get('sq_bk',[])[+v];if(!b){return}APP.S=b.S;LS.set('sq_lobby',b.S);return apriLobby(LS.get('sq_hostcode')||codice())}
   case 'riapri':APP.S=LS.get('sq_lobby');return apriLobby(LS.get('sq_hostcode')||codice());
   case 'importa':{try{const x=JSON.parse($('#imp').value);if(x?.v!==3||!x.c||!x.pgs)throw 0;APP.S=x;LS.set('sq_lobby',x);apriLobby(codice())}catch(z){toast('Salvataggio non valido')}return}
   case 'esci':return esci();
