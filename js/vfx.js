@@ -87,6 +87,13 @@ const FX={
  luce(e,t,s,tutti){lampo('#fff2cc',.3,500);(tutti.length?tutti:[t]).forEach(b=>motes(b.x,b.y,26,'#ffffff',true));suona('campana',.6);return null},
  buio(e,t,s,tutti){(tutti.length?tutti:[t]).forEach(b=>{for(let i=0;i<14;i++)parts.push({x:b.x+rnd(-40,40),y:b.y+rnd(-50,50),vx:rnd(-.5,.5),vy:rnd(-.6,.2),g:0,t:0,T:rnd(50,80),s:rnd(16,30),col:'rgba(5,3,2,',tipo:'fu'})});suona('magia',.7);lampo('#000',.4,500);return null}
 };
+/* ---------- numero fluttuante (danno, cura) sul canvas: pronto per gli eventi strutturati del combattimento ----------
+   Uno "sprite" di testo leggero: compare con un piccolo scatto, sale con ease-out, svanisce. Con "riduci movimento" resta fermo. */
+const NUM_MS=900;
+function statoNumero(t){const u=Math.max(0,Math.min(1,t)),e=1-Math.pow(1-u,3);
+ return {dy:RID?0:(-42*e||0),alpha:u<.15?u/.15:u<.55?1:(1-u)/.45,scala:RID?1:(u<.2?.7+1.5*u:1)}}
+function stileNumero(valore,o={}){const cura=o.tipo==='cura';return {testo:(cura?'+':'−')+Math.abs(valore|0),col:cura?'#8fe8b8':'#ff6b6b',px:o.crit?34:26}}
+function numeroFluttuante(x,y,valore,o={}){tela();parts.push({x,y,vx:0,vy:0,g:0,t:0,T:Math.round(NUM_MS/16.7),s:0,tipo:'nu',...stileNumero(valore,o)});avvia()}
 function crepe(t){for(let i=0;i<5;i++){const a=rnd(0,Math.PI*2),L=rnd(t.w*.25,t.w*.55);let x=t.x,y=t.y+t.h*.15;const pts=[[x,y]];for(let k=0;k<4;k++){x+=Math.cos(a+rnd(-.5,.5))*L/4;y+=Math.sin(a+rnd(-.5,.5))*L/4;pts.push([x,y])}parts.push({x:0,y:0,vx:0,vy:0,g:0,t:0,T:40,s:2,col:'#1a0f08',tipo:'cr',pts})}}
 
 /* ---------- ciclo di disegno ---------- */
@@ -122,6 +129,8 @@ function frame(){
   else if(p.tipo==='ce'){cx.globalCompositeOperation=p.col==='#ff8a3a'?'lighter':'source-over';cx.globalAlpha=a;cx.fillStyle=p.col;cx.fillRect(p.x,p.y,p.s,p.s)}
   else if(p.tipo==='fu'){cx.globalCompositeOperation='source-over';const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*(1+u));g.addColorStop(0,p.col+(.35*a)+')');g.addColorStop(1,p.col+'0)');cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.s*(1+u),0,Math.PI*2);cx.fill()}
   else if(p.tipo==='fr'){if(p.t>=p.T){p.t=p.T;continue}cx.globalCompositeOperation='lighter';cx.globalAlpha=1;cx.strokeStyle='rgba(244,225,184,.9)';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*3,p.y-p.vy*3);cx.stroke();cx.strokeStyle='rgba(255,200,120,.35)';cx.lineWidth=7;cx.stroke()}
+  else if(p.tipo==='nu'){const st=statoNumero(p.t/p.T);cx.save();cx.globalCompositeOperation='source-over';cx.globalAlpha=st.alpha;cx.translate(p.x,p.y+st.dy);cx.scale(st.scala,st.scala);
+   cx.font=`800 ${p.px}px "Grenze Gotisch",serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='#14100c';cx.strokeText(p.testo,0,0);cx.fillStyle=p.col;cx.fillText(p.testo,0,0);cx.restore()}
   else if(p.tipo==='cr'){cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,a*2);cx.strokeStyle=p.col;cx.lineWidth=2;cx.beginPath();p.pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()}}
  parts=parts.filter(p=>p.t<p.T);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
  if(parts.length||strokes.length||rings.length||beams.length||impatti.length)raf=requestAnimationFrame(frame);else{raf=0;cx.clearRect(0,0,W,H)}
@@ -215,6 +224,6 @@ document.body&&document.body.classList.add("vfx-on");root.SQ_VFX={ov,dopoRender,
   const nuovi=S.vfx.filter(e=>e.n>visto);visto=ult;if(!nuovi.length)return;
   coda.push(...nuovi);setTimeout(prossimo,30);
  },
- gioca,attivo:()=>occupato||coda.length>0
+ gioca,numeroFluttuante,statoNumero,stileNumero,NUM_MS,attivo:()=>occupato||coda.length>0
 };
 })(this);
