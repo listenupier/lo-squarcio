@@ -50,7 +50,7 @@ const mostro=(id,cls='')=>{
  else if(INK?.mostri?.[id])base=INK.mostri[id](cls);
  else base=ART.mostro(id,cls);
  const MI={ratto:'topo_sentina',cordaio:'impiccato_gassa',madre:'madre_brolo',ossario:'ossario_strisciante',medusa:'medusa_caigo',pescatore:'barcaiolo_cieco',leviatano:'caigo_che_cammina',annegato:'annegato_ribasso',scimmia:'scimmia_radice',guardiano:'battaglio_vivo',tessitore:'potatore_senza_testa'};
- return IMG?.wrap?IMG.wrap('m_'+(MI[id]||id),base,'m-slot '+cls,esc(id)):base;
+ const v2=window.SQ_NEMICI5E?.scheda(id);return IMG?.wrap?IMG.wrap(v2?v2.img:'m_'+(MI[id]||id),base,'m-slot '+cls,esc(v2?v2.nome:id)):base;
 };
 const dado=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L92 28 L92 72 L50 96 L8 72 L8 28Z" fill="#e8e0cb" stroke="#14100c" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 4 L72 60 L28 60Z" fill="#f4eedd"/><path d="M8 28 L28 60 L8 72Z M92 28 L72 60 L92 72Z" fill="#c9bc9c"/><path d="M28 60 L50 96 L72 60Z" fill="#b5a682"/><path d="M50 4 L72 60 L28 60Z M28 60 L8 28 M72 60 L92 28 M28 60 L50 96 L72 60 M8 72 L28 60 M92 72 L72 60" stroke="#14100c" stroke-width="2" fill="none" stroke-linejoin="round"/><text x="50" y="52" text-anchor="middle" font-family="'Dela Gothic One'" font-size="${String(n).length>1?21:25}" fill="${n==20?'#a3141c':n==1?'#5a0a10':'#14100c'}">${n}</text></svg>`;
 const VS=['corda','radici','ossa','nebbia','campana','coro'];
