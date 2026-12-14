@@ -12,6 +12,40 @@
   const DN = req('./dnd5e/danno5e.js', 'SQ_DANNO5E');
   const CB = req('./dnd5e/combat5e.js', 'SQ_COMBAT5E');
   const IA = req('./dnd5e/ia-mostri5e.js', 'SQ_IAMOSTRI5E');
+  const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
+
+  // Azioni che chiedono un bersaglio: il pulsante sceglie la modalità, poi si tocca il nemico (anteprima, poi conferma)
+  const MODI = {
+    afferra: { nome: 'Afferra', mossa: { tipo: 'afferra' } },
+    spingi_via: { nome: 'Spingi via', mossa: { tipo: 'spingi', modo: 'indietro' } },
+    spingi_giu: { nome: 'Butta a terra', mossa: { tipo: 'spingi', modo: 'prono' } },
+    aiuto: { nome: 'Aiuta', mossa: { tipo: 'aiuto' } }
+  };
+  const ERRORI = {
+    nessuna_azione: 'Hai già usato l\'azione in questo turno.',
+    non_puo_agire: 'Sei a terra: puoi solo finire il turno.',
+    incapacitato: 'Non riesci ad agire.',
+    sei_visto: 'Ti vedono: serve un muro che ti copra quasi del tutto.',
+    non_sei_a_terra: 'Sei già in piedi.',
+    movimento_insufficiente: 'Non ti resta abbastanza movimento per rialzarti.',
+    non_sei_afferrato: 'Nessuno ti tiene.',
+    velocita_zero: 'Non puoi muoverti: sei bloccato.',
+    bersaglio_troppo_grande: 'È troppo grande per te.',
+    spinta_impossibile: 'Dietro di lui non c\'è spazio.',
+    gia_afferrato: 'Lo stai già tenendo.',
+    fuori_portata: 'Devi essergli accanto.',
+    bersaglio_non_valido: 'Non è un bersaglio valido.',
+    nessuna_azione_bonus: 'Hai già usato l\'azione bonus.',
+    copertura_totale: 'Un muro lo copre del tutto.',
+    serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
+    serve_attacco_leggero: 'Prima attacca con un\'arma leggera.'
+  };
+  const NOMI_CONDIZIONE = {
+    prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
+    stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato'
+  };
+  const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
+    .filter((v, i, a) => a.indexOf(v) === i);
   const MAP = req('./mapgen.js', 'SQ_MAPGEN');
 
   const MAX_LOG = 40;
@@ -68,6 +102,7 @@
     const demo = {
       scontro: CB.creaScontro({ mappa, creature, rng }),
       selezione: null,
+      modo: null,
       log: ['Lo scontro comincia. Tira l\'iniziativa.'],
       messaggio: ''
     };
@@ -75,9 +110,11 @@
     return demo;
   }
 
-  function probabilita(att, bers, attacco, creature) {
+  function probabilita(att, bers, attacco, creature, mappa) {
     const f = DN.fontiVantaggio(att, bers, attacco, { creature });
-    const serve = bers.ca - attacco.bonus;
+    const cop = mappa ? G.copertura(mappa, creature, att, bers) : { livello: 0, bonusCa: 0 };
+    if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} CA)`);
+    const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) - attacco.bonus;
     const p = Math.min(0.95, Math.max(0.05, (21 - serve) / 20));
     let out = p;
     if (f.vantaggio && !f.svantaggio) out = 1 - (1 - p) ** 2;
@@ -85,11 +122,18 @@
     return { probabilita: Math.round(out * 100) / 100, motivi: f.motivi };
   }
 
+  // Seconda arma leggera come azione bonus, se l'azione Attacco ha già usato un'arma leggera
+  function attaccoSecondaArma(s, att, bers) {
+    if (!s.turno.bonus || !s.turno.leggeraUsata) return null;
+    const d = G.distanza(att, bers);
+    return (att.attacchi || []).find((a) => a.leggera && a.id !== s.turno.leggeraUsata && a.tipo === 'mischia' && d <= (a.portata || 1)) || null;
+  }
+
   function attaccoUtile(att, bers, mappa) {
     const d = G.distanza(att, bers);
     const mis = (att.attacchi || []).find((a) => a.tipo === 'mischia' && d <= (a.portata || 1));
     if (mis) return mis;
-    if (mappa && !G.lineaDiVista(mappa, att, bers)) return null;
+    if (mappa && G.copertura(mappa, [], att, bers).livello === 3) return null;
     return (att.attacchi || []).find((a) => a.tipo === 'distanza' && a.gittata && d <= a.gittata[1]) || null;
   }
 
@@ -158,32 +202,61 @@
       return fine(`${aTerra.nome} è a terra qui: puoi passarci, non fermarti.`);
     }
 
+    if (demo.modo && MODI[demo.modo]) {
+      const modo = MODI[demo.modo];
+      if (!bers || bers.lato === c.lato) {
+        demo.modo = null;
+        demo.selezione = null;
+        return fine(`${modo.nome}: annullato.`);
+      }
+      if (G.distanza(c, bers) > 1) {
+        demo.selezione = null;
+        return fine(`${modo.nome}: devi essere accanto a ${bers.nome}.`);
+      }
+      if (stessaSelezione(demo.selezione, cella, demo.modo)) {
+        demo.selezione = null;
+        demo.modo = null;
+        const r = CB.azione(s, { ...modo.mossa, bersaglio: bers.id }, { rng });
+        aggiungiLog(demo, r.eventi);
+        return fine(r.ok ? (r.eventi[0] || {}).testo || '' : ERRORI[r.errore] || 'Non si può.');
+      }
+      let det = '';
+      if (modo.mossa.tipo !== 'aiuto') {
+        const cd = CB.cdManovra(c);
+        const usaFor = R5.mod(bers.stats.FOR || 10) >= R5.mod(bers.stats.DES || 10);
+        det = ` CD ${cd}: ${bers.nome} resiste con ${usaFor ? 'Forza' : 'Destrezza'}.`;
+      }
+      demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: bers.id };
+      return fine(`${modo.nome} ${bers.nome}.${det} Tocca di nuovo per farlo.`);
+    }
+
     if (bers && bers.lato !== c.lato) {
-      const attacco = attaccoUtile(c, bers, s.mappa);
+      const seconda = s.turno.attacchiRimasti <= 0 && !s.turno.azione ? attaccoSecondaArma(s, c, bers) : null;
+      const attacco = seconda || attaccoUtile(c, bers, s.mappa);
       if (!attacco) {
         demo.selezione = null;
         return fine(`${bers.nome} è fuori portata o dietro un muro.`);
       }
-      if (s.turno.attacchiRimasti <= 0 && !s.turno.azione) {
+      if (!seconda && s.turno.attacchiRimasti <= 0 && !s.turno.azione) {
         demo.selezione = null;
         return fine('Hai già usato l\'azione in questo turno.');
       }
       if (stessaSelezione(demo.selezione, cella, 'attacca')) {
         demo.selezione = null;
-        const r = CB.azione(s, { tipo: 'attacca', bersaglio: bers.id, attacco: attacco.id }, { rng });
+        const r = CB.azione(s, { tipo: 'attacca', bersaglio: bers.id, attacco: attacco.id, bonus: Boolean(seconda) }, { rng });
         aggiungiLog(demo, r.eventi);
         return fine(r.ok ? (r.eventi.find((e) => e.tipo === 'attacco') || {}).testo || '' : 'Attacco non possibile.');
       }
-      const pr = probabilita(c, bers, attacco, lista(demo));
+      const pr = probabilita(c, bers, attacco, lista(demo), s.mappa);
       demo.selezione = { x: cella.x, y: cella.y, tipo: 'attacca', bersaglio: bers.id, anteprima: { attacco: attacco.id, ...pr } };
-      return fine(`${attacco.nome} contro ${bers.nome}: ${Math.round(pr.probabilita * 100)}% di colpire${pr.motivi.length ? ` (${pr.motivi.join(', ')})` : ''}. Tocca di nuovo per attaccare.`);
+      return fine(`${seconda ? 'Seconda arma (azione bonus): ' : ''}${attacco.nome} contro ${bers.nome}: ${Math.round(pr.probabilita * 100)}% di colpire${pr.motivi.length ? ` (${pr.motivi.join(', ')})` : ''}. Tocca di nuovo per attaccare.`);
     }
     if (bers) {
       demo.selezione = null;
       return fine(bers.id === c.id ? 'Sei qui.' : `C'è ${bers.nome}: puoi passarci, non fermarti.`);
     }
 
-    const raggiunte = G.raggiungibili(s.mappa, lista(demo), c, s.turno.movimento);
+    const raggiunte = G.raggiungibili(s.mappa, lista(demo), c, CB.passiDisponibili(s, c));
     const k = G.chiave(cella.x, cella.y);
     if (!raggiunte.has(k)) {
       demo.selezione = null;
@@ -205,12 +278,35 @@
     const rng = opts.rng || Math.random;
     demo.selezione = null;
     if (demo.scontro.finito) return { demo, messaggio: 'Lo scontro è finito.' };
+    if (MODI[tipo]) {
+      demo.modo = demo.modo === tipo ? null : tipo;
+      demo.messaggio = demo.modo ? `${MODI[tipo].nome}: tocca il nemico accanto a te.` : '';
+      return { demo, messaggio: demo.messaggio };
+    }
+    demo.modo = null;
     const r = CB.azione(demo.scontro, { tipo }, { rng });
     aggiungiLog(demo, r.eventi);
     if (tipo === 'fine') giocaMostri(demo, rng);
-    const errori = { nessuna_azione: 'Hai già usato l\'azione in questo turno.', non_puo_agire: 'Sei a terra: puoi solo finire il turno.' };
-    demo.messaggio = r.ok ? '' : (errori[r.errore] || 'Non si può.');
+    demo.messaggio = r.ok ? (tipo === 'fine' ? '' : (r.eventi[0] || {}).testo || '') : (ERRORI[r.errore] || 'Non si può.');
     return { demo, messaggio: demo.messaggio };
+  }
+
+  function azioniDisponibili(s, c) {
+    if (!c || c.lato !== 'pg' || c.stato !== 'attivo' || s.finito) return [];
+    const az = s.turno.azione;
+    const puoAtt = az || s.turno.attacchiRimasti > 0;
+    const accanto = Object.values(s.creature).some((o) => o.lato !== c.lato && o.stato === 'attivo' && G.distanza(o, c) <= 1);
+    const out = [
+      { k: 'afferra', n: 'Afferra', ok: puoAtt && accanto },
+      { k: 'spingi_via', n: 'Spingi via', ok: puoAtt && accanto },
+      { k: 'spingi_giu', n: 'Butta a terra', ok: puoAtt && accanto },
+      { k: 'aiuto', n: 'Aiuta', ok: az && accanto },
+      { k: 'nascondi', n: 'Nascondi', ok: az },
+      { k: 'prepara', n: 'Prepara', ok: az }
+    ];
+    if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
+    if (CO.ha(c, 'afferrato')) out.unshift({ k: 'liberati', n: 'Liberati', ok: az });
+    return out;
   }
 
   function vista(demo) {
@@ -223,7 +319,8 @@
       .filter((c) => (c.lato === 'pg' ? c.stato !== 'morto' : c.stato === 'attivo' && visto(c)))
       .map((c) => ({
         id: c.id, tipo: c.lato === 'pg' ? 'pg' : 'mostro', nome: c.nome, x: c.x, y: c.y,
-        hp: c.hp, hpMax: c.hpMax, maxHp: c.hpMax, turno: !s.finito && att && att.id === c.id
+        hp: c.hp, hpMax: c.hpMax, maxHp: c.hpMax, turno: !s.finito && att && att.id === c.id,
+        condizioni: condizioniDi(c)
       }));
     let celleMovimento = [];
     let celleAttacco = [];
@@ -232,15 +329,19 @@
       if (sel && sel.tipo === 'muovi') {
         celleMovimento = sel.anteprima.percorso;
       } else {
-        celleMovimento = [...G.raggiungibili(s.mappa, tutte, att, s.turno.movimento).keys()]
+        celleMovimento = [...G.raggiungibili(s.mappa, tutte, att, CB.passiDisponibili(s, att)).keys()]
           .map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; });
       }
       const puoAttaccare = s.turno.azione || s.turno.attacchiRimasti > 0;
-      if (sel && sel.tipo === 'attacca') {
+      const nemici = tutte.filter((c) => c.lato !== 'pg' && c.stato === 'attivo' && visto(c));
+      if (sel && sel.tipo !== 'muovi') {
         celleAttacco = [{ x: sel.x, y: sel.y }];
+      } else if (demo.modo) {
+        celleAttacco = nemici.filter((c) => G.distanza(c, att) <= 1).map((c) => ({ x: c.x, y: c.y }));
       } else if (puoAttaccare) {
-        celleAttacco = tutte.filter((c) => c.lato !== 'pg' && c.stato === 'attivo' && visto(c) && attaccoUtile(att, c, s.mappa))
-          .map((c) => ({ x: c.x, y: c.y }));
+        celleAttacco = nemici.filter((c) => attaccoUtile(att, c, s.mappa)).map((c) => ({ x: c.x, y: c.y }));
+      } else {
+        celleAttacco = nemici.filter((c) => attaccoSecondaArma(s, att, c)).map((c) => ({ x: c.x, y: c.y }));
       }
     }
     return {
@@ -252,8 +353,10 @@
       log: demo.log.slice(-6),
       turnoDi: att ? att.nome : '',
       tuoTurno: !s.finito && att && att.lato === 'pg',
-      risorse: s.turno ? { movimento: s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti } : null,
-      pg: tutte.filter((c) => c.lato === 'pg').map((c) => ({ id: c.id, nome: c.nome, hp: c.hp, hpMax: c.hpMax, stato: c.stato })),
+      risorse: s.turno ? { movimento: att && CO.velocita(att) === 0 ? 0 : s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
+      azioni: azioniDisponibili(s, att),
+      modo: demo.modo || null,
+      pg: tutte.filter((c) => c.lato === 'pg').map((c) => ({ id: c.id, nome: c.nome, hp: c.hp, hpMax: c.hpMax, stato: c.stato, condizioni: condizioniDi(c) })),
       round: s.round,
       esito: s.esito,
       messaggio: demo.messaggio

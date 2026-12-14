@@ -5,6 +5,9 @@
   const isNode = typeof module !== 'undefined';
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
+  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+
+  const INERMI = ['paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
 
   function fontiVantaggio(att, bers, attacco, contesto = {}) {
     const motivi = [];
@@ -12,7 +15,7 @@
     let svantaggio = false;
     const dist = G.distanza(att, bers);
 
-    if (bers.schivata && bers.stato === 'attivo') {
+    if (bers.schivata && bers.stato === 'attivo' && !CO.incapacitato(bers) && CO.velocita(bers) !== 0) {
       svantaggio = true;
       motivi.push('il bersaglio schiva');
     }
@@ -28,10 +31,27 @@
         motivi.push('gittata lunga');
       }
     }
-    if (bers.stato === 'privo_di_sensi') {
-      vantaggio = true;
-      motivi.push('bersaglio a terra privo di sensi');
+    const ha = (c, id) => CO.ha(c, id);
+    const sv = (motivo) => { svantaggio = true; motivi.push(motivo); };
+    const va = (motivo) => { vantaggio = true; motivi.push(motivo); };
+    // condizioni di chi attacca
+    if (ha(att, 'accecato')) sv('sei accecato');
+    if (ha(att, 'avvelenato')) sv('sei avvelenato');
+    if (ha(att, 'spaventato')) sv('hai paura');
+    if (ha(att, 'prono')) sv('sei a terra');
+    if (ha(att, 'trattenuto')) sv('sei trattenuto');
+    if (CO.trova(att, 'afferrato').some((x) => x.fonte !== bers.id)) sv('sei afferrato');
+    if (ha(att, 'invisibile')) va(CO.trova(att, 'invisibile').some((x) => x.fonte === 'nascondersi') ? 'sei nascosto' : 'sei invisibile');
+    // condizioni del bersaglio
+    if (ha(bers, 'invisibile')) sv('non vedi il bersaglio');
+    if (ha(bers, 'accecato')) va('il bersaglio non vede');
+    if (ha(bers, 'trattenuto')) va('il bersaglio è trattenuto');
+    if (INERMI.some((id) => ha(bers, id))) va(bers.stato === 'privo_di_sensi' ? 'bersaglio a terra privo di sensi' : 'bersaglio inerme');
+    else if (ha(bers, 'prono')) {
+      if (dist <= 1) va('bersaglio a terra');
+      else sv('bersaglio a terra, lontano');
     }
+    if (CO.trova(bers, 'aiuto').some((x) => x.fonte !== att.id && x.dati && x.dati.lato === att.lato)) va('un alleato ti aiuta');
     return { vantaggio, svantaggio, motivi };
   }
 
@@ -47,9 +67,8 @@
   function tiraAttacco(att, bers, attacco, opts = {}) {
     const errore = controllaDistanza(att, bers, attacco);
     if (errore) return { errore };
-    if (attacco.tipo === 'distanza' && opts.mappa && !G.lineaDiVista(opts.mappa, att, bers)) {
-      return { errore: 'nessuna_linea_di_vista' };
-    }
+    const cop = opts.mappa ? G.copertura(opts.mappa, opts.creature || [], att, bers) : { livello: 0, nome: 'nessuna', bonusCa: 0 };
+    if (cop.livello === 3) return { errore: 'copertura_totale' };
     const fonti = fontiVantaggio(att, bers, attacco, opts);
     const esito = R5.tiraD20({
       vantaggio: fonti.vantaggio,
@@ -59,8 +78,9 @@
       rng: opts.rng
     });
     let crit = esito.crit;
-    const colpito = crit || (!esito.fumble && esito.tot >= bers.ca);
-    if (colpito && attacco.tipo === 'mischia' && bers.stato === 'privo_di_sensi' && G.distanza(att, bers) <= 1) {
+    const caEffettiva = bers.ca + cop.bonusCa;
+    const colpito = crit || (!esito.fumble && esito.tot >= caEffettiva);
+    if (colpito && (CO.ha(bers, 'privo_di_sensi') || CO.ha(bers, 'paralizzato')) && G.distanza(att, bers) <= 1) {
       crit = true;
     }
     let danni = 0;
@@ -76,7 +96,9 @@
       tot: esito.tot,
       danni,
       tipoDanno: attacco.tipoDanno,
-      motivi: fonti.motivi
+      ca: caEffettiva,
+      copertura: cop.nome,
+      motivi: cop.livello ? fonti.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} CA)`) : fonti.motivi
     };
   }
 

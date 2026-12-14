@@ -9,6 +9,11 @@ function mappa5() {
   celle[1][2] = 1;
   return { cols: 5, rows: 5, celle };
 }
+function mappaCon(cols, rows, muri) {
+  const celle = Array.from({ length: rows }, () => Array(cols).fill(0));
+  for (const [x, y] of muri) celle[y][x] = 1;
+  return { cols, rows, celle };
+}
 const cr = (id, lato, x, y, extra = {}) => ({ id, lato, x, y, taglia: 'media', stato: 'attivo', ...extra });
 
 test('distanza Chebyshev: la diagonale vale 1', () => {
@@ -81,4 +86,31 @@ test('inPortata e lineaDiVista', () => {
   const m = mappa5();
   assert.equal(G.lineaDiVista(m, { x: 0, y: 1 }, { x: 4, y: 1 }), false);
   assert.equal(G.lineaDiVista(m, { x: 0, y: 0 }, { x: 4, y: 0 }), true);
+});
+
+test('copertura: campo aperto nessuna, colonna in mezzo mezza, feritoia tre quarti, muro pieno totale', () => {
+  const m = mappaCon(8, 5, []);
+  assert.equal(G.copertura(m, [], { x: 0, y: 2 }, { x: 4, y: 2 }).livello, 0);
+  const colonna = mappaCon(8, 5, [[2, 2]]);
+  const r = G.copertura(colonna, [], { x: 0, y: 2 }, { x: 4, y: 2 });
+  assert.equal(r.livello, 1);
+  assert.equal(r.bonusCa, 2);
+  // feritoia: muro con un solo varco, attaccante di sbieco
+  const feritoia = mappaCon(8, 5, [[3, 0], [3, 1], [3, 3], [3, 4]]);
+  const f = G.copertura(feritoia, [], { x: 2, y: 0 }, { x: 4, y: 2 });
+  assert.equal(f.nome, 'tre quarti');
+  assert.equal(f.bonusCa, 5);
+  // tre muri in colonna fra i due: niente passa
+  assert.equal(G.copertura(mappaCon(8, 5, [[3, 1], [3, 2], [3, 3]]), [], { x: 0, y: 2 }, { x: 4, y: 2 }).livello, 3);
+  const pieno = mappaCon(8, 5, [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]]);
+  const t = G.copertura(pieno, [], { x: 0, y: 2 }, { x: 4, y: 2 });
+  assert.equal(t.livello, 3);
+  assert.equal(t.nome, 'totale');
+});
+
+test('copertura: una creatura in mezzo dà mezza copertura, i morti no', () => {
+  const m = mappaCon(8, 5, []);
+  const mezzo = { id: 'x', x: 2, y: 2, stato: 'attivo' };
+  assert.equal(G.copertura(m, [mezzo], { id: 'a', x: 0, y: 2 }, { id: 'b', x: 4, y: 2 }).livello, 1);
+  assert.equal(G.copertura(m, [{ ...mezzo, stato: 'morto' }], { id: 'a', x: 0, y: 2 }, { id: 'b', x: 4, y: 2 }).livello, 0);
 });

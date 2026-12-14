@@ -36,7 +36,8 @@
       danno: [arma.danno[0], arma.danno[1], modStat],
       tipoDanno: arma.dannoTipo,
       portata: prop.includes('portata') ? 2 : 1,
-      gittata: arma.gittata ? [...arma.gittata] : null
+      gittata: arma.gittata ? [...arma.gittata] : null,
+      leggera: prop.includes('leggera')
     };
   }
 
@@ -74,6 +75,8 @@
       stats: { ...pg.stats },
       livello: pg.livello || 1,
       classe: pg.classe,
+      competenze: [...(pg.competenze || [])],
+      ...(pg.tsCompetenti ? { tsCompetenti: [...pg.tsCompetenti] } : {}),
       attacchi,
       scurovisione: quadrettiDaMetri(pg.scurovisione),
       ref: pg
@@ -96,6 +99,9 @@
       stats: { ...(scheda.stats || {}) },
       cr: scheda.cr,
       multiattacco: scheda.multiattacco || 1,
+      manovre: [...(scheda.manovre || [])],
+      competenze: [...(scheda.competenze || [])],
+      ts: [...(scheda.ts || [])],
       attacchi: (scheda.attacchi || []).map((a, i) => ({
         id: a.id || `att_${i}`,
         nome: a.nome,
@@ -104,7 +110,8 @@
         danno: [...a.danno],
         tipoDanno: a.tipo || a.tipoDanno || 'contundente',
         portata: a.portata || 1,
-        gittata: a.gittata ? [...a.gittata] : null
+        gittata: a.gittata ? [...a.gittata] : null,
+        leggera: Boolean(a.leggera)
       })),
       scurovisione: Number.isFinite(scheda.scurovisione) ? scheda.scurovisione : 12,
       resistenze: [...(scheda.resistenze || [])],

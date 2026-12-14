@@ -5,6 +5,7 @@
   const isNode = typeof module !== 'undefined';
   const CB = isNode ? require('./combat5e.js') : root.SQ_COMBAT5E;
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
+  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const lista = (s) => Object.values(s.creature);
   const eucl2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
@@ -23,7 +24,7 @@
     const a = distanzaAtt(m);
     if (!a || !a.gittata || minacciato(s, m)) return null;
     if (G.distanza(m, bers) > a.gittata[1]) return null;
-    if (!G.lineaDiVista(s.mappa, m, bers)) return null;
+    if (G.copertura(s.mappa, lista(s), m, bers).livello === 3) return null;
     return a;
   }
 
@@ -57,7 +58,7 @@
   }
 
   function scegliBersaglio(s, m) {
-    const pg = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo');
+    const pg = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' && !CO.ha(c, 'invisibile'));
     if (!pg.length) return null;
     const passi = s.turno && CB.attivo(s) === m ? s.turno.movimento : m.vel;
     const raggiunte = G.raggiungibili(s.mappa, lista(s), m, passi);
@@ -72,12 +73,18 @@
 
   function attaccaFinchePuo(s, m, bers, attacco, eventi, rng) {
     let b = bers;
+    // manovra di scheda: prima afferra, poi colpisce
+    if ((m.manovre || []).includes('afferra') && attacco.tipo === 'mischia' && G.distanza(m, b) <= 1 &&
+        !CO.trova(b, 'afferrato').some((x) => x.fonte === m.id)) {
+      const r = CB.azione(s, { tipo: 'afferra', bersaglio: b.id }, { rng });
+      eventi.push(...r.eventi);
+    }
     for (let i = 0; i < 8 && !s.finito; i++) {
       const r = CB.azione(s, { tipo: 'attacca', bersaglio: b.id, attacco: attacco.id }, { rng });
       eventi.push(...r.eventi);
       if (!r.ok) break;
       if (b.stato !== 'attivo') {
-        const altri = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' &&
+        const altri = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' && !CO.ha(c, 'invisibile') &&
           (attacco.tipo === 'distanza' ? G.distanza(m, c) <= (attacco.gittata ? attacco.gittata[1] : 1) : G.distanza(m, c) <= attacco.portata));
         if (!altri.length) break;
         b = altri.sort((p, q) => (p.hp - q.hp) || perId(p, q))[0];
@@ -90,8 +97,17 @@
     const eventi = [];
     const m = CB.attivo(s);
     if (s.finito || !m) return eventi;
-    if (m.stato === 'attivo' && m.lato !== 'pg') {
+    if (m.stato === 'attivo' && m.lato !== 'pg' && !CO.incapacitato(m)) {
+      if (CO.ha(m, 'prono')) {
+        const r = CB.azione(s, { tipo: 'rialzati' }, { rng });
+        eventi.push(...r.eventi);
+      }
       const bers = scegliBersaglio(s, m);
+      const inPortataOra = bers && mischia(m) && G.distanza(m, bers) <= mischia(m).portata;
+      if (CO.ha(m, 'afferrato') && !inPortataOra && !puoTirare(s, m, bers || m)) {
+        const r = CB.azione(s, { tipo: 'liberati' }, { rng });
+        eventi.push(...r.eventi);
+      }
       if (bers) {
         const a = mischia(m);
         if (a && G.distanza(m, bers) <= a.portata) {
@@ -99,7 +115,7 @@
         } else if (puoTirare(s, m, bers)) {
           attaccaFinchePuo(s, m, bers, puoTirare(s, m, bers), eventi, rng);
         } else {
-          const raggiunte = G.raggiungibili(s.mappa, lista(s), m, s.turno.movimento);
+          const raggiunte = G.raggiungibili(s.mappa, lista(s), m, CB.passiDisponibili(s, m));
           let dest = celleDiAttacco(s, m, bers, raggiunte)
             .sort((p, q) => (p.costo - q.costo) || (eucl2(p, bers) - eucl2(q, bers)))[0];
           if (!dest) dest = passoVerso(s, m, bers, raggiunte);

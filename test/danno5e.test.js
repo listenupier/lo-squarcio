@@ -101,7 +101,7 @@ test('niente tiri a distanza attraverso un muro', () => {
   const a = pg();
   const b = mostro({ x: 4 });
   const r = DN.tiraAttacco(a, b, arco, { creature: [a, b], mappa, rng: Math.random });
-  assert.equal(r.errore, 'nessuna_linea_di_vista');
+  assert.equal(r.errore, 'copertura_totale');
 });
 
 test('un PG stabilizzato che subisce danno torna a terra con un fallimento', () => {
@@ -118,4 +118,22 @@ test('danno a un PG privo di sensi: un fallimento, due se critico, tre = morto',
   DN.applicaDanno(p, 2, 'tagliente', { crit: true });
   assert.equal(p.morte.fallimenti, 3);
   assert.equal(p.stato, 'morto');
+});
+
+test('copertura: mezza aggiunge 2 alla CA e compare nei motivi; totale rifiuta l\'attacco', () => {
+  const celle = Array.from({ length: 5 }, () => Array(8).fill(0));
+  celle[2][2] = 1;
+  const mappa = { cols: 8, rows: 5, celle };
+  const a = pg({ x: 0, y: 2 });
+  const b = mostro({ x: 4, y: 2, ca: 12 });
+  const r = DN.tiraAttacco(a, b, arco, { creature: [a, b], mappa, rng: seqRng([d20(9)]) });
+  assert.equal(r.tot, 13);
+  assert.equal(r.ca, 14);
+  assert.equal(r.colpito, false);
+  assert.ok(r.motivi.some((m) => m.includes('copertura mezza')));
+  const celle2 = Array.from({ length: 5 }, () => Array(8).fill(0));
+  celle2[1][3] = celle2[2][3] = celle2[3][3] = 1;
+  const chiuso = { cols: 8, rows: 5, celle: celle2 };
+  const lancia = { ...spada, portata: 9 };
+  assert.equal(DN.tiraAttacco(a, b, lancia, { creature: [a, b], mappa: chiuso, rng: Math.random }).errore, 'copertura_totale');
 });

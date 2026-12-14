@@ -7,14 +7,18 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const DN = isNode ? require('./danno5e.js') : root.SQ_DANNO5E;
   const CR = isNode ? require('./creatura5e.js') : root.SQ_CREATURA5E;
+  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const lista = (s) => Object.values(s.creature);
   const ok = (eventi = []) => ({ ok: true, eventi });
   const ko = (errore) => ({ ok: false, errore, eventi: [] });
 
   function nuovoTurno(c) {
-    return { movimento: c.vel, azione: true, bonus: true, attacchiRimasti: 0, disimpegno: false };
+    // la velocità 0 (afferrato, ecc.) si controlla al momento di muoversi: chi si libera può ancora usare il suo movimento
+    return { movimento: c.vel, azione: true, bonus: true, attacchiRimasti: 0, disimpegno: false, leggeraUsata: null };
   }
+
+
 
   function creaScontro({ mappa, creature, rng = Math.random }) {
     const s = {
@@ -70,11 +74,19 @@
   function colpisci(s, att, bers, attacco, eventi, rng, tipoEv) {
     const r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
     if (r.errore) return r;
+    // l'Aiuto vale per un solo attacco di un alleato
+    const aiuti = CO.trova(bers, 'aiuto').filter((x) => x.fonte !== att.id && x.dati && x.dati.lato === att.lato);
+    if (aiuti.length) CO.togli(bers, 'aiuto', aiuti[0].fonte);
+    // chi attacca da nascosto si rivela
+    if (CO.trova(att, 'invisibile').some((x) => x.fonte === 'nascondersi')) {
+      CO.togli(att, 'invisibile', 'nascondersi');
+      emetti(s, eventi, { tipo: 'rivelato', id: att.id, testo: `${att.nome} esce dall'ombra.` });
+    }
     const base = {
       tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, tiro: r.tiro, tot: r.tot,
       colpito: r.colpito, crit: r.crit, danni: r.danni, motivi: r.motivi
     };
-    const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : '';
+    const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : tipoEv === 'preparato' ? 'Azione preparata: ' : '';
     if (!r.colpito) {
       emetti(s, eventi, { ...base, testo: `${pre}${att.nome} manca ${bers.nome} (${r.tot} contro CA ${bers.ca}).` });
       return r;
@@ -87,20 +99,52 @@
     } else if (d.stato === 'privo_di_sensi' && bers.hp === 0) {
       emetti(s, eventi, { tipo: 'cade', id: bers.id, testo: `${bers.nome} cade privo di sensi.` });
     }
+    if (bers.concentrazione && d.inflitti > 0) {
+      const cc = CO.controllaConcentrazione(bers, d.inflitti, { rng });
+      emetti(s, eventi, { tipo: 'concentrazione', id: bers.id, mantenuta: cc.mantenuta,
+        testo: cc.mantenuta ? `${bers.nome} resta concentrato.` : `${bers.nome} perde la concentrazione.` });
+    }
+    verificaPrese(s, eventi);
     return r;
   }
 
+  function trascinati(s, c) {
+    return lista(s).filter((o) => o.stato !== 'morto' && CO.trova(o, 'afferrato').some((x) => x.fonte === c.id));
+  }
+
+  // Muoversi da prono o trascinando qualcuno costa il doppio (5.2)
+  function moltiplicatoreMovimento(s, c) {
+    let m = 1;
+    if (CO.ha(c, 'prono')) m += 1;
+    // 5.2: trascinare costa 1 in più a quadretto, salvo creature minuscole o di due taglie più piccole
+    const t = trascinati(s, c);
+    const ic = G.TAGLIE.indexOf(c.taglia || 'media');
+    if (t.some((o) => { const io = G.TAGLIE.indexOf(o.taglia || 'media'); return io > 0 && io > ic - 2; })) m += 1;
+    return m;
+  }
+
+  function inPortataPreparata(e, a, pos, s) {
+    const d = G.distanza(e, pos);
+    if (a.tipo === 'mischia') return d <= (a.portata || 1);
+    if (!a.gittata || d > a.gittata[0]) return false;
+    return G.copertura(s.mappa, [], e, pos).livello < 3;
+  }
+
   function muovi(s, c, dest, eventi, rng) {
-    const raggiunte = G.raggiungibili(s.mappa, lista(s), c, s.turno.movimento);
+    if (CO.velocita(c) === 0) return ko('velocita_zero');
+    const molt = moltiplicatoreMovimento(s, c);
+    const raggiunte = G.raggiungibili(s.mappa, lista(s), c, Math.floor(s.turno.movimento / molt));
     const k = G.chiave(dest.x, dest.y);
     if (!raggiunte.has(k)) return ko('non_raggiungibile');
     const passi = G.percorso(raggiunte, dest);
+    const tirati = trascinati(s, c).slice(0, 1);
     let prev = { x: c.x, y: c.y };
     let costoPrev = 0;
     for (const p of passi) {
       if (!s.turno.disimpegno) {
         for (const e of lista(s)) {
-          if (e.lato === c.lato || e.stato !== 'attivo' || !e.reazione) continue;
+          if (e.lato === c.lato || e.stato !== 'attivo' || !e.reazione || CO.incapacitato(e)) continue;
+          if (tirati.includes(e) || CO.ha(c, 'invisibile')) continue;
           const att = (e.attacchi || []).find((a) => a.tipo === 'mischia');
           if (!att) continue;
           const portata = att.portata || 1;
@@ -113,17 +157,172 @@
         if (c.stato !== 'attivo') break;
       }
       const costo = raggiunte.tutti.get(G.chiave(p.x, p.y)).costo;
-      s.turno.movimento -= costo - costoPrev;
+      s.turno.movimento -= (costo - costoPrev) * molt;
       costoPrev = costo;
       c.x = p.x;
       c.y = p.y;
+      for (const t of tirati) {
+        // il trascinato segue solo se la casella lasciata è libera e gli è accanto; altrimenti la presa salta
+        const altri = lista(s).some((o) => o !== t && o !== c && o.stato !== 'morto' && o.x === prev.x && o.y === prev.y);
+        if (!altri && G.distanza(t, prev) <= 1) {
+          t.x = prev.x;
+          t.y = prev.y;
+        }
+      }
+      // Azione preparata: chi aspettava colpisce appena il nemico entra in portata
+      for (const e of lista(s)) {
+        if (e.lato === c.lato || !e.preparato || e.stato !== 'attivo' || !e.reazione || CO.incapacitato(e) || CO.ha(c, 'invisibile')) continue;
+        const a = (e.attacchi || []).find((x) => x.id === e.preparato.attacco) || (e.attacchi || [])[0];
+        if (!a || inPortataPreparata(e, a, prev, s) || !inPortataPreparata(e, a, p, s)) continue;
+        e.reazione = false;
+        e.preparato = null;
+        colpisci(s, e, c, a, eventi, rng, 'preparato');
+        if (c.stato !== 'attivo') break;
+      }
       prev = p;
+      if (c.stato !== 'attivo') break;
     }
     if (costoPrev > 0) {
       emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, testo: `${c.nome} si muove.` });
     }
+    spostaSeSovrapposto(s, c);
+    verificaPrese(s, eventi);
     controllaFine(s, eventi);
     return ok(eventi);
+  }
+
+  // 5.2: chi si ferma per forza nello spazio di un altro finisce nella casella libera più vicina
+  function spostaSeSovrapposto(s, c) {
+    if (c.stato === 'morto') return;
+    const occupata = (x, y) => lista(s).some((o) => o !== c && o.stato !== 'morto' && o.x === x && o.y === y);
+    if (!occupata(c.x, c.y)) return;
+    const visti = new Set([G.chiave(c.x, c.y)]);
+    const coda = [{ x: c.x, y: c.y }];
+    while (coda.length) {
+      const p = coda.shift();
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const q = { x: p.x + dx, y: p.y + dy };
+          const k = G.chiave(q.x, q.y);
+          if (visti.has(k) || !G.libera(s.mappa, q.x, q.y)) continue;
+          visti.add(k);
+          if (!occupata(q.x, q.y)) {
+            c.x = q.x;
+            c.y = q.y;
+            return;
+          }
+          coda.push(q);
+        }
+      }
+    }
+  }
+
+  // Le prese finiscono se chi afferra cade, è incapacitato o non è più adiacente
+  function verificaPrese(s, eventi) {
+    for (const o of lista(s)) {
+      for (const pr of CO.trova(o, 'afferrato')) {
+        const f = s.creature[pr.fonte];
+        if (f && f.stato === 'attivo' && !CO.incapacitato(f) && G.distanza(f, o) <= 1 && o.stato !== 'morto') continue;
+        CO.togli(o, 'afferrato', pr.fonte);
+        if (o.stato !== 'morto') emetti(s, eventi, { tipo: 'libero', id: o.id, testo: `${o.nome} non è più afferrato.` });
+      }
+    }
+  }
+
+  // Un attacco dell'azione Attacco (anche Afferrare e Spingere ne prendono il posto)
+  function consumaAttacco(s, c) {
+    const daAzione = s.turno.attacchiRimasti <= 0;
+    if (daAzione && !s.turno.azione) return 'nessuna_azione';
+    if (daAzione) {
+      s.turno.azione = false;
+      s.turno.attacchiRimasti = CR.attacchiPerAzione(c) - 1;
+    } else {
+      s.turno.attacchiRimasti -= 1;
+    }
+    return null;
+  }
+
+  function cdManovra(c) {
+    return 8 + R5.mod((c.stats && c.stats.FOR) || 10) + CO.bonusCompetenza(c);
+  }
+
+  function manovra(s, c, mossa, eventi, rng) {
+    const bers = s.creature[mossa.bersaglio];
+    if (!bers || bers.lato === c.lato || bers.stato === 'morto') return ko('bersaglio_non_valido');
+    if (G.distanza(c, bers) > 1) return ko('fuori_portata');
+    if (G.TAGLIE.indexOf(bers.taglia || 'media') > G.TAGLIE.indexOf(c.taglia || 'media') + 1) return ko('bersaglio_troppo_grande');
+    if (c.lato !== 'pg' && !(c.manovre || []).includes(mossa.tipo)) return ko('manovra_non_disponibile');
+    let destSpinta = null;
+    if (mossa.tipo === 'spingi' && mossa.modo !== 'prono') {
+      destSpinta = { x: bers.x + Math.sign(bers.x - c.x), y: bers.y + Math.sign(bers.y - c.y) };
+      const occupata = lista(s).some((o) => o.stato !== 'morto' && o.x === destSpinta.x && o.y === destSpinta.y);
+      if (!G.libera(s.mappa, destSpinta.x, destSpinta.y) || occupata) return ko('spinta_impossibile');
+    }
+    if (mossa.tipo === 'afferra' && CO.trova(bers, 'afferrato').some((x) => x.fonte === c.id)) return ko('gia_afferrato');
+    const err = consumaAttacco(s, c);
+    if (err) return ko(err);
+    const cd = cdManovra(c);
+    const usaFor = CO.bonusTs(bers, 'FOR') >= CO.bonusTs(bers, 'DES');
+    const ts = CO.tiroSalvezza(bers, usaFor ? 'FOR' : 'DES', cd, { rng });
+    const nomeTs = usaFor ? 'Forza' : 'Destrezza';
+    const base = { tipo: mossa.tipo, da: c.id, a: bers.id, cd, tiro: ts.tiro, tot: ts.tot, riuscito: !ts.ok };
+    if (ts.ok) {
+      emetti(s, eventi, { ...base, testo: `${c.nome} prova a ${mossa.tipo === 'afferra' ? 'afferrare' : 'spingere'} ${bers.nome}, ma resiste (TS ${nomeTs} ${ts.tot} contro CD ${cd}).` });
+      return ok(eventi);
+    }
+    if (mossa.tipo === 'afferra') {
+      CO.aggiungi(bers, 'afferrato', { fonte: c.id, dati: { cd } });
+      emetti(s, eventi, { ...base, testo: `${c.nome} afferra ${bers.nome}.` });
+    } else if (destSpinta) {
+      bers.x = destSpinta.x;
+      bers.y = destSpinta.y;
+      emetti(s, eventi, { ...base, testo: `${c.nome} spinge indietro ${bers.nome}.` });
+      verificaPrese(s, eventi);
+    } else {
+      CO.aggiungi(bers, 'prono');
+      emetti(s, eventi, { ...base, testo: `${c.nome} butta a terra ${bers.nome}.` });
+    }
+    return ok(eventi);
+  }
+
+  // Visto da un nemico: niente copertura tre quarti o totale e non nel buio oltre la sua scurovisione
+  function vistoDa(s, nemico, c) {
+    if (nemico.stato !== 'attivo' || CO.incapacitato(nemico) || CO.ha(nemico, 'accecato')) return false;
+    if (G.copertura(s.mappa, [], nemico, c).livello >= 2) return false;
+    if (typeof s.buio === 'function' && s.buio(c.x, c.y) && G.distanza(nemico, c) > (nemico.scurovisione || 0)) return false;
+    return true;
+  }
+
+  function nascondi(s, c, eventi, rng) {
+    if (!s.turno.azione) return ko('nessuna_azione');
+    const osservatori = lista(s).filter((e) => e.lato !== c.lato && vistoDa(s, e, c));
+    if (osservatori.length) return ko('sei_visto');
+    s.turno.azione = false;
+    s.turno.attacchiRimasti = 0;
+    const p = CO.prova(c, 'furtivita', 15, { rng });
+    if (!p.ok) {
+      emetti(s, eventi, { tipo: 'nascondi', id: c.id, riuscito: false, tot: p.tot, testo: `${c.nome} prova a nascondersi, ma fa rumore (${p.tot} contro 15).` });
+      return ok(eventi);
+    }
+    CO.aggiungi(c, 'invisibile', { fonte: 'nascondersi', dati: { furtivita: p.tot } });
+    emetti(s, eventi, { tipo: 'nascondi', id: c.id, riuscito: true, tot: p.tot, testo: `${c.nome} si nasconde nell'ombra (${p.tot}).` });
+    return ok(eventi);
+  }
+
+  // A inizio turno un nemico che vede un nascosto lo trova se la sua Percezione passiva arriva alla Furtività
+  function cercaNascosti(s, cercatore, eventi) {
+    if (cercatore.stato !== 'attivo') return;
+    const comp = (cercatore.competenze || []).includes('percezione') ? CO.bonusCompetenza(cercatore) : 0;
+    const passiva = 10 + R5.mod((cercatore.stats && cercatore.stats.SAG) || 10) + comp;
+    for (const o of lista(s)) {
+      if (o.lato === cercatore.lato) continue;
+      const voce = CO.trova(o, 'invisibile').find((x) => x.fonte === 'nascondersi');
+      if (!voce || !vistoDa(s, cercatore, o)) continue;
+      if (passiva >= ((voce.dati && voce.dati.furtivita) || 0)) {
+        CO.togli(o, 'invisibile', 'nascondersi');
+        emetti(s, eventi, { tipo: 'trovato', id: o.id, da: cercatore.id, testo: `${cercatore.nome} scopre ${o.nome}.` });
+      }
+    }
   }
 
   function attacca(s, c, mossa, eventi, rng) {
@@ -131,16 +330,23 @@
     if (!bers || bers.lato === c.lato || (bers.stato !== 'attivo' && bers.stato !== 'privo_di_sensi')) return ko('bersaglio_non_valido');
     const attacco = (c.attacchi || []).find((a) => a.id === mossa.attacco) || (c.attacchi || [])[0];
     if (!attacco) return ko('nessun_attacco');
-    const daAzione = s.turno.attacchiRimasti <= 0;
-    if (daAzione && !s.turno.azione) return ko('nessuna_azione');
+    if (mossa.bonus) {
+      // Combattere con due armi: azione bonus con un'altra arma leggera, senza modificatore positivo al danno
+      if (!s.turno.bonus) return ko('nessuna_azione_bonus');
+      if (!s.turno.leggeraUsata) return ko('serve_attacco_leggero');
+      if (!attacco.leggera || attacco.id === s.turno.leggeraUsata) return ko('serve_altra_arma_leggera');
+      const secondaria = { ...attacco, danno: [attacco.danno[0], attacco.danno[1], Math.min(0, attacco.danno[2] || 0)] };
+      const r = colpisci(s, c, bers, secondaria, eventi, rng, 'attacco');
+      if (r.errore) return ko(r.errore);
+      s.turno.bonus = false;
+      controllaFine(s, eventi);
+      return ok(eventi);
+    }
+    if (s.turno.attacchiRimasti <= 0 && !s.turno.azione) return ko('nessuna_azione');
     const r = colpisci(s, c, bers, attacco, eventi, rng, 'attacco');
     if (r.errore) return ko(r.errore);
-    if (daAzione) {
-      s.turno.azione = false;
-      s.turno.attacchiRimasti = CR.attacchiPerAzione(c) - 1;
-    } else {
-      s.turno.attacchiRimasti -= 1;
-    }
+    consumaAttacco(s, c);
+    if (attacco.leggera) s.turno.leggeraUsata = attacco.id;
     controllaFine(s, eventi);
     return ok(eventi);
   }
@@ -149,11 +355,16 @@
     const c = attivo(s);
     c.reazione = true;
     c.schivata = false;
+    c.preparato = null;
+    CO.scadenze(lista(s), 'inizio', c.id);
     s.turno = nuovoTurno(c);
     emetti(s, eventi, { tipo: 'turno', id: c.id, round: s.round });
+    cercaNascosti(s, c, eventi);
   }
 
   function passa(s, eventi, rng) {
+    const uscente = attivo(s);
+    if (uscente) CO.scadenze(lista(s), 'fine', uscente.id);
     for (let guardia = 0; guardia < s.ordine.length * 3 + 3; guardia++) {
       s.idx += 1;
       if (s.idx >= s.ordine.length) {
@@ -161,6 +372,8 @@
         s.round += 1;
       }
       const c = attivo(s);
+      // gli effetti legati al turno di chi viene saltato scadono comunque
+      if (c.stato !== 'attivo') CO.scadenze(lista(s), 'inizio', c.id);
       if (c.lato !== 'pg' && c.stato === 'morto') {
         s.ordine.splice(s.idx, 1);
         s.idx -= 1;
@@ -173,6 +386,7 @@
         if (c.stato === 'morto') emetti(s, eventi, { tipo: 'morte', id: c.id, testo: `${c.nome} muore.` });
         if (c.stato === 'stabilizzato') emetti(s, eventi, { tipo: 'stabile', id: c.id, testo: `${c.nome} è stabile, ma resta a terra.` });
         if (c.stato === 'attivo') {
+          CO.aggiungi(c, 'prono');
           avviaTurno(s, eventi, rng);
           return;
         }
@@ -191,25 +405,80 @@
     const c = attivo(s);
     if (mossa.attore && mossa.attore !== c.id) return ko('non_tocca_a_te');
     const eventi = [];
+    const vivo = mossa.tipo !== 'fine';
+    if (vivo && c.stato !== 'attivo') return ko('non_puo_agire');
+    if (vivo && CO.incapacitato(c)) return ko('incapacitato');
     switch (mossa.tipo) {
       case 'muovi':
-        if (c.stato !== 'attivo') return ko('non_puo_agire');
         return muovi(s, c, mossa.a || {}, eventi, rng);
       case 'attacca':
-        if (c.stato !== 'attivo') return ko('non_puo_agire');
         return attacca(s, c, mossa, eventi, rng);
+      case 'afferra':
+      case 'spingi':
+        return manovra(s, c, mossa, eventi, rng);
       case 'scatto':
       case 'disimpegno':
       case 'schivata':
-        if (c.stato !== 'attivo') return ko('non_puo_agire');
         if (!s.turno.azione) return ko('nessuna_azione');
         s.turno.azione = false;
         s.turno.attacchiRimasti = 0;
-        if (mossa.tipo === 'scatto') s.turno.movimento += c.vel;
+        if (mossa.tipo === 'scatto') s.turno.movimento += CO.velocita(c);
         if (mossa.tipo === 'disimpegno') s.turno.disimpegno = true;
         if (mossa.tipo === 'schivata') c.schivata = true;
         emetti(s, eventi, { tipo: mossa.tipo, id: c.id, testo: `${c.nome}: ${mossa.tipo === 'scatto' ? 'Scatto' : mossa.tipo === 'disimpegno' ? 'Disimpegno' : 'Schivata'}.` });
         return ok(eventi);
+      case 'rialzati': {
+        if (!CO.ha(c, 'prono')) return ko('non_sei_a_terra');
+        const costo = Math.ceil(c.vel / 2);
+        if (CO.velocita(c) === 0 || s.turno.movimento < costo) return ko('movimento_insufficiente');
+        s.turno.movimento -= costo;
+        CO.togli(c, 'prono');
+        emetti(s, eventi, { tipo: 'rialzati', id: c.id, testo: `${c.nome} si rialza.` });
+        return ok(eventi);
+      }
+      case 'liberati': {
+        const prese = CO.trova(c, 'afferrato');
+        if (!prese.length) return ko('non_sei_afferrato');
+        if (!s.turno.azione) return ko('nessuna_azione');
+        s.turno.azione = false;
+        s.turno.attacchiRimasti = 0;
+        const cd = (prese[0].dati && prese[0].dati.cd) || 10;
+        const abil = CO.bonusProva(c, 'atletica') >= CO.bonusProva(c, 'acrobazia') ? 'atletica' : 'acrobazia';
+        const p = CO.prova(c, abil, cd, { rng });
+        if (p.ok) CO.togli(c, 'afferrato', prese[0].fonte);
+        emetti(s, eventi, { tipo: 'liberati', id: c.id, riuscito: p.ok, tot: p.tot, cd,
+          testo: p.ok ? `${c.nome} si libera (${p.tot} contro CD ${cd}).` : `${c.nome} non riesce a liberarsi (${p.tot} contro CD ${cd}).` });
+        return ok(eventi);
+      }
+      case 'lascia': {
+        const o = s.creature[mossa.bersaglio];
+        if (!o || !CO.trova(o, 'afferrato').some((x) => x.fonte === c.id)) return ko('bersaglio_non_valido');
+        CO.togli(o, 'afferrato', c.id);
+        emetti(s, eventi, { tipo: 'libero', id: o.id, testo: `${c.nome} lascia andare ${o.nome}.` });
+        return ok(eventi);
+      }
+      case 'aiuto': {
+        if (!s.turno.azione) return ko('nessuna_azione');
+        const bers = s.creature[mossa.bersaglio];
+        if (!bers || bers.lato === c.lato || bers.stato !== 'attivo' || G.distanza(c, bers) > 1) return ko('bersaglio_non_valido');
+        s.turno.azione = false;
+        s.turno.attacchiRimasti = 0;
+        CO.aggiungi(bers, 'aiuto', { fonte: c.id, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } });
+        emetti(s, eventi, { tipo: 'aiuto', id: c.id, a: bers.id, testo: `${c.nome} distrae ${bers.nome}: il prossimo alleato che lo attacca ha vantaggio.` });
+        return ok(eventi);
+      }
+      case 'nascondi':
+        return nascondi(s, c, eventi, rng);
+      case 'prepara': {
+        if (!s.turno.azione) return ko('nessuna_azione');
+        const a = (c.attacchi || []).find((x) => x.id === mossa.attacco) || (c.attacchi || [])[0];
+        if (!a) return ko('nessun_attacco');
+        s.turno.azione = false;
+        s.turno.attacchiRimasti = 0;
+        c.preparato = { attacco: a.id };
+        emetti(s, eventi, { tipo: 'prepara', id: c.id, testo: `${c.nome} aspetta: colpirà il primo nemico che entra in portata.` });
+        return ok(eventi);
+      }
       case 'fine':
         passa(s, eventi, rng);
         return ok(eventi);
@@ -228,7 +497,12 @@
     return s;
   }
 
-  const SQ_COMBAT5E = { creaScontro, attivo, azione, chiudi };
+    function passiDisponibili(s, c) {
+    if (CO.velocita(c) === 0) return 0;
+    return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
+  }
+
+  const SQ_COMBAT5E = { creaScontro, attivo, azione, chiudi, vistoDa, cdManovra, passiDisponibili };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;

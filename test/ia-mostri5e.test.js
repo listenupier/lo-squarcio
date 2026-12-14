@@ -96,3 +96,25 @@ test('il turno termina sempre con un attore attivo diverso o con lo scontro fini
   assert.equal(s.finito, true);
   assert.equal(s.esito, 'sconfitta');
 });
+
+test('il mostro ignora il PG nascosto e va sull\'altro', () => {
+  const CO = require('../js/dnd5e/condizioni5e.js');
+  const m = cr('m', 'mostri', 3, 3);
+  const nascosto = cr('n', 'pg', 4, 3, { hp: 2 });
+  const altro = cr('a', 'pg', 8, 3);
+  CO.aggiungi(nascosto, 'invisibile', { fonte: 'nascondersi', dati: { furtivita: 30 } });
+  const s = scontro([m, nascosto, altro]);
+  assert.equal(IA.scegliBersaglio(s, m).id, 'a');
+});
+
+test('mostro con la manovra in scheda afferra prima di colpire; prono si rialza', () => {
+  const CO = require('../js/dnd5e/condizioni5e.js');
+  const m = cr('m', 'mostri', 3, 3, { manovre: ['afferra'], multiattacco: 2, stats: { FOR: 16, DES: 10 }, cr: 1 });
+  const p = cr('p', 'pg', 4, 3, { stats: { FOR: 8, DES: 8 } });
+  CO.aggiungi(m, 'prono');
+  const s = scontro([m, p]);
+  const ev = IA.giocaTurno(s, { rng: seqRng([0.05]) });
+  assert.ok(ev.some((e) => e.tipo === 'rialzati'));
+  assert.ok(ev.some((e) => e.tipo === 'afferra'));
+  assert.equal(CO.ha(p, 'afferrato'), true);
+});

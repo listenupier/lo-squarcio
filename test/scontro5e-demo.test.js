@@ -159,3 +159,38 @@ test('partita simulata finisce entro 60 round', () => {
     assert.ok(demo.scontro.round <= 60, `seed ${seed}: ${demo.scontro.round} round`);
   }
 });
+
+test('Afferra: il pulsante sceglie la modalità, il primo tocco mostra la CD, il secondo agisce', () => {
+  const demo = nuova();
+  const p = pgDiTurno(demo);
+  const m = Object.values(demo.scontro.creature).find((c) => c.lato === 'mostri');
+  const vicino = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]
+    .map(([dx, dy]) => ({ x: p.x + dx, y: p.y + dy }))
+    .find((c) => G.libera(demo.scontro.mappa, c.x, c.y) &&
+      !Object.values(demo.scontro.creature).some((o) => o.x === c.x && o.y === c.y));
+  m.x = vicino.x;
+  m.y = vicino.y;
+  const v0 = DEMO.vista(demo);
+  assert.ok(v0.azioni.find((a) => a.k === 'afferra').ok);
+  DEMO.bottone(demo, 'afferra');
+  assert.equal(DEMO.vista(demo).modo, 'afferra');
+  let r = DEMO.tocca(demo, { x: m.x, y: m.y }, { rng: mulberry(3) });
+  assert.match(r.messaggio, /CD \d+/);
+  assert.equal(demo.scontro.turno.azione, true);
+  r = DEMO.tocca(demo, { x: m.x, y: m.y }, { rng: mulberry(3) });
+  assert.equal(demo.scontro.turno.azione, false);
+  assert.equal(demo.modo, null);
+  assert.ok(demo.log.some((t) => /afferra|resiste/.test(t)));
+});
+
+test('Nascondi in campo aperto: rifiutato con un messaggio chiaro', () => {
+  const demo = nuova();
+  const p = pgDiTurno(demo);
+  const m = Object.values(demo.scontro.creature).find((c) => c.lato === 'mostri');
+  m.x = p.x;
+  m.y = p.y + 2 < demo.scontro.mappa.rows ? p.y + 2 : p.y - 2;
+  if (!G.libera(demo.scontro.mappa, m.x, m.y) || G.copertura(demo.scontro.mappa, [], m, p).livello >= 2) return;
+  const r = DEMO.bottone(demo, 'nascondi', { rng: mulberry(1) });
+  assert.match(r.messaggio, /Ti vedono/);
+  assert.equal(demo.scontro.turno.azione, true);
+});

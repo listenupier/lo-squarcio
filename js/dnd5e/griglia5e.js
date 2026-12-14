@@ -96,7 +96,72 @@
     return true;
   }
 
-  const SQ_GRIGLIA5E = { TAGLIE, chiave, distanza, libera, raggiungibili, percorso, inPortata, lineaDiVista };
+  function cellaPiena(mappa, x, y, extra) {
+    if (x < 0 || y < 0 || x >= mappa.cols || y >= mappa.rows) return true;
+    if (mappa.celle[y][x] !== 0) return true;
+    return Boolean(extra && extra.has(chiave(x, y)));
+  }
+
+  // Un punto dentro una casella piena blocca; sul bordo blocca solo se le caselle dei due lati sono piene
+  function dentroOstacolo(mappa, px, py, extra) {
+    const cx = Math.floor(px);
+    const cy = Math.floor(py);
+    const sx = px === cx;
+    const sy = py === cy;
+    const p = (x, y) => cellaPiena(mappa, x, y, extra);
+    if (!sx && !sy) return p(cx, cy);
+    if (sx && !sy) return p(cx - 1, cy) && p(cx, cy);
+    if (!sx && sy) return p(cx, cy - 1) && p(cx, cy);
+    return (p(cx - 1, cy - 1) && p(cx, cy)) || (p(cx, cy - 1) && p(cx - 1, cy));
+  }
+
+  function segmentoBloccato(mappa, ax, ay, bx, by, escluse, extra) {
+    const lung = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+    const n = Math.max(2, Math.ceil(lung / 0.05));
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      const px = ax + (bx - ax) * t;
+      const py = ay + (by - ay) * t;
+      const k = chiave(Math.floor(px), Math.floor(py));
+      if (escluse.has(k)) continue;
+      if (dentroOstacolo(mappa, px, py, extra)) return true;
+    }
+    return false;
+  }
+
+  const LIVELLI_COPERTURA = [
+    { livello: 0, nome: 'nessuna', bonusCa: 0 },
+    { livello: 1, nome: 'mezza', bonusCa: 2 },
+    { livello: 2, nome: 'tre quarti', bonusCa: 5 },
+    { livello: 3, nome: 'totale', bonusCa: 0 }
+  ];
+
+  // 5.2 su griglia: dall'angolo migliore del quadretto dell'attaccante si tirano le linee ai 4 angoli del bersaglio.
+  // 1-2 linee bloccate dai muri = mezza, 3-4 = tre quarti, tutto bloccato = totale. Una creatura in mezzo dà almeno mezza.
+  function copertura(mappa, creature, att, bers) {
+    const escluse = new Set([chiave(att.x, att.y), chiave(bers.x, bers.y)]);
+    const angoli = (c) => [[c.x, c.y], [c.x + 1, c.y], [c.x, c.y + 1], [c.x + 1, c.y + 1]];
+    let minimo = 4;
+    for (const [ax, ay] of angoli(att)) {
+      let bloccate = 0;
+      for (const [bx, by] of angoli(bers)) {
+        if (segmentoBloccato(mappa, ax, ay, bx, by, escluse, null)) bloccate++;
+      }
+      minimo = Math.min(minimo, bloccate);
+      if (minimo === 0) break;
+    }
+    let livello = minimo === 0 ? 0 : minimo <= 2 ? 1 : 2;
+    if (minimo === 4 && !lineaDiVista(mappa, att, bers)) livello = 3;
+    if (livello < 1) {
+      const occupate = new Set((creature || [])
+        .filter((c) => c.stato !== 'morto' && c.id !== att.id && c.id !== bers.id)
+        .map((c) => chiave(c.x, c.y)));
+      if (occupate.size && segmentoBloccato(mappa, att.x + 0.5, att.y + 0.5, bers.x + 0.5, bers.y + 0.5, escluse, occupate)) livello = 1;
+    }
+    return { ...LIVELLI_COPERTURA[livello] };
+  }
+
+  const SQ_GRIGLIA5E = { TAGLIE, chiave, distanza, libera, raggiungibili, percorso, inPortata, lineaDiVista, copertura };
 
   if (typeof module !== 'undefined') module.exports = SQ_GRIGLIA5E;
   else root.SQ_GRIGLIA5E = SQ_GRIGLIA5E;
