@@ -14,13 +14,16 @@ function nemiciCapitolo(c,i,strato,NV){
  if(i%2===1){const k=NV.capo(strato);return k?[k.id]:null}
  const l=NV.comuni(strato);return l.length?[l[Math.floor(i/2)%l.length].id]:null;
 }
+const SOSTA_CITTA=['c01','c09','c17'];
 /* Converte il corpus del vault v2 nel formato delle storie giocabili (capitoli + scene). */
 function adatta(V,NV){
  const numStrato=s=>{const n=parseInt(String(s||''),10);return Number.isFinite(n)?Math.max(0,Math.min(11,n-1)):0};
  const capitoli=(V.capitoli||[]).map(c=>({id:c.id,atto:c.atto,strato:numStrato(c.strato),titolo:c.titolo,sinossi:c.sinossi||'',
   apertura:c.apertura,stanze:5,chiave:(c.chiave||[]).map(k=>({dopo:k.dopo,scena:k.scena})),
   /* i boss del vault sono nomi (Tsathoggua, Nyarlathotep), non ancora mostri del motore: niente boss per ora */
-  boss:null,chiusura:c.chiusura,missione:null}));
+  boss:null,chiusura:c.chiusura,missione:null,
+  /* sosta prima del capitolo: Aldrenn all'inizio di ogni atto (C01, C09, C17), altrimenti l'accampamento nello strato */
+  sosta:SOSTA_CITTA.includes(c.id)?'citta':'campo'}));
  let scene=(V.scene||[]).filter(s=>s&&s.id);
  const conScontro={};
  (V.capitoli||[]).forEach((c,i)=>{const k=(c.chiave||[])[1]||(c.chiave||[])[0];const ids=k&&nemiciCapitolo(c,i,capitoli[i].strato,NV);if(ids)conScontro[k.scena]=ids});
@@ -30,7 +33,7 @@ function adatta(V,NV){
  return{capitoli,scene,finali:V.finali||[]};
 }
 const attiva=q=>/(^|[?&])campagna=v2(&|$)/.test(String(q||''));
-if(node){module.exports={adatta,attiva};return}
+if(node){module.exports={adatta,attiva,SOSTA_CITTA};return}
 /* L'anteprima pubblicata (scripts/anteprima.sh) imposta window.SQ_ANTEPRIMA={campagna:'v2'}: lì l'indirizzo non porta parametri. */
 const forzata=!!(root.SQ_ANTEPRIMA&&root.SQ_ANTEPRIMA.campagna==='v2');
 if(!(forzata||attiva(root.location&&root.location.search))||!root.SQ_VAULT_V2)return;

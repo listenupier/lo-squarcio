@@ -55,3 +55,13 @@ test('v2: uno scontro per capitolo sulla scena CHIAVE 2 (comune, poi capo; C23-C
  assert.equal(di('c23_fase_nomi'),'tsathoggua');assert.equal(di('c24_scontro_mente'),'nyarlathotep');
  assert.ok(!ctx.SQ_VAULT_V2.scene.some(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.scontro)),'il corpus originale non va modificato');
 });
+test('v2: dopo un capitolo ci si accampa; ad Aldrenn solo a inizio atto (C01, C09, C17)',()=>{
+ assert.deepEqual(C.CAP.filter(c=>c.sosta==='citta').map(c=>c.id),['c01','c09','c17']);
+ const S=C.nuova('Campo');C.applica(S,{type:'unisci',pg:SQ.nuovoPg({id:'p0',owner:'d0',nome:'P0',razza:Object.keys(SQ.D.RAZZE)[0],gilda:Object.keys(SQ.D.GILDE)[0]})},{dev:'d0'});
+ C.iniziaCapitolo(S);C.applica(S,{type:'pronto',pid:'p0'},{dev:'d0'});
+ S.c.cap=0;S.c.fase='scena';S.c.scena=C.CAP[0].chiusura;
+ // forza la fine del capitolo come farebbe la scena di chiusura
+ S.c.esito={vai:'fine_capitolo'};C.applica(S,{type:'avanti',pid:'p0'},{dev:'d0'});
+ assert.equal(S.c.cap,1);assert.equal(S.c.fase,'citta');
+ assert.ok(S.log.some(l=>/si accampa/.test(l.txt)),'il registro parla di accampamento');
+});
