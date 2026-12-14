@@ -563,8 +563,8 @@ function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEM
 let ev5eVisto=0,ev5eDi=null;
 function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_VFX,sul3d=Boolean(V&&b3dCtrl&&b3dCtrl.posizioneSchermo);
  const di=APP.scontro5e||'live:'+(scontro5eAttivo()?.mappa?.id||''),ult=v.eventi.length?v.eventi[v.eventi.length-1].id:0;
- /* scontro nuovo: si mostra dall'inizio (anche i mostri che attaccano per primi); solo a pagina appena aperta su uno scontro live già in corso il passato non si rigioca */
- if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e;ev5eDi=di;ev5eVisto=appena?ult:0;if(appena)return}
+ /* scontro nuovo: si mostra dall'inizio (anche i mostri che attaccano per primi); solo a pagina appena aperta su uno scontro live già oltre il primo round il passato non si rigioca */
+ if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e&&(scontro5eAttivo()?.round||1)>1;ev5eDi=di;ev5eVisto=appena?ult:0;if(appena)return}
  let k=0;const nuovi=[];const num=(p,val,o)=>{const d=k++;setTimeout(()=>V.numeroFluttuante(p.x+(d?(d%2?30:-30):0),p.y-d*10,val,o),d*180)}; /* più colpi insieme: uno dopo l'altro */
  for(const e of v.eventi){if(e.id<=ev5eVisto)continue;nuovi.push(e);const pos=sul3d&&b3dCtrl.posizioneSchermo(e.a);if(!pos)continue;
   if(e.tipo==='colpo'&&e.inflitti>0)num(pos,-e.inflitti,{crit:e.crit});
