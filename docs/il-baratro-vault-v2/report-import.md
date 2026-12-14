@@ -7,8 +7,8 @@ Comando: `node scripts/vault-import.js --vault "<cartella>"`
 
 | Elemento | Quantità |
 | --- | --- |
-| Capitoli | 8 |
-| Scene (capitoli + finali + eventi) | 41 |
+| Capitoli | 24 |
+| Scene (capitoli + finali + eventi) | 115 |
 | Finali | 0 |
 | Eventi casuali | 0 |
 | Segni nel registro | 0 |
