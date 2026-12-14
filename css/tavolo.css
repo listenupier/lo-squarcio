@@ -201,6 +201,8 @@ details>summary::-webkit-details-marker{display:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.mt{margin-top:12px}
 .hero{position:relative;border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:var(--om)}
 .hero>svg{display:block;width:100%;height:auto}
+.hero>.hero-art{display:block;width:100%;height:220px;object-fit:cover;object-position:center}
+.hero>.hero-art.hero-key{height:300px}
 .hero .tx{position:absolute;left:16px;right:16px;bottom:14px}
 .hero h1{font-size:clamp(34px,10vw,54px);margin:0;color:var(--carta);text-shadow:0 0 18px #000,0 0 3px #000}
 .hero p{margin:4px 0 0;font:700 15px "Grenze Gotisch",serif;color:var(--carta);text-shadow:0 0 8px #000}
@@ -266,7 +268,7 @@ details>summary::-webkit-details-marker{display:none}
 .hero .tx{z-index:3;background:linear-gradient(transparent,rgba(0,0,0,.72));margin:0;left:0;right:0;bottom:0;padding:40px 16px 14px}
 #ov .dado canvas.d3{width:150px;height:150px;display:block;margin:0 auto;filter:drop-shadow(0 18px 10px rgba(0,0,0,.7))}
 #ov .dado:has(canvas.d3){animation:none;width:150px;height:150px}
-.carta.dorso{background-image:url(https://raw.githubusercontent.com/listenupier/lo-squarcio/arte/art/dorso_carta.webp);background-size:cover;background-position:center}
+.carta.dorso{background-image:url(../art/dorso_carta.webp);background-size:cover;background-position:center}
 
 /* Più si scende, meno luce: vignetta che si stringe con la profondità (--buio 0..1) */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 38%,transparent calc(75% - 55%*var(--buio,0)),rgba(0,0,0,calc(.15 + .75*var(--buio,0))) 100%);transition:background 1.6s}
