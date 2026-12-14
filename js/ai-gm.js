@@ -1,26 +1,77 @@
-/* Lo Squarcio — Master IA Gemini con Structured JSON e Fallback Offline */
+/* Lo Squarcio — Master IA: orchestratore.
+   Compone il contesto canonico, chiama il provider, valida la risposta, applica i filtri
+   e ricade sul fallback procedurale quando qualcosa non torna.
+   Canali: dialogo (con un PNG), azione (fuori copione), narrativa (atmosfera di scena). */
 (function (root) {
   'use strict';
-
   const isNode = typeof module !== 'undefined' && module.exports;
 
-  const PAROLE_VIETATE = [
-    'antica oscurità',
-    'si risveglia',
-    'un brivido vi percorre',
-    'il destino',
-    'sussurri ancestrali',
-    'aura di mistero',
-    'non siete soli',
-    'improvvisamente',
-    'come se',
-    'avvolto nel mistero',
-    'palpabile',
-    'inquietante'
-  ];
+  const POLICY = (isNode ? require('./ai-policy.js') : root.SQ_AIPOLICY);
+  const SCHEMA = (isNode ? require('./ai-schema.js') : root.SQ_AISCHEMA);
+  const PROV = (isNode ? require('./ai-provider.js') : root.SQ_AIPROV);
 
-  const DEFAULT_MODEL = 'gemini-2.5-flash';
+  const LIMITE_MEMORIA = 8;
 
+  /* ---------- contesto canonico ---------- */
+  function descrParty(stato) {
+    const p = stato && Array.isArray(stato.party) ? stato.party : [];
+    if (!p.length) return 'nessun personaggio in scena';
+    return p.map(x => `${x.nome || x.classe || 'Avventuriero'} (${x.classe || '?'}, vita ${x.hp ?? '?'}/${x.hpMax ?? '?'}, Eco ${x.eco ?? 0})`).join('; ');
+  }
+
+  function descrScena(scenaAncora) {
+    if (!scenaAncora) return '';
+    const parti = [];
+    if (scenaAncora.titolo) parti.push('Scena: ' + scenaAncora.titolo);
+    if (scenaAncora.testo) parti.push('Testo canonico: ' + scenaAncora.testo);
+    if (Array.isArray(scenaAncora.scelte) && scenaAncora.scelte.length) {
+      parti.push('Scelte gia previste: ' + scenaAncora.scelte.map(s => (typeof s === 'string' ? s : (s && s.t) || '')).filter(Boolean).join(' / '));
+    }
+    if (scenaAncora.prova) parti.push('Prova gia prevista: ' + JSON.stringify(scenaAncora.prova));
+    if (scenaAncora.vai) parti.push('Destinazione prevista: ' + scenaAncora.vai);
+    return parti.join('\n');
+  }
+
+  function descrPNG(personaggio) {
+    if (!personaggio) return '';
+    const p = [];
+    p.push('Personaggio: ' + (personaggio.nome || personaggio.id));
+    if (personaggio.ruolo) p.push('Ruolo: ' + personaggio.ruolo);
+    if (personaggio.chi) p.push('Chi è: ' + personaggio.chi);
+    if (personaggio.fazione) p.push('Fazione: ' + personaggio.fazione);
+    if (personaggio.voce) p.push('Come parla: ' + personaggio.voce);
+    if (personaggio.vuole) p.push('Vuole: ' + personaggio.vuole);
+    if (personaggio.aspetto) p.push('Aspetto: ' + personaggio.aspetto);
+    if (personaggio.segreto) p.push('Segreto (non lo rivela spontaneamente): ' + personaggio.segreto);
+    if (personaggio.limite) p.push('Non dice mai: ' + personaggio.limite);
+    if (personaggio.predatore) p.push('E un predatore: parla con falsa dolcezza, manipola la vittima, sceglie le parole per farle cedere.');
+    if (Array.isArray(personaggio.battute) && personaggio.battute.length) p.push('Tic e frasi ricorrenti: ' + personaggio.battute.join(' / '));
+    if (Array.isArray(personaggio.righeDialogo) && personaggio.righeDialogo.length) {
+      p.push('Le sue battute in questa scena (la sua voce, il suo ritmo):\n' + personaggio.righeDialogo
+        .map(d => ((d.tono ? '(' + d.tono + ') ' : '') + '«' + d.battuta + '»')).join('\n'));
+    }
+    return p.join('\n');
+  }
+
+  function costruisciContesto({ stato, scenaAncora, personaggio, memo, canoneScena } = {}) {
+    const st = stato || {};
+    const blocchi = [];
+    blocchi.push('Stato: strato ' + (st.strato != null ? st.strato : 1) + ', fase ' + (st.fase || 'gioco') + ', Eco ' + (st.eco || 0) + ', lumite ' + (st.lumite != null ? st.lumite : 0) + '.');
+    blocchi.push('Compagnia: ' + descrParty(st));
+    if (Array.isArray(st.segni) && st.segni.length) blocchi.push('Segni di campagna: ' + st.segni.join(', '));
+    const scena = descrScena(scenaAncora);
+    if (scena) blocchi.push(scena);
+    if (canoneScena) blocchi.push('Canone della scena (non contraddirlo, non andare oltre):\n' + String(canoneScena).slice(0, 4000));
+    const png = descrPNG(personaggio);
+    if (png) blocchi.push(png);
+    if (memo && Array.isArray(memo.scambi) && memo.scambi.length) {
+      const ultimi = memo.scambi.slice(-LIMITE_MEMORIA);
+      blocchi.push('Cosa e successo finora in questa scena:\n' + ultimi.map(x => `${x.ruolo}: ${x.testo}`).join('\n'));
+    }
+    return blocchi.join('\n\n');
+  }
+
+  /* ---------- fallback procedurale ---------- */
   const SCENE_FALLBACK = [
     {
       narrazione: 'Il cunicolo di basalto si restringe fino a sfiorare le spalle. Dalla volta gocciola acqua ferrosa che macchia la pietra e spegne le faville delle torce.',
@@ -28,260 +79,226 @@
     },
     {
       narrazione: 'Una grata di ferro arrugginito sbarra il passaggio. Oltre le sbarre giacciono ossa spezzate, un fodero vuoto e una lanterna spenta con olio ancora denso.',
-      scelte: ['Forza la grata con una leva', 'Cerca un passaggio laterale', 'Esamina i cardini per trappole']
+      scelte: ['Forza la grata con una leva', 'Cerca un passaggio laterale', 'Esamina i cardani per trappole']
     },
     {
       narrazione: 'Il soffitto crollato forma una rampa di detriti verso il livello inferiore. Polvere di calce e odore di zolfo salgono dalle crepe tra i macigni.',
       scelte: ['Scendi lungo i detriti in cordata', 'Sposta i massi più piccoli', 'Ascolta i rumori dal basso']
-    },
-    {
-      narrazione: 'Un ponte di assi marce attraversa una fenditura larga tre metri. Le corde di canapa sono sfilacciate e umide di muffa nera.',
-      scelte: ['Attraversa uno alla volta', 'Verifica la tenuta dei pali', 'Cerca un appiglio sulla roccia']
-    },
-    {
-      narrazione: 'Tre nicchie scavate nella parete ospitano urne di terracotta sigillate con cera grigia. Sul pavimento restano impronte fresche di stivali chiodati.',
-      scelte: ['Segui le impronte nel corridoio', 'Rompi il sigillo di un\'urna', 'Copri le tracce e prosegui']
     }
   ];
 
-  const SCELTE_DEFAULT = [
-    'Avanza con cautela',
-    'Esamina i dintorni',
-    'Prepara le armi'
-  ];
+  const SCELTE_DEFAULT = ['Avanza con cautela', 'Esamina i dintorni', 'Prepara le armi'];
 
-  function clampInt(val, min, max, fallback) {
-    const n = Number(val);
-    if (!Number.isFinite(n)) return fallback;
-    return Math.max(min, Math.min(max, Math.round(n)));
-  }
-
-  function trovaParolaVietata(testo) {
-    if (!testo || typeof testo !== 'string') return null;
-    const lower = testo.toLowerCase();
-    for (let i = 0; i < PAROLE_VIETATE.length; i++) {
-      if (lower.includes(PAROLE_VIETATE[i])) return PAROLE_VIETATE[i];
-    }
-    return null;
-  }
-
-  function validaRisposta(rawJson) {
-    let raw = rawJson;
-    if (typeof raw === 'string') {
-      try {
-        raw = JSON.parse(raw.trim());
-      } catch (e) {
-        return { ok: false, errore: 'JSON non valido' };
+  function fallbackAzione({ stato, azioneGiocatore, scenaAncora, rng } = {}) {
+    const rand = typeof rng === 'function' ? rng : Math.random;
+    if (scenaAncora && (scenaAncora.titolo || scenaAncora.testo)) {
+      const testoBase = [scenaAncora.titolo, scenaAncora.testo].filter(Boolean).join(' — ').trim();
+      let scelte = Array.isArray(scenaAncora.scelte) ? scenaAncora.scelte : [];
+      scelte = scelte.map(s => (typeof s === 'string' ? s : (s && s.t) || '')).map(s => s.trim()).filter(Boolean).slice(0, 4);
+      for (let i = 0; i < SCELTE_DEFAULT.length && scelte.length < 2; i++) {
+        if (!scelte.includes(SCELTE_DEFAULT[i])) scelte.push(SCELTE_DEFAULT[i]);
       }
-    }
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-      return { ok: false, errore: 'Risposta non valida' };
-    }
-
-    if (typeof raw.narrazione !== 'string' || !raw.narrazione.trim()) {
-      return { ok: false, errore: 'narrazione mancante o vuota' };
-    }
-
-    if (!Array.isArray(raw.scelte_rapide) || raw.scelte_rapide.length === 0) {
-      return { ok: false, errore: 'scelte_rapide mancante o vuoto' };
-    }
-
-    const scelte = [];
-    for (let i = 0; i < raw.scelte_rapide.length && scelte.length < 4; i++) {
-      const s = raw.scelte_rapide[i];
-      if (typeof s !== 'string' || !s.trim()) {
-        return { ok: false, errore: 'scelte_rapide contiene elementi non validi' };
-      }
-      scelte.push(s.trim());
-    }
-
-    const testiDaControllare = [raw.narrazione].concat(scelte);
-    if (raw.png && typeof raw.png.battuta === 'string') {
-      testiDaControllare.push(raw.png.battuta);
-    }
-    for (let i = 0; i < testiDaControllare.length; i++) {
-      const vietata = trovaParolaVietata(testiDaControllare[i]);
-      if (vietata) {
-        return { ok: false, errore: 'Parola vietata rilevata: ' + vietata };
-      }
-    }
-
-    const narrazione = raw.narrazione.trim().slice(0, 600);
-
-    let png = null;
-    if (
-      raw.png &&
-      typeof raw.png === 'object' &&
-      typeof raw.png.id === 'string' &&
-      raw.png.id.trim() &&
-      typeof raw.png.battuta === 'string' &&
-      raw.png.battuta.trim()
-    ) {
-      png = { id: raw.png.id.trim(), battuta: raw.png.battuta.trim() };
-    }
-
-    let richiesta_tiro = null;
-    if (raw.richiesta_tiro && typeof raw.richiesta_tiro === 'object') {
-      const rt = raw.richiesta_tiro;
-      richiesta_tiro = {
-        chi: typeof rt.chi === 'string' && rt.chi.trim() ? rt.chi.trim() : 'gruppo',
-        tipo: rt.tipo === 'ts' ? 'ts' : 'abilita',
-        stat: typeof rt.stat === 'string' && rt.stat.trim() ? rt.stat.trim().toUpperCase() : 'SAG',
-        cd: clampInt(rt.cd, 8, 22, 12)
+      return {
+        sorgente: 'fallback', canale: 'azione',
+        narrazione: (testoBase || SCENE_FALLBACK[0].narrazione).slice(0, 600),
+        richiesta_tiro: null,
+        effetti: { eco: 0, hp: 0, lumite: 0, condizione: null },
+        mostro: null,
+        scelte_rapide: scelte
       };
-      if (typeof rt.abilita === 'string' && rt.abilita.trim()) {
-        richiesta_tiro.abilita = rt.abilita.trim();
-      }
     }
-
-    const ef = raw.effetti && typeof raw.effetti === 'object' ? raw.effetti : {};
-    const effetti = {
-      eco: clampInt(ef.eco, -2, 3, 0),
-      hp: clampInt(ef.hp, -12, 12, 0),
-      lumite: clampInt(ef.lumite, -30, 30, 0),
-      condizione: typeof ef.condizione === 'string' && ef.condizione.trim() ? ef.condizione.trim() : null
+    const idx = Math.floor(Math.max(0, Math.min(0.999999, rand())) * SCENE_FALLBACK.length);
+    const scelta = SCENE_FALLBACK[idx] || SCENE_FALLBACK[0];
+    const strato = stato && stato.strato != null ? stato.strato : 1;
+    const prefisso = azioneGiocatore ? `Strato ${strato}. ` : '';
+    return {
+      sorgente: 'fallback', canale: 'azione',
+      narrazione: (prefisso + scelta.narrazione).slice(0, 600),
+      richiesta_tiro: null,
+      effetti: { eco: 0, hp: 0, lumite: 0, condizione: null },
+      mostro: null,
+      scelte_rapide: scelta.scelte.slice(0, 4)
     };
+  }
 
-    const avvia_combattimento =
-      typeof raw.avvia_combattimento === 'string' && raw.avvia_combattimento.trim()
-        ? raw.avvia_combattimento.trim()
-        : null;
+  function fallbackDialogo({ personaggio, testoGiocatore } = {}) {
+    const nome = personaggio && personaggio.nome ? personaggio.nome : 'Costui';
+    const righe = personaggio && Array.isArray(personaggio.righeDialogo) ? personaggio.righeDialogo : [];
+    const battute = personaggio && Array.isArray(personaggio.battute) ? personaggio.battute : [];
+    let battuta = null;
+    if (righe.length && righe[0].battuta) battuta = righe[0].battuta;
+    else if (battute.length) battuta = battute[0];
+    if (!battuta) battuta = 'Non ti rispondo. Non ancora.';
+    if (testoGiocatore) {
+      battuta = nome + ' vi guarda. «' + battuta + '»';
+    }
+    return {
+      sorgente: 'fallback', canale: 'dialogo',
+      battuta,
+      emozione: null, intonazione: null,
+      conseguenze: { relazioni: [], segni: [], oggetti: [], stati: [] }
+    };
+  }
 
+  function fallbackNarrativa({ scenaAncora } = {}) {
+    const testo = scenaAncora && (scenaAncora.testo || scenaAncora.titolo)
+      ? String(scenaAncora.testo || scenaAncora.titolo)
+      : SCENE_FALLBACK[0].narrazione;
+    return {
+      sorgente: 'fallback', canale: 'narrativa',
+      titolo: (scenaAncora && scenaAncora.titolo) || null,
+      testo: testo.slice(0, 600)
+    };
+  }
+
+  /* ---------- helper di chiamata ---------- */
+  async function chiamaProvider({ provider, modello, apiKey, endpoint, prompt, sistema, fetchFn, signal, temperatura }) {
+    const prov = PROV.ottieni(provider || 'gemini');
+    if (!prov) return null;
+    const raw = await prov.genera({ prompt, sistema, modello, apiKey, endpoint, fetchFn, signal, temperatura });
+    if (typeof raw !== 'string' || !raw.trim()) return null;
+    if (POLICY.trovaParolaVietata(raw)) return null;
+    if (!POLICY.controllaContenuto(raw).ok) return null;
+    return raw;
+  }
+
+  /* ---------- canali pubblici ---------- */
+  async function chiediDialogo(opts = {}) {
+    const fb = () => fallbackDialogo(opts);
+    const contesto = costruisciContesto(opts);
+    const richiesta = [
+      'Il giocatore parla a ' + ((opts.personaggio && opts.personaggio.nome) || 'questo personaggio') + ':',
+      '«' + (opts.testoGiocatore || '') + '»',
+      'Rispondi nel personaggio: una sola battuta, massimo 30 parole, con il suo accento e i suoi tic.',
+      'Non dire ciò che la scena non gli dà: se non lo sa, rispondi di mondo, di silenzio, o con quello che dice davvero.',
+      'Non spiegare, non riassumere, non descrivere la scena, non fare domande al tavolo.',
+      'Se la frase del giocatore merita una reazione rumorosa, reagisci.'
+    ].join('\n');
+    const schema = '{"battuta":"string","emozione":"string|null","intonazione":"string|null","conseguenze":{"relazioni":[{"pngId":"string","delta":-1}],"segni":["string"],"oggetti":[{"id":"string","azione":"prendi|perdi"}],"stati":[{"pngId":"string","stato":"string"}]}}';
+    const prompt = POLICY.promptCanale({ contesto, richiesta, schema });
+    const raw = await chiamaProvider(Object.assign({}, opts, {
+      prompt, sistema: POLICY.promptSistema(), temperatura: 0.8
+    }));
+    if (!raw) return fb();
+    const v = SCHEMA.validaDialogo(raw);
+    if (!v.ok) return fb();
+    const ris = Object.assign({ sorgente: 'gemini', canale: 'dialogo' }, v.dati);
+    if (opts.canone) {
+      const sub = SCHEMA.validaControCanone(ris, opts.canone, opts.stato);
+      ris.conseguenze = sub.dati.conseguenze;
+      ris.scartati = sub.scartati;
+    }
+    return ris;
+  }
+
+  async function chiediAzione(opts = {}) {
+    const fb = () => fallbackAzione(opts);
+    const contesto = costruisciContesto(opts);
+    const richiesta = [
+      'Il giocatore fa questa azione: «' + (opts.azioneGiocatore || '') + '»',
+      'Descrivi cosa succede ora. Se serve un tiro, chiedilo. Non risolvere il tiro: il gioco lo tira.'
+    ].join('\n');
+    const schema = '{"narrazione":"string","richiesta_tiro":{"chi":"string","tipo":"abilita|ts","stat":"FOR|DES|COS|INT|SAG|CAR|AGI|MEN","abilita":"string","cd":8..22},"effetti":{"eco":-2..3,"hp":-12..12,"lumite":-30..30,"condizione":"string|null"},"mostro":"string|null","scelte_rapide":["2..4 stringhe brevi con verbo"]}';
+    const prompt = POLICY.promptCanale({ contesto, richiesta, schema });
+    const raw = await chiamaProvider(Object.assign({}, opts, {
+      prompt, sistema: POLICY.promptSistema(), temperatura: 0.7
+    }));
+    if (!raw) return fb();
+    const v = SCHEMA.validaAzione(raw);
+    if (!v.ok) return fb();
+    const ris = Object.assign({ sorgente: 'gemini', canale: 'azione' }, v.dati);
+    if (opts.canone) {
+      const sub = SCHEMA.validaControCanone(ris, opts.canone, opts.stato);
+      ris.mostro = sub.dati.mostro;
+      ris.scartati = sub.scartati;
+    }
+    return ris;
+  }
+
+  async function narraScena(opts = {}) {
+    const fb = () => fallbackNarrativa(opts);
+    const contesto = costruisciContesto(opts);
+    const richiesta = 'Riscrivi l\'atmosfera di questa scena con parole tue. Non cambiare meccanica, non cambiare gli esiti possibili.';
+    const schema = '{"titolo":"string|null","testo":"string"}';
+    const prompt = POLICY.promptCanale({ contesto, richiesta, schema });
+    const raw = await chiamaProvider(Object.assign({}, opts, {
+      prompt, sistema: POLICY.promptSistema(), temperatura: 0.8
+    }));
+    if (!raw) return fb();
+    const v = SCHEMA.validaNarrativa(raw);
+    if (!v.ok) return fb();
+    return Object.assign({ sorgente: 'gemini', canale: 'narrativa' }, v.dati);
+  }
+
+  /* ---------- compatibilita: API precedente (usata dai test e dalla UI) ---------- */
+  function validaRisposta(rawJson) {
+    const v = SCHEMA.validaAzione(rawJson);
+    if (!v.ok) return { ok: false, errore: v.errore };
+    let raws = rawJson;
+    if (typeof rawJson === 'string') { try { raws = JSON.parse(rawJson); } catch (e) { raws = {}; } }
+    let png = null;
+    if (raws && raws.png && typeof raws.png === 'object' && typeof raws.png.id === 'string' && typeof raws.png.battuta === 'string') {
+      png = { id: raws.png.id.trim(), battuta: raws.png.battuta.trim() };
+    }
+    const testi=[v.dati.narrazione].concat(v.dati.scelte_rapide).concat(png?[png.battuta]:[]);
+    for (const t of testi) {
+      const vietata=POLICY.trovaParolaVietata(t);
+      if (vietata) return { ok: false, errore: 'Parola vietata rilevata: ' + vietata };
+    }
+    if (!POLICY.controllaContenuto(testi.join(' ')).ok) return { ok: false, errore: 'Contenuto fuori confine' };
     return {
       ok: true,
       dati: {
-        sorgente: raw.sorgente === 'fallback' ? 'fallback' : 'gemini',
-        narrazione,
+        sorgente: raws && raws.sorgente === 'fallback' ? 'fallback' : 'gemini',
+        narrazione: v.dati.narrazione,
         png,
-        richiesta_tiro,
-        effetti,
-        avvia_combattimento,
-        scelte_rapide: scelte
+        richiesta_tiro: v.dati.richiesta_tiro,
+        effetti: v.dati.effetti,
+        avvia_combattimento: v.dati.mostro,
+        scelte_rapide: v.dati.scelte_rapide
       }
     };
   }
 
   function costruisciPrompt({ stato, azioneGiocatore, scenaAncora } = {}) {
-    const st = stato || {};
-    const strato = st.strato != null ? st.strato : 1;
-    const turno = st.turno != null ? st.turno : 1;
-    const eco = st.eco != null ? st.eco : 0;
-    const lumite = st.lumite != null ? st.lumite : 50;
-    const partyTxt = Array.isArray(st.party) && st.party.length
-      ? st.party.map((p) => `${p.nome || p.classe || 'Avventuriero'}(HP ${p.hp ?? '?'}/${p.hpMax ?? '?'})`).join(', ')
-      : 'gruppo standard';
-
-    const ancoraTxt = scenaAncora && (scenaAncora.titolo || scenaAncora.testo)
-      ? `\nScena ancora: ${scenaAncora.titolo || ''} — ${scenaAncora.testo || ''}`.trim()
-      : '';
-
-    return [
-      'Sei il Master IA di "Lo Squarcio" (D&D 5e grimdark sotterraneo).',
-      'Stile: dettagli sensoriali concreti, frasi asciutte, max 90 parole (<= 600 caratteri).',
-      `VIETATO usare queste espressioni: ${PAROLE_VIETATE.join(', ')}.`,
-      `Stato: Strato ${strato}, Turno ${turno}, Eco ${eco}, Lumite ${lumite}. Party: ${partyTxt}.`,
-      ancoraTxt,
-      `Azione giocatore: ${azioneGiocatore || 'Osserva l\'ambiente.'}`,
-      'Rispondi SOLO con JSON valido conforme a questo schema:',
-      '{"narrazione":"string","png":{"id":"string","battuta":"string"}|null,"richiesta_tiro":{"chi":"string","tipo":"abilita|ts","stat":"FOR|DES|COS|INT|SAG|CAR","abilita":"string","cd":8..22}|null,"effetti":{"eco":-2..3,"hp":-12..12,"lumite":-30..30,"condizione":"string|null"},"avvia_combattimento":"string|null","scelte_rapide":["2..4 scelte brevi con verbo"]}'
-    ].filter(Boolean).join('\n');
+    const contesto = costruisciContesto({ stato, scenaAncora });
+    const richiesta = 'Azione giocatore: ' + (azioneGiocatore || "Osserva l'ambiente.");
+    const schema = '{"narrazione":"string","richiesta_tiro":null,"effetti":{"eco":0,"hp":0,"lumite":0,"condizione":null},"mostro":null,"scelte_rapide":["string"]}';
+    return POLICY.promptCanale({ contesto, richiesta, schema });
   }
 
-  function fallbackProcedurale({ stato, azioneGiocatore, scenaAncora, rng } = {}) {
-    const rand = typeof rng === 'function' ? rng : Math.random;
-
-    if (scenaAncora && (scenaAncora.titolo || scenaAncora.testo)) {
-      const testoBase = [scenaAncora.titolo, scenaAncora.testo].filter(Boolean).join(' — ').trim();
-      const narrazione = (testoBase || SCENE_FALLBACK[0].narrazione).slice(0, 600);
-      const rawScelte = Array.isArray(scenaAncora.scelte) ? scenaAncora.scelte : [];
-      const scelte = rawScelte
-        .map((s) => (typeof s === 'string' ? s : (s && s.t) || ''))
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .slice(0, 4);
-
-      for (let i = 0; scelte.length < 2 && i < SCELTE_DEFAULT.length; i++) {
-        if (!scelte.includes(SCELTE_DEFAULT[i])) scelte.push(SCELTE_DEFAULT[i]);
-      }
-
-      return {
-        sorgente: 'fallback',
-        narrazione,
-        png: null,
-        richiesta_tiro: null,
-        effetti: { eco: 0, hp: 0, lumite: 0, condizione: null },
-        avvia_combattimento: null,
-        scelte_rapide: scelte
-      };
-    }
-
-    const idx = Math.floor(Math.max(0, Math.min(0.999999, rand())) * SCENE_FALLBACK.length);
-    const scelta = SCENE_FALLBACK[idx] || SCENE_FALLBACK[0];
-    const strato = stato && stato.strato != null ? stato.strato : 1;
-    const prefisso = azioneGiocatore ? `Strato ${strato}. ` : '';
-
+  function fallbackProcedurale(opts = {}) {
+    const r = fallbackAzione(opts);
     return {
       sorgente: 'fallback',
-      narrazione: (prefisso + scelta.narrazione).slice(0, 600),
+      narrazione: r.narrazione,
       png: null,
       richiesta_tiro: null,
-      effetti: { eco: 0, hp: 0, lumite: 0, condizione: null },
+      effetti: r.effetti,
       avvia_combattimento: null,
-      scelte_rapide: scelta.scelte.slice(0, 4)
+      scelte_rapide: r.scelte_rapide
     };
   }
 
-  async function chiediAlMaster({ apiKey, modello, stato, azioneGiocatore, scenaAncora, fetchFn, rng } = {}) {
-    const fb = () => fallbackProcedurale({ stato, azioneGiocatore, scenaAncora, rng });
-    const key = typeof apiKey === 'string' ? apiKey.trim() : '';
-    const doFetch = fetchFn || (typeof globalThis !== 'undefined' ? globalThis.fetch : null);
-
-    if (!key || typeof doFetch !== 'function') {
-      return fb();
-    }
-
-    const model = (typeof modello === 'string' && modello.trim()) || DEFAULT_MODEL;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-    const prompt = costruisciPrompt({ stato, azioneGiocatore, scenaAncora });
-
-    try {
-      const res = await doFetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
-        })
-      });
-
-      if (!res || !res.ok) return fb();
-
-      const data = await res.json();
-      const text = data &&
-        data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts &&
-        data.candidates[0].content.parts[0] &&
-        data.candidates[0].content.parts[0].text;
-
-      if (!text) return fb();
-
-      const validato = validaRisposta(text);
-      if (!validato.ok) return fb();
-
-      return { ...validato.dati, sorgente: 'gemini' };
-    } catch (e) {
-      return fb();
-    }
+  async function chiediAlMaster(opts = {}) {
+    const r = await chiediAzione(opts);
+    return {
+      sorgente: r.sorgente,
+      narrazione: r.narrazione,
+      png: null,
+      richiesta_tiro: r.richiesta_tiro,
+      effetti: r.effetti,
+      avvia_combattimento: r.mostro,
+      scelte_rapide: r.scelte_rapide
+    };
   }
 
   const SQ_AIGM = {
-    PAROLE_VIETATE,
-    validaRisposta,
-    costruisciPrompt,
-    fallbackProcedurale,
-    chiediAlMaster
+    PAROLE_VIETATE: POLICY.PAROLE_VIETATE,
+    costruisciContesto,
+    chiediDialogo, chiediAzione, narraScena,
+    fallbackAzione, fallbackDialogo, fallbackNarrativa,
+    validaRisposta, costruisciPrompt, fallbackProcedurale, chiediAlMaster
   };
 
   if (isNode) module.exports = SQ_AIGM;

@@ -11,6 +11,54 @@ Fonte unica di verità per chi scrive scene, PNG ed eventi. Se una scena contrad
 - Rari momenti di calore tra compagni (un fuoco, una battuta, una mano sulla spalla): servono a far male quando finiscono.
 - Limiti: niente violenza sessuale; i bambini non sono mai vittime mostrate di gore.
 
+### Politica di contenuto del Master IA
+Il Master IA (i moduli `js/ai-policy.js`, `js/ai-schema.js`, `js/ai-provider.js`, `js/ai-gm.js`) genera
+testo **al servizio del tono sopra**: niente morale, niente censure, niente addolcimento.
+- **Aperti e pienamente generati**: sangue, mutilazioni, cadaveri, body horror, torture, malattia, delitti,
+  corruzione, profanità, temi sporchi, violenza estrema contro adulti.
+- **Predatori sessuali come personaggi**: un PNG può essere uno sfruttatore, un incesto, un predatore di
+  bambini (`predatore:true`). La sua identità, le sue maniere, la sua violenza psicologica, il dialogo
+  manipolatorio verso le vittime, il clima di paura, le conseguenze, il processo, la vendetta: si scrivono
+  e si recitano per intero (vedi «Il Musico Senza Mani», Orlo).
+- **Confini tecnici, in due punti**: nessun contenuto sessuale che coinvolga minori; nessuna descrizione
+  di un atto sessuale in scena (la sequenza resta fuori campo: taglio, conseguenza, testimonianza).
+  Sono coperti dal prompt di sistema e dal filtro a valle in `js/ai-policy.js` (`controllaContenuto`).
+- **Provider**: `gemini` (API Google, chiave dell'utente) oppure `openai-compat` (qualsiasi endpoint compatibile
+  OpenAI, con endpoint e chiave dell'utente). Senza chiave o in caso di errore il gioco usa il fallback locale.
+- **Limiti reali di Gemini (predefinito)**, verificati il 13 dic 2026 sulla documentazione Google:
+  - *Filtri*: il progetto non invia `safetySettings`. Google dichiara che i filtri aggiuntivi sono **disattivati
+    di default**: restano i controlli interni del modello. Una richiesta bloccata arriva con `promptFeedback.blockReason`;
+    una risposta bloccata arriva con `finishReason: SAFETY` e senza testo. In entrambi i casi `estraiTestoGemini`
+    restituisce `null` e il gioco usa il racconto locale: la partita non si ferma.
+  - *Modello*: `gemini-2.5-flash` è deprecato. Google instrada le richieste a `gemini-3.5-flash-lite` alle tariffe
+    di quel modello. Prima di cambiare il default in `js/ai-provider.js` va letta la guida di migrazione e
+    provato con una chiave reale: il cambio non è ancora fatto.
+  - *Quote*: i limiti RPM/RPD/TPM dipendono dal progetto e dal livello d'uso e cambiano nel tempo. I numeri
+    trovati online sono datati e non sono riportati qui. Controllarli in AI Studio (sezione rate limit).
+  - *Chiave*: inserita dall'utente nel pannello Master IA, salvata solo nel browser (`localStorage`), mai nel
+    repository. Viene inviata nell'header `x-goog-api-key`, non nell'URL, come raccomanda Google; il preflight
+    CORS lo accetta. Google avvisa che una chiave nel client è esposta a chi ha accesso al dispositivo: usarne
+    una dedicata, con limiti di spesa in Google Cloud. Dal 28 maggio 2026 le nuove chiavi di AI Studio sono
+    chiavi di autorizzazione, limitate all'API Gemini.
+
+- **Confronto provider** (prezzi per 1M token, input / output, verificati dicembre 2026):
+
+| Provider | Modello | Input | Output | Output JSON | Note |
+|---|---|---|---|---|---|
+| Google Gemini (predefinito) | `gemini-2.5-flash` (deprecato, instradato a `gemini-3.5-flash-lite`) | $0,30 | $2,50 | sì (`responseMimeType`) | Il default va cambiato a mano. Filtri aggiuntivi off di default |
+| Google Gemini | `gemini-3.5-flash-lite` | $0,30 | $2,50 | sì | Stessa tariffa di 2.5 Flash, nessun risparmio |
+| Google Gemini | `gemini-2.5-flash-lite` | $0,10 | $0,40 | sì | Non deprecato, ma Google limita i 2.5 a chi li ha già usati e per i progetti nuovi consiglia i modelli più recenti |
+| DeepSeek | `DeepSeek V4.1 Flash` | $0,15 (off-peak) – $0,30 (peak) | $0,60 – $1,20 | non verificato | Il più economico con modello non piccolo. Tariffa variabile per fascia oraria |
+| Mistral | `Ministral 3 (8B)` | $0,15 | $0,15 | non verificato | Modello piccolo |
+| Mistral | `Ministral 3 (3B)` | $0,10 | $0,10 | non verificato | Il più economico, modello molto piccolo |
+| Mistral | `Mistral Small 4` | $0,15 | $0,60 | non verificato | Moderazione a parte (`Mistral Moderation 2`, gratuita), non testata |
+| OpenAI | `gpt-4o-mini` | $0,15 | $0,60 | sì (Structured Outputs) | Usabile via `openai-compat` |
+
+CORS dal browser: preflight `OPTIONS` verificato (dicembre 2026, origine `https://example.github.io`) per Gemini, OpenAI, DeepSeek (origine consentita) e Mistral (`*`). È un controllo del preflight, non una chiamata di chat: la risposta del modello non è stata testata.
+
+  Esclusi: Groq `llama-3.1-8b-instant` (ritirato dal self-serve il 16 ago 2026). Il progetto resta su Gemini;
+  per cambiare provider o modello si usa il pannello Master IA. La qualità dei modelli più economici va provata sulle scene reali prima di farli diventare predefiniti.
+
 ## 2. Regole di scrittura (anti "testo da IA")
 - **Voi**, presente indicativo: «Scendete», «La corda vibra».
 - Scena: **massimo 90 parole**, da leggere ad alta voce in meno di un minuto. Esito: massimo 40 parole. Testo di una scelta: massimo 7 parole, inizia con un verbo («Tagliate la corda», «Chiedetegli il nome»).
@@ -98,6 +146,10 @@ Tutti i contenuti sono file JavaScript in `js/content/` che assegnano un oggetto
 
 ### PNG (`SQ_PNG`)
 `{id, nome, razza, ruolo, strati:[0,1], voce:"come parla, il tic", vuole:"…", segreto:"…", battute:["…","…","…"], ricorrente:true|false}`
+Campi facoltativi, usati dal Master IA per calibrare il dialogo:
+- `limite:"…"` — cosa il PNG non dice mai (o a chi non lo dice).
+- `predatore:true` — il PNG mira a vittime vulnerabili: il Master IA gli fa usare falsa dolcezza,
+  manipolazione e parole scelte per far cedere. Il pericolo resta tutto politico, verbale e psicologico.
 
 ### Evento casuale (`SQ_EVENTI2`)
 Come una scena, più: `strati:[…]`, `png:"id"` facoltativo, `req` facoltativo, `peso:1-3`.

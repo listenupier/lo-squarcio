@@ -224,5 +224,12 @@ this.SQ_PNG=[
  voce:"Parla troppo, ride a vuoto. Dice «e allora» ogni volta che trema.",
  vuole:"Qualcuno che gli dica che i suoi compagni sono morti in fretta.",
  segreto:"Ha mangiato un compagno morto per non seguirlo.",
- battute:["E allora. Mi hanno lasciato qui perché ero il meno utile. E allora.","E allora, siete di Orlo. Datemi un po' d'acqua. Dopo vi dico il resto.","Non è vero che il coro canta. Parla. E allora."],ricorrente:false}
+ battute:["E allora. Mi hanno lasciato qui perché ero il meno utile. E allora.","E allora, siete di Orlo. Datemi un po' d'acqua. Dopo vi dico il resto.","Non è vero che il coro canta. Parla. E allora."],ricorrente:false},
+{id:"musico_senza_mani",nome:"Il Musico Senza Mani",razza:"umano",ruolo:"Incantatore di bimbi, Orlo, sotto il Ponte delle Ceneri",strati:[-1,0],
+ voce:"Mellido, paziente. Chiama i bambini per nome e li chiama «piccoli ospiti». Non alza mai la voce: minaccia con la dolcezza.",
+ vuole:"Tenere la lista. Ogni nome che firma è un bambino che non torna dalla madre.",
+ segreto:"Il Libro delle Ceneri tiene i nomi. L'ultima pagina è per il mese dopo, e serve a far scegliere in fretta.",
+ limite:"Non tocca nessuno davanti agli altri: lavora sempre da solo con le madri, e parla dei bambini come se fossero suoi.",
+ predatore:1,
+ battute:["Ehi, piccolo ospite. Hai mangiato? Sembra che tu non abbia mangiato.","La mamma non torna, ma io ho una stanza per te. Una sola, ma è tua.","Non piangere. Le lacrime fanno rumore e qui il rumore costa."],ricorrente:true},
 ];

@@ -3,6 +3,7 @@
 const {RAZZE,GILDE,STRATI,MOSTRI,OGGETTI,TRAPPOLE}=SQ_DATA;
 const ART=SQ_ART,SFX=SQ_SFX,NET=SQ_NET,C=SQ_C,INK=window.SQ_INK,VIS=window.SQ_VIS||{},IC=window.SQ_ICO||{};
 const D5=window.SQ_DND5E,R5=window.SQ_RULES5E,MAP=window.SQ_MAPGEN,B3D=window.SQ_BOARD3D,AIGM=window.SQ_AIGM,TUT=window.SQ_TUTORIAL;
+const AIPOL=window.SQ_AIPOLICY,AISCH=window.SQ_AISCHEMA,AIPRV=window.SQ_AIPROV;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=new URLSearchParams(location.search),SL=(Q.get('slot')||'').replace(/\W/g,'');
@@ -10,11 +11,14 @@ const LS={get(k,f=null){try{const v=localStorage.getItem(SL+k);return v==null?f:
 const rid=n=>Array.from({length:n},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
 const codice=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 const DEV=LS.get('sq_dev')||(()=>{const v=rid(12);LS.set('sq_dev',v);return v})();
-const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq_mio'),tab:'gioco',target:null,su:null,flashVisto:0,hpPrima:{},pgPrima:{},logVisto:0,meeple:null,negozio:'arma',ogg:null,aperti:new Set(),tutorial:null,nuovo:{razza:'umano',gilda:'lanterna',classe:'guerriero',archetipo:'muro',modo:'archetipo',semePaura:'buio_assoluto'}};
+const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq_mio'),tab:'gioco',target:null,su:null,flashVisto:0,hpPrima:{},pgPrima:{},logVisto:0,meeple:null,negozio:'arma',ogg:null,aperti:new Set(),tutorial:null,aiTab:'azione',aiPng:null,aiLoading:false,aiRisposta:null,nuovo:{razza:'umano',gilda:'lanterna',classe:'guerriero',archetipo:'muro',modo:'archetipo',semePaura:'buio_assoluto'}};
 const is5e=p=>!!(p&&(p.v5e||p.stats)&&p.stats);
 const fmtMod=v=>{const m=R5?R5.mod(v):Math.floor((v-10)/2);return(m>=0?'+':'')+m};
 const getGeminiKey=()=>{try{return localStorage.getItem('sq_gemini_key')||''}catch(e){return ''}};
 const setGeminiKey=k=>{try{if(k)localStorage.setItem('sq_gemini_key',k);else localStorage.removeItem('sq_gemini_key')}catch(e){}};
+const getAI=()=>{try{return JSON.parse(localStorage.getItem('sq_ai_cfg')||'{}')}catch(e){return {}}};
+const setAI=c=>{try{localStorage.setItem('sq_ai_cfg',JSON.stringify(c||{}))}catch(e){}};
+const aiCfg=()=>({provider:'gemini',modello:'',endpoint:'',...getAI()});
 const salvaMiei=()=>LS.set('sq_miei',APP.miei);
 const S=()=>APP.S;
 const host=()=>APP.mode==='host';
@@ -53,11 +57,14 @@ function stato(t,ok){const e=$('#stato');e.className=ok===true?'ok':ok===false?'
 let tick=null;
 function apriLobby(code){
  APP.mode='host';APP.code=code;LS.set('sq_hostcode',code);LS.del('sq_join');
- NET.host(code,DEV,(m,dev,risp)=>{if(m.type==='ciao'){risp({type:'stato',S:APP.S});return}const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato);
+ NET.host(code,DEV,(m,dev,risp)=>{
+  if(m.type==='ciao'){risp({type:'stato',S:APP.S});return}
+  if(m.type==='ai_richiesta'){rispostaMaster(m).then(r=>risp(r));return}
+  const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato);
  clearInterval(tick);tick=setInterval(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},2000);
  render();
 }
-function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){APP.S=m.S;sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}},stato);render()}
+function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){APP.S=m.S;sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
 function cambiato(){LS.set('sq_lobby',APP.S);sync();render();NET.diffondi({type:'stato',S:APP.S})}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
 function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato('Non collegato');render()}
@@ -138,24 +145,170 @@ function vCitta(){
 function vEpilogo(){const s=S();return `<div class="hero">${vignetta('coro',5)}<div class="tx"><h1>Fine</h1><p>${esc(s.nome)}</p></div></div><div class="carta storia"><div class="tx">La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite.</div></div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`}
 
 /* ---------- scena: carta della storia + mano di scelte ---------- */
+const AI_TABS=[['azione','Azione'],['dialogo','Dialogo'],['scena','Scena']];
+/* Il Baratro: capitolo canonico attivo. Lo sceglie l'host, il tavolo improvvisa dentro. */
+function aiVaultStato(){const s=S();if(!s)return null;return C.aiVault?C.aiVault(s):null;}
+function aiVaultCapitoli(){return (C.VAULT&&C.VAULT.capitoli)||[];}
+/* Personaggi: chi è in scena adesso (scena classica o scena del vault), poi gli altri PNG. */
+function aiPersonaggi(){
+ const s=S(),v=aiVaultStato(),vedi=[];
+ const aggiungi=(nome,id,vault)=>{const n=String(nome||'').trim();if(!n)return;
+  if(vedi.some(x=>x.nome.toLowerCase()===n.toLowerCase()))return;
+  vedi.push({nome:n,id:id||null,vault:!!vault});};
+ if(v&&v.cap){const vs=C.vaultScena(v.scena);
+  if(vs)(vs.dialogo||[]).forEach(d=>aggiungi(d.nome,null,true));}
+ const inScena=(C.personaggiInScena?C.personaggiInScena(s):[])||[];
+ inScena.forEach(p=>aggiungi(p.id||p.nome,p.id||null,false));
+ const dentro=vedi.map(p=>({chiave:p.vault?'v:'+p.nome:(p.id||p.nome),nome:p.nome,id:p.id,ruolo:p.id&&C.PNG[p.id]?C.PNG[p.id].ruolo:'',vault:p.vault}));
+ const resto=Object.keys(C.PNG||{}).filter(id=>!vedi.some(x=>x.id===id)).map(id=>({chiave:id,nome:C.PNG[id].nome,id,ruolo:C.PNG[id].ruolo,vault:false}));
+ return {inScena:dentro,tutti:resto};}
+/* Chi c'è in scena adesso: pulsanti «Parla con…». */
+function aiPersoneInScena(){
+ const s=S(),v=aiVaultStato(),out=[],push=(nome,vault,chiave)=>{if(!nome)return;
+  if(out.some(x=>x.nome.toLowerCase()===String(nome).toLowerCase()))return;
+  out.push({nome,chiave:chiave||(vault?'v:'+nome:nome),vault:!!vault});};
+ if(v&&v.cap){const vs=C.vaultScena(v.scena);
+  if(vs)(vs.dialogo||[]).forEach(d=>push(d.nome,true));}
+ const inScena=(C.personaggiInScena?C.personaggiInScena(s):[])||[];
+ inScena.forEach(p=>push(C.PNG[p.id]?C.PNG[p.id].nome:p.nome,false,p.id));
+ return out.slice(0,8);}
 function aigmBox(){
- if(!AIGM||!host()||!getGeminiKey())return '';
- const r=APP.aiRisposta;
- let h=`<div class="carta mt"><div class="sec" style="margin-top:0">Master IA (Gemini)</div>
- <div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Chiedi al Master IA cosa succede…" style="flex:1"><button class="bt" data-u="chiedi-ai" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Chiedi'}</button></div>`;
+ if(!AIGM)return '';
+ const cfg=aiCfg(),tab=APP.aiTab||'azione',r=APP.aiRisposta;
+ const chat=(S()?.c?.ai?.chat)||[];
+ const v=aiVaultStato(),caps=aiVaultCapitoli();
+ let h=`<div class="carta mt"><div class="sec" style="margin-top:0">Master IA</div>`;
+ if(caps.length){
+  h+=`<div class="row" style="gap:6px;margin:6px 0"><select id="ai-vault" style="flex:1" ${host()?'':'disabled'}><option value="" ${!v||!v.cap?'selected':''}>— Nessun capitolo canonico —</option>${caps.map(c=>`<option value="${esc(c.id)}" ${v&&v.cap===c.id?'selected':''}>${esc(c.id)} · ${esc(c.titolo||'')}</option>`).join('')}</select><button class="bt" data-u="ai-vault">Applica</button></div>`;
+  if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
+ }
+ h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
+ if(tab==='azione'){
+  h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1"><button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
+ }else if(tab==='dialogo'){
+  const ppl=aiPersonaggi();
+  h+=`<select id="ai-png" style="width:100%">${ppl.inScena.length?`<optgroup label="In scena">${ppl.inScena.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup>`:''}<optgroup label="Altri personaggi">${ppl.tutti.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup></select>`;
+  h+=`<div class="row mt" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Dite qualcosa al personaggio" style="flex:1"><button class="bt" data-u="ai-dialogo" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Parla'}</button></div>`;
+ }else{
+  h+=`<p class="xs" style="color:#4a3f30;margin:0">Il Master riscrive l'atmosfera della scena. Prove, scelte ed esiti restano quelli scritti.</p><button class="bt full mt" data-u="ai-scena" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Riscivi la scena'}</button>`;
+ }
  if(r){
-  h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.narrazione)}</p>`;
-  if(r.png)h+=`<p class="xs mut" style="margin:4px 0"><b>${esc(r.png.id)}:</b> «${esc(r.png.battuta)}»</p>`;
-  if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita)} (CD ${esc(r.richiesta_tiro.cd)})</p>`;
+  if(r.canale==='dialogo'||r.battuta){
+   const nome=APP.aiPng&&C.PNG[APP.aiPng]?C.PNG[APP.aiPng].nome:(r.chi||'Personaggio');
+   h+=`<div class="mt"><p class="sm" style="margin:6px 0"><b>${esc(nome)}:</b> «${esc(r.battuta)}»</p>`;
+  }else if(r.narrazione){
+   h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.narrazione)}</p>`;
+  }else if(r.testo){
+   h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.testo)}</p>`;
+  }
+  if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita||'prova')} (CD ${esc(r.richiesta_tiro.cd)})</p>`;
+  if(r.scartati&&r.scartati.length)h+=`<p class="xs" style="color:#8a6a2a;margin:4px 0">Scartato dal canone: ${esc(r.scartati.join(', '))}</p>`;
   if(Array.isArray(r.scelte_rapide)&&r.scelte_rapide.length)h+=`<div class="row mt" style="flex-wrap:wrap;gap:6px">${r.scelte_rapide.map((sc,i)=>`<button class="bt" style="font-size:12px;padding:4px 8px" data-u="ai-scelta:${i}">${esc(sc)}</button>`).join('')}</div>`;
   h+='</div>';
  }
+ if(v&&v.cap){
+  const cano=masterCanone(),sc=C.vaultScena(v.scena),cap=C.vaultApre(v.cap);
+  h+=`<div class="mt" style="border-top:1px solid var(--ottone2);padding-top:6px"><div class="xs" style="color:#4a3f30">Canone attivo: <b>${esc(cap?cap.titolo||cap.id:v.cap)}</b> (${esc(v.cap)}) · scena ${esc(v.scena||'')}${cano.info&&cano.info.tagliati&&cano.info.tagliati.length?' · '+esc(cano.info.tagliati.join('; ')):''}</div>`;
+  if(sc)h+=`<div class="xs" style="color:#4a3f30;margin:4px 0"><b>${esc(sc.titolo||sc.id)}</b> — ${esc(String(sc.testo||'').slice(0,240))}</div>`;
+  const ppl=aiPersoneInScena();
+  if(ppl.length)h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${ppl.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
+  h+=`</div>`;
+ }
+ if(chat.length){
+  h+=`<div class="mt"><div class="xs" style="color:#4a3f30;margin-bottom:4px">Diario del Master</div>`+chat.slice(-6).map(l=>`<p class="xs" style="margin:3px 0;color:#2a1d0e">${l.chi?`<b>${esc(l.chi)}</b> `:''}${esc(l.testo)}</p>`).join('')+`</div>`;
+ }
+ if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:8px 0 0">${getGeminiKey()?'Il Master risponderà quando l’host validerà la tua proposta.':'Chiedi: l’host risponderà con il suo Master.'}</p>`;
  return h+'</div>';
+}
+/* ---------- Master IA: contesto, chiamata, conseguenze ---------- */
+function masterStato(){
+ const s=S();if(!s)return null;
+ const capo=SQ.capo?s.capo(s):null;
+ return {
+  strato:s.strato,fase:s.c?.fase,eco:capo?.eco||0,lumite:capo?.lumite||0,
+  party:(s.membri||[]).map(id=>s.pgs[id]).filter(Boolean).map(p=>({nome:p.nome,classe:p.classe,hp:p.hp,hpMax:p.hpMax||SQ.hpMax(p),eco:p.eco})),
+  segni:Object.keys(s.c?.segni||{})
+ };
+}
+function masterScena(){
+ const sc=C.scena(S());
+ if(!sc)return null;
+ return {id:sc.id,titolo:sc.titolo,testo:sc.testo,scelte:(sc.scelte||[]).map(o=>({t:o.t,prova:o.prova}))};
+}
+function masterMemo(){return C.aiMemo?C.aiMemo(S()):null}
+/* Il canone della scena: capitolo del vault se attivo, altrimenti la scena classica. */
+function masterCanone(){
+ const v=aiVaultStato(),r=C.aiScenaCanone(S());
+ if(!v||!v.cap)return{testo:r.testo,info:null};
+ const cap=C.vaultApre(v.cap);
+ return {testo:r.testo,info:{cap:v.cap,titolo:cap?cap.titolo:'',scena:v.scena,tagliati:r.tagliati||[]}};}
+/* Il personaggio con cui si parla: scheda del gioco, voce del vault, sue battute in scena. */
+function masterPersonaggio(chiave){
+ if(!chiave)return null;
+ if(String(chiave).startsWith('v:'))return C.aiPersona(String(chiave).slice(2),S());
+ const p=C.PNG[chiave];if(!p)return null;
+ return C.aiPersona(p.nome,S())||p;}
+
+function masterOpz(canale,testo,pngId){
+ const cfg=aiCfg();
+ const cano=masterCanone(),canone=C.canone(),v=aiVaultStato();
+ if(v&&v.cap){if(C.vaultSegni)Object.assign(canone.segni,C.vaultSegni());
+  const cap=C.vaultApre(v.cap);if(cap)(cap.segni||[]).forEach(x=>{canone.segni[x]=1});}
+ return {
+  apiKey:getGeminiKey(),provider:cfg.provider,modello:cfg.modello,endpoint:cfg.endpoint,
+  stato:masterStato(),scenaAncora:masterScena(),personaggio:masterPersonaggio(pngId),
+  memo:masterMemo(),canone,canoneScena:cano.testo,
+  testoGiocatore:testo||'',azioneGiocatore:testo||''
+ };
+}
+async function masterChiedi(canale,testo,pngId){
+ const opts=masterOpz(canale,testo,pngId);
+ if(canale==='dialogo')return AIGM.chiediDialogo(opts);
+ if(canale==='scena')return AIGM.narraScena(opts);
+ return AIGM.chiediAzione(opts);
+}
+function masterTesto(res){
+ if(!res)return '';
+ if(res.canale==='dialogo'||res.battuta)return res.battuta||'';
+ return res.narrazione||res.testo||'';
+}
+function masterNome(res,pngId){
+ if(res&&res.canale==='dialogo'&&pngId){
+  if(C.PNG[pngId])return C.PNG[pngId].nome;
+  if(String(pngId).startsWith('v:'))return String(pngId).slice(2);
+ }
+ return 'Master IA';
+}
+/* Applica una risposta del Master: effetti ammessi, chat condivisa, broadcast. */
+function masterApplica(res,pngId){
+ const s=S();if(!s||!res)return;
+ const out=C.applicaIA(s,res);
+ const testo=masterTesto(res);
+ if(testo){
+  C.aiChat(s,{chi:masterNome(res,pngId),testo: testo+(out.length?' ['+out.join(', ')+']':'')});
+  SQ._.log(s,testo,'mst',masterNome(res,pngId));
+ }
+ if(res.canale==='azione'&&res.richiesta_tiro&&res.richiesta_tiro.abilita){
+  C.aiMemoPush(s,'Master',`Tiro richiesto: ${res.richiesta_tiro.abilita} (CD ${res.richiesta_tiro.cd})`);
+ }
+ if(res.canale==='dialogo')C.aiMemoPush(s,'Giocatore',testo||'');
+}
+/* Richiesta dal tavolo: l'host risponde per conto di tutti e applica. */
+async function rispostaMaster(m){
+ const s=S();if(!s)return {type:'errore',e:'Partita non avviata'};
+ const chiave=getGeminiKey();
+ if(!chiave)return {type:'errore',e:'Il Master IA non ha una chiave su questo dispositivo'};
+ const res=await masterChiedi(m.canale||'azione',m.testo||'',m.pngId);
+ masterApplica(res,m.pngId);
+ cambiato();
+ return {type:'ai_out',ris:res,pngId:m.pngId};
 }
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
  let h=party()+`<div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:''}</div>
  <div class="carta storia" data-key="${esc(sc.id)}"><div class="art">${vignetta(sc.vis,s.strato)}</div><div class="nm">${esc(sc.titolo)}</div><div class="tx">${esc(C.testo(s,sc.testo))}</div></div>`;
+ const inScena=aiPersoneInScena();
+ if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
   h+=`<div class="giro mt"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div>`;
   return h+aigmBox()+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox());
@@ -422,7 +575,7 @@ document.addEventListener('click',e=>{
  if(mc){if(mc.dataset.trascinata)return;if(!mc.dataset.gioca){SFX.play('errore',.5);return}if(APP.su===mc.dataset.k)return gioca(mc,e.clientX,e.clientY);APP.su=mc.dataset.k;SFX.play('carta_scivola',.25);document.querySelectorAll('.mano .carta.su').forEach(n=>n.classList.remove('su'));mc.classList.add('su');return}
  const t=e.target.closest('[data-t]');if(t){APP.target=t.dataset.t;SFX.play('tocca',.25);const sel=APP.su&&document.querySelector(`.mano .carta[data-k="${APP.su}"][data-mira]`);if(sel)return gioca(sel,0,0);return render()}
  const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);if(['voto','pronto'].includes(x.type))SFX.play('gettone',.45);else if(x.type==='compra')SFX.play('lumite',.5);if(x.type==='compra')toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');return manda(x)}
- const u=e.target.closest('[data-u]');if(!u)return;const [k,v]=u.dataset.u.split(':');
+ const u=e.target.closest('[data-u]');if(!u)return;const _du=u.dataset.u,_ki=_du.indexOf(':'),k=_ki<0?_du:_du.slice(0,_ki),v=_ki<0?'':_du.slice(_ki+1);
  switch(k){
   case 'tab':APP.tab=v;scrollTo(0,0);return render();
   case 'neg':APP.negozio=v;return render();
@@ -450,14 +603,38 @@ document.addEventListener('click',e=>{
   case 'salva_key':{const val=($('#gemini-key')?.value||'').trim();setGeminiKey(val);toast(val?'Master IA attivo':'Modalità Regista Offline');return render()}
   case 'cancella_key':{setGeminiKey('');if($('#gemini-key'))$('#gemini-key').value='';toast('Chiave rimossa');return render()}
   case 'ai-scelta':{const sc=APP.aiRisposta?.scelte_rapide?.[+v];if(sc&&$('#ai-ask')){$('#ai-ask').value=sc;$('#ai-ask').focus()}return}
-  case 'chiedi-ai':{
-   if(!AIGM||!host()||!getGeminiKey()||!S())return;
+  case 'ai-tab':{APP.aiTab=v;return render()}
+  case 'ai-vault':{
+   const s=S();if(!s)return;
+   if(!host()){toast('Solo l’host sceglie il capitolo canonico');return render()}
+   const id=($('#ai-vault')?.value||'').trim();
+   const cap=id?C.vaultApre(id):null;
+   C.aiVaultSet(s,id||null,cap?cap.apertura:null);
+   if(!s.c.ai)s.c.ai={scena:null,scambi:[],chat:[]};
+   s.c.ai.contextoInfo={cap:id||null,titolo:cap?cap.titolo:''};
+   if(cap)SFX.play('carta_posa');
+   toast(id?('Capitolo canonico: '+id):'Nessun capitolo canonico');
+   cambiato();return render();}
+  case 'ai-parla':{APP.aiTab='dialogo';APP.aiPng=v;APP.aiRisposta=null;render();const el=$('#ai-ask');if(el){try{el.focus()}catch(z){}}return}
+  case 'ai-chiedi':{
+   const canale=APP.aiTab||'azione';
    const txt=($('#ai-ask')?.value||'').trim();
-   if(!txt){toast('Scrivi un’azione o una domanda');return $('#ai-ask')?.focus()}
+   if(canale!=='scena'&&!txt){toast(canale==='dialogo'?'Scrivi cosa dite':'Scrivi cosa fate');return $('#ai-ask')?.focus()}
+   const pngId=canale==='dialogo'?($('#ai-png')?.value||APP.aiPng||''):'';
+   APP.aiPng=pngId;
+   if(host()){
+    if(!getGeminiKey()){toast('Il Master IA non ha una chiave su questo dispositivo');return}
+    APP.aiLoading=true;render();
+    masterChiedi(canale,txt,pngId)
+     .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;masterApplica(res,pngId);if($('#ai-ask'))$('#ai-ask').value='';cambiato();render()})
+     .catch(()=>{APP.aiLoading=false;toast('Errore Master IA');render()});
+    return;
+   }
+   // client: la proposta passa dall'host, che la valida contro il canone
    APP.aiLoading=true;render();
-   AIGM.chiediAlMaster({apiKey:getGeminiKey(),stato:{strato:S().strato,membri:S().membri.map(id=>S().pgs[id]).filter(Boolean)},azioneGiocatore:txt,scenaAncora:C.scena(S())})
-    .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;if($('#ai-ask'))$('#ai-ask').value='';render()})
-    .catch(()=>{APP.aiLoading=false;toast('Errore Master IA');render()});
+   NET.manda({type:'ai_richiesta',canale,testo:txt,pngId});
+   setTimeout(()=>{APP.aiLoading=false;render()},1200);
+   toast('Proposta inviata all’host');
    return;
   }
   case 'crea':{const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome})}else{const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);const arr=[15,14,13,12,10,8];const stats={};ord.forEach((k,i)=>{stats[k]=arr[i]});const competenze=(c.abilitaScelta||[]).slice(0,c.numAbilita||2);const armi=c.armi?.includes('da_guerra')?[c.statPri==='DES'?'stocco':'spada_lunga']:c.armi?.includes('spada_corta')?['spada_corta']:c.armi?.includes('bastone')?['bastone']:c.armi?.includes('semplici')?['mazza']:['pugnale'];const armMap={pesante:'cotta_maglia',media:'corazza_scaglie',leggera:'armatura_cuoio'};const armatura=armMap[c.armaturaMax]||null;const incantesimi=c.incantatore?Object.values(D5.INCANTESIMI).filter(sp=>sp.livello<=1&&sp.classi?.includes(c.id)).slice(0,4).map(sp=>sp.id):[];p=R5.creaPg({id:rid(10),owner:DEV,nome,razza:N.razza,classe:N.classe,semePaura:N.semePaura,stats,competenze,armi,armatura,scudo:!!c.scudo,incantesimi})}p.v5e=true;p.gilda=GILDE[N.gilda]?N.gilda:'lanterna';p.ritratto=1;p.lumite=20;p.zaino=p.zaino||p.equip||[]}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(`${nome} è pronto per il Taglio`);if(S())APP.tab='gioco';return render()}

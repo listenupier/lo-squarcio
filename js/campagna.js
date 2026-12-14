@@ -15,10 +15,17 @@ C.carica=(src)=>{
  C.SCENE={};[...S1.scene,...S2.scene,...(src.SQ_PERSONALI||[]),...(src.SQ_EVENTI2||[])].forEach(s=>C.SCENE[s.id]=s);
  C.FINALI=S2.finali||[];C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
  C.STANZE=src.SQ_STANZE||[];C.VAR=src.SQ_VARIANTI||{stanze:[],mostri:[]};C.LUOGHI=src.SQ_LUOGHI||{citta:[],taglio:[]};
+ C.SEGNI={};Object.values(C.SCENE).forEach(sc=>(sc.scelte||[]).forEach(o=>{
+  ['ok','ko'].forEach(k=>{const e=o[k];if(!e||typeof e!=='object')return;
+   if(typeof e.segno==='string')C.SEGNI[e.segno]=1;
+   if(typeof e.togliSegno==='string')C.SEGNI[e.togliSegno]=1;});}));
+ const V=src.SQ_VAULT||null;
+ C.VAULT={capitoli:(V&&V.capitoli)||[],scene:{},finali:(V&&V.finali)||[],eventi:(V&&V.eventi)||[],segni:(V&&V.segni)||[],personaggi:(V&&V.personaggi)||[],strati:(V&&V.strati)||[]};
+ (V&&V.scene||[]).forEach(sc=>{C.VAULT.scene[sc.id]=sc});
 };
 if(!node)C.carica(G);
 
-C.nuova=nome=>{const S=SQ.nuovaCampagna(nome);S.v=3;S.c={cap:0,fase:'citta',scena:null,esito:null,voti:{},votoT:0,pronti:{},segni:{},png:{},visti:[],personali:[],lettore:0,stanze:0,chiave:[],dopo:null,descr:'',turnoT:0,turnoK:'',finale:null};return S};
+C.nuova=nome=>{const S=SQ.nuovaCampagna(nome);S.v=3;S.c={cap:0,fase:'citta',scena:null,esito:null,voti:{},votoT:0,pronti:{},segni:{},png:{},pngStato:{},visti:[],personali:[],lettore:0,stanze:0,chiave:[],dopo:null,descr:'',turnoT:0,turnoK:'',finale:null,ai:{scena:null,scambi:[],chat:[]}};return S};
 
 /* ---------- condizioni ---------- */
 const membri=S=>_.attivi(S);
@@ -50,6 +57,177 @@ function applicaEffetti(S,e,p){
  if(e.png?.id){c.png[e.png.id]=(c.png[e.png.id]||0)+(e.png.rel||0)}
  return out.join(', ');
 }
+
+/* ---------- canone vivo (per validare le proposte del Master IA) ---------- */
+C.canone=()=>{
+ const png={};Object.keys(C.PNG||{}).forEach(k=>png[k]=true);
+ const oggetti={};Object.keys(OGGETTI||{}).forEach(k=>oggetti[k]=true);
+ const mostri={};Object.keys(SQ.D.MOSTRI||{}).forEach(k=>mostri[k]=SQ.D.MOSTRI[k]);
+ const segni={};Object.keys(C.SEGNI||{}).forEach(k=>segni[k]=true);
+ return {png,oggetti,mostri,segni};
+};
+
+/* Valore di una caratteristica, sia per il motore classico (FOR/AGI/MEN) sia per 5e. */
+function statVal(p,s){
+ if(!p)return 0;
+ if(p.stats&&typeof p.stats[s]==='number')return Math.floor((p.stats[s]-10)/2);
+ const map={DES:'AGI',SAG:'MEN',INT:'MEN',COS:'FOR',CAR:'FOR'};
+ return SQ.stat(p,map[s]||s||'FOR');
+}
+
+/* Applica le conseguenze approvate dal Master IA. Nessun effetto numerico oltre il canone.
+   Se il Master chiede un tiro, il dado lo tira il gioco: la potenza degli effetti dipende dall'esito. */
+C.applicaIA=(S,ris)=>{
+ const c=S.c,capo=SQ.capo(S),out=[];
+ if(!ris)return out;
+ let riuscito=null;
+ if(ris.richiesta_tiro){
+  const rt=ris.richiesta_tiro;
+  const vivi=membri(S).filter(x=>x.stato==='ok');
+  if(vivi.length){
+   const chi=vivi.slice().sort((a,b)=>statVal(b,rt.stat)-statVal(a,rt.stat))[0];
+   const b=statVal(chi,rt.stat)+SQ.passiva(chi,'eventi');
+   const d=_.d(20),tot=d+b;
+   riuscito=d!==1&&(d===20||tot>=rt.cd);
+   _.flash(S,{k:'dado',d,tot,esito:riuscito?'RIUSCITO':'FALLITO',ok:riuscito,chi:chi.nome,az:rt.abilita||'Prova'});
+   _.log(S,`«${rt.abilita||'Prova'}»: ${chi.nome} tira d20 ${d}+${b}=${tot} contro ${rt.cd}: ${riuscito?'riesce':'fallisce'}.`,riuscito?'':'fail',chi.nome);
+   out.push(`${rt.abilita||'Prova'} ${riuscito?'riuscito':'fallito'}`);
+  }
+ }
+ const cons=ris.conseguenze||{};
+ (cons.relazioni||[]).forEach(r=>{if(!C.PNG[r.pngId])return;
+  c.png[r.pngId]=(c.png[r.pngId]||0)+(r.delta||0);
+  out.push(`${C.PNG[r.pngId].nome||r.pngId}: ${r.delta>0?'+':''}${r.delta} fiducia`);});
+ (cons.segni||[]).forEach(s=>{if(!C.SEGNI[s])return;c.segni[s]=1;out.push('segno '+s)});
+ (cons.oggetti||[]).forEach(o=>{
+  if(!OGGETTI[o.id]||!capo)return;
+  const i=capo.zaino.indexOf(o.id);
+  if(o.azione==='perdi'){if(i>=0){capo.zaino.splice(i,1);out.push('−'+OGGETTI[o.id].n)}}
+  else if(i<0){capo.zaino.push(o.id);out.push('+'+OGGETTI[o.id].n)}});
+ (cons.stati||[]).forEach(s=>{
+  if(!C.PNG[s.pngId])return;c.pngStato[s.pngId]=s.stato;
+  out.push(`${C.PNG[s.pngId].nome||s.pngId}: ${s.stato}`)});
+ if(ris.effetti){
+  let e=ris.effetti;
+  if(riuscito===false)e={...e,hp:0,lumite:0};
+  if(riuscito===false&&capo&&e.eco===0){_.eco(S,capo,1);out.push('+1 Eco')}
+  const r=applicaEffetti(S,e,capo);if(r)out.push(r);
+ }
+ return out;
+};
+
+/* Scrive una riga nel diario del Master IA, visibile a tutti al tavolo. */
+C.aiChat=(S,voce)=>{
+ const c=S.c;if(!c.ai)c.ai={scena:null,scambi:[],chat:[]};
+ if(!Array.isArray(c.ai.chat))c.ai.chat=[];
+ c.ai.chat.push({chi:voce.chi||'Master IA',testo:String(voce.testo||'').slice(0,600),tono:voce.tono||''});
+ if(c.ai.chat.length>40)c.ai.chat=c.ai.chat.slice(-40);
+};
+
+/* Memoria di scena per il Master IA: cosa e successo, in breve. */
+C.aiMemo=S=>{
+ const c=S.c;
+ if(!c.ai)c.ai={scena:null,scambi:[],chat:[]};
+ if(c.ai.scena!==c.scena){c.ai={scena:c.scena,scambi:[],chat:c.ai.chat||[]}}
+ return c.ai;
+};
+C.aiMemoPush=(S,ruolo,testo)=>{
+ const m=C.aiMemo(S);if(!testo)return;
+ m.scambi.push({ruolo,testo:String(testo).slice(0,240)});
+ if(m.scambi.length>16)m.scambi=m.scambi.slice(-16);
+};
+
+/* ---------- Il Baratro: il corpus del vault (spazio separato dalla campagna classica) ----------
+   I capitoli del vault hanno id c01..c18: non entrano in C.CAP per non mescolare i due racconti.
+   Qui vivono le scene canoniche (testo, scelte, DIALOGO, AMBIENTE, REGIA, LOG) su cui l'IA improvvisa. */
+const vLink=(s)=>String(s||'').replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g,(_,a,b)=>(b!=null&&b!==''?b:a));
+C.vaultCap=id=>(C.VAULT.capitoli||[]).find(c=>c.id===id)||null;
+C.vaultScena=id=>C.VAULT.scene[id]||null;
+C.vaultApre=id=>{const cap=C.vaultCap(id);if(!cap)return null;
+ return{id:cap.id,titolo:cap.titolo||'',strato:cap.strato||'',sinossi:cap.sinossi||'',apertura:cap.apertura||null,
+  chiave:cap.chiave||[],boss:cap.boss||null,chiusura:cap.chiusura||null,scene:cap.scene||[],
+  segni:cap.segniCreati||[],personaggi:cap.personaggi||[]};};
+/* Segni vivi del vault: registro + segni dichiarati dai capitoli. */
+C.vaultSegni=()=>{const out={};(C.VAULT.segni||[]).forEach(s=>{if(s&&s.nome)out[s.nome]=1});return out;};
+
+/* Canone di scena per l'IA: scena attiva (testo, DIALOGO, AMBIENTE, REGIA, LOG) piu poche scene del capitolo. */
+C.vaultContesto=(idCap,scenaId,lim)=>{
+ const lim1=lim||6,cap=C.vaultApre(idCap);if(!cap)return{testo:'',tagliati:[]};
+ const blocchi=[],tagliati=[],sc=C.vaultScena(scenaId);
+ if(sc){const L=[];
+  if(sc.titolo)L.push('SCENA '+sc.id+' — '+sc.titolo);
+  if(sc.testo)L.push('Testo canonico: '+sc.testo.slice(0,700));
+  if(sc.ambiente&&sc.ambiente.length)L.push('AMBIENTE: '+sc.ambiente.slice(0,3).join(' | '));
+  if(sc.regia&&sc.regia.length)L.push('REGIA: '+sc.regia.slice(0,3).join(' | '));
+  if(sc.dialogo&&sc.dialogo.length)L.push('DIALOGO (le voci degli attori in scena):\n'+sc.dialogo.slice(0,8).map(d=>(d.nome||'')+(d.tono?' ('+d.tono+')':'')+': «'+d.battuta+'»').join('\n'));
+  if(sc.log&&sc.log.scoperto)L.push('LOG — Scoperto: '+sc.log.scoperto+' | Aperto: '+(sc.log.aperto||'—'));
+  if(sc.varianti&&sc.varianti.length)L.push('Variante della scena: '+String(sc.varianti[0]).slice(0,300));
+  blocchi.push(L.join('\n'));}
+ const altre=cap.scene.filter(id=>id!==scenaId).slice(0,lim1);
+ for(const id of altre){const s2=C.vaultScena(id);if(!s2)continue;const l=[id+' — '+(s2.titolo||'')];
+  if(s2.log&&s2.log.scoperto)l.push('scoperto: '+s2.log.scoperto);
+  if(s2.log&&s2.log.segni)l.push('segni: '+s2.log.segni);
+  const d=s2.dialogo&&s2.dialogo[0];if(d)l.push((d.nome||'')+': «'+d.battuta+'»');
+  blocchi.push(l.join(' — '));}
+ if(cap.scene.length>altre.length+1)tagliati.push('capitolo '+cap.id+': '+(cap.scene.length-altre.length-1)+' scene non incluse');
+ return{testo:blocchi.join('\n\n'),tagliati};};
+
+/* Identita del personaggio: scheda del gioco, nota del vault, carta mostro, e la sua voce in scena. */
+C.vaultPersona=(nome,scena)=>{
+ const n=String(nome||'').trim();if(!n)return null;
+ const k=n.toLowerCase();
+ let png=null;
+ for(const id in C.PNG){if(String(C.PNG[id].nome||'').toLowerCase()===k){png=C.PNG[id];png.id=id;break}}
+ const vp=(C.VAULT.personaggi||[]).find(p=>String(p.nome||'').toLowerCase()===k||String(p.id||'').toLowerCase()===k);
+ let mostro=null;
+ for(const id in (SQ.D.MOSTRI||{})){const m=SQ.D.MOSTRI[id];
+  if(id===k||String(m.n||'').toLowerCase()===k||String(m.n||'').toLowerCase().startsWith(k)){mostro={id,n:m.n,t:m.t};break}}
+ const righe=(scena&&scena.dialogo||[]).filter(d=>String(d.nome||'').toLowerCase()===k);
+ return{id:png?png.id:null,nome:n,ruolo:png?.ruolo||vp?.ruolo||mostro?.n||'',
+  chi:vLink(png?.chi||vp?.chi||''),vuole:vLink(png?.vuole||vp?.vuole||''),
+  voce:vLink(png?.voce||vp?.voce||(mostro?mostro.t:'')),limite:vLink(png?.limite||vp?.limite||''),
+  aspetto:vLink(png?.aspetto||vp?.aspetto||''),fazione:vp?.fazione||'',
+  segreto:vLink(png?.segreto||vp?.segreto||''),
+  battute:[].concat(png?.battute||[],vp?.battute||[]),
+  righeDialogo:righe.slice(0,4).map(d=>({tono:d.tono||'',battuta:d.battuta||''})),
+  predatore:!!png?.predatore};};
+
+/* Chi e in scena: i PNG delle scene classiche, i nomi del DIALOGO nelle scene del vault. */
+C.personaggiInScena=S=>{
+ const sc=C.scena(S);if(!sc)return[];
+ const out=[],aggiungi=n=>{const x=String(n||'').trim();if(!x)return;
+  if(out.some(o=>o.nome.toLowerCase()===x.toLowerCase()))return;
+  let id=C.PNG[x]?x:null;
+  if(!id)for(const k in C.PNG){if(String(C.PNG[k].nome||'').toLowerCase()===x.toLowerCase()){id=k;break}}
+  out.push({nome:id?C.PNG[id].nome:x,id})};
+ if(sc.png)aggiungi(typeof sc.png==='string'?sc.png:(sc.png.nome||C.PNG[sc.png.id]?.nome||sc.png.id));
+ (sc.scelte||[]).forEach(o=>['ok','ko'].forEach(k2=>{const e=o[k2];if(e&&e.png&&e.png.id)aggiungi(C.PNG[e.png.id]?.nome||e.png.id)}));
+ (sc.dialogo||[]).forEach(d=>aggiungi(d.nome));
+ return out.slice(0,6);};
+
+/* Capitolo canonico attivo (condiviso dall'host): il tavolo sceglie su quale capitolo improvvisa. */
+C.aiVault=S=>{const c=S&&S.c;if(!c)return null;if(!c.ai)c.ai={scena:null,scambi:[],chat:[]};
+ return c.ai.vault||null;};
+C.aiVaultSet=(S,cap,scena)=>{const c=S&&S.c;if(!c)return null;if(!c.ai)c.ai={scena:null,scambi:[],chat:[]};
+ c.ai.vault={cap:cap||null,scena:scena||null};return c.ai.vault;};
+
+
+/* Canone di scena per l'IA: capitolo del vault se attivo, altrimenti la scena classica (titolo, testo, chi c'e). */
+C.aiScenaCanone=S=>{
+ const v=C.aiVault(S);
+ if(v&&v.cap)return C.vaultContesto(v.cap,v.scena);
+ const sc=C.scena(S);if(!sc)return{testo:'',tagliati:[]};
+ const L=[];
+ if(sc.titolo)L.push('SCENA '+sc.id+' — '+sc.titolo);
+ if(sc.testo)L.push('Testo canonico: '+String(sc.testo).slice(0,700));
+ const chi=C.personaggiInScena(S).map(p=>p.nome);
+ if(chi.length)L.push('In scena: '+chi.join(', '));
+ return{testo:L.join('\n'),tagliati:[]};};
+/* Persona del personaggio con cui si parla, nella scena attiva (vault o classica). */
+C.aiPersona=(nome,S)=>{
+ const v=C.aiVault(S);
+ const sc=v&&v.cap?C.vaultScena(v.scena):C.scena(S);
+ return C.vaultPersona(nome,sc);};
 
 /* ---------- flusso ---------- */
 function vaiA(S,dest){
