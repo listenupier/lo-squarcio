@@ -84,12 +84,12 @@ test('tiro: senza campo tiro non si inventa il d20, si mostra il danno e l\'esit
   assert.equal(x.esito.testo, 'Mancato');
 });
 
-test('tiro: si mostrano solo attacchi e tiri, al massimo gli ultimi 3', () => {
+test('tiro: si mostrano tutti gli attacchi e i tiri, nessuno scartato', () => {
   const D3 = carica();
   const ev = [{ id: 1, tipo: 'turno' }, { id: 2, tipo: 'colpo', inflitti: 3, colpito: true }, { id: 3, tipo: 'cura', inflitti: 4 },
     { id: 4, tipo: 'mancato', colpito: false }, { id: 5, tipo: 'morte' }, { id: 6, tipo: 'colpo', inflitti: 2, colpito: true },
     { id: 7, tipo: 'prova', tiro: { valore: 12, mod: 2, totale: 14, contro: 10, esito: 'riuscito' } }];
-  uguale(D3.tiriDaMostrare(ev).map((e) => e.id), [4, 6, 7]);
+  uguale(D3.tiriDaMostrare(ev).map((e) => e.id), [2, 4, 6, 7]);
   uguale(D3.tiriDaMostrare(null), []);
 });
 
@@ -134,4 +134,90 @@ test('tiro: tiro.dadi del motore, due d20 affiancati, acceso quello scelto', () 
   const ts = D3.modelloTiro({ tipo: 'salvezza', colpito: false, tiro: { dado: 'd20', valore: 15, dadi: [3, 15], mod: 1, totale: 16, contro: 13, vantaggio: null, esito: 'successo' } });
   assert.equal(ts.modo, 'Vantaggio');
   uguale(ts.dadi, [{ n: 15, spento: false }, { n: 3, spento: true }]);
+});
+
+/* ---- coda dell'overlay con un DOM finto e timer manuali: ogni evento con tiro diventa un overlay ---- */
+const caricaConDom = () => {
+  let ora = 0; let timer = []; let idT = 0;
+  const elemento = (tag) => {
+    const el = { tag, id: '', children: [], parentNode: null, innerHTML: '', listeners: {}, attrs: {},
+      classList: { s: new Set(), add(c) { this.s.add(c); }, contains(c) { return this.s.has(c); } },
+      set className(v) { this._c = v; }, get className() { return this._c; },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+      removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; },
+      addEventListener(t, f) { this.listeners[t] = f; },
+      querySelectorAll() { return []; } };
+    return el;
+  };
+  const body = elemento('body');
+  const document = { body, createElement: elemento,
+    getElementById: (id) => body.children.find((c) => c.id === id) || null };
+  const ctx = { Math, document, matchMedia: () => ({ matches: false }), Date: { now: () => ora },
+    setTimeout: (f, ms) => { timer.push({ id: ++idT, t: ora + ms, f }); return idT; },
+    clearTimeout: (id) => { timer = timer.filter((x) => x.id !== id); } };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  const avanza = (ms) => { const fine = ora + ms; for (;;) { timer.sort((a, b) => a.t - b.t); const x = timer[0]; if (!x || x.t > fine) break; timer.shift(); ora = x.t; x.f(); } ora = fine; };
+  const carte = () => (document.getElementById('tiro5e') || { children: [] }).children;
+  return { D3: ctx.SQ_DADO3D, avanza, carte };
+};
+const att = (id, extra = {}) => ({ id, tipo: 'colpo', da: 'm', a: 'p', colpito: true, inflitti: 3,
+  tiro: { dado: 'd20', valore: 12, dadi: [12], mod: 3, totale: 15, contro: 13, vantaggio: null, esito: 'successo' }, ...extra });
+
+test('coda: turno di mostri con 4 attacchi in un solo ridisegno, tutti mostrati in fila, rapidi', () => {
+  const { D3, avanza, carte } = caricaConDom();
+  assert.equal(D3.mostraTiri([att(1), att(2), { id: 3, tipo: 'turno' }, att(4), att(5)]), 4);
+  assert.equal(carte().length, 1);
+  assert.equal(D3.tiriMostrati, 1);
+  avanza(10000);
+  assert.equal(D3.tiriMostrati, 4);
+  assert.equal(carte().length, 0);
+  assert.equal(D3.inCoda(), 0);
+});
+
+test('coda: tiri che arrivano mentre uno è in mostra si accodano, senza perdite', () => {
+  const { D3, avanza } = caricaConDom();
+  D3.mostraTiri([att(1)]);
+  avanza(500);
+  D3.mostraTiri([att(2), att(3)]);
+  avanza(300);
+  D3.mostraTiri([{ id: 4, tipo: 'salvezza', a: 'p', colpito: false, tiro: { dado: 'd20', valore: 9, dadi: [9], mod: 1, totale: 10, contro: 12, esito: 'fallimento' } }]);
+  avanza(20000);
+  assert.equal(D3.tiriMostrati, 4);
+});
+
+test('coda: con più di 3 tiri in attesa la durata scende a 1,2s, altrimenti 1,8s', () => {
+  const { D3 } = caricaConDom();
+  assert.equal(D3.durataTiro(1).totale, 1800);
+  assert.equal(D3.durataTiro(3).totale, 1800);
+  assert.equal(D3.durataTiro(4).totale, 1200);
+});
+
+test('coda: il tocco passa al tiro dopo, non svuota la coda', () => {
+  const { D3, avanza, carte } = caricaConDom();
+  D3.mostraTiri([att(1), att(2), att(3)]);
+  carte()[0].listeners.click();
+  assert.equal(D3.tiriMostrati, 2);
+  avanza(10000);
+  assert.equal(D3.tiriMostrati, 3);
+});
+
+test('coda: una carta appesa (timer persi) non blocca i tiri dopo', () => {
+  const { D3, avanza, carte } = caricaConDom();
+  D3.mostraTiri([att(1)]);
+  // simula timer persi: la carta resta, nessun timer scatta
+  const appesa = carte()[0];
+  appesa.parentNode.removeChild(appesa); // la carta sparisce senza che la coda lo sappia
+  D3.mostraTiri([att(2)]);
+  assert.equal(D3.tiriMostrati, 2);
+  avanza(10000);
+  assert.equal(carte().length, 0);
+});
+
+test('coda: colpo senza campo tiro mostra comunque l\'overlay con il danno', () => {
+  const { D3, carte } = caricaConDom();
+  D3.mostraTiri([{ id: 1, tipo: 'colpo', a: 'p', colpito: true, inflitti: 6 }]);
+  assert.equal(carte().length, 1);
+  assert.match(carte()[0].innerHTML, /tiro-n">6</);
 });
