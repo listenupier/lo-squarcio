@@ -168,3 +168,15 @@ test('posizioneSchermo in headless restituisce null senza lanciare', () => {
   assert.equal(typeof ctrl.posizioneSchermo, 'function');
   assert.equal(ctrl.posizioneSchermo('m1'), null);
 });
+
+test('ritaglioRitratto: copre il cerchio partendo dalla parte alta del ritratto (il volto)', () => {
+  const { ritaglioRitratto } = SQ_BOARD3D;
+  const r = ritaglioRitratto(574, 768);
+  assert.equal(r.sw, r.sh);               // quadrato
+  assert.equal(r.sw, 574);                // lato corto intero
+  assert.ok(r.sy >= 0 && r.sy + r.sh <= 768);
+  assert.ok(r.sy < (768 - 574) / 2);      // spostato verso l'alto
+  const l = ritaglioRitratto(800, 400);
+  assert.equal(l.sw, 400);
+  assert.equal(l.sx, 200);                // orizzontale: centrato
+});

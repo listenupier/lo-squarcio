@@ -104,7 +104,13 @@
     };
   }
 
-  function createStandeeCanvasTexture(THREE, token) {
+  /* ritaglio quadrato del ritratto per il medaglione: lato corto intero, in verticale verso l'alto (il volto) */
+  function ritaglioRitratto(w, h) {
+    const lato = Math.min(w, h);
+    return { sx: Math.round((w - lato) / 2), sy: h > w ? Math.round((h - lato) * 0.2) : 0, sw: lato, sh: lato };
+  }
+
+  function createStandeeCanvasTexture(THREE, token, onReady) {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
     canvas.height = 128;
@@ -128,6 +134,27 @@
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
 
+    // ritratto (es. nemici v2): disegnato nel medaglione quando carica; se non carica resta l'iniziale
+    if (token.imgUrl && typeof Image !== 'undefined') {
+      const img = new Image();
+      img.onload = () => {
+        const r = ritaglioRitratto(img.naturalWidth || img.width, img.naturalHeight || img.height);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(64, 64, 55, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 6, 6, 116, 116);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(64, 64, 58, 0, Math.PI * 2);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = isPg ? '#cfe8d8' : '#a3141c';
+        ctx.stroke();
+        tex.needsUpdate = true;
+        if (onReady) onReady();
+      };
+      img.src = token.imgUrl;
+    }
     return tex;
   }
 
@@ -590,9 +617,7 @@
           ring.position.y = 0.02;
           rootObj.add(ring);
 
-          const tex = tok.imgUrl
-            ? new THREE.TextureLoader().load(tok.imgUrl, () => requestRender())
-            : createStandeeCanvasTexture(THREE, tok);
+          const tex = createStandeeCanvasTexture(THREE, tok, () => requestRender());
           const standeeGeo = new THREE.PlaneGeometry(0.76, 0.92);
           const standeeMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
           const standee = new THREE.Mesh(standeeGeo, standeeMat);
@@ -876,6 +901,7 @@
     worldToGrid,
     calcolaColoreFog,
     proiettaSuSchermo,
+    ritaglioRitratto,
     anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }
   };
 
