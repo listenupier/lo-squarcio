@@ -12,6 +12,11 @@
 @font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(../fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(../fonts/alegreya-sans-latin-800-normal.woff2) format("woff2")}
+/* dadi e interruttore del tabellone: Dela Gothic One ha un solo peso, dichiarato su tutta la scala per evitare il grassetto finto */
+@font-face{font-family:"Dela Gothic One";font-weight:100 900;font-display:swap;src:url(../fonts/dela-gothic-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-900-normal.woff2) format("woff2")}
 
 :root{color-scheme:dark;
  --legno:#170f0a;--legno2:#22160e;--panno:#101815;--panno2:#16211c;--cuc:#3b4a40;
