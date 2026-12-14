@@ -141,11 +141,11 @@ function vScontro5e(){
  if(!v.esito&&v.tuoTurno){
   h+=`<p class="sm mut" style="margin:8px 0">Movimento: <b>${r.movimento}</b> quadretti · Azione: <b>${r.azione?'sì':r.attacchiRimasti>0?r.attacchiRimasti+' attacchi':'usata'}</b>. Tocca una casella verde per vedere il percorso, una rossa per vedere la probabilità; tocca di nuovo per agire.</p>`;
   h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div>`;
-  if(v.azioni&&v.azioni.length)h+=`<div class="sec">Altre azioni</div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${v.azioni.map(a=>`<button class="bt leg full" style="font-size:.8rem;padding:8px 4px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
+  if(v.azioni&&v.azioni.length)h+=`<div class="sec">Altre azioni</div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${v.azioni.map(a=>`<button class="bt leg full" style="font-size:.9rem;padding:8px 4px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
  }
  if(v.esito&&!live5())h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
  h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: ${p.hp}/${p.hpMax} PF${Number.isFinite(p.san)?` · Eco ${p.san}`:''}${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}${p.condizioni&&p.condizioni.length?' · '+esc(p.condizioni.join(', ')):''}</div>`).join('')}</div>`;
- h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.map(t=>`<div class="xs">${esc(t)}</div>`).join('')}</div>`;
+ const nuoveDa=righeNuove5e(v.log);h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.map((t,i)=>`<div class="xs${i>=nuoveDa?' nuova':''}">${esc(t)}</div>`).join('')}</div>`;
  if(!live5())h+=`<button class="bt leg full mt" data-u="s5e_esci">Esci dallo scontro</button>`;
  return h;
 }
@@ -575,6 +575,18 @@ function montaBoard3D(){
  }
 }
 
+/* ---------- movimento: animazioni solo quando cambia davvero qualcosa ----------
+   render() riscrive #app a ogni tocco: le entrate partono solo se cambia la schermata,
+   il turno o la cronaca, non a ogni ridisegno. */
+const MOTO={vista:'',turno:'',log:null};
+function righeNuove5e(log){const pr=MOTO.log;MOTO.log=log.slice();if(!pr||!pr.length)return log.length;const u=pr[pr.length-1],i=log.lastIndexOf(u);return i<0?log.length:i+1}
+function chiaveVista(){const s=S();return [APP.tab,APP.scontro5e?'5e':APP.tutorial?'tut':APP.mode,s?.combat5e?'5e':s?.combat?'c':'',s?.c?.fase||'',s?.c?.scena||'',s?.mappa?.pos??''].join('|')}
+function chiaveTurno(){if(APP.tab!=='gioco')return '';const v=(APP.scontro5e||live5())?vista5():null;return v?[v.round,v.turnoDi,v.esito||''].join('|'):''}
+function animaRender(){
+ const app=$('#app'),kv=chiaveVista(),kt=chiaveTurno();
+ if(kv!==MOTO.vista){MOTO.vista=kv;MOTO.turno=kt;app.classList.remove('entra');void app.offsetWidth;app.classList.add('entra');clearTimeout(animaRender.t);animaRender.t=setTimeout(()=>app.classList.remove('entra'),900);return}
+ if(kt!==MOTO.turno){const prima=MOTO.turno;MOTO.turno=kt;if(prima)app.querySelector('.hero')?.classList.add('turno-nuovo')}
+}
 /* ---------- render ---------- */
 const NOMI={gioco:'Gioco',scheda:'Scheda',diario:'Diario',tavolo:'Lobby'},TI={gioco:'u_gioco',scheda:'u_scheda',diario:'u_diario',tavolo:'u_lobby'};
 function render(){
@@ -583,6 +595,7 @@ function render(){
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
  $('#app').innerHTML=APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo();
+ animaRender();
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
@@ -627,6 +640,7 @@ document.addEventListener('pointercancel',()=>{if(tr){tr.el.classList.remove('tr
 $('#ov').addEventListener('click',()=>$('#ov').classList.remove('on'));
 $('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
 document.addEventListener('click',e=>{
  SFX.sblocca();

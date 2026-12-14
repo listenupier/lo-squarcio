@@ -301,3 +301,40 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 @media (min-width:900px) and (pointer:fine){.mano .carta[data-tasto]::after{content:attr(data-tasto);position:absolute;top:6px;right:8px;font:700 12px/1 system-ui;color:#6b5a3a;border:1px solid #8a7547;border-radius:4px;padding:2px 5px;background:rgba(255,248,230,.6)}}
 .pick .st{display:none}
 @media (min-width:900px) and (pointer:fine){.pick .st{display:block;margin-top:2px}}
+
+/* ===== Movimento del Tavolo: rapido e secco =====
+   Solo transform e opacity. Le classi le mette ui.js (animaRender) solo quando cambia
+   la schermata, il turno o la cronaca: un ridisegno normale non fa ripartire niente. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-carta:cubic-bezier(.32,.72,0,1)}
+@keyframes svela{from{opacity:0;transform:translateY(var(--da,6px))}}
+@keyframes svela-o{from{opacity:0}}
+@keyframes timbro-turno{from{opacity:0;transform:scale(1.08)}}
+/* cambio schermata: 220ms, le parti entrano a 30ms l'una dall'altra */
+#app.entra>*{animation:svela 220ms var(--ease-out) backwards}
+#app.entra>:nth-child(2){animation-delay:30ms}#app.entra>:nth-child(3){animation-delay:60ms}#app.entra>:nth-child(n+4){animation-delay:90ms}
+/* la carta della storia si posa solo quando arriva, non a ogni tocco */
+.carta.storia{animation:none}
+#app.entra .carta.storia{animation:posa .55s var(--ease) backwards}
+/* cambio di turno: timbro sul nome di chi tocca */
+.hero.turno-nuovo h1{animation:timbro-turno 200ms var(--ease-out) backwards;transform-origin:0 100%}
+.hero.turno-nuovo p{animation:svela-o 160ms ease-out backwards}
+/* cronaca: le righe nuove salgono di 4px, una dopo l'altra */
+.carta .xs.nuova{--da:4px;animation:svela 200ms var(--ease-out) backwards}
+.carta .xs.nuova+.nuova{animation-delay:70ms}.carta .xs.nuova+.nuova+.nuova{animation-delay:140ms}.carta .xs.nuova+.nuova+.nuova+.nuova{animation-delay:210ms}
+/* pressione dell'interruttore del tabellone */
+.board3d-toggle{transition:transform 100ms var(--ease-out)}
+/* il pallino «tocca a te» pulsa tre volte e poi resta fermo */
+nav.tabs .dot{animation-iteration-count:3}
+@media (prefers-reduced-motion:reduce){
+ #app.entra>*,.carta .xs.nuova,#app.entra .carta.storia{animation:svela-o 180ms ease-out backwards!important}
+ .hero.turno-nuovo h1,.hero.turno-nuovo p{animation:svela-o 150ms ease-out backwards!important}
+}
+
+/* ===== Leggibilità del Tavolo ===== */
+/* lo stato «collegato» non usa la lumite: è un'interfaccia, non magia */
+#stato.ok i{background:var(--ottone2);box-shadow:none}
+/* bersagli di tocco da almeno 48px */
+.board3d-toggle{min-height:48px;padding:6px 14px}
+#audio{position:relative}#audio::after{content:"";position:absolute;inset:-4px;border-radius:50%}
+/* un'azione non disponibile si vede subito: più spenta, non solo più grigia */
+.bt.leg:disabled{filter:none;opacity:.42}
