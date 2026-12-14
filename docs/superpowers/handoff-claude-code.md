@@ -1,0 +1,35 @@
+# Handoff: Il Baratro, ripresa in Claude Code (14 dicembre 2026)
+
+Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessione cloud di Claude; qui c'è tutto lo stato che serve.
+
+## Stato del codice
+- Branch `dnd5e-merge` (questo): contiene `dnd5e` (motore 5e, tabellone 3D, Master IA Gemini, tutorial) con dentro `main` (arte, modalità Onore, vault, fix lentezza). Merge fatto, 131/131 test (`node --test test/*.test.js`).
+- Il vault è in `docs/il-baratro-vault` ed è importato nel gioco in `js/content/vault_storia.js` con `scripts/vault-import.js`. Il vault usa già i nuovi nomi dei personaggi (Gnese Cima, Giobatta Cima, Adelasia Cassone, Zanetta Spluga, Alvise Mezzaluce, Madre Bonadonna del Sale, Bastiana Bigio, Reggimento di Orlo). Gli identificatori dei segni (es. `bruno_salvo`) sono rimasti volutamente.
+- NON è stato pubblicato nulla. `main` e `gh-pages` non sono stati toccati: il sito live è ancora com'era. Non toccarli senza decisione esplicita di Pietro. Deploy solo con `scripts/deploy.sh` da un worktree pulito.
+- Su `dnd5e` e `handoff/master-ia-next` lavora anche un altro strumento (Antigravity) sul PC di Pietro: guarda `git log` prima di cominciare, per non pestarvi i piedi.
+
+## Decisioni di Pietro (ultime, 14 dicembre)
+1. La trama è quella del vault (18 capitoli, 27 finali, Notte della Bocca). Il gameplay è D&D 5e, senza master umano: il Master è l'IA, ma i tiri e gli esiti li decide il motore deterministico; l'IA recita e racconta.
+2. Razze: classiche D&D (umano, nano, elfo, halfling, gnomo, mezzorco, tiefling, ecc.) con un ruolo nel Baratro. Classi: quelle D&D del motore 5e. NON usare le 8 razze e le 12 classi con nomi italiani dialettali della cartella `10 Mondo e nomi`.
+3. Nomi di strati, fazioni, luoghi, personaggi e mostri: da rifare in stile semplice, Tolkien e Lovecraft. Il titolo «Il Baratro» e la trama restano.
+4. Fonte del mondo: *Le montagne della follia* di Lovecraft (testo di pubblico dominio su Project Gutenberg n. 70652). Il Baratro è una montagna della follia capovolta: una discesa verso la città di una razza antichissima non umana. Bestiario: creature create da Lovecraft stesso (Antichi/Old Ones, Shoggoth, Profondi/Deep Ones, Mi-Go, Ghoul, Notturni/Night-gaunts, Grande Razza di Yith, ecc.). Da evitare: aggiunte di altri (Derleth, Chaosium) e mostri di Wizards (Mind Flayer, Beholder). Il pubblico dominio negli USA è discusso, in Europa è chiaro: il gioco resta tra amici.
+5. Divieti permanenti: niente nomi o elementi riconoscibili di Berserk (l'Eclisse), Dark Souls, Bloodborne, Blasphemous. La violenza sessuale è solo una conseguenza nella storia, mai mostrata, mai fatta dai giocatori, mai su minori.
+6. Il gioco resta «solo tra amici»: non è in pubblicazione.
+
+## Cose da fare, in ordine
+1. Nuovo giro di naming con la direzione Lovecraft/Tolkien (questo è il lavoro più grosso). Prima una mappa lore: il Primo Popolo e la città nel Baratro come gli Antichi; la lumite fatta dei nomi dei morti; gli strati come parti della città. Poi i nomi, con verifica di omonimia.
+2. Razze classiche nel motore 5e: il motore ha già 9 razze e 12 classi (`js/dnd5e/data5e.js`), da adattare al mondo.
+3. Rinomina nel vault (130+ file), nel gioco (`js/data.js`, `js/content`, `js/dnd5e`), poi rigenera `js/content/vault_storia.js`. Esiste già `tools`-style: uno script Python di rinomina con regex a confini di parola; rifallo e lancia `python3 verifica.py` nella cartella del vault (deve dare 0 problemi).
+4. Dettatura vocale per il Master IA: oggi non esiste (nessun SpeechRecognition). Chrome Android e PC sì, Safari iPhone è meno affidabile: tenere sempre la scrittura.
+5. Tabellone sul telefono: la mappa deve entrare tutta nello schermo, ritratti al posto delle lettere, caselle raggiungibili evidenziate. L'interazione a tocco non è stata provata.
+6. Togliere le vecchie campagne storia1/2/3 da `index.html` SOLO se Pietro lo conferma (i salvataggi in corso smetterebbero di funzionare).
+7. Manuale del giocatore (Docs di claude.ai) e questionario (artifact su claude.ai) sono da rifare dopo i nomi nuovi.
+
+## Sicurezza
+- La chiave Gemini non va mai nel repo né in chat. Si inserisce solo nel pannello Master IA sul dispositivo (localStorage `sq_gemini_key`). Pietro deve revocare quella già esposta e generarne una nuova dalla console Google.
+- Il PDF del Player's Handbook, del Dungeon Master's Guide e il Monster Manual (epub) sono materiale di consultazione di Pietro: non copiarne il testo nel gioco né committarli.
+
+## Fuori dal repo (su claude.ai)
+- Questionario: artifact «Il Baratro: il questionario», 652 domande, quasi tutte le risposte da dare. Pietro dice che con i nomi attuali ha poco senso.
+- Manuale «Il Baratro: manuale del giocatore» (Docs): scritto sulle vecchie razze e classi, da riscrivere.
+- Memoria di progetto di Claude su claude.ai (area gdr-squarcio).
