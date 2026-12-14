@@ -255,7 +255,7 @@ function vaiA(S,dest){
 }
 C.iniziaCapitolo=S=>{
  const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
- _.nonMorti(S).forEach(p=>{if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}SQ.slotRipristina(p,1)});
+ _.nonMorti(S).forEach(p=>{if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}SQ.slotRipristina(p,1);if(p.v5e&&p.stats){p.san=Math.min(p.sanMax||50,(p.san==null?p.sanMax||50:p.san)+Math.round((p.sanMax||50)*0.2));SQ.sanSync&&SQ.sanSync(p)}});
  const m=membri(S);if(!m.length)return 'Nessuno al tavolo';
  S.strato=cap.strato;S.mappa=SQ.generaMappa(cap.strato,false);S.fase='mappa';S.stanza=null;S.giorno++;
  c.stratiVisti=c.stratiVisti||[];const primo=!c.stratiVisti.includes(cap.strato);if(primo)c.stratiVisti.push(cap.strato);
@@ -358,6 +358,7 @@ C.applica=(S,a,ctx)=>{
   if(v.tipo==='riposo'&&![0,1].includes(a.v))return 'Scelta non valida';
   c.voti[p.id]=a.v;if(!c.votoT)c.votoT=Date.now();if(tuttiVotato(S))return risolvi(S);return}
  case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'Niente da fare';const e=c.esito;
+  if(Array.isArray(e.scontro)&&e.scontro.length){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';_.iniziaCombattimento(S,e.scontro.map(id=>[String(id)]),'evento');variante(S);return}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}
  case 'pronto':{if(!mio||p.stato==='morto')return 'Non tuo';if(c.fase!=='citta')return 'Siete già laggiù';c.pronti[p.id]=!c.pronti[p.id];const m=_.nonMorti(S);if(m.length&&m.every(x=>c.pronti[x.id]))return C.iniziaCapitolo(S);return}

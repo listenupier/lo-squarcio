@@ -1,0 +1,28 @@
+/* Baratro — Aiuti una tantum nello scontro 5e (tutorial leggero per chi parte da zero).
+   Ogni aiuto compare una sola volta per giocatore (per telefono), quando serve; poi sparisce per sempre. Nessun DOM. */
+(function (root) {
+  'use strict';
+
+  const AIUTI = [
+    { id: 'benvenuto', quando: (v) => v.tuoTurno,
+      titolo: 'Tocca a te', testo: 'Tocca una casella verde per vedere il percorso, poi toccala di nuovo per muoverti. Tocca un nemico per vedere la probabilità di colpirlo, poi di nuovo per attaccare.' },
+    { id: 'nemici_rossi', quando: (v) => v.tuoTurno && (v.celleAttacco || []).length > 0,
+      titolo: 'Casella rossa', testo: 'I nemici che puoi colpire adesso sono segnati in rosso. Ogni turno hai movimento, un\'azione e (a volte) un\'azione bonus.' },
+    { id: 'incantesimi', quando: (v) => v.tuoTurno && (v.azioni || []).some((a) => a.incantesimo),
+      titolo: 'Incantesimi', testo: 'I pulsanti con un numero (es. «1°») consumano uno slot e tornano col riposo. I trucchetti senza numero sono gratis, sempre.' },
+    { id: 'eco', quando: (v) => (v.pg || []).some((p) => Number.isFinite(p.san) && Number.isFinite(p.sanMax) && p.san < p.sanMax),
+      titolo: 'Eco', testo: 'Vedere certi mostri ti toglie Eco (la tua mente). Se scende troppo arrivano follie, e a zero la mente si spezza.' },
+    { id: 'fine_turno', quando: (v) => v.tuoTurno && v.risorse && !v.risorse.azione && !(v.risorse.attacchiRimasti > 0) && v.risorse.movimento === 0,
+      titolo: 'Turno finito', testo: 'Hai usato tutto: premi «Fine turno» per passare al prossimo.' }
+  ];
+
+  // Il prossimo aiuto da mostrare, o null. visti = {id: true}; visti.tutti = true li spegne tutti.
+  function prossimo(v, visti = {}) {
+    if (!v || visti.tutti) return null;
+    return AIUTI.find((a) => !visti[a.id] && a.quando(v)) || null;
+  }
+
+  const SQ_AIUTI5E = { AIUTI, prossimo };
+  if (typeof module !== 'undefined') module.exports = SQ_AIUTI5E;
+  else root.SQ_AIUTI5E = SQ_AIUTI5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

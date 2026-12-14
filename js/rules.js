@@ -71,6 +71,7 @@ function pulisciPg(pg,dev){
   p.stigmi=Array.isArray(pg.stigmi)?pg.stigmi.map(String).slice(0,10):[];
   p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
   if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotsMassimi(p.classe,p.livello||1);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
+  if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
   ecoDaSan(p);
   if(Array.isArray(pg.tsCompetenti))p.tsCompetenti=pg.tsCompetenti.map(String).slice(0,6);
@@ -115,16 +116,20 @@ SQ.disponibile=(S,m)=>!S.fatte[m.id]&&m.req.every(r=>S.fatte[r]);
 SQ.prezzo=(i,mercante,p)=>Math.ceil((OGGETTI[i]?.prezzo||0)*(mercante?1.25:1)*(1-(p?SQ.bonus(p,'sconto'):0)));
 SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&!OGGETTI[i].unico&&OGGETTI[i].rar<=Math.min(3,SQ.fama(S.fama)+((S.sede||{}).armeria||0)));
 
-/* PG 5e: una sola Eco. Il contatore vero è la Sanità (SAN 0-sanMax); 1 punto Eco = 5 SAN. p.eco resta come valore derivato per barre e scheda. */
+/* PG 5e: una sola Eco. Il contatore vero è la Sanità (SAN 0-sanMax); 1 punto Eco = 3 SAN. p.eco resta come valore derivato per barre e scheda. */
 const is5ePg=p=>!!(p&&p.v5e&&p.stats);
 function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==null?m:p.san)/m),0,9);return p.eco}
+/* Aumenti di caratteristica (5e): livelli 4, 8, 12, 16, 19; il guerriero anche 6 e 14, il ladro anche 10. Si SCELGONO (non automatici). */
+const ASI_LIVELLI=c=>[4,8,12,16,19].concat(c==='guerriero'?[6,14]:c==='ladro'?[10]:[]);
+SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,ASI_LIVELLI(p.classe).filter(l=>l<=(p.livello||1)).length-(p.asiFatti||0)):0;
 /* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
 SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
-SQ.ecoPt=p=>is5ePg(p)?Math.max(0,Math.round(((p.sanMax||50)-(p.san==null?p.sanMax||50:p.san))/5)):Math.max(0,(p.eco||0)-(p.cicatrice||0));
+SQ.sanSync=p=>is5ePg(p)?ecoDaSan(p):0;
+SQ.ecoPt=p=>is5ePg(p)?Math.max(0,Math.round(((p.sanMax||50)-(p.san==null?p.sanMax||50:p.san))/3)):Math.max(0,(p.eco||0)-(p.cicatrice||0));
 function eco(S,p,n){
  if(!p||p.stato==='morto')return;
  if(is5ePg(p)){
-  const m=p.sanMax||50;p.san=clamp((p.san==null?m:p.san)-n*5,0,m);
+  const m=p.sanMax||50;p.san=clamp((p.san==null?m:p.san)-n*3,0,m);
   if(p.san<=0&&p.stato!=='recuperato'){p.san=Math.max(5,Math.round(m*0.1));p.stato='recuperato';p.hp=Math.max(1,p.hp||0);log(S,'La mente si spezza. Viene riportato in superficie, svuotato, con poca Eco da cui ripartire.','fail',p.nome);togliDaOrdine(S,p.id)}
   ecoDaSan(p);return;
  }
@@ -147,7 +152,7 @@ function cura(p,n){if(p.stato==='ok'||p.stato==='terra'){p.hp=clamp(p.hp+n,0,SQ.
 function daiXp(S,p,n){if(!p||p.stato==='morto')return;
  if(p.v5e){const l=p.livello||1;p.xp=(p.xp||0)+Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));
   const l2=Math.min(20,R5x().livelloDaXp(p.xp));
-  if(l2>l){p.livello=l2;p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=(p.scelteInSospeso||0)+(l2-l);log(S,`sale al livello ${l2}! Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'scelta':'scelte'} da fare.`,'crit',p.nome)}
+  if(l2>l){p.livello=l2;p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=SQ.asiPendenti(p);log(S,`sale al livello ${l2}!${p.scelteInSospeso?` Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'aumento di caratteristica':'aumenti di caratteristica'} da scegliere.`:''}`,'crit',p.nome)}
   return}
  const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
@@ -220,6 +225,7 @@ function iniziaCombattimento(S,lista,origine){
   return;
  }
  const nemici=lista.map(([id,mod])=>creaNemico(S,id,mod)).filter(Boolean);
+ if(!nemici.length){const pool=Object.keys(MOSTRI).filter(k=>MOSTRI[k].s===S.strato&&!MOSTRI[k].elite);const n=creaNemico(S,pick(pool.length?pool:Object.keys(MOSTRI)));if(n)nemici.push(n)}
  S.combat={nemici,ordine:attivi(S).map(p=>p.id),idx:0,round:1,guardia:{},fiuto:0,veleno:{},origine:origine||'mostro',merito:{},copre:{},colpiR:{},legame:{}};
  attivi(S).forEach(p=>{const m=Math.max(0,...attivi(S).filter(x=>x.id!==p.id).map(x=>SQ.legame(S,p.id,x.id)));S.combat.legame[p.id]=m>=10?2:m>=4?1:0});
  S.fase='combattimento';
@@ -453,6 +459,14 @@ SQ.applica=(S,a,ctx)=>{
    const q=S.pgs[pg.id];if(altri.length&&!S.combat){const med=altri.reduce((t,x)=>t+x.xp,0)/altri.length;if(q.xp<med*.75){const g=Math.round(med*.75-q.xp);q.xp+=g;log(S,`ascolta i racconti della compagnia attorno al fuoco: +${g} XP per rimettersi al passo.`,'',q.nome)}}
    S.membri.push(pg.id);log(S,'si unisce alla compagnia.','',q.nome)}
   if(S.combat&&!S.combat.ordine.includes(pg.id)&&S.pgs[pg.id].stato==='ok')S.combat.ordine.push(pg.id);return}
+ case 'asi':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
+  if(SQ.asiPendenti(p)<1)return 'Nessun aumento da scegliere';const st=a.stats&&typeof a.stats==='object'?a.stats:{};const ks=Object.keys(st);
+  if(!ks.length||ks.length>2||ks.some(k=>!['FOR','DES','COS','INT','SAG','CAR'].includes(k)))return 'Scelta non valida';
+  const v=ks.map(k=>+st[k]);if(v.some(x=>!Number.isInteger(x)||x<1||x>2)||v.reduce((t,x)=>t+x,0)!==2)return 'Servono +2 a una caratteristica o +1 a due';
+  if(ks.some(k=>(p.stats[k]||10)+st[k]>20))return 'Una caratteristica non può superare 20';
+  const hp0=SQ.hpMax(p);ks.forEach(k=>{p.stats[k]=(p.stats[k]||10)+st[k]});p.asiFatti=(p.asiFatti||0)+1;p.scelteInSospeso=SQ.asiPendenti(p);
+  p.hpMax=R5x().hpMax(p);p.hp=Math.min(p.hpMax,p.hp+Math.max(0,p.hpMax-hp0));p.ca=R5x().calcolaCA(p);
+  log(S,`cresce: ${ks.map(k=>`${k} +${st[k]}`).join(', ')}.`,'crit',p.nome);return}
  case 'lascia':{if(!mio)return 'Non tuo';S.membri=S.membri.filter(x=>x!==a.pid);log(S,'lascia la compagnia.','',p.nome);if(S.combat&&togliDaOrdine(S,a.pid))avanzaTurno(S);else if(S.combat&&!attivi(S).length)sconfitta(S);return}
  case 'compra':{if(!mio)return 'Non tuo';const o=OGGETTI[a.item];const merc=S.fase==='stanza'&&S.stanza?.tipo==='mercante';
   if(!o||!o.prezzo)return 'Non in vendita';if(S.fase!=='citta'&&!merc)return 'Il negozio è in città';

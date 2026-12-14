@@ -26,7 +26,7 @@ test('tabelle Eco, Semi di Paura, Strati Luce e XP livelli rispettano le soglie 
   assert.equal(D5.ECO_FOLLIA_BREVE.length, 6);
   assert.equal(D5.ECO_FOLLIA_LUNGA.length, 6);
   assert.equal(D5.SEMI_PAURA.length, 6);
-  assert.deepEqual(D5.XP_LIVELLI, [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000]);
+  assert.deepEqual(D5.XP_LIVELLI, [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]);
 
   const luciAttese = [
     'chiara', 'chiara',

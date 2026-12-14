@@ -144,14 +144,14 @@ test('durante lo scontro: niente nuovo mostro, lascia o unisci', () => {
   assert.equal(S.combat5e.scontro, sc);
 });
 
-test('Eco legacy sui PG 5e = Sanità (1 Eco = 5 SAN), niente morte da Eco', () => {
+test('Eco legacy sui PG 5e = Sanità (1 Eco = 3 SAN), niente morte da Eco', () => {
   const S = gruppo(2);
   const p = S.pgs.p0, m = p.sanMax;
   SQ._.eco(S, p, 2);
-  assert.equal(p.san, m - 10);
+  assert.equal(p.san, m - 6);
   assert.ok(p.eco >= 1);
   SQ._.eco(S, p, -1);
-  assert.equal(p.san, m - 5);
+  assert.equal(p.san, m - 3);
   SQ._.eco(S, p, 99);
   assert.notEqual(p.stato, 'morto');
   assert.equal(p.stato, 'recuperato');
@@ -236,4 +236,44 @@ test('scontro 5e usa i nemici v2: comuni dello strato, capo se elite/fondo', () 
   const S2 = gruppo(2);
   L5.avvia(S2, [['ratto']], 'fondo', { attivi: Object.values(S2.pgs), seed: 3 });
   assert.ok(S2.combat5e.nemici.some((n) => n.elite));
+});
+
+test('scena con scontro:[ids v2] avvia il combattimento 5e e poi riprende la scena', () => {
+  const vm = require('vm'), fs = require('fs');
+  const C = require('../js/campagna.js');
+  const ctx = {};vm.createContext(ctx);for(const f of ['storia1','storia2','storia3','eventi','png','varie'])if(fs.existsSync(`js/content/${f}.js`))vm.runInContext(fs.readFileSync(`js/content/${f}.js`,'utf8'),ctx);
+  C.carica(ctx);
+  const S = C.nuova('T');
+  for (const [id, dev, arch] of [['a1', 'd0', 'muro'], ['a2', 'd1', 'corda']]) {
+    SQ.applica(S, { type: 'unisci', pg: pg5(id, dev, arch) }, { dev });
+  }
+  S.fase = 'mappa'; S.strato = 0;
+  S.c.fase = 'scena';
+  S.c.esito = { testo: 'x', vai: 'prossima', scontro: ['harkul', 'sodd'] };
+  const e = C.applica(S, { type: 'avanti', pid: 'a1' }, { dev: 'd0' });
+  assert.equal(e == null ? null : e, null);
+  assert.ok(S.combat5e, 'combat5e');
+  assert.equal(S.c.dopo, 'prossima');
+  assert.ok(S.combat5e.nemici.some((n) => n.id === 'harkul'));
+});
+
+test('aumento di caratteristica: si sceglie ai livelli 4, 8... e rispetta i limiti', () => {
+  const S = gruppo(2);
+  const p = S.pgs.p0;
+  assert.equal(SQ.asiPendenti(p), 0);
+  p.livello = 4;
+  assert.equal(SQ.asiPendenti(p), 1);
+  const f0 = p.stats.FOR;
+  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 3 } }, { dev: 'd0' }), 'Servono +2 a una caratteristica o +1 a due');
+  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 1, DES: 1, COS: 0 } }, { dev: 'd0' }) !== null, true);
+  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 1, DES: 1 } }, { dev: 'd1' }), 'Non tuo');
+  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 1, DES: 1 } }, { dev: 'd0' }), null);
+  assert.equal(p.stats.FOR, f0 + 1);
+  assert.equal(SQ.asiPendenti(p), 0);
+  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 2 } }, { dev: 'd0' }), 'Nessun aumento da scegliere');
+  // il guerriero ne ha uno in più al livello 6
+  const g = S.pgs.p0; g.classe = 'guerriero'; g.livello = 6;
+  assert.equal(SQ.asiPendenti(g), 1);
+  const D = require('../js/dnd5e/data5e.js');
+  assert.equal(D.XP_LIVELLI.length, 20);
 });
