@@ -500,7 +500,7 @@ function costruisci(root) {
         const grezzo = c.okTesto || '';
         const i = grezzo.lastIndexOf('Effetti:');
         const testo = i >= 0 ? grezzo.slice(0, i) : grezzo;
-        const eff = i >= 0 ? grezzo.slice(i + 7) : (c.effettiTesto || '');
+        const eff = i >= 0 ? grezzo.slice(i + 8) : (c.effettiTesto || '');
         c.ok = Object.assign({ testo: pulisci(testo), vai: c.vai }, parseEffetti(eff, reg));
       } else {
         c.ok = { testo: '', vai: c.vai };
@@ -508,7 +508,7 @@ function costruisci(root) {
       if (c.koTesto) {
         const i = c.koTesto.lastIndexOf('Effetti:');
         const testo = i >= 0 ? c.koTesto.slice(0, i) : c.koTesto;
-        const eff = i >= 0 ? c.koTesto.slice(i + 7) : '';
+        const eff = i >= 0 ? c.koTesto.slice(i + 8) : '';
         c.ko = Object.assign({ testo: pulisci(testo), vai: c.vai }, parseEffetti(eff, reg));
       }
       delete c.reqTesto; delete c.provaTesto; delete c.okTesto; delete c.koTesto; delete c.effettiTesto;
