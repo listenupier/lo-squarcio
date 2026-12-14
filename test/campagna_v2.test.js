@@ -61,7 +61,9 @@ test('v2: dopo un capitolo ci si accampa; ad Aldrenn solo a inizio atto (C01, C0
  C.iniziaCapitolo(S);C.applica(S,{type:'pronto',pid:'p0'},{dev:'d0'});
  S.c.cap=0;S.c.fase='scena';S.c.scena=C.CAP[0].chiusura;
  // forza la fine del capitolo come farebbe la scena di chiusura
+ S.c.percorso=['c01_sala','c01_cassa'];
  S.c.esito={vai:'fine_capitolo'};C.applica(S,{type:'avanti',pid:'p0'},{dev:'d0'});
+ assert.equal(S.c.ultimo.titolo,C.CAP[0].titolo);assert.ok(S.c.ultimo.scoperte.length>=1,'riepilogo con le scoperte');
  assert.equal(S.c.cap,1);assert.equal(S.c.fase,'citta');
  assert.ok(S.log.some(l=>/si accampa/.test(l.txt)),'il registro parla di accampamento');
 });
