@@ -137,7 +137,7 @@ function vScontro5e(){
   if(v.azioni&&v.azioni.length)h+=`<div class="sec">Altre azioni</div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${v.azioni.map(a=>`<button class="bt leg full" style="font-size:.8rem;padding:8px 4px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
  }
  if(v.esito)h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
- h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: ${p.hp}/${p.hpMax} PF${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}${p.condizioni&&p.condizioni.length?' · '+esc(p.condizioni.join(', ')):''}</div>`).join('')}</div>`;
+ h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: ${p.hp}/${p.hpMax} PF${Number.isFinite(p.san)?` · SAN ${p.san}`:''}${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}${p.condizioni&&p.condizioni.length?' · '+esc(p.condizioni.join(', ')):''}</div>`).join('')}</div>`;
  h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.map(t=>`<div class="xs">${esc(t)}</div>`).join('')}</div>`;
  h+=`<button class="bt leg full mt" data-u="s5e_esci">Esci dallo scontro</button>`;
  return h;

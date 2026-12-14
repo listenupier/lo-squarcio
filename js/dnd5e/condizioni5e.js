@@ -106,6 +106,18 @@
     return tolte;
   }
 
+  // A fine turno di chi le porta: le condizioni con dati.turni calano di 1; a 0 spariscono, con quelle che ne dipendono (fonte = id)
+  function tickTurni(c) {
+    const finite = [];
+    for (const x of lista(c)) {
+      if (!x.dati || !Number.isFinite(x.dati.turni)) continue;
+      x.dati.turni -= 1;
+      if (x.dati.turni <= 0) finite.push(x.id);
+    }
+    if (finite.length) c.condizioni = lista(c).filter((x) => !finite.includes(x.id) && !finite.includes(x.fonte));
+    return finite;
+  }
+
   function iniziaConcentrazione(c, effetto) {
     c.concentrazione = { ...effetto };
     return c.concentrazione;
@@ -132,7 +144,7 @@
 
   const SQ_CONDIZIONI5E = {
     INCAPACITANTI, ha, trova, bonusTs, bonusProva, aggiungi, togli, incapacitato, velocita, bonusCompetenza,
-    tiroSalvezza, prova, scadenze, iniziaConcentrazione, cdConcentrazione, controllaConcentrazione
+    tiroSalvezza, prova, scadenze, tickTurni, iniziaConcentrazione, cdConcentrazione, controllaConcentrazione
   };
 
   if (isNode) module.exports = SQ_CONDIZIONI5E;

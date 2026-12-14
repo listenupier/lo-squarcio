@@ -327,7 +327,9 @@
 
   function attacca(s, c, mossa, eventi, rng) {
     const bers = s.creature[mossa.bersaglio];
-    if (!bers || bers.lato === c.lato || (bers.stato !== 'attivo' && bers.stato !== 'privo_di_sensi')) return ko('bersaglio_non_valido');
+    // forzato: solo la follia (furia) fa colpire un alleato
+    const furia = mossa.forzato && CO.trova(c, 'follia').some((x) => x.dati && x.dati.effetto === 'furia');
+    if (!bers || bers.id === c.id || (bers.lato === c.lato && !furia) || (bers.stato !== 'attivo' && bers.stato !== 'privo_di_sensi')) return ko('bersaglio_non_valido');
     const attacco = (c.attacchi || []).find((a) => a.id === mossa.attacco) || (c.attacchi || [])[0];
     if (!attacco) return ko('nessun_attacco');
     if (mossa.bonus) {
@@ -364,7 +366,12 @@
 
   function passa(s, eventi, rng) {
     const uscente = attivo(s);
-    if (uscente) CO.scadenze(lista(s), 'fine', uscente.id);
+    if (uscente) {
+      CO.scadenze(lista(s), 'fine', uscente.id);
+      for (const f of CO.tickTurni(uscente)) {
+        if (f === 'follia') emetti(s, eventi, { tipo: 'rinsavisce', id: uscente.id, testo: `${uscente.nome} torna in sé.` });
+      }
+    }
     for (let guardia = 0; guardia < s.ordine.length * 3 + 3; guardia++) {
       s.idx += 1;
       if (s.idx >= s.ordine.length) {
@@ -373,7 +380,10 @@
       }
       const c = attivo(s);
       // gli effetti legati al turno di chi viene saltato scadono comunque
-      if (c.stato !== 'attivo') CO.scadenze(lista(s), 'inizio', c.id);
+      if (c.stato !== 'attivo') {
+        CO.scadenze(lista(s), 'inizio', c.id);
+        CO.tickTurni(c); // anche a terra il tempo della follia scorre
+      }
       if (c.lato !== 'pg' && c.stato === 'morto') {
         s.ordine.splice(s.idx, 1);
         s.idx -= 1;
@@ -399,7 +409,17 @@
     controllaFine(s, eventi);
   }
 
+  // Dopo ogni mossa riuscita: gancio dell'orrore (Sanità), se collegato
   function azione(s, mossa, opts = {}) {
+    const r = eseguiAzione(s, mossa, opts);
+    if (r.ok && !s.finito && typeof s.orrore === 'function') {
+      s.orrore(s, r.eventi, opts.rng || Math.random);
+      controllaFine(s, r.eventi);
+    }
+    return r;
+  }
+
+  function eseguiAzione(s, mossa, opts = {}) {
     const rng = opts.rng || Math.random;
     if (s.finito) return ko('scontro_finito');
     const c = attivo(s);
@@ -493,6 +513,8 @@
       c.ref.hp = c.hp;
       c.ref.stato = c.stato === 'attivo' ? 'ok' : c.stato;
       c.ref.morte = { ...(c.morte || { successi: 0, fallimenti: 0 }) };
+      if (Number.isFinite(c.san)) c.ref.san = c.san;
+      if (Array.isArray(c.follieIndefinite)) c.ref.follieIndefinite = [...c.follieIndefinite];
     }
     return s;
   }
@@ -502,7 +524,7 @@
     return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
   }
 
-  const SQ_COMBAT5E = { creaScontro, attivo, azione, chiudi, vistoDa, cdManovra, passiDisponibili };
+  const SQ_COMBAT5E = { creaScontro, attivo, azione, chiudi, vistoDa, cdManovra, passiDisponibili, controllaFine };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;

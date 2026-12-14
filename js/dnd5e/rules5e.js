@@ -97,6 +97,11 @@
     pg.hpMax = hpMax(pg);
     pg.hp = pg.hpMax;
     pg.ca = calcolaCA(pg);
+    // Sanità (bibbia 2.2): SAG x 5, massimo 100. Sostituisce l'Eco nel motore 5e; eco resta per il motore vecchio.
+    pg.sanMax = Math.min(100, pg.stats.SAG * 5);
+    pg.san = pg.sanMax;
+    pg.follieIndefinite = [];
+    pg.stigmi = [];
     return pg;
   }
 

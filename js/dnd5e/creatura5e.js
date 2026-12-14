@@ -79,6 +79,11 @@
       ...(pg.tsCompetenti ? { tsCompetenti: [...pg.tsCompetenti] } : {}),
       attacchi,
       scurovisione: quadrettiDaMetri(pg.scurovisione),
+      ...(pg.san === 0 ? { stato: 'perduto' } : {}),
+      san: Number.isFinite(pg.san) ? pg.san : Math.min(100, ((pg.stats && pg.stats.SAG) || 10) * 5),
+      sanMax: Number.isFinite(pg.sanMax) ? pg.sanMax : Math.min(100, ((pg.stats && pg.stats.SAG) || 10) * 5),
+      follieIndefinite: [...(pg.follieIndefinite || [])],
+      stigmi: [...(pg.stigmi || [])],
       ref: pg
     });
   }

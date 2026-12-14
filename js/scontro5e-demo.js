@@ -13,6 +13,7 @@
   const CB = req('./dnd5e/combat5e.js', 'SQ_COMBAT5E');
   const IA = req('./dnd5e/ia-mostri5e.js', 'SQ_IAMOSTRI5E');
   const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
+  const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
 
   // Azioni che chiedono un bersaglio: il pulsante sceglie la modalità, poi si tocca il nemico (anteprima, poi conferma)
   const MODI = {
@@ -41,7 +42,7 @@
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.'
   };
   const NOMI_CONDIZIONE = {
-    prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
+    follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
@@ -80,8 +81,11 @@
   }
 
   function giocaMostri(demo, rng) {
-    for (let i = 0; i < 50 && !demo.scontro.finito && CB.attivo(demo.scontro).lato !== 'pg'; i++) {
-      aggiungiLog(demo, IA.giocaTurno(demo.scontro, { rng }));
+    for (let i = 0; i < 50 && !demo.scontro.finito; i++) {
+      const c = CB.attivo(demo.scontro);
+      if (c.lato !== 'pg') aggiungiLog(demo, IA.giocaTurno(demo.scontro, { rng }));
+      else if (SA.automatico(c)) aggiungiLog(demo, SA.turnoFolle(demo.scontro, { rng }));
+      else break;
     }
   }
 
@@ -106,6 +110,10 @@
       log: ['Lo scontro comincia. Tira l\'iniziativa.'],
       messaggio: ''
     };
+    // Sanità: vede solo ciò che la luce dei PG mostra (o chi gli sta addosso)
+    SA.collega(demo.scontro, { vede: (s, p, m) => m.stato === 'attivo' && visibile(demo, visibilitaPg(demo).visibilita, m) &&
+      G.copertura(s.mappa, [], p, m).livello < 3 });
+    aggiungiLog(demo, SA.controlla(demo.scontro, { rng }));
     giocaMostri(demo, rng);
     return demo;
   }
@@ -187,7 +195,7 @@
     if (c.lato !== 'pg') return fine('Tocca ai mostri.');
     if (c.stato !== 'attivo') {
       demo.selezione = null;
-      return fine(`${c.nome} è a terra: tocca «Fine turno».`);
+      return fine(c.stato === 'perduto' ? `${c.nome} ha perso la mente: tocca «Fine turno».` : `${c.nome} è a terra: tocca «Fine turno».`);
     }
     const { visibilita } = visibilitaPg(demo);
     const visto = (o) => visibile(demo, visibilita, o);
@@ -356,7 +364,7 @@
       risorse: s.turno ? { movimento: att && CO.velocita(att) === 0 ? 0 : s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
       azioni: azioniDisponibili(s, att),
       modo: demo.modo || null,
-      pg: tutte.filter((c) => c.lato === 'pg').map((c) => ({ id: c.id, nome: c.nome, hp: c.hp, hpMax: c.hpMax, stato: c.stato, condizioni: condizioniDi(c) })),
+      pg: tutte.filter((c) => c.lato === 'pg').map((c) => ({ id: c.id, nome: c.nome, hp: c.hp, hpMax: c.hpMax, stato: c.stato, condizioni: condizioniDi(c), san: c.san, sanMax: c.sanMax })),
       round: s.round,
       esito: s.esito,
       messaggio: demo.messaggio

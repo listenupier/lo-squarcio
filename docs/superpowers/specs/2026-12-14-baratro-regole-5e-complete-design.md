@@ -62,3 +62,15 @@ Collegamento al gioco (fase finale): `js/rules.js` usa `combat5e` quando tutta l
 ## 7. Verifica
 
 Ogni regola ha test scritti prima del codice. I 131 test attuali devono restare verdi a ogni passo (`node --test test/*.test.js`). Nessun commit senza l'ok di Pietro.
+
+## Requisito aggiunto (14 dic, Pietro): tutorial guidato e campagna lunga
+- I giocatori possono partire da zero. Tutta la prima fase della campagna è accompagnata: le regole si spiegano mentre si gioca (prima volta che serve un'azione, una condizione, la copertura, la Sanità…). Poi gli aiuti spariscono da soli.
+- Proposta tecnica: un registro per giocatore delle regole già spiegate (`spiegate: Set`), e suggerimenti contestuali nell'anteprima del tocco e nel log solo alla prima occorrenza; interruttore per riattivarli. Si aggancia al tutorial che il motore ha già.
+- La campagna dura più serate (anche un mese): serve salvataggio dello stato tra sessioni (PG, SAN, follie, progressi). Va nella fase 6 (collegamento al gioco vero e multigiocatore).
+- Da dettagliare con le schede prima di pianificarlo.
+
+### Scelte tutorial e salvataggio (Pietro, schede 14 dic)
+- Avvio: primo scontro guidato breve + suggerimenti nella campagna per le regole che arrivano dopo.
+- Un suggerimento si mostra una sola volta per giocatore e per regola, poi sparisce (interruttore per riattivarli: da aggiungere).
+- Il tutorial è per giocatore (un telefono a testa): chi sa già giocare non ne vede.
+- Salvataggio automatico a fine scontro o capitolo (PF, Sanità, follie, progressi).
