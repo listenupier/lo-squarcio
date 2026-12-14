@@ -1,0 +1,68 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../js/carta-nemico5e.js');
+const NV = require('../js/dnd5e/nemici-v2.js');
+
+const scheda = NV.scheda('harkul') || Object.values(NV.NEMICI).find((n) => n.strato === 0);
+const creatura = { id: 'm1', tipoMostro: scheda.id, ca: scheda.ca, hp: 5, hpMax: 10, multiattacco: 2,
+  attacchi: [{ nome: 'Morso', bonus: 4, danno: [1, 6, 2], tipoDanno: 'perforante', gittata: null },
+             { nome: 'Fionda', bonus: 3, danno: [1, 4, 0], tipoDanno: 'contundente', gittata: [6, 24] }],
+  manovre: ['spingi_via'], resistenze: ['freddo'], immunita: [], vulnerabilita: ['radioso'] };
+const pedina = { id: 'm1', tipo: 'mostro', nome: 'Harkul 1', hp: 5, hpMax: 10, condizioni: ['Prono', 'Avvelenato'] };
+
+test('datiCarta: nome, ritratto, PF con percentuale, CA', () => {
+  const d = C.datiCarta(pedina, creatura, scheda);
+  assert.equal(d.nome, 'Harkul 1');
+  assert.equal(d.img, scheda.img);
+  assert.equal(d.hp, 5);
+  assert.equal(d.hpMax, 10);
+  assert.equal(d.pct, 50);
+  assert.equal(d.ca, scheda.ca);
+});
+
+test('datiCarta: azioni brevi da attacchi, multiattacco e manovre', () => {
+  const d = C.datiCarta(pedina, creatura, scheda);
+  const t = d.azioni.map((a) => a.nome + ': ' + a.testo);
+  assert.deepEqual(t, [
+    'Multiattacco: 2 attacchi per azione',
+    'Morso: +4 a colpire · 1d6+2 perforante',
+    'Fionda: +3 a colpire · 1d4 contundente · gittata 6/24',
+    'Spingi via: manovra'
+  ]);
+});
+
+test('datiCarta: condizioni attive e difese', () => {
+  const d = C.datiCarta(pedina, creatura, scheda);
+  assert.deepEqual(d.condizioni, ['Prono', 'Avvelenato']);
+  assert.deepEqual(d.difese, ['Resiste: freddo', 'Vulnerabile: radioso']);
+});
+
+test('datiCarta: valori mancanti non rompono la carta', () => {
+  const d = C.datiCarta({ id: 'x', nome: 'Ombra' }, null, null);
+  assert.equal(d.nome, 'Ombra');
+  assert.equal(d.img, null);
+  assert.equal(d.pct, 0);
+  assert.deepEqual(d.azioni, []);
+  assert.deepEqual(d.condizioni, []);
+  const morto = C.datiCarta({ ...pedina, hp: -3 }, creatura, scheda);
+  assert.equal(morto.pct, 0);
+  assert.equal(morto.hp, 0);
+});
+
+test('html: testo sicuro (niente HTML iniettato), X da chiudere, barra PF', () => {
+  const d = C.datiCarta({ ...pedina, nome: '<img src=x onerror=1>' }, creatura, scheda);
+  const h = C.html(d, 'art/x.webp');
+  assert.ok(!h.includes('<img src=x'));
+  assert.ok(h.includes('&lt;img src=x'));
+  assert.ok(h.includes('class="cn-x"'));
+  assert.ok(h.includes('aria-label="Chiudi"'));
+  assert.ok(h.includes('width:50%'));
+  assert.ok(h.includes('5 / 10'));
+});
+
+test('riaprire: non si riapre se è appena stata chiusa toccando lo stesso nemico', () => {
+  assert.equal(C.daRiaprire({ id: 'm1', t: 1000 }, 'm1', 1500), false);
+  assert.equal(C.daRiaprire({ id: 'm1', t: 1000 }, 'm1', 1800), true);
+  assert.equal(C.daRiaprire({ id: 'm2', t: 1000 }, 'm1', 1100), true);
+  assert.equal(C.daRiaprire(null, 'm1', 0), true);
+});

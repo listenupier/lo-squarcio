@@ -341,3 +341,25 @@ nav.tabs .dot{animation-iteration-count:3}
 #audio{position:relative}#audio::after{content:"";position:absolute;inset:-4px;border-radius:50%}
 /* un'azione non disponibile si vede subito: più spenta, non solo più grigia */
 .bt.leg:disabled{filter:none;opacity:.42}
+
+/* ---------- carta del nemico (scontro 5e): foglio in basso, senza velo, il tabellone resta toccabile ---------- */
+.carta-nemico5e{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;width:min(440px,calc(100vw - 20px));translate:-50% 0;transform-origin:50% 100%;
+ max-height:52vh;overflow:auto;padding:12px 12px 14px;border-radius:18px;color:var(--carta);font-size:15px;line-height:1.4;
+ background:linear-gradient(180deg,#241b14,#15100c);box-shadow:0 0 0 1.5px var(--ottone),0 18px 40px -10px rgba(0,0,0,.85)}
+.carta-nemico5e .cn-testa{display:grid;grid-template-columns:76px 1fr 48px;gap:12px;align-items:start}
+.carta-nemico5e .cn-ritratto{position:relative;width:76px;height:96px;border-radius:12px;overflow:hidden;background:#0d0a08;box-shadow:0 0 0 1.5px #4a3a2a}
+.carta-nemico5e .cn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;z-index:1}
+.carta-nemico5e .cn-iniz{position:absolute;inset:0;display:grid;place-items:center;font:800 34px/1 "Grenze Gotisch",serif;color:var(--ottone2)}
+.carta-nemico5e h2{margin:2px 0 8px;font:800 21px/1.1 "Grenze Gotisch",serif;color:var(--carta)}
+.carta-nemico5e .cn-pf{display:flex;align-items:center;gap:8px;font-size:14px}
+.carta-nemico5e .cn-barra{flex:1;height:10px;border-radius:999px;background:#0d0a08;box-shadow:inset 0 0 0 1px #4a3a2a;overflow:hidden}
+.carta-nemico5e .cn-barra i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7e0f15,var(--sangl))}
+.carta-nemico5e .cn-ca{margin-top:6px;font-size:14px;color:var(--carta2)}.carta-nemico5e .cn-ca b{color:var(--ottone2);font-size:16px}
+.carta-nemico5e .cn-x{width:48px;height:48px;border:0;border-radius:50%;font:700 28px/1 sans-serif;color:var(--carta);background:#1d140d;box-shadow:0 0 0 1.5px #4a3a2a;cursor:pointer}
+.carta-nemico5e .cn-x:active{transform:scale(.94)}
+.carta-nemico5e .cn-cond{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.carta-nemico5e .cn-cond span{font-size:14px;padding:3px 10px;border-radius:999px;color:var(--carta);background:#3a1418;box-shadow:0 0 0 1px #7e2a30}
+.carta-nemico5e .cn-azioni{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.carta-nemico5e .cn-azioni li{font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(232,224,203,.05)}.carta-nemico5e .cn-azioni b{color:var(--ottone2)}
+.carta-nemico5e .cn-difese{margin:8px 0 0;font-size:14px;color:var(--mut)}
+@media (min-width:900px){.carta-nemico5e{bottom:96px}}
