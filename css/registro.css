@@ -189,3 +189,32 @@ body.vfx-on.trema{animation:none}
 .sch-rt img,.sch-rt svg{width:100%;height:100%;object-fit:cover;border-radius:0}
 .sch-rt .pg-em{width:34px;height:34px;right:2px;bottom:2px}
 .carta .row.sp>b>svg,.carta .row.sp>b svg{width:20px;height:20px;vertical-align:-4px;display:inline-block}
+
+/* ===== Movimento del Registro: lento, da carta e inchiostro =====
+   Valgono solo fuori da tabellone e scontri (come il resto del Registro). */
+/* cambio schermata: 480ms, curva morbida, le parti si posano a 70ms l'una dall'altra */
+:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra>*{--da:10px;animation:svela 480ms var(--ease-carta) backwards}
+:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra>:nth-child(2){animation-delay:70ms}
+:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra>:nth-child(3){animation-delay:140ms}
+:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra>:nth-child(n+4){animation-delay:200ms}
+/* il titolo compare come inchiostro che asciuga, dopo la pagina */
+@keyframes inchiostro{from{opacity:0;transform:translateY(6px)}}
+:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra .hero h1{animation:inchiostro 700ms var(--ease-carta) 120ms backwards}
+:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra .hero p{animation:svela-o 600ms ease-out 300ms backwards}
+/* una sezione chiusa che si apre al tocco: il contenuto scende come un foglio */
+:where(body:not(:has(.board3d-wrap,.nemici))) details.apre[open]>:not(summary){--da:-6px;animation:svela 320ms var(--ease-carta) backwards}
+/* pressione dei pulsanti d'ottone: rapida anche nel Registro */
+:where(body:not(:has(.board3d-wrap,.nemici))) .bt{transition:transform 100ms var(--ease-out),filter 100ms}
+@media (prefers-reduced-motion:reduce){
+ :where(body:not(:has(.board3d-wrap,.nemici))) #app.entra>*,:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra .hero h1,:where(body:not(:has(.board3d-wrap,.nemici))) #app.entra .hero p,:where(body:not(:has(.board3d-wrap,.nemici))) details.apre[open]>:not(summary){animation:svela-o 200ms ease-out backwards!important}
+}
+
+/* ===== Leggibilità del Registro ===== */
+/* testo secondario su pergamena: il grigio del Tavolo spariva sulla carta */
+:where(body:not(:has(.board3d-wrap,.nemici))) .carta .mut{color:var(--inch2)}
+/* il segnaposto non deve sembrare un codice già scritto */
+:where(body:not(:has(.board3d-wrap,.nemici))) input::placeholder,:where(body:not(:has(.board3d-wrap,.nemici))) textarea::placeholder{color:#6b5d48;opacity:1}
+/* bersagli di tocco da almeno 48px */
+:where(body:not(:has(.board3d-wrap,.nemici))) .pick .carta{min-height:48px}
+:where(body:not(:has(.board3d-wrap,.nemici))) .schede button{min-height:48px}
+:where(body:not(:has(.board3d-wrap,.nemici))) .pick.g2 .carta{justify-content:center}
