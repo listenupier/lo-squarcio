@@ -4,7 +4,7 @@
  *
  *   node scripts/vault-import.js --vault "<cartella del vault>" [--out js/content/vault_storia.js]
  *   node scripts/vault-import.js --zip "Il_Baratro_vault.zip" [--out js/content/vault_storia.js]
- *                                 [--report docs/storia/baratro-import.md]
+ *                                 [--report docs/storia/baratro-import.md] [--global SQ_VAULT_V2]
  *
  * Il vault è la sceneggiatura canonica (18 capitoli, 27 finali, eventi per strato,
  * registro dei segni, schede personaggio). Qui viene tradotto in due livelli:
@@ -577,7 +577,7 @@ function emettiJS(corpo, meta) {
   righe.push(' * Livello canonico: dialogo, ambiente, regia, log, varianti — è ciò che');
   righe.push(' * il Master IA riceve come canone quando la scena è attiva.');
   righe.push(' */');
-  righe.push('this.SQ_VAULT=' + JSON.stringify({
+  righe.push('this.' + (meta.globale || 'SQ_VAULT') + '=' + JSON.stringify({
     generato: meta.data, fonte: meta.fonte,
     strati: corpo.strati, capitoli: corpo.capitoli, finali: corpo.finali,
     eventi: corpo.eventi, segni: corpo.segni, personaggi: corpo.personaggi,
@@ -589,13 +589,14 @@ function emettiJS(corpo, meta) {
 /* ------------------------------------------------------------------- CLI */
 
 function parseArgv(argv) {
-  const o = { vault: null, zip: null, out: path.join('js', 'content', 'vault_storia.js'), report: null, root: null };
+  const o = { vault: null, zip: null, out: path.join('js', 'content', 'vault_storia.js'), report: null, root: null, globale: 'SQ_VAULT' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--vault') o.vault = argv[++i];
     else if (a === '--zip') o.zip = argv[++i];
     else if (a === '--out') o.out = argv[++i];
     else if (a === '--report') o.report = argv[++i];
+    else if (a === '--global') o.globale = String(argv[++i] || '').replace(/\W/g, '') || 'SQ_VAULT';
   }
   return o;
 }
@@ -615,7 +616,7 @@ function main(argv) {
   const corpo = costruisci(root);
   const { problemi, note } = valida(corpo);
 
-  const meta = { fonte: path.basename(root), data: new Date().toISOString().slice(0, 10) };
+  const meta = { fonte: path.basename(root), data: new Date().toISOString().slice(0, 10), globale: opt.globale };
   const out = path.isAbsolute(opt.out) ? opt.out : path.join(REPO, opt.out);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, emettiJS(corpo, meta), 'utf8');

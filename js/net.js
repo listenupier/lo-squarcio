@@ -1,7 +1,7 @@
 /* Lo Squarcio — rete: il telefono del master è il server; gli altri si collegano (PeerJS / WebRTC).
    ?locale = prova su un solo dispositivo con più schede (BroadcastChannel). */
 (function(root){
-const Q=new URLSearchParams(location.search),LOCALE=Q.has('locale');
+const Q=new URLSearchParams(location.search),LOCALE=Q.has('locale')||!!(window.SQ_ANTEPRIMA&&window.SQ_ANTEPRIMA.locale);
 const PID=c=>'squarcio-v2-'+c.toLowerCase();
 let peer=null,conns=new Set(),conn=null,bc=null,retryT=null,wake=null,mode=null,code=null,dev=null,onStatus=()=>{},onData=()=>{},onMsg=()=>{};
 async function tieniAcceso(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}

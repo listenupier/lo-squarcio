@@ -132,7 +132,7 @@ function eco(S,p,n){
  if(p.eco>=10){
   p.stato='morto';p.hp=0;S.membri=S.membri.filter(x=>x!==p.id);
   S.smarriti.push({id:'smarrito_'+p.id,nome:p.nome,s:S.strato,lvl:SQ.lvl(p),lumite:p.lumite});
-  log(S,`L'Eco lo sommerge. ${p.nome} non c'è più: ora vaga nello Squarcio come Smarrito.`,'morte',p.nome);
+  log(S,`L'Eco lo sommerge. ${p.nome} non c'è più: ora vaga nel Baratro come Smarrito.`,'morte',p.nome);
   flash(S,{k:'morte',tit:p.nome+' è Smarrito',sub:"L'Eco ha vinto. Il personaggio è perso per sempre."});
   togliDaOrdine(S,p.id);
  }

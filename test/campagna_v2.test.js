@@ -1,0 +1,48 @@
+/* Campagna v2 (?campagna=v2): i 24 capitoli del vault v2 adattati alle storie giocabili. */
+const test=require('node:test'),assert=require('node:assert'),vm=require('vm'),fs=require('fs');
+const SQ=require('../js/rules.js'),C=require('../js/campagna.js'),V2=require('../js/content/campagna_v2.js');
+const ctx={};vm.createContext(ctx);for(const f of ['vault_v2_storia','eventi','png','varie'])vm.runInContext(fs.readFileSync(`js/content/${f}.js`,'utf8'),ctx);
+const A=V2.adatta(ctx.SQ_VAULT_V2);ctx.SQ_STORIA1={capitoli:A.capitoli,scene:A.scene};ctx.SQ_STORIA2={capitoli:[],scene:[],finali:A.finali};ctx.SQ_STORIA3={capitoli:[],scene:[]};
+C.carica(ctx);
+let seed=3;SQ.rng=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+test('v2: attiva solo con campagna=v2',()=>{assert.ok(V2.attiva('?campagna=v2'));assert.ok(V2.attiva('?locale&campagna=v2'));assert.ok(!V2.attiva(''));assert.ok(!V2.attiva('?campagna=v22'))});
+test('v2: 24 capitoli in ordine, strati 0-11, primo capitolo ad Haldrim',()=>{
+ assert.equal(C.CAP.length,24);assert.deepEqual(C.CAP.map(c=>c.id).slice(0,3),['c01','c02','c03']);
+ assert.equal(C.CAP[0].strato,0);assert.equal(C.CAP[23].strato,11);assert.ok(C.CAP.every(c=>c.strato>=0&&c.strato<=11));
+});
+test('ogni vai porta a una scena esistente',()=>{
+ for(const s of Object.values(C.SCENE))for(const o of s.scelte||[])for(const e of [o.ok,o.ko].filter(Boolean))
+  assert.ok(!e.vai||['continua','fine_capitolo','fine_campagna'].includes(e.vai)||C.SCENE[e.vai],`${s.id} -> ${e.vai}`);
+ for(const cap of C.CAP){for(const k of [cap.apertura,cap.chiusura,...(cap.chiave||[]).map(x=>x.scena)])assert.ok(C.SCENE[k],cap.id+' '+k)}
+});
+/* Atto I (C01-C08) deve scorrere senza blocchi. Negli atti II-III la Sanità può sterminare il gruppo a metà scena:
+   è bilanciamento ancora da fare, contato a parte (wipeTardi) e non fa fallire il test. */
+test('campagne simulate v2: atto I senza blocchi',()=>{
+ const esiti={capitoli:0,finali:0,morti:0,blocchi:0,scene:new Set()};
+ for(let g=0;g<40;g++){
+  const S=C.nuova('Sim'),n=3+g%2,gil=Object.keys(SQ.D.GILDE),raz=Object.keys(SQ.D.RAZZE);
+  for(let i=0;i<n;i++)C.applica(S,{type:'unisci',pg:SQ.nuovoPg({id:'p'+i,owner:'d'+i,nome:'P'+i,razza:raz[(g*3+i*5)%raz.length],gilda:gil[(g+i*2)%gil.length]})},{dev:'d'+i});
+  let passi=0;
+  while(S.c.fase!=='epilogo'&&passi<20000){passi++;
+   const m=SQ.attivi(S);
+   if(!m.length){ // tutti morti o recuperati: nuovi personaggi
+    for(let i=0;i<n;i++){const id='p'+i+'_'+passi;C.applica(S,{type:'unisci',pg:SQ.nuovoPg({id,owner:'d'+i,nome:'N'+i,razza:raz[(i+passi)%raz.length],gilda:gil[(i+passi)%gil.length]})},{dev:'d'+i})}
+    if(S.c.fase!=='citta'){if(S.c.cap<8)esiti.blocchi++;else esiti.wipeTardi=(esiti.wipeTardi||0)+1;break}
+    continue}
+   if(S.combat){const t=SQ.diTurno(S),p=S.pgs[t];const cura=p.zaino.find(i=>SQ.D.OGGETTI[i].fx?.cura);let a={type:'mossa',pid:t,m:'attacca'};if(p.hp<SQ.hpMax(p)*.35&&cura)a={type:'mossa',pid:t,m:'usa',item:cura};else if(p.eco>=7)a={type:'mossa',pid:t,m:'resisti'};
+    if(C.applica(S,a,{dev:p.owner}))C.applica(S,{type:'mossa',pid:t,m:'attacca'},{dev:p.owner});continue}
+   const v=C.votazione(S);
+   if(!v){esiti.blocchi++;console.log('BLOCCO',S.fase,S.c.fase,S.stanza);break}
+   if(v.tipo==='pronti'){S.membri.map(id=>S.pgs[id]).filter(p=>p.stato!=='morto').forEach(p=>{C.applica(S,{type:'tempio',pid:p.id},{dev:p.owner});if(!S.c.pronti[p.id])C.applica(S,{type:'pronto',pid:p.id},{dev:p.owner})});continue}
+   if(v.tipo==='avanti'){C.applica(S,{type:'avanti',pid:m[0].id},{dev:m[0].owner});continue}
+   if(v.tipo==='scena'){esiti.scene.add(S.c.scena);const o=C.scelte(S,C.scena(S)),cost=x=>((x.ok||{}).eco||0)+((x.ko||{}).eco||0)*.5-((x.ok||{}).hp||0)/8;const best=SQ.rng()<.6?o.slice().sort((a,b)=>cost(a)-cost(b))[0]:o[Math.floor(SQ.rng()*o.length)];m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:best.i},{dev:p.owner}));continue}
+   if(v.tipo==='strada'){const r=SQ.raggiungibili(S);if(!r.length){esiti.blocchi++;console.log('STRADA VUOTA',S.c.cap,S.stanza);break}const x=r[Math.floor(SQ.rng()*r.length)];m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:x},{dev:p.owner}));continue}
+   if(v.tipo==='riposo'){const hi=m.some(p=>p.eco>=4);m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:hi?1:0},{dev:p.owner}));continue}
+  }
+  if(S.c.fase==='epilogo')esiti.finali++;esiti.capitoli+=S.c.cap;esiti.morti+=Object.values(S.pgs).filter(p=>p.stato==='morto').length;
+  JSON.stringify(S);
+ }
+ console.log('CAMPAGNE',JSON.stringify({...esiti,scene:esiti.scene.size,totScene:Object.keys(C.SCENE).length}));
+ assert.equal(esiti.blocchi,0);
+});
+

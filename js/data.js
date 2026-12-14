@@ -167,7 +167,7 @@ const OGGETTI={
  maschera_branchia:{n:"Maschera di branchia",tipo:"chiave",t:"Permette di respirare oltre il Mare di Nebbia."},
  battaglio:{n:"Battaglio della Prima Campana",tipo:"chiave",t:"Zittisce le campane: apre la via al Fondo."},
  nome_fondo:{n:"Il Nome del Fondo",tipo:"chiave",t:"Avete visto il fondo. Siete leggenda."},
- /* --- oggetti con affinità: si trovano nel bottino o dai mercanti, mai nel negozio di Orlo --- */
+ /* --- oggetti con affinità: si trovano nel bottino o dai mercanti, mai nel negozio di Aldrenn --- */
  picco_ribasso:{n:"Picco del Ribasso",tipo:"arma",stat:"FOR",danno:[1,10],tiro:1,prezzo:140,rar:2,unico:1,aff:{gilda:["cavatore"],bonus:{danno:2}},t:"Pesa come un debito."},
  battaglio_rotto:{n:"Battaglio spezzato",tipo:"arma",stat:"FOR",danno:[2,6],tiro:0,prezzo:150,rar:2,unico:1,aff:{gilda:["campanaro"],bonus:{tiro:1,danno:2}},t:"Suona ancora, se colpisce."},
  uncino_riscossione:{n:"Uncino da riscossione",tipo:"arma",stat:"FOR",danno:[1,10],tiro:0,prezzo:150,rar:2,unico:1,aff:{gilda:["esattore"],bonus:{danno:2,lumite:.1}},t:"Ogni colpo è una rata."},
@@ -197,7 +197,7 @@ const OGG=new Proxy(BASE_OGG,{get(t,k){if(typeof k!=='string'||k in t)return t[k
  return {...b,n:b.n+' +'+n,base:m[1],liv:n,tiro:(b.tiro||0)+(b.tipo==='arma'?n:0),dannoPiu:b.tipo==='arma'?n:0,dif:b.tipo==='armatura'?(b.dif||0)+n:b.dif,prezzo:Math.round((b.prezzo||20)*(1+.6*n))}},has(t,k){return k in t||!!OGG[k]}});
 /* la sede della compagnia: si costruisce con la cassa comune */
 const SEDE={
- armeria:{n:"Armeria",t:"Il negozio di Orlo tiene merce migliore.",costi:[150,400,900],liv:["Merce di un grado migliore","Due gradi migliore","Tre gradi migliore"]},
+ armeria:{n:"Armeria",t:"Il negozio di Aldrenn tiene merce migliore.",costi:[150,400,900],liv:["Merce di un grado migliore","Due gradi migliore","Tre gradi migliore"]},
  fucina:{n:"Fucina",t:"Potenzia armi e armature.",costi:[120,350,800],liv:["Potenziamenti fino a +1","Fino a +2","Fino a +3"]},
  infermeria:{n:"Infermeria",t:"Il tempio costa meno e cura di più.",costi:[100,300,700],liv:["Tempio −30%","Tempio −60%","Tempio gratis"]},
  archivio:{n:"Archivio",t:"Le storie dei caduti insegnano.",costi:[150,450,1000],liv:["+5% esperienza","+10%","+15%"]}
@@ -281,7 +281,7 @@ const MISSIONI=[
  {id:"q6",n:"Le campane annegate",s:4,tipo:"elite",mostro:"campanaro",ogg:"battaglio",req:["q5"],premio:{lumite:200,fama:4},t:"Le campane del Primo Popolo suonano da sole. Fermarle significa abbattere chi le suona."},
  {id:"q7",n:"Quello che chiama",s:5,tipo:"elite",mostro:"chiamante",ogg:"nome_fondo",req:["q6"],premio:{lumite:500,fama:10},t:"Il finale della campagna. Scendete fino in fondo e affrontate ciò che chiama."}
 ];
-const FAMA=[{min:0,n:"Corda Grezza"},{min:4,n:"Corda Tesa"},{min:10,n:"Corda d'Acciaio"},{min:18,n:"Corda d'Oro"},{min:30,n:"Leggenda dell'Orlo"}];
+const FAMA=[{min:0,n:"Corda Grezza"},{min:4,n:"Corda Tesa"},{min:10,n:"Corda d'Acciaio"},{min:18,n:"Corda d'Oro"},{min:30,n:"Leggenda di Aldrenn"}];
 const STANZE={
  ingresso:{n:"Ingresso",ic:"⌂"},mostro:{n:"Mostro"},elite:{n:"Élite"},reperto:{n:"Reperto"},evento:{n:"Evento"},
  trappola:{n:"Trappola"},riposo:{n:"Riposo"},mercante:{n:"Mercante"},missione:{n:"Missione"},fondo:{n:"Guardiano"}
