@@ -21,9 +21,7 @@ body{font-family:"Alegreya Sans",system-ui,sans-serif;font-size:16.5px;color:var
   repeating-linear-gradient(91deg,rgba(255,220,170,.016) 0 1px,transparent 1px 7px,rgba(0,0,0,.10) 7px 9px,transparent 9px 19px),
   linear-gradient(180deg,#1d140d,#0f0a07);background-attachment:fixed}
 /* grana su tutto lo schermo, come pellicola */
-body::before{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;background:var(--grana);opacity:.22;mix-blend-mode:overlay;animation:grana 1.2s steps(6) infinite}
-@keyframes grana{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}}
-@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+body::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;background:var(--grana);opacity:.14}
 h1,h2,h3,.mn{font-family:"Grenze Gotisch",serif;font-weight:800;letter-spacing:.005em}
 
 /* ---------- testata ---------- */
@@ -110,7 +108,7 @@ input,textarea{border-radius:2px;border:1px solid #000;box-shadow:inset 0 0 0 1p
 label{font:italic 400 15px "IM Fell English",serif;color:#a99a7c}
 .pick .carta[aria-pressed=true]{outline:3px solid var(--sangl);outline-offset:2px;box-shadow:inset 0 0 0 1px rgba(60,40,15,.45),inset 0 0 22px rgba(140,30,20,.35),0 16px 26px -12px #000}
 .pick .carta b{font:800 18px/1 "Grenze Gotisch",serif}
-@media (pointer:coarse){body::before{animation:none;opacity:.16}}
+@media (pointer:coarse){body::before{opacity:.12}}
 /* ---------- tabellone sullo sfondo dello strato ---------- */
 .board{border-radius:4px;margin:-4px;padding:4px;background:linear-gradient(180deg,rgba(6,8,6,.55),rgba(4,5,4,.92)),var(--sf,none) center/cover;box-shadow:inset 0 0 60px #000}
 .stanza .alone{animation:alone 2.2s ease-in-out infinite;transform-origin:center}
