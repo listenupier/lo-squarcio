@@ -140,7 +140,7 @@ function vScontro5e(){
  if(v.messaggio)h+=`<div class="carta mt" style="border-left:4px solid var(--sangl)"><div class="sm">${esc(v.messaggio)}</div></div>`;
  if(!v.esito&&v.tuoTurno){
   h+=`<p class="sm mut" style="margin:8px 0">Movimento: <b>${r.movimento}</b> quadretti · Azione: <b>${r.azione?'sì':r.attacchiRimasti>0?r.attacchiRimasti+' attacchi':'usata'}</b>. Tocca una casella verde per vedere il percorso, una rossa per vedere la probabilità; tocca di nuovo per agire.</p>`;
-  h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div>`;
+  h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sec':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div>`;
   if(v.azioni&&v.azioni.length)h+=`<div class="sec">Altre azioni</div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${v.azioni.map(a=>`<button class="bt leg full" style="font-size:.9rem;padding:8px 4px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
  }
  if(v.esito&&!live5())h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
