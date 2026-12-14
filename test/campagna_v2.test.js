@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert'),vm=require('vm'),fs=require('fs');
 const SQ=require('../js/rules.js'),C=require('../js/campagna.js'),V2=require('../js/content/campagna_v2.js');
 const ctx={};vm.createContext(ctx);for(const f of ['vault_v2_storia','eventi','png','varie'])vm.runInContext(fs.readFileSync(`js/content/${f}.js`,'utf8'),ctx);
-const A=V2.adatta(ctx.SQ_VAULT_V2);ctx.SQ_STORIA1={capitoli:A.capitoli,scene:A.scene};ctx.SQ_STORIA2={capitoli:[],scene:[],finali:A.finali};ctx.SQ_STORIA3={capitoli:[],scene:[]};
+const NV=require('../js/dnd5e/nemici-v2.js');const A=V2.adatta(ctx.SQ_VAULT_V2,NV);ctx.SQ_STORIA1={capitoli:A.capitoli,scene:A.scene};ctx.SQ_STORIA2={capitoli:[],scene:[],finali:A.finali};ctx.SQ_STORIA3={capitoli:[],scene:[]};
 C.carica(ctx);
 let seed=3;SQ.rng=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 test('v2: attiva solo con campagna=v2',()=>{assert.ok(V2.attiva('?campagna=v2'));assert.ok(V2.attiva('?locale&campagna=v2'));assert.ok(!V2.attiva(''));assert.ok(!V2.attiva('?campagna=v22'))});
@@ -46,3 +46,12 @@ test('campagne simulate v2: atto I senza blocchi',()=>{
  assert.equal(esiti.blocchi,0);
 });
 
+test('v2: uno scontro per capitolo sulla scena CHIAVE 2 (comune, poi capo; C23-C24 boss finali)',()=>{
+ const con=A.scene.filter(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.scontro));
+ assert.equal(con.length,24);
+ const di=id=>A.scene.find(s=>s.id===id).scelte[0].ok.scontro[0];
+ assert.equal(NV.scheda(di('c01_cassa')).ruolo!=='capo',true);
+ assert.equal(di('c02_diario'),NV.capo(0).id);
+ assert.equal(di('c23_fase_nomi'),'tsathoggua');assert.equal(di('c24_scontro_mente'),'nyarlathotep');
+ assert.ok(!ctx.SQ_VAULT_V2.scene.some(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.scontro)),'il corpus originale non va modificato');
+});
