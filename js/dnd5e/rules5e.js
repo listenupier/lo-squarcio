@@ -112,6 +112,7 @@
       id: opts.id,
       owner: opts.owner,
       nome: opts.nome || arch.nome,
+      livello: opts.livello,
       razza: arch.razza,
       classe: arch.classe,
       stats: arch.stats,

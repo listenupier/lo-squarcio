@@ -89,12 +89,22 @@
     }
   }
 
-  function avvia({ strato = 0, seed = 1, archetipi = ['muro', 'ombra'], nMostri = 3, rng = Math.random } = {}) {
+  const ORDINE_ARCHETIPI = ['muro', 'ombra', 'corda', 'scintilla', 'segnato'];
+  // Livello del gruppo atteso per strato (tarato con le simulazioni, vedi test/bilanciamento)
+  const LIVELLO_PER_STRATO = [1, 1, 4, 5, 5, 6, 6, 6, 6, 8, 10, 11];
+  const livelloPerStrato = (strato) => LIVELLO_PER_STRATO[Math.max(0, Math.min(LIVELLO_PER_STRATO.length - 1, strato))];
+  // I nemici seguono i giocatori in partita (1-5 telefoni)
+  const mostriPerGiocatori = (n) => Math.max(2, Math.min(7, n + 1));
+
+  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, rng = Math.random } = {}) {
+    archetipi = archetipi || ORDINE_ARCHETIPI.slice(0, Math.max(1, Math.min(5, giocatori)));
+    nMostri = nMostri || mostriPerGiocatori(archetipi.length);
+    livello = livello || livelloPerStrato(strato);
     const mappa = MAP.generaStanza({ strato, seed, cols: 10, rows: 8 });
     const occupate = new Set();
     const postiPg = celleLibere(mappa, mappa.spawnPg, archetipi.length, occupate);
     const postiM = celleLibere(mappa, mappa.spawnMostri, nMostri, occupate);
-    const creature = archetipi.map((a, i) => CR.daPg(R5.creaDaArchetipo(a, { id: `pg_${a}` }), postiPg[i]));
+    const creature = archetipi.map((a, i) => CR.daPg(R5.creaDaArchetipo(a, { id: `pg_${a}`, livello }), postiPg[i]));
     const pool = mostriDelloStrato(strato);
     postiM.forEach((pos, i) => {
       const m = pool[Math.floor(rng() * pool.length)];
@@ -371,7 +381,7 @@
     };
   }
 
-  const SQ_SCONTRO5E_DEMO = { avvia, tocca, bottone, vista };
+  const SQ_SCONTRO5E_DEMO = { avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori };
 
   if (isNode) module.exports = SQ_SCONTRO5E_DEMO;
   else root.SQ_SCONTRO5E_DEMO = SQ_SCONTRO5E_DEMO;
