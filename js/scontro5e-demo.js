@@ -15,6 +15,7 @@
   const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
   const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
+  const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
 
   // Azioni che chiedono un bersaglio: il pulsante sceglie la modalità, poi si tocca il nemico (anteprima, poi conferma)
@@ -58,9 +59,29 @@
   const MAX_LOG = 40;
   const lista = (demo) => Object.values(demo.scontro.creature);
 
+  // Eventi strutturati per la grafica (numeri di danno, tiri): id progressivo, solo i tipi che servono
+  function evStrutturato(e) {
+    if (['attacco', 'opportunita', 'preparato', 'incantesimo'].includes(e.tipo) && typeof e.colpito === 'boolean') {
+      return { tipo: e.colpito ? 'colpo' : 'mancato', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: Boolean(e.crit), colpito: e.colpito };
+    }
+    if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true };
+    if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true };
+    if (e.tipo === 'morte') return { tipo: 'morte', a: e.id, inflitti: 0, crit: false, colpito: true };
+    if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };
+    return null;
+  }
   function aggiungiLog(demo, eventi) {
-    for (const e of eventi || []) if (e.testo) demo.log.push(e.testo);
+    if (!demo.eventi) demo.eventi = [];
+    for (const e of eventi || []) {
+      if (e.testo) demo.log.push(e.testo);
+      const x = evStrutturato(e);
+      if (x) {
+        const ult = demo.eventi.length ? demo.eventi[demo.eventi.length - 1].id : 0;
+        demo.eventi.push({ id: ult + 1, ...x });
+      }
+    }
     if (demo.log.length > MAX_LOG) demo.log.splice(0, demo.log.length - MAX_LOG);
+    if (demo.eventi.length > 40) demo.eventi.splice(0, demo.eventi.length - 40);
   }
 
   function celleLibere(mappa, preferite, n, occupate) {
@@ -79,7 +100,9 @@
     return out;
   }
 
-  function mostriDelloStrato(strato) {
+  // Nemici dello strato: i comuni v2 (3 per strato). Con {legacy:true} i vecchi mostri di data.js, solo per i test di confronto.
+  function mostriDelloStrato(strato, opts = {}) {
+    if (!opts.legacy) return NV2.comuni(Math.max(0, Math.min(11, strato)));
     const M = ((root.SQ_DATA || (isNode && require('./data.js'))) || {}).MOSTRI || {};
     let pool = Object.keys(M).filter((k) => M[k].s === strato && !M[k].elite);
     if (!pool.length) pool = Object.keys(M).filter((k) => !M[k].elite);
@@ -97,7 +120,7 @@
 
   const ORDINE_ARCHETIPI = ['muro', 'ombra', 'corda', 'scintilla', 'segnato'];
   // Livello del gruppo atteso per strato (tarato con le simulazioni, vedi test/bilanciamento)
-  const LIVELLO_PER_STRATO = [1, 1, 4, 5, 5, 6, 6, 6, 6, 8, 10, 11];
+  const LIVELLO_PER_STRATO = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const livelloPerStrato = (strato) => LIVELLO_PER_STRATO[Math.max(0, Math.min(LIVELLO_PER_STRATO.length - 1, strato))];
   // I nemici seguono i giocatori in partita (1-5 telefoni)
   const mostriPerGiocatori = (n) => Math.max(2, Math.min(7, n + 1));
@@ -120,7 +143,7 @@
     const pool = mostriDelloStrato(strato);
     postiM.forEach((pos, i) => {
       const m = pool[Math.floor(rng() * pool.length)];
-      const scheda = BR.convertiMostroLegacy(m, strato);
+      const scheda = m.v2 ? m : BR.convertiMostroLegacy(m, strato);
       const c = CR.daMostro(scheda, pos, `m${i + 1}`);
       c.nome = `${scheda.nome} ${i + 1}`;
       creature.push(c);
@@ -428,6 +451,7 @@
       luci,
       visibilita,
       log: demo.log.slice(-6),
+      eventi: (demo.eventi || []).slice(),
       turnoDi: att ? att.nome : '',
       tuoTurno: !s.finito && att && att.lato === 'pg',
       risorse: s.turno ? { movimento: att && CO.velocita(att) === 0 ? 0 : s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,

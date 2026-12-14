@@ -208,3 +208,32 @@ test('incantesimo dal gioco vero: slot consumati e riportati nel PG', () => {
   L5.riportaNeiPg(S);
   assert.equal(S.pgs.mg.slot[1], 1);
 });
+
+test('vista espone eventi strutturati con id progressivo (per i numeri di danno)', () => {
+  const S = gruppo(2);
+  SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
+  const st = S.combat5e;
+  const dev = devDi(S);
+  const pg = aTurno(S);
+  const nem = Object.values(st.scontro.creature).find((c) => c.lato !== 'pg');
+  nem.x = pg.x + 1; nem.y = pg.y;
+  L5.applica(S, { k: 'tocca', x: nem.x, y: nem.y }, { dev });
+  L5.applica(S, { k: 'tocca', x: nem.x, y: nem.y }, { dev });
+  const ev = L5.vista(S, dev).eventi;
+  assert.ok(ev.length >= 1);
+  const e = ev.find((x) => x.tipo === 'colpo' || x.tipo === 'mancato');
+  assert.ok(e && e.a === nem.id && e.da === pg.id, JSON.stringify(ev));
+  assert.ok(ev.every((x, i) => i === 0 || x.id === ev[i - 1].id + 1));
+  assert.doesNotThrow(() => structuredClone(S));
+});
+
+test('scontro 5e usa i nemici v2: comuni dello strato, capo se elite/fondo', () => {
+  const NV = require('../js/dnd5e/nemici-v2.js');
+  const S = gruppo(2);
+  SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
+  const ids = S.combat5e.nemici.map((n) => n.id);
+  assert.ok(ids.every((id) => NV.scheda(id)), ids.join());
+  const S2 = gruppo(2);
+  L5.avvia(S2, [['ratto']], 'fondo', { attivi: Object.values(S2.pgs), seed: 3 });
+  assert.ok(S2.combat5e.nemici.some((n) => n.elite));
+});

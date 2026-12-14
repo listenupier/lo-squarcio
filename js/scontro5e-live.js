@@ -11,6 +11,7 @@
   const CR = () => req('./dnd5e/creatura5e.js', 'SQ_CREATURA5E');
   const BR = () => req('./dnd5e/bridge.js', 'SQ_BRIDGE5E');
   const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
+  const NV2 = () => req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
   const TEMPO_TURNO = 90000;
@@ -49,15 +50,26 @@
       danno: [2, 6, x.s], eco: 2, s: x.s, t: 'Era uno di voi.' };
   }
 
-  // Quanti nemici: seguono i giocatori in partita. La lista pescata dal vecchio sistema ha la precedenza (capo, alfa, smarrito).
-  function listaNemici(S, lista, attivi, rng) {
+  // Quanti nemici: seguono i giocatori in partita. Nello scontro 5e i nemici sono i v2 dello strato:
+  // i vecchi id (capo/alfa/elite) diventano il capo v2, gli smarriti restano, gli id v2 (anche i boss) passano così come sono.
+  function listaNemici(S, lista, attivi, rng, origine) {
     const D = DEMO();
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
-    const out = lista.map(([id, mod]) => ({ id, mod: mod || null }));
+    const NV = NV2();
+    const out = [];
+    let capo = origine === 'elite' || origine === 'fondo';
+    for (const [id, mod] of lista) {
+      if (id.startsWith('smarrito_') || NV.scheda(id)) out.push({ id, mod: mod || null });
+      else if ((M[id] && M[id].elite) || mod === 'alfa') capo = true;
+    }
+    if (capo && !out.some((n) => NV.scheda(n.id) && NV.scheda(n.id).elite)) {
+      const c = NV.capo(Math.max(0, Math.min(11, S.strato)));
+      if (c) out.unshift({ id: c.id, mod: null });
+    }
     const bersaglio = D.mostriPerGiocatori(attivi.length);
     const pool = D.mostriDelloStrato(S.strato);
     while (out.length < bersaglio && pool.length) out.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null });
-    return out.slice(0, 7).map((n) => ({ ...n, elite: !!((M[n.id] && M[n.id].elite) || n.mod === 'alfa') }));
+    return out.slice(0, 7).map((n) => ({ ...n, elite: Boolean((NV.scheda(n.id) && NV.scheda(n.id).elite) || n.mod === 'alfa') }));
   }
 
   function avvia(S, lista, origine, opts = {}) {
@@ -69,7 +81,7 @@
     const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), cols: 10, rows: 8 });
     const occupate = new Set();
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
-    const nem = listaNemici(S, lista, attivi, rng);
+    const nem = listaNemici(S, lista, attivi, rng, origine);
     const postiM = D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
     const creature = attivi.map((p, i) => {
@@ -79,10 +91,10 @@
     });
     let totaleXp = 0;
     nem.forEach((n, i) => {
-      const base = n.id.startsWith('smarrito_') ? schedaSmarrito(S, n.id) : M[n.id];
+      const v2 = NV2().scheda(n.id);
+      const base = v2 || (n.id.startsWith('smarrito_') ? schedaSmarrito(S, n.id) : M[n.id]);
       if (!base) return;
-      const dati = { id: n.id, ...base, elite: n.elite };
-      const scheda = BR().convertiMostroLegacy(dati, S.strato);
+      const scheda = v2 ? v2 : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
       c.nome = `${scheda.nome} ${i + 1}`;
       c.tipoMostro = n.id;
@@ -110,7 +122,7 @@
 
   // Un involucro con la forma della demo: selezione e modo sono per giocatore
   function demoDi(st, dev) {
-    return { scontro: st.scontro, selezione: (dev && st.sel[dev]) || null, modo: (dev && st.modo[dev]) || null, log: st.log, messaggio: '' };
+    return { scontro: st.scontro, selezione: (dev && st.sel[dev]) || null, modo: (dev && st.modo[dev]) || null, log: st.log, eventi: st.eventi || (st.eventi = []), messaggio: '' };
   }
   function salvaDemo(st, dev, demo) {
     if (!dev) return;

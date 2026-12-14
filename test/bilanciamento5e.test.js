@@ -72,8 +72,8 @@ test('i mostri seguono i giocatori in partita: 1-5 PG, 2-6 mostri', () => {
   }
 });
 
-test('bilanciamento: con un giocatore semplice si vince e si perde negli strati 0, 2, 3, 5 e 9 (2 PG)', () => {
-  for (const st of [0, 2, 3, 5, 9]) {
+test('bilanciamento: con un giocatore semplice si vince e si perde negli strati 2, 6, 8, 10 e 11 (2 PG)', () => {
+  for (const st of [2, 6, 8, 10, 11]) {
     let vinte = 0;
     const N = 12;
     for (let seed = 1; seed <= N; seed++) if (partita(st, 2, seed)) vinte++;

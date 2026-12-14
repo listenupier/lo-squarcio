@@ -235,7 +235,7 @@
             t.morte = { successi: 0, fallimenti: 0 };
             CO.aggiungi(t, 'prono');
           }
-          emetti(s, eventi, { tipo: 'cura', id: t.id, testo: `${t.nome} recupera ${q} PF${eraGiu ? ' e si rialza a fatica' : ''}.` });
+          emetti(s, eventi, { tipo: 'cura', id: t.id, cura: q, testo: `${t.nome} recupera ${q} PF${eraGiu ? ' e si rialza a fatica' : ''}.` });
         }
         if (sp.id === 'stabilizzare' && t.hp === 0 && t.stato === 'privo_di_sensi') {
           t.stato = 'stabilizzato';

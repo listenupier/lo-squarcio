@@ -1,0 +1,35 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const NV = require('../js/dnd5e/nemici-v2.js');
+const CR = require('../js/dnd5e/creatura5e.js');
+
+test('48 nemici v2: 4 per strato (3 comuni + 1 capo), id unici, più 2 boss', () => {
+  const tutti = Object.values(NV.NEMICI);
+  assert.equal(tutti.length, 50);
+  assert.equal(NV.ELENCO.length, 48);
+  for (let s = 0; s < 12; s++) {
+    assert.equal(NV.comuni(s).length, 3, `strato ${s}`);
+    assert.ok(NV.capo(s) && NV.capo(s).elite);
+  }
+  assert.ok(NV.scheda('tsathoggua') && NV.scheda('nyarlathotep'));
+});
+
+test('ogni scheda è valida per il motore e ha l\'id immagine dei prompt', () => {
+  for (const n of Object.values(NV.NEMICI)) {
+    const c = CR.daMostro(n, { x: 1, y: 1 }, 'm1');
+    assert.ok(c.hp > 0 && c.ca >= 10 && c.attacchi.length >= 1 && c.attacchi[0].bonus > 0, n.id);
+    assert.ok(Array.isArray(c.attacchi[0].danno) && c.attacchi[0].danno.length === 3, n.id);
+  }
+  assert.equal(NV.scheda('harkul').img, 'nemico_01_harkul');
+  assert.equal(NV.scheda('yhuun').img, 'nemico_12_yhuun');
+});
+
+test('curva regolare: il capo ha sempre più vita dei comuni e cresce con lo strato', () => {
+  let prev = 0;
+  for (let s = 0; s < 12; s++) {
+    const m = Math.max(...NV.comuni(s).map((n) => n.hp));
+    assert.ok(NV.capo(s).hp > m, `capo strato ${s}`);
+    assert.ok(NV.capo(s).hp > prev, `strato ${s}`);
+    prev = NV.capo(s).hp;
+  }
+});
