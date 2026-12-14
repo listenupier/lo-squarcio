@@ -6,7 +6,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const IMG={
  base:LOCAL,
  remote:BASE,
- files:{},
+ files:{home_hero:1,scontro_banner:1,dorso_carta:1,titolo:1,ornamenti:1}, // interfaccia servita da art/ locale
  url(name,ext='webp'){
   if(!name)return '';
   const clean=String(name).replace(/\.(webp|png|jpg)$/,'');

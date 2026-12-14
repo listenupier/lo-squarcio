@@ -54,7 +54,7 @@ body:where(:not(:has(.board3d-wrap,.nemici)))::before{content:"";position:fixed;
 :where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx::first-letter{font:400 3.1em/.78 "IM Fell English",serif;float:left;margin:.06em .1em 0 0;color:var(--lacca)}
 :where(body:not(:has(.board3d-wrap,.nemici))) .carta .meta,:where(body:not(:has(.board3d-wrap,.nemici))) .mano .carta .ds,:where(body:not(:has(.board3d-wrap,.nemici))) .banco .carta .ds,:where(body:not(:has(.board3d-wrap,.nemici))) .nem .st{color:var(--inch2)}
 :where(body:not(:has(.board3d-wrap,.nemici))) .carta p.sm,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .sm{font-family:"IM Fell English",serif;font-size:16px}
-:where(body:not(:has(.board3d-wrap,.nemici))) .carta.dorso{background:url(https://raw.githubusercontent.com/listenupier/lo-squarcio/arte/art/dorso_carta.webp) center/cover,#0a0705;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px var(--ottone),inset 0 0 22px #000,0 14px 26px -10px #000}
+:where(body:not(:has(.board3d-wrap,.nemici))) .carta.dorso{background:url(../art/dorso_carta.webp) center/cover,#0a0705;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px var(--ottone),inset 0 0 22px #000,0 14px 26px -10px #000}
 
 /* ---------- sezioni ---------- */
 :where(body:not(:has(.board3d-wrap,.nemici))) .sec{font:800 25px/1 "Grenze Gotisch",serif;color:var(--ottone2);margin:28px 2px 12px;text-shadow:0 1px 0 #000}
