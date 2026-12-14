@@ -556,7 +556,7 @@ function montaBoard3D(){
   b3dMode=mode;b3dMapKey='';
   b3dBox=document.createElement('div');b3dBox.style.cssText='width:100%;height:100%';
   el.appendChild(b3dBox);
-  b3dCtrl=B3D.init(b3dBox,mode==='s5e'?{onCellClick:tocca5e,onTokenClick:tocca5e}:undefined);
+  b3dCtrl=B3D.init(b3dBox,mode==='s5e'?{onCellClick:tocca5e,onTokenClick:t=>{tocca5e(t);window.SQ_CARTA5E?.dalTocco(t,scontro5eAttivo(),vista5())}}:undefined);
  }else if(b3dBox&&b3dBox.parentNode!==el){
   el.appendChild(b3dBox);
  }
