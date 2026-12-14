@@ -133,7 +133,8 @@
     containerEl.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0806);
+    scene.background = null; // trasparente: dietro si vede lo sfondo del contenitore (css .board3d-wrap)
+    renderer.setClearColor(0x000000, 0);
 
     const frustumSize = 11;
     const aspect = width / height;
