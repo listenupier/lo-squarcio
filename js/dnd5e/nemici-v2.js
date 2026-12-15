@@ -100,16 +100,28 @@
   const NEMICI = {};
   for (const [s, nome, ruolo, att, tipo, extra] of ELENCO) NEMICI[slug(nome)] = genera(s, nome, ruolo, att, tipo, extra);
 
-  // Boss finali: fuori scala di proposito (li guida il Master IA, il motore è la riserva)
+  // Boss finali (C23 Tsathoggua, C24 Nyarlathotep): mostri completi del motore con tratti leggendari e ricarica
   const BOSS = {
     tsathoggua: { id: 'tsathoggua', nome: 'Tsathoggua', strato: 11, ruolo: 'boss', cr: 14, ca: 17, hp: 170, maxHp: 170, vel: 4, taglia: 'enorme',
       stats: { FOR: 22, DES: 8, COS: 22, INT: 14, SAG: 16, CAR: 18 }, multiattacco: 2, manovre: ['afferra'],
-      attacchi: [{ id: 'att_0', nome: 'Pseudopodo', bonus: 10, danno: [3, 8, 4], tipo: 'necrotico' }],
-      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: [], vulnerabilita: [], scurovisione: 24, elite: true, v2: true },
+      attacchi: [
+        { id: 'att_0', nome: 'Pseudopodo', bonus: 10, danno: [3, 8, 4], tipo: 'necrotico', portata: 2 },
+        { id: 'att_1', nome: 'Soffio di fango nero', bonus: 10, danno: [4, 8, 2], tipo: 'acido', gittata: [6, 12] }
+      ],
+      ricarica: { nome: 'Marea del Pozzo', min: 5, cd: 17, stat: 'COS', danno: [6, 8, 0], tipo: 'necrotico' },
+      resistenzeLeggendarie: 3, azioniLeggendarie: 3,
+      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['veleno'], vulnerabilita: [],
+      scurovisione: 24, elite: true, v2: true, img: 'nemico_12_tsathoggua' },
     nyarlathotep: { id: 'nyarlathotep', nome: 'Nyarlathotep', strato: 11, ruolo: 'boss', cr: 16, ca: 18, hp: 200, maxHp: 200, vel: 6, taglia: 'grande',
       stats: { FOR: 14, DES: 18, COS: 20, INT: 24, SAG: 20, CAR: 26 }, multiattacco: 2, manovre: [],
-      attacchi: [{ id: 'att_0', nome: 'Voce del Caos', bonus: 11, danno: [3, 8, 5], tipo: 'psichico', gittata: [6, 12] }],
-      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['psichico'], vulnerabilita: [], scurovisione: 24, elite: true, v2: true }
+      attacchi: [
+        { id: 'att_0', nome: 'Voce del Caos', bonus: 11, danno: [3, 8, 5], tipo: 'psichico', gittata: [6, 12] },
+        { id: 'att_1', nome: 'Lama delle Mille Forme', bonus: 11, danno: [3, 10, 4], tipo: 'forza', portata: 2 }
+      ],
+      ricarica: { nome: 'Frattura del Nome', min: 6, cd: 19, stat: 'SAG', danno: [6, 10, 0], tipo: 'psichico' },
+      resistenzeLeggendarie: 3, azioniLeggendarie: 3,
+      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['psichico'], vulnerabilita: [],
+      scurovisione: 24, elite: true, v2: true, img: 'nemico_12_nyarlathotep' }
   };
   Object.assign(NEMICI, BOSS);
 

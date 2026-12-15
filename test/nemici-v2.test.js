@@ -40,3 +40,14 @@ test('i primi capi sono battibili da un gruppo di livello 1-3', () => {
   assert.equal(N.capo(0).attacchi[0].danno[0], 1);
   assert.ok(N.capo(1).hp > N.capo(0).hp);
 });
+
+test('boss finali Tsathoggua (C23) e Nyarlathotep (C24): schede complete con img, 2 attacchi e tratti leggendari', () => {
+  for (const id of ['tsathoggua', 'nyarlathotep']) {
+    const b = NV.scheda(id);
+    assert.ok(b.img && b.img.startsWith('nemico_12_'), id + ' img');
+    assert.ok(b.attacchi.length >= 2, id + ' almeno 2 attacchi');
+    assert.equal(b.resistenzeLeggendarie, 3, id + ' resistenze leggendarie');
+    assert.equal(b.azioniLeggendarie, 3, id + ' azioni leggendarie');
+    assert.ok(b.ricarica && b.ricarica.min >= 5, id + ' ricarica');
+  }
+});
