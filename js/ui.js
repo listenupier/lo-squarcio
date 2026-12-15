@@ -240,6 +240,15 @@ function aiPersoneInScena(){
  const inScena=(C.personaggiInScena?C.personaggiInScena(s):[])||[];
  inScena.forEach(p=>push(C.PNG[p.id]?C.PNG[p.id].nome:p.nome,false,p.id));
  return out.slice(0,8);}
+const AI_KEY_URL='https://aistudio.google.com/apikey';
+function chiaveBox(){
+ const k=getGeminiKey(),err=APP.aiProva;
+ return `<p class="xs" style="margin:6px 0;color:#4a3f30">Stato: <b>${k?(APP.aiProva&&!APP.aiProva.ok?'Chiave salvata ma non funziona':'Chiave salvata: Master IA attivo'):'Regista offline (nessuna chiave)'}</b>. Serve solo sul telefono di chi apre il tavolo. Resta su questo telefono, non va online.</p>`
+ +`<ol class="xs" style="margin:4px 0 8px 18px;padding:0;color:#4a3f30;line-height:1.5"><li>Apri <a href="${AI_KEY_URL}" target="_blank" rel="noopener">aistudio.google.com/apikey</a> col tuo account Google.</li><li>Premi «Create API key» (gratis, niente carta).</li><li>Copia la chiave (inizia con AIza) e incollala qui sotto.</li></ol>`
+ +`<label for="gemini-key" style="color:#4a3f30">Chiave API Gemini</label><input type="password" id="gemini-key" autocomplete="off" placeholder="AIza..." value="${esc(k)}" style="color:var(--carta)">`
+ +`<div class="row mt" style="flex-wrap:wrap;gap:6px"><button class="bt" data-u="salva_key">Salva</button><button class="bt" data-u="prova_key" ${APP.aiProvaIn?'disabled':''}>${APP.aiProvaIn?'Provo…':'Prova chiave'}</button><button class="bt leg" data-u="cancella_key">Rimuovi</button></div>`
+ +(err?`<p class="xs" style="margin:6px 0 0;color:${err.ok?'#2f6b2a':'#8a2a20'}">${esc(err.msg)}</p>`:'');
+}
 function aigmBox(){
  if(!AIGM)return '';
  const cfg=aiCfg(),tab=APP.aiTab||'azione',r=APP.aiRisposta;
@@ -250,7 +259,7 @@ function aigmBox(){
   h+=`<div class="row" style="gap:6px;margin:6px 0"><select id="ai-vault" style="flex:1" ${host()?'':'disabled'}><option value="" ${!v||!v.cap?'selected':''}>— Nessun capitolo canonico —</option>${caps.map(c=>`<option value="${esc(c.id)}" ${v&&v.cap===c.id?'selected':''}>${esc(c.id)} · ${esc(c.titolo||'')}</option>`).join('')}</select><button class="bt" data-u="ai-vault">Applica</button></div>`;
   if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
  }
- if(!getGeminiKey())h+=`<p class="xs" style="color:#4a3f30;margin:0 0 6px">Nessuna chiave Gemini: risponde il Regista offline (frasi del motore). La chiave si imposta in Lobby, «Master IA».</p>`;
+ if(host()&&!getGeminiKey())h+=`<details class="mt" style="margin:0 0 6px"><summary class="xs" style="color:#8a2a20">Nessuna chiave Gemini: risponde il Regista offline. Tocca per collegare Gemini.</summary>${chiaveBox()}</details>`;
  else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:#8a2a20;margin:0 0 6px">${esc(window.SQ_AIPROV?.ultimoErrore||'Gemini non ha risposto o la risposta non era valida')}. Ho usato il Regista offline.</p>`;
  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
  if(tab==='azione'){
@@ -287,13 +296,13 @@ function aigmBox(){
  if(chat.length){
   h+=`<div class="mt"><div class="xs" style="color:#4a3f30;margin-bottom:4px">Diario del Master</div>`+chat.slice(-6).map(l=>`<p class="xs" style="margin:3px 0;color:#2a1d0e">${l.chi?`<b>${esc(l.chi)}</b> `:''}${esc(l.testo)}</p>`).join('')+`</div>`;
  }
- if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:8px 0 0">${getGeminiKey()?'Il Master risponderà quando l’host validerà la tua proposta.':'Chiedi: l’host risponderà col Regista offline.'}</p>`;
+ if(!host())h+=`<p class="xs" style="color:#4a3f30;margin:8px 0 0">Risponde il telefono di chi ha aperto il tavolo: se lì non c'è la chiave Gemini, risponde il Regista offline.</p>`;
  return h+'</div>';
 }
 /* ---------- Master IA: contesto, chiamata, conseguenze ---------- */
 function masterStato(){
  const s=S();if(!s)return null;
- const capo=SQ.capo?s.capo(s):null;
+ const capo=SQ.capo?SQ.capo(s):null;
  return {
   strato:s.strato,fase:s.c?.fase,eco:capo?.eco||0,lumite:capo?.lumite||0,
   party:(s.membri||[]).map(id=>s.pgs[id]).filter(Boolean).map(p=>({nome:p.nome,classe:p.classe,hp:p.hp,hpMax:p.hpMax||SQ.hpMax(p),eco:p.eco})),
@@ -534,7 +543,7 @@ function vTavolo(){
  let qr='';try{const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
  return `<div class="mat"><div class="tit">Fate sedere gli altri</div><div class="carta" style="text-align:center"><div class="code">${esc(APP.code)}</div><div class="qr mt">${qr}</div><p class="xs" style="overflow-wrap:anywhere;color:#4a3f30">${esc(link)}</p><button class="bt full" data-u="copialink">${ico('u_copia','')}Copia il link</button>${host()?`<p class="xs" style="color:#4a3f30">${NET.collegati} telefoni collegati a questo.</p>`:''}</div></div>
  ${host()?`<div class="carta"><h3>Salvataggio</h3><p class="sm" style="color:#4a3f30">La partita si salva da sola su questo telefono. Per spostarla, copia il salvataggio e incollalo sull'altro.</p><div class="row">${`<button class="bt" data-u="copiasave">${ico('u_salva','')}Copia salvataggio</button>`}<button class="bt leg" data-u="chiudi">Chiudi la lobby</button></div></div>
- <details class="carta mt" data-k="aigm" ${APP.aperti.has('aigm')?'open':''}><summary><h3 style="margin:0">Master IA (Gemini)</h3></summary><p class="xs" style="margin:6px 0;color:#4a3f30">Stato: <b>${getGeminiKey()?'Master IA attivo':'Modalità Regista Offline'}</b>. La chiave resta solo su questo telefono.</p><label for="gemini-key" style="color:#4a3f30">Chiave API Gemini</label><input type="password" id="gemini-key" autocomplete="off" placeholder="AIza..." value="${esc(getGeminiKey())}" style="color:var(--carta)"><div class="row mt"><button class="bt" data-u="salva_key">Salva chiave</button><button class="bt leg" data-u="cancella_key">Rimuovi</button></div></details>`:`<button class="bt leg full" data-u="esci">Alzati e lascia la lobby</button>`}
+ <details class="carta mt" data-k="aigm" ${APP.aperti.has('aigm')?'open':''}><summary><h3 style="margin:0">Master IA (Gemini)</h3></summary>${chiaveBox()}</details>`:`<button class="bt leg full" data-u="esci">Alzati e lascia la lobby</button>`}
  <div class="sec">Come si gioca</div><div class="carta sm" style="line-height:1.55">
  <p><b>Nessun master.</b> La storia la racconta il gioco. A ogni scena un giocatore la legge ad alta voce, poi ognuno trascina una carta sul tappeto per votare. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
  <p><b>Prove.</b> La tenta chi tra i votanti ha la caratteristica più alta: d20 più la caratteristica, contro il numero sulla carta.</p>
@@ -759,6 +768,12 @@ document.addEventListener('click',e=>{
   case 'asi_reset':{APP.asi=null;return render()}
   case 'asi_ok':{const A=APP.asi&&APP.asi.pid===v?APP.asi.v:null;if(!A)return;APP.asi=null;return manda({type:'asi',pid:v,stats:A})}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();vista3d=m;u.textContent=etichettaVista(m)}return}
+  case 'prova_key':{const val=($('#gemini-key')?.value||'').trim();if(!val){toast('Incolla prima la chiave');return}setGeminiKey(val);APP.aiProvaIn=true;APP.aiProva=null;render();
+   const P=window.SQ_AIPROV,g=P&&P.ottieni('gemini');
+   (g?g.genera({prompt:'Rispondi solo con {"ok":true}',apiKey:val,modello:aiCfg().modello||undefined,temperatura:0}):Promise.resolve(null))
+    .then(t=>{APP.aiProva=t?{ok:true,msg:'Funziona: Gemini ha risposto. Master IA attivo.'}:{ok:false,msg:(P&&P.ultimoErrore)||'Gemini non ha risposto'}})
+    .catch(()=>{APP.aiProva={ok:false,msg:'Errore inatteso nella prova'}})
+    .finally(()=>{APP.aiProvaIn=false;render()});return}
   case 'salva_key':{const val=($('#gemini-key')?.value||'').trim();setGeminiKey(val);toast(val?'Master IA attivo':'Modalità Regista Offline');return render()}
   case 'cancella_key':{setGeminiKey('');if($('#gemini-key'))$('#gemini-key').value='';toast('Chiave rimossa');return render()}
   case 'ai-scelta':{const sc=APP.aiRisposta?.scelte_rapide?.[+v];if(sc&&$('#ai-ask')){$('#ai-ask').value=sc;$('#ai-ask').focus()}return}
@@ -775,6 +790,7 @@ document.addEventListener('click',e=>{
    toast(id?('Capitolo canonico: '+id):'Nessun capitolo canonico');
    cambiato();return render();}
   case 'ai-parla':{APP.aiTab='dialogo';APP.aiPng=v;APP.aiRisposta=null;render();const el=$('#ai-ask');if(el){try{el.focus()}catch(z){}}return}
+  case 'ai-azione':case 'ai-dialogo':case 'ai-scena':APP.aiTab=k.slice(3);/* i pulsanti Fai/Parla/Riscrivi: prima non avevano un caso */
   case 'ai-chiedi':{
    const canale=APP.aiTab||'azione';
    const txt=($('#ai-ask')?.value||'').trim();
@@ -786,7 +802,7 @@ document.addEventListener('click',e=>{
     APP.aiLoading=true;render();
     masterChiedi(canale,txt,pngId)
      .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;masterApplica(res,pngId);if($('#ai-ask'))$('#ai-ask').value='';cambiato();render()})
-     .catch(()=>{APP.aiLoading=false;toast('Errore Master IA');render()});
+     .catch(err=>{APP.aiLoading=false;console.error('Master IA',err);toast('Errore Master IA: '+((err&&err.message)||err));render()});
     return;
    }
    // client: la proposta passa dall'host, che la valida contro il canone

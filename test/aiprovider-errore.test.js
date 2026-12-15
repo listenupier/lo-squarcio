@@ -18,3 +18,18 @@ test('Gemini: rete assente e successo azzerano o descrivono l\'errore', async ()
   assert.equal(r, '{"a":1}');
   assert.equal(P.ultimoErrore, null);
 });
+
+test('Gemini: errori in parole semplici (chiave, quota, modello)', () => {
+  assert.match(P.spiegaErrore(400, 'API key not valid. Please pass a valid API key.', 'm'), /^Chiave non valida/);
+  assert.match(P.spiegaErrore(429, 'Resource exhausted', 'm'), /^Quota gratuita finita/);
+  assert.match(P.spiegaErrore(404, 'not found', 'gemini-x'), /gemini-x.*non trovato/);
+  assert.match(P.spiegaErrore(503, '', 'm'), /sovraccarico/);
+});
+
+test('UI: ogni pulsante del Master IA ha il suo caso nel gestore dei tocchi', () => {
+  const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/ui.js'), 'utf8');
+  for (const k of ['ai-azione', 'ai-dialogo', 'ai-scena', 'ai-chiedi', 'prova_key', 'salva_key', 'cancella_key']) {
+    assert.ok(ui.includes(`case '${k}'`), 'manca il caso ' + k);
+  }
+  assert.ok(!/\bs\.capo\(s\)/.test(ui), 'masterStato deve usare SQ.capo(s), non s.capo(s)');
+});
