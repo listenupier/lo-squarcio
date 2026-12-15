@@ -72,7 +72,7 @@ test('numero fluttuante: «mancato» è un testo breve e spento', () => {
   const s = V.stileNumero(0, { tipo: 'mancato' });
   assert.equal(s.testo, 'mancato');
   assert.ok(s.px < 26);
-  assert.equal(s.col, '#96866E');
+  assert.equal(s.col, '#9b8b73');
 });
 
 test('colpoSuPunto: disegna fendenti, archi, magia e cura su coordinate schermo senza errori', () => {

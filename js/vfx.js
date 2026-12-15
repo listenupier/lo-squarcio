@@ -94,7 +94,7 @@ const NUM_MS=900;
 function statoNumero(t){const u=Math.max(0,Math.min(1,t)),e=1-Math.pow(1-u,3);
  return {dy:RID?0:(-42*e||0),alpha:u<.15?u/.15:u<.55?1:(1-u)/.45,scala:RID?1:(u<.2?.7+1.5*u:1)}}
 function stileNumero(valore,o={}){
- if(o.tipo==='mancato')return {testo:'mancato',col:'#96866E',px:18};
+ if(o.tipo==='mancato')return {testo:'mancato',col:'#9b8b73',px:18};
  const cura=o.tipo==='cura';
  return {testo:(cura?'+':'−')+Math.abs(valore|0),col:cura?'#4EB869':(o.crit?'#F6D78A':'#EC7A7E'),px:o.crit?34:26};
 }
@@ -107,6 +107,13 @@ function colpoSuPunto(x,y,tipo='lama',opz={}){
  const k=MAPPA_STILE_5E[tipo]||'fendente',f=FX[k];
  if(!f)return false;
  const t={x,y,w:72,h:72},e={k,crit:Boolean(opz.crit),dn:opz.dn||0};
+ if(k==='mancato'){
+  /* solo arco del colpo a vuoto: testo e suono li gestiscono numeroFluttuante e dado3d */
+  const lato=Math.random()<.5?-1:1;
+  fendente(t.x+lato*t.w*.7,t.y-t.h*.5,t.x+lato*t.w*.4,t.y+t.h*.5,t.x+lato*t.w*.9,t.y,5,'rgba(155,139,115,.65)',7,'rgba(237,227,208,.5)');
+  avvia();
+  return true;
+ }
  const r=f(e,t,e,[t]);
  avvia();
  if(r){

@@ -64,7 +64,8 @@
     if (e.tipo === 'cura') return 'cura';
     if (e.tipo === 'scudo' || e.tipo === 'buff') return 'scudo';
     if (e.tipo === 'incantesimo' || DANNI_ARCANI.has(e.tipoDanno)) return 'arcano';
-    if (e.distanza || e.gittata) return 'arco';
+    const arma = e.attacco && D5I && D5I.ARMI && D5I.ARMI[e.attacco];
+    if (e.distanza || e.gittata || (arma && arma.tipo === 'distanza')) return 'arco';
     return 'lama';
   };
   // Eventi strutturati per la grafica (numeri di danno, tiri): id progressivo, solo i tipi che servono
