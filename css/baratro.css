@@ -1,0 +1,294 @@
+/* ============================================================
+   IL BARATRO — Design System «Ossidiana & Bronzo» (15 dic 2026)
+   Stile: chiaroscuro ossidiana, cornici geometriche a doppia linea
+   in bronzo brunito con angoli a scalino e rombi, luce oro/ambra
+   solo sull'elemento attivo, rubino per vita/pericolo, lumite/Eco
+   solo per movimento tattico e soprannaturale.
+   Contrasto WCAG AA bloccato da test/contrasto.test.js.
+   ============================================================ */
+@font-face{font-family:"Shippori Mincho B1";font-weight:700;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-weight:800;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-800-normal.woff2) format("woff2")}
+
+:root,:root:where(:not(:has(.board3d-wrap,.nemici))){
+ /* superfici: dal vuoto ossidiana al rilievo caldo */
+ --bg-0:#090706;
+ --bg-1:#120f0c;
+ --bg-2:#1a1511;
+ --bg-3:#251d15;
+ /* testo pergamena calda (WCAG AA verificato) */
+ --ink-1:#ede3d0;
+ --ink-2:#c4b59c;
+ --ink-3:#9b8b73;
+ /* metalli: bronzo strutturale e oro attivo */
+ --bronze:#8a6a39;
+ --bronze-dim:rgba(138,106,57,.34);
+ --bronze-soft:rgba(138,106,57,.18);
+ --gold:#e6b34c;
+ --gold-bright:#f6d78a;
+ --amber-glow:rgba(230,179,76,.18);
+ /* accenti semantici */
+ --crimson:#b52b31;
+ --crimson-s:#8b1d22;
+ --crimson-l:#ec7a7e;
+ --lumite:#3fe0c8;
+ --eco:#a78bfa;
+ --sage:#4eb869;
+ /* geometria netta da registro/RPG inciso */
+ --raggio:2px;--raggio-s:2px;
+ --ombra1:inset 0 0 0 1px var(--bronze-dim),inset 0 1px 0 rgba(246,215,138,.06),0 10px 28px -14px rgba(0,0,0,.95);
+ --ombra2:inset 0 0 0 1px var(--bronze),inset 0 0 0 4px var(--bg-1),inset 0 0 0 5px var(--bronze-soft),0 18px 42px -18px rgba(0,0,0,.98);
+ --ease-out:cubic-bezier(.22,1,.36,1);
+ /* alias retrocompatibili per regole legacy di tavolo.css / registro.css */
+ --c0:var(--bg-0);--c1:var(--bg-1);--c2:var(--bg-2);--c3:var(--bg-3);--c4:#33271c;
+ --testo:var(--ink-1);--testo2:var(--ink-2);--testo3:var(--ink-3);
+ --ott:var(--gold);--ott-l:var(--gold-bright);--filo:var(--bronze-dim);--filo2:var(--bronze-soft);
+ --rub:var(--crimson);--rub-s:var(--crimson-s);--rub-l:var(--crimson-l);--acqua:var(--lumite);
+ --legno:var(--bg-0);--legno2:var(--bg-1);--panno:var(--bg-1);--panno2:var(--bg-2);--cuc:#33271c;
+ --osso:var(--ink-1);--mut:var(--ink-2);--ottone:var(--gold);--ottone2:var(--gold-bright);
+ --sang:var(--crimson);--sangl:var(--crimson-l);--lacca:var(--crimson-l);
+ --carta:var(--ink-1);--carta2:var(--ink-2);
+ /* aggancio opzionale asset esterni via IMG.applicaUi (non distruttivo) */
+ --ui-sfondo-pannello:none;--ui-cornice-pannello:none;--ui-cornice-carta:none;--ui-divisore:none;
+ --ui-bottone-primario:none;--ui-bottone-primario-premuto:none;--ui-bottone-secondario:none;--ui-bottone-disabilitato:none;
+ --ui-barra-vita:none;--ui-barra-eco:none;--ui-tab-barra:none;--ui-testata-titolo:none;--ui-badge-livello:none;--ui-glow-selezione:none;
+ /* angoli a scalino incisi in SVG leggero (solo bronzo sottile) */
+ --cornice-angoli:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0 11V3h3V0h8' fill='none' stroke='%238a6a39' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+html{background:var(--bg-0)}
+body,body:where(:not(:has(.board3d-wrap,.nemici))){
+ color:var(--ink-1);font-variant-numeric:tabular-nums;
+ background:
+  radial-gradient(90% 45% at 50% -8%,rgba(138,106,57,.16) 0%,transparent 65%),
+  radial-gradient(120% 90% at 50% 50%,transparent 48%,rgba(0,0,0,.78) 100%),
+  linear-gradient(180deg,var(--bg-1) 0%,var(--bg-0) 45%);
+ background-attachment:fixed;
+}
+body::before,body:where(:not(:has(.board3d-wrap,.nemici)))::before{display:none}
+::selection{background:var(--crimson);color:#fff}
+
+/* spaziatura protetta dalla barra tab fissa in basso */
+main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* ---------- tipografia editoriale ---------- */
+h1,h2,h3,.mn,.sec,.carta .nm,.mat .tit{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.hero h1,header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;letter-spacing:.02em}
+h1,.hero h1{font-size:clamp(32px,7vw,48px);line-height:1.02;text-transform:none}
+h2{font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-1)}
+h3{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-bright)}
+.sec{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-bright);margin:28px 2px 12px;gap:10px}
+.sec::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 8px rgba(230,179,76,.45);flex:0 0 auto}
+.sec::after{height:1px;border:0;background:linear-gradient(90deg,var(--bronze),transparent)}
+.mut,.xs.mut,.sm.mut,label,summary,details>summary{color:var(--ink-2)}
+.sm{font-size:14px}.xs{font-size:13px}
+
+/* ---------- testata e navigazione in basso (sobrie, luce solo sull'attivo) ---------- */
+header.top,:where(body:not(:has(.board3d-wrap,.nemici))) header.top{
+ background:linear-gradient(180deg,rgba(9,7,6,.96),rgba(18,15,12,.88));
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ box-shadow:0 1px 0 var(--bronze-dim);border:0
+}
+header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{color:var(--gold-bright);text-shadow:0 0 14px rgba(230,179,76,.28)}
+#audio,:where(body:not(:has(.board3d-wrap,.nemici))) #audio{
+ background:var(--bg-2);border-radius:var(--raggio);box-shadow:inset 0 0 0 1px var(--bronze-dim);color:var(--ink-1)
+}
+nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{
+ background:var(--ui-tab-barra,none) center/100% 100%,linear-gradient(180deg,rgba(18,15,12,.96),rgba(9,7,6,.98));
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ box-shadow:0 -1px 0 var(--bronze-dim),0 -12px 30px -12px rgba(0,0,0,.95);border:0
+}
+nav.tabs button{
+ font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+ color:var(--ink-3);min-height:56px;transition:color .2s var(--ease-out),text-shadow .2s var(--ease-out)
+}
+nav.tabs button[aria-current=page]{color:var(--gold-bright);text-shadow:0 0 14px rgba(230,179,76,.5)}
+nav.tabs button[aria-current=page]::before{
+ background:linear-gradient(90deg,transparent,var(--gold-bright),transparent);
+ box-shadow:0 0 12px rgba(230,179,76,.65);height:2px
+}
+
+/* ---------- pannelli: doppia cornice geometrica incisa ---------- */
+.mat,:where(body:not(:has(.board3d-wrap,.nemici))) .mat{
+ position:relative;border-radius:var(--raggio);padding:18px 16px;
+ background:var(--ui-sfondo-pannello,none) center/cover,linear-gradient(180deg,var(--bg-2),var(--bg-1));
+ border:1px solid var(--bronze-dim);border-image:var(--ui-cornice-pannello,none);
+ box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 14px 32px -18px rgba(0,0,0,.98)
+}
+.mat::before,:where(body:not(:has(.board3d-wrap,.nemici))) .mat::before{display:none}
+.mat .tit,:where(body:not(:has(.board3d-wrap,.nemici))) .mat .tit{
+ font:800 12px/1.2 "Shippori Mincho B1",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;
+ color:var(--gold-bright);font-style:normal;margin:0 0 14px;display:flex;align-items:center;gap:8px
+}
+.mat .tit::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--gold);flex:0 0 auto}
+
+/* Home senza scatole annidate */
+.home-flat{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+
+/* ---------- carte e scelte narrative ---------- */
+.carta,:where(body:not(:has(.board3d-wrap,.nemici))) .carta{
+ color:var(--ink-1);border-radius:var(--raggio);
+ background:var(--ui-cornice-carta,none) center/100% 100%,linear-gradient(180deg,var(--bg-2),var(--bg-1) 82%);
+ border:1px solid var(--bronze-dim);
+ box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 14px 30px -16px rgba(0,0,0,.95)
+}
+.carta .nm,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .nm{color:var(--ink-1);font-size:19px;letter-spacing:.06em;text-transform:uppercase}
+.carta .tx,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx{font-family:"IM Fell English",Georgia,serif;color:var(--ink-1);line-height:1.55}
+.carta .tx::first-letter,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx::first-letter{color:var(--gold-bright)}
+.carta .meta,.carta .ds,.carta .sm,.carta .xs,.carta .mut,.carta p,.carta li,.carta small,.carta label,
+:where(body:not(:has(.board3d-wrap,.nemici))) .carta .meta,:where(body:not(:has(.board3d-wrap,.nemici))) .mano .carta .ds,:where(body:not(:has(.board3d-wrap,.nemici))) .banco .carta .ds{color:var(--ink-2)}
+.carta b,.carta strong,.carta h3{color:var(--ink-1)}
+.carta .art,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art{border-radius:var(--raggio);box-shadow:0 0 0 1px var(--bronze-dim)}
+.carta .art .art-img,.carta .art img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art .art-img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art img{filter:none}
+.carta.dorso,:where(body:not(:has(.board3d-wrap,.nemici))) .carta.dorso{box-shadow:inset 0 0 0 1px var(--bronze),0 14px 26px -10px #000}
+
+/* scelte narrative a fasce orizzontali stile Quests/Codex */
+.scelte-lista{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.scelta-fascia{
+ position:relative;display:block;width:100%;text-align:left;padding:14px 16px 14px 22px;cursor:pointer;
+ color:var(--ink-1);border-radius:var(--raggio);border:1px solid var(--bronze-dim);
+ background:linear-gradient(90deg,var(--bg-2),var(--bg-1));
+ box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 8px 20px -12px rgba(0,0,0,.95);
+ transition:border-color .18s var(--ease-out),background .18s var(--ease-out),box-shadow .18s var(--ease-out)
+}
+.scelta-fascia::before{
+ content:"";position:absolute;left:9px;top:50%;width:6px;height:6px;
+ transform:translateY(-50%) rotate(45deg);background:var(--bronze);transition:background .18s,box-shadow .18s
+}
+.scelta-fascia .nm{display:block;font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1)}
+.scelta-fascia .tx{display:block;margin-top:4px;font-family:"IM Fell English",Georgia,serif;font-size:16px;line-height:1.45;color:var(--ink-2)}
+.scelta-fascia .voti{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:700 12px/1.2 "Alegreya Sans",sans-serif;color:var(--gold-bright)}
+.scelta-fascia.scelta,.scelta-fascia.mia,.scelta-fascia[aria-pressed=true]{
+ border-color:var(--gold);
+ background:radial-gradient(80% 140% at 0% 50%,rgba(230,179,76,.18),transparent 70%),linear-gradient(90deg,var(--bg-3),var(--bg-2));
+ box-shadow:inset 0 0 0 1px rgba(246,215,138,.25),0 0 22px -10px rgba(230,179,76,.5)
+}
+.scelta-fascia.scelta::before,.scelta-fascia.mia::before,.scelta-fascia[aria-pressed=true]::before{
+ background:var(--gold-bright);box-shadow:0 0 10px rgba(246,215,138,.75)
+}
+
+/* ---------- pulsanti incisi ---------- */
+.bt,:where(body:not(:has(.board3d-wrap,.nemici))) .bt{
+ clip-path:none;border-radius:var(--raggio);min-height:48px;padding:10px 20px;border:1px solid var(--bronze);
+ font:800 13.5px/1.15 "Shippori Mincho B1",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;
+ text-shadow:0 1px 2px rgba(0,0,0,.85);color:var(--ink-1);
+ background:var(--ui-bottone-secondario,none) center/100% 100%,linear-gradient(180deg,var(--bg-3),var(--bg-2));
+ box-shadow:inset 0 0 0 2px var(--bg-1),inset 0 1px 0 rgba(246,215,138,.12),0 8px 18px -10px rgba(0,0,0,.95);
+ transition:transform .15s var(--ease-out),border-color .15s var(--ease-out),box-shadow .15s var(--ease-out),filter .15s var(--ease-out)
+}
+.bt.sang,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.sang{
+ min-height:52px;color:#ffffff;border-color:var(--gold);
+ background:var(--ui-bottone-primario,none) center/100% 100%,linear-gradient(180deg,#c7353b,var(--crimson) 55%,var(--crimson-s));
+ box-shadow:inset 0 1px 0 rgba(255,220,200,.28),inset 0 0 0 2px rgba(9,7,6,.35),0 10px 24px -10px rgba(181,43,49,.75)
+}
+.bt.leg,.bt.sec,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.leg{
+ color:var(--ink-1);background:rgba(18,15,12,.55);border-color:var(--bronze-dim);box-shadow:none
+}
+.bt:active:not(:disabled),:where(body:not(:has(.board3d-wrap,.nemici))) .bt:active:not(:disabled){transform:scale(.98);filter:brightness(1.12)}
+.bt.sang:active:not(:disabled){background:var(--ui-bottone-primario-premuto,none) center/100% 100%,linear-gradient(180deg,#d04248,var(--crimson))}
+@media (hover:hover){
+ .bt:hover:not(:disabled){border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--bg-1),0 0 18px -8px rgba(230,179,76,.45)}
+ .bt.sang:hover:not(:disabled){filter:brightness(1.1)}
+}
+.bt:focus-visible,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+.bt:disabled,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:disabled{
+ filter:none;cursor:not-allowed;color:var(--ink-3);border-color:var(--bronze-soft);
+ background:var(--ui-bottone-disabilitato,none) center/100% 100%,var(--bg-1);box-shadow:none;opacity:1
+}
+
+/* campi input */
+input,textarea,select{
+ border-radius:var(--raggio-s);border:1px solid var(--bronze-dim);background:var(--bg-0);
+ color:var(--ink-1);font-family:"Alegreya Sans",sans-serif;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--amber-glow)}
+::placeholder{color:var(--ink-3);opacity:1}
+:focus-visible{outline-color:var(--gold-bright)}
+
+/* ---------- barre Vita ed Eco incise ---------- */
+.bar{height:8px;border-radius:2px;background:var(--bg-0);border:1px solid var(--bronze-dim);overflow:hidden}
+.bar i{background:var(--ui-barra-vita,none) center/100% 100%,linear-gradient(90deg,var(--crimson-s),#dc434a);transition:width .5s var(--ease-out)}
+.pips i{background:var(--bg-3);border:1px solid var(--bronze-soft)}
+
+/* ---------- scheda, schede (.schede / .pick) e statistiche ---------- */
+.schede button,.pick button{
+ border-radius:var(--raggio-s);background:var(--bg-2);color:var(--ink-2);
+ border:1px solid var(--bronze-dim);box-shadow:none;min-height:48px;
+ font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700;letter-spacing:.08em
+}
+.schede button[aria-pressed=true],.pick button[aria-pressed=true]{
+ color:var(--gold-bright);background:radial-gradient(90% 140% at 50% 0%,rgba(230,179,76,.18),transparent 75%),var(--bg-3);
+ border-color:var(--gold);box-shadow:0 0 16px -8px rgba(230,179,76,.55)
+}
+.stat{background:var(--bg-2);border-radius:var(--raggio-s);border:1px solid var(--bronze-dim);box-shadow:inset 0 0 0 2px var(--bg-1)}
+.stat b{color:var(--gold-bright)}
+.log li{border-bottom:1px solid var(--bronze-soft);padding:8px 0;color:var(--ink-2)}
+
+/* ---------- fascia gruppo in-flusso (regge fino a 8 PG su 1 riga) ---------- */
+#fascia5e-slot{margin:10px 0 6px}
+#fascia5e.in-flusso{
+ position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;
+ display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding:4px 2px 6px;
+ background:transparent;border:0;box-shadow:none
+}
+#fascia5e.in-flusso .fg-pg{
+ flex:0 0 auto;min-width:148px;max-width:190px;border-radius:var(--raggio);
+ background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--bronze-dim);color:var(--ink-1)
+}
+#fascia5e.in-flusso .fg-pg.turno{border-color:var(--gold);box-shadow:0 0 16px -6px rgba(230,179,76,.55)}
+
+/* ---------- manovre compatte nello scontro 5e ---------- */
+.manovre-box{
+ margin-top:10px;border-radius:var(--raggio);border:1px solid var(--bronze-dim);
+ background:linear-gradient(180deg,var(--bg-2),var(--bg-1));padding:10px 12px
+}
+.manovre-box>summary{
+ cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+ font:800 12px/1.2 "Shippori Mincho B1",Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-bright)
+}
+.manovre-box>summary::-webkit-details-marker{display:none}
+.manovre-box>summary::after{content:"▾";color:var(--gold);transition:transform .2s var(--ease-out)}
+.manovre-box[open]>summary::after{transform:rotate(180deg)}
+.manovre-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.manovre-grid .bt{min-height:44px;padding:8px 6px;font-size:11.5px;letter-spacing:.08em}
+
+/* ---------- copertina / hero ---------- */
+.hero{border-radius:var(--raggio);border:1px solid var(--bronze-dim);box-shadow:var(--ombra2)}
+.hero h1{color:var(--ink-1);text-shadow:0 2px 18px rgba(0,0,0,.92)}
+.hero p,.hero .tx{font-family:"IM Fell English",Georgia,serif;color:var(--ink-1);text-shadow:0 1px 10px rgba(0,0,0,.92)}
+
+/* ---------- tabellone 3D wrapper e legenda ---------- */
+.board3d-wrap{border-radius:var(--raggio)!important;border:1px solid var(--bronze)!important;box-shadow:var(--ombra2)!important;background:var(--bg-0)}
+
+/* ---------- overlay #ov e carta tiro d20 (#tiro5e) ---------- */
+#ov .box,.tiro-carta{
+ border-radius:var(--raggio)!important;border:1px solid var(--bronze)!important;
+ background:linear-gradient(180deg,var(--bg-2),var(--bg-1))!important;color:var(--ink-1)!important;
+ box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 22px 48px rgba(0,0,0,.95)!important
+}
+.tiro-es.crit{color:var(--gold-bright)!important}
+.tiro-es.ok{color:var(--sage)!important}
+.tiro-es.ko,.tiro-es.fumble{color:var(--crimson-l)!important}
+
+/* ---------- pedine compagnia: medaglione con respiro dorato ---------- */
+.pedina .nm{color:var(--ink-1);font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700}
+.pedina .anello{box-shadow:0 0 0 1px var(--bronze),0 6px 14px -6px rgba(0,0,0,.95)}
+.pedina.turno .anello{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(230,179,76,.5);animation:turno-respira 2.4s ease-in-out infinite}
+@keyframes turno-respira{50%{box-shadow:0 0 0 2px var(--gold-bright),0 0 26px rgba(246,215,138,.75)}}
+
+/* ---------- comparsa ---------- */
+@keyframes entra-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.carta.entra,.mat.entra,.scelta-fascia.entra{animation:entra-su .38s var(--ease-out) both}
+
+@media (prefers-reduced-motion:reduce){
+ .pedina.turno .anello,.carta.entra,.mat.entra,.scelta-fascia.entra{animation:none}
+ .bt:active:not(:disabled){transform:none}
+}
+
+/* ---------- dettagli di contrasto ---------- */
+.prezzo,:where(body:not(:has(.board3d-wrap,.nemici))) .prezzo{color:var(--gold-bright)}
+.costo{background:radial-gradient(circle at 35% 30%,#8a6cc4,#5a3c98 45%,#24123e 80%)}
+.carta .rar{color:#fff}.carta .rar.r4{color:#1c1006}
+.bt.leg:disabled,.bt.sec:disabled,.bt.sang:disabled{opacity:1}
+.pedina.giu{opacity:1;filter:none}
+.pedina.giu .anello{opacity:.45;filter:grayscale(.85)}
+.pedina.giu .nm{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--crimson-l)}

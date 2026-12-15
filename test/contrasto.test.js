@@ -1,12 +1,12 @@
-// Contrasto WCAG AA dei colori principali di css/pulito.css: testo normale 4,5:1, testo grande e icone 3:1.
+// Contrasto WCAG AA dei colori principali di css/baratro.css: testo normale 4,5:1, testo grande e segni UI 3:1.
 // Se qualcuno cambia un token e scende sotto soglia, questo test fallisce.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 
-const css = fs.readFileSync(__dirname + '/../css/pulito.css', 'utf8');
+const css = fs.readFileSync(__dirname + '/../css/baratro.css', 'utf8');
 const token = (nome) => {
-  const m = css.match(new RegExp('--' + nome + ':(#[0-9a-fA-F]{6})'));
+  const m = css.match(new RegExp('--' + nome + '\\s*:\\s*(#[0-9a-fA-F]{6})'));
   assert.ok(m, 'token mancante: --' + nome);
   return m[1];
 };
@@ -19,32 +19,38 @@ test('rapporto di contrasto: valori noti (bianco/nero 21, uguali 1)', () => {
   assert.equal(ratio('#777777', '#777777'), 1);
 });
 
-const SUPERFICI = ['c0', 'c1', 'c2', 'c3', 'c4'];
+const SUPERFICI = ['bg-0', 'bg-1', 'bg-2', 'bg-3'];
 for (const s of SUPERFICI) {
-  test(`testo e testo secondario leggibili su --${s}`, () => {
-    assert.ok(ratio(token('testo'), token(s)) >= 4.5, 'testo su ' + s);
-    assert.ok(ratio(token('testo2'), token(s)) >= 4.5, 'testo2 su ' + s);
-    assert.ok(ratio(token('ott-l'), token(s)) >= 4.5, 'ottone chiaro su ' + s);
-    assert.ok(ratio(token('rub-l'), token(s)) >= 4.5, 'rubino chiaro su ' + s);
+  test(`testo primario, secondario, oro chiaro e rubino chiaro leggibili su --${s}`, () => {
+    assert.ok(ratio(token('ink-1'), token(s)) >= 4.5, 'ink-1 su ' + s);
+    assert.ok(ratio(token('ink-2'), token(s)) >= 4.5, 'ink-2 su ' + s);
+    assert.ok(ratio(token('gold-bright'), token(s)) >= 4.5, 'gold-bright su ' + s);
+    assert.ok(ratio(token('crimson-l'), token(s)) >= 4.5, 'crimson-l su ' + s);
   });
 }
 
-test('testo terziario (barra in basso, segnaposto) almeno 4,5 sui fondi scuri', () => {
-  for (const s of ['c0', 'c1', 'c2']) assert.ok(ratio(token('testo3'), token(s)) >= 4.5, s);
+test('testo terziario (--ink-3) almeno 4,5 sui fondi scuri principali', () => {
+  for (const s of ['bg-0', 'bg-1', 'bg-2']) assert.ok(ratio(token('ink-3'), token(s)) >= 4.5, 'ink-3 su ' + s);
 });
 
-test('bianco sul pulsante principale rubino (anche lo scuro del gradiente)', () => {
-  assert.ok(ratio('#ffffff', token('rub')) >= 4.5);
-  assert.ok(ratio('#ffffff', token('rub-s')) >= 4.5);
+test('bianco sul pulsante principale rubino (--crimson e --crimson-s) almeno 4,5:1', () => {
+  assert.ok(ratio('#ffffff', token('crimson')) >= 4.5, 'bianco su crimson');
+  assert.ok(ratio('#ffffff', token('crimson-s')) >= 4.5, 'bianco su crimson-s');
 });
 
 test('pulsante disabilitato resta leggibile (AA) sul suo fondo', () => {
-  const m = css.match(/\.bt:disabled[^{]*\{[^}]*color:(#[0-9a-fA-F]{6})[^}]*var\(--c1\)/);
+  const m = css.match(/\.bt:disabled[^{]*\{[^}]*color\s*:\s*(var\(--ink-3\)|#[0-9a-fA-F]{6})/);
   assert.ok(m, 'colore del disabilitato non trovato');
-  assert.ok(ratio(m[1], token('c1')) >= 4.5);
+  const col = m[1] === 'var(--ink-3)' ? token('ink-3') : m[1];
+  assert.ok(ratio(col, token('bg-1')) >= 4.5, 'disabilitato su bg-1');
 });
 
-test('ottone e verde-acqua usati come segni (filetti, movimento) almeno 3:1 sul fondo', () => {
-  assert.ok(ratio(token('ott'), token('c1')) >= 3);
-  assert.ok(ratio(token('acqua'), token('c1')) >= 3);
+test('bronzo, oro, lumite, eco e sage usati come segni UI almeno 3:1 sui fondi scuri', () => {
+  for (const bg of ['bg-0', 'bg-1']) {
+    assert.ok(ratio(token('bronze'), token(bg)) >= 3, 'bronze su ' + bg);
+    assert.ok(ratio(token('gold'), token(bg)) >= 3, 'gold su ' + bg);
+    assert.ok(ratio(token('lumite'), token(bg)) >= 3, 'lumite su ' + bg);
+    assert.ok(ratio(token('eco'), token(bg)) >= 3, 'eco su ' + bg);
+    assert.ok(ratio(token('sage'), token(bg)) >= 3, 'sage su ' + bg);
+  }
 });
