@@ -87,6 +87,7 @@ test('attacco a due tocchi con probabilità di colpire', () => {
 
 test('toccare un mostro nascosto nella nebbia non lo rivela', () => {
   const demo = nuova();
+  demo.scontro.round = 2; // dal secondo round vale la nebbia
   const p = pgDiTurno(demo);
   const m = Object.values(demo.scontro.creature).find((c) => c.lato === 'mostri');
   // porta il mostro nell'angolo più lontano e spegne la scurovisione dei PG
@@ -113,6 +114,7 @@ test('fine turno: i mostri giocano da soli e il turno torna a un PG', () => {
 
 test('vista: pedine nel formato del tabellone, niente mostri nel buio', () => {
   const demo = nuova();
+  demo.scontro.round = 2;
   const v = DEMO.vista(demo);
   assert.ok(v.visibilita instanceof Uint8Array);
   const cols = demo.scontro.mappa.cols;
@@ -204,4 +206,11 @@ test('Sanità: all\'avvio i PG che vedono un mostro tirano, e la vista mostra la
     assert.ok(v.pg.every((p) => Number.isFinite(p.san) && p.san <= p.sanMax));
   }
   assert.ok(trovato, 'in 20 scontri almeno un tiro di Sanità');
+});
+
+test('primo round: tutti i nemici si vedono, anche nel buio', () => {
+  const demo = nuova();
+  const nem = Object.values(demo.scontro.creature).filter((c) => c.lato === 'mostri' && c.stato === 'attivo');
+  const v = DEMO.vista(demo);
+  assert.equal(v.pedine.filter((t) => t.tipo === 'mostro').length, nem.length);
 });
