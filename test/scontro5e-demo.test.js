@@ -199,7 +199,7 @@ test('Sanità: all\'avvio i PG che vedono un mostro tirano, e la vista mostra la
   let trovato = false;
   for (let seed = 1; seed <= 20 && !trovato; seed++) {
     const demo = nuova(seed);
-    if (demo.log.some((t) => /regge|perde \d+ Sanità/.test(t))) trovato = true;
+    if (demo.log.some((t) => /regge|[Pp]erde \d+ di Eco/.test(t))) trovato = true;
     const v = DEMO.vista(demo);
     assert.ok(v.pg.every((p) => Number.isFinite(p.san) && p.san <= p.sanMax));
   }
