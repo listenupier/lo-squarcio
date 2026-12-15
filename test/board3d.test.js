@@ -31,12 +31,12 @@ test('gridToWorld e worldToGrid fanno round-trip esatto su griglie pari, dispari
 });
 
 test('calcolaColoreFog restituisce i colori attesi per buio (0), penombra (1) e luce (2)', () => {
-  // nebbia grigia (non nera): il buio non si confonde con i muri
-  assert.equal(SQ_BOARD3D.calcolaColoreFog(0), 'rgba(52,50,56,0.9)');
-  assert.equal(SQ_BOARD3D.calcolaColoreFog(1), 'rgba(40,38,44,0.5)');
+  // nebbia ossidiana-fumo coerente con --bg-0: distingue il buio dai muri senza ingrigire il tavolo
+  assert.equal(SQ_BOARD3D.calcolaColoreFog(0), 'rgba(9,7,6,0.92)');
+  assert.equal(SQ_BOARD3D.calcolaColoreFog(1), 'rgba(14,11,9,0.58)');
   assert.equal(SQ_BOARD3D.calcolaColoreFog(2), 'rgba(0,0,0,0)');
   // Valori sconosciuti o negativi trattati come buio
-  assert.equal(SQ_BOARD3D.calcolaColoreFog(undefined), 'rgba(52,50,56,0.9)');
+  assert.equal(SQ_BOARD3D.calcolaColoreFog(undefined), 'rgba(9,7,6,0.92)');
 });
 
 test('bordiConfine: solo i lati delle celle raggiungibili che danno fuori dall\'insieme', () => {
