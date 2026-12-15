@@ -59,15 +59,23 @@
   const MAX_LOG = 40;
   const lista = (demo) => Object.values(demo.scontro.creature);
 
+  const DANNI_ARCANI = new Set(['fuoco', 'freddo', 'fulmine', 'acido', 'necrotico', 'radioso', 'psichico', 'forza', 'tuono']);
+  const stileVfxDa = (e) => {
+    if (e.tipo === 'cura') return 'cura';
+    if (e.tipo === 'scudo' || e.tipo === 'buff') return 'scudo';
+    if (e.tipo === 'incantesimo' || DANNI_ARCANI.has(e.tipoDanno)) return 'arcano';
+    if (e.distanza || e.gittata) return 'arco';
+    return 'lama';
+  };
   // Eventi strutturati per la grafica (numeri di danno, tiri): id progressivo, solo i tipi che servono
   function evStrutturato(e) {
     if (['attacco', 'opportunita', 'preparato', 'incantesimo'].includes(e.tipo) && typeof e.colpito === 'boolean') {
       return { tipo: e.colpito ? 'colpo' : 'mancato', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: Boolean(e.crit), colpito: e.colpito,
-        tiro: e.tiro, dadiDanno: e.dadiDanno || [], tipoDanno: e.tipoDanno || null };
+        tiro: e.tiro, dadiDanno: e.dadiDanno || [], tipoDanno: e.tipoDanno || null, stileVfx: stileVfxDa(e) };
     }
-    if (e.tipo === 'salvezza' && e.tiro) return { tipo: 'salvezza', a: e.id, inflitti: 0, crit: false, colpito: !e.ok, tiro: e.tiro };
-    if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true };
-    if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true };
+    if (e.tipo === 'salvezza' && e.tiro) return { tipo: 'salvezza', a: e.id, inflitti: 0, crit: false, colpito: !e.ok, tiro: e.tiro, stileVfx: 'arcano' };
+    if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true, stileVfx: stileVfxDa(e) };
+    if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true, stileVfx: 'cura' };
     if (e.tipo === 'morte') return { tipo: 'morte', a: e.id, inflitti: 0, crit: false, colpito: true };
     if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };
     return null;

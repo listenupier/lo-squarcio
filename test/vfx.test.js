@@ -4,8 +4,36 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const carica = (ridotto = false) => {
-  const ctx = { Math, matchMedia: () => ({ matches: ridotto }), document: { body: null } };
+const carica = (ridotto = false, conDom = false) => {
+  const ctx = {
+    Math,
+    matchMedia: () => ({ matches: ridotto }),
+    document: { body: null },
+    innerWidth: 400,
+    innerHeight: 800,
+    devicePixelRatio: 1,
+    addEventListener() {},
+    requestAnimationFrame() { return 1; },
+    setTimeout() { return 1; }
+  };
+  if (conDom) {
+    const cv = {
+      id: '', width: 0, height: 0, style: {}, isConnected: true,
+      setAttribute() {},
+      getContext: () => ({
+        setTransform() {}, clearRect() {}, save() {}, restore() {}, translate() {}, scale() {},
+        beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {},
+        ellipse() {}, arc() {}, fillRect() {}, strokeText() {}, fillText() {},
+        createRadialGradient: () => ({ addColorStop() {} })
+      })
+    };
+    ctx.document = {
+      body: { classList: { add() {} }, appendChild() {} },
+      createElement: () => cv,
+      getElementById: () => null,
+      querySelector: () => null
+    };
+  }
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/vfx.js'), 'utf8'), ctx);
   return ctx.SQ_VFX;
 };
@@ -18,8 +46,8 @@ test('numero fluttuante: compare, sale con ease-out e svanisce', () => {
   assert.equal(a.dy, 0);
   assert.equal(b.alpha, 0);
   assert.ok(m.alpha > 0.8);
-  assert.ok(b.dy < 0 && b.dy >= -60);           // sale di poco
-  assert.ok(m.dy < b.dy * 0.5);                // ease-out: a metà è già oltre metà salita
+  assert.ok(b.dy < 0 && b.dy >= -60);
+  assert.ok(m.dy < b.dy * 0.5);
 });
 
 test('numero fluttuante con "riduci movimento": resta fermo, cambia solo opacità', () => {
@@ -32,11 +60,11 @@ test('numero fluttuante con "riduci movimento": resta fermo, cambia solo opacit�
   assert.ok(V.statoNumero(0.5).alpha > 0.8);
 });
 
-test('numero fluttuante: testo e colore per danno, cura e critico', () => {
+test('numero fluttuante: testo e colore per danno, cura e critico (palette baratro)', () => {
   const V = carica();
-  assert.deepEqual({ ...V.stileNumero(7) }, { testo: '−7', col: '#ff6b6b', px: 26 });
-  assert.deepEqual({ ...V.stileNumero(5, { tipo: 'cura' }) }, { testo: '+5', col: '#8fe8b8', px: 26 });
-  assert.equal(V.stileNumero(12, { crit: true }).px, 34);
+  assert.deepEqual({ ...V.stileNumero(7) }, { testo: '−7', col: '#EC7A7E', px: 26 });
+  assert.deepEqual({ ...V.stileNumero(5, { tipo: 'cura' }) }, { testo: '+5', col: '#4EB869', px: 26 });
+  assert.deepEqual({ ...V.stileNumero(12, { crit: true }) }, { testo: '−12', col: '#F6D78A', px: 34 });
 });
 
 test('numero fluttuante: «mancato» è un testo breve e spento', () => {
@@ -44,5 +72,21 @@ test('numero fluttuante: «mancato» è un testo breve e spento', () => {
   const s = V.stileNumero(0, { tipo: 'mancato' });
   assert.equal(s.testo, 'mancato');
   assert.ok(s.px < 26);
-  assert.equal(s.col, '#a89f8c');
+  assert.equal(s.col, '#96866E');
+});
+
+test('colpoSuPunto: disegna fendenti, archi, magia e cura su coordinate schermo senza errori', () => {
+  const V = carica(false, true);
+  assert.equal(typeof V.colpoSuPunto, 'function');
+  assert.equal(V.colpoSuPunto(120, 200, 'lama', { crit: true }), true);
+  assert.equal(V.colpoSuPunto(120, 200, 'arco'), true);
+  assert.equal(V.colpoSuPunto(120, 200, 'arcano'), true);
+  assert.equal(V.colpoSuPunto(120, 200, 'cura'), true);
+  assert.equal(V.colpoSuPunto(120, 200, 'scudo'), true);
+  assert.equal(V.colpoSuPunto(120, 200, 'mancato'), true);
+});
+
+test('colpoSuPunto con "riduci movimento": non lancia particelle continue', () => {
+  const V = carica(true, true);
+  assert.equal(V.colpoSuPunto(120, 200, 'lama', { crit: true }), false);
 });

@@ -16,8 +16,9 @@ const SFX=()=>root.SQ_SFX;
 const suona=(k,v=1)=>{try{SFX()?.play(k,v)}catch(e){}};
 const vibra=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
 const box=el=>{if(!el)return null;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>H||r.width===0)return null;return {x:r.left+r.width/2,y:r.top+r.height*.42,w:r.width,h:r.height,r}};
-const elN=uid=>document.querySelector(`.carta.nem[data-t="${CSS.escape(String(uid))}"]`);
-const elP=id=>document.querySelector(`.pedina[data-p="${CSS.escape(String(id))}"] .anello`);
+const escSel=s=>typeof CSS!=='undefined'&&CSS.escape?CSS.escape(String(s)):String(s).replace(/["\\]/g,'\\$&');
+const elN=uid=>uid!=null?document.querySelector(`.carta.nem[data-t="${escSel(uid)}"]`):null;
+const elP=id=>id!=null?document.querySelector(`.pedina[data-p="${escSel(id)}"] .anello`):null;
 const fonte=()=>{const m=document.querySelector('.mano');const r=m?.getBoundingClientRect();return r&&r.top<H?{x:W/2,y:Math.min(H-40,r.top+30)}:{x:W/2,y:H-70}};
 
 /* ---------- primitive ---------- */
@@ -92,8 +93,32 @@ const FX={
 const NUM_MS=900;
 function statoNumero(t){const u=Math.max(0,Math.min(1,t)),e=1-Math.pow(1-u,3);
  return {dy:RID?0:(-42*e||0),alpha:u<.15?u/.15:u<.55?1:(1-u)/.45,scala:RID?1:(u<.2?.7+1.5*u:1)}}
-function stileNumero(valore,o={}){if(o.tipo==='mancato')return {testo:'mancato',col:'#a89f8c',px:18};const cura=o.tipo==='cura';return {testo:(cura?'+':'−')+Math.abs(valore|0),col:cura?'#8fe8b8':'#ff6b6b',px:o.crit?34:26}}
+function stileNumero(valore,o={}){
+ if(o.tipo==='mancato')return {testo:'mancato',col:'#96866E',px:18};
+ const cura=o.tipo==='cura';
+ return {testo:(cura?'+':'−')+Math.abs(valore|0),col:cura?'#4EB869':(o.crit?'#F6D78A':'#EC7A7E'),px:o.crit?34:26};
+}
 function numeroFluttuante(x,y,valore,o={}){tela();parts.push({x,y,vx:0,vy:0,g:0,t:0,T:Math.round(NUM_MS/16.7),s:0,tipo:'nu',...stileNumero(valore,o)});avvia()}
+/* Effetti di colpo proiettati direttamente su un punto schermo (es. casella del tabellone 3D nello scontro 5e) */
+const MAPPA_STILE_5E={lama:'fendente',arco:'freccia',arcano:'arcano',cura:'cura',scudo:'scudo',mancato:'mancato'};
+function colpoSuPunto(x,y,tipo='lama',opz={}){
+ if(RID||!Number.isFinite(x)||!Number.isFinite(y))return false;
+ tela();
+ const k=MAPPA_STILE_5E[tipo]||'fendente',f=FX[k];
+ if(!f)return false;
+ const t={x,y,w:72,h:72},e={k,crit:Boolean(opz.crit),dn:opz.dn||0};
+ const r=f(e,t,e,[t]);
+ avvia();
+ if(r){
+  setTimeout(()=>{
+   impatto(t.x,t.y,k==='arcano'?44:(e.crit?54:36),k==='arcano'?'#3fe0c8':'#f6d78a',e.crit?22:10);
+   if(r.sangue)sangue(t.x,t.y,Math.round(r.sangue*(e.crit?1.4:.8)),Math.random()<.5?0:Math.PI);
+   scuoti((r.scuoti||.6)*(e.crit?1.35:1));
+   avvia();
+  },r.ritardo||60);
+ }
+ return true;
+}
 function crepe(t){for(let i=0;i<5;i++){const a=rnd(0,Math.PI*2),L=rnd(t.w*.25,t.w*.55);let x=t.x,y=t.y+t.h*.15;const pts=[[x,y]];for(let k=0;k<4;k++){x+=Math.cos(a+rnd(-.5,.5))*L/4;y+=Math.sin(a+rnd(-.5,.5))*L/4;pts.push([x,y])}parts.push({x:0,y:0,vx:0,vy:0,g:0,t:0,T:40,s:2,col:'#1a0f08',tipo:'cr',pts})}}
 
 /* ---------- ciclo di disegno ---------- */
@@ -130,7 +155,7 @@ function frame(){
   else if(p.tipo==='fu'){cx.globalCompositeOperation='source-over';const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*(1+u));g.addColorStop(0,p.col+(.35*a)+')');g.addColorStop(1,p.col+'0)');cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.s*(1+u),0,Math.PI*2);cx.fill()}
   else if(p.tipo==='fr'){if(p.t>=p.T){p.t=p.T;continue}cx.globalCompositeOperation='lighter';cx.globalAlpha=1;cx.strokeStyle='rgba(244,225,184,.9)';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*3,p.y-p.vy*3);cx.stroke();cx.strokeStyle='rgba(255,200,120,.35)';cx.lineWidth=7;cx.stroke()}
   else if(p.tipo==='nu'){const st=statoNumero(p.t/p.T);cx.save();cx.globalCompositeOperation='source-over';cx.globalAlpha=st.alpha;cx.translate(p.x,p.y+st.dy);cx.scale(st.scala,st.scala);
-   cx.font=`800 ${p.px}px "Grenze Gotisch",serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='#14100c';cx.strokeText(p.testo,0,0);cx.fillStyle=p.col;cx.fillText(p.testo,0,0);cx.restore()}
+   cx.font=`800 ${p.px}px "Shippori Mincho B1",Georgia,serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='#090706';cx.strokeText(p.testo,0,0);cx.fillStyle=p.col;cx.fillText(p.testo,0,0);cx.restore()}
   else if(p.tipo==='cr'){cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,a*2);cx.strokeStyle=p.col;cx.lineWidth=2;cx.beginPath();p.pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()}}
  parts=parts.filter(p=>p.t<p.T);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
  if(parts.length||strokes.length||rings.length||beams.length||impatti.length)raf=requestAnimationFrame(frame);else{raf=0;cx.clearRect(0,0,W,H)}
@@ -224,6 +249,6 @@ document.body&&document.body.classList.add("vfx-on");root.SQ_VFX={ov,dopoRender,
   const nuovi=S.vfx.filter(e=>e.n>visto);visto=ult;if(!nuovi.length)return;
   coda.push(...nuovi);setTimeout(prossimo,30);
  },
- gioca,numeroFluttuante,statoNumero,stileNumero,NUM_MS,attivo:()=>occupato||coda.length>0
+ gioca,colpoSuPunto,numeroFluttuante,statoNumero,stileNumero,NUM_MS,attivo:()=>occupato||coda.length>0
 };
 })(this);

@@ -590,12 +590,22 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  const di=APP.scontro5e||'live:'+(scontro5eAttivo()?.mappa?.id||''),ult=v.eventi.length?v.eventi[v.eventi.length-1].id:0;
  /* scontro nuovo: si mostra dall'inizio (anche i mostri che attaccano per primi); solo a pagina appena aperta su uno scontro live già oltre il primo round il passato non si rigioca */
  if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e&&(scontro5eAttivo()?.round||1)>1;ev5eDi=di;ev5eVisto=appena?ult:0;if(appena)return}
- let k=0;const nuovi=[];const num=(p,val,o)=>{const d=k++;setTimeout(()=>V.numeroFluttuante(p.x+(d?(d%2?30:-30):0),p.y-d*10,val,o),d*180)}; /* più colpi insieme: uno dopo l'altro */
- for(const e of v.eventi){if(e.id<=ev5eVisto)continue;nuovi.push(e);const pos=sul3d&&b3dCtrl.posizioneSchermo(e.a);if(!pos)continue;
-  if(e.tipo==='colpo'&&e.inflitti>0)num(pos,-e.inflitti,{crit:e.crit});
-  else if(e.tipo==='cura'&&e.inflitti>0)num(pos,e.inflitti,{tipo:'cura'});
-  else if(e.tipo==='mancato')num(pos,0,{tipo:'mancato'})}
- try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol)})}catch(x){} /* overlay del tiro (dado3d.js) */
+ const nuovi=[],posPrima={};
+ for(const e of v.eventi){if(e.id<=ev5eVisto)continue;nuovi.push(e);if(sul3d&&e.a!=null&&!posPrima[e.a]){const p=b3dCtrl.posizioneSchermo(e.a);if(p)posPrima[e.a]=p}}
+ const lanciaVfx=(e,d=0)=>{
+  if(!V)return;
+  const p=(b3dCtrl?.posizioneSchermo?.(e.a))||posPrima[e.a];
+  if(!p)return;
+  const ox=d?(d%2?26:-26):0,oy=-d*8;
+  if(e.tipo==='colpo'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit})}
+  else if(e.tipo==='cura'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,'cura');V.numeroFluttuante(p.x+ox,p.y+oy,e.inflitti,{tipo:'cura'})}
+  else if(e.tipo==='mancato'){V.colpoSuPunto?.(p.x,p.y,'mancato');V.numeroFluttuante(p.x+ox,p.y+oy,0,{tipo:'mancato'})}
+ };
+ /* eventi senza tiro (es. cura) partono subito; attacchi/tiri scattano quando atterra il d20 in #tiro5e */
+ const tiriSet=new Set((window.SQ_DADO3D?.tiriDaMostrare?window.SQ_DADO3D.tiriDaMostrare(nuovi):[]).map(e=>e.id));
+ let k=0;
+ for(const e of nuovi){if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
+ try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0)})}catch(x){}
  ev5eVisto=ult}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');
