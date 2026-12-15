@@ -39,6 +39,7 @@
       ca = armatura.caBase;
     }
 
+    if (armatura && pg.potenz && pg.potenz.armatura) ca += pg.potenz.armatura;
     if (pg.scudo) ca += 2;
     return ca;
   }

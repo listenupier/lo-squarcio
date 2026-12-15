@@ -314,3 +314,27 @@ test('partita ripresa: un telefono nuovo si riprende un personaggio del gruppo',
   SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
   assert.equal(SQ.applica(S, { type: 'riprendi', pid: 'p1' }, { dev: 'altro' }), 'Combattimento in corso');
 });
+
+test('punti di caratteristica: 1 a livello, tetto 18, la fucina potenzia armi 5e', () => {
+  const S = gruppo(2);
+  const p = S.pgs.p0;
+  p.livello = 3; p.puntiFatti = 0;
+  assert.equal(SQ.puntiPendenti(p), 2);
+  p.stats.FOR = 17;
+  assert.equal(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'FOR' }, { dev: 'd0' }), null);
+  assert.equal(p.stats.FOR, 18);
+  assert.match(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'FOR' }, { dev: 'd0' }), /18/);
+  assert.equal(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'DES' }, { dev: 'd0' }), null);
+  assert.equal(SQ.puntiPendenti(p), 0);
+  assert.equal(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'DES' }, { dev: 'd0' }), 'Nessun punto da spendere');
+  // fucina
+  const A = require('../js/dnd5e/creatura5e.js');
+  const arma = p.armi[0];
+  const prima = A.attaccoDaArma(p, arma);
+  S.fase = 'citta'; S.sede = { fucina: 1 }; p.lumite = 500;
+  assert.equal(SQ.applica(S, { type: 'potenzia', pid: 'p0', slot: 'arma:' + arma }, { dev: 'd0' }), null);
+  const dopo = A.attaccoDaArma(p, arma);
+  assert.equal(dopo.bonus, prima.bonus + 1);
+  assert.equal(dopo.danno[2], prima.danno[2] + 1);
+  assert.match(SQ.applica(S, { type: 'potenzia', pid: 'p0', slot: 'arma:' + arma }, { dev: 'd0' }), /fucina di livello 2/);
+});

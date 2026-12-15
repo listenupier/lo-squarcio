@@ -72,6 +72,8 @@ function pulisciPg(pg,dev){
   p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
   if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotsMassimi(p.classe,p.livello||1);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
   if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
+  if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,19);
+  if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,12).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
   ecoDaSan(p);
   if(Array.isArray(pg.tsCompetenti))p.tsCompetenti=pg.tsCompetenti.map(String).slice(0,6);
@@ -121,6 +123,7 @@ const is5ePg=p=>!!(p&&p.v5e&&p.stats);
 function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==null?m:p.san)/m),0,9);return p.eco}
 /* Aumenti di caratteristica (5e): livelli 4, 8, 12, 16, 19; il guerriero anche 6 e 14, il ladro anche 10. Si SCELGONO (non automatici). */
 const ASI_LIVELLI=c=>[4,8,12,16,19].concat(c==='guerriero'?[6,14]:c==='ladro'?[10]:[]);
+SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,(p.livello||1)-1-(p.puntiFatti||0)):0; /* 1 punto a ogni livello, tetto 18 (19-20 solo con gli aumenti) */
 SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,ASI_LIVELLI(p.classe).filter(l=>l<=(p.livello||1)).length-(p.asiFatti||0)):0;
 /* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
 SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
@@ -464,6 +467,12 @@ SQ.applica=(S,a,ctx)=>{
    const q=S.pgs[pg.id];if(altri.length&&!S.combat){const med=altri.reduce((t,x)=>t+x.xp,0)/altri.length;if(q.xp<med*.75){const g=Math.round(med*.75-q.xp);q.xp+=g;log(S,`ascolta i racconti della compagnia attorno al fuoco: +${g} XP per rimettersi al passo.`,'',q.nome)}}
    S.membri.push(pg.id);log(S,'si unisce alla compagnia.','',q.nome)}
   if(S.combat&&!S.combat.ordine.includes(pg.id)&&S.pgs[pg.id].stato==='ok')S.combat.ordine.push(pg.id);return}
+ case 'punto5e':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
+  if(SQ.puntiPendenti(p)<1)return 'Nessun punto da spendere';const k=a.stat;if(!['FOR','DES','COS','INT','SAG','CAR'].includes(k))return 'Caratteristica non valida';
+  if((p.stats[k]||10)>=18)return 'Con i punti si arriva a 18: oltre servono gli aumenti di livello';
+  const hp0=SQ.hpMax(p);p.stats[k]=(p.stats[k]||10)+1;p.puntiFatti=(p.puntiFatti||0)+1;
+  p.hpMax=R5x().hpMax(p);p.hp=Math.min(p.hpMax,p.hp+Math.max(0,p.hpMax-hp0));p.ca=R5x().calcolaCA(p);
+  log(S,`si allena: ${k} +1.`,'',p.nome);return}
  case 'asi':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   if(SQ.asiPendenti(p)<1)return 'Nessun aumento da scegliere';const st=a.stats&&typeof a.stats==='object'?a.stats:{};const ks=Object.keys(st);
   if(!ks.length||ks.length>2||ks.some(k=>!['FOR','DES','COS','INT','SAG','CAR'].includes(k)))return 'Scelta non valida';
@@ -487,7 +496,15 @@ SQ.applica=(S,a,ctx)=>{
   case 'punto':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';if(!['FOR','AGI','MEN'].includes(a.stat))return 'Statistica?';p.alloc=p.alloc||{};const k=p.alloc[a.stat]||0;if(k>=3)return 'Già al massimo (+3)';if(SQ.punti(p)<k+1)return `Servono ${k+1} punti`;p.alloc[a.stat]=k+1;log(S,`allena ${a.stat}: ora +${k+1}.`,'',p.nome);return}
  case 'versa':{if(!mio)return 'Non tuo';const n=Math.floor(+a.n||0);if(n<=0||n>p.lumite)return 'Quanto?';p.lumite-=n;S.cassa=(S.cassa||0)+n;log(S,`versa ${n} lumite nella cassa comune (ora ${S.cassa}).`,'',p.nome);return}
  case 'costruisci':{if(!p&&!M)return 'Chi?';if(S.fase!=='citta')return 'La sede è ad Aldrenn';const e=SEDE[a.edificio];if(!e)return 'Edificio?';S.sede=S.sede||{};const l=S.sede[a.edificio]||0;if(l>=3)return 'Già al massimo';const c=e.costi[l];if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;S.sede[a.edificio]=l+1;log(S,`La compagnia costruisce: ${e.n} livello ${l+1} (${e.liv[l]}). Pagato dalla cassa: ${c}.`,'crit',p?.nome||'');return}
- case 'potenzia':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'La fucina è ad Aldrenn';const slot=a.slot==='armatura'?'armatura':'arma',id=p[slot];if(!id)return 'Niente da potenziare';const o=OGGETTI[id],base=o.base||id,liv=o.liv||0;
+ case 'potenzia':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'La fucina è ad Aldrenn';
+  if(is5ePg(p)){const D=D5x(),k=String(a.slot||''),eArm=k==='armatura';
+   if(eArm?!p.armatura:!(k.startsWith('arma:')&&(p.armi||[]).includes(k.slice(5))))return 'Niente da potenziare';
+   const chiave=eArm?'armatura':k.slice(5);p.potenz=p.potenz||{};const l5=p.potenz[chiave]||0;
+   if(l5>=3)return 'Già al massimo (+3)';if(((S.sede||{}).fucina||0)<l5+1)return `Serve la fucina di livello ${l5+1}`;
+   const c5=50*(l5+1)+20;if(p.lumite<c5)return `Servono ${c5} lumite`;p.lumite-=c5;p.potenz[chiave]=l5+1;
+   if(eArm)p.ca=R5x().calcolaCA(p);
+   const nm=eArm?(D.ARMATURE[p.armatura]?.nome||'armatura'):(D.ARMI[chiave]?.nome||chiave);
+   log(S,`fa potenziare ${nm} alla fucina: ora +${l5+1} (${c5} lumite).`,'',p.nome);return}const slot=a.slot==='armatura'?'armatura':'arma',id=p[slot];if(!id)return 'Niente da potenziare';const o=OGGETTI[id],base=o.base||id,liv=o.liv||0;
   if(liv>=3)return 'Già al massimo (+3)';if(((S.sede||{}).fucina||0)<liv+1)return `Serve la fucina di livello ${liv+1}`;const c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;if(p.lumite<c)return `Servono ${c} lumite`;p.lumite-=c;p[slot]=base+'+'+(liv+1);log(S,`fa potenziare ${OGGETTI[base].n} alla fucina: ora +${liv+1} (${c} lumite).`,'',p.nome);return}
  case 'resuscita':{if(S.fase!=='citta')return 'Il tempio è ad Aldrenn';const t=S.pgs[a.pid];if(!t||t.stato!=='caduto')return 'Nessuno da riportare indietro';const c=40*SQ.lvl(t);if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;t.stato='ok';t.hp=Math.ceil(SQ.hpMax(t)/2);t.tm=null;t.stabile=false;t.cicatrice=Math.min(9,(t.cicatrice||0)+1);t.eco=Math.max(t.eco,t.cicatrice);log(S,`viene riportato indietro al tempio, chiamato per nome cento volte. Torna con una cicatrice (${c} lumite dalla cassa).`,'crit',t.nome);return}
  case 'tempio':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';const pt=SQ.ecoPt(p),inf=(S.sede||{}).infermeria||0,c=Math.round(pt*8*[1,.7,.4,0][inf]);if(p.lumite<c)return `Servono ${c} lumite`;
