@@ -1,4 +1,4 @@
-/* Lo Squarcio — contenuti di gioco (carte, mostri, oggetti, eventi) */
+/* Il Baratro — contenuti di gioco (carte, mostri, oggetti, eventi) */
 (function(root){
 /* Razze: 24, derivate da razze.js (id, nome, strato, bonus) + tratti passivi */
 const _RZ=(typeof module!=='undefined')?require('./razze.js'):root.SQ_RAZZE;
@@ -76,7 +76,7 @@ const STRATI=[
  {n:"Thessalor",p:"6 – 7,5 km",eco:2,col:["#2c424a","#0a1114"],t:"Gallerie basse allagate d'acqua nera, bagliori di lumite sotto il pelo.",fuga:16},
  {n:"Xhorneth",p:"7,5 – 9 km",eco:2,col:["#3e3232","#0d0a0a"],t:"Celle scavate nel banco, ceppi e catene. Una sola fonte di luce per scena.",fuga:16},
  {n:"Aumeril",p:"9 – 11 km",eco:3,col:["#3a3530","#0b0908"],t:"Registri di pietra, numeri incisi, nessun nome. Volti metà in ombra.",fuga:17},
- {n:"Dhurgaal",p:"11 – 13 km",eco:3,col:["#2b1e24","#070507"],t:"La fossa dove si gettano i condannati. Quasi buio totale, solo lumite e sangue.",fuga:18},
+ {n:"Dhurgaal",p:"11 – 13 km",eco:3,col:["#2b1e24","#070507"],t:"La fossa dove Aldrenn getta ciò che non vuole vedere. Quasi buio totale, solo lumite e sangue.",fuga:18},
  {n:"Il Baratro",p:"oltre",eco:3,col:["#1c1224","#050308"],t:"Il fondo, quasi buio assoluto. Prevale il nero pieno e l'appello del Coro.",fuga:19}
 ];
 /* mostri: vita, atk (bonus al tiro), dif, danno [n,d,+], eco inflitta a colpo, abil */
@@ -124,7 +124,7 @@ const MOSTRI={
  annegato:{n:"Annegato",s:4,vita:28,atk:7,dif:15,danno:[2,6,1],eco:0,abil:"veleno",t:"Era uno di voi. Ha ancora lo stemma di gilda."},
  eco_vivente:{n:"Eco vivente",s:5,vita:38,atk:8,dif:16,danno:[2,8,0],eco:1,t:"La tua voce, staccata da te. Ti chiama."},
  riflesso:{n:"Riflesso",s:5,vita:34,atk:8,dif:17,danno:[2,6,3],eco:1,abil:"doppio",t:"Ha la tua faccia e conosce le tue mosse."},
- chiamante:{n:"Ciò che chiama",s:5,elite:1,vita:85,atk:9,dif:17,danno:[3,8,2],eco:2,abil:"area",t:"Il fondo dello Squarcio. Conosce il tuo nome da prima che nascessi."}
+ chiamante:{n:"Ciò che chiama",s:5,elite:1,vita:85,atk:9,dif:17,danno:[3,8,2],eco:2,abil:"area",t:"Il fondo del Baratro. Conosce il tuo nome da prima che nascessi."}
 };
 /* oggetti: arma(stat, danno, tiro) armatura(dif) consumo(fx) reliquia(passiva) chiave */
 const OGGETTI={
@@ -185,7 +185,7 @@ const OGGETTI={
  pagina_bianca:{n:"Pagina bianca",tipo:"reliquia",fx:{},prezzo:110,rar:2,unico:1,aff:{razza:["matricolati","cifrati"],bonus:{MEN:1,xp:.1}},t:"L'unica senza nome."},
  polvere_ali:{n:"Polvere d'ali",tipo:"reliquia",fx:{},prezzo:70,rar:1,unico:1,aff:{razza:["falenidi","stormiti"],bonus:{AGI:1,dif:1}},t:"Si posa sulle ciglia e ci si vede al buio."},
  osso_gettato:{n:"Osso di gettato",tipo:"reliquia",fx:{},prezzo:110,rar:2,unico:1,aff:{razza:["gettati","ossuti"],bonus:{hp:6}},t:"Ricorda la caduta."},
- corda_taglio:{n:"Corda del primo Taglio",tipo:"arma",stat:"AGI",danno:[2,8],tiro:2,prezzo:600,rar:4,unico:1,capo:1,bonus:{fuga:2},t:"Leggendaria. La prima corda che Orlo tagliò."},
+ corda_taglio:{n:"Corda della prima discesa",tipo:"arma",stat:"AGI",danno:[2,8],tiro:2,prezzo:600,rar:4,unico:1,capo:1,bonus:{fuga:2},t:"Leggendaria. La prima corda calata sotto Aldrenn."},
  corona_campane:{n:"Corona di campane",tipo:"armatura",dif:4,prezzo:600,rar:4,unico:1,capo:1,bonus:{MEN:1},t:"Leggendaria. Suona quando il buio si avvicina."},
  mannaia_appello:{n:"Mannaia dell'Appello",tipo:"arma",stat:"FOR",danno:[2,10],tiro:1,prezzo:700,rar:4,unico:1,capo:1,bonus:{danno:2},t:"Leggendaria. Ha chiuso più nomi di qualunque penna."}
 };

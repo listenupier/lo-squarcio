@@ -11,7 +11,7 @@
     {
       id: 'movimento',
       titolo: 'Passo 1 · Muoversi sulla griglia',
-      istruzione: 'Sposta il tuo condannato lungo il cunicolo verso i Ratti di Sentina.',
+      istruzione: 'Sposta il tuo personaggio lungo il cunicolo verso i Ratti di Sentina.',
       consiglio: 'Ogni quadretto vale 1,5 m (distanza Chebyshev). La luce della tua pedina svela la nebbia di guerra.',
       azioneRichiesta: 'muovi'
     },

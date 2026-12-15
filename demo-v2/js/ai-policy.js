@@ -78,7 +78,9 @@
 
   /* Prompt di sistema: stile + limiti + extra (compattato dal chiamante). */
   function promptSistema(extra) {
-    return [].concat(STILE, LIMITI, extra ? [extra] : []).join('\n');
+    const v2 = typeof window !== 'undefined' && window.SQ_CAMPAGNA_V2;
+    const stile = v2 ? ['Sei il Master IA de "Il Baratro" (D&D 5e grimdark sotterraneo, città di Aldrenn sopra il Baratro).'].concat(STILE.slice(1)) : STILE;
+    return [].concat(stile, LIMITI, extra ? [extra] : []).join('\n');
   }
 
   /* Prompt utente per un canale. */

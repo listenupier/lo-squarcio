@@ -319,7 +319,7 @@ function sconfitta(S){
   flash(S,{k:'sconfitta',tit:'La corda è tagliata',sub:'Modalità Onore: la campagna finisce qui.'});return}
  S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;
  log(S,"La compagnia è caduta. L'Ordine della Corda vi riporta in superficie, uno per uno.",'morte','');
- flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?"Vi risvegliate al tempio di Aldrenn. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Lo Squarcio ha preso tutta la compagnia."});
+ flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?"Vi risvegliate al tempio di Aldrenn. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Il Baratro ha preso tutta la compagnia."});
 }
 function completaMissione(S,m,p){
  S.fatte[m.id]={chi:p?p.nome:'la compagnia',t:Date.now()};if(S.missione===m.id)S.missione='';
