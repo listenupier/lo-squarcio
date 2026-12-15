@@ -244,3 +244,13 @@ test('coda: con "riduci movimento" onAtterra scatta subito senza attendere la ro
   avanza(10);
   assert.deepEqual(atterrati, [9]);
 });
+
+test('coda: chiamare mostraTiri con eventi vuoti o nuovi non sovrascrive onAtterra dei tiri gia in coda', () => {
+  const { D3, avanza } = caricaConDom(false);
+  const log = [];
+  D3.mostraTiri([att(1, { a: 'morto1' }), att(2, { a: 'morto2' })], { onAtterra: (m, orig) => log.push('primo:' + orig.id) });
+  avanza(300);
+  D3.mostraTiri([], { onAtterra: () => log.push('vuoto') });
+  avanza(4000);
+  assert.deepEqual(log, ['primo:1', 'primo:2']);
+});

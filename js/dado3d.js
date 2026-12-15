@@ -151,7 +151,7 @@ const cartaHtml=m=>(m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>
   (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'');
 const prossimoTiro=()=>{
  const voce=coda.shift();if(!voce)return;
- const {m,orig}=voce;
+ const {m,orig,opz}=voce,o=opz||tiroOpz;
  const T=durataTiro(coda.length+1),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  const c=document.createElement('div');
  c.className='tiro-carta'+(rid?' rid':'');c.setAttribute('role','status');c.setAttribute('aria-live','polite');
@@ -160,15 +160,16 @@ const prossimoTiro=()=>{
  attivo={el:c,inizio:Date.now(),durata:T.totale};D3.tiriMostrati++;
  c.addEventListener('click',saltaTiro);
  if(c.querySelectorAll)c.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));
- if(conDado&&tiroOpz.suono)try{tiroOpz.suono('dado_lancio',.7)}catch(x){}
- tiroT.push(setTimeout(()=>{c.classList.add('fermo');if(tiroOpz.suono)try{tiroOpz.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}if(tiroOpz.onAtterra)try{tiroOpz.onAtterra(m,orig)}catch(x){}},rot));
+ if(conDado&&o.suono)try{o.suono('dado_lancio',.7)}catch(x){}
+ tiroT.push(setTimeout(()=>{c.classList.add('fermo');if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){}},rot));
  tiroT.push(setTimeout(()=>c.classList.add('via'),T.totale-T.uscita));
  tiroT.push(setTimeout(saltaTiro,T.totale));
 };
 D3.tiriMostrati=0;
 D3.mostraTiri=(eventi,opz={})=>{
  if(typeof document==='undefined')return 0;
- const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome),orig}));
+ const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome),orig,opz}));
+ if(!nuovi.length)return 0;
  tiroOpz=opz;
  coda=coda.concat(nuovi);
  const appeso=attivo&&(Date.now()-attivo.inizio>attivo.durata+GUARDIA_MS||!attivo.el.parentNode);

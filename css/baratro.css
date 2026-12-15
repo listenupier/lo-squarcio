@@ -156,6 +156,7 @@ nav.tabs button[aria-current=page]::before{
 }
 .scelta-fascia .nm{display:block;font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1)}
 .scelta-fascia .tx{display:block;margin-top:4px;font-family:"IM Fell English",Georgia,serif;font-size:16px;line-height:1.45;color:var(--ink-2)}
+.scelta-fascia .tx svg{width:16px;height:16px;vertical-align:-3px;display:inline-block}
 .scelta-fascia .voti{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:700 12px/1.2 "Alegreya Sans",sans-serif;color:var(--gold-bright)}
 .scelta-fascia.scelta,.scelta-fascia.mia,.scelta-fascia[aria-pressed=true]{
  border-color:var(--gold);
@@ -225,11 +226,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold);outline:none;bo
 
 /* ---------- fascia gruppo in-flusso (regge fino a 8 PG su 1 riga) ---------- */
 #fascia5e-slot{margin:10px 0 6px}
-#fascia5e.in-flusso{
- position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;
- display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding:4px 2px 6px;
- background:transparent;border:0;box-shadow:none
-}
+#fascia5e.in-flusso{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;width:auto!important;transform:none!important;border-radius:0!important;display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding:4px 2px 6px;background:transparent;border:0;box-shadow:none}
 #fascia5e.in-flusso .fg-pg{
  flex:0 0 auto;min-width:148px;max-width:190px;border-radius:var(--raggio);
  background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--bronze-dim);color:var(--ink-1)

@@ -54,3 +54,8 @@ test('bronzo, oro, lumite, eco e sage usati come segni UI almeno 3:1 sui fondi s
     assert.ok(ratio(token('sage'), token(bg)) >= 3, 'sage su ' + bg);
   }
 });
+
+test('layout guard: SVG in .scelta-fascia ridimensionati e #fascia5e.in-flusso azzera transform/width desktop', () => {
+  assert.match(css, /\.scelta-fascia\s+\.tx\s+svg\{[^}]*width:16px/);
+  assert.match(css, /#fascia5e\.in-flusso\{[^}]*width:auto!important[^}]*transform:none!important/);
+});

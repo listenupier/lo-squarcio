@@ -605,7 +605,7 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  const tiriSet=new Set((window.SQ_DADO3D?.tiriDaMostrare?window.SQ_DADO3D.tiriDaMostrare(nuovi):[]).map(e=>e.id));
  let k=0;
  for(const e of nuovi){if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
- try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0)})}catch(x){}
+ if(nuovi.length)try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0)})}catch(x){}
  ev5eVisto=ult}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');
@@ -714,7 +714,7 @@ function mostraFlash(){
  const dadiCv=[...ov.querySelectorAll('canvas.d3')];
  if(f.k==='dado'&&dadiCv.length&&window.SQ_DADO3D){
   const seq=++APP.ovSeq||(APP.ovSeq=1);
-  dadiCv.forEach(c=>{c.style.visibility='hidden';window.SQ_DADO3D.fisico(+c.dataset.n).then(ok=>{if(APP.ovSeq!==seq||!ov.classList.contains('on'))return;if(!ok){c.style.visibility='';window.SQ_DADO3D.anima(c);chiudiOv(2400)}else chiudiOv(1800)})});
+  dadiCv.forEach(c=>{c.style.visibility='hidden';window.SQ_DADO3D.fisico(+c.dataset.n).then(ok=>{if(APP.ovSeq!==seq||!ov.classList.contains('on')){window.SQ_DADO3D?.nascondi();return}if(!ok){c.style.visibility='';window.SQ_DADO3D.anima(c);chiudiOv(2400)}else chiudiOv(1800)})});
  }else chiudiOv(dur);
 }
 let avvisato='';
@@ -738,7 +738,7 @@ document.addEventListener('pointerup',e=>{if(!tr||e.pointerId!==tr.id)return;con
 document.addEventListener('pointercancel',()=>{if(tr){tr.el.classList.remove('trascina');tr.el.style.cssText='';tr.ph?.remove();tr=null}});
 
 /* ---------- eventi ---------- */
-$('#ov').addEventListener('click',()=>$('#ov').classList.remove('on'));
+$('#ov').addEventListener('click',()=>{clearTimeout(ovT);$('#ov').classList.remove('on');window.SQ_DADO3D?.nascondi()});
 $('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);

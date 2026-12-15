@@ -59,22 +59,22 @@ test('fascia: tempi di ritardo e tremolio come richiesti', () => {
   assert.equal(F.SOGLIA_BASSA, 0.3);
 });
 
-test('separaAzioni: incantesimi, rialzati e liberati restano prioritari; solo le 6 manovre vanno in manovre', () => {
+test('separaAzioni: incantesimi, rialzati e liberati restano prioritari; le 6 manovre reali di scontro5e-demo vanno in manovre', () => {
   assert.equal(typeof F.separaAzioni, 'function');
   const azioni = [
     { k: 'inc:dardo', n: 'Dardo di fuoco', ok: true },
     { k: 'rialzati', n: 'Rialzati', ok: true },
     { k: 'liberati', n: 'Liberati', ok: true },
     { k: 'afferra', n: 'Afferra', ok: true },
-    { k: 'spingi', n: 'Spingi via', ok: true },
-    { k: 'butta', n: 'Butta a terra', ok: true },
-    { k: 'aiuta', n: 'Aiuta', ok: true },
+    { k: 'spingi_via', n: 'Spingi via', ok: true },
+    { k: 'spingi_giu', n: 'Butta a terra', ok: true },
+    { k: 'aiuto', n: 'Aiuta', ok: true },
     { k: 'nascondi', n: 'Nascondi', ok: true },
     { k: 'prepara', n: 'Prepara', ok: true }
   ];
   const { prioritarie, manovre } = F.separaAzioni(azioni);
   assert.deepEqual(prioritarie.map((a) => a.k), ['inc:dardo', 'rialzati', 'liberati']);
-  assert.deepEqual(manovre.map((a) => a.k), ['afferra', 'spingi', 'butta', 'aiuta', 'nascondi', 'prepara']);
+  assert.deepEqual(manovre.map((a) => a.k), ['afferra', 'spingi_via', 'spingi_giu', 'aiuto', 'nascondi', 'prepara']);
 });
 
 test('fascia: montaggio in-flusso dentro opz.contenitore regge 8 personaggi senza appendere al body', () => {

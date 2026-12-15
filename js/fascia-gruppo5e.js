@@ -144,7 +144,7 @@
     }
   }
 
-  const MANOVRE_5E = new Set(['afferra', 'spingi', 'butta', 'aiuta', 'nascondi', 'prepara']);
+  const MANOVRE_5E = new Set(['afferra', 'spingi_via', 'spingi_giu', 'aiuto', 'nascondi', 'prepara']);
 
   /* divide v.azioni in prioritarie (incantesimi, rialzati, liberati, altro) e le 6 manovre situazionali */
   function separaAzioni(azioni) {
