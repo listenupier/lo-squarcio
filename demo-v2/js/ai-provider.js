@@ -25,6 +25,20 @@
     return { signal: ac.signal, libera: () => clearTimeout(t) };
   }
 
+  /* Errore Gemini in parole semplici, col dettaglio tecnico in coda. */
+  function spiegaErrore(status, msg, modello) {
+    const m = String(msg || '');
+    let s;
+    if (/API key not valid|API_KEY_INVALID/i.test(m) || status === 401) s = 'Chiave non valida: ricopiala da aistudio.google.com/apikey';
+    else if (status === 403) s = 'Chiave senza permesso per Gemini (progetto bloccato o API non attiva)';
+    else if (status === 429) s = 'Quota gratuita finita per ora: riprova tra un minuto (o domani se è quella giornaliera)';
+    else if (status === 404) s = 'Modello «' + modello + '» non trovato da Google';
+    else if (status >= 500) s = 'Gemini è sovraccarico o in errore: riprova tra poco';
+    else if (status === 400 && /location|region|country/i.test(m)) s = 'Gemini non è disponibile dal tuo paese con questa chiave';
+    else s = 'Gemini ha rifiutato la richiesta';
+    return s + ' (' + (status || 'senza risposta') + (m ? ': ' + m.slice(0, 100) : '') + ')';
+  }
+
   function estraiTestoGemini(data) {
     const c = data && data.candidates && data.candidates[0];
     const parts = c && c.content && c.content.parts;
@@ -71,7 +85,7 @@
           if (!res || !res.ok) {
             let msg = '';
             try { const j = await res.json(); msg = (j && j.error && j.error.message) || ''; } catch (z) { /* corpo non JSON */ }
-            SQ_AIPROV.ultimoErrore = 'Gemini ' + (res ? res.status : 'senza risposta') + (msg ? ': ' + msg.slice(0, 140) : '');
+            SQ_AIPROV.ultimoErrore = spiegaErrore(res ? res.status : 0, msg, m);
             return null;
           }
           SQ_AIPROV.ultimoErrore = null;
@@ -135,7 +149,7 @@
     return Object.keys(PROVIDER);
   }
 
-  const SQ_AIPROV = { PROVIDER, ottieni, elenco, GEMINI_DEFAULT, ultimoErrore: null };
+  const SQ_AIPROV = { PROVIDER, ottieni, elenco, GEMINI_DEFAULT, spiegaErrore, ultimoErrore: null };
   if (isNode) module.exports = SQ_AIPROV;
   root.SQ_AIPROV = SQ_AIPROV;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
