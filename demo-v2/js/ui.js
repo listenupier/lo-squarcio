@@ -396,22 +396,22 @@ async function rispostaMaster(m){
 }
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
- let h=party()+`<div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:''}</div>
+ let h=party()+`<div class="scena-layout"><div class="scena-col-storia"><div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:'Scena'}</div>
  <div class="carta storia" data-key="${esc(sc.id)}"><div class="art">${vignetta(sc.vis,s.strato,'',IMG?.scena?IMG.scena(sc):(sc.png?'png_'+sc.png:undefined))}</div><div class="nm">${esc(sc.titolo)}</div><div class="tx">${esc(C.testo(s,sc.testo))}</div></div>`;
  const inScena=aiPersoneInScena();
  if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
-  h+=`<div class="giro mt"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div>`;
-  return h+aigmBox()+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox());
+  h+=`<div class="giro mt"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
+  return h+aigmBox()+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+`</div></div>`;
  }
- h+='</div>';
+ h+='</div></div><div class="scena-col-scelte">';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
- h+=`<div class="sec">Le vostre scelte · ${nv}/${m.length}</div><div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
+ h+=`<div class="sec" style="margin-top:0!important">Le vostre scelte · ${nv}/${m.length}</div><div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
   const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${STAT[o.prova.stat]} ${o.prova.cd}+`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
   const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
   return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
- return h+aigmBox()+(p?'':entraBox());
+ return h+aigmBox()+(p?'':entraBox())+`</div></div>`;
 }
 
 /* intenzione del mostro (stile Slay the Spire): cosa farà al suo turno, letto dalle sue regole */
@@ -501,8 +501,15 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   <div class="row sp sm mt"><b>${ico('c_vita','')} Vita ${p.hp}/${hpTot}${e5?glQ('pf'):''}</b><b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b></div><div class="row sp sm mt"><b>${ico('c_lumite','')} Lumite ${p.lumite||0}</b>${s?.cassa?`<span class="xs">Cassa comune ${s.cassa}</span>`:''}</div><div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>${p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:var(--mut)">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
   if(e5){
    const seme=D5.SEMI_PAURA.find(x=>x.id===p.semePaura);
+   const PR5=window.SQ_PROGRESSIONE5E,AM5=window.SQ_AMBIENTE5E;
+   const comp=PR5?PR5.competenza(liv):2;
+   const sf=AM5?AM5.sfinimento52(p.sfinimento||0):{livello:p.sfinimento||0,malusD20:0};
    h+=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>{const v=p.stats?.[k]??10;return`<div class="stat"><div><b>${v}</b><span>${glN(k)} (${fmtMod(v)})${glQ(k)}</span></div></div>`}).join('')}</div>`;
-   h+=`<div class="stats mt" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><div>${ico('c_difesa','')}<b>${R5.calcolaCA(p)}</b><span>Classe Armatura${glQ('ca')}</span></div></div><div class="stat"><div><b>${p.sfinimento||0}</b><span>Sfinimento${glQ('sfinimento')}</span></div></div><div class="stat"><div><b style="font-size:14px">${esc(seme?.nome||'—')}</b><span>Seme di Paura</span></div></div></div>`;
+   h+=`<div class="stats mt" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat"><div>${ico('c_difesa','')}<b>${R5.calcolaCA(p)}</b><span>Classe Armatura${glQ('ca')}</span></div></div><div class="stat"><div><b>+${comp}</b><span>Competenza</span></div></div><div class="stat"><div><b>${sf.livello}${sf.malusD20?` (${sf.malusD20})`:''}</b><span>Sfinimento${glQ('sfinimento')}</span></div></div><div class="stat"><div><b style="font-size:13px">${esc(seme?.nome||'—')}</b><span>Seme di Paura</span></div></div></div>`;
+   if(PR5&&liv>=2&&D5.CLASSI){
+    const elig=Object.entries(D5.CLASSI).filter(([k])=>k!==p.classe&&PR5.puoMulticlasse(p,k).ok).map(([,cl])=>cl.nome);
+    if(elig.length)h+=`<p class="xs mut" style="margin:8px 2px 0"><b>Multiclasse ammissibili (SRD 5.2):</b> ${esc(elig.join(' · '))}</p>`;
+   }
   }else{
    h+=`<div class="stats">${['FOR','AGI','MEN'].map(k=>`<div class="stat"><div>${ico(SI[k],'')}<b>${SQ.stat(p,k)}</b><span>${STAT[k]}</span></div></div>`).join('')}</div>
    <div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:260px;margin-inline:auto"><div class="stat"><div>${ico('c_difesa','')}<b>${SQ.dif(p)}</b><span>Difesa</span></div></div><div class="stat"><div>${ico('c_danno','')}<b style="font-size:22px">${SQ.fmt(OGGETTI[p.arma]?.danno||[1,4])}</b><span>Danno</span></div></div></div>`;
