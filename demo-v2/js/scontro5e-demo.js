@@ -224,6 +224,11 @@
     return lista(demo).some((c) => c.lato === 'pg' && c.stato === 'attivo' && G.distanza(c, o) <= 1);
   }
 
+  // Nel primo round i nemici si vedono tutti: sono quelli che vi hanno sorpresi. Poi vale la nebbia di guerra.
+  function mostrato(demo, visibilita, o) {
+    return visibile(demo, visibilita, o) || (o.lato !== 'pg' && demo.scontro.round <= 1);
+  }
+
   function stessaSelezione(sel, cella, tipo) {
     return sel && sel.x === cella.x && sel.y === cella.y && sel.tipo === tipo;
   }
@@ -269,7 +274,7 @@
       return fine(c.stato === 'perduto' ? `${c.nome} ha perso la mente: tocca «Fine turno».` : `${c.nome} è a terra: tocca «Fine turno».`);
     }
     const { visibilita } = visibilitaPg(demo);
-    const visto = (o) => visibile(demo, visibilita, o);
+    const visto = (o) => mostrato(demo, visibilita, o);
     if (demo.modo && demo.modo.startsWith('inc:')) return toccaIncantesimo(demo, c, cella, visto, rng, fine);
     const bers = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato === 'attivo');
     if (bers && bers.lato !== c.lato && !visto(bers)) {
@@ -412,7 +417,7 @@
     const tutte = lista(demo);
     const att = CB.attivo(s);
     const { luci, visibilita } = visibilitaPg(demo);
-    const visto = (c) => visibile(demo, visibilita, c);
+    const visto = (c) => mostrato(demo, visibilita, c);
     const pedine = tutte
       .filter((c) => (c.lato === 'pg' ? c.stato !== 'morto' : c.stato === 'attivo' && visto(c)))
       .map((c) => ({
