@@ -46,7 +46,7 @@ if(!(forzata||attiva(root.location&&root.location.search))||!root.SQ_VAULT_V2)re
 const S=adatta(root.SQ_VAULT_V2,root.SQ_NEMICI5E);
 root.SQ_CAMPAGNA_V2=true;
 root.SQ_STORIA1={capitoli:S.capitoli,scene:S.scene};
-root.SQ_STORIA2={capitoli:[],scene:[],finali:S.finali};
+root.SQ_STORIA2={capitoli:[],scene:[],finali:(root.SQ_FINALI_V2&&root.SQ_FINALI_V2.FINALI)||S.finali};
 root.SQ_STORIA3={capitoli:[],scene:[]};
 root.SQ_VAULT=root.SQ_VAULT_V2; /* il Master IA riceve il canone v2 */
 /* Descrizioni della città: via quelle del vecchio Taglio (boia, condannati, Orlo, Consiglio). */

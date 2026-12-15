@@ -214,7 +214,14 @@ if(sede.fucina&&!campo&&is5e(p)&&D5){const voci=[...(p.armi||[]).map(id=>({k:'ar
  }
  return h;
 }
-function vEpilogo(){const s=S();return `<div class="hero">${vignetta('coro',5)}<div class="tx"><h1>Fine</h1><p>${esc(s.nome)}</p></div></div><div class="carta storia"><div class="tx">${s.c&&s.c.onoreCaduta?"Nessuna corda scende a prendervi. Il Registro di Aldrenn segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite."}</div></div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`}
+function vEpilogo(){
+ const s=S();
+ const fin=V2&&window.SQ_FINALI_V2?window.SQ_FINALI_V2.selezionaFinale(s):null;
+ const tit=s.c&&s.c.onoreCaduta?'Caduti con l\'Onore':(fin?fin.titolo:'Fine');
+ const sub=fin?`Finale ${fin.n} di 31${fin.nascosto?' · Nascosto':fin.gruppo==='cosmico'?' · Cosmico':''} · ${s.nome}`:s.nome;
+ const corpo=s.c&&s.c.onoreCaduta?"Nessuna corda scende a prendervi. Il Registro di Aldrenn segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":(fin?fin.testo:"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite.");
+ return `<div class="hero">${vignetta('coro',5)}<div class="tx"><p>${esc(sub)}</p><h1>${esc(tit)}</h1></div></div><div class="carta storia"><div class="tx">${esc(corpo)}</div>${fin&&fin.perdita&&!(s.c&&s.c.onoreCaduta)?`<p class="sm mut" style="margin:10px 0 0"><b>Perdita chiave:</b> ${esc(fin.perdita)}</p>`:''}</div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`;
+}
 
 /* ---------- scena: carta della storia + mano di scelte ---------- */
 const AI_TABS=[['azione','Azione'],['dialogo','Dialogo'],['scena','Scena']];
