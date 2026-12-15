@@ -15,7 +15,7 @@ const RAZZE={
   id:'nano',nome:'Nano',ruoloOrlo:'Minatore delle Discenderie',vel:6,scurovisione:18,bonusHpLivello:1,
   skinDefault:'cavatori',
   tratti:[
-   {id:'tempra_nanica',nome:'Tempra Nanica',desc:'+1 PF massimo per livello e Resistenza ai danni da veleno (Vantaggio ai TS contro avvelenamento).'},
+   {id:'tempra_nanica',nome:'Tempra Nanica',desc:'+1 Vita massima per livello; i veleni ti fanno metà danni e resisti meglio all’avvelenamento (tiri due dadi e tieni il migliore).'},
    {id:'percezione_pietra',nome:'Sensi della Pietra',desc:'Vantaggio alle prove di Indagare e Percezione su pietra lavorata e crolli.'}
   ]
  },
@@ -24,7 +24,7 @@ const RAZZE={
   skinDefault:'brolanti',
   tratti:[
    {id:'sensi_acuti',nome:'Sensi Acuti',desc:'Competenza in Percezione.'},
-   {id:'retaggio_fatato',nome:'Retaggio Fatato',desc:'Vantaggio ai TS contro Affascinato e immunità al sonno magico.'},
+   {id:'retaggio_fatato',nome:'Retaggio Fatato',desc:'Resisti meglio a chi vuole affascinarti (tiri due dadi e tieni il migliore); la magia non può farti dormire.'},
    {id:'trance',nome:'Trance',desc:'Riposo Lungo completato in 4 ore di meditazione vigile.'}
   ]
  },
@@ -32,8 +32,8 @@ const RAZZE={
   id:'halfling',nome:'Halfling',ruoloOrlo:'Gente delle Corde',vel:6,scurovisione:0,bonusHpLivello:0,
   skinDefault:'fondachieri',
   tratti:[
-   {id:'fortunato',nome:'Fortunato',desc:'Quando ottieni 1 naturale su un d20 (attacco, prova o TS), ritiri il dado.'},
-   {id:'coraggioso',nome:'Coraggioso',desc:'Vantaggio ai TS contro Spaventato.'},
+   {id:'fortunato',nome:'Fortunato',desc:'Se il dado da 20 fa 1 (attacco, prova o tiro per resistere), lo ritiri.'},
+   {id:'coraggioso',nome:'Coraggioso',desc:'Resisti meglio alla paura: tiri due dadi e tieni il migliore.'},
    {id:'agilita_halfling',nome:'Agilità',desc:'Puoi attraversare lo spazio di creature più grandi di te.'}
   ]
  },
@@ -49,7 +49,7 @@ const RAZZE={
   id:'orco',nome:'Orco',ruoloOrlo:'Scaricatore della Calata',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'camalli',
   tratti:[
-   {id:'tenacia_implacabile',nome:'Tenacia Implacabile',desc:'Una volta per Riposo Lungo, se scendi a 0 PF senza morire sul colpo, resti a 1 PF.'},
+   {id:'tenacia_implacabile',nome:'Tenacia Implacabile',desc:'Una volta per Riposo Lungo, se la tua Vita scende a 0 e non muori sul colpo, resti a 1.'},
    {id:'scarica_adrenalina',nome:'Scatto Furioso',desc:'Puoi usare Scatto come Azione Bonus.'}
   ]
  },
@@ -57,7 +57,7 @@ const RAZZE={
   id:'gnomo',nome:'Gnomo',ruoloOrlo:'Meccanico delle Campane',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'dragomanni',
   tratti:[
-   {id:'astuzia_gnomesca',nome:'Astuzia Gnomesca',desc:'Vantaggio ai TS su INT, SAG e CAR contro magia ed effetti di Eco.'},
+   {id:'astuzia_gnomesca',nome:'Astuzia Gnomesca',desc:'Contro magia ed Eco resisti meglio con Intelligenza, Saggezza e Carisma: tiri due dadi e tieni il migliore.'},
    {id:'artigiano',nome:'Mani di Officina',desc:'Competenza con attrezzi da riparazione e congegni a molla.'}
   ]
  },
@@ -65,7 +65,7 @@ const RAZZE={
   id:'dragonide',nome:'Dragonide',ruoloOrlo:'Stirpe di Scaglia',vel:6,scurovisione:0,bonusHpLivello:0,
   skinDefault:'innestati',
   tratti:[
-   {id:'soffio_elementale',nome:'Soffio Elementale',desc:'1 volta per Riposo Breve, esali un cono o linea di energia (2d6 danni, TS DES dimezza).'},
+   {id:'soffio_elementale',nome:'Soffio Elementale',desc:'1 volta per Riposo Breve, sputi un cono o una linea di energia: 2 dadi da 6 di danni, metà a chi resiste con la Destrezza.'},
    {id:'res_elementale',nome:'Resistenza Draconica',desc:'Resistenza al tipo di danno del tuo retaggio elementale.'}
   ]
  },
@@ -74,7 +74,7 @@ const RAZZE={
   skinDefault:'sordinati',
   tratti:[
    {id:'versatilita_abilita',nome:'Versatilità Sociale',desc:'Ottieni competenza in 2 abilità extra a scelta.'},
-   {id:'retaggio_fatato',nome:'Retaggio Fatato',desc:'Vantaggio ai TS contro Affascinato e immunità al sonno magico.'}
+   {id:'retaggio_fatato',nome:'Retaggio Fatato',desc:'Resisti meglio a chi vuole affascinarti (tiri due dadi e tieni il migliore); la magia non può farti dormire.'}
   ]
  }
 };
@@ -86,14 +86,14 @@ const CLASSI={
   abilitaScelta:['atletica','acrobazia','intimidire','percezione','sopravvivenza','storia','intuizione','addestrare_animali'],numAbilita:2,
   armaturaMax:'pesante',scudo:true,armi:['semplici','da_guerra'],incantatore:null,
   privilegi:[
-   {lv:1,nome:'Stile di Combattimento & Recuperare Energie',desc:'Bonus allo stile d’arma scelto e 1d10+livello PF recuperati come Azione Bonus (1/Riposo Breve).'},
+   {lv:1,nome:'Stile di Combattimento & Recuperare Energie',desc:'Bonus allo stile d’arma scelto; come Azione Bonus recuperi 1 dado da 10 + il tuo livello in Vita (1 volta per Riposo Breve).'},
    {lv:2,nome:'Azione Impetuosa',desc:'Ottieni 1 Azione extra nel tuo turno (1/Riposo Breve).'},
-   {lv:3,nome:'Archetipo Marziale (Campione)',desc:'Colpo Critico migliorato su 19–20 al d20.'},
+   {lv:3,nome:'Archetipo Marziale (Campione)',desc:'Fai un colpo critico anche con 19 sul dado da 20, non solo con 20.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Attacco Extra',desc:'Attacchi due volte quando usi l’azione Attaccare.'},
    {lv:6,nome:'Aumento Caratteristica Extra',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
-   {lv:9,nome:'Indomito',desc:'Puoi ritirare un TS fallito (1/Riposo Lungo).'},
+   {lv:9,nome:'Indomito',desc:'Se fallisci un tiro per resistere puoi ritirarlo (1 volta per Riposo Lungo).'},
    {lv:11,nome:'Attacco Extra (2)',desc:'Attacchi tre volte quando usi l’azione Attaccare.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
   ]
@@ -104,15 +104,15 @@ const CLASSI={
   abilitaScelta:['atletica','intimidire','natura','percezione','sopravvivenza','addestrare_animali'],numAbilita:2,
   armaturaMax:'media',scudo:true,armi:['semplici','da_guerra'],incantatore:null,
   privilegi:[
-   {lv:1,nome:'Ira & Difesa Senza Armatura',desc:'Azione Bonus: Resistenza a danni fisici, +2 danni in mischia; CA = 10+DES+COS senza armatura.'},
-   {lv:2,nome:'Attacco Irruento & Senso del Pericolo',desc:'Vantaggio agli attacchi FOR (i nemici hanno Vantaggio contro di te); Vantaggio ai TS DES.'},
+   {lv:1,nome:'Ira & Difesa Senza Armatura',desc:'Azione Bonus: i danni fisici ti fanno metà male e fai +2 danni in mischia. Senza armatura la tua Classe Armatura è 10 + bonus di Destrezza + bonus di Costituzione.'},
+   {lv:2,nome:'Attacco Irruento & Senso del Pericolo',desc:'Negli attacchi di Forza tiri due dadi e tieni il migliore, ma i nemici fanno lo stesso contro di te. Resisti meglio con la Destrezza (due dadi, tieni il migliore).'},
    {lv:3,nome:'Cammino del Berserker',desc:'Danno extra in Ira durante il turno.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Attacco Extra & Movimento Veloce',desc:'2 attacchi per azione e +3 m (2 quadretti) alla velocità.'},
    {lv:7,nome:'Istinto Ferino',desc:'Vantaggio all’Iniziativa.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:9,nome:'Critico Brutale',desc:'Dado di danno extra sui colpi critici in mischia.'},
-   {lv:11,nome:'Ira Implacabile',desc:'TS COS CD 10 per restare a 1 PF mentre sei in Ira.'},
+   {lv:11,nome:'Ira Implacabile',desc:'Mentre sei in Ira, se la tua Vita va a 0 fai un tiro di Costituzione: con almeno 10 resti a 1.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
   ]
  },
@@ -122,15 +122,15 @@ const CLASSI={
   abilitaScelta:['acrobazia','atletica','furtivita','indagare','inganno','intimidire','intuizione','percezione','persuasione','rapidita_mano'],numAbilita:4,
   armaturaMax:'leggera',scudo:false,armi:['semplici','stocco','spada_corta','arco_corto'],incantatore:null,
   privilegi:[
-   {lv:1,nome:'Attacco Furtivo & Maestria',desc:'+1d6 danni (scala ogni 2 livelli) con Vantaggio o alleato adiacente; doppio PB su 2 abilità.'},
+   {lv:1,nome:'Attacco Furtivo & Maestria',desc:'+1 dado da 6 di danni (uno in più ogni 2 livelli) se attacchi con vantaggio o con un alleato accanto al bersaglio; doppio bonus di Competenza su 2 abilità.'},
    {lv:2,nome:'Azione Scaltra',desc:'Scatto, Disimpegno o Nascondersi come Azione Bonus.'},
    {lv:3,nome:'Archetipo (Assassino)',desc:'Vantaggio contro chi non ha ancora agito nel combattimento.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Schivata Prodigiosa',desc:'Reazione: dimezzi i danni di un attacco che ti colpisce.'},
-   {lv:7,nome:'Elusione',desc:'Nessun danno su TS DES riuscito, metà se fallito.'},
+   {lv:7,nome:'Elusione',desc:'Se resisti con la Destrezza a un effetto ad area non subisci danni; se fallisci, solo metà.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:10,nome:'Aumento Caratteristica Extra',desc:'+2 a una caratteristica o +1 a due.'},
-   {lv:11,nome:'Talento Affidabile',desc:'Ogni tiro d20 sotto 10 nelle abilità competenti conta come 10.'},
+   {lv:11,nome:'Talento Affidabile',desc:'Nelle abilità in cui sei competente, un dado da 20 sotto 10 conta come 10.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
   ]
  },
@@ -142,7 +142,7 @@ const CLASSI={
   privilegi:[
    {lv:1,nome:'Nemico Prescelto & Incantesimi',desc:'Marchio del Cacciatore preparato; slot incantesimo fin dal Lv 1 (SRD 5.2).'},
    {lv:2,nome:'Stile di Combattimento',desc:'Bonus agli attacchi a distanza (+2) o con due armi.'},
-   {lv:3,nome:'Archetipo (Cacciatore del Buio)',desc:'Iniziativa +mod(SAG) e vantaggio al primo turno nei sotterranei.'},
+   {lv:3,nome:'Archetipo (Cacciatore del Buio)',desc:'Aggiungi il bonus di Saggezza all’iniziativa; nei sotterranei, al primo turno, tiri con vantaggio.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Attacco Extra',desc:'Attacchi due volte con l’azione Attaccare.'},
    {lv:8,nome:'Aumento Caratteristica & Passo Lesto',desc:'Ignori il terreno difficile non magico.'},
@@ -156,13 +156,13 @@ const CLASSI={
   abilitaScelta:['intuizione','medicina','persuasione','religione','storia'],numAbilita:2,
   armaturaMax:'media',scudo:true,armi:['semplici'],incantatore:'pieno',
   privilegi:[
-   {lv:1,nome:'Incantesimi & Ordine Divino',desc:'Lanci incantesimi divini (SAG) e ottieni competenza extra in armature/abilità sacre.'},
+   {lv:1,nome:'Incantesimi & Ordine Divino',desc:'Lanci incantesimi divini (con la Saggezza) e ottieni competenza extra in armature o abilità sacre.'},
    {lv:2,nome:'Incanalare Divinità',desc:'Scacciare Non Morti o Scintilla Curativa (1/Riposo Breve).'},
-   {lv:3,nome:'Dominio della Vita',desc:'Le tue cure ripristinano PF extra (2 + livello incantesimo).'},
+   {lv:3,nome:'Dominio della Vita',desc:'Le tue cure ridanno più Vita: 2 + il livello dell’incantesimo.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Distruggere Non Morti & Slot Lv 3',desc:'Incanalare Divinità distrugge i non morti minori.'},
-   {lv:6,nome:'Guaritore Benedetto',desc:'Quando curi un alleato, recuperi anche tu 2 + livello incantesimo PF.'},
-   {lv:8,nome:'Aumento Caratteristica & Colpo Divino',desc:'+1d8 danni radiosi con un attacco d’arma per turno.'},
+   {lv:6,nome:'Guaritore Benedetto',desc:'Quando curi un alleato, recuperi anche tu 2 + il livello dell’incantesimo in Vita.'},
+   {lv:8,nome:'Aumento Caratteristica & Colpo Divino',desc:'+1 dado da 8 di danni radiosi con un attacco d’arma per turno.'},
    {lv:10,nome:'Intervento Divino',desc:'Puoi invocare direttamente un effetto miracolo/incantesimo 1/Riposo Lungo.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
   ]
@@ -173,15 +173,15 @@ const CLASSI={
   abilitaScelta:['atletica','intimidire','intuizione','medicina','persuasione','religione'],numAbilita:2,
   armaturaMax:'pesante',scudo:true,armi:['semplici','da_guerra'],incantatore:'mezzo',
   privilegi:[
-   {lv:1,nome:'Imposizione delle Mani & Incantesimi',desc:'Riserva di cura pari a 5 × livello PF; rimuove veleno.'},
-   {lv:2,nome:'Punizione Divina & Stile',desc:'Spendi uno slot su un colpo a segno per +2d8 danni radiosi.'},
-   {lv:3,nome:'Giuramento di Devozione',desc:'Arma Sacra (+mod CAR al tiro per colpire per 1 minuto).'},
+   {lv:1,nome:'Imposizione delle Mani & Incantesimi',desc:'Hai una riserva di cure pari a 5 × il tuo livello in Vita; puoi anche togliere un veleno.'},
+   {lv:2,nome:'Punizione Divina & Stile',desc:'Spendi una carica magica su un colpo andato a segno per +2 dadi da 8 di danni radiosi.'},
+   {lv:3,nome:'Giuramento di Devozione',desc:'Arma Sacra: per 1 minuto aggiungi il bonus di Carisma al tiro per colpire.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Attacco Extra',desc:'Attacchi due volte con l’azione Attaccare.'},
-   {lv:6,nome:'Aura di Protezione',desc:'Tu e gli alleati entro 3 m aggiungete +mod(CAR) a tutti i TS (anche contro l’Eco!).'},
+   {lv:6,nome:'Aura di Protezione',desc:'Tu e gli alleati entro 3 m aggiungete il tuo bonus di Carisma a tutti i tiri per resistere (anche contro l’Eco!).'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:10,nome:'Aura di Coraggio',desc:'Tu e gli alleati vicini siete immuni a Spaventato.'},
-   {lv:11,nome:'Punizione Radiosa',desc:'Tutti i tuoi attacchi in mischia infliggono +1d8 danni radiosi.'},
+   {lv:11,nome:'Punizione Radiosa',desc:'Tutti i tuoi attacchi in mischia fanno +1 dado da 8 di danni radiosi.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
   ]
  },
@@ -191,14 +191,14 @@ const CLASSI={
   abilitaScelta:['arcano','indagare','intuizione','medicina','religione','storia'],numAbilita:2,
   armaturaMax:'nessuna',scudo:false,armi:['pugnale','bastone','balestra_leggera'],incantatore:'pieno',
   privilegi:[
-   {lv:1,nome:'Incantesimi & Recupero Arcano',desc:'Lanci incantesimi arcani (INT); recuperi metà livello in slot 1/giorno a Riposo Breve.'},
+   {lv:1,nome:'Incantesimi & Recupero Arcano',desc:'Lanci incantesimi arcani (con l’Intelligenza); 1 volta al giorno, a Riposo Breve, recuperi cariche magiche per metà del tuo livello.'},
    {lv:2,nome:'Studioso Arcano',desc:'Maestria su Arcano o Indagare.'},
    {lv:3,nome:'Tradizione (Invocazione)',desc:'Proteggi gli alleati dagli effetti ad area dei tuoi incantesimi di Invocazione.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Incantesimi Lv 3 & Trucchetti ×2',desc:'Sblocchi Palla di Fuoco e Controincantesimo.'},
-   {lv:6,nome:'Trucchetti Potenziati',desc:'I trucchetti infliggono metà danno anche su TS riuscito.'},
+   {lv:6,nome:'Trucchetti Potenziati',desc:'I tuoi trucchetti fanno metà danni anche a chi riesce a resistere.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
-   {lv:10,nome:'Invocazione Potenziata',desc:'Aggiungi +mod(INT) ai danni degli incantesimi di Invocazione.'},
+   {lv:10,nome:'Invocazione Potenziata',desc:'Aggiungi il bonus di Intelligenza ai danni degli incantesimi di Invocazione.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
   ]
  },
@@ -208,9 +208,9 @@ const CLASSI={
   abilitaScelta:['arcano','inganno','intimidire','intuizione','persuasione','religione'],numAbilita:2,
   armaturaMax:'nessuna',scudo:false,armi:['pugnale','bastone','balestra_leggera'],incantatore:'pieno',
   privilegi:[
-   {lv:1,nome:'Stregoneria Innata',desc:'Azione Bonus: +1 alla CD degli incantesimi e Vantaggio agli attacchi magici per 1 minuto.'},
+   {lv:1,nome:'Stregoneria Innata',desc:'Azione Bonus: per 1 minuto i tuoi incantesimi sono più difficili da resistere (+1 alla Difficoltà) e negli attacchi magici tiri con vantaggio.'},
    {lv:2,nome:'Fonte di Magia (Metamagia)',desc:'Punti Stregoneria per modificare raggio, durata o bersagli.'},
-   {lv:3,nome:'Origine Draconica',desc:'+1 PF/livello e CA base 10+DES+CAR senza armatura.'},
+   {lv:3,nome:'Origine Draconica',desc:'+1 Vita per livello; senza armatura la tua Classe Armatura è 10 + bonus di Destrezza + bonus di Carisma.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Incantesimi Lv 3 & Ripristino Stregoneria',desc:'Recuperi punti stregoneria a Riposo Breve.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
@@ -224,8 +224,8 @@ const CLASSI={
   armaturaMax:'leggera',scudo:false,armi:['semplici'],incantatore:'patto',
   privilegi:[
    {lv:1,nome:'Magia del Patto & Suppliche',desc:'Gli slot si ricaricano a ogni Riposo Breve e si lanciano al livello massimo disponibile.'},
-   {lv:2,nome:'Deflagrazione Agonizzante',desc:'Aggiungi +mod(CAR) ai danni dei raggi di Deflagrazione Occulta.'},
-   {lv:3,nome:'Patto dell’Abisso',desc:'Ottieni PF temporanei quando riduci un nemico a 0 PF.'},
+   {lv:2,nome:'Deflagrazione Agonizzante',desc:'Aggiungi il bonus di Carisma ai danni dei raggi di Deflagrazione Occulta.'},
+   {lv:3,nome:'Patto dell’Abisso',desc:'Quando porti un nemico a 0 di Vita ottieni Vita temporanea.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Slot Lv 3 & Due Raggi',desc:'Deflagrazione Occulta lancia 2 raggi.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
@@ -239,7 +239,7 @@ const CLASSI={
   abilitaScelta:['acrobazia','arcano','atletica','furtivita','indagare','inganno','intimidire','intrattenere','intuizione','medicina','natura','percezione','persuasione','rapidita_mano','religione','sopravvivenza','storia','addestrare_animali'],numAbilita:3,
   armaturaMax:'leggera',scudo:false,armi:['semplici','stocco','spada_corta'],incantatore:'pieno',
   privilegi:[
-   {lv:1,nome:'Ispirazione Bardica & Incantesimi',desc:'Azione Bonus: assegni un dado d6 (scala a d8/d10) a un alleato per prove, attacchi o TS.'},
+   {lv:1,nome:'Ispirazione Bardica & Incantesimi',desc:'Azione Bonus: dai a un alleato un dado da 6 (poi da 8 e da 10) da aggiungere a una prova, a un attacco o a un tiro per resistere.'},
    {lv:2,nome:'Tuttofare & Maestria',desc:'Aggiungi metà PB alle abilità in cui non sei competente.'},
    {lv:3,nome:'Collegio della Sapienza',desc:'Parole Taglienti: usi Ispirazione come Reazione per ridurre un tiro nemico.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
@@ -255,8 +255,8 @@ const CLASSI={
   abilitaScelta:['arcano','addestrare_animali','intuizione','medicina','natura','percezione','religione','sopravvivenza'],numAbilita:2,
   armaturaMax:'media',scudo:true,armi:['semplici'],incantatore:'pieno',
   privilegi:[
-   {lv:1,nome:'Incantesimi Druidici',desc:'Lanci incantesimi della natura e delle radici del Baratro (SAG).'},
-   {lv:2,nome:'Forma Selvatica',desc:'Azione Bonus: ti trasformi in bestia sotterranea con PF temporanei.'},
+   {lv:1,nome:'Incantesimi Druidici',desc:'Lanci incantesimi della natura e delle radici del Baratro (con la Saggezza).'},
+   {lv:2,nome:'Forma Selvatica',desc:'Azione Bonus: ti trasformi in una bestia sotterranea con Vita temporanea.'},
    {lv:3,nome:'Circolo della Terra',desc:'Recuperi slot incantesimo a Riposo Breve e incantesimi extra di bioma.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Incantesimi Lv 3 & Risveglio Selvatico',desc:'Puoi convertire usi di Forma Selvatica in slot o cure.'},
@@ -270,12 +270,12 @@ const CLASSI={
   abilitaScelta:['acrobazia','atletica','furtivita','intuizione','religione','storia'],numAbilita:2,
   armaturaMax:'nessuna',scudo:false,armi:['semplici','spada_corta'],incantatore:null,
   privilegi:[
-   {lv:1,nome:'Arti Marziali & Difesa Senza Armatura',desc:'Colpi senz’armi usano DES (1d6) + 1 colpo extra come Azione Bonus; CA = 10+DES+SAG.'},
+   {lv:1,nome:'Arti Marziali & Difesa Senza Armatura',desc:'I colpi a mani nude usano la Destrezza (1 dado da 6) e puoi farne uno in più come Azione Bonus; senza armatura la tua Classe Armatura è 10 + bonus di Destrezza + bonus di Saggezza.'},
    {lv:2,nome:'Disciplina (Focus) & Movimento Senza Armatura',desc:'Punti Focus = livello per Raffica di Colpi, Disimpegno o Schivata come Azione Bonus; +3 m.'},
    {lv:3,nome:'Deviare Proiettili & Via della Mano Aperta',desc:'Reazione: riduci i danni subiti; i colpi possono gettare prono o spingere.'},
    {lv:4,nome:'Aumento Caratteristica & Caduta Lenta',desc:'Riduci danni da caduta di 5 × livello.'},
-   {lv:5,nome:'Attacco Extra & Colpo Stordente',desc:'2 attacchi; spendi 1 Focus per tentare di Stordire il bersaglio (TS COS).'},
-   {lv:7,nome:'Elusione & Mente Lucida',desc:'Dimezzi/annulli danni ad area su TS DES; termini Affascinato/Spaventato.'},
+   {lv:5,nome:'Attacco Extra & Colpo Stordente',desc:'2 attacchi; spendi 1 Focus per provare a stordire il bersaglio (deve resistere con la Costituzione).'},
+   {lv:7,nome:'Elusione & Mente Lucida',desc:'Se resisti con la Destrezza ai danni ad area li eviti o li dimezzi; puoi liberarti da Affascinato e Spaventato.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:10,nome:'Corpo Puro',desc:'Immunità a malattie e veleni.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
@@ -312,13 +312,13 @@ const CONDIZIONI={
  afferrato:{id:'afferrato',nome:'Afferrato',desc:'Velocità ridotta a 0.'},
  incapacitato:{id:'incapacitato',nome:'Incapacitato',desc:'Nessuna Azione, Azione Bonus o Reazione; perde la Concentrazione.'},
  invisibile:{id:'invisibile',nome:'Invisibile',desc:'Attacchi propri con Vantaggio; attacchi subiti con Svantaggio.'},
- paralizzato:{id:'paralizzato',nome:'Paralizzato',desc:'Incapacitato, Velocità 0, fallisce TS FOR/DES; colpi da <=1,5 m sono Critici automatici.'},
+ paralizzato:{id:'paralizzato',nome:'Paralizzato',desc:'Incapacitato, Velocità 0, fallisce sempre i tiri di Forza e Destrezza per resistere; ogni colpo da vicino (entro 1,5 m) è un critico.'},
  pietrificato:{id:'pietrificato',nome:'Pietrificato',desc:'Come Paralizzato più Resistenza a tutti i danni e immunità a veleni/malattie.'},
  avvelenato:{id:'avvelenato',nome:'Avvelenato',desc:'Svantaggio a tiri per colpire e prove di caratteristica.'},
  prono:{id:'prono',nome:'Prono',desc:'Striscia a costo doppio; attacchi propri con Svantaggio; colpi da <=1,5 m con Vantaggio, a distanza con Svantaggio.'},
- trattenuto:{id:'trattenuto',nome:'Trattenuto',desc:'Velocità 0; attacchi propri e TS DES con Svantaggio; attacchi subiti con Vantaggio.'},
- stordito:{id:'stordito',nome:'Stordito',desc:'Incapacitato, Velocità 0, fallisce TS FOR/DES; attacchi subiti con Vantaggio.'},
- privo_di_sensi:{id:'privo_di_sensi',nome:'Privo di sensi',desc:'Incapacitato, Prono, lascia cadere oggetti, fallisce TS FOR/DES; colpi da <=1,5 m sono Critici automatici.'}
+ trattenuto:{id:'trattenuto',nome:'Trattenuto',desc:'Velocità 0; i suoi attacchi e i tiri di Destrezza per resistere hanno Svantaggio; chi lo attacca ha Vantaggio.'},
+ stordito:{id:'stordito',nome:'Stordito',desc:'Incapacitato, Velocità 0, fallisce sempre i tiri di Forza e Destrezza per resistere; chi lo attacca ha Vantaggio.'},
+ privo_di_sensi:{id:'privo_di_sensi',nome:'Privo di sensi',desc:'Incapacitato e Prono, lascia cadere ciò che tiene, fallisce sempre i tiri di Forza e Destrezza per resistere; ogni colpo da vicino (entro 1,5 m) è un critico.'}
 };
 
 const ARMI={
@@ -356,54 +356,54 @@ const ARMATURE={
 const INCANTESIMI={
  // Livello 0 — Trucchetti
  luce:{id:'luce',nome:'Luce',livello:0,scuola:'Invocazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','mago','stregone','bardo'],tipo:'utilita',desc:'Illumina 6 m di luce chiara (non penetra il Buio d’Eco).'},
- dardo_fuoco:{id:'dardo_fuoco',nome:'Dardo di Fuoco',livello:0,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[1,10],dannoTipo:'fuoco',scalaCantrip:true,desc:'Attacco a distanza magico: 1d10 danni da fuoco.'},
- deflagrazione_occulta:{id:'deflagrazione_occulta',nome:'Deflagrazione Occulta',livello:0,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['warlock'],tipo:'attacco',danno:[1,10],dannoTipo:'forza',scalaRaggi:true,desc:'Raggio di forza: 1d10 danni (più raggi ai livelli 5 e 11).'},
- fiamma_sacra:{id:'fiamma_sacra',nome:'Fiamma Sacra',livello:0,scuola:'Invocazione',tempo:'azione',gittata:12,concentrazione:false,classi:['chierico'],tipo:'ts',ts:'DES',danno:[1,8],dannoTipo:'radioso',scalaCantrip:true,desc:'TS DES o 1d8 danni radiosi (ignora copertura).'},
+ dardo_fuoco:{id:'dardo_fuoco',nome:'Dardo di Fuoco',livello:0,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[1,10],dannoTipo:'fuoco',scalaCantrip:true,desc:'Attacco magico a distanza: 1 dado da 10 di danni da fuoco.'},
+ deflagrazione_occulta:{id:'deflagrazione_occulta',nome:'Deflagrazione Occulta',livello:0,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['warlock'],tipo:'attacco',danno:[1,10],dannoTipo:'forza',scalaRaggi:true,desc:'Raggio di forza: 1 dado da 10 di danni (più raggi ai livelli 5 e 11).'},
+ fiamma_sacra:{id:'fiamma_sacra',nome:'Fiamma Sacra',livello:0,scuola:'Invocazione',tempo:'azione',gittata:12,concentrazione:false,classi:['chierico'],tipo:'ts',ts:'DES',danno:[1,8],dannoTipo:'radioso',scalaCantrip:true,desc:'Il bersaglio resiste con la Destrezza o subisce 1 dado da 8 di danni radiosi (ripararsi non serve).'},
  mano_magica:{id:'mano_magica',nome:'Mano Magica',livello:0,scuola:'Evocazione',tempo:'azione',gittata:6,concentrazione:false,classi:['mago','stregone','warlock','bardo'],tipo:'utilita',desc:'Mano spettrale per manipolare oggetti o aprire porte a distanza.'},
- raggio_gelo:{id:'raggio_gelo',nome:'Raggio di Gelo',livello:0,scuola:'Invocazione',tempo:'azione',gittata:12,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[1,8],dannoTipo:'freddo',scalaCantrip:true,desc:'1d8 danni da freddo e -3 m velocità al bersaglio.'},
- beffa_crudele:{id:'beffa_crudele',nome:'Beffa Crudele',livello:0,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:false,classi:['bardo'],tipo:'ts',ts:'SAG',danno:[1,6],dannoTipo:'psichico',scalaCantrip:true,desc:'TS SAG o 1d6 danni psichici e Svantaggio al prossimo attacco.'},
- tocco_gelido:{id:'tocco_gelido',nome:'Tocco Gelido',livello:0,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'attacco',danno:[1,10],dannoTipo:'necrotico',scalaCantrip:true,desc:'1d10 danni necrotici; impedisce cure fino al prossimo turno.'},
- guida:{id:'guida',nome:'Guida',livello:0,scuola:'Divinazione',tempo:'azione',gittata:1,concentrazione:true,classi:['chierico','druido'],tipo:'buff',desc:'+1d4 a una prova di abilità di un alleato.'},
- stabilizzare:{id:'stabilizzare',nome:'Stabilizzare',livello:0,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','druido'],tipo:'cura',desc:'Stabilizza una creatura a 0 PF senza tiri.'},
+ raggio_gelo:{id:'raggio_gelo',nome:'Raggio di Gelo',livello:0,scuola:'Invocazione',tempo:'azione',gittata:12,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[1,8],dannoTipo:'freddo',scalaCantrip:true,desc:'1 dado da 8 di danni da freddo e il bersaglio si muove 3 m in meno.'},
+ beffa_crudele:{id:'beffa_crudele',nome:'Beffa Crudele',livello:0,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:false,classi:['bardo'],tipo:'ts',ts:'SAG',danno:[1,6],dannoTipo:'psichico',scalaCantrip:true,desc:'Il bersaglio resiste con la Saggezza o subisce 1 dado da 6 di danni psichici e Svantaggio al suo prossimo attacco.'},
+ tocco_gelido:{id:'tocco_gelido',nome:'Tocco Gelido',livello:0,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'attacco',danno:[1,10],dannoTipo:'necrotico',scalaCantrip:true,desc:'1 dado da 10 di danni necrotici; il bersaglio non può essere curato fino al tuo prossimo turno.'},
+ guida:{id:'guida',nome:'Guida',livello:0,scuola:'Divinazione',tempo:'azione',gittata:1,concentrazione:true,classi:['chierico','druido'],tipo:'buff',desc:'Un alleato aggiunge 1 dado da 4 a una prova di abilità.'},
+ stabilizzare:{id:'stabilizzare',nome:'Stabilizzare',livello:0,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','druido'],tipo:'cura',desc:'Stabilizza una creatura a 0 di Vita, senza tiri.'},
 
  // Livello 1
- cura_ferite:{id:'cura_ferite',nome:'Cura Ferite',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','paladino','ranger','bardo','druido'],tipo:'cura',cura:[2,8],aggMod:true,desc:'Cura 2d8 + mod incantatore PF a un alleato adiacente.'},
- parola_guaritrice:{id:'parola_guaritrice',nome:'Parola Guaritrice',livello:1,scuola:'Abiurazione',tempo:'bonus',gittata:12,concentrazione:false,classi:['chierico','bardo','druido'],tipo:'cura',cura:[2,4],aggMod:true,desc:'Azione Bonus: cura 2d4 + mod incantatore PF a distanza.'},
- benedizione:{id:'benedizione',nome:'Benedizione',livello:1,scuola:'Ammaliamento',tempo:'azione',gittata:6,concentrazione:true,classi:['chierico','paladino'],tipo:'buff',desc:'Fino a 3 alleati aggiungono +1d4 a tiri per colpire e TS.'},
- scudo:{id:'scudo',nome:'Scudo',livello:1,scuola:'Abiurazione',tempo:'reazione',gittata:0,concentrazione:false,classi:['mago','stregone'],tipo:'reazione',bonusCa:5,desc:'Reazione: +5 CA fino al tuo prossimo turno.'},
- dardo_incantato:{id:'dardo_incantato',nome:'Dardo Incantato',livello:1,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'automatico',danno:[3,4],bonus:3,dannoTipo:'forza',desc:'3 dardi che colpiscono automaticamente (1d4+1 ciascuno).'},
- sonno:{id:'sonno',nome:'Sonno',livello:1,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:true,classi:['mago','stregone','bardo'],tipo:'ts',ts:'SAG',condizione:'privo_di_sensi',desc:'Addormenta creature in un’area (TS SAG nega).'},
- mani_brucianti:{id:'mani_brucianti',nome:'Mani Brucianti',livello:1,scuola:'Invocazione',tempo:'azione',gittata:3,concentrazione:false,classi:['mago','stregone'],tipo:'ts',ts:'DES',danno:[3,6],dannoTipo:'fuoco',area:'cono',desc:'Cono di fuoco: 3d6 danni (TS DES dimezza).'},
- onda_tonante:{id:'onda_tonante',nome:'Onda Tonante',livello:1,scuola:'Invocazione',tempo:'azione',gittata:3,concentrazione:false,classi:['mago','stregone','bardo','druido'],tipo:'ts',ts:'COS',danno:[2,8],dannoTipo:'tuono',area:'cubo',desc:'2d8 danni da tuono e spinge via di 3 m (TS COS dimezza).'},
- sortilegio:{id:'sortilegio',nome:'Sortilegio',livello:1,scuola:'Ammaliamento',tempo:'bonus',gittata:18,concentrazione:true,classi:['warlock'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: +1d6 danni necrotici ai tuoi colpi sul bersaglio.'},
- marchio_cacciatore:{id:'marchio_cacciatore',nome:'Marchio del Cacciatore',livello:1,scuola:'Divinazione',tempo:'bonus',gittata:18,concentrazione:true,classi:['ranger'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: +1d6 danni dai tuoi attacchi d’arma sul bersaglio.'},
- armatura_agathys:{id:'armatura_agathys',nome:'Armatura di Agathys',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:0,concentrazione:false,classi:['warlock'],tipo:'buff',pfTemp:5,dannoRiflesso:5,desc:'5 PF temporanei; chi ti colpisce in mischia subisce 5 danni da freddo.'},
+ cura_ferite:{id:'cura_ferite',nome:'Cura Ferite',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','paladino','ranger','bardo','druido'],tipo:'cura',cura:[2,8],aggMod:true,desc:'Un alleato accanto a te recupera 2 dadi da 8 + il tuo bonus da incantatore in Vita.'},
+ parola_guaritrice:{id:'parola_guaritrice',nome:'Parola Guaritrice',livello:1,scuola:'Abiurazione',tempo:'bonus',gittata:12,concentrazione:false,classi:['chierico','bardo','druido'],tipo:'cura',cura:[2,4],aggMod:true,desc:'Azione Bonus: un alleato a distanza recupera 2 dadi da 4 + il tuo bonus da incantatore in Vita.'},
+ benedizione:{id:'benedizione',nome:'Benedizione',livello:1,scuola:'Ammaliamento',tempo:'azione',gittata:6,concentrazione:true,classi:['chierico','paladino'],tipo:'buff',desc:'Fino a 3 alleati aggiungono 1 dado da 4 ai tiri per colpire e ai tiri per resistere.'},
+ scudo:{id:'scudo',nome:'Scudo',livello:1,scuola:'Abiurazione',tempo:'reazione',gittata:0,concentrazione:false,classi:['mago','stregone'],tipo:'reazione',bonusCa:5,desc:'Reazione: +5 alla tua Classe Armatura fino al tuo prossimo turno.'},
+ dardo_incantato:{id:'dardo_incantato',nome:'Dardo Incantato',livello:1,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'automatico',danno:[3,4],bonus:3,dannoTipo:'forza',desc:'3 dardi che colpiscono sempre (1 dado da 4 + 1 ciascuno).'},
+ sonno:{id:'sonno',nome:'Sonno',livello:1,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:true,classi:['mago','stregone','bardo'],tipo:'ts',ts:'SAG',condizione:'privo_di_sensi',desc:'Addormenta le creature in un’area (chi resiste con la Saggezza resta sveglio).'},
+ mani_brucianti:{id:'mani_brucianti',nome:'Mani Brucianti',livello:1,scuola:'Invocazione',tempo:'azione',gittata:3,concentrazione:false,classi:['mago','stregone'],tipo:'ts',ts:'DES',danno:[3,6],dannoTipo:'fuoco',area:'cono',desc:'Cono di fuoco: 3 dadi da 6 di danni (metà a chi resiste con la Destrezza).'},
+ onda_tonante:{id:'onda_tonante',nome:'Onda Tonante',livello:1,scuola:'Invocazione',tempo:'azione',gittata:3,concentrazione:false,classi:['mago','stregone','bardo','druido'],tipo:'ts',ts:'COS',danno:[2,8],dannoTipo:'tuono',area:'cubo',desc:'2 dadi da 8 di danni da tuono e spinge via di 3 m (metà danni a chi resiste con la Costituzione).'},
+ sortilegio:{id:'sortilegio',nome:'Sortilegio',livello:1,scuola:'Ammaliamento',tempo:'bonus',gittata:18,concentrazione:true,classi:['warlock'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: i tuoi colpi sul bersaglio fanno +1 dado da 6 di danni necrotici.'},
+ marchio_cacciatore:{id:'marchio_cacciatore',nome:'Marchio del Cacciatore',livello:1,scuola:'Divinazione',tempo:'bonus',gittata:18,concentrazione:true,classi:['ranger'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: i tuoi attacchi d’arma sul bersaglio fanno +1 dado da 6 di danni.'},
+ armatura_agathys:{id:'armatura_agathys',nome:'Armatura di Agathys',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:0,concentrazione:false,classi:['warlock'],tipo:'buff',pfTemp:5,dannoRiflesso:5,desc:'5 di Vita temporanea; chi ti colpisce in mischia subisce 5 danni da freddo.'},
  individuazione_magico:{id:'individuazione_magico',nome:'Individuazione del Magico',livello:1,scuola:'Divinazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone','chierico','paladino','ranger','bardo','druido'],tipo:'utilita',desc:'Rivela aure magiche e fonti di Eco nascoste entro 9 m.'},
 
  // Livello 2
  passo_velato:{id:'passo_velato',nome:'Passo Velato',livello:2,scuola:'Evocazione',tempo:'bonus',gittata:6,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'utilita',desc:'Azione Bonus: teletrasporto fino a 6 quadretti in uno spazio visibile.'},
  ristorare_inferiore:{id:'ristorare_inferiore',nome:'Ristorare Inferiore',livello:2,scuola:'Abiurazione',tempo:'bonus',gittata:1,concentrazione:false,classi:['chierico','paladino','ranger','bardo','druido'],tipo:'cura',rimuoveCond:['accecato','assordato','paralizzato','avvelenato'],desc:'Termina accecato, assordato, paralizzato o avvelenato.'},
- blocca_persone:{id:'blocca_persone',nome:'Blocca Persone',livello:2,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:true,classi:['mago','stregone','warlock','chierico','bardo','druido'],tipo:'ts',ts:'SAG',condizione:'paralizzato',desc:'Paralizza un umanoide (TS SAG ogni turno).'},
- raggio_rovente:{id:'raggio_rovente',nome:'Raggio Rovente',livello:2,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[2,6],raggi:3,dannoTipo:'fuoco',desc:'3 raggi di fuoco; ogni raggio colpisce per 2d6 danni.'},
+ blocca_persone:{id:'blocca_persone',nome:'Blocca Persone',livello:2,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:true,classi:['mago','stregone','warlock','chierico','bardo','druido'],tipo:'ts',ts:'SAG',condizione:'paralizzato',desc:'Paralizza un umanoide; ogni turno può resistere con la Saggezza per liberarsi.'},
+ raggio_rovente:{id:'raggio_rovente',nome:'Raggio Rovente',livello:2,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[2,6],raggi:3,dannoTipo:'fuoco',desc:'3 raggi di fuoco; ogni raggio che colpisce fa 2 dadi da 6 di danni.'},
  invisibilita:{id:'invisibilita',nome:'Invisibilità',livello:2,scuola:'Illusione',tempo:'azione',gittata:1,concentrazione:true,classi:['mago','stregone','warlock','bardo'],tipo:'buff',condizione:'invisibile',desc:'Il bersaglio diventa Invisibile finché non attacca o lancia incantesimi.'},
- arma_spirituale:{id:'arma_spirituale',nome:'Arma Spirituale',livello:2,scuola:'Invocazione',tempo:'bonus',gittata:12,concentrazione:true,classi:['chierico'],tipo:'attacco',danno:[1,8],aggMod:true,dannoTipo:'forza',desc:'Evoca un’arma spettrale che attacca come Azione Bonus (1d8 + SAG).'},
+ arma_spirituale:{id:'arma_spirituale',nome:'Arma Spirituale',livello:2,scuola:'Invocazione',tempo:'bonus',gittata:12,concentrazione:true,classi:['chierico'],tipo:'attacco',danno:[1,8],aggMod:true,dannoTipo:'forza',desc:'Evoca un’arma spettrale che attacca come Azione Bonus (1 dado da 8 + bonus di Saggezza).'},
  silenzio:{id:'silenzio',nome:'Silenzio',livello:2,scuola:'Illusione',tempo:'azione',gittata:24,concentrazione:true,classi:['chierico','ranger','bardo'],tipo:'controllo',desc:'Sfera di silenzio assoluto (blocca incantesimi verbali e suoni).'},
  calmare_emozioni:{id:'calmare_emozioni',nome:'Calmare Emozioni',livello:2,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:true,classi:['chierico','bardo'],tipo:'cura',sospendeFollia:true,desc:'Sospende Follia Breve/Lunga, Affascinato e Spaventato sugli alleati nell’area.'},
 
  // Livello 3
- palla_fuoco:{id:'palla_fuoco',nome:'Palla di Fuoco',livello:3,scuola:'Invocazione',tempo:'azione',gittata:30,concentrazione:false,classi:['mago','stregone'],tipo:'ts',ts:'DES',danno:[8,6],dannoTipo:'fuoco',area:'sfera',desc:'Esplosione in raggio 6 m: 8d6 danni da fuoco (TS DES dimezza).'},
+ palla_fuoco:{id:'palla_fuoco',nome:'Palla di Fuoco',livello:3,scuola:'Invocazione',tempo:'azione',gittata:30,concentrazione:false,classi:['mago','stregone'],tipo:'ts',ts:'DES',danno:[8,6],dannoTipo:'fuoco',area:'sfera',desc:'Esplosione in un raggio di 6 m: 8 dadi da 6 di danni da fuoco (metà a chi resiste con la Destrezza).'},
  controincantesimo:{id:'controincantesimo',nome:'Controincantesimo',livello:3,scuola:'Abiurazione',tempo:'reazione',gittata:12,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'reazione',desc:'Reazione: interrompe un incantesimo nemico in corso.'},
- rinascita:{id:'rinascita',nome:'Rinascita',livello:3,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','paladino','druido','ranger'],tipo:'cura',desc:'Riporta in vita a 1 PF un alleato morto da meno di 1 minuto.'},
- spiriti_guardiani:{id:'spiriti_guardiani',nome:'Spiriti Guardiani',livello:3,scuola:'Evocazione',tempo:'azione',gittata:3,concentrazione:true,classi:['chierico'],tipo:'ts',ts:'SAG',danno:[3,8],dannoTipo:'radioso',area:'aura',desc:'Aura entro 3 m: 3d8 danni radiosi o necrotici e velocità dimezzata.'},
+ rinascita:{id:'rinascita',nome:'Rinascita',livello:3,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','paladino','druido','ranger'],tipo:'cura',desc:'Riporta in vita, con 1 di Vita, un alleato morto da meno di 1 minuto.'},
+ spiriti_guardiani:{id:'spiriti_guardiani',nome:'Spiriti Guardiani',livello:3,scuola:'Evocazione',tempo:'azione',gittata:3,concentrazione:true,classi:['chierico'],tipo:'ts',ts:'SAG',danno:[3,8],dannoTipo:'radioso',area:'aura',desc:'Aura entro 3 m: 3 dadi da 8 di danni radiosi o necrotici e velocità dimezzata.'},
  dissolvi_magie:{id:'dissolvi_magie',nome:'Dissolvi Magie',livello:3,scuola:'Abiurazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone','warlock','chierico','paladino','bardo','druido'],tipo:'utilita',desc:'Termina effetti magici e maledizioni sul bersaglio.'},
- velocita:{id:'velocita',nome:'Velocità',livello:3,scuola:'Trasmutazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone'],tipo:'buff',desc:'Velocità raddoppiata, +2 CA, Vantaggio TS DES e 1 azione extra.'},
+ velocita:{id:'velocita',nome:'Velocità',livello:3,scuola:'Trasmutazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone'],tipo:'buff',desc:'Velocità raddoppiata, +2 alla Classe Armatura, Vantaggio ai tiri di Destrezza per resistere e 1 azione in più.'},
 
  // Livelli 4-6
  porta_dimensionale:{id:'porta_dimensionale',nome:'Porta Dimensionale',livello:4,scuola:'Evocazione',tempo:'azione',gittata:100,concentrazione:false,classi:['mago','stregone','warlock','bardo'],tipo:'utilita',desc:'Teletrasporta te e un alleato adiacente in un punto noto o visibile.'},
- muro_fuoco:{id:'muro_fuoco',nome:'Muro di Fuoco',livello:4,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:true,classi:['mago','stregone','druido'],tipo:'ts',ts:'DES',danno:[5,8],dannoTipo:'fuoco',area:'muro',desc:'Barriera ardente: 5d8 danni da fuoco a chi attraversa o sosta vicino.'},
+ muro_fuoco:{id:'muro_fuoco',nome:'Muro di Fuoco',livello:4,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:true,classi:['mago','stregone','druido'],tipo:'ts',ts:'DES',danno:[5,8],dannoTipo:'fuoco',area:'muro',desc:'Barriera ardente: 5 dadi da 8 di danni da fuoco a chi la attraversa o ci resta vicino.'},
  ristorare_superiore:{id:'ristorare_superiore',nome:'Ristorare Superiore',livello:5,scuola:'Abiurazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','bardo','druido'],tipo:'cura',curaFollia:true,desc:'Cura Follia Lunga/Indefinita, riduce 1 Sfinimento e termina maledizioni.'},
- cura_ferite_massa:{id:'cura_ferite_massa',nome:'Cura Ferite di Massa',livello:5,scuola:'Abiurazione',tempo:'azione',gittata:12,concentrazione:false,classi:['chierico','bardo','druido'],tipo:'cura',cura:[5,8],aggMod:true,tutti:true,desc:'Cura fino a 6 alleati di 5d8 + mod incantatore PF.'},
- disintegrazione:{id:'disintegrazione',nome:'Disintegrazione',livello:6,scuola:'Trasmutazione',tempo:'azione',gittata:12,concentrazione:false,classi:['mago','stregone'],tipo:'ts',ts:'DES',danno:[10,6],bonus:40,dannoTipo:'forza',desc:'TS DES o 10d6+40 danni da forza; riduce a polvere a 0 PF.'}
+ cura_ferite_massa:{id:'cura_ferite_massa',nome:'Cura Ferite di Massa',livello:5,scuola:'Abiurazione',tempo:'azione',gittata:12,concentrazione:false,classi:['chierico','bardo','druido'],tipo:'cura',cura:[5,8],aggMod:true,tutti:true,desc:'Fino a 6 alleati recuperano 5 dadi da 8 + il tuo bonus da incantatore in Vita.'},
+ disintegrazione:{id:'disintegrazione',nome:'Disintegrazione',livello:6,scuola:'Trasmutazione',tempo:'azione',gittata:12,concentrazione:false,classi:['mago','stregone'],tipo:'ts',ts:'DES',danno:[10,6],bonus:40,dannoTipo:'forza',desc:'Il bersaglio resiste con la Destrezza o subisce 10 dadi da 6 + 40 danni da forza; se la sua Vita arriva a 0 diventa polvere.'}
 };
 
 const ARCHETIPI=[
@@ -460,11 +460,11 @@ const ECO_FOLLIA_BREVE=[
 
 const ECO_FOLLIA_LUNGA=[
  {tiro:1,id:'voce_altrui',nome:'Voce Altrui',desc:'Svantaggio alle prove di Carisma finché non riposi ad Aldrenn.'},
- {tiro:2,id:'fame_lumite',nome:'Fame di Lumite',desc:'Se vedi lumite non raccolta, devi superare TS SAG CD 13 per ignorarla.'},
+ {tiro:2,id:'fame_lumite',nome:'Fame di Lumite',desc:'Se vedi lumite non raccolta, per ignorarla devi fare almeno 13 con un tiro di Saggezza.'},
  {tiro:3,id:'insonnia',nome:'Insonnia',desc:'Il prossimo Riposo Breve non riduce Eco.'},
- {tiro:4,id:'ombra_storta',nome:'Ombra Storta',desc:'Vedi un alleato come nemico al primo round del prossimo scontro (TS SAG CD 12).'},
- {tiro:5,id:'pelle_cristallo',nome:'Pelle di Cristallo',desc:'+1 CA, ma subisci 1d4 danni necrotici se ricevi un critico.'},
- {tiro:6,id:'eco_persistente',nome:'Eco Persistente',desc:'Ogni volta che tiri 1 naturale su un d20, prendi +1 Eco.'}
+ {tiro:4,id:'ombra_storta',nome:'Ombra Storta',desc:'Al primo giro del prossimo scontro vedi un alleato come un nemico (tiro di Saggezza: con almeno 12 lo eviti).'},
+ {tiro:5,id:'pelle_cristallo',nome:'Pelle di Cristallo',desc:'+1 alla Classe Armatura, ma se subisci un critico prendi 1 dado da 4 di danni necrotici.'},
+ {tiro:6,id:'eco_persistente',nome:'Eco Persistente',desc:'Ogni volta che il dado da 20 fa 1, prendi +1 Eco.'}
 ];
 
 /* Background v2 (nomi dal file «Nomi scelti v2»). posizione = dove sta nella storia (Tono e storia). */

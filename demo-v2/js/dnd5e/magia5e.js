@@ -15,6 +15,9 @@
   const PIENO = [[2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
     [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1],
     [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]];
+  // nomi per esteso nei testi della cronaca (solo testo)
+  const CON_CAR = { FOR: 'la Forza', DES: 'la Destrezza', COS: 'la Costituzione', INT: "l'Intelligenza", SAG: 'la Saggezza', CAR: 'il Carisma' };
+  const nDanni = (q) => `${q} ${q === 1 ? 'danno' : 'danni'}`;
   const lvlSlotPatto = (l) => (l >= 9 ? 5 : Math.ceil(l / 2));
   const nSlotPatto = (l) => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 2 ? 2 : 1);
 
@@ -188,7 +191,7 @@
     if (sp.livello > 0) c.slot[liv] -= 1;
     if (sp.concentrazione) rompiConcentrazione(s, c);
     emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id,
-      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` (slot di ${liv}°)` : ''}.` });
+      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` (usa una carica magica di livello ${liv})` : ''}.` });
 
     if (sp.tipo === 'attacco') {
       const raggi = sp.scalaRaggi ? scalaCantrip(c) : (sp.raggi || 1);
@@ -200,7 +203,7 @@
     } else if (sp.tipo === 'automatico') {
       const [n, d, b] = dadiDanno(c, sp);
       const q = R5.tiraDadi([n, d, b], { rng }).tot;
-      infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza tiro: ${q} danni`);
+      infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza bisogno di tiri: ${nDanni(q)}`);
     } else if (sp.tipo === 'ts') {
       const bersagli = mod === 'nemico' ? [principale] : creatureInArea(s, c, sp, mod === 'nessuno' ? c : cella)
         .filter((o) => o.stato === 'attivo' && (sp.id === 'fiamma_sacra' || !coperto(s, c, o) || o.id === c.id));
@@ -212,10 +215,10 @@
         emetti(s, eventi, { tipo: 'salvezza', id: t.id, ok: r.ok, tot: r.tot, cd,
           tiro: { dado: 'd20', valore: r.tiro, dadi: r.dadi || [r.tiro], mod: r.tot - r.tiro, totale: r.tot, contro: cd, vantaggio: null,
             esito: r.tiro === 20 ? 'critico' : r.ok ? 'successo' : r.tiro === 1 ? 'fallimento critico' : 'fallimento' },
-          testo: `${t.nome}: TS ${sp.ts} ${r.tot} contro CD ${cd}, ${r.ok ? 'resiste' : 'fallisce'}.` });
+          testo: `${t.nome} tira per resistere con ${CON_CAR[sp.ts] || sp.ts}: ${r.tot} contro una Difficoltà di ${cd}. ${r.ok ? 'Resiste.' : 'Non ce la fa.'}` });
         if (sp.danno) {
           const q = r.ok ? (sp.livello === 0 ? 0 : Math.floor(tiro / 2)) : tiro;
-          if (q > 0) infliggi(s, c, t, q, sp.dannoTipo, eventi, rng, `${sp.nome} ferisce ${t.nome}: ${q} danni`);
+          if (q > 0) infliggi(s, c, t, q, sp.dannoTipo, eventi, rng, `${sp.nome} ferisce ${t.nome}: ${nDanni(q)}`);
         }
         if (sp.condizione && !r.ok && t.stato === 'attivo') {
           CO.aggiungi(t, sp.condizione, { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione), rs: { stat: sp.ts, cd } } });
@@ -237,7 +240,7 @@
             t.morte = { successi: 0, fallimenti: 0 };
             CO.aggiungi(t, 'prono');
           }
-          emetti(s, eventi, { tipo: 'cura', id: t.id, cura: q, testo: `${t.nome} recupera ${q} PF${eraGiu ? ' e si rialza a fatica' : ''}.` });
+          emetti(s, eventi, { tipo: 'cura', id: t.id, cura: q, testo: `${t.nome} recupera ${q} di Vita${eraGiu ? ' e si rialza a fatica' : ''}.` });
         }
         if (sp.id === 'stabilizzare' && t.hp === 0 && t.stato === 'privo_di_sensi') {
           t.stato = 'stabilizzato';
@@ -254,7 +257,7 @@
       const t = principale || c;
       if (sp.pfTemp) {
         t.hpTemp = Math.max(t.hpTemp || 0, sp.pfTemp);
-        emetti(s, eventi, { tipo: 'buff', id: t.id, testo: `${t.nome} guadagna ${sp.pfTemp} PF temporanei.` });
+        emetti(s, eventi, { tipo: 'buff', id: t.id, testo: `${t.nome} guadagna ${sp.pfTemp} di Vita temporanea, che si consuma per prima.` });
       }
       if (sp.condizione) {
         CO.aggiungi(t, sp.condizione, { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione) } });
