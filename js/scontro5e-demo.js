@@ -166,7 +166,7 @@
   function probabilita(att, bers, attacco, creature, mappa) {
     const f = DN.fontiVantaggio(att, bers, attacco, { creature });
     const cop = mappa ? G.copertura(mappa, creature, att, bers) : { livello: 0, bonusCa: 0 };
-    if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} CA)`);
+    if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} alla Classe Armatura)`);
     const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) - attacco.bonus;
     const p = Math.min(0.95, Math.max(0.05, (21 - serve) / 20));
     let out = p;
@@ -249,7 +249,7 @@
     }
     const a = MG.anteprima(s, c, id, cella);
     const nomi = a.bersagli.map((o) => o.nome).join(', ') || 'nessuno';
-    const det = [a.attacco != null ? `attacco +${a.attacco}` : '', a.cd != null ? `CD ${a.cd}` : '', a.dannoMedio != null ? `~${a.dannoMedio} danni` : ''].filter(Boolean).join(', ');
+    const det = [a.attacco != null ? `per colpire +${a.attacco}` : '', a.cd != null ? `Difficoltà ${a.cd}` : '', a.dannoMedio != null ? `circa ${a.dannoMedio} danni` : ''].filter(Boolean).join(', ');
     demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: chi && chi.id };
     return fine(`${sp.nome}: colpisce ${nomi}${det ? ` (${det})` : ''}. Tocca di nuovo per lanciare.`);
   }
@@ -304,7 +304,7 @@
       if (modo.mossa.tipo !== 'aiuto') {
         const cd = CB.cdManovra(c);
         const usaFor = R5.mod(bers.stats.FOR || 10) >= R5.mod(bers.stats.DES || 10);
-        det = ` CD ${cd}: ${bers.nome} resiste con ${usaFor ? 'Forza' : 'Destrezza'}.`;
+        det = ` ${bers.nome} prova a resistere con la ${usaFor ? 'Forza' : 'Destrezza'}: deve fare almeno ${cd} (la Difficoltà).`;
       }
       demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: bers.id };
       return fine(`${modo.nome} ${bers.nome}.${det} Tocca di nuovo per farlo.`);
@@ -351,7 +351,7 @@
     const percorso = G.percorso(raggiunte, cella);
     const opportunita = opportunitaLungo(demo, c, percorso);
     demo.selezione = { x: cella.x, y: cella.y, tipo: 'muovi', anteprima: { percorso, costo: raggiunte.get(k).costo, opportunita } };
-    return fine(`${raggiunte.get(k).costo} quadretti${opportunita.length ? `. Attenzione: ti attaccheranno ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
+    return fine(`${raggiunte.get(k).costo} ${raggiunte.get(k).costo === 1 ? 'casella' : 'caselle'}${opportunita.length ? `. Attenzione: uscendo dalla loro portata ti colpiranno al volo ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
   }
 
   function bottone(demo, tipo, opts = {}) {

@@ -175,7 +175,7 @@ test('Afferra: il pulsante sceglie la modalità, il primo tocco mostra la CD, il
   DEMO.bottone(demo, 'afferra');
   assert.equal(DEMO.vista(demo).modo, 'afferra');
   let r = DEMO.tocca(demo, { x: m.x, y: m.y }, { rng: mulberry(3) });
-  assert.match(r.messaggio, /CD \d+/);
+  assert.match(r.messaggio, /almeno \d+ \(la Difficoltà\)/);
   assert.equal(demo.scontro.turno.azione, true);
   r = DEMO.tocca(demo, { x: m.x, y: m.y }, { rng: mulberry(3) });
   assert.equal(demo.scontro.turno.azione, false);
