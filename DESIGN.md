@@ -109,6 +109,14 @@ components:
     height: "52px"
 ---
 
+> **Aggiornamento 15 dic — «Scuro pulito» (scelta di Pietro).** I colori sopra sono quelli vecchi (pergamena e legno).
+> Ora vale css/pulito.css, caricato per ultimo, che li rimappa:
+> carbone #0c1113 / #10181b / #152024 / #1b2a2d / #24363a; testo #e9ecec, secondario #aab6b8, terziario #8b989b;
+> ottone #c8a24a (chiaro #e2c77a) solo per filetti, titoli di sezione e scheda attiva; un solo accento rubino #b02a30
+> (chiaro #ec7a7e) per azione principale e pericolo; verde-acqua #3fe0c8 solo per il movimento sul tabellone.
+> Titoli: Shippori Mincho B1 (sezioni in maiuscoletto spaziato); narrazione IM Fell English; interfaccia Alegreya Sans; logo Grenze Gotisch.
+> Contrasto WCAG AA obbligatorio, verificato da test/contrasto.test.js. Dettagli e stato: docs/handoff-design.md.
+
 # Design System: Il Baratro
 
 <!-- Scritto con /impeccable document il 14 dicembre 2026 leggendo css/registro.css, css/tavolo.css e index.html. Descrive il codice com'è; dove la regola scelta da Pietro («Due mondi distinti») non corrisponde ancora al codice, lo dice. -->
