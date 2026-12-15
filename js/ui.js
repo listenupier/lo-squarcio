@@ -153,25 +153,51 @@ const glT=(k,t)=>window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.termine(k,t):esc(t),glQ=k=
 function vScontro5e(){
  const v=vista5();if(!v)return '';
  const r=v.risorse||{};
- let h=`<div class="hero basso">${heroArt('scontro_banner')}<div class="tx"><p>Scontro · ${glT('round','Giro '+v.round)}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Aspetta: tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
- h+=`<div class="scontro-layout"><div class="scontro-col-mappa"><div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>${barraB3D()}<div id="fascia5e-slot"></div></div><div class="scontro-col-comandi">`;
+ const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni||[]):{prioritarie:v.azioni||[],manovre:[]};
+ const pan=APP.s5ePannello||null;
+ const statoTit=v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Attendi: '+esc(v.turnoDi):'Turno dei mostri';
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
- if(ai)h+=`<div class="carta" style="border-left:4px solid var(--gold);margin-bottom:10px"><div class="nm">${esc(ai.titolo)}</div><div class="sm">${esc(ai.testo)}</div><div class="row mt"><button class="bt leg" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt leg" data-u="aiuto_off">Niente aiuti</button></div></div>`;
- if(v.messaggio)h+=`<div class="carta" style="border-left:4px solid var(--crimson-l);margin-bottom:10px"><div class="sm">${esc(v.messaggio)}</div></div>`;
- if(!v.esito&&v.tuoTurno){
-  h+=`<div class="mat" style="margin-top:0"><div class="tit">Comandi di turno</div><p class="sm mut" style="margin:0 0 10px">${glT('movimento','Movimento')}: <b>${r.movimento}</b> caselle · ${glT('azione','Azione')}: <b>${r.azione?'sì':r.attacchiRimasti>0?r.attacchiRimasti+' attacchi':'usata'}</b>.</p>`;
-  h+=`<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div><p class="xs mut" style="margin:8px 0 0">Guida: ${glT('scatto','Scatto')} · ${glT('disimpegno','Disimpegno')} · ${glT('schivata','Schivata')}</p>`;
-  if(v.azioni&&v.azioni.length){
-   const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni):{prioritarie:v.azioni,manovre:[]};
-   if(div.prioritarie.length)h+=`<div class="sec">Incantesimi e recupero</div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${div.prioritarie.map(a=>`<button class="bt full" style="font-size:.8rem;padding:8px 6px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
-   if(div.manovre.length)h+=`<details class="manovre-box" data-k="manovre5e" ${APP.aperti.has('manovre5e')?'open':''}><summary>Altre manovre (${div.manovre.length})</summary><div class="manovre-grid">${div.manovre.map(a=>`<button class="bt leg full" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div></details>`;
-  }
-  h+=`</div>`;
- }
- if(v.esito&&!live5())h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
- const nuoveDa=righeNuove5e(v.log);h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.slice(-8).map((t,i)=>`<div class="xs${i>=Math.max(0,nuoveDa-Math.max(0,v.log.length-8))?' nuova':''}" style="padding:3px 0;border-bottom:1px solid var(--bronze-soft)">${esc(t)}</div>`).join('')}</div>`;
- if(!live5())h+=`<button class="bt leg full mt" data-u="s5e_esci">Esci dallo scontro</button>`;
- h+=`</div></div>`;
+ const nuoveDa=righeNuove5e(v.log);
+ let h=`<div class="arena5e">`;
+ h+=`<div class="arena-top">
+  <div class="arena-chi"><span class="arena-giro">${glT('round','Giro '+v.round)}</span><b>${statoTit}</b>${!v.esito&&v.tuoTurno?`<span class="arena-ris">${glT('movimento','Mov')} <b>${r.movimento}</b> · ${glT('azione','Az')} <b>${r.azione?'✓':r.attacchiRimasti>0?r.attacchiRimasti+'×':'—'}</b></span>`:''}</div>
+  <div class="arena-util">
+   <button class="bt-mini" data-u="vista3d" title="Cambia visuale">${etichettaVista(vista3d||(innerWidth<640?'topdown':'iso'))}</button>
+   <button class="bt-mini${pan==='cronaca'?' on':''}" data-u="s5e_pannello:cronaca">Cronaca</button>
+   ${!live5()?`<button class="bt-mini" data-u="s5e_esci">Esci</button>`:''}
+  </div>
+ </div>`;
+ h+=`<div class="arena-body">
+  <div class="arena-mappa">
+   <div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>
+   ${v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:''}
+   ${ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Off</button></div>`:''}
+   <div class="arena-leg"><span><i class="lg-v"></i>muovi</span><span><i class="lg-r"></i>attacca</span><span><i class="lg-n"></i>nebbia</span><span><i class="lg-o"></i>turno</span></div>
+   ${pan==='cronaca'?`<div class="arena-drawer"><div class="arena-drawer-h"><span>Cronaca dello scontro</span><button class="bt-mini" data-u="s5e_pannello:cronaca">✕</button></div><div class="arena-drawer-b">${v.log.slice(-14).reverse().map((t,i)=>`<div class="xs${i<Math.max(1,v.log.length-nuoveDa)?' nuova':''}" style="padding:4px 0;border-bottom:1px solid var(--bronze-soft)">${esc(t)}</div>`).join('')}</div></div>`:''}
+   ${pan==='azioni'&&!v.esito&&v.tuoTurno?`<div class="arena-drawer"><div class="arena-drawer-h"><span>Incantesimi e manovre</span><button class="bt-mini" data-u="s5e_pannello:azioni">✕</button></div><div class="arena-drawer-b">
+    ${div.prioritarie.length?`<div class="arena-sub">Incantesimi e recupero</div><div class="arena-grid">${div.prioritarie.map(a=>`<button class="bt full" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`:''}
+    ${div.manovre.length?`<div class="arena-sub">Manovre tattiche</div><div class="arena-grid">${div.manovre.map(a=>`<button class="bt leg full" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`:''}
+   </div></div>`:''}
+  </div>
+  <aside class="arena-dock">
+   <div id="fascia5e-slot"></div>
+   ${v.esito&&!live5()?`<button class="bt sang full" data-u="s5e_nuovo">Nuovo scontro</button>`:''}
+   ${!v.esito&&v.tuoTurno?`
+    <div class="arena-hotbar">
+     <button class="bt leg" data-u="s5e:scatto" ${!r.azione?'disabled':''}>Scatto</button>
+     <button class="bt leg" data-u="s5e:disimpegno" ${!r.azione?'disabled':''}>Disimpegno</button>
+     <button class="bt leg" data-u="s5e:schivata" ${!r.azione?'disabled':''}>Schivata</button>
+     ${(div.prioritarie.length+div.manovre.length)?`<button class="bt${pan==='azioni'?' on':''} arena-more-btn" data-u="s5e_pannello:azioni">Altro (${div.prioritarie.length+div.manovre.length})</button>`:''}
+     <button class="bt sang arena-end-btn" data-u="s5e:fine">Fine turno</button>
+    </div>
+    <div class="arena-desk-extra">
+     ${div.prioritarie.length?`<div class="arena-sub">Incantesimi e recupero</div><div class="arena-grid">${div.prioritarie.map(a=>`<button class="bt full" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`:''}
+     ${div.manovre.length?`<div class="arena-sub">Manovre</div><div class="arena-grid g3">${div.manovre.map(a=>`<button class="bt leg full" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`:''}
+     <div class="arena-sub">Ultime azioni</div>
+     <div class="arena-log-mini">${v.log.slice(-5).reverse().map(t=>`<div class="xs" style="padding:3px 0;border-bottom:1px solid var(--bronze-soft);color:var(--ink-2)">${esc(t)}</div>`).join('')}</div>
+    </div>`:`<p class="xs mut" style="margin:4px 2px;text-align:center">${v.esito?'Scontro concluso.':'Tocca un alleato per la scheda.'}</p>`}
+  </aside>
+ </div></div>`;
  return h;
 }
 function tocca5e(cell){if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca',.25);manda({type:'s5e',k:'tocca',x:cell.x,y:cell.y});return render()}if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
@@ -796,7 +822,8 @@ document.addEventListener('click',e=>{
   case 'tutorial':{if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
-  case 's5e':{if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e':{APP.s5ePannello=null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
   case 's5e_esci':{APP.scontro5e=null;return render()}
   case 'asi':{const [pid,st]=v.split(':');if(!APP.asi||APP.asi.pid!==pid)APP.asi={pid,v:{}};const tot=Object.values(APP.asi.v).reduce((x,y)=>x+y,0);if(tot<2)APP.asi.v[st]=(APP.asi.v[st]||0)+1;return render()}
