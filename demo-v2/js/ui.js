@@ -36,11 +36,13 @@ const emblemaOverlay=gilda=>{
  const svg=ART.emblema(gilda,'em-svg');
  return `<span class="pg-em" title="${esc(GILDE[gilda]?.n||gilda)}">${IMG?.wrap?IMG.wrap('em_'+gilda,svg,'em-slot',gilda):svg}</span>`;
 };
+const chiavePg=p=>{const skin=D5?.RAZZE?.[p.razza]?.skinDefault||p.razza;
+ const r5=D5?.RAZZE?.[p.razza]?p.razza:Object.keys(D5?.RAZZE||{}).find(k=>D5.RAZZE[k].skinDefault===p.razza); // razza 5e -> art/pg_<razza>.webp
+ return 'pg_'+(r5||skin)+(p.genere==='f'?'_f':'')};
 const ritratto=(p,cls='')=>{
  const skin=D5?.RAZZE?.[p.razza]?.skinDefault||p.razza;
  const base=INK?.ritratti?.[skin]?INK.ritratti[skin](p.gilda,cls):ART.ritratto(skin,p.gilda,cls);
- const r5=D5?.RAZZE?.[p.razza]?p.razza:Object.keys(D5?.RAZZE||{}).find(k=>D5.RAZZE[k].skinDefault===p.razza); // razza 5e -> art/pg_<razza>.webp
- const key='pg_'+(r5||skin)+(p.genere==='f'?'_f':'');
+ const key=chiavePg(p);
  const img=IMG?.wrap?IMG.wrap(key,base,'pg-slot '+cls,esc(p.nome||p.razza)):base;
  return `<span class="pg-wrap ${esc(cls)}">${img}${p.gilda?emblemaOverlay(p.gilda):''}</span>`;
 };
@@ -127,7 +129,7 @@ function vTutorial(){
  const step=TUT.STEP[t.step],tot=TUT.STEP.length;
  const lbl={muovi:'Muovi la pedina',prova:'Tira d20 (Percezione)',attacca:'Attacca il Ratto',lumite_eco:'Accendi Lumite e controlla Eco'};
  let h=`<div class="hero">${heroArt('home_hero')}<div class="tx"><p>Capitolo 0 · ${t.completato?'Completato':`Passo ${t.step+1} di ${tot}`}</p><h1>Tutorial Guidato</h1></div></div>`;
- h+=`<div class="board3d-wrap"><div id="board3d-tut" style="width:100%;height:100%"></div><div class="board3d-hud"><button class="bt board3d-toggle" data-u="vista3d">Vista 2.5D / Top-Down</button></div></div>`;
+ h+=`<div class="board3d-wrap"><div id="board3d-tut" style="width:100%;height:100%"></div></div>${barraB3D()}`;
  if(!t.completato&&step){
   h+=`<div class="carta mt"><div class="nm">${esc(step.titolo)}</div><p class="sm" style="margin:6px 0">${esc(step.istruzione)}</p><p class="xs mut" style="margin:0;color:#4a3f30"><b>Come funziona:</b> ${esc(step.consiglio)}</p><button class="bt sang full mt" data-u="tut_step:${esc(step.azioneRichiesta)}">${esc(lbl[step.azioneRichiesta]||step.azioneRichiesta)}</button></div>`;
  }else{
@@ -149,8 +151,8 @@ const glT=(k,t)=>window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.termine(k,t):esc(t),glQ=k=
 function vScontro5e(){
  const v=vista5();if(!v)return '';
  const r=v.risorse||{};
- let h=`<div class="hero">${heroArt('scontro_banner')}<div class="tx"><p>Scontro · ${glT('round','Giro '+v.round)}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Aspetta: tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
- h+=`<div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div><div class="board3d-hud"><button class="bt board3d-toggle" data-u="vista3d">Vista 2.5D / Top-Down</button></div></div>`;
+ let h=`<div class="hero basso">${heroArt('scontro_banner')}<div class="tx"><p>Scontro · ${glT('round','Giro '+v.round)}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Aspetta: tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
+ h+=`<div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>${barraB3D()}`;
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
  if(ai)h+=`<div class="carta mt" style="border-left:4px solid var(--oro,#c9a24a)"><div class="nm">${esc(ai.titolo)}</div><div class="sm">${esc(ai.testo)}</div><div class="row mt"><button class="bt leg" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt leg" data-u="aiuto_off">Niente aiuti</button></div></div>`;
  if(v.messaggio)h+=`<div class="carta mt" style="border-left:4px solid var(--sangl)"><div class="sm">${esc(v.messaggio)}</div></div>`;
@@ -196,7 +198,8 @@ function vCitta(){
   if(s.c&&!s.c.cap)h+=`<div class="carta"><div class="row sp"><b>Modalità Onore: ${s.onore?'attiva':'spenta'}</b>${bt({type:'onore',pid:p.id},s.onore?'Spegni':'Attiva','leg')}</div><p class="xs" style="margin:4px 0 0;color:#4a3f30">Con l'Onore, se cade tutta la compagnia la campagna finisce. Si sceglie solo prima del primo capitolo.</p></div>`;
   if(!campo)h+=`<div class="sec">La sede della compagnia</div><div class="carta cassa"><div class="row sp"><b>Cassa comune: ${ico('c_lumite','')}${cassa}</b><span class="row">${bt({type:'versa',pid:p.id,n:50},'Versa 50','leg',p.lumite<50)}${bt({type:'versa',pid:p.id,n:200},'Versa 200','leg',p.lumite<200)}</span></div><p class="xs" style="margin:4px 0 0;color:#4a3f30">Un quinto di ogni bottino va qui. Si spende per la sede e per riportare indietro i caduti.</p></div>
   <div class="banco sede">${Object.entries(SEDE).map(([k,e])=>{const l=sede[k]||0;return `<div class="carta"><div class="nm">${esc(e.n)} <span class="xs">${'◆'.repeat(l)}${'◇'.repeat(3-l)}</span></div><div class="ds">${esc(l?e.liv[l-1]:e.t)}</div>${l<3?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${e.costi[l]}</span>${bt({type:'costruisci',pid:p.id,edificio:k},l?'Migliora':'Costruisci','',cassa<e.costi[l])}</div>`:'<p class="xs">Completo</p>'}</div>`}).join('')}</div>`;
-  if(sede.fucina&&!campo)h+=`<div class="sec">La fucina</div><div class="banco">${['arma','armatura'].filter(sl=>p[sl]).map(sl=>{const o=OGGETTI[p[sl]],base=o.base||p[sl],liv=o.liv||0,c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+p[sl])}<div class="nm">${esc(o.n)}</div><div class="ds">${liv>=3?'Al massimo.':liv>=sede.fucina?`Serve la fucina di livello ${liv+1}.`:`Diventa +${liv+1}.`}</div>${liv<3&&liv<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:sl},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`;
+if(sede.fucina&&!campo&&is5e(p)&&D5){const voci=[...(p.armi||[]).map(id=>({k:'arma:'+id,nome:D5.ARMI[id]?.nome||id,l:(p.potenz||{})[id]||0})),...(p.armatura?[{k:'armatura',nome:D5.ARMATURE[p.armatura]?.nome||'Armatura',l:(p.potenz||{}).armatura||0}]:[])];
+   h+=`<div class="sec">La fucina</div><div class="banco">${voci.map(o=>{const c=50*(o.l+1)+20;return `<div class="carta"><div class="nm">${esc(o.nome)}${o.l?' +'+o.l:''}</div><div class="ds">${o.l>=3?'Al massimo.':o.l>=sede.fucina?`Serve la fucina di livello ${o.l+1}.`:`Diventa +${o.l+1}: ${o.k==='armatura'?'+1 alla CA':'+1 a colpire e ai danni'}.`}</div>${o.l<3&&o.l<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:o.k},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`}else if(sede.fucina&&!campo)h+=`<div class="sec">La fucina</div><div class="banco">${['arma','armatura'].filter(sl=>p[sl]).map(sl=>{const o=OGGETTI[p[sl]],base=o.base||p[sl],liv=o.liv||0,c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+p[sl])}<div class="nm">${esc(o.n)}</div><div class="ds">${liv>=3?'Al massimo.':liv>=sede.fucina?`Serve la fucina di livello ${liv+1}.`:`Diventa +${liv+1}.`}</div>${liv<3&&liv<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:sl},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`;
   const caduti=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato==='caduto');
   const pt=SQ.ecoPt(p),ct=Math.round(pt*8*[1,.7,.4,0][sede.infermeria||0]);
   if(caduti.length)h+=`<div class="sec">I caduti</div>${caduti.map(x=>`<div class="carta"><div class="row sp"><span><b>${esc(x.nome)}</b> non respira. Il tempio lo può chiamare indietro per nome.</span>${bt({type:'resuscita',pid:x.id},`Riporta indietro · ${40*SQ.lvl(x)} dalla cassa`,'sang',cassa<40*SQ.lvl(x))}</div></div>`).join('')}`;
@@ -371,7 +374,7 @@ async function rispostaMaster(m){
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
  let h=party()+`<div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:''}</div>
- <div class="carta storia" data-key="${esc(sc.id)}"><div class="art">${vignetta(sc.vis,s.strato,'',sc.png?'png_'+sc.png:undefined)}</div><div class="nm">${esc(sc.titolo)}</div><div class="tx">${esc(C.testo(s,sc.testo))}</div></div>`;
+ <div class="carta storia" data-key="${esc(sc.id)}"><div class="art">${vignetta(sc.vis,s.strato,'',IMG?.scena?IMG.scena(sc):(sc.png?'png_'+sc.png:undefined))}</div><div class="nm">${esc(sc.titolo)}</div><div class="tx">${esc(C.testo(s,sc.testo))}</div></div>`;
  const inScena=aiPersoneInScena();
  if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
@@ -436,7 +439,7 @@ function vCombattimento(){
   return `<button class="carta nem ${n.hp<=0?'morto':''} ${colpo?'hit':''}" data-t="${esc(n.uid)}" aria-pressed="${n.uid===APP.target&&mioT}" aria-label="${esc(n.n)}, vita ${n.hp} su ${n.max}">${intento(n)}<div class="art">${n.img&&window.SQ_IMG?.files[n.img]?SQ_IMG.wrap(n.img,mostro(n.id),'',n.n):mostro(n.id)}</div>${colpo?`<svg class="sangue" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 30 l30 -18 l-22 22 l40 6 l-40 2 l20 18 l-28 -14 l-6 20 l-4 -22 l-26 10 l20 -16 l-30 -10 l32 4z" fill="#a3141c" opacity=".85"/></svg><span class="danno">−${colpo}</span>`:''}<div class="nm">${esc(n.n)}</div><div class="vita">${Array.from({length:T},(_,i)=>`<i class="${i<pieni?'':'x'}"></i>`).join('')}</div><div class="st"><span>${ico('m_attacca','')}+${n.atk}</span><span>${ico('c_difesa','')}${n.dif}</span></div>${n.var?`<div class="xs" style="color:#4a3f30">${esc(n.var)}</div>`:''}</button>`}).join('')}</div>`;
  const ult=s.log[0];if(ult)h+=`<p class="sm" style="margin:12px 4px 0;color:#c8bca0">${ult.chi?`<b style="color:var(--carta)">${esc(ult.chi)}</b> `:''}${esc(ult.txt)}</p>`;
  h+='</div>';
- if(B3D&&MAP)h+=`<div class="board3d-wrap mt"><div id="board3d-combat" style="width:100%;height:100%"></div><div class="board3d-hud"><button class="bt board3d-toggle" data-u="vista3d">Vista 2.5D / Top-Down</button></div></div>`;
+ if(B3D&&MAP)h+=`<div class="board3d-wrap mt"><div id="board3d-combat" style="width:100%;height:100%"></div></div>${barraB3D()}`;
  if(mioT){const ab=SQ.abilita(tp),cons=tp.zaino.filter(i=>OGGETTI[i]?.tipo==='consumo'),arma=OGGETTI[tp.arma],arma5e=is5e(tp)&&tp.armi?.[0]?D5?.ARMI?.[tp.armi[0]]:null;
   const armaNome=arma5e?.nome||arma?.n||'A mani nude',armaDanno=arma5e?.danno||arma?.danno||[1,4];
   const carte=[{k:'att',a:{type:'mossa',pid:tid,m:'attacca'},mira:1,ic:ico(tp.arma?'o_'+tp.arma:'m_attacca'),nm:'Colpisci',ds:`${esc(armaNome)}, ${SQ.fmt(armaDanno)}`}]
@@ -480,11 +483,12 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   }else{
    h+=`<div class="stats">${['FOR','AGI','MEN'].map(k=>`<div class="stat"><div>${ico(SI[k],'')}<b>${SQ.stat(p,k)}</b><span>${STAT[k]}</span></div></div>`).join('')}</div>
    <div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:260px;margin-inline:auto"><div class="stat"><div>${ico('c_difesa','')}<b>${SQ.dif(p)}</b><span>Difesa</span></div></div><div class="stat"><div>${ico('c_danno','')}<b style="font-size:22px">${SQ.fmt(OGGETTI[p.arma]?.danno||[1,4])}</b><span>Danno</span></div></div></div>`;
-   const asi=SQ.asiPendenti(p);if(asi>0&&al&&!s.combat&&!s.combat5e){const A=APP.asi&&APP.asi.pid===p.id?APP.asi.v:{},tot=Object.values(A).reduce((x,y)=>x+y,0);h+=`<div class="carta mt punti"><b>Aumento di caratteristica</b><p class="xs" style="margin:2px 0 8px;color:#4a3f30">Scegli +2 a una caratteristica o +1 a due (max 20). ${tot}/2 scelti.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="asi:${p.id}:${k}" ${(p.stats[k]||10)+(A[k]||0)>=20||tot>=2?'disabled':''}>+1 ${glN(k)} (${(p.stats[k]||10)+(A[k]||0)})</button>`).join('')}</div><div class="row mt"><button class="bt leg" data-u="asi_reset:${p.id}">Azzera</button><button class="bt sang" data-u="asi_ok:${p.id}" ${tot===2?'':'disabled'}>Conferma</button></div></div>`}
    const pu=SQ.punti(p);if(pu>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pu} ${pu===1?'punto':'punti'} da spendere</b><p class="xs" style="margin:2px 0 8px;color:#4a3f30">Ogni livello dà un punto. Salire costa 1, poi 2, poi 3 punti (massimo +3).</p><div class="row">${['FOR','AGI','MEN'].map(k=>{const q=(p.alloc||{})[k]||0;return bt({type:'punto',pid:p.id,stat:k},`+ ${STAT[k]} · ${q+1}`,'leg',q>=3||pu<q+1)}).join('')}</div></div>`;
    if(RAZZE[p.razza]?.tratto)h+=`<p class="sm mt tratto">${esc(RAZZE[p.razza].tratto)}</p>`;
    if(s&&s.legami){const L=s.membri.filter(id=>id!==p.id&&s.pgs[id]).map(id=>[s.pgs[id].nome,SQ.legame(s,p.id,id)]).filter(x=>x[1]>0);if(L.length)h+=`<p class="sm legami">Legami: ${L.map(([n,v])=>`${esc(n)} ${'●'.repeat(Math.min(10,v))}${v>=10?' (fratelli di corda: +2 al tiro)':v>=4?' (+1 al tiro)':''}`).join(' · ')}</p>`}
   }
+   const pp=SQ.puntiPendenti(p);if(pp>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pp===1?'1 punto da spendere':pp+' punti da spendere'}</b><p class="xs" style="margin:2px 0 8px;color:#4a3f30">Ogni livello dà un punto per una caratteristica. Con i punti si arriva a 18; per 19 e 20 servono gli aumenti di livello.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="punto5e:${p.id}:${k}" ${(p.stats[k]||10)>=18?'disabled':''}>+1 ${glN(k)} (${p.stats[k]||10})</button>`).join('')}</div></div>`;
+   const asi=SQ.asiPendenti(p);if(asi>0&&al&&!s.combat&&!s.combat5e){const A=APP.asi&&APP.asi.pid===p.id?APP.asi.v:{},tot=Object.values(A).reduce((x,y)=>x+y,0);h+=`<div class="carta mt punti"><b>Aumento di caratteristica</b><p class="xs" style="margin:2px 0 8px;color:#4a3f30">Scegli +2 a una caratteristica o +1 a due (max 20). ${tot}/2 scelti.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="asi:${p.id}:${k}" ${(p.stats[k]||10)+(A[k]||0)>=20||tot>=2?'disabled':''}>+1 ${glN(k)} (${(p.stats[k]||10)+(A[k]||0)})</button>`).join('')}</div><div class="row mt"><button class="bt leg" data-u="asi_reset:${p.id}">Azzera</button><button class="bt sang" data-u="asi_ok:${p.id}" ${tot===2?'':'disabled'}>Conferma</button></div></div>`}
   if(al&&!s.combat&&!s.combat5e)h+=`<button class="bt leg full mt" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
   if(e5){
    const armi5e=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean);
@@ -553,13 +557,19 @@ function feritePg(){const s=S();if(!s)return;let colpito=false;for(const id of s
  if(colpito){document.body.classList.remove('trema');void document.body.offsetWidth;document.body.classList.add('trema');try{navigator.vibrate?.(90)}catch(e){}}}
 
 /* ---------- board 3D ---------- */
-let b3dCtrl=null,b3dMode=null,b3dBox=null,b3dMapKey='',b3dMapCache=null;
+let b3dCtrl=null,b3dMode=null,b3dBox=null,b3dMapKey='',b3dMapCache=null,vista3d=null;
+/* barra sotto il tabellone: legenda dei colori e cambio di vista (fuori dalla mappa, in italiano) */
+const vistaB3D=()=>b3dCtrl?.getVista?.()||vista3d||(innerWidth<640?'topdown':'iso');
+const etichettaVista=v=>v==='topdown'?'Vedi inclinato':"Vedi dall'alto";
+const barraB3D=()=>`<div class="b3d-barra"><div class="b3d-leg"><span><i class="lg-mov"></i>puoi muoverti</span><span><i class="lg-att"></i>bersaglio</span><span><i class="lg-buio"></i>non vedi</span><span><i class="lg-turno"></i>di turno</span></div><button class="bt board3d-toggle" data-u="vista3d">${etichettaVista(vistaB3D())}</button></div>`;
 /* Solo grafica dello scontro 5e. Ritratti dei nemici v2 sui segnalini 3D (se l'immagine non c'è resta l'iniziale). */
 /* fascia del gruppo e carta alleato (js/fascia-gruppo5e.js, js/carta-nemico5e.js): ritratto del PG e tocco = evidenza + carta */
 function ritrattoPg5e(id){const p=scontro5eAttivo()?.creature?.[id]?.ref;try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
 function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!NV||!IM||!pedine)return pedine;
- return pedine.map(p=>{if(p.tipo!=='mostro')return p;const c=sc.creature&&sc.creature[p.id],img=c&&NV.scheda(c.tipoMostro)?.img;return img&&IM.files[img]?{...p,imgUrl:IM.url(img)}:p})}
+ return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];
+  if(p.tipo!=='mostro'){const k=c?.ref?chiavePg(c.ref):'';return k&&IM.files[k]?{...p,imgUrl:IM.url(k)}:p}
+  const img=c&&NV.scheda(c.tipoMostro)?.img;return img&&IM.files[img]?{...p,imgUrl:IM.url(img)}:p})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
    Si chiama prima di aggiornare le pedine, così anche chi è appena caduto ha ancora la sua posizione. */
 let ev5eVisto=0,ev5eDi=null;
@@ -583,14 +593,14 @@ function montaBoard3D(){
   b3dMode=mode;b3dMapKey='';
   b3dBox=document.createElement('div');b3dBox.style.cssText='width:100%;height:100%';
   el.appendChild(b3dBox);
-  b3dCtrl=B3D.init(b3dBox,mode==='s5e'?{onCellClick:tocca5e,onTokenClick:t=>{tocca5e(t);window.SQ_CARTA5E?.dalTocco(t,scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}}:undefined);
+  b3dCtrl=B3D.init(b3dBox,{...(mode==='s5e'?{onCellClick:tocca5e,onTokenClick:t=>{tocca5e(t);window.SQ_CARTA5E?.dalTocco(t,scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}}:{}),vista:vista3d||undefined});
  }else if(b3dBox&&b3dBox.parentNode!==el){
   el.appendChild(b3dBox);
  }
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
   if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0)}
-  b3dCtrl.aggiornaFog(v.visibilita);numeriDanno5e(v);b3dCtrl.aggiornaPedine(pedineConRitratto5e(v.pedine));b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco);
+  b3dCtrl.aggiornaFog(v.visibilita);numeriDanno5e(v);b3dCtrl.aggiornaPedine(pedineConRitratto5e(v.pedine));b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco,{selezione:v.selezione});
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
   if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}
@@ -745,9 +755,10 @@ document.addEventListener('click',e=>{
   case 'asi':{const [pid,st]=v.split(':');if(!APP.asi||APP.asi.pid!==pid)APP.asi={pid,v:{}};const tot=Object.values(APP.asi.v).reduce((x,y)=>x+y,0);if(tot<2)APP.asi.v[st]=(APP.asi.v[st]||0)+1;return render()}
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}
+  case 'punto5e':{const [pid,st]=v.split(':');return manda({type:'punto5e',pid,stat:st})}
   case 'asi_reset':{APP.asi=null;return render()}
   case 'asi_ok':{const A=APP.asi&&APP.asi.pid===v?APP.asi.v:null;if(!A)return;APP.asi=null;return manda({type:'asi',pid:v,stats:A})}
-  case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();u.textContent=m==='topdown'?'Vista 2.5D':'Vista Top-Down'}return}
+  case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();vista3d=m;u.textContent=etichettaVista(m)}return}
   case 'salva_key':{const val=($('#gemini-key')?.value||'').trim();setGeminiKey(val);toast(val?'Master IA attivo':'Modalità Regista Offline');return render()}
   case 'cancella_key':{setGeminiKey('');if($('#gemini-key'))$('#gemini-key').value='';toast('Chiave rimossa');return render()}
   case 'ai-scelta':{const sc=APP.aiRisposta?.scelte_rapide?.[+v];if(sc&&$('#ai-ask')){$('#ai-ask').value=sc;$('#ai-ask').focus()}return}

@@ -459,6 +459,7 @@
       risorse: s.turno ? { movimento: att && CO.velocita(att) === 0 ? 0 : s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
       azioni: azioniDisponibili(s, att),
       modo: demo.modo || null,
+      selezione: demo.selezione ? { x: demo.selezione.x, y: demo.selezione.y, tipo: demo.selezione.tipo } : null,
       pg: tutte.filter((c) => c.lato === 'pg').map((c) => ({ id: c.id, nome: c.nome, hp: c.hp, hpMax: c.hpMax, stato: c.stato, condizioni: condizioniDi(c), san: c.san, sanMax: c.sanMax })),
       round: s.round,
       esito: s.esito,

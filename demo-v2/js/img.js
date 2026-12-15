@@ -12,6 +12,16 @@ const IMG={
   const clean=String(name).replace(/\.(webp|png|jpg)$/,'');
   return (IMG.files[clean]?IMG.base:IMG.remote)+clean+'.'+ext;
  },
+ /* true se il file è in art/ locale (elenco files): niente richieste a vuoto né errori in console */
+ ha(name){return !!(name&&IMG.files[String(name).replace(/\.(webp|png|jpg)$/,'')])},
+ /* Immagine di una scena narrativa: campo img, poi art/scena_<id>.webp, poi il PNG come prima;
+    undefined = riserva dello strato (sfondo_NN) decisa da chi chiama. */
+ scena(sc){
+  if(!sc)return undefined;
+  if(sc.img&&IMG.ha(sc.img))return sc.img;
+  if(sc.id&&IMG.ha('scena_'+sc.id))return 'scena_'+sc.id;
+  return sc.png?'png_'+sc.png:undefined;
+ },
  /* Restituisce un <img> con fallback immediato all'SVG se il file non esiste o non carica. */
  wrap(name,fallbackHtml,cls='',alt=''){
   if(!name)return fallbackHtml;
