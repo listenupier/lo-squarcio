@@ -1,31 +1,30 @@
 /* ============================================================
-   IL BARATRO — Design System «Ossidiana & Bronzo» (15 dic 2026)
-   Stile: chiaroscuro ossidiana, cornici geometriche a doppia linea
-   in bronzo brunito con angoli a scalino e rombi, luce oro/ambra
-   solo sull'elemento attivo, rubino per vita/pericolo, lumite/Eco
-   solo per movimento tattico e soprannaturale.
-   Contrasto WCAG AA bloccato da test/contrasto.test.js.
+   IL BARATRO — Interfaccia RPG «Ossidiana & Bronzo» (stile Zhanna B)
+   Cornici geometriche incise a 4 angoli a scalino, chiaroscuro caldo
+   su ossidiana, navigazione RPG in serif maiuscoletto con bagliore oro,
+   layout a 2 colonne su desktop e mobile-first pulito senza sovrapposizioni.
+   Contrasto WCAG AA verificato da test/contrasto.test.js.
    ============================================================ */
 @font-face{font-family:"Shippori Mincho B1";font-weight:700;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Shippori Mincho B1";font-weight:800;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-800-normal.woff2) format("woff2")}
 
 :root,:root:where(:not(:has(.board3d-wrap,.nemici))){
- /* superfici: dal vuoto ossidiana al rilievo caldo */
+ /* superfici: ossidiana profonda e velluto/pietra fumosa */
  --bg-0:#090706;
  --bg-1:#120f0c;
  --bg-2:#1a1511;
  --bg-3:#251d15;
- /* testo pergamena calda (WCAG AA verificato) */
+ /* testo pergamena calda (WCAG AA) */
  --ink-1:#ede3d0;
  --ink-2:#c4b59c;
  --ink-3:#9b8b73;
- /* metalli: bronzo strutturale e oro attivo */
+ /* metalli: bronzo patinato e oro ambrato */
  --bronze:#8a6a39;
- --bronze-dim:rgba(138,106,57,.34);
- --bronze-soft:rgba(138,106,57,.18);
+ --bronze-dim:rgba(138,106,57,.42);
+ --bronze-soft:rgba(138,106,57,.22);
  --gold:#e6b34c;
  --gold-bright:#f6d78a;
- --amber-glow:rgba(230,179,76,.18);
+ --amber-glow:rgba(230,179,76,.22);
  /* accenti semantici */
  --crimson:#b52b31;
  --crimson-s:#8b1d22;
@@ -33,12 +32,17 @@
  --lumite:#3fe0c8;
  --eco:#a78bfa;
  --sage:#4eb869;
- /* geometria netta da registro/RPG inciso */
+ /* geometria netta da RPG inciso */
  --raggio:2px;--raggio-s:2px;
- --ombra1:inset 0 0 0 1px var(--bronze-dim),inset 0 1px 0 rgba(246,215,138,.06),0 10px 28px -14px rgba(0,0,0,.95);
- --ombra2:inset 0 0 0 1px var(--bronze),inset 0 0 0 4px var(--bg-1),inset 0 0 0 5px var(--bronze-soft),0 18px 42px -18px rgba(0,0,0,.98);
+ --ombra1:inset 0 0 0 1px var(--bronze-dim),inset 0 1px 0 rgba(246,215,138,.08),0 12px 30px -14px rgba(0,0,0,.96);
+ --ombra2:inset 0 0 0 1px var(--bronze),inset 0 0 0 4px var(--bg-1),inset 0 0 0 5px var(--bronze-soft),0 20px 44px -18px rgba(0,0,0,.98);
  --ease-out:cubic-bezier(.22,1,.36,1);
- /* alias retrocompatibili per regole legacy di tavolo.css / registro.css */
+ /* angoli a scalino dorati/bronzo visibili ai 4 vertici */
+ --angolo-tl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M1 15V5h4V1h10' fill='none' stroke='%23e6b34c' stroke-width='1.2'/%3E%3Crect x='2' y='2' width='2.5' height='2.5' transform='rotate(45 3.25 3.25)' fill='%238a6a39'/%3E%3C/svg%3E");
+ --angolo-tr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M15 15V5h-4V1H1' fill='none' stroke='%23e6b34c' stroke-width='1.2'/%3E%3Crect x='11.5' y='2' width='2.5' height='2.5' transform='rotate(45 12.75 3.25)' fill='%238a6a39'/%3E%3C/svg%3E");
+ --angolo-bl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M1 1v10h4v4h10' fill='none' stroke='%238a6a39' stroke-width='1.2'/%3E%3C/svg%3E");
+ --angolo-br:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M15 1v10h-4v4H1' fill='none' stroke='%238a6a39' stroke-width='1.2'/%3E%3C/svg%3E");
+ /* alias retrocompatibili */
  --c0:var(--bg-0);--c1:var(--bg-1);--c2:var(--bg-2);--c3:var(--bg-3);--c4:#33271c;
  --testo:var(--ink-1);--testo2:var(--ink-2);--testo3:var(--ink-3);
  --ott:var(--gold);--ott-l:var(--gold-bright);--filo:var(--bronze-dim);--filo2:var(--bronze-soft);
@@ -47,7 +51,6 @@
  --osso:var(--ink-1);--mut:var(--ink-2);--ottone:var(--gold);--ottone2:var(--gold-bright);
  --sang:var(--crimson);--sangl:var(--crimson-l);--lacca:var(--crimson-l);
  --carta:var(--ink-1);--carta2:var(--ink-2);
- /* aggancio opzionale asset esterni via IMG.applicaUi (non distruttivo) */
  --ui-sfondo-pannello:none;--ui-cornice-pannello:none;--ui-cornice-carta:none;--ui-divisore:none;
  --ui-bottone-primario:none;--ui-bottone-primario-premuto:none;--ui-bottone-secondario:none;--ui-bottone-disabilitato:none;
  --ui-barra-vita:none;--ui-barra-eco:none;--ui-tab-barra:none;--ui-testata-titolo:none;--ui-badge-livello:none;--ui-glow-selezione:none;
@@ -57,179 +60,236 @@ html{background:var(--bg-0)}
 body,body:where(:not(:has(.board3d-wrap,.nemici))){
  color:var(--ink-1);font-variant-numeric:tabular-nums;
  background:
-  radial-gradient(90% 45% at 50% -8%,rgba(138,106,57,.16) 0%,transparent 65%),
-  radial-gradient(120% 90% at 50% 50%,transparent 48%,rgba(0,0,0,.78) 100%),
-  linear-gradient(180deg,var(--bg-1) 0%,var(--bg-0) 45%);
+  radial-gradient(75% 38% at 50% 0%,rgba(230,179,76,.14) 0%,rgba(138,106,57,.05) 40%,transparent 72%),
+  radial-gradient(110% 85% at 50% 50%,transparent 42%,rgba(0,0,0,.86) 100%),
+  repeating-linear-gradient(135deg,rgba(255,235,190,.012) 0 1px,transparent 1px 9px),
+  linear-gradient(180deg,#14100c 0%,var(--bg-0) 55%);
  background-attachment:fixed;
 }
-body::before,body:where(:not(:has(.board3d-wrap,.nemici)))::before{display:none}
+body::before,body:where(:not(:has(.board3d-wrap,.nemici)))::before{display:none!important}
 ::selection{background:var(--crimson);color:#fff}
 
-/* spaziatura protetta dalla barra tab fissa in basso */
-main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* contenitore principale */
+main.wrap{max-width:1180px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
-/* ---------- tipografia editoriale ---------- */
-h1,h2,h3,.mn,.sec,.carta .nm,.mat .tit{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.85)}
-.hero h1,header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;letter-spacing:.02em}
-h1,.hero h1{font-size:clamp(32px,7vw,48px);line-height:1.02;text-transform:none}
-h2{font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-1)}
-h3{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-bright)}
-.sec{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-bright);margin:28px 2px 12px;gap:10px}
-.sec::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 8px rgba(230,179,76,.45);flex:0 0 auto}
-.sec::after{height:1px;border:0;background:linear-gradient(90deg,var(--bronze),transparent)}
-.mut,.xs.mut,.sm.mut,label,summary,details>summary{color:var(--ink-2)}
+/* ---------- tipografia editoriale RPG ---------- */
+h1,h2,h3,.mn,.sec:not(.bt),.carta .nm,.mat .tit{font-family:"Shippori Mincho B1",Georgia,serif!important;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.9)}
+.hero h1,header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{font-family:"Grenze Gotisch",Georgia,serif!important;font-weight:800;letter-spacing:.03em}
+h1,.hero h1{font-size:clamp(32px,6vw,50px);line-height:1.02;text-transform:none}
+h2{font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-bright)}
+h3{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-bright)}
+.sec:not(.bt){
+ display:flex;align-items:center;gap:12px;
+ font-size:12.5px!important;letter-spacing:.24em!important;text-transform:uppercase;
+ color:var(--gold-bright)!important;text-shadow:0 0 14px rgba(230,179,76,.3)!important;
+ margin:26px 2px 12px!important
+}
+.sec:not(.bt)::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px rgba(230,179,76,.65);flex:0 0 auto}
+.sec:not(.bt)::after{content:"";flex:1;height:1px;border:0!important;background:linear-gradient(90deg,var(--bronze),rgba(138,106,57,.18) 65%,transparent)!important}
+.mut,.xs.mut,.sm.mut,label,summary,details>summary{color:var(--ink-2)!important}
 .sm{font-size:14px}.xs{font-size:13px}
 
-/* ---------- testata e navigazione in basso (sobrie, luce solo sull'attivo) ---------- */
+/* ---------- testata e navigazione RPG (stile Zhanna B) ---------- */
 header.top,:where(body:not(:has(.board3d-wrap,.nemici))) header.top{
- background:linear-gradient(180deg,rgba(9,7,6,.96),rgba(18,15,12,.88));
+ background:linear-gradient(180deg,rgba(9,7,6,.96),rgba(18,15,12,.86))!important;
  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
- box-shadow:0 1px 0 var(--bronze-dim);border:0
+ border-bottom:1px solid var(--bronze-dim)!important;box-shadow:0 6px 24px -10px rgba(0,0,0,.95)!important
 }
-header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{color:var(--gold-bright);text-shadow:0 0 14px rgba(230,179,76,.28)}
+header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{color:var(--gold-bright)!important;text-shadow:0 0 18px rgba(230,179,76,.4)!important;font-size:24px!important}
 #audio,:where(body:not(:has(.board3d-wrap,.nemici))) #audio{
- background:var(--bg-2);border-radius:var(--raggio);box-shadow:inset 0 0 0 1px var(--bronze-dim);color:var(--ink-1)
+ background:linear-gradient(180deg,var(--bg-3),var(--bg-1))!important;border-radius:var(--raggio)!important;
+ border:1px solid var(--bronze)!important;box-shadow:inset 0 0 0 2px var(--bg-1)!important;color:var(--gold-bright)!important
 }
+
 nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{
- background:var(--ui-tab-barra,none) center/100% 100%,linear-gradient(180deg,rgba(18,15,12,.96),rgba(9,7,6,.98));
+ background:linear-gradient(180deg,rgba(18,15,12,.97),rgba(9,7,6,.99))!important;
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
- box-shadow:0 -1px 0 var(--bronze-dim),0 -12px 30px -12px rgba(0,0,0,.95);border:0
+ border-top:1px solid var(--bronze)!important;box-shadow:0 -10px 30px -10px rgba(0,0,0,.95)!important
 }
 nav.tabs button{
- font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
- color:var(--ink-3);min-height:56px;transition:color .2s var(--ease-out),text-shadow .2s var(--ease-out)
+ font-family:"Shippori Mincho B1",Georgia,serif!important;font-weight:700!important;font-size:12px!important;
+ letter-spacing:.18em!important;text-transform:uppercase!important;
+ color:var(--ink-3)!important;min-height:56px;transition:color .2s var(--ease-out),text-shadow .2s var(--ease-out)
 }
-nav.tabs button[aria-current=page]{color:var(--gold-bright);text-shadow:0 0 14px rgba(230,179,76,.5)}
+nav.tabs button[aria-current=page]{color:var(--gold-bright)!important;text-shadow:0 0 18px rgba(246,215,138,.75)!important}
 nav.tabs button[aria-current=page]::before{
- background:linear-gradient(90deg,transparent,var(--gold-bright),transparent);
- box-shadow:0 0 12px rgba(230,179,76,.65);height:2px
+ background:linear-gradient(90deg,transparent,var(--gold-bright),transparent)!important;
+ box-shadow:0 0 14px rgba(246,215,138,.85)!important;height:2px!important;left:18%!important;right:18%!important
 }
 
-/* ---------- pannelli: doppia cornice geometrica incisa ---------- */
+/* Desktop >=900px: navigazione RPG in alto stile Zhanna B (via la pillola fissa in basso!) */
+@media (min-width:900px) and (pointer:fine){
+ nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{
+  position:sticky!important;top:52px!important;bottom:auto!important;left:auto!important;right:auto!important;
+  transform:none!important;width:100%!important;max-width:1180px!important;margin:0 auto 14px!important;
+  border-radius:0!important;border:0!important;border-bottom:1px solid var(--bronze-dim)!important;
+  background:radial-gradient(60% 100% at 50% 100%,rgba(230,179,76,.11),transparent 75%),linear-gradient(180deg,rgba(14,11,9,.94),rgba(9,7,6,.86))!important;
+  box-shadow:0 10px 26px -16px rgba(0,0,0,.95)!important;z-index:22!important;
+  display:flex!important;justify-content:center!important;gap:24px!important;padding:0 16px!important
+ }
+ nav.tabs button{flex:0 0 auto!important;min-height:46px!important;padding:0 18px!important;flex-direction:row!important;gap:8px!important}
+ nav.tabs button[aria-current=page]::before{top:auto!important;bottom:0!important;left:0!important;right:0!important}
+ main.wrap{padding-bottom:44px!important}
+}
+
+/* ---------- pannelli ornati a 4 angoli incisi (stile Zhanna B) ---------- */
 .mat,:where(body:not(:has(.board3d-wrap,.nemici))) .mat{
- position:relative;border-radius:var(--raggio);padding:18px 16px;
- background:var(--ui-sfondo-pannello,none) center/cover,linear-gradient(180deg,var(--bg-2),var(--bg-1));
- border:1px solid var(--bronze-dim);border-image:var(--ui-cornice-pannello,none);
- box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 14px 32px -18px rgba(0,0,0,.98)
+ position:relative;border-radius:var(--raggio)!important;padding:22px 20px!important;
+ background:
+  var(--angolo-tl) left 6px top 6px / 16px 16px no-repeat,
+  var(--angolo-tr) right 6px top 6px / 16px 16px no-repeat,
+  var(--angolo-bl) left 6px bottom 6px / 16px 16px no-repeat,
+  var(--angolo-br) right 6px bottom 6px / 16px 16px no-repeat,
+  radial-gradient(90% 60% at 50% 0%,rgba(230,179,76,.07),transparent 65%),
+  linear-gradient(180deg,rgba(26,21,17,.96),rgba(14,11,9,.98))!important;
+ border:1px solid var(--bronze)!important;
+ box-shadow:inset 0 0 0 4px var(--bg-1),inset 0 0 0 5px var(--bronze-soft),0 18px 38px -18px rgba(0,0,0,.98)!important
 }
-.mat::before,:where(body:not(:has(.board3d-wrap,.nemici))) .mat::before{display:none}
+.mat::before,:where(body:not(:has(.board3d-wrap,.nemici))) .mat::before{display:none!important}
 .mat .tit,:where(body:not(:has(.board3d-wrap,.nemici))) .mat .tit{
- font:800 12px/1.2 "Shippori Mincho B1",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;
- color:var(--gold-bright);font-style:normal;margin:0 0 14px;display:flex;align-items:center;gap:8px
+ font:800 13px/1.2 "Shippori Mincho B1",Georgia,serif!important;letter-spacing:.22em!important;text-transform:uppercase!important;
+ color:var(--gold-bright)!important;font-style:normal!important;margin:0 0 16px!important;
+ padding-bottom:10px;border-bottom:1px solid var(--bronze-soft);display:flex;align-items:center;gap:10px
 }
-.mat .tit::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--gold);flex:0 0 auto}
-
-/* Home senza scatole annidate */
+.mat .tit::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 8px rgba(230,179,76,.65);flex:0 0 auto}
 .home-flat{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 
-/* ---------- carte e scelte narrative ---------- */
-.carta,:where(body:not(:has(.board3d-wrap,.nemici))) .carta{
- color:var(--ink-1);border-radius:var(--raggio);
- background:var(--ui-cornice-carta,none) center/100% 100%,linear-gradient(180deg,var(--bg-2),var(--bg-1) 82%);
- border:1px solid var(--bronze-dim);
- box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 14px 30px -16px rgba(0,0,0,.95)
+/* ---------- griglie desktop a 2 colonne (Home, Scena, Scontro 5e) ---------- */
+.home-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+.scontro-layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.scena-layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media (min-width:900px){
+ .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ .scontro-layout{grid-template-columns:minmax(0,1.35fr) minmax(320px,.9fr);gap:22px}
+ .scena-layout{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:22px}
 }
-.carta .nm,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .nm{color:var(--ink-1);font-size:19px;letter-spacing:.06em;text-transform:uppercase}
-.carta .tx,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx{font-family:"IM Fell English",Georgia,serif;color:var(--ink-1);line-height:1.55}
-.carta .tx::first-letter,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx::first-letter{color:var(--gold-bright)}
+
+/* ---------- carte incise ---------- */
+.carta,:where(body:not(:has(.board3d-wrap,.nemici))) .carta{
+ color:var(--ink-1)!important;border-radius:var(--raggio)!important;padding:18px 18px!important;
+ background:
+  var(--angolo-tl) left 5px top 5px / 14px 14px no-repeat,
+  var(--angolo-tr) right 5px top 5px / 14px 14px no-repeat,
+  var(--angolo-bl) left 5px bottom 5px / 14px 14px no-repeat,
+  var(--angolo-br) right 5px bottom 5px / 14px 14px no-repeat,
+  radial-gradient(85% 55% at 50% 0%,rgba(230,179,76,.06),transparent 70%),
+  linear-gradient(180deg,var(--bg-2),var(--bg-1) 85%)!important;
+ border:1px solid var(--bronze-dim)!important;
+ box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 16px 34px -16px rgba(0,0,0,.98)!important
+}
+.carta .nm,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .nm{color:var(--gold-bright)!important;font-size:18px!important;letter-spacing:.08em!important;text-transform:uppercase;margin-bottom:8px}
+.carta .tx,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx{font-family:"IM Fell English",Georgia,serif!important;font-size:17.5px!important;color:var(--ink-1)!important;line-height:1.58!important}
+.carta .tx::first-letter,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx::first-letter{
+ float:none!important;font-size:1.38em!important;line-height:1!important;padding:0!important;margin-right:1px!important;color:var(--gold-bright)!important
+}
 .carta .meta,.carta .ds,.carta .sm,.carta .xs,.carta .mut,.carta p,.carta li,.carta small,.carta label,
-:where(body:not(:has(.board3d-wrap,.nemici))) .carta .meta,:where(body:not(:has(.board3d-wrap,.nemici))) .mano .carta .ds,:where(body:not(:has(.board3d-wrap,.nemici))) .banco .carta .ds{color:var(--ink-2)}
-.carta b,.carta strong,.carta h3{color:var(--ink-1)}
-.carta .art,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art{border-radius:var(--raggio);box-shadow:0 0 0 1px var(--bronze-dim)}
-.carta .art .art-img,.carta .art img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art .art-img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art img{filter:none}
+:where(body:not(:has(.board3d-wrap,.nemici))) .carta .meta,:where(body:not(:has(.board3d-wrap,.nemici))) .mano .carta .ds,:where(body:not(:has(.board3d-wrap,.nemici))) .banco .carta .ds{color:var(--ink-2)!important}
+.carta b,.carta strong,.carta h3{color:var(--ink-1)!important}
+.carta .art,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art{border-radius:var(--raggio)!important;border:1px solid var(--bronze)!important;box-shadow:0 8px 22px -10px #000!important}
+.carta .art .art-img,.carta .art img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art .art-img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art img{filter:none!important}
 .carta.dorso,:where(body:not(:has(.board3d-wrap,.nemici))) .carta.dorso{box-shadow:inset 0 0 0 1px var(--bronze),0 14px 26px -10px #000}
 
-/* scelte narrative a fasce orizzontali stile Quests/Codex */
-.scelte-lista{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+/* ---------- scelte narrative a fasce orizzontali stile Quests/Codex ---------- */
+.scelte-lista{display:flex;flex-direction:column;gap:10px;margin:10px 0}
 .scelta-fascia{
- position:relative;display:block;width:100%;text-align:left;padding:14px 16px 14px 22px;cursor:pointer;
+ position:relative;display:block;width:100%;text-align:left;padding:15px 16px 15px 26px;cursor:pointer;
  color:var(--ink-1);border-radius:var(--raggio);border:1px solid var(--bronze-dim);
- background:linear-gradient(90deg,var(--bg-2),var(--bg-1));
- box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 8px 20px -12px rgba(0,0,0,.95);
+ background:linear-gradient(90deg,rgba(37,29,21,.95),rgba(18,15,12,.96));
+ box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 10px 22px -12px rgba(0,0,0,.95);
  transition:border-color .18s var(--ease-out),background .18s var(--ease-out),box-shadow .18s var(--ease-out)
 }
 .scelta-fascia::before{
- content:"";position:absolute;left:9px;top:50%;width:6px;height:6px;
+ content:"";position:absolute;left:11px;top:50%;width:7px;height:7px;
  transform:translateY(-50%) rotate(45deg);background:var(--bronze);transition:background .18s,box-shadow .18s
 }
-.scelta-fascia .nm{display:block;font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1)}
-.scelta-fascia .tx{display:block;margin-top:4px;font-family:"IM Fell English",Georgia,serif;font-size:16px;line-height:1.45;color:var(--ink-2)}
+.scelta-fascia .nm{display:block;font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;font-size:14.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-1)}
+.scelta-fascia .tx{display:block;margin-top:4px;font-family:"IM Fell English",Georgia,serif;font-size:15.5px;line-height:1.45;color:var(--ink-2)}
 .scelta-fascia .tx svg{width:16px;height:16px;vertical-align:-3px;display:inline-block}
 .scelta-fascia .voti{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:700 12px/1.2 "Alegreya Sans",sans-serif;color:var(--gold-bright)}
-.scelta-fascia.scelta,.scelta-fascia.mia,.scelta-fascia[aria-pressed=true]{
+.scelta-fascia:hover:not(:disabled),.scelta-fascia.scelta,.scelta-fascia.mia,.scelta-fascia[aria-pressed=true]{
  border-color:var(--gold);
- background:radial-gradient(80% 140% at 0% 50%,rgba(230,179,76,.18),transparent 70%),linear-gradient(90deg,var(--bg-3),var(--bg-2));
- box-shadow:inset 0 0 0 1px rgba(246,215,138,.25),0 0 22px -10px rgba(230,179,76,.5)
+ background:radial-gradient(75% 160% at 0% 50%,rgba(230,179,76,.22),transparent 72%),linear-gradient(90deg,var(--bg-3),var(--bg-2));
+ box-shadow:inset 0 0 0 1px rgba(246,215,138,.3),0 0 24px -10px rgba(230,179,76,.55)
 }
 .scelta-fascia.scelta::before,.scelta-fascia.mia::before,.scelta-fascia[aria-pressed=true]::before{
- background:var(--gold-bright);box-shadow:0 0 10px rgba(246,215,138,.75)
+ background:var(--gold-bright);box-shadow:0 0 12px rgba(246,215,138,.85)
 }
 
-/* ---------- pulsanti incisi ---------- */
+/* ---------- pulsanti forgiati in bronzo/ferro/rubino ---------- */
 .bt,:where(body:not(:has(.board3d-wrap,.nemici))) .bt{
- clip-path:none;border-radius:var(--raggio);min-height:48px;padding:10px 20px;border:1px solid var(--bronze);
- font:800 13.5px/1.15 "Shippori Mincho B1",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;
- text-shadow:0 1px 2px rgba(0,0,0,.85);color:var(--ink-1);
- background:var(--ui-bottone-secondario,none) center/100% 100%,linear-gradient(180deg,var(--bg-3),var(--bg-2));
- box-shadow:inset 0 0 0 2px var(--bg-1),inset 0 1px 0 rgba(246,215,138,.12),0 8px 18px -10px rgba(0,0,0,.95);
+ clip-path:none!important;border-radius:var(--raggio)!important;min-height:48px;padding:10px 20px!important;
+ border:1px solid var(--bronze)!important;
+ font:800 13px/1.15 "Shippori Mincho B1",Georgia,serif!important;letter-spacing:.16em!important;text-transform:uppercase!important;
+ text-shadow:0 1px 3px rgba(0,0,0,.95)!important;color:var(--ink-1)!important;
+ background:linear-gradient(180deg,#2c2218 0%,#1b1510 52%,#130f0c 100%)!important;
+ box-shadow:inset 0 0 0 3px rgba(9,7,6,.65),inset 0 1px 0 rgba(246,215,138,.22),0 10px 20px -10px rgba(0,0,0,.96)!important;
  transition:transform .15s var(--ease-out),border-color .15s var(--ease-out),box-shadow .15s var(--ease-out),filter .15s var(--ease-out)
 }
 .bt.sang,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.sang{
- min-height:52px;color:#ffffff;border-color:var(--gold);
- background:var(--ui-bottone-primario,none) center/100% 100%,linear-gradient(180deg,#c7353b,var(--crimson) 55%,var(--crimson-s));
- box-shadow:inset 0 1px 0 rgba(255,220,200,.28),inset 0 0 0 2px rgba(9,7,6,.35),0 10px 24px -10px rgba(181,43,49,.75)
+ min-height:52px;color:#ffffff!important;border-color:var(--gold)!important;
+ background:linear-gradient(180deg,#cc363d 0%,var(--crimson) 52%,var(--crimson-s) 100%)!important;
+ box-shadow:inset 0 0 0 3px rgba(9,7,6,.38),inset 0 1px 0 rgba(255,228,200,.36),0 12px 26px -10px rgba(181,43,49,.82)!important
 }
 .bt.leg,.bt.sec,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.leg{
- color:var(--ink-1);background:rgba(18,15,12,.55);border-color:var(--bronze-dim);box-shadow:none
+ color:var(--ink-1)!important;border-color:var(--bronze)!important;
+ background:linear-gradient(180deg,#241c14 0%,#15110d 100%)!important;
+ box-shadow:inset 0 0 0 2px rgba(9,7,6,.65),inset 0 1px 0 rgba(230,179,76,.14),0 6px 14px -8px rgba(0,0,0,.92)!important
 }
-.bt:active:not(:disabled),:where(body:not(:has(.board3d-wrap,.nemici))) .bt:active:not(:disabled){transform:scale(.98);filter:brightness(1.12)}
-.bt.sang:active:not(:disabled){background:var(--ui-bottone-primario-premuto,none) center/100% 100%,linear-gradient(180deg,#d04248,var(--crimson))}
+.bt:active:not(:disabled),:where(body:not(:has(.board3d-wrap,.nemici))) .bt:active:not(:disabled){transform:scale(.98);filter:brightness(1.14)}
 @media (hover:hover){
- .bt:hover:not(:disabled){border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--bg-1),0 0 18px -8px rgba(230,179,76,.45)}
- .bt.sang:hover:not(:disabled){filter:brightness(1.1)}
+ .bt:hover:not(:disabled){
+  border-color:var(--gold)!important;color:var(--gold-bright)!important;
+  box-shadow:inset 0 0 0 3px rgba(9,7,6,.5),inset 0 1px 0 rgba(246,215,138,.3),0 0 22px -8px rgba(230,179,76,.55)!important
+ }
+ .bt.sang:hover:not(:disabled){color:#ffffff!important;filter:brightness(1.12)}
 }
-.bt:focus-visible,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+.bt:focus-visible,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:focus-visible{outline:2px solid var(--gold-bright)!important;outline-offset:3px}
 .bt:disabled,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:disabled{
- filter:none;cursor:not-allowed;color:var(--ink-3);border-color:var(--bronze-soft);
- background:var(--ui-bottone-disabilitato,none) center/100% 100%,var(--bg-1);box-shadow:none;opacity:1
+ filter:none!important;cursor:not-allowed;color:var(--ink-3)!important;border-color:var(--bronze-soft)!important;
+ background:var(--bg-1)!important;box-shadow:none!important;opacity:1!important
 }
 
 /* campi input */
 input,textarea,select{
- border-radius:var(--raggio-s);border:1px solid var(--bronze-dim);background:var(--bg-0);
- color:var(--ink-1);font-family:"Alegreya Sans",sans-serif;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)
+ border-radius:var(--raggio-s)!important;border:1px solid var(--bronze-dim)!important;background:var(--bg-0)!important;
+ color:var(--ink-1)!important;font-family:"Alegreya Sans",sans-serif;box-shadow:inset 0 2px 8px rgba(0,0,0,.75)!important
 }
-input:focus,textarea:focus,select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--amber-glow)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)!important;outline:none;box-shadow:0 0 0 3px var(--amber-glow)!important}
 ::placeholder{color:var(--ink-3);opacity:1}
 :focus-visible{outline-color:var(--gold-bright)}
 
 /* ---------- barre Vita ed Eco incise ---------- */
-.bar{height:8px;border-radius:2px;background:var(--bg-0);border:1px solid var(--bronze-dim);overflow:hidden}
-.bar i{background:var(--ui-barra-vita,none) center/100% 100%,linear-gradient(90deg,var(--crimson-s),#dc434a);transition:width .5s var(--ease-out)}
+.bar{height:9px;border-radius:2px;background:var(--bg-0);border:1px solid var(--bronze-dim);overflow:hidden}
+.bar i{background:linear-gradient(90deg,var(--crimson-s),#dc434a);transition:width .5s var(--ease-out)}
 .pips i{background:var(--bg-3);border:1px solid var(--bronze-soft)}
 
-/* ---------- scheda, schede (.schede / .pick) e statistiche ---------- */
+/* ---------- scheda, linguette (.schede / .pick) e statistiche ---------- */
 .schede button,.pick button{
- border-radius:var(--raggio-s);background:var(--bg-2);color:var(--ink-2);
- border:1px solid var(--bronze-dim);box-shadow:none;min-height:48px;
- font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700;letter-spacing:.08em
+ border-radius:var(--raggio-s)!important;background:linear-gradient(180deg,var(--bg-2),var(--bg-1))!important;
+ color:var(--ink-2)!important;border:1px solid var(--bronze-dim)!important;box-shadow:inset 0 0 0 2px var(--bg-1)!important;
+ min-height:48px;font-family:"Shippori Mincho B1",Georgia,serif!important;font-weight:700;letter-spacing:.08em
 }
 .schede button[aria-pressed=true],.pick button[aria-pressed=true]{
- color:var(--gold-bright);background:radial-gradient(90% 140% at 50% 0%,rgba(230,179,76,.18),transparent 75%),var(--bg-3);
- border-color:var(--gold);box-shadow:0 0 16px -8px rgba(230,179,76,.55)
+ color:var(--gold-bright)!important;
+ background:radial-gradient(90% 140% at 50% 0%,rgba(230,179,76,.22),transparent 75%),var(--bg-3)!important;
+ border-color:var(--gold)!important;box-shadow:0 0 18px -8px rgba(230,179,76,.6)!important
 }
-.stat{background:var(--bg-2);border-radius:var(--raggio-s);border:1px solid var(--bronze-dim);box-shadow:inset 0 0 0 2px var(--bg-1)}
-.stat b{color:var(--gold-bright)}
+.stat{background:linear-gradient(180deg,var(--bg-2),var(--bg-1))!important;border-radius:var(--raggio-s)!important;border:1px solid var(--bronze-dim)!important;box-shadow:inset 0 0 0 3px var(--bg-1)!important}
+.stat b{color:var(--gold-bright)!important}
 .log li{border-bottom:1px solid var(--bronze-soft);padding:8px 0;color:var(--ink-2)}
 
-/* ---------- fascia gruppo in-flusso (regge fino a 8 PG su 1 riga) ---------- */
-#fascia5e-slot{margin:10px 0 6px}
+/* ---------- fascia gruppo in-flusso (regge 8 PG su 1 riga, barre Vita rubino) ---------- */
+#fascia5e-slot{margin:10px 0 4px}
 #fascia5e.in-flusso{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;width:auto!important;transform:none!important;border-radius:0!important;display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding:4px 2px 6px;background:transparent;border:0;box-shadow:none}
-#fascia5e.in-flusso .fg-pg{
- flex:0 0 auto;min-width:148px;max-width:190px;border-radius:var(--raggio);
- background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--bronze-dim);color:var(--ink-1)
+#fascia5e .fg-pg{
+ flex:0 0 auto;min-width:154px;max-width:210px;border-radius:var(--raggio)!important;
+ background:linear-gradient(180deg,var(--bg-2),var(--bg-1))!important;border:1px solid var(--bronze-dim)!important;
+ box-shadow:inset 0 0 0 2px var(--bg-1)!important;color:var(--ink-1)!important
 }
-#fascia5e.in-flusso .fg-pg.turno{border-color:var(--gold);box-shadow:0 0 16px -6px rgba(230,179,76,.55)}
+#fascia5e .fg-pg.turno{border-color:var(--gold)!important;box-shadow:0 0 18px -6px rgba(230,179,76,.65)!important}
+#fascia5e .fg-pf{background:linear-gradient(90deg,var(--crimson-s),#e0484f)!important}
+#fascia5e .fg-rt{border:1.5px solid var(--bronze)!important;box-shadow:0 0 0 2px var(--bg-0)}
+#fascia5e .fg-pg.turno .fg-rt{border-color:var(--gold-bright)!important}
 
 /* ---------- manovre compatte nello scontro 5e ---------- */
 .manovre-box{
@@ -238,38 +298,53 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold);outline:none;bo
 }
 .manovre-box>summary{
  cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
- font:800 12px/1.2 "Shippori Mincho B1",Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-bright)
+ font:800 12px/1.2 "Shippori Mincho B1",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-bright)
 }
 .manovre-box>summary::-webkit-details-marker{display:none}
 .manovre-box>summary::after{content:"▾";color:var(--gold);transition:transform .2s var(--ease-out)}
 .manovre-box[open]>summary::after{transform:rotate(180deg)}
 .manovre-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.manovre-grid .bt{min-height:44px;padding:8px 6px;font-size:11.5px;letter-spacing:.08em}
+.manovre-grid .bt{min-height:42px;padding:8px 6px!important;font-size:11px!important;letter-spacing:.08em!important}
 
-/* ---------- copertina / hero ---------- */
-.hero{border-radius:var(--raggio);border:1px solid var(--bronze-dim);box-shadow:var(--ombra2)}
-.hero h1{color:var(--ink-1);text-shadow:0 2px 18px rgba(0,0,0,.92)}
-.hero p,.hero .tx{font-family:"IM Fell English",Georgia,serif;color:var(--ink-1);text-shadow:0 1px 10px rgba(0,0,0,.92)}
+/* ---------- copertina / hero RPG compatta sopra la piega ---------- */
+.hero{
+ min-height:190px!important;max-height:300px!important;border-radius:var(--raggio)!important;
+ border:1px solid var(--bronze)!important;box-shadow:var(--ombra2)!important;overflow:hidden
+}
+.hero.basso{min-height:92px!important;max-height:126px!important}
+.hero .tx{background:linear-gradient(180deg,rgba(9,7,6,.1),rgba(9,7,6,.78) 45%,rgba(9,7,6,.96) 100%)!important}
+.hero h1{color:var(--gold-bright)!important;text-shadow:0 2px 22px rgba(0,0,0,.95),0 0 24px rgba(230,179,76,.22)!important}
+.hero p,.hero .tx p{font-family:"IM Fell English",Georgia,serif!important;color:var(--ink-1)!important;text-shadow:0 1px 10px rgba(0,0,0,.95)!important}
 
 /* ---------- tabellone 3D wrapper e legenda ---------- */
-.board3d-wrap{border-radius:var(--raggio)!important;border:1px solid var(--bronze)!important;box-shadow:var(--ombra2)!important;background:var(--bg-0)}
+.board3d-wrap{
+ border-radius:var(--raggio)!important;border:1px solid var(--bronze)!important;
+ box-shadow:inset 0 0 0 3px var(--bg-1),0 18px 38px -16px rgba(0,0,0,.98)!important;background:var(--bg-0)
+}
+.b3d-leg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 4px;font-size:12.5px;color:var(--ink-2)}
 
 /* ---------- overlay #ov e carta tiro d20 (#tiro5e) ---------- */
 #ov .box:not(.gir),.tiro-carta{
  padding:20px 18px;
  border-radius:var(--raggio)!important;border:1px solid var(--bronze)!important;
- background:linear-gradient(180deg,var(--bg-2),var(--bg-1))!important;color:var(--ink-1)!important;
- box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 22px 48px rgba(0,0,0,.95)!important
+ background:
+  var(--angolo-tl) left 6px top 6px / 14px 14px no-repeat,
+  var(--angolo-tr) right 6px top 6px / 14px 14px no-repeat,
+  var(--angolo-bl) left 6px bottom 6px / 14px 14px no-repeat,
+  var(--angolo-br) right 6px bottom 6px / 14px 14px no-repeat,
+  linear-gradient(180deg,var(--bg-2),var(--bg-1))!important;
+ color:var(--ink-1)!important;
+ box-shadow:inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--bronze-soft),0 24px 52px rgba(0,0,0,.96)!important
 }
 .tiro-es.crit{color:var(--gold-bright)!important}
 .tiro-es.ok{color:var(--sage)!important}
 .tiro-es.ko,.tiro-es.fumble{color:var(--crimson-l)!important}
 
-/* ---------- pedine compagnia: medaglione con respiro dorato ---------- */
+/* ---------- pedine compagnia: medaglione circolare dorato ---------- */
 .pedina .nm{color:var(--ink-1);font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700}
-.pedina .anello{box-shadow:0 0 0 1px var(--bronze),0 6px 14px -6px rgba(0,0,0,.95)}
-.pedina.turno .anello{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(230,179,76,.5);animation:turno-respira 2.4s ease-in-out infinite}
-@keyframes turno-respira{50%{box-shadow:0 0 0 2px var(--gold-bright),0 0 26px rgba(246,215,138,.75)}}
+.pedina .anello{box-shadow:0 0 0 1.5px var(--bronze),0 6px 16px -6px rgba(0,0,0,.95)}
+.pedina.turno .anello{box-shadow:0 0 0 2px var(--gold),0 0 20px rgba(230,179,76,.55);animation:turno-respira 2.4s ease-in-out infinite}
+@keyframes turno-respira{50%{box-shadow:0 0 0 2px var(--gold-bright),0 0 28px rgba(246,215,138,.8)}}
 
 /* ---------- comparsa ---------- */
 @keyframes entra-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -281,10 +356,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold);outline:none;bo
 }
 
 /* ---------- dettagli di contrasto ---------- */
-.prezzo,:where(body:not(:has(.board3d-wrap,.nemici))) .prezzo{color:var(--gold-bright)}
+.prezzo,:where(body:not(:has(.board3d-wrap,.nemici))) .prezzo{color:var(--gold-bright)!important}
 .costo{background:radial-gradient(circle at 35% 30%,#8a6cc4,#5a3c98 45%,#24123e 80%)}
 .carta .rar{color:#fff}.carta .rar.r4{color:#1c1006}
-.bt.leg:disabled,.bt.sec:disabled,.bt.sang:disabled{opacity:1}
+.bt.leg:disabled,.bt.sec:disabled,.bt.sang:disabled{opacity:1!important}
 .pedina.giu{opacity:1;filter:none}
 .pedina.giu .anello{opacity:.45;filter:grayscale(.85)}
 .pedina.giu .nm{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--crimson-l)}

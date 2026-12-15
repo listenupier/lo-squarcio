@@ -116,13 +116,15 @@ function cartaMano({k,a,mira,ic,nm,ds,extra='',cls='',costo}){return `<div class
 function vHome(){
  const salv=LS.get('sq_lobby'),pre=(Q.get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
  return `<div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div>
+ <div class="home-grid">
  <div class="mat"><div class="tit">Entra al tavolo</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Shippori Mincho B1',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>
  <div class="mat"><div class="tit">Apri una partita</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p>
  ${salv&&salv.v===3?`<button class="bt sang full" data-u="riapri">Riprendi «${esc(salv.nome)}»</button><p class="xs" style="color:var(--mut)">Capitolo ${Math.min(C.CAP.length,salv.c.cap+1)} di ${C.CAP.length}</p>${(LS.get('sq_bk',[])||[]).length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${LS.get('sq_bk',[]).map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(String(b.scena))} · ${new Date(b.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</button>`).join('')}</details>`:''}<details data-k="nuova" ${APP.aperti.has('nuova')?'open':''}><summary style="color:var(--mut)">Nuova campagna</summary>`:''}
  <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${salv?'leg':''} full mt" data-u="nuova">${salv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>${salv?'</details>':''}
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details>
  ${TUT?`<button class="bt full mt" data-u="tutorial">Tutorial guidato (Capitolo 0)</button>`:''}</div></div>
- <p class="sm mut" style="text-align:center">Prima di sederti crea il tuo ${PGN} in <b>Scheda</b>.</p>`;
+ </div>
+ <p class="sm mut" style="text-align:center;margin-top:14px">Prima di sederti crea il tuo ${PGN} in <b>Scheda</b>.</p>`;
 }
 function vTutorial(){
  const t=APP.tutorial;if(!t||!TUT)return '';
@@ -152,23 +154,24 @@ function vScontro5e(){
  const v=vista5();if(!v)return '';
  const r=v.risorse||{};
  let h=`<div class="hero basso">${heroArt('scontro_banner')}<div class="tx"><p>Scontro · ${glT('round','Giro '+v.round)}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Aspetta: tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
- h+=`<div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>${barraB3D()}<div id="fascia5e-slot"></div>`;
+ h+=`<div class="scontro-layout"><div class="scontro-col-mappa"><div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>${barraB3D()}<div id="fascia5e-slot"></div></div><div class="scontro-col-comandi">`;
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
- if(ai)h+=`<div class="carta mt" style="border-left:4px solid var(--oro,#c9a24a)"><div class="nm">${esc(ai.titolo)}</div><div class="sm">${esc(ai.testo)}</div><div class="row mt"><button class="bt leg" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt leg" data-u="aiuto_off">Niente aiuti</button></div></div>`;
- if(v.messaggio)h+=`<div class="carta mt" style="border-left:4px solid var(--sangl)"><div class="sm">${esc(v.messaggio)}</div></div>`;
+ if(ai)h+=`<div class="carta" style="border-left:4px solid var(--gold);margin-bottom:10px"><div class="nm">${esc(ai.titolo)}</div><div class="sm">${esc(ai.testo)}</div><div class="row mt"><button class="bt leg" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt leg" data-u="aiuto_off">Niente aiuti</button></div></div>`;
+ if(v.messaggio)h+=`<div class="carta" style="border-left:4px solid var(--crimson-l);margin-bottom:10px"><div class="sm">${esc(v.messaggio)}</div></div>`;
  if(!v.esito&&v.tuoTurno){
-  h+=`<p class="sm mut" style="margin:8px 0">${glT('movimento','Movimento')}: <b>${r.movimento}</b> caselle · ${glT('azione','Azione')}: <b>${r.azione?'sì':r.attacchiRimasti>0?r.attacchiRimasti+' attacchi':'usata'}</b>. Tocca una casella verde per vedere il percorso, una rossa per vedere la probabilità; tocca di nuovo per agire.</p>`;
-  h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div><p class="xs mut" style="margin:6px 0 0">Cosa fanno: ${glT('scatto','Scatto')} · ${glT('disimpegno','Disimpegno')} · ${glT('schivata','Schivata')}</p>`;
+  h+=`<div class="mat" style="margin-top:0"><div class="tit">Comandi di turno</div><p class="sm mut" style="margin:0 0 10px">${glT('movimento','Movimento')}: <b>${r.movimento}</b> caselle · ${glT('azione','Azione')}: <b>${r.azione?'sì':r.attacchiRimasti>0?r.attacchiRimasti+' attacchi':'usata'}</b>.</p>`;
+  h+=`<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div><p class="xs mut" style="margin:8px 0 0">Guida: ${glT('scatto','Scatto')} · ${glT('disimpegno','Disimpegno')} · ${glT('schivata','Schivata')}</p>`;
   if(v.azioni&&v.azioni.length){
    const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni):{prioritarie:v.azioni,manovre:[]};
-   if(div.prioritarie.length)h+=`<div class="sec">Incantesimi e recupero</div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${div.prioritarie.map(a=>`<button class="bt full" style="font-size:.82rem;padding:8px 6px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
+   if(div.prioritarie.length)h+=`<div class="sec">Incantesimi e recupero</div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${div.prioritarie.map(a=>`<button class="bt full" style="font-size:.8rem;padding:8px 6px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
    if(div.manovre.length)h+=`<details class="manovre-box" data-k="manovre5e" ${APP.aperti.has('manovre5e')?'open':''}><summary>Altre manovre (${div.manovre.length})</summary><div class="manovre-grid">${div.manovre.map(a=>`<button class="bt leg full" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div></details>`;
   }
+  h+=`</div>`;
  }
  if(v.esito&&!live5())h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
- h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: vita ${p.hp}/${p.hpMax}${Number.isFinite(p.san)?` · Eco ${p.san}`:''}${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}${p.condizioni&&p.condizioni.length?' · '+esc(p.condizioni.join(', ')):''}</div>`).join('')}</div>`;
- const nuoveDa=righeNuove5e(v.log);h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.map((t,i)=>`<div class="xs${i>=nuoveDa?' nuova':''}">${esc(t)}</div>`).join('')}</div>`;
+ const nuoveDa=righeNuove5e(v.log);h+=`<div class="carta mt"><div class="nm">Cronaca</div>${v.log.slice(-8).map((t,i)=>`<div class="xs${i>=Math.max(0,nuoveDa-Math.max(0,v.log.length-8))?' nuova':''}" style="padding:3px 0;border-bottom:1px solid var(--bronze-soft)">${esc(t)}</div>`).join('')}</div>`;
  if(!live5())h+=`<button class="bt leg full mt" data-u="s5e_esci">Esci dallo scontro</button>`;
+ h+=`</div></div>`;
  return h;
 }
 function tocca5e(cell){if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca',.25);manda({type:'s5e',k:'tocca',x:cell.x,y:cell.y});return render()}if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
