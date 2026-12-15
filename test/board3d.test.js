@@ -31,11 +31,32 @@ test('gridToWorld e worldToGrid fanno round-trip esatto su griglie pari, dispari
 });
 
 test('calcolaColoreFog restituisce i colori attesi per buio (0), penombra (1) e luce (2)', () => {
-  assert.equal(SQ_BOARD3D.calcolaColoreFog(0), 'rgba(10,8,8,0.92)');
-  assert.equal(SQ_BOARD3D.calcolaColoreFog(1), 'rgba(10,8,8,0.48)');
+  // nebbia grigia (non nera): il buio non si confonde con i muri
+  assert.equal(SQ_BOARD3D.calcolaColoreFog(0), 'rgba(52,50,56,0.9)');
+  assert.equal(SQ_BOARD3D.calcolaColoreFog(1), 'rgba(40,38,44,0.5)');
   assert.equal(SQ_BOARD3D.calcolaColoreFog(2), 'rgba(0,0,0,0)');
   // Valori sconosciuti o negativi trattati come buio
-  assert.equal(SQ_BOARD3D.calcolaColoreFog(undefined), 'rgba(10,8,8,0.92)');
+  assert.equal(SQ_BOARD3D.calcolaColoreFog(undefined), 'rgba(52,50,56,0.9)');
+});
+
+test('bordiConfine: solo i lati delle celle raggiungibili che danno fuori dall\'insieme', () => {
+  const B = SQ_BOARD3D.bordiConfine;
+  assert.deepEqual(B([]), []);
+  const uno = B([{ x: 2, y: 3 }]).map((e) => e.lato).sort();
+  assert.deepEqual(uno, ['e', 'n', 'o', 's']);
+  // due celle affiancate: il lato in comune non è un confine
+  const due = B([{ x: 0, y: 0 }, { x: 1, y: 0 }]);
+  assert.equal(due.length, 6);
+  assert.ok(!due.some((e) => e.x === 0 && e.lato === 'e'));
+  assert.ok(!due.some((e) => e.x === 1 && e.lato === 'o'));
+});
+
+test('vistaIniziale: dall\'alto su schermo stretto o verticale, inclinata su schermo largo; scelta esplicita vince', () => {
+  const V = SQ_BOARD3D.vistaIniziale;
+  assert.equal(V({ larghezza: 390, altezza: 400 }), 'topdown');
+  assert.equal(V({ larghezza: 1100, altezza: 540 }), 'iso');
+  assert.equal(V({ larghezza: 390, altezza: 400, vista: 'iso' }), 'iso');
+  assert.equal(V({}), 'iso');
 });
 
 test('init headless senza THREE restituisce controller sicuro e gestisce toggleVista e requestRender', async () => {

@@ -16,7 +16,9 @@
   const ENTRATA_MS = 220;      // comparsa di una cella raggiungibile
   const PULSA_MS = 280;        // pulsazione della cella toccata
   const RIMBALZO_MS = 260;     // rimbalzo della pedina attiva all'arrivo
-  const OPACITA_CELLA = 0.42;
+  const OPACITA_CELLA = 0.34;
+  const FOG_PX = 16;         // pixel di nebbia per casella (serve al tratteggio)
+  const BORDO_SP = 0.07;     // spessore del contorno del movimento (in caselle)
   const clamp01 = (t) => Math.max(0, Math.min(1, t));
   const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 
@@ -63,8 +65,28 @@
 
   function calcolaColoreFog(visVal) {
     if (visVal === 2) return 'rgba(0,0,0,0)';
-    if (visVal === 1) return 'rgba(10,8,8,0.48)';
-    return 'rgba(10,8,8,0.92)';
+    if (visVal === 1) return 'rgba(40,38,44,0.5)';
+    return 'rgba(52,50,56,0.9)';
+  }
+
+  /* lati delle celle raggiungibili che confinano con celle fuori dall'insieme: il contorno del movimento */
+  function bordiConfine(celle = []) {
+    const dentro = new Set((celle || []).map((c) => c.x + ',' + c.y));
+    const out = [];
+    const LATI = [['n', 0, -1], ['s', 0, 1], ['o', -1, 0], ['e', 1, 0]];
+    for (const c of celle || []) {
+      for (const [lato, dx, dy] of LATI) if (!dentro.has((c.x + dx) + ',' + (c.y + dy))) out.push({ x: c.x, y: c.y, lato });
+    }
+    return out;
+  }
+
+  /* vista di partenza: dall'alto se il riquadro è stretto o verticale (telefono), inclinata se largo; opz.vista vince */
+  function vistaIniziale(opz = {}) {
+    if (opz.vista === 'iso' || opz.vista === 'topdown') return opz.vista;
+    const w = opz.larghezza || 0;
+    const h = opz.altezza || 0;
+    if (!w || !h) return 'iso';
+    return w < 640 || w / h < 1.15 ? 'topdown' : 'iso';
   }
 
   function detectMobile(opts) {
@@ -242,7 +264,7 @@
 
     const state = {
       mappa: null,
-      vista: 'iso',
+      vista: vistaIniziale({ vista: options.vista, larghezza: width, altezza: height }),
       zoom: 1,
       panX: 0,
       panZ: 0,
@@ -484,12 +506,14 @@
         gridPoints.push(new THREE.Vector3(-halfW, 0.01, pz), new THREE.Vector3(halfW, 0.01, pz));
       }
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridMat = new THREE.LineBasicMaterial({ color: 0x2c241d, transparent: true, opacity: 0.65 });
+      const gridMat = new THREE.LineBasicMaterial({ color: 0x8a7458, transparent: true, opacity: 0.45 });
       mapGroup.add(new THREE.LineSegments(gridGeo, gridMat));
 
       // Walls & water/chasms
       const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.96, 0.72, TILE_SIZE * 0.96);
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0x1c1613, roughness: 0.95 });
+      const latoMuro = new THREE.MeshStandardMaterial({ color: 0x4f443a, roughness: 0.95 });
+      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x8a7860, roughness: 0.9 });
+      const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x13222a, roughness: 0.35, metalness: 0.2 });
       let wallCount = 0;
@@ -518,7 +542,8 @@
       }
       if (wallCount === 0) {
         wallGeo.dispose();
-        wallMat.dispose();
+        latoMuro.dispose();
+        cimaMuro.dispose();
       }
       if (waterCount === 0) {
         waterGeo.dispose();
@@ -536,10 +561,10 @@
 
       // Fog of War overlay canvas
       const fogCanvas = document.createElement('canvas');
-      fogCanvas.width = cols;
-      fogCanvas.height = rows;
+      fogCanvas.width = cols * FOG_PX;
+      fogCanvas.height = rows * FOG_PX;
       const fogCtx = fogCanvas.getContext('2d');
-      fogCtx.clearRect(0, 0, cols, rows);
+      fogCtx.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
       const fogTex = new THREE.CanvasTexture(fogCanvas);
       fogTex.magFilter = THREE.NearestFilter;
       fogTex.minFilter = THREE.NearestFilter;
@@ -573,23 +598,32 @@
       const cols = state.mappa.cols || 10;
       const rows = state.mappa.rows || 10;
       const ctx = state.fogCtx;
-      ctx.clearRect(0, 0, cols, rows);
+      const P = FOG_PX;
+      ctx.clearRect(0, 0, cols * P, rows * P);
+      ctx.lineWidth = 2;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const v = visibilitaUint8Array[y * cols + x];
           ctx.fillStyle = calcolaColoreFog(v);
-          ctx.fillRect(x, y, 1, 1);
+          ctx.fillRect(x * P, y * P, P, P);
+          if (v === 2) continue;
+          // tratteggio diagonale: «qui non vedi», diverso da un muro
+          ctx.strokeStyle = v === 1 ? 'rgba(170,165,160,0.12)' : 'rgba(170,165,160,0.22)';
+          ctx.beginPath();
+          for (let k = -P; k < P; k += 8) { ctx.moveTo(x * P + k, y * P + P); ctx.lineTo(x * P + k + P, y * P); }
+          ctx.stroke();
         }
       }
       state.fogTex.needsUpdate = true;
       requestRender();
     }
 
-    function evidenziaCelle(celleMovimento = [], celleAttacco = []) {
+    function evidenziaCelle(celleMovimento = [], celleAttacco = [], opz = {}) {
       if (!state.mappa) return;
       const attivo = state.tokens.find((t) => t.turno);
       const origine = attivo ? { x: attivo.x, y: attivo.y } : null;
-      const chiave = chiaveCelle(celleMovimento, celleAttacco, origine);
+      const sel = opz && opz.selezione && Number.isFinite(opz.selezione.x) ? opz.selezione : null;
+      const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '');
       if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
       state.chiaveCelle = chiave;
       disposeGroup(highlightGroup);
@@ -618,11 +652,61 @@
         }
       };
 
-      addCells(celleMovimento, 0x3fb59a);
+      const percorso = Boolean(sel && sel.tipo === 'muovi');
+      addCells(celleMovimento, percorso ? 0x6fdcbc : 0x3fb59a);
       addCells(celleAttacco, 0xa3141c);
       geo.dispose();
+      if (percorso) disegnaPercorso(celleMovimento, cols, rows);
+      else disegnaConfine(celleMovimento, cols, rows);
+      if (sel) disegnaCornice(sel, sel.tipo === 'muovi' ? 0xffd98a : 0xff5a5f, cols, rows);
       state.onda = celleOnda.length ? { start: performance.now(), celle: celleOnda } : null;
       requestRender();
+    }
+
+    // contorno netto del movimento raggiungibile: strisce sottili sui lati di confine
+    function disegnaConfine(celle, cols, rows) {
+      const bordi = bordiConfine(celle);
+      if (!bordi.length) return;
+      const mat = new THREE.MeshBasicMaterial({ color: 0x9ff5da, transparent: true, opacity: 0.95, depthWrite: false });
+      const geoH = new THREE.PlaneGeometry(TILE_SIZE, BORDO_SP);
+      for (const b of bordi) {
+        const wp = gridToWorld(b.x, b.y, cols, rows, TILE_SIZE);
+        const m = new THREE.Mesh(geoH, mat);
+        m.rotation.x = -Math.PI / 2;
+        if (b.lato === 'e' || b.lato === 'o') m.rotation.z = Math.PI / 2;
+        const d = TILE_SIZE / 2 - BORDO_SP / 2;
+        m.position.set(wp.x + (b.lato === 'e' ? d : b.lato === 'o' ? -d : 0), 0.035, wp.z + (b.lato === 's' ? d : b.lato === 'n' ? -d : 0));
+        highlightGroup.add(m);
+      }
+    }
+
+    // percorso scelto: un punto d'ottone per ogni passo
+    function disegnaPercorso(celle, cols, rows) {
+      const geoP = new THREE.CircleGeometry(0.13, 16);
+      const mat = new THREE.MeshBasicMaterial({ color: 0xffe3a6, transparent: true, opacity: 0.95, depthWrite: false });
+      for (const c of celle || []) {
+        const wp = gridToWorld(c.x, c.y, cols, rows, TILE_SIZE);
+        const m = new THREE.Mesh(geoP, mat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(wp.x, 0.04, wp.z);
+        highlightGroup.add(m);
+      }
+    }
+
+    // casella scelta: cornice spessa che resta finché la scelta vale
+    function disegnaCornice(cella, colore, cols, rows) {
+      const wp = gridToWorld(cella.x, cella.y, cols, rows, TILE_SIZE);
+      const mat = new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 1, depthWrite: false, depthTest: false });
+      const sp = 0.11;
+      const d = TILE_SIZE / 2 - sp / 2;
+      for (const [dx, dz, rz] of [[0, -d, 0], [0, d, 0], [-d, 0, 1], [d, 0, 1]]) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(TILE_SIZE, sp), mat);
+        m.rotation.x = -Math.PI / 2;
+        if (rz) m.rotation.z = Math.PI / 2;
+        m.position.set(wp.x + dx, 0.05, wp.z + dz);
+        m.renderOrder = 8;
+        highlightGroup.add(m);
+      }
     }
 
     function aggiornaPedine(tokens = []) {
@@ -675,11 +759,23 @@
           hpFill.position.set(0, 0.52, 0.006);
           standee.add(hpFill);
 
+          // alone «tocca a te»: largo e chiaro, visibile anche dall'alto e sopra le celle
+          const alone = new THREE.Mesh(
+            new THREE.RingGeometry(0.47, 0.62, 32),
+            new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, side: THREE.DoubleSide })
+          );
+          alone.rotation.x = -Math.PI / 2;
+          alone.position.y = 0.05;
+          alone.renderOrder = 9;
+          alone.visible = false;
+          rootObj.add(alone);
+
           tokenGroup.add(rootObj);
           entry = {
             root: rootObj,
             base,
             ring,
+            alone,
             standee,
             hpBg,
             hpFill,
@@ -698,6 +794,7 @@
         entry.base.material.color.setHex(baseColor);
         entry.ring.material.color.setHex(baseColor);
         entry.ring.visible = Boolean(tok.turno);
+        entry.alone.visible = Boolean(tok.turno);
 
         const maxHp = Math.max(1, tok.maxHp ?? tok.hpMax ?? 1);
         const ratio = Math.max(0, Math.min(1, (tok.hp ?? maxHp) / maxHp));
@@ -956,6 +1053,8 @@
     gridToWorld,
     worldToGrid,
     calcolaColoreFog,
+    bordiConfine,
+    vistaIniziale,
     proiettaSuSchermo,
     ritaglioRitratto,
     anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, anelloEvidenza, EVIDENZA_MS, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }
