@@ -116,8 +116,8 @@ function cartaMano({k,a,mira,ic,nm,ds,extra='',cls='',costo}){return `<div class
 function vHome(){
  const salv=LS.get('sq_lobby'),pre=(Q.get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
  return `<div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div>
- <div class="mat"><div class="tit">Entra al tavolo</div><div class="carta"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:400 32px 'Dela Gothic One';letter-spacing:.2em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>
- <div class="mat"><div class="tit">Apri una partita</div><div class="carta"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p>
+ <div class="mat"><div class="tit">Entra al tavolo</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Shippori Mincho B1',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>
+ <div class="mat"><div class="tit">Apri una partita</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p>
  ${salv&&salv.v===3?`<button class="bt sang full" data-u="riapri">Riprendi «${esc(salv.nome)}»</button><p class="xs" style="color:var(--mut)">Capitolo ${Math.min(C.CAP.length,salv.c.cap+1)} di ${C.CAP.length}</p>${(LS.get('sq_bk',[])||[]).length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${LS.get('sq_bk',[]).map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(String(b.scena))} · ${new Date(b.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</button>`).join('')}</details>`:''}<details data-k="nuova" ${APP.aperti.has('nuova')?'open':''}><summary style="color:var(--mut)">Nuova campagna</summary>`:''}
  <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${salv?'leg':''} full mt" data-u="nuova">${salv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>${salv?'</details>':''}
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details>
@@ -152,14 +152,18 @@ function vScontro5e(){
  const v=vista5();if(!v)return '';
  const r=v.risorse||{};
  let h=`<div class="hero basso">${heroArt('scontro_banner')}<div class="tx"><p>Scontro · ${glT('round','Giro '+v.round)}</p><h1>${v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Aspetta: tocca a '+esc(v.turnoDi):'Tocca ai mostri'}</h1></div></div>`;
- h+=`<div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>${barraB3D()}`;
+ h+=`<div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>${barraB3D()}<div id="fascia5e-slot"></div>`;
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
  if(ai)h+=`<div class="carta mt" style="border-left:4px solid var(--oro,#c9a24a)"><div class="nm">${esc(ai.titolo)}</div><div class="sm">${esc(ai.testo)}</div><div class="row mt"><button class="bt leg" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt leg" data-u="aiuto_off">Niente aiuti</button></div></div>`;
  if(v.messaggio)h+=`<div class="carta mt" style="border-left:4px solid var(--sangl)"><div class="sm">${esc(v.messaggio)}</div></div>`;
  if(!v.esito&&v.tuoTurno){
   h+=`<p class="sm mut" style="margin:8px 0">${glT('movimento','Movimento')}: <b>${r.movimento}</b> caselle · ${glT('azione','Azione')}: <b>${r.azione?'sì':r.attacchiRimasti>0?r.attacchiRimasti+' attacchi':'usata'}</b>. Tocca una casella verde per vedere il percorso, una rossa per vedere la probabilità; tocca di nuovo per agire.</p>`;
-  h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sec':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div><p class="xs mut" style="margin:6px 0 0">Cosa fanno: ${glT('scatto','Scatto')} · ${glT('disimpegno','Disimpegno')} · ${glT('schivata','Schivata')}</p>`;
-  if(v.azioni&&v.azioni.length)h+=`<div class="sec">Altre azioni</div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${v.azioni.map(a=>`<button class="bt leg full" style="font-size:.9rem;padding:8px 4px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
+  h+=`<div class="stats mt" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${[['scatto','Scatto'],['disimpegno','Disimpegno'],['schivata','Schivata'],['fine','Fine turno']].map(([k,n])=>`<button class="bt ${k==='fine'?'sang':'leg'} full" data-u="s5e:${k}" ${k!=='fine'&&!r.azione?'disabled':''}>${n}</button>`).join('')}</div><p class="xs mut" style="margin:6px 0 0">Cosa fanno: ${glT('scatto','Scatto')} · ${glT('disimpegno','Disimpegno')} · ${glT('schivata','Schivata')}</p>`;
+  if(v.azioni&&v.azioni.length){
+   const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni):{prioritarie:v.azioni,manovre:[]};
+   if(div.prioritarie.length)h+=`<div class="sec">Incantesimi e recupero</div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${div.prioritarie.map(a=>`<button class="bt full" style="font-size:.82rem;padding:8px 6px" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div>`;
+   if(div.manovre.length)h+=`<details class="manovre-box" data-k="manovre5e" ${APP.aperti.has('manovre5e')?'open':''}><summary>Altre manovre (${div.manovre.length})</summary><div class="manovre-grid">${div.manovre.map(a=>`<button class="bt leg full" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}>${esc(a.n)}</button>`).join('')}</div></details>`;
+  }
  }
  if(v.esito&&!live5())h+=`<button class="bt sang full mt" data-u="s5e_nuovo">Nuovo scontro</button>`;
  h+=`<div class="carta mt"><div class="nm">Compagnia</div>${v.pg.map(p=>`<div class="sm">${esc(p.nome)}: vita ${p.hp}/${p.hpMax}${Number.isFinite(p.san)?` · Eco ${p.san}`:''}${p.stato!=='attivo'?' · '+esc(p.stato.replace(/_/g,' ')):''}${p.condizioni&&p.condizioni.length?' · '+esc(p.condizioni.join(', ')):''}</div>`).join('')}</div>`;
@@ -392,10 +396,10 @@ function vScena(){
  }
  h+='</div>';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
- h+=`<div class="vassoio"><div class="mano-t"><span>Le vostre carte: trascinatene una sul tappeto per votare</span><span>${nv}/${m.length}</span></div>`;
- h+=`<div class="mano">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
+ h+=`<div class="sec">Le vostre scelte · ${nv}/${m.length}</div><div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
   const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${STAT[o.prova.stat]} ${o.prova.cd}+`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
-  return cartaMano({k:'v'+o.i,a:puo?{type:'voto',pid:p.id,v:o.i}:null,ic:ico(o.req?.gilda?'g_'+o.req.gilda:o.req?.razza?'r_'+o.req.razza:o.prova?SI[o.prova.stat]:'u_voto'),nm:o.t,ds:`<span class="meta">${ds}</span>`,extra:`<div class="gettoni">${chi.map(get).join('')}</div>`,cls:mia?'mia':''})}).join('')}</div></div>`;
+  const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
+  return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
  return h+aigmBox()+(p?'':entraBox());
 }
@@ -680,7 +684,7 @@ function render(){
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
  $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suono acceso':'Suono spento');
  montaBoard3D();
- window.SQ_FASCIA5E?.aggiorna(APP.tab==='gioco'?vista5():null,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e});
+ window.SQ_FASCIA5E?.aggiorna(APP.tab==='gioco'?vista5():null,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
  mostraFlash();suoniNuovi();feritePg();avvisa(dafare);
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();

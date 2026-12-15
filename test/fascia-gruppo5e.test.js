@@ -58,3 +58,81 @@ test('fascia: tempi di ritardo e tremolio come richiesti', () => {
   assert.equal(F.TREMA_MS, 120);
   assert.equal(F.SOGLIA_BASSA, 0.3);
 });
+
+test('separaAzioni: incantesimi, rialzati e liberati restano prioritari; solo le 6 manovre vanno in manovre', () => {
+  assert.equal(typeof F.separaAzioni, 'function');
+  const azioni = [
+    { k: 'inc:dardo', n: 'Dardo di fuoco', ok: true },
+    { k: 'rialzati', n: 'Rialzati', ok: true },
+    { k: 'liberati', n: 'Liberati', ok: true },
+    { k: 'afferra', n: 'Afferra', ok: true },
+    { k: 'spingi', n: 'Spingi via', ok: true },
+    { k: 'butta', n: 'Butta a terra', ok: true },
+    { k: 'aiuta', n: 'Aiuta', ok: true },
+    { k: 'nascondi', n: 'Nascondi', ok: true },
+    { k: 'prepara', n: 'Prepara', ok: true }
+  ];
+  const { prioritarie, manovre } = F.separaAzioni(azioni);
+  assert.deepEqual(prioritarie.map((a) => a.k), ['inc:dardo', 'rialzati', 'liberati']);
+  assert.deepEqual(manovre.map((a) => a.k), ['afferra', 'spingi', 'butta', 'aiuta', 'nascondi', 'prepara']);
+});
+
+test('fascia: montaggio in-flusso dentro opz.contenitore regge 8 personaggi senza appendere al body', () => {
+  const mkEl = (tag) => {
+    const el = {
+      tagName: tag.toUpperCase(), id: '', dataset: {}, style: {}, children: [], attrs: {},
+      classList: {
+        _s: new Set(),
+        add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
+        toggle(c, on) { if (on) this._s.add(c); else this._s.delete(c); },
+        contains(c) { return this._s.has(c); }
+      },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      addEventListener() {},
+      appendChild(ch) { ch.parentNode = this; this.children.push(ch); return ch; },
+      insertBefore(ch, ref) {
+        if (ch.parentNode && ch.parentNode.children) {
+          const idx = ch.parentNode.children.indexOf(ch);
+          if (idx >= 0) ch.parentNode.children.splice(idx, 1);
+        }
+        ch.parentNode = this;
+        const i = ref ? this.children.indexOf(ref) : -1;
+        if (i >= 0) this.children.splice(i, 0, ch); else this.children.push(ch);
+        return ch;
+      },
+      remove() {
+        if (this.parentNode && this.parentNode.children) {
+          const i = this.parentNode.children.indexOf(this);
+          if (i >= 0) this.parentNode.children.splice(i, 1);
+        }
+        this.parentNode = null;
+      },
+      querySelector() {
+        return { textContent: '', style: {}, classList: { add() {}, remove() {}, toggle() {} } };
+      }
+    };
+    return el;
+  };
+  const body = mkEl('body');
+  const slot = mkEl('div');
+  const vm = require('node:vm');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const ctx = {
+    document: { body, createElement: mkEl },
+    matchMedia: () => ({ matches: true }),
+    setTimeout, clearTimeout
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/fascia-gruppo5e.js'), 'utf8'), ctx);
+  const creature = {};
+  const pedine = [];
+  for (let i = 1; i <= 8; i++) {
+    creature['p' + i] = { id: 'p' + i, lato: 'pg', nome: 'PG' + i, hp: 10, hpMax: 10, ca: 14 };
+    pedine.push({ id: 'p' + i, tipo: 'pg', nome: 'PG' + i, hp: 10, hpMax: 10, turno: i === 1 });
+  }
+  ctx.SQ_FASCIA5E.aggiorna({ pedine }, { ordine: Object.keys(creature), creature }, { contenitore: slot });
+  assert.equal(slot.children.length, 1);
+  assert.equal(body.children.length, 0);
+  assert.equal(slot.children[0].classList.contains('in-flusso'), true);
+  assert.equal(slot.children[0].children.length, 8);
+});
