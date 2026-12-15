@@ -73,6 +73,9 @@
     return out;
   }
 
+  /* scritte del riquadro, senza sigle: «Vita 8/10» e «Difesa 14» (la Classe Armatura) */
+  const etichette = (m) => [`Vita ${m.pf}`, m.ca != null ? `Difesa ${m.ca}` : ''];
+
   /* la barra entra sotto il 30% adesso (pulsa una volta per discesa, non a ogni ridisegno) */
   const entraInBasso = (statoPrima, statoOra) => statoOra === 'basso' && Boolean(statoPrima) && statoPrima !== 'basso';
 
@@ -117,12 +120,13 @@
     const perso = b.querySelector('.fg-perso');
     const n = b.querySelector('.fg-num');
     const h0 = prima[m.id];
-    b.setAttribute('aria-label', `${m.nome}: ${m.hp} punti ferita su ${m.hpMax}${m.ca != null ? `, CA ${m.ca}` : ''}${m.stato === 'terra' ? ', a terra' : ''}`);
+    b.setAttribute('aria-label', `${m.nome}: vita ${m.hp} su ${m.hpMax}${m.ca != null ? `, difesa ${m.ca}` : ''}${m.stato === 'terra' ? ', a terra' : ''}`);
     b.classList.toggle('turno', m.turno);
     b.classList.toggle('basso', m.stato === 'basso');
     b.classList.toggle('terra', m.stato === 'terra');
-    n.textContent = `${m.pf} PF`;
-    b.querySelector('.fg-ca').textContent = m.ca != null ? `CA ${m.ca}` : '';
+    const [vita, difesa] = etichette(m);
+    n.textContent = vita;
+    b.querySelector('.fg-ca').textContent = difesa;
     b.querySelector('.fg-pf').style.transform = `scaleX(${m.quota})`;
     if (h0 != null && m.hp < h0) {
       b.classList.remove('colpito'); void b.offsetWidth; b.classList.add('colpito');
@@ -172,7 +176,7 @@
     statoPrima = Object.fromEntries(lista.map((m) => [m.id, m.stato]));
   }
 
-  const SQ_FASCIA5E = { formattaPf, quota, statoPf, membri, cali, entraInBasso, aggiorna, SOGLIA_BASSA, RITARDO_PERSO_MS, TREMA_MS };
+  const SQ_FASCIA5E = { etichette, formattaPf, quota, statoPf, membri, cali, entraInBasso, aggiorna, SOGLIA_BASSA, RITARDO_PERSO_MS, TREMA_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_FASCIA5E;
   else root.SQ_FASCIA5E = SQ_FASCIA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
