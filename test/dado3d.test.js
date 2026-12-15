@@ -137,7 +137,7 @@ test('tiro: tiro.dadi del motore, due d20 affiancati, acceso quello scelto', () 
 });
 
 /* ---- coda dell'overlay con un DOM finto e timer manuali: ogni evento con tiro diventa un overlay ---- */
-const caricaConDom = () => {
+const caricaConDom = (ridotto = false) => {
   let ora = 0; let timer = []; let idT = 0;
   const elemento = (tag) => {
     const el = { tag, id: '', children: [], parentNode: null, innerHTML: '', listeners: {}, attrs: {},
@@ -153,7 +153,7 @@ const caricaConDom = () => {
   const body = elemento('body');
   const document = { body, createElement: elemento,
     getElementById: (id) => body.children.find((c) => c.id === id) || null };
-  const ctx = { Math, document, matchMedia: () => ({ matches: false }), Date: { now: () => ora },
+  const ctx = { Math, document, matchMedia: () => ({ matches: ridotto }), Date: { now: () => ora },
     setTimeout: (f, ms) => { timer.push({ id: ++idT, t: ora + ms, f }); return idT; },
     clearTimeout: (id) => { timer = timer.filter((x) => x.id !== id); } };
   ctx.globalThis = ctx;
@@ -220,4 +220,27 @@ test('coda: colpo senza campo tiro mostra comunque l\'overlay con il danno', () 
   D3.mostraTiri([{ id: 1, tipo: 'colpo', a: 'p', colpito: true, inflitti: 6 }]);
   assert.equal(carte().length, 1);
   assert.match(carte()[0].innerHTML, /tiro-n">6</);
+});
+
+test('coda: onAtterra scatta quando il d20 termina la rotazione, una volta per tiro, passando modello ed evento', () => {
+  const { D3, avanza } = caricaConDom(false);
+  const atterrati = [];
+  const ev1 = att(1, { a: 'pg1' }), ev2 = att(2, { a: 'pg2' });
+  D3.mostraTiri([ev1, ev2], { onAtterra: (m, orig) => atterrati.push({ id: orig.id, a: orig.a, numero: m.numero }) });
+  avanza(400);
+  assert.equal(atterrati.length, 0); // ancora in rotazione
+  avanza(600);
+  assert.equal(atterrati.length, 1);
+  assert.deepEqual(atterrati[0], { id: 1, a: 'pg1', numero: 12 });
+  avanza(4000);
+  assert.equal(atterrati.length, 2);
+  assert.deepEqual(atterrati[1], { id: 2, a: 'pg2', numero: 12 });
+});
+
+test('coda: con "riduci movimento" onAtterra scatta subito senza attendere la rotazione', () => {
+  const { D3, avanza } = caricaConDom(true);
+  const atterrati = [];
+  D3.mostraTiri([att(9, { a: 'nem1' })], { onAtterra: (m, orig) => atterrati.push(orig.id) });
+  avanza(10);
+  assert.deepEqual(atterrati, [9]);
 });

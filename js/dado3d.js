@@ -36,10 +36,10 @@ const D3={
     if(s.z<-.15)continue;
     ctx.beginPath();s.a.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
     const lum=Math.max(0,Math.min(1,.35+.5*(s.c[2])+.2*s.c[1]));
-    ctx.fillStyle=`rgb(${Math.round(70+150*lum)},${Math.round(62+140*lum)},${Math.round(52+120*lum)})`;ctx.fill();
-    ctx.lineWidth=2;ctx.strokeStyle='#14100c';ctx.lineJoin='round';ctx.stroke();
+    ctx.fillStyle=`rgb(${Math.round(20+52*lum)},${Math.round(16+44*lum)},${Math.round(13+36*lum)})`;ctx.fill();
+    ctx.lineWidth=1.8;ctx.strokeStyle='#8a6a39';ctx.lineJoin='round';ctx.stroke();
     if(s.z>.35){const cx=(s.a[0].x+s.a[1].x+s.a[2].x)/3,cy=(s.a[0].y+s.a[1].y+s.a[2].y)/3;
-     ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle='#2a0d10';ctx.font=`800 ${Math.round(W*.14)}px "Grenze Gotisch",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})()),0,0);ctx.restore()}
+     ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle=s.i===fi?'#f6d78a':'#c4b59c';ctx.font=`800 ${Math.round(W*.14)}px "Shippori Mincho B1",Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})()),0,0);ctx.restore()}
    }
   };
   if(ridotto()){draw(front);return} /* niente rotazione: la faccia del risultato, subito */
@@ -62,7 +62,7 @@ D3.fisico=async n=>{
   if(ridotto()||!root.WebGLRenderingContext)return false;
   if(!prova)prova=(async()=>{await carica();const M=root['dice-box-threejs'],DB=M.default||M.DiceBox||M;
    let h=document.getElementById('dadi3d');if(!h){h=document.createElement('div');h.id='dadi3d';document.body.appendChild(h)}
-   const b=new DB('#dadi3d',{theme_colorset:'white',theme_material:'plastic',shadows:true,sounds:false,theme_surface:'green-felt',light_intensity:.8,strength:1.2});await b.initialize();box=b;return true})();
+   const b=new DB('#dadi3d',{theme_colorset:'black',theme_customColorset:{background:'#15110E',foreground:'#F6D78A',outline:'#8A6A39',material:'metal'},theme_material:'metal',shadows:true,sounds:false,theme_surface:'default',light_intensity:.9,strength:1.2});await b.initialize();box=b;return true})();
   await prova;if(!box)return false;
   document.getElementById('dadi3d').classList.add('on');
   await Promise.race([box.roll('1d20@'+(Math.max(1,Math.min(20,n|0)))),new Promise((_,r)=>setTimeout(()=>r('timeout'),4000))]);
@@ -150,7 +150,8 @@ const cartaHtml=m=>(m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>
   `<div class="tiro-es ${m.esito.cls}">${escT(m.esito.testo)}${ESITO_GL[m.esito.cls]?glQ(ESITO_GL[m.esito.cls]):''}</div>`+
   (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'');
 const prossimoTiro=()=>{
- const m=coda.shift();if(!m)return;
+ const voce=coda.shift();if(!voce)return;
+ const {m,orig}=voce;
  const T=durataTiro(coda.length+1),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  const c=document.createElement('div');
  c.className='tiro-carta'+(rid?' rid':'');c.setAttribute('role','status');c.setAttribute('aria-live','polite');
@@ -160,14 +161,14 @@ const prossimoTiro=()=>{
  c.addEventListener('click',saltaTiro);
  if(c.querySelectorAll)c.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));
  if(conDado&&tiroOpz.suono)try{tiroOpz.suono('dado_lancio',.7)}catch(x){}
- tiroT.push(setTimeout(()=>{c.classList.add('fermo');if(tiroOpz.suono)try{tiroOpz.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}},rot));
+ tiroT.push(setTimeout(()=>{c.classList.add('fermo');if(tiroOpz.suono)try{tiroOpz.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}if(tiroOpz.onAtterra)try{tiroOpz.onAtterra(m,orig)}catch(x){}},rot));
  tiroT.push(setTimeout(()=>c.classList.add('via'),T.totale-T.uscita));
  tiroT.push(setTimeout(saltaTiro,T.totale));
 };
 D3.tiriMostrati=0;
 D3.mostraTiri=(eventi,opz={})=>{
  if(typeof document==='undefined')return 0;
- const nuovi=tiriDaMostrare(eventi).map(e=>modelloTiro(e,opz.nome));
+ const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome),orig}));
  tiroOpz=opz;
  coda=coda.concat(nuovi);
  const appeso=attivo&&(Date.now()-attivo.inizio>attivo.durata+GUARDIA_MS||!attivo.el.parentNode);
