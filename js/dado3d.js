@@ -106,7 +106,7 @@ const dadiTiro=t=>{
 const modelloTiro=(e,nome)=>{
  const t=e.tiro||null,attacco=ATTACCO.includes(e.tipo),inf=+e.inflitti||0;
  const dd=Array.isArray(e.dadiDanno)?e.dadiDanno:[],tipo=e.tipoDanno?` · ${e.tipoDanno}`:'';
- const danno=e.colpito!==false&&inf>0?(dd.length?`${dd.join(' + ')} → `:'')+`${inf} danni${tipo}`:'';
+ const danno=e.colpito!==false&&inf>0?(dd.length?`${dd.join(' + ')} → `:'')+`${inf} ${inf===1?'danno':'danni'}${tipo}`:'';
  const v=t&&t.vantaggio;
  return {
   chi:(typeof nome==='function'&&(nome(e.da)||nome(e.a)))||'',

@@ -268,7 +268,7 @@ function aigmBox(){
   }else if(r.testo){
    h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.testo)}</p>`;
   }
-  if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita||'prova')} (CD ${esc(r.richiesta_tiro.cd)})</p>`;
+  if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita||'prova')}, servono almeno ${esc(r.richiesta_tiro.cd)} (Difficoltà)${glQ('cd')}</p>`;
   if(r.scartati&&r.scartati.length)h+=`<p class="xs" style="color:#8a6a2a;margin:4px 0">Scartato dal canone: ${esc(r.scartati.join(', '))}</p>`;
   if(Array.isArray(r.scelte_rapide)&&r.scelte_rapide.length)h+=`<div class="row mt" style="flex-wrap:wrap;gap:6px">${r.scelte_rapide.map((sc,i)=>`<button class="bt" style="font-size:12px;padding:4px 8px" data-u="ai-scelta:${i}">${esc(sc)}</button>`).join('')}</div>`;
   h+='</div>';
