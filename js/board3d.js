@@ -18,6 +18,7 @@
   const RIMBALZO_MS = 260;     // rimbalzo della pedina attiva all'arrivo
   const OPACITA_CELLA = 0.34;
   const FOG_PX = 16;         // pixel di nebbia per casella (serve al tratteggio)
+  const LENTO_MS = 30;       // oltre questo tempo per disegno la resa si alleggerisce da sola
   const BORDO_SP = 0.07;     // spessore del contorno del movimento (in caselle)
   const clamp01 = (t) => Math.max(0, Math.min(1, t));
   const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
@@ -87,6 +88,99 @@
     const h = opz.altezza || 0;
     if (!w || !h) return 'iso';
     return w < 640 || w / h < 1.15 ? 'topdown' : 'iso';
+  }
+
+  /* qualità della resa: «bassa» su telefoni modesti (meno luci, texture piccole), «alta» altrove; opz.qualita vince */
+  function sceltaQualita(opz = {}) {
+    if (opz.qualita === 'alta' || opz.qualita === 'bassa') return opz.qualita;
+    if (!opz.mobile) return 'alta';
+    if ((opz.core && opz.core <= 4) || (opz.memoria && opz.memoria <= 3)) return 'bassa';
+    return 'alta';
+  }
+
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  /* tono di una lastra di pietra (0,88..1,12): stabile per mappa e casella, così il pavimento non «sfarfalla» */
+  function tonoCella(seed, x, y) {
+    return 0.88 + ((hashStr(String(seed) + ':' + x + ',' + y) % 1000) / 1000) * 0.24;
+  }
+
+  function canvas2d(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+  // pavimento di lastre: ogni casella un tono, fughe scure, bordo smussato (luce in alto a sinistra), granuli, qualche crepa
+  function texturaPavimento(THREE, mappa, tint, px) {
+    const cols = mappa.cols || 10;
+    const rows = mappa.rows || 10;
+    const c = canvas2d(cols * px, rows * px);
+    const ctx = c.getContext('2d');
+    const r = (tint >> 16) & 255, g = (tint >> 8) & 255, b = tint & 255;
+    const seed = mappa.id || 'mappa';
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        // pietra neutra calda, con appena un'ombra del colore dello strato: non si confonde col verde del movimento
+        const t = tonoCella(seed, x, y);
+        const X = x * px, Y = y * px;
+        ctx.fillStyle = 'rgb(' + Math.min(255, (92 + r * 0.5) * t | 0) + ',' + Math.min(255, (82 + g * 0.5) * t | 0) + ',' + Math.min(255, (70 + b * 0.5) * t | 0) + ')';
+        ctx.fillRect(X, Y, px, px);
+        let h = hashStr(seed + 'g' + x + ',' + y);
+        for (let i = 0; i < px / 2; i++) {
+          h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+          ctx.fillStyle = (h & 1) ? 'rgba(255,240,215,0.07)' : 'rgba(0,0,0,0.14)';
+          ctx.fillRect(X + (h % px), Y + ((h >>> 8) % px), 2, 2);
+        }
+        if (h % 6 === 0) {
+          ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(X + px * 0.2, Y + px * 0.3); ctx.lineTo(X + px * 0.5, Y + px * 0.55); ctx.lineTo(X + px * 0.78, Y + px * 0.48); ctx.stroke();
+        }
+        const s = Math.max(2, px / 24);
+        ctx.fillStyle = 'rgba(255,236,200,0.10)'; ctx.fillRect(X + s, Y + s, px - 2 * s, s); ctx.fillRect(X + s, Y + s, s, px - 2 * s);
+        ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(X + s, Y + px - 2 * s, px - 2 * s, s); ctx.fillRect(X + px - 2 * s, Y + s, s, px - 2 * s);
+      }
+    }
+    ctx.strokeStyle = 'rgba(8,6,4,0.9)';
+    ctx.lineWidth = Math.max(2, px / 14);
+    for (let x = 0; x <= cols; x++) { ctx.beginPath(); ctx.moveTo(x * px, 0); ctx.lineTo(x * px, rows * px); ctx.stroke(); }
+    for (let y = 0; y <= rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * px); ctx.lineTo(cols * px, y * px); ctx.stroke(); }
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 2;
+    return tex;
+  }
+
+  // lati dei muri: corsi di blocchi di pietra sfalsati
+  function texturaMuro(THREE, px) {
+    const c = canvas2d(px, px);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#2a221b';
+    ctx.fillRect(0, 0, px, px);
+    const file = 4, hF = px / file;
+    for (let i = 0; i < file; i++) {
+      const off = (i % 2) * px / 4;
+      for (let j = -1; j < 3; j++) {
+        const k = 0.78 + ((i * 7 + j * 13 + 20) % 5) * 0.07;
+        ctx.fillStyle = 'rgb(' + (112 * k | 0) + ',' + (96 * k | 0) + ',' + (80 * k | 0) + ')';
+        ctx.fillRect(off + j * px / 2 + 1, i * hF + 1, px / 2 - 2, hF - 2);
+        ctx.fillStyle = 'rgba(255,235,200,0.10)';
+        ctx.fillRect(off + j * px / 2 + 1, i * hF + 1, px / 2 - 2, 1);
+      }
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  // ombra finta sotto le pedine: un disco sfumato, costa quasi niente
+  function texturaOmbra(THREE) {
+    const c = canvas2d(64, 64);
+    const ctx = c.getContext('2d');
+    const gr = ctx.createRadialGradient(32, 32, 4, 32, 32, 31);
+    gr.addColorStop(0, 'rgba(0,0,0,0.78)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
   }
 
   function detectMobile(opts) {
@@ -257,8 +351,17 @@
     const fxGroup = new THREE.Group();
     scene.add(mapGroup, highlightGroup, tokenGroup, lightGroup, fxGroup);
 
-    scene.add(new THREE.AmbientLight(0xd8ceb4, 0.72));
-    const dirLight = new THREE.DirectionalLight(0xffe7c2, 0.55);
+    const nav = typeof navigator !== 'undefined' ? navigator : {};
+    const QUALITA = sceltaQualita({ qualita: options.qualita, mobile: isMobile, core: nav.hardwareConcurrency, memoria: nav.deviceMemory });
+    // luce più bassa e fredda attorno, calda dove ci sono le torce: il tavolo «si accende» vicino ai personaggi
+    scene.add(new THREE.AmbientLight(0xc8c0b0, 0.4));
+    scene.add(new THREE.HemisphereLight(0x8e9aae, 0x2a1a10, 0.32));
+    const ombraTex = texturaOmbra(THREE);
+    // torcia del personaggio di turno: una sola luce che passa di pedina in pedina (numero di luci costante)
+    const torcia = new THREE.PointLight(0xffa452, 0, 5.2, 1.4);
+    torcia.position.set(0, 1.15, 0);
+    scene.add(torcia);
+    const dirLight = new THREE.DirectionalLight(0xffe7c2, 0.5);
     dirLight.position.set(6, 12, 8);
     scene.add(dirLight);
 
@@ -279,6 +382,8 @@
       onda: null,
       impulsi: [],
       evidenze: [],
+      tempi: [],
+      ridotta: false,
       centra: null,
       rafId: 0,
       disposed: false
@@ -456,10 +561,25 @@
       if (state.disposed) return;
       const keepGoing = stepAnimations(now || performance.now());
       billboardTokens();
+      const t0 = performance.now();
       renderer.render(scene, camera);
+      controllaLentezza(performance.now() - t0);
       if (keepGoing) {
         state.rafId = root.requestAnimationFrame(renderLoop);
       }
+    }
+
+    /* auto-riduzione: se i disegni restano lenti (mediana > LENTO_MS su 12 disegni) spegne le luci in più, una volta sola */
+    function controllaLentezza(ms) {
+      if (QUALITA !== 'alta' || state.ridotta) return;
+      state.tempi.push(ms);
+      if (state.tempi.length < 12) return;
+      const ord = state.tempi.slice().sort((a, b) => a - b);
+      state.tempi = [];
+      if (ord[6] <= LENTO_MS) return;
+      state.ridotta = true;
+      for (const e of state.tokenEntries.values()) if (e.lume) e.lume.visible = false;
+      lightGroup.children.forEach((l, i) => { if (i >= 2) l.visible = false; });
     }
 
     function requestRender() {
@@ -484,10 +604,11 @@
 
       // Floor
       const floorGeo = new THREE.PlaneGeometry(cols * TILE_SIZE, rows * TILE_SIZE);
+      const pxCella = Math.max(16, Math.min(QUALITA === 'alta' ? 64 : 32, Math.floor(2048 / Math.max(cols, rows))));
       const floorMat = new THREE.MeshStandardMaterial({
-        color: tintHex,
-        roughness: 0.92,
-        metalness: 0.05
+        map: texturaPavimento(THREE, mappa, tintHex, pxCella),
+        roughness: 0.94,
+        metalness: 0.02
       });
       const floor = new THREE.Mesh(floorGeo, floorMat);
       floor.rotation.x = -Math.PI / 2;
@@ -506,12 +627,12 @@
         gridPoints.push(new THREE.Vector3(-halfW, 0.01, pz), new THREE.Vector3(halfW, 0.01, pz));
       }
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridMat = new THREE.LineBasicMaterial({ color: 0x8a7458, transparent: true, opacity: 0.45 });
+      const gridMat = new THREE.LineBasicMaterial({ color: 0x8a7458, transparent: true, opacity: 0.28 });
       mapGroup.add(new THREE.LineSegments(gridGeo, gridMat));
 
       // Walls & water/chasms
-      const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.96, 0.72, TILE_SIZE * 0.96);
-      const latoMuro = new THREE.MeshStandardMaterial({ color: 0x4f443a, roughness: 0.95 });
+      const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
+      const latoMuro = new THREE.MeshStandardMaterial({ map: texturaMuro(THREE, QUALITA === 'alta' ? 64 : 32), roughness: 0.95 });
       const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x8a7860, roughness: 0.9 });
       const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
@@ -528,7 +649,7 @@
           const wpos = gridToWorld(x, y, cols, rows, TILE_SIZE);
           if (val === 1) {
             const wall = new THREE.Mesh(wallGeo, wallMat);
-            wall.position.set(wpos.x, 0.36, wpos.z);
+            wall.position.set(wpos.x, 0.45, wpos.z);
             mapGroup.add(wall);
             wallCount++;
           } else {
@@ -552,7 +673,7 @@
 
       // Lumite PointLights
       const luci = Array.isArray(mappa.luci) ? mappa.luci : [];
-      for (const l of luci.slice(0, 6)) {
+      for (const l of luci.slice(0, QUALITA === 'alta' ? 6 : 2)) {
         const wpos = gridToWorld(l.x, l.y, cols, rows, TILE_SIZE);
         const light = new THREE.PointLight(0x3fb59a, 1.15, (l.raggioPenombra || 5) * 1.4, 1.6);
         light.position.set(wpos.x, 1.4, wpos.z);
@@ -566,8 +687,8 @@
       const fogCtx = fogCanvas.getContext('2d');
       fogCtx.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
       const fogTex = new THREE.CanvasTexture(fogCanvas);
-      fogTex.magFilter = THREE.NearestFilter;
-      fogTex.minFilter = THREE.NearestFilter;
+      fogTex.magFilter = THREE.LinearFilter;
+      fogTex.minFilter = THREE.LinearFilter;
 
       const fogGeo = new THREE.PlaneGeometry(cols * TILE_SIZE, rows * TILE_SIZE);
       const fogMat = new THREE.MeshBasicMaterial({
@@ -577,7 +698,7 @@
       });
       const fogMesh = new THREE.Mesh(fogGeo, fogMat);
       fogMesh.rotation.x = -Math.PI / 2;
-      fogMesh.position.y = 0.78;
+      fogMesh.position.y = 0.95;
       mapGroup.add(fogMesh);
 
       state.fogCanvas = fogCanvas;
@@ -731,6 +852,21 @@
           base.position.y = 0.04;
           rootObj.add(base);
 
+          const ombra = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.05, 1.05),
+            new THREE.MeshBasicMaterial({ map: ombraTex, transparent: true, depthWrite: false })
+          );
+          ombra.rotation.x = -Math.PI / 2;
+          ombra.position.set(0.08, 0.012, 0.08);
+          rootObj.add(ombra);
+          // in qualità alta ogni PG porta una piccola luce calda (la torcia di turno è più forte)
+          let lume = null;
+          if (QUALITA === 'alta' && !state.ridotta && tok.tipo !== 'mostro') {
+            lume = new THREE.PointLight(0xffb066, 0.55, 3.2, 1.6);
+            lume.position.set(0, 1.0, 0);
+            rootObj.add(lume);
+          }
+
           const ringGeo = new THREE.RingGeometry(0.37, 0.44, 24);
           const ringMat = new THREE.MeshBasicMaterial({ color: 0xcfe8d8, side: THREE.DoubleSide });
           const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -776,6 +912,8 @@
             base,
             ring,
             alone,
+            ombra,
+            lume,
             standee,
             hpBg,
             hpFill,
@@ -795,6 +933,7 @@
         entry.ring.material.color.setHex(baseColor);
         entry.ring.visible = Boolean(tok.turno);
         entry.alone.visible = Boolean(tok.turno);
+        if (tok.turno && torcia.parent !== entry.root) entry.root.add(torcia);
 
         const maxHp = Math.max(1, tok.maxHp ?? tok.hpMax ?? 1);
         const ratio = Math.max(0, Math.min(1, (tok.hp ?? maxHp) / maxHp));
@@ -802,9 +941,16 @@
         entry.hpFill.visible = ratio > 0;
       }
 
+      // torcia: accesa sulla pedina di turno, spenta se non c'è nessuno di turno
+      const diTurno = state.tokens.find((t) => t.turno);
+      torcia.intensity = diTurno ? (diTurno.tipo === 'mostro' ? 0.9 : 1.7) : 0;
+      torcia.color.setHex(diTurno && diTurno.tipo === 'mostro' ? 0xff6a4a : 0xffa452);
+
       // Remove stale tokens
       for (const [id, entry] of state.tokenEntries.entries()) {
         if (!activeIds.has(id)) {
+          if (torcia.parent === entry.root) { scene.add(torcia); torcia.position.set(0, 1.15, 0); }
+          if (entry.ombra) entry.ombra.material.map = null; // la texture dell'ombra è condivisa: non va buttata
           disposeGroup(entry.root);
           tokenGroup.remove(entry.root);
           state.tokenEntries.delete(id);
@@ -1055,6 +1201,8 @@
     calcolaColoreFog,
     bordiConfine,
     vistaIniziale,
+    sceltaQualita,
+    tonoCella,
     proiettaSuSchermo,
     ritaglioRitratto,
     anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, anelloEvidenza, EVIDENZA_MS, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }

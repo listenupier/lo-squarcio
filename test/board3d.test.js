@@ -213,3 +213,21 @@ test('evidenza pedina: anello che pulsa 3 volte in 1,2s e si spegne; senza tabel
   const ctrl = SQ_BOARD3D.init(null);
   assert.equal(ctrl.evidenziaPedina('p1'), false);
 });
+
+test('sceltaQualita: bassa su telefono con pochi core o poca memoria, alta altrove; scelta esplicita vince', () => {
+  const Q = SQ_BOARD3D.sceltaQualita;
+  assert.equal(Q({ mobile: true, core: 4, memoria: 4 }), 'bassa');
+  assert.equal(Q({ mobile: true, core: 8, memoria: 2 }), 'bassa');
+  assert.equal(Q({ mobile: true, core: 8, memoria: 8 }), 'alta');
+  assert.equal(Q({ mobile: false, core: 2 }), 'alta');
+  assert.equal(Q({ mobile: true, core: 2, qualita: 'alta' }), 'alta');
+  assert.equal(Q({}), 'alta');
+});
+
+test('tonoCella: variazione di luminosità della pietra stabile per mappa e casella, entro ±12%', () => {
+  const T = SQ_BOARD3D.tonoCella;
+  const a = T('mappa1', 3, 4);
+  assert.equal(a, T('mappa1', 3, 4));
+  assert.notEqual(T('mappa1', 3, 4), T('mappa1', 4, 3));
+  for (let x = 0; x < 10; x++) for (let y = 0; y < 8; y++) { const v = T('m', x, y); assert.ok(v >= 0.88 && v <= 1.12, String(v)); }
+});
