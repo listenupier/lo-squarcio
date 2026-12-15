@@ -339,6 +339,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold)!important;outli
 .tiro-es.crit{color:var(--gold-bright)!important}
 .tiro-es.ok{color:var(--sage)!important}
 .tiro-es.ko,.tiro-es.fumble{color:var(--crimson-l)!important}
+#dadi3d{z-index:35!important}
 
 /* ---------- pedine compagnia: medaglione circolare dorato ---------- */
 .pedina .nm{color:var(--ink-1);font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700}

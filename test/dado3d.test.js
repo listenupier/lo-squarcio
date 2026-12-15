@@ -254,3 +254,41 @@ test('coda: chiamare mostraTiri con eventi vuoti o nuovi non sovrascrive onAtter
   avanza(4000);
   assert.deepEqual(log, ['primo:1', 'primo:2']);
 });
+
+test('dado fisico: inizializza una sola volta, pulisce i dadi prima di ogni lancio e non ricrea istanze dopo un errore di roll', async () => {
+  let istanze = 0, pulizie = 0, lanci = [];
+  let fallisciProssimo = true;
+  class FakeDB {
+    constructor() { istanze++; }
+    async initialize() {}
+    clearDice() { pulizie++; }
+    async roll(not) {
+      lanci.push(not);
+      if (fallisciProssimo) { fallisciProssimo = false; throw new Error('roll glitch'); }
+      return true;
+    }
+  }
+  const el = { id: '', style: {}, innerHTML: '', classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); } } };
+  const body = { children: [], appendChild(c) { this.children.push(c); return c; } };
+  const ctx = {
+    Math,
+    WebGLRenderingContext: function () {},
+    'dice-box-threejs': FakeDB,
+    matchMedia: () => ({ matches: false }),
+    document: {
+      body,
+      createElement: () => el,
+      getElementById: (id) => (body.children.find((c) => c.id === id) || null)
+    },
+    setTimeout, clearTimeout
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  const ok1 = await ctx.SQ_DADO3D.fisico(17);
+  const ok2 = await ctx.SQ_DADO3D.fisico(19);
+  assert.equal(ok1, false);
+  assert.equal(ok2, true);
+  assert.equal(istanze, 1); // mai ricreare un secondo WebGL canvas dopo un errore di roll
+  assert.ok(pulizie >= 2);
+  assert.deepEqual(lanci, ['1d20@17', '1d20@19']);
+});

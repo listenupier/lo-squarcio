@@ -36,10 +36,10 @@ const D3={
     if(s.z<-.15)continue;
     ctx.beginPath();s.a.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
     const lum=Math.max(0,Math.min(1,.35+.5*(s.c[2])+.2*s.c[1]));
-    ctx.fillStyle=`rgb(${Math.round(20+52*lum)},${Math.round(16+44*lum)},${Math.round(13+36*lum)})`;ctx.fill();
-    ctx.lineWidth=1.8;ctx.strokeStyle='#8a6a39';ctx.lineJoin='round';ctx.stroke();
+    ctx.fillStyle=`rgb(${Math.round(70+150*lum)},${Math.round(62+140*lum)},${Math.round(52+120*lum)})`;ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle='#14100c';ctx.lineJoin='round';ctx.stroke();
     if(s.z>.35){const cx=(s.a[0].x+s.a[1].x+s.a[2].x)/3,cy=(s.a[0].y+s.a[1].y+s.a[2].y)/3;
-     ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle=s.i===fi?'#f6d78a':'#c4b59c';ctx.font=`800 ${Math.round(W*.14)}px "Shippori Mincho B1",Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})()),0,0);ctx.restore()}
+     ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle='#2a0d10';ctx.font=`800 ${Math.round(W*.14)}px "Grenze Gotisch",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})()),0,0);ctx.restore()}
    }
   };
   if(ridotto()){draw(front);return} /* niente rotazione: la faccia del risultato, subito */
@@ -53,21 +53,55 @@ const D3={
   requestAnimationFrame(step);
  }
 };
-/* Dado fisico (three.js + cannon-es, libreria MIT 3d-dice/dice-box-threejs, in lib/). Il risultato è deciso dalle regole
-   e imposto con la notazione 1d20@N: il dado rotola davvero e si ferma su quel numero. Se qualcosa va storto resta il d20 su canvas. */
-let box=null,prova=null;
+/* Dado fisico (three.js + cannon-es, libreria MIT 3d-dice/dice-box-threejs, in lib/).
+   Estetica classica di Claude (dado bianco nitido con ombre reali) resa affidabile:
+   inizializzazione singola con dimensioni viewport esplicite, lanci serializzati, clearDice prima di ogni tiro,
+   nessuna ricreazione di canvas WebGL su errori/timeout di un singolo roll. */
+let box=null,prova=null,lancioCoda=Promise.resolve();
 const carica=()=>new Promise((ok,ko)=>{if(root['dice-box-threejs'])return ok();const sc=document.createElement('script');sc.src='lib/dice-box-threejs.umd.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
-D3.fisico=async n=>{
- try{
-  if(ridotto()||!root.WebGLRenderingContext)return false;
-  if(!prova)prova=(async()=>{await carica();const M=root['dice-box-threejs'],DB=M.default||M.DiceBox||M;
-   let h=document.getElementById('dadi3d');if(!h){h=document.createElement('div');h.id='dadi3d';document.body.appendChild(h)}
-   const b=new DB('#dadi3d',{theme_colorset:'black',theme_customColorset:{background:'#15110E',foreground:'#F6D78A',outline:'#8A6A39',material:'metal'},theme_material:'metal',shadows:true,sounds:false,theme_surface:'default',light_intensity:.9,strength:1.2});await b.initialize();box=b;return true})();
-  await prova;if(!box)return false;
-  document.getElementById('dadi3d').classList.add('on');
-  await Promise.race([box.roll('1d20@'+(Math.max(1,Math.min(20,n|0)))),new Promise((_,r)=>setTimeout(()=>r('timeout'),4000))]);
-  return true;
- }catch(e){prova=null;return false}
+const inizializzaFisico=()=>{
+ if(prova)return prova;
+ prova=(async()=>{
+  try{
+   await carica();
+   const M=root['dice-box-threejs'],DB=M.default||M.DiceBox||M;
+   let h=document.getElementById('dadi3d');
+   if(!h){h=document.createElement('div');h.id='dadi3d';document.body.appendChild(h)}
+   h.style.width='100vw';h.style.height='100vh';
+   const b=new DB('#dadi3d',{theme_colorset:'white',theme_material:'plastic',shadows:true,sounds:false,theme_surface:'green-felt',light_intensity:.85,strength:1.2});
+   await b.initialize();
+   box=b;
+   return true;
+  }catch(e){
+   const h=document.getElementById('dadi3d');if(h)h.innerHTML='';
+   box=null;prova=null;return false;
+  }
+ })();
+ return prova;
+};
+D3.fisico=n=>{
+ if(ridotto()||!root.WebGLRenderingContext)return Promise.resolve(false);
+ const val=Math.max(1,Math.min(20,n|0));
+ const esegui=async()=>{
+  const okInit=await inizializzaFisico();
+  if(!okInit||!box)return false;
+  let timerId=null;
+  try{
+   const h=document.getElementById('dadi3d');
+   if(h)h.classList.add('on');
+   try{box.clearDice&&box.clearDice()}catch(x){}
+   const timeout=new Promise((_,r)=>{timerId=setTimeout(()=>r('timeout'),4500)});
+   await Promise.race([box.roll('1d20@'+val),timeout]);
+   clearTimeout(timerId);
+   return true;
+  }catch(e){
+   clearTimeout(timerId);
+   try{box.clearDice&&box.clearDice()}catch(x){}
+   return false;
+  }
+ };
+ lancioCoda=lancioCoda.then(esegui,esegui);
+ return lancioCoda;
 };
 D3.nascondi=()=>{const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
 /* ---- Overlay del tiro nello scontro 5e: per ogni attacco/tiro un d20 che ruota ~900ms, poi il numero grande,
@@ -136,7 +170,7 @@ const GUARDIA_MS=600;
 let coda=[],tiroT=[],tiroOpz={},attivo=null;
 const contenitore=()=>{let h=document.getElementById('tiro5e');if(!h){h=document.createElement('div');h.id='tiro5e';document.body.appendChild(h)}return h};
 const fermaTimer=()=>{tiroT.forEach(clearTimeout);tiroT=[]};
-const togliCarta=()=>{fermaTimer();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null};
+const togliCarta=()=>{fermaTimer();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
 const chiudiTiro=()=>{togliCarta();coda=[]};
 const saltaTiro=()=>{togliCarta();prossimoTiro()};
 const GL=()=>root.SQ_GLOSSARIO5E;
@@ -160,6 +194,7 @@ const prossimoTiro=()=>{
  attivo={el:c,inizio:Date.now(),durata:T.totale};D3.tiriMostrati++;
  c.addEventListener('click',saltaTiro);
  if(c.querySelectorAll)c.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));
+ if(conDado&&!rid&&coda.length<=1&&m.dadi[0]&&root.WebGLRenderingContext)D3.fisico(m.dadi[0].n);
  if(conDado&&o.suono)try{o.suono('dado_lancio',.7)}catch(x){}
  tiroT.push(setTimeout(()=>{c.classList.add('fermo');if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){}},rot));
  tiroT.push(setTimeout(()=>c.classList.add('via'),T.totale-T.uscita));
