@@ -4,9 +4,9 @@
 
   const TILE_SIZE = 1;
   const STRATO_TINT = [
-    0x1b2420, 0x241d17, 0x172119, 0x1d1f24,
-    0x231c18, 0x1e1916, 0x15181c, 0x101c22,
-    0x1c1718, 0x211b15, 0x191214, 0x0d0b0e
+    0x161a1c, 0x1a1715, 0x141b18, 0x17181d,
+    0x1b1714, 0x181614, 0x13161a, 0x10191e,
+    0x1a1416, 0x1b1713, 0x171214, 0x0c0a0d
   ];
 
   /* ---------- animazioni leggere del tabellone (pure, testabili) ----------
@@ -66,8 +66,8 @@
 
   function calcolaColoreFog(visVal) {
     if (visVal === 2) return 'rgba(0,0,0,0)';
-    if (visVal === 1) return 'rgba(40,38,44,0.5)';
-    return 'rgba(52,50,56,0.9)';
+    if (visVal === 1) return 'rgba(14,11,9,0.58)';
+    return 'rgba(9,7,6,0.92)';
   }
 
   /* lati delle celle raggiungibili che confinano con celle fuori dall'insieme: il contorno del movimento */
@@ -121,28 +121,28 @@
     const seed = mappa.id || 'mappa';
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        // pietra neutra calda, con appena un'ombra del colore dello strato: non si confonde col verde del movimento
+        // pietra scura incisa (ossidiana/ardesia) coerente con UI e illustrazioni
         const t = tonoCella(seed, x, y);
         const X = x * px, Y = y * px;
-        ctx.fillStyle = 'rgb(' + Math.min(255, (92 + r * 0.5) * t | 0) + ',' + Math.min(255, (82 + g * 0.5) * t | 0) + ',' + Math.min(255, (70 + b * 0.5) * t | 0) + ')';
+        ctx.fillStyle = 'rgb(' + Math.min(255, (54 + r * 0.45) * t | 0) + ',' + Math.min(255, (50 + g * 0.45) * t | 0) + ',' + Math.min(255, (46 + b * 0.45) * t | 0) + ')';
         ctx.fillRect(X, Y, px, px);
         let h = hashStr(seed + 'g' + x + ',' + y);
         for (let i = 0; i < px / 2; i++) {
           h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-          ctx.fillStyle = (h & 1) ? 'rgba(255,240,215,0.07)' : 'rgba(0,0,0,0.14)';
+          ctx.fillStyle = (h & 1) ? 'rgba(230,179,76,0.06)' : 'rgba(0,0,0,0.20)';
           ctx.fillRect(X + (h % px), Y + ((h >>> 8) % px), 2, 2);
         }
-        if (h % 6 === 0) {
-          ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+        if (h % 5 === 0) {
+          ctx.strokeStyle = 'rgba(7,5,4,0.48)';
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(X + px * 0.2, Y + px * 0.3); ctx.lineTo(X + px * 0.5, Y + px * 0.55); ctx.lineTo(X + px * 0.78, Y + px * 0.48); ctx.stroke();
         }
         const s = Math.max(2, px / 24);
-        ctx.fillStyle = 'rgba(255,236,200,0.10)'; ctx.fillRect(X + s, Y + s, px - 2 * s, s); ctx.fillRect(X + s, Y + s, s, px - 2 * s);
-        ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(X + s, Y + px - 2 * s, px - 2 * s, s); ctx.fillRect(X + px - 2 * s, Y + s, s, px - 2 * s);
+        ctx.fillStyle = 'rgba(230,179,76,0.09)'; ctx.fillRect(X + s, Y + s, px - 2 * s, s); ctx.fillRect(X + s, Y + s, s, px - 2 * s);
+        ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(X + s, Y + px - 2 * s, px - 2 * s, s); ctx.fillRect(X + px - 2 * s, Y + s, s, px - 2 * s);
       }
     }
-    ctx.strokeStyle = 'rgba(8,6,4,0.9)';
+    ctx.strokeStyle = 'rgba(7,5,4,0.95)';
     ctx.lineWidth = Math.max(2, px / 14);
     for (let x = 0; x <= cols; x++) { ctx.beginPath(); ctx.moveTo(x * px, 0); ctx.lineTo(x * px, rows * px); ctx.stroke(); }
     for (let y = 0; y <= rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * px); ctx.lineTo(cols * px, y * px); ctx.stroke(); }
@@ -151,20 +151,20 @@
     return tex;
   }
 
-  // lati dei muri: corsi di blocchi di pietra sfalsati
+  // lati dei muri: corsi di blocchi di pietra scura incisa con bordo superiore caldo
   function texturaMuro(THREE, px) {
     const c = canvas2d(px, px);
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#2a221b';
+    ctx.fillStyle = '#15110e';
     ctx.fillRect(0, 0, px, px);
     const file = 4, hF = px / file;
     for (let i = 0; i < file; i++) {
       const off = (i % 2) * px / 4;
       for (let j = -1; j < 3; j++) {
         const k = 0.78 + ((i * 7 + j * 13 + 20) % 5) * 0.07;
-        ctx.fillStyle = 'rgb(' + (112 * k | 0) + ',' + (96 * k | 0) + ',' + (80 * k | 0) + ')';
+        ctx.fillStyle = 'rgb(' + (74 * k | 0) + ',' + (66 * k | 0) + ',' + (58 * k | 0) + ')';
         ctx.fillRect(off + j * px / 2 + 1, i * hF + 1, px / 2 - 2, hF - 2);
-        ctx.fillStyle = 'rgba(255,235,200,0.10)';
+        ctx.fillStyle = 'rgba(230,179,76,0.12)';
         ctx.fillRect(off + j * px / 2 + 1, i * hF + 1, px / 2 - 2, 1);
       }
     }
@@ -627,13 +627,13 @@
         gridPoints.push(new THREE.Vector3(-halfW, 0.01, pz), new THREE.Vector3(halfW, 0.01, pz));
       }
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridMat = new THREE.LineBasicMaterial({ color: 0x8a7458, transparent: true, opacity: 0.28 });
+      const gridMat = new THREE.LineBasicMaterial({ color: 0x8a6a39, transparent: true, opacity: 0.26 });
       mapGroup.add(new THREE.LineSegments(gridGeo, gridMat));
 
       // Walls & water/chasms
       const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
       const latoMuro = new THREE.MeshStandardMaterial({ map: texturaMuro(THREE, QUALITA === 'alta' ? 64 : 32), roughness: 0.95 });
-      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x8a7860, roughness: 0.9 });
+      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x52463a, roughness: 0.88 });
       const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x13222a, roughness: 0.35, metalness: 0.2 });
@@ -774,12 +774,12 @@
       };
 
       const percorso = Boolean(sel && sel.tipo === 'muovi');
-      addCells(celleMovimento, percorso ? 0x6fdcbc : 0x3fb59a);
-      addCells(celleAttacco, 0xa3141c);
+      addCells(celleMovimento, percorso ? 0x62ebd6 : 0x3fe0c8);
+      addCells(celleAttacco, 0xd94148);
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
       else disegnaConfine(celleMovimento, cols, rows);
-      if (sel) disegnaCornice(sel, sel.tipo === 'muovi' ? 0xffd98a : 0xff5a5f, cols, rows);
+      if (sel) disegnaCornice(sel, sel.tipo === 'muovi' ? 0xf6d78a : 0xec7a7e, cols, rows);
       state.onda = celleOnda.length ? { start: performance.now(), celle: celleOnda } : null;
       requestRender();
     }
@@ -928,7 +928,7 @@
         entry.targetX = wp.x;
         entry.targetZ = wp.z;
 
-        const baseColor = tok.turno ? 0xc9a25e : (tok.tipo === 'mostro' ? 0xa3141c : 0xcfe8d8);
+        const baseColor = tok.turno ? 0xe6b34c : (tok.tipo === 'mostro' ? 0xd94148 : 0xc4b59c);
         entry.base.material.color.setHex(baseColor);
         entry.ring.material.color.setHex(baseColor);
         entry.ring.visible = Boolean(tok.turno);

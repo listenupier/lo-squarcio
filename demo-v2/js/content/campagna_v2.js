@@ -46,14 +46,14 @@ if(!(forzata||attiva(root.location&&root.location.search))||!root.SQ_VAULT_V2)re
 const S=adatta(root.SQ_VAULT_V2,root.SQ_NEMICI5E);
 root.SQ_CAMPAGNA_V2=true;
 root.SQ_STORIA1={capitoli:S.capitoli,scene:S.scene};
-root.SQ_STORIA2={capitoli:[],scene:[],finali:S.finali};
+root.SQ_STORIA2={capitoli:[],scene:[],finali:(root.SQ_FINALI_V2&&root.SQ_FINALI_V2.FINALI)||S.finali};
 root.SQ_STORIA3={capitoli:[],scene:[]};
 root.SQ_VAULT=root.SQ_VAULT_V2; /* il Master IA riceve il canone v2 */
 /* Descrizioni della città: via quelle del vecchio Taglio (boia, condannati, Orlo, Consiglio). */
 const L=root.SQ_LUOGHI;if(L&&L.citta)L.citta=L.citta.filter(t=>!/Taglio|condannat|boia|Orlo|Consiglio/i.test(t));
 if(L)L.taglio=[];
-/* Eventi casuali e scene personali vecchi: raccontano la trama del Taglio. In v2 spenti finché non c'è una versione v2. */
-root.SQ_EVENTI2=[];root.SQ_PERSONALI=[];
+/* Eventi casuali v2 canonici (12, uno per strato 0-11); scene personali vecchie spente. */
+root.SQ_EVENTI2=root.SQ_EVENTI_V2||[];root.SQ_PERSONALI=[];
 /* PNG, stanze e varianti: stessi testi, nomi v2. */
 if(root.SQ_PNG)root.SQ_PNG=rinomina(root.SQ_PNG);
 if(root.SQ_STANZE)root.SQ_STANZE=rinomina(root.SQ_STANZE);

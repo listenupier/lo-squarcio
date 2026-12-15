@@ -144,6 +144,20 @@
     }
   }
 
+  const MANOVRE_5E = new Set(['afferra', 'spingi_via', 'spingi_giu', 'aiuto', 'nascondi', 'prepara']);
+
+  /* divide v.azioni in prioritarie (incantesimi, rialzati, liberati, altro) e le 6 manovre situazionali */
+  function separaAzioni(azioni) {
+    const prioritarie = [];
+    const manovre = [];
+    for (const a of (Array.isArray(azioni) ? azioni : [])) {
+      if (!a) continue;
+      if (MANOVRE_5E.has(a.k)) manovre.push(a);
+      else prioritarie.push(a);
+    }
+    return { prioritarie, manovre };
+  }
+
   function chiudiFascia() {
     if (box) { box.remove(); box = null; }
     root.document.body.classList.remove('fascia5e');
@@ -156,13 +170,16 @@
     opzioni = opz;
     const lista = v && sc ? membri(v, sc) : [];
     if (!lista.length) return chiudiFascia();
+    const target = opz.contenitore || root.document.body;
+    const inFlusso = Boolean(opz.contenitore);
     if (!box) {
       box = root.document.createElement('nav');
       box.id = 'fascia5e';
       box.setAttribute('aria-label', 'Il gruppo');
-      root.document.body.appendChild(box);
-      root.document.body.classList.add('fascia5e');
     }
+    if (box.parentNode !== target) target.appendChild(box);
+    box.classList.toggle('in-flusso', inFlusso);
+    root.document.body.classList.toggle('fascia5e', !inFlusso);
     const visti = new Set();
     const vecchi = new Map([...box.children].map((b) => [b.dataset.id, b]));
     lista.forEach((m, i) => {
@@ -176,7 +193,7 @@
     statoPrima = Object.fromEntries(lista.map((m) => [m.id, m.stato]));
   }
 
-  const SQ_FASCIA5E = { etichette, formattaPf, quota, statoPf, membri, cali, entraInBasso, aggiorna, SOGLIA_BASSA, RITARDO_PERSO_MS, TREMA_MS };
+  const SQ_FASCIA5E = { etichette, formattaPf, quota, statoPf, membri, cali, entraInBasso, separaAzioni, aggiorna, SOGLIA_BASSA, RITARDO_PERSO_MS, TREMA_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_FASCIA5E;
   else root.SQ_FASCIA5E = SQ_FASCIA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
