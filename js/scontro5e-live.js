@@ -66,7 +66,8 @@
       const c = NV.capo(Math.max(0, Math.min(11, S.strato)));
       if (c) out.unshift({ id: c.id, mod: null });
     }
-    const bersaglio = D.mostriPerGiocatori(attivi.length);
+    // con un capo in campo c'è un comune in meno: il capo da solo vale più di un comune
+    const bersaglio = Math.max(2, D.mostriPerGiocatori(attivi.length) - (out.some((n) => NV.scheda(n.id) && NV.scheda(n.id).elite) ? 1 : 0));
     const pool = D.mostriDelloStrato(S.strato);
     while (out.length < bersaglio && pool.length) out.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null });
     return out.slice(0, 7).map((n) => ({ ...n, elite: Boolean((NV.scheda(n.id) && NV.scheda(n.id).elite) || n.mod === 'alfa') }));

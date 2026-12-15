@@ -75,7 +75,9 @@
   function genera(strato, nome, ruolo, attacco, tipo, extra = {}) {
     const R = RUOLI[ruolo];
     const base = strato <= 6 ? 9 + 5.5 * strato : 42 + 2.5 * (strato - 6);
-    const hp = Math.max(6, Math.round(base * R.hp));
+    // i primi capi sono il primo vero esame di un gruppo di livello 1-3: meno vita e un dado di danno in meno
+    const capoMorbido = ruolo === 'capo' && strato <= 3;
+    const hp = Math.max(6, Math.round(base * (capoMorbido ? 2 : R.hp)));
     const ca = clamp(10 + Math.round(strato * 0.65) + R.ca, 10, 18);
     const bonus = 2 + Math.round(strato * 0.6) + R.atk;
     const [n, d, b] = DANNO_STRATO[strato];
@@ -85,7 +87,7 @@
       FOR: clamp(10 + bonus, 6, 22), DES: clamp(10 + (ca - 10), 8, 22), COS: clamp(10 + Math.floor((hp - 8) / 8) * 2, 8, 22),
       INT: 8 + Math.floor(strato / 2), SAG: 10 + Math.floor(strato / 2) + (capo ? 2 : 0), CAR: 8 + Math.floor(strato / 3) + (capo ? 2 : 0)
     };
-    const att = { id: 'att_0', nome: attacco, bonus, danno: [n + R.dado, d, b], tipo };
+    const att = { id: 'att_0', nome: attacco, bonus, danno: [n + (capoMorbido && strato <= 1 ? 0 : R.dado), d, b], tipo };
     if (extra.gittata) att.gittata = [...extra.gittata];
     return {
       id: slug(nome), nome, strato, ruolo, cr, ca, hp, maxHp: hp, vel: extra.vel || 6, taglia: extra.taglia || 'media', stats,

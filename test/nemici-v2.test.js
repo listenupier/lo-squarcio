@@ -33,3 +33,10 @@ test('curva regolare: il capo ha sempre più vita dei comuni e cresce con lo str
     prev = NV.capo(s).hp;
   }
 });
+
+test('i primi capi sono battibili da un gruppo di livello 1-3', () => {
+  const N = require('../js/dnd5e/nemici-v2.js');
+  assert.ok(N.capo(0).hp <= 20);
+  assert.equal(N.capo(0).attacchi[0].danno[0], 1);
+  assert.ok(N.capo(1).hp > N.capo(0).hp);
+});
