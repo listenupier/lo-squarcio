@@ -32,8 +32,14 @@ function adatta(V,NV){
   return{...sc,scelte:(sc.scelte||[]).map(o=>({...o,ok:fx(o.ok),ko:fx(o.ko)}))}});
  return{capitoli,scene,finali:V.finali||[]};
 }
+const NOMI={"Gnese Cima":"Ilwen Marr","Giobatta Cima":"Aldous Marr","Adelasia Cassone":"Maelis Ornavane","Zanetta Spluga":"Ysmera Tolle","Alvise Mezzaluce":"Aldric Vael","Gavino Mannaro":"Gavrek Thorn","Tilde Cappio":"Tilwen Carrow","Agnese Rocca":"Anya Verrel","Aldo Sbieco":"Haldo Brenn","Zita Carrucola":"Zerin Kovan","Nanni Ferro":"Nolan Karst","Fedra Cenci":"Fenra Mool","Dente Rosso":"Torsk Redd","Sora Pina":"Pennae Hollis","Dario Occhio":"Darrow Ilk","Mino Ali Bruciate":"Mirel Ashwing","Brenno Radice":"Brannic Ruel","Lisa Ragno":"Lysa Venarr","Ottone Mezzomuso":"Otheon Halve","Pia Foglia":"Pelia Moss","Tomaso Pelle":"Tolvan Skerr","Cenno":"Cennar Voss","Berta Tenaglia":"Berra Holt","Fra Cinerio":"Fra Cinarth","Marta Ossa":"Mirra Bonn","Osvaldo Coro":"Orswin Hale","Sibilla Tre Voci":"Sethra Threnn","Dorino Lama":"Dorrik Sael","Bice Filo":"Beselle Vorn","Rina Pietra":"Rhenna Cole","Ulfo Remo":"Ulvar Hesk","Nives Lenza":"Niveth Lorn","Marzia Fune":"Marzen Falk","Giacomo Zattera":"Jarrow Dunn","Tetto":"Ettu","Eliodoro Bronzo":"Elidar Brask","Lena Annegata":"Lenne Maris","Radu Sale":"Radek Sallow","Cesco Doppio":"Cesk Doran","Ilse Battaglio":"Ilsa Bellwen","Gemma Voce":"Gemmen Cael","Vesto":"Vesten Ruud","Nonno Zeno":"Zarek il Vecchio","Ila":"Ilu Nhor","Tobia Nodo":"Tobrin Knott","Il Musico Senza Mani":"Ohrmael il Musico","Giobatta":"Aldous","Alvise":"Aldric","Adelasia":"Maelis","sicario di Adelasia":"sicario di Maelis Ornavane","guardie di Adelasia":"guardie di Maelis Ornavane","Ex capo della Lanterna di Ferro":"Ex capo dei Lanternieri di Karn","Mercenario della Lanterna di Ferro":"Mercenario dei Lanternieri di Karn","zattera della Lanterna":"zattera dei Lanternieri","Lanterna di Ferro":"Lanternieri di Karn","Lame Spezzate":"Lame d'Ossidiana","Cartografo del Silenzio":"Tracciatore di Eld","Cartografi del Silenzio":"Tracciatori di Eld","cartografa del Silenzio":"tracciatrice di Eld","degli Ombriti":"dei Nyrrhi","Ombriti":"Nyrrhi","Ombrita":"Nyrrha","Ordine della Corda":"Eredi di Marr","li vende all'Ordine, che li paga a peso":"li vende agli Eredi di Marr, che li pagano a peso","Cordata Grigia":"Compagnia Grigia","Tornare a Orlo":"Tornare ad Aldrenn","Orlo":"Aldrenn","Boia del Taglio":"Boia dei Ceneri","condanne al Taglio":"condanne dei Ceneri","calato sua figlia al Taglio":"calato sua figlia ai Ceneri","finisce al Taglio":"finisce ai Ceneri","lo Squarcio":"il Baratro","Corda del primo Taglio":"Corda della prima discesa","La prima corda che Orlo tagliò.":"La prima corda calata sotto Aldrenn.","Il fondo dello Squarcio":"Il fondo del Baratro"};
+/* Sostituisce nomi e luoghi vecchi (Orlo, Taglio, PNG con nomi italiani) con quelli v2, in profondità, chiavi più lunghe prima. */
+const CHIAVI=Object.keys(NOMI).sort((a,b)=>b.length-a.length);
+const rinominaTesto=t=>CHIAVI.reduce((s,k)=>s.split(k).join(NOMI[k]),t);
+function rinomina(x){if(typeof x==='string')return rinominaTesto(x);if(Array.isArray(x))return x.map(rinomina);
+ if(x&&typeof x==='object'){const o={};for(const k in x)o[k]=rinomina(x[k]);return o}return x}
 const attiva=q=>/(^|[?&])campagna=v2(&|$)/.test(String(q||''));
-if(node){module.exports={adatta,attiva,SOSTA_CITTA};return}
+if(node){module.exports={adatta,attiva,SOSTA_CITTA,NOMI,rinomina};return}
 /* L'anteprima pubblicata (scripts/anteprima.sh) imposta window.SQ_ANTEPRIMA={campagna:'v2'}: lì l'indirizzo non porta parametri. */
 const forzata=!!(root.SQ_ANTEPRIMA&&root.SQ_ANTEPRIMA.campagna==='v2');
 if(!(forzata||attiva(root.location&&root.location.search))||!root.SQ_VAULT_V2)return;
@@ -45,4 +51,11 @@ root.SQ_STORIA3={capitoli:[],scene:[]};
 root.SQ_VAULT=root.SQ_VAULT_V2; /* il Master IA riceve il canone v2 */
 /* Descrizioni della città: via quelle del vecchio Taglio (boia, condannati, Orlo, Consiglio). */
 const L=root.SQ_LUOGHI;if(L&&L.citta)L.citta=L.citta.filter(t=>!/Taglio|condannat|boia|Orlo|Consiglio/i.test(t));
+if(L)L.taglio=[];
+/* Eventi casuali e scene personali vecchi: raccontano la trama del Taglio. In v2 spenti finché non c'è una versione v2. */
+root.SQ_EVENTI2=[];root.SQ_PERSONALI=[];
+/* PNG, stanze e varianti: stessi testi, nomi v2. */
+if(root.SQ_PNG)root.SQ_PNG=rinomina(root.SQ_PNG);
+if(root.SQ_STANZE)root.SQ_STANZE=rinomina(root.SQ_STANZE);
+if(root.SQ_VARIANTI)root.SQ_VARIANTI=rinomina(root.SQ_VARIANTI);
 })(this);

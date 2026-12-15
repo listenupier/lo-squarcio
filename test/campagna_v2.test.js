@@ -67,3 +67,16 @@ test('v2: dopo un capitolo ci si accampa; ad Aldrenn solo a inizio atto (C01, C0
  assert.equal(S.c.cap,1);assert.equal(S.c.fase,'citta');
  assert.ok(S.log.some(l=>/si accampa/.test(l.txt)),'il registro parla di accampamento');
 });
+
+test('v2: PNG e stanze rinominati, niente Orlo/Taglio/Squarcio né vecchi nomi', () => {
+  const fs = require('fs'), vm = require('vm');
+  const { rinomina, NOMI } = require('../js/content/campagna_v2.js');
+  const ctx = {}; vm.runInNewContext(fs.readFileSync('js/content/png.js', 'utf8') + fs.readFileSync('js/content/varie.js', 'utf8'), ctx);
+  const png = rinomina(ctx.SQ_PNG), stanze = rinomina(ctx.SQ_STANZE);
+  const testo = JSON.stringify([png, stanze]);
+  for (const w of ['Orlo', 'Taglio', 'Squarcio', 'Gnese Cima', 'Adelasia', 'Giobatta'])
+    assert.ok(!testo.includes(w), 'resta ' + w);
+  assert.equal(png.length, ctx.SQ_PNG.length);
+  assert.ok(png.some(p => p.nome === 'Maelis Ornavane'));
+  assert.ok(Object.keys(NOMI).length > 50);
+});
