@@ -4,6 +4,24 @@ Testi visibili al giocatore che usano sigle o gergo di D&D ma stanno nel motore 
 (`js/dnd5e/*`, cronaca `v.log`, nomi delle azioni). Non li ho toccati: il motore è fuori dal mio
 perimetro. Qui la riga e la riscrittura proposta. Sigle spiegate in `js/glossario5e.js`.
 
+## Stato (15 dic)
+
+FATTO, solo testi (logica, formule, id e campi invariati), un commit per file:
+
+- js/dnd5e/combat5e.js (311ae00): mancato, colpo (danno/danni), danni dopo le difese, afferra/spingi, nascondersi, tiri contro la morte, liberarsi.
+- js/dnd5e/magia5e.js (0b35323): carica magica al posto di slot, tiro per resistere con la caratteristica per esteso, danni, Vita recuperata e temporanea.
+- js/dnd5e/sanita5e.js (f1bd9f7): Eco con tiro di Saggezza e Difficoltà, follia in giri. Test scontro5e-demo aggiornato alla nuova frase (perde N di Eco).
+- js/scontro5e-demo.js (35d3418): anteprima azioni (per colpire, Difficoltà, circa N danni), manovre, caselle, copertura sulla Classe Armatura, attacchi di passaggio. Test aggiornato (almeno N (la Difficoltà)).
+- js/dnd5e/data5e.js (8e2dd76): 76 descrizioni (77 occorrenze) di tratti, privilegi, condizioni, incantesimi, cicatrici. Nessuna sigla rimasta nei campi desc.
+
+RESTA:
+
+- js/ui.js:359 memoria del Master IA (non visibile): lasciata.
+- Nomi delle azioni (Scatto, Disimpegno, Schivata, Azione Bonus) e delle condizioni: lasciati, spiegati dai «?».
+- ui.js:548 riconosce i suoni dalla cronaca con le parole colpisce/manca/danni: le nuove frasi le contengono ancora (1 danno: suono deciso da colpisce).
+
+Le tabelle sotto sono la proposta originale, ora applicata.
+
 ## Cronaca dello scontro (`v.log`)
 
 | File:riga | Testo attuale | Proposta |
