@@ -99,12 +99,12 @@
     };
     const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : tipoEv === 'preparato' ? 'Azione preparata: ' : '';
     if (!r.colpito) {
-      emetti(s, eventi, { ...base, testo: `${pre}${att.nome} manca ${bers.nome} (${r.tot} contro CA ${bers.ca}).` });
+      emetti(s, eventi, { ...base, testo: `${pre}${att.nome} manca ${bers.nome}: fa ${r.tot}, serviva almeno ${bers.ca} (la sua Classe Armatura).` });
       return r;
     }
     const d = DN.applicaDanno(bers, r.danni, r.tipoDanno, { crit: r.crit });
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
-      testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un critico' : ''}: ${d.inflitti} danni.` });
+      testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}.` });
     dopoDanno(s, bers, d, eventi, rng);
     return r;
   }
@@ -128,7 +128,7 @@
   // Danno senza tiro per colpire (incantesimi): stesso seguito di un colpo
   function infliggi(s, att, bers, quantita, tipo, eventi, rng, testo) {
     const d = DN.applicaDanno(bers, quantita, tipo, {});
-    emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? ` (${d.inflitti} dopo le difese)` : ''}.` });
+    emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? `: ne arrivano ${d.inflitti}, per le sue difese o debolezze` : ''}.` });
     dopoDanno(s, bers, d, eventi, rng);
     return d;
   }
@@ -292,7 +292,7 @@
     const nomeTs = usaFor ? 'Forza' : 'Destrezza';
     const base = { tipo: mossa.tipo, da: c.id, a: bers.id, cd, tiro: ts.tiro, tot: ts.tot, riuscito: !ts.ok };
     if (ts.ok) {
-      emetti(s, eventi, { ...base, testo: `${c.nome} prova a ${mossa.tipo === 'afferra' ? 'afferrare' : 'spingere'} ${bers.nome}, ma resiste (TS ${nomeTs} ${ts.tot} contro CD ${cd}).` });
+      emetti(s, eventi, { ...base, testo: `${c.nome} prova ${mossa.tipo === 'afferra' ? 'ad afferrare' : 'a spingere'} ${bers.nome}, ma ${bers.nome} resiste con la ${nomeTs}: ${ts.tot} contro una Difficoltà di ${cd}.` });
       return ok(eventi);
     }
     if (mossa.tipo === 'afferra') {
@@ -326,7 +326,7 @@
     s.turno.attacchiRimasti = 0;
     const p = CO.prova(c, 'furtivita', 15, { rng });
     if (!p.ok) {
-      emetti(s, eventi, { tipo: 'nascondi', id: c.id, riuscito: false, tot: p.tot, testo: `${c.nome} prova a nascondersi, ma fa rumore (${p.tot} contro 15).` });
+      emetti(s, eventi, { tipo: 'nascondi', id: c.id, riuscito: false, tot: p.tot, testo: `${c.nome} prova a nascondersi, ma fa rumore: ${p.tot}, serviva almeno 15.` });
       return ok(eventi);
     }
     CO.aggiungi(c, 'invisibile', { fonte: 'nascondersi', dati: { furtivita: p.tot } });
@@ -418,7 +418,8 @@
       if (c.stato === 'privo_di_sensi' && c.lato === 'pg') {
         const t = R5.tsMorte(c, { rng });
         emetti(s, eventi, { tipo: 'ts_morte', id: c.id, tiro: t.tiro, successi: t.successi, fallimenti: t.fallimenti,
-          testo: t.rialzato ? `${c.nome} si rialza con 1 PF!` : `${c.nome} tira contro la morte: ${t.tiro}.` });
+          testo: t.rialzato ? `${c.nome} tira 20 contro la morte e si rialza con 1 di Vita!`
+            : `${c.nome} lotta contro la morte: tira ${t.tiro}, ${t.tiro >= 10 ? 'tiene duro' : 'scivola via'} (salvezze ${t.successi} su 3, cedimenti ${t.fallimenti} su 3).` });
         if (c.stato === 'morto') emetti(s, eventi, { tipo: 'morte', id: c.id, testo: `${c.nome} muore.` });
         if (c.stato === 'stabilizzato') emetti(s, eventi, { tipo: 'stabile', id: c.id, testo: `${c.nome} è stabile, ma resta a terra.` });
         if (c.stato === 'attivo') {
@@ -496,7 +497,7 @@
         const p = CO.prova(c, abil, cd, { rng });
         if (p.ok) CO.togli(c, 'afferrato', prese[0].fonte);
         emetti(s, eventi, { tipo: 'liberati', id: c.id, riuscito: p.ok, tot: p.tot, cd,
-          testo: p.ok ? `${c.nome} si libera (${p.tot} contro CD ${cd}).` : `${c.nome} non riesce a liberarsi (${p.tot} contro CD ${cd}).` });
+          testo: p.ok ? `${c.nome} si libera: ${p.tot} contro una Difficoltà di ${cd}.` : `${c.nome} non riesce a liberarsi: fa ${p.tot}, serviva ${cd}.` });
         return ok(eventi);
       }
       case 'lascia': {
