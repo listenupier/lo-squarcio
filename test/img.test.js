@@ -19,3 +19,12 @@ test('scena senza immagine propria: PNG come prima, altrimenti riserva dello str
   assert.equal(IMG.ha('scena_c99_x'), false);
   assert.equal(IMG.scena(null), undefined);
 });
+
+test('variabiliUi: accende solo le variabili degli asset presenti in art/ui', () => {
+  const IMG = carica();
+  assert.deepEqual(IMG.variabiliUi(), {});
+  IMG.files['ui/ui_bottone_primario'] = 1;
+  const v = IMG.variabiliUi();
+  assert.deepEqual(Object.keys(v), ['--ui-bottone-primario']);
+  assert.match(v['--ui-bottone-primario'], /art\/ui\/ui_bottone_primario\.webp/);
+});

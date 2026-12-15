@@ -1,0 +1,146 @@
+/* ============================================================
+   BARATRO — «Scuro pulito» (15 dic, scelta di Pietro)
+   Carica per ultimo: ridà a tutta l'app un solo linguaggio.
+   Carbone neutro e freddo, filetti sottili d'ottone, UN accento (rubino) per
+   l'azione principale e il pericolo; verde-acqua solo per il movimento sul tabellone.
+   Il Registro (storia, schede) resta calmo e tipografico; il Tavolo (scontro) più rapido.
+   Aggancio agli asset art/ui/*.webp: ogni regola usa var(--ui-…) con riserva in CSS puro;
+   le variabili le accende js/img.js (IMG.applicaUi) solo per i file presenti.
+   Contrasto: i token sono controllati da test/contrasto.test.js (WCAG AA).
+   ============================================================ */
+@font-face{font-family:"Shippori Mincho B1";font-weight:700;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-weight:800;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-800-normal.woff2) format("woff2")}
+
+:root,:root:where(:not(:has(.board3d-wrap,.nemici))){
+ /* superfici: dal fondo al rilievo */
+ --c0:#0c1113;--c1:#10181b;--c2:#152024;--c3:#1b2a2d;--c4:#24363a;
+ /* testo */
+ --testo:#e9ecec;--testo2:#aab6b8;--testo3:#8b989b;
+ /* ottone: solo filetti, titoli, numeri importanti */
+ --ott:#c8a24a;--ott-l:#e2c77a;--filo:rgba(200,162,74,.32);--filo2:rgba(200,162,74,.16);
+ /* unico accento */
+ --rub:#b02a30;--rub-s:#8c1f24;--rub-l:#ec7a7e;
+ --acqua:#3fe0c8;
+ --raggio:10px;--raggio-s:6px;
+ --ombra1:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px -12px rgba(0,0,0,.9);
+ --ombra2:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -18px rgba(0,0,0,.95);
+ --ease-out:cubic-bezier(.23,1,.32,1);
+ /* vecchi nomi, rimappati: così anche le regole non riscritte cambiano colore */
+ --legno:var(--c0);--legno2:var(--c1);--panno:var(--c1);--panno2:var(--c2);--cuc:var(--c4);
+ --osso:var(--testo);--mut:var(--testo2);--ottone:var(--ott);--ottone2:var(--ott-l);
+ --sang:var(--rub);--sangl:var(--rub-l);--lacca:var(--rub-l);
+ --carta:#e9ecec;--carta2:#c9d1d2;
+ /* asset grafici: vuoti finché i file non ci sono */
+ --ui-sfondo-pannello:none;--ui-cornice-pannello:none;--ui-cornice-carta:none;--ui-divisore:none;
+ --ui-bottone-primario:none;--ui-bottone-primario-premuto:none;--ui-bottone-secondario:none;--ui-bottone-disabilitato:none;
+ --ui-barra-vita:none;--ui-barra-eco:none;--ui-tab-barra:none;--ui-testata-titolo:none;--ui-badge-livello:none;--ui-glow-selezione:none
+}
+html{background:var(--c0)}
+body,body:where(:not(:has(.board3d-wrap,.nemici))){color:var(--testo);font-variant-numeric:tabular-nums;
+ background:radial-gradient(120% 60% at 50% -10%,#18262a 0%,transparent 60%),linear-gradient(180deg,var(--c1),var(--c0) 40%);background-attachment:fixed}
+body::before,body:where(:not(:has(.board3d-wrap,.nemici)))::before{display:none}
+::selection{background:var(--rub);color:#fff}
+
+/* ---------- tipografia: 4 livelli ---------- */
+h1,h2,h3,.mn,.sec,.carta .nm,.hero h1,.mat .tit{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800}
+h1,.hero h1{font-size:clamp(28px,6vw,44px);line-height:1.05;letter-spacing:.02em;text-transform:none}
+h2{font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+h3{font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+.sec{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--ott-l);text-shadow:none;margin:32px 2px 14px;gap:12px}
+.sec::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--ott);box-shadow:none;flex:0 0 auto}
+.sec::after{height:1px;border:0;background:linear-gradient(90deg,var(--filo),transparent)}
+.mut,.xs.mut,.sm.mut{color:var(--testo2)}
+label,summary,details>summary{color:var(--testo2)}
+.sm{font-size:14px}.xs{font-size:13px}
+
+/* ---------- testata e barra in basso ---------- */
+header.top,:where(body:not(:has(.board3d-wrap,.nemici))) header.top{background:rgba(12,17,19,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--filo2);border:0}
+header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{color:var(--ott-l);text-shadow:none}
+#audio,:where(body:not(:has(.board3d-wrap,.nemici))) #audio{background:var(--c2);box-shadow:0 0 0 1px var(--filo)}
+nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{background:var(--ui-tab-barra,none) center/100% 100%,rgba(12,17,19,.94);background-blend-mode:normal;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--filo2),0 -12px 30px -12px rgba(0,0,0,.9);border:0}
+nav.tabs button{color:var(--testo3);min-height:56px;transition:color .2s var(--ease-out)}
+nav.tabs button[aria-current=page]{color:var(--ott-l)}
+nav.tabs button[aria-current=page]::before{background:var(--ott);box-shadow:0 0 12px rgba(200,162,74,.55);height:2px}
+
+/* ---------- pannelli (il vecchio «panno») ---------- */
+.mat,:where(body:not(:has(.board3d-wrap,.nemici))) .mat{border-radius:var(--raggio);padding:18px 16px;
+ background:var(--ui-sfondo-pannello,none) center/cover,linear-gradient(180deg,var(--c2),var(--c1));
+ border:1px solid var(--filo2);border-image:var(--ui-cornice-pannello,none);box-shadow:var(--ombra1)}
+.mat::before,:where(body:not(:has(.board3d-wrap,.nemici))) .mat::before{display:none}
+.mat .tit,:where(body:not(:has(.board3d-wrap,.nemici))) .mat .tit{font:800 12px/1.2 "Alegreya Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--testo2);font-style:normal;margin:0 0 14px}
+
+/* ---------- carte: superfici scure con filetto d'ottone ---------- */
+.carta,:where(body:not(:has(.board3d-wrap,.nemici))) .carta{color:var(--testo);border-radius:var(--raggio);
+ background:var(--ui-cornice-carta,none) center/100% 100%,linear-gradient(180deg,var(--c3),var(--c2) 70%);background-blend-mode:normal;
+ box-shadow:inset 0 0 0 1px var(--filo),inset 0 1px 0 rgba(255,255,255,.05),0 14px 30px -16px rgba(0,0,0,.95)}
+.carta .nm,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .nm{color:var(--testo);font-size:20px;letter-spacing:.02em}
+.carta .tx,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx{color:#dfe4e4}
+.carta .tx::first-letter,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx::first-letter{color:var(--ott-l)}
+.carta .meta,.carta .ds,.carta .sm,.carta .xs,.carta .mut,.carta p,.carta li,.carta small,.carta label,
+:where(body:not(:has(.board3d-wrap,.nemici))) .carta .meta,:where(body:not(:has(.board3d-wrap,.nemici))) .mano .carta .ds,:where(body:not(:has(.board3d-wrap,.nemici))) .banco .carta .ds{color:var(--testo2)}
+.carta b,.carta strong,.carta h3{color:var(--testo)}
+.carta .art,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art{border-radius:calc(var(--raggio) - 4px);box-shadow:0 0 0 1px var(--filo)}
+.carta .art .art-img,.carta .art img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art .art-img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art img{filter:none}
+.carta.dorso,:where(body:not(:has(.board3d-wrap,.nemici))) .carta.dorso{box-shadow:inset 0 0 0 1px var(--filo),0 14px 26px -10px #000}
+
+/* ---------- pulsanti: piatti, filetto d'ottone, un solo rosso ---------- */
+.bt,:where(body:not(:has(.board3d-wrap,.nemici))) .bt{clip-path:none;border-radius:var(--raggio);min-height:52px;padding:10px 24px;border:0;
+ font:800 15px/1.1 "Alegreya Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-shadow:none;color:var(--testo);
+ background:var(--ui-bottone-secondario,none) center/100% 100%,linear-gradient(180deg,var(--c4),var(--c3));
+ box-shadow:inset 0 0 0 1px var(--filo),inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -8px rgba(0,0,0,.9);
+ transition:transform .16s var(--ease-out),filter .16s var(--ease-out),box-shadow .16s var(--ease-out)}
+.bt.sang,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.sang{color:#fff;
+ background:var(--ui-bottone-primario,none) center/100% 100%,linear-gradient(180deg,#c3353b,var(--rub) 55%,var(--rub-s));
+ box-shadow:inset 0 0 0 1px rgba(255,190,170,.28),inset 0 1px 0 rgba(255,220,210,.3),0 10px 24px -10px rgba(176,42,48,.75)}
+.bt.leg,.bt.sec,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.leg{color:var(--testo);background:transparent;box-shadow:inset 0 0 0 1px var(--filo)}
+.bt:active:not(:disabled),:where(body:not(:has(.board3d-wrap,.nemici))) .bt:active:not(:disabled){transform:scale(.97);filter:brightness(1.18)}
+.bt.sang:active:not(:disabled){background:var(--ui-bottone-primario-premuto,none) center/100% 100%,linear-gradient(180deg,#d0444a,#b83137)}
+@media (hover:hover){.bt:hover:not(:disabled){filter:brightness(1.12)}.bt.leg:hover:not(:disabled),.bt.sec:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--ott)}}
+.bt:focus-visible,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:focus-visible{outline:2px solid var(--ott-l);outline-offset:3px;box-shadow:inset 0 0 0 1px var(--filo)}
+/* disabilitato: leggibile (contrasto AA), riconoscibile perché piatto e senza rilievo */
+.bt:disabled,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:disabled{filter:none;cursor:not-allowed;color:#a9b4b6;
+ background:var(--ui-bottone-disabilitato,none) center/100% 100%,var(--c1);box-shadow:inset 0 0 0 1px rgba(170,182,184,.22);opacity:1}
+
+/* campi */
+input,textarea,select{border-radius:var(--raggio-s);border:1px solid var(--c4);background:var(--c0);color:var(--testo);box-shadow:none}
+input:focus,textarea:focus,select:focus{border-color:var(--ott);outline:none;box-shadow:0 0 0 3px rgba(200,162,74,.18)}
+::placeholder{color:var(--testo3);opacity:1}
+:focus-visible{outline-color:var(--ott-l)}
+
+/* ---------- barre: vita ed Eco scorrono ---------- */
+.bar{height:8px;border-radius:8px;background:var(--c0);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.bar i{background:var(--ui-barra-vita,none) center/100% 100%,linear-gradient(90deg,var(--rub-s),#e0484f);transition:width .6s var(--ease-out)}
+.pips i{background:var(--c3)}
+
+/* ---------- scheda, schede e scelte ---------- */
+.schede button,.pick button{border-radius:var(--raggio-s);background:var(--c2);color:var(--testo2);box-shadow:inset 0 0 0 1px var(--c4);min-height:48px}
+.schede button[aria-pressed=true],.pick button[aria-pressed=true]{color:var(--testo);background:var(--c3);box-shadow:inset 0 0 0 1px var(--ott),0 0 0 3px rgba(200,162,74,.12)}
+.stat{background:var(--c2);border-radius:var(--raggio-s);box-shadow:inset 0 0 0 1px var(--c4)}
+.stat b{color:var(--testo)}
+.log li{border-bottom-color:var(--c3)}
+
+/* ---------- eroe (copertina di capitolo/scena) ---------- */
+.hero{border-radius:var(--raggio);box-shadow:inset 0 0 0 1px var(--filo2),var(--ombra2)}
+.hero h1{color:#f3f1ec;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+.hero p,.hero .tx{color:#e3e7e7;text-shadow:0 1px 10px rgba(0,0,0,.9)}
+
+/* ---------- pedine della compagnia: turno che respira ---------- */
+.pedina .nm{color:var(--testo)}
+.pedina.turno .anello{box-shadow:0 0 0 2px var(--ott),0 0 18px rgba(226,199,122,.45);animation:turno-respira 2.4s ease-in-out infinite}
+@keyframes turno-respira{50%{box-shadow:0 0 0 2px var(--ott-l),0 0 26px rgba(226,199,122,.7)}}
+
+/* ---------- comparsa: carte e pannelli entrano morbidi ---------- */
+@keyframes entra-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.carta.entra,.mat.entra{animation:entra-su .42s var(--ease-out) both}
+
+@media (prefers-reduced-motion:reduce){.pedina.turno .anello{animation:none}.bt:active:not(:disabled){transform:none}}
+
+/* ---------- casi di contrasto corretti (controllo 15 dic) ---------- */
+.prezzo,:where(body:not(:has(.board3d-wrap,.nemici))) .prezzo{color:var(--ott-l)}
+.costo{background:radial-gradient(circle at 35% 30%,#8a6cc4,#5a3c98 45%,#24123e 80%)}
+.carta .rar{color:#fff}.carta .rar.r4{color:#1c1006}
+.bt.leg:disabled,.bt.sec:disabled,.bt.sang:disabled{opacity:1}
+/* compagno caduto: il ritratto si spegne, il nome resta leggibile */
+.pedina.giu{opacity:1;filter:none}
+.pedina.giu .anello{opacity:.45;filter:grayscale(.8)}
+.pedina.giu .nm{color:var(--testo2);text-decoration:line-through;text-decoration-color:var(--rub-l)}
