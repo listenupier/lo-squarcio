@@ -18,15 +18,15 @@
     {
       id: 'prova',
       titolo: 'Passo 2 · Prova di Abilità (d20)',
-      istruzione: 'Ascolta i graffi nell\'oscurità: esegui una prova di Percezione (CD 10).',
-      consiglio: 'Tiri 1d20 + modificatore di Saggezza + Bonus Competenza (+2 al liv. 1). Devi eguagliare o superare la CD.',
+      istruzione: 'Ascolta i graffi nell\'oscurità: esegui una prova di Percezione (Difficoltà 10).',
+      consiglio: 'Tiri un dado da 20 facce e aggiungi il bonus di Saggezza e quello di Competenza (+2 al livello 1). Devi arrivare almeno alla Difficoltà.',
       azioneRichiesta: 'prova'
     },
     {
       id: 'attacco',
-      titolo: 'Passo 3 · Attacco contro la CA',
+      titolo: 'Passo 3 · Attacco contro la Classe Armatura',
       istruzione: 'Colpisci un Ratto di Sentina con la tua arma.',
-      consiglio: 'Se d20 + attacco >= CA del bersaglio (11), infliggi i danni dell\'arma. Un 20 naturale raddoppia i dadi!',
+      consiglio: 'Se il dado da 20 più il tuo bonus arriva almeno alla Classe Armatura del bersaglio (11), lo colpisci e tiri i danni dell\'arma. Un 20 sul dado è un critico: tiri i dadi dei danni due volte!',
       azioneRichiesta: 'attacca'
     },
     {
@@ -187,7 +187,7 @@
         tot: res.tot,
         cd,
         successo: res.ok,
-        messaggio: `Percezione: d20(${res.tiro}) -> totale ${res.tot} vs CD ${cd} (${res.ok ? 'riuscita!' : 'fallita, ma hai imparato il tiro!'}).`
+        messaggio: `Percezione: tiro ${res.tiro}, totale ${res.tot}, servivano ${cd} (Difficoltà) (${res.ok ? 'riuscita!' : 'fallita, ma hai imparato il tiro!'}).`
       };
     } else if (azione === 'attacca') {
       const bersaglio = nemici.find((n) => n.hp > 0) || nemici[0];
@@ -208,7 +208,7 @@
         danni: res.danni,
         messaggio: res.colpito
           ? `Colpisci ${bersaglio.nome} (d20 ${res.tiro}${res.crit ? ' CRITICO' : ''}) per ${res.danni} danni!`
-          : `Manchi ${bersaglio.nome} (d20 ${res.tiro} contro CA ${bersaglio.ca}).`
+          : `Manchi ${bersaglio.nome} (tiro ${res.tiro}, serviva almeno ${bersaglio.ca}: la sua Classe Armatura).`
       };
     } else if (azione === 'lumite_eco') {
       const luce = RULES.verificaLuceStrato(pg, 0, true, false);
