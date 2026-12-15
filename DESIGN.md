@@ -109,13 +109,13 @@ components:
     height: "52px"
 ---
 
-> **Aggiornamento 15 dic — «Scuro pulito» (scelta di Pietro).** I colori sopra sono quelli vecchi (pergamena e legno).
-> Ora vale css/pulito.css, caricato per ultimo, che li rimappa:
-> carbone #0c1113 / #10181b / #152024 / #1b2a2d / #24363a; testo #e9ecec, secondario #aab6b8, terziario #8b989b;
-> ottone #c8a24a (chiaro #e2c77a) solo per filetti, titoli di sezione e scheda attiva; un solo accento rubino #b02a30
-> (chiaro #ec7a7e) per azione principale e pericolo; verde-acqua #3fe0c8 solo per il movimento sul tabellone.
-> Titoli: Shippori Mincho B1 (sezioni in maiuscoletto spaziato); narrazione IM Fell English; interfaccia Alegreya Sans; logo Grenze Gotisch.
-> Contrasto WCAG AA obbligatorio, verificato da test/contrasto.test.js. Dettagli e stato: docs/handoff-design.md.
+> **Aggiornamento 15 dic — «Ossidiana & Bronzo» (redesign da zero, scelta di Pietro).** I colori sotto sono quelli vecchi (pergamena e legno).
+> Ora vale `css/baratro.css`, caricato per ultimo in `index.html`:
+> ossidiana `#090706` / `#120f0c` / `#1a1511` / `#251d15`; testo pergamena calda `#ede3d0`, secondario `#c4b59c`, terziario `#9b8b73`;
+> bronzo `#8a6a39` per cornici geometriche a doppia linea incisa; oro ambrato `#e6b34c` (`#f6d78a`) solo su elemento attivo e turno;
+> rubino `#b52b31` (`#ec7a7e`) per azione principale/pericolo/vita; lumite `#3fe0c8` per movimento/magia; Eco `#a78bfa`; esito positivo `#4eb869`.
+> Tipografia: Shippori Mincho B1 (maiuscoletto spaziato per titoli, tab e pulsanti); IM Fell English (narrazione); Alegreya Sans (micro-UI); Grenze Gotisch (solo logo).
+> Contrasto WCAG AA obbligatorio (`test/contrasto.test.js`). Spec completa: `docs/superpowers/specs/2026-12-15-baratro-redesign-ui-board-vfx-design.md`. Style Bible Flow: `docs/style-bible-flow.md`.
 
 # Design System: Il Baratro
 
