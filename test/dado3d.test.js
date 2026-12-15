@@ -32,22 +32,22 @@ test('dado: con "riduci movimento" niente rotazione né dado fisico', async () =
 
 const uguale = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b);
 /* ---- Overlay del tiro 5e: parte pura (modello dai dati dell'evento) ---- */
-test('tiro: riga «valore + mod = totale contro CA» per un attacco con campo tiro', () => {
+test('tiro: riga in italiano semplice («Tiro … + bonus … Per colpire servivano …») per un attacco con campo tiro', () => {
   const D3 = carica();
   const m = D3.modelloTiro({ tipo: 'colpo', da: 'p1', a: 'm1', inflitti: 7, crit: false, colpito: true,
     tiro: { dado: 20, valore: 14, mod: 5, totale: 19, contro: 15, esito: 'colpito' }, dadiDanno: [4, 3], tipoDanno: 'tagliente' }, (id) => ({ p1: 'Ilse' })[id]);
   assert.equal(m.chi, 'Ilse');
   assert.equal(m.numero, 14);
   uguale(m.dadi, [{ n: 14, spento: false }]);
-  assert.equal(m.riga, '14 + 5 = 19 contro CA 15');
+  assert.equal(m.riga, 'Tiro 14 + bonus 5 = 19. Per colpire servivano 15 (la Classe Armatura del bersaglio).');
   uguale(m.esito, { testo: 'Colpito', cls: 'ok' });
   assert.equal(m.danno, '4 + 3 → 7 danni · tagliente');
 });
 
-test('tiro: modificatore negativo e salvezza contro CD', () => {
+test('tiro: malus e tiro per resistere', () => {
   const D3 = carica();
-  const m = D3.modelloTiro({ tipo: 'mancato', a: 'p1', colpito: false, tiro: { dado: 20, valore: 9, mod: -1, totale: 8, contro: 13, esito: 'fallito', tipo: 'salvezza' } });
-  assert.equal(m.riga, '9 − 1 = 8 contro CD 13');
+  const m = D3.modelloTiro({ tipo: 'salvezza', a: 'p1', colpito: false, tiro: { dado: 20, valore: 9, mod: -1, totale: 8, contro: 13, esito: 'fallito', tipo: 'salvezza' } });
+  assert.equal(m.riga, 'Tiro 9 − malus 1 = 8. Per resistere servivano 13 (la Difficoltà).');
   uguale(m.esito, { testo: 'Fallito', cls: 'ko' });
   assert.equal(m.danno, '');
 });
@@ -107,14 +107,14 @@ test('tiro: campi veri del motore (dado "d20", esito successo/fallimento/critico
   uguale(D3.testoEsito(att('fallimento', 5, false)), { testo: 'Mancato', cls: 'ko' });
   uguale(D3.testoEsito(att('critico', 20, true)), { testo: 'Critico!', cls: 'crit' });
   uguale(D3.testoEsito(att('fallimento critico', 1, false)), { testo: 'Fallimento critico', cls: 'fumble' });
-  assert.equal(D3.modelloTiro(att('successo', 12, true)).riga, '12 + 4 = 16 contro CA 13');
+  assert.equal(D3.modelloTiro(att('successo', 12, true)).riga, 'Tiro 12 + bonus 4 = 16. Per colpire servivano 13 (la Classe Armatura del bersaglio).');
   // salvezza: colpito = !ok (il bersaglio non resiste)
   const ts = (esito, ok) => ({ tipo: 'salvezza', a: 'm1', colpito: !ok, inflitti: 0, tiro: { dado: 'd20', valore: 11, mod: 2, totale: 13, contro: 14, vantaggio: null, esito } });
   uguale(D3.testoEsito(ts('successo', true)), { testo: 'Resiste', cls: 'ok' });
   uguale(D3.testoEsito(ts('fallimento', false)), { testo: 'Fallisce', cls: 'ko' });
   const m = D3.modelloTiro(ts('fallimento', false), (id) => ({ m1: 'Pallido' })[id]);
   assert.equal(m.chi, 'Pallido');
-  assert.equal(m.riga, '11 + 2 = 13 contro CD 14');
+  assert.equal(m.riga, 'Tiro 11 + bonus 2 = 13. Per resistere servivano 14 (la Difficoltà).');
   assert.equal(D3.tiriDaMostrare([ts('successo', true)]).length, 1);
   // vantaggio senza i due dadi nell'evento: un solo dado, etichetta sì, nessun dado inventato
   const v = D3.modelloTiro({ ...att('successo', 15, true), tiro: { dado: 'd20', valore: 15, mod: 4, totale: 19, contro: 13, vantaggio: 'vantaggio', esito: 'successo' } });

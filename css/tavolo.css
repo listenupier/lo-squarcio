@@ -424,3 +424,13 @@ body.fascia5e .wrap{padding-bottom:96px}
 .fg-pg.basso .fg-num{color:#ff8a7a}
 @media (min-width:900px) and (pointer:fine){#fascia5e{left:50%;right:auto;width:min(620px,92vw);transform:translateX(-50%);bottom:84px;border-radius:12px;border:1px solid rgba(201,162,90,.28)}}
 body.fascia5e .carta-nemico5e{bottom:calc(136px + env(safe-area-inset-bottom))}
+
+/* ===== Glossario (js/glossario5e.js): «?» piccolo con bersaglio di 48px, parola toccabile, fumetto in stile carta ===== */
+.gl-q{all:unset;position:relative;display:inline-grid;place-items:center;width:18px;height:18px;margin-left:5px;border-radius:50%;font:700 12px/1 "Alegreya Sans",sans-serif;color:#1a130e;background:var(--ottone2);vertical-align:2px;cursor:help;pointer-events:auto}
+.gl-q::before{content:"";position:absolute;inset:-15px}
+.gl-q:focus-visible,.gl-t:focus-visible{outline:2px solid var(--ottone2);outline-offset:2px}
+.gl-t{all:unset;cursor:help;border-bottom:1px dotted currentColor;pointer-events:auto}
+.gl-fumetto{position:fixed;z-index:40;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:10px 12px;border-radius:10px;background:var(--carta);color:#14100c;box-shadow:0 0 0 1px #b08d57,0 10px 24px rgba(0,0,0,.55);font:400 14px/1.35 "Alegreya Sans",sans-serif;display:grid;gap:3px;transform-origin:50% 0}
+.gl-fumetto b{font:700 15px/1.2 "Alegreya Sans",sans-serif}
+.gl-fumetto i{font-size:13px;color:#4a3f30}
+.tiro-riga{font-size:15px;line-height:1.3}

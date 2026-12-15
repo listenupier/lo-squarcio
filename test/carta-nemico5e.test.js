@@ -25,8 +25,8 @@ test('datiCarta: azioni brevi da attacchi, multiattacco e manovre', () => {
   const t = d.azioni.map((a) => a.nome + ': ' + a.testo);
   assert.deepEqual(t, [
     'Multiattacco: 2 attacchi per azione',
-    'Morso: +4 a colpire · 1d6+2 perforante',
-    'Fionda: +3 a colpire · 1d4 contundente · gittata 6/24',
+    'Morso: per colpire +4 · danni 1 dado da 6 +2, perforante',
+    'Fionda: per colpire +3 · danni 1 dado da 4, contundente · a distanza 6 caselle (fino a 24 con svantaggio)',
     'Spingi via: manovra'
   ]);
 });
@@ -79,7 +79,7 @@ test('carta alleato: PF e CA dalla creatura, attacchi e incantesimi con nomi dal
   assert.equal(d.ca, 17);
   assert.deepEqual(d.condizioni, ['a terra']);
   assert.deepEqual(d.azioni.map((a) => a.nome), ['Spada lunga', "Colpo senz'armi", 'Dardo di fuoco', 'Ignoto']);
-  assert.equal(d.azioni[1].testo, '+4 a colpire · 3 contundente');
+  assert.equal(d.azioni[1].testo, 'per colpire +4 · danni 3, contundente');
   assert.equal(d.azioni[2].testo, 'trucchetto (gratis, a volontà)');
 });
 
@@ -87,4 +87,12 @@ test('carta alleato: il ritratto passato come HTML sostituisce l\'immagine', () 
   const h = C.html({ ...C.datiAlleato({ id: 'p1', nome: 'Ilse', hp: 3, hpMax: 10 }, null, null), ritrattoHtml: '<svg class="rt"></svg>' }, null);
   assert.match(h, /<svg class="rt"><\/svg>/);
   assert.doesNotMatch(h, /cn-img/);
+});
+
+test('glossario nella carta: niente sigle nude, Vita e Classe Armatura con il «?»', () => {
+  const G = require('../js/glossario5e.js');
+  const h = C.html(C.datiCarta(pedina, creatura, scheda), null);
+  assert.deepEqual(G.sigleNude(h), []);
+  assert.match(h, /data-gl="pf"/);
+  assert.match(h, /data-gl="ca"/);
 });

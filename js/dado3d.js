@@ -87,11 +87,15 @@ const testoEsito=e=>{
  if(e.crit===true||nat===20)return {testo:'Critico!',cls:'crit'};
  return e.colpito===false?{testo:'Mancato',cls:'ko'}:{testo:'Colpito',cls:'ok'};
 };
-const rigaTiro=(t,attacco)=>{
+/* in italiano semplice, senza sigle: «Tiro 14 + bonus 5 = 19. Per colpire servivano 15 (la Classe Armatura del bersaglio).» */
+const rigaTiro=(t,attacco,salvezza)=>{
  if(!t||t.valore==null)return '';
  const mod=+t.mod||0,tot=t.totale!=null?t.totale:t.valore+mod;
- let r=`${t.valore} ${mod<0?'−':'+'} ${Math.abs(mod)} = ${tot}`;
- if(t.contro!=null)r+=` contro ${t.controTipo||(t.tipo&&t.tipo!=='attacco'?'CD':attacco?'CA':'CD')} ${t.contro}`;
+ let r=`Tiro ${t.valore} ${mod<0?'− malus':'+ bonus'} ${Math.abs(mod)} = ${tot}.`;
+ if(t.contro!=null){
+  const scopo=attacco?'colpire':salvezza?'resistere':'riuscire',cosa=attacco?'la Classe Armatura del bersaglio':'la Difficoltà';
+  r+=` Per ${scopo} ${+t.contro===1?'serviva':'servivano'} ${t.contro} (${cosa}).`;
+ }
  return r;
 };
 const dadiTiro=t=>{
@@ -109,7 +113,8 @@ const modelloTiro=(e,nome)=>{
   dadi:dadiTiro(t),
   numero:t&&t.valore!=null?t.valore:(danno?inf:null),
   sotto:t&&t.valore!=null?'':(danno?'danni':''),
-  riga:rigaTiro(t,attacco),
+  riga:rigaTiro(t,attacco,e.tipo==='salvezza'),
+  rigaGl:attacco?'ca':'cd',
   modo:v?(String(v).toLowerCase().startsWith('sv')?'Svantaggio':'Vantaggio'):(t&&Array.isArray(t.dadi)&&t.dadi.length===2&&t.dadi[0]!==t.dadi[1]?(t.valore===Math.max(...t.dadi)?'Vantaggio':'Svantaggio'):''),
   esito:testoEsito(e),
   danno:t&&t.valore!=null?danno:''
@@ -134,12 +139,15 @@ const fermaTimer=()=>{tiroT.forEach(clearTimeout);tiroT=[]};
 const togliCarta=()=>{fermaTimer();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null};
 const chiudiTiro=()=>{togliCarta();coda=[]};
 const saltaTiro=()=>{togliCarta();prossimoTiro()};
-const cartaHtml=m=>(m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>`:''}</div>`:'')+
+const GL=()=>root.SQ_GLOSSARIO5E;
+const glQ=k=>{const G=GL();return G?G.q(k):''};
+const ESITO_GL={crit:'critico',fumble:'fumble'};
+const cartaHtml=m=>(m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>${glQ(m.modo.toLowerCase())}`:''}</div>`:'')+
   `<div class="tiro-dadi">${m.dadi.map(d=>`<div class="tiro-d${d.spento?' spento':''}">${D3.html(d.n)}<b class="tiro-n">${d.n}</b></div>`).join('')}`+
   (!m.dadi.length&&m.numero!=null?`<div class="tiro-d senza"><b class="tiro-n">${m.numero}</b></div>`:'')+`</div>`+
   (m.sotto?`<div class="tiro-sotto">${m.sotto}</div>`:'')+
-  (m.riga?`<div class="tiro-riga">${escT(m.riga)}</div>`:'')+
-  `<div class="tiro-es ${m.esito.cls}">${escT(m.esito.testo)}</div>`+
+  (m.riga?`<div class="tiro-riga">${escT(m.riga)}${glQ(m.rigaGl)}</div>`:'')+
+  `<div class="tiro-es ${m.esito.cls}">${escT(m.esito.testo)}${ESITO_GL[m.esito.cls]?glQ(ESITO_GL[m.esito.cls]):''}</div>`+
   (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'');
 const prossimoTiro=()=>{
  const m=coda.shift();if(!m)return;

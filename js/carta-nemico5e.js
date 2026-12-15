@@ -12,11 +12,17 @@
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const segno = (n) => (n >= 0 ? '+' : '−') + Math.abs(n);
+  // glossario: nel browser è globale, nei test si carica dal file accanto
+  const GL = () => root.SQ_GLOSSARIO5E || (typeof require === 'function' ? require('./glossario5e.js') : null);
+  const q = (k) => { const G = GL(); return G ? G.q(k) : ''; };
+  // [1,8,3] → «1 dado da 8 +3»: niente notazione «1d8+3» per chi non conosce D&D
   const dadi = (d) => {
     if (!Array.isArray(d)) return '';
     const [n, f, b] = d;
+    const G = GL();
+    if (G) return G.dadiChiari(n, f, b);
     if (!(n > 0)) return String(b || 0);
-    return `${n}d${f}${b > 0 ? '+' + b : b < 0 ? '−' + Math.abs(b) : ''}`;
+    return `${n} ${n === 1 ? 'dado' : 'dadi'} da ${f}${b > 0 ? ' +' + b : b < 0 ? ' −' + Math.abs(b) : ''}`;
   };
   const nomeManovra = (m) => {
     const t = String(m || '').replace(/_/g, ' ');
@@ -30,8 +36,8 @@
     if (multi > 1) azioni.push({ nome: 'Multiattacco', testo: `${multi} attacchi per azione` });
     for (const a of fonte.attacchi || []) {
       const tipo = a.tipoDanno || a.tipo || '';
-      const parti = [`${segno(a.bonus || 0)} a colpire`, `${dadi(a.danno)} ${tipo}`.trim()];
-      if (Array.isArray(a.gittata)) parti.push(`gittata ${a.gittata[0]}/${a.gittata[1]}`);
+      const parti = [`per colpire ${segno(a.bonus || 0)}`, `danni ${dadi(a.danno)}${tipo ? ', ' + tipo : ''}`];
+      if (Array.isArray(a.gittata)) parti.push(`a distanza ${a.gittata[0]} caselle (fino a ${a.gittata[1]} con svantaggio)`);
       azioni.push({ nome: a.nome || 'Attacco', testo: parti.join(' · ') });
     }
     for (const m of fonte.manovre || []) azioni.push({ nome: nomeManovra(m), testo: 'manovra' });
@@ -73,7 +79,7 @@
     const spell = inc.map((id) => {
       const sp = catalogo && catalogo[id];
       if (!sp) return { nome: nomeManovra(id), testo: 'incantesimo' };
-      return { nome: sp.nome || nomeManovra(id), testo: sp.livello ? `incantesimo di livello ${sp.livello}` : 'trucchetto (gratis, a volontà)' };
+      return { nome: sp.nome || nomeManovra(id), testo: sp.livello ? `incantesimo di livello ${sp.livello}, usa una carica magica` : 'trucchetto (gratis, a volontà)' };
     });
     return { ...d, nome: (pedina && pedina.nome) || (creatura && creatura.nome) || 'Alleato', alleato: true, azioni: d.azioni.concat(spell) };
   }
@@ -85,8 +91,8 @@
     return `<div class="cn-testa">
   <div class="cn-ritratto">${ritratto}<span class="cn-iniz" aria-hidden="true">${esc(d.nome.charAt(0).toUpperCase())}</span></div>
   <div class="cn-titolo"><h2 id="cn-nome">${esc(d.nome)}</h2>
-   <div class="cn-pf" aria-label="Punti ferita ${d.hp} su ${d.hpMax}"><div class="cn-barra"><i style="width:${d.pct}%"></i></div><span><b>${d.hp} / ${d.hpMax}</b> PF</span></div>
-   ${d.ca != null ? `<div class="cn-ca">Classe Armatura <b>${esc(d.ca)}</b></div>` : ''}
+   <div class="cn-pf" aria-label="Punti ferita ${d.hp} su ${d.hpMax}"><div class="cn-barra"><i style="width:${d.pct}%"></i></div><span>Vita <b>${d.hp} / ${d.hpMax}</b>${q('pf')}</span></div>
+   ${d.ca != null ? `<div class="cn-ca">Classe Armatura <b>${esc(d.ca)}</b>${q('ca')}</div>` : ''}
   </div>
   <button class="cn-x" type="button" aria-label="Chiudi">×</button>
  </div>
