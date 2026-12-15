@@ -277,8 +277,8 @@ function fineCapitolo(S){
  const dopo=C.cap(S,c.cap);
  if(dopo&&dopo.sosta==='campo'){ /* campagna v2: non si risale, ci si accampa nello strato */
   const nomeS=(SQ.D.STRATI[cap?.strato]||{}).n||'';c.descr='';
-  _.log(S,`Fine del capitolo: ${cap?.titolo||''}. La compagnia si accampa${nomeS?' a '+nomeS:''}.`,'crit','');
-  _.flash(S,{k:'citta',tit:'Accampamento',sub:nomeS?'Un fuoco al bordo di '+nomeS+'. Si riparte da qui.':'Si riparte da qui.'});return}
+  _.log(S,`Fine del capitolo: ${cap?.titolo||''}. La compagnia si accampa${nomeS?(/^Il /.test(nomeS)?' nel '+nomeS.slice(3):' a '+nomeS):''}.`,'crit','');
+  _.flash(S,{k:'citta',tit:'Accampamento',sub:nomeS?'Un fuoco al bordo '+(/^Il /.test(nomeS)?'del '+nomeS.slice(3):'di '+nomeS)+'. Si riparte da qui.':'Si riparte da qui.'});return}
  const v=C.LUOGHI.citta;c.descr=v.length?_.pick(v):'';
  _.log(S,`Fine del capitolo: ${cap?.titolo||''}. La compagnia torna ad Aldrenn.`,'crit','');
  _.flash(S,{k:'citta',tit:'Ritorno ad Aldrenn',sub:c.descr});
