@@ -124,7 +124,10 @@ function vHome(){
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details>
  ${TUT?`<button class="bt full mt" data-u="tutorial">Tutorial guidato (Capitolo 0)</button>`:''}</div></div>
  </div>
- <p class="sm mut" style="text-align:center;margin-top:14px">Prima di sederti crea il tuo ${PGN} in <b>Scheda</b>.</p>`;
+ <div class="row sp" style="justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+  <span class="sm mut">Prima di sederti crea il tuo ${PGN} in <b>Scheda</b>.</span>
+  <button type="button" class="bt-mini${window.SQ_DADO3D?.scossaAttiva?.()?' on':''}" data-u="toggle_scossa" aria-pressed="${window.SQ_DADO3D?.scossaAttiva?.()?'true':'false'}">Scuoti dadi: ${window.SQ_DADO3D?.scossaAttiva?.()?'ON':'OFF'}</button>
+ </div>`;
 }
 function vTutorial(){
  const t=APP.tutorial;if(!t||!TUT)return '';
@@ -162,6 +165,7 @@ function vScontro5e(){
  h+=`<div class="arena-top">
   <div class="arena-chi"><span class="arena-giro">${glT('round','Giro '+v.round)}</span><b>${statoTit}</b>${!v.esito&&v.tuoTurno?`<span class="arena-ris">${glT('movimento','Mov')} <b>${r.movimento}</b> · ${glT('azione','Az')} <b>${r.azione?'✓':r.attacchiRimasti>0?r.attacchiRimasti+'×':'—'}</b></span>`:''}</div>
   <div class="arena-util">
+   <button class="bt-mini${window.SQ_DADO3D?.scossaAttiva?.()?' on':''}" data-u="toggle_scossa" aria-pressed="${window.SQ_DADO3D?.scossaAttiva?.()?'true':'false'}" title="Abilita/disabilita lancio scuotendo il telefono">Scuoti ${window.SQ_DADO3D?.scossaAttiva?.()?'ON':'OFF'}</button>
    <button class="bt-mini" data-u="vista3d" title="Cambia visuale">${etichettaVista(vista3d||(innerWidth<640?'topdown':'iso'))}</button>
    <button class="bt-mini${pan==='cronaca'?' on':''}" data-u="s5e_pannello:cronaca">Cronaca</button>
    ${!live5()?`<button class="bt-mini" data-u="s5e_esci">Esci</button>`:''}
@@ -825,6 +829,13 @@ document.addEventListener('click',e=>{
   case 'tut_esci':{APP.tutorial=null;return render()}
   case 's5e':{APP.s5ePannello=null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
   case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
+  case 'toggle_scossa':{
+   const D=window.SQ_DADO3D;if(!D)return;
+   const ora=!D.scossaAttiva();
+   if(ora&&D.chiediPermessoScossa){D.chiediPermessoScossa().then(ok=>{D.impostaScossa(ok);toast(ok?'Scuoti telefono per rilanciare il dado: attivo':'Sensore movimento non disponibile su questo dispositivo');render()})}
+   else{D.impostaScossa(ora);toast(ora?'Scuoti telefono: attivo':'Scuoti telefono: disattivato');render()}
+   return;
+  }
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
   case 's5e_esci':{APP.scontro5e=null;return render()}
   case 'asi':{const [pid,st]=v.split(':');if(!APP.asi||APP.asi.pid!==pid)APP.asi={pid,v:{}};const tot=Object.values(APP.asi.v).reduce((x,y)=>x+y,0);if(tot<2)APP.asi.v[st]=(APP.asi.v[st]||0)+1;return render()}

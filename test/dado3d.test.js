@@ -396,3 +396,25 @@ test('scossa telefono: attiva il callback sopra soglia, applica debounce e si pu
   stop();
   assert.equal(rimosso, true);
 });
+
+test('scossa telefono: opzione attivabile/disattivabile e salvata in localStorage', () => {
+  const store = {};
+  const ctx = {
+    Math,
+    matchMedia: () => ({ matches: false }),
+    localStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); }
+    }
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  const D3 = ctx.SQ_DADO3D;
+  assert.equal(D3.scossaAttiva(), false);
+  assert.equal(D3.impostaScossa(true), true);
+  assert.equal(D3.scossaAttiva(), true);
+  assert.equal(store.sq_scossa_dadi, '1');
+  assert.equal(D3.impostaScossa(false), false);
+  assert.equal(D3.scossaAttiva(), false);
+  assert.equal(store.sq_scossa_dadi, '0');
+});
