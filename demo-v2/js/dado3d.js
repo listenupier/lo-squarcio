@@ -126,7 +126,21 @@ function chiediPermessoScossa(){
   return Promise.resolve(Boolean(DME));
  }catch(e){return Promise.resolve(false)}
 }
-D3.SOGLIA_SCOSSA=SOGLIA_SCOSSA;D3.ascoltaScossa=ascoltaScossa;D3.chiediPermessoScossa=chiediPermessoScossa;
+/* Opzione utente persistente per rilanciare il dado fisico scuotendo il telefono (default disattivata finché non l'abilita). */
+const SCOSSA_KEY='sq_scossa_dadi';
+let scossaMem=false;
+function scossaAttiva(){
+ try{
+  if(root.localStorage){const v=root.localStorage.getItem(SCOSSA_KEY);if(v==='1')return true;if(v==='0')return false}
+ }catch(e){}
+ return scossaMem;
+}
+function impostaScossa(on){
+ scossaMem=Boolean(on);
+ try{if(root.localStorage)root.localStorage.setItem(SCOSSA_KEY,scossaMem?'1':'0')}catch(e){}
+ return scossaMem;
+}
+D3.SOGLIA_SCOSSA=SOGLIA_SCOSSA;D3.ascoltaScossa=ascoltaScossa;D3.chiediPermessoScossa=chiediPermessoScossa;D3.scossaAttiva=scossaAttiva;D3.impostaScossa=impostaScossa;
 D3.nascondi=()=>{const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
 /* ---- Overlay del tiro nello scontro 5e: per ogni attacco/tiro un d20 che ruota ~900ms, poi il numero grande,
    la riga «valore + mod = totale contro CA/CD» e l'esito. Parte pura (modello) + parte DOM (mostraTiri). ---- */
@@ -236,7 +250,7 @@ const prossimoTiro=()=>{
  if(usaFisico){
   /* un solo dado sullo schermo: solo il d20 fisico 3D rotola; poi resta fermo finché il giocatore preme Avanti */
   const roll=()=>D3.fisico(m.dadi[0].n);
-  stopScossa=ascoltaScossa(()=>{if(attivo&&attivo.el===c&&box){if(o.suono)try{o.suono('dado_lancio',.6)}catch(x){}roll()}});
+  if(scossaAttiva())stopScossa=ascoltaScossa(()=>{if(attivo&&attivo.el===c&&box){if(o.suono)try{o.suono('dado_lancio',.6)}catch(x){}roll()}});
   roll().then(ok=>{
    if(!attivo||attivo.el!==c)return;
    if(ok){svelaEsito(c,m,orig,o)}
