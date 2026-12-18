@@ -292,3 +292,107 @@ test('dado fisico: inizializza una sola volta, pulisce i dadi prima di ogni lanc
   assert.ok(pulizie >= 2);
   assert.deepEqual(lanci, ['1d20@17', '1d20@19']);
 });
+
+test('solo3d: con WebGL attivo nasconde il dado 2D, aspetta atterraggio 3D, resta aperto finche non si preme Avanti', async () => {
+  let risolviRoll;
+  const lanci = [];
+  class FakeDB {
+    async initialize() {}
+    clearDice() {}
+    roll(not) {
+      lanci.push(not);
+      return new Promise((res) => { risolviRoll = res; });
+    }
+  }
+  const creaEl = (tag) => {
+    const el = {
+      tag, id: '', style: {}, innerHTML: '', children: [], parentNode: null, listeners: {}, attrs: {},
+      classList: {
+        s: new Set(),
+        add(c) { this.s.add(c); },
+        remove(c) { this.s.delete(c); },
+        contains(c) { return this.s.has(c); }
+      },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+      removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; },
+      addEventListener(t, f) { this.listeners[t] = f; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; }
+    };
+    return el;
+  };
+  const body = creaEl('body');
+  let ora = 0, timer = [], idT = 0;
+  const ctx = {
+    Math,
+    Date: { now: () => ora },
+    WebGLRenderingContext: function () {},
+    'dice-box-threejs': FakeDB,
+    matchMedia: () => ({ matches: false }),
+    document: {
+      body,
+      createElement: creaEl,
+      getElementById: (id) => body.children.find((c) => c.id === id) || null
+    },
+    setTimeout: (f, ms) => { timer.push({ id: ++idT, t: ora + ms, f }); return idT; },
+    clearTimeout: (id) => { timer = timer.filter((x) => x.id !== id); }
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  const D3 = ctx.SQ_DADO3D;
+  const atterrati = [];
+  D3.mostraTiri([att(1, { a: 'm1' }), att(2, { a: 'm2' })], { onAtterra: (m, orig) => atterrati.push(orig.id) });
+
+  const host = body.children.find((c) => c.id === 'tiro5e');
+  const carta1 = host.children[0];
+  assert.equal(carta1.classList.contains('solo3d'), true);
+  assert.match(carta1.innerHTML, /tiro-avanti/);
+  assert.equal(atterrati.length, 0);
+
+  // Risolvi il lancio fisico del primo dado (simula il dado che ha finito di rotolare)
+  for (let i = 0; i < 6 && !risolviRoll; i++) await Promise.resolve();
+  assert.ok(risolviRoll, 'roll deve essere partito');
+  risolviRoll(true);
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+
+  assert.equal(carta1.classList.contains('fermo'), true);
+  assert.deepEqual(atterrati, [1]);
+
+  // Anche dopo 5 secondi la carta resta visibile finche il giocatore non fa Avanti
+  ora += 5000;
+  for (const t of timer.filter((x) => x.t <= ora)) t.f();
+  assert.equal(host.children.length, 1);
+  assert.equal(host.children[0], carta1);
+
+  // Il click/Avanti passa al tiro successivo
+  carta1.listeners.click();
+  assert.equal(D3.tiriMostrati, 2);
+});
+
+test('scossa telefono: attiva il callback sopra soglia, applica debounce e si pulisce', () => {
+  let handler = null, rimosso = false;
+  const ctx = {
+    Math,
+    Date: { now: (() => { let t = 2000; return () => (t += 100); })() },
+    matchMedia: () => ({ matches: false }),
+    DeviceMotionEvent: function () {},
+    addEventListener(ev, fn) { if (ev === 'devicemotion') handler = fn; },
+    removeEventListener(ev, fn) { if (ev === 'devicemotion' && fn === handler) rimosso = true; }
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  const D3 = ctx.SQ_DADO3D;
+  assert.equal(typeof D3.ascoltaScossa, 'function');
+  let scosse = 0;
+  const stop = D3.ascoltaScossa(() => scosse++);
+  assert.equal(typeof handler, 'function');
+  handler({ accelerationIncludingGravity: { x: 1, y: 2, z: 9.8 } });
+  assert.equal(scosse, 0);
+  handler({ accelerationIncludingGravity: { x: 24, y: 0, z: 9.8 } });
+  assert.equal(scosse, 1);
+  handler({ accelerationIncludingGravity: { x: 26, y: 2, z: 9.8 } });
+  assert.equal(scosse, 1); // debounced
+  stop();
+  assert.equal(rimosso, true);
+});

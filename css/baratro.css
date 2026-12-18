@@ -431,7 +431,19 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .tiro-es.crit{color:var(--gold-bright)!important}
 .tiro-es.ok{color:var(--sage)!important}
 .tiro-es.ko,.tiro-es.fumble{color:var(--crimson-l)!important}
-#dadi3d{z-index:35!important}
+#dadi3d{z-index:39!important}
+/* Un solo dado sullo schermo: con il dado fisico 3D attivo nasconde il canvas 2D */
+#tiro5e{z-index:40!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
+.tiro-carta.solo3d .tiro-dadi canvas.d3{display:none!important}
+.tiro-carta.solo3d .tiro-d{width:auto!important;height:auto!important;min-height:0!important}
+.tiro-carta.solo3d:not(.fermo) .tiro-dadi{display:none!important}
+.tiro-carta.solo3d:not(.fermo) .tiro-es{opacity:.45}
+.tiro-carta.solo3d .tiro-avanti{margin-top:10px;width:100%;min-height:42px!important;padding:8px 14px!important;opacity:.55;transition:opacity .2s}
+.tiro-carta.solo3d.fermo .tiro-avanti{opacity:1}
+#ov.solo3d{background:radial-gradient(80% 60% at 50% 50%,rgba(16,12,9,.22),rgba(5,3,2,.55))!important}
+#ov.solo3d .dado,#ov.solo3d .ombra{display:none!important}
+#ov{z-index:38!important;flex-direction:column}
+#ov .box,#ov .ov-avanti{position:relative;z-index:41}
 
 /* ---------- pedine compagnia: medaglione circolare dorato ---------- */
 .pedina .nm{color:var(--ink-1);font-family:"Shippori Mincho B1",Georgia,serif;font-weight:700}
