@@ -751,14 +751,15 @@ function mostraFlash(){
  else if(f.k==='capitolo'){h=`<div class="box"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');SFX.play('corda',.8,.4)}
  else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:#e8e0cb">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
- ov.innerHTML=h+`<p class="chiudi">Tocca per chiudere</p>`;try{window.SQ_VFX?.ov(f,ov)}catch(e){}
+ ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:2;margin-top:16px">Avanti</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
  const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{ov.classList.remove('on');window.SQ_DADO3D?.nascondi()},ms)};
  ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);
  const dadiCv=[...ov.querySelectorAll('canvas.d3')];
  if(f.k==='dado'&&dadiCv.length&&window.SQ_DADO3D){
   const seq=++APP.ovSeq||(APP.ovSeq=1);
-  dadiCv.forEach(c=>{c.style.visibility='hidden';window.SQ_DADO3D.fisico(+c.dataset.n).then(ok=>{if(APP.ovSeq!==seq||!ov.classList.contains('on')){window.SQ_DADO3D?.nascondi();return}if(!ok){c.style.visibility='';window.SQ_DADO3D.anima(c);chiudiOv(2400)}else chiudiOv(1800)})});
- }else chiudiOv(dur);
+  ov.classList.add('solo3d');
+  dadiCv.forEach(c=>{c.style.visibility='hidden';window.SQ_DADO3D.fisico(+c.dataset.n).then(ok=>{if(APP.ovSeq!==seq||!ov.classList.contains('on')){window.SQ_DADO3D?.nascondi();return}if(!ok){ov.classList.remove('solo3d');c.style.visibility='';window.SQ_DADO3D.anima(c)}})});
+ }else{ov.classList.remove('solo3d');chiudiOv(dur)}
 }
 let avvisato='';
 function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s.combat5e&&L5?'5e'+s.combat5e.turnoK:s.combat?SQ.diTurno(s)+s.combat.round+':'+s.combat.idx:'v'+(s.c.scena||s.mappa?.pos);if(avvisato===k)return;avvisato=k;SFX.play('pronto',.7);try{navigator.vibrate?.([80,60,80])}catch(e){}}

@@ -103,6 +103,30 @@ D3.fisico=n=>{
  lancioCoda=lancioCoda.then(esegui,esegui);
  return lancioCoda;
 };
+/* Scuotimento telefono (devicemotion): dà un nuovo lancio al dado fisico 3D senza bloccare chi non lo usa. */
+const SOGLIA_SCOSSA=18,SCOSSA_COOLDOWN_MS=900;
+function ascoltaScossa(onScossa){
+ if(ridotto()||typeof onScossa!=='function'||typeof root.addEventListener!=='function'||!root.DeviceMotionEvent)return ()=>{};
+ let ultimo=0;
+ const handler=ev=>{
+  const a=ev&&(ev.accelerationIncludingGravity||ev.acceleration);
+  if(!a)return;
+  const g=ev.accelerationIncludingGravity?9.81:0;
+  const mag=Math.hypot(a.x||0,a.y||0,(a.z||0)-g);
+  const now=Date.now();
+  if(mag>=SOGLIA_SCOSSA&&now-ultimo>=SCOSSA_COOLDOWN_MS){ultimo=now;onScossa(mag)}
+ };
+ root.addEventListener('devicemotion',handler);
+ return ()=>{if(typeof root.removeEventListener==='function')root.removeEventListener('devicemotion',handler)};
+}
+function chiediPermessoScossa(){
+ try{
+  const DME=root.DeviceMotionEvent;
+  if(DME&&typeof DME.requestPermission==='function')return DME.requestPermission().then(r=>r==='granted').catch(()=>false);
+  return Promise.resolve(Boolean(DME));
+ }catch(e){return Promise.resolve(false)}
+}
+D3.SOGLIA_SCOSSA=SOGLIA_SCOSSA;D3.ascoltaScossa=ascoltaScossa;D3.chiediPermessoScossa=chiediPermessoScossa;
 D3.nascondi=()=>{const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
 /* ---- Overlay del tiro nello scontro 5e: per ogni attacco/tiro un d20 che ruota ~900ms, poi il numero grande,
    la riga «valore + mod = totale contro CA/CD» e l'esito. Parte pura (modello) + parte DOM (mostraTiri). ---- */
@@ -167,38 +191,60 @@ Object.assign(D3,{TIRO_MS,TIRO_RAPIDO_MS,durataTiro,testoEsito,rigaTiro,modelloT
    Guardia: se una carta resta appesa oltre la sua durata (timer persi, pagina in pausa) la coda riparte comunque. */
 const escT=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const GUARDIA_MS=600;
-let coda=[],tiroT=[],tiroOpz={},attivo=null;
+let coda=[],tiroT=[],tiroOpz={},attivo=null,stopScossa=null;
 const contenitore=()=>{let h=document.getElementById('tiro5e');if(!h){h=document.createElement('div');h.id='tiro5e';document.body.appendChild(h)}return h};
 const fermaTimer=()=>{tiroT.forEach(clearTimeout);tiroT=[]};
-const togliCarta=()=>{fermaTimer();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
+const togliCarta=()=>{fermaTimer();if(stopScossa){try{stopScossa()}catch(x){}stopScossa=null}if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
 const chiudiTiro=()=>{togliCarta();coda=[]};
 const saltaTiro=()=>{togliCarta();prossimoTiro()};
 const GL=()=>root.SQ_GLOSSARIO5E;
 const glQ=k=>{const G=GL();return G?G.q(k):''};
 const ESITO_GL={crit:'critico',fumble:'fumble'};
-const cartaHtml=m=>(m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>${glQ(m.modo.toLowerCase())}`:''}</div>`:'')+
+const cartaHtml=(m,usaFisico)=>(m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>${glQ(m.modo.toLowerCase())}`:''}</div>`:'')+
   `<div class="tiro-dadi">${m.dadi.map(d=>`<div class="tiro-d${d.spento?' spento':''}">${D3.html(d.n)}<b class="tiro-n">${d.n}</b></div>`).join('')}`+
   (!m.dadi.length&&m.numero!=null?`<div class="tiro-d senza"><b class="tiro-n">${m.numero}</b></div>`:'')+`</div>`+
   (m.sotto?`<div class="tiro-sotto">${m.sotto}</div>`:'')+
   (m.riga?`<div class="tiro-riga">${escT(m.riga)}${glQ(m.rigaGl)}</div>`:'')+
   `<div class="tiro-es ${m.esito.cls}">${escT(m.esito.testo)}${ESITO_GL[m.esito.cls]?glQ(ESITO_GL[m.esito.cls]):''}</div>`+
-  (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'');
+  (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'')+
+  (usaFisico?`<button type="button" class="tiro-avanti bt sang">Avanti</button>`:'');
+const svelaEsito=(c,m,orig,o)=>{
+ c.classList.add('fermo');
+ if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}
+ if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){}
+};
+const avvia2D=(c,m,orig,o,T,rot)=>{
+ if(c.querySelectorAll)c.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));
+ tiroT.push(setTimeout(()=>svelaEsito(c,m,orig,o),rot));
+ tiroT.push(setTimeout(()=>c.classList.add('via'),T.totale-T.uscita));
+ tiroT.push(setTimeout(saltaTiro,T.totale));
+};
 const prossimoTiro=()=>{
  const voce=coda.shift();if(!voce)return;
  const {m,orig,opz}=voce,o=opz||tiroOpz;
  const T=durataTiro(coda.length+1),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
+ const usaFisico=conDado&&!rid&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
  const c=document.createElement('div');
- c.className='tiro-carta'+(rid?' rid':'');c.setAttribute('role','status');c.setAttribute('aria-live','polite');
- c.innerHTML=cartaHtml(m);
+ c.className='tiro-carta'+(rid?' rid':'')+(usaFisico?' solo3d':'');
+ if(usaFisico&&c.classList)c.classList.add('solo3d');
+ c.setAttribute('role','status');c.setAttribute('aria-live','polite');
+ c.innerHTML=cartaHtml(m,usaFisico);
  contenitore().appendChild(c);
- attivo={el:c,inizio:Date.now(),durata:T.totale};D3.tiriMostrati++;
+ attivo={el:c,inizio:Date.now(),durata:T.totale,attesaUtente:usaFisico};D3.tiriMostrati++;
  c.addEventListener('click',saltaTiro);
- if(c.querySelectorAll)c.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));
- if(conDado&&!rid&&coda.length<=1&&m.dadi[0]&&root.WebGLRenderingContext)D3.fisico(m.dadi[0].n);
  if(conDado&&o.suono)try{o.suono('dado_lancio',.7)}catch(x){}
- tiroT.push(setTimeout(()=>{c.classList.add('fermo');if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){}},rot));
- tiroT.push(setTimeout(()=>c.classList.add('via'),T.totale-T.uscita));
- tiroT.push(setTimeout(saltaTiro,T.totale));
+ if(usaFisico){
+  /* un solo dado sullo schermo: solo il d20 fisico 3D rotola; poi resta fermo finché il giocatore preme Avanti */
+  const roll=()=>D3.fisico(m.dadi[0].n);
+  stopScossa=ascoltaScossa(()=>{if(attivo&&attivo.el===c&&box){if(o.suono)try{o.suono('dado_lancio',.6)}catch(x){}roll()}});
+  roll().then(ok=>{
+   if(!attivo||attivo.el!==c)return;
+   if(ok){svelaEsito(c,m,orig,o)}
+   else{attivo.attesaUtente=false;c.classList.remove('solo3d');avvia2D(c,m,orig,o,T,rot)}
+  });
+ }else{
+  avvia2D(c,m,orig,o,T,rot);
+ }
 };
 D3.tiriMostrati=0;
 D3.mostraTiri=(eventi,opz={})=>{
@@ -207,7 +253,7 @@ D3.mostraTiri=(eventi,opz={})=>{
  if(!nuovi.length)return 0;
  tiroOpz=opz;
  coda=coda.concat(nuovi);
- const appeso=attivo&&(Date.now()-attivo.inizio>attivo.durata+GUARDIA_MS||!attivo.el.parentNode);
+ const appeso=attivo&&(!attivo.el.parentNode||(!attivo.attesaUtente&&Date.now()-attivo.inizio>attivo.durata+GUARDIA_MS));
  if(appeso)togliCarta();
  if(!attivo)prossimoTiro();
  return nuovi.length;
