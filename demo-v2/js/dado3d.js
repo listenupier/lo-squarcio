@@ -103,16 +103,26 @@ D3.fisico=n=>{
  lancioCoda=lancioCoda.then(esegui,esegui);
  return lancioCoda;
 };
-/* Scuotimento telefono (devicemotion): dà un nuovo lancio al dado fisico 3D senza bloccare chi non lo usa. */
-const SOGLIA_SCOSSA=18,SCOSSA_COOLDOWN_MS=900;
+/* Scuotimento telefono (devicemotion): indipendente dall'orientamento.
+   Usa acceleration (senza gravità) se presente; altrimenti delta + |modulo - 9.81| su accelerationIncludingGravity. */
+const SOGLIA_SCOSSA=12,SCOSSA_COOLDOWN_MS=900;
 function ascoltaScossa(onScossa){
  if(ridotto()||typeof onScossa!=='function'||typeof root.addEventListener!=='function'||!root.DeviceMotionEvent)return ()=>{};
- let ultimo=0;
+ let ultimo=0,prev=null;
  const handler=ev=>{
-  const a=ev&&(ev.accelerationIncludingGravity||ev.acceleration);
-  if(!a)return;
-  const g=ev.accelerationIncludingGravity?9.81:0;
-  const mag=Math.hypot(a.x||0,a.y||0,(a.z||0)-g);
+  if(!ev)return;
+  const lin=ev.acceleration;
+  const conG=ev.accelerationIncludingGravity;
+  let mag=0;
+  if(lin&&(lin.x!=null||lin.y!=null||lin.z!=null)){
+   mag=Math.hypot(lin.x||0,lin.y||0,lin.z||0);
+  }else if(conG){
+   const x=conG.x||0,y=conG.y||0,z=conG.z||0;
+   const delta=prev?Math.hypot(x-prev[0],y-prev[1],z-prev[2]):0;
+   const netto=Math.abs(Math.hypot(x,y,z)-9.81);
+   prev=[x,y,z];
+   mag=Math.max(delta,netto);
+  }else return;
   const now=Date.now();
   if(mag>=SOGLIA_SCOSSA&&now-ultimo>=SCOSSA_COOLDOWN_MS){ultimo=now;onScossa(mag)}
  };
@@ -180,8 +190,11 @@ const modelloTiro=(e,nome)=>{
  const dd=Array.isArray(e.dadiDanno)?e.dadiDanno:[],tipo=e.tipoDanno?` · ${e.tipoDanno}`:'';
  const danno=e.colpito!==false&&inf>0?(dd.length?`${dd.join(' + ')} → `:'')+`${inf} ${inf===1?'danno':'danni'}${tipo}`:'';
  const v=t&&t.vantaggio;
+ const nDa=typeof nome==='function'&&e.da!=null?nome(e.da):'';
+ const nA=typeof nome==='function'&&e.a!=null?nome(e.a):'';
+ const chi=nDa&&nA&&nDa!==nA?`${nDa} → ${nA}`:(nDa||nA||'');
  return {
-  chi:(typeof nome==='function'&&(nome(e.da)||nome(e.a)))||'',
+  chi,
   dadi:dadiTiro(t),
   numero:t&&t.valore!=null?t.valore:(danno?inf:null),
   sotto:t&&t.valore!=null?'':(danno?'danni':''),
@@ -205,25 +218,30 @@ Object.assign(D3,{TIRO_MS,TIRO_RAPIDO_MS,durataTiro,testoEsito,rigaTiro,modelloT
    Guardia: se una carta resta appesa oltre la sua durata (timer persi, pagina in pausa) la coda riparte comunque. */
 const escT=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const GUARDIA_MS=600;
-let coda=[],tiroT=[],tiroOpz={},attivo=null,stopScossa=null;
+let coda=[],tiroT=[],tiroOpz={},attivo=null,stopScossa=null,batchTot=0,batchIdx=0;
 const contenitore=()=>{let h=document.getElementById('tiro5e');if(!h){h=document.createElement('div');h.id='tiro5e';document.body.appendChild(h)}return h};
 const fermaTimer=()=>{tiroT.forEach(clearTimeout);tiroT=[]};
-const togliCarta=()=>{fermaTimer();if(stopScossa){try{stopScossa()}catch(x){}stopScossa=null}if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
-const chiudiTiro=()=>{togliCarta();coda=[]};
-const saltaTiro=()=>{togliCarta();prossimoTiro()};
+const fermaScossa=()=>{if(stopScossa){try{stopScossa()}catch(x){}stopScossa=null}};
+const togliCarta=()=>{fermaTimer();fermaScossa();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
+const chiudiTiro=()=>{togliCarta();coda=[];batchTot=0;batchIdx=0};
+const saltaTiro=()=>{togliCarta();if(!coda.length){batchTot=0;batchIdx=0}prossimoTiro()};
 const GL=()=>root.SQ_GLOSSARIO5E;
 const glQ=k=>{const G=GL();return G?G.q(k):''};
 const ESITO_GL={crit:'critico',fumble:'fumble'};
-const cartaHtml=(m,usaFisico)=>(m.chi?`<div class="tiro-chi">${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>${glQ(m.modo.toLowerCase())}`:''}</div>`:'')+
-  `<div class="tiro-dadi">${m.dadi.map(d=>`<div class="tiro-d${d.spento?' spento':''}">${D3.html(d.n)}<b class="tiro-n">${d.n}</b></div>`).join('')}`+
+const cartaHtml=(m,usaFisico,attesaScossa,cnt)=>(m.chi||cnt?`<div class="tiro-chi"><span>${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>${glQ(m.modo.toLowerCase())}`:''}</span>${cnt?`<span class="tiro-cnt">${cnt}</span>`:''}</div>`:'')+
+  (attesaScossa?`<div class="tiro-scossa-msg" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:'')+
+  `<div class="tiro-dadi">${m.dadi.map(d=>`<div class="tiro-d${d.spento?' spento':''}">${D3.html(d.n)}<span class="tiro-d-lbl">d20</span><b class="tiro-n">${d.n}</b></div>`).join('')}`+
   (!m.dadi.length&&m.numero!=null?`<div class="tiro-d senza"><b class="tiro-n">${m.numero}</b></div>`:'')+`</div>`+
   (m.sotto?`<div class="tiro-sotto">${m.sotto}</div>`:'')+
   (m.riga?`<div class="tiro-riga">${escT(m.riga)}${glQ(m.rigaGl)}</div>`:'')+
   `<div class="tiro-es ${m.esito.cls}">${escT(m.esito.testo)}${ESITO_GL[m.esito.cls]?glQ(ESITO_GL[m.esito.cls]):''}</div>`+
   (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'')+
-  (usaFisico?`<button type="button" class="tiro-avanti bt sang">Avanti</button>`:'');
+  (usaFisico?`<button type="button" class="tiro-avanti bt sang">${attesaScossa?'Lancia ora':'Avanti'}</button>`:'');
 const svelaEsito=(c,m,orig,o)=>{
+ if(c.classList&&c.classList.remove)c.classList.remove('attesa-scossa','lanciando');
  c.classList.add('fermo');
+ const btn=c.querySelector&&c.querySelector('.tiro-avanti');
+ if(btn){btn.textContent='Avanti';btn.disabled=false}
  if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}
  if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){}
 };
@@ -234,29 +252,54 @@ const avvia2D=(c,m,orig,o,T,rot)=>{
  tiroT.push(setTimeout(saltaTiro,T.totale));
 };
 const prossimoTiro=()=>{
- const voce=coda.shift();if(!voce)return;
+ const voce=coda.shift();if(!voce){batchTot=0;batchIdx=0;return}
+ batchIdx++;
+ const cnt=batchTot>1?`${batchIdx} / ${batchTot}`:'';
  const {m,orig,opz}=voce,o=opz||tiroOpz;
  const T=durataTiro(coda.length+1),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  const usaFisico=conDado&&!rid&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
+ const aspettaScossa=usaFisico&&scossaAttiva();
  const c=document.createElement('div');
- c.className='tiro-carta'+(rid?' rid':'')+(usaFisico?' solo3d':'');
+ c.className='tiro-carta'+(rid?' rid':'')+(usaFisico?' solo3d':'')+(aspettaScossa?' attesa-scossa':'');
  if(usaFisico&&c.classList)c.classList.add('solo3d');
+ if(aspettaScossa&&c.classList)c.classList.add('attesa-scossa');
  c.setAttribute('role','status');c.setAttribute('aria-live','polite');
- c.innerHTML=cartaHtml(m,usaFisico);
+ c.innerHTML=cartaHtml(m,usaFisico,aspettaScossa,cnt);
  contenitore().appendChild(c);
- attivo={el:c,inizio:Date.now(),durata:T.totale,attesaUtente:usaFisico};D3.tiriMostrati++;
- c.addEventListener('click',saltaTiro);
- if(conDado&&o.suono)try{o.suono('dado_lancio',.7)}catch(x){}
+ attivo={el:c,inizio:Date.now(),durata:T.totale,attesaUtente:usaFisico,lanciato:false,fermo:false};D3.tiriMostrati++;
  if(usaFisico){
-  /* un solo dado sullo schermo: solo il d20 fisico 3D rotola; poi resta fermo finché il giocatore preme Avanti */
-  const roll=()=>D3.fisico(m.dadi[0].n);
-  if(scossaAttiva())stopScossa=ascoltaScossa(()=>{if(attivo&&attivo.el===c&&box){if(o.suono)try{o.suono('dado_lancio',.6)}catch(x){}roll()}});
-  roll().then(ok=>{
+  /* un solo dado fisico 3D per tiro: se Scuoti è attivo aspetta lo scuotimento (o "Lancia ora"), poi atterra e resta visibile finché si preme Avanti */
+  const lancia=()=>{
+   if(!attivo||attivo.el!==c||attivo.lanciato)return;
+   attivo.lanciato=true;
+   fermaScossa();
+   c.classList.remove('attesa-scossa');
+   c.classList.add('lanciando');
+   const msg=c.querySelector&&c.querySelector('.tiro-scossa-msg');
+   if(msg&&msg.parentNode)msg.parentNode.removeChild(msg);
+   const btn=c.querySelector&&c.querySelector('.tiro-avanti');
+   if(btn){btn.textContent='Lancio...';btn.disabled=true}
+   if(o.suono)try{o.suono('dado_lancio',.7)}catch(x){}
+   D3.fisico(m.dadi[0].n).then(ok=>{
+    if(!attivo||attivo.el!==c)return;
+    attivo.fermo=true;
+    if(ok){svelaEsito(c,m,orig,o)}
+    else{attivo.attesaUtente=false;c.classList.remove('solo3d','lanciando');avvia2D(c,m,orig,o,T,rot)}
+   });
+  };
+  c.addEventListener('click',()=>{
    if(!attivo||attivo.el!==c)return;
-   if(ok){svelaEsito(c,m,orig,o)}
-   else{attivo.attesaUtente=false;c.classList.remove('solo3d');avvia2D(c,m,orig,o,T,rot)}
+   if(!attivo.lanciato)lancia();
+   else if(attivo.fermo||c.classList.contains('fermo'))saltaTiro();
   });
+  if(aspettaScossa){
+   stopScossa=ascoltaScossa(lancia);
+  }else{
+   lancia();
+  }
  }else{
+  if(conDado&&o.suono)try{o.suono('dado_lancio',.7)}catch(x){}
+  c.addEventListener('click',saltaTiro);
   avvia2D(c,m,orig,o,T,rot);
  }
 };
@@ -266,6 +309,8 @@ D3.mostraTiri=(eventi,opz={})=>{
  const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome),orig,opz}));
  if(!nuovi.length)return 0;
  tiroOpz=opz;
+ if(!attivo&&!coda.length){batchTot=nuovi.length;batchIdx=0}
+ else{batchTot+=nuovi.length}
  coda=coda.concat(nuovi);
  const appeso=attivo&&(!attivo.el.parentNode||(!attivo.attesaUtente&&Date.now()-attivo.inizio>attivo.durata+GUARDIA_MS));
  if(appeso)togliCarta();
