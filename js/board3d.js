@@ -121,10 +121,10 @@
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const pari = (x + y) % 2 === 0;
-        const baseR = pari ? 34 : 42, baseG = pari ? 36 : 44, baseB = pari ? 42 : 52;
+        const gBase = pari ? 34 : 44;
         const X = x * px, Y = y * px, gap = Math.max(2, Math.round(px * 0.05));
         const rad = Math.max(2, Math.round(px * 0.07));
-        ctx.fillStyle = '#0b0c10';
+        ctx.fillStyle = '#0a0a0a';
         ctx.fillRect(X, Y, px, px);
         const rx = X + gap, ry = Y + gap, rw = px - gap * 2, rh = px - gap * 2;
         ctx.beginPath();
@@ -132,9 +132,9 @@
         ctx.lineTo(rx + rw, ry + rh - rad); ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
         ctx.lineTo(rx + rad, ry + rh); ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
         ctx.lineTo(rx, ry + rad); ctx.quadraticCurveTo(rx, ry, rx + rad, ry); ctx.closePath();
-        ctx.fillStyle = 'rgb(' + Math.min(255, baseR + (r * 0.16 | 0)) + ',' + Math.min(255, baseG + (g * 0.16 | 0)) + ',' + Math.min(255, baseB + (b * 0.16 | 0)) + ')';
+        ctx.fillStyle = 'rgb(' + gBase + ',' + gBase + ',' + gBase + ')';
         ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
         ctx.fillRect(rx + rad, ry + 1, Math.max(0, rw - rad * 2), Math.max(1, Math.round(px * 0.04)));
       }
     }
@@ -143,18 +143,18 @@
     return tex;
   }
 
-  // lati dei muri: blocchi puliti e cupi in carbone/basalto
+  // lati dei muri: blocchi neutri in carbone e grafite
   function texturaMuro(THREE, px) {
     const c = canvas2d(px, px);
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#12141a';
+    ctx.fillStyle = '#121212';
     ctx.fillRect(0, 0, px, px);
     const hF = Math.round(px / 2);
-    ctx.fillStyle = '#252935';
+    ctx.fillStyle = '#282828';
     ctx.fillRect(2, 2, px - 4, hF - 4);
-    ctx.fillStyle = '#1e212b';
+    ctx.fillStyle = '#202020';
     ctx.fillRect(2, hF + 2, px - 4, hF - 4);
-    ctx.fillStyle = 'rgba(220,197,142,0.12)';
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
     ctx.fillRect(2, 2, px - 4, Math.max(2, Math.round(px * 0.04)));
     return new THREE.CanvasTexture(c);
   }
@@ -615,13 +615,13 @@
         gridPoints.push(new THREE.Vector3(-halfW, 0.01, pz), new THREE.Vector3(halfW, 0.01, pz));
       }
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridMat = new THREE.LineBasicMaterial({ color: 0x7c8aa8, transparent: true, opacity: 0.20 });
+      const gridMat = new THREE.LineBasicMaterial({ color: 0x808080, transparent: true, opacity: 0.18 });
       mapGroup.add(new THREE.LineSegments(gridGeo, gridMat));
 
       // Walls & water/chasms
       const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
       const latoMuro = new THREE.MeshStandardMaterial({ map: texturaMuro(THREE, QUALITA === 'alta' ? 64 : 32), roughness: 0.95 });
-      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x353945, roughness: 0.72 });
+      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x383838, roughness: 0.74 });
       const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x13222a, roughness: 0.35, metalness: 0.2 });
@@ -767,7 +767,7 @@
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
       else disegnaConfine(celleMovimento, cols, rows);
-      if (sel) disegnaCornice(sel, sel.tipo === 'muovi' ? 0xf6d78a : 0xec7a7e, cols, rows);
+      if (sel) disegnaCornice(sel, sel.tipo === 'muovi' ? 0xf2f0ec : 0xec7a7e, cols, rows);
       state.onda = celleOnda.length ? { start: performance.now(), celle: celleOnda } : null;
       requestRender();
     }
@@ -792,7 +792,7 @@
     // percorso scelto: un punto d'ottone per ogni passo
     function disegnaPercorso(celle, cols, rows) {
       const geoP = new THREE.CircleGeometry(0.13, 16);
-      const mat = new THREE.MeshBasicMaterial({ color: 0xffe3a6, transparent: true, opacity: 0.95, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ color: 0xf2f0ec, transparent: true, opacity: 0.95, depthWrite: false });
       for (const c of celle || []) {
         const wp = gridToWorld(c.x, c.y, cols, rows, TILE_SIZE);
         const m = new THREE.Mesh(geoP, mat);
@@ -886,7 +886,7 @@
           // alone «tocca a te»: largo e chiaro, visibile anche dall'alto e sopra le celle
           const alone = new THREE.Mesh(
             new THREE.RingGeometry(0.47, 0.62, 32),
-            new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, side: THREE.DoubleSide })
+            new THREE.MeshBasicMaterial({ color: 0xf2f0ec, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, side: THREE.DoubleSide })
           );
           alone.rotation.x = -Math.PI / 2;
           alone.position.y = 0.05;
@@ -916,7 +916,7 @@
         entry.targetX = wp.x;
         entry.targetZ = wp.z;
 
-        const baseColor = tok.turno ? 0xe6b34c : (tok.tipo === 'mostro' ? 0xd94148 : 0xc4b59c);
+        const baseColor = tok.turno ? 0xf2f0ec : (tok.tipo === 'mostro' ? 0xd94148 : 0x9b9790);
         entry.base.material.color.setHex(baseColor);
         entry.ring.material.color.setHex(baseColor);
         entry.ring.visible = Boolean(tok.turno);
@@ -1016,7 +1016,7 @@
       const wp = gridToWorld(cell.x, cell.y, state.mappa.cols, state.mappa.rows, TILE_SIZE);
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(TILE_SIZE * 0.92, TILE_SIZE * 0.92),
-        new THREE.MeshBasicMaterial({ color: 0xe0c48c, transparent: true, opacity: 0.6, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0xd9d5cc, transparent: true, opacity: 0.6, depthWrite: false })
       );
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.set(wp.x, 0.03, wp.z);
@@ -1031,7 +1031,7 @@
       if (!entry || state.disposed) return false;
       const mesh = new THREE.Mesh(
         new THREE.RingGeometry(0.46, 0.6, 32),
-        new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: 0xf2f0ec, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })
       );
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.y = 0.06;
