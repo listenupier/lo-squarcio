@@ -210,7 +210,7 @@ function entraBox(){
  if(mio())return '';
  const ripresi=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto'&&x.owner!==DEV);
  const blocco=ripresi.length?`<div class="mat"><div class="tit">Partita ripresa: chi sei?</div><p class="xs" style="color:var(--mut);margin:0 0 6px">Tocca il personaggio che giocavi. Se è già di un altro telefono in questa sessione, lascialo a lui.</p><div class="pick">${ripresi.map(p=>`<button class="carta" data-u="riprendi:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">livello ${lv(p)} · vita ${p.hp}</span></button>`).join('')}</div></div>`:'';
- if(!liberi.length)return blocco+`<div class="mat"><div class="tit">Siediti al tavolo</div><div class="carta"><p class="sm" style="margin:0 0 8px">Prima crea il tuo ${PGN}.</p><button class="bt full" data-u="tab:scheda">Crea il personaggio</button></div></div>`;
+ if(!liberi.length)return blocco+`<div class="mat"><div class="tit">Siediti al tavolo</div><div class="carta"><p class="sm" style="margin:0 0 8px">Prima crea il tuo ${PGN}.</p><button class="bt full sang" data-u="tab:scheda">Crea il personaggio</button></div></div>`;
  return blocco+`<div class="mat"><div class="tit">Scegli chi porti al tavolo</div><div class="pick">${liberi.map(p=>`<button class="carta" data-u="unisci:${esc(p.id)}">${ritratto(p)}<b>${esc(p.nome)}</b><span class="xs">liv ${lv(p)}</span></button>`).join('')}</div></div>`;
 }
 
