@@ -1,52 +1,62 @@
 /* ============================================================
-   IL BARATRO — «Cenere & Sangue» (zero blu, zero giallo, zero marrone)
-   Monocromo pulito e tattile in stile dark fantasy: carbone puro,
-   grafite, osso chiaro, acciaio opaco e un solo accento cremisi.
+   IL BARATRO — Dark Fantasy Brutalista & Gotico
+   Ossidiana, ferro battuto, osso spento e sangue rappreso.
+   Zero blu, zero giallo, zero marrone.
    Contrasto WCAG AA verificato da test/contrasto.test.js.
    ============================================================ */
 @font-face{font-family:"Grenze Gotisch";font-weight:800;font-display:swap;src:url(../fonts/grenze-gotisch-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-weight:700;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-weight:800;font-display:swap;src:url(../fonts/shippori-mincho-b1-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:700 900;font-display:swap;src:url(../fonts/cinzel-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500 600;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-900-normal.woff2) format("woff2")}
 
 :root,:root:where(:not(:has(.board3d-wrap,.nemici))){
- /* superfici: carbone e grafite puri (ZERO blu, ZERO marrone) */
- --bg-0:#0a0a0a;
- --bg-1:#141414;
- --bg-2:#1e1e1e;
- --bg-3:#2a2a2a;
- /* testo: osso chiaro e cenere neutra (WCAG AA) */
- --ink-1:#f2f0ec;
- --ink-2:#b8b5b0;
- --ink-3:#918e89;
- /* struttura: argento/acciaio spento (ZERO giallo) */
- --bronze:#807d79;
- --bronze-dim:rgba(255,255,255,.16);
- --bronze-soft:rgba(255,255,255,.08);
- --gold:#d9d5cc;
- --gold-deep:#5e5b56;
- --gold-bright:#f5f2eb;
- --amber-glow:rgba(245,242,235,.16);
- /* unico accento: sangue cremisi */
- --crimson:#a11d24;
- --crimson-s:#6b1015;
- --crimson-l:#f2858c;
- --lumite:#2fb8a6;
- --eco:#9b82e0;
- --sage:#44b374;
- /* forme pulite, nette e tattili */
- --raggio:10px;--raggio-s:8px;
- --ombra1:0 3px 0 rgba(0,0,0,.75),0 10px 24px -10px rgba(0,0,0,.85);
- --ombra2:0 4px 0 #000,0 16px 34px -12px rgba(0,0,0,.92);
+ /* superfici: ossidiana, ardesia e ferro scuro (zero blu, zero marrone) */
+ --bg-0:#070708;
+ --bg-1:#0e0e10;
+ --bg-2:#161619;
+ --bg-3:#202024;
+ /* testi: osso spento e cenere (WCAG AA) */
+ --ink-1:#efeae2;
+ --ink-2:#b0aba5;
+ --ink-3:#888480;
+ /* ferro battuto e acciaio brunito (zero giallo) */
+ --bronze:#7a7672;
+ --bronze-dim:rgba(255,255,255,.11);
+ --bronze-soft:rgba(255,255,255,.06);
+ --gold:#d4cfc6;
+ --gold-deep:#524f4c;
+ --gold-bright:#f2ede4;
+ --amber-glow:rgba(239,234,226,.14);
+ /* unico accento drammatico: sangue rappreso */
+ --crimson:#8f1920;
+ --crimson-s:#590d12;
+ --crimson-l:#ea7d84;
+ /* segnalatori meccanici desaturati */
+ --lumite:#31a89a;
+ --eco:#8e76cc;
+ --sage:#3aa873;
+ /* tipografia */
+ --f-logo:"Grenze Gotisch",Georgia,serif;
+ --f-title:"Cinzel",Georgia,serif;
+ --f-lore:"Cormorant Garamond",Georgia,serif;
+ --f-ui:"Zen Kaku Gothic New",system-ui,sans-serif;
+ /* geometria netta e tattile */
+ --raggio:6px;--raggio-s:4px;
+ --iron-line:rgba(255,255,255,.11);
+ --iron-top:rgba(255,255,255,.06);
+ --notch:rgba(239,234,226,.34);
+ --ombra1:0 3px 0 #000,0 10px 24px -10px rgba(0,0,0,.9);
+ --ombra2:0 4px 0 #000,0 18px 36px -12px rgba(0,0,0,.95);
  --ease-out:cubic-bezier(.22,1,.36,1);
  /* alias retrocompatibili */
- --c0:var(--bg-0);--c1:var(--bg-1);--c2:var(--bg-2);--c3:var(--bg-3);--c4:#333333;
+ --c0:var(--bg-0);--c1:var(--bg-1);--c2:var(--bg-2);--c3:var(--bg-3);--c4:#2a2a2f;
  --testo:var(--ink-1);--testo2:var(--ink-2);--testo3:var(--ink-3);
  --ott:var(--gold);--ott-l:var(--gold-bright);--filo:var(--bronze-dim);--filo2:var(--bronze-soft);
  --rub:var(--crimson);--rub-s:var(--crimson-s);--rub-l:var(--crimson-l);--acqua:var(--lumite);
- --legno:var(--bg-0);--legno2:var(--bg-1);--panno:var(--bg-1);--panno2:var(--bg-2);--cuc:#333333;
+ --legno:var(--bg-0);--legno2:var(--bg-1);--panno:var(--bg-1);--panno2:var(--bg-2);--cuc:#2a2a2f;
  --osso:var(--ink-1);--mut:var(--ink-2);--ottone:var(--gold);--ottone2:var(--gold-bright);
  --sang:var(--crimson);--sangl:var(--crimson-l);--lacca:var(--crimson-l);
  --carta:var(--ink-1);--carta2:var(--ink-2);
@@ -55,101 +65,138 @@
  --ui-barra-vita:none;--ui-barra-eco:none;--ui-tab-barra:none;--ui-testata-titolo:none;--ui-badge-livello:none;--ui-glow-selezione:none;
 }
 
+/* ---------- Sfondo globale: pietra umida e vignettatura ---------- */
 html{background:var(--bg-0)}
 body,body:where(:not(:has(.board3d-wrap,.nemici))){
- font-family:"Zen Kaku Gothic New",system-ui,sans-serif!important;font-weight:500;
+ font-family:var(--f-ui)!important;font-weight:500;
  color:var(--ink-1);font-variant-numeric:tabular-nums;
  background:
-  radial-gradient(85% 42% at 50% -10%,rgba(255,255,255,.06) 0%,transparent 62%),
-  radial-gradient(120% 90% at 50% 50%,transparent 44%,rgba(0,0,0,.84) 100%),
-  linear-gradient(180deg,#121212 0%,var(--bg-0) 60%);
+  radial-gradient(75% 38% at 50% -12%,rgba(143,25,32,.11) 0%,transparent 60%),
+  radial-gradient(125% 95% at 50% 48%,transparent 36%,rgba(0,0,0,.90) 100%),
+  linear-gradient(180deg,#0c0c0f 0%,var(--bg-0) 58%);
  background-attachment:fixed;
 }
 body::before,body:where(:not(:has(.board3d-wrap,.nemici)))::before{display:none!important}
 ::selection{background:var(--crimson);color:#fff}
+main.wrap{max-width:1180px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
-main.wrap{max-width:1160px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-
-/* ---------- Tipografia pulita dark fantasy ---------- */
-h1,h2,h3,.mn,.sec:not(.bt),.carta .nm,.mat .tit{
- font-family:"Zen Kaku Gothic New",system-ui,sans-serif!important;font-weight:900!important;letter-spacing:.02em;text-shadow:none
+/* ---------- Tipografia dark fantasy ---------- */
+h1,h2,h3,.sec:not(.bt),.carta .nm,.mat .tit,.nemico-nome{
+ font-family:var(--f-title)!important;font-weight:700!important;letter-spacing:.12em;text-shadow:none
 }
 .hero h1,header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{
- font-family:"Grenze Gotisch","Shippori Mincho B1",Georgia,serif!important;font-weight:800!important;letter-spacing:.035em;
- text-transform:none;line-height:1;text-shadow:none!important
+ font-family:var(--f-logo)!important;font-weight:800!important;letter-spacing:.03em;
+ text-transform:none!important;line-height:1;text-shadow:none!important
 }
-h1,.hero h1{font-size:clamp(34px,7vw,54px)!important;line-height:1.02}
-h2{font-size:19px;color:var(--ink-1)}
-h3{font-size:15px;color:var(--gold-bright)}
+h1,.hero h1{font-size:clamp(36px,7.6vw,58px)!important;line-height:1.02}
+h2{font-size:17px;text-transform:uppercase;color:var(--ink-1)}
+h3{font-size:14px;text-transform:uppercase;color:var(--gold-bright)}
 .sec:not(.bt){
  display:flex;align-items:center;gap:10px;
  font-size:12px!important;letter-spacing:.18em!important;text-transform:uppercase;
  color:var(--ink-1)!important;margin:22px 2px 10px!important;text-shadow:none!important
 }
-.sec:not(.bt)::before{content:"";width:7px;height:7px;border-radius:1px;transform:rotate(45deg);background:var(--crimson-l);flex:0 0 auto}
-.sec:not(.bt)::after{content:"";flex:1;height:1px;border:0!important;background:linear-gradient(90deg,var(--bronze-dim),transparent)!important}
+.sec:not(.bt)::before{
+ content:"";width:6px;height:6px;transform:rotate(45deg);
+ background:var(--crimson);border:1px solid var(--crimson-l);flex:0 0 auto
+}
+.sec:not(.bt)::after{
+ content:"";flex:1;height:1px;border:0!important;
+ background:linear-gradient(90deg,rgba(239,234,226,.22),rgba(143,25,32,.35) 35%,transparent)!important
+}
 .mut,.xs.mut,.sm.mut,label,summary,details>summary{color:var(--ink-2)!important}
 .sm{font-size:14px}.xs{font-size:13px}
 
-/* ---------- Testata & Navigazione pulita ---------- */
+/* ---------- Testata in ferro battuto & Logo ---------- */
 header.top,:where(body:not(:has(.board3d-wrap,.nemici))) header.top{
- background:rgba(10,10,10,.95)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
- border-bottom:1px solid rgba(255,255,255,.09)!important;box-shadow:0 6px 20px -10px rgba(0,0,0,.9)!important
+ background:linear-gradient(180deg,rgba(14,14,16,.98),rgba(7,7,8,.96))!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 -1px 0 rgba(143,25,32,.28),0 8px 24px -10px #000!important
+}
+header.top .in{display:flex;align-items:center;gap:10px;min-height:48px}
+header.top .logo-mark{
+ width:18px;height:24px;flex:0 0 auto;display:block;
+ filter:drop-shadow(0 0 6px rgba(143,25,32,.55))
 }
 header.top b,:where(body:not(:has(.board3d-wrap,.nemici))) header.top b{
+ display:inline-flex;align-items:center;gap:8px;
  color:var(--ink-1)!important;font-size:25px!important;
- background:linear-gradient(180deg,#f5f2eb 25%,#9e9a93 85%,#7a1f24 100%);
+ background:linear-gradient(180deg,#f5f0e8 18%,#a8a39d 76%,#7a1b20 100%);
  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
- filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px rgba(161,29,36,.35))
+ filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 12px rgba(143,25,32,.32))
+}
+#stato{
+ font-family:var(--f-ui);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+ color:var(--ink-2)!important
 }
 #audio,:where(body:not(:has(.board3d-wrap,.nemici))) #audio{
- background:var(--bg-2)!important;border-radius:8px!important;
- border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 3px 0 #000!important;color:var(--ink-1)!important
+ background:linear-gradient(180deg,#202024,#141417)!important;border-radius:var(--raggio-s)!important;
+ border:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 2px 0 #000!important;color:var(--ink-1)!important
 }
+#audio:active{transform:translateY(1px);box-shadow:none!important}
 
+/* ---------- Navigazione inferiore / desktop ---------- */
 nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{
- background:rgba(10,10,10,.98)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
- border-top:1px solid rgba(255,255,255,.10)!important;box-shadow:0 -8px 24px -10px rgba(0,0,0,.9)!important
+ background:rgba(7,7,8,.98)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border-top:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 1px 0 rgba(143,25,32,.22),0 -10px 26px -10px #000!important
 }
 nav.tabs button{
- font-family:"Zen Kaku Gothic New",system-ui,sans-serif!important;font-weight:700!important;font-size:11px!important;
- letter-spacing:.12em!important;text-transform:uppercase!important;border-radius:8px!important;
- color:var(--ink-3)!important;min-height:54px;margin:2px;transition:color .16s var(--ease-out),background .16s var(--ease-out)
+ font-family:var(--f-title)!important;font-weight:700!important;font-size:10.5px!important;
+ letter-spacing:.12em!important;text-transform:uppercase!important;border-radius:var(--raggio-s)!important;
+ color:var(--ink-3)!important;min-height:54px;margin:2px;
+ transition:color .16s var(--ease-out),background .16s var(--ease-out),border-color .16s var(--ease-out)
 }
 nav.tabs button[aria-current=page]{
- color:var(--ink-1)!important;background:var(--bg-2)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important
+ color:var(--ink-1)!important;background:linear-gradient(180deg,#1c1c20,#121215)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(143,25,32,.45)!important
 }
 nav.tabs button[aria-current=page]::before{
- background:var(--crimson-l)!important;height:2px!important;border-radius:2px!important;left:22%!important;right:22%!important;box-shadow:none!important
+ background:linear-gradient(90deg,transparent,var(--crimson-l),transparent)!important;
+ height:2px!important;border-radius:0!important;left:14%!important;right:14%!important;box-shadow:0 0 8px rgba(143,25,32,.7)!important
 }
 
 @media (min-width:900px) and (pointer:fine){
  nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{
   position:sticky!important;top:52px!important;bottom:auto!important;left:auto!important;right:auto!important;
-  transform:none!important;width:fit-content!important;max-width:1160px!important;margin:10px auto 12px!important;
-  padding:4px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.10)!important;
-  background:var(--bg-1)!important;box-shadow:0 4px 0 #000,0 12px 24px -10px rgba(0,0,0,.88)!important;
+  transform:none!important;width:fit-content!important;max-width:1180px!important;margin:10px auto 12px!important;
+  padding:4px!important;border-radius:var(--raggio)!important;border:1px solid var(--iron-line)!important;
+  background:var(--bg-1)!important;box-shadow:inset 0 1px 0 var(--iron-top),0 4px 0 #000,0 14px 26px -10px #000!important;
   z-index:22!important;display:flex!important;justify-content:center!important;gap:4px!important
  }
- nav.tabs button{flex:0 0 auto!important;min-height:40px!important;padding:0 18px!important;flex-direction:row!important;gap:8px!important;margin:0!important}
- nav.tabs button[aria-current=page]::before{display:none!important}
+ nav.tabs button{flex:0 0 auto!important;min-height:38px!important;padding:0 18px!important;flex-direction:row!important;gap:8px!important;margin:0!important}
+ nav.tabs button[aria-current=page]::before{display:block!important;top:auto!important;bottom:0!important}
  main.wrap{padding-bottom:44px!important}
 }
 
-/* ---------- Pannelli puliti in grafite ---------- */
+/* ---------- Pannelli forgiati con tacche d'angolo ---------- */
 .mat,:where(body:not(:has(.board3d-wrap,.nemici))) .mat{
- position:relative;border-radius:10px!important;padding:18px 16px!important;
- background:var(--bg-1)!important;border:1px solid rgba(255,255,255,.10)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),var(--ombra2)!important
+ position:relative;border-radius:var(--raggio)!important;padding:18px 16px!important;
+ border:1px solid var(--iron-line)!important;
+ background:
+  linear-gradient(var(--notch),var(--notch)) top left/12px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) top left/1px 12px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) top right/12px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) top right/1px 12px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom left/12px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom left/1px 12px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom right/12px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom right/1px 12px no-repeat,
+  linear-gradient(180deg,#121215 0%,var(--bg-1) 100%)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),var(--ombra2)!important
 }
 .mat::before,:where(body:not(:has(.board3d-wrap,.nemici))) .mat::before{display:none!important}
 .mat .tit,:where(body:not(:has(.board3d-wrap,.nemici))) .mat .tit{
- font:900 12px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important;
+ font:700 12px/1.2 var(--f-title)!important;letter-spacing:.16em!important;text-transform:uppercase!important;
  color:var(--ink-1)!important;font-style:normal!important;margin:0 0 14px!important;
- padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:8px
+ padding-bottom:10px;border-bottom:1px solid var(--iron-line);display:flex;align-items:center;gap:9px
 }
-.mat .tit::before{content:"";width:7px;height:7px;border-radius:1px;transform:rotate(45deg);background:var(--crimson-l);flex:0 0 auto}
+.mat .tit::before{
+ content:"";width:6px;height:6px;transform:rotate(45deg);
+ background:var(--crimson);border:1px solid var(--crimson-l);flex:0 0 auto
+}
 .home-flat{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 
 /* ---------- Griglie desktop 2 colonne ---------- */
@@ -162,72 +209,102 @@ nav.tabs button[aria-current=page]::before{
  .scena-layout{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px}
 }
 
-/* ---------- Carte nette ---------- */
+/* ---------- Carte & Narrativa ---------- */
 .carta,:where(body:not(:has(.board3d-wrap,.nemici))) .carta{
- color:var(--ink-1)!important;border-radius:10px!important;padding:16px!important;
- background:var(--bg-2)!important;border:1px solid rgba(255,255,255,.10)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 0 #000,0 12px 24px -12px rgba(0,0,0,.85)!important
+ color:var(--ink-1)!important;border-radius:var(--raggio)!important;padding:16px!important;
+ background:linear-gradient(180deg,#19191d 0%,var(--bg-2) 100%)!important;
+ border:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 3px 0 #000,0 14px 26px -12px #000!important
 }
-.carta .nm,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .nm{color:var(--ink-1)!important;font-size:16px!important;letter-spacing:.03em!important;margin-bottom:6px}
-.carta .tx,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx{font-family:"Zen Kaku Gothic New",system-ui,sans-serif!important;font-size:15.5px!important;font-weight:500;color:var(--ink-1)!important;line-height:1.58!important}
+.carta.storia{
+ background:
+  linear-gradient(var(--notch),var(--notch)) top left/14px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) top left/1px 14px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom right/14px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom right/1px 14px no-repeat,
+  linear-gradient(180deg,#16161a 0%,var(--bg-1) 100%)!important;
+ border-left:2px solid var(--crimson)!important
+}
+.carta .nm,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .nm{
+ color:var(--ink-1)!important;font-family:var(--f-title)!important;font-size:15px!important;
+ letter-spacing:.09em!important;text-transform:uppercase;margin-bottom:6px
+}
+.carta .tx,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx{
+ font-family:var(--f-lore)!important;font-size:18px!important;font-weight:500;
+ color:var(--ink-1)!important;line-height:1.58!important
+}
+.carta .tx em,.carta .tx i{font-style:italic;color:var(--gold-bright)}
 .carta .tx::first-letter,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .tx::first-letter{
- float:none!important;font-size:1em!important;font-weight:900!important;padding:0!important;margin:0!important;color:var(--crimson-l)!important
+ float:none!important;font-family:var(--f-title)!important;font-size:1.15em!important;font-weight:700!important;
+ padding:0!important;margin:0!important;color:var(--crimson-l)!important
 }
 .carta .meta,.carta .ds,.carta .sm,.carta .xs,.carta .mut,.carta p,.carta li,.carta small,.carta label,
 :where(body:not(:has(.board3d-wrap,.nemici))) .carta .meta,:where(body:not(:has(.board3d-wrap,.nemici))) .mano .carta .ds,:where(body:not(:has(.board3d-wrap,.nemici))) .banco .carta .ds{color:var(--ink-2)!important}
 .carta b,.carta strong,.carta h3{color:var(--ink-1)!important}
-.carta .art,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art{border-radius:8px!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 3px 0 #000!important;overflow:hidden}
+.carta .art,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art{
+ border-radius:var(--raggio-s)!important;border:1px solid var(--iron-line)!important;
+ box-shadow:0 3px 0 #000!important;overflow:hidden
+}
 .carta .art .art-img,.carta .art img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art .art-img,:where(body:not(:has(.board3d-wrap,.nemici))) .carta .art img{filter:none!important}
-.carta.dorso,:where(body:not(:has(.board3d-wrap,.nemici))) .carta.dorso{box-shadow:0 3px 0 #000,0 12px 24px -10px #000}
+.carta.dorso,:where(body:not(:has(.board3d-wrap,.nemici))) .carta.dorso{box-shadow:0 3px 0 #000,0 14px 28px -10px #000}
 
-/* ---------- Scelte narrative ---------- */
+/* ---------- Scelte narrative (lama laterale cremisi) ---------- */
 .scelte-lista{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .scelta-fascia{
  position:relative;display:block;width:100%;text-align:left;padding:13px 16px 13px 20px;cursor:pointer;
- color:var(--ink-1);border-radius:10px;border:1px solid rgba(255,255,255,.10);background:var(--bg-2);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 0 #000;
- transition:transform .1s var(--ease-out),background .14s,border-color .14s,box-shadow .1s
+ color:var(--ink-1);border-radius:var(--raggio-s);border:1px solid var(--iron-line);
+ background:linear-gradient(180deg,#1a1a1e,var(--bg-2));
+ box-shadow:inset 0 1px 0 var(--iron-top),0 3px 0 #000;
+ transition:transform .09s var(--ease-out),background .14s,border-color .14s,box-shadow .09s
 }
 .scelta-fascia::before{
- content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--bronze);transition:background .14s
+ content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--raggio-s) 0 0 var(--raggio-s);
+ background:var(--bronze);transition:background .14s
 }
-.scelta-fascia .nm{display:block;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-weight:900;font-size:14.5px;letter-spacing:.03em;color:var(--ink-1)}
-.scelta-fascia .tx{display:block;margin-top:3px;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.scelta-fascia .nm{
+ display:block;font-family:var(--f-title);font-weight:700;font-size:13.5px;
+ letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1)
+}
+.scelta-fascia .tx{
+ display:block;margin-top:4px;font-family:var(--f-ui);font-size:13.5px;line-height:1.42;color:var(--ink-2)
+}
 .scelta-fascia .tx svg{width:16px;height:16px;vertical-align:-3px;display:inline-block}
-.scelta-fascia .voti{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:900 12px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--ink-1)}
+.scelta-fascia .voti{
+ display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:900 12px/1.2 var(--f-ui);color:var(--ink-1)
+}
 .scelta-fascia:hover:not(:disabled),.scelta-fascia.scelta,.scelta-fascia.mia,.scelta-fascia[aria-pressed=true]{
- background:var(--bg-3);border-color:var(--crimson-l);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 var(--crimson-s)
+ background:linear-gradient(180deg,#232328,#19191d);border-color:var(--crimson-l);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 3px 0 var(--crimson-s)
 }
 .scelta-fascia.scelta::before,.scelta-fascia.mia::before,.scelta-fascia[aria-pressed=true]::before{background:var(--crimson-l)}
 .scelta-fascia:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #000}
 
-/* ---------- Pulsanti tattili: grafite & sangue cremisi ---------- */
+/* ---------- Pulsanti tattili: ferro brunito & sangue rappreso ---------- */
 .bt,:where(body:not(:has(.board3d-wrap,.nemici))) .bt{
- clip-path:none!important;border-radius:8px!important;min-height:46px;padding:10px 18px!important;
- border:1px solid rgba(255,255,255,.15)!important;
- font:900 13px/1.1 "Zen Kaku Gothic New",system-ui,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase!important;
- text-shadow:0 1px 2px rgba(0,0,0,.8)!important;color:var(--ink-1)!important;
- background:linear-gradient(180deg,#303030 0%,#222222 100%)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 8px 16px -8px rgba(0,0,0,.85)!important;
- transition:transform .09s var(--ease-out),box-shadow .09s var(--ease-out),filter .12s,border-color .14s
+ clip-path:none!important;border-radius:var(--raggio-s)!important;min-height:46px;padding:10px 18px!important;
+ border:1px solid rgba(255,255,255,.14)!important;
+ font:900 12.5px/1.1 var(--f-ui)!important;letter-spacing:.10em!important;text-transform:uppercase!important;
+ text-shadow:0 1px 2px #000!important;color:var(--ink-1)!important;
+ background:linear-gradient(180deg,#28282d 0%,#1a1a1e 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #000,0 8px 18px -8px #000!important;
+ transition:transform .08s var(--ease-out),box-shadow .08s var(--ease-out),filter .12s,border-color .14s
 }
 .bt.sang,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.sang{
- min-height:50px;color:#ffffff!important;border-color:rgba(242,133,140,.40)!important;
- background:linear-gradient(180deg,#be2730 0%,var(--crimson) 100%)!important;
- box-shadow:inset 0 1px 0 rgba(255,215,218,.28),0 3px 0 var(--crimson-s),0 10px 20px -8px rgba(161,29,36,.8)!important
+ min-height:50px;color:#fff!important;border-color:rgba(234,125,132,.42)!important;
+ background:linear-gradient(180deg,#a82129 0%,var(--crimson) 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,220,222,.26),0 3px 0 var(--crimson-s),0 12px 24px -8px rgba(143,25,32,.72)!important
 }
 .bt.leg,.bt.sec,:where(body:not(:has(.board3d-wrap,.nemici))) .bt.leg{
- color:var(--ink-1)!important;border-color:rgba(255,255,255,.12)!important;
- background:linear-gradient(180deg,#252525 0%,#191919 100%)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 0 #000!important
+ color:var(--ink-1)!important;border-color:var(--iron-line)!important;
+ background:linear-gradient(180deg,#1e1e22 0%,#131316 100%)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 3px 0 #000!important
 }
 .bt:active:not(:disabled),:where(body:not(:has(.board3d-wrap,.nemici))) .bt:active:not(:disabled){
  transform:translateY(2px)!important;filter:brightness(1.08)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 #000!important
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 0 #000!important
 }
 @media (hover:hover){
- .bt:hover:not(:disabled){border-color:rgba(255,255,255,.35)!important;filter:brightness(1.12)}
+ .bt:hover:not(:disabled){border-color:rgba(239,234,226,.38)!important;filter:brightness(1.12)}
 }
 .bt:focus-visible,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:focus-visible{outline:2px solid var(--ink-1)!important;outline-offset:2px}
 .bt:disabled,:where(body:not(:has(.board3d-wrap,.nemici))) .bt:disabled{
@@ -235,71 +312,87 @@ nav.tabs button[aria-current=page]::before{
  background:var(--bg-1)!important;box-shadow:none!important;opacity:1!important;transform:none!important
 }
 
-/* campi input */
+/* ---------- Campi input ---------- */
 input,textarea,select{
- border-radius:8px!important;border:1px solid rgba(255,255,255,.14)!important;background:var(--bg-0)!important;
- color:var(--ink-1)!important;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-weight:700;
- box-shadow:inset 0 2px 6px rgba(0,0,0,.65)!important
+ border-radius:var(--raggio-s)!important;border:1px solid var(--iron-line)!important;background:var(--bg-0)!important;
+ color:var(--ink-1)!important;font-family:var(--f-ui);font-weight:700;
+ box-shadow:inset 0 2px 6px rgba(0,0,0,.78)!important
 }
-input:focus,textarea:focus,select:focus{border-color:var(--ink-1)!important;outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)!important}
+input:focus,textarea:focus,select:focus{
+ border-color:var(--ink-1)!important;outline:none;box-shadow:0 0 0 2px rgba(239,234,226,.16)!important
+}
 ::placeholder{color:var(--ink-3);opacity:1}
 :focus-visible{outline-color:var(--ink-1)}
 
-/* ---------- Barre Vita & Eco ---------- */
-.bar{height:10px;border-radius:6px;background:var(--bg-0);border:1px solid rgba(255,255,255,.10);overflow:hidden}
-.bar i{background:linear-gradient(90deg,var(--crimson-s),#c92b34);transition:width .4s var(--ease-out)}
-.pips i{background:var(--bg-3);border-radius:3px;border:1px solid rgba(255,255,255,.08)}
+/* ---------- Barre Vita, Eco & Pips ---------- */
+.bar{
+ height:10px;border-radius:3px;background:var(--bg-0);
+ border:1px solid var(--iron-line);overflow:hidden;box-shadow:inset 0 1px 3px #000
+}
+.bar i{background:linear-gradient(90deg,var(--crimson-s),#ba262f);transition:width .4s var(--ease-out)}
+.pips i{background:var(--bg-3);border-radius:2px;border:1px solid var(--iron-line)}
 
-/* ---------- Scheda, pillole e stats ---------- */
+/* ---------- Scheda, pillole & statistiche ---------- */
 .schede button,.pick button{
- border-radius:8px!important;background:var(--bg-2)!important;
- color:var(--ink-2)!important;border:1px solid rgba(255,255,255,.10)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 #000!important;
- min-height:46px;font-family:"Zen Kaku Gothic New",system-ui,sans-serif!important;font-weight:800;letter-spacing:.05em
+ border-radius:var(--raggio-s)!important;background:linear-gradient(180deg,#1a1a1e,var(--bg-2))!important;
+ color:var(--ink-2)!important;border:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 2px 0 #000!important;
+ min-height:46px;font-family:var(--f-ui)!important;font-weight:800;letter-spacing:.06em
 }
 .schede button[aria-pressed=true],.pick button[aria-pressed=true]{
  color:var(--ink-1)!important;background:var(--bg-3)!important;
  border-color:var(--crimson-l)!important;box-shadow:0 2px 0 var(--crimson-s)!important
 }
 .stat{
- background:var(--bg-2)!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.10)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 0 #000!important
+ background:linear-gradient(180deg,#1a1a1e,var(--bg-2))!important;
+ border-radius:var(--raggio-s)!important;border:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 3px 0 #000!important
 }
-.stat b{color:var(--ink-1)!important;font-family:"Shippori Mincho B1",Georgia,serif!important;font-weight:800!important}
-.log li{border-bottom:1px solid rgba(255,255,255,.07);padding:8px 0;color:var(--ink-2)}
+.stat b{color:var(--ink-1)!important;font-family:var(--f-title)!important;font-weight:900!important}
+.log li{border-bottom:1px solid rgba(255,255,255,.07);padding:8px 0;color:var(--ink-2);font-family:var(--f-lore);font-size:16.5px}
 
-/* ---------- Fascia gruppo in-flusso ---------- */
+/* ---------- Fascia gruppo in-flusso (fino a 8 PG) ---------- */
 #fascia5e-slot{margin:8px 0 4px}
 #fascia5e.in-flusso{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;width:auto!important;transform:none!important;border-radius:0!important;display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding:2px 2px 6px;background:transparent;border:0;box-shadow:none}
 #fascia5e .fg-pg{
- flex:0 0 auto;min-width:154px;max-width:210px;border-radius:9px!important;
- background:var(--bg-2)!important;border:1px solid rgba(255,255,255,.10)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 0 #000!important;color:var(--ink-1)!important
+ flex:0 0 auto;min-width:154px;max-width:210px;border-radius:var(--raggio-s)!important;
+ background:linear-gradient(180deg,#1a1a1e,var(--bg-2))!important;
+ border:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 3px 0 #000!important;color:var(--ink-1)!important
 }
-#fascia5e .fg-pg.turno{border-color:var(--ink-1)!important;box-shadow:0 3px 0 #000,0 0 14px -6px rgba(255,255,255,.45)!important}
-#fascia5e .fg-pf{background:linear-gradient(90deg,var(--crimson-s),#c92b34)!important;border-radius:4px}
+#fascia5e .fg-pg.turno{
+ border-color:var(--ink-1)!important;
+ box-shadow:0 3px 0 #000,0 0 14px -5px rgba(239,234,226,.42)!important
+}
+#fascia5e .fg-pf{background:linear-gradient(90deg,var(--crimson-s),#ba262f)!important;border-radius:2px;transition:width .35s var(--ease-out)}
 #fascia5e .fg-rt{border:1.5px solid var(--bronze)!important;border-radius:50%!important;box-shadow:0 2px 0 #000}
 #fascia5e .fg-pg.turno .fg-rt{border-color:var(--ink-1)!important}
 
-/* ---------- Hero / Copertina ---------- */
+/* ---------- Hero / Copertina cinematografica ---------- */
 .hero{
- min-height:185px!important;max-height:290px!important;border-radius:12px!important;
- border:1px solid rgba(255,255,255,.12)!important;box-shadow:var(--ombra2)!important;overflow:hidden
+ min-height:200px!important;max-height:310px!important;border-radius:var(--raggio)!important;
+ border:1px solid var(--iron-line)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),var(--ombra2)!important;overflow:hidden
 }
-.hero.basso{min-height:92px!important;max-height:124px!important}
-.hero .tx{background:linear-gradient(180deg,rgba(10,10,10,.08),rgba(10,10,10,.78) 50%,rgba(10,10,10,.98) 100%)!important}
+.hero.basso{min-height:96px!important;max-height:130px!important}
+.hero .tx{
+ background:linear-gradient(180deg,rgba(7,7,8,.08) 0%,rgba(7,7,8,.72) 52%,rgba(7,7,8,.98) 100%)!important
+}
 .hero h1{
  color:var(--ink-1)!important;
- background:linear-gradient(180deg,#f5f2eb 20%,#b0aba3 78%,#8f2027 100%);
+ background:linear-gradient(180deg,#f5f0e8 16%,#b8b2aa 74%,#881c22 100%);
  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
- filter:drop-shadow(0 3px 0 #000) drop-shadow(0 8px 18px rgba(0,0,0,.92))
+ filter:drop-shadow(0 3px 0 #000) drop-shadow(0 10px 22px rgba(0,0,0,.95))
 }
-.hero p,.hero .tx p{font-family:"Zen Kaku Gothic New",system-ui,sans-serif!important;font-weight:500;color:var(--ink-2)!important;text-shadow:0 2px 6px rgba(0,0,0,.95)!important}
+.hero p,.hero .tx p{
+ font-family:var(--f-lore)!important;font-style:italic;font-weight:500;font-size:clamp(16px,2.2vw,19px)!important;
+ color:var(--ink-2)!important;text-shadow:0 2px 8px #000!important;line-height:1.35
+}
 
 /* ---------- Tabellone 3D wrapper ---------- */
 .board3d-wrap{
- border-radius:10px!important;border:1px solid rgba(255,255,255,.12)!important;
- box-shadow:0 4px 0 #000,0 16px 32px -12px rgba(0,0,0,.95)!important;background:var(--bg-0);overflow:hidden
+ border-radius:var(--raggio)!important;border:1px solid var(--iron-line)!important;
+ box-shadow:0 4px 0 #000,0 18px 34px -12px #000!important;background:var(--bg-0);overflow:hidden
 }
 .b3d-leg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 4px;font-size:12.5px;color:var(--ink-2)}
 
@@ -308,26 +401,28 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .arena5e{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 128px);min-height:460px}
 .arena-top{
  display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;
- padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.10);
- background:var(--bg-1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 0 #000
+ padding:7px 12px;border-radius:var(--raggio);border:1px solid var(--iron-line);
+ background:linear-gradient(180deg,#141418,var(--bg-1));
+ box-shadow:inset 0 1px 0 var(--iron-top),0 3px 0 #000
 }
 .arena-chi{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;font-size:13.5px}
-.arena-chi b{color:var(--ink-1);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-weight:900}
+.arena-chi b{color:var(--ink-1);font-family:var(--f-title);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
 .arena-giro{
- font:900 11px/1 "Zen Kaku Gothic New",system-ui,sans-serif;letter-spacing:.10em;text-transform:uppercase;
- color:#fff;background:var(--crimson);padding:5px 9px;border-radius:6px;border:1px solid rgba(242,133,140,.35)
+ font:900 10.5px/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;
+ color:#fff;background:var(--crimson);padding:5px 9px;border-radius:var(--raggio-s);
+ border:1px solid rgba(234,125,132,.40);box-shadow:0 2px 0 var(--crimson-s)
 }
 .arena-ris{font-size:12.5px;color:var(--ink-2);margin-left:2px;font-weight:700}
 .arena-util{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
 .bt-mini{
- min-height:32px;padding:4px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.14);
- background:linear-gradient(180deg,#2a2a2a,#1c1c1c);color:var(--ink-1);cursor:pointer;
- font:800 11px/1 "Zen Kaku Gothic New",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 0 #000;transition:transform .08s,box-shadow .08s,border-color .12s
+ min-height:32px;padding:4px 10px;border-radius:var(--raggio-s);border:1px solid var(--iron-line);
+ background:linear-gradient(180deg,#232328,#161619);color:var(--ink-1);cursor:pointer;
+ font:800 10.5px/1 var(--f-ui);letter-spacing:.09em;text-transform:uppercase;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 2px 0 #000;transition:transform .08s,box-shadow .08s,border-color .12s
 }
 .bt-mini:active{transform:translateY(2px);box-shadow:none}
 .bt-mini.on{
- color:#fff;border-color:rgba(242,133,140,.45);background:var(--crimson);box-shadow:0 2px 0 var(--crimson-s)
+ color:#fff;border-color:rgba(234,125,132,.46);background:var(--crimson);box-shadow:0 2px 0 var(--crimson-s)
 }
 
 .arena-body{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
@@ -335,39 +430,43 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .arena-mappa .board3d-wrap{flex:1 1 auto!important;height:100%!important;min-height:220px!important;max-height:none!important}
 .arena-msg{
  position:absolute;top:10px;left:10px;right:10px;z-index:6;pointer-events:none;
- padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);border-left:3px solid var(--crimson-l);
- background:rgba(10,10,10,.94);color:var(--ink-1);font-size:13px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.85)
+ padding:8px 12px;border-radius:var(--raggio-s);border:1px solid var(--iron-line);border-left:3px solid var(--crimson-l);
+ background:rgba(7,7,8,.94);color:var(--ink-1);font-size:13px;font-weight:700;box-shadow:0 8px 20px #000
 }
 .arena-ai{
  position:absolute;bottom:38px;left:10px;right:10px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
- padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(20,20,20,.96);font-size:12.5px;font-weight:700
+ padding:8px 12px;border-radius:var(--raggio-s);border:1px solid rgba(255,255,255,.18);
+ background:rgba(14,14,16,.96);font-size:12.5px;font-weight:700
 }
 .arena-leg{
  position:absolute;left:10px;bottom:10px;z-index:5;display:flex;gap:10px;pointer-events:none;
- padding:4px 10px;border-radius:6px;background:rgba(10,10,10,.90);border:1px solid rgba(255,255,255,.10);font-size:11.5px;font-weight:700;color:var(--ink-2)
+ padding:4px 10px;border-radius:var(--raggio-s);background:rgba(7,7,8,.92);border:1px solid var(--iron-line);
+ font-size:11.5px;font-weight:700;color:var(--ink-2)
 }
 .arena-leg span{display:inline-flex;align-items:center;gap:5px}
 .arena-leg i{display:inline-block;width:9px;height:9px;border-radius:2px}
-.arena-leg .lg-v{background:rgba(47,184,166,.30);border:1.5px solid var(--lumite)}
-.arena-leg .lg-r{background:rgba(242,133,140,.30);border:1.5px solid var(--crimson-l)}
-.arena-leg .lg-n{background:rgba(145,142,137,.22);border:1px solid var(--ink-3)}
+.arena-leg .lg-v{background:rgba(49,168,154,.30);border:1.5px solid var(--lumite)}
+.arena-leg .lg-r{background:rgba(234,125,132,.30);border:1.5px solid var(--crimson-l)}
+.arena-leg .lg-n{background:rgba(136,132,128,.22);border:1px solid var(--ink-3)}
 .arena-leg .lg-o{border-radius:50%;border:2px solid var(--ink-1)}
 
 .arena-drawer{
  position:absolute;inset:8px;z-index:12;display:flex;flex-direction:column;
- border-radius:10px;border:1px solid rgba(255,255,255,.22);
- background:rgba(14,14,14,.98);box-shadow:0 4px 0 #000,0 20px 44px rgba(0,0,0,.92);overflow:hidden
+ border-radius:var(--raggio);border:1px solid rgba(255,255,255,.18);
+ background:rgba(10,10,12,.98);box-shadow:0 4px 0 #000,0 22px 46px #000;overflow:hidden
 }
 .arena-drawer-h{
  display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
- border-bottom:1px solid rgba(255,255,255,.09);font:900 12px/1 "Zen Kaku Gothic New",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-1)
+ border-bottom:1px solid var(--iron-line);font:700 12px/1 var(--f-title);
+ letter-spacing:.14em;text-transform:uppercase;color:var(--ink-1)
 }
 .arena-drawer-b{flex:1 1 auto;overflow-y:auto;padding:10px 14px}
 
 .arena-dock{
  flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
- padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.10);
- background:var(--bg-1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 0 #000
+ padding:10px;border-radius:var(--raggio);border:1px solid var(--iron-line);
+ background:linear-gradient(180deg,#121215,var(--bg-1));
+ box-shadow:inset 0 1px 0 var(--iron-top),0 3px 0 #000
 }
 .arena-dock #fascia5e-slot{margin:0!important}
 .arena-dock #fascia5e.in-flusso{padding:0 0 4px!important}
@@ -376,10 +475,10 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .arena-hotbar .bt.on{border-color:var(--ink-1)!important;color:#fff!important}
 .arena-desk-extra{display:none}
 .arena-sub{
- font:900 11px/1.1 "Zen Kaku Gothic New",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;
+ font:700 11px/1.1 var(--f-title);letter-spacing:.14em;text-transform:uppercase;
  color:var(--ink-2);margin:10px 0 6px;display:flex;align-items:center;gap:6px
 }
-.arena-sub::before{content:"";width:6px;height:6px;border-radius:1px;transform:rotate(45deg);background:var(--crimson-l)}
+.arena-sub::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--crimson);border:1px solid var(--crimson-l)}
 .arena-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .arena-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .arena-grid .bt{min-height:38px!important;padding:6px 6px!important;font-size:11px!important;letter-spacing:.04em!important}
@@ -399,13 +498,25 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
  .arena-log-mini{max-height:150px;overflow-y:auto}
 }
 
-/* ---------- Overlay #ov & Carta tiro d20 (#tiro5e) ---------- */
+/* ---------- Overlay #ov & Lastra ossidiana tiro d20 (#tiro5e) ---------- */
 #ov .box:not(.gir),.tiro-carta{
- padding:18px 16px;border-radius:12px!important;border:1px solid rgba(255,255,255,.14)!important;
- background:var(--bg-1)!important;color:var(--ink-1)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 0 #000,0 24px 52px rgba(0,0,0,.95)!important
+ padding:18px 16px;border-radius:var(--raggio)!important;border:1px solid rgba(255,255,255,.15)!important;
+ background:
+  linear-gradient(var(--notch),var(--notch)) top left/14px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) top left/1px 14px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) top right/14px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) top right/1px 14px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom left/14px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom left/1px 14px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom right/14px 1px no-repeat,
+  linear-gradient(var(--notch),var(--notch)) bottom right/1px 14px no-repeat,
+  linear-gradient(180deg,#151519 0%,var(--bg-0) 100%)!important;
+ color:var(--ink-1)!important;
+ box-shadow:inset 0 1px 0 var(--iron-top),0 5px 0 #000,0 26px 56px #000!important
 }
-.tiro-es.crit{color:var(--ink-1)!important}
+.tiro-carta:has(.tiro-es.crit){border-color:var(--ink-1)!important}
+.tiro-carta:has(.tiro-es.ko),.tiro-carta:has(.tiro-es.fumble){border-color:var(--crimson-l)!important}
+.tiro-es.crit{color:var(--ink-1)!important;font-family:var(--f-title)!important;letter-spacing:.12em}
 .tiro-es.ok{color:var(--sage)!important}
 .tiro-es.ko,.tiro-es.fumble{color:var(--crimson-l)!important}
 #dadi3d{z-index:39!important}
@@ -416,16 +527,16 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .tiro-carta.solo3d:not(.fermo) .tiro-es{opacity:.45}
 .tiro-carta.solo3d .tiro-avanti{margin-top:10px;width:100%;min-height:44px!important;padding:8px 14px!important;opacity:.55;transition:opacity .2s}
 .tiro-carta.solo3d.fermo .tiro-avanti{opacity:1}
-#ov.solo3d{background:radial-gradient(80% 60% at 50% 50%,rgba(10,10,10,.24),rgba(0,0,0,.65))!important}
+#ov.solo3d{background:radial-gradient(80% 60% at 50% 50%,rgba(7,7,8,.28),rgba(0,0,0,.72))!important}
 #ov.solo3d .dado,#ov.solo3d .ombra{display:none!important}
 #ov{z-index:38!important;flex-direction:column}
 #ov .box,#ov .ov-avanti{position:relative;z-index:41}
 
 /* ---------- Pedine compagnia ---------- */
-.pedina .nm{color:var(--ink-1);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-weight:800}
+.pedina .nm{color:var(--ink-1);font-family:var(--f-ui);font-weight:800}
 .pedina .anello{box-shadow:0 0 0 1.5px var(--bronze),0 4px 0 #000}
-.pedina.turno .anello{box-shadow:0 0 0 2px var(--ink-1),0 0 18px rgba(255,255,255,.35);animation:turno-respira 2.4s ease-in-out infinite}
-@keyframes turno-respira{50%{box-shadow:0 0 0 2px var(--crimson-l),0 0 24px rgba(242,133,140,.5)}}
+.pedina.turno .anello{box-shadow:0 0 0 2px var(--ink-1),0 0 18px rgba(239,234,226,.35);animation:turno-respira 2.4s ease-in-out infinite}
+@keyframes turno-respira{50%{box-shadow:0 0 0 2px var(--crimson-l),0 0 24px rgba(234,125,132,.48)}}
 
 /* ---------- Comparsa ---------- */
 @keyframes entra-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -438,9 +549,9 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 
 /* ---------- Contrasto & stati ---------- */
 .prezzo,:where(body:not(:has(.board3d-wrap,.nemici))) .prezzo{color:var(--ink-1)!important;font-weight:900}
-.costo{background:radial-gradient(circle at 35% 30%,#8a6cc4,#5a3c98 50%,#24123e 85%)}
-.carta .rar{color:#fff;border-radius:6px}.carta .rar.r4{color:#111111}
+.costo{background:radial-gradient(circle at 35% 30%,#8e76cc,#4f3a84 55%,#1d1130 90%)}
+.carta .rar{color:#fff;border-radius:var(--raggio-s)}.carta .rar.r4{color:#111}
 .bt.leg:disabled,.bt.sec:disabled,.bt.sang:disabled{opacity:1!important}
 .pedina.giu{opacity:1;filter:none}
-.pedina.giu .anello{opacity:.45;filter:grayscale(.9)}
+.pedina.giu .anello{opacity:.42;filter:grayscale(1)}
 .pedina.giu .nm{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--crimson-l)}

@@ -124,7 +124,7 @@
         const gBase = pari ? 34 : 44;
         const X = x * px, Y = y * px, gap = Math.max(2, Math.round(px * 0.05));
         const rad = Math.max(2, Math.round(px * 0.07));
-        ctx.fillStyle = '#0a0a0a';
+        ctx.fillStyle = '#070708';
         ctx.fillRect(X, Y, px, px);
         const rx = X + gap, ry = Y + gap, rw = px - gap * 2, rh = px - gap * 2;
         ctx.beginPath();
@@ -147,12 +147,12 @@
   function texturaMuro(THREE, px) {
     const c = canvas2d(px, px);
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#121212';
+    ctx.fillStyle = '#0e0e10';
     ctx.fillRect(0, 0, px, px);
     const hF = Math.round(px / 2);
-    ctx.fillStyle = '#282828';
+    ctx.fillStyle = '#232327';
     ctx.fillRect(2, 2, px - 4, hF - 4);
-    ctx.fillStyle = '#202020';
+    ctx.fillStyle = '#19191d';
     ctx.fillRect(2, hF + 2, px - 4, hF - 4);
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
     ctx.fillRect(2, 2, px - 4, Math.max(2, Math.round(px * 0.04)));
@@ -615,13 +615,13 @@
         gridPoints.push(new THREE.Vector3(-halfW, 0.01, pz), new THREE.Vector3(halfW, 0.01, pz));
       }
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridMat = new THREE.LineBasicMaterial({ color: 0x808080, transparent: true, opacity: 0.18 });
+      const gridMat = new THREE.LineBasicMaterial({ color: 0x6e6e74, transparent: true, opacity: 0.2 });
       mapGroup.add(new THREE.LineSegments(gridGeo, gridMat));
 
       // Walls & water/chasms
       const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
       const latoMuro = new THREE.MeshStandardMaterial({ map: texturaMuro(THREE, QUALITA === 'alta' ? 64 : 32), roughness: 0.95 });
-      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x383838, roughness: 0.74 });
+      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x2f2f34, roughness: 0.72 });
       const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x13222a, roughness: 0.35, metalness: 0.2 });
@@ -916,7 +916,7 @@
         entry.targetX = wp.x;
         entry.targetZ = wp.z;
 
-        const baseColor = tok.turno ? 0xf2f0ec : (tok.tipo === 'mostro' ? 0xd94148 : 0x9b9790);
+        const baseColor = tok.turno ? 0xefeae2 : (tok.tipo === 'mostro' ? 0xc92c34 : 0x8a8681);
         entry.base.material.color.setHex(baseColor);
         entry.ring.material.color.setHex(baseColor);
         entry.ring.visible = Boolean(tok.turno);
