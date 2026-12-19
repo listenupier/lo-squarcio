@@ -111,63 +111,52 @@
 
   function canvas2d(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-  // pavimento di lastre: ogni casella un tono, fughe scure, bordo smussato (luce in alto a sinistra), granuli, qualche crepa
+  // pavimento pulito stile gioco tattico (scacchiera morbida con smusso netto, niente rumore né crepe)
   function texturaPavimento(THREE, mappa, tint, px) {
     const cols = mappa.cols || 10;
     const rows = mappa.rows || 10;
     const c = canvas2d(cols * px, rows * px);
     const ctx = c.getContext('2d');
     const r = (tint >> 16) & 255, g = (tint >> 8) & 255, b = tint & 255;
-    const seed = mappa.id || 'mappa';
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        // pietra scura incisa (ossidiana/ardesia) coerente con UI e illustrazioni
-        const t = tonoCella(seed, x, y);
-        const X = x * px, Y = y * px;
-        ctx.fillStyle = 'rgb(' + Math.min(255, (54 + r * 0.45) * t | 0) + ',' + Math.min(255, (50 + g * 0.45) * t | 0) + ',' + Math.min(255, (46 + b * 0.45) * t | 0) + ')';
+        const pari = (x + y) % 2 === 0;
+        const baseR = pari ? 42 : 52, baseG = pari ? 52 : 63, baseB = pari ? 74 : 88;
+        const X = x * px, Y = y * px, gap = Math.max(2, Math.round(px * 0.05));
+        const rad = Math.max(3, Math.round(px * 0.12));
+        ctx.fillStyle = '#0e131e';
         ctx.fillRect(X, Y, px, px);
-        let h = hashStr(seed + 'g' + x + ',' + y);
-        for (let i = 0; i < px / 2; i++) {
-          h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-          ctx.fillStyle = (h & 1) ? 'rgba(230,179,76,0.06)' : 'rgba(0,0,0,0.20)';
-          ctx.fillRect(X + (h % px), Y + ((h >>> 8) % px), 2, 2);
-        }
-        if (h % 5 === 0) {
-          ctx.strokeStyle = 'rgba(7,5,4,0.48)';
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(X + px * 0.2, Y + px * 0.3); ctx.lineTo(X + px * 0.5, Y + px * 0.55); ctx.lineTo(X + px * 0.78, Y + px * 0.48); ctx.stroke();
-        }
-        const s = Math.max(2, px / 24);
-        ctx.fillStyle = 'rgba(230,179,76,0.09)'; ctx.fillRect(X + s, Y + s, px - 2 * s, s); ctx.fillRect(X + s, Y + s, s, px - 2 * s);
-        ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(X + s, Y + px - 2 * s, px - 2 * s, s); ctx.fillRect(X + px - 2 * s, Y + s, s, px - 2 * s);
+        const rx = X + gap, ry = Y + gap, rw = px - gap * 2, rh = px - gap * 2;
+        ctx.beginPath();
+        ctx.moveTo(rx + rad, ry); ctx.lineTo(rx + rw - rad, ry); ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
+        ctx.lineTo(rx + rw, ry + rh - rad); ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
+        ctx.lineTo(rx + rad, ry + rh); ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
+        ctx.lineTo(rx, ry + rad); ctx.quadraticCurveTo(rx, ry, rx + rad, ry); ctx.closePath();
+        ctx.fillStyle = 'rgb(' + Math.min(255, baseR + (r * 0.18 | 0)) + ',' + Math.min(255, baseG + (g * 0.18 | 0)) + ',' + Math.min(255, baseB + (b * 0.18 | 0)) + ')';
+        ctx.fill();
+        // sottile lucentezza superiore da lastra pulita
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(rx + rad, ry + 1, Math.max(0, rw - rad * 2), Math.max(2, Math.round(px * 0.06)));
       }
     }
-    ctx.strokeStyle = 'rgba(7,5,4,0.95)';
-    ctx.lineWidth = Math.max(2, px / 14);
-    for (let x = 0; x <= cols; x++) { ctx.beginPath(); ctx.moveTo(x * px, 0); ctx.lineTo(x * px, rows * px); ctx.stroke(); }
-    for (let y = 0; y <= rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * px); ctx.lineTo(cols * px, y * px); ctx.stroke(); }
     const tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 2;
     return tex;
   }
 
-  // lati dei muri: corsi di blocchi di pietra scura incisa con bordo superiore caldo
+  // lati dei muri: blocchi puliti e netti in ardesia-acciaio con bordo luminoso
   function texturaMuro(THREE, px) {
     const c = canvas2d(px, px);
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#15110e';
+    ctx.fillStyle = '#182032';
     ctx.fillRect(0, 0, px, px);
-    const file = 4, hF = px / file;
-    for (let i = 0; i < file; i++) {
-      const off = (i % 2) * px / 4;
-      for (let j = -1; j < 3; j++) {
-        const k = 0.78 + ((i * 7 + j * 13 + 20) % 5) * 0.07;
-        ctx.fillStyle = 'rgb(' + (74 * k | 0) + ',' + (66 * k | 0) + ',' + (58 * k | 0) + ')';
-        ctx.fillRect(off + j * px / 2 + 1, i * hF + 1, px / 2 - 2, hF - 2);
-        ctx.fillStyle = 'rgba(230,179,76,0.12)';
-        ctx.fillRect(off + j * px / 2 + 1, i * hF + 1, px / 2 - 2, 1);
-      }
-    }
+    const hF = Math.round(px / 2);
+    ctx.fillStyle = '#2b3650';
+    ctx.fillRect(2, 2, px - 4, hF - 4);
+    ctx.fillStyle = '#242e45';
+    ctx.fillRect(2, hF + 2, px - 4, hF - 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(2, 2, px - 4, Math.max(2, Math.round(px * 0.05)));
     return new THREE.CanvasTexture(c);
   }
 
@@ -627,13 +616,13 @@
         gridPoints.push(new THREE.Vector3(-halfW, 0.01, pz), new THREE.Vector3(halfW, 0.01, pz));
       }
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridMat = new THREE.LineBasicMaterial({ color: 0x8a6a39, transparent: true, opacity: 0.26 });
+      const gridMat = new THREE.LineBasicMaterial({ color: 0x7c8aa8, transparent: true, opacity: 0.20 });
       mapGroup.add(new THREE.LineSegments(gridGeo, gridMat));
 
       // Walls & water/chasms
       const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
       const latoMuro = new THREE.MeshStandardMaterial({ map: texturaMuro(THREE, QUALITA === 'alta' ? 64 : 32), roughness: 0.95 });
-      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x52463a, roughness: 0.88 });
+      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x455370, roughness: 0.65 });
       const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x13222a, roughness: 0.35, metalness: 0.2 });

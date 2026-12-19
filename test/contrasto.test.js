@@ -39,7 +39,7 @@ test('bianco sul pulsante principale rubino (--crimson e --crimson-s) almeno 4,5
 });
 
 test('pulsante disabilitato resta leggibile (AA) sul suo fondo', () => {
-  const m = css.match(/\.bt:disabled[^{]*\{[^}]*color\s*:\s*(var\(--ink-3\)|#[0-9a-fA-F]{6})/);
+  const m = css.match(/\.bt:disabled[^{]*\{[^}]*;\s*color\s*:\s*(var\(--ink-3\)|#[0-9a-fA-F]{6})/);
   assert.ok(m, 'colore del disabilitato non trovato');
   const col = m[1] === 'var(--ink-3)' ? token('ink-3') : m[1];
   assert.ok(ratio(col, token('bg-1')) >= 4.5, 'disabilitato su bg-1');
