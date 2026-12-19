@@ -418,3 +418,89 @@ test('scossa telefono: opzione attivabile/disattivabile e salvata in localStorag
   assert.equal(D3.scossaAttiva(), false);
   assert.equal(store.sq_scossa_dadi, '0');
 });
+
+test('scossa telefono: non scatta da fermo in verticale, scatta su acceleration o delta su qualsiasi asse', () => {
+  let handler = null;
+  const ctx = {
+    Math,
+    Date: { now: (() => { let t = 2000; return () => (t += 100); })() },
+    matchMedia: () => ({ matches: false }),
+    DeviceMotionEvent: function () {},
+    addEventListener(ev, fn) { if (ev === 'devicemotion') handler = fn; },
+    removeEventListener() {}
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  let scosse = 0;
+  ctx.SQ_DADO3D.ascoltaScossa(() => scosse++);
+  // telefono tenuto in piedi fermo (gravità su Y): prima era un falso positivo quasi sicuro
+  handler({ accelerationIncludingGravity: { x: 0, y: 9.81, z: 0 } });
+  handler({ accelerationIncludingGravity: { x: 0.4, y: 9.7, z: 0.2 } });
+  assert.equal(scosse, 0);
+  // scossa pulita rilevata su acceleration (senza gravità)
+  handler({ acceleration: { x: 0, y: 14, z: 0 } });
+  assert.equal(scosse, 1);
+});
+
+test('solo3d con Scuoti ON: attende la scossa prima di lanciare, mostra prompt e contatore, lancia una sola volta', async () => {
+  let handler = null, lanci = [], risolviRoll = null;
+  class FakeDB {
+    async initialize() {}
+    clearDice() {}
+    roll(not) { lanci.push(not); return new Promise((res) => { risolviRoll = res; }); }
+  }
+  const creaEl = (tag) => {
+    const el = {
+      tag, id: '', style: {}, innerHTML: '', children: [], parentNode: null, listeners: {}, attrs: {},
+      classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+      removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; },
+      addEventListener(t, f) { this.listeners[t] = f; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; }
+    };
+    return el;
+  };
+  const body = creaEl('body');
+  const ctx = {
+    Math,
+    Date: { now: (() => { let t = 5000; return () => (t += 1000); })() },
+    WebGLRenderingContext: function () {},
+    DeviceMotionEvent: function () {},
+    'dice-box-threejs': FakeDB,
+    matchMedia: () => ({ matches: false }),
+    addEventListener(ev, fn) { if (ev === 'devicemotion') handler = fn; },
+    removeEventListener(ev, fn) { if (ev === 'devicemotion' && fn === handler) handler = null; },
+    document: { body, createElement: creaEl, getElementById: (id) => body.children.find((c) => c.id === id) || null },
+    setTimeout, clearTimeout
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  const D3 = ctx.SQ_DADO3D;
+  D3.impostaScossa(true);
+  D3.mostraTiri([att(1, { da: 'pg', a: 'm1' }), att(2, { da: 'pg', a: 'm2' })], { nome: (id) => ({ pg: 'Kael', m1: 'Ratto A', m2: 'Ratto B' }[id]) });
+  const carta = body.children.find((c) => c.id === 'tiro5e').children[0];
+  assert.equal(carta.classList.contains('attesa-scossa'), true);
+  assert.match(carta.innerHTML, /Scuoti il telefono per lanciare/);
+  assert.match(carta.innerHTML, /Lancia ora/);
+  assert.match(carta.innerHTML, /1 \/ 2/);
+  assert.match(carta.innerHTML, /Kael → Ratto A/);
+  assert.equal(lanci.length, 0); // NON parte finché non scuoti!
+
+  // Cliccare mentre è in attesa lancia UNA sola volta; non salta al tiro 2
+  handler({ acceleration: { x: 16, y: 0, z: 0 } });
+  for (let i = 0; i < 6 && !risolviRoll; i++) await Promise.resolve();
+  assert.equal(lanci.length, 1);
+  assert.equal(handler, null); // listener rimosso: una seconda scossa NON rilancia
+  assert.equal(carta.classList.contains('attesa-scossa'), false);
+  // Click durante il rotolamento NON salta il tiro
+  carta.listeners.click();
+  assert.equal(D3.tiriMostrati, 1);
+  risolviRoll(true);
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+  assert.equal(carta.classList.contains('fermo'), true);
+  // Click dopo atterraggio passa al secondo tiro
+  carta.listeners.click();
+  assert.equal(D3.tiriMostrati, 2);
+});

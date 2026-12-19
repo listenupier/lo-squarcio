@@ -746,23 +746,42 @@ function render(){
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
 }
-let ovT;
+let ovT,ovStopScossa=null,ovLancia=null,ovStato='';
+const fermaOvScossa=()=>{if(ovStopScossa){try{ovStopScossa()}catch(x){}ovStopScossa=null}};
 function mostraFlash(){
  const f=S()?.flash;if(!f||f.t===APP.flashVisto)return;const primo=!APP.flashVisto;APP.flashVisto=f.t;if(primo&&Date.now()-f.t>8000)return;
- const ov=$('#ov');let h='',dur=3000;
- if(f.k==='dado'){h=`<div class="box"><div class="dado">${window.SQ_DADO3D?window.SQ_DADO3D.html(f.d):dado(f.d)}</div><div class="ombra"></div><div class="es ${f.ok?'ok':'ko'}">${esc(f.esito)}</div><p><b>${esc(f.chi)}</b>: ${esc(f.az)}. Totale ${f.tot}</p></div>`;dur=2600;SFX.play('dado_lancio');SFX.play('dado_ferma',1,.95);if(f.ok!==undefined)SFX.play(f.ok?'colpo_lama':'mancato',.8,1.15)}
+ const ov=$('#ov');let h='',dur=3000;fermaOvScossa();ovLancia=null;ovStato='';
+ const D=window.SQ_DADO3D,aspettaScossa=f.k==='dado'&&Boolean(D?.scossaAttiva?.()&&window.WebGLRenderingContext&&!D.ridotto?.());
+ if(f.k==='dado'){h=`<div class="box">${aspettaScossa?`<div class="tiro-scossa-msg ov-scossa" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:''}<div class="ov-num-wrap"><span class="tiro-d-lbl">d20</span><b class="ov-num">${f.d|0}</b></div><div class="dado">${D?D.html(f.d):dado(f.d)}</div><div class="ombra"></div><div class="es ${f.ok?'ok':'ko'}">${esc(f.esito)}</div><p><b>${esc(f.chi)}</b>: ${esc(f.az)}. Totale <b>${f.tot}</b></p></div>`;dur=2600}
  else if(f.k==='scena'){h=`<div class="box gir"><div class="carta"><div class="art">${vignetta(f.vis,S().strato)}</div><div class="nm" style="font-size:24px;text-align:center">${esc(f.tit)}</div></div></div>`;dur=1700;SFX.play('carta_gira')}
  else if(f.k==='capitolo'){h=`<div class="box"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');SFX.play('corda',.8,.4)}
  else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:#e8e0cb">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
- ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:2;margin-top:16px">Avanti</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
- const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{ov.classList.remove('on');window.SQ_DADO3D?.nascondi()},ms)};
- ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);
+ ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:41;margin-top:16px">${aspettaScossa?'Lancia ora':'Avanti'}</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
+ const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{fermaOvScossa();ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');D?.nascondi()},ms)};
+ ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);
  const dadiCv=[...ov.querySelectorAll('canvas.d3')];
- if(f.k==='dado'&&dadiCv.length&&window.SQ_DADO3D){
+ if(f.k==='dado'&&dadiCv.length&&D){
   const seq=++APP.ovSeq||(APP.ovSeq=1);
   ov.classList.add('solo3d');
-  dadiCv.forEach(c=>{c.style.visibility='hidden';window.SQ_DADO3D.fisico(+c.dataset.n).then(ok=>{if(APP.ovSeq!==seq||!ov.classList.contains('on')){window.SQ_DADO3D?.nascondi();return}if(!ok){ov.classList.remove('solo3d');c.style.visibility='';window.SQ_DADO3D.anima(c)}})});
+  const lanciaOv=()=>{
+   if(APP.ovSeq!==seq||ovStato==='lanciando'||ovStato==='fermo')return;
+   ovStato='lanciando';fermaOvScossa();
+   ov.classList.remove('attesa-scossa');ov.classList.add('lanciando');
+   const msg=ov.querySelector('.ov-scossa');if(msg)msg.remove();
+   const btn=ov.querySelector('.ov-avanti');if(btn){btn.textContent='Lancio...';btn.disabled=true}
+   SFX.play('dado_lancio');
+   dadiCv.forEach(c=>{c.style.visibility='hidden';D.fisico(+c.dataset.n).then(ok=>{
+    if(APP.ovSeq!==seq||!ov.classList.contains('on')){D?.nascondi();return}
+    ovStato='fermo';ov.classList.remove('lanciando');ov.classList.add('fermo');
+    if(btn){btn.textContent='Avanti';btn.disabled=false}
+    SFX.play('dado_ferma',1,.95);if(f.ok!==undefined)SFX.play(f.ok?'colpo_lama':'mancato',.8,1.15);
+    if(!ok){ov.classList.remove('solo3d');c.style.visibility='';D.anima(c)}
+   })});
+  };
+  ovLancia=lanciaOv;
+  if(aspettaScossa){ovStato='attesa';ov.classList.add('attesa-scossa');ovStopScossa=D.ascoltaScossa(lanciaOv)}
+  else{lanciaOv()}
  }else{ov.classList.remove('solo3d');chiudiOv(dur)}
 }
 let avvisato='';
@@ -786,7 +805,13 @@ document.addEventListener('pointerup',e=>{if(!tr||e.pointerId!==tr.id)return;con
 document.addEventListener('pointercancel',()=>{if(tr){tr.el.classList.remove('trascina');tr.el.style.cssText='';tr.ph?.remove();tr=null}});
 
 /* ---------- eventi ---------- */
-$('#ov').addEventListener('click',()=>{clearTimeout(ovT);$('#ov').classList.remove('on');window.SQ_DADO3D?.nascondi()});
+$('#ov').addEventListener('click',()=>{
+ if(ovStato==='attesa'&&ovLancia){ovLancia();return}
+ if(ovStato==='lanciando')return;
+ clearTimeout(ovT);fermaOvScossa();ovLancia=null;ovStato='';
+ $('#ov').classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');
+ window.SQ_DADO3D?.nascondi()
+});
 $('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);
@@ -832,8 +857,8 @@ document.addEventListener('click',e=>{
   case 'toggle_scossa':{
    const D=window.SQ_DADO3D;if(!D)return;
    const ora=!D.scossaAttiva();
-   if(ora&&D.chiediPermessoScossa){D.chiediPermessoScossa().then(ok=>{D.impostaScossa(ok);toast(ok?'Scuoti telefono per rilanciare il dado: attivo':'Sensore movimento non disponibile su questo dispositivo');render()})}
-   else{D.impostaScossa(ora);toast(ora?'Scuoti telefono: attivo':'Scuoti telefono: disattivato');render()}
+   if(ora&&D.chiediPermessoScossa){D.chiediPermessoScossa().then(ok=>{D.impostaScossa(ok);toast(ok?'Scuoti telefono: attivo. Quando attacchi ti chiederà di scuotere.':'Sensore movimento non disponibile su questo dispositivo');render()})}
+   else{D.impostaScossa(ora);toast(ora?'Scuoti telefono: attivo. Quando attacchi ti chiederà di scuotere.':'Scuoti telefono: disattivato');render()}
    return;
   }
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
