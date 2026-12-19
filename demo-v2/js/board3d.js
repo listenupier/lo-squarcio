@@ -121,10 +121,10 @@
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const pari = (x + y) % 2 === 0;
-        const baseR = pari ? 42 : 52, baseG = pari ? 52 : 63, baseB = pari ? 74 : 88;
+        const baseR = pari ? 34 : 42, baseG = pari ? 36 : 44, baseB = pari ? 42 : 52;
         const X = x * px, Y = y * px, gap = Math.max(2, Math.round(px * 0.05));
-        const rad = Math.max(3, Math.round(px * 0.12));
-        ctx.fillStyle = '#0e131e';
+        const rad = Math.max(2, Math.round(px * 0.07));
+        ctx.fillStyle = '#0b0c10';
         ctx.fillRect(X, Y, px, px);
         const rx = X + gap, ry = Y + gap, rw = px - gap * 2, rh = px - gap * 2;
         ctx.beginPath();
@@ -132,11 +132,10 @@
         ctx.lineTo(rx + rw, ry + rh - rad); ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
         ctx.lineTo(rx + rad, ry + rh); ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
         ctx.lineTo(rx, ry + rad); ctx.quadraticCurveTo(rx, ry, rx + rad, ry); ctx.closePath();
-        ctx.fillStyle = 'rgb(' + Math.min(255, baseR + (r * 0.18 | 0)) + ',' + Math.min(255, baseG + (g * 0.18 | 0)) + ',' + Math.min(255, baseB + (b * 0.18 | 0)) + ')';
+        ctx.fillStyle = 'rgb(' + Math.min(255, baseR + (r * 0.16 | 0)) + ',' + Math.min(255, baseG + (g * 0.16 | 0)) + ',' + Math.min(255, baseB + (b * 0.16 | 0)) + ')';
         ctx.fill();
-        // sottile lucentezza superiore da lastra pulita
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.fillRect(rx + rad, ry + 1, Math.max(0, rw - rad * 2), Math.max(2, Math.round(px * 0.06)));
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(rx + rad, ry + 1, Math.max(0, rw - rad * 2), Math.max(1, Math.round(px * 0.04)));
       }
     }
     const tex = new THREE.CanvasTexture(c);
@@ -144,19 +143,19 @@
     return tex;
   }
 
-  // lati dei muri: blocchi puliti e netti in ardesia-acciaio con bordo luminoso
+  // lati dei muri: blocchi puliti e cupi in carbone/basalto
   function texturaMuro(THREE, px) {
     const c = canvas2d(px, px);
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#182032';
+    ctx.fillStyle = '#12141a';
     ctx.fillRect(0, 0, px, px);
     const hF = Math.round(px / 2);
-    ctx.fillStyle = '#2b3650';
+    ctx.fillStyle = '#252935';
     ctx.fillRect(2, 2, px - 4, hF - 4);
-    ctx.fillStyle = '#242e45';
+    ctx.fillStyle = '#1e212b';
     ctx.fillRect(2, hF + 2, px - 4, hF - 4);
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    ctx.fillRect(2, 2, px - 4, Math.max(2, Math.round(px * 0.05)));
+    ctx.fillStyle = 'rgba(220,197,142,0.12)';
+    ctx.fillRect(2, 2, px - 4, Math.max(2, Math.round(px * 0.04)));
     return new THREE.CanvasTexture(c);
   }
 
@@ -622,7 +621,7 @@
       // Walls & water/chasms
       const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
       const latoMuro = new THREE.MeshStandardMaterial({ map: texturaMuro(THREE, QUALITA === 'alta' ? 64 : 32), roughness: 0.95 });
-      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x455370, roughness: 0.65 });
+      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x353945, roughness: 0.72 });
       const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
       const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x13222a, roughness: 0.35, metalness: 0.2 });
