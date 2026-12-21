@@ -17,6 +17,8 @@ const codice=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Ma
 const DEV=LS.get('sq_dev')||(()=>{const v=rid(12);LS.set('sq_dev',v);return v})();
 const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq_mio'),tab:'gioco',target:null,su:null,flashVisto:0,hpPrima:{},pgPrima:{},logVisto:0,meeple:null,negozio:'arma',ogg:null,aperti:new Set(),tutorial:null,aiTab:'azione',aiPng:null,aiLoading:false,aiRisposta:null,nuovo:{background:'archivista',razza:'calatini',gilda:'cavatore',genere:'m',classe:'guerriero',archetipo:'muro',modo:'archetipo',semePaura:'buio_assoluto'}};
 const is5e=p=>!!(p&&(p.v5e||p.stats)&&p.stats);
+/* etichetta della prova di una scelta: con un gruppo tutto 5e il nome dell'abilità (Percezione, Atletica...), altrimenti la vecchia caratteristica */
+const nomeProva=(pr,t,sc,m)=>{const B=window.SQ_BRIDGE5E,A=window.SQ_DND5E?.ABILITA;if(B&&A&&m.length&&m.every(is5e)){const k=B.mappaProvaLegacy(pr,[t,sc&&sc.testo].filter(Boolean).join(' '));if(k.abilita&&A[k.abilita])return esc(A[k.abilita].nome)}return STAT[pr.stat]};
 const fmtMod=v=>{const m=R5?R5.mod(v):Math.floor((v-10)/2);return(m>=0?'+':'')+m};
 const getGeminiKey=()=>{try{return localStorage.getItem('sq_gemini_key')||''}catch(e){return ''}};
 const setGeminiKey=k=>{try{if(k)localStorage.setItem('sq_gemini_key',k);else localStorage.removeItem('sq_gemini_key')}catch(e){}};
@@ -431,13 +433,13 @@ function vScena(){
  const inScena=aiPersoneInScena();
  if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
-  h+=`<div class="giro mt"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
+  h+=`<div class="giro mt"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}${e.prova.abilita&&D5?.ABILITA?.[e.prova.abilita]?` (${esc(D5.ABILITA[e.prova.abilita].nome)})`:''}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
   return h+aigmBox()+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+`</div></div>`;
  }
  h+='</div></div><div class="scena-col-scelte">';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
  h+=`<div class="sec" style="margin-top:0!important">Le vostre scelte · ${nv}/${m.length}</div><div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
-  const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${STAT[o.prova.stat]} ${o.prova.cd}+`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
+  const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${nomeProva(o.prova,o.t,sc,m)} ${o.prova.cd}+`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
   const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
   return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
@@ -528,7 +530,8 @@ function vScheda(){
 if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(p)&&D5&&R5;
   const razzaNm=e5?(D5.RAZZE[p.razza]?.nome||p.razza):(RAZZE[p.razza]?.n||p.razza);
   const classeObj=e5?D5.CLASSI[p.classe]:null;
-  const gildaNm=e5?(classeObj?`${classeObj.nome} · ${classeObj.gilda}`:p.classe):(GILDE[p.gilda]?.n||p.gilda);
+  const bgNm=e5?((D5.BACKGROUND||[]).find(b=>b.id===p.background)||{}).nome:'';
+  const gildaNm=e5?(classeObj?`${classeObj.nome} · ${bgNm||classeObj.gilda}`:p.classe):(GILDE[p.gilda]?.n||p.gilda);
   const hpTot=e5?(p.hpMax||R5.hpMax(p)):hm(p);
   const liv=e5?(p.livello||R5.livelloDaXp(p.xp||0)):lv(p);
   h+=`<div class="carta" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><div class="sch-rt">${ritratto(e5?{...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}:p,'')}</div><div style="flex:1"><h2 style="margin:0">${esc(p.nome)}</h2><div class="meta">${e5?'':ico('r_'+p.razza,'')}${esc(razzaNm)} ${e5?'· ':ico('g_'+p.gilda,'')}${esc(gildaNm)}</div><div class="meta mt">${ico('c_livello','')}Livello ${liv} · ${p.xp||0} punti esperienza${e5?glQ('xp'):''} ${ico('c_lumite','')}${p.lumite??20}</div>${p.stato==='morto'?`<div class="meta" style="color:var(--sang)">${ico('u_morte','')}Smarrito per sempre</div>`:''}</div></div>
@@ -751,10 +754,11 @@ function render(){
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
 }
 let ovT,ovStopScossa=null,ovLancia=null,ovStato='';
+const dadoInCorso=on=>document.body.classList.toggle('dado-in-corso',Boolean(on));
 const fermaOvScossa=()=>{if(ovStopScossa){try{ovStopScossa()}catch(x){}ovStopScossa=null}};
 function mostraFlash(){
  const f=S()?.flash;if(!f||f.t===APP.flashVisto)return;const primo=!APP.flashVisto;APP.flashVisto=f.t;if(primo&&Date.now()-f.t>8000)return;
- const ov=$('#ov');let h='',dur=3000;fermaOvScossa();ovLancia=null;ovStato='';
+ const ov=$('#ov');let h='',dur=3000;fermaOvScossa();dadoInCorso(false);ovLancia=null;ovStato='';
  const D=window.SQ_DADO3D,aspettaScossa=f.k==='dado'&&Boolean(window.WebGLRenderingContext&&(D?.deveAspettareScossa?D.deveAspettareScossa():D?.scossaAttiva?.()&&!D.ridotto?.()));
  if(f.k==='dado'){h=`<div class="box">${aspettaScossa?`<div class="tiro-scossa-msg ov-scossa" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:''}<div class="ov-num-wrap"><span class="tiro-d-lbl">d20</span><b class="ov-num">${f.d|0}</b></div><div class="dado">${D?D.html(f.d):dado(f.d)}</div><div class="ombra"></div><div class="es ${f.ok?'ok':'ko'}">${esc(f.esito)}</div><p><b>${esc(f.chi)}</b>: ${esc(f.az)}. Totale <b>${f.tot}</b></p></div>`;dur=2600}
  else if(f.k==='scena'){h=`<div class="box gir"><div class="carta"><div class="art">${vignetta(f.vis,S().strato)}</div><div class="nm" style="font-size:24px;text-align:center">${esc(f.tit)}</div></div></div>`;dur=1700;SFX.play('carta_gira')}
@@ -762,10 +766,11 @@ function mostraFlash(){
  else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:var(--ink-1)">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
  ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:41;margin-top:16px">${aspettaScossa?'Lancia ora':'Avanti'}</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
- const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{fermaOvScossa();ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');D?.nascondi()},ms)};
+ const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{fermaOvScossa();dadoInCorso(false);ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');D?.nascondi()},ms)};
  ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);
  const dadiCv=[...ov.querySelectorAll('canvas.d3')];
  if(f.k==='dado'&&dadiCv.length&&D){
+  dadoInCorso(true);
   const seq=++APP.ovSeq||(APP.ovSeq=1);
   ov.classList.add('solo3d');
   const lanciaOv=()=>{
@@ -777,7 +782,7 @@ function mostraFlash(){
    SFX.play('dado_lancio');
    dadiCv.forEach(c=>{c.style.visibility='hidden';D.fisico(+c.dataset.n).then(ok=>{
     if(APP.ovSeq!==seq||!ov.classList.contains('on')){D?.nascondi();return}
-    ovStato='fermo';ov.classList.remove('lanciando');ov.classList.add('fermo');
+    ovStato='fermo';dadoInCorso(false);ov.classList.remove('lanciando');ov.classList.add('fermo');
     if(btn){btn.textContent='Avanti';btn.disabled=false}
     SFX.play('dado_ferma',1,.95);if(f.ok!==undefined)SFX.play(f.ok?'colpo_lama':'mancato',.8,1.15);
     if(!ok){ov.classList.remove('solo3d');c.style.visibility='';D.anima(c)}
@@ -812,7 +817,7 @@ document.addEventListener('pointercancel',()=>{if(tr){tr.el.classList.remove('tr
 $('#ov').addEventListener('click',()=>{
  if(ovStato==='attesa'&&ovLancia){ovLancia();return}
  if(ovStato==='lanciando')return;
- clearTimeout(ovT);fermaOvScossa();ovLancia=null;ovStato='';
+ clearTimeout(ovT);fermaOvScossa();dadoInCorso(false);ovLancia=null;ovStato='';
  $('#ov').classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');
  window.SQ_DADO3D?.nascondi()
 });

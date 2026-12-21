@@ -73,16 +73,23 @@
     return R5.mod((c.stats && c.stats[stat]) || 10) + (comp ? bonusCompetenza(c) : 0);
   }
 
+  // Resistenza leggendaria (boss): un tiro salvezza fallito diventa riuscito, finché ne restano
+  function conResistenzaLeggendaria(c, r) {
+    if (r.ok || c.lato === 'pg' || !(Number(c.resistenzeLeggendarie) > 0)) return r;
+    c.resistenzeLeggendarie -= 1;
+    return { ...r, ok: true, leggendaria: true };
+  }
+
   function tiroSalvezza(c, stat, cd, opts = {}) {
     if ((stat === 'FOR' || stat === 'DES') && FALLISCE_FOR_DES.some((id) => ha(c, id))) {
-      return { ok: false, autoFallito: true, tot: 0, tiro: 0 };
+      return conResistenzaLeggendaria(c, { ok: false, autoFallito: true, tot: 0, tiro: 0 });
     }
     const bonus = bonusTs(c, stat) + (opts.bonus || 0);
     const svantaggio = Boolean(opts.svantaggio) || (stat === 'DES' && ha(c, 'trattenuto'));
     // Schivata: vantaggio ai TS di Destrezza finché puoi muoverti e non sei incapacitato
     const schiva = stat === 'DES' && c.schivata && !incapacitato(c) && velocita(c) !== 0;
     const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio) || schiva, svantaggio, sfinimento: c.sfinimento || 0, bonus, rng: opts.rng });
-    return { ok: e.tot >= cd, autoFallito: false, tot: e.tot, tiro: e.scelto, dadi: e.dadi, bonus };
+    return conResistenzaLeggendaria(c, { ok: e.tot >= cd, autoFallito: false, tot: e.tot, tiro: e.scelto, dadi: e.dadi, bonus });
   }
 
   function prova(c, abilita, cd, opts = {}) {
