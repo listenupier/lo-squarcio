@@ -84,16 +84,20 @@
     if ((stat === 'FOR' || stat === 'DES') && FALLISCE_FOR_DES.some((id) => ha(c, id))) {
       return conResistenzaLeggendaria(c, { ok: false, autoFallito: true, tot: 0, tiro: 0 });
     }
-    const bonus = bonusTs(c, stat) + (opts.bonus || 0);
+    // Benedizione: +1d4 ai tiri salvezza
+    const bonus = bonusTs(c, stat) + (opts.bonus || 0) + (ha(c, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0);
     const svantaggio = Boolean(opts.svantaggio) || (stat === 'DES' && ha(c, 'trattenuto'));
     // Schivata: vantaggio ai TS di Destrezza finché puoi muoverti e non sei incapacitato
     const schiva = stat === 'DES' && c.schivata && !incapacitato(c) && velocita(c) !== 0;
-    const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio) || schiva, svantaggio, sfinimento: c.sfinimento || 0, bonus, rng: opts.rng });
+    const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio) || schiva || (stat === 'DES' && ha(c, 'velocizzato')), svantaggio, sfinimento: c.sfinimento || 0, bonus, rng: opts.rng });
     return conResistenzaLeggendaria(c, { ok: e.tot >= cd, autoFallito: false, tot: e.tot, tiro: e.scelto, dadi: e.dadi, bonus });
   }
 
   function prova(c, abilita, cd, opts = {}) {
-    const bonus = bonusProva(c, abilita) + (opts.bonus || 0);
+    // Guida: +1d4 alla prossima prova, poi svanisce
+    const guida = ha(c, 'guidato') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0;
+    if (guida) togli(c, 'guidato');
+    const bonus = bonusProva(c, abilita) + (opts.bonus || 0) + guida;
     const svantaggio = Boolean(opts.svantaggio) || ha(c, 'avvelenato') || ha(c, 'spaventato');
     const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio), svantaggio, sfinimento: c.sfinimento || 0, bonus, rng: opts.rng });
     return { ok: cd == null ? true : e.tot >= cd, tot: e.tot, tiro: e.scelto, bonus };

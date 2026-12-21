@@ -16,8 +16,44 @@ function nemiciCapitolo(c,i,strato,NV){
 }
 const SOSTA_CITTA=['c01','c09','c17'];
 const TOGLIE_STIGMA=['c11_sangue_preso'];
+/* Ritmo (js/content/ritmo_v2.js): scontro breve sulla prima scena chiave e una missione facoltativa per atto. */
+const vaiDi=(o,e)=>(e&&e.vai)||o.vai;
+function conRitmo(V,capitoli,scene,NV,R){
+ if(!R||!NV)return scene;
+ const caps=V.capitoli||[],breve={};
+ if((R.SCONTRI_PER_CAPITOLO||1)>=2)caps.forEach((c,i)=>{
+  if((R.SENZA_BREVE||[]).includes(c.id))return;
+  const k=(c.chiave||[])[0],k2=(c.chiave||[])[1];if(!k||(k2&&k2.scena===k.scena))return;
+  const l=NV.comuni(capitoli[i].strato);if(!l.length)return;
+  const v=R.VARIANTI_BREVI[i%R.VARIANTI_BREVI.length];
+  breve[k.scena]={ids:[l[(i+1)%l.length].id],variante:{...v}}});
+ let out=scene.map(sc=>{const b=breve[sc.id];if(!b)return sc;
+  const fx=e=>e&&typeof e==='object'?{...e,scontro:b.ids.slice(),variante:{...b.variante}}:e;
+  return{...sc,scelte:(sc.scelte||[]).map(o=>({...o,ok:fx(o.ok),ko:fx(o.ko)}))}});
+ for(const m of R.MISSIONI||[]){
+  const ci=caps.findIndex(c=>c.id===m.cap);const k=ci>=0&&(caps[ci].chiave||[])[0];
+  const host=k&&out.find(s=>s.id===k.scena);if(!host||!(host.scelte||[]).length)continue;
+  const dest=vaiDi(host.scelte[0],host.scelte[0].ok);
+  /* solo se tutte le uscite portano allo stesso posto: la missione si infila lì in mezzo */
+  if(!host.scelte.every(o=>[o.ok,o.ko].every(e=>!e||vaiDi(o,e)===dest)))continue;
+  const l=NV.comuni(capitoli[ci].strato),ids=l.slice(0,2).map(n=>n.id),premio={lumite:m.lumite,xp:m.xp};
+  const voce=m.id+'_voce',luogo=m.id+'_luogo',base={tipo:'capitolo',cap:m.cap,strato:host.strato,req:null,varianti:[],dialogo:[],ambiente:[],regia:[]};
+  const L=m.luogo,F=L.furtivo;
+  out.push({...base,id:voce,titolo:m.voce.titolo,vis:m.voce.vis,testo:m.voce.testo,missione:m.id,scelte:[
+   {t:m.voce.si,vai:luogo,prova:null,ok:{testo:'Vi incamminate.',vai:luogo}},
+   {t:m.voce.no,vai:dest,prova:null,ok:{testo:'Riprendete la strada.',vai:dest}}]});
+  out.push({...base,id:luogo,titolo:L.titolo,vis:L.vis,testo:L.testo,missione:m.id,scelte:[
+   {t:F.t,vai:dest,prova:{stat:F.stat,cd:F.cd},ok:{testo:F.ok,...premio,vai:dest},ko:{testo:F.ko,...premio,...(F.eco?{eco:F.eco}:{}),scontro:ids.slice(),vai:dest}},
+   {t:L.forza.t,vai:dest,prova:null,ok:{testo:L.forza.testo,...premio,scontro:ids.slice(),vai:dest}},
+   {t:L.lascia.t,vai:dest,prova:null,ok:{testo:L.lascia.testo,vai:dest}}]});
+  const rimanda=(o,e)=>e&&typeof e==='object'?{...e,vai:voce}:e;
+  out=out.map(s=>s.id!==host.id?s:{...s,scelte:s.scelte.map(o=>({...o,vai:voce,ok:rimanda(o,o.ok),ko:rimanda(o,o.ko)}))});
+ }
+ return out;
+}
 /* Converte il corpus del vault v2 nel formato delle storie giocabili (capitoli + scene). */
-function adatta(V,NV){
+function adatta(V,NV,RITMO){
+ if(RITMO===undefined)RITMO=node?require('./ritmo_v2.js'):root.SQ_RITMO_V2;
  const numStrato=s=>{const n=parseInt(String(s||''),10);return Number.isFinite(n)?Math.max(0,Math.min(11,n-1)):0};
  const capitoli=(V.capitoli||[]).map(c=>({id:c.id,atto:c.atto,strato:numStrato(c.strato),titolo:c.titolo,sinossi:c.sinossi||'',
   apertura:c.apertura,stanze:5,chiave:(c.chiave||[]).map(k=>({dopo:k.dopo,scena:k.scena})),
@@ -31,6 +67,7 @@ function adatta(V,NV){
  scene=scene.map(sc=>{const ids=conScontro[sc.id];if(!ids)return sc;
   const fx=e=>e&&typeof e==='object'?{...e,scontro:ids.slice()}:e;
   return{...sc,scelte:(sc.scelte||[]).map(o=>({...o,ok:fx(o.ok),ko:fx(o.ko)}))}});
+ scene=conRitmo(V,capitoli,scene,NV,RITMO);
  /* Il sangue dei Selvani cancella gli Stigmi, a un prezzo (canone C11). */
  const pulisci=e=>e&&typeof e==='object'&&TOGLIE_STIGMA.includes(e.segno)?{...e,togliStigma:true}:e;
  scene=scene.map(sc=>({...sc,scelte:(sc.scelte||[]).map(o=>({...o,ok:pulisci(o.ok),ko:pulisci(o.ko)}))}));

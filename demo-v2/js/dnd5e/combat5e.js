@@ -81,8 +81,9 @@
   }
 
   function colpisci(s, att, bers, attacco, eventi, rng, tipoEv) {
-    const r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
+    let r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
     if (r.errore) return r;
+    if (reazioneScudo(s, bers, r, eventi)) r = { ...r, colpito: false, danni: 0, ca: r.ca + 5 };
     // l'Aiuto vale per un solo attacco di un alleato
     const aiuti = CO.trova(bers, 'aiuto').filter((x) => x.fonte !== att.id && x.dati && x.dati.lato === att.lato);
     if (aiuti.length) CO.togli(bers, 'aiuto', aiuti[0].fonte);
@@ -107,6 +108,37 @@
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}.` });
     dopoDanno(s, bers, d, eventi, rng);
     return r;
+  }
+
+  // Scudo (reazione): parte da solo se +5 alla Classe Armatura trasforma il colpo in un mancato
+  function reazioneScudo(s, bers, r, eventi) {
+    if (!r.colpito || r.crit || bers.lato !== 'pg' || !bers.reazione || CO.incapacitato(bers)) return false;
+    if (!(bers.incantesimi || []).includes('scudo') || r.tot >= r.ca + 5) return false;
+    const liv = MG.slotLibero(bers, 1);
+    if (liv === null) return false;
+    bers.slot[liv] -= 1;
+    bers.reazione = false;
+    CO.aggiungi(bers, 'scudo_magico', { fonte: bers.id, scade: { quando: 'inizio', di: bers.id } });
+    emetti(s, eventi, { tipo: 'reazione', id: bers.id, testo: `${bers.nome} alza uno Scudo di forza: il colpo scivola via.` });
+    return true;
+  }
+
+  // Controincantesimo (reazione) contro l'attacco speciale di un boss: prova con la caratteristica magica contro 16
+  const CD_CONTROINCANTESIMO = 16;
+  function controincanta(s, boss, eventi, rng) {
+    const mago = lista(s).find((x) => x.lato !== boss.lato && x.lato === 'pg' && x.stato === 'attivo' && x.reazione && !CO.incapacitato(x)
+      && (x.incantesimi || []).includes('controincantesimo') && MG.slotLibero(x, 3) !== null && G.distanza(x, boss) <= 12);
+    if (!mago) return false;
+    const liv = MG.slotLibero(mago, 3);
+    mago.slot[liv] -= 1;
+    mago.reazione = false;
+    const mod = R5.mod((mago.stats && mago.stats[MG.statInc(mago)]) || 10);
+    const tiro = Math.floor(rng() * 20) + 1;
+    const ok = tiro + mod >= CD_CONTROINCANTESIMO;
+    emetti(s, eventi, { tipo: 'reazione', id: mago.id, ok,
+      testo: ok ? `${mago.nome} usa Controincantesimo e spezza ${boss.ricarica.nome}!`
+        : `${mago.nome} prova un Controincantesimo (${tiro + mod} contro ${CD_CONTROINCANTESIMO}), ma non basta.` });
+    return ok;
   }
 
   // Dopo un danno: morte, caduta, concentrazione, prese
@@ -260,7 +292,8 @@
     if (daAzione && !s.turno.azione) return 'nessuna_azione';
     if (daAzione) {
       s.turno.azione = false;
-      s.turno.attacchiRimasti = CR.attacchiPerAzione(c) - 1;
+      s.turno.attacchiRimasti = CR.attacchiPerAzione(c) - 1 + (s.turno.attaccoVeloce ? 1 : 0);
+      s.turno.attaccoVeloce = false;
     } else {
       s.turno.attacchiRimasti -= 1;
     }
@@ -385,6 +418,8 @@
     c.preparato = null;
     CO.scadenze(lista(s), 'inizio', c.id);
     s.turno = nuovoTurno(c);
+    // Velocità: movimento doppio e un attacco in più con l'azione
+    if (CO.ha(c, 'velocizzato')) s.turno = { ...s.turno, movimento: s.turno.movimento * 2, attaccoVeloce: true };
     emetti(s, eventi, { tipo: 'turno', id: c.id, round: s.round });
     inizioTurnoBoss(s, c, eventi, rng);
     cercaNascosti(s, c, eventi);
@@ -442,6 +477,10 @@
     rc.pronta = false;
     const danno = R5.tiraDadi(rc.danno, { rng }).tot;
     emetti(s, eventi, { tipo: 'ricarica_usata', id: c.id, testo: `${c.nome} scatena ${rc.nome}!` });
+    if (controincanta(s, c, eventi, rng)) {
+      controllaFine(s, eventi);
+      return ok(eventi);
+    }
     for (const t of bersagli) {
       const ts = CO.tiroSalvezza(t, rc.stat, rc.cd, { rng });
       const q = ts.ok ? Math.floor(danno / 2) : danno;
@@ -450,6 +489,32 @@
     }
     controllaFine(s, eventi);
     return ok(eventi);
+  }
+
+  // tana del boss: all'inizio di ogni giro un effetto su tutti i nemici del boss, a turno (mai lo stesso due volte di fila).
+  // Tiro salvezza: chi fallisce subisce danno pieno o la condizione fino alla fine del suo turno; chi riesce, metà danno e niente condizione.
+  function azioneTana(s, eventi, rng) {
+    for (const b of lista(s)) {
+      if (s.finito) return;
+      if (b.lato === 'pg' || b.stato !== 'attivo' || !Array.isArray(b.tana) || !b.tana.length || CO.incapacitato(b)) continue;
+      const i = (Number.isInteger(b.tanaUltima) ? b.tanaUltima + 1 : 0) % b.tana.length;
+      b.tanaUltima = i;
+      const t = b.tana[i];
+      emetti(s, eventi, { tipo: 'tana', id: b.id, effetto: t.nome, testo: `${t.nome}. ${t.testo || ''}`.trim() });
+      const danno = t.tipo === 'danno' && t.danno ? R5.tiraDadi(t.danno, { rng }).tot : 0;
+      for (const x of nemiciDi(s, b)) {
+        const ts = CO.tiroSalvezza(x, t.stat, t.cd, { rng });
+        if (t.tipo === 'danno') {
+          const q = ts.ok ? Math.floor(danno / 2) : danno;
+          infliggi(s, b, x, q, t.tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${t.cd}): ${q} danni`);
+          if (s.finito) return;
+        } else if (!ts.ok && t.condizione) {
+          CO.aggiungi(x, t.condizione, { fonte: b.id, scade: { quando: 'fine', di: x.id } });
+          emetti(s, eventi, { tipo: 'condizione', id: x.id, condizione: t.condizione, testo: `${x.nome} non resiste (${ts.tot} contro ${t.cd}): ${t.condizione.replace(/_/g, ' ')}.` });
+        }
+      }
+      controllaFine(s, eventi);
+    }
   }
 
   function passa(s, eventi, rng) {
@@ -468,6 +533,15 @@
       if (s.idx >= s.ordine.length) {
         s.idx = 0;
         s.round += 1;
+        // obiettivo «resisti»: finito l'ultimo giro richiesto, i nemici si ritirano
+        if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && lista(s).some((x) => x.lato === 'pg' && x.stato === 'attivo')) {
+          s.finito = true;
+          s.esito = 'vittoria';
+          emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', testo: 'Avete resistito: i nemici si ritirano nel buio.' });
+          return;
+        }
+        azioneTana(s, eventi, rng);
+        if (s.finito) return;
       }
       const c = attivo(s);
       // gli effetti legati al turno di chi viene saltato scadono comunque

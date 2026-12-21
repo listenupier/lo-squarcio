@@ -1,0 +1,54 @@
+/* Il Baratro v2 — ritmo della campagna: quanti scontri per capitolo e le missioni facoltative.
+   Unico punto da cambiare per il ritmo: SCONTRI_PER_CAPITOLO (1 = solo lo scontro principale, 2 = anche quello breve).
+   Lo scontro breve cade sulle uscite della prima scena chiave del capitolo; il principale resta sulla seconda.
+   Le missioni (una per atto) si aprono dopo la prima scena chiave del capitolo indicato e tornano dove la storia continuava.
+   Va caricato prima di campagna_v2.js. */
+(function(root){
+const node=typeof module!=='undefined';
+const SCONTRI_PER_CAPITOLO=2;
+/* capitoli senza scontro breve: il finale resta com'è */
+const SENZA_BREVE=['c24'];
+/* lo scontro breve cambia obiettivo o terreno, a capitoli alterni; un nemico in meno del principale */
+const VARIANTI_BREVI=[
+ {tipo:'resisti',giri:3,nemiciInMeno:1,testo:'Resistete fino alla fine del terzo giro: poi si ritirano.'},
+ {tipo:'stretto',nemiciInMeno:1,cols:8,rows:5,testo:'Il passaggio è stretto: poco spazio per girare attorno.'}
+];
+/* Missioni facoltative, una per atto: si aprono dopo la prima scena chiave del capitolo «cap». */
+const MISSIONI=[
+ {id:'m1',atto:'I',cap:'c04',lumite:45,xp:30,
+  voce:{titolo:'Una voce al porto',vis:'lanterna',
+   testo:"Prima che ripartiate, un ragazzo della dogana vi ferma sotto il portico. La vecchia dogana del molo basso è finita sott'acqua con le casse dentro, dice: casse di lumite con il sigillo ancora intatto. Nessuno ci va più. Di notte, tra le travi, si vedono muovere dei marchi roventi.",
+   si:'Andate alla dogana allagata (missione facoltativa)',no:'Non è affar vostro: proseguite'},
+  luogo:{titolo:'La dogana allagata',vis:'lanterna',
+   testo:"L'acqua arriva alle ginocchia. Le casse sono impilate su un soppalco, i sigilli di cera ancora rossi. Sulle travi qualcosa si muove e lascia segni bruciati nel legno bagnato.",
+   furtivo:{t:'Salite in silenzio e calate le casse',stat:'AGI',cd:13,
+    ok:"Tre casse scendono senza un rumore. Dentro c'è lumite in barre, avvolto nella tela cerata.",
+    ko:"Una trave cede sotto il peso. I segni roventi si voltano tutti verso di voi."},
+   forza:{t:'Prendetevele con la forza',testo:"Scendete dal soppalco con le armi in mano. Quelli sulle travi scendono a loro volta."},
+   lascia:{t:'Lasciate perdere',testo:"Le casse restano dove sono. L'acqua continua a salire."}}},
+ {id:'m2',atto:'II',cap:'c12',lumite:60,xp:40,
+  voce:{titolo:'Le reti tagliate',vis:'mano',
+   testo:"Sulla passerella un pescatore ripara una rete tagliata e non vi guarda in faccia. Ogni notte, dice, qualcosa sotto le case rompe le reti e si porta via quello che c'è dentro. A chi lo ferma darà il pescato di una settimana, in lumite.",
+   si:'Scendete sotto le palafitte (missione facoltativa)',no:'Lasciate le reti a chi le ha tessute'},
+  luogo:{titolo:'Sotto le palafitte',vis:'pozzo',
+   testo:"Tra i pali l'acqua è nera e ferma. Una rete pende a metà, gonfia di qualcosa che si muove ancora.",
+   furtivo:{t:'Tagliate la rete e guardate cosa c\'è dentro',stat:'MEN',cd:14,
+    ok:"Dentro ci sono solo pesci, morti da giorni, con gli occhi aperti verso l'alto. Il pescatore vi paga senza fare domande.",
+    ko:"Dentro c'è un viso. Poi non c'è più. Qualcosa sale dall'acqua.",eco:1},
+   forza:{t:'Aspettate che esca, armi pronte',testo:"L'acqua si gonfia attorno ai pali. Escono in più di uno."},
+   lascia:{t:'Tornate sulla passerella',testo:"Il pescatore riprende a cucire la rete. Non vi chiede niente."}}},
+ {id:'m3',atto:'III',cap:'c19',lumite:80,xp:60,
+  voce:{titolo:'La casa murata',vis:'porta',
+   testo:"In una via di Aumeril tutte le porte sono murate dall'interno. Su una c'è un segno di gesso fresco: qualcuno ci è entrato dopo l'abbandono. Dietro quel muro, dicono i segni, c'è una scorta di lumite che nessuno ha mai bruciato.",
+   si:'Abbattete il muro (missione facoltativa)',no:'Lasciate la via com\'è'},
+  luogo:{titolo:'Le sedie di pietra',vis:'ossa',
+   testo:"Il muro cede al secondo colpo. Dentro, file di sedie di pietra guardano la parete, e su ognuna c'è una lampada spenta piena di lumite. Nell'angolo buio qualcosa si alza.",
+   furtivo:{t:'Prendete le lampade senza farvi notare',stat:'AGI',cd:15,
+    ok:"Le lampade passano di mano in mano senza un tintinnio. Quello nell'angolo non si volta.",
+    ko:"Una lampada urta la pietra. Nell'angolo, qualcosa si volta."},
+   forza:{t:'Affrontate quello che si alza',testo:"Si alza piano, come chi ha aspettato a lungo."},
+   lascia:{t:'Richiudete il muro',testo:"Ogni lumite bruciato qui allarga il Cancello. Forse è meglio che resti al buio."}}}
+];
+const RITMO={SCONTRI_PER_CAPITOLO,SENZA_BREVE,VARIANTI_BREVI,MISSIONI};
+if(node)module.exports=RITMO;else root.SQ_RITMO_V2=RITMO;
+})(this);

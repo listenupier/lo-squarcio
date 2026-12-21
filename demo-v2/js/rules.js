@@ -237,10 +237,10 @@ function pescaMostri(S,tipo){
  const n=clamp(1+Math.floor((party-1)/3)+(SQ.rng()<0.25?1:0),1,3);
  return Array.from({length:n},()=>[pick(pool)]);
 }
-function iniziaCombattimento(S,lista,origine){
+function iniziaCombattimento(S,lista,origine,variante){
  const att5=attivi(S);
  if(L5()&&L5().puoUsare(S,att5)){
-  const st=L5().avvia(S,lista,origine,{attivi:att5,seed:Math.floor(SQ.rng()*1e9)});
+  const st=L5().avvia(S,lista,origine,{attivi:att5,seed:Math.floor(SQ.rng()*1e9),variante});
   S.fase='combattimento';
   const nomi=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg').map(c=>c.nome);
   log(S,`Combattimento tattico! ${nomi.join(', ')}.`,'mst','');

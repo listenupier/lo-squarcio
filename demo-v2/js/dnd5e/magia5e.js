@@ -49,13 +49,20 @@
     if (['attacco', 'automatico', 'ts'].includes(sp.tipo)) return true;
     if (sp.tipo === 'cura') return sp.id !== 'rinascita';
     if (sp.tipo === 'buff') return Boolean(sp.pfTemp || sp.condizione);
+    if (sp.tipo === 'debuff') return Boolean(sp.dannoExtra);
+    if (sp.tipo === 'utilita') return Boolean(UTILITA[sp.id]);
     return false;
   }
+
+  // Utilità che hanno senso in scontro: chi tocca e cosa fa (le altre servono fuori, nel racconto)
+  const UTILITA = { passo_velato: 'cella', porta_dimensionale: 'cella', dissolvi_magie: 'alleato' };
 
   function bersaglioDi(sp) {
     if (sp.tipo === 'ts') return sp.area && ['cono', 'cubo', 'aura'].includes(sp.area) ? (sp.area === 'aura' ? 'nessuno' : 'cella') : sp.area ? 'cella' : 'nemico';
     if (sp.tipo === 'cura' && sp.tutti) return 'nessuno';
-    if (sp.tipo === 'buff' && sp.gittata === 0) return 'nessuno';
+    if (sp.tipo === 'buff' && (sp.gittata === 0 || sp.bersagli)) return 'nessuno';
+    if (sp.tipo === 'debuff') return 'nemico';
+    if (sp.tipo === 'utilita') return UTILITA[sp.id] || 'nessuno';
     return MODO_BERSAGLIO[sp.tipo] || 'nessuno';
   }
 
@@ -183,6 +190,11 @@
       if (!Number.isFinite(cella.x) || !Number.isFinite(cella.y)) return ko('bersaglio_non_valido');
       const gc = ['cono', 'cubo'].includes(sp.area) ? 99 : sp.gittata;
       if (G.distanza(c, cella) > gc) return ko('fuori_gittata');
+      if (sp.tipo === 'utilita') {
+        // teletrasporto: solo su una casella libera e non occupata
+        const occupata = tutte.some((o) => o !== c && o.stato !== 'morto' && o.x === cella.x && o.y === cella.y);
+        if (!G.libera(s.mappa, cella.x, cella.y) || occupata) return ko('casella_occupata');
+      }
     }
 
     // si paga solo dopo i controlli
@@ -253,6 +265,30 @@
           emetti(s, eventi, { tipo: 'rinsavisce', id: t.id, testo: `${t.nome} torna lucido.` });
         }
       }
+    } else if (sp.tipo === 'buff' && sp.bersagli) {
+      // Benedizione: gli alleati più vicini entro la gittata, te compreso
+      const vicini = tutte.filter((o) => o.lato === c.lato && o.stato === 'attivo' && G.distanza(o, c) <= sp.gittata)
+        .sort((p, q) => G.distanza(p, c) - G.distanza(q, c) || (p.id < q.id ? -1 : 1)).slice(0, sp.bersagli);
+      for (const t of vicini) {
+        CO.aggiungi(t, sp.condizione, { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione) } });
+        emetti(s, eventi, { tipo: 'buff', id: t.id, testo: `${t.nome} è ${sp.condizione.replace(/_/g, ' ')}.` });
+      }
+    } else if (sp.tipo === 'debuff') {
+      CO.aggiungi(principale, 'segnato', { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione), dannoExtra: [...sp.dannoExtra, 0].slice(0, 3) } });
+      emetti(s, eventi, { tipo: 'condizione', id: principale.id, testo: `${principale.nome} è segnato: ogni colpo di ${c.nome} gli farà più male.` });
+    } else if (sp.tipo === 'utilita' && mod === 'cella') {
+      c.x = cella.x;
+      c.y = cella.y;
+      emetti(s, eventi, { tipo: 'teletrasporto', id: c.id, x: c.x, y: c.y, testo: `${c.nome} svanisce e ricompare poco lontano.` });
+    } else if (sp.id === 'dissolvi_magie') {
+      // toglie le condizioni messe da creature dell'altro lato (magie, urla, fango della tana)
+      const prima = (principale.condizioni || []).length;
+      principale.condizioni = (principale.condizioni || []).filter((x) => {
+        const f = x && x.fonte && s.creature[x.fonte];
+        return !(f && f.lato !== principale.lato);
+      });
+      const tolte = prima - principale.condizioni.length;
+      emetti(s, eventi, { tipo: 'buff', id: principale.id, testo: tolte ? `Gli effetti nemici su ${principale.nome} si dissolvono.` : `Su ${principale.nome} non c'era niente da dissolvere.` });
     } else if (sp.tipo === 'buff') {
       const t = principale || c;
       if (sp.pfTemp) {

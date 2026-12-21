@@ -321,6 +321,15 @@ const CONDIZIONI={
  privo_di_sensi:{id:'privo_di_sensi',nome:'Privo di sensi',desc:'Incapacitato e Prono, lascia cadere ciò che tiene, fallisce sempre i tiri di Forza e Destrezza per resistere; ogni colpo da vicino (entro 1,5 m) è un critico.'}
 };
 
+// effetti degli incantesimi in scontro (non sono condizioni del manuale)
+const EFFETTI_MAGICI={
+ benedetto:{id:'benedetto',nome:'Benedetto',desc:'Aggiunge 1 dado da 4 ai tiri per colpire e ai tiri per resistere.'},
+ guidato:{id:'guidato',nome:'Guidato',desc:'Aggiunge 1 dado da 4 alla prossima prova di abilità.'},
+ velocizzato:{id:'velocizzato',nome:'Velocizzato',desc:'Movimento doppio, +2 alla Classe Armatura, Vantaggio ai tiri di Destrezza per resistere, un attacco in più.'},
+ segnato:{id:'segnato',nome:'Segnato',desc:'Chi lo ha segnato gli fa 1 dado da 6 di danni in più a ogni colpo.'},
+ scudo_magico:{id:'scudo_magico',nome:'Scudo',desc:'+5 alla Classe Armatura fino al suo prossimo turno.'},
+};
+
 const ARMI={
  pugnale:{id:'pugnale',nome:'Pugnale',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'perforante',stat:'DES',proprieta:['accurata','leggera','lancio'],gittata:[4,12]},
  bastone:{id:'bastone',nome:'Bastone ferrato',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'contundente',stat:'FOR',proprieta:['versatile']},
@@ -363,13 +372,13 @@ const INCANTESIMI={
  raggio_gelo:{id:'raggio_gelo',nome:'Raggio di Gelo',livello:0,scuola:'Invocazione',tempo:'azione',gittata:12,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[1,8],dannoTipo:'freddo',scalaCantrip:true,desc:'1 dado da 8 di danni da freddo e il bersaglio si muove 3 m in meno.'},
  beffa_crudele:{id:'beffa_crudele',nome:'Beffa Crudele',livello:0,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:false,classi:['bardo'],tipo:'ts',ts:'SAG',danno:[1,6],dannoTipo:'psichico',scalaCantrip:true,desc:'Il bersaglio resiste con la Saggezza o subisce 1 dado da 6 di danni psichici e Svantaggio al suo prossimo attacco.'},
  tocco_gelido:{id:'tocco_gelido',nome:'Tocco Gelido',livello:0,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'attacco',danno:[1,10],dannoTipo:'necrotico',scalaCantrip:true,desc:'1 dado da 10 di danni necrotici; il bersaglio non può essere curato fino al tuo prossimo turno.'},
- guida:{id:'guida',nome:'Guida',livello:0,scuola:'Divinazione',tempo:'azione',gittata:1,concentrazione:true,classi:['chierico','druido'],tipo:'buff',desc:'Un alleato aggiunge 1 dado da 4 a una prova di abilità.'},
+ guida:{id:'guida',nome:'Guida',livello:0,scuola:'Divinazione',tempo:'azione',gittata:1,concentrazione:true,classi:['chierico','druido'],tipo:'buff',condizione:'guidato',desc:'Un alleato aggiunge 1 dado da 4 a una prova di abilità.'},
  stabilizzare:{id:'stabilizzare',nome:'Stabilizzare',livello:0,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','druido'],tipo:'cura',desc:'Stabilizza una creatura a 0 di Vita, senza tiri.'},
 
  // Livello 1
  cura_ferite:{id:'cura_ferite',nome:'Cura Ferite',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','paladino','ranger','bardo','druido'],tipo:'cura',cura:[2,8],aggMod:true,desc:'Un alleato accanto a te recupera 2 dadi da 8 + il tuo bonus da incantatore in Vita.'},
  parola_guaritrice:{id:'parola_guaritrice',nome:'Parola Guaritrice',livello:1,scuola:'Abiurazione',tempo:'bonus',gittata:12,concentrazione:false,classi:['chierico','bardo','druido'],tipo:'cura',cura:[2,4],aggMod:true,desc:'Azione Bonus: un alleato a distanza recupera 2 dadi da 4 + il tuo bonus da incantatore in Vita.'},
- benedizione:{id:'benedizione',nome:'Benedizione',livello:1,scuola:'Ammaliamento',tempo:'azione',gittata:6,concentrazione:true,classi:['chierico','paladino'],tipo:'buff',desc:'Fino a 3 alleati aggiungono 1 dado da 4 ai tiri per colpire e ai tiri per resistere.'},
+ benedizione:{id:'benedizione',nome:'Benedizione',livello:1,scuola:'Ammaliamento',tempo:'azione',gittata:6,concentrazione:true,classi:['chierico','paladino'],tipo:'buff',condizione:'benedetto',bersagli:3,desc:'Fino a 3 alleati aggiungono 1 dado da 4 ai tiri per colpire e ai tiri per resistere.'},
  scudo:{id:'scudo',nome:'Scudo',livello:1,scuola:'Abiurazione',tempo:'reazione',gittata:0,concentrazione:false,classi:['mago','stregone'],tipo:'reazione',bonusCa:5,desc:'Reazione: +5 alla tua Classe Armatura fino al tuo prossimo turno.'},
  dardo_incantato:{id:'dardo_incantato',nome:'Dardo Incantato',livello:1,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'automatico',danno:[3,4],bonus:3,dannoTipo:'forza',desc:'3 dardi che colpiscono sempre (1 dado da 4 + 1 ciascuno).'},
  sonno:{id:'sonno',nome:'Sonno',livello:1,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:true,classi:['mago','stregone','bardo'],tipo:'ts',ts:'SAG',condizione:'privo_di_sensi',desc:'Addormenta le creature in un’area (chi resiste con la Saggezza resta sveglio).'},
@@ -396,7 +405,7 @@ const INCANTESIMI={
  rinascita:{id:'rinascita',nome:'Rinascita',livello:3,scuola:'Necromanzia',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','paladino','druido','ranger'],tipo:'cura',desc:'Riporta in vita, con 1 di Vita, un alleato morto da meno di 1 minuto.'},
  spiriti_guardiani:{id:'spiriti_guardiani',nome:'Spiriti Guardiani',livello:3,scuola:'Evocazione',tempo:'azione',gittata:3,concentrazione:true,classi:['chierico'],tipo:'ts',ts:'SAG',danno:[3,8],dannoTipo:'radioso',area:'aura',desc:'Aura entro 3 m: 3 dadi da 8 di danni radiosi o necrotici e velocità dimezzata.'},
  dissolvi_magie:{id:'dissolvi_magie',nome:'Dissolvi Magie',livello:3,scuola:'Abiurazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone','warlock','chierico','paladino','bardo','druido'],tipo:'utilita',desc:'Termina effetti magici e maledizioni sul bersaglio.'},
- velocita:{id:'velocita',nome:'Velocità',livello:3,scuola:'Trasmutazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone'],tipo:'buff',desc:'Velocità raddoppiata, +2 alla Classe Armatura, Vantaggio ai tiri di Destrezza per resistere e 1 azione in più.'},
+ velocita:{id:'velocita',nome:'Velocità',livello:3,scuola:'Trasmutazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone'],tipo:'buff',condizione:'velocizzato',desc:'Velocità raddoppiata, +2 alla Classe Armatura, Vantaggio ai tiri di Destrezza per resistere e 1 azione in più.'},
 
  // Livelli 4-6
  porta_dimensionale:{id:'porta_dimensionale',nome:'Porta Dimensionale',livello:4,scuola:'Evocazione',tempo:'azione',gittata:100,concentrazione:false,classi:['mago','stregone','warlock','bardo'],tipo:'utilita',desc:'Teletrasporta te e un alleato adiacente in un punto noto o visibile.'},
@@ -504,7 +513,7 @@ const STRATI_LUCE=[
 const XP_LIVELLI=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 
 const SQ_DND5E={
- RAZZE,CLASSI,ABILITA,CONDIZIONI,ARMI,ARMATURE,INCANTESIMI,
+ RAZZE,CLASSI,ABILITA,CONDIZIONI,EFFETTI_MAGICI,ARMI,ARMATURE,INCANTESIMI,
  ARCHETIPI,BACKGROUND,ECO_FOLLIA_BREVE,ECO_FOLLIA_LUNGA,SEMI_PAURA,STRATI_LUCE,XP_LIVELLI
 };
 
