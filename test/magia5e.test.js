@@ -35,7 +35,7 @@ const vicini = (a, b) => { b.x = a.x + 1; b.y = a.y; };
 test('slot per classe e livello (numeri 5e)', () => {
   assert.deepEqual(MG.slotsMassimi('mago', 1), { 1: 2 });
   assert.deepEqual(MG.slotsMassimi('mago', 5), { 1: 4, 2: 3, 3: 2 });
-  assert.deepEqual(MG.slotsMassimi('paladino', 1), {});
+  assert.deepEqual(MG.slotsMassimi('paladino', 1), { 1: 2 });
   assert.deepEqual(MG.slotsMassimi('paladino', 5), { 1: 4, 2: 2 });
   assert.deepEqual(MG.slotsMassimi('warlock', 5), { 3: 2 });
   assert.deepEqual(MG.slotsMassimi('guerriero', 9), {});

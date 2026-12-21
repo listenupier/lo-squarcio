@@ -27,7 +27,7 @@
     const l = Math.max(1, Math.min(20, Math.floor(livello) || 1));
     const tipo = D5.CLASSI[classe] && D5.CLASSI[classe].incantatore;
     if (tipo === 'pieno') return aOggetto(PIENO[l - 1]);
-    if (tipo === 'mezzo') return l < 2 ? {} : aOggetto(PIENO[Math.ceil(l / 2) - 1]);
+    if (tipo === 'mezzo') return aOggetto(PIENO[Math.ceil(l / 2) - 1]); // SRD 5.2: paladino e ranger lanciano già al 1°
     if (tipo === 'patto') return { [lvlSlotPatto(l)]: nSlotPatto(l) };
     return {};
   }
