@@ -23,7 +23,17 @@ v=time.strftime('%Y%m%d%H%M')
 # stesso numero di versione su tutti i css e js: chi ha già aperto la demo non mescola file vecchi e nuovi
 s=re.sub(r'((?:href|src)="(?:css|js|lib)/[^"?]+)(?:\?v=[^"]*)?"',lambda m:m.group(1)+'?v='+v+'"',s)
 i=s.index('<script')
-s=s[:i]+"<script>window.SQ_ANTEPRIMA={campagna:'v2'};</script>\n"+s[i:]
+# copie ridotte dei ritratti: la home ne mostra cinque, a grandezza piena sarebbero 1,5 MB
+import os,glob
+mini=0
+try:
+    from PIL import Image
+    art=os.path.join(os.path.dirname(p),'art');os.makedirs(art+'/mini',exist_ok=True)
+    for f in glob.glob(art+'/pg_*.webp')+glob.glob(art+'/em_*.webp'):
+        im=Image.open(f);im.thumbnail((360,360));im.save(art+'/mini/'+os.path.basename(f),quality=78)
+    mini=1
+except ImportError:print('PIL assente: ritratti a grandezza piena')
+s=s[:i]+"<script>window.SQ_ANTEPRIMA={campagna:'v2'"+(",mini:1" if mini else "")+"};</script>\n"+s[i:]
 open(p,'w',encoding='utf8').write(s)
 PY
 echo "demo pronta in $OUT ($(find "$OUT" -type f | wc -l) file, $(du -sh "$OUT" | cut -f1))"

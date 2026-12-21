@@ -39,8 +39,10 @@ const IMG={
  /* Restituisce un <img> con fallback immediato all'SVG se il file non esiste o non carica. */
  wrap(name,fallbackHtml,cls='',alt=''){
   if(!name)return fallbackHtml;
-  const src=IMG.url(name);
-  return `<span class="art-slot ${esc(cls)}"><img class="art-img" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">${fallbackHtml}</span>`;
+  /* ritratti piccoli: la demo pubblicata ha una copia ridotta in art/mini (scripts/demo-pages.sh) */
+  const mini=root.SQ_ANTEPRIMA&&root.SQ_ANTEPRIMA.mini&&/pg-slot|em-slot/.test(cls)&&IMG.ha(name);
+  const src=mini?IMG.base+'mini/'+name+'.webp':IMG.url(name);
+  return `<span class="art-slot ${esc(cls)}"><img class="art-img" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="${mini?`this.onerror=function(){this.remove()};this.src='${esc(IMG.url(name))}'`:'this.remove()'}">${fallbackHtml}</span>`;
  }
 };
 root.SQ_IMG=IMG;
