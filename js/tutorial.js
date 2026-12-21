@@ -31,9 +31,9 @@
     },
     {
       id: 'lumite_eco',
-      titolo: 'Passo 4 · Lumite ed Eco',
-      istruzione: 'Accendi la lumite per illuminare il buio e osserva il peso dell\'Eco.',
-      consiglio: 'Senza luce o Scurovisione negli strati profondi sei Accecato. L\'Eco sale: 3 Sussurri, 4 Sotto Stress, 7 Fratturato, 10 Smarrito.',
+      titolo: 'Passo 4 · Lumite e Sanità',
+      istruzione: 'Accendi la lumite per illuminare il buio e osserva quanto pesa il buio sulla Sanità.',
+      consiglio: 'Senza luce o Scurovisione negli strati profondi sei Accecato. La Sanità scende: sotto metà compare uno Stigma, sotto 20 una follia, a zero la mente si spezza.',
       azioneRichiesta: 'lumite_eco'
     }
   ];

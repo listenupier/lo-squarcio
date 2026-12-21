@@ -59,7 +59,8 @@ function applicaEffetti(S,e,p){
  const c=S.c,out=[];if(!e)return '';
  const tgt=e.tutti?membri(S):[p].filter(Boolean);
  tgt.forEach(x=>{if(e.hp){if(e.hp>0)_.cura(x,e.hp);else _.ferisci(S,x,-e.hp)}if(e.eco)_.eco(S,x,e.eco);if(e.lumite)_.lumite(x,e.lumite);if(e.xp)_.daiXp(S,x,e.xp)});
- if(e.hp)out.push((e.hp>0?'+':'')+e.hp+' vita');if(e.eco)out.push((e.eco>0?'+':'')+e.eco+' Eco');if(e.lumite)out.push((e.lumite>0?'+':'')+e.lumite+' lumite');if(e.xp)out.push('+'+e.xp+' XP');
+ if(e.hp)out.push((e.hp>0?'+':'')+e.hp+' vita');if(e.eco)out.push(SQ.testoMente(tgt[0]||membri(S)[0],e.eco));if(e.lumite)out.push((e.lumite>0?'+':'')+e.lumite+' lumite');if(e.xp)out.push('+'+e.xp+' XP');
+ if(e.togliStigma){const con=membri(S).filter(x=>(x.stigmi||[]).length);con.forEach(x=>{x.stigmi=[]});if(con.length)out.push('Stigma cancellato')}
  if(e.tutti&&out.length)out[out.length-1]+=' a tutti';
  if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1):OGGETTI[e.oggetto]?e.oggetto:null;if(it){p.zaino.push(it);out.push(OGGETTI[it].n)}}
  if(e.segno)c.segni[e.segno]=1;if(e.togliSegno)delete c.segni[e.togliSegno];
@@ -320,7 +321,9 @@ const R5=()=>node?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const D5=()=>node?require('./dnd5e/data5e.js'):root.SQ_DND5E;
 const MENTALI=['INT','SAG','CAR'];
 const statProva=(D,abilita,stat5e)=>abilita?D.ABILITA[abilita].stat:stat5e;
-const extra5e=(p,k)=>(MENTALI.includes(k)?SQ.eco(p.eco)[1]:0)+SQ.passiva(p,'eventi');
+/* Una follia indefinita pesa sulle prove mentali (−2): è la Sanità 5e, non l'Eco, a contare. */
+const MALUS_FOLLIA=-2;
+const extra5e=(p,k)=>(MENTALI.includes(k)&&(p.follieIndefinite||[]).length?MALUS_FOLLIA:0)+SQ.passiva(p,'eventi');
 function bonus5e(D,p,abilita,stat5e){
  const k=statProva(D,abilita,stat5e),mod=Math.floor(((p.stats[k]||10)-10)/2);
  const pb=abilita&&Array.isArray(p.competenze)&&p.competenze.includes(abilita)?2+Math.floor(((p.livello||1)-1)/4):0;

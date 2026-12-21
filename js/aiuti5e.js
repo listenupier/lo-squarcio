@@ -11,7 +11,7 @@
     { id: 'incantesimi', quando: (v) => v.tuoTurno && (v.azioni || []).some((a) => a.incantesimo),
       titolo: 'Incantesimi', testo: 'I pulsanti con un numero (es. «1°») consumano uno slot e tornano col riposo. I trucchetti senza numero sono gratis, sempre.' },
     { id: 'eco', quando: (v) => (v.pg || []).some((p) => Number.isFinite(p.san) && Number.isFinite(p.sanMax) && p.san < p.sanMax),
-      titolo: 'Eco', testo: 'Vedere certi mostri ti toglie Eco (la tua mente). Se scende troppo arrivano follie, e a zero la mente si spezza.' },
+      titolo: 'Sanità', testo: 'Vedere certi mostri ti toglie Sanità (la tua mente). Sotto metà compare uno Stigma, sotto 20 una follia, e a zero la mente si spezza.' },
     { id: 'fine_turno', quando: (v) => v.tuoTurno && v.risorse && !v.risorse.azione && !(v.risorse.attacchiRimasti > 0) && v.risorse.movimento === 0,
       titolo: 'Turno finito', testo: 'Hai usato tutto: premi «Fine turno» per passare al prossimo.' }
   ];
