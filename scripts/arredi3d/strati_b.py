@@ -110,7 +110,7 @@ def s8():
     M = Modello('catene_a_terra', 'minuto', 3, seme=6); catena(M, (-.35, -.1, .015), (.0, .12, .015), 0); catena(M, (.0, .12, .015), (.32, -.12, .015), 0); tornio(M, [(.05, -.015), (.07, 0), (.05, .015)], (.36, -.15, .02), n=8, col='ferro', tipo=FERRO); L.append(M)
     M = Modello('ossa', 'minuto', 2, seme=7); teschio(M, (.05, .1, -.01), .075, 1); osso(M, (-.25, -.05, .02), (.0, -.18, .02), .018); osso(M, (-.2, .1, .02), (-.05, .2, .02), .015); L.append(M)
     M = Modello('sassi', 'minuto', 2, seme=8); macerie(M, .32, 7, dim=(.04, .12)); L.append(M)
-    M = Modello('sangue', 'minuto', 2, seme=9); [cil(M, r, r, .006, (x, y, 0), n=11, col='sangue', tipo=STOFFA, jit=.012) for x, y, r in ((0, 0, .17), (.2, .08, .07), (.14, -.18, .05), (-.2, .13, .04))]; L.append(M)
+    M = Modello('sangue', 'minuto', 1, seme=9); [cil(M, r, r, .006, (x, y, 0), n=11, col=(.20, .055, .06), tipo=STOFFA, jit=.012) for x, y, r in ((0, 0, .17), (.2, .08, .07), (.14, -.18, .05), (-.2, .13, .04))]; L.append(M)
     M = Modello('ballatoi', 'fondo', 3, 3.2, 10, scala_uv=.55); conci(M, 3.4, 3.4, .4, (0, .4, 0), 0, .28, 'pietra', .15)
     for piano in (0, 1):
         z = piano * 1.65
@@ -131,7 +131,7 @@ def s8():
     M = Modello('macerie', 'bordo', 2, 1, 15); macerie(M, .65, 12, dim=(.12, .34)); catena(M, (-.5, -.4, .02), (.5, .3, .1), .02); L.append(M)
     M = Modello('braciere', 'luce', 1, seme=16); [trave(M, (.34 + .1 * math.cos(a), .34 + .1 * math.sin(a), 0), (.34 + .05 * math.cos(a), .34 + .05 * math.sin(a), .22), .02, 'ferro2') for a in (0, 2.1, 4.2)]; tornio(M, [(.06, .2), (.12, .27), (.13, .3), (.1, .28), (0, .25)], (.34, .34, 0), n=10, col='ferro2', tipo=FERRO); [roccia(M, (.09, .09, .07), (.34 + .05 * math.cos(a), .34 + .05 * math.sin(a), .29), 1, .3, col=(1, .42, .2), tipo=LUCE) for a in (0, 1.6, 3.1, 4.7)]; L.append(M)
     M = Modello('grata', 'pozza', 1, seme=17); sbarre(M, .8, .8, (0, .4, .03), 0, .13, .018); M.v = [Vector((v.x, v.z - .4, .04 + (v.y - .4))) for v in M.v]; L.append(M)
-    return dict(modelli=L, pavimento=lastre('pietra3', varia=.025, spezza=.3, extra=sparsi(4, lambda M, x, y: cil(M, .13, .13, .006, (x, y, 0), n=11, col='sangue2', tipo=STOFFA, jit=.02)), seme=31))
+    return dict(modelli=L, pavimento=lastre('pietra3', varia=.025, spezza=.3, extra=sparsi(2, lambda M, x, y: cil(M, .10, .10, .006, (x, y, 0), n=11, col='sangue2', tipo=STOFFA, jit=.02)), seme=31))
 
 
 # ================= 10. AUMERIL — archivio dei nomi: scaffali, cariatidi, scrittoi, pile di libri =================
@@ -183,7 +183,7 @@ from pezzi import _m
 
 
 def cumulo(M, w, h, pos=(0, 0, 0), teschi=8, ossa=14, s=.1):
-    roccia(M, (w, w * .9, h * 1.5), (pos[0], pos[1], pos[2] + h * .15), 3, .35, col='osso2', tipo=OSSO)
+    roccia(M, (w, w * .9, h * 1.5), (pos[0], pos[1], pos[2] + h * .15), 3, .45, col=(.30, .29, .27))
     def su(): a = M.r.uniform(0, 6.28); q = M.r.random() ** .6; return Vector((pos[0] + q * w * .47 * math.cos(a), pos[1] + q * w * .42 * math.sin(a), pos[2] + h * .86 * math.sqrt(max(0, 1 - q * q))))
     for _ in range(teschi): p = su(); teschio(M, p - Vector((0, 0, s * .5)), s * M.r.uniform(.85, 1.1), M.r.uniform(-1.2, 1.2), M.r.uniform(-.3, .3))
     for _ in range(ossa): p = su(); d = Vector((M.r.uniform(-1, 1), M.r.uniform(-1, 1), M.r.uniform(-.4, .5))).normalized() * s * 1.5; osso(M, p - d, p + d, s * .22)
@@ -222,8 +222,9 @@ def s10():
 
 # ================= 12. IL BARATRO — la gola: denti, carne pietrificata, vertebre, occhi, tentacoli =================
 def occhio(M, pos, r, rz=0, rx=0):
-    m = _m(pos, (rx, 0, rz)); roccia(M, (r * 2.7, r * 1.8, r * 2.3), m @ Vector((0, r * .5, 0)), 2, .25, (rx, 0, rz), 'carne', STOFFA); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r); M.agg(bm, m @ Matrix.Translation((0, -r * .25, 0)), 'osso', OSSO)
-    e = m.to_euler(); box(M, (r * .28, r * .1, r * 1.15), m @ Vector((0, -r * 1.2, 0)), e, 'nero', OSSO, 0, 0); tornio(M, [(r * .62, 0), (r * .5, r * .12), (0, r * .16)], m @ Vector((0, -r * 1.06, 0)), (Matrix.Rotation(rz, 3, 'Z') @ Euler((math.pi / 2 + rx, 0, 0)).to_matrix()).to_euler(), 12, (.8, .3, .14), LUCE)
+    m = _m(pos, (rx, 0, rz)); roccia(M, (r * 2.7, r * 1.8, r * 2.3), m @ Vector((0, r * .5, 0)), 2, .25, (rx, 0, rz), 'carne', STOFFA); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r); M.agg(bm, m @ Matrix.Translation((0, -r * .25, 0)), (.50, .46, .41), OSSO)
+    roccia(M, (r * 2.5, r * 1.7, r * 1.5), m @ Vector((0, -r * .45, r * .72)), 2, .15, (rx + .35, 0, rz), 'carne', STOFFA); roccia(M, (r * 2.4, r * 1.5, r * 1.1), m @ Vector((0, -r * .4, -r * .85)), 2, .15, (rx - .3, 0, rz), 'carne', STOFFA)
+    e = m.to_euler(); box(M, (r * .28, r * .1, r * 1.15), m @ Vector((0, -r * 1.2, 0)), e, 'nero', OSSO, 0, 0); tornio(M, [(r * .62, 0), (r * .5, r * .12), (0, r * .16)], m @ Vector((0, -r * 1.06, 0)), (Matrix.Rotation(rz, 3, 'Z') @ Euler((math.pi / 2 + rx, 0, 0)).to_matrix()).to_euler(), 12, (.50, .17, .11), LUCE)
 
 
 @strato(11, 'Il Baratro')
@@ -237,7 +238,7 @@ def s11():
     for i in range(6): x = -.82 + i * .33; z = .26 + .14 * math.sin(i); cil(M, .17, .17, .24, (x - .12, 0, z), (0, math.pi / 2, .1 * (i % 2)), 9, 'osso2', OSSO, .015); dente(M, (x, .02, z + .08), .62, .07, (.12, .22)); [dente(M, (x, sy * .1, z), .34, .06, (-sy * 1.25, 0)) for sy in (-1, 1)]
     macerie(M, .8, 6, (0, 0, 0), (.07, .16)); L.append(M)
     M = Modello('dentini', 'minuto', 3, seme=6); [dente(M, (M.r.uniform(-.25, .25), M.r.uniform(-.25, .25), .02), M.r.uniform(.09, .18), .035, (M.r.uniform(-.5, .5), M.r.uniform(-.5, .5))) for _ in range(5)]; L.append(M)
-    M = Modello('vene', 'minuto', 3, seme=7); [tubo(M, [(0, 0, .015), (.17 * math.cos(a), .17 * math.sin(a), .035), (.32 * math.cos(a + .5), .32 * math.sin(a + .5), .02), (.45 * math.cos(a + .3), .45 * math.sin(a + .3), -.005)], [.04, .032, .02, .004], 5, 'sangue', STOFFA, .1) for a in (0, 1.4, 2.7, 4.3)]; L.append(M)
+    M = Modello('vene', 'minuto', 1, seme=7); [tubo(M, [(0, 0, .015), (.17 * math.cos(a), .17 * math.sin(a), .035), (.32 * math.cos(a + .5), .32 * math.sin(a + .5), .02), (.45 * math.cos(a + .3), .45 * math.sin(a + .3), -.005)], [.032, .026, .016, .004], 5, 'sangue2', STOFFA, .1) for a in (0, 1.7, 3.9)]; L.append(M)
     M = Modello('sassi', 'minuto', 2, seme=8); macerie(M, .32, 7, dim=(.05, .13)); L.append(M)
     M = Modello('gola', 'fondo', 3, 3.2, 10, scala_uv=.55, emette=AMB); [roccia(M, (w, 1.1, h), (x, .4, z), 3, .5, col='carne', tipo=STOFFA) for x, z, w, h in ((-1.3, .9, 1.1, 3.0), (1.3, .9, 1.1, 3.0), (0, 2.7, 2.2, 1.2), (-.8, 2.2, 1.1, 1.4), (.8, 2.2, 1.1, 1.4))]; box(M, (2, .05, 2.4), (0, .55, 1.2), col='nero', jit=0)
     for i in range(7): x = -.9 + i * .3; dente(M, (x, -.05, 2.15 + .25 * math.cos((i - 3) * .5)), .75 if i % 2 else 1.05, .13, (math.pi, 0)); dente(M, (x, -.25, 0), .5 if i % 2 else .75, .13)
