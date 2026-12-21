@@ -70,6 +70,10 @@ function adatta(V,NV,RITMO){
  scene=conRitmo(V,capitoli,scene,NV,RITMO);
  const CONS=node?require('./conseguenze_v2.js'):root.SQ_CONSEGUENZE_V2;
  if(CONS)scene=CONS.conScelte(scene).map(sc=>{const img=sc.img||CONS.ART[sc.id]||(CONS.CITTA.includes(sc.id)?'sfondo_citta':'');return img?{...sc,img}:sc});
+ const BIVI=node?require('./bivi_v2.js'):root.SQ_BIVI_V2;
+ if(BIVI){const strati={};capitoli.forEach(c=>strati[c.id]=c.strato);scene=BIVI.conBivi(scene,strati)}
+ const PROVE=node?require('./prove_v2.js'):root.SQ_PROVE_V2;
+ if(PROVE)scene=PROVE.conAbilita(scene);
  /* Il sangue dei Selvani cancella gli Stigmi, a un prezzo (canone C11). */
  const pulisci=e=>e&&typeof e==='object'&&TOGLIE_STIGMA.includes(e.segno)?{...e,togliStigma:true}:e;
  scene=scene.map(sc=>({...sc,scelte:(sc.scelte||[]).map(o=>({...o,ok:pulisci(o.ok),ko:pulisci(o.ko)}))}));

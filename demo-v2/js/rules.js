@@ -554,7 +554,7 @@ SQ.applica=(S,a,ctx)=>{
    flash(S,{k:'dado',d:n,tot:n+b,esito:ok?'RIUSCITO':'FALLITO',ok,chi:capo.nome,az:m.n});
    if(ok){st.risolta=true;completaMissione(S,m,capo)}else{const dn=d(6);ferisci(S,capo,dn);eco(S,capo,1);log(S,`Prova della missione: d20 ${n}+${b}=${n+b} contro ${m.cd}. Fallita: −${dn} vita, +1 Eco. Potete riprovare.`,'fail',capo.nome);if(!attivi(S).length)sconfitta(S)}return}
   return 'Niente da scegliere'}
- case 's5e':{if(!S.combat5e)return 'Nessuno scontro tattico';const r=L5().applica(S,a,ctx);if(r)return r;if(L5().finito(S))fine5e(S);return}
+ case 's5e':{if(!S.combat5e)return 'Nessuno scontro tattico';const r=L5().applica(S,a,ctx);if(r)return r;if(L5().finito(S))chiudi5e(S);return}
  case 'mossa':{if(!S.combat)return 'Nessun combattimento';if(SQ.diTurno(S)!==a.pid)return 'Non è il tuo turno';if(!mio)return 'Non tuo';if(p.stato!=='ok')return 'Sei a terra';return mossa(S,a,p)}
  /* --- comandi del master --- */
  default:if(!M)return 'Solo il master';
@@ -609,7 +609,21 @@ function fine5e(S){
  if(vinto){S.combat={nemici:presi.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{...(st.scontro.merito||{})},origine:st.origine,xp5e:Math.round(st.xp5e*quotaXp),ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
  else sconfitta(S);
 }
-SQ.tick5e=(S,ora)=>{if(!S.combat5e)return 'nulla';const r=L5().tick(S,ora);if(L5().finito(S))fine5e(S);return r};
+/* L'ultimo colpo va visto: con SQ.attesaFine (ms, lo imposta l'interfaccia) lo scontro finito resta in campo un momento,
+   così ogni telefono riceve il tiro decisivo prima della schermata di vittoria. Senza interfaccia si chiude subito. */
+SQ.attesaFine=0;
+function chiudi5e(S,ora=Date.now()){
+ const st=S.combat5e;
+ if(!SQ.attesaFine)return fine5e(S);
+ if(!st.fineT)st.fineT=ora+SQ.attesaFine;
+ else if(ora>=st.fineT)fine5e(S);
+}
+SQ.tick5e=(S,ora)=>{
+ if(!S.combat5e)return 'nulla';
+ const r=L5().tick(S,ora);
+ if(L5().finito(S)){chiudi5e(S,ora);return S.combat5e?'nulla':null}
+ return r;
+};
 SQ._={fine5e,eco,ferisci,cura,daiXp,lumite,iniziaCombattimento,pescaMostri,oggettoCasuale,flash,log,attivi,nonMorti,recupero,sconfitta,d,tira,pick};
 SQ._tiroMorte=tiroMorte;SQ._vittoria=vittoria;SQ._sconfitta=sconfitta;
 if(typeof module!=='undefined')module.exports=SQ;else root.SQ=SQ;

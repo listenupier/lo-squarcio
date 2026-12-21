@@ -97,7 +97,7 @@
     const eventi = [];
     const m = CB.attivo(s);
     if (s.finito || !m) return eventi;
-    if (m.stato === 'attivo' && m.lato !== 'pg' && !CO.incapacitato(m)) {
+    if (m.stato === 'attivo' && (m.lato !== 'pg' || m.alleato) && !CO.incapacitato(m)) {
       if (CO.ha(m, 'prono')) {
         const r = CB.azione(s, { tipo: 'rialzati' }, { rng });
         eventi.push(...r.eventi);

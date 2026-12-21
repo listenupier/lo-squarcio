@@ -320,10 +320,11 @@ const prossimoTiro=()=>{
  batchIdx++;
  const cnt=batchTot>1?`${batchIdx} / ${batchTot}`:'';
  const {m,orig,opz}=voce,o=opz||tiroOpz;
- const T=durataTiro(coda.length+1),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
- const usaFisico=conDado&&!rid&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
+ const T=durataTiro(coda.length+(coda.length>=2?2:1)),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  /* tiro di un mostro: niente scossa né Avanti, il dado parte da solo e dopo AUTO_AVANTI_MS passa al successivo */
  let auto=false;try{auto=Boolean(o.automatico&&o.automatico(orig))}catch(x){}
+ /* se dietro c'è già la fila, i tiri dei mostri passano con il dado rapido: nessuno aspetta mezzo minuto */
+ const usaFisico=conDado&&!rid&&!(auto&&coda.length>=2)&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
  const aspettaScossa=usaFisico&&!auto&&deveAspettareScossa();
  const c=document.createElement('div');
  c.className='tiro-carta'+(rid?' rid':'')+(usaFisico?' solo3d':'')+(aspettaScossa?' attesa-scossa':'');
@@ -386,5 +387,7 @@ D3.mostraTiri=(eventi,opz={})=>{
 };
 D3.inCoda=()=>coda.length+(attivo?1:0);
 D3.chiudiTiro=chiudiTiro;
+/* a scontro finito contano solo gli ultimi tiri: il resto della fila si salta */
+D3.soloUltimi=n=>{if(coda.length>n){coda=coda.slice(-n);batchTot=batchIdx+coda.length}};
 root.SQ_DADO3D=D3;
 })(this);

@@ -15,6 +15,10 @@ const TESTI=[
  {scena:'c02_cella',req:{segno:'c01_cassa_aperta'},testo:'«Avete aperto la cassa», dice. «Allora il mio nome lo avete già sentito cantare.»'},
  {scena:'c03_porto',req:{segno:'c02_diario_preso'},testo:'I suoi occhi vanno alla borsa in cui tenete il diario, e tornano su troppo in fretta.'},
  {scena:'c03_porto',req:{segno:'c02_diario_lasciato'},testo:'«Dicono che la Maestra avesse un diario», butta lì. «Dicono anche che qualcuno lo abbia lasciato dov\'era. E che stamattina non ci fosse più.»'},
+ {scena:'c03_porto',req:{segno:'c02_ilwen_molo'},testo:'Dietro di lui, su una cassa, siede la donna del molo. Fa un nodo, vi vede, e lo scioglie.'},
+ {scena:'c03_taverna',req:{segno:'c02_ilwen_molo'},testo:'È la donna del molo. «Nove», dice senza alzare gli occhi. «Adesso siete in orario.»'},
+ {scena:'c03_taverna',req:{segno:'c03_portuali'},testo:'I portuali del magazzino hanno parlato: l\'oste vi serve per primi, e non vuole essere pagato.'},
+ {scena:'c04_partenza',req:{segno:'c04_palo_libero'},testo:'Il palo è vuoto. In fondo alla scala l\'uomo che avete slegato vi aspetta appoggiato al muro. Non parla: vi stringe il polso, e sparisce tra la folla.'},
  {scena:'c04_piazza',req:{nonSegno:'c03_aldous_con_voi'},testo:'Aldous Marr è dieci passi dietro di voi. Nessuno gli ha chiesto di venire. Dice che scende per la figlia, e che la corda la porta lui.'},
  {scena:'c04_portico',req:{segno:'c02_maestra_pietosa'},testo:'«Vi hanno visto le mani», dice. «Quello che avete fatto alla Maestra lo chiamano omicidio. Io lo chiamo l\'unica cortesia che ha avuto.»'},
  {scena:'c05_biblioteca',req:{segno:'c04_piazza_parlato'},testo:'«Avete alzato la voce in piazza», dice, versando. «Il Concilio lo ha segnato. Io l\'ho sottolineato.»'},
@@ -67,7 +71,8 @@ const SCELTE={
    ok:{testo:'La penna passa di mano in mano. Quando l\'ultimo ha firmato, nessuno di voi sa più chi fosse il primo.',segno:'c24_tutti_nomi'}}]}
 };
 /* illustrazioni di capitolo (art/cap_NN): solo sulle scene che raffigurano davvero; altrove vale quella dello strato */
-const ART={c01_sala:'cap_01',c01_risalita:'cap_01',c02_cella:'cap_02',c02_ferri:'cap_02',c02_diario:'cap_02',c02_ultime:'cap_02',c03_taverna:'cap_03',c03_aldous:'cap_03',c03_lumite:'cap_03',c03_notte:'cap_03',c04_piazza:'cap_04',c04_partenza:'cap_04',c05_tazza:'cap_05',c05_alba:'cap_05'};
+const ART={c01_sala:'cap_01',c01_risalita:'cap_01',c02_cella:'cap_02',c02_ferri:'cap_02',c02_diario:'cap_02',c02_ultime:'cap_02',c03_taverna:'cap_03',c03_aldous:'cap_03',c03_lumite:'cap_03',c03_notte:'cap_03',c04_piazza:'cap_04',c04_partenza:'cap_04',c05_tazza:'cap_05',c05_alba:'cap_05',
+ c04_portico:'cap_04',c05_biblioteca:'sfondo_10',c05_prigione:'sfondo_09',c07_archivio:'sfondo_10',c13_cella:'sfondo_09',c22_archivio:'sfondo_10'};
 const CITTA=['c01_sala','c01_anticipo','c01_lampade','c01_risalita'];
 
 /* La scena com'è per questo tavolo: testi aggiunti secondo i segni. «ok(req)» dice se la condizione è vera. */

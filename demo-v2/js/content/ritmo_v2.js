@@ -13,7 +13,7 @@ const VARIANTI_BREVI=[
  /* il primo scontro della campagna è questo: nemici vicini, si vince solo colpendo */
  {tipo:'stretto',nemiciInMeno:1,cols:8,rows:5,testo:'Il passaggio è stretto: poco spazio per girare attorno.'},
  /* si vince anche solo resistendo, ma sono al completo, arrivano subito e chi non cade non lascia niente (rules.js, chiudi5e) */
- {tipo:'resisti',giri:4,nemiciInMeno:0,menoDaSolo:1,cols:8,rows:6,testo:'Resistete fino alla fine del quarto giro: poi si ritirano. Ogni nemico abbattuto vale di più.'}
+ {tipo:'resisti',giri:4,nemiciInMeno:0,menoDaSolo:1,cols:8,rows:6,testo:'Resistete quattro giri e feritene almeno uno: poi si ritirano. Ogni nemico abbattuto vale di più.'}
 ];
 /* Missioni facoltative, una per atto: si aprono dopo la prima scena chiave del capitolo «cap». */
 const MISSIONI=[

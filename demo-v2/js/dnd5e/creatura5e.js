@@ -140,7 +140,7 @@
   }
 
   function attacchiPerAzione(c) {
-    if (c.lato !== 'pg') return c.multiattacco || 1;
+    if (c.lato !== 'pg' || c.alleato) return c.multiattacco || 1;
     const lv = c.livello || 1;
     if (c.classe === 'guerriero') return lv >= 20 ? 4 : lv >= 11 ? 3 : lv >= 5 ? 2 : 1;
     if (EXTRA_ATTACCO_2.includes(c.classe)) return lv >= 5 ? 2 : 1;
