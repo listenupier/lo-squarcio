@@ -319,6 +319,7 @@ function variante(S){
 const B5=()=>node?require('./dnd5e/bridge.js'):root.SQ_BRIDGE5E;
 const R5=()=>node?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const D5=()=>node?require('./dnd5e/data5e.js'):root.SQ_DND5E;
+const MC5=()=>node?require('./dnd5e/mercato5e.js'):root.SQ_MERCATO5E;
 const MENTALI=['INT','SAG','CAR'];
 const statProva=(D,abilita,stat5e)=>abilita?D.ABILITA[abilita].stat:stat5e;
 /* Una follia indefinita pesa sulle prove mentali (−2): è la Sanità 5e, non l'Eco, a contare. */
@@ -401,6 +402,9 @@ C.applica=(S,a,ctx)=>{
   if(Array.isArray(e.scontro)&&e.scontro.length){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';_.iniziaCombattimento(S,e.scontro.map(id=>[String(id)]),'evento');variante(S);return}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}
+ case 'compra5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si compra in città o al campo';if(!p.v5e)return 'Solo per i personaggi 5e';
+  const campo=C.cap(S,c.cap)?.sosta==='campo',e=MC5().compra(p,a.k,{campo});if(e)return e;
+  const v=MC5().catalogo(p,{campo}).find(x=>x.k===a.k);_.log(S,`compra ${v?v.nome:'equipaggiamento'}.`,'',p.nome);return}
  case 'pronto':{if(!mio||p.stato==='morto')return 'Non tuo';if(c.fase!=='citta')return 'Siete già laggiù';c.pronti[p.id]=!c.pronti[p.id];const m=_.nonMorti(S);if(m.length&&m.every(x=>c.pronti[x.id]))return C.iniziaCapitolo(S);return}
  case 'tick':{if(ctx.dev!=='host')return 'No';
   if(c.votoT&&Date.now()-c.votoT>TEMPO_VOTO)return risolvi(S);

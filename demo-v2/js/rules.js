@@ -463,7 +463,7 @@ function usaOggetto(S,p,item,inCombat){
  const fx=o.fx,parti=[];
  if(fx.rialza){const t=nonMorti(S).find(x=>x.stato==='terra');if(!t)return '!Nessun alleato a terra';t.stato='ok';t.hp=fx.rialza;if(S.combat&&!S.combat.ordine.includes(t.id))S.combat.ordine.push(t.id);parti.push(`${t.nome} si rialza`)}
  if(fx.cura){const q=tira(fx.cura);cura(p,q);parti.push(`+${q} vita`)}
- if(fx.eco){eco(S,p,-fx.eco);parti.push(`−${fx.eco} Eco`)}
+ if(fx.eco){eco(S,p,-fx.eco);parti.push(SQ.testoMente(p,-fx.eco))}
  if(fx.bomba&&S.combat){vivi(S).forEach(n=>{const q=tira(fx.bomba);n.hp=Math.max(0,n.hp-q);parti.push(`${n.n} −${q}`)})}
  if(fx.veleno&&S.combat){S.combat.veleno[p.id]=fx.veleno;parti.push('lama avvelenata')}
  p.zaino.splice(i,1);

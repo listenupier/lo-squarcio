@@ -8,7 +8,8 @@ const L5=window.SQ_LIVE5E;
 const AIUTI=window.SQ_AIUTI5E;
 const AIPOL=window.SQ_AIPOLICY,AISCH=window.SQ_AISCHEMA,AIPRV=window.SQ_AIPROV;
 const $=s=>document.querySelector(s);
-const V2=!!window.SQ_CAMPAGNA_V2,PGN=V2?'personaggio':'condannato'; /* campagna v2: niente Taglio né condannati */
+const V2=!!window.SQ_CAMPAGNA_V2,PGN=V2?'personaggio':'condannato'; /* campagna v2: niente Taglio né condannati */ /* v2: il tempio di Aldrenn si chiama santuario */
+const santuario=t=>V2?String(t).replace(/Tempio/g,'Santuario').replace(/tempio/g,'santuario'):t;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=new URLSearchParams(location.search),SL=(window.SQ_CAMPAGNA_V2?'v2_':'')+(Q.get('slot')||'').replace(/\W/g,'');
 const LS={get(k,f=null){try{const v=localStorage.getItem(SL+k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(SL+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(SL+k)}catch(e){}}};
@@ -19,6 +20,26 @@ const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq
 const is5e=p=>!!(p&&(p.v5e||p.stats)&&p.stats);
 /* etichetta della prova di una scelta: con un gruppo tutto 5e il nome dell'abilità (Percezione, Atletica...), altrimenti la vecchia caratteristica */
 const nomeProva=(pr,t,sc,m)=>{const B=window.SQ_BRIDGE5E,A=window.SQ_DND5E?.ABILITA;if(B&&A&&m.length&&m.every(is5e)){const k=B.mappaProvaLegacy(pr,[t,sc&&sc.testo].filter(Boolean).join(' '));if(k.abilita&&A[k.abilita])return esc(A[k.abilita].nome)}return STAT[pr.stat]};
+/* Mercato per i PG 5e: armi e armature che la classe sa usare (mercato5e.js), più i consumabili che si usano fuori dallo scontro */
+const descrConsumo5e=o=>String(descrOgg(o)).replace(/Toglie (\d+) Eco/g,(_,n)=>`+${3*n} Sanità`);
+function mercato5e(p,s,campo){
+ const MC=window.SQ_MERCATO5E,T={arma:'Armi',armatura:'Armature',consumo:'Consumabili'},tab=T[APP.negozio]?APP.negozio:'arma';
+ let h=`<div class="sec">${campo?'Il mercante del campo':'Il mercato di Aldrenn'}</div>${campo?'<p class="xs" style="margin:-4px 2px 8px;color:var(--mut)">Quaggiù la merce costa la metà in più.</p>':''}<div class="schede">${Object.keys(T).map(t=>`<button data-u="neg:${t}" aria-pressed="${tab===t}">${T[t]}</button>`).join('')}</div>`;
+ if(tab==='consumo'){
+  const lista=SQ.negozio(s).filter(id=>OGGETTI[id].tipo==='consumo'&&!OGGETTI[id].combat);
+  return h+`<div class="banco">${lista.map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,false,p);return `<div class="carta">${ico('o_'+id)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrConsumo5e(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr)}</div></div>`}).join('')}</div>`;
+ }
+ const voci=MC.catalogo(p,{campo}).filter(v=>tab==='arma'?v.tipo==='arma':v.tipo!=='arma');
+ if(!voci.length)return h+`<p class="sm" style="color:var(--mut)">La tua classe non sa usare niente di questo banco.</p>`;
+ return h+`<div class="banco">${voci.map(v=>`<div class="carta"><div class="nm">${esc(v.nome)}</div><div class="ds">${esc(v.desc)}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${v.prezzo}</span>${v.motivo?`<span class="xs" style="color:var(--mut)">${esc(v.motivo)}</span>`:bt({type:'compra5e',pid:p.id,k:v.k},'Compra','',p.lumite<v.prezzo)}</div></div>`).join('')}</div>`;
+}
+/* Regole in breve per la campagna v2 (lobby) */
+const comeSiGiocaV2=()=>`<p><b>Il Master.</b> La storia la racconta il gioco; se chi ospita mette la chiave di Gemini, un Master IA la arricchisce. A ogni scena un giocatore la legge ad alta voce, poi ognuno vota una scelta. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
+ <p><b>Prove.</b> Tra chi ha votato tira il più bravo nell'abilità che serve (Percezione, Atletica, Persuasione…): d20 più caratteristica e competenza, contro la difficoltà scritta sulla scelta. Un 20 riesce sempre, un 1 fallisce sempre.</p>
+ <p><b>Combattimento.</b> Al tuo turno tocca una casella chiara per muoverti e un nemico per attaccare; le altre azioni sono in basso. Il tuo dado lo lanci tu, anche scuotendo il telefono. I mostri agiscono da soli.</p>
+ <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. A zero la mente si spezza. Si recupera meditando al riposo e al santuario.</p>
+ <p><b>Vita a zero.</b> Cadi e tiri contro la morte: tre successi e ti stabilizzi, tre fallimenti e muori. Un alleato può rialzarti. Al santuario di Aldrenn si può riportare indietro chi è morto, pagando dalla cassa comune.</p>
+ <p><b>La discesa.</b> Non si risale: tra un capitolo e l'altro ci si accampa nello strato. Ad Aldrenn si torna solo alla fine di ogni atto.</p>`;
 /* Scheda PG 5e: Stigmi e follie indefinite sotto la Sanità */
 const FOLLIE_NOMI={fobia:'Fobia',allucinazione:'Allucinazione',ossessione:'Ossessione'};
 const menteScheda=p=>{const st=(p.stigmi||[]).map(id=>SQ.STIGMI.find(s=>s.id===id)).filter(Boolean),fo=(p.follieIndefinite||[]).map(id=>FOLLIE_NOMI[id]||id);
@@ -96,7 +117,7 @@ function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
 }
 function cambiato(){salvaAuto();sync();render();NET.diffondi({type:'stato',S:APP.S})}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
-function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato('Non collegato');render()}
+function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
 function sync(){const s=S();if(!s)return;for(const id in s.pgs){const p=s.pgs[id];if(p.owner===DEV)APP.miei[id]=p}salvaMiei()}
 let tT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',2600)}
 
@@ -124,7 +145,7 @@ function vHome(){
  const salv=LS.get('sq_lobby'),pre=(Q.get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
  return `<div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div>
  <div class="home-grid">
- <div class="mat"><div class="tit">Entra al tavolo</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Cinzel',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>
+ ${NET.LOCALE?"":`<div class="mat"><div class="tit">Entra al tavolo</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Cinzel',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>`}
  <div class="mat"><div class="tit">Apri una partita</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p>
  ${salv&&salv.v===3?`<button class="bt sang full" data-u="riapri">Riprendi «${esc(salv.nome)}»</button><p class="xs" style="color:var(--mut)">Capitolo ${Math.min(C.CAP.length,salv.c.cap+1)} di ${C.CAP.length}</p>${(LS.get('sq_bk',[])||[]).length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${LS.get('sq_bk',[]).map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(String(b.scena))} · ${new Date(b.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</button>`).join('')}</details>`:''}<details data-k="nuova" ${APP.aperti.has('nuova')?'open':''}><summary style="color:var(--mut)">Nuova campagna</summary>`:''}
  <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${salv?'leg':''} full mt" data-u="nuova">${salv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>${salv?'</details>':''}
@@ -231,7 +252,7 @@ function vCitta(){
  let h=`<div class="hero">${vignetta(VS[stratoCampo],stratoCampo)}<div class="tx"><p>${campo?'Accampamento'+(nomeCampo?' · '+esc(nomeCampo):''):segreto?(c.cap?'Ritorno ad Aldrenn':'Aldrenn'):'Capitolo '+(c.cap+1)+' di '+C.CAP.length}</p><h1>${esc(segreto?(U?'Fine di «'+U.titolo+'»':'La discesa'):cap.titolo)}</h1></div></div>`;
  if(U)h+=`<div class="carta" style="margin-bottom:12px"><b>Com'è andata · capitolo ${U.n} di ${C.CAP.length}</b>${U.scoperte.length?`<ul class="sm" style="margin:6px 0 0;padding-left:18px">${U.scoperte.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}<p class="sm" style="margin:6px 0 0">${U.caduti.length?'Non tutti sono tornati: '+esc(U.caduti.join(', '))+'.':'Siete tutti vivi. Per ora basta così.'}</p></div>`;
  if(campo)h+=`<div class="carta" style="margin-bottom:12px"><b>L'accampamento</b><p class="sm" style="margin:4px 0 0">Il capitolo è chiuso, ma non si risale: ${stratoCampo===0?'i Ceneri del Concilio sorvegliano le uscite delle cantine, e chi risale adesso dovrà rispondere a domande':'la superficie è troppo lontana'}. Avete acceso un fuoco al bordo ${nomeCampo?esc(/^Il /.test(nomeCampo)?'del '+nomeCampo.slice(3):'di '+nomeCampo):'di questo strato'}. Qui ci si cura e si calma la mente, si compra dal mercante che segue le compagnie e si decide come proseguire. Quando ognuno posa il gettone, la discesa riprende. Ad Aldrenn si torna solo alla fine di ogni atto.</p></div>`;
- else if(V2&&c.cap>0)h+=`<div class="carta" style="margin-bottom:12px"><b>Ritorno ad Aldrenn</b><p class="sm" style="margin:4px 0 0">Finito l'atto, la compagnia risale in città. Qui ci sono il tempio, la sede, l'armeria e la fucina. Dal prossimo capitolo si scende di nuovo e ci si accampa giù.</p></div>`;
+ else if(V2&&c.cap>0)h+=`<div class="carta" style="margin-bottom:12px"><b>Ritorno ad Aldrenn</b><p class="sm" style="margin:4px 0 0">Finito l'atto, la compagnia risale in città. Qui ci sono il santuario, il mercato, la sede e la fucina. Dal prossimo capitolo si scende di nuovo e ci si accampa giù.</p></div>`;
  if(!segreto||!c.cap)h+=`<div class="carta storia"><div class="tx">${esc(segreto?'Aldrenn è una città ricca e ordinata che brucia lumite senza chiedersi cosa sia. Qualcuno vi ha mandato a chiamare. Cosa vi aspetta laggiù lo scoprirete quando tutti avranno posato il gettone.':c.cap===0?'Aldrenn. La piattaforma del Taglio. Il vento che sale dal basso sa di ferro.':cap.sinossi)}</div>${c.descr?`<p class="sm" style="color:var(--mut);margin:8px 2px 0">${esc(c.descr)}</p>`:''}</div>`;
  h+=`<div class="sec">La compagnia</div>`+party();
  if(!m.length&&Object.keys(s.pgs||{}).length)h+=`<div class="carta" style="margin-bottom:12px"><b>Nessuno è rimasto.</b><p class="sm" style="margin:4px 0 0">Tutta la compagnia è perduta. Create nuovi ${PGN==='personaggio'?'personaggi':'condannati'} in Scheda e sedetevi: si riparte da questo capitolo.</p></div>`;
@@ -241,16 +262,17 @@ function vCitta(){
   const sede=s.sede||{},cassa=s.cassa||0;
   if(s.c&&!s.c.cap)h+=`<div class="carta"><div class="row sp"><b>Modalità Onore: ${s.onore?'attiva':'spenta'}</b>${bt({type:'onore',pid:p.id},s.onore?'Spegni':'Attiva','leg')}</div><p class="xs" style="margin:4px 0 0;color:var(--mut)">Con l'Onore, se cade tutta la compagnia la campagna finisce. Si sceglie solo prima del primo capitolo.</p></div>`;
   if(!campo)h+=`<div class="sec">La sede della compagnia</div><div class="carta cassa"><div class="row sp"><b>Cassa comune: ${ico('c_lumite','')}${cassa}</b><span class="row">${bt({type:'versa',pid:p.id,n:50},'Versa 50','leg',p.lumite<50)}${bt({type:'versa',pid:p.id,n:200},'Versa 200','leg',p.lumite<200)}</span></div><p class="xs" style="margin:4px 0 0;color:var(--mut)">Un quinto di ogni bottino va qui. Si spende per la sede e per riportare indietro i caduti.</p></div>
-  <div class="banco sede">${Object.entries(SEDE).map(([k,e])=>{const l=sede[k]||0;return `<div class="carta"><div class="nm">${esc(e.n)} <span class="xs">${'◆'.repeat(l)}${'◇'.repeat(3-l)}</span></div><div class="ds">${esc(l?e.liv[l-1]:e.t)}</div>${l<3?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${e.costi[l]}</span>${bt({type:'costruisci',pid:p.id,edificio:k},l?'Migliora':'Costruisci','',cassa<e.costi[l])}</div>`:'<p class="xs">Completo</p>'}</div>`}).join('')}</div>`;
+  <div class="banco sede">${Object.entries(SEDE).filter(([k])=>!(V2&&k==='armeria')).map(([k,e])=>{const l=sede[k]||0;return `<div class="carta"><div class="nm">${esc(e.n)} <span class="xs">${'◆'.repeat(l)}${'◇'.repeat(3-l)}</span></div><div class="ds">${esc(santuario(l?e.liv[l-1]:e.t))}</div>${l<3?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${e.costi[l]}</span>${bt({type:'costruisci',pid:p.id,edificio:k},l?'Migliora':'Costruisci','',cassa<e.costi[l])}</div>`:'<p class="xs">Completo</p>'}</div>`}).join('')}</div>`;
 if(sede.fucina&&!campo&&is5e(p)&&D5){const voci=[...(p.armi||[]).map(id=>({k:'arma:'+id,nome:D5.ARMI[id]?.nome||id,l:(p.potenz||{})[id]||0})),...(p.armatura?[{k:'armatura',nome:D5.ARMATURE[p.armatura]?.nome||'Armatura',l:(p.potenz||{}).armatura||0}]:[])];
    h+=`<div class="sec">La fucina</div><div class="banco">${voci.map(o=>{const c=50*(o.l+1)+20;return `<div class="carta"><div class="nm">${esc(o.nome)}${o.l?' +'+o.l:''}</div><div class="ds">${o.l>=3?'Al massimo.':o.l>=sede.fucina?`Serve la fucina di livello ${o.l+1}.`:`Diventa +${o.l+1}: ${o.k==='armatura'?'+1 alla CA':'+1 a colpire e ai danni'}.`}</div>${o.l<3&&o.l<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:o.k},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`}else if(sede.fucina&&!campo)h+=`<div class="sec">La fucina</div><div class="banco">${['arma','armatura'].filter(sl=>p[sl]).map(sl=>{const o=OGGETTI[p[sl]],base=o.base||p[sl],liv=o.liv||0,c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+p[sl])}<div class="nm">${esc(o.n)}</div><div class="ds">${liv>=3?'Al massimo.':liv>=sede.fucina?`Serve la fucina di livello ${liv+1}.`:`Diventa +${liv+1}.`}</div>${liv<3&&liv<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:sl},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`;
   const caduti=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato==='caduto');
   const pt=SQ.ecoPt(p),ct=Math.round(pt*8*[1,.7,.4,0][sede.infermeria||0]);
-  if(caduti.length)h+=`<div class="sec">I caduti</div>${caduti.map(x=>`<div class="carta"><div class="row sp"><span><b>${esc(x.nome)}</b> non respira. Il tempio lo può chiamare indietro per nome.</span>${bt({type:'resuscita',pid:x.id},`Riporta indietro · ${40*SQ.lvl(x)} dalla cassa`,'sang',cassa<40*SQ.lvl(x))}</div></div>`).join('')}`;
-  h+=`<div class="sec">${campo?'Il fuoco del campo':'Il tempio della Corda'}</div><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('s_riposo','ic')}<p class="sm" style="margin:0">${is5e(p)?'Cura le ferite e riporta la Sanità al massimo: 8 lumite ogni 3 punti di Sanità persi.':"Cura le ferite. Togliere l'Eco costa 8 lumite a punto."} Hai <b>${p.lumite}</b> lumite.</p></div><div class="row mt">${bt({type:'tempio',pid:p.id},`Riposa · ${ct}`,'')}${p.cicatrice?bt({type:'cicatrice',pid:p.id},`Purifica cicatrice · ${60*p.cicatrice}`,'leg'):''}</div></div>`;
+  if(caduti.length)h+=`<div class="sec">I caduti</div>${caduti.map(x=>`<div class="carta"><div class="row sp"><span><b>${esc(x.nome)}</b> non respira. ${V2?'Il santuario':'Il tempio'} lo può chiamare indietro per nome.</span>${bt({type:'resuscita',pid:x.id},`Riporta indietro · ${40*SQ.lvl(x)} dalla cassa`,'sang',cassa<40*SQ.lvl(x))}</div></div>`).join('')}`;
+  h+=`<div class="sec">${campo?'Il fuoco del campo':(V2?'Il santuario di Aldrenn':'Il tempio della Corda')}</div><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('s_riposo','ic')}<p class="sm" style="margin:0">${is5e(p)?'Cura le ferite e riporta la Sanità al massimo: 8 lumite ogni 3 punti di Sanità persi.':"Cura le ferite. Togliere l'Eco costa 8 lumite a punto."} Hai <b>${p.lumite}</b> lumite.</p></div><div class="row mt">${bt({type:'tempio',pid:p.id},`Riposa · ${ct}`,'')}${p.cicatrice?bt({type:'cicatrice',pid:p.id},`Purifica cicatrice · ${60*p.cicatrice}`,'leg'):''}</div></div>`;
+  if(is5e(p)&&window.SQ_MERCATO5E)h+=mercato5e(p,s,campo);else{
   const T={arma:'Armi',armatura:'Armature',consumo:'Consumabili',reliquia:'Reliquie'},lista=SQ.negozio(s);
   h+=`<div class="sec">${campo?'Il mercante del campo':'Il mercato dei debiti'}</div><div class="schede">${Object.keys(T).map(t=>`<button data-u="neg:${t}" aria-pressed="${APP.negozio===t}">${T[t]}</button>`).join('')}</div>`;
-  h+=`<div class="banco">${lista.filter(id=>OGGETTI[id].tipo===APP.negozio).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,false,p);return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+id)}${rarita(o)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr)}</div></div>`}).join('')}</div>`;
+  h+=`<div class="banco">${lista.filter(id=>OGGETTI[id].tipo===APP.negozio).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,false,p);return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+id)}${rarita(o)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr)}</div></div>`}).join('')}</div>`;}
  }
  return h;
 }
@@ -306,7 +328,8 @@ function aigmBox(){
  const chat=(S()?.c?.ai?.chat)||[];
  const v=aiVaultStato(),caps=aiVaultCapitoli();
  let h=`<div class="carta mt"><div class="sec" style="margin-top:0">Master IA</div>`;
- if(caps.length){
+ /* v2: il capitolo lo decide la storia; il selettore (spoiler e salto di capitolo) solo per chi ospita con ?master */
+ if(caps.length&&host()&&(!V2||/[?&]master(=|&|$)/.test(location.search))){
   h+=`<div class="row" style="gap:6px;margin:6px 0"><select id="ai-vault" style="flex:1" ${host()?'':'disabled'}><option value="" ${!v||!v.cap?'selected':''}>— Nessun capitolo canonico —</option>${caps.map(c=>`<option value="${esc(c.id)}" ${v&&v.cap===c.id?'selected':''}>${esc(c.id)} · ${esc(c.titolo||'')}</option>`).join('')}</select><button class="bt" data-u="ai-vault">Applica</button></div>`;
   if(!host())h+=`<p class="xs" style="color:var(--mut);margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
  }
@@ -604,16 +627,16 @@ function vDiario(){const s=S();return `<h2>Diario</h2>${s?`<ul class="log">${s.l
 function vTavolo(){
  const link=location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2?'&campagna=v2':'');
  let qr='';try{const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
- return `<div class="mat"><div class="tit">Fate sedere gli altri</div><div class="carta" style="text-align:center"><div class="code">${esc(APP.code)}</div><div class="qr mt">${qr}</div><p class="xs" style="overflow-wrap:anywhere;color:var(--mut)">${esc(link)}</p><button class="bt full" data-u="copialink">${ico('u_copia','')}Copia il link</button>${host()?`<p class="xs" style="color:var(--mut)">${NET.collegati} telefoni collegati a questo.</p>`:''}</div></div>
+ return `<div class="mat"><div class="tit">Fate sedere gli altri</div><div class="carta" style="text-align:center"><div class="code">${esc(APP.code)}</div><div class="qr mt">${qr}</div><p class="xs" style="overflow-wrap:anywhere;color:var(--mut)">${esc(link)}</p><button class="bt full" data-u="copialink">${ico('u_copia','')}Copia il link</button>${host()&&!NET.LOCALE?`<p class="xs" style="color:var(--mut)">${NET.collegati} telefoni collegati a questo.</p>`:''}</div></div>
  ${host()?`<div class="carta"><h3>Salvataggio</h3><p class="sm" style="color:var(--mut)">La partita si salva da sola su questo telefono. Per spostarla, copia il salvataggio e incollalo sull'altro.</p><div class="row">${`<button class="bt" data-u="copiasave">${ico('u_salva','')}Copia salvataggio</button>`}<button class="bt leg" data-u="chiudi">Chiudi la lobby</button></div></div>
  <details class="carta mt" data-k="aigm" ${APP.aperti.has('aigm')?'open':''}><summary><h3 style="margin:0">Master IA (Gemini)</h3></summary>${chiaveBox()}</details>`:`<button class="bt leg full" data-u="esci">Alzati e lascia la lobby</button>`}
  <div class="sec">Come si gioca</div><div class="carta sm" style="line-height:1.55">
- <p><b>Nessun master.</b> La storia la racconta il gioco. A ogni scena un giocatore la legge ad alta voce, poi ognuno trascina una carta sul tappeto per votare. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
+ ${V2?comeSiGiocaV2():`<p><b>Nessun master.</b> La storia la racconta il gioco. A ogni scena un giocatore la legge ad alta voce, poi ognuno trascina una carta sul tappeto per votare. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
  <p><b>Prove.</b> La tenta chi tra i votanti ha la caratteristica più alta: d20 più la caratteristica, contro il numero sulla carta.</p>
  <p><b>Tabellone.</b> Votate la stanza dove muovere la pedina rossa. Si gira la carta: mostro, evento, reperto, trappola, riposo o mercante. In fondo finisce il capitolo.</p>
  <p><b>Combattimento.</b> Al tuo turno trascina una carta azione su un nemico. Il dado lo tira il telefono che ospita. Poi attaccano i mostri.</p>
  <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. A zero la mente si spezza e il personaggio torna in superficie svuotato. Si recupera meditando al riposo e al tempio.</p>
- <p><b>Vita a zero.</b> Sei a terra: un alleato può rialzarti. Se lo scontro finisce prima, l'Ordine della Corda ti riporta su senza zaino.</p>
+ <p><b>Vita a zero.</b> Sei a terra: un alleato può rialzarti. Se lo scontro finisce prima, l'Ordine della Corda ti riporta su senza zaino.</p>`}
  <p class="xs" style="color:var(--mut)">Icone: game-icons.net (Lorc, Delapouite e altri, CC BY 3.0). Suoni fatti con earshot.</p></div>`;
 }
 
@@ -937,6 +960,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- avvio ---------- */
 render();
+if(NET.LOCALE&&APP.mode==='home')stato('Un solo telefono',true); /* prova su un telefono: niente «Non collegato» */
 const t0=(Q.get('t')||'').toUpperCase();
 if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
 else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
