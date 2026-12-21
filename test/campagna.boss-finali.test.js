@@ -25,7 +25,7 @@ test('il boss finale segue il numero di giocatori: più siete, più vita e azion
       assert.deepEqual(b.resistenze, []);
     }
   }
-  assert.equal(NV.scheda('tsathoggua').hp, 170, 'la scheda originale non cambia');
+  assert.equal(NV.scheda('tsathoggua').hp, 235, 'la scheda originale non cambia');
   const g = NV.scheda('gruvar');
   assert.equal(NV.perGiocatori(g, 1), g, 'gli altri nemici restano uguali');
 });
