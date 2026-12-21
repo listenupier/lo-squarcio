@@ -104,7 +104,7 @@
       const scheda = v2 ? NV2().perGiocatori(v2, attivi.length) : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
-      c.nome = `${scheda.nome} ${i + 1}`;
+      c.nome = nem.length > 1 ? `${scheda.nome} ${i + 1}` : scheda.nome;
       c.tipoMostro = n.id;
       creature.push(c);
       totaleXp += xpPerGs(scheda.cr);

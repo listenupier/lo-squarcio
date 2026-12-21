@@ -169,7 +169,7 @@ function vHome(){
  const apri=`<div class="mat"><div class="tit">Apri una partita con gli amici</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu. Prima crea il tuo ${PGN} in <b>Scheda</b>.</p>
  <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${haSalv?'leg':''} full mt" data-u="nuova">${haSalv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details></div></div>`;
- const tut=TUT?`<div class="mat"><div class="tit">Mai giocato di ruolo?</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Quattro mosse, due minuti: muoversi, tirare il dado, colpire, non farsi prendere dal buio.</p><button class="bt full" data-u="tutorial">Prova il tutorial</button></div></div>`:'';
+ const tut=TUT||S5D?`<div class="mat"><div class="tit">Mai giocato di ruolo?</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Uno scontro vero, piccolo, spiegato una mossa alla volta. Due minuti.</p><button class="bt full" data-u="tutorial">Prova il tutorial</button></div></div>`:'';
  return `<div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div>
  ${pre?entra:''}${riprendi}${subito}
  <div class="home-grid">${pre?'':entra}${apri}${tut}</div>
@@ -183,7 +183,7 @@ function prologo(){
  const s=S(),el=$('#prologo');if(!V2||!s||s.c.cap!==0||s.c.scena!=='c01_sala'||s.c.esito||LS.get('sq_prologo')===s.c.seme){el?.remove();return}
  if(el)return;
  const d=document.createElement('div');d.id='prologo';d.setAttribute('role','dialog');d.setAttribute('aria-label','Prologo');
- d.innerHTML=`<img src="${esc(IMG?.url?IMG.url('titolo'):'art/titolo.webp')}" alt=""><div class="pro-t">${PROLOGO.map((t,i)=>`<p style="--i:${i}">${esc(t)}</p>`).join('')}</div><button type="button" class="bt sang" data-u="prologo_via">Rispondete alla chiamata</button>`;
+ d.innerHTML=`<img src="${esc(IMG?.url?IMG.url(innerWidth>innerHeight?'home_hero':'titolo'):'art/titolo.webp')}" alt=""><div class="pro-t">${PROLOGO.map((t,i)=>`<p style="--i:${i}">${esc(t)}</p>`).join('')}</div><button type="button" class="bt sang" data-u="prologo_via">Rispondete alla chiamata</button>`;
  document.body.append(d);d.querySelector('button').focus({preventScroll:true});
 }
 function vTutorial(){
@@ -212,6 +212,19 @@ function scontro5eAttivo(){return APP.scontro5e?APP.scontro5e.scontro:live5()?S(
 const glT=(k,t)=>window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.termine(k,t):esc(t),glQ=k=>window.SQ_GLOSSARIO5E?.q(k)||'',glN=k=>window.SQ_GLOSSARIO5E?.trova(k)?.estesa||k;
 /* cosa bisogna fare per vincere: sempre visibile, non solo nella cronaca */
 function obiettivo5e(v){const o=scontro5eAttivo()?.obiettivo;return o?.tipo==='resisti'?(v.round>=o.giri?'Ultimo giro: resistete':`Resistete ${o.giri-v.round+1} giri`):'Abbatteteli tutti'}
+/* Tutorial: uno scontro vero, piccolo, con una frase alla volta che segue quello che fate davvero. */
+function avviaLezione(){APP.lezione={};APP.scontro5e=S5D.avvia({strato:0,seed:Date.now()%100000,archetipi:['muro'],nMostri:1,cols:7,rows:5,vitaMostri:.7});const c=Object.values(APP.scontro5e.scontro.creature).find(c=>c.lato==='pg');if(c)c.nome='Borin';APP.tab='gioco'}
+function lezione5e(v){
+ if(v.esito==='vittoria')return {titolo:'Fatto.',testo:'Muoversi, colpire, passare il turno: il resto lo scoprite giù. Nella partita vera tenete d\'occhio anche la Sanità: certe cose costano solo a guardarle.'};
+ if(v.esito)return {titolo:'Succede.',testo:'Il dado non perdona sempre. Uscite e riprovate: i nemici cambiano posto ogni volta.'};
+ if(!v.tuoTurno)return {titolo:'Tocca al nemico',testo:'Si avvicina e tira il suo dado contro la vostra Difesa.'};
+ const r=v.risorse||{},sel=APP.scontro5e?.selezione,puo=r.azione||r.attacchiRimasti>0;
+ if(sel?.tipo==='muovi')return {titolo:'1 di 3 · Conferma',testo:'Questo è il percorso. Toccate di nuovo la stessa casella per andarci.'};
+ if(sel)return {titolo:'2 di 3 · Conferma',testo:'Questa è la probabilità di colpirlo. Toccatelo di nuovo per lanciare il dado.'};
+ if(puo&&(v.celleAttacco||[]).length)return {titolo:'2 di 3 · Colpite',testo:'Il nemico segnato in rosso è a portata. Toccatelo.'};
+ if(puo&&r.movimento>0)return {titolo:'1 di 3 · Avvicinatevi',testo:'Voi siete la pedina con l\'anello bianco. Toccate una casella chiara, il più vicino possibile al nemico rosso.'};
+ return {titolo:'3 di 3 · Fine turno',testo:puo?'Non arrivate a colpirlo in questo turno. Toccate «Fine turno» e lasciate che venga lui.':'Avete usato i passi e l\'azione. Toccate «Fine turno».'};
+}
 function vScontro5e(){
  const v=vista5();if(!v)return '';
  const r=v.risorse||{};
@@ -219,13 +232,14 @@ function vScontro5e(){
  const pan=APP.s5ePannello||null;
  const statoTit=v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Attendi: '+esc(v.turnoDi):'Turno dei mostri';
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
+ const lez=APP.lezione&&!live5()?lezione5e(v):null;
  const nuoveDa=righeNuove5e(v.log);
  let h=`<div class="arena5e">`;
  h+=`<div class="arena-top">
   <div class="arena-chi"><span class="arena-giro">${glT('round','Giro '+v.round)}</span><b>${statoTit}</b>${!v.esito?`<span class="arena-ob">${obiettivo5e(v)}</span>`:''}${!v.esito&&v.tuoTurno?`<span class="arena-ris">${glT('movimento','Passi')} <b>${r.movimento}</b> · ${glT('azione','Azione')} <b>${r.azione?'✓':r.attacchiRimasti>0?r.attacchiRimasti+'×':'—'}</b></span>`:''}</div>
   <div class="arena-util">
    <button class="bt-mini${window.SQ_DADO3D?.scossaAttiva?.()?' on':''}" data-u="toggle_scossa" aria-pressed="${window.SQ_DADO3D?.scossaAttiva?.()?'true':'false'}" title="Lanciare i dadi scuotendo il telefono">Scuoti: ${window.SQ_DADO3D?.scossaAttiva?.()?'sì':'no'}</button>
-   <button class="bt-mini" data-u="vista3d" title="Cambia visuale">${etichettaVista(vista3d||(innerWidth<640?'topdown':'iso'))}</button>
+   <button class="bt-mini"${APP.lezione?' hidden':''} data-u="vista3d" title="Cambia visuale">${etichettaVista(vista3d||(innerWidth<640?'topdown':'iso'))}</button>
    <button class="bt-mini${pan==='cronaca'?' on':''}" data-u="s5e_pannello:cronaca">Cronaca</button>
    ${!live5()?`<button class="bt-mini" data-u="s5e_esci">Esci</button>`:''}
   </div>
@@ -234,7 +248,7 @@ function vScontro5e(){
   <div class="arena-mappa">
    <div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>
    ${v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:''}
-   ${ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:''}
+   ${lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:''}
    <div class="arena-leg"><span><i class="lg-v"></i>muovi</span><span><i class="lg-r"></i>attacca</span><span><i class="lg-n"></i>nebbia</span><span><i class="lg-o"></i>turno</span></div>
    ${pan==='cronaca'?`<div class="arena-drawer"><div class="arena-drawer-h"><span>Cronaca dello scontro</span><button class="bt-mini" data-u="s5e_pannello:cronaca">✕</button></div><div class="arena-drawer-b">${v.log.slice(-14).reverse().map((t,i)=>`<div class="xs${i<Math.max(1,v.log.length-nuoveDa)?' nuova':''}" style="padding:4px 0;border-bottom:1px solid var(--bronze-soft)">${esc(t)}</div>`).join('')}</div></div>`:''}
    ${pan==='azioni'&&!v.esito&&v.tuoTurno?`<div class="arena-drawer"><div class="arena-drawer-h"><span>Incantesimi e manovre</span><button class="bt-mini" data-u="s5e_pannello:azioni">✕</button></div><div class="arena-drawer-b">
@@ -244,7 +258,7 @@ function vScontro5e(){
   </div>
   <aside class="arena-dock">
    <div id="fascia5e-slot"></div>
-   ${v.esito&&!live5()?`<button class="bt sang full" data-u="s5e_nuovo">Nuovo scontro</button>`:''}
+   ${v.esito&&!live5()?(lez?`<button class="bt sang full" data-u="${v.esito==='vittoria'?'s5e_esci':'tutorial'}">${v.esito==='vittoria'?'Scegli il tuo eroe':'Riprova'}</button>`:`<button class="bt sang full" data-u="s5e_nuovo">Nuovo scontro</button>`):''}
    ${!v.esito&&v.tuoTurno?`
     <div class="arena-hotbar">
      <button class="bt leg" data-u="s5e:scatto" ${!r.azione?'disabled':''}>Scatto</button>
@@ -647,7 +661,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   h+=`<div class="sec">Background</div><div class="pick">${(D5.BACKGROUND||[]).map(b=>`<button class="carta" data-u="bg:${b.id}" aria-pressed="${N.background===b.id}"><b>${esc(b.nome)}</b><span class="xs">${esc(b.posizione)} · ${esc(b.desc)}</span></button>`).join('')}</div>`;
   h+=`<div class="schede mt"><button data-u="modo:archetipo" aria-pressed="${N.modo==='archetipo'}">Pronti da giocare</button><button data-u="modo:custom" aria-pressed="${N.modo==='custom'}">Personalizza</button></div>`;
   if(N.modo==='archetipo'){
-   h+=`<div class="sec">Scegli chi sei</div><div class="pick">${D5.ARCHETIPI.map(a=>`<button class="carta" data-u="arch:${a.id}" aria-pressed="${N.archetipo===a.id}"><b>${esc(a.nome)}</b><span class="xs">${esc(a.difficolta)} · ${esc(a.ruolo)}</span><span class="xs mut">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span></button>`).join('')}</div>`;
+   h+=`<div class="sec">Scegli chi sei</div><div class="pick">${D5.ARCHETIPI.map(a=>`<button class="carta" data-u="arch:${a.id}" aria-pressed="${N.archetipo===a.id}"><span class="eroe-img">${ritratto({razza:a.razza,nome:a.nome,genere:N.genere})}</span><b>${esc(a.nome)}</b><span class="xs">${esc(a.ruolo)}</span><span class="xs mut">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span></button>`).join('')}</div>`;
   }else{
    h+=`<div class="sec">Razza (9)</div><div class="pick">${Object.entries(D5.RAZZE).map(([k,r])=>`<button class="carta" data-u="razza5e:${k}" aria-pressed="${N.razza===k}">${razzaThumb(k,N.genere)}<b>${esc(r.nome)}</b><span class="xs">Vel ${r.vel}m${r.scurovisione?` · Scuro ${r.scurovisione}m`:''}</span></button>`).join('')}</div>`;
    h+=`<div class="sec">Classe (12)</div><div class="pick">${Object.entries(D5.CLASSI).map(([k,cl])=>`<button class="carta" data-u="classe5e:${k}" aria-pressed="${N.classe===k}">${emb5e(cl)}<b>${esc(cl.nome)}</b><span class="xs">${esc(cl.gilda)} · d${cl.dv}</span></button>`).join('')}</div>`;
@@ -944,7 +958,7 @@ document.addEventListener('click',e=>{
   case 'rapida':{if(LS.get('sq_lobby')&&u.dataset.sicuro!=='1'){u.dataset.sicuro='1';toast('Sovrascrive la partita salvata: tocca di nuovo per confermare');return}
    const n=EROI_RAPIDI[v]?.[0]||'Senza nome',p=rifinisci5e(R5.creaDaArchetipo(v,{id:rid(10),owner:DEV,nome:n}),{genere:EROI_RAPIDI[v]?.[2]});APP.miei[p.id]=p;salvaMiei();APP.mio=p.id;LS.set('sq_mio',p.id);
    APP.S=C.nuova('La compagnia di '+n);LS.set('sq_lobby',APP.S);APP.tab='gioco';apriLobby(codice());manda({type:'unisci',pg:p});manda({type:'pronto',pid:p.id});scrollTo(0,0);return}
-  case 'tutorial':{if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
+  case 'tutorial':{if(S5D){avviaLezione();scrollTo(0,0);return render()}if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
   case 's5e':{APP.s5ePannello=null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
@@ -957,7 +971,7 @@ document.addEventListener('click',e=>{
    return;
   }
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
-  case 's5e_esci':{APP.scontro5e=null;return render()}
+  case 's5e_esci':{APP.scontro5e=null;APP.lezione=null;scrollTo(0,0);return render()}
   case 'asi':{const [pid,st]=v.split(':');if(!APP.asi||APP.asi.pid!==pid)APP.asi={pid,v:{}};const tot=Object.values(APP.asi.v).reduce((x,y)=>x+y,0);if(tot<2)APP.asi.v[st]=(APP.asi.v[st]||0)+1;return render()}
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}

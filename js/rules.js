@@ -244,7 +244,7 @@ function iniziaCombattimento(S,lista,origine,variante){
   S.fase='combattimento';
   const nomi=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg').map(c=>c.nome);
   log(S,`Combattimento tattico! ${nomi.join(', ')}.`,'mst','');
-  flash(S,{k:'carta',tit:nomi.slice(0,3).join(' · '),sub:`${nomi.length} nemici`,img:{mostro:st.nemici[0]&&st.nemici[0].id},tipo:origine});
+  flash(S,{k:'carta',tit:nomi.slice(0,3).join(' · '),sub:nomi.length>1?`${nomi.length} nemici`:'',img:{mostro:st.nemici[0]&&st.nemici[0].id},tipo:origine});
   if(L5().finito(S))fine5e(S);
   return;
  }

@@ -12,7 +12,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 cd "$ROOT"
 cp -r index.html css fonts js lib sfx data "$OUT"/
 mkdir -p "$OUT/art"; cp -r art/. "$OUT/art/"; rm -f "$OUT/art/_provino.png"
-sed -i "s#const PID=c=>'squarcio-v2-'#const PID=c=>'baratro-demo-v2-'#" "$OUT/js/net.js"
+sed -i "s#let prefisso='squarcio-v2-'#let prefisso='baratro-demo-v2-'#" "$OUT/js/net.js"
 grep -q "baratro-demo-v2-" "$OUT/js/net.js" || { echo "prefisso PeerJS non sostituito"; exit 1; }
 python3 - "$OUT/index.html" <<'PY'
 import sys

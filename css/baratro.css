@@ -804,3 +804,11 @@ nav.tabs .dot{background:var(--crimson-l);box-shadow:0 0 0 2px var(--bg-0),0 0 8
  .arena-ris{order:3;margin:0 auto 0 0}
  .arena-util .bt-mini{order:4;margin:0}
 }
+.arena-ai.lezione{border-left:3px solid var(--crimson-l)}
+.arena-ai.lezione b{display:block;font:700 14px/1.3 var(--f-title);margin-bottom:3px}
+@media (min-width:900px){.hero .hero-key{object-position:50% 4%!important}}
+/* il risultato non si legge prima che il dado si fermi */
+body:has(#tiro5e .tiro-carta.solo3d:not(.fermo)) :is(.arena-msg,.arena-ai.lezione,.arena-log-mini .xs:first-child){visibility:hidden}
+/* creazione: schede di solo testo su due colonne, senza parole spezzate */
+@media (max-width:599px){.pick:not(:has(img)){grid-template-columns:repeat(2,minmax(0,1fr))!important}.pick:not(:has(img)) b{hyphens:none}}
+.arena-util [hidden]{display:none!important}

@@ -144,11 +144,11 @@
       G.copertura(s.mappa, [], p, m).livello < 3 });
   }
 
-  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, rng = Math.random } = {}) {
+  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, cols = 10, rows = 8, vitaMostri = 1, rng = Math.random } = {}) {
     archetipi = archetipi || ORDINE_ARCHETIPI.slice(0, Math.max(1, Math.min(5, giocatori)));
     nMostri = nMostri || mostriPerGiocatori(archetipi.length);
     livello = livello || livelloPerStrato(strato);
-    const mappa = MAP.generaStanza({ strato, seed, cols: 10, rows: 8 });
+    const mappa = MAP.generaStanza({ strato, seed, cols, rows });
     const occupate = new Set();
     const postiPg = celleLibere(mappa, mappa.spawnPg, archetipi.length, occupate);
     const postiM = celleLibere(mappa, mappa.spawnMostri, nMostri, occupate);
@@ -158,7 +158,8 @@
       const m = pool[Math.floor(rng() * pool.length)];
       const scheda = m.v2 ? m : BR.convertiMostroLegacy(m, strato);
       const c = CR.daMostro(scheda, pos, `m${i + 1}`);
-      c.nome = `${scheda.nome} ${i + 1}`;
+      c.nome = postiM.length > 1 ? `${scheda.nome} ${i + 1}` : scheda.nome;
+      if (vitaMostri !== 1) { c.hpMax = Math.max(1, Math.round(c.hpMax * vitaMostri)); c.hp = c.hpMax; }
       creature.push(c);
     });
     const demo = {

@@ -417,7 +417,7 @@ const INCANTESIMI={
 
 const ARCHETIPI=[
  {
-  id:'muro',nome:'Il Muro',ruolo:'Tank / Prima linea',difficolta:'Facile',
+  id:'muro',nome:'Il Muro',ruolo:'Prima linea',difficolta:'Facile',
   razza:'nano',classe:'guerriero',
   stats:{FOR:16,DES:12,COS:16,INT:8,SAG:13,CAR:10},
   abilita:['atletica','percezione'],
@@ -449,7 +449,7 @@ const ARCHETIPI=[
   incantesimi:['dardo_fuoco','luce','dardo_incantato','scudo','sonno'],equip:[],semePaura:'campane'
  },
  {
-  id:'segnato',nome:'Il Segnato',ruolo:'Occultista / Danni a distanza',difficolta:'Media',
+  id:'segnato',nome:'Il Segnato',ruolo:'Danni a distanza',difficolta:'Media',
   razza:'tiefling',classe:'warlock',
   stats:{FOR:8,DES:14,COS:14,INT:10,SAG:12,CAR:17},
   abilita:['inganno','intimidire'],
