@@ -443,3 +443,6 @@ body.fascia5e .carta-nemico5e{bottom:calc(136px + env(safe-area-inset-bottom))}
 }
 /* bordo scuro attorno al tabellone: l'occhio va al centro illuminato (22-) */
 .board3d-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 50% 50%,transparent 58%,rgba(0,0,0,.55) 100%)}
+
+/* esito della prova nascosto finché il dado 3D non si ferma (niente spoiler sotto il riquadro del dado) */
+.dado-in-corso .giro{visibility:hidden}

@@ -125,7 +125,12 @@
       scurovisione: Number.isFinite(scheda.scurovisione) ? scheda.scurovisione : 12,
       resistenze: [...(scheda.resistenze || [])],
       immunita: [...(scheda.immunita || [])],
-      vulnerabilita: [...(scheda.vulnerabilita || [])]
+      vulnerabilita: [...(scheda.vulnerabilita || [])],
+      // boss: azioni e resistenze leggendarie, attacco speciale a ricarica (5-6 sul d6)
+      azioniLeggendarie: scheda.azioniLeggendarie || 0,
+      azioniLeggendarieMax: scheda.azioniLeggendarie || 0,
+      resistenzeLeggendarie: scheda.resistenzeLeggendarie || 0,
+      ricarica: scheda.ricarica ? { ...scheda.ricarica, danno: [...scheda.ricarica.danno], pronta: true } : null
     });
   }
 

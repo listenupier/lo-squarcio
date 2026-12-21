@@ -312,6 +312,31 @@ function variante(S){
  const V=C.VAR.mostri;if(!V.length||!S.combat)return;
  S.combat.nemici.forEach(n=>{if(n.elite||_.d(100)>35)return;const v=_.pick(V);n.n=`${n.n} ${String(v.prefisso).toLowerCase()}`;n.max=n.hp=Math.max(4,Math.round(n.hp*(v.vita||1)));n.atk+=v.atk||0;n.dif+=v.dif||0;if(v.abil)n.abil=v.abil;n.var=v.testo});
 }
+/* Prova di scena con PG 5e: la prova legacy (FOR/AGI/MEN) diventa un'abilità 5e (bridge); la tenta chi nel gruppo
+   ha il bonus più alto (caratteristica + competenza); malus Eco sulle prove mentali come nel vecchio sistema.
+   Se nel gruppo c'è un PG non 5e (partite vecchie) resta il calcolo vecchio: null. */
+const B5=()=>node?require('./dnd5e/bridge.js'):root.SQ_BRIDGE5E;
+const R5=()=>node?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
+const D5=()=>node?require('./dnd5e/data5e.js'):root.SQ_DND5E;
+const MENTALI=['INT','SAG','CAR'];
+const statProva=(D,abilita,stat5e)=>abilita?D.ABILITA[abilita].stat:stat5e;
+const extra5e=(p,k)=>(MENTALI.includes(k)?SQ.eco(p.eco)[1]:0)+SQ.passiva(p,'eventi');
+function bonus5e(D,p,abilita,stat5e){
+ const k=statProva(D,abilita,stat5e),mod=Math.floor(((p.stats[k]||10)-10)/2);
+ const pb=abilita&&Array.isArray(p.competenze)&&p.competenze.includes(abilita)?2+Math.floor(((p.livello||1)-1)/4):0;
+ return mod+pb+extra5e(p,k);
+}
+function prova5e(o,sc,pool){
+ const B=B5(),R=R5(),D=D5();
+ if(!B||!R||!D||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
+ const m=B.mappaProvaLegacy(o.prova,[o.t,sc&&sc.testo].filter(Boolean).join(' '));
+ const abilita=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
+ const chi=pool.slice().sort((a,b)=>bonus5e(D,b,abilita,m.stat5e)-bonus5e(D,a,abilita,m.stat5e))[0];
+ const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e)),rng:SQ.rng};
+ const r=abilita?R.provaAbilita(chi,abilita,o.prova.cd,opz):R.tiroSalvezza(chi,m.stat5e,o.prova.cd,opz);
+ const ok=r.tiro!==1&&(r.tiro===20||r.tot>=o.prova.cd);
+ return {chi,d:r.tiro,tot:r.tot,ok,abilita:abilita||m.stat5e};
+}
 function risolviScena(S){
  const c=S.c,sc=C.scena(S),opts=C.scelte(S,sc);if(!sc||!opts.length)return;
  const conta={};for(const pid in c.voti){const v=c.voti[pid];conta[v]=(conta[v]||0)+1}
@@ -319,10 +344,14 @@ function risolviScena(S){
  opts.forEach(o=>{const n=conta[o.i]||0;if(n>max||(n===max&&o.i===lv)){best=o.i;max=n}});
  const o=sc.scelte[best],voters=membri(S).filter(p=>c.voti[p.id]===best),pool=voters.length?voters:membri(S);
  let ok=true,chi=C.lettore(S),d=0,tot=0;
- if(o.prova){const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd);
+ let ab5=null;
+ if(o.prova){
+  const p5=prova5e(o,sc,pool);
+  if(p5){chi=p5.chi;d=p5.d;tot=p5.tot;ok=p5.ok;ab5=p5.abilita}
+  else{const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd)}
   _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:chi.nome,az:o.t})}
  const eff=(ok?o.ok:o.ko)||o.ok||{};const res=applicaEffetti(S,eff,chi);
- c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null};
+ c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null};
  _.log(S,`«${o.t}»${o.prova?` (${o.prova.stat} ${d}→${tot} su ${o.prova.cd})`:''}: ${c.esito.testo} ${res?'('+res+')':''}`,o.prova&&!ok?'fail':'',chi?.nome||'');
  c.voti={};c.votoT=0;
  if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}

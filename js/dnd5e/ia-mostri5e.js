@@ -102,6 +102,15 @@
         const r = CB.azione(s, { tipo: 'rialzati' }, { rng });
         eventi.push(...r.eventi);
       }
+      // boss: l'attacco speciale carico parte appena ci sono personaggi vicini (il motore controlla raggio e bersagli)
+      if (m.ricarica && m.ricarica.pronta) {
+        const r = CB.azione(s, { tipo: 'ricarica' }, { rng });
+        if (r.ok) {
+          eventi.push(...r.eventi);
+          if (!s.finito) eventi.push(...CB.azione(s, { tipo: 'fine' }, { rng }).eventi);
+          return eventi;
+        }
+      }
       const bers = scegliBersaglio(s, m);
       const inPortataOra = bers && mischia(m) && G.distanza(m, bers) <= mischia(m).portata;
       if (CO.ha(m, 'afferrato') && !inPortataOra && !puoTirare(s, m, bers || m)) {

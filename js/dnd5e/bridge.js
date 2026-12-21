@@ -71,7 +71,7 @@
         }
         return { stat5e: 'CAR', abilita: 'persuasione', cd };
       }
-      if (/leggi|decifr|studia|cerca|esamin|osserva|ricorda|storia|mappa|registro/i.test(txt)) {
+      if (/leggi|decifr|studia|cerca|esamin|ricorda|storia|mappa|registro/i.test(txt)) {
         return { stat5e: 'INT', abilita: 'indagare', cd };
       }
       if (/prega|altare|coro|campan|ritual|bened/i.test(txt)) {

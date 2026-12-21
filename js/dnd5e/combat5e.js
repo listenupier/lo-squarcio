@@ -386,11 +386,76 @@
     CO.scadenze(lista(s), 'inizio', c.id);
     s.turno = nuovoTurno(c);
     emetti(s, eventi, { tipo: 'turno', id: c.id, round: s.round });
+    inizioTurnoBoss(s, c, eventi, rng);
     cercaNascosti(s, c, eventi);
+  }
+
+  /* ---- Boss: azioni leggendarie e attacco speciale a ricarica ---- */
+  const RAGGIO_RICARICA = 3;
+  const nemiciDi = (s, c) => lista(s).filter((x) => x.lato !== c.lato && x.stato === 'attivo');
+
+  // all'inizio del proprio turno il boss recupera le azioni leggendarie e tenta di ricaricare l'attacco speciale (5-6 sul d6)
+  function inizioTurnoBoss(s, c, eventi, rng) {
+    if (c.azioniLeggendarieMax) c.azioniLeggendarie = c.azioniLeggendarieMax;
+    const rc = c.ricarica;
+    if (!rc || rc.pronta) return;
+    const tiro = Math.floor(rng() * 6) + 1;
+    if (tiro < (rc.min || 5)) return;
+    rc.pronta = true;
+    emetti(s, eventi, { tipo: 'ricarica_pronta', id: c.id, tiro, testo: `${c.nome} raccoglie le forze: ${rc.nome} è di nuovo pronta.` });
+  }
+
+  // a fine turno di un'altra creatura ogni boss a portata spende un'azione leggendaria per un attacco
+  function azioniLeggendarie(s, uscente, eventi, rng) {
+    for (const b of lista(s)) {
+      if (s.finito) return;
+      if (b === uscente || b.lato === 'pg' || b.stato !== 'attivo' || !(b.azioniLeggendarie > 0) || CO.incapacitato(b)) continue;
+      const colpo = attaccoLeggendario(s, b);
+      if (!colpo) continue;
+      b.azioniLeggendarie -= 1;
+      const n = eventi.length;
+      colpisci(s, b, colpo.bers, colpo.attacco, eventi, rng, 'attacco');
+      for (let i = n; i < eventi.length; i++) if (eventi[i].da === b.id) eventi[i].leggendaria = true;
+      controllaFine(s, eventi);
+    }
+  }
+
+  function attaccoLeggendario(s, b) {
+    const bersagli = nemiciDi(s, b).filter((x) => !CO.ha(x, 'invisibile')).sort((p, q) => (p.hp - q.hp) || (p.id < q.id ? -1 : 1));
+    for (const attacco of b.attacchi || []) {
+      const lim = attacco.tipo === 'distanza' && attacco.gittata ? attacco.gittata[0] : attacco.portata || 1;
+      const bers = bersagli.find((x) => G.distanza(b, x) <= lim && (attacco.tipo !== 'distanza' || G.lineaDiVista(s.mappa, b, x)));
+      if (bers) return { bers, attacco };
+    }
+    return null;
+  }
+
+  // attacco speciale: tiro salvezza per tutti i nemici entro RAGGIO_RICARICA, danno pieno se falliscono, metà se riescono
+  function usaRicarica(s, c, eventi, rng) {
+    const rc = c.ricarica;
+    if (!rc || !rc.pronta) return ko('non_carica');
+    if (!s.turno.azione) return ko('nessuna_azione');
+    const bersagli = nemiciDi(s, c).filter((x) => G.distanza(c, x) <= (rc.raggio || RAGGIO_RICARICA));
+    if (!bersagli.length) return ko('nessun_bersaglio');
+    s.turno.azione = false;
+    s.turno.attacchiRimasti = 0;
+    rc.pronta = false;
+    const danno = R5.tiraDadi(rc.danno, { rng }).tot;
+    emetti(s, eventi, { tipo: 'ricarica_usata', id: c.id, testo: `${c.nome} scatena ${rc.nome}!` });
+    for (const t of bersagli) {
+      const ts = CO.tiroSalvezza(t, rc.stat, rc.cd, { rng });
+      const q = ts.ok ? Math.floor(danno / 2) : danno;
+      infliggi(s, c, t, q, rc.tipo, eventi, rng, `${t.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${rc.cd}): ${q} danni`);
+      if (s.finito) break;
+    }
+    controllaFine(s, eventi);
+    return ok(eventi);
   }
 
   function passa(s, eventi, rng) {
     const uscente = attivo(s);
+    if (uscente) azioniLeggendarie(s, uscente, eventi, rng);
+    if (s.finito) return;
     if (uscente) {
       CO.scadenze(lista(s), 'fine', uscente.id);
       for (const id of MG.ritiraSalvezze(uscente, rng)) emetti(s, eventi, { tipo: 'condizione_finita', id: uscente.id, testo: `${uscente.nome} si scrolla di dosso: ${id.replace(/_/g, ' ')}.` });
@@ -519,6 +584,8 @@
       }
       case 'nascondi':
         return nascondi(s, c, eventi, rng);
+      case 'ricarica':
+        return usaRicarica(s, c, eventi, rng);
       case 'prepara': {
         if (!s.turno.azione) return ko('nessuna_azione');
         const a = (c.attacchi || []).find((x) => x.id === mossa.attacco) || (c.attacchi || [])[0];
