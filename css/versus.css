@@ -125,3 +125,8 @@ details summary{cursor:pointer;color:var(--oro);font-weight:700;min-height:36px;
 canvas.d3{width:120px;height:120px}
 .puoi{animation:pulsa 1.2s ease-in-out 3}
 @keyframes pulsa{50%{box-shadow:0 0 0 3px var(--lum)}}
+
+.hero{position:relative;overflow:hidden;padding:0;min-height:260px;display:flex;align-items:flex-end}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;filter:saturate(.8) brightness(.75)}
+.hero-tx{position:relative;padding:120px 16px 14px;width:100%;background:linear-gradient(180deg,transparent,rgba(10,10,12,.85) 45%,#0e0e10)}
+.hero-tx h1{text-shadow:0 3px 14px #000}
