@@ -41,7 +41,7 @@ SCELTE
    Fallimento: L'osso vi risponde con un battito identico al vostro. Effetti: eco +2
 2. Esaminate l'arco da lontano → c18_iscrizione
    Prova: AGI 12
-   Riuscita: Ci sono due tipi d'osso: umane, e altre, più grandi, non umane. Effetti: xp 20
+   Riuscita: Ci sono due tipi di ossa: umane, e altre, più grandi, non umane. Effetti: xp 20
    Fallimento: Il disegno vi sfugge. Effetti: eco +1
 3. Chiedete a Ysmera di leggerlo → c18_iscrizione
    Riuscita: Ysmera passa le dita sulle ossa. «Sono nomi. Tutti nomi di morti.» Effetti: xp 15
@@ -76,7 +76,7 @@ SCELTE
    Riuscita: Alcune verità si possono rimandare. Effetti: eco +1
 
 AMBIENTE
-- L'iscrizione è scalfita su una vertebra, a mano, con un coltello da cucina.
+- L'iscrizione è scalfita su una vertebra, a mano, con un chiodo.
 
 REGIA
 - Silenzio. Poi un graffio, forse una ciotola di cenere che scivola.
@@ -102,7 +102,7 @@ SCELTE
    Fallimento: Il nome scivola via, e il corpo si agita un attimo. Effetti: eco +1
 3. Ritiratevi senza fare rumore → c18_decisione
    Prova: AGI 12
-   Riuscita: Risalite i gradini su tre dita, come i ladri. Effetti: xp 15
+   Riuscita: Risalite i gradini in punta di piedi, come i ladri. Effetti: xp 15
    Fallimento: Un osso scricchiola. Il corpo respira più forte. Effetti: eco +1
 
 AMBIENTE
@@ -128,7 +128,7 @@ SCELTE
 1. Promettete di non bruciare più nomi → fine_capitolo
    Prova: MEN 13
    Riuscita: Fate un giuramento, tra di voi. Sarà difficile da mantenere. Effetti: xp 30, +segno: c18_nome_pronunciato
-   Fallimento: Sapete già che non lo manterrete tutto. Effetti: eco +1
+   Fallimento: Sapete già che non lo manterrete del tutto. Effetti: eco +1
 2. Dite che dipende dal prezzo → fine_capitolo
    Riuscita: Aldous scuote la testa. Ilwen alza lo sguardo, per un attimo, e distoglie. Effetti: eco +1
 3. Chiedete cosa fare con il corpo → fine_capitolo

@@ -32,7 +32,7 @@ Scene di raccordo e di bivio: c02_ultime.
 
 ### SCENA c02_cella — La cella
 Immagine: ossa
-Testo: Dietro una porta che nessuno ha chiuso a chiave c'è una cella piccola. Al centro una sedia di ferro, e legata alla sedia una donna anziana con la tunica nera dell'archivio. Ha le mani sul bracciolo, spezzate dita per dita: ogni nocca ha un colore diverso. Alza la testa. Respira. Dice di sapere chi siete.
+Testo: Dietro una porta che nessuno ha chiuso a chiave c'è una cella piccola. Al centro una sedia di ferro, e legata alla sedia una donna anziana con la tunica nera dell'archivio. Ha le mani sul bracciolo, spezzate dito per dito: ogni nocca ha un colore diverso. Alza la testa. Respira. Dice di sapere chi siete.
 
 DIALOGO
 - Ysolde Marrenth (voce rotta, controllata): «Ho chiesto dove andavano i nomi. Questo è quello che costa.»
@@ -43,7 +43,7 @@ SCELTE
 2. Controllate che non ci siano guardie → c02_ferri
    Prova: AGI 12
    Riuscita: La cella è vuota: i Ceneri sono usciti da poco. Sul tavolo c'è ancora una penna intinta. Effetti: xp 10
-   Fallimento: Una assi cede sotto il piede. La donna sorride: «Sono andati via. Non vi sentono.» Effetti: eco +1
+   Fallimento: Un'asse cede sotto il piede. La donna sorride: «Sono andati via. Non vi sentono.» Effetti: eco +1
 3. Slegatela subito → c02_ferri
    Riuscita: Le funi sono state sciolte e riannodate più volte: la sedia l'hanno ripulita per tempo. Effetti: xp 10
 

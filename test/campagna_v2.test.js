@@ -86,8 +86,8 @@ test('ritmo: uno scontro breve sulla prima scena chiave (obiettivo o terreno div
  const brevi=A.scene.filter(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.variante));
  assert.equal(brevi.length,RITMO.SCONTRI_PER_CAPITOLO>=2?24-RITMO.SENZA_BREVE.length:0);
  const v=A.scene.find(s=>s.id==='c01_scale').scelte[0].ok;
- assert.equal(v.variante.tipo,'resisti');assert.equal(NV.scheda(v.scontro[0]).ruolo!=='capo',true);
- assert.equal(A.scene.find(s=>s.id==='c02_ferri').scelte[0].ok.variante.tipo,'stretto');
+ assert.equal(v.variante.tipo,'stretto','il primo scontro si vince colpendo, non aspettando');assert.equal(NV.scheda(v.scontro[0]).ruolo!=='capo',true);
+ assert.equal(A.scene.find(s=>s.id==='c02_ferri').scelte[0].ok.variante.tipo,'resisti');
  assert.ok(!A.scene.find(s=>s.id==='c24_rivelazione').scelte.some(o=>o.ok&&o.ok.scontro));
  assert.equal(V2.adatta(ctx.SQ_VAULT_V2,NV,{...RITMO,SCONTRI_PER_CAPITOLO:1}).scene.filter(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.variante)).length,0,'con 1 sparisce');
 });

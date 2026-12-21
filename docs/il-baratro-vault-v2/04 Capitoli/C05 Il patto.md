@@ -32,7 +32,7 @@ Scene di raccordo e di bivio: c05_prigione.
 
 ### SCENA c05_biblioteca — La biblioteca
 Immagine: tazza_tavolo
-Testo: Corvenne è un frutteto murato in fondo alla terra, con alberi innestati e gabbie di ferro vuote sui rami. In mezzo c'è un padiglione di legno chiaro: una biblioteca piena di polvere. Una donna di sessantun anni versa tè in tazze sottili e aspetta che vi sediate. Ha i capelli bianchi raccolti, una vedova e un anello di vedova. Maelis Ornavane vi parla come a figli attesi.
+Testo: Corvenne è un frutteto murato in fondo alla terra, con alberi innestati e gabbie di ferro vuote sui rami. In mezzo c'è un padiglione di legno chiaro: una biblioteca piena di polvere. Una donna di sessantun anni versa tè in tazze sottili e aspetta che vi sediate. Ha i capelli bianchi raccolti, un abito nero e un anello da vedova. Maelis Ornavane vi parla come a figli attesi.
 
 DIALOGO
 - Maelis Ornavane (affabile, esatta): «Ho una verità e un conto. Il conto lo pagate voi.»
@@ -45,7 +45,7 @@ SCELTE
 3. Chiedete perché vi aspettava → c05_tazza
    Prova: MEN 13
    Riuscita: «Perché a Haldrim ho lasciato una porta aperta. E voi siete passati.» Effetti: xp 15
-   Fallimento: «Alle mie età si aspettano tutti.» Il tè ha un sapore di ferro. Effetti: eco +1
+   Fallimento: «Alla mia età si aspettano tutti.» Il tè ha un sapore di ferro. Effetti: eco +1
 
 AMBIENTE
 - Sugli scaffali ci sono libri tutti uguali, senza titolo.

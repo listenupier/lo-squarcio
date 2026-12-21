@@ -345,7 +345,7 @@ function sconfitta(S){
  S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;
  const v2=typeof SQ_CAMPAGNA_V2!=='undefined';
  log(S,v2?'La compagnia è caduta. Vi risvegliate accanto al fuoco spento: metà della lumite non c\'è più.':"La compagnia è caduta. L'Ordine della Corda vi riporta in superficie, uno per uno.",'morte','');
- flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?v2?'Vi risvegliate accanto al fuoco spento. Metà della lumite non c\'è più: il capitolo ricomincia.':"Vi risvegliate al tempio di Aldrenn. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Il Baratro ha preso tutta la compagnia."});
+ flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?v2?'Vi risvegliate accanto al fuoco spento. Metà della lumite non c\'è più, ma sapete dove tornare.':"Vi risvegliate al tempio di Aldrenn. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Il Baratro ha preso tutta la compagnia."});
 }
 function completaMissione(S,m,p){
  S.fatte[m.id]={chi:p?p.nome:'la compagnia',t:Date.now()};if(S.missione===m.id)S.missione='';
@@ -594,7 +594,11 @@ function fine5e(S){
  const vinto=st.scontro.esito==='vittoria';
  L5().riportaNeiPg(S);Object.values(S.pgs).forEach(p=>{if(is5ePg(p))ecoDaSan(p)});
  S.combat5e=null;
- if(vinto){S.combat={nemici:st.nemici.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{...(st.scontro.merito||{})},origine:st.origine,xp5e:st.xp5e,ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
+ /* «resistete»: chi si ritira non lascia bottino, e l'esperienza dipende da quanti ne avete abbattuti */
+ const mostri=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg'),vivi=mostri.filter(c=>c.stato==='attivo').length,ritirati=vinto&&vivi>0;
+ const quotaXp=ritirati?.25+.75*(mostri.length-vivi)/mostri.length:1,presi=ritirati?st.nemici.filter((n,i)=>st.scontro.creature['m'+(i+1)]?.stato!=='attivo'):st.nemici;
+ if(ritirati)log(S,vivi===mostri.length?'Avete resistito senza abbatterne nessuno: si ritirano con tutto quello che portavano.':`Avete resistito: ${vivi===1?'uno si ritira':vivi+' si ritirano'} nel buio.`,'mst','');
+ if(vinto){S.combat={nemici:presi.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{...(st.scontro.merito||{})},origine:st.origine,xp5e:Math.round(st.xp5e*quotaXp),ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
  else sconfitta(S);
 }
 SQ.tick5e=(S,ora)=>{if(!S.combat5e)return 'nulla';const r=L5().tick(S,ora);if(L5().finito(S))fine5e(S);return r};

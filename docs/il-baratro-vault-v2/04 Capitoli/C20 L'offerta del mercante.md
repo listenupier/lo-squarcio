@@ -70,7 +70,7 @@ SCELTE
 1. Chiedete cosa guadagna lui → c20_prezzo
    Prova: MEN 14
    Riuscita: Venn lascia che la domanda scivoli. «Ho un interesse pulito: voglio che il varco resti chiuso.» Non mente. Non dice tutto. Effetti: xp 35, +segno: c20_venn_smascherato
-   Fallimento: Venn sorride. «Niente.» E vi fa quasi credere. Effetti: eco +1
+   Fallimento: Venn sorride. «Niente.» E quasi ci credete. Effetti: eco +1
 2. Chiedete chi dovrebbe pagare → c20_prezzo
    Riuscita: Venn guarda ognuno di voi, uno a uno, e a ognuno sorride in modo diverso. Effetti: eco +1
 3. Chiedete tempo per decidere → c20_prezzo

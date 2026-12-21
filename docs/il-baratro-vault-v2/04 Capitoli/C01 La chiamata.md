@@ -143,7 +143,7 @@ LOG
 
 ### SCENA c01_cantine — Le cantine
 Immagine: ossa
-Testo: A Haldrim le volte sono basse e i ganci pendono dalle travi, in file, vuoti. Sul pavimento qualcuno ha lavato il pavimento con l'acqua, ma il sangue è nella calce. In fondo, su un tavolo, c'è una cassa di legno scuro, sigillata in cera nera. Canta, appena: una nota sola, bassa, come un bicchiere di vetro sfiorato.
+Testo: A Haldrim le volte sono basse e i ganci pendono dalle travi, in file, vuoti. Qualcuno ha lavato il pavimento con l'acqua, ma il sangue è rimasto nella calce. In fondo, su un tavolo, c'è una cassa di legno scuro, sigillata in cera nera. Canta, appena: una nota sola, bassa, come un bicchiere di vetro sfiorato.
 
 SCELTE
 1. Avvicinatevi alla cassa → c01_cassa
@@ -153,7 +153,7 @@ SCELTE
    Riuscita: Su ogni gancio, in ordine, c'è un'incisione: una data. L'ultima è di tre giorni fa. Effetti: xp 15
    Fallimento: Un gancio vi sfila di mano la lanterna. Ha preso peso, o voi forza. Effetti: vita -2
 3. Chiamate ad alta voce → c01_cassa
-   Riuscita: L'eco torna con una sillaba in più. Nessuno rispende, ma qualcosa muove un passo sopra le travi. Effetti: eco +1
+   Riuscita: L'eco torna con una sillaba in più. Nessuno risponde, ma qualcosa muove un passo sopra le travi. Effetti: eco +1
 
 AMBIENTE
 - L'aria è più calda al centro della stanza che alle pareti.

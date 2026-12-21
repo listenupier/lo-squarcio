@@ -91,7 +91,7 @@ LOG
 
 ### SCENA c21_cancello — Il Cancello si apre
 Immagine: muro_nomi
-Testo: L'arco comincia ad aprirsi. Non per mano vostra: si apre da solo, come una bocca. Dietro, il buio ha il colore della carne. Ilwen fa un passo avanti e posa le mani sulle ossa. «Tengo io», dice. «Uno di noi deve restare, e io so contare.» Aldous capisce solo ora. Urla il suo nome, e non c'è nessuno a risponderle.
+Testo: L'arco comincia ad aprirsi. Non per mano vostra: si apre da solo, come una bocca. Dietro, il buio ha il colore della carne. Ilwen fa un passo avanti e posa le mani sulle ossa. «Tengo io», dice. «Uno di noi deve restare, e io so contare.» Aldous capisce solo ora. Urla il suo nome, e non c'è nessuno a rispondergli.
 
 DIALOGO
 - Ilwen Marr (calma): «Papà. Papà, guarda me. Ti ricorderai, un minuto. È quanto basta.»

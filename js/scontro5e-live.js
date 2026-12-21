@@ -87,7 +87,8 @@
     const occupate = new Set();
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
     const tutti = listaNemici(S, lista, attivi, rng, origine);
-    const nem = va && va.nemiciInMeno ? tutti.slice(0, Math.max(1, tutti.length - va.nemiciInMeno)) : tutti;
+    const meno = va ? (va.nemiciInMeno || 0) + (attivi.length === 1 ? va.menoDaSolo || 0 : 0) : 0;
+    const nem = meno ? tutti.slice(0, Math.max(1, tutti.length - meno)) : tutti;
     const postiM = D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
     const creature = attivi.map((p, i) => {
@@ -102,6 +103,7 @@
       if (!base) return;
       const scheda = v2 ? NV2().perGiocatori(v2, attivi.length) : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
+      if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
       c.nome = `${scheda.nome} ${i + 1}`;
       c.tipoMostro = n.id;
       creature.push(c);

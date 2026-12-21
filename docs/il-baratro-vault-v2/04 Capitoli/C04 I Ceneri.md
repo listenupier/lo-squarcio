@@ -120,7 +120,7 @@ Immagine: lumite
 Testo: Ysmera ripiega il foglio. «Per il passaggio, un nome. Non il mio, non il vostro: un nome che avete già.» Vi lascia pensare. Il prezzo è un piccolo ricordo di qualcuno, che nessuno più userà. Lei non sa quale scegliate: lo saprà quando sarà bruciato.
 
 DIALOGO
-- Ysmera Tolle (tranquilla): «Un nome è l'unica cosa che si perde meno quando si dà via.»
+- Ysmera Tolle (tranquilla): «Un nome è la cosa che si perde meno quando si dà via.»
 
 SCELTE
 1. Date un nome che vi pesa → c04_partenza

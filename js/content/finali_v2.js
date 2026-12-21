@@ -118,6 +118,9 @@
     chirurgo: 'mercenario', predone: 'mercenario',
     esule: 'profeta', morrel: 'vittima'
   };
+  // id del background nel gioco (D5.BACKGROUND) quando non coincide con quello dei finali
+  const ALIAS_BG = { sangue: 'morrel'
+  };
 
   function leaderBg(S) {
     const membri = (S && S.membri) || [];
@@ -126,6 +129,7 @@
     const p = vivi[0] || Object.values(pgs)[0];
     const raw = String((p && (p.bg || p.background || p.archetipo)) || '').toLowerCase();
     for (const k of Object.keys(BG_RUOLO)) if (raw.includes(k)) return k;
+    for (const k of Object.keys(ALIAS_BG)) if (raw.includes(k)) return ALIAS_BG[k];
     return 'archivista';
   }
 
@@ -135,8 +139,30 @@
     return pgs.reduce((a, p) => a + p.san, 0) / pgs.length;
   }
 
+  /* I segni lasciati dalle scene (c16-c24, vedi conseguenze_v2.js) tradotti nelle condizioni dei finali. */
+  function condizioni(S) {
+    const g = { ...((S && S.c && S.c.segni) || {}) };
+    const ilwenViva = g.c21_ilwen_salvata && !g.c21_nome_bruciato;
+    const pgs = Object.values((S && S.pgs) || {}).filter((p) => p && p.stato !== 'morto');
+    const stigmi = pgs.reduce((a, p) => a + ((p.stigmi || []).length), 0);
+    const alleato = g.c24_nome_ilwen || g.c24_nome_ysmera;
+    if (g.c24_tutti_nomi) g.sacrificio_totale = 1;
+    else if (alleato && g.c24_sigillo_condiviso && (g.c23_nomi_detti || g.c23_tsathoggua_chiuso)) g.sigillo_condiviso = 1;
+    else if (g.c24_nome_aldous) g.ilwen_viva_aldous_morto = 1;
+    else if (alleato) { if (ilwenViva) g.concilio_vince = 1; else g.lutto_ripete = 1; }
+    else if (g.c24_nome_proprio) g.scelta_finale = 'chiudi';
+    else if (g.c24_sigillo_pietra) { if (g.c16_maelis_tradita) g.maelis_tradisce = 1; else g.scelta_finale = 'sigillo'; }
+    else if (g.c24_varco_riaperto || g.c24_varco_aperto) {
+      if (g.c24_varco_aperto && g.c24_inganno) g.risveglio = 1;
+      else if (pgs.length && stigmi >= 2 * pgs.length) g.trasformazione = 1;
+      else if (g.c19_debito_pagato) g.aldric_debito = 1;
+      else g.scelta_finale = g.c24_varco_riaperto ? 'apri' : 'aperto';
+    }
+    return g;
+  }
+
   function selezionaFinale(S) {
-    const segni = (S && S.c && S.c.segni) || {};
+    const segni = condizioni(S);
     const byId = (id) => FINALI.find((f) => f.id === id);
 
     // 1. Finale nascosto #27

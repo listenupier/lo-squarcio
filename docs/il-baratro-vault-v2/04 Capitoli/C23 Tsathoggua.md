@@ -58,7 +58,7 @@ LOG
 
 ### SCENA c23_trono — Il dio-rospo
 Immagine: occhio
-Testo: Tsathoggua è seduto, e il suo sedere è un monte. Ha la pelle che luccica di umidità, gli occhi coperti da palpebre pesanti, e una bocca larga quanto una galleria. Dorme, o fa finta. Intorno a lui, ordinati a cerchi, ci sono mille nomi scritti sul pavimento con una vernice che sembra sangue secco. Il dio-rospo apre un occhio. «Piccoli ospiti», dice, con una voce che sa di terra bagnata. «Siete lontani da casa.»
+Testo: Tsathoggua è seduto, grande come un monte. Ha la pelle che luccica di umidità, gli occhi coperti da palpebre pesanti, e una bocca larga quanto una galleria. Dorme, o fa finta. Intorno a lui, ordinati a cerchi, ci sono mille nomi scritti sul pavimento con una vernice che sembra sangue secco. Il dio-rospo apre un occhio. «Piccoli ospiti», dice, con una voce che sa di terra bagnata. «Siete lontani da casa.»
 
 DIALOGO
 - Tsathoggua (lento, umido): «Io tengo i nomi. Non ne ho mai perso uno. Perché dovrei darveli?»
@@ -120,7 +120,7 @@ LOG
 
 ### SCENA c23_fase_nomi — Seconda fase: i nomi
 Immagine: muro_nomi
-Testo: Il dio-rospo è stanco. I mille nomi sul pavimento, ora, sono gli unici che non si muovono. Ysmera vi si avvicina con il registro bianco. «Ora. Ognuno un nome, ad alta voce. Il nome di chi ha dato la vita per un altro. Il nome di chi ha perso il volto. Il nome di qualcuno che manca.» Il dio-rospo apre la bocca e dentro non c'è denti, c'è un buio dolce.
+Testo: Il dio-rospo è stanco. I mille nomi sul pavimento, ora, sono gli unici che non si muovono. Ysmera vi si avvicina con il registro bianco. «Ora. Ognuno un nome, ad alta voce. Il nome di chi ha dato la vita per un altro. Il nome di chi ha perso il volto. Il nome di qualcuno che manca.» Il dio-rospo apre la bocca e dentro non ci sono denti, c'è un buio dolce.
 
 DIALOGO
 - Tsathoggua (lento): «I nomi sono tutto quello che ho tenuto. Se li prendete, che cosa resta di me?»

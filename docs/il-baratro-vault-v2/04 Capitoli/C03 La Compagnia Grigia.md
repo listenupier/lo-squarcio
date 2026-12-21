@@ -65,11 +65,11 @@ Testo: Nella taverna c'è odore di zuppa e di sale. Una donna con le mani rosse 
 
 SCELTE
 1. Ringraziatela e chiedete il prezzo → c03_aldous
-   Riuscita: «Niente. Ho finito di contare la cucitura. Ne ho bisogno per smettere.» Effetti: vita +4, +segno: c03_ilwen_con_voi
+   Riuscita: «Niente. Ho finito di contare i punti. Ne avevo bisogno per smettere.» Effetti: vita +4, +segno: c03_ilwen_con_voi
 2. Chiedete come mai conta → c03_aldous
    Prova: MEN 12
    Riuscita: «Perché quando ho smesso, ho perso qualcuno.» Poi riprende: «Quattro. Cinque.» Effetti: xp 15, +segno: c03_ilwen_con_voi
-   Fallimento: Lei smette, ti guarda, e riprende da capo senza rispondere. Effetti: eco +1
+   Fallimento: Lei smette, vi guarda, e riprende da capo senza rispondere. Effetti: eco +1
 3. Lasciatela lavorare in silenzio → c03_aldous
    Riuscita: Finisce e vi lascia un'ultima benda. «Sette», dice, a nessuno. Effetti: +segno: c03_ilwen_con_voi
 
@@ -95,7 +95,7 @@ DIALOGO
 SCELTE
 1. Chiedete cosa è successo con la corda → c03_lumite
    Prova: MEN 13
-   Riuscita: «La corda tirava. Aveva peso di più di quanti c'erano. Ho tagliato per quelli sopra.» Non si giustifica. Effetti: xp 20
+   Riuscita: «La corda tirava. Reggeva il peso di più persone di quante ce ne fossero. Ho tagliato per quelli sopra.» Non si giustifica. Effetti: xp 20
    Fallimento: Sposta lo sguardo. «Non qui.» Effetti: eco +1
 2. Offritegli di unirsi al gruppo → c03_lumite
    Riuscita: Annuisce. «Scendo con voi. Non per voi.» Effetti: +segno: c03_aldous_con_voi

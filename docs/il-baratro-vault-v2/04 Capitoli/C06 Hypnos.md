@@ -43,7 +43,7 @@ SCELTE
    Fallimento: Aprite gli occhi, ma sono ancora nell'acqua: è solo più bassa. Effetti: eco +1
 3. Contate i nomi nel sogno → c06_tela
    Prova: MEN 14
-   Riuscita: La voce conta fino a mille e uno. Il millesimoprimo è il vostro. Effetti: xp 20
+   Riuscita: La voce conta fino a mille e uno. Il milleunesimo è il vostro. Effetti: xp 20
    Fallimento: Perdete il conto a tre. La voce ricomincia da capo, paziente. Effetti: eco +1
 
 AMBIENTE

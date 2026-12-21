@@ -191,7 +191,7 @@ LOG
 
 ### SCENA c24_fine — Dopo il Baratro
 Immagine: porta
-Testo: Il Cancello d'Ossa si richiude, con il rumore di una porta antica. La città, in superficie, non si accorge di niente. Qualcuno, a Aldrenn, si sveglia con una sensazione di assenza e non sa perché. Nel Baratro, la sala si svuota piano. Il silenzio ha un nuovo peso, e voi, senza accorgervene, lo state portando.
+Testo: Il Cancello d'Ossa si richiude, con il rumore di una porta antica. La città, in superficie, non si accorge di niente. Qualcuno, ad Aldrenn, si sveglia con una sensazione di assenza e non sa perché. Nel Baratro, la sala si svuota piano. Il silenzio ha un nuovo peso, e voi, senza accorgervene, lo state portando.
 
 SCELTE
 1. Risalite verso Aldrenn → fine_campagna

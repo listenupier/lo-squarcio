@@ -105,7 +105,7 @@ SCELTE
    Fallimento: «Non è un nome che amate.» Ritira le mani. Effetti: eco +1
 
 AMBIENTE
-- Nella palma del sacerdote c'è una scheggia di lumite grigia, scaldata.
+- Nel palmo del sacerdote c'è una scheggia di lumite grigia, scaldata.
 
 REGIA
 - Silenzio assoluto. Poi un respiro, e il rumore di una benda che si strappa.

@@ -56,7 +56,7 @@ LOG
 - Scoperto: I Thessali aspettano il gruppo da tempo.
 - Personaggi: i Thessali
 - Segni: nessuno
-- Aperto: Chi ha detto loro che saremmo venuti
+- Aperto: Chi ha detto loro che sareste venuti
 
 ### SCENA c15_sacerdoti — I sacerdoti
 Immagine: volto

@@ -61,7 +61,7 @@ LOG
 
 ### SCENA c16_tavolo — Il conto
 Immagine: consiglio
-Testo: Maelis apre il libro dei conti sull'orlo di una roccia. «Il Lutto era un incidente», dice. «Il resto è amministrazione. Nessuno voleva svegliarlo. Tutti volevano che la città restasse calda.» Legge, senza fretta, tre righe: il vostro nome, la data della cassa, e una cifra. «Voi mi avete venduto un uomo, e io ve ne ho dato un segreto. Il conto torna. Per ora.»
+Testo: Maelis apre il libro dei conti sull'orlo di una roccia. «Il Lutto era un incidente», dice. «Il resto è amministrazione. Nessuno voleva svegliarlo. Tutti volevano che la città restasse calda.» Legge, senza fretta, tre righe: il vostro nome, la data della cassa, e una cifra. «Voi mi avete venduto un uomo, e io vi ho dato un segreto. Il conto torna. Per ora.»
 
 SCELTE
 1. Accusate il Concilio di tortura → c16_rivelazione
@@ -95,7 +95,7 @@ DIALOGO
 SCELTE
 1. Affrontatelo con le parole → c16_scena
    Prova: MEN 14
-   Riuscita: «Mi avete scelti voi», dite. Lui annuisce: «Chiaro. Ma non è sempre stato chiaro a voi.» Effetti: xp 30, +segno: c16_venn_affrontato
+   Riuscita: «Ci avete scelti voi», dite. Lui annuisce: «Chiaro. Ma non è sempre stato chiaro a voi.» Effetti: xp 30, +segno: c16_venn_affrontato
    Fallimento: La voce vi si ferma in gola. Lui aspetta, con pazienza. Effetti: eco +2, +segno: c16_venn_affrontato
 2. Attaccatelo → c16_scena
    Prova: FOR 15

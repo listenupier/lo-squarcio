@@ -92,12 +92,12 @@ LOG
 
 ### SCENA c17_notte — La città che sale
 Immagine: occhio
-Testo: Nel cuore della notte, la cenere si solleva in un'onda lenta e un cielo di pietra nera sale dal fondo: torri senza angoli, finestre senza lati, una geometria che si rifiuta di restare ferma. Non fa rumore. Non c'è nessuno. Non è una città, è un respiro lungo. Chi guarda sente il ritmo diventare più forte, più vicino, quasi gentile.
+Testo: Nel cuore della notte, la cenere si solleva in un'onda lenta e una città di pietra nera sale dal fondo: torri senza angoli, finestre senza lati, una geometria che si rifiuta di restare ferma. Non fa rumore. Non c'è nessuno. Non è una città, è un respiro lungo. Chi guarda sente il ritmo diventare più forte, più vicino, quasi gentile.
 
 SCELTE
 1. Guardate la città salire → c17_alba
    Prova: MEN 15
-   Riuscita: Non vi impazzisce. Capite che non siete mai stati il suo scopo. È quasi un sollievo. Effetti: xp 40, eco +1, +segno: c17_ritmo_sentito
+   Riuscita: Non impazzite. Capite che non siete mai stati il suo scopo. È quasi un sollievo. Effetti: xp 40, eco +1, +segno: c17_ritmo_sentito
    Fallimento: Guardate. Il ritmo vi sceglie. Effetti: eco +3, +segno: c17_ritmo_sentito
 2. Chiudete gli occhi e coprite le orecchie → c17_alba
    Prova: FOR 12

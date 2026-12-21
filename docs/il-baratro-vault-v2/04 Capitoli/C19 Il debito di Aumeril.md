@@ -32,7 +32,7 @@ Scene di raccordo e di bivio: .
 
 ### SCENA c19_citta — La città nera
 Immagine: scala_calda
-Testo: Aumeril è una città di pietra nera e silenziosa. Ogni casa ha la porta aperta e la lampada spenta. Nelle strade, sulle soglie, ci sono ciotole vuote che qualcuno ha lasciato per i morti. Nessun morto è venuto a prenderle. Sul selciato, al centro della piazza, una crepa lunga quanto un edificio corre verso l'orizzonte: il Cancello d'Ossa, visto dal sopra.
+Testo: Aumeril è una città di pietra nera e silenziosa. Ogni casa ha la porta aperta e la lampada spenta. Nelle strade, sulle soglie, ci sono ciotole vuote che qualcuno ha lasciato per i morti. Nessun morto è venuto a prenderle. Sul selciato, al centro della piazza, una crepa lunga quanto un edificio corre verso l'orizzonte: il Cancello d'Ossa, visto da sopra.
 
 SCELTE
 1. Esplorate le case → c19_incrinatura
@@ -60,7 +60,7 @@ LOG
 
 ### SCENA c19_incrinatura — L'incrinatura
 Immagine: mano
-Testo: La crepa non è un buco: è una ferita. Dalle sue labbra sale un fumo caldo, e a ogni lampo di lumite bruciata nella città, il bordo si allarga di un dito. Ilwen ha contato: da quando siete a Aumeril, ha fatto tre dita. Aldous si inginocchia e prova a unire i bordi con le mani nude. Funziona, per un attimo.
+Testo: La crepa non è un buco: è una ferita. Dalle sue labbra sale un fumo caldo, e a ogni lampo di lumite bruciata nella città, il bordo si allarga di un dito. Ilwen ha contato: da quando siete ad Aumeril, si è allargata di tre dita. Aldous si inginocchia e prova a unire i bordi con le mani nude. Funziona, per un attimo.
 
 SCELTE
 1. Aiutate Aldous a tenere unito il bordo → c19_vael
@@ -96,7 +96,7 @@ SCELTE
    Riuscita: Il Cancello si apre di una spanna. Vael annuisce, quasi triste. «Grazie. Mi dispiace.» Effetti: eco +2, +segno: c19_cancello_aperto, +segno: c19_debito_pagato
 2. Rifiutate e tenete il Cancello chiuso → c19_dopo
    Prova: FOR 14
-   Riuscita: Gli state davanti e non vi muovete. Vael sospira. «Allora lo faremo per le brutte.» Effetti: xp 30, +segno: c19_cancello_chiuso, +segno: c19_debito_rifiutato
+   Riuscita: Gli state davanti e non vi muovete. Vael sospira. «Allora lo faremo con le cattive.» Effetti: xp 30, +segno: c19_cancello_chiuso, +segno: c19_debito_rifiutato
    Fallimento: La Compagnia vi spinge da parte, senza violenza ma senza gentilezza. Effetti: vita -3, +segno: c19_cancello_aperto, +segno: c19_debito_rifiutato
 3. Chiedete cosa cerca davvero → c19_dopo
    Prova: MEN 14
@@ -117,10 +117,10 @@ LOG
 
 ### SCENA c19_dopo — Dopo Vael
 Immagine: fuoco
-Testo: Il capitano è sceso, o se n'è andato. La Compagnia ha chiuso i ranghi. Per un po' nessuno parla. Ilwen siede sul bordo del pozzo, dove l'aria è ancora calda, e le sue mani, che non stanno mai ferme, restano per una volta aperte sulle ginocchia. Tra poco dovrete decidere se seguire Vael o aspettarlo.
+Testo: Il capitano è sceso, o se n'è andato. La Compagnia ha chiuso i ranghi. Per un po' nessuno parla. Ilwen siede sul bordo della crepa, dove l'aria è ancora calda, e le sue mani, che non stanno mai ferme, restano per una volta aperte sulle ginocchia. Tra poco dovrete decidere se seguire Vael o aspettarlo.
 
 DIALOGO
-- Ilwen Marr (piano): «Se fossi suo, forse avrei fatto lo stesso.»
+- Ilwen Marr (piano): «Se fossi stato in lui, forse avrei fatto lo stesso.»
 
 SCELTE
 1. Seguite Vael sotto il Cancello → fine_capitolo

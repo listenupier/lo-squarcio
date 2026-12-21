@@ -32,7 +32,7 @@ Scene di raccordo e di bivio: c11_cacciata.
 
 ### SCENA c11_palafitte — Le case sull'acqua
 Immagine: pozzo
-Testo: Selvane è un villaggio di palafitte su un'acqua nera e ferma, collegate da assi consumate. Gli abitanti hanno mani con una membrana tra le dita, occhi che non chiudono, schiene che si piegano un po' male. Nessuno si copre. Vi osservano da dietro i vetri senza voltarsi, come si osserva il tempo. Un uomo con le branchie sul collo vi indica la locanda.
+Testo: Selvane è un villaggio di palafitte su un'acqua nera e ferma, collegate da assi consumate. Gli abitanti hanno mani con una membrana tra le dita, occhi che non si chiudono, schiene che si piegano un po' male. Nessuno si copre. Vi osservano da dietro i vetri senza voltarsi, come si osserva il tempo. Un uomo con le branchie sul collo vi indica la locanda.
 
 SCELTE
 1. Seguite l'uomo alla locanda → c11_stigma

@@ -10,8 +10,10 @@ const SCONTRI_PER_CAPITOLO=2;
 const SENZA_BREVE=['c24'];
 /* lo scontro breve cambia obiettivo o terreno, a capitoli alterni; un nemico in meno del principale */
 const VARIANTI_BREVI=[
- {tipo:'resisti',giri:3,nemiciInMeno:1,testo:'Resistete fino alla fine del terzo giro: poi si ritirano.'},
- {tipo:'stretto',nemiciInMeno:1,cols:8,rows:5,testo:'Il passaggio è stretto: poco spazio per girare attorno.'}
+ /* il primo scontro della campagna è questo: nemici vicini, si vince solo colpendo */
+ {tipo:'stretto',nemiciInMeno:1,cols:8,rows:5,testo:'Il passaggio è stretto: poco spazio per girare attorno.'},
+ /* si vince anche solo resistendo, ma sono al completo, arrivano subito e chi non cade non lascia niente (rules.js, chiudi5e) */
+ {tipo:'resisti',giri:4,nemiciInMeno:0,menoDaSolo:1,cols:8,rows:6,testo:'Resistete fino alla fine del quarto giro: poi si ritirano. Ogni nemico abbattuto vale di più.'}
 ];
 /* Missioni facoltative, una per atto: si aprono dopo la prima scena chiave del capitolo «cap». */
 const MISSIONI=[
@@ -22,7 +24,7 @@ const MISSIONI=[
   luogo:{titolo:'La dogana allagata',vis:'lanterna',
    testo:"L'acqua arriva alle ginocchia. Le casse sono impilate su un soppalco, i sigilli di cera ancora rossi. Sulle travi qualcosa si muove e lascia segni bruciati nel legno bagnato.",
    furtivo:{t:'Salite in silenzio e calate le casse',stat:'AGI',cd:13,
-    ok:"Tre casse scendono senza un rumore. Dentro c'è lumite in barre, avvolto nella tela cerata.",
+    ok:"Tre casse scendono senza un rumore. Dentro c'è lumite in barre, avvolta nella tela cerata.",
     ko:"Una trave cede sotto il peso. I segni roventi si voltano tutti verso di voi."},
    forza:{t:'Prendetevele con la forza',testo:"Scendete dal soppalco con le armi in mano. Quelli sulle travi scendono a loro volta."},
    lascia:{t:'Lasciate perdere',testo:"Le casse restano dove sono. L'acqua continua a salire."}}},
@@ -47,7 +49,7 @@ const MISSIONI=[
     ok:"Le lampade passano di mano in mano senza un tintinnio. Quello nell'angolo non si volta.",
     ko:"Una lampada urta la pietra. Nell'angolo, qualcosa si volta."},
    forza:{t:'Affrontate quello che si alza',testo:"Si alza piano, come chi ha aspettato a lungo."},
-   lascia:{t:'Richiudete il muro',testo:"Ogni lumite bruciato qui allarga il Cancello. Forse è meglio che resti al buio."}}}
+   lascia:{t:'Richiudete il muro',testo:"Ogni lumite bruciata qui allarga il Cancello. Forse è meglio che resti al buio."}}}
 ];
 const RITMO={SCONTRI_PER_CAPITOLO,SENZA_BREVE,VARIANTI_BREVI,MISSIONI};
 if(node)module.exports=RITMO;else root.SQ_RITMO_V2=RITMO;
