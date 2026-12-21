@@ -1,0 +1,332 @@
+/* Il Baratro — Versus «La Corsa al Fondo»: interfaccia del telefono.
+   Disegna solo la vista ricevuta (il proprio stato privato e quello pubblico degli altri) e manda azioni.
+   Su chi apre il tavolo, la sessione tiene lo stato vero; sugli altri telefoni arriva tutto dalla rete. */
+(function () {
+  'use strict';
+  const K = window.SQ_VSCARTE, R = window.SQ_VS, SESS = window.SQ_VSSESS, NET = window.SQ_NET, IMG = window.SQ_IMG || window.IMG;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const Q = new URLSearchParams(location.search);
+  // Prova locale (?locale): ogni scheda è un telefono diverso, quindi memoria per scheda
+  const MEM = () => (NET.LOCALE ? sessionStorage : localStorage);
+  const LS = {
+    get(k, f = null) { try { const v = MEM().getItem('sqvs_' + k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } },
+    set(k, v) { try { MEM().setItem('sqvs_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    del(k) { try { MEM().removeItem('sqvs_' + k); } catch (e) {} }
+  };
+  const rid = (n) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
+  const codice = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+  const DEV = LS.get('dev') || (() => { const v = rid(12); LS.set('dev', v); return v; })();
+
+  const APP = { mode: 'home', V: null, sess: null, codice: null, sel: null, pegno: new Set(), tiroVisto: 0, rivVista: 0, scelta: null, aiuto: { a: null, premio: 1 }, logAperto: false };
+
+  /* ---------- utilità ---------- */
+  function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
+  function stato(t, ok) { const e = $('#stato'); e.className = 'stato ' + (ok === true ? 'ok' : ok === false ? 'ko' : ''); e.innerHTML = '<i></i>' + esc(t); }
+  const io = () => APP.V && APP.V.giocatori.find((g) => g.id === APP.V.io);
+  const gioc = (id) => APP.V && APP.V.giocatori.find((g) => g.id === id);
+  const nome = (id) => gioc(id)?.nome || '?';
+  const imgUrl = (n) => (IMG && IMG.url ? IMG.url(n) : 'art/' + n + '.webp');
+  function manda(a) {
+    if (!APP.sess) return;
+    if (APP.mode === 'host') { const e = APP.sess.azione(a); if (e) toast(e); }
+    else APP.sess.manda(a);
+  }
+  function vibra(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+  /* ---------- avvio sessione ---------- */
+  function apri(cod, salvato) {
+    const nomeG = ($('#nome')?.value || LS.get('nome') || '').trim();
+    if (!nomeG && !salvato) { toast('Scrivi il tuo nome'); return; }
+    const voc = document.querySelector('input[name=voc]:checked')?.value || LS.get('voc') || 'predone';
+    LS.set('nome', nomeG); LS.set('voc', voc);
+    APP.mode = 'host'; APP.codice = cod; LS.set('host', cod); LS.del('join');
+    APP.sess = SESS.ospita({
+      net: NET, codice: cod, dev: DEV, nome: nomeG || 'Host', vocazione: voc, stato: salvato,
+      onVista: (V) => { V.ricevutaIl = Date.now(); ricevi(V); }, onStato: stato,
+      salva: (S) => LS.set('tavolo', S)
+    });
+  }
+  function entra(cod) {
+    const nomeG = ($('#nome')?.value || LS.get('nome') || '').trim();
+    if (!nomeG) { toast('Scrivi il tuo nome'); return; }
+    const voc = document.querySelector('input[name=voc]:checked')?.value || LS.get('voc') || 'predone';
+    LS.set('nome', nomeG); LS.set('voc', voc);
+    APP.mode = 'client'; APP.codice = cod; LS.set('join', cod);
+    APP.sess = SESS.entra({ net: NET, codice: cod, dev: DEV, nome: nomeG, vocazione: voc, onVista: ricevi, onErrore: (e) => toast(e), onStato: stato });
+    render();
+  }
+  function esci() {
+    try { APP.sess && APP.sess.chiudi(); } catch (e) {}
+    if (APP.mode === 'client') LS.del('join');
+    APP.sess = null; APP.V = null; APP.mode = 'home'; stato('Non collegato'); render();
+  }
+
+  function ricevi(V) {
+    const prima = APP.V;
+    APP.V = V;
+    if (V.tiro && V.tiro.n !== APP.tiroVisto) { const primo = !APP.tiroVisto; APP.tiroVisto = V.tiro.n; if (!primo) mostraTiro(V.tiro); }
+    else if (V.rivelata && V.rivelata.n !== APP.rivVista) { const primo = !APP.rivVista; APP.rivVista = V.rivelata.n; if (!primo) mostraRivelata(V.rivelata); }
+    if (V.tiro && !APP.tiroVisto) APP.tiroVisto = V.tiro.n;
+    if (V.rivelata && !APP.rivVista) APP.rivVista = V.rivelata.n;
+    const mio = V.fase === 'gioco' && V.turno && V.turno.chi === V.io;
+    if (mio && (!prima || !prima.turno || prima.turno.chi !== V.io)) vibra([80, 60, 80]);
+    if (APP.sel && !io()?.mano.includes(APP.sel)) APP.sel = null;
+    for (const u of [...APP.pegno]) if (!io()?.mano.includes(u)) APP.pegno.delete(u);
+    render();
+  }
+
+  /* ---------- sovrapposizioni: tiro e carta scoperta ---------- */
+  let ovT = null;
+  function ov(html, ms) {
+    const e = $('#ov'); e.innerHTML = `<div class="box">${html}<p class="xs mut mt">Tocca per chiudere</p></div>`; e.classList.add('on');
+    clearTimeout(ovT); ovT = setTimeout(() => e.classList.remove('on'), ms || 3200);
+  }
+  function mostraTiro(t) {
+    const fughe = (t.fughe || []).map((f) => `<p class="sm">${esc(nome(f.id))} fugge: ${f.certa ? 'fumo d\'ambra, salvo' : `${f.tot} contro CD ${f.cd} — ${f.ok ? 'salvo' : 'preso'}`}</p>`).join('');
+    ov(`<h2>${t.vinto ? 'Vittoria' : 'Sconfitta'}</h2><p class="mut">${esc(nome(t.eroe))}</p>
+      <div class="dadi"><div><div class="dado">${t.dadoEroe}</div><div class="xs mut mt">Totale ${t.forzaEroe}</div></div><div><div class="dado c">${t.dadoCreature}</div><div class="xs mut mt">Creature ${t.forzaCreature}</div></div></div>${fughe}`, 4200);
+    vibra(t.vinto ? 60 : [120, 40, 120]);
+  }
+  function mostraRivelata(r) {
+    const c = K.carta(r.uid); if (!c) return;
+    ov(`<p class="xs mut">${esc(nome(r.chi))} varca la Soglia</p>${c.img ? `<img src="${esc(imgUrl(c.img))}" alt="" style="width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover">` : ''}<h2 class="mt">${esc(c.nome)}</h2><p class="sm">${esc(c.testo || '')}</p>`, 2200);
+  }
+  $('#ov').addEventListener('click', () => $('#ov').classList.remove('on'));
+
+  /* ---------- viste ---------- */
+  function vHome() {
+    const salv = LS.get('tavolo'), cod = LS.get('host');
+    const voc = LS.get('voc') || 'predone';
+    const pre = (Q.get('t') || '').toUpperCase();
+    return `<div class="pan" style="text-align:center"><h1>La Corsa al Fondo</h1>
+      <p class="mut">Sfida tra cercatori. Caldrith Venn ha promesso un desiderio a chi tocca per primo il fondo del Baratro. Gli altri sono rivali: si comprano alleanze, si tradiscono, si affossa chi è in testa. Un telefono a testa.</p></div>
+      <div class="pan"><div class="tit">Il tuo cercatore</div>
+      <label for="nome">Nome</label><input id="nome" maxlength="18" autocomplete="off" value="${esc(LS.get('nome') || '')}" placeholder="Il tuo nome">
+      <label>Vocazione</label><div class="voc">${Object.values(K.VOCAZIONI).map((v) => `<label><input type="radio" name="voc" value="${v.id}" ${v.id === voc ? 'checked' : ''}><span><b>${esc(v.nome)}</b><br><span class="sm mut">${esc(v.testo)}</span></span></label>`).join('')}</div></div>
+      ${NET.LOCALE ? '' : `<div class="pan"><div class="tit">Entra in un tavolo</div><label for="jc">Il codice sul telefono di chi ha aperto</label>
+      <input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(pre)}" placeholder="K7QX" style="font:900 30px Cinzel,serif;letter-spacing:.2em;text-align:center;text-transform:uppercase">
+      <button class="bt lum full mt" data-a="entra">Siediti al tavolo</button></div>`}
+      <div class="pan"><div class="tit">Apri un tavolo</div><p class="sm mut" style="margin-top:0">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Puoi aggiungere bot per i posti vuoti.</p>
+      ${salv && salv.v === 'vs1' && cod && salv.fase !== 'fine' ? `<button class="bt sang full" data-a="riprendi">Riprendi il tavolo ${esc(cod)}</button>` : ''}
+      <button class="bt ${salv && salv.fase !== 'fine' ? 'leg' : 'sang'} full mt" data-a="apri">Apri un tavolo nuovo</button>
+      ${NET.LOCALE ? `<p class="xs mut">Prova su un solo dispositivo: apri questa pagina in altre schede con lo stesso indirizzo e usa «Entra» con il codice. <input id="jc" maxlength="4" placeholder="Codice" style="margin-top:6px"><button class="bt leg full mt" data-a="entra">Entra (prova locale)</button></p>` : ''}</div>
+      ${regole()}
+      <p class="sm" style="text-align:center"><a href="index.html${NET.LOCALE ? '?locale' : ''}" style="color:var(--mut)">Torna alla campagna</a></p>`;
+  }
+  function regole() {
+    return `<details class="pan"><summary>Come si gioca</summary><div class="sm">
+      <p><b>Obiettivo.</b> Scendere per primi allo strato 12, Il Baratro. Dallo strato 11 si sfida il Guardiano: solo chi lo abbatte vince.</p>
+      <p><b>Il turno.</b> 1) Varca la Soglia: scopri una carta. Una creatura si combatte subito; un Sussurro ti colpisce. 2) Se non hai combattuto: sfida una creatura dalla tua mano, oppure fruga e prendi una Soglia coperta. 3) A fine turno tieni al massimo 5 carte: le altre le lasci a Caldrith Venn in cambio di lumite.</p>
+      <p><b>Lo scontro.</b> La tua forza è strato + oggetti + Stigmi, più un d6. La creatura somma la sua forza e un d6; i pareggi li vince lei. Se vinci scendi di strato (due per i signori) e peschi Reliquiari. Se perdi fuggi con un d20 contro la sua CD: se fallisci arriva la sua Ferita.</p>
+      <p><b>La finestra.</b> A ogni scontro tutti hanno 12 secondi per intervenire: potenziare la creatura, aiutare con un oggetto, sussurrare. Ogni carta giocata riapre i 12 secondi. Chi non ha carte utili passa da solo.</p>
+      <p><b>Patti e tradimenti.</b> Chi combatte può offrire a un rivale parte del bottino per aiutarlo. Chi ha Voltafaccia può tradire a metà scontro e passare con le creature: riceve lo Stigma Spergiuro, visibile a tutti.</p>
+      <p><b>Sanità.</b> Ogni creatura ha un Orrore che toglie Sanità, e anche fuggire costa. A 0 sei Perduto: salti il tuo turno e per un giro giochi per il Baratro (puoi solo affossare gli altri, e rubi una carta a chi uccide). Poi torni con 10 Sanità e uno Stigma.</p>
+      <p><b>Stigmi.</b> Marchi permanenti con un potere e un difetto. Puoi anche abbracciarne uno: due Reliquiari subito, ma il segno resta.</p>
+      <p><b>Caldrith Venn.</b> Nel tuo turno compra gli oggetti a lumite. Con 1000 lumite scendi di uno strato, ma il fondo non si compra.</p></div></details>`;
+  }
+  function vLobby() {
+    const V = APP.V, host = APP.mode === 'host';
+    const link = location.origin + location.pathname + '?t=' + APP.codice + (NET.LOCALE ? '&locale' : '');
+    let qr = ''; try { const q = window.qrcode(0, 'M'); q.addData(link); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) {}
+    return `<div class="pan" style="text-align:center"><div class="tit">Codice del tavolo</div><div class="codice">${esc(APP.codice)}</div>${qr ? `<div class="qr mt">${qr}</div>` : ''}<p class="xs mut">Gli altri aprono la Corsa al Fondo e inseriscono il codice, o inquadrano il QR.</p></div>
+      <div class="pan"><div class="tit">Al tavolo (${V ? V.giocatori.length : 0}/6)</div>
+      ${V ? V.giocatori.map((g) => `<div class="row sp" style="padding:6px 0;border-bottom:1px solid #222"><span><b>${esc(g.nome)}</b> <span class="xs mut">${esc(K.VOCAZIONI[g.vocazione]?.nome || '')}</span>${g.id === V.host ? ' <span class="tag">tavolo</span>' : ''}</span>${host && g.bot ? `<button class="bt pic leg" data-a="togli_bot" data-v="${esc(g.id)}">Togli</button>` : ''}</div>`).join('') : '<p class="mut">In collegamento…</p>'}
+      ${host ? `<div class="grid2 mt"><button class="bt leg" data-a="bot" ${V && V.giocatori.length >= 6 ? 'disabled' : ''}>Aggiungi un bot</button><button class="bt sang" data-a="inizia" ${V && V.giocatori.length >= 2 ? '' : 'disabled'}>Inizia la corsa</button></div><p class="xs mut">Da 2 a 6 giocatori. Consigliati 3-5.</p>` : '<p class="sm mut">Aspetta che chi ha aperto il tavolo inizi la partita.</p>'}
+      </div>${regole()}<button class="bt leg full" data-a="esci">Lascia il tavolo</button>`;
+  }
+  function vRivali() {
+    const V = APP.V;
+    return `<div class="rivali">${V.ordine.map((id) => { const g = gioc(id); if (!g) return ''; return `<div class="riv ${V.turno?.chi === id ? 'turno' : ''} ${id === V.io ? 'io' : ''} ${g.perduto ? 'perduto' : ''}">
+      <div class="n">${esc(g.nome)}${id === V.io ? ' (tu)' : ''}</div>
+      <div class="xs mut">Strato ${g.strato}/12 · forza ${V.forze[id]}</div><div class="barra"><b style="width:${g.strato / 12 * 100}%"></b></div>
+      <div class="xs mut">Sanità ${g.san}/${K.SAN_MAX}</div><div class="barra san"><b style="width:${g.san / K.SAN_MAX * 100}%"></b></div>
+      <div class="xs mut">${g.nMano} carte · ${g.lumite} lumite</div>
+      ${g.perduto ? '<span class="tag p">Perduto</span>' : ''}${g.stigmi.map((s) => `<span class="tag stig" title="${esc(K.STIGMI[s]?.testo)}">${esc(K.STIGMI[s]?.nome)}</span>`).join('')}
+      ${g.equip.length ? `<div class="xs" style="margin-top:3px;color:#bbb">${g.equip.map((u) => esc(K.carta(u)?.nome)).join(', ')}</div>` : ''}</div>`; }).join('')}</div>`;
+  }
+  function vDiscesa() {
+    const V = APP.V;
+    return `<div class="discesa" aria-label="La discesa">${K.STRATI.map((s, i) => { const qui = V.giocatori.filter((g) => g.strato === i + 1); const tu = qui.some((g) => g.id === V.io); return `<span class="${i === 11 ? 'f' : qui.length ? 'c' : ''}" title="${esc(s)}${qui.length ? ': ' + esc(qui.map((g) => g.nome).join(', ')) : ''}">${i + 1}${qui.length ? `<span class="pg">${qui.length > 2 ? '×' + qui.length : qui.map((g) => esc(g.nome.slice(0, 1).toUpperCase())).join('')}${tu ? '•' : ''}</span>` : ''}</span>`; }).join('')}</div>`;
+  }
+  function cartaHtml(uid, opt) {
+    const c = K.carta(uid); if (!c) return '';
+    opt = opt || {};
+    const tipi = { creatura: c.ruolo === 'capo' ? 'Signore di strato' : 'Creatura', sussurro: 'Sussurro', potenziamento: 'Potenziamento', richiamo: 'Richiamo', voltafaccia: 'Tradimento', equip: ({ mano: 'Una mano', due_mani: 'Due mani', corpo: 'Corpo', testa: 'Testa', amuleto: 'Amuleto', piedi: 'Piedi' })[c.slot], monouso: 'Monouso', lumite: 'Lumite', scendi: 'Scorciatoia' };
+    const st = c.tipo === 'creatura' ? `Forza ${c.forza} · Orrore ${c.orrore} · CD ${c.cd} · premio ${c.premio}<br><span class="mut">Ferita: ${esc(K.testoFerita(c.ferita))}</span>` : c.valore ? `Valore ${c.valore} lumite` : '';
+    return `<div class="carta ${c.mazzo} ${opt.gioc ? 'gioc' : ''} ${opt.sel ? 'sel' : ''}" data-a="sel" data-v="${esc(uid)}">
+      <div class="tp">${esc(tipi[c.tipo] || '')}</div>${c.img ? `<img src="${esc(imgUrl(c.img))}" alt="" loading="lazy">` : ''}<div class="nm">${esc(c.nome)}</div>
+      <div class="tx">${esc(c.tipo === 'creatura' ? '' : c.testo)}</div>${st ? `<div class="st">${st}</div>` : ''}${opt.az ? `<div class="az">${opt.az}</div>` : ''}</div>`;
+  }
+  function azioniCarta(uid) {
+    const V = APP.V, me = io(), g = V.giocabili.filter((x) => x.uid === uid), c = K.carta(uid);
+    const btn = (a, v, t, cls) => `<button class="bt pic ${cls || ''}" data-a="${a}" data-v="${esc(v)}">${esc(t)}</button>`;
+    const out = [];
+    const altri = V.giocatori.filter((x) => x.id !== V.io);
+    for (const x of g) {
+      if (x.azione === 'equipaggia') out.push(btn('equip', uid, 'Indossa', 'lum'));
+      else if (x.azione === 'usa') out.push(btn('usa', uid, 'Usa', 'lum'));
+      else if (x.azione === 'sfida') out.push(btn('sfida', uid, 'Sfidala ora', 'sang'));
+      else if (x.azione === 'sussurro') for (const t of [...altri, me]) out.push(btn('sussurro', uid + '|' + t.id, t.id === V.io ? 'Su di te' : 'Su ' + t.nome, t.id === V.io ? 'leg' : ''));
+      else if (x.azione === 'gioca') {
+        if (c.tipo === 'monouso' && c.bonus) { out.push(btn('gioca_lato', uid + '|eroe', '+' + c.bonus + ' a ' + nome(V.scontro.eroe), 'lum')); out.push(btn('gioca_lato', uid + '|creature', '+' + c.bonus + ' alle creature', 'sang')); }
+        else if (c.tipo === 'potenziamento' && V.scontro.creature.length > 1) V.scontro.creature.forEach((cr, i) => out.push(btn('gioca_i', uid + '|' + i, 'Su ' + K.carta(cr.uid).nome)));
+        else out.push(btn('gioca', uid, 'Gioca', c.tipo === 'voltafaccia' || c.bonus > 0 ? 'sang' : 'lum'));
+      }
+    }
+    const fuori = !V.scontro && V.turno?.chi === V.io && V.turno.fase !== 'soglia' && !me.perduto;
+    if (fuori && c.valore) out.push(btn('vendi', uid, 'Vendi a Venn (' + c.valore + ')', 'leg'));
+    if (fuori && V.turno.fase === 'pegno' && me.mano.length > K.MANO_MAX) out.push(btn('pegno_sel', uid, APP.pegno.has(uid) ? 'Tienila' : 'Lasciala a Venn', 'leg'));
+    return out.join('');
+  }
+  function vMano() {
+    const me = io(); if (!me) return '';
+    const V = APP.V, gioc = new Set(V.giocabili.map((x) => x.uid));
+    const fuori = !V.scontro && V.turno?.chi === V.io && V.turno.fase !== 'soglia';
+    const ord = me.mano.slice().sort((a, b) => (gioc.has(b) - gioc.has(a)));
+    return `<div class="pan"><div class="row sp"><div class="tit">La tua mano (${me.mano.length}${me.mano.length > K.MANO_MAX ? ', max ' + K.MANO_MAX + ' a fine turno' : ''})</div><span class="xs mut">Tocca una carta</span></div>
+      <div class="mano">${ord.length ? ord.map((u) => cartaHtml(u, { gioc: gioc.has(u), sel: APP.sel === u || APP.pegno.has(u), az: APP.sel === u || APP.pegno.has(u) ? azioniCarta(u) : '' })).join('') : '<p class="mut sm">Nessuna carta.</p>'}</div>
+      ${me.equip.length ? `<div class="tit mt">Indossi</div><div class="row">${me.equip.map((u) => `<span class="tag" style="font-size:13px;padding:4px 9px">${esc(K.carta(u).nome)} +${K.carta(u).bonus}${fuori ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="vendi" data-v="${esc(u)}">vendi ${K.carta(u).valore}</button>` : ''}${!V.scontro || (V.scontro.eroe !== V.io && V.scontro.alleato !== V.io) ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="togli" data-v="${esc(u)}">togli</button>` : ''}</span>`).join('')}</div>` : ''}
+      <div class="xs mut mt">${esc(K.VOCAZIONI[me.vocazione]?.nome)}: ${esc(K.VOCAZIONI[me.vocazione]?.testo)}</div></div>`;
+  }
+  function vScontro() {
+    const V = APP.V, sc = V.scontro, me = io();
+    const fin = V.finestra;
+    const eroe = sc.eroe === V.io, alleato = sc.alleato === V.io, pattoPerMe = sc.patto && sc.patto.a === V.io && !sc.alleato;
+    const passato = fin && fin.passati.includes(V.io);
+    const attesa = fin ? fin.inAttesa.filter((x) => !fin.passati.includes(x)) : [];
+    const candidati = V.giocatori.filter((g) => g.id !== V.io && !g.perduto);
+    const guardiano = sc.creature.some((c) => K.carta(c.uid).guardiano);
+    let az = '';
+    if (pattoPerMe) az = `<p><b>${esc(nome(sc.eroe))}</b> ti offre un patto: <b>${sc.patto.premio} Reliquiari</b> del bottino se lo aiuti. La tua forza (${V.forze[V.io]}) si somma alla sua.</p><div class="grid2"><button class="bt lum" data-a="patto_si">Accetta</button><button class="bt leg" data-a="patto_no">Rifiuta</button></div>`;
+    else if (eroe && !passato) {
+      az = `<button class="bt sang full" data-a="passo">Combatti ora</button>`;
+      if (!sc.alleato && !sc.patto && !guardiano && candidati.length && (sc.richieste || 0) < 2) {
+        const sel = APP.aiuto.a && candidati.some((g) => g.id === APP.aiuto.a) ? APP.aiuto.a : candidati[0].id;
+        az += `<details class="mt"><summary>Chiedi aiuto a un rivale</summary><label for="aiuto-a">A chi</label><select id="aiuto-a">${candidati.map((g) => `<option value="${esc(g.id)}" ${g.id === sel ? 'selected' : ''}>${esc(g.nome)} (forza ${V.forze[g.id]})</option>`).join('')}</select>
+          <label for="aiuto-p">Reliquiari che prometti</label><select id="aiuto-p">${[0, 1, 2, 3, 4, 5].map((n) => `<option ${n === APP.aiuto.premio ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="bt lum full mt" data-a="aiuto">Offri il patto</button></details>`;
+      }
+      if (sc.patto && !sc.alleato) az += `<p class="sm mut">In attesa della risposta di ${esc(nome(sc.patto.a))}…</p>`;
+    } else if (fin && !passato) az = `<button class="bt leg full" data-a="passo">${alleato ? 'Pronto, combatti' : 'Passo'}</button><p class="xs mut">Puoi giocare le carte evidenziate nella tua mano.</p>`;
+    else if (fin) az = '<p class="sm mut">Hai passato. Si aspetta il resto del tavolo.</p>';
+    const fe = sc.forze.eroe, fc = sc.forze.creature;
+    return `<div class="pan scontro"><div class="row sp"><div class="tit">${guardiano ? 'Il Guardiano del fondo' : 'Scontro'}</div><span class="xs mut">${esc(nome(sc.eroe))}${sc.alleato ? ' + ' + esc(nome(sc.alleato)) : ''}${sc.traditore ? ' (tradito!)' : ''}</span></div>
+      <div class="creature">${sc.creature.map((c) => { const k = K.carta(c.uid); return `<div class="creat">${k.img ? `<img src="${esc(imgUrl(k.img))}" alt="">` : ''}<div class="nm">${esc(k.nome)}</div><div class="xs">Forza ${k.forza}${c.bonus ? ` <b style="color:${c.bonus > 0 ? 'var(--sangl)' : 'var(--ok)'}">${c.bonus > 0 ? '+' : ''}${c.bonus}</b>` : ''} · CD fuga ${k.cd}</div><div class="xs mut">Se fuggi e fallisci: ${esc(K.testoFerita(k.ferita))}</div></div>`; }).join('')}</div>
+      <div class="vs"><div><div class="xs mut">${esc(nome(sc.eroe))}</div><div class="f ${fe > fc ? 'ok' : 'ko'}">${fe}</div><div class="xs mut">+ d6</div></div><div class="mut">contro</div><div><div class="xs mut">Creature</div><div class="f">${fc}</div><div class="xs mut">+ d6, vince i pareggi</div></div></div>
+      ${fin ? `<div class="timer"><b id="timer"></b></div><p class="xs mut" id="attesa">${attesa.length ? 'Può ancora intervenire: ' + attesa.map((x) => (x === V.io ? 'tu' : esc(nome(x)))).join(', ') : 'Tutti pronti'}</p>` : ''}
+      ${az}</div>`;
+  }
+  function vTurno() {
+    const V = APP.V, me = io(), t = V.turno, mio = t.chi === V.io;
+    if (!mio) return `<div class="pan"><div class="tit">Turno di ${esc(nome(t.chi))}</div><p class="mut sm">${t.fase === 'soglia' ? 'Sta per varcare la Soglia.' : t.fase === 'scelta' ? 'Decide se sfidare o frugare.' : 'Sta chiudendo il turno.'}</p>${V.giocabili.some((x) => x.azione === 'sussurro') ? '<p class="xs mut">I Sussurri si giocano nel tuo turno o durante uno scontro.</p>' : ''}</div>`;
+    if (me.perduto) return `<div class="pan"><div class="tit">Sei Perduto</div><p class="sm">Il tuo turno passa da solo.</p></div>`;
+    let h = `<div class="pan"><div class="tit">Tocca a te</div>`;
+    if (t.fase === 'soglia') h += `<p class="sm mut" style="margin-top:0">Varca la Soglia: scopri la prima carta del mazzo. Prima puoi indossare oggetti dalla mano.</p><button class="bt sang full" data-a="varca">Varca la Soglia</button>`;
+    else if (t.fase === 'scelta') {
+      h += `<p class="sm mut" style="margin-top:0">Nessuno scontro. Sfida una creatura dalla tua mano (toccala) o fruga nell'ombra.</p><div class="grid2"><button class="bt leg" data-a="fruga">Fruga nell'ombra</button>${me.strato >= 11 ? '<button class="bt sang" data-a="guardiano">Sfida il Guardiano</button>' : `<button class="bt leg" disabled>Guardiano dallo strato 11</button>`}</div>`;
+      if (me.strato >= 11) h += `<p class="xs mut">Guardiano: forza ${K.GUARDIANO.forza} + d6, Orrore ${K.GUARDIANO.orrore}. La tua forza: ${V.forze[V.io]}${me.malus ? ' -' + me.malus : ''} + d6. Contro di lui niente alleati.</p>`;
+    } else {
+      const troppe = me.mano.length - K.MANO_MAX;
+      if (troppe > 0) h += `<p class="sm">Hai ${me.mano.length} carte: scegline ${troppe} da lasciare a Caldrith Venn (tocca una carta, poi «Lasciala a Venn»). Selezionate: ${APP.pegno.size}.</p><div class="grid2"><button class="bt leg" data-a="pegno_auto">Scegli le meno preziose</button><button class="bt lum" data-a="pegno" ${APP.pegno.size >= troppe ? '' : 'disabled'}>Lascia ${APP.pegno.size} carte</button></div>`;
+      h += `<button class="bt sang full mt" data-a="fine" ${troppe > 0 ? 'disabled' : ''}>Fine turno</button>`;
+    }
+    if (t.fase !== 'soglia') h += `<details class="mt"><summary>Caldrith Venn, il mercante</summary><p class="sm mut">Hai ${me.lumite} lumite. Vendi gli oggetti dalla mano (toccali). Con ${K.COSTO_STRATO} lumite scendi di uno strato (non oltre l'11).</p><div class="grid2"><button class="bt leg" data-a="compra" ${me.lumite >= K.COSTO_STRATO && me.strato < 11 ? '' : 'disabled'}>Scendi di uno strato</button><button class="bt leg" data-a="stigma" ${!t.stigmaPreso && me.stigmi.filter((s) => s !== 'spergiuro').length < K.STIGMI_MAX ? '' : 'disabled'}>Abbraccia uno Stigma</button></div><p class="xs mut">Abbracciare uno Stigma: due Reliquiari subito, ma il segno resta per sempre (un potere e un difetto).</p></details>`;
+    return h + '</div>';
+  }
+  function vLog() {
+    const V = APP.V;
+    return `<details class="pan" ${APP.logAperto ? 'open' : ''} id="logd"><summary>Diario della corsa</summary><ul class="log">${V.log.slice().reverse().slice(0, 40).map((l) => `<li class="${esc(l.tono)}">${esc(l.txt)}</li>`).join('')}</ul></details>`;
+  }
+  function vFine() {
+    const V = APP.V, w = gioc(V.vincitore);
+    const ord = V.giocatori.slice().sort((a, b) => b.strato - a.strato);
+    return `<div class="pan" style="text-align:center"><h1>${esc(w?.nome)}</h1><p>ha abbattuto il Guardiano ed è sceso nel Baratro.${V.vincitore === V.io ? ' Hai vinto la corsa.' : ''}</p><p class="mut sm">Caldrith Venn sorride. Il desiderio ha sempre un prezzo.</p></div>
+      <div class="pan"><div class="tit">Classifica</div>${ord.map((g, i) => `<div class="row sp" style="padding:5px 0;border-bottom:1px solid #222"><span>${i + 1}. <b>${esc(g.nome)}</b></span><span class="sm mut">strato ${g.strato}${g.stigmi.length ? ' · ' + g.stigmi.length + (g.stigmi.length === 1 ? ' Stigma' : ' Stigmi') : ''}</span></div>`).join('')}</div>
+      ${vLog()}<button class="bt sang full" data-a="esci">Torna all'inizio</button>`;
+  }
+  function vGioco() {
+    const V = APP.V, me = io();
+    if (!me) return `<div class="pan"><p>Questa partita è già iniziata senza di te.</p><button class="bt leg full" data-a="esci">Esci</button></div>`;
+    return `${vRivali()}${vDiscesa()}${V.scontro ? vScontro() : vTurno()}${vMano()}${vLog()}
+      <div class="row sp" style="margin:8px 2px"><span class="xs mut">Tavolo ${esc(APP.codice)} · mazzo Soglie ${V.mazzi.soglie} · Reliquiari ${V.mazzi.reliquiari}</span><button class="bt pic leg" data-a="esci">Esci</button></div>`;
+  }
+
+  function render() {
+    const keep = {}; ['nome', 'jc'].forEach((k) => { const e = document.getElementById(k); if (e) keep[k] = e.value; });
+    const sx = window.scrollX, sy = window.scrollY;
+    const manoScroll = document.querySelector('.mano')?.scrollLeft || 0;
+    let h;
+    if (APP.mode === 'home') h = vHome();
+    else if (!APP.V) h = `<div class="pan"><p>Collegamento al tavolo ${esc(APP.codice)}…</p><p class="sm mut">Chi ha aperto il tavolo deve avere la pagina aperta e lo schermo acceso.</p><button class="bt leg full" data-a="esci">Annulla</button></div>`;
+    else if (APP.V.fase === 'lobby') h = vLobby();
+    else if (APP.V.fase === 'fine') h = vFine();
+    else h = vGioco();
+    $('#app').innerHTML = h;
+    for (const k in keep) { const e = document.getElementById(k); if (e && keep[k]) e.value = keep[k]; }
+    const m = document.querySelector('.mano'); if (m) m.scrollLeft = manoScroll;
+    window.scrollTo(sx, sy);
+    aggiornaTimer();
+  }
+  function aggiornaTimer() {
+    const V = APP.V, b = document.getElementById('timer');
+    if (!V || !V.finestra || !b) return;
+    const resta = Math.max(0, V.finestra.restaMs - (Date.now() - (V.ricevutaIl || Date.now())));
+    b.style.width = (resta / K.FINESTRA_MS * 100) + '%';
+  }
+  setInterval(aggiornaTimer, 200);
+
+  /* ---------- eventi ---------- */
+  document.addEventListener('toggle', (e) => { if (e.target.id === 'logd') APP.logAperto = e.target.open; }, true);
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'aiuto-a') APP.aiuto.a = e.target.value;
+    if (e.target.id === 'aiuto-p') APP.aiuto.premio = +e.target.value;
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+    const a = el.dataset.a, v = el.dataset.v;
+    if (a !== 'sel') e.stopPropagation();
+    switch (a) {
+      case 'apri': return apri(codice());
+      case 'riprendi': return apri(LS.get('host') || codice(), LS.get('tavolo'));
+      case 'entra': { const c = (document.getElementById('jc')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 4) return toast('Il codice ha 4 caratteri'); return entra(c); }
+      case 'esci': return esci();
+      case 'bot': { const r = APP.sess.aggiungiBot(); if (r) toast(r); return; }
+      case 'togli_bot': return APP.sess.togliBot(v);
+      case 'inizia': return manda({ type: 'inizia' });
+      case 'sel': {
+        if (e.target.closest('button')) return;
+        APP.sel = APP.sel === v ? null : v; return render();
+      }
+      case 'pegno_auto': { const me = io(), troppe = me.mano.length - K.MANO_MAX; APP.pegno = new Set(me.mano.slice().sort((x, y) => (K.carta(x).valore || 0) - (K.carta(y).valore || 0)).slice(0, troppe)); return render(); }
+      case 'varca': return manda({ type: 'varca' });
+      case 'fruga': return manda({ type: 'fruga' });
+      case 'guardiano': return manda({ type: 'guardiano' });
+      case 'fine': APP.pegno.clear(); return manda({ type: 'fine' });
+      case 'pegno': { const u = [...APP.pegno]; APP.pegno.clear(); return manda({ type: 'pegno', uids: u }); }
+      case 'pegno_sel': if (APP.pegno.has(v)) APP.pegno.delete(v); else APP.pegno.add(v); APP.sel = null; return render();
+      case 'compra': return manda({ type: 'compra_strato' });
+      case 'stigma': return manda({ type: 'abbraccia_stigma' });
+      case 'equip': APP.sel = null; return manda({ type: 'equipaggia', uid: v });
+      case 'togli': return manda({ type: 'togli', uid: v });
+      case 'vendi': APP.sel = null; return manda({ type: 'vendi', uid: v });
+      case 'usa': APP.sel = null; return manda({ type: 'usa', uid: v });
+      case 'sfida': APP.sel = null; return manda({ type: 'sfida', uid: v });
+      case 'sussurro': { const [u, t] = v.split('|'); APP.sel = null; return manda({ type: 'sussurro', uid: u, a: t }); }
+      case 'gioca': APP.sel = null; return manda({ type: 'gioca', uid: v });
+      case 'gioca_lato': { const [u, l] = v.split('|'); APP.sel = null; return manda({ type: 'gioca', uid: u, lato: l }); }
+      case 'gioca_i': { const [u, i] = v.split('|'); APP.sel = null; return manda({ type: 'gioca', uid: u, i: +i }); }
+      case 'passo': return manda({ type: 'passo' });
+      case 'patto_si': return manda({ type: 'rispondi_patto', si: true });
+      case 'patto_no': return manda({ type: 'rispondi_patto', si: false });
+      case 'aiuto': { const t = document.getElementById('aiuto-a')?.value, p = +(document.getElementById('aiuto-p')?.value || 1); APP.aiuto = { a: t, premio: p }; return manda({ type: 'chiedi_aiuto', a: t, premio: p }); }
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') render(); });
+
+  /* ---------- avvio ---------- */
+  if (NET.LOCALE) stato('Prova locale', true);
+  const t0 = (Q.get('t') || '').toUpperCase();
+  if (LS.get('join') && (!t0 || t0 === LS.get('join')) && LS.get('nome')) entra(LS.get('join'));
+  else render();
+  window.SQ_VSUI = { APP, render, manda };
+})();
