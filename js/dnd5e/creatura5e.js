@@ -130,7 +130,10 @@
       azioniLeggendarie: scheda.azioniLeggendarie || 0,
       azioniLeggendarieMax: scheda.azioniLeggendarie || 0,
       resistenzeLeggendarie: scheda.resistenzeLeggendarie || 0,
-      ricarica: scheda.ricarica ? { ...scheda.ricarica, danno: [...scheda.ricarica.danno], pronta: true } : null
+      ricarica: scheda.ricarica ? { ...scheda.ricarica, danno: [...scheda.ricarica.danno], pronta: true } : null,
+      // tana: effetti all'inizio di ogni giro (combat5e.azioneTana)
+      tana: Array.isArray(scheda.tana) ? scheda.tana.map((t) => ({ ...t, ...(t.danno ? { danno: [...t.danno] } : {}) })) : null,
+      tanaUltima: -1
     });
   }
 

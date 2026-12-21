@@ -109,6 +109,11 @@
         { id: 'att_1', nome: 'Soffio di fango nero', bonus: 10, danno: [4, 8, 2], tipo: 'acido', gittata: [6, 12] }
       ],
       ricarica: { nome: 'Marea del Pozzo', min: 5, cd: 17, stat: 'COS', danno: [6, 8, 0], tipo: 'necrotico' },
+      // tana: un effetto all'inizio di ogni giro, a turno, mai lo stesso due volte di fila
+      tana: [
+        { nome: 'Il fango si alza', testo: 'Il fondo del Pozzo si gonfia e afferra le caviglie.', tipo: 'condizione', stat: 'FOR', cd: 15, condizione: 'trattenuto' },
+        { nome: 'Esalazioni del Pozzo', testo: 'Dal fango sale un vapore che brucia la gola.', tipo: 'danno', stat: 'COS', cd: 15, danno: [2, 6, 0], tipoDanno: 'veleno' }
+      ],
       resistenzeLeggendarie: 3, azioniLeggendarie: 3,
       resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['veleno'], vulnerabilita: [],
       scurovisione: 24, elite: true, v2: true, img: 'nemico_12_tsathoggua' },
@@ -119,6 +124,10 @@
         { id: 'att_1', nome: 'Lama delle Mille Forme', bonus: 11, danno: [3, 10, 4], tipo: 'forza', portata: 2 }
       ],
       ricarica: { nome: 'Frattura del Nome', min: 6, cd: 19, stat: 'SAG', danno: [6, 10, 0], tipo: 'psichico' },
+      tana: [
+        { nome: 'Mille voci', testo: 'Ognuno sente il proprio nome detto da una voce che non conosce.', tipo: 'condizione', stat: 'SAG', cd: 16, condizione: 'spaventato' },
+        { nome: 'Il buio si piega', testo: 'Le ombre si chiudono come una mano.', tipo: 'danno', stat: 'DES', cd: 16, danno: [3, 6, 0], tipoDanno: 'psichico' }
+      ],
       resistenzeLeggendarie: 3, azioniLeggendarie: 3,
       resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['psichico'], vulnerabilita: [],
       scurovisione: 24, elite: true, v2: true, img: 'nemico_12_nyarlathotep' }

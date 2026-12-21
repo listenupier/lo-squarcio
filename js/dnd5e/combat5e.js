@@ -452,6 +452,32 @@
     return ok(eventi);
   }
 
+  // tana del boss: all'inizio di ogni giro un effetto su tutti i nemici del boss, a turno (mai lo stesso due volte di fila).
+  // Tiro salvezza: chi fallisce subisce danno pieno o la condizione fino alla fine del suo turno; chi riesce, metà danno e niente condizione.
+  function azioneTana(s, eventi, rng) {
+    for (const b of lista(s)) {
+      if (s.finito) return;
+      if (b.lato === 'pg' || b.stato !== 'attivo' || !Array.isArray(b.tana) || !b.tana.length || CO.incapacitato(b)) continue;
+      const i = (Number.isInteger(b.tanaUltima) ? b.tanaUltima + 1 : 0) % b.tana.length;
+      b.tanaUltima = i;
+      const t = b.tana[i];
+      emetti(s, eventi, { tipo: 'tana', id: b.id, effetto: t.nome, testo: `${t.nome}. ${t.testo || ''}`.trim() });
+      const danno = t.tipo === 'danno' && t.danno ? R5.tiraDadi(t.danno, { rng }).tot : 0;
+      for (const x of nemiciDi(s, b)) {
+        const ts = CO.tiroSalvezza(x, t.stat, t.cd, { rng });
+        if (t.tipo === 'danno') {
+          const q = ts.ok ? Math.floor(danno / 2) : danno;
+          infliggi(s, b, x, q, t.tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${t.cd}): ${q} danni`);
+          if (s.finito) return;
+        } else if (!ts.ok && t.condizione) {
+          CO.aggiungi(x, t.condizione, { fonte: b.id, scade: { quando: 'fine', di: x.id } });
+          emetti(s, eventi, { tipo: 'condizione', id: x.id, condizione: t.condizione, testo: `${x.nome} non resiste (${ts.tot} contro ${t.cd}): ${t.condizione.replace(/_/g, ' ')}.` });
+        }
+      }
+      controllaFine(s, eventi);
+    }
+  }
+
   function passa(s, eventi, rng) {
     const uscente = attivo(s);
     if (uscente) azioniLeggendarie(s, uscente, eventi, rng);
@@ -468,6 +494,8 @@
       if (s.idx >= s.ordine.length) {
         s.idx = 0;
         s.round += 1;
+        azioneTana(s, eventi, rng);
+        if (s.finito) return;
       }
       const c = attivo(s);
       // gli effetti legati al turno di chi viene saltato scadono comunque

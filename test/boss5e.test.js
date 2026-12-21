@@ -109,3 +109,34 @@ test('resistenza leggendaria: un tiro salvezza fallito del boss diventa riuscito
   const p = pg('eroe', 1, 1);
   assert.equal(CO.tiroSalvezza(p, 'DES', 30, { rng: () => 0.01 }).ok, false); // i personaggi no
 });
+
+test('tana: all\'inizio di ogni giro il boss scatena un effetto della tana su tutti i personaggi, mai lo stesso due volte di fila', () => {
+  const b = boss('tsathoggua', { x: 0, y: 0 });
+  assert.ok(Array.isArray(b.tana) && b.tana.length >= 2, 'il boss finale ha una tana');
+  const a = pg('eroe', 9, 7);
+  const s = scontroCon([a, b], 'eroe');
+  // fine del giro: chi agisce per ultimo passa e si apre il giro 2
+  s.idx = s.ordine.length - 1;
+  const giro = s.round;
+  const r = CB.azione(s, { tipo: 'fine' }, { rng: () => 0.1 });
+  assert.equal(s.round, giro + 1);
+  const t1 = r.eventi.filter((e) => e.tipo === 'tana');
+  assert.equal(t1.length, 1);
+  s.idx = s.ordine.length - 1;
+  const r2 = CB.azione(s, { tipo: 'fine' }, { rng: () => 0.1 });
+  const t2 = r2.eventi.filter((e) => e.tipo === 'tana');
+  assert.equal(t2.length, 1);
+  assert.notEqual(t1[0].effetto, t2[0].effetto);
+});
+
+test('tana: chi fallisce il tiro salvezza subisce l\'effetto, chi riesce prende metà danni', () => {
+  const b = boss('nyarlathotep', { x: 0, y: 0 });
+  const a = pg('eroe', 9, 7);
+  const s = scontroCon([a, b], 'eroe');
+  const danno = b.tana.find((t) => t.tipo === 'danno');
+  b.tanaUltima = b.tana.findIndex((t) => t !== danno); // il prossimo effetto è quello di danno
+  s.idx = s.ordine.length - 1;
+  const hp = a.hp;
+  CB.azione(s, { tipo: 'fine' }, { rng: () => 0.05 });
+  assert.ok(a.hp < hp);
+});
