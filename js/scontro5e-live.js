@@ -103,6 +103,9 @@
       if (!base) return;
       const scheda = v2 ? NV2().perGiocatori(v2, attivi.length) : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
+      const tp = tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'));
+      c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
+      for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
       // il numero serve solo a distinguere due nemici uguali
       const uguali = nem.filter((x) => x.id === n.id).length;
@@ -126,6 +129,16 @@
     st.turnoT = Date.now();
     return st;
   }
+
+  // Tempra dei nemici: con i poteri di classe un gruppo unito è forte, quindi giù in fondo resistono e picchiano di più.
+  // Lo strato 0 (primo atto, si impara) resta com'è. Tarata con le simulazioni: qualche sconfitta, mai un muro.
+  function tempra(strato, n, grosso) {
+    const T = root.SQ_TEMPRA || TEMPRA;
+    if (!strato) return { vita: 1, danno: 1 };
+    const t = T[Math.min(4, Math.max(1, n))];
+    return grosso ? { vita: 1 + (t.vita - 1) / 2, danno: 1 + (t.danno - 1) / 2 } : t;
+  }
+  const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 } };
 
   function chiaveTurno(st) {
     const s = st.scontro;
@@ -287,7 +300,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { tempra, TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;

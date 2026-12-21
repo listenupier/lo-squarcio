@@ -167,7 +167,7 @@
 
   function lancia(s, c, mossa, eventi, rng, H) {
     const { emetti, colpisci, infliggi, controllaFine, ok, ko } = H;
-    const sp = D5.INCANTESIMI[mossa.id];
+    let sp = D5.INCANTESIMI[mossa.id];
     if (!sp || !(c.incantesimi || []).includes(sp.id)) return ko('incantesimo_sconosciuto');
     if (!lanciabile(sp)) return ko('incantesimo_non_disponibile');
     if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) return ko(sp.tempo === 'bonus' ? 'nessuna_azione_bonus' : 'nessuna_azione');
@@ -197,6 +197,11 @@
       }
     }
 
+    // con una carica più alta del necessario la magia è più forte: un dado in più per livello
+    if (sp.livello > 0 && liv > sp.livello) {
+      const su = liv - sp.livello;
+      sp = { ...sp, ...(sp.danno ? { danno: [sp.danno[0] + su, sp.danno[1]] } : {}), ...(sp.cura ? { cura: [sp.cura[0] + su, sp.cura[1]] } : {}), ...(sp.pfTemp ? { pfTemp: sp.pfTemp * liv } : {}) };
+    }
     // si paga solo dopo i controlli
     if (sp.tempo === 'bonus') s.turno.bonus = false;
     else { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
@@ -209,7 +214,7 @@
       const raggi = sp.scalaRaggi ? scalaCantrip(c) : (sp.raggi || 1);
       const att = {
         id: sp.id, nome: sp.nome, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c),
-        danno: dadiDanno(c, sp), tipoDanno: sp.dannoTipo, portata: Math.max(1, sp.gittata), gittata: [sp.gittata, sp.gittata]
+        danno: dadiDanno(c, sp), tipoDanno: sp.dannoTipo, portata: Math.max(1, sp.gittata), gittata: [sp.gittata, sp.gittata], magia: true
       };
       for (let i = 0; i < raggi && principale.stato !== 'morto'; i++) colpisci(s, c, principale, att, eventi, rng, 'incantesimo');
     } else if (sp.tipo === 'automatico') {
@@ -318,7 +323,40 @@
     return via.map((x) => x.id);
   }
 
-  const SQ_MAGIA5E = { slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
+  // l'attacco di un trucchetto, per confrontarlo con l'arma: {attacco} con tiro per colpire oppure {cd, ts} se il bersaglio resiste
+  function trucchettoDi(c, sp) {
+    const danno = dadiDanno(c, sp);
+    if (sp.scalaRaggi) danno[0] *= scalaCantrip(c);
+    return { danno, medio: danno[0] * (danno[1] + 1) / 2 + (danno[2] || 0), cd: sp.tipo === 'ts' ? cdIncantesimi(c) : null,
+      attacco: { id: sp.id, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c), portata: 1, gittata: [sp.gittata, sp.gittata], magia: true } };
+  }
+
+  // Reazioni che partono da sole (combat5e): non hanno un pulsante, ma si possono imparare
+  const REAZIONI = ['scudo', 'controincantesimo'];
+  const utile = (sp) => lanciabile(sp) || REAZIONI.includes(sp.id);
+  // Magie che un personaggio può imparare ora: della sua classe, di un livello che sa lanciare, non già note
+  function imparabili(classe, livello, note = []) {
+    const max = Math.max(0, ...Object.keys(slotsMassimi(classe, livello)).map(Number));
+    if (!max) return [];
+    return Object.values(D5.INCANTESIMI).filter((sp) => sp.livello <= max && (sp.classi || []).includes(classe) && !note.includes(sp.id) && utile(sp))
+      .sort((a, b) => b.livello - a.livello || (a.nome < b.nome ? -1 : 1));
+  }
+  // Quante magie nuove si sono guadagnate salendo di livello: una a livello, una ogni due per chi è incantatore a metà
+  function guadagnate(classe, livello) {
+    const tipo = D5.CLASSI[classe] && D5.CLASSI[classe].incantatore;
+    const l = livello || 1;
+    return tipo === 'mezzo' ? Math.floor(l / 2) : tipo ? l - 1 : 0;
+  }
+  // Dotazione di partenza per un personaggio creato a mano: due trucchetti e tre magie di primo livello che servono davvero
+  function iniziali(classe) {
+    if (!D5.CLASSI[classe] || !D5.CLASSI[classe].incantatore) return [];
+    const mie = Object.values(D5.INCANTESIMI).filter((sp) => (sp.classi || []).includes(classe) && utile(sp));
+    const danno = (sp) => (sp.danno ? 0 : 1);
+    const di = (l, n) => mie.filter((sp) => sp.livello === l).sort((a, b) => danno(a) - danno(b)).slice(0, n).map((sp) => sp.id);
+    return di(0, 2).concat(di(1, 3));
+  }
+
+  const SQ_MAGIA5E = { REAZIONI, imparabili, guadagnate, iniziali, trucchettoDi, dadiDanno, slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
     ritiraSalvezze, ripulisci, lanciabile, bersaglioDi, creatureInArea, slotLibero };
 
   if (isNode) module.exports = SQ_MAGIA5E;

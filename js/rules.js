@@ -73,6 +73,7 @@ function pulisciPg(pg,dev){
   p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
   if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotsMassimi(p.classe,p.livello||1);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
   if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
+  if(pg.magieFatte)p.magieFatte=clamp(+pg.magieFatte||0,0,19);
   if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,19);
   if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,12).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
@@ -125,6 +126,9 @@ function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==n
 /* Aumenti di caratteristica (5e): livelli 4, 8, 12, 16, 19; il guerriero anche 6 e 14, il ladro anche 10. Si SCELGONO (non automatici). */
 const ASI_LIVELLI=c=>[4,8,12,16,19].concat(c==='guerriero'?[6,14]:c==='ladro'?[10]:[]);
 SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,(p.livello||1)-1-(p.puntiFatti||0)):0; /* 1 punto a ogni livello, tetto 18 (19-20 solo con gli aumenti) */
+/* magie nuove da scegliere: una a livello per gli incantatori pieni, finché la classe ne ha */
+SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabili(p.classe,p.livello||1,p.incantesimi||[]):[];
+SQ.magiePendenti=p=>is5ePg(p)?Math.min(SQ.magieImparabili(p).length,Math.max(0,MG5().guadagnate(p.classe,p.livello||1)-(p.magieFatte||0))):0;
 SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,ASI_LIVELLI(p.classe).filter(l=>l<=(p.livello||1)).length-(p.asiFatti||0)):0;
 /* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
 SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
@@ -176,7 +180,7 @@ function cura(p,n){if(p.stato==='ok'||p.stato==='terra'){p.hp=clamp(p.hp+n,0,SQ.
 function daiXp(S,p,n){if(!p||p.stato==='morto')return;
  if(p.v5e){const l=p.livello||1;p.xp=(p.xp||0)+Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));
   const l2=Math.min(20,R5x().livelloDaXp(p.xp));
-  if(l2>l){p.livello=l2;p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=SQ.asiPendenti(p);log(S,`sale al livello ${l2}!${p.scelteInSospeso?` Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'aumento di caratteristica':'aumenti di caratteristica'} da scegliere.`:''}`,'crit',p.nome)}
+  if(l2>l){p.livello=l2;p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=SQ.asiPendenti(p);log(S,`sale al livello ${l2}!${p.scelteInSospeso?` Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'aumento di caratteristica':'aumenti di caratteristica'} da scegliere.`:''}${SQ.magiePendenti(p)?' Può imparare una nuova magia.':''}`,'crit',p.nome)}
   return}
  const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
@@ -500,6 +504,9 @@ SQ.applica=(S,a,ctx)=>{
   const hp0=SQ.hpMax(p);p.stats[k]=(p.stats[k]||10)+1;p.puntiFatti=(p.puntiFatti||0)+1;
   p.hpMax=R5x().hpMax(p);p.hp=Math.min(p.hpMax,p.hp+Math.max(0,p.hpMax-hp0));p.ca=R5x().calcolaCA(p);
   log(S,`si allena: ${k} +1.`,'',p.nome);return}
+ case 'impara':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
+  if(SQ.magiePendenti(p)<1)return 'Nessuna magia da imparare';const sp=SQ.magieImparabili(p).find(x=>x.id===a.inc);if(!sp)return 'Magia non disponibile';
+  p.incantesimi=(p.incantesimi||[]).concat(sp.id);p.magieFatte=(p.magieFatte||0)+1;log(S,`impara ${sp.nome}.`,'crit',p.nome);return}
  case 'asi':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   if(SQ.asiPendenti(p)<1)return 'Nessun aumento da scegliere';const st=a.stats&&typeof a.stats==='object'?a.stats:{};const ks=Object.keys(st);
   if(!ks.length||ks.length>2||ks.some(k=>!['FOR','DES','COS','INT','SAG','CAR'].includes(k)))return 'Scelta non valida';

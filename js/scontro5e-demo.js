@@ -15,6 +15,7 @@
   const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
   const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
+  const PV = req('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E');
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
 
@@ -44,7 +45,14 @@
     copertura_totale: 'Un muro lo copre del tutto.',
     serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
-    niente_slot: 'Non hai più slot per questo incantesimo.',
+    potere_finito: 'L\'hai già usato: torna al prossimo scontro.',
+    hai_ancora_azione: 'Usa prima l\'azione che hai.',
+    sei_illeso: 'Non sei ferito.',
+    ti_sei_mosso: 'Solo se in questo turno non ti sei ancora mosso.',
+    gia_attivo: 'È già attivo.',
+    cariche_piene: 'Le tue cariche magiche sono già piene.',
+    potere_sconosciuto: 'Non hai questo potere.',
+    niente_slot: 'Non hai più cariche magiche per questo incantesimo.',
     fuori_gittata: 'È troppo lontano per questo incantesimo.',
     incantesimo_non_disponibile: 'Questo incantesimo non si può ancora lanciare.',
     incantesimo_sconosciuto: 'Non conosci questo incantesimo.'
@@ -52,7 +60,8 @@
   const NOMI_CONDIZIONE = {
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
-    benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', scudo_magico: 'scudo'
+    benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', scudo_magico: 'scudo',
+    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', innata: 'magia piena', forma: 'forma selvatica'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -275,6 +284,49 @@
     return fine(`${sp.nome}: colpisce ${nomi}${det ? ` (${det})` : ''}. Tocca di nuovo per lanciare.`);
   }
 
+  // Trucchetto migliore dell'arma contro questo nemico (o l'unico che ci arriva): chi lancia magie tocca il nemico e basta
+  function trucchettoMigliore(s, c, bers, attacco) {
+    if (!s.turno.azione) return null;
+    let migliore = null;
+    let valore = 0;
+    if (attacco) {
+      const pr = probabilita(c, bers, attacco, Object.values(s.creature), s.mappa).probabilita;
+      valore = pr * (attacco.danno[0] * (attacco.danno[1] + 1) / 2 + (attacco.danno[2] || 0)) * CR.attacchiPerAzione(c);
+    }
+    for (const e of MG.elenco(s, c)) {
+      const sp = D5I.INCANTESIMI[e.id];
+      if (!e.ok || sp.livello !== 0 || !['attacco', 'ts'].includes(sp.tipo) || e.bersaglio !== 'nemico' || !sp.danno) continue;
+      if (G.distanza(c, bers) > Math.max(1, sp.gittata)) continue;
+      if (sp.id !== 'fiamma_sacra' && G.copertura(s.mappa, Object.values(s.creature), c, bers).livello === 3) continue;
+      const t = MG.trucchettoDi(c, sp);
+      const p = t.cd ? Math.min(0.95, Math.max(0.05, (t.cd - 1 - CO.bonusTs(bers, sp.ts)) / 20)) : probabilita(c, bers, t.attacco, Object.values(s.creature), s.mappa).probabilita;
+      if (p * t.medio > valore) { valore = p * t.medio; migliore = { id: sp.id, sp, p }; }
+    }
+    return migliore;
+  }
+
+  // Potere di classe con bersaglio: primo tocco = anteprima, secondo = uso
+  function toccaPotere(demo, c, cella, visto, rng, fine) {
+    const s = demo.scontro;
+    const id = demo.modo.slice(4);
+    const p = PV.trova(c, id);
+    const chi = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato !== 'morto');
+    if (!p || !chi || (chi.lato !== c.lato && !visto(chi)) || !PV.valido(s, c, p, chi)) {
+      demo.modo = null;
+      demo.selezione = null;
+      return fine(p ? `${p.nome}: annullato.` : ERRORI.potere_sconosciuto);
+    }
+    if (stessaSelezione(demo.selezione, cella, demo.modo)) {
+      demo.selezione = null;
+      demo.modo = null;
+      const r = CB.azione(s, { tipo: 'potere', id, bersaglio: chi.id }, { rng });
+      aggiungiLog(demo, r.eventi);
+      return fine(r.ok ? (r.eventi.find((e) => e.testo) || {}).testo || '' : ERRORI[r.errore] || 'Non si può.');
+    }
+    demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: chi.id };
+    return fine(`${p.nome} su ${chi.id === c.id ? 'di te' : chi.nome}: ${p.breve}. Tocca di nuovo per usarlo.`);
+  }
+
   function tocca(demo, cella, opts = {}) {
     const rng = opts.rng || Math.random;
     const s = demo.scontro;
@@ -291,6 +343,12 @@
     }
     const { visibilita } = visibilitaPg(demo);
     const visto = (o) => mostrato(demo, visibilita, o);
+    if (demo.modo && demo.modo.startsWith('pot:')) return toccaPotere(demo, c, cella, visto, rng, fine);
+    // trucchetto proposto da solo toccando un nemico: se poi si tocca altrove non c'è niente da annullare
+    if (demo.modo && demo.selezione && demo.selezione.auto && !stessaSelezione(demo.selezione, cella, demo.modo)) {
+      demo.modo = null;
+      demo.selezione = null;
+    }
     if (demo.modo && demo.modo.startsWith('inc:')) return toccaIncantesimo(demo, c, cella, visto, rng, fine);
     const bers = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato === 'attivo');
     if (bers && bers.lato !== c.lato && !visto(bers)) {
@@ -334,6 +392,12 @@
     if (bers && bers.lato !== c.lato) {
       const seconda = s.turno.attacchiRimasti <= 0 && !s.turno.azione ? attaccoSecondaArma(s, c, bers) : null;
       const attacco = seconda || attaccoUtile(c, bers, s.mappa);
+      const tr = seconda ? null : trucchettoMigliore(s, c, bers, attacco);
+      if (tr) {
+        demo.modo = 'inc:' + tr.id;
+        demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: bers.id, auto: true };
+        return fine(`${tr.sp.nome} contro ${bers.nome}: ${Math.round(tr.p * 100)}% di colpire. Tocca di nuovo per lanciare.`);
+      }
       if (!attacco) {
         demo.selezione = null;
         return fine(`${bers.nome} è fuori portata o dietro un muro.`);
@@ -393,6 +457,21 @@
       demo.messaggio = demo.modo ? `${sp.nome}: tocca il bersaglio.` : '';
       return { demo, messaggio: demo.messaggio };
     }
+    if (tipo.startsWith('pot:')) {
+      const c = CB.attivo(demo.scontro);
+      const p = c && c.lato === 'pg' ? PV.trova(c, tipo.slice(4)) : null;
+      if (!p) return { demo, messaggio: demo.messaggio = ERRORI.potere_sconosciuto };
+      if (!p.bersaglio) {
+        demo.modo = null;
+        const r = CB.azione(demo.scontro, { tipo: 'potere', id: p.id }, { rng });
+        aggiungiLog(demo, r.eventi);
+        demo.messaggio = r.ok ? (r.eventi.find((e) => e.testo) || {}).testo || '' : ERRORI[r.errore] || 'Non si può.';
+        return { demo, messaggio: demo.messaggio };
+      }
+      demo.modo = demo.modo === tipo ? null : tipo;
+      demo.messaggio = demo.modo ? `${p.nome}: tocca ${p.bersaglio === 'alleato' ? 'chi aiutare (anche te)' : p.bersaglio === 'nemico' ? 'un nemico accanto a te' : 'un nemico'}.` : '';
+      return { demo, messaggio: demo.messaggio };
+    }
     if (MODI[tipo]) {
       demo.modo = demo.modo === tipo ? null : tipo;
       demo.messaggio = demo.modo ? `${MODI[tipo].nome}: tocca il nemico accanto a te.` : '';
@@ -404,6 +483,17 @@
     if (tipo === 'fine') giocaMostri(demo, rng);
     demo.messaggio = r.ok ? (tipo === 'fine' ? '' : (r.eventi[0] || {}).testo || '') : (ERRORI[r.errore] || 'Non si può.');
     return { demo, messaggio: demo.messaggio };
+  }
+
+  // riga breve sotto il nome di una magia
+  function breveInc(c, sp) {
+    if (sp.danno) { const [n, d, b] = MG.dadiDanno(c, sp); return `${n * (sp.raggi || 1)}d${d}${b ? `+${b}` : ''} ${sp.dannoTipo || 'danni'}${sp.area ? ' · area' : ''}`; }
+    if (sp.cura) return `cura ${sp.cura[0]}d${sp.cura[1]}${sp.tutti ? ' · tutti' : ''}`;
+    if (sp.pfTemp) return `+${sp.pfTemp} Vita temporanea`;
+    if (sp.condizione) return `${sp.tipo === 'buff' ? 'rende' : 'blocca:'} ${sp.condizione.replace(/_/g, ' ')}`;
+    if (sp.dannoExtra) return '+1d6 a ogni tuo colpo';
+    if (sp.tipo === 'utilita' && MG.bersaglioDi(sp) === 'cella') return 'ricompari altrove';
+    return '';
   }
 
   function azioniDisponibili(s, c) {
@@ -419,10 +509,17 @@
       { k: 'nascondi', n: 'Nascondi', ok: az },
       { k: 'prepara', n: 'Prepara', ok: az }
     ];
+    // trucchetti per primi (la mossa di ogni turno), poi i poteri, poi le magie con cariche
+    const poteri = [];
+    const conCariche = [];
+    for (const p of PV.elenco(s, c)) poteri.push({ k: 'pot:' + p.id, n: p.nome, ok: p.ok, potere: true, d: p.breve, desc: p.desc, resto: p.rimasti, bonus: p.costo === 'bonus' });
     for (const e of MG.elenco(s, c)) {
       if (e.motivo === 'presto') continue;
-      out.push({ k: 'inc:' + e.id, n: e.livello > 0 ? `${e.nome} ${e.livello}°` : e.nome, ok: e.ok, incantesimo: true });
+      const sp = D5I.INCANTESIMI[e.id];
+      (e.livello > 0 ? conCariche : out).push({ k: 'inc:' + e.id, n: e.nome, ok: e.ok, incantesimo: true, livello: e.livello, d: breveInc(c, sp), desc: sp.desc, bonus: sp.tempo === 'bonus',
+        resto: e.livello > 0 ? Object.entries(c.slot || {}).reduce((t, [l, q]) => t + (Number(l) >= e.livello ? q : 0), 0) : null });
     }
+    out.push(...poteri, ...conCariche);
     if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
     if (CO.ha(c, 'afferrato')) out.unshift({ k: 'liberati', n: 'Liberati', ok: az });
     return out;
@@ -455,6 +552,9 @@
       const nemici = tutte.filter((c) => c.lato !== 'pg' && c.stato === 'attivo' && visto(c));
       if (sel && sel.tipo !== 'muovi') {
         celleAttacco = [{ x: sel.x, y: sel.y }];
+      } else if (demo.modo && demo.modo.startsWith('pot:')) {
+        const p = PV.trova(att, demo.modo.slice(4));
+        celleAttacco = p ? tutte.filter((o) => (o.lato === 'pg' || visto(o)) && PV.valido(s, att, p, o)).map((o) => ({ x: o.x, y: o.y })) : [];
       } else if (demo.modo && demo.modo.startsWith('inc:')) {
         const sp = D5I.INCANTESIMI[demo.modo.slice(4)];
         const alleati = tutte.filter((o) => o.lato === 'pg' && o.stato !== 'morto');
@@ -471,7 +571,7 @@
       } else if (demo.modo) {
         celleAttacco = nemici.filter((c) => G.distanza(c, att) <= 1).map((c) => ({ x: c.x, y: c.y }));
       } else if (puoAttaccare) {
-        celleAttacco = nemici.filter((c) => attaccoUtile(att, c, s.mappa)).map((c) => ({ x: c.x, y: c.y }));
+        celleAttacco = nemici.filter((c) => attaccoUtile(att, c, s.mappa) || trucchettoMigliore(s, att, c, null)).map((c) => ({ x: c.x, y: c.y }));
       } else {
         celleAttacco = nemici.filter((c) => attaccoSecondaArma(s, att, c)).map((c) => ({ x: c.x, y: c.y }));
       }

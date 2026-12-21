@@ -441,7 +441,7 @@ C.applica=(S,a,ctx)=>{
   if(S.combat5e){const r=SQ.tick5e(S,Date.now());if(r!=='nulla')return r}
   if(S.combat){const k=SQ.diTurno(S)+':'+S.combat.round+':'+S.combat.idx;if(c.turnoK!==k){c.turnoK=k;c.turnoT=Date.now();return}if(Date.now()-c.turnoT>TEMPO_TURNO){c.turnoK='';return SQ.applica(S,{type:'mossa',pid:SQ.diTurno(S),m:'difendi'},{dev:'cpu',master:true})}}
   return 'nulla'}
- case 'mossa':case 's5e':case 'usa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
+ case 'mossa':case 's5e':case 'usa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
  default:return 'Azione non disponibile';
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)

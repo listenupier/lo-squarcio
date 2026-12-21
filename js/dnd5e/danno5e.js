@@ -7,6 +7,8 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
+
   const INERMI = ['paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
 
   function fontiVantaggio(att, bers, attacco, contesto = {}) {
@@ -42,6 +44,7 @@
     if (ha(att, 'trattenuto')) sv('sei trattenuto');
     if (CO.trova(att, 'afferrato').some((x) => x.fonte !== bers.id)) sv('sei afferrato');
     if (ha(att, 'invisibile')) va(CO.trova(att, 'invisibile').some((x) => x.fonte === 'nascondersi') ? 'sei nascosto' : 'sei invisibile');
+    for (const x of PV.vantaggi(att, bers, attacco)) va(x);
     // condizioni del bersaglio
     if (ha(bers, 'invisibile')) sv('non vedi il bersaglio');
     if (ha(bers, 'accecato')) va('il bersaglio non vede');
@@ -75,10 +78,12 @@
       svantaggio: fonti.svantaggio,
       sfinimento: att.sfinimento || 0,
       // Benedizione: +1d4 al tiro per colpire
-      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0),
+      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng),
       rng: opts.rng
     });
-    let crit = esito.crit;
+    let crit = esito.crit || esito.scelto >= PV.criticoDa(att);
+    const netto = fonti.vantaggio && !fonti.svantaggio ? 'vantaggio' : fonti.svantaggio && !fonti.vantaggio ? 'svantaggio' : null;
+    let extra = { danni: 0, note: [], segni: [] };
     // Velocità +2, Scudo +5 alla Classe Armatura
     const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0);
     const colpito = crit || (!esito.fumble && esito.tot >= caEffettiva);
@@ -94,6 +99,8 @@
       // Sortilegio / Marchio del Cacciatore: +1d6 se il bersaglio è segnato da chi attacca
       const segno = CO.trova(bers, 'segnato').find((x) => x.fonte === att.id);
       if (segno) danni += R5.tiraDadi((segno.dati && segno.dati.dannoExtra) || [1, 6, 0], { crit, rng: opts.rng }).tot;
+      extra = PV.danniExtra(att, bers, attacco, { crit, rng: opts.rng, netto, creature: opts.creature });
+      danni += extra.danni;
     }
     return {
       colpito,
@@ -102,7 +109,9 @@
       dadi: esito.dadi,
       tot: esito.tot,
       mod: esito.tot - esito.scelto,
-      vantaggio: fonti.vantaggio && !fonti.svantaggio ? 'vantaggio' : fonti.svantaggio && !fonti.vantaggio ? 'svantaggio' : null,
+      vantaggio: netto,
+      note: extra.note,
+      segni: extra.segni,
       fumble: esito.fumble,
       dadiDanno,
       danni,
@@ -117,7 +126,7 @@
     let q = Math.max(0, Math.floor(quantita));
     if ((bers.immunita || []).includes(tipo)) q = 0;
     else {
-      if ((bers.resistenze || []).includes(tipo)) q = Math.floor(q / 2);
+      if ((bers.resistenze || []).includes(tipo) || PV.dimezza(bers, tipo)) q = Math.floor(q / 2);
       if ((bers.vulnerabilita || []).includes(tipo)) q *= 2;
     }
     const inflitti = q;
