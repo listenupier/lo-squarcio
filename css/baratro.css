@@ -853,3 +853,8 @@ body:has(#tiro5e .tiro-carta.solo3d:not(.fermo)) :is(.arena-msg,.arena-ai.lezion
  .arena-msg{padding:5px 8px;font-size:12px;margin-bottom:4px}
  .arena-poteri .mossa,.arena-poteri button{min-height:40px;padding-top:4px;padding-bottom:4px}
 }
+/* vittoria sopra il titolo della scena che segue */
+#ov .box.ov-vinto{background:none!important;border:0!important;box-shadow:none!important;padding-bottom:0}
+#ov .ov-vinto .titolo{color:var(--carta);font-size:clamp(34px,10vw,56px)}
+#ov .ov-vinto+.box{padding-top:8px}
+#ov .ov-vinto+.box .titolo{font-size:clamp(20px,5.6vw,30px)}

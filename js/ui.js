@@ -121,7 +121,9 @@ function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
  if(ok){saveErr=0;if(e){e.textContent='Salvato';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1200)}}
  else if(!saveErr++)toast('Salvataggio automatico non riuscito: spazio del telefono pieno o browser bloccato. Usa «Copia salvataggio».');
 }
-function cambiato(){salvaAuto();sync();render();NET.diffondi({type:'stato',S:APP.S})}
+SQ.attesaFine=900; /* il tiro che chiude lo scontro arriva a tutti i telefoni prima della vittoria */
+function cambiato(){salvaAuto();sync();render();NET.diffondi({type:'stato',S:APP.S});
+ if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
 function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
 function sync(){const s=S();if(!s)return;for(const id in s.pgs){const p=s.pgs[id];if(p.owner===DEV)APP.miei[id]=p}salvaMiei()}
@@ -239,7 +241,7 @@ function vScontro5e(){
  const r=v.risorse||{};
  const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni||[]):{prioritarie:v.azioni||[],manovre:[]};
  const pan=APP.s5ePannello||null;
- const statoTit=v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Attendi: '+esc(v.turnoDi):'Turno dei mostri';
+ const statoTit=v.esito&&live5()?'Ultimo colpo':v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Attendi: '+esc(v.turnoDi):'Turno dei mostri';
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
  const lez=APP.lezione&&!live5()?lezione5e(v):null;
  const nuoveDa=righeNuove5e(v.log);
@@ -744,11 +746,11 @@ const barraB3D=()=>`<div class="b3d-barra"><div class="b3d-leg"><span><i class="
 /* fascia del gruppo e carta alleato (js/fascia-gruppo5e.js, js/carta-nemico5e.js): ritratto del PG e tocco = evidenza + carta */
 /* nella partita vera la creatura non porta con sé la scheda (ref): si prende dal gruppo */
 const schedaPg5e=id=>scontro5eAttivo()?.creature?.[id]?.ref||S()?.pgs?.[id]||null;
-function ritrattoPg5e(id){const p=schedaPg5e(id);try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
+function ritrattoPg5e(id){const al=scontro5eAttivo()?.creature?.[id];if(al?.alleato)return al.img?`<span class="pg-wrap">${IMG.wrap(al.img,'','pg-slot',esc(al.nome))}</span>`:'';const p=schedaPg5e(id);try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
 function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!NV||!IM||!pedine)return pedine;
  return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];
-  if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id),k=sch?chiavePg(sch):'';return k&&IM.files[k]?{...p,imgUrl:IM.url(k)}:p}
+  if(p.tipo!=='mostro'){if(c&&c.alleato)return c.img&&IM.files[c.img]?{...p,imgUrl:IM.url(c.img)}:p;const sch=schedaPg5e(p.id),k=sch?chiavePg(sch):'';return k&&IM.files[k]?{...p,imgUrl:IM.url(k)}:p}
   const img=c&&NV.scheda(c.tipoMostro)?.img;return img&&IM.files[img]?{...p,imgUrl:IM.url(img)}:p})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
    Si chiama prima di aggiornare le pedine, così anche chi è appena caduto ha ancora la sua posizione. */
@@ -852,7 +854,16 @@ function scriviApp(html){
  vecchio.before(...nodi.slice(0,i));vecchio.after(...nodi.slice(i+1));
  const hv=vecchio.querySelector('.board3d-hud'),hn=nuovo.querySelector('.board3d-hud');if(hv&&hn&&hv.innerHTML!==hn.innerHTML)hv.innerHTML=hn.innerHTML;
 }
+/* Il colpo che chiude lo scontro si vede fino in fondo: finché il suo dado è in campo la schermata resta quella dell'arena. */
+let ultimoColpo=0;
+function aspettaUltimoColpo(){
+ if(scontro5eAttivo()||APP.tab!=='gioco'||!document.querySelector('#app .arena5e')||!window.SQ_DADO3D?.inCoda?.()){ultimoColpo=0;return false}
+ if(!ultimoColpo)ultimoColpo=Date.now();
+ if(Date.now()-ultimoColpo>30000){ultimoColpo=0;return false}
+ clearTimeout(aspettaUltimoColpo.t);aspettaUltimoColpo.t=setTimeout(render,200);return true;
+}
 function render(){
+ if(aspettaUltimoColpo())return;
  const keep={};['pn','jc','tn','imp','gemini-key','ai-ask'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
@@ -883,6 +894,7 @@ function mostraFlash(){
  else if(f.k==='capitolo'){const ci=IMG?.ha?.('cap_'+String(S().c.cap+1).padStart(2,'0'))?'cap_'+String(S().c.cap+1).padStart(2,'0'):'';h=`${ci&&V2?`<img class="ov-cap" src="${esc(IMG.url(ci))}" alt="">`:''}<div class="box${ci&&V2?' ov-luogo':''}"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');SFX.play('corda',.8,.4)}
  else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:var(--ink-1)">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
+ if(f.vinto&&f.k!=='dado'){h=`<div class="box ov-vinto"><div class="titolo">Vittoria</div><p>${esc(f.vinto)}</p></div>`+h;dur=Math.max(dur,3600);SFX.play('vittoria')}
  ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:41;margin-top:16px">${aspettaScossa?'Lancia ora':'Avanti'}</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
  const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{fermaOvScossa();dadoInCorso(false);ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');D?.nascondi()},ms)};
  ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');void ov.offsetWidth;ov.classList.add('on');ov.tabIndex=0;ov.focus({preventScroll:true});clearTimeout(ovT);

@@ -134,7 +134,7 @@
   function giocaMostri(demo, rng) {
     for (let i = 0; i < 50 && !demo.scontro.finito; i++) {
       const c = CB.attivo(demo.scontro);
-      if (c.lato !== 'pg') aggiungiLog(demo, IA.giocaTurno(demo.scontro, { rng }));
+      if (c.lato !== 'pg' || c.alleato) aggiungiLog(demo, IA.giocaTurno(demo.scontro, { rng }));
       else if (SA.automatico(c)) aggiungiLog(demo, SA.turnoFolle(demo.scontro, { rng }));
       else break;
     }

@@ -271,7 +271,13 @@ function avviaScontro(S){
  const c=S.c,r=c.ritorno,n=r.volte||0;
  c.dopo=r.vai;c.esito=null;c.scena=null;c.fase='gioco';S.fase='mappa';
  const va=n>=2?{...(r.variante||{}),nemiciInMeno:((r.variante||{}).nemiciInMeno||0)+1,vita:Math.max(.5,1-.15*(n-1)),testo:[(r.variante||{}).testo,'Ormai sapete come si muovono.'].filter(Boolean).join(' ')}:r.variante||undefined;
- _.iniziaCombattimento(S,r.scontro.map(id=>[id]),'evento',va);variante(S);
+ _.iniziaCombattimento(S,r.scontro.map(id=>[id]),'evento',alleatoIn(S,r,va));variante(S);
+}
+/* Chi avete aiutato combatte con voi (js/content/bivi_v2.js). Si ricalcola a ogni tentativo. */
+function alleatoIn(S,r,va){
+ const B=node?require('./content/bivi_v2.js'):root.SQ_BIVI_V2,m=membri(S);if(!B||!m.length||!m.every(p=>p.v5e))return va;
+ const a=B.alleatoPer(r.da,q=>C.requisito(S,q),m.reduce((t,p)=>t+(p.livello||1),0)/m.length,r.alleato);
+ return a?{...(va||{}),alleato:a}:va;
 }
 C.iniziaCapitolo=S=>{
  const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
@@ -385,7 +391,7 @@ function risolviScena(S){
   else{const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd)}
   _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:chi.nome,az:o.t})}
  const eff=(ok?o.ok:o.ko)||o.ok||{};const res=applicaEffetti(S,eff,chi);
- c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null,variante:eff.variante?{...eff.variante}:null};
+ c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null,da:c.scena,alleato:eff.alleato||null,variante:eff.variante?{...eff.variante}:null};
  _.log(S,`«${o.t}»${o.prova?` (${o.prova.stat} ${d}→${tot} su ${o.prova.cd})`:''}: ${c.esito.testo} ${res?'('+res+')':''}`,o.prova&&!ok?'fail':'',chi?.nome||'');
  c.voti={};c.votoT=0;
  if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}
@@ -429,7 +435,7 @@ C.applica=(S,a,ctx)=>{
   if(v.tipo==='riposo'&&![0,1].includes(a.v))return 'Scelta non valida';
   c.voti[p.id]=a.v;if(!c.votoT)c.votoT=Date.now();if(tuttiVotato(S))return risolvi(S);return}
  case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'Niente da fare';const e=c.esito;
-  if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0};return avviaScontro(S)}
+  if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0,da:e.da||null,alleato:e.alleato||null};return avviaScontro(S)}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}
  case 'compra5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si compra in città o al campo';if(!p.v5e)return 'Solo per i personaggi 5e';
@@ -448,7 +454,8 @@ C.applica=(S,a,ctx)=>{
  if(!S.combat&&!S.combat5e){
   if(c.onoreCaduta){c.fase='epilogo';c.scena=null;c.esito=null;c.dopo=null;c.ritorno=null;c.voti={}} // Onore: la disfatta chiude, il copione non riprende
   else if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
-  else if(c.dopo){const d=c.dopo;c.dopo=null;c.ritorno=null;vaiA(S,d)}
+  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null;c.dopo=null;c.ritorno=null;vaiA(S,d);
+   if(vinto&&S.flash&&S.flash!==vinto)S.flash.vinto=vinto.sub} // il titolo della scena dopo non cancella la vittoria
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);
  }
  return r||null;

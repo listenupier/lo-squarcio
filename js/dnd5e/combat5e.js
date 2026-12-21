@@ -72,7 +72,7 @@
     if (s.finito) return true;
     const tutte = lista(s);
     const mostriVivi = tutte.some((c) => c.lato !== 'pg' && c.stato === 'attivo');
-    const pgAttivi = tutte.some((c) => c.lato === 'pg' && c.stato === 'attivo');
+    const pgAttivi = tutte.some((c) => c.lato === 'pg' && !c.alleato && c.stato === 'attivo'); // un alleato da solo non salva la compagnia
     if (!mostriVivi || !pgAttivi) {
       s.finito = true;
       s.esito = !mostriVivi ? 'vittoria' : 'sconfitta';
@@ -537,7 +537,7 @@
         s.idx = 0;
         s.round += 1;
         // obiettivo «resisti»: finito l'ultimo giro richiesto, i nemici si ritirano
-        if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && lista(s).some((x) => x.lato === 'pg' && x.stato === 'attivo')) {
+        if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && lista(s).some((x) => x.lato === 'pg' && !x.alleato && x.stato === 'attivo')) {
           s.finito = true;
           s.esito = 'vittoria';
           emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', testo: 'Avete resistito: i nemici si ritirano nel buio.' });

@@ -115,11 +115,18 @@
       totaleXp += xpPerGs(scheda.cr);
       st.nemici.push({ id: n.id, elite: n.elite });
     });
+    // alleato di una scelta passata (js/content/bivi_v2.js): sta dalla parte del gruppo, lo muove il gioco
+    const al = va && va.alleato;
+    if (al) {
+      const posto = D.celleLibere(mappa, mappa.spawnPg, 1, occupate)[0];
+      if (posto) creature.push(Object.assign(CR().daMostro(al, posto, al.id), { lato: 'pg', alleato: true, img: al.img || null, tipoMostro: null }));
+    }
     st.xp5e = Math.round(totaleXp / Math.max(1, attivi.length));
     st.scontro = CB().creaScontro({ mappa, creature, rng });
     if (va && va.tipo === 'resisti') st.scontro.obiettivo = { tipo: 'resisti', giri: va.giri || 3 };
     st.log.push("Lo scontro comincia. Tira l'iniziativa.");
     if (va && va.testo) st.log.push(va.testo);
+    if (al && al.entra) st.log.push(al.entra);
     S.combat5e = st;
     pronto(S);
     const demo = demoDi(st, null);
