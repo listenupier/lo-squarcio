@@ -47,6 +47,77 @@
     const u = clamp01(t);
     return { scala: 1 + 0.3 * Math.abs(Math.sin(3 * Math.PI * u)), opacita: 0.95 * (1 - u * u) };
   }
+  /* ---------- movimento casella per casella e colpo subito ---------- */
+  const PASSO_MS = 110;        // un passo di pedina
+  const PERCORSO_MAX_MS = 880; // un percorso lungo accelera, non dura all'infinito
+  const SALTO = 0.07;          // altezza del passo (in caselle)
+  const SCOSSA_MS = 420;
+  const DIREZIONI = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+  /* percorso su griglia a 8 direzioni che evita i muri (celle === 1) senza tagliare gli spigoli; partenza esclusa */
+  function percorsoGriglia(mappa, da, a) {
+    if (!da || !a || (da.x === a.x && da.y === a.y)) return [];
+    const cols = (mappa && mappa.cols) || 0;
+    const rows = (mappa && mappa.rows) || 0;
+    const celle = (mappa && mappa.celle) || [];
+    const muro = (x, y) => x < 0 || y < 0 || x >= cols || y >= rows || Boolean(celle[y] && celle[y][x] === 1);
+    const k = (x, y) => x + ',' + y;
+    const prima = new Map([[k(da.x, da.y), null]]);
+    const coda = [[da.x, da.y]];
+    while (coda.length) {
+      const [x, y] = coda.shift();
+      if (x === a.x && y === a.y) break;
+      for (const [dx, dy] of DIREZIONI) {
+        const nx = x + dx, ny = y + dy, nk = k(nx, ny);
+        if (prima.has(nk) || muro(nx, ny)) continue;
+        if (dx && dy && (muro(x + dx, y) || muro(x, y + dy))) continue;
+        prima.set(nk, [x, y]);
+        coda.push([nx, ny]);
+      }
+    }
+    if (prima.has(k(a.x, a.y))) {
+      const out = [];
+      for (let c = [a.x, a.y]; c && !(c[0] === da.x && c[1] === da.y); c = prima.get(k(c[0], c[1]))) out.unshift({ x: c[0], y: c[1] });
+      return out;
+    }
+    // irraggiungibile secondo la mappa (es. spinta): passi in linea d'aria
+    const out = [];
+    let x = da.x, y = da.y;
+    while (x !== a.x || y !== a.y) { x += Math.sign(a.x - x); y += Math.sign(a.y - y); out.push({ x, y }); }
+    return out;
+  }
+  function durataPercorso(passi, ridotto = false) {
+    if (ridotto || !passi) return 0;
+    return Math.min(passi * PASSO_MS, PERCORSO_MAX_MS);
+  }
+  /* punti: posizioni mondo (partenza inclusa); t 0..1 sull'intero percorso, velocità costante a passo */
+  function puntoLungoPercorso(punti, t) {
+    if (!punti || !punti.length) return { x: 0, z: 0, y: 0 };
+    const n = punti.length - 1;
+    const u0 = clamp01(t);
+    if (n <= 0 || u0 === 0) return { x: punti[0].x, z: punti[0].z, y: 0 };
+    if (u0 === 1) return { x: punti[n].x, z: punti[n].z, y: 0 };
+    const u = u0 * n;
+    const i = Math.min(Math.floor(u), n - 1);
+    const f = u - i;
+    const p0 = punti[i], p1 = punti[i + 1];
+    if (f === 0) return { x: p0.x, z: p0.z, y: 0 };
+    return { x: p0.x + (p1.x - p0.x) * f, z: p0.z + (p1.z - p0.z) * f, y: SALTO * Math.sin(Math.PI * f) };
+  }
+  /* bersaglio colpito: scossa laterale che si smorza + lampo cremisi; con riduci movimento solo il lampo */
+  function scossaColpo(t, ridotto = false) {
+    const u = clamp01(t);
+    const lampo = u >= 1 ? 0 : Math.pow(1 - u, 2);
+    if (ridotto || u === 0 || u >= 1) return { dx: 0, lampo };
+    return { dx: 0.09 * Math.sin(u * Math.PI * 7) * (1 - u), lampo };
+  }
+  /* pedina oltre il 12% del bordo del riquadro (o non proiettabile): conviene centrarla */
+  function fuoriQuadro(p, rect, margine = 0.12) {
+    if (!p || !rect || !rect.width || !rect.height) return true;
+    const mx = rect.width * margine, my = rect.height * margine;
+    return p.x < rect.left + mx || p.x > rect.left + rect.width - mx || p.y < rect.top + my || p.y > rect.top + rect.height - my;
+  }
+
   function chiaveCelle(mov = [], att = [], origine = null) {
     const k = (l) => (l || []).map((c) => c.x + ',' + c.y).join(';');
     return k(mov) + '|' + k(att) + '|' + (origine ? origine.x + ',' + origine.y : '-');
@@ -430,23 +501,34 @@
     function stepAnimations(now) {
       let active = false;
 
-      // Smooth token movement
+      // movimento casella per casella lungo il percorso (velocità costante, piccolo passo)
       state.tokenEntries.forEach((entry) => {
-        const dx = entry.targetX - entry.root.position.x;
-        const dz = entry.targetZ - entry.root.position.z;
-        if (Math.abs(dx) > 0.005 || Math.abs(dz) > 0.005) {
-          entry.root.position.x += dx * 0.24;
-          entry.root.position.z += dz * 0.24;
-          entry.inMoto = true;
-          active = true;
+        let ox = 0;
+        if (entry.moto) {
+          const m = entry.moto;
+          const t = m.ms > 0 ? (now - m.start) / m.ms : 1;
+          const p = puntoLungoPercorso(m.punti, t);
+          entry.root.position.x = p.x;
+          entry.root.position.z = p.z;
+          entry.root.position.y = p.y;
+          if (t >= 1) {
+            entry.moto = null;
+            entry.root.position.y = 0;
+            if (entry.token && entry.token.turno && !RID) entry.rimbalzoDa = now;
+          } else active = true;
         } else {
           entry.root.position.x = entry.targetX;
           entry.root.position.z = entry.targetZ;
-          if (entry.inMoto) {
-            entry.inMoto = false;
-            if (entry.token && entry.token.turno && !RID) entry.rimbalzoDa = now;
-          }
         }
+        // bersaglio colpito: scossa laterale e lampo cremisi sul segnalino
+        if (entry.colpitoDa) {
+          const t = (now - entry.colpitoDa) / SCOSSA_MS;
+          const s = scossaColpo(t, RID);
+          ox = s.dx;
+          entry.standee.material.color.setRGB(1, 1 - 0.65 * s.lampo, 1 - 0.65 * s.lampo);
+          if (t >= 1) { entry.colpitoDa = 0; entry.standee.material.color.setRGB(1, 1, 1); } else active = true;
+        }
+        if (ox) entry.root.position.x += ox;
         // pedina attiva: piccolo rimbalzo all'arrivo
         if (entry.rimbalzoDa) {
           const t = (now - entry.rimbalzoDa) / RIMBALZO_MS;
@@ -762,7 +844,7 @@
       };
 
       const percorso = Boolean(sel && sel.tipo === 'muovi');
-      addCells(celleMovimento, percorso ? 0x62ebd6 : 0x3fe0c8);
+      addCells(celleMovimento, percorso ? 0x5fc4b6 : 0x31a89a);
       addCells(celleAttacco, 0xd94148);
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
@@ -776,7 +858,7 @@
     function disegnaConfine(celle, cols, rows) {
       const bordi = bordiConfine(celle);
       if (!bordi.length) return;
-      const mat = new THREE.MeshBasicMaterial({ color: 0x9ff5da, transparent: true, opacity: 0.95, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ color: 0xbfe3dc, transparent: true, opacity: 0.95, depthWrite: false });
       const geoH = new THREE.PlaneGeometry(TILE_SIZE, BORDO_SP);
       for (const b of bordi) {
         const wp = gridToWorld(b.x, b.y, cols, rows, TILE_SIZE);
@@ -912,6 +994,17 @@
           state.tokenEntries.set(tok.id, entry);
         }
 
+        const ora = performance.now();
+        const prima = entry.token;
+        if (prima && (prima.x !== tok.x || prima.y !== tok.y)) {
+          // parte da dov'è adesso (anche a metà di un passo precedente) e segue le caselle fino all'arrivo
+          const passi = percorsoGriglia(state.mappa, { x: prima.x, y: prima.y }, { x: tok.x, y: tok.y });
+          const ms = durataPercorso(passi.length, RID);
+          const punti = [{ x: entry.root.position.x, z: entry.root.position.z }]
+            .concat(passi.map((c) => gridToWorld(c.x, c.y, cols, rows, TILE_SIZE)));
+          entry.moto = ms > 0 ? { punti, start: ora, ms } : null;
+        }
+        if (prima && Number.isFinite(prima.hp) && Number.isFinite(tok.hp) && tok.hp < prima.hp) entry.colpitoDa = ora;
         entry.token = tok;
         entry.targetX = wp.x;
         entry.targetZ = wp.z;
@@ -933,6 +1026,16 @@
       const diTurno = state.tokens.find((t) => t.turno);
       torcia.intensity = diTurno ? (diTurno.tipo === 'mostro' ? 0.9 : 1.7) : 0;
       torcia.color.setHex(diTurno && diTurno.tipo === 'mostro' ? 0xd9434a : 0xb5b1ab);
+      // cambio turno: se chi tocca è fuori quadro, il tabellone lo va a prendere
+      const idTurno = diTurno ? diTurno.id : null;
+      if (idTurno && idTurno !== state.turnoId) {
+        const e = state.tokenEntries.get(idTurno);
+        const rect = renderer.domElement.getBoundingClientRect();
+        if (e && rect.width && fuoriQuadro(posizioneSchermo(idTurno), rect)) {
+          state.centra = { daX: state.panX, daZ: state.panZ, aX: e.targetX, aZ: e.targetZ, start: performance.now(), ms: RID ? 0 : CENTRA_MS };
+        }
+      }
+      state.turnoId = idTurno;
 
       // Remove stale tokens
       for (const [id, entry] of state.tokenEntries.entries()) {
@@ -1130,8 +1233,13 @@
 
     function onResize() {
       if (state.disposed) return;
-      const w = containerEl.clientWidth || 360;
-      const h = containerEl.clientHeight || 320;
+      const w = Math.floor(containerEl.clientWidth);
+      const h = Math.floor(containerEl.clientHeight);
+      // riquadro nascosto o in transizione: niente canvas a zero o negativi, si aspetta la misura vera
+      if (!(w > 0 && h > 0)) return;
+      if (w === state.ultimaW && h === state.ultimaH) return;
+      state.ultimaW = w;
+      state.ultimaH = h;
       renderer.setSize(w, h);
       if (!state.zoomManuale) state.zoom = zoomAdatto();
       updateCameraTransform();
@@ -1145,6 +1253,9 @@
     dom.addEventListener('pointercancel', onPointerCancel);
     dom.addEventListener('wheel', onWheel, { passive: false });
     root.addEventListener('resize', onResize);
+    // il riquadro cambia anche senza resize della finestra (dock dell'arena, rotazione, tastiera)
+    const osservaMisure = typeof root.ResizeObserver === 'function' ? new root.ResizeObserver(() => onResize()) : null;
+    if (osservaMisure) osservaMisure.observe(containerEl);
 
     updateCameraTransform();
     requestRender();
@@ -1170,6 +1281,7 @@
         dom.removeEventListener('pointercancel', onPointerCancel);
         dom.removeEventListener('wheel', onWheel);
         root.removeEventListener('resize', onResize);
+        if (osservaMisure) osservaMisure.disconnect();
         disposeGroup(mapGroup);
         disposeGroup(highlightGroup);
         disposeGroup(tokenGroup);
@@ -1193,7 +1305,8 @@
     tonoCella,
     proiettaSuSchermo,
     ritaglioRitratto,
-    anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, anelloEvidenza, EVIDENZA_MS, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS }
+    percorsoGriglia,
+    anim: { ritardoOnda, entrataCella, pulsazione, rimbalzo, anelloEvidenza, EVIDENZA_MS, chiaveCelle, ONDA_PASSO_MS, ENTRATA_MS, PULSA_MS, RIMBALZO_MS, puntoLungoPercorso, durataPercorso, scossaColpo, fuoriQuadro, PASSO_MS, SCOSSA_MS }
   };
 
   if (typeof module !== 'undefined') module.exports = SQ_BOARD3D;

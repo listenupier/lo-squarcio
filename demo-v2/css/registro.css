@@ -109,3 +109,11 @@ details.apre[open]>:not(summary){--da:-6px;animation:svela 300ms var(--ease-cart
 @media (prefers-reduced-motion:reduce){
  #app.entra>*,#app.entra .hero h1,#app.entra .hero p,details.apre[open]>:not(summary),.carta.rar-b.r4{animation:svela-o 200ms ease-out backwards!important}
 }
+
+/* ---------- mappa di strato incisa: tocco, focus, battito della posizione ---------- */
+.mappa .stanza .tocco{pointer-events:all}
+.mappa .stanza[role=button]{cursor:pointer;outline:none}
+.mappa .stanza[role=button]:focus-visible .bordo{stroke:#fff;stroke-width:3}
+.mappa .battito{transform-box:fill-box;transform-origin:center;animation:battito 1.8s ease-in-out infinite}
+@keyframes battito{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.mappa .battito,.stanza .alone{animation:none;opacity:.7}#meeple{transition:none}}
