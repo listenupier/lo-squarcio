@@ -797,7 +797,7 @@ function mostraFlash(){
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
  ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:41;margin-top:16px">${aspettaScossa?'Lancia ora':'Avanti'}</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
  const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{fermaOvScossa();dadoInCorso(false);ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');D?.nascondi()},ms)};
- ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);
+ ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');void ov.offsetWidth;ov.classList.add('on');ov.tabIndex=0;ov.focus({preventScroll:true});clearTimeout(ovT);
  const dadiCv=[...ov.querySelectorAll('canvas.d3')];
  if(f.k==='dado'&&dadiCv.length&&D){
   dadoInCorso(true);
@@ -855,6 +855,15 @@ $('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
+/* tastiera: Invio e Spazio attivano anche ciò che si tocca ma non è un pulsante (dado a schermo, carte, bersagli) */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const el=e.target.closest&&e.target.closest('#ov.on,.mano .carta,[data-t]');
+ if(!el||/^(BUTTON|INPUT|TEXTAREA|SELECT|A|SUMMARY)$/.test(e.target.tagName))return;
+ e.preventDefault();el.click();
+});
+const rendiFocalizzabili=()=>document.querySelectorAll('#app .mano .carta:not([tabindex]),#app [data-t]:not(button):not([tabindex])').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button')});
+new MutationObserver(rendiFocalizzabili).observe($('#app'),{childList:true});
 document.addEventListener('click',e=>{
  SFX.sblocca();
  const mc=e.target.closest('.mano .carta');
