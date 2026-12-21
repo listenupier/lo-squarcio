@@ -107,6 +107,11 @@
         if (!vede(s, p, m)) continue;
         visti[m.tipoMostro] = true;
         const r = tiroSanita(p, m, { rng });
+        // chi è rimasto solo non può aspettare gli alleati: la follia gli dura al massimo 2 giri
+        if (r.follia && r.follia.turni > 2 && tutte.filter((x) => x.lato === 'pg' && x.stato === 'attivo').length === 1) {
+          r.follia.turni = 2;
+          folliaAttiva(p).dati.turni = 2;
+        }
         // impazzire durante il proprio turno non deve consumare subito un round
         if (r.follia && CB.attivo(s) === p) {
           const f = folliaAttiva(p);
@@ -116,7 +121,7 @@
         emetti({ tipo: 'sanita', id: p.id, mostro: m.id, cd: r.cd, tot: r.tot, perdita: r.perdita, san: p.san,
           testo: r.riuscito
             ? `${p.nome} vede ${nomeM} e regge: tiro di Saggezza ${r.tot} contro una Difficoltà di ${r.cd}.`
-            : `${p.nome} vede ${nomeM}: tiro di Saggezza ${r.tot}, serviva ${r.cd}. Perde ${r.perdita} di Eco, ne restano ${p.san}.` });
+            : `${p.nome} vede ${nomeM}: tiro di Saggezza ${r.tot}, serviva ${r.cd}. Perde ${r.perdita} di Sanità, ne restano ${p.san}.` });
         if (r.follia) emetti({ tipo: 'follia', id: p.id, effetto: r.follia.effetto, turni: r.follia.turni, testo: `${p.nome} impazzisce: ${r.follia.nome}, per ${r.follia.turni} ${r.follia.turni === 1 ? 'giro' : 'giri'}.` });
         if (r.indefinita) emetti({ tipo: 'follia_indefinita', id: p.id, follia: r.indefinita.id, testo: `Qualcosa si rompe in ${p.nome} per sempre: ${r.indefinita.nome}.` });
         if (r.perduto) emetti({ tipo: 'perduto', id: p.id, testo: `${p.nome} non è più se stesso: la sua mente si dissolve.` });

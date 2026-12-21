@@ -160,14 +160,17 @@ nav.tabs button[aria-current=page]::before{
 
 @media (min-width:900px) and (pointer:fine){
  nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{
-  position:sticky!important;top:52px!important;bottom:auto!important;left:auto!important;right:auto!important;
-  transform:none!important;width:fit-content!important;max-width:1180px!important;margin:10px auto 12px!important;
-  padding:4px!important;border-radius:var(--raggio)!important;border:1px solid var(--iron-line)!important;
-  background:var(--bg-1)!important;box-shadow:inset 0 1px 0 var(--iron-top),0 4px 0 #000,0 14px 26px -10px #000!important;
+  position:fixed!important;top:7px!important;bottom:auto!important;left:auto!important;
+  right:max(66px,calc((100vw - 1180px)/2 + 66px))!important; /* nella testata, accanto all'audio: sempre visibile, non copre il gioco */
+  transform:none!important;width:fit-content!important;max-width:1180px!important;margin:0!important;
+  padding:3px!important;border-radius:var(--raggio)!important;border:1px solid var(--iron-line)!important;
+  background:var(--bg-1)!important;box-shadow:inset 0 1px 0 var(--iron-top)!important;
   z-index:22!important;display:flex!important;justify-content:center!important;gap:4px!important
  }
  nav.tabs button{flex:0 0 auto!important;min-height:38px!important;padding:0 18px!important;flex-direction:row!important;gap:8px!important;margin:0!important}
  nav.tabs button[aria-current=page]::before{display:block!important;top:auto!important;bottom:0!important}
+ header.top .in{max-width:1180px}#audio{margin-left:auto}
+ #stato{flex:0 1 auto;max-width:clamp(110px,calc(100vw - 780px),340px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  main.wrap{padding-bottom:44px!important}
 }
 
@@ -486,7 +489,7 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 
 @media (min-width:900px){
  main.wrap:has(.arena5e){padding:4px 14px 8px!important}
- .arena5e{height:calc(100dvh - 140px);gap:8px}
+ .arena5e{height:calc(100dvh - 78px);gap:8px}
  .arena-top{flex-wrap:nowrap;padding:7px 12px}
  .arena-chi{flex:1 1 auto;font-size:13.5px}
  .arena-ris{margin-left:2px}
@@ -646,6 +649,9 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .stat b{font-size:28px!important;line-height:1}
 .stat span{font:800 10px/1.2 var(--f-ui)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)!important}
 .stat svg{color:var(--ink-2)!important}
+.stat{min-width:0}.stat>div{min-width:0;max-width:100%}
+.stat b.lungo{font:700 13px/1.25 var(--f-title)!important;letter-spacing:.04em;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:640px){.stat{padding:10px 3px}.stat span{letter-spacing:.06em}}
 /* schede/filtri: linguette in ferro con lama cremisi in basso */
 .schede{gap:6px!important;border-bottom:1px solid var(--iron-line);padding-bottom:8px}
 .schede button{font:800 11.5px/1 var(--f-ui)!important;letter-spacing:.10em!important;text-transform:uppercase;padding:0 14px!important;position:relative}
@@ -732,3 +738,77 @@ nav.tabs .dot{background:var(--crimson-l);box-shadow:0 0 0 2px var(--bg-0),0 0 8
  .arena-ai{position:static;order:2;margin:6px 0 0}
  .carta-nemico5e{top:calc(62px + env(safe-area-inset-top));bottom:auto;transform-origin:50% 0;max-height:46vh}
 }
+/* scheda 5e: seconda barra = Sanità (osso), sotto quella della vita (cremisi) */
+.bar.sanita{margin-top:5px;height:6px}
+.bar.sanita i{background:linear-gradient(90deg,#4a4a50,#cfc8bc)}
+/* medaglione della compagnia: il ritratto resta dentro il cerchio; sotto, la Sanità come barra d'osso */
+.pedina .anello .pg-wrap{border-radius:50%}
+.pedina .anello .pg-slot{border-radius:50%;overflow:hidden}
+.pedina .anello .pg-slot>.art-img{border-radius:50%;object-position:50% 25%}
+.pedina .anello .pg-em{display:none}
+.pedina .san{height:4px;margin:4px 9px 0;background:var(--bg-3);border-radius:2px;overflow:hidden}
+.pedina .san i{display:block;height:100%;background:#cfc8bc}
+.fg-rt .pg-wrap,.fg-rt .pg-slot,.fg-rt .art-img{border-radius:50%;overflow:hidden}
+.fg-rt .pg-em{display:none}
+/* «Salvato»: sotto lo stato nella testata, senza coprire niente */
+#salvato{top:calc(43px + env(safe-area-inset-top))!important;right:auto!important;left:178px;font-size:9px!important;background:none!important;border:0!important;padding:0!important}
+@media (min-width:900px){#salvato{left:calc(max(0px,(100vw - 1180px)/2) + 200px)}}
+.carta.storia .tx{white-space:pre-line}
+/* inquadrature della stessa illustrazione */
+.art.inq{overflow:hidden}
+.art.inq img{transition:none}
+.art.inq1 img{transform:scale(1.7);transform-origin:12% 78%}
+.art.inq2 img{transform:scale(1.55);transform-origin:88% 60%}
+.art.inq3 img{transform:scale(1.9);transform-origin:46% 52%}
+.art.inq4 img{transform:scale(1.6);transform-origin:70% 12%}
+/* cartello del luogo */
+#ov .box.ov-luogo{background:none!important;border:0!important;box-shadow:none!important}
+#ov .ov-luogo .titolo{font-size:clamp(28px,8vw,46px);text-align:center}
+#ov .ov-luogo .titolo::after{content:"";display:block;width:88px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--crimson-l),transparent)}
+/* obiettivo dello scontro */
+.arena-ob{font:600 12px/1.2 var(--f-ui);color:var(--ink-2);white-space:nowrap}
+.arena-ob::before{content:"◆";color:var(--crimson-l);font-size:8px;margin-right:5px;vertical-align:2px}
+/* home: eroi pronti */
+.eroi-rapidi{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px}
+.eroe-r{scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px 12px;text-align:center;color:var(--ink-1);background:linear-gradient(180deg,var(--bg-3),var(--bg-1,#0c0c0e));border:1px solid var(--iron-line);border-radius:var(--raggio-s);cursor:pointer;transition:border-color .2s,transform .2s}
+.eroe-r b{font:700 16px/1.2 var(--f-title);margin-top:6px}
+.eroe-img{display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--raggio-s)}
+.eroe-img .pg-wrap,.eroe-img .pg-slot{display:block;width:100%;height:100%}
+.eroe-img img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+@media (hover:hover){.eroe-r:hover{border-color:var(--crimson-l);transform:translateY(-2px)}}
+.eroe-r:active{transform:scale(.98)}
+.eroe-r:focus-visible{outline:2px solid var(--crimson-l);outline-offset:2px}
+/* prologo */
+#prologo{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:22px;padding:24px 26px calc(34px + env(safe-area-inset-bottom));background:#050506;transition:opacity .5s}
+#prologo.via{opacity:0;pointer-events:none}
+#prologo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:.9;animation:proZoom 24s ease-out both}
+#prologo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,6,0) 12%,rgba(5,5,6,.78) 56%,#050506 92%)}
+#prologo .pro-t,#prologo .bt{position:relative;z-index:1}
+#prologo .pro-t{max-width:560px}
+#prologo p{margin:0 0 12px;font:500 clamp(20px,5.4vw,26px)/1.35 "Cormorant Garamond",Georgia,serif;color:#f0ebe2;text-shadow:0 2px 12px #000;animation:proTesto .9s calc(var(--i)*1.25s + .3s) both}
+#prologo p:last-child{color:#fff;font-style:italic}
+#prologo .bt{min-width:min(320px,100%);animation:proTesto .6s 1.2s both}
+@keyframes proTesto{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes proZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#prologo *{animation:none!important}}
+/* mentre il dado rotola la lastra è vuota: non si mostra */
+#ov.solo3d:not(.fermo):not(.attesa-scossa) .box{background:none!important;border-color:transparent!important;box-shadow:none!important}
+#ov.solo3d:not(.fermo):not(.attesa-scossa) .box::before,#ov.solo3d:not(.fermo):not(.attesa-scossa) .box::after{display:none!important}
+/* arena su telefono: due righe sole, l'obiettivo a destra del turno, passi e azione accanto ai comandi */
+@media (max-width:899px){
+ .arena-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px}
+ .arena-chi,.arena-util{display:contents}
+ .arena-giro,.arena-chi>b,.arena-ob{order:1}
+ .arena-ob{margin-left:auto}
+ .arena-top::after{content:"";order:2;flex:1 1 100%;height:0}
+ .arena-ris{order:3;margin:0 auto 0 0}
+ .arena-util .bt-mini{order:4;margin:0}
+}
+.arena-ai.lezione{border-left:3px solid var(--crimson-l)}
+.arena-ai.lezione b{display:block;font:700 14px/1.3 var(--f-title);margin-bottom:3px}
+@media (min-width:900px){.hero .hero-key{object-position:50% 4%!important}}
+/* il risultato non si legge prima che il dado si fermi */
+body:has(#tiro5e .tiro-carta.solo3d:not(.fermo)) :is(.arena-msg,.arena-ai.lezione,.arena-log-mini .xs:first-child){visibility:hidden}
+/* creazione: schede di solo testo su due colonne, senza parole spezzate */
+@media (max-width:599px){.pick:not(:has(img)){grid-template-columns:repeat(2,minmax(0,1fr))!important}.pick:not(:has(img)) b{hyphens:none}}
+.arena-util [hidden]{display:none!important}

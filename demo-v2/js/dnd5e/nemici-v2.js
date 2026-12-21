@@ -134,11 +134,31 @@
   };
   Object.assign(NEMICI, BOSS);
 
+  // I boss finali seguono quanti giocano (1-5): vita, attacchi, azioni leggendarie, danno dell'attacco speciale.
+  // Tarato con la campagna simulata per intero (livello 10-14 all'arrivo, armi non magiche): si vince, ma non sempre al primo colpo.
+  const SCALA_BOSS = {
+    1: { hp: 0.36, multi: 1, legg: 0, dadi: 0.3, ca: -2, atk: -4 },
+    2: { hp: 0.6, multi: 1, legg: 1, dadi: 0.5, ca: -1, atk: -2 },
+    3: { hp: 0.8, multi: 2, legg: 1, dadi: 0.65, ca: -1, atk: -1 },
+    4: { hp: 0.95, multi: 2, legg: 1, dadi: 0.7, ca: -1, atk: -1 },
+    5: { hp: 1.1, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 }
+  };
+  function perGiocatori(sch, n) {
+    if (!sch || sch.ruolo !== 'boss') return sch;
+    const k = SCALA_BOSS[clamp(Math.floor(n) || 1, 1, 5)];
+    const hp = Math.round(sch.hp * k.hp);
+    const dadi = (d) => [Math.max(1, Math.round(d[0] * k.dadi)), d[1], d[2]];
+    return { ...sch, hp, maxHp: hp, ca: sch.ca + k.ca, multiattacco: k.multi, azioniLeggendarie: k.legg, resistenze: [],
+      attacchi: sch.attacchi.map((a) => ({ ...a, bonus: a.bonus + k.atk })),
+      ricarica: { ...sch.ricarica, danno: dadi(sch.ricarica.danno) },
+      tana: sch.tana.map((t) => (t.danno ? { ...t, danno: dadi(t.danno) } : t)) };
+  }
+
   const scheda = (id) => NEMICI[id] || null;
   const comuni = (strato) => Object.values(NEMICI).filter((n) => n.strato === strato && n.ruolo !== 'capo' && n.ruolo !== 'boss');
   const capo = (strato) => Object.values(NEMICI).find((n) => n.strato === strato && n.ruolo === 'capo') || null;
 
-  const SQ_NEMICI5E = { NEMICI, ELENCO, RUOLI, scheda, comuni, capo, genera, slug };
+  const SQ_NEMICI5E = { NEMICI, ELENCO, RUOLI, SCALA_BOSS, perGiocatori, scheda, comuni, capo, genera, slug };
   if (isNode) module.exports = SQ_NEMICI5E;
   else root.SQ_NEMICI5E = SQ_NEMICI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

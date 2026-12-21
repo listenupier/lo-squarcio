@@ -3,6 +3,7 @@
 (function(root){
 const node=typeof module!=='undefined';
 const SQ=node?require('./rules.js'):root.SQ;
+const CONS=node?require('./content/conseguenze_v2.js'):root.SQ_CONSEGUENZE_V2;
 const G=node?{}:root;
 const {OGGETTI,RAZZE,GILDE}=SQ.D;
 const _=SQ._;
@@ -47,7 +48,11 @@ C.scelte=(S,sc)=>{const l=(sc?.scelte||[]).map((o,i)=>({...o,i})).filter(o=>C.re
    Un capitolo può avere versioni:[{apertura,chiave,boss,chiusura,sinossi,...}]; una scena testi:["…","…"]. */
 const hash=(str)=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 C.cap=(S,i)=>{const b=C.CAP[i];if(!b)return b;const v=b.versioni;if(!v||!v.length)return b;const k=(S.c.estr&&S.c.estr['v_'+b.id])|0;return k?{...b,...v[k-1]}:b};
-C.scena=S=>{const sc=C.SCENE[S.c.scena];if(!sc||!sc.testi||!sc.testi.length)return sc;const k=hash((S.c.seme||0)+':'+sc.id)%(sc.testi.length+1);return k?{...sc,testo:sc.testi[k-1]}:sc};
+C.scena=S=>{const sc0=C.SCENE[S.c.scena];if(!sc0)return sc0;
+ const k=sc0.testi&&sc0.testi.length?hash((S.c.seme||0)+':'+sc0.id)%(sc0.testi.length+1):0,sc=k?{...sc0,testo:sc0.testi[k-1]}:sc0;
+ /* v2: le scelte passate tornano nel testo (js/content/conseguenze_v2.js) */
+ const testo=CONS?CONS.testoScena(sc,r=>C.requisito(S,r)):sc.testo;
+ return testo===sc.testo?sc:{...sc,testo}};
 C.estrai=S=>{const c=S.c;c.seme=c.seme||(Date.now()^Math.floor(SQ.rng()*1e9))>>>0;c.estr=c.estr||{};
  C.CAP.forEach(b=>{if(b.versioni&&b.versioni.length&&c.estr['v_'+b.id]==null)c.estr['v_'+b.id]=hash(c.seme+':'+b.id)%(b.versioni.length+1)});
  for(const [k,lista] of Object.entries(C.SORTEGGI||{}))if(c.estr[k]==null&&lista.length)c.estr[k]=lista[hash(c.seme+':'+k)%lista.length]};
@@ -254,6 +259,14 @@ function vaiA(S,dest){
  c.scena=dest;c.fase='scena';c.lettore++;c.percorso=(c.percorso||[]).concat(dest).slice(-40);
  const sc=C.SCENE[dest];_.flash(S,{k:'scena',tit:sc.titolo,vis:sc.vis});
 }
+/* Scontro nato da una scena. c.ritorno lo ricorda: dopo una sconfitta si riprova questo, non tutto il capitolo.
+   Dalla seconda sconfitta di fila il gruppo sa cosa aspettarsi: un nemico in meno e un po' meno vita (mai un muro). */
+function avviaScontro(S){
+ const c=S.c,r=c.ritorno,n=r.volte||0;
+ c.dopo=r.vai;c.esito=null;c.scena=null;c.fase='gioco';S.fase='mappa';
+ const va=n>=2?{...(r.variante||{}),nemiciInMeno:((r.variante||{}).nemiciInMeno||0)+1,vita:Math.max(.5,1-.15*(n-1)),testo:[(r.variante||{}).testo,'Ormai sapete come si muovono.'].filter(Boolean).join(' ')}:r.variante||undefined;
+ _.iniziaCombattimento(S,r.scontro.map(id=>[id]),'evento',va);variante(S);
+}
 C.iniziaCapitolo=S=>{
  const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
  _.nonMorti(S).forEach(p=>{if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}if(p.v5e&&p.stats&&p.stato==='ok')p.hp=SQ.hpMax(p); /* l'accampamento cura: si riparte con tutti i PF */SQ.slotRipristina(p,1);if(p.v5e&&p.stats){p.san=Math.min(p.sanMax||50,(p.san==null?p.sanMax||50:p.san)+Math.round((p.sanMax||50)*0.2));SQ.sanSync&&SQ.sanSync(p)}});
@@ -261,6 +274,8 @@ C.iniziaCapitolo=S=>{
  S.strato=cap.strato;S.mappa=SQ.generaMappa(cap.strato,false);S.fase='mappa';S.stanza=null;S.giorno++;
  c.stratiVisti=c.stratiVisti||[];const primo=!c.stratiVisti.includes(cap.strato);if(primo)c.stratiVisti.push(cap.strato);
  if(primo)m.forEach(p=>{const e=Math.max(0,SQ.D.STRATI[cap.strato].eco-SQ.bonus(p,'ecoMeno')+SQ.bonus(p,'ecoPiu')-SQ.passiva(p,'ecoScudo'));if(e)_.eco(S,p,e)});
+ if(c.ritorno&&c.ritorno.cap===c.cap&&!S.onore){c.ritorno.volte++;c.pronti={};_.log(S,'Tornate dove siete caduti.','mst','');return avviaScontro(S)}
+ c.ritorno=null;
  c.stanze=0;c.chiave=[];c.pronti={};c.percorso=[];
  _.log(S,`Capitolo ${c.cap+1}: ${cap.titolo}.`,'mst','');
  _.flash(S,{k:'capitolo',tit:`Capitolo ${c.cap+1}`,sub:cap.titolo,strato:cap.strato});
@@ -399,7 +414,7 @@ C.applica=(S,a,ctx)=>{
   if(v.tipo==='riposo'&&![0,1].includes(a.v))return 'Scelta non valida';
   c.voti[p.id]=a.v;if(!c.votoT)c.votoT=Date.now();if(tuttiVotato(S))return risolvi(S);return}
  case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'Niente da fare';const e=c.esito;
-  if(Array.isArray(e.scontro)&&e.scontro.length){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';_.iniziaCombattimento(S,e.scontro.map(id=>[String(id)]),'evento',e.variante);variante(S);return}
+  if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0};return avviaScontro(S)}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}
  case 'compra5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si compra in città o al campo';if(!p.v5e)return 'Solo per i personaggi 5e';
@@ -411,13 +426,13 @@ C.applica=(S,a,ctx)=>{
   if(S.combat5e){const r=SQ.tick5e(S,Date.now());if(r!=='nulla')return r}
   if(S.combat){const k=SQ.diTurno(S)+':'+S.combat.round+':'+S.combat.idx;if(c.turnoK!==k){c.turnoK=k;c.turnoT=Date.now();return}if(Date.now()-c.turnoT>TEMPO_TURNO){c.turnoK='';return SQ.applica(S,{type:'mossa',pid:SQ.diTurno(S),m:'difendi'},{dev:'cpu',master:true})}}
   return 'nulla'}
- case 'mossa':case 's5e':case 'usa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
+ case 'mossa':case 's5e':case 'usa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
  default:return 'Azione non disponibile';
  }})();
- // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si ricomincia il capitolo
+ // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)
  if(!S.combat&&!S.combat5e){
   if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
-  else if(c.dopo){const d=c.dopo;c.dopo=null;vaiA(S,d)}
+  else if(c.dopo){const d=c.dopo;c.dopo=null;c.ritorno=null;vaiA(S,d)}
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);
  }
  return r||null;

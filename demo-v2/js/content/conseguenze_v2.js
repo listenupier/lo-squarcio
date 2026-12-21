@@ -1,0 +1,90 @@
+/* Il Baratro v2 — conseguenze: ciò che il tavolo ha scelto torna più avanti.
+   Il vault v2 è generato (scripts/vault-import.js) e non si tocca a mano: qui stanno le aggiunte.
+   - TESTI: a una scena si aggiunge (o si sostituisce, con «intero») un testo se la condizione è vera;
+   - SCELTE: scelte in più, o condizioni su quelle esistenti;
+   - CITTA: scene ambientate ad Aldrenn, da mostrare con la sua immagine e non con quella dello strato. */
+(function(root){
+const node=typeof module!=='undefined';
+const VIVA={segno:'c21_ilwen_salvata',nonSegno:'c21_nome_bruciato'};
+const TESTI=[
+ {scena:'c01_scale',req:{segno:'c01_nome_moneta'},testo:'Al nono gradino, tra un numero e l\'altro, l\'uomo mormora «Ysolde». È il nome che avete letto sulla moneta.'},
+ {scena:'c01_scale',req:{segno:'c01_domanda_fatta'},testo:'«Voi siete quelli che fanno domande», aggiunge. Vi avevano sentito soltanto in due, lassù.'},
+ {scena:'c01_risalita',req:{segno:'c01_cassa_aperta'},testo:'Il suo pollice trova la cera spezzata e ci passa sopra due volte. «Avete guardato», dice. Non è una domanda, e non sembra un rimprovero.'},
+ {scena:'c01_risalita',req:{segno:'c01_cassa_sigillata'},testo:'Accarezza il coperchio chiuso. «Non avete voluto sapere. È raro. È anche comodo, per me.»'},
+ {scena:'c02_cella',req:{segno:'c01_nome_moneta'},testo:'Sul bracciolo qualcuno ha inciso il suo nome: Ysolde. Lo stesso che avevate in tasca, su una moneta.'},
+ {scena:'c02_cella',req:{segno:'c01_cassa_aperta'},testo:'«Avete aperto la cassa», dice. «Allora il mio nome lo avete già sentito cantare.»'},
+ {scena:'c03_porto',req:{segno:'c02_diario_preso'},testo:'I suoi occhi vanno alla borsa in cui tenete il diario, e tornano su troppo in fretta.'},
+ {scena:'c03_porto',req:{segno:'c02_diario_lasciato'},testo:'«Dicono che la Maestra avesse un diario», butta lì. «Dicono anche che qualcuno lo abbia lasciato dov\'era. E che stamattina non ci fosse più.»'},
+ {scena:'c04_piazza',req:{nonSegno:'c03_aldous_con_voi'},testo:'Aldous Marr è dieci passi dietro di voi. Nessuno gli ha chiesto di venire. Dice che scende per la figlia, e che la corda la porta lui.'},
+ {scena:'c04_portico',req:{segno:'c02_maestra_pietosa'},testo:'«Vi hanno visto le mani», dice. «Quello che avete fatto alla Maestra lo chiamano omicidio. Io lo chiamo l\'unica cortesia che ha avuto.»'},
+ {scena:'c05_biblioteca',req:{segno:'c04_piazza_parlato'},testo:'«Avete alzato la voce in piazza», dice, versando. «Il Concilio lo ha segnato. Io l\'ho sottolineato.»'},
+ {scena:'c05_biblioteca',req:{segno:'c04_piazza_taciuta'},testo:'«In piazza avete taciuto», dice, versando. «È la prima cosa sensata che leggo di voi.»'},
+ {scena:'c06_sonno',req:{segno:'c05_prigioniero_ceduto'},testo:'In tutti i sogni, in un angolo, c\'è una gabbia vuota che dondola.'},
+ {scena:'c06_sonno',req:{segno:'c05_prigioniero_salvato'},testo:'In tutti i sogni, in un angolo, un uomo con la camicia strappata tiene aperta una porta per voi.'},
+ {scena:'c07_sanita',req:{segno:'c06_nome_perso'},testo:'Il nome che avevate lasciato andare a Corvenne non era l\'ultimo. Era il primo.'},
+ {scena:'c08_lettura',req:{segno:'c04_nome_negato'},testo:'Ysmera vi ha raggiunti da sola, tastando la roccia con la canna. «Non mi avete dato un nome», dice sedendosi. «Mi avete dato una ragione per seguirvi.»'},
+ {scena:'c08_lettura',req:{segno:'c02_diario_lasciato'},testo:'Il diario era già qui, nella nicchia, avvolto nella tela della Maestra. Nessuno di voi lo ha portato. Nessuno lo dice.'},
+ {scena:'c09_valle',req:{segno:'c08_bruciare_mai'},testo:'Avete giurato di non bruciare più lumite. Qui la spargono per terra come concime, e il giuramento vi pesa in tasca.'},
+ {scena:'c10_piazza',req:{segno:'c09_ferita_curata'},testo:'Tra i nomi cantati ce n\'è uno che vi fa voltare tutti insieme. Nessuno di voi sa più di chi fosse.'},
+ {scena:'c11_palafitte',req:{segno:'c10_condannato_salvo'},testo:'L\'uomo che avete tolto dal rogo vi ha preceduti: ha lasciato detto, a segni, che di voi ci si può fidare. A Selvane non basta, ma qualcuno scosta una tenda.'},
+ {scena:'c11_palafitte',req:{segno:'c10_condannato_bruciato'},testo:'Avete ancora addosso il fumo di Ymrath. Lo sentono prima di vedervi, e le tende si chiudono una dopo l\'altra.'},
+ {scena:'c13_ingresso',req:{segno:'c12_conchiglia_presa'},testo:'La conchiglia, nella borsa, si mette a respirare. I Noruuni si voltano tutti nello stesso istante, e poi fanno finta di niente.'},
+ {scena:'c14_racconto',req:{segno:'c13_testimone_lasciato'},testo:'Tiene le mani nere in grembo, dove possiate vederle. Non vi accusa. Parla e basta, ed è peggio.'},
+ {scena:'c15_sacerdoti',req:{segno:'c12_conchiglia_presa'},testo:'Vede la conchiglia e abbassa la voce. «Quella non dà pace. La toglie a qualcun altro e ve la presta.»'},
+ {scena:'c16_tavolo',req:{segno:'c05_prigioniero_salvato'},testo:'Con l\'unghia cancella una parola e la riscrive. «No. Quell\'uomo me lo avete negato. Allora il segreto è un debito.»'},
+ {scena:'c17_accampamento',req:{segno:'c08_bruciare_mai'},testo:'Avevate giurato di non bruciarne più. Nessuno lo ricorda ad Aldous. Nessuno si avvicina al fuoco.'},
+ {scena:'c18_decisione',req:{segno:'c03_lumite_bruciata'},testo:'La prima l\'avete bruciata in una taverna di Vessarak, per scaldarvi una notte. Ricordate la prugna grigia, e quanto era tiepida.'},
+ {scena:'c19_vael',req:{segno:'c03_aldric_rifiutato'},testo:'«Al porto avete rifiutato la mia mano», aggiunge. «Il conto l\'ho aperto lo stesso.»'},
+ {scena:'c20_bottega',req:{segno:'c16_venn_affrontato'},testo:'Una delle tre tazze è già piena. «Per chi mi ha guardato in faccia», dice.'},
+ {scena:'c21_dopo',req:VIVA,intero:true,testo:'Fuori dall\'arco Ilwen si siede in terra, viva, con le mani segnate fino al polso. Il Cancello però si è fatto pagare lo stesso. Aldous la guarda, poi guarda voi, con la gentilezza di chi saluta degli sconosciuti. «Scusate. Sono un vecchio cordaio. Ho perso la strada.» Ilwen non piange. Conta. Intorno, la cenere si calma, e il Cancello è un arco muto.'},
+ {scena:'c22_sera',req:VIVA,testo:'Ilwen lo guarda lavorare dall\'altra parte del fuoco. Gli ha detto soltanto come si chiama. Lui ha risposto che è un bel nome.'},
+ {scena:'c22_sera',req:{segno:'c21_nome_bruciato'},testo:'Accanto al fuoco avete lasciato un posto vuoto. Nessuno ricorda per chi. Nessuno ci si siede.'},
+ {scena:'c24_maschera',req:{segno:'c01_uomo_senza_ombra'},testo:'L\'ultimo volto è quello dell\'uomo senza ombra, sulle scale di Haldrim. L\'ombra che gli mancava è questa.'},
+ {scena:'c24_scontro_mente',req:{segno:'c05_prigioniero_ceduto'},testo:'«Il cantiniere di Haldrim», comincia. «Una gabbia, un albero, una tazza di tè. Ha chiesto di voi fino alla fine.»'},
+ {scena:'c24_scontro_mente',req:{segno:'c10_condannato_salvo'},testo:'Quando arriva all\'uomo di Ymrath, si ferma. Lo avete tolto dal fuoco. È l\'unica riga che salta.'}
+];
+/* c24_nome è la scelta che decide il finale: ogni strada lascia un segno proprio (letto da finali_v2.js). */
+const SCELTE={
+ c21_dopo:{condizioni:{0:{nonSegno:'c21_ilwen_salvata'}},aggiunte:[
+  {t:'Dite ad Aldous che è sua figlia',vai:'',req:VIVA,prova:{stat:'MEN',cd:13},
+   ok:{testo:'Aldous la studia a lungo. «Allora sono stato fortunato», dice. Le porge la corda, e lei prende l\'altro capo.',xp:20,segno:'c21_aldous_dimentica'},
+   ko:{testo:'«Non ho figli», risponde, dispiaciuto per lei. Ilwen fa segno di lasciar stare.',eco:1,segno:'c21_aldous_dimentica'}}]},
+ c24_rivelazione:{segni:{2:{ok:'c24_inganno',ko:'c24_inganno'}}},
+ c24_nome:{condizioni:{0:{nonSegno:'c21_ilwen_salvata'}},
+  segni:{0:{ok:'c24_nome_ilwen'},1:{ok:'c24_nome_ysmera'},2:{ok:'c24_nome_proprio'}},
+  aggiunte:[
+  {t:'Lasciate che Aldous dia il suo, al posto di Ilwen',vai:'',req:VIVA,prova:null,
+   ok:{testo:'Aldous non ricorda chi sia la ragazza che gli tiene la mano. Sa solo che non deve essere lei. Dice il proprio nome come si annoda una corda: con calma, una volta sola.',segno:'c24_nome_aldous'}},
+  {t:'Aprite il Cancello e riportate indietro chi avete perso',vai:'',prova:{stat:'MEN',cd:14},
+   ok:{testo:'Il Cancello si apre verso di voi. Dall\'altra parte qualcuno vi riconosce, e comincia a camminare.',segno:'c24_varco_riaperto'},
+   ko:{testo:'Il Cancello si apre, ma dall\'altra parte nessuno ricorda di essere vostro.',segno:'c24_varco_aperto'}},
+  {t:'Sigillatelo con una pietra e fuggite',vai:'',prova:{stat:'FOR',cd:14},
+   ok:{testo:'Le ossa si chiudono intorno alla pietra. Non reggerà per sempre. Reggerà oggi.',segno:'c24_sigillo_pietra'},
+   ko:{testo:'La pietra si incrina appena la lasciate. Correte lo stesso.',segno:'c24_varco_aperto'}},
+  {t:'Lasciatelo aperto: non tocca a voi pagare',vai:'',prova:null,
+   ok:{testo:'Nyarlathotep vi guarda andare via. Per una volta non sorride: prende appunti.',segno:'c24_varco_aperto'}},
+  {t:'Scrivete tutti i vostri nomi, insieme',vai:'',req:{segno:'c22_servi_capiti'},prova:null,
+   ok:{testo:'La penna passa di mano in mano. Quando l\'ultimo ha firmato, nessuno di voi sa più chi fosse il primo.',segno:'c24_tutti_nomi'}}]}
+};
+const CITTA=['c01_sala','c01_anticipo','c01_lampade','c01_risalita'];
+
+/* La scena com'è per questo tavolo: testi aggiunti secondo i segni. «ok(req)» dice se la condizione è vera. */
+function testoScena(sc,ok){
+ const l=TESTI.filter(t=>t.scena===sc.id&&ok(t.req));if(!l.length)return sc.testo;
+ const intero=l.find(t=>t.intero);
+ return [intero?intero.testo:sc.testo,...l.filter(t=>!t.intero).map(t=>t.testo)].join('\n\n');
+}
+/* Scelte in più, condizioni e segni: applicati una volta sola quando si costruisce la campagna. */
+function conScelte(scene){
+ return scene.map(sc=>{const m=SCELTE[sc.id];if(!m)return sc;
+  const vai=(sc.scelte[0]&&(sc.scelte[0].vai||(sc.scelte[0].ok||{}).vai))||'fine_capitolo';
+  /* gli effetti che la scena ha già su ogni uscita (per esempio lo scontro) valgono anche per le scelte nuove */
+  const comune=(sc.scelte[0]&&sc.scelte[0].ok)||{},ered=comune.scontro?{scontro:comune.scontro.slice(),...(comune.variante?{variante:{...comune.variante}}:{})}:{};
+  const base=sc.scelte.map((o,i)=>{const s=(m.segni||{})[i]||{},r=(m.condizioni||{})[i];
+   return{...o,...(r?{req:{...(o.req||{}),...r}}:{}),ok:o.ok&&s.ok?{...o.ok,segno:s.ok}:o.ok,ko:o.ko&&s.ko?{...o.ko,segno:s.ko}:o.ko}});
+  const piu=(m.aggiunte||[]).map(o=>({...o,vai,ok:{...o.ok,...ered,vai},...(o.ko?{ko:{...o.ko,...ered,vai}}:{})}));
+  return{...sc,scelte:[...base,...piu]}});
+}
+const SQ_CONSEGUENZE_V2={TESTI,SCELTE,CITTA,testoScena,conScelte};
+if(node)module.exports=SQ_CONSEGUENZE_V2;else root.SQ_CONSEGUENZE_V2=SQ_CONSEGUENZE_V2;
+})(typeof globalThis!=='undefined'?globalThis:this);

@@ -18,7 +18,7 @@ const vibra=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
 const box=el=>{if(!el)return null;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>H||r.width===0)return null;return {x:r.left+r.width/2,y:r.top+r.height*.42,w:r.width,h:r.height,r}};
 const escSel=s=>typeof CSS!=='undefined'&&CSS.escape?CSS.escape(String(s)):String(s).replace(/["\\]/g,'\\$&');
 const elN=uid=>uid!=null?document.querySelector(`.carta.nem[data-t="${escSel(uid)}"]`):null;
-const elP=id=>id!=null?document.querySelector(`.pedina[data-p="${escSel(id)}"] .anello`):null;
+const elP=id=>id!=null?(document.querySelector(`.pedina[data-p="${escSel(id)}"] .anello`)||document.querySelector(`#fascia5e .fg-pg[data-id="${escSel(id)}"]`)):null;
 const fonte=()=>{const m=document.querySelector('.mano');const r=m?.getBoundingClientRect();return r&&r.top<H?{x:W/2,y:Math.min(H-40,r.top+30)}:{x:W/2,y:H-70}};
 
 /* ---------- primitive ---------- */

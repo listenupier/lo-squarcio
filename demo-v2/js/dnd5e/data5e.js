@@ -57,7 +57,7 @@ const RAZZE={
   id:'gnomo',nome:'Gnomo',ruoloOrlo:'Meccanico delle Campane',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'dragomanni',
   tratti:[
-   {id:'astuzia_gnomesca',nome:'Astuzia Gnomesca',desc:'Contro magia ed Eco resisti meglio con Intelligenza, Saggezza e Carisma: tiri due dadi e tieni il migliore.'},
+   {id:'astuzia_gnomesca',nome:'Astuzia Gnomesca',desc:'Contro magia e orrori resisti meglio con Intelligenza, Saggezza e Carisma: tiri due dadi e tieni il migliore.'},
    {id:'artigiano',nome:'Mani di Officina',desc:'Competenza con attrezzi da riparazione e congegni a molla.'}
   ]
  },
@@ -178,7 +178,7 @@ const CLASSI={
    {lv:3,nome:'Giuramento di Devozione',desc:'Arma Sacra: per 1 minuto aggiungi il bonus di Carisma al tiro per colpire.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Attacco Extra',desc:'Attacchi due volte con l’azione Attaccare.'},
-   {lv:6,nome:'Aura di Protezione',desc:'Tu e gli alleati entro 3 m aggiungete il tuo bonus di Carisma a tutti i tiri per resistere (anche contro l’Eco!).'},
+   {lv:6,nome:'Aura di Protezione',desc:'Tu e gli alleati entro 3 m aggiungete il tuo bonus di Carisma a tutti i tiri per resistere (anche contro gli orrori!).'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:10,nome:'Aura di Coraggio',desc:'Tu e gli alleati vicini siete immuni a Spaventato.'},
    {lv:11,nome:'Punizione Radiosa',desc:'Tutti i tuoi attacchi in mischia fanno +1 dado da 8 di danni radiosi.'},
@@ -364,7 +364,7 @@ const ARMATURE={
 
 const INCANTESIMI={
  // Livello 0 — Trucchetti
- luce:{id:'luce',nome:'Luce',livello:0,scuola:'Invocazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','mago','stregone','bardo'],tipo:'utilita',desc:'Illumina 6 m di luce chiara (non penetra il Buio d’Eco).'},
+ luce:{id:'luce',nome:'Luce',livello:0,scuola:'Invocazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','mago','stregone','bardo'],tipo:'utilita',desc:'Illumina 6 m di luce chiara (non basta contro il buio più profondo).'},
  dardo_fuoco:{id:'dardo_fuoco',nome:'Dardo di Fuoco',livello:0,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[1,10],dannoTipo:'fuoco',scalaCantrip:true,desc:'Attacco magico a distanza: 1 dado da 10 di danni da fuoco.'},
  deflagrazione_occulta:{id:'deflagrazione_occulta',nome:'Deflagrazione Occulta',livello:0,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['warlock'],tipo:'attacco',danno:[1,10],dannoTipo:'forza',scalaRaggi:true,desc:'Raggio di forza: 1 dado da 10 di danni (più raggi ai livelli 5 e 11).'},
  fiamma_sacra:{id:'fiamma_sacra',nome:'Fiamma Sacra',livello:0,scuola:'Invocazione',tempo:'azione',gittata:12,concentrazione:false,classi:['chierico'],tipo:'ts',ts:'DES',danno:[1,8],dannoTipo:'radioso',scalaCantrip:true,desc:'Il bersaglio resiste con la Destrezza o subisce 1 dado da 8 di danni radiosi (ripararsi non serve).'},
@@ -387,7 +387,7 @@ const INCANTESIMI={
  sortilegio:{id:'sortilegio',nome:'Sortilegio',livello:1,scuola:'Ammaliamento',tempo:'bonus',gittata:18,concentrazione:true,classi:['warlock'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: i tuoi colpi sul bersaglio fanno +1 dado da 6 di danni necrotici.'},
  marchio_cacciatore:{id:'marchio_cacciatore',nome:'Marchio del Cacciatore',livello:1,scuola:'Divinazione',tempo:'bonus',gittata:18,concentrazione:true,classi:['ranger'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: i tuoi attacchi d’arma sul bersaglio fanno +1 dado da 6 di danni.'},
  armatura_agathys:{id:'armatura_agathys',nome:'Armatura di Agathys',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:0,concentrazione:false,classi:['warlock'],tipo:'buff',pfTemp:5,dannoRiflesso:5,desc:'5 di Vita temporanea; chi ti colpisce in mischia subisce 5 danni da freddo.'},
- individuazione_magico:{id:'individuazione_magico',nome:'Individuazione del Magico',livello:1,scuola:'Divinazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone','chierico','paladino','ranger','bardo','druido'],tipo:'utilita',desc:'Rivela aure magiche e fonti di Eco nascoste entro 9 m.'},
+ individuazione_magico:{id:'individuazione_magico',nome:'Individuazione del Magico',livello:1,scuola:'Divinazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone','chierico','paladino','ranger','bardo','druido'],tipo:'utilita',desc:'Rivela aure magiche e fonti di magia nascoste entro 9 m.'},
 
  // Livello 2
  passo_velato:{id:'passo_velato',nome:'Passo Velato',livello:2,scuola:'Evocazione',tempo:'bonus',gittata:6,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'utilita',desc:'Azione Bonus: teletrasporto fino a 6 quadretti in uno spazio visibile.'},
@@ -417,7 +417,7 @@ const INCANTESIMI={
 
 const ARCHETIPI=[
  {
-  id:'muro',nome:'Il Muro',ruolo:'Tank / Prima linea',difficolta:'Facile',
+  id:'muro',nome:'Il Muro',ruolo:'Prima linea',difficolta:'Facile',
   razza:'nano',classe:'guerriero',
   stats:{FOR:16,DES:12,COS:16,INT:8,SAG:13,CAR:10},
   abilita:['atletica','percezione'],
@@ -449,7 +449,7 @@ const ARCHETIPI=[
   incantesimi:['dardo_fuoco','luce','dardo_incantato','scudo','sonno'],equip:[],semePaura:'campane'
  },
  {
-  id:'segnato',nome:'Il Segnato',ruolo:'Occultista / Danni a distanza',difficolta:'Media',
+  id:'segnato',nome:'Il Segnato',ruolo:'Danni a distanza',difficolta:'Media',
   razza:'tiefling',classe:'warlock',
   stats:{FOR:8,DES:14,COS:14,INT:10,SAG:12,CAR:17},
   abilita:['inganno','intimidire'],
@@ -470,10 +470,10 @@ const ECO_FOLLIA_BREVE=[
 const ECO_FOLLIA_LUNGA=[
  {tiro:1,id:'voce_altrui',nome:'Voce Altrui',desc:'Svantaggio alle prove di Carisma finché non riposi ad Aldrenn.'},
  {tiro:2,id:'fame_lumite',nome:'Fame di Lumite',desc:'Se vedi lumite non raccolta, per ignorarla devi fare almeno 13 con un tiro di Saggezza.'},
- {tiro:3,id:'insonnia',nome:'Insonnia',desc:'Il prossimo Riposo Breve non riduce Eco.'},
+ {tiro:3,id:'insonnia',nome:'Insonnia',desc:'Il prossimo Riposo Breve non ti ridà Sanità.'},
  {tiro:4,id:'ombra_storta',nome:'Ombra Storta',desc:'Al primo giro del prossimo scontro vedi un alleato come un nemico (tiro di Saggezza: con almeno 12 lo eviti).'},
  {tiro:5,id:'pelle_cristallo',nome:'Pelle di Cristallo',desc:'+1 alla Classe Armatura, ma se subisci un critico prendi 1 dado da 4 di danni necrotici.'},
- {tiro:6,id:'eco_persistente',nome:'Eco Persistente',desc:'Ogni volta che il dado da 20 fa 1, prendi +1 Eco.'}
+ {tiro:6,id:'eco_persistente',nome:'Voce Persistente',desc:'Ogni volta che il dado da 20 fa 1, perdi 3 Sanità.'}
 ];
 
 /* Background v2 (nomi dal file «Nomi scelti v2»). posizione = dove sta nella storia (Tono e storia). */
