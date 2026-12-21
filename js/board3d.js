@@ -19,7 +19,14 @@
   const OPACITA_CELLA = 0.34;
   const FOG_PX = 16;         // pixel di nebbia per casella (serve al tratteggio)
   const LENTO_MS = 30;       // oltre questo tempo per disegno la resa si alleggerisce da sola
-  const BORDO_SP = 0.07;     // spessore del contorno del movimento (in caselle)
+  const BORDO_SP = 0.07;
+  /* movimento in osso monocromo (scelta di Pietro): il contorno è tratteggiato, l'anello del turno resta pieno */
+  const COLORI_MOVIMENTO = { cella: 0xcfc8bc, cellaPercorso: 0xe6e0d6, confine: 0xb3ada4, punto: 0xf4f0ea };
+  /* tratti di un lato lungo L, centrati sul lato: due tratti al 30%, vuoto agli angoli e al centro */
+  function trattiBordo(L) {
+    const lungo = L * 0.3;
+    return [{ centro: -L * 0.22, lungo }, { centro: L * 0.22, lungo }];
+  }     // spessore del contorno del movimento (in caselle)
   const clamp01 = (t) => Math.max(0, Math.min(1, t));
   const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 
@@ -844,7 +851,7 @@
       };
 
       const percorso = Boolean(sel && sel.tipo === 'muovi');
-      addCells(celleMovimento, percorso ? 0x5fc4b6 : 0x31a89a);
+      addCells(celleMovimento, percorso ? COLORI_MOVIMENTO.cellaPercorso : COLORI_MOVIMENTO.cella);
       addCells(celleAttacco, 0xd94148);
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
@@ -858,23 +865,29 @@
     function disegnaConfine(celle, cols, rows) {
       const bordi = bordiConfine(celle);
       if (!bordi.length) return;
-      const mat = new THREE.MeshBasicMaterial({ color: 0xbfe3dc, transparent: true, opacity: 0.95, depthWrite: false });
-      const geoH = new THREE.PlaneGeometry(TILE_SIZE, BORDO_SP);
+      const mat = new THREE.MeshBasicMaterial({ color: COLORI_MOVIMENTO.confine, transparent: true, opacity: 0.9, depthWrite: false });
+      const tratti = trattiBordo(TILE_SIZE);
+      const geoH = new THREE.PlaneGeometry(tratti[0].lungo, BORDO_SP);
       for (const b of bordi) {
         const wp = gridToWorld(b.x, b.y, cols, rows, TILE_SIZE);
-        const m = new THREE.Mesh(geoH, mat);
-        m.rotation.x = -Math.PI / 2;
-        if (b.lato === 'e' || b.lato === 'o') m.rotation.z = Math.PI / 2;
+        const verticale = b.lato === 'e' || b.lato === 'o';
         const d = TILE_SIZE / 2 - BORDO_SP / 2;
-        m.position.set(wp.x + (b.lato === 'e' ? d : b.lato === 'o' ? -d : 0), 0.035, wp.z + (b.lato === 's' ? d : b.lato === 'n' ? -d : 0));
-        highlightGroup.add(m);
+        const bx = wp.x + (b.lato === 'e' ? d : b.lato === 'o' ? -d : 0);
+        const bz = wp.z + (b.lato === 's' ? d : b.lato === 'n' ? -d : 0);
+        for (const t of tratti) {
+          const m = new THREE.Mesh(geoH, mat);
+          m.rotation.x = -Math.PI / 2;
+          if (verticale) m.rotation.z = Math.PI / 2;
+          m.position.set(bx + (verticale ? 0 : t.centro), 0.035, bz + (verticale ? t.centro : 0));
+          highlightGroup.add(m);
+        }
       }
     }
 
-    // percorso scelto: un punto d'ottone per ogni passo
+    // percorso scelto: un punto d'osso per ogni passo
     function disegnaPercorso(celle, cols, rows) {
       const geoP = new THREE.CircleGeometry(0.13, 16);
-      const mat = new THREE.MeshBasicMaterial({ color: 0xf4f0ea, transparent: true, opacity: 0.95, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ color: COLORI_MOVIMENTO.punto, transparent: true, opacity: 0.95, depthWrite: false });
       for (const c of celle || []) {
         const wp = gridToWorld(c.x, c.y, cols, rows, TILE_SIZE);
         const m = new THREE.Mesh(geoP, mat);
@@ -1295,6 +1308,7 @@
   }
 
   const SQ_BOARD3D = {
+    COLORI_MOVIMENTO, trattiBordo,
     init,
     gridToWorld,
     worldToGrid,
