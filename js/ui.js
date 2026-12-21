@@ -358,7 +358,9 @@ function aiPersonaggi(){
  const inScena=(C.personaggiInScena?C.personaggiInScena(s):[])||[];
  inScena.forEach(p=>aggiungi(p.id||p.nome,p.id||null,false));
  const dentro=vedi.map(p=>({chiave:p.vault?'v:'+p.nome:(p.id||p.nome),nome:p.nome,id:p.id,ruolo:p.id&&C.PNG[p.id]?C.PNG[p.id].ruolo:'',vault:p.vault}));
- const resto=Object.keys(C.PNG||{}).filter(id=>!vedi.some(x=>x.id===id)).map(id=>({chiave:id,nome:C.PNG[id].nome,id,ruolo:C.PNG[id].ruolo,vault:false}));
+ /* v2: solo chi è già comparso nei capitoli chiusi, altrimenti l'elenco racconta la trama in anticipo */
+ const passati=V2&&s?JSON.stringify(C.CAP.slice(0,s.c?.cap||0)):null;
+ const resto=Object.keys(C.PNG||{}).filter(id=>!vedi.some(x=>x.id===id)&&(passati===null||passati.includes(C.PNG[id].nome))).map(id=>({chiave:id,nome:C.PNG[id].nome,id,ruolo:C.PNG[id].ruolo,vault:false}));
  return {inScena:dentro,tutti:resto};}
 /* Chi c'è in scena adesso: pulsanti «Parla con…». */
 function aiPersoneInScena(){
@@ -397,14 +399,14 @@ function aigmBox(){
   h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1">${micBt('ai-ask')}<button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
  }else if(tab==='dialogo'){
   const ppl=aiPersonaggi();
-  h+=`<select id="ai-png" style="width:100%">${ppl.inScena.length?`<optgroup label="In scena">${ppl.inScena.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup>`:''}<optgroup label="Altri personaggi">${ppl.tutti.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup></select>`;
+  h+=`<select id="ai-png" style="width:100%">${ppl.inScena.length?`<optgroup label="In scena">${ppl.inScena.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup>`:''}${ppl.tutti.length?`<optgroup label="Già incontrati">${ppl.tutti.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup>`:''}</select>`;
   h+=`<div class="row mt" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Dite qualcosa al personaggio" style="flex:1">${micBt('ai-ask')}<button class="bt" data-u="ai-dialogo" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Parla'}</button></div>`;
  }else{
   h+=`<p class="xs" style="color:var(--mut);margin:0">Il Master riscrive l'atmosfera della scena. Prove, scelte ed esiti restano quelli scritti.</p><button class="bt full mt" data-u="ai-scena" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Riscrivi la scena'}</button>`;
  }
  if(r){
   if(r.canale==='dialogo'||r.battuta){
-   const nome=APP.aiPng&&C.PNG[APP.aiPng]?C.PNG[APP.aiPng].nome:(r.chi||'Personaggio');
+   const kp=String(APP.aiPng||'').replace(/^v:/,''),nome=C.PNG[kp]?.nome||kp||r.chi||'Personaggio';
    h+=`<div class="mt"><p class="sm" style="margin:6px 0"><b>${esc(nome)}:</b> «${esc(r.battuta)}»</p>`;
   }else if(r.narrazione){
    h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.narrazione)}</p>`;
