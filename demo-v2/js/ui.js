@@ -123,6 +123,20 @@ let tT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='bl
 
 /* ---------- pezzi ---------- */
 const lv=SQ.lvl,hm=SQ.hpMax,STAT={FOR:'Forza',AGI:'Agilità',MEN:'Mente'},SI={FOR:'c_for',AGI:'c_agi',MEN:'c_men'};
+/* Dettatura vocale per il Master IA (punto 17): riconoscimento del browser, in italiano; senza supporto il pulsante non c'è */
+const RICONOSCI=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+const micBt=id=>RICONOSCI()?`<button class="bt leg" data-u="detta:${id}" aria-label="Detta a voce" title="Detta a voce">Detta</button>`:'';
+function detta(id,b){
+ const R=RICONOSCI(),inp=document.getElementById(id);if(!R||!inp)return;
+ if(APP.dettatura){APP.dettatura.stop();return}
+ const r=new R();r.lang='it-IT';r.interimResults=true;r.maxAlternatives=1;APP.dettatura=r;
+ const prima=inp.value?inp.value.trim()+' ':'';
+ if(b){b.textContent='Ascolto…';b.setAttribute('aria-pressed','true')}
+ r.onresult=e=>{inp.value=(prima+[...e.results].map(x=>x[0].transcript).join('')).slice(0,inp.maxLength>0?inp.maxLength:200)};
+ r.onerror=e=>{if(e.error==='not-allowed')toast('Il microfono non è permesso: abilitalo nelle impostazioni del browser');else if(e.error!=='aborted'&&e.error!=='no-speech')toast('Dettatura non riuscita')};
+ r.onend=()=>{APP.dettatura=null;if(b&&b.isConnected){b.textContent='Detta';b.setAttribute('aria-pressed','false')}inp.focus()};
+ try{r.start()}catch(err){APP.dettatura=null;toast('Dettatura non disponibile')}
+}
 const bt=(a,l,cls='',dis)=>`<button class="bt ${cls}" data-a='${esc(JSON.stringify(a))}' ${dis?'disabled':''}>${l}</button>`;
 function mio(){const s=S();if(!s)return null;const p=Object.values(APP.miei).find(x=>s.membri.includes(x.id));return p?s.pgs[p.id]:null}
 const eco=p=>`<div class="eco" aria-label="Eco ${p.eco} su 10">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`;
@@ -337,13 +351,13 @@ function aigmBox(){
  else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:var(--crimson-l);margin:0 0 6px">${esc(window.SQ_AIPROV?.ultimoErrore||'Gemini non ha risposto o la risposta non era valida')}. Ho usato il Regista offline.</p>`;
  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
  if(tab==='azione'){
-  h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1"><button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
+  h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1">${micBt('ai-ask')}<button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
  }else if(tab==='dialogo'){
   const ppl=aiPersonaggi();
   h+=`<select id="ai-png" style="width:100%">${ppl.inScena.length?`<optgroup label="In scena">${ppl.inScena.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup>`:''}<optgroup label="Altri personaggi">${ppl.tutti.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup></select>`;
-  h+=`<div class="row mt" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Dite qualcosa al personaggio" style="flex:1"><button class="bt" data-u="ai-dialogo" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Parla'}</button></div>`;
+  h+=`<div class="row mt" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Dite qualcosa al personaggio" style="flex:1">${micBt('ai-ask')}<button class="bt" data-u="ai-dialogo" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Parla'}</button></div>`;
  }else{
-  h+=`<p class="xs" style="color:var(--mut);margin:0">Il Master riscrive l'atmosfera della scena. Prove, scelte ed esiti restano quelli scritti.</p><button class="bt full mt" data-u="ai-scena" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Riscivi la scena'}</button>`;
+  h+=`<p class="xs" style="color:var(--mut);margin:0">Il Master riscrive l'atmosfera della scena. Prove, scelte ed esiti restano quelli scritti.</p><button class="bt full mt" data-u="ai-scena" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Riscrivi la scena'}</button>`;
  }
  if(r){
   if(r.canale==='dialogo'||r.battuta){
@@ -797,7 +811,7 @@ function mostraFlash(){
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
  ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:41;margin-top:16px">${aspettaScossa?'Lancia ora':'Avanti'}</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
  const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{fermaOvScossa();dadoInCorso(false);ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');D?.nascondi()},ms)};
- ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');void ov.offsetWidth;ov.classList.add('on');clearTimeout(ovT);
+ ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');void ov.offsetWidth;ov.classList.add('on');ov.tabIndex=0;ov.focus({preventScroll:true});clearTimeout(ovT);
  const dadiCv=[...ov.querySelectorAll('canvas.d3')];
  if(f.k==='dado'&&dadiCv.length&&D){
   dadoInCorso(true);
@@ -855,6 +869,15 @@ $('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;render()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
+/* tastiera: Invio e Spazio attivano anche ciò che si tocca ma non è un pulsante (dado a schermo, carte, bersagli) */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const el=e.target.closest&&e.target.closest('#ov.on,.mano .carta,[data-t]');
+ if(!el||/^(BUTTON|INPUT|TEXTAREA|SELECT|A|SUMMARY)$/.test(e.target.tagName))return;
+ e.preventDefault();el.click();
+});
+const rendiFocalizzabili=()=>document.querySelectorAll('#app .mano .carta:not([tabindex]),#app [data-t]:not(button):not([tabindex])').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button')});
+new MutationObserver(rendiFocalizzabili).observe($('#app'),{childList:true});
 document.addEventListener('click',e=>{
  SFX.sblocca();
  const mc=e.target.closest('.mano .carta');
@@ -931,6 +954,7 @@ document.addEventListener('click',e=>{
    toast(id?('Capitolo canonico: '+id):'Nessun capitolo canonico');
    cambiato();return render();}
   case 'ai-parla':{APP.aiTab='dialogo';APP.aiPng=v;APP.aiRisposta=null;render();const el=$('#ai-ask');if(el){try{el.focus()}catch(z){}}return}
+  case 'detta':return detta(v,u);
   case 'ai-azione':case 'ai-dialogo':case 'ai-scena':APP.aiTab=k.slice(3);/* i pulsanti Fai/Parla/Riscrivi: prima non avevano un caso */
   case 'ai-chiedi':{
    const canale=APP.aiTab||'azione';
