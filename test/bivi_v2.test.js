@@ -88,3 +88,7 @@ test('boss finali: una sconfitta si ritenta senza perdere capitolo, livello, sce
   assert.equal(S.c.scena,dopo);
  }
 });
+test('alleati: ogni ritratto esiste ed è registrato, altrimenti sulla mappa resta una lettera',()=>{
+ const src=fs.readFileSync(path.join(__dirname,'../js/img.js'),'utf8');
+ for(const [k,a] of Object.entries(B.CHI)){assert.ok(a.img,k);assert.ok(fs.existsSync(path.join(__dirname,'../art',a.img+'.webp')),a.img);assert.ok(new RegExp('\\b'+a.img+':1\\b').test(src)||/pg_umano/.test(a.img),a.img)}
+});

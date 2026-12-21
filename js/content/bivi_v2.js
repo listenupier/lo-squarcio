@@ -175,14 +175,14 @@ const MODIFICHE=[
 ];
 /* Chi combatte con voi, e quando: la prima regola vera vince. «se» è una condizione sui segni, come nelle scene. */
 const CHI={
- falenide:{nome:'Falenide di Aldric',ca:12,vita:.8,vel:7,attacco:'Lama corta',dado:6,tipo:'tagliente',entra:'Un falenide di Aldric apre le ali e si mette davanti a voi.'},
- portuale:{nome:'Portuale',ca:11,vita:.8,vel:6,attacco:'Uncino da carico',dado:6,tipo:'perforante',entra:'Il portuale pianta i piedi accanto a voi.'},
+ falenide:{nome:'Falenide di Aldric',ca:12,vita:.8,vel:7,attacco:'Lama corta',dado:6,tipo:'tagliente',img:'pg_falenidi',entra:'Un falenide di Aldric apre le ali e si mette davanti a voi.'},
+ portuale:{nome:'Portuale',ca:11,vita:.8,vel:6,attacco:'Uncino da carico',dado:6,tipo:'perforante',img:'pg_camalli',entra:'Il portuale pianta i piedi accanto a voi.'},
  aldous:{nome:'Aldous Marr',ca:14,vita:1,vel:5,attacco:'Ascia da cordaio',dado:8,tipo:'tagliente',img:'pg_umano_cacciatore',entra:'Aldous Marr scende con voi, l\'ascia nella mano di cristallo.'},
  cantiniere:{nome:'Il cantiniere',ca:12,vita:.9,vel:6,attacco:'Sbarra di ferro',dado:8,tipo:'contundente',img:'pg_umano_sangue',entra:'Il cantiniere di Haldrim alza la sbarra. «Uno ve lo devo.»'},
- condannato:{nome:'L\'uomo del rogo',ca:11,vita:.7,vel:6,attacco:'Palo annerito',dado:8,tipo:'contundente',entra:'L\'uomo del rogo stringe il suo palo e si mette accanto a voi.'},
- cenere:{nome:'Il Cenere senza numero',ca:14,vita:.9,vel:6,attacco:'Mazza da Cenere',dado:8,tipo:'contundente',entra:'Un Cenere senza maschera esce dalla fila e si volta contro la fila.'},
- adepto:{nome:'Adepto thessalo',ca:11,vita:.7,vel:6,attacco:'Corda bagnata',dado:6,tipo:'contundente',entra:'Un adepto con i polsi segnati si arrotola la corda sul pugno.'},
- vael:{nome:'Aldric Vael',ca:15,vita:1.1,vel:7,attacco:'Sciabola del capitano',dado:10,tipo:'tagliente',entra:'Aldric Vael apre le ali pallide. Muove le labbra: ripete un nome.'}
+ condannato:{nome:'L\'uomo del rogo',ca:11,vita:.7,vel:6,attacco:'Palo annerito',dado:8,tipo:'contundente',img:'pg_gettati',entra:'L\'uomo del rogo stringe il suo palo e si mette accanto a voi.'},
+ cenere:{nome:'Il Cenere senza numero',ca:14,vita:.9,vel:6,attacco:'Mazza da Cenere',dado:8,tipo:'contundente',img:'pg_matricolati',entra:'Un Cenere senza maschera esce dalla fila e si volta contro la fila.'},
+ adepto:{nome:'Adepto thessalo',ca:11,vita:.7,vel:6,attacco:'Corda bagnata',dado:6,tipo:'contundente',img:'pg_pantanari',entra:'Un adepto con i polsi segnati si arrotola la corda sul pugno.'},
+ vael:{nome:'Aldric Vael',ca:15,vita:1.1,vel:7,attacco:'Sciabola del capitano',dado:10,tipo:'tagliente',img:'pg_falenidi',entra:'Aldric Vael apre le ali pallide. Muove le labbra: ripete un nome.'}
 };
 const REGOLE=[
  {scene:['c03_taverna'],se:{segno:'c03_aldric_mano'},chi:'falenide'},
