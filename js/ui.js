@@ -402,7 +402,8 @@ function aigmBox(){
   }else if(r.testo){
    h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.testo)}</p>`;
   }
-  if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita||'prova')}, servono almeno ${esc(r.richiesta_tiro.cd)} (Difficoltà)${glQ('cd')}</p>`;
+  if(r.esito_tiro){const e=r.esito_tiro;h+=`<p class="xs" style="color:${e.ok?'var(--ottone2)':'var(--crimson-l)'};margin:4px 0"><b>${esc(r.richiesta_tiro?.abilita||'Prova')}</b>: ${esc(e.chi)} fa ${e.tot} contro ${e.cd}, ${e.ok?'riuscita':'fallita'}.${e.spunto?' <b>+2 alla prossima prova di questa scena.</b>':''}</p>`}
+  else if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita||'prova')}, servono almeno ${esc(r.richiesta_tiro.cd)} (Difficoltà)${glQ('cd')}</p>`;
   if(r.scartati&&r.scartati.length)h+=`<p class="xs" style="color:var(--ink-3);margin:4px 0">Scartato dal canone: ${esc(r.scartati.join(', '))}</p>`;
   if(Array.isArray(r.scelte_rapide)&&r.scelte_rapide.length)h+=`<div class="row mt" style="flex-wrap:wrap;gap:6px">${r.scelte_rapide.map((sc,i)=>`<button class="bt" style="font-size:12px;padding:4px 8px" data-u="ai-scelta:${i}">${esc(sc)}</button>`).join('')}</div>`;
   h+='</div>';
@@ -484,6 +485,7 @@ function masterNome(res,pngId){
 function masterApplica(res,pngId){
  const s=S();if(!s||!res)return;
  const out=C.applicaIA(s,res);
+ if(res.esito_tiro&&res.esiti)res.narrazione=[res.narrazione,res.esito_tiro.ok?res.esiti.ok:res.esiti.ko].filter(Boolean).join(' ');
  const testo=masterTesto(res);
  if(testo){
   C.aiChat(s,{chi:masterNome(res,pngId),testo: testo+(out.length?' ['+out.join(', ')+']':'')});
@@ -514,8 +516,8 @@ function vScena(){
  }
  h+='</div></div><div class="scena-col-scelte">';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
- h+=`<div class="sec" style="margin-top:0!important">Le vostre scelte · ${nv}/${m.length}</div><div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
-  const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${nomeProva(o.prova,o.t,sc,m)} ${o.prova.cd}+`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
+ h+=`<div class="sec" style="margin-top:0!important">Le vostre scelte · ${nv}/${m.length}</div>${C.spunto(s)?'<p class="xs" style="margin:0 0 6px;color:var(--ottone2)">La vostra idea vi aiuta: +2 alla prossima prova.</p>':''}<div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
+  const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${nomeProva(o.prova,o.t,sc,m)} ${o.prova.cd}+${(q=>q==null?'':` · <b class="prob">${q}%</b>`)(C.probabilita(s,o,p?.id))}`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
   const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
   return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
@@ -744,9 +746,10 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  const tiriSet=new Set((window.SQ_DADO3D?.tiriDaMostrare?window.SQ_DADO3D.tiriDaMostrare(nuovi):[]).map(e=>e.id));
  let k=0;
  for(const e of nuovi){if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
- if(nuovi.length)try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0),
+ /* dopo il ridisegno: se si apre la carta dell'incontro, i dadi la aspettano */
+ if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0),
   /* i tiri dei mostri scorrono da soli: niente tocco per ogni attacco nemico */
-  automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&c.lato!=='pg')}})}catch(x){}
+  automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&c.lato!=='pg')}})}catch(x){}});
  ev5eVisto=ult}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');

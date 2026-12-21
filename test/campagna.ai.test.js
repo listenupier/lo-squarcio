@@ -66,7 +66,7 @@ test('applicaIA tira il dado col motore di gioco quando il Master chiede un tiro
   });
   SQ.rng = rng;
   assert.ok(S.flash && S.flash.k === 'dado');
-  assert.ok(out.some(x => /riuscito|fallito/.test(x)));
+  assert.ok(out.some(x => /riuscita|fallita/.test(x)));
 });
 
 test('aiChat e aiMemo tengono traccia della scena senza perdere la chat', () => {

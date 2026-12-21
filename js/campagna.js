@@ -100,13 +100,19 @@ C.applicaIA=(S,ris)=>{
   const rt=ris.richiesta_tiro;
   const vivi=membri(S).filter(x=>x.stato==='ok');
   if(vivi.length){
-   const chi=vivi.slice().sort((a,b)=>statVal(b,rt.stat)-statVal(a,rt.stat))[0];
-   const b=statVal(chi,rt.stat)+SQ.passiva(chi,'eventi');
+   /* PG 5e: con un'abilità nota conta anche la competenza, come nelle prove di scena */
+   const D=vivi.every(x=>x.v5e&&x.stats)?D5():null,ab=D&&Object.keys(D.ABILITA).find(k=>D.ABILITA[k].nome.toLowerCase()===String(rt.abilita||'').toLowerCase());
+   const val=x=>ab?bonus5e(D,x,ab):statVal(x,rt.stat)+SQ.passiva(x,'eventi');
+   const chi=vivi.slice().sort((a,b)=>val(b)-val(a))[0];
+   const b=val(chi);
    const d=_.d(20),tot=d+b;
    riuscito=d!==1&&(d===20||tot>=rt.cd);
    _.flash(S,{k:'dado',d,tot,esito:riuscito?'RIUSCITO':'FALLITO',ok:riuscito,chi:chi.nome,az:rt.abilita||'Prova'});
    _.log(S,`«${rt.abilita||'Prova'}»: ${chi.nome} tira d20 ${d}+${b}=${tot} contro ${rt.cd}: ${riuscito?'riesce':'fallisce'}.`,riuscito?'':'fail',chi.nome);
-   out.push(`${rt.abilita||'Prova'} ${riuscito?'riuscito':'fallito'}`);
+   out.push(`${rt.abilita||'Prova'}: ${riuscito?'riuscita':'fallita'}`);
+   ris.esito_tiro={ok:riuscito,chi:chi.nome,d,tot,cd:rt.cd};
+   /* un'idea riuscita aiuta davvero: +2 alla prossima prova di questa scena, una volta per scena */
+   if(riuscito&&c.scena&&c.spuntoScena!==c.scena){c.spuntoScena=c.scena;c.spunto=c.scena;ris.esito_tiro.spunto=true;out.push('+2 alla prossima prova di questa scena')}
   }
  }
  const cons=ris.conseguenze||{};
@@ -345,17 +351,26 @@ function bonus5e(D,p,abilita,stat5e){
  const pb=abilita&&Array.isArray(p.competenze)&&p.competenze.includes(abilita)?2+Math.floor(((p.livello||1)-1)/4):0;
  return mod+pb+extra5e(p,k);
 }
-function prova5e(o,sc,pool){
+const SPUNTO=2;C.spunto=S=>S.c&&S.c.spunto&&S.c.spunto===S.c.scena?SPUNTO:0;
+function prova5e(o,sc,pool,spunto=0){
  const B=B5(),R=R5(),D=D5();
  if(!B||!R||!D||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
  const m=B.mappaProvaLegacy(o.prova,[o.t,sc&&sc.testo].filter(Boolean).join(' '));
  const abilita=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
  const chi=pool.slice().sort((a,b)=>bonus5e(D,b,abilita,m.stat5e)-bonus5e(D,a,abilita,m.stat5e))[0];
- const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e)),rng:SQ.rng};
+ const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e))+spunto,rng:SQ.rng};
  const r=abilita?R.provaAbilita(chi,abilita,o.prova.cd,opz):R.tiroSalvezza(chi,m.stat5e,o.prova.cd,opz);
  const ok=r.tiro!==1&&(r.tiro===20||r.tot>=o.prova.cd);
  return {chi,d:r.tiro,tot:r.tot,ok,abilita:abilita||m.stat5e};
 }
+/* Quanto è probabile riuscire (0-100): chi ha il bonus più alto tira un d20. 1 fallisce sempre, 20 riesce sempre.
+   Tira solo chi vota quella scelta: si contano i voti già dati e il personaggio di chi guarda (pid). */
+C.probabilita=(S,o,pid)=>{
+ const D=D5(),B=B5(),tutti=membri(S),chi=tutti.filter(p=>S.c.voti[p.id]===o.i||p.id===pid),pool=chi.length?chi:tutti;if(!o||!o.prova||!D||!B||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
+ const sc=C.scena(S),m=B.mappaProvaLegacy(o.prova,[o.t,sc&&sc.testo].filter(Boolean).join(' ')),ab=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
+ const b=Math.max(...pool.map(p=>bonus5e(D,p,ab,m.stat5e)))+C.spunto(S);
+ return Math.max(5,Math.min(95,(21-o.prova.cd+b)*5));
+};
 function risolviScena(S){
  const c=S.c,sc=C.scena(S),opts=C.scelte(S,sc);if(!sc||!opts.length)return;
  const conta={};for(const pid in c.voti){const v=c.voti[pid];conta[v]=(conta[v]||0)+1}
@@ -365,7 +380,7 @@ function risolviScena(S){
  let ok=true,chi=C.lettore(S),d=0,tot=0;
  let ab5=null;
  if(o.prova){
-  const p5=prova5e(o,sc,pool);
+  const p5=prova5e(o,sc,pool,C.spunto(S));c.spunto=null;
   if(p5){chi=p5.chi;d=p5.d;tot=p5.tot;ok=p5.ok;ab5=p5.abilita}
   else{const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd)}
   _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:chi.nome,az:o.t})}
@@ -431,7 +446,8 @@ C.applica=(S,a,ctx)=>{
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)
  if(!S.combat&&!S.combat5e){
-  if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
+  if(c.onoreCaduta){c.fase='epilogo';c.scena=null;c.esito=null;c.dopo=null;c.ritorno=null;c.voti={}} // Onore: la disfatta chiude, il copione non riprende
+  else if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
   else if(c.dopo){const d=c.dopo;c.dopo=null;c.ritorno=null;vaiA(S,d)}
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);
  }

@@ -24,3 +24,10 @@ test('dalla seconda sconfitta di fila i nemici sono più deboli',()=>{
  for(let i=0;i<2;i++){chiudi(S,app,'sconfitta');app({type:'pronto'})}
  assert.ok(vita()<v0,vita()+' < '+v0);
 });
+
+test('Modalità Onore: la disfatta nello scontro tattico chiude la campagna, il copione non riprende',()=>{
+ const {S,app}=finoAlPrimoScontro();assert.ok(app({type:'onore'}),'non si cambia a scontro aperto');S.onore=true;
+ chiudi(S,app,'sconfitta');assert.equal(S.c.fase,'epilogo');
+ for(let i=0;i<3;i++)C.applica(S,{type:'tick'},{dev:'host'});app({type:'pronto'});
+ assert.equal(S.c.fase,'epilogo');assert.equal(S.c.scena,null);assert.equal(S.combat5e??null,null);
+});

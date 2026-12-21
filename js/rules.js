@@ -244,7 +244,8 @@ function iniziaCombattimento(S,lista,origine,variante){
   S.fase='combattimento';
   const nomi=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg').map(c=>c.nome);
   log(S,`Combattimento tattico! ${nomi.join(', ')}.`,'mst','');
-  flash(S,{k:'carta',tit:nomi.slice(0,3).join(' · '),sub:nomi.length>1?`${nomi.length} nemici`:'',img:{mostro:st.nemici[0]&&st.nemici[0].id},tipo:origine});
+  const gruppi={};nomi.forEach(n=>{const k=n.replace(/ \d+$/,'');gruppi[k]=(gruppi[k]||0)+1});
+  flash(S,{k:'carta',tit:Object.entries(gruppi).slice(0,3).map(([k,n])=>n>1?`${k} ×${n}`:k).join(' · '),sub:nomi.length>1?`${nomi.length} nemici`:'',img:{mostro:st.nemici[0]&&st.nemici[0].id},tipo:origine});
   if(L5().finito(S))fine5e(S);
   return;
  }
@@ -518,7 +519,7 @@ SQ.applica=(S,a,ctx)=>{
  case 'usa':{if(!mio)return 'Non tuo';if(S.combat){if(SQ.diTurno(S)!==a.pid)return 'Non è il tuo turno';return mossa(S,{m:'usa',item:a.item},p)}
   if(p.stato!=='ok'&&p.stato!=='recuperato')return 'Non puoi';const r=usaOggetto(S,p,a.item,false);if(r.startsWith('!'))return r.slice(1);log(S,r,'',p.nome);return}
  case 'cicatrice':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';if(!p.cicatrice)return 'Nessuna cicatrice';const c=60*p.cicatrice;if(p.lumite<c)return `Servono ${c} lumite`;p.lumite-=c;p.cicatrice--;p.eco=Math.max(p.cicatrice,p.eco-1);log(S,`fa purificare una cicatrice d'Eco al tempio (${c} lumite).`,'',p.nome);return}
- case 'onore':{if(S.combat)return 'Non ora';if(S.c&&S.c.cap>0)return 'Si sceglie solo prima del primo capitolo';S.onore=!S.onore;log(S,S.onore?'Modalità Onore attiva: una disfatta chiude la campagna.':'Modalità Onore disattivata.','','');return null}
+ case 'onore':{if(S.combat||S.combat5e)return 'Non ora';if(S.c&&S.c.cap>0)return 'Si sceglie solo prima del primo capitolo';S.onore=!S.onore;log(S,S.onore?'Modalità Onore attiva: una disfatta chiude la campagna.':'Modalità Onore disattivata.','','');return null}
   case 'punto':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';if(!['FOR','AGI','MEN'].includes(a.stat))return 'Statistica?';p.alloc=p.alloc||{};const k=p.alloc[a.stat]||0;if(k>=3)return 'Già al massimo (+3)';if(SQ.punti(p)<k+1)return `Servono ${k+1} punti`;p.alloc[a.stat]=k+1;log(S,`allena ${a.stat}: ora +${k+1}.`,'',p.nome);return}
  case 'versa':{if(!mio)return 'Non tuo';const n=Math.floor(+a.n||0);if(n<=0||n>p.lumite)return 'Quanto?';p.lumite-=n;S.cassa=(S.cassa||0)+n;log(S,`versa ${n} lumite nella cassa comune (ora ${S.cassa}).`,'',p.nome);return}
  case 'costruisci':{if(!p&&!M)return 'Chi?';if(S.fase!=='citta')return 'La sede è ad Aldrenn';const e=SEDE[a.edificio];if(!e)return 'Edificio?';S.sede=S.sede||{};const l=S.sede[a.edificio]||0;if(l>=3)return 'Già al massimo';const c=e.costi[l];if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;S.sede[a.edificio]=l+1;log(S,`La compagnia costruisce: ${e.n} livello ${l+1} (${e.liv[l]}). Pagato dalla cassa: ${c}.`,'crit',p?.nome||'');return}

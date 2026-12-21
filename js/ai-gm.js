@@ -89,6 +89,31 @@
 
   const SCELTE_DEFAULT = ['Avanza con cautela', 'Esamina i dintorni', 'Prepara le armi'];
 
+  /* Regista offline: senza chiave Gemini capisce il verbo dell'azione, chiede la prova giusta e dice come va.
+     Ogni riga: parole chiave, abilità, caratteristica, difficoltà, tentativo, riuscita, fallimento. */
+  const REGISTA = [
+    [/tracc|impront|orme|segu(o|i|ia)/, 'Sopravvivenza', 'SAG', 12, 'Vi chinate a terra e cercate un segno di passaggio.', 'Il segno c\'è, ed è fresco: qualcuno è passato da poco, e adesso sapete da che parte.', 'Troppi passi, tutti uguali. Alcuni sono i vostri.'],
+    [/ascolt|orecchi|origli|rumor/, 'Percezione', 'SAG', 12, 'Trattenete il fiato e ascoltate.', 'Sotto il silenzio c\'è un ritmo. Lo riconoscete prima che lui riconosca voi.', 'Sentite solo il vostro sangue. Poi, per un istante, due battiti che non sono vostri.'],
+    [/scassin|serratur|lucchett|rub(o|a|i)|sfil|borsegg/, 'Rapidità di Mano', 'DES', 14, 'Le dita lavorano piano, dove nessuno guarda.', 'Un piccolo scatto. Nessuno ha visto niente.', 'Il metallo stride. Qualcuno, da qualche parte, smette di parlare.'],
+    [/nascond|furtiv|silenzi|sgattaiol|di soppiatto/, 'Furtività', 'DES', 13, 'Abbassate la luce e vi fate piccoli contro la pietra.', 'Il buio vi prende per roba sua. Per ora siete invisibili.', 'Un sasso rotola. L\'eco lo ripete più volte del dovuto.'],
+    [/forz|spacc|romp|sfond|sollev|spost|sping|tir(o|a|iamo) (la|il|su)|arrampic|scal(o|a|iamo)/, 'Atletica', 'FOR', 13, 'Piantate i piedi e ci mettete la schiena.', 'Cede. La polvere cade a lungo prima di toccare qualcosa.', 'Non si muove di un dito. Le mani, invece, sanguinano.'],
+    [/salt|equilibr|schiv|capriol/, 'Acrobazia', 'DES', 13, 'Misurate la distanza e vi buttate.', 'Atterrate dove volevate, senza un suono.', 'Il bordo si sbriciola sotto il piede. Vi afferrate all\'ultimo.'],
+    [/minacc|intimid|spavent|url(o|a|iamo)/, 'Intimidire', 'CAR', 13, 'Fate un passo avanti e lasciate parlare la lama.', 'Gli occhi si abbassano. Chi avevate davanti adesso misura le parole.', 'Nessuno arretra. Quaggiù hanno visto di peggio.'],
+    [/ment(o|i|ire|iamo)|ingann|fing|bluff|invent/, 'Inganno', 'CAR', 13, 'Raccontate una storia che sta quasi in piedi.', 'Ci credono. O gli conviene crederci.', 'Una pausa troppo lunga. Hanno capito.'],
+    [/convinc|persuad|tratt(o|a|iamo)|chied|parl|preg(o|hiamo) (lo|la|di)/, 'Persuasione', 'CAR', 12, 'Scegliete le parole con cura.', 'Qualcosa si ammorbidisce. Vi dicono una cosa che non volevano dire.', 'La risposta è un silenzio educato.'],
+    [/cur(o|a|iamo)|fasci|medic|ferit|cadaver|corpo|corpi|mort(o|i)/, 'Medicina', 'SAG', 12, 'Controllate la carne, il colore, il freddo.', 'Il corpo racconta com\'è andata. Non è stata la caduta.', 'Non c\'è modo di capirlo. Vi resta solo l\'odore sulle mani.'],
+    [/pregh|prego|rito|altare|icona|dio|santo|bened/, 'Religione', 'INT', 13, 'Cercate il nome giusto da pronunciare qui.', 'Il simbolo è più vecchio del dio che dicono rappresenti. Adesso sapete a chi non rivolgervi.', 'Pregate. Qualcosa ascolta, ma non è chi avete chiamato.'],
+    [/magi|run(a|e)|incant|lumite|simbol|legg/, 'Arcano', 'INT', 13, 'Seguite le linee con gli occhi, senza toccarle.', 'Lo schema ha un senso. Serve a tenere dentro qualcosa.', 'Le linee si spostano appena smettete di guardarle. La testa vi pulsa.'],
+    [/cerc|guard|osserv|esamin|controll|ispezion|frug|perquis/, 'Indagare', 'INT', 12, 'Vi prendete il tempo di guardare davvero.', 'Un dettaglio stona, e adesso che l\'avete visto non potete più ignorarlo. Vi servirà.', 'Tutto sembra al suo posto. È questo che non vi piace.']
+  ];
+  const REGISTA_LIBERO = [
+    'Lo fate. Il Baratro lascia fare: è il suo modo di guardare meglio.',
+    'Funziona, più o meno. Ma la scelta che avete davanti non si è spostata.',
+    'Nessuno vi ferma. Nessuno, qui, ferma mai nessuno.',
+    'Ci provate, e per un momento vi sembra di avere tempo. Poi qualcosa, più in basso, si muove.'
+  ];
+  const normale = (t) => String(t || '').toLowerCase();
+
   function fallbackAzione({ stato, azioneGiocatore, scenaAncora, rng } = {}) {
     const rand = typeof rng === 'function' ? rng : Math.random;
     if (scenaAncora && (scenaAncora.titolo || scenaAncora.testo)) {
@@ -97,6 +122,19 @@
       scelte = scelte.map(s => (typeof s === 'string' ? s : (s && s.t) || '')).map(s => s.trim()).filter(Boolean).slice(0, 4);
       for (let i = 0; i < SCELTE_DEFAULT.length && scelte.length < 2; i++) {
         if (!scelte.includes(SCELTE_DEFAULT[i])) scelte.push(SCELTE_DEFAULT[i]);
+      }
+      if (azioneGiocatore) {
+        const m = REGISTA.find(r => r[0].test(normale(azioneGiocatore)));
+        const libera = REGISTA_LIBERO[Math.floor(Math.max(0, Math.min(0.999999, rand())) * REGISTA_LIBERO.length)];
+        return {
+          sorgente: 'fallback', canale: 'azione',
+          narrazione: m ? m[4] : libera,
+          richiesta_tiro: m ? { chi: 'gruppo', tipo: 'abilita', stat: m[2], abilita: m[1], cd: m[3] } : null,
+          esiti: m ? { ok: m[5], ko: m[6] } : null,
+          effetti: { eco: 0, hp: 0, lumite: 0, condizione: null },
+          mostro: null,
+          scelte_rapide: scelte
+        };
       }
       return {
         sorgente: 'fallback', canale: 'azione',
@@ -121,17 +159,18 @@
     };
   }
 
-  function fallbackDialogo({ personaggio, testoGiocatore } = {}) {
-    const nome = personaggio && personaggio.nome ? personaggio.nome : 'Costui';
+  function fallbackDialogo({ personaggio, testoGiocatore, memo, rng } = {}) {
     const righe = personaggio && Array.isArray(personaggio.righeDialogo) ? personaggio.righeDialogo : [];
     const battute = personaggio && Array.isArray(personaggio.battute) ? personaggio.battute : [];
-    let battuta = null;
-    if (righe.length && righe[0].battuta) battuta = righe[0].battuta;
-    else if (battute.length) battuta = battute[0];
-    if (!battuta) battuta = 'Non ti rispondo. Non ancora.';
-    if (testoGiocatore) {
-      battuta = nome + ' vi guarda. «' + battuta + '»';
-    }
+    // non sempre la stessa: prima chi risponde a tono (una parola in comune), poi una a caso tra quelle non ancora dette
+    const tutte = [...new Set(righe.map(r => r && r.battuta).concat(battute).filter(Boolean))];
+    const dette = new Set((memo && Array.isArray(memo.scambi) ? memo.scambi : []).map(x => x.testo));
+    const nuove = tutte.filter(t => !dette.has(t));
+    const scelta = nuove.length ? nuove : tutte;
+    const parole = normale(testoGiocatore).split(/[^a-zàèéìòù]+/).filter(w => w.length > 4).map(w => w.slice(0, 5));
+    const rand = typeof rng === 'function' ? rng : Math.random;
+    const battuta = scelta.find(t => parole.some(w => normale(t).includes(w)))
+      || scelta[Math.floor(rand() * scelta.length)] || 'Non ti rispondo. Non ancora.';
     return {
       sorgente: 'fallback', canale: 'dialogo',
       battuta,
@@ -268,7 +307,7 @@
   }
 
   function fallbackProcedurale(opts = {}) {
-    const r = fallbackAzione(opts);
+    const r = fallbackAzione(Object.assign({}, opts, { azioneGiocatore: '' }));
     return {
       sorgente: 'fallback',
       narrazione: r.narrazione,
