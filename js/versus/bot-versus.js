@@ -18,14 +18,14 @@
       if (S.finestra.passati.includes(id)) return null;
       if (sc.patto && sc.patto.a === id && !sc.alleato) {
         const eroe = S.giocatori.find((x) => x.id === sc.eroe);
-        return { type: 'rispondi_patto', si: sc.patto.premio >= 1 && eroe.strato < 10 };
+        return { type: 'rispondi_patto', si: eroe.strato < 10 && (sc.patto.premio >= 1 || g.strato < eroe.strato) };
       }
       const fe = R.forzaEroe(S) + 3.5, fc = R.forzaCreature(S) + 3.5;
       if (sc.eroe === id) {
         const bonus = gioc.find((x) => carta(x.uid).tipo === 'monouso' && carta(x.uid).bonus);
         if (fe <= fc && bonus) return { type: 'gioca', uid: bonus.uid, lato: 'eroe' };
         const guardiano = sc.creature.some((c) => carta(c.uid).guardiano);
-        if (fe <= fc + 1 && !sc.alleato && !sc.patto && !guardiano && !sc.chiesto) {
+        if (fe <= fc + 3 && !sc.alleato && !sc.patto && !guardiano && !sc.chiesto && (sc.richieste || 0) < 2) {
           const cand = S.giocatori.filter((x) => x.id !== id && !x.perduto && x.strato < 10).sort((a, b) => R.forzaPropria(b) - R.forzaPropria(a))[0];
           if (cand) { sc.chiesto = true; return { type: 'chiedi_aiuto', a: cand.id, premio: Math.max(1, Math.min(2, Math.floor(sc.creature.length))) }; }
         }
@@ -35,18 +35,19 @@
       }
       if (sc.alleato === id) {
         const vf = gioc.find((x) => carta(x.uid).tipo === 'voltafaccia');
-        if (vf && fe > fc && fe - fc < 6) return { type: 'gioca', uid: vf.uid };
+        const eroe = S.giocatori.find((x) => x.id === sc.eroe);
+        if (vf && fe > fc - 2 && (eroe.strato >= g.strato || fe - fc < 6)) return { type: 'gioca', uid: vf.uid };
         return { type: 'passo' };
       }
       // Rivale: affossa chi è vicino al fondo se sta vincendo
       const eroe = S.giocatori.find((x) => x.id === sc.eroe);
-      if (fe > fc && eroe.strato >= g.strato) {
+      if (fe > fc - 1 && eroe.strato >= g.strato - 1) {
         const pot = gioc.find((x) => carta(x.uid).tipo === 'potenziamento' && carta(x.uid).bonus > 0);
         if (pot) return { type: 'gioca', uid: pot.uid, i: 0 };
         const mon = gioc.find((x) => carta(x.uid).tipo === 'monouso' && carta(x.uid).bonus);
-        if (mon && eroe.strato >= 9) return { type: 'gioca', uid: mon.uid, lato: 'creature' };
+        if (mon && eroe.strato >= 7) return { type: 'gioca', uid: mon.uid, lato: 'creature' };
         const ric = gioc.find((x) => carta(x.uid).tipo === 'richiamo');
-        if (ric && eroe.strato >= 8) return { type: 'gioca', uid: ric.uid };
+        if (ric && eroe.strato >= 5) return { type: 'gioca', uid: ric.uid };
       }
       return { type: 'passo' };
     }
@@ -69,7 +70,7 @@
     if (sus) { const altri = S.giocatori.filter((x) => x.id !== id && !x.perduto).sort((a, b) => b.strato - a.strato); if (altri[0] && altri[0].strato >= g.strato) return { type: 'sussurro', uid: sus.uid, a: altri[0].id }; }
     if (f === 'scelta') {
       const mia = R.forzaPropria(g) - (g.malus || 0);
-      if (g.strato >= 11 && mia >= K.GUARDIANO.forza + 1) return { type: 'guardiano' };
+      if (g.strato >= 11 && mia + R.SIGILLO * (g.sigilli || 0) >= K.GUARDIANO.forza + 1) return { type: 'guardiano' };
       const cr = g.mano.filter((u) => carta(u).tipo === 'creatura').sort((a, b) => carta(a).forza - carta(b).forza)[0];
       if (cr && carta(cr).forza <= mia - 2 && g.san > 6) return { type: 'sfida', uid: cr };
       return { type: 'fruga' };
@@ -77,7 +78,7 @@
     if (f === 'pegno') {
       if (!S.turno.stigmaPreso && g.stigmi.length === 0 && g.san > 12 && g.strato >= 4) return { type: 'abbraccia_stigma' };
       if (g.mano.length > K.MANO_MAX) {
-        const ord = g.mano.slice().sort((a, b) => (carta(a).valore || 0) - (carta(b).valore || 0));
+        const ord = g.mano.slice().sort((a, b) => K.pregio(a) - K.pregio(b));
         return { type: 'pegno', uids: ord.slice(0, g.mano.length - K.MANO_MAX) };
       }
       return { type: 'fine' };

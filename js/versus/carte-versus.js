@@ -137,10 +137,11 @@
 
   /* ---------- Composizione dei mazzi (copie per carta) ---------- */
   const SOGLIE = [
-    ...CREATURE.map((c) => [c.id, c.strato >= 9 ? 1 : 2]),
-    ...SUSSURRI.map((c) => [c.id, 2]),
-    ['furia_del_pozzo', 3], ['antico_ridesto', 1], ['nebbia_complice', 3], ['carne_debole', 3],
-    ['richiamo_dal_buio', 3], ['voltafaccia', 3]
+    // Poco più di metà creature: il resto è interazione (Sussurri, potenziamenti, richiami, tradimenti)
+    ...CREATURE.map((c) => [c.id, c.strato <= 3 ? 2 : 1]),
+    ...SUSSURRI.map((c) => [c.id, 3]),
+    ['furia_del_pozzo', 4], ['antico_ridesto', 2], ['nebbia_complice', 4], ['carne_debole', 3],
+    ['richiamo_dal_buio', 4], ['voltafaccia', 4]
   ];
   const RELIQUIARI = [
     ...EQUIP.map((c) => [c.id, c.bonus >= 4 ? 1 : 2]),
@@ -152,12 +153,22 @@
   for (const c of [...CREATURE, GUARDIANO, ...SUSSURRI, ...POTENZIAMENTI, ...SPECIALI, ...EQUIP, ...MONOUSO, ...ALTRI_RELIQUIARI]) CARTE[c.id] = c;
   const idDi = (uid) => String(uid).split('#')[0];
   const carta = (uid) => CARTE[idDi(uid)] || null;
+  // Quanto conviene tenere una carta in mano (per il Pegno automatico e i bot)
+  function pregio(uid) {
+    const c = carta(uid); if (!c) return 0;
+    const t = { voltafaccia: 320, potenziamento: 230 + (c.bonus || 0) * 10, richiamo: 160, sussurro: 210, scendi: 900, lumite: 400 }[c.tipo];
+    if (t != null) return t;
+    if (c.tipo === 'equip') return 150 + c.bonus * 60;
+    if (c.tipo === 'monouso') return 120 + (c.bonus || 3) * 30;
+    if (c.tipo === 'creatura') return 40 + Math.max(0, 8 - c.strato) * 10;
+    return c.valore || 0;
+  }
   function componi(lista) { const out = []; for (const [id, n] of lista) for (let i = 1; i <= n; i++) out.push(id + '#' + i); return out; }
 
   const SQ_VSCARTE = {
     STRATI, SAN_MAX, SAN_RITORNO, MANO_MAX, COSTO_STRATO, FINESTRA_MS, STIGMI, STIGMI_CASUALI, STIGMI_MAX, VOCAZIONI,
     CARTE, GUARDIANO, CREATURE, SUSSURRI, POTENZIAMENTI, EQUIP, MONOUSO,
-    carta, idDi, testoFerita, mazzoSoglie: () => componi(SOGLIE), mazzoReliquiari: () => componi(RELIQUIARI)
+    carta, idDi, testoFerita, pregio, mazzoSoglie: () => componi(SOGLIE), mazzoReliquiari: () => componi(RELIQUIARI)
   };
   if (isNode) module.exports = SQ_VSCARTE; else root.SQ_VSCARTE = SQ_VSCARTE;
 })(typeof window !== 'undefined' ? window : globalThis);
