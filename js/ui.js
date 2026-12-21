@@ -217,7 +217,7 @@ function scontro5eAttivo(){return APP.scontro5e?APP.scontro5e.scontro:live5()?S(
 /* glossario (js/glossario5e.js): parola toccabile e «?» che spiegano i termini di D&D */
 const glT=(k,t)=>window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.termine(k,t):esc(t),glQ=k=>window.SQ_GLOSSARIO5E?.q(k)||'',glN=k=>window.SQ_GLOSSARIO5E?.trova(k)?.estesa||k;
 /* cosa bisogna fare per vincere: sempre visibile, non solo nella cronaca */
-function obiettivo5e(v){const o=scontro5eAttivo()?.obiettivo;return o?.tipo==='resisti'?(v.round>=o.giri?'Ultimo giro: resistete':`Resistete ${o.giri-v.round+1} giri`):'Abbatteteli tutti'}
+function obiettivo5e(v){const o=scontro5eAttivo()?.obiettivo;return o?.tipo==='resisti'?(v.round>o.giri?'Non mollano: feritene uno':v.round===o.giri?'Ultimo giro: resistete':`Resistete ${o.giri-v.round+1} giri`):'Abbatteteli tutti'}
 /* Tutorial: uno scontro vero, piccolo, con una frase alla volta che segue quello che fate davvero. */
 function avviaLezione(){APP.lezione={};APP.scontro5e=S5D.avvia({strato:0,seed:Date.now()%100000,archetipi:['muro'],nMostri:1,cols:7,rows:5,vitaMostri:.7});const c=Object.values(APP.scontro5e.scontro.creature).find(c=>c.lato==='pg');if(c)c.nome='Borin';APP.tab='gioco'}
 function lezione5e(v){

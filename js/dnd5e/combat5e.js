@@ -12,6 +12,8 @@
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
 
   const lista = (s) => Object.values(s.creature);
+  /* «Resistere» non è stare fermi: i nemici si ritirano solo se almeno uno è stato ferito o abbattuto. */
+  const assaltoRespinto = (s) => { const n = lista(s).filter((x) => x.lato !== 'pg'); return !n.length || n.some((x) => x.hp < x.hpMax || x.stato !== 'attivo'); };
   const ok = (eventi = []) => ({ ok: true, eventi });
   const ko = (errore) => ({ ok: false, errore, eventi: [] });
 
@@ -537,7 +539,7 @@
         s.idx = 0;
         s.round += 1;
         // obiettivo «resisti»: finito l'ultimo giro richiesto, i nemici si ritirano
-        if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && lista(s).some((x) => x.lato === 'pg' && !x.alleato && x.stato === 'attivo')) {
+        if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && assaltoRespinto(s) && lista(s).some((x) => x.lato === 'pg' && !x.alleato && x.stato === 'attivo')) {
           s.finito = true;
           s.esito = 'vittoria';
           emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', testo: 'Avete resistito: i nemici si ritirano nel buio.' });

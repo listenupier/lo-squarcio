@@ -353,7 +353,11 @@ test('scontro breve del ritmo: mappa stretta, un nemico in meno, obiettivo «res
   const s = st2.scontro;
   for (const c of Object.values(s.creature)) if (c.lato !== 'pg') { c.attacchi = []; }
   let g = 0;
-  while (!s.finito && g++ < 40) CB.azione(s, { tipo: 'fine' }, { rng: () => 0.5 });
+  while (!s.finito && g++ < 10) CB.azione(s, { tipo: 'fine' }, { rng: () => 0.5 });
+  assert.equal(s.finito, false, 'stando fermi i nemici non si ritirano');
+  Object.values(s.creature).find((c) => c.lato !== 'pg').hp -= 1;
+  const giro = s.round; g = 0;
+  while (!s.finito && g++ < 10) CB.azione(s, { tipo: 'fine' }, { rng: () => 0.5 });
   assert.equal(s.esito, 'vittoria');
-  assert.ok(s.round <= 2);
+  assert.ok(s.round <= giro + 1);
 });
