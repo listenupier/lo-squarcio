@@ -778,7 +778,17 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0),
   /* i tiri dei mostri scorrono da soli: niente tocco per ogni attacco nemico */
   automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&c.lato!=='pg')}})}catch(x){}});
- ev5eVisto=ult}
+ ev5eVisto=ult;return tiriSet.size}
+/* Chi cade resta sulla mappa finché il dado che l'ha abbattuto non si è fermato: se sparisce prima, il tiro è già raccontato. */
+let pedine5ePrima=[],pedine5eDi=null,cadutiT,cadutiFino=0;
+function conCaduti5e(pedine,tiri){
+ const di=scontro5eAttivo()?.mappa?.id||'',attesa=()=>(window.SQ_DADO3D?.inCoda?.()||0)>0||Date.now()<cadutiFino;
+ if(tiri)cadutiFino=Date.now()+300; // il dado entra in coda un attimo dopo il ridisegno
+ if(di!==pedine5eDi){pedine5eDi=di;pedine5ePrima=[]}
+ const vivi=new Set(pedine.map(p=>p.id)),restano=(tiri||attesa())?pedine5ePrima.filter(p=>p.tipo==='mostro'&&!vivi.has(p.id)).map(p=>({...p,turno:false})):[];
+ pedine5ePrima=pedine.concat(restano);
+ if(restano.length){clearTimeout(cadutiT);const libera=()=>{if(attesa()){cadutiT=setTimeout(libera,150);return}pedine5ePrima=[];if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,400)}
+ return pedine5ePrima}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');
  const mode=el?.id==='board3d-tut'?'tut':el?.id==='board3d-combat'?'combat':el?.id==='board3d-s5e'?'s5e':null;
@@ -795,7 +805,7 @@ function montaBoard3D(){
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
   if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0)}
-  b3dCtrl.aggiornaFog(v.visibilita);numeriDanno5e(v);b3dCtrl.aggiornaPedine(pedineConRitratto5e(v.pedine));b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco,{selezione:v.selezione});
+  b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);b3dCtrl.aggiornaPedine(pedineConRitratto5e(conCaduti5e(v.pedine,tiri5e)));b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco,{selezione:v.selezione});
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
   if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}

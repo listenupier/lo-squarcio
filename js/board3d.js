@@ -1243,6 +1243,13 @@
       renderer.setSize(w, h);
       if (!state.zoomManuale) state.zoom = zoomAdatto();
       updateCameraTransform();
+      // riquadro più piccolo (compaiono consigli o avvisi): chi tocca non deve finire tagliato dal bordo
+      const e = state.turnoId ? state.tokenEntries.get(state.turnoId) : null;
+      if (e && fuoriQuadro(posizioneSchermo(state.turnoId), renderer.domElement.getBoundingClientRect())) {
+        state.panX = e.targetX;
+        state.panZ = e.targetZ;
+        updateCameraTransform();
+      }
       requestRender();
     }
 
