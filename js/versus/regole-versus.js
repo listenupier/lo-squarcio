@@ -30,6 +30,7 @@
   const togliDaMano = (g, uid) => { const i = g.mano.indexOf(uid); if (i < 0) return false; g.mano.splice(i, 1); return true; };
   const inScontro = (S, id) => !!(S.scontro && (S.scontro.eroe === id || S.scontro.alleato === id));
   const mioTurno = (S, id) => S.fase === 'gioco' && S.turno && S.turno.chi === id;
+  const rel = (n) => `${n} ${n === 1 ? 'Reliquiario' : 'Reliquiari'}`;
   const leader = (S) => Math.max(...S.giocatori.map((g) => g.strato));
 
   /* ---------- forze ---------- */
@@ -198,10 +199,10 @@
     if (sc.alleato) {
       const a = gioc(S, sc.alleato), quota = Math.min(premio, sc.patto ? sc.patto.premio : 0);
       premio -= quota; pescaIn(S, a, 'reliquiari', quota + (voc(a).premioAiuto || 0));
-      log(S, `${a.nome} riceve ${quota + (voc(a).premioAiuto || 0)} Reliquiari per l'aiuto.`);
+      log(S, `${a.nome} riceve ${rel(quota + (voc(a).premioAiuto || 0))} per l'aiuto.`);
     }
     pescaIn(S, e, 'reliquiari', premio);
-    if (premio > 0) log(S, `${e.nome} pesca ${premio} Reliquiari.`, 'ok');
+    if (premio > 0) log(S, `${e.nome} pesca ${rel(premio)}.`, 'ok');
     if (e.strato >= 12) { S.fase = 'fine'; S.vincitore = e.id; log(S, `${e.nome} abbatte il Guardiano e scende nel Baratro. Ha vinto la corsa al fondo.`, 'vittoria'); }
   }
   function sconfitta(S) {
@@ -216,7 +217,7 @@
       perdiSan(S, g, 2, 'fuga');
       if (!ok && !g.perduto) for (const c of sc.creature) { const f = carta(c.uid).ferita; log(S, `${carta(c.uid).nome} raggiunge ${g.nome}.`, 'ko'); applicaEffetto(S, g, f, carta(c.uid).nome); }
     }
-    if (sc.traditore) { const t = gioc(S, sc.traditore); const n = sc.patto ? sc.patto.premio : 1; pescaIn(S, t, 'reliquiari', n); log(S, `${t.nome} incassa ${n} Reliquiari del patto tradito.`, 'ko'); }
+    if (sc.traditore) { const t = gioc(S, sc.traditore); const n = sc.patto ? sc.patto.premio : 1; pescaIn(S, t, 'reliquiari', n); log(S, `${t.nome} incassa ${rel(n)} del patto tradito.`, 'ko'); }
   }
   function chiudiScontro(S, esito) {
     const sc = S.scontro; if (!sc) return;
@@ -438,7 +439,7 @@
     const t = gioc(S, a.a); if (!t || t.id === ctx.dev || t.perduto) return 'Scegli un alleato valido';
     const premio = Math.max(0, Math.min(5, a.premio | 0));
     sc.richieste = (sc.richieste || 0) + 1; sc.patto = { a: t.id, premio }; S.finestra.passati = S.finestra.passati.filter((x) => x !== t.id); S.finestra.scade = ctx.ora + K.FINESTRA_MS;
-    log(S, `${nomeDi(S, ctx.dev)} offre un patto a ${t.nome}: ${premio} Reliquiari del bottino.`, 'patto'); return null;
+    log(S, `${nomeDi(S, ctx.dev)} offre un patto a ${t.nome}: ${rel(premio)} del bottino.`, 'patto'); return null;
   };
   AZ.rispondi_patto = (S, a, ctx) => {
     const sc = S.scontro; if (!sc || !sc.patto || sc.patto.a !== ctx.dev || sc.alleato) return 'Nessun patto per te';

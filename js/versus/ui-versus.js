@@ -140,8 +140,8 @@
     const salv = LS.get('tavolo'), cod = LS.get('host');
     const voc = LS.get('voc') || 'predone';
     const pre = (Q.get('t') || '').toUpperCase();
-    return `<div class="pan" style="text-align:center"><h1>La Corsa al Fondo</h1>
-      <p class="mut">Sfida tra cercatori. Caldrith Venn ha promesso un desiderio a chi tocca per primo il fondo del Baratro. Gli altri sono rivali: si comprano alleanze, si tradiscono, si affossa chi è in testa. Un telefono a testa.</p></div>
+    return `<div class="pan hero" style="text-align:center"><img class="hero-img" src="${esc(imgUrl(K.GUARDIANO.img))}" alt=""><div class="hero-tx"><h1>La Corsa al Fondo</h1>
+      <p class="mut">Sfida tra cercatori. Caldrith Venn ha promesso un desiderio a chi tocca per primo il fondo del Baratro. Gli altri sono rivali: si comprano alleanze, si tradiscono, si affossa chi è in testa. Un telefono a testa.</p></div></div>
       <div class="pan"><div class="tit">Il tuo cercatore</div>
       <label for="nome">Nome</label><input id="nome" maxlength="18" autocomplete="off" value="${esc(LS.get('nome') || '')}" placeholder="Il tuo nome">
       <label>Vocazione</label><div class="voc">${Object.values(K.VOCAZIONI).map((v) => `<label><input type="radio" name="voc" value="${v.id}" ${v.id === voc ? 'checked' : ''}><span><b>${esc(v.nome)}</b><br><span class="sm mut">${esc(v.testo)}</span></span></label>`).join('')}</div></div>
@@ -240,7 +240,7 @@
     const V = APP.V, gioc = new Set(V.giocabili.map((x) => x.uid));
     const fuori = !V.scontro && V.turno?.chi === V.io && V.turno.fase !== 'soglia';
     const ord = me.mano.slice().sort((a, b) => (gioc.has(b) - gioc.has(a)));
-    const mg = meglio(); if (mg.guadagno <= 0) mg.length = 0;
+    const mg = V.scontro ? [] : meglio(); if (!(mg.guadagno > 0)) mg.length = 0;
     return `<div class="pan">${mg.length ? `<button class="bt lum full" data-a="meglio" style="margin-bottom:10px">Indossa il meglio (+${mg.guadagno} forza)</button>` : ''}<div class="row sp"><div class="tit">La tua mano (${me.mano.length}${me.mano.length > K.MANO_MAX ? ', max ' + K.MANO_MAX + ' a fine turno' : ''})</div><span class="xs mut">Tocca una carta</span></div>
       <div class="mano">${ord.length ? ord.map((u) => cartaHtml(u, { gioc: gioc.has(u), sel: APP.sel === u || APP.pegno.has(u), az: APP.sel === u || APP.pegno.has(u) ? azioniCarta(u) : '' })).join('') : '<p class="mut sm">Nessuna carta.</p>'}</div>
       ${me.equip.length ? `<div class="tit mt">Indossi</div><div class="row">${me.equip.map((u) => `<span class="tag" style="font-size:13px;padding:4px 9px">${esc(K.carta(u).nome)} +${K.carta(u).bonus}${fuori ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="vendi" data-v="${esc(u)}">vendi ${K.carta(u).valore}</button>` : ''}${!V.scontro || (V.scontro.eroe !== V.io && V.scontro.alleato !== V.io) ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="togli" data-v="${esc(u)}">togli</button>` : ''}</span>`).join('')}</div>` : ''}
@@ -255,7 +255,7 @@
     const candidati = V.giocatori.filter((g) => g.id !== V.io && !g.perduto);
     const guardiano = sc.creature.some((c) => K.carta(c.uid).guardiano);
     let az = '';
-    if (pattoPerMe) az = `<p><b>${esc(nome(sc.eroe))}</b> ti offre un patto: <b>${sc.patto.premio} Reliquiari</b> del bottino se lo aiuti. La tua forza (${V.forze[V.io]}) si somma alla sua.</p><div class="grid2"><button class="bt lum" data-a="patto_si">Accetta</button><button class="bt leg" data-a="patto_no">Rifiuta</button></div>`;
+    if (pattoPerMe) az = `<p><b>${esc(nome(sc.eroe))}</b> ti offre un patto: <b>${sc.patto.premio} ${sc.patto.premio === 1 ? 'Reliquiario' : 'Reliquiari'}</b> del bottino se lo aiuti. La tua forza (${V.forze[V.io]}) si somma alla sua.</p><div class="grid2"><button class="bt lum" data-a="patto_si">Accetta</button><button class="bt leg" data-a="patto_no">Rifiuta</button></div>`;
     else if (eroe && !passato) {
       az = `<button class="bt sang full" data-a="passo">Combatti ora</button>`;
       if (!sc.alleato && !sc.patto && !guardiano && candidati.length && (sc.richieste || 0) < 2) {
@@ -299,7 +299,7 @@
   function vFine() {
     const V = APP.V, w = gioc(V.vincitore);
     const ord = V.giocatori.slice().sort((a, b) => b.strato - a.strato);
-    return `<div class="pan" style="text-align:center"><h1>${esc(w?.nome)}</h1><p>ha abbattuto il Guardiano ed è sceso nel Baratro.${V.vincitore === V.io ? ' Hai vinto la corsa.' : ''}</p><p class="mut sm">Caldrith Venn sorride. Il desiderio ha sempre un prezzo.</p></div>
+    return `<div class="pan hero" style="text-align:center"><img class="hero-img" src="${esc(imgUrl(K.GUARDIANO.img))}" alt=""><div class="hero-tx"><h1>${esc(w?.nome)}</h1><p>ha abbattuto il Guardiano ed è sceso nel Baratro.${V.vincitore === V.io ? ' Hai vinto la corsa.' : ''}</p><p class="mut sm">Caldrith Venn sorride. Il desiderio ha sempre un prezzo.</p></div></div>
       <div class="pan"><div class="tit">Classifica</div>${ord.map((g, i) => `<div class="row sp" style="padding:5px 0;border-bottom:1px solid #222"><span>${i + 1}. <b>${esc(g.nome)}</b></span><span class="sm mut">strato ${g.strato}${g.stigmi.length ? ' · ' + g.stigmi.length + (g.stigmi.length === 1 ? ' Stigma' : ' Stigmi') : ''}</span></div>`).join('')}</div>
       ${vLog()}<button class="bt sang full" data-a="esci">Torna all'inizio</button>`;
   }
