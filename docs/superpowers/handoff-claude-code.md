@@ -7,7 +7,9 @@ Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessio
 - Demo: https://listenupier.github.io/lo-squarcio/demo-v2/ (cartella `demo-v2/` di `gh-pages`, generata da `scripts/demo-pages.sh`).
 - Poteri di classe veri nello scontro: `js/dnd5e/privilegi5e.js`. I testi `privilegi` in `data5e.js` descrivono anche cose non costruite: non fidarsi.
 - Magie da imparare salendo di livello: azione `impara`. Ogni azione nuova va aggiunta anche alla lista in `js/campagna.js`.
-- Difficoltà: `tempra()` in `js/scontro5e-live.js`.
+- Difficoltà: `tempra()` in `js/scontro5e-live.js`; la tabella `SOLO` alleggerisce i nemici per le classi fragili che giocano da sole.
+- Bivi e alleati: `js/content/bivi_v2.js`. Abilità chiesta da ogni scelta: `js/content/prove_v2.js`.
+- Fine scontro: `SQ.attesaFine` in `js/rules.js` e `aspettaUltimoColpo` in `js/ui.js` tengono in campo l'ultimo colpo finché il dado non si ferma.
 - Ambientazioni 3D: `js/arredi3d.js` e `art/arredi/`. Se tocchi css o js, alza il `?v=` in `index.html`.
 - Versus: `versus.html`, `js/versus/`.
 - Da provare: telefoni veri su reti diverse, fluidità 3D su telefoni economici.
