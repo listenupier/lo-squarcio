@@ -74,11 +74,13 @@
       vantaggio: fonti.vantaggio,
       svantaggio: fonti.svantaggio,
       sfinimento: att.sfinimento || 0,
-      bonus: attacco.bonus,
+      // Benedizione: +1d4 al tiro per colpire
+      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0),
       rng: opts.rng
     });
     let crit = esito.crit;
-    const caEffettiva = bers.ca + cop.bonusCa;
+    // Velocità +2, Scudo +5 alla Classe Armatura
+    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0);
     const colpito = crit || (!esito.fumble && esito.tot >= caEffettiva);
     if (colpito && (CO.ha(bers, 'privo_di_sensi') || CO.ha(bers, 'paralizzato')) && G.distanza(att, bers) <= 1) {
       crit = true;
@@ -89,6 +91,9 @@
       const r = R5.tiraDadi(attacco.danno, { crit, rng: opts.rng });
       danni = Math.max(1, r.tot);
       dadiDanno = r.tiri;
+      // Sortilegio / Marchio del Cacciatore: +1d6 se il bersaglio è segnato da chi attacca
+      const segno = CO.trova(bers, 'segnato').find((x) => x.fonte === att.id);
+      if (segno) danni += R5.tiraDadi((segno.dati && segno.dati.dannoExtra) || [1, 6, 0], { crit, rng: opts.rng }).tot;
     }
     return {
       colpito,

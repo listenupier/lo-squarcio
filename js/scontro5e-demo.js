@@ -27,6 +27,7 @@
   };
   const ERRORI = {
     nessuna_azione: 'Hai già usato l\'azione in questo turno.',
+    casella_occupata: 'Lì non puoi ricomparire: la casella è occupata.',
     non_puo_agire: 'Sei a terra: puoi solo finire il turno.',
     incapacitato: 'Non riesci ad agire.',
     sei_visto: 'Ti vedono: serve un muro che ti copra quasi del tutto.',
@@ -50,7 +51,8 @@
   };
   const NOMI_CONDIZIONE = {
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
-    stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato'
+    stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
+    benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', scudo_magico: 'scudo'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -261,6 +263,10 @@
       aggiungiLog(demo, r.eventi);
       return fine(r.ok ? '' : ERRORI[r.errore] || 'Non si può.');
     }
+    if (sp.tipo === 'utilita' && mod === 'cella') {
+      demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: null };
+      return fine(`${sp.nome}: ricompari qui. Tocca di nuovo per lanciare.`);
+    }
     const a = MG.anteprima(s, c, id, cella);
     const nomi = a.bersagli.map((o) => o.nome).join(', ') || 'nessuno';
     const det = [a.attacco != null ? `per colpire +${a.attacco}` : '', a.cd != null ? `Difficoltà ${a.cd}` : '', a.dannoMedio != null ? `circa ${a.dannoMedio} danni` : ''].filter(Boolean).join(', ');
@@ -451,7 +457,16 @@
       } else if (demo.modo && demo.modo.startsWith('inc:')) {
         const sp = D5I.INCANTESIMI[demo.modo.slice(4)];
         const alleati = tutte.filter((o) => o.lato === 'pg' && o.stato !== 'morto');
-        celleAttacco = (MG.bersaglioDi(sp) === 'alleato' ? alleati : nemici).filter((o) => G.distanza(o, att) <= Math.max(1, sp.gittata)).map((o) => ({ x: o.x, y: o.y }));
+        if (sp.tipo === 'utilita' && MG.bersaglioDi(sp) === 'cella') {
+          // teletrasporto: le caselle libere a portata al posto del movimento
+          celleMovimento = [];
+          for (let y = 0; y < s.mappa.rows; y++) for (let x = 0; x < s.mappa.cols; x++) {
+            if (G.libera(s.mappa, x, y) && G.distanza(att, { x, y }) <= sp.gittata && !tutte.some((o) => o.stato !== 'morto' && o.x === x && o.y === y)) celleMovimento.push({ x, y });
+          }
+          celleAttacco = [];
+        } else {
+          celleAttacco = (MG.bersaglioDi(sp) === 'alleato' ? alleati : nemici).filter((o) => G.distanza(o, att) <= Math.max(1, sp.gittata)).map((o) => ({ x: o.x, y: o.y }));
+        }
       } else if (demo.modo) {
         celleAttacco = nemici.filter((c) => G.distanza(c, att) <= 1).map((c) => ({ x: c.x, y: c.y }));
       } else if (puoAttaccare) {
