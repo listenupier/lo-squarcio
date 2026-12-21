@@ -461,6 +461,11 @@
       } else {
         larg = cols * TILE_SIZE;
         alt = rows * TILE_SIZE;
+        // telefono: conta la grandezza delle caselle. Mezza casella di margine ai lati, l'anello di scenario
+        // esce dai bordi; se il riquadro è basso si taglia al massimo un terzo di casella sopra e sotto
+        if (w < 600) {
+          return Math.max(0.3, Math.min(2.2, (frustumSize * asp) / (larg + TILE_SIZE), frustumSize / (alt * 0.92)));
+        }
       }
       const margine = 1.08;
       const z = Math.min((frustumSize * asp) / (larg * margine), frustumSize / (alt * margine));

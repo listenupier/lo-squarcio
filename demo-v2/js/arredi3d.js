@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
 
-  const VERSIONE = '20261222a';
+  const VERSIONE = '20261222b';
   const ANELLO = 6; // caselle di scenario disegnate attorno al tabellone
   /* luce e materia di ogni strato: pietra quasi neutra, un solo accento spento per strato */
   const AMBIENTI = [
