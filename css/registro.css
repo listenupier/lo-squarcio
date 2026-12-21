@@ -117,3 +117,5 @@ details.apre[open]>:not(summary){--da:-6px;animation:svela 300ms var(--ease-cart
 .mappa .battito{transform-box:fill-box;transform-origin:center;animation:battito 1.8s ease-in-out infinite}
 @keyframes battito{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.mappa .battito,.stanza .alone{animation:none;opacity:.7}#meeple{transition:none}}
+/* salita di livello: fascia scura dietro, così non si impasta col titolo che ha sotto */
+.vfx-num.liv{padding:22px 0;width:100vw;text-align:center;-webkit-text-stroke:0;background:linear-gradient(90deg,transparent,rgba(7,7,8,.94) 22%,rgba(7,7,8,.94) 78%,transparent)}

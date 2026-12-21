@@ -73,8 +73,8 @@
     return out;
   }
 
-  /* scritte del riquadro, senza sigle: «Vita 8/10» e «Difesa 14» (la Classe Armatura) */
-  const etichette = (m) => [`Vita ${m.pf}`, m.ca != null ? `Difesa ${m.ca}` : ''];
+  /* scritte del riquadro, senza sigle: «Vita 8/10» e «Armatura 14» (la Classe Armatura) */
+  const etichette = (m) => [`Vita ${m.pf}`, m.ca != null ? `Armatura ${m.ca}` : ''];
 
   /* la barra entra sotto il 30% adesso (pulsa una volta per discesa, non a ogni ridisegno) */
   const entraInBasso = (statoPrima, statoOra) => statoOra === 'basso' && Boolean(statoPrima) && statoPrima !== 'basso';
