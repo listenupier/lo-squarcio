@@ -446,7 +446,7 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 }
 .arena-leg span{display:inline-flex;align-items:center;gap:5px}
 .arena-leg i{display:inline-block;width:9px;height:9px;border-radius:2px}
-.arena-leg .lg-v{background:rgba(49,168,154,.30);border:1.5px solid var(--lumite)}
+.arena-leg .lg-v{background:rgba(207,200,188,.34);border:1.5px dashed #b3ada4}
 .arena-leg .lg-r{background:rgba(234,125,132,.30);border:1.5px solid var(--crimson-l)}
 .arena-leg .lg-n{background:rgba(136,132,128,.22);border:1px solid var(--ink-3)}
 .arena-leg .lg-o{border-radius:50%;border:2px solid var(--ink-1)}
