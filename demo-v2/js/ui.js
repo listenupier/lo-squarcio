@@ -54,13 +54,13 @@ const mostro=(id,cls='')=>{
  const MI={ratto:'topo_sentina',cordaio:'impiccato_gassa',madre:'madre_brolo',ossario:'ossario_strisciante',medusa:'medusa_caigo',pescatore:'barcaiolo_cieco',leviatano:'caigo_che_cammina',annegato:'annegato_ribasso',scimmia:'scimmia_radice',guardiano:'battaglio_vivo',tessitore:'potatore_senza_testa'};
  const v2=window.SQ_NEMICI5E?.scheda(id);return IMG?.wrap?IMG.wrap(v2?v2.img:'m_'+(MI[id]||id),base,'m-slot '+cls,esc(v2?v2.nome:id)):base;
 };
-const dado=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L92 28 L92 72 L50 96 L8 72 L8 28Z" fill="#e8e0cb" stroke="#14100c" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 4 L72 60 L28 60Z" fill="#f4eedd"/><path d="M8 28 L28 60 L8 72Z M92 28 L72 60 L92 72Z" fill="#c9bc9c"/><path d="M28 60 L50 96 L72 60Z" fill="#b5a682"/><path d="M50 4 L72 60 L28 60Z M28 60 L8 28 M72 60 L92 28 M28 60 L50 96 L72 60 M8 72 L28 60 M92 72 L72 60" stroke="#14100c" stroke-width="2" fill="none" stroke-linejoin="round"/><text x="50" y="52" text-anchor="middle" font-family="'Dela Gothic One'" font-size="${String(n).length>1?21:25}" fill="${n==20?'#a3141c':n==1?'#5a0a10':'#14100c'}">${n}</text></svg>`;
+const dado=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L92 28 L92 72 L50 96 L8 72 L8 28Z" fill="#e4e0da" stroke="#111113" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 4 L72 60 L28 60Z" fill="#f2eee8"/><path d="M8 28 L28 60 L8 72Z M92 28 L72 60 L92 72Z" fill="#c0bcb6"/><path d="M28 60 L50 96 L72 60Z" fill="#aba7a1"/><path d="M50 4 L72 60 L28 60Z M28 60 L8 28 M72 60 L92 28 M28 60 L50 96 L72 60 M8 72 L28 60 M92 72 L72 60" stroke="#111113" stroke-width="2" fill="none" stroke-linejoin="round"/><text x="50" y="52" text-anchor="middle" font-family="'Cinzel'" font-size="${String(n).length>1?21:25}" fill="${n==20?'#a3141c':n==1?'#5a0a10':'#111113'}">${n}</text></svg>`;
 const VS=['corda','radici','ossa','nebbia','campana','coro'];
 const vignettaSvg=(vis,strato,cls='')=>VIS[vis]?VIS[vis](cls):VIS[VS[strato??0]]?VIS[VS[strato??0]](cls):ART.strato(strato??0,cls);
 const vignetta=(vis,strato,cls='',img)=>{const svg=vignettaSvg(vis,strato,cls);if(!IMG?.wrap)return svg;
  const n=img||('sfondo_'+String((strato??0)+1).padStart(2,'0'));return IMG.wrap(n,svg,'bg-slot '+cls,'')};
 const heroArt=(name,cls='')=>`<img class="hero-art ${esc(cls)}" src="${esc(IMG?.url?IMG.url(name):'art/'+name+'.webp')}" alt="">`;
-const COL=['#c9a25e','#7fa7c9','#c27a62','#8fb07a','#a58ac9','#d3c27a'];
+const COL=['#efeae2','#ea7d84','#3aa873','#8e76cc','#31a89a','#888480'];
 function colore(id){const s=S();const i=s?s.membri.indexOf(id):-1;return COL[(i<0?0:i)%COL.length]}
 const get=(p)=>`<span class="get" style="--c:${colore(p.id)}" title="${esc(p.nome)}">${esc(p.nome.slice(0,1).toUpperCase())}</span>`;
 
@@ -117,7 +117,7 @@ function vHome(){
  const salv=LS.get('sq_lobby'),pre=(Q.get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
  return `<div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div>
  <div class="home-grid">
- <div class="mat"><div class="tit">Entra al tavolo</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Shippori Mincho B1',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>
+ <div class="mat"><div class="tit">Entra al tavolo</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Cinzel',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>
  <div class="mat"><div class="tit">Apri una partita</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p>
  ${salv&&salv.v===3?`<button class="bt sang full" data-u="riapri">Riprendi «${esc(salv.nome)}»</button><p class="xs" style="color:var(--mut)">Capitolo ${Math.min(C.CAP.length,salv.c.cap+1)} di ${C.CAP.length}</p>${(LS.get('sq_bk',[])||[]).length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${LS.get('sq_bk',[]).map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(String(b.scena))} · ${new Date(b.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</button>`).join('')}</details>`:''}<details data-k="nuova" ${APP.aperti.has('nuova')?'open':''}><summary style="color:var(--mut)">Nuova campagna</summary>`:''}
  <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${salv?'leg':''} full mt" data-u="nuova">${salv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>${salv?'</details>':''}
@@ -141,7 +141,7 @@ function vTutorial(){
   h+=`<div class="carta storia mt"><div class="nm">Capitolo 0 completato</div><div class="tx">Sai muoverti, tirare il dado a 20 facce, colpire superando la Classe Armatura e tenere d'occhio lumite ed Eco. Ora puoi sederti al tavolo.</div></div>`;
  }
  if(t.ultimoEsito){
-  h+=`<div class="carta mt" style="border-left:4px solid ${t.ultimoEsito.ok?'#8fb07a':'var(--sangl)'}"><div class="sm"><b>Esito:</b> ${esc(t.ultimoEsito.messaggio)}</div></div>`;
+  h+=`<div class="carta mt" style="border-left:4px solid ${t.ultimoEsito.ok?'var(--sage)':'var(--sangl)'}"><div class="sm"><b>Esito:</b> ${esc(t.ultimoEsito.messaggio)}</div></div>`;
  }
  h+=`<button class="bt leg full mt" data-u="tut_esci">Esci dal tutorial</button>`;
  return h;
@@ -291,7 +291,7 @@ function chiaveBox(){
  +`<ol class="xs" style="margin:4px 0 8px 18px;padding:0;color:var(--mut);line-height:1.5"><li>Apri <a href="${AI_KEY_URL}" target="_blank" rel="noopener">aistudio.google.com/apikey</a> col tuo account Google.</li><li>Premi «Create API key» (gratis, niente carta).</li><li>Copia la chiave (inizia con AIza) e incollala qui sotto.</li></ol>`
  +`<label for="gemini-key" style="color:var(--mut)">Chiave API Gemini</label><input type="password" id="gemini-key" autocomplete="off" placeholder="AIza..." value="${esc(k)}" style="color:var(--carta)">`
  +`<div class="row mt" style="flex-wrap:wrap;gap:6px"><button class="bt" data-u="salva_key">Salva</button><button class="bt" data-u="prova_key" ${APP.aiProvaIn?'disabled':''}>${APP.aiProvaIn?'Provo…':'Prova chiave'}</button><button class="bt leg" data-u="cancella_key">Rimuovi</button></div>`
- +(err?`<p class="xs" style="margin:6px 0 0;color:${err.ok?'#2f6b2a':'#8a2a20'}">${esc(err.msg)}</p>`:'');
+ +(err?`<p class="xs" style="margin:6px 0 0;color:${err.ok?'var(--sage)':'var(--crimson-l)'}">${esc(err.msg)}</p>`:'');
 }
 function aigmBox(){
  if(!AIGM)return '';
@@ -303,8 +303,8 @@ function aigmBox(){
   h+=`<div class="row" style="gap:6px;margin:6px 0"><select id="ai-vault" style="flex:1" ${host()?'':'disabled'}><option value="" ${!v||!v.cap?'selected':''}>— Nessun capitolo canonico —</option>${caps.map(c=>`<option value="${esc(c.id)}" ${v&&v.cap===c.id?'selected':''}>${esc(c.id)} · ${esc(c.titolo||'')}</option>`).join('')}</select><button class="bt" data-u="ai-vault">Applica</button></div>`;
   if(!host())h+=`<p class="xs" style="color:var(--mut);margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
  }
- if(host()&&!getGeminiKey())h+=`<details class="mt" style="margin:0 0 6px"><summary class="xs" style="color:#8a2a20">Nessuna chiave Gemini: risponde il Regista offline. Tocca per collegare Gemini.</summary>${chiaveBox()}</details>`;
- else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:#8a2a20;margin:0 0 6px">${esc(window.SQ_AIPROV?.ultimoErrore||'Gemini non ha risposto o la risposta non era valida')}. Ho usato il Regista offline.</p>`;
+ if(host()&&!getGeminiKey())h+=`<details class="mt" style="margin:0 0 6px"><summary class="xs" style="color:var(--crimson-l)">Nessuna chiave Gemini: risponde il Regista offline. Tocca per collegare Gemini.</summary>${chiaveBox()}</details>`;
+ else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:var(--crimson-l);margin:0 0 6px">${esc(window.SQ_AIPROV?.ultimoErrore||'Gemini non ha risposto o la risposta non era valida')}. Ho usato il Regista offline.</p>`;
  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
  if(tab==='azione'){
   h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1"><button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
@@ -325,7 +325,7 @@ function aigmBox(){
    h+=`<div class="mt"><p class="sm" style="margin:6px 0">${esc(r.testo)}</p>`;
   }
   if(r.richiesta_tiro)h+=`<p class="xs" style="color:var(--ottone2);margin:4px 0">Tiro richiesto: ${esc(r.richiesta_tiro.abilita||'prova')}, servono almeno ${esc(r.richiesta_tiro.cd)} (Difficoltà)${glQ('cd')}</p>`;
-  if(r.scartati&&r.scartati.length)h+=`<p class="xs" style="color:#8a6a2a;margin:4px 0">Scartato dal canone: ${esc(r.scartati.join(', '))}</p>`;
+  if(r.scartati&&r.scartati.length)h+=`<p class="xs" style="color:var(--ink-3);margin:4px 0">Scartato dal canone: ${esc(r.scartati.join(', '))}</p>`;
   if(Array.isArray(r.scelte_rapide)&&r.scelte_rapide.length)h+=`<div class="row mt" style="flex-wrap:wrap;gap:6px">${r.scelte_rapide.map((sc,i)=>`<button class="bt" style="font-size:12px;padding:4px 8px" data-u="ai-scelta:${i}">${esc(sc)}</button>`).join('')}</div>`;
   h+='</div>';
  }
@@ -338,7 +338,7 @@ function aigmBox(){
   h+=`</div>`;
  }
  if(chat.length){
-  h+=`<div class="mt"><div class="xs" style="color:var(--mut);margin-bottom:4px">Diario del Master</div>`+chat.slice(-6).map(l=>`<p class="xs" style="margin:3px 0;color:#2a1d0e">${l.chi?`<b>${esc(l.chi)}</b> `:''}${esc(l.testo)}</p>`).join('')+`</div>`;
+  h+=`<div class="mt"><div class="xs" style="color:var(--mut);margin-bottom:4px">Diario del Master</div>`+chat.slice(-6).map(l=>`<p class="xs" style="margin:3px 0;color:var(--ink-2)">${l.chi?`<b>${esc(l.chi)}</b> `:''}${esc(l.testo)}</p>`).join('')+`</div>`;
  }
  if(!host())h+=`<p class="xs" style="color:var(--mut);margin:8px 0 0">Risponde il telefono di chi ha aperto il tavolo: se lì non c'è la chiave Gemini, risponde il Regista offline.</p>`;
  return h+'</div>';
@@ -452,14 +452,14 @@ const intento=n=>{if(n.hp<=0)return '';if(n.stordito)return `<div class="intento
 function tabellone(){
  const s=S(),m=s.mappa,W=320,H=440,rg=new Set(SQ.raggiungibili(s)),p=mio(),c=s.c,puo=p&&p.stato==='ok';
  const P=n=>[30+n.x*(W-60),36+n.y*(H-72)];
- let k=`<svg class="mappa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tabellone dello strato"><defs><pattern id="dors" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="#0a0807"/><image href="${IMG?.url?IMG.url('dorso_carta'):''}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern><radialGradient id="alone"><stop offset="0" stop-color="#e0b866" stop-opacity=".55"/><stop offset="1" stop-color="#e0b866" stop-opacity="0"/></radialGradient><filter id="omb"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".7"/></filter></defs>`;
- m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]),att=n.id===m.pos&&rg.has(l);k+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}" stroke="${att?'#e0b866':'#6b5a40'}" stroke-width="${att?3:1.6}" stroke-dasharray="${att?'6 5':'2 6'}" stroke-linecap="round" fill="none"/>`}));
+ let k=`<svg class="mappa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tabellone dello strato"><defs><pattern id="dors" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="#08080a"/><image href="${IMG?.url?IMG.url('dorso_carta'):''}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern><radialGradient id="alone"><stop offset="0" stop-color="#bfbbb5" stop-opacity=".55"/><stop offset="1" stop-color="#bfbbb5" stop-opacity="0"/></radialGradient><filter id="omb"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".7"/></filter></defs>`;
+ m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]),att=n.id===m.pos&&rg.has(l);k+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}" stroke="${att?'#bfbbb5':'#5c5c5d'}" stroke-width="${att?3:1.6}" stroke-dasharray="${att?'6 5':'2 6'}" stroke-linecap="round" fill="none"/>`}));
  m.nodi.forEach(n=>{const [x,y]=P(n),r=rg.has(n.id),cur=n.id===m.pos,vis=n.visto||n.tipo==='fondo',voti=chiVota(n.id),mia=p&&c.voti[p.id]===n.id;
   const w=n.tipo==='fondo'?40:30,h=n.tipo==='fondo'?52:40,rot=((n.id*37)%9-4)*.8;
   k+=`<g class="stanza ${r?'r':''}" data-n="${esc(String(n.id))}" data-vis="${vis?1:0}" transform="translate(${x} ${y}) rotate(${rot})" ${r&&puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:n.id}))}' tabindex="0" role="button" aria-label="Vota questa stanza${voti.length?', '+voti.length+' voti':''}"`:''}>
-  ${r?`<circle class="alone" r="${w}" fill="url(#alone)"/>`:''}<g class="fr" filter="url(#omb)"><rect class="bordo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="${vis?(n.fatto&&!cur?'#9e8c66':'#dccba3'):'url(#dors)'}" stroke="${mia?'#d8343d':r?'#b08d57':'#2a1d0e'}" stroke-width="${mia||r?2.5:1}"/>
-  ${vis?icoIn('s_'+n.tipo,-w/2+4,-h/2+6,w-8,n.tipo==='fondo'?'#a3141c':'#14100c'):`<circle r="4" fill="#b08d57"/>`}</g>
-  ${voti.map((v,i)=>`<circle cx="${-w/2+6+i*11}" cy="${h/2+8}" r="6" fill="${colore(v.id)}" stroke="#2a1d0e" stroke-width="1.5"/>`).join('')}</g>`});
+  ${r?`<circle class="alone" r="${w}" fill="url(#alone)"/>`:''}<g class="fr" filter="url(#omb)"><rect class="bordo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="${vis?(n.fatto&&!cur?'#8d8d8e':'#d0ccc6'):'url(#dors)'}" stroke="${mia?'#d8343d':r?'#919192':'#1f1f21'}" stroke-width="${mia||r?2.5:1}"/>
+  ${vis?icoIn('s_'+n.tipo,-w/2+4,-h/2+6,w-8,n.tipo==='fondo'?'#a3141c':'#111113'):`<circle r="4" fill="#919192"/>`}</g>
+  ${voti.map((v,i)=>`<circle cx="${-w/2+6+i*11}" cy="${h/2+8}" r="6" fill="${colore(v.id)}" stroke="#1f1f21" stroke-width="1.5"/>`).join('')}</g>`});
  const pp=P(m.nodi[m.pos]),da=APP.meeple&&APP.meeple.g===S().giorno?APP.meeple:{x:pp[0],y:pp[1]};
  k+=`<g id="meeple" transform="translate(${da.x+16} ${da.y-20})" data-x="${pp[0]+16}" data-y="${pp[1]-20}" filter="url(#omb)"><path d="M0 -14 a6 6 0 1 1 .1 0 Z M-9 10 L-6 -2 Q0 -8 6 -2 L9 10 Z" fill="#a3141c" stroke="#2a0508" stroke-width="1.5"/><circle cy="-14" r="6" fill="#a3141c" stroke="#2a0508" stroke-width="1.5"/></g>`;
  APP.meeple={x:pp[0],y:pp[1],g:S().giorno};
@@ -490,7 +490,7 @@ function vCombattimento(){
  let h=party()+`<div class="mat"><div class="tit">Round ${Cb.round} · ${mioT?'tocca a te':'tocca a '+esc(tp?.nome||'—')}</div><div class="nemici">${Cb.nemici.map(n=>{
   const prima=APP.hpPrima[n.uid],colpo=prima!=null&&n.hp<prima?prima-n.hp:0;APP.hpPrima[n.uid]=n.hp;const T=Math.min(24,Math.ceil(n.max/3)),pieni=Math.ceil(n.hp/n.max*T);
   return `<button class="carta nem ${n.hp<=0?'morto':''} ${colpo?'hit':''}" data-t="${esc(n.uid)}" aria-pressed="${n.uid===APP.target&&mioT}" aria-label="${esc(n.n)}, vita ${n.hp} su ${n.max}">${intento(n)}<div class="art">${n.img&&window.SQ_IMG?.files[n.img]?SQ_IMG.wrap(n.img,mostro(n.id),'',n.n):mostro(n.id)}</div>${colpo?`<svg class="sangue" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 30 l30 -18 l-22 22 l40 6 l-40 2 l20 18 l-28 -14 l-6 20 l-4 -22 l-26 10 l20 -16 l-30 -10 l32 4z" fill="#a3141c" opacity=".85"/></svg><span class="danno">−${colpo}</span>`:''}<div class="nm">${esc(n.n)}</div><div class="vita">${Array.from({length:T},(_,i)=>`<i class="${i<pieni?'':'x'}"></i>`).join('')}</div><div class="st"><span>${ico('m_attacca','')}+${n.atk}</span><span>${ico('c_difesa','')}${n.dif}</span></div>${n.var?`<div class="xs" style="color:var(--mut)">${esc(n.var)}</div>`:''}</button>`}).join('')}</div>`;
- const ult=s.log[0];if(ult)h+=`<p class="sm" style="margin:12px 4px 0;color:#c8bca0">${ult.chi?`<b style="color:var(--carta)">${esc(ult.chi)}</b> `:''}${esc(ult.txt)}</p>`;
+ const ult=s.log[0];if(ult)h+=`<p class="sm" style="margin:12px 4px 0;color:var(--ink-2)">${ult.chi?`<b style="color:var(--carta)">${esc(ult.chi)}</b> `:''}${esc(ult.txt)}</p>`;
  h+='</div>';
  if(B3D&&MAP)h+=`<div class="board3d-wrap mt"><div id="board3d-combat" style="width:100%;height:100%"></div></div>${barraB3D()}`;
  if(mioT){const ab=SQ.abilita(tp),cons=tp.zaino.filter(i=>OGGETTI[i]?.tipo==='consumo'),arma=OGGETTI[tp.arma],arma5e=is5e(tp)&&tp.armi?.[0]?D5?.ARMI?.[tp.armi[0]]:null;
@@ -755,7 +755,7 @@ function mostraFlash(){
  if(f.k==='dado'){h=`<div class="box">${aspettaScossa?`<div class="tiro-scossa-msg ov-scossa" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:''}<div class="ov-num-wrap"><span class="tiro-d-lbl">d20</span><b class="ov-num">${f.d|0}</b></div><div class="dado">${D?D.html(f.d):dado(f.d)}</div><div class="ombra"></div><div class="es ${f.ok?'ok':'ko'}">${esc(f.esito)}</div><p><b>${esc(f.chi)}</b>: ${esc(f.az)}. Totale <b>${f.tot}</b></p></div>`;dur=2600}
  else if(f.k==='scena'){h=`<div class="box gir"><div class="carta"><div class="art">${vignetta(f.vis,S().strato)}</div><div class="nm" style="font-size:24px;text-align:center">${esc(f.tit)}</div></div></div>`;dur=1700;SFX.play('carta_gira')}
  else if(f.k==='capitolo'){h=`<div class="box"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');SFX.play('corda',.8,.4)}
- else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:#e8e0cb">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
+ else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:var(--ink-1)">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
  ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:41;margin-top:16px">${aspettaScossa?'Lancia ora':'Avanti'}</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
  const chiudiOv=ms=>{clearTimeout(ovT);ovT=setTimeout(()=>{fermaOvScossa();ov.classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');D?.nascondi()},ms)};

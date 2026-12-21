@@ -1,5 +1,5 @@
 (function(){
-var B='#e4ddc9',R='#a3141c',G='#3fb59a',K='#050404';
+var B='#e1ddd7',R='#a3141c',G='#3fb59a',K='#050404';
 function U(i,n){return 'url(#h_'+i+'_'+(n||1)+')';}
 function C(i,n,o,d,kf,x){return '.v-'+i+'-'+n+'{transform-box:fill-box;transform-origin:'+o+';animation:v-'+i+'-'+n+' '+d+'s ease-in-out infinite;'+(x||'')+'}@keyframes v-'+i+'-'+n+'{'+kf+'}';}
 function A(i,n,o,d,a,b,x){return C(i,n,o,d,'0%,100%{'+a+'}50%{'+b+'}',x);}

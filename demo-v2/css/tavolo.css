@@ -1,33 +1,21 @@
-/* Baratro — il tavolo da gioco
-   VOICE: grimdark, fisico, da serata attorno a un tavolo
-   IDEA: una scatola di gioco aperta su un tavolo di legno: tappetino, carte con disegni a inchiostro, pedine d'ottone, un dado d'osso
-   PICTURE: carte che si girano, scivolano e si posano; il dado che rotola; la pedina che si sposta sul tabellone
-   COLOUR and TYPE: legno quasi nero, panno verde-nero, carta color osso, inchiostro, ottone, un solo rosso sangue; Shippori Mincho / Zen Kaku Gothic / Dela Gothic (locali)
-   LAYOUT: tappetino al centro, compagnia in alto come pedine, la mano di carte sotto il pollice */
+/* Il Baratro — base strutturale (layout, componenti, animazioni).
+   Palette e tipografia definitive in baratro.css: qui solo neutri ossidiana/osso/cremisi. */
 
-@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(../fonts/grenze-gotisch-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Grenze Gotisch";font-weight:800;font-display:swap;src:url(../fonts/grenze-gotisch-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"IM Fell English";font-weight:400;font-display:swap;src:url(../fonts/im-fell-english-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"IM Fell English";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/im-fell-english-latin-400-italic.woff2) format("woff2")}
-@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(../fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(../fonts/alegreya-sans-latin-800-normal.woff2) format("woff2")}
-/* dadi e interruttore del tabellone: Dela Gothic One ha un solo peso, dichiarato su tutta la scala per evitare il grassetto finto */
-@font-face{font-family:"Dela Gothic One";font-weight:100 900;font-display:swap;src:url(../fonts/dela-gothic-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-900-normal.woff2) format("woff2")}
 
 :root{color-scheme:dark;
- --legno:#170f0a;--legno2:#22160e;--panno:#101815;--panno2:#16211c;--cuc:#3b4a40;
- --carta:#e8e0cb;--carta2:#d8ceb4;--inch:#14100c;--ottone:#b08d57;--ottone2:#e0c48c;
- --sang:#a3141c;--sangl:#d8343d;--lum:#3fb59a;--eco:#9b7fd1;--osso:#e8e0cb;--mut:#9d927b;
+ --legno:#101012;--legno2:#18181a;--panno:#0e0e10;--panno2:#161619;--cuc:#2a2a2f;
+ --carta:#e4e0da;--carta2:#d2cec8;--inch:#111113;--ottone:#919192;--ottone2:#cac6c0;
+ --sang:#8f1920;--sangl:#ea7d84;--lum:#31a89a;--eco:#8e76cc;--osso:#e4e0da;--mut:#939394;
  --om:0 1px 0 rgba(255,255,255,.04) inset,0 10px 24px -8px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.6);
  --ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--sang);color:var(--carta)}
 html{background:var(--legno)}
-body{margin:0;color:var(--osso);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+body{margin:0;color:var(--osso);font:16px/1.5 var(--f-ui,system-ui),sans-serif;overflow-x:clip;min-height:100vh;
  padding-bottom:calc(70px + env(safe-area-inset-bottom));
  background:
   radial-gradient(130% 80% at 50% 30%,transparent 40%,rgba(0,0,0,.75) 100%),
@@ -40,34 +28,34 @@ h2{font-size:24px}h3{font-size:19px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ottone2);outline-offset:3px}
-input,textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:8px;border:1.5px solid #4a3a2a;background:#0d0906;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);caret-color:var(--sangl)}
+input,textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:8px;border:1.5px solid #3c3c3d;background:#0a0a0c;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);caret-color:var(--sangl)}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ---------- pulsanti: gettoni e targhe d'ottone ---------- */
 .bt{min-height:48px;padding:8px 18px;border-radius:999px;border:0;font-weight:800;letter-spacing:.01em;color:var(--inch);
- background:radial-gradient(120% 140% at 30% 20%,var(--ottone2),var(--ottone) 55%,#6e5430);box-shadow:0 0 0 1.5px #3a2a14,0 3px 0 #4a3618,0 8px 16px -6px rgba(0,0,0,.8);transition:transform .12s var(--ease),box-shadow .12s}
-.bt:active{transform:translateY(3px);box-shadow:0 0 0 1.5px #3a2a14,0 0 0 #4a3618,0 3px 8px -4px rgba(0,0,0,.8)}
+ background:radial-gradient(120% 140% at 30% 20%,var(--ottone2),var(--ottone) 55%,#575758);box-shadow:0 0 0 1.5px #2c2c2e,0 3px 0 #383839,0 8px 16px -6px rgba(0,0,0,.8);transition:transform .12s var(--ease),box-shadow .12s}
+.bt:active{transform:translateY(3px);box-shadow:0 0 0 1.5px #2c2c2e,0 0 0 #383839,0 3px 8px -4px rgba(0,0,0,.8)}
 .bt.sang{color:var(--carta);background:radial-gradient(120% 140% at 30% 20%,#e04a52,var(--sang) 55%,#5a0a0f);box-shadow:0 0 0 1.5px #2a0508,0 3px 0 #4a080c,0 8px 16px -6px rgba(0,0,0,.8)}
-.bt.leg{color:var(--osso);background:linear-gradient(180deg,#2c1e13,#1a120b);box-shadow:0 0 0 1.5px #4a3a2a,0 3px 0 #0a0604,0 8px 16px -6px rgba(0,0,0,.8)}
+.bt.leg{color:var(--osso);background:linear-gradient(180deg,#202022,#131315);box-shadow:0 0 0 1.5px #3c3c3d,0 3px 0 #070709,0 8px 16px -6px rgba(0,0,0,.8)}
 /* secondario: bordo d'ottone, fondo neutro scuro (es. «Fine turno»); il rosso resta a rischio e danno */
-.bt.sec{color:var(--carta);background:linear-gradient(180deg,#26201a,#16120e);box-shadow:0 0 0 1.5px var(--ottone),0 3px 0 #0a0604,0 8px 16px -6px rgba(0,0,0,.8)}
-.bt.sec:active{box-shadow:0 0 0 1.5px var(--ottone),0 0 0 #0a0604,0 3px 8px -4px rgba(0,0,0,.8)}
+.bt.sec{color:var(--carta);background:linear-gradient(180deg,#212123,#131315);box-shadow:0 0 0 1.5px var(--ottone),0 3px 0 #070709,0 8px 16px -6px rgba(0,0,0,.8)}
+.bt.sec:active{box-shadow:0 0 0 1.5px var(--ottone),0 0 0 #070709,0 3px 8px -4px rgba(0,0,0,.8)}
 .bt:disabled{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
 .bt.full{width:100%}
 .bt svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
 
 /* ---------- testata e barra ---------- */
-header.top{position:sticky;top:0;z-index:8;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 6px;background:linear-gradient(180deg,rgba(10,6,4,.96),rgba(10,6,4,.82));border-bottom:1px solid #3a2a1c}
+header.top{position:sticky;top:0;z-index:8;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 6px;background:linear-gradient(180deg,rgba(7,7,8,.96),rgba(7,7,8,.82));border-bottom:1px solid #2c2c2e}
 header.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
 header.top b{font:800 16px/1 "Grenze Gotisch",serif;color:var(--ottone2);white-space:nowrap}
 #stato{flex:1;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stato i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px;vertical-align:1px}
 #stato.ok i{background:var(--lum);box-shadow:0 0 8px var(--lum)}#stato.ko i{background:var(--sangl)}
-#audio{width:40px;height:40px;border-radius:50%;border:0;padding:8px;color:var(--ottone2);background:#1d140d;box-shadow:0 0 0 1.5px #4a3a2a}
+#audio{width:40px;height:40px;border-radius:50%;border:0;padding:8px;color:var(--ottone2);background:#151517;box-shadow:0 0 0 1.5px #3c3c3d}
 #audio svg{width:100%;height:100%}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px 6px env(safe-area-inset-bottom);
- background:linear-gradient(180deg,#24180f,#140d08);border-top:2px solid #4a3a2a;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+ background:linear-gradient(180deg,#1a1a1c,#0e0e10);border-top:2px solid #3c3c3d;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
 nav.tabs button{border:0;background:transparent;min-height:58px;color:var(--mut);font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button[aria-current=page]{color:var(--ottone2)}
@@ -83,11 +71,11 @@ nav.tabs .dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height
  box-shadow:inset 0 0 0 6px var(--panno),inset 0 0 0 7.5px var(--cuc),inset 0 0 0 9px var(--panno),inset 0 14px 30px rgba(0,0,0,.55),var(--om)}
 .mat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;mix-blend-mode:overlay;
  background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.2px);background-size:3px 3px}
-.mat .tit{font:800 13px/1 "Grenze Gotisch",serif;color:#7f9486;text-align:center;letter-spacing:.06em;margin:2px 0 12px}
+.mat .tit{font:800 13px/1 "Grenze Gotisch",serif;color:#b0aba5;text-align:center;letter-spacing:.06em;margin:2px 0 12px}
 
 /* ---------- carte ---------- */
 .carta{position:relative;border-radius:12px;background:linear-gradient(160deg,var(--carta),var(--carta2));color:var(--inch);
- box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(20,16,12,.55),0 14px 28px -10px rgba(0,0,0,.9),0 3px 6px rgba(0,0,0,.5);
+ box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(14,14,16,.55),0 14px 28px -10px rgba(0,0,0,.9),0 3px 6px rgba(0,0,0,.5);
  padding:10px;transform-origin:50% 100%}
 .carta .art{border-radius:6px;overflow:hidden;background:#050404;box-shadow:0 0 0 1.5px var(--inch)}
 .carta .art>svg,.carta .art>img{display:block;width:100%;height:auto}
@@ -95,7 +83,7 @@ nav.tabs .dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height
 .carta .tx{font:700 16.5px/1.55 "Grenze Gotisch",serif;margin:4px 2px 2px}
 .carta .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;font-weight:700;color:var(--mut)}
 .carta .meta svg{width:16px;height:16px;vertical-align:-3px}
-.carta.dorso{background:#0a0807;color:var(--carta);box-shadow:0 0 0 1px #000,inset 0 0 0 5px #0a0807,inset 0 0 0 6px var(--ottone),0 14px 28px -10px rgba(0,0,0,.9)}
+.carta.dorso{background:#08080a;color:var(--carta);box-shadow:0 0 0 1px #000,inset 0 0 0 5px #08080a,inset 0 0 0 6px var(--ottone),0 14px 28px -10px rgba(0,0,0,.9)}
 .carta.storia{animation:posa .55s var(--ease) both}
 @keyframes posa{from{transform:translateY(-40px) rotate(-6deg) scale(1.06);opacity:0;filter:blur(2px)}to{transform:rotate(-.6deg);opacity:1}}
 .giro{perspective:900px}
@@ -104,13 +92,13 @@ nav.tabs .dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height
 .lettore{position:absolute;right:-8px;top:-12px;z-index:2}
 
 /* ---------- la mano: carte da votare o giocare ---------- */
-.mano-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px;font-size:13.5px;font-weight:700;color:#c8bca0}
+.mano-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px;font-size:13.5px;font-weight:700;color:#c1bdb7}
 .mano{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 8px 16px;margin:0 -12px;padding-inline:14px;scrollbar-width:none;touch-action:pan-x}
 .mano::-webkit-scrollbar{display:none}
 .mano .carta{flex:0 0 min(62vw,230px);scroll-snap-align:center;min-height:150px;display:flex;flex-direction:column;cursor:grab;touch-action:pan-x;user-select:none;transition:transform .22s var(--ease),box-shadow .22s}
 .mano .carta:nth-child(odd){transform:rotate(-1.4deg)}.mano .carta:nth-child(even){transform:rotate(1.2deg) translateY(4px)}
-.mano .carta.su{transform:translateY(-14px) rotate(0)!important;box-shadow:0 0 0 2px var(--ottone2),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(20,16,12,.55),0 24px 34px -12px rgba(0,0,0,.95)}
-.mano .carta.mia{box-shadow:0 0 0 3px var(--sangl),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(20,16,12,.55),0 18px 30px -12px rgba(0,0,0,.95)}
+.mano .carta.su{transform:translateY(-14px) rotate(0)!important;box-shadow:0 0 0 2px var(--ottone2),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(14,14,16,.55),0 24px 34px -12px rgba(0,0,0,.95)}
+.mano .carta.mia{box-shadow:0 0 0 3px var(--sangl),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(14,14,16,.55),0 18px 30px -12px rgba(0,0,0,.95)}
 .mano .carta.trascina{transition:none;cursor:grabbing;z-index:5}
 .mano .carta.via{animation:gioca .45s var(--ease) forwards}
 @keyframes gioca{to{transform:translateY(-260px) scale(.7) rotate(-8deg);opacity:0}}
@@ -119,14 +107,14 @@ nav.tabs .dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height
 .mano .carta .ds{font-size:13px;line-height:1.35;color:var(--mut);flex:1}
 .mano .carta.off{filter:grayscale(1) brightness(.65)}
 .gettoni{display:flex;gap:4px;flex-wrap:wrap;min-height:26px;margin-top:6px}
-.get{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 11px/1 "Alegreya Sans";color:var(--inch);background:radial-gradient(circle at 35% 30%,#fff6,transparent 40%),var(--c,#b08d57);box-shadow:0 0 0 1.5px #2a1d0e,0 2px 3px rgba(0,0,0,.6);animation:cade .4s var(--ease) both}
+.get{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 11px/1 var(--f-ui,system-ui);color:var(--inch);background:radial-gradient(circle at 35% 30%,#fff6,transparent 40%),var(--c,#919192);box-shadow:0 0 0 1.5px #1f1f21,0 2px 3px rgba(0,0,0,.6);animation:cade .4s var(--ease) both}
 @keyframes cade{from{transform:translateY(-18px) scale(1.4);opacity:0}}
-.suggerimento{font-size:12.5px;color:#8f9a8f;text-align:center;margin:-4px 0 6px}
+.suggerimento{font-size:12.5px;color:#888480;text-align:center;margin:-4px 0 6px}
 
 /* ---------- pedine della compagnia ---------- */
 .party{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}
 .pedina{flex:0 0 auto;width:74px;text-align:center;position:relative}
-.pedina .anello{width:64px;height:64px;margin:0 auto;border-radius:50%;padding:4px;background:conic-gradient(var(--sangl) calc(var(--hp)*1%),#2a1d14 0);box-shadow:0 0 0 2px #3a2a14,0 6px 12px -4px rgba(0,0,0,.9)}
+.pedina .anello{width:64px;height:64px;margin:0 auto;border-radius:50%;padding:4px;background:conic-gradient(var(--sangl) calc(var(--hp)*1%),#1f1f21 0);box-shadow:0 0 0 2px #2c2c2e,0 6px 12px -4px rgba(0,0,0,.9)}
 .pedina .anello>svg{width:56px;height:56px;border-radius:50%;display:block;background:#050404;box-shadow:0 0 0 2px var(--ottone)}
 .pedina .nm{font-size:12.5px;font-weight:800;line-height:1.1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pedina .eco{display:flex;gap:1.5px;justify-content:center;margin-top:3px}.pedina .eco i{width:5px;height:5px;border-radius:50%;background:#2d2638}.pedina .eco i.on{background:var(--eco);box-shadow:0 0 4px var(--eco)}.pedina .eco i.sc{background:#5a4a7a}
@@ -142,7 +130,7 @@ nav.tabs .dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height
 .stanza{cursor:pointer}
 .stanza .fr{transition:transform .5s var(--ease)}
 .stanza.r rect.bordo{animation:chiama 1.5s ease-in-out infinite}
-@keyframes chiama{50%{stroke:#e0c48c;stroke-width:3.5}}
+@keyframes chiama{50%{stroke:#cac6c0;stroke-width:3.5}}
 #meeple{transition:transform .9s var(--ease)}
 
 /* ---------- combattimento ---------- */
@@ -151,11 +139,11 @@ nav.tabs .dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height
 .nem .art{aspect-ratio:200/230;overflow:hidden}
 .nem .art svg{width:100%;height:100%;object-fit:cover}
 .nem .nm{font-size:15px;margin:6px 0 2px}
-.nem .vita{display:flex;flex-wrap:wrap;gap:2px}.nem .vita i{width:7px;height:9px;border-radius:2px;background:var(--sang)}.nem .vita i.x{background:#c9bea3}
+.nem .vita{display:flex;flex-wrap:wrap;gap:2px}.nem .vita i{width:7px;height:9px;border-radius:2px;background:var(--sang)}.nem .vita i.x{background:#c2beb8}
 .nem .st{font-size:12px;color:var(--mut);margin-top:4px;display:flex;gap:8px}
 .nem .st svg{width:13px;height:13px;vertical-align:-2px}
-.nem[aria-pressed=true]{box-shadow:0 0 0 3px var(--sangl),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(20,16,12,.55),0 16px 30px -10px rgba(0,0,0,.95)}
-.nem.bersaglio{box-shadow:0 0 0 4px var(--ottone2),inset 0 0 0 5px var(--carta),0 0 30px rgba(224,196,140,.5)}
+.nem[aria-pressed=true]{box-shadow:0 0 0 3px var(--sangl),inset 0 0 0 5px var(--carta),inset 0 0 0 6px rgba(14,14,16,.55),0 16px 30px -10px rgba(0,0,0,.95)}
+.nem.bersaglio{box-shadow:0 0 0 4px var(--ottone2),inset 0 0 0 5px var(--carta),0 0 30px rgba(239,234,226,.5)}
 .nem.morto{filter:grayscale(1) brightness(.45);transform:rotate(-4deg) translateY(6px)}
 .nem.hit{animation:colpo .5s}
 @keyframes colpo{15%{transform:translate(-7px,2px) rotate(-2deg)}35%{transform:translate(6px,-3px) rotate(2deg)}60%{transform:translate(-3px,1px)}}
@@ -172,15 +160,15 @@ body.trema main{animation:trema .35s}
 .banco .carta .ic{width:40px;height:40px}
 .banco .carta .nm{font-size:15px;margin:0}
 .banco .carta .ds{font-size:12.5px;color:var(--mut);flex:1;line-height:1.3}
-.prezzo{display:inline-flex;align-items:center;gap:4px;font:900 13px "Alegreya Sans";color:var(--inch)}
-.prezzo svg{width:16px;height:16px;color:#2e7a66}
+.prezzo{display:inline-flex;align-items:center;gap:4px;font:900 13px var(--f-ui,system-ui);color:var(--inch)}
+.prezzo svg{width:16px;height:16px;color:#b0aba5}
 .schede{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}
-.schede button{flex:none;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;background:#1a120b;color:var(--mut);box-shadow:0 0 0 1.5px #4a3a2a}
+.schede button{flex:none;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;background:#131315;color:var(--mut);box-shadow:0 0 0 1.5px #3c3c3d}
 .schede button[aria-pressed=true]{background:var(--carta);color:var(--inch)}
 
 /* ---------- scheda personaggio, pezzi vari ---------- */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 30%,#3a2c1e,#150e09);box-shadow:0 0 0 2px var(--ottone),0 6px 14px -6px #000}
+.stat{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 30%,#2e2e30,#0f0f11);box-shadow:0 0 0 2px var(--ottone),0 6px 14px -6px #000}
 .stat b{display:block;font:400 30px/1 "Grenze Gotisch";color:var(--carta)}.stat span{font-size:11.5px;color:var(--ottone2);font-weight:700}
 .stat svg{width:20px;height:20px;color:var(--ottone2)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -190,13 +178,13 @@ body.trema main{animation:trema .35s}
 .zaino{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .zaino .carta{padding:8px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.2;border:0;display:flex;flex-direction:column;align-items:center;gap:4px}
 .zaino .carta .ic{width:38px;height:38px}
-.bar{height:8px;border-radius:9px;background:#2a1d14;box-shadow:inset 0 1px 2px #000;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7a0d13,var(--sangl));transition:width .6s var(--ease)}
+.bar{height:8px;border-radius:9px;background:#1f1f21;box-shadow:inset 0 1px 2px #000;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7a0d13,var(--sangl));transition:width .6s var(--ease)}
 .pips{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:5px}.pips i{height:8px;border-radius:3px;background:#2d2638}.pips i.on{background:var(--eco);box-shadow:0 0 6px var(--eco)}.pips i.sc{background:#5a4a7a}
-.log{list-style:none;margin:0;padding:0}.log li{padding:9px 0;border-bottom:1px solid #2a2018;font-size:15px}
+.log{list-style:none;margin:0;padding:0}.log li{padding:9px 0;border-bottom:1px solid #222224;font-size:15px}
 .log li.crit b{color:var(--lum)}.log li.fail b{color:var(--sangl)}.log li.mst{color:var(--mut)}.log li.morte{color:var(--sangl);font-weight:700}
 .log time{font-size:12px;color:var(--mut);margin-right:6px}
 .sec{font:800 18px/1 "Grenze Gotisch",serif;color:var(--ottone2);margin:22px 2px 10px;display:flex;align-items:center;gap:10px}
-.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#5a4630,transparent)}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#49494a,transparent)}
 .code{font:400 56px/1 "Grenze Gotisch";letter-spacing:.14em;text-align:center;color:var(--inch)}
 .qr{display:flex;justify-content:center}.qr svg{width:180px;height:180px}
 details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;list-style:none}
@@ -214,7 +202,7 @@ details>summary::-webkit-details-marker{display:none}
 .hero p{margin:4px 0 0;font:700 15px "Grenze Gotisch",serif;color:var(--carta);text-shadow:0 0 8px #000}
 
 /* ---------- sovrapposizioni: dado sul tavolo, carte girate, titoli ---------- */
-#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(80% 60% at 50% 50%,rgba(16,24,21,.92),rgba(5,3,2,.97))}
+#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(80% 60% at 50% 50%,rgba(10,10,12,.92),rgba(0,0,0,.97))}
 #ov.on{display:flex;animation:appare .3s ease-out}
 @keyframes appare{from{opacity:0}}
 #ov .box{position:relative;text-align:center;width:min(360px,88vw)}
@@ -233,7 +221,7 @@ details>summary::-webkit-details-marker{display:none}
 #toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;background:var(--carta);color:var(--inch);border-radius:10px;padding:10px 16px;font-weight:800;display:none;max-width:90vw;text-align:center;box-shadow:0 12px 30px -8px #000;animation:posa .35s var(--ease)}
 
 /* la mano resta in fondo allo schermo, sopra le schede: come le carte tenute in mano sul bordo del tavolo */
-.vassoio{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;margin:6px -12px 0;padding:22px 12px 0;background:linear-gradient(to bottom,transparent,rgba(23,15,10,.92) 26px,#170f0a)}
+.vassoio{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;margin:6px -12px 0;padding:22px 12px 0;background:linear-gradient(to bottom,transparent,rgba(7,7,8,.92) 26px,#101012)}
 .vassoio .mano{margin:0 -12px;padding-top:12px;padding-bottom:10px}
 .vassoio .mano .carta{min-height:132px}
 .mano .carta.trascina{position:fixed;z-index:50;box-shadow:0 0 0 2px var(--ottone2),inset 0 0 0 5px var(--carta),0 30px 40px -12px #000}
@@ -244,17 +232,16 @@ details>summary::-webkit-details-marker{display:none}
 .pg-wrap{position:relative;display:block;width:100%;height:100%}
 .art-slot{position:relative;display:block;width:100%;height:100%}
 .art-slot>.art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-.pg-em{position:absolute;right:-3px;bottom:-3px;width:36%;height:36%;z-index:2;background:#14100c;border:1.5px solid #a3141c;border-radius:50%;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden}
+.pg-em{position:absolute;right:-3px;bottom:-3px;width:36%;height:36%;z-index:2;background:#111113;border:1.5px solid #a3141c;border-radius:50%;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden}
 .pg-em svg,.pg-em img{width:100%;height:100%;display:block;object-fit:contain}
 
 /* ---------- tabellone 2.5D/3D Three.js mobile-first ---------- */
-.board3d-wrap{position:relative;width:100%;height:min(62vh,460px);min-height:280px;border-radius:14px;overflow:hidden;background:linear-gradient(rgba(11,8,6,.6),rgba(11,8,6,.6)),url(../art/scontro_banner.webp) center/cover no-repeat,#0b0806;border:1.5px solid #3a2a1c;box-shadow:var(--om);touch-action:none;user-select:none}
+.board3d-wrap{position:relative;width:100%;height:min(62vh,460px);min-height:280px;border-radius:14px;overflow:hidden;background:linear-gradient(rgba(7,7,8,.6),rgba(7,7,8,.6)),url(../art/scontro_banner.webp) center/cover no-repeat,#08080a;border:1.5px solid #2c2c2e;box-shadow:var(--om);touch-action:none;user-select:none}
 .board3d-wrap canvas{display:block;width:100%;height:100%;touch-action:none}
 .board3d-hud{position:absolute;inset:10px 10px auto 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:2}
 .board3d-hud>*{pointer-events:auto}
-.board3d-toggle{min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid #4a3a2a;background:rgba(20,16,12,.88);color:var(--ottone2);font:700 13px/1 "Zen Kaku Gothic New",sans-serif;backdrop-filter:blur(4px);box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.board3d-toggle{min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid #3c3c3d;background:rgba(14,14,16,.88);color:var(--ottone2);font:700 13px/1 "Zen Kaku Gothic New",sans-serif;backdrop-filter:blur(4px);box-shadow:0 4px 12px rgba(0,0,0,.6)}
 .board3d-toggle:active{transform:translateY(1px)}
-.board3d-dice{position:absolute;right:12px;bottom:12px;z-index:3;min-width:52px;height:52px;padding:0 12px;border-radius:999px;border:1.5px solid var(--ottone);background:radial-gradient(120% 120% at 30% 20%,#2c1e13,#14100c);color:var(--carta);font:800 16px/1 "Dela Gothic One",serif;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.75)}
 .board3d-dice.crit{border-color:var(--lum);color:var(--lum)}
 .board3d-dice.fumble{border-color:var(--sangl);color:var(--sangl)}
 @media (min-width:640px){.board3d-wrap{height:min(68vh,540px)}}
@@ -301,7 +288,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
  body{font-size:17px}
 }
 .tasto{display:none}
-@media (min-width:900px) and (pointer:fine){.mano .carta[data-tasto]::after{content:attr(data-tasto);position:absolute;top:6px;right:8px;font:700 12px/1 system-ui;color:#6b5a3a;border:1px solid #8a7547;border-radius:4px;padding:2px 5px;background:rgba(255,248,230,.6)}}
+@media (min-width:900px) and (pointer:fine){.mano .carta[data-tasto]::after{content:attr(data-tasto);position:absolute;top:6px;right:8px;font:700 12px/1 system-ui;color:#5b5b5c;border:1px solid #767677;border-radius:4px;padding:2px 5px;background:rgba(14,14,16,.8)}}
 .pick .st{display:none}
 @media (min-width:900px) and (pointer:fine){.pick .st{display:block;margin-top:2px}}
 
@@ -345,62 +332,62 @@ nav.tabs .dot{animation-iteration-count:3}
 /* ---------- carta del nemico (scontro 5e): foglio in basso, senza velo, il tabellone resta toccabile ---------- */
 .carta-nemico5e{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;width:min(440px,calc(100vw - 20px));translate:-50% 0;transform-origin:50% 100%;
  max-height:52vh;overflow:auto;padding:12px 12px 14px;border-radius:18px;color:var(--carta);font-size:15px;line-height:1.4;
- background:linear-gradient(180deg,#241b14,#15100c);box-shadow:0 0 0 1.5px var(--ottone),0 18px 40px -10px rgba(0,0,0,.85)}
+ background:linear-gradient(180deg,#1c1c1e,#111113);box-shadow:0 0 0 1.5px var(--ottone),0 18px 40px -10px rgba(0,0,0,.85)}
 .carta-nemico5e .cn-testa{display:grid;grid-template-columns:76px 1fr 48px;gap:12px;align-items:start}
-.carta-nemico5e .cn-ritratto{position:relative;width:76px;height:96px;border-radius:12px;overflow:hidden;background:#0d0a08;box-shadow:0 0 0 1.5px #4a3a2a}
+.carta-nemico5e .cn-ritratto{position:relative;width:76px;height:96px;border-radius:12px;overflow:hidden;background:#0a0a0c;box-shadow:0 0 0 1.5px #3c3c3d}
 .carta-nemico5e .cn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;z-index:1}
 .carta-nemico5e .cn-iniz{position:absolute;inset:0;display:grid;place-items:center;font:800 34px/1 "Grenze Gotisch",serif;color:var(--ottone2)}
 .carta-nemico5e h2{margin:2px 0 8px;font:800 21px/1.1 "Grenze Gotisch",serif;color:var(--carta)}
 .carta-nemico5e .cn-pf{display:flex;align-items:center;gap:8px;font-size:14px}
-.carta-nemico5e .cn-barra{flex:1;height:10px;border-radius:999px;background:#0d0a08;box-shadow:inset 0 0 0 1px #4a3a2a;overflow:hidden}
+.carta-nemico5e .cn-barra{flex:1;height:10px;border-radius:999px;background:#0a0a0c;box-shadow:inset 0 0 0 1px #3c3c3d;overflow:hidden}
 .carta-nemico5e .cn-barra i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7e0f15,var(--sangl))}
 .carta-nemico5e .cn-ca{margin-top:6px;font-size:14px;color:var(--carta2)}.carta-nemico5e .cn-ca b{color:var(--ottone2);font-size:16px}
-.carta-nemico5e .cn-x{width:48px;height:48px;border:0;border-radius:50%;font:700 28px/1 sans-serif;color:var(--carta);background:#1d140d;box-shadow:0 0 0 1.5px #4a3a2a;cursor:pointer}
+.carta-nemico5e .cn-x{width:48px;height:48px;border:0;border-radius:50%;font:700 28px/1 sans-serif;color:var(--carta);background:#151517;box-shadow:0 0 0 1.5px #3c3c3d;cursor:pointer}
 .carta-nemico5e .cn-x:active{transform:scale(.94)}
 .carta-nemico5e .cn-cond{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .carta-nemico5e .cn-cond span{font-size:14px;padding:3px 10px;border-radius:999px;color:var(--carta);background:#3a1418;box-shadow:0 0 0 1px #7e2a30}
 .carta-nemico5e .cn-azioni{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.carta-nemico5e .cn-azioni li{font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(232,224,203,.05)}.carta-nemico5e .cn-azioni b{color:var(--ottone2)}
+.carta-nemico5e .cn-azioni li{font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(239,234,226,.05)}.carta-nemico5e .cn-azioni b{color:var(--ottone2)}
 .carta-nemico5e .cn-difese{margin:8px 0 0;font-size:14px;color:var(--mut)}
 @media (min-width:900px){.carta-nemico5e{bottom:96px}}
 
-#salvato{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:20;font:700 11px/1 'Alegreya Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cfc6ad;background:#0009;border-radius:10px;padding:5px 9px;opacity:0;transition:opacity .3s;pointer-events:none}
+#salvato{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:20;font:700 11px/1 var(--f-ui,system-ui);letter-spacing:.08em;text-transform:uppercase;color:#cac6c0;background:#0009;border-radius:10px;padding:5px 9px;opacity:0;transition:opacity .3s;pointer-events:none}
 #salvato.on{opacity:.85}
 
 /* ===== Tiro dello scontro 5e: d20 che ruota (~900ms), poi numero grande, riga del tiro ed esito. Non blocca il tavolo ===== */
 #tiro5e{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));z-index:24;display:flex;justify-content:center;pointer-events:none}
-.tiro-carta{pointer-events:auto;cursor:pointer;min-width:210px;max-width:min(320px,86vw);padding:10px 18px 14px;border-radius:14px;text-align:center;color:#efe0bd;background:#0c0906;border:1px solid rgba(201,162,90,.45);box-shadow:0 12px 30px rgba(0,0,0,.6);animation:tiroEntra .18s ease-out both;transition:opacity .2s,transform .2s}
+.tiro-carta{pointer-events:auto;cursor:pointer;min-width:210px;max-width:min(320px,86vw);padding:10px 18px 14px;border-radius:14px;text-align:center;color:#e5e1db;background:#09090b;border:1px solid rgba(255,255,255,.45);box-shadow:0 12px 30px rgba(0,0,0,.6);animation:tiroEntra .18s ease-out both;transition:opacity .2s,transform .2s}
 .tiro-carta.via{opacity:0;transform:translateY(-8px)}
 @keyframes tiroEntra{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
-.tiro-chi{font:italic 400 15px "IM Fell English",serif;color:#c9bca0;margin-bottom:2px}
+.tiro-chi{font:italic 500 15px var(--f-lore,Georgia);color:#c1bdb7;margin-bottom:2px}
 .tiro-dadi{display:flex;align-items:center;justify-content:center;gap:10px}
 .tiro-d{position:relative;width:120px;height:120px}
 .tiro-d canvas.d3{width:100%;height:100%;display:block;transition:opacity .2s;filter:drop-shadow(0 10px 8px rgba(0,0,0,.6))}
-.tiro-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 76px/1 "Grenze Gotisch",serif;color:#fff4dc;text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.95);opacity:0;transform:scale(.6)}
+.tiro-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 76px/1 "Grenze Gotisch",serif;color:#f9f5ef;text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.95);opacity:0;transform:scale(.6)}
 .tiro-dadi:has(.spento) .tiro-d{width:104px;height:104px}
 .tiro-dadi:has(.spento) .tiro-n{font-size:64px}
 .tiro-d{transition:opacity .25s}
 .fermo .tiro-d.spento{opacity:.4}
 .tiro-d.senza{width:auto;height:auto;min-height:84px}
 .tiro-d.senza .tiro-n{position:static;height:84px}
-.tiro-sotto{font:400 14px "IM Fell English",serif;color:#c9bca0;margin-top:-6px}
-.tiro-riga{font:600 17px/1.2 "IM Fell English",serif;margin-top:4px;opacity:0}
+.tiro-sotto{font:400 14px var(--f-lore,Georgia);color:#c1bdb7;margin-top:-6px}
+.tiro-riga{font:600 17px/1.2 var(--f-lore,Georgia);margin-top:4px;opacity:0}
 .tiro-es{font:400 30px/1.05 "Grenze Gotisch",serif;margin-top:4px;opacity:0;transform:scale(.8)}
-.tiro-es.ok{color:var(--carta)}.tiro-es.ko{color:#a89c86}.tiro-es.crit{color:var(--ottone2)}.tiro-es.fumble{color:var(--sangl)}
-.tiro-danno{font:400 15px "IM Fell English",serif;color:#e6c9a0;margin-top:2px;opacity:0}
+.tiro-es.ok{color:var(--carta)}.tiro-es.ko{color:#a19d97}.tiro-es.crit{color:var(--ottone2)}.tiro-es.fumble{color:var(--sangl)}
+.tiro-danno{font:400 15px var(--f-lore,Georgia);color:#d0ccc6;margin-top:2px;opacity:0}
 .fermo .tiro-n,.fermo .tiro-es{opacity:1;transform:none;transition:opacity .18s,transform .24s cubic-bezier(.2,.9,.3,1.3)}
 .fermo .tiro-riga,.fermo .tiro-danno{opacity:1;transition:opacity .2s .08s}
 .fermo .tiro-d:not(.spento) canvas.d3{opacity:.4}
 .tiro-carta.rid,.tiro-carta.rid .tiro-n,.tiro-carta.rid .tiro-es{animation:none;transform:none}
 
 /* ===== Fascia del gruppo nello scontro 5e: sopra le schede in basso, un riquadro per personaggio (js/fascia-gruppo5e.js) ===== */
-#fascia5e{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;padding:6px 8px;background:linear-gradient(180deg,rgba(13,9,7,.86),#0d0907);border-top:1px solid rgba(201,162,90,.28)}
+#fascia5e{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;padding:6px 8px;background:linear-gradient(180deg,rgba(10,10,12,.86),#0a0a0c);border-top:1px solid rgba(255,255,255,.28)}
 body.fascia5e .wrap{padding-bottom:96px}
-.fg-pg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:48px;padding:5px 7px;border-radius:10px;background:#1a130e;box-shadow:inset 0 0 0 1px rgba(201,162,90,.22);color:var(--carta);transition:box-shadow .2s,background-color .2s}
+.fg-pg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:48px;padding:5px 7px;border-radius:10px;background:#141416;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:var(--carta);transition:box-shadow .2s,background-color .2s}
 .fg-pg:focus-visible{outline:2px solid var(--ottone2);outline-offset:1px}
 .fg-pg.turno{box-shadow:inset 0 0 0 2px var(--ottone2)}
 .fg-pg.colpito{background:#3a1418}
-.fg-rt{position:relative;flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#2a2019;display:grid;place-items:center}
+.fg-rt{position:relative;flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#222224;display:grid;place-items:center}
 .fg-rt>*:not(.fg-x){width:100%;height:100%;object-fit:cover}
 .fg-iniz{font:800 18px/34px "Grenze Gotisch",serif;text-align:center;color:var(--ottone2)}
 .fg-x{display:none;position:absolute;inset:0}
@@ -410,8 +397,8 @@ body.fascia5e .wrap{padding-bottom:96px}
 .fg-pg.terra .fg-x{display:block}
 .fg-pg.terra .fg-nome{color:var(--mut)}
 .fg-dati{flex:1;min-width:0;display:grid;gap:3px}
-.fg-nome{font:600 13px/1.1 "Alegreya Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fg-barra{position:relative;height:7px;border-radius:4px;background:#0b0806;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+.fg-nome{font:600 13px/1.1 var(--f-ui,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fg-barra{position:relative;height:7px;border-radius:4px;background:#08080a;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
 .fg-barra i{position:absolute;inset:0;transform-origin:0 50%}
 .fg-perso{background:#8a2a2a}
 .fg-perso.flash{background:#ff5a4a}
@@ -419,32 +406,32 @@ body.fascia5e .wrap{padding-bottom:96px}
 .fg-pg.basso .fg-pf{background:var(--sangl)}
 .fg-pg.pulsa .fg-pf{animation:fgPulsa .45s ease-in-out 3}
 @keyframes fgPulsa{50%{opacity:.35}}
-.fg-riga{display:flex;justify-content:space-between;gap:4px;font:400 12px/1 "Alegreya Sans",sans-serif;color:#cfc6ad;white-space:nowrap}
+.fg-riga{display:flex;justify-content:space-between;gap:4px;font:400 12px/1 var(--f-ui,system-ui);color:#cac6c0;white-space:nowrap}
 .fg-num{display:inline-block;font-weight:700;color:var(--carta)}
 .fg-pg.basso .fg-num{color:#ff8a7a}
-@media (min-width:900px) and (pointer:fine){#fascia5e{left:50%;right:auto;width:min(620px,92vw);transform:translateX(-50%);bottom:84px;border-radius:12px;border:1px solid rgba(201,162,90,.28)}}
+@media (min-width:900px) and (pointer:fine){#fascia5e{left:50%;right:auto;width:min(620px,92vw);transform:translateX(-50%);bottom:84px;border-radius:12px;border:1px solid rgba(255,255,255,.28)}}
 body.fascia5e .carta-nemico5e{bottom:calc(136px + env(safe-area-inset-bottom))}
 
 /* ===== Glossario (js/glossario5e.js): «?» piccolo con bersaglio di 48px, parola toccabile, fumetto in stile carta ===== */
-.gl-q{all:unset;position:relative;display:inline-grid;place-items:center;width:18px;height:18px;margin-left:5px;border-radius:50%;font:700 12px/1 "Alegreya Sans",sans-serif;color:#1a130e;background:var(--ottone2);vertical-align:2px;cursor:help;pointer-events:auto}
+.gl-q{all:unset;position:relative;display:inline-grid;place-items:center;width:18px;height:18px;margin-left:5px;border-radius:50%;font:700 12px/1 var(--f-ui,system-ui);color:#141416;background:var(--ottone2);vertical-align:2px;cursor:help;pointer-events:auto}
 .gl-q::before{content:"";position:absolute;inset:-15px}
 .gl-q:focus-visible,.gl-t:focus-visible{outline:2px solid var(--ottone2);outline-offset:2px}
 .gl-t{all:unset;cursor:help;border-bottom:1px dotted currentColor;pointer-events:auto}
-.gl-fumetto{position:fixed;z-index:40;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:10px 12px;border-radius:10px;background:var(--carta);color:#14100c;box-shadow:0 0 0 1px #b08d57,0 10px 24px rgba(0,0,0,.55);font:400 14px/1.35 "Alegreya Sans",sans-serif;display:grid;gap:3px;transform-origin:50% 0}
-.gl-fumetto b{font:700 15px/1.2 "Alegreya Sans",sans-serif}
+.gl-fumetto{position:fixed;z-index:40;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:10px 12px;border-radius:10px;background:var(--carta);color:#111113;box-shadow:0 0 0 1px #919192,0 10px 24px rgba(0,0,0,.55);font:400 14px/1.35 var(--f-ui,system-ui);display:grid;gap:3px;transform-origin:50% 0}
+.gl-fumetto b{font:700 15px/1.2 var(--f-ui,system-ui)}
 .gl-fumetto i{font-size:13px;color:var(--mut)}
 .tiro-riga{font-size:15px;line-height:1.3}
 
 /* ---- Tabellone leggibile (21-): sfondo attenuato, a tutta larghezza su telefono, barra con legenda e vista ---- */
-.board3d-wrap{background:linear-gradient(rgba(11,8,6,.86),rgba(11,8,6,.86)),url(../art/scontro_banner.webp) center/cover no-repeat,#0b0806}
+.board3d-wrap{background:linear-gradient(rgba(7,7,8,.86),rgba(7,7,8,.86)),url(../art/scontro_banner.webp) center/cover no-repeat,#08080a}
 .b3d-barra{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:8px 2px 4px}
-.b3d-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font:600 13px/1.2 "Alegreya Sans",system-ui,sans-serif;color:#cdbf9f}
+.b3d-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font:600 13px/1.2 var(--f-ui,system-ui),sans-serif;color:#c4c0ba}
 .b3d-leg span{display:inline-flex;align-items:center;gap:6px}
 .b3d-leg i{width:14px;height:14px;border-radius:3px;display:inline-block;flex:none}
-.b3d-leg .lg-mov{background:rgba(63,181,154,.45);box-shadow:inset 0 0 0 2px #9ff5da}
+.b3d-leg .lg-mov{background:rgba(49,168,154,.45);box-shadow:inset 0 0 0 2px #9ff5da}
 .b3d-leg .lg-att{background:rgba(163,20,28,.6);box-shadow:inset 0 0 0 2px #ff5a5f}
 .b3d-leg .lg-buio{background:repeating-linear-gradient(135deg,#34323a 0 3px,#6e6a66 3px 4px)}
-.b3d-leg .lg-turno{border-radius:50%;box-shadow:inset 0 0 0 3px #ffd98a}
+.b3d-leg .lg-turno{border-radius:50%;box-shadow:inset 0 0 0 3px #dfdbd5}
 .b3d-barra .board3d-toggle{margin-left:auto}
 .hero.basso{min-height:0}
 .hero.basso>.hero-art{height:120px}
@@ -455,4 +442,4 @@ body.fascia5e .carta-nemico5e{bottom:calc(136px + env(safe-area-inset-bottom))}
  .hero.basso{margin-bottom:10px}
 }
 /* bordo scuro attorno al tabellone: l'occhio va al centro illuminato (22-) */
-.board3d-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 50% 50%,transparent 58%,rgba(5,3,2,.55) 100%)}
+.board3d-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 50% 50%,transparent 58%,rgba(0,0,0,.55) 100%)}
