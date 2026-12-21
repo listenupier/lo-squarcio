@@ -282,7 +282,7 @@ const contenitore=()=>{let h=document.getElementById('tiro5e');if(!h){h=document
 const fermaTimer=()=>{tiroT.forEach(clearTimeout);tiroT=[]};
 const fermaScossa=()=>{if(stopScossa){try{stopScossa()}catch(x){}stopScossa=null}};
 const togliCarta=()=>{fermaTimer();fermaScossa();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
-const chiudiTiro=()=>{togliCarta();coda=[];batchTot=0;batchIdx=0};
+const chiudiTiro=()=>{togliCarta();clearTimeout(attesaCarta);attesaCarta=null;coda=[];batchTot=0;batchIdx=0};
 const saltaTiro=()=>{togliCarta();if(!coda.length){batchTot=0;batchIdx=0}prossimoTiro()};
 const GL=()=>root.SQ_GLOSSARIO5E;
 const glQ=k=>{const G=GL();return G?G.q(k):''};
@@ -310,7 +310,12 @@ const avvia2D=(c,m,orig,o,T,rot)=>{
  tiroT.push(setTimeout(()=>c.classList.add('via'),T.totale-T.uscita));
  tiroT.push(setTimeout(saltaTiro,T.totale));
 };
+/* carta dell'incontro o titolo di scena aperti (#ov): i dadi aspettano, altrimenti il primo attacco nemico copre la carta */
+let attesaCarta=null;
+const cartaAperta=()=>{const o=document.getElementById&&document.getElementById('ov');return Boolean(o&&o.classList&&o.classList.contains&&o.classList.contains('on'))};
 const prossimoTiro=()=>{
+ if(attesaCarta)return;
+ if(coda.length&&cartaAperta()){attesaCarta=setTimeout(()=>{attesaCarta=null;if(!attivo)prossimoTiro()},150);return}
  const voce=coda.shift();if(!voce){batchTot=0;batchIdx=0;return}
  batchIdx++;
  const cnt=batchTot>1?`${batchIdx} / ${batchTot}`:'';

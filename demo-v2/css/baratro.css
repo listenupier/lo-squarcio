@@ -815,3 +815,25 @@ body:has(#tiro5e .tiro-carta.solo3d:not(.fermo)) :is(.arena-msg,.arena-ai.lezion
 /* cartello di capitolo con la sua illustrazione */
 #ov .ov-cap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;-webkit-mask:linear-gradient(180deg,transparent,#000 30%,#000 60%,transparent);mask:linear-gradient(180deg,transparent,#000 30%,#000 60%,transparent)}
 #ov .ov-cap~.box{position:relative;z-index:1;text-shadow:0 2px 16px #000,0 0 4px #000}
+/* poteri e magie nello scontro: nome, effetto in breve, cariche rimaste */
+.arena-poteri{display:flex;gap:6px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:none;scroll-snap-type:x proximity}
+.arena-poteri::-webkit-scrollbar{display:none}
+.arena-poteri .mossa{flex:0 0 auto;min-width:112px;max-width:158px;scroll-snap-align:start}
+.bt.mossa{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:46px!important;padding:6px 26px 6px 10px!important;text-align:left;letter-spacing:0!important;text-transform:none!important;border-left:3px solid var(--mut)!important}
+.bt.mossa.pot{border-left-color:var(--ottone2)!important}.bt.mossa.inc{border-left-color:#8e76cc!important}
+.bt.mossa b{font:600 13px/1.15 'Cinzel',serif;color:var(--ink-1)}
+.bt.mossa span{font-size:11px;line-height:1.2;color:var(--ink-2);font-weight:500}
+.bt.mossa small{font-size:12px;line-height:1.35;color:var(--ink-2);font-weight:400;margin-top:3px;white-space:normal}.bt.mossa small em{font-style:normal;color:var(--ottone2)}
+.bt.mossa .mossa-n{position:absolute;top:6px;right:7px;min-width:17px;height:17px;border-radius:9px;background:#0009;border:1px solid currentColor;font:600 11px/15px sans-serif;text-align:center;color:var(--ink-1)}
+.bt.mossa[aria-pressed=true]{background:linear-gradient(180deg,#5b1219,#3a0b10)!important;border-color:var(--crimson-l)!important}
+.bt.mossa:disabled{opacity:.45!important}
+.arena-grid.lunga{grid-template-columns:1fr}
+@media (min-width:900px){.arena-poteri{display:none}}
+/* scheda: poteri e magie */
+.poteri{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.potere{padding:10px 12px!important}.potere b{display:block}.potere>span{color:var(--ottone2)}.potere p{margin:4px 0 0;color:var(--ink-2)}
+.magie-lista{display:grid;gap:7px}
+.bt.magia{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;text-transform:none!important;letter-spacing:0!important;padding:10px 12px!important;border-left:3px solid #8e76cc!important}
+.bt.magia b{font-size:14px}.bt.magia .xs{white-space:normal;font-weight:400;color:var(--ink-2)}
+.cresci{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.scelte-lista .prob{color:var(--ottone2)}

@@ -9,6 +9,7 @@
   const CR = isNode ? require('./creatura5e.js') : root.SQ_CREATURA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
   const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
+  const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
 
   const lista = (s) => Object.values(s.creature);
   const ok = (eventi = []) => ({ ok: true, eventi });
@@ -83,6 +84,7 @@
   function colpisci(s, att, bers, attacco, eventi, rng, tipoEv) {
     let r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
     if (r.errore) return r;
+    PV.dopoAttacco(att, r);
     if (reazioneScudo(s, bers, r, eventi)) r = { ...r, colpito: false, danni: 0, ca: r.ca + 5 };
     // l'Aiuto vale per un solo attacco di un alleato
     const aiuti = CO.trova(bers, 'aiuto').filter((x) => x.fonte !== att.id && x.dati && x.dati.lato === att.lato);
@@ -105,7 +107,7 @@
     }
     const d = DN.applicaDanno(bers, r.danni, r.tipoDanno, { crit: r.crit });
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
-      testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}.` });
+      testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
     dopoDanno(s, bers, d, eventi, rng);
     return r;
   }
@@ -417,6 +419,7 @@
     c.schivata = false;
     c.preparato = null;
     CO.scadenze(lista(s), 'inizio', c.id);
+    PV.nuovoTurno(lista(s));
     s.turno = nuovoTurno(c);
     // Velocità: movimento doppio e un attacco in più con l'azione
     if (CO.ha(c, 'velocizzato')) s.turno = { ...s.turno, movimento: s.turno.movimento * 2, attaccoVeloce: true };
@@ -602,6 +605,8 @@
         return attacca(s, c, mossa, eventi, rng);
       case 'incantesimo':
         return MG.lancia(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
+      case 'potere':
+        return PV.usa(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'afferra':
       case 'spingi':
         return manovra(s, c, mossa, eventi, rng);
