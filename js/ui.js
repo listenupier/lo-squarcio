@@ -450,18 +450,22 @@ const intento=n=>{if(n.hp<=0)return '';if(n.stordito)return `<div class="intento
  return `<div class="intento ${a==='area'?'area':''}" title="Intenzione">${ico('m_attacca','')}<span>${esc(t)}</span>${n.eco?`<b class="ie">+${n.eco} Eco</b>`:''}</div>`};
 /* ---------- tabellone: stanze come carte coperte, pedina che si sposta ---------- */
 function tabellone(){
- const s=S(),m=s.mappa,W=320,H=440,rg=new Set(SQ.raggiungibili(s)),p=mio(),c=s.c,puo=p&&p.stato==='ok';
+ const s=S(),m=s.mappa,W=320,H=440,rg=new Set(SQ.raggiungibili(s)),p=mio(),c=s.c,puo=p&&p.stato==='ok',MS=window.SQ_MAPPA_STRATO;
  const P=n=>[30+n.x*(W-60),36+n.y*(H-72)];
- let k=`<svg class="mappa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tabellone dello strato"><defs><pattern id="dors" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="#08080a"/><image href="${IMG?.url?IMG.url('dorso_carta'):''}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern><radialGradient id="alone"><stop offset="0" stop-color="#bfbbb5" stop-opacity=".55"/><stop offset="1" stop-color="#bfbbb5" stop-opacity="0"/></radialGradient><filter id="omb"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".7"/></filter></defs>`;
- m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]),att=n.id===m.pos&&rg.has(l);k+=`<path d="M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}" stroke="${att?'#bfbbb5':'#5c5c5d'}" stroke-width="${att?3:1.6}" stroke-dasharray="${att?'6 5':'2 6'}" stroke-linecap="round" fill="none"/>`}));
- m.nodi.forEach(n=>{const [x,y]=P(n),r=rg.has(n.id),cur=n.id===m.pos,vis=n.visto||n.tipo==='fondo',voti=chiVota(n.id),mia=p&&c.voti[p.id]===n.id;
-  const w=n.tipo==='fondo'?40:30,h=n.tipo==='fondo'?52:40,rot=((n.id*37)%9-4)*.8;
-  k+=`<g class="stanza ${r?'r':''}" data-n="${esc(String(n.id))}" data-vis="${vis?1:0}" transform="translate(${x} ${y}) rotate(${rot})" ${r&&puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:n.id}))}' tabindex="0" role="button" aria-label="Vota questa stanza${voti.length?', '+voti.length+' voti':''}"`:''}>
-  ${r?`<circle class="alone" r="${w}" fill="url(#alone)"/>`:''}<g class="fr" filter="url(#omb)"><rect class="bordo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="${vis?(n.fatto&&!cur?'#8d8d8e':'#d0ccc6'):'url(#dors)'}" stroke="${mia?'#d8343d':r?'#919192':'#1f1f21'}" stroke-width="${mia||r?2.5:1}"/>
-  ${vis?icoIn('s_'+n.tipo,-w/2+4,-h/2+6,w-8,n.tipo==='fondo'?'#a3141c':'#111113'):`<circle r="4" fill="#919192"/>`}</g>
-  ${voti.map((v,i)=>`<circle cx="${-w/2+6+i*11}" cy="${h/2+8}" r="6" fill="${colore(v.id)}" stroke="#1f1f21" stroke-width="1.5"/>`).join('')}</g>`});
+ /* cartografia incisa su ardesia: tracce osso/cenere, nodi netti, posizione con anello osso e battito cremisi */
+ let k=`<svg class="mappa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tabellone dello strato"><defs><pattern id="incisa" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V8" stroke="#efeae2" stroke-opacity=".035" stroke-width="1"/></pattern><radialGradient id="alone"><stop offset="0" stop-color="#efeae2" stop-opacity=".22"/><stop offset="1" stop-color="#efeae2" stop-opacity="0"/></radialGradient><filter id="omb"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".85"/></filter></defs><rect width="${W}" height="${H}" fill="url(#incisa)"/>`;
+ m.nodi.forEach(n=>n.link.forEach(l=>{const a=P(n),b=P(m.nodi[l]),att=n.id===m.pos&&rg.has(l),d=`M${a[0]} ${a[1]} C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}`;
+  k+=`<path d="${d}" stroke="#000" stroke-opacity=".7" stroke-width="${att?5:3.4}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${att?'#efeae2':'#4a4a50'}" stroke-width="${att?2.2:1.3}" stroke-dasharray="${att?'6 5':'2 5'}" stroke-linecap="round" fill="none"/>`}));
+ m.nodi.forEach(n=>{const [x,y]=P(n),r=rg.has(n.id),voti=chiVota(n.id),mia=p&&c.voti[p.id]===n.id;
+  const st=MS?MS.statoNodo(n,{pos:m.pos,raggiungibili:rg}):(n.id===m.pos?'attuale':r?'raggiungibile':'visto'),S2=(MS?.STILE||{})[st]||{fondo:'#202024',bordo:'#6a6a70',icona:'#b0aba5',tratto:1};
+  const vis=st!=='ignoto',w=n.tipo==='fondo'?38:30,h=n.tipo==='fondo'?46:38,lbl=MS?MS.etichetta(st,voti.length):'';
+  k+=`<g class="stanza ${r?'r':''} n-${st}" data-n="${esc(String(n.id))}" data-vis="${vis?1:0}" transform="translate(${x} ${y})" ${r&&puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:n.id}))}' tabindex="0" role="button"`:''} aria-label="${esc(lbl)}">
+  <circle class="tocco" r="${MS?.BERSAGLIO_TOCCO||22}" fill="transparent"/>
+  ${r?`<circle class="alone" r="${w}" fill="url(#alone)"/>`:''}${st==='attuale'?`<rect class="battito" x="${-w/2-6}" y="${-h/2-6}" width="${w+12}" height="${h+12}" rx="5" fill="none" stroke="#ea7d84" stroke-width="1.5"/>`:''}<g class="fr" filter="url(#omb)"><rect class="bordo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="3" fill="${S2.fondo}" stroke="${mia?'#ea7d84':S2.bordo}" stroke-width="${mia?2.5:S2.tratto}"/>
+  ${vis?icoIn('s_'+n.tipo,-w/2+4,-h/2+(h-w)/2+4,w-8,S2.icona):`<text y="4" text-anchor="middle" font-size="12" font-family="Cinzel,serif" fill="${S2.icona}">?</text>`}</g>
+  ${voti.map((v,i)=>`<circle cx="${-w/2+6+i*11}" cy="${h/2+8}" r="5" fill="${colore(v.id)}" stroke="#000" stroke-width="1.5"/>`).join('')}</g>`});
  const pp=P(m.nodi[m.pos]),da=APP.meeple&&APP.meeple.g===S().giorno?APP.meeple:{x:pp[0],y:pp[1]};
- k+=`<g id="meeple" transform="translate(${da.x+16} ${da.y-20})" data-x="${pp[0]+16}" data-y="${pp[1]-20}" filter="url(#omb)"><path d="M0 -14 a6 6 0 1 1 .1 0 Z M-9 10 L-6 -2 Q0 -8 6 -2 L9 10 Z" fill="#a3141c" stroke="#2a0508" stroke-width="1.5"/><circle cy="-14" r="6" fill="#a3141c" stroke="#2a0508" stroke-width="1.5"/></g>`;
+ k+=`<g id="meeple" transform="translate(${da.x+18} ${da.y-22})" data-x="${pp[0]+18}" data-y="${pp[1]-22}" filter="url(#omb)"><path d="M0 -11 L6 0 L0 11 L-6 0 Z" fill="#8f1920" stroke="#efeae2" stroke-width="1.4"/></g>`;
  APP.meeple={x:pp[0],y:pp[1],g:S().giorno};
  return `<div class="board" style="--sf:url(${IMG?.url?IMG.url('sfondo_'+String((s.strato??0)+1).padStart(2,'0')):''})">${k}</svg></div>`;
 }
@@ -478,7 +482,7 @@ function vGioco(){
   if(st.tipo==='riposo'&&!st.risolta){const p=mio(),puo=p&&p.stato==='ok';return h+`<div class="vassoio"><div class="mano-t"><span>Riposo: trascinate una carta sul tappeto</span></div><div class="mano">${[['Dormite','+40% vita a tutti','s_riposo'],['Meditate','−2 Eco a tutti','m_resisti']].map(([t,d,ic],i)=>cartaMano({k:'r'+i,a:puo?{type:'voto',pid:p.id,v:i}:null,ic:ico(ic),nm:t,ds:d,extra:`<div class="gettoni">${chiVota(i).map(get).join('')}</div>`,cls:p&&c.voti[p.id]===i?'mia':''})).join('')}</div></div>`+aigmBox()+entraBox()}
   if(st.tipo==='mercante'){const p=mio();h+=`<div class="sec">Un mercante senza lingua</div><div class="banco">${(st.merce||[]).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,true,p);return `<div class="carta rar-b r${o.rar||0}">${ico("o_"+id)}${rarita(o)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${p?bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr):''}</div></div>`}).join('')}</div>`}
  }
- h+=`<div class="mat"><div class="tit">Toccate una carta bordata d'ottone per votare la strada</div>${tabellone()}</div>`;
+ h+=`<div class="mat"><div class="tit">Toccate una stanza bordata d'osso per votare la strada</div>${tabellone()}</div>`;
  return h+aigmBox()+entraBox();
 }
 
