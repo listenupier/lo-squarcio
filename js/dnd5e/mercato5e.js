@@ -1,0 +1,85 @@
+/* Baratro D&D 5e — mercato di Aldrenn e del campo per i PG 5e: armi, armature e scudo in lumite.
+   Solo ciò che la classe sa usare; prezzi nostri (in lumite), non quelli dei manuali. */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const D5 = () => (isNode ? require('./data5e.js') : root.SQ_DND5E);
+
+  const MAX_ARMI = 4;
+  const PREZZO_ARMA = { semplici: 15, da_guerra: 35 };
+  const PREZZO_ARMATURA = {
+    armatura_cuoio: 20, cuoio_borchiato: 45, giaco_maglia: 50, corazza_scaglie: 70, corazza_piastre: 80,
+    mezza_piastra: 150, cotta_maglia: 90, corazza_strisce: 200, armatura_piastre: 320, scudo: 25
+  };
+  const PESO_TIPO = { nessuna: 0, leggera: 1, media: 2, pesante: 3 };
+  /* al mercante del campo tutto costa di più: la merce è scesa con lui */
+  const RICARICO_CAMPO = 1.5;
+
+  const prezzo = (base, campo) => Math.round(base * (campo ? RICARICO_CAMPO : 1));
+
+  function classeDi(p) { return (D5().CLASSI || {})[p && p.classe] || null; }
+
+  function saUsareArma(p, arma) {
+    const c = classeDi(p);
+    return Boolean(c && arma && (c.armi.includes(arma.cat) || c.armi.includes(arma.id)));
+  }
+
+  function saUsareArmatura(p, arm) {
+    const c = classeDi(p);
+    if (!c || !arm) return false;
+    if (arm.tipo === 'scudo') return Boolean(c.scudo);
+    return (PESO_TIPO[arm.tipo] || 0) <= (PESO_TIPO[c.armaturaMax] || 0);
+  }
+
+  function descArmatura(a) {
+    if (a.tipo === 'scudo') return '+2 alla Classe Armatura';
+    const des = a.maxDes === 0 ? '' : a.maxDes ? ' + Destrezza (max 2)' : ' + Destrezza';
+    return `Classe Armatura ${a.caBase}${des}`;
+  }
+
+  /* voci in vendita per questo PG: {k, tipo, id, nome, desc, prezzo, motivo}; motivo spiega perché non si può comprare */
+  function catalogo(p, opz = {}) {
+    const D = D5(), campo = Boolean(opz.campo), voci = [], armi = p.armi || [];
+    for (const a of Object.values(D.ARMI)) {
+      if (!saUsareArma(p, a)) continue;
+      const giaTua = armi.includes(a.id);
+      voci.push({
+        k: 'arma:' + a.id, tipo: 'arma', id: a.id, nome: a.nome,
+        desc: `${a.danno[0]}d${a.danno[1]} ${a.dannoTipo}${a.tipo === 'distanza' ? ' · a distanza' : ''}`,
+        prezzo: prezzo(PREZZO_ARMA[a.cat] || 30, campo),
+        motivo: giaTua ? "Ce l'hai già" : armi.length >= MAX_ARMI ? `Porti già ${MAX_ARMI} armi` : ''
+      });
+    }
+    for (const a of Object.values(D.ARMATURE)) {
+      if (!saUsareArmatura(p, a)) continue;
+      const scudo = a.tipo === 'scudo', indossata = scudo ? Boolean(p.scudo) : p.armatura === a.id;
+      voci.push({
+        k: (scudo ? 'scudo:' : 'armatura:') + a.id, tipo: scudo ? 'scudo' : 'armatura', id: a.id, nome: a.nome,
+        desc: descArmatura(a), prezzo: prezzo(PREZZO_ARMATURA[a.id] || 60, campo),
+        motivo: indossata ? 'La indossi già' : ''
+      });
+    }
+    return voci;
+  }
+
+  /* compra una voce: aggiorna p (lumite, armi, armatura, scudo). Torna null se riuscito, altrimenti il motivo. */
+  function compra(p, k, opz = {}) {
+    const v = catalogo(p, opz).find((x) => x.k === k);
+    if (!v) return 'Non in vendita per la tua classe';
+    if (v.motivo) return v.motivo;
+    if ((p.lumite || 0) < v.prezzo) return 'Lumite insufficiente';
+    p.lumite -= v.prezzo;
+    if (v.tipo === 'arma') p.armi = [...(p.armi || []), v.id];
+    else if (v.tipo === 'scudo') p.scudo = true;
+    else {
+      p.armatura = v.id;
+      if (p.potenz) p.potenz = { ...p.potenz, armatura: 0 }; // il potenziamento della fucina era sull'armatura vecchia
+    }
+    return null;
+  }
+
+  const SQ_MERCATO5E = { catalogo, compra, saUsareArma, saUsareArmatura, MAX_ARMI, RICARICO_CAMPO };
+  if (isNode) module.exports = SQ_MERCATO5E;
+  else root.SQ_MERCATO5E = SQ_MERCATO5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
