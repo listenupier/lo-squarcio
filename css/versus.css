@@ -1,0 +1,98 @@
+/* Il Baratro — Versus «La Corsa al Fondo». Stessa tavolozza del gioco: ossidiana, osso, sangue, lumite. */
+@font-face{font-family:"Grenze Gotisch";font-weight:800;font-display:swap;src:url(../fonts/grenze-gotisch-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:700 900;font-display:swap;src:url(../fonts/cinzel-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(../fonts/zen-kaku-gothic-new-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--fondo:#0c0c0e;--fondo2:#151518;--pan:#1b1b1f;--bordo:#34343a;--osso:#e4e0da;--mut:#9a9a9c;
+ --sang:#8f1920;--sangl:#ea7d84;--lum:#31a89a;--san:#8e76cc;--oro:#cbb27a;--ok:#3aa873;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--fondo)}
+body{margin:0;color:var(--osso);font:16px/1.45 "Zen Kaku Gothic New",system-ui,sans-serif;min-height:100vh;
+ background:radial-gradient(120% 70% at 50% 0%,#1d1d22 0%,var(--fondo) 60%) fixed;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:1.05;margin:0 0 .3em}
+h1{font-size:40px}h2{font-size:26px}h3{font-size:19px}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:12.5px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+input,select{width:100%;min-height:48px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--bordo);background:#09090b}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 0}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #222;position:sticky;top:0;background:rgba(12,12,14,.94);backdrop-filter:blur(6px);z-index:5}
+.top .t{font-family:"Grenze Gotisch",serif;font-size:21px}
+.stato{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.stato i{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block}
+.stato.ok i{background:var(--ok)}.stato.ko i{background:var(--sangl)}
+.pan{background:linear-gradient(180deg,var(--pan),var(--fondo2));border:1px solid var(--bordo);border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 10px 24px -10px #000}
+.pan>.tit{font-family:"Cinzel",serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--oro);margin-bottom:8px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid #4a4a50;background:#232328;font-weight:700;transition:transform .12s var(--ease),background .2s}
+.bt:active{transform:scale(.97)}
+.bt[disabled]{opacity:.45;cursor:not-allowed}
+.bt.sang{background:linear-gradient(180deg,#a0222a,#6d1218);border-color:#c4434b;color:#fff}
+.bt.lum{background:linear-gradient(180deg,#23786f,#16514b);border-color:#3cb3a5;color:#fff}
+.bt.leg{background:transparent}
+.bt.full{width:100%}.bt.pic{min-height:38px;padding:6px 11px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.sp{justify-content:space-between}
+.mt{margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.codice{font:900 46px "Cinzel",Georgia,serif;letter-spacing:.22em;text-align:center;color:#fff}
+.qr svg{width:150px;height:150px;background:#fff;border-radius:8px;padding:4px}
+/* rivali */
+.rivali{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.riv{flex:0 0 auto;min-width:132px;scroll-snap-align:start;border:1.5px solid var(--bordo);border-radius:10px;padding:8px 10px;background:var(--fondo2);text-align:left}
+.riv.turno{border-color:var(--oro);box-shadow:0 0 0 1px var(--oro) inset}
+.riv.io{background:#1e1b22}
+.riv.perduto{filter:grayscale(.8);opacity:.75}
+.riv .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.barra{height:7px;border-radius:4px;background:#2a2a2e;overflow:hidden;margin:3px 0}
+.barra>b{display:block;height:100%;background:var(--oro);transition:width .5s var(--ease)}
+.barra.san>b{background:var(--san)}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid #444;margin:2px 3px 0 0;color:var(--mut)}
+.tag.stig{border-color:#6b4e9e;color:#c6b4ee}.tag.p{border-color:var(--sangl);color:var(--sangl)}
+/* discesa */
+.discesa{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:6px 0}
+.discesa>span{height:36px;border-radius:3px;background:#202024;font-size:9px;text-align:center;color:#666;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:2px;line-height:1.2;overflow:hidden}
+.discesa>span.f{background:#3a1216}
+.discesa>span.c{background:#2b2618}
+.discesa .pg{font-size:11px;font-weight:700;color:var(--oro);margin-top:3px;white-space:nowrap}
+/* carte */
+.mano{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.carta{flex:0 0 172px;scroll-snap-align:start;border-radius:12px;border:1.5px solid #4a4a50;background:linear-gradient(180deg,#24242a,#141417);padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.carta.soglie{border-color:#5b2a30}.carta.reliquiari{border-color:#5a5034}
+.carta.gioc{box-shadow:0 0 0 2px var(--lum),0 8px 18px -8px var(--lum)}
+.carta.sel{transform:translateY(-6px);box-shadow:0 0 0 2px var(--oro)}
+.carta .tp{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.carta .nm{font-family:"Grenze Gotisch",serif;font-size:19px;line-height:1.05}
+.carta .tx{font-size:13px;color:#cfcac3;flex:1}
+.carta .st{font-size:12.5px;color:var(--oro)}
+.carta .az{display:flex;flex-direction:column;gap:5px}
+.carta img,.creat img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#000}
+/* scontro */
+.scontro{border-color:#5b2a30;background:linear-gradient(180deg,#22151a,#121014)}
+.creature{display:flex;gap:8px;overflow-x:auto}
+.creat{flex:1 0 140px;max-width:220px;border:1px solid #5b2a30;border-radius:10px;padding:8px;background:#0e0b0d}
+.creat .nm{font-family:"Grenze Gotisch",serif;font-size:20px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0;text-align:center}
+.vs .f{font:900 34px "Cinzel",serif}
+.vs .f.ok{color:var(--ok)}.vs .f.ko{color:var(--sangl)}
+.timer{height:9px;border-radius:5px;background:#2a2a2e;overflow:hidden;margin:6px 0}
+.timer>b{display:block;height:100%;background:linear-gradient(90deg,var(--sangl),var(--oro));width:100%}
+.log{list-style:none;margin:0;padding:0;font-size:13.5px;max-height:260px;overflow:auto}
+.log li{padding:4px 0;border-bottom:1px solid #222;color:#cfcac3}
+.log li.ok{color:#9fd8b4}.log li.ko{color:#f0a3a8}.log li.stigma,.log li.perduto{color:#c6b4ee}.log li.vittoria,.log li.scendi{color:var(--oro)}.log li.turno{color:var(--mut);font-size:12px}
+/* sovrapposizione tiro */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.ov.on{display:flex;animation:entra .3s var(--ease)}
+.ov .box{max-width:420px;width:100%;text-align:center;background:var(--pan);border:1px solid var(--bordo);border-radius:14px;padding:18px}
+.dadi{display:flex;justify-content:center;gap:28px;margin:12px 0}
+.dado{width:64px;height:64px;border-radius:12px;background:var(--osso);color:#111;font:900 34px "Cinzel",serif;display:flex;align-items:center;justify-content:center;animation:rotola .7s var(--ease)}
+.dado.c{background:#5b2a30;color:#fff}
+@keyframes rotola{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes entra{from{opacity:0}to{opacity:1}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1215;border:1px solid var(--sangl);padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw;font-size:14px}
+.voc{display:grid;gap:6px}
+.voc label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px;border:1.5px solid var(--bordo);border-radius:10px;color:var(--osso);cursor:pointer}
+.voc input{width:auto;min-height:0;margin-top:4px}
+.voc label:has(input:checked){border-color:var(--oro);background:#1e1b16}
+details summary{cursor:pointer;color:var(--oro);font-weight:700;min-height:36px;display:flex;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

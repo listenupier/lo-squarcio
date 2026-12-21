@@ -212,7 +212,7 @@
       S.tiro.fughe.push({ id, dado, tot, cd, ok, certa });
       log(S, certa ? `${g.nome} svanisce nel fumo d'ambra.` : `${g.nome} fugge: ${tot} (dado ${dado}) contro CD ${cd}. ${ok ? 'Salvo.' : 'Preso!'}`, ok ? 'ok' : 'ko');
       perdiSan(S, g, 2, 'fuga');
-      if (!ok && !g.perduto) for (const c of sc.creature) { const f = carta(c.uid).ferita; log(S, `${carta(c.uid).nome}: ${g.nome} ${K.testoFerita(f)}.`, 'ko'); applicaEffetto(S, g, f, carta(c.uid).nome); }
+      if (!ok && !g.perduto) for (const c of sc.creature) { const f = carta(c.uid).ferita; log(S, `${carta(c.uid).nome} raggiunge ${g.nome}.`, 'ko'); applicaEffetto(S, g, f, carta(c.uid).nome); }
     }
     if (sc.traditore) { const t = gioc(S, sc.traditore); const n = sc.patto ? sc.patto.premio : 1; pescaIn(S, t, 'reliquiari', n); log(S, `${t.nome} incassa ${n} Reliquiari del patto tradito.`, 'ko'); }
   }
