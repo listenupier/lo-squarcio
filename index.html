@@ -26,13 +26,10 @@
 <script src="js/razze.js"></script>
 <script src="js/data.js"></script>
 <script src="js/rules.js"></script>
-<script src="js/content/storia1.js"></script>
-<script src="js/content/storia2.js"></script>
-<script src="js/content/storia3.js"></script>
-<script src="js/content/eventi.js"></script>
+<script>/* storie vecchie: con la campagna v2 non servono, non si scaricano */(function(){if(/(^|[?&])campagna=v2(&|$)/.test(location.search)||(window.SQ_ANTEPRIMA&&window.SQ_ANTEPRIMA.campagna==='v2'))return;["js/content/storia1.js","js/content/storia2.js","js/content/storia3.js","js/content/eventi.js"].forEach(function(f){document.write('<script src="'+f+'"><\/script>')})})();</script>
 <script src="js/content/png.js"></script>
 <script src="js/content/varie.js"></script>
-<script src="js/content/vault_storia.js"></script>
+<script>/* storie vecchie: con la campagna v2 non servono, non si scaricano */(function(){if(/(^|[?&])campagna=v2(&|$)/.test(location.search)||(window.SQ_ANTEPRIMA&&window.SQ_ANTEPRIMA.campagna==='v2'))return;["js/content/vault_storia.js"].forEach(function(f){document.write('<script src="'+f+'"><\/script>')})})();</script>
 <script src="js/content/vault_v2_storia.js"></script>
 <script src="js/content/finali_v2.js"></script>
 <script src="js/content/eventi_v2.js"></script>
