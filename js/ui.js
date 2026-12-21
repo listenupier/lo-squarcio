@@ -394,7 +394,7 @@ function aigmBox(){
   h+=`<div class="row" style="gap:6px;margin:6px 0"><select id="ai-vault" style="flex:1" ${host()?'':'disabled'}><option value="" ${!v||!v.cap?'selected':''}>— Nessun capitolo canonico —</option>${caps.map(c=>`<option value="${esc(c.id)}" ${v&&v.cap===c.id?'selected':''}>${esc(c.id)} · ${esc(c.titolo||'')}</option>`).join('')}</select><button class="bt" data-u="ai-vault">Applica</button></div>`;
   if(!host())h+=`<p class="xs" style="color:var(--mut);margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
  }
- if(host()&&!getGeminiKey())h+=`<details class="mt" style="margin:0 0 6px"><summary class="xs" style="color:var(--crimson-l)">Nessuna chiave Gemini: risponde il Regista offline. Tocca per collegare Gemini.</summary>${chiaveBox()}</details>`;
+ if(host()&&!getGeminiKey())h+=`<details class="mt" style="margin:0 0 6px"><summary class="xs" style="color:var(--crimson-l)">Volete fare altro? Scrivetelo qui. Senza Gemini le risposte sono semplici: tocca per attivarlo.</summary>${chiaveBox()}</details>`;
  else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:var(--crimson-l);margin:0 0 6px">${esc(window.SQ_AIPROV?.ultimoErrore||'Gemini non ha risposto o la risposta non era valida')}. Ho usato il Regista offline.</p>`;
  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
  if(tab==='azione'){
@@ -524,8 +524,8 @@ function vScena(){
  const inScena=aiPersoneInScena();
  if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
-  h+=`<div class="giro mt"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}${e.prova.abilita&&D5?.ABILITA?.[e.prova.abilita]?` (${esc(D5.ABILITA[e.prova.abilita].nome)})`:''}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
-  return h+aigmBox()+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+`</div></div>`;
+  h+=`<div class="giro mt" id="esito"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}${e.prova.abilita&&D5?.ABILITA?.[e.prova.abilita]?` (${esc(D5.ABILITA[e.prova.abilita].nome)})`:''}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
+  return h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`;
  }
  h+='</div></div><div class="scena-col-scelte">';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
@@ -878,9 +878,24 @@ function render(){
  /* finito lo scontro, i dadi ancora in coda non devono rotolare sopra la storia */
  if(!vista5()&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
  window.SQ_FASCIA5E?.aggiorna(APP.tab==='gioco'?vista5():null,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
- prologo();mostraFlash();suoniNuovi();feritePg();avvisa(dafare);
+ prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
+}
+/* Sul telefono l'esito della prova nasce sotto la storia e la scena nuova restava a metà pagina: a ogni passo si va dove c'è da leggere.
+   Prima si lascia finire il dado, così l'esito non si legge in anticipo. */
+let passoVisto='',vistaT;
+function portaInVista(){
+ const s=S(),c=s?.c;if(!c||APP.mode==='home'||APP.tab!=='gioco')return;
+ const k=[c.cap,c.fase,c.scena,c.esito?1:0,s.combat5e?1:0].join('|');if(k===passoVisto)return;
+ const primo=!passoVisto;passoVisto=k;clearTimeout(vistaT);if(primo)return;
+ const vai=()=>{
+  if($('#ov')?.classList.contains('on')&&c.esito&&S()?.flash?.k==='dado'){vistaT=setTimeout(vai,150);return}
+  const e=$('#esito'),alto=document.querySelector('header')?.getBoundingClientRect().height||0;
+  const y=e&&!s.combat5e?scrollY+e.getBoundingClientRect().top-alto-12:0;
+  scrollTo({top:Math.max(0,y),behavior:e&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
+ };
+ vai();
 }
 let ovT,ovStopScossa=null,ovLancia=null,ovStato='';
 const dadoInCorso=on=>document.body.classList.toggle('dado-in-corso',Boolean(on));

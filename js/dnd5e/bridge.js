@@ -47,6 +47,9 @@
     const { stat, cd, abilita } = provaLegacy || {};
     const txt = String(contestoTesto || '');
 
+    // l'abilità scritta nella scena vince su quella indovinata dal testo
+    if (abilita && D5.ABILITA[abilita]) return { stat5e: D5.ABILITA[abilita].stat, abilita, cd };
+
     if (stat === 'FOR') {
       return { stat5e: 'FOR', abilita: 'atletica', cd };
     }
