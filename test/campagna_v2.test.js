@@ -47,7 +47,7 @@ test('campagne simulate v2: atto I senza blocchi',()=>{
 });
 
 test('v2: uno scontro per capitolo sulla scena CHIAVE 2 (comune, poi capo; C23-C24 boss finali)',()=>{
- const con=A.scene.filter(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.scontro));
+ const con=A.scene.filter(s=>!s.missione&&(s.scelte||[]).some(o=>o.ok&&o.ok.scontro&&!o.ok.variante));
  assert.equal(con.length,24);
  const di=id=>A.scene.find(s=>s.id===id).scelte[0].ok.scontro[0];
  assert.equal(NV.scheda(di('c01_cassa')).ruolo!=='capo',true);
@@ -79,4 +79,29 @@ test('v2: PNG e stanze rinominati, niente Orlo/Taglio/Squarcio né vecchi nomi',
   assert.equal(png.length, ctx.SQ_PNG.length);
   assert.ok(png.some(p => p.nome === 'Maelis Ornavane'));
   assert.ok(Object.keys(NOMI).length > 50);
+});
+
+const RITMO=require('../js/content/ritmo_v2.js');
+test('ritmo: uno scontro breve sulla prima scena chiave (obiettivo o terreno diverso), tranne il finale',()=>{
+ const brevi=A.scene.filter(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.variante));
+ assert.equal(brevi.length,RITMO.SCONTRI_PER_CAPITOLO>=2?24-RITMO.SENZA_BREVE.length:0);
+ const v=A.scene.find(s=>s.id==='c01_scale').scelte[0].ok;
+ assert.equal(v.variante.tipo,'resisti');assert.equal(NV.scheda(v.scontro[0]).ruolo!=='capo',true);
+ assert.equal(A.scene.find(s=>s.id==='c02_ferri').scelte[0].ok.variante.tipo,'stretto');
+ assert.ok(!A.scene.find(s=>s.id==='c24_rivelazione').scelte.some(o=>o.ok&&o.ok.scontro));
+ assert.equal(V2.adatta(ctx.SQ_VAULT_V2,NV,{...RITMO,SCONTRI_PER_CAPITOLO:1}).scene.filter(s=>(s.scelte||[]).some(o=>o.ok&&o.ok.variante)).length,0,'con 1 sparisce');
+});
+test('ritmo: una missione facoltativa per atto, che torna dove la storia continuava',()=>{
+ const voci=A.scene.filter(s=>s.missione&&s.id.endsWith('_voce'));
+ assert.equal(voci.length,3);
+ for(const m of RITMO.MISSIONI){
+  const cap=ctx.SQ_VAULT_V2.capitoli.find(c=>c.id===m.cap),host=A.scene.find(s=>s.id===cap.chiave[0].scena);
+  const orig=ctx.SQ_VAULT_V2.scene.find(s=>s.id===host.id),dest=orig.scelte[0].ok.vai||orig.scelte[0].vai;
+  assert.ok(host.scelte.every(o=>o.ok.vai===m.id+'_voce'),m.id+': la scena chiave porta alla voce');
+  const voce=A.scene.find(s=>s.id===m.id+'_voce'),luogo=A.scene.find(s=>s.id===m.id+'_luogo');
+  assert.equal(voce.scelte[1].ok.vai,dest,'si può rifiutare');
+  assert.ok(luogo.scelte.every(o=>[o.ok,o.ko].every(e=>!e||e.vai===dest)),'ogni uscita torna alla storia');
+  assert.ok(luogo.scelte.some(o=>o.ok.scontro),'si può combattere');
+  assert.ok(luogo.scelte[0].prova,'o provare con un tiro');
+ }
 });

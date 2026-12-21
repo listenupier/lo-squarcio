@@ -338,3 +338,22 @@ test('punti di caratteristica: 1 a livello, tetto 18, la fucina potenzia armi 5e
   assert.equal(dopo.danno[2], prima.danno[2] + 1);
   assert.match(SQ.applica(S, { type: 'potenzia', pid: 'p0', slot: 'arma:' + arma }, { dev: 'd0' }), /fucina di livello 2/);
 });
+
+test('scontro breve del ritmo: mappa stretta, un nemico in meno, obiettivo «resisti» che chiude lo scontro', () => {
+  const S = gruppo(2);
+  const st = L5.avvia(S, [['harkul']], 'evento', { attivi: Object.values(S.pgs), seed: 4, variante: { tipo: 'stretto', nemiciInMeno: 1, cols: 8, rows: 5 } });
+  assert.equal(st.scontro.mappa.cols, 8);
+  assert.equal(st.scontro.mappa.rows, 5);
+  assert.equal(Object.values(st.scontro.creature).filter((c) => c.lato !== 'pg').length, 2);
+  const S2 = gruppo(2);
+  const st2 = L5.avvia(S2, [['harkul']], 'evento', { attivi: Object.values(S2.pgs), seed: 4, variante: { tipo: 'resisti', giri: 1, testo: 'Resistete.' } });
+  assert.deepEqual(st2.scontro.obiettivo, { tipo: 'resisti', giri: 1 });
+  assert.ok(st2.log.includes('Resistete.'));
+  // a fine giro 1 lo scontro si chiude con la vittoria
+  const s = st2.scontro;
+  for (const c of Object.values(s.creature)) if (c.lato !== 'pg') { c.attacchi = []; }
+  let g = 0;
+  while (!s.finito && g++ < 40) CB.azione(s, { tipo: 'fine' }, { rng: () => 0.5 });
+  assert.equal(s.esito, 'vittoria');
+  assert.ok(s.round <= 2);
+});

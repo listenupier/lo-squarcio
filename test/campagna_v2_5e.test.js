@@ -1,6 +1,6 @@
 /* Campagna v2 completa con PG 5e: verifica il flusso (gli scontri sono vinti d'ufficio, il bilanciamento è in bilanciamento5e). */
 const test=require('node:test'),assert=require('node:assert');
-test('v2 completa con PG 5e: 24 capitoli, 24 scontri, epilogo',()=>{
+test('v2 completa con PG 5e: 24 capitoli, scontri secondo il ritmo, epilogo',()=>{
 globalThis.SQ_DATA=require('../js/data.js');
 const SQ=require('../js/rules.js'),C=require('../js/campagna.js'),R5=require('../js/dnd5e/rules5e.js'),V2=require('../js/content/campagna_v2.js'),NV=require('../js/dnd5e/nemici-v2.js');
 const vm=require('vm'),fs=require('fs');const ctx={};vm.createContext(ctx);for(const f of ['vault_v2_storia','eventi','png','varie'])vm.runInContext(fs.readFileSync('js/content/'+f+'.js','utf8'),ctx);
@@ -20,5 +20,5 @@ while(S.c.fase!=='epilogo'&&passi<5000){passi++;capVisti.add(S.c.cap);
  if(v.tipo==='strada'){const r=SQ.raggiungibili(S);m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:r[0]},{dev:p.owner}));continue}
  if(v.tipo==='riposo'){m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:1},{dev:p.owner}));continue}
  blocco='votazione '+v.tipo;break}
-assert.equal(blocco,null);assert.equal(S.c.fase,'epilogo');assert.equal(capVisti.size,24);assert.equal(scontri,24);
+assert.equal(blocco,null);assert.equal(S.c.fase,'epilogo');assert.equal(capVisti.size,24);assert.ok(scontri>=24+(require('../js/content/ritmo_v2.js').SCONTRI_PER_CAPITOLO>=2?23:0),'scontri: '+scontri);
 });

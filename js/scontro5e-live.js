@@ -79,10 +79,13 @@
     const st = { v: 1, seed: Number.isFinite(opts.seed) ? opts.seed : Math.floor(Math.random() * 1e9), n: 0, origine: origine || 'mostro',
       strato: S.strato, turnoK: '', turnoT: 0, sel: {}, modo: {}, msg: {}, log: [], nemici: [], xp5e: 0 };
     const rng = rngDi(st);
-    const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), cols: 10, rows: 8 });
+    // variante dello scontro breve (js/content/ritmo_v2.js): terreno stretto, obiettivo «resisti», un nemico in meno
+    const va = opts.variante || null;
+    const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), cols: (va && va.cols) || 10, rows: (va && va.rows) || 8 });
     const occupate = new Set();
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
-    const nem = listaNemici(S, lista, attivi, rng, origine);
+    const tutti = listaNemici(S, lista, attivi, rng, origine);
+    const nem = va && va.nemiciInMeno ? tutti.slice(0, Math.max(1, tutti.length - va.nemiciInMeno)) : tutti;
     const postiM = D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
     const creature = attivi.map((p, i) => {
@@ -105,7 +108,9 @@
     });
     st.xp5e = Math.round(totaleXp / Math.max(1, attivi.length));
     st.scontro = CB().creaScontro({ mappa, creature, rng });
+    if (va && va.tipo === 'resisti') st.scontro.obiettivo = { tipo: 'resisti', giri: va.giri || 3 };
     st.log.push("Lo scontro comincia. Tira l'iniziativa.");
+    if (va && va.testo) st.log.push(va.testo);
     S.combat5e = st;
     pronto(S);
     const demo = demoDi(st, null);

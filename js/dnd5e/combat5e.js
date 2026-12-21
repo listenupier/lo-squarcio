@@ -533,6 +533,13 @@
       if (s.idx >= s.ordine.length) {
         s.idx = 0;
         s.round += 1;
+        // obiettivo «resisti»: finito l'ultimo giro richiesto, i nemici si ritirano
+        if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && lista(s).some((x) => x.lato === 'pg' && x.stato === 'attivo')) {
+          s.finito = true;
+          s.esito = 'vittoria';
+          emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', testo: 'Avete resistito: i nemici si ritirano nel buio.' });
+          return;
+        }
         azioneTana(s, eventi, rng);
         if (s.finito) return;
       }
