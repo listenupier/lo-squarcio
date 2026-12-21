@@ -284,6 +284,13 @@
     };
   }
 
+  /* Spostamento della vista su un asse: se la mappa (metà larghezza metaMappa) entra nella vista (metà metaVista) resta
+     centrata, altrimenti ci si sposta solo finché il bordo della mappa tocca il bordo dello schermo. */
+  function limitaPan(pan, metaMappa, metaVista) {
+    const max = Math.max(0, metaMappa - metaVista);
+    return max === 0 ? 0 : Math.max(-max, Math.min(max, pan));
+  }
+
   /* coordinate normalizzate della camera (-1..1, z dentro -1..1) → pixel dello schermo nel riquadro del tabellone */
   function proiettaSuSchermo(ndc, rect) {
     if (!ndc || !rect || !rect.width || !rect.height) return null;
@@ -488,6 +495,12 @@
       camera.top = halfH;
       camera.bottom = -halfH;
       camera.updateProjectionMatrix();
+      // vista dall'alto (telefono): la mappa non scivola mai fuori, niente metà schermo vuota
+      if (state.vista !== 'iso' && state.mappa) {
+        const margine = TILE_SIZE * 0.5;
+        state.panX = limitaPan(state.panX, ((state.mappa.cols || 10) * TILE_SIZE) / 2 + margine, halfW);
+        state.panZ = limitaPan(state.panZ, ((state.mappa.rows || 10) * TILE_SIZE) / 2 + margine, halfH);
+      }
 
       if (state.vista === 'iso') {
         camera.position.set(state.panX + 10, 11, state.panZ + 10);
@@ -1315,6 +1328,7 @@
     calcolaColoreFog,
     bordiConfine,
     vistaIniziale,
+    limitaPan,
     sceltaQualita,
     tonoCella,
     proiettaSuSchermo,

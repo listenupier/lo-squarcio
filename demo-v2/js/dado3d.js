@@ -317,7 +317,9 @@ const prossimoTiro=()=>{
  const {m,orig,opz}=voce,o=opz||tiroOpz;
  const T=durataTiro(coda.length+1),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  const usaFisico=conDado&&!rid&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
- const aspettaScossa=usaFisico&&deveAspettareScossa();
+ /* tiro di un mostro: niente scossa né Avanti, il dado parte da solo e dopo AUTO_AVANTI_MS passa al successivo */
+ let auto=false;try{auto=Boolean(o.automatico&&o.automatico(orig))}catch(x){}
+ const aspettaScossa=usaFisico&&!auto&&deveAspettareScossa();
  const c=document.createElement('div');
  c.className='tiro-carta'+(rid?' rid':'')+(usaFisico?' solo3d':'')+(aspettaScossa?' attesa-scossa':'');
  if(usaFisico&&c.classList)c.classList.add('solo3d');
@@ -342,7 +344,7 @@ const prossimoTiro=()=>{
    D3.fisico(m.dadi[0].n).then(ok=>{
     if(!attivo||attivo.el!==c)return;
     attivo.fermo=true;
-    if(ok){svelaEsito(c,m,orig,o)}
+    if(ok){svelaEsito(c,m,orig,o);if(auto){attivo.attesaUtente=false;tiroT.push(setTimeout(()=>{if(attivo&&attivo.el===c)saltaTiro()},D3.AUTO_AVANTI_MS))}}
     else{attivo.attesaUtente=false;c.classList.remove('solo3d','lanciando');avvia2D(c,m,orig,o,T,rot)}
    });
   };
@@ -363,6 +365,7 @@ const prossimoTiro=()=>{
  }
 };
 D3.tiriMostrati=0;
+D3.AUTO_AVANTI_MS=1300; /* quanto resta visibile il dado di un mostro prima del tiro dopo */
 D3.mostraTiri=(eventi,opz={})=>{
  if(typeof document==='undefined')return 0;
  const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome),orig,opz}));
