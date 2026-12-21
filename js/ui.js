@@ -776,8 +776,8 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  for(const e of nuovi){if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
  /* dopo il ridisegno: se si apre la carta dell'incontro, i dadi la aspettano */
  if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0),
-  /* i tiri dei mostri scorrono da soli: niente tocco per ogni attacco nemico */
-  automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&c.lato!=='pg')}})}catch(x){}});
+  /* i tiri dei mostri, degli alleati e degli altri giocatori scorrono da soli: si tocca solo per i propri */
+  automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
  ev5eVisto=ult;return tiriSet.size}
 /* Chi cade resta sulla mappa finché il dado che l'ha abbattuto non si è fermato: se sparisce prima, il tiro è già raccontato. */
 let pedine5ePrima=[],pedine5eDi=null,cadutiT,cadutiFino=0;
@@ -868,7 +868,7 @@ function scriviApp(html){
 let ultimoColpo=0;
 function aspettaUltimoColpo(){
  if(scontro5eAttivo()||APP.tab!=='gioco'||!document.querySelector('#app .arena5e')||!window.SQ_DADO3D?.inCoda?.()){ultimoColpo=0;return false}
- if(!ultimoColpo)ultimoColpo=Date.now();
+ if(!ultimoColpo){ultimoColpo=Date.now();window.SQ_DADO3D.soloUltimi?.(2)}
  if(Date.now()-ultimoColpo>30000){ultimoColpo=0;return false}
  clearTimeout(aspettaUltimoColpo.t);aspettaUltimoColpo.t=setTimeout(render,200);return true;
 }
