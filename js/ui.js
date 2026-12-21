@@ -580,7 +580,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
  if(lista.length&&!APP.creaNuovo){h+=`<button class="bt leg full mt" data-u="nuovo_pg">Aggiungi un altro ${PGN}</button>`;return h}
  if(lista.length)h+=`<button class="bt leg full mt" data-u="nuovo_pg_x">Annulla</button>`;
  h+=`<div class="mat mt"><details data-k="nuovo" open><summary><h2 style="margin:0;color:var(--carta)">Nuovo ${PGN}</h2></summary>
- <label for="pn">Nome</label><input id="pn" maxlength="30" placeholder="Iseo Mezzacorda" autocomplete="off" style="font-size:20px">
+ <label for="pn">Nome</label><input id="pn" maxlength="30" placeholder="Corin Ashvale" autocomplete="off" style="font-size:20px">
  <div class="sec">Genere</div><div class="pick g2"><button class="carta" data-u="genere:m" aria-pressed="${N.genere!=='f'}"><b>Uomo</b></button><button class="carta" data-u="genere:f" aria-pressed="${N.genere==='f'}"><b>Donna</b></button></div>`;
  if(D5&&R5){
   h+=`<div class="sec">Background</div><div class="pick">${(D5.BACKGROUND||[]).map(b=>`<button class="carta" data-u="bg:${b.id}" aria-pressed="${N.background===b.id}"><b>${esc(b.nome)}</b><span class="xs">${esc(b.posizione)} · ${esc(b.desc)}</span></button>`).join('')}</div>`;
@@ -664,7 +664,9 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  const tiriSet=new Set((window.SQ_DADO3D?.tiriDaMostrare?window.SQ_DADO3D.tiriDaMostrare(nuovi):[]).map(e=>e.id));
  let k=0;
  for(const e of nuovi){if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
- if(nuovi.length)try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0)})}catch(x){}
+ if(nuovi.length)try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0),
+  /* i tiri dei mostri scorrono da soli: niente tocco per ogni attacco nemico */
+  automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&c.lato!=='pg')}})}catch(x){}
  ev5eVisto=ult}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');

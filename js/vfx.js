@@ -130,32 +130,38 @@ function crepe(t){for(let i=0;i<5;i++){const a=rnd(0,Math.PI*2),L=rnd(t.w*.25,t.
 
 /* ---------- ciclo di disegno ---------- */
 function bez(s,u){const a=1-u;return [a*a*s.x0+2*a*u*s.cx1+u*u*s.x1,a*a*s.y0+2*a*u*s.cy1+u*u*s.y1]}
-function frame(){
+/* Le vite degli effetti sono in fotogrammi da 60 al secondo: se il telefono ne disegna meno (risparmio energetico,
+   scheda in secondo piano) si avanza di più passi, così «mancato» e i numeri non restano a terra. */
+const FOTOGRAMMA_MS=16.7,PASSO_MAX=30;
+const passoFrame=dt=>Number.isFinite(dt)&&dt>FOTOGRAMMA_MS?Math.min(PASSO_MAX,dt/FOTOGRAMMA_MS):1;
+let ultimoFrame=0;
+function frame(ora){
+ const adesso=Number.isFinite(ora)?ora:performance.now(),passo=ultimoFrame?passoFrame(adesso-ultimoFrame):1;ultimoFrame=adesso;
  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
  /* fendenti */
- for(const s of strokes){s.t++;const testa=Math.min(1,s.t/s.dur),coda=Math.max(0,(s.t-s.dur*.45)/(s.T-s.dur*.45)),al=1-Math.max(0,(s.t-s.dur)/(s.T-s.dur));
+ for(const s of strokes){s.t+=passo;const testa=Math.min(1,s.t/s.dur),coda=Math.max(0,(s.t-s.dur*.45)/(s.T-s.dur*.45)),al=1-Math.max(0,(s.t-s.dur)/(s.T-s.dur));
   if(coda>=testa)continue;const N=22;
   for(const [col,lw,blend] of [[s.col,s.larg,'lighter'],[s.core,s.larg*.32,'source-over']]){cx.globalCompositeOperation=blend;cx.shadowColor=blend==='lighter'?s.col:'transparent';cx.shadowBlur=blend==='lighter'?18:0;
    for(let i=0;i<N;i++){const u0=coda+(testa-coda)*i/N,u1=coda+(testa-coda)*(i+1)/N,[x0,y0]=bez(s,u0),[x1,y1]=bez(s,u1),f=Math.sin(Math.PI*(i+.5)/N);
     cx.strokeStyle=col;cx.globalAlpha=Math.max(0,al)*(.35+.65*f);cx.lineWidth=Math.max(.5,lw*f);cx.lineCap='round';cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke()}}}
  cx.shadowBlur=0;strokes=strokes.filter(s=>s.t<s.T);
  /* impatto in stile manga: stella di luce e linee d'inchiostro radiali */
- for(const k of impatti){k.t++;const u=k.t/k.T,a=1-u;cx.save();cx.translate(k.x,k.y);
+ for(const k of impatti){k.t+=passo;const u=k.t/k.T,a=1-u;cx.save();cx.translate(k.x,k.y);
   cx.globalCompositeOperation='source-over';cx.globalAlpha=a*.9;cx.fillStyle='#060608';for(let i=0;i<k.n;i++){const an=k.rot+i*Math.PI*2/k.n+((i*7)%3)*.05,r0=k.R*(.55+.25*((i*13)%5)/5),r1=k.R*(1.9+.6*((i*11)%4)/4);cx.beginPath();cx.moveTo(Math.cos(an-.025)*r0,Math.sin(an-.025)*r0*.8);cx.lineTo(Math.cos(an)*r1,Math.sin(an)*r1*.8);cx.lineTo(Math.cos(an+.025)*r0,Math.sin(an+.025)*r0*.8);cx.fill()}
   if(k.t<5){cx.globalCompositeOperation='lighter';cx.globalAlpha=1-k.t/5;cx.fillStyle=k.col;cx.beginPath();const P=9;for(let i=0;i<P*2;i++){const r=(i%2?k.R*.22:k.R*.95)*(1+k.t*.12),an=k.rot+i*Math.PI/P;i?cx.lineTo(Math.cos(an)*r,Math.sin(an)*r):cx.moveTo(Math.cos(an)*r,Math.sin(an)*r)}cx.closePath();cx.fill()}
   cx.restore()}
  impatti=impatti.filter(k=>k.t<k.T);
  /* raggi */
  cx.globalCompositeOperation='lighter';
- for(const b of beams){b.t++;const u=b.t/b.T,a=u<.2?u/.2:1-(u-.2)/.8,ex=b.x0+(b.x1-b.x0)*Math.min(1,u*3),ey=b.y0+(b.y1-b.y0)*Math.min(1,u*3);
+ for(const b of beams){b.t+=passo;const u=b.t/b.T,a=u<.2?u/.2:1-(u-.2)/.8,ex=b.x0+(b.x1-b.x0)*Math.min(1,u*3),ey=b.y0+(b.y1-b.y0)*Math.min(1,u*3);
   for(const [w,al] of [[b.larg*2.6,.18],[b.larg,.5],[b.larg*.3,1]]){cx.strokeStyle=al===1?'rgba(235,255,250,'+a+')':b.col+(a*al)+')';cx.lineWidth=w*(1+.15*Math.sin(b.t*1.7));cx.lineCap='round';cx.beginPath();cx.moveTo(b.x0,b.y0);
    const segs=10;for(let i=1;i<=segs;i++){const k=i/segs;cx.lineTo(b.x0+(ex-b.x0)*k+(i<segs?rnd(-3,3):0),b.y0+(ey-b.y0)*k+(i<segs?rnd(-3,3):0))}cx.stroke()}}
  beams=beams.filter(b=>b.t<b.T);
  /* anelli d'urto */
- for(const r of rings){r.t++;const u=r.t/r.T,e=1-Math.pow(1-u,3);cx.strokeStyle=r.col+(1-u)+')';cx.lineWidth=r.larg*(1-u)+.5;cx.beginPath();cx.ellipse(r.x,r.y,r.R*e,r.R*e*.55,0,0,Math.PI*2);cx.stroke()}
+ for(const r of rings){r.t+=passo;const u=r.t/r.T,e=1-Math.pow(1-u,3);cx.strokeStyle=r.col+(1-u)+')';cx.lineWidth=r.larg*(1-u)+.5;cx.beginPath();cx.ellipse(r.x,r.y,r.R*e,r.R*e*.55,0,0,Math.PI*2);cx.stroke()}
  rings=rings.filter(r=>r.t<r.T);
  /* particelle */
- for(const p of parts){p.t++;p.vx*=.97;p.vy=p.vy*.97+p.g;p.x+=p.vx;p.y+=p.vy;const u=p.t/p.T,a=1-u;
+ for(const p of parts){p.t+=passo;p.vx*=.97;p.vy=p.vy*.97+p.g;p.x+=p.vx;p.y+=p.vy;const u=p.t/p.T,a=1-u;
   if(p.tipo==='sc'||p.tipo==='mo'){cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.strokeStyle=p.col;cx.lineWidth=p.s;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);cx.stroke()}
   else if(p.tipo==='go'){cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,a*1.6);cx.fillStyle=p.col;cx.beginPath();cx.ellipse(p.x,p.y,p.s,p.s*(1+Math.min(1.6,Math.abs(p.vy)*.25)),Math.atan2(p.vy,p.vx)-Math.PI/2,0,Math.PI*2);cx.fill()}
   else if(p.tipo==='ce'){cx.globalCompositeOperation=p.col==='#a19d97'?'lighter':'source-over';cx.globalAlpha=a;cx.fillStyle=p.col;cx.fillRect(p.x,p.y,p.s,p.s)}
@@ -165,7 +171,7 @@ function frame(){
    cx.font=`800 ${p.px}px "Cinzel",Georgia,serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='#070709';cx.strokeText(p.testo,0,0);cx.fillStyle=p.col;cx.fillText(p.testo,0,0);cx.restore()}
   else if(p.tipo==='cr'){cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,a*2);cx.strokeStyle=p.col;cx.lineWidth=2;cx.beginPath();p.pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()}}
  parts=parts.filter(p=>p.t<p.T);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
- if(parts.length||strokes.length||rings.length||beams.length||impatti.length)raf=requestAnimationFrame(frame);else{raf=0;cx.clearRect(0,0,W,H)}
+ if(parts.length||strokes.length||rings.length||beams.length||impatti.length)raf=requestAnimationFrame(frame);else{raf=0;ultimoFrame=0;cx.clearRect(0,0,W,H)}
 }
 const avvia=()=>{if(!raf)raf=requestAnimationFrame(frame)};
 
@@ -240,10 +246,11 @@ function dopoRender(S,p){
   if(stanzePrima&&S&&S.strato===strPrima)st.forEach(g=>{if(g.dataset.vis==='1'&&!stanzePrima.has(g.dataset.n)){const fr=g.querySelector('.fr');fr&&anim(fr,[{transform:'scaleX(1)'},{transform:'scaleX(0)',offset:.45},{transform:'scaleX(1.15) scaleY(1.08)',offset:.75},{transform:'scale(1)'}],{duration:620,easing:'cubic-bezier(.3,.7,.3,1)'});suona('carta_gira',.6)}});
   stanzePrima=vis;strPrima=S?.strato}else stanzePrima=null;
  /* risorse del mio condannato: lumite, Eco, livello */
- if(p&&S){const id=p.id,o=ris[id],lv=root.SQ?.lvl?.(p);const now={lum:p.lumite||0,eco:p.eco||0,lv,xp:p.xp||0};
+ if(p&&S){const id=p.id,o=ris[id],lv=root.SQ?.lvl?.(p);const now={lum:p.lumite||0,eco:p.eco||0,lv,xp:p.xp||0,san:p.v5e&&Number.isFinite(p.san)?p.san:null};
   if(o){const med=box(elP(id))||{x:W*.2,y:100,w:60,h:60};
    if(now.lum>o.lum){scritta(med.x,med.y+30,'+'+(now.lum-o.lum)+' lumite','lum');motes(med.x,med.y,16,'#7ff5d6');avvia();suona('lumite',.6)}
-   if(now.eco>o.eco){scritta(med.x,med.y+30,'+'+(now.eco-o.eco)+' Eco','eco');for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:med.x+Math.cos(a)*40,y:med.y+Math.sin(a)*40,vx:-Math.sin(a)*2,vy:Math.cos(a)*2,g:0,t:0,T:rnd(40,60),s:2,col:'#b48cff',tipo:'mo'})}avvia();suona('eco',.7)}
+   const menteGiu=now.san!=null?o.san!=null&&now.san<o.san:now.eco>o.eco;
+   if(menteGiu){scritta(med.x,med.y+30,now.san!=null?'−'+(o.san-now.san)+' Sanità':'+'+(now.eco-o.eco)+' Eco','eco');for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:med.x+Math.cos(a)*40,y:med.y+Math.sin(a)*40,vx:-Math.sin(a)*2,vy:Math.cos(a)*2,g:0,t:0,T:rnd(40,60),s:2,col:'#b48cff',tipo:'mo'})}avvia();suona('eco',.7)}
    if(lv&&o.lv&&lv>o.lv){impatto(med.x,med.y,70,'#f5f1eb',0);anello(med.x,med.y,90,'rgba(239,234,226,',6,36);motes(med.x,med.y,40,'#ddd9d3');scritta(W/2,H*.4,'Livello '+lv,'crit');avvia();suona('livello',1)}}
   ris[id]=now}
 }
@@ -256,6 +263,6 @@ document.body&&document.body.classList.add("vfx-on");root.SQ_VFX={ov,dopoRender,
   const nuovi=S.vfx.filter(e=>e.n>visto);visto=ult;if(!nuovi.length)return;
   coda.push(...nuovi);setTimeout(prossimo,30);
  },
- gioca,colpoSuPunto,numeroFluttuante,statoNumero,stileNumero,NUM_MS,attivo:()=>occupato||coda.length>0
+ gioca,colpoSuPunto,numeroFluttuante,statoNumero,stileNumero,passoFrame,NUM_MS,attivo:()=>occupato||coda.length>0
 };
 })(this);

@@ -724,3 +724,11 @@ nav.tabs .dot{background:var(--crimson-l);box-shadow:0 0 0 2px var(--bg-0),0 0 8
 @media (min-width:900px) and (pointer:fine){.mano .carta[data-tasto]::after{color:var(--ink-2)!important;border-color:var(--iron-line)!important;background:var(--bg-0)!important;font-family:var(--f-ui)!important}}
 /* mano: vassoio d'ossidiana */
 .vassoio{background:linear-gradient(to bottom,transparent,rgba(7,7,8,.94) 26px,var(--bg-0))}
+
+/* Telefono: consigli e messaggi sopra/sotto il tabellone, non sopra la mappa; la carta del nemico si apre in alto
+   e lascia libere la fascia del gruppo e le azioni (fase 2, 21 dic). */
+@media (max-width:640px){
+ .arena-msg{position:static;order:-1;margin:0 0 6px}
+ .arena-ai{position:static;order:2;margin:6px 0 0}
+ .carta-nemico5e{top:calc(62px + env(safe-area-inset-top));bottom:auto;transform-origin:50% 0;max-height:46vh}
+}

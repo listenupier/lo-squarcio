@@ -90,3 +90,12 @@ test('colpoSuPunto con "riduci movimento": non lancia particelle continue', () =
   const V = carica(true, true);
   assert.equal(V.colpoSuPunto(120, 200, 'lama', { crit: true }), false);
 });
+
+test('passoFrame: le scritte durano lo stesso tempo anche se il telefono rallenta i fotogrammi', () => {
+  const V = carica();
+  assert.equal(V.passoFrame(16.7), 1);
+  assert.ok(Math.abs(V.passoFrame(33.4) - 2) < 1e-9);
+  assert.equal(V.passoFrame(5), 1);
+  assert.equal(V.passoFrame(1000), 30);
+  assert.equal(V.passoFrame(NaN), 1);
+});

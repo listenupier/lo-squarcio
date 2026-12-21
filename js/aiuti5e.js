@@ -5,7 +5,7 @@
 
   const AIUTI = [
     { id: 'benvenuto', quando: (v) => v.tuoTurno,
-      titolo: 'Tocca a te', testo: 'Tocca una casella verde per vedere il percorso, poi toccala di nuovo per muoverti. Tocca un nemico per vedere la probabilità di colpirlo, poi di nuovo per attaccare.' },
+      titolo: 'Tocca a te', testo: 'Tocca una casella chiara per vedere il percorso, poi toccala di nuovo per muoverti. Tocca un nemico per vedere la probabilità di colpirlo, poi di nuovo per attaccare.' },
     { id: 'nemici_rossi', quando: (v) => v.tuoTurno && (v.celleAttacco || []).length > 0,
       titolo: 'Casella rossa', testo: 'I nemici che puoi colpire adesso sono segnati in rosso. Ogni turno hai movimento, un\'azione e (a volte) un\'azione bonus.' },
     { id: 'incantesimi', quando: (v) => v.tuoTurno && (v.azioni || []).some((a) => a.incantesimo),

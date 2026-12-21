@@ -593,3 +593,36 @@ test('solo3d con Scuoti ON: attende la scossa prima di lanciare, mostra prompt e
   carta.listeners.click();
   assert.equal(D3.tiriMostrati, 2);
 });
+
+test('solo3d: il tiro di un mostro parte da solo e passa al successivo senza tocchi', async () => {
+  let risolviRoll = null;
+  class FakeDB { async initialize() {} clearDice() {} roll() { return new Promise((res) => { risolviRoll = res; }); } }
+  const creaEl = (tag) => ({
+    tag, id: '', style: {}, innerHTML: '', children: [], parentNode: null, listeners: {}, attrs: {},
+    classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+    removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; },
+    addEventListener(t, f) { this.listeners[t] = f; }, querySelector() { return null; }, querySelectorAll() { return []; }
+  });
+  const body = creaEl('body');
+  let ora = 0, timer = [], idT = 0;
+  const ctx = {
+    Math, Date: { now: () => ora }, WebGLRenderingContext: function () {}, 'dice-box-threejs': FakeDB,
+    matchMedia: () => ({ matches: false }),
+    document: { body, createElement: creaEl, getElementById: (id) => body.children.find((c) => c.id === id) || null },
+    setTimeout: (f, ms) => { timer.push({ id: ++idT, t: ora + ms, f }); return idT; },
+    clearTimeout: (id) => { timer = timer.filter((x) => x.id !== id); }
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
+  const D3 = ctx.SQ_DADO3D;
+  D3.mostraTiri([att(1, { a: 'p1', da: 'm1' }), att(2, { a: 'p1', da: 'm2' })], { automatico: (orig) => /^m/.test(orig.da) });
+  for (let i = 0; i < 6 && !risolviRoll; i++) await Promise.resolve();
+  assert.ok(risolviRoll, 'il dado del mostro parte senza tocco');
+  risolviRoll(true); risolviRoll = null;
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+  ora += D3.AUTO_AVANTI_MS;
+  for (const t of timer.filter((x) => x.t <= ora)) t.f();
+  assert.equal(D3.tiriMostrati, 2, 'passa al secondo tiro da solo');
+});
