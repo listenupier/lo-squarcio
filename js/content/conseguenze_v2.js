@@ -71,7 +71,8 @@ const SCELTE={
    ok:{testo:'La penna passa di mano in mano. Quando l\'ultimo ha firmato, nessuno di voi sa più chi fosse il primo.',segno:'c24_tutti_nomi'}}]}
 };
 /* illustrazioni di capitolo (art/cap_NN): solo sulle scene che raffigurano davvero; altrove vale quella dello strato */
-const ART={c01_sala:'cap_01',c01_risalita:'cap_01',c02_cella:'cap_02',c02_ferri:'cap_02',c02_diario:'cap_02',c02_ultime:'cap_02',c03_taverna:'cap_03',c03_aldous:'cap_03',c03_lumite:'cap_03',c03_notte:'cap_03',c04_piazza:'cap_04',c04_partenza:'cap_04',c05_tazza:'cap_05',c05_alba:'cap_05'};
+const ART={c01_sala:'cap_01',c01_risalita:'cap_01',c02_cella:'cap_02',c02_ferri:'cap_02',c02_diario:'cap_02',c02_ultime:'cap_02',c03_taverna:'cap_03',c03_aldous:'cap_03',c03_lumite:'cap_03',c03_notte:'cap_03',c04_piazza:'cap_04',c04_partenza:'cap_04',c05_tazza:'cap_05',c05_alba:'cap_05',
+ c04_portico:'cap_04',c05_biblioteca:'sfondo_10',c05_prigione:'sfondo_09',c07_archivio:'sfondo_10',c13_cella:'sfondo_09',c22_archivio:'sfondo_10'};
 const CITTA=['c01_sala','c01_anticipo','c01_lampade','c01_risalita'];
 
 /* La scena com'è per questo tavolo: testi aggiunti secondo i segni. «ok(req)» dice se la condizione è vera. */

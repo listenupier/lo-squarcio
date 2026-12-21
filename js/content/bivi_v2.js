@@ -28,7 +28,7 @@ const SCENE=[
     ok:{testo:'La moneta tintinna lontano, e il passo la segue. Era una di quelle con un nome sopra. Vi sembra di averlo saputo.',lumite:-10,eco:1,vai:'c01_risalita'}},
    {t:'Aspettatelo sotto la lanterna',prova:null,
     ok:{testo:'Scende dove volevate voi: in piena luce, con le spalle ai ganci.',scontro:['harkul'],variante:{vita:.75,testo:'Lo avete aspettato alla luce: parte svantaggiato.'},vai:'c01_risalita'}}]},
- {id:'c02_tenda',cap:'c02',titolo:'Dietro la tenda',vis:'lanterna',
+ {id:'c02_tenda',img:'cap_02',cap:'c02',titolo:'Dietro la tenda',vis:'lanterna',
   testo:'Passi sulle scale. Avete appena il tempo di scivolare dietro la tenda di cuoio. Entrano due Ceneri, maschere di ceramica, e non salutano. Uno infila la mano nella tasca della Maestra e ne tira fuori il diario. Lei non si oppone. Guarda la tenda.',
   scelte:[
    {t:'Restate nascosti e ascoltate',prova:null,
@@ -38,7 +38,7 @@ const SCENE=[
     ko:{testo:'Avete il diario. Avete anche una mano guantata sulla spalla.',segno:'c02_diario_preso',scontro:['gruvar'],vai:'c02_ultime'}},
    {t:'Uscite allo scoperto e affrontateli',prova:null,
     ok:{testo:'Il diario cade a terra tra voi e loro. Nessuno si china a prenderlo.',segno:'c02_diario_preso',scontro:['gruvar'],vai:'c02_ultime'}}]},
- {id:'c02_molo',cap:'c02',titolo:'Il molo di notte',vis:'lanterna',
+ {id:'c02_molo',img:'sfondo_05',cap:'c02',titolo:'Il molo di notte',vis:'lanterna',
   testo:'La porta di servizio dà su un molo deserto. Su una bitta siede una donna giovane con le mani rosse, e fa nodi su una corda che non lega niente. Conta sottovoce. «Sette», dice quando vi vede. «Vi aspettavo a nove.» Alle vostre spalle i Ceneri provano la maniglia.',
   scelte:[
    {t:'Aiutatela a tendere la corda sulla porta',prova:null,
@@ -56,7 +56,7 @@ const SCENE=[
    {t:'Tagliate le reti addosso a tutti',prova:{stat:'AGI',cd:13},
     ok:{testo:'Cadono in un solo mucchio, uomini e cosa. Gli uomini ne escono di corsa. La cosa no.',xp:40,segno:'c03_portuali',vai:'c03_taverna'},
     ko:{testo:'Le reti prendono i tre. La cosa resta libera, e guarda voi.',scontro:['ombrell'],vai:'c03_taverna'}}]},
- {id:'c04_palo',cap:'c04',titolo:'Al suo posto',vis:'lanterna',
+ {id:'c04_palo',img:'cap_04',cap:'c04',titolo:'Al suo posto',vis:'lanterna',
   testo:'Il Cenere aspetta. La piazza trattiene il fiato. Il prigioniero vi guarda, e scuote appena la testa: no. Avete il tempo di un respiro prima che i sette si ricordino di essere sette.',
   scelte:[
    {t:'Tagliate i lacci e correte',prova:{stat:'AGI',cd:13},
