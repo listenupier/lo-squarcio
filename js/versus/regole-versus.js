@@ -431,10 +431,11 @@
   AZ.chiedi_aiuto = (S, a, ctx) => {
     const sc = S.scontro; if (!sc || !S.finestra || sc.eroe !== ctx.dev) return 'Solo chi combatte chiede aiuto';
     if (sc.alleato) return 'Hai già un alleato';
+    if ((sc.richieste || 0) >= 2) return 'Hai già chiesto aiuto due volte in questo scontro';
     if (sc.creature.some((c) => carta(c.uid).guardiano)) return 'Contro il Guardiano si scende da soli';
     const t = gioc(S, a.a); if (!t || t.id === ctx.dev || t.perduto) return 'Scegli un alleato valido';
     const premio = Math.max(0, Math.min(5, a.premio | 0));
-    sc.patto = { a: t.id, premio }; S.finestra.passati = S.finestra.passati.filter((x) => x !== t.id); S.finestra.scade = ctx.ora + K.FINESTRA_MS;
+    sc.richieste = (sc.richieste || 0) + 1; sc.patto = { a: t.id, premio }; S.finestra.passati = S.finestra.passati.filter((x) => x !== t.id); S.finestra.scade = ctx.ora + K.FINESTRA_MS;
     log(S, `${nomeDi(S, ctx.dev)} offre un patto a ${t.nome}: ${premio} Reliquiari del bottino.`, 'patto'); return null;
   };
   AZ.rispondi_patto = (S, a, ctx) => {
