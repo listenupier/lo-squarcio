@@ -193,7 +193,7 @@ details>summary::-webkit-details-marker{display:none}
 .hero{position:relative;border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:var(--om)}
 .hero>svg{display:block;width:100%;height:auto}
 .hero>.hero-art{display:block;width:100%;height:220px;object-fit:cover;object-position:center}
-.hero>.hero-art.hero-key{height:300px}
+.hero>.hero-art.hero-key{height:300px;object-position:center 30%}
 .carta .razza-thumb{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 25%;border-radius:4px;margin-bottom:6px}
 .carta .em-slot .art-img{object-fit:contain}
 .carta .em-slot .art-img~svg{visibility:hidden}

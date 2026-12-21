@@ -12,7 +12,7 @@
       id: 'movimento',
       titolo: 'Passo 1 · Muoversi sulla griglia',
       istruzione: 'Sposta il tuo personaggio lungo il cunicolo verso i Ratti di Sentina.',
-      consiglio: 'Ogni quadretto vale 1,5 m (distanza Chebyshev). La luce della tua pedina svela la nebbia di guerra.',
+      consiglio: 'Ogni quadretto vale 1,5 m. La luce della tua pedina svela la nebbia di guerra.',
       azioneRichiesta: 'muovi'
     },
     {
@@ -173,7 +173,7 @@
         da,
         a: pgPos,
         distanza: dist,
-        messaggio: `Ti sposti da (${da.x},${da.y}) a (${pgPos.x},${pgPos.y}).`
+        messaggio: `Ti sposti di ${dist} ${dist === 1 ? 'casella' : 'caselle'} verso i ratti.`
       };
     } else if (azione === 'prova') {
       const abilita = opts.abilita || 'percezione';
@@ -213,12 +213,16 @@
     } else if (azione === 'lumite_eco') {
       const luce = RULES.verificaLuceStrato(pg, 0, true, false);
       const ecoRes = RULES.applicaEco(pg, 1);
+      // 1 punto Eco del vecchio motore = 3 di Sanità, come in partita
+      const sanMax = pg.sanMax || Math.min(100, (pg.stats.SAG || 10) * 5);
+      pg.sanMax = sanMax;
+      pg.san = Math.max(0, (Number.isFinite(pg.san) ? pg.san : sanMax) - 3);
       ultimoEsito = {
         ok: true,
         azione: 'lumite_eco',
         luce,
         eco: ecoRes,
-        messaggio: `Lumite accesa (${luce.accecato ? 'accecato' : 'visibilità chiara'}). Eco attuale: ${ecoRes.eco}/10.`
+        messaggio: `Lumite accesa (${luce.accecato ? 'accecato' : 'visibilità chiara'}). Il buio ti ha già tolto 3 punti di Sanità: ora ne hai ${pg.san} su ${sanMax}.`
       };
     }
 

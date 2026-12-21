@@ -191,7 +191,7 @@ function recupero(S,p){
  const tieni=(p.zaino||[]).filter(i=>OGGETTI[i].tipo==='chiave'||i==='maschera_tessitore');
  const persi=(p.zaino||[]).length-tieni.length;
  p.zaino=tieni;p.stato='recuperato';p.hp=1;
- if(p.v5e){log(S,`viene recuperato dall'Ordine della Corda e riportato in città. Perde lo zaino (${persi} oggetti).`,'fail',p.nome);return}
+ if(p.v5e){log(S,`${typeof SQ_CAMPAGNA_V2!=='undefined'?'si risveglia al campo, trascinato fuori dal buio':"viene recuperato dall'Ordine della Corda e riportato in città"}. Perde lo zaino (${persi} oggetti).`,'fail',p.nome);return}
  p.cicatrice=Math.min(9,(p.cicatrice||0)+1);p.eco=Math.max(p.eco,p.cicatrice);
  log(S,`viene recuperato dall'Ordine della Corda e riportato in città. Perde lo zaino (${persi} oggetti) e porta una nuova cicatrice d'Eco.`,'fail',p.nome);
 }
@@ -333,14 +333,19 @@ function vittoria(S){
  flash(S,{k:'vittoria',tit:'Vittoria',sub:`+${xpTesta} XP · lumite: ${vivi2.map(p=>p.nome+' +'+(quote[p.id]||0)).join(', ')} · ${cassa} alla cassa${trovati.length?' · '+trovati.length+' oggetti':''}${extra}`});
 }
 function sconfitta(S){
- const vivi=nonMorti(S);vivi.filter(p=>p.stato!=='recuperato'&&p.stato!=='caduto').forEach(p=>{recupero(S,p);p.lumite=Math.floor((p.lumite||0)/2)});
+ const vivi=nonMorti(S);vivi.filter(p=>p.stato!=='recuperato'&&p.stato!=='caduto').forEach(p=>{recupero(S,p);p.lumite=Math.floor((p.lumite||0)/2);
+});
+ /* 5e: dopo una disfatta si riparte con almeno tre quarti della Sanità, anche chi aveva già la mente spezzata:
+    altrimenti si perde di nuovo alla prima scena e il capitolo diventa un muro (gli Stigmi restano) */
+ vivi.filter(is5ePg).forEach(p=>{const mx=p.sanMax||50;p.san=Math.max(p.san==null?mx:p.san,Math.round(mx*.75));ecoDaSan(p)});
  S.disfatte=(S.disfatte||0)+1;if(S.c&&S.c.segni)S.c.segni['disfatta_'+Math.min(3,S.disfatte)]=true;
  if(S.onore){S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;if(S.c){S.c.fase='epilogo';S.c.scena=null;S.c.onoreCaduta=true}
   log(S,"Modalità Onore: la compagnia è caduta e nessuno verrà a prendervi.",'morte','');
   flash(S,{k:'sconfitta',tit:'La corda è tagliata',sub:'Modalità Onore: la campagna finisce qui.'});return}
  S.combat=null;S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;
- log(S,"La compagnia è caduta. L'Ordine della Corda vi riporta in superficie, uno per uno.",'morte','');
- flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?"Vi risvegliate al tempio di Aldrenn. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Il Baratro ha preso tutta la compagnia."});
+ const v2=typeof SQ_CAMPAGNA_V2!=='undefined';
+ log(S,v2?'La compagnia è caduta. Vi risvegliate accanto al fuoco spento: metà della lumite non c\'è più.':"La compagnia è caduta. L'Ordine della Corda vi riporta in superficie, uno per uno.",'morte','');
+ flash(S,{k:'sconfitta',tit:'Sconfitta',sub:vivi.length?v2?'Vi risvegliate accanto al fuoco spento. Metà della lumite non c\'è più: il capitolo ricomincia.':"Vi risvegliate al tempio di Aldrenn. Gli zaini sono rimasti laggiù.":"Nessuno è tornato. Il Baratro ha preso tutta la compagnia."});
 }
 function completaMissione(S,m,p){
  S.fatte[m.id]={chi:p?p.nome:'la compagnia',t:Date.now()};if(S.missione===m.id)S.missione='';

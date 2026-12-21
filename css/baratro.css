@@ -160,14 +160,17 @@ nav.tabs button[aria-current=page]::before{
 
 @media (min-width:900px) and (pointer:fine){
  nav.tabs,:where(body:not(:has(.board3d-wrap,.nemici))) nav.tabs{
-  position:sticky!important;top:52px!important;bottom:auto!important;left:auto!important;right:auto!important;
-  transform:none!important;width:fit-content!important;max-width:1180px!important;margin:10px auto 12px!important;
-  padding:4px!important;border-radius:var(--raggio)!important;border:1px solid var(--iron-line)!important;
-  background:var(--bg-1)!important;box-shadow:inset 0 1px 0 var(--iron-top),0 4px 0 #000,0 14px 26px -10px #000!important;
+  position:fixed!important;top:7px!important;bottom:auto!important;left:auto!important;
+  right:max(66px,calc((100vw - 1180px)/2 + 66px))!important; /* nella testata, accanto all'audio: sempre visibile, non copre il gioco */
+  transform:none!important;width:fit-content!important;max-width:1180px!important;margin:0!important;
+  padding:3px!important;border-radius:var(--raggio)!important;border:1px solid var(--iron-line)!important;
+  background:var(--bg-1)!important;box-shadow:inset 0 1px 0 var(--iron-top)!important;
   z-index:22!important;display:flex!important;justify-content:center!important;gap:4px!important
  }
  nav.tabs button{flex:0 0 auto!important;min-height:38px!important;padding:0 18px!important;flex-direction:row!important;gap:8px!important;margin:0!important}
  nav.tabs button[aria-current=page]::before{display:block!important;top:auto!important;bottom:0!important}
+ header.top .in{max-width:1180px}#audio{margin-left:auto}
+ #stato{flex:0 1 auto;max-width:clamp(110px,calc(100vw - 780px),340px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  main.wrap{padding-bottom:44px!important}
 }
 
@@ -486,7 +489,7 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 
 @media (min-width:900px){
  main.wrap:has(.arena5e){padding:4px 14px 8px!important}
- .arena5e{height:calc(100dvh - 140px);gap:8px}
+ .arena5e{height:calc(100dvh - 78px);gap:8px}
  .arena-top{flex-wrap:nowrap;padding:7px 12px}
  .arena-chi{flex:1 1 auto;font-size:13.5px}
  .arena-ris{margin-left:2px}
@@ -646,6 +649,9 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .stat b{font-size:28px!important;line-height:1}
 .stat span{font:800 10px/1.2 var(--f-ui)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)!important}
 .stat svg{color:var(--ink-2)!important}
+.stat{min-width:0}.stat>div{min-width:0;max-width:100%}
+.stat b.lungo{font:700 13px/1.25 var(--f-title)!important;letter-spacing:.04em;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:640px){.stat{padding:10px 3px}.stat span{letter-spacing:.06em}}
 /* schede/filtri: linguette in ferro con lama cremisi in basso */
 .schede{gap:6px!important;border-bottom:1px solid var(--iron-line);padding-bottom:8px}
 .schede button{font:800 11.5px/1 var(--f-ui)!important;letter-spacing:.10em!important;text-transform:uppercase;padding:0 14px!important;position:relative}
@@ -732,3 +738,17 @@ nav.tabs .dot{background:var(--crimson-l);box-shadow:0 0 0 2px var(--bg-0),0 0 8
  .arena-ai{position:static;order:2;margin:6px 0 0}
  .carta-nemico5e{top:calc(62px + env(safe-area-inset-top));bottom:auto;transform-origin:50% 0;max-height:46vh}
 }
+/* scheda 5e: seconda barra = Sanità (osso), sotto quella della vita (cremisi) */
+.bar.sanita{margin-top:5px;height:6px}
+.bar.sanita i{background:linear-gradient(90deg,#4a4a50,#cfc8bc)}
+/* medaglione della compagnia: il ritratto resta dentro il cerchio; sotto, la Sanità come barra d'osso */
+.pedina .anello .pg-wrap{border-radius:50%}
+.pedina .anello .pg-slot{border-radius:50%;overflow:hidden}
+.pedina .anello .pg-slot>.art-img{border-radius:50%;object-position:50% 25%}
+.pedina .anello .pg-em{display:none}
+.pedina .san{height:4px;margin:4px 9px 0;background:var(--bg-3);border-radius:2px;overflow:hidden}
+.pedina .san i{display:block;height:100%;background:#cfc8bc}
+.fg-rt .pg-wrap,.fg-rt .pg-slot,.fg-rt .art-img{border-radius:50%;overflow:hidden}
+.fg-rt .pg-em{display:none}
+/* «Salvato»: sotto la testata, non sopra il pulsante dell'audio */
+#salvato{top:calc(64px + env(safe-area-inset-top))!important}

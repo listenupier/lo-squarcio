@@ -18,6 +18,11 @@ python3 - "$OUT/index.html" <<'PY'
 import sys
 p=sys.argv[1];s=open(p,encoding='utf8').read()
 i=s.index('<script')
+import re,time
+v=time.strftime('%Y%m%d%H%M')
+# stesso numero di versione su tutti i css e js: chi ha già aperto la demo non mescola file vecchi e nuovi
+s=re.sub(r'((?:href|src)="(?:css|js|lib)/[^"?]+)(?:\?v=[^"]*)?"',lambda m:m.group(1)+'?v='+v+'"',s)
+i=s.index('<script')
 s=s[:i]+"<script>window.SQ_ANTEPRIMA={campagna:'v2'};</script>\n"+s[i:]
 open(p,'w',encoding='utf8').write(s)
 PY

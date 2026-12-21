@@ -68,6 +68,8 @@
     }
     // con un capo in campo c'è un comune in meno: il capo da solo vale più di un comune
     const bersaglio = Math.max(2, D.mostriPerGiocatori(attivi.length) - (out.some((n) => NV.scheda(n.id) && NV.scheda(n.id).elite) ? 1 : 0));
+    // i boss finali stanno da soli: hanno già azioni leggendarie e tana (js/dnd5e/nemici-v2.js, SCALA_BOSS)
+    if (out.some((n) => NV.scheda(n.id) && NV.scheda(n.id).ruolo === 'boss')) return out.slice(0, 7).map((n) => ({ ...n, elite: true }));
     const pool = D.mostriDelloStrato(S.strato);
     while (out.length < bersaglio && pool.length) out.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null });
     return out.slice(0, 7).map((n) => ({ ...n, elite: Boolean((NV.scheda(n.id) && NV.scheda(n.id).elite) || n.mod === 'alfa') }));
@@ -98,7 +100,7 @@
       const v2 = NV2().scheda(n.id);
       const base = v2 || (n.id.startsWith('smarrito_') ? schedaSmarrito(S, n.id) : M[n.id]);
       if (!base) return;
-      const scheda = v2 ? v2 : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
+      const scheda = v2 ? NV2().perGiocatori(v2, attivi.length) : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
       c.nome = `${scheda.nome} ${i + 1}`;
       c.tipoMostro = n.id;

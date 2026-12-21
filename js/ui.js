@@ -139,7 +139,7 @@ function detta(id,b){
 }
 const bt=(a,l,cls='',dis)=>`<button class="bt ${cls}" data-a='${esc(JSON.stringify(a))}' ${dis?'disabled':''}>${l}</button>`;
 function mio(){const s=S();if(!s)return null;const p=Object.values(APP.miei).find(x=>s.membri.includes(x.id));return p?s.pgs[p.id]:null}
-const eco=p=>`<div class="eco" aria-label="Eco ${p.eco} su 10">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`;
+const eco=p=>is5e(p)?`<div class="san" aria-label="Sanità ${p.san??p.sanMax} su ${p.sanMax}"><i style="width:${Math.max(0,Math.min(100,Math.round((p.san??p.sanMax)/(p.sanMax||1)*100)))}%"></i></div>`:`<div class="eco" aria-label="Eco ${p.eco} su 10">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`;
 function pedina(p,{turno,capo,lett}={}){
  const giu=p.stato!=='ok';
  return `<div class="pedina ${turno?'turno':''} ${giu?'giu':''}" data-p="${esc(p.id)}"><div class="anello" style="--hp:${Math.round(p.hp/hm(p)*100)}" aria-label="${esc(p.nome)}, vita ${p.hp} su ${hm(p)}">${ritratto(p)}</div>${lett?`<span class="bad" title="legge">${ico('u_lettore','')}</span>`:capo?`<span class="bad" title="capo-cordata">${ico('u_capo','')}</span>`:p.stato==='terra'?`<span class="bad">${ico('u_terra','')}</span>`:''}<div class="nm">${esc(p.nome)}${p.owner===DEV?' ·tu':''}</div>${eco(p)}</div>`;
@@ -174,13 +174,13 @@ function vHome(){
 function vTutorial(){
  const t=APP.tutorial;if(!t||!TUT)return '';
  const step=TUT.STEP[t.step],tot=TUT.STEP.length;
- const lbl={muovi:'Muovi la pedina',prova:'Tira d20 (Percezione)',attacca:'Attacca il Ratto',lumite_eco:'Accendi Lumite e controlla Eco'};
- let h=`<div class="hero">${heroArt('home_hero')}<div class="tx"><p>Capitolo 0 · ${t.completato?'Completato':`Passo ${t.step+1} di ${tot}`}</p><h1>Tutorial Guidato</h1></div></div>`;
+ const lbl={muovi:'Muovi la pedina',prova:'Tira d20 (Percezione)',attacca:'Attacca il Ratto',lumite_eco:'Accendi la lumite e controlla la Sanità'};
+ let h=`<div class="hero">${heroArt('home_hero')}<div class="tx"><p>Capitolo 0 · ${t.completato?'Completato':`Passo ${t.step+1} di ${tot}`}</p><h1>Tutorial guidato</h1></div></div>`;
  h+=`<div class="board3d-wrap"><div id="board3d-tut" style="width:100%;height:100%"></div></div>${barraB3D()}`;
  if(!t.completato&&step){
   h+=`<div class="carta mt"><div class="nm">${esc(step.titolo)}</div><p class="sm" style="margin:6px 0">${esc(step.istruzione)}</p><p class="xs mut" style="margin:0;color:var(--mut)"><b>Come funziona:</b> ${esc(step.consiglio)}</p><button class="bt sang full mt" data-u="tut_step:${esc(step.azioneRichiesta)}">${esc(lbl[step.azioneRichiesta]||step.azioneRichiesta)}</button></div>`;
  }else{
-  h+=`<div class="carta storia mt"><div class="nm">Capitolo 0 completato</div><div class="tx">Sai muoverti, tirare il dado a 20 facce, colpire superando la Classe Armatura e tenere d'occhio lumite ed Eco. Ora puoi sederti al tavolo.</div></div>`;
+  h+=`<div class="carta storia mt"><div class="nm">Capitolo 0 completato</div><div class="tx">Sai muoverti, tirare il dado a 20 facce, colpire superando la Classe Armatura e tenere d'occhio lumite e Sanità. Ora puoi sederti al tavolo.</div></div>`;
  }
  if(t.ultimoEsito){
   h+=`<div class="carta mt" style="border-left:4px solid ${t.ultimoEsito.ok?'var(--sage)':'var(--sangl)'}"><div class="sm"><b>Esito:</b> ${esc(t.ultimoEsito.messaggio)}</div></div>`;
@@ -522,7 +522,7 @@ function vGioco(){
  if(c.descr)h+=`<div class="carta storia" style="margin-bottom:12px"><div class="tx" style="font-size:15.5px">${esc(c.descr)}</div></div>`;
  if(st&&s.fase==='stanza'){
   if(st.tipo==='reperto')h+=`<div class="giro"><div class="carta" style="margin-bottom:12px"><div class="row" style="flex-wrap:nowrap">${ico('o_'+st.oggetto,'ic')}<div><div class="nm" style="margin:0">${esc(OGGETTI[st.oggetto]?.n||'')}</div><div class="meta">Reperto: va nello zaino del capo-cordata. La lumite è divisa.</div></div></div></div></div>`;
-  if(st.tipo==='trappola'){const tr=TRAPPOLE.find(t=>t.id===st.trappola);h+=`<div class="giro"><div class="carta" style="margin-bottom:12px"><div class="row" style="flex-wrap:nowrap">${ico('s_trappola','ic')}<div><div class="nm" style="margin:0">${esc(tr?.n)}</div><div class="meta">${esc(tr?.t)}</div></div></div>${(st.esiti||[]).map(e=>`<div class="row sp sm"><b>${esc(e.chi)}</b><span>${e.n} → ${e.tot}: ${e.ok?'evitata':`−${e.dn} vita${e.eco?', +'+e.eco+' Eco':''}`}</span></div>`).join('')}</div></div>`}
+  if(st.tipo==='trappola'){const tr=TRAPPOLE.find(t=>t.id===st.trappola);h+=`<div class="giro"><div class="carta" style="margin-bottom:12px"><div class="row" style="flex-wrap:nowrap">${ico('s_trappola','ic')}<div><div class="nm" style="margin:0">${esc(tr?.n)}</div><div class="meta">${esc(tr?.t)}</div></div></div>${(st.esiti||[]).map(e=>`<div class="row sp sm"><b>${esc(e.chi)}</b><span>${e.n} → ${e.tot}: ${e.ok?'evitata':`−${e.dn} vita${e.eco?', '+SQ.testoMente(mio(),e.eco):''}`}</span></div>`).join('')}</div></div>`}
   if(st.tipo==='riposo'&&!st.risolta){const p=mio(),puo=p&&p.stato==='ok';return h+`<div class="vassoio"><div class="mano-t"><span>Riposo: trascinate una carta sul tappeto</span></div><div class="mano">${[['Dormite','+40% vita a tutti','s_riposo'],['Meditate',SQ.testoMente(p,-2)+' a tutti','m_resisti']].map(([t,d,ic],i)=>cartaMano({k:'r'+i,a:puo?{type:'voto',pid:p.id,v:i}:null,ic:ico(ic),nm:t,ds:d,extra:`<div class="gettoni">${chiVota(i).map(get).join('')}</div>`,cls:p&&c.voti[p.id]===i?'mia':''})).join('')}</div></div>`+aigmBox()+entraBox()}
   if(st.tipo==='mercante'){const p=mio();h+=`<div class="sec">Un mercante senza lingua</div><div class="banco">${(st.merce||[]).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,true,p);return `<div class="carta rar-b r${o.rar||0}">${ico("o_"+id)}${rarita(o)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${p?bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr):''}</div></div>`}).join('')}</div>`}
  }
@@ -566,6 +566,14 @@ function vTavoloGioco(){
 /* ---------- scheda ---------- */
 const emb5e=(cl,cls='')=>{const svg=ART.emblema('cavatore','em-svg');const n=IMG?.files?.['em_'+cl.id]?'em_'+cl.id:cl.emblema;return IMG?.wrap?IMG.wrap(n,svg,'em-slot '+cls,cl.gilda||cl.nome):svg};
 const razzaThumb=(k,genere)=>{const n='pg_'+k+(genere==='f'?'_f':'');return IMG?.files?.[n]?`<img class="razza-thumb" src="${esc(IMG.url(n))}" alt="" loading="lazy" onerror="this.remove()">`:''};
+/* Zaino con «Usa», «Equipaggia» e «Vendi»: uguale per i PG 5e (consumabili, reperti da vendere) e per quelli vecchi */
+function zainoBox(p,al,citta){
+ const s=S(),zaino=p.zaino||[];let h='';
+h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button class="carta rar-b r${OGGETTI[id]?.rar||0} ${SQ.affine(p,OGGETTI[id])?'affine':''}" data-u="ogg:${j}" aria-pressed="${APP.ogg===j}">${ico('o_'+id)}${rarita(OGGETTI[id])}${esc(OGGETTI[id]?.n)}</button>`).join('')||'<p class="mut sm">Vuoto.</p>'}</div>`;
+ const j=APP.ogg,id=zaino[j];if(id!=null&&OGGETTI[id]){const o=OGGETTI[id],a=[];if(al&&!is5e(p)&&['arma','armatura'].includes(o.tipo)&&!s.combat&&!s.combat5e)a.push(bt({type:'equip',pid:p.id,item:id},'Equipaggia'));if(al&&o.tipo==='consumo'&&!o.combat&&!s.combat&&!s.combat5e)a.push(bt({type:'usa',pid:p.id,item:id},'Usa'));if(al&&citta&&o.prezzo)a.push(bt({type:'vendi',pid:p.id,item:id},`Vendi · ${Math.floor(o.prezzo/2)}`,'leg'));
+  h+=`<div class="giro mt"><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('o_'+id,'ic')}<div><div class="nm" style="margin:0">${esc(o.n)}</div><div class="meta">${esc(is5e(p)?descrConsumo5e(o):descrOgg(o))}</div></div></div>${a.length?`<div class="row mt">${a.join('')}</div>`:''}</div></div>`}
+ return h;
+}
 function vScheda(){
  const s=S(),lista=Object.values(APP.miei);let h='';
  const p0=mio()||APP.miei[APP.mio]||lista[0],p=p0&&(s?.pgs[p0.id]||p0);
@@ -576,15 +584,15 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   const gildaNm=e5?(classeObj?`${classeObj.nome} · ${bgNm||classeObj.gilda}`:p.classe):(GILDE[p.gilda]?.n||p.gilda);
   const hpTot=e5?(p.hpMax||R5.hpMax(p)):hm(p);
   const liv=e5?(p.livello||R5.livelloDaXp(p.xp||0)):lv(p);
-  h+=`<div class="carta" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><div class="sch-rt">${ritratto(e5?{...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}:p,'')}</div><div style="flex:1"><h2 style="margin:0">${esc(p.nome)}</h2><div class="meta">${e5?'':ico('r_'+p.razza,'')}${esc(razzaNm)} ${e5?'· ':ico('g_'+p.gilda,'')}${esc(gildaNm)}</div><div class="meta mt">${ico('c_livello','')}Livello ${liv} · ${p.xp||0} punti esperienza${e5?glQ('xp'):''} ${ico('c_lumite','')}${p.lumite??20}</div>${p.stato==='morto'?`<div class="meta" style="color:var(--sang)">${ico('u_morte','')}Smarrito per sempre</div>`:''}</div></div>
-  <div class="row sp sm mt"><b>${ico('c_vita','')} Vita ${p.hp}/${hpTot}${e5?glQ('pf'):''}</b>${e5?`<b>${ico('c_eco','')} Sanità ${p.san??p.sanMax}/${p.sanMax}</b>`:`<b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b>`}</div>${e5?menteScheda(p):''}<div class="row sp sm mt"><b>${ico('c_lumite','')} Lumite ${p.lumite||0}</b>${s?.cassa?`<span class="xs">Cassa comune ${s.cassa}</span>`:''}</div><div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>${p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:var(--mut)">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
+  h+=`<div class="carta" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><div class="sch-rt">${ritratto(e5?{...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}:p,'')}</div><div style="flex:1"><h2 style="margin:0">${esc(p.nome)}</h2><div class="meta">${e5?'':ico('r_'+p.razza,'')}${esc(razzaNm)} ${e5?'· ':ico('g_'+p.gilda,'')}${esc(gildaNm)}</div><div class="meta mt">${ico('c_livello','')}Livello ${liv} · ${p.xp||0} punti esperienza${e5?glQ('xp'):''}</div>${p.stato==='morto'?`<div class="meta" style="color:var(--sang)">${ico('u_morte','')}Smarrito per sempre</div>`:''}</div></div>
+  <div class="row sp sm mt"><b>${ico('c_vita','')} Vita ${p.hp}/${hpTot}${e5?glQ('pf'):''}</b>${e5?`<b>${ico('c_eco','')} Sanità ${p.san??p.sanMax}/${p.sanMax}</b>`:`<b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b>`}</div>${e5?menteScheda(p):''}<div class="row sp sm mt"><b>${ico('c_lumite','')} Lumite ${p.lumite??20}</b>${s?.cassa?`<span class="xs">Cassa comune ${s.cassa}</span>`:''}</div><div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div>${e5?`<div class="bar sanita"><i style="width:${Math.max(0,Math.min(100,Math.round((p.san??p.sanMax)/(p.sanMax||1)*100)))}%"></i></div>`:`<div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`}${!e5&&p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:var(--mut)">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
   if(e5){
    const seme=D5.SEMI_PAURA.find(x=>x.id===p.semePaura);
    const PR5=window.SQ_PROGRESSIONE5E,AM5=window.SQ_AMBIENTE5E;
    const comp=PR5?PR5.competenza(liv):2;
    const sf=AM5?AM5.sfinimento52(p.sfinimento||0):{livello:p.sfinimento||0,malusD20:0};
    h+=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>{const v=p.stats?.[k]??10;return`<div class="stat"><div><b>${v}</b><span>${glN(k)} (${fmtMod(v)})${glQ(k)}</span></div></div>`}).join('')}</div>`;
-   h+=`<div class="stats mt" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat"><div>${ico('c_difesa','')}<b>${R5.calcolaCA(p)}</b><span>Classe Armatura${glQ('ca')}</span></div></div><div class="stat"><div><b>+${comp}</b><span>Competenza</span></div></div><div class="stat"><div><b>${sf.livello}${sf.malusD20?` (${sf.malusD20})`:''}</b><span>Sfinimento${glQ('sfinimento')}</span></div></div><div class="stat"><div><b style="font-size:13px">${esc(seme?.nome||'—')}</b><span>Seme di Paura</span></div></div></div>`;
+   h+=`<div class="stats mt" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat"><div>${ico('c_difesa','')}<b>${R5.calcolaCA(p)}</b><span>Classe Armatura${glQ('ca')}</span></div></div><div class="stat"><div><b>+${comp}</b><span>Competenza</span></div></div><div class="stat"><div><b>${sf.livello}${sf.malusD20?` (${sf.malusD20})`:''}</b><span>Sfinimento${glQ('sfinimento')}</span></div></div><div class="stat"><div><b class="lungo">${esc(seme?.nome||'—')}</b><span>Seme di Paura</span></div></div></div>`;
    if(PR5&&liv>=2&&D5.CLASSI){
     const elig=Object.entries(D5.CLASSI).filter(([k])=>k!==p.classe&&PR5.puoMulticlasse(p,k).ok).map(([,cl])=>cl.nome);
     if(elig.length)h+=`<p class="xs mut" style="margin:8px 2px 0"><b>Multiclasse ammissibili (SRD 5.2):</b> ${esc(elig.join(' · '))}</p>`;
@@ -602,13 +610,11 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   if(e5){
    const armi5e=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean);
    const arm5e=p.armatura?D5.ARMATURE[p.armatura]:null;
-   h+=`<div class="sec">Equipaggiamento 5e</div><div class="zaino">${armi5e.map(a=>`<div class="carta"><b>${esc(a.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">danni ${window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(a.danno[0],a.danno[1]):a.danno[0]+'d'+a.danno[1]}, ${esc(a.dannoTipo)}</span></div>`).join('')}${arm5e?`<div class="carta"><b>${esc(arm5e.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">Classe Armatura ${arm5e.caBase}</span></div>`:''}</div>`;
+   h+=`<div class="sec">Equipaggiamento</div><div class="zaino">${armi5e.map(a=>`<div class="carta"><b>${esc(a.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">danni ${window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(a.danno[0],a.danno[1]):a.danno[0]+'d'+a.danno[1]}, ${esc(a.dannoTipo)}</span></div>`).join('')}${arm5e?`<div class="carta"><b>${esc(arm5e.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">Classe Armatura ${arm5e.caBase}</span></div>`:''}</div>`;
+   h+=zainoBox(p,al,citta);
   }else{
-   const zaino=p.zaino||[];
    h+=`<div class="sec">Addosso</div><div class="zaino">${[p.arma,p.armatura].filter(id=>id&&OGGETTI[id]).map(id=>`<div class="carta rar-b r${OGGETTI[id].rar||0} ${SQ.affine(p,OGGETTI[id])?'affine':''}">${ico('o_'+id)}${rarita(OGGETTI[id])}${esc(OGGETTI[id].n)}<span class="xs" style="font-weight:500;color:var(--mut)">${esc(descrOgg(OGGETTI[id]))}</span></div>`).join('')}</div>`;
-   h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button class="carta rar-b r${OGGETTI[id]?.rar||0} ${SQ.affine(p,OGGETTI[id])?'affine':''}" data-u="ogg:${j}" aria-pressed="${APP.ogg===j}">${ico('o_'+id)}${rarita(OGGETTI[id])}${esc(OGGETTI[id]?.n)}</button>`).join('')||'<p class="mut sm">Vuoto.</p>'}</div>`;
-   const j=APP.ogg,id=zaino[j];if(id!=null&&OGGETTI[id]){const o=OGGETTI[id],a=[];if(al&&['arma','armatura'].includes(o.tipo)&&!s.combat&&!s.combat5e)a.push(bt({type:'equip',pid:p.id,item:id},'Equipaggia'));if(al&&o.tipo==='consumo'&&!o.combat&&!s.combat)a.push(bt({type:'usa',pid:p.id,item:id},'Usa'));if(al&&citta&&o.prezzo)a.push(bt({type:'vendi',pid:p.id,item:id},`Vendi · ${Math.floor(o.prezzo/2)}`,'leg'));
-    h+=`<div class="giro mt"><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('o_'+id,'ic')}<div><div class="nm" style="margin:0">${esc(o.n)}</div><div class="meta">${esc(descrOgg(o))}</div></div></div>${a.length?`<div class="row mt">${a.join('')}</div>`:''}</div></div>`}
+   h+=zainoBox(p,al,citta);
    if(GILDE[p.gilda])h+=`<div class="sec">Abilità</div><div class="zaino" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${GILDE[p.gilda].ab.map((a,i)=>`<div class="carta" style="${a.lv>lv(p)?'filter:grayscale(1) brightness(.6)':''};text-align:left;align-items:flex-start">${ico(`a_${p.gilda}_${i}`)}<b>${esc(a.n)}</b><span class="xs" style="font-weight:500;color:var(--mut)">${esc(a.t)}</span><span class="xs">liv ${a.lv} · ${a.eco} Eco</span></div>`).join('')}</div>`;
   }
  }
@@ -621,9 +627,9 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
  <div class="sec">Genere</div><div class="pick g2"><button class="carta" data-u="genere:m" aria-pressed="${N.genere!=='f'}"><b>Uomo</b></button><button class="carta" data-u="genere:f" aria-pressed="${N.genere==='f'}"><b>Donna</b></button></div>`;
  if(D5&&R5){
   h+=`<div class="sec">Background</div><div class="pick">${(D5.BACKGROUND||[]).map(b=>`<button class="carta" data-u="bg:${b.id}" aria-pressed="${N.background===b.id}"><b>${esc(b.nome)}</b><span class="xs">${esc(b.posizione)} · ${esc(b.desc)}</span></button>`).join('')}</div>`;
-  h+=`<div class="schede mt"><button data-u="modo:archetipo" aria-pressed="${N.modo==='archetipo'}">1-Tap Archetipi</button><button data-u="modo:custom" aria-pressed="${N.modo==='custom'}">Personalizza 5e</button></div>`;
+  h+=`<div class="schede mt"><button data-u="modo:archetipo" aria-pressed="${N.modo==='archetipo'}">Pronti da giocare</button><button data-u="modo:custom" aria-pressed="${N.modo==='custom'}">Personalizza</button></div>`;
   if(N.modo==='archetipo'){
-   h+=`<div class="sec">Archetipi Consigliati</div><div class="pick">${D5.ARCHETIPI.map(a=>`<button class="carta" data-u="arch:${a.id}" aria-pressed="${N.archetipo===a.id}"><b>${esc(a.nome)}</b><span class="xs">${esc(a.difficolta)} · ${esc(a.ruolo)}</span><span class="xs mut">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span></button>`).join('')}</div>`;
+   h+=`<div class="sec">Scegli chi sei</div><div class="pick">${D5.ARCHETIPI.map(a=>`<button class="carta" data-u="arch:${a.id}" aria-pressed="${N.archetipo===a.id}"><b>${esc(a.nome)}</b><span class="xs">${esc(a.difficolta)} · ${esc(a.ruolo)}</span><span class="xs mut">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span></button>`).join('')}</div>`;
   }else{
    h+=`<div class="sec">Razza (9)</div><div class="pick">${Object.entries(D5.RAZZE).map(([k,r])=>`<button class="carta" data-u="razza5e:${k}" aria-pressed="${N.razza===k}">${razzaThumb(k,N.genere)}<b>${esc(r.nome)}</b><span class="xs">Vel ${r.vel}m${r.scurovisione?` · Scuro ${r.scurovisione}m`:''}</span></button>`).join('')}</div>`;
    h+=`<div class="sec">Classe (12)</div><div class="pick">${Object.entries(D5.CLASSI).map(([k,cl])=>`<button class="carta" data-u="classe5e:${k}" aria-pressed="${N.classe===k}">${emb5e(cl)}<b>${esc(cl.nome)}</b><span class="xs">${esc(cl.gilda)} · d${cl.dv}</span></button>`).join('')}</div>`;
@@ -638,8 +644,9 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
  return h;
 }
 function vDiario(){const s=S();return `<h2>Diario</h2>${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`}
+const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2?'&campagna=v2':'');
 function vTavolo(){
- const link=location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2?'&campagna=v2':'');
+ const link=linkTavolo();
  let qr='';try{const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
  return `<div class="mat"><div class="tit">Fate sedere gli altri</div><div class="carta" style="text-align:center"><div class="code">${esc(APP.code)}</div><div class="qr mt">${qr}</div><p class="xs" style="overflow-wrap:anywhere;color:var(--mut)">${esc(link)}</p><button class="bt full" data-u="copialink">${ico('u_copia','')}Copia il link</button>${host()&&!NET.LOCALE?`<p class="xs" style="color:var(--mut)">${NET.collegati} telefoni collegati a questo.</p>`:''}</div></div>
  ${host()?`<div class="carta"><h3>Salvataggio</h3><p class="sm" style="color:var(--mut)">La partita si salva da sola su questo telefono. Per spostarla, copia il salvataggio e incollalo sull'altro.</p><div class="row">${`<button class="bt" data-u="copiasave">${ico('u_salva','')}Copia salvataggio</button>`}<button class="bt leg" data-u="chiudi">Chiudi la lobby</button></div></div>
@@ -673,11 +680,13 @@ const etichettaVista=v=>v==='topdown'?'Vedi inclinato':"Vedi dall'alto";
 const barraB3D=()=>`<div class="b3d-barra"><div class="b3d-leg"><span><i class="lg-mov"></i>puoi muoverti</span><span><i class="lg-att"></i>bersaglio</span><span><i class="lg-buio"></i>non vedi</span><span><i class="lg-turno"></i>di turno</span></div><button class="bt board3d-toggle" data-u="vista3d">${etichettaVista(vistaB3D())}</button></div>`;
 /* Solo grafica dello scontro 5e. Ritratti dei nemici v2 sui segnalini 3D (se l'immagine non c'è resta l'iniziale). */
 /* fascia del gruppo e carta alleato (js/fascia-gruppo5e.js, js/carta-nemico5e.js): ritratto del PG e tocco = evidenza + carta */
-function ritrattoPg5e(id){const p=scontro5eAttivo()?.creature?.[id]?.ref;try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
+/* nella partita vera la creatura non porta con sé la scheda (ref): si prende dal gruppo */
+const schedaPg5e=id=>scontro5eAttivo()?.creature?.[id]?.ref||S()?.pgs?.[id]||null;
+function ritrattoPg5e(id){const p=schedaPg5e(id);try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
 function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!NV||!IM||!pedine)return pedine;
  return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];
-  if(p.tipo!=='mostro'){const k=c?.ref?chiavePg(c.ref):'';return k&&IM.files[k]?{...p,imgUrl:IM.url(k)}:p}
+  if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id),k=sch?chiavePg(sch):'';return k&&IM.files[k]?{...p,imgUrl:IM.url(k)}:p}
   const img=c&&NV.scheda(c.tipoMostro)?.img;return img&&IM.files[img]?{...p,imgUrl:IM.url(img)}:p})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
    Si chiama prima di aggiornare le pedine, così anche chi è appena caduto ha ancora la sua posizione. */
@@ -792,6 +801,8 @@ function render(){
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
  $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suono acceso':'Suono spento');
  montaBoard3D();
+ /* finito lo scontro, i dadi ancora in coda non devono rotolare sopra la storia */
+ if(!vista5()&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
  window.SQ_FASCIA5E?.aggiorna(APP.tab==='gioco'?vista5():null,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
  mostraFlash();suoniNuovi();feritePg();avvisa(dafare);
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
@@ -978,7 +989,7 @@ document.addEventListener('click',e=>{
    return;
   }
   case 'crea':{APP.creaNuovo=false;const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else{const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);const arr=[15,14,13,12,10,8];const stats={};ord.forEach((k,i)=>{stats[k]=arr[i]});const competenze=(c.abilitaScelta||[]).slice(0,c.numAbilita||2);const armi=c.armi?.includes('da_guerra')?[c.statPri==='DES'?'stocco':'spada_lunga']:c.armi?.includes('spada_corta')?['spada_corta']:c.armi?.includes('bastone')?['bastone']:c.armi?.includes('semplici')?['mazza']:['pugnale'];const armMap={pesante:'cotta_maglia',media:'corazza_scaglie',leggera:'armatura_cuoio'};const armatura=armMap[c.armaturaMax]||null;const incantesimi=c.incantatore?Object.values(D5.INCANTESIMI).filter(sp=>sp.livello<=1&&sp.classi?.includes(c.id)).slice(0,4).map(sp=>sp.id):[];p=R5.creaPg({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura,stats,competenze,armi,armatura,scudo:!!c.scudo,incantesimi})}p.v5e=true;p.genere=N.genere==='f'?'f':'m';p.gilda=GILDE[N.gilda]?N.gilda:'cavatore';p.ritratto=1;p.lumite=20;p.zaino=p.zaino||p.equip||[]}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(`${nome} è pronto per ${V2?'la discesa':'il Taglio'}`);if(S())APP.tab='gioco';return render()}
-  case 'copialink':case 'copiasave':{const txt=k==='copialink'?location.origin+location.pathname+'?t='+APP.code:JSON.stringify(S());navigator.clipboard?.writeText(txt).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto per selezionare'));return}
+  case 'copialink':case 'copiasave':{const txt=k==='copialink'?linkTavolo():JSON.stringify(S());navigator.clipboard?.writeText(txt).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto per selezionare'));return}
  }
 });
 
@@ -1014,7 +1025,7 @@ else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
  if(/^[1-9]$/.test(e.key)){const c=document.querySelectorAll('.mano .carta')[+e.key-1];if(c){c.click();e.preventDefault()}return}
- const tab={g:'gioco',s:'scheda',d:'diario',l:'lobby'}[e.key.toLowerCase()];
+ const tab={g:'gioco',s:'scheda',d:'diario',l:'tavolo'}[e.key.toLowerCase()];
  if(tab){const b=document.querySelector(`nav.tabs [data-u="tab:${tab}"]`);if(b){b.click();e.preventDefault()}}
 });
 (new MutationObserver(()=>{document.querySelectorAll('.mano .carta').forEach((c,i)=>{if(i<9&&c.dataset.tasto!==String(i+1))c.dataset.tasto=String(i+1)})})).observe(document.body,{childList:true,subtree:true});
