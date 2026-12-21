@@ -64,7 +64,7 @@ test('numero fluttuante: testo e colore per danno, cura e critico (palette barat
   const V = carica();
   assert.deepEqual({ ...V.stileNumero(7) }, { testo: '−7', col: '#EC7A7E', px: 26 });
   assert.deepEqual({ ...V.stileNumero(5, { tipo: 'cura' }) }, { testo: '+5', col: '#4EB869', px: 26 });
-  assert.deepEqual({ ...V.stileNumero(12, { crit: true }) }, { testo: '−12', col: '#F6D78A', px: 34 });
+  assert.deepEqual({ ...V.stileNumero(12, { crit: true }) }, { testo: '−12', col: '#EFEAE2', px: 34 });
 });
 
 test('numero fluttuante: «mancato» è un testo breve e spento', () => {
@@ -72,7 +72,7 @@ test('numero fluttuante: «mancato» è un testo breve e spento', () => {
   const s = V.stileNumero(0, { tipo: 'mancato' });
   assert.equal(s.testo, 'mancato');
   assert.ok(s.px < 26);
-  assert.equal(s.col, '#9b8b73');
+  assert.equal(s.col, '#888480');
 });
 
 test('colpoSuPunto: disegna fendenti, archi, magia e cura su coordinate schermo senza errori', () => {

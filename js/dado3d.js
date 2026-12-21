@@ -37,7 +37,7 @@ const D3={
     ctx.beginPath();s.a.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
     const lum=Math.max(0,Math.min(1,.35+.5*(s.c[2])+.2*s.c[1]));
     ctx.fillStyle=`rgb(${Math.round(70+150*lum)},${Math.round(62+140*lum)},${Math.round(52+120*lum)})`;ctx.fill();
-    ctx.lineWidth=2;ctx.strokeStyle='#14100c';ctx.lineJoin='round';ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle='#111113';ctx.lineJoin='round';ctx.stroke();
     if(s.z>.35){const cx=(s.a[0].x+s.a[1].x+s.a[2].x)/3,cy=(s.a[0].y+s.a[1].y+s.a[2].y)/3;
      ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle='#2a0d10';ctx.font=`800 ${Math.round(W*.14)}px "Grenze Gotisch",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})()),0,0);ctx.restore()}
    }

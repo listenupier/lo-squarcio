@@ -59,7 +59,7 @@
  --legno:var(--bg-0);--legno2:var(--bg-1);--panno:var(--bg-1);--panno2:var(--bg-2);--cuc:#2a2a2f;
  --osso:var(--ink-1);--mut:var(--ink-2);--ottone:var(--gold);--ottone2:var(--gold-bright);
  --sang:var(--crimson);--sangl:var(--crimson-l);--lacca:var(--crimson-l);
- --carta:var(--ink-1);--carta2:var(--ink-2);
+ --carta:var(--ink-1);--carta2:var(--ink-2);--inch:var(--ink-1);--inch2:var(--ink-2);--lum:var(--lumite);
  --ui-sfondo-pannello:none;--ui-cornice-pannello:none;--ui-cornice-carta:none;--ui-divisore:none;
  --ui-bottone-primario:none;--ui-bottone-primario-premuto:none;--ui-bottone-secondario:none;--ui-bottone-disabilitato:none;
  --ui-barra-vita:none;--ui-barra-eco:none;--ui-tab-barra:none;--ui-testata-titolo:none;--ui-badge-livello:none;--ui-glow-selezione:none;
@@ -628,3 +628,99 @@ main.wrap:has(.arena5e){padding:6px 10px calc(68px + env(safe-area-inset-bottom)
 .pedina.giu{opacity:1;filter:none}
 .pedina.giu .anello{opacity:.42;filter:grayscale(1)}
 .pedina.giu .nm{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--crimson-l)}
+
+/* ============================================================
+   Schermate secondarie (Scheda, Diario, Lobby, Bottega, Accampamento,
+   Epilogo, Tutorial): stesse superfici, stesse cornici, stessi stati.
+   ============================================================ */
+/* toast e salvataggio: lastra d'ossidiana con lama cremisi */
+#toast{background:var(--bg-2)!important;color:var(--ink-1)!important;border:1px solid var(--iron-line);border-left:3px solid var(--crimson-l);
+ border-radius:var(--raggio-s)!important;font:800 13px/1.3 var(--f-ui)!important;letter-spacing:.04em;box-shadow:0 3px 0 #000,0 16px 30px -10px #000!important}
+#salvato{font-family:var(--f-ui)!important;color:var(--ink-2)!important;background:rgba(7,7,8,.88)!important;border:1px solid var(--iron-line);border-radius:var(--raggio-s)!important}
+/* codice lobby e QR */
+.code{font:900 clamp(40px,11vw,56px)/1 var(--f-title)!important;letter-spacing:.18em;color:var(--ink-1)!important;text-shadow:0 3px 0 #000}
+.qr svg{background:var(--ink-1);padding:8px;border-radius:var(--raggio-s);box-shadow:0 3px 0 #000}
+/* statistiche: placche quadrate, numero grande */
+.stats{gap:8px}
+.stat{aspect-ratio:auto!important;min-height:78px;padding:10px 6px}
+.stat b{font-size:28px!important;line-height:1}
+.stat span{font:800 10px/1.2 var(--f-ui)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)!important}
+.stat svg{color:var(--ink-2)!important}
+/* schede/filtri: linguette in ferro con lama cremisi in basso */
+.schede{gap:6px!important;border-bottom:1px solid var(--iron-line);padding-bottom:8px}
+.schede button{font:800 11.5px/1 var(--f-ui)!important;letter-spacing:.10em!important;text-transform:uppercase;padding:0 14px!important;position:relative}
+.schede button[aria-pressed=true]::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;background:var(--crimson-l)}
+/* details/summary: righe forgiate */
+details>summary{font:800 12px/1.2 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+details>summary::before{content:"";width:6px;height:6px;margin-right:10px;border-right:1.5px solid var(--ink-2);border-bottom:1.5px solid var(--ink-2);transform:rotate(-45deg);transition:transform .16s var(--ease-out)}
+details[open]>summary::before{transform:rotate(45deg)}
+details[open]>summary{color:var(--ink-1)}
+/* zaino, banco e mano: stesse carte di ferro */
+.zaino .carta,.banco .carta{padding:10px!important}
+.zaino .carta .ic,.banco .carta .ic,.carta .row>svg.ic{color:var(--ink-1)!important}
+.mano .carta{transform:none}
+.mano .carta:nth-child(odd),.mano .carta:nth-child(even){transform:none}
+.mano .carta.off{filter:grayscale(1) brightness(.6)}
+.get{color:#0e0e10!important;box-shadow:0 0 0 1px #000,0 2px 0 #000!important}
+/* pedine: medaglione d'ardesia */
+.pedina .anello{background:conic-gradient(var(--crimson-l) calc(var(--hp)*1%),var(--bg-3) 0)!important}
+.pedina .anello>svg{background:var(--bg-0)!important;box-shadow:0 0 0 1.5px #000!important}
+.pedina .bad{background:var(--bg-2)!important;color:var(--ink-1)!important;box-shadow:0 0 0 1px var(--iron-line),0 2px 0 #000!important}
+.pedina .eco i{background:var(--bg-3)}.pedina .eco i.on{background:var(--eco);box-shadow:none}
+.pips i.on{background:var(--eco)!important;box-shadow:none!important}
+/* log del diario */
+.log li.crit b{color:var(--sage)}.log li.fail b,.log li.morte{color:var(--crimson-l)}
+.log time{font:800 10.5px var(--f-ui);letter-spacing:.08em;color:var(--ink-3)}
+/* glossario: fumetto d'ossidiana */
+.gl-q{background:var(--bg-3)!important;color:var(--ink-1)!important;box-shadow:0 0 0 1px var(--iron-line);font-family:var(--f-ui)!important}
+.gl-fumetto{background:var(--bg-2)!important;color:var(--ink-1)!important;border-radius:var(--raggio-s)!important;
+ box-shadow:0 0 0 1px var(--iron-line),0 3px 0 #000,0 14px 28px -8px #000!important;font-family:var(--f-ui)!important}
+.gl-fumetto b{font:700 13px/1.2 var(--f-title)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-1)}
+.gl-fumetto i{color:var(--ink-2)!important}
+.gl-q:focus-visible,.gl-t:focus-visible,.fg-pg:focus-visible,:focus-visible{outline-color:var(--ink-1)!important}
+/* carta del nemico 5e: lastra con lama cremisi */
+.carta-nemico5e{border-radius:var(--raggio)!important;background:linear-gradient(180deg,#17171a,var(--bg-0))!important;color:var(--ink-1)!important;
+ border:1px solid var(--iron-line);border-top:2px solid var(--crimson);box-shadow:0 4px 0 #000,0 22px 44px -10px #000!important}
+.carta-nemico5e h2{font:700 16px/1.15 var(--f-title)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-1)!important}
+.carta-nemico5e .cn-ritratto{border-radius:var(--raggio-s)!important;background:var(--bg-0)!important;box-shadow:0 0 0 1px var(--iron-line),0 3px 0 #000!important}
+.carta-nemico5e .cn-iniz,.fg-iniz{font-family:var(--f-title)!important;color:var(--ink-1)!important}
+.carta-nemico5e .cn-barra{border-radius:2px!important;background:var(--bg-0)!important;box-shadow:inset 0 0 0 1px var(--iron-line)!important}
+.carta-nemico5e .cn-barra i{background:linear-gradient(90deg,var(--crimson-s),#c92c34)!important}
+.carta-nemico5e .cn-ca{color:var(--ink-2)!important}.carta-nemico5e .cn-ca b,.carta-nemico5e .cn-azioni b{color:var(--ink-1)!important}
+.carta-nemico5e .cn-x{border-radius:var(--raggio-s)!important;background:var(--bg-2)!important;color:var(--ink-1)!important;box-shadow:0 0 0 1px var(--iron-line),0 2px 0 #000!important}
+.carta-nemico5e .cn-cond span{border-radius:var(--raggio-s)!important;background:var(--crimson-s)!important;box-shadow:0 0 0 1px rgba(234,125,132,.4)!important;color:var(--ink-1)!important}
+.carta-nemico5e .cn-azioni li{border-radius:var(--raggio-s)!important;background:var(--bg-2)!important;border:1px solid var(--iron-line)}
+.carta-nemico5e .cn-difese{color:var(--ink-2)!important}
+/* fascia gruppo: dettagli ferro */
+.fg-rt{background:var(--bg-3)!important}
+.fg-nome{font:800 12px/1.1 var(--f-ui)!important;letter-spacing:.04em}
+.fg-riga{color:var(--ink-2)!important;font-family:var(--f-ui)!important}
+.fg-num{color:var(--ink-1)!important}.fg-pg.basso .fg-num{color:var(--crimson-l)!important}
+.fg-barra{border-radius:2px!important;background:var(--bg-0)!important}
+.fg-perso{background:#4a1014!important}.fg-perso.flash{background:var(--crimson-l)!important}
+.fg-pg.colpito{background:linear-gradient(180deg,#2a0c10,var(--bg-2))!important}
+/* tabellone: interruttore vista, legenda, dado */
+.board3d-toggle,.board3d-dice{border-radius:var(--raggio-s)!important;border:1px solid var(--iron-line)!important;background:rgba(14,14,16,.92)!important;
+ color:var(--ink-1)!important;font:800 11.5px/1 var(--f-ui)!important;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 0 #000,0 8px 16px -6px #000!important}
+.board3d-dice{font:900 18px/1 var(--f-title)!important}
+.board3d-dice.crit{border-color:var(--ink-1)!important}.board3d-dice.fumble{border-color:var(--crimson-l)!important;color:var(--crimson-l)!important}
+.b3d-leg{font-family:var(--f-ui)!important;color:var(--ink-2)!important}
+.b3d-leg .lg-mov{background:rgba(49,168,154,.32)!important;box-shadow:inset 0 0 0 2px var(--lumite)!important}
+.b3d-leg .lg-att{background:rgba(143,25,32,.5)!important;box-shadow:inset 0 0 0 2px var(--crimson-l)!important}
+.b3d-leg .lg-buio{background:repeating-linear-gradient(135deg,#202024 0 3px,#4a4a50 3px 4px)!important}
+.b3d-leg .lg-turno{box-shadow:inset 0 0 0 3px var(--ink-1)!important}
+.board3d-wrap{background:linear-gradient(rgba(7,7,8,.88),rgba(7,7,8,.88)),url(../art/scontro_banner.webp) center/cover no-repeat,var(--bg-0)!important}
+.board3d-wrap::after{background:radial-gradient(120% 95% at 50% 50%,transparent 58%,rgba(0,0,0,.6) 100%)!important}
+/* tiro: testi coerenti col medaglione */
+.tiro-sotto,.tiro-danno{font-family:var(--f-ui)!important;color:var(--ink-2)!important}
+.tiro-n{font-family:var(--f-title)!important;color:var(--ink-1)!important}
+.tiro-es{font-family:var(--f-title)!important}
+.tiro-es.ok{color:var(--sage)!important}.tiro-es.ko{color:var(--crimson-l)!important}
+/* stato connessione */
+#stato i{background:var(--ink-3)}#stato.ok i{background:var(--sage)!important;box-shadow:0 0 6px rgba(58,168,115,.6)!important}#stato.ko i{background:var(--crimson-l)}
+/* pallino «tocca a te» */
+nav.tabs .dot{background:var(--crimson-l);box-shadow:0 0 0 2px var(--bg-0),0 0 8px rgba(234,125,132,.6)}
+/* tasto scorciatoia desktop */
+@media (min-width:900px) and (pointer:fine){.mano .carta[data-tasto]::after{color:var(--ink-2)!important;border-color:var(--iron-line)!important;background:var(--bg-0)!important;font-family:var(--f-ui)!important}}
+/* mano: vassoio d'ossidiana */
+.vassoio{background:linear-gradient(to bottom,transparent,rgba(7,7,8,.94) 26px,var(--bg-0))}
