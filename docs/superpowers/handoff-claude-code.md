@@ -2,6 +2,16 @@
 
 Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessione cloud di Claude; qui c'è tutto lo stato che serve.
 
+## Aggiornamento 22 dicembre 2026: demo v2
+
+- Demo: https://listenupier.github.io/lo-squarcio/demo-v2/ (cartella `demo-v2/` di `gh-pages`, generata da `scripts/demo-pages.sh`).
+- Poteri di classe veri nello scontro: `js/dnd5e/privilegi5e.js`. I testi `privilegi` in `data5e.js` descrivono anche cose non costruite: non fidarsi.
+- Magie da imparare salendo di livello: azione `impara`. Ogni azione nuova va aggiunta anche alla lista in `js/campagna.js`.
+- Difficoltà: `tempra()` in `js/scontro5e-live.js`.
+- Ambientazioni 3D: `js/arredi3d.js` e `art/arredi/`. Se tocchi css o js, alza il `?v=` in `index.html`.
+- Versus: `versus.html`, `js/versus/`.
+- Da provare: telefoni veri su reti diverse, fluidità 3D su telefoni economici.
+
 ## Stato del codice
 - Branch `dnd5e-merge` (questo): contiene `dnd5e` (motore 5e, tabellone 3D, Master IA Gemini, tutorial) con dentro `main` (arte, modalità Onore, vault, fix lentezza). Merge fatto, 131/131 test (`node --test test/*.test.js`).
 - Il vault è in `docs/il-baratro-vault` ed è importato nel gioco in `js/content/vault_storia.js` con `scripts/vault-import.js`. Il vault usa già i nuovi nomi dei personaggi (Gnese Cima, Giobatta Cima, Adelasia Cassone, Zanetta Spluga, Alvise Mezzaluce, Madre Bonadonna del Sale, Bastiana Bigio, Reggimento di Orlo). Gli identificatori dei segni (es. `bruno_salvo`) sono rimasti volutamente.
