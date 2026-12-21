@@ -134,3 +134,9 @@ Icone utilizzate (114):
 - PeerJS - licenza MIT
 - qrcode-generator - licenza MIT
 - earshot (Leon Lin) - licenza MIT
+
+## Arredi 3D del tabellone
+
+I modelli, le texture e i pavimenti in `art/arredi/` sono originali, creati per Il Baratro con gli script in `scripts/arredi3d/` (Blender via Python, pacchetto `bpy`). Non contengono modelli o texture di terzi: nessuna licenza esterna da citare e nessun vincolo all'uso commerciale. Blender (GPL) è solo lo strumento: la licenza non si estende alle opere prodotte.
+
+Librerie nel gioco: three.js (MIT).
