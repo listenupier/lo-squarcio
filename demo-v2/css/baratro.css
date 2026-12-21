@@ -837,3 +837,6 @@ body:has(#tiro5e .tiro-carta.solo3d:not(.fermo)) :is(.arena-msg,.arena-ai.lezion
 .bt.magia b{font-size:14px}.bt.magia .xs{white-space:normal;font-weight:400;color:var(--ink-2)}
 .cresci{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
 .scelte-lista .prob{color:var(--ottone2)}
+
+/* sul telefono il consiglio copre la legenda: finché c'è, la legenda aspetta */
+@media (max-width:640px){.arena-ai~.arena-leg{display:none}}

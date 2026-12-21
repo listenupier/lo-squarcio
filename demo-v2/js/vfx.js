@@ -248,10 +248,12 @@ function dopoRender(S,p){
  /* risorse del mio condannato: lumite, Eco, livello */
  if(p&&S){const id=p.id,o=ris[id],lv=root.SQ?.lvl?.(p);const now={lum:p.lumite||0,eco:p.eco||0,lv,xp:p.xp||0,san:p.v5e&&Number.isFinite(p.san)?p.san:null};
   if(o){const med=box(elP(id))||{x:W*.2,y:100,w:60,h:60};
-   if(now.lum>o.lum){scritta(med.x,med.y+30,'+'+(now.lum-o.lum)+' lumite','lum');motes(med.x,med.y,16,'#7ff5d6');avvia();suona('lumite',.6)}
+   /* il testo sta di fianco al medaglione, non sopra il viso */
+   const nx=med.x+med.w/2+70<W-60?med.x+med.w/2+70:med.x-med.w/2-70;
+   if(now.lum>o.lum){scritta(nx,med.y+16,'+'+(now.lum-o.lum)+' lumite','lum');motes(med.x,med.y,16,'#7ff5d6');avvia();suona('lumite',.6)}
    const menteGiu=now.san!=null?o.san!=null&&now.san<o.san:now.eco>o.eco;
-   if(menteGiu){scritta(med.x,med.y+30,now.san!=null?'−'+(o.san-now.san)+' Sanità':'+'+(now.eco-o.eco)+' Eco','eco');for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:med.x+Math.cos(a)*40,y:med.y+Math.sin(a)*40,vx:-Math.sin(a)*2,vy:Math.cos(a)*2,g:0,t:0,T:rnd(40,60),s:2,col:'#b48cff',tipo:'mo'})}avvia();suona('eco',.7)}
-   if(lv&&o.lv&&lv>o.lv){impatto(med.x,med.y,70,'#f5f1eb',0);anello(med.x,med.y,90,'rgba(239,234,226,',6,36);motes(med.x,med.y,40,'#ddd9d3');scritta(W/2,H*.4,'Livello '+lv,'crit');avvia();suona('livello',1)}}
+   if(menteGiu){scritta(nx,med.y+44,now.san!=null?'−'+(o.san-now.san)+' Sanità':'+'+(now.eco-o.eco)+' Eco','eco');for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:med.x+Math.cos(a)*40,y:med.y+Math.sin(a)*40,vx:-Math.sin(a)*2,vy:Math.cos(a)*2,g:0,t:0,T:rnd(40,60),s:2,col:'#b48cff',tipo:'mo'})}avvia();suona('eco',.7)}
+   if(lv&&o.lv&&lv>o.lv){impatto(med.x,med.y,70,'#f5f1eb',0);anello(med.x,med.y,90,'rgba(239,234,226,',6,36);motes(med.x,med.y,40,'#ddd9d3');scritta(W/2,H*.4,'Livello '+lv,'crit liv');avvia();suona('livello',1)}}
   ris[id]=now}
 }
 

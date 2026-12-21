@@ -3,12 +3,6 @@
   'use strict';
 
   const TILE_SIZE = 1;
-  const STRATO_TINT = [
-    0x19191b, 0x171719, 0x141b18, 0x18181a,
-    0x18181a, 0x161618, 0x161618, 0x171719,
-    0x1a1416, 0x18181a, 0x171214, 0x0c0a0d
-  ];
-
   /* ---------- animazioni leggere del tabellone (pure, testabili) ----------
      Entrate con ease-out; durate brevi; con "riduci movimento" niente onde né rimbalzi. */
   const ONDA_PASSO_MS = 90;    // ritardo per ogni passo di distanza dal personaggio
@@ -17,7 +11,7 @@
   const PULSA_MS = 280;        // pulsazione della cella toccata
   const RIMBALZO_MS = 260;     // rimbalzo della pedina attiva all'arrivo
   const OPACITA_CELLA = 0.34;
-  const FOG_PX = 16;         // pixel di nebbia per casella (serve al tratteggio)
+  const BUIO_MAX = 0.8;      // le caselle non viste restano leggibili come sagome (1 = nero pieno)
   const LENTO_MS = 30;       // oltre questo tempo per disegno la resa si alleggerisce da sola
   const BORDO_SP = 0.07;
   /* movimento in osso monocromo (scelta di Pietro): il contorno è tratteggiato, l'anello del turno resta pieno */
@@ -189,38 +183,6 @@
 
   function canvas2d(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-  // pavimento pulito stile gioco tattico (scacchiera morbida con smusso netto, niente rumore né crepe)
-  function texturaPavimento(THREE, mappa, tint, px) {
-    const cols = mappa.cols || 10;
-    const rows = mappa.rows || 10;
-    const c = canvas2d(cols * px, rows * px);
-    const ctx = c.getContext('2d');
-    const r = (tint >> 16) & 255, g = (tint >> 8) & 255, b = tint & 255;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const pari = (x + y) % 2 === 0;
-        const gBase = pari ? 34 : 44;
-        const X = x * px, Y = y * px, gap = Math.max(2, Math.round(px * 0.05));
-        const rad = Math.max(2, Math.round(px * 0.07));
-        ctx.fillStyle = '#070709';
-        ctx.fillRect(X, Y, px, px);
-        const rx = X + gap, ry = Y + gap, rw = px - gap * 2, rh = px - gap * 2;
-        ctx.beginPath();
-        ctx.moveTo(rx + rad, ry); ctx.lineTo(rx + rw - rad, ry); ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
-        ctx.lineTo(rx + rw, ry + rh - rad); ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
-        ctx.lineTo(rx + rad, ry + rh); ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
-        ctx.lineTo(rx, ry + rad); ctx.quadraticCurveTo(rx, ry, rx + rad, ry); ctx.closePath();
-        ctx.fillStyle = 'rgb(' + gBase + ',' + gBase + ',' + gBase + ')';
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.07)';
-        ctx.fillRect(rx + rad, ry + 1, Math.max(0, rw - rad * 2), Math.max(1, Math.round(px * 0.04)));
-      }
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.anisotropy = 2;
-    return tex;
-  }
-
   // lati dei muri: blocchi neutri in carbone e grafite
   function texturaMuro(THREE, px) {
     const c = canvas2d(px, px);
@@ -369,6 +331,17 @@
     while (group.children.length > 0) group.remove(group.children[0]);
   }
 
+  const arredi = () => (typeof module !== 'undefined' && module.exports ? require('./arredi3d.js') : root.SQ_ARREDI3D);
+
+  /* vista inclinata: spostamento della mappa in coordinate dello schermo (orizzontale e verticale), con il suo limite */
+  const INCLINA = 0.6143; // seno dell'angolo della camera inclinata: quanto si accorcia la profondità
+  function limitaPanIso(panX, panZ, cols, rows, metaW, metaH, margine = 0.6) {
+    const meta = (cols + rows) / 2 / Math.SQRT2;
+    const u = limitaPan((panX - panZ) / Math.SQRT2, meta + margine, metaW);
+    const v = limitaPan((panX + panZ) / Math.SQRT2, meta + margine, metaH / INCLINA);
+    return { panX: (u + v) / Math.SQRT2, panZ: (v - u) / Math.SQRT2 };
+  }
+
   function init(containerEl, options = {}) {
     const THREE = root.THREE;
     if (!THREE || !containerEl || typeof document === 'undefined') {
@@ -392,7 +365,6 @@
     }
 
     renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = false;
 
     const width = containerEl.clientWidth || 360;
     const height = containerEl.clientHeight || 320;
@@ -427,15 +399,27 @@
     const nav = typeof navigator !== 'undefined' ? navigator : {};
     const QUALITA = sceltaQualita({ qualita: options.qualita, mobile: isMobile, core: nav.hardwareConcurrency, memoria: nav.deviceMemory });
     // luce più bassa e fredda attorno, calda dove ci sono le torce: il tavolo «si accende» vicino ai personaggi
-    scene.add(new THREE.AmbientLight(0xc5c1bb, 0.4));
-    scene.add(new THREE.HemisphereLight(0x9d9993, 0x1d1d1f, 0.32));
+    scene.add(new THREE.AmbientLight(0xc5c1bb, 0.62));
+    scene.add(new THREE.HemisphereLight(0xb5b1ab, 0x2a2a2c, 0.5));
+    // ombre degli arredi: fisse, calcolate una volta sola a ogni mappa (niente costo per fotogramma)
+    renderer.shadowMap.enabled = QUALITA === 'alta';
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
     const ombraTex = texturaOmbra(THREE);
     // torcia del personaggio di turno: una sola luce che passa di pedina in pedina (numero di luci costante)
     const torcia = new THREE.PointLight(0xb5b1ab, 0, 5.2, 1.4);
     torcia.position.set(0, 1.15, 0);
     scene.add(torcia);
-    const dirLight = new THREE.DirectionalLight(0xede9e3, 0.5);
-    dirLight.position.set(6, 12, 8);
+    const dirLight = new THREE.DirectionalLight(0xede9e3, 1.05);
+    dirLight.position.set(-7, 12, 5);
+    if (QUALITA === 'alta') {
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(2048, 2048);
+      dirLight.shadow.bias = -0.0012;
+      dirLight.shadow.normalBias = 0.02;
+      const sc = dirLight.shadow.camera;
+      sc.left = -13; sc.right = 13; sc.top = 13; sc.bottom = -13; sc.near = 1; sc.far = 34;
+    }
     scene.add(dirLight);
 
     const state = {
@@ -446,10 +430,9 @@
       panZ: 0,
       tokens: [],
       tokenEntries: new Map(),
-      fogMesh: null,
-      fogCanvas: null,
-      fogCtx: null,
-      fogTex: null,
+      buio: null,
+      buioDati: null,
+      visibilita: null,
       diceAnim: null,
       chiaveCelle: '',
       onda: null,
@@ -500,6 +483,12 @@
         const margine = TILE_SIZE * 0.5;
         state.panX = limitaPan(state.panX, ((state.mappa.cols || 10) * TILE_SIZE) / 2 + margine, halfW);
         state.panZ = limitaPan(state.panZ, ((state.mappa.rows || 10) * TILE_SIZE) / 2 + margine, halfH);
+      }
+
+      if (state.vista === 'iso' && state.mappa) {
+        const p = limitaPanIso(state.panX, state.panZ, state.mappa.cols || 10, state.mappa.rows || 10, halfW, halfH);
+        state.panX = p.panX;
+        state.panZ = p.panZ;
       }
 
       if (state.vista === 'iso') {
@@ -681,151 +670,124 @@
     function caricaMappa(mappa, stratoIdx = 0) {
       if (!mappa) return;
       state.mappa = mappa;
-      disposeGroup(mapGroup);
+      state.visibilita = null;
       disposeGroup(highlightGroup);
       state.chiaveCelle = '';
       state.onda = null;
-      disposeGroup(lightGroup);
-      state.fogMesh = null;
-
-      const cols = mappa.cols || 10;
-      const rows = mappa.rows || 10;
-      const tintHex = STRATO_TINT[Math.max(0, Math.min(11, stratoIdx | 0))];
-
-      // Floor
-      const floorGeo = new THREE.PlaneGeometry(cols * TILE_SIZE, rows * TILE_SIZE);
-      const pxCella = Math.max(16, Math.min(QUALITA === 'alta' ? 64 : 32, Math.floor(2048 / Math.max(cols, rows))));
-      const floorMat = new THREE.MeshStandardMaterial({
-        map: texturaPavimento(THREE, mappa, tintHex, pxCella),
-        roughness: 0.94,
-        metalness: 0.02
-      });
-      const floor = new THREE.Mesh(floorGeo, floorMat);
-      floor.rotation.x = -Math.PI / 2;
-      mapGroup.add(floor);
-
-      // Ink-manga grid lines
-      const gridPoints = [];
-      const halfW = (cols * TILE_SIZE) / 2;
-      const halfH = (rows * TILE_SIZE) / 2;
-      for (let x = 0; x <= cols; x++) {
-        const px = -halfW + x * TILE_SIZE;
-        gridPoints.push(new THREE.Vector3(px, 0.01, -halfH), new THREE.Vector3(px, 0.01, halfH));
-      }
-      for (let y = 0; y <= rows; y++) {
-        const pz = -halfH + y * TILE_SIZE;
-        gridPoints.push(new THREE.Vector3(-halfW, 0.01, pz), new THREE.Vector3(halfW, 0.01, pz));
-      }
-      const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridMat = new THREE.LineBasicMaterial({ color: 0x6e6e74, transparent: true, opacity: 0.2 });
-      mapGroup.add(new THREE.LineSegments(gridGeo, gridMat));
-
-      // Walls & water/chasms
-      const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
-      const latoMuro = new THREE.MeshStandardMaterial({ map: texturaMuro(THREE, QUALITA === 'alta' ? 64 : 32), roughness: 0.95 });
-      const cimaMuro = new THREE.MeshStandardMaterial({ color: 0x2f2f34, roughness: 0.72 });
-      const wallMat = [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro];
-      const waterGeo = new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96);
-      const waterMat = new THREE.MeshStandardMaterial({ color: 0x1f1f21, roughness: 0.35, metalness: 0.2 });
-      let wallCount = 0;
-      let waterCount = 0;
-
-      const celle = mappa.celle || [];
-      for (let y = 0; y < rows; y++) {
-        const row = celle[y] || [];
-        for (let x = 0; x < cols; x++) {
-          const val = row[x];
-          if (val !== 1 && val !== 2) continue;
-          const wpos = gridToWorld(x, y, cols, rows, TILE_SIZE);
-          if (val === 1) {
-            const wall = new THREE.Mesh(wallGeo, wallMat);
-            wall.position.set(wpos.x, 0.45, wpos.z);
-            mapGroup.add(wall);
-            wallCount++;
-          } else {
-            const water = new THREE.Mesh(waterGeo, waterMat);
-            water.rotation.x = -Math.PI / 2;
-            water.position.set(wpos.x, 0.015, wpos.z);
-            mapGroup.add(water);
-            waterCount++;
-          }
-        }
-      }
-      if (wallCount === 0) {
-        wallGeo.dispose();
-        latoMuro.dispose();
-        cimaMuro.dispose();
-      }
-      if (waterCount === 0) {
-        waterGeo.dispose();
-        waterMat.dispose();
-      }
-
-      // Lumite PointLights
-      const luci = Array.isArray(mappa.luci) ? mappa.luci : [];
-      for (const l of luci.slice(0, QUALITA === 'alta' ? 6 : 2)) {
-        const wpos = gridToWorld(l.x, l.y, cols, rows, TILE_SIZE);
-        const light = new THREE.PointLight(0x3fb59a, 1.15, (l.raggioPenombra || 5) * 1.4, 1.6);
-        light.position.set(wpos.x, 1.4, wpos.z);
-        lightGroup.add(light);
-      }
-
-      // Fog of War overlay canvas
-      const fogCanvas = document.createElement('canvas');
-      fogCanvas.width = cols * FOG_PX;
-      fogCanvas.height = rows * FOG_PX;
-      const fogCtx = fogCanvas.getContext('2d');
-      fogCtx.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
-      const fogTex = new THREE.CanvasTexture(fogCanvas);
-      fogTex.magFilter = THREE.LinearFilter;
-      fogTex.minFilter = THREE.LinearFilter;
-
-      const fogGeo = new THREE.PlaneGeometry(cols * TILE_SIZE, rows * TILE_SIZE);
-      const fogMat = new THREE.MeshBasicMaterial({
-        map: fogTex,
-        transparent: true,
-        depthWrite: false
-      });
-      const fogMesh = new THREE.Mesh(fogGeo, fogMat);
-      fogMesh.rotation.x = -Math.PI / 2;
-      fogMesh.position.y = 0.95;
-      mapGroup.add(fogMesh);
-
-      state.fogCanvas = fogCanvas;
-      state.fogCtx = fogCtx;
-      state.fogTex = fogTex;
-      state.fogMesh = fogMesh;
-
       state.panX = 0;
       state.panZ = 0;
       state.zoomManuale = false;
       state.zoom = zoomAdatto();
+      const cols = mappa.cols || 10;
+      const rows = mappa.rows || 10;
+      if (state.buio) state.buio.dispose();
+      // quanto è buia ogni casella (0 = in luce): la leggono pavimento e arredi, con i bordi sfumati
+      state.buioDati = new Uint8Array(cols * rows);
+      state.buio = new THREE.DataTexture(state.buioDati, cols, rows, THREE.RedFormat);
+      state.buio.unpackAlignment = 1;
+      state.buio.magFilter = THREE.LinearFilter;
+      state.buio.minFilter = THREE.LinearFilter;
+      state.buio.needsUpdate = true;
+      const A = arredi();
+      const kit = A && A.pronto(stratoIdx);
+      costruisciMappa(mappa, stratoIdx, kit);
+      if (A && !kit) {
+        A.carica(stratoIdx).then((k) => {
+          if (state.disposed || state.mappa !== mappa) return;
+          costruisciMappa(mappa, stratoIdx, k);
+          if (state.visibilita) aggiornaFog(state.visibilita);
+        }).catch(() => {}); // senza arredi restano i blocchi semplici: si gioca lo stesso
+      }
       updateCameraTransform();
       requestRender();
     }
 
-    function aggiornaFog(visibilitaUint8Array) {
-      if (!state.mappa || !state.fogCtx || !state.fogTex || !visibilitaUint8Array) return;
-      const cols = state.mappa.cols || 10;
-      const rows = state.mappa.rows || 10;
-      const ctx = state.fogCtx;
-      const P = FOG_PX;
-      ctx.clearRect(0, 0, cols * P, rows * P);
-      ctx.lineWidth = 2;
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const v = visibilitaUint8Array[y * cols + x];
-          ctx.fillStyle = calcolaColoreFog(v);
-          ctx.fillRect(x * P, y * P, P, P);
-          if (v === 2) continue;
-          // tratteggio diagonale: «qui non vedi», diverso da un muro
-          ctx.strokeStyle = v === 1 ? 'rgba(170,165,160,0.12)' : 'rgba(170,165,160,0.22)';
-          ctx.beginPath();
-          for (let k = -P; k < P; k += 8) { ctx.moveTo(x * P + k, y * P + P); ctx.lineTo(x * P + k + P, y * P); }
-          ctx.stroke();
+    function costruisciMappa(mappa, stratoIdx, kit) {
+      const A = arredi();
+      disposeGroup(mapGroup);
+      disposeGroup(lightGroup);
+      const cols = mappa.cols || 10;
+      const rows = mappa.rows || 10;
+      const amb = A ? A.ambiente(stratoIdx) : { tinta: 0xffffff, sole: 0xede9e3, luce: 0xffb070 };
+      dirLight.color.setHex(amb.sole);
+      const celle = mappa.celle || [];
+
+      if (A) {
+        const lato = Math.max(cols, rows) + A.ANELLO * 2;
+        const px = Math.max(24, Math.min(QUALITA === 'alta' ? (isMobile ? 72 : 96) : 48, Math.floor(2048 / lato)));
+        const tex = new THREE.CanvasTexture(A.dipingiPavimento(mappa, kit && kit.pavimento, stratoIdx, px, tonoCella));
+        tex.anisotropy = QUALITA === 'alta' ? 4 : 1;
+        const mat = A.conBuio(new THREE.MeshLambertMaterial({ map: tex, color: amb.tinta, transparent: true }), state.buio, cols, rows, { sfuma: true, ambiente: amb });
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(cols + A.ANELLO * 2, rows + A.ANELLO * 2), mat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = QUALITA === 'alta';
+        floor.renderOrder = -2;
+        mapGroup.add(floor);
+      }
+
+      // righe della griglia: sottili, per contare le caselle
+      const gridPoints = [];
+      const halfW = (cols * TILE_SIZE) / 2;
+      const halfH = (rows * TILE_SIZE) / 2;
+      for (let x = 1; x < cols; x++) gridPoints.push(new THREE.Vector3(x - halfW, 0.01, -halfH), new THREE.Vector3(x - halfW, 0.01, halfH));
+      for (let y = 1; y < rows; y++) gridPoints.push(new THREE.Vector3(-halfW, 0.01, y - halfH), new THREE.Vector3(halfW, 0.01, y - halfH));
+      const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
+      const grid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0xb9b3aa, transparent: true, opacity: 0.2, depthWrite: false }));
+      grid.renderOrder = -1;
+      mapGroup.add(grid);
+
+      if (kit) {
+        const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6 });
+        const tex = new THREE.Texture(kit.atlante);
+        tex.anisotropy = 2;
+        tex.needsUpdate = true;
+        const mat = A.conBuio(new THREE.MeshLambertMaterial({ map: tex, color: amb.tinta }), state.buio, cols, rows, { lume: true, ambiente: amb });
+        const mesh = new THREE.Mesh(A.fondi(THREE, kit.modelli, posti), mat);
+        mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
+        mesh.frustumCulled = false;
+        mapGroup.add(mesh);
+      } else {
+        // blocchi semplici mentre gli arredi caricano, o se non ci sono
+        const wallGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.9, TILE_SIZE * 0.98);
+        const latoMuro = new THREE.MeshLambertMaterial({ map: texturaMuro(THREE, 32) });
+        const cimaMuro = new THREE.MeshLambertMaterial({ color: 0x2f2f34 });
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            if (!celle[y] || celle[y][x] !== 1) continue;
+            const wpos = gridToWorld(x, y, cols, rows, TILE_SIZE);
+            const wall = new THREE.Mesh(wallGeo, [latoMuro, latoMuro, cimaMuro, latoMuro, latoMuro, latoMuro]);
+            wall.position.set(wpos.x, 0.45, wpos.z);
+            mapGroup.add(wall);
+          }
         }
       }
-      state.fogTex.needsUpdate = true;
+
+      // luci della stanza, col colore dello strato
+      const luci = Array.isArray(mappa.luci) ? mappa.luci : [];
+      for (const l of luci.slice(0, QUALITA === 'alta' ? 3 : 1)) {
+        const wpos = gridToWorld(l.x, l.y, cols, rows, TILE_SIZE);
+        const light = new THREE.PointLight(amb.luce, 0.9, (l.raggioPenombra || 5) * 1.1, 1.5);
+        light.position.set(wpos.x + 0.3, 1.1, wpos.z + 0.3);
+        lightGroup.add(light);
+      }
+
+      renderer.shadowMap.needsUpdate = true;
+      requestRender();
+    }
+
+    function aggiornaFog(visibilitaUint8Array) {
+      if (!state.mappa || !state.buio || !visibilitaUint8Array) return;
+      state.visibilita = visibilitaUint8Array;
+      const cols = state.mappa.cols || 10;
+      const rows = state.mappa.rows || 10;
+      // l'opacità di calcolaColoreFog resta la misura del buio; un po' di penombra lascia leggere la stanza
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const opaco = parseFloat(calcolaColoreFog(visibilitaUint8Array[y * cols + x]).split(',')[3]) || 0;
+          state.buioDati[y * cols + x] = Math.round(255 * opaco * BUIO_MAX);
+        }
+      }
+      state.buio.needsUpdate = true;
       requestRender();
     }
 
@@ -975,7 +937,14 @@
           const standeeMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
           const standee = new THREE.Mesh(standeeGeo, standeeMat);
           standee.position.y = 0.52;
+          standee.renderOrder = 6;
           rootObj.add(standee);
+          // dietro un arredo la pedina resta visibile in trasparenza
+          const dietro = new THREE.Mesh(standeeGeo, new THREE.MeshBasicMaterial({
+            map: tex, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, depthFunc: THREE.GreaterDepth
+          }));
+          dietro.renderOrder = 5;
+          standee.add(dietro);
 
           const hpBg = new THREE.Mesh(
             new THREE.PlaneGeometry(0.68, 0.09),
@@ -1308,6 +1277,7 @@
         dom.removeEventListener('wheel', onWheel);
         root.removeEventListener('resize', onResize);
         if (osservaMisure) osservaMisure.disconnect();
+        if (state.buio) state.buio.dispose();
         disposeGroup(mapGroup);
         disposeGroup(highlightGroup);
         disposeGroup(tokenGroup);
@@ -1329,6 +1299,7 @@
     bordiConfine,
     vistaIniziale,
     limitaPan,
+    limitaPanIso,
     sceltaQualita,
     tonoCella,
     proiettaSuSchermo,

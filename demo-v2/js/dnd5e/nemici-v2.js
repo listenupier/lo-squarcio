@@ -100,6 +100,7 @@
   const NEMICI = {};
   for (const [s, nome, ruolo, att, tipo, extra] of ELENCO) NEMICI[slug(nome)] = genera(s, nome, ruolo, att, tipo, extra);
 
+  // Ritratti dei boss: due illustrazioni già pronte, finché non c'è la loro.
   // Boss finali (C23 Tsathoggua, C24 Nyarlathotep): mostri completi del motore con tratti leggendari e ricarica
   const BOSS = {
     tsathoggua: { id: 'tsathoggua', nome: 'Tsathoggua', strato: 11, ruolo: 'boss', cr: 14, ca: 17, hp: 170, maxHp: 170, vel: 4, taglia: 'enorme',
@@ -116,7 +117,7 @@
       ],
       resistenzeLeggendarie: 3, azioniLeggendarie: 3,
       resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['veleno'], vulnerabilita: [],
-      scurovisione: 24, elite: true, v2: true, img: 'nemico_12_tsathoggua' },
+      scurovisione: 24, elite: true, v2: true, img: 'm_caigo_che_cammina' },
     nyarlathotep: { id: 'nyarlathotep', nome: 'Nyarlathotep', strato: 11, ruolo: 'boss', cr: 16, ca: 18, hp: 200, maxHp: 200, vel: 6, taglia: 'grande',
       stats: { FOR: 14, DES: 18, COS: 20, INT: 24, SAG: 20, CAR: 26 }, multiattacco: 2, manovre: [],
       attacchi: [
@@ -130,7 +131,7 @@
       ],
       resistenzeLeggendarie: 3, azioniLeggendarie: 3,
       resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['psichico'], vulnerabilita: [],
-      scurovisione: 24, elite: true, v2: true, img: 'nemico_12_nyarlathotep' }
+      scurovisione: 24, elite: true, v2: true, img: 'm_l_appello' }
   };
   Object.assign(NEMICI, BOSS);
 
