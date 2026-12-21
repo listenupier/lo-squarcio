@@ -103,40 +103,84 @@ D3.fisico=n=>{
  lancioCoda=lancioCoda.then(esegui,esegui);
  return lancioCoda;
 };
-/* Scuotimento telefono (devicemotion): indipendente dall'orientamento.
-   Usa acceleration (senza gravità) se presente; altrimenti delta + |modulo - 9.81| su accelerationIncludingGravity. */
-const SOGLIA_SCOSSA=12,SCOSSA_COOLDOWN_MS=900;
-function ascoltaScossa(onScossa){
- if(ridotto()||typeof onScossa!=='function'||typeof root.addEventListener!=='function'||!root.DeviceMotionEvent)return ()=>{};
- let ultimo=0,prev=null;
- const handler=ev=>{
-  if(!ev)return;
+/* Scuotimento telefono (devicemotion), indipendente dall'orientamento.
+   Affidabilità:
+   - serve un gesto avanti-indietro (due picchi sopra soglia ravvicinati): un colpo isolato (tavolo, tasca) non lancia;
+   - si ignorano i primi istanti dopo l'inizio dell'ascolto (il movimento del tocco appena fatto);
+   - si aspetta la scossa solo se il sensore manda davvero dati (PC, permesso perso, pagina in pausa: si lancia subito);
+   - attivare l'opzione verifica che arrivino dati, altrimenti risponde «non disponibile»;
+   - su iOS il permesso va rinnovato con un tocco dopo ogni ricaricamento: lo si chiede al primo tocco sulla pagina. */
+const SOGLIA_SCOSSA=12,SCOSSA_COOLDOWN_MS=900,SCOSSA_FINESTRA_MS=800,SCOSSA_PICCHI_MIN_MS=50,SCOSSA_ARMA_MS=250,SENSORE_VIVO_MS=1500,PROVA_SENSORE_MS=1200;
+const adesso=()=>Date.now();
+const haDati=a=>Boolean(a&&(a.x!=null||a.y!=null||a.z!=null));
+const datiEvento=ev=>Boolean(ev&&(haDati(ev.acceleration)||haDati(ev.accelerationIncludingGravity)));
+/* sentinella: ricorda quando il sensore ha mandato dati l'ultima volta */
+let ultimoDato=0,sentinellaOn=false;
+const sentinella=ev=>{if(datiEvento(ev))ultimoDato=adesso()};
+const puoAscoltare=()=>typeof root.addEventListener==='function'&&Boolean(root.DeviceMotionEvent);
+function avviaSentinella(){if(sentinellaOn||!puoAscoltare())return;sentinellaOn=true;root.addEventListener('devicemotion',sentinella)}
+function fermaSentinella(){if(!sentinellaOn)return;sentinellaOn=false;if(typeof root.removeEventListener==='function')root.removeEventListener('devicemotion',sentinella)}
+const sensoreVivo=()=>ultimoDato>0&&adesso()-ultimoDato<=SENSORE_VIVO_MS;
+/* modulo dell'accelerazione da movimento: acceleration (senza gravità) se c'è, altrimenti
+   il maggiore tra variazione fra due campioni e |modulo - 9.81| su accelerationIncludingGravity */
+const misuratore=()=>{
+ let prev=null;
+ return ev=>{
+  if(!ev)return null;
   const lin=ev.acceleration;
-  const conG=ev.accelerationIncludingGravity;
-  let mag=0;
-  if(lin&&(lin.x!=null||lin.y!=null||lin.z!=null)){
-   mag=Math.hypot(lin.x||0,lin.y||0,lin.z||0);
-  }else if(conG){
-   const x=conG.x||0,y=conG.y||0,z=conG.z||0;
-   const delta=prev?Math.hypot(x-prev[0],y-prev[1],z-prev[2]):0;
-   const netto=Math.abs(Math.hypot(x,y,z)-9.81);
-   prev=[x,y,z];
-   mag=Math.max(delta,netto);
-  }else return;
-  const now=Date.now();
-  if(mag>=SOGLIA_SCOSSA&&now-ultimo>=SCOSSA_COOLDOWN_MS){ultimo=now;onScossa(mag)}
+  if(haDati(lin))return Math.hypot(lin.x||0,lin.y||0,lin.z||0);
+  const g=ev.accelerationIncludingGravity;
+  if(!haDati(g))return null;
+  const x=g.x||0,y=g.y||0,z=g.z||0;
+  const delta=prev?Math.hypot(x-prev[0],y-prev[1],z-prev[2]):0;
+  prev=[x,y,z];
+  return Math.max(delta,Math.abs(Math.hypot(x,y,z)-9.81));
+ };
+};
+const vibra=ms=>{try{const n=root.navigator;if(n&&typeof n.vibrate==='function')n.vibrate(ms)}catch(e){}};
+function ascoltaScossa(onScossa){
+ if(ridotto()||typeof onScossa!=='function'||!puoAscoltare())return ()=>{};
+ const misura=misuratore(),inizio=adesso();
+ let ultimo=0,sopra=false,picchi=[];
+ const handler=ev=>{
+  const mag=misura(ev);
+  if(mag==null)return;
+  sentinella(ev);
+  const now=adesso(),alto=mag>=SOGLIA_SCOSSA;
+  if(now-inizio<SCOSSA_ARMA_MS){sopra=alto;return}
+  if(alto&&!sopra){
+   picchi=picchi.filter(t=>now-t<=SCOSSA_FINESTRA_MS);
+   const ult=picchi[picchi.length-1];
+   if(ult==null||now-ult>=SCOSSA_PICCHI_MIN_MS)picchi.push(now);
+  }
+  sopra=alto;
+  if(picchi.length>=2&&now-ultimo>=SCOSSA_COOLDOWN_MS){ultimo=now;picchi=[];vibra(30);onScossa(mag)}
  };
  root.addEventListener('devicemotion',handler);
  return ()=>{if(typeof root.removeEventListener==='function')root.removeEventListener('devicemotion',handler)};
 }
+/* attende fino a PROVA_SENSORE_MS un evento con dati */
+const provaSensore=()=>{
+ avviaSentinella();
+ if(sensoreVivo())return Promise.resolve(true);
+ return new Promise(ok=>{
+  let fatto=false,t=null;
+  const fine=v=>{if(fatto)return;fatto=true;clearTimeout(t);if(typeof root.removeEventListener==='function')root.removeEventListener('devicemotion',h);ok(v)};
+  const h=ev=>{if(datiEvento(ev))fine(true)};
+  root.addEventListener('devicemotion',h);
+  t=setTimeout(()=>fine(false),PROVA_SENSORE_MS);
+ });
+};
+/* da chiamare dentro un tocco (iOS lo pretende): permesso + verifica che il sensore mandi dati */
 function chiediPermessoScossa(){
  try{
   const DME=root.DeviceMotionEvent;
-  if(DME&&typeof DME.requestPermission==='function')return DME.requestPermission().then(r=>r==='granted').catch(()=>false);
-  return Promise.resolve(Boolean(DME));
+  if(!DME||!puoAscoltare())return Promise.resolve(false);
+  const perm=typeof DME.requestPermission==='function'?DME.requestPermission().then(r=>r==='granted',()=>false):Promise.resolve(true);
+  return perm.then(ok=>ok?provaSensore():false).catch(()=>false);
  }catch(e){return Promise.resolve(false)}
 }
-/* Opzione utente persistente per rilanciare il dado fisico scuotendo il telefono (default disattivata finché non l'abilita). */
+/* Opzione utente persistente (default disattivata finché non l'abilita). */
 const SCOSSA_KEY='sq_scossa_dadi';
 let scossaMem=false;
 function scossaAttiva(){
@@ -148,9 +192,24 @@ function scossaAttiva(){
 function impostaScossa(on){
  scossaMem=Boolean(on);
  try{if(root.localStorage)root.localStorage.setItem(SCOSSA_KEY,scossaMem?'1':'0')}catch(e){}
+ if(scossaMem)avviaSentinella();else fermaSentinella();
  return scossaMem;
 }
-D3.SOGLIA_SCOSSA=SOGLIA_SCOSSA;D3.ascoltaScossa=ascoltaScossa;D3.chiediPermessoScossa=chiediPermessoScossa;D3.scossaAttiva=scossaAttiva;D3.impostaScossa=impostaScossa;
+/* il tiro aspetta la scossa solo se l'opzione è attiva E il sensore sta davvero mandando dati */
+const deveAspettareScossa=()=>scossaAttiva()&&!ridotto()&&sensoreVivo();
+/* iOS: dopo un ricaricamento il permesso del sensore va richiesto di nuovo dentro un tocco */
+function rinnovaPermessoAlTocco(){
+ const DME=root.DeviceMotionEvent,doc=root.document;
+ if(!DME||typeof DME.requestPermission!=='function'||!doc||typeof doc.addEventListener!=='function')return;
+ const h=()=>{
+  if(typeof doc.removeEventListener==='function')doc.removeEventListener('click',h,true);
+  if(!scossaAttiva()||sensoreVivo())return;
+  try{DME.requestPermission().then(()=>{},()=>{})}catch(e){}
+ };
+ doc.addEventListener('click',h,{capture:true});
+}
+if(scossaAttiva()){avviaSentinella();rinnovaPermessoAlTocco()}
+D3.SOGLIA_SCOSSA=SOGLIA_SCOSSA;D3.ascoltaScossa=ascoltaScossa;D3.chiediPermessoScossa=chiediPermessoScossa;D3.scossaAttiva=scossaAttiva;D3.impostaScossa=impostaScossa;D3.deveAspettareScossa=deveAspettareScossa;
 D3.nascondi=()=>{const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
 /* ---- Overlay del tiro nello scontro 5e: per ogni attacco/tiro un d20 che ruota ~900ms, poi il numero grande,
    la riga «valore + mod = totale contro CA/CD» e l'esito. Parte pura (modello) + parte DOM (mostraTiri). ---- */
@@ -258,7 +317,7 @@ const prossimoTiro=()=>{
  const {m,orig,opz}=voce,o=opz||tiroOpz;
  const T=durataTiro(coda.length+1),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  const usaFisico=conDado&&!rid&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
- const aspettaScossa=usaFisico&&scossaAttiva();
+ const aspettaScossa=usaFisico&&deveAspettareScossa();
  const c=document.createElement('div');
  c.className='tiro-carta'+(rid?' rid':'')+(usaFisico?' solo3d':'')+(aspettaScossa?' attesa-scossa':'');
  if(usaFisico&&c.classList)c.classList.add('solo3d');

@@ -370,31 +370,147 @@ test('solo3d: con WebGL attivo nasconde il dado 2D, aspetta atterraggio 3D, rest
   assert.equal(D3.tiriMostrati, 2);
 });
 
-test('scossa telefono: attiva il callback sopra soglia, applica debounce e si pulisce', () => {
-  let handler = null, rimosso = false;
+/* ambiente sensore: più ascoltatori devicemotion, orologio controllato, timer manuali */
+const ambienteSensore = (extra = {}) => {
+  let ora = 10000, idT = 0, timer = [];
+  const asc = new Set(), docAsc = [];
   const ctx = {
     Math,
-    Date: { now: (() => { let t = 2000; return () => (t += 100); })() },
+    Date: { now: () => ora },
     matchMedia: () => ({ matches: false }),
     DeviceMotionEvent: function () {},
-    addEventListener(ev, fn) { if (ev === 'devicemotion') handler = fn; },
-    removeEventListener(ev, fn) { if (ev === 'devicemotion' && fn === handler) rimosso = true; }
+    addEventListener(ev, fn) { if (ev === 'devicemotion') asc.add(fn); },
+    removeEventListener(ev, fn) { if (ev === 'devicemotion') asc.delete(fn); },
+    setTimeout: (f, ms) => { timer.push({ id: ++idT, t: ora + ms, f }); return idT; },
+    clearTimeout: (id) => { timer = timer.filter((x) => x.id !== id); },
+    ...extra
   };
   ctx.globalThis = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
-  const D3 = ctx.SQ_DADO3D;
-  assert.equal(typeof D3.ascoltaScossa, 'function');
+  const avanza = (ms) => { const fine = ora + ms; for (;;) { timer.sort((a, b) => a.t - b.t); const x = timer[0]; if (!x || x.t > fine) break; timer.shift(); ora = x.t; x.f(); } ora = fine; };
+  const emetti = (ev, dopoMs = 16) => { avanza(dopoMs); [...asc].forEach((f) => f(ev)); };
+  const lin = (x, y = 0, z = 0) => ({ acceleration: { x, y, z } });
+  return { D3: ctx.SQ_DADO3D, ctx, avanza, emetti, lin, asc, docAsc };
+};
+const flush = async (n = 8) => { for (let i = 0; i < n; i++) await Promise.resolve(); };
+
+test('scossa telefono: un colpo secco isolato (tavolo, tasca) NON lancia', () => {
+  const { D3, emetti, lin } = ambienteSensore();
   let scosse = 0;
-  const stop = D3.ascoltaScossa(() => scosse++);
-  assert.equal(typeof handler, 'function');
-  handler({ accelerationIncludingGravity: { x: 1, y: 2, z: 9.8 } });
+  D3.ascoltaScossa(() => scosse++);
+  emetti(lin(0), 400);
+  emetti(lin(20));        // un solo picco
+  emetti(lin(1));
+  emetti(lin(0.5), 900);  // poi più niente
   assert.equal(scosse, 0);
-  handler({ accelerationIncludingGravity: { x: 24, y: 0, z: 9.8 } });
+});
+
+test('scossa telefono: avanti-indietro (due picchi ravvicinati) lancia una volta, con cooldown, e si pulisce', () => {
+  const { D3, emetti, lin, asc } = ambienteSensore();
+  let scosse = 0;
+  const prima = asc.size;
+  const stop = D3.ascoltaScossa(() => scosse++);
+  emetti(lin(0), 400);
+  emetti(lin(18)); emetti(lin(16)); emetti(lin(2), 60); emetti(lin(-17), 60);
   assert.equal(scosse, 1);
-  handler({ accelerationIncludingGravity: { x: 26, y: 2, z: 9.8 } });
-  assert.equal(scosse, 1); // debounced
+  emetti(lin(19), 100); emetti(lin(1), 60); emetti(lin(18), 60);
+  assert.equal(scosse, 1); // cooldown: niente doppio lancio
   stop();
-  assert.equal(rimosso, true);
+  assert.equal(asc.size, prima);
+});
+
+test('scossa telefono: ignora i movimenti nei primi istanti (il gesto con cui hai appena toccato lo schermo)', () => {
+  const { D3, emetti, lin } = ambienteSensore();
+  let scosse = 0;
+  D3.ascoltaScossa(() => scosse++);
+  emetti(lin(18), 20); emetti(lin(1), 70); emetti(lin(18), 70);
+  assert.equal(scosse, 0);
+});
+
+test('scossa telefono: da fermo in verticale (solo gravità) non scatta; scuotendo su un asse qualsiasi sì', () => {
+  const { D3, emetti } = ambienteSensore();
+  let scosse = 0;
+  D3.ascoltaScossa(() => scosse++);
+  const g = (x, y, z) => ({ accelerationIncludingGravity: { x, y, z } });
+  emetti(g(0, 9.81, 0), 400); emetti(g(0.4, 9.7, 0.2)); emetti(g(0.1, 9.8, 0.3));
+  assert.equal(scosse, 0);
+  emetti(g(0, 9.8, 15), 30); emetti(g(0, 9.8, 15), 30); emetti(g(0, 9.8, 0), 30);
+  assert.equal(scosse, 1);
+});
+
+test('scossa telefono: serve attendere la scossa solo se il sensore manda davvero dati (PC: mai bloccato)', () => {
+  const store = { sq_scossa_dadi: '1' };
+  const { D3, emetti, lin, avanza } = ambienteSensore({ localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } });
+  assert.equal(D3.scossaAttiva(), true);
+  assert.equal(D3.deveAspettareScossa(), false); // nessun dato dal sensore: niente attesa
+  emetti(lin(0.1));
+  assert.equal(D3.deveAspettareScossa(), true);
+  avanza(5000);                                   // il sensore tace (pagina in pausa, permesso perso)
+  assert.equal(D3.deveAspettareScossa(), false);
+  D3.impostaScossa(false);
+  emetti(lin(0.1));
+  assert.equal(D3.deveAspettareScossa(), false);
+});
+
+test('scossa telefono: attivare l\'opzione su un PC senza sensore risponde «non disponibile»', async () => {
+  const { D3, avanza } = ambienteSensore();
+  let esito = null;
+  D3.chiediPermessoScossa().then((v) => { esito = v; });
+  await flush();
+  avanza(2000);
+  await flush();
+  assert.equal(esito, false);
+});
+
+test('scossa telefono: su telefono con sensore attivo il permesso risulta concesso; su iOS chiede il permesso', async () => {
+  const chiamate = [];
+  const DME = function () {};
+  DME.requestPermission = () => { chiamate.push(1); return Promise.resolve('granted'); };
+  const { D3, emetti, lin } = ambienteSensore({ DeviceMotionEvent: DME });
+  let esito = null;
+  D3.chiediPermessoScossa().then((v) => { esito = v; });
+  assert.equal(chiamate.length, 1); // chiamato subito, dentro il tocco
+  await flush();
+  emetti(lin(0.2), 50);
+  await flush();
+  assert.equal(esito, true);
+});
+
+test('scossa telefono: su iOS dopo un ricaricamento il primo tocco rinnova il permesso', async () => {
+  const store = { sq_scossa_dadi: '1' };
+  const chiamate = [];
+  const DME = function () {};
+  DME.requestPermission = () => { chiamate.push(1); return Promise.resolve('granted'); };
+  const docAsc = [];
+  const document = { addEventListener: (t, f, o) => docAsc.push({ t, f, o }), removeEventListener: (t, f) => { const i = docAsc.findIndex((x) => x.f === f); if (i >= 0) docAsc.splice(i, 1); } };
+  ambienteSensore({ DeviceMotionEvent: DME, document, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem() {} } });
+  const tocco = docAsc.find((x) => x.t === 'click');
+  assert.ok(tocco, 'ascolta il primo tocco');
+  assert.equal(tocco.o && tocco.o.capture, true);
+  tocco.f();
+  assert.equal(chiamate.length, 1);
+  await flush();
+  assert.equal(docAsc.some((x) => x.t === 'click'), false); // una volta sola
+});
+
+test('solo3d con Scuoti ON ma sensore muto: lancia subito senza bloccare il tiro', async () => {
+  const lanci = [];
+  class FakeDB { async initialize() {} clearDice() {} roll(n) { lanci.push(n); return Promise.resolve(true); } }
+  const creaEl = (tag) => ({ tag, id: '', style: {}, innerHTML: '', children: [], parentNode: null, listeners: {}, attrs: {},
+    classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
+    setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+    removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; },
+    addEventListener(t, f) { this.listeners[t] = f; }, querySelector() { return null; }, querySelectorAll() { return []; } });
+  const body = creaEl('body');
+  const { D3 } = ambienteSensore({ WebGLRenderingContext: function () {}, 'dice-box-threejs': FakeDB,
+    document: { body, createElement: creaEl, getElementById: (id) => body.children.find((c) => c.id === id) || null, addEventListener() {} } });
+  D3.impostaScossa(true);
+  D3.mostraTiri([att(1, { da: 'pg', a: 'm1' })]);
+  const carta = body.children.find((c) => c.id === 'tiro5e').children[0];
+  assert.equal(carta.classList.contains('attesa-scossa'), false);
+  assert.doesNotMatch(carta.innerHTML, /Scuoti il telefono/);
+  await flush(12);
+  assert.equal(lanci.length, 1);
 });
 
 test('scossa telefono: opzione attivabile/disattivabile e salvata in localStorage', () => {
@@ -419,66 +535,35 @@ test('scossa telefono: opzione attivabile/disattivabile e salvata in localStorag
   assert.equal(store.sq_scossa_dadi, '0');
 });
 
-test('scossa telefono: non scatta da fermo in verticale, scatta su acceleration o delta su qualsiasi asse', () => {
-  let handler = null;
-  const ctx = {
-    Math,
-    Date: { now: (() => { let t = 2000; return () => (t += 100); })() },
-    matchMedia: () => ({ matches: false }),
-    DeviceMotionEvent: function () {},
-    addEventListener(ev, fn) { if (ev === 'devicemotion') handler = fn; },
-    removeEventListener() {}
-  };
-  ctx.globalThis = ctx;
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
-  let scosse = 0;
-  ctx.SQ_DADO3D.ascoltaScossa(() => scosse++);
-  // telefono tenuto in piedi fermo (gravità su Y): prima era un falso positivo quasi sicuro
-  handler({ accelerationIncludingGravity: { x: 0, y: 9.81, z: 0 } });
-  handler({ accelerationIncludingGravity: { x: 0.4, y: 9.7, z: 0.2 } });
-  assert.equal(scosse, 0);
-  // scossa pulita rilevata su acceleration (senza gravità)
-  handler({ acceleration: { x: 0, y: 14, z: 0 } });
-  assert.equal(scosse, 1);
-});
-
 test('solo3d con Scuoti ON: attende la scossa prima di lanciare, mostra prompt e contatore, lancia una sola volta', async () => {
-  let handler = null, lanci = [], risolviRoll = null;
+  const lanci = [];
+  let risolviRoll = null;
   class FakeDB {
     async initialize() {}
     clearDice() {}
     roll(not) { lanci.push(not); return new Promise((res) => { risolviRoll = res; }); }
   }
-  const creaEl = (tag) => {
-    const el = {
-      tag, id: '', style: {}, innerHTML: '', children: [], parentNode: null, listeners: {}, attrs: {},
-      classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
-      setAttribute(k, v) { this.attrs[k] = v; },
-      appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
-      removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; },
-      addEventListener(t, f) { this.listeners[t] = f; },
-      querySelector() { return null; },
-      querySelectorAll() { return []; }
-    };
-    return el;
-  };
+  const creaEl = (tag) => ({
+    tag, id: '', style: {}, innerHTML: '', children: [], parentNode: null, listeners: {}, attrs: {},
+    classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+    removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; },
+    addEventListener(t, f) { this.listeners[t] = f; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; }
+  });
   const body = creaEl('body');
-  const ctx = {
-    Math,
-    Date: { now: (() => { let t = 5000; return () => (t += 1000); })() },
+  const vibrazioni = [];
+  const { D3, emetti, lin, asc } = ambienteSensore({
     WebGLRenderingContext: function () {},
-    DeviceMotionEvent: function () {},
     'dice-box-threejs': FakeDB,
-    matchMedia: () => ({ matches: false }),
-    addEventListener(ev, fn) { if (ev === 'devicemotion') handler = fn; },
-    removeEventListener(ev, fn) { if (ev === 'devicemotion' && fn === handler) handler = null; },
-    document: { body, createElement: creaEl, getElementById: (id) => body.children.find((c) => c.id === id) || null },
-    setTimeout, clearTimeout
-  };
-  ctx.globalThis = ctx;
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
-  const D3 = ctx.SQ_DADO3D;
+    navigator: { vibrate: (ms) => vibrazioni.push(ms) },
+    document: { body, createElement: creaEl, getElementById: (id) => body.children.find((c) => c.id === id) || null, addEventListener() {} }
+  });
   D3.impostaScossa(true);
+  emetti(lin(0.1)); // il sensore manda dati
+  const senzaCarta = asc.size;
   D3.mostraTiri([att(1, { da: 'pg', a: 'm1' }), att(2, { da: 'pg', a: 'm2' })], { nome: (id) => ({ pg: 'Kael', m1: 'Ratto A', m2: 'Ratto B' }[id]) });
   const carta = body.children.find((c) => c.id === 'tiro5e').children[0];
   assert.equal(carta.classList.contains('attesa-scossa'), true);
@@ -488,17 +573,21 @@ test('solo3d con Scuoti ON: attende la scossa prima di lanciare, mostra prompt e
   assert.match(carta.innerHTML, /Kael → Ratto A/);
   assert.equal(lanci.length, 0); // NON parte finché non scuoti!
 
-  // Cliccare mentre è in attesa lancia UNA sola volta; non salta al tiro 2
-  handler({ acceleration: { x: 16, y: 0, z: 0 } });
-  for (let i = 0; i < 6 && !risolviRoll; i++) await Promise.resolve();
+  // scossa avanti-indietro: lancia UNA sola volta, vibra per conferma, non salta al tiro 2
+  emetti(lin(0), 400); emetti(lin(18)); emetti(lin(2), 60); emetti(lin(-17), 60);
+  await flush(12);
   assert.equal(lanci.length, 1);
-  assert.equal(handler, null); // listener rimosso: una seconda scossa NON rilancia
+  assert.equal(vibrazioni.length, 1);
+  assert.equal(asc.size, senzaCarta); // ascoltatore della carta rimosso
+  emetti(lin(18), 1200); emetti(lin(2), 60); emetti(lin(-17), 60);
+  await flush(12);
+  assert.equal(lanci.length, 1); // una seconda scossa NON rilancia
   assert.equal(carta.classList.contains('attesa-scossa'), false);
   // Click durante il rotolamento NON salta il tiro
   carta.listeners.click();
   assert.equal(D3.tiriMostrati, 1);
   risolviRoll(true);
-  for (let i = 0; i < 6; i++) await Promise.resolve();
+  await flush(8);
   assert.equal(carta.classList.contains('fermo'), true);
   // Click dopo atterraggio passa al secondo tiro
   carta.listeners.click();
