@@ -103,7 +103,7 @@
   // Ritratti dei boss: due illustrazioni già pronte, finché non c'è la loro.
   // Boss finali (C23 Tsathoggua, C24 Nyarlathotep): mostri completi del motore con tratti leggendari e ricarica
   const BOSS = {
-    tsathoggua: { id: 'tsathoggua', nome: 'Tsathoggua', strato: 11, ruolo: 'boss', cr: 14, ca: 17, hp: 170, maxHp: 170, vel: 4, taglia: 'enorme',
+    tsathoggua: { id: 'tsathoggua', nome: 'Tsathoggua', strato: 11, ruolo: 'boss', cr: 14, ca: 17, hp: 235, maxHp: 235, vel: 4, taglia: 'enorme',
       stats: { FOR: 22, DES: 8, COS: 22, INT: 14, SAG: 16, CAR: 18 }, multiattacco: 2, manovre: ['afferra'],
       attacchi: [
         { id: 'att_0', nome: 'Pseudopodo', bonus: 10, danno: [3, 8, 4], tipo: 'necrotico', portata: 2 },
