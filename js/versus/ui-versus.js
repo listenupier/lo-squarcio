@@ -16,6 +16,28 @@
   };
   const rid = (n) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
   const codice = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+  const SFX = window.SQ_SFX, IC = window.SQ_ICO || {}, D3 = window.SQ_DADO3D;
+  const suona = (n, v, r) => { try { SFX && SFX.on && SFX.play(n, v, r); } catch (e) {} };
+  // Icone per le carte senza illustrazione (le creature hanno la loro)
+  const ICONE = {
+    lanterna_di_lumite: 'o_lanterna_lumite', gancio_da_porto: 'o_moschettone', falce_di_corvenne: 'o_falce', ascia_dei_pontieri: 'o_ascia', balestra_salmastra: 'o_balestra',
+    coltello_di_osso: 'o_pugnale', scudo_di_chiglia: 'o_piastre', maglia_di_catena: 'o_piastre', corazza_annerita: 'o_scaglie', mantello_di_nebbia: 'o_mantello_scuro',
+    elmo_da_palombaro: 'o_maschera_branchia', cappuccio_cucito: 'o_abiti_cerati', maschera_di_sale: 'o_maschera_tessitore', amuleto_del_nome: 'o_amuleto', dente_di_shoggoth: 'o_dente',
+    rosario_di_vertebre: 'o_amuleto', stivali_del_guado: 'o_cuoio', ferri_da_ghiaccio: 'o_moschettone', ancora_del_martire: 'o_battaglio', tamburo_di_pelle: 'o_campanella',
+    olio_di_balena: 'o_tonico', polvere_nera: 'o_fiala_esplosiva', fiala_di_icore: 'o_elisir', sale_benedetto: 'o_sale_nero', fumo_di_ambra: 'o_incenso',
+    tintura_di_papavero: 'o_tonico', preghiera_spezzata: 'o_diario', sigillo_antico: 'o_nome_fondo', borsa_di_lumite: 'o_moneta', scrigno_del_naufrago: 'o_moneta',
+    scorciatoia: 'o_corda_benedetta', richiamo_dal_buio: 's_mostro', voltafaccia: 'o_due_pugnali'
+  };
+  const ICONA_TIPO = { sussurro: 's_evento', potenziamento: 's_elite', equip: 'o_spada_lunga', monouso: 'o_elisir' };
+  function arte(c) {
+    const k = ICONE[c.id] || ICONA_TIPO[c.tipo] || 's_reperto', f = IC[k] || IC.s_reperto;
+    const bn = c.bonus ? `<span class="bn">${c.bonus > 0 ? '+' : ''}${c.bonus}</span>` : c.lumite ? `<span class="bn">${c.lumite}</span>` : '';
+    return `<div class="arte ${c.mazzo} ${c.tipo}">${f ? f('') : ''}${bn}</div>`;
+  }
+  const PIP = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  const ROT = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
+  const faccia = (n) => `<i>${Array.from({ length: 9 }, (_, i) => (PIP[n].includes(i + 1) ? '<b></b>' : '<span></span>')).join('')}</i>`;
+  const d6 = (n, cls) => `<div class="d6w"><div class="cubo ${cls || ''}" style="--rx:${ROT[n][0]}deg;--ry:${ROT[n][1]}deg">${[1, 2, 3, 4, 5, 6].map(faccia).join('')}</div></div>`;
   const DEV = LS.get('dev') || (() => { const v = rid(12); LS.set('dev', v); return v; })();
 
   const APP = { mode: 'home', V: null, sess: null, codice: null, sel: null, pegno: new Set(), tiroVisto: 0, rivVista: 0, scelta: null, aiuto: { a: null, premio: 1 }, logAperto: false };
@@ -65,12 +87,25 @@
   function ricevi(V) {
     const prima = APP.V;
     APP.V = V;
-    if (V.tiro && V.tiro.n !== APP.tiroVisto) { const primo = !APP.tiroVisto; APP.tiroVisto = V.tiro.n; if (!primo) mostraTiro(V.tiro); }
-    else if (V.rivelata && V.rivelata.n !== APP.rivVista) { const primo = !APP.rivVista; APP.rivVista = V.rivelata.n; if (!primo) mostraRivelata(V.rivelata); }
-    if (V.tiro && !APP.tiroVisto) APP.tiroVisto = V.tiro.n;
-    if (V.rivelata && !APP.rivVista) APP.rivVista = V.rivelata.n;
+    // Alla prima vista (anche rientrando a partita in corso) non si ripetono tiri e carte già viste
+    if (!prima) { APP.tiroVisto = V.tiro ? V.tiro.n : 0; APP.rivVista = V.rivelata ? V.rivelata.n : 0; }
+    const nuovaRiv = V.rivelata && V.rivelata.n !== APP.rivVista, nuovoTiro = V.tiro && V.tiro.n !== APP.tiroVisto;
+    if (nuovaRiv) { APP.rivVista = V.rivelata.n; mostraRivelata(V.rivelata); }
+    if (nuovoTiro) { APP.tiroVisto = V.tiro.n; const t = V.tiro; if (nuovaRiv) setTimeout(() => mostraTiro(t), 2300); else mostraTiro(t); }
     const mio = V.fase === 'gioco' && V.turno && V.turno.chi === V.io;
-    if (mio && (!prima || !prima.turno || prima.turno.chi !== V.io)) vibra([80, 60, 80]);
+    if (mio && (!prima || !prima.turno || prima.turno.chi !== V.io)) { vibra([80, 60, 80]); suona('pronto', .7); }
+    // Finestra: se posso intervenire, avviso (una volta per finestra)
+    const puo = V.finestra && V.finestra.inAttesa.includes(V.io) && !V.finestra.passati.includes(V.io) && V.scontro && V.scontro.eroe !== V.io;
+    const kf = V.scontro ? V.scontro.n + ':' + (V.scontro.patto ? V.scontro.patto.a : '') : '';
+    if (puo && APP.avvisoFin !== kf) { APP.avvisoFin = kf; vibra(40); suona('tocca', .6); APP.pulsa = true; }
+    // Un suono per l'evento più importante arrivato nel diario
+    if (prima && V.log.length) {
+      const nuove = V.log.filter((l) => l.n > (APP.logVisto || 0)).map((l) => l.tono);
+      const ORD = [['vittoria', 'vittoria'], ['morte', 'morte'], ['tradimento', 'urlo'], ['perduto', 'eco'], ['scendi', 'livello'], ['stigma', 'magia'], ['sussurro', 'campana'], ['patto', 'gettone']];
+      const x = ORD.find(([t]) => nuove.includes(t)); if (x) setTimeout(() => suona(x[1], .7), V.tiro && V.tiro.n !== (prima.tiro && prima.tiro.n) ? 1500 : 0);
+    }
+    if (V.log.length) APP.logVisto = V.log[V.log.length - 1].n;
+    if (SFX && SFX.on && V.fase === 'gioco') { const fondo = Math.max(...V.giocatori.map((g) => g.strato)); const k = 'amb_' + Math.min(5, Math.floor((fondo - 1) / 2)); if (APP.amb !== k) { APP.amb = k; try { SFX.ambiente(k); } catch (e) {} } }
     if (APP.sel && !io()?.mano.includes(APP.sel)) APP.sel = null;
     for (const u of [...APP.pegno]) if (!io()?.mano.includes(u)) APP.pegno.delete(u);
     render();
@@ -83,14 +118,20 @@
     clearTimeout(ovT); ovT = setTimeout(() => e.classList.remove('on'), ms || 3200);
   }
   function mostraTiro(t) {
-    const fughe = (t.fughe || []).map((f) => `<p class="sm">${esc(nome(f.id))} fugge: ${f.certa ? 'fumo d\'ambra, salvo' : `${f.tot} contro CD ${f.cd} — ${f.ok ? 'salvo' : 'preso'}`}</p>`).join('');
-    ov(`<h2>${t.vinto ? 'Vittoria' : 'Sconfitta'}</h2><p class="mut">${esc(nome(t.eroe))}</p>
-      <div class="dadi"><div><div class="dado">${t.dadoEroe}</div><div class="xs mut mt">Totale ${t.forzaEroe}</div></div><div><div class="dado c">${t.dadoCreature}</div><div class="xs mut mt">Creature ${t.forzaCreature}</div></div></div>${fughe}`, 4200);
+    const tu = t.eroe === APP.V?.io;
+    const fughe = (t.fughe || []).map((f) => `<div class="mt"><p class="sm" style="margin:0">${esc(f.id === APP.V?.io ? 'Fuggi' : nome(f.id) + ' fugge')}: ${f.certa ? 'fumo d\'ambra, salvo' : `d20 + ${f.tot - f.dado} = ${f.tot} contro CD ${f.cd}`}</p>${f.certa || !D3 ? '' : `<div class="d20" data-n="${f.dado}">${D3.html(f.dado)}</div>`}<p class="esito ${f.ok ? 'ok' : 'ko'}" style="font-size:22px">${f.ok ? 'Salvo' : 'Preso!'}</p></div>`).join('');
+    ov(`<p class="mut" style="margin:0">${esc(tu ? 'Il tuo scontro' : 'Scontro di ' + nome(t.eroe))}</p>
+      <div class="dadi"><div>${d6(t.dadoEroe)}<div class="tiro-num">${esc(tu ? 'Tu' : nome(t.eroe))}: ${t.forzaEroe}</div></div><div>${d6(t.dadoCreature, 'c')}<div class="tiro-num">Creature: ${t.forzaCreature}</div></div></div>
+      <div class="esito ${t.vinto ? 'ok' : 'ko'}">${t.vinto ? 'Vittoria' : 'Sconfitta'}</div>${fughe}`, (t.fughe || []).length ? 6500 : 4200);
+    if (D3) document.querySelectorAll('#ov canvas.d3').forEach((cv) => setTimeout(() => D3.anima(cv, 1300), 1300));
+    suona('dado_lancio', .8); setTimeout(() => { suona('dado_ferma', .9); suona(t.vinto ? 'colpo_lama' : 'colpo_duro', .7); }, 1050);
+    if ((t.fughe || []).length) setTimeout(() => suona('fuga', .6), 1500);
     vibra(t.vinto ? 60 : [120, 40, 120]);
   }
   function mostraRivelata(r) {
     const c = K.carta(r.uid); if (!c) return;
-    ov(`<p class="xs mut">${esc(nome(r.chi))} varca la Soglia</p>${c.img ? `<img src="${esc(imgUrl(c.img))}" alt="" style="width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover">` : ''}<h2 class="mt">${esc(c.nome)}</h2><p class="sm">${esc(c.testo || '')}</p>`, 2200);
+    suona('carta_gira', .8); if (c.tipo === 'creatura') setTimeout(() => suona('ringhio', .6), 350);
+    ov(`<p class="xs mut">${esc(r.chi === APP.V?.io ? 'Varchi la Soglia' : nome(r.chi) + ' varca la Soglia')}</p>${c.img ? `<img src="${esc(imgUrl(c.img))}" alt="" style="width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover">` : arte(c)}<h2 class="mt">${esc(c.nome)}</h2><p class="sm">${esc(c.testo || '')}</p>`, 2200);
   }
   $('#ov').addEventListener('click', () => $('#ov').classList.remove('on'));
 
@@ -116,7 +157,7 @@
   }
   function regole() {
     return `<details class="pan"><summary>Come si gioca</summary><div class="sm">
-      <p><b>Obiettivo.</b> Scendere per primi allo strato 12, Il Baratro. Dallo strato 11 si sfida il Guardiano: solo chi lo abbatte vince.</p>
+      <p><b>Obiettivo.</b> Scendere per primi allo strato 12, Il Baratro. Dallo strato 11 si sfida il Guardiano: solo chi lo abbatte vince. Ogni creatura uccisa allo strato 11 spezza uno dei suoi sigilli (+2 contro di lui).</p>
       <p><b>Il turno.</b> 1) Varca la Soglia: scopri una carta. Una creatura si combatte subito; un Sussurro ti colpisce. 2) Se non hai combattuto: sfida una creatura dalla tua mano, oppure fruga e prendi una Soglia coperta. 3) A fine turno tieni al massimo 5 carte: le altre le lasci a Caldrith Venn in cambio di lumite.</p>
       <p><b>Lo scontro.</b> La tua forza è strato + oggetti + Stigmi, più un d6. La creatura somma la sua forza e un d6; i pareggi li vince lei. Se vinci scendi di strato (due per i signori) e peschi Reliquiari. Se perdi fuggi con un d20 contro la sua CD: se fallisci arriva la sua Ferita.</p>
       <p><b>La finestra.</b> A ogni scontro tutti hanno 12 secondi per intervenire: potenziare la creatura, aiutare con un oggetto, sussurrare. Ogni carta giocata riapre i 12 secondi. Chi non ha carte utili passa da solo.</p>
@@ -154,8 +195,8 @@
     opt = opt || {};
     const tipi = { creatura: c.ruolo === 'capo' ? 'Signore di strato' : 'Creatura', sussurro: 'Sussurro', potenziamento: 'Potenziamento', richiamo: 'Richiamo', voltafaccia: 'Tradimento', equip: ({ mano: 'Una mano', due_mani: 'Due mani', corpo: 'Corpo', testa: 'Testa', amuleto: 'Amuleto', piedi: 'Piedi' })[c.slot], monouso: 'Monouso', lumite: 'Lumite', scendi: 'Scorciatoia' };
     const st = c.tipo === 'creatura' ? `Forza ${c.forza} · Orrore ${c.orrore} · CD ${c.cd} · premio ${c.premio}<br><span class="mut">Ferita: ${esc(K.testoFerita(c.ferita))}</span>` : c.valore ? `Valore ${c.valore} lumite` : '';
-    return `<div class="carta ${c.mazzo} ${opt.gioc ? 'gioc' : ''} ${opt.sel ? 'sel' : ''}" data-a="sel" data-v="${esc(uid)}">
-      <div class="tp">${esc(tipi[c.tipo] || '')}</div>${c.img ? `<img src="${esc(imgUrl(c.img))}" alt="" loading="lazy">` : ''}<div class="nm">${esc(c.nome)}</div>
+    return `<div class="carta ${c.mazzo} ${opt.gioc ? 'gioc' : ''} ${opt.gioc && APP.pulsa && APP.V?.finestra ? 'puoi' : ''} ${opt.sel ? 'sel' : ''}" data-a="sel" data-v="${esc(uid)}">
+      <div class="tp">${esc(tipi[c.tipo] || '')}</div>${c.img ? `<img src="${esc(imgUrl(c.img))}" alt="" loading="lazy">` : arte(c)}<div class="nm">${esc(c.nome)}</div>
       <div class="tx">${esc(c.tipo === 'creatura' ? '' : c.testo)}</div>${st ? `<div class="st">${st}</div>` : ''}${opt.az ? `<div class="az">${opt.az}</div>` : ''}</div>`;
   }
   function azioniCarta(uid) {
@@ -179,12 +220,28 @@
     if (fuori && V.turno.fase === 'pegno' && me.mano.length > K.MANO_MAX) out.push(btn('pegno_sel', uid, APP.pegno.has(uid) ? 'Tienila' : 'Lasciala a Venn', 'leg'));
     return out.join('');
   }
+  // Oggetti da indossare che migliorano la forza (scelta golosa su una copia)
+  function meglio() {
+    const V = APP.V, me = io(); if (!me || V.fase !== 'gioco' || (V.scontro && (V.scontro.eroe === V.io || V.scontro.alleato === V.io))) return [];
+    const g = JSON.parse(JSON.stringify(me)), scelte = [];
+    const cand = g.mano.filter((u) => K.carta(u)?.tipo === 'equip').sort((a, b) => K.carta(b).bonus - K.carta(a).bonus);
+    for (const u of cand) {
+      const r = R.puoEquipaggiare(g, u); if (typeof r === 'string') continue;
+      const perso = r.daTogliere.reduce((t, x) => t + K.carta(x).bonus, 0);
+      if (K.carta(u).bonus <= perso) continue;
+      for (const x of r.daTogliere) { g.equip.splice(g.equip.indexOf(x), 1); g.mano.push(x); }
+      g.mano.splice(g.mano.indexOf(u), 1); g.equip.push(u); scelte.push(u);
+    }
+    const out = scelte.filter((u) => g.equip.includes(u)), som = (arr) => arr.reduce((t, x) => t + K.carta(x).bonus, 0);
+    out.guadagno = som(g.equip) - som(me.equip); return out;
+  }
   function vMano() {
     const me = io(); if (!me) return '';
     const V = APP.V, gioc = new Set(V.giocabili.map((x) => x.uid));
     const fuori = !V.scontro && V.turno?.chi === V.io && V.turno.fase !== 'soglia';
     const ord = me.mano.slice().sort((a, b) => (gioc.has(b) - gioc.has(a)));
-    return `<div class="pan"><div class="row sp"><div class="tit">La tua mano (${me.mano.length}${me.mano.length > K.MANO_MAX ? ', max ' + K.MANO_MAX + ' a fine turno' : ''})</div><span class="xs mut">Tocca una carta</span></div>
+    const mg = meglio(); if (mg.guadagno <= 0) mg.length = 0;
+    return `<div class="pan">${mg.length ? `<button class="bt lum full" data-a="meglio" style="margin-bottom:10px">Indossa il meglio (+${mg.guadagno} forza)</button>` : ''}<div class="row sp"><div class="tit">La tua mano (${me.mano.length}${me.mano.length > K.MANO_MAX ? ', max ' + K.MANO_MAX + ' a fine turno' : ''})</div><span class="xs mut">Tocca una carta</span></div>
       <div class="mano">${ord.length ? ord.map((u) => cartaHtml(u, { gioc: gioc.has(u), sel: APP.sel === u || APP.pegno.has(u), az: APP.sel === u || APP.pegno.has(u) ? azioniCarta(u) : '' })).join('') : '<p class="mut sm">Nessuna carta.</p>'}</div>
       ${me.equip.length ? `<div class="tit mt">Indossi</div><div class="row">${me.equip.map((u) => `<span class="tag" style="font-size:13px;padding:4px 9px">${esc(K.carta(u).nome)} +${K.carta(u).bonus}${fuori ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="vendi" data-v="${esc(u)}">vendi ${K.carta(u).valore}</button>` : ''}${!V.scontro || (V.scontro.eroe !== V.io && V.scontro.alleato !== V.io) ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="togli" data-v="${esc(u)}">togli</button>` : ''}</span>`).join('')}</div>` : ''}
       <div class="xs mut mt">${esc(K.VOCAZIONI[me.vocazione]?.nome)}: ${esc(K.VOCAZIONI[me.vocazione]?.testo)}</div></div>`;
@@ -216,16 +273,18 @@
       ${fin ? `<div class="timer"><b id="timer"></b></div><p class="xs mut" id="attesa">${attesa.length ? 'Può ancora intervenire: ' + attesa.map((x) => (x === V.io ? 'tu' : esc(nome(x)))).join(', ') : 'Tutti pronti'}</p>` : ''}
       ${az}</div>`;
   }
+  function ultimi(n) { const L = APP.V.log.filter((l) => l.tono !== 'turno').slice(-n); return L.length ? `<ul class="log" style="max-height:none">${L.map((l) => `<li class="${esc(l.tono)}">${esc(l.txt)}</li>`).join('')}</ul>` : ''; }
   function vTurno() {
     const V = APP.V, me = io(), t = V.turno, mio = t.chi === V.io;
-    if (!mio) return `<div class="pan"><div class="tit">Turno di ${esc(nome(t.chi))}</div><p class="mut sm">${t.fase === 'soglia' ? 'Sta per varcare la Soglia.' : t.fase === 'scelta' ? 'Decide se sfidare o frugare.' : 'Sta chiudendo il turno.'}</p>${V.giocabili.some((x) => x.azione === 'sussurro') ? '<p class="xs mut">I Sussurri si giocano nel tuo turno o durante uno scontro.</p>' : ''}</div>`;
+    if (!mio) return `<div class="pan"><div class="tit">Turno di ${esc(nome(t.chi))}</div><p class="mut sm" style="margin-top:0">${t.fase === 'soglia' ? 'Sta per varcare la Soglia.' : t.fase === 'scelta' ? 'Decide se sfidare o frugare.' : 'Sta chiudendo il turno.'}</p>${ultimi(4)}${V.giocabili.some((x) => x.azione === 'sussurro') ? '<p class="xs mut">Hai Sussurri: li giochi nel tuo turno, o su chiunque durante uno scontro.</p>' : ''}</div>`;
     if (me.perduto) return `<div class="pan"><div class="tit">Sei Perduto</div><p class="sm">Il tuo turno passa da solo.</p></div>`;
     let h = `<div class="pan"><div class="tit">Tocca a te</div>`;
     if (t.fase === 'soglia') h += `<p class="sm mut" style="margin-top:0">Varca la Soglia: scopri la prima carta del mazzo. Prima puoi indossare oggetti dalla mano.</p><button class="bt sang full" data-a="varca">Varca la Soglia</button>`;
     else if (t.fase === 'scelta') {
       h += `<p class="sm mut" style="margin-top:0">Nessuno scontro. Sfida una creatura dalla tua mano (toccala) o fruga nell'ombra.</p><div class="grid2"><button class="bt leg" data-a="fruga">Fruga nell'ombra</button>${me.strato >= 11 ? '<button class="bt sang" data-a="guardiano">Sfida il Guardiano</button>' : `<button class="bt leg" disabled>Guardiano dallo strato 11</button>`}</div>`;
-      if (me.strato >= 11) h += `<p class="xs mut">Guardiano: forza ${K.GUARDIANO.forza} + d6, Orrore ${K.GUARDIANO.orrore}. La tua forza: ${V.forze[V.io]}${me.malus ? ' -' + me.malus : ''} + d6. Contro di lui niente alleati.</p>`;
+      if (me.strato >= 11) h += `<p class="xs mut">Guardiano: forza ${K.GUARDIANO.forza} + d6, Orrore ${K.GUARDIANO.orrore}. La tua forza: ${V.forze[V.io]}${me.malus ? ' -' + me.malus : ''}${me.sigilli ? ' +' + (R.SIGILLO * me.sigilli) + ' (sigilli spezzati)' : ''} + d6. Contro di lui niente alleati. Ogni creatura che uccidi qui spezza un sigillo: +2 contro di lui.</p>`;
     } else {
+      h += ultimi(3);
       const troppe = me.mano.length - K.MANO_MAX;
       if (troppe > 0) h += `<p class="sm">Hai ${me.mano.length} carte: scegline ${troppe} da lasciare a Caldrith Venn (tocca una carta, poi «Lasciala a Venn»). Selezionate: ${APP.pegno.size}.</p><div class="grid2"><button class="bt leg" data-a="pegno_auto">Scegli le meno preziose</button><button class="bt lum" data-a="pegno" ${APP.pegno.size >= troppe ? '' : 'disabled'}>Lascia ${APP.pegno.size} carte</button></div>`;
       h += `<button class="bt sang full mt" data-a="fine" ${troppe > 0 ? 'disabled' : ''}>Fine turno</button>`;
@@ -261,7 +320,8 @@
     else if (APP.V.fase === 'lobby') h = vLobby();
     else if (APP.V.fase === 'fine') h = vFine();
     else h = vGioco();
-    $('#app').innerHTML = h;
+    $('#app').innerHTML = h; APP.pulsa = false;
+    const au = $('#audio'); if (au) au.classList.toggle('off', !(SFX && SFX.on));
     for (const k in keep) { const e = document.getElementById(k); if (e && keep[k]) e.value = keep[k]; }
     const m = document.querySelector('.mano'); if (m) m.scrollLeft = manoScroll;
     window.scrollTo(sx, sy);
@@ -297,7 +357,7 @@
         if (e.target.closest('button')) return;
         APP.sel = APP.sel === v ? null : v; return render();
       }
-      case 'pegno_auto': { const me = io(), troppe = me.mano.length - K.MANO_MAX; APP.pegno = new Set(me.mano.slice().sort((x, y) => (K.carta(x).valore || 0) - (K.carta(y).valore || 0)).slice(0, troppe)); return render(); }
+      case 'pegno_auto': { const me = io(), troppe = me.mano.length - K.MANO_MAX; APP.pegno = new Set(me.mano.slice().sort((x, y) => K.pregio(x) - K.pregio(y)).slice(0, troppe)); return render(); }
       case 'varca': return manda({ type: 'varca' });
       case 'fruga': return manda({ type: 'fruga' });
       case 'guardiano': return manda({ type: 'guardiano' });
@@ -306,6 +366,7 @@
       case 'pegno_sel': if (APP.pegno.has(v)) APP.pegno.delete(v); else APP.pegno.add(v); APP.sel = null; return render();
       case 'compra': return manda({ type: 'compra_strato' });
       case 'stigma': return manda({ type: 'abbraccia_stigma' });
+      case 'meglio': { APP.sel = null; for (const u of meglio()) manda({ type: 'equipaggia', uid: u }); return; }
       case 'equip': APP.sel = null; return manda({ type: 'equipaggia', uid: v });
       case 'togli': return manda({ type: 'togli', uid: v });
       case 'vendi': APP.sel = null; return manda({ type: 'vendi', uid: v });
@@ -321,6 +382,8 @@
       case 'aiuto': { const t = document.getElementById('aiuto-a')?.value, p = +(document.getElementById('aiuto-p')?.value || 1); APP.aiuto = { a: t, premio: p }; return manda({ type: 'chiedi_aiuto', a: t, premio: p }); }
     }
   });
+  document.addEventListener('pointerdown', () => { try { SFX && SFX.sblocca(); } catch (e) {} }, { once: true, capture: true });
+  $('#audio').addEventListener('click', () => { if (!SFX) return; SFX.on = !SFX.on; if (!SFX.on) APP.amb = null; render(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') render(); });
 
   /* ---------- avvio ---------- */

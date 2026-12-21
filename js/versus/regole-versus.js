@@ -43,8 +43,10 @@
     let f = forzaPropria(e) - (e.malus || 0) + sc.bonusEroe;
     if (sc.alleato && !sc.traditore) f += forzaAiuto(gioc(S, sc.alleato));
     if (!sc.alleato && voc(e).forzaSolo) f += voc(e).forzaSolo;
+    if (sc.creature.some((c) => carta(c.uid).guardiano)) f += SIGILLO * (e.sigilli || 0);
     return f;
   }
+  const SIGILLO = 2; // ogni creatura uccisa allo strato 11 indebolisce il Guardiano per te
   function forzaAiuto(g) { return forzaPropria(g) + somma(stigmiDi(g), 'forzaAiuto'); }
   function forzaCreature(S) {
     const sc = S.scontro;
@@ -187,7 +189,7 @@
     const tetto = guardiano ? 12 : 11;
     const prima = e.strato; e.strato = Math.min(tetto, Math.max(e.strato, Math.min(tetto, e.strato + strati)));
     if (e.strato > prima) log(S, `${e.nome} scende a ${K.STRATI[e.strato - 1]} (strato ${e.strato}).`, 'scendi');
-    else if (!guardiano) log(S, `${e.nome} è già allo strato 11: solo il Guardiano apre il fondo.`);
+    else if (!guardiano) { e.sigilli = (e.sigilli || 0) + 1; log(S, `${e.nome} è allo strato 11: spezza un sigillo del Guardiano (+${SIGILLO * e.sigilli} contro di lui).`, 'scendi'); }
     let premio = sc.creature.reduce((s, c) => s + carta(c.uid).premio, 0);
     // I Perduti rubano una carta ciascuno a chi uccide
     for (const p of S.giocatori.filter((g) => g.perduto && g.id !== e.id)) {
@@ -490,6 +492,6 @@
     return V;
   }
 
-  const SQ_VS = { nuova, applica, vistaPer, giocabili, inAttesa, forzaPropria, forzaEroe, forzaCreature, modFuga, puoEquipaggiare, _: { rnd, d, gioc, orroreSu, prossimoTurno } };
+  const SQ_VS = { SIGILLO: 2, nuova, applica, vistaPer, giocabili, inAttesa, forzaPropria, forzaEroe, forzaCreature, modFuga, puoEquipaggiare, _: { rnd, d, gioc, orroreSu, prossimoTurno } };
   if (isNode) module.exports = SQ_VS; else root.SQ_VS = SQ_VS;
 })(typeof window !== 'undefined' ? window : globalThis);

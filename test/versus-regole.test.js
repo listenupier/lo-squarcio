@@ -229,3 +229,13 @@ test('simulazione: 4 bot finiscono sempre la partita, in tempi ragionevoli e sen
   assert.ok(medi > 25 && medi < 90, 'turni medi ' + medi);
   for (const p of posti) assert.ok(p > N * 0.12, 'posti ' + posti);
 });
+
+test('allo strato 11 ogni creatura uccisa spezza un sigillo: +2 contro il Guardiano', () => {
+  const S = tavolo(); g(S, 'd0').strato = 11;
+  inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 }); S.scontro.bonusEroe = 50;
+  R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1 });
+  assert.equal(g(S, 'd0').sigilli, 1);
+  R.applica(S, { type: 'fine' }, { dev: 'd0' }); S.turno = { chi: 'd0', fase: 'scelta', n: 9 };
+  R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 2 });
+  assert.equal(R.forzaEroe(S), R.forzaPropria(g(S, 'd0')) + R.SIGILLO);
+});
