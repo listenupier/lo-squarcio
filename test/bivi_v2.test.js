@@ -35,3 +35,56 @@ test('alleato: senza il segno non c\'è, e da solo non salva la compagnia',()=>{
  const s=S2.combat5e.scontro;for(const c of Object.values(s.creature))if(c.lato==='pg'&&!c.alleato){c.stato='morto';c.hp=0}
  CB.azione(s,{tipo:'fine'},{rng:()=>.5});assert.equal(s.esito,'sconfitta');
 });
+/* ---------- svolte dei tre atti (capitoli 8-23) ---------- */
+/* risolve la scelta con un esito preciso: tiri di scena tutti alti o tutti bassi */
+function scegli(S,id,cap,titolo,riesce=true){
+ inScena(S,id,cap);S.strato=A.capitoli[cap].strato;SQ.rng=()=>riesce?.999:.001;
+ const i=di(id).scelte.findIndex(o=>o.t===titolo);assert.ok(i>=0,titolo);vota(S,i);assert.ok(S.c.esito,id+': '+titolo);
+ C.applica(S,{type:'avanti',pid:'p0'},{dev:'d0'});return S}
+const alleati=S=>Object.values(S.combat5e.scontro.creature).filter(c=>c.alleato).map(c=>c.nome);
+test('svolte: ogni atto ha almeno un bivio nuovo e ogni segno nuovo torna più avanti',()=>{
+ const CONS=require('../js/content/conseguenze_v2.js'),nuove=B.SCENE.filter(s=>+s.cap.slice(1)>5);
+ for(const [da,a] of [[6,8],[9,16],[17,24]])assert.ok(nuove.some(s=>+s.cap.slice(1)>=da&&+s.cap.slice(1)<=a));
+ const letti=JSON.stringify([CONS.TESTI.map(t=>t.req),B.REGOLE.map(r=>r.se),A.scene.flatMap(s=>s.scelte.map(o=>o.req)),A.finali.map(f=>f.req)]);
+ for(const s of nuove)for(const o of s.scelte)for(const e of[o.ok,o.ko])if(e)for(const g of[e.segno,...(e.segni||[])].filter(g=>g&&!JSON.stringify(ctx.SQ_VAULT_V2).includes('"'+g+'"')))assert.ok(letti.includes('"'+g+'"'),g);
+});
+test('svolte: chi avete salvato torna a combattere capitoli dopo',()=>{
+ let S=tavolo();scegli(S,'c14_ceneri',13,'Chiedete al Cenere il suo nome');assert.equal(S.c.scena,'c14_numero');assert.ok(!S.combat5e);
+ scegli(S,'c14_numero',13,'Ditegli che un nome si può riprendere');assert.deepEqual(alleati(S),['Il Cenere senza numero']);
+ S=tavolo();S.c.segni.c14_cenere_con_voi=1;scegli(S,'c16_rivelazione',15,'Ignoratelo');assert.deepEqual(alleati(S),['Il Cenere senza numero']);
+ S=tavolo();scegli(S,'c19_nomi',18,'Inginocchiatevi e cercate con lui');assert.ok(S.c.segni.c19_vael_con_voi);assert.equal(S.c.cap,19);
+ scegli(S,'c24_scontro_mente',23,'Tacete e restate in piedi');assert.deepEqual(alleati(S),['Aldric Vael']);
+});
+test('svolte: Ilwen si può salvare restando con lei, a un prezzo',()=>{
+ const S=tavolo();scegli(S,'c21_cancello',20,'Restate con Ilwen');assert.equal(S.c.scena,'c21_ossa');assert.ok(!S.c.segni.c21_nome_bruciato);
+ scegli(S,'c21_ossa',20,'Mettete il vostro nome al posto del suo');
+ assert.ok(S.c.segni.c21_ilwen_salvata&&S.c.segni.c21_nome_prestato&&!S.c.segni.c21_nome_bruciato);
+ assert.ok(C.SEGNI.c21_nome_prestato,'il canone conosce anche i segni doppi');
+});
+test('svolte: il giuramento di Dolmor, se mantenuto, congeda il dio-rospo',()=>{
+ const t='Ripetete il giuramento di Dolmor',c=S=>{inScena(S,'c23_cerchi',22);return C.scelte(S,C.scena(S)).some(o=>o.t===t)};
+ const S=tavolo();assert.ok(!c(S));S.c.segni.c08_bruciare_mai=1;assert.ok(c(S));
+ S.c.segni.c08_giuramento_rotto=1;assert.ok(!c(S));delete S.c.segni.c08_giuramento_rotto;
+ scegli(S,'c23_cerchi',22,t);assert.ok(!S.combat5e);assert.equal(S.c.scena,'c23_dopo');
+});
+test('boss finali: una sconfitta si ritenta senza perdere capitolo, livello, scelte o strada',()=>{
+ for(const [id,cap,titolo,dopo] of [['c23_fase_nomi',22,'Pronunciate i nomi dei morti che portate','c23_dopo'],['c24_scontro_mente',23,'Tacete e restate in piedi','c24_nome']]){
+  const S=tavolo();S.c.segni.c08_bruciare_mai=1;S.c.segni.c19_vael_con_voi=1;Object.values(S.pgs).forEach(p=>{p.xp=5000});
+  scegli(S,id,cap,titolo);const segni={...S.c.segni},liv=S.pgs.p0.livello,capo=Object.values(S.combat5e.scontro.creature).find(c=>c.lato==='mostro'||c.lato!=='pg').nome;
+  for(let giro=1;giro<=3;giro++){
+   for(const c of Object.values(S.combat5e.scontro.creature))if(c.lato==='pg'){c.stato='morto';c.hp=0}
+   CB.azione(S.combat5e.scontro,{tipo:'fine'},{rng:()=>.5});
+   for(let k=0;k<20&&S.combat5e;k++){L5.tick(S);SQ._.fine5e(S);C.applica(S,{type:'tick'},{dev:'host'})}
+   assert.equal(S.combat5e,null);assert.equal(S.c.fase,'citta');assert.equal(S.c.cap,cap);
+   for(const k in segni)assert.ok(S.c.segni[k],k);assert.equal(S.pgs.p0.livello,liv);
+   Object.values(S.pgs).forEach(p=>C.applica(S,{type:'pronto',pid:p.id},{dev:p.owner}));
+   assert.ok(S.combat5e,id+' riparte dal boss, giro '+giro);
+   assert.equal(Object.values(S.combat5e.scontro.creature).find(c=>c.lato!=='pg').nome,capo);
+   if(cap===23)assert.deepEqual(alleati(S),['Aldric Vael']);
+  }
+  for(const c of Object.values(S.combat5e.scontro.creature))if(c.lato!=='pg'){c.stato='morto';c.hp=0}
+  CB.azione(S.combat5e.scontro,{tipo:'fine'},{rng:()=>.5});
+  for(let k=0;k<20&&S.combat5e;k++){L5.tick(S);SQ._.fine5e(S);C.applica(S,{type:'tick'},{dev:'host'})}
+  assert.equal(S.c.scena,dopo);
+ }
+});

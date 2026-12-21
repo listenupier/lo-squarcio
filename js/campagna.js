@@ -19,6 +19,7 @@ C.carica=(src)=>{
  C.SEGNI={};Object.values(C.SCENE).forEach(sc=>(sc.scelte||[]).forEach(o=>{
   ['ok','ko'].forEach(k=>{const e=o[k];if(!e||typeof e!=='object')return;
    if(typeof e.segno==='string')C.SEGNI[e.segno]=1;
+   (Array.isArray(e.segni)?e.segni:[]).forEach(s=>C.SEGNI[s]=1);
    if(typeof e.togliSegno==='string')C.SEGNI[e.togliSegno]=1;});}));
  const V=src.SQ_VAULT||null;
  C.VAULT={capitoli:(V&&V.capitoli)||[],scene:{},finali:(V&&V.finali)||[],eventi:(V&&V.eventi)||[],segni:(V&&V.segni)||[],personaggi:(V&&V.personaggi)||[],strati:(V&&V.strati)||[]};
@@ -68,7 +69,7 @@ function applicaEffetti(S,e,p){
  if(e.togliStigma){const con=membri(S).filter(x=>(x.stigmi||[]).length);con.forEach(x=>{x.stigmi=[]});if(con.length)out.push('Stigma cancellato')}
  if(e.tutti&&out.length)out[out.length-1]+=' a tutti';
  if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1):OGGETTI[e.oggetto]?e.oggetto:null;if(it){p.zaino.push(it);out.push(OGGETTI[it].n)}}
- if(e.segno)c.segni[e.segno]=1;if(e.togliSegno)delete c.segni[e.togliSegno];
+ if(e.segno)c.segni[e.segno]=1;(e.segni||[]).forEach(s=>c.segni[s]=1);if(e.togliSegno)delete c.segni[e.togliSegno];
  if(e.png?.id){c.png[e.png.id]=(c.png[e.png.id]||0)+(e.png.rel||0)}
  return out.join(', ');
 }

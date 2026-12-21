@@ -20,5 +20,5 @@ while(S.c.fase!=='epilogo'&&passi<5000){passi++;capVisti.add(S.c.cap);
  if(v.tipo==='strada'){const r=SQ.raggiungibili(S);m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:r[0]},{dev:p.owner}));continue}
  if(v.tipo==='riposo'){m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:1},{dev:p.owner}));continue}
  blocco='votazione '+v.tipo;break}
-assert.equal(blocco,null);assert.equal(S.c.fase,'epilogo');assert.equal(capVisti.size,24);assert.ok(scontri>=24+(require('../js/content/ritmo_v2.js').SCONTRI_PER_CAPITOLO>=2?23:0),'scontri: '+scontri);
+assert.equal(blocco,null);assert.equal(S.c.fase,'epilogo');assert.equal(capVisti.size,24);/* fino a cinque scontri si evitano imboccando un bivio (js/content/bivi_v2.js) */assert.ok(scontri>=24+(require('../js/content/ritmo_v2.js').SCONTRI_PER_CAPITOLO>=2?23:0)-5,'scontri: '+scontri);
 });

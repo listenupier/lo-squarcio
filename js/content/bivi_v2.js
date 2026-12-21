@@ -1,4 +1,4 @@
-/* Il Baratro v2 — bivi: nei primi capitoli alcune scelte cambiano davvero la strada.
+/* Il Baratro v2 — bivi: alcune scelte cambiano davvero la strada (primi capitoli e svolte dei tre atti).
    - SCENE: scene che si vedono solo se si imbocca quella via;
    - MODIFICHE: uscite del vault che portano altrove, con o senza scontro;
    - ALLEATI: chi avete aiutato combatte al vostro fianco (creatura guidata dal gioco, js/scontro5e-live.js).
@@ -6,6 +6,8 @@
 (function(root){
 const node=typeof module!=='undefined';
 const STRETTO={tipo:'stretto',nemiciInMeno:1,cols:8,rows:5,testo:'Il passaggio è stretto: poco spazio per girare attorno.'};
+/* primo scontro pieno dell'atto II: in due si perdeva quasi una volta su due (simulazioni), molto più che prima e dopo */
+const OFFERTA={vita:.75,testo:'Hanno appena cantato fino a perdere la voce: sono stanchi.'};
 const SCENE=[
  {id:'c01_scolo',cap:'c01',titolo:'Lo scolo',vis:'lanterna',
   testo:'La grata cede senza rumore. Lo scolo scende accanto alle scale, basso, con un dito d\'acqua tiepida. Dalle fessure vedete la rampa: un uomo in giacca da cantiniere conta i gradini, e nessuna lanterna riesce a dargli un\'ombra. Più avanti, nell\'acqua, qualcosa di magro raschia un nome dalla pietra. Non vi ha ancora sentito.',
@@ -65,7 +67,88 @@ const SCENE=[
    {t:'Comprate la sua vita',prova:null,
     ok:{testo:'Il Cenere pesa la lumite nel palmo. «Per oggi», dice. L\'uomo viene slegato, e non riesce a stare in piedi.',lumite:-30,segno:'c04_palo_libero',vai:'c04_portico'}},
    {t:'Abbassate gli occhi e tornate tra la folla',prova:null,
-    ok:{testo:'Il coltello riprende. Il suono non cambia, ma adesso lo riconoscete.',eco:1,vai:'c04_portico'}}]}
+    ok:{testo:'Il coltello riprende. Il suono non cambia, ma adesso lo riconoscete.',eco:1,vai:'c04_portico'}}]},
+ /* ---------- svolte dei tre atti ---------- */
+ {id:'c08_lampade',img:'sfondo_10',cap:'c08',titolo:'Le lampade di Dolmor',vis:'lanterna',
+  testo:'«Allora cominciate da qui», dice Ilwen. L\'archivio è illuminato da sette lampade, e nessuno di voi si era chiesto da cosa. Adesso che sapete, la luce ha un altro colore. Nel vetro più vicino la scheggia trema appena, come chi è stato chiamato e non è sicuro di aver sentito bene.',
+  scelte:[
+   {t:'Spegnetele tutte, una per una',prova:null,
+    ok:{testo:'Sette soffi. A ogni lampada, prima del buio, qualcuno accanto a voi dice piano come si chiamava. Uscite a tentoni, tenendovi per la cintura. Nessuno inciampa.',eco:-1,xp:60,segno:'c08_lampade_spente',vai:'c08_fine_atto'}},
+   {t:'Leggete ogni nome prima di spegnerlo',prova:{stat:'MEN',cd:14},
+    ok:{testo:'Sette nomi, letti ad alta voce. Aldous li ripete muovendo le labbra. Al settimo la nebbia, fuori, si è fermata ad ascoltare.',eco:-2,xp:140,segno:'c08_lampade_spente',vai:'c08_fine_atto'},
+    ko:{testo:'Al quarto nome sbagliate una lettera. Nel buio qualcuno vi corregge, ed è troppo vicino.',segno:'c08_lampade_spente',scontro:['nuvren'],variante:{...STRETTO,testo:'Si combatte al buio, tra gli scaffali: poco spazio per girare attorno.'},vai:'c08_fine_atto'}},
+   {t:'Mettete in tasca le schegge ancora accese',prova:null,
+    ok:{testo:'Scottano appena. Ilwen vi guarda riempire la borsa e non dice niente. Il giuramento è durato meno di una lampada.',lumite:70,eco:2,segno:'c08_giuramento_rotto',vai:'c08_fine_atto'}}]},
+ {id:'c10_gola',img:'sfondo_04',cap:'c10',titolo:'La gola di cenere',vis:'lanterna',
+  testo:'L\'uomo del rogo corre male: ha i polsi aperti e nessuna abitudine a essere vivo. Lo spingete in una gola stretta, tra pareti di cenere pressata. Dietro, il canto riprende da dove si era interrotto. Lo stanno cantando camminando. «Kordath», dice l\'uomo. È la prima parola che gli sentite dire. «Non corre mai. Non ne ha bisogno.»',
+  scelte:[
+   {t:'Fermatevi nel punto più stretto e aspettatelo',prova:null,
+    ok:{testo:'L\'uomo raccoglie da terra un palo annerito. Era il suo. Si mette accanto a voi.',segno:'c10_uomo_armato',scontro:['kordath'],alleato:'condannato',vai:'c10_sera'}},
+   {t:'Fate crollare la parete dietro di voi',prova:{stat:'FOR',cd:14},
+    ok:{testo:'La cenere viene giù come neve, senza rumore. Il canto si ferma. Dopo un poco riprende, dall\'altra parte, e si allontana.',xp:260,segno:'c10_uomo_armato',vai:'c10_sera'},
+    ko:{testo:'La parete cede dalla parte sbagliata. Quando la polvere si posa, qualcuno di molto alto la sta attraversando.',hp:-3,scontro:['kordath'],variante:STRETTO,vai:'c10_sera'}},
+   {t:'Lasciate indietro l\'uomo e correte',prova:null,
+    ok:{testo:'Non protesta. Si siede, con le mani in grembo, come sul palo. Il canto arriva alla quarta strofa quando siete già lontani.',eco:3,segno:'c10_uomo_lasciato',vai:'c10_sera'}}]},
+ {id:'c14_nicchie',img:'sfondo_09',cap:'c14',titolo:'Dentro le nicchie',vis:'lanterna',
+  testo:'Quel «per ora» dura il tempo di una lanterna che si alza. Una mano magra esce dal muro e vi tira dentro: i Noruuni hanno aperto una nicchia, e dietro la nicchia ce n\'è un\'altra. Procedete di fianco, tra i morti in piedi, con il testimone davanti. Il passo di Menulor vi segue dall\'altra parte della parete. Conta le nicchie anche lui.',
+  scelte:[
+   {t:'Trattenete il respiro tra i morti',prova:{stat:'AGI',cd:14,abilita:'furtivita'},
+    ok:{testo:'Il passo si ferma davanti a voi. Una maschera senza bocca guarda la fila, e non vi trova niente di strano. Riparte. Il testimone piange senza rumore: ha imparato in cella.',xp:420,segno:'c14_testimone_al_sicuro',vai:'c14_uscita'},
+    ko:{testo:'Uno di voi trema. I morti, di solito, no. La parete si apre dall\'altra parte.',segno:'c14_testimone_al_sicuro',scontro:['menulor'],variante:STRETTO,vai:'c14_uscita'}},
+   {t:'Mandate avanti il testimone e affrontate Menulor',prova:null,
+    ok:{testo:'«Ditelo a qualcuno», vi chiede il testimone. Poi i Noruuni lo portano via, e la nicchia si chiude come una palpebra. Restate voi e il passo.',segno:'c14_testimone_al_sicuro',scontro:['menulor'],variante:{vita:.85,testo:'Lo aspettate fuori dalla nicchia: il primo colpo è già vostro.'},vai:'c14_uscita'}}]},
+ {id:'c14_numero',cap:'c14',titolo:'Il Cenere senza numero',vis:'lanterna',
+  testo:'Il Cenere resta fermo dopo averlo detto, come se la frase fosse uscita da un\'altra maschera. Alle sue spalle la fila aspetta un ordine che non arriva. «Quarantuno», aggiunge. «Il quaranta era mio fratello.» Dal fondo della galleria si fa largo Menulor, che i nomi li toglie di mestiere, e ha già sentito abbastanza.',
+  scelte:[
+   {t:'Ditegli che un nome si può riprendere',prova:null,
+    ok:{testo:'Si sfila la maschera. Sotto c\'è un viso qualunque, e molto stanco. «Allora comincio da adesso», dice, e si volta verso Menulor.',segno:'c14_cenere_con_voi',scontro:['menulor'],alleato:'cenere',vai:'c14_uscita'}},
+   {t:'Ordinategli di far passare il testimone',prova:{stat:'MEN',cd:14,abilita:'intimidire'},
+    ok:{testo:'Obbedisce. È la cosa che sa fare meglio. Apre la fila con un gesto, e il testimone attraversa trenta lanterne senza che una si alzi. Voi restate a chiudere il conto.',xp:120,segno:'c14_testimone_al_sicuro',scontro:['menulor'],vai:'c14_uscita'},
+    ko:{testo:'«Quarantuno», ripete, più piano. Poi rientra nella fila.',eco:1,scontro:['menulor'],vai:'c14_uscita'}},
+   {t:'Colpite Menulor mentre guarda lui',prova:null,
+    ok:{testo:'La lama entra prima della domanda. Il Cenere vi vede farlo, e capisce a cosa è servito il suo nome.',eco:1,scontro:['menulor'],variante:{vita:.75,testo:'Lo avete colto di spalle: è già ferito.'},vai:'c14_uscita'}}]},
+ {id:'c16_chiusa',img:'sfondo_08',cap:'c16',titolo:'Sotto l\'isolotto',vis:'lanterna',
+  testo:'La scala finisce nell\'acqua fino alla vita. Sopra di voi, tra le assi, passano le suole dei Ceneri e la voce di Maelis che legge delle cifre a nessuno. Qui sotto ci sono una chiusa di bronzo, vecchia quanto la caverna, e undici adepti legati per i polsi, che recitano nomi con la bocca a un dito dall\'acqua. Tuul cammina tra loro e tiene il tempo.',
+  scelte:[
+   {t:'Aprite la chiusa',prova:{stat:'FOR',cd:15},
+    ok:{testo:'Il bronzo gira. La marea entra da sotto e solleva le assi, i Ceneri, le cifre. Gli adepti, loro, sanno nuotare. Tuul lo cercate con la lanterna, e trovate solo la bacchetta con cui batteva il tempo.',xp:520,segno:'c16_marea',vai:'c16_rivelazione'},
+    ko:{testo:'La ruota si sposta di un dente e urla. Tuul smette di contare.',scontro:['tuul'],variante:STRETTO,vai:'c16_rivelazione'}},
+   {t:'Tagliate le corde agli adepti',prova:null,
+    ok:{testo:'Il primo che liberate non scappa. Guarda la corda, guarda Tuul, e gliela porta.',segno:'c16_adepti_liberi',scontro:['tuul'],alleato:'adepto',vai:'c16_rivelazione'}},
+   {t:'Restate sott\'acqua finché non hanno finito',prova:null,
+    ok:{testo:'Undici voci, poi nove, poi sette. Quando riemergete la conta è finita bene, dice Tuul. Per lui.',eco:3,segno:'c16_adepti_taciuti',vai:'c16_rivelazione'}}]},
+ {id:'c19_nomi',img:'sfondo_12',cap:'c19',titolo:'Sotto il Cancello',vis:'lanterna',
+  testo:'Sotto il Cancello non c\'è una stanza. C\'è un muro di nomi, scritti fitti, che scende dove la lanterna non arriva. Vael ci passa davanti la luce riga per riga, in ginocchio, con le ali nella polvere. La Compagnia aspetta e guarda altrove. «Mia moglie», dice senza voltarsi. «Lo riconoscerò quando lo leggo.» Poi, più piano: «Non ricordo con che lettera comincia.»',
+  scelte:[
+   {t:'Inginocchiatevi e cercate con lui',prova:{stat:'MEN',cd:14,abilita:'indagare'},
+    ok:{testo:'Glielo leggete voi, a metà del muro. Lui non dice niente. Lo ripete finché non è sicuro di tenerlo, poi si alza, e per la prima volta dal porto non parla di debiti. «Dove andate voi», dice, «vengo anch\'io.»',xp:160,segno:'c19_vael_con_voi',vai:'fine_capitolo'},
+    ko:{testo:'Cercate per ore. Quello che trovate, invece, si accorge di essere letto. Vael è il primo a mettersi davanti.',segno:'c19_vael_con_voi',scontro:['lisaeu'],alleato:'vael',vai:'fine_capitolo'}},
+   {t:'Ditegli che il nome non c\'è più',prova:null,
+    ok:{testo:'Forse è vero. Vael annuisce, educato, e torna alla prima riga. Quando risalite la sua lanterna si muove ancora. Congeda la Compagnia senza guardarla.',eco:1,xp:40,segno:'c19_vael_al_muro',vai:'fine_capitolo'}},
+   {t:'Raschiate la lumite dalle righe',prova:null,
+    ok:{testo:'Si stacca bene, a scaglie. Riempite due borse prima che Vael capisca il rumore. Vi guarda le mani. Una di quelle righe, dice, non l\'aveva ancora letta.',lumite:120,eco:3,segno:'c19_vael_al_muro',scontro:['lisaeu'],vai:'fine_capitolo'}}]},
+ {id:'c21_ossa',img:'sfondo_11',cap:'c21',titolo:'Tra le ossa',vis:'lanterna',
+  testo:'Da dentro il Cancello non è un arco. È una mano che si chiude piano, con la pazienza di un\'abitudine. Ilwen conta, e a ogni numero le manca qualcosa: prima la strada di casa, poi la voce della madre, poi il nodo che suo padre le ha insegnato. «Quando arrivo in fondo è chiuso», dice. «Voi ditemi chi sono, ogni tanto. Così so quanto manca.»',
+  scelte:[
+   {t:'Ditele il suo nome a ogni numero',prova:{stat:'MEN',cd:15,abilita:'persuasione'},
+    ok:{testo:'Ilwen Marr, uno. Ilwen Marr, due. A trecento la vostra voce è finita, e la sua no. Le ossa si chiudono su un conto a cui manca una persona. La tirate fuori per i polsi.',xp:180,eco:1,segno:'c21_ilwen_salvata',scontro:['ymrik'],vai:'c21_dopo'},
+    ko:{testo:'A duecento dite un altro nome. Non sapete da dove sia venuto. Lei vi ringrazia lo stesso, come si ringrazia uno sconosciuto.',eco:3,segno:'c21_nome_bruciato',scontro:['ymrik'],vai:'c21_dopo'}},
+   {t:'Mettete il vostro nome al posto del suo',prova:null,
+    ok:{testo:'Lo appoggiate tra le ossa, e il Cancello lo prende senza discutere. Un nome vale un altro, per chi li conta. Ilwen esce con voi. Vi chiama, per ringraziarvi, e si ferma a bocca aperta.',hp:-6,eco:4,segni:['c21_ilwen_salvata','c21_nome_prestato'],scontro:['ymrik'],vai:'c21_dopo'}},
+   {t:'Lasciatela contare fino in fondo',prova:null,
+    ok:{testo:'Restate finché vi conosce, e un poco di più. All\'ultimo numero il Cancello è chiuso davvero, e niente vi segue fuori. Era un buon conto. Tornava.',eco:2,xp:380,segno:'c21_nome_bruciato',vai:'c21_dopo'}}]},
+ {id:'c23_cerchi',img:'sfondo_11',cap:'c23',titolo:'I cerchi',vis:'lanterna',
+  testo:'«Camminate, allora», dice il dio-rospo. «Con riguardo.» I mille nomi stanno in cerchi, uno per ogni volta che il mondo è quasi finito. Al centro c\'è un posto vuoto, pulito, spazzato da poco. «Io li tengo perché nessun altro lo fa», dice. «Voi li bruciate per scaldarvi le mani. Ditemi voi chi custodisce, e chi mangia.» Ysmera non risponde. Aspetta di sentire cosa rispondete voi.',
+  scelte:[
+   {t:'Posate nel cerchio la lumite che portate',prova:null,
+    ok:{testo:'Una scheggia alla volta, ognuna al suo posto. Il dio-rospo respira più piano. «Adesso», dice quasi con rammarico, «mi tocca lo stesso.» Si alza. È più leggero di prima, e lo sa.',lumite:-80,eco:-1,segno:'c23_tsathoggua_chiuso',scontro:['tsathoggua'],variante:{vita:.75,testo:'Gli avete reso dei nomi: ha meno da difendere, e meno forza.'},vai:'c23_dopo'}},
+   {t:'Ripetete il giuramento di Dolmor',req:{segno:'c08_bruciare_mai',nonSegno:'c08_giuramento_rotto'},prova:null,
+    ok:{testo:'Non bruciarne più. Lo avete detto in un archivio, quando non vi costava ancora niente, e lo ripetete qui. Il dio-rospo ci pensa per un tempo molto lungo. Poi chiude un occhio, e l\'altro. «Allora sono stanco», dice. Quando la lanterna torna ferma, il trono è vuoto.',xp:3000,eco:-2,segni:['c23_tsathoggua_chiuso','c23_custode_congedato'],vai:'c23_dopo'}},
+   {t:'Chiedetegli di chi è il posto vuoto',prova:{stat:'MEN',cd:15},
+    ok:{testo:'«Di chi verrà a scriverlo», dice. «Uno solo non basta mai. Tutti insieme non ci ha provato nessuno.» Vi guarda contarvi. Poi si alza, perché è il suo mestiere.',xp:120,segno:'c22_servi_capiti',vai:'c23_fase_nomi'},
+    ko:{testo:'«Di chi fa troppe domande.» La zampa si alza prima della risata.',eco:2,vai:'c23_fase_armi'}},
+   {t:'Colpitelo mentre parla',prova:null,
+    ok:{testo:'La lama entra fino all\'elsa, e la ferita la restituisce. «Ecco», dice lui. «Chi mangia.»',eco:1,vai:'c23_fase_armi'}}]}
 ];
 /* scelta = posizione nella scena del vault; esiti = quali uscite cambiano; piu = frase aggiunta all'esito */
 const MODIFICHE=[
@@ -78,19 +161,37 @@ const MODIFICHE=[
  {scena:'c03_aldous',scelta:1,esiti:['ok'],piu:'Slega un\'ascia corta dalla cintura. Combatterà con voi.'},
  {scena:'c04_piazza',scelta:0,esiti:['ok'],vai:'c04_palo',testo:'Un Cenere vi guarda con calma. «Sì. Se volete prendere il suo posto.» Poi si fa da parte, e vi porge il coltello dal manico.'},
  {scena:'c05_prigione',scelta:0,esiti:['ok'],lumite:60,piu:'Maelis vi fa scivolare una borsa nel palmo, come una mancia.'},
- {scena:'c05_prigione',scelta:2,esiti:['ok'],piu:'Prima dell\'alba qualcuno ha già aperto la gabbia. Il cantiniere vi aspetta sotto gli alberi, con una sbarra di ferro in mano.'}
+ {scena:'c05_prigione',scelta:2,esiti:['ok'],piu:'Prima dell\'alba qualcuno ha già aperto la gabbia. Il cantiniere vi aspetta sotto gli alberi, con una sbarra di ferro in mano.'},
+ {scena:'c08_decisione',scelta:0,esiti:['ok'],vai:'c08_lampade'},
+ ...[0,1,2].map(scelta=>({scena:'c09_offerta',scelta,esiti:scelta?['ok','ko']:['ok'],variante:OFFERTA})),
+ {scena:'c10_scelta',scelta:0,esiti:['ok','ko'],vai:'c10_gola'},
+ {scena:'c10_scelta',scelta:2,esiti:['ok'],vai:'c10_gola',piu:'Nella valle, però, qualcuno ha già ripreso il canto.'},
+ {scena:'c14_ceneri',scelta:0,esiti:['ok'],vai:'c14_nicchie',senzaScontro:true},
+ {scena:'c14_ceneri',scelta:2,esiti:['ok'],vai:'c14_numero',senzaScontro:true},
+ {scena:'c16_mezzanotte',scelta:2,esiti:['ok'],vai:'c16_chiusa',piu:'Scendete prima che Maelis finisca di aprire la borsa.'},
+ {scena:'c19_dopo',scelta:0,esiti:['ok'],vai:'c19_nomi'},
+ {scena:'c21_cancello',scelta:0,esiti:['ok'],vai:'c21_ossa',senzaScontro:true,senzaSegno:true,testo:'Le ossa si spostano per farvi posto. Ilwen non vi ringrazia: vi dà un capo della corda, e ricomincia da uno.'},
+ {scena:'c23_trono',scelta:1,esiti:['ok'],vai:'c23_cerchi',piu:'Qualcosa, tra i cerchi, non ha avuto la stessa pazienza.'}
 ];
 /* Chi combatte con voi, e quando: la prima regola vera vince. «se» è una condizione sui segni, come nelle scene. */
 const CHI={
  falenide:{nome:'Falenide di Aldric',ca:12,vita:.8,vel:7,attacco:'Lama corta',dado:6,tipo:'tagliente',entra:'Un falenide di Aldric apre le ali e si mette davanti a voi.'},
  portuale:{nome:'Portuale',ca:11,vita:.8,vel:6,attacco:'Uncino da carico',dado:6,tipo:'perforante',entra:'Il portuale pianta i piedi accanto a voi.'},
  aldous:{nome:'Aldous Marr',ca:14,vita:1,vel:5,attacco:'Ascia da cordaio',dado:8,tipo:'tagliente',img:'pg_umano_cacciatore',entra:'Aldous Marr scende con voi, l\'ascia nella mano di cristallo.'},
- cantiniere:{nome:'Il cantiniere',ca:12,vita:.9,vel:6,attacco:'Sbarra di ferro',dado:8,tipo:'contundente',img:'pg_umano_sangue',entra:'Il cantiniere di Haldrim alza la sbarra. «Uno ve lo devo.»'}
+ cantiniere:{nome:'Il cantiniere',ca:12,vita:.9,vel:6,attacco:'Sbarra di ferro',dado:8,tipo:'contundente',img:'pg_umano_sangue',entra:'Il cantiniere di Haldrim alza la sbarra. «Uno ve lo devo.»'},
+ condannato:{nome:'L\'uomo del rogo',ca:11,vita:.7,vel:6,attacco:'Palo annerito',dado:8,tipo:'contundente',entra:'L\'uomo del rogo stringe il suo palo e si mette accanto a voi.'},
+ cenere:{nome:'Il Cenere senza numero',ca:14,vita:.9,vel:6,attacco:'Mazza da Cenere',dado:8,tipo:'contundente',entra:'Un Cenere senza maschera esce dalla fila e si volta contro la fila.'},
+ adepto:{nome:'Adepto thessalo',ca:11,vita:.7,vel:6,attacco:'Corda bagnata',dado:6,tipo:'contundente',entra:'Un adepto con i polsi segnati si arrotola la corda sul pugno.'},
+ vael:{nome:'Aldric Vael',ca:15,vita:1.1,vel:7,attacco:'Sciabola del capitano',dado:10,tipo:'tagliente',entra:'Aldric Vael apre le ali pallide. Muove le labbra: ripete un nome.'}
 };
 const REGOLE=[
  {scene:['c03_taverna'],se:{segno:'c03_aldric_mano'},chi:'falenide'},
  {scene:['c05_alba','c06_tela'],se:{segno:'c05_prigioniero_salvato'},chi:'cantiniere'},
- {scene:['c03_lumite','c04_nome','c07_arco','c08_corpo','c12_','c15_'],se:{segno:'c03_aldous_con_voi'},chi:'aldous'}
+ {scene:['c03_lumite','c04_nome','c07_arco','c08_corpo','c12_','c15_'],se:{segno:'c03_aldous_con_voi'},chi:'aldous'},
+ {scene:['c11_stigma','c11_cura'],se:{segno:'c10_uomo_armato'},chi:'condannato'},
+ {scene:['c16_rivelazione','c23_trono'],se:{segno:'c14_cenere_con_voi'},chi:'cenere'},
+ {scene:['c21_cancello','c21_ossa','c24_scontro_mente'],se:{segno:'c19_vael_con_voi'},chi:'vael'},
+ {scene:['c24_scontro_mente'],se:{segno:'c14_cenere_con_voi'},chi:'cenere'}
 ];
 /* L'alleato di questo scontro, o null. ok(req) dice se la condizione è vera; livello = media del gruppo. */
 function alleatoPer(scena,ok,livello,diretto){
@@ -106,7 +207,7 @@ function conBivi(scene,strati){
  const mod={};MODIFICHE.forEach(m=>(mod[m.scena]=mod[m.scena]||[]).push(m));
  const cambia=(e,m)=>{const o={...e};
   if(m.vai)o.vai=m.vai;if(m.senzaScontro){delete o.scontro;delete o.variante}if(m.senzaSegno)delete o.segno;
-  if(m.segno)o.segno=m.segno;if(m.lumite)o.lumite=m.lumite;
+  if(m.segno)o.segno=m.segno;if(m.variante)o.variante=m.variante;if(m.lumite)o.lumite=m.lumite;
   if(m.testo)o.testo=m.testo;if(m.piu)o.testo=[o.testo,m.piu].filter(Boolean).join(' ');return o};
  const out=scene.map(sc=>{const l=mod[sc.id];if(!l)return sc;
   return{...sc,scelte:sc.scelte.map((o,i)=>{const m=l.find(x=>x.scelta===i);if(!m)return o;

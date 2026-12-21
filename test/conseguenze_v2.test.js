@@ -3,7 +3,7 @@ const V=require('../js/content/vault_v2_storia.js').SQ_VAULT_V2,{adatta}=require
 const NV=require('../js/dnd5e/nemici-v2.js'),K=require('../js/content/conseguenze_v2.js'),F=require('../js/content/finali_v2.js');
 const D5=require('../js/dnd5e/data5e.js');
 const camp=adatta(V,NV),scena=Object.fromEntries(camp.scene.map(s=>[s.id,s]));
-const segniDi=sc=>sc.scelte.flatMap(o=>[o.ok,o.ko]).filter(Boolean).map(e=>e.segno).filter(Boolean);
+const segniDi=sc=>sc.scelte.flatMap(o=>[o.ok,o.ko]).filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]).filter(Boolean);
 const creabili=new Set(camp.scene.flatMap(segniDi));
 
 test('ogni conseguenza punta a una scena vera e a segni che il gioco crea davvero',()=>{

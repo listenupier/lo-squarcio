@@ -30,7 +30,7 @@ const TESTI=[
  {scena:'c08_lettura',req:{segno:'c02_diario_lasciato'},testo:'Il diario era già qui, nella nicchia, avvolto nella tela della Maestra. Nessuno di voi lo ha portato. Nessuno lo dice.'},
  {scena:'c09_valle',req:{segno:'c08_bruciare_mai'},testo:'Avete giurato di non bruciare più lumite. Qui la spargono per terra come concime, e il giuramento vi pesa in tasca.'},
  {scena:'c10_piazza',req:{segno:'c09_ferita_curata'},testo:'Tra i nomi cantati ce n\'è uno che vi fa voltare tutti insieme. Nessuno di voi sa più di chi fosse.'},
- {scena:'c11_palafitte',req:{segno:'c10_condannato_salvo'},testo:'L\'uomo che avete tolto dal rogo vi ha preceduti: ha lasciato detto, a segni, che di voi ci si può fidare. A Selvane non basta, ma qualcuno scosta una tenda.'},
+ {scena:'c11_palafitte',req:{segno:'c10_condannato_salvo',nonSegno:'c10_uomo_lasciato'},testo:'L\'uomo che avete tolto dal rogo vi ha preceduti: ha lasciato detto, a segni, che di voi ci si può fidare. A Selvane non basta, ma qualcuno scosta una tenda.'},
  {scena:'c11_palafitte',req:{segno:'c10_condannato_bruciato'},testo:'Avete ancora addosso il fumo di Ymrath. Lo sentono prima di vedervi, e le tende si chiudono una dopo l\'altra.'},
  {scena:'c13_ingresso',req:{segno:'c12_conchiglia_presa'},testo:'La conchiglia, nella borsa, si mette a respirare. I Noruuni si voltano tutti nello stesso istante, e poi fanno finta di niente.'},
  {scena:'c14_racconto',req:{segno:'c13_testimone_lasciato'},testo:'Tiene le mani nere in grembo, dove possiate vederle. Non vi accusa. Parla e basta, ed è peggio.'},
@@ -45,7 +45,31 @@ const TESTI=[
  {scena:'c22_sera',req:{segno:'c21_nome_bruciato'},testo:'Accanto al fuoco avete lasciato un posto vuoto. Nessuno ricorda per chi. Nessuno ci si siede.'},
  {scena:'c24_maschera',req:{segno:'c01_uomo_senza_ombra'},testo:'L\'ultimo volto è quello dell\'uomo senza ombra, sulle scale di Haldrim. L\'ombra che gli mancava è questa.'},
  {scena:'c24_scontro_mente',req:{segno:'c05_prigioniero_ceduto'},testo:'«Il cantiniere di Haldrim», comincia. «Una gabbia, un albero, una tazza di tè. Ha chiesto di voi fino alla fine.»'},
- {scena:'c24_scontro_mente',req:{segno:'c10_condannato_salvo'},testo:'Quando arriva all\'uomo di Ymrath, si ferma. Lo avete tolto dal fuoco. È l\'unica riga che salta.'}
+ {scena:'c24_scontro_mente',req:{segno:'c10_condannato_salvo',nonSegno:'c10_uomo_lasciato'},testo:'Quando arriva all\'uomo di Ymrath, si ferma. Lo avete tolto dal fuoco. È l\'unica riga che salta.'},
+ /* ---------- svolte dei tre atti ---------- */
+ {scena:'c08_fine_atto',req:{segno:'c08_lampade_spente'},testo:'Per la prima volta da dieci anni, a Dolmor è buio. Nessuno di voi accende la lanterna finché non siete fuori.'},
+ {scena:'c12_tempio',req:{segno:'c10_uomo_lasciato'},testo:'Uno di voi canticchia senza accorgersene. È la quarta strofa. Smettete tutti insieme di camminare.'},
+ {scena:'c10_sera',req:{segno:'c10_uomo_armato'},testo:'L\'uomo del rogo dorme vicino alle braci, con il palo in mano. All\'alba sarà già partito verso Selvane, per dire di voi.'},
+ {scena:'c10_sera',req:{segno:'c10_uomo_lasciato'},testo:'Dell\'uomo nella gola non parla nessuno. Avete tutti la stessa cenere sulle scarpe.'},
+ {scena:'c14_uscita',req:{segno:'c14_testimone_al_sicuro'},testo:'Il testimone è già lontano, tra i Noruuni, e racconta. Lo sentite dalle pareti: la sua storia passa di nicchia in nicchia, e nessuna la perde.'},
+ {scena:'c14_uscita',req:{segno:'c14_cenere_con_voi'},testo:'Il Cenere senza numero torna tra i suoi con la maschera in mano. «Da dentro servo di più», dice. «Vi trovo io.»'},
+ {scena:'c16_rivelazione',req:{segno:'c16_marea'},testo:'Maelis ha l\'acqua alle ginocchia e regge il libro dei conti sopra la testa. È la prima volta che la vedete in disordine.'},
+ {scena:'c16_rivelazione',req:{segno:'c14_cenere_con_voi'},testo:'Nella fila, il quarantunesimo Cenere si toglie la maschera e la posa per terra, con cura.'},
+ {scena:'c16_fine_atto',req:{segno:'c16_adepti_liberi'},testo:'Undici adepti siedono sul bordo e si strofinano i polsi. Uno vi porge la sua corda. Non è un dono: è una cosa che non vuole più.'},
+ {scena:'c16_fine_atto',req:{segno:'c16_adepti_taciuti'},testo:'Quattro posti, sul bordo della piattaforma, restano vuoti. I Thessali non chiedono. Vi guardano i vestiti bagnati.'},
+ {scena:'c17_accampamento',req:{segno:'c08_giuramento_rotto'},testo:'Le schegge di Dolmor scottano ancora, in fondo alla borsa. Ilwen si siede dall\'altra parte del fuoco.'},
+ {scena:'c17_accampamento',req:{segno:'c08_lampade_spente'},testo:'Nel buio, oltre il fuoco, qualcuno conta fino a sette e si ferma. Non è una minaccia. È compagnia.'},
+ {scena:'c21_cancello',req:{segno:'c19_vael_con_voi'},testo:'Vael è alla vostra destra, con la sciabola già fuori. Dietro di lui, senza che nessuno l\'abbia ordinato, c\'è mezza Compagnia Grigia.'},
+ {scena:'c22_sera',req:{segno:'c21_nome_prestato'},testo:'Ysmera vi chiama tre volte per nome prima che uno di voi si volti. Non lo aveva riconosciuto. Era il suo.'},
+ {scena:'c22_citta',req:{segno:'c19_vael_al_muro'},testo:'Ogni tanto, molto in alto, si vede una luce che scorre da sinistra a destra, poi torna a capo. Vael sta ancora leggendo.'},
+ {scena:'c23_dopo',req:{segno:'c23_custode_congedato'},testo:'Nella conca ci sono mille nomi asciutti e nessuno a tenerli. Avete congedato il custode. Adesso, vi accorgete, il posto è libero.'},
+ {scena:'c24_rivelazione',req:{segno:'c23_custode_congedato'},testo:'«Il rospo l\'avete mandato a dormire con una promessa», aggiunge, divertito. «Io non dormo, e ho sentito tutte le vostre promesse.»'},
+ {scena:'c24_scontro_mente',req:{segno:'c10_uomo_lasciato'},testo:'«L\'uomo di Ymrath», legge. «Tolto dal fuoco, e rimesso giù cento passi dopo. Questa mi è piaciuta.»'},
+ {scena:'c24_scontro_mente',req:{segno:'c08_giuramento_rotto'},testo:'«Sette lampade a Dolmor. Avete giurato e avete riempito la borsa, nella stessa frase.»'},
+ {scena:'c24_scontro_mente',req:{segno:'c16_adepti_taciuti'},testo:'«Undici voci, poi nove, poi sette. Eravate a un braccio di distanza, con la testa sott\'acqua.»'},
+ {scena:'c24_scontro_mente',req:{segno:'c14_testimone_al_sicuro'},testo:'Cerca la riga del testimone e non la trova. Qualcuno, nelle catacombe, la sta ancora raccontando.'},
+ {scena:'c24_nome',req:{segno:'c21_nome_prestato'},testo:'Il vostro nome lo avete già speso per metà, al Cancello. Quello che ne resta sta in un respiro.'},
+ {scena:'c24_nome',req:{segno:'c19_vael_con_voi'},testo:'Vael si offre con un cenno. Poi ci ripensa, e si vergogna: se dà via il suo, nessuno ricorderà quello di lei.'}
 ];
 /* c24_nome è la scelta che decide il finale: ogni strada lascia un segno proprio (letto da finali_v2.js). */
 const SCELTE={
@@ -79,7 +103,8 @@ const CITTA=['c01_sala','c01_anticipo','c01_lampade','c01_risalita'];
 function testoScena(sc,ok){
  const l=TESTI.filter(t=>t.scena===sc.id&&ok(t.req));if(!l.length)return sc.testo;
  const intero=l.find(t=>t.intero);
- return [intero?intero.testo:sc.testo,...l.filter(t=>!t.intero).map(t=>t.testo)].join('\n\n');
+ return [intero?intero.testo:sc.testo,...l.filter(t=>!t.intero).slice(0,4).map(t=>t.testo)] /* al massimo quattro richiami: oltre, sul telefono è un muro */
+ .join('\n\n');
 }
 /* Scelte in più, condizioni e segni: applicati una volta sola quando si costruisce la campagna. */
 function conScelte(scene){
