@@ -8,6 +8,7 @@ const L5=()=>typeof module!=='undefined'?require('./scontro5e-live.js'):root.SQ_
 const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_DND5E;
 const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
+const SN5=()=>typeof module!=='undefined'?require('./dnd5e/sanita5e.js'):root.SQ_SANITA5E;
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
 /* SRD 5.1 (CC-BY-4.0): vantaggio/svantaggio. Non si sommano: contano solo come +1, -1 o 0. */
 SQ.d20=v=>{const a=d(20);if(!v)return a;const b=d(20);return v>0?Math.max(a,b):Math.min(a,b)};
@@ -129,11 +130,31 @@ SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,ASI_LIVELLI(p.classe).filter(l=>l<=(p.liv
 SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
 SQ.sanSync=p=>is5ePg(p)?ecoDaSan(p):0;
 SQ.ecoPt=p=>is5ePg(p)?Math.max(0,Math.round(((p.sanMax||50)-(p.san==null?p.sanMax||50:p.san))/3)):Math.max(0,(p.eco||0)-(p.cicatrice||0));
+/* Stigmi: segni fisici permanenti del Baratro. Compaiono la prima volta che la Sanità scende sotto metà. */
+SQ.STIGMI=[
+ {id:'branchie',nome:'Branchie del Giuramento',desc:'Fessure sul collo che si aprono quando trattieni il fiato.'},
+ {id:'occhio',nome:'Occhio Calcificato',desc:'Un occhio diventa pietra lattiginosa, ma vede ciò che si muove nel buio.'},
+ {id:'arto',nome:'Arto Protoplasmatico',desc:'Un braccio a volte si allunga e si piega dove non dovrebbe.'},
+ {id:'laringe',nome:'Laringe Alterata',desc:'La voce ha un secondo tono, basso, che non è tuo.'}];
+SQ.testoMente=(p,n)=>is5ePg(p)?(n>0?'−':'+')+Math.abs(n)*3+' Sanità':(n>0?'+':'')+n+' Eco';
+const SOGLIA_FOLLIA=20;
+function stigma(S,p){
+ p.stigmi=Array.isArray(p.stigmi)?p.stigmi:[];if(p.stigmi.length)return;
+ const s=pick(SQ.STIGMI);p.stigmi.push(s.id);
+ log(S,`Sulla pelle compare uno Stigma: ${s.nome}. ${s.desc}`,'fail',p.nome);
+}
+function folliaIndefinita(S,p){
+ p.follieIndefinite=Array.isArray(p.follieIndefinite)?p.follieIndefinite:[];if(p.follieIndefinite.length)return;
+ const F=SN5().FOLLIE_INDEFINITE,f=F[Math.floor(SQ.rng()*F.length)];p.follieIndefinite.push(f.id);
+ log(S,`La mente cede in un punto e non torna più come prima: ${f.nome}.`,'fail',p.nome);
+}
 function eco(S,p,n){
  if(!p||p.stato==='morto')return;
  if(is5ePg(p)){
   const m=p.sanMax||50;p.san=clamp((p.san==null?m:p.san)-n*3,0,m);
-  if(p.san<=0&&p.stato!=='recuperato'){p.san=Math.max(5,Math.round(m*0.1));p.stato='recuperato';p.hp=Math.max(1,p.hp||0);log(S,'La mente si spezza. Viene riportato in superficie, svuotato, con poca Eco da cui ripartire.','fail',p.nome);togliDaOrdine(S,p.id)}
+  if(n>0&&p.san<m/2)stigma(S,p);
+  if(n>0&&p.san>0&&p.san<SOGLIA_FOLLIA)folliaIndefinita(S,p);
+  if(p.san<=0&&p.stato!=='recuperato'){p.san=Math.max(5,Math.round(m*0.1));p.stato='recuperato';p.hp=Math.max(1,p.hp||0);log(S,'La mente si spezza. Viene riportato in superficie, svuotato, con pochissima Sanità.','fail',p.nome);togliDaOrdine(S,p.id)}
   ecoDaSan(p);return;
  }
  p.eco=clamp((p.eco||0)+n,p.cicatrice||0,10);
@@ -543,7 +564,7 @@ SQ.applica=(S,a,ctx)=>{
  case 'risali':if(S.combat||S.combat5e)return 'Non durante il combattimento';if(S.fase==='citta')return 'Siete già in città';
   S.fase='citta';S.mappa=null;S.stanza=null;S.accampati=false;nonMorti(S).forEach(p=>{if(p.stato==='terra')recupero(S,p);else if(p.stato==='recuperato')p.stato='ok'});
   log(S,'La compagnia risale ad Aldrenn con il bottino.','mst','');flash(S,{k:'citta',tit:'Ritorno ad Aldrenn',sub:'Luce del sole, rumore di carrucole, odore di pane.'});return;
- case 'accampa':if(S.combat||S.combat5e||S.fase==='citta')return 'Ci si accampa solo laggiù, fuori dal combattimento';if(S.accampati)return 'Siete già accampati';S.accampati=true;attivi(S).forEach(p=>eco(S,p,1));log(S,'La compagnia si accampa per la notte (+1 Eco a tutti). La prossima sessione riparte da qui.','mst','');return;
+ case 'accampa':if(S.combat||S.combat5e||S.fase==='citta')return 'Ci si accampa solo laggiù, fuori dal combattimento';if(S.accampati)return 'Siete già accampati';S.accampati=true;attivi(S).forEach(p=>eco(S,p,1));log(S,'La compagnia si accampa per la notte ('+SQ.testoMente(attivi(S)[0],1)+' a tutti). La prossima sessione riparte da qui.','mst','');return;
  case 'm.salta':if(!S.combat)return 'Nessun combattimento';log(S,'Il master salta il turno di '+(S.pgs[SQ.diTurno(S)]?.nome||'?')+'.','mst','');avanzaTurno(S);return;
  case 'm.hp':{if(!p)return 'Chi?';const cur=SQ.diTurno(S)===p.id;if(a.v<0)ferisci(S,p,-a.v);else cura(p,a.v);log(S,`${a.v<0?'subisce '+(-a.v)+' danni':'recupera '+a.v+' vita'} (${p.hp}/${SQ.hpMax(p)}).`,'mst',p.nome);if(S.combat&&!attivi(S).length)sconfitta(S);else if(S.combat&&cur&&p.stato!=='ok')avanzaTurno(S);return}
  case 'm.eco':{if(!p)return 'Chi?';const cur=SQ.diTurno(S)===p.id;eco(S,p,a.v);if(p.stato!=='morto')log(S,`Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}.`,'mst',p.nome);else if(S.combat&&!attivi(S).length)sconfitta(S);else if(S.combat&&cur)avanzaTurno(S);return}
