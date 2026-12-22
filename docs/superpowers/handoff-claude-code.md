@@ -7,7 +7,8 @@ Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessio
 - Demo: https://listenupier.github.io/lo-squarcio/demo-v2/ (cartella `demo-v2/` di `gh-pages`, generata da `scripts/demo-pages.sh`).
 - Poteri di classe veri nello scontro: `js/dnd5e/privilegi5e.js`. I testi `privilegi` in `data5e.js` descrivono anche cose non costruite: non fidarsi.
 - Magie da imparare salendo di livello: azione `impara`. Ogni azione nuova va aggiunta anche alla lista in `js/campagna.js`.
-- Difficoltà: `tempra()` in `js/scontro5e-live.js`; la tabella `SOLO` alleggerisce i nemici per le classi fragili che giocano da sole.
+- Difficoltà: `tempra()` in `js/scontro5e-live.js` riceve le classi del gruppo. Da soli vale la tabella `SOLO`, in gruppo `FRAGILITA`: più il gruppo è fragile, meno i nemici resistono e picchiano.
+- Tratti dei nemici (veleno, spine, furia...): `TRATTI` e `TRATTO_DI` in `js/dnd5e/nemici-v2.js`; il motore li applica in `js/dnd5e/combat5e.js` e `danno5e.js`, i comportamenti in `ia-mostri5e.js`. Un tratto nuovo compare da solo sulla carta del nemico e all'inizio dello scontro.
 - Bivi e alleati: `js/content/bivi_v2.js` (cap. 1-5 e dodici scene alle svolte dei tre atti: 6, 8, 10, 12, 14 due, 16, 18, 19, 21, 22, 23). Un alleato nuovo vuole il ritratto registrato anche in `js/img.js`. `PESI`: una scelta che cambia la vita di un nemico lontano. Un esito può dare più segni con `segni:[...]`. Abilità chiesta da ogni scelta: `js/content/prove_v2.js`.
 - Fine scontro: `SQ.attesaFine` in `js/rules.js` e `aspettaUltimoColpo` in `js/ui.js` tengono in campo l'ultimo colpo finché il dado non si ferma.
 - Ambientazioni 3D: `js/arredi3d.js` e `art/arredi/`. Se tocchi css o js, alza il `?v=` in `index.html`.
