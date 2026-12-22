@@ -1,14 +1,14 @@
 """Cuoce gli arredi 3D di uno strato: geometria leggera + atlante a inchiostro, in un file js per strato.
 Uso: python cuoci.py <strato 0..11> [--prova cartella] [--lato 2048]
 Serve `pip install bpy pillow` (Python 3.13). Uscita: art/arredi/strato_NN.js"""
-import bpy, sys, os, math, json, base64, io, struct, random
+import bpy, sys, os, math, json, base64, io, struct, random, types
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI); sys.dont_write_bytecode = True
 import pezzi, strati, strati_b
 
-ARG = sys.argv[1:]; S = int(ARG[0]); PROVA = ARG[ARG.index('--prova') + 1] if '--prova' in ARG else None
+ARG = sys.argv[1:]; S = int(ARG[0]) if ARG and ARG[0].isdigit() else 0; PROVA = ARG[ARG.index('--prova') + 1] if '--prova' in ARG else None
 LATO = int(ARG[ARG.index('--lato') + 1]) if '--lato' in ARG else 2048
 USCITA = os.path.join(QUI, '..', '..', 'art', 'arredi')
 
@@ -18,6 +18,9 @@ def scena():
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 12; sc.cycles.use_denoising = False
     sc.view_settings.view_transform = 'Standard'; sc.cycles.max_bounces = 0
     return sc
+
+
+CHINA = tuple((x / 255 / 1.055 + .0521) ** 2.4 for x in (0x1E, 0x24, 0x28))   # la china: blu-verde scurissimo, mai nero puro
 
 
 class Nodi:
@@ -41,7 +44,7 @@ class Nodi:
 
 
 def materiale(toro=0):
-    """tratto d'inchiostro: tinta piatta con macchie, venature, tratteggio nelle ombre, spigoli neri. toro=lato del mattone ripetibile"""
+    """china e tinte piatte: tre gradini d'ombra a bordo netto, trattini e crepe radi, contorno di china. toro=lato del mattone ripetibile"""
     mat = bpy.data.materials.new('inchiostro'); mat.use_nodes = True; N = Nodi(mat)
     col = N.n('ShaderNodeAttribute', attribute_name='tinta'); tip = N.n('ShaderNodeAttribute', attribute_name='tipo'); loc = N.n('ShaderNodeAttribute', attribute_name='loc')
     geo = N.n('ShaderNodeNewGeometry'); lc = loc.outputs['Vector']
@@ -65,32 +68,36 @@ def materiale(toro=0):
         macchia, fine = tr(1.6, 3), tr(9, 4)
     else: macchia, fine = rum(3.2, 3), rum(17, 4)
     vena = rum(4.5, 4, asse=(9, 9, .8))
-    # valore: macchie d'acquerello a gradini morbidi
-    val = N.m('ADD', N.rampa(macchia, .38, .62, .74, 1.12), N.rampa(fine, .3, .7, -.13, .13))
-    val = N.m('MULTIPLY', val, N.m('SUBTRACT', 1, N.m('MULTIPLY', legno, N.rampa(vena, .47, .60, .0, .55))))
-    crepa = N.m('ABSOLUTE', N.m('SUBTRACT', macchia, .5))     # crepe sottili sulla pietra
-    val = N.m('MULTIPLY', val, N.m('SUBTRACT', 1, N.m('MULTIPLY', pietra, N.m('MULTIPLY', N.rampa(crepa, .0015 if toro else .003, .006 if toro else .010, .7, 0), N.rampa(fine, .44, .56, 0, 1)))))
-    # luce dall'alto
+    # stile china e tinte piatte: due toni di base a bordo netto, venature e crepe rade, niente grana fotografica
+    val = N.rampa(macchia, .515, .525, .88, 1.04)
+    val = N.m('MULTIPLY', val, N.m('SUBTRACT', 1, N.m('MULTIPLY', legno, N.rampa(vena, .56, .575, .0, .42))))
+    crepa = N.m('ABSOLUTE', N.m('SUBTRACT', macchia, .5))
+    crepe = N.m('MULTIPLY', pietra, N.m('MULTIPLY', N.rampa(crepa, .0025 if toro else .005, .0035 if toro else .007, 1, 0), N.rampa(fine, .50, .53, 0, 1)))
+    # luce dall'alto e ombra ambiente, ridotte a tre gradini
     sn = N.n('ShaderNodeSeparateXYZ'); N.l(geo.outputs['Normal'], sn.inputs[0]); alto = N.rampa(sn.outputs[2], -.5, .9, .55, 1.12)
-    ao = N.n('ShaderNodeAmbientOcclusion', samples=10); ao.inputs['Distance'].default_value = .42
+    ao = N.n('ShaderNodeAmbientOcclusion', samples=16); ao.inputs['Distance'].default_value = .42
     occ = N.rampa(ao.outputs['AO'], .18, .85, .10, 1)
-    luceV = N.m('MULTIPLY', alto, occ)
-    # tratteggio: righe d'inchiostro dove è in ombra
-    sp = N.n('ShaderNodeSeparateXYZ'); N.l(geo.outputs['Position'] if not toro else geo.outputs['Position'], sp.inputs[0])
+    luceV = N.m('ADD', N.m('MULTIPLY', alto, occ), N.m('MULTIPLY', N.m('SUBTRACT', macchia, .5), .18))   # il bordo dell'ombra trema come a mano
+    gradini = N.m('ADD', N.m('ADD', .24, N.rampa(luceV, .36, .39, 0, .32)), N.rampa(luceV, .74, .77, 0, .48))
+    # trattini corti e staccati: righe lungo la diagonale, interrotte, solo nella mezza ombra e qualcuno sparso in luce
     if not toro:
-        diag = N.m('ADD', N.m('ADD', sp.outputs[0], sp.outputs[1]), N.m('MULTIPLY', sp.outputs[2], 1.25))
-        riga = N.m('ABSOLUTE', N.m('SUBTRACT', N.m('FRACT', N.m('ADD', N.m('MULTIPLY', diag, 15), N.m('MULTIPLY', macchia, 1.2))), .5))
-        segno = N.m('MULTIPLY', N.rampa(riga, .13, .24, 1, 0), N.rampa(luceV, .34, .78, .8, 0))
-        val = N.m('MULTIPLY', val, N.m('SUBTRACT', 1, segno))
-    # spigoli: filo d'inchiostro spezzato + usura chiara accanto
+        sp = N.n('ShaderNodeSeparateXYZ'); N.l(geo.outputs['Position'], sp.inputs[0])
+        diag = N.m('ADD', N.m('ADD', sp.outputs[0], sp.outputs[1]), N.m('MULTIPLY', sp.outputs[2], 1.25)); lungo = N.m('SUBTRACT', N.m('ADD', sp.outputs[0], sp.outputs[1]), N.m('MULTIPLY', sp.outputs[2], .8))
+        onda = N.m('ADD', N.m('MULTIPLY', diag, 13), N.m('MULTIPLY', macchia, 2.2)); riga = N.m('ABSOLUTE', N.m('SUBTRACT', N.m('FRACT', onda), .5))
+        fila = N.m('MULTIPLY', N.m('FLOOR', onda), .37); taglio = N.m('FRACT', N.m('ADD', N.m('MULTIPLY', lungo, 4.2), fila))
+        tratti = N.m('MULTIPLY', N.m('MULTIPLY', N.rampa(riga, .10, .15, 1, 0), N.rampa(taglio, .50, .54, 1, 0)), N.m('MAXIMUM', N.m('MULTIPLY', N.rampa(luceV, .30, .34, 0, 1), N.rampa(luceV, .62, .66, 1, 0)), N.rampa(fine, .60, .62, 0, 1)))
+        segni = N.m('MAXIMUM', crepe, N.m('MULTIPLY', tratti, .85))
+    else: segni = N.m('MAXIMUM', crepe, N.rampa(fine, .665, .675, 0, .8))
+    # contorno interno: filo di china sugli spigoli, spezzato qua e là
     def spig(r):
-        b = N.n('ShaderNodeBevel', samples=6); b.inputs['Radius'].default_value = r; d = N.n('ShaderNodeVectorMath', operation='DOT_PRODUCT')
+        b = N.n('ShaderNodeBevel', samples=8); b.inputs['Radius'].default_value = r; d = N.n('ShaderNodeVectorMath', operation='DOT_PRODUCT')
         N.l(b.outputs[0], d.inputs[0]); N.l(geo.outputs['Normal'], d.inputs[1]); return N.m('SUBTRACT', 1, d.outputs['Value'])
-    usura = N.m('MULTIPLY', N.rampa(spig(.035), .01, .12, 0, .45), N.rampa(fine, .42, .58, .2, 1))
-    filo = N.m('MULTIPLY', N.rampa(spig(.013), .03, .14, 0, .88), N.rampa(macchia, .34, .5, .45, 1))
-    val = N.m('MULTIPLY', N.m('MULTIPLY', N.m('ADD', val, usura), luceV), N.m('SUBTRACT', 1, filo))
-    val = N.m('ADD', N.m('MULTIPLY', val, N.m('SUBTRACT', 1, luce)), N.m('MULTIPLY', luce, N.m('MULTIPLY', N.rampa(sn.outputs[2], -.6, .8, .42, 1.05), N.m('SUBTRACT', 1, N.m('MULTIPLY', filo, .6)))))   # luci sfaccettate
-    mx = N.n('ShaderNodeVectorMath', operation='SCALE'); N.l(col.outputs['Vector'], mx.inputs[0]); N.l(val, mx.inputs['Scale'])
+    filo = N.m('MULTIPLY', N.rampa(spig(.017), .045, .085, 0, 1), N.rampa(macchia, .40, .43, .35, 1))
+    val = N.m('MULTIPLY', val, gradini)
+    val = N.m('ADD', N.m('MULTIPLY', val, N.m('SUBTRACT', 1, luce)), N.m('MULTIPLY', luce, N.rampa(sn.outputs[2], .0, .1, .72, 1.05)))   # luci: due tinte piatte
+    china = N.m('MAXIMUM', filo, N.m('MULTIPLY', segni, N.m('SUBTRACT', 1, luce)))
+    cm = N.n('ShaderNodeVectorMath', operation='SCALE'); N.l(col.outputs['Vector'], cm.inputs[0]); N.l(val, cm.inputs['Scale'])
+    mx = N.n('ShaderNodeMix', data_type='VECTOR'); N.l(china, mx.inputs['Factor']); N.l(cm.outputs[0], mx.inputs[4]); mx.inputs[5].default_value = CHINA; mx = types.SimpleNamespace(outputs=[mx.outputs[1]])
     em = N.n('ShaderNodeEmission'); N.l(mx.outputs[0], em.inputs[0]); out = N.n('ShaderNodeOutputMaterial'); N.l(em.outputs[0], out.inputs[0])
     return mat
 
@@ -135,9 +142,8 @@ def webp(img_px, w, h, q):
     b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6); return b.getvalue(), im
 
 
-def main():
-    sc = scena(); K = strati.STRATI[S](); random.seed(S)
-    modelli = K['modelli']
+def cuoci_modelli(sc, modelli, LATO=LATO, q=74, liscio=38, prova=None):
+    """cuoce i modelli in un atlante e li esporta: (intestazioni, geometria, webp dell'atlante, oggetto, piano d'appoggio)"""
     for M in modelli: pulisci(M)
     mat = materiale(); o = oggetto('arredi', modelli, mat, 12.0)
     bpy.context.view_layer.objects.active = o; o.select_set(True)
@@ -153,10 +159,10 @@ def main():
     img = bpy.data.images.new('atlante', LATO, LATO, float_buffer=False); nd = mat.node_tree.nodes.new('ShaderNodeTexImage'); nd.image = img; mat.node_tree.nodes.active = nd
     bpy.context.view_layer.objects.active = o; o.select_set(True)
     sc.render.bake.margin = 3; bpy.ops.object.bake(type='EMIT', margin=3)
-    px = np.empty(LATO * LATO * 4, 'f4'); img.pixels.foreach_get(px); atl, im = webp(px, LATO, LATO, 74)
-    if PROVA: im.save(f'{PROVA}/atlante_{S}.jpg')
+    px = np.empty(LATO * LATO * 4, 'f4'); img.pixels.foreach_get(px); atl, im = webp(px, LATO, LATO, q)
+    if prova: im.save(prova)
     # esportazione: posizioni int16 (1/2000 di casella), normali int8, uv uint16, luce uint8, indici uint16
-    me.set_sharp_from_angle(angle=math.radians(38)); me.calc_loop_triangles()
+    me.set_sharp_from_angle(angle=math.radians(liscio)); me.calc_loop_triangles()
     nl = np.empty(len(me.loops) * 3, 'f4'); me.corner_normals.foreach_get('vector', nl); nl = nl.reshape(-1, 3)
     uv = np.empty(len(me.loops) * 2, 'f4'); me.uv_layers[0].uv.foreach_get('vector', uv); uv = uv.reshape(-1, 2)
     vi = np.empty(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', vi); co = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
@@ -177,6 +183,12 @@ def main():
         testa.append(dict(n=M.nome, uso=M.uso, peso=M.peso, base=M.base, alt=round(alt, 2), v=len(righe), i=len(ind), luce=list(M.emette) if any(M.tipo[j] == 5 for j in range(len(M.tipo))) else None))
         corpo += a[:, :3].astype('<i2').tobytes() + a[:, 7:9].astype('<u2').tobytes() + a[:, 3:6].astype('i1').tobytes() + a[:, 6].astype('u1').tobytes()
         corpo += b'\0' * (-len(corpo) % 4); corpo += np.array(ind, '<u2').tobytes(); corpo += b'\0' * (-len(corpo) % 4)
+    return testa, corpo, atl, o, terra
+
+
+def main():
+    sc = scena(); K = strati.STRATI[S](); random.seed(S); modelli = K['modelli']
+    testa, corpo, atl, o, terra = cuoci_modelli(sc, modelli, prova=f'{PROVA}/atlante_{S}.jpg' if PROVA else None)
     # pavimento ripetibile, visto dall'alto
     o.hide_render = True; terra.hide_render = True; LP = 4
     P = K['pavimento'](); mp = materiale(LP); base = oggetto('pav', [P], mp)
@@ -211,4 +223,5 @@ def anteprima(sc, o, modelli):
     sc.render.resolution_x = 1500; sc.render.resolution_y = int(1500 * min(1.2, alt * .85 / 18)); sc.cycles.samples = 10; sc.render.image_settings.file_format = 'JPEG'; sc.render.filepath = f'{PROVA}/pezzi_{S}.jpg'; bpy.ops.render.render(write_still=True)
 
 
-main()
+
+if __name__ == '__main__': main()

@@ -140,3 +140,7 @@ Icone utilizzate (114):
 I modelli, le texture e i pavimenti in `art/arredi/` sono originali, creati per Il Baratro con gli script in `scripts/arredi3d/` (Blender via Python, pacchetto `bpy`). Non contengono modelli o texture di terzi: nessuna licenza esterna da citare e nessun vincolo all'uso commerciale. Blender (GPL) è solo lo strumento: la licenza non si estende alle opere prodotte.
 
 Librerie nel gioco: three.js (MIT).
+
+## Modelli 3D
+
+Arredi della mappa e pedine sono modelli originali del progetto, generati con Blender dagli script in `scripts/arredi3d` e `scripts/pedine3d`. Nessun modello o texture di terzi.

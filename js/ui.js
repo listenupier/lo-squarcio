@@ -750,10 +750,12 @@ const barraB3D=()=>`<div class="b3d-barra"><div class="b3d-leg"><span><i class="
 const schedaPg5e=id=>scontro5eAttivo()?.creature?.[id]?.ref||S()?.pgs?.[id]||null;
 function ritrattoPg5e(id){const al=scontro5eAttivo()?.creature?.[id];if(al?.alleato)return al.img?`<span class="pg-wrap">${IMG.wrap(al.img,'','pg-slot',esc(al.nome))}</span>`:'';const p=schedaPg5e(id);try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
 function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
-function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!NV||!IM||!pedine)return pedine;
- return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];
-  if(p.tipo!=='mostro'){if(c&&c.alleato)return c.img&&IM.files[c.img]?{...p,imgUrl:IM.url(c.img)}:p;const sch=schedaPg5e(p.id),k=sch?chiavePg(sch):'';return k&&IM.files[k]?{...p,imgUrl:IM.url(k)}:p}
-  const img=c&&NV.scheda(c.tipoMostro)?.img;return img&&IM.files[img]?{...p,imgUrl:IM.url(img)}:p})}
+function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!pedine)return pedine;
+ return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];let img='',aspetto=null; // aspetto = chi disegnare come miniatura (js/pedine3d.js)
+  if(p.tipo!=='mostro'&&c&&c.alleato){img=c.img;aspetto={alleato:String(p.id).replace(/^alleato_/,'')}}
+  else if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id);if(sch){img=chiavePg(sch);aspetto={razza:sch.razza,classe:sch.classe,genere:sch.genere}}}
+  else{const n=c&&NV?.scheda(c.tipoMostro);if(n){img=n.img;aspetto={nemico:n.id,strato:n.strato}}}
+  return{...p,...(aspetto?{aspetto}:{}),...(img&&IM?.files?.[img]?{imgUrl:IM.url(img)}:{})}})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
    Si chiama prima di aggiornare le pedine, così anche chi è appena caduto ha ancora la sua posizione. */
 let ev5eVisto=0,ev5eDi=null;

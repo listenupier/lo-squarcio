@@ -4,7 +4,8 @@
 (function (root) {
   'use strict';
 
-  const VERSIONE = '20261222b';
+  const VERSIONE = '20261222d';
+  const stile = () => root.SQ_STILE3D || (typeof require !== 'undefined' ? require('./stile3d.js') : null);
   const ANELLO = 6; // caselle di scenario disegnate attorno al tabellone
   /* luce e materia di ogni strato: pietra quasi neutra, un solo accento spento per strato */
   const AMBIENTI = [
@@ -150,14 +151,15 @@
   function fondi(THREE, modelli, posti) {
     let nv = 0, ni = 0;
     for (const p of posti) { nv += modelli[p.m].v; ni += modelli[p.m].i; }
-    const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 3), uv = new Uint16Array(nv * 2), lume = new Uint8Array(nv), ind = new Uint32Array(ni);
+    const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 3), uv = new Uint16Array(nv * 2), lume = new Uint8Array(nv), ind = new Uint32Array(ni), lis = new Int8Array(nv * 3);
     let v = 0, k = 0;
     for (const p of posti) {
-      const m = modelli[p.m], c = Math.cos(p.r), s = Math.sin(p.r), q = p.s / 2000;
+      const m = modelli[p.m], L = stile().lisce(m), c = Math.cos(p.r), s = Math.sin(p.r), q = p.s / 2000;
       for (let i = 0; i < m.v; i++) {
         const a = m.pos[i * 3], b = m.pos[i * 3 + 2], na = m.nor[i * 3], nb = m.nor[i * 3 + 2], j = (v + i) * 3;
         pos[j] = p.x + (a * c + b * s) * q; pos[j + 1] = m.pos[i * 3 + 1] * q; pos[j + 2] = p.z + (b * c - a * s) * q;
         nor[j] = na * c + nb * s; nor[j + 1] = m.nor[i * 3 + 1]; nor[j + 2] = nb * c - na * s;
+        lis[j] = L[i * 3] * c + L[i * 3 + 2] * s; lis[j + 1] = L[i * 3 + 1]; lis[j + 2] = L[i * 3 + 2] * c - L[i * 3] * s;
       }
       uv.set(m.uv, v * 2); lume.set(m.lume, v);
       for (let i = 0; i < m.i; i++) ind[k + i] = m.ind[i] + v;
@@ -166,6 +168,7 @@
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true));
+    g.setAttribute('liscia', new THREE.BufferAttribute(lis, 3, true));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true));
     g.setAttribute('lume', new THREE.BufferAttribute(lume, 1, true));
     g.setIndex(new THREE.BufferAttribute(ind, 1));
@@ -177,22 +180,27 @@
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uBuio = { value: buio };
       sh.uniforms.uMisura = { value: [cols, rows] };
-      const n = (opz.ambiente && opz.ambiente.nebbia) || 0;
-      sh.uniforms.uNebbia = { value: [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, (opz.ambiente && opz.ambiente.foschia) || 0] };
+      Object.assign(sh.uniforms, stile().uniformi(opz.strato));
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vCasella;varying float vLume;' + (opz.lume ? 'attribute float lume;' : ''))
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCasella=(modelMatrix*vec4(position,1.)).xz;vLume=' + (opz.lume ? 'lume' : '0.') + ';');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform vec2 uMisura;uniform vec4 uNebbia;varying vec2 vCasella;varying float vLume;')
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform vec2 uMisura;varying vec2 vCasella;varying float vLume;' + stile().GLSL)
         .replace('#include <output_fragment>', `
           vec2 qC=vCasella/uMisura+.5;vec2 qD=clamp(qC,vec2(.5)/uMisura,1.-vec2(.5)/uMisura);
           float fuori=length((qC-clamp(qC,0.,1.))*uMisura);
           float chiaro=1.-texture2D(uBuio,qD).r;
-          chiaro=mix(chiaro,max(chiaro*.62,.2),step(.02,fuori))*(1.-smoothstep(1.5,${(ANELLO - 0.4).toFixed(1)},fuori)*.9);
-          outgoingLight*=chiaro${opz.lume ? '*1.3' : ''};
-          outgoingLight+=diffuseColor.rgb*vLume*(.45+.75*chiaro);
-          float velo=.6+.4*sin(vCasella.x*.8+sin(vCasella.y*.7)*1.4)*sin(vCasella.y*.9+vCasella.x*.3);
-          outgoingLight=mix(outgoingLight,uNebbia.rgb,uNebbia.a*velo*smoothstep(.2,4.5,fuori));
+          chiaro=mix(chiaro,max(chiaro*.7,.3),step(.02,fuori));
+          // quanta luce arriva, ridotta a tre gradini netti; poi il valore sceglie la tinta nella rampa dello strato
+          float tono=chiarore(diffuseColor.rgb),arriva=chiarore(outgoingLight)/max(tono,.02)*chiaro;
+          float passo=.42+.33*gradino(.5,arriva)+.42*gradino(1.25,arriva);
+          vec3 piatto=tinta(tono*passo*1.25);
+          outgoingLight=mix(piatto,diffuseColor.rgb*passo,.18);
+          outgoingLight=mix(outgoingLight,uBagliore*(.75+.35*tono),vLume);
+          // carta ritagliata: il fondo (nord e ovest) sbiadisce nella foschia, il primo piano (sud ed est) va in ombra
+          float via=smoothstep(.2,${(ANELLO - 0.5).toFixed(1)},fuori),dietro=step(vCasella.x+vCasella.y,0.);
+          outgoingLight=mix(outgoingLight,mix(uScuro*.7,mix(uMedio,uBagliore,.42),dietro),via*mix(.9,.8,dietro));
+          outgoingLight+=grana(gl_FragCoord.xy)*.03;
           ${opz.sfuma ? `diffuseColor.a*=1.-smoothstep(${(ANELLO - 2.2).toFixed(1)},${(ANELLO - 0.1).toFixed(1)},fuori);` : ''}
           #include <output_fragment>`);
     };
