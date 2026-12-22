@@ -11,6 +11,9 @@ Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessio
 - Tratti dei nemici (veleno, spine, furia...): `TRATTI` e `TRATTO_DI` in `js/dnd5e/nemici-v2.js`; il motore li applica in `js/dnd5e/combat5e.js` e `danno5e.js`, i comportamenti in `ia-mostri5e.js`. Un tratto nuovo compare da solo sulla carta del nemico e all'inizio dello scontro.
 - Bivi e alleati: `js/content/bivi_v2.js` (cap. 1-5 e dodici scene alle svolte dei tre atti: 6, 8, 10, 12, 14 due, 16, 18, 19, 21, 22, 23). Un alleato nuovo vuole il ritratto registrato anche in `js/img.js`. `PESI`: una scelta che cambia la vita di un nemico lontano. Un esito può dare più segni con `segni:[...]`. Abilità chiesta da ogni scelta: `js/content/prove_v2.js`.
 - Fine scontro: `SQ.attesaFine` in `js/rules.js` e `aspettaUltimoColpo` in `js/ui.js` tengono in campo l'ultimo colpo finché il dado non si ferma.
+- Tra il campo e il capitolo (cap. 2-22) `intermezzo()` in `js/campagna.js` fa succedere una scena personale (`js/content/personali_v2.js`: tre per background, decide il personaggio di cui parla) o un evento dello strato (`js/content/eventi_v2.js`: tre per strato). `c.ripresa` dice da dove riparte il copione.
+- Reperti: regole in `js/dnd5e/reperti5e.js`, scene in `js/content/reperti_v2.js` (`dono_<id>`, dopo il capo). Valgono i primi tre dello zaino; azione `indossa`. Restano anche dopo una sconfitta. `presagio()` in `js/scontro5e-live.js` alza i nemici in proporzione ai reperti addosso.
+- Nessuna scena piatta: un test controlla che ogni scena abbia almeno due esiti diversi, subito o più avanti (`MODIFICHE` e `PESI` in `bivi_v2.js`, `TESTI` in `conseguenze_v2.js`).
 - Ambientazioni 3D: `js/arredi3d.js` e `art/arredi/`. Se tocchi css o js, alza il `?v=` in `index.html`.
 - Versus: `versus.html`, `js/versus/`.
 - Da provare: telefoni veri su reti diverse, fluidità 3D su telefoni economici.
