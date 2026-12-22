@@ -137,6 +137,13 @@
     return st;
   }
 
+  // I tratti di chi avete davanti, uno per tipo di nemico: si leggono sulla carta che apre lo scontro
+  function trattiInCampo(st) {
+    const NV = NV2(), visti = new Set();
+    return st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))
+      .slice(0, 3).map((n) => ({ chi: n.nome, nome: NV.TRATTI[n.tratto].nome, testo: NV.TRATTI[n.tratto].testo }));
+  }
+
   // Tempra dei nemici: con i poteri di classe un gruppo unito è forte, quindi giù in fondo resistono e picchiano di più.
   // Lo strato 0 (primo atto, si impara) resta com'è. Tarata con le simulazioni: qualche sconfitta, mai un muro.
   function tempra(strato, n, grosso, classi) {
@@ -321,7 +328,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { tempra, TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { tempra, trattiInCampo, TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;
