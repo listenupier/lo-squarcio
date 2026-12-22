@@ -14,7 +14,7 @@ C.carica=(src)=>{
  const S1=src.SQ_STORIA1||{capitoli:[],scene:[]},S2=src.SQ_STORIA2||{capitoli:[],scene:[],finali:[]},S3=src.SQ_STORIA3||{capitoli:[],scene:[]};
  C.CAP=[...S1.capitoli,...S2.capitoli,...S3.capitoli].sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
  C.SCENE={};[...S1.scene,...S2.scene,...S3.scene,...(src.SQ_PERSONALI||[]),...(src.SQ_EVENTI2||[])].forEach(s=>C.SCENE[s.id]=s);
- C.FINALI=[...(S2.finali||[]),...(S3.finali||[])];C.SORTEGGI={...(S1.sorteggi||{}),...(S2.sorteggi||{}),...(S3.sorteggi||{})};C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
+ C.FINALI=[...(S2.finali||[]),...(S3.finali||[])];C.SORTEGGI={...(S1.sorteggi||{}),...(S2.sorteggi||{}),...(S3.sorteggi||{})};C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.DONI={};(src.SQ_DONI||[]).forEach(s=>{C.SCENE[s.id]=s;C.DONI[s.dono]=s.id});C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
  C.STANZE=src.SQ_STANZE||[];C.VAR=src.SQ_VARIANTI||{stanze:[],mostri:[]};C.LUOGHI=src.SQ_LUOGHI||{citta:[],taglio:[]};
  C.SEGNI={};Object.values(C.SCENE).forEach(sc=>(sc.scelte||[]).forEach(o=>{
   ['ok','ko'].forEach(k=>{const e=o[k];if(!e||typeof e!=='object')return;
@@ -51,14 +51,24 @@ const hash=(str)=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCod
 C.cap=(S,i)=>{const b=C.CAP[i];if(!b)return b;const v=b.versioni;if(!v||!v.length)return b;const k=(S.c.estr&&S.c.estr['v_'+b.id])|0;return k?{...b,...v[k-1]}:b};
 C.scena=S=>{const sc0=C.SCENE[S.c.scena];if(!sc0)return sc0;
  const k=sc0.testi&&sc0.testi.length?hash((S.c.seme||0)+':'+sc0.id)%(sc0.testi.length+1):0,sc=k?{...sc0,testo:sc0.testi[k-1]}:sc0;
+ if(sc0.dono)return scenaDono(S,sc0);
  /* v2: le scelte passate tornano nel testo (js/content/conseguenze_v2.js) */
  const testo=CONS?CONS.testoScena(sc,r=>C.requisito(S,r)):sc.testo;
- return testo===sc.testo?sc:{...sc,testo}};
+ const segue=(sc.seguiti||[]).filter(x=>C.requisito(S,x.req)).map(x=>x.testo),e=sc.sfondo&&eroe(S);
+ const tutto=[testo,...segue,...(e?[`Decide ${e.nome}.`]:[])].join('\n\n');
+ return tutto===sc.testo?sc:{...sc,testo:tutto}};
+/* Reperto lasciato da un capo: il tavolo decide chi lo porta, o se lasciarlo dov'è (js/content/reperti_v2.js). */
+function scenaDono(S,sc){
+ const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,o=OGGETTI[sc.dono];if(!RP||!o)return sc;
+ return{...sc,testo:sc.testo+`\n\n${o.n}. ${o.t}`,scelte:membri(S).map(p=>({t:`Lo prende ${p.nome}${RP.attivi(p).length>=RP.MAX?' (ne porta già tre)':''}`,prova:null,ok:{testo:sc.prende.replace(/\{eroe\}/g,p.nome),oggetto:sc.dono,a:p.id,vai:'continua'}})).concat({...sc.lascia,prova:null})};
+}
+/* Scena personale: parla del passato di un personaggio, e decide lui. */
+const eroe=S=>{const c=S.c,sc=c.scena&&C.SCENE[c.scena];return sc&&sc.sfondo?membri(S).find(p=>p.id===c.eroe)||null:null};C.eroe=eroe;
 C.estrai=S=>{const c=S.c;c.seme=c.seme||(Date.now()^Math.floor(SQ.rng()*1e9))>>>0;c.estr=c.estr||{};
  C.CAP.forEach(b=>{if(b.versioni&&b.versioni.length&&c.estr['v_'+b.id]==null)c.estr['v_'+b.id]=hash(c.seme+':'+b.id)%(b.versioni.length+1)});
  for(const [k,lista] of Object.entries(C.SORTEGGI||{}))if(c.estr[k]==null&&lista.length)c.estr[k]=lista[hash(c.seme+':'+k)%lista.length]};
 C.lettore=S=>{const m=membri(S);return m.length?m[S.c.lettore%m.length]:null};
-C.testo=(S,t)=>String(t||'').replace(/\{nome\}/g,C.lettore(S)?.nome||'');
+C.testo=(S,t)=>String(t||'').replace(/\{nome\}/g,C.lettore(S)?.nome||'').replace(/\{eroe\}/g,S.pgs[S.c.eroe]?.nome||'');
 
 /* ---------- effetti ---------- */
 function applicaEffetti(S,e,p){
@@ -68,7 +78,7 @@ function applicaEffetti(S,e,p){
  if(e.hp)out.push((e.hp>0?'+':'')+e.hp+' vita');if(e.eco)out.push(SQ.testoMente(tgt[0]||membri(S)[0],e.eco));if(e.lumite)out.push((e.lumite>0?'+':'')+e.lumite+' lumite');if(e.xp)out.push('+'+e.xp+' XP');
  if(e.togliStigma){const con=membri(S).filter(x=>(x.stigmi||[]).length);con.forEach(x=>{x.stigmi=[]});if(con.length)out.push('Stigma cancellato')}
  if(e.tutti&&out.length)out[out.length-1]+=' a tutti';
- if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1):OGGETTI[e.oggetto]?e.oggetto:null;if(it){p.zaino.push(it);out.push(OGGETTI[it].n)}}
+ if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato,0,p.v5e):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1,p.v5e):OGGETTI[e.oggetto]?e.oggetto:null;if(it){p.zaino.push(it);out.push(OGGETTI[it].n)}}
  if(e.segno)c.segni[e.segno]=1;(e.segni||[]).forEach(s=>c.segni[s]=1);if(e.togliSegno)delete c.segni[e.togliSegno];
  if(e.png?.id){c.png[e.png.id]=(c.png[e.png.id]||0)+(e.png.rel||0)}
  return out.join(', ');
@@ -252,7 +262,7 @@ C.aiScenaCanone=S=>{
  const sc=C.scena(S);if(!sc)return{testo:'',tagliati:[]};
  const L=[];
  if(sc.titolo)L.push('SCENA '+sc.id+' — '+sc.titolo);
- if(sc.testo)L.push('Testo canonico: '+String(sc.testo).slice(0,700));
+ if(sc.testo)L.push('Testo canonico: '+C.testo(S,sc.testo).slice(0,700));
  const chi=C.personaggiInScena(S).map(p=>p.nome);
  if(chi.length)L.push('In scena: '+chi.join(', '));
  return{testo:L.join('\n'),tagliati:[]};};
@@ -265,6 +275,7 @@ C.aiPersona=(nome,S)=>{
 /* ---------- flusso ---------- */
 function vaiA(S,dest){
  const c=S.c;c.esito=null;c.voti={};c.votoT=0;
+ if((!dest||dest==='continua')&&c.ripresa){dest=c.ripresa;c.ripresa=null} /* finita la parentesi (evento, scena personale, reperto) si riprende il copione */
  if(!dest||dest==='continua'){
   const ev=c.inStanza;c.inStanza=null;c.scena=null;c.fase='gioco';
   if(ev&&S.stanza){S.stanza.risolta=true;S.fase='stanza'}
@@ -292,6 +303,12 @@ function alleatoIn(S,r,va){
  const a=B.alleatoPer(r.da,q=>C.requisito(S,q),m.reduce((t,p)=>t+(p.livello||1),0)/m.length,r.alleato);
  return a?{...(va||{}),alleato:a}:va;
 }
+/* Il capo appena caduto lascia il suo reperto, una volta sola. */
+function donoDi(S){
+ const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,c=S.c,id=RP&&RP.diCapo((c.ritorno||{}).scontro);
+ if(!id||!C.DONI[id]||(c.doni||{})[id]||!membri(S).length||!membri(S).every(p=>p.v5e))return null;
+ c.doni={...(c.doni||{}),[id]:1};return C.DONI[id];
+}
 C.iniziaCapitolo=S=>{
  const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
  _.nonMorti(S).forEach(p=>{if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}if(p.v5e&&p.stats&&p.stato==='ok')p.hp=SQ.hpMax(p); /* l'accampamento cura: si riparte con tutti i PF */SQ.slotRipristina(p,1);if(p.v5e&&p.stats){p.san=Math.min(p.sanMax||50,(p.san==null?p.sanMax||50:p.san)+Math.round((p.sanMax||50)*0.2));SQ.sanSync&&SQ.sanSync(p)}});
@@ -304,8 +321,26 @@ C.iniziaCapitolo=S=>{
  c.stanze=0;c.chiave=[];c.pronti={};c.percorso=[];
  _.log(S,`Capitolo ${c.cap+1}: ${cap.titolo}.`,'mst','');
  _.flash(S,{k:'capitolo',tit:`Capitolo ${c.cap+1}`,sub:cap.titolo,strato:cap.strato});
- vaiA(S,cap.apertura);
+ const im=intermezzo(S);if(im)c.ripresa=cap.apertura;else c.ripresa=null;
+ vaiA(S,im||cap.apertura);
 };
+/* Campagna v2: tra il campo e l'inizio di un capitolo succede qualcosa di diverso a ogni partita.
+   Prima le scene personali (il passato di chi è al tavolo, in tre passi: uno per atto), poi gli eventi dello strato.
+   Il primo capitolo e gli ultimi due restano com'erano: il primo insegna, gli ultimi non si interrompono. */
+const EVENTO_SU_100=85,PERSONALE_SU_100=55;
+function intermezzo(S){
+ const c=S.c,cap=C.cap(S,c.cap);if(!cap.sosta||c.cap<1||c.cap>=C.CAP.length-2)return null;
+ c.intermezzi=c.intermezzi||{};if(c.intermezzi[c.cap])return null;c.intermezzi[c.cap]=1;
+ const n=c.cap+1,m=membri(S),pers=C.PERSONALI.filter(p=>p.sfondo&&n>=p.dal&&n<=p.al&&!c.personali.includes(p.id)&&m.some(x=>x.background===p.sfondo));
+ if(pers.length){
+  const p=_.pick(pers);
+  if(pers.length>=p.al-n+1||_.d(100)<=PERSONALE_SU_100){c.personali.push(p.id);c.eroi=c.eroi||{};
+   c.eroe=(m.find(x=>x.id===c.eroi[p.sfondo])||m.find(x=>x.background===p.sfondo)).id;c.eroi[p.sfondo]=c.eroe;return p.id}
+ }
+ const ok=C.EVENTI.filter(x=>(x.strati||[]).includes(cap.strato)&&!c.visti.includes(x.id)&&C.requisito(S,x.req));
+ if(!ok.length||_.d(100)>EVENTO_SU_100)return null;
+ const ev=_.pick(ok);c.visti.push(ev.id);return ev.id;
+}
 function fineCapitolo(S){
  const c=S.c,cap=C.cap(S,c.cap);
  /* riepilogo del capitolo appena chiuso: la schermata tra i capitoli mostra questo, non il prossimo (niente anticipazioni) */
@@ -385,25 +420,25 @@ function prova5e(o,sc,pool,spunto=0){
 /* Quanto è probabile riuscire (0-100): chi ha il bonus più alto tira un d20. 1 fallisce sempre, 20 riesce sempre.
    Tira solo chi vota quella scelta: si contano i voti già dati e il personaggio di chi guarda (pid). */
 C.probabilita=(S,o,pid)=>{
- const D=D5(),B=B5(),tutti=membri(S),chi=tutti.filter(p=>S.c.voti[p.id]===o.i||p.id===pid),pool=chi.length?chi:tutti;if(!o||!o.prova||!D||!B||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
+ const D=D5(),B=B5(),e0=eroe(S),tutti=e0?[e0]:membri(S),chi=tutti.filter(p=>S.c.voti[p.id]===o.i||p.id===pid),pool=chi.length?chi:tutti;if(!o||!o.prova||!D||!B||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
  const sc=C.scena(S),m=B.mappaProvaLegacy(o.prova,[o.t,sc&&sc.testo].filter(Boolean).join(' ')),ab=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
  const b=Math.max(...pool.map(p=>bonus5e(D,p,ab,m.stat5e)))+C.spunto(S);
  return Math.max(5,Math.min(95,(21-o.prova.cd+b)*5));
 };
 function risolviScena(S){
  const c=S.c,sc=C.scena(S),opts=C.scelte(S,sc);if(!sc||!opts.length)return;
- const conta={};for(const pid in c.voti){const v=c.voti[pid];conta[v]=(conta[v]||0)+1}
+ const conta={},ero=eroe(S);for(const pid in c.voti){const v=c.voti[pid];conta[v]=(conta[v]||0)+(ero&&pid===ero.id?100:1)}
  let best=opts[0].i,max=-1;const lv=c.voti[C.lettore(S)?.id];
  opts.forEach(o=>{const n=conta[o.i]||0;if(n>max||(n===max&&o.i===lv)){best=o.i;max=n}});
- const o=sc.scelte[best],voters=membri(S).filter(p=>c.voti[p.id]===best),pool=voters.length?voters:membri(S);
- let ok=true,chi=C.lettore(S),d=0,tot=0;
+ const o=sc.scelte[best],voters=membri(S).filter(p=>c.voti[p.id]===best),pool=ero?[ero]:voters.length?voters:membri(S);
+ let ok=true,chi=ero||C.lettore(S),d=0,tot=0;
  let ab5=null;
  if(o.prova){
   const p5=prova5e(o,sc,pool,C.spunto(S));c.spunto=null;
   if(p5){chi=p5.chi;d=p5.d;tot=p5.tot;ok=p5.ok;ab5=p5.abilita}
   else{const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd)}
   _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:chi.nome,az:o.t})}
- const eff=(ok?o.ok:o.ko)||o.ok||{};const res=applicaEffetti(S,eff,chi);
+ const eff=(ok?o.ok:o.ko)||o.ok||{};if(eff.a&&S.pgs[eff.a])chi=S.pgs[eff.a];const res=applicaEffetti(S,eff,chi);
  c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null,da:c.scena,alleato:eff.alleato||null,variante:eff.variante?{...eff.variante}:null};
  _.log(S,`«${o.t}»${o.prova?` (${o.prova.stat} ${d}→${tot} su ${o.prova.cd})`:''}: ${c.esito.testo} ${res?'('+res+')':''}`,o.prova&&!ok?'fail':'',chi?.nome||'');
  c.voti={};c.votoT=0;
@@ -428,7 +463,7 @@ C.votazione=S=>{
  }
  return null;
 };
-function tuttiVotato(S){const m=membri(S);return m.length&&m.every(p=>p.id in S.c.voti)}
+function tuttiVotato(S){const m=membri(S),e=S.c.fase==='scena'?eroe(S):null;if(e)return e.id in S.c.voti;return m.length&&m.every(p=>p.id in S.c.voti)}
 function risolvi(S){
  const v=C.votazione(S);if(!v)return;
  if(v.tipo==='scena')return risolviScena(S);
@@ -460,14 +495,14 @@ C.applica=(S,a,ctx)=>{
   if(S.combat5e){const r=SQ.tick5e(S,Date.now());if(r!=='nulla')return r}
   if(S.combat){const k=SQ.diTurno(S)+':'+S.combat.round+':'+S.combat.idx;if(c.turnoK!==k){c.turnoK=k;c.turnoT=Date.now();return}if(Date.now()-c.turnoT>TEMPO_TURNO){c.turnoK='';return SQ.applica(S,{type:'mossa',pid:SQ.diTurno(S),m:'difendi'},{dev:'cpu',master:true})}}
   return 'nulla'}
- case 'mossa':case 's5e':case 'usa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
+ case 'mossa':case 's5e':case 'usa':case 'indossa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
  default:return 'Azione non disponibile';
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)
  if(!S.combat&&!S.combat5e){
   if(c.onoreCaduta){c.fase='epilogo';c.scena=null;c.esito=null;c.dopo=null;c.ritorno=null;c.voti={}} // Onore: la disfatta chiude, il copione non riprende
   else if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
-  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null;c.dopo=null;c.ritorno=null;vaiA(S,d);
+  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null,dono=vinto&&donoDi(S);c.dopo=null;c.ritorno=null;if(dono)c.ripresa=d;vaiA(S,dono||d);
    if(vinto&&S.flash&&S.flash!==vinto)S.flash.vinto=vinto.sub} // il titolo della scena dopo non cancella la vittoria
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);
  }

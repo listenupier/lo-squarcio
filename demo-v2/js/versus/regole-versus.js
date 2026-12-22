@@ -44,11 +44,15 @@
     let f = forzaPropria(e) - (e.malus || 0) + sc.bonusEroe;
     if (sc.alleato && !sc.traditore) f += forzaAiuto(gioc(S, sc.alleato));
     if (!sc.alleato && voc(e).forzaSolo) f += voc(e).forzaSolo;
-    if (sc.creature.some((c) => carta(c.uid).guardiano)) f += SIGILLO * (e.sigilli || 0);
+    if (sc.creature.some((c) => carta(c.uid).guardiano)) f += sigilloDi(S) * (e.sigilli || 0);
     return f;
   }
   const TROPPO_FORTE = 6; // una creatura così più forte di te non si combatte da soli: resta in mano
-  const SIGILLO = 2; // ogni creatura uccisa allo strato 11 indebolisce il Guardiano per te
+  const SIGILLO = 2; // valore predefinito: ogni creatura uccisa allo strato 11 indebolisce il Guardiano per te
+  const guardianoDi = (S) => carta(S.guardiano) || K.GUARDIANO;
+  const sigilloDi = (S) => guardianoDi(S).sigillo || SIGILLO;
+  // forza in più del Guardiano di questa partita (rivali al tavolo, sfide fallite)
+  const extraGuardiano = (S) => { const G = guardianoDi(S); return (G.perRivale || 0) * (S.giocatori.length - 1) + (S.guardianoCresce || 0); };
   function forzaAiuto(g) { return forzaPropria(g) + somma(stigmiDi(g), 'forzaAiuto'); }
   function forzaCreature(S) {
     const sc = S.scontro;
@@ -140,11 +144,11 @@
 
   /* ---------- scontro ---------- */
   function apriFinestra(S, ora) { S.finestra = { scade: ora + K.FINESTRA_MS, passati: [] }; }
-  function iniziaScontro(S, eroeId, uid, ora) {
+  function iniziaScontro(S, eroeId, uid, ora, bonus) {
     const e = gioc(S, eroeId);
-    S.scontro = { eroe: eroeId, creature: [{ uid, bonus: 0 }], alleato: null, patto: null, traditore: null, bonusEroe: 0, bonusCreature: 0, fugaCerta: [], n: ++S.scontriN };
+    S.scontro = { eroe: eroeId, creature: [{ uid, bonus: bonus || 0 }], alleato: null, patto: null, traditore: null, bonusEroe: 0, bonusCreature: 0, fugaCerta: [], n: ++S.scontriN };
     const c = carta(uid);
-    log(S, `${e.nome} affronta ${c.nome} (forza ${c.forza}).`, 'scontro');
+    log(S, `${e.nome} affronta ${c.nome} (forza ${c.forza + (bonus || 0)}).`, 'scontro');
     perdiSan(S, e, orroreSu(e, c.orrore), 'orrore');
     if (S.scontro) apriFinestra(S, ora);
   }
@@ -191,7 +195,7 @@
     const tetto = guardiano ? 12 : 11;
     const prima = e.strato; e.strato = Math.min(tetto, Math.max(e.strato, Math.min(tetto, e.strato + strati)));
     if (e.strato > prima) log(S, `${e.nome} scende a ${K.STRATI[e.strato - 1]} (strato ${e.strato}).`, 'scendi');
-    else if (!guardiano) { e.sigilli = (e.sigilli || 0) + 1; log(S, `${e.nome} è allo strato 11: spezza un sigillo del Guardiano (+${SIGILLO * e.sigilli} contro di lui).`, 'scendi'); }
+    else if (!guardiano) { e.sigilli = (e.sigilli || 0) + 1; log(S, `${e.nome} è allo strato 11: spezza un sigillo del Guardiano (+${sigilloDi(S) * e.sigilli} contro di lui).`, 'scendi'); }
     let premio = sc.creature.reduce((s, c) => s + carta(c.uid).premio, 0);
     // I Perduti rubano una carta ciascuno a chi uccide
     for (const p of S.giocatori.filter((g) => g.perduto && g.id !== e.id)) {
@@ -208,6 +212,12 @@
   }
   function sconfitta(S) {
     const sc = S.scontro;
+    const G = sc.creature.map((c) => carta(c.uid)).find((c) => c.guardiano);
+    if (G && G.cresce) { S.guardianoCresce = (S.guardianoCresce || 0) + G.cresce; log(S, `${G.nome} ride: ora è più forte di ${G.cresce} per tutti.`, 'guardiano'); }
+    if (G && G.perdita === 'precipita') {
+      const e = gioc(S, sc.eroe); e.strato = Math.max(1, e.strato - 2);
+      log(S, `${G.nome} si rigira nel sonno: ${e.nome} precipita allo strato ${e.strato}.`, 'ko'); perdiSan(S, e, 4, G.nome); return;
+    }
     const cd = Math.max(...sc.creature.map((c) => carta(c.uid).cd));
     const chi = [sc.eroe].concat(sc.alleato && !sc.traditore ? [sc.alleato] : []);
     for (const id of chi) {
@@ -240,13 +250,16 @@
         if (c.tipo === 'potenziamento') out.push({ uid, azione: 'gioca' });
         else if (c.tipo === 'richiamo' && id !== sc.eroe && g.mano.some((u) => carta(u).tipo === 'creatura')) out.push({ uid, azione: 'gioca' });
         else if (c.tipo === 'voltafaccia' && sc.alleato === id && !sc.traditore) out.push({ uid, azione: 'gioca' });
-        else if (c.tipo === 'monouso' && (c.bonus || (c.fugaCerta && inScontro(S, id))) && !g.perduto) out.push({ uid, azione: 'gioca' });
+        else if (c.tipo === 'cappio' && sc.alleato && !sc.traditore && id !== sc.alleato) out.push({ uid, azione: 'gioca' });
+        else if (c.tipo === 'lusinga' && sc.patto && !sc.alleato && sc.patto.a !== id && id !== sc.eroe && !g.perduto) out.push({ uid, azione: 'gioca' });
+        else if (c.tipo === 'monouso' && ((c.bonus && (!c.costoSan || inScontro(S, id))) || (c.fugaCerta && inScontro(S, id))) && !g.perduto) out.push({ uid, azione: 'gioca' });
         else if (c.tipo === 'sussurro') out.push({ uid, azione: 'sussurro' });
       } else if (fuori) {
         if (c.tipo === 'equip') out.push({ uid, azione: 'equipaggia' });
         else if (c.tipo === 'monouso' && c.cura && g.san < K.SAN_MAX) out.push({ uid, azione: 'usa' });
         else if (c.tipo === 'lumite' || (c.tipo === 'scendi' && g.strato < 11 && !(S.turno && S.turno.scorciatoia))) out.push({ uid, azione: 'usa' });
         else if (c.tipo === 'sussurro') out.push({ uid, azione: 'sussurro' });
+        else if (c.tipo === 'furto' && S.giocatori.some((x) => x.id !== id && x.mano.length)) out.push({ uid, azione: 'furto' });
         else if (c.tipo === 'creatura' && S.turno.fase === 'scelta') out.push({ uid, azione: 'sfida' });
       }
     }
@@ -287,7 +300,8 @@
     const g = gioc(S, ctx.dev);
     if (g) { g.nome = nome; g.vocazione = vocazione; return null; }
     if (S.giocatori.length >= 6) return 'Il tavolo è pieno (massimo 6)';
-    S.giocatori.push({ id: ctx.dev, nome, vocazione, strato: 1, san: K.SAN_MAX, stigmi: [], perduto: false, lumite: 0, mano: [], equip: [], malus: 0, bot: !!a.bot });
+    const carattere = a.bot && ['sciacallo', 'mercante', 'cauto'].includes(a.carattere) ? a.carattere : undefined;
+    S.giocatori.push({ id: ctx.dev, nome, vocazione, carattere, strato: 1, san: K.SAN_MAX, stigmi: [], perduto: false, lumite: 0, mano: [], equip: [], malus: 0, bot: !!a.bot });
     log(S, `${nome} si unisce al tavolo.`); return null;
   };
   AZ.lascia = (S, a, ctx) => { if (S.fase !== 'lobby') return 'Si esce solo prima di iniziare'; S.giocatori = S.giocatori.filter((g) => g.id !== (a.id && ctx.dev === S.host ? a.id : ctx.dev)); return null; };
@@ -299,8 +313,12 @@
     S.scarti = { soglie: [], reliquiari: [] };
     for (const g of S.giocatori) { pescaIn(S, g, 'soglie', 4); pescaIn(S, g, 'reliquiari', 4); }
     S.ordine = mescola(S, S.giocatori.map((g) => g.id));
+    // Tavoli grandi: si parte dallo strato 2, così la partita resta nei 30 minuti
+    if (S.giocatori.length >= 5) for (const g of S.giocatori) g.strato = 2;
     S.fase = 'gioco'; S.turno = { chi: S.ordine[0], fase: 'soglia', stigmaPreso: false, n: 1 };
+    const G = K.GUARDIANI[Math.floor(rnd(S) * K.GUARDIANI.length)]; S.guardiano = G.id;
     log(S, 'La corsa al fondo comincia. Il primo che abbatte il Guardiano dello strato 11 scende nel Baratro e vince.', 'turno');
+    log(S, `Sul fondo attende ${G.nome}, ${G.titolo}. ${G.regola}`, 'guardiano');
     inizioTurno(S, gioc(S, S.turno.chi));
     return null;
   };
@@ -328,7 +346,7 @@
     if (!mioTurno(S, ctx.dev) || S.turno.fase !== 'scelta' || S.scontro) return 'Ora non puoi sfidare il Guardiano';
     const g = gioc(S, ctx.dev); if (g.strato < 11) return 'Il Guardiano si sfida solo dallo strato 11';
     log(S, `${g.nome} scende verso il fondo e sfida il Guardiano.`, 'guardiano');
-    iniziaScontro(S, g.id, K.GUARDIANO.id + '#g', ctx.ora); return null;
+    const G = guardianoDi(S); iniziaScontro(S, g.id, G.id + '#g', ctx.ora, extraGuardiano(S)); return null;
   };
   AZ.fruga = (S, a, ctx) => {
     if (!mioTurno(S, ctx.dev) || S.turno.fase !== 'scelta' || S.scontro) return 'Ora non puoi frugare';
@@ -402,6 +420,13 @@
     if (S.finestra) { S.finestra.passati = []; S.finestra.scade = ctx.ora + K.FINESTRA_MS; }
     return null;
   };
+  AZ.furto = (S, a, ctx) => {
+    const g = gioc(S, ctx.dev); if (!giocabili(S, ctx.dev).some((x) => x.uid === a.uid && x.azione === 'furto')) return 'Ora non puoi rubare';
+    const t = gioc(S, a.a); if (!t || t.id === g.id) return 'Scegli a chi rubare'; if (!t.mano.length) return `${t.nome} non ha carte`;
+    togliDaMano(g, a.uid); scarta(S, a.uid);
+    const preso = t.mano.splice(Math.floor(rnd(S) * t.mano.length), 1)[0]; g.mano.push(preso);
+    log(S, `${g.nome} allunga la Mano lesta e sfila una carta a ${t.nome}.`, 'ko'); return null;
+  };
   // Nello scontro
   AZ.gioca = (S, a, ctx) => {
     const sc = S.scontro; if (!sc || !S.finestra) return 'Nessuno scontro aperto';
@@ -418,6 +443,14 @@
     } else if (c.tipo === 'voltafaccia') {
       sc.traditore = g.id; log(S, `${g.nome} gioca Voltafaccia: tradisce ${nomeDi(S, sc.eroe)} e passa con le creature!`, 'tradimento');
       daiStigma(S, g, 'spergiuro');
+    } else if (c.tipo === 'cappio') {
+      const al = nomeDi(S, sc.alleato); sc.alleato = null; sc.patto = null;
+      log(S, `${g.nome} recide la corda: ${al} precipita fuori dallo scontro e il patto salta!`, 'tradimento');
+    } else if (c.tipo === 'lusinga') {
+      const prima = nomeDi(S, sc.patto.a); sc.patto.a = g.id;
+      log(S, `${g.nome} si fa avanti al posto di ${prima}: ora il patto di ${nomeDi(S, sc.eroe)} è per lui.`, 'patto');
+    } else if (c.tipo === 'monouso' && c.costoSan) {
+      sc.bonusEroe += sc.eroe === g.id || sc.alleato === g.id ? c.bonus : 0; log(S, `${g.nome} usa ${c.nome}: +${c.bonus} alla sua parte.`, 'ok'); perdiSan(S, g, c.costoSan, c.nome);
     } else if (c.tipo === 'monouso') {
       if (c.fugaCerta) { sc.fugaCerta.push(g.id); log(S, `${g.nome} tiene pronto il ${c.nome}.`); }
       else { const lato = a.lato === 'creature' ? 'creature' : 'eroe'; if (lato === 'eroe') sc.bonusEroe += c.bonus; else sc.bonusCreature += c.bonus; log(S, `${g.nome} usa ${c.nome}: +${c.bonus} ${lato === 'eroe' ? 'a ' + nomeDi(S, sc.eroe) : 'alle creature'}.`, lato === 'eroe' ? 'ok' : 'ko'); }
@@ -495,6 +528,6 @@
     return V;
   }
 
-  const SQ_VS = { SIGILLO: 2, nuova, applica, vistaPer, giocabili, inAttesa, forzaPropria, forzaEroe, forzaCreature, modFuga, puoEquipaggiare, _: { rnd, d, gioc, orroreSu, prossimoTurno } };
+  const SQ_VS = { SIGILLO: 2, guardianoDi, sigilloDi, extraGuardiano, nuova, applica, vistaPer, giocabili, inAttesa, forzaPropria, forzaEroe, forzaCreature, modFuga, puoEquipaggiare, _: { rnd, d, gioc, orroreSu, prossimoTurno } };
   if (isNode) module.exports = SQ_VS; else root.SQ_VS = SQ_VS;
 })(typeof window !== 'undefined' ? window : globalThis);

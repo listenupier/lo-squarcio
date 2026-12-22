@@ -178,9 +178,10 @@
   // Così circa uno su quattro in gruppo (40 partite simulate per numero di giocatori).
   const RITOCCHI = { nyarlathotep: {
     1: { hp: 0.45 },
-    2: { hp: 0.5, atk: -3, dadi: 0.4 },
-    3: { hp: 0.7, atk: -3, dadi: 0.5 },
-    4: { hp: 0.85, atk: -2, dadi: 0.55 }
+    2: { hp: 0.65, atk: -2, dadi: 0.45 },
+    3: { hp: 1.1, atk: -1, dadi: 0.6 },
+    4: { hp: 1.2, atk: -1, dadi: 0.6 },
+    5: { hp: 1.4, atk: -1, dadi: 0.65 }
   } };
   function perGiocatori(sch, n) {
     if (!sch || sch.ruolo !== 'boss') return sch;

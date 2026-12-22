@@ -637,6 +637,7 @@
       const y = iso ? 0.12 + alto * SCALA_ISO * 0.82 - entry.standee.position.y * 0.82 : 0.56;
       entry.hpBg.position.y = y;
       entry.hpFill.position.y = y;
+      if (entry.segno) entry.segno.position.set(iso ? 0 : 0.33, y + (iso ? 0.24 : -0.12), 0.01);
     }
 
     function togliFigura(entry) {
@@ -1121,6 +1122,15 @@
             orlo.rotation.x = -Math.PI / 2;
             orlo.position.y = 0.082;
             rootObj.add(orlo);
+          } else {
+            // eroi e alleati: disco tondo e luminoso, con un filo d'osso fuori
+            const orlo = new THREE.Mesh(new THREE.CircleGeometry(0.49, 32), new THREE.MeshBasicMaterial({ color: 0xf4efe2 }));
+            orlo.rotation.x = -Math.PI / 2;
+            orlo.position.y = 0.081;
+            const fondo = new THREE.Mesh(new THREE.CircleGeometry(0.33, 28), new THREE.MeshBasicMaterial({ color: 0x14201f }));
+            fondo.rotation.x = -Math.PI / 2;
+            fondo.position.y = 0.084;
+            rootObj.add(orlo, fondo);
           }
 
           const ombra = new THREE.Mesh(
@@ -1139,7 +1149,7 @@
             rootObj.add(lume);
           }
 
-          const ringGeo = nemico ? geoStella(THREE, 0.425, 0.34, 0.27) : new THREE.RingGeometry(0.33, 0.39, 28);
+          const ringGeo = nemico ? geoStella(THREE, 0.425, 0.34, 0.27) : new THREE.RingGeometry(0.33, 0.45, 32);
           const ringMat = new THREE.MeshBasicMaterial({ color: 0xcfe8d8, side: THREE.DoubleSide });
           const ring = new THREE.Mesh(ringGeo, ringMat);
           ring.rotation.x = -Math.PI / 2;
@@ -1174,6 +1184,21 @@
           hpFill.position.set(0, 0.52, 0.006);
           standee.add(hpFill);
 
+          // segno sopra i nemici: una punta rossa rivolta in basso, uguale in ogni strato e per ogni sagoma
+          let segno = null;
+          if (nemico) {
+            segno = new THREE.Group();
+            for (const [k, colore, ordine] of [[1, 0xf4efe2, 11], [0.66, 0xe0232d, 12]]) {
+              const f = new THREE.Shape();
+              [[-0.2 * k, 0.13 * k], [0, 0.05 * k], [0.2 * k, 0.13 * k], [0, -0.2 * k]].forEach(([x, y], i) => (i ? f.lineTo(x, y) : f.moveTo(x, y)));
+              const m = new THREE.Mesh(new THREE.ShapeGeometry(f), new THREE.MeshBasicMaterial({ color: colore, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+              m.renderOrder = ordine;
+              segno.add(m);
+            }
+            segno.position.set(0, 0.74, 0.01); // sul ritratto; con la figura 3D la sposta posaFigura
+            standee.add(segno);
+          }
+
           // alone «tocca a te»: largo e chiaro, visibile anche dall'alto e sopra le celle
           const alone = new THREE.Mesh(
             new THREE.RingGeometry(0.47, 0.62, 32),
@@ -1196,6 +1221,7 @@
             standee,
             hpBg,
             hpFill,
+            segno,
             targetX: wp.x,
             targetZ: wp.z,
             token: tok,
@@ -1224,7 +1250,7 @@
         entry.targetX = wp.x;
         entry.targetZ = wp.z;
 
-        const baseColor = tok.turno ? 0xeeeae4 : (tok.tipo === 'mostro' ? 0xd8343d : 0xb9b3a8);
+        const baseColor = tok.tipo === 'mostro' ? 0xe0232d : 0x3fd0ae;
         // base scura col filo colorato: dice da che parte sta senza rubare la scena alla figura
         entry.base.material.color.setHex(tok.tipo === 'mostro' ? 0x34181a : 0x343438);
         entry.ring.material.color.setHex(baseColor);

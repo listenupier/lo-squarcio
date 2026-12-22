@@ -54,7 +54,7 @@
         const nomi = ['Mirel', 'Odran', 'Sevra', 'Tolvar', 'Ysmet'];
         const id = 'bot-' + (++botN) + '-' + Math.floor(ora() % 10000);
         const vocs = ['archivista', 'cacciatore', 'chirurgo', 'esule', 'sangue', 'predone'];
-        const e = R.applica(S, { type: 'unisciti', nome: nomi[(S.giocatori.length - 1) % nomi.length] + ' (bot)', vocazione: vocs[S.giocatori.length % 6], bot: true }, { dev: id, ora: ora() });
+        const e = R.applica(S, { type: 'unisciti', nome: nomi[(S.giocatori.length - 1) % nomi.length] + ' (bot)', vocazione: vocs[S.giocatori.length % 6], bot: true, carattere: ['sciacallo', 'mercante', 'cauto'][(S.giocatori.filter((g) => g.bot).length) % 3] }, { dev: id, ora: ora() });
         if (!e) cambiato(); return e;
       },
       togliBot(id) { const e = R.applica(S, { type: 'lascia', id }, { dev: o.dev }); if (!e) cambiato(); return e; },
