@@ -367,3 +367,7 @@ html[data-ui=aaa][data-tema=vo]{--f-display:"Cormorant Garamond",Georgia,serif}
  :root[data-ui=aaa] .sch-c1 .sch-rt .art-img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;z-index:1}
  :root[data-ui=aaa] .sch-c1 .sch-rt svg{width:100%!important;height:100%!important}
 }
+
+/* mappa v4 (js/scena4.js): dietro il campo solo nero caldo e un filo di nebbia; una telecamera sola, quindi niente cambio vista */
+:root[data-ui=aaa][data-mappa=v4] .board3d-wrap{background:radial-gradient(75% 60% at 62% 0%,#3a3732 0%,#1a1816 45%,#090807 100%)!important}
+:root[data-ui=aaa][data-mappa=v4] [data-u=vista3d]{display:none!important}

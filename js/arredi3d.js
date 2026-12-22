@@ -80,8 +80,8 @@
       if (c === 2 && rnd() < 0.6) metti(pesca('pozza'), X(x) + (rnd() - 0.5) * 0.2, Z(y) + (rnd() - 0.5) * 0.2, rnd() * 6.283, 0.85 + rnd() * 0.2);
       if (c !== 0) continue;
       if (luci.has(x + ',' + y)) { metti(pesca('luce'), X(x), Z(y), 0); continue; }
-      if (rnd() < 0.42 * densita) {
-        const a = Math.floor(rnd() * 4), k = 0.2;
+      if (rnd() < (opz.vista ? 0.2 : 0.42) * densita) {
+        const a = Math.floor(rnd() * 4), k = opz.vista ? 0.3 : 0.2;
         metti(pesca('minuto'), X(x) + (a % 2 ? k : -k), Z(y) + (a > 1 ? k : -k), rnd() * 6.283, 0.75 + rnd() * 0.35);
       }
     }
@@ -96,6 +96,16 @@
         q += b + passo * (0.4 + rnd());
       }
     };
+    if (opz.vista) { // telecamera v4: alto sul lato lontano, basso ai fianchi, niente davanti a chi guarda
+      const ov = opz.vista === 'ovest', L = ov ? mz : mx, P = ov ? mx : mz;
+      const su = (q, d) => (ov ? [d, q] : [q, -d]);
+      const r0 = ov ? Math.PI / 2 : 0;
+      for (const [dist, passo, s0] of [[0.95, 0.35, 1], [3.2, 0.7, 1.15]]) {
+        fila('fondo', -L - 2.5, L + 2.5, dist, passo / densita, (m, q, d, s) => metti(m, ...su(q, P + d + 0.3), r0 + (rnd() - 0.5) * 0.12, s * s0));
+        for (const lato of [-1, 1]) fila('bordo', -P, P - 1, dist, 0.9 / densita, (m, q, d, s) => metti(m, ...su(lato * (L + d + 0.45), q), rnd() * 6.283, s * s0));
+      }
+      return out;
+    }
     fila('fondo', -mx - 0.5, mx + 1.5, 0.95, 0.35 / densita, (m, q, d, s) => metti(m, q, -mz - d - 0.3, (rnd() - 0.5) * 0.12, s));
     fila('fondo', -mz - 0.2, mz + 1.5, 0.95, 0.35 / densita, (m, q, d, s) => metti(m, -mx - d - 0.3, q, Math.PI / 2 + (rnd() - 0.5) * 0.12, s));
     fila('bordo', -mx, mx + 1, 0.95, 0.9 / densita, (m, q, d, s) => metti(m, q, mz + d + 0.35, rnd() * 6.283, s));
@@ -209,7 +219,7 @@
   }
 
   /* ---------- pavimento: mattone cotto in Blender + pozze, ombre di contatto, toni e bordo del campo ---------- */
-  function dipingiPavimento(mappa, pavimento, idx, px, tono) {
+  function dipingiPavimento(mappa, pavimento, idx, px, tono, opz = {}) {
     const amb = AMBIENTI[strato(idx)], cols = mappa.cols, rows = mappa.rows, celle = mappa.celle || [];
     const W = (cols + ANELLO * 2) * px, H = (rows + ANELLO * 2) * px, O = ANELLO * px;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -220,7 +230,7 @@
     const rnd = semeDa('pav' + (mappa.id || ''));
     const e = (x, y, v) => Boolean(celle[y] && celle[y][x] === v);
     // toni diversi da casella a casella: si contano a colpo d'occhio
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (!opz.nudo) for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const t = tono(mappa.id, x, y) - 1 + ((x + y) % 2 ? 0.05 : -0.05);
       g.fillStyle = t > 0 ? `rgba(255,252,246,${(t * 0.45).toFixed(3)})` : `rgba(0,0,0,${(-t * 1.3).toFixed(3)})`;
       g.fillRect(O + x * px, O + y * px, px, px);
@@ -276,6 +286,7 @@
       q.addColorStop(0, 'rgba(0,0,0,.85)'); q.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = q; g.fillRect(X - px, Y - px, px * 2, px * 2);
     }
+    if (opz.nudo) return c;
     // bordo del campo: solco scuro e filo d'osso, con gli angoli marcati
     g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = px * 0.14; g.strokeRect(O - px * 0.06, O - px * 0.06, cols * px + px * 0.12, rows * px + px * 0.12);
     g.strokeStyle = 'rgba(214,207,196,.42)'; g.lineWidth = Math.max(1, px * 0.03); g.strokeRect(O - px * 0.05, O - px * 0.05, cols * px + px * 0.1, rows * px + px * 0.1);
