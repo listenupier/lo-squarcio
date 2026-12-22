@@ -70,8 +70,8 @@
       b.y -= b.v; b.f += 0.03; b.x += b.d + Math.sin(b.f) * 0.25;
       if (b.y < -10) Object.assign(b, nuova(w, h, true));
       ctx.globalAlpha = b.a * clamp(b.y / h, 0, 1);
-      ctx.fillStyle = '#f3c777';
-      ctx.shadowColor = 'rgba(243,199,119,.8)'; ctx.shadowBlur = 6;
+      ctx.fillStyle = '#c9ae7b';
+      ctx.shadowColor = 'rgba(201,174,123,.8)'; ctx.shadowBlur = 6;
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     }
     loop = root.requestAnimationFrame(disegna);

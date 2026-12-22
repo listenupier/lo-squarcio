@@ -176,12 +176,39 @@ function vHome(){
  <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${haSalv?'leg':''} full mt" data-u="nuova">${haSalv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details></div></div>`;
  const tut=TUT||S5D?`<div class="mat"><div class="tit">Mai giocato di ruolo?</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Uno scontro vero, piccolo, spiegato una mossa alla volta. Due minuti.</p><button class="bt full" data-u="tutorial">Prova il tutorial</button></div></div>`:'';
+ if(document.documentElement.dataset.ui==='aaa'){try{return vHomeTitolo({pre,haSalv,salv,bk,ora,eroi})}catch(e){return '<pre>'+e.stack+'</pre>'}}
  return `<div class="home-l"><div class="home-c1"><div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div></div><div class="home-c2">
  ${pre?entra:''}${riprendi}${subito}
  <div class="home-grid">${pre?'':entra}${apri}${tut}<div class="mat"><div class="tit">Sfida tra amici</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">La Corsa al Fondo: tutti contro tutti, un telefono a testa. Alleanze comprate, tradimenti, il primo che tocca il fondo vince.</p><a class="bt full" href="versus.html${NET.LOCALE?'?locale':''}" style="text-decoration:none;display:flex;width:100%;justify-content:center">Apri la Corsa al Fondo</a></div></div></div>
  <div class="row sp" style="justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap">
   <button type="button" class="bt-mini${window.SQ_DADO3D?.scossaAttiva?.()?' on':''}" data-u="toggle_scossa" aria-pressed="${window.SQ_DADO3D?.scossaAttiva?.()?'true':'false'}">Scuotere il telefono per lanciare i dadi: ${window.SQ_DADO3D?.scossaAttiva?.()?'sì':'no'}</button>
  </div></div></div>`;
+}
+/* Interfaccia «Schermata del titolo» (?ui=aaa): menu a sinistra, il mondo dietro, i condannati in vetrina.
+   Stesse azioni e stessi campi (jc, tn, imp) della home classica: cambia solo la disposizione. */
+/* il logo è un file solo: per cambiarlo basta sostituire gli SVG in art/logo */
+const LOGO={lungo:'art/logo/logo-il-baratro.svg',corto:'art/logo/logo-il-baratro-corto.svg'};
+function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
+ const sc=!!window.SQ_DADO3D?.scossaAttiva?.();
+ const voce=(k,tit,sotto,corpo,aperta)=>`<details class="tt-voce" name="tt" data-k="${k}" ${aperta||APP.aperti.has(k)?'open':''}><summary><span class="tt-v">${tit}</span><small>${sotto}</small></summary><div class="tt-corpo">${corpo}</div></details>`;
+ const azione=(attr,tit,sotto,prim,tag='button')=>`<${tag} ${tag==='button'?'type="button" ':''}class="tt-voce tt-az${prim?' prim':''}" ${attr}><span class="tt-v">${tit}</span><small>${sotto}</small></${tag}>`;
+ let m='';
+ if(haSalv){
+  m+=azione('data-u="riapri"','Riprendi',`${esc(salv.nome)} · capitolo ${Math.min(C.CAP.length,salv.c.cap+1)}`,true);
+  if(bk.length)m+=voce('bk','Copie di sicurezza','Torna indietro',bk.map((b,i)=>`<button class="bt leg full" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join(''));
+ }
+ if(R5&&eroi.length)m+=azione('href="#tt-vetrina"',haSalv?'Nuova discesa':'Scendi subito','Gioca da solo',!haSalv,'a');
+ m+=voce('tt_apri','Apri una partita','Con gli amici',`<p>Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p><label for="tn">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}"><button class="bt sang full" data-u="nuova">${haSalv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button><details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary>Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato"></textarea><button class="bt leg full" data-u="importa">Carica e apri</button></details>`);
+ if(!NET.LOCALE)m+=voce('tt_entra','Entra al tavolo','Hai un codice',`<label for="jc">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" class="tt-codice" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}"><button class="bt sang full" data-u="entra">Siediti</button>`,!!pre);
+ if(TUT||S5D)m+=azione('data-u="tutorial"','Tutorial','Due minuti, mai giocato');
+ m+=azione(`href="versus.html${NET.LOCALE?'?locale':''}"`,'Corsa al fondo','Sfida tra amici',false,'a');
+ const vet=eroi.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];return `<button type="button" class="eroe-r" data-u="rapida:${a.id}"><span class="eroe-img">${ritratto({razza:a.razza,nome:n,genere:g,background:bg})}</span><span class="tt-nome"><b>${esc(n)}</b><span class="xs">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span><span class="xs mut">${esc(d)}</span></span></button>`}).join('');
+ return `<div class="tt"><div class="tt-scena" aria-hidden="true"></div>
+ <section class="tt-sx"><div class="tt-logo"><h1><picture><source media="(max-width:520px)" srcset="${LOGO.corto}"><img src="${LOGO.lungo}" alt="Il Baratro"></picture></h1></div>
+ <p class="tt-tag">${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati alla discesa. Dal fondo qualcuno chiama i vostri nomi.'}</p>
+ <nav class="tt-menu" aria-label="Menu">${m}</nav>
+ <div class="tt-piede"><button type="button" class="bt-mini${sc?' on':''}" data-u="toggle_scossa" aria-pressed="${sc}">Scuoti il telefono per i dadi: ${sc?'sì':'no'}</button></div></section>
+ ${vet?`<section class="tt-dx" id="tt-vetrina"><p class="tt-dida"><b>Scegli il tuo condannato</b>La storia comincia subito. Gli amici possono unirsi dopo, con il codice.</p><div class="tt-vetrina eroi-rapidi">${vet}</div></section>`:''}</div>`;
 }
 /* ---------- prologo: una volta sola per campagna, su ogni telefono ---------- */
 const PROLOGO=['Ad Aldrenn non è mai buio.','Ogni lampione brucia lumite: una pietra grigia che scalda, guarisce, e non finisce mai.','Nessuno chiede da dove viene.','Stanotte un mercante paga il triplo del giusto per una cassa sepolta sotto le cantine.','Ha chiesto di voi. Per nome.'];
