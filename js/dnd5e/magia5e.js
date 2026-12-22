@@ -10,6 +10,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
   const STAT_INC = { mago: 'INT', stregone: 'CAR', bardo: 'CAR', warlock: 'CAR', paladino: 'CAR', chierico: 'SAG', druido: 'SAG', ranger: 'SAG' };
   // Slot per livello d'incantatore pieno (indice = livello - 1; valori = slot di livello 1, 2, 3...)
   const PIENO = [[2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
@@ -35,8 +36,8 @@
   const statInc = (c) => STAT_INC[c.classe] || 'INT';
   const modInc = (c) => R5.mod((c.stats && c.stats[statInc(c)]) || 10);
   const pbDi = (c) => R5.pb(c.livello || 1);
-  const cdIncantesimi = (c) => 8 + pbDi(c) + modInc(c);
-  const bonusAttacco = (c) => pbDi(c) + modInc(c);
+  const cdIncantesimi = (c) => 8 + pbDi(c) + modInc(c) + SP.cd(c);
+  const bonusAttacco = (c) => pbDi(c) + modInc(c) + SP.colpireMagia(c);
 
   const MODO_BERSAGLIO = {
     // chi serve toccare: 'nemico', 'alleato', 'cella' (area), 'nessuno' (su di sé / tutti)
@@ -205,10 +206,14 @@
     // si paga solo dopo i controlli
     if (sp.tempo === 'bonus') s.turno.bonus = false;
     else { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
-    if (sp.livello > 0) c.slot[liv] -= 1;
+    const gratis = sp.livello > 0 && SP.gratis(c);
+    if (sp.livello > 0 && !gratis) c.slot[liv] -= 1;
     if (sp.concentrazione) rompiConcentrazione(s, c);
     emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id,
-      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` (usa una carica magica di livello ${liv})` : ''}.` });
+      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(il Registro Bruciato paga la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}.` });
+    // danni in più delle armi speciali sulle magie senza tiro per colpire
+    const magico = { id: sp.id, magia: true, tipo: 'distanza' };
+    const extra = (t) => SP.danniExtra(c, t, magico, { rng, creature: tutte }).danni;
 
     if (sp.tipo === 'attacco') {
       const raggi = sp.scalaRaggi ? scalaCantrip(c) : (sp.raggi || 1);
@@ -219,14 +224,16 @@
       for (let i = 0; i < raggi && principale.stato !== 'morto'; i++) colpisci(s, c, principale, att, eventi, rng, 'incantesimo');
     } else if (sp.tipo === 'automatico') {
       const [n, d, b] = dadiDanno(c, sp);
-      const q = R5.tiraDadi([n, d, b], { rng }).tot;
-      infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza bisogno di tiri: ${nDanni(q)}`);
+      const q = R5.tiraDadi([n, d, b], { rng }).tot + extra(principale);
+      const e = infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza bisogno di tiri: ${nDanni(q)}`);
+      SP.dopoDanno(s, c, principale, magico, e.inflitti, eventi, H);
     } else if (sp.tipo === 'ts') {
       const bersagli = mod === 'nemico' ? [principale] : creatureInArea(s, c, sp, mod === 'nessuno' ? c : cella)
         .filter((o) => o.stato === 'attivo' && (sp.id === 'fiamma_sacra' || !coperto(s, c, o) || o.id === c.id));
       const cd = cdIncantesimi(c);
       const tiro = sp.danno ? R5.tiraDadi(dadiDanno(c, sp), { rng }).tot : 0;
       if (!bersagli.length) emetti(s, eventi, { tipo: 'incantesimo', id: c.id, testo: 'Nessuno è stato colpito.' });
+      let ferito = null;
       for (const t of bersagli) {
         const r = CO.tiroSalvezza(t, sp.ts, cd, { rng });
         emetti(s, eventi, { tipo: 'salvezza', id: t.id, ok: r.ok, tot: r.tot, cd,
@@ -234,19 +241,21 @@
             esito: r.tiro === 20 ? 'critico' : r.ok ? 'successo' : r.tiro === 1 ? 'fallimento critico' : 'fallimento' },
           testo: `${t.nome} tira per resistere con ${CON_CAR[sp.ts] || sp.ts}: ${r.tot} contro una Difficoltà di ${cd}. ${r.ok ? 'Resiste.' : 'Non ce la fa.'}` });
         if (sp.danno) {
-          const q = r.ok ? (sp.livello === 0 ? 0 : Math.floor(tiro / 2)) : tiro;
-          if (q > 0) infliggi(s, c, t, q, sp.dannoTipo, eventi, rng, `${sp.nome} ferisce ${t.nome}: ${nDanni(q)}`);
+          const pieno = tiro + (t.lato !== c.lato ? extra(t) : 0);
+          const q = r.ok ? (sp.livello === 0 ? 0 : Math.floor(pieno / 2)) : pieno;
+          if (q > 0 && infliggi(s, c, t, q, sp.dannoTipo, eventi, rng, `${sp.nome} ferisce ${t.nome}: ${nDanni(q)}`).inflitti > 0 && t.lato !== c.lato) ferito = t;
         }
         if (sp.condizione && !r.ok && t.stato === 'attivo') {
           CO.aggiungi(t, sp.condizione, { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione), rs: { stat: sp.ts, cd } } });
           emetti(s, eventi, { tipo: 'condizione', id: t.id, testo: `${t.nome} è ${sp.condizione.replace(/_/g, ' ')}.` });
         }
       }
+      if (ferito) SP.dopoDanno(s, c, ferito, magico, 1, eventi, H);
     } else if (sp.tipo === 'cura') {
       const bers = sp.tutti
         ? tutte.filter((o) => o.lato === c.lato && o.stato !== 'morto' && G.distanza(o, c) <= sp.gittata).slice(0, 6)
         : [principale];
-      const tiro = sp.cura ? R5.tiraDadi([sp.cura[0], sp.cura[1], sp.aggMod ? modInc(c) : 0], { rng }).tot : 0;
+      const tiro = sp.cura ? R5.tiraDadi([sp.cura[0], sp.cura[1], sp.aggMod ? modInc(c) : 0], { rng }).tot + SP.curaPiu(c) : 0;
       for (const t of bers) {
         if (sp.cura) {
           const q = Math.max(1, tiro);

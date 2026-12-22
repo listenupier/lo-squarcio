@@ -57,6 +57,7 @@
     incantesimo_non_disponibile: 'Questo incantesimo non si può ancora lanciare.',
     incantesimo_sconosciuto: 'Non conosci questo incantesimo.'
   };
+  const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E');
   const NOMI_CONDIZIONE = {
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
@@ -75,7 +76,8 @@
     if (e.tipo === 'cura') return 'cura';
     if (e.tipo === 'scudo' || e.tipo === 'buff') return 'scudo';
     if (e.tipo === 'incantesimo' || DANNI_ARCANI.has(e.tipoDanno)) return 'arcano';
-    const arma = e.attacco && D5I && D5I.ARMI && D5I.ARMI[e.attacco];
+    const spec = SP.def(e.attacco);
+    const arma = e.attacco && D5I && D5I.ARMI && D5I.ARMI[spec ? spec.base : e.attacco];
     if (e.distanza || e.gittata || (arma && arma.tipo === 'distanza')) return 'arco';
     return 'lama';
   };
@@ -191,7 +193,7 @@
     const f = DN.fontiVantaggio(att, bers, attacco, { creature });
     const cop = mappa ? G.copertura(mappa, creature, att, bers) : { livello: 0, bonusCa: 0 };
     if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} alla Classe Armatura)`);
-    const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) - attacco.bonus;
+    const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) + SP.caInPiu(bers, creature) - attacco.bonus;
     const p = Math.min(0.95, Math.max(0.05, (21 - serve) / 20));
     let out = p;
     if (f.vantaggio && !f.svantaggio) out = 1 - (1 - p) ** 2;
@@ -600,7 +602,7 @@
     };
   }
 
-  const SQ_SCONTRO5E_DEMO = { avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori, collegaSanita, giocaMostri, celleLibere, aggiungiLog, mostriDelloStrato };
+  const SQ_SCONTRO5E_DEMO = { probabilita, avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori, collegaSanita, giocaMostri, celleLibere, aggiungiLog, mostriDelloStrato };
 
   if (isNode) module.exports = SQ_SCONTRO5E_DEMO;
   else root.SQ_SCONTRO5E_DEMO = SQ_SCONTRO5E_DEMO;

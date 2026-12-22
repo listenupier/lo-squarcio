@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+/* Misura la difficoltà: gioca da solo scontri della campagna con gruppi diversi e conta le sconfitte, senza e con armi speciali.
+   Uso: node scripts/misura-scontri.js [partite per caso, 40] [gruppo, tutti] [strati, 0-11]
+   Il giocatore simulato è discreto, non bravo: usa poteri e magie, cura chi è a terra, non si coordina. I numeri servono per confronti,
+   non come previsione di quanto perderanno le persone. */
+'use strict';
+const R = require('path').join(__dirname, '../js/');
+globalThis.SQ_DATA = require(R + 'data.js');
+const L5 = require(R + 'scontro5e-live.js'), CB = require(R + 'dnd5e/combat5e.js'), G = require(R + 'dnd5e/griglia5e.js');
+const R5 = require(R + 'dnd5e/rules5e.js'), D5 = require(R + 'dnd5e/data5e.js'), MG = require(R + 'dnd5e/magia5e.js'), PV = require(R + 'dnd5e/privilegi5e.js');
+const NV = require(R + 'dnd5e/nemici-v2.js'), RP = require(R + 'dnd5e/reperti5e.js'), SP = require(R + 'dnd5e/armi-speciali5e.js');
+const DEMO = require(R + 'scontro5e-demo.js'), CR = require(R + 'dnd5e/creatura5e.js');
+
+const KIT = {
+  guerriero: ['nano', { FOR: 16, COS: 15, DES: 12, SAG: 10, INT: 8, CAR: 10 }, ['spada_lunga'], 'cotta_maglia', true],
+  barbaro: ['orco', { FOR: 16, COS: 15, DES: 14, SAG: 10, INT: 8, CAR: 8 }, ['ascia_bipenne'], null, false],
+  paladino: ['umano', { FOR: 16, CAR: 15, COS: 13, DES: 10, SAG: 10, INT: 8 }, ['spada_lunga'], 'cotta_maglia', true],
+  ladro: ['halfling', { DES: 16, COS: 14, SAG: 12, CAR: 12, INT: 10, FOR: 8 }, ['stocco', 'arco_corto'], 'armatura_cuoio', false],
+  ranger: ['elfo', { DES: 16, SAG: 14, COS: 14, FOR: 10, INT: 10, CAR: 8 }, ['arco_lungo', 'spada_corta'], 'corazza_scaglie', false],
+  monaco: ['mezzelfo', { DES: 16, SAG: 15, COS: 14, FOR: 10, INT: 8, CAR: 8 }, ['bastone'], null, false],
+  chierico: ['nano', { SAG: 16, COS: 14, FOR: 14, DES: 10, CAR: 10, INT: 8 }, ['mazza'], 'corazza_scaglie', true],
+  druido: ['elfo', { SAG: 16, COS: 14, DES: 14, FOR: 10, INT: 10, CAR: 8 }, ['bastone'], 'cuoio_borchiato', true],
+  mago: ['gnomo', { INT: 16, DES: 14, COS: 14, SAG: 12, CAR: 8, FOR: 8 }, ['bastone'], null, false],
+  stregone: ['tiefling', { CAR: 16, DES: 14, COS: 14, SAG: 10, INT: 10, FOR: 8 }, ['pugnale'], null, false],
+  warlock: ['tiefling', { CAR: 16, DES: 14, COS: 14, SAG: 10, INT: 10, FOR: 8 }, ['pugnale'], 'armatura_cuoio', false],
+  bardo: ['mezzelfo', { CAR: 16, DES: 14, COS: 14, SAG: 10, INT: 10, FOR: 8 }, ['stocco'], 'armatura_cuoio', false]
+};
+const GRUPPI = {
+  guerriero: ['guerriero'], mago: ['mago'], ladro: ['ladro'],
+  due_forti: ['guerriero', 'chierico'], due_agili: ['ladro', 'ranger'],
+  tre: ['guerriero', 'chierico', 'ladro'], tre_fragili: ['mago', 'bardo', 'warlock'], tre_misti: ['barbaro', 'druido', 'stregone'],
+  quattro: ['paladino', 'monaco', 'mago', 'ranger']
+};
+const LIVELLI = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const ARM = { cotta_maglia: [[8, 'armatura_piastre'], [5, 'corazza_strisce']], corazza_scaglie: [[6, 'mezza_piastra']], armatura_cuoio: [[3, 'cuoio_borchiato']] };
+
+function dadi(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/* Scheda di metà strada: livello dello strato, un punto a livello, armature comprate, fucina, magie imparate, reperti presi ai capi sopra. */
+function scheda(cl, i, strato, gruppo) {
+  const [razza, st, armi, arm, scudo] = KIT[cl], stats = { ...st }, livello = LIVELLI[strato], pri = D5.CLASSI[cl].statPri;
+  for (let k = 1; k < livello; k++) { if (stats[pri] < 18) stats[pri]++; else if (stats.COS < 18) stats.COS++; }
+  if (livello >= 8) stats[pri] = 20; else if (livello >= 4) stats[pri] = Math.min(20, stats[pri] + 2);
+  const armatura = arm && ((ARM[arm] || []).find(([l]) => livello >= l) || [0, arm])[1];
+  const p = R5.creaPg({ id: 'p' + i, nome: cl, razza, classe: cl, livello, stats, competenze: [], armi, armatura, scudo, incantesimi: MG.iniziali(cl) });
+  Object.assign(p, { v5e: true, stato: 'ok', owner: 'd' + i, potenz: {}, zaino: [] });
+  const piu = Math.min(3, Math.floor(strato / 4));
+  if (piu) { for (const a of armi) p.potenz[a] = piu; if (armatura) p.potenz.armatura = piu; }
+  for (let k = 0; k < MG.guadagnate(cl, livello); k++) { const m = MG.imparabili(cl, livello, p.incantesimi).filter((x) => x.danno || x.tipo === 'cura')[0]; if (m) p.incantesimi.push(m.id); }
+  p.slot = MG.slotsMassimi(cl, livello);
+  const rep = Object.keys(RP.REPERTI).filter((id) => RP.REPERTI[id].da).slice(0, strato);
+  p.zaino = rep.filter((_, k) => k % gruppo === i).slice(-3);
+  p.ca = R5.calcolaCA(p);
+  return p;
+}
+/* Le armi trovate fin lì: dal capitolo 2 quella di classe, dal 5° strato quella di razza, più le leggendarie già passate, a chi rendono di più. */
+function arma(gr, strato, modo) {
+  const usate = new Set();
+  gr.forEach((p, i) => {
+    const mie = Object.keys(SP.SPECIALI).filter((id) => {
+      const s = SP.def(id);
+      if (!SP.saUsare(p, id) || usate.has(id)) return false;
+      if (modo !== 'tutte' && modo !== s.rar) return false;
+      if (modo !== 'tutte') return SP.adatto(p, id) && (s.strato == null || s.strato <= strato);
+      return s.rar === 2 ? SP.adatto(p, id) && strato * 2 + 1 > i * 2 : s.rar === 3 ? SP.adatto(p, id) && strato >= 4 + i : s.strato <= strato - (s.posto === 'arma' ? 0 : 3);
+    }).sort((a, b) => SP.adatto(p, b) - SP.adatto(p, a) || SP.def(b).rar - SP.def(a).rar || (SP.def(b).strato || 0) - (SP.def(a).strato || 0));
+    p.speciali = {};
+    for (const id of mie) {
+      const s = SP.def(id);
+      if (p.speciali[s.posto] || (s.rar === 4 && !SP.adatto(p, id))) continue;
+      p.speciali[s.posto] = id;
+      usate.add(id);
+      const piu = p.potenz[p.armi[0]] || 0;
+      if (piu) p.potenz[id] = piu;
+    }
+    p.ca = R5.calcolaCA(p);
+  });
+}
+
+/* Un turno: poteri che costano poco, cura a chi è a terra, magia più forte, poi colpi; altrimenti ci si avvicina. */
+function turno(st, rng) {
+  const s = st.scontro, c = CB.attivo(s), fai = (m) => CB.azione(s, m, { rng }).ok;
+  const vivi = (lato) => Object.values(s.creature).filter((o) => o.lato === lato && o.stato === 'attivo');
+  if (c.condizioni.some((x) => x.id === 'prono')) fai({ tipo: 'rialzati' });
+  for (let k = 0; k < 14 && !s.finito && CB.attivo(s) === c && c.stato === 'attivo'; k++) {
+    const nem = vivi('mostri').sort((a, b) => G.distanza(a, c) - G.distanza(b, c) || a.hp - b.hp);
+    if (!nem.length) break;
+    const v = nem[0], dist = G.distanza(v, c);
+    const pot = PV.elenco(s, c).filter((p) => p.ok).find((p) => ({ ira: dist <= 6, forma: dist <= 6, innata: true, preda: true, ispirazione: true, punizione: dist <= 1, impeto: dist <= 1, raffica: dist <= 1,
+      recupera_fiato: c.hp < c.hpMax / 2, recupero_arcano: true, patto_oscuro: true, mira_ferma: dist <= 1 || c.attacchi.some((a) => a.gittata), mani: c.hp < c.hpMax / 3 }[p.id]));
+    if (pot) { const b = pot.bersaglio === 'alleato' ? c.id : pot.bersaglio === 'nemico' || pot.bersaglio === 'nemico_lontano' ? v.id : null; if (fai({ tipo: 'potere', id: pot.id, bersaglio: b })) continue; }
+    const mag = MG.elenco(s, c).filter((x) => x.ok).map((x) => D5.INCANTESIMI[x.id]);
+    const giu = Object.values(s.creature).find((o) => o.lato === 'pg' && o.stato === 'privo_di_sensi');
+    const cura = giu && mag.find((x) => x.tipo === 'cura' && x.cura && x.livello && !x.tutti);
+    if (cura && fai({ tipo: 'incantesimo', id: cura.id, bersaglio: giu.id })) continue;
+    const danni = mag.filter((x) => x.livello && x.danno && ['attacco', 'automatico', 'ts'].includes(x.tipo)).sort((a, b) => b.livello - a.livello);
+    let lanciata = false;
+    for (const sp of danni) {
+      const m = MG.bersaglioDi(sp), presi = m === 'nemico' ? [v] : MG.creatureInArea(s, c, sp, m === 'nessuno' ? c : v);
+      if (presi.some((o) => o.lato === 'pg') || (m !== 'nemico' && presi.length < 2)) continue;
+      if (fai({ tipo: 'incantesimo', id: sp.id, bersaglio: v.id, x: v.x, y: v.y })) { lanciata = true; break; }
+    }
+    if (lanciata) continue;
+    // colpo o trucchetto, quello che rende di più: come quando si tocca il nemico nel gioco
+    if (s.turno.azione || s.turno.attacchiRimasti > 0) {
+      let meglio = null;
+      for (const b of nem.slice(0, 4)) {
+        const d = G.distanza(b, c), a = c.attacchi.find((x) => x.tipo === 'mischia' && d <= x.portata) || c.attacchi.find((x) => x.tipo === 'distanza' && x.gittata && d <= x.gittata[1]);
+        const media = (q) => q.danno[0] * (q.danno[1] + 1) / 2 + (q.danno[2] || 0), pr = (q) => DEMO.probabilita(c, b, q, Object.values(s.creature), s.mappa).probabilita;
+        const via = (val, m) => { if (!meglio || val > meglio.val + 0.01) meglio = { val, m }; };
+        if (a) via(pr(a) * media(a) * CR.attacchiPerAzione(c), { tipo: 'attacca', attacco: a.id, bersaglio: b.id });
+        if (s.turno.azione) for (const sp of mag.filter((x) => !x.livello && x.danno && d <= Math.max(1, x.gittata))) {
+          const t = MG.trucchettoDi(c, sp);
+          via(t.cd ? t.medio * 0.6 : pr(t.attacco) * t.medio, { tipo: 'incantesimo', id: sp.id, bersaglio: b.id, x: b.x, y: b.y });
+        }
+      }
+      if (meglio && fai(meglio.m)) continue;
+    }
+    const passi = CB.passiDisponibili(s, c);
+    if (dist > 1 && passi > 0 && (s.turno.azione || s.turno.attacchiRimasti > 0)) {
+      const best = [...G.raggiungibili(s.mappa, Object.values(s.creature), c, passi).keys()].map((q) => q.split(',').map(Number)).map(([x, y]) => ({ x, y }))
+        .sort((a, b) => G.distanza(a, v) - G.distanza(b, v))[0];
+      if (best && G.distanza(best, v) < dist && fai({ tipo: 'muovi', a: best })) continue;
+    }
+    break;
+  }
+  if (!s.finito && CB.attivo(s) === c) DEMO.bottone({ scontro: s, selezione: null, modo: null, log: [], eventi: [], messaggio: '' }, 'fine', { rng });
+}
+function partita(gruppo, strato, lista, origine, modo, seed) {
+  const gr = gruppo.map((cl, i) => scheda(cl, i, strato, gruppo.length));
+  if (modo) arma(gr, strato, modo);
+  const S = { strato, membri: gr.map((p) => p.id), pgs: Object.fromEntries(gr.map((p) => [p.id, p])), smarriti: [] };
+  const st = L5.avvia(S, lista, origine, { seed }), rng = dadi(seed * 31 + strato);
+  for (let i = 0; i < 400 && !st.scontro.finito; i++) turno(st, rng);
+  return { vinta: st.scontro.esito === 'vittoria', giri: st.scontro.round };
+}
+function misura(gruppo, strati, modo, N) {
+  let perse = 0, tot = 0, giri = 0, bp = 0, bt = 0;
+  for (const st of strati) for (let k = 0; k < N; k++) for (const capo of [0, 1]) {
+    const id = capo ? (st === 11 ? (k % 2 ? 'nyarlathotep' : 'tsathoggua') : NV.capo(st).id) : NV.comuni(st)[k % NV.comuni(st).length].id;
+    const r = partita(gruppo, st, [[id]], 'evento', modo, 1000 * st + k + 1);
+    tot++; giri += r.giri; if (!r.vinta) perse++;
+    if (capo) { bt++; if (!r.vinta) bp++; }
+  }
+  return { perse: perse / tot, capi: bp / bt, giri: giri / tot };
+}
+module.exports = { GRUPPI, misura, partita, scheda, arma };
+if (require.main === module) {
+  const N = +process.argv[2] || 40, chi = process.argv[3] && process.argv[3] !== 'tutti' ? process.argv[3].split(',') : Object.keys(GRUPPI);
+  const [da, a] = (process.argv[4] || '0-11').split('-').map(Number), strati = Array.from({ length: (a == null ? da : a) - da + 1 }, (_, i) => da + i);
+  const pc = (x) => String(Math.round(x * 100)).padStart(3) + '%';
+  for (const g of chi) {
+    const r = [null, 'tutte'].map((m) => misura(GRUPPI[g], strati, m, N));
+    console.log(`${g.padEnd(12)} senza ${pc(r[0].perse)} (capi ${pc(r[0].capi)}, ${r[0].giri.toFixed(1)} giri)   con ${pc(r[1].perse)} (capi ${pc(r[1].capi)}, ${r[1].giri.toFixed(1)} giri)`);
+  }
+}

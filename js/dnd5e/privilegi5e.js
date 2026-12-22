@@ -218,7 +218,7 @@
   const dadiFurtivo = (lv) => Math.ceil((lv || 1) / 2);
   function furtivoPossibile(att, bers, attacco, netto, creature) {
     if (att.lato !== 'pg' || att.classe !== 'ladro' || att.furtivoUsato || attacco.magia || netto === 'svantaggio') return false;
-    if (attacco.tipo !== 'distanza' && !['pugnale', 'stocco', 'spada_corta'].includes(attacco.id)) return false;
+    if (attacco.tipo !== 'distanza' && !['pugnale', 'stocco', 'spada_corta'].includes(attacco.base || attacco.id)) return false;
     return netto === 'vantaggio' || (creature || []).some((o) => o.id !== att.id && o.lato === att.lato && o.stato === 'attivo' && G.distanza(o, bers) <= 1);
   }
   // danni in più su un colpo a segno: {danni, note, segni} (segni = cosa consumare)

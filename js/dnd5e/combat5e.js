@@ -11,6 +11,7 @@
   const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
+  const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
   const lista = (s) => Object.values(s.creature);
   /* «Resistere» non è stare fermi: i nemici si ritirano solo se almeno uno è stato ferito o abbattuto. */
@@ -40,7 +41,7 @@
     const adunata = RP.adunata(creature); // Corno di Mirak
     for (const c of creature) {
       const des = R5.mod((c.stats && c.stats.DES) || 10);
-      c.iniziativa = R5.tiraD20({ bonus: des + (c.lato === 'pg' ? adunata : 0), rng }).tot;
+      c.iniziativa = R5.tiraD20({ bonus: des + (c.lato === 'pg' ? adunata : 0) + SP.iniziativa(c), rng }).tot;
       c.modDes = des;
       s.creature[c.id] = c;
     }
@@ -92,8 +93,14 @@
       emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'si ritira', testo: `${att.nome} manca (${r.tot}), ma l'Abaco di Kyrmund conta di nuovo.` });
       r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
     }
+    const arma = SP.ritira(att, r, attacco);
+    if (arma) {
+      emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'si ritira', testo: `${att.nome} manca (${r.tot}), ma ha ${arma}: ritira.` });
+      r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
+    }
     PV.dopoAttacco(att, r);
     RP.dopoTiro(att, bers);
+    SP.dopoTiro(att, bers, attacco);
     if (reazioneScudo(s, bers, r, eventi)) r = { ...r, colpito: false, danni: 0, ca: r.ca + 5 };
     // l'Aiuto vale per un solo attacco di un alleato
     const aiuti = CO.trova(bers, 'aiuto').filter((x) => x.fonte !== att.id && x.dati && x.dati.lato === att.lato);
@@ -114,13 +121,15 @@
       emetti(s, eventi, { ...base, testo: `${pre}${att.nome} manca ${bers.nome}: fa ${r.tot}, serviva almeno ${bers.ca} (la sua Classe Armatura).` });
       return r;
     }
-    const d = DN.applicaDanno(bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), r.tipoDanno, { crit: r.crit });
+    const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
     dopoDanno(s, bers, d, eventi, rng);
     trattiAlColpo(s, att, bers, attacco, d, eventi, rng);
     RP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
+    SP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
     RP.abbattuto(s, att, bers, eventi, { emetti });
+    SP.abbattuto(s, att, bers, eventi, { emetti });
     return r;
   }
 
@@ -232,7 +241,7 @@
   // Dopo un danno: morte, caduta, concentrazione, prese
   function dopoDanno(s, bers, d, eventi, rng) {
     if (trattiAlDanno(s, bers, d, eventi)) return;
-    RP.regge(s, bers, d, eventi, { emetti });
+    if (!RP.regge(s, bers, d, eventi, { emetti })) SP.regge(s, bers, d, eventi, { emetti });
     if (d.stato === 'morto') {
       emetti(s, eventi, { tipo: 'morte', id: bers.id, testo: `${bers.nome} ${bers.lato === 'pg' ? 'muore' : 'cade e non si rialza'}.` });
     } else if (d.stato === 'privo_di_sensi' && bers.hp === 0) {
@@ -254,6 +263,7 @@
     emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? `: ne arrivano ${d.inflitti}, per le sue difese o debolezze` : ''}.` });
     dopoDanno(s, bers, d, eventi, rng);
     RP.abbattuto(s, att, bers, eventi, { emetti });
+    SP.abbattuto(s, att, bers, eventi, { emetti });
     return d;
   }
 
@@ -515,6 +525,7 @@
     if (CO.ha(c, 'velocizzato')) s.turno = { ...s.turno, movimento: s.turno.movimento * 2, attaccoVeloce: true };
     emetti(s, eventi, { tipo: 'turno', id: c.id, round: s.round });
     RP.inizioTurno(s, c, eventi, { emetti });
+    SP.inizioTurno(s, c, eventi, { emetti });
     inizioTurnoBoss(s, c, eventi, rng);
     cercaNascosti(s, c, eventi);
   }
