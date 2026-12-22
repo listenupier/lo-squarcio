@@ -42,6 +42,19 @@
     };
   }
 
+  /* Preme davvero il pulsante e toglie sempre le animazioni: restano ferme sull'ultimo fotogramma,
+     quindi testata e schede sarebbero invisibili per tutta la partita. Se intanto la home si è
+     ridisegnata, il pulsante premuto non è più nella pagina: vale quello nuovo. */
+  function concludi(doc, el, discesa) {
+    const b = el.isConnected ? el : doc.querySelector(`.hv [data-u="${el.dataset.u}"]`);
+    if (b) {
+      b.dataset.via = '1';
+      b.click();
+      delete b.dataset.via;
+    }
+    discesa.annulla();
+  }
+
   let inCorso = false;
   function intercetta(e) {
     const el = e.target.closest && e.target.closest(AZIONI);
@@ -53,12 +66,8 @@
     const doc = el.ownerDocument;
     const discesa = scendi(doc);
     discesa.finita.then(() => {
-      el.dataset.via = '1';
-      el.click();
-      delete el.dataset.via;
       inCorso = false;
-      /* se l'azione non ha cambiato schermata (es. nome mancante), la home torna com'era */
-      if (el.isConnected) discesa.annulla();
+      concludi(doc, el, discesa);
       ['header.top', '#tabs'].forEach((sel) => {
         const n = doc.querySelector(sel);
         if (n) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DURATA / 4 });
@@ -67,10 +76,7 @@
     }).catch((err) => {
       inCorso = false;
       console.error('discesa', err);
-      discesa.annulla();
-      el.dataset.via = '1';
-      el.click();
-      delete el.dataset.via;
+      concludi(doc, el, discesa);
     });
   }
 
@@ -91,7 +97,7 @@
     });
   }
 
-  if (typeof module !== 'undefined') module.exports = { fotogrammi, DURATA, AZIONI };
+  if (typeof module !== 'undefined') module.exports = { fotogrammi, DURATA, AZIONI, concludi };
   if (root.document && root.matchMedia) {
     root.document.addEventListener('click', intercetta, true);
     root.addEventListener('pointermove', muovi, { passive: true });

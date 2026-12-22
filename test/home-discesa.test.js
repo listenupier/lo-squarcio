@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { fotogrammi, DURATA, AZIONI } = require('../js/home-discesa.js');
+const { fotogrammi, DURATA, AZIONI, concludi } = require('../js/home-discesa.js');
 
 test('la discesa dura circa due secondi e mezzo', () => {
   assert.strictEqual(DURATA, 2450);
@@ -20,4 +20,21 @@ test('i comandi spariscono nel primo quinto della discesa', () => {
   const main = fotogrammi(false).find(([s]) => s === '.hv-main')[1];
   assert.strictEqual(main[1].opacity, 0);
   assert.ok(main[1].offset <= 0.25);
+});
+
+test('a discesa finita testata e schede tornano visibili anche se la home non c\'è più', () => {
+  let annullate = 0, premuti = 0;
+  const el = { isConnected: true, dataset: { u: 'rapida:corda' }, click() { premuti++; this.isConnected = false; } };
+  concludi({ querySelector: () => null }, el, { annulla: () => annullate++ });
+  assert.equal(premuti, 1);
+  assert.equal(annullate, 1);
+});
+
+test('se la home si ridisegna durante la discesa si preme il pulsante nuovo', () => {
+  let vecchio = 0, nuovo = 0;
+  const el = { isConnected: false, dataset: { u: 'rapida:corda' }, click() { vecchio++; } };
+  const altro = { isConnected: true, dataset: { u: 'rapida:corda' }, click() { nuovo++; } };
+  concludi({ querySelector: (s) => (s === '.hv [data-u="rapida:corda"]' ? altro : null) }, el, { annulla() {} });
+  assert.equal(vecchio, 0);
+  assert.equal(nuovo, 1);
 });
