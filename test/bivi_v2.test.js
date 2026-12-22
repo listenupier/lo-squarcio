@@ -104,3 +104,25 @@ test('Nyarlathotep: ogni numero di giocatori ha la sua taratura',()=>{
  const f=n=>NV.perGiocatori(NV.scheda('nyarlathotep'),n),v=[1,2,3,4,5].map(n=>f(n).hp);
  for(let i=1;i<5;i++)assert.ok(v[i]>v[i-1],'più giocatori, più vita: '+v);assert.equal(NV.scheda('nyarlathotep').hp,200);
 });
+
+test('le scelte piccole pesano: ogni riga di PESI nasce da una scelta vera, prima dello scontro, e lo scontro esiste',()=>{
+ const pos=id=>A.scene.findIndex(s=>s.id===id),segni=new Set(A.scene.flatMap(s=>s.scelte.flatMap(o=>[o.ok,o.ko].filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]))));
+ for(const p of B.PESI){assert.ok(segni.has(p.se.segno),p.se.segno);assert.ok(p.testo&&p.testo.length<=130,p.testo);
+  for(const id of p.scene){assert.ok(pos(id)>=0,id);assert.ok(di(id).scelte.some(o=>[o.ok,o.ko].some(e=>e&&e.scontro)),id+' ha uno scontro');assert.ok(p.se.segno.slice(1,3)<=id.slice(1,3),id)}}
+});
+test('le scelte piccole pesano: più cause si sommano, entro i limiti, con al massimo due frasi',()=>{
+ const ok=g=>q=>g.includes(q.segno);
+ assert.equal(B.pesoPer('c17_notte',ok([])),null);
+ assert.equal(B.pesoPer('c17_notte',ok(['c17_turni'])).vita,.85);
+ assert.ok(B.pesoPer('c24_scontro_mente',()=>true).vita>=.65);
+ const S=tavolo();scegli(S,'c17_accampamento',16,'Fate i turni di guardia');assert.ok(S.c.segni.c17_turni);
+ const T=tavolo();T.c.segni.c17_turni=1;scegli(T,'c17_notte',16,'Chiudete gli occhi e coprite le orecchie');
+ assert.ok(T.combat5e.log.some(x=>/di guardia ha dato/.test(x)));
+});
+test('quasi tutti i segni tornano: le scelte senza seguito sono l\'eccezione',()=>{
+ const CONS=require('../js/content/conseguenze_v2.js');
+ const letti=JSON.stringify([CONS.TESTI.map(t=>t.req),B.REGOLE,B.PESI,A.scene.flatMap(s=>s.scelte.map(o=>o.req)),A.finali]);
+ const tutti=[...new Set(A.scene.filter(s=>/^c(0[6-9]|1|2[0-3])/.test(s.id)).flatMap(s=>s.scelte.flatMap(o=>[o.ok,o.ko].filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]))).filter(Boolean))];
+ const persi=tutti.filter(g=>!letti.includes('"'+g+'"'));
+ assert.ok(persi.length<=12,persi.join(' '));
+});
