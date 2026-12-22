@@ -6,7 +6,18 @@
   const isNode = typeof module !== 'undefined' && module.exports;
 
   const GEMINI_DEFAULT = 'gemini-flash-latest'; // alias di Google: segue l'ultimo Flash (2.5 Flash ritirato, risponde 404)
-  const TIMEOUT_MS = 30000;
+  const TIMEOUT_MS = 15000; // oltre i 15 s il tavolo aspetta troppo: meglio il Regista offline
+  /* Pausa dopo errori che si ripeterebbero uguali: quota finita, chiave rifiutata.
+     In pausa non si chiama Gemini (risposta immediata del Regista) finché non scade o cambia la chiave. */
+  const PAUSA_QUOTA_MS = 60000;
+  const pausa = { fino: 0, chiave: '', motivo: '' };
+  let pensieroOk = true; // se il modello rifiuta thinkingConfig, si riprova senza e non lo si manda più
+  function inPausa(key) {
+    if (!pausa.fino) return false;
+    if (key !== pausa.chiave || Date.now() >= pausa.fino) { pausa.fino = 0; pausa.motivo = ''; return false; }
+    return true;
+  }
+  function mettiInPausa(key, ms, motivo) { pausa.fino = Date.now() + ms; pausa.chiave = key; pausa.motivo = motivo; }
 
   function getFetch(fetchFn) {
     if (typeof fetchFn === 'function') return fetchFn;
@@ -63,38 +74,51 @@
         const doFetch = getFetch(fetchFn);
         const key = typeof apiKey === 'string' ? apiKey.trim() : '';
         if (!doFetch || !key) return null;
+        if (inPausa(key)) { SQ_AIPROV.ultimoErrore = pausa.motivo; return null; }
         const m = modello || GEMINI_DEFAULT;
         const url = (endpoint || 'https://generativelanguage.googleapis.com/v1beta/models') +
           `/${encodeURIComponent(m)}:generateContent`;
-        const body = {
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: typeof temperatura === 'number' ? temperatura : 0.7
-          }
+        const corpo = (pensiero) => {
+          const body = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: typeof temperatura === 'number' ? temperatura : 0.7
+            }
+          };
+          /* ragionamento corto: risposte in pochi secondi invece di 10-20 */
+          if (pensiero) body.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+          if (sistema) body.systemInstruction = { parts: [{ text: sistema }] };
+          return JSON.stringify(body);
         };
-        if (sistema) body.systemInstruction = { parts: [{ text: sistema }] };
         const t = conTimeout(signal, TIMEOUT_MS);
         try {
-          const res = await doFetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify(body),
-            signal: t.signal
-          });
-          if (!res || !res.ok) {
-            let msg = '';
-            try { const j = await res.json(); msg = (j && j.error && j.error.message) || ''; } catch (z) { /* corpo non JSON */ }
-            SQ_AIPROV.ultimoErrore = spiegaErrore(res ? res.status : 0, msg, m);
-            return null;
+          for (let tentativo = 0; tentativo < 2; tentativo++) {
+            const res = await doFetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+              body: corpo(pensieroOk),
+              signal: t.signal
+            });
+            if (!res || !res.ok) {
+              let msg = '';
+              try { const j = await res.json(); msg = (j && j.error && j.error.message) || ''; } catch (z) { /* corpo non JSON */ }
+              const st = res ? res.status : 0;
+              if (st === 400 && pensieroOk && /think/i.test(msg)) { pensieroOk = false; continue; }
+              SQ_AIPROV.ultimoErrore = spiegaErrore(st, msg, m);
+              if (st === 429) mettiInPausa(key, PAUSA_QUOTA_MS, SQ_AIPROV.ultimoErrore + ' Per un minuto risponde il Regista offline.');
+              else if (st === 401 || st === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) mettiInPausa(key, 24 * 3600e3, SQ_AIPROV.ultimoErrore);
+              return null;
+            }
+            SQ_AIPROV.ultimoErrore = null;
+            const data = await res.json();
+            const testo = estraiTestoGemini(data);
+            if (!testo) SQ_AIPROV.ultimoErrore = 'Gemini ha risposto senza testo (filtro o risposta vuota)';
+            return testo;
           }
-          SQ_AIPROV.ultimoErrore = null;
-          const data = await res.json();
-          const testo = estraiTestoGemini(data);
-          if (!testo) SQ_AIPROV.ultimoErrore = 'Gemini ha risposto senza testo (filtro o risposta vuota)';
-          return testo;
+          return null;
         } catch (e) {
-          SQ_AIPROV.ultimoErrore = 'Gemini non raggiungibile: ' + ((e && e.name === 'AbortError') ? 'tempo scaduto' : 'rete o blocco del browser');
+          SQ_AIPROV.ultimoErrore = 'Gemini non raggiungibile: ' + ((e && e.name === 'AbortError') ? 'ci mette troppo, rispondo io' : 'rete o blocco del browser');
           return null;
         } finally {
           t.libera();
@@ -149,7 +173,11 @@
     return Object.keys(PROVIDER);
   }
 
-  const SQ_AIPROV = { PROVIDER, ottieni, elenco, GEMINI_DEFAULT, spiegaErrore, ultimoErrore: null };
+  const SQ_AIPROV = {
+    PROVIDER, ottieni, elenco, GEMINI_DEFAULT, spiegaErrore, ultimoErrore: null,
+    inPausa: (k) => inPausa(String(k || '').trim()),
+    azzeraPausa: () => { pausa.fino = 0; pausa.motivo = ''; pensieroOk = true; }
+  };
   if (isNode) module.exports = SQ_AIPROV;
   root.SQ_AIPROV = SQ_AIPROV;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -126,5 +126,6 @@ test('le conseguenze scartate dal canone non arrivano al motore di gioco', async
   assert.equal(S.c.segni.segno_fantasma, undefined);
   const capo = SQ.capo(S);
   assert.ok(!capo.zaino.includes('drago'));
-  assert.ok(capo.zaino.includes('pugnale'));
+  // l'IA non regala oggetti, nemmeno esistenti: li danno solo la storia e il negozio
+  assert.ok(!capo.zaino.includes('pugnale'));
 });

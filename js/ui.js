@@ -441,8 +441,11 @@ function masterStato(){
  const capo=SQ.capo?SQ.capo(s):null;
  return {
   strato:s.strato,fase:s.c?.fase,eco:capo?.eco||0,lumite:capo?.lumite||0,
-  party:(s.membri||[]).map(id=>s.pgs[id]).filter(Boolean).map(p=>({nome:p.nome,classe:p.classe,hp:p.hp,hpMax:p.hpMax||SQ.hpMax(p),eco:p.eco})),
-  segni:Object.keys(s.c?.segni||{})
+  party:(s.membri||[]).map(id=>s.pgs[id]).filter(Boolean).map(p=>({nome:p.nome,classe:p.classe,razza:p.razza,livello:p.livello,background:p.background,hp:p.hp,hpMax:p.hpMax||SQ.hpMax(p),eco:p.eco})),
+  segni:Object.keys(s.c?.segni||{}),
+  capitolo:(()=>{const cp=C.cap?C.cap(s,s.c?.cap|0):null;return cp?{n:(s.c?.cap|0)+1,titolo:cp.titolo,sinossi:cp.sinossi}:null})(),
+  /* il diario del tavolo, così il Master ricorda cosa è appena successo */
+  recenti:(s.log||[]).slice(0,6).reverse().map(l=>(l.chi?l.chi+': ':'')+String(l.txt||'').slice(0,160))
  };
 }
 function masterScena(){
@@ -495,7 +498,7 @@ function masterNome(res,pngId){
  return 'Master IA';
 }
 /* Applica una risposta del Master: effetti ammessi, chat condivisa, broadcast. */
-function masterApplica(res,pngId){
+function masterApplica(res,pngId,domanda){
  const s=S();if(!s||!res)return;
  const out=C.applicaIA(s,res);
  if(res.esito_tiro&&res.esiti)res.narrazione=[res.narrazione,res.esito_tiro.ok?res.esiti.ok:res.esiti.ko].filter(Boolean).join(' ');
@@ -504,16 +507,15 @@ function masterApplica(res,pngId){
   C.aiChat(s,{chi:masterNome(res,pngId),testo: testo+(out.length?' ['+out.join(', ')+']':'')});
   SQ._.log(s,testo,'mst',masterNome(res,pngId));
  }
- if(res.canale==='azione'&&res.richiesta_tiro&&res.richiesta_tiro.abilita){
-  C.aiMemoPush(s,'Master',`Tiro richiesto: ${res.richiesta_tiro.abilita} (CD ${res.richiesta_tiro.cd})`);
- }
- if(res.canale==='dialogo')C.aiMemoPush(s,'Giocatore',testo||'');
+ /* memoria di scena: cosa ha detto o fatto il tavolo e cosa è successo (prima la risposta finiva sotto «Giocatore») */
+ if(domanda)C.aiMemoPush(s,'Giocatori',domanda);
+ if(testo)C.aiMemoPush(s,res.canale==='dialogo'?masterNome(res,pngId):'Master',testo+(res.esito_tiro?` (${res.richiesta_tiro?.abilita||'prova'} ${res.esito_tiro.ok?'riuscita':'fallita'})`:''));
 }
 /* Richiesta dal tavolo: l'host risponde per conto di tutti e applica. */
 async function rispostaMaster(m){
  const s=S();if(!s)return {type:'errore',e:'Partita non avviata'};
  const res=await masterChiedi(m.canale||'azione',m.testo||'',m.pngId);
- masterApplica(res,m.pngId);
+ masterApplica(res,m.pngId,m.testo||'');
  cambiato();
  return {type:'ai_out',ris:res,pngId:m.pngId};
 }
@@ -1050,7 +1052,7 @@ document.addEventListener('click',e=>{
   case 'asi_ok':{const A=APP.asi&&APP.asi.pid===v?APP.asi.v:null;if(!A)return;APP.asi=null;return manda({type:'asi',pid:v,stats:A})}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();vista3d=m;u.textContent=etichettaVista(m)}return}
   case 'prova_key':{const val=($('#gemini-key')?.value||'').trim();if(!val){toast('Incolla prima la chiave');return}setGeminiKey(val);APP.aiProvaIn=true;APP.aiProva=null;render();
-   const P=window.SQ_AIPROV,g=P&&P.ottieni('gemini');
+   const P=window.SQ_AIPROV,g=P&&P.ottieni('gemini');if(P&&P.azzeraPausa)P.azzeraPausa();
    (g?g.genera({prompt:'Rispondi solo con {"ok":true}',apiKey:val,modello:aiCfg().modello||undefined,temperatura:0}):Promise.resolve(null))
     .then(t=>{APP.aiProva=t?{ok:true,msg:'Funziona: Gemini ha risposto. Master IA attivo.'}:{ok:false,msg:(P&&P.ultimoErrore)||'Gemini non ha risposto'}})
     .catch(()=>{APP.aiProva={ok:false,msg:'Errore inatteso nella prova'}})
@@ -1083,14 +1085,14 @@ document.addEventListener('click',e=>{
     if(!getGeminiKey())toast('Senza chiave Gemini risponde il Regista offline');
     APP.aiLoading=true;render();
     masterChiedi(canale,txt,pngId)
-     .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;masterApplica(res,pngId);if($('#ai-ask'))$('#ai-ask').value='';cambiato();render()})
+     .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;masterApplica(res,pngId,txt);if($('#ai-ask'))$('#ai-ask').value='';cambiato();render()})
      .catch(err=>{APP.aiLoading=false;console.error('Master IA',err);toast('Errore Master IA: '+((err&&err.message)||err));render()});
     return;
    }
    // client: la proposta passa dall'host, che la valida contro il canone
    APP.aiLoading=true;render();
    NET.manda({type:'ai_richiesta',canale,testo:txt,pngId});
-   setTimeout(()=>{APP.aiLoading=false;render()},1200);
+   setTimeout(()=>{APP.aiLoading=false;render()},16000);
    toast('Proposta inviata all’host');
    return;
   }

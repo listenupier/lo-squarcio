@@ -48,13 +48,13 @@ test('validaRisposta accetta anche stringa JSON valida', () => {
   assert.equal(res.dati.effetti.eco, 1);
 });
 
-test('validaRisposta rifiuta JSON rotto, narrazione vuota o scelte_rapide invalide', () => {
+test('validaRisposta rifiuta JSON rotto e narrazione vuota; le scelte rapide sono facoltative', () => {
   assert.equal(AIGM.validaRisposta('{non valido').ok, false);
   assert.equal(AIGM.validaRisposta(null).ok, false);
   assert.equal(AIGM.validaRisposta(makeValidRaw({ narrazione: '   ' })).ok, false);
-  assert.equal(AIGM.validaRisposta(makeValidRaw({ scelte_rapide: [] })).ok, false);
-  assert.equal(AIGM.validaRisposta(makeValidRaw({ scelte_rapide: null })).ok, false);
-  assert.equal(AIGM.validaRisposta(makeValidRaw({ scelte_rapide: ['   '] })).ok, false);
+  assert.equal(AIGM.validaRisposta(makeValidRaw({ scelte_rapide: [] })).ok, true);
+  assert.equal(AIGM.validaRisposta(makeValidRaw({ scelte_rapide: null })).dati.scelte_rapide.length, 0);
+  assert.equal(AIGM.validaRisposta(makeValidRaw({ scelte_rapide: ['   '] })).dati.scelte_rapide.length, 0);
 });
 
 test('validaRisposta rifiuta qualsiasi parola vietata (case-insensitive)', () => {
