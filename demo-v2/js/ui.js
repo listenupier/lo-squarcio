@@ -816,15 +816,18 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
   /* i tiri dei mostri, degli alleati e degli altri giocatori scorrono da soli: si tocca solo per i propri */
   automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
  ev5eVisto=ult;return tiriSet.size}
-/* Chi cade resta sulla mappa finché il dado che l'ha abbattuto non si è fermato: se sparisce prima, il tiro è già raccontato. */
-let pedine5ePrima=[],pedine5eDi=null,cadutiT,cadutiFino=0;
+/* Finché il dado rotola non si racconta l'esito: chi cade resta sulla mappa, la Vita resta quella di prima e le «Ultime azioni» aspettano.
+   Chi cade resta sulla mappa finché il dado che l'ha abbattuto non si è fermato: se sparisce prima, il tiro è già raccontato. */
+let pedine5ePrima=[],pedine5eDi=null,cadutiT,cadutiFino=0,log5ePrima=null;
 function conCaduti5e(pedine,tiri){
  const di=scontro5eAttivo()?.mappa?.id||'',attesa=()=>(window.SQ_DADO3D?.inCoda?.()||0)>0||Date.now()<cadutiFino;
  if(tiri)cadutiFino=Date.now()+300; // il dado entra in coda un attimo dopo il ridisegno
- if(di!==pedine5eDi){pedine5eDi=di;pedine5ePrima=[]}
- const vivi=new Set(pedine.map(p=>p.id)),restano=(tiri||attesa())?pedine5ePrima.filter(p=>p.tipo==='mostro'&&!vivi.has(p.id)).map(p=>({...p,turno:false})):[];
- pedine5ePrima=pedine.concat(restano);
- if(restano.length){clearTimeout(cadutiT);const libera=()=>{if(attesa()){cadutiT=setTimeout(libera,150);return}pedine5ePrima=[];if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,400)}
+ if(di!==pedine5eDi){pedine5eDi=di;pedine5ePrima=[];log5ePrima=null}
+ const vivi=new Set(pedine.map(p=>p.id)),tiene=Boolean(tiri||attesa()),restano=tiene?pedine5ePrima.filter(p=>p.tipo==='mostro'&&!vivi.has(p.id)).map(p=>({...p,turno:false})):[];
+ const hpPrima=tiene?new Map(pedine5ePrima.map(p=>[p.id,p.hp])):null;
+ pedine5ePrima=(tiene?pedine.map(p=>hpPrima.has(p.id)?{...p,hp:hpPrima.get(p.id)}:p):pedine).concat(restano);
+ const log=document.querySelector('.arena-log-mini');if(log){if(tiene&&log5ePrima!=null)log.innerHTML=log5ePrima;else log5ePrima=log.innerHTML}
+ if(tiene){clearTimeout(cadutiT);const libera=()=>{if(attesa()){cadutiT=setTimeout(libera,150);return}pedine5ePrima=[];log5ePrima=null;if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,400)}
  return pedine5ePrima}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');
@@ -924,7 +927,7 @@ function render(){
  montaBoard3D();
  /* finito lo scontro, i dadi ancora in coda non devono rotolare sopra la storia */
  if(!vista5()&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
- window.SQ_FASCIA5E?.aggiorna(APP.tab==='gioco'?vista5():null,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
+ const v5f=APP.tab==='gioco'?vista5():null;window.SQ_FASCIA5E?.aggiorna(v5f&&pedine5ePrima.length?{...v5f,pedine:pedine5ePrima}:v5f,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
  prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
