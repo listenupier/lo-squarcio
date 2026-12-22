@@ -80,30 +80,41 @@ html[data-ui=aaa][data-tema=vo]{
 :root[data-ui=aaa] .tt-vetrina{justify-content:start!important}
 @media (min-width:900px){:root[data-ui=aaa] .tt-vetrina{grid-auto-columns:minmax(150px,1fr)}}
 
-/* ---------- scontro: la mappa è lo schermo, i comandi stanno sui bordi (PC) ---------- */
+/* ---------- scontro (PC): gruppo a sinistra, mappa al centro, comandi in basso; nessun pannello sopra la mappa ---------- */
 @media (min-width:1100px){
- :root[data-ui=aaa] main.wrap:has(.arena5e){max-width:none!important;padding:0!important;margin:0!important}
- :root[data-ui=aaa] .arena5e{--tt-bordo:22px;--tt-dx:300px;--tt-giu:150px}
- :root[data-ui=aaa] .arena-body{display:block!important}
- :root[data-ui=aaa] .arena-mappa{position:fixed!important;inset:60px 0 0 0;z-index:0;margin:0!important;border:0!important;background:#0f0c0a}
- :root[data-ui=aaa] .arena-mappa .board3d-wrap{position:absolute!important;inset:0;height:auto!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}
- :root[data-ui=aaa] .arena-mappa #board3d-s5e{width:100%!important;height:100%!important}
- :root[data-ui=aaa] .arena-leg{position:fixed!important;left:50%;bottom:calc(var(--tt-giu) + 34px);transform:translateX(-50%);z-index:2}
- /* in alto: di chi è il turno, obiettivo e comandi di vista */
- :root[data-ui=aaa] .arena-top{position:fixed!important;top:72px;left:var(--tt-bordo);right:var(--tt-bordo);z-index:3;background:linear-gradient(180deg,rgba(15,12,10,.85),rgba(15,12,10,.55))!important;border:1px solid var(--tt-linea)!important;box-shadow:none!important}
+ :root[data-ui=aaa] main.wrap:has(.arena5e){max-width:none!important;padding:0 18px 14px!important;margin:0!important}
+ :root[data-ui=aaa] .arena5e{--tt-gruppo:250px;display:flex!important;flex-direction:column;height:calc(100vh - 64px);min-height:620px;gap:10px}
+ :root[data-ui=aaa] .arena-top{flex:none;margin:0!important}
+ :root[data-ui=aaa] .arena-body{flex:1 1 auto;min-height:0;display:grid!important;grid-template-columns:var(--tt-gruppo) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:10px 14px!important}
+ :root[data-ui=aaa] .arena-mappa{grid-column:2!important;grid-row:1!important;position:relative!important;min-height:0;margin:0!important;height:auto!important}
+ :root[data-ui=aaa] .arena-mappa .board3d-wrap{height:100%!important;min-height:0!important;max-height:none!important;border-radius:0!important}
  :root[data-ui=aaa] .arena-dock{display:contents!important}
- /* in basso a sinistra: il gruppo */
- :root[data-ui=aaa] #fascia5e-slot{position:fixed!important;left:var(--tt-bordo);bottom:var(--tt-bordo);width:280px;z-index:3;background:rgba(15,12,10,.82);border:1px solid var(--tt-linea);padding:10px;max-height:44vh;overflow:auto}
+ :root[data-ui=aaa] #fascia5e-slot{grid-column:1!important;grid-row:1!important;align-self:start;max-height:100%;overflow:auto;margin:0!important}
  :root[data-ui=aaa] #fascia5e-slot::before{display:none!important}
- /* in basso al centro: le mosse, come una barra di comando */
- :root[data-ui=aaa] .arena-poteri,:root[data-ui=aaa] .arena-hotbar{position:fixed!important;z-index:3;left:calc(var(--tt-bordo) + 300px);right:calc(var(--tt-dx) + var(--tt-bordo) + 20px);display:flex!important;flex-wrap:nowrap!important;gap:8px!important;justify-content:center;margin:0!important;padding:0!important;background:none!important;border:0!important}
- :root[data-ui=aaa] .arena-hotbar{bottom:var(--tt-bordo)}
- :root[data-ui=aaa] .arena-poteri{bottom:calc(var(--tt-bordo) + 62px)}
- :root[data-ui=aaa] .arena-poteri .bt,:root[data-ui=aaa] .arena-hotbar .bt{flex:0 1 160px;min-height:52px;background:rgba(15,12,10,.88)!important;clip-path:none!important;border:1px solid var(--tt-linea)!important}
- :root[data-ui=aaa] .arena-hotbar .arena-end-btn{border-color:var(--trim-hi)!important;background:var(--prim-bg)!important}
- /* a destra: manovre e cronaca */
- :root[data-ui=aaa] .arena-desk-extra{display:block!important;position:fixed!important;right:var(--tt-bordo);top:136px;bottom:var(--tt-bordo);width:var(--tt-dx);z-index:3;overflow:auto;background:rgba(15,12,10,.82)!important;border:1px solid var(--tt-linea)!important;padding:12px 14px!important}
- :root[data-ui=aaa] .arena-desk-extra .arena-log-mini{max-height:none!important}
+ /* fascia dei comandi: mosse principali, poi poteri e manovre, poi la cronaca in due righe */
+ :root[data-ui=aaa] .arena-hotbar,:root[data-ui=aaa] .arena-poteri,:root[data-ui=aaa] .arena-desk-extra{grid-column:1 / -1!important;position:static!important;margin:0!important}
+ :root[data-ui=aaa] .arena-hotbar{grid-row:2!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important;justify-content:stretch;padding:0!important;background:none!important;border:0!important}
+ :root[data-ui=aaa] .arena-hotbar .bt{flex:1 1 0;height:auto!important;max-height:56px;min-height:50px;clip-path:none!important}
+ :root[data-ui=aaa] .arena-hotbar .arena-end-btn{flex:1.3 1 0}
+ :root[data-ui=aaa] .arena-poteri{grid-row:3!important;display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:0!important;background:none!important;border:0!important}
+ :root[data-ui=aaa] .arena-poteri .bt{flex:0 1 220px}
+ :root[data-ui=aaa] .arena-desk-extra{grid-row:4!important;display:grid!important;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start;max-height:none;overflow:visible;padding:0!important;background:none!important;border:0!important}
+ :root[data-ui=aaa] .arena-desk-extra>.arena-sub{display:none!important}
+ :root[data-ui=aaa] .arena-desk-extra>.arena-grid:not(.g3){display:none!important}
+ :root[data-ui=aaa] .arena-desk-extra>.arena-grid.g3{display:flex!important;flex-wrap:wrap;gap:6px!important}
+ :root[data-ui=aaa] .arena-desk-extra>.arena-grid.g3 .bt{flex:0 0 auto!important;width:auto!important;min-height:34px!important;padding:4px 14px!important}
+ :root[data-ui=aaa] .arena-desk-extra .arena-log-mini{max-height:3.2em!important;overflow:hidden;border-left:1px solid var(--tt-linea);padding-left:12px}
 }
 /* testata: logo corto al posto del testo (file in art/logo, sostituibile) */
 :root[data-ui=aaa] header.top b{font-size:0!important;letter-spacing:0!important;display:inline-block;width:96px;height:34px;background:url(../art/logo/logo-il-baratro-corto.svg) left center/contain no-repeat!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
+/* collaudo 1366x768: tutto il menu e i nomi degli eroi nel primo schermo */
+@media (min-width:900px){
+ .tt{padding-top:3vh;min-height:calc(100vh - 64px)}
+ .tt-logo{margin-top:2vh}.tt-logo img{width:min(420px,100%,50vh)}
+ .tt-menu{margin-top:4vh}
+ .tt-tag{margin-top:10px}
+ :root[data-ui=aaa] .tt-vetrina .eroe-img{aspect-ratio:auto!important;height:min(34vh,260px)}
+ :root[data-ui=aaa] .tt-voce>summary,:root[data-ui=aaa] .tt-az{padding:10px 0}
+}
+@media (min-width:900px) and (max-height:800px){.tt-v{font-size:22px}.tt-voce.prim .tt-v{font-size:27px}.tt-piede{padding-top:14px}}
+:root[data-ui=aaa] .arena-mappa .arena-ai~.arena-leg{display:none}
