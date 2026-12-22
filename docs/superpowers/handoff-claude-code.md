@@ -49,3 +49,6 @@ Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessio
 - Questionario: artifact «Il Baratro: il questionario», 652 domande, quasi tutte le risposte da dare. Pietro dice che con i nomi attuali ha poco senso.
 - Manuale «Il Baratro: manuale del giocatore» (Docs): scritto sulle vecchie razze e classi, da riscrivere.
 - Memoria di progetto di Claude su claude.ai (area gdr-squarcio).
+
+## Video dello scontro da mostrare a Pietro
+`NODE_PATH=$(npm root -g) node scripts/registra-scontro.js <cartella costruita con demo-pages.sh> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]` gioca da solo e registra un MP4 (nemici a metà vita, orologio simulato: non dice nulla sulla fluidità vera). A ogni schermata nuova: video e schermate in chat.
