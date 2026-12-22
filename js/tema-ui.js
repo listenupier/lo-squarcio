@@ -7,7 +7,7 @@
     vo: { nome: 'Veglia ossario' },
   };
   const TEMA_PREDEFINITO = 'vo';
-  const CHIAVE = 'sq_ui';
+  const CHIAVE = 'sq_ui2'; /* nuova chiave: la vecchia salvava «classica» anche senza scelta */
 
   const temaValido = (t) => (Object.prototype.hasOwnProperty.call(TEMI, t) ? t : TEMA_PREDEFINITO);
 
@@ -26,9 +26,11 @@
     try { return JSON.parse(storage.getItem(CHIAVE) || 'null'); } catch (e) { return null; }
   }
 
-  function applica(doc, scelta, storage) {
-    const html = doc.documentElement;
+  function salva(storage, scelta) {
     try { storage.setItem(CHIAVE, JSON.stringify(scelta)); } catch (e) { /* memoria privata o piena: vale solo per questa visita */ }
+  }
+  function applica(doc, scelta) {
+    const html = doc.documentElement;
     if (scelta.ui !== 'aaa') { delete html.dataset.ui; delete html.dataset.tema; return; }
     html.dataset.ui = 'aaa';
     html.dataset.tema = scelta.tema;
@@ -37,7 +39,8 @@
   /* cambio dal gioco: un tema di TEMI, oppure null per tornare alla classica */
   function scegli(tema) {
     const scelta = tema ? { ui: 'aaa', tema: temaValido(tema) } : { ui: 'classica', tema: null };
-    applica(root.document, scelta, root.localStorage);
+    salva(root.localStorage, scelta);
+    applica(root.document, scelta);
     return scelta;
   }
   function attuale() {
@@ -48,5 +51,7 @@
   const API = { TEMI, TEMA_PREDEFINITO, leggiTema, scegli, attuale };
   if (typeof module !== 'undefined') { module.exports = API; return; }
   root.SQ_TEMA_UI = API;
-  applica(root.document, leggiTema(root.location.search, leggiSalvato(root.localStorage)), root.localStorage);
+  const scelta = leggiTema(root.location.search, leggiSalvato(root.localStorage));
+  if (new URLSearchParams(root.location.search).has('ui')) salva(root.localStorage, scelta); /* solo scelte esplicite */
+  applica(root.document, scelta);
 })(typeof window !== 'undefined' ? window : globalThis);
