@@ -33,3 +33,11 @@ test('la probabilità mostrata è quella vera del dado',()=>{
  let ok=0;const N=4000;for(let i=0;i<N;i++){const T=structuredClone(S);T.c.voti={p0:o.i};T.c.votoT=1;C.applica(T,{type:'tick'},{dev:'host'});if(T.c.esito.ok)ok++}
  assert.ok(Math.abs(ok/N*100-q)<4,`${ok/N*100} contro ${q}`);
 });
+
+test('il Regista legge il verbo detto per primo e non pezzi di parola',()=>{
+ const ab=t=>{const r=AIGM.fallbackAzione({azioneGiocatore:t,scenaAncora:scena}).richiesta_tiro;return r&&r.abilita};
+ const attese={'Osservo le mani di Caldrith Venn: nasconde qualcosa?':'Intuizione','Lo guardo in faccia, mente?':'Intuizione','Cerco di capire se è sincera':'Intuizione',
+  'Mi nascondo dietro la colonna':'Furtività','Ascolto in silenzio':'Percezione','Guardo le mani del cadavere':'Medicina','Cerco un posto dove nascondermi':'Furtività',
+  'Leggo le rune':'Arcano','Un momento, aspetto':null,'Sforzo gli occhi e osservo la porta':'Indagare','Osservo la stanza attentamente':'Indagare','Parlo col mercante e gli chiedo se mente':'Persuasione'};
+ for(const t in attese)assert.equal(ab(t),attese[t],t);
+});

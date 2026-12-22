@@ -100,6 +100,7 @@
   /* Regista offline: senza chiave Gemini capisce il verbo dell'azione, chiede la prova giusta e dice come va.
      Ogni riga: parole chiave, abilità, caratteristica, difficoltà, tentativo, riuscita, fallimento. */
   const REGISTA = [
+    [/(osserv|guard|scrut|studi|cap|fiss|legg)[^.]*?(nascond(e|a|ono|ano)(?![a-z])|mente(?![a-z])|mentendo|sincer|bugi|nervos|espression|in faccia|(sue|loro|le|gli|il suo|suoi) (mani|occhi|volto|viso) (di|del|della|dello|a) (?!cadaver|mort|corp|statu)[a-z]+)/, 'Intuizione', 'SAG', 12, 'Smettete di ascoltare le parole e guardate il resto.', 'Eccolo: un gesto fermato a metà. Sa qualcosa, e adesso sa che lo sapete.', 'Vi restituisce lo sguardo, tranquillo. O è sincero, o è molto bravo.'],
     [/tracc|impront|orme|segu(o|i|ia)/, 'Sopravvivenza', 'SAG', 12, 'Vi chinate a terra e cercate un segno di passaggio.', 'Il segno c\'è, ed è fresco: qualcuno è passato da poco, e adesso sapete da che parte.', 'Troppi passi, tutti uguali. Alcuni sono i vostri.'],
     [/ascolt|orecchi|origli|rumor/, 'Percezione', 'SAG', 12, 'Trattenete il fiato e ascoltate.', 'Sotto il silenzio c\'è un ritmo. Lo riconoscete prima che lui riconosca voi.', 'Sentite solo il vostro sangue. Poi, per un istante, due battiti che non sono vostri.'],
     [/scassin|serratur|lucchett|rub(o|a|i)|sfil|borsegg/, 'Rapidità di Mano', 'DES', 14, 'Le dita lavorano piano, dove nessuno guarda.', 'Un piccolo scatto. Nessuno ha visto niente.', 'Il metallo stride. Qualcuno, da qualche parte, smette di parlare.'],
@@ -111,7 +112,7 @@
     [/convinc|persuad|tratt(o|a|iamo)|chied|parl|preg(o|hiamo) (lo|la|di)/, 'Persuasione', 'CAR', 12, 'Scegliete le parole con cura.', 'Qualcosa si ammorbidisce. Vi dicono una cosa che non volevano dire.', 'La risposta è un silenzio educato.'],
     [/cur(o|a|iamo)|fasci|medic|ferit|cadaver|corpo|corpi|mort(o|i)/, 'Medicina', 'SAG', 12, 'Controllate la carne, il colore, il freddo.', 'Il corpo racconta com\'è andata. Non è stata la caduta.', 'Non c\'è modo di capirlo. Vi resta solo l\'odore sulle mani.'],
     [/pregh|prego|rito|altare|icona|dio|santo|bened/, 'Religione', 'INT', 13, 'Cercate il nome giusto da pronunciare qui.', 'Il simbolo è più vecchio del dio che dicono rappresenti. Adesso sapete a chi non rivolgervi.', 'Pregate. Qualcosa ascolta, ma non è chi avete chiamato.'],
-    [/magi|run(a|e)|incant|lumite|simbol|legg/, 'Arcano', 'INT', 13, 'Seguite le linee con gli occhi, senza toccarle.', 'Lo schema ha un senso. Serve a tenere dentro qualcosa.', 'Le linee si spostano appena smettete di guardarle. La testa vi pulsa.'],
+    [/magi|run(a|e)|incant|lumite|simbol|(ri)?legg/, 'Arcano', 'INT', 13, 'Seguite le linee con gli occhi, senza toccarle.', 'Lo schema ha un senso. Serve a tenere dentro qualcosa.', 'Le linee si spostano appena smettete di guardarle. La testa vi pulsa.'],
     [/cerc|guard|osserv|esamin|controll|ispezion|frug|perquis/, 'Indagare', 'INT', 12, 'Vi prendete il tempo di guardare davvero.', 'Un dettaglio stona, e adesso che l\'avete visto non potete più ignorarlo. Vi servirà.', 'Tutto sembra al suo posto. È questo che non vi piace.']
   ];
   const REGISTA_LIBERO = [
@@ -121,6 +122,18 @@
     'Ci provate, e per un momento vi sembra di avere tempo. Poi qualcosa, più in basso, si muove.'
   ];
   const normale = (t) => String(t || '').toLowerCase();
+  /* Conta il verbo detto per primo («ascolto in silenzio» è ascoltare), e solo a inizio parola («momento» non è mentire). */
+  const REGISTA_INIZIO = REGISTA.map(r => new RegExp('(?:^|[^a-zàèéìòù])(?:' + r[0].source + ')'));
+  function trovaRegista(testo) {
+    const t = normale(testo);
+    const ultima = REGISTA.length - 1; // guardare e cercare sono generici: valgono solo se non c'è altro
+    let scelta = null, dove = Infinity;
+    REGISTA_INIZIO.forEach((re, i) => {
+      const m = re.exec(t);
+      if (m && (i === ultima ? !scelta : m.index < dove)) { dove = m.index; scelta = REGISTA[i]; }
+    });
+    return scelta;
+  }
 
   function fallbackAzione({ stato, azioneGiocatore, scenaAncora, rng } = {}) {
     const rand = typeof rng === 'function' ? rng : Math.random;
@@ -132,7 +145,7 @@
         if (!scelte.includes(SCELTE_DEFAULT[i])) scelte.push(SCELTE_DEFAULT[i]);
       }
       if (azioneGiocatore) {
-        const m = REGISTA.find(r => r[0].test(normale(azioneGiocatore)));
+        const m = trovaRegista(azioneGiocatore);
         const libera = REGISTA_LIBERO[Math.floor(Math.max(0, Math.min(0.999999, rand())) * REGISTA_LIBERO.length)];
         return {
           sorgente: 'fallback', canale: 'azione',
