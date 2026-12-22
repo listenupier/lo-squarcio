@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
 globalThis.SQ_DATA=require('../js/data.js');
-const D=globalThis.SQ_DATA,SP=require('../js/dnd5e/armi-speciali5e.js'),CB=require('../js/dnd5e/combat5e.js'),CR=require('../js/dnd5e/creatura5e.js'),DN=require('../js/dnd5e/danno5e.js'),NV=require('../js/dnd5e/nemici-v2.js'),R5=require('../js/dnd5e/rules5e.js'),D5=require('../js/dnd5e/data5e.js'),MG=require('../js/dnd5e/magia5e.js'),SA=require('../js/dnd5e/sanita5e.js');
+const VECCHI=Object.keys(globalThis.SQ_DATA.OGGETTI),D=globalThis.SQ_DATA,SP=require('../js/dnd5e/armi-speciali5e.js'),CB=require('../js/dnd5e/combat5e.js'),CR=require('../js/dnd5e/creatura5e.js'),DN=require('../js/dnd5e/danno5e.js'),NV=require('../js/dnd5e/nemici-v2.js'),R5=require('../js/dnd5e/rules5e.js'),D5=require('../js/dnd5e/data5e.js'),MG=require('../js/dnd5e/magia5e.js'),SA=require('../js/dnd5e/sanita5e.js');
 const SQ=require('../js/rules.js'),C=require('../js/campagna.js'),V2=require('../js/content/campagna_v2.js'),AR=require('../js/content/armi_v2.js'),DO=require('../js/content/reperti_v2.js'),L5=require('../js/scontro5e-live.js');
 const STATS={FOR:14,DES:14,COS:14,INT:14,SAG:14,CAR:14};
 const mappa=()=>({cols:12,rows:8,celle:Array.from({length:8},()=>Array(12).fill(0))});
@@ -14,6 +14,7 @@ const giusto=id=>{const s=SP.def(id);return[(s.per.classe||['guerriero'])[0],(s.
 
 test('elenco: 12 di classe, 9 di razza, 12 leggendarie una per strato, 4 armature; una scena ciascuna; niente in vendita',()=>{
  const S=Object.entries(SP.SPECIALI);assert.equal(S.length,37);
+ for(const [id] of S)assert.ok(!VECCHI.includes(id),'nome interno già usato dai vecchi salvataggi: '+id);
  const cl=S.filter(([,s])=>s.rar===2).flatMap(([,s])=>s.per.classe),rz=S.filter(([,s])=>s.rar===3).flatMap(([,s])=>s.per.razza);
  assert.deepEqual(cl.sort(),Object.keys(D5.CLASSI).sort());assert.deepEqual(rz.sort(),Object.keys(D5.RAZZE).sort());
  const leg=S.filter(([,s])=>s.rar===4&&s.posto==='arma');assert.deepEqual(leg.map(([,s])=>s.strato).sort((a,b)=>a-b),[...Array(12).keys()]);
@@ -75,7 +76,7 @@ test('protezioni: Il Primo Gettato, Piastre, Prima Scaglia, Corona di Campane',(
  let s=prova('barbaro','umano','primo_gettato',20);assert.equal(s.creature.a.hp,1);assert.equal(s.creature.a.stato,'attivo');colpo(s,'a');assert.notEqual(s.creature.a.stato,'attivo');
  assert.equal(prova('guerriero','umano','piastre_concilio',60).creature.a.hp,40);
  s=prova('guerriero','dragonide','prima_scaglia',60);assert.ok(perso(s)>0);
- const c=eroe(pg('mago','umano',['corona_campane']),1,1,{san:50});SA.applicaPerdita(c,9,{rng:()=>.5});assert.equal(c.san,44);
+ const c=eroe(pg('mago','umano',['elmo_campane']),1,1,{san:50});SA.applicaPerdita(c,9,{rng:()=>.5});assert.equal(c.san,44);
 });
 test('magie: Difficoltà, danni, cure, carica gratis una volta',()=>{
  const di=(cl,id)=>eroe(pg(cl,'umano',id?[id]:[]));

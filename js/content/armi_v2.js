@@ -4,7 +4,7 @@
 const node=typeof module!=='undefined';
 const PREZZO={2:60,3:110,4:180};
 const a=(arma,rar,titolo,vis,testo,prende)=>({id:'arma_'+arma,arma,titolo,vis,testo,prende,scelte:[],
- lascia:{t:'Non serve a nessuno: vendetela',ok:{testo:'La prende un uomo che non chiede da dove viene. Paga bene, e paga in fretta.',lumite:PREZZO[rar],tutti:1,vai:'continua'}}});
+ lascia:{t:'Vendetela: '+PREZZO[rar]+' lumite a testa',ok:{testo:'La prende un uomo che non chiede da dove viene. Paga bene, e paga in fretta.',lumite:PREZZO[rar],tutti:1,vai:'continua'}}});
 const ARMI=[
  /* di classe */
  a('ultima_consegna',2,'Una consegna in sospeso','lama','Sotto l\'ultimo corpo c\'è una spada spezzata in cinque pezzi. Qualcuno li ha uniti con maglie di catena, invece di buttarla. Sull\'elsa è inciso un indirizzo di Aldrenn che non esiste più.','{eroe} la solleva e la lama si allunga con un rumore di chiavi. Doveva arrivare a qualcuno. Arriverà.'),
@@ -25,7 +25,7 @@ const ARMI=[
  a('ramo_esilio',3,'Legno chiaro','corda','Un arco di legno chiaro, coperto di spine ancora verdi. Di alberi così non ne crescono da nessuna parte, quaggiù. Qualcuno l\'ha portato via da casa quando ha capito che non ci sarebbe tornato.','{eroe} lo impugna tra le spine, dove c\'è posto per una mano sola.'),
  a('chiodo_storto',3,'Un chiodo enorme','lama','Reggeva una porta alta otto metri. Qualcuno di molto piccolo l\'ha tolto, l\'ha affilato e se n\'è andato. La porta, dicono, è caduta sulla persona giusta.','{eroe} lo soppesa. È storto quel tanto che basta per arrivare dove non dovrebbe.'),
  a('cenere_casa',3,'La trave','fuoco','Uno spadone annerito. L\'impugnatura è un pezzo di trave bruciata, e nel legno si vedono ancora i segni a matita con cui qualcuno misurava l\'altezza dei figli.','{eroe} stringe la trave. È calda. Lo sarà sempre.'),
- a('ceppo_spezzato',3,'Ceppi','corda','Quattro paia di ceppi, rotti e fusi insieme attorno a un palo di ferro. Vicino non ci sono prigionieri. Ci sono parecchie guardie.','{eroe} lo fa girare una volta. Le catene non tintinnano: ringhiano.'),
+ a('mazza_di_ceppi',3,'Ceppi','corda','Quattro paia di ceppi, rotti e fusi insieme attorno a un palo di ferro. Vicino non ci sono prigionieri. Ci sono parecchie guardie.','{eroe} lo fa girare una volta. Le catene non tintinnano: ringhiano.'),
  a('ingranaggio_quieto',3,'Non ticchetta','moneta','Una balestra piccola, piena di meccanismi che girano senza fare rumore. Accanto c\'è un foglio di istruzioni di quaranta righe. L\'ultima dice: «Poi basta lasciarla fare».','{eroe} sistema una rotella mezza tacca indietro. La balestra sembra grata.'),
  a('prima_scaglia',3,'Una scaglia sola','ossa','È grande come una porta e curva come una spalla. Una scaglia, una sola. Vi guardate attorno in silenzio e provate a non immaginare il resto.','{eroe} ci infila il braccio. Dall\'altra parte, qualcosa di grande riconosce un parente.'),
  a('due_sponde',3,'Due metà','lama','Lo stocco ha la lama divisa per il lungo: metà acciaio scuro, metà argento pallido. Due fabbri, due città, due firme. Nessuno dei due ha voluto cedere, e per questo tiene.','{eroe} cerca il punto in cui i due metalli si toccano. Non si vede. Si sente.'),
@@ -44,7 +44,7 @@ const ARMI=[
  a('nome_intero',4,'Il Nome Intero','maschera','Un bastone di pietra con una bocca chiusa in cima. Tutti i nomi che avete letto scendendo erano pezzi. Qui sono tutti insieme. La bocca non parla: aspetta che qualcuno sappia già cosa dire.','{eroe} appoggia l\'orecchio alla pietra. Poi si scosta, e per un po\' non vuole raccontarlo.'),
  /* armature leggendarie */
  a('corteccia_corvenne',4,'Corteccia di Corvenne','ossa','Tra le radici c\'è un\'armatura di cuoio che non ha mai visto un conciatore. È corteccia, sottile e scura, cresciuta attorno a qualcuno che si era fermato a riposare. Lui non c\'è più. La forma sì.','{eroe} la indossa. Stringe in due punti, poi impara.'),
- a('corona_campane',4,'Corona di Campane','campana','Un elmo coperto di campanelle. Lo portava chi suonava per i roghi, e serviva a non sentire altro. Dentro, sulla fodera, qualcuno ha cucito una parola sola: «Scusate».','{eroe} se lo mette. Il Baratro continua a parlare, ma adesso è in un\'altra stanza.'),
+ a('elmo_campane',4,'Corona di Campane','campana','Un elmo coperto di campanelle. Lo portava chi suonava per i roghi, e serviva a non sentire altro. Dentro, sulla fodera, qualcuno ha cucito una parola sola: «Scusate».','{eroe} se lo mette. Il Baratro continua a parlare, ma adesso è in un\'altra stanza.'),
  a('manto_cancellati',4,'Manto dei Cancellati','maschera','Un manto ricamato fitto. Sono nomi, migliaia, e nessuno si legge: l\'occhio ci scivola sopra. Lo tesseva chi doveva cancellarli, un filo per ciascuno, per ricordarsi almeno del gesto.','{eroe} se lo getta sulle spalle. Vi ci vuole un attimo per ricordare chi siete in tutto.'),
  a('piastre_concilio',4,'Piastre del Concilio','ossa','Un\'armatura bianca, da cerimonia, con le macchie lavate male. La portava chi leggeva le sentenze del Concilio Ornath. Non ha un graffio davanti. Dietro, uno solo.','{eroe} si allaccia le piastre. Sono pesanti, e il peso non è tutto metallo.')
 ];

@@ -174,7 +174,7 @@ function frame(ora){
  parts=parts.filter(p=>p.t<p.T);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
  if(parts.length||strokes.length||rings.length||beams.length||impatti.length)raf=requestAnimationFrame(frame);else{raf=0;ultimoFrame=0;cx.clearRect(0,0,W,H)}
 }
-const avvia=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+const avvia=()=>{tela();if(!raf)raf=requestAnimationFrame(frame)};
 
 /* ---------- regia: un evento alla volta, dopo che il dado si è chiuso ---------- */
 function gioca(e){
