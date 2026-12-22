@@ -277,6 +277,7 @@ function avviaScontro(S){
 /* Chi avete aiutato combatte con voi (js/content/bivi_v2.js). Si ricalcola a ogni tentativo. */
 function alleatoIn(S,r,va){
  const B=node?require('./content/bivi_v2.js'):root.SQ_BIVI_V2,m=membri(S);if(!B||!m.length||!m.every(p=>p.v5e))return va;
+ const w=B.pesoPer(r.da,q=>C.requisito(S,q));if(w)va={...(va||{}),vita:((va||{}).vita||1)*w.vita,testo:[(va||{}).testo,w.testo].filter(Boolean).join(' ')};
  const a=B.alleatoPer(r.da,q=>C.requisito(S,q),m.reduce((t,p)=>t+(p.livello||1),0)/m.length,r.alleato);
  return a?{...(va||{}),alleato:a}:va;
 }
