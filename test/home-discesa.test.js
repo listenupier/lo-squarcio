@@ -21,3 +21,11 @@ test('i comandi spariscono nel primo quinto della discesa', () => {
   assert.strictEqual(main[1].opacity, 0);
   assert.ok(main[1].offset <= 0.25);
 });
+
+test('i volti della home si ritagliano, non si stirano', () => {
+  const css = require('fs').readFileSync(require('path').join(__dirname, '../css/home-v2.css'), 'utf8');
+  const regola = css.match(/\.hv-volto img[^{]*\{([^}]*)\}/);
+  assert.ok(regola, 'manca la regola dei volti');
+  assert.match(regola[1], /object-fit:cover/);
+  assert.doesNotMatch(css, /object-fit:fill[^}]*hv-volto/);
+});

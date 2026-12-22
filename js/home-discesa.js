@@ -19,7 +19,7 @@
       ['header.top', sparisce],
       ['.hv-fondo', telefono
         ? [{ transform: 'none' }, { transform: 'scale(2.2)' }]
-        : [{ transform: 'none' }, { transform: 'translate(-11%, -12%) scale(1.8)' }]],
+        : [{ transform: 'none' }, { transform: 'translate(-9%, 6%) scale(1.85)' }]],
       ['.hv-ponte', [{ transform: 'none' }, { transform: 'translate(-48%, -120%) scale(2.1)' }]],
       ['.hv-velo', telefono
         ? [{ opacity: 0.4, transform: 'none' }, { opacity: 1, transform: 'scale(3) translateY(-20%)' }]
