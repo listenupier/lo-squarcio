@@ -184,15 +184,18 @@ function daiXp(S,p,n){if(!p||p.stato==='morto')return;
   return}
  const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
-function oggettoCasuale(s,bonus=0){
+/* nello scontro tattico armi e armature vecchie non si impugnano: chi gioca in 5e trova solo cose che gli servono */
+const NON_5E=['corda_benedetta','lanterna_lumite','maschera_tessitore'];
+const utile5e=i=>{const o=OGGETTI[i];return o.tipo==='consumo'?!o.combat&&!NON_5E.includes(i):o.tipo==='reliquia'&&!o.aff&&!NON_5E.includes(i)};
+function oggettoCasuale(s,bonus=0,v5e=false){
  /* grado del bottino: Comune, Raro, Epico, Mitico (Leggendario solo dai capi). Più si scende, più è facile trovare di meglio. */
  const r=SQ.rng()*100+s*4+bonus*15,grado=r<55?0:r<82?1:r<95?2:3;
- for(let g=grado;g>=0;g--){const pool=Object.keys(OGGETTI).filter(i=>{const o=OGGETTI[i];return o.prezzo&&!o.capo&&o.tipo!=='chiave'&&(o.rar||0)===g});if(pool.length)return pick(pool)}
+ for(let g=grado;g>=0;g--){const pool=Object.keys(OGGETTI).filter(i=>{const o=OGGETTI[i];return o.prezzo&&!o.capo&&o.tipo!=='chiave'&&(o.rar||0)===g&&(!v5e||utile5e(i))});if(pool.length)return pick(pool)}
  return null;
 }
 function oggettoCapo(){return pick(Object.keys(OGGETTI).filter(i=>OGGETTI[i].capo))}
 function recupero(S,p){
- const tieni=(p.zaino||[]).filter(i=>OGGETTI[i].tipo==='chiave'||i==='maschera_tessitore');
+ const tieni=(p.zaino||[]).filter(i=>OGGETTI[i].tipo==='chiave'||OGGETTI[i].cimelio||i==='maschera_tessitore');
  const persi=(p.zaino||[]).length-tieni.length;
  p.zaino=tieni;p.stato='recuperato';p.hp=1;
  if(p.v5e){log(S,`${typeof SQ_CAMPAGNA_V2!=='undefined'?'si risveglia al campo, trascinato fuori dal buio':"viene recuperato dall'Ordine della Corda e riportato in città"}. Perde lo zaino (${persi} oggetti).`,'fail',p.nome);return}
@@ -326,7 +329,7 @@ function vittoria(S){
  vivi2.forEach(p=>{daiXp(S,p,p.v5e?xpTesta:xp);lumite(p,quote[p.id]||0)});
  const mvp=vivi2.slice().sort((a,b)=>(mer[b.id]||0)-(mer[a.id]||0))[0];
  if(C.origine==='fondo'&&s>=3&&SQ.rng()<0.35){const lg=oggettoCapo();if(lg&&mvp){mvp.zaino.push(lg);log(S,`Dal capo cade un oggetto Leggendario: ${OGGETTI[lg].n}. Lo prende ${mvp.nome}.`,'crit','')}}
- const trovati=[];for(let i=0;i<ogg;i++){const it=oggettoCasuale(s,C.nemici.some(n=>n.elite)?1:0);const p=pick(cand.filter(x=>x.stato==='ok'))||cand[0];if(p&&it){p.zaino.push(it);trovati.push(`${OGGETTI[it].n} (${p.nome})`)}}
+ const trovati=[];for(let i=0;i<ogg;i++){const it=oggettoCasuale(s,C.nemici.some(n=>n.elite)?1:0,cand.every(is5ePg));const p=pick(cand.filter(x=>x.stato==='ok'))||cand[0];if(p&&it){p.zaino.push(it);trovati.push(`${OGGETTI[it].n} (${p.nome})`)}}
  log(S,`Vittoria! +${xpTesta} XP a testa. Lumite: ${cassa} alla cassa comune, il resto diviso per merito (${vivi2.map(p=>p.nome+' '+(quote[p.id]||0)).join(', ')}).${mvp&&(mer[mvp.id]||0)>0?` Il più valoroso: ${mvp.nome}.`:''}${trovati.length?' Bottino: '+trovati.join(', ')+'.':''}`,'crit','');
  nonMorti(S).filter(p=>p.stato==='terra').forEach(p=>{p.stato='ok';p.hp=1;p.tm=null;p.stabile=false;log(S,'si rialza a fatica dopo la battaglia.','',p.nome)});
  attivi(S).forEach(p=>cura(p,Math.ceil(SQ.hpMax(p)*0.25)));
@@ -522,6 +525,7 @@ SQ.applica=(S,a,ctx)=>{
   if(merc&&!S.stanza.merce.includes(a.item))return 'Il mercante non ce l\'ha';if(!merc&&!SQ.negozio(S).includes(a.item))return 'Serve più fama';
   const pr=SQ.prezzo(a.item,merc,p);if(p.lumite<pr)return 'Lumite insufficiente';p.lumite-=pr;p.zaino.push(a.item);log(S,`compra ${o.n} per ${pr} lumite.`,'',p.nome);return}
  case 'vendi':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Si vende in città';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!o.prezzo)return 'Non vendibile';p.zaino.splice(i,1);const v=Math.floor(o.prezzo/2);p.lumite+=v;log(S,`vende ${o.n} per ${v} lumite.`,'',p.nome);return}
+ case 'indossa':{if(!mio)return 'Non tuo';if(S.combat5e)return 'Non durante uno scontro';const RP=root.SQ_REPERTI5E||(typeof module!=='undefined'?require('./dnd5e/reperti5e.js'):null);if(!RP)return 'Non disponibile';const e=RP.indossa(p,a.item);if(e)return e;log(S,`porta addosso ${OGGETTI[a.item].n}.`,'',p.nome);return}
  case 'equip':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!['arma','armatura'].includes(o?.tipo))return 'Non equipaggiabile';
   const slot=o.tipo;const old=p[slot];p.zaino.splice(i,1);if(old)p.zaino.push(old);p[slot]=a.item;log(S,`impugna ${o.n}.`,'',p.nome);return}
  case 'usa':{if(!mio)return 'Non tuo';if(S.combat){if(SQ.diTurno(S)!==a.pid)return 'Non è il tuo turno';return mossa(S,{m:'usa',item:a.item},p)}

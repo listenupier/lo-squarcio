@@ -1,0 +1,57 @@
+/* Il Baratro v2 — cosa lascia ogni capo. Una scena breve dopo la vittoria: il tavolo decide chi porta il reperto (js/campagna.js, scenaDono)
+   oppure fa altro. «prende»: ciò che succede a chi lo prende. Effetti nello scontro: js/dnd5e/reperti5e.js. */
+(function(root){
+const node=typeof module!=='undefined';
+const d=(dono,strato,titolo,vis,testo,prende,t,fatto,altro)=>({id:'dono_'+dono,dono,titolo,vis,strato,testo,prende,scelte:[],lascia:{t,ok:{testo:fatto,vai:'continua',...altro}}});
+const DONI=[
+ d('r_catena',0,'Quello che teneva Gruvar','corda','Gruvar è a terra, e la catena no. Pende ancora dalla sua mano chiusa, tesa verso l\'alto, come se dall\'altra parte qualcuno non avesse saputo la notizia.',
+  '{eroe} se la avvolge al braccio. Pesa meno di quanto dovrebbe. Tira appena, verso il basso.',
+  'Vendetela al primo ferraio',
+  'Il ferraio la soppesa e paga senza discutere. Poi la appende fuori dalla bottega. Di notte, dicono, si allunga.',{lumite:40,tutti:1}),
+ d('r_sigillo',1,'Il sigillo della dogana','moneta','Nella cera, sotto la mano di Dovren, è rimasto il sigillo con cui faceva passare le casse. E le persone. Il bordo è consumato da una parte sola: era mancino, e lavorava molto.',
+  '{eroe} lo infila in tasca. Da adesso, qualunque cosa voglia passare, prima paga.',
+  'Timbrate i lasciapassare di chi aspetta al molo',
+  'Quaranta fogli, quaranta tonfi. All\'alba la fila non c\'è più. Il sigillo si è spezzato all\'ultimo, che era il primo della lista.',{xp:40,eco:-2,tutti:1}),
+ d('r_cesoie',2,'Le cesoie','lama','Le cesoie di Sarvik si aprono e si chiudono ancora, piano, da sole. Attorno, tutto quello che ha potato ha ricominciato a crescere: storto, ma verde.',
+  '{eroe} le chiude con le due mani. Quando le riapre, sanno già dove tagliare.',
+  'Tagliate gli innesti e lasciatele nella terra',
+  'Ci mettete ore. Alcune cose, liberate, ringraziano. Altre no, ma smettono di fare male.',{xp:60,hp:6,tutti:1}),
+ d('r_corno',3,'Il corno','coro','Il corno di Mirak è caldo. Chi lo soffiava chiamava a raccolta chi si era perso nella nebbia, e poi lo teneva. Dentro si sente ancora qualcuno che risponde «arrivo».',
+  '{eroe} lo prova a labbra chiuse. Vi voltate tutti nello stesso momento. Anche chi dormiva.',
+  'Suonatelo una volta per chi si è perso, poi rompetelo',
+  'Escono dalla nebbia in nove, coperti di brina, e vi chiedono che anno è. Il corno si apre in due come un guscio.',{xp:80,eco:-2,tutti:1}),
+ d('r_battaglio',4,'Il battaglio','campana','La campana di Kordath è muta, adesso. Il battaglio è rotolato fino ai vostri piedi. Ha la forma di un braccio piegato, e dove dovrebbe esserci la mano è consumato da mille colpi.',
+  '{eroe} lo solleva. Un rintocco basso, che nessuno ha suonato, fa tremare i denti a tutti.',
+  'Rimettetelo alla campana e suonate per i bruciati',
+  'Un colpo per ogni palo. Gli Ymrathi escono dalle case e non cantano. È la prima volta che contano anche loro.',{xp:110,eco:-3,tutti:1}),
+ d('r_lampada',5,'La lampada del turno','lanterna','Alla cintura di Aurgon c\'è una lampada da miniera. È accesa. Sul vetro è graffiato un orario di uscita, corretto, e poi corretto ancora, finché non c\'è stato più vetro.',
+  '{eroe} la aggancia al fianco. La fatica, per un poco, sembra di qualcun altro.',
+  'Spegnetela',
+  'Ci vuole un soffio. Nelle gallerie, da ogni parte, sentite posare attrezzi. Qualcuno, lontano, dice: «Allora si può andare».',{xp:140,hp:10,tutti:1}),
+ d('r_maschera',6,'La maschera','maschera','Sotto la maschera di Menulor non c\'è una faccia. C\'è un elenco. Lui i nomi li toglieva di mestiere, e questa era la ricevuta. La maschera, vuota, vi guarda comunque.',
+  '{eroe} la prova. Per un istante nessuno di voi ricorda chi ci sia, lì sotto. Poi sì.',
+  'Leggete l\'elenco ai Noruuni',
+  'Leggete a turno, piano, nel punto dove le gallerie portano più lontano la voce. Dalle nicchie rispondono, uno alla volta: «Presente».',{xp:180,eco:-3,tutti:1}),
+ d('r_elmo',7,'L\'elmo di ottone','acqua','L\'elmo di Emmerac è grande come una campana e pieno d\'acqua fino al visore. Nell\'acqua nuota qualcosa di piccolo, che appena vi vede si nasconde nell\'imbottitura.',
+  '{eroe} lo svuota, chiede scusa a ciò che ne esce, e se lo cala in testa. Il mondo diventa stretto e lontano. Anche i colpi.',
+  'Usatelo per respirare sotto la piattaforma',
+  'In fondo, tra i piloni, c\'è una cassa di voti mai consegnati. I Thessali li leggono in silenzio e vi pagano per ognuno.',{lumite:120,xp:120,tutti:1}),
+ d('r_anello',8,'Cento catene','corda','Le catene di Ithrenn si sono fermate tutte insieme. Finiscono in un anello solo, che ha ancora il suo dito. Cento prigionieri, un anello: era così che si ricordava quanti fossero.',
+  '{eroe} lo infila. Da qualche parte cento serrature scattano, e si chiudono attorno a voi, verso l\'esterno.',
+  'Seguite le catene, una per una, e apritele',
+  'In fondo alla maggior parte non c\'è più nessuno. In fondo a sette, sì. Vi seguono fino alla luce, strofinandosi i polsi.',{xp:260,eco:-3,tutti:1}),
+ d('r_abaco',9,'L\'abaco','ossa','Le palline dell\'abaco di Kyrmund sono falangi. Contava i debiti di Aumeril, e i conti non tornavano mai per una sola unità. La pallina che manca è la sua.',
+  '{eroe} fa scorrere una fila. Il conto si corregge da solo, a vostro favore, e subito dopo vi guarda male.',
+  'Azzerate tutte le file',
+  'Un gesto, dall\'alto in basso. In città si aprono le porte sprangate per debiti da duecento anni. Dentro è tutto apparecchiato.',{xp:320,lumite:100,tutti:1}),
+ d('r_corona',10,'La corona del primo gettato','ossa','Vhaalor fu il primo a essere gettato nel Baratro, e fu l\'unico a non ammettere di essere caduto. La corona è ancora al suo posto. È la testa, sotto, che ha ceduto.',
+  '{eroe} la mette. Stringe. È una promessa, più che un ornamento: finché stringe, si resta in piedi.',
+  'Posatela sul trono e giratelo contro il muro',
+  'I servi vi guardano farlo. Poi uno alza la testa, e uno alza le spalle, e cominciano ad andarsene, ognuno per conto suo.',{xp:400,eco:-4,tutti:1}),
+ d('r_nome',11,'Il nome asciutto','lettera','Nella conca, dove il dio-rospo teneva i nomi al bagno, uno solo è rimasto asciutto. È scritto in una lingua che nessuno di voi sa leggere, e tutti lo capite. È il nome che lui ha paura di sentire.',
+  '{eroe} lo piega in quattro e lo mette sul cuore. Non è un\'arma. Ma taglia.',
+  'Ditelo adesso, a bassa voce, tutti insieme',
+  'Non succede niente. Molto più in là, oltre l\'ultima porta, qualcuno smette per un momento di canticchiare.',{xp:300,eco:-5,tutti:1,segno:'dono_nome_detto'})
+];
+if(node)module.exports=DONI;else root.SQ_DONI_V2=DONI;
+})(typeof globalThis!=='undefined'?globalThis:this);

@@ -106,9 +106,9 @@ test('Nyarlathotep: ogni numero di giocatori ha la sua taratura',()=>{
 });
 
 test('le scelte piccole pesano: ogni riga di PESI nasce da una scelta vera, prima dello scontro, e lo scontro esiste',()=>{
- const pos=id=>A.scene.findIndex(s=>s.id===id),segni=new Set(A.scene.flatMap(s=>s.scelte.flatMap(o=>[o.ok,o.ko].filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]))));
+ const pos=id=>A.scene.findIndex(s=>s.id===id),segni=new Set([...A.scene,...require('../js/content/personali_v2.js'),...require('../js/content/reperti_v2.js')].flatMap(s=>[...(s.scelte||[]),s.lascia||{}].flatMap(o=>[o.ok,o.ko].filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]))));
  for(const p of B.PESI){assert.ok(segni.has(p.se.segno),p.se.segno);assert.ok(p.testo&&p.testo.length<=130,p.testo);
-  for(const id of p.scene){assert.ok(pos(id)>=0,id);assert.ok(di(id).scelte.some(o=>[o.ok,o.ko].some(e=>e&&e.scontro)),id+' ha uno scontro');assert.ok(p.se.segno.slice(1,3)<=id.slice(1,3),id)}}
+  for(const id of p.scene){assert.ok(pos(id)>=0,id);assert.ok(di(id).scelte.some(o=>[o.ok,o.ko].some(e=>e&&e.scontro)),id+' ha uno scontro');assert.ok(!/^c\d/.test(p.se.segno)||p.se.segno.slice(1,3)<=id.slice(1,3),id)}}
 });
 test('le scelte piccole pesano: più cause si sommano, entro i limiti, con al massimo due frasi',()=>{
  const ok=g=>q=>g.includes(q.segno);
@@ -125,4 +125,13 @@ test('quasi tutti i segni tornano: le scelte senza seguito sono l\'eccezione',()
  const tutti=[...new Set(A.scene.filter(s=>/^c(0[6-9]|1|2[0-3])/.test(s.id)).flatMap(s=>s.scelte.flatMap(o=>[o.ok,o.ko].filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]))).filter(Boolean))];
  const persi=tutti.filter(g=>!letti.includes('"'+g+'"'));
  assert.ok(persi.length<=12,persi.join(' '));
+});
+test('nessuna scena piatta: tra le scelte di una scena almeno due portano a cose diverse, subito o dopo',()=>{
+ const CONS=require('../js/content/conseguenze_v2.js');
+ const letti=JSON.stringify([CONS.TESTI.map(t=>t.req),B.REGOLE,B.PESI,A.scene.flatMap(s=>s.scelte.map(o=>o.req)),A.finali]);
+ const k=e=>JSON.stringify([e.vai,e.scontro,e.variante,e.hp||0,e.lumite||0,[e.segno,...(e.segni||[])].filter(g=>letti.includes('"'+g+'"'))]);
+ const piatte=A.scene.filter(s=>/^c\d/.test(s.id)&&new Set(s.scelte.flatMap(o=>[o.ok,o.ko].filter(Boolean).map(k))).size<2).map(s=>s.id);
+ assert.equal(piatte.filter(x=>!['c24_scontro_mente','c24_nome','c24_fine'].includes(x)).join(),'');
+ /* un richiamo sta sempre in una scena successiva a quella della scelta */
+ const cap=x=>+x.slice(1,3);for(const t of CONS.TESTI)if(t.req&&/^c\d/.test(t.req.segno||''))assert.ok(cap(t.req.segno)<=cap(t.scena),t.scena+' '+t.req.segno);
 });

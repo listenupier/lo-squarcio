@@ -232,7 +232,68 @@ const MODIFICHE=[
  {scena:'c17_accampamento',scelta:2,esiti:['ok'],segno:'c17_turni'},
  {scena:'c21_soglia',scelta:1,esiti:['ok'],segno:'c21_via_fuga'},
  {scena:'c23_discesa',scelta:1,esiti:['ok'],lumite:-8,piu:'Quello che resta acceso, però, basta a contare i passi.'},
- {scena:'c23_discesa',scelta:2,esiti:['ok'],segno:'c23_vista'}
+ {scena:'c23_discesa',scelta:2,esiti:['ok'],segno:'c23_vista'},
+ /* le scene piatte: ogni scelta dà qualcosa di diverso, subito o più avanti */
+ {scena:'c02_cella',scelta:1,esiti:['ok'],segno:'c02_penna',piu:'La penna finisce in tasca a uno di voi.'},
+ {scena:'c02_cella',scelta:2,esiti:['ok'],segno:'c02_slegata',piu:'Appena una mano è libera, vi indica la scala: di là.'},
+ {scena:'c02_ultime',scelta:0,esiti:['ok'],eco:-2},
+ {scena:'c02_ultime',scelta:1,esiti:['ok'],segno:'c02_nome_detto'},
+ {scena:'c02_ultime',scelta:2,esiti:['ok'],lumite:20,piu:'Sul primo gradino qualcuno ha lasciato cadere una borsa. Era la sua paga.'},
+ {scena:'c03_notte',scelta:1,esiti:['ok'],hp:5,piu:'Dormite senza dovere niente a nessuno. Si dorme meglio.'},
+ {scena:'c03_notte',scelta:2,esiti:['ok'],segno:'c03_ilwen_sveglia'},
+ {scena:'c04_portico',scelta:0,esiti:['ok'],segno:'c04_prezzo_saputo'},
+ {scena:'c04_portico',scelta:1,esiti:['ok'],segno:'c04_strada_saputa'},
+ {scena:'c04_portico',scelta:2,esiti:['ok'],segno:'c04_ysmera_ignorata'},
+ {scena:'c04_partenza',scelta:0,esiti:['ok'],segno:'c04_porta_bassa'},
+ {scena:'c04_partenza',scelta:2,esiti:['ok'],segno:'c04_tre_nomi',xp:40},
+ {scena:'c05_biblioteca',scelta:0,esiti:['ok'],segno:'c05_te_bevuto',hp:6},
+ {scena:'c05_biblioteca',scelta:2,esiti:['ok'],segno:'c05_porta_aperta'},
+ {scena:'c05_tazza',scelta:0,esiti:['ok'],segno:'c05_cantiniere_saputo'},
+ {scena:'c05_tazza',scelta:1,esiti:['ok'],segno:'c05_conto_letto'},
+ {scena:'c05_alba',scelta:0,esiti:['ok'],segno:'c05_candele'},
+ {scena:'c05_alba',scelta:1,esiti:['ok'],segno:'c05_maelis_confida'},
+ {scena:'c05_dopo',scelta:0,esiti:['ok'],eco:-3},
+ {scena:'c05_dopo',scelta:1,esiti:['ok'],hp:6},
+ {scena:'c05_dopo',scelta:2,esiti:['ok'],xp:50,segno:'c05_due_croci'},
+ {scena:'c07_sanita',scelta:1,esiti:['ok'],hp:8},
+ {scena:'c07_sanita',scelta:2,esiti:['ok'],segno:'c07_compagno_solo'},
+ {scena:'c09_cappella',scelta:0,esiti:['ok'],segno:'c09_nomi_spiegati'},
+ {scena:'c09_cappella',scelta:1,esiti:['ok'],segno:'c09_santi_veri'},
+ {scena:'c09_guarigione',scelta:0,esiti:['ok'],segno:'c09_volto_tenuto'},
+ {scena:'c09_guarigione',scelta:2,esiti:['ok'],eco:-3,segno:'c09_volto_perso'},
+ {scena:'c10_sera',scelta:0,esiti:['ok'],segno:'c10_sacerdote_offeso'},
+ {scena:'c10_sera',scelta:1,esiti:['ok'],xp:60},
+ {scena:'c10_sera',scelta:2,esiti:['ok'],eco:-2,segno:'c10_silenzio_diviso'},
+ {scena:'c11_palafitte',scelta:0,esiti:['ok'],hp:10,piu:'In locanda vi danno zuppa calda, e nessuno vi chiede chi siete.'},
+ {scena:'c11_palafitte',scelta:1,esiti:['ok'],segno:'c11_selvani_ascoltati'},
+ {scena:'c11_palafitte',scelta:2,esiti:['ok'],segno:'c11_acqua_evitata'},
+ {scena:'c11_notte',scelta:0,esiti:['ok'],segno:'c11_turni'},
+ {scena:'c11_notte',scelta:1,esiti:['ok'],segno:'c11_aldous_confida'},
+ {scena:'c11_notte',scelta:2,esiti:['ok'],hp:10},
+ {scena:'c12_tempio',scelta:1,esiti:['ok'],segno:'c12_cautela'},
+ {scena:'c12_tempio',scelta:2,esiti:['ok'],hp:8,piu:'Vi riposate sulla riva. Alla fine scendete lo stesso: di altre strade, da qui, non ne partono.'},
+ {scena:'c13_cella',scelta:0,esiti:['ok'],segno:'c13_ago_visto'},
+ {scena:'c13_cella',scelta:1,esiti:['ok'],segno:'c13_nome_taciuto'},
+ {scena:'c15_uscita',scelta:0,esiti:['ok'],segno:'c15_risposta'},
+ {scena:'c15_uscita',scelta:1,esiti:['ok'],hp:12,piu:'Fino a mezzanotte dormite.'},
+ {scena:'c15_uscita',scelta:2,esiti:['ok'],segno:'c15_silenzio'},
+ {scena:'c16_scena',scelta:0,esiti:['ok'],segno:'c16_gridato'},
+ {scena:'c16_scena',scelta:1,esiti:['ok'],eco:-1},
+ {scena:'c16_scena',scelta:2,esiti:['ok'],xp:120,segno:'c16_scala_finita'},
+ {scena:'c16_fine_atto',scelta:0,esiti:['ok'],segno:'c16_subito_giu'},
+ {scena:'c16_fine_atto',scelta:1,esiti:['ok'],hp:12,piu:'Prima di lasciarvi andare vi riempie le borracce e vi lava le ferite. Non gliel\'avevate chiesto.'},
+ {scena:'c16_fine_atto',scelta:2,esiti:['ok'],segno:'c16_conto_tenuto'},
+ {scena:'c18_arco',scelta:0,esiti:['ok'],segno:'c18_ossa_toccate'},
+ {scena:'c18_arco',scelta:1,esiti:['ok'],segno:'c18_ossa_lette'},
+ {scena:'c18_arco',scelta:2,esiti:['ok'],eco:-1,segno:'c18_ysmera_legge'},
+ {scena:'c20_scelta',scelta:0,esiti:['ok'],segno:'c20_partiti_subito'},
+ {scena:'c20_scelta',scelta:1,esiti:['ok'],lumite:60,piu:'Ai piedi del muro, però, c\'è il piattino delle mance.'},
+ {scena:'c20_scelta',scelta:2,esiti:['ok'],segno:'c20_annotato'},
+ {scena:'c21_dopo',scelta:2,esiti:['ok'],segno2:'c21_aldous_portato'},
+ {scena:'c21_dopo',scelta:3,esiti:['ok'],segno2:'c21_corda_divisa'},
+ {scena:'c23_dopo',scelta:0,esiti:['ok'],xp:150},
+ {scena:'c23_dopo',scelta:1,esiti:['ok'],segno:'c23_da_rispondere'},
+ {scena:'c23_dopo',scelta:2,esiti:['ok'],segno:'c23_armi_in_mano'}
 ];
 /* Chi combatte con voi, e quando: la prima regola vera vince. «se» è una condizione sui segni, come nelle scene. */
 const CHI={
@@ -261,6 +322,34 @@ const REGOLE=[
 /* Una scelta passata che cambia uno scontro: quanta vita resta ai nemici, e perché. Se ne valgono più d'una, si sommano.
    Il testo si legge all'inizio dello scontro: chi gioca deve capire che è merito (o colpa) sua. */
 const PESI=[
+ /* conti chiusi con il proprio passato (js/content/personali_v2.js) e nome detto invece che tenuto (reperti_v2.js) */
+ {scene:['c24_scontro_mente'],se:{segno:'pers_arch_saldo'},vita:.94,testo:'I cancellati di Velmar hanno di nuovo un nome, e lui ha perso il conto.'},
+ {scene:['c24_scontro_mente'],se:{segno:'pers_cacc_saldo'},vita:.94,testo:'Nessun cacciatore lavora più per lui.'},
+ {scene:['c24_scontro_mente'],se:{segno:'pers_chir_saldo'},vita:.94,testo:'Il conto dei Sethis è chiuso: non sa più che cosa offrirvi.'},
+ {scene:['c24_scontro_mente'],se:{segno:'pers_esul_saldo'},vita:.94,testo:'Nessuno gli fa più rapporto, di notte.'},
+ {scene:['c24_scontro_mente'],se:{segno:'pers_sang_saldo'},vita:.94,testo:'I Morrel si sono ripresi quello che gli avevano venduto.'},
+ {scene:['c24_scontro_mente'],se:{segno:'pers_pred_saldo'},vita:.94,testo:'La sua collezione non ha più cartellini.'},
+ {scene:['c24_scontro_mente'],se:{segno:'dono_nome_detto'},vita:.92,testo:'Ha già sentito quel nome una volta, attraverso la porta. Vi aspettava, e non vi voleva.'},
+ /* scelte di tutta la campagna che prima cambiavano solo i numeri */
+ {scene:['c02_ferri'],se:{segno:'c02_slegata'},vita:.85,testo:'La Maestra, con la mano libera, vi ha indicato da che parte tornano.'},
+ {scene:['c04_portico'],se:{segno:'c03_aldric_debito'},vita:.85,testo:'Aldric ha già mandato avanti qualcuno: il debito serve anche a questo.'},
+ {scene:['c04_nome'],se:{segno:'c04_strada_saputa'},vita:.85,testo:'Ysmera vi ha descritto la strada passo per passo. Sapete dove aspettarli.'},
+ {scene:['c05_tazza'],se:{segno:'c03_aldric_debito'},vita:.9,testo:'La scorta di Aldric è rimasta sotto gli alberi. Ne hanno già mandati via due.'},
+ {scene:['c06_tela'],se:{segno:'c05_te_bevuto'},vita:1.1,testo:'Il tè di Maelis era dolce. Vi tiene ancora le palpebre.'},
+ {scene:['c10_scelta'],se:{segno:'c09_santi_veri'},vita:.9,testo:'Li avete chiamati per nome, i santi. Qualche fedele abbassa le mani.'},
+ {scene:['c11_stigma'],se:{segno:'c10_silenzio_diviso'},vita:.88,testo:'Il sacerdote di cenere non ha detto a nessuno da che parte andavate.'},
+ {scene:['c11_stigma'],se:{segno:'c10_sacerdote_offeso'},vita:1.1,testo:'Il sacerdote di cenere ha detto a qualcuno da che parte andavate.'},
+ {scene:['c11_stigma'],se:{segno:'c11_acqua_evitata'},vita:.9,testo:'Non avete toccato l\'acqua: quello che ci vive vi sente tardi.'},
+ {scene:['c11_cura'],se:{segno:'c11_selvani_ascoltati'},vita:.85,testo:'Avete chiesto chi sono prima di chiedere altro. Un Selvano ha chiuso il cancello alle loro spalle.'},
+ {scene:['c12_conchiglia'],se:{segno:'c11_turni'},vita:.88,testo:'Di turno in turno avete visto che cosa girava in tondo nell\'acqua.'},
+ {scene:['c13_testimone'],se:{segno:'c13_ago_visto'},vita:.88,testo:'Li avete guardati lavorare: sapete quale mano usano.'},
+ {scene:['c16_tavolo'],se:{segno:'c15_risposta'},vita:.88,testo:'I Thessali vi hanno preso in parola: due adepti hanno già aperto la strada.'},
+ {scene:['c17_accampamento'],se:{segno:'c16_subito_giu'},vita:.88,testo:'Siete scesi senza fermarvi. Non erano ancora tutti al loro posto.'},
+ {scene:['c18_iscrizione'],se:{segno:'c18_ossa_lette'},vita:.85,testo:'Ossa umane e ossa più grandi: sapete quali reggono l\'arco, e dove ripararvi.'},
+ {scene:['c21_ritmo'],se:{segno:'c20_partiti_subito'},vita:.88,testo:'Siete partiti subito, e siete arrivati prima della voce.'},
+ {scene:['c24_scontro_mente'],se:{segno:'c09_volto_tenuto'},vita:.95,testo:'Un profilo, un taglio di capelli. Quel volto non glielo avete lasciato.'},
+ {scene:['c24_scontro_mente'],se:{segno:'c16_conto_tenuto'},vita:.95,testo:'Avete tenuto il conto di quello che avete perso. Il suo non torna con il vostro.'},
+ {scene:['c24_scontro_mente'],se:{segno:'c23_armi_in_mano'},vita:.95,testo:'Avevate le armi in mano da prima che smettesse di applaudire.'},
  {scene:['c06_tela'],se:{segno:'c06_sogno_breve'},vita:.8,testo:'Vi eravate già svegliati una volta: sapete di sognare, e chi vi viene incontro lo sente.'},
  {scene:['c07_archivio'],se:{segno:'c06_subito'},vita:.8,testo:'Siete scesi prima che vi aspettassero.'},
  {scene:['c07_archivio'],se:{segno:'c06_riposo'},vita:1.15,testo:'Un giorno in più a Corvenne: vi hanno sentiti arrivare.'},
@@ -291,7 +380,7 @@ const PESI=[
 /* il peso di uno scontro: tutte le righe vere insieme, entro limiti che non lo rendano né nullo né un muro; al massimo due frasi */
 function pesoPer(scena,ok){
  const l=PESI.filter(x=>x.scene.includes(scena)&&ok(x.se));if(!l.length)return null;
- const vita=Math.max(.65,Math.min(1.2,l.reduce((t,x)=>t*x.vita,1)));
+ const vita=Math.max(.7,Math.min(1.2,l.reduce((t,x)=>t*x.vita,1)));
  return{vita:Math.round(vita*1000)/1000,testo:l.slice(0,2).map(x=>x.testo).join(' ')};
 }
 /* L'alleato di questo scontro, o null. ok(req) dice se la condizione è vera; livello = media del gruppo. */
@@ -309,6 +398,7 @@ function conBivi(scene,strati){
  const cambia=(e,m)=>{const o={...e};
   if(m.vai)o.vai=m.vai;if(m.senzaScontro){delete o.scontro;delete o.variante}if(m.senzaSegno)delete o.segno;
   if(m.segno)o.segno=m.segno;if(m.variante)o.variante=m.variante;if(m.lumite)o.lumite=m.lumite;
+  for(const k of['hp','eco','xp'])if(m[k])o[k]=m[k];if(m.segno2)o.segni=[...(o.segni||[]),m.segno2];
   if(m.testo)o.testo=m.testo;if(m.piu)o.testo=[o.testo,m.piu].filter(Boolean).join(' ');return o};
  const out=scene.map(sc=>{const l=mod[sc.id];if(!l)return sc;
   return{...sc,scelte:sc.scelte.map((o,i)=>{const m=l.find(x=>x.scelta===i);if(!m)return o;

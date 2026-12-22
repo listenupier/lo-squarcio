@@ -103,7 +103,8 @@
       if (!base) return;
       const scheda = v2 ? NV2().perGiocatori(v2, attivi.length) : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
-      const tp = tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'), attivi.map((p) => p.classe));
+      const tp = { ...tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'), attivi.map((p) => p.classe)) }, pr = presagio(attivi);
+      tp.vita *= pr.vita; tp.danno *= pr.danno;
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -161,6 +162,14 @@
     const k = Math.max(0, media - 0.3) / 0.7 * (strato ? 1 : 0.8);
     return k ? { vita: Math.max(0.5, t.vita - 0.8 * k), danno: Math.max(0.45, t.danno - 0.9 * k) } : t;
   }
+  // Più reperti porta addosso il gruppo, più chi sta sotto se ne accorge: senza, a metà campagna non si perderebbe più.
+  // Conta la media a testa (0-3). Un reperto resta sempre un vantaggio: il contrappeso vale meno di quello che dà.
+  function presagio(pgs) {
+    const RP = req('./dnd5e/reperti5e.js', 'SQ_REPERTI5E'), P = (root.SQ_PRESAGIO || PRESAGIO)[Math.min(4, Math.max(1, pgs.length))];
+    const m = RP && pgs.length ? pgs.reduce((t, p) => t + RP.attivi(p).length, 0) / pgs.length : 0;
+    return { vita: 1 + P.vita * m, danno: 1 + P.danno * m };
+  }
+  const PRESAGIO = { 1: { vita: 0.05, danno: 0.05 }, 2: { vita: 0.07, danno: 0.09 }, 3: { vita: 0.11, danno: 0.14 }, 4: { vita: 0.15, danno: 0.21 } };
   // Quanto una classe soffre senza qualcuno davanti (0 = regge da sola la prima fila). Tarato con le campagne simulate.
   const FRAGILITA = { ranger: 0.3, druido: 0.4, ladro: 0.5, chierico: 0.5, warlock: 0.6, bardo: 0.7, monaco: 0.8, stregone: 0.8, mago: 1 };
   /* Chi gioca da solo con una classe fragile non ha nessuno davanti: nemici più deboli, dal primo scontro all'ultimo.
@@ -330,7 +339,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { tempra, trattiInCampo, TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { tempra, presagio, trattiInCampo, TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;
