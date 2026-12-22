@@ -232,7 +232,6 @@ html[data-ui=aaa][data-tema=vo]{
  :root[data-ui=aaa] .sch-c1{position:sticky;top:72px}
  :root[data-ui=aaa] .sch-c1>.carta>.row{flex-direction:column!important;flex-wrap:wrap!important}
  :root[data-ui=aaa] .sch-c1 .sch-rt{width:100%!important;max-width:none!important}
- :root[data-ui=aaa] .sch-c1 .sch-rt :is(img,svg,canvas){width:100%!important;height:auto!important;aspect-ratio:4/5;object-fit:cover}
  :root[data-ui=aaa] .sch-c3>.sec:first-child{margin-top:0!important}
  :root[data-ui=aaa] .sch-c3 .zaino{grid-template-columns:1fr!important}
  /* testo più grande su schermo largo */
@@ -294,4 +293,77 @@ html[data-ui=aaa][data-tema=vo]{
 }
 @media (max-width:899px){
  :root[data-ui=aaa] .arena-hotbar .bt{padding:4px 7px!important;letter-spacing:0!important;white-space:normal!important;text-overflow:clip!important;line-height:1.05!important;text-align:center}
+}
+
+/* ---------- Correzioni dal collaudo (22 dic) ---------- */
+/* niente immagini di cornice nello stile vecchio (art/ui): solo CSS */
+html[data-ui=aaa]{--ui-sfondo-pannello:none!important;--ui-cornice-pannello:none!important;--ui-cornice-carta:none!important;--ui-cornice-ritratto:none!important;--ui-cornice-pedina:none!important;--ui-divisore:none!important;--ui-bottone-primario:none!important;--ui-bottone-primario-premuto:none!important;--ui-bottone-secondario:none!important;--ui-bottone-disabilitato:none!important;--ui-barra-vita:none!important;--ui-barra-eco:none!important;--ui-tab-barra:none!important;--ui-testata-titolo:none!important;--ui-badge-livello:none!important;--ui-glow-selezione:none!important}
+/* descrizioni degli oggetti: frasi intere, leggibili */
+:root[data-ui=aaa] .carta .meta{color:var(--ink-2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:14px!important}
+:root[data-ui=aaa] .sch-c1 .carta .meta{color:var(--acc)!important;text-transform:uppercase!important;letter-spacing:.08em!important;font-weight:700!important;font-size:12.5px!important}
+/* schede del Master IA su una riga */
+:root[data-ui=aaa] .bt[data-u^="ai-tab:"]{--taglio:7px;padding:6px 14px!important;font:700 11.5px/1 var(--f-ui)!important;letter-spacing:.06em!important;min-height:36px}
+/* ritratto della scheda: si vede il volto intero */
+:root[data-ui=aaa] .sch-rt :is(img,.art-img){object-position:50% 12%!important}
+/* hotbar su telefono stretto */
+@media (max-width:420px){:root[data-ui=aaa] .arena-hotbar .bt{font-size:9.5px!important;padding:4px 5px!important;--taglio:5px}}
+
+/* ============================================================
+   Secondo giro: più pulita, più da gioco serio
+   ============================================================ */
+html[data-ui=aaa][data-tema=vo]{--f-display:"Cormorant Garamond",Georgia,serif}
+/* titoli grandi: serif sottile, maiuscolo, molto spaziato */
+:root[data-ui=aaa] :is(.hero h1,main.wrap>h2:first-child){font-family:var(--f-display)!important;font-weight:500!important;letter-spacing:.2em!important}
+:root[data-ui=aaa] .hero h1{font-size:clamp(40px,9vw,64px)!important;line-height:.95!important}
+:root[data-ui=aaa] .hero p{font-size:clamp(16px,2vw,19px)!important;color:var(--ink-2)!important;letter-spacing:.01em}
+:root[data-ui=aaa] .sch-c1 h2{font-family:var(--f-display)!important;font-weight:500!important;font-size:30px!important;letter-spacing:.14em!important;line-height:1}
+/* ritmo: più aria tra i blocchi, meno rumore dentro */
+:root[data-ui=aaa] .mat{padding:20px 18px!important}
+:root[data-ui=aaa] .mat+.mat,:root[data-ui=aaa] .home-c2>*+*{margin-top:16px}
+:root[data-ui=aaa] .mat .tit{margin-bottom:16px!important}
+:root[data-ui=aaa] :is(.mat,.carta) .sm{color:var(--ink-2)}
+:root[data-ui=aaa] main.wrap{line-height:1.5}
+
+/* ---------- spazi per le immagini: formato fisso, cornice, riserva quando manca ---------- */
+:root[data-ui=aaa] :is(.eroe-img,.sch-rt,.carta .art,.hero){position:relative;isolation:isolate;
+ background:radial-gradient(60% 50% at 50% 40%,rgba(243,199,119,.08),transparent 70%),
+  repeating-linear-gradient(45deg,rgba(207,204,185,.035) 0 1px,transparent 1px 9px),var(--bg-0)}
+:root[data-ui=aaa] :is(.eroe-img,.sch-rt,.carta .art)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+ box-shadow:inset 0 0 0 1px rgba(207,204,185,.22),inset 0 0 0 4px rgba(17,22,25,.55),inset 0 -40px 40px -20px rgba(17,22,25,.7)}
+:root[data-ui=aaa] .eroe-img{aspect-ratio:4/5!important;border-radius:0!important}
+:root[data-ui=aaa] .eroe-img img{object-position:50% 18%}
+:root[data-ui=aaa] .sch-rt{border-radius:0!important;overflow:hidden}
+:root[data-ui=aaa] .carta .art{border-radius:0!important;box-shadow:none!important}
+
+/* ---------- selezione eroe come in un menu di gioco ---------- */
+:root[data-ui=aaa] .eroi-rapidi{gap:12px;grid-auto-columns:minmax(150px,1fr);padding:4px 2px 12px}
+:root[data-ui=aaa] .eroe-r{border-radius:0!important;border:1px solid var(--trim-lo)!important;background:linear-gradient(180deg,#1e2428,#151a1d)!important;padding:8px 8px 14px!important;gap:4px!important;box-shadow:0 2px 0 #0b0f11!important}
+:root[data-ui=aaa] .eroe-r b{font:500 21px/1.1 var(--f-display)!important;letter-spacing:.12em;text-transform:uppercase;margin-top:8px!important;color:var(--ink-1)}
+:root[data-ui=aaa] .eroe-r .xs:not(.mut){font:700 11.5px/1.2 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+:root[data-ui=aaa] .eroe-r .xs.mut{color:var(--ink-3)!important;font-size:13px}
+@media (hover:hover){:root[data-ui=aaa] .eroe-r:hover{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc),0 14px 30px -12px rgba(243,199,119,.35)!important}}
+:root[data-ui=aaa] .eroe-r:focus-visible{outline:2px solid var(--acc)!important}
+
+/* ---------- profondità: inclinazione e riflesso (js/ui-fx.js) ---------- */
+:root[data-ui=aaa] :is(.eroe-r,.zaino>.carta,.pick>.carta,.home-c1 .hero,.sch-c1>.carta,.nem,.creat,.carta:has(>.art)){
+ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;
+ transition:transform .5s var(--ease-out),box-shadow .3s,border-color .3s}
+:root[data-ui=aaa] .fx-su{transition:transform .08s linear,box-shadow .3s,border-color .3s!important}
+:root[data-ui=aaa] .fx-su::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+ background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(243,233,205,.16),transparent 55%);mix-blend-mode:screen}
+:root[data-ui=aaa] :is(.eroe-r,.zaino>.carta,.pick>.carta,.nem,.creat){position:relative}
+:root[data-ui=aaa] .home-c1 .hero.fx-su>.hero-art{transform:scale(1.04) translate(calc((var(--gx,50%) - 50%) * -.04),calc((var(--gy,50%) - 50%) * -.04))}
+:root[data-ui=aaa] .hero>.hero-art{transition:transform .6s var(--ease-out)}
+:root[data-ui=aaa] .fx-braci{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+:root[data-ui=aaa] .hero .tx{z-index:3}
+@media (prefers-reduced-motion:reduce){
+ :root[data-ui=aaa] :is(.eroe-r,.zaino>.carta,.pick>.carta,.home-c1 .hero,.sch-c1>.carta,.nem,.creat,.carta:has(>.art)){transform:none!important}
+ :root[data-ui=aaa] .fx-braci{display:none}
+}
+:root[data-ui=aaa] :is(.sch-c1>.carta,.carta:has(>.art)){position:relative}
+@media (min-width:1100px){
+ :root[data-ui=aaa] .sch-c1 .sch-rt{aspect-ratio:3/4;height:auto!important}
+ :root[data-ui=aaa] .sch-c1 .sch-rt :is(.pg-wrap,.pg-slot){display:block!important;position:relative;width:100%!important;height:100%!important}
+ :root[data-ui=aaa] .sch-c1 .sch-rt .art-img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;z-index:1}
+ :root[data-ui=aaa] .sch-c1 .sch-rt svg{width:100%!important;height:100%!important}
 }
