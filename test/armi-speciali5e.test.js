@@ -1,0 +1,119 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
+globalThis.SQ_DATA=require('../js/data.js');
+const D=globalThis.SQ_DATA,SP=require('../js/dnd5e/armi-speciali5e.js'),CB=require('../js/dnd5e/combat5e.js'),CR=require('../js/dnd5e/creatura5e.js'),DN=require('../js/dnd5e/danno5e.js'),NV=require('../js/dnd5e/nemici-v2.js'),R5=require('../js/dnd5e/rules5e.js'),D5=require('../js/dnd5e/data5e.js'),MG=require('../js/dnd5e/magia5e.js'),SA=require('../js/dnd5e/sanita5e.js');
+const SQ=require('../js/rules.js'),C=require('../js/campagna.js'),V2=require('../js/content/campagna_v2.js'),AR=require('../js/content/armi_v2.js'),DO=require('../js/content/reperti_v2.js'),L5=require('../js/scontro5e-live.js');
+const STATS={FOR:14,DES:14,COS:14,INT:14,SAG:14,CAR:14};
+const mappa=()=>({cols:12,rows:8,celle:Array.from({length:8},()=>Array(12).fill(0))});
+const pg=(classe,razza,ids=[],extra={})=>{const p=R5.creaPg({id:'a',nome:'Ada',razza,classe,livello:1,stats:{...STATS},competenze:[],armi:['pugnale'],incantesimi:MG.iniziali(classe),...extra});p.zaino=[...ids];for(const id of ids)assert.equal(SP.impugna(p,id),null,id);return p};
+const eroe=(p,x=2,y=2,extra={})=>Object.assign(CR.daPg(p,{x,y}),{hp:60,hpMax:60},extra);
+const nemico=(x,y,uid='m1',extra={},id='sodd')=>Object.assign(CR.daMostro(NV.scheda(id),{x,y},uid),{tratto:null,hp:300,hpMax:300,ca:1},extra);
+const scontro=(...c)=>{let i=0;return CB.creaScontro({mappa:mappa(),creature:c,rng:()=>i++===0?.99:.01})};
+const colpo=(s,b='m1',rng=()=>.6)=>{const c=CB.attivo(s);s.turno.azione=true;s.turno.attacchiRimasti=0;const r=CB.azione(s,{tipo:'attacca',attacco:c.attacchi[0].id,bersaglio:b},{rng});assert.ok(r.ok,r.motivo);return r};
+const perso=(s,id='m1')=>s.creature[id].hpMax-s.creature[id].hp;
+const giusto=id=>{const s=SP.def(id);return[(s.per.classe||['guerriero'])[0],(s.per.razza||['umano'])[0]]};
+
+test('elenco: 12 di classe, 9 di razza, 12 leggendarie una per strato, 4 armature; una scena ciascuna; niente in vendita',()=>{
+ const S=Object.entries(SP.SPECIALI);assert.equal(S.length,37);
+ const cl=S.filter(([,s])=>s.rar===2).flatMap(([,s])=>s.per.classe),rz=S.filter(([,s])=>s.rar===3).flatMap(([,s])=>s.per.razza);
+ assert.deepEqual(cl.sort(),Object.keys(D5.CLASSI).sort());assert.deepEqual(rz.sort(),Object.keys(D5.RAZZE).sort());
+ const leg=S.filter(([,s])=>s.rar===4&&s.posto==='arma');assert.deepEqual(leg.map(([,s])=>s.strato).sort((a,b)=>a-b),[...Array(12).keys()]);
+ assert.equal(S.filter(([,s])=>s.rar===4&&s.posto!=='arma').length,4);
+ for(const k of Object.keys(D5.CLASSI))assert.ok(leg.some(([,s])=>s.per.classe.includes(k)),'nessuna leggendaria per '+k);
+ assert.deepEqual(AR.map(a=>a.arma).sort(),S.map(([id])=>id).sort());
+ for(const [id,s] of S){assert.ok(s.t.length<=160&&s.ta.length<=170,id);assert.ok(D.OGGETTI[id].cimelio&&!D.OGGETTI[id].prezzo,id)}
+ for(const a of AR){assert.ok(a.testo.split(/\s+/).length<=60,a.id);assert.ok(a.prende.includes('{eroe}'));assert.ok(!/Orlo|Taglio|oscur|antic|sinistr/.test(a.testo+a.prende),a.id)}
+});
+test('impugna e riponi: una per posto, l\'arma normale resta, la CA segue; chi non sa usarla no',()=>{
+ const p=pg('guerriero','nano',['ultima_consegna'],{armatura:'cotta_maglia'}),ca=p.ca;p.zaino.push('peso_debito','piastre_concilio','registro_bruciato');
+ assert.deepEqual(p.armi,['pugnale']);assert.equal(CR.daPg(p,{x:0,y:0}).attacchi[0].id,'ultima_consegna');
+ assert.equal(SP.impugna(p,'peso_debito'),null);assert.ok(p.zaino.includes('ultima_consegna'));
+ assert.equal(SP.impugna(p,'piastre_concilio'),null);assert.equal(p.ca,19);assert.equal(SP.riponi(p,'piastre_concilio'),null);assert.equal(p.ca,ca);
+ const m=pg('mago','umano');m.zaino=['piastre_concilio','cento_anelli'];assert.match(SP.impugna(m,'piastre_concilio'),/classe/);assert.match(SP.impugna(m,'cento_anelli'),/classe/);
+ assert.ok(SP.saUsare({classe:'mago',razza:'nano'},'peso_debito'),'la razza giusta la sa sempre usare');
+});
+test('la persona giusta colpisce con la caratteristica migliore',()=>{
+ const st={...STATS,FOR:8,INT:18},a=pg('mago','nano',['peso_debito'],{stats:st}).stats.INT;assert.equal(a,18);
+ assert.equal(CR.daPg(pg('mago','nano',['peso_debito'],{stats:st}),{x:0,y:0}).attacchi[0].danno[2],4);
+});
+test('ogni arma, in mano a chi è adatto, colpisce senza errori; lo stato dello scontro si salva e si riprende',()=>{
+ for(const id of Object.keys(SP.SPECIALI)){
+  const [cl,rz]=giusto(id),amico=Object.assign(eroe(pg('ranger','umano'),2,3),{id:'b',nome:'Bo'});
+  let s=scontro(eroe(pg(cl,rz,[id])),nemico(3,2),nemico(3,3,'m2'),amico);
+  colpo(s);s=JSON.parse(JSON.stringify(s));colpo(s,'m1',()=>.97);for(let i=0;i<8;i++)CB.azione(s,{tipo:'fine'},{rng:()=>.7});
+  assert.ok(perso(s)>0,id);
+ }
+});
+test('danni in più solo quando dice il testo',()=>{
+ const con=(cl,rz,id,ex={},b={},f)=>{const s=scontro(eroe(pg(cl,rz,[id]),2,2,ex),nemico(3,2,'m1',b));if(f)f(s);colpo(s);return[s,perso(s)]};
+ let [s,p1]=con('guerriero','umano','ultima_consegna');colpo(s);assert.ok(perso(s)-p1<p1,'il secondo colpo del turno non ha il dado');
+ assert.ok(con('barbaro','orco','argano',{hp:20})[1]>con('barbaro','orco','argano')[1]);
+ assert.ok(con('ladro','umano','debito_breve')[1]>con('ladro','umano','debito_breve',{},{hpMax:301})[1]-1);
+ assert.ok(con('barbaro','umano','potatrice',{},{hp:100})[1]-200>con('barbaro','umano','potatrice')[1]);
+ assert.ok(con('chierico','umano','stadera',{},{hp:300})[1]>con('chierico','umano','stadera',{hp:400,hpMax:400})[1]);
+ const base=con('guerriero','umano','ultima_consegna')[0].creature.a;assert.equal(base.attacchi[0].portata,2);
+});
+test('getta a terra, avvelena, spaventa, scopre il fianco, rimbalza, brucia',()=>{
+ const c=(cl,rz,id,rng)=>{const s=scontro(eroe(pg(cl,rz,[id])),nemico(3,2),nemico(3,3,'m2'));colpo(s,'m1',rng);return s},ha=(s,k)=>s.creature.m1.condizioni.some(x=>x.id===k);
+ assert.ok(ha(c('barbaro','umano','argano'),'prono'));assert.ok(ha(c('barbaro','umano','lisca'),'avvelenato'));assert.ok(ha(c('bardo','umano','corda_muta',()=>.99),'spaventato'));assert.ok(ha(c('bardo','umano','corda_muta'),'aiuto'));
+ assert.ok(ha(c('paladino','umano','campana_sommersa'),'spaventato'));assert.ok(perso(c('mago','gnomo','ingranaggio_quieto'),'m2')>0);assert.equal(perso(c('mago','umano','nome_intero'),'m2'),0);
+ assert.equal(CR.daPg(pg('guerriero','tiefling',['cenere_casa']),{x:0,y:0}).attacchi[0].tipoDanno,'fuoco');
+});
+test('un attacco sbagliato si ritira: una volta a scontro (umano) o a turno (La Postilla)',()=>{
+ const s=scontro(eroe(pg('guerriero','umano',['lama_senza_nome'])),nemico(3,2,'m1',{ca:15}));let n=0;const r=colpo(s,'m1',()=>n++===0?.05:.9);
+ assert.ok(r.eventi.some(e=>e.parola==='si ritira'));assert.ok(!colpo(s,'m1',()=>.05).eventi.some(e=>e.parola==='si ritira'));
+});
+test('vantaggio al primo attacco, tiro pulito, scudo dei compagni',()=>{
+ const v=(p,b,cre)=>DN.fontiVantaggio(p,b,p.attacchi[0],{creature:cre});
+ const a=eroe(pg('ranger','elfo',['ramo_esilio'])),m=nemico(6,2);assert.ok(v(a,m,[a,m]).vantaggio);SP.dopoTiro(a,m,a.attacchi[0]);assert.ok(!v(a,m,[a,m]).vantaggio);
+ const b=eroe(pg('ranger','umano',['lunga_attesa'])),q=nemico(3,2,'m2');assert.ok(!v(b,m,[b,m,q]).svantaggio);
+ const pal=eroe(pg('paladino','umano',['giuramento_brond'])),al=Object.assign(eroe(pg('mago','umano'),2,3),{id:'b'});assert.equal(SP.caInPiu(al,[pal,al]),1);assert.equal(SP.caInPiu(pal,[pal,al]),0);
+ const t=eroe(pg('mago','umano',['manto_cancellati']));assert.ok(DN.fontiVantaggio(q,t,q.attacchi[0],{creature:[t,q]}).svantaggio);
+});
+test('protezioni: Il Primo Gettato, Piastre, Prima Scaglia, Corona di Campane',()=>{
+ const forte={attacchi:[{id:'x',nome:'x',tipo:'mischia',bonus:50,danno:[0,1,40],tipoDanno:'tagliente',portata:1,gittata:null}]};
+ const prova=(cl,rz,id,hp)=>{const s=scontro(nemico(3,2,'m1',forte),eroe(pg(cl,rz,[id]),2,2,{hp}));colpo(s,'a');return s};
+ let s=prova('barbaro','umano','primo_gettato',20);assert.equal(s.creature.a.hp,1);assert.equal(s.creature.a.stato,'attivo');colpo(s,'a');assert.notEqual(s.creature.a.stato,'attivo');
+ assert.equal(prova('guerriero','umano','piastre_concilio',60).creature.a.hp,40);
+ s=prova('guerriero','dragonide','prima_scaglia',60);assert.ok(perso(s)>0);
+ const c=eroe(pg('mago','umano',['corona_campane']),1,1,{san:50});SA.applicaPerdita(c,9,{rng:()=>.5});assert.equal(c.san,44);
+});
+test('magie: Difficoltà, danni, cure, carica gratis una volta',()=>{
+ const di=(cl,id)=>eroe(pg(cl,'umano',id?[id]:[]));
+ assert.equal(MG.cdIncantesimi(di('mago','registro_bruciato')),MG.cdIncantesimi(di('mago'))+1);assert.equal(MG.bonusAttacco(di('warlock','mano_tesa')),MG.bonusAttacco(di('warlock'))+1);
+ const s=scontro(Object.assign(di('mago','registro_bruciato'),{incantesimi:['dardo_incantato'],slot:{1:2}}),nemico(5,2)),lancia=()=>{s.turno.azione=true;const r=CB.azione(s,{tipo:'incantesimo',id:'dardo_incantato',bersaglio:'m1'},{rng:()=>.5});assert.ok(r.ok,r.motivo)};
+ lancia();assert.equal(s.creature.a.slot[1],2);const p1=perso(s);lancia();assert.equal(s.creature.a.slot[1],1);assert.ok(p1>0);
+ const z=scontro(Object.assign(di('mago'),{incantesimi:['dardo_incantato'],slot:{1:2}}),nemico(5,2));CB.azione(z,{tipo:'incantesimo',id:'dardo_incantato',bersaglio:'m1'},{rng:()=>.5});assert.ok(p1>perso(z));
+});
+test('attacco furtivo anche con pugnale e stocco speciali',()=>{
+ const s=scontro(eroe(pg('ladro','umano',['ammutolita'])),nemico(3,2));assert.match(colpo(s).eventi.map(e=>e.testo||'').join(' '),/furtivo/i);
+});
+test('le armi speciali rendono i nemici più tenaci, ma sotto la media dei reperti; il personaggio le conserva quando cambia telefono',()=>{
+ const p=pg('guerriero','umano',['ultima_consegna']);assert.ok(L5.presagio([p]).vita>1);assert.ok(L5.presagio([p,p,p]).vita<1.2);
+ C.carica(ctx());const S=C.nuova('T');Object.assign(p,{v5e:true,owner:'d0',genere:'m',gilda:'cavatore',zaino:['ultima_consegna','lisca']});
+ C.applica(S,{type:'unisci',pg:{...p,speciali:{...p.speciali,elmo:'lisca',boh:'x'}}},{dev:'d0'});assert.deepEqual(S.pgs.a.speciali,{arma:'ultima_consegna'});assert.deepEqual(S.pgs.a.zaino,['lisca']);
+ assert.ok(!C.applica(S,{type:'impugna',pid:'a',item:'lisca'},{dev:'d0'}));assert.equal(S.pgs.a.speciali.arma,'lisca');assert.equal(C.applica(S,{type:'riponi',pid:'a',item:'lisca'},{dev:'altro'}),'Non tuo');
+ S.sede={fucina:1};S.pgs.a.lumite=500;S.fase='citta';assert.ok(!C.applica(S,{type:'potenzia',pid:'a',slot:'speciale:lisca'},{dev:'d0'}));assert.equal(S.pgs.a.potenz.lisca,1);
+ assert.ok(!C.canone().oggetti.lisca,'l\'IA non le tocca');
+});
+let K;function ctx(){if(K)return K;K={};vm.createContext(K);for(const f of['vault_v2_storia','png','varie'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/content/'+f+'.js'),'utf8'),K);
+ const A=V2.adatta(K.SQ_VAULT_V2,NV);return Object.assign(K,{SQ_STORIA1:{capitoli:A.capitoli,scene:A.scene},SQ_STORIA2:{capitoli:[],scene:[],finali:A.finali},SQ_STORIA3:{capitoli:[],scene:[]},SQ_DONI:DO,SQ_ARMI:AR})}
+test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
+ for(const gruppo of [[['mago','gnomo']],[['guerriero','nano'],['ladro','halfling'],['chierico','elfo']],[['barbaro','orco'],['druido','elfo'],['stregone','tiefling'],['paladino','umano'],['bardo','mezzelfo']]]){
+  C.carica(ctx());let seed=11;SQ.rng=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+  const S=C.nuova('Sim');gruppo.forEach(([cl,rz],i)=>{const p=R5.creaPg({id:'p'+i,nome:'P'+i,razza:rz,classe:cl,stats:{...STATS},competenze:[],armi:['pugnale']});Object.assign(p,{v5e:true,owner:'d'+i,genere:'m',gilda:'cavatore',lumite:20,zaino:[]});C.applica(S,{type:'unisci',pg:p},{dev:'d'+i})});
+  const trovate=[];let passi=0;
+  while(S.c.fase!=='epilogo'&&passi++<6000){
+   if(S.combat5e){const st=S.combat5e;for(const c of Object.values(st.scontro.creature))if(c.lato!=='pg'){c.hp=0;c.stato='morto'}st.scontro.finito=true;st.scontro.esito='vittoria';SQ._.fine5e(S);C.applica(S,{type:'tick'},{dev:'host'});continue}
+   const m=SQ.attivi(S),v=C.votazione(S);assert.ok(v&&m.length);
+   if(v.tipo==='pronti'){m.forEach(p=>{if(!S.c.pronti[p.id])C.applica(S,{type:'pronto',pid:p.id},{dev:p.owner})});continue}
+   if(v.tipo==='avanti'){C.applica(S,{type:'avanti',pid:m[0].id},{dev:m[0].owner});continue}
+   if(v.tipo==='scena'){const sc=C.scena(S),o=C.scelte(S,sc);let x=o[passi%o.length];if(sc.arma){trovate.push(sc.arma);x=o[0];assert.ok(SP.saUsare(S.pgs[x.ok.a],sc.arma)||!m.some(p=>SP.saUsare(p,sc.arma)),sc.arma);assert.ok(sc.testo.includes(SP.def(sc.arma).n))}
+    m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:x.i},{dev:p.owner}));continue}
+   const r=v.tipo==='strada'?SQ.raggiungibili(S)[0]:1;m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:r},{dev:p.owner}));
+  }
+  assert.equal(S.c.fase,'epilogo');assert.equal(new Set(trovate).size,trovate.length);
+  const leg=trovate.filter(id=>SP.def(id).rar===4&&SP.def(id).posto==='arma').length;assert.ok(leg>=10,'leggendarie '+leg);
+  const di=r=>trovate.filter(id=>SP.def(id).rar===r).length;assert.equal(di(2),gruppo.length,'di classe');assert.ok(di(3)>=gruppo.length-1,'di razza '+di(3));
+  for(const p of Object.values(S.pgs))assert.ok(SP.portate(p).length>=1,p.classe);
+ }
+});

@@ -14,7 +14,7 @@ C.carica=(src)=>{
  const S1=src.SQ_STORIA1||{capitoli:[],scene:[]},S2=src.SQ_STORIA2||{capitoli:[],scene:[],finali:[]},S3=src.SQ_STORIA3||{capitoli:[],scene:[]};
  C.CAP=[...S1.capitoli,...S2.capitoli,...S3.capitoli].sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
  C.SCENE={};[...S1.scene,...S2.scene,...S3.scene,...(src.SQ_PERSONALI||[]),...(src.SQ_EVENTI2||[])].forEach(s=>C.SCENE[s.id]=s);
- C.FINALI=[...(S2.finali||[]),...(S3.finali||[])];C.SORTEGGI={...(S1.sorteggi||{}),...(S2.sorteggi||{}),...(S3.sorteggi||{})};C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.DONI={};(src.SQ_DONI||[]).forEach(s=>{C.SCENE[s.id]=s;C.DONI[s.dono]=s.id});C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
+ C.FINALI=[...(S2.finali||[]),...(S3.finali||[])];C.SORTEGGI={...(S1.sorteggi||{}),...(S2.sorteggi||{}),...(S3.sorteggi||{})};C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.DONI={};(src.SQ_DONI||[]).forEach(s=>{C.SCENE[s.id]=s;C.DONI[s.dono]=s.id});C.ARMI={};(src.SQ_ARMI||[]).forEach(s=>{C.SCENE[s.id]=s;C.ARMI[s.arma]=s.id});C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
  C.STANZE=src.SQ_STANZE||[];C.VAR=src.SQ_VARIANTI||{stanze:[],mostri:[]};C.LUOGHI=src.SQ_LUOGHI||{citta:[],taglio:[]};
  C.SEGNI={};Object.values(C.SCENE).forEach(sc=>(sc.scelte||[]).forEach(o=>{
   ['ok','ko'].forEach(k=>{const e=o[k];if(!e||typeof e!=='object')return;
@@ -39,7 +39,7 @@ C.requisito=(S,r)=>{
  if(r.nonSegno&&c.segni[r.nonSegno])return false;
  if(r.estratto&&Object.entries(r.estratto).some(([k,v])=>(c.estr||{})[k]!==v))return false;
  if(r.segni&&r.segni.some(x=>!c.segni[x]))return false;
- if(r.oggetto&&!m.some(p=>p.zaino.includes(r.oggetto)||p.arma===r.oggetto||p.armatura===r.oggetto))return false;
+ if(r.oggetto&&!m.some(p=>p.zaino.includes(r.oggetto)||p.arma===r.oggetto||p.armatura===r.oggetto||Object.values(p.speciali||{}).includes(r.oggetto)))return false;
  if(r.png){const v=c.png[r.png.id]||0;if(r.png.rel>0?v<r.png.rel:v>r.png.rel)return false}
  if(r.segni&&!r.segni.every(x=>c.segni[x]))return false;
  return true;
@@ -52,6 +52,7 @@ C.cap=(S,i)=>{const b=C.CAP[i];if(!b)return b;const v=b.versioni;if(!v||!v.lengt
 C.scena=S=>{const sc0=C.SCENE[S.c.scena];if(!sc0)return sc0;
  const k=sc0.testi&&sc0.testi.length?hash((S.c.seme||0)+':'+sc0.id)%(sc0.testi.length+1):0,sc=k?{...sc0,testo:sc0.testi[k-1]}:sc0;
  if(sc0.dono)return scenaDono(S,sc0);
+ if(sc0.arma)return scenaArma(S,sc0);
  /* v2: le scelte passate tornano nel testo (js/content/conseguenze_v2.js) */
  const testo=CONS?CONS.testoScena(sc,r=>C.requisito(S,r)):sc.testo;
  const segue=(sc.seguiti||[]).filter(x=>C.requisito(S,x.req)).map(x=>x.testo),e=sc.sfondo&&eroe(S);
@@ -61,6 +62,14 @@ C.scena=S=>{const sc0=C.SCENE[S.c.scena];if(!sc0)return sc0;
 function scenaDono(S,sc){
  const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,o=OGGETTI[sc.dono];if(!RP||!o)return sc;
  return{...sc,testo:sc.testo+`\n\n${o.n}. ${o.t}`,scelte:membri(S).map(p=>({t:`Lo prende ${p.nome}${RP.attivi(p).length>=RP.MAX?' (ne porta già tre)':''}`,prova:null,ok:{testo:sc.prende.replace(/\{eroe\}/g,p.nome),oggetto:sc.dono,a:p.id,vai:'continua'}})).concat({...sc.lascia,prova:null})};
+}
+/* Arma speciale trovata (js/content/armi_v2.js): prima chi la usa meglio; chi non la sa usare non compare, a meno che non la sappia usare nessuno. */
+const SP5=()=>node?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
+function scenaArma(S,sc){
+ const SP=SP5(),o=SP&&SP.def(sc.arma);if(!o)return sc;
+ const x=SP.descrivi(sc.arma),m=membri(S),sanno=m.filter(p=>SP.saUsare(p,sc.arma)),chi=(sanno.length?sanno:m).slice().sort((a,b)=>SP.adatto(b,sc.arma)-SP.adatto(a,sc.arma));
+ return{...sc,testo:`${sc.testo}\n\n${o.n}. ${[x.base,x.tutti].filter(Boolean).join(' ')}\n\nPer ${x.chi.join(', ')}: ${x.extra}`,
+  scelte:chi.map(p=>({t:`La prende ${p.nome}${SP.adatto(p,sc.arma)?' (in mano sua rende di più)':''}`,prova:null,ok:{testo:sc.prende.replace(/\{eroe\}/g,p.nome),oggetto:sc.arma,a:p.id,vai:'continua'}})).concat({...sc.lascia,prova:null})};
 }
 /* Scena personale: parla del passato di un personaggio, e decide lui. */
 const eroe=S=>{const c=S.c,sc=c.scena&&C.SCENE[c.scena];return sc&&sc.sfondo?membri(S).find(p=>p.id===c.eroe)||null:null};C.eroe=eroe;
@@ -78,7 +87,7 @@ function applicaEffetti(S,e,p){
  if(e.hp)out.push((e.hp>0?'+':'')+e.hp+' vita');if(e.eco)out.push(SQ.testoMente(tgt[0]||membri(S)[0],e.eco));if(e.lumite)out.push((e.lumite>0?'+':'')+e.lumite+' lumite');if(e.xp)out.push('+'+e.xp+' XP');
  if(e.togliStigma){const con=membri(S).filter(x=>(x.stigmi||[]).length);con.forEach(x=>{x.stigmi=[]});if(con.length)out.push('Stigma cancellato')}
  if(e.tutti&&out.length)out[out.length-1]+=' a tutti';
- if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato,0,p.v5e):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1,p.v5e):OGGETTI[e.oggetto]?e.oggetto:null;if(it){p.zaino.push(it);out.push(OGGETTI[it].n)}}
+ if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato,0,p.v5e):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1,p.v5e):OGGETTI[e.oggetto]?e.oggetto:null;if(it){if(OGGETTI[it].tipo==='speciale'&&p.v5e)out.push(OGGETTI[it].n+(SP5().trovata(p,it)?' (già in uso)':' (nello zaino)'));else{p.zaino.push(it);out.push(OGGETTI[it].n)}}}
  if(e.segno)c.segni[e.segno]=1;(e.segni||[]).forEach(s=>c.segni[s]=1);if(e.togliSegno)delete c.segni[e.togliSegno];
  if(e.png?.id){c.png[e.png.id]=(c.png[e.png.id]||0)+(e.png.rel||0)}
  return out.join(', ');
@@ -87,7 +96,7 @@ function applicaEffetti(S,e,p){
 /* ---------- canone vivo (per validare le proposte del Master IA) ---------- */
 C.canone=()=>{
  const png={};Object.keys(C.PNG||{}).forEach(k=>png[k]=true);
- const oggetti={};Object.keys(OGGETTI||{}).forEach(k=>oggetti[k]=true);
+ const oggetti={};Object.keys(OGGETTI||{}).forEach(k=>{if(OGGETTI[k].tipo!=='speciale')oggetti[k]=true}); /* le armi speciali non passano dall'IA */
  const mostri={};Object.keys(SQ.D.MOSTRI||{}).forEach(k=>mostri[k]=SQ.D.MOSTRI[k]);
  const segni={};Object.keys(C.SEGNI||{}).forEach(k=>segni[k]=true);
  return {png,oggetti,mostri,segni};
@@ -303,11 +312,30 @@ function alleatoIn(S,r,va){
  const a=B.alleatoPer(r.da,q=>C.requisito(S,q),m.reduce((t,p)=>t+(p.livello||1),0)/m.length,r.alleato);
  return a?{...(va||{}),alleato:a}:va;
 }
+const eCapo=S=>{const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E;return !!(RP&&RP.diCapo((S.c.ritorno||{}).scontro))};
 /* Il capo appena caduto lascia il suo reperto, una volta sola. */
 function donoDi(S){
  const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,c=S.c,id=RP&&RP.diCapo((c.ritorno||{}).scontro);
  if(!id||!C.DONI[id]||(c.doni||{})[id]||!membri(S).length||!membri(S).every(p=>p.v5e))return null;
  c.doni={...(c.doni||{}),[id]:1};return C.DONI[id];
+}
+/* Armi speciali: dopo uno scontro vinto se ne trova al massimo una a capitolo (due con quattro o più al tavolo).
+   La leggendaria dello strato ha la precedenza; poi quelle di classe, le armature leggendarie già passate, quelle di razza.
+   Dopo un capo c'è già il suo reperto: niente armi. */
+function ritrovamento(S){
+ const c=S.c,SP=SP5(),m=membri(S);if(!SP||!m.length||!m.every(p=>p.v5e)||c.cap>=C.CAP.length-1||!Object.keys(C.ARMI||{}).length)return null;
+ const t=c.armi=c.armi||{viste:{},cap:{}};if((t.cap[c.cap]||0)>=(m.length>=4?2:1))return null;
+ const tutte=Object.keys(SP.SPECIALI).filter(id=>C.ARMI[id]&&!t.viste[id]),d=id=>SP.def(id),qualcuno=f=>m.some(f);
+ const mancano=tutte.filter(id=>d(id).rar<4&&qualcuno(p=>SP.adatto(p,id)));
+ /* prima chi ha ricevuto meno: ogni arma di classe o di razza ha il suo destinatario */
+ const quante=p=>Object.keys(t.viste).filter(id=>d(id)&&d(id).rar<4&&SP.adatto(p,id)).length;
+ const meno=id=>Math.min(...m.filter(p=>SP.adatto(p,id)).map(quante));
+ const di=r=>mancano.filter(id=>d(id).rar===r).sort((a,b)=>meno(a)-meno(b))[0];
+ const id=tutte.find(k=>d(k).posto==='arma'&&d(k).strato===S.strato)||di(2)
+  ||tutte.find(k=>d(k).rar===4&&d(k).posto!=='arma'&&d(k).strato<=S.strato&&qualcuno(p=>SP.adatto(p,k)))||di(3)
+  ||tutte.find(k=>d(k).rar===4&&d(k).posto!=='arma'&&d(k).strato<=S.strato&&qualcuno(p=>SP.saUsare(p,k)));
+ if(!id)return null;
+ t.viste[id]=1;t.cap[c.cap]=(t.cap[c.cap]||0)+1;return C.ARMI[id];
 }
 C.iniziaCapitolo=S=>{
  const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
@@ -495,14 +523,14 @@ C.applica=(S,a,ctx)=>{
   if(S.combat5e){const r=SQ.tick5e(S,Date.now());if(r!=='nulla')return r}
   if(S.combat){const k=SQ.diTurno(S)+':'+S.combat.round+':'+S.combat.idx;if(c.turnoK!==k){c.turnoK=k;c.turnoT=Date.now();return}if(Date.now()-c.turnoT>TEMPO_TURNO){c.turnoK='';return SQ.applica(S,{type:'mossa',pid:SQ.diTurno(S),m:'difendi'},{dev:'cpu',master:true})}}
   return 'nulla'}
- case 'mossa':case 's5e':case 'usa':case 'indossa':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
+ case 'mossa':case 's5e':case 'usa':case 'indossa':case 'impugna':case 'riponi':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
  default:return 'Azione non disponibile';
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)
  if(!S.combat&&!S.combat5e){
   if(c.onoreCaduta){c.fase='epilogo';c.scena=null;c.esito=null;c.dopo=null;c.ritorno=null;c.voti={}} // Onore: la disfatta chiude, il copione non riprende
   else if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
-  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null,dono=vinto&&donoDi(S);c.dopo=null;c.ritorno=null;if(dono)c.ripresa=d;vaiA(S,dono||d);
+  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null,dono=vinto&&(donoDi(S)||(eCapo(S)?null:ritrovamento(S)));c.dopo=null;c.ritorno=null;if(dono)c.ripresa=d;vaiA(S,dono||d);
    if(vinto&&S.flash&&S.flash!==vinto)S.flash.vinto=vinto.sub} // il titolo della scena dopo non cancella la vittoria
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);
  }

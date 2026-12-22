@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Misura la difficoltà: gioca da solo scontri della campagna con gruppi diversi e conta le sconfitte, senza e con armi speciali.
-   Uso: node scripts/misura-scontri.js [partite per caso, 40] [gruppo, tutti] [strati, 0-11]
+   Uso: [DUREZZA=1.5] node scripts/misura-scontri.js [partite per caso, 40] [gruppo, tutti] [strati, 0-11]
    Il giocatore simulato è discreto, non bravo: usa poteri e magie, cura chi è a terra, non si coordina. I numeri servono per confronti,
    non come previsione di quanto perderanno le persone. */
 'use strict';
@@ -31,6 +31,7 @@ const GRUPPI = {
   tre: ['guerriero', 'chierico', 'ladro'], tre_fragili: ['mago', 'bardo', 'warlock'], tre_misti: ['barbaro', 'druido', 'stregone'],
   quattro: ['paladino', 'monaco', 'mago', 'ranger']
 };
+const DUREZZA = Number(process.env.DUREZZA) || 1;
 const LIVELLI = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const ARM = { cotta_maglia: [[8, 'armatura_piastre'], [5, 'corazza_strisce']], corazza_scaglie: [[6, 'mezza_piastra']], armatura_cuoio: [[3, 'cuoio_borchiato']] };
 
@@ -133,6 +134,11 @@ function partita(gruppo, strato, lista, origine, modo, seed) {
   if (modo) arma(gr, strato, modo);
   const S = { strato, membri: gr.map((p) => p.id), pgs: Object.fromEntries(gr.map((p) => [p.id, p])), smarriti: [] };
   const st = L5.avvia(S, lista, origine, { seed }), rng = dadi(seed * 31 + strato);
+  // DUREZZA=1.5: nemici più forti del vero, per vedere le differenze anche dove si vince quasi sempre
+  if (DUREZZA !== 1) for (const c of Object.values(st.scontro.creature)) if (c.lato === 'mostri') {
+    c.hpMax = c.hp = Math.round(c.hpMax * DUREZZA);
+    for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (DUREZZA - 1));
+  }
   for (let i = 0; i < 400 && !st.scontro.finito; i++) turno(st, rng);
   return { vinta: st.scontro.esito === 'vittoria', giri: st.scontro.round };
 }

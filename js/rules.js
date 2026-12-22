@@ -8,6 +8,7 @@ const L5=()=>typeof module!=='undefined'?require('./scontro5e-live.js'):root.SQ_
 const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_DND5E;
 const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
+const SP5=()=>typeof module!=='undefined'?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
 const SN5=()=>typeof module!=='undefined'?require('./dnd5e/sanita5e.js'):root.SQ_SANITA5E;
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
 /* SRD 5.1 (CC-BY-4.0): vantaggio/svantaggio. Non si sommano: contano solo come +1, -1 o 0. */
@@ -75,6 +76,7 @@ function pulisciPg(pg,dev){
   if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
   if(pg.magieFatte)p.magieFatte=clamp(+pg.magieFatte||0,0,19);
   if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,19);
+  if(pg.speciali&&SP5()){const q=SP5().pulisci(pg.speciali);if(Object.keys(q).length){p.speciali=q;p.zaino=p.zaino.filter(i=>!Object.values(q).includes(i))}}
   if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,12).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
   ecoDaSan(p);
@@ -526,6 +528,9 @@ SQ.applica=(S,a,ctx)=>{
   const pr=SQ.prezzo(a.item,merc,p);if(p.lumite<pr)return 'Lumite insufficiente';p.lumite-=pr;p.zaino.push(a.item);log(S,`compra ${o.n} per ${pr} lumite.`,'',p.nome);return}
  case 'vendi':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Si vende in città';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!o.prezzo)return 'Non vendibile';p.zaino.splice(i,1);const v=Math.floor(o.prezzo/2);p.lumite+=v;log(S,`vende ${o.n} per ${v} lumite.`,'',p.nome);return}
  case 'indossa':{if(!mio)return 'Non tuo';if(S.combat5e)return 'Non durante uno scontro';const RP=root.SQ_REPERTI5E||(typeof module!=='undefined'?require('./dnd5e/reperti5e.js'):null);if(!RP)return 'Non disponibile';const e=RP.indossa(p,a.item);if(e)return e;log(S,`porta addosso ${OGGETTI[a.item].n}.`,'',p.nome);return}
+ /* armi e armature speciali: una per posto, l'equipaggiamento normale resta sotto */
+ case 'impugna':case 'riponi':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante uno scontro';
+  const e=SP5()[a.type](p,a.item);if(e)return e;log(S,`${a.type==='impugna'?'ora usa':'ripone'} ${OGGETTI[a.item].n}.`,'',p.nome);return}
  case 'equip':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';const i=p.zaino.indexOf(a.item),o=OGGETTI[a.item];if(i<0||!['arma','armatura'].includes(o?.tipo))return 'Non equipaggiabile';
   const slot=o.tipo;const old=p[slot];p.zaino.splice(i,1);if(old)p.zaino.push(old);p[slot]=a.item;log(S,`impugna ${o.n}.`,'',p.nome);return}
  case 'usa':{if(!mio)return 'Non tuo';if(S.combat){if(SQ.diTurno(S)!==a.pid)return 'Non è il tuo turno';return mossa(S,{m:'usa',item:a.item},p)}
@@ -536,13 +541,13 @@ SQ.applica=(S,a,ctx)=>{
  case 'versa':{if(!mio)return 'Non tuo';const n=Math.floor(+a.n||0);if(n<=0||n>p.lumite)return 'Quanto?';p.lumite-=n;S.cassa=(S.cassa||0)+n;log(S,`versa ${n} lumite nella cassa comune (ora ${S.cassa}).`,'',p.nome);return}
  case 'costruisci':{if(!p&&!M)return 'Chi?';if(S.fase!=='citta')return 'La sede è ad Aldrenn';const e=SEDE[a.edificio];if(!e)return 'Edificio?';S.sede=S.sede||{};const l=S.sede[a.edificio]||0;if(l>=3)return 'Già al massimo';const c=e.costi[l];if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;S.sede[a.edificio]=l+1;log(S,`La compagnia costruisce: ${e.n} livello ${l+1} (${e.liv[l]}). Pagato dalla cassa: ${c}.`,'crit',p?.nome||'');return}
  case 'potenzia':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'La fucina è ad Aldrenn';
-  if(is5ePg(p)){const D=D5x(),k=String(a.slot||''),eArm=k==='armatura';
-   if(eArm?!p.armatura:!(k.startsWith('arma:')&&(p.armi||[]).includes(k.slice(5))))return 'Niente da potenziare';
-   const chiave=eArm?'armatura':k.slice(5);p.potenz=p.potenz||{};const l5=p.potenz[chiave]||0;
+  if(is5ePg(p)){const D=D5x(),k=String(a.slot||''),eArm=k==='armatura',sp=k.startsWith('speciale:')&&SP5().portate(p).includes(k.slice(9))?SP5().def(k.slice(9)):null;
+   if(sp?!['arma','armatura'].includes(sp.posto):eArm?!p.armatura:!(k.startsWith('arma:')&&(p.armi||[]).includes(k.slice(5))))return 'Niente da potenziare';
+   const chiave=sp?k.slice(9):eArm?'armatura':k.slice(5);p.potenz=p.potenz||{};const l5=p.potenz[chiave]||0;
    if(l5>=3)return 'Già al massimo (+3)';if(((S.sede||{}).fucina||0)<l5+1)return `Serve la fucina di livello ${l5+1}`;
    const c5=50*(l5+1)+20;if(p.lumite<c5)return `Servono ${c5} lumite`;p.lumite-=c5;p.potenz[chiave]=l5+1;
-   if(eArm)p.ca=R5x().calcolaCA(p);
-   const nm=eArm?(D.ARMATURE[p.armatura]?.nome||'armatura'):(D.ARMI[chiave]?.nome||chiave);
+   if(eArm||sp)p.ca=R5x().calcolaCA(p);
+   const nm=sp?sp.n:eArm?(D.ARMATURE[p.armatura]?.nome||'armatura'):(D.ARMI[chiave]?.nome||chiave);
    log(S,`fa potenziare ${nm} alla fucina: ora +${l5+1} (${c5} lumite).`,'',p.nome);return}const slot=a.slot==='armatura'?'armatura':'arma',id=p[slot];if(!id)return 'Niente da potenziare';const o=OGGETTI[id],base=o.base||id,liv=o.liv||0;
   if(liv>=3)return 'Già al massimo (+3)';if(((S.sede||{}).fucina||0)<liv+1)return `Serve la fucina di livello ${liv+1}`;const c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;if(p.lumite<c)return `Servono ${c} lumite`;p.lumite-=c;p[slot]=base+'+'+(liv+1);log(S,`fa potenziare ${OGGETTI[base].n} alla fucina: ora +${liv+1} (${c} lumite).`,'',p.nome);return}
  case 'resuscita':{if(S.fase!=='citta')return 'Il tempio è ad Aldrenn';const t=S.pgs[a.pid];if(!t||t.stato!=='caduto')return 'Nessuno da riportare indietro';const c=40*SQ.lvl(t);if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;t.stato='ok';t.hp=Math.ceil(SQ.hpMax(t)/2);t.tm=null;t.stabile=false;t.cicatrice=Math.min(9,(t.cicatrice||0)+1);t.eco=Math.max(t.eco,t.cicatrice);log(S,`viene riportato indietro al tempio, chiamato per nome cento volte. Torna con una cicatrice (${c} lumite dalla cassa).`,'crit',t.nome);return}
