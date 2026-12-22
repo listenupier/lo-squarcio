@@ -274,3 +274,12 @@ test('creaRegolatore: qualche fotogramma lungo isolato non abbassa la resa', () 
   for (let i = 0; i < 200; i++) r.misura(i % 5 === 0 ? 90 : 16.7);
   assert.equal(r.livello, 0);
 });
+
+test('creaRegolatore: su un telefono molto lento bastano poche animazioni brevi per scendere', () => {
+  const r = SQ_BOARD3D.creaRegolatore();
+  for (let animazione = 0; animazione < 3; animazione++) {
+    for (let i = 0; i < 4; i++) r.misura(120);
+    r.nuovaSerie();
+  }
+  assert.ok(r.livello >= 1);
+});
