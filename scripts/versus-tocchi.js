@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   await H.evaluate(REFRESH);
   await H.click('[data-a=varca]'); await chiudiOv(H);
   await H.waitForSelector('.scontro');
-  await H.click('.scontro details summary'); await H.selectOption('#aiuto-a', { index: 0 }); await H.selectOption('#aiuto-p', '2'); await H.click('[data-a=aiuto]');
+  await H.evaluate(() => { const d = document.querySelector('.scontro details'); if (d) d.open = true; }); await H.selectOption('#aiuto-a', { index: 0 }); await H.selectOption('#aiuto-p', '2'); await H.click('[data-a=aiuto]');
   await C.waitForSelector('[data-a=patto_si]', { timeout: 4000 }); await C.screenshot({ path: '/tmp/vs/7-patto-client.png', fullPage: true });
   await C.click('[data-a=patto_si]');
   await H.waitForFunction(() => !!window.SQ_VSUI.APP.V.scontro?.alleato);

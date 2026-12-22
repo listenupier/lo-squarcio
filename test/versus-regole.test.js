@@ -99,7 +99,7 @@ test('sconfitta: fuga col d20 contro la CD; se fallisce arriva la Ferita della c
 
 test('patto: l\'alleato somma la sua forza e prende il premio pattuito', () => {
   const S = tavolo();
-  g(S, 'd1').strato = 5;
+  g(S, 'd1').strato = 5; g(S, 'd0').strato = 6;
   inCima(S, 'soglie', 'kordath#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
   const prima = R.forzaEroe(S);
   assert.equal(R.applica(S, { type: 'chiedi_aiuto', a: 'd1', premio: 1 }, { dev: 'd0', ora: 0 }), null);
@@ -238,4 +238,18 @@ test('allo strato 11 ogni creatura uccisa spezza un sigillo: +2 contro il Guardi
   R.applica(S, { type: 'fine' }, { dev: 'd0' }); S.turno = { chi: 'd0', fase: 'scelta', n: 9 };
   R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 2 });
   assert.equal(R.forzaEroe(S), R.forzaPropria(g(S, 'd0')) + R.SIGILLO);
+});
+
+test('una creatura troppo forte (6+ sopra la tua forza) non si combatte: resta in mano', () => {
+  const S = tavolo();
+  inCima(S, 'soglie', 'kordath#1'); assert.equal(R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 }), null);
+  assert.equal(S.scontro, null); assert.ok(g(S, 'd0').mano.includes('kordath#1')); assert.equal(S.turno.fase, 'scelta');
+});
+
+test('una sola scorciatoia per turno', () => {
+  const S = tavolo(); S.turno.fase = 'scelta';
+  g(S, 'd0').mano.push('scorciatoia#1', 'scorciatoia#2');
+  assert.equal(R.applica(S, { type: 'usa', uid: 'scorciatoia#1' }, { dev: 'd0', ora: 0 }), null);
+  assert.ok(R.applica(S, { type: 'usa', uid: 'scorciatoia#2' }, { dev: 'd0', ora: 0 }));
+  assert.equal(g(S, 'd0').strato, 2);
 });

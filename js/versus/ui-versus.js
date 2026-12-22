@@ -158,13 +158,13 @@
   function regole() {
     return `<details class="pan"><summary>Come si gioca</summary><div class="sm">
       <p><b>Obiettivo.</b> Scendere per primi allo strato 12, Il Baratro. Dallo strato 11 si sfida il Guardiano: solo chi lo abbatte vince. Ogni creatura uccisa allo strato 11 spezza uno dei suoi sigilli (+2 contro di lui).</p>
-      <p><b>Il turno.</b> 1) Varca la Soglia: scopri una carta. Una creatura si combatte subito; un Sussurro ti colpisce. 2) Se non hai combattuto: sfida una creatura dalla tua mano, oppure fruga e prendi una Soglia coperta. 3) A fine turno tieni al massimo 5 carte: le altre le lasci a Caldrith Venn in cambio di lumite.</p>
-      <p><b>Lo scontro.</b> La tua forza è strato + oggetti + Stigmi, più un d6. La creatura somma la sua forza e un d6; i pareggi li vince lei. Se vinci scendi di strato (due per i signori) e peschi Reliquiari. Se perdi fuggi con un d20 contro la sua CD: se fallisci arriva la sua Ferita.</p>
+      <p><b>Il turno.</b> 1) Varca la Soglia: scopri una carta. Una creatura si combatte subito (se è più forte di te di 6 o più non sale fin qui: resta nella tua mano); un Sussurro ti colpisce. 2) Se non hai combattuto: sfida una creatura dalla tua mano, oppure fruga e prendi una Soglia coperta. 3) A fine turno tieni al massimo 5 carte: le altre le lasci a Caldrith Venn in cambio di lumite.</p>
+      <p><b>Lo scontro.</b> La tua forza è strato + oggetti + Stigmi, più un d6. Il pannello dello scontro mostra le probabilità di vincere e di fuggire. La creatura somma la sua forza e un d6; i pareggi li vince lei. Se vinci scendi di strato (due per i signori) e peschi Reliquiari. Se perdi fuggi con un d20 contro la sua CD: se fallisci arriva la sua Ferita.</p>
       <p><b>La finestra.</b> A ogni scontro tutti hanno 12 secondi per intervenire: potenziare la creatura, aiutare con un oggetto, sussurrare. Ogni carta giocata riapre i 12 secondi. Chi non ha carte utili passa da solo.</p>
       <p><b>Patti e tradimenti.</b> Chi combatte può offrire a un rivale parte del bottino per aiutarlo. Chi ha Voltafaccia può tradire a metà scontro e passare con le creature: riceve lo Stigma Spergiuro, visibile a tutti.</p>
       <p><b>Sanità.</b> Ogni creatura ha un Orrore che toglie Sanità, e anche fuggire costa. A 0 sei Perduto: salti il tuo turno e per un giro giochi per il Baratro (puoi solo affossare gli altri, e rubi una carta a chi uccide). Poi torni con 10 Sanità e uno Stigma.</p>
       <p><b>Stigmi.</b> Marchi permanenti con un potere e un difetto. Puoi anche abbracciarne uno: due Reliquiari subito, ma il segno resta.</p>
-      <p><b>Caldrith Venn.</b> Nel tuo turno compra gli oggetti a lumite. Con 1000 lumite scendi di uno strato, ma il fondo non si compra.</p></div></details>`;
+      <p><b>Caldrith Venn.</b> Nel tuo turno compra gli oggetti a lumite. Con 1000 lumite scendi di uno strato, ma il fondo non si compra. Una sola Scorciatoia per turno.</p></div></details>`;
   }
   function vLobby() {
     const V = APP.V, host = APP.mode === 'host';
@@ -246,6 +246,9 @@
       ${me.equip.length ? `<div class="tit mt">Indossi</div><div class="row">${me.equip.map((u) => `<span class="tag" style="font-size:13px;padding:4px 9px">${esc(K.carta(u).nome)} +${K.carta(u).bonus}${fuori ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="vendi" data-v="${esc(u)}">vendi ${K.carta(u).valore}</button>` : ''}${!V.scontro || (V.scontro.eroe !== V.io && V.scontro.alleato !== V.io) ? ` <button class="bt pic leg" style="min-height:28px;padding:2px 7px" data-a="togli" data-v="${esc(u)}">togli</button>` : ''}</span>`).join('')}</div>` : ''}
       <div class="xs mut mt">${esc(K.VOCAZIONI[me.vocazione]?.nome)}: ${esc(K.VOCAZIONI[me.vocazione]?.testo)}</div></div>`;
   }
+  // probabilità che forza eroe + d6 batta forza creature + d6 (i pareggi li vincono le creature)
+  function probVittoria(fe, fc) { let v = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (fe + a > fc + b) v++; return Math.round(v / 36 * 100); }
+  function probFuga(cd, mod) { return Math.max(0, Math.min(100, Math.round((21 - (cd - mod)) / 20 * 100))); }
   function vScontro() {
     const V = APP.V, sc = V.scontro, me = io();
     const fin = V.finestra;
@@ -259,17 +262,22 @@
     else if (eroe && !passato) {
       az = `<button class="bt sang full" data-a="passo">Combatti ora</button>`;
       if (!sc.alleato && !sc.patto && !guardiano && candidati.length && (sc.richieste || 0) < 2) {
+        const disperato = probVittoria(sc.forze.eroe, sc.forze.creature) < 30;
         const sel = APP.aiuto.a && candidati.some((g) => g.id === APP.aiuto.a) ? APP.aiuto.a : candidati[0].id;
-        az += `<details class="mt"><summary>Chiedi aiuto a un rivale</summary><label for="aiuto-a">A chi</label><select id="aiuto-a">${candidati.map((g) => `<option value="${esc(g.id)}" ${g.id === sel ? 'selected' : ''}>${esc(g.nome)} (forza ${V.forze[g.id]})</option>`).join('')}</select>
+        const aperto = APP.aiutoAperto && APP.aiutoAperto.n === sc.n ? APP.aiutoAperto.open : disperato;
+        az += `<details class="mt" id="aiutod" data-n="${sc.n}" ${aperto ? 'open' : ''}><summary>Chiedi aiuto a un rivale</summary>${disperato ? '<p class="xs mut" style="margin:4px 0">Da solo è dura. Un rivale che accetta somma la sua forza alla tua, in cambio dei Reliquiari che prometti.</p>' : ''}<label for="aiuto-a">A chi</label><select id="aiuto-a">${candidati.map((g) => `<option value="${esc(g.id)}" ${g.id === sel ? 'selected' : ''}>${esc(g.nome)} (forza ${V.forze[g.id]})</option>`).join('')}</select>
           <label for="aiuto-p">Reliquiari che prometti</label><select id="aiuto-p">${[0, 1, 2, 3, 4, 5].map((n) => `<option ${n === APP.aiuto.premio ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="bt lum full mt" data-a="aiuto">Offri il patto</button></details>`;
       }
       if (sc.patto && !sc.alleato) az += `<p class="sm mut">In attesa della risposta di ${esc(nome(sc.patto.a))}…</p>`;
     } else if (fin && !passato) az = `<button class="bt leg full" data-a="passo">${alleato ? 'Pronto, combatti' : 'Passo'}</button><p class="xs mut">Puoi giocare le carte evidenziate nella tua mano.</p>`;
     else if (fin) az = '<p class="sm mut">Hai passato. Si aspetta il resto del tavolo.</p>';
-    const fe = sc.forze.eroe, fc = sc.forze.creature;
+    const fe = sc.forze.eroe, fc = sc.forze.creature, pv = probVittoria(fe, fc);
+    const eroeG = gioc(sc.eroe), cdMax = Math.max(...sc.creature.map((c) => K.carta(c.uid).cd));
+    const pf = probFuga(cdMax, eroeG ? R.modFuga(eroeG) : 0);
+    const quote = `<p class="xs" style="text-align:center;margin:2px 0 8px"><b style="color:${pv >= 60 ? 'var(--ok)' : pv >= 30 ? 'var(--oro)' : 'var(--sangl)'}">Vittoria ${pv}%</b> · se perde, fuga riuscita ${pf}%</p>`;
     return `<div class="pan scontro"><div class="row sp"><div class="tit">${guardiano ? 'Il Guardiano del fondo' : 'Scontro'}</div><span class="xs mut">${esc(nome(sc.eroe))}${sc.alleato ? ' + ' + esc(nome(sc.alleato)) : ''}${sc.traditore ? ' (tradito!)' : ''}</span></div>
       <div class="creature">${sc.creature.map((c) => { const k = K.carta(c.uid); return `<div class="creat">${k.img ? `<img src="${esc(imgUrl(k.img))}" alt="">` : ''}<div class="nm">${esc(k.nome)}</div><div class="xs">Forza ${k.forza}${c.bonus ? ` <b style="color:${c.bonus > 0 ? 'var(--sangl)' : 'var(--ok)'}">${c.bonus > 0 ? '+' : ''}${c.bonus}</b>` : ''} · CD fuga ${k.cd}</div><div class="xs mut">Se fuggi e fallisci: ${esc(K.testoFerita(k.ferita))}</div></div>`; }).join('')}</div>
-      <div class="vs"><div><div class="xs mut">${esc(nome(sc.eroe))}</div><div class="f ${fe > fc ? 'ok' : 'ko'}">${fe}</div><div class="xs mut">+ d6</div></div><div class="mut">contro</div><div><div class="xs mut">Creature</div><div class="f">${fc}</div><div class="xs mut">+ d6, vince i pareggi</div></div></div>
+      <div class="vs"><div><div class="xs mut">${esc(nome(sc.eroe))}</div><div class="f ${fe > fc ? 'ok' : 'ko'}">${fe}</div><div class="xs mut">+ d6</div></div><div class="mut">contro</div><div><div class="xs mut">Creature</div><div class="f">${fc}</div><div class="xs mut">+ d6, vince i pareggi</div></div></div>${quote}
       ${fin ? `<div class="timer"><b id="timer"></b></div><p class="xs mut" id="attesa">${attesa.length ? 'Può ancora intervenire: ' + attesa.map((x) => (x === V.io ? 'tu' : esc(nome(x)))).join(', ') : 'Tutti pronti'}</p>` : ''}
       ${az}</div>`;
   }
@@ -354,7 +362,7 @@
   }, 4000);
 
   /* ---------- eventi ---------- */
-  document.addEventListener('toggle', (e) => { if (e.target.id === 'logd') APP.logAperto = e.target.open; }, true);
+  document.addEventListener('toggle', (e) => { if (e.target.id === 'logd') APP.logAperto = e.target.open; if (e.target.id === 'aiutod') APP.aiutoAperto = { n: +e.target.dataset.n, open: e.target.open }; }, true);
   document.addEventListener('change', (e) => {
     if (e.target.id === 'aiuto-a') APP.aiuto.a = e.target.value;
     if (e.target.id === 'aiuto-p') APP.aiuto.premio = +e.target.value;
