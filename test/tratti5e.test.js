@@ -144,3 +144,13 @@ test('furia e comando scattano una volta sola, sotto metà vita', () => {
   assert.ok(g.condizioni.some((x) => x.id === 'incitato'));
   assert.equal(DN.fontiVantaggio(g, q, g.attacchi[0], { creature: [c, g, q] }).vantaggio, true);
 });
+
+test('ciò che un tratto fa si vede sulla mappa: una parola, legata al tiro che l\'ha causata', () => {
+  const DEMO = require('../js/scontro5e-demo.js');
+  const m = mostro('vesk', 5, 4, 'm1', { hp: 1 }), s = scontro([pg('p', 4, 4), m]);
+  const demo = { log: [], eventi: [] };
+  DEMO.aggiungiLog(demo, CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: medio }).eventi);
+  const w = demo.eventi.find((e) => e.tipo === 'parola');
+  assert.equal(w.parola, 'si rialza');
+  assert.equal(w.dopo, demo.eventi.find((e) => e.tiro).id);
+});
