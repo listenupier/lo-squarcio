@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { fotogrammi, DURATA, AZIONI, concludi } = require('../js/home-discesa.js');
+const { fotogrammi, DURATA, AZIONI, concludi, daConfermare } = require('../js/home-discesa.js');
 
 test('la discesa dura circa due secondi e mezzo', () => {
   assert.strictEqual(DURATA, 2450);
@@ -45,4 +45,15 @@ test('i volti della home si ritagliano, non si stirano', () => {
   assert.ok(regola, 'manca la regola dei volti');
   assert.match(regola[1], /object-fit:cover/);
   assert.doesNotMatch(css, /object-fit:fill[^}]*hv-volto/);
+});
+
+test('con una partita salvata prima si conferma, poi si scende', () => {
+  const doc = (salvata) => ({ querySelector: () => (salvata ? {} : null) });
+  const eroe = { dataset: { u: 'rapida:corda' }, textContent: 'Borin' };
+  assert.equal(daConfermare(doc(true), eroe), true);
+  assert.equal(daConfermare(doc(false), eroe), false);
+  assert.equal(daConfermare(doc(true), { dataset: { u: 'rapida:corda', sicuro: '1' }, textContent: 'Borin' }), false);
+  assert.equal(daConfermare(doc(true), { dataset: { u: 'nuova' }, textContent: 'Inizia da capo' }), true);
+  assert.equal(daConfermare(doc(true), { dataset: { u: 'nuova' }, textContent: 'Sicuro? Tocca di nuovo' }), false);
+  assert.equal(daConfermare(doc(true), { dataset: { u: 'riapri' }, textContent: 'Riprendi' }), false);
 });
