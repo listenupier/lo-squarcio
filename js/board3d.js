@@ -12,7 +12,22 @@
   const RIMBALZO_MS = 260;     // rimbalzo della pedina attiva all'arrivo
   const OPACITA_CELLA = 0.34;
   const BUIO_MAX = 0.8;      // le caselle non viste restano leggibili come sagome (1 = nero pieno)
-  const LENTO_MS = 30;       // oltre questo tempo per disegno la resa si alleggerisce da sola
+  /* fluidità: si misura l'intervallo tra un fotogramma e l'altro mentre qualcosa si muove (comprende la scheda grafica,
+     che il solo tempo di disegno non vede) e, se è lento, la resa scende di un gradino alla volta */
+  const LENTO_MS = 26;       // sotto i 38 fotogrammi al secondo circa
+  const CAMPIONE = 14;       // fotogrammi per ogni misura
+  const LIVELLI = [
+    { densita: 2, ombre: true, luci: 3, lumi: true },
+    { densita: 1.5, ombre: true, luci: 1, lumi: false },
+    { densita: 1.15, ombre: false, luci: 1, lumi: false },
+    { densita: 0.85, ombre: false, luci: 0, lumi: false }
+  ];
+  const regolatori = {};
+  /* tocco: una casella comoda per il dito è di 44 px; sotto, il tocco si aggancia a ciò che si può scegliere */
+  const DITO_PX = 44;
+  const AGGANCIO_PX = 24;
+  const TRASCINA_PX = 10;    // sotto questo spostamento è un tocco, non un trascinamento
+  const LENTE_MS = 260;      // dito fermo: si apre la lente
   const BORDO_SP = 0.07;
   /* movimento in osso monocromo (scelta di Pietro): il contorno è tratteggiato, l'anello del turno resta pieno */
   const COLORI_MOVIMENTO = { cella: 0xcfc8bc, cellaPercorso: 0xe6e0d6, confine: 0xb3ada4, punto: 0xf4f0ea };
@@ -168,6 +183,51 @@
     if (!opz.mobile) return 'alta';
     if ((opz.core && opz.core <= 4) || (opz.memoria && opz.memoria <= 3)) return 'bassa';
     return 'alta';
+  }
+
+  /* regolatore della resa: riceve gli intervalli tra fotogrammi e dice a che livello stare. Se nemmeno l'ultimo gradino
+     migliora di almeno il 15% (telefono in risparmio energetico, bloccato a 30) torna alla resa di partenza e smette. */
+  function creaRegolatore(partenza = 0, ultimo = LIVELLI.length - 1) {
+    const r = { livello: Math.max(0, Math.min(ultimo, partenza | 0)), fermo: false };
+    const inizio = r.livello;
+    let campioni = [];
+    let primaMisura = 0;
+    let salta = 2;
+    r.nuovaSerie = () => { campioni = []; salta = Math.max(salta, 1); };
+    r.misura = (ms) => {
+      if (r.fermo || !(ms > 0) || ms > 1000) return false;
+      if (salta > 0) { salta -= 1; return false; }
+      campioni.push(ms);
+      if (campioni.length < CAMPIONE) return false;
+      const mediana = campioni.slice().sort((a, b) => a - b)[CAMPIONE >> 1];
+      campioni = [];
+      if (mediana <= LENTO_MS) return false;
+      if (!primaMisura) primaMisura = mediana;
+      if (r.livello < ultimo) { r.livello += 1; salta = 4; return true; }
+      r.fermo = true;
+      if (inizio < ultimo && mediana > primaMisura * 0.85) { r.livello = inizio; return true; }
+      return false;
+    };
+    return r;
+  }
+
+  /* casella scelta da un tocco. punto e centri in px; lato = px di una casella; candidati = caselle utili (pedine, movimento,
+     bersagli). Con caselle comode vale quella toccata; con caselle strette vince il centro utile più vicino, e i bersagli
+     hanno un piccolo vantaggio. Mai verso la casella già selezionata: lì il secondo tocco agisce. */
+  function scegliTocco(punto, lato, candidati = [], toccata = null) {
+    if (!(lato > 0) || lato >= DITO_PX) return toccata;
+    const spinta = Math.min(6, (DITO_PX - lato) / 2);
+    let scelta = null;
+    let meglio = Infinity;
+    for (const c of candidati) {
+      const d = Math.hypot(c.px - punto.x, c.py - punto.y);
+      const dentro = toccata && toccata.x === c.x && toccata.y === c.y;
+      if (c.selezionata && !dentro) continue;
+      if (!dentro && d > Math.max(AGGANCIO_PX, lato / 2)) continue;
+      const punti = d - (c.bersaglio && !c.selezionata ? spinta : 0);
+      if (punti < meglio) { meglio = punti; scelta = c; }
+    }
+    return scelta ? { x: scelta.x, y: scelta.y } : toccata;
   }
 
   function hashStr(s) {
@@ -364,8 +424,6 @@
       return createHeadlessController();
     }
 
-    renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
-
     const width = containerEl.clientWidth || 360;
     const height = containerEl.clientHeight || 320;
     renderer.setSize(width, height);
@@ -398,11 +456,16 @@
 
     const nav = typeof navigator !== 'undefined' ? navigator : {};
     const QUALITA = sceltaQualita({ qualita: options.qualita, mobile: isMobile, core: nav.hardwareConcurrency, memoria: nav.deviceMemory });
+    // livello di resa: vale per tutta la visita, così ogni scontro riparte da quello che andava bene nel precedente
+    const regola = regolatori[QUALITA] || (regolatori[QUALITA] = creaRegolatore(QUALITA === 'alta' ? 0 : 1));
+    const densita = () => Math.min(root.devicePixelRatio || 1, LIVELLI[regola.livello].densita);
+    const conOmbre = () => QUALITA === 'alta' && LIVELLI[regola.livello].ombre;
+    renderer.setPixelRatio(densita());
     // luce più bassa e fredda attorno, calda dove ci sono le torce: il tavolo «si accende» vicino ai personaggi
     scene.add(new THREE.AmbientLight(0xc5c1bb, 0.62));
     scene.add(new THREE.HemisphereLight(0xb5b1ab, 0x2a2a2c, 0.5));
     // ombre degli arredi: fisse, calcolate una volta sola a ogni mappa (niente costo per fotogramma)
-    renderer.shadowMap.enabled = QUALITA === 'alta';
+    renderer.shadowMap.enabled = conOmbre();
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = false;
     const ombraTex = texturaOmbra(THREE);
@@ -438,8 +501,8 @@
       onda: null,
       impulsi: [],
       evidenze: [],
-      tempi: [],
-      ridotta: false,
+      utili: { mov: [], att: [], sel: null },
+      ultimoFotogramma: 0,
       centra: null,
       rafId: 0,
       disposed: false
@@ -645,25 +708,32 @@
       if (state.disposed) return;
       const keepGoing = stepAnimations(now || performance.now());
       billboardTokens();
-      const t0 = performance.now();
+      const ora = now || performance.now();
+      if (state.ultimoFotogramma && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
       renderer.render(scene, camera);
-      controllaLentezza(performance.now() - t0);
+      if (lente.cella) disegnaLente();
       if (keepGoing) {
+        state.ultimoFotogramma = ora;
         state.rafId = root.requestAnimationFrame(renderLoop);
+      } else {
+        // fermo: il prossimo intervallo sarebbe una pausa, non un fotogramma lento
+        state.ultimoFotogramma = 0;
+        regola.nuovaSerie();
       }
     }
 
-    /* auto-riduzione: se i disegni restano lenti (mediana > LENTO_MS su 12 disegni) spegne le luci in più, una volta sola */
-    function controllaLentezza(ms) {
-      if (QUALITA !== 'alta' || state.ridotta) return;
-      state.tempi.push(ms);
-      if (state.tempi.length < 12) return;
-      const ord = state.tempi.slice().sort((a, b) => a - b);
-      state.tempi = [];
-      if (ord[6] <= LENTO_MS) return;
-      state.ridotta = true;
-      for (const e of state.tokenEntries.values()) if (e.lume) e.lume.visible = false;
-      lightGroup.children.forEach((l, i) => { if (i >= 2) l.visible = false; });
+    /* porta la scena al livello di resa scelto dal regolatore */
+    function applicaLivello() {
+      const l = LIVELLI[regola.livello];
+      renderer.setPixelRatio(densita());
+      for (const e of state.tokenEntries.values()) if (e.lume) e.lume.visible = l.lumi;
+      lightGroup.children.forEach((luce, i) => { luce.visible = i < l.luci; });
+      if (renderer.shadowMap.enabled !== conOmbre()) {
+        renderer.shadowMap.enabled = conOmbre();
+        renderer.shadowMap.needsUpdate = true;
+        dirLight.castShadow = conOmbre();
+        mapGroup.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
+      }
     }
 
     function requestRender() {
@@ -677,6 +747,7 @@
       state.mappa = mappa;
       state.visibilita = null;
       disposeGroup(highlightGroup);
+      state.utili = { mov: [], att: [], sel: null };
       state.chiaveCelle = '';
       state.onda = null;
       state.panX = 0;
@@ -777,6 +848,7 @@
       }
 
       renderer.shadowMap.needsUpdate = true;
+      lightGroup.children.forEach((luce, i) => { luce.visible = i < LIVELLI[regola.livello].luci; });
       requestRender();
     }
 
@@ -801,6 +873,7 @@
       const attivo = state.tokens.find((t) => t.turno);
       const origine = attivo ? { x: attivo.x, y: attivo.y } : null;
       const sel = opz && opz.selezione && Number.isFinite(opz.selezione.x) ? opz.selezione : null;
+      state.utili = { mov: celleMovimento || [], att: celleAttacco || [], sel };
       const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '');
       if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
       state.chiaveCelle = chiave;
@@ -924,9 +997,10 @@
           rootObj.add(ombra);
           // in qualità alta ogni PG porta una piccola luce calda (la torcia di turno è più forte)
           let lume = null;
-          if (QUALITA === 'alta' && !state.ridotta && tok.tipo !== 'mostro') {
+          if (QUALITA === 'alta' && tok.tipo !== 'mostro') {
             lume = new THREE.PointLight(0xbfbbb5, 0.55, 3.2, 1.6);
             lume.position.set(0, 1.0, 0);
+            lume.visible = LIVELLI[regola.livello].lumi;
             rootObj.add(lume);
           }
 
@@ -1112,7 +1186,6 @@
     const pointers = new Map();
     const raycaster = new THREE.Raycaster();
     const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    let dragDist = 0;
     let lastPinchDist = 0;
 
     function pulsaCella(cell) {
@@ -1146,30 +1219,161 @@
       return true;
     }
 
-    function handleTap(clientX, clientY) {
-      if (!state.mappa) return;
+    const vCentro = new THREE.Vector3();
+    /* px di una casella sullo schermo */
+    const latoCasella = () => ((containerEl.clientHeight || 320) * state.zoom * TILE_SIZE) / frustumSize;
+
+    /* casella sotto il dito (o quella utile più vicina, se le caselle sono strette); null fuori dalla griglia */
+    function casellaDa(clientX, clientY) {
+      if (!state.mappa) return null;
       const rect = renderer.domElement.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.width || !rect.height) return null;
+      const { cols, rows } = state.mappa;
       const ndc = new THREE.Vector2(
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1
       );
+      camera.updateMatrixWorld();
       raycaster.setFromCamera(ndc, camera);
       const hit = new THREE.Vector3();
-      if (!raycaster.ray.intersectPlane(floorPlane, hit)) return;
+      if (!raycaster.ray.intersectPlane(floorPlane, hit)) return null;
+      const lato = latoCasella();
+      const dentro = (c) => c.x >= 0 && c.x < cols && c.y >= 0 && c.y < rows;
+      const sel = state.utili.sel;
+      let toccata = worldToGrid(hit.x, hit.z, cols, rows, TILE_SIZE);
+      if (!dentro(toccata)) toccata = null;
 
-      const cell = worldToGrid(hit.x, hit.z, state.mappa.cols, state.mappa.rows, TILE_SIZE);
-      if (cell.x < 0 || cell.x >= state.mappa.cols || cell.y < 0 || cell.y >= state.mappa.rows) return;
+      // vista inclinata: il ritratto sta in piedi e copre la casella dietro; chi tocca il ritratto vuole la pedina
+      if (state.vista === 'iso' && !(sel && toccata && sel.x === toccata.x && sel.y === toccata.y)) {
+        let vicina = null;
+        let meglio = 1;
+        for (const e of state.tokenEntries.values()) {
+          e.standee.getWorldPosition(vCentro).project(camera);
+          const dx = ((vCentro.x - ndc.x) * rect.width) / 2 / (0.38 * lato);
+          const dy = ((vCentro.y - ndc.y) * rect.height) / 2 / (0.46 * lato);
+          const d = Math.hypot(dx, dy);
+          if (d < meglio) { meglio = d; vicina = e.token; }
+        }
+        if (vicina) return { x: vicina.x, y: vicina.y };
+      }
 
+      const candidati = [];
+      const viste = new Set();
+      const metti = (c, bersaglio) => {
+        const k = c.x + ',' + c.y;
+        if (viste.has(k)) return;
+        viste.add(k);
+        const w = gridToWorld(c.x, c.y, cols, rows, TILE_SIZE);
+        candidati.push({ x: c.x, y: c.y, px: w.x * lato, py: w.z * lato, bersaglio, selezionata: Boolean(sel && sel.x === c.x && sel.y === c.y) });
+      };
+      state.utili.att.forEach((c) => metti(c, true));
+      state.tokens.forEach((t) => metti(t, false));
+      state.utili.mov.forEach((c) => metti(c, false));
+      return scegliTocco({ x: hit.x * lato, y: hit.z * lato }, lato, candidati, toccata);
+    }
+
+    function scegliCella(cell) {
       pulsaCella(cell);
       const tok = state.tokens.find((t) => t.x === cell.x && t.y === cell.y);
       if (tok) onTokenClick(tok);
       else onCellClick(cell);
     }
 
+    function handleTap(clientX, clientY) {
+      const cell = casellaDa(clientX, clientY);
+      if (cell) scegliCella(cell);
+    }
+
+    /* ---------- lente: dito fermo sulla mappa, si vede ingrandito sopra il dito e si sceglie scorrendo ---------- */
+    const lente = { timer: 0, el: null, cella: null, x: 0, y: 0 };
+    const LENTE_LATO = 132;
+
+    function apriLente(x, y) {
+      lente.timer = 0;
+      if (state.disposed || pointers.size !== 1) return;
+      if (!lente.el) {
+        lente.el = canvas2d(LENTE_LATO * 2, LENTE_LATO * 2);
+        lente.el.className = 'b3d-lente';
+        lente.el.setAttribute('aria-hidden', 'true');
+        lente.el.style.cssText = `position:fixed;z-index:60;width:${LENTE_LATO}px;height:${LENTE_LATO}px;pointer-events:none`;
+      }
+      document.body.appendChild(lente.el);
+      muoviLente(x, y);
+    }
+
+    function muoviLente(x, y) {
+      lente.x = x;
+      lente.y = y;
+      lente.cella = casellaDa(x, y) || lente.cella;
+      if (!lente.cella) { chiudiLente(); return; }
+      const sopra = y - LENTE_LATO - 34;
+      lente.el.style.left = Math.max(6, Math.min(root.innerWidth - LENTE_LATO - 6, x - LENTE_LATO / 2)) + 'px';
+      lente.el.style.top = (sopra > 6 ? sopra : y + 44) + 'px';
+      requestRender();
+    }
+
+    function chiudiLente() {
+      if (lente.timer) root.clearTimeout(lente.timer);
+      lente.timer = 0;
+      lente.cella = null;
+      if (lente.el && lente.el.parentNode) lente.el.parentNode.removeChild(lente.el);
+    }
+
+    // va chiamata subito dopo il disegno: dopo, il canvas WebGL non si può più leggere
+    function disegnaLente() {
+      const dom = renderer.domElement;
+      const rect = dom.getBoundingClientRect();
+      const g = lente.el.getContext('2d');
+      const L = lente.el.width;
+      const w = gridToWorld(lente.cella.x, lente.cella.y, state.mappa.cols, state.mappa.rows, TILE_SIZE);
+      vCentro.set(w.x, 0, w.z).project(camera);
+      const cx = ((vCentro.x + 1) / 2) * rect.width;
+      const cy = ((1 - vCentro.y) / 2) * rect.height;
+      const lato = latoCasella();
+      const campo = lato * 2.4; // px di mappa dentro la lente: la casella scelta e metà delle vicine
+      const k = dom.width / rect.width;
+      const z = L / campo;
+      g.save();
+      g.clearRect(0, 0, L, L);
+      g.beginPath();
+      g.arc(L / 2, L / 2, L / 2 - 4, 0, Math.PI * 2);
+      g.fillStyle = '#0a0a0c';
+      g.fill();
+      g.clip();
+      g.drawImage(dom, (cx - campo / 2) * k, (cy - campo / 2) * k, campo * k, campo * k, 0, 0, L, L);
+      // contorno della casella: i quattro angoli proiettati, così vale anche nella vista inclinata
+      g.beginPath();
+      [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].forEach(([ax, az], i) => {
+        vCentro.set(w.x + ax, 0, w.z + az).project(camera);
+        const px = (((vCentro.x + 1) / 2) * rect.width - cx) * z + L / 2;
+        const py = (((1 - vCentro.y) / 2) * rect.height - cy) * z + L / 2;
+        if (i) g.lineTo(px, py); else g.moveTo(px, py);
+      });
+      g.closePath();
+      g.lineWidth = 6;
+      g.strokeStyle = state.utili.att.some((c) => c.x === lente.cella.x && c.y === lente.cella.y) ? '#ec7a7e' : '#f4f0ea';
+      g.stroke();
+      g.restore();
+      g.beginPath();
+      g.arc(L / 2, L / 2, L / 2 - 4, 0, Math.PI * 2);
+      g.lineWidth = 5;
+      g.strokeStyle = '#8a8681';
+      g.stroke();
+    }
+
+    let gesto = null; // { x, y, tipo: 'tocco' | 'sposta' | 'pizzico' }
+
     function onPointerDown(e) {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 1) dragDist = 0;
+      if (pointers.size === 1) {
+        gesto = { x: e.clientX, y: e.clientY, tipo: 'tocco' };
+        // fuori dal riquadro il dito continua a essere seguito: niente lente o trascinamenti rimasti a metà
+        try { dom.setPointerCapture(e.pointerId); } catch (_) { /* puntatore già sparito */ }
+        if (e.pointerType !== 'mouse') lente.timer = root.setTimeout(() => apriLente(e.clientX, e.clientY), LENTE_MS);
+      } else {
+        chiudiLente();
+        if (gesto) gesto.tipo = 'pizzico';
+      }
       if (pointers.size === 2) {
         const pts = Array.from(pointers.values());
         lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -1179,10 +1383,16 @@
     function onPointerMove(e) {
       const prev = pointers.get(e.pointerId);
       if (!prev) return;
+      if (lente.cella) { pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); muoviLente(e.clientX, e.clientY); return; }
+      if (pointers.size === 1 && gesto && gesto.tipo === 'tocco') {
+        // il dito trema sempre un po': la mappa si sposta solo oltre la soglia
+        if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) < TRASCINA_PX) return;
+        gesto.tipo = 'sposta';
+        chiudiLente();
+      }
       const dx = e.clientX - prev.x;
       const dy = e.clientY - prev.y;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      dragDist += Math.hypot(dx, dy);
 
       if (pointers.size === 1) {
         const scale = (frustumSize / state.zoom) / (containerEl.clientHeight || 320);
@@ -1209,17 +1419,25 @@
     }
 
     function onPointerUp(e) {
-      const wasSingle = pointers.size === 1;
-      pointers.delete(e.pointerId);
+      const noto = pointers.delete(e.pointerId);
       lastPinchDist = 0;
-      if (wasSingle && dragDist < 8) {
-        handleTap(e.clientX, e.clientY);
-      }
+      const mirata = lente.cella;
+      chiudiLente();
+      if (!noto || pointers.size) return;
+      const g = gesto;
+      gesto = null;
+      if (mirata) {
+        // dalla lente si sceglie soltanto: non conferma mai un'azione già pronta
+        const sel = state.utili.sel;
+        if (!(sel && sel.x === mirata.x && sel.y === mirata.y)) scegliCella(mirata);
+      } else if (g && g.tipo === 'tocco') handleTap(g.x, g.y);
     }
 
     function onPointerCancel(e) {
       pointers.delete(e.pointerId);
       lastPinchDist = 0;
+      chiudiLente();
+      if (!pointers.size) gesto = null;
     }
 
     function onWheel(e) {
@@ -1254,11 +1472,14 @@
     }
 
     const dom = renderer.domElement;
+    const onMenu = (e) => { if (e.pointerType !== 'mouse') e.preventDefault(); }; // tenere premuto apre la lente, non il menu
     dom.addEventListener('pointerdown', onPointerDown);
     dom.addEventListener('pointermove', onPointerMove);
     dom.addEventListener('pointerup', onPointerUp);
     dom.addEventListener('pointercancel', onPointerCancel);
+    dom.addEventListener('lostpointercapture', onPointerCancel); // il riquadro è stato spostato nella pagina a dito giù
     dom.addEventListener('wheel', onWheel, { passive: false });
+    dom.addEventListener('contextmenu', onMenu);
     root.addEventListener('resize', onResize);
     // il riquadro cambia anche senza resize della finestra (dock dell'arena, rotazione, tastiera)
     const osservaMisure = typeof root.ResizeObserver === 'function' ? new root.ResizeObserver(() => onResize()) : null;
@@ -1267,7 +1488,9 @@
     updateCameraTransform();
     requestRender();
 
+    const livelloResa = () => regola.livello;
     return {
+      livelloResa,
       caricaMappa,
       aggiornaPedine,
       aggiornaFog,
@@ -1286,7 +1509,10 @@
         dom.removeEventListener('pointermove', onPointerMove);
         dom.removeEventListener('pointerup', onPointerUp);
         dom.removeEventListener('pointercancel', onPointerCancel);
+        dom.removeEventListener('lostpointercapture', onPointerCancel);
         dom.removeEventListener('wheel', onWheel);
+        dom.removeEventListener('contextmenu', onMenu);
+        chiudiLente();
         root.removeEventListener('resize', onResize);
         if (osservaMisure) osservaMisure.disconnect();
         if (state.buio) state.buio.dispose();
@@ -1313,6 +1539,9 @@
     limitaPan,
     limitaPanIso,
     sceltaQualita,
+    creaRegolatore,
+    scegliTocco,
+    LIVELLI,
     tonoCella,
     proiettaSuSchermo,
     ritaglioRitratto,

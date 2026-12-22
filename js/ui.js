@@ -258,7 +258,7 @@ function vScontro5e(){
  h+=`<div class="arena-body">
   <div class="arena-mappa">
    <div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>
-   ${v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:''}
+   ${v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:''}
    ${lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:''}
    <div class="arena-leg"><span><i class="lg-v"></i>muovi</span><span><i class="lg-r"></i>attacca</span><span><i class="lg-n"></i>nebbia</span><span><i class="lg-o"></i>turno</span></div>
    ${pan==='cronaca'?`<div class="arena-drawer"><div class="arena-drawer-h"><span>Cronaca dello scontro</span><button class="bt-mini" data-u="s5e_pannello:cronaca">✕</button></div><div class="arena-drawer-b">${v.log.slice(-14).reverse().map((t,i)=>`<div class="xs${i<Math.max(1,v.log.length-nuoveDa)?' nuova':''}" style="padding:4px 0;border-bottom:1px solid var(--bronze-soft)">${esc(t)}</div>`).join('')}</div></div>`:''}
@@ -1030,6 +1030,7 @@ document.addEventListener('click',e=>{
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
   case 's5e':{APP.s5ePannello=null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e_conferma':{const q=vista5()?.selezione;if(q)tocca5e(q);return}
   case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
   case 'toggle_scossa':{
    const D=window.SQ_DADO3D;if(!D)return;
