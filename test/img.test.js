@@ -22,6 +22,7 @@ test('scena senza immagine propria: PNG come prima, altrimenti riserva dello str
 
 test('variabiliUi: accende solo le variabili degli asset presenti in art/ui', () => {
   const IMG = carica();
+  for (const k of Object.keys(IMG.files)) if (k.startsWith('ui/')) delete IMG.files[k]; /* indipendente dagli asset UI presenti in art/ui */
   assert.deepEqual(IMG.variabiliUi(), {});
   IMG.files['ui/ui_bottone_primario'] = 1;
   const v = IMG.variabiliUi();
