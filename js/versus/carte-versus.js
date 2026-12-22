@@ -44,7 +44,16 @@
   }
   const CREATURE = Object.values(NEM.NEMICI).filter((n) => n.ruolo !== 'boss' && !(n.strato === 11 && n.ruolo === 'capo')).map(creatura);
   // Il Guardiano del fondo: il capo dell'ultimo strato. Non sta nel mazzo: si sfida allo strato 11.
-  const GUARDIANO = (() => { const c = creatura(NEM.capo(11)); return { ...c, forza: 18, orrore: 4, premio: 0, strati: 1, cd: 18, guardiano: true, testo: 'Il Guardiano del fondo. Solo chi lo abbatte scende nel Baratro.' }; })();
+  const GUARDIANO = (() => { const c = creatura(NEM.capo(11)); return { ...c, forza: 18, orrore: 4, premio: 0, strati: 1, cd: 18, guardiano: true, sigillo: 2, titolo: 'il Custode dei sigilli',
+    regola: 'Forza 18. Ogni creatura che uccidi allo strato 11 spezza un suo sigillo: +2 contro di lui.', testo: 'Il Guardiano del fondo. Solo chi lo abbatte scende nel Baratro.' }; })();
+  // A ogni partita sul fondo attende uno dei Guardiani, ciascuno con la sua regola
+  const base = { tipo: 'creatura', mazzo: 'soglie', ruolo: 'capo', strato: 11, premio: 0, strati: 1, guardiano: true, ferita: { tipo: 'strato', n: 1 } };
+  const GUARDIANI = [GUARDIANO,
+    { ...base, id: 'g_tsathoggua', nome: 'Tsathoggua', titolo: 'il Dormiente', img: 'm_caigo_che_cammina', forza: 15, orrore: 5, cd: 16, sigillo: 2, perdita: 'precipita',
+      regola: 'Forza 15, più debole degli altri. Ma chi lo sfida e perde non fugge: precipita di 2 strati e perde 4 Sanità. Ogni sigillo spezzato allo strato 11: +2.', testo: 'Dorme sul fondo. Il suo risveglio costa caro.' },
+    { ...base, id: 'g_nyarlathotep', nome: 'Nyarlathotep', titolo: 'il Regista', img: 'm_l_appello', forza: 13, perRivale: 1, cresce: 2, orrore: 4, cd: 18, sigillo: 3,
+      regola: 'Forza 13, più 1 per ogni rivale al tavolo. Ogni sfida fallita lo rafforza di 2 per tutti. Ogni sigillo spezzato allo strato 11 vale +3.', testo: 'Ha scritto lui questa corsa. Ride di chi cade.' }
+  ];
 
   /* ---------- Altre Soglie ---------- */
   const SUSSURRI = [
@@ -105,13 +114,15 @@
     { id: 'fumo_di_ambra', nome: 'Fumo d\'ambra', fugaCerta: true, valore: 200, testo: 'Se perdi lo scontro, fuggi senza tirare.' },
     { id: 'tintura_di_papavero', nome: 'Tintura di papavero', cura: 6, valore: 200, testo: 'Fuori dallo scontro: recuperi 6 Sanità.' },
     { id: 'preghiera_spezzata', nome: 'Preghiera spezzata', cura: 10, valore: 300, testo: 'Fuori dallo scontro: recuperi 10 Sanità.' },
-    { id: 'sigillo_antico', nome: 'Sigillo antico', annulla: true, valore: 300, testo: 'Annulla un Sussurro appena giocato su di te (si usa da solo).' }
+    { id: 'sigillo_antico', nome: 'Sigillo antico', annulla: true, valore: 300, testo: 'Annulla un Sussurro appena giocato su di te (si usa da solo).' },
+    { id: 'sangue_per_sangue', nome: 'Sangue per sangue', bonus: 5, costoSan: 3, valore: 150, testo: 'Nel tuo scontro: +5 alla tua parte, ma perdi 3 Sanità.' }
   ].map((c) => ({ ...c, tipo: 'monouso', mazzo: 'reliquiari' }));
 
   const ALTRI_RELIQUIARI = [
     { id: 'borsa_di_lumite', nome: 'Borsa di lumite', tipo: 'lumite', lumite: 300, valore: 0, testo: 'Giocala: +300 lumite.' },
     { id: 'scrigno_del_naufrago', nome: 'Scrigno del naufrago', tipo: 'lumite', lumite: 600, valore: 0, testo: 'Giocala: +600 lumite.' },
-    { id: 'scorciatoia', nome: 'Scorciatoia nella roccia', tipo: 'scendi', valore: 0, testo: 'Nel tuo turno: scendi di uno strato (mai fino al fondo).' }
+    { id: 'scorciatoia', nome: 'Scorciatoia nella roccia', tipo: 'scendi', valore: 0, testo: 'Nel tuo turno: scendi di uno strato (mai fino al fondo).' },
+    { id: 'mano_lesta', nome: 'Mano lesta', tipo: 'furto', valore: 0, testo: 'Nel tuo turno: ruba una carta a caso dalla mano di un rivale.' }
   ].map((c) => ({ ...c, mazzo: 'reliquiari' }));
 
   /* ---------- Stigmi del Versus: un potere e un difetto ---------- */
@@ -141,22 +152,26 @@
     ...CREATURE.map((c) => [c.id, c.strato <= 3 ? 2 : 1]),
     ...SUSSURRI.map((c) => [c.id, 3]),
     ['furia_del_pozzo', 4], ['antico_ridesto', 2], ['nebbia_complice', 4], ['carne_debole', 3],
-    ['richiamo_dal_buio', 4], ['voltafaccia', 4]
+    ['richiamo_dal_buio', 4], ['voltafaccia', 4], ['cappio_reciso', 3], ['lusinga', 2]
   ];
   const RELIQUIARI = [
     ...EQUIP.map((c) => [c.id, c.bonus >= 4 ? 1 : 2]),
     ...MONOUSO.map((c) => [c.id, 2]),
-    ['borsa_di_lumite', 3], ['scrigno_del_naufrago', 2], ['scorciatoia', 2]
+    ['borsa_di_lumite', 3], ['scrigno_del_naufrago', 2], ['scorciatoia', 2], ['mano_lesta', 2]
   ];
 
   const CARTE = {};
-  for (const c of [...CREATURE, GUARDIANO, ...SUSSURRI, ...POTENZIAMENTI, ...SPECIALI, ...EQUIP, ...MONOUSO, ...ALTRI_RELIQUIARI]) CARTE[c.id] = c;
+  const INGANNI = [
+    { id: 'cappio_reciso', nome: 'Cappio reciso', tipo: 'cappio', mazzo: 'soglie', valore: 0, testo: 'In uno scontro con un patto: tagli la corda, l\'alleato precipita fuori e il patto salta.' },
+    { id: 'lusinga', nome: 'Lusinga', tipo: 'lusinga', mazzo: 'soglie', valore: 0, testo: 'Quando qualcuno offre un patto a un altro: ti fai avanti tu, e il patto ora è per te.' }
+  ];
+  for (const c of [...CREATURE, ...GUARDIANI, ...INGANNI, ...SUSSURRI, ...POTENZIAMENTI, ...SPECIALI, ...EQUIP, ...MONOUSO, ...ALTRI_RELIQUIARI]) CARTE[c.id] = c;
   const idDi = (uid) => String(uid).split('#')[0];
   const carta = (uid) => CARTE[idDi(uid)] || null;
   // Quanto conviene tenere una carta in mano (per il Pegno automatico e i bot)
   function pregio(uid) {
     const c = carta(uid); if (!c) return 0;
-    const t = { voltafaccia: 320, potenziamento: 230 + (c.bonus || 0) * 10, richiamo: 160, sussurro: 210, scendi: 900, lumite: 400 }[c.tipo];
+    const t = { voltafaccia: 320, cappio: 250, lusinga: 200, furto: 260, potenziamento: 230 + (c.bonus || 0) * 10, richiamo: 160, sussurro: 210, scendi: 900, lumite: 400 }[c.tipo];
     if (t != null) return t;
     if (c.tipo === 'equip') return 150 + c.bonus * 60;
     if (c.tipo === 'monouso') return 120 + (c.bonus || 3) * 30;
@@ -167,7 +182,7 @@
 
   const SQ_VSCARTE = {
     STRATI, SAN_MAX, SAN_RITORNO, MANO_MAX, COSTO_STRATO, FINESTRA_MS, STIGMI, STIGMI_CASUALI, STIGMI_MAX, VOCAZIONI,
-    CARTE, GUARDIANO, CREATURE, SUSSURRI, POTENZIAMENTI, EQUIP, MONOUSO,
+    CARTE, GUARDIANO, GUARDIANI, CREATURE, SUSSURRI, POTENZIAMENTI, EQUIP, MONOUSO,
     carta, idDi, testoFerita, pregio, mazzoSoglie: () => componi(SOGLIE), mazzoReliquiari: () => componi(RELIQUIARI)
   };
   if (isNode) module.exports = SQ_VSCARTE; else root.SQ_VSCARTE = SQ_VSCARTE;

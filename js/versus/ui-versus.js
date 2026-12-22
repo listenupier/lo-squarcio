@@ -26,7 +26,8 @@
     rosario_di_vertebre: 'o_amuleto', stivali_del_guado: 'o_cuoio', ferri_da_ghiaccio: 'o_moschettone', ancora_del_martire: 'o_battaglio', tamburo_di_pelle: 'o_campanella',
     olio_di_balena: 'o_tonico', polvere_nera: 'o_fiala_esplosiva', fiala_di_icore: 'o_elisir', sale_benedetto: 'o_sale_nero', fumo_di_ambra: 'o_incenso',
     tintura_di_papavero: 'o_tonico', preghiera_spezzata: 'o_diario', sigillo_antico: 'o_nome_fondo', borsa_di_lumite: 'o_moneta', scrigno_del_naufrago: 'o_moneta',
-    scorciatoia: 'o_corda_benedetta', richiamo_dal_buio: 's_mostro', voltafaccia: 'o_due_pugnali'
+    scorciatoia: 'o_corda_benedetta', richiamo_dal_buio: 's_mostro', voltafaccia: 'o_due_pugnali',
+    cappio_reciso: 'o_lama_lumite', lusinga: 'o_maschera_tessitore', mano_lesta: 'o_guanti_amianto', sangue_per_sangue: 'o_veleno_ragno'
   };
   const ICONA_TIPO = { sussurro: 's_evento', potenziamento: 's_elite', equip: 'o_spada_lunga', monouso: 'o_elisir' };
   function arte(c) {
@@ -157,11 +158,13 @@
   }
   function regole() {
     return `<details class="pan"><summary>Come si gioca</summary><div class="sm">
-      <p><b>Obiettivo.</b> Scendere per primi allo strato 12, Il Baratro. Dallo strato 11 si sfida il Guardiano: solo chi lo abbatte vince. Ogni creatura uccisa allo strato 11 spezza uno dei suoi sigilli (+2 contro di lui).</p>
+      <p><b>Obiettivo.</b> Scendere per primi allo strato 12, Il Baratro. Dallo strato 11 si sfida il Guardiano: solo chi lo abbatte vince. Ogni creatura uccisa allo strato 11 spezza uno dei suoi sigilli. A ogni partita il Guardiano cambia: Yhuun (forza 18), Tsathoggua (più debole, ma chi perde precipita di 2 strati) o Nyarlathotep (cresce a ogni sfida fallita). Con 5-6 giocatori si parte dallo strato 2.</p>
       <p><b>Il turno.</b> 1) Varca la Soglia: scopri una carta. Una creatura si combatte subito (se è più forte di te di 6 o più non sale fin qui: resta nella tua mano); un Sussurro ti colpisce. 2) Se non hai combattuto: sfida una creatura dalla tua mano, oppure fruga e prendi una Soglia coperta. 3) A fine turno tieni al massimo 5 carte: le altre le lasci a Caldrith Venn in cambio di lumite.</p>
       <p><b>Lo scontro.</b> La tua forza è strato + oggetti + Stigmi, più un d6. Il pannello dello scontro mostra le probabilità di vincere e di fuggire. La creatura somma la sua forza e un d6; i pareggi li vince lei. Se vinci scendi di strato (due per i signori) e peschi Reliquiari. Se perdi fuggi con un d20 contro la sua CD: se fallisci arriva la sua Ferita.</p>
       <p><b>La finestra.</b> A ogni scontro tutti hanno 12 secondi per intervenire: potenziare la creatura, aiutare con un oggetto, sussurrare. Ogni carta giocata riapre i 12 secondi. Chi non ha carte utili passa da solo.</p>
       <p><b>Patti e tradimenti.</b> Chi combatte può offrire a un rivale parte del bottino per aiutarlo. Chi ha Voltafaccia può tradire a metà scontro e passare con le creature: riceve lo Stigma Spergiuro, visibile a tutti.</p>
+      <p><b>Inganni.</b> Cappio reciso taglia fuori l'alleato di uno scontro. Lusinga ti fa prendere il posto di chi ha ricevuto un patto. Mano lesta ruba una carta a caso. Sangue per sangue dà +5 nel tuo scontro al costo di 3 Sanità.</p>
+      <p><b>Bot.</b> Lo Sciacallo ostacola chi è avanti e accetta patti per tradirli; il Mercante aiuta chi paga; il Cauto gioca per sé.</p>
       <p><b>Sanità.</b> Ogni creatura ha un Orrore che toglie Sanità, e anche fuggire costa. A 0 sei Perduto: salti il tuo turno e per un giro giochi per il Baratro (puoi solo affossare gli altri, e rubi una carta a chi uccide). Poi torni con 10 Sanità e uno Stigma.</p>
       <p><b>Stigmi.</b> Marchi permanenti con un potere e un difetto. Puoi anche abbracciarne uno: due Reliquiari subito, ma il segno resta.</p>
       <p><b>Caldrith Venn.</b> Nel tuo turno compra gli oggetti a lumite. Con 1000 lumite scendi di uno strato, ma il fondo non si compra. Una sola Scorciatoia per turno.</p></div></details>`;
@@ -179,21 +182,22 @@
   function vRivali() {
     const V = APP.V;
     return `<div class="rivali">${V.ordine.map((id) => { const g = gioc(id); if (!g) return ''; return `<div class="riv ${V.turno?.chi === id ? 'turno' : ''} ${id === V.io ? 'io' : ''} ${g.perduto ? 'perduto' : ''}">
-      <div class="n">${esc(g.nome)}${id === V.io ? ' (tu)' : ''}</div>
+      <div class="n">${esc(g.nome)}${id === V.io ? ' (tu)' : ''}</div>${g.carattere ? `<div class="xs" style="color:var(--oro)">${esc(({ sciacallo: 'Sciacallo: ostacola e tradisce', mercante: 'Mercante: aiuta chi paga', cauto: 'Cauto: gioca per sé' })[g.carattere] || '')}</div>` : ''}
       <div class="xs mut">Strato ${g.strato}/12 · forza ${V.forze[id]}</div><div class="barra"><b style="width:${g.strato / 12 * 100}%"></b></div>
       <div class="xs mut">Sanità ${g.san}/${K.SAN_MAX}</div><div class="barra san"><b style="width:${g.san / K.SAN_MAX * 100}%"></b></div>
       <div class="xs mut">${g.nMano} carte · ${g.lumite} lumite</div>
       ${g.perduto ? '<span class="tag p">Perduto</span>' : ''}${g.stigmi.map((s) => `<span class="tag stig" title="${esc(K.STIGMI[s]?.testo)}">${esc(K.STIGMI[s]?.nome)}</span>`).join('')}
       ${g.equip.length ? `<div class="xs" style="margin-top:3px;color:#bbb">${g.equip.map((u) => esc(K.carta(u)?.nome)).join(', ')}</div>` : ''}</div>`; }).join('')}</div>`;
   }
+  const guard = () => (APP.V && K.carta(APP.V.guardiano)) || K.GUARDIANO;
   function vDiscesa() {
-    const V = APP.V;
-    return `<div class="discesa" aria-label="La discesa">${K.STRATI.map((s, i) => { const qui = V.giocatori.filter((g) => g.strato === i + 1); const tu = qui.some((g) => g.id === V.io); return `<span class="${i === 11 ? 'f' : qui.length ? 'c' : ''}" title="${esc(s)}${qui.length ? ': ' + esc(qui.map((g) => g.nome).join(', ')) : ''}">${i + 1}${qui.length ? `<span class="pg">${qui.length > 2 ? '×' + qui.length : qui.map((g) => esc(g.nome.slice(0, 1).toUpperCase())).join('')}${tu ? '•' : ''}</span>` : ''}</span>`; }).join('')}</div>`;
+    const V = APP.V, G = guard();
+    return `<p class="xs mut" style="margin:4px 2px" title="${esc(G.regola)}">Sul fondo attende <b>${esc(G.nome)}</b>, ${esc(G.titolo || '')}: ${esc(G.regola)}</p><div class="discesa" aria-label="La discesa">${K.STRATI.map((s, i) => { const qui = V.giocatori.filter((g) => g.strato === i + 1); const tu = qui.some((g) => g.id === V.io); return `<span class="${i === 11 ? 'f' : qui.length ? 'c' : ''}" title="${esc(s)}${qui.length ? ': ' + esc(qui.map((g) => g.nome).join(', ')) : ''}">${i + 1}${qui.length ? `<span class="pg">${qui.length > 2 ? '×' + qui.length : qui.map((g) => esc(g.nome.slice(0, 1).toUpperCase())).join('')}${tu ? '•' : ''}</span>` : ''}</span>`; }).join('')}</div>`;
   }
   function cartaHtml(uid, opt) {
     const c = K.carta(uid); if (!c) return '';
     opt = opt || {};
-    const tipi = { creatura: c.ruolo === 'capo' ? 'Signore di strato' : 'Creatura', sussurro: 'Sussurro', potenziamento: 'Potenziamento', richiamo: 'Richiamo', voltafaccia: 'Tradimento', equip: ({ mano: 'Una mano', due_mani: 'Due mani', corpo: 'Corpo', testa: 'Testa', amuleto: 'Amuleto', piedi: 'Piedi' })[c.slot], monouso: 'Monouso', lumite: 'Lumite', scendi: 'Scorciatoia' };
+    const tipi = { creatura: c.ruolo === 'capo' ? 'Signore di strato' : 'Creatura', sussurro: 'Sussurro', potenziamento: 'Potenziamento', richiamo: 'Richiamo', voltafaccia: 'Tradimento', equip: ({ mano: 'Una mano', due_mani: 'Due mani', corpo: 'Corpo', testa: 'Testa', amuleto: 'Amuleto', piedi: 'Piedi' })[c.slot], monouso: 'Monouso', lumite: 'Lumite', scendi: 'Scorciatoia', cappio: 'Inganno', lusinga: 'Inganno', furto: 'Furto' };
     const st = c.tipo === 'creatura' ? `Forza ${c.forza} · Orrore ${c.orrore} · CD ${c.cd} · premio ${c.premio}<br><span class="mut">Ferita: ${esc(K.testoFerita(c.ferita))}</span>` : c.valore ? `Valore ${c.valore} lumite` : '';
     return `<div class="carta ${c.mazzo} ${opt.gioc ? 'gioc' : ''} ${opt.gioc && APP.pulsa && APP.V?.finestra ? 'puoi' : ''} ${opt.sel ? 'sel' : ''}" data-a="sel" data-v="${esc(uid)}">
       <div class="tp">${esc(tipi[c.tipo] || '')}</div>${c.img ? `<img src="${esc(imgUrl(c.img))}" alt="" loading="lazy">` : arte(c)}<div class="nm">${esc(c.nome)}</div>
@@ -208,9 +212,11 @@
       if (x.azione === 'equipaggia') out.push(btn('equip', uid, 'Indossa', 'lum'));
       else if (x.azione === 'usa') out.push(btn('usa', uid, 'Usa', 'lum'));
       else if (x.azione === 'sfida') out.push(btn('sfida', uid, 'Sfidala ora', 'sang'));
+      else if (x.azione === 'furto') for (const t of altri.filter((t) => t.nMano > 0)) out.push(btn('furto', uid + '|' + t.id, 'Ruba a ' + t.nome + ' (' + t.nMano + ')', 'sang'));
       else if (x.azione === 'sussurro') for (const t of [...altri, me]) out.push(btn('sussurro', uid + '|' + t.id, t.id === V.io ? 'Su di te' : 'Su ' + t.nome, t.id === V.io ? 'leg' : ''));
       else if (x.azione === 'gioca') {
-        if (c.tipo === 'monouso' && c.bonus) { out.push(btn('gioca_lato', uid + '|eroe', '+' + c.bonus + ' a ' + nome(V.scontro.eroe), 'lum')); out.push(btn('gioca_lato', uid + '|creature', '+' + c.bonus + ' alle creature', 'sang')); }
+        if (c.tipo === 'monouso' && c.costoSan) out.push(btn('gioca_lato', uid + '|eroe', '+' + c.bonus + ' a te (-' + c.costoSan + ' Sanità)', 'lum'));
+        else if (c.tipo === 'monouso' && c.bonus) { out.push(btn('gioca_lato', uid + '|eroe', '+' + c.bonus + ' a ' + nome(V.scontro.eroe), 'lum')); out.push(btn('gioca_lato', uid + '|creature', '+' + c.bonus + ' alle creature', 'sang')); }
         else if (c.tipo === 'potenziamento' && V.scontro.creature.length > 1) V.scontro.creature.forEach((cr, i) => out.push(btn('gioca_i', uid + '|' + i, 'Su ' + K.carta(cr.uid).nome)));
         else out.push(btn('gioca', uid, 'Gioca', c.tipo === 'voltafaccia' || c.bonus > 0 ? 'sang' : 'lum'));
       }
@@ -275,7 +281,7 @@
     const eroeG = gioc(sc.eroe), cdMax = Math.max(...sc.creature.map((c) => K.carta(c.uid).cd));
     const pf = probFuga(cdMax, eroeG ? R.modFuga(eroeG) : 0);
     const quote = `<p class="xs" style="text-align:center;margin:2px 0 8px"><b style="color:${pv >= 60 ? 'var(--ok)' : pv >= 30 ? 'var(--oro)' : 'var(--sangl)'}">Vittoria ${pv}%</b> · se perde, fuga riuscita ${pf}%</p>`;
-    return `<div class="pan scontro"><div class="row sp"><div class="tit">${guardiano ? 'Il Guardiano del fondo' : 'Scontro'}</div><span class="xs mut">${esc(nome(sc.eroe))}${sc.alleato ? ' + ' + esc(nome(sc.alleato)) : ''}${sc.traditore ? ' (tradito!)' : ''}</span></div>
+    return `<div class="pan scontro"><div class="row sp"><div class="tit">${guardiano ? esc(guard().nome) + ', ' + esc(guard().titolo || 'il Guardiano') : 'Scontro'}</div><span class="xs mut">${esc(nome(sc.eroe))}${sc.alleato ? ' + ' + esc(nome(sc.alleato)) : ''}${sc.traditore ? ' (tradito!)' : ''}</span></div>
       <div class="creature">${sc.creature.map((c) => { const k = K.carta(c.uid); return `<div class="creat">${k.img ? `<img src="${esc(imgUrl(k.img))}" alt="">` : ''}<div class="nm">${esc(k.nome)}</div><div class="xs">Forza ${k.forza}${c.bonus ? ` <b style="color:${c.bonus > 0 ? 'var(--sangl)' : 'var(--ok)'}">${c.bonus > 0 ? '+' : ''}${c.bonus}</b>` : ''} · CD fuga ${k.cd}</div><div class="xs mut">Se fuggi e fallisci: ${esc(K.testoFerita(k.ferita))}</div></div>`; }).join('')}</div>
       <div class="vs"><div><div class="xs mut">${esc(nome(sc.eroe))}</div><div class="f ${fe > fc ? 'ok' : 'ko'}">${fe}</div><div class="xs mut">+ d6</div></div><div class="mut">contro</div><div><div class="xs mut">Creature</div><div class="f">${fc}</div><div class="xs mut">+ d6, vince i pareggi</div></div></div>${quote}
       ${fin ? `<div class="timer"><b id="timer"></b></div><p class="xs mut" id="attesa">${attesa.length ? 'Può ancora intervenire: ' + attesa.map((x) => (x === V.io ? 'tu' : esc(nome(x)))).join(', ') : 'Tutti pronti'}</p>` : ''}
@@ -290,7 +296,7 @@
     if (t.fase === 'soglia') h += `<p class="sm mut" style="margin-top:0">Varca la Soglia: scopri la prima carta del mazzo. Prima puoi indossare oggetti dalla mano.</p><button class="bt sang full" data-a="varca">Varca la Soglia</button>`;
     else if (t.fase === 'scelta') {
       h += `<p class="sm mut" style="margin-top:0">Nessuno scontro. Sfida una creatura dalla tua mano (toccala) o fruga nell'ombra.</p><div class="grid2"><button class="bt leg" data-a="fruga">Fruga nell'ombra</button>${me.strato >= 11 ? '<button class="bt sang" data-a="guardiano">Sfida il Guardiano</button>' : `<button class="bt leg" disabled>Guardiano dallo strato 11</button>`}</div>`;
-      if (me.strato >= 11) h += `<p class="xs mut">Guardiano: forza ${K.GUARDIANO.forza} + d6, Orrore ${K.GUARDIANO.orrore}. La tua forza: ${V.forze[V.io]}${me.malus ? ' -' + me.malus : ''}${me.sigilli ? ' +' + (R.SIGILLO * me.sigilli) + ' (sigilli spezzati)' : ''} + d6. Contro di lui niente alleati. Ogni creatura che uccidi qui spezza un sigillo: +2 contro di lui.</p>`;
+      if (me.strato >= 11) { const G = guard(); const sg = R.sigilloDi(V); h += `<p class="xs mut">${esc(G.nome)}: forza ${G.forza + R.extraGuardiano(V)} + d6, Orrore ${G.orrore}. La tua forza: ${V.forze[V.io]}${me.malus ? ' -' + me.malus : ''}${me.sigilli ? ' +' + (sg * me.sigilli) + ' (sigilli spezzati)' : ''} + d6. Contro di lui niente alleati. ${esc(G.regola)}</p>`; }
     } else {
       h += ultimi(3);
       const troppe = me.mano.length - K.MANO_MAX;
@@ -307,7 +313,7 @@
   function vFine() {
     const V = APP.V, w = gioc(V.vincitore);
     const ord = V.giocatori.slice().sort((a, b) => b.strato - a.strato);
-    return `<div class="pan hero" style="text-align:center"><img class="hero-img" src="${esc(imgUrl(K.GUARDIANO.img))}" alt=""><div class="hero-tx"><h1>${esc(w?.nome)}</h1><p>ha abbattuto il Guardiano ed è sceso nel Baratro.${V.vincitore === V.io ? ' Hai vinto la corsa.' : ''}</p><p class="mut sm">Caldrith Venn sorride. Il desiderio ha sempre un prezzo.</p></div></div>
+    return `<div class="pan hero" style="text-align:center"><img class="hero-img" src="${esc(imgUrl(guard().img))}" alt=""><div class="hero-tx"><h1>${esc(w?.nome)}</h1><p>ha abbattuto ${esc(guard().nome)} ed è sceso nel Baratro.${V.vincitore === V.io ? ' Hai vinto la corsa.' : ''}</p><p class="mut sm">Caldrith Venn sorride. Il desiderio ha sempre un prezzo.</p></div></div>
       <div class="pan"><div class="tit">Classifica</div>${ord.map((g, i) => `<div class="row sp" style="padding:5px 0;border-bottom:1px solid #222"><span>${i + 1}. <b>${esc(g.nome)}</b></span><span class="sm mut">strato ${g.strato}${g.stigmi.length ? ' · ' + g.stigmi.length + (g.stigmi.length === 1 ? ' Stigma' : ' Stigmi') : ''}</span></div>`).join('')}</div>
       ${vLog()}<button class="bt sang full" data-a="esci">Torna all'inizio</button>`;
   }
@@ -400,6 +406,7 @@
       case 'usa': APP.sel = null; return manda({ type: 'usa', uid: v });
       case 'sfida': APP.sel = null; return manda({ type: 'sfida', uid: v });
       case 'sussurro': { const [u, t] = v.split('|'); APP.sel = null; return manda({ type: 'sussurro', uid: u, a: t }); }
+      case 'furto': { const [u, t] = v.split('|'); APP.sel = null; return manda({ type: 'furto', uid: u, a: t }); }
       case 'gioca': APP.sel = null; return manda({ type: 'gioca', uid: v });
       case 'gioca_lato': { const [u, l] = v.split('|'); APP.sel = null; return manda({ type: 'gioca', uid: u, lato: l }); }
       case 'gioca_i': { const [u, i] = v.split('|'); APP.sel = null; return manda({ type: 'gioca', uid: u, i: +i }); }

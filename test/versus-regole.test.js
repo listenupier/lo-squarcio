@@ -253,3 +253,66 @@ test('una sola scorciatoia per turno', () => {
   assert.ok(R.applica(S, { type: 'usa', uid: 'scorciatoia#2' }, { dev: 'd0', ora: 0 }));
   assert.equal(g(S, 'd0').strato, 2);
 });
+
+test('a ogni partita un Guardiano a caso, con la sua regola', () => {
+  const visti = new Set();
+  for (let s = 1; s <= 40; s++) { const S = tavolo(3, s); visti.add(S.guardiano); assert.ok(K.carta(S.guardiano).guardiano); }
+  assert.equal(visti.size, K.GUARDIANI.length);
+});
+
+test('Tsathoggua: chi lo sfida e perde precipita di 2 strati, senza fuga', () => {
+  const S = tavolo(); S.guardiano = 'g_tsathoggua'; const e = g(S, 'd0'); e.strato = 11; S.turno.fase = 'scelta';
+  assert.equal(R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 }), null);
+  S.scontro.bonusCreature = 50; // perde di sicuro
+  for (const x of S.giocatori) R.applica(S, { type: 'passo' }, { dev: x.id, ora: 1 });
+  assert.equal(e.strato, 9); assert.equal(S.scontro, null);
+});
+
+test('Nyarlathotep: forza secondo i rivali, e cresce a ogni sfida fallita', () => {
+  const S = tavolo(4); S.guardiano = 'g_nyarlathotep'; const e = g(S, 'd0'); e.strato = 11; S.turno.fase = 'scelta';
+  assert.equal(R.extraGuardiano(S), 3);
+  R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 });
+  assert.equal(R.forzaCreature(S), 16);
+  S.scontro.bonusCreature = 50;
+  for (const x of S.giocatori) R.applica(S, { type: 'passo' }, { dev: x.id, ora: 1 });
+  assert.equal(R.extraGuardiano(S), 5);
+});
+
+test('Cappio reciso: l\'alleato esce dallo scontro e il patto salta', () => {
+  const S = tavolo(); g(S, 'd0').strato = 6; g(S, 'd1').strato = 5;
+  inCima(S, 'soglie', 'kordath#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  R.applica(S, { type: 'chiedi_aiuto', a: 'd1', premio: 1 }, { dev: 'd0', ora: 0 });
+  R.applica(S, { type: 'rispondi_patto', si: true }, { dev: 'd1', ora: 0 });
+  assert.equal(S.scontro.alleato, 'd1');
+  g(S, 'd2').mano.push('cappio_reciso#1');
+  assert.equal(R.applica(S, { type: 'gioca', uid: 'cappio_reciso#1' }, { dev: 'd2', ora: 0 }), null);
+  assert.equal(S.scontro.alleato, null); assert.equal(S.scontro.patto, null);
+});
+
+test('Lusinga: chi la gioca prende il posto di chi ha ricevuto il patto', () => {
+  const S = tavolo(); g(S, 'd0').strato = 6;
+  inCima(S, 'soglie', 'kordath#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  R.applica(S, { type: 'chiedi_aiuto', a: 'd1', premio: 2 }, { dev: 'd0', ora: 0 });
+  g(S, 'd2').mano.push('lusinga#1');
+  assert.equal(R.applica(S, { type: 'gioca', uid: 'lusinga#1' }, { dev: 'd2', ora: 0 }), null);
+  assert.equal(S.scontro.patto.a, 'd2');
+  assert.equal(R.applica(S, { type: 'rispondi_patto', si: true }, { dev: 'd2', ora: 0 }), null);
+  assert.equal(S.scontro.alleato, 'd2');
+});
+
+test('Mano lesta ruba una carta; Sangue per sangue dà +5 e costa 3 Sanità', () => {
+  const S = tavolo(); S.turno.fase = 'scelta';
+  g(S, 'd0').mano.push('mano_lesta#1'); g(S, 'd1').mano.push('olio_di_balena#1');
+  assert.equal(R.applica(S, { type: 'furto', uid: 'mano_lesta#1', a: 'd1' }, { dev: 'd0', ora: 0 }), null);
+  assert.ok(g(S, 'd0').mano.includes('olio_di_balena#1')); assert.equal(g(S, 'd1').mano.length, 0);
+  const T = tavolo(); g(T, 'd0').strato = 6; inCima(T, 'soglie', 'kordath#1'); R.applica(T, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  const san = g(T, 'd0').san, f = R.forzaEroe(T); g(T, 'd0').mano.push('sangue_per_sangue#1');
+  assert.equal(R.applica(T, { type: 'gioca', uid: 'sangue_per_sangue#1', lato: 'eroe' }, { dev: 'd0', ora: 0 }), null);
+  assert.equal(R.forzaEroe(T), f + 5); assert.equal(g(T, 'd0').san, san - 3);
+});
+
+test('bot con caratteri: tutte le partite finiscono e ogni carattere vince qualche volta', () => {
+  const vinti = {};
+  for (let s = 1; s <= 60; s++) { const r = B.partita(3, s); assert.ok(r.finita); const w = r.S.giocatori.find((x) => x.id === r.S.vincitore); vinti[w.carattere] = (vinti[w.carattere] || 0) + 1; }
+  for (const c of B.ORDINE_CARATTERI) assert.ok(vinti[c] >= 5, c + ' vince troppo poco');
+});

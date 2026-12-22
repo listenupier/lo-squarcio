@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
   const REFRESH = () => { const S = window.SQ_VSUI.APP.sess.S, V = window.SQ_VS.vistaPer(S, S.host, Date.now()); V.ricevutaIl = Date.now(); window.SQ_VSUI.APP.V = V; window.SQ_VSUI.render(); };
   const chiudiOv = async (p) => { await p.waitForTimeout(250); await p.evaluate(() => document.getElementById('ov').classList.remove('on')); };
   // 1) scontro con patto, tutto a tocchi
-  await H.evaluate(() => { const S = window.SQ_VSUI.APP.sess.S; S.turno.chi = S.host; S.turno.fase = 'soglia'; S.mazzi.soglie.push('sodd#2'); for (const g of S.giocatori) g.mano = g.mano.filter(u => !/^(furia|antico|nebbia|carne|richiamo|voltafaccia|olio|polvere|fiala|sale|fumo|eco_|voce|corda|ruggine|mani|segno|ombra|debito)/.test(u)); });
+  await H.evaluate(() => { const S = window.SQ_VSUI.APP.sess.S; S.turno.chi = S.host; S.turno.fase = 'soglia'; S.mazzi.soglie.push('sodd#2'); for (const g of S.giocatori) g.mano = g.mano.filter(u => !/^(cappio|lusinga|sangue|furia|antico|nebbia|carne|richiamo|voltafaccia|olio|polvere|fiala|sale|fumo|eco_|voce|corda|ruggine|mani|segno|ombra|debito)/.test(u)); });
   await H.evaluate(REFRESH);
   await H.click('[data-a=varca]'); await chiudiOv(H);
   await H.waitForSelector('.scontro');
