@@ -188,27 +188,38 @@ function vHome(){
    Stesse azioni e stessi campi (jc, tn, imp) della home classica: cambia solo la disposizione. */
 /* il logo è un file solo: per cambiarlo basta sostituire gli SVG in art/logo */
 const LOGO={lungo:'art/logo/logo-il-baratro.svg',corto:'art/logo/logo-il-baratro-corto.svg'};
+/* Home dalle tavole di Pietro (stile v4). L'aspetto segue le immagini di riferimento: qui solo struttura e azioni. */
+const HOME_ART='art/home/';
+const HOME_FRASI={Borin:'La roccia tiene. Sempre.',Maren:'La fede mi guida. Anche qui.',Pip:'Faccio in fretta. E in silenzio.',Lyra:'La luce conosce altre strade.'};
 function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
  const sc=!!window.SQ_DADO3D?.scossaAttiva?.();
- const voce=(k,tit,sotto,corpo,aperta)=>`<details class="tt-voce" name="tt" data-k="${k}" ${aperta||APP.aperti.has(k)?'open':''}><summary><span class="tt-v">${tit}</span><small>${sotto}</small></summary><div class="tt-corpo">${corpo}</div></details>`;
- const azione=(attr,tit,sotto,prim,tag='button')=>`<${tag} ${tag==='button'?'type="button" ':''}class="tt-voce tt-az${prim?' prim':''}" ${attr}><span class="tt-v">${tit}</span><small>${sotto}</small></${tag}>`;
- let m='';
- if(haSalv){
-  m+=azione('data-u="riapri"','Riprendi',`${esc(salv.nome)} · capitolo ${Math.min(C.CAP.length,salv.c.cap+1)}`,true);
-  if(bk.length)m+=voce('bk','Copie di sicurezza','Torna indietro',bk.map((b,i)=>`<button class="bt leg full" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join(''));
- }
- if(R5&&eroi.length)m+=azione('href="#tt-vetrina"',haSalv?'Nuova discesa':'Scendi subito','Gioca da solo',!haSalv,'a');
- m+=voce('tt_apri','Apri una partita','Con gli amici',`<p>Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu.</p><label for="tn">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}"><button class="bt sang full" data-u="nuova">${haSalv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button><details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary>Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato"></textarea><button class="bt leg full" data-u="importa">Carica e apri</button></details>`);
- if(!NET.LOCALE)m+=voce('tt_entra','Entra al tavolo','Hai un codice',`<label for="jc">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" class="tt-codice" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}"><button class="bt sang full" data-u="entra">Siediti</button>`,!!pre);
- if(TUT||S5D)m+=azione('data-u="tutorial"','Tutorial','Due minuti, mai giocato');
- m+=azione(`href="versus.html${NET.LOCALE?'?locale':''}"`,'Corsa al fondo','Sfida tra amici',false,'a');
- const vet=eroi.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];return `<button type="button" class="eroe-r" data-u="rapida:${a.id}"><span class="eroe-img">${ritratto({razza:a.razza,nome:n,genere:g,background:bg})}</span><span class="tt-nome"><b>${esc(n)}</b><span class="xs">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span><span class="xs mut">${esc(d)}</span></span></button>`}).join('');
- return `<div class="tt"><div class="tt-scena" aria-hidden="true"></div>
- <section class="tt-sx"><div class="tt-logo"><h1><picture><source media="(max-width:520px)" srcset="${LOGO.corto}"><img src="${LOGO.lungo}" alt="Il Baratro"></picture></h1></div>
- <p class="tt-tag">${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati alla discesa. Dal fondo qualcuno chiama i vostri nomi.'}</p>
- <nav class="tt-menu" aria-label="Menu">${m}</nav>
- <div class="tt-piede"><button type="button" class="bt-mini${sc?' on':''}" data-u="toggle_scossa" aria-pressed="${sc}">Scuoti il telefono per i dadi: ${sc?'sì':'no'}</button></div></section>
- ${vet?`<section class="tt-dx" id="tt-vetrina"><p class="tt-dida"><b>Scegli il tuo condannato</b>La storia comincia subito. Gli amici possono unirsi dopo, con il codice.</p><div class="tt-vetrina eroi-rapidi">${vet}</div></section>`:''}</div>`;
+ const conArte=eroi.filter(a=>HOME_FRASI[EROI_RAPIDI[a.id]?.[0]]);
+ const scelti=conArte.length?conArte:eroi;
+ const volti=R5?scelti.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];const img=HOME_FRASI[n]?`<img src="${HOME_ART}${n.toLowerCase()}.webp" alt="" width="540" height="720" decoding="async">`:ritratto({razza:a.razza,nome:n,genere:g,background:bg});
+  return `<button type="button" class="hv-eroe" data-u="rapida:${a.id}" aria-label="Scendi da solo con ${esc(n)}"><span class="hv-volto">${img}</span><strong>${esc(n)}</strong><small>${esc(D5.RAZZE[a.razza]?.nome||a.razza)}, ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</small><i>${esc(HOME_FRASI[n]||d)}</i></button>`}).join(''):'';
+ const riprendi=haSalv?`<div class="hv-riprendi"><button type="button" class="hv-pennellata" data-u="riapri">Riprendi ${esc(salv.nome)}</button><span>capitolo ${Math.min(C.CAP.length,salv.c.cap+1)}</span></div>`:'';
+ const copie=haSalv&&bk.length?`<p class="hv-sotto">Copie di sicurezza</p>${bk.map((b,i)=>`<button type="button" class="hv-riga" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}`:'';
+ const entra=NET.LOCALE?'':`<details class="hv-entra" data-k="tt_entra" ${pre||APP.aperti.has('tt_entra')?'open':''}><summary>Hai un codice? Entra al tavolo</summary><div class="hv-form"><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Codice, es. K7QX" aria-label="Codice del tavolo" value="${esc(pre)}"><button type="button" class="hv-pennellata" data-u="entra">Siediti</button></div></details>`;
+ return `<div class="hv">
+ <div class="hv-sfondo" aria-hidden="true"><picture><source media="(max-aspect-ratio:6/5),(max-width:760px)" srcset="${HOME_ART}verticale.webp"><img class="hv-fondo" src="${HOME_ART}voragine.webp" alt=""></picture><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><img class="hv-ponte" src="${HOME_ART}ponte.webp" alt=""></div>
+ <section class="hv-main">
+  <h1 class="hv-logo"><img src="${LOGO.lungo}" alt="Il Baratro"></h1>
+  <p class="hv-tag">${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati alla discesa. Dal fondo qualcuno chiama i vostri nomi.'}</p>
+  ${riprendi}
+  ${volti?`<div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
+  <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
+   <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">${haSalv?'Inizia da capo':'Apri la lobby'}</button></div>
+   ${haSalv?'<p class="hv-avviso">Inizia da capo sovrascrive la partita salvata.</p>':''}
+   ${entra}
+  </div>
+  <div class="hv-piede">
+   <details class="hv-carica" data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary><img src="${HOME_ART}carica.svg" alt="">Carica un salvataggio</summary><div class="hv-pop"><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" aria-label="Testo del salvataggio"></textarea><button type="button" class="hv-pennellata" data-u="importa">Carica e apri</button>${copie}</div></details>
+   <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
+   ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
+   <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
+  </div>
+ </section>
+</div>`;
 }
 /* ---------- prologo: una volta sola per campagna, su ogni telefono ---------- */
 const PROLOGO=['Ad Aldrenn non è mai buio.','Ogni lampione brucia lumite: una pietra grigia che scalda, guarisce, e non finisce mai.','Nessuno chiede da dove viene.','Stanotte un mercante paga il triplo del giusto per una cassa sepolta sotto le cantine.','Ha chiesto di voi. Per nome.'];
