@@ -1,0 +1,109 @@
+/* Interfaccia «Schermata del titolo» (?ui=aaa), scelta da Pietro il 22 dic 2026.
+   Nero caldo, ottone spento, osso. La home è un menu da console sopra il mondo; i condannati in vetrina. */
+@font-face{font-family:"IM Fell English";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/im-fell-english-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IM Fell English";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/im-fell-english-latin-400-italic.woff2) format("woff2")}
+/* Gettoni dell'aspetto: colori, caratteri e cornici stanno qui, per sostituirli in blocco quando arrivano le schermate disegnate. */
+html[data-ui=aaa][data-tema=vo]{
+ --f-fell:"IM Fell English",Georgia,serif;
+ --acc:#a89a7c;--acc-lo:rgba(168,154,124,.12);--glow:transparent;
+ --prim-bg:#2b241d;--prim-ink:#efe6d4;
+ --tt-sfondo:url(../art/prov/haldrim.jpg);
+ --tt-carta:var(--tt-carta);
+ --tt-linea:var(--trim-lo);
+}
+
+/* ---------- home ---------- */
+:root[data-ui=aaa] main.wrap:has(>.tt){max-width:none!important;padding:0!important;margin:0!important}
+:root[data-ui=aaa] body:has(.tt) header.top{background:linear-gradient(180deg,rgba(15,12,10,.85),transparent)!important;border-bottom:0!important;box-shadow:none!important}
+:root[data-ui=aaa] body:has(.tt) header.top b{visibility:hidden}
+.tt{position:relative;display:grid;grid-template-columns:minmax(340px,500px) 1fr;gap:4vw;min-height:calc(100vh - 60px);padding:6vh 6vw 48px;isolation:isolate}
+.tt-scena{position:fixed;inset:0;z-index:-1;background:var(--tt-sfondo) 64% 40%/cover;filter:saturate(.7) brightness(.5) sepia(.2)}
+.tt-scena::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f0c0a 0%,rgba(15,12,10,.9) 32%,rgba(15,12,10,.25) 64%,rgba(15,12,10,.65) 100%),linear-gradient(0deg,#0f0c0a 0%,transparent 40%)}
+.tt-sx{display:flex;flex-direction:column}
+.tt-logo{margin-top:6vh}
+.tt-logo h1{margin:0!important;background:none!important;filter:none!important;text-shadow:none!important;line-height:0!important}
+.tt-logo img{width:min(420px,100%);height:auto;display:block}
+.tt-tag{font:italic 500 19px/1.4 var(--f-lore);color:var(--ink-2);margin:16px 0 0;max-width:24em}
+.tt-menu{display:flex;flex-direction:column;margin-top:6vh;max-width:420px}
+.tt-voce{display:block;border-bottom:1px solid var(--trim-lo);color:var(--ink-2);text-decoration:none;background:none;border-radius:0;width:100%;text-align:left;cursor:pointer;font:inherit;padding:0}
+.tt-voce>summary,.tt-az{display:grid!important;grid-template-columns:26px 1fr auto;align-items:center;padding:13px 0;list-style:none;transition:color .2s,padding .3s cubic-bezier(.16,1,.3,1)}
+.tt-voce>summary::-webkit-details-marker{display:none}
+.tt-voce>summary::before,.tt-az::before{content:"";width:8px;height:8px;border:1px solid var(--trim);transform:rotate(45deg);transition:background .2s,border-color .2s}
+.tt-v{font:400 25px/1.1 var(--f-fell);color:inherit}
+.tt-voce small{font:700 10.5px/1 var(--f-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);text-align:right}
+.tt-voce.prim,.tt-voce[open]>summary{color:var(--ink-1)}
+.tt-voce.prim .tt-v{font-size:32px}
+.tt-voce.prim::before,.tt-voce[open]>summary::before{background:var(--acc);border-color:var(--acc)}
+@media (hover:hover){.tt-az:hover,.tt-voce>summary:hover{color:var(--ink-1);padding-left:8px}.tt-az:hover::before,.tt-voce>summary:hover::before{border-color:var(--acc)}}
+.tt-az:focus-visible,.tt-voce>summary:focus-visible{outline:1px solid var(--acc);outline-offset:4px}
+.tt-corpo{padding:4px 0 18px 26px;display:flex;flex-direction:column;gap:10px}
+.tt-corpo p{margin:0;font-size:15px;color:var(--ink-2)}
+.tt-corpo label{font:700 10.5px/1 var(--f-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:4px 0 -4px}
+.tt-corpo .bt{margin:0!important}
+.tt-corpo details summary{font-size:14px;color:var(--ink-3);cursor:pointer}
+.tt-codice{font:700 28px/1 var(--f-title)!important;letter-spacing:.24em!important;text-align:center;text-transform:uppercase}
+.tt-piede{margin-top:auto;padding-top:28px}
+.tt-dx{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;min-width:0;scroll-margin-top:70px}
+.tt-dida{margin:0;font:italic 500 17px/1.4 var(--f-lore);color:var(--ink-2);max-width:340px;align-self:flex-end;text-align:right}
+.tt-dida b{display:block;font:700 10.5px/1 var(--f-ui);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);font-style:normal;margin-bottom:6px}
+:root[data-ui=aaa] .tt-vetrina{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(150px,200px);justify-content:end;gap:14px!important;overflow-x:auto;padding:16px 4px 8px!important;scroll-snap-type:x mandatory}
+:root[data-ui=aaa] .tt-vetrina .eroe-r{display:block!important;padding:9px 9px 0!important;background:var(--tt-carta)!important;border:0!important;box-shadow:0 26px 50px -18px #000!important;text-align:left;scroll-snap-align:start;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .3s!important}
+:root[data-ui=aaa] .tt-vetrina .eroe-img{aspect-ratio:3/4!important;background:var(--tt-carta)!important}
+:root[data-ui=aaa] .tt-vetrina .eroe-img::after{display:none}
+:root[data-ui=aaa] .tt-vetrina .eroe-img :is(img,svg){mix-blend-mode:multiply;filter:sepia(.25) saturate(.8)}
+.tt-nome{display:flex;flex-direction:column;gap:4px;background:var(--bg-1);margin:0 -9px;padding:12px 13px 14px;border-top:1px solid var(--acc)}
+:root[data-ui=aaa] .tt-nome b{font:400 22px/1 var(--f-fell)!important;letter-spacing:0!important;text-transform:none!important;margin:0!important;color:var(--ink-1)!important}
+:root[data-ui=aaa] .tt-nome .xs:not(.mut){font:700 10px/1.2 var(--f-ui)!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--acc)!important}
+:root[data-ui=aaa] .tt-nome .xs.mut{font:italic 500 14px/1.3 var(--f-lore)!important;color:var(--ink-2)!important}
+@media (hover:hover){:root[data-ui=aaa] .tt-vetrina .eroe-r:hover{transform:translateY(-8px)!important;box-shadow:0 0 0 1px var(--acc),0 34px 60px -18px #000!important}}
+@media (max-width:899px){
+ .tt{grid-template-columns:1fr;gap:0;padding:12px 22px 110px;min-height:0}
+ .tt-scena{bottom:auto;height:62vh;background-position:68% 30%}
+ .tt-scena::after{background:linear-gradient(0deg,#0f0c0a 4%,rgba(15,12,10,.5) 55%,rgba(15,12,10,.75) 100%)}
+ .tt-logo{margin-top:18vh}.tt-logo img{width:min(300px,80vw)}
+ .tt-tag{font-size:17px}
+ .tt-menu{margin-top:28px;max-width:none}.tt-v{font-size:22px}.tt-voce.prim .tt-v{font-size:27px}
+ .tt-piede{padding-top:18px}
+ .tt-dx{margin-top:34px}.tt-dida{align-self:flex-start;text-align:left}
+ :root[data-ui=aaa] .tt-vetrina{grid-auto-columns:60%;justify-content:start}
+}
+@media (prefers-reduced-motion:reduce){.tt-voce>summary,.tt-az,:root[data-ui=aaa] .tt-vetrina .eroe-r{transition:none!important}}
+/* niente oro: il bottone principale è un tasto scuro con bordo osso */
+:root[data-ui=aaa] .bt.sang{background:var(--prim-bg)!important;color:var(--prim-ink)!important;border-color:var(--trim-hi)!important;box-shadow:none!important;text-shadow:none!important}
+:root[data-ui=aaa] .tt .bt{box-shadow:none!important}
+/* le voci del menu non sono bottoni normali: niente cornici, niente maiuscolo */
+:root[data-ui=aaa] .tt-menu .tt-voce,:root[data-ui=aaa] .tt-menu .tt-voce>summary{border:0!important;border-bottom:1px solid var(--tt-linea)!important;background:none!important;box-shadow:none!important;clip-path:none!important;text-transform:none!important;letter-spacing:0!important;min-height:0!important;color:var(--ink-2)}
+:root[data-ui=aaa] .tt-menu .tt-voce>summary{border-bottom:0!important}
+:root[data-ui=aaa] .tt-menu .tt-voce.prim,:root[data-ui=aaa] .tt-menu .tt-voce[open]>summary{color:var(--ink-1)}
+:root[data-ui=aaa] .tt-menu .tt-voce:focus{outline:none}
+:root[data-ui=aaa] .tt-menu .tt-voce:focus-visible{outline:1px solid var(--acc)!important;outline-offset:2px}
+:root[data-ui=aaa] .tt-vetrina{justify-content:start!important}
+@media (min-width:900px){:root[data-ui=aaa] .tt-vetrina{grid-auto-columns:minmax(150px,1fr)}}
+
+/* ---------- scontro: la mappa è lo schermo, i comandi stanno sui bordi (PC) ---------- */
+@media (min-width:1100px){
+ :root[data-ui=aaa] main.wrap:has(.arena5e){max-width:none!important;padding:0!important;margin:0!important}
+ :root[data-ui=aaa] .arena5e{--tt-bordo:22px;--tt-dx:300px;--tt-giu:150px}
+ :root[data-ui=aaa] .arena-body{display:block!important}
+ :root[data-ui=aaa] .arena-mappa{position:fixed!important;inset:60px 0 0 0;z-index:0;margin:0!important;border:0!important;background:#0f0c0a}
+ :root[data-ui=aaa] .arena-mappa .board3d-wrap{position:absolute!important;inset:0;height:auto!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ :root[data-ui=aaa] .arena-mappa #board3d-s5e{width:100%!important;height:100%!important}
+ :root[data-ui=aaa] .arena-leg{position:fixed!important;left:50%;bottom:calc(var(--tt-giu) + 34px);transform:translateX(-50%);z-index:2}
+ /* in alto: di chi è il turno, obiettivo e comandi di vista */
+ :root[data-ui=aaa] .arena-top{position:fixed!important;top:72px;left:var(--tt-bordo);right:var(--tt-bordo);z-index:3;background:linear-gradient(180deg,rgba(15,12,10,.85),rgba(15,12,10,.55))!important;border:1px solid var(--tt-linea)!important;box-shadow:none!important}
+ :root[data-ui=aaa] .arena-dock{display:contents!important}
+ /* in basso a sinistra: il gruppo */
+ :root[data-ui=aaa] #fascia5e-slot{position:fixed!important;left:var(--tt-bordo);bottom:var(--tt-bordo);width:280px;z-index:3;background:rgba(15,12,10,.82);border:1px solid var(--tt-linea);padding:10px;max-height:44vh;overflow:auto}
+ :root[data-ui=aaa] #fascia5e-slot::before{display:none!important}
+ /* in basso al centro: le mosse, come una barra di comando */
+ :root[data-ui=aaa] .arena-poteri,:root[data-ui=aaa] .arena-hotbar{position:fixed!important;z-index:3;left:calc(var(--tt-bordo) + 300px);right:calc(var(--tt-dx) + var(--tt-bordo) + 20px);display:flex!important;flex-wrap:nowrap!important;gap:8px!important;justify-content:center;margin:0!important;padding:0!important;background:none!important;border:0!important}
+ :root[data-ui=aaa] .arena-hotbar{bottom:var(--tt-bordo)}
+ :root[data-ui=aaa] .arena-poteri{bottom:calc(var(--tt-bordo) + 62px)}
+ :root[data-ui=aaa] .arena-poteri .bt,:root[data-ui=aaa] .arena-hotbar .bt{flex:0 1 160px;min-height:52px;background:rgba(15,12,10,.88)!important;clip-path:none!important;border:1px solid var(--tt-linea)!important}
+ :root[data-ui=aaa] .arena-hotbar .arena-end-btn{border-color:var(--trim-hi)!important;background:var(--prim-bg)!important}
+ /* a destra: manovre e cronaca */
+ :root[data-ui=aaa] .arena-desk-extra{display:block!important;position:fixed!important;right:var(--tt-bordo);top:136px;bottom:var(--tt-bordo);width:var(--tt-dx);z-index:3;overflow:auto;background:rgba(15,12,10,.82)!important;border:1px solid var(--tt-linea)!important;padding:12px 14px!important}
+ :root[data-ui=aaa] .arena-desk-extra .arena-log-mini{max-height:none!important}
+}
+/* testata: logo corto al posto del testo (file in art/logo, sostituibile) */
+:root[data-ui=aaa] header.top b{font-size:0!important;letter-spacing:0!important;display:inline-block;width:96px;height:34px;background:url(../art/logo/logo-il-baratro-corto.svg) left center/contain no-repeat!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
