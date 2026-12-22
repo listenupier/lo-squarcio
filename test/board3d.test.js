@@ -231,3 +231,46 @@ test('tonoCella: variazione di luminosità della pietra stabile per mappa e case
   assert.notEqual(T('mappa1', 3, 4), T('mappa1', 4, 3));
   for (let x = 0; x < 10; x++) for (let y = 0; y < 8; y++) { const v = T('m', x, y); assert.ok(v >= 0.88 && v <= 1.12, String(v)); }
 });
+
+test('scegliTocco: caselle strette, il tocco si aggancia al centro utile più vicino; comode, vale quella toccata', () => {
+  const T = SQ_BOARD3D.scegliTocco;
+  const c = (x, lato, extra) => ({ x, y: 0, px: (x + 0.5) * lato, py: 0.5 * lato, ...extra });
+  // casella 0 inutile, casella 1 raggiungibile: 5 px prima del confine vale la 1
+  assert.deepEqual(T({ x: 28, y: 16 }, 33, [c(1, 33)], { x: 0, y: 0 }), { x: 1, y: 0 });
+  // troppo lontano dal centro utile: resta quella toccata
+  assert.deepEqual(T({ x: 14, y: 16 }, 33, [c(1, 33)], { x: 0, y: 0 }), { x: 0, y: 0 });
+  // tra due caselle utili vince la più vicina, ma il bersaglio ha un piccolo vantaggio
+  assert.deepEqual(T({ x: 31, y: 16 }, 33, [c(0, 33), c(1, 33)], { x: 0, y: 0 }), { x: 0, y: 0 });
+  assert.deepEqual(T({ x: 31, y: 16 }, 33, [c(0, 33), c(1, 33, { bersaglio: true })], { x: 0, y: 0 }), { x: 1, y: 0 });
+  // casella comoda: nessun aggancio
+  assert.deepEqual(T({ x: 47, y: 16 }, 48, [c(1, 48, { bersaglio: true })], { x: 0, y: 0 }), { x: 0, y: 0 });
+});
+
+test('scegliTocco: un tocco fuori dalla casella selezionata non la conferma mai', () => {
+  const sel = { x: 1, y: 0, px: 49.5, py: 16.5, bersaglio: true, selezionata: true };
+  assert.deepEqual(SQ_BOARD3D.scegliTocco({ x: 32, y: 16 }, 33, [sel], { x: 0, y: 0 }), { x: 0, y: 0 });
+  assert.deepEqual(SQ_BOARD3D.scegliTocco({ x: 34, y: 16 }, 33, [sel], { x: 1, y: 0 }), { x: 1, y: 0 });
+});
+
+test('creaRegolatore: veloce non cambia, lento scende e si ferma quando basta', () => {
+  const r = SQ_BOARD3D.creaRegolatore();
+  for (let i = 0; i < 200; i++) r.misura(16.7);
+  assert.equal(r.livello, 0);
+  // 45 ms al livello 0, 30 al livello 1, 18 al livello 2: si ferma al 2
+  const costo = [45, 30, 18, 12];
+  for (let i = 0; i < 300; i++) r.misura(costo[r.livello]);
+  assert.equal(r.livello, 2);
+});
+
+test('creaRegolatore: se abbassare non serve (telefono bloccato a 30) torna alla resa piena e smette', () => {
+  const r = SQ_BOARD3D.creaRegolatore();
+  for (let i = 0; i < 300; i++) r.misura(33.3);
+  assert.equal(r.livello, 0);
+  assert.equal(r.fermo, true);
+});
+
+test('creaRegolatore: qualche fotogramma lungo isolato non abbassa la resa', () => {
+  const r = SQ_BOARD3D.creaRegolatore();
+  for (let i = 0; i < 200; i++) r.misura(i % 5 === 0 ? 90 : 16.7);
+  assert.equal(r.livello, 0);
+});
