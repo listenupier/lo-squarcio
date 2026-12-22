@@ -1,0 +1,169 @@
+/* Home v4: fedele alle tavole di Pietro (reference/PC.png, reference/Mobile.png). Solo con ?ui=aaa.
+   Gettoni in cima: colori, carattere e pennellata si cambiano qui. */
+@font-face{font-family:"Noto Serif";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/noto-serif-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Serif";font-weight:400;font-style:italic;font-display:swap;src:url(../fonts/noto-serif-latin-400-italic.woff2) format("woff2")}
+:root[data-ui=aaa]{
+ --hv-nero:#0b0a09;--hv-osso:#e4dac2;--hv-osso-2:#d0c3ad;--hv-osso-3:#c6baa5;
+ --hv-linea:rgba(228,218,194,.4);--hv-sangue:#8e2a2a;--hv-sangue-scuro:#682020;
+ --hv-f:"Noto Serif",Georgia,serif;
+ --hv-pennellata:url(../art/home/normale.svg);--hv-pennellata-on:url(../art/home/scelto.svg);
+}
+
+/* pagina: la home occupa tutto lo schermo, la testata galleggia sopra */
+:root[data-ui=aaa] main.wrap:has(>.hv){max-width:none!important;padding:0!important;margin:0!important}
+:root[data-ui=aaa] body:has(.hv){background:var(--hv-nero)!important}
+:root[data-ui=aaa] body:has(.hv) header.top{position:fixed!important;inset:0 0 auto 0;z-index:20;background:linear-gradient(var(--hv-nero),transparent)!important;border:0!important;box-shadow:none!important}
+:root[data-ui=aaa] body:has(.hv) header.top b{visibility:hidden}
+:root[data-ui=aaa] body:has(.hv) #tabs button{font-family:var(--hv-f)!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;color:var(--hv-osso)!important;background:none!important;text-shadow:0 1px 5px #000}
+:root[data-ui=aaa] body:has(.hv) #tabs button svg{display:none}
+:root[data-ui=aaa] body:has(.hv) #tabs button[aria-current]::after{content:"";position:absolute;left:15%;right:15%;bottom:2px;height:4px;background:var(--hv-pennellata-on) center/100% 100%;border:0}
+:root[data-ui=aaa] body:has(.hv) #tabs button[aria-current]::before{display:none}
+
+.hv{position:relative;min-height:100vh;min-height:100svh;color:var(--hv-osso);font:400 clamp(16px,1.25vw,30px)/1.3 var(--hv-f);text-align:center;isolation:isolate}
+.hv button,.hv input,.hv textarea{font:inherit;color:inherit}
+
+/* sfondo: voragine, nebbia che respira, ponte su un livello suo (PC) */
+.hv-sfondo{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.hv-sfondo img{position:absolute;right:0;bottom:0;width:100%;height:100%;object-fit:cover;transform-origin:82% 100%}
+.hv-fondo{will-change:transform}
+.hv-ponte{width:42%!important;height:57%!important;object-fit:contain!important;object-position:100% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.hv-velo{width:55%!important;height:55%!important;bottom:6%!important;object-fit:fill!important;animation:hv-aria 15s ease-in-out infinite alternate}
+@keyframes hv-aria{to{transform:translate(-12%,-10%);opacity:.35}}
+
+/* colonna sinistra (PC) */
+.hv-main{position:relative;width:59%;margin-left:2%;padding:1.4vw 0 2vw;display:flex;flex-direction:column;align-items:center}
+.hv-logo{margin:0;line-height:0}
+.hv-logo img{height:min(15vw,24vh);width:auto;display:block}
+.hv-tag{margin:.5em 0 .5em;font-style:italic;color:var(--hv-osso-2);max-width:34em;text-shadow:0 1px 4px #000}
+
+.hv-riprendi{display:flex;align-items:center;gap:1em;margin:.2em 0 .6em;font-style:italic}
+.hv-riprendi .hv-pennellata{min-width:12em}
+.hv-riprendi span{color:var(--hv-osso-3);font-size:.85em}
+
+/* i quattro condannati */
+.hv-eroi{display:flex;width:100%;justify-content:space-evenly;align-items:stretch;overflow:hidden}
+.hv-eroe{flex:1 1 0;position:relative;display:flex;flex-direction:column;align-items:center;padding:0 0 .65em;background:none;border:0;cursor:pointer;min-height:44px;text-shadow:0 1px 5px #000}
+.hv-volto{display:block;width:120%;height:min(13vw,26vh);overflow:hidden}
+.hv-volto img,.hv-volto svg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;-webkit-mask-image:radial-gradient(ellipse closest-side at 50% 46%,#000 53%,#000b 76%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at 50% 46%,#000 53%,#000b 76%,transparent 100%);transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .45s}
+.hv-eroe strong{font-size:1.28em;font-weight:400;margin-top:-.6em;position:relative}
+.hv-eroe small{font-style:italic;font-size:.81em}
+.hv-eroe i{margin-top:.6em;max-width:10em;font-size:.81em;color:var(--hv-osso-2);text-wrap:balance}
+.hv-eroe::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:4px;background:var(--hv-pennellata-on) center/100% 100%;transform:scaleX(0);transition:transform .3s}
+.hv-eroe:is(:hover,:focus-visible) .hv-volto img{transform:translateY(-3%) scale(1.03);filter:brightness(1.12)}
+.hv-eroe:is(:hover,:focus-visible)::after{transform:scaleX(1)}
+.hv-eroe:focus-visible{outline:1px solid var(--hv-osso);outline-offset:-1px}
+
+/* apri una partita */
+.hv-apri{width:93%;margin-top:.8vw;border-block:1px solid var(--hv-linea);padding:.9vw 0 1.2vw}
+.hv-apri h2{margin:0;font:400 1.43em/1.25 var(--hv-f);color:var(--hv-osso);text-transform:none;letter-spacing:0}
+.hv-form{display:flex;align-items:center;justify-content:space-evenly;gap:.45em;margin-top:.5em}
+.hv-form input{flex:0 1 62%;min-width:0;min-height:44px;padding:.32em;background:none;border:0;border-block:1px solid rgba(228,218,194,.55);font-style:italic;text-align:center;border-radius:0}
+.hv-form input::placeholder{color:var(--hv-osso-3)}
+.hv-form input:focus-visible{outline:none;border-color:var(--hv-osso)}
+.hv-pennellata{flex:0 1 38%;min-height:44px;padding:.45em 1.2em;border:0;cursor:pointer;background:var(--hv-pennellata) center/100% 100% no-repeat;font-style:italic;font-size:1.05em;color:var(--hv-osso);text-shadow:0 1px 3px rgba(0,0,0,.6);transition:transform .15s,filter .2s}
+.hv-pennellata:is(:hover,:focus-visible){background-image:var(--hv-pennellata-on)}
+.hv-pennellata:active{transform:translateY(1px) scale(.985)}
+.hv-pennellata:focus-visible{outline:1px solid var(--hv-osso);outline-offset:3px}
+.hv-avviso{margin:.4em 0 0;font-size:.75em;font-style:italic;color:var(--hv-osso-3)}
+.hv-entra{margin-top:.5em;font-size:.82em}
+.hv-entra>summary{cursor:pointer;font-style:italic;color:var(--hv-osso-2);list-style:none;min-height:36px;display:inline-flex;align-items:center}
+.hv-entra>summary::-webkit-details-marker{display:none}
+.hv-entra[open]>summary{color:var(--hv-osso)}
+
+/* piede: salvataggi, sfida, tutorial */
+.hv-piede{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-evenly;width:100%;margin-top:1vw;gap:.4em 1em}
+.hv-piede>details>summary,.hv-link{display:inline-flex;align-items:center;gap:.6em;min-height:44px;cursor:pointer;list-style:none;background:none;border:0;padding:0 .3em;color:var(--hv-osso);text-decoration:none;text-shadow:0 1px 5px #000}
+.hv-piede>details>summary::-webkit-details-marker{display:none}
+.hv-piede img{width:1.6em;height:1.6em}
+.hv-piede :is(summary,.hv-link):is(:hover,:focus-visible){color:#fff}
+.hv-carica{position:relative}
+.hv-pop{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;width:min(26em,80vw);padding:.8em;background:rgba(11,10,9,.96);border:1px solid var(--hv-linea);display:flex;flex-direction:column;gap:.5em;text-align:left}
+.hv-pop textarea{width:100%;background:none;border:1px solid var(--hv-linea);padding:.4em;font-size:.85em;resize:vertical;border-radius:0}
+.hv-pop .hv-pennellata{align-self:stretch}
+.hv-sotto{margin:.4em 0 0;font-size:.78em;font-style:italic;color:var(--hv-osso-3)}
+.hv-riga{background:none;border:0;border-bottom:1px solid var(--hv-linea);text-align:left;padding:.35em 0;font-size:.85em;cursor:pointer;min-height:40px}
+.hv-scossa{flex-basis:100%;background:none;border:0;font-size:.7em;font-style:italic;color:var(--hv-osso-3);cursor:pointer;min-height:32px}
+
+/* ingresso: il logo affiora, i volti salgono uno dopo l'altro */
+@media (prefers-reduced-motion:no-preference){
+ .hv-logo,.hv-tag{animation:hv-affiora 1.1s cubic-bezier(.2,.7,.2,1) both}
+ .hv-tag{animation-delay:.25s}
+ .hv-eroe{animation:hv-sale .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.35s + var(--i,0)*.11s)}
+ .hv-eroe:nth-child(2){--i:1}.hv-eroe:nth-child(3){--i:2}.hv-eroe:nth-child(4){--i:3}.hv-eroe:nth-child(5){--i:4}
+ .hv-apri,.hv-piede,.hv-riprendi{animation:hv-affiora .9s .8s cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes hv-affiora{from{opacity:0;transform:translateY(10px)}}
+@keyframes hv-sale{from{opacity:0;transform:translateY(22px)}}
+
+/* telefono: sfondo verticale dipinto (ponte compreso), testi sopra un velo per leggerli */
+@media (max-aspect-ratio:6/5),(max-width:760px){
+ .hv{font-size:clamp(15px,4.2vw,24px)}
+ .hv-ponte{display:none}
+ .hv-fondo{transform-origin:50% 60%}
+ .hv-sfondo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,10,9,.06),rgba(11,10,9,.15) 12%,rgba(11,10,9,.72) 22%,rgba(11,10,9,.55) 34%,rgba(11,10,9,.78) 44%,rgba(11,10,9,.8) 56%,rgba(11,10,9,.62) 72%,rgba(11,10,9,.72) 80%,rgba(11,10,9,.25) 88%,rgba(11,10,9,.1) 92%,rgba(11,10,9,.93))}
+ .hv-main{width:94%;margin:0 auto;padding:2svh 0 120px;text-shadow:0 1px 4px #000,0 0 8px #000}
+ .hv-logo{align-self:flex-start;margin-left:2%}
+ .hv-logo img{height:min(30vw,17svh)}
+ .hv-tag{margin:1.2svh auto 1.4svh;max-width:19em}
+ .hv-volto{height:min(28vw,16svh)}
+ .hv-eroe strong{font-size:1.1em}
+ .hv-eroe small{font-size:.82em;max-width:6em}
+ .hv-eroe i{font-size:.74em;padding:0 .15em}
+ .hv-apri{width:100%;padding:1.6svh 0;border-bottom:0}
+ .hv-apri h2{font-size:1.27em}
+ .hv-form{flex-direction:column}
+ .hv-form input{flex:none;width:100%}
+ .hv-apri>.hv-form .hv-pennellata{flex:none;width:84%;font-size:1.18em;padding:.32em}
+ .hv-entra .hv-form .hv-pennellata{flex:none;width:60%}
+ .hv-piede{margin-top:.4svh;font-size:.9em}
+ .hv-pop{left:50%;transform:translateX(-50%);position:fixed;bottom:150px}
+ :root[data-ui=aaa] body:has(.hv) #tabs{background:linear-gradient(transparent,rgba(11,10,9,.85))!important;border:0!important}
+}
+@media (prefers-reduced-motion:reduce){.hv *{animation:none!important;transition:none!important}}
+
+/* lo stile generale di ?ui=aaa (titoli, campi, details) non deve toccare la home */
+:root[data-ui=aaa] .hv :is(h2,summary,input,textarea,button,small,strong,i,a){font-family:var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;font-weight:400!important}
+:root[data-ui=aaa] .hv h2{font-size:1.43em!important;color:var(--hv-osso)!important;background:none!important;-webkit-text-fill-color:currentColor;text-shadow:0 1px 5px #000!important}
+:root[data-ui=aaa] .hv input{background:none!important;border:0!important;border-block:1px solid rgba(228,218,194,.55)!important;box-shadow:none!important;border-radius:0!important;color:var(--hv-osso)!important}
+:root[data-ui=aaa] .hv textarea{background:rgba(0,0,0,.3)!important;border:1px solid var(--hv-linea)!important;box-shadow:none!important;color:var(--hv-osso)!important}
+:root[data-ui=aaa] .hv summary::before,:root[data-ui=aaa] .hv summary::after{display:none!important;content:none!important}
+:root[data-ui=aaa] .hv summary{font-size:1em!important;color:var(--hv-osso)!important;padding:0 .3em!important;background:none!important;border:0!important}
+:root[data-ui=aaa] .hv .hv-entra>summary{font-size:1em!important;font-style:italic;color:var(--hv-osso-2)!important}
+:root[data-ui=aaa] .hv .hv-scossa{font-size:.7em!important;color:var(--hv-osso-3)!important}
+:root[data-ui=aaa] .hv .hv-eroe small,:root[data-ui=aaa] .hv .hv-eroe i{font-style:italic!important}
+:root[data-ui=aaa] .hv .hv-pennellata,:root[data-ui=aaa] .hv .hv-link{font-style:italic}
+:root[data-ui=aaa] .hv .hv-link{font-style:normal}
+/* spazio per la testata */
+.hv-main{padding-top:max(1.4vw,56px)}
+:root[data-ui=aaa] body:has(.hv) #tabs button{font-size:clamp(15px,1.25vw,28px)!important}
+@media (max-aspect-ratio:6/5),(max-width:760px){
+ .hv-main{padding-top:58px}
+ :root[data-ui=aaa] body:has(.hv) #tabs button{font-size:17px!important}
+ :root[data-ui=aaa] body:has(.hv) header.top{background:linear-gradient(rgba(11,10,9,.7),transparent)!important}
+}
+:root[data-ui=aaa] .hv :is(h2,small,strong,i,button,summary){font-variant:normal!important;font-feature-settings:normal!important}
+:root[data-ui=aaa] body:has(.hv) #tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+@media (max-aspect-ratio:6/5),(max-width:760px){
+ .hv-main{padding-bottom:160px}
+ :root[data-ui=aaa] body:has(.hv) #tabs{background:linear-gradient(transparent,rgba(11,10,9,.9) 40%)!important}
+ .hv-logo{margin-top:6px}
+}
+:root[data-ui=aaa] .hv .hv-apri>h2.hv-tit{font-family:var(--hv-f)!important;font-weight:400!important}
+/* il ponte sfuma su tutti i lati: nella discesa non si vede il bordo del livello */
+.hv-ponte{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 90%,transparent),linear-gradient(transparent,#000 12%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 90%,transparent),linear-gradient(transparent,#000 12%,#000 82%,transparent);mask-composite:intersect}
+/* collaudo 22/12: barra in alto sfumata, riga rossa intera, stato e musica nello stile nuovo */
+:root[data-ui=aaa] body:has(.hv) header.top{background:none!important}
+.hv-sfondo::before{content:"";position:absolute;inset:0 0 auto 0;height:170px;z-index:3;background:linear-gradient(rgba(11,10,9,.82),rgba(11,10,9,.45) 45%,transparent)}
+:root[data-ui=aaa] body:has(.hv) #tabs button[aria-current]::after{width:auto!important;left:12%!important;right:12%!important;height:4px!important;bottom:4px!important;transform:none!important;opacity:1!important}
+:root[data-ui=aaa] body:has(.hv) #stato{font:italic 400 15px/1 var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--hv-osso-2)!important;text-shadow:0 1px 4px #000}
+:root[data-ui=aaa] body:has(.hv) #stato i{display:none!important}
+:root[data-ui=aaa] body:has(.hv) #audio{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;color:var(--hv-osso)!important;filter:drop-shadow(0 1px 3px #000)}
+:root[data-ui=aaa] body:has(.hv) #audio::after,:root[data-ui=aaa] body:has(.hv) #audio::before{display:none!important}
+@media (max-aspect-ratio:6/5),(max-width:760px){
+ .hv-sfondo::before{height:110px}
+ :root[data-ui=aaa] .hv .hv-scossa{display:inline-block;flex-basis:auto;margin-top:.3em;padding:.2em .8em;background:rgba(11,10,9,.78)!important;font-size:.78em!important;color:var(--hv-osso-2)!important}
+}
+:root[data-ui=aaa] body:has(.hv) header.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-ui=aaa] body:has(.hv) #tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-ui=aaa] body:has(.hv) #tabs button[aria-current]::after{top:auto!important}
+@media (max-aspect-ratio:6/5),(max-width:760px){:root[data-ui=aaa] body:has(.hv) #tabs button[aria-current]::after{bottom:10px!important;left:22%!important;right:22%!important}}
