@@ -103,7 +103,7 @@
       if (!base) return;
       const scheda = v2 ? NV2().perGiocatori(v2, attivi.length) : BR().convertiMostroLegacy({ id: n.id, ...base, elite: n.elite }, S.strato);
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
-      const tp = tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'), attivi[0].classe);
+      const tp = tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'), attivi.map((p) => p.classe));
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -139,9 +139,16 @@
 
   // Tempra dei nemici: con i poteri di classe un gruppo unito è forte, quindi giù in fondo resistono e picchiano di più.
   // Lo strato 0 (primo atto, si impara) resta com'è. Tarata con le simulazioni: qualche sconfitta, mai un muro.
-  function tempra(strato, n, grosso, classe) {
+  function tempra(strato, n, grosso, classi) {
     const T = root.SQ_TEMPRA || TEMPRA;
-    if (n === 1 && SOLO[classe]) return SOLO[classe];
+    const cl = [].concat(classi || []);
+    // da soli i capi sono i muri veri: un po' meno vita, qualunque sia la classe
+    if (n === 1) {
+      const t = SOLO[cl[0]] || (strato && cl[0] === 'ladro' ? LADRO_SOLO : { vita: 1, danno: 1 });
+      return grosso && strato ? { vita: t.vita * 0.85, danno: t.danno } : t;
+    }
+    // gruppo senza nessuno che regga in prima fila: stesso discorso, ma più leggero perché in più si copre il compagno
+    if (cl.length && cl.every((c) => SOLO[c])) return SENZA_FRONTE[Math.min(3, n)];
     if (!strato) return { vita: 1, danno: 1 };
     const t = T[Math.min(4, Math.max(1, n))];
     return grosso ? { vita: 1 + (t.vita - 1) / 2, danno: 1 + (t.danno - 1) / 2 } : t;
@@ -149,7 +156,9 @@
   /* Chi gioca da solo con una classe fragile non ha nessuno davanti: nemici più deboli, dal primo scontro all'ultimo.
      Tarato con le simulazioni; le classi che mancano (guerriero, barbaro, paladino, ladro, ranger, druido) reggono già da sole. */
   const FRAGILE = { vita: 0.65, danno: 0.6 }, MOLTO_FRAGILE = { vita: 0.5, danno: 0.5 };
-  const SOLO = { chierico: FRAGILE, mago: FRAGILE, bardo: FRAGILE, warlock: MOLTO_FRAGILE, stregone: MOLTO_FRAGILE, monaco: MOLTO_FRAGILE };
+  const SOLO = { chierico: FRAGILE, mago: { vita: 0.5, danno: 0.4 }, bardo: FRAGILE, warlock: MOLTO_FRAGILE, stregone: MOLTO_FRAGILE, monaco: MOLTO_FRAGILE };
+  const LADRO_SOLO = { vita: 0.85, danno: 0.8 }; // allo strato 0 regge, più giù no
+  const SENZA_FRONTE = { 2: { vita: 0.7, danno: 0.65 }, 3: { vita: 0.8, danno: 0.75 } };
   const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 } };
 
   function chiaveTurno(st) {

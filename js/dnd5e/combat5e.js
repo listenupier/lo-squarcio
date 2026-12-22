@@ -111,7 +111,82 @@
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
     dopoDanno(s, bers, d, eventi, rng);
+    trattiAlColpo(s, att, bers, attacco, d, eventi, rng);
     return r;
+  }
+
+  /* ---- Tratti dei nemici (nemici-v2.js, TRATTI): ciò che ognuno fa di suo ---- */
+  const cdTratto = (m) => 10 + Math.floor((m.cr || 0) / 2);
+  const potenzaTratto = (m) => 2 + Math.floor((m.cr || 0) / 2);
+  const TRATTI_COLPO = {
+    atterra: { stat: 'FOR', condizione: 'prono', testo: 'finisce a terra' },
+    veleno: { stat: 'COS', condizione: 'avvelenato', testo: 'è avvelenato: nel suo turno attacca con svantaggio' },
+    paura: { stat: 'SAG', condizione: 'spaventato', testo: 'ha paura: nel suo turno attacca con svantaggio' }
+  };
+
+  function trattiAlColpo(s, att, bers, attacco, d, eventi, rng) {
+    if (bers.tratto === 'spine' && attacco.tipo === 'mischia' && att.stato === 'attivo' && d.inflitti > 0) {
+      const q = potenzaTratto(bers);
+      infliggi(s, bers, att, q, 'perforante', eventi, rng, `Le spine di ${bers.nome} feriscono ${att.nome}: ${q} danni`);
+    }
+    if (!att.tratto || att.stato !== 'attivo' || d.inflitti <= 0) return;
+    if (att.tratto === 'drena' && att.hp < att.hpMax) {
+      const q = Math.min(att.hpMax - att.hp, Math.floor(d.inflitti / 2));
+      if (q > 0) {
+        att.hp += q;
+        emetti(s, eventi, { tipo: 'cura', id: att.id, cura: q, testo: `${att.nome} beve la vita di ${bers.nome} e ne recupera ${q}.` });
+      }
+    }
+    if (bers.stato !== 'attivo') return;
+    if (att.tratto === 'corrode' && (bers.corroso || 0) < 2) {
+      bers.corroso = (bers.corroso || 0) + 1;
+      bers.ca -= 1;
+      emetti(s, eventi, { tipo: 'tratto', id: bers.id, testo: `La protezione di ${bers.nome} si corrode: Classe Armatura ${bers.ca}.` });
+    }
+    const t = TRATTI_COLPO[att.tratto];
+    if (!t || CO.ha(bers, t.condizione)) return;
+    const cd = cdTratto(att);
+    const ts = CO.tiroSalvezza(bers, t.stat, cd, { rng });
+    if (ts.ok) return;
+    CO.aggiungi(bers, t.condizione, t.condizione === 'prono' ? {} : { fonte: att.id, scade: { quando: 'fine', di: bers.id } });
+    emetti(s, eventi, { tipo: 'condizione', id: bers.id, condizione: t.condizione, testo: `${bers.nome} ${t.testo} (${ts.tot} contro ${cd}).` });
+  }
+
+  // Ciò che succede a un nemico ferito o abbattuto. Restituisce true se si è rialzato.
+  function trattiAlDanno(s, m, d, eventi) {
+    if (!m.tratto || m.lato === 'pg') return false;
+    if (d.stato === 'morto' && m.tratto === 'ultimo_fiato' && !m.trattoUsato) {
+      m.trattoUsato = true;
+      m.stato = 'attivo';
+      m.hp = Math.max(1, Math.floor(m.hpMax / 4));
+      emetti(s, eventi, { tipo: 'tratto', id: m.id, testo: `${m.nome} cade… e si rialza. Gli restano ${m.hp} di Vita.` });
+      return true;
+    }
+    if (m.stato !== 'attivo' || m.trattoUsato || m.hp > m.hpMax / 2) return false;
+    if (m.tratto === 'furia') {
+      m.trattoUsato = true;
+      m.furia = true;
+      emetti(s, eventi, { tipo: 'tratto', id: m.id, testo: `${m.nome} è ferito e si infuria: da ora attacca con vantaggio.` });
+    } else if (m.tratto === 'comando') {
+      const altri = lista(s).filter((x) => x !== m && x.lato === m.lato && x.stato === 'attivo');
+      if (!altri.length) return false;
+      m.trattoUsato = true;
+      for (const x of altri) CO.aggiungi(x, 'incitato', { fonte: m.id, scade: { quando: 'fine', di: x.id } });
+      emetti(s, eventi, { tipo: 'tratto', id: m.id, testo: `${m.nome} grida un ordine: gli altri attaccano con vantaggio nel prossimo turno.` });
+    }
+    return false;
+  }
+
+  function scoppia(s, m, eventi, rng) {
+    if (m.trattoUsato) return;
+    m.trattoUsato = true;
+    const q = potenzaTratto(m) * 2;
+    emetti(s, eventi, { tipo: 'tratto', id: m.id, testo: `${m.nome} scoppia!` });
+    for (const x of lista(s).filter((c) => c !== m && c.stato === 'attivo' && G.distanza(c, m) <= 1)) {
+      const ts = CO.tiroSalvezza(x, 'DES', cdTratto(m), { rng });
+      const danni = ts.ok ? Math.floor(q / 2) : q;
+      infliggi(s, m, x, danni, m.attacchi[0].tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'si ripara in parte' : 'è investito in pieno'}: ${danni} danni`);
+    }
   }
 
   // Scudo (reazione): parte da solo se +5 alla Classe Armatura trasforma il colpo in un mancato
@@ -147,6 +222,7 @@
 
   // Dopo un danno: morte, caduta, concentrazione, prese
   function dopoDanno(s, bers, d, eventi, rng) {
+    if (trattiAlDanno(s, bers, d, eventi)) return;
     if (d.stato === 'morto') {
       emetti(s, eventi, { tipo: 'morte', id: bers.id, testo: `${bers.nome} ${bers.lato === 'pg' ? 'muore' : 'cade e non si rialza'}.` });
     } else if (d.stato === 'privo_di_sensi' && bers.hp === 0) {
@@ -159,6 +235,7 @@
         testo: cc.mantenuta ? `${bers.nome} resta concentrato.` : `${bers.nome} perde la concentrazione.` });
     }
     verificaPrese(s, eventi);
+    if (d.stato === 'morto' && bers.tratto === 'scoppia') scoppia(s, bers, eventi, rng);
   }
 
   // Danno senza tiro per colpire (incantesimi): stesso seguito di un colpo

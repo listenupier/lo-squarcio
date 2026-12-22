@@ -61,7 +61,7 @@
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', scudo_magico: 'scudo',
-    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', innata: 'magia piena', forma: 'forma selvatica'
+    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);

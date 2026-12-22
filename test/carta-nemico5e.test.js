@@ -96,3 +96,13 @@ test('glossario nella carta: niente sigle nude, Vita e Classe Armatura con il «
   assert.match(h, /data-gl="pf"/);
   assert.match(h, /data-gl="ca"/);
 });
+
+test('la carta dice il tratto del nemico, in una frase', () => {
+  const NV = require('../js/dnd5e/nemici-v2.js');
+  const c = require('../js/dnd5e/creatura5e.js').daMostro(NV.scheda('pellun'), { x: 0, y: 0 }, 'm1');
+  const CN = require('../js/carta-nemico5e.js');
+  const d = CN.datiCarta({ id: 'm1', nome: 'Pellun' }, c, NV.scheda('pellun'));
+  assert.equal(d.tratto.nome, 'Scoppia');
+  assert.match(CN.html(d, null), /cn-tratto.*Scoppia/);
+  assert.doesNotMatch(CN.html(CN.datiCarta({ id: 'p' }, null, null), null), /cn-tratto/);
+});

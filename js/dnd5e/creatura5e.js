@@ -99,6 +99,8 @@
       lato: 'mostri',
       id: uid,
       tipoMostro: scheda.id,
+      ruolo: scheda.ruolo || null,
+      tratto: scheda.tratto || null,
       nome: scheda.nome,
       x: pos.x,
       y: pos.y,

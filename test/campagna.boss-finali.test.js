@@ -36,7 +36,7 @@ test('nello scontro vero il boss finale è solo e scalato', () => {
     const st = L5.avvia(S, [['nyarlathotep']], 'evento', { seed: 5 });
     const m = Object.values(st.scontro.creature).filter((c) => c.lato !== 'pg');
     assert.equal(m.length, 1);
-    assert.equal(m[0].hpMax, Math.round(NV.perGiocatori(NV.scheda('nyarlathotep'), n).hp * (1 + (L5.tempra(11, n).vita - 1) / 2)));
+    assert.equal(m[0].hpMax, Math.round(NV.perGiocatori(NV.scheda('nyarlathotep'), n).hp * L5.tempra(11, n, true, S.membri.map((id) => S.pgs[id].classe)).vita));
   }
 });
 
