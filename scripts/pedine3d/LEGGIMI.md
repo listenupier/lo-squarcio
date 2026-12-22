@@ -9,5 +9,5 @@
 ```
 
 Dopo una modifica cambia `VERSIONE` in `js/pedine3d.js`. Se un file manca, nel gioco resta il ritratto.
-Nemici: base a stella con filo d'osso e barra a punta. Eroi e alleati: base tonda e barra squadrata. Così si distinguono anche senza vedere il rosso.
+Nemici: base a stella col filo d'osso, barra a punta e una punta rossa sopra. Eroi e alleati: disco tondo verde acqua. Così si distinguono anche senza vedere i colori.
 Tutti i modelli sono originali.
