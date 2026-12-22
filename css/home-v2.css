@@ -243,3 +243,12 @@
  :root[data-ui=aaa] .c4 .c4-riga>summary,.c4-nome{min-height:min(12vw,6.3svh)}
  .c4-main{padding-top:max(3svh,52px)}
 }
+
+/* Caratteri del gioco: Playfair Display per titoli e nomi, Noto Serif per testi piccoli e numeri */
+@font-face{font-family:"Playfair Display";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/playfair-display-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:400;font-style:italic;font-display:swap;src:url(../fonts/playfair-display-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/playfair-display-latin-600-normal.woff2) format("woff2")}
+:root[data-ui=aaa]{--hv-t:"Playfair Display",var(--hv-f)}
+:root[data-ui=aaa] .hv .hv-apri>h2.hv-tit,:root[data-ui=aaa] .c4 .c4-tit{font-family:var(--hv-t)!important}
+:root[data-ui=aaa] .hv .hv-eroe strong{font-family:var(--hv-t)!important}
+:root[data-ui=aaa] .c4 .c4-riga>summary i,:root[data-ui=aaa] .c4 .c4-opz>span{font-family:var(--hv-t)}
