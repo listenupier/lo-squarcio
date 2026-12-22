@@ -14,12 +14,12 @@ const IMG={
  },
  /* true se il file è in art/ locale (elenco files): niente richieste a vuoto né errori in console */
  ha(name){return !!(name&&IMG.files[String(name).replace(/\.(webp|png|jpg)$/,'')])},
- /* Immagine di una scena narrativa: campo img, poi art/scena_<id>.webp, poi il PNG come prima;
+ /* Immagine di una scena narrativa: prima la sua (art/scena_<id>.webp), poi il campo img (generica), poi il PNG;
     undefined = riserva dello strato (sfondo_NN) decisa da chi chiama. */
  scena(sc){
   if(!sc)return undefined;
-  if(sc.img&&IMG.ha(sc.img))return sc.img;
   if(sc.id&&IMG.ha('scena_'+sc.id))return 'scena_'+sc.id;
+  if(sc.img&&IMG.ha(sc.img))return sc.img;
   return sc.png?'png_'+sc.png:undefined;
  },
  /* Asset dell'interfaccia (art/ui/<nome>.webp, chiave 'ui/<nome>' in files): per ogni file presente

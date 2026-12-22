@@ -4,11 +4,12 @@ const fs = require('fs');
 const vm = require('vm');
 const carica = () => { const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(__dirname + '/../js/img.js', 'utf8'), ctx); return ctx.SQ_IMG; };
 
-test('immagine della scena: campo img, poi scena_<id>, solo se il file esiste in art/', () => {
+test('immagine della scena: prima scena_<id>, poi campo img, solo se il file esiste in art/', () => {
   const IMG = carica();
   IMG.files.scena_c01_sala = 1; IMG.files.c01_speciale = 1;
   assert.equal(IMG.scena({ id: 'c01_sala' }), 'scena_c01_sala');
-  assert.equal(IMG.scena({ id: 'c01_sala', img: 'c01_speciale' }), 'c01_speciale');
+  assert.equal(IMG.scena({ id: 'c01_sala', img: 'c01_speciale' }), 'scena_c01_sala');
+  assert.equal(IMG.scena({ id: 'senza_sua', img: 'c01_speciale' }), 'c01_speciale');
   assert.equal(IMG.scena({ id: 'c01_sala', img: 'mancante' }), 'scena_c01_sala');
 });
 
