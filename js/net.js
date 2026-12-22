@@ -5,7 +5,23 @@ const Q=new URLSearchParams(location.search),LOCALE=Q.has('locale')||!!(window.S
 /* prefisso e canale cambiano per modalità (il Versus usa i suoi, così i codici non si incrociano con la campagna) */
 let prefisso='squarcio-v2-',canale='sq2-';
 const PID=c=>prefisso+c.toLowerCase();
-let devConn=new Map(),devLocali=new Set();
+let devConn=new Map(),devLocali=new Set(),apriT=null;
+/* Server ICE: STUN per il collegamento diretto; TURN (relay) di riserva quando le reti si bloccano a vicenda.
+   I TURN gratuiti di PeerJS (eu-0/us-0.turn.peerjs.com) non esistono più (22 dic 2026: nessun record DNS),
+   quindi il relay va dato in js/turn.js (window.SQ_TURN = [{urls,username,credential}]).
+   ?relay forza il solo relay (serve per provarlo). */
+function opzioniPeer(){
+ const ice=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}].concat(Array.isArray(root.SQ_TURN)?root.SQ_TURN:[]);
+ return {debug:0,config:{iceServers:ice,sdpSemantics:'unified-plan',iceTransportPolicy:Q.has('relay')?'relay':'all'}};
+}
+/* Tipo di collegamento di una connessione: 'diretto', 'relay' o null se non si sa */
+async function tipoDi(cn){
+ try{const pc=cn&&cn.peerConnection;if(!pc)return null;const st=await pc.getStats();let coppia=null;
+  st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)coppia=st.get(r.selectedCandidatePairId)});
+  if(!coppia)st.forEach(r=>{if(r.type==='candidate-pair'&&r.state==='succeeded'&&(r.nominated||r.selected))coppia=coppia||r});
+  if(!coppia)return null;const loc=st.get(coppia.localCandidateId),rem=st.get(coppia.remoteCandidateId);
+  return (loc&&loc.candidateType==='relay')||(rem&&rem.candidateType==='relay')?'relay':'diretto'}catch(e){return null}
+}
 let peer=null,conns=new Set(),conn=null,bc=null,retryT=null,wake=null,mode=null,code=null,dev=null,onStatus=()=>{},onData=()=>{},onMsg=()=>{};
 async function tieniAcceso(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode==='host')tieniAcceso()});
@@ -15,7 +31,7 @@ const N={
   if(LOCALE){bc=new BroadcastChannel(canale+c);bc.onmessage=e=>{const m=e.data;if(m.to==='host'){devLocali.add(m.dev);onMsg(m.msg,m.dev,x=>bc.postMessage({to:m.dev,msg:x}))}};onStatus('Tavolo aperto (prova locale)',true);return}
   if(!root.Peer){onStatus('Libreria di rete mancante',false);return}
   onStatus('Apro il tavolo…',null);
-  peer=new Peer(PID(c),{debug:0});
+  peer=new Peer(PID(c),opzioniPeer());
   peer.on('open',()=>onStatus('Tavolo aperto: gli altri possono entrare',true));
   peer.on('connection',cn=>{
    cn.on('open',()=>{conns.add(cn)});
@@ -41,22 +57,36 @@ const N={
   if(LOCALE){bc=new BroadcastChannel(canale+c);bc.onmessage=e=>{const m=e.data;if(m.to==='*'||m.to===d)onData(m.msg)};onStatus('Collegato (prova locale)',true);N.manda({type:'ciao'});return}
   if(!root.Peer){onStatus('Libreria di rete mancante',false);return}
   onStatus('Mi collego al tavolo '+c+'…',null);
-  peer=new Peer({debug:0});
+  peer=new Peer(opzioniPeer());
   peer.on('open',collega);
-  peer.on('error',e=>{onStatus(e.type==='peer-unavailable'?'Tavolo non trovato: il master ha il gioco aperto e lo schermo acceso?':'Problema di rete, riprovo…',false);riprova()});
+  peer.on('error',e=>{N.ultimoErrore=e.type==='peer-unavailable'?'tavolo':'rete';onStatus(e.type==='peer-unavailable'?'Tavolo non trovato: chi lo ha aperto ha il gioco aperto e lo schermo acceso? Il codice è giusto?':'Internet assente o instabile, riprovo…',false);riprova()});
   peer.on('disconnected',()=>{setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
  },
  manda(m){const msg={...m,dev};
   if(LOCALE&&bc&&mode==='client')return bc.postMessage({to:'host',dev,msg});
   if(conn&&conn.open){try{conn.send(msg);return true}catch(e){}}onStatus('Non collegato: riprovo…',false);return false},
  chiudi(){try{peer?.destroy()}catch(e){}try{bc?.close()}catch(e){}try{wake?.release()}catch(e){}peer=null;conn=null;bc=null;conns=new Set();devConn=new Map();devLocali=new Set();clearTimeout(retryT);mode=null},
- get collegati(){return conns.size}
+ get collegati(){return conns.size},
+ /* null, 'tavolo' (codice inesistente o host spento), 'reti' (le due reti non si parlano), 'rete' (internet assente) */
+ ultimoErrore:null,
+ /* c'è un relay di riserva configurato? */
+ get haRelay(){return Array.isArray(root.SQ_TURN)&&root.SQ_TURN.length>0},
+ /* client: riprova subito invece di aspettare */
+ riprova(){if(mode==='client'){clearTimeout(retryT);if(peer&&!peer.destroyed&&peer.open)collega();else if(peer){try{peer.reconnect()}catch(e){}}}},
+ /* 'diretto' | 'relay' | null: per il client il suo collegamento, per l'host quelli di tutti */
+ async tipo(){if(mode==='client')return tipoDi(conn);const t=await Promise.all([...conns].map(tipoDi));return t.filter(Boolean)}
 };
 function collega(){
  if(mode!=='client'||!peer||peer.destroyed)return;
  try{conn?.close()}catch(e){}
  conn=peer.connect(PID(code),{reliable:true});
- conn.on('open',()=>{onStatus('Collegato al tavolo '+code,true);N.manda({type:'ciao'})});
+ clearTimeout(apriT);
+ const questa=conn;
+ // Il tavolo risponde ma il canale non si apre: le due reti si bloccano a vicenda (NAT, rete mobile) e anche il relay non passa
+ const reti=()=>{if(conn!==questa||(questa&&questa.open))return;N.ultimoErrore='reti';onStatus('I due telefoni non riescono a parlarsi: le vostre reti si bloccano a vicenda. Riprovo… (prova la stessa rete Wi-Fi)',false);riprova()};
+ apriT=setTimeout(reti,15000);
+ conn.on('iceStateChanged',st=>{if(st==='failed')reti()});
+ conn.on('open',()=>{clearTimeout(apriT);N.ultimoErrore=null;onStatus('Collegato al tavolo '+code,true);N.manda({type:'ciao'})});
  conn.on('data',m=>onData(m));
  conn.on('close',()=>{onStatus('Il tavolo si è disconnesso, riprovo…',false);riprova()});
 }

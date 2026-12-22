@@ -44,7 +44,7 @@
 
   /* ---------- utilità ---------- */
   function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
-  function stato(t, ok) { const e = $('#stato'); e.className = 'stato ' + (ok === true ? 'ok' : ok === false ? 'ko' : ''); e.innerHTML = '<i></i>' + esc(t); }
+  function stato(t, ok) { const cambia = APP.statoOk !== ok || APP.statoTxt !== t; APP.statoOk = ok; APP.statoTxt = t; if (cambia && APP.mode === 'client') setTimeout(render, 0); const e = $('#stato'); e.className = 'stato ' + (ok === true ? 'ok' : ok === false ? 'ko' : ''); e.innerHTML = '<i></i>' + esc(t); }
   const io = () => APP.V && APP.V.giocatori.find((g) => g.id === APP.V.io);
   const gioc = (id) => APP.V && APP.V.giocatori.find((g) => g.id === id);
   const nome = (id) => gioc(id)?.nome || '?';
@@ -307,19 +307,31 @@
     const V = APP.V, me = io();
     if (!me) return `<div class="pan"><p>Questa partita è già iniziata senza di te.</p><button class="bt leg full" data-a="esci">Esci</button></div>`;
     return `${vRivali()}${vDiscesa()}${V.scontro ? vScontro() : vTurno()}${vMano()}${vLog()}
-      <div class="row sp" style="margin:8px 2px"><span class="xs mut">Tavolo ${esc(APP.codice)} · mazzo Soglie ${V.mazzi.soglie} · Reliquiari ${V.mazzi.reliquiari}</span><button class="bt pic leg" data-a="esci">Esci</button></div>`;
+      <div class="row sp" style="margin:8px 2px"><span class="xs mut">Tavolo ${esc(APP.codice)}${APP.tipo ? ' · ' + esc(APP.tipo) : ''} · mazzo Soglie ${V.mazzi.soglie} · Reliquiari ${V.mazzi.reliquiari}</span><button class="bt pic leg" data-a="esci">Esci</button></div>`;
   }
 
+  function aiutoRete() {
+    const e = NET.ultimoErrore;
+    if (e === 'tavolo') return '<p class="sm mut">Controlla il codice. Chi ha aperto il tavolo deve tenere la pagina aperta e lo schermo acceso.</p>';
+    if (e === 'reti') return '<p class="sm mut">Il tavolo c\'è, ma le due reti non lasciano passare il collegamento' + (NET.haRelay ? ' nemmeno tramite il relay' : '') + '. Mettete i telefoni sulla stessa rete Wi-Fi, oppure fate aprire il tavolo a chi è in Wi-Fi e riprovate.</p>';
+    if (e === 'rete') return '<p class="sm mut">Questo telefono non riesce a raggiungere internet. Controlla Wi-Fi o dati e riprova.</p>';
+    return '<p class="sm mut">Chi ha aperto il tavolo deve avere la pagina aperta e lo schermo acceso.</p>';
+  }
+  function bannerRete() {
+    if (APP.mode !== 'client' || APP.statoOk !== false || !APP.V) return '';
+    return `<div class="pan" style="border-color:var(--sangl)"><b>Collegamento perso.</b> <span class="sm">${esc(APP.statoTxt || '')}</span>${aiutoRete()}<button class="bt lum full" data-a="riprova">Riprova ora</button></div>`;
+  }
   function render() {
     const keep = {}; ['nome', 'jc'].forEach((k) => { const e = document.getElementById(k); if (e) keep[k] = e.value; });
     const sx = window.scrollX, sy = window.scrollY;
     const manoScroll = document.querySelector('.mano')?.scrollLeft || 0;
     let h;
     if (APP.mode === 'home') h = vHome();
-    else if (!APP.V) h = `<div class="pan"><p>Collegamento al tavolo ${esc(APP.codice)}…</p><p class="sm mut">Chi ha aperto il tavolo deve avere la pagina aperta e lo schermo acceso.</p><button class="bt leg full" data-a="esci">Annulla</button></div>`;
+    else if (!APP.V) h = `<div class="pan"><div class="tit">Tavolo ${esc(APP.codice)}</div><p>${esc(APP.statoTxt || 'Collegamento…')}</p>${aiutoRete()}<div class="grid2 mt"><button class="bt lum" data-a="riprova">Riprova ora</button><button class="bt leg" data-a="esci">Annulla</button></div></div>`;
     else if (APP.V.fase === 'lobby') h = vLobby();
     else if (APP.V.fase === 'fine') h = vFine();
     else h = vGioco();
+    if (APP.V && APP.V.fase !== 'lobby') h = bannerRete() + h;
     $('#app').innerHTML = h; APP.pulsa = false;
     const au = $('#audio'); if (au) au.classList.toggle('off', !(SFX && SFX.on));
     for (const k in keep) { const e = document.getElementById(k); if (e && keep[k]) e.value = keep[k]; }
@@ -334,6 +346,12 @@
     b.style.width = (resta / K.FINESTRA_MS * 100) + '%';
   }
   setInterval(aggiornaTimer, 200);
+  // Tipo di collegamento (diretto o via relay), per capire come stanno andando le reti
+  setInterval(async () => {
+    if (NET.LOCALE || APP.mode === 'home' || !NET.tipo) return;
+    try { const t = await NET.tipo(); const arr = [].concat(t || []); const txt = !arr.length ? '' : arr.includes('relay') ? (APP.mode === 'host' ? arr.filter((x) => x === 'relay').length + ' via relay' : 'via relay') : 'diretto';
+      if (txt !== APP.tipo) { APP.tipo = txt; window.SQ_VSUI.tipo = txt; } } catch (e) {}
+  }, 4000);
 
   /* ---------- eventi ---------- */
   document.addEventListener('toggle', (e) => { if (e.target.id === 'logd') APP.logAperto = e.target.open; }, true);
@@ -350,6 +368,7 @@
       case 'riprendi': return apri(LS.get('host') || codice(), LS.get('tavolo'));
       case 'entra': { const c = (document.getElementById('jc')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 4) return toast('Il codice ha 4 caratteri'); return entra(c); }
       case 'esci': return esci();
+      case 'riprova': stato('Riprovo…', null); try { NET.riprova(); } catch (x) {} return;
       case 'bot': { const r = APP.sess.aggiungiBot(); if (r) toast(r); return; }
       case 'togli_bot': return APP.sess.togliBot(v);
       case 'inizia': return manda({ type: 'inizia' });
