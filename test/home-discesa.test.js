@@ -17,7 +17,7 @@ test('sul telefono lo sfondo fa solo zoom, sul PC anche si sposta', () => {
 });
 
 test('i comandi spariscono nel primo quinto della discesa', () => {
-  const main = fotogrammi(false).find(([s]) => s === '.hv-main')[1];
+  const main = fotogrammi(false).find(([s]) => s.includes('.hv-main'))[1];
   assert.strictEqual(main[1].opacity, 0);
   assert.ok(main[1].offset <= 0.25);
 });
@@ -28,4 +28,9 @@ test('i volti della home si ritagliano, non si stirano', () => {
   assert.ok(regola, 'manca la regola dei volti');
   assert.match(regola[1], /object-fit:cover/);
   assert.doesNotMatch(css, /object-fit:fill[^}]*hv-volto/);
+});
+
+test('anche «Scendi» della creazione apre la discesa', () => {
+  assert.ok(AZIONI.includes('.c4 [data-u="crea"]'));
+  assert.ok(fotogrammi(false).some(([s]) => s.includes('.c4-main')));
 });

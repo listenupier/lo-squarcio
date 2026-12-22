@@ -167,3 +167,79 @@
 :root[data-ui=aaa] body:has(.hv) #tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 :root[data-ui=aaa] body:has(.hv) #tabs button[aria-current]::after{top:auto!important}
 @media (max-aspect-ratio:6/5),(max-width:760px){:root[data-ui=aaa] body:has(.hv) #tabs button[aria-current]::after{bottom:10px!important;left:22%!important;right:22%!important}}
+
+/* ---------- Crea il personaggio (tavola 02) ---------- */
+:root[data-ui=aaa] main.wrap:has(>.c4){max-width:none!important;padding:0!important;margin:0!important}
+:root[data-ui=aaa] body:has(.c4){background:var(--hv-nero)!important}
+:root[data-ui=aaa] body:has(.c4) header.top{position:fixed!important;inset:0 0 auto 0;z-index:20;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+:root[data-ui=aaa] body:has(.c4) header.top b{visibility:hidden}
+:root[data-ui=aaa] body:has(.c4) #tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+:root[data-ui=aaa] body:has(.c4) #tabs button{font-family:var(--hv-f)!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;color:var(--hv-osso)!important;background:none!important;text-shadow:0 1px 5px #000;font-size:clamp(15px,1.25vw,28px)!important}
+:root[data-ui=aaa] body:has(.c4) #tabs button svg{display:none}
+:root[data-ui=aaa] body:has(.c4) #tabs button[aria-current]::before{display:none}
+:root[data-ui=aaa] body:has(.c4) #tabs button[aria-current]::after{content:"";position:absolute;left:12%!important;right:12%!important;width:auto!important;top:auto!important;bottom:4px!important;height:4px!important;transform:none!important;opacity:1!important;background:var(--hv-pennellata-on) center/100% 100%;border:0}
+:root[data-ui=aaa] body:has(.c4) #stato{font:italic 400 15px/1 var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--hv-osso-2)!important}
+:root[data-ui=aaa] body:has(.c4) #stato i{display:none!important}
+:root[data-ui=aaa] body:has(.c4) #audio{background:none!important;border:0!important;box-shadow:none!important;color:var(--hv-osso)!important}
+:root[data-ui=aaa] body:has(.c4) #audio::after,:root[data-ui=aaa] body:has(.c4) #audio::before{display:none!important}
+
+.c4{position:relative;min-height:100vh;min-height:100svh;color:var(--hv-osso);font:400 clamp(16px,1.25vw,30px)/1.3 var(--hv-f);isolation:isolate}
+.c4 button,.c4 input{font:inherit;color:inherit}
+.c4-sfondo .hv-fondo{object-position:50% 50%}
+.c4-sfondo .hv-velo{left:60%;top:37%;right:auto;bottom:auto!important;width:38%!important;height:43%!important;animation:c4-nebbia 15s ease-in-out infinite alternate}
+@keyframes c4-nebbia{to{transform:translateX(12px)}}
+.c4-volto{left:31%!important;top:9%!important;right:auto!important;bottom:auto!important;width:44%!important;height:97%!important;object-fit:cover;object-position:50% 20%;-webkit-mask-image:radial-gradient(closest-side,#000 48%,transparent);mask-image:radial-gradient(closest-side,#000 48%,transparent)}
+@media (prefers-reduced-motion:no-preference){.c4-volto{animation:c4-volto .7s cubic-bezier(.2,.7,.2,1) both}}
+@keyframes c4-volto{from{opacity:0;transform:translateY(14px) scale(.98)}}
+
+.c4-main{position:relative;width:min(37vw,560px);margin-left:4.9vw;padding:max(7.5vh,70px) 0 4vh;display:flex;flex-direction:column}
+:root[data-ui=aaa] .c4 .c4-tit{margin:0 0 .5em;font:400 clamp(30px,3.5vw,64px)/1.1 var(--hv-f)!important;color:var(--hv-osso)!important;text-transform:none!important;letter-spacing:0!important;text-shadow:0 2px 8px #000;background:none!important}
+.c4-righe{border-top:1px solid var(--hv-linea)}
+.c4-riga{display:block;border-bottom:1px solid var(--hv-linea)}
+:root[data-ui=aaa] .c4 .c4-riga>summary,.c4-nome{display:flex!important;align-items:center;justify-content:space-between;gap:1em;min-height:min(5.2vw,7.6vh,84px);padding:0 .1em!important;cursor:pointer;list-style:none;font:400 1.55em/1.2 var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--hv-osso)!important;background:none!important;border:0!important;text-shadow:0 1px 5px #000}
+:root[data-ui=aaa] .c4 .c4-riga>summary::-webkit-details-marker{display:none}
+:root[data-ui=aaa] .c4 .c4-riga>summary::before,:root[data-ui=aaa] .c4 .c4-riga>summary::after{display:none!important;content:none!important}
+.c4-riga>summary i,.c4-nome input{font-style:italic;font-size:1.12em;text-align:right}
+.c4-riga>summary i{transition:color .2s}
+.c4-riga>summary:is(:hover,:focus-visible) i{color:#fff}
+.c4-riga[open]>summary i{color:var(--hv-osso-2)}
+.c4-riga>summary:focus-visible{outline:1px solid var(--hv-osso);outline-offset:2px}
+:root[data-ui=aaa] .c4 .c4-nome input{flex:1;min-width:0;background:none!important;border:0!important;box-shadow:none!important;color:var(--hv-osso)!important;font:italic 400 1.12em var(--hv-f)!important;padding:0!important}
+.c4-nome input::placeholder{color:var(--hv-osso-3)}
+.c4-nome input:focus-visible{outline:none;text-decoration:underline 1px rgba(228,218,194,.5);text-underline-offset:6px}
+.c4-lista{max-height:min(42vh,360px);overflow:auto;padding:0 0 .6em;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:no-preference){.c4-riga[open] .c4-lista{animation:hv-affiora .35s cubic-bezier(.2,.7,.2,1) both}}
+:root[data-ui=aaa] .c4 .c4-opz{display:flex;flex-direction:column;align-items:flex-start;gap:.1em;text-align:left;padding:.45em .6em;min-height:44px;background:none!important;border:0!important;border-left:2px solid transparent!important;cursor:pointer;color:var(--hv-osso)!important;font:400 1em/1.25 var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;clip-path:none!important}
+.c4-opz small{font-style:italic;font-size:.78em;color:var(--hv-osso-3)}
+:root[data-ui=aaa] .c4 .c4-opz:is(:hover,:focus-visible){background:rgba(228,218,194,.06)!important}
+:root[data-ui=aaa] .c4 .c4-opz[aria-pressed=true]{border-left-color:var(--hv-sangue)!important;background:rgba(142,42,42,.14)!important}
+.c4-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;padding:.6em 0}
+.c4-stats div{display:flex;flex-direction:column;align-items:center;padding:.3em;border:1px solid var(--hv-linea)}
+.c4-stats b{font-weight:400;font-size:1.5em}
+.c4-stats span{font-size:.72em;font-style:italic;color:var(--hv-osso-2)}
+.c4-nota{margin:.2em 0 0;font-size:.75em;font-style:italic;color:var(--hv-osso-3)}
+:root[data-ui=aaa] .c4 .c4-scendi{margin-top:min(6vh,60px);width:92%;max-width:470px;min-height:min(5.8vw,8vh,86px);font-size:1.6em!important;font-family:var(--hv-f)!important;font-style:italic;text-transform:none!important;letter-spacing:0!important}
+:root[data-ui=aaa] .c4 .c4-annulla{align-self:flex-start;margin-top:.6em;font-style:italic;color:var(--hv-osso-2)!important;background:none!important;border:0!important;font-family:var(--hv-f)!important;text-transform:none!important;letter-spacing:0!important;min-height:40px}
+
+@media (max-aspect-ratio:6/5),(max-width:760px){
+ .c4{font-size:clamp(14px,3.9vw,22px)}
+ .c4-sfondo .hv-fondo{object-position:93% 50%}
+ .c4-sfondo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,10,9,.78),rgba(11,10,9,.12) 22%,rgba(11,10,9,.79) 43%,rgba(11,10,9,.69) 78%,rgba(11,10,9,.92))}
+ .c4-sfondo .hv-velo{left:22%;top:15%;width:86%!important;height:25%!important}
+ .c4-volto{left:-2%!important;top:5%!important;width:64%!important;height:44%!important;z-index:1}
+ .c4-main{width:90%;margin:0 auto;padding:max(4svh,56px) 0 130px}
+ :root[data-ui=aaa] .c4 .c4-tit{font-size:clamp(24px,7.2vw,40px)!important;margin-bottom:0}
+ .c4-righe{margin-top:min(26svh,220px)}
+ :root[data-ui=aaa] .c4 .c4-riga>summary,.c4-nome{min-height:min(13.5vw,7.6svh);font-size:1.25em!important}
+ :root[data-ui=aaa] .c4 .c4-scendi{align-self:center;margin-top:4svh;width:84%}
+ .c4-lista{max-height:46svh}
+ :root[data-ui=aaa] body:has(.c4) #tabs{background:linear-gradient(transparent,rgba(11,10,9,.9) 40%)!important}
+ :root[data-ui=aaa] body:has(.c4) #tabs button{font-size:17px!important}
+ :root[data-ui=aaa] body:has(.c4) #tabs button[aria-current]::after{bottom:10px!important;left:22%!important;right:22%!important}
+}
+@media (prefers-reduced-motion:reduce){.c4 *{animation:none!important;transition:none!important}}
+@media (max-aspect-ratio:6/5),(max-width:760px){
+ .c4-righe{margin-top:min(19svh,170px)}
+ :root[data-ui=aaa] .c4 .c4-riga>summary,.c4-nome{min-height:min(12vw,6.3svh)}
+ .c4-main{padding-top:max(3svh,52px)}
+}
