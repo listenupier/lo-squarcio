@@ -154,18 +154,20 @@
       const t = SOLO[cl[0]] || (strato && cl[0] === 'ladro' ? LADRO_SOLO : { vita: 1, danno: 1 });
       return grosso && strato ? { vita: t.vita * 0.85, danno: t.danno } : t;
     }
-    // gruppo senza nessuno che regga in prima fila: stesso discorso, ma più leggero perché in più si copre il compagno
-    if (cl.length && cl.every((c) => SOLO[c])) return SENZA_FRONTE[Math.min(3, n)];
-    if (!strato) return { vita: 1, danno: 1 };
-    const t = T[Math.min(4, Math.max(1, n))];
-    return grosso ? { vita: 1 + (t.vita - 1) / 2, danno: 1 + (t.danno - 1) / 2 } : t;
+    const base = !strato ? { vita: 1, danno: 1 } : T[Math.min(4, Math.max(1, n))];
+    const t = grosso ? { vita: 1 + (base.vita - 1) / 2, danno: 1 + (base.danno - 1) / 2 } : base;
+    // in gruppo conta chi c'è: più il gruppo è fragile (due maghi, un mago e un ladro), meno i nemici resistono e picchiano
+    const media = cl.length ? cl.reduce((x, c) => x + (FRAGILITA[c] || 0), 0) / cl.length : 0;
+    const k = Math.max(0, media - 0.3) / 0.7 * (strato ? 1 : 0.8);
+    return k ? { vita: Math.max(0.5, t.vita - 0.8 * k), danno: Math.max(0.45, t.danno - 0.9 * k) } : t;
   }
+  // Quanto una classe soffre senza qualcuno davanti (0 = regge da sola la prima fila). Tarato con le campagne simulate.
+  const FRAGILITA = { ranger: 0.3, druido: 0.4, ladro: 0.5, chierico: 0.5, warlock: 0.6, bardo: 0.7, monaco: 0.8, stregone: 0.8, mago: 1 };
   /* Chi gioca da solo con una classe fragile non ha nessuno davanti: nemici più deboli, dal primo scontro all'ultimo.
      Tarato con le simulazioni; le classi che mancano (guerriero, barbaro, paladino, ladro, ranger, druido) reggono già da sole. */
   const FRAGILE = { vita: 0.65, danno: 0.6 }, MOLTO_FRAGILE = { vita: 0.5, danno: 0.5 };
   const SOLO = { chierico: FRAGILE, mago: { vita: 0.5, danno: 0.4 }, bardo: FRAGILE, warlock: MOLTO_FRAGILE, stregone: MOLTO_FRAGILE, monaco: MOLTO_FRAGILE };
   const LADRO_SOLO = { vita: 0.85, danno: 0.8 }; // allo strato 0 regge, più giù no
-  const SENZA_FRONTE = { 2: { vita: 0.7, danno: 0.65 }, 3: { vita: 0.8, danno: 0.75 } };
   const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 } };
 
   function chiaveTurno(st) {
