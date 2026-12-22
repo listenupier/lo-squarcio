@@ -43,8 +43,9 @@
     if (figure === 'modelli') return false;
     return aspetti.length > 0 && aspetti.every((a) => dipinta(a, figure === 'dipinte'));
   }
-  /* telefono in verticale: si guarda il campo dal lato corto, così le caselle vengono più grandi */
-  const giro = (largo, alto, cols, rows) => (cols > rows && largo / alto < 1.15 ? -Math.PI / 2 : 0);
+  /* telefono in verticale: si guarda il campo dal lato corto, così le caselle vengono più grandi. Conta lo schermo e non
+     il riquadro: un consiglio che appare e lo restringe non deve far girare la mappa */
+  const giro = (largo, alto, cols, rows) => (cols > rows && largo < 700 && largo < alto ? -Math.PI / 2 : 0);
   /* assi di chi guarda, sul pavimento: destra e verso chi guarda */
   const assi = (g) => ({ dx: Math.cos(g), dz: -Math.sin(g), vx: Math.sin(g), vz: Math.cos(g) });
   function zoomAdatto(aspetto, frustum, cols, rows, g) {
@@ -58,6 +59,20 @@
     const x0 = -u * w, y0 = -d.piede[1] * h;
     const figura = [[x0, y0 + h, 0], [x0 + w, y0 + h, 0], [x0, y0, 0], [x0 + w, y0, 0]];
     return { figura, ombra: figura.map(([x, y]) => [x + OMBRA.x * y, 0, OMBRA.z * y]), specchiata: verso !== d.guarda, altezza: h + y0 };
+  }
+
+  /* figure in fila una dietro l'altra: si spostano a turno di lato, così nessuna sparisce dietro quella davanti.
+     posti: [{id,x,y}] in caselle; g = da che lato si guarda. Torna {id: spostamento a destra in caselle}. */
+  const SCARTO = 0.22;
+  function sfalsa(posti, g) {
+    const lato = (p) => (g ? p.y : p.x), fondo = (p) => (g ? p.x : p.y);
+    const c = new Set(posti.map((p) => lato(p) + ',' + fondo(p)));
+    const out = {};
+    for (const p of posti) {
+      const pieno = (d) => c.has(lato(p) + ',' + (fondo(p) + d));
+      out[p.id] = pieno(1) || pieno(-1) ? (fondo(p) % 2 ? SCARTO : -SCARTO) : 0;
+    }
+    return out;
   }
 
   const carico = {};
@@ -97,8 +112,11 @@
           float chiaro=1.-texture2D(uBuio,qD).r;float dietro=smoothstep(.15,-.9,dot(qF,uAssi.zw));chiaro=mix(chiaro,max(chiaro,mix(.34,1.25,dietro)),smoothstep(0.,1.2,fuori));
           float tono=chiaroreV(diffuseColor.rgb),arriva=chiaroreV(outgoingLight)/max(tono,.02);
           ${o.pavimento
+            ? '// la luce arriva da dietro: senza questo i muri di fondo butterebbero davanti a sé una striscia nera e netta\narriva=mix(arriva,max(arriva,1.),dietro*smoothstep(0.,.8,fuori));'
+            : '// ostacoli sempre leggibili, anche dove è buio; i muri di fondo si sciolgono nella nebbia verso l\'alto\nchiaro=max(chiaro,.55);if(rumore(gl_FragCoord.xy)+.5<dietro*smoothstep(1.,2.5,vMondo.y+rumore(floor(vMondo.xz*3.))*.3))discard;'}
+          ${o.pavimento
             ? 'float pietra=texture2D(uPietra,vMondo.xz/vec2(7.,8.6)).r;tono=smoothstep(.0,.055,tono)*(.16+pietra*.78)+tono*.15;'
-            : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
+            : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
           outgoingLight=rampa(v);
@@ -157,7 +175,7 @@
     return c;
   }
 
-  const API = { STRATI, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, giro, assi, zoomAdatto, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { STRATI, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, giro, assi, zoomAdatto, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -47,3 +47,13 @@ test('telefono in verticale: si guarda dal lato corto, e il campo entra tutto', 
   const a = S.assi(S.giro(370, 420, 10, 8));
   assert.ok(Math.abs(a.dx * a.vx + a.dz * a.vz) < 1e-9);
 });
+
+test('figure in fila: si scostano a lati alterni, chi è solo resta al centro', () => {
+  const posti = [{ id: 'a', x: 0, y: 4 }, { id: 'b', x: 0, y: 5 }, { id: 'c', x: 0, y: 6 }, { id: 'd', x: 3, y: 6 }];
+  const pc = S.sfalsa(posti, 0);
+  assert.equal(pc.a, -pc.b);
+  assert.equal(pc.a, pc.c);
+  assert.ok(Math.abs(pc.a) > 0.1 && Math.abs(pc.a) < 0.3);
+  assert.equal(pc.d, 0);
+  assert.equal(S.sfalsa(posti, -Math.PI / 2).a, 0); // sul telefono la stessa fila sta affiancata
+});

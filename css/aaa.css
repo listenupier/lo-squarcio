@@ -371,3 +371,8 @@ html[data-ui=aaa][data-tema=vo]{--f-display:"Cormorant Garamond",Georgia,serif}
 /* mappa v4 (js/scena4.js): dietro il campo solo nero caldo e un filo di nebbia; una telecamera sola, quindi niente cambio vista */
 :root[data-ui=aaa][data-mappa=v4] .board3d-wrap{background:radial-gradient(75% 60% at 62% 0%,#3a3732 0%,#1a1816 45%,#090807 100%)!important}
 :root[data-ui=aaa][data-mappa=v4] [data-u=vista3d]{display:none!important}
+/* consigli e legenda stanno sotto la mappa, mai sopra l'ultima fila di caselle */
+@media (min-width:641px){
+:root[data-ui=aaa][data-mappa=v4] .arena-mappa :is(.arena-ai:not(.lezione),.arena-leg){position:static!important;flex:none;margin:0!important}
+:root[data-ui=aaa][data-mappa=v4] .arena-mappa .arena-leg{border-width:1px 0 0!important;justify-content:center}
+}
