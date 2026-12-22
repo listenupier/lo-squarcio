@@ -17,7 +17,7 @@ test('sul telefono lo sfondo fa solo zoom, sul PC anche si sposta', () => {
 });
 
 test('i comandi spariscono nel primo quinto della discesa', () => {
-  const main = fotogrammi(false).find(([s]) => s === '.hv-main')[1];
+  const main = fotogrammi(false).find(([s]) => s.includes('.hv-main'))[1];
   assert.strictEqual(main[1].opacity, 0);
   assert.ok(main[1].offset <= 0.25);
 });
@@ -56,4 +56,9 @@ test('con una partita salvata prima si conferma, poi si scende', () => {
   assert.equal(daConfermare(doc(true), { dataset: { u: 'nuova' }, textContent: 'Inizia da capo' }), true);
   assert.equal(daConfermare(doc(true), { dataset: { u: 'nuova' }, textContent: 'Sicuro? Tocca di nuovo' }), false);
   assert.equal(daConfermare(doc(true), { dataset: { u: 'riapri' }, textContent: 'Riprendi' }), false);
+});
+
+test('anche «Scendi» della creazione apre la discesa', () => {
+  assert.ok(AZIONI.includes('.c4 [data-u="crea"]'));
+  assert.ok(fotogrammi(false).some(([s]) => s.includes('.c4-main')));
 });
