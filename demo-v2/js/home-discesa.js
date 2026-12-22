@@ -55,10 +55,17 @@
     discesa.annulla();
   }
 
+  /* Con una partita salvata il primo tocco (js/ui.js) chiede solo conferma: niente discesa a vuoto. */
+  function daConfermare(doc, el) {
+    if (el.dataset.u === 'riapri' || !doc.querySelector('.hv [data-u="riapri"]')) return false;
+    return el.dataset.sicuro !== '1' && !/^Sicuro\?/.test(el.textContent.trim());
+  }
+
   let inCorso = false;
   function intercetta(e) {
     const el = e.target.closest && e.target.closest(AZIONI);
     if (!el || el.dataset.via === '1' || ridotto()) return;
+    if (!inCorso && daConfermare(el.ownerDocument, el)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (inCorso) return;
@@ -97,7 +104,7 @@
     });
   }
 
-  if (typeof module !== 'undefined') module.exports = { fotogrammi, DURATA, AZIONI, concludi };
+  if (typeof module !== 'undefined') module.exports = { fotogrammi, DURATA, AZIONI, concludi, daConfermare };
   if (root.document && root.matchMedia) {
     root.document.addEventListener('click', intercetta, true);
     root.addEventListener('pointermove', muovi, { passive: true });
