@@ -61,7 +61,7 @@
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', scudo_magico: 'scudo',
-    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', innata: 'magia piena', forma: 'forma selvatica'
+    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -89,6 +89,7 @@
     if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true, stileVfx: stileVfxDa(e) };
     if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true, stileVfx: 'cura' };
     if (e.tipo === 'morte') return { tipo: 'morte', a: e.id, inflitti: 0, crit: false, colpito: true };
+    if (e.parola) return { tipo: 'parola', a: e.id, parola: e.parola, inflitti: 0, crit: false, colpito: true };
     if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };
     return null;
   }
@@ -99,7 +100,9 @@
       const x = evStrutturato(e);
       if (x) {
         const ult = demo.eventi.length ? demo.eventi[demo.eventi.length - 1].id : 0;
-        demo.eventi.push({ id: ult + 1, ...x });
+        // una parola («si rialza», «avvelenato») aspetta il dado che l'ha causata: «dopo» è quel tiro
+        const tiro = x.tipo === 'parola' && [...demo.eventi].reverse().find((y) => y.tiro);
+        demo.eventi.push({ id: ult + 1, ...x, ...(tiro ? { dopo: tiro.id } : {}) });
       }
     }
     if (demo.log.length > MAX_LOG) demo.log.splice(0, demo.log.length - MAX_LOG);

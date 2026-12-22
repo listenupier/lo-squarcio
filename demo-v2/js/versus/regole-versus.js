@@ -47,6 +47,7 @@
     if (sc.creature.some((c) => carta(c.uid).guardiano)) f += SIGILLO * (e.sigilli || 0);
     return f;
   }
+  const TROPPO_FORTE = 6; // una creatura così più forte di te non si combatte da soli: resta in mano
   const SIGILLO = 2; // ogni creatura uccisa allo strato 11 indebolisce il Guardiano per te
   function forzaAiuto(g) { return forzaPropria(g) + somma(stigmiDi(g), 'forzaAiuto'); }
   function forzaCreature(S) {
@@ -244,7 +245,7 @@
       } else if (fuori) {
         if (c.tipo === 'equip') out.push({ uid, azione: 'equipaggia' });
         else if (c.tipo === 'monouso' && c.cura && g.san < K.SAN_MAX) out.push({ uid, azione: 'usa' });
-        else if (c.tipo === 'lumite' || (c.tipo === 'scendi' && g.strato < 11)) out.push({ uid, azione: 'usa' });
+        else if (c.tipo === 'lumite' || (c.tipo === 'scendi' && g.strato < 11 && !(S.turno && S.turno.scorciatoia))) out.push({ uid, azione: 'usa' });
         else if (c.tipo === 'sussurro') out.push({ uid, azione: 'sussurro' });
         else if (c.tipo === 'creatura' && S.turno.fase === 'scelta') out.push({ uid, azione: 'sfida' });
       }
@@ -311,7 +312,8 @@
     S.rivelata = { n: ++S.rivelataN, uid, chi: g.id };
     log(S, `${g.nome} varca la Soglia: ${c.nome}.`, 'soglia');
     S.turno.fase = 'scelta';
-    if (c.tipo === 'creatura') iniziaScontro(S, g.id, uid, ctx.ora);
+    if (c.tipo === 'creatura' && c.forza - forzaPropria(g) >= TROPPO_FORTE) { g.mano.push(uid); log(S, `${c.nome} è troppo forte per salire fin qui: resta nella mano di ${g.nome}.`, 'soglia'); }
+    else if (c.tipo === 'creatura') iniziaScontro(S, g.id, uid, ctx.ora);
     else if (c.tipo === 'sussurro') { colpisciSussurro(S, g, uid); scarta(S, uid); if (g.perduto) S.turno.fase = 'pegno'; }
     else g.mano.push(uid);
     return null;
@@ -379,7 +381,7 @@
     const g = gioc(S, ctx.dev), c = carta(a.uid); if (!c || !g.mano.includes(a.uid)) return 'Non hai quella carta';
     if (c.cura) { g.san = Math.min(K.SAN_MAX, g.san + c.cura); log(S, `${g.nome} usa ${c.nome}: Sanità ${g.san}.`, 'ok'); }
     else if (c.tipo === 'lumite') { g.lumite += c.lumite; log(S, `${g.nome} apre ${c.nome}: +${c.lumite} lumite.`, 'ok'); }
-    else if (c.tipo === 'scendi') { if (g.strato >= 11) return 'Il fondo non si raggiunge così'; g.strato++; log(S, `${g.nome} prende una scorciatoia: strato ${g.strato}.`, 'scendi'); }
+    else if (c.tipo === 'scendi') { if (g.strato >= 11) return 'Il fondo non si raggiunge così'; if (S.turno.scorciatoia) return 'Una sola scorciatoia per turno'; S.turno.scorciatoia = true; g.strato++; log(S, `${g.nome} prende una scorciatoia: strato ${g.strato}.`, 'scendi'); }
     else return 'Questa carta non si usa così';
     togliDaMano(g, a.uid); scarta(S, a.uid); return null;
   };

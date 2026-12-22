@@ -20,9 +20,10 @@
   function minacciato(s, m) {
     return lista(s).some((c) => c.lato !== m.lato && c.stato === 'attivo' && G.distanza(c, m) === 1);
   }
+  // chi ha solo armi da lontano tira anche con un nemico addosso (con svantaggio), invece di restare a guardare
   function puoTirare(s, m, bers) {
     const a = distanzaAtt(m);
-    if (!a || !a.gittata || minacciato(s, m)) return null;
+    if (!a || !a.gittata || (minacciato(s, m) && mischia(m))) return null;
     if (G.distanza(m, bers) > a.gittata[1]) return null;
     if (G.copertura(s.mappa, lista(s), m, bers).livello === 3) return null;
     return a;
@@ -66,9 +67,26 @@
     const attaccabili = pg.filter((p) =>
       (a && G.distanza(m, p) <= a.portata) || puoTirare(s, m, p) || celleDiAttacco(s, m, p, raggiunte).length);
     if (attaccabili.length) {
+      const primo = (voto) => attaccabili.sort((p, q) => (voto(p) - voto(q)) || (p.hp - q.hp) || perId(p, q))[0];
+      // ognuno ha il suo modo: il bruto va sul più vicino, il capo su chi gli fa più male, chi caccia in branco su chi è già impegnato
+      if (m.ruolo === 'bruto') return primo((p) => G.distanza(m, p));
+      if (m.ruolo === 'capo') return primo((p) => -((s.merito || {})[p.id] || 0));
+      if (m.tratto === 'branco') return primo((p) => (lista(s).some((c) => c !== m && c.lato === m.lato && c.stato === 'attivo' && G.distanza(c, p) <= 1) ? 0 : 1));
       return attaccabili.sort((p, q) => (p.hp - q.hp) || perId(p, q))[0];
     }
     return pg.sort((p, q) => (G.distanza(m, p) - G.distanza(m, q)) || perId(p, q))[0];
+  }
+
+  // Chi tira da lontano e ha un nemico addosso arretra di pochi passi: resta raggiungibile, ma costringe a inseguirlo
+  const PASSI_ARRETRA = 3;
+  function arretra(s, m, eventi, rng) {
+    if (mischia(m) || !distanzaAtt(m) || !minacciato(s, m)) return;
+    const nemici = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo');
+    const passi = Math.min(PASSI_ARRETRA, CB.passiDisponibili(s, m));
+    const libere = [...G.raggiungibili(s.mappa, lista(s), m, passi)].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; })
+      .filter((p) => nemici.every((n) => G.distanza(p, n) > 1));
+    const dest = libere.sort((p, q) => (p.costo - q.costo) || (p.x - q.x) || (p.y - q.y))[0];
+    if (dest) eventi.push(...CB.azione(s, { tipo: 'muovi', a: { x: dest.x, y: dest.y } }, { rng }).eventi);
   }
 
   function attaccaFinchePuo(s, m, bers, attacco, eventi, rng) {
@@ -111,7 +129,8 @@
           return eventi;
         }
       }
-      const bers = scegliBersaglio(s, m);
+      arretra(s, m, eventi, rng);
+      const bers = m.stato === 'attivo' && !s.finito ? scegliBersaglio(s, m) : null;
       const inPortataOra = bers && mischia(m) && G.distanza(m, bers) <= mischia(m).portata;
       if (CO.ha(m, 'afferrato') && !inPortataOra && !puoTirare(s, m, bers || m)) {
         const r = CB.azione(s, { tipo: 'liberati' }, { rng });

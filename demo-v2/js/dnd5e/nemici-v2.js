@@ -58,7 +58,7 @@
     [8, 'Ithrenn', 'capo', 'Cento catene', 'contundente', { manovre: ['afferra', 'spingi'] }],
     [9, 'Veth', 'gregario', 'Numeri dipinti', 'psichico'],
     [9, 'Oroc', 'artigliere', 'Timbro', 'necrotico', { gittata: [6, 12] }],
-    [9, 'Lisaeu', 'artigliere', 'Mani d\'inchiostro', 'necrotico'],
+    [9, 'Lisaeu', 'artigliere', 'Mani d\'inchiostro', 'necrotico', { gittata: [4, 8] }],
     [9, 'Kyrmund', 'capo', 'Abaco d\'osso', 'contundente'],
     [10, 'Gaul', 'gregario', 'Ossa strisciate', 'necrotico'],
     [10, 'Ymrik', 'bruto', 'Sedia di pietra', 'contundente'],
@@ -69,6 +69,36 @@
     [11, 'Valkor', 'bruto', 'Libro chiuso', 'psichico'],
     [11, 'Yhuun', 'capo', 'Fauci della roccia', 'contundente', { taglia: 'grande' }]
   ];
+
+  /* Tratti: una cosa sola per nemico, che il giocatore impara a riconoscere e a cui può rispondere.
+     L'effetto è in combat5e.js (trattiAlColpo, trattiAlDanno) e danno5e.js (branco, furia, incitato). Il testo si legge sulla carta del nemico. */
+  const TRATTI = {
+    branco: { nome: 'In branco', testo: 'Colpisce con vantaggio chi ha già un altro nemico addosso. Non fatevi circondare.' },
+    atterra: { nome: 'Atterra', testo: 'Quando colpisce può gettarvi a terra. Si resiste con la Forza.' },
+    veleno: { nome: 'Avvelena', testo: 'Chi viene colpito attacca con svantaggio nel suo turno. Si resiste con la Costituzione.' },
+    paura: { nome: 'Fa paura', testo: 'Chi viene colpito attacca con svantaggio nel suo turno. Si resiste con la Saggezza.' },
+    drena: { nome: 'Beve la vita', testo: 'Recupera metà del danno che fa. Abbattetelo in fretta.' },
+    spine: { nome: 'Spine', testo: 'Chi lo colpisce da vicino si ferisce. Meglio da lontano.' },
+    scoppia: { nome: 'Scoppia', testo: 'Quando muore ferisce chi gli sta accanto, compagni compresi.' },
+    ultimo_fiato: { nome: 'Ultimo fiato', testo: 'La prima volta che cade si rialza con un quarto della Vita.' },
+    furia: { nome: 'Furia', testo: 'Sotto metà Vita attacca con vantaggio.' },
+    comando: { nome: 'Comando', testo: 'A metà Vita incita gli altri: il loro prossimo turno attaccano con vantaggio.' },
+    corrode: { nome: 'Corrode', testo: 'Ogni colpo toglie 1 alla Classe Armatura fino a fine scontro (al massimo 2).' }
+  };
+  const TRATTO_DI = {
+    harkul: 'branco', sodd: 'atterra', gruvar: 'furia',
+    ombrell: 'drena', sivane: 'paura', marchak: 'branco', dovren: 'comando',
+    isvar: 'spine', moroth: 'veleno', pellun: 'scoppia', sarvik: 'corrode',
+    aelwyn: 'veleno', lurr: 'paura', mirak: 'comando',
+    nuvren: 'branco', ghel: 'atterra', isaule: 'paura', kordath: 'furia',
+    dolgrim: 'atterra', vesk: 'ultimo_fiato', tilmar: 'scoppia', aurgon: 'comando',
+    bardel: 'branco', yune: 'atterra', karth: 'veleno', menulor: 'paura',
+    nereth: 'drena', vask: 'corrode', emmerac: 'furia',
+    zhurak: 'branco', ael: 'spine', vorgul: 'ultimo_fiato', ithrenn: 'comando',
+    veth: 'paura', oroc: 'corrode', lisaeu: 'veleno', kyrmund: 'comando',
+    gaul: 'ultimo_fiato', ymrik: 'atterra', vhaalor: 'drena',
+    illyr: 'scoppia', tsu: 'paura', valkor: 'spine', yhuun: 'furia'
+  };
 
   const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
@@ -91,7 +121,7 @@
     if (extra.gittata) att.gittata = [...extra.gittata];
     return {
       id: slug(nome), nome, strato, ruolo, cr, ca, hp, maxHp: hp, vel: extra.vel || 6, taglia: extra.taglia || 'media', stats,
-      multiattacco: 1, manovre: extra.manovre || [], attacchi: [att],
+      multiattacco: 1, manovre: extra.manovre || [], tratto: TRATTO_DI[slug(nome)] || null, attacchi: [att],
       resistenze: extra.resistenze || [], immunita: extra.immunita || [], vulnerabilita: extra.vulnerabilita || [],
       scurovisione: 12, elite: capo, v2: true, img: `nemico_${String(strato + 1).padStart(2, '0')}_${slug(nome)}`
     };
@@ -167,7 +197,7 @@
   const comuni = (strato) => Object.values(NEMICI).filter((n) => n.strato === strato && n.ruolo !== 'capo' && n.ruolo !== 'boss');
   const capo = (strato) => Object.values(NEMICI).find((n) => n.strato === strato && n.ruolo === 'capo') || null;
 
-  const SQ_NEMICI5E = { NEMICI, ELENCO, RUOLI, SCALA_BOSS, perGiocatori, scheda, comuni, capo, genera, slug };
+  const SQ_NEMICI5E = { NEMICI, ELENCO, RUOLI, TRATTI, SCALA_BOSS, perGiocatori, scheda, comuni, capo, genera, slug };
   if (isNode) module.exports = SQ_NEMICI5E;
   else root.SQ_NEMICI5E = SQ_NEMICI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

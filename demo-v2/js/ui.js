@@ -258,7 +258,7 @@ function vScontro5e(){
  h+=`<div class="arena-body">
   <div class="arena-mappa">
    <div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>
-   ${v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:''}
+   ${v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:''}
    ${lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:''}
    <div class="arena-leg"><span><i class="lg-v"></i>muovi</span><span><i class="lg-r"></i>attacca</span><span><i class="lg-n"></i>nebbia</span><span><i class="lg-o"></i>turno</span></div>
    ${pan==='cronaca'?`<div class="arena-drawer"><div class="arena-drawer-h"><span>Cronaca dello scontro</span><button class="bt-mini" data-u="s5e_pannello:cronaca">✕</button></div><div class="arena-drawer-b">${v.log.slice(-14).reverse().map((t,i)=>`<div class="xs${i<Math.max(1,v.log.length-nuoveDa)?' nuova':''}" style="padding:4px 0;border-bottom:1px solid var(--bronze-soft)">${esc(t)}</div>`).join('')}</div></div>`:''}
@@ -394,11 +394,11 @@ function aigmBox(){
   h+=`<div class="row" style="gap:6px;margin:6px 0"><select id="ai-vault" style="flex:1" ${host()?'':'disabled'}><option value="" ${!v||!v.cap?'selected':''}>— Nessun capitolo canonico —</option>${caps.map(c=>`<option value="${esc(c.id)}" ${v&&v.cap===c.id?'selected':''}>${esc(c.id)} · ${esc(c.titolo||'')}</option>`).join('')}</select><button class="bt" data-u="ai-vault">Applica</button></div>`;
   if(!host())h+=`<p class="xs" style="color:var(--mut);margin:0 0 6px">L’host sceglie il capitolo canonico: il tavolo improvvisa dentro quel capitolo.</p>`;
  }
- if(host()&&!getGeminiKey())h+=`<details class="mt" style="margin:0 0 6px"><summary class="xs" style="color:var(--crimson-l)">Volete fare altro? Scrivetelo qui. Senza Gemini le risposte sono semplici: tocca per attivarlo.</summary>${chiaveBox()}</details>`;
+ if(host()&&!getGeminiKey())h+=`<details class="mt" style="margin:0 0 6px"><summary class="xs" style="color:var(--crimson-l)">Senza Gemini le risposte sono semplici. Tocca per attivarlo.</summary>${chiaveBox()}</details>`;
  else if(r&&r.sorgente==='fallback')h+=`<p class="xs" style="color:var(--crimson-l);margin:0 0 6px">${esc(window.SQ_AIPROV?.ultimoErrore||'Gemini non ha risposto o la risposta non era valida')}. Ho usato il Regista offline.</p>`;
  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${AI_TABS.map(([k,n])=>`<button class="bt ${k===tab?'':'leg'}" style="font-size:12px;padding:5px 10px" data-u="ai-tab:${k}">${n}</button>`).join('')}</div>`;
  if(tab==='azione'){
-  h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cosa fate, fuori copione?" style="flex:1">${micBt('ai-ask')}<button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
+  h+=`<div class="row" style="gap:8px"><input id="ai-ask" maxlength="200" placeholder="Cos'altro fate?" style="flex:1">${micBt('ai-ask')}<button class="bt" data-u="ai-azione" ${APP.aiLoading?'disabled':''}>${APP.aiLoading?'Attendi…':'Fai'}</button></div>`;
  }else if(tab==='dialogo'){
   const ppl=aiPersonaggi();
   h+=`<select id="ai-png" style="width:100%">${ppl.inScena.length?`<optgroup label="In scena">${ppl.inScena.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup>`:''}${ppl.tutti.length?`<optgroup label="Già incontrati">${ppl.tutti.map(p=>`<option value="${esc(p.chiave)}" ${APP.aiPng===p.chiave?'selected':''}>${esc(p.nome)}${p.ruolo?' — '+esc(p.ruolo):''}</option>`).join('')}</optgroup>`:''}</select>`;
@@ -441,8 +441,11 @@ function masterStato(){
  const capo=SQ.capo?SQ.capo(s):null;
  return {
   strato:s.strato,fase:s.c?.fase,eco:capo?.eco||0,lumite:capo?.lumite||0,
-  party:(s.membri||[]).map(id=>s.pgs[id]).filter(Boolean).map(p=>({nome:p.nome,classe:p.classe,hp:p.hp,hpMax:p.hpMax||SQ.hpMax(p),eco:p.eco})),
-  segni:Object.keys(s.c?.segni||{})
+  party:(s.membri||[]).map(id=>s.pgs[id]).filter(Boolean).map(p=>({nome:p.nome,classe:p.classe,razza:p.razza,livello:p.livello,background:p.background,hp:p.hp,hpMax:p.hpMax||SQ.hpMax(p),eco:p.eco})),
+  segni:Object.keys(s.c?.segni||{}),
+  capitolo:(()=>{const cp=C.cap?C.cap(s,s.c?.cap|0):null;return cp?{n:(s.c?.cap|0)+1,titolo:cp.titolo,sinossi:cp.sinossi}:null})(),
+  /* il diario del tavolo, così il Master ricorda cosa è appena successo */
+  recenti:(s.log||[]).slice(0,6).reverse().map(l=>(l.chi?l.chi+': ':'')+String(l.txt||'').slice(0,160))
  };
 }
 function masterScena(){
@@ -495,7 +498,7 @@ function masterNome(res,pngId){
  return 'Master IA';
 }
 /* Applica una risposta del Master: effetti ammessi, chat condivisa, broadcast. */
-function masterApplica(res,pngId){
+function masterApplica(res,pngId,domanda){
  const s=S();if(!s||!res)return;
  const out=C.applicaIA(s,res);
  if(res.esito_tiro&&res.esiti)res.narrazione=[res.narrazione,res.esito_tiro.ok?res.esiti.ok:res.esiti.ko].filter(Boolean).join(' ');
@@ -504,16 +507,15 @@ function masterApplica(res,pngId){
   C.aiChat(s,{chi:masterNome(res,pngId),testo: testo+(out.length?' ['+out.join(', ')+']':'')});
   SQ._.log(s,testo,'mst',masterNome(res,pngId));
  }
- if(res.canale==='azione'&&res.richiesta_tiro&&res.richiesta_tiro.abilita){
-  C.aiMemoPush(s,'Master',`Tiro richiesto: ${res.richiesta_tiro.abilita} (CD ${res.richiesta_tiro.cd})`);
- }
- if(res.canale==='dialogo')C.aiMemoPush(s,'Giocatore',testo||'');
+ /* memoria di scena: cosa ha detto o fatto il tavolo e cosa è successo (prima la risposta finiva sotto «Giocatore») */
+ if(domanda)C.aiMemoPush(s,'Giocatori',domanda);
+ if(testo)C.aiMemoPush(s,res.canale==='dialogo'?masterNome(res,pngId):'Master',testo+(res.esito_tiro?` (${res.richiesta_tiro?.abilita||'prova'} ${res.esito_tiro.ok?'riuscita':'fallita'})`:''));
 }
 /* Richiesta dal tavolo: l'host risponde per conto di tutti e applica. */
 async function rispostaMaster(m){
  const s=S();if(!s)return {type:'errore',e:'Partita non avviata'};
  const res=await masterChiedi(m.canale||'azione',m.testo||'',m.pngId);
- masterApplica(res,m.pngId);
+ masterApplica(res,m.pngId,m.testo||'');
  cambiato();
  return {type:'ai_out',ris:res,pngId:m.pngId};
 }
@@ -656,7 +658,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
    const comp=PR5?PR5.competenza(liv):2;
    const sf=AM5?AM5.sfinimento52(p.sfinimento||0):{livello:p.sfinimento||0,malusD20:0};
    h+=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>{const v=p.stats?.[k]??10;return`<div class="stat"><div><b>${v}</b><span>${glN(k)} (${fmtMod(v)})${glQ(k)}</span></div></div>`}).join('')}</div>`;
-   h+=`<div class="stats mt" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat"><div>${ico('c_difesa','')}<b>${R5.calcolaCA(p)}</b><span>Classe Armatura${glQ('ca')}</span></div></div><div class="stat"><div><b>+${comp}</b><span>Competenza</span></div></div><div class="stat"><div><b>${sf.livello}${sf.malusD20?` (${sf.malusD20})`:''}</b><span>Sfinimento${glQ('sfinimento')}</span></div></div><div class="stat"><div><b class="lungo">${esc(seme?.nome||'—')}</b><span>Seme di Paura</span></div></div></div>`;
+   h+=`<div class="stats mt" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><div>${ico('c_difesa','')}<b>${R5.calcolaCA(p)}</b><span>Classe Armatura${glQ('ca')}</span></div></div><div class="stat"><div><b>+${comp}</b><span>Competenza</span></div></div><div class="stat"><div><b>${sf.livello}${sf.malusD20?` (${sf.malusD20})`:''}</b><span>Sfinimento${glQ('sfinimento')}</span></div></div></div>${seme?`<p class="seme-riga"><span>Seme di Paura</span> <b>${esc(seme.nome)}</b></p>`:''}`;
    h+=poteriScheda(p,liv);
   }else{
    h+=`<div class="stats">${['FOR','AGI','MEN'].map(k=>`<div class="stat"><div>${ico(SI[k],'')}<b>${SQ.stat(p,k)}</b><span>${STAT[k]}</span></div></div>`).join('')}</div>
@@ -670,7 +672,6 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
    const asi=SQ.asiPendenti(p);if(asi>0&&al&&!s.combat&&!s.combat5e){const A=APP.asi&&APP.asi.pid===p.id?APP.asi.v:{},tot=Object.values(A).reduce((x,y)=>x+y,0);h+=`<div class="carta mt punti"><b>Aumento di caratteristica</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegli +2 a una caratteristica o +1 a due (max 20). ${tot}/2 scelti.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="asi:${p.id}:${k}" ${(p.stats[k]||10)+(A[k]||0)>=20||tot>=2?'disabled':''}>+1 ${glN(k)} (${(p.stats[k]||10)+(A[k]||0)})</button>`).join('')}</div><div class="row mt"><button class="bt leg" data-u="asi_reset:${p.id}">Azzera</button><button class="bt sang" data-u="asi_ok:${p.id}" ${tot===2?'':'disabled'}>Conferma</button></div></div>`}
    const mg=SQ.magiePendenti(p);if(mg>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${mg===1?'Una nuova magia da imparare':mg+' nuove magie da imparare'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegline ${mg===1?'una':'una alla volta'}: resta tua per tutta la campagna.</p><div class="magie-lista">${SQ.magieImparabili(p).map(sp=>`<button class="bt leg magia" data-u="impara:${p.id}:${sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto'}</span><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div></div>`;
    h=hBase.replace('<!--scelte-->',()=>h);
-  if(al&&!s.combat&&!s.combat5e)h+=`<button class="bt leg full mt" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
   if(e5){
    const armi5e=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean);
    const arm5e=p.armatura?D5.ARMATURE[p.armatura]:null;
@@ -681,6 +682,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
    h+=zainoBox(p,al,citta);
    if(GILDE[p.gilda])h+=`<div class="sec">Abilità</div><div class="zaino" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${GILDE[p.gilda].ab.map((a,i)=>`<div class="carta" style="${a.lv>lv(p)?'filter:grayscale(1) brightness(.6)':''};text-align:left;align-items:flex-start">${ico(`a_${p.gilda}_${i}`)}<b>${esc(a.n)}</b><span class="xs" style="font-weight:500;color:var(--mut)">${esc(a.t)}</span><span class="xs">liv ${a.lv} · ${a.eco} Eco</span></div>`).join('')}</div>`;
   }
+  if(al&&!s.combat&&!s.combat5e)h+=`<button class="bt leg full mt" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
  }
  if(lista.length>1)h+=`<div class="sec">I tuoi ${PGN==='personaggio'?'personaggi':'condannati'}</div><div class="pick">${lista.map(x=>`<button class="carta" data-u="usa:${esc(x.id)}" aria-pressed="${x.id===p?.id}">${ritratto({...x,gilda:GILDE[x.gilda]?x.gilda:'cavatore'})}<b>${esc(x.nome)}</b><span class="xs">liv ${is5e(x)?(x.livello||1):lv(x)}${x.stato==='morto'?', Smarrito':''}</span></button>`).join('')}</div>`;
  const N=APP.nuovo;
@@ -769,13 +771,15 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
   if(e.tipo==='colpo'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit})}
   else if(e.tipo==='cura'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,'cura');V.numeroFluttuante(p.x+ox,p.y+oy,e.inflitti,{tipo:'cura'})}
   else if(e.tipo==='mancato'){V.colpoSuPunto?.(p.x,p.y,'mancato');V.numeroFluttuante(p.x+ox,p.y+oy,0,{tipo:'mancato'})}
+  else if(e.tipo==='parola')V.numeroFluttuante(p.x,p.y-26,e.parola,{tipo:'parola'});
  };
  /* eventi senza tiro (es. cura) partono subito; attacchi/tiri scattano quando atterra il d20 in #tiro5e */
  const tiriSet=new Set((window.SQ_DADO3D?.tiriDaMostrare?window.SQ_DADO3D.tiriDaMostrare(nuovi):[]).map(e=>e.id));
  let k=0;
- for(const e of nuovi){if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
+ const paroleDi=orig=>nuovi.filter(e=>e.tipo==='parola'&&e.dopo===orig.id).forEach((e,i)=>setTimeout(()=>lanciaVfx(e),650+i*500));
+ for(const e of nuovi){if(e.tipo==='parola'&&tiriSet.has(e.dopo))continue;if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
  /* dopo il ridisegno: se si apre la carta dell'incontro, i dadi la aspettano */
- if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>lanciaVfx(orig,0),
+ if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>{lanciaVfx(orig,0);paroleDi(orig)},
   /* i tiri dei mostri, degli alleati e degli altri giocatori scorrono da soli: si tocca solo per i propri */
   automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
  ev5eVisto=ult;return tiriSet.size}
@@ -917,7 +921,7 @@ function mostraFlash(){
  if(f.k==='dado'){h=`<div class="box">${aspettaScossa?`<div class="tiro-scossa-msg ov-scossa" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:''}<div class="ov-num-wrap"><span class="tiro-d-lbl">d20</span><b class="ov-num">${f.d|0}</b></div><div class="dado">${D?D.html(f.d):dado(f.d)}</div><div class="ombra"></div><div class="es ${f.ok?'ok':'ko'}">${esc(f.esito)}</div><p><b>${esc(f.chi)}</b>: ${esc(f.az)}. Totale <b>${f.tot}</b></p></div>`;dur=2600}
  else if(f.k==='scena'){h=`<div class="box ov-luogo"><div class="titolo">${esc(f.tit)}</div></div>`;dur=1500;SFX.play('carta_gira')}
  else if(f.k==='capitolo'){const ci=IMG?.ha?.('cap_'+String(S().c.cap+1).padStart(2,'0'))?'cap_'+String(S().c.cap+1).padStart(2,'0'):'';h=`${ci&&V2?`<img class="ov-cap" src="${esc(IMG.url(ci))}" alt="">`:''}<div class="box${ci&&V2?' ov-luogo':''}"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');SFX.play('corda',.8,.4)}
- else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:var(--ink-1)">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p></div></div>`;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
+ else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:var(--ink-1)">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p>${f.nota?`<p class="ov-nota">${esc(f.nota)}</p>`:''}${(f.tratti||[]).length?`<ul class="ov-tratti">${f.tratti.map(t=>`<li><b>${esc(t.chi)}: ${esc(t.nome.toLowerCase())}.</b> ${esc(t.testo)}</li>`).join('')}</ul>`:''}</div></div>`;if(f.nota||(f.tratti||[]).length)dur=9000;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
  if(f.vinto&&f.k!=='dado'){h=`<div class="box ov-vinto"><div class="titolo">Vittoria</div><p>${esc(f.vinto)}</p></div>`+h;dur=Math.max(dur,3600);SFX.play('vittoria')}
  ov.innerHTML=h+(f.k==='dado'?`<button type="button" class="bt sang ov-avanti" style="position:relative;z-index:41;margin-top:16px">${aspettaScossa?'Lancia ora':'Avanti'}</button>`:`<p class="chiudi">Tocca per chiudere</p>`);try{window.SQ_VFX?.ov(f,ov)}catch(e){}
@@ -1030,6 +1034,7 @@ document.addEventListener('click',e=>{
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
   case 's5e':{APP.s5ePannello=null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e_conferma':{const q=vista5()?.selezione;if(q)tocca5e(q);return}
   case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
   case 'toggle_scossa':{
    const D=window.SQ_DADO3D;if(!D)return;
@@ -1049,7 +1054,7 @@ document.addEventListener('click',e=>{
   case 'asi_ok':{const A=APP.asi&&APP.asi.pid===v?APP.asi.v:null;if(!A)return;APP.asi=null;return manda({type:'asi',pid:v,stats:A})}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();vista3d=m;u.textContent=etichettaVista(m)}return}
   case 'prova_key':{const val=($('#gemini-key')?.value||'').trim();if(!val){toast('Incolla prima la chiave');return}setGeminiKey(val);APP.aiProvaIn=true;APP.aiProva=null;render();
-   const P=window.SQ_AIPROV,g=P&&P.ottieni('gemini');
+   const P=window.SQ_AIPROV,g=P&&P.ottieni('gemini');if(P&&P.azzeraPausa)P.azzeraPausa();
    (g?g.genera({prompt:'Rispondi solo con {"ok":true}',apiKey:val,modello:aiCfg().modello||undefined,temperatura:0}):Promise.resolve(null))
     .then(t=>{APP.aiProva=t?{ok:true,msg:'Funziona: Gemini ha risposto. Master IA attivo.'}:{ok:false,msg:(P&&P.ultimoErrore)||'Gemini non ha risposto'}})
     .catch(()=>{APP.aiProva={ok:false,msg:'Errore inatteso nella prova'}})
@@ -1082,14 +1087,14 @@ document.addEventListener('click',e=>{
     if(!getGeminiKey())toast('Senza chiave Gemini risponde il Regista offline');
     APP.aiLoading=true;render();
     masterChiedi(canale,txt,pngId)
-     .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;masterApplica(res,pngId);if($('#ai-ask'))$('#ai-ask').value='';cambiato();render()})
+     .then(res=>{APP.aiRisposta=res;APP.aiLoading=false;masterApplica(res,pngId,txt);if($('#ai-ask'))$('#ai-ask').value='';cambiato();render()})
      .catch(err=>{APP.aiLoading=false;console.error('Master IA',err);toast('Errore Master IA: '+((err&&err.message)||err));render()});
     return;
    }
    // client: la proposta passa dall'host, che la valida contro il canone
    APP.aiLoading=true;render();
    NET.manda({type:'ai_richiesta',canale,testo:txt,pngId});
-   setTimeout(()=>{APP.aiLoading=false;render()},1200);
+   setTimeout(()=>{APP.aiLoading=false;render()},16000);
    toast('Proposta inviata all’host');
    return;
   }

@@ -31,7 +31,14 @@
   function parse(raw) {
     let r = raw;
     if (typeof r === 'string') {
-      try { r = JSON.parse(r.trim()); } catch (e) { return null; }
+      let t = r.trim();
+      try { r = JSON.parse(t); } catch (e) {
+        /* Gemini a volte avvolge il JSON in ```json ... ``` o ci mette una frase davanti */
+        t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+        const a = t.indexOf('{'), b = t.lastIndexOf('}');
+        if (a < 0 || b <= a) return null;
+        try { r = JSON.parse(t.slice(a, b + 1)); } catch (e2) { return null; }
+      }
     }
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
     return r;
@@ -146,14 +153,21 @@
     const narrazione = testo(r.narrazione, MAX_NARRAZIONE);
     if (!narrazione) return { ok: false, errore: 'narrazione mancante o vuota' };
 
-    const scelte = validaScelte(r.scelte_rapide, 2, 4);
-    if (scelte.length < 2) return { ok: false, errore: 'scelte_rapide insufficienti' };
+    /* le scelte rapide sono un aiuto: se mancano non si butta una buona risposta */
+    const scelte = validaScelte(r.scelte_rapide, 0, 4).filter(x => x.length <= 60);
+    const tiro = validaTiro(r.richiesta_tiro);
+    let esiti = null;
+    if (tiro && r.esiti && typeof r.esiti === 'object') {
+      const ok = testo(r.esiti.ok, 300), ko = testo(r.esiti.ko, 300);
+      if (ok && ko) esiti = { ok, ko };
+    }
 
     return {
       ok: true,
       dati: {
         narrazione,
-        richiesta_tiro: validaTiro(r.richiesta_tiro),
+        richiesta_tiro: tiro,
+        esiti,
         effetti: validaEffetti(r.effetti),
         mostro: typeof r.mostro === 'string' && r.mostro.trim() ? r.mostro.trim() : null,
         scelte_rapide: scelte

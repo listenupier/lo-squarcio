@@ -95,6 +95,7 @@ function statoNumero(t){const u=Math.max(0,Math.min(1,t)),e=1-Math.pow(1-u,3);
  return {dy:RID?0:(-42*e||0),alpha:u<.15?u/.15:u<.55?1:(1-u)/.45,scala:RID?1:(u<.2?.7+1.5*u:1)}}
 function stileNumero(valore,o={}){
  if(o.tipo==='mancato')return {testo:'mancato',col:'#888480',px:18};
+ if(o.tipo==='parola')return {testo:String(valore),col:'#E9C77B',px:20};
  const cura=o.tipo==='cura';
  return {testo:(cura?'+':'−')+Math.abs(valore|0),col:cura?'#4EB869':(o.crit?'#EFEAE2':'#EC7A7E'),px:o.crit?34:26};
 }

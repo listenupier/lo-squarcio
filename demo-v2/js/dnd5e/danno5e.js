@@ -45,6 +45,10 @@
     if (CO.trova(att, 'afferrato').some((x) => x.fonte !== bers.id)) sv('sei afferrato');
     if (ha(att, 'invisibile')) va(CO.trova(att, 'invisibile').some((x) => x.fonte === 'nascondersi') ? 'sei nascosto' : 'sei invisibile');
     for (const x of PV.vantaggi(att, bers, attacco)) va(x);
+    // tratti dei nemici (nemici-v2.js, TRATTI)
+    if (att.tratto === 'branco' && (contesto.creature || []).some((c) => c.id !== att.id && c.lato === att.lato && c.stato === 'attivo' && G.distanza(c, bers) <= 1)) va('attaccano in branco');
+    if (att.furia) va('è infuriato');
+    if (ha(att, 'incitato')) va('è incitato dal capo');
     // condizioni del bersaglio
     if (ha(bers, 'invisibile')) sv('non vedi il bersaglio');
     if (ha(bers, 'accecato')) va('il bersaglio non vede');

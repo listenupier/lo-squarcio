@@ -94,8 +94,11 @@ function statVal(p,s){
 /* Applica le conseguenze approvate dal Master IA. Nessun effetto numerico oltre il canone.
    Se il Master chiede un tiro, il dado lo tira il gioco: la potenza degli effetti dipende dall'esito. */
 C.applicaIA=(S,ris)=>{
- const c=S.c,capo=SQ.capo(S),out=[];
+ const c=S.c,out=[];let capo=SQ.capo(S);
  if(!ris)return out;
+ /* Limiti per scena: l'IA non deve poter essere «munta» ripetendo azioni o domande */
+ if(!c.aiLim||c.aiLim.scena!==c.scena)c.aiLim={scena:c.scena,premio:false,rel:{}};
+ const lim=c.aiLim;
  let riuscito=null;
  if(ris.richiesta_tiro){
   const rt=ris.richiesta_tiro;
@@ -112,26 +115,34 @@ C.applicaIA=(S,ris)=>{
    _.log(S,`«${rt.abilita||'Prova'}»: ${chi.nome} tira d20 ${d}+${b}=${tot} contro ${rt.cd}: ${riuscito?'riesce':'fallisce'}.`,riuscito?'':'fail',chi.nome);
    out.push(`${rt.abilita||'Prova'}: ${riuscito?'riuscita':'fallita'}`);
    ris.esito_tiro={ok:riuscito,chi:chi.nome,d,tot,cd:rt.cd};
+   capo=chi; /* premi e danni vanno a chi ha tirato */
    /* un'idea riuscita aiuta davvero: +2 alla prossima prova di questa scena, una volta per scena */
    if(riuscito&&c.scena&&c.spuntoScena!==c.scena){c.spuntoScena=c.scena;c.spunto=c.scena;ris.esito_tiro.spunto=true;out.push('+2 alla prossima prova di questa scena')}
   }
  }
  const cons=ris.conseguenze||{};
- (cons.relazioni||[]).forEach(r=>{if(!C.PNG[r.pngId])return;
+ /* fiducia: al massimo un passo per personaggio per scena (sblocca scelte, non va regalata) */
+ (cons.relazioni||[]).forEach(r=>{if(!C.PNG[r.pngId]||!r.delta||lim.rel[r.pngId])return;
+  lim.rel[r.pngId]=1;
   c.png[r.pngId]=(c.png[r.pngId]||0)+(r.delta||0);
   out.push(`${C.PNG[r.pngId].nome||r.pngId}: ${r.delta>0?'+':''}${r.delta} fiducia`);});
- (cons.segni||[]).forEach(s=>{if(!C.SEGNI[s])return;c.segni[s]=1;out.push('segno '+s)});
+ /* i segni decidono bivi e finali: li mette solo la storia scritta, mai l'IA */
+ (cons.segni||[]).forEach(s=>{if(C.SEGNI[s]&&!c.segni[s])out.push('segno ignorato: '+s)});
+ /* oggetti: l'IA può far perdere un oggetto (lo date via), non regalarne */
  (cons.oggetti||[]).forEach(o=>{
-  if(!OGGETTI[o.id]||!capo)return;
+  if(!OGGETTI[o.id]||!capo||o.azione!=='perdi')return;
   const i=capo.zaino.indexOf(o.id);
-  if(o.azione==='perdi'){if(i>=0){capo.zaino.splice(i,1);out.push('−'+OGGETTI[o.id].n)}}
-  else if(i<0){capo.zaino.push(o.id);out.push('+'+OGGETTI[o.id].n)}});
+  if(i>=0){capo.zaino.splice(i,1);out.push('−'+OGGETTI[o.id].n)}});
  (cons.stati||[]).forEach(s=>{
   if(!C.PNG[s.pngId])return;c.pngStato[s.pngId]=s.stato;
   out.push(`${C.PNG[s.pngId].nome||s.pngId}: ${s.stato}`)});
  if(ris.effetti){
-  let e=ris.effetti;
-  if(riuscito===false)e={...e,hp:0,lumite:0};
+  let e={...ris.effetti};
+  /* premi (cure, lumite) solo dopo un tiro riuscito e una volta per scena; danni mai dopo un successo */
+  if(riuscito!==true||lim.premio){if(e.hp>0)e.hp=0;if(e.lumite>0)e.lumite=0}
+  if(riuscito===true&&e.hp<0)e.hp=0;
+  e.hp=Math.max(-8,Math.min(8,e.hp|0));e.lumite=Math.max(-10,Math.min(10,e.lumite|0));e.eco=Math.max(0,Math.min(2,e.eco|0));
+  if(e.hp>0||e.lumite>0)lim.premio=true;
   if(riuscito===false&&capo&&e.eco===0){_.eco(S,capo,1);out.push('+1 Eco')}
   const r=applicaEffetti(S,e,capo);if(r)out.push(r);
  }

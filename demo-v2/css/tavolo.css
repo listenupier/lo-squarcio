@@ -348,6 +348,8 @@ nav.tabs .dot{animation-iteration-count:3}
 .carta-nemico5e .cn-cond span{font-size:14px;padding:3px 10px;border-radius:999px;color:var(--carta);background:#3a1418;box-shadow:0 0 0 1px #7e2a30}
 .carta-nemico5e .cn-azioni{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .carta-nemico5e .cn-azioni li{font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(239,234,226,.05)}.carta-nemico5e .cn-azioni b{color:var(--ottone2)}
+.carta-nemico5e .cn-tratto{margin:10px 0 0;padding:8px 10px;border-left:2px solid var(--oro,#b08d4a);background:rgba(176,141,74,.09);font-size:15px;line-height:1.4}
+.carta-nemico5e .cn-tratto b{display:block;font-weight:600}
 .carta-nemico5e .cn-difese{margin:8px 0 0;font-size:14px;color:var(--mut)}
 @media (min-width:900px){.carta-nemico5e{bottom:96px}}
 

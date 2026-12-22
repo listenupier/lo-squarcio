@@ -16,7 +16,10 @@
   function descrParty(stato) {
     const p = stato && Array.isArray(stato.party) ? stato.party : [];
     if (!p.length) return 'nessun personaggio in scena';
-    return p.map(x => `${x.nome || x.classe || 'Avventuriero'} (${x.classe || '?'}, vita ${x.hp ?? '?'}/${x.hpMax ?? '?'}, Eco ${x.eco ?? 0})`).join('; ');
+    return p.map(x => {
+      const chi = [x.razza, x.classe, x.livello ? 'liv. ' + x.livello : '', x.background].filter(Boolean).join(', ');
+      return `${x.nome || x.classe || 'Avventuriero'} (${chi || '?'}; vita ${x.hp ?? '?'}/${x.hpMax ?? '?'}, Eco ${x.eco ?? 0})`;
+    }).join('; ');
   }
 
   function descrScena(scenaAncora) {
@@ -58,7 +61,12 @@
     const blocchi = [];
     blocchi.push('Stato: strato ' + (st.strato != null ? st.strato : 1) + ', fase ' + (st.fase || 'gioco') + ', Eco ' + (st.eco || 0) + ', lumite ' + (st.lumite != null ? st.lumite : 0) + '.');
     blocchi.push('Compagnia: ' + descrParty(st));
+    if (st.capitolo && st.capitolo.titolo) {
+      blocchi.push('Capitolo ' + (st.capitolo.n || '?') + ': ' + st.capitolo.titolo +
+        (st.capitolo.sinossi ? '\nDi cosa parla (per te, non rivelare il seguito): ' + String(st.capitolo.sinossi).slice(0, 500) : ''));
+    }
     if (Array.isArray(st.segni) && st.segni.length) blocchi.push('Segni di campagna: ' + st.segni.join(', '));
+    if (Array.isArray(st.recenti) && st.recenti.length) blocchi.push('Ultime cose successe al tavolo (dalla più vecchia):\n' + st.recenti.slice(-6).join('\n'));
     const scena = descrScena(scenaAncora);
     if (scena) blocchi.push(scena);
     if (canoneScena) blocchi.push('Canone della scena (non contraddirlo, non andare oltre):\n' + String(canoneScena).slice(0, 4000));
@@ -92,6 +100,7 @@
   /* Regista offline: senza chiave Gemini capisce il verbo dell'azione, chiede la prova giusta e dice come va.
      Ogni riga: parole chiave, abilità, caratteristica, difficoltà, tentativo, riuscita, fallimento. */
   const REGISTA = [
+    [/(osserv|guard|scrut|studi|cap|fiss|legg)[^.]*?[^a-zàèéìòù](nascond(e|a|ono|ano)(?![a-z])|mente(?![a-z])|mentendo|sincer|bugi|nervos|espression|in faccia|(sue|loro|le|gli|il suo|suoi) (mani|occhi|volto|viso) (di|del|della|dello|a) (?!cadaver|mort|corp|statu)[a-z]+)/, 'Intuizione', 'SAG', 12, 'Smettete di ascoltare le parole e guardate il resto.', 'Eccolo: un gesto fermato a metà. Sa qualcosa, e adesso sa che lo sapete.', 'Vi restituisce lo sguardo, tranquillo. O è sincero, o è molto bravo.'],
     [/tracc|impront|orme|segu(o|i|ia)/, 'Sopravvivenza', 'SAG', 12, 'Vi chinate a terra e cercate un segno di passaggio.', 'Il segno c\'è, ed è fresco: qualcuno è passato da poco, e adesso sapete da che parte.', 'Troppi passi, tutti uguali. Alcuni sono i vostri.'],
     [/ascolt|orecchi|origli|rumor/, 'Percezione', 'SAG', 12, 'Trattenete il fiato e ascoltate.', 'Sotto il silenzio c\'è un ritmo. Lo riconoscete prima che lui riconosca voi.', 'Sentite solo il vostro sangue. Poi, per un istante, due battiti che non sono vostri.'],
     [/scassin|serratur|lucchett|rub(o|a|i)|sfil|borsegg/, 'Rapidità di Mano', 'DES', 14, 'Le dita lavorano piano, dove nessuno guarda.', 'Un piccolo scatto. Nessuno ha visto niente.', 'Il metallo stride. Qualcuno, da qualche parte, smette di parlare.'],
@@ -103,7 +112,7 @@
     [/convinc|persuad|tratt(o|a|iamo)|chied|parl|preg(o|hiamo) (lo|la|di)/, 'Persuasione', 'CAR', 12, 'Scegliete le parole con cura.', 'Qualcosa si ammorbidisce. Vi dicono una cosa che non volevano dire.', 'La risposta è un silenzio educato.'],
     [/cur(o|a|iamo)|fasci|medic|ferit|cadaver|corpo|corpi|mort(o|i)/, 'Medicina', 'SAG', 12, 'Controllate la carne, il colore, il freddo.', 'Il corpo racconta com\'è andata. Non è stata la caduta.', 'Non c\'è modo di capirlo. Vi resta solo l\'odore sulle mani.'],
     [/pregh|prego|rito|altare|icona|dio|santo|bened/, 'Religione', 'INT', 13, 'Cercate il nome giusto da pronunciare qui.', 'Il simbolo è più vecchio del dio che dicono rappresenti. Adesso sapete a chi non rivolgervi.', 'Pregate. Qualcosa ascolta, ma non è chi avete chiamato.'],
-    [/magi|run(a|e)|incant|lumite|simbol|legg/, 'Arcano', 'INT', 13, 'Seguite le linee con gli occhi, senza toccarle.', 'Lo schema ha un senso. Serve a tenere dentro qualcosa.', 'Le linee si spostano appena smettete di guardarle. La testa vi pulsa.'],
+    [/magi|run(a|e)|incant|lumite|simbol|(ri)?legg/, 'Arcano', 'INT', 13, 'Seguite le linee con gli occhi, senza toccarle.', 'Lo schema ha un senso. Serve a tenere dentro qualcosa.', 'Le linee si spostano appena smettete di guardarle. La testa vi pulsa.'],
     [/cerc|guard|osserv|esamin|controll|ispezion|frug|perquis/, 'Indagare', 'INT', 12, 'Vi prendete il tempo di guardare davvero.', 'Un dettaglio stona, e adesso che l\'avete visto non potete più ignorarlo. Vi servirà.', 'Tutto sembra al suo posto. È questo che non vi piace.']
   ];
   const REGISTA_LIBERO = [
@@ -113,6 +122,18 @@
     'Ci provate, e per un momento vi sembra di avere tempo. Poi qualcosa, più in basso, si muove.'
   ];
   const normale = (t) => String(t || '').toLowerCase();
+  /* Conta il verbo detto per primo («ascolto in silenzio» è ascoltare), e solo a inizio parola («momento» non è mentire). */
+  const REGISTA_INIZIO = REGISTA.map(r => new RegExp('(?:^|[^a-zàèéìòù])(?:' + r[0].source + ')'));
+  function trovaRegista(testo) {
+    const t = normale(testo);
+    const ultima = REGISTA.length - 1; // guardare e cercare sono generici: valgono solo se non c'è altro
+    let scelta = null, dove = Infinity;
+    REGISTA_INIZIO.forEach((re, i) => {
+      const m = re.exec(t);
+      if (m && (i === ultima ? !scelta : m.index < dove)) { dove = m.index; scelta = REGISTA[i]; }
+    });
+    return scelta;
+  }
 
   function fallbackAzione({ stato, azioneGiocatore, scenaAncora, rng } = {}) {
     const rand = typeof rng === 'function' ? rng : Math.random;
@@ -124,7 +145,7 @@
         if (!scelte.includes(SCELTE_DEFAULT[i])) scelte.push(SCELTE_DEFAULT[i]);
       }
       if (azioneGiocatore) {
-        const m = REGISTA.find(r => r[0].test(normale(azioneGiocatore)));
+        const m = trovaRegista(azioneGiocatore);
         const libera = REGISTA_LIBERO[Math.floor(Math.max(0, Math.min(0.999999, rand())) * REGISTA_LIBERO.length)];
         return {
           sorgente: 'fallback', canale: 'azione',
@@ -235,9 +256,14 @@
     const contesto = costruisciContesto(opts);
     const richiesta = [
       'Il giocatore fa questa azione: «' + (opts.azioneGiocatore || '') + '»',
-      'Descrivi cosa succede ora. Se serve un tiro, chiedilo. Non risolvere il tiro: il gioco lo tira.'
+      'Descrivi in 2-4 frasi cosa succede ora, dentro questa scena e con queste persone. Non spostare il gruppo in un altro luogo e non chiudere la scena: le scelte scritte restano quelle.',
+      'Se l\'esito è incerto chiedi UN tiro (abilità 5e in italiano: Atletica, Acrobazia, Furtività, Rapidità di Mano, Arcano, Storia, Indagare, Natura, Religione, Addestrare Animali, Intuizione, Medicina, Percezione, Sopravvivenza, Inganno, Intimidire, Intrattenere, Persuasione; CD 10 facile, 13 media, 15 difficile, 18 molto difficile).',
+      'Con un tiro: "narrazione" racconta solo il tentativo, NON l\'esito; scrivi in "esiti" una frase se riesce e una se fallisce. Il dado lo tira il gioco.',
+      'Se l\'azione è impossibile, insensata o contro il tono, dillo nel mondo (non funziona, costa caro) senza tiro.',
+      'Effetti: di norma tutti 0. Danni (hp negativi) solo se l\'azione è pericolosa; lumite o cure solo come premio di un tiro riuscito, piccoli. Il gioco può ridurli.',
+      'Non far comparire mostri (mostro: null) salvo che la scena ne abbia già uno.'
     ].join('\n');
-    const schema = '{"narrazione":"string","richiesta_tiro":{"chi":"string","tipo":"abilita|ts","stat":"FOR|DES|COS|INT|SAG|CAR|AGI|MEN","abilita":"string","cd":8..22},"effetti":{"eco":-2..3,"hp":-12..12,"lumite":-30..30,"condizione":"string|null"},"mostro":"string|null","scelte_rapide":["2..4 stringhe brevi con verbo"]}';
+    const schema = '{"narrazione":"string","richiesta_tiro":{"chi":"string","tipo":"abilita|ts","stat":"FOR|DES|COS|INT|SAG|CAR","abilita":"string","cd":8..22}|null,"esiti":{"ok":"string","ko":"string"}|null,"effetti":{"eco":0..3,"hp":-8..8,"lumite":0..10,"condizione":"string|null"},"mostro":null,"scelte_rapide":["0..3 azioni brevi, max 6 parole, con verbo"]}';
     const prompt = POLICY.promptCanale({ contesto, richiesta, schema });
     const raw = await chiamaProvider(Object.assign({}, opts, {
       prompt, sistema: POLICY.promptSistema(), temperatura: 0.7

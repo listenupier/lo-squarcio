@@ -215,7 +215,24 @@ const MODIFICHE=[
  {scena:'c16_mezzanotte',scelta:2,esiti:['ok'],vai:'c16_chiusa',piu:'Scendete prima che Maelis finisca di aprire la borsa.'},
  {scena:'c19_dopo',scelta:0,esiti:['ok'],vai:'c19_nomi'},
  {scena:'c21_cancello',scelta:0,esiti:['ok'],vai:'c21_ossa',senzaScontro:true,senzaSegno:true,testo:'Le ossa si spostano per farvi posto. Ilwen non vi ringrazia: vi dà un capo della corda, e ricomincia da uno.'},
- {scena:'c23_trono',scelta:1,esiti:['ok'],vai:'c23_cerchi',piu:'Qualcosa, tra i cerchi, non ha avuto la stessa pazienza.'}
+ {scena:'c23_trono',scelta:1,esiti:['ok'],vai:'c23_cerchi',piu:'Qualcosa, tra i cerchi, non ha avuto la stessa pazienza.'},
+ /* scelte che prima cambiavano solo i numeri: adesso lasciano un segno che torna in PESI o nei TESTI di conseguenze_v2.js */
+ {scena:'c06_giorno',scelta:1,esiti:['ok'],segno:'c06_subito'},
+ {scena:'c06_giorno',scelta:2,esiti:['ok'],segno:'c06_riposo'},
+ {scena:'c07_vigilia',scelta:0,esiti:['ok'],segno:'c07_guardia'},
+ {scena:'c08_fine_atto',scelta:1,esiti:['ok'],segno:'c08_avviso'},
+ {scena:'c08_fine_atto',scelta:2,esiti:['ok'],segno:'c08_nome_inciso'},
+ {scena:'c09_sera',scelta:0,esiti:['ok'],segno:'c09_fuoco_visto',piu:'Contate le uscite, senza dirvelo.'},
+ {scena:'c10_piazza',scelta:1,esiti:['ok'],segno:'c10_fedeli_contati'},
+ {scena:'c12_riva',scelta:1,esiti:['ok'],segno:'c12_avviso'},
+ {scena:'c13_testimone',scelta:0,esiti:['ok'],segno:'c13_mano_sinistra'},
+ {scena:'c13_uscita',scelta:0,esiti:['ok'],segno:'c13_panno'},
+ {scena:'c14_uscita',scelta:0,esiti:['ok'],segno:'c14_giurato'},
+ {scena:'c14_uscita',scelta:1,esiti:['ok'],segno:'c14_prima_scendere'},
+ {scena:'c17_accampamento',scelta:2,esiti:['ok'],segno:'c17_turni'},
+ {scena:'c21_soglia',scelta:1,esiti:['ok'],segno:'c21_via_fuga'},
+ {scena:'c23_discesa',scelta:1,esiti:['ok'],lumite:-8,piu:'Quello che resta acceso, però, basta a contare i passi.'},
+ {scena:'c23_discesa',scelta:2,esiti:['ok'],segno:'c23_vista'}
 ];
 /* Chi combatte con voi, e quando: la prima regola vera vince. «se» è una condizione sui segni, come nelle scene. */
 const CHI={
@@ -241,12 +258,42 @@ const REGOLE=[
  {scene:['c21_cancello','c21_ossa','c24_scontro_mente'],se:{segno:'c19_vael_con_voi'},chi:'vael'},
  {scene:['c24_scontro_mente'],se:{segno:'c14_cenere_con_voi'},chi:'cenere'}
 ];
-/* Una scelta passata che cambia uno scontro lontano: quanta vita resta al nemico, e perché. */
+/* Una scelta passata che cambia uno scontro: quanta vita resta ai nemici, e perché. Se ne valgono più d'una, si sommano.
+   Il testo si legge all'inizio dello scontro: chi gioca deve capire che è merito (o colpa) sua. */
 const PESI=[
+ {scene:['c06_tela'],se:{segno:'c06_sogno_breve'},vita:.8,testo:'Vi eravate già svegliati una volta: sapete di sognare, e chi vi viene incontro lo sente.'},
+ {scene:['c07_archivio'],se:{segno:'c06_subito'},vita:.8,testo:'Siete scesi prima che vi aspettassero.'},
+ {scene:['c07_archivio'],se:{segno:'c06_riposo'},vita:1.15,testo:'Un giorno in più a Corvenne: vi hanno sentiti arrivare.'},
+ {scene:['c07_arco'],se:{segno:'c07_arco_inciso'},vita:.8,testo:'Avete finito la scritta. Ciò che serve il sonno si muove più piano.'},
+ {scene:['c08_corpo'],se:{segno:'c07_guardia'},vita:.85,testo:'Una notte di guardia vi ha insegnato il ritmo della nebbia: la vedete muoversi prima.'},
+ {scene:['c09_cappella'],se:{segno:'c09_santi_ascoltati'},vita:.8,testo:'Conoscete il canto: sapete a quale strofa prendono fiato.'},
+ {scene:['c10_scelta','c10_gola'],se:{segno:'c09_fuoco_visto'},vita:.85,testo:'Siete stati qui stanotte: conoscete il terreno al buio.'},
+ {scene:['c10_scelta'],se:{segno:'c10_fedeli_contati'},vita:.9,testo:'Li avevate contati: sapete chi è armato.'},
+ {scene:['c13_cella'],se:{segno:'c12_avviso'},vita:.8,testo:'«Qualcuno scende dietro di voi.» Lo stavate aspettando.'},
+ {scene:['c13_cella'],se:{segno:'c13_silenzio_rotto'},vita:1.1,testo:'Avete parlato ad alta voce, e tutta la galleria sapeva dove trovarvi.'},
+ {scene:['c16_rivelazione'],se:{segno:'c14_nome_cenere'},vita:.9,testo:'La maschera con il bordo spezzato è lì in mezzo. Sapete chi cercare.'},
+ {scene:['c16_rivelazione'],se:{segno:'c15_adepto_vero'},vita:.85,testo:'I Thessali tengono ferma l\'acqua per voi: siete dei loro.'},
+ {scene:['c16_rivelazione'],se:{segno:'c16_maelis_tradita'},vita:1.1,testo:'Maelis chiude il libro. Il patto lo salda così, e paga in anticipo.'},
+ {scene:['c17_notte'],se:{segno:'c17_turni'},vita:.85,testo:'Chi era di guardia ha dato l\'allarme in tempo.'},
+ {scene:['c17_notte'],se:{segno:'c13_panno'},vita:.9,testo:'La cera di Noruun, nelle orecchie, tiene fuori il ritmo.'},
+ {scene:['c17_notte'],se:{segno:'c11_sangue_preso'},vita:1.1,testo:'Chi vi ha dato il sangue vi ha trovati in sogno, e non è venuto solo.'},
+ {scene:['c18_discesa'],se:{segno:'c15_rito_subito'},vita:.85,testo:'Duecento nomi, uno per respiro: li sapete ancora, e chi sta di guardia li deve ascoltare.'},
+ {scene:['c21_cancello'],se:{segno:'c21_via_fuga'},vita:.85,testo:'Avevate controllato la galleria di sinistra: li portate dove volete voi.'},
+ {scene:['c21_ritmo'],se:{segno:'c17_ritmo_sentito'},vita:.85,testo:'Questo ritmo lo avete già guardato in faccia, a Xhorneth.'},
+ {scene:['c23_trono'],se:{segno:'c23_vista'},vita:.8,testo:'I vostri occhi si sono abituati: vedete chi c\'è, oltre al dio.'},
  {scene:['c24_scontro_mente'],se:{segno:'c18_vene_chiuse'},vita:.85,testo:'Il corpo sotto il Cancello dorme ancora: avete chiuso le sue vene, e Nyarlathotep ha meno da cui attingere.'},
- {scene:['c24_scontro_mente'],se:{segno:'c18_vene_aperte'},vita:1.1,testo:'Le vene che avete lasciato aperte battono sotto il pavimento. Lui respira a tempo.'}
+ {scene:['c24_scontro_mente'],se:{segno:'c18_vene_aperte'},vita:1.1,testo:'Le vene che avete lasciato aperte battono sotto il pavimento. Lui respira a tempo.'},
+ {scene:['c24_scontro_mente'],se:{segno:'c23_nomi_detti'},vita:.95,testo:'Un nome detto davanti al dio-rospo è un nome che lui non può più usare.'},
+ {scene:['c24_scontro_mente'],se:{segno:'c18_nome_pronunciato'},vita:.95,testo:'Il nome che avete detto sul pavimento d\'ossa tiene ancora.'},
+ {scene:['c24_scontro_mente'],se:{segno:'c07_nomi_letti'},vita:.95,testo:'I nomi letti a Dolmor vi tornano in bocca da soli.'},
+ {scene:['c24_scontro_mente'],se:{segno:'c20_offerta_accettata'},vita:1.1,testo:'Avete preso la sua penna, una volta. Lui ha ancora la firma.'}
 ];
-const pesoPer=(scena,ok)=>PESI.find(x=>x.scene.includes(scena)&&ok(x.se))||null;
+/* il peso di uno scontro: tutte le righe vere insieme, entro limiti che non lo rendano né nullo né un muro; al massimo due frasi */
+function pesoPer(scena,ok){
+ const l=PESI.filter(x=>x.scene.includes(scena)&&ok(x.se));if(!l.length)return null;
+ const vita=Math.max(.65,Math.min(1.2,l.reduce((t,x)=>t*x.vita,1)));
+ return{vita:Math.round(vita*1000)/1000,testo:l.slice(0,2).map(x=>x.testo).join(' ')};
+}
 /* L'alleato di questo scontro, o null. ok(req) dice se la condizione è vera; livello = media del gruppo. */
 function alleatoPer(scena,ok,livello,diretto){
  const r=diretto?{chi:diretto}:REGOLE.find(x=>x.scene.some(s=>s.endsWith('_')?String(scena).startsWith(s):s===scena)&&ok(x.se));

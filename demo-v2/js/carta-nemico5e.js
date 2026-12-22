@@ -53,6 +53,12 @@
     return out;
   }
 
+  // il tratto del nemico: nome e una frase che dice cosa fa e come rispondere
+  const trattoDi = (f) => {
+    const NV = root.SQ_NEMICI5E || (typeof require === 'function' ? require('./dnd5e/nemici-v2.js') : null);
+    return (f && f.tratto && NV && NV.TRATTI && NV.TRATTI[f.tratto]) || null;
+  };
+
   /* Dati della carta, puri: pedina della vista (PF, condizioni), creatura dello scontro, scheda del nemico */
   function datiCarta(pedina, creatura, scheda) {
     const p = pedina || {};
@@ -66,6 +72,7 @@
       hpMax,
       pct: hpMax > 0 ? Math.round((hp / hpMax) * 100) : 0,
       ca: (creatura && creatura.ca) ?? (scheda && scheda.ca) ?? null,
+      tratto: trattoDi(creatura || scheda),
       azioni: azioniDi(creatura, scheda),
       difese: difeseDi(creatura, scheda),
       condizioni: Array.isArray(p.condizioni) ? [...p.condizioni] : []
@@ -97,6 +104,7 @@
   <button class="cn-x" type="button" aria-label="Chiudi">×</button>
  </div>
  ${d.condizioni.length ? `<div class="cn-cond">${d.condizioni.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+ ${d.tratto ? `<p class="cn-tratto"><b>${esc(d.tratto.nome)}</b> ${esc(d.tratto.testo)}</p>` : ''}
  ${d.azioni.length ? `<ul class="cn-azioni">${d.azioni.map((a) => `<li><b>${esc(a.nome)}</b> ${esc(a.testo)}</li>`).join('')}</ul>` : ''}
  ${d.difese.length ? `<p class="cn-difese">${d.difese.map(esc).join(' · ')}</p>` : ''}`;
   }
