@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Registra un mini video MP4 di uno scontro vero: la pedina si muove, colpisce, il dado rotola, il nemico cade.
    Uso: node scripts/registra-scontro.js <cartella del gioco> <uscita.mp4> [secondi=20] [strato=0] [pc|tel] [seme=1]
+   Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
    La cartella è quella fatta da scripts/demo-pages.sh. Serve Playwright con Chromium, e ffmpeg.
    L'orologio della pagina è finto e avanza di un fotogramma per volta: il video è fluido anche se il computer è lento.
    Non dice niente, quindi, sulla fluidità su un telefono vero.
@@ -9,6 +10,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
+const HOME=process.env.SCENA==='home';
 const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?390:1280,H=TEL?844:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
@@ -59,13 +61,14 @@ function mossa(){
   const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:TEL?2:1,isMobile:TEL,hasTouch:TEL,reducedMotion:'no-preference'});
   const p=await c.newPage();const errori=[];p.on('pageerror',e=>errori.push(e.message));p.on('console',m=>m.type()==='error'&&errori.push(m.text()));
   await p.addInitScript(orologio,+seme);
-  await p.goto(`http://127.0.0.1:${server.address().port}/?locale&demo=scontro5e&strato=${strato}&seed=7&giocatori=3&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
+  await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
   const dorme=ms=>new Promise(r=>setTimeout(r,ms)),passo=()=>p.evaluate(dt=>window.__passo(dt),DT);
   for(let i=0;i<60;i++){await passo();await dorme(60)} // immagini e modelli si caricano nel tempo vero
   await p.evaluate(()=>document.querySelector('#ov.on')?.click());for(let i=0;i<15;i++)await passo();
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scontro-')),tot=Math.round(+secondi*FPS);let attesa=20;
   for(let i=0;i<tot;i++){
-    if(--attesa<=0){const m=await p.evaluate(mossa);if(m)console.log((i/FPS).toFixed(1)+'s',m);attesa=m==='sceglie'?18:m==='muovi'?30:m==='attacca'?24:m?20:4}
+    if(HOME){if(i===Math.round(1.5*FPS))await p.evaluate(()=>document.querySelector('[data-u^="rapida:"]').click())}
+    else if(--attesa<=0){const m=await p.evaluate(mossa);if(m)console.log((i/FPS).toFixed(1)+'s',m);attesa=m==='sceglie'?18:m==='muovi'?30:m==='attacca'?24:m?20:4}
     if(await p.evaluate(()=>{const e=document.querySelector('#tiro5e .tiro-avanti'),v=Boolean(e&&!e.disabled&&e.offsetParent),n=v&&!window.__letto;window.__letto=v;return n}))attesa=36; // il tempo di leggere il risultato
     await passo();await p.screenshot({path:path.join(tmp,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88});
   }
