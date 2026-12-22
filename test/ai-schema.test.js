@@ -53,8 +53,9 @@ test('validaAzione rifiuta JSON rotto, narrazione vuota e scelte insufficienti',
   assert.equal(S.validaAzione('{rotta').ok, false);
   assert.equal(S.validaAzione(null).ok, false);
   assert.equal(S.validaAzione(rawAzione({ narrazione: '   ' })).ok, false);
-  assert.equal(S.validaAzione(rawAzione({ scelte_rapide: [] })).ok, false);
-  assert.equal(S.validaAzione(rawAzione({ scelte_rapide: ['Una sola'] })).ok, false);
+  // le scelte rapide sono facoltative: una risposta senza scelte resta valida
+  assert.equal(S.validaAzione(rawAzione({ scelte_rapide: [] })).ok, true);
+  assert.equal(S.validaAzione(rawAzione({ scelte_rapide: ['Una sola'] })).ok, true);
 });
 
 test('validaAzione normalizza una statistica sconosciuta a SAG', () => {
@@ -114,4 +115,13 @@ test('validaControCanone scarta un mostro che non appartiene allo strato', () =>
   const sub = S.validaControCanone(d, canone, { strato: 3 });
   assert.equal(sub.dati.mostro, null);
   assert.ok(sub.scartati[0].includes('altro strato'));
+});
+
+test('validaAzione: JSON dentro ```json``` e esiti del tiro', () => {
+  const raw = '```json\n' + JSON.stringify({ narrazione: 'Ci provate.', richiesta_tiro: { abilita: 'Atletica', stat: 'FOR', cd: 13 }, esiti: { ok: 'Cede.', ko: 'Niente.' } }) + '\n```';
+  const r = S.validaAzione(raw);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.dati.esiti, { ok: 'Cede.', ko: 'Niente.' });
+  // senza tiro gli esiti non servono
+  assert.equal(S.validaAzione(JSON.stringify({ narrazione: 'x', esiti: { ok: 'a', ko: 'b' } })).dati.esiti, null);
 });

@@ -16,7 +16,10 @@
   function descrParty(stato) {
     const p = stato && Array.isArray(stato.party) ? stato.party : [];
     if (!p.length) return 'nessun personaggio in scena';
-    return p.map(x => `${x.nome || x.classe || 'Avventuriero'} (${x.classe || '?'}, vita ${x.hp ?? '?'}/${x.hpMax ?? '?'}, Eco ${x.eco ?? 0})`).join('; ');
+    return p.map(x => {
+      const chi = [x.razza, x.classe, x.livello ? 'liv. ' + x.livello : '', x.background].filter(Boolean).join(', ');
+      return `${x.nome || x.classe || 'Avventuriero'} (${chi || '?'}; vita ${x.hp ?? '?'}/${x.hpMax ?? '?'}, Eco ${x.eco ?? 0})`;
+    }).join('; ');
   }
 
   function descrScena(scenaAncora) {
@@ -58,7 +61,12 @@
     const blocchi = [];
     blocchi.push('Stato: strato ' + (st.strato != null ? st.strato : 1) + ', fase ' + (st.fase || 'gioco') + ', Eco ' + (st.eco || 0) + ', lumite ' + (st.lumite != null ? st.lumite : 0) + '.');
     blocchi.push('Compagnia: ' + descrParty(st));
+    if (st.capitolo && st.capitolo.titolo) {
+      blocchi.push('Capitolo ' + (st.capitolo.n || '?') + ': ' + st.capitolo.titolo +
+        (st.capitolo.sinossi ? '\nDi cosa parla (per te, non rivelare il seguito): ' + String(st.capitolo.sinossi).slice(0, 500) : ''));
+    }
     if (Array.isArray(st.segni) && st.segni.length) blocchi.push('Segni di campagna: ' + st.segni.join(', '));
+    if (Array.isArray(st.recenti) && st.recenti.length) blocchi.push('Ultime cose successe al tavolo (dalla più vecchia):\n' + st.recenti.slice(-6).join('\n'));
     const scena = descrScena(scenaAncora);
     if (scena) blocchi.push(scena);
     if (canoneScena) blocchi.push('Canone della scena (non contraddirlo, non andare oltre):\n' + String(canoneScena).slice(0, 4000));
@@ -235,9 +243,14 @@
     const contesto = costruisciContesto(opts);
     const richiesta = [
       'Il giocatore fa questa azione: «' + (opts.azioneGiocatore || '') + '»',
-      'Descrivi cosa succede ora. Se serve un tiro, chiedilo. Non risolvere il tiro: il gioco lo tira.'
+      'Descrivi in 2-4 frasi cosa succede ora, dentro questa scena e con queste persone. Non spostare il gruppo in un altro luogo e non chiudere la scena: le scelte scritte restano quelle.',
+      'Se l\'esito è incerto chiedi UN tiro (abilità 5e in italiano: Atletica, Acrobazia, Furtività, Rapidità di Mano, Arcano, Storia, Indagare, Natura, Religione, Addestrare Animali, Intuizione, Medicina, Percezione, Sopravvivenza, Inganno, Intimidire, Intrattenere, Persuasione; CD 10 facile, 13 media, 15 difficile, 18 molto difficile).',
+      'Con un tiro: "narrazione" racconta solo il tentativo, NON l\'esito; scrivi in "esiti" una frase se riesce e una se fallisce. Il dado lo tira il gioco.',
+      'Se l\'azione è impossibile, insensata o contro il tono, dillo nel mondo (non funziona, costa caro) senza tiro.',
+      'Effetti: di norma tutti 0. Danni (hp negativi) solo se l\'azione è pericolosa; lumite o cure solo come premio di un tiro riuscito, piccoli. Il gioco può ridurli.',
+      'Non far comparire mostri (mostro: null) salvo che la scena ne abbia già uno.'
     ].join('\n');
-    const schema = '{"narrazione":"string","richiesta_tiro":{"chi":"string","tipo":"abilita|ts","stat":"FOR|DES|COS|INT|SAG|CAR|AGI|MEN","abilita":"string","cd":8..22},"effetti":{"eco":-2..3,"hp":-12..12,"lumite":-30..30,"condizione":"string|null"},"mostro":"string|null","scelte_rapide":["2..4 stringhe brevi con verbo"]}';
+    const schema = '{"narrazione":"string","richiesta_tiro":{"chi":"string","tipo":"abilita|ts","stat":"FOR|DES|COS|INT|SAG|CAR","abilita":"string","cd":8..22}|null,"esiti":{"ok":"string","ko":"string"}|null,"effetti":{"eco":0..3,"hp":-8..8,"lumite":0..10,"condizione":"string|null"},"mostro":null,"scelte_rapide":["0..3 azioni brevi, max 6 parole, con verbo"]}';
     const prompt = POLICY.promptCanale({ contesto, richiesta, schema });
     const raw = await chiamaProvider(Object.assign({}, opts, {
       prompt, sistema: POLICY.promptSistema(), temperatura: 0.7

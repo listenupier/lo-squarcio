@@ -27,7 +27,7 @@ test('il canone elenca PNG, oggetti, mostri e segni reali', () => {
   assert.ok(Object.keys(canone.segni).length > 0);
 });
 
-test('applicaIA applica solo relazioni, segni e oggetti esistenti', () => {
+test('applicaIA: fiducia solo con PNG esistenti; segni e regali mai dall\'IA', () => {
   const S = partita();
   const out = C.applicaIA(S, {
     canale: 'dialogo',
@@ -40,12 +40,40 @@ test('applicaIA applica solo relazioni, segni e oggetti esistenti', () => {
   });
   assert.equal(S.c.png.nessa, 1);
   assert.equal(S.c.png.fantasma, undefined);
-  assert.equal(S.c.segni.nessa_con_voi, 1);
+  // i segni decidono bivi e finali: li mette solo la storia scritta
+  assert.equal(S.c.segni.nessa_con_voi, undefined);
   assert.equal(S.c.segni.segno_fantasma, undefined);
   const capo = SQ.capo(S);
-  assert.ok(capo.zaino.includes('pugnale'));
+  assert.ok(!capo.zaino.includes('pugnale'));
   assert.ok(!capo.zaino.includes('drago'));
   assert.ok(out.length >= 2);
+});
+
+test('applicaIA: un passo di fiducia per personaggio per scena', () => {
+  const S = partita();
+  const ris = { canale: 'dialogo', conseguenze: { relazioni: [{ pngId: 'nessa', delta: 1 }], segni: [], oggetti: [], stati: [] } };
+  C.applicaIA(S, ris); C.applicaIA(S, ris); C.applicaIA(S, ris);
+  assert.equal(S.c.png.nessa, 1);
+});
+
+test('applicaIA: premi solo dopo un tiro riuscito, una volta per scena', () => {
+  const S = partita();
+  const capo = SQ.capo(S);
+  const l0 = capo.lumite;
+  // senza tiro: niente lumite
+  C.applicaIA(S, { canale: 'azione', effetti: { eco: 0, hp: 0, lumite: 20, condizione: null } });
+  assert.equal(capo.lumite, l0);
+  // con tiro sicuro (CD minima, d20 forzato a 20)
+  const orig = SQ._.d; SQ._.d = () => 20;
+  try {
+    const t = () => ({ canale: 'azione', richiesta_tiro: { chi: 'gruppo', tipo: 'abilita', stat: 'SAG', cd: 8 }, effetti: { eco: 0, hp: 0, lumite: 30, condizione: null } });
+    C.applicaIA(S, t());
+    const dopo1 = SQ.attivi(S).reduce((a, p) => a + (p.lumite || 0), 0);
+    C.applicaIA(S, t());
+    const dopo2 = SQ.attivi(S).reduce((a, p) => a + (p.lumite || 0), 0);
+    assert.equal(dopo1, l0 + 10, 'primo premio dato, ridotto a 10');
+    assert.equal(dopo2, dopo1, 'secondo premio nella stessa scena negato');
+  } finally { SQ._.d = orig; }
 });
 
 test('applicaIA registra lo stato di un PNG conosciuto', () => {
