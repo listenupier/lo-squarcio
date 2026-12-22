@@ -45,7 +45,7 @@ const alleati=S=>Object.values(S.combat5e.scontro.creature).filter(c=>c.alleato)
 test('svolte: ogni atto ha almeno un bivio nuovo e ogni segno nuovo torna più avanti',()=>{
  const CONS=require('../js/content/conseguenze_v2.js'),nuove=B.SCENE.filter(s=>+s.cap.slice(1)>5);
  for(const [da,a] of [[6,8],[9,16],[17,24]])assert.ok(nuove.some(s=>+s.cap.slice(1)>=da&&+s.cap.slice(1)<=a));
- const letti=JSON.stringify([CONS.TESTI.map(t=>t.req),B.REGOLE.map(r=>r.se),A.scene.flatMap(s=>s.scelte.map(o=>o.req)),A.finali.map(f=>f.req)]);
+ const letti=JSON.stringify([CONS.TESTI.map(t=>t.req),B.REGOLE.map(r=>r.se),B.PESI.map(r=>r.se),A.scene.flatMap(s=>s.scelte.map(o=>o.req)),A.finali.map(f=>f.req)]);
  for(const s of nuove)for(const o of s.scelte)for(const e of[o.ok,o.ko])if(e)for(const g of[e.segno,...(e.segni||[])].filter(g=>g&&!JSON.stringify(ctx.SQ_VAULT_V2).includes('"'+g+'"')))assert.ok(letti.includes('"'+g+'"'),g);
 });
 test('svolte: chi avete salvato torna a combattere capitoli dopo',()=>{
@@ -91,4 +91,16 @@ test('boss finali: una sconfitta si ritenta senza perdere capitolo, livello, sce
 test('alleati: ogni ritratto esiste ed è registrato, altrimenti sulla mappa resta una lettera',()=>{
  const src=fs.readFileSync(path.join(__dirname,'../js/img.js'),'utf8');
  for(const [k,a] of Object.entries(B.CHI)){assert.ok(a.img,k);assert.ok(fs.existsSync(path.join(__dirname,'../art',a.img+'.webp')),a.img);assert.ok(new RegExp('\\b'+a.img+':1\\b').test(src)||/pg_umano/.test(a.img),a.img)}
+});
+test('svolte: chiudere le vene indebolisce il boss finale, lasciarle aperte lo rafforza',()=>{
+ const vita=segno=>{const S=tavolo();if(segno)S.c.segni[segno]=1;scegli(S,'c24_scontro_mente',23,'Tacete e restate in piedi');return Object.values(S.combat5e.scontro.creature).find(c=>c.lato!=='pg').hpMax};
+ const n=vita();assert.ok(vita('c18_vene_chiuse')<n);assert.ok(vita('c18_vene_aperte')>n);
+});
+test('svolte: il servo di Dhurgaal vi segue fino al trono',()=>{
+ const S=tavolo();scegli(S,'c22_archivio',21,'Scrivete un nome sul registro vuoto');assert.equal(S.c.scena,'c22_coppa');
+ scegli(S,'c22_coppa',21,'Riempite la coppa con la vostra acqua');assert.deepEqual(alleati(S),['Il servo dai mille occhi']);
+});
+test('Nyarlathotep: ogni numero di giocatori ha la sua taratura',()=>{
+ const f=n=>NV.perGiocatori(NV.scheda('nyarlathotep'),n),v=[1,2,3,4,5].map(n=>f(n).hp);
+ for(let i=1;i<5;i++)assert.ok(v[i]>v[i-1],'più giocatori, più vita: '+v);assert.equal(NV.scheda('nyarlathotep').hp,200);
 });
