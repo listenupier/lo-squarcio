@@ -517,6 +517,8 @@ C.applica=(S,a,ctx)=>{
  if(!S.c)return SQ.applica(S,a,ctx);
  const c=S.c,p=a.pid?S.pgs[a.pid]:null,mio=p&&p.owner===ctx.dev;
  const r=(()=>{switch(a.type){
+ /* nella stessa stanza bastano i suoni di un telefono: on = questo, altrimenti di nuovo tutti */
+ case 'altoparlante':{if(!ctx.dev)return 'Telefono sconosciuto';S.altoparlante=a.on?ctx.dev:null;return}
  case 'voto':{if(!mio||p.stato!=='ok')return 'Non puoi votare';const v=C.votazione(S);if(!v||!['scena','strada','riposo'].includes(v.tipo))return 'Niente da votare';
   if(v.tipo==='scena'&&!C.scelte(S,C.scena(S)).some(o=>o.i===a.v))return 'Scelta non valida';
   if(v.tipo==='strada'&&!SQ.raggiungibili(S).includes(a.v))return 'Strada non valida';
