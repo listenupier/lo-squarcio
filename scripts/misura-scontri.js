@@ -29,7 +29,9 @@ const GRUPPI = {
   guerriero: ['guerriero'], mago: ['mago'], ladro: ['ladro'],
   due_forti: ['guerriero', 'chierico'], due_agili: ['ladro', 'ranger'],
   tre: ['guerriero', 'chierico', 'ladro'], tre_fragili: ['mago', 'bardo', 'warlock'], tre_misti: ['barbaro', 'druido', 'stregone'],
-  quattro: ['paladino', 'monaco', 'mago', 'ranger']
+  quattro: ['paladino', 'monaco', 'mago', 'ranger'],
+  cinque: ['guerriero', 'chierico', 'ladro', 'mago', 'warlock'], sei: ['paladino', 'monaco', 'mago', 'ranger', 'druido', 'ladro'],
+  sette: ['guerriero', 'chierico', 'ladro', 'mago', 'warlock', 'barbaro', 'bardo'], otto: ['paladino', 'monaco', 'mago', 'ranger', 'druido', 'ladro', 'guerriero', 'stregone']
 };
 const DUREZZA = Number(process.env.DUREZZA) || 1;
 const LIVELLI = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];

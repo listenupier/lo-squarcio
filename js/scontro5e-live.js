@@ -15,6 +15,10 @@
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
   const TEMPO_TURNO = 90000;
+  // in tanti si aspetta meno chi è distratto: dopo questo tempo il personaggio si difende e passa
+  const tempoTurno = (n) => (n >= 5 ? 60000 : TEMPO_TURNO);
+  // in tanti la stanza si allarga (di lato: il telefono sta in orizzontale)
+  const misuraMappa = (n, cols, rows) => (n >= 5 ? { cols: cols + 2, rows: rows < 8 ? rows + 1 : rows } : { cols, rows });
   const MAX_LOG = 40;
   // Punti esperienza per grado di sfida (numeri della regola 5e)
   const XP_PER_GS = { 0: 10, 0.125: 25, 0.25: 50, 0.5: 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900,
@@ -83,7 +87,8 @@
     const rng = rngDi(st);
     // variante dello scontro breve (js/content/ritmo_v2.js): terreno stretto, obiettivo «resisti», un nemico in meno
     const va = opts.variante || null;
-    const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), cols: (va && va.cols) || 10, rows: (va && va.rows) || 8 });
+    const mis = misuraMappa(attivi.length, (va && va.cols) || 10, (va && va.rows) || 8);
+    const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), ...mis });
     const occupate = new Set();
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
     const tutti = listaNemici(S, lista, attivi, rng, origine);
@@ -155,7 +160,7 @@
       const t = SOLO[cl[0]] || (strato && cl[0] === 'ladro' ? LADRO_SOLO : { vita: 1, danno: 1 });
       return grosso && strato ? { vita: t.vita * 0.85, danno: t.danno } : t;
     }
-    const base = !strato ? { vita: 1, danno: 1 } : T[Math.min(4, Math.max(1, n))];
+    const base = !strato ? { vita: INIZIO[n] || 1, danno: 1 } : T[Math.min(8, Math.max(1, n))] || T[4];
     const t = grosso ? { vita: 1 + (base.vita - 1) / 2, danno: 1 + (base.danno - 1) / 2 } : base;
     // in gruppo conta chi c'è: più il gruppo è fragile (due maghi, un mago e un ladro), meno i nemici resistono e picchiano
     const media = cl.length ? cl.reduce((x, c) => x + (FRAGILITA[c] || 0), 0) / cl.length : 0;
@@ -181,7 +186,11 @@
   const FRAGILE = { vita: 0.65, danno: 0.6 }, MOLTO_FRAGILE = { vita: 0.5, danno: 0.5 };
   const SOLO = { chierico: FRAGILE, mago: { vita: 0.5, danno: 0.4 }, bardo: FRAGILE, warlock: MOLTO_FRAGILE, stregone: MOLTO_FRAGILE, monaco: MOLTO_FRAGILE };
   const LADRO_SOLO = { vita: 0.85, danno: 0.8 }; // allo strato 0 regge, più giù no
-  const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 } };
+  const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 },
+    // da sei in su i nemici restano sei: sono loro a diventare più forti (campagne simulate, circa la stessa quota di scontri persi)
+    5: { vita: 1.25, danno: 1.3 }, 6: { vita: 1.35, danno: 1.45 }, 7: { vita: 1.6, danno: 1.75 }, 8: { vita: 1.8, danno: 2 } };
+  // nel primo strato non picchiano di più nemmeno in tanti (al primo livello si cade con un colpo), resistono soltanto
+  const INIZIO = { 6: 1.15, 7: 1.35, 8: 1.5 };
 
   function chiaveTurno(st) {
     const s = st.scontro;
@@ -250,7 +259,7 @@
     return null;
   }
 
-  // Dopo 90 secondi il PG di turno fa Schivata e passa (come nel vecchio combattimento)
+  // Dopo 90 secondi (60 da cinque giocatori in su) il PG di turno fa Schivata e passa (come nel vecchio combattimento)
   function tick(S, ora = Date.now()) {
     const st = pronto(S);
     if (!st || st.scontro.finito) return 'nulla';
@@ -264,7 +273,7 @@
     if (ora - st.turnoT > TEMPO_TURNO * 20) { st.turnoT = ora; return null; }
     const att = CB().attivo(st.scontro);
     if (!att || att.lato !== 'pg') return 'nulla';
-    if (ora - st.turnoT <= TEMPO_TURNO) return 'nulla';
+    if (ora - st.turnoT <= tempoTurno(Object.values(st.scontro.creature).filter((c) => c.lato === 'pg' && !c.alleato).length)) return 'nulla';
     const rng = rngDi(st);
     const demo = demoDi(st, null);
     CB().azione(st.scontro, { tipo: 'schivata' }, { rng });
@@ -343,7 +352,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { tempra, presagio, trattiInCampo, TEMPO_TURNO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { tempra, presagio, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;

@@ -30,6 +30,7 @@ SQ.minimo=(p,k,def)=>{let v=RAZZE[p.razza]?.fx?.[k]||def;for(const o of SQ.porta
 /* punti statistica: uno a livello, salire costa 1, poi 2, poi 3 punti (massimo +3 per statistica) */
 SQ.punti=p=>Math.max(0,SQ.lvl(p)-1-Object.values(p.alloc||{}).reduce((t,k)=>t+k*(k+1)/2,0));
 SQ.stat=(p,s)=>(RAZZE[p.razza]?.[s]||0)+(GILDE[p.gilda]?.[s]||0)+((p.alloc||{})[s]||0)+SQ.bonus(p,s);
+SQ.MAX_GIOCATORI=8;
 SQ.hpMax=p=>p&&p.v5e?(p.hpMax||1):Math.max(6,12+(RAZZE[p.razza]?.hp||0)+(GILDE[p.gilda]?.hp||0)+4*(SQ.lvl(p)-1)+SQ.bonus(p,'hp'));
 SQ.passiva=(p,k)=>(p.zaino||[]).reduce((t,i)=>t+((OGGETTI[i]?.tipo==='reliquia'&&OGGETTI[i].fx?.[k])||0),0);
 SQ.dif=p=>10+Math.floor(SQ.stat(p,'AGI')/2)+(OGGETTI[p.armatura]?.dif||0)+SQ.bonus(p,'dif');
@@ -500,6 +501,7 @@ SQ.applica=(S,a,ctx)=>{
   if(pg.owner!==ctx.dev){pg.owner=ctx.dev;log(S,'riprende il suo posto al tavolo.','',pg.nome)}return}
  case 'unisci':{const pg=pulisciPg(a.pg,ctx.dev);if(!pg)return 'Personaggio non valido';
   const ex=S.pgs[pg.id];if(ex&&ex.owner!==ctx.dev)return 'Personaggio di un altro giocatore';if(ex?.stato==='morto')return 'Questo personaggio è Smarrito';
+  if(!S.membri.includes(pg.id)&&S.membri.filter(i=>S.pgs[i]&&S.pgs[i].stato!=='morto').length>=SQ.MAX_GIOCATORI)return `Il tavolo è pieno: si gioca al massimo in ${SQ.MAX_GIOCATORI}`;
   if(!ex)S.pgs[pg.id]=pg;if(!S.membri.includes(pg.id)){const altri=S.membri.map(i=>S.pgs[i]).filter(x=>x&&x.stato!=='morto');
    const q=S.pgs[pg.id];if(altri.length&&!S.combat){const med=altri.reduce((t,x)=>t+x.xp,0)/altri.length;if(q.xp<med*.75){const g=Math.round(med*.75-q.xp);q.xp+=g;log(S,`ascolta i racconti della compagnia attorno al fuoco: +${g} XP per rimettersi al passo.`,'',q.nome)}}
    S.membri.push(pg.id);log(S,'si unisce alla compagnia.','',q.nome)}
