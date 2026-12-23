@@ -57,7 +57,9 @@
  :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota){width:100%!important;max-width:none!important;max-height:calc(100vh - 74px);overflow-y:auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);column-gap:16px;align-content:start}
  :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>*{grid-column:2}
  :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art{grid-column:1;grid-row:1/span 6;max-height:none;align-self:start}
- :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art img{height:min(calc(100vh - 116px),250px)}
+ :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art{height:min(calc(100vh - 116px),250px)!important;overflow:hidden}
+ :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art :is(span,div,img,svg){width:100%!important;height:100%!important;max-height:none!important}
+ :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art img{object-fit:cover}
  :root[data-ui=aaa] #ov .gir .carta>.nm{font-size:16px!important;letter-spacing:.06em!important}
  :root[data-ui=aaa] #ov .gir .ov-nota{margin:2px 0 0;font-size:15px;line-height:1.25}
  :root[data-ui=aaa] #ov .gir .ov-tratti{margin:8px 0 0;padding-top:7px;gap:3px}
