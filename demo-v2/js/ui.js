@@ -893,7 +893,13 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
  h+=`<button class="bt sang full mt" data-u="crea">Crea il ${PGN}</button></details></div>`;
  return h;
 }
-function vDiario(){const s=S();return st4('diario',`<h2>Diario</h2>${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`)}
+/* «Debiti e promesse»: che cosa resta aperto delle scelte fatte (js/content/promesse_v2.js) */
+function vPromesse(s){
+ const P=window.SQ_PROMESSE_V2,g=P&&window.SQ_CAMPAGNA_V2&&s?.c?P.elenco(s.c.segni,(s.membri||[]).map(id=>s.pgs[id]).filter(Boolean)):[];if(!g.length)return '';
+ const E={aperto:'Aperto',saldato:'Chiuso',rotto:'Rotto'};
+ return `<section class="promesse" aria-label="Debiti e promesse"><h3>Debiti e promesse</h3>${g.map(x=>`<h4>${esc(x.titolo)}</h4><ul>${x.voci.map(v=>`<li class="pr-${v.esito}"><span class="pr-st">${E[v.esito]}</span><b>${esc(v.chi)}</b><p>${esc(v.testo)}</p>${v.fine?`<p class="pr-fine">${esc(v.fine)}</p>`:''}${v.cap?`<small>Capitolo ${v.cap}</small>`:''}</li>`).join('')}</ul>`).join('')}</section>`;
+}
+function vDiario(){const s=S();return st4('diario',`<h2>Diario</h2>${vPromesse(s)}${s&&vPromesse(s)?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`)}
 const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2?'&campagna=v2':'');
 /* v4: volto della serie nuova per razza (come nello scontro), altrimenti il ritratto classico */
 function voltoV4(p){const vv=typeof CREA_VOLTO!=='undefined'&&CREA_VOLTO[p.razza];if(vv&&(!p.genere||vv[1]===p.genere))return `<img src="${HOME_ART}${vv[0]}.webp" alt="" width="540" height="720" decoding="async">`;return ritratto(p)}
