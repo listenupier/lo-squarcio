@@ -1134,6 +1134,7 @@ const dadoInCorso=on=>document.body.classList.toggle('dado-in-corso',Boolean(on)
 const fermaOvScossa=()=>{if(ovStopScossa){try{ovStopScossa()}catch(x){}ovStopScossa=null}};
 function mostraFlash(){
  const f=S()?.flash;if(!f||f.t===APP.flashVisto)return;const primo=!APP.flashVisto;APP.flashVisto=f.t;if(primo&&Date.now()-f.t>8000)return;
+ if(f.k!=='dado')window.SQ_ESITO_V4?.togli(); // un altro ha già toccato «Avanti»: il tiro vecchio non copre il titolo nuovo
  const ov=$('#ov');let h='',dur=3000;fermaOvScossa();dadoInCorso(false);ovLancia=null;ovStato='';
  const D=window.SQ_DADO3D,aspettaScossa=f.k==='dado'&&Boolean(window.WebGLRenderingContext&&(D?.deveAspettareScossa?D.deveAspettareScossa():D?.scossaAttiva?.()&&!D.ridotto?.()));
  if(f.k==='dado'){h=`<div class="box">${aspettaScossa?`<div class="tiro-scossa-msg ov-scossa" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:''}<div class="ov-num-wrap"><span class="tiro-d-lbl">d20</span><b class="ov-num">${f.d|0}</b></div><div class="dado">${D?D.html(f.d):dado(f.d)}</div><div class="ombra"></div><div class="es ${f.ok?'ok':'ko'}">${esc(f.esito)}</div><p><b>${esc(f.chi)}</b>: ${esc(f.az)}. Totale <b>${f.tot}</b></p></div>`;dur=2600}
