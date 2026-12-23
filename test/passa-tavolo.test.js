@@ -18,7 +18,9 @@ function rete() {
     const root = { Peer, location: { search: '' }, URLSearchParams, document: { addEventListener() {} }, navigator: {}, console, Date, setTimeout: (f, ms) => setTimeout(f, (ms || 0) / 100), clearTimeout, Map, Set, Promise };
     root.window = root; vm.runInNewContext(codice.replace('})(this);', '})(window);'), root); return root.SQ_NET;
   };
-  return { telefono, ids };
+  // corrente staccata: il codice si libera, i canali degli ospiti restano «aperti» e muti
+  const spegni = (id) => { const o = ids.get(id); ids.delete(id); o.destroyed = true; o.conn.forEach((c) => { c.emit = () => {}; c.altro.peerConnection = { iceConnectionState: 'disconnected' }; c.altro.emit('iceStateChanged', 'disconnected'); }); };
+  return { telefono, ids, spegni };
 }
 
 test('il telefono che ospita si spegne: un ospite prende il codice e gli altri rientrano da soli', async () => {
@@ -43,4 +45,19 @@ test('se il tavolo risponde di nuovo non lo prende nessuno; chi torna col vecchi
   let occupato = 0; d.host('PRVA', 'd', () => {}, () => {}, { occupato: () => { occupato++; d.chiudi(); } }); await dorme(150);
   assert.equal(occupato, 1);
   a.chiudi(); b.chiudi();
+});
+
+/* 23 dic 2026, collaudo con 5 telefoni: il telefono che ospita si spegne di colpo e nessuno riceve «chiuso». Il canale resta
+   «aperto» e solo iceConnectionState dice che il collegamento è caduto. */
+test('telefono spento di colpo: il canale sembra aperto, ma il tavolo passa lo stesso e gli altri rientrano', async () => {
+  const R = rete(), a = R.telefono(), b = R.telefono(), c = R.telefono(), visti = [], stati = [], esito = [];
+  const risponde = (nome) => (m, dev, risp) => { if (m.type === 'ciao') risp({ type: 'stato', S: nome }); };
+  a.host('PRVA', 'a', risponde('da a'), () => {}); await dorme(20);
+  b.client('PRVA', 'b', () => {}, () => {}); c.client('PRVA', 'c', (m) => visti.push(m.S), (t) => stati.push(t)); await dorme(30);
+  R.spegni('squarcio-v2-prva');
+  assert.ok(b.prendi((peer) => { esito.push('preso'); b.host('PRVA', 'b', risponde('da b'), () => {}, { peer }); }, () => esito.push('niente')));
+  await dorme(400);
+  assert.deepEqual(esito, ['preso']);
+  assert.equal(visti.at(-1), 'da b'); assert.equal(stati.at(-1), 'Collegato al tavolo PRVA');
+  b.chiudi(); c.chiudi();
 });

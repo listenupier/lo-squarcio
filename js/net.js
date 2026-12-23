@@ -22,7 +22,9 @@ async function tipoDi(cn){
   if(!coppia)return null;const loc=st.get(coppia.localCandidateId),rem=st.get(coppia.remoteCandidateId);
   return (loc&&loc.candidateType==='relay')||(rem&&rem.candidateType==='relay')?'relay':'diretto'}catch(e){return null}
 }
-let occupati=0,presaT=null;
+/* Il canale di un telefono spento di colpo resta «aperto» per molti secondi: conta anche lo stato del collegamento sotto. */
+const viva=cn=>!!(cn&&cn.open&&!['disconnected','failed','closed'].includes(cn.peerConnection?.iceConnectionState));
+let occupati=0,presaT=null,mutoT=null;
 let peer=null,conns=new Set(),conn=null,bc=null,retryT=null,wake=null,mode=null,code=null,dev=null,onStatus=()=>{},onData=()=>{},onMsg=()=>{};
 async function tieniAcceso(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode==='host')tieniAcceso()});
@@ -73,10 +75,10 @@ const N={
   const basta=()=>{clearTimeout(presaT);presaT=null};
   const prova=()=>{
    if(mode!=='client'||code!==c)return basta();
-   if((conn&&conn.open)||Date.now()>fine){const torna=!!(conn&&conn.open);basta();return niente(torna)}
+   if(viva(conn)||Date.now()>fine){const torna=viva(conn);basta();return niente(torna)}
    const p=new root.Peer(PID(c),opzioniPeer());let chiuso=false;const via=()=>{if(chiuso)return;chiuso=true;try{p.destroy()}catch(e){}presaT=setTimeout(prova,4000)};
    p.on('error',via);
-   p.on('open',()=>{if(chiuso)return;if(mode!=='client'||code!==c||(conn&&conn.open)){chiuso=true;try{p.destroy()}catch(e){}const torna=!!(conn&&conn.open);basta();if(torna)niente(true);return}
+   p.on('open',()=>{if(chiuso)return;if(mode!=='client'||code!==c||viva(conn)){chiuso=true;try{p.destroy()}catch(e){}const torna=viva(conn);basta();if(torna)niente(true);return}
     chiuso=true;basta();clearTimeout(retryT);clearTimeout(apriT);mode=null;try{peer?.destroy()}catch(e){}peer=null;conn=null;conns=new Set();devConn=new Map();preso(p)});
   };
   presaT=setTimeout(prova,0);return true;
@@ -86,7 +88,7 @@ const N={
  manda(m){const msg={...m,dev};
   if(LOCALE&&bc&&mode==='client')return bc.postMessage({to:'host',dev,msg});
   if(conn&&conn.open){try{conn.send(msg);return true}catch(e){}}onStatus('Non collegato: riprovo…',false);return false},
- chiudi(){try{peer?.destroy()}catch(e){}try{bc?.close()}catch(e){}try{wake?.release()}catch(e){}peer=null;conn=null;bc=null;conns=new Set();devConn=new Map();devLocali=new Set();clearTimeout(retryT);clearTimeout(presaT);presaT=null;occupati=0;mode=null},
+ chiudi(){try{peer?.destroy()}catch(e){}try{bc?.close()}catch(e){}try{wake?.release()}catch(e){}peer=null;conn=null;bc=null;conns=new Set();devConn=new Map();devLocali=new Set();clearTimeout(retryT);clearTimeout(mutoT);clearTimeout(presaT);presaT=null;occupati=0;mode=null},
  get collegati(){return conns.size},
  /* null, 'tavolo' (codice inesistente o host spento), 'reti' (le due reti non si parlano), 'rete' (internet assente) */
  ultimoErrore:null,
@@ -99,18 +101,20 @@ const N={
 };
 function collega(){
  if(mode!=='client'||!peer||peer.destroyed)return;
- try{conn?.close()}catch(e){}
+ const prima=conn;conn=null;try{prima?.close()}catch(e){}
  conn=peer.connect(PID(code),{reliable:true});
  clearTimeout(apriT);
  const questa=conn;
  // Il tavolo risponde ma il canale non si apre: le due reti si bloccano a vicenda (NAT, rete mobile) e anche il relay non passa
  const reti=()=>{if(conn!==questa||(questa&&questa.open))return;N.ultimoErrore='reti';onStatus('I due telefoni non riescono a parlarsi: le vostre reti si bloccano a vicenda. Riprovo… (prova la stessa rete Wi-Fi)',false);riprova()};
  apriT=setTimeout(reti,15000);
- conn.on('iceStateChanged',st=>{if(st==='failed')reti();else if(st==='disconnected'&&conn===questa)onStatus('Il tavolo non risponde…',false);else if(st==='connected'&&conn===questa&&questa.open)onStatus('Collegato al tavolo '+code,true)});
+ conn.on('iceStateChanged',st=>{if(st==='failed')reti();else if(st==='disconnected'&&conn===questa){onStatus('Il tavolo non risponde…',false);
+  /* se non torna da solo, si chiude e si bussa di nuovo: altrimenti questo telefono non rientra quando il tavolo passa a un altro */
+  clearTimeout(mutoT);mutoT=setTimeout(()=>{if(conn===questa&&mode==='client'&&!viva(questa))collega()},8000)}else if(st==='connected'&&conn===questa&&questa.open)onStatus('Collegato al tavolo '+code,true)});
  conn.on('open',()=>{clearTimeout(apriT);N.ultimoErrore=null;onStatus('Collegato al tavolo '+code,true);N.manda({type:'ciao'})});
  conn.on('data',m=>onData(m));
- conn.on('close',()=>{onStatus('Il tavolo si è disconnesso, riprovo…',false);riprova()});
+ conn.on('close',()=>{if(conn!==questa)return;onStatus('Il tavolo si è disconnesso, riprovo…',false);riprova()});
 }
-function riprova(){clearTimeout(retryT);retryT=setTimeout(()=>{if(mode==='client'&&!(conn&&conn.open))collega()},3500)}
+function riprova(){clearTimeout(retryT);retryT=setTimeout(()=>{if(mode==='client'&&!viva(conn))collega()},3500)}
 root.SQ_NET=N;
 })(this);
