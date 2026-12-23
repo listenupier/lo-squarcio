@@ -22,9 +22,10 @@ del contorno stanno in `js/stile3d.js`: per cambiare palette basta quel file, se
 Il contorno degli arredi costa circa un 15-30% di disegno in più (misura con scheda grafica simulata): dal terzo livello di resa si spegne da solo.
 
 ## Stile v4 (prova sullo strato 1, con `?ui=aaa`)
-- `cuoci_v4.py <strato-01-oggetti.blend>`: prende gli oggetti consegnati con le tavole, li alleggerisce e genera `art/arredi/strato_01v4.js` (1 minuto).
-- `../scena4/prepara.py <cartella p0-haldrim>`: ripulisce figure (fronte e retro), pietra e fondale in `art/scontro/`.
+- `cuoci_v4.py <strato-NN-oggetti.blend> <strato>`: prende gli oggetti consegnati con le tavole, li alleggerisce e genera `art/arredi/strato_NNv4.js` (1 minuto).
+- `../scena4/prepara.py <cartella del pacchetto> <strato>`: ripulisce figure (fronte e retro), pietra e fondale in `art/scontro/`.
   Stampa le misure `lati` e `piede` da ricopiare in `DIPINTE` di `js/scena4.js`.
 - Dopo una modifica alzare `VERSIONE` in `js/scena4.js` e `js/arredi3d.js` e i `?v=` in `index.html`.
 - Se un comando sta appoggiato sopra la mappa, chi disegna l'interfaccia mette su `.board3d-wrap` le variabili CSS
   `--mappa-sopra`, `--mappa-sotto`, `--mappa-sinistra`, `--mappa-destra` (pixel coperti): il campo si centra in quel che resta.
+- Per accendere un altro strato basta poi una riga in `SCENE` di `js/scena4.js`. Vessarak (2) ha già la lista dei pezzi, mancano i file.
