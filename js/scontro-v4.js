@@ -9,6 +9,8 @@
     attacca: 'attacca', scatto: 'scatto', disimpegno: 'disimpegno', schivata: 'schivata', poteri: 'poteri', altro: 'altro',
     afferra: 'afferra', spingi_via: 'spingi-via', spingi_giu: 'butta-a-terra', aiuto: 'aiuta', nascondi: 'nascondi', prepara: 'prepara'
   };
+  const IC = () => root.SQ_ICONE_COND || (typeof require === 'function' ? require('./icone-condizioni.js') : null);
+  const condHtml = (l) => (IC() ? IC().lista(l) : e(l.join(', ')));
   const e = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icona = (k) => (ICONE[k] ? `<img class="sv4-ico" src="${ICO}${ICONE[k]}.svg" alt="" width="24" height="24">` : '<i class="sv4-ico"></i>');
 
@@ -91,13 +93,19 @@
   /* icone dei poteri (art/icone/poteri, dalla serie P4 di Pietro): chiave del motore pot:nome_potere */
   const ICO_POT = 'art/icone/poteri/';
   const POTERI = new Set(['recupera-fiato', 'azione-impetuosa', 'ira', 'mira-ferma', 'sfuggi', 'scatto-rapido', 'raffica-di-colpi', 'punizione-divina', 'imposizione-delle-mani', 'preda', 'preghiera-di-vita', 'recupero-arcano', 'stregoneria-innata', 'voce-del-patto', 'ispirazione', 'forma-selvatica', 'campione', 'attacco-extra', 'attacco-furtivo', 'patto-feroce']);
-  function iconaPotere(k) {
+  /* incantesimi: icona cercata dal nome italiano (Dardo di Fuoco → dardo-di-fuoco) */
+  const ICO_INC = 'art/icone/incantesimi/';
+  const INCANTESIMI = new Set(['arma-spirituale','armatura-di-agathys','beffa-crudele','benedizione','blocca-persone','calmare-emozioni','controincantesimo','cura-ferite-di-massa','cura-ferite','dardo-di-fuoco','dardo-incantato','deflagrazione-occulta','disintegrazione','dissolvi-magie','fiamma-sacra','guida','individuazione-del-magico','invisibilita','luce','mani-brucianti','mano-magica','marchio-del-cacciatore','muro-di-fuoco','onda-tonante','palla-di-fuoco','parola-guaritrice','passo-velato','porta-dimensionale','raggio-di-gelo','raggio-rovente','rinascita','ristorare-inferiore','ristorare-superiore','scudo','silenzio','sonno','sortilegio','spiriti-guardiani','stabilizzare','tocco-gelido','velocita']);
+  const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  function iconaPotere(k, nome) {
     const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');
-    return POTERI.has(id) ? `<img class="sv4-ico" src="${ICO_POT}${id}.svg" alt="" width="24" height="24">` : icona('poteri');
+    if (POTERI.has(id)) return `<img class="sv4-ico" src="${ICO_POT}${id}.svg" alt="" width="24" height="24">`;
+    const inc = slug(nome);
+    return INCANTESIMI.has(inc) ? `<img class="sv4-ico" src="${ICO_INC}${inc}.svg" alt="" width="24" height="24">` : icona('poteri');
   }
   const usi = (n) => (n == null ? '' : `<i class="sv4-n">${n === 1 ? '1 rimasto' : n + ' rimasti'}</i>`);
   function pannelloPoteri(div, v) {
-    return div.prioritarie.map((a) => `<button type="button" class="sv4-voce sv4-pot" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}>${iconaPotere(a.k)}<span class="sv4-et">${e(a.n)}${usi(a.resto)}${a.d ? `<small>${e(a.d)}</small>` : ''}</span></button>`).join('');
+    return div.prioritarie.map((a) => `<button type="button" class="sv4-voce sv4-pot" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}>${iconaPotere(a.k, a.n)}<span class="sv4-et">${e(a.n)}${usi(a.resto)}${a.d ? `<small>${e(a.d)}</small>` : ''}</span></button>`).join('');
   }
   /* i poteri stanno subito tra i comandi quando sono pochi; oltre, dietro «Poteri» */
   const POTERI_IN_VISTA = 4;
@@ -176,7 +184,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     const ord = ordine(ctx.sc);
     const pan = ctx.pan;
     const tiro = ultimoTiro(v);
-    const nemTxt = nem ? `<b>${e(nem.nome)}</b> · ${nem.hp}/${nem.hpMax}${nem.ca != null ? ` · Armatura ${nem.ca}` : ''}${nem.cond.length ? `<i>${e(nem.cond.join(', '))}</i>` : ''}` : '';
+    const nemTxt = nem ? `<b>${e(nem.nome)}</b> · ${nem.hp}/${nem.hpMax}${nem.ca != null ? ` · Armatura ${nem.ca}` : ''}${nem.cond.length ? `<i class="cnd-l">${condHtml(nem.cond)}</i>` : ''}` : '';
     return `<div class="arena5e sv4${ctx.piana ? ' sv4-piana' : ''}${pan ? ' sv4-con-' + pan : ''}">
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}</span>
@@ -189,7 +197,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
  <div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>
  ${ctx.messaggio || ''}${ctx.consiglio || ''}
 </div>
-<aside class="sv4-nemico">${nem ? `<b>${e(nem.nome)}</b><span>Vita ${nem.hp}/${nem.hpMax}</span>${nem.ca != null ? `<span>Armatura ${nem.ca}</span>` : ''}${nem.cond.length ? `<i>${e(nem.cond.join(', '))}</i>` : ''}` : ''}</aside>
+<aside class="sv4-nemico">${nem ? `<b>${e(nem.nome)}</b><span>Vita ${nem.hp}/${nem.hpMax}</span>${nem.ca != null ? `<span>Armatura ${nem.ca}</span>` : ''}${nem.cond.length ? `<i class="cnd-l">${condHtml(nem.cond)}</i>` : ''}` : ''}</aside>
 <nav class="sv4-azioni" aria-label="Azioni">${azioni(v, ctx.div, pan, ctx)}</nav>
 <footer class="sv4-piede">
  <div class="sv4-log">${(v.log || []).slice(-2).map((t) => `<p>${e(t)}</p>`).join('')}</div>
