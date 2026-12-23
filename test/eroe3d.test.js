@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('fs'), path = require('path');
 const E = require('../js/eroe3d.js');
 require('../art/scontro/borin3d.js');
-const d = E.sciogli(globalThis.SQ_BORIN3D_DATI);
+const d = E.sciogli(globalThis.SQ_EROI3D_DATI.borin);
 const piega = (m) => { const p = new Float32Array(d.v * 3), n = new Float32Array(d.v * 3); E.piega(d, m, p, n, new Float32Array(d.ossa * 12)); return p; };
 
 test('Borin 3D: dati coerenti e leggeri', () => {

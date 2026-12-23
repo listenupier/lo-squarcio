@@ -133,6 +133,6 @@ for i, v0 in enumerate(iv):
 b64 = lambda q: base64.b64encode(q.tobytes() if hasattr(q, 'tobytes') else q).decode()
 esce = dict(v=len(ch), i=len(ind), ossa=len(NOMI), alto=float(P[:, 2].max()), moti=moti, pos=b64((gioco(P[iv]) * 20000).round().astype('<i2')), nor=b64((gioco(NV[iv]) * 127).round().astype('i1')), uv=b64((uv * 65535).round().astype('<u2')), quali=b64(quali), pesi=b64(pesi),
             ind=b64(np.array(ind, '<u2')), mat=b64((mat * 8000).round().clip(-32767, 32767).astype('<i2')), pelle='data:image/webp;base64,' + base64.b64encode(atl).decode())
-with open(USCITA, 'w') as h: h.write('/* Borin in 3D, generato da scripts/borin3d/fai_borin.py (non modificare a mano) */\n(function(r){r.SQ_BORIN3D_DATI=' + json.dumps(esce, separators=(',', ':')) + '})(typeof globalThis!=="undefined"?globalThis:this);\n')
+with open(USCITA, 'w') as h: h.write('/* Borin in 3D, generato da scripts/borin3d/fai_borin.py (non modificare a mano) */\n(function(r){(r.SQ_EROI3D_DATI=r.SQ_EROI3D_DATI||{}).borin=' + json.dumps(esce, separators=(',', ':')) + '})(typeof globalThis!=="undefined"?globalThis:this);\n')
 print('per il gioco: vertici', len(ch), 'triangoli', len(ind) // 3, 'fotogrammi', o, 'KB', os.path.getsize(USCITA) // 1024)
 if '--blend' in A: bpy.ops.wm.save_as_mainfile(filepath=opz('--blend'))
