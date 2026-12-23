@@ -49,5 +49,7 @@
  :root[data-ui=aaa] #prologo::after{background:linear-gradient(90deg,rgba(5,5,6,.93) 0%,rgba(5,5,6,.8) 48%,rgba(5,5,6,.1) 82%)}
  :root[data-ui=aaa] #prologo .pro-t{max-width:min(560px,62vw)}
  :root[data-ui=aaa] #prologo p{font-size:18px;line-height:1.28;margin-bottom:7px}
- :root[data-ui=aaa] #salvato{top:auto!important;bottom:4px!important;left:12px!important}
+ /* in alto a sinistra, accanto al logo; nello scontro niente: copriva il registro */
+ :root[data-ui=aaa] #salvato{top:max(18px,env(safe-area-inset-top))!important;left:max(12px,env(safe-area-inset-left))!important}
+ :root[data-ui=aaa] body:has(.sv4) #salvato{display:none}
 }
