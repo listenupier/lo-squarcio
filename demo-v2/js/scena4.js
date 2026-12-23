@@ -12,7 +12,7 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinte solo se tutti in campo ce l'hanno: i due stili non si mescolano
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20261225a';
+  const VERSIONE = '20261225f';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -32,19 +32,43 @@
     sodd: { file: 'sodd', alto: 1.22, guarda: 1, fronte: { lati: 0.567, piede: 0.563 }, retro: { lati: 0.576, piede: 0.49 } }
   };
   const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra', 'tiefling|warlock': 'vesper' };
+  const DONNE = new Set(['maren', 'lyra']); // una nana guerriera non è Borin: chi ha l'altro genere prende la figura generica
+
+  /* eroi generici (pacchetto P1): 9 razze x 2 generi x 3 equipaggiamenti, per chi non è uno dei cinque personaggi.
+     Per ogni razza: uomo corazzato, leggero, incantatore, poi donna; ogni quartetto è lati e piede di fronte, lati e piede di retro */
+  const GENERICI = {
+    dragonide: [[0.528, 0.439, 0.549, 0.522], [0.496, 0.425, 0.491, 0.53], [0.543, 0.425, 0.52, 0.453], [0.465, 0.458, 0.508, 0.516], [0.482, 0.462, 0.397, 0.491], [0.445, 0.466, 0.432, 0.449]],
+    elfo: [[0.525, 0.527, 0.553, 0.493], [0.47, 0.52, 0.495, 0.516], [0.471, 0.466, 0.485, 0.49], [0.467, 0.495, 0.515, 0.475], [0.467, 0.471, 0.432, 0.516], [0.437, 0.455, 0.425, 0.433]],
+    gnomo: [[0.563, 0.496, 0.642, 0.508], [0.566, 0.454, 0.547, 0.458], [0.598, 0.476, 0.64, 0.457], [0.525, 0.484, 0.57, 0.528], [0.536, 0.491, 0.538, 0.451], [0.548, 0.449, 0.513, 0.451]],
+    halfling: [[0.623, 0.54, 0.675, 0.503], [0.593, 0.452, 0.579, 0.526], [0.568, 0.466, 0.593, 0.465], [0.567, 0.469, 0.591, 0.509], [0.575, 0.477, 0.542, 0.497], [0.523, 0.461, 0.535, 0.466]],
+    mezzelfo: [[0.523, 0.454, 0.553, 0.521], [0.475, 0.434, 0.44, 0.545], [0.489, 0.44, 0.515, 0.464], [0.484, 0.502, 0.535, 0.503], [0.413, 0.488, 0.409, 0.491], [0.46, 0.492, 0.407, 0.484]],
+    orco: [[0.567, 0.383, 0.694, 0.514], [0.588, 0.379, 0.572, 0.578], [0.588, 0.402, 0.61, 0.508], [0.523, 0.387, 0.598, 0.552], [0.507, 0.447, 0.463, 0.541], [0.526, 0.427, 0.482, 0.467]],
+    nano: [[0.654, 0.513, 0.745, 0.492], [0.654, 0.516, 0.631, 0.563], [0.635, 0.488, 0.612, 0.511], [0.648, 0.46, 0.719, 0.497], [0.584, 0.473, 0.555, 0.514], [0.612, 0.467, 0.609, 0.508]],
+    tiefling: [[0.521, 0.439, 0.576, 0.535], [0.483, 0.458, 0.506, 0.521], [0.528, 0.45, 0.536, 0.507], [0.467, 0.488, 0.509, 0.549], [0.399, 0.508, 0.448, 0.478], [0.453, 0.501, 0.452, 0.467]],
+    umano: [[0.55, 0.456, 0.552, 0.515], [0.448, 0.393, 0.458, 0.484], [0.51, 0.434, 0.495, 0.481], [0.502, 0.488, 0.511, 0.556], [0.424, 0.512, 0.403, 0.514], [0.499, 0.489, 0.448, 0.486]]
+  };
+  const STATURA = { umano: 1.24, nano: 1.05, elfo: 1.3, halfling: 0.93, tiefling: 1.28, orco: 1.34, gnomo: 0.9, dragonide: 1.34, mezzelfo: 1.27 };
+  const VESTE = { guerriero: 0, barbaro: 0, paladino: 0, chierico: 0, ladro: 1, ranger: 1, monaco: 1, bardo: 1, mago: 2, stregone: 2, warlock: 2, druido: 2 };
+  function generico(a) {
+    const g = GENERICI[a.razza], v = VESTE[a.classe];
+    if (!g || v === undefined) return null;
+    const f = a.genere === 'f', [lf, pf, lr, pr] = g[(f ? 3 : 0) + v];
+    return { file: `generici/${a.razza === 'orco' ? 'mezzorco' : a.razza}-${f ? 'donna' : 'uomo'}-${['corazzato', 'leggero', 'incantatore'][v]}`, alto: STATURA[a.razza] * (f ? 0.97 : 1), guarda: 1, fronte: { lati: lf, piede: pf }, retro: { lati: lr, piede: pr } };
+  }
 
   /* attiva? search: query dell'indirizzo; ui: data-ui di <html>. Puro, per i test. */
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !STRATI.includes(strato | 0)) return null;
     const q = new URLSearchParams(search || ''), f = q.get('figure');
-    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') !== '2d' }; // personaggi in 3D animati; eroe=2d o figure=dipinte: le figure dipinte
+    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
   }
   const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */
   function dipinta(aspetto, prestito) {
     if (!aspetto) return null;
     if (aspetto.nemico) return DIPINTE[String(aspetto.nemico).toLowerCase()] || null;
-    return DIPINTE[EROI[aspetto.razza + '|' + aspetto.classe] || (prestito && PRESTITO[aspetto.classe])] || null;
+    const noto = EROI[aspetto.razza + '|' + aspetto.classe], suo = noto && (!aspetto.genere || (aspetto.genere === 'f') === DONNE.has(noto));
+    return (suo && DIPINTE[noto]) || generico(aspetto) || (prestito && DIPINTE[PRESTITO[aspetto.classe]]) || null;
   }
   /* vero = tutto il campo con le sagome dipinte */
   function usaDipinte(figure, aspetti) {
@@ -52,7 +76,7 @@
     return aspetti.length > 0 && aspetti.every((a) => dipinta(a, figure === 'dipinte'));
   }
   /* eroi e nemici si decidono a parte: in uno strato dove i nemici non sono ancora disegnati gli eroi restano come sono */
-  const partiDipinte = (figure, aspetti) => ({ eroi: usaDipinte(figure, aspetti.filter((a) => a && !a.nemico)), nemici: usaDipinte(figure, aspetti.filter((a) => a && a.nemico)) });
+  const partiDipinte = (figure, aspetti) => ({ eroi: usaDipinte(figure, aspetti.filter((a) => a && !a.nemico && !a.alleato)), nemici: usaDipinte(figure, aspetti.filter((a) => a && a.nemico)) });
   /* telefono in verticale: si guarda il campo dal lato corto, così le caselle vengono più grandi. Conta lo schermo e non
      il riquadro: un consiglio che appare e lo restringe non deve far girare la mappa */
   const giro = (largo, alto, cols, rows) => (cols > rows && largo < 700 && largo < alto ? -Math.PI / 2 : 0);
@@ -220,7 +244,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
