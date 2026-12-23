@@ -130,8 +130,9 @@
  .sv4-mappa .arena-msg{bottom:6px;font-size:12px;padding:5px 10px}
  /* consigli e lezione anche sul telefono: una striscia sotto il titolo, sopra il muro di fondo */
  :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:46px!important;left:6px;right:6px;bottom:auto!important;transform:none!important;width:auto;max-width:none!important;padding:3px 6px 3px 10px!important;gap:6px;font-size:12px;line-height:1.25}
- :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai{flex-direction:row!important;align-items:center}
- :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai b{flex:none;max-width:32%;margin:0}
+ :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{display:block!important}
+ :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai b{display:inline;margin:0 4px 0 0}
+ .sv4-mappa .arena-ai .bt-mini{float:right;margin:0 0 0 6px}
  .sv4-mappa .arena-ai .bt-mini{min-height:36px;padding:2px 9px!important;font-size:11px!important}
 }
 /* il menu e la cronaca: pannello sopra tutto, a destra */
