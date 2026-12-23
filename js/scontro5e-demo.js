@@ -606,6 +606,7 @@
       log: demo.log.slice(-6),
       eventi: (demo.eventi || []).slice(),
       turnoDi: att ? att.nome : '',
+      turnoId: att ? att.id : null,
       tuoTurno: !s.finito && att && att.lato === 'pg',
       risorse: s.turno ? { movimento: att && CO.velocita(att) === 0 ? 0 : s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
       azioni: azioniDisponibili(s, att),

@@ -175,7 +175,7 @@
     5: { hp: 1.1, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 },
     6: { hp: 1.2, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 },
     7: { hp: 1.35, multi: 2, legg: 2, dadi: 0.62, ca: -1, atk: -1 },
-    8: { hp: 1.55, multi: 2, legg: 2, dadi: 0.7, ca: -1, atk: -1 }
+    8: { hp: 1.45, multi: 2, legg: 2, dadi: 0.62, ca: -1, atk: -1 }
   };
   // Nyarlathotep colpisce la mente da lontano e nessuna armatura aiuta: con la scala comune in 2 o 3 si perdeva metà dei tentativi,
   // Così circa uno su quattro in gruppo (40 partite simulate per numero di giocatori).
@@ -185,9 +185,9 @@
     3: { hp: 1.1, atk: -1, dadi: 0.6 },
     4: { hp: 1.2, atk: -1, dadi: 0.6 },
     5: { hp: 1.4, atk: -1, dadi: 0.65 },
-    6: { hp: 1.6, atk: -1, dadi: 0.65 },
-    7: { hp: 1.25, atk: -1, dadi: 0.5 },
-    8: { hp: 1.65, atk: -1, dadi: 0.53 }
+    6: { hp: 1.5, atk: -1, dadi: 0.6 },
+    7: { hp: 1.15, atk: -1, dadi: 0.47 },
+    8: { hp: 1.5, atk: -1, dadi: 0.48 }
   } };
   function perGiocatori(sch, n) {
     if (!sch || sch.ruolo !== 'boss') return sch;

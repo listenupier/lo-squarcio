@@ -12,23 +12,48 @@
   const e = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icona = (k) => (ICONE[k] ? `<img class="sv4-ico" src="${ICO}${ICONE[k]}.svg" alt="" width="24" height="24">` : '<i class="sv4-ico"></i>');
 
-  /* ordine di turno da qui in avanti, al massimo 7 nomi */
+  const eroe = (c) => c && c.lato === 'pg' && !c.alleato;
+  /* ordine di turno da qui in avanti, al massimo 7 posti. Gli eroi che agiscono insieme stanno in un posto solo: «Borin + Lyra» */
   function ordine(sc) {
     if (!sc || !Array.isArray(sc.ordine)) return [];
-    const vivi = sc.ordine.map((id) => sc.creature[id]).filter((c) => c && c.stato !== 'morto' && (c.lato === 'pg' || c.stato === 'attivo'));
-    const i = Math.max(0, vivi.findIndex((c) => c.id === sc.ordine[sc.idx]));
-    return vivi.slice(i).concat(vivi.slice(0, i)).slice(0, 7).map((c) => c.nome);
+    const vivo = (c) => c && c.stato !== 'morto' && (c.lato === 'pg' || c.stato === 'attivo');
+    const n = sc.ordine.length, posti = [];
+    let prima = -1;
+    for (let k = 0; k < n; k++) {
+      const i = (sc.idx + k) % n, c = sc.creature[sc.ordine[i]];
+      if (!vivo(c)) continue;
+      const u = posti[posti.length - 1];
+      if (sc.insieme && u && u.eroi && eroe(c) && i > prima) u.nomi.push(c.nome);
+      else posti.push({ eroi: eroe(c), nomi: [c.nome] });
+      prima = i;
+    }
+    return posti.slice(0, 7).map((p) => p.nomi.join(' + '));
   }
 
-  /* l'eroe che agirà per primo dopo il turno in corso: chi aspetta sa di dover preparare la mossa */
-  function prossimoEroe(sc) {
-    if (!sc || sc.finito || !Array.isArray(sc.ordine)) return null;
-    const n = sc.ordine.length, ora = sc.ordine[sc.idx];
-    for (let k = 1; k < n; k++) {
-      const c = sc.creature[sc.ordine[(sc.idx + k) % n]];
-      if (c && c.id !== ora && c.lato === 'pg' && !c.alleato && c.stato === 'attivo') return c.id;
+  /* gli eroi che agiranno per primi dopo il turno in corso: chi aspetta sa di dover preparare la mossa */
+  function prossimiEroi(sc) {
+    if (!sc || sc.finito || !Array.isArray(sc.ordine)) return [];
+    const n = sc.ordine.length, cr = (k) => sc.creature[sc.ordine[(sc.idx + k) % n]];
+    let k = 1;
+    if (sc.insieme && eroe(cr(0))) while (sc.idx + k < n && eroe(cr(k))) k++;
+    const out = [];
+    for (; k < n; k++) {
+      const c = cr(k);
+      if (eroe(c) && c.stato === 'attivo') {
+        out.push(c.id);
+        if (!sc.insieme) break;
+      } else if (out.length && !eroe(c)) break;
+      if (out.length && (sc.idx + k + 1) % n === 0) break;
     }
-    return null;
+    return out;
+  }
+
+  /* «Tocca a Borin, con Lyra e Pip» quando più eroi giocano insieme */
+  function titolo(v) {
+    const altri = (v.insieme || []).filter((x) => x !== v.turnoDi);
+    const elenco = altri.length > 2 ? `altri ${altri.length}` : altri.join(' e ');
+    if (v.tuoTurno) return `Tocca a ${v.turnoDi}${altri.length ? `, con ${elenco}` : ''}`;
+    return `Attendi: ${v.turnoDi}${altri.length ? `${altri.length === 1 ? ' e ' : altri.length === 2 ? ', ' : ' e '}${elenco}` : ''}`;
   }
 
   /* il nemico da mostrare: quello scelto, poi quello a portata, poi il più ferito */
@@ -176,7 +201,7 @@ ${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan ==
 </div>`;
   }
 
-  const SQ_SCONTRO_V4 = { vista, ordine, prossimoEroe, nemicoInVista, ultimoTiro, cheFa, iconaPotere, ICONE, SPIEGA };
+  const SQ_SCONTRO_V4 = { vista, ordine, prossimiEroi, titolo, nemicoInVista, ultimoTiro, cheFa, iconaPotere, ICONE, SPIEGA };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_SCONTRO_V4;
   else root.SQ_SCONTRO_V4 = SQ_SCONTRO_V4;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

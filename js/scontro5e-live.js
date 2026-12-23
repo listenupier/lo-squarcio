@@ -17,6 +17,9 @@
   const TEMPO_TURNO = 90000;
   // in tanti si aspetta meno chi è distratto: dopo questo tempo il personaggio si difende e passa
   const tempoTurno = (n) => (n >= 5 ? 60000 : TEMPO_TURNO);
+  // eroi che giocano insieme: si pensa nello stesso momento, quindi bastano 20 secondi in più a testa
+  const PER_COMPAGNO = 20000;
+  const INSIEME_DA = 5;
   // in tanti la stanza si allarga (di lato: il telefono sta in orizzontale)
   const misuraMappa = (n, cols, rows) => (n >= 5 ? { cols: cols + 2, rows: rows < 8 ? rows + 1 : rows } : { cols, rows });
   const MAX_LOG = 40;
@@ -129,6 +132,7 @@
     }
     st.xp5e = Math.round(totaleXp / Math.max(1, attivi.length));
     st.scontro = CB().creaScontro({ mappa, creature, rng });
+    st.scontro.insieme = attivi.length >= INSIEME_DA;
     if (va && va.tipo === 'resisti') st.scontro.obiettivo = { tipo: 'resisti', giri: va.giri || 3 };
     st.log.push("Lo scontro comincia. Tira l'iniziativa.");
     if (va && va.testo) st.log.push(va.testo);
@@ -138,8 +142,7 @@
     const demo = demoDi(st, null);
     D.aggiungiLog(demo, SA().controlla(st.scontro, { rng }));
     D.giocaMostri(demo, rng);
-    st.turnoK = chiaveTurno(st);
-    st.turnoT = Date.now();
+    segnaTurno(st, Date.now());
     return st;
   }
 
@@ -194,7 +197,13 @@
 
   function chiaveTurno(st) {
     const s = st.scontro;
-    return `${s.round}:${s.idx}`;
+    // nel turno condiviso la chiave resta la stessa finché non ha finito tutto il gruppo
+    return s.insieme && CB().blocco(s).length ? `${s.round}:g${s.ordine[CB().fineBlocco(s) + 1] || 'fine'}` : `${s.round}:${s.idx}`;
+  }
+  function segnaTurno(st, ora) {
+    st.turnoK = chiaveTurno(st);
+    st.turnoT = ora;
+    st.turnoN = CB().blocco(st.scontro).length;
   }
 
   // Un involucro con la forma della demo: selezione e modo sono per giocatore
@@ -224,6 +233,11 @@
 
   const finito = (S) => !!(S.combat5e && S.combat5e.scontro && S.combat5e.scontro.finito);
 
+  // l'eroe di questo telefono che può agire adesso: prima quello attivo, poi gli altri del gruppo che gioca insieme
+  function chiAgisce(S, s, dev) {
+    return CB().blocco(s).find((id) => S.pgs[id] && S.pgs[id].owner === dev) || null;
+  }
+
   // a = {k:'tocca', x, y} | {k:'bottone', tipo}. Ritorna una stringa d'errore, come SQ.applica.
   function applica(S, a, ctx = {}) {
     const st = pronto(S);
@@ -231,12 +245,13 @@
     const s = st.scontro;
     if (s.finito) return 'Lo scontro è finito';
     const att = CB().attivo(s);
-    const pg = att && att.lato === 'pg' ? S.pgs[att.id] : null;
-    if (!pg) return 'Tocca ai mostri';
+    if (!(att && att.lato === 'pg' && S.pgs[att.id])) return 'Tocca ai mostri';
     const dev = ctx.dev || '';
-    if (!(pg.owner === dev || ctx.master)) return 'Non è il tuo turno';
+    const chi = chiAgisce(S, s, dev) || (ctx.master ? att.id : null);
+    if (!chi) return 'Non è il tuo turno';
     const rng = rngDi(st);
     const demo = demoDi(st, dev);
+    if (chi !== att.id) DEMO().aggiungiLog(demo, CB().passaA(s, chi, { rng }).eventi);
     if (a.k === 'tocca') {
       if (!Number.isFinite(a.x) || !Number.isFinite(a.y)) return 'Casella non valida';
       DEMO().tocca(demo, { x: a.x | 0, y: a.y | 0 }, { rng });
@@ -248,8 +263,7 @@
     // dopo una mossa che passa il turno, gli altri giocatori vedono ripartire l'orologio
     const k = chiaveTurno(st);
     if (k !== st.turnoK) {
-      st.turnoK = k;
-      st.turnoT = Date.now();
+      segnaTurno(st, Date.now());
       st.sel = {};
       st.modo = {};
       st.msg = {};
@@ -265,21 +279,23 @@
     if (!st || st.scontro.finito) return 'nulla';
     const k = chiaveTurno(st);
     if (st.turnoK !== k) {
-      st.turnoK = k;
-      st.turnoT = ora;
+      segnaTurno(st, ora);
       return null;
     }
     // salvataggio ripreso dopo una lunga pausa: l'orologio riparte, nessuno perde il turno
     if (ora - st.turnoT > TEMPO_TURNO * 20) { st.turnoT = ora; return null; }
     const att = CB().attivo(st.scontro);
     if (!att || att.lato !== 'pg') return 'nulla';
-    if (ora - st.turnoT <= tempoTurno(Object.values(st.scontro.creature).filter((c) => c.lato === 'pg' && !c.alleato).length)) return 'nulla';
+    const eroi = Object.values(st.scontro.creature).filter((c) => c.lato === 'pg' && !c.alleato).length;
+    if (ora - st.turnoT <= tempoTurno(eroi) + PER_COMPAGNO * (Math.max(1, st.turnoN || 1) - 1)) return 'nulla';
     const rng = rngDi(st);
     const demo = demoDi(st, null);
-    CB().azione(st.scontro, { tipo: 'schivata' }, { rng });
-    DEMO().bottone(demo, 'fine', { rng });
-    st.turnoK = chiaveTurno(st);
-    st.turnoT = ora;
+    // chi del gruppo non ha ancora finito si difende e passa
+    for (let i = 0; i < eroi && !st.scontro.finito && chiaveTurno(st) === k; i++) {
+      CB().azione(st.scontro, { tipo: 'schivata' }, { rng });
+      DEMO().bottone(demo, 'fine', { rng });
+    }
+    segnaTurno(st, ora);
     st.sel = {};
     st.modo = {};
     st.msg = {};
@@ -336,10 +352,15 @@
     if (!st) return null;
     const demo = demoDi(st, dev);
     demo.messaggio = (dev && st.msg[dev]) || '';
+    const s = st.scontro;
+    const chi = chiAgisce(S, s, dev);
+    if (chi) demo.scontro = CB().conAttivo(s, chi);
     const v = DEMO().vista(demo);
-    const att = CB().attivo(st.scontro);
+    const att = CB().attivo(s);
     const pg = att && att.lato === 'pg' ? S.pgs[att.id] : null;
-    const mio = !!(pg && pg.owner === dev && !st.scontro.finito);
+    const mio = !!chi;
+    // chi sta agendo nello stesso momento (vuoto se si gioca uno alla volta)
+    v.insieme = s.insieme ? CB().blocco(s).map((id) => s.creature[id].nome) : [];
     v.tuoTurno = mio;
     v.turnoDiMio = mio;
     v.turnoDiPg = !!pg && !st.scontro.finito;

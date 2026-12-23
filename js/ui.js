@@ -281,7 +281,7 @@ function vScontro5e(){
  const r=v.risorse||{};
  const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni||[]):{prioritarie:v.azioni||[],manovre:[]};
  const pan=APP.s5ePannello||null;
- const statoTit=v.esito&&live5()?'Ultimo colpo':v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Attendi: '+esc(v.turnoDi):'Turno dei mostri';
+ const statoTit=v.esito&&live5()?'Ultimo colpo':v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno||v.turnoDiPg?esc(window.SQ_SCONTRO_V4?.titolo?SQ_SCONTRO_V4.titolo(v):(v.tuoTurno?'Tocca a ':'Attendi: ')+v.turnoDi):'Turno dei mostri';
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
  const lez=APP.lezione&&!live5()?lezione5e(v):null;
  const nuoveDa=righeNuove5e(v.log);
@@ -758,7 +758,7 @@ function vSchedaV4(p,s,al,citta,lista){
  return SQ_SCHEDA_V4.vista({...datiSchedaV4(p),scelte:scelteLivello(p,s,al),sotto});
 }
 /* scontro v4: zaino del proprio personaggio e scheda di chi è di turno */
-function zainoScontroV4(sc,v){const id=v?.tuoTurno?sc?.ordine?.[sc.idx]:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],sotto:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
+function zainoScontroV4(sc,v){const id=v?.tuoTurno?v.turnoId:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],sotto:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
 function alleatoScontroV4(sc){const id=sc?.ordine?.[sc.idx],c=id&&sc.creature?.[id];if(!c||c.lato!=='pg'||id===mio()?.id||!window.SQ_SCHEDA_V4)return '';const p=schedaPg5e(id);if(!p||!is5e(p))return '';try{return SQ_SCHEDA_V4.compatta({...datiSchedaV4(p),hp:c.hp??p.hp})}catch(e){console.error('alleato v4',e);return ''}}
 function vScheda(){
  if(document.documentElement.dataset.ui==='aaa'&&D5&&R5){const n=Object.keys(APP.miei).length;if(!n||APP.creaNuovo){try{return vCreaV4(n)}catch(e){console.error('crea v4',e)}}}
@@ -1108,7 +1108,7 @@ let avvisato='';
 /* da tre eroi in su: chi viene dopo lo sa prima, così pensa la mossa mentre gli altri giocano */
 let quasiVisto='';
 function quasiTuo(){const st=S()?.combat5e,sc=st?.scontro,m=mio();if(!m||!sc||!L5)return;const vivi=Object.values(sc.creature).filter(c=>c.lato==='pg'&&!c.alleato&&c.stato==='attivo');if(vivi.length<3)return;
- if(quasiVisto===st.turnoK||sc.ordine[sc.idx]===m.id||window.SQ_SCONTRO_V4?.prossimoEroe(sc)!==m.id)return;quasiVisto=st.turnoK;toast('Sei il prossimo: prepara la mossa');try{navigator.vibrate?.(40)}catch(e){}}
+ if(quasiVisto===st.turnoK||L5.vista(S(),DEV)?.tuoTurno||!window.SQ_SCONTRO_V4?.prossimiEroi(sc).includes(m.id))return;quasiVisto=st.turnoK;toast('Sei il prossimo: prepara la mossa');try{navigator.vibrate?.(40)}catch(e){}}
 function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s.combat5e&&L5?'5e'+s.combat5e.turnoK:s.combat?SQ.diTurno(s)+s.combat.round+':'+s.combat.idx:'v'+(s.c.scena||s.mappa?.pos);if(avvisato===k)return;avvisato=k;SFX.play('pronto',.7);try{navigator.vibrate?.([80,60,80])}catch(e){}}
 
 /* ---------- carte trascinabili ---------- */

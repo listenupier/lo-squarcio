@@ -313,3 +313,8 @@
  :root[data-ui=aaa] .sv4 .sv4-princ small{display:none}
  :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:36px}
 }
+/* telefoni stretti in orizzontale: i nomi lunghi («Dardo Incantato», «Scheda di Borin») vanno a capo invece di finire tagliati */
+@media (max-width:780px) and (orientation:landscape){
+ :root[data-ui=aaa] .sv4 .sv4-azioni .sv4-voce{width:100%;max-width:100%;box-sizing:border-box;white-space:normal}
+ :root[data-ui=aaa] .sv4 .sv4-pot .sv4-et,:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{font-size:13.5px!important;white-space:normal;overflow-wrap:break-word}
+}

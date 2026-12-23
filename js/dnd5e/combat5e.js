@@ -26,6 +26,8 @@
 
 
 
+  const perIniziativa = (a, b) => (b.iniziativa - a.iniziativa) || (b.modDes - a.modDes) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
   function creaScontro({ mappa, creature, rng = Math.random }) {
     const s = {
       mappa,
@@ -45,10 +47,7 @@
       c.modDes = des;
       s.creature[c.id] = c;
     }
-    s.ordine = creature
-      .slice()
-      .sort((a, b) => (b.iniziativa - a.iniziativa) || (b.modDes - a.modDes) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-      .map((c) => c.id);
+    s.ordine = creature.slice().sort(perIniziativa).map((c) => c.id);
     const primo = s.creature[s.ordine[0]];
     primo.reazione = true;
     primo.schivata = false;
@@ -58,6 +57,57 @@
 
   function attivo(s) {
     return s.creature[s.ordine[s.idx]];
+  }
+
+  /* ---- Eroi vicini giocano insieme (s.insieme, tavoli da cinque in su) ----
+     Gli eroi di fila nell'ordine agiscono nello stesso momento. Il motore ne muove sempre uno alla volta:
+     quando un altro eroe del gruppo fa una mossa passa lui davanti, e il turno a metà di chi c'era resta in s.sospesi. */
+  const eroe = (c) => c && c.lato === 'pg' && !c.alleato;
+  function fineBlocco(s) {
+    let j = s.idx;
+    while (j + 1 < s.ordine.length && eroe(s.creature[s.ordine[j + 1]])) j += 1;
+    return j;
+  }
+  // chi può agire adesso, il primo è l'attivo
+  function blocco(s) {
+    const c = attivo(s);
+    if (s.finito || !eroe(c)) return [];
+    if (!s.insieme) return [c.id];
+    return s.ordine.slice(s.idx, fineBlocco(s) + 1)
+      .filter((id) => id === c.id || (s.creature[id].stato === 'attivo' && !CO.incapacitato(s.creature[id])));
+  }
+  function ordineCon(s, id) {
+    const o = s.ordine.filter((x) => x !== id);
+    o.splice(s.idx, 0, id);
+    return o;
+  }
+  // il turno appena cominciato di una creatura. Velocità: movimento doppio e un attacco in più con l'azione
+  function turnoDi(c) {
+    const t = nuovoTurno(c);
+    return CO.ha(c, 'velocizzato') ? { ...t, movimento: t.movimento * 2, attaccoVeloce: true } : t;
+  }
+  // lo scontro come lo vede un eroe del gruppo prima della sua prima mossa: solo da guardare, non cambia niente
+  function conAttivo(s, id) {
+    if (attivo(s).id === id || !blocco(s).includes(id)) return s;
+    return { ...s, ordine: ordineCon(s, id), turno: (s.sospesi && s.sospesi[id]) || turnoDi(s.creature[id]) };
+  }
+  function passaA(s, id, opts = {}) {
+    if (attivo(s).id === id) return ok();
+    if (!blocco(s).includes(id)) return ko('non_tocca_a_te');
+    const eventi = [];
+    if (!s.sospesi) s.sospesi = {};
+    s.sospesi[attivo(s).id] = s.turno;
+    s.ordine = ordineCon(s, id);
+    entraInTurno(s, eventi, opts.rng || Math.random);
+    return ok(eventi);
+  }
+  // riprende il turno lasciato a metà, oppure ne comincia uno nuovo
+  function entraInTurno(s, eventi, rng) {
+    const id = attivo(s).id;
+    const t = s.sospesi && s.sospesi[id];
+    if (!t) return avviaTurno(s, eventi, rng);
+    delete s.sospesi[id];
+    s.turno = t;
   }
 
   function emetti(s, eventi, ev) {
@@ -521,10 +571,8 @@
     c.schivata = false;
     c.preparato = null;
     CO.scadenze(lista(s), 'inizio', c.id);
-    PV.nuovoTurno(lista(s));
-    s.turno = nuovoTurno(c);
-    // Velocità: movimento doppio e un attacco in più con l'azione
-    if (CO.ha(c, 'velocizzato')) s.turno = { ...s.turno, movimento: s.turno.movimento * 2, attaccoVeloce: true };
+    PV.nuovoTurno(lista(s).filter((x) => !(s.sospesi && s.sospesi[x.id]))); // chi ha il turno a metà non ricomincia
+    s.turno = turnoDi(c);
     emetti(s, eventi, { tipo: 'turno', id: c.id, round: s.round });
     RP.inizioTurno(s, c, eventi, { emetti });
     SP.inizioTurno(s, c, eventi, { emetti });
@@ -640,6 +688,8 @@
       if (s.idx >= s.ordine.length) {
         s.idx = 0;
         s.round += 1;
+        s.sospesi = null;
+        if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
         // obiettivo «resisti»: finito l'ultimo giro richiesto, i nemici si ritirano
         if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && assaltoRespinto(s) && lista(s).some((x) => x.lato === 'pg' && !x.alleato && x.stato === 'attivo')) {
           s.finito = true;
@@ -670,13 +720,13 @@
         if (c.stato === 'stabilizzato') emetti(s, eventi, { tipo: 'stabile', id: c.id, testo: `${c.nome} è stabile, ma resta a terra.` });
         if (c.stato === 'attivo') {
           CO.aggiungi(c, 'prono');
-          avviaTurno(s, eventi, rng);
+          entraInTurno(s, eventi, rng);
           return;
         }
         continue;
       }
       if (c.stato !== 'attivo') continue;
-      avviaTurno(s, eventi, rng);
+      entraInTurno(s, eventi, rng);
       return;
     }
     controllaFine(s, eventi);
@@ -808,7 +858,7 @@
     return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
   }
 
-  const SQ_COMBAT5E = { infliggi, creaScontro, attivo, azione, chiudi, vistoDa, cdManovra, passiDisponibili, controllaFine };
+  const SQ_COMBAT5E = { infliggi, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, controllaFine };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;

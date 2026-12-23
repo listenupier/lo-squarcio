@@ -64,11 +64,20 @@ test('scontro v4: icona di potere sconosciuto ripiega su quella generica', () =>
   assert.match(SV.iconaPotere('pot:ira'), /art\/icone\/poteri\/ira\.svg/);
 });
 
-test('prossimo eroe: salta nemici, caduti e alleati mossi dal gioco', () => {
-  const c = (id, lato, stato = 'attivo', alleato = false) => ({ id, nome: id, lato, stato, alleato });
-  const sc = { idx: 0, ordine: ['a', 'm', 'k', 'g', 'b'], creature: { a: c('a', 'pg'), m: c('m', 'mostri'), k: c('k', 'pg', 'a_terra'), g: c('g', 'pg', 'attivo', true), b: c('b', 'pg') } };
-  assert.equal(V4.prossimoEroe(sc), 'b');
-  assert.equal(V4.prossimoEroe({ ...sc, idx: 4 }), 'a');
-  assert.equal(V4.prossimoEroe({ ...sc, finito: true }), null);
-  assert.equal(V4.prossimoEroe({ idx: 0, ordine: ['a'], creature: { a: c('a', 'pg') } }), null);
+const cr = (id, lato, stato = 'attivo', alleato = false) => ({ id, nome: id, lato, stato, alleato });
+const scena = (idx, insieme) => ({ idx, insieme, ordine: ['a', 'm', 'k', 'g', 'b', 'd'], creature: { a: cr('a', 'pg'), m: cr('m', 'mostri'), k: cr('k', 'pg', 'privo_di_sensi'), g: cr('g', 'pg', 'attivo', true), b: cr('b', 'pg'), d: cr('d', 'pg') } });
+
+test('prossimi eroi: salta nemici, caduti e alleati mossi dal gioco', () => {
+  assert.deepEqual(V4.prossimiEroi(scena(0)), ['b']);
+  assert.deepEqual(V4.prossimiEroi(scena(5)), ['a']);
+  assert.deepEqual(V4.prossimiEroi({ ...scena(0), finito: true }), []);
+});
+
+test('eroi insieme: il prossimo turno è di tutto il gruppo, e nell\'ordine occupano un posto solo', () => {
+  assert.deepEqual(V4.prossimiEroi(scena(0, true)), ['b', 'd']);
+  assert.deepEqual(V4.prossimiEroi(scena(4, true)), ['a'], 'chi agisce già ora non è «il prossimo»');
+  assert.deepEqual(V4.ordine(scena(4, true)), ['b + d', 'a', 'm', 'k', 'g']);
+  assert.equal(V4.titolo({ tuoTurno: true, turnoDi: 'b', insieme: ['b', 'd'] }), 'Tocca a b, con d');
+  assert.equal(V4.titolo({ tuoTurno: false, turnoDi: 'b', insieme: ['b', 'd', 'a'] }), 'Attendi: b, d e a');
+  assert.equal(V4.titolo({ tuoTurno: true, turnoDi: 'b', insieme: [] }), 'Tocca a b');
 });
