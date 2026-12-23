@@ -40,4 +40,5 @@ Il contorno degli arredi costa circa un 15-30% di disegno in più (misura con sc
 I due disegni (fronte e retro) valgono come due fotografie da telecamere note: danno la sagoma alla veste e la pelle a tutto il corpo.
 - Costruire: `python scripts/eroi3d/maren.py <cartella dei disegni>` scrive `art/scontro/maren3d.js`. Con `--prova <cartella>` salva modello sovrapposto e atlante.
 - Personaggio nuovo: file nuovo, nome in `CHI` di `js/eroe3d.js`, riga in `DIPINTE` di `js/scena4.js`. Dopo ogni modifica alzare `VERSIONE` in `js/eroe3d.js`.
-- Nel gioco sono predefiniti; `?eroe=2d` rimette le figure dipinte. Chi non ha il modello, o non lo carica, resta dipinto.
+- Bocciati da Pietro il 23 dic (volti schiacciati): di norma si vedono le figure dipinte, `?eroe=3d` mostra ancora i modelli. Non modellarne altri con questo metodo.
+- Eroi generici dipinti (54, pacchetto P1): `python3 scripts/scena4/prepara.py <pacchetto> 0 art/scontro/generici`, misure in `GENERICI` di `js/scena4.js`.

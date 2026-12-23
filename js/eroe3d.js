@@ -1,4 +1,4 @@
-/* Il Baratro — personaggi in 3D per lo scontro v4 (?eroe=2d per le figure dipinte). I modelli, gli scheletri e i movimenti
+/* Il Baratro — personaggi in 3D per lo scontro v4 (solo con ?eroe=3d: di norma si vedono le figure dipinte). I modelli, gli scheletri e i movimenti
    escono da Blender con scripts/eroi3d e scripts/borin3d/fai_borin.py; qui si leggono, si mescolano e si piegano i vertici.
    Le ossa si calcolano sul processore: sono duemila punti, e così sagoma, ombra e trasparenza usano la stessa forma. */
 (function (root) {
