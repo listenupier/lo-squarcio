@@ -29,7 +29,8 @@ test('curva regolare: il capo ha sempre più vita dei comuni e cresce con lo str
   for (let s = 0; s < 12; s++) {
     const m = Math.max(...NV.comuni(s).map((n) => n.hp));
     assert.ok(NV.capo(s).hp > m, `capo strato ${s}`);
-    assert.ok(NV.capo(s).hp > prev, `strato ${s}`);
+    // Yhuun è il primo di due capi nello stesso capitolo: dura meno di Vhaalor apposta
+    if (NV.capo(s).id !== 'yhuun') assert.ok(NV.capo(s).hp > prev, `strato ${s}`);
     prev = NV.capo(s).hp;
   }
 });

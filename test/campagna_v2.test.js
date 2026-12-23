@@ -48,7 +48,8 @@ test('campagne simulate v2: atto I senza blocchi',()=>{
 
 test('v2: uno scontro per capitolo sulla scena CHIAVE 2 (comune, poi capo; C23-C24 boss finali)',()=>{
  const con=A.scene.filter(s=>!s.missione&&!s.bivio&&(s.scelte||[]).some(o=>o.ok&&o.ok.scontro&&!o.ok.variante?.tipo));
- assert.equal(con.length,24);
+ /* C23 ne ha due: Yhuun davanti al dio-rospo, solo per chi va con le armi (js/content/capi_v2.js) */
+ assert.equal(con.length,25);assert.deepEqual(con.filter(s=>s.cap==='c23').map(s=>s.id).sort(),['c23_fase_nomi','c23_trono']);
  const di=id=>A.scene.find(s=>s.id===id).scelte[0].ok.scontro[0];
  assert.equal(NV.scheda(di('c01_cassa')).ruolo!=='capo',true);
  assert.equal(di('c02_diario'),NV.capo(0).id);
