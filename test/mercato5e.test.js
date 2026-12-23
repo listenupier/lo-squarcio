@@ -56,3 +56,14 @@ test('in città il PG 5e compra dal mercato con l\'azione compra5e; in scena no'
   C.applica(S, { type: 'pronto', pid: 'p0' }, { dev: 'd0' });
   assert.match(C.applica(S, { type: 'compra5e', pid: 'p0', k: 'arma:spadone' }, { dev: 'd0' }), /città/);
 });
+
+test('consiglio: la difesa migliore tra quelle che si possono pagare, niente se non serve', () => {
+  const R = require('../js/dnd5e/rules5e.js'), Mc = require('../js/dnd5e/mercato5e.js');
+  const p = R.creaDaArchetipo('corda', { id: 'a', owner: 'd', nome: 'Maren' });
+  p.lumite = 0; assert.equal(Mc.consiglio(p), null);
+  p.lumite = 5000; const c = Mc.consiglio(p), prima = R.calcolaCA(p), lum = p.lumite;
+  assert.ok(c && c.piu > 0 && c.prezzo > 0); assert.equal(p.lumite, lum);
+  assert.equal(Mc.compra(p, c.k), null); assert.equal(R.calcolaCA(p), prima + c.piu);
+  for (let i = 0, x; i < 5 && (x = Mc.consiglio(p)); i++) Mc.compra(p, x.k);
+  assert.equal(Mc.consiglio(p), null);
+});

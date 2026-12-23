@@ -410,6 +410,9 @@ function vCitta(){
  h+=entraBox();
  h+=cresciBox(s,p);
  if(p){const np=m.filter(x=>c.pronti[x.id]).length,pronto=!!c.pronti[p.id];
+  /* il banco sta sotto il gettone e quasi nessuno ci arriva: senza armature nuove si perde quasi il doppio degli scontri */
+  const cons=is5e(p)&&!pronto?window.SQ_MERCATO5E?.consiglio?.(p,{campo:!!campo}):null;
+  if(cons)h+=`<div class="carta consiglio"><div class="row sp"><span><b>${esc(p.nome)} può difendersi meglio.</b> ${esc(cons.nome)}: +${cons.piu} all'armatura.</span>${bt({type:'compra5e',pid:p.id,k:cons.k},`Compra, ${cons.prezzo} lumite`,'leg')}</div></div>`;
   h+=`<div class="mat"><div class="tit">${rit?'Si ritenta':campo?'Si riparte':'Si scende'} quando tutti hanno posato il gettone</div><div class="carta" style="text-align:center"><div class="nm">${rit?'Tornate a finire lo scontro':campo?'Riprendete la discesa':'Scendete nel Baratro'}</div><div class="gettoni" style="justify-content:center;min-height:30px">${m.filter(x=>c.pronti[x.id]).map(get).join('')}</div><p class="xs" style="color:var(--mut)">${np} di ${m.length} pronti</p>${bt({type:'pronto',pid:p.id},pronto?'Riprendi il gettone':`${ico('u_pronto','')}Posa il gettone`,pronto?'leg full':'sang full')}</div></div>`;
   const sede=s.sede||{},cassa=s.cassa||0;
   if(s.c&&!s.c.cap)h+=`<div class="carta"><div class="row sp"><b>Modalità Onore: ${s.onore?'attiva':'spenta'}</b>${bt({type:'onore',pid:p.id},s.onore?'Spegni':'Attiva','leg')}</div><p class="xs" style="margin:4px 0 0;color:var(--mut)">Con l'Onore, se cade tutta la compagnia la campagna finisce. Si sceglie solo prima del primo capitolo.</p></div>`;
@@ -434,7 +437,7 @@ function vEpilogo(){
  const tit=s.c&&s.c.onoreCaduta?'Caduti con l\'Onore':(fin?fin.titolo:'Fine');
  const sub=fin?`Finale ${fin.n} di 31${fin.nascosto?' · Nascosto':fin.gruppo==='cosmico'?' · Cosmico':''} · ${s.nome}`:s.nome;
  const corpo=s.c&&s.c.onoreCaduta?"Nessuna corda scende a prendervi. Il Registro di Aldrenn segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":(fin?fin.testo:"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite.");
- return `<div class="hero">${vignetta('coro',5)}<div class="tx"><p>${esc(sub)}</p><h1>${esc(tit)}</h1></div></div><div class="carta storia"><div class="tx">${esc(corpo)}</div>${fin&&fin.perdita&&!(s.c&&s.c.onoreCaduta)?`<p class="sm mut" style="margin:10px 0 0"><b>Perdita chiave:</b> ${esc(fin.perdita)}</p>`:''}</div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`;
+ return st4('epilogo',`<div class="hero">${vignetta('coro',5)}<div class="tx"><p>${esc(sub)}</p><h1>${esc(tit)}</h1></div></div><div class="carta storia"><div class="tx">${esc(corpo)}</div>${fin&&fin.perdita&&!(s.c&&s.c.onoreCaduta)?`<p class="sm mut" style="margin:10px 0 0"><b>Perdita chiave:</b> ${esc(fin.perdita)}</p>`:''}</div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`);
 }
 
 /* ---------- scena: carta della storia + mano di scelte ---------- */
