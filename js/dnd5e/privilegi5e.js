@@ -9,6 +9,8 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+
   const FISICI = ['contundente', 'perforante', 'tagliente'];
   const GITTATA_GRIDO = 12;
   const m = (c, k) => R5.mod((c.stats && c.stats[k]) || 10);
@@ -86,18 +88,19 @@
   };
   const passivi = (classe, livello) => (PASSIVI[classe] || []).filter((p) => (livello || 1) >= p.lv);
 
-  const di = (classe, livello) => (POTERI[classe] || []).filter((p) => (livello || 1) >= p.lv);
-  const trovaP = (c, id) => di(c.classe, c.livello).find((p) => p.id === id);
+  // poteri della classe, poi quello della razza (razze5e.js)
+  const di = (classe, livello, razza) => (POTERI[classe] || []).concat(RZ.poteri(razza)).filter((p) => (livello || 1) >= p.lv);
+  const trovaP = (c, id) => di(c.classe, c.livello, c.razza).find((p) => p.id === id);
 
-  function usiIniziali(classe, livello) {
+  function usiIniziali(classe, livello, razza) {
     const o = {};
-    for (const p of di(classe, livello)) if (p.usi) o[p.id] = p.usi(livello || 1);
+    for (const p of di(classe, livello, razza)) if (p.usi) o[p.id] = p.usi(livello || 1);
     return o;
   }
   // salvataggi aperti a metà scontro prima dei poteri: si danno le cariche piene
   function rimasti(c, p) {
     if (!p.usi) return null;
-    if (!c.poteri) c.poteri = usiIniziali(c.classe, c.livello);
+    if (!c.poteri) c.poteri = usiIniziali(c.classe, c.livello, c.razza);
     return c.poteri[p.id] == null ? p.usi(c.livello || 1) : c.poteri[p.id];
   }
 
@@ -105,6 +108,7 @@
     if (p.usi && rimasti(c, p) <= 0) return 'potere_finito';
     if (p.costo === 'bonus' && !s.turno.bonus) return 'nessuna_azione_bonus';
     if (p.costo === 'azione' && !s.turno.azione) return 'nessuna_azione';
+    if (p.costo === 'attacco' && !s.turno.azione && s.turno.attacchiRimasti <= 0) return 'nessuna_azione';
     if (p.id === 'impeto' && s.turno.azione) return 'hai_ancora_azione';
     if (p.id === 'recupera_fiato' && c.hp >= c.hpMax) return 'sei_illeso';
     if (p.id === 'mira_ferma' && (s.turno.movimento < c.vel || CO.ha(c, 'mira'))) return 'ti_sei_mosso';
@@ -115,7 +119,7 @@
   }
 
   function elenco(s, c) {
-    return di(c.classe, c.livello).map((p) => {
+    return di(c.classe, c.livello, c.razza).map((p) => {
       const motivo = motivoNo(s, c, p);
       return { id: p.id, nome: p.nome, breve: p.breve, desc: p.desc, costo: p.costo, bersaglio: p.bersaglio || 'nessuno', rimasti: rimasti(c, p), ok: !motivo, motivo };
     });
@@ -133,7 +137,7 @@
     if (p.bersaglio === 'alleato') return t.lato === c.lato && G.distanza(c, t) <= (p.id === 'mani' ? 1 : GITTATA_GRIDO);
     if (t.lato === c.lato || t.stato !== 'attivo') return false;
     if (p.bersaglio === 'nemico') return G.distanza(c, t) <= 1;
-    return G.distanza(c, t) <= GITTATA_GRIDO && G.copertura(s.mappa, [], c, t).livello < 3;
+    return G.distanza(c, t) <= (p.raggio || GITTATA_GRIDO) && G.copertura(s.mappa, [], c, t).livello < 3;
   }
 
   function cura(s, t, q, eventi, H) {
@@ -154,6 +158,7 @@
     if (p.usi) { const r = rimasti(c, p); c.poteri[p.id] = r - 1; }
     if (p.costo === 'bonus') s.turno.bonus = false;
     if (p.costo === 'azione') { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
+    if (p.costo === 'attacco') H.consumaAttacco(s, c);
     const lv = c.livello || 1;
     const di1 = (testo, extra) => H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, testo, ...(extra || {}) });
     const segna = (chi, id, dati) => CO.aggiungi(chi, id, { fonte: c.id, dati: dati || {} });
@@ -184,7 +189,7 @@
       case 'innata': segna(c, 'innata'); di1(`La magia di ${c.nome} trabocca.`); break;
       case 'patto_oscuro': {
         const cd = 8 + R5.pb(lv) + m(c, 'CAR');
-        const r = CO.tiroSalvezza(t, 'SAG', cd, { rng });
+        const r = CO.tiroSalvezza(t, 'SAG', cd, { rng, contro: 'spaventato' });
         if (!r.ok) CO.aggiungi(t, 'spaventato', { fonte: c.id, dati: { turni: 2 } });
         di1(r.ok ? `${t.nome} sente la voce del patto e la ignora (${r.tot} contro ${cd}).` : `${t.nome} sente la voce del patto e trema (${r.tot} contro ${cd}).`, { su: t.id });
         break;
@@ -198,6 +203,21 @@
         di1(`${c.nome} cambia pelle: ${vita(c.hpTemp)} temporanea e artigli.`);
         break;
       }
+      case 'soffio': {
+        const cd = 8 + R5.pb(lv) + m(c, 'COS');
+        const presi = Object.values(s.creature).filter((o) => o.lato !== c.lato && o.stato === 'attivo' && G.inCono(c, t, o, p.raggio) && G.copertura(s.mappa, [], c, o).livello < 3);
+        di1(`${c.nome} spalanca le fauci e il gelo riempie l'aria.`, { su: t.id });
+        const danno = R5.tiraDadi([RZ.dadiSoffio(lv), 10, 0], { rng }).tot;
+        for (const o of presi) {
+          const ts = CO.tiroSalvezza(o, 'DES', cd, { rng });
+          const q = ts.ok ? Math.floor(danno / 2) : danno;
+          H.infliggi(s, c, o, q, 'freddo', eventi, rng, `${o.nome} ${ts.ok ? 'si ripara in parte' : 'gela'} (${ts.tot} contro ${cd}): ${q} danni`);
+          if (s.finito) break;
+        }
+        break;
+      }
+      case 'scatto_furioso': s.turno.movimento += CO.velocita(c); c.hpTemp = Math.max(c.hpTemp || 0, R5.pb(lv)); di1(`${c.nome} abbassa la testa e carica.`); break;
+      case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
       default: return H.ko('potere_sconosciuto');
     }
     H.controllaFine(s, eventi);

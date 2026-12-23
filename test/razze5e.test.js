@@ -1,0 +1,118 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const CB = require('../js/dnd5e/combat5e.js');
+const CR = require('../js/dnd5e/creatura5e.js');
+const CO = require('../js/dnd5e/condizioni5e.js');
+const DN = require('../js/dnd5e/danno5e.js');
+const D5 = require('../js/dnd5e/data5e.js');
+const R5 = require('../js/dnd5e/rules5e.js');
+const G = require('../js/dnd5e/griglia5e.js');
+const NV = require('../js/dnd5e/nemici-v2.js');
+const DEMO = require('../js/scontro5e-demo.js');
+const RZ = require('../js/dnd5e/razze5e.js');
+
+const mappa = (extra = {}) => ({ cols: 12, rows: 8, celle: Array.from({ length: 8 }, () => Array(12).fill(0)), ...extra });
+const STATS = { FOR: 10, DES: 10, COS: 10, INT: 10, SAG: 10, CAR: 10 };
+const scheda = (razza, extra = {}) => R5.creaPg({ id: 'a', nome: 'Ada', razza, classe: 'guerriero', livello: 1, stats: STATS, armi: ['spada_lunga'], ...extra });
+const eroe = (razza, x = 4, y = 4, extra = {}) => Object.assign(CR.daPg(scheda(razza), { x, y }), extra);
+const nemico = (x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(NV.scheda('sodd'), { x, y }, uid), { tratto: null, hp: 200, hpMax: 200 }, extra);
+const scontro = (creature, m = mappa()) => { let i = 0; return CB.creaScontro({ mappa: m, creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
+const sequenza = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
+
+test('resistenze: nano al veleno, tiefling al fuoco, dragonide al freddo, metà danni', () => {
+  for (const [r, t] of [['nano', 'veleno'], ['tiefling', 'fuoco'], ['dragonide', 'freddo']]) {
+    const c = eroe(r, 4, 4, { hp: 50, hpMax: 50 });
+    assert.equal(DN.applicaDanno(c, 10, t).inflitti, 5, r);
+    assert.equal(DN.applicaDanno(c, 10, 'tagliente').inflitti, 10);
+  }
+});
+
+test('due dadi per resistere: nano contro il veleno, halfling contro la paura, gnomo con la mente', () => {
+  const dadi = (r, stat, contro) => CO.tiroSalvezza(eroe(r), stat, 5, { rng: () => 0.6, contro }).dadi.length;
+  assert.equal(dadi('nano', 'COS', 'avvelenato'), 2);
+  assert.equal(dadi('nano', 'COS'), 1);
+  assert.equal(dadi('halfling', 'SAG', 'spaventato'), 2);
+  assert.equal(dadi('halfling', 'SAG'), 1);
+  for (const s of ['INT', 'SAG', 'CAR']) assert.equal(dadi('gnomo', s), 2);
+  assert.equal(dadi('gnomo', 'DES'), 1);
+});
+
+test('halfling: un 1 sul dado si ritira, nello scontro e nelle prove della storia; passa tra nemici più grandi', () => {
+  assert.equal(CO.tiroSalvezza(eroe('halfling'), 'COS', 5, { rng: sequenza(0, 0.7) }).tiro, 15);
+  assert.equal(CO.tiroSalvezza(eroe('nano'), 'COS', 5, { rng: sequenza(0, 0.7) }).tiro, 1);
+  assert.equal(R5.provaAbilita(scheda('halfling'), 'percezione', 10, { rng: sequenza(0, 0.7) }).tiro, 15);
+  // corridoio di una casella, un nemico medio in mezzo
+  const m = mappa(); m.celle = m.celle.map((r, y) => r.map(() => (y === 4 ? 0 : 1)));
+  const passa = (r) => G.raggiungibili(m, [eroe(r, 2, 4), nemico(4, 4)], eroe(r, 2, 4), 6).has('5,4');
+  assert.equal(passa('halfling'), true);
+  assert.equal(passa('umano'), false);
+});
+
+test('umano: il primo attacco mancato si ritira, una volta a scontro; il tiro di Sanità non la consuma', () => {
+  const c = eroe('umano', 4, 4), s = scontro([c, nemico(5, 4)]);
+  CO.tiroSalvezza(c, 'SAG', 30, { rng: () => 0.1, sanita: true });
+  assert.ok(!c.ispirazioneUsata);
+  const r = CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: sequenza(0.1, 0.95, 0.5) });
+  assert.ok(r.eventi.some((e) => e.parola === 'si ritira'));
+  assert.ok(r.eventi.find((e) => e.tipo === 'attacco').colpito);
+  s.turno.azione = true; s.turno.attacchiRimasti = 0;
+  assert.ok(!CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.1 }).eventi.some((e) => e.parola === 'si ritira'));
+});
+
+test('orco: non cade la prima volta, e il segno resta sulla scheda fino al riposo lungo', () => {
+  const colpo = { id: 'x', nome: 'x', tipo: 'mischia', bonus: 50, danno: [0, 1, 12], tipoDanno: 'tagliente', portata: 1, gittata: null };
+  const o = eroe('orco', 4, 4, { hp: 5, hpMax: 40 }), s = scontro([nemico(5, 4, 'm1', { attacchi: [colpo] }), o]);
+  CB.azione(s, { tipo: 'attacca', bersaglio: 'a' }, { rng: () => 0.5 });
+  assert.deepEqual([o.hp, o.stato, o.tenaciaUsata], [1, 'attivo', true]);
+  s.turno.azione = true;
+  CB.azione(s, { tipo: 'attacca', bersaglio: 'a' }, { rng: () => 0.5 });
+  assert.equal(o.stato, 'privo_di_sensi');
+  assert.equal(CR.daPg({ ...scheda('orco'), tenaciaUsata: true }, { x: 0, y: 0 }).tenaciaUsata, true);
+  globalThis.SQ_DATA = globalThis.SQ_DATA || require('../js/data.js');
+  const SQ = require('../js/rules.js'), p = { ...scheda('orco'), v5e: true, tenaciaUsata: true };
+  SQ.slotRipristina(p, 0.5); assert.equal(p.tenaciaUsata, true);
+  SQ.slotRipristina(p, 1); assert.ok(!p.tenaciaUsata);
+});
+
+test('elfo: una casella in più e il terreno ingombro non lo rallenta', () => {
+  const m = mappa({ difficile: Array.from({ length: 8 }, (_, y) => `5,${y}`) });
+  const costo = (r) => G.raggiungibili(m, [], eroe(r, 4, 4), 7).get('5,4').costo;
+  assert.equal(eroe('elfo').vel, 7);
+  assert.equal(costo('elfo'), 1);
+  assert.equal(costo('nano'), 2);
+});
+
+test('tiefling: Dardo di Fuoco con qualunque classe', () => {
+  assert.ok(eroe('tiefling').incantesimi.includes('dardo_fuoco'));
+  const s = scontro([eroe('tiefling'), nemico(8, 4)]);
+  const r = CB.azione(s, { tipo: 'incantesimo', id: 'dardo_fuoco', bersaglio: 'm1' }, { rng: () => 0.9 });
+  assert.ok(r.ok, r.errore);
+});
+
+test('poteri di razza: compaiono tra i pulsanti, costano il giusto e finiscono', () => {
+  const nemici = [nemico(5, 4), nemico(6, 4, 'm2'), nemico(2, 4, 'm3')];
+  const d = eroe('dragonide'), s = scontro([d, ...nemici]);
+  assert.ok(DEMO.vista({ scontro: s, log: [], eventi: [] }).azioni.some((a) => a.k === 'pot:soffio' && a.ok && a.resto === 2));
+  const r = CB.azione(s, { tipo: 'potere', id: 'soffio', bersaglio: 'm1' }, { rng: () => 0.5 });
+  assert.ok(r.ok);
+  assert.deepEqual(nemici.map((n) => n.hp < 200), [true, true, false], 'solo davanti');
+  assert.equal(s.turno.azione, false);
+  assert.equal(CB.azione(s, { tipo: 'potere', id: 'soffio', bersaglio: 'm1' }, { rng: () => 0.5 }).errore, 'nessuna_azione');
+  const o = eroe('orco'), t = scontro([o, nemico(9, 4)]);
+  assert.ok(CB.azione(t, { tipo: 'potere', id: 'scatto_furioso' }).ok);
+  assert.deepEqual([t.turno.movimento, o.hpTemp, t.turno.azione, t.turno.bonus], [12, 2, true, false]);
+  const z = eroe('mezzelfo'), n = nemico(5, 4), u = scontro([z, n]);
+  assert.ok(CB.azione(u, { tipo: 'potere', id: 'intesa', bersaglio: 'm1' }).ok);
+  assert.equal(DN.fontiVantaggio(z, n, z.attacchi[0], { creature: [z, n] }).vantaggio, true);
+  CB.azione(u, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.5 });
+  assert.equal(DN.fontiVantaggio(z, n, z.attacchi[0], { creature: [z, n] }).vantaggio, false, 'vale un attacco');
+});
+
+test('competenze in più: elfo Percezione, umano una, mezzelfo due, mai doppie', () => {
+  const n = (r) => RZ.competenze(r, 'ladro', ['furtivita']);
+  assert.deepEqual(n('nano'), ['furtivita']);
+  assert.deepEqual(n('elfo'), ['furtivita', 'percezione']);
+  assert.equal(n('umano').length, 2);
+  assert.equal(n('mezzelfo').length, 3);
+  for (const r of Object.keys(D5.RAZZE)) assert.equal(new Set(n(r)).size, n(r).length);
+});

@@ -7,8 +7,8 @@ const RAZZE={
   id:'umano',nome:'Umano',ruoloOrlo:"Cittadino di Aldrenn",vel:6,scurovisione:0,bonusHpLivello:0,
   skinDefault:'calatini',
   tratti:[
-   {id:'versatile',nome:'Versatile',desc:'Ottieni +1 competenza abilità extra e Ispirazione Eroica dopo ogni Riposo Lungo.'},
-   {id:'talento_origine',nome:'Talento di Origine',desc:'Scegli un talento iniziale gratuito (es. Tenace o Allerta).'}
+   {id:'versatile',nome:'Ispirazione eroica',desc:'Una volta a scontro, il primo attacco che manchi o il primo colpo a cui non resisti si ritira da solo.'},
+   {id:'talento_origine',nome:'Sempre all’erta',desc:'Tiri l’iniziativa con un bonus (+2, cresce con il livello) e sai una cosa in più: 1 competenza extra.'}
   ]
  },
  nano:{
@@ -16,16 +16,15 @@ const RAZZE={
   skinDefault:'cavatori',
   tratti:[
    {id:'tempra_nanica',nome:'Tempra Nanica',desc:'+1 Vita massima per livello; i veleni ti fanno metà danni e resisti meglio all’avvelenamento (tiri due dadi e tieni il migliore).'},
-   {id:'percezione_pietra',nome:'Sensi della Pietra',desc:'Vantaggio alle prove di Indagare e Percezione su pietra lavorata e crolli.'}
+   {id:'percezione_pietra',nome:'Occhi di miniera',desc:'Al buio vedi più lontano degli altri.'}
   ]
  },
  elfo:{
-  id:'elfo',nome:'Elfo',ruoloOrlo:'Esule dei Broli',vel:6,scurovisione:18,bonusHpLivello:0,
+  id:'elfo',nome:'Elfo',ruoloOrlo:'Esule dei Broli',vel:7,scurovisione:18,bonusHpLivello:0,
   skinDefault:'brolanti',
   tratti:[
    {id:'sensi_acuti',nome:'Sensi Acuti',desc:'Competenza in Percezione.'},
-   {id:'retaggio_fatato',nome:'Retaggio Fatato',desc:'Resisti meglio a chi vuole affascinarti (tiri due dadi e tieni il migliore); la magia non può farti dormire.'},
-   {id:'trance',nome:'Trance',desc:'Riposo Lungo completato in 4 ore di meditazione vigile.'}
+   {id:'passo_lieve',nome:'Passo lieve',desc:'Fai una casella in più degli altri e il terreno ingombro non ti rallenta.'}
   ]
  },
  halfling:{
@@ -34,47 +33,47 @@ const RAZZE={
   tratti:[
    {id:'fortunato',nome:'Fortunato',desc:'Se il dado da 20 fa 1 (attacco, prova o tiro per resistere), lo ritiri.'},
    {id:'coraggioso',nome:'Coraggioso',desc:'Resisti meglio alla paura: tiri due dadi e tieni il migliore.'},
-   {id:'agilita_halfling',nome:'Agilità',desc:'Puoi attraversare lo spazio di creature più grandi di te.'}
+   {id:'agilita_halfling',nome:'Agilità',desc:'Passi in mezzo ai nemici più grandi di te, anche quando ti bloccano la strada.'}
   ]
  },
  tiefling:{
   id:'tiefling',nome:'Tiefling',ruoloOrlo:'Segnato dal Baratro',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'falenidi',
   tratti:[
-   {id:'res_fuoco',nome:'Resistenza Infernale',desc:'Resistenza ai danni da fuoco e da lumite ardente.'},
-   {id:'magia_innata',nome:'Eredità del Fondo',desc:'Conosci il trucchetto Taumaturgia / Dardo di Fuoco innato.'}
+   {id:'res_fuoco',nome:'Resistenza Infernale',desc:'Il fuoco ti fa metà danni.'},
+   {id:'magia_innata',nome:'Eredità del Fondo',desc:'Sai lanciare Dardo di Fuoco quante volte vuoi, qualunque sia la tua classe.'}
   ]
  },
  orco:{
   id:'orco',nome:'Orco',ruoloOrlo:'Scaricatore della Calata',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'camalli',
   tratti:[
-   {id:'tenacia_implacabile',nome:'Tenacia Implacabile',desc:'Una volta per Riposo Lungo, se la tua Vita scende a 0 e non muori sul colpo, resti a 1.'},
-   {id:'scarica_adrenalina',nome:'Scatto Furioso',desc:'Puoi usare Scatto come Azione Bonus.'}
+   {id:'tenacia_implacabile',nome:'Tenacia Implacabile',desc:'Una volta tra un accampamento e l’altro, il colpo che ti farebbe cadere ti lascia con 1 di Vita.'},
+   {id:'scarica_adrenalina',nome:'Scatto Furioso',desc:'Azione bonus: passi raddoppiati e qualche punto di Vita temporanea. Più volte a scontro.'}
   ]
  },
  gnomo:{
   id:'gnomo',nome:'Gnomo',ruoloOrlo:'Meccanico delle Campane',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'dragomanni',
   tratti:[
-   {id:'astuzia_gnomesca',nome:'Astuzia Gnomesca',desc:'Contro magia e orrori resisti meglio con Intelligenza, Saggezza e Carisma: tiri due dadi e tieni il migliore.'},
-   {id:'artigiano',nome:'Mani di Officina',desc:'Competenza con attrezzi da riparazione e congegni a molla.'}
+   {id:'astuzia_gnomesca',nome:'Astuzia Gnomesca',desc:'Quando resisti con Intelligenza, Saggezza o Carisma, anche contro gli orrori, tiri due dadi e tieni il migliore.'},
+   {id:'artigiano',nome:'Mani di Officina',desc:'Argani, bilance e congegni della stanza: li usi con l’azione bonus invece dell’azione.'}
   ]
  },
  dragonide:{
   id:'dragonide',nome:'Dragonide',ruoloOrlo:'Stirpe di Scaglia',vel:6,scurovisione:0,bonusHpLivello:0,
   skinDefault:'innestati',
   tratti:[
-   {id:'soffio_elementale',nome:'Soffio Elementale',desc:'1 volta per Riposo Breve, sputi un cono o una linea di energia: 2 dadi da 6 di danni, metà a chi resiste con la Destrezza.'},
-   {id:'res_elementale',nome:'Resistenza Draconica',desc:'Resistenza al tipo di danno del tuo retaggio elementale.'}
+   {id:'soffio_elementale',nome:'Soffio Elementale',desc:'Due volte a scontro, al posto di un attacco: un cono di gelo lungo 3 caselle. 1 dado da 10 di danni (cresce con il livello), metà a chi resiste con la Destrezza.'},
+   {id:'res_elementale',nome:'Resistenza Draconica',desc:'Il freddo ti fa metà danni.'}
   ]
  },
  mezzelfo:{
   id:'mezzelfo',nome:'Mezzelfo',ruoloOrlo:'Sangue Misto del Fondaco',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'sordinati',
   tratti:[
-   {id:'versatilita_abilita',nome:'Versatilità Sociale',desc:'Ottieni competenza in 2 abilità extra a scelta.'},
-   {id:'retaggio_fatato',nome:'Retaggio Fatato',desc:'Resisti meglio a chi vuole affascinarti (tiri due dadi e tieni il migliore); la magia non può farti dormire.'}
+   {id:'versatilita_abilita',nome:'Versatilità Sociale',desc:'Conosci 2 competenze in più.'},
+   {id:'intesa',nome:'Intesa',desc:'Due volte a scontro, azione bonus: indichi il punto debole di un nemico e il prossimo attacco contro di lui, tuo o di un compagno, ha vantaggio.'}
   ]
  }
 };

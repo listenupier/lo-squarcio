@@ -60,7 +60,7 @@ test('getta a terra, avvelena, spaventa, scopre il fianco, rimbalza, brucia',()=
  assert.equal(CR.daPg(pg('guerriero','tiefling',['cenere_casa']),{x:0,y:0}).attacchi[0].tipoDanno,'fuoco');
 });
 test('un attacco sbagliato si ritira: una volta a scontro (umano) o a turno (La Postilla)',()=>{
- const s=scontro(eroe(pg('guerriero','umano',['lama_senza_nome'])),nemico(3,2,'m1',{ca:15}));let n=0;const r=colpo(s,'m1',()=>n++===0?.05:.9);
+ const s=scontro(eroe(pg('guerriero','umano',['lama_senza_nome']),2,2,{ispirazioneUsata:true}),nemico(3,2,'m1',{ca:15}));let n=0;const r=colpo(s,'m1',()=>n++===0?.05:.9);
  assert.ok(r.eventi.some(e=>e.parola==='si ritira'));assert.ok(!colpo(s,'m1',()=>.05).eventi.some(e=>e.parola==='si ritira'));
 });
 test('vantaggio al primo attacco, tiro pulito, scudo dei compagni',()=>{
@@ -103,6 +103,7 @@ const giocaCampagna=gruppo=>{
   const S=C.nuova('Sim');gruppo.forEach(([cl,rz],i)=>{const p=R5.creaPg({id:'p'+i,nome:'P'+i,razza:rz,classe:cl,stats:{...STATS},competenze:[],armi:['pugnale']});Object.assign(p,{v5e:true,owner:'d'+i,genere:'m',gilda:'cavatore',lumite:20,zaino:[]});C.applica(S,{type:'unisci',pg:p},{dev:'d'+i})});
   const trovate=[];let passi=0;
   while(S.c.fase!=='epilogo'&&passi++<6000){
+   Object.values(S.pgs).forEach(p=>{p.hp=p.hpMax;p.stato='ok'}); // qui contano i ritrovamenti: gli eroi senza giocatore non devono fermare la storia
    if(S.combat5e){const st=S.combat5e;for(const c of Object.values(st.scontro.creature))if(c.lato!=='pg'){c.hp=0;c.stato='morto'}st.scontro.finito=true;st.scontro.esito='vittoria';SQ._.fine5e(S);C.applica(S,{type:'tick'},{dev:'host'});continue}
    const m=SQ.attivi(S),v=C.votazione(S);assert.ok(v&&m.length);
    if(v.tipo==='pronti'){m.forEach(p=>{if(!S.c.pronti[p.id])C.applica(S,{type:'pronto',pid:p.id},{dev:p.owner})});continue}

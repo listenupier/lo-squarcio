@@ -133,7 +133,7 @@ test('ultimo fiato: la prima volta che cade si rialza, la seconda no', () => {
 });
 
 test('furia e comando scattano una volta sola, sotto metà vita', () => {
-  const m = mostro('gruvar', 5, 4, 'm1'), p = pg('p', 4, 4), s = scontro([p, m]);
+  const m = mostro('kordath', 5, 4, 'm1'), p = pg('p', 4, 4), s = scontro([p, m]);
   m.hp = Math.floor(m.hpMax / 2) + 1;
   const r = CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.3 });
   assert.ok(m.stato !== 'attivo' || m.furia, 'infuriato');

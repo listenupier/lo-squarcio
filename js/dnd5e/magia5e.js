@@ -33,7 +33,8 @@
     return {};
   }
 
-  const statInc = (c) => STAT_INC[c.classe] || 'INT';
+  // chi non lancia magie di mestiere (tiefling guerriero, ladro…) usa la migliore tra le tre
+  const statInc = (c) => STAT_INC[c.classe] || ['INT', 'SAG', 'CAR'].sort((a, b) => ((c.stats || {})[b] || 0) - ((c.stats || {})[a] || 0))[0];
   const modInc = (c) => R5.mod((c.stats && c.stats[statInc(c)]) || 10);
   const pbDi = (c) => R5.pb(c.livello || 1);
   const cdIncantesimi = (c) => 8 + pbDi(c) + modInc(c) + SP.cd(c);
@@ -106,14 +107,7 @@
     if (sp.area === 'muro') return tutte.filter((o) => dist(o) <= 1.5);
     if (sp.area === 'aura') return tutte.filter((o) => o.id !== c.id && G.distanza(o, c) <= 3);
     if (sp.area === 'cono' || sp.area === 'cubo') {
-      const vx = cella.x - c.x, vy = cella.y - c.y;
-      const lv = Math.hypot(vx, vy) || 1;
-      return tutte.filter((o) => {
-        if (o.id === c.id || G.distanza(o, c) > 3) return false;
-        const ox = o.x - c.x, oy = o.y - c.y;
-        const cos = (ox * vx + oy * vy) / ((Math.hypot(ox, oy) || 1) * lv);
-        return cos >= (sp.area === 'cono' ? 0.7 : 0.35);
-      });
+      return tutte.filter((o) => o.id !== c.id && G.inCono(c, cella, o, 3, sp.area === 'cono' ? 0.7 : 0.35));
     }
     return [];
   }
@@ -235,7 +229,7 @@
       if (!bersagli.length) emetti(s, eventi, { tipo: 'incantesimo', id: c.id, testo: 'Nessuno è stato colpito.' });
       let ferito = null;
       for (const t of bersagli) {
-        const r = CO.tiroSalvezza(t, sp.ts, cd, { rng });
+        const r = CO.tiroSalvezza(t, sp.ts, cd, { rng, contro: sp.condizione });
         emetti(s, eventi, { tipo: 'salvezza', id: t.id, ok: r.ok, tot: r.tot, cd,
           tiro: { dado: 'd20', valore: r.tiro, dadi: r.dadi || [r.tiro], mod: r.tot - r.tiro, totale: r.tot, contro: cd, vantaggio: null,
             esito: r.tiro === 20 ? 'critico' : r.ok ? 'successo' : r.tiro === 1 ? 'fallimento critico' : 'fallimento' },

@@ -133,6 +133,62 @@
     }
   }
 
+  /* Oggetto da usare nello scontro (js/dnd5e/stanza5e.js): occupa due caselle di muro affiancate, e «mira» è il centro della zona 3x3 dove colpisce.
+     Solo negli strati che hanno il modello giusto. Se due muri affiancati non ci sono, ne alza uno accanto a un altro, senza chiudere passaggi. */
+  const OGGETTO_DI = { 0: 'argano', 1: 'bilancia' };
+  function mettiOggetto(celle, strato, spawnPg, spawnMostri, rng) {
+    const tipo = OGGETTO_DI[strato], rows = celle.length, cols = celle[0].length;
+    if (!tipo) return [];
+    const presa = new Set([...spawnPg, ...spawnMostri].map((c) => `${c.x},${c.y}`));
+    const val = (x, y) => (celle[y] ? celle[y][x] : undefined);
+    const raggiunte = bfs(celle, spawnPg[0]);
+    const mira = (a, b) => {
+      let meglio = null;
+      for (let y = 1; y < rows - 1; y++) for (let x = 2; x < cols - 2; x++) {
+        const d = Math.min(...[a, b].map((q) => Math.max(Math.abs(q.x - x), Math.abs(q.y - y))));
+        if (d < 2 || d > 3) continue; // chi usa l'oggetto può starne fuori
+        let n = 0;
+        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (val(x + i, y + j) === 0) n += 1;
+        const v = n - Math.abs(x - (cols - 1) / 2) * 0.4;
+        if (val(x, y) === 0 && n >= 6 && (!meglio || v > meglio.v)) meglio = { x, y, v };
+      }
+      return meglio && { x: meglio.x, y: meglio.y };
+    };
+    const coppie = [];
+    for (let y = 1; y < rows - 1; y++) for (let x = 2; x < cols - 2; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const a = { x, y }, b = { x: x + dx, y: y + dy };
+      if (b.x >= cols - 2 || b.y >= rows - 1 || presa.has(`${a.x},${a.y}`) || presa.has(`${b.x},${b.y}`)) continue;
+      const muri = (val(a.x, a.y) === 1) + (val(b.x, b.y) === 1);
+      coppie.push({ a, b, voto: muri * 2 + rng() - Math.abs(x - cols / 2) * 0.2 });
+    }
+    for (const { a, b } of coppie.sort((p, q) => q.voto - p.voto)) {
+      const prima = [val(a.x, a.y), val(b.x, b.y)];
+      celle[a.y][a.x] = 1;
+      celle[b.y][b.x] = 1;
+      const m = mira(a, b);
+      const viste = m && bfs(celle, spawnPg[0]);
+      // nessuna casella deve restare tagliata fuori, a parte le due occupate
+      const tolte = [a, b].filter((q) => raggiunte.has(`${q.x},${q.y}`)).length;
+      if (m && viste.size === raggiunte.size - tolte && viste.has(`${m.x},${m.y}`)) return [{ id: 'og1', tipo, celle: [a, b], mira: m }];
+      celle[a.y][a.x] = prima[0];
+      celle[b.y][b.x] = prima[1];
+    }
+    return [];
+  }
+
+  // Caselle ingombre (funi, macerie): attraversarle costa due passi. A chiazze di una o due, mai dove si comincia
+  function ingombra(celle, spawnPg, spawnMostri, rng) {
+    const rows = celle.length, cols = celle[0].length, out = new Set();
+    const presa = new Set([...spawnPg, ...spawnMostri].map((c) => `${c.x},${c.y}`));
+    const metti = (x, y) => { const k = `${x},${y}`; if (celle[y] && celle[y][x] === 0 && !presa.has(k)) out.add(k); };
+    for (let y = 0; y < rows; y++) for (let x = 2; x < cols - 2; x++) {
+      if (rng() >= 0.07) continue;
+      metti(x, y);
+      if (rng() < 0.6) metti(x + (rng() < 0.5 ? 1 : 0), y + (rng() < 0.5 ? 1 : 0));
+    }
+    return [...out];
+  }
+
   function estraiMuriDaCelle(celle, cols, rows) {
     const muri = [];
     for (let y = 0; y < rows; y++) {
@@ -183,6 +239,11 @@
     const { spawnPg, spawnMostri } = calcolaSpawn(celle, cols, rows);
     assicuraConnettivita(celle, spawnPg, spawnMostri);
 
+    // con un seme a parte: le altre estrazioni della stanza restano quelle di sempre
+    const rngExtra = mulberry32((seedNum ^ ((s + 7) * 0x85ebca6b)) >>> 0);
+    const oggetti = mettiOggetto(celle, s, spawnPg, spawnMostri, rngExtra);
+    const difficile = ingombra(celle, spawnPg, spawnMostri, rngExtra);
+
     const muri = estraiMuriDaCelle(celle, cols, rows);
     const numLuci = s >= 8 ? 1 : (s >= 4 ? 2 : 3);
     const floorTiles = [];
@@ -222,6 +283,8 @@
       luci,
       spawnPg,
       spawnMostri,
+      difficile,
+      oggetti,
       bioma
     };
   }

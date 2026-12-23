@@ -80,7 +80,7 @@
 
   function tiroSanita(c, mostro, opts = {}) {
     const { cd, dadi } = perditaPerGs(mostro.cr);
-    const t = CO.tiroSalvezza(c, 'SAG', cd, { rng: opts.rng });
+    const t = CO.tiroSalvezza(c, 'SAG', cd, { rng: opts.rng, sanita: true });
     if (t.ok) return { riuscito: true, perdita: 0, cd, tot: t.tot, san: c.san };
     const d = R5.tiraDadi([dadi[0], dadi[1], 0], { rng: opts.rng });
     return { riuscito: false, cd, tot: t.tot, ...applicaPerdita(c, d.tot, { rng: opts.rng, fonte: mostro.id }) };

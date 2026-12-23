@@ -27,7 +27,7 @@
     [1, 'Ombrell', 'bruto', 'Fauci di stoffa', 'necrotico'],
     [1, 'Sivane', 'artigliere', 'Tavoletta di cera', 'psichico', { gittata: [6, 12] }],
     [1, 'Marchak', 'gregario', 'Marchio rovente', 'fuoco'],
-    [1, 'Dovren', 'capo', 'Sigillo di dogana', 'necrotico'],
+    [1, 'Dovren', 'capo', 'Piatto della bilancia', 'contundente', { taglia: 'grande' }],
     [2, 'Isvar', 'bruto', 'Ramo innestato', 'contundente'],
     [2, 'Moroth', 'gregario', 'Nube di insetti', 'perforante', { resistenze: ['contundente', 'perforante', 'tagliente'], vulnerabilita: ['fuoco'], taglia: 'piccola' }],
     [2, 'Pellun', 'bruto', 'Frutto scoppiato', 'acido'],
@@ -81,13 +81,15 @@
     spine: { nome: 'Spine', testo: 'Chi lo colpisce da vicino si ferisce. Meglio da lontano.' },
     scoppia: { nome: 'Scoppia', testo: 'Quando muore ferisce chi gli sta accanto, compagni compresi.' },
     ultimo_fiato: { nome: 'Ultimo fiato', testo: 'La prima volta che cade si rialza con un quarto della Vita.' },
+    gru: { nome: 'Uomo della gru', testo: 'Sotto metà Vita strappa l\'argano e colpisce a due caselle. Fategli cadere addosso il carico.' },
+    pesa: { nome: 'Pesa la stanza', testo: 'Fa cadere il lato con più eroi. Dividetevi a metà tra sinistra e destra: resta scoperto.' },
     furia: { nome: 'Furia', testo: 'Sotto metà Vita attacca con vantaggio.' },
     comando: { nome: 'Comando', testo: 'A metà Vita incita gli altri: il loro prossimo turno attaccano con vantaggio.' },
     corrode: { nome: 'Corrode', testo: 'Ogni colpo toglie 1 alla Classe Armatura fino a fine scontro (al massimo 2).' }
   };
   const TRATTO_DI = {
-    harkul: 'branco', sodd: 'atterra', gruvar: 'furia',
-    ombrell: 'drena', sivane: 'paura', marchak: 'branco', dovren: 'comando',
+    harkul: 'branco', sodd: 'atterra', gruvar: 'gru',
+    ombrell: 'drena', sivane: 'paura', marchak: 'branco', dovren: 'pesa',
     isvar: 'spine', moroth: 'veleno', pellun: 'scoppia', sarvik: 'corrode',
     aelwyn: 'veleno', lurr: 'paura', mirak: 'comando',
     nuvren: 'branco', ghel: 'atterra', isaule: 'paura', kordath: 'furia',
@@ -168,26 +170,26 @@
   // I boss finali seguono quanti giocano (1-8): vita, attacchi, azioni leggendarie, danno dell'attacco speciale.
   // Tarato con la campagna simulata per intero (livello 10-14 all'arrivo, armi non magiche): si vince, ma non sempre al primo colpo.
   const SCALA_BOSS = {
-    1: { hp: 0.36, multi: 1, legg: 0, dadi: 0.3, ca: -2, atk: -4 },
-    2: { hp: 0.6, multi: 1, legg: 1, dadi: 0.5, ca: -1, atk: -2 },
-    3: { hp: 0.8, multi: 2, legg: 1, dadi: 0.65, ca: -1, atk: -1 },
-    4: { hp: 0.95, multi: 2, legg: 1, dadi: 0.7, ca: -1, atk: -1 },
-    5: { hp: 1.1, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 },
-    6: { hp: 1.2, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 },
-    7: { hp: 1.35, multi: 2, legg: 2, dadi: 0.62, ca: -1, atk: -1 },
-    8: { hp: 1.45, multi: 2, legg: 2, dadi: 0.62, ca: -1, atk: -1 }
+    1: { hp: 0.86, multi: 1, legg: 0, dadi: 0.6, ca: -1, atk: 0 },
+    2: { hp: 0.9, multi: 1, legg: 1, dadi: 0.7, ca: -1, atk: 0 },
+    3: { hp: 1.2, multi: 2, legg: 1, dadi: 0.91, ca: -1, atk: 1 },
+    4: { hp: 1.8, multi: 2, legg: 1, dadi: 1.05, ca: -1, atk: 1 },
+    5: { hp: 2.2, multi: 2, legg: 2, dadi: 1.12, ca: -1, atk: 1 },
+    6: { hp: 2.5, multi: 2, legg: 2, dadi: 1.2, ca: -1, atk: 2 },
+    7: { hp: 2.7, multi: 2, legg: 2, dadi: 0.99, ca: -1, atk: 2 },
+    8: { hp: 3, multi: 2, legg: 2, dadi: 0.99, ca: -1, atk: 2 }
   };
-  // Nyarlathotep colpisce la mente da lontano e nessuna armatura aiuta: con la scala comune in 2 o 3 si perdeva metà dei tentativi,
-  // Così circa uno su quattro in gruppo (40 partite simulate per numero di giocatori).
-  const RITOCCHI = { tsathoggua: { 7: { hp: 1.25, dadi: 0.58 } }, nyarlathotep: {
-    1: { hp: 0.45 },
-    2: { hp: 0.65, atk: -2, dadi: 0.45 },
+  // 23 dic: l'attacco speciale si annuncia un turno prima (stanza5e.js) e chi sta attento lo evita, quindi più vita e colpi più precisi.
+  // Nyarlathotep colpisce la mente da lontano e nessuna armatura aiuta: ha la sua scala.
+  const RITOCCHI = { nyarlathotep: {
+    1: { hp: 0.85, atk: 1, dadi: 0.6 },
+    2: { hp: 0.88, atk: -1, dadi: 0.63 },
     3: { hp: 1.1, atk: -1, dadi: 0.6 },
-    4: { hp: 1.2, atk: -1, dadi: 0.6 },
-    5: { hp: 1.4, atk: -1, dadi: 0.65 },
-    6: { hp: 1.5, atk: -1, dadi: 0.6 },
-    7: { hp: 1.15, atk: -1, dadi: 0.47 },
-    8: { hp: 1.5, atk: -1, dadi: 0.48 }
+    4: { hp: 1.5, atk: 0, dadi: 0.72 },
+    5: { hp: 1.82, atk: 0, dadi: 0.91 },
+    6: { hp: 2.5, atk: 1, dadi: 0.84 },
+    7: { hp: 2.7, atk: 2, dadi: 0.75 },
+    8: { hp: 3, atk: 2, dadi: 0.77 }
   } };
   function perGiocatori(sch, n) {
     if (!sch || sch.ruolo !== 'boss') return sch;
@@ -204,7 +206,7 @@
   const comuni = (strato) => Object.values(NEMICI).filter((n) => n.strato === strato && n.ruolo !== 'capo' && n.ruolo !== 'boss');
   const capo = (strato) => Object.values(NEMICI).find((n) => n.strato === strato && n.ruolo === 'capo') || null;
 
-  const SQ_NEMICI5E = { NEMICI, ELENCO, RUOLI, TRATTI, SCALA_BOSS, perGiocatori, scheda, comuni, capo, genera, slug };
+  const SQ_NEMICI5E = { NEMICI, ELENCO, RUOLI, TRATTI, SCALA_BOSS, RITOCCHI, perGiocatori, scheda, comuni, capo, genera, slug };
   if (isNode) module.exports = SQ_NEMICI5E;
   else root.SQ_NEMICI5E = SQ_NEMICI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

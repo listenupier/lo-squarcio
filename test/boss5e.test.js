@@ -88,13 +88,21 @@ test('la ricarica torna con 5-6 sul d6 all\'inizio del turno del boss', () => {
   assert.equal(b2.ricarica.pronta, false);
 });
 
-test('l\'IA del boss usa l\'attacco speciale quando è carico e ci sono personaggi vicini', () => {
+test('l\'IA del boss annuncia l\'attacco speciale e lo scarica il turno dopo: chi esce dalla zona è salvo', () => {
   const b = boss('nyarlathotep', { x: 4, y: 4 });
   const a = pg('a', 5, 4), c = pg('c', 4, 5);
   const s = scontroCon([a, c, b], b.id);
   s.turno = { movimento: b.vel, azione: true, bonus: true, attacchiRimasti: 0, disimpegno: false, leggeraUsata: null };
+  const primo = IA.giocaTurno(s, { rng: () => 0.3 });
+  assert.ok(!primo.some((e) => e.tipo === 'ricarica_usata'));
+  assert.equal(b.annuncio.tipo, 'ricarica');
+  assert.ok(b.annuncio.celle.some((q) => q.x === a.x && q.y === a.y));
+  a.x = 11; a.y = 0; a.hp = c.hp = a.hpMax = c.hpMax = 300;
+  while (CB.attivo(s) !== b) CB.azione(s, { tipo: 'fine' }, { rng: () => 0.3 });
   const ev = IA.giocaTurno(s, { rng: () => 0.3 });
   assert.ok(ev.some((e) => e.tipo === 'ricarica_usata'));
+  assert.ok(ev.some((e) => e.a === 'c' && e.inflitti > 0));
+  assert.ok(!ev.some((e) => e.a === 'a' && e.tipo === 'danno'));
   assert.equal(b.ricarica.pronta, false);
 });
 

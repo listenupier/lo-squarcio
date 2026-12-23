@@ -54,7 +54,7 @@ test('riferimenti incrociati di abilità, armi, armature, incantesimi e archetip
     assert.ok(Array.isArray(c.privilegi) && c.privilegi.length >= 5, `privilegi mancanti in ${c.id}`);
   }
   for (const r of Object.values(D5.RAZZE)) {
-    assert.equal(r.vel, 6);
+    assert.equal(r.vel, r.id === 'elfo' ? 7 : 6);
     assert.ok(r.scurovisione === 0 || r.scurovisione === 18);
     assert.ok(r.bonusHpLivello === 0 || r.bonusHpLivello === 1);
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'art', `pg_${r.skinDefault}.webp`)), `skin mancante: ${r.skinDefault}`);

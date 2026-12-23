@@ -4,11 +4,11 @@
 const node=typeof module!=='undefined';
 const d=(dono,strato,titolo,vis,testo,prende,t,fatto,altro)=>({id:'dono_'+dono,dono,titolo,vis,strato,testo,prende,scelte:[],lascia:{t,ok:{testo:fatto,vai:'continua',...altro}}});
 const DONI=[
- d('r_catena',0,'Quello che teneva Gruvar','corda','Gruvar è a terra, e la catena no. Pende ancora dalla sua mano chiusa, tesa verso l\'alto, come se dall\'altra parte qualcuno non avesse saputo la notizia.',
+ d('r_catena',0,'Quello che teneva Gruvar','corda','Gruvar è a terra, e la catena no. Dalla sua mano chiusa sale fino al braccio della gru, tesa, come se lassù qualcuno non avesse saputo la notizia.',
   '{eroe} se la avvolge al braccio. Pesa meno di quanto dovrebbe. Tira appena, verso il basso.',
   'Vendetela al primo ferraio',
   'Il ferraio la soppesa e paga senza discutere. Poi la appende fuori dalla bottega. Di notte, dicono, si allunga.',{lumite:40,tutti:1}),
- d('r_sigillo',1,'Il sigillo della dogana','moneta','Nella cera, sotto la mano di Dovren, è rimasto il sigillo con cui faceva passare le casse. E le persone. Il bordo è consumato da una parte sola: era mancino, e lavorava molto.',
+ d('r_sigillo',1,'Il sigillo della dogana','moneta','Dovren ha smesso di oscillare. Nel piatto più basso, sotto la cera, c\'è il sigillo con cui faceva passare le casse. E le persone. Il bordo è consumato da una parte sola: quella che scendeva sempre.',
   '{eroe} lo infila in tasca. Da adesso, qualunque cosa voglia passare, prima paga.',
   'Timbrate i lasciapassare di chi aspetta al molo',
   'Quaranta fogli, quaranta tonfi. All\'alba la fila non c\'è più. Il sigillo si è spezzato all\'ultimo, che era il primo della lista.',{xp:40,eco:-2,tutti:1}),

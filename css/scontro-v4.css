@@ -359,3 +359,6 @@
  :root[data-ui=aaa] .sv4 .sv4-lista,:root[data-ui=aaa] .sv4 .sv4-tel-pot{grid-auto-rows:max-content}
  :root[data-ui=aaa] .sv4 .sv4-pot .sv4-et,:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{font-size:13.5px!important;white-space:normal;overflow-wrap:break-word}
 }
+
+/* un colpo forte sta per arrivare: sempre leggibile, mai cliccabile */
+.arena-avviso{pointer-events:none;border-left:3px solid #c8321f!important;color:#f0d9c4}

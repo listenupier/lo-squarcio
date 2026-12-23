@@ -120,12 +120,13 @@
         const r = CB.azione(s, { tipo: 'rialzati' }, { rng });
         eventi.push(...r.eventi);
       }
-      // boss: l'attacco speciale carico parte appena ci sono personaggi vicini (il motore controlla raggio e bersagli)
-      if (m.ricarica && m.ricarica.pronta) {
-        const r = CB.azione(s, { tipo: 'ricarica' }, { rng });
-        if (r.ok) {
-          eventi.push(...r.eventi);
-          if (!s.finito) eventi.push(...CB.azione(s, { tipo: 'fine' }, { rng }).eventi);
+      // il colpo annunciato il turno prima cade adesso, dove si era accesa la zona. Ai boss finali costa l'azione: il turno finisce lì
+      if (m.annuncio) {
+        const speciale = m.annuncio.tipo === 'ricarica';
+        eventi.push(...CB.azione(s, { tipo: 'colpo_annunciato' }, { rng }).eventi);
+        if (s.finito) return eventi;
+        if (speciale) {
+          eventi.push(...CB.azione(s, { tipo: 'fine' }, { rng }).eventi);
           return eventi;
         }
       }
@@ -157,6 +158,9 @@
         }
       }
     }
+    // un capo che non può agire perde il colpo che preparava; gli altri ne preparano uno nuovo
+    if (!s.finito && m.annuncio && CO.incapacitato(m)) m.annuncio = null;
+    else if (!s.finito && m.stato === 'attivo' && m.lato !== 'pg') eventi.push(...CB.azione(s, { tipo: 'annuncia' }, { rng }).eventi);
     if (!s.finito) {
       const r = CB.azione(s, { tipo: 'fine' }, { rng });
       eventi.push(...r.eventi);

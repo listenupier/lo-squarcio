@@ -1,0 +1,79 @@
+/* Baratro D&D 5e — Razze: ciò che ognuna cambia davvero nello scontro e nelle prove della storia.
+   Dati qui, ganci chiamati da rules5e, creatura5e, condizioni5e, danno5e, combat5e, privilegi5e e stanza5e.
+   I testi per chi gioca stanno in data5e.js (RAZZE, tratti): se cambia un effetto qui, cambia anche la frase là. */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
+  const pb = (l) => 2 + Math.floor(((l || 1) - 1) / 4);
+  const MENTALI = ['INT', 'SAG', 'CAR'];
+
+  const RESISTE = { nano: 'veleno', tiefling: 'fuoco', dragonide: 'freddo' };
+  const PICCOLE = ['halfling', 'gnomo'];
+  // contro quali condizioni si tirano due dadi
+  const CONTRO = { nano: 'avvelenato', halfling: 'spaventato' };
+
+  // Poteri di razza: stessa forma di quelli di classe (privilegi5e.js, POTERI). costo 'attacco' = prende il posto di un attacco
+  const POTERI = {
+    dragonide: [{ id: 'soffio', nome: 'Soffio di brina', lv: 1, costo: 'attacco', usi: () => 2, bersaglio: 'nemico_lontano', raggio: 3, breve: 'gela i nemici davanti a te',
+      desc: 'Al posto di un attacco: un cono di 3 caselle. I nemici dentro subiscono 1 dado da 10 di freddo (2 dal livello 5, 3 dall\'11, 4 dal 17), metà se resistono con la Destrezza.' }],
+    orco: [{ id: 'scatto_furioso', nome: 'Scatto furioso', lv: 1, costo: 'bonus', usi: pb, breve: 'passi in più e un po\' di Vita',
+      desc: 'Azione bonus: Scatto, e guadagni qualche punto di Vita temporanea.' }],
+    mezzelfo: [{ id: 'intesa', nome: 'Intesa', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', breve: 'il prossimo attacco ha vantaggio',
+      desc: 'Azione bonus: indichi un punto debole. Il prossimo attacco contro quel nemico, tuo o di un compagno, ha vantaggio.' }]
+  };
+  const poteri = (razza) => POTERI[razza] || [];
+
+  // Competenze in più alla creazione: l'elfo ha Percezione, umano e mezzelfo ne prendono altre tra quelle della classe
+  function competenze(razza, classe, gia) {
+    const out = [...(gia || [])];
+    const c = D5.CLASSI[classe] || {};
+    const altre = [...(c.abilitaScelta || []), 'percezione', 'persuasione', 'intuizione'].filter((a) => D5.ABILITA[a]);
+    if (razza === 'elfo' && !out.includes('percezione')) out.push('percezione');
+    let n = { umano: 1, mezzelfo: 2 }[razza] || 0;
+    for (const a of altre) if (n > 0 && !out.includes(a)) { out.push(a); n -= 1; }
+    return out;
+  }
+
+  // scheda del PG → creatura dello scontro
+  function applica(c, pg) {
+    c.razza = pg.razza || null;
+    if (!c.razza) return c;
+    if (PICCOLE.includes(c.razza)) c.taglia = 'piccola';
+    if (c.razza === 'elfo') { c.vel = Math.max(c.vel, 7); c.passoLieve = true; }
+    if (c.razza === 'halfling') c.agile = true;
+    if (RESISTE[c.razza] && !c.resistenze.includes(RESISTE[c.razza])) c.resistenze.push(RESISTE[c.razza]);
+    if (c.razza === 'tiefling' && !c.incantesimi.includes('dardo_fuoco')) c.incantesimi.push('dardo_fuoco');
+    if (c.razza === 'orco') c.tenaciaUsata = Boolean(pg.tenaciaUsata);
+    return c;
+  }
+
+  const iniziativa = (c) => (c.razza === 'umano' ? pb(c.livello) : 0);
+  const fortunato = (c) => Boolean(c) && c.razza === 'halfling';
+  // due dadi su questo tiro per resistere? contro = condizione da cui ci si difende
+  const vantaggioTs = (c, stat, contro) => (c.razza === 'gnomo' && MENTALI.includes(stat)) || Boolean(contro && CONTRO[c.razza] === contro);
+
+  // Umano: una volta a scontro il primo tiro fallito si ritira. Vero = si può ritirare (e la spende)
+  function ispirazione(c) {
+    if (c.razza !== 'umano' || c.ispirazioneUsata) return false;
+    c.ispirazioneUsata = true;
+    return true;
+  }
+  // Orco: resta in piedi con 1 di Vita, una volta per riposo lungo. d = esito di applicaDanno
+  function regge(s, c, d, eventi, H) {
+    if (c.razza !== 'orco' || c.lato !== 'pg' || c.tenaciaUsata || c.hp > 0 || d.stato === 'attivo' || d.giaATerra || d.mortoSulColpo) return false;
+    c.tenaciaUsata = true;
+    c.hp = 1;
+    c.stato = 'attivo';
+    c.morte = { successi: 0, fallimenti: 0 };
+    d.stato = 'attivo';
+    H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'non cade', testo: `${c.nome} dovrebbe cadere e non cade: resta in piedi con 1 di Vita.` });
+    return true;
+  }
+  const dadiSoffio = (l) => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
+
+  const SQ_RAZZE5E = { POTERI, poteri, competenze, applica, iniziativa, fortunato, vantaggioTs, ispirazione, regge, dadiSoffio, pb };
+  if (isNode) module.exports = SQ_RAZZE5E;
+  else root.SQ_RAZZE5E = SQ_RAZZE5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -9,6 +9,7 @@ globalThis.SQ_DATA = require(R + 'data.js');
 const L5 = require(R + 'scontro5e-live.js'), CB = require(R + 'dnd5e/combat5e.js'), G = require(R + 'dnd5e/griglia5e.js');
 const R5 = require(R + 'dnd5e/rules5e.js'), D5 = require(R + 'dnd5e/data5e.js'), MG = require(R + 'dnd5e/magia5e.js'), PV = require(R + 'dnd5e/privilegi5e.js');
 const NV = require(R + 'dnd5e/nemici-v2.js'), RP = require(R + 'dnd5e/reperti5e.js'), SP = require(R + 'dnd5e/armi-speciali5e.js');
+const ST = require(R + 'dnd5e/stanza5e.js');
 const DEMO = require(R + 'scontro5e-demo.js'), CR = require(R + 'dnd5e/creatura5e.js');
 
 const KIT = {
@@ -33,6 +34,8 @@ const GRUPPI = {
   cinque: ['guerriero', 'chierico', 'ladro', 'mago', 'warlock'], sei: ['paladino', 'monaco', 'mago', 'ranger', 'druido', 'ladro'],
   sette: ['guerriero', 'chierico', 'ladro', 'mago', 'warlock', 'barbaro', 'bardo'], otto: ['paladino', 'monaco', 'mago', 'ranger', 'druido', 'ladro', 'guerriero', 'stregone']
 };
+/* Per tarare senza toccare il gioco: TARA='{"SQ_CAPI":{…},"SQ_TEMPRA":{…}}' (scontro5e-live.js). STRATI=1: una riga per strato. */
+if (process.env.TARA) Object.assign(globalThis, JSON.parse(process.env.TARA));
 const DUREZZA = Number(process.env.DUREZZA) || 1;
 const LIVELLI = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const ARM = { cotta_maglia: [[8, 'armatura_piastre'], [5, 'corazza_strisce']], corazza_scaglie: [[6, 'mezza_piastra']], armatura_cuoio: [[3, 'cuoio_borchiato']] };
@@ -82,6 +85,19 @@ function arma(gr, strato, modo) {
   });
 }
 
+/* Zona rossa: chi la vede esce, per la via più corta che lo tiene vicino ai nemici. Dovren: chi è di troppo sul piatto pesante passa di là.
+   ATTENZIONE=0.8: quante volte il giocatore simulato se ne accorge. */
+const ATTENZIONE = Number(process.env.ATTENZIONE) || 0.8;
+function esci(s, c, nem, fai, rng) {
+  const rosse = new Set(ST.pericolo(s).map((q) => G.chiave(q.x, q.y)));
+  if (!rosse.has(G.chiave(c.x, c.y)) || rng() > ATTENZIONE) return;
+  const v = nem[0];
+  const vie = () => [...G.raggiungibili(s.mappa, Object.values(s.creature), c, CB.passiDisponibili(s, c)).keys()].filter((k) => !rosse.has(k)).map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; })
+    .sort((a, b) => Math.max(1, G.distanza(a, v)) - Math.max(1, G.distanza(b, v)) || G.distanza(a, c) - G.distanza(b, c));
+  let d = vie()[0];
+  if (!d && s.turno.azione && rosse.size > 16 && fai({ tipo: 'scatto' })) d = vie()[0];
+  if (d) fai({ tipo: 'muovi', a: d });
+}
 /* Un turno: poteri che costano poco, cura a chi è a terra, magia più forte, poi colpi; altrimenti ci si avvicina. */
 function turno(st, rng) {
   const s = st.scontro, c = CB.attivo(s), fai = (m) => CB.azione(s, m, { rng }).ok;
@@ -91,8 +107,11 @@ function turno(st, rng) {
     const nem = vivi('mostri').sort((a, b) => G.distanza(a, c) - G.distanza(b, c) || a.hp - b.hp);
     if (!nem.length) break;
     const v = nem[0], dist = G.distanza(v, c);
+    const ogg = ST.elenco(s, c).find((o) => o.ok && !o.bersagli.some((t) => t.lato === 'pg') && (o.bersagli.length >= 2 || o.bersagli.some((t) => t.ruolo === 'capo')));
+    if (ogg && fai({ tipo: 'oggetto', id: ogg.id })) continue;
     const pot = PV.elenco(s, c).filter((p) => p.ok).find((p) => ({ ira: dist <= 6, forma: dist <= 6, innata: true, preda: true, ispirazione: true, punizione: dist <= 1, impeto: dist <= 1, raffica: dist <= 1,
-      recupera_fiato: c.hp < c.hpMax / 2, recupero_arcano: true, patto_oscuro: true, mira_ferma: dist <= 1 || c.attacchi.some((a) => a.gittata), mani: c.hp < c.hpMax / 3 }[p.id]));
+      recupera_fiato: c.hp < c.hpMax / 2, recupero_arcano: true, patto_oscuro: true, mira_ferma: dist <= 1 || c.attacchi.some((a) => a.gittata), mani: c.hp < c.hpMax / 3,
+      intesa: dist <= 6, scatto_furioso: dist > 6 || c.hp < c.hpMax / 2, soffio: dist <= 3 && nem.filter((o) => G.distanza(o, c) <= 3).length >= (c.livello >= 5 ? 1 : 2) }[p.id]));
     if (pot) { const b = pot.bersaglio === 'alleato' ? c.id : pot.bersaglio === 'nemico' || pot.bersaglio === 'nemico_lontano' ? v.id : null; if (fai({ tipo: 'potere', id: pot.id, bersaglio: b })) continue; }
     const mag = MG.elenco(s, c).filter((x) => x.ok).map((x) => D5.INCANTESIMI[x.id]);
     const giu = Object.values(s.creature).find((o) => o.lato === 'pg' && o.stato === 'privo_di_sensi');
@@ -129,6 +148,10 @@ function turno(st, rng) {
     }
     break;
   }
+  if (!s.finito && CB.attivo(s) === c && c.stato === 'attivo') {
+    const nem = vivi('mostri').sort((a, b) => G.distanza(a, c) - G.distanza(b, c));
+    if (nem.length) esci(s, c, nem, fai, rng);
+  }
   if (!s.finito && CB.attivo(s) === c) DEMO.bottone({ scontro: s, selezione: null, modo: null, log: [], eventi: [], messaggio: '' }, 'fine', { rng });
 }
 function partita(gruppo, strato, lista, origine, modo, seed) {
@@ -141,26 +164,31 @@ function partita(gruppo, strato, lista, origine, modo, seed) {
     c.hpMax = c.hp = Math.round(c.hpMax * DUREZZA);
     for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (DUREZZA - 1));
   }
-  for (let i = 0; i < 400 && !st.scontro.finito; i++) turno(st, rng);
-  return { vinta: st.scontro.esito === 'vittoria', giri: st.scontro.round };
+  let caduto = false;
+  const eroi = Object.values(st.scontro.creature).filter((c) => c.lato === 'pg');
+  for (let i = 0; i < 400 && !st.scontro.finito; i++) { turno(st, rng); caduto = caduto || eroi.some((c) => c.stato !== 'attivo'); }
+  return { vinta: st.scontro.esito === 'vittoria', giri: st.scontro.round, caduto, vita: eroi.reduce((t, c) => t + c.hp / c.hpMax, 0) / eroi.length };
 }
 function misura(gruppo, strati, modo, N) {
-  let perse = 0, tot = 0, giri = 0, bp = 0, bt = 0;
+  let perse = 0, tot = 0, giri = 0, bp = 0, bt = 0, cad = 0, cadCapi = 0;
   for (const st of strati) for (let k = 0; k < N; k++) for (const capo of [0, 1]) {
     const id = capo ? (st === 11 ? (k % 2 ? 'nyarlathotep' : 'tsathoggua') : NV.capo(st).id) : NV.comuni(st)[k % NV.comuni(st).length].id;
     const r = partita(gruppo, st, [[id]], 'evento', modo, 1000 * st + k + 1);
-    tot++; giri += r.giri; if (!r.vinta) perse++;
-    if (capo) { bt++; if (!r.vinta) bp++; }
+    tot++; giri += r.giri; if (!r.vinta) perse++; if (r.caduto) cad++;
+    if (capo) { bt++; if (!r.vinta) bp++; if (r.caduto) cadCapi++; }
   }
-  return { perse: perse / tot, capi: bp / bt, giri: giri / tot };
+  return { perse: perse / tot, capi: bp / bt, giri: giri / tot, cade: cad / tot, cadeComuni: (cad - cadCapi) / bt, cadeCapi: cadCapi / bt };
 }
 module.exports = { GRUPPI, misura, partita, scheda, arma };
 if (require.main === module) {
   const N = +process.argv[2] || 40, chi = process.argv[3] && process.argv[3] !== 'tutti' ? process.argv[3].split(',') : Object.keys(GRUPPI);
   const [da, a] = (process.argv[4] || '0-11').split('-').map(Number), strati = Array.from({ length: (a == null ? da : a) - da + 1 }, (_, i) => da + i);
   const pc = (x) => String(Math.round(x * 100)).padStart(3) + '%';
-  for (const g of chi) {
-    const r = [null, 'tutte'].map((m) => misura(GRUPPI[g], strati, m, N));
-    console.log(`${g.padEnd(12)} senza ${pc(r[0].perse)} (capi ${pc(r[0].capi)}, ${r[0].giri.toFixed(1)} giri)   con ${pc(r[1].perse)} (capi ${pc(r[1].capi)}, ${r[1].giri.toFixed(1)} giri)`);
+  // MODO=senza: solo senza armi speciali, metà del tempo
+  for (const g of chi) for (const m of process.env.MODO === 'senza' ? [null] : [null, 'tutte']) {
+    for (const blocco of process.env.STRATI ? strati.map((x) => [x]) : [strati]) {
+    const r = misura(GRUPPI[g], blocco, m, N);
+    console.log(`${g.padEnd(12)}${process.env.STRATI ? ' s' + String(blocco[0]).padStart(2, '0') : ''} ${m ? 'con  ' : 'senza'} armi: perse ${pc(r.perse)} (capi ${pc(r.capi)})   qualcuno cade ${pc(r.cade)} (comuni ${pc(r.cadeComuni)}, capi ${pc(r.cadeCapi)})   ${r.giri.toFixed(1)} giri`);
+    }
   }
 }
