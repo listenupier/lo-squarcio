@@ -25,16 +25,16 @@ test('figure dipinte: mai mescolate con le miniature', () => {
 });
 
 test('ogni figura dipinta ha il suo file, e il prestito copre tutte le classi', () => {
-  for (const d of Object.values(S.DIPINTE)) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', d.file + '.webp')), d.file);
+  for (const d of Object.values(S.DIPINTE)) for (const l of ['fronte', 'retro']) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', d.file + '-' + l + '.webp')), d.file + ' ' + l);
   assert.equal(Object.keys(S.PRESTITO).length, 12);
 });
 
 test('la sagoma poggia sulla casella e l\'ombra cade in basso a sinistra da ogni lato', () => {
-  for (const d of Object.values(S.DIPINTE)) for (const v of [1, -1]) {
-    const q = S.angoli(d, v);
+  for (const d of Object.values(S.DIPINTE)) for (const v of [1, -1]) for (const spalle of [false, true]) {
+    const q = S.angoli(d, v, spalle);
     assert.ok(Math.min(...q.figura.map((p) => p[1])) <= 0 && Math.min(...q.figura.map((p) => p[1])) > -0.2);
     const larga = q.figura[1][0] - q.figura[0][0];
-    assert.ok(Math.abs(larga - d.alto * d.lati) < 1e-9);
+    assert.ok(Math.abs(larga - d.alto * d[spalle ? 'retro' : 'fronte'].lati) < 1e-9);
     assert.ok(q.ombra[0][0] < q.figura[0][0] && q.ombra[0][2] > 0);
   }
 });
@@ -56,4 +56,37 @@ test('figure in fila: si scostano a lati alterni, chi è solo resta al centro', 
   assert.ok(Math.abs(pc.a) > 0.1 && Math.abs(pc.a) < 0.3);
   assert.equal(pc.d, 0);
   assert.equal(S.sfalsa(posti, -Math.PI / 2).a, 0); // sul telefono la stessa fila sta affiancata
+});
+
+test('chi si muove si volta: di spalle solo se va soprattutto lontano da chi guarda', () => {
+  assert.deepEqual(S.orienta(3, 0, 0), { verso: 1, spalle: false });
+  assert.deepEqual(S.orienta(-1, -3, 0), { verso: -1, spalle: true });
+  assert.deepEqual(S.orienta(2, -2, 0), { verso: 1, spalle: false });
+  assert.deepEqual(S.orienta(0, 2, 0), { verso: 0, spalle: false });
+  assert.deepEqual(S.orienta(3, 1, -Math.PI / 2), { verso: 1, spalle: true }); // visto dal lato corto, lontano è verso est
+});
+
+test('telefono in orizzontale: caselle da circa 50 pixel, e i comandi appoggiati sulla mappa non coprono il campo', () => {
+  const z = S.zoomAdatto(530 / 345, 11, 10, 8, 0);
+  const casella = (345 * z) / 11;
+  assert.ok(casella > 47 && casella < 54, casella);
+  const m = { sopra: 0.12, sotto: 0.1, sinistra: 0, destra: 0 };
+  const zm = S.zoomAdatto(530 / 345, 11, 10, 8, 0, m);
+  assert.ok(zm < z && (8 * S.SIN * 345 * zm) / 11 < 345 * (1 - m.sopra - m.sotto));
+});
+
+test('arredi v4: ogni pezzo sta nelle sue caselle e il tabellone resta leggero', () => {
+  const A = require('../js/arredi3d.js');
+  delete globalThis.SQ_ARREDI_DATI;
+  require('../art/arredi/strato_01v4.js');
+  const modelli = A.sciogli(globalThis.SQ_ARREDI_DATI['0v4']);
+  delete globalThis.SQ_ARREDI_DATI;
+  for (const uso of ['blocco', 'blocco2', 'luce', 'minuto', 'fondo', 'bordo']) assert.ok(modelli.some((m) => m.uso === uso), uso);
+  for (const m of modelli) {
+    assert.ok(m.i / 3 < 3500, m.n);
+    if (m.uso !== 'blocco' && m.uso !== 'blocco2') continue;
+    for (let i = 0; i < m.v; i++) {
+      assert.ok(Math.abs(m.pos[i * 3]) <= (m.uso === 'blocco2' ? 1 : 0.5) * 2000 && Math.abs(m.pos[i * 3 + 2]) <= 0.5 * 2000, m.n);
+    }
+  }
 });

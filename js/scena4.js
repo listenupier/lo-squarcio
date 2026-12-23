@@ -8,20 +8,23 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinte solo se tutti in campo ce l'hanno: i due stili non si mescolano
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20261222a';
+  const VERSIONE = '20261223a';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
 
-  /* luce = correzione dell'esposizione (le tavole non sono tutte chiare uguali), alto = altezza sullo schermo in caselle (dalle misure della tavola, un filo ridotte: le file si coprono), piede = punto d'appoggio nell'immagine (0-1, dal basso) */
+  /* alto = altezza sullo schermo in caselle; fronte e retro: lati = larghezza/altezza, piede = punto d'appoggio da sinistra (0-1).
+     Immagini e misure escono da scripts/scena4/prepara.py: file <nome>-fronte.webp e <nome>-retro.webp, tutte rivolte a destra */
+  const PIEDE = 0.045;                      // i piedi visti dall'alto poggiano un filo sopra il bordo dell'immagine
+  const ESPOSIZIONE = '2.8';                // quanto le figure staccano dal pavimento scuro
   const DIPINTE = {
-    borin: { file: 'borin', luce: 1.45, lati: 0.652, alto: 1.02, piede: [0.456, 0.03], guarda: 1 },
-    maren: { file: 'maren', luce: 1.1, lati: 0.593, alto: 1.2, piede: [0.512, 0.03], guarda: 1 },
-    pip: { file: 'pip', luce: 1.8, lati: 0.56, alto: 0.9, piede: [0.527, 0.03], guarda: 1 },
-    lyra: { file: 'lyra', luce: 1.75, lati: 0.633, alto: 1.24, piede: [0.459, 0.03], guarda: 1 },
-    harkul: { file: 'harkul', luce: 0.95, lati: 0.767, alto: 1.18, piede: [0.54, 0.06], guarda: -1 },
-    veyrn: { file: 'veyrn', luce: 0.85, lati: 0.856, alto: 0.96, piede: [0.3, 0.09], guarda: -1 },
-    sodd: { file: 'sodd', luce: 0.85, lati: 0.682, alto: 1.2, piede: [0.45, 0.06], guarda: -1 }
+    borin: { file: 'borin', alto: 1.05, guarda: 1, fronte: { lati: 0.559, piede: 0.573 }, retro: { lati: 0.602, piede: 0.453 } },
+    maren: { file: 'maren', alto: 1.22, guarda: 1, fronte: { lati: 0.393, piede: 0.506 }, retro: { lati: 0.395, piede: 0.438 } },
+    pip: { file: 'pip', alto: 0.93, guarda: 1, fronte: { lati: 0.447, piede: 0.555 }, retro: { lati: 0.437, piede: 0.492 } },
+    lyra: { file: 'lyra', alto: 1.3, guarda: 1, fronte: { lati: 0.347, piede: 0.473 }, retro: { lati: 0.35, piede: 0.397 } },
+    harkul: { file: 'harkul', alto: 1.18, guarda: 1, fronte: { lati: 0.378, piede: 0.476 }, retro: { lati: 0.388, piede: 0.455 } },
+    veyrn: { file: 'veyrn', alto: 0.88, guarda: 1, fronte: { lati: 0.533, piede: 0.478 }, retro: { lati: 0.527, piede: 0.466 } },
+    sodd: { file: 'sodd', alto: 1.22, guarda: 1, fronte: { lati: 0.567, piede: 0.563 }, retro: { lati: 0.576, piede: 0.49 } }
   };
   const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra' };
 
@@ -48,17 +51,27 @@
   const giro = (largo, alto, cols, rows) => (cols > rows && largo < 700 && largo < alto ? -Math.PI / 2 : 0);
   /* assi di chi guarda, sul pavimento: destra e verso chi guarda */
   const assi = (g) => ({ dx: Math.cos(g), dz: -Math.sin(g), vx: Math.sin(g), vz: Math.cos(g) });
-  function zoomAdatto(aspetto, frustum, cols, rows, g) {
+  /* margini: quanta parte del riquadro è coperta dai comandi, da 0 a 1 */
+  function zoomAdatto(aspetto, frustum, cols, rows, g, margini) {
+    const m = margini || { sopra: 0, sotto: 0, sinistra: 0, destra: 0 };
     const largo = g ? rows : cols, fondo = g ? cols : rows;
-    return Math.max(0.3, Math.min(2.4, (frustum * aspetto) / (largo + 0.7), frustum / (fondo * SIN + 1.5)));
+    return Math.max(0.3, Math.min(2.4, (frustum * aspetto * (1 - m.sinistra - m.destra)) / (largo + 0.7), (frustum * (1 - m.sopra - m.sotto)) / (fondo * SIN + 1.5)));
   }
 
   /* i quattro angoli della sagoma in piedi e della sua ombra a terra; coordinate di chi guarda, piede nell'origine */
-  function angoli(d, verso) {
-    const h = d.alto / COS, w = d.alto * d.lati, u = verso === d.guarda ? d.piede[0] : 1 - d.piede[0];
-    const x0 = -u * w, y0 = -d.piede[1] * h;
+  function angoli(d, verso, spalle) {
+    const lato = d[spalle ? 'retro' : 'fronte'];
+    const h = d.alto / COS, w = d.alto * lato.lati, u = verso === d.guarda ? lato.piede : 1 - lato.piede;
+    const x0 = -u * w, y0 = -PIEDE * h;
     const figura = [[x0, y0 + h, 0], [x0 + w, y0 + h, 0], [x0, y0, 0], [x0 + w, y0, 0]];
     return { figura, ombra: figura.map(([x, y]) => [x + OMBRA.x * y, 0, OMBRA.z * y]), specchiata: verso !== d.guarda, altezza: h + y0 };
+  }
+
+  /* dove guarda chi si sposta (o fissa un bersaglio) di dx,dy caselle: verso = destra/sinistra dello schermo (0 = resta com'è),
+     spalle = va soprattutto lontano da chi guarda */
+  function orienta(dx, dy, g) {
+    const lato = g ? dy : dx, avanti = g ? -dx : dy;
+    return { verso: Math.sign(lato), spalle: -avanti > Math.abs(lato) };
   }
 
   /* figure in fila una dietro l'altra: si spostano a turno di lato, così nessuna sparisce dietro quella davanti.
@@ -100,12 +113,12 @@
   /* pavimento e arredi: la tinta del vecchio atlante sparisce, resta il chiaroscuro, con sopra la pietra dipinta */
   function vesteScena(mat, o) {
     mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } });
+      Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? '' : 'attribute float lume;'))
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.' : 'lume'};`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + GLSL)
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + GLSL)
         .replace('#include <output_fragment>', `
           vec2 qC=vMondo.xz/uMisura+.5;vec2 qD=clamp(qC,vec2(.5)/uMisura,1.-vec2(.5)/uMisura);
           vec2 qF=(qC-clamp(qC,0.,1.))*uMisura;float fuori=length(qF);
@@ -113,9 +126,10 @@
           float tono=chiaroreV(diffuseColor.rgb),arriva=chiaroreV(outgoingLight)/max(tono,.02);
           ${o.pavimento
             ? '// la luce arriva da dietro: senza questo i muri di fondo butterebbero davanti a sé una striscia nera e netta\narriva=mix(arriva,max(arriva,1.),dietro*smoothstep(0.,.8,fuori));'
-            : '// ostacoli sempre leggibili, anche dove è buio; i muri di fondo si sciolgono nella nebbia verso l\'alto\nchiaro=max(chiaro,.55);if(rumore(gl_FragCoord.xy)+.5<dietro*smoothstep(1.,2.5,vMondo.y+rumore(floor(vMondo.xz*3.))*.3))discard;'}
+            : '// ostacoli sempre leggibili, anche dove è buio; i muri di fondo si sciolgono nella nebbia verso l\'alto\nchiaro=max(chiaro,.8);float sfuma=max(dietro*smoothstep(1.,2.5,vMondo.y),smoothstep(2.6,4.2,fuori)*(1.-dietro));if(sfuma>.98)discard;diffuseColor.a*=1.-sfuma;'}
           ${o.pavimento
-            ? 'float pietra=texture2D(uPietra,vMondo.xz/vec2(7.,8.6)).r;tono=smoothstep(.0,.055,tono)*(.16+pietra*.78)+tono*.15;'
+            ? 'vec2 qL=vec2(dot(vMondo.xz,uAssi.xy),-dot(vMondo.xz,uAssi.zw))/3.23;float usura=smoothstep(.4,.56,texture2D(uPietra,vMondo.xz/37.+.3).r);\n'
+              + 'float lastra=mix(texture2D(uIntero,qL).r,texture2D(uRotto,qL).r,usura);float pietra=mix(texture2D(uPietra,vMondo.xz/vec2(7.,8.6)).r,lastra,.68);tono=smoothstep(.0,.055,tono)*(.16+pietra*.78)+tono*.15;'
             : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
@@ -144,8 +158,8 @@
           float l=chiaroreV(outgoingLight);
           float quanta=mix(.92,1.25,clamp((fascio(vPiede)-.42)/.7,0.,1.))*mix(.5,1.,smoothstep(-.02,.42,vQuota));
           ${o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
-          l*=.45+.95*max(0.,dot(nN,dL));outgoingLight=mix(rampa(l*.8),outgoingLight*.8,.16);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo);outgoingLight+=.012*vec3(1.04,1.,.92);
-          float filo=diffuseColor.a*(1.-texture2D(map,vUv+vec2(uLato*.014,.009)).a);outgoingLight+=filo*vec3(.42,.39,.33)*smoothstep(.15,.7,vQuota);`}
+          l*=.45+.95*max(0.,dot(nN,dL));outgoingLight=mix(rampa(l*.8),outgoingLight*.8,.16);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=pow(outgoingLight,vec3(2.1))*${ESPOSIZIONE};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
+          float filo=diffuseColor.a*(1.-texture2D(map,vUv+vec2(uLato*.014,.009)).a);outgoingLight+=filo*vec3(.26,.24,.2)*smoothstep(.15,.7,vQuota);`}
           outgoingLight*=quanta*(1.+rumore(gl_FragCoord.xy)*.09);
           #include <output_fragment>`);
     };
@@ -175,7 +189,7 @@
     return c;
   }
 
-  const API = { STRATI, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, giro, assi, zoomAdatto, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { STRATI, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, orienta, giro, assi, zoomAdatto, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
