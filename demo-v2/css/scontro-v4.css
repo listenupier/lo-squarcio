@@ -383,3 +383,7 @@
 .strada ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.35}
 .strada li small{display:block;color:#d98a78;font-size:12px}
 .strada .bt{margin-top:auto;min-height:48px}
+
+/* il telefono che ospita non risponde (ui.js, mostraPerso) */
+#perso{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:900;display:flex;gap:14px;align-items:center;box-sizing:border-box;width:min(640px,calc(100vw - 32px));padding:12px 16px;background:#14100d;border:1px solid #8d1d1d;color:#e4dac2;font-size:15px;line-height:1.35}
+#perso p{margin:0;flex:1}#perso .bt{flex:none;min-height:48px;margin:0}

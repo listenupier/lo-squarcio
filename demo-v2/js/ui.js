@@ -101,18 +101,46 @@ function colore(id){const s=S();const i=s?s.membri.indexOf(id):-1;return COL[(i<
 const get=(p)=>`<span class="get" style="--c:${colore(p.id)}" title="${esc(p.nome)}">${esc(p.nome.slice(0,1).toUpperCase())}</span>`;
 
 /* ---------- rete ---------- */
-function stato(t,ok){const e=$('#stato');e.className=ok===true?'ok':ok===false?'ko':'';if(ok===true&&/^Tavolo aperto/.test(t)&&APP.code&&!NET.LOCALE)t='Tavolo '+APP.code;e.innerHTML='<i></i>'+esc(t)}
+function stato(t,ok){const e=$('#stato');e.className=ok===true?'ok':ok===false?'ko':'';if(ok===true&&/^Tavolo aperto/.test(t)&&APP.code&&!NET.LOCALE)t='Tavolo '+APP.code;e.innerHTML='<i></i>'+esc(t);tavoloPerso(ok)}
+/* passare il tavolo: se il telefono che ospita sparisce, un ospite continua con la sua copia, sullo stesso codice */
+const ATTESA_TAVOLO=10000;let persoT=null;
+const copiaTavolo=()=>{const o=LS.get('sq_ospite');return APP.mode==='client'?(APP.S||(o?.code===APP.code?o.S:null)):null};
+function tavoloPerso(ok){
+ if(ok===true||APP.mode!=='client'){clearTimeout(persoT);persoT=null;$('#perso')?.remove();return}
+ if(ok!==false||persoT||NET.LOCALE)return;
+ const guarda=()=>{persoT=null;if(APP.mode!=='client')return;if(!copiaTavolo()||!NET.inRete){persoT=setTimeout(guarda,3000);return}mostraPerso()};
+ persoT=setTimeout(guarda,ATTESA_TAVOLO);
+}
+function mostraPerso(prendo){
+ let e=$('#perso');if(!e){e=document.createElement('div');e.id='perso';e.setAttribute('role','alert');document.body.appendChild(e)}
+ e.innerHTML=prendo?'<p><b>Prendo il tavolo…</b> Può volerci un minuto. Tieni acceso lo schermo.</p>':'<p><b>Il telefono che ospita non risponde.</b> Se è spento, la partita può continuare da qui. Gli altri rientrano da soli.</p><button type="button" class="bt" data-u="prendi_tavolo">Continua da questo telefono</button>';
+}
+function prendiTavolo(){
+ const copia=copiaTavolo(),code=APP.code;if(!copia)return;mostraPerso(true);
+ const partito=NET.prendi(peer=>{
+  const S1=copiaTavolo()||copia,mia=LS.get('sq_lobby');
+  /* la partita che questo telefono aveva aperto per conto suo non si perde: va tra le copie di sicurezza */
+  if(mia?.v===3&&mia.c?.seme!==S1.c?.seme){const bk=LS.get('sq_bk',[]);bk.unshift({t:Date.now(),k:'prima',cap:mia.c?.cap,scena:mia.c?.scena||mia.c?.fase,S:mia});while(bk.length>3)bk.pop();LS.set('sq_bk',bk)}
+  APP.S=S1;LS.set('sq_lobby',S1);LS.del('sq_ospite');$('#perso')?.remove();apriLobby(code,peer);cambiato();toast('Ora il tavolo è su questo telefono');
+ },torna=>{$('#perso')?.remove();persoT=null;toast(torna?'Il tavolo ha risposto: si continua come prima':'Il tavolo è ancora aperto su un altro telefono');if(!torna)tavoloPerso(false)});
+ if(!partito)$('#perso')?.remove();
+}
+/* il codice è occupato: mentre ero spento qualcuno ha preso il tavolo? Provo a entrare; se nessuno risponde riapro il mio */
+function rientra(code){
+ const mio=APP.S;NET.chiudi();clearInterval(tick);LS.set('sq_ospite',{code,S:mio});entra(code);
+ setTimeout(()=>{if(APP.mode!=='client'||APP.code!==code)return;if(APP.S){toast('Il tavolo è passato a un altro telefono: sei rientrato');return}NET.chiudi();APP.S=mio;apriLobby(code)},20000);
+}
 let tick=null;
-function apriLobby(code){
+function apriLobby(code,peer){
  APP.mode='host';APP.code=code;LS.set('sq_hostcode',code);LS.del('sq_join');
  NET.host(code,DEV,(m,dev,risp)=>{
   if(m.type==='ciao'){risp({type:'stato',S:APP.S});return}
   if(m.type==='ai_richiesta'){rispostaMaster(m).then(r=>risp(r));return}
-  const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato);
+  const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato,{peer,occupato:()=>rientra(code)});
  clearInterval(tick);tick=setInterval(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},2000);
  render();
 }
-function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){APP.S=m.S;sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
+function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){APP.S=m.S;LS.set('sq_ospite',{code,S:m.S});sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
 /* Salvataggio automatico: a ogni cambiamento sul telefono dell'host; copie di sicurezza a ogni scena e dopo ogni scontro. */
 let saveK='',saveErr=0;
 function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
@@ -1193,6 +1221,7 @@ document.addEventListener('click',e=>{
   case 'riprendi':{APP.mio=v;LS.set('sq_mio',v);SFX.play('gettone');manda({type:'riprendi',pid:v});return}
   case 'nuovo_pg':APP.creaNuovo=true;return render();
   case 'nuovo_pg_x':APP.creaNuovo=false;return render();
+  case 'prendi_tavolo':return prendiTavolo();
   case 'riapri':APP.S=LS.get('sq_lobby');return apriLobby(LS.get('sq_hostcode')||codice());
   case 'importa':{try{const x=JSON.parse($('#imp').value);if(x?.v!==3||!x.c||!x.pgs)throw 0;APP.S=x;LS.set('sq_lobby',x);apriLobby(codice())}catch(z){toast('Salvataggio non valido')}return}
   case 'esci':return esci();
