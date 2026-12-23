@@ -354,6 +354,8 @@
 }
 /* telefoni stretti in orizzontale: i nomi lunghi («Dardo Incantato», «Scheda di Borin») vanno a capo invece di finire tagliati */
 @media (max-width:950px) and (max-height:560px) and (orientation:landscape){
- :root[data-ui=aaa] .sv4 .sv4-azioni .sv4-voce{width:100%;max-width:100%;box-sizing:border-box;white-space:normal}
+ :root[data-ui=aaa] .sv4 .sv4-azioni .sv4-voce{width:100%;max-width:100%;box-sizing:border-box;white-space:normal;height:auto!important}
+ :root[data-ui=aaa] .sv4 .sv4-lista .sv4-tel-pot>.sv4-pot{height:auto!important;min-height:max-content!important;padding-block:5px!important}
+ :root[data-ui=aaa] .sv4 .sv4-lista,:root[data-ui=aaa] .sv4 .sv4-tel-pot{grid-auto-rows:max-content}
  :root[data-ui=aaa] .sv4 .sv4-pot .sv4-et,:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{font-size:13.5px!important;white-space:normal;overflow-wrap:break-word}
 }
