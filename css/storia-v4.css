@@ -1,0 +1,120 @@
+/* Storia v4 (?ui=aaa): scena con le scelte, accampamento / città, diario.
+   Stesso linguaggio delle tavole v4: nero caldo, osso, sangue, titoli Playfair in minuscolo,
+   testo Noto Serif, filo sottile al posto delle cornici, pennellata rossa sulla scelta presa.
+   Tutto dentro .st4 (js/ui.js), così il resto dello stile aaa non cambia. */
+.st4{
+ --s4-nero:#0b0a09;--s4-osso:#e4dac2;--s4-osso-2:#c9bda6;--s4-osso-3:#9d927f;--s4-linea:rgba(228,218,194,.2);
+ --s4-sangue:#8e2a2a;--s4-t:"Playfair Display","Noto Serif",Georgia,serif;--s4-f:"Noto Serif",Georgia,serif;
+ --s4-pen:url(../art/home/normale.svg);--s4-pen-on:url(../art/home/scelto.svg);
+ color:var(--s4-osso);font-family:var(--s4-f)
+}
+
+/* testata e schede come nelle altre schermate v4 */
+:root[data-ui=aaa] body:has(.st4){background:var(--hv-nero,#0b0a09)!important}
+:root[data-ui=aaa] body:has(.st4) header.top{background:linear-gradient(#0b0a09,rgba(11,10,9,.86))!important;border:0!important;box-shadow:none!important}
+:root[data-ui=aaa] body:has(.st4) #tabs button{font-family:"Noto Serif",Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;color:#e4dac2!important;background:none!important}
+:root[data-ui=aaa] body:has(.st4) #tabs button svg{display:none}
+:root[data-ui=aaa] body:has(.st4) #tabs button[aria-current]::after{content:"";position:absolute;left:15%;right:15%;top:auto;bottom:2px;width:auto;height:4px;margin:0;background:url(../art/home/scelto.svg) center/100% 100%;border:0;filter:none}
+:root[data-ui=aaa] body:has(.st4) #tabs button[aria-current]::before{display:none}
+
+/* ---------- caratteri: niente maiuscolo spaziato ---------- */
+:root[data-ui=aaa] .st4 :is(h1,h2,h3,.sec:not(.bt),.nm,.tit,b,.bt){text-transform:none!important;letter-spacing:0!important}
+:root[data-ui=aaa] .st4 :is(h1,h2,h3,.sec:not(.bt),.carta .nm,.mat .tit){font-family:var(--s4-t)!important;font-weight:400!important}
+:root[data-ui=aaa] .st4 :is(p,.tx,.ds,li,.sm,.xs){font-family:var(--s4-f)!important}
+
+/* titoli di sezione: corsivo a sinistra, filo che sfuma; via i rombi */
+:root[data-ui=aaa] .st4 .sec:not(.bt){justify-content:flex-start!important;gap:12px!important;margin:22px 0 10px!important;font-size:clamp(17px,1.4vw,22px)!important;font-style:italic;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4 .sec:not(.bt)::before{display:none!important}
+:root[data-ui=aaa] .st4 .sec:not(.bt)::after{content:""!important;flex:1;height:1px!important;background:linear-gradient(90deg,var(--s4-linea),transparent)!important}
+
+/* pannelli: niente blu né cornici a rombi, solo velo scuro e filo in alto */
+:root[data-ui=aaa] .st4 :is(.mat,.carta){border:0!important;border-top:1px solid var(--s4-linea)!important;border-radius:0!important;background:rgba(11,10,9,.62)!important;box-shadow:none!important}
+:root[data-ui=aaa] .st4 .mat{padding:12px 0 0!important;background:transparent!important}
+:root[data-ui=aaa] .st4 .mat>.carta{border-top:0!important;background:transparent!important}
+:root[data-ui=aaa] .st4 .mat .tit{border:0!important;padding:0 0 8px!important;font-size:15px!important;font-style:italic;color:var(--s4-osso-2)!important}
+:root[data-ui=aaa] .st4 .mat .tit::before{display:none!important}
+:root[data-ui=aaa] .st4 :is(.mat,.carta)::before,:root[data-ui=aaa] .st4 :is(.mat,.carta)::after{display:none!important}
+:root[data-ui=aaa] .st4 .carta b{color:var(--s4-osso)}
+:root[data-ui=aaa] .st4 :is(.mut,.xs,.ds){color:var(--s4-osso-3)!important}
+
+/* pulsanti: pennellata; quello principale rosso */
+:root[data-ui=aaa] .st4 .bt{min-height:44px;padding:.4em 1.4em!important;border:0!important;border-radius:0!important;clip-path:none!important;background:var(--s4-pen) center/100% 100% no-repeat!important;box-shadow:none!important;color:var(--s4-osso)!important;font:italic 400 16px/1.2 var(--s4-f)!important}
+:root[data-ui=aaa] .st4 .bt::before,:root[data-ui=aaa] .st4 .bt::after{display:none!important}
+:root[data-ui=aaa] .st4 .bt.sang,:root[data-ui=aaa] .st4 .bt:is(:hover,:focus-visible):not(:disabled){background-image:var(--s4-pen-on)!important}
+:root[data-ui=aaa] .st4 .bt:focus-visible{outline:1px solid var(--s4-osso)!important;outline-offset:3px}
+:root[data-ui=aaa] .st4 .bt:disabled{opacity:.42;filter:grayscale(1)}
+:root[data-ui=aaa] .st4 .bt svg{width:18px;height:18px;vertical-align:-3px}
+:root[data-ui=aaa] .st4 .bt.full{width:100%}
+
+/* secondari: senza pennellata, solo un filo osso sotto */
+:root[data-ui=aaa] .st4 .bt.leg{background:linear-gradient(var(--s4-linea),var(--s4-linea)) center bottom/80% 1px no-repeat!important;color:var(--s4-osso-2)!important}
+:root[data-ui=aaa] .st4 .bt.leg:is(:hover,:focus-visible):not(:disabled){background:var(--s4-pen) center/100% 100% no-repeat!important;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4 .carta b{font-family:var(--s4-f)!important;font-variant:normal!important;font-weight:600!important}
+
+/* ---------- testata dipinta (campo, città) ---------- */
+:root[data-ui=aaa] .st4 .hero{border:0!important;box-shadow:none!important;border-radius:0!important}
+:root[data-ui=aaa] .st4 .hero .tx{background:linear-gradient(180deg,transparent 20%,rgba(11,10,9,.78) 70%,var(--s4-nero))!important}
+:root[data-ui=aaa] .st4 .hero .tx p{font:italic 400 clamp(14px,1.2vw,19px) var(--s4-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--s4-osso-2)!important}
+:root[data-ui=aaa] .st4 .hero h1{font:400 clamp(34px,5vw,72px)/1.02 var(--s4-t)!important;letter-spacing:0!important;text-transform:none!important;color:var(--s4-osso)!important;text-shadow:0 2px 14px #000}
+:root[data-ui=aaa] .st4 .carta.storia{border-left:0!important}
+:root[data-ui=aaa] .st4 .carta.storia .tx{font-size:clamp(16px,1.2vw,20px)!important;line-height:1.6!important;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4 .carta.storia .tx::first-letter{font-family:var(--s4-t)!important;color:#c4473f!important}
+
+/* sede, fucina, mercato: tessere col filo a sinistra, prezzo in osso */
+:root[data-ui=aaa] .st4 .banco>.carta{border-top:0!important;border-left:1px solid var(--s4-linea)!important;background:linear-gradient(90deg,rgba(228,218,194,.04),transparent)!important}
+:root[data-ui=aaa] .st4 .banco .nm{font-size:18px!important;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4 .prezzo{color:var(--s4-osso-2)!important;font-family:var(--s4-f)!important}
+:root[data-ui=aaa] .st4 .schede button{font-family:var(--s4-f)!important;text-transform:none!important;letter-spacing:0!important;border-radius:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--s4-osso-3)!important;position:relative}
+:root[data-ui=aaa] .st4 .schede button[aria-pressed=true]{color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4 .schede button[aria-pressed=true]::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:4px;background:var(--s4-pen-on) center/100% 100%}
+
+/* gettoni: si posano con un piccolo colpo */
+.st4 .gettoni .get{animation:s4-posa .42s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes s4-posa{from{transform:translateY(-14px) scale(1.3);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- scena ---------- */
+:root[data-ui=aaa] .st4-scena .carta.storia{background:transparent!important;border:0!important;padding:0!important}
+:root[data-ui=aaa] .st4-scena .carta.storia .art{border:0!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+:root[data-ui=aaa] .st4-scena .carta.storia .nm{font:400 clamp(24px,2.4vw,38px)/1.1 var(--s4-t)!important;color:var(--s4-osso)!important;margin:4px 0 8px!important}
+.st4-scena .carta.storia{animation:s4-entra .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes s4-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* le scelte: righe col filo; la pennellata rossa arriva dietro la scelta presa */
+:root[data-ui=aaa] .st4 .scelta-fascia{position:relative;isolation:isolate;border:0!important;border-bottom:1px solid var(--s4-linea)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:12px 14px 12px 16px!important;text-align:left;transition:background-color .2s}
+:root[data-ui=aaa] .st4 .scelta-fascia::before{content:""!important;position:absolute!important;inset:4px -6px!important;width:auto!important;z-index:-1;background:var(--s4-pen-on) center/100% 100% no-repeat!important;transform:scaleX(0);transform-origin:0 50%;transition:transform .38s cubic-bezier(.2,.8,.3,1)}
+:root[data-ui=aaa] .st4 .scelta-fascia:is(:hover,:focus-visible):not(:disabled){background:rgba(228,218,194,.05)!important}
+:root[data-ui=aaa] .st4 .scelta-fascia:is(.mia,[aria-pressed=true])::before{transform:scaleX(1)}
+:root[data-ui=aaa] .st4 .scelta-fascia .nm{font:italic 400 clamp(17px,1.35vw,22px)/1.25 var(--s4-t)!important;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4 .scelta-fascia .tx{font-size:13px!important;color:var(--s4-osso-2)!important}
+:root[data-ui=aaa] .st4 .scelta-fascia:is(.mia,[aria-pressed=true]) .tx{color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4 .scelta-fascia .prob{color:var(--s4-osso)}
+:root[data-ui=aaa] .st4 .scelta-fascia:focus-visible{outline:1px solid var(--s4-osso)!important;outline-offset:-2px}
+.st4 .scelte-lista .scelta-fascia{animation:s4-entra .5s cubic-bezier(.2,.8,.3,1) both}
+.st4 .scelte-lista .scelta-fascia:nth-child(2){animation-delay:.07s}
+.st4 .scelte-lista .scelta-fascia:nth-child(3){animation-delay:.14s}
+.st4 .scelte-lista .scelta-fascia:nth-child(n+4){animation-delay:.21s}
+:root[data-ui=aaa] .st4 .suggerimento{font-style:italic;color:var(--s4-osso-2)!important}
+
+/* ---------- diario ---------- */
+:root[data-ui=aaa] main.wrap:has(>.st4-diario){max-width:920px!important}
+:root[data-ui=aaa] .st4-diario h2{text-align:left!important;font-size:clamp(28px,3vw,44px)!important;margin:12px 0 6px!important;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4-diario h2::before,:root[data-ui=aaa] .st4-diario h2::after{display:none!important}
+:root[data-ui=aaa] .st4-diario ul.log{list-style:none;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+:root[data-ui=aaa] .st4-diario .log li{display:block;position:relative;padding:10px 0 10px 4.2em!important;border-bottom:1px solid var(--s4-linea)!important;font-size:clamp(15px,1.15vw,18px)!important;line-height:1.5;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4-diario .log li time{position:absolute;left:0;top:13px;font:italic 400 12px var(--s4-f)!important;letter-spacing:0!important;color:var(--s4-osso-3)!important}
+:root[data-ui=aaa] .st4-diario .log li b{font-weight:600;color:var(--s4-osso)!important}
+:root[data-ui=aaa] .st4-diario .log li:is(.morte,.fail){color:#e0948a!important}
+:root[data-ui=aaa] .st4-diario .log li:first-child{animation:s4-entra .5s cubic-bezier(.2,.8,.3,1) both}
+
+/* telefono in orizzontale: margini stretti */
+@media (orientation:landscape) and (max-height:500px){
+ :root[data-ui=aaa] .st4 .hero h1{font-size:clamp(28px,7vh,44px)!important}
+ :root[data-ui=aaa] .st4 .sec:not(.bt){margin:14px 0 6px!important;font-size:16px!important}
+ :root[data-ui=aaa] .st4 .scelta-fascia{padding:9px 12px!important}
+ :root[data-ui=aaa] .st4 .scelta-fascia .nm{font-size:16px!important}
+ :root[data-ui=aaa] .st4-scena .carta.storia .nm{font-size:22px!important}
+}
+@media (prefers-reduced-motion:reduce){
+ .st4 *{animation:none!important}
+ :root[data-ui=aaa] .st4 .scelta-fascia::before{transition:none}
+}
