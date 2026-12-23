@@ -72,6 +72,8 @@ function adatta(V,NV,RITMO){
  if(CONS)scene=CONS.conScelte(scene).map(sc=>{const img=sc.img||CONS.ART[sc.id]||(CONS.CITTA.includes(sc.id)?'sfondo_citta':'');return img?{...sc,img}:sc});
  const BIVI=node?require('./bivi_v2.js'):root.SQ_BIVI_V2;
  if(BIVI){const strati={};capitoli.forEach(c=>strati[c.id]=c.strato);scene=BIVI.conBivi(scene,strati)}
+ const IDE=node?require('./identita_v2.js'):root.SQ_IDENTITA_V2;
+ if(IDE)scene=IDE.conIdentita(scene);
  const PROVE=node?require('./prove_v2.js'):root.SQ_PROVE_V2;
  if(PROVE)scene=PROVE.conAbilita(scene);
  /* Il sangue dei Selvani cancella gli Stigmi, a un prezzo (canone C11). */

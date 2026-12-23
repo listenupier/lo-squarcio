@@ -32,10 +32,13 @@ C.nuova=nome=>{const S=SQ.nuovaCampagna(nome);S.v=3;S.c={cap:0,fase:'citta',scen
 
 /* ---------- condizioni ---------- */
 const membri=S=>_.attivi(S);
+/* Chi al tavolo ha l'origine, la classe e la razza chieste (js/content/identita_v2.js). */
+const chiApre=(S,r)=>membri(S).find(p=>(!r.bg||p.background===r.bg)&&(!r.classe||p.classe===r.classe)&&(!r.razza||p.razza===r.razza))||null;
 C.requisito=(S,r)=>{
  if(!r)return true;const m=membri(S),c=S.c;
  if(r.gilda&&!m.some(p=>p.gilda===r.gilda))return false;
  if(r.razza&&!m.some(p=>p.razza===r.razza))return false;
+ if((r.bg||r.classe)&&!chiApre(S,r))return false;
  if(r.segno&&!c.segni[r.segno])return false;
  if(r.nonSegno&&c.segni[r.nonSegno])return false;
  if(r.estratto&&Object.entries(r.estratto).some(([k,v])=>(c.estr||{})[k]!==v))return false;
@@ -45,7 +48,9 @@ C.requisito=(S,r)=>{
  if(r.segni&&!r.segni.every(x=>c.segni[x]))return false;
  return true;
 };
-C.scelte=(S,sc)=>{const l=(sc?.scelte||[]).map((o,i)=>({...o,i})).filter(o=>C.requisito(S,o.req));return l.length?l:(sc?.scelte||[]).slice(0,1).map((o,i)=>({...o,i}))};
+/* una scelta d'identità porta il nome di chi la apre: apre = {id,nome}, ed è lui o lei ad agire */
+const conNome=(S,o)=>{const p=o.identita&&chiApre(S,o.req);return p?{...o,t:o.t.replace(/\{eroe\}/g,p.nome),apre:{id:p.id,nome:p.nome}}:o};
+C.scelte=(S,sc)=>{const l=(sc?.scelte||[]).map((o,i)=>({...o,i})).filter(o=>C.requisito(S,o.req)).map(o=>conNome(S,o));return l.length?l:(sc?.scelte||[]).slice(0,1).map((o,i)=>({...o,i}))};
 /* Varietà: a ogni nuova partita si estraggono la versione di ogni capitolo e le varianti dei testi.
    Un capitolo può avere versioni:[{apertura,chiave,boss,chiusura,sinossi,...}]; una scena testi:["…","…"]. */
 const hash=(str)=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -78,7 +83,8 @@ C.estrai=S=>{const c=S.c;c.seme=c.seme||(Date.now()^Math.floor(SQ.rng()*1e9))>>>
  C.CAP.forEach(b=>{if(b.versioni&&b.versioni.length&&c.estr['v_'+b.id]==null)c.estr['v_'+b.id]=hash(c.seme+':'+b.id)%(b.versioni.length+1)});
  for(const [k,lista] of Object.entries(C.SORTEGGI||{}))if(c.estr[k]==null&&lista.length)c.estr[k]=lista[hash(c.seme+':'+k)%lista.length]};
 C.lettore=S=>{const m=membri(S);return m.length?m[S.c.lettore%m.length]:null};
-C.testo=(S,t)=>String(t||'').replace(/\{nome\}/g,C.lettore(S)?.nome||'').replace(/\{eroe\}/g,S.pgs[S.c.eroe]?.nome||'');
+/* {cacciatore}, {sangue}...: il nome di chi al tavolo ha quell'origine */
+C.testo=(S,t)=>String(t||'').replace(/\{(archivista|cacciatore|chirurgo|esule|sangue|predone)\}/g,(_x,bg)=>(chiApre(S,{bg})||Object.values(S.pgs).find(p=>p.background===bg)||{}).nome||'qualcuno di voi').replace(/\{nome\}/g,C.lettore(S)?.nome||'').replace(/\{eroe\}/g,S.pgs[S.c.eroe]?.nome||'');
 
 /* ---------- effetti ---------- */
 function applicaEffetti(S,e,p){
@@ -464,7 +470,7 @@ function risolviScena(S){
  const conta={},ero=eroe(S);for(const pid in c.voti){const v=c.voti[pid];conta[v]=(conta[v]||0)+(ero&&pid===ero.id?100:1)}
  let best=opts[0].i,max=-1;const lv=c.voti[C.lettore(S)?.id];
  opts.forEach(o=>{const n=conta[o.i]||0;if(n>max||(n===max&&o.i===lv)){best=o.i;max=n}});
- const o=sc.scelte[best],voters=membri(S).filter(p=>c.voti[p.id]===best),pool=ero?[ero]:voters.length?voters:membri(S);
+ const o=opts.find(x=>x.i===best),voters=membri(S).filter(p=>c.voti[p.id]===best),pool=ero?[ero]:voters.length?voters:membri(S);
  let ok=true,chi=ero||C.lettore(S),d=0,tot=0;
  let ab5=null;
  if(o.prova){
@@ -472,8 +478,8 @@ function risolviScena(S){
   if(p5){chi=p5.chi;d=p5.d;tot=p5.tot;ok=p5.ok;ab5=p5.abilita}
   else{const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd)}
   _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:chi.nome,az:o.t})}
- const eff=(ok?o.ok:o.ko)||o.ok||{};if(eff.a&&S.pgs[eff.a])chi=S.pgs[eff.a];const res=applicaEffetti(S,eff,chi);
- c.esito={scelta:o.t,ok,testo:C.testo(S,eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null,da:c.scena,alleato:eff.alleato||null,variante:eff.variante?{...eff.variante}:null};
+ const eff=(ok?o.ok:o.ko)||o.ok||{};if(eff.a&&S.pgs[eff.a])chi=S.pgs[eff.a];if(o.apre)chi=S.pgs[o.apre.id];const res=applicaEffetti(S,eff,chi);
+ c.esito={scelta:o.t,ok,testo:C.testo(S,o.apre?eff.testo.replace(/\{eroe\}/g,o.apre.nome):eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null,da:c.scena,alleato:eff.alleato||null,variante:eff.variante?{...eff.variante}:null};
  _.log(S,`«${o.t}»${o.prova?` (${o.prova.stat} ${d}→${tot} su ${o.prova.cd})`:''}: ${c.esito.testo} ${res?'('+res+')':''}`,o.prova&&!ok?'fail':'',chi?.nome||'');
  c.voti={};c.votoT=0;
  if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}
