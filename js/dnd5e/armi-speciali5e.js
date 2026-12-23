@@ -13,6 +13,7 @@
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+  const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
 
   /* Mattoni degli effetti.
      dado: danni in più, 1 dado da f (2 dal livello 5, 3 dal livello 11). «se» = quando; «per» = 'arma' (se manca), 'magia', 'tutto'.
@@ -224,23 +225,25 @@
 
   /* ---- Effetti ---- */
   // vale per una scheda (p.speciali) e per una creatura dello scontro (c.speciali: elenco di id, c.adatte: quelle giuste per lui)
+  // le strade di classe (strade5e.js) usano gli stessi mattoni: voce() trova sia gli oggetti sia i loro passi
+  const voce = (id) => def(id) || STR.voce(id);
   function effetti(x) {
-    if (Array.isArray(x.speciali)) return x.speciali.flatMap((id) => [...def(id).fx, ...((x.adatte || []).includes(id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
-    return portate(x).flatMap((id) => [...def(id).fx, ...(adatto(x, id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
+    if (Array.isArray(x.speciali)) return x.speciali.flatMap((id) => [...voce(id).fx, ...((x.adatte || []).includes(id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
+    return [...portate(x), ...STR.effetti(x)].flatMap((id) => [...voce(id).fx, ...(adatto(x, id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
   }
-  const di = (x, fa) => (x.speciali ? effetti(x).filter((e) => e.fa === fa) : []);
+  const di = (x, fa) => (x.speciali || x.strada ? effetti(x).filter((e) => e.fa === fa) : []);
   const somma = (x, fa) => di(x, fa).reduce((t, e) => t + e.n, 0);
   const cresce = (c, e) => e.n + grado(c.livello);
   // l'effetto riguarda questo attacco? arma = quella speciale, magia = magie, corpo = da vicino con o senza arma
   const riguarda = (e, attacco) => (e.per === 'tutto' ? true : e.per === 'magia' ? Boolean(attacco.magia)
-    : e.per === 'corpo' ? attacco.tipo === 'mischia' && !attacco.magia : attacco.speciale === e.id);
+    : e.per === 'corpo' ? attacco.tipo === 'mischia' && !attacco.magia : STR.voce(e.id) ? !attacco.magia : attacco.speciale === e.id);
 
   // CA della scheda (rules5e.calcolaCA)
   function armaturaDi(pg) {
     const id = pg.speciali && pg.speciali.armatura, s = def(id);
     return s && s.posto === 'armatura' ? { id, ...baseArmatura(s) } : null;
   }
-  const caScheda = (pg) => (pg.speciali ? somma(pg, 'ca') : 0);
+  const caScheda = (pg) => (pg.speciali || pg.strada ? somma(pg, 'ca') : 0);
   D5.armaturaSpeciale = armaturaDi;
   D5.caSpeciale = caScheda;
 
@@ -261,11 +264,11 @@
 
   // scheda del PG → creatura dello scontro (la CA è già nella scheda)
   function applica(c, pg) {
-    const ids = portate(pg);
+    const ids = [...portate(pg), ...STR.effetti(pg)];
     if (!ids.length) return c;
     c.speciali = ids;
     c.adatte = ids.filter((id) => adatto(pg, id));
-    if (pg.speciali.arma) c.attacchi = [attaccoDaArma(pg, pg.speciali.arma), ...c.attacchi];
+    if (pg.speciali && pg.speciali.arma) c.attacchi = [attaccoDaArma(pg, pg.speciali.arma), ...c.attacchi];
     c.vel += somma(c, 'vel');
     for (const e of di(c, 'resiste')) for (const t of e.tipi) if (!c.resistenze.includes(t)) c.resistenze.push(t);
     return c;
@@ -292,10 +295,10 @@
     compagno: (a, b, creature) => vicini(creature, b, a.lato).some((o) => o.id !== a.id)
   };
 
-  const tiroPulito = (att, attacco) => Boolean(attacco.speciale) && di(att, 'tiro_pulito').some((e) => e.id === attacco.speciale);
+  const tiroPulito = (att, attacco) => di(att, 'tiro_pulito').some((e) => riguarda(e, attacco));
   const vantaggio = (att, bers, attacco) => {
     const e = di(att, 'vantaggio').find((x) => riguarda(x, attacco) && !((att.usiSpeciali || {}).visti || []).includes(bers.id));
-    return e ? `${def(e.id).n}: primo attacco` : null;
+    return e ? `${voce(e.id).n}: primo attacco` : null;
   };
   const svantaggio = (att, bers) => (di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
   const critico = (att, attacco) => di(att, 'critico').filter((e) => riguarda(e, attacco)).length;
@@ -315,7 +318,7 @@
       if (e.fa === 'danno') per[e.id] = (per[e.id] || 0) + cresce(att, e);
       else if (QUANDO[e.se](att, bers, creature, e)) per[e.id] = (per[e.id] || 0) + R5.tiraDadi([grado(att.livello), e.f, 0], { crit, rng }).tot;
     }
-    for (const [id, q] of Object.entries(per)) { out.danni += q; out.note.push(`${def(id).n} +${q}`); }
+    for (const [id, q] of Object.entries(per)) { out.danni += q; out.note.push(`${voce(id).n} +${q}`); }
     return out;
   }
   // il «primo colpo del turno» è speso quando va a segno (per le magie: quando fanno danni)
@@ -329,7 +332,7 @@
     const e = di(att, 'ritira').find((x) => riguarda(x, attacco) && libera(att, x.ogni === 'turno' ? 't' : 'u', 'ritira'));
     if (!e) return null;
     una(att, e.ogni === 'turno' ? 't' : 'u', 'ritira');
-    return def(e.id).n;
+    return voce(e.id).n;
   }
   function dopoTiro(att, bers, attacco) {
     const segna = (c, k, id) => { const u = usi(c); if (!(u[k] || []).includes(id)) u[k] = [...(u[k] || []), id]; };
@@ -339,7 +342,7 @@
 
   function dimezza(s, bers, danni, eventi, H) {
     if (danni <= 1 || !di(bers, 'dimezza').length || !una(bers, 'u', 'dimezza')) return danni;
-    H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: 'regge', testo: `Le Piastre del Concilio reggono: ${bers.nome} subisce solo metà del colpo.` });
+    H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: 'regge', testo: `${voce(di(bers, 'dimezza')[0].id).n}: ${bers.nome} subisce solo metà del colpo.` });
     return Math.floor(danni / 2);
   }
   // chi sta per cadere resta in piedi. d = esito di applicaDanno
@@ -349,7 +352,7 @@
     c.stato = 'attivo';
     c.morte = { successi: 0, fallimenti: 0 };
     d.stato = 'attivo';
-    H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'non cade', testo: `Il Primo Gettato si pianta nel terreno: ${c.nome} resta in piedi con 1 di Vita.` });
+    H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'non cade', testo: `${voce(di(c, 'regge')[0].id).n}: ${c.nome} resta in piedi con 1 di Vita.` });
     return true;
   }
 
@@ -371,7 +374,7 @@
         .sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];
       if (t && t.stato === 'attivo' && t.hp < t.hpMax) {
         una(att, 't', 'cura:' + e.id);
-        cura(s, t, 1 + 2 * grado(att.livello), eventi, H, `${def(e.id).n} ${e.chi === 'me' ? 'pareggia i conti di' : 'risuona per'} ${t.nome}`);
+        cura(s, t, 1 + 2 * grado(att.livello), eventi, H, `${voce(e.id).n} ${e.chi === 'me' ? 'pareggia i conti di' : 'risuona per'} ${t.nome}`);
       }
     }
   }
@@ -384,12 +387,12 @@
       const rit = di(bers, 'ritorsione')[0];
       if (rit && attacco.tipo === 'mischia' && !attacco.magia && att.stato === 'attivo') {
         const q = cresce(bers, rit);
-        H.infliggi(s, bers, att, q, rit.tipo, eventi, rng, `La Prima Scaglia scotta ${att.nome}: ${q} danni`);
+        H.infliggi(s, bers, att, q, rit.tipo, eventi, rng, `${voce(rit.id).n} scotta ${att.nome}: ${q} danni`);
       }
     }
     if (!att.speciali) return;
     dopoDanno(s, att, bers, attacco, d.inflitti, eventi, H);
-    const mia = (fa) => di(att, fa).find((e) => attacco.speciale === e.id);
+    const mia = (fa) => di(att, fa).find((e) => STR.voce(e.id) || attacco.speciale === e.id);
     const parola = (p, testo) => H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: p, testo });
     if (bers.stato === 'attivo') {
       const paura = () => {
@@ -439,7 +442,7 @@
     if (!c.speciali) return;
     usi(c).t = {};
     const r = di(c, 'ricresce');
-    if (r.length && c.stato === 'attivo' && c.hp <= c.hpMax / 2) cura(s, c, r.reduce((t, e) => t + cresce(c, e), 0), eventi, H, `${def(r[0].id).n} ricresce su ${c.nome}`);
+    if (r.length && c.stato === 'attivo' && c.hp <= c.hpMax / 2) cura(s, c, r.reduce((t, e) => t + cresce(c, e), 0), eventi, H, `${voce(r[0].id).n} ricresce su ${c.nome}`);
   }
 
   /* ---- Magia ---- */

@@ -371,5 +371,15 @@
 .arena-msg.arena-visione{pointer-events:none;width:max-content;padding:4px 6px 4px 0}
 .arena-visione .visione{flex-direction:row;align-items:center;gap:10px;margin:0;padding:4px 8px;border-left-width:3px;background:none}
 .arena-visione .visione-t{font-size:14px}
+.visione.vera .visione-t{animation:none;text-shadow:none}
 @keyframes visione{0%,100%{text-shadow:1px 0 rgba(200,50,31,.5),-1px 0 rgba(140,170,180,.3)}50%{text-shadow:2px 0 rgba(200,50,31,.32),-2px 0 rgba(140,170,180,.2)}}
 @media (prefers-reduced-motion:reduce){.visione-t{animation:none}}
+
+/* le due strade della classe, affiancate anche sul telefono */
+.strade{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.strada{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid rgba(228,218,194,.22)}
+.strada.mia{border-color:#8e2a2a}
+.strada>b{font-size:18px}
+.strada ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.35}
+.strada li small{display:block;color:#d98a78;font-size:12px}
+.strada .bt{margin-top:auto;min-height:48px}

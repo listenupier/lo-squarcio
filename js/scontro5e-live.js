@@ -184,7 +184,10 @@
     // le armi speciali contano allo stesso modo: di più quelle in mano a chi sono adatte, di meno armature, scudo ed elmo
     const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E'), Q = (root.SQ_PESO_SPECIALI || PESO_SPECIALI)[Math.min(4, Math.max(1, pgs.length))];
     const a = SP && pgs.length ? pgs.reduce((t, p) => t + SP.portate(p).reduce((x, id) => x + (SP.def(id).posto === 'arma' ? 1 : 0.5) * (SP.adatto(p, id) ? 1 : 0.6), 0), 0) / pgs.length : 0;
-    return { vita: 1 + P.vita * m + Q.vita * a, danno: 1 + P.danno * m + Q.danno * a };
+    // le strade di classe: un terzo del peso al livello 3, due al 6, tutto al 10; chi non ha ancora scelto non pesa
+    const STR = req('./dnd5e/strade5e.js', 'SQ_STRADE5E'), W = (root.SQ_PESO_STRADE || PESO_STRADE)[Math.min(4, Math.max(1, pgs.length))];
+    const v = STR && pgs.length ? pgs.reduce((t, p) => t + (STR.effetti(p).length + STR.poteri(p.classe, p.livello || 1, p.strada).length) / 3, 0) / pgs.length : 0;
+    return { vita: 1 + P.vita * m + Q.vita * a + W.vita * v, danno: 1 + P.danno * m + Q.danno * a + W.danno * v };
   }
   // I capi degli strati: «teso ma giusto» (Pietro, 23 dic). colpo = quanto pesa il colpo annunciato rispetto al normale.
   function capo(strato, n) {
@@ -194,9 +197,10 @@
   }
   /* In tanti i capi durano di più invece di picchiare molto di più: così si perde qualche volta, ma nessuno cade al primo colpo.
      rapidi: da sei giocatori in su, quanti colpi in più a giro, subito dopo il turno di un eroe che gli sta addosso (azioni leggendarie del motore). */
-  const CAPI = { 1: { vita: 0.85, danno: 0.85, colpo: 0.4 }, 2: { vita: 1.1, danno: 1.08, colpo: 1 }, 3: { vita: 1.35, danno: 1.25, colpo: 1 }, 4: { vita: 2.3, danno: 1.5, colpo: 1 },
-    5: { vita: 2.5, danno: 1.5, colpo: 1.1 }, 6: { vita: 3.8, danno: 1.9, colpo: 1.4, rapidi: 1 }, 7: { vita: 4, danno: 1.9, colpo: 1.4, rapidi: 1 }, 8: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 2 } };
+  const CAPI = { 1: { vita: 0.85, danno: 0.85, colpo: 0.4 }, 2: { vita: 1.1, danno: 1.08, colpo: 1 }, 3: { vita: 1.35, danno: 1.25, colpo: 1 }, 4: { vita: 2.4, danno: 1.62, colpo: 1.1 },
+    5: { vita: 2.6, danno: 1.65, colpo: 1.2 }, 6: { vita: 3.6, danno: 1.9, colpo: 1.4, rapidi: 1 }, 7: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 1 }, 8: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 2 } };
   const PESO_SPECIALI = { 1: { vita: 0.03, danno: 0.03 }, 2: { vita: 0.1, danno: 0.06 }, 3: { vita: 0.15, danno: 0.1 }, 4: { vita: 0.18, danno: 0.12 } };
+  const PESO_STRADE = { 1: { vita: 0.05, danno: 0.03 }, 2: { vita: 0.15, danno: 0.1 }, 3: { vita: 0.22, danno: 0.16 }, 4: { vita: 0.28, danno: 0.2 } };
   const PRESAGIO = { 1: { vita: 0.05, danno: 0.05 }, 2: { vita: 0.07, danno: 0.09 }, 3: { vita: 0.11, danno: 0.14 }, 4: { vita: 0.15, danno: 0.21 } };
   // Quanto una classe soffre senza qualcuno davanti (0 = regge da sola la prima fila). Tarato con le campagne simulate.
   const FRAGILITA = { ranger: 0.3, druido: 0.4, ladro: 0.5, chierico: 0.5, warlock: 0.6, bardo: 0.7, monaco: 0.8, stregone: 0.8, mago: 1 };

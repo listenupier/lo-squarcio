@@ -9,7 +9,7 @@ globalThis.SQ_DATA = require(R + 'data.js');
 const L5 = require(R + 'scontro5e-live.js'), CB = require(R + 'dnd5e/combat5e.js'), G = require(R + 'dnd5e/griglia5e.js');
 const R5 = require(R + 'dnd5e/rules5e.js'), D5 = require(R + 'dnd5e/data5e.js'), MG = require(R + 'dnd5e/magia5e.js'), PV = require(R + 'dnd5e/privilegi5e.js');
 const NV = require(R + 'dnd5e/nemici-v2.js'), RP = require(R + 'dnd5e/reperti5e.js'), SP = require(R + 'dnd5e/armi-speciali5e.js');
-const ST = require(R + 'dnd5e/stanza5e.js');
+const ST = require(R + 'dnd5e/stanza5e.js'), STR = require(R + 'dnd5e/strade5e.js');
 const DEMO = require(R + 'scontro5e-demo.js'), CR = require(R + 'dnd5e/creatura5e.js');
 
 const KIT = {
@@ -58,6 +58,9 @@ function scheda(cl, i, strato, gruppo) {
   p.slot = MG.slotsMassimi(cl, livello);
   const rep = Object.keys(RP.REPERTI).filter((id) => RP.REPERTI[id].da).slice(0, strato);
   p.zaino = rep.filter((_, k) => k % gruppo === i).slice(-3);
+  // STRADA=no: senza strade; 0 o 1: sempre la prima o la seconda; altrimenti metà e metà
+  const vie = STR.perClasse(cl), quale = process.env.STRADA;
+  if (livello >= STR.DAL && quale !== 'no') p.strada = vie[quale === '0' || quale === '1' ? +quale : (i + strato) % 2].id;
   p.ca = R5.calcolaCA(p);
   return p;
 }
@@ -109,9 +112,13 @@ function turno(st, rng) {
     const v = nem[0], dist = G.distanza(v, c);
     const ogg = ST.elenco(s, c).find((o) => o.ok && !o.bersagli.some((t) => t.lato === 'pg') && (o.bersagli.length >= 2 || o.bersagli.some((t) => t.ruolo === 'capo')));
     if (ogg && fai({ tipo: 'oggetto', id: ogg.id })) continue;
+    const accanto = nem.filter((o) => G.distanza(o, c) <= 1).length, vicini2 = nem.filter((o) => G.distanza(o, c) <= 2).length, folla = nem.filter((o) => G.distanza(o, v) <= 1).length;
     const pot = PV.elenco(s, c).filter((p) => p.ok).find((p) => ({ ira: dist <= 6, forma: dist <= 6, innata: true, preda: true, ispirazione: true, punizione: dist <= 1, impeto: dist <= 1, raffica: dist <= 1,
       recupera_fiato: c.hp < c.hpMax / 2, recupero_arcano: true, patto_oscuro: true, mira_ferma: dist <= 1 || c.attacchi.some((a) => a.gittata), mani: c.hp < c.hpMax / 3,
-      intesa: dist <= 6, scatto_furioso: dist > 6 || c.hp < c.hpMax / 2, soffio: dist <= 3 && nem.filter((o) => G.distanza(o, c) <= 3).length >= (c.livello >= 5 ? 1 : 2) }[p.id]));
+      intesa: dist <= 6, scatto_furioso: dist > 6 || c.hp < c.hpMax / 2, str_muraglia: dist <= 4, str_boia: dist <= 1, str_frana: accanto >= 2 || (accanto && v.ruolo), str_ceppo: dist <= 2, str_senza_volto: dist <= 6, str_fiele: folla >= 2 || v.ruolo, str_pietra: dist <= 1, str_mille_mani: accanto >= 1,
+      str_custodia: dist <= 6, str_castigo: v.hp > 20, str_branco: dist <= 6, str_lungo_tiro: folla >= 2, str_mano_viva: true, str_cenere: folla >= 2, str_scriba_scudi: dist <= 8, str_scriba_roghi: true, str_sangue_caldo: vicini2 >= 2, str_vena_storta: true,
+      str_patto_sete: c.hp < c.hpMax * 0.7, str_patto_coro: vicini2 >= 2, str_canto_guerra: dist <= 6, str_canto_funebre: folla >= 2, str_radice: c.hp < c.hpMax / 2 || vivi('pg').some((o) => o.hp < o.hpMax / 2), str_artiglio: dist <= 1,
+      soffio: dist <= 3 && nem.filter((o) => G.distanza(o, c) <= 3).length >= (c.livello >= 5 ? 1 : 2) }[p.id]));
     if (pot) { const b = pot.bersaglio === 'alleato' ? c.id : pot.bersaglio === 'nemico' || pot.bersaglio === 'nemico_lontano' ? v.id : null; if (fai({ tipo: 'potere', id: pot.id, bersaglio: b })) continue; }
     const mag = MG.elenco(s, c).filter((x) => x.ok).map((x) => D5.INCANTESIMI[x.id]);
     const giu = Object.values(s.creature).find((o) => o.lato === 'pg' && o.stato === 'privo_di_sensi');

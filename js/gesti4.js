@@ -109,7 +109,18 @@
     innata: { gesto: 'furia', segno: 'cerchio', colonna: true },
     patto_oscuro: { gesto: 'magia', segno: 'cerchio', rosso: true, sulBersaglio: true },
     ispirazione: { gesto: 'potere', segno: 'onde', sulBersaglio: true },
-    forma: { gesto: 'furia', segno: 'artigli' }
+    forma: { gesto: 'furia', segno: 'artigli' },
+    // poteri delle strade (js/dnd5e/strade5e.js)
+    ...Object.fromEntries(['muraglia', 'custodia', 'mano_viva', 'scriba_scudi', 'radice'].map((k) => ['str_' + k, { gesto: 'potere', segno: 'croce', colonna: true }])),
+    ...Object.fromEntries(['frana', 'mille_mani', 'sangue_caldo', 'patto_coro'].map((k) => ['str_' + k, { gesto: 'furia', segno: 'schegge', rosso: true }])),
+    ...Object.fromEntries(['fiele', 'cenere', 'scriba_roghi', 'patto_sete', 'canto_funebre', 'castigo'].map((k) => ['str_' + k, { gesto: 'magia', segno: 'cerchio', rosso: true, sulBersaglio: true }])),
+    ...Object.fromEntries(['boia', 'pietra', 'artiglio'].map((k) => ['str_' + k, { gesto: 'furia', segno: 'raggi' }])),
+    str_ceppo: { gesto: 'potere', segno: 'fiato' },
+    str_senza_volto: { gesto: 'disimpegno', segno: 'fuga' },
+    str_branco: { gesto: 'tiro', segno: 'mira' },
+    str_lungo_tiro: { gesto: 'tiro', segno: 'mira', rosso: true, sulBersaglio: true },
+    str_vena_storta: { gesto: 'magia', segno: 'cerchio' },
+    str_canto_guerra: { gesto: 'potere', segno: 'onde' }
   };
   const mossa = (nome) => ({ scatto: { gesto: 'scatto', segno: 'raggi', andatura: 'scatto' }, disimpegno: { gesto: 'disimpegno', segno: 'fuga', andatura: 'disimpegno' }, schivata: { gesto: 'schivata', segno: 'scudo', andatura: 'schivata' } }[nome] || null);
 

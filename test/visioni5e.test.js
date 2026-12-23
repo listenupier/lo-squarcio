@@ -50,7 +50,13 @@ test('da soli nessuna visione nomina compagni; nello scontro un sussurro ogni du
   assert.equal(n, 200);
 });
 
-test('il segno è sempre lo stesso e il testo non può inserire codice nella pagina', () => {
+test('il segno che si impara: occhio crepato e lettere che tremano solo quando la visione mente', () => {
+  const vera = V.html({ testo: 'a', vera: true }), falsa = V.html({ testo: 'a', vera: false });
+  assert.ok(vera.includes('class="visione vera"') && !vera.includes('M17 1l'));
+  assert.ok(falsa.includes('class="visione"') && falsa.includes('M17 1l'));
+});
+
+test('il segno c\'è sempre e il testo non può inserire codice nella pagina', () => {
   const h = V.html({ testo: '<img src=x>' }, 'B<o');
   assert.match(h, /visione-occhio/);
   assert.match(V.html({ testo: 'a' }), /Solo tu lo vedi/);
