@@ -15,6 +15,12 @@
     return x >= 0 && y >= 0 && x < mappa.cols && y < mappa.rows && mappa.celle[y][x] === 0;
   }
 
+  // caselle ingombre: elenco di chiavi «x,y» nella mappa (nei test può essere un Set)
+  function difficile(mappa, k) {
+    const d = mappa.difficile;
+    return Boolean(d && (Array.isArray(d) ? d.includes(k) : d.has(k)));
+  }
+
   function indiceTaglia(t) {
     const i = TAGLIE.indexOf(t || 'media');
     return i < 0 ? 2 : i;
@@ -40,9 +46,10 @@
         const k = chiave(nx, ny);
         const occ = occupanti.get(k);
         // 5.2: si attraversano alleati, creature incapacitate e creature di 2 taglie diverse; mai ci si ferma sopra
-        if (occ && occ.lato !== attore.lato && occ.stato === 'attivo' && Math.abs(indiceTaglia(occ.taglia) - tAtt) < 2) continue;
+        if (occ && occ.lato !== attore.lato && occ.stato === 'attivo' && Math.abs(indiceTaglia(occ.taglia) - tAtt) < 2 &&
+          !(attore.agile && indiceTaglia(occ.taglia) > tAtt)) continue; // l'halfling passa tra le gambe di chi è più grande
         // 5.2: attraversare lo spazio di un'altra creatura è terreno difficile
-        const passo = (mappa.difficile && mappa.difficile.has(k)) || occ ? 2 : 1;
+        const passo = (!attore.passoLieve && difficile(mappa, k)) || occ ? 2 : 1;
         const costo = cur.costo + passo;
         if (costo > passi) continue;
         const prev = best.get(k);
@@ -73,6 +80,13 @@
       k = tutti.get(k).da;
     }
     return passi;
+  }
+
+  // un punto dentro il cono che parte da c e guarda la cella: lunghezza in caselle, apertura come coseno
+  function inCono(c, cella, o, lung = 3, apertura = 0.7) {
+    if (distanza(o, c) > lung || (o.x === c.x && o.y === c.y)) return false;
+    const vx = cella.x - c.x, vy = cella.y - c.y, ox = o.x - c.x, oy = o.y - c.y;
+    return (ox * vx + oy * vy) / ((Math.hypot(ox, oy) || 1) * (Math.hypot(vx, vy) || 1)) >= apertura;
   }
 
   function inPortata(att, bers, portata) {
@@ -161,7 +175,7 @@
     return { ...LIVELLI_COPERTURA[livello] };
   }
 
-  const SQ_GRIGLIA5E = { TAGLIE, chiave, distanza, libera, raggiungibili, percorso, inPortata, lineaDiVista, copertura };
+  const SQ_GRIGLIA5E = { TAGLIE, chiave, distanza, libera, difficile, raggiungibili, percorso, inCono, inPortata, lineaDiVista, copertura };
 
   if (typeof module !== 'undefined') module.exports = SQ_GRIGLIA5E;
   else root.SQ_GRIGLIA5E = SQ_GRIGLIA5E;

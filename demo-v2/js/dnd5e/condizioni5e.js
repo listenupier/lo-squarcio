@@ -6,6 +6,8 @@
   const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
 
+  const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+
   const INCAPACITANTI = ['incapacitato', 'paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
   const VELOCITA_ZERO = ['afferrato', 'trattenuto', 'paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
   const FALLISCE_FOR_DES = ['paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
@@ -80,6 +82,7 @@
     return { ...r, ok: true, leggendaria: true };
   }
 
+  // opts.contro: la condizione da cui ci si difende (alcune razze tirano due dadi). opts.sanita: tiro di Sanità, qui l'umano non spende l'Ispirazione
   function tiroSalvezza(c, stat, cd, opts = {}) {
     if ((stat === 'FOR' || stat === 'DES') && FALLISCE_FOR_DES.some((id) => ha(c, id))) {
       return conResistenzaLeggendaria(c, { ok: false, autoFallito: true, tot: 0, tiro: 0 });
@@ -89,7 +92,13 @@
     const svantaggio = Boolean(opts.svantaggio) || (stat === 'DES' && ha(c, 'trattenuto'));
     // Schivata: vantaggio ai TS di Destrezza finché puoi muoverti e non sei incapacitato
     const schiva = stat === 'DES' && c.schivata && !incapacitato(c) && velocita(c) !== 0;
-    const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio) || schiva || (stat === 'DES' && ha(c, 'velocizzato')), svantaggio, sfinimento: c.sfinimento || 0, bonus, rng: opts.rng });
+    const tira = () => R5.tiraD20({ vantaggio: Boolean(opts.vantaggio) || schiva || (stat === 'DES' && ha(c, 'velocizzato')) || RZ.vantaggioTs(c, stat, opts.contro),
+      svantaggio, sfinimento: c.sfinimento || 0, bonus, fortunato: RZ.fortunato(c), rng: opts.rng });
+    let e = tira();
+    if (e.tot < cd && !opts.sanita && RZ.ispirazione(c)) {
+      c.avviso = `${c.nome} non resisteva (${e.tot}), ma stringe i denti e ritira.`; // lo racconta combat5e.js a fine mossa
+      e = tira();
+    }
     return conResistenzaLeggendaria(c, { ok: e.tot >= cd, autoFallito: false, tot: e.tot, tiro: e.scelto, dadi: e.dadi, bonus });
   }
 
@@ -99,7 +108,7 @@
     if (guida) togli(c, 'guidato');
     const bonus = bonusProva(c, abilita) + (opts.bonus || 0) + guida;
     const svantaggio = Boolean(opts.svantaggio) || ha(c, 'avvelenato') || ha(c, 'spaventato');
-    const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio), svantaggio, sfinimento: c.sfinimento || 0, bonus, rng: opts.rng });
+    const e = R5.tiraD20({ vantaggio: Boolean(opts.vantaggio), svantaggio, sfinimento: c.sfinimento || 0, bonus, fortunato: RZ.fortunato(c), rng: opts.rng });
     return { ok: cd == null ? true : e.tot >= cd, tot: e.tot, tiro: e.scelto, bonus };
   }
 

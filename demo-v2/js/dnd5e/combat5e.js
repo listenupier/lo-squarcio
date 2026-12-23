@@ -13,6 +13,9 @@
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
+  const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+  const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
+
   const lista = (s) => Object.values(s.creature);
   /* «Resistere» non è stare fermi: i nemici si ritirano solo se almeno uno è stato ferito o abbattuto. */
   const assaltoRespinto = (s) => { const n = lista(s).filter((x) => x.lato !== 'pg'); return !n.length || n.some((x) => x.hp < x.hpMax || x.stato !== 'attivo'); };
@@ -40,10 +43,11 @@
       finito: false,
       esito: null
     };
+    if ((mappa.oggetti || []).length) s.oggetti = ST.prepara(mappa);
     const adunata = RP.adunata(creature); // Corno di Mirak
     for (const c of creature) {
       const des = R5.mod((c.stats && c.stats.DES) || 10);
-      c.iniziativa = R5.tiraD20({ bonus: des + (c.lato === 'pg' ? adunata : 0) + SP.iniziativa(c), rng }).tot;
+      c.iniziativa = R5.tiraD20({ bonus: des + (c.lato === 'pg' ? adunata : 0) + SP.iniziativa(c) + RZ.iniziativa(c), fortunato: RZ.fortunato(c), rng }).tot;
       c.modDes = des;
       s.creature[c.id] = c;
     }
@@ -150,6 +154,10 @@
       emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'si ritira', testo: `${att.nome} manca (${r.tot}), ma ha ${arma}: ritira.` });
       r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
     }
+    if (!r.colpito && RZ.ispirazione(att)) {
+      emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'si ritira', testo: `${att.nome} manca (${r.tot}), ma stringe i denti e ritira.` });
+      r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
+    }
     PV.dopoAttacco(att, r);
     RP.dopoTiro(att, bers);
     SP.dopoTiro(att, bers, attacco);
@@ -216,7 +224,7 @@
     const t = TRATTI_COLPO[att.tratto];
     if (!t || CO.ha(bers, t.condizione)) return;
     const cd = cdTratto(att);
-    const ts = CO.tiroSalvezza(bers, t.stat, cd, { rng });
+    const ts = CO.tiroSalvezza(bers, t.stat, cd, { rng, contro: t.condizione });
     if (ts.ok) return;
     CO.aggiungi(bers, t.condizione, t.condizione === 'prono' ? {} : { fonte: att.id, scade: { quando: 'fine', di: bers.id } });
     emetti(s, eventi, { tipo: 'condizione', id: bers.id, condizione: t.condizione, parola: t.parola, testo: `${bers.nome} ${t.testo} (${ts.tot} contro ${cd}).` });
@@ -233,7 +241,8 @@
       return true;
     }
     if (m.stato !== 'attivo' || m.trattoUsato || m.hp > m.hpMax / 2) return false;
-    if (m.tratto === 'furia') {
+    if (m.tratto === 'gru') ST.strappa(s, m, eventi, { emetti });
+    else if (m.tratto === 'furia') {
       m.trattoUsato = true;
       m.furia = true;
       emetti(s, eventi, { tipo: 'tratto', id: m.id, parola: 'furia', testo: `${m.nome} è ferito e si infuria: da ora attacca con vantaggio.` });
@@ -293,7 +302,7 @@
   // Dopo un danno: morte, caduta, concentrazione, prese
   function dopoDanno(s, bers, d, eventi, rng) {
     if (trattiAlDanno(s, bers, d, eventi)) return;
-    if (!RP.regge(s, bers, d, eventi, { emetti })) SP.regge(s, bers, d, eventi, { emetti });
+    if (!RP.regge(s, bers, d, eventi, { emetti }) && !SP.regge(s, bers, d, eventi, { emetti })) RZ.regge(s, bers, d, eventi, { emetti });
     if (d.stato === 'morto') {
       emetti(s, eventi, { tipo: 'morte', id: bers.id, testo: `${bers.nome} ${bers.lato === 'pg' ? 'muore' : 'cade e non si rialza'}.` });
     } else if (d.stato === 'privo_di_sensi' && bers.hp === 0) {
@@ -621,17 +630,19 @@
   }
 
   // attacco speciale: tiro salvezza per tutti i nemici entro RAGGIO_RICARICA, danno pieno se falliscono, metà se riescono
-  function usaRicarica(s, c, eventi, rng) {
+  // celle: la zona annunciata il turno prima (stanza5e.js); senza, tutti quelli entro il raggio
+  function usaRicarica(s, c, eventi, rng, celle) {
     const rc = c.ricarica;
     if (!rc || !rc.pronta) return ko('non_carica');
     if (!s.turno.azione) return ko('nessuna_azione');
-    const bersagli = nemiciDi(s, c).filter((x) => G.distanza(c, x) <= (rc.raggio || RAGGIO_RICARICA));
-    if (!bersagli.length) return ko('nessun_bersaglio');
+    const bersagli = nemiciDi(s, c).filter((x) => (celle ? celle.some((q) => q.x === x.x && q.y === x.y) : G.distanza(c, x) <= (rc.raggio || RAGGIO_RICARICA)));
+    if (!bersagli.length && !celle) return ko('nessun_bersaglio');
     s.turno.azione = false;
     s.turno.attacchiRimasti = 0;
     rc.pronta = false;
     const danno = R5.tiraDadi(rc.danno, { rng }).tot;
-    emetti(s, eventi, { tipo: 'ricarica_usata', id: c.id, testo: `${c.nome} scatena ${rc.nome}!` });
+    emetti(s, eventi, { tipo: 'ricarica_usata', id: c.id, testo: `${c.nome} scatena ${rc.nome}${bersagli.length ? '!' : ', ma la zona è vuota.'}` });
+    if (!bersagli.length) return ok(eventi);
     if (controincanta(s, c, eventi, rng)) {
       controllaFine(s, eventi);
       return ok(eventi);
@@ -658,7 +669,7 @@
       emetti(s, eventi, { tipo: 'tana', id: b.id, effetto: t.nome, testo: `${t.nome}. ${t.testo || ''}`.trim() });
       const danno = t.tipo === 'danno' && t.danno ? R5.tiraDadi(t.danno, { rng }).tot : 0;
       for (const x of nemiciDi(s, b)) {
-        const ts = CO.tiroSalvezza(x, t.stat, t.cd, { rng });
+        const ts = CO.tiroSalvezza(x, t.stat, t.cd, { rng, contro: t.condizione });
         if (t.tipo === 'danno') {
           const q = ts.ok ? Math.floor(danno / 2) : danno;
           infliggi(s, b, x, q, t.tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${t.cd}): ${q} danni`);
@@ -736,6 +747,10 @@
   function azione(s, mossa, opts = {}) {
     const r = eseguiAzione(s, mossa, opts);
     MG.ripulisci(s);
+    for (const c of lista(s)) if (c.avviso) { // tiri ritirati nei tiri per resistere (condizioni5e.js)
+      emetti(s, r.eventi, { tipo: 'tratto', id: c.id, parola: 'si ritira', testo: c.avviso });
+      delete c.avviso;
+    }
     if (r.ok && s.turno && s.turno.ancora && !s.turno.azione) {
       s.turno.azione = true;
       s.turno.ancora = false;
@@ -764,7 +779,13 @@
       case 'incantesimo':
         return MG.lancia(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'potere':
-        return PV.usa(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
+        return PV.usa(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, consumaAttacco, controllaFine, ok, ko });
+      case 'oggetto':
+        return ST.usa(s, c, mossa, eventi, rng, { emetti, infliggi, controllaFine, ok, ko });
+      case 'annuncia':
+        return ST.annuncia(s, c, eventi, { emetti, ok, ko });
+      case 'colpo_annunciato':
+        return ST.scarica(s, c, eventi, rng, { emetti, infliggi, usaRicarica, controllaFine, ok, ko });
       case 'afferra':
       case 'spingi':
         return manovra(s, c, mossa, eventi, rng);

@@ -44,6 +44,10 @@
     const densita = opz.densita ?? 1;
     const per = {};
     (modelli || []).forEach((m, i) => { (per[m.uso] = per[m.uso] || []).push({ ...m, i }); });
+    // un argano o una bilancia che si possono usare devono essere gli unici in campo: gli altri non si mettono a caso
+    const unici = new Set((mappa.oggetti || []).map((o) => o.tipo));
+    const suMisura = {};
+    for (const n of unici) { suMisura[n] = (per.blocco2 || []).find((m) => m.n === n); if ((per.blocco2 || []).length > 1) per.blocco2 = per.blocco2.filter((m) => m.n !== n); }
     const ultimi = {};
     const pesca = (uso) => { // a peso, evitando due pezzi uguali di fila
       let l = per[uso];
@@ -61,6 +65,11 @@
 
     // 1. caselle piene: coppie affiancate con un pezzo lungo, le altre con un pezzo singolo
     const fatte = new Set();
+    for (const o of mappa.oggetti || []) {
+      const [a, b] = o.celle, oriz = a.y === b.y;
+      fatte.add(a.x + ',' + a.y).add(b.x + ',' + b.y);
+      metti(suMisura[o.tipo] || pesca('blocco2'), (X(a.x) + X(b.x)) / 2, (Z(a.y) + Z(b.y)) / 2, oriz ? 0 : Math.PI / 2);
+    }
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       if (cella(x, y) !== 1 || fatte.has(x + ',' + y)) continue;
       const libera = (a, b) => cella(a, b) === 1 && !fatte.has(a + ',' + b);
@@ -75,12 +84,18 @@
     }
     // 2. caselle pericolose e a terra: solo pezzi bassi, verso gli angoli, mai a coprire la casella
     const luci = new Set((mappa.luci || []).map((l) => Math.floor(l.x) + ',' + Math.floor(l.y)));
+    const ingombre = mappa.difficile ? new Set(mappa.difficile) : null;
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const c = cella(x, y);
       if (c === 2 && rnd() < 0.6) metti(pesca('pozza'), X(x) + (rnd() - 0.5) * 0.2, Z(y) + (rnd() - 0.5) * 0.2, rnd() * 6.283, 0.85 + rnd() * 0.2);
       if (c !== 0) continue;
       // v4: il lampione sta nell'angolo lontano della casella, così non copre chi ci sale
       if (luci.has(x + ',' + y)) { const q = opz.vista ? -0.33 : 0; metti(pesca('luce'), X(x) + q, Z(y) + q, 0); continue; }
+      // dove la mappa ha caselle ingombre i pezzi a terra stanno solo lì: si vede dove il passo costa doppio
+      if (ingombre) {
+        if (ingombre.has(x + ',' + y)) for (const [dx, dz] of [[-0.2, -0.17], [0.2, 0.18]]) metti(pesca('minuto'), X(x) + dx, Z(y) + dz, rnd() * 6.283, 1.05 + rnd() * 0.3);
+        continue;
+      }
       if (rnd() < (opz.vista ? 0.2 : 0.42) * densita) {
         const a = Math.floor(rnd() * 4), k = opz.vista ? 0.3 : 0.2;
         metti(pesca('minuto'), X(x) + (a % 2 ? k : -k), Z(y) + (a > 1 ? k : -k), rnd() * 6.283, 0.75 + rnd() * 0.35);

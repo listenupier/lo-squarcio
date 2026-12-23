@@ -91,6 +91,9 @@
 
   /* cosa fa vedere ogni potere: il gesto del corpo, il segno a terra, se il segno è rosso, su chi cade */
   const POTERI = {
+    soffio: { gesto: 'magia', segno: 'raggi', sulBersaglio: true },
+    scatto_furioso: { gesto: 'furia', segno: 'raggi', andatura: 'scatto' },
+    intesa: { gesto: 'tiro', segno: 'mira', sulBersaglio: true },
     recupera_fiato: { gesto: 'potere', segno: 'fiato' },
     impeto: { gesto: 'furia', segno: 'raggi' },
     ira: { gesto: 'furia', segno: 'schegge', rosso: true },

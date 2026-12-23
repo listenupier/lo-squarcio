@@ -7,6 +7,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
@@ -56,6 +57,7 @@
     if (att.furia) va('è infuriato');
     if (ha(att, 'incitato')) va('è incitato dal capo');
     // condizioni del bersaglio
+    if (ha(bers, 'sbilanciato')) va('ha perso l\'equilibrio');
     if (ha(bers, 'invisibile')) sv('non vedi il bersaglio');
     if (ha(bers, 'accecato')) va('il bersaglio non vede');
     if (ha(bers, 'trattenuto')) va('il bersaglio è trattenuto');
@@ -87,6 +89,7 @@
       vantaggio: fonti.vantaggio,
       svantaggio: fonti.svantaggio,
       sfinimento: att.sfinimento || 0,
+      fortunato: RZ.fortunato(att),
       // Benedizione: +1d4 al tiro per colpire
       bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng),
       rng: opts.rng
@@ -143,7 +146,7 @@
       if ((bers.vulnerabilita || []).includes(tipo)) q *= 2;
     }
     const inflitti = q;
-    const res = { inflitti, stato: bers.stato, mortoSulColpo: false };
+    const res = { inflitti, stato: bers.stato, mortoSulColpo: false, giaATerra: bers.hp === 0 };
     if (q <= 0) return res;
 
     if (bers.lato === 'pg' && bers.hp === 0 && (bers.stato === 'privo_di_sensi' || bers.stato === 'stabilizzato')) {

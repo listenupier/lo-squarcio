@@ -74,6 +74,7 @@ function pulisciPg(pg,dev){
   p.stigmi=Array.isArray(pg.stigmi)?pg.stigmi.map(String).slice(0,10):[];
   p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
   if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotsMassimi(p.classe,p.livello||1);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
+  if(pg.tenaciaUsata)p.tenaciaUsata=true;
   if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
   if(pg.magieFatte)p.magieFatte=clamp(+pg.magieFatte||0,0,19);
   if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,19);
@@ -134,7 +135,7 @@ SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabili(p.classe,p.livello||1,p.incante
 SQ.magiePendenti=p=>is5ePg(p)?Math.min(SQ.magieImparabili(p).length,Math.max(0,MG5().guadagnate(p.classe,p.livello||1)-(p.magieFatte||0))):0;
 SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,ASI_LIVELLI(p.classe).filter(l=>l<=(p.livello||1)).length-(p.asiFatti||0)):0;
 /* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
-SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
+SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(frac>=1)delete p.tenaciaUsata;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
 SQ.sanSync=p=>is5ePg(p)?ecoDaSan(p):0;
 SQ.ecoPt=p=>is5ePg(p)?Math.max(0,Math.round(((p.sanMax||50)-(p.san==null?p.sanMax||50:p.san))/3)):Math.max(0,(p.eco||0)-(p.cicatrice||0));
 /* Stigmi: segni fisici permanenti del Baratro. Compaiono la prima volta che la Sanità scende sotto metà. */

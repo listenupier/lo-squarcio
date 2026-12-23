@@ -12,6 +12,7 @@
   const BR = () => req('./dnd5e/bridge.js', 'SQ_BRIDGE5E');
   const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const NV2 = () => req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
+  const ST = () => req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
   const TEMPO_TURNO = 90000;
@@ -113,6 +114,7 @@
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
       const tp = { ...tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'), attivi.map((p) => p.classe)) }, pr = presagio(attivi);
       tp.vita *= pr.vita; tp.danno *= pr.danno;
+      if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -150,7 +152,9 @@
   function trattiInCampo(st) {
     const NV = NV2(), visti = new Set();
     return st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))
-      .slice(0, 3).map((n) => ({ chi: n.nome, nome: NV.TRATTI[n.tratto].nome, testo: NV.TRATTI[n.tratto].testo }));
+      .slice(0, 3).map((n) => ({ chi: n.nome, nome: NV.TRATTI[n.tratto].nome, testo: NV.TRATTI[n.tratto].testo }))
+      .concat(st.nemici.some((n) => n.elite) ? [{ chi: 'Colpi forti', nome: 'Annunciati', testo: 'Quando la zona diventa rossa, uscite prima del suo turno.' }] : [])
+      .concat((st.scontro.oggetti || []).slice(0, 1).map((o) => ({ chi: ST().OGGETTI[o.tipo].nome, nome: 'Da usare', testo: `Standoci accanto: ${ST().OGGETTI[o.tipo].breve}.` })));
   }
 
   // Tempra dei nemici: con i poteri di classe un gruppo unito è forte, quindi giù in fondo resistono e picchiano di più.
@@ -168,7 +172,8 @@
     // in gruppo conta chi c'è: più il gruppo è fragile (due maghi, un mago e un ladro), meno i nemici resistono e picchiano
     const media = cl.length ? cl.reduce((x, c) => x + (FRAGILITA[c] || 0), 0) / cl.length : 0;
     const k = Math.max(0, media - 0.3) / 0.7 * (strato ? 1 : 0.8);
-    return k ? { vita: Math.max(0.5, t.vita - 0.8 * k), danno: Math.max(0.45, t.danno - 0.9 * k) } : t;
+    const d = strato === 2 ? 0.85 : 1; // al terzo strato i dadi dei nemici crescono prima della Vita degli eroi
+    return k || d < 1 ? { vita: Math.max(0.5, t.vita - 0.8 * k), danno: Math.max(0.45, t.danno - 0.9 * k) * d } : t;
   }
   // Più reperti porta addosso il gruppo, più chi sta sotto se ne accorge: senza, a metà campagna non si perderebbe più.
   // Conta la media a testa (0-3). Un reperto resta sempre un vantaggio: il contrappeso vale meno di quello che dà.
@@ -180,6 +185,15 @@
     const a = SP && pgs.length ? pgs.reduce((t, p) => t + SP.portate(p).reduce((x, id) => x + (SP.def(id).posto === 'arma' ? 1 : 0.5) * (SP.adatto(p, id) ? 1 : 0.6), 0), 0) / pgs.length : 0;
     return { vita: 1 + P.vita * m + Q.vita * a, danno: 1 + P.danno * m + Q.danno * a };
   }
+  // I capi degli strati: «teso ma giusto» (Pietro, 23 dic). colpo = quanto pesa il colpo annunciato rispetto al normale.
+  function capo(strato, n) {
+    const k = (root.SQ_CAPI || CAPI)[Math.min(8, Math.max(1, n))] || CAPI[4];
+    // Gruvar arriva al primo livello, quando si cade con due colpi: vale metà dell'aggiunta
+    return strato || n === 1 ? k : { vita: 1 + (k.vita - 1) / 2, danno: 1 + (k.danno - 1) / 2, colpo: k.colpo };
+  }
+  /* In tanti i capi durano di più invece di picchiare molto di più: così si perde qualche volta, ma nessuno cade al primo colpo. */
+  const CAPI = { 1: { vita: 0.85, danno: 0.85, colpo: 0.4 }, 2: { vita: 1.1, danno: 1.08, colpo: 1 }, 3: { vita: 1.35, danno: 1.25, colpo: 1 }, 4: { vita: 2.3, danno: 1.5, colpo: 1 },
+    5: { vita: 2.5, danno: 1.5, colpo: 1.1 }, 6: { vita: 3.2, danno: 2, colpo: 1.2 }, 7: { vita: 3.2, danno: 2, colpo: 1.2 }, 8: { vita: 3.3, danno: 2.2, colpo: 1.2 } };
   const PESO_SPECIALI = { 1: { vita: 0.03, danno: 0.03 }, 2: { vita: 0.1, danno: 0.06 }, 3: { vita: 0.15, danno: 0.1 }, 4: { vita: 0.18, danno: 0.12 } };
   const PRESAGIO = { 1: { vita: 0.05, danno: 0.05 }, 2: { vita: 0.07, danno: 0.09 }, 3: { vita: 0.11, danno: 0.14 }, 4: { vita: 0.15, danno: 0.21 } };
   // Quanto una classe soffre senza qualcuno davanti (0 = regge da sola la prima fila). Tarato con le campagne simulate.
@@ -188,10 +202,10 @@
      Tarato con le simulazioni; le classi che mancano (guerriero, barbaro, paladino, ladro, ranger, druido) reggono già da sole. */
   const FRAGILE = { vita: 0.65, danno: 0.6 }, MOLTO_FRAGILE = { vita: 0.5, danno: 0.5 };
   const SOLO = { chierico: FRAGILE, mago: { vita: 0.5, danno: 0.4 }, bardo: FRAGILE, warlock: MOLTO_FRAGILE, stregone: MOLTO_FRAGILE, monaco: MOLTO_FRAGILE };
-  const LADRO_SOLO = { vita: 0.85, danno: 0.8 }; // allo strato 0 regge, più giù no
+  const LADRO_SOLO = { vita: 0.75, danno: 0.7 }; // allo strato 0 regge, più giù no
   const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 },
     // da sei in su i nemici restano sei: sono loro a diventare più forti (campagne simulate, circa la stessa quota di scontri persi)
-    5: { vita: 1.25, danno: 1.3 }, 6: { vita: 1.35, danno: 1.45 }, 7: { vita: 1.5, danno: 1.6 }, 8: { vita: 1.8, danno: 2 } };
+    5: { vita: 1.3, danno: 1.2 }, 6: { vita: 1.6, danno: 1 }, 7: { vita: 1.7, danno: 1 }, 8: { vita: 1.9, danno: 1.1 } };
   // nel primo strato non picchiano di più nemmeno in tanti (al primo livello si cade con un colpo), resistono soltanto
   const INIZIO = { 6: 1.15, 7: 1.35, 8: 1.5 };
 
@@ -330,6 +344,7 @@
       if (c.slot) p.slot = { ...c.slot };
       if (Number.isFinite(c.san)) p.san = c.san;
       if (Array.isArray(c.follieIndefinite)) p.follieIndefinite = [...c.follieIndefinite];
+      if (c.tenaciaUsata) p.tenaciaUsata = true; // orco: torna con il riposo lungo (rules.js, slotRipristina)
       p.condizioni = [];
       if (c.stato === 'perduto') {
         // SAN a 0: la mente si spezza. Il personaggio viene riportato in superficie in catatonia e riparte con poca Sanità.

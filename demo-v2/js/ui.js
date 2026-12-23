@@ -291,7 +291,7 @@ function vScontro5e(){
  const dadiInVolo=document.documentElement.dataset.ui==='aaa'&&v.esito&&!live5()&&window.SQ_DADO3D?.inCoda?.()>0;
  if(dadiInVolo){clearTimeout(vScontro5e.t);vScontro5e.t=setTimeout(render,400)}
  if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,ultimo:dadiInVolo||statoTit==='Ultimo colpo',div,pan,piana:!window.SQ_SCENA4?.STRATI?.includes(scontro5eAttivo()?.mappa?.strato??0),sc:scontro5eAttivo(),
-  messaggio:v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:'',
+  messaggio:v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio||v.avviso?`<div class="arena-msg${v.messaggio?'':' arena-avviso'}">${esc(v.messaggio||v.avviso)}</div>`:'',
   consiglio:lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:'',
   fine:v.esito&&!dadiInVolo&&!live5()?(lez?`<button type="button" class="sv4-fine" data-u="${v.esito==='vittoria'?'s5e_esci':'tutorial'}">${v.esito==='vittoria'?'Scegli il tuo eroe':'Riprova'}</button>`:`<button type="button" class="sv4-fine" data-u="s5e_nuovo">Nuovo scontro</button>`):'',
   scossa:!!window.SQ_DADO3D?.scossaAttiva?.(),suono:SFX.on,esci:!live5(),zaino:zainoScontroV4(scontro5eAttivo(),v),alleato:v.tuoTurno?'':alleatoScontroV4(scontro5eAttivo())})}catch(e){console.error('scontro v4',e)}}
@@ -308,7 +308,7 @@ function vScontro5e(){
  h+=`<div class="arena-body">
   <div class="arena-mappa">
    <div class="board3d-wrap"><div id="board3d-s5e" style="width:100%;height:100%"></div></div>
-   ${v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:''}
+   ${v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio||v.avviso?`<div class="arena-msg${v.messaggio?'':' arena-avviso'}">${esc(v.messaggio||v.avviso)}</div>`:''}
    ${lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:''}
    <div class="arena-leg"><span><i class="lg-v"></i>muovi</span><span><i class="lg-r"></i>attacca</span><span><i class="lg-n"></i>nebbia</span><span><i class="lg-o"></i>turno</span></div>
    ${pan==='cronaca'?`<div class="arena-drawer"><div class="arena-drawer-h"><span>Cronaca dello scontro</span><button class="bt-mini" data-u="s5e_pannello:cronaca">✕</button></div><div class="arena-drawer-b">${v.log.slice(-14).reverse().map((t,i)=>`<div class="xs${i<Math.max(1,v.log.length-nuoveDa)?' nuova':''}" style="padding:4px 0;border-bottom:1px solid var(--bronze-soft)">${esc(t)}</div>`).join('')}</div></div>`:''}
@@ -687,10 +687,12 @@ function cresciBox(s,p){
  if(!scelteDaFare(s,p))return '';const q=[[SQ.puntiPendenti(p),'punto da spendere','punti da spendere'],[SQ.asiPendenti(p),'aumento di caratteristica','aumenti di caratteristica'],[SQ.magiePendenti(p),'nuova magia','nuove magie']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ');
  return `<div class="carta punti cresci"><div><b>${esc(p.nome)} è più forte</b><p class="xs" style="margin:2px 0 0;color:var(--mut)">Livello ${p.livello||1}: ${q}.</p></div><button class="bt sang" data-u="tab:scheda">Scegli</button></div>`;
 }
+/* i tratti di razza che sono già un potere con pulsante (soffio, scatto furioso, intesa) non si ripetono */
+const RZPOT=(razza,x)=>{const n=s=>s.toLowerCase().split(' ')[0];return (window.SQ_RAZZE5E?.poteri(razza)||[]).some(q=>n(q.nome)===n(x.nome))};
 function poteriScheda(p,liv){
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;if(!PV||!MG)return '';
  const riga=(n,sub,d)=>`<div class="carta potere"><b>${esc(n)}</b><span class="xs">${esc(sub)}</span><p class="xs">${esc(d)}</p></div>`;
- const pot=PV.di(p.classe,liv).map(x=>riga(x.nome,x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passivi(p.classe,liv).map(x=>riga(x.nome,'sempre attivo',x.desc)));
+ const pot=PV.di(p.classe,liv,p.razza).map(x=>riga(x.nome,x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passivi(p.classe,liv).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
  const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+(MG.REAZIONI.includes(sp.id)?' · parte da sola':''),sp.desc));
  const sl=MG.slotsMassimi(p.classe,liv),car=Object.entries(sl).map(([l,n])=>`liv. ${l}: ${p.slot?.[l]??n}/${n}`).join(' · ');
  return (pot.length?`<div class="sec">Poteri di classe</div><div class="poteri">${pot.join('')}</div>`:'')+(mag.length?`<div class="sec">Magie</div>${car?`<p class="xs mut" style="margin:0 2px 6px">Cariche magiche: ${car}</p>`:''}<div class="poteri">${mag.join('')}</div>`:'');
@@ -747,7 +749,7 @@ function scelteLivello(p,s,al){let h='';
 function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.RAZZE[p.razza]?.nome||p.razza,hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
- const poteri=PV&&MG?PV.di(p.classe,liv).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passivi(p.classe,liv).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
+ const poteri=PV&&MG?PV.di(p.classe,liv,p.razza).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passivi(p.classe,liv).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome,ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome,ico:'armatura'}]:[];
  const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');
@@ -961,7 +963,7 @@ function montaBoard3D(){
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
   if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0)}
-  b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);b3dCtrl.aggiornaPedine(pedineConRitratto5e(conCaduti5e(v.pedine,tiri5e)));b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco,{selezione:v.selezione});
+  b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);b3dCtrl.aggiornaPedine(pedineConRitratto5e(conCaduti5e(v.pedine,tiri5e)));b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco,{selezione:v.selezione,pericolo:v.pericolo,oggetti:v.oggetti});
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
   if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}

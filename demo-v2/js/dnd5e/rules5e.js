@@ -3,6 +3,7 @@
   'use strict';
 
   const D5 = typeof module !== 'undefined' ? require('./data5e.js') : root.SQ_DND5E;
+  const RZ = typeof module !== 'undefined' ? require('./razze5e.js') : root.SQ_RAZZE5E;
 
   function mod(val) {
     return Math.floor((val - 10) / 2);
@@ -81,7 +82,7 @@
       livello: lvl,
       xp: opts.xp !== undefined ? opts.xp : (D5.XP_LIVELLI[lvl - 1] || 0),
       stats: { FOR: 10, DES: 10, COS: 10, INT: 10, SAG: 10, CAR: 10, ...(opts.stats || {}) },
-      competenze: Array.isArray(opts.competenze) ? [...opts.competenze] : [],
+      competenze: RZ.competenze(razzaObj.id, classeObj.id, Array.isArray(opts.competenze) ? opts.competenze : []),
       tsCompetenti: [...classeObj.ts],
       armi: Array.isArray(opts.armi) ? [...opts.armi] : [],
       armatura: opts.armatura || null,
@@ -142,10 +143,13 @@
       svantaggio = false,
       sfinimento = 0,
       bonus = 0,
+      fortunato = false,
       rng = Math.random
     } = opts;
 
-    const roll = () => Math.floor(rng() * 20) + 1;
+    const d20 = () => Math.floor(rng() * 20) + 1;
+    // halfling: un 1 naturale si ritira, una volta per dado
+    const roll = () => { const d = d20(); return d === 1 && fortunato ? d20() : d; };
     let dadi;
     let scelto;
 
@@ -198,6 +202,7 @@
       vantaggio: Boolean(opts.vantaggio),
       svantaggio: Boolean(opts.svantaggio),
       sfinimento: pg.sfinimento || 0,
+      fortunato: RZ.fortunato(pg),
       bonus,
       rng: opts.rng
     });
@@ -228,6 +233,7 @@
       vantaggio: Boolean(opts.vantaggio),
       svantaggio: Boolean(opts.svantaggio),
       sfinimento: pg.sfinimento || 0,
+      fortunato: RZ.fortunato(pg),
       bonus,
       rng: opts.rng
     });

@@ -1593,7 +1593,9 @@
       const origine = attivo ? { x: attivo.x, y: attivo.y } : null;
       const sel = opz && opz.selezione && Number.isFinite(opz.selezione.x) ? opz.selezione : null;
       state.utili = { mov: celleMovimento || [], att: celleAttacco || [], sel };
-      const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '');
+      const pericolo = (opz && opz.pericolo) || [], oggetti = (opz && opz.oggetti) || [];
+      const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '')
+        + '|p' + pericolo.map((c) => c.x + ',' + c.y).join(' ') + '|o' + oggetti.map((o) => o.id + (o.scelto ? '!' : '')).join(' ');
       if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
       state.chiaveCelle = chiave;
       disposeGroup(highlightGroup);
@@ -1628,6 +1630,16 @@
       const percorso = Boolean(sel && sel.tipo === 'muovi');
       addCells(celleMovimento, state.v4 ? S4().COLORI.osso : percorso ? COLORI_MOVIMENTO.cellaPercorso : COLORI_MOVIMENTO.cella);
       addCells(celleAttacco, state.v4 ? S4().COLORI.rossoVivo : 0xe23a42, state.v4 ? mirinoTex() : bersaglioTex);
+      // colpo annunciato: la zona resta rossa finché non cade. Oggetti da usare: cornice d'ottone su di loro e sulla zona che colpiscono
+      if (pericolo.length) {
+        riempi(pericolo, 0xc4161f, 0.34, cols, rows);
+        disegnaConfine(pericolo, cols, rows, { colore: 0xff4a4a, opacita: 0.95, spesso: 0.075 });
+      }
+      for (const o of oggetti) {
+        if (o.scelto) riempi(o.zona, 0xd9a24a, 0.3, cols, rows);
+        disegnaConfine(o.celle, cols, rows, { colore: 0xe6b35c, opacita: 0.95, spesso: 0.06 });
+        disegnaConfine(o.zona, cols, rows, { colore: 0xe6b35c, opacita: o.scelto ? 0.95 : 0.5, spesso: 0.05, tratteggio: true });
+      }
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
       else disegnaConfine(celleMovimento, cols, rows);
@@ -1640,12 +1652,24 @@
     const mirinoTex = () => new THREE.CanvasTexture(S4().telaMirino());
 
     // contorno netto del movimento raggiungibile: strisce sottili sui lati di confine
-    function disegnaConfine(celle, cols, rows) {
+    function riempi(celle, colore, opacita, cols, rows) {
+      const geo = new THREE.PlaneGeometry(TILE_SIZE, TILE_SIZE);
+      const mat = new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: opacita, depthWrite: false });
+      for (const c of celle) {
+        const m = new THREE.Mesh(geo, mat), wp = gridToWorld(c.x, c.y, cols, rows, TILE_SIZE);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(wp.x, 0.02, wp.z);
+        highlightGroup.add(m);
+      }
+    }
+
+    // stile: { colore, opacita, spesso, tratteggio } per le zone; senza, è il confine del movimento
+    function disegnaConfine(celle, cols, rows, stile = null) {
       const bordi = bordiConfine(celle);
       if (!bordi.length) return;
-      const mat = new THREE.MeshBasicMaterial({ color: state.v4 ? S4().COLORI.osso : COLORI_MOVIMENTO.confine, transparent: true, opacity: state.v4 ? 0.6 : 0.9, depthWrite: false });
-      const tratti = state.v4 ? [{ centro: 0, lungo: TILE_SIZE }] : trattiBordo(TILE_SIZE); // v4: filo continuo e sottile
-      const geoH = new THREE.PlaneGeometry(tratti[0].lungo, state.v4 ? 0.035 : BORDO_SP);
+      const mat = new THREE.MeshBasicMaterial({ color: stile ? stile.colore : state.v4 ? S4().COLORI.osso : COLORI_MOVIMENTO.confine, transparent: true, opacity: stile ? stile.opacita : state.v4 ? 0.6 : 0.9, depthWrite: false });
+      const tratti = stile && stile.tratteggio ? [-0.33, 0, 0.33].map((centro) => ({ centro: centro * TILE_SIZE, lungo: TILE_SIZE * 0.19 })) : stile || state.v4 ? [{ centro: 0, lungo: TILE_SIZE }] : trattiBordo(TILE_SIZE); // v4: filo continuo e sottile
+      const geoH = new THREE.PlaneGeometry(tratti[0].lungo, stile ? stile.spesso : state.v4 ? 0.035 : BORDO_SP);
       for (const b of bordi) {
         const wp = gridToWorld(b.x, b.y, cols, rows, TILE_SIZE);
         const verticale = b.lato === 'e' || b.lato === 'o';
@@ -1656,7 +1680,7 @@
           const m = new THREE.Mesh(geoH, mat);
           m.rotation.x = -Math.PI / 2;
           if (verticale) m.rotation.z = Math.PI / 2;
-          m.position.set(bx + (verticale ? 0 : t.centro), 0.035, bz + (verticale ? t.centro : 0));
+          m.position.set(bx + (verticale ? 0 : t.centro), stile ? 0.045 : 0.035, bz + (verticale ? t.centro : 0));
           highlightGroup.add(m);
         }
       }

@@ -37,7 +37,7 @@ const SCENE=[
     ok:{testo:'«Per il forno», dice uno. «Per il mercante», lo corregge l\'altro. «Paga meglio.» Se ne vanno senza spegnere la lanterna.',xp:35,segno:'c02_diario_lasciato',vai:'c02_ultime'}},
    {t:'Spegnete la lanterna e strappateglielo',prova:{stat:'AGI',cd:13},
     ok:{testo:'Buio, una spallata, cuoio caldo tra le mani. Quando riaccendono, la tenda si muove ancora e voi non ci siete più.',xp:40,segno:'c02_diario_preso',vai:'c02_ultime'},
-    ko:{testo:'Avete il diario. Avete anche una mano guantata sulla spalla.',segno:'c02_diario_preso',scontro:['gruvar'],vai:'c02_ultime'}},
+    ko:{testo:'Avete il diario. Avete anche una catena attorno alla caviglia, e qualcuno di molto grosso che la tira.',segno:'c02_diario_preso',scontro:['gruvar'],vai:'c02_ultime'}},
    {t:'Uscite allo scoperto e affrontateli',prova:null,
     ok:{testo:'Il diario cade a terra tra voi e loro. Nessuno si china a prenderlo.',segno:'c02_diario_preso',scontro:['gruvar'],vai:'c02_ultime'}}]},
  {id:'c02_molo',img:'sfondo_05',cap:'c02',titolo:'Il molo di notte',vis:'lanterna',

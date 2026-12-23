@@ -16,6 +16,7 @@
   const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
   const PV = req('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E');
+  const ST = req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
 
@@ -55,14 +56,16 @@
     niente_slot: 'Non hai più cariche magiche per questo incantesimo.',
     fuori_gittata: 'È troppo lontano per questo incantesimo.',
     incantesimo_non_disponibile: 'Questo incantesimo non si può ancora lanciare.',
-    incantesimo_sconosciuto: 'Non conosci questo incantesimo.'
+    incantesimo_sconosciuto: 'Non conosci questo incantesimo.',
+    oggetto_usato: 'È già stato usato.',
+    oggetto_lontano: 'Devi starci accanto per usarlo.'
   };
   const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E');
   const NOMI_CONDIZIONE = {
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', scudo_magico: 'scudo',
-    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica'
+    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -348,6 +351,29 @@
     return fine(`${p.nome} su ${chi.id === c.id ? 'di te' : chi.nome}: ${p.breve}. Tocca di nuovo per usarlo.`);
   }
 
+  // Oggetto della stanza (argano, bilancia): toccato una volta dice chi colpisce, la seconda si usa. Vale il pulsante, l'oggetto o la sua zona
+  function provaOggetto(demo, c, id, rng, fine) {
+    const s = demo.scontro;
+    const o = ST.elenco(s, c).find((x) => x.id === id);
+    const modo = 'ogg:' + id;
+    if (!o) return fine(ERRORI.oggetto_usato);
+    const chi = o.bersagli.map((t) => (t.id === c.id ? 'te' : t.nome)).join(', ');
+    if (!o.ok) {
+      demo.modo = null;
+      demo.selezione = null;
+      return fine(o.motivo === 'oggetto_lontano' ? `${ST.OGGETTI[s.oggetti.find((x) => x.id === id).tipo].nome}: da accanto lo puoi usare, ${o.breve}.` : ERRORI[o.motivo]);
+    }
+    if (demo.modo === modo) {
+      demo.modo = null;
+      const r = CB.azione(s, { tipo: 'oggetto', id }, { rng });
+      aggiungiLog(demo, r.eventi);
+      return fine(r.ok ? (r.eventi[0] || {}).testo || '' : ERRORI[r.errore] || 'Non si può.');
+    }
+    demo.modo = modo;
+    demo.selezione = null;
+    return fine(`${o.nome}: ${chi ? `colpisce ${chi}` : 'adesso sotto non c\'è nessuno'}${o.bonus ? ' (azione bonus)' : ''}. Tocca di nuovo per usarlo.`);
+  }
+
   function tocca(demo, cella, opts = {}) {
     const rng = opts.rng || Math.random;
     const s = demo.scontro;
@@ -364,6 +390,10 @@
     }
     const { visibilita } = visibilitaPg(demo);
     const visto = (o) => mostrato(demo, visibilita, o);
+    const nella = (celle) => celle.some((q) => q.x === cella.x && q.y === cella.y);
+    const ogg = (s.oggetti || []).find((o) => !o.usato && (nella(o.celle) || (demo.modo === 'ogg:' + o.id && nella(o.zona))));
+    if (ogg) return provaOggetto(demo, c, ogg.id, rng, fine);
+    if (demo.modo && demo.modo.startsWith('ogg:')) demo.modo = null;
     if (demo.modo && demo.modo.startsWith('pot:')) return toccaPotere(demo, c, cella, visto, rng, fine);
     // trucchetto proposto da solo toccando un nemico: se poi si tocca altrove non c'è niente da annullare
     if (demo.modo && demo.selezione && demo.selezione.auto && !stessaSelezione(demo.selezione, cella, demo.modo)) {
@@ -457,13 +487,19 @@
     const percorso = G.percorso(raggiunte, cella);
     const opportunita = opportunitaLungo(demo, c, percorso);
     demo.selezione = { x: cella.x, y: cella.y, tipo: 'muovi', anteprima: { percorso, costo: raggiunte.get(k).costo, opportunita } };
-    return fine(`${raggiunte.get(k).costo} ${raggiunte.get(k).costo === 1 ? 'casella' : 'caselle'}${opportunita.length ? `. Attenzione: uscendo dalla loro portata ti colpiranno al volo ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
+    const ingombro = !c.passoLieve && percorso.some((p) => G.difficile(s.mappa, G.chiave(p.x, p.y)));
+    return fine(`${raggiunte.get(k).costo} ${raggiunte.get(k).costo === 1 ? 'passo' : 'passi'}${ingombro ? ' (il terreno ingombro ne costa due)' : ''}${ST.pericolo(s).some((q) => q.x === cella.x && q.y === cella.y) ? '. Attenzione: lì sta per cadere il colpo' : ''}${opportunita.length ? `. Attenzione: uscendo dalla loro portata ti colpiranno al volo ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
   }
 
   function bottone(demo, tipo, opts = {}) {
     const rng = opts.rng || Math.random;
     demo.selezione = null;
     if (demo.scontro.finito) return { demo, messaggio: 'Lo scontro è finito.' };
+    if (tipo.startsWith('ogg:')) {
+      const c = CB.attivo(demo.scontro);
+      if (!c || c.lato !== 'pg' || c.stato !== 'attivo') return { demo, messaggio: demo.messaggio = ERRORI.non_puo_agire };
+      return provaOggetto(demo, c, tipo.slice(4), rng, (messaggio) => { demo.messaggio = messaggio; return { demo, messaggio }; });
+    }
     if (tipo.startsWith('inc:')) {
       const sp = D5I.INCANTESIMI[tipo.slice(4)];
       if (!sp) return { demo, messaggio: ERRORI.incantesimo_sconosciuto };
@@ -541,6 +577,7 @@
         resto: e.livello > 0 ? Object.entries(c.slot || {}).reduce((t, [l, q]) => t + (Number(l) >= e.livello ? q : 0), 0) : null });
     }
     out.push(...poteri, ...conCariche);
+    for (const o of ST.elenco(s, c).filter((x) => x.vicino)) out.unshift({ k: 'ogg:' + o.id, n: o.nome, ok: o.ok, oggetto: true, bonus: o.bonus, d: o.bersagli.length ? `ora colpisce ${o.bersagli.length === 1 ? o.bersagli[0].nome : o.bersagli.length}` : 'ora non colpisce nessuno', desc: o.breve });
     if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
     if (CO.ha(c, 'afferrato')) out.unshift({ k: 'liberati', n: 'Liberati', ok: az });
     return out;
@@ -571,7 +608,10 @@
       }
       const puoAttaccare = s.turno.azione || s.turno.attacchiRimasti > 0;
       const nemici = tutte.filter((c) => c.lato !== 'pg' && c.stato === 'attivo' && visto(c));
-      if (sel && sel.tipo !== 'muovi') {
+      if (demo.modo && demo.modo.startsWith('ogg:')) {
+        const o = ST.elenco(s, att).find((x) => 'ogg:' + x.id === demo.modo);
+        celleAttacco = o ? o.bersagli.map((t) => ({ x: t.x, y: t.y })) : [];
+      } else if (sel && sel.tipo !== 'muovi') {
         celleAttacco = [{ x: sel.x, y: sel.y }];
       } else if (demo.modo && demo.modo.startsWith('pot:')) {
         const p = PV.trova(att, demo.modo.slice(4));
@@ -601,6 +641,10 @@
       pedine,
       celleMovimento,
       celleAttacco,
+      // zona del colpo annunciato, oggetti ancora da usare con la loro zona, caselle dove il passo costa doppio
+      pericolo: s.finito ? [] : ST.pericolo(s),
+      avviso: s.finito ? '' : ST.avviso(s),
+      oggetti: s.finito ? [] : (s.oggetti || []).filter((o) => !o.usato).map((o) => ({ id: o.id, celle: o.celle, zona: o.zona, scelto: demo.modo === 'ogg:' + o.id })),
       luci,
       visibilita,
       log: demo.log.slice(-6),

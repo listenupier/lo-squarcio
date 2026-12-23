@@ -40,7 +40,9 @@
     const segno = d.mod < 0 ? '−' : '+';
     const mod = d.mod ? `<span class="es4-mod">${segno} ${Math.abs(d.mod)}</span>` : '';
     const nat = d.tipo === 'crit' ? '<p class="es4-nat-lbl">Venti naturale</p>' : d.tipo === 'fumble' ? '<p class="es4-nat-lbl">Uno naturale</p>' : '';
-    const contro = d.contro != null ? `<span class="es4-contro">contro ${d.contro}</span>` : '';
+    /* sotto il totale resta il conto: senza bonus il dado basta, e il «contro» da solo */
+    const parti = [d.mod ? `dado ${d.nat} ${segno} ${Math.abs(d.mod)}` : '', d.contro != null ? `contro ${d.contro}` : ''].filter(Boolean);
+    const contro = d.mod ? `<span class="es4-sotto">${parti.join(' · ')}</span>` : (d.contro != null ? `<span class="es4-contro">contro ${d.contro}</span>` : '');
     return `<div class="es4 ${e(d.tipo)}" role="status" aria-live="polite">${nat}`
       + `<div class="es4-conto"><b class="es4-nat">${d.nat}</b>${mod}<b class="es4-tot">${d.tot}</b>${contro}</div>`
       + `<div class="es4-pen"><span>${e(d.testo)}</span></div>`
