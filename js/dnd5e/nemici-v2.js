@@ -175,9 +175,9 @@
     3: { hp: 1.2, multi: 2, legg: 1, dadi: 0.91, ca: -1, atk: 1 },
     4: { hp: 1.8, multi: 2, legg: 1, dadi: 1.05, ca: -1, atk: 1 },
     5: { hp: 2.2, multi: 2, legg: 2, dadi: 1.12, ca: -1, atk: 1 },
-    6: { hp: 2.5, multi: 2, legg: 2, dadi: 1.2, ca: -1, atk: 2 },
-    7: { hp: 2.7, multi: 2, legg: 2, dadi: 0.99, ca: -1, atk: 2 },
-    8: { hp: 3, multi: 2, legg: 2, dadi: 0.99, ca: -1, atk: 2 }
+    6: { hp: 2.7, multi: 2, legg: 2, dadi: 1.2, ca: -1, atk: 2 },
+    7: { hp: 3.1, multi: 2, legg: 2, dadi: 1.1, ca: -1, atk: 3 },
+    8: { hp: 3.8, multi: 3, legg: 3, dadi: 1.2, ca: -1, atk: 3 }
   };
   // 23 dic: l'attacco speciale si annuncia un turno prima (stanza5e.js) e chi sta attento lo evita, quindi più vita e colpi più precisi.
   // Nyarlathotep colpisce la mente da lontano e nessuna armatura aiuta: ha la sua scala.
@@ -187,9 +187,9 @@
     3: { hp: 1.1, atk: -1, dadi: 0.6 },
     4: { hp: 1.5, atk: 0, dadi: 0.72 },
     5: { hp: 1.82, atk: 0, dadi: 0.91 },
-    6: { hp: 2.5, atk: 1, dadi: 0.84 },
-    7: { hp: 2.7, atk: 2, dadi: 0.75 },
-    8: { hp: 3, atk: 2, dadi: 0.77 }
+    6: { hp: 2.8, atk: 2, dadi: 0.9 },
+    7: { hp: 2.9, atk: 2, dadi: 0.75 },
+    8: { hp: 3.6, multi: 2, legg: 2, atk: 2, dadi: 0.95 }
   } };
   function perGiocatori(sch, n) {
     if (!sch || sch.ruolo !== 'boss') return sch;
