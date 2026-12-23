@@ -90,6 +90,10 @@
     if (e.tipo === 'salvezza' && e.tiro) return { tipo: 'salvezza', a: e.id, inflitti: 0, crit: false, colpito: !e.ok, tiro: e.tiro, stileVfx: 'arcano' };
     if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true, stileVfx: stileVfxDa(e) };
     if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true, stileVfx: 'cura' };
+    // gesti da far vedere sulla mappa: mosse, poteri di classe, chi lancia una magia
+    if (e.tipo === 'scatto' || e.tipo === 'disimpegno' || e.tipo === 'schivata') return { tipo: 'gesto', a: e.id, gesto: e.tipo };
+    if (e.tipo === 'buff' && e.potere) return { tipo: 'gesto', a: e.id, potere: e.potere, su: e.su || e.id };
+    if (e.tipo === 'incantesimo' && e.spell) return { tipo: 'gesto', a: e.id, magia: e.spell };
     if (e.tipo === 'morte') return { tipo: 'morte', a: e.id, inflitti: 0, crit: false, colpito: true };
     if (e.parola) return { tipo: 'parola', a: e.id, parola: e.parola, inflitti: 0, crit: false, colpito: true };
     if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };

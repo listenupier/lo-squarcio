@@ -63,13 +63,13 @@ const FX={
   fendente(t.x+12,t.y-t.h*.9,t.x-4,t.y+t.h*.2,t.x+t.w*.4,t.y-t.h*.5,e.crit?26:19,'#757576',8,'#f6f2ec');
   setTimeout(()=>{anello(t.x,t.y+t.h*.2,t.w*.9,'rgba(239,234,226,',8,24);polvere(t.x,t.y+t.h*.35,14);scintille(t.x,t.y,18,'#d5d1cb',8,.4);crepe(t);suona('colpo_duro',1);vibra(60)},90);
   return {ritardo:110,forza:e.crit?1.8:1.35,sangue:16,scuoti:1.4}},
- freccia(e,t){const f=fonte();const d=Math.hypot(t.x-f.x,t.y-f.y);const T=Math.max(10,Math.min(18,d/35));
+ freccia(e,t){const f=e.da||fonte();const d=Math.hypot(t.x-f.x,t.y-f.y);const T=Math.max(10,Math.min(18,d/35));
   parts.push({x:f.x,y:f.y,vx:(t.x-f.x)/T,vy:(t.y-f.y)/T,g:0,t:0,T,s:3,col:'#e6e2dc',tipo:'fr',tx:t.x,ty:t.y});suona('mancato',.5);
   setTimeout(()=>{scintille(t.x,t.y,16,'#e7e3dd',7);suona('colpo_lama',.9)},T*16);return {ritardo:T*16+10,forza:e.crit?1.3:.9,sangue:12}},
  pugno(e,t){anello(t.x,t.y,t.w*.45,'rgba(239,234,226,',5,16);scintille(t.x,t.y,10,'#eeeae4',5);suona('colpo_duro',.7);return {ritardo:30,forza:.7,sangue:6}},
  arcano(e,t){ /* lumite: raggio verde-acqua dalla mano al bersaglio */
-  const f=fonte();raggio(f.x,f.y,t.x,t.y,'rgba(95,224,191,',e.crit?16:11,30);motes(f.x,f.y,18,'#7ff5d6',true);suona('magia',1);
-  setTimeout(()=>{anello(t.x,t.y,t.w*.75,'rgba(95,224,191,',7,26);scintille(t.x,t.y,30,'#9ffff0',8,.05,[24,44]);lampo('#5fe0bf',.18,260)},220);
+  const f=e.da||fonte(),[r,m,c]=e.osso?['rgba(236,222,196,','#efe4cc','#fff3da']:['rgba(95,224,191,','#7ff5d6','#9ffff0'];raggio(f.x,f.y,t.x,t.y,r,e.crit?16:11,30);motes(f.x,f.y,18,m,true);suona('magia',1);
+  setTimeout(()=>{anello(t.x,t.y,t.w*.75,r,7,26);scintille(t.x,t.y,30,c,8,.05,[24,44]);lampo(e.osso?'#e9dcc0':'#5fe0bf',.18,260)},220);
   return {ritardo:240,forza:e.crit?1.4:1,sangue:0}},
  onda(e,t,s,tutti){ /* area: onda orizzontale che attraversa tutti i nemici */
   const xs=tutti.map(b=>b.x),y=tutti.length?tutti.reduce((a,b)=>a+b.y,0)/tutti.length:t.y;
@@ -84,7 +84,7 @@ const FX={
   return null},
  parato(e,t){anello(t.x,t.y,46,'rgba(176,171,165,',4,16);scintille(t.x,t.y,8,'#cac6c0',4);suona('scudo',.6);return null},
  scudo(e,t,s,tutti){(tutti.length?tutti:[t]).forEach((b,i)=>setTimeout(()=>{anello(b.x,b.y,52,'rgba(176,171,165,',5,26);anello(b.x,b.y,34,'rgba(239,234,226,',3,20)},i*70));suona('scudo',1);return null},
- cura(e,t,s,tutti){(tutti.length?tutti:[t]).forEach(b=>{motes(b.x,b.y,22,'#6fc79a',true);anello(b.x,b.y,40,'rgba(58,168,115,',3,30)});suona('cura',1);return null},
+ cura(e,t,s,tutti){(tutti.length?tutti:[t]).forEach(b=>{motes(b.x,b.y,22,e.osso?'#efe4cc':'#6fc79a',true);anello(b.x,b.y,40,e.osso?'rgba(236,222,196,':'rgba(58,168,115,',3,30)});suona('cura',1);return null},
  luce(e,t,s,tutti){lampo('#f6f2ec',.3,500);(tutti.length?tutti:[t]).forEach(b=>motes(b.x,b.y,26,'#ffffff',true));suona('campana',.6);return null},
  buio(e,t,s,tutti){(tutti.length?tutti:[t]).forEach(b=>{for(let i=0;i<14;i++)parts.push({x:b.x+rnd(-40,40),y:b.y+rnd(-50,50),vx:rnd(-.5,.5),vy:rnd(-.6,.2),g:0,t:0,T:rnd(50,80),s:rnd(16,30),col:'rgba(4,4,5,',tipo:'fu'})});suona('magia',.7);lampo('#000',.4,500);return null}
 };
@@ -107,7 +107,7 @@ function colpoSuPunto(x,y,tipo='lama',opz={}){
  tela();
  const k=MAPPA_STILE_5E[tipo]||'fendente',f=FX[k];
  if(!f)return false;
- const t={x,y,w:72,h:72},e={k,crit:Boolean(opz.crit),dn:opz.dn||0};
+ const t={x,y,w:72,h:72},e={k,crit:Boolean(opz.crit),dn:opz.dn||0,da:opz.da||null,osso:Boolean(opz.osso)};
  if(k==='mancato'){
   /* solo arco del colpo a vuoto: testo e suono li gestiscono numeroFluttuante e dado3d */
   const lato=Math.random()<.5?-1:1;
@@ -119,7 +119,7 @@ function colpoSuPunto(x,y,tipo='lama',opz={}){
  avvia();
  if(r){
   setTimeout(()=>{
-   impatto(t.x,t.y,k==='arcano'?44:(e.crit?54:36),k==='arcano'?'#3fe0c8':'#dcd8d2',e.crit?22:10);
+   impatto(t.x,t.y,k==='arcano'?44:(e.crit?54:36),k==='arcano'&&!opz.osso?'#3fe0c8':'#dcd8d2',e.crit?22:10);
    if(r.sangue)sangue(t.x,t.y,Math.round(r.sangue*(e.crit?1.4:.8)),Math.random()<.5?0:Math.PI);
    scuoti((r.scuoti||.6)*(e.crit?1.35:1));
    avvia();

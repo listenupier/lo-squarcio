@@ -36,3 +36,30 @@ test('finché rotola l\'ultimo dado non si legge già se si è vinto o perso', (
   assert.doesNotMatch(V4.vista(v, { ...ctx, titolo: 'Ultimo colpo', ultimo: true }), /Scontro vinto/);
   assert.match(V4.vista(v, { ...ctx, titolo: 'Vittoria' }), /Scontro vinto/);
 });
+
+test('scontro v4: comandi con spiegazione, poteri in vista con icona e usi', () => {
+  const SV = require('../js/scontro-v4.js');
+  const v = { tuoTurno: true, round: 1, risorse: { azione: true, movimento: 6 }, celleAttacco: [{ x: 1, y: 1 }], pedine: [], log: [] };
+  const div = { prioritarie: [{ k: 'pot:recupera_fiato', n: 'Recupera fiato', resto: 1, ok: true, d: '1d10 + livello' }], manovre: [] };
+  const h = SV.vista(v, { titolo: 'Tocca a Borin', div, pan: null, sc: null, zaino: '<p>z</p>' });
+  assert.match(h, /colpisci chi è accanto/);
+  assert.match(h, /art\/icone\/poteri\/recupera-fiato\.svg/);
+  assert.match(h, /1 rimasto/);
+  assert.match(h, /s5e_pannello:zaino/);
+});
+
+test('scontro v4: turno di un alleato mostra cosa fa e la sua scheda', () => {
+  const SV = require('../js/scontro-v4.js');
+  const v = { tuoTurno: false, turnoDiPg: true, turnoDi: 'Maren', round: 2, risorse: {}, pedine: [], log: ['Borin colpisce.', 'Maren lancia Benedizione.'] };
+  assert.strictEqual(SV.cheFa(v), 'Maren lancia Benedizione.');
+  const h = SV.vista(v, { titolo: 'Attendi', div: { prioritarie: [], manovre: [] }, pan: 'alleato', sc: null, alleato: '<div class="sk4c">x</div>' });
+  assert.match(h, /Scheda di Maren/);
+  assert.match(h, /sv4-foglio/);
+  assert.match(h, /Maren lancia Benedizione/);
+});
+
+test('scontro v4: icona di potere sconosciuto ripiega su quella generica', () => {
+  const SV = require('../js/scontro-v4.js');
+  assert.match(SV.iconaPotere('pot:mai_visto'), /art\/comandi\/poteri\.svg/);
+  assert.match(SV.iconaPotere('pot:ira'), /art\/icone\/poteri\/ira\.svg/);
+});

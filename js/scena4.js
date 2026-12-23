@@ -55,12 +55,20 @@
   const giro = (largo, alto, cols, rows) => (cols > rows && largo < 700 && largo < alto ? -Math.PI / 2 : 0);
   /* assi di chi guarda, sul pavimento: destra e verso chi guarda */
   const assi = (g) => ({ dx: Math.cos(g), dz: -Math.sin(g), vx: Math.sin(g), vz: Math.cos(g) });
-  /* margini: quanta parte del riquadro è coperta dai comandi, da 0 a 1 */
-  function zoomAdatto(aspetto, frustum, cols, rows, g, margini) {
+  /* margini: quanta parte del riquadro è coperta dai comandi, da 0 a 1; campo: apertura della telecamera in gradi (0 = piatta).
+     Con la prospettiva la prima fila è più larga di quella in fondo: lo zoom deve farci stare anche lei */
+  function zoomAdatto(aspetto, frustum, cols, rows, g, margini, campo = 0) {
     const m = margini || { sopra: 0, sotto: 0, sinistra: 0, destra: 0 };
     const largo = g ? rows : cols, fondo = g ? cols : rows;
-    return Math.max(0.3, Math.min(2.4, (frustum * aspetto * (1 - m.sinistra - m.destra)) / (largo + 0.7), (frustum * (1 - m.sopra - m.sotto)) / (fondo * SIN + 1.5)));
+    let z = 1, piu = 1;
+    for (let i = 0; i < (campo ? 4 : 1); i++) {
+      z = Math.max(0.3, Math.min(2.4, (frustum * aspetto * (1 - m.sinistra - m.destra)) / (largo * piu + 0.7), (frustum * (1 - m.sopra - m.sotto)) / (fondo * SIN + 1.5)));
+      if (campo) piu = 1 / (1 - (fondo / 2) * COS / distanza(frustum / z / 2, campo));
+    }
+    return z;
   }
+  /* quanto sta lontana la telecamera perché al centro del campo si veda mezza altezza metaH */
+  const distanza = (metaH, campo) => metaH / Math.tan((campo * Math.PI) / 360);
 
   /* i quattro angoli della sagoma in piedi e della sua ombra a terra; coordinate di chi guarda, piede nell'origine */
   function angoli(d, verso, spalle) {
@@ -124,10 +132,10 @@
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uLastre: { value: o.pietra.lastre }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } });
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? '' : 'attribute float lume;'))
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.' : 'lume'};`);
+        .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'attribute float tinta;varying float vTinta;' : 'attribute float lume;'))
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.;vTinta=tinta' : 'lume'};`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + GLSL)
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'varying float vTinta;float pietraA(vec2 q,vec2 l,float u){return mix(texture2D(uPietra,q/vec2(7.,8.6)).r,mix(texture2D(uIntero,l).r,texture2D(uRotto,l).r,u),.5);}' : '') + GLSL)
         .replace('#include <output_fragment>', `
           vec2 qC=vMondo.xz/uMisura+.5;vec2 qD=clamp(qC,vec2(.5)/uMisura,1.-vec2(.5)/uMisura);
           vec2 qF=(qC-clamp(qC,0.,1.))*uMisura;float fuori=length(qF);
@@ -137,12 +145,21 @@
             ? '// la luce arriva da dietro: senza questo i muri di fondo butterebbero davanti a sé una striscia nera e netta\narriva=mix(arriva,max(arriva,1.),dietro*smoothstep(0.,.8,fuori));'
             : '// ostacoli sempre leggibili, anche dove è buio; i muri di fondo si sciolgono nella nebbia verso l\'alto\nchiaro=max(chiaro,.8);float sfuma=max(dietro*smoothstep(1.,2.5,vMondo.y),smoothstep(2.6,4.2,fuori)*(1.-dietro));if(sfuma>.98)discard;diffuseColor.a*=1.-sfuma;'}
           ${o.pavimento
-            ? 'vec2 qL=vec2(dot(vMondo.xz,uAssi.xy),-dot(vMondo.xz,uAssi.zw))/uLastre;float usura=smoothstep(.4,.56,texture2D(uPietra,vMondo.xz/37.+.3).r);\n'
-              + 'float lastra=mix(texture2D(uIntero,qL).r,texture2D(uRotto,qL).r,usura);float pietra=mix(texture2D(uPietra,vMondo.xz/vec2(7.,8.6)).r,lastra,.68);tono=smoothstep(.0,.055,tono)*(.16+pietra*.78)+tono*.15;'
+            ? `float parete=1.-smoothstep(.1,.4,vNorma.y),contatto=smoothstep(.0,.055,tono);vec3 nP=abs(vNorma);
+          vec2 qT=mix(vMondo.xz,nP.x>nP.z?vMondo.zy:vMondo.xy,step(.5,parete));
+          vec2 qL=vec2(dot(qT,uAssi.xy),-dot(qT,uAssi.zw))/uLastre;float usura=smoothstep(.4,.56,texture2D(uPietra,vMondo.xz/37.+.3).r);
+          float pelle=pietraA(qT,qL,usura);
+          // rilievo: la pietra sale verso la luce e scende dall'altra parte
+          vec2 dT=mix(uAssi.xy*.75-uAssi.zw*.65,vec2(.3,.95),step(.5,parete))*.022;
+          float rilievo=clamp((pelle-pietraA(qT+dT,qL+vec2(dot(dT,uAssi.xy),-dot(dT,uAssi.zw))/uLastre,usura))*1.5,-.2,.24);
+          tono=(contatto*(.13+(pelle+rilievo)*.8)+chiaroreV(diffuseColor.rgb)*.12)*vTinta;
+          // pareti delle voragini e del ciglio: corsi di pietra che affondano nel nero
+          float corso=smoothstep(.0,.07,abs(fract(vMondo.y/.37+.5*floor(vMondo.x+vMondo.z))-.5));
+          float fondo=smoothstep(-.15,-1.7,vMondo.y);tono=mix(tono,(.2+pelle+rilievo)*vTinta*mix(.25,1.,corso)*(1.+.9*smoothstep(-.35,-.03,vMondo.y)),parete);arriva=mix(arriva,max(arriva,mix(1.12,1.45,step(.5,abs(vNorma.x)))),parete);chiaro=mix(chiaro,max(chiaro,.6),parete);`
             : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
-          outgoingLight=rampa(v);
+          outgoingLight=rampa(v);${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
           outgoingLight=mix(outgoingLight,${rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);
           // lontano si perde nella nebbia, il primo piano affonda nel nero
           outgoingLight=mix(outgoingLight,mix(${rgb(0x090807)},${rgb(0x4a4741)},dietro),via*mix(.96,.72,dietro));
@@ -198,7 +215,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, orienta, giro, assi, zoomAdatto, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
