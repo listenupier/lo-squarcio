@@ -1104,13 +1104,14 @@ function render(){
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
- $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suono acceso':'Suono spento');
+ $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suoni e volume':'Suoni e volume, ora spenti');
  montaBoard3D();
  /* finito lo scontro, i dadi ancora in coda non devono rotolare sopra la storia */
  if(!vista5()&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
  const v5f=APP.tab==='gioco'?vista5():null;window.SQ_FASCIA5E?.aggiorna(v5f&&pedine5ePrima.length?{...v5f,pedine:pedine5ePrima}:v5f,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
  prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);quasiTuo();
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
+ const zitto=!!altoparlante();if(SFX.zitto!==zitto)SFX.zitto=zitto;
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
 }
 /* Sul telefono l'esito della prova nasce sotto la storia e la scena nuova restava a metà pagina: a ogni passo si va dove c'è da leggere.
@@ -1201,7 +1202,29 @@ $('#ov').addEventListener('click',()=>{
  $('#ov').classList.remove('on','solo3d','attesa-scossa','lanciando','fermo');
  window.SQ_DADO3D?.nascondi()
 });
-$('#audio').addEventListener('click',()=>{SFX.on=!SFX.on;render()});
+/* ---------- suoni: volumi di questo telefono, e chi suona al tavolo ---------- */
+const altoparlante=()=>{const s=S();return s&&s.altoparlante&&s.altoparlante!==DEV?s.altoparlante:null};
+const nomeTelefono=d=>Object.values(S()?.pgs||{}).find(p=>p.owner===d)?.nome||'chi ospita';
+function pannelloSuoni(apri){
+ let el=$('#suoni');if(apri===undefined)apri=!el;if(el)el.remove();$('#audio').setAttribute('aria-expanded',String(!!apri));if(!apri)return;
+ const s=S(),altro=altoparlante(),solo=s&&s.altoparlante===DEV,tavolo=APP.mode!=='home'&&s;
+ const riga=(k,n)=>`<label class="su-riga"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${SFX.volume(k)}" data-vol="${k}" ${SFX.on?'':'disabled'}><output>${SFX.volume(k)}</output></label>`;
+ el=document.createElement('div');el.id='suoni';el.setAttribute('role','dialog');el.setAttribute('aria-label','Suoni');
+ el.innerHTML=`<div class="su-box"><div class="su-testa"><b>Suoni</b><button type="button" data-su="chiudi" aria-label="Chiudi">Chiudi</button></div>
+ <button type="button" class="su-scelta" data-su="acceso">${SFX.on?'Spegni i suoni su questo telefono':'Riaccendi i suoni su questo telefono'}</button>
+ ${riga('effetti','Dadi e colpi')}${riga('ambiente','Ambiente')}
+ ${tavolo?`<p>${altro?`Al tavolo suona il telefono di ${esc(nomeTelefono(altro))}. Qui senti solo i tuoi tocchi e il tuo turno.`:solo?'Al tavolo suona solo questo telefono.':'Siete nella stessa stanza? Fate suonare un telefono solo.'}</p>
+ <button type="button" class="su-scelta" data-su="${altro||solo?'tutti':'solo'}">${altro||solo?'Fate suonare tutti i telefoni':'Suona solo questo telefono'}</button>`:''}</div>`;
+ document.body.appendChild(el);
+ el.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;SFX.volumi(k,e.target.value);e.target.nextElementSibling.textContent=e.target.value});
+ el.addEventListener('change',e=>{const k=e.target.dataset.vol;if(k==='effetti')SFX.play('dado_ferma');if(k)render()});
+ el.addEventListener('click',e=>{const q=e.target.closest('[data-su]')?.dataset.su;if(e.target===el||q==='chiudi')return pannelloSuoni(false);if(!q)return;
+  if(q==='acceso'){SFX.on=!SFX.on;render()}else manda({type:'altoparlante',on:q==='solo'});
+  setTimeout(()=>$('#suoni')&&pannelloSuoni(true),q==='acceso'?0:250)});
+ el.querySelector('button').focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#suoni')){pannelloSuoni(false);$('#audio').focus()}});
+$('#audio').addEventListener('click',()=>pannelloSuoni());
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
@@ -1257,7 +1280,7 @@ document.addEventListener('click',e=>{
   case 'tut_esci':{APP.tutorial=null;return render()}
   case 's5e':{APP.s5ePannello=v!=='fine'&&['poteri','altro'].includes(APP.s5ePannello)?APP.s5ePannello:null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
   case 's5e_attacca':{const q=vista5()?.celleAttacco?.[0];if(q)tocca5e(q);return}
-  case 's5e_suono':{SFX.on=!SFX.on;return render()}
+  case 's5e_suono':return pannelloSuoni(true);
   case 's5e_conferma':{const q=vista5()?.selezione;if(q)tocca5e(q);return}
   case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
   case 'toggle_scossa':{
