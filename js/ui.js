@@ -208,7 +208,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
   <h1 class="hv-logo"><img src="${LOGO.lungo}" alt="Il Baratro"></h1>
   <p class="hv-tag">${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati alla discesa. Dal fondo qualcuno chiama i vostri nomi.'}</p>
   ${riprendi}
-  ${volti?`<div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
+  ${volti?`<p class="hv-cue">Tocca un volto e scendi subito, da solo</p><div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
   <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
    <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">${haSalv?'Inizia da capo':'Apri la lobby'}</button></div>
    ${haSalv?'<p class="hv-avviso">Inizia da capo sovrascrive la partita salvata.</p>':''}

@@ -252,3 +252,72 @@
 :root[data-ui=aaa] .hv .hv-apri>h2.hv-tit,:root[data-ui=aaa] .c4 .c4-tit{font-family:var(--hv-t)!important}
 :root[data-ui=aaa] .hv .hv-eroe strong{font-family:var(--hv-t)!important}
 :root[data-ui=aaa] .c4 .c4-riga>summary i,:root[data-ui=aaa] .c4 .c4-opz>span{font-family:var(--hv-t)}
+
+/* collaudo: il volto si tocca per giocare, il nome della compagnia sembra un campo, niente riquadro nero sotto «Dadi con lo scuotimento» */
+.hv-cue{margin:.1em 0 .2em;font-size:.72em;font-style:italic;color:var(--hv-osso-3);letter-spacing:.02em}
+.hv-cue::before,.hv-cue::after{content:"";display:inline-block;vertical-align:middle;width:2.2em;height:1px;margin:0 .7em;background:var(--hv-linea)}
+:root[data-ui=aaa] .hv .hv-form input{border:1px solid rgba(228,218,194,.45)!important;background:rgba(11,10,9,.55)!important;box-shadow:inset 0 1px 6px rgba(0,0,0,.6)!important}
+:root[data-ui=aaa] .hv .hv-form input:focus-visible{border-color:var(--hv-osso)!important;background:rgba(11,10,9,.75)!important}
+:root[data-ui=aaa] .hv .hv-scossa{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;padding:0 .4em!important}
+:root[data-ui=aaa] .hv .hv-scossa::before,:root[data-ui=aaa] .hv .hv-scossa::after{display:none!important}
+
+/* telefono in orizzontale: tutto in un'altezza di schermo (circa 390 px con le barre del browser) */
+@media (orientation:landscape) and (max-height:560px){
+ .hv{font-size:13px}
+ .hv-main{width:60%;margin-left:max(1%,env(safe-area-inset-left));padding:4px 0 8px}
+ .hv-logo img{height:min(17vh,72px)}
+ .hv-tag{margin:2px 0 2px;font-size:.95em}
+ .hv-cue{font-size:.85em;margin:0}
+ .hv-volto{height:min(21vh,84px)}
+ .hv-eroe{padding-bottom:4px}
+ .hv-eroe strong{font-size:1.2em;margin-top:-.4em}
+ .hv-eroe small{font-size:.8em}
+ .hv-eroe i{display:none}
+ .hv-apri{margin-top:4px;padding:4px 0 6px}
+ .hv-apri h2{font-size:1.25em}
+ .hv-form{margin-top:4px}
+ .hv-form input,.hv-pennellata{min-height:40px}
+ .hv-entra{margin-top:2px}
+ .hv-entra>summary{min-height:32px}
+ .hv-piede{margin-top:2px;gap:0 .8em}
+ .hv-piede>details>summary,.hv-link{min-height:40px}
+ .hv-scossa{flex-basis:auto;min-height:40px}
+ .hv-ponte{width:38%!important;height:62%!important}
+}
+/* PC: il piede resta dentro lo schermo anche a 1440×810 */
+@media (min-aspect-ratio:6/5) and (min-width:761px) and (min-height:561px){
+ .hv-logo img{height:min(13vw,19vh)}
+ .hv-volto{height:min(12vw,22vh)}
+ .hv-eroe i{margin-top:.35em}
+}
+
+/* Crea il personaggio, collaudo: valori leggibili anche sopra la barba (velo a sinistra), testata scura quando si scorre */
+@media (min-aspect-ratio:6/5) and (min-width:761px){
+ .c4-sfondo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,10,9,.88),rgba(11,10,9,.7) 30%,rgba(11,10,9,.25) 46%,transparent 60%)}
+}
+:root[data-ui=aaa] .c4 .c4-riga>summary i{text-shadow:0 1px 3px #000,0 0 10px #000}
+:root[data-ui=aaa] body:has(.c4) header.top{background:linear-gradient(#0b0a09 35%,rgba(11,10,9,.7) 70%,transparent)!important}
+
+/* telefono in orizzontale: righe basse, tutto in un'altezza di schermo, il volto resta a destra */
+@media (orientation:landscape) and (max-height:560px){
+ .c4{font-size:13px}
+ .c4-main{width:min(46vw,400px);margin-left:max(24px,env(safe-area-inset-left));padding:46px 0 12px}
+ :root[data-ui=aaa] .c4 .c4-tit{font-size:24px!important;margin-bottom:4px}
+ :root[data-ui=aaa] .c4 .c4-riga>summary,.c4-nome{min-height:34px;font-size:1.2em!important;gap:.6em}
+ .c4-riga>summary i,.c4-nome input{font-size:1.05em}
+ .c4-riga>summary i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .c4-lista{max-height:52vh}
+ :root[data-ui=aaa] .c4 .c4-scendi{margin-top:10px;min-height:44px;width:80%;font-size:1.45em!important}
+ .c4-volto{left:36%!important;top:6%!important;width:46%!important;height:100%!important}
+ :root[data-ui=aaa] body:has(.c4) header.top{background:linear-gradient(#0b0a09 40%,transparent)!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .c4-main{padding-top:40px}
+ :root[data-ui=aaa] .c4 .c4-riga>summary,.c4-nome{min-height:30px}
+ :root[data-ui=aaa] .c4 .c4-tit{font-size:22px!important}
+ :root[data-ui=aaa] .c4 .c4-scendi{margin-top:6px;min-height:42px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .c4 label.c4-nome{margin:0!important;padding:0 .1em!important;min-height:36px!important}
+ :root[data-ui=aaa] .c4 label.c4-nome input{min-height:0!important;height:34px!important}
+}
