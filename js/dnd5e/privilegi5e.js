@@ -171,8 +171,8 @@
         break;
       }
       case 'punizione': segna(c, 'punizione'); di1(`La lama di ${c.nome} si accende di luce.`); break;
-      case 'mani': di1(`${c.nome} posa le mani su ${t.id === c.id ? 'di sé' : t.nome}.`); cura(s, t, 5 * lv, eventi, H); break;
-      case 'preda': CO.aggiungi(t, 'segnato', { fonte: c.id, dati: { turni: 20, dannoExtra: [1, 6, 0] } }); di1(`${c.nome} sceglie la preda: ${t.nome}.`); break;
+      case 'mani': di1(`${c.nome} posa le mani su ${t.id === c.id ? 'di sé' : t.nome}.`, { su: t.id }); cura(s, t, 5 * lv, eventi, H); break;
+      case 'preda': CO.aggiungi(t, 'segnato', { fonte: c.id, dati: { turni: 20, dannoExtra: [1, 6, 0] } }); di1(`${c.nome} sceglie la preda: ${t.nome}.`, { su: t.id }); break;
       case 'incanala': {
         di1(`${c.nome} prega ad alta voce, e qualcosa ascolta.`);
         let resto = 5 * lv;
@@ -186,10 +186,10 @@
         const cd = 8 + R5.pb(lv) + m(c, 'CAR');
         const r = CO.tiroSalvezza(t, 'SAG', cd, { rng });
         if (!r.ok) CO.aggiungi(t, 'spaventato', { fonte: c.id, dati: { turni: 2 } });
-        di1(r.ok ? `${t.nome} sente la voce del patto e la ignora (${r.tot} contro ${cd}).` : `${t.nome} sente la voce del patto e trema (${r.tot} contro ${cd}).`);
+        di1(r.ok ? `${t.nome} sente la voce del patto e la ignora (${r.tot} contro ${cd}).` : `${t.nome} sente la voce del patto e trema (${r.tot} contro ${cd}).`, { su: t.id });
         break;
       }
-      case 'ispirazione': segna(t, 'ispirato', { dado: lv >= 5 ? 8 : 6 }); di1(`${c.nome} ispira ${t.id === c.id ? 'se stesso' : t.nome}.`); break;
+      case 'ispirazione': segna(t, 'ispirato', { dado: lv >= 5 ? 8 : 6 }); di1(`${c.nome} ispira ${t.id === c.id ? 'se stesso' : t.nome}.`, { su: t.id }); break;
       case 'forma': {
         c.hpTemp = Math.max(c.hpTemp || 0, 4 + 3 * lv);
         const mod = m(c, 'SAG');

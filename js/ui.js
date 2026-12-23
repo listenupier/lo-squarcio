@@ -894,13 +894,15 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e&&(scontro5eAttivo()?.round||1)>1;ev5eDi=di;ev5eVisto=appena?ult:0;if(appena)return}
  const nuovi=[],posPrima={};
  for(const e of v.eventi){if(e.id<=ev5eVisto)continue;nuovi.push(e);if(sul3d&&e.a!=null&&!posPrima[e.a]){const p=b3dCtrl.posizioneSchermo(e.a);if(p)posPrima[e.a]=p}}
- const lanciaVfx=(e,d=0)=>{
+ /* prima il corpo, poi sangue e numeri: gesto() dice tra quanto arriva il colpo (mappa v4, js/gesti4.js) */
+ const lanciaVfx=(e,d=0)=>{const attesa=b3dCtrl?.gesto?.(e)||0;if(attesa)setTimeout(()=>disegnaVfx(e,d),attesa);else disegnaVfx(e,d)};
+ const disegnaVfx=(e,d=0)=>{
   if(!V)return;
   const p=(b3dCtrl?.posizioneSchermo?.(e.a))||posPrima[e.a];
   if(!p)return;
   const ox=d?(d%2?26:-26):0,oy=-d*8;
-  if(e.tipo==='colpo'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit})}
-  else if(e.tipo==='cura'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,'cura');V.numeroFluttuante(p.x+ox,p.y+oy,e.inflitti,{tipo:'cura'})}
+  if(e.tipo==='colpo'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti,da:e.da!=null&&e.da!==e.a?b3dCtrl?.posizioneSchermo?.(e.da):null,osso:document.documentElement.dataset.mappa==='v4'});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit})}
+  else if(e.tipo==='cura'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,'cura',{osso:document.documentElement.dataset.mappa==='v4'});V.numeroFluttuante(p.x+ox,p.y+oy,e.inflitti,{tipo:'cura'})}
   else if(e.tipo==='mancato'){V.colpoSuPunto?.(p.x,p.y,'mancato');V.numeroFluttuante(p.x+ox,p.y+oy,0,{tipo:'mancato'})}
   else if(e.tipo==='parola')V.numeroFluttuante(p.x,p.y-26,e.parola,{tipo:'parola'});
  };
