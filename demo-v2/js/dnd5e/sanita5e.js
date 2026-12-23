@@ -8,6 +8,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
+  const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
   const CB = isNode ? require('./combat5e.js') : root.SQ_COMBAT5E;
 
   // Follia temporanea (1d10 round): d4 sulla tabella
@@ -48,7 +49,7 @@
   function applicaPerdita(c, quantita, opts = {}) {
     const rng = opts.rng || Math.random;
     const prima = Number.isFinite(c.san) ? c.san : sanIniziale(c);
-    const n = RP.sanita(c, Math.max(0, Math.floor(quantita)));
+    const n = SP.sanita(c, RP.sanita(c, Math.max(0, Math.floor(quantita))));
     c.san = Math.max(0, prima - n);
     const res = { perdita: n, san: c.san };
     if (n <= 0) return res;

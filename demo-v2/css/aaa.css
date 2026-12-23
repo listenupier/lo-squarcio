@@ -369,5 +369,18 @@ html[data-ui=aaa][data-tema=vo]{--f-display:"Cormorant Garamond",Georgia,serif}
 }
 
 /* mappa v4 (js/scena4.js): dietro il campo solo nero caldo e un filo di nebbia; una telecamera sola, quindi niente cambio vista */
-:root[data-ui=aaa][data-mappa=v4] .board3d-wrap{background:radial-gradient(75% 60% at 62% 0%,#3a3732 0%,#1a1816 45%,#090807 100%)!important}
+:root[data-ui=aaa][data-mappa=v4] .board3d-wrap{background:#090807 url(../art/scontro/fondale.webp?v=20261223a) 50% 0/cover no-repeat!important}
+/* la mappa si scioglie nel nero ai fianchi; in alto si scurisce, così il titolo del turno si legge */
+:root[data-ui=aaa][data-mappa=v4] .board3d-wrap{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+:root[data-ui=aaa][data-mappa=v4] .board3d-wrap::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--mappa-sopra,0px)*1.25)!important;background:linear-gradient(rgba(9,8,7,.92),rgba(9,8,7,.7) 60%,transparent)!important;pointer-events:none}
 :root[data-ui=aaa][data-mappa=v4] [data-u=vista3d]{display:none!important}
+/* consigli e legenda stanno sotto la mappa, mai sopra l'ultima fila di caselle */
+@media (min-width:641px){
+:root[data-ui=aaa][data-mappa=v4] .arena-mappa :is(.arena-ai:not(.lezione),.arena-leg){position:static!important;flex:none;margin:0!important}
+:root[data-ui=aaa][data-mappa=v4] .arena-mappa .arena-leg{border-width:1px 0 0!important;justify-content:center}
+}
+/* telefono in orizzontale: la conferma sta al posto della cronaca, mai sopra le caselle */
+@media (orientation:landscape) and (max-height:500px){
+:root[data-ui=aaa] .sv4 .sv4-mappa .arena-msg.arena-scelta{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:0!important;width:calc(81vw - 8px)!important;max-width:none!important;height:48px!important;min-height:0!important;transform:none!important;margin:0!important;padding:0 4px!important;border:0!important;background:#0b0a09!important;z-index:25;font-size:14px;justify-content:space-between}
+:root[data-ui=aaa] .sv4 .sv4-mappa .arena-scelta .bt{min-height:42px!important;height:42px!important}
+}

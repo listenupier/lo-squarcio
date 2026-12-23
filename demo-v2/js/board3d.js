@@ -550,8 +550,18 @@
       v4: null,
       giro: 0,
       pietra: null,
+      morenti: [],
+      mappaNuova: true,
       disposed: false
     };
+
+    /* v4: comandi appoggiati sopra la mappa. Chi disegna l'interfaccia dice quanti pixel coprono con
+       --mappa-sopra, --mappa-sotto, --mappa-sinistra e --mappa-destra; il campo si centra in quel che resta */
+    function leggiMargini(w, h) {
+      const css = root.getComputedStyle ? root.getComputedStyle(containerEl) : null;
+      const m = (nome, tot) => Math.max(0, Math.min(0.4, ((css && parseFloat(css.getPropertyValue('--mappa-' + nome))) || 0) / tot));
+      return { sopra: m('sopra', h), sotto: m('sotto', h), sinistra: m('sinistra', w), destra: m('destra', w) };
+    }
 
     // Zoom che fa entrare tutta la mappa nel riquadro (anche in verticale sul telefono)
     function zoomAdatto() {
@@ -561,7 +571,12 @@
       const asp = w / h;
       const cols = state.mappa.cols || 10;
       const rows = state.mappa.rows || 10;
-      if (state.v4) return S4().zoomAdatto(asp, frustumSize, cols, rows, state.giro);
+      if (state.v4) {
+        state.margini = leggiMargini(w, h);
+        const z = S4().zoomAdatto(asp, frustumSize, cols, rows, state.giro, state.margini);
+        state.ingrandita = (h * z) / frustumSize < 62 ? 1.14 : 1; // caselle piccole (telefono): figure un po' più grandi
+        return z;
+      }
       let larg;
       let alt;
       if (state.vista === 'iso') {
@@ -591,6 +606,10 @@
       camera.right = halfW;
       camera.top = halfH;
       camera.bottom = -halfH;
+      if (state.v4 && state.margini) {
+        const m = state.margini, su = (m.sotto - m.sopra) * halfH, dx = (m.destra - m.sinistra) * halfW;
+        camera.top -= su; camera.bottom -= su; camera.left += dx; camera.right += dx;
+      }
       camera.updateProjectionMatrix();
       if (state.v4) {
         // telecamera unica delle tavole v4: 40 gradi, sempre dallo stesso lato
@@ -667,13 +686,24 @@
       const f = entry.figura;
       const g = state.giro;
       const d = f.userData.dipinta;
-      f.position.set(0, 0.02, 0);
+      const lat = S.assi(g);
+      const sf = entry.sf || 0;
+      f.position.set(lat.dx * sf, 0.02, lat.dz * sf);
+      entry.standee.position.x = lat.dx * sf;
+      entry.standee.position.z = lat.dz * sf;
+      entry.ombra.position.set(lat.dx * sf, 0.018, lat.dz * sf);
       if (d) {
         f.rotation.set(0, g, 0);
-        if (f.userData.verso !== entry.verso) {
+        const spalle = Boolean(entry.spalle);
+        if (f.userData.verso !== entry.verso || f.userData.spalle !== spalle || f.userData.ingrandita !== state.ingrandita) {
           f.userData.verso = entry.verso;
-          const q = S.angoli(d, entry.verso);
+          f.userData.spalle = spalle;
+          f.userData.ingrandita = state.ingrandita;
+          const q = S.angoli({ ...d, alto: d.alto * (state.ingrandita || 1) }, entry.verso, spalle);
           const [davanti, dietro, ombra] = f.children;
+          const lato = f.userData[spalle ? 'retro' : 'fronte'];
+          davanti.material.map = dietro.material.map = lato.tex;
+          ombra.material.map = lato.ombra;
           const scrivi = (m, punti) => {
             const uv = m.geometry.attributes.uv;
             punti.forEach((p, i) => { m.geometry.attributes.position.setXYZ(i, p[0], p[1], p[2]); uv.setX(i, (i % 2 === 1) !== q.specchiata ? 1 : 0); });
@@ -705,6 +735,7 @@
       const y = (alto * 0.5) * S.COS + 0.13;
       entry.hpBg.position.y = y;
       entry.hpFill.position.y = y;
+      if (entry.punta) entry.punta.position.y = y + 0.2;
     }
 
     /* sagoma dipinta: torna false se il personaggio non ha ancora la sua figura */
@@ -716,19 +747,21 @@
       const chiave = 'dipinta/' + d.file;
       if (entry.chiaveFigura === chiave) return true;
       entry.chiaveFigura = chiave;
-      S.immagine(d.file).then((img) => {
+      Promise.all(['fronte', 'retro'].map((l) => S.immagine(d.file + '-' + l))).then((img) => {
         if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
         if (!dipinti.has(chiave)) {
-          const tex = new THREE.Texture(img);
-          tex.anisotropy = 4;
-          tex.needsUpdate = true;
-          dipinti.set(chiave, { tex, ombra: new THREE.CanvasTexture(S.telaOmbra(img)) });
+          dipinti.set(chiave, img.map((i) => {
+            const tex = new THREE.Texture(i);
+            tex.anisotropy = 4;
+            tex.needsUpdate = true;
+            return { tex, ombra: new THREE.CanvasTexture(S.telaOmbra(i)) };
+          }));
         }
-        const { tex, ombra } = dipinti.get(chiave);
+        const [fronte, retro] = dipinti.get(chiave);
+        const { tex, ombra } = fronte;
         const geo = new THREE.PlaneGeometry(1, 1);
-        const davanti = new THREE.Mesh(geo, S.vesteFigura(new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.06 }), { giro: state.giro, vivo: 0.72 }));
-        davanti.material.color.setScalar(d.luce);
-        davanti.userData.chiaro = d.luce;
+        const davanti = new THREE.Mesh(geo, S.vesteFigura(new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.06 }), { giro: state.giro, vivo: 0.85 }));
+        davanti.userData.chiaro = 1;
         davanti.renderOrder = 6;
         const dietro = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.4, alphaTest: 0.06, depthWrite: false, depthFunc: THREE.GreaterDepth }));
         dietro.renderOrder = 5;
@@ -736,7 +769,7 @@
         terra.renderOrder = 3;
         const g = new THREE.Group();
         g.add(davanti, dietro, terra);
-        g.userData.dipinta = d;
+        Object.assign(g.userData, { dipinta: d, fronte, retro });
         g.traverse((m) => { m.frustumCulled = false; });
         togliFigura(entry);
         entry.figura = g;
@@ -746,6 +779,26 @@
         requestRender();
       }, () => { if (entry.chiaveFigura === chiave) { entry.chiaveFigura = ''; vestiModello(entry, aspetto); } });
       return true;
+    }
+
+    function gira(entry, dx, dy) {
+      const o = S4().orienta(dx, dy, state.giro);
+      if (o.verso) entry.verso = o.verso;
+      entry.spalle = o.spalle;
+    }
+    /* da fermo ognuno guarda l'avversario più vicino; chi cammina si volta all'arrivo */
+    function guardaAvversario(entry, tok) {
+      let meta = null, vicino = Infinity;
+      for (const t of state.tokens) {
+        if ((t.tipo === 'mostro') === (tok.tipo === 'mostro') || t.hp <= 0) continue;
+        const dist = Math.hypot(t.x - tok.x, t.y - tok.y);
+        if (dist < vicino) { vicino = dist; meta = t; }
+      }
+      entry.poi = null;
+      if (!meta) return;
+      const fermo = { verso: entry.verso, spalle: false };
+      gira(fermo, meta.x - tok.x, meta.y - tok.y);
+      if (entry.moto) entry.poi = fermo; else Object.assign(entry, fermo);
     }
 
     function togliFigura(entry) {
@@ -834,12 +887,18 @@
           entry.root.position.y = p.y;
           if (t >= 1) {
             entry.moto = null;
+            if (entry.poi) { Object.assign(entry, entry.poi); entry.poi = null; } // arrivato: si volta verso l'avversario
             entry.root.position.y = 0;
             if (entry.token && entry.token.turno && !RID) entry.rimbalzoDa = now;
           } else active = true;
         } else {
           entry.root.position.x = entry.targetX;
           entry.root.position.z = entry.targetZ;
+        }
+        if (state.v4 && entry.sf !== entry.sfMeta) {
+          const d = entry.sfMeta - entry.sf;
+          if (RID || Math.abs(d) < 0.01) entry.sf = entry.sfMeta;
+          else { entry.sf += d * 0.16; active = true; }
         }
         // bersaglio colpito: scossa laterale e lampo cremisi sul segnalino
         if (entry.colpitoDa) {
@@ -858,6 +917,24 @@
           entry.root.position.y = rimbalzo(t);
           if (t >= 1) { entry.rimbalzoDa = 0; entry.root.position.y = 0; } else active = true;
         }
+      });
+
+      // chi muore: un colpo, poi cade di fianco e svanisce
+      state.morenti = state.morenti.filter((m) => {
+        const t = (now - m.start) / MORTE_MS;
+        if (t >= 1) { buttaPedina(m.entry); return false; }
+        const cade = Math.min(1, Math.max(0, (t - 0.14) / 0.36));
+        const resta = 1 - Math.min(1, Math.max(0, (t - 0.55) / 0.45));
+        const f = m.entry.figura;
+        if (f && !RID && m.asse) f.quaternion.setFromAxisAngle(m.asse, 1.4 * cade * cade).multiply(m.da); // cade di fianco, attorno ai piedi
+        m.entry.root.traverse((o) => { if (o.material && o.material.opacity !== undefined) {
+          if (o.userData.pieno === undefined) { o.userData.pieno = o.material.opacity; o.material.transparent = true; }
+          o.material.opacity = o.userData.pieno * resta;
+        } });
+        if (f && t < 0.14) f.children[0].material.color.setRGB(1.6, 0.35, 0.35);
+        else if (f) f.children[0].material.color.copy(m.tinta).multiplyScalar(1 - 0.45 * cade);
+        active = true;
+        return true;
       });
 
       // celle raggiungibili: compaiono a onda dal personaggio
@@ -991,24 +1068,34 @@
 
     /* stile delle tavole v4 (prova): vale solo con ?ui=aaa e sugli strati di js/scena4.js */
     const S4 = () => root.SQ_SCENA4;
+    const veste = () => (state.v4 ? 'v4' : '');
+    /* verso chi guarda; dall'alto le figure sono già sdraiate e svaniscono soltanto */
+    function asseCaduta() {
+      if (state.v4) { const a = S4().assi(state.giro); return new THREE.Vector3(a.vx, 0, a.vz); }
+      return state.vista === 'iso' ? new THREE.Vector3(Math.SQRT1_2, 0, Math.SQRT1_2) : null;
+    }
+    const MORTE_MS = RID ? 700 : 1700;
+    function buttaPedina(e) {
+      if (e.ombra) e.ombra.material.map = null; // la texture dell'ombra è condivisa: non va buttata
+      togliFigura(e); // geometria e atlante sono condivisi: restano per le altre pedine
+      disposeGroup(e.root);
+      tokenGroup.remove(e.root);
+    }
     function scartaPedine() {
       for (const [id, e] of state.tokenEntries) {
         if (torcia.parent === e.root) { scene.add(torcia); torcia.position.set(0, 1.15, 0); }
-        e.ombra.material.map = null; // condivisa
-        togliFigura(e);
-        disposeGroup(e.root);
-        tokenGroup.remove(e.root);
+        buttaPedina(e);
         state.tokenEntries.delete(id);
       }
     }
     /* telefono girato: il campo si guarda dall'altro lato, quindi luci, arredi e figure si rifanno */
     function rigiraV4() {
       if (!state.v4 || !state.mappa) return;
-      const g = S4().giro(containerEl.clientWidth, containerEl.clientHeight, state.mappa.cols || 10, state.mappa.rows || 10);
+      const g = S4().giro(root.innerWidth, root.innerHeight, state.mappa.cols || 10, state.mappa.rows || 10);
       if (g === state.giro) return;
       scartaPedine();
       preparaV4(state.mappa, state.strato);
-      costruisciMappa(state.mappa, state.strato, arredi() && arredi().pronto(state.strato));
+      costruisciMappa(state.mappa, state.strato, arredi() && arredi().pronto(state.strato, veste()));
       if (state.visibilita) aggiornaFog(state.visibilita);
       aggiornaPedine(state.tokens);
     }
@@ -1019,23 +1106,25 @@
       if (prima !== Boolean(state.v4)) scartaPedine(); // le pedine dei due stili hanno basi diverse: si rifanno
       if (state.v4) html.dataset.mappa = 'v4'; else delete html.dataset.mappa;
       if (!state.v4) { state.giro = 0; dirLight.position.set(-7, 12, 5); return; }
-      state.giro = S4().giro(containerEl.clientWidth || 360, containerEl.clientHeight || 320, mappa.cols || 10, mappa.rows || 10);
+      state.giro = S4().giro(root.innerWidth, root.innerHeight, mappa.cols || 10, mappa.rows || 10);
       const a = S4().assi(state.giro);
       const L = S4().LUCE;
       dirLight.position.set(a.dx * L.destra - a.vx * L.fondo, L.alto, a.dz * L.destra - a.vz * L.fondo);
       if (!state.pietra) {
-        state.pietra = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); // grigio finché arriva la pietra dipinta
-        state.pietra.needsUpdate = true;
-        S4().immagine('pietra').then((img) => {
+        const grigia = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); // grigio finché arriva la pietra dipinta
+        grigia.needsUpdate = true;
+        state.pietra = { dipinta: grigia, intero: grigia, rotto: grigia };
+        Promise.all(['pietra', 'pavimento', 'pavimento-rotto'].map(S4().immagine)).then((img) => {
           if (state.disposed) return;
-          const t = new THREE.Texture(img);
-          t.wrapS = t.wrapT = THREE.RepeatWrapping;
-          t.generateMipmaps = true;
-          t.minFilter = THREE.LinearMipmapLinearFilter;
-          t.anisotropy = 4;
-          t.needsUpdate = true;
-          state.pietra = t;
-          if (state.v4 && state.mappa) costruisciMappa(state.mappa, state.strato, arredi().pronto(state.strato));
+          const [dipinta, intero, rotto] = img.map((i) => {
+            const t = new THREE.Texture(i);
+            t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            t.anisotropy = 4;
+            t.needsUpdate = true;
+            return t;
+          });
+          state.pietra = { dipinta, intero, rotto };
+          if (state.v4 && state.mappa) costruisciMappa(state.mappa, state.strato, arredi().pronto(state.strato, veste()));
         }, () => {});
       }
     }
@@ -1043,6 +1132,8 @@
     function caricaMappa(mappa, stratoIdx = 0) {
       if (!mappa) return;
       state.mappa = mappa;
+      state.mappaNuova = true; // chi non c'è più è rimasto nell'altra stanza, non è morto
+      state.morenti.splice(0).forEach((m) => buttaPedina(m.entry));
       state.visibilita = null;
       disposeGroup(highlightGroup);
       state.utili = { mov: [], att: [], sel: null };
@@ -1064,10 +1155,10 @@
       state.buio.minFilter = THREE.LinearFilter;
       state.buio.needsUpdate = true;
       const A = arredi();
-      const kit = A && A.pronto(stratoIdx);
+      const kit = A && A.pronto(stratoIdx, veste());
       costruisciMappa(mappa, stratoIdx, kit);
       if (A && !kit) {
-        A.carica(stratoIdx).then((k) => {
+        A.carica(stratoIdx, veste()).then((k) => {
           if (state.disposed || state.mappa !== mappa) return;
           costruisciMappa(mappa, stratoIdx, k);
           if (state.visibilita) aggiornaFog(state.visibilita);
@@ -1120,7 +1211,7 @@
         const tex = new THREE.Texture(kit.atlante);
         tex.anisotropy = 2;
         tex.needsUpdate = true;
-        const grezzo = new THREE.MeshLambertMaterial({ map: tex, color: state.v4 ? 0xffffff : amb.tinta });
+        const grezzo = new THREE.MeshLambertMaterial({ map: tex, color: state.v4 ? 0xffffff : amb.tinta, transparent: Boolean(state.v4) });
         const mat = state.v4
           ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro })
           : A.conBuio(grezzo, state.buio, cols, rows, { lume: true, strato: stratoIdx });
@@ -1288,6 +1379,21 @@
       }
     }
 
+    /* v4: punta sopra la testa di chi è di turno, d'osso per gli eroi e rossa per i nemici */
+    function puntaTurno(standee, nemico) {
+      const g = new THREE.Group();
+      for (const [k, colore, ordine] of [[1.35, 0x0b0a09, 11], [1, nemico ? S4().COLORI.rossoVivo : 0xfff8ea, 12]]) {
+        const f = new THREE.Shape();
+        [[-0.15 * k, 0.09 * k], [0, 0.03 * k], [0.15 * k, 0.09 * k], [0, -0.15 * k]].forEach(([x, y], i) => (i ? f.lineTo(x, y) : f.moveTo(x, y)));
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(f), new THREE.MeshBasicMaterial({ color: colore, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+        m.renderOrder = ordine;
+        g.add(m);
+      }
+      g.visible = false;
+      standee.add(g);
+      return g;
+    }
+
     /* base delle tavole v4: niente dischi, solo un anello sottile d'osso o rosso e il nero di contatto sotto i piedi */
     function vestiBase4(gruppo, p) {
       gruppo.children.forEach((m) => { if (m !== p.ring && m !== p.ombra && m.isMesh && m.children.length === 0) m.visible = false; });
@@ -1410,6 +1516,7 @@
             standee.add(segno);
           }
 
+          const punta = state.v4 ? puntaTurno(standee, nemico) : null;
           if (state.v4) vestiBase4(rootObj, { base, ring, ombra, segno, hpBg, hpFill, nemico });
 
           // alone «tocca a te»: largo e chiaro, visibile anche dall'alto e sopra le celle
@@ -1435,6 +1542,9 @@
             hpBg,
             hpFill,
             segno,
+            punta,
+            sf: 0,
+            sfMeta: 0,
             targetX: wp.x,
             targetZ: wp.z,
             token: tok,
@@ -1455,9 +1565,11 @@
             .concat(passi.map((c) => gridToWorld(c.x, c.y, cols, rows, TILE_SIZE)));
           entry.moto = ms > 0 ? { punti, start: ora, ms } : null;
           // si gira verso dove va, a sinistra o a destra dello schermo
-          const lato = state.v4 && state.giro ? tok.y - prima.y : (tok.x - prima.x) - (state.vista === 'iso' && !state.v4 ? tok.y - prima.y : 0);
-          if (lato) entry.verso = Math.sign(lato);
+          const lato = (tok.x - prima.x) - (state.vista === 'iso' ? tok.y - prima.y : 0);
+          if (state.v4) gira(entry, tok.x - prima.x, tok.y - prima.y);
+          else if (lato) entry.verso = Math.sign(lato);
         }
+        if (state.v4) guardaAvversario(entry, tok);
         if (prima && Number.isFinite(prima.hp) && Number.isFinite(tok.hp) && tok.hp < prima.hp) entry.colpitoDa = ora;
         entry.token = tok;
         entry.targetX = wp.x;
@@ -1468,6 +1580,12 @@
         entry.base.material.color.setHex(tok.tipo === 'mostro' ? 0x34181a : 0x343438);
         entry.ring.material.color.setHex(state.v4 ? (tok.tipo === 'mostro' ? S4().COLORI.rossoVivo : S4().COLORI.osso) : baseColor);
         entry.alone.visible = Boolean(tok.turno);
+        if (entry.punta) {
+          // v4: chi è di turno ha l'anello acceso e la punta sopra la testa, gli altri un filo spento
+          entry.punta.visible = Boolean(tok.turno);
+          entry.ring.material.opacity = tok.turno ? 1 : tok.tipo === 'mostro' ? 0.8 : 0.42;
+          entry.alone.material.color.setHex(tok.tipo === 'mostro' ? S4().COLORI.rossoVivo : 0xfff8ea);
+        }
         if (tok.turno && torcia.parent !== entry.root) entry.root.add(torcia);
 
         const maxHp = Math.max(1, tok.maxHp ?? tok.hpMax ?? 1);
@@ -1496,12 +1614,20 @@
       for (const [id, entry] of state.tokenEntries.entries()) {
         if (!activeIds.has(id)) {
           if (torcia.parent === entry.root) { scene.add(torcia); torcia.position.set(0, 1.15, 0); }
-          if (entry.ombra) entry.ombra.material.map = null; // la texture dell'ombra è condivisa: non va buttata
-          togliFigura(entry); // geometria e atlante sono condivisi: restano per le altre pedine
-          disposeGroup(entry.root);
-          tokenGroup.remove(entry.root);
           state.tokenEntries.delete(id);
+          if (state.mappaNuova || !entry.figura) { buttaPedina(entry); continue; }
+          const f = entry.figura;
+          if (entry.ombraVera) entry.ombraVera.visible = false;
+          if (f.userData.dipinta) f.children[2].visible = false;
+          f.children[1].visible = false;
+          for (const m of [entry.hpBg, entry.hpFill, entry.alone, entry.segno, entry.punta]) if (m) m.visible = false;
+          state.morenti.push({ entry, start: performance.now(), da: f.quaternion.clone(), asse: asseCaduta(), tinta: f.children[0].material.color.clone().setScalar(f.children[0].userData.chiaro || CHIAREZZA) });
         }
+      }
+      state.mappaNuova = false;
+      if (state.v4) {
+        const sf = S4().sfalsa(state.tokens, state.giro);
+        for (const [id, e] of state.tokenEntries) e.sfMeta = sf[id] || 0;
       }
 
       requestRender();

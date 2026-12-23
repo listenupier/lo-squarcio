@@ -9,6 +9,7 @@
 
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
+  const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
   const INERMI = ['paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
 
@@ -22,7 +23,7 @@
       svantaggio = true;
       motivi.push('il bersaglio schiva');
     }
-    if (attacco.tipo === 'distanza') {
+    if (attacco.tipo === 'distanza' && !SP.tiroPulito(att, attacco)) {
       const minaccia = (contesto.creature || []).some((c) =>
         c.lato !== att.lato && c.stato === 'attivo' && c.id !== att.id && G.distanza(c, att) === 1);
       if (minaccia) {
@@ -48,6 +49,8 @@
     for (const x of PV.vantaggi(att, bers, attacco)) va(x);
     if (RP.vantaggio(att)) va(RP.vantaggio(att));
     if (RP.svantaggio(att, bers)) sv(RP.svantaggio(att, bers));
+    if (SP.vantaggio(att, bers, attacco)) va(SP.vantaggio(att, bers, attacco));
+    if (SP.svantaggio(att, bers)) sv(SP.svantaggio(att, bers));
     // tratti dei nemici (nemici-v2.js, TRATTI)
     if (att.tratto === 'branco' && (contesto.creature || []).some((c) => c.id !== att.id && c.lato === att.lato && c.stato === 'attivo' && G.distanza(c, bers) <= 1)) va('attaccano in branco');
     if (att.furia) va('è infuriato');
@@ -88,11 +91,11 @@
       bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng),
       rng: opts.rng
     });
-    let crit = esito.crit || esito.scelto >= PV.criticoDa(att) - RP.somma(att, 'critico');
+    let crit = esito.crit || esito.scelto >= PV.criticoDa(att) - RP.somma(att, 'critico') - SP.critico(att, attacco);
     const netto = fonti.vantaggio && !fonti.svantaggio ? 'vantaggio' : fonti.svantaggio && !fonti.vantaggio ? 'svantaggio' : null;
     let extra = { danni: 0, note: [], segni: [] };
     // Velocità +2, Scudo +5 alla Classe Armatura
-    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0);
+    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0) + SP.caInPiu(bers, opts.creature);
     const colpito = crit || (!esito.fumble && esito.tot >= caEffettiva);
     if (colpito && (CO.ha(bers, 'privo_di_sensi') || CO.ha(bers, 'paralizzato')) && G.distanza(att, bers) <= 1) {
       crit = true;
@@ -108,8 +111,9 @@
       if (segno) danni += R5.tiraDadi((segno.dati && segno.dati.dannoExtra) || [1, 6, 0], { crit, rng: opts.rng }).tot;
       extra = PV.danniExtra(att, bers, attacco, { crit, rng: opts.rng, netto, creature: opts.creature });
       const rep = RP.danniExtra(att, bers, { crit, rng: opts.rng, creature: opts.creature });
-      danni += extra.danni + rep.danni;
-      extra.note = extra.note.concat(rep.note);
+      const spe = SP.danniExtra(att, bers, attacco, { crit, rng: opts.rng, creature: opts.creature });
+      danni += extra.danni + rep.danni + spe.danni;
+      extra.note = extra.note.concat(rep.note, spe.note);
     }
     return {
       colpito,

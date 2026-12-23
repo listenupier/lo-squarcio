@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
 
-  const VERSIONE = '20261222d';
+  const VERSIONE = '20261223a';
   const stile = () => root.SQ_STILE3D || (typeof require !== 'undefined' ? require('./stile3d.js') : null);
   const ANELLO = 6; // caselle di scenario disegnate attorno al tabellone
   /* luce e materia di ogni strato: pietra quasi neutra, un solo accento spento per strato */
@@ -136,19 +136,20 @@
     });
   }
   const immagine = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  function carica(idx) {
-    const s = strato(idx);
+  /* veste: '' = arredi di sempre, 'v4' = quelli rifatti sulle tavole v4 (solo per gli strati che li hanno) */
+  function carica(idx, veste = '') {
+    const s = strato(idx) + veste;
     if (attese[s]) return attese[s];
     attese[s] = new Promise((ok, no) => {
       if (root.SQ_ARREDI_DATI && root.SQ_ARREDI_DATI[s]) { ok(); return; }
       const el = document.createElement('script');
-      el.src = 'art/arredi/strato_' + String(s + 1).padStart(2, '0') + '.js?v=' + VERSIONE;
+      el.src = 'art/arredi/strato_' + String(strato(idx) + 1).padStart(2, '0') + veste + '.js?v=' + VERSIONE;
       el.onload = ok;
       el.onerror = () => no(new Error('arredi non trovati'));
       document.head.appendChild(el);
     }).then(async () => {
       const d = root.SQ_ARREDI_DATI[s];
-      const [atlante, pavimento] = await Promise.all([immagine(d.atlante), immagine(d.pavimento)]);
+      const [atlante, pavimento] = await Promise.all([immagine(d.atlante), d.pavimento ? immagine(d.pavimento) : null]);
       pronti[s] = { modelli: sciogli(d), atlante, pavimento };
       delete root.SQ_ARREDI_DATI[s]; // il testo in base64 non serve più
       return pronti[s];
@@ -298,7 +299,7 @@
     return c;
   }
 
-  const SQ_ARREDI3D = { ANELLO, AMBIENTI, ambiente: (s) => AMBIENTI[strato(s)], disponi, sciogli, carica, pronto: (s) => pronti[strato(s)] || null, fondi, conBuio, dipingiPavimento };
+  const SQ_ARREDI3D = { ANELLO, AMBIENTI, ambiente: (s) => AMBIENTI[strato(s)], disponi, sciogli, carica, pronto: (s, veste = '') => pronti[strato(s) + veste] || null, fondi, conBuio, dipingiPavimento };
   if (typeof module !== 'undefined') module.exports = SQ_ARREDI3D;
   else root.SQ_ARREDI3D = SQ_ARREDI3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

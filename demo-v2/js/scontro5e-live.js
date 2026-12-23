@@ -167,8 +167,12 @@
   function presagio(pgs) {
     const RP = req('./dnd5e/reperti5e.js', 'SQ_REPERTI5E'), P = (root.SQ_PRESAGIO || PRESAGIO)[Math.min(4, Math.max(1, pgs.length))];
     const m = RP && pgs.length ? pgs.reduce((t, p) => t + RP.attivi(p).length, 0) / pgs.length : 0;
-    return { vita: 1 + P.vita * m, danno: 1 + P.danno * m };
+    // le armi speciali contano allo stesso modo: di più quelle in mano a chi sono adatte, di meno armature, scudo ed elmo
+    const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E'), Q = (root.SQ_PESO_SPECIALI || PESO_SPECIALI)[Math.min(4, Math.max(1, pgs.length))];
+    const a = SP && pgs.length ? pgs.reduce((t, p) => t + SP.portate(p).reduce((x, id) => x + (SP.def(id).posto === 'arma' ? 1 : 0.5) * (SP.adatto(p, id) ? 1 : 0.6), 0), 0) / pgs.length : 0;
+    return { vita: 1 + P.vita * m + Q.vita * a, danno: 1 + P.danno * m + Q.danno * a };
   }
+  const PESO_SPECIALI = { 1: { vita: 0.03, danno: 0.03 }, 2: { vita: 0.1, danno: 0.06 }, 3: { vita: 0.15, danno: 0.1 }, 4: { vita: 0.18, danno: 0.12 } };
   const PRESAGIO = { 1: { vita: 0.05, danno: 0.05 }, 2: { vita: 0.07, danno: 0.09 }, 3: { vita: 0.11, danno: 0.14 }, 4: { vita: 0.15, danno: 0.21 } };
   // Quanto una classe soffre senza qualcuno davanti (0 = regge da sola la prima fila). Tarato con le campagne simulate.
   const FRAGILITA = { ranger: 0.3, druido: 0.4, ladro: 0.5, chierico: 0.5, warlock: 0.6, bardo: 0.7, monaco: 0.8, stregone: 0.8, mago: 1 };

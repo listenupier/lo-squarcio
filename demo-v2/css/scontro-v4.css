@@ -1,0 +1,174 @@
+/* Scontro v4 (?ui=aaa) dalle tavole p0-haldrim: PC 1440×810 e telefono in orizzontale 844×390.
+   La mappa (.board3d-wrap) è del thread della mappa: qui solo la sua cornice. */
+:root[data-ui=aaa] body:has(.sv4){background:var(--hv-nero,#0b0a09)!important;overflow:hidden}
+:root[data-ui=aaa] body:has(.sv4) header.top,:root[data-ui=aaa] body:has(.sv4) #tabs{display:none!important}
+:root[data-ui=aaa] main.wrap:has(>.sv4){max-width:none!important;padding:0!important;margin:0!important}
+:root[data-ui=aaa] .arena5e.sv4{
+ --sv-osso:#e4dac2;--sv-osso-2:#c9bda6;--sv-osso-3:#9d927f;--sv-linea:rgba(228,218,194,.22);--sv-sangue:#8e2a2a;--sv-sangue-2:#682020;
+ --sv-t:"Playfair Display","Noto Serif",Georgia,serif;--sv-f:"Noto Serif",Georgia,serif;
+ position:relative;display:grid;height:100vh;height:100dvh;overflow:hidden;color:var(--sv-osso);font:400 15px/1.3 var(--sv-f);
+ grid-template-columns:clamp(210px,19vw,320px) minmax(0,1fr) clamp(160px,14vw,240px);
+ grid-template-rows:auto minmax(0,1fr) auto auto;
+ grid-template-areas:"top top top" "gruppo mappa nemico" "azioni azioni azioni" "piede piede piede";
+ padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));
+ background:radial-gradient(70% 55% at 55% 30%,#2a2724 0%,#141211 55%,#0b0a09 100%)!important;gap:0!important;margin:0!important;max-width:none!important;border:0!important;box-shadow:none!important;display:grid!important;min-height:0!important;height:100dvh!important
+}
+:root[data-ui=aaa] .sv4 button{font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+/* cima: giro, di chi è il turno, risorse */
+.sv4-top{grid-area:top;display:grid;grid-template-columns:auto 1fr auto auto;align-items:start;gap:16px;padding:14px 0 6px}
+.sv4-giro{font-size:clamp(16px,1.5vw,24px);padding-top:.35em}
+.sv4-tit{text-align:center;min-width:0}
+:root[data-ui=aaa] .sv4 .sv4-tit h2{margin:0;font:400 clamp(26px,2.9vw,46px)/1.1 var(--sv-t)!important;color:var(--sv-osso)!important;letter-spacing:0!important;text-transform:none!important;background:none!important;text-shadow:0 2px 8px #000}
+.sv4-tit p{margin:.2em 0 0;font-style:italic;font-size:clamp(13px,1.15vw,18px);color:var(--sv-osso-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv4-ris{display:flex;gap:clamp(18px,3vw,60px);font-size:clamp(16px,1.5vw,24px);padding-top:.35em;white-space:nowrap}
+.sv4-ris .speso{color:var(--sv-osso-3);text-decoration:line-through 1px}
+.sv4-apri-menu{display:flex;flex-direction:column;justify-content:center;gap:5px;width:48px;height:48px;padding:12px!important;background:none!important;border:0!important;cursor:pointer}
+.sv4-apri-menu i{display:block;height:1.5px;background:var(--sv-osso);border-radius:1px}
+/* gruppo a sinistra: la fascia del gioco, rivestita */
+.sv4-gruppo{grid-area:gruppo;min-height:0;overflow:auto;padding:8px 10px 8px 0;scrollbar-width:none}
+:root[data-ui=aaa] .sv4 #fascia5e.in-flusso{display:flex!important;flex-direction:column!important;gap:clamp(6px,1.4vh,18px)!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg{position:relative;display:grid!important;grid-template-columns:clamp(54px,5.4vw,96px) 1fr;align-items:center;gap:12px;width:100%!important;min-height:48px;padding:4px 0!important;background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;text-align:left;isolation:isolate}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg.turno::before{content:"";position:absolute;z-index:-1;left:-14px;right:0;top:4%;bottom:30%;background:url(../art/home/scelto.svg) center/100% 100% no-repeat;opacity:.95}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-rt{width:100%!important;aspect-ratio:1;height:auto!important;border:0!important;border-radius:0!important;background:none!important;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-rt img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 25%}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-nome{font:400 clamp(18px,1.9vw,30px)/1.1 var(--sv-t)!important;letter-spacing:0!important;color:var(--sv-osso)!important;text-transform:none!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-barra{display:block;height:5px!important;margin:6px 0 4px;background:rgba(0,0,0,.55)!important;border:0!important;border-radius:0!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pf{background:var(--sv-sangue)!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-riga{display:flex!important;gap:1.4em;font:400 clamp(13px,1.15vw,19px)/1.2 var(--sv-f)!important;color:var(--sv-osso)!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-ca::before{content:"";display:inline-block;width:.95em;height:.95em;margin-right:.35em;vertical-align:-.12em;background:url(../art/comandi/armatura.svg) center/contain no-repeat}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-x{display:none}
+/* mappa al centro: trasparente, il titolo sta sopra */
+.sv4-mappa{grid-area:mappa;position:relative;min-height:0;min-width:0}
+:root[data-ui=aaa] .sv4 .sv4-mappa .board3d-wrap{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.sv4-mappa .arena-msg,.sv4-mappa .arena-ai{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;max-width:min(92%,560px);display:flex;align-items:center;gap:12px;padding:8px 14px;background:rgba(11,10,9,.86)!important;border:1px solid var(--sv-linea)!important;border-radius:0!important;font:400 14px/1.3 var(--sv-f);color:var(--sv-osso)}
+.sv4-mappa .arena-ai{top:8px;bottom:auto;font-size:13px}
+:root[data-ui=aaa] .sv4 .arena-msg .bt{min-height:40px;padding:0 18px!important;background:url(../art/home/scelto.svg) center/100% 100% no-repeat!important;border:0!important;font:italic 400 15px var(--sv-t)!important;letter-spacing:0!important;text-transform:none!important;color:var(--sv-osso)!important;clip-path:none!important}
+/* nemico a destra della mappa (PC) */
+.sv4-nemico{grid-area:nemico;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;text-align:center;font-size:clamp(14px,1.3vw,21px)}
+.sv4-nemico b{font:400 clamp(22px,2.1vw,34px)/1.1 var(--sv-t)}
+.sv4-nemico i{color:var(--sv-osso-2)}
+/* azioni: su PC in riga, al telefono in colonna a destra */
+.sv4-azioni{grid-area:azioni;display:flex;align-items:center;gap:8px;border-top:1px solid var(--sv-linea);padding:6px 0}
+.sv4-lista{display:flex;flex:1;align-items:center;gap:clamp(8px,1.6vw,34px);min-width:0;overflow:auto;scrollbar-width:none}
+.sv4-voce{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;font:italic 400 clamp(16px,1.6vw,26px)/1.1 var(--sv-t)!important;color:var(--sv-osso)!important;white-space:nowrap;text-align:left}
+.sv4-voce:disabled{opacity:.38;cursor:default}
+.sv4-voce:not(:disabled):is(:hover,:focus-visible){color:#fff!important}
+.sv4-voce:focus-visible,.sv4-fine:focus-visible,.sv4-x:focus-visible,.sv4-riga:focus-visible{outline:1px solid var(--sv-osso);outline-offset:2px}
+.sv4-voce[aria-pressed=true]{color:#fff!important;text-decoration:underline 2px var(--sv-sangue);text-underline-offset:6px}
+.sv4-ico{width:1.05em;height:1.05em;flex:none;display:inline-block}
+.sv4-pot{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.sv4-pot small{font:400 .62em/1.2 var(--sv-f);font-style:normal;color:var(--sv-osso-3)}
+.sv4-n{font-style:normal;font-size:.7em;color:var(--sv-osso-2);border:1px solid var(--sv-linea);padding:0 .35em;vertical-align:.15em}
+.sv4-nota{margin:0;font-style:italic;color:var(--sv-osso-2)}
+.sv4-fine{flex:none;min-height:56px;min-width:clamp(180px,17vw,300px);padding:0 28px!important;background:url(../art/home/normale.svg) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;cursor:pointer;font:italic 400 clamp(19px,1.9vw,30px)/1 var(--sv-t)!important;color:var(--sv-osso)!important;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.sv4-fine:active{background-image:url(../art/home/scelto.svg)!important}
+.sv4-pan-h{display:none}
+.sv4-x{width:48px;height:48px;background:none!important;border:0!important;font:300 30px/1 var(--sv-f)!important;color:var(--sv-osso)!important;cursor:pointer}
+.sv4-piede{grid-area:piede;display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);align-items:center;gap:24px;border-top:1px solid var(--sv-linea);padding:8px 0 max(10px,env(safe-area-inset-bottom));min-height:72px}
+.sv4-log{min-width:0}
+.sv4-log p{margin:0;font-size:clamp(13px,1.1vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv4-log p:first-child{color:var(--sv-osso-2)}
+.sv4-tiro{display:flex;align-items:center;gap:12px;font-size:clamp(16px,1.5vw,24px);white-space:nowrap}
+.sv4-tiro img{width:1.4em;height:1.4em}
+.sv4-nem-riga{min-width:0;text-align:right;font-size:clamp(15px,1.4vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv4-nem-riga b{font:400 1.05em var(--sv-t)}
+.sv4-nem-riga i{display:block;color:var(--sv-osso-2)}
+/* PC largo: Poteri e Altro restano aperti nella fascia bassa, come nella tavola; il nemico sta a destra della mappa */
+.sv4-pc-pot,.sv4-pc-altro{display:none}
+@media (min-width:1000px) and (min-height:560px){
+ .sv4-nem-riga{display:none}
+ .sv4-piede{grid-template-columns:minmax(0,1fr) auto minmax(0,2fr)}
+ .sv4-pc-pot,.sv4-pc-altro{display:flex;align-items:center;gap:clamp(10px,1.6vw,30px);min-width:0;overflow:auto;scrollbar-width:none}
+ .sv4-pc-pot{flex:0 1 auto;margin-left:auto}
+ .sv4-pc-altro{justify-content:flex-end}
+ .sv4-pc-pot b,.sv4-pc-altro b{font-weight:400;font-size:clamp(16px,1.5vw,24px);white-space:nowrap}
+ .sv4-pc-altro .sv4-ico{display:none}
+ .sv4-pc-altro .sv4-voce{font-size:clamp(15px,1.4vw,22px)!important}
+ .sv4-lista>.sv4-voce[data-u="s5e_pannello:poteri"],.sv4-lista>.sv4-voce[data-u="s5e_pannello:altro"]{display:none}
+ .sv4-lista{flex:0 1 auto}
+}
+/* telefono in orizzontale: gruppo a sinistra, mappa al centro, azioni in colonna a destra */
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .arena5e.sv4{font-size:13px;padding:0 env(safe-area-inset-right) 0 max(10px,env(safe-area-inset-left));
+  grid-template-columns:clamp(132px,19vw,170px) minmax(0,1fr) clamp(138px,19vw,170px);
+  grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"gruppo mappa azioni" "piede piede azioni"}
+ .sv4-nemico{display:none}
+ .sv4-top{grid-area:mappa;align-self:start;position:relative;z-index:4;grid-template-columns:1fr auto;padding:4px 6px 0 8px;gap:8px;pointer-events:none}
+ .sv4-top>*{pointer-events:auto}
+ .sv4-giro{position:absolute;left:calc(-1 * clamp(132px,19vw,170px) + 2px);top:10px;font-size:15px;padding:0}
+ .sv4-tit{text-align:left}
+ :root[data-ui=aaa] .sv4 .sv4-tit h2{font-size:22px!important}
+ .sv4-tit p{font-size:12px}
+ .sv4-ris{font-size:13px;gap:14px;padding-top:6px}
+ .sv4-apri-menu{position:absolute;right:-4px;top:0;width:40px;height:40px;padding:11px!important;display:none}
+ .sv4-gruppo{padding:38px 4px 4px 0}
+ :root[data-ui=aaa] .sv4 #fascia5e.in-flusso{gap:4px!important}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg{grid-template-columns:40px 1fr;gap:7px;min-height:44px;padding:2px 0!important}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg.turno::before{left:-10px;top:0;bottom:38%}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-nome{font-size:16px!important}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-barra{height:3px!important;margin:3px 0 2px}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-riga{font-size:11.5px!important;gap:.9em}
+ .sv4-mappa{--mappa-sopra:58px}
+ :root[data-ui=aaa] .sv4 .sv4-mappa .board3d-wrap{inset:0!important}
+ .sv4-azioni{flex-direction:column;align-items:stretch;border-top:0;border-left:1px solid rgba(228,218,194,.12);padding:4px 0 max(6px,env(safe-area-inset-bottom)) 10px;background:linear-gradient(90deg,rgba(11,10,9,.6),#0b0a09 30%)}
+ .sv4-azioni .sv4-pan-h{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
+ .sv4-azioni .sv4-pan-h b{font:400 20px var(--sv-t)}
+ .sv4-lista{flex-direction:column;align-items:stretch;gap:0;overflow:auto}
+ .sv4-voce{min-height:44px;font-size:17px!important;border-bottom:1px solid var(--sv-linea)!important;padding:0 2px!important}
+ .sv4-pot{padding:4px 2px!important}
+ .sv4-indietro{justify-content:center;border-bottom:0!important}
+ .sv4-fine{min-width:0;width:100%;min-height:46px;margin-top:6px;font-size:21px!important;padding:0 12px!important}
+ .sv4-piede{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:12px;min-height:0;padding:4px 8px max(4px,env(safe-area-inset-bottom)) 0;border-top:1px solid var(--sv-linea)}
+ .sv4-log p{font-size:12px}
+ .sv4-tiro{font-size:14px;gap:7px}
+ .sv4-nem-riga{font-size:13px}
+ .sv4-mappa .arena-msg{bottom:6px;font-size:12px;padding:5px 10px}
+ .sv4-mappa .arena-ai{display:none}
+}
+/* il menu e la cronaca: pannello sopra tutto, a destra */
+.sv4-menu-pan{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(360px,46vw);display:flex;flex-direction:column;padding:8px 18px max(12px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(11,10,9,.9),#0b0a09 18%);border-left:1px solid var(--sv-linea);overflow:auto}
+.sv4-menu-pan .sv4-pan-h{display:flex;align-items:center;justify-content:space-between}
+.sv4-menu-pan .sv4-pan-h b{font:400 24px var(--sv-t)}
+.sv4-riga{min-height:48px;text-align:left;padding:0 4px!important;background:none!important;border:0!important;border-bottom:1px solid var(--sv-linea)!important;font:italic 400 17px var(--sv-t)!important;color:var(--sv-osso)!important;cursor:pointer}
+.sv4-cronaca-b p{margin:0;padding:6px 0;border-bottom:1px solid var(--sv-linea);font-size:13px}
+.sv4-cronaca-b p:first-child{color:#fff}
+@media (orientation:landscape) and (max-height:560px){ .sv4-apri-menu{display:flex} }
+@media (prefers-reduced-motion:reduce){.sv4 *{transition:none!important;animation:none!important}}
+
+/* fascia: solo i numeri, le parole «Vita» e «Armatura» le dice l'icona */
+:root[data-ui=aaa] .sv4 #fascia5e .fg-num[data-v],:root[data-ui=aaa] .sv4 #fascia5e .fg-ca[data-v]{font-size:0!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-num[data-v]::after,:root[data-ui=aaa] .sv4 #fascia5e .fg-ca[data-v]::after{content:attr(data-v);font-size:clamp(13px,1.15vw,19px);font-weight:400}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-ca[data-v]::before{width:clamp(13px,1.15vw,19px);height:clamp(13px,1.15vw,19px)}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg{outline:0!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pf,:root[data-ui=aaa] .sv4 #fascia5e .fg-pg.basso .fg-pf{background:var(--sv-sangue)!important}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-num[data-v]::after,:root[data-ui=aaa] .sv4 #fascia5e .fg-ca[data-v]::after{font-size:11.5px}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-ca[data-v]::before{width:11px;height:11px}
+}
+:root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa{grid-area:mappa!important;height:auto!important;margin:0!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg::after{display:none!important}
+/* carta del tiro vicino all'azione: in basso al centro della mappa, nei colori del gioco */
+:root[data-ui=aaa] body:has(.sv4) #tiro5e{position:fixed!important;left:calc(clamp(210px,19vw,320px) + 18px + (100vw - clamp(210px,19vw,320px) - clamp(160px,14vw,240px) - 36px) / 2)!important;right:auto!important;top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;transform:translateX(-50%);width:min(420px,46vw)!important;margin:0!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta{background:rgba(11,10,9,.92)!important;border:1px solid rgba(228,218,194,.22)!important;border-radius:0!important;box-shadow:0 18px 40px -12px #000!important;color:#e4dac2!important;font-family:"Noto Serif",Georgia,serif!important;padding:10px 16px!important;clip-path:none!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta::before,:root[data-ui=aaa] body:has(.sv4) .tiro-carta::after{display:none!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta :is(.tiro-chi,.tiro-es,.tiro-danno){font-family:"Playfair Display","Noto Serif",serif!important;letter-spacing:0!important;text-transform:none!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es{font-size:22px!important;color:#e4dac2!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es.ko,:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es.fumble{color:#c46a63!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{font-size:13px!important;color:#c9bda6!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-d{border-radius:0!important;border-color:rgba(228,218,194,.35)!important;background:none!important;box-shadow:none!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-avanti{min-height:44px!important;background:url(../art/home/normale.svg) center/100% 100% no-repeat!important;border:0!important;clip-path:none!important;font:italic 400 18px "Playfair Display",serif!important;letter-spacing:0!important;text-transform:none!important;color:#e4dac2!important;box-shadow:none!important}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] body:has(.sv4) #tiro5e{left:calc(clamp(132px,19vw,170px) + (100vw - clamp(132px,19vw,170px) - clamp(138px,19vw,170px)) / 2)!important;bottom:calc(48px + env(safe-area-inset-bottom))!important;width:min(340px,52vw)!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta{padding:6px 12px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-dadi{margin:2px 0 4px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-d{min-width:52px!important;min-height:52px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-n{font-size:30px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es{font-size:18px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{font-size:11.5px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-avanti{min-height:38px!important;font-size:16px!important}
+}
+@media (orientation:landscape) and (max-height:560px){ .sv4-ris{margin-right:34px} }
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg{max-width:none!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-dati{min-width:0;max-width:none!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-rt{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent)!important;mask-image:radial-gradient(closest-side,#000 72%,transparent)!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-rt img{object-position:50% 14%!important}

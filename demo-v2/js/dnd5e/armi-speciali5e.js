@@ -1,0 +1,458 @@
+/* Baratro D&D 5e — Armi e armature con un nome: di classe (Epiche), di razza (Mitiche), leggendarie (una per strato).
+   Si trovano negli scontri (js/content/armi_v2.js), stanno nello zaino, si impugnano con l'azione «impugna»: una per posto
+   (arma, armatura, scudo, elmo). L'equipaggiamento normale resta sotto e torna quando si ripongono.
+   Chiunque sappia usarle ha l'effetto base (fx); chi è della classe o della razza giusta ha anche il secondo (aff),
+   sa sempre impugnarle e colpisce con la sua caratteristica migliore.
+   Dati qui; i ganci sono chiamati da creatura5e, rules5e, magia5e, danno5e, combat5e e sanita5e. */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const D = isNode ? require('../data.js') : root.SQ_DATA;
+  const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
+  const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
+  const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
+  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+
+  /* Mattoni degli effetti.
+     dado: danni in più, 1 dado da f (2 dal livello 5, 3 dal livello 11). «se» = quando; «per» = 'arma' (se manca), 'magia', 'tutto'.
+     Numeri con «cresce»: +1 al livello 5 e +1 all'11. */
+  const dado = (f, se, per) => ({ fa: 'dado', f, se, per: per || 'arma' });
+  const CRESCE = '(2 dal livello 5, 3 dal livello 11)';
+  const d = (f) => `1 dado da ${f}`;
+
+  // base: arma o armatura comune da cui prende dadi e competenza. t: effetto per tutti. ta: effetto in più per chi è adatto.
+  const SPECIALI = {
+    /* ---- Di classe ---- */
+    ultima_consegna: { n: 'Ultima Consegna', posto: 'arma', base: 'spada_lunga', rar: 2, per: { classe: ['guerriero'] },
+      fx: [{ fa: 'portata' }], aff: [dado(6, 'primo')],
+      t: 'La lama spezzata si allunga sulle sue catene: colpisci anche a 2 caselle di distanza.', ta: `il primo colpo di ogni tuo turno fa ${d(6)} di danni in più.` },
+    argano: { n: 'Argano', posto: 'arma', base: 'ascia_bipenne', rar: 2, per: { classe: ['barbaro'] },
+      fx: [{ fa: 'atterra' }], aff: [dado(6, 'rabbia')],
+      t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `quando sei sotto metà Vita ogni colpo fa ${d(6)} di danni in più.` },
+    debito_breve: { n: 'Debito Breve', posto: 'arma', base: 'pugnale', rar: 2, per: { classe: ['ladro'] },
+      fx: [{ fa: 'critico', per: 'arma' }], aff: [dado(6, 'illeso')],
+      t: 'Fai un critico con un numero in meno sul dado.', ta: `${d(6)} di danni in più a chi non è ancora stato ferito.` },
+    lunga_attesa: { n: 'Lunga Attesa', posto: 'arma', base: 'arco_lungo', rar: 2, per: { classe: ['ranger'] },
+      fx: [{ fa: 'tiro_pulito' }], aff: [dado(6, 'lontano')],
+      t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: `${d(6)} di danni in più a chi è ad almeno 4 caselle da te.` },
+    voce_ilvane: { n: 'Voce di Ilvane', posto: 'arma', base: 'mazza', rar: 2, per: { classe: ['chierico'] },
+      fx: [{ fa: 'cura_colpo', chi: 'compagno', per: 'tutto' }], aff: [{ fa: 'magia_cd', n: 1 }, { fa: 'cura_piu', n: 3 }],
+      t: 'Una volta per turno, quando ferisci un nemico, il compagno più ferito vicino a te recupera un po\' di Vita.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e le tue cure ridanno più Vita.' },
+    giuramento_brond: { n: 'Giuramento di Brond', posto: 'arma', base: 'martello_guerra', rar: 2, per: { classe: ['paladino'] },
+      fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'guardia', n: 1 }, dado(6, 'primo')],
+      t: '+1 alla Classe Armatura finché lo impugni.', ta: `anche i compagni accanto a te hanno +1, e il primo colpo di ogni tuo turno fa ${d(6)} di danni in più.` },
+    registro_bruciato: { n: 'Registro Bruciato', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['mago'] },
+      fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [{ fa: 'magia_cd', n: 1 }, { fa: 'gratis' }],
+      t: 'Le tue magie fanno un po\' di danni in più.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e la prima di ogni scontro non consuma la carica.' },
+    vena_aperta: { n: 'Vena Aperta', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['stregone'] },
+      fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [{ fa: 'critico', per: 'magia' }, dado(6, 'primo', 'magia')],
+      t: 'Le tue magie fanno un po\' di danni in più.', ta: `la prima magia di ogni tuo turno fa ${d(6)} di danni in più, e i critici magici arrivano con un numero in meno sul dado.` },
+    mano_tesa: { n: 'Mano Tesa', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['warlock'] },
+      fx: [{ fa: 'scorza' }], aff: [{ fa: 'magia_colpire', n: 1 }, dado(6, 'primo', 'magia')],
+      t: 'Quando abbatti un nemico la mano si chiude su di te: Vita temporanea pari a 2 + il tuo livello.', ta: `+1 per colpire con le magie, e la prima di ogni tuo turno fa ${d(6)} di danni in più.` },
+    innesto: { n: 'Innesto', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['druido'] },
+      fx: [{ fa: 'ricresce', n: 1 }], aff: [{ fa: 'danno', n: 1, per: 'tutto' }, { fa: 'cura_piu', n: 3 }],
+      t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', ta: 'magie, artigli e colpi fanno un po\' di danni in più, e le tue cure ridanno più Vita.' },
+    passo_fasciato: { n: 'Passo Fasciato', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['monaco'] },
+      fx: [{ fa: 'vel', n: 1 }], aff: [{ fa: 'vel', n: 1 }, { fa: 'danno', n: 1, per: 'corpo' }],
+      t: 'Ti muovi di una casella in più.', ta: 'un\'altra casella in più, e ogni tuo colpo da vicino fa un po\' di danni in più, anche quelli a mani nude.' },
+    corda_muta: { n: 'Corda Muta', posto: 'arma', base: 'stocco', rar: 2, per: { classe: ['bardo'] },
+      fx: [{ fa: 'paura_critico' }], aff: [{ fa: 'apre' }, { fa: 'magia_cd', n: 1 }],
+      t: 'Chi subisce un tuo critico ha paura: nel suo turno attacca con svantaggio.', ta: 'una volta per turno chi ferisci resta scoperto (il prossimo compagno lo attacca con vantaggio), e alle tue magie si resiste peggio.' },
+
+    /* ---- Di razza ---- */
+    lama_senza_nome: { n: 'Lama senza Nome', posto: 'arma', base: 'spada_lunga', rar: 3, per: { razza: ['umano'] },
+      fx: [{ fa: 'colpire', n: 1 }, { fa: 'danno', n: 0, per: 'arma' }], aff: [{ fa: 'ritira', ogni: 'scontro' }, dado(4, 'primo')],
+      t: '+1 per colpire e un po\' di danni in più.', ta: `il primo attacco che sbagli in ogni scontro si ritira da solo, e il primo colpo di ogni turno fa ${d(4)} di danni in più.` },
+    peso_debito: { n: 'Peso del Debito', posto: 'arma', base: 'martello_guerra', rar: 3, per: { razza: ['nano'] },
+      fx: [{ fa: 'atterra' }], aff: [dado(6, 'offeso')],
+      t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `${d(6)} di danni in più a chi ti ha ferito in questo scontro.` },
+    ramo_esilio: { n: 'Ramo d\'Esilio', posto: 'arma', base: 'arco_lungo', rar: 3, per: { razza: ['elfo'] },
+      fx: [dado(4, 'primo')], aff: [{ fa: 'vantaggio', se: 'nuovo' }],
+      t: `Le spine restano dentro: il primo colpo di ogni tuo turno fa ${d(4)} di danni in più.`, ta: 'il tuo primo attacco contro ogni nemico ha vantaggio.' },
+    chiodo_storto: { n: 'Chiodo Storto', posto: 'arma', base: 'spada_corta', rar: 3, per: { razza: ['halfling'] },
+      fx: [dado(4, 'grande')], aff: [{ fa: 'ritira', ogni: 'turno' }],
+      t: `${d(4)} di danni in più a capi e nemici grandi.`, ta: 'la fortuna è storta dalla tua parte: una volta per turno, un attacco sbagliato si ritira da solo.' },
+    cenere_casa: { n: 'Cenere di Casa', posto: 'arma', base: 'spadone', rar: 3, per: { razza: ['tiefling'] },
+      fx: [{ fa: 'tipo', tipo: 'fuoco' }, dado(4, 'primo')], aff: [dado(4, 'primo'), { fa: 'resiste', tipi: ['fuoco'] }],
+      t: `Brucia ancora: i danni sono da fuoco e il primo colpo di ogni turno fa ${d(4)} in più.`, ta: `quel dado raddoppia, e il fuoco ti fa metà male.` },
+    mazza_di_ceppi: { n: 'Ceppo Spezzato', posto: 'arma', base: 'mazza', rar: 3, per: { razza: ['orco'] },
+      fx: [dado(4, 'primo')], aff: [{ fa: 'ancora' }],
+      t: `Il primo colpo di ogni tuo turno fa ${d(4)} di danni in più.`, ta: 'una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.' },
+    ingranaggio_quieto: { n: 'Ingranaggio Quieto', posto: 'arma', base: 'balestra_leggera', rar: 3, per: { razza: ['gnomo'] },
+      fx: [{ fa: 'tiro_pulito' }], aff: [{ fa: 'rimbalzo', n: 2 }],
+      t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: 'il dardo rimbalza: ferisce anche un altro nemico accanto al bersaglio.' },
+    prima_scaglia: { n: 'Prima Scaglia', posto: 'scudo', base: 'scudo', rar: 3, per: { razza: ['dragonide'] },
+      fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'ritorsione', n: 2, tipo: 'fuoco' }],
+      t: 'Uno scudo che dà +3 alla Classe Armatura invece di +2.', ta: 'la scaglia si scalda: chi ti ferisce da vicino subisce danni da fuoco.' },
+    due_sponde: { n: 'Due Sponde', posto: 'arma', base: 'stocco', rar: 3, per: { razza: ['mezzelfo'] },
+      fx: [dado(4, 'compagno')], aff: [{ fa: 'spalla', n: 2 }],
+      t: `${d(4)} di danni in più ai nemici che hanno accanto un tuo compagno.`, ta: '+2 alla Classe Armatura quando hai un compagno accanto.' },
+
+    /* ---- Leggendarie, una per strato ---- */
+    ultimo_gancio: { n: 'L\'Ultimo Gancio', posto: 'arma', base: 'lancia', rar: 4, strato: 0, per: { classe: ['guerriero', 'paladino', 'monaco'] },
+      fx: [{ fa: 'portata' }, { fa: 'atterra' }], aff: [dado(8, 'terra')],
+      t: 'Colpisce anche a 2 caselle, e il primo colpo a segno di ogni scontro tira a terra il nemico.', ta: `${d(8)} di danni in più a chi è a terra.` },
+    stadera: { n: 'La Stadera', posto: 'arma', base: 'mazza', rar: 4, strato: 1, per: { classe: ['chierico', 'paladino', 'bardo'] },
+      fx: [dado(6, 'piu_vivo', 'tutto')], aff: [{ fa: 'cura_colpo', chi: 'me', per: 'tutto' }],
+      t: `Pareggia i conti: colpi e magie fanno ${d(6)} di danni in più a chi ha più Vita di te.`, ta: 'una volta per turno, quando ferisci un nemico recuperi un po\' di Vita.' },
+    potatrice: { n: 'La Potatrice', posto: 'arma', base: 'ascia_bipenne', rar: 4, strato: 2, per: { classe: ['barbaro', 'guerriero', 'druido'] },
+      fx: [dado(8, 'ferito')], aff: [{ fa: 'scorza' }, { fa: 'danno', n: 0, per: 'arma' }],
+      t: `${d(8)} di danni in più a chi ha già perso metà della Vita.`, ta: 'ogni colpo fa un po\' di danni in più, e quando abbatti un nemico guadagni Vita temporanea: 2 + il tuo livello.' },
+    prima_discesa: { n: 'Corda della Prima Discesa', posto: 'arma', base: 'arco_lungo', rar: 4, strato: 3, per: { classe: ['ranger', 'ladro', 'guerriero'] },
+      fx: [{ fa: 'tiro_pulito' }, { fa: 'vantaggio', se: 'nuovo' }], aff: [dado(8, 'primo')],
+      t: 'Tiri senza svantaggio da lontano o con un nemico accanto; il primo tiro contro ogni nemico ha vantaggio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più.` },
+    campana_sommersa: { n: 'Campana Sommersa', posto: 'arma', base: 'martello_guerra', rar: 4, strato: 4, per: { classe: ['paladino', 'chierico', 'barbaro'] },
+      fx: [{ fa: 'rimbalzo', n: 2 }], aff: [dado(8, 'primo'), { fa: 'paura_primo' }],
+      t: 'Il rintocco si allarga: ogni colpo ferisce anche un altro nemico accanto al bersaglio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più, e il primo nemico che ferisci in ogni scontro ha paura.` },
+    lama_di_lumite: { n: 'Lama di Lumite', posto: 'arma', base: 'spada_lunga', rar: 4, strato: 5, per: { classe: ['guerriero', 'bardo', 'stregone'] },
+      fx: [{ fa: 'tipo', tipo: 'radioso' }, dado(8, 'primo', 'tutto')], aff: [{ fa: 'critico', per: 'tutto' }, { fa: 'magia_cd', n: 1 }],
+      t: `I danni sono di luce, e il primo colpo o la prima magia di ogni tuo turno fa ${d(8)} di danni in più.`, ta: 'fai un critico con un numero in meno sul dado, e alle tue magie si resiste peggio.' },
+    ammutolita: { n: 'L\'Ammutolita', posto: 'arma', base: 'pugnale', rar: 4, strato: 6, per: { classe: ['ladro', 'warlock', 'monaco'] },
+      fx: [{ fa: 'vantaggio', se: 'nuovo', per: 'tutto' }], aff: [dado(8, 'illeso', 'tutto'), { fa: 'danno', n: 0, per: 'tutto' }],
+      t: 'Nessuno la sente arrivare: il tuo primo attacco contro ogni nemico, anche magico, ha vantaggio.', ta: `ogni attacco fa un po' di danni in più, più ${d(8)} a chi non è ancora stato ferito.` },
+    lisca: { n: 'La Lisca', posto: 'arma', base: 'giavellotto', rar: 4, strato: 7, per: { classe: ['barbaro', 'ranger', 'druido'] },
+      fx: [{ fa: 'tiro_pulito' }, { fa: 'avvelena' }], aff: [dado(8, 'primo')],
+      t: 'Torna sempre in mano. La prima volta che ferisci un nemico lo avveleni: nel suo turno attacca con svantaggio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più.` },
+    cento_anelli: { n: 'Cento Anelli', posto: 'arma', base: 'spadone', rar: 4, strato: 8, per: { classe: ['barbaro', 'guerriero', 'paladino'] },
+      fx: [{ fa: 'portata' }, { fa: 'rimbalzo', n: 1 }], aff: [dado(8, 'primo')],
+      t: 'Colpisce anche a 2 caselle, e ogni colpo ferisce un altro nemico accanto al bersaglio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più.` },
+    postilla: { n: 'La Postilla', posto: 'arma', base: 'stocco', rar: 4, strato: 9, per: { classe: ['bardo', 'ladro', 'mago'] },
+      fx: [{ fa: 'ritira', ogni: 'turno', per: 'tutto' }], aff: [{ fa: 'magia_cd', n: 1 }, dado(8, 'primo', 'tutto')],
+      t: 'Corregge gli errori: una volta per turno, un attacco sbagliato si ritira da solo.', ta: `alle tue magie si resiste peggio, e il primo colpo o la prima magia di ogni turno fa ${d(8)} di danni in più.` },
+    primo_gettato: { n: 'Il Primo Gettato', posto: 'arma', base: 'ascia_battaglia', rar: 4, strato: 10, per: { classe: ['barbaro', 'paladino', 'chierico'] },
+      fx: [{ fa: 'regge' }], aff: [dado(8, 'rabbia', 'tutto'), { fa: 'danno', n: 0, per: 'tutto' }],
+      t: 'Una volta a scontro, il colpo che ti farebbe cadere ti lascia con 1 di Vita.', ta: `ogni colpo fa un po' di danni in più, più ${d(8)} quando sei sotto metà Vita.` },
+    nome_intero: { n: 'Il Nome Intero', posto: 'arma', base: 'bastone', rar: 4, strato: 11, per: { classe: ['mago', 'stregone', 'warlock', 'druido'] },
+      fx: [dado(8, 'capo', 'tutto')], aff: [{ fa: 'magia_colpire', n: 1 }, { fa: 'magia_cd', n: 1 }, { fa: 'danno', n: 1, per: 'magia' }],
+      t: `Colpi e magie fanno ${d(8)} di danni in più ai capi e a ciò che sta in fondo.`, ta: 'le tue magie colpiscono meglio (+1), ci si resiste peggio e fanno un po\' di danni in più.' },
+
+    /* ---- Armature leggendarie ---- */
+    corteccia_corvenne: { n: 'Corteccia di Corvenne', posto: 'armatura', base: 'cuoio_borchiato', rar: 4, strato: 2, per: { classe: ['ladro', 'ranger', 'druido', 'bardo', 'warlock'] },
+      fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'ricresce', n: 1 }, { fa: 'resiste', tipi: ['veleno'] }],
+      t: 'Un cuoio leggero più duro degli altri: Classe Armatura 13 + Destrezza.', ta: 'ricresce: all\'inizio del turno, se sei sotto metà Vita, ne recuperi un po\'; i veleni ti fanno metà male.' },
+    elmo_campane: { n: 'Corona di Campane', posto: 'elmo', base: null, rar: 4, strato: 4, per: { classe: ['chierico', 'paladino', 'monaco', 'bardo'] },
+      fx: [{ fa: 'sanita' }], aff: [{ fa: 'ca', n: 1 }, { fa: 'iniziativa', n: 4 }],
+      t: 'Copre le altre voci: negli scontri perdi un terzo di Sanità in meno.', ta: '+1 alla Classe Armatura e +4 all\'iniziativa: agisci quasi sempre tra i primi.' },
+    manto_cancellati: { n: 'Manto dei Cancellati', posto: 'armatura', base: 'veste', rar: 4, strato: 6, per: { classe: ['mago', 'stregone', 'warlock', 'monaco'] },
+      fx: [], aff: [{ fa: 'sfugge' }],
+      t: 'Una veste che protegge come un\'armatura: Classe Armatura 13 + Destrezza.', ta: 'nessuno ricorda bene dove sei: il primo attacco di ogni nemico contro di te ha svantaggio.' },
+    piastre_concilio: { n: 'Piastre del Concilio', posto: 'armatura', base: 'armatura_piastre', rar: 4, strato: 9, per: { classe: ['guerriero', 'paladino'] },
+      fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'dimezza' }],
+      t: 'La migliore armatura pesante: Classe Armatura 19.', ta: 'il primo colpo che ricevi in ogni scontro fa metà danni.' }
+  };
+  // non è in vendita e non sta tra le armature comuni: vale solo per il Manto
+  const VESTE = { id: 'veste', nome: 'Veste', caBase: 13, maxDes: null, tipo: 'veste' };
+  const POSTI = ['arma', 'armatura', 'scudo', 'elmo'];
+  const NOMI_POSTO = { arma: 'in mano', armatura: 'addosso', scudo: 'al braccio', elmo: 'in testa' };
+
+  const def = (id) => (Object.prototype.hasOwnProperty.call(SPECIALI, id) ? SPECIALI[id] : null);
+  const baseArmatura = (s) => (s.base === 'veste' ? VESTE : D5.ARMATURE[s.base]);
+  const grado = (lv) => 1 + ((lv || 1) >= 5) + ((lv || 1) >= 11);
+  const adatto = (p, id) => {
+    const s = def(id);
+    return Boolean(s && p && ((s.per.classe || []).includes(p.classe) || (s.per.razza || []).includes(p.razza)));
+  };
+
+  if (D && D.OGGETTI) {
+    for (const [id, s] of Object.entries(SPECIALI)) {
+      // cimelio: resta anche dopo una sconfitta; niente prezzo: non si compra e non si vende
+      D.OGGETTI[id] = { n: s.n, tipo: 'speciale', posto: s.posto, rar: s.rar, cimelio: 1, t: s.t };
+    }
+  }
+
+  /* ---- Scheda del personaggio ---- */
+  const PESO = { nessuna: 0, veste: 0, leggera: 1, media: 2, pesante: 3 };
+  function saUsare(p, id) {
+    const s = def(id), c = D5.CLASSI[p && p.classe];
+    if (!s || !c) return false;
+    if (adatto(p, id) || s.posto === 'elmo') return true;
+    if (s.posto === 'arma') { const a = D5.ARMI[s.base]; return c.armi.includes(a.cat) || c.armi.includes(a.id); }
+    if (s.posto === 'scudo') return Boolean(c.scudo);
+    return PESO[baseArmatura(s).tipo] <= (PESO[c.armaturaMax] || 0);
+  }
+  const portate = (p) => POSTI.map((k) => p && p.speciali && p.speciali[k]).filter((id) => def(id));
+  const possiede = (p, id) => portate(p).includes(id) || ((p && p.zaino) || []).includes(id);
+
+  // solo posti e oggetti veri: per i salvataggi e i personaggi che arrivano da un altro telefono
+  function pulisci(speciali) {
+    const o = {};
+    if (speciali && typeof speciali === 'object') for (const k of POSTI) { const s = def(speciali[k]); if (s && s.posto === k) o[k] = speciali[k]; }
+    return o;
+  }
+  function aggiornaCa(p) { p.ca = R5.calcolaCA(p); }
+  function impugna(p, id) {
+    const s = def(id), i = ((p && p.zaino) || []).indexOf(id);
+    if (!s || i < 0) return 'Non ce l\'hai';
+    if (!saUsare(p, id)) return 'La tua classe non sa usarla';
+    p.speciali = pulisci(p.speciali);
+    p.zaino.splice(i, 1);
+    if (p.speciali[s.posto]) p.zaino.push(p.speciali[s.posto]);
+    p.speciali[s.posto] = id;
+    aggiornaCa(p);
+    return null;
+  }
+  function riponi(p, id) {
+    const s = def(id);
+    if (!s || !p.speciali || p.speciali[s.posto] !== id) return 'Non la stai usando';
+    delete p.speciali[s.posto];
+    p.zaino = [...(p.zaino || []), id];
+    aggiornaCa(p);
+    return null;
+  }
+  // appena trovata: se il posto è libero e la sa usare la mette subito, altrimenti resta nello zaino
+  function trovata(p, id) {
+    p.zaino = [...(p.zaino || []), id];
+    const s = def(id);
+    if (!(p.speciali || {})[s.posto] && saUsare(p, id)) return impugna(p, id) === null;
+    return false;
+  }
+
+  const nomiAdatti = (id) => {
+    const s = def(id);
+    return [...(s.per.classe || []).map((k) => D5.CLASSI[k].nome), ...(s.per.razza || []).map((k) => D5.RAZZE[k].nome)];
+  };
+  // testo per chi non conosce D&D: cos'è, cosa fa per tutti, cosa fa in più e per chi
+  function descrivi(id, p) {
+    const s = def(id), a = s.posto === 'arma' ? D5.ARMI[s.base] : null;
+    const base = a ? `${a.nome}: ${a.danno[0]} ${a.danno[0] === 1 ? 'dado' : 'dadi'} da ${a.danno[1]}${a.tipo === 'distanza' ? ', a distanza' : ''}.` : '';
+    const si = p && adatto(p, id);
+    return { base, tutti: s.t, chi: nomiAdatti(id), extra: s.ta, adatto: Boolean(si), cresce: [...s.fx, ...s.aff].some((e) => e.fa === 'dado'),
+      nota: p && !saUsare(p, id) ? 'La tua classe non sa usarla.' : '' };
+  }
+
+  /* ---- Effetti ---- */
+  // vale per una scheda (p.speciali) e per una creatura dello scontro (c.speciali: elenco di id, c.adatte: quelle giuste per lui)
+  function effetti(x) {
+    if (Array.isArray(x.speciali)) return x.speciali.flatMap((id) => [...def(id).fx, ...((x.adatte || []).includes(id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
+    return portate(x).flatMap((id) => [...def(id).fx, ...(adatto(x, id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
+  }
+  const di = (x, fa) => (x.speciali ? effetti(x).filter((e) => e.fa === fa) : []);
+  const somma = (x, fa) => di(x, fa).reduce((t, e) => t + e.n, 0);
+  const cresce = (c, e) => e.n + grado(c.livello);
+  // l'effetto riguarda questo attacco? arma = quella speciale, magia = magie, corpo = da vicino con o senza arma
+  const riguarda = (e, attacco) => (e.per === 'tutto' ? true : e.per === 'magia' ? Boolean(attacco.magia)
+    : e.per === 'corpo' ? attacco.tipo === 'mischia' && !attacco.magia : attacco.speciale === e.id);
+
+  // CA della scheda (rules5e.calcolaCA)
+  function armaturaDi(pg) {
+    const id = pg.speciali && pg.speciali.armatura, s = def(id);
+    return s && s.posto === 'armatura' ? { id, ...baseArmatura(s) } : null;
+  }
+  const caScheda = (pg) => (pg.speciali ? somma(pg, 'ca') : 0);
+  D5.armaturaSpeciale = armaturaDi;
+  D5.caSpeciale = caScheda;
+
+  function attaccoDaArma(pg, id) {
+    const s = def(id), a = D5.ARMI[s.base], prop = a.proprieta || [], ok = adatto(pg, id), su = (pg.potenz && pg.potenz[id]) || 0;
+    const m = (k) => R5.mod(pg.stats[k]);
+    const mod = ok ? Math.max(...Object.keys(pg.stats).map(m)) : prop.includes('accurata') ? Math.max(m('FOR'), m('DES')) : m(a.stat);
+    const fx = [...s.fx, ...(ok ? s.aff : [])];
+    const n = (fa) => fx.filter((e) => e.fa === fa).reduce((t, e) => t + e.n, 0);
+    const tipo = fx.find((e) => e.fa === 'tipo');
+    return {
+      id, speciale: id, base: s.base, nome: s.n, tipo: a.tipo === 'distanza' ? 'distanza' : 'mischia',
+      bonus: mod + (saUsare(pg, id) ? R5.pb(pg.livello || 1) : 0) + su + n('colpire'),
+      danno: [a.danno[0], a.danno[1], mod + su], tipoDanno: tipo ? tipo.tipo : a.dannoTipo,
+      portata: fx.some((e) => e.fa === 'portata') ? 2 : 1, gittata: a.gittata ? [...a.gittata] : null, leggera: prop.includes('leggera')
+    };
+  }
+
+  // scheda del PG → creatura dello scontro (la CA è già nella scheda)
+  function applica(c, pg) {
+    const ids = portate(pg);
+    if (!ids.length) return c;
+    c.speciali = ids;
+    c.adatte = ids.filter((id) => adatto(pg, id));
+    if (pg.speciali.arma) c.attacchi = [attaccoDaArma(pg, pg.speciali.arma), ...c.attacchi];
+    c.vel += somma(c, 'vel');
+    for (const e of di(c, 'resiste')) for (const t of e.tipi) if (!c.resistenze.includes(t)) c.resistenze.push(t);
+    return c;
+  }
+
+  // segni lasciati durante lo scontro: u = una volta a scontro, t = una volta per turno, liste di nemici già visti
+  const usi = (c) => c.usiSpeciali || (c.usiSpeciali = { u: {}, t: {} });
+  const una = (c, dove, k) => { const m = usi(c)[dove]; if (m[k]) return false; m[k] = 1; return true; };
+  const libera = (c, dove, k) => !((c.usiSpeciali || {})[dove] || {})[k];
+  const vicini = (creature, c, lato) => (creature || []).filter((o) => o.id !== c.id && o.lato === lato && o.stato === 'attivo' && G.distanza(o, c) <= 1);
+  const eGrande = (b) => b.ruolo === 'capo' || b.ruolo === 'boss' || ['grande', 'enorme', 'mastodontica'].includes(b.taglia);
+
+  const QUANDO = {
+    primo: (a, b, x, e) => libera(a, 't', 'primo:' + e.id),
+    rabbia: (a) => a.hp <= a.hpMax / 2,
+    illeso: (a, b) => b.hp >= b.hpMax,
+    ferito: (a, b) => b.hp <= b.hpMax / 2,
+    piu_vivo: (a, b) => b.hp > a.hp,
+    lontano: (a, b) => G.distanza(a, b) >= 4,
+    terra: (a, b) => CO.ha(b, 'prono'),
+    offeso: (a, b) => ((a.usiSpeciali || {}).offeso || []).includes(b.id),
+    capo: (a, b) => b.ruolo === 'capo' || b.ruolo === 'boss',
+    grande: (a, b) => eGrande(b),
+    compagno: (a, b, creature) => vicini(creature, b, a.lato).some((o) => o.id !== a.id)
+  };
+
+  const tiroPulito = (att, attacco) => Boolean(attacco.speciale) && di(att, 'tiro_pulito').some((e) => e.id === attacco.speciale);
+  const vantaggio = (att, bers, attacco) => {
+    const e = di(att, 'vantaggio').find((x) => riguarda(x, attacco) && !((att.usiSpeciali || {}).visti || []).includes(bers.id));
+    return e ? `${def(e.id).n}: primo attacco` : null;
+  };
+  const svantaggio = (att, bers) => (di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
+  const critico = (att, attacco) => di(att, 'critico').filter((e) => riguarda(e, attacco)).length;
+  // compagni protetti da chi sta accanto, e chi si copre le spalle
+  const caInPiu = (bers, creature) => {
+    if (bers.lato !== 'pg') return 0;
+    const amici = vicini(creature, bers, bers.lato);
+    return amici.reduce((t, o) => t + somma(o, 'guardia'), 0) + (amici.length ? somma(bers, 'spalla') : 0);
+  };
+
+  function danniExtra(att, bers, attacco, { crit, rng, creature }) {
+    const out = { danni: 0, note: [] };
+    if (!att.speciali) return out;
+    const per = {};
+    for (const e of effetti(att)) {
+      if (!['dado', 'danno'].includes(e.fa) || !riguarda(e, attacco)) continue;
+      if (e.fa === 'danno') per[e.id] = (per[e.id] || 0) + cresce(att, e);
+      else if (QUANDO[e.se](att, bers, creature, e)) per[e.id] = (per[e.id] || 0) + R5.tiraDadi([grado(att.livello), e.f, 0], { crit, rng }).tot;
+    }
+    for (const [id, q] of Object.entries(per)) { out.danni += q; out.note.push(`${def(id).n} +${q}`); }
+    return out;
+  }
+  // il «primo colpo del turno» è speso quando va a segno (per le magie: quando fanno danni)
+  function speso(att, attacco) {
+    for (const e of di(att, 'dado')) if (e.se === 'primo' && riguarda(e, attacco)) una(att, 't', 'primo:' + e.id);
+  }
+
+  // un attacco sbagliato che si ritira: torna il nome dell'arma, o null
+  function ritira(att, r, attacco) {
+    if (r.errore || r.colpito) return null;
+    const e = di(att, 'ritira').find((x) => riguarda(x, attacco) && libera(att, x.ogni === 'turno' ? 't' : 'u', 'ritira'));
+    if (!e) return null;
+    una(att, e.ogni === 'turno' ? 't' : 'u', 'ritira');
+    return def(e.id).n;
+  }
+  function dopoTiro(att, bers, attacco) {
+    const segna = (c, k, id) => { const u = usi(c); if (!(u[k] || []).includes(id)) u[k] = [...(u[k] || []), id]; };
+    if (di(att, 'vantaggio').some((e) => riguarda(e, attacco))) segna(att, 'visti', bers.id);
+    if (di(bers, 'sfugge').length) segna(bers, 'cercato', att.id);
+  }
+
+  function dimezza(s, bers, danni, eventi, H) {
+    if (danni <= 1 || !di(bers, 'dimezza').length || !una(bers, 'u', 'dimezza')) return danni;
+    H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: 'regge', testo: `Le Piastre del Concilio reggono: ${bers.nome} subisce solo metà del colpo.` });
+    return Math.floor(danni / 2);
+  }
+  // chi sta per cadere resta in piedi. d = esito di applicaDanno
+  function regge(s, c, d, eventi, H) {
+    if (c.lato !== 'pg' || c.hp > 0 || d.stato === 'attivo' || !di(c, 'regge').length || !una(c, 'u', 'regge')) return false;
+    c.hp = 1;
+    c.stato = 'attivo';
+    c.morte = { successi: 0, fallimenti: 0 };
+    d.stato = 'attivo';
+    H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'non cade', testo: `Il Primo Gettato si pianta nel terreno: ${c.nome} resta in piedi con 1 di Vita.` });
+    return true;
+  }
+
+  function cura(s, t, q, eventi, H, testo) {
+    const vera = Math.min(q, t.hpMax - t.hp);
+    if (vera <= 0) return;
+    t.hp += vera;
+    H.emetti(s, eventi, { tipo: 'cura', id: t.id, cura: vera, testo: `${testo}: +${vera} di Vita.` });
+  }
+
+  // dopo un danno a segno, con un'arma o con una magia (anche senza tiro per colpire)
+  function dopoDanno(s, att, bers, attacco, inflitti, eventi, H) {
+    if (!att.speciali || inflitti <= 0) return;
+    speso(att, attacco);
+    const e = di(att, 'cura_colpo').find((x) => riguarda(x, attacco) && libera(att, 't', 'cura:' + x.id));
+    if (e) {
+      const t = e.chi === 'me' ? att : Object.values(s.creature)
+        .filter((o) => o.lato === att.lato && o.id !== att.id && o.stato === 'attivo' && o.hp < o.hpMax && G.distanza(o, att) <= 6)
+        .sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];
+      if (t && t.stato === 'attivo' && t.hp < t.hpMax) {
+        una(att, 't', 'cura:' + e.id);
+        cura(s, t, 1 + 2 * grado(att.livello), eventi, H, `${def(e.id).n} ${e.chi === 'me' ? 'pareggia i conti di' : 'risuona per'} ${t.nome}`);
+      }
+    }
+  }
+
+  // dopo un colpo con tiro (combat5e.colpisci)
+  function dopoColpo(s, att, bers, attacco, r, d, eventi, rng, H) {
+    if (d.inflitti <= 0) return;
+    if (bers.speciali) {
+      if (di(bers, 'dado').some((e) => e.se === 'offeso')) { const u = usi(bers); u.offeso = [...new Set([...(u.offeso || []), att.id])]; }
+      const rit = di(bers, 'ritorsione')[0];
+      if (rit && attacco.tipo === 'mischia' && !attacco.magia && att.stato === 'attivo') {
+        const q = cresce(bers, rit);
+        H.infliggi(s, bers, att, q, rit.tipo, eventi, rng, `La Prima Scaglia scotta ${att.nome}: ${q} danni`);
+      }
+    }
+    if (!att.speciali) return;
+    dopoDanno(s, att, bers, attacco, d.inflitti, eventi, H);
+    const mia = (fa) => di(att, fa).find((e) => attacco.speciale === e.id);
+    const parola = (p, testo) => H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: p, testo });
+    if (bers.stato === 'attivo') {
+      const paura = () => {
+        CO.aggiungi(bers, 'spaventato', { fonte: att.id, scade: { quando: 'fine', di: bers.id } });
+        parola('ha paura', `${bers.nome} ha paura: nel suo turno attacca con svantaggio.`);
+      };
+      if (mia('atterra') && !CO.ha(bers, 'prono') && una(att, 'u', 'atterra')) {
+        CO.aggiungi(bers, 'prono');
+        parola('a terra', `${attacco.nome} getta a terra ${bers.nome}.`);
+      }
+      if (mia('avvelena') && libera(att, 'u', 'veleno:' + bers.id)) {
+        una(att, 'u', 'veleno:' + bers.id);
+        if (!(bers.immunita || []).includes('veleno')) {
+          CO.aggiungi(bers, 'avvelenato', { fonte: att.id, scade: { quando: 'fine', di: bers.id } });
+          parola('avvelenato', `${attacco.nome} avvelena ${bers.nome}: nel suo turno attacca con svantaggio.`);
+        }
+      }
+      if ((mia('paura_critico') && r.crit) || (mia('paura_primo') && una(att, 'u', 'paura'))) paura();
+      if (mia('apre') && una(att, 't', 'apre')) {
+        CO.aggiungi(bers, 'aiuto', { fonte: att.id, scade: { quando: 'inizio', di: att.id }, dati: { lato: att.lato } });
+        parola('scoperto', `${bers.nome} resta scoperto: il prossimo compagno di ${att.nome} che lo attacca ha vantaggio.`);
+      }
+    }
+    const rim = mia('rimbalzo');
+    if (rim && !s.finito) {
+      const altro = Object.values(s.creature).filter((o) => o.id !== bers.id && o.lato !== att.lato && o.stato === 'attivo' && G.distanza(o, bers) <= 1).sort((a, b) => a.hp - b.hp || (a.id < b.id ? -1 : 1))[0];
+      if (altro) { const q = cresce(att, rim); H.infliggi(s, att, altro, q, attacco.tipoDanno, eventi, rng, `${attacco.nome} raggiunge anche ${altro.nome}: ${q} danni`); }
+    }
+  }
+
+  // un nemico abbattuto (colpo o magia)
+  function abbattuto(s, att, bers, eventi, H) {
+    if (!att || !att.speciali || att.lato !== 'pg' || bers.lato === 'pg' || bers.stato !== 'morto') return;
+    if (di(att, 'scorza').length && att.stato === 'attivo') {
+      const q = 2 + (att.livello || 1);
+      if ((att.hpTemp || 0) < q) {
+        att.hpTemp = q;
+        H.emetti(s, eventi, { tipo: 'buff', id: att.id, testo: `${att.nome} prende ${q} di Vita temporanea da ciò che cade.` });
+      }
+    }
+    if (!di(att, 'ancora').length || s.ordine[s.idx] !== att.id || s.turno.ancora) return;
+    if (!Object.values(s.creature).some((c) => c.lato !== 'pg' && c.stato === 'attivo') || !una(att, 'u', 'ancora')) return;
+    s.turno.ancora = true; // l'azione torna quando quella in corso è spesa (combat5e.js, azione)
+    H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'ancora', testo: `Il ceppo è spezzato, e ${att.nome} può agire ancora.` });
+  }
+  function inizioTurno(s, c, eventi, H) {
+    if (!c.speciali) return;
+    usi(c).t = {};
+    const r = di(c, 'ricresce');
+    if (r.length && c.stato === 'attivo' && c.hp <= c.hpMax / 2) cura(s, c, r.reduce((t, e) => t + cresce(c, e), 0), eventi, H, `${def(r[0].id).n} ricresce su ${c.nome}`);
+  }
+
+  /* ---- Magia ---- */
+  const cd = (c) => somma(c, 'magia_cd');
+  const colpireMagia = (c) => somma(c, 'magia_colpire');
+  const curaPiu = (c) => di(c, 'cura_piu').reduce((t, e) => t + cresce(c, e) - 1, 0);
+  // la prima magia con carica di ogni scontro non la consuma
+  const gratis = (c) => Boolean(di(c, 'gratis').length) && una(c, 'u', 'gratis');
+  const iniziativa = (c) => somma(c, 'iniziativa');
+  const sanita = (c, n) => (di(c, 'sanita').length ? Math.ceil(n * 2 / 3) : n);
+
+  const SQ_SPECIALI5E = { SPECIALI, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
+    applica, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
+  if (isNode) module.exports = SQ_SPECIALI5E;
+  else root.SQ_SPECIALI5E = SQ_SPECIALI5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -24,13 +24,19 @@
 
   function calcolaCA(pg) {
     const desMod = mod(pg.stats.DES);
-    const armatura = pg.armatura ? D5.ARMATURE[pg.armatura] : null;
+    // armi-speciali5e.js: un'armatura con un nome copre quella comune
+    const speciale = pg.speciali && D5.armaturaSpeciale ? D5.armaturaSpeciale(pg) : null;
+    const armatura = speciale || (pg.armatura ? D5.ARMATURE[pg.armatura] : null);
+    const scudo = Boolean(pg.scudo || (pg.speciali && pg.speciali.scudo));
     let ca;
 
     if (!armatura) {
       ca = 10 + desMod;
       if (pg.classe === 'barbaro') ca += mod(pg.stats.COS);
-      else if (pg.classe === 'monaco' && !pg.scudo) ca += mod(pg.stats.SAG);
+      else if (pg.classe === 'monaco' && !scudo) ca += mod(pg.stats.SAG);
+    } else if (armatura.tipo === 'veste') {
+      // non è peggio della difesa senza armatura di barbari e monaci
+      ca = Math.max(armatura.caBase + desMod, 10 + desMod + (pg.classe === 'barbaro' ? mod(pg.stats.COS) : pg.classe === 'monaco' && !scudo ? mod(pg.stats.SAG) : 0));
     } else if (armatura.tipo === 'leggera') {
       ca = armatura.caBase + desMod;
     } else if (armatura.tipo === 'media') {
@@ -39,8 +45,9 @@
       ca = armatura.caBase;
     }
 
-    if (armatura && pg.potenz && pg.potenz.armatura) ca += pg.potenz.armatura;
-    if (pg.scudo) ca += 2;
+    if (armatura && pg.potenz) ca += pg.potenz[speciale ? speciale.id : 'armatura'] || 0;
+    if (scudo) ca += 2;
+    if (pg.speciali && D5.caSpeciale) ca += D5.caSpeciale(pg);
     return ca;
   }
 

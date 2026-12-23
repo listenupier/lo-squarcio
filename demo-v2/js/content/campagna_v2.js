@@ -100,7 +100,7 @@ root.SQ_VAULT=root.SQ_VAULT_V2; /* il Master IA riceve il canone v2 */
 const L=root.SQ_LUOGHI;if(L&&L.citta)L.citta=L.citta.filter(t=>!/Taglio|condannat|boia|Orlo|Consiglio/i.test(t));
 if(L)L.taglio=[];
 /* Eventi casuali v2 canonici (12, uno per strato 0-11); scene personali vecchie spente. */
-root.SQ_EVENTI2=root.SQ_EVENTI_V2||[];root.SQ_PERSONALI=root.SQ_PERSONALI_V2||[];root.SQ_DONI=root.SQ_DONI_V2||[];
+root.SQ_EVENTI2=root.SQ_EVENTI_V2||[];root.SQ_PERSONALI=root.SQ_PERSONALI_V2||[];root.SQ_DONI=root.SQ_DONI_V2||[];root.SQ_ARMI=root.SQ_ARMI_V2||[];
 /* PNG, stanze e varianti: stessi testi, nomi v2. */
 if(root.SQ_PNG)root.SQ_PNG=rinomina(root.SQ_PNG);
 if(root.SQ_STANZE)root.SQ_STANZE=rinomina(root.SQ_STANZE);
