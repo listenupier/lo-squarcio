@@ -53,6 +53,7 @@
 
   function azioni(v, div, pan, ctx) {
     const r = v.risorse || {};
+    if (ctx.ultimo) return '<div class="sv4-lista"><p class="sv4-nota">Il dado sta ancora rotolando.</p></div>';
     if (v.esito) {
       return `<div class="sv4-lista"><p class="sv4-nota">${v.esito === 'vittoria' ? 'Scontro vinto.' : 'Scontro perso.'}</p></div>${ctx.fine || ''}`;
     }
@@ -92,7 +93,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
 <div class="sv4-cronaca-b">${(v.log || []).slice(-14).reverse().map((t) => `<p>${e(t)}</p>`).join('')}</div></div>`;
   }
 
-  /* ctx: { titolo, div, pan, sc, messaggio (html), consiglio (html), fine (html), scossa, suono, esci } */
+  /* ctx: { titolo, ultimo (l'ultimo dado rotola: niente esito), div, pan, sc, messaggio (html), consiglio (html), fine (html), scossa, suono, esci } */
   function vista(v, ctx) {
     const r = v.risorse || {};
     const nem = nemicoInVista(v, ctx.sc);
@@ -100,7 +101,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     const pan = ctx.pan;
     const tiro = ultimoTiro(v);
     const nemTxt = nem ? `<b>${e(nem.nome)}</b> · ${nem.hp}/${nem.hpMax}${nem.ca != null ? ` · Armatura ${nem.ca}` : ''}${nem.cond.length ? `<i>${e(nem.cond.join(', '))}</i>` : ''}` : '';
-    return `<div class="arena5e sv4${pan ? ' sv4-con-' + pan : ''}">
+    return `<div class="arena5e sv4${ctx.piana ? ' sv4-piana' : ''}${pan ? ' sv4-con-' + pan : ''}">
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}</span>
  <div class="sv4-tit"><h2>${ctx.titolo}</h2>${ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}</div>

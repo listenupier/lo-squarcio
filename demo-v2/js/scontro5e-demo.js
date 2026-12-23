@@ -121,8 +121,20 @@
       }
     };
     (preferite || []).forEach(prova);
-    for (let y = 0; y < mappa.rows && out.length < n; y++) {
-      for (let x = 0; x < mappa.cols && out.length < n; x++) prova({ x, y });
+    // finiti i posti segnati si resta dalla stessa parte: la casella più vicina a quelli, meglio se non attaccata a chi c'è già
+    const base = (preferite || []).length ? preferite : [{ x: 0, y: 0 }];
+    const cx = base.reduce((t, c) => t + c.x, 0) / base.length, cy = base.reduce((t, c) => t + c.y, 0) / base.length;
+    const attaccata = (c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => occupate.has(G.chiave(c.x + dx, c.y + dy)));
+    const costo = (c) => Math.abs(c.x - cx) + Math.abs(c.y - cy) / 2 + (attaccata(c) ? 1.5 : 0);
+    while (out.length < n) {
+      let meglio = null;
+      for (let y = 0; y < mappa.rows; y++) for (let x = 0; x < mappa.cols; x++) {
+        if (!G.libera(mappa, x, y) || occupate.has(G.chiave(x, y))) continue;
+        const v = costo({ x, y });
+        if (!meglio || v < meglio.v - 1e-9) meglio = { x, y, v };
+      }
+      if (!meglio) break;
+      prova(meglio);
     }
     return out;
   }

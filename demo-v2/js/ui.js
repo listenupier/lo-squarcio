@@ -208,7 +208,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
   <h1 class="hv-logo"><img src="${LOGO.lungo}" alt="Il Baratro"></h1>
   <p class="hv-tag">${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati alla discesa. Dal fondo qualcuno chiama i vostri nomi.'}</p>
   ${riprendi}
-  ${volti?`<div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
+  ${volti?`<p class="hv-cue">Tocca un volto e scendi subito, da solo</p><div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
   <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
    <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">${haSalv?'Inizia da capo':'Apri la lobby'}</button></div>
    ${haSalv?'<p class="hv-avviso">Inizia da capo sovrascrive la partita salvata.</p>':''}
@@ -288,7 +288,7 @@ function vScontro5e(){
  /* v4: «Vittoria» solo quando l'ultimo dado si è fermato */
  const dadiInVolo=document.documentElement.dataset.ui==='aaa'&&v.esito&&!live5()&&window.SQ_DADO3D?.inCoda?.()>0;
  if(dadiInVolo){clearTimeout(vScontro5e.t);vScontro5e.t=setTimeout(render,400)}
- if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,div,pan,sc:scontro5eAttivo(),
+ if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,ultimo:dadiInVolo||statoTit==='Ultimo colpo',div,pan,piana:!window.SQ_SCENA4?.STRATI?.includes(scontro5eAttivo()?.mappa?.strato??0),sc:scontro5eAttivo(),
   messaggio:v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio?`<div class="arena-msg">${esc(v.messaggio)}</div>`:'',
   consiglio:lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:'',
   fine:v.esito&&!dadiInVolo&&!live5()?(lez?`<button type="button" class="sv4-fine" data-u="${v.esito==='vittoria'?'s5e_esci':'tutorial'}">${v.esito==='vittoria'?'Scegli il tuo eroe':'Riprova'}</button>`:`<button type="button" class="sv4-fine" data-u="s5e_nuovo">Nuovo scontro</button>`):'',
@@ -818,6 +818,7 @@ function vTavolo(){
  let bottone=null,nota='';
  if(s&&c.fase==='citta'&&p){const pr=!!c.pronti?.[p.id];bottone={attr:`data-a='${esc(JSON.stringify({type:'pronto',pid:p.id}))}'`,testo:pr?'Riprendi il gettone':c.cap?'Riprendi la discesa':'Comincia la discesa',scelto:pr};nota=`${m.filter(x=>c.pronti?.[x.id]).length} di ${m.length} pronti: si scende quando tutti hanno posato il gettone`}
  else if(s&&!p)bottone={attr:'data-u="tab:gioco"',testo:'Siediti al tavolo'};
+ if(bottone&&s&&!p&&!Object.keys(APP.miei).length)bottone={attr:'data-u="tab:scheda"',testo:'Crea il personaggio'};
  else if(!s)nota='Aspetto il telefono che ha aperto la partita.';
  return SQ_LOBBY_V4.vista({codice:APP.code,righe,bottone,nota,sotto:`<details class="lv4-altro" data-k="lv4altro" ${APP.aperti.has('lv4altro')?'open':''}><summary>Invito, salvataggio e Master</summary>${vTavoloClassico()}</details>`});
 }
@@ -905,7 +906,8 @@ function conCaduti5e(pedine,tiri){
  const vivi=new Set(pedine.map(p=>p.id)),tiene=Boolean(tiri||attesa()),restano=tiene?pedine5ePrima.filter(p=>p.tipo==='mostro'&&!vivi.has(p.id)).map(p=>({...p,turno:false})):[];
  const hpPrima=tiene?new Map(pedine5ePrima.map(p=>[p.id,p.hp])):null;
  pedine5ePrima=(tiene?pedine.map(p=>hpPrima.has(p.id)?{...p,hp:hpPrima.get(p.id)}:p):pedine).concat(restano);
- const log=document.querySelector('.arena-log-mini');if(log){if(tiene&&log5ePrima!=null)log.innerHTML=log5ePrima;else log5ePrima=log.innerHTML}
+ log5ePrima=log5ePrima||{};
+ for(const k of ['.arena-log-mini','.sv4-log','.sv4-tiro','.sv4-nem-riga','.sv4-nemico']){const e=document.querySelector(k);if(!e)continue;if(tiene&&log5ePrima[k]!=null)e.innerHTML=log5ePrima[k];else log5ePrima[k]=e.innerHTML}
  if(tiene){clearTimeout(cadutiT);const libera=()=>{if(attesa()){cadutiT=setTimeout(libera,150);return}pedine5ePrima=[];log5ePrima=null;if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,400)}
  return pedine5ePrima}
 function montaBoard3D(){
@@ -991,8 +993,12 @@ function aspettaUltimoColpo(){
  if(Date.now()-ultimoColpo>30000){ultimoColpo=0;return false}
  clearTimeout(aspettaUltimoColpo.t);aspettaUltimoColpo.t=setTimeout(render,200);return true;
 }
+/* v4: si comincia dalla lobby; quando tutti hanno posato il gettone la storia si apre da sola, su ogni telefono */
+let fasePrima=null;
+function seguiPartenza(){const f=S()?.c?.fase||null;if(fasePrima==='citta'&&f&&f!=='citta'&&APP.tab==='tavolo'&&document.documentElement.dataset.ui==='aaa'){APP.tab='gioco';scrollTo(0,0)}fasePrima=f}
 function render(){
  if(aspettaUltimoColpo())return;
+ seguiPartenza();
  const keep={};['pn','jc','tn','imp','gemini-key','ai-ask'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
@@ -1215,7 +1221,7 @@ document.addEventListener('click',e=>{
    toast('Proposta inviata all’host');
    return;
   }
-  case 'crea':{APP.creaNuovo=false;const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else{const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);const arr=[15,14,13,12,10,8];const stats={};ord.forEach((k,i)=>{stats[k]=arr[i]});const competenze=(c.abilitaScelta||[]).slice(0,c.numAbilita||2);const armi=c.armi?.includes('da_guerra')?[c.statPri==='DES'?'stocco':'spada_lunga']:c.armi?.includes('spada_corta')?['spada_corta']:c.armi?.includes('bastone')?['bastone']:c.armi?.includes('semplici')?['mazza']:['pugnale'];const armMap={pesante:'cotta_maglia',media:'corazza_scaglie',leggera:'armatura_cuoio'};const armatura=armMap[c.armaturaMax]||null;const incantesimi=window.SQ_MAGIA5E?SQ_MAGIA5E.iniziali(c.id):[];p=R5.creaPg({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura,stats,competenze,armi,armatura,scudo:!!c.scudo,incantesimi})}rifinisci5e(p,N)}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(`${nome} è pronto per ${V2?'la discesa':'il Taglio'}`);if(S()){APP.tab='gioco';if(!mio())manda({type:'unisci',pg:p}) /* appena creato si siede da solo: non si sceglie due volte */}return render()}
+  case 'crea':{APP.creaNuovo=false;const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else{const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);const arr=[15,14,13,12,10,8];const stats={};ord.forEach((k,i)=>{stats[k]=arr[i]});const competenze=(c.abilitaScelta||[]).slice(0,c.numAbilita||2);const armi=c.armi?.includes('da_guerra')?[c.statPri==='DES'?'stocco':'spada_lunga']:c.armi?.includes('spada_corta')?['spada_corta']:c.armi?.includes('bastone')?['bastone']:c.armi?.includes('semplici')?['mazza']:['pugnale'];const armMap={pesante:'cotta_maglia',media:'corazza_scaglie',leggera:'armatura_cuoio'};const armatura=armMap[c.armaturaMax]||null;const incantesimi=window.SQ_MAGIA5E?SQ_MAGIA5E.iniziali(c.id):[];p=R5.creaPg({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura,stats,competenze,armi,armatura,scudo:!!c.scudo,incantesimi})}rifinisci5e(p,N)}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(S()?`${nome} si siede al tavolo`:`${nome} ti aspetta nella scheda`);if(S()){const c=S().c;APP.tab=document.documentElement.dataset.ui==='aaa'&&c?.fase==='citta'&&!c.cap?'tavolo':'gioco';if(!mio())manda({type:'unisci',pg:p}) /* appena creato si siede da solo: non si sceglie due volte */}return render()}
   case 'copialink':case 'copiasave':{const txt=k==='copialink'?linkTavolo():JSON.stringify(S());navigator.clipboard?.writeText(txt).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto per selezionare'));return}
  }
 });

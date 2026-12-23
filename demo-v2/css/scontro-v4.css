@@ -42,6 +42,9 @@
 :root[data-ui=aaa] .sv4 .sv4-mappa .board3d-wrap{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
 .sv4-mappa .arena-msg,.sv4-mappa .arena-ai{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;max-width:min(92%,560px);display:flex;align-items:center;gap:12px;padding:8px 14px;background:rgba(11,10,9,.86)!important;border:1px solid var(--sv-linea)!important;border-radius:0!important;font:400 14px/1.3 var(--sv-f);color:var(--sv-osso)}
 .sv4-mappa .arena-ai{top:8px;bottom:auto;font-size:13px}
+/* vince sulla regola della vecchia mappa che lo metteva in fila (finiva dietro il gruppo, pulsanti irraggiungibili) */
+:root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{position:absolute!important;margin:0!important}
+.sv4-mappa .arena-ai .bt-mini{flex:none}
 :root[data-ui=aaa] .sv4 .arena-msg .bt{min-height:40px;padding:0 18px!important;background:url(../art/home/scelto.svg) center/100% 100% no-repeat!important;border:0!important;font:italic 400 15px var(--sv-t)!important;letter-spacing:0!important;text-transform:none!important;color:var(--sv-osso)!important;clip-path:none!important}
 /* nemico a destra della mappa (PC) */
 .sv4-nemico{grid-area:nemico;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;text-align:center;font-size:clamp(14px,1.3vw,21px)}
@@ -110,6 +113,8 @@
  :root[data-ui=aaa] .sv4 #fascia5e .fg-riga{font-size:11.5px!important;gap:.9em}
  .sv4-mappa{--mappa-sopra:58px}
  :root[data-ui=aaa] .sv4 .sv4-mappa .board3d-wrap{inset:0!important}
+ /* mappa vista dall'alto (strati ancora senza scena dipinta): parte sotto il titolo, altrimenti i nemici in alto a destra restano sotto le scritte */
+ :root[data-ui=aaa] .sv4.sv4-piana .sv4-mappa .board3d-wrap{inset:46px 0 0!important}
  .sv4-azioni{flex-direction:column;align-items:stretch;border-top:0;border-left:1px solid rgba(228,218,194,.12);padding:4px 0 max(6px,env(safe-area-inset-bottom)) 10px;background:linear-gradient(90deg,rgba(11,10,9,.6),#0b0a09 30%)}
  .sv4-azioni .sv4-pan-h{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
  .sv4-azioni .sv4-pan-h b{font:400 20px var(--sv-t)}
@@ -123,7 +128,12 @@
  .sv4-tiro{font-size:14px;gap:7px}
  .sv4-nem-riga{font-size:13px}
  .sv4-mappa .arena-msg{bottom:6px;font-size:12px;padding:5px 10px}
- .sv4-mappa .arena-ai{display:none}
+ /* consigli e lezione anche sul telefono: una striscia sotto il titolo, sopra il muro di fondo */
+ :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:46px!important;left:6px;right:6px;bottom:auto!important;transform:none!important;width:auto;max-width:none!important;padding:3px 6px 3px 10px!important;gap:6px;font-size:12px;line-height:1.25}
+ :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{display:block!important}
+ :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai b{display:inline;margin:0 4px 0 0}
+ .sv4-mappa .arena-ai .bt-mini{float:right;margin:0 0 0 6px}
+ .sv4-mappa .arena-ai .bt-mini{min-height:36px;padding:2px 9px!important;font-size:11px!important}
 }
 /* il menu e la cronaca: pannello sopra tutto, a destra */
 .sv4-menu-pan{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(360px,46vw);display:flex;flex-direction:column;padding:8px 18px max(12px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(11,10,9,.9),#0b0a09 18%);border-left:1px solid var(--sv-linea);overflow:auto}
@@ -172,3 +182,51 @@
 :root[data-ui=aaa] .sv4 #fascia5e .fg-dati{min-width:0;max-width:none!important}
 :root[data-ui=aaa] .sv4 #fascia5e .fg-rt{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent)!important;mask-image:radial-gradient(closest-side,#000 72%,transparent)!important}
 :root[data-ui=aaa] .sv4 #fascia5e .fg-rt img{object-position:50% 14%!important}
+
+/* comandi su PC: ogni voce tiene la sua larghezza, se non ci stanno la fila scorre (mai nomi accavallati) */
+:root[data-ui=aaa] .sv4 .sv4-voce{flex:none!important}
+:root[data-ui=aaa] .sv4 .sv4-voce small{display:block;font-size:.55em;font-style:normal;color:var(--sv-osso-3)}
+
+/* carta del tiro = fascia bassa: mai sopra la mappa, si vede chi viene colpito.
+   Durante il lancio solo «chi tira»; a dado fermo numero, esito, danno e Avanti in riga. */
+:root[data-ui=aaa] body:has(.sv4) #tiro5e{left:clamp(210px,19vw,320px)!important;right:clamp(160px,14vw,240px)!important;width:auto!important;transform:none!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;top:auto!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta{display:flex!important;flex-wrap:nowrap;align-items:center;gap:14px;min-height:56px;padding:6px 14px!important;text-align:left!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta>*{margin:0!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi{flex:0 1 auto;min-width:0;font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-dadi{flex:none;margin:0!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-d{min-width:44px!important;min-height:44px!important;padding:0!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-d-lbl{display:none!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-n{font-size:26px!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es{flex:none;font-size:20px!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-danno{flex:none;font-size:15px!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-avanti{flex:none;width:auto!important;min-width:120px;margin-left:auto!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-scossa-msg{flex:1;font-size:14px!important}
+/* durante il lancio la fascia non mostra caselle vuote */
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d:not(.fermo) .tiro-dadi{display:none!important}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] body:has(.sv4) #tiro5e{left:max(0px,env(safe-area-inset-left))!important;right:clamp(138px,19vw,170px)!important;bottom:0!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta{min-height:46px;height:46px;gap:10px;padding:2px 10px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{font-size:11.5px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-d{min-width:36px!important;min-height:36px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-n{font-size:21px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es{font-size:16px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-avanti{min-height:38px!important;height:38px;min-width:96px}
+}
+@media (min-width:1000px) and (min-height:560px){
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista{flex:none!important;overflow:visible}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-pc-pot{flex:1 1 0!important;min-width:0;margin-left:clamp(12px,2vw,36px)!important;justify-content:flex-start;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);padding-right:40px}
+ :root[data-ui=aaa] .sv4 .sv4-pc-pot>b{flex:none;position:sticky;left:0;z-index:1;background:#0d0c0b;padding-right:10px}
+}
+:root[data-ui=aaa] body:has(.sv4) #tiro5e>.tiro-carta{width:100%!important;max-width:none!important;box-sizing:border-box}
+:root[data-ui=aaa] body:has(.sv4) #tiro5e>.tiro-carta{background:#0b0a09!important}
+@media (orientation:landscape) and (max-height:560px){ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{display:none!important} :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi{flex:1 1 auto} }
+
+/* telefoni stretti in orizzontale (740 e meno): vita e armatura del gruppo stanno sempre dentro la colonna */
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg{min-width:0!important;box-sizing:border-box}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 #fascia5e.in-flusso{width:100%!important;min-width:0!important;margin:0!important;transform:none!important}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg{grid-template-columns:40px minmax(0,1fr)}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-riga{justify-content:space-between;gap:4px!important}
+}

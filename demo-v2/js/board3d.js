@@ -1110,12 +1110,14 @@
       const a = S4().assi(state.giro);
       const L = S4().LUCE;
       dirLight.position.set(a.dx * L.destra - a.vx * L.fondo, L.alto, a.dz * L.destra - a.vz * L.fondo);
-      if (!state.pietra) {
+      const scena = S4().SCENE[stratoIdx | 0];
+      html.style.setProperty('--fondale', `url("${S4().fondale(stratoIdx)}")`);
+      if (!state.pietra || state.pietra.strato !== stratoIdx) {
         const grigia = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); // grigio finché arriva la pietra dipinta
         grigia.needsUpdate = true;
-        state.pietra = { dipinta: grigia, intero: grigia, rotto: grigia };
-        Promise.all(['pietra', 'pavimento', 'pavimento-rotto'].map(S4().immagine)).then((img) => {
-          if (state.disposed) return;
+        state.pietra = { strato: stratoIdx, lastre: scena.lastre, dipinta: grigia, intero: grigia, rotto: grigia };
+        Promise.all(S4().pietre(stratoIdx).map(S4().immagine)).then((img) => {
+          if (state.disposed || state.pietra.strato !== stratoIdx) return; // nel frattempo si è scesi in un altro strato
           const [dipinta, intero, rotto] = img.map((i) => {
             const t = new THREE.Texture(i);
             t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -1123,7 +1125,7 @@
             t.needsUpdate = true;
             return t;
           });
-          state.pietra = { dipinta, intero, rotto };
+          state.pietra = { strato: stratoIdx, lastre: scena.lastre, dipinta, intero, rotto };
           if (state.v4 && state.mappa) costruisciMappa(state.mappa, state.strato, arredi().pronto(state.strato, veste()));
         }, () => {});
       }
