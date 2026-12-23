@@ -11,7 +11,7 @@ const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
 const HOME=process.env.SCENA==='home';
-const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?390:1280,H=TEL?844:720;
+const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?844:1280,H=TEL?390:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
 const server=http.createServer((q,a)=>{
@@ -49,7 +49,7 @@ function mossa(){
   const carta=q('#ov.on');if(carta){(carta.querySelector('.ov-avanti')||carta).click();return 'carta'}
   const io=R.pedine.find(t=>t.turno),fine=q('[data-u="s5e:fine"]');if(!io||!vis(fine))return '';
   const nem=R.pedine.filter(t=>t.tipo==='mostro'&&t.hp>0),d=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));if(!nem.length)return 'vinto';
-  const M=window.__mosse=window.__mosse||{},k=io.id+q('.arena-giro').textContent;if(M.k!==k){M.k=k;M.passi=0;M.colpi=0}
+  const M=window.__mosse=window.__mosse||{},k=io.id+(q('.sv4-giro,.arena-giro')||{}).textContent;if(M.k!==k){M.k=k;M.passi=0;M.colpi=0}
   if(R.attacca.length&&M.colpi<2){const vita=c=>(nem.find(n=>n.x===c.x&&n.y===c.y)||{hp:999}).hp;const c=R.attacca.slice().sort((a,b)=>vita(a)-vita(b))[0];M.colpi++;R.o.onCellClick(c);return 'attacca'}
   if(R.scelta&&R.scelta.tipo==='muovi'){R.o.onCellClick({x:R.scelta.x,y:R.scelta.y});M.passi++;return 'muovi'}
   if(!M.passi&&R.muovi.length){const v=c=>Math.min(...nem.map(n=>d(n,c)));const c=R.muovi.slice().sort((a,b)=>v(a)-v(b))[0];if(v(c)<v(io)){R.o.onCellClick(c);return 'sceglie'}}
