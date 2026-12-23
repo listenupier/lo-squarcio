@@ -157,6 +157,8 @@ function turno(st, rng) {
 function partita(gruppo, strato, lista, origine, modo, seed) {
   const gr = gruppo.map((cl, i) => scheda(cl, i, strato, gruppo.length));
   if (modo) arma(gr, strato, modo);
+  // NOTTE=1: uno del gruppo (due da cinque in su) comincia dopo una notte storta, con la Sanità al 29% (js/visioni5e.js)
+  if (process.env.NOTTE && strato >= 2) for (let k = 0; k < (gr.length >= 5 ? 2 : 1); k++) { const p = gr[(seed + k) % gr.length]; p.san = Math.floor(p.sanMax * 0.29); }
   const S = { strato, membri: gr.map((p) => p.id), pgs: Object.fromEntries(gr.map((p) => [p.id, p])), smarriti: [] };
   const st = L5.avvia(S, lista, origine, { seed }), rng = dadi(seed * 31 + strato);
   // DUREZZA=1.5: nemici più forti del vero, per vedere le differenze anche dove si vince quasi sempre
@@ -167,7 +169,7 @@ function partita(gruppo, strato, lista, origine, modo, seed) {
   let caduto = false;
   const eroi = Object.values(st.scontro.creature).filter((c) => c.lato === 'pg');
   for (let i = 0; i < 400 && !st.scontro.finito; i++) { turno(st, rng); caduto = caduto || eroi.some((c) => c.stato !== 'attivo'); }
-  return { vinta: st.scontro.esito === 'vittoria', giri: st.scontro.round, caduto, vita: eroi.reduce((t, c) => t + c.hp / c.hpMax, 0) / eroi.length };
+  return { perduti: eroi.filter((c) => c.stato === 'perduto').length, vinta: st.scontro.esito === 'vittoria', giri: st.scontro.round, caduto, vita: eroi.reduce((t, c) => t + c.hp / c.hpMax, 0) / eroi.length };
 }
 function misura(gruppo, strati, modo, N) {
   let perse = 0, tot = 0, giri = 0, bp = 0, bt = 0, cad = 0, cadCapi = 0;

@@ -13,7 +13,7 @@
     { id: 'incantesimi', quando: (v) => v.tuoTurno && (v.azioni || []).some((a) => a.incantesimo),
       titolo: 'Incantesimi', testo: 'Quelli con un numero nel cerchio si consumano e tornano col riposo. Quelli senza numero sono gratis, sempre.' },
     { id: 'eco', quando: (v) => (v.pg || []).some((p) => Number.isFinite(p.san) && Number.isFinite(p.sanMax) && p.san < p.sanMax),
-      titolo: 'Sanità', testo: 'Vedere certi mostri ti toglie Sanità (la tua mente). Sotto metà compare uno Stigma, sotto 20 una follia, e a zero la mente si spezza.' },
+      titolo: 'Sanità', testo: 'Vedere certi mostri ti toglie Sanità (la tua mente). Sotto metà compare uno Stigma, sotto 20 una follia, e a zero la mente si spezza. Sotto il 30% vedi cose che gli altri non vedono, col segno di un occhio crepato: a volte mentono.' },
     { id: 'fine_turno', quando: (v) => v.tuoTurno && v.risorse && !v.risorse.azione && !(v.risorse.attacchiRimasti > 0) && v.risorse.movimento === 0,
       titolo: 'Turno finito', testo: 'Hai usato tutto: premi «Fine turno» per passare al prossimo.' }
   ];
