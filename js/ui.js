@@ -544,7 +544,7 @@ function masterStato(){
 function masterScena(){
  const sc=C.scena(S());
  if(!sc)return null;
- return {id:sc.id,titolo:sc.titolo,testo:sc.testo,scelte:(sc.scelte||[]).map(o=>({t:o.t,prova:o.prova}))};
+ return {id:sc.id,titolo:sc.titolo,testo:sc.testo,scelte:C.scelte(S(),sc).map(o=>({t:o.t,prova:o.prova}))};
 }
 function masterMemo(){return C.aiMemo?C.aiMemo(S()):null}
 /* Il canone della scena: capitolo del vault se attivo, altrimenti la scena classica. */
@@ -623,14 +623,18 @@ function vScena(){
   return st4('scena',h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`);
  }
  h+='</div></div><div class="scena-col-scelte">'+visioneScena(s,sc,p);
- const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
+ /* la scelta aperta da chi sei sta in cima: in fondo finirebbe fuori dallo schermo del telefono */
+ const tutte=C.scelte(s,sc),opts=[...tutte.filter(o=>o.apre),...tutte.filter(o=>!o.apre)],m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
  h+=`<div class="sec" style="margin-top:0!important">Le vostre scelte · ${nv}/${m.length}</div>${C.spunto(s)?'<p class="xs" style="margin:0 0 6px;color:var(--ottone2)">La vostra idea vi aiuta: +2 alla prossima prova.</p>':''}<div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
-  const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${nomeProva(o.prova,o.t,sc,m)} ${o.prova.cd}+${(q=>q==null?'':` · <b class="prob">${q}%</b>`)(C.probabilita(s,o,p?.id))}`:'Nessuna prova'}${o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
+  const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${nomeProva(o.prova,o.t,sc,m)} ${o.prova.cd}+${(q=>q==null?'':` · <b class="prob">${q}%</b>`)(C.probabilita(s,o,p?.id))}`:o.apre?`<b class="prob">Solo con ${esc(o.apre.nome)}</b> · ${esc(nomeIdentita(o.req))}`:'Nessuna prova'}${o.apre?'':o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
   const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
   return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
  return st4('scena',h+aigmBox()+(p?'':entraBox())+`</div></div>`);
 }
+
+/* l'origine, la classe o la razza che ha aperto una scelta */
+function nomeIdentita(r){const b=r.bg&&(D5?.BACKGROUND||[]).find(x=>x.id===r.bg);return b?b.nome:(r.classe&&D5?.CLASSI?.[r.classe]||r.razza&&D5?.RAZZE?.[r.razza]||{}).nome||''}
 
 /* intenzione del mostro (stile Slay the Spire): cosa farà al suo turno, letto dalle sue regole */
 const intento=n=>{if(n.hp<=0)return '';if(n.stordito)return `<div class="intento st0" title="Stordito">Salta il turno</div>`;
