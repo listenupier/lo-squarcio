@@ -174,3 +174,12 @@ test('sconfitta quando nessun PG resta attivo; chiudi riscrive i PF nel PG origi
   assert.equal(ref.hp, 0);
   assert.equal(ref.stato, 'privo_di_sensi');
 });
+
+test('colpo a vuoto: la grafica sa se è stato parato, schivato o solo sbagliato', () => {
+  const sorgente = require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/dnd5e/combat5e.js'), 'utf8');
+  const difesaDi = new Function('return ' + sorgente.match(/const difesaDi = (.*);/)[1])();
+  assert.equal(difesaDi({ modDes: 1 }, { tot: 15 }), 'parata');
+  assert.equal(difesaDi({ modDes: 1 }, { tot: 10 }), 'vuoto');
+  assert.equal(difesaDi({ modDes: 1 }, { tot: 15, fumble: true }), 'vuoto');
+  assert.equal(difesaDi({ modDes: 1, schivata: true }, { tot: 15 }), 'schivata');
+});
