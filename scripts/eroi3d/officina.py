@@ -134,6 +134,7 @@ class Personaggio:
         P, T, K = np.array(V), np.array(F), np.array(K); base = np.cumsum([0] + [len(p['P']) for p in s.pezzi])
         N = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); ar = np.linalg.norm(N, axis=1); buoni = ar > 1e-10; T, K, N = T[buoni], K[buoni], N[buoni] / ar[buoni][:, None]
         # chi sta davanti in ogni disegno, tra i pezzi che prendono la pelle per proiezione
+        dentro = {v: np.asarray(s.dis[v].getchannel('A').filter(ImageFilter.MaxFilter(9))) > 110 for v in VISTE}
         proi = np.array([p['uv'] is None for p in s.pezzi]); ZB = {}
         for v in VISTE:
             w = s.dis[v].width + 2; Z = np.full((H + 2, w), -9., 'f4'); X, Y, D = s.pixel(P, v)
@@ -163,7 +164,7 @@ class Personaggio:
         def spiana(im, v):
             """la luce la fa il gioco: qui si schiariscono i bui dipinti e si spengono i riflessi del bordo"""
             a = im.astype('f4') / 255; l = a @ np.array([.3, .59, .11], 'f4'); m = (np.asarray(s.dis[v])[:, :, 3] > 200).astype('f4'); sf = lambda q: np.asarray(Image.fromarray((np.clip(q, 0, 1) * 255).astype('u1')).filter(ImageFilter.GaussianBlur(s.luce[0])), 'f4') / 255
-            basso = sf(l * m) / np.maximum(sf(m), .02); k = np.clip((s.luce[1] / np.maximum(basso, .02)) ** s.luce[2], .55, 2.1); a = a * k[..., None]; l = a @ np.array([.3, .59, .11], 'f4'); a *= np.where(l > .42, (.42 + (l - .42) * .3) / np.maximum(l, .01), 1)[..., None]
+            basso = sf(l * m) / np.maximum(sf(m), .02); k = np.clip((s.luce[1] / np.maximum(basso, .02)) ** s.luce[2], .55, 2.1); a = a * k[..., None]; l = a @ np.array([.3, .59, .11], 'f4'); a *= np.where(l > .42, (.42 + (l - .42) * .14) / np.maximum(l, .01), 1)[..., None]
             return (np.clip(a, 0, 1) * 255).astype('u1')
         pieno = {v: spiana(piena(s.dis[v]), v) for v in VISTE}; pul = {v: spiana(piena(s.pulito[v]), v) for v in VISTE}; X0 = LF + LR + 16
         for p in s.pezzi:
@@ -202,7 +203,7 @@ class Personaggio:
                     if c < best[0]: continue
                     x, y, d = s.pixel(np.vstack([q, q.mean(0)]), v); vis = 0
                     for a, b, e in zip(x, y, d):
-                        if 0 <= a < s.dis[v].width and 0 <= b < H and ZB[v][int(b), int(a)] - e < .035: vis += 1
+                        if 0 <= a < s.dis[v].width and 0 <= b < H and ZB[v][int(b), int(a)] - e < .035 and dentro[v][int(b), int(a)]: vis += 1
                     c *= (vis / 4) ** 2
                     if c > best[0]: best = (c, (v, sp, x[:3], y[:3]))
             conto[best[1][:2] if best[1] else 'toppa'] = conto.get(best[1][:2] if best[1] else 'toppa', 0) + 1

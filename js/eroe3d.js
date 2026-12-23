@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const VERSIONE = '20261225a';
-  const CHI = Object.fromEntries(['borin', 'maren', 'pip', 'lyra', 'vesper'].map((c) => [c, `art/scontro/${c}3d.js`]));
+  const CHI = Object.fromEntries(['borin', 'maren', 'pip', 'lyra', 'vesper', 'harkul', 'sodd', 'veyrn'].map((c) => [c, `art/scontro/${c}3d.js`]));
   const pronti = {}, attese = {};
 
   function sciogli(d) {
