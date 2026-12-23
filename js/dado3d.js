@@ -79,6 +79,14 @@ const inizializzaFisico=()=>{
  })();
  return prova;
 };
+/* nello scontro v4 il dado rotola sopra la mappa, non sopra i comandi: il riquadro del dado segue la mappa */
+const zonaDadi=h=>{
+ const m=document.querySelector&&document.querySelector('.sv4 .sv4-mappa');
+ const r=m&&m.getBoundingClientRect?m.getBoundingClientRect():null;
+ const z=r&&r.width>120&&r.height>120?{l:r.left,t:r.top,w:Math.round(r.width),h:Math.round(r.height)}:{l:0,t:0,w:root.innerWidth,h:root.innerHeight};
+ Object.assign(h.style,{position:'fixed',left:z.l+'px',top:z.t+'px',width:z.w+'px',height:z.h+'px'});
+ if(box&&box.setDimensions&&(h.dataset.w!=String(z.w)||h.dataset.h!=String(z.h))){try{box.setDimensions({x:z.w,y:z.h});h.dataset.w=z.w;h.dataset.h=z.h}catch(x){}}
+};
 D3.fisico=n=>{
  if(ridotto()||!root.WebGLRenderingContext)return Promise.resolve(false);
  const val=Math.max(1,Math.min(20,n|0));
@@ -88,7 +96,7 @@ D3.fisico=n=>{
   let timerId=null;
   try{
    const h=document.getElementById('dadi3d');
-   if(h)h.classList.add('on');
+   if(h){h.classList.add('on');zonaDadi(h)}
    try{box.clearDice&&box.clearDice()}catch(x){}
    const timeout=new Promise((_,r)=>{timerId=setTimeout(()=>r('timeout'),4500)});
    await Promise.race([box.roll('1d20@'+val),timeout]);

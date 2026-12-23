@@ -126,7 +126,9 @@
     b.classList.toggle('terra', m.stato === 'terra');
     const [vita, difesa] = etichette(m);
     n.textContent = vita;
+    if (n.dataset) n.dataset.v = m.pf;
     b.querySelector('.fg-ca').textContent = difesa;
+    const caEl = b.querySelector('.fg-ca'); if (caEl.dataset) caEl.dataset.v = m.ca != null ? m.ca : '';
     b.querySelector('.fg-pf').style.transform = `scaleX(${m.quota})`;
     if (h0 != null && m.hp < h0) {
       b.classList.remove('colpito'); void b.offsetWidth; b.classList.add('colpito');
