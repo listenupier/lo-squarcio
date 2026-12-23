@@ -1,10 +1,10 @@
-/* Il Baratro — eroe in 3D per lo scontro v4 (prova: solo Borin, con ?eroe=3d). Il modello, lo scheletro e i movimenti
-   escono da Blender con scripts/borin3d/fai_borin.py; qui si leggono, si mescolano e si piegano i vertici.
+/* Il Baratro — personaggi in 3D per lo scontro v4 (?eroe=2d per le figure dipinte). I modelli, gli scheletri e i movimenti
+   escono da Blender con scripts/eroi3d e scripts/borin3d/fai_borin.py; qui si leggono, si mescolano e si piegano i vertici.
    Le ossa si calcolano sul processore: sono duemila punti, e così sagoma, ombra e trasparenza usano la stessa forma. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20261224a';
-  const CHI = { borin: 'art/scontro/borin3d.js' };
+  const VERSIONE = '20261225c';
+  const CHI = Object.fromEntries(['borin', 'maren', 'pip', 'lyra', 'vesper', 'harkul', 'sodd', 'veyrn'].map((c) => [c, `art/scontro/${c}3d.js`]));
   const pronti = {}, attese = {};
 
   function sciogli(d) {
@@ -20,8 +20,8 @@
       s.onload = ok; s.onerror = () => no(new Error('eroe 3D non trovato'));
       document.head.appendChild(s);
     }).then(() => new Promise((ok, no) => {
-      const d = root.SQ_BORIN3D_DATI, i = new Image();
-      i.onload = () => { pronti[chi] = { ...sciogli(d), immagine: i }; delete root.SQ_BORIN3D_DATI; ok(pronti[chi]); };
+      const d = root.SQ_EROI3D_DATI[chi], i = new Image();
+      i.onload = () => { pronti[chi] = { ...sciogli(d), immagine: i }; delete root.SQ_EROI3D_DATI[chi]; ok(pronti[chi]); };
       i.onerror = no;
       i.src = d.pelle;
     }));

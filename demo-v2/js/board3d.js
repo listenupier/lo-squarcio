@@ -859,15 +859,16 @@
     /* monta la figura 3D appena i modelli del suo gruppo sono pronti; finché mancano resta il ritratto */
     const geometrie = new Map();
     const materiali = new Map();
+    const senza3d = new Set(); // personaggi il cui modello non si è caricato
     function vestiPedina(entry, aspetto) {
-      if (state.v4 && state.v4.eroe3d && vestiEroe(entry, aspetto)) return;
+      if (state.v4 && state.v4.eroe3d && state.v4.dipinte && vestiEroe(entry, aspetto)) return;
       if (state.v4 && state.v4.dipinte && vestiDipinta(entry, aspetto)) return;
       vestiModello(entry, aspetto);
     }
-    /* eroe in 3D animato (?eroe=3d): torna false se per questo personaggio non esiste */
+    /* personaggio in 3D animato: torna false se non esiste ancora o non si è caricato (resta la figura dipinta) */
     function vestiEroe(entry, aspetto) {
       const E = root.SQ_EROE3D, d = S4().dipinta(aspetto, false), chi = d && d.file;
-      if (!E || !chi || !E.CHI[chi]) return false;
+      if (!E || !chi || !E.CHI[chi] || senza3d.has(chi)) return false;
       const chiave = 'eroe3d/' + chi;
       if (entry.chiaveFigura === chiave) return true;
       entry.chiaveFigura = chiave;
@@ -903,7 +904,7 @@
         entry.standee.material.visible = false;
         entry.standee.children[0].visible = false;
         requestRender();
-      }, () => { if (entry.chiaveFigura === chiave) { state.v4.eroe3d = false; entry.chiaveFigura = ''; vestiPedina(entry, aspetto); } });
+      }, () => { if (entry.chiaveFigura === chiave) { senza3d.add(chi); entry.chiaveFigura = ''; vestiPedina(entry, aspetto); } });
       return true;
     }
     function vestiModello(entry, aspetto) {
