@@ -86,6 +86,8 @@
     return s.finito;
   }
 
+  // perché il colpo è andato a vuoto, per la grafica: Schivata scelta, tiro fermato da armatura o scudo, o mancato e basta
+  const difesaDi = (bers, r) => bers.schivata ? 'schivata' : !r.fumble && r.tot >= 10 + (bers.modDes || 0) ? 'parata' : 'vuoto';
   function colpisci(s, att, bers, attacco, eventi, rng, tipoEv) {
     let r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
     if (r.errore) return r;
@@ -118,7 +120,7 @@
     };
     const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : tipoEv === 'preparato' ? 'Azione preparata: ' : '';
     if (!r.colpito) {
-      emetti(s, eventi, { ...base, testo: `${pre}${att.nome} manca ${bers.nome}: fa ${r.tot}, serviva almeno ${bers.ca} (la sua Classe Armatura).` });
+      emetti(s, eventi, { ...base, difesa: difesaDi(bers, r), testo: `${pre}${att.nome} manca ${bers.nome}: fa ${r.tot}, serviva almeno ${bers.ca} (la sua Classe Armatura).` });
       return r;
     }
     const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });

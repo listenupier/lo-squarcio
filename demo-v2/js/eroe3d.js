@@ -69,7 +69,9 @@
     }
   }
   /* quale movimento del modello corrisponde a ogni gesto di js/gesti4.js */
-  const MOSSA = { affondo: 'attacca', tiro: 'attacca', magia: 'potere', contraccolpo: 'colpito', scarto: 'colpito', disimpegno: 'colpito', potere: 'potere', furia: 'potere' };
+  const MOSSA = { affondo: 'attacca', tiro: 'attacca', magia: 'potere', contraccolpo: 'colpito', scarto: 'colpito', parata: 'attacca', colpaccio: 'attacca', disimpegno: 'colpito', potere: 'potere', furia: 'potere' };
+  /* la parata tiene l'ascia alzata davanti a sé: è la carica dell'attacco, senza il colpo */
+  const TEMPO = { parata: (t) => 0.26 * Math.sin(Math.PI * Math.min(1, t * 1.1)) };
   /* riposo o cammino di fondo, e sopra il gesto in corso che entra ed esce sfumando */
   function mosse(ms, passi, gesto) {
     const fondo = passi === null ? ['riposo', ms / 3200, 1] : ['cammina', passi, 1];
@@ -77,7 +79,7 @@
     if (!nome || gesto.t <= 0 || gesto.t >= 1) return [fondo];
     const w = Math.min(1, gesto.t / 0.1, (1 - gesto.t) / 0.18);
     fondo[2] = 1 - w;
-    return [fondo, [nome, gesto.t, w]];
+    return [fondo, [nome, TEMPO[gesto.nome] ? TEMPO[gesto.nome](gesto.t) : gesto.t, w]];
   }
 
   const API = { CHI, sciogli, carica, pronto: (c) => pronti[c] || null, geometria, campiona, piega, mosse, MOSSA };
