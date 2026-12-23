@@ -3,7 +3,7 @@
    Le ossa si calcolano sul processore: sono duemila punti, e così sagoma, ombra e trasparenza usano la stessa forma. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20261225b';
+  const VERSIONE = '20261225c';
   const CHI = Object.fromEntries(['borin', 'maren', 'pip', 'lyra', 'vesper', 'harkul', 'sodd', 'veyrn'].map((c) => [c, `art/scontro/${c}3d.js`]));
   const pronti = {}, attese = {};
 
