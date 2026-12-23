@@ -35,3 +35,11 @@ test('html: numero, bonus col segno, totale ed esito scappati', () => {
   assert.match(c, /Venti naturale/);
   assert.ok(!/es4-mod/.test(E.html({ nat: 7, mod: 0, tot: 7, contro: null, tipo: 'ok', testo: 'Ok', nota: '' })));
 });
+
+test('sotto il totale resta il conto spiegato: dado + bonus', () => {
+  const h = E.html({ nat: 13, mod: 2, tot: 15, contro: 12, tipo: 'ok', testo: 'Riuscito', nota: '' });
+  assert.match(h, /class="es4-sotto">dado 13 \+ 2 · contro 12</);
+  const m = E.html({ nat: 9, mod: -1, tot: 8, contro: null, tipo: 'ko', testo: 'Fallito', nota: '' });
+  assert.match(m, /class="es4-sotto">dado 9 − 1</);
+  assert.ok(!/es4-sotto/.test(E.html({ nat: 7, mod: 0, tot: 7, contro: null, tipo: 'ok', testo: 'Ok', nota: '' })));
+});

@@ -31,3 +31,9 @@ test('vista: scena con argano in pezzi, «Copia codice» e conto dei posti', () 
   const h = L.vista({ codice: 'AR7K2', righe: [{ nome: 'Borin', stato: 'Pronto' }, { nome: 'Maren', stato: 'In attesa' }] });
   for (const k of ['art/lobby/fondo.webp', 'mz-telaio', 'mz-corde', 'mz-tam', 'mz-giri', 'Copia codice', `2 / ${L.POSTI_MAX} giocatori`]) assert.ok(h.includes(k), k);
 });
+
+test('riga: i nomi lunghi (8+ lettere) sono marcati per stringere il carattere a 8 al tavolo', () => {
+  const h = L.vista({ codice: '', righe: [{ nome: 'Gualtiero', stato: 'In attesa' }, { nome: 'Tamsin', stato: 'In attesa' }] });
+  assert.match(h, /<b class="lungo">Gualtiero<\/b>/);
+  assert.match(h, /<b>Tamsin<\/b>/);
+});

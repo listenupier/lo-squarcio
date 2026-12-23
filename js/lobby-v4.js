@@ -25,9 +25,10 @@
   /* il codice si legge lettera per lettera, come nella tavola */
   const codiceSpaziato = (c) => e(String(c || '').split('').join(' '));
 
+  const NOME_LUNGO = 8; /* da 8 lettere il nome non sta intero in una colonna da 8 su telefono */
   function riga(r) {
     const volto = r.img ? `<span class="lv4-volto">${r.img}</span>` : '<span class="lv4-volto"></span>';
-    return `<li class="lv4-riga${r.mio ? ' mio' : ''}${r.pronto ? ' pronto' : ''}">${volto}<b>${e(r.nome)}</b><i>${e(r.stato)}</i></li>`;
+    return `<li class="lv4-riga${r.mio ? ' mio' : ''}${r.pronto ? ' pronto' : ''}">${volto}<b${String(r.nome || '').length >= NOME_LUNGO ? ' class="lungo"' : ''}>${e(r.nome)}</b><i>${e(r.stato)}</i></li>`;
   }
 
   function vista(d) {
