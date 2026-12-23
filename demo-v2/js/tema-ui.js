@@ -1,5 +1,6 @@
-/* Interfaccia AAA (prova): ?ui=aaa (&tema=vo), ricordata sul telefono. ?ui=classica la spegne.
-   Mette data-ui e data-tema su <html>: css/aaa.css fa il resto. Nessun effetto se non attivata. */
+/* Interfaccia nuova, predefinita dal 23 dic 2026 (il gioco si tiene in orizzontale, la classica non lo regge).
+   ?ui=classica riporta alla vecchia, ?ui=aaa (&tema=vo) torna alla nuova: la scelta resta ricordata sul telefono.
+   Mette data-ui e data-tema su <html>: css/aaa.css fa il resto. */
 (function (root) {
   'use strict';
   /* un solo tema per ora: forme di Veglia, colori di Ossario (scelta di Pietro, 22 dic). I colori stanno in css/aaa.css */
@@ -16,8 +17,7 @@
     const q = new URLSearchParams(search || '');
     const ui = q.get('ui');
     if (ui === 'classica') return { ui: 'classica', tema: null };
-    const attiva = ui === 'aaa' || (salvato && salvato.ui === 'aaa');
-    if (!attiva) return { ui: 'classica', tema: null };
+    if (ui !== 'aaa' && salvato && salvato.ui === 'classica') return { ui: 'classica', tema: null };
     const tema = q.get('tema') || (salvato && salvato.tema) || TEMA_PREDEFINITO;
     return { ui: 'aaa', tema: temaValido(tema) };
   }

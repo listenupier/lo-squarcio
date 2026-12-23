@@ -10,14 +10,14 @@
 }
 
 /* pagina: la home occupa tutto lo schermo, la testata galleggia sopra */
-:root[data-ui=aaa] main.wrap:has(>.hv,>.lv4){max-width:none!important;padding:0!important;margin:0!important}
-:root[data-ui=aaa] body:has(.hv,.lv4){background:var(--hv-nero)!important}
-:root[data-ui=aaa] body:has(.hv,.lv4) header.top{position:fixed!important;inset:0 0 auto 0;z-index:20;background:linear-gradient(var(--hv-nero),transparent)!important;border:0!important;box-shadow:none!important}
-:root[data-ui=aaa] body:has(.hv,.lv4) header.top b{visibility:hidden}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button{font-family:var(--hv-f)!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;color:var(--hv-osso)!important;background:none!important;text-shadow:0 1px 5px #000}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button svg{display:none}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button[aria-current]::after{content:"";position:absolute;left:15%;right:15%;bottom:2px;height:4px;background:var(--hv-pennellata-on) center/100% 100%;border:0}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button[aria-current]::before{display:none}
+:root[data-ui=aaa] main.wrap:has(>.hv,>.lv4,>.sk4){max-width:none!important;padding:0!important;margin:0!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4){background:var(--hv-nero)!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) header.top{position:fixed!important;inset:0 0 auto 0;z-index:20;background:linear-gradient(var(--hv-nero),transparent)!important;border:0!important;box-shadow:none!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) header.top b{visibility:hidden}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button{font-family:var(--hv-f)!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;color:var(--hv-osso)!important;background:none!important;text-shadow:0 1px 5px #000}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button svg{display:none}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button[aria-current]::after{content:"";position:absolute;left:15%;right:15%;bottom:2px;height:4px;background:var(--hv-pennellata-on) center/100% 100%;border:0}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button[aria-current]::before{display:none}
 
 .hv{position:relative;min-height:100vh;min-height:100svh;color:var(--hv-osso);font:400 clamp(16px,1.25vw,30px)/1.3 var(--hv-f);text-align:center;isolation:isolate}
 .hv button,.hv input,.hv textarea{font:inherit;color:inherit}
@@ -117,7 +117,7 @@
  .hv-entra .hv-form .hv-pennellata{flex:none;width:60%}
  .hv-piede{margin-top:.4svh;font-size:.9em}
  .hv-pop{left:50%;transform:translateX(-50%);position:fixed;bottom:150px}
- :root[data-ui=aaa] body:has(.hv,.lv4) #tabs{background:linear-gradient(transparent,rgba(11,10,9,.85))!important;border:0!important}
+ :root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs{background:linear-gradient(transparent,rgba(11,10,9,.85))!important;border:0!important}
 }
 @media (prefers-reduced-motion:reduce){.hv *{animation:none!important;transition:none!important}}
 
@@ -135,38 +135,38 @@
 :root[data-ui=aaa] .hv .hv-link{font-style:normal}
 /* spazio per la testata */
 .hv-main{padding-top:max(1.4vw,56px)}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button{font-size:clamp(15px,1.25vw,28px)!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button{font-size:clamp(15px,1.25vw,28px)!important}
 @media (max-aspect-ratio:6/5),(max-width:760px){
  .hv-main{padding-top:58px}
- :root[data-ui=aaa] body:has(.hv,.lv4) #tabs button{font-size:17px!important}
- :root[data-ui=aaa] body:has(.hv,.lv4) header.top{background:linear-gradient(rgba(11,10,9,.7),transparent)!important}
+ :root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button{font-size:17px!important}
+ :root[data-ui=aaa] body:has(.hv,.lv4,.sk4) header.top{background:linear-gradient(rgba(11,10,9,.7),transparent)!important}
 }
 :root[data-ui=aaa] .hv :is(h2,small,strong,i,button,summary){font-variant:normal!important;font-feature-settings:normal!important}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 @media (max-aspect-ratio:6/5),(max-width:760px){
  .hv-main{padding-bottom:160px}
- :root[data-ui=aaa] body:has(.hv,.lv4) #tabs{background:linear-gradient(transparent,rgba(11,10,9,.9) 40%)!important}
+ :root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs{background:linear-gradient(transparent,rgba(11,10,9,.9) 40%)!important}
  .hv-logo{margin-top:6px}
 }
 :root[data-ui=aaa] .hv .hv-apri>h2.hv-tit{font-family:var(--hv-f)!important;font-weight:400!important}
 /* il ponte sfuma su tutti i lati: nella discesa non si vede il bordo del livello */
 .hv-ponte{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 90%,transparent),linear-gradient(transparent,#000 12%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 90%,transparent),linear-gradient(transparent,#000 12%,#000 82%,transparent);mask-composite:intersect}
 /* collaudo 22/12: barra in alto sfumata, riga rossa intera, stato e musica nello stile nuovo */
-:root[data-ui=aaa] body:has(.hv,.lv4) header.top{background:none!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) header.top{background:none!important}
 .hv-sfondo::before{content:"";position:absolute;inset:0 0 auto 0;height:170px;z-index:3;background:linear-gradient(rgba(11,10,9,.82),rgba(11,10,9,.45) 45%,transparent)}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button[aria-current]::after{width:auto!important;left:12%!important;right:12%!important;height:4px!important;bottom:4px!important;transform:none!important;opacity:1!important}
-:root[data-ui=aaa] body:has(.hv,.lv4) #stato{font:italic 400 15px/1 var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--hv-osso-2)!important;text-shadow:0 1px 4px #000}
-:root[data-ui=aaa] body:has(.hv,.lv4) #stato i{display:none!important}
-:root[data-ui=aaa] body:has(.hv,.lv4) #audio{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;color:var(--hv-osso)!important;filter:drop-shadow(0 1px 3px #000)}
-:root[data-ui=aaa] body:has(.hv,.lv4) #audio::after,:root[data-ui=aaa] body:has(.hv,.lv4) #audio::before{display:none!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button[aria-current]::after{width:auto!important;left:12%!important;right:12%!important;height:4px!important;bottom:4px!important;transform:none!important;opacity:1!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #stato{font:italic 400 15px/1 var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--hv-osso-2)!important;text-shadow:0 1px 4px #000}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #stato i{display:none!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #audio{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;color:var(--hv-osso)!important;filter:drop-shadow(0 1px 3px #000)}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #audio::after,:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #audio::before{display:none!important}
 @media (max-aspect-ratio:6/5),(max-width:760px){
  .hv-sfondo::before{height:110px}
  :root[data-ui=aaa] .hv .hv-scossa{display:inline-block;flex-basis:auto;margin-top:.3em;padding:.2em .8em;background:rgba(11,10,9,.78)!important;font-size:.78em!important;color:var(--hv-osso-2)!important}
 }
-:root[data-ui=aaa] body:has(.hv,.lv4) header.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button[aria-current]::after{top:auto!important}
-@media (max-aspect-ratio:6/5),(max-width:760px){:root[data-ui=aaa] body:has(.hv,.lv4) #tabs button[aria-current]::after{bottom:10px!important;left:22%!important;right:22%!important}}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) header.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button[aria-current]::after{top:auto!important}
+@media (max-aspect-ratio:6/5),(max-width:760px){:root[data-ui=aaa] body:has(.hv,.lv4,.sk4) #tabs button[aria-current]::after{bottom:10px!important;left:22%!important;right:22%!important}}
 
 /* ---------- Crea il personaggio (tavola 02) ---------- */
 :root[data-ui=aaa] main.wrap:has(>.c4){max-width:none!important;padding:0!important;margin:0!important}
