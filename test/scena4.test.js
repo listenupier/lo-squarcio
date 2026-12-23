@@ -90,3 +90,12 @@ test('arredi v4: ogni pezzo sta nelle sue caselle e il tabellone resta leggero',
     }
   }
 });
+
+test('ogni strato acceso ha le sue pietre, il fondale e gli arredi', () => {
+  assert.equal(S.nomeStrato(1), 'strato-02');
+  for (const s of S.STRATI) {
+    assert.ok(S.SCENE[s].lastre > 1);
+    for (const n of [...S.pietre(s), S.nomeStrato(s) + '-fondale']) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', n + '.webp')), n);
+    assert.ok(fs.existsSync(path.join(__dirname, '../art/arredi', S.nomeStrato(s).replace('-', '_') + 'v4.js')));
+  }
+});

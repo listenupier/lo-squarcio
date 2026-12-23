@@ -4,11 +4,15 @@
    oppure ?figure=modelli (miniature 3D). */
 (function (root) {
   'use strict';
-  const STRATI = [0];                       // la prova è su Haldrim: gli altri strati restano com'erano
+  /* strati già rifatti; gli altri restano com'erano. Per accenderne uno: i file strato-NN-* in art/scontro, gli arredi
+     in art/arredi/strato_NNv4.js e una riga qui. lastre = ogni quante caselle si ripete la texture del pavimento */
+  const SCENE = { 0: { lastre: 3.23 } };
+  const STRATI = Object.keys(SCENE).map(Number);
+  const nomeStrato = (s) => 'strato-' + String((s | 0) + 1).padStart(2, '0');
   const FIGURE_PREDEFINITE = 'auto';        // dipinte solo se tutti in campo ce l'hanno: i due stili non si mescolano
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20261223a';
+  const VERSIONE = '20261223b';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -89,11 +93,12 @@
   }
 
   const carico = {};
+  const indirizzo = (nome) => 'art/scontro/' + nome + '.webp?v=' + VERSIONE;
   const immagine = (nome) => carico[nome] || (carico[nome] = new Promise((ok, no) => {
     const i = new Image();
     i.onload = () => ok(i);
     i.onerror = () => { delete carico[nome]; no(new Error('immagine non trovata: ' + nome)); };
-    i.src = 'art/scontro/' + nome + '.webp?v=' + VERSIONE;
+    i.src = indirizzo(nome);
   }));
 
   /* ---------- colore ---------- */
@@ -110,15 +115,19 @@
       return .44+.5*exp(-pow((s-.2)/2.6,2.))*righe*smoothstep(-7.5,5.,l);}`;
   const assiUniform = (g) => { const a = assi(g); return { value: [a.dx, a.dz, a.vx, a.vz] }; };
 
+  /* le tre pietre di uno strato: quella dipinta, comune a tutti, e le sue lastre intere e rotte */
+  const pietre = (s) => ['pietra', nomeStrato(s) + '-pavimento', nomeStrato(s) + '-pavimento-rotto'];
+  const fondale = (s) => new URL(indirizzo(nomeStrato(s) + '-fondale'), document.baseURI).href;
+
   /* pavimento e arredi: la tinta del vecchio atlante sparisce, resta il chiaroscuro, con sopra la pietra dipinta */
   function vesteScena(mat, o) {
     mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } });
+      Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uLastre: { value: o.pietra.lastre }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? '' : 'attribute float lume;'))
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.' : 'lume'};`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + GLSL)
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + GLSL)
         .replace('#include <output_fragment>', `
           vec2 qC=vMondo.xz/uMisura+.5;vec2 qD=clamp(qC,vec2(.5)/uMisura,1.-vec2(.5)/uMisura);
           vec2 qF=(qC-clamp(qC,0.,1.))*uMisura;float fuori=length(qF);
@@ -128,7 +137,7 @@
             ? '// la luce arriva da dietro: senza questo i muri di fondo butterebbero davanti a sé una striscia nera e netta\narriva=mix(arriva,max(arriva,1.),dietro*smoothstep(0.,.8,fuori));'
             : '// ostacoli sempre leggibili, anche dove è buio; i muri di fondo si sciolgono nella nebbia verso l\'alto\nchiaro=max(chiaro,.8);float sfuma=max(dietro*smoothstep(1.,2.5,vMondo.y),smoothstep(2.6,4.2,fuori)*(1.-dietro));if(sfuma>.98)discard;diffuseColor.a*=1.-sfuma;'}
           ${o.pavimento
-            ? 'vec2 qL=vec2(dot(vMondo.xz,uAssi.xy),-dot(vMondo.xz,uAssi.zw))/3.23;float usura=smoothstep(.4,.56,texture2D(uPietra,vMondo.xz/37.+.3).r);\n'
+            ? 'vec2 qL=vec2(dot(vMondo.xz,uAssi.xy),-dot(vMondo.xz,uAssi.zw))/uLastre;float usura=smoothstep(.4,.56,texture2D(uPietra,vMondo.xz/37.+.3).r);\n'
               + 'float lastra=mix(texture2D(uIntero,qL).r,texture2D(uRotto,qL).r,usura);float pietra=mix(texture2D(uPietra,vMondo.xz/vec2(7.,8.6)).r,lastra,.68);tono=smoothstep(.0,.055,tono)*(.16+pietra*.78)+tono*.15;'
             : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
@@ -189,7 +198,7 @@
     return c;
   }
 
-  const API = { STRATI, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, orienta, giro, assi, zoomAdatto, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, orienta, giro, assi, zoomAdatto, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
