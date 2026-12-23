@@ -20,6 +20,17 @@
     return vivi.slice(i).concat(vivi.slice(0, i)).slice(0, 7).map((c) => c.nome);
   }
 
+  /* l'eroe che agirà per primo dopo il turno in corso: chi aspetta sa di dover preparare la mossa */
+  function prossimoEroe(sc) {
+    if (!sc || sc.finito || !Array.isArray(sc.ordine)) return null;
+    const n = sc.ordine.length, ora = sc.ordine[sc.idx];
+    for (let k = 1; k < n; k++) {
+      const c = sc.creature[sc.ordine[(sc.idx + k) % n]];
+      if (c && c.id !== ora && c.lato === 'pg' && !c.alleato && c.stato === 'attivo') return c.id;
+    }
+    return null;
+  }
+
   /* il nemico da mostrare: quello scelto, poi quello a portata, poi il più ferito */
   function nemicoInVista(v, sc) {
     const mostri = (v.pedine || []).filter((p) => p.tipo === 'mostro');
@@ -165,7 +176,7 @@ ${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan ==
 </div>`;
   }
 
-  const SQ_SCONTRO_V4 = { vista, ordine, nemicoInVista, ultimoTiro, cheFa, iconaPotere, ICONE, SPIEGA };
+  const SQ_SCONTRO_V4 = { vista, ordine, prossimoEroe, nemicoInVista, ultimoTiro, cheFa, iconaPotere, ICONE, SPIEGA };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_SCONTRO_V4;
   else root.SQ_SCONTRO_V4 = SQ_SCONTRO_V4;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

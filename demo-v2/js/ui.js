@@ -923,6 +923,7 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  for(const e of nuovi){if(e.tipo==='parola'&&tiriSet.has(e.dopo))continue;if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
  /* dopo il ridisegno: se si apre la carta dell'incontro, i dadi la aspettano */
  if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>{lanciaVfx(orig,0);paroleDi(orig)},
+  folla:Object.values(scontro5eAttivo().creature).filter(c=>c.lato==='pg'&&!c.alleato).length>=5,
   /* i tiri dei mostri, degli alleati e degli altri giocatori scorrono da soli: si tocca solo per i propri */
   automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
  ev5eVisto=ult;return tiriSet.size}
@@ -1043,7 +1044,7 @@ function render(){
  /* finito lo scontro, i dadi ancora in coda non devono rotolare sopra la storia */
  if(!vista5()&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
  const v5f=APP.tab==='gioco'?vista5():null;window.SQ_FASCIA5E?.aggiorna(v5f&&pedine5ePrima.length?{...v5f,pedine:pedine5ePrima}:v5f,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
- prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);
+ prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);quasiTuo();
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
 }
@@ -1104,6 +1105,10 @@ function mostraFlash(){
  }else{ov.classList.remove('solo3d');chiudiOv(dur)}
 }
 let avvisato='';
+/* da tre eroi in su: chi viene dopo lo sa prima, così pensa la mossa mentre gli altri giocano */
+let quasiVisto='';
+function quasiTuo(){const st=S()?.combat5e,sc=st?.scontro,m=mio();if(!m||!sc||!L5)return;const vivi=Object.values(sc.creature).filter(c=>c.lato==='pg'&&!c.alleato&&c.stato==='attivo');if(vivi.length<3)return;
+ if(quasiVisto===st.turnoK||sc.ordine[sc.idx]===m.id||window.SQ_SCONTRO_V4?.prossimoEroe(sc)!==m.id)return;quasiVisto=st.turnoK;toast('Sei il prossimo: prepara la mossa');try{navigator.vibrate?.(40)}catch(e){}}
 function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s.combat5e&&L5?'5e'+s.combat5e.turnoK:s.combat?SQ.diTurno(s)+s.combat.round+':'+s.combat.idx:'v'+(s.c.scena||s.mappa?.pos);if(avvisato===k)return;avvisato=k;SFX.play('pronto',.7);try{navigator.vibrate?.([80,60,80])}catch(e){}}
 
 /* ---------- carte trascinabili ---------- */
