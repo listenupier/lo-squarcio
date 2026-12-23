@@ -313,3 +313,25 @@
  :root[data-ui=aaa] .sv4 .sv4-princ small{display:none}
  :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:36px}
 }
+/* da 6 eroi in su (fino a 8) su telefono orizzontale: righe del gruppo più basse, così stanno tutti in colonna */
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 #fascia5e.in-flusso:has(.fg-pg:nth-of-type(6)){gap:1px!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-pg{grid-template-columns:28px minmax(0,1fr);gap:6px;min-height:0;padding:1px 0!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-nome{font-size:13.5px!important;line-height:1!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-barra{height:2px!important;margin:2px 0 1px}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-riga{font-size:10px!important;line-height:1!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-pg.turno::before{bottom:20%}
+ :root[data-ui=aaa] .sv4:has(#fascia5e .fg-pg:nth-of-type(6)) .sv4-gruppo{padding-top:32px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-dati{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:4px;min-width:0}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-nome{grid-area:1/1}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-riga{grid-area:1/2;gap:5px!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-barra{grid-area:2/1/3/3}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-pg{min-height:30px}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-pg.turno::before{top:0;bottom:30%}
+}
+/* 740 e meno con 6+ eroi: l'armatura esce dalla riga (resta nel piede per chi è di turno), il nome si legge */
+@media (orientation:landscape) and (max-height:560px) and (max-width:780px){
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-ca{display:none!important}
+}
