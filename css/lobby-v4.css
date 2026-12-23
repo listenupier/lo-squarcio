@@ -5,10 +5,10 @@
  --lu:min(calc(100vw / 1440),calc(100dvh / 810));
  position:relative;min-height:100vh;min-height:100dvh;color:var(--hv-osso);font-family:var(--hv-f);isolation:isolate;
 }
-.lv4-scena{position:fixed;inset:0;z-index:-1;background:#0b0a09 url(../art/lobby/scena.webp) 62% 50%/cover no-repeat;overflow:hidden}
+.lv4-scena{position:fixed;inset:0;z-index:-1;background:#0b0a09;overflow:hidden}
 /* velo della tavola: buio a sinistra dove si legge, la scena respira a destra */
-.lv4-scena::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0a09 0%,rgba(11,10,9,.94) 24%,rgba(11,10,9,.62) 40%,rgba(11,10,9,.08) 62%,transparent 80%),linear-gradient(rgba(11,10,9,.64),transparent 14%,transparent 82%,rgba(11,10,9,.55))}
-.lv4-nebbia{position:absolute;left:59.7%;top:37%;width:38.2%;height:43.2%;background:url(../art/home/nebbia.svg) center/100% 100% no-repeat;opacity:.9;animation:lv4-nebbia 15s ease-in-out infinite alternate}
+.lv4-scena::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,#0b0a09 0%,rgba(11,10,9,.94) 24%,rgba(11,10,9,.62) 40%,rgba(11,10,9,.08) 62%,transparent 80%),linear-gradient(rgba(11,10,9,.64),transparent 14%,transparent 82%,rgba(11,10,9,.55))}
+.lv4-nebbia{position:absolute;z-index:3;left:59.7%;top:37%;width:38.2%;height:43.2%;background:url(../art/home/nebbia.svg) center/100% 100% no-repeat;opacity:.9;animation:lv4-nebbia 15s ease-in-out infinite alternate}
 @keyframes lv4-nebbia{to{transform:translateX(12px)}}
 
 .lv4-col{position:relative;box-sizing:border-box;width:calc(560 * var(--lu));margin-left:calc(80 * var(--lu));padding:calc(92 * var(--lu)) 0 calc(36 * var(--lu));display:flex;flex-direction:column}
@@ -67,4 +67,68 @@
  .lv4-riga.libero ~ .lv4-riga.libero{display:none}
  .lv4-col{padding-top:46px}
  .lv4-cod{min-height:40px;margin:0}
+}
+
+/* scena della tavola mobile (mobile-revisione «04 Lobby»): sfondo e argano dipinti sulla stessa tela 2532×1170.
+   --u = un pixel della tela; il palco copre lo schermo come object-fit:cover, ancorato a destra dove sta il pozzo */
+.mz-palco{--u:calc(max(100vw,216.41vh) / 2532);position:absolute;right:0;top:50%;width:calc(2532 * var(--u));height:calc(1170 * var(--u));transform:translateY(-50%)}
+@supports (height:1dvh){.mz-palco{--u:calc(max(100vw,216.41dvh) / 2532)}}
+.mz-palco>*{position:absolute;display:block}
+.mz-fondo{inset:0;width:100%;height:100%}
+.mz-telaio{left:calc(1812 * var(--u));top:calc(224 * var(--u));width:calc(700 * var(--u));height:calc(640 * var(--u))}
+/* le corde stanno dietro al tamburo (escono da sotto) e finiscono dietro il bordo davanti del pozzo */
+.mz-corde{left:calc(2044 * var(--u));top:calc(439 * var(--u));width:calc(186 * var(--u));height:calc(333 * var(--u));overflow:hidden}
+.mz-corde img{width:calc(186 * var(--u));height:calc(516 * var(--u))}
+.mz-tam{left:calc(1917.5 * var(--u));top:calc(284 * var(--u));width:calc(605 * var(--u));height:calc(244 * var(--u));transform:rotate(-5.38deg)}
+.mz-tam img{width:100%;height:100%}
+/* giri di corda: la stessa trama che scorre lungo l'asse, così il tamburo sembra ruotare su se stesso */
+.mz-giri{position:absolute;left:calc(78 * var(--u));top:calc(50 * var(--u));width:calc(326 * var(--u));height:calc(132 * var(--u));background:url(../art/lobby/giri.webp) 0 0/calc(178 * var(--u)) 100% repeat-x;opacity:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+@keyframes mz-giri{to{background-position-x:calc(178 * var(--u))}}
+@keyframes mz-corde{to{transform:translateY(calc(42 * var(--u)))}}
+@keyframes mz-scossa{50%{transform:rotate(-5.38deg) translateY(calc(1.5 * var(--u)))}}
+.lv4.gira .mz-giri,.lv4:has(.lv4-via.scelto) .mz-giri{opacity:1;animation:mz-giri .9s linear infinite}
+.lv4.gira .mz-corde img,.lv4:has(.lv4-via.scelto) .mz-corde img{animation:mz-corde .7s linear infinite}
+.lv4.gira .mz-tam{animation:mz-scossa .18s steps(2) infinite}
+.lv4:has(.lv4-via.scelto) .mz-giri{animation-duration:2.6s}
+.lv4:has(.lv4-via.scelto) .mz-corde img{animation-duration:2s}
+@media (prefers-reduced-motion:reduce){.mz-giri,.mz-corde img,.mz-tam{animation:none!important}}
+.lv4-copia,.lv4-conto{display:none}
+
+/* telefono orizzontale: impaginazione della tavola mobile. Volti in fila (si scorre di lato fino a 8),
+   codice con «Copia codice», pulsante sotto; la colonna resta a sinistra del pozzo */
+@media (orientation:landscape) and (max-height:560px){
+ .lv4-scena::before{background:linear-gradient(90deg,#0b0a09 0%,rgba(11,10,9,.9) 34%,rgba(11,10,9,.55) 52%,rgba(11,10,9,.05) 68%,transparent 80%),linear-gradient(rgba(11,10,9,.55),transparent 18%,transparent 86%,rgba(11,10,9,.5))}
+ .lv4-col{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"tit tit" "lbl copia" "cod copia" "lista lista" "via via" "altro altro";align-items:center;column-gap:22px;width:min(62vw,520px);margin-left:max(64px,env(safe-area-inset-left));padding:max(10px,env(safe-area-inset-top)) 0 8px!important}
+ .lv4-tit{grid-area:tit;font-size:34px!important;margin-bottom:4px}
+ .lv4-cod-lbl{grid-area:lbl;margin:0;font-size:12.5px;color:var(--hv-osso-2)}
+ .lv4-cod{grid-area:cod;margin:0!important;font:400 34px/1 var(--hv-t)!important;letter-spacing:0;min-height:0!important}
+ .lv4-cod-lbl.lv4-solo{grid-column:1/-1}
+ .lv4-copia{grid-area:copia;display:block;justify-self:start;min-height:48px;padding:0 20px;border:1px solid rgba(228,218,194,.5);background:rgba(16,14,12,.86);color:var(--hv-osso);font:400 16px var(--hv-f);cursor:copy}
+ .lv4-copia:active{transform:scale(.97)}
+ .lv4-conto{display:block;position:fixed;top:max(14px,env(safe-area-inset-top));right:max(64px,env(safe-area-inset-right));margin:0;font-size:14px;color:var(--hv-osso-2);z-index:2}
+ .lv4-lista{grid-area:lista;display:flex;gap:12px;margin:12px 0 0;border:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+ .lv4-lista::-webkit-scrollbar{display:none}
+ .lv4-riga,.lv4-riga.libero{flex:0 0 78px;display:flex!important;flex-direction:column;align-items:center;height:auto;min-height:0;border:0!important;padding:0;scroll-snap-align:start;text-align:center}
+ .lv4-volto{width:78px!important;height:100px!important;margin:0!important;background:#0e0c0a;-webkit-mask-image:none!important;mask-image:none!important}
+ .lv4-volto img{object-fit:cover;object-position:50% 12%}
+ .lv4-riga b{margin-top:4px;font-size:17px;max-width:78px}
+ .lv4-riga i{font-size:12.5px;font-style:normal}
+ .lv4-riga.mio b::after{content:""}
+ .lv4-riga.mio .lv4-volto{outline:1px solid rgba(228,218,194,.55);outline-offset:-1px}
+ .lv4-riga.libero .lv4-volto{display:grid;place-items:center;border:1px solid rgba(228,218,194,.38)}
+ .lv4-riga.libero .lv4-volto::after{content:"";width:26px;height:1px;background:var(--hv-osso-2)}
+ .lv4-riga.libero b{font:400 12.5px var(--hv-f);color:var(--hv-osso-2)}
+ .lv4-riga.libero ~ .lv4-riga.libero{display:none!important}
+ .lv4-nota{position:fixed;right:max(64px,env(safe-area-inset-right));bottom:max(52px,env(safe-area-inset-bottom));max-width:34vw;margin:0;text-align:right;z-index:2;text-shadow:0 1px 6px #000}
+ .lv4-via{grid-area:via;margin:12px 0 0 -6px;width:min(330px,100%);height:52px;min-height:48px;font-size:20px}
+ .lv4-altro{grid-area:altro;margin-top:4px;padding-top:4px;border:0}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .lv4-col{grid-template-areas:"tit conto" "lbl copia" "cod copia" "lista lista" "via via" "altro altro"}
+ .lv4-conto{grid-area:conto;position:static;justify-self:end;align-self:end;margin:0 0 8px}
+ .lv4-cod{word-spacing:-.3em}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .lv4-col{grid-template-columns:auto 1fr;width:min(56vw,440px)}
+ .lv4-conto{justify-self:start;margin:0 0 10px 4px}
 }
