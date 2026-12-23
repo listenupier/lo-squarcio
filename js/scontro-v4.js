@@ -40,12 +40,37 @@
     return `${n} · ${esito}`;
   }
 
+  /* una riga di spiegazione sotto ogni comando principale */
+  const SPIEGA = {
+    attacca: 'colpisci chi è accanto',
+    scatto: 'il doppio dei passi',
+    disimpegno: 'te ne vai senza colpi',
+    schivata: 'più difficile colpirti'
+  };
   function voce(k, nome, attiva, extra) {
-    return `<button type="button" class="sv4-voce" data-u="${k}" ${attiva ? '' : 'disabled'} ${extra || ''}>${icona(nome.k)}<span>${e(nome.t)}</span></button>`;
+    const sp = SPIEGA[nome.k];
+    return `<button type="button" class="sv4-voce${sp ? ' sv4-princ' : ''}" data-u="${k}" ${attiva ? '' : 'disabled'} ${extra || ''}>${icona(nome.k)}<span class="sv4-et">${e(nome.t)}${sp ? `<small>${sp}</small>` : ''}</span></button>`;
   }
 
+  /* icone dei poteri (art/icone/poteri, dalla serie P4 di Pietro): chiave del motore pot:nome_potere */
+  const ICO_POT = 'art/icone/poteri/';
+  const POTERI = new Set(['recupera-fiato', 'azione-impetuosa', 'ira', 'mira-ferma', 'sfuggi', 'scatto-rapido', 'raffica-di-colpi', 'punizione-divina', 'imposizione-delle-mani', 'preda', 'preghiera-di-vita', 'recupero-arcano', 'stregoneria-innata', 'voce-del-patto', 'ispirazione', 'forma-selvatica', 'campione', 'attacco-extra', 'attacco-furtivo', 'patto-feroce']);
+  function iconaPotere(k) {
+    const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');
+    return POTERI.has(id) ? `<img class="sv4-ico" src="${ICO_POT}${id}.svg" alt="" width="24" height="24">` : icona('poteri');
+  }
+  const usi = (n) => (n == null ? '' : `<i class="sv4-n">${n === 1 ? '1 rimasto' : n + ' rimasti'}</i>`);
   function pannelloPoteri(div, v) {
-    return div.prioritarie.map((a) => `<button type="button" class="sv4-voce sv4-pot" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}><span>${e(a.n)}${a.resto == null ? '' : ` <i class="sv4-n">${a.resto}</i>`}</span>${a.d ? `<small>${e(a.d)}</small>` : ''}</button>`).join('');
+    return div.prioritarie.map((a) => `<button type="button" class="sv4-voce sv4-pot" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}>${iconaPotere(a.k)}<span class="sv4-et">${e(a.n)}${usi(a.resto)}${a.d ? `<small>${e(a.d)}</small>` : ''}</span></button>`).join('');
+  }
+  /* i poteri stanno subito tra i comandi quando sono pochi; oltre, dietro «Poteri» */
+  const POTERI_IN_VISTA = 4;
+
+  /* cosa sta facendo chi è di turno: l'ultima riga di cronaca col suo nome */
+  function cheFa(v) {
+    const n = v.turnoDi;
+    if (!n) return '';
+    return (v.log || []).slice().reverse().find((t) => String(t).includes(n)) || '';
   }
   function pannelloAltro(div, v) {
     return div.manovre.map((a) => `<button type="button" class="sv4-voce" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}>${icona(a.k)}<span>${e(a.n)}</span></button>`).join('');
@@ -57,7 +82,12 @@
     if (v.esito) {
       return `<div class="sv4-lista"><p class="sv4-nota">${v.esito === 'vittoria' ? 'Scontro vinto.' : 'Scontro perso.'}</p></div>${ctx.fine || ''}`;
     }
-    if (!v.tuoTurno) return `<div class="sv4-lista"><p class="sv4-nota">${v.turnoDiPg ? 'Tocca a ' + e(v.turnoDi) + '.' : 'Tocca ai nemici.'}</p></div>`;
+    const zaino = ctx.zaino ? `<button type="button" class="sv4-voce sv4-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><img class="sv4-ico" src="art/icone/menu/zaino.svg" alt="" width="24" height="24"><span class="sv4-et">Zaino</span></button>` : '';
+    if (!v.tuoTurno) {
+      const fa = v.turnoDiPg ? cheFa(v) : '';
+      return `<div class="sv4-lista sv4-attesa"><p class="sv4-nota">${v.turnoDiPg ? `Tocca a <b>${e(v.turnoDi)}</b>.` : 'Tocca ai nemici.'}</p>${fa ? `<p class="sv4-fa">${e(fa)}</p>` : ''}
+${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda di ${e(v.turnoDi)}</span></button>` : ''}${zaino}</div>`;
+    }
     const fine = `<button type="button" class="sv4-fine" data-u="s5e:fine">Fine turno</button>`;
     if (pan === 'poteri' || pan === 'altro') {
       const titolo = pan === 'poteri' ? 'Poteri' : 'Altro';
@@ -65,13 +95,16 @@
 <div class="sv4-lista">${pan === 'poteri' ? pannelloPoteri(div, v) : pannelloAltro(div, v)}<button type="button" class="sv4-voce sv4-indietro" data-u="s5e_pannello:${pan}"><span>Indietro</span></button></div>${fine}`;
     }
     const puoColpire = (r.azione || r.attacchiRimasti > 0) && (v.celleAttacco || []).length > 0;
+    const premuto = (k) => `aria-pressed="${v.modo === k}"`;
+    const inVista = div.prioritarie.length > 0 && div.prioritarie.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
-${voce('s5e_attacca', { k: 'attacca', t: 'Attacca' }, puoColpire)}
-${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione)}
-${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione)}
-${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione)}
-${div.prioritarie.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : ''}
+${voce('s5e_attacca', { k: 'attacca', t: 'Attacca' }, puoColpire, premuto('attacca'))}
+${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
+${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
+${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}
+${inVista ? `<span class="sv4-tel-pot">${pannelloPoteri(div, v)}</span>` : div.prioritarie.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : ''}
 ${div.manovre.length ? voce('s5e_pannello:altro', { k: 'altro', t: 'Altro' }, true) : ''}
+${zaino}
 </div>${div.prioritarie.length ? `<div class="sv4-pc-pot"><b>Poteri</b>${pannelloPoteri(div, v)}</div>` : ''}${fine}`;
   }
 
@@ -85,6 +118,13 @@ ${div.manovre.length ? voce('s5e_pannello:altro', { k: 'altro', t: 'Altro' }, tr
 <button type="button" class="sv4-riga" data-u="tab:diario">Diario</button>
 ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dallo scontro</button>' : ''}
 </div>`;
+  }
+
+  /* foglio sopra la mappa: zaino proprio o scheda dell'alleato di turno (html già pronto da ui.js) */
+  function foglio(k, titolo, corpo) {
+    return `<div class="sv4-menu-pan sv4-foglio" role="dialog" aria-label="${titolo}">
+<div class="sv4-pan-h"><b>${titolo}</b><button type="button" class="sv4-x" data-u="s5e_pannello:${k}" aria-label="Chiudi">×</button></div>
+<div class="sv4-foglio-b">${corpo}</div></div>`;
   }
 
   function cronaca(v) {
@@ -119,13 +159,13 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
  <div class="sv4-log">${(v.log || []).slice(-2).map((t) => `<p>${e(t)}</p>`).join('')}</div>
  <div class="sv4-tiro">${tiro ? `<img src="${ICO}d20.svg" alt="" width="24" height="24"><span>${e(tiro)}</span>` : ''}</div>
  <div class="sv4-nem-riga">${nemTxt}</div>
- ${!v.esito && v.tuoTurno && ctx.div.manovre.length ? `<div class="sv4-pc-altro"><b>Altro</b>${pannelloAltro(ctx.div, v)}</div>` : ''}
+ ${!v.esito && v.tuoTurno && ctx.div.manovre.length ? `<div class="sv4-pc-altro"><b>Altro</b>${pannelloAltro(ctx.div, v)}${ctx.zaino ? `<button type="button" class="sv4-voce sv4-pc-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><span>Zaino</span></button>` : ''}</div>` : ''}
 </footer>
-${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}
+${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan === 'zaino' && ctx.zaino ? foglio('zaino', 'Zaino', ctx.zaino) : ''}${pan === 'alleato' && ctx.alleato ? foglio('alleato', e(v.turnoDi || 'Alleato'), ctx.alleato) : ''}
 </div>`;
   }
 
-  const SQ_SCONTRO_V4 = { vista, ordine, nemicoInVista, ultimoTiro, ICONE };
+  const SQ_SCONTRO_V4 = { vista, ordine, nemicoInVista, ultimoTiro, cheFa, iconaPotere, ICONE, SPIEGA };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_SCONTRO_V4;
   else root.SQ_SCONTRO_V4 = SQ_SCONTRO_V4;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
