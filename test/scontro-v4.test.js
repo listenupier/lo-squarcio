@@ -63,3 +63,12 @@ test('scontro v4: icona di potere sconosciuto ripiega su quella generica', () =>
   assert.match(SV.iconaPotere('pot:mai_visto'), /art\/comandi\/poteri\.svg/);
   assert.match(SV.iconaPotere('pot:ira'), /art\/icone\/poteri\/ira\.svg/);
 });
+
+test('prossimo eroe: salta nemici, caduti e alleati mossi dal gioco', () => {
+  const c = (id, lato, stato = 'attivo', alleato = false) => ({ id, nome: id, lato, stato, alleato });
+  const sc = { idx: 0, ordine: ['a', 'm', 'k', 'g', 'b'], creature: { a: c('a', 'pg'), m: c('m', 'mostri'), k: c('k', 'pg', 'a_terra'), g: c('g', 'pg', 'attivo', true), b: c('b', 'pg') } };
+  assert.equal(V4.prossimoEroe(sc), 'b');
+  assert.equal(V4.prossimoEroe({ ...sc, idx: 4 }), 'a');
+  assert.equal(V4.prossimoEroe({ ...sc, finito: true }), null);
+  assert.equal(V4.prossimoEroe({ idx: 0, ordine: ['a'], creature: { a: c('a', 'pg') } }), null);
+});

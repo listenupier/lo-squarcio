@@ -277,8 +277,10 @@ const tiriDaMostrare=ev=>Array.isArray(ev)?ev.filter(e=>e&&(e.tiro||ATTACCO.incl
 /* con più di 3 tiri in attesa ognuno dura 1,2s invece di 1,8s */
 const TIRO_RAPIDO_MS={rotazione:600,totale:1200,uscita:150};
 const CODA_LUNGA=3;
-const durataTiro=inAttesa=>inAttesa>CODA_LUNGA?TIRO_RAPIDO_MS:TIRO_MS;
-Object.assign(D3,{TIRO_MS,TIRO_RAPIDO_MS,durataTiro,testoEsito,rigaTiro,modelloTiro,tiriDaMostrare});
+/* tavolo affollato (da 5 giocatori): i tiri che non sono tuoi passano in meno di un secondo, il tuo resta com'è */
+const TIRO_FOLLA_MS={rotazione:400,totale:900,uscita:120};
+const durataTiro=(inAttesa,folla)=>folla?TIRO_FOLLA_MS:inAttesa>CODA_LUNGA?TIRO_RAPIDO_MS:TIRO_MS;
+Object.assign(D3,{TIRO_MS,TIRO_FOLLA_MS,TIRO_RAPIDO_MS,durataTiro,testoEsito,rigaTiro,modelloTiro,tiriDaMostrare});
 
 /* parte DOM: una coda senza perdite, un tiro alla volta, in un contenitore proprio fisso nel body (fuori da #app, che si ridisegna).
    Non blocca il tavolo: solo la carta del tiro prende il tocco, e il tocco passa al tiro dopo.
@@ -328,11 +330,12 @@ const prossimoTiro=()=>{
  batchIdx++;
  const cnt=batchTot>1?`${batchIdx} / ${batchTot}`:'';
  const {m,orig,opz}=voce,o=opz||tiroOpz;
- const T=durataTiro(coda.length+(coda.length>=2?2:1)),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  /* tiro di un mostro: niente scossa né Avanti, il dado parte da solo e dopo AUTO_AVANTI_MS passa al successivo */
  let auto=false;try{auto=Boolean(o.automatico&&o.automatico(orig))}catch(x){}
+ const folla=auto&&Boolean(o.folla);
+ const T=durataTiro(coda.length+(coda.length>=2?2:1),folla),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  /* se dietro c'è già la fila, i tiri dei mostri passano con il dado rapido: nessuno aspetta mezzo minuto */
- const usaFisico=conDado&&!rid&&!(auto&&coda.length>=2)&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
+ const usaFisico=conDado&&!rid&&!folla&&!(auto&&coda.length>=2)&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
  const aspettaScossa=usaFisico&&!auto&&deveAspettareScossa();
  const c=document.createElement('div');
  c.className='tiro-carta'+(rid?' rid':'')+(usaFisico?' solo3d':'')+(aspettaScossa?' attesa-scossa':'');

@@ -188,7 +188,7 @@
   const LADRO_SOLO = { vita: 0.85, danno: 0.8 }; // allo strato 0 regge, più giù no
   const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 },
     // da sei in su i nemici restano sei: sono loro a diventare più forti (campagne simulate, circa la stessa quota di scontri persi)
-    5: { vita: 1.25, danno: 1.3 }, 6: { vita: 1.35, danno: 1.45 }, 7: { vita: 1.6, danno: 1.75 }, 8: { vita: 1.8, danno: 2 } };
+    5: { vita: 1.25, danno: 1.3 }, 6: { vita: 1.35, danno: 1.45 }, 7: { vita: 1.5, danno: 1.6 }, 8: { vita: 1.8, danno: 2 } };
   // nel primo strato non picchiano di più nemmeno in tanti (al primo livello si cade con un colpo), resistono soltanto
   const INIZIO = { 6: 1.15, 7: 1.35, 8: 1.5 };
 

@@ -626,3 +626,10 @@ test('solo3d: il tiro di un mostro parte da solo e passa al successivo senza toc
   for (const t of timer.filter((x) => x.t <= ora)) t.f();
   assert.equal(D3.tiriMostrati, 2, 'passa al secondo tiro da solo');
 });
+
+test('tavolo affollato: i tiri che non sono tuoi durano meno di un secondo, il tuo no', () => {
+  const D3 = carica();
+  assert.ok(D3.durataTiro(1, true).totale <= 1000);
+  assert.equal(D3.durataTiro(1, false).totale, D3.TIRO_MS.totale);
+  assert.ok(D3.durataTiro(1, true).rotazione < D3.durataTiro(1, true).totale - D3.durataTiro(1, true).uscita);
+});
