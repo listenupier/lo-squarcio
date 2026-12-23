@@ -78,12 +78,15 @@
     return res;
   }
 
+  // chi entra nello scontro con più di 5 non si perde per quello che vede: resta a 1. Chi ci torna in quello stato, sì.
+  const regge = (c, n, prima) => (prima > 5 ? Math.min(n, Math.max(0, c.san - 1)) : n);
+
   function tiroSanita(c, mostro, opts = {}) {
     const { cd, dadi } = perditaPerGs(mostro.cr);
     const t = CO.tiroSalvezza(c, 'SAG', cd, { rng: opts.rng, sanita: true });
     if (t.ok) return { riuscito: true, perdita: 0, cd, tot: t.tot, san: c.san };
     const d = R5.tiraDadi([dadi[0], dadi[1], 0], { rng: opts.rng });
-    return { riuscito: false, cd, tot: t.tot, ...applicaPerdita(c, d.tot, { rng: opts.rng, fonte: mostro.id }) };
+    return { riuscito: false, cd, tot: t.tot, ...applicaPerdita(c, regge(c, d.tot, opts.prima ?? c.san), { rng: opts.rng, fonte: mostro.id }) };
   }
 
   function vedeDefault(s, p, m) {
@@ -104,11 +107,13 @@
     for (const p of tutte) {
       if (p.lato !== 'pg' || p.stato !== 'attivo' || !Number.isFinite(p.san)) continue;
       const visti = s.sanita.visti[p.id] || (s.sanita.visti[p.id] = {});
+      const inizio = s.sanita.inizio || (s.sanita.inizio = {});
+      if (inizio[p.id] == null) inizio[p.id] = p.san;
       for (const m of tutte) {
         if (m.lato === 'pg' || !m.tipoMostro || visti[m.tipoMostro] || p.stato !== 'attivo') continue;
         if (!vede(s, p, m)) continue;
         visti[m.tipoMostro] = true;
-        const r = tiroSanita(p, m, { rng });
+        const r = tiroSanita(p, m, { rng, prima: inizio[p.id] });
         // chi è rimasto solo non può aspettare gli alleati: la follia gli dura al massimo 2 giri
         if (r.follia && r.follia.turni > 2 && tutte.filter((x) => x.lato === 'pg' && x.stato === 'attivo').length === 1) {
           r.follia.turni = 2;
@@ -136,7 +141,7 @@
   // Aggancia la Sanità allo scontro: dopo ogni mossa riuscita il motore chiama s.orrore
   function collega(s, opts = {}) {
     // Le funzioni sono NON enumerabili: lo stato resta clonabile (BroadcastChannel) e serializzabile (JSON)
-    s.sanita = { visti: (s.sanita && s.sanita.visti) || {} };
+    s.sanita = { visti: (s.sanita && s.sanita.visti) || {}, inizio: (s.sanita && s.sanita.inizio) || {} };
     Object.defineProperty(s.sanita, 'vede', { value: opts.vede || vedeDefault, enumerable: false, writable: true, configurable: true });
     Object.defineProperty(s, 'orrore', { value: (scontro, eventi, rng) => {
       eventi.push(...controlla(scontro, { rng }));

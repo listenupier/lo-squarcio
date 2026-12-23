@@ -5,6 +5,7 @@ const node=typeof module!=='undefined';
 const SQ=node?require('./rules.js'):root.SQ;
 const CONS=node?require('./content/conseguenze_v2.js'):root.SQ_CONSEGUENZE_V2;
 const G=node?{}:root;
+const VIS=node?require('./visioni5e.js'):root.SQ_VISIONI;
 const {OGGETTI,RAZZE,GILDE}=SQ.D;
 const _=SQ._;
 const C={};
@@ -352,6 +353,7 @@ C.iniziaCapitolo=S=>{
  c.ritorno=null;
  c.stanze=0;c.chiave=[];c.pronti={};c.percorso=[];
  _.log(S,`Capitolo ${c.cap+1}: ${cap.titolo}.`,'mst','');
+ if(VIS)VIS.notte(S,m,SQ.rng).forEach(p=>{SQ.sanSync&&SQ.sanSync(p);_.log(S,`${p.nome} non ha dormito. Vede cose che gli altri non vedono.`,'mst','')});
  _.flash(S,{k:'capitolo',tit:`Capitolo ${c.cap+1}`,sub:cap.titolo,strato:cap.strato});
  const im=intermezzo(S);if(im)c.ripresa=cap.apertura;else c.ripresa=null;
  vaiA(S,im||cap.apertura);
