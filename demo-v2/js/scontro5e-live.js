@@ -114,7 +114,7 @@
       const c = CR().daMostro(scheda, postiM[i], `m${i + 1}`);
       const tp = { ...tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'), attivi.map((p) => p.classe)) }, pr = presagio(attivi);
       tp.vita *= pr.vita; tp.danno *= pr.danno;
-      if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; }
+      if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; if (k.rapidi) c.azioniLeggendarie = c.azioniLeggendarieMax = k.rapidi; }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -153,6 +153,7 @@
     const NV = NV2(), visti = new Set();
     return st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))
       .slice(0, 3).map((n) => ({ chi: n.nome, nome: NV.TRATTI[n.tratto].nome, testo: NV.TRATTI[n.tratto].testo }))
+      .concat(Object.values(st.scontro.creature).some((c) => c.ruolo === 'capo' && c.azioniLeggendarieMax) ? [{ chi: 'Il capo', nome: 'Colpi rapidi', testo: 'Siete in tanti: colpisce anche fuori dal suo turno chi gli resta vicino.' }] : [])
       .concat(st.nemici.some((n) => n.elite) ? [{ chi: 'Colpi forti', nome: 'Annunciati', testo: 'Quando la zona diventa rossa, uscite prima del suo turno.' }] : [])
       .concat((st.scontro.oggetti || []).slice(0, 1).map((o) => ({ chi: ST().OGGETTI[o.tipo].nome, nome: 'Da usare', testo: `Standoci accanto: ${ST().OGGETTI[o.tipo].breve}.` })));
   }
@@ -189,11 +190,12 @@
   function capo(strato, n) {
     const k = (root.SQ_CAPI || CAPI)[Math.min(8, Math.max(1, n))] || CAPI[4];
     // Gruvar arriva al primo livello, quando si cade con due colpi: vale metà dell'aggiunta
-    return strato || n === 1 ? k : { vita: 1 + (k.vita - 1) / 2, danno: 1 + (k.danno - 1) / 2, colpo: k.colpo };
+    return strato || n === 1 ? k : { vita: 1 + (k.vita - 1) / 2, danno: 1 + (k.danno - 1) / 2, colpo: k.colpo, rapidi: k.rapidi };
   }
-  /* In tanti i capi durano di più invece di picchiare molto di più: così si perde qualche volta, ma nessuno cade al primo colpo. */
+  /* In tanti i capi durano di più invece di picchiare molto di più: così si perde qualche volta, ma nessuno cade al primo colpo.
+     rapidi: da sei giocatori in su, quanti colpi in più a giro, subito dopo il turno di un eroe che gli sta addosso (azioni leggendarie del motore). */
   const CAPI = { 1: { vita: 0.85, danno: 0.85, colpo: 0.4 }, 2: { vita: 1.1, danno: 1.08, colpo: 1 }, 3: { vita: 1.35, danno: 1.25, colpo: 1 }, 4: { vita: 2.3, danno: 1.5, colpo: 1 },
-    5: { vita: 2.5, danno: 1.5, colpo: 1.1 }, 6: { vita: 3.2, danno: 2, colpo: 1.2 }, 7: { vita: 3.2, danno: 2, colpo: 1.2 }, 8: { vita: 3.3, danno: 2.2, colpo: 1.2 } };
+    5: { vita: 2.5, danno: 1.5, colpo: 1.1 }, 6: { vita: 3.8, danno: 1.9, colpo: 1.4, rapidi: 1 }, 7: { vita: 4, danno: 1.9, colpo: 1.4, rapidi: 1 }, 8: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 2 } };
   const PESO_SPECIALI = { 1: { vita: 0.03, danno: 0.03 }, 2: { vita: 0.1, danno: 0.06 }, 3: { vita: 0.15, danno: 0.1 }, 4: { vita: 0.18, danno: 0.12 } };
   const PRESAGIO = { 1: { vita: 0.05, danno: 0.05 }, 2: { vita: 0.07, danno: 0.09 }, 3: { vita: 0.11, danno: 0.14 }, 4: { vita: 0.15, danno: 0.21 } };
   // Quanto una classe soffre senza qualcuno davanti (0 = regge da sola la prima fila). Tarato con le campagne simulate.
