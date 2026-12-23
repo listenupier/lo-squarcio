@@ -269,7 +269,8 @@ const modelloTiro=(e,nome)=>{
   rigaGl:attacco?'ca':'cd',
   modo:v?(String(v).toLowerCase().startsWith('sv')?'Svantaggio':'Vantaggio'):(t&&Array.isArray(t.dadi)&&t.dadi.length===2&&t.dadi[0]!==t.dadi[1]?(t.valore===Math.max(...t.dadi)?'Vantaggio':'Svantaggio'):''),
   esito:testoEsito(e),
-  danno:t&&t.valore!=null?danno:''
+  danno:t&&t.valore!=null?danno:'',
+  conti:t&&t.valore!=null?{nat:t.valore,mod:+t.mod||0,tot:t.totale!=null?t.totale:t.valore+(+t.mod||0),contro:t.contro!=null?t.contro:null}:null
  };
 };
 /* tutti gli attacchi, i tiri e i colpi con danni: nessuno scartato */
@@ -313,6 +314,8 @@ const svelaEsito=(c,m,orig,o)=>{
  if(btn){btn.textContent='Avanti';btn.disabled=false}
  if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}
  if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){}
+ /* ui aaa: il numero uscito si stacca, si somma al bonus, poi l'esito in pennellata (js/esito-v4.js) */
+ if(root.SQ_ESITO_V4)try{root.SQ_ESITO_V4.mostra(root.SQ_ESITO_V4.daModello(m))}catch(x){console.error('esito v4',x)}
 };
 const avvia2D=(c,m,orig,o,T,rot)=>{
  if(c.querySelectorAll)c.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));

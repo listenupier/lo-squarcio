@@ -1095,14 +1095,14 @@ function mostraFlash(){
     if(APP.ovSeq!==seq||!ov.classList.contains('on')){D?.nascondi();return}
     ovStato='fermo';dadoInCorso(false);ov.classList.remove('lanciando');ov.classList.add('fermo');
     if(btn){btn.textContent='Avanti';btn.disabled=false}
-    SFX.play('dado_ferma',1,.95);if(f.ok!==undefined)SFX.play(f.ok?'colpo_lama':'mancato',.8,1.15);
+    SFX.play('dado_ferma',1,.95);if(f.ok!==undefined)SFX.play(f.ok?'colpo_lama':'mancato',.8,1.15);try{window.SQ_ESITO_V4?.mostra(SQ_ESITO_V4.daFlash(f))}catch(x){console.error('esito v4',x)}
     if(!ok){ov.classList.remove('solo3d');c.style.visibility='';D.anima(c)}
    })});
   };
   ovLancia=lanciaOv;
   if(aspettaScossa){ovStato='attesa';ov.classList.add('attesa-scossa');ovStopScossa=D.ascoltaScossa(lanciaOv)}
   else{lanciaOv()}
- }else{ov.classList.remove('solo3d');chiudiOv(dur)}
+ }else{ov.classList.remove('solo3d');chiudiOv(dur);if(f.k==='dado')try{window.SQ_ESITO_V4?.mostra(SQ_ESITO_V4.daFlash(f))}catch(x){console.error('esito v4',x)}}
 }
 let avvisato='';
 /* da tre eroi in su: chi viene dopo lo sa prima, così pensa la mossa mentre gli altri giocano */
