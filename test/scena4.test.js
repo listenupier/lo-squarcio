@@ -8,15 +8,15 @@ test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   assert.equal(S.scelta('?ui=aaa', 'classica', 0), null);
   assert.equal(S.scelta('', undefined, 0), null);
   assert.equal(S.scelta('', 'aaa', 5), null);
-  assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: true });
-  assert.equal(S.scelta('?eroe=2d', 'aaa', 0).eroe3d, false);
+  assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false });
+  assert.equal(S.scelta('?eroe=3d', 'aaa', 0).eroe3d, true);
   assert.equal(S.scelta('?figure=dipinte', 'aaa', 0).eroe3d, false);
   assert.equal(S.scelta('?figure=dipinte', 'aaa', 0).figure, 'dipinte');
   assert.equal(S.scelta('?figure=boh', 'aaa', 0).figure, 'auto');
 });
 
 test('figure dipinte: mai mescolate con le miniature', () => {
-  const borin = { razza: 'nano', classe: 'guerriero' }, altro = { razza: 'umano', classe: 'monaco' }, sodd = { nemico: 'sodd', strato: 0 };
+  const borin = { razza: 'nano', classe: 'guerriero' }, altro = { razza: 'ignota', classe: 'monaco' }, sodd = { nemico: 'sodd', strato: 0 };
   assert.equal(S.dipinta(borin).file, 'borin');
   assert.equal(S.dipinta(altro), null);
   assert.ok(S.usaDipinte('auto', [borin, sodd]));
@@ -26,6 +26,22 @@ test('figure dipinte: mai mescolate con le miniature', () => {
   assert.ok(!S.usaDipinte('auto', []));
   assert.deepEqual(S.partiDipinte('auto', [borin, { nemico: 'Ombrell' }]), { eroi: true, nemici: false });
   assert.deepEqual(S.partiDipinte('auto', [borin, altro, sodd]), { eroi: false, nemici: true });
+});
+
+test('eroi generici: ogni razza, genere e classe del gioco ha la sua figura, fronte e retro', () => {
+  const D = require('../js/dnd5e/data5e.js'), visti = new Set();
+  for (const razza of Object.keys(D.RAZZE)) for (const classe of Object.keys(D.CLASSI)) for (const genere of ['m', 'f']) {
+    const d = S.dipinta({ razza, classe, genere });
+    assert.ok(d && d.alto > 0.8 && d.alto < 1.4, `${razza} ${classe} ${genere}`);
+    visti.add(d.file);
+    for (const l of ['fronte', 'retro']) {
+      assert.ok(d[l].lati > 0.3 && d[l].piede > 0.3 && d[l].piede < 0.7, d.file);
+      assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', d.file + '-' + l + '.webp')), d.file + ' ' + l);
+    }
+  }
+  assert.ok(visti.size >= 54);
+  assert.equal(S.dipinta({ razza: 'nano', classe: 'guerriero', genere: 'm' }).file, 'borin');
+  assert.equal(S.dipinta({ razza: 'nano', classe: 'guerriero', genere: 'f' }).file, 'generici/nano-donna-corazzato');
 });
 
 test('ogni figura dipinta ha il suo file, e il prestito copre tutte le classi', () => {
