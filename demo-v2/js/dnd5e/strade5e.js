@@ -1,0 +1,210 @@
+/* Baratro D&D 5e — Le strade: al livello 3 ogni classe sceglie una di due strade.
+   Livello 3 e 10: effetti sempre attivi, fatti con gli stessi mattoni delle armi speciali (armi-speciali5e.js, SPECIALI: fa, se, per).
+   Livello 6: un potere con pulsante, una volta a scontro (privilegi5e.js lo mostra, qui c'è cosa fa).
+   La scelta sta sulla scheda (pg.strada); si cambia solo al campo. */
+(function (root) {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined';
+  const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
+  const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
+  const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
+  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+
+  const DAL = 3, POTERE_DAL = 6, FINE_DAL = 10;
+  const dado = (f, se, per) => ({ fa: 'dado', f, se, per: per || 'arma' });
+
+  /* tre: effetto dal livello 3. sei: potere {nome, breve, desc, costo, bersaglio, raggio, fai:[…]}. dieci: effetto dal livello 10.
+     fai: scoppio {r, su:'me'|'bersaglio', ts, dadi, tipo, cond}, scorza {chi, x}, cura {chi, x, soloGiu}, mira {chi}, ispira, sparisci, slot, segna, drena, colpo {dadi, prono}. */
+  const STRADE = {
+    muraglia: { classe: 'guerriero', nome: 'Muraglia', breve: 'Tieni in piedi chi ti sta accanto.',
+      tre: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] },
+      sei: { nome: 'Dietro di me', breve: 'Vita temporanea ai vicini', desc: 'Azione bonus: tu e i compagni entro 2 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 2, x: 1 }] },
+      dieci: { t: 'Il primo colpo che ricevi in ogni scontro fa metà danni.', fx: [{ fa: 'dimezza' }] } },
+    boia: { classe: 'guerriero', nome: 'Boia', breve: 'Chi è già ferito non si rialza.',
+      tre: { t: 'Fai danni in più a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] },
+      sei: { nome: 'Sentenza', breve: 'un colpo, 3d8 in più', desc: 'Un attacco in mischia che, se va a segno, fa 3 dadi da 8 di danni in più.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [3, 8] }] },
+      dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
+
+    frana: { classe: 'barbaro', nome: 'Frana', breve: 'Butti a terra tutto quello che tocchi.',
+      tre: { t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', fx: [{ fa: 'atterra' }] },
+      sei: { nome: 'Crollo', breve: 'a terra tutti i vicini', desc: 'Azione: ogni nemico accanto a te subisce 3 dadi da 8 e, se non resiste con la Forza, cade a terra. Chi resiste subisce metà.', costo: 'azione', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'FOR', dadi: [3, 8], tipo: 'contundente', cond: 'prono' }] },
+      dieci: { t: 'I tuoi colpi raggiungono anche un secondo nemico accanto al primo.', fx: [{ fa: 'rimbalzo', n: 1 }] } },
+    ceppo: { classe: 'barbaro', nome: 'Ceppo', breve: 'Ti colpiscono e resti lì.',
+      tre: { t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 0 }] },
+      sei: { nome: 'Pelle spessa', breve: '3 × livello di Vita temporanea', desc: 'Azione bonus: prendi Vita temporanea pari a 3 × il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 'me', x: 3 }] },
+      dieci: { t: 'La prima volta che cadresti in ogni scontro resti in piedi con 1 di Vita.', fx: [{ fa: 'regge' }] } },
+
+    senza_volto: { classe: 'ladro', nome: 'Senza volto', breve: 'Nessuno si ricorda di te.',
+      tre: { t: 'Il primo attacco di ogni nemico contro di te ha svantaggio.', fx: [{ fa: 'sfugge' }] },
+      sei: { nome: 'Sparire', breve: 'invisibile per un giro', desc: 'Azione bonus: resti invisibile fino al tuo prossimo turno. Attacchi con vantaggio, ti attaccano con svantaggio.', costo: 'bonus', fai: [{ f: 'sparisci' }] },
+      dieci: { t: 'Il tuo primo attacco contro ogni nemico ha vantaggio.', fx: [{ fa: 'vantaggio', se: 'nuovo', per: 'arma' }] } },
+    fiele: { classe: 'ladro', nome: 'Fiele', breve: 'Basta un graffio, poi aspetti.',
+      tre: { t: 'Il primo colpo contro ogni nemico lo avvelena: nel suo turno attacca con svantaggio.', fx: [{ fa: 'avvelena' }] },
+      sei: { nome: 'Fiala rotta', breve: 'nube di veleno', desc: 'Azione: lanci una fiala entro 6 caselle. Il bersaglio e chi gli sta accanto subiscono 3 dadi da 6 di veleno e, se non resistono con la Costituzione, restano avvelenati. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', raggio: 6, fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'COS', dadi: [3, 6], tipo: 'veleno', cond: 'avvelenato' }] },
+      dieci: { t: 'Fai danni in più a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] } },
+
+    pietra: { classe: 'monaco', nome: 'Passo di pietra', breve: 'Il corpo come un muro.',
+      tre: { t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
+      sei: { nome: 'Palmo fermo', breve: 'un colpo che getta a terra', desc: 'Un colpo in mischia che, se va a segno, fa 2 dadi da 8 in più e getta a terra.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [2, 8], prono: 1 }] },
+      dieci: { t: 'Il primo colpo che ricevi in ogni scontro fa metà danni.', fx: [{ fa: 'dimezza' }] } },
+    mille_mani: { classe: 'monaco', nome: 'Mille mani', breve: 'Sei ovunque, e colpisci ovunque.',
+      tre: { t: 'Ti muovi di una casella in più e il primo colpo di ogni turno fa danni in più.', fx: [{ fa: 'vel', n: 1 }, dado(4, 'primo', 'corpo')] },
+      sei: { nome: 'Turbine', breve: 'colpisci tutti i vicini', desc: 'Azione bonus: ogni nemico accanto a te subisce 2 dadi da 8, metà se resiste con la Destrezza.', costo: 'bonus', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'DES', dadi: [2, 8], tipo: 'contundente' }] },
+      dieci: { t: 'Una volta per turno un attacco sbagliato si ritira da solo.', fx: [{ fa: 'ritira', ogni: 'turno', per: 'corpo' }] } },
+
+    custodia: { classe: 'paladino', nome: 'Voto di custodia', breve: 'Giuri di riportarli tutti indietro.',
+      tre: { t: 'Una volta per turno, quando ferisci un nemico, il compagno più ferito vicino a te recupera un po\' di Vita.', fx: [{ fa: 'cura_colpo', chi: 'compagno', per: 'tutto' }] },
+      sei: { nome: 'Luce ferma', breve: 'Vita temporanea a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }] },
+      dieci: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] } },
+    castigo: { classe: 'paladino', nome: 'Voto di castigo', breve: 'Chi ti ha ferito paga.',
+      tre: { t: 'Fai danni in più a chi ti ha ferito in questo scontro.', fx: [dado(6, 'offeso')] },
+      sei: { nome: 'Condanna', breve: '+2d6 a ogni tuo colpo su di lui', desc: 'Azione bonus: condanni un nemico entro 12 caselle. Per tutto lo scontro ogni tuo colpo gli fa 2 dadi da 6 di danni in più.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'segna', dadi: [2, 6] }] },
+      dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
+
+    branco: { classe: 'ranger', nome: 'Branco', breve: 'Non cacci mai da solo.',
+      tre: { t: 'Fai danni in più ai nemici che hanno accanto un tuo compagno.', fx: [dado(4, 'compagno')] },
+      sei: { nome: 'Accerchiate', breve: 'vantaggio a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle avete vantaggio sul prossimo attacco.', costo: 'bonus', fai: [{ f: 'mira', chi: 6 }] },
+      dieci: { t: 'Una volta per turno chi ferisci resta scoperto: il prossimo compagno che lo attacca ha vantaggio.', fx: [{ fa: 'apre' }] } },
+    lungo_tiro: { classe: 'ranger', nome: 'Lungo tiro', breve: 'Il primo a colpire, da lontano.',
+      tre: { t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto, e fai danni in più da almeno 4 caselle.', fx: [{ fa: 'tiro_pulito' }, dado(4, 'lontano')] },
+      sei: { nome: 'Pioggia di frecce', breve: 'colpisci in tre caselle per tre', desc: 'Azione: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 4 dadi da 8, metà se resistono con la Destrezza.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'DES', dadi: [4, 8], tipo: 'perforante' }] },
+      dieci: { t: 'Fai un colpo critico con un numero in meno sul dado.', fx: [{ fa: 'critico', per: 'arma' }] } },
+
+    mano_viva: { classe: 'chierico', nome: 'Mano viva', breve: 'Nessuno resta a terra.',
+      tre: { t: 'Le tue cure ridanno più Vita.', fx: [{ fa: 'cura_piu', n: 3 }] },
+      sei: { nome: 'In piedi', breve: 'rialza tutti i caduti', desc: 'Azione bonus: ogni compagno a terra entro 6 caselle si rialza con Vita pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'cura', chi: 6, x: 1, soloGiu: 1 }] },
+      dieci: { t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] } },
+    cenere: { classe: 'chierico', nome: 'Parola di cenere', breve: 'La preghiera che brucia.',
+      tre: { t: 'Le tue magie fanno un po\' di danni in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+      sei: { nome: 'Giudizio', breve: 'luce su un\'area', desc: 'Azione: il bersaglio entro 12 caselle e i nemici fino a 2 caselle da lui subiscono 4 dadi da 8 radiosi, metà se resistono con la Destrezza.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 2, su: 'bersaglio', ts: 'DES', dadi: [4, 8], tipo: 'radioso' }] },
+      dieci: { t: 'Alle tue magie si resiste peggio (+1 alla Difficoltà).', fx: [{ fa: 'magia_cd', n: 1 }] } },
+
+    scriba_scudi: { classe: 'mago', nome: 'Scriba di scudi', breve: 'Hai scritto anche la tua difesa.',
+      tre: { t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
+      sei: { nome: 'Pagina bianca', breve: 'Vita temporanea a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }] },
+      dieci: { t: 'Il primo colpo che ricevi in ogni scontro fa metà danni.', fx: [{ fa: 'dimezza' }] } },
+    scriba_roghi: { classe: 'mago', nome: 'Scriba di roghi', breve: 'Ogni pagina finisce in fumo.',
+      tre: { t: 'Le tue magie fanno un po\' di danni in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+      sei: { nome: 'Pagina che brucia', breve: 'fuoco come azione bonus', desc: 'Azione bonus: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 2 dadi da 8 da fuoco, metà se resistono con la Destrezza.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'DES', dadi: [2, 8], tipo: 'fuoco' }] },
+      dieci: { t: 'Fai un critico magico con un numero in meno sul dado.', fx: [{ fa: 'critico', per: 'magia' }] } },
+
+    sangue_caldo: { classe: 'stregone', nome: 'Sangue caldo', breve: 'La magia ti difende da sola.',
+      tre: { t: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] },
+      sei: { nome: 'Il sangue bolle', breve: 'fuoco attorno a te', desc: 'Azione: ogni nemico entro 2 caselle da te subisce 4 dadi da 8 da fuoco, metà se resiste con la Destrezza.', costo: 'azione', fai: [{ f: 'scoppio', r: 2, su: 'me', ts: 'DES', dadi: [4, 8], tipo: 'fuoco' }] },
+      dieci: { t: 'Chi ti colpisce da vicino si scotta.', fx: [{ fa: 'ritorsione', n: 1, tipo: 'fuoco' }] } },
+    vena_storta: { classe: 'stregone', nome: 'Vena storta', breve: 'Il caso lavora per te. Quasi sempre.',
+      tre: { t: 'Il primo attacco magico che sbagli in ogni scontro si ritira da solo.', fx: [{ fa: 'ritira', ogni: 'scontro', per: 'magia' }] },
+      sei: { nome: 'Dado rubato', breve: 'ricarica una magia', desc: 'Azione bonus: recuperi la carica magica spesa più alta, fino a metà del tuo livello.', costo: 'bonus', fai: [{ f: 'slot' }] },
+      dieci: { t: 'La prima magia di ogni tuo turno fa danni in più.', fx: [dado(6, 'primo', 'magia')] } },
+
+    patto_sete: { classe: 'warlock', nome: 'Patto della sete', breve: 'Quello che togli a loro resta a te.',
+      tre: { t: 'Una volta per turno, quando ferisci un nemico, recuperi un po\' di Vita.', fx: [{ fa: 'cura_colpo', chi: 'me', per: 'tutto' }] },
+      sei: { nome: 'Bevi', breve: 'danni, e metà ti cura', desc: 'Azione: un nemico entro 12 caselle subisce 4 dadi da 8 necrotici, metà se resiste con la Costituzione. Recuperi metà dei danni.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'drena', ts: 'COS', dadi: [4, 8], tipo: 'necrotico' }] },
+      dieci: { t: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] } },
+    patto_coro: { classe: 'warlock', nome: 'Patto del coro', breve: 'Le voci parlano anche a loro.',
+      tre: { t: 'Il primo nemico che colpisci in ogni scontro ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_primo' }] },
+      sei: { nome: 'Coro', breve: 'spaventa tutti i vicini', desc: 'Azione: ogni nemico entro 2 caselle da te subisce 3 dadi da 8 psichici e, se non resiste con la Saggezza, ha paura. Chi resiste subisce metà.', costo: 'azione', fai: [{ f: 'scoppio', r: 2, su: 'me', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
+      dieci: { t: 'Alle tue magie si resiste peggio (+1 alla Difficoltà).', fx: [{ fa: 'magia_cd', n: 1 }] } },
+
+    canto_guerra: { classe: 'bardo', nome: 'Canto di guerra', breve: 'Cantano tutti, e nessuno trema.',
+      tre: { t: 'Una volta per turno chi ferisci resta scoperto: il prossimo compagno che lo attacca ha vantaggio.', fx: [{ fa: 'apre' }] },
+      sei: { nome: 'Tutti insieme', breve: 'ispiri tutti i vicini', desc: 'Azione bonus: tu e i compagni entro 6 caselle aggiungete 1 dado da 6 al prossimo tiro per colpire.', costo: 'bonus', fai: [{ f: 'ispira', chi: 6 }] },
+      dieci: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] } },
+    canto_funebre: { classe: 'bardo', nome: 'Canto funebre', breve: 'Lo canti prima, per risparmiare tempo.',
+      tre: { t: 'Le tue magie fanno un po\' di danni in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+      sei: { nome: 'Lamento', breve: 'danni e paura in un\'area', desc: 'Azione: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 psichici e, se non resistono con la Saggezza, hanno paura. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
+      dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
+
+    radice: { classe: 'druido', nome: 'Radice', breve: 'Quello che tagliano ricresce.',
+      tre: { t: 'Le tue cure ridanno più Vita.', fx: [{ fa: 'cura_piu', n: 3 }] },
+      sei: { nome: 'Linfa', breve: 'cura tutti i vicini', desc: 'Azione bonus: tu e i compagni feriti entro 6 caselle recuperate Vita pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'cura', chi: 6, x: 1 }] },
+      dieci: { t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] } },
+    artiglio: { classe: 'druido', nome: 'Artiglio', breve: 'La bestia non è una forma. Sei tu.',
+      tre: { t: 'Ti muovi di una casella in più e i tuoi colpi da vicino fanno un po\' di danni in più.', fx: [{ fa: 'vel', n: 1 }, { fa: 'danno', n: 1, per: 'corpo' }] },
+      sei: { nome: 'Morso', breve: 'un colpo, 3d8 in più', desc: 'Un attacco in mischia che, se va a segno, fa 3 dadi da 8 di danni in più e getta a terra.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [3, 8], prono: 1 }] },
+      dieci: { t: 'I tuoi colpi raggiungono anche un secondo nemico accanto al primo.', fx: [{ fa: 'rimbalzo', n: 1 }] } }
+  };
+  for (const [id, x] of Object.entries(STRADE)) x.id = id;
+
+  const def = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(STRADE, id) ? STRADE[id] : null);
+  const perClasse = (classe) => Object.values(STRADE).filter((x) => x.classe === classe);
+  const di = (p) => { const x = def(p && p.strada); return x && x.classe === p.classe && (p.livello || 1) >= DAL ? x : null; };
+  const pendente = (p) => Boolean(p && p.v5e && (p.livello || 1) >= DAL && !di(p) && perClasse(p.classe).length);
+
+  // effetti sempre attivi: finti oggetti per armi-speciali5e.js («strada:id:3»), così valgono gli stessi ganci
+  const PASSI = [[3, 'tre'], [FINE_DAL, 'dieci']];
+  const effetti = (p) => { const x = di(p); return x ? PASSI.filter(([l]) => (p.livello || 1) >= l).map(([l]) => `strada:${x.id}:${l}`) : []; };
+  const VOCI = {};
+  for (const x of Object.values(STRADE)) for (const [l, k] of PASSI) VOCI[`strada:${x.id}:${l}`] = { n: x.nome, posto: 'strada', strada: true, per: { classe: [x.classe] }, fx: x[k].fx, aff: [], t: x[k].t };
+  const voce = (id) => (Object.prototype.hasOwnProperty.call(VOCI, id) ? VOCI[id] : null);
+
+  // potere del livello 6, nella forma di privilegi5e.POTERI
+  function poteri(classe, livello, strada) {
+    const x = di({ classe, livello, strada });
+    return x && livello >= POTERE_DAL ? [{ id: 'str_' + x.id, lv: POTERE_DAL, usi: () => 1, strada: x.id, ...x.sei }] : [];
+  }
+  const passivi = (p) => { const x = di(p); return x ? PASSI.filter(([l]) => (p.livello || 1) >= l).map(([l, k]) => ({ lv: l, nome: x.nome, desc: x[k].t })) : []; };
+
+  const cdDi = (c) => 8 + R5.pb(c.livello || 1) + R5.mod(Math.max(...['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'].map((k) => (k === D5.CLASSI[c.classe].statPri ? (c.stats || {})[k] || 10 : 0))));
+  const piuDadi = (c, d) => [d[0] + ((c.livello || 1) >= 11 ? 1 : 0), d[1], 0];
+  const attornoA = (s, c, r) => Object.values(s.creature).filter((o) => o.lato === c.lato && o.stato !== 'morto' && o.stato !== 'perduto' && (o.id === c.id || (r !== 'me' && G.distanza(o, c) <= r)));
+  const COSA = { prono: 'cade a terra', avvelenato: 'è avvelenato', spaventato: 'ha paura' };
+
+  // un potere con azione d'area non si spreca a vuoto
+  function motivoNo(s, c, p) {
+    const vuoto = (f) => (f.f === 'scoppio' && f.su === 'me' && !Object.values(s.creature).some((o) => o.lato !== c.lato && o.stato === 'attivo' && G.distanza(o, c) <= f.r))
+      || (f.f === 'cura' && !attornoA(s, c, f.chi).some((o) => (f.soloGiu ? o.stato === 'privo_di_sensi' : o.hp < o.hpMax)));
+    return p.fai.some(vuoto) ? 'nessun_bersaglio' : null;
+  }
+
+  function usa(s, c, p, t, eventi, rng, H, cura) {
+    const lv = c.livello || 1, cd = cdDi(c);
+    H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, testo: `${c.nome}: ${p.nome}.`, ...(t ? { su: t.id } : {}) });
+    const ferisci = (o, f, danno) => {
+      const ts = CO.tiroSalvezza(o, f.ts, cd, { rng, ...(f.cond ? { contro: f.cond } : {}) }), q = ts.ok ? Math.floor(danno / 2) : danno;
+      const d = H.infliggi(s, c, o, q, f.tipo, eventi, rng, `${o.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${cd}): ${q} danni`);
+      if (!ts.ok && f.cond && o.stato === 'attivo' && !(f.cond === 'avvelenato' && (o.immunita || []).includes('veleno'))) {
+        CO.aggiungi(o, f.cond, f.cond === 'prono' ? {} : { fonte: c.id, scade: { quando: 'fine', di: o.id } });
+        H.emetti(s, eventi, { tipo: 'tratto', id: o.id, parola: COSA[f.cond], testo: `${o.nome} ${COSA[f.cond]}.` });
+      }
+      return d.inflitti;
+    };
+    for (const f of p.fai) {
+      if (f.f === 'scoppio') {
+        const centro = f.su === 'me' ? c : { x: t.x, y: t.y }, danno = R5.tiraDadi(piuDadi(c, f.dadi), { rng }).tot;
+        for (const o of Object.values(s.creature)) {
+          if (s.finito) break;
+          if (o.lato !== c.lato && o.stato === 'attivo' && G.distanza(o, centro) <= f.r && G.copertura(s.mappa, [], centro, o).livello < 3) ferisci(o, f, danno);
+        }
+      } else if (f.f === 'drena') {
+        const preso = ferisci(t, f, R5.tiraDadi(piuDadi(c, f.dadi), { rng }).tot);
+        if (preso > 1 && c.hp < c.hpMax) cura(s, c, Math.floor(preso / 2), eventi, H);
+      } else if (f.f === 'scorza') {
+        const q = f.x === 1 ? 4 + lv : f.x * lv;
+        for (const o of attornoA(s, c, f.chi)) if (o.stato === 'attivo') o.hpTemp = Math.max(o.hpTemp || 0, q);
+      } else if (f.f === 'cura') {
+        for (const o of attornoA(s, c, f.chi)) if (f.soloGiu ? o.stato === 'privo_di_sensi' : o.hp < o.hpMax) cura(s, o, 4 + f.x * lv, eventi, H);
+      } else if (f.f === 'mira') { for (const o of attornoA(s, c, f.chi)) if (o.stato === 'attivo') CO.aggiungi(o, 'mira', { fonte: c.id }); }
+      else if (f.f === 'ispira') { for (const o of attornoA(s, c, f.chi)) if (o.stato === 'attivo') CO.aggiungi(o, 'ispirato', { fonte: c.id, dati: { dado: 6 } }); }
+      else if (f.f === 'sparisci') CO.aggiungi(c, 'invisibile', { fonte: 'strada', scade: { quando: 'inizio', di: c.id } });
+      else if (f.f === 'segna') CO.aggiungi(t, 'segnato', { fonte: c.id, dati: { turni: 20, dannoExtra: [...f.dadi, 0] } });
+      else if (f.f === 'slot') {
+        const max = Math.ceil(lv / 2), k = Object.keys(c.slotMax || {}).map(Number).filter((l) => l <= max && (c.slot[l] || 0) < c.slotMax[l]).sort((a, b) => b - a)[0];
+        if (k) c.slot[k] = (c.slot[k] || 0) + 1;
+      } else if (f.f === 'colpo') {
+        const a = c.attacchi.find((x) => x.tipo === 'mischia') || c.attacchi[0], prima = t.hp + (t.hpTemp || 0);
+        H.colpisci(s, c, t, { ...a, nome: p.nome }, eventi, rng, 'attacco');
+        if (t.hp + (t.hpTemp || 0) < prima && t.stato === 'attivo' && !s.finito) {
+          const q = R5.tiraDadi(piuDadi(c, f.dadi), { rng }).tot;
+          H.infliggi(s, c, t, q, a.tipoDanno, eventi, rng, `${p.nome}: ${q} danni in più`);
+          if (f.prono && t.stato === 'attivo' && !CO.ha(t, 'prono')) { CO.aggiungi(t, 'prono'); H.emetti(s, eventi, { tipo: 'tratto', id: t.id, parola: 'a terra', testo: `${t.nome} finisce a terra.` }); }
+        }
+      }
+    }
+  }
+
+  const SQ_STRADE5E = { STRADE, DAL, POTERE_DAL, FINE_DAL, def, perClasse, di, pendente, effetti, voce, poteri, passivi, motivoNo, usa };
+  if (isNode) module.exports = SQ_STRADE5E;
+  else root.SQ_STRADE5E = SQ_STRADE5E;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

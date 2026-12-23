@@ -37,7 +37,7 @@ function mercato5e(p,s,campo){
 const comeSiGiocaV2=()=>`<p><b>Il Master.</b> La storia la racconta il gioco; se chi ospita mette la chiave di Gemini, un Master IA la arricchisce. A ogni scena un giocatore la legge ad alta voce, poi ognuno vota una scelta. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
  <p><b>Prove.</b> Tra chi ha votato tira il più bravo nell'abilità che serve (Percezione, Atletica, Persuasione…): d20 più caratteristica e competenza, contro la difficoltà scritta sulla scelta. Un 20 riesce sempre, un 1 fallisce sempre.</p>
  <p><b>Combattimento.</b> Al tuo turno tocca una casella chiara per muoverti e un nemico per attaccare; le altre azioni sono in basso. Il tuo dado lo lanci tu, anche scuotendo il telefono. I mostri agiscono da soli.</p>
- <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: portano un occhio crepato, a volte dicono il vero e a volte mentono. A zero la mente si spezza. Si recupera meditando al riposo e al santuario.</p>
+ <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza. Si recupera meditando al riposo e al santuario.</p>
  <p><b>Vita a zero.</b> Cadi e tiri contro la morte: tre successi e ti stabilizzi, tre fallimenti e muori. Un alleato può rialzarti. Al santuario di Aldrenn si può riportare indietro chi è morto, pagando dalla cassa comune.</p>
  <p><b>La discesa.</b> Non si risale: tra un capitolo e l'altro ci si accampa nello strato. Ad Aldrenn si torna solo alla fine di ogni atto.</p>`;
 /* Scheda PG 5e: Stigmi e follie indefinite sotto la Sanità */
@@ -695,9 +695,10 @@ h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button 
  return h;
 }
 /* Poteri di classe e magie note: quello che nello scontro si può davvero usare */
-const scelteDaFare=(s,p)=>s&&p&&is5e(p)?SQ.puntiPendenti(p)+SQ.asiPendenti(p)+SQ.magiePendenti(p):0;
+const STRADE=window.SQ_STRADE5E;
+const scelteDaFare=(s,p)=>s&&p&&is5e(p)?SQ.puntiPendenti(p)+SQ.asiPendenti(p)+SQ.magiePendenti(p)+(STRADE?.pendente(p)?1:0):0;
 function cresciBox(s,p){
- if(!scelteDaFare(s,p))return '';const q=[[SQ.puntiPendenti(p),'punto da spendere','punti da spendere'],[SQ.asiPendenti(p),'aumento di caratteristica','aumenti di caratteristica'],[SQ.magiePendenti(p),'nuova magia','nuove magie']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ');
+ if(!scelteDaFare(s,p))return '';const q=[[SQ.puntiPendenti(p),'punto da spendere','punti da spendere'],[SQ.asiPendenti(p),'aumento di caratteristica','aumenti di caratteristica'],[SQ.magiePendenti(p),'nuova magia','nuove magie'],[STRADE?.pendente(p)?1:0,'strada da scegliere','']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ');
  return `<div class="carta punti cresci"><div><b>${esc(p.nome)} è più forte</b><p class="xs" style="margin:2px 0 0;color:var(--mut)">Livello ${p.livello||1}: ${q}.</p></div><button class="bt sang" data-u="tab:scheda">Scegli</button></div>`;
 }
 /* i tratti di razza che sono già un potere con pulsante (soffio, scatto furioso, intesa) non si ripetono */
@@ -705,7 +706,7 @@ const RZPOT=(razza,x)=>{const n=s=>s.toLowerCase().split(' ')[0];return (window.
 function poteriScheda(p,liv){
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;if(!PV||!MG)return '';
  const riga=(n,sub,d)=>`<div class="carta potere"><b>${esc(n)}</b><span class="xs">${esc(sub)}</span><p class="xs">${esc(d)}</p></div>`;
- const pot=PV.di(p.classe,liv,p.razza).map(x=>riga(x.nome,x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passivi(p.classe,liv).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
+ const pot=PV.di(p.classe,liv,p.razza,p.strada).map(x=>riga(x.nome,x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passivi(p.classe,liv).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
  const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+(MG.REAZIONI.includes(sp.id)?' · parte da sola':''),sp.desc));
  const sl=MG.slotsMassimi(p.classe,liv),car=Object.entries(sl).map(([l,n])=>`liv. ${l}: ${p.slot?.[l]??n}/${n}`).join(' · ');
  return (pot.length?`<div class="sec">Poteri di classe</div><div class="poteri">${pot.join('')}</div>`:'')+(mag.length?`<div class="sec">Magie</div>${car?`<p class="xs mut" style="margin:0 2px 6px">Cariche magiche: ${car}</p>`:''}<div class="poteri">${mag.join('')}</div>`:'');
@@ -752,17 +753,24 @@ function vCreaV4(nPg){
 </div>`;
 }
 /* scelte di livello (punti, aumento di caratteristica, nuove magie): usate dalla scheda classica e dalla v4 */
-function scelteLivello(p,s,al){let h='';
+/* le due strade della classe (js/dnd5e/strade5e.js): la scelta al livello 3, poi il cambio solo al campo */
+function stradaBox(p,s,al){
+ if(!STRADE||!al||s.combat||s.combat5e)return '';const mia=STRADE.di(p),campo=s.fase==='citta';if(!STRADE.pendente(p)&&!(mia&&campo))return '';
+ const carta=x=>`<div class="strada${mia===x?' mia':''}"><b>${esc(x.nome)}</b><i>${esc(x.breve)}</i><ul><li><small>Livello 3</small>${esc(x.tre.t)}</li><li><small>Livello 6</small><b>${esc(x.sei.nome)}.</b> ${esc(x.sei.desc)} Una volta a scontro.</li><li><small>Livello 10</small>${esc(x.dieci.t)}</li></ul>${mia===x?'<span class="xs">La tua strada</span>':`<button class="bt ${mia?'leg':'sang'}" data-u="strada:${esc(p.id)}:${x.id}">${mia?'Cambia strada':'Prendi questa'}</button>`}</div>`;
+ const due=`<div class="strade">${STRADE.perClasse(p.classe).map(carta).join('')}</div>`;
+ return mia?`<details class="carta mt punti" data-k="strada"><summary>La tua strada: ${esc(mia.nome)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Al campo puoi ancora cambiarla.</p>${due}</details>`:`<div class="carta mt punti"><b>Scegli la tua strada</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ognuna ti cambia il modo di combattere. Puoi cambiarla solo al campo.</p>${due}</div>`;
+}
+function scelteLivello(p,s,al){let h=STRADE?.pendente(p)?stradaBox(p,s,al):'';
    const pp=SQ.puntiPendenti(p);if(pp>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pp===1?'1 punto da spendere':pp+' punti da spendere'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ogni livello dà un punto per una caratteristica. Quella che conta di più per te è <b>${glN(D5.CLASSI[p.classe]?.statPri||'FOR')}</b>; Costituzione dà più Vita.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt ${k===D5.CLASSI[p.classe]?.statPri?'sang':'leg'}" data-u="punto5e:${p.id}:${k}" ${(p.stats[k]||10)>=18?'disabled':''}>+1 ${glN(k)} (${p.stats[k]||10})</button>`).join('')}</div></div>`;
    const asi=SQ.asiPendenti(p);if(asi>0&&al&&!s.combat&&!s.combat5e){const A=APP.asi&&APP.asi.pid===p.id?APP.asi.v:{},tot=Object.values(A).reduce((x,y)=>x+y,0);h+=`<div class="carta mt punti"><b>Aumento di caratteristica</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegli +2 a una caratteristica o +1 a due (max 20). ${tot}/2 scelti.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="asi:${p.id}:${k}" ${(p.stats[k]||10)+(A[k]||0)>=20||tot>=2?'disabled':''}>+1 ${glN(k)} (${(p.stats[k]||10)+(A[k]||0)})</button>`).join('')}</div><div class="row mt"><button class="bt leg" data-u="asi_reset:${p.id}">Azzera</button><button class="bt sang" data-u="asi_ok:${p.id}" ${tot===2?'':'disabled'}>Conferma</button></div></div>`}
    const mg=SQ.magiePendenti(p);if(mg>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${mg===1?'Una nuova magia da imparare':mg+' nuove magie da imparare'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegline ${mg===1?'una':'una alla volta'}: resta tua per tutta la campagna.</p><div class="magie-lista">${SQ.magieImparabili(p).map(sp=>`<button class="bt leg magia" data-u="impara:${p.id}:${sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto'}</span><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div></div>`;
- return h}
+ return h+(STRADE?.pendente(p)?'':stradaBox(p,s,al))}
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 /* dati della scheda v4 di un personaggio 5e: usati dalla scheda e dallo scontro (zaino, scheda dell'alleato) */
 function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.RAZZE[p.razza]?.nome||p.razza,hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
- const poteri=PV&&MG?PV.di(p.classe,liv,p.razza).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passivi(p.classe,liv).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
+ const poteri=PV&&MG?PV.di(p.classe,liv,p.razza,p.strada).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passivi(p.classe,liv).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome,ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome,ico:'armatura'}]:[];
  const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');
@@ -879,7 +887,7 @@ function vTavoloClassico(){
  <p><b>Prove.</b> La tenta chi tra i votanti ha la caratteristica più alta: d20 più la caratteristica, contro il numero sulla carta.</p>
  <p><b>Tabellone.</b> Votate la stanza dove muovere la pedina rossa. Si gira la carta: mostro, evento, reperto, trappola, riposo o mercante. In fondo finisce il capitolo.</p>
  <p><b>Combattimento.</b> Al tuo turno trascina una carta azione su un nemico. Il dado lo tira il telefono che ospita. Poi attaccano i mostri.</p>
- <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: portano un occhio crepato, a volte dicono il vero e a volte mentono. A zero la mente si spezza e il personaggio torna in superficie svuotato. Si recupera meditando al riposo e al tempio.</p>
+ <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza e il personaggio torna in superficie svuotato. Si recupera meditando al riposo e al tempio.</p>
  <p><b>Vita a zero.</b> Sei a terra: un alleato può rialzarti. Se lo scontro finisce prima, l'Ordine della Corda ti riporta su senza zaino.</p>`}
  <p class="xs" style="color:var(--mut)">Icone: game-icons.net (Lorc, Delapouite e altri, CC BY 3.0). Suoni fatti con earshot.</p></div>`;
 }
@@ -1227,6 +1235,7 @@ document.addEventListener('click',e=>{
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}
   case 'punto5e':{const [pid,st]=v.split(':');return manda({type:'punto5e',pid,stat:st})}
+  case 'strada':{const [pid,strada]=v.split(':');return manda({type:'strada',pid,strada})}
   case 'asi_reset':{APP.asi=null;return render()}
   case 'asi_ok':{const A=APP.asi&&APP.asi.pid===v?APP.asi.v:null;if(!A)return;APP.asi=null;return manda({type:'asi',pid:v,stats:A})}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();vista3d=m;u.textContent=etichettaVista(m)}return}

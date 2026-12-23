@@ -9,6 +9,7 @@ const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_D
 const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const SP5=()=>typeof module!=='undefined'?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
+const STR5=()=>typeof module!=='undefined'?require('./dnd5e/strade5e.js'):root.SQ_STRADE5E;
 const SN5=()=>typeof module!=='undefined'?require('./dnd5e/sanita5e.js'):root.SQ_SANITA5E;
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
 /* SRD 5.1 (CC-BY-4.0): vantaggio/svantaggio. Non si sommano: contano solo come +1, -1 o 0. */
@@ -75,6 +76,7 @@ function pulisciPg(pg,dev){
   p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
   if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotsMassimi(p.classe,p.livello||1);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
   if(pg.tenaciaUsata)p.tenaciaUsata=true;
+  if(STR5()?.di({strada:pg.strada,classe:p.classe,livello:20}))p.strada=pg.strada;
   if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
   if(pg.magieFatte)p.magieFatte=clamp(+pg.magieFatte||0,0,19);
   if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,19);
@@ -524,6 +526,11 @@ SQ.applica=(S,a,ctx)=>{
   const hp0=SQ.hpMax(p);ks.forEach(k=>{p.stats[k]=(p.stats[k]||10)+st[k]});p.asiFatti=(p.asiFatti||0)+1;p.scelteInSospeso=SQ.asiPendenti(p);
   p.hpMax=R5x().hpMax(p);p.hp=Math.min(p.hpMax,p.hp+Math.max(0,p.hpMax-hp0));p.ca=R5x().calcolaCA(p);
   log(S,`cresce: ${ks.map(k=>`${k} +${st[k]}`).join(', ')}.`,'crit',p.nome);return}
+ /* la strada della classe (dal livello 3): si sceglie quando si vuole, si cambia solo al campo */
+ case 'strada':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
+  const x=STR5().def(a.strada);if(!x||x.classe!==p.classe)return 'Strada non valida';if((p.livello||1)<STR5().DAL)return `Si sceglie dal livello ${STR5().DAL}`;
+  if(p.strada===x.id)return 'È già la tua strada';if(p.strada&&S.fase!=='citta')return 'Si cambia strada solo al campo';
+  p.strada=x.id;p.ca=R5x().calcolaCA(p);log(S,`prende la strada: ${x.nome}.`,'crit',p.nome);return}
  case 'lascia':{if(!mio)return 'Non tuo';S.membri=S.membri.filter(x=>x!==a.pid);log(S,'lascia la compagnia.','',p.nome);if(S.combat&&togliDaOrdine(S,a.pid))avanzaTurno(S);else if(S.combat&&!attivi(S).length)sconfitta(S);return}
  case 'compra':{if(!mio)return 'Non tuo';const o=OGGETTI[a.item];const merc=S.fase==='stanza'&&S.stanza?.tipo==='mercante';
   if(!o||!o.prezzo)return 'Non in vendita';if(S.fase!=='citta'&&!merc)return 'Il negozio è in città';

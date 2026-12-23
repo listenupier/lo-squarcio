@@ -1,6 +1,7 @@
 /* Visioni private: sotto il 30% di Sanità un eroe vede e sente cose che gli altri non hanno.
    Le calcola il suo telefono, sempre uguali per la stessa scena (niente passa in rete, gli altri vedono la scena vera).
-   Portano sempre lo stesso segno (occhio crepato e «solo tu lo vedi») e possono mentire.
+   Portano un occhio e «solo tu lo vedi», e possono mentire. Il segno che si impara: chi mente ha l'occhio crepato e le
+   lettere che tremano; chi dice il vero ha l'occhio intero e le lettere ferme. Il gioco lo suggerisce, non lo spiega.
    Non toccano mai mappa, Vita, pulsanti e avvisi dei capi: quelli dicono sempre il vero. */
 (function (root) {
   'use strict';
@@ -101,12 +102,12 @@
     return presi;
   }
 
-  const OCCHIO = '<svg class="visione-occhio" viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10C6 3 11 1 16 1s10 2 15 9c-5 7-10 9-15 9S6 17 1 10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="10" r="4.4" fill="currentColor"/><path d="M17 1l-2 5 3 3-4 4 2 6" fill="none" stroke="#c8321f" stroke-width="1.6"/></svg>';
+  const occhio = (vera) => '<svg class="visione-occhio" viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10C6 3 11 1 16 1s10 2 15 9c-5 7-10 9-15 9S6 17 1 10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="10" r="4.4" fill="currentColor"/>' + (vera ? '' : '<path d="M17 1l-2 5 3 3-4 4 2 6" fill="none" stroke="#c8321f" stroke-width="1.6"/>') + '</svg>';
   const pulisci = (t) => String(t).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
   // chi: nome da scrivere se sullo stesso telefono giocano in due
   // breve: nello scontro basta l'occhio, la scritta c'è solo se serve un nome
   function html(v, chi, breve) {
-    return v ? `<aside class="visione" role="note"><span class="visione-chi">${OCCHIO}${chi ? `Solo ${pulisci(chi)} lo vede` : breve ? '' : 'Solo tu lo vedi'}</span><span class="visione-t">${pulisci(v.testo)}</span></aside>` : '';
+    return v ? `<aside class="visione${v.vera ? ' vera' : ''}" role="note"><span class="visione-chi">${occhio(v.vera)}${chi ? `Solo ${pulisci(chi)} lo vede` : breve ? '' : 'Solo tu lo vedi'}</span><span class="visione-t">${pulisci(v.testo)}</span></aside>` : '';
   }
 
   const SQ_VISIONI = { SOGLIA, LUOGO, COMPAGNO, LOTTA, INDIZI, VERO, quota, attiva, scena, lotta, notte, html };

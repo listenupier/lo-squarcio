@@ -9,6 +9,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
 
   const FISICI = ['contundente', 'perforante', 'tagliente'];
@@ -88,19 +89,19 @@
   };
   const passivi = (classe, livello) => (PASSIVI[classe] || []).filter((p) => (livello || 1) >= p.lv);
 
-  // poteri della classe, poi quello della razza (razze5e.js)
-  const di = (classe, livello, razza) => (POTERI[classe] || []).concat(RZ.poteri(razza)).filter((p) => (livello || 1) >= p.lv);
-  const trovaP = (c, id) => di(c.classe, c.livello, c.razza).find((p) => p.id === id);
+  // poteri della classe, poi quello della strada (strade5e.js) e quello della razza (razze5e.js)
+  const di = (classe, livello, razza, strada) => (POTERI[classe] || []).concat(STR.poteri(classe, livello || 1, strada), RZ.poteri(razza)).filter((p) => (livello || 1) >= p.lv);
+  const trovaP = (c, id) => di(c.classe, c.livello, c.razza, c.strada).find((p) => p.id === id);
 
-  function usiIniziali(classe, livello, razza) {
+  function usiIniziali(classe, livello, razza, strada) {
     const o = {};
-    for (const p of di(classe, livello, razza)) if (p.usi) o[p.id] = p.usi(livello || 1);
+    for (const p of di(classe, livello, razza, strada)) if (p.usi) o[p.id] = p.usi(livello || 1);
     return o;
   }
   // salvataggi aperti a metà scontro prima dei poteri: si danno le cariche piene
   function rimasti(c, p) {
     if (!p.usi) return null;
-    if (!c.poteri) c.poteri = usiIniziali(c.classe, c.livello, c.razza);
+    if (!c.poteri) c.poteri = usiIniziali(c.classe, c.livello, c.razza, c.strada);
     return c.poteri[p.id] == null ? p.usi(c.livello || 1) : c.poteri[p.id];
   }
 
@@ -115,11 +116,12 @@
     if (p.id === 'punizione' && CO.ha(c, 'punizione')) return 'gia_attivo';
     if (p.id === 'ira' && CO.ha(c, 'ira')) return 'gia_attivo';
     if (p.id === 'recupero_arcano' && slotDaRidare(c) === null) return 'cariche_piene';
+    if (p.strada) return p.id === 'str_vena_storta' && slotDaRidare(c) === null ? 'cariche_piene' : STR.motivoNo(s, c, p);
     return null;
   }
 
   function elenco(s, c) {
-    return di(c.classe, c.livello, c.razza).map((p) => {
+    return di(c.classe, c.livello, c.razza, c.strada).map((p) => {
       const motivo = motivoNo(s, c, p);
       return { id: p.id, nome: p.nome, breve: p.breve, desc: p.desc, costo: p.costo, bersaglio: p.bersaglio || 'nessuno', rimasti: rimasti(c, p), ok: !motivo, motivo };
     });
@@ -218,7 +220,7 @@
       }
       case 'scatto_furioso': s.turno.movimento += CO.velocita(c); c.hpTemp = Math.max(c.hpTemp || 0, R5.pb(lv)); di1(`${c.nome} abbassa la testa e carica.`); break;
       case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
-      default: return H.ko('potere_sconosciuto');
+      default: if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
     H.controllaFine(s, eventi);
     return H.ok(eventi);
