@@ -53,7 +53,7 @@ test('scontro v4: turno di un alleato mostra cosa fa e la sua scheda', () => {
   const v = { tuoTurno: false, turnoDiPg: true, turnoDi: 'Maren', round: 2, risorse: {}, pedine: [], log: ['Borin colpisce.', 'Maren lancia Benedizione.'] };
   assert.strictEqual(SV.cheFa(v), 'Maren lancia Benedizione.');
   const h = SV.vista(v, { titolo: 'Attendi', div: { prioritarie: [], manovre: [] }, pan: 'alleato', sc: null, alleato: '<div class="sk4c">x</div>' });
-  assert.match(h, /Scheda di Maren/);
+  assert.match(h, /Scheda <small>di Maren/);
   assert.match(h, /sv4-foglio/);
   assert.match(h, /Maren lancia Benedizione/);
 });

@@ -335,3 +335,7 @@
 @media (orientation:landscape) and (max-height:560px) and (max-width:780px){
  :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-ca{display:none!important}
 }
+/* «Scheda di X» nella vista d'attesa: il nome va a capo sotto, mai tagliato */
+:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-voce{width:100%;min-width:0}
+:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{min-width:0}
+:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et small{display:block;max-width:none;white-space:normal;overflow-wrap:anywhere;font-size:12.5px;color:var(--sv-osso-2,#cbbfa3)}

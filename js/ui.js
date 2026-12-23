@@ -758,7 +758,7 @@ function vSchedaV4(p,s,al,citta,lista){
  return SQ_SCHEDA_V4.vista({...datiSchedaV4(p),scelte:scelteLivello(p,s,al),sotto});
 }
 /* scontro v4: zaino del proprio personaggio e scheda di chi è di turno */
-function zainoScontroV4(sc,v){const id=v?.tuoTurno?sc?.ordine?.[sc.idx]:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],sotto:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
+function zainoScontroV4(sc,v){const id=v?.tuoTurno?sc?.ordine?.[sc.idx]:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],primo:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
 function alleatoScontroV4(sc){const id=sc?.ordine?.[sc.idx],c=id&&sc.creature?.[id];if(!c||c.lato!=='pg'||id===mio()?.id||!window.SQ_SCHEDA_V4)return '';const p=schedaPg5e(id);if(!p||!is5e(p))return '';try{return SQ_SCHEDA_V4.compatta({...datiSchedaV4(p),hp:c.hp??p.hp})}catch(e){console.error('alleato v4',e);return ''}}
 function vScheda(){
  if(document.documentElement.dataset.ui==='aaa'&&D5&&R5){const n=Object.keys(APP.miei).length;if(!n||APP.creaNuovo){try{return vCreaV4(n)}catch(e){console.error('crea v4',e)}}}
