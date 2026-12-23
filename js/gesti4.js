@@ -110,6 +110,13 @@
     patto_oscuro: { gesto: 'magia', segno: 'cerchio', rosso: true, sulBersaglio: true },
     ispirazione: { gesto: 'potere', segno: 'onde', sulBersaglio: true },
     forma: { gesto: 'furia', segno: 'artigli' },
+    // Ecomante (js/dnd5e/ecomante5e.js)
+    eco_nota: { gesto: 'magia', segno: 'onde', rosso: true, sulBersaglio: true },
+    eco_presta: { gesto: 'potere', segno: 'fiato', sulBersaglio: true },
+    eco_falso: { gesto: 'magia', segno: 'cerchio', rosso: true, sulBersaglio: true },
+    eco_coro: { gesto: 'furia', segno: 'onde', rosso: true, sulBersaglio: true },
+    str_custode_nomi: { gesto: 'potere', segno: 'croce', colonna: true },
+    str_bocca_vuota: { gesto: 'magia', segno: 'schegge', rosso: true, sulBersaglio: true },
     // poteri delle strade (js/dnd5e/strade5e.js)
     ...Object.fromEntries(['muraglia', 'custodia', 'mano_viva', 'scriba_scudi', 'radice'].map((k) => ['str_' + k, { gesto: 'potere', segno: 'croce', colonna: true }])),
     ...Object.fromEntries(['frana', 'mille_mani', 'sangue_caldo', 'patto_coro'].map((k) => ['str_' + k, { gesto: 'furia', segno: 'schegge', rosso: true }])),

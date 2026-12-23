@@ -8,6 +8,7 @@
   const DN = isNode ? require('./danno5e.js') : root.SQ_DANNO5E;
   const CR = isNode ? require('./creatura5e.js') : root.SQ_CREATURA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+  const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
   const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
@@ -308,6 +309,7 @@
     } else if (d.stato === 'privo_di_sensi' && bers.hp === 0) {
       emetti(s, eventi, { tipo: 'cade', id: bers.id, testo: `${bers.nome} cade privo di sensi.` });
     }
+    EC.raccogli(s, bers, eventi, { emetti });
     if (bers.concentrazione && d.inflitti > 0) {
       const cc = CO.controllaConcentrazione(bers, d.inflitti, { rng });
       if (!cc.mantenuta) MG.rompiConcentrazione(s, bers);

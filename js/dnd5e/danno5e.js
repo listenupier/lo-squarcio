@@ -26,7 +26,7 @@
     }
     if (attacco.tipo === 'distanza' && !SP.tiroPulito(att, attacco)) {
       const minaccia = (contesto.creature || []).some((c) =>
-        c.lato !== att.lato && c.stato === 'attivo' && c.id !== att.id && G.distanza(c, att) === 1);
+        c.lato !== att.lato && c.stato === 'attivo' && c.id !== att.id && G.distanza(c, att) === 1) && !attacco.vicino;
       if (minaccia) {
         svantaggio = true;
         motivi.push('nemico adiacente');

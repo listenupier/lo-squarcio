@@ -8,6 +8,7 @@
   const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
 
+  const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
@@ -68,7 +69,7 @@
   function daPg(pg, pos) {
     const attacchi = (pg.armi || []).map((a) => attaccoDaArma(pg, a)).filter(Boolean);
     if (!attacchi.length) attacchi.push(colpoSenzArmi(pg));
-    return SP.applica(RP.applica(RZ.applica(base({
+    return SP.applica(RP.applica(RZ.applica(EC.applica(base({
       lato: 'pg',
       id: pg.id,
       nome: pg.nome,
@@ -96,7 +97,7 @@
       follieIndefinite: [...(pg.follieIndefinite || [])],
       stigmi: [...(pg.stigmi || [])],
       ref: pg
-    }), pg), pg), pg);
+    })), pg), pg), pg);
   }
 
   function daMostro(scheda, pos, uid) {

@@ -116,6 +116,15 @@
       sei: { nome: 'Lamento', breve: 'danni e paura in un\'area', desc: 'Azione: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 psichici e, se non resistono con la Saggezza, hanno paura. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
       dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
 
+    custode_nomi: { classe: 'ecomante', nome: 'Custode dei nomi', breve: 'I morti ti seguono perché li chiami per nome.',
+      tre: { t: 'Cominci ogni scontro con una Voce in più.', fx: [{ fa: 'voci', n: 1 }] },
+      sei: { nome: 'Appello', breve: 'rialza chi è a terra', desc: 'Azione bonus: tu e i compagni in piedi entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello; quelli a terra si rialzano con altrettanta Vita.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }, { f: 'cura', chi: 6, x: 1, soloGiu: 1, anche: 1 }] },
+      dieci: { t: 'La prima volta che cadresti in ogni scontro resti in piedi con 1 di Vita.', fx: [{ fa: 'regge' }] } },
+    bocca_vuota: { classe: 'ecomante', nome: 'Bocca vuota', breve: 'Hai smesso di chiederti di chi sia la voce.',
+      tre: { t: 'Quando paghi con la Sanità, ogni Voce che manca ti costa 2 invece di 3.', fx: [{ fa: 'sconto', n: 1 }] },
+      sei: { nome: 'Urlo vuoto', breve: 'danni e paura in un\'area', desc: 'Azione bonus: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 di danni psichici e hanno paura. Chi resiste con la Saggezza subisce metà e non ha paura.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
+      dieci: { t: 'Fai danni in più a chi è sotto metà Vita, anche con il Sussurro.', fx: [dado(8, 'ferito', 'tutto')] } },
+
     radice: { classe: 'druido', nome: 'Radice', breve: 'Quello che tagliano ricresce.',
       tre: { t: 'Le tue cure ridanno più Vita.', fx: [{ fa: 'cura_piu', n: 3 }] },
       sei: { nome: 'Linfa', breve: 'cura tutti i vicini', desc: 'Azione bonus: tu e i compagni feriti entro 6 caselle recuperate Vita pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'cura', chi: 6, x: 1 }] },
@@ -154,7 +163,7 @@
   // un potere con azione d'area non si spreca a vuoto
   function motivoNo(s, c, p) {
     const vuoto = (f) => (f.f === 'scoppio' && f.su === 'me' && !Object.values(s.creature).some((o) => o.lato !== c.lato && o.stato === 'attivo' && G.distanza(o, c) <= f.r))
-      || (f.f === 'cura' && !attornoA(s, c, f.chi).some((o) => (f.soloGiu ? o.stato === 'privo_di_sensi' : o.hp < o.hpMax)));
+      || (f.f === 'cura' && !f.anche && !attornoA(s, c, f.chi).some((o) => (f.soloGiu ? o.stato === 'privo_di_sensi' : o.hp < o.hpMax)));
     return p.fai.some(vuoto) ? 'nessun_bersaglio' : null;
   }
 

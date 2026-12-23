@@ -63,7 +63,7 @@ const ico=(k,cls='ic')=>{if(IC[k])return IC[k](cls);if(k.startsWith('o_')){const
 const icoIn=(k,x,y,s,col)=>IC[k]?IC[k]('').replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" height="${s}" style="color:${col}" `):'';
 const IMG=window.SQ_IMG;
 /* una riga per scegliere la classe senza conoscere D&D */
-const RUOLO5={guerriero:'Regge e colpisce, sempre',barbaro:'Furia: tanta vita, tanto danno',ladro:'Colpisce dove fa più male',ranger:'Caccia da lontano',chierico:'Cura e combatte',paladino:'Scudo del gruppo, colpi sacri',mago:'Magie potenti, corpo fragile',stregone:'Poche magie, spinte al limite',warlock:'Un patto, un raggio che non finisce',bardo:'Aiuta tutti, sa un po’ di tutto',druido:'Natura: cura e protegge',monaco:'Veloce, a mani nude'};
+const RUOLO5={guerriero:'Regge e colpisce, sempre',barbaro:'Furia: tanta vita, tanto danno',ladro:'Colpisce dove fa più male',ranger:'Caccia da lontano',chierico:'Cura e combatte',paladino:'Scudo del gruppo, colpi sacri',mago:'Magie potenti, corpo fragile',stregone:'Poche magie, spinte al limite',warlock:'Un patto, un raggio che non finisce',bardo:'Aiuta tutti, sa un po’ di tutto',druido:'Natura: cura e protegge',monaco:'Veloce, a mani nude',ecomante:'Usa le voci dei caduti, paga con la mente'};
 const emblemaOverlay=gilda=>{
  const svg=ART.emblema(gilda,'em-svg');
  return `<span class="pg-em" title="${esc(GILDE[gilda]?.n||gilda)}">${IMG?.wrap?IMG.wrap('em_'+gilda,svg,'em-slot',gilda):svg}</span>`;
@@ -288,7 +288,7 @@ function lezione5e(v){
 }
 /* pulsante di un potere o di una magia: nome, cosa fa, quante volte resta. «piena» aggiunge la descrizione */
 function mossa5e(a,v,piena){
- const resto=a.resto==null?'':`<i class="mossa-n">${a.resto}</i>`;
+ const resto=a.prezzo?`<i class="mossa-n">${esc(a.prezzo)}</i>`:a.resto==null?'':`<i class="mossa-n">${a.resto}</i>`;
  return `<button class="bt mossa${a.potere?' pot':a.incantesimo?' inc':''}" data-u="s5e:${a.k}" aria-pressed="${v.modo===a.k}" ${a.ok?'':'disabled'}><b>${esc(a.n)}</b>${resto}${a.d?`<span>${esc(a.d)}</span>`:''}${piena&&a.desc?`<small>${esc(a.desc)}${a.bonus&&!/^Azione bonus/.test(a.desc)?' <em>Azione bonus.</em>':''}</small>`:''}</button>`;
 }
 function vScontro5e(){
@@ -850,7 +850,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
    h+=`<div class="sec">Scegli chi sei</div><div class="pick">${D5.ARCHETIPI.map(a=>`<button class="carta" data-u="arch:${a.id}" aria-pressed="${N.archetipo===a.id}"><span class="eroe-img">${ritratto({razza:a.razza,nome:a.nome,genere:N.genere,background:N.background})}</span><b>${esc(a.nome)}</b><span class="xs">${esc(a.ruolo)}</span><span class="xs mut">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span></button>`).join('')}</div>`;
   }else{
    h+=`<div class="sec">Razza (9)</div><div class="pick">${Object.entries(D5.RAZZE).map(([k,r])=>`<button class="carta" data-u="razza5e:${k}" aria-pressed="${N.razza===k}">${razzaThumb(k,N.genere)}<b>${esc(r.nome)}</b><span class="xs">${r.vel} caselle a turno${r.scurovisione?', vede al buio':''}</span></button>`).join('')}</div>`;
-   h+=`<div class="sec">Classe (12)</div><div class="pick">${Object.entries(D5.CLASSI).map(([k,cl])=>`<button class="carta" data-u="classe5e:${k}" aria-pressed="${N.classe===k}">${emb5e(cl)}<b>${esc(cl.nome)}</b><span class="xs">${esc(RUOLO5[k]||cl.gilda)}</span></button>`).join('')}</div>`;
+   h+=`<div class="sec">Classe (${Object.keys(D5.CLASSI).length})</div><div class="pick">${Object.entries(D5.CLASSI).map(([k,cl])=>`<button class="carta" data-u="classe5e:${k}" aria-pressed="${N.classe===k}">${emb5e(cl)}<b>${esc(cl.nome)}</b><span class="xs">${esc(RUOLO5[k]||cl.gilda)}</span></button>`).join('')}</div>`;
    h+=`<div class="sec">Seme di Paura</div><div class="pick">${D5.SEMI_PAURA.map(sp=>`<button class="carta" data-u="seme:${sp.id}" aria-pressed="${N.semePaura===sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div>`;
   }
  }else{
@@ -1204,10 +1204,10 @@ document.addEventListener('click',e=>{
   case 'gilda':APP.nuovo.gilda=v;return render();
   case 'genere':APP.nuovo.genere=v==='f'?'f':'m';return render();
   case 'bg':APP.nuovo.background=v;return render();
-  case 'modo':APP.nuovo.modo=v;if(v==='custom')APP.nuovo.archetipo=null;else if(!APP.nuovo.archetipo)APP.nuovo.archetipo=D5?.ARCHETIPI?.[0]?.id||'muro';return render();
+  case 'modo':APP.nuovo.modo=v;if(D5&&!D5.RAZZE[APP.nuovo.razza])APP.nuovo.razza='umano';if(v==='custom')APP.nuovo.archetipo=null;else if(!APP.nuovo.archetipo)APP.nuovo.archetipo=D5?.ARCHETIPI?.[0]?.id||'muro';return render();
   case 'arch':{const ar=D5?.ARCHETIPI.find(a=>a.id===v);if(ar){APP.nuovo.archetipo=ar.id;APP.nuovo.razza=ar.razza;APP.nuovo.classe=ar.classe;APP.nuovo.semePaura=ar.semePaura}return render()}
   case 'razza5e':if(APP.nuovo.modo==='archetipo'){APP.nuovo.modo='custom';APP.nuovo.archetipo=null}APP.nuovo.razza=v;return render();
-  case 'classe5e':if(APP.nuovo.modo==='archetipo'){APP.nuovo.modo='custom';APP.nuovo.archetipo=null}APP.nuovo.classe=v;return render();
+  case 'classe5e':if(APP.nuovo.modo==='archetipo'){APP.nuovo.modo='custom';APP.nuovo.archetipo=null}APP.nuovo.classe=v;if(D5&&!D5.RAZZE[APP.nuovo.razza])APP.nuovo.razza='umano';return render();
   case 'seme':if(APP.nuovo.modo==='archetipo'){APP.nuovo.modo='custom';APP.nuovo.archetipo=null}APP.nuovo.semePaura=v;return render();
   case 'prologo_via':{LS.set('sq_prologo',S()?.c?.seme);const e=$('#prologo');if(e){e.classList.add('via');setTimeout(()=>e.remove(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:500)}SFX.play('pagina');return}
   case 'rapida':{if(LS.get('sq_lobby')&&u.dataset.sicuro!=='1'){u.dataset.sicuro='1';toast('Sovrascrive la partita salvata: tocca di nuovo per confermare');return}

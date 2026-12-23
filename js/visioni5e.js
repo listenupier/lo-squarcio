@@ -5,10 +5,11 @@
    Non toccano mai mappa, Vita, pulsanti e avvisi dei capi: quelli dicono sempre il vero. */
 (function (root) {
   'use strict';
-  const SOGLIA = 0.3, NOTTE = 0.29, DAL_STRATO = 2;
+  const SOGLIA = 0.3, SOGLIA_ECOMANTE = 0.5, NOTTE = 0.29, DAL_STRATO = 2;
 
   const quota = (p) => { const m = Number(p && p.sanMax) || 50; return (Number.isFinite(p && p.san) ? p.san : m) / m; };
-  const attiva = (p) => Boolean(p && p.v5e && p.stato === 'ok' && quota(p) < SOGLIA);
+  const ecomante = (p) => Boolean(p && p.classe === 'ecomante'); // sente prima, e sulle scelte sente il vero
+  const attiva = (p) => Boolean(p && p.v5e && p.stato === 'ok' && quota(p) < (ecomante(p) ? SOGLIA_ECOMANTE : SOGLIA));
 
   // numero fisso da un testo: stessa scena e stesso eroe, stessa visione anche dopo aver ricaricato la pagina
   function semeDa(...pezzi) {
@@ -67,9 +68,10 @@
     if (!attiva(pg) || !id) return null;
     const r = semeDa(seme, id, pg.id), k = r();
     if (scelte.length > 1 && k < 0.5) {
-      const tipo = r() < 0.5 ? 'lotta' : 'mente', dice = r() < 0.5;
+      const tipo = r() < 0.5 ? 'lotta' : 'mente', dice = r() < 0.5 || ecomante(pg);
       const vere = scelte.filter((o) => VERO[tipo](o)), false_ = scelte.filter((o) => !VERO[tipo](o));
       const vera = dice ? vere.length > 0 : !false_.length;
+      if (!vera && ecomante(pg)) return null;
       const o = scegli(vera ? vere : false_, r);
       return { tipo, vera, testo: scegli(INDIZI[tipo], r).replace('{o}', o.t) };
     }

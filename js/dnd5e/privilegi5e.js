@@ -10,6 +10,7 @@
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
+  const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
 
   const FISICI = ['contundente', 'perforante', 'tagliente'];
@@ -77,6 +78,8 @@
     ]
   };
 
+  POTERI.ecomante = EC.POTERI; // ecomante5e.js
+
   // Passivi: solo descrizione per la scheda, gli effetti sono nei ganci più sotto e in creatura5e
   const PASSIVI = {
     guerriero: [{ lv: 3, nome: 'Campione', desc: 'Fai un colpo critico anche con 19 sul dado da 20.' }, { lv: 5, nome: 'Attacco extra', desc: 'Attacchi due volte con un\'azione (tre dal livello 11).' }],
@@ -85,7 +88,8 @@
     paladino: [{ lv: 5, nome: 'Attacco extra', desc: 'Attacchi due volte con un\'azione.' }],
     monaco: [{ lv: 5, nome: 'Attacco extra', desc: 'Attacchi due volte con un\'azione.' }],
     ladro: [{ lv: 1, nome: 'Attacco furtivo', desc: 'Una volta per turno, se hai vantaggio o un alleato è accanto al bersaglio: 1 dado da 6 di danni in più, uno in più ogni due livelli.' }],
-    warlock: [{ lv: 2, nome: 'Patto feroce', desc: 'Ogni raggio della Deflagrazione Occulta aggiunge il tuo Carisma ai danni.' }]
+    warlock: [{ lv: 2, nome: 'Patto feroce', desc: 'Ogni raggio della Deflagrazione Occulta aggiunge il tuo Carisma ai danni.' }],
+    ecomante: EC.PASSIVI
   };
   const passivi = (classe, livello) => (PASSIVI[classe] || []).filter((p) => (livello || 1) >= p.lv);
 
@@ -110,6 +114,7 @@
     if (p.costo === 'bonus' && !s.turno.bonus) return 'nessuna_azione_bonus';
     if (p.costo === 'azione' && !s.turno.azione) return 'nessuna_azione';
     if (p.costo === 'attacco' && !s.turno.azione && s.turno.attacchiRimasti <= 0) return 'nessuna_azione';
+    if (p.voci && !EC.prezzo(c, p).ok) return 'mancano_voci';
     if (p.id === 'impeto' && s.turno.azione) return 'hai_ancora_azione';
     if (p.id === 'recupera_fiato' && c.hp >= c.hpMax) return 'sei_illeso';
     if (p.id === 'mira_ferma' && (s.turno.movimento < c.vel || CO.ha(c, 'mira'))) return 'ti_sei_mosso';
@@ -123,7 +128,7 @@
   function elenco(s, c) {
     return di(c.classe, c.livello, c.razza, c.strada).map((p) => {
       const motivo = motivoNo(s, c, p);
-      return { id: p.id, nome: p.nome, breve: p.breve, desc: p.desc, costo: p.costo, bersaglio: p.bersaglio || 'nessuno', rimasti: rimasti(c, p), ok: !motivo, motivo };
+      return { id: p.id, nome: p.nome, breve: p.breve, desc: p.desc, costo: p.costo, bersaglio: p.bersaglio || 'nessuno', rimasti: rimasti(c, p), ...(p.voci ? { prezzo: EC.etichetta(c, p) } : {}), ok: !motivo, motivo };
     });
   }
 
@@ -220,7 +225,7 @@
       }
       case 'scatto_furioso': s.turno.movimento += CO.velocita(c); c.hpTemp = Math.max(c.hpTemp || 0, R5.pb(lv)); di1(`${c.nome} abbassa la testa e carica.`); break;
       case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
-      default: if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
+      default: if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
     H.controllaFine(s, eventi);
     return H.ok(eventi);

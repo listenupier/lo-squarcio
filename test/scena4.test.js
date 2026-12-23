@@ -46,7 +46,7 @@ test('eroi generici: ogni razza, genere e classe del gioco ha la sua figura, fro
 
 test('ogni figura dipinta ha il suo file, e il prestito copre tutte le classi', () => {
   for (const d of Object.values(S.DIPINTE)) for (const l of ['fronte', 'retro']) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', d.file + '-' + l + '.webp')), d.file + ' ' + l);
-  assert.equal(Object.keys(S.PRESTITO).length, 12);
+  assert.equal(Object.keys(S.PRESTITO).length, 13);
 });
 
 test('la sagoma poggia sulla casella e l\'ombra cade in basso a sinistra da ogni lato', () => {

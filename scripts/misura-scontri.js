@@ -24,12 +24,13 @@ const KIT = {
   mago: ['gnomo', { INT: 16, DES: 14, COS: 14, SAG: 12, CAR: 8, FOR: 8 }, ['bastone'], null, false],
   stregone: ['tiefling', { CAR: 16, DES: 14, COS: 14, SAG: 10, INT: 10, FOR: 8 }, ['pugnale'], null, false],
   warlock: ['tiefling', { CAR: 16, DES: 14, COS: 14, SAG: 10, INT: 10, FOR: 8 }, ['pugnale'], 'armatura_cuoio', false],
+  ecomante: ['umano', { SAG: 16, DES: 14, COS: 14, INT: 10, CAR: 10, FOR: 8 }, ['pugnale'], 'armatura_cuoio', false],
   bardo: ['mezzelfo', { CAR: 16, DES: 14, COS: 14, SAG: 10, INT: 10, FOR: 8 }, ['stocco'], 'armatura_cuoio', false]
 };
 const GRUPPI = {
   guerriero: ['guerriero'], mago: ['mago'], ladro: ['ladro'],
   due_forti: ['guerriero', 'chierico'], due_agili: ['ladro', 'ranger'],
-  tre: ['guerriero', 'chierico', 'ladro'], tre_fragili: ['mago', 'bardo', 'warlock'], tre_misti: ['barbaro', 'druido', 'stregone'],
+  tre: ['guerriero', 'chierico', 'ladro'], tre_fragili: ['mago', 'bardo', 'warlock'], eco: ['ecomante'], due_eco: ['guerriero', 'ecomante'], tre_eco: ['guerriero', 'ecomante', 'ladro'], quattro_eco: ['paladino', 'ecomante', 'mago', 'ranger'], cinque_eco: ['guerriero', 'chierico', 'ladro', 'mago', 'ecomante'], tre_misti: ['barbaro', 'druido', 'stregone'],
   quattro: ['paladino', 'monaco', 'mago', 'ranger'],
   cinque: ['guerriero', 'chierico', 'ladro', 'mago', 'warlock'], sei: ['paladino', 'monaco', 'mago', 'ranger', 'druido', 'ladro'],
   sette: ['guerriero', 'chierico', 'ladro', 'mago', 'warlock', 'barbaro', 'bardo'], otto: ['paladino', 'monaco', 'mago', 'ranger', 'druido', 'ladro', 'guerriero', 'stregone']
@@ -113,13 +114,14 @@ function turno(st, rng) {
     const ogg = ST.elenco(s, c).find((o) => o.ok && !o.bersagli.some((t) => t.lato === 'pg') && (o.bersagli.length >= 2 || o.bersagli.some((t) => t.ruolo === 'capo')));
     if (ogg && fai({ tipo: 'oggetto', id: ogg.id })) continue;
     const accanto = nem.filter((o) => G.distanza(o, c) <= 1).length, vicini2 = nem.filter((o) => G.distanza(o, c) <= 2).length, folla = nem.filter((o) => G.distanza(o, v) <= 1).length;
-    const pot = PV.elenco(s, c).filter((p) => p.ok).find((p) => ({ ira: dist <= 6, forma: dist <= 6, innata: true, preda: true, ispirazione: true, punizione: dist <= 1, impeto: dist <= 1, raffica: dist <= 1,
+    const aTerra = Object.values(s.creature).find((o) => o.lato === 'pg' && ['privo_di_sensi', 'stabilizzato'].includes(o.stato) && G.distanza(o, c) <= 12);
+    const pot = PV.elenco(s, c).filter((p) => p.ok).find((p) => ({ eco_nota: !aTerra && (v.ruolo === 'capo' || v.ruolo === 'boss' || c.voci >= 2), eco_presta: aTerra, eco_falso: c.voci >= 1 || c.san > c.sanMax * 0.5, eco_coro: folla >= 2 && (c.voci >= 2 || c.san > c.sanMax * 0.5), str_custode_nomi: dist <= 6, str_bocca_vuota: true, ira: dist <= 6, forma: dist <= 6, innata: true, preda: true, ispirazione: true, punizione: dist <= 1, impeto: dist <= 1, raffica: dist <= 1,
       recupera_fiato: c.hp < c.hpMax / 2, recupero_arcano: true, patto_oscuro: true, mira_ferma: dist <= 1 || c.attacchi.some((a) => a.gittata), mani: c.hp < c.hpMax / 3,
       intesa: dist <= 6, scatto_furioso: dist > 6 || c.hp < c.hpMax / 2, str_muraglia: dist <= 4, str_boia: dist <= 1, str_frana: accanto >= 2 || (accanto && v.ruolo), str_ceppo: dist <= 2, str_senza_volto: dist <= 6, str_fiele: folla >= 2 || v.ruolo, str_pietra: dist <= 1, str_mille_mani: accanto >= 1,
       str_custodia: dist <= 6, str_castigo: v.hp > 20, str_branco: dist <= 6, str_lungo_tiro: folla >= 2, str_mano_viva: true, str_cenere: folla >= 2, str_scriba_scudi: dist <= 8, str_scriba_roghi: true, str_sangue_caldo: vicini2 >= 2, str_vena_storta: true,
       str_patto_sete: c.hp < c.hpMax * 0.7, str_patto_coro: vicini2 >= 2, str_canto_guerra: dist <= 6, str_canto_funebre: folla >= 2, str_radice: c.hp < c.hpMax / 2 || vivi('pg').some((o) => o.hp < o.hpMax / 2), str_artiglio: dist <= 1,
       soffio: dist <= 3 && nem.filter((o) => G.distanza(o, c) <= 3).length >= (c.livello >= 5 ? 1 : 2) }[p.id]));
-    if (pot) { const b = pot.bersaglio === 'alleato' ? c.id : pot.bersaglio === 'nemico' || pot.bersaglio === 'nemico_lontano' ? v.id : null; if (fai({ tipo: 'potere', id: pot.id, bersaglio: b })) continue; }
+    if (pot) { const b = pot.id === 'eco_presta' ? aTerra.id : pot.bersaglio === 'alleato' ? c.id : pot.bersaglio === 'nemico' || pot.bersaglio === 'nemico_lontano' ? v.id : null; if (fai({ tipo: 'potere', id: pot.id, bersaglio: b })) continue; }
     const mag = MG.elenco(s, c).filter((x) => x.ok).map((x) => D5.INCANTESIMI[x.id]);
     const giu = Object.values(s.creature).find((o) => o.lato === 'pg' && o.stato === 'privo_di_sensi');
     const cura = giu && mag.find((x) => x.tipo === 'cura' && x.cura && x.livello && !x.tutti);
@@ -136,7 +138,7 @@ function turno(st, rng) {
     if (s.turno.azione || s.turno.attacchiRimasti > 0) {
       let meglio = null;
       for (const b of nem.slice(0, 4)) {
-        const d = G.distanza(b, c), a = c.attacchi.find((x) => x.tipo === 'mischia' && d <= x.portata) || c.attacchi.find((x) => x.tipo === 'distanza' && x.gittata && d <= x.gittata[1]);
+        const d = G.distanza(b, c), a = c.attacchi.find((x) => x.vicino && d <= x.gittata[1]) || c.attacchi.find((x) => x.tipo === 'mischia' && d <= x.portata) || c.attacchi.find((x) => x.tipo === 'distanza' && x.gittata && d <= x.gittata[1]);
         const media = (q) => q.danno[0] * (q.danno[1] + 1) / 2 + (q.danno[2] || 0), pr = (q) => DEMO.probabilita(c, b, q, Object.values(s.creature), s.mappa).probabilita;
         const via = (val, m) => { if (!meglio || val > meglio.val + 0.01) meglio = { val, m }; };
         if (a) via(pr(a) * media(a) * CR.attacchiPerAzione(c), { tipo: 'attacca', attacco: a.id, bersaglio: b.id });

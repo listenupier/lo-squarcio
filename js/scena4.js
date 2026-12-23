@@ -48,7 +48,7 @@
     umano: [[0.55, 0.456, 0.552, 0.515], [0.448, 0.393, 0.458, 0.484], [0.51, 0.434, 0.495, 0.481], [0.502, 0.488, 0.511, 0.556], [0.424, 0.512, 0.403, 0.514], [0.499, 0.489, 0.448, 0.486]]
   };
   const STATURA = { umano: 1.24, nano: 1.05, elfo: 1.3, halfling: 0.93, tiefling: 1.28, orco: 1.34, gnomo: 0.9, dragonide: 1.34, mezzelfo: 1.27 };
-  const VESTE = { guerriero: 0, barbaro: 0, paladino: 0, chierico: 0, ladro: 1, ranger: 1, monaco: 1, bardo: 1, mago: 2, stregone: 2, warlock: 2, druido: 2 };
+  const VESTE = { guerriero: 0, barbaro: 0, paladino: 0, chierico: 0, ladro: 1, ranger: 1, monaco: 1, bardo: 1, mago: 2, stregone: 2, warlock: 2, druido: 2, ecomante: 2 };
   function generico(a) {
     const g = GENERICI[a.razza], v = VESTE[a.classe];
     if (!g || v === undefined) return null;
@@ -62,7 +62,7 @@
     const q = new URLSearchParams(search || ''), f = q.get('figure');
     return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
   }
-  const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper' };
+  const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper', ecomante: 'maren' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */
   function dipinta(aspetto, prestito) {
     if (!aspetto) return null;

@@ -12,8 +12,8 @@ const colpo=(s,b='m1',rng=()=>.6)=>{const c=CB.attivo(s);s.turno.azione=true;s.t
 const perso=(s,id='m1')=>s.creature[id].hpMax-s.creature[id].hp;
 const giusto=id=>{const s=SP.def(id);return[(s.per.classe||['guerriero'])[0],(s.per.razza||['umano'])[0]]};
 
-test('elenco: 12 di classe, 9 di razza, 12 leggendarie una per strato, 4 armature; una scena ciascuna; niente in vendita',()=>{
- const S=Object.entries(SP.SPECIALI);assert.equal(S.length,37);
+test('elenco: 13 di classe, 9 di razza, 12 leggendarie una per strato, 4 armature; una scena ciascuna; niente in vendita',()=>{
+ const S=Object.entries(SP.SPECIALI);assert.equal(S.length,38);
  for(const [id] of S)assert.ok(!VECCHI.includes(id),'nome interno già usato dai vecchi salvataggi: '+id);
  const cl=S.filter(([,s])=>s.rar===2).flatMap(([,s])=>s.per.classe),rz=S.filter(([,s])=>s.rar===3).flatMap(([,s])=>s.per.razza);
  assert.deepEqual(cl.sort(),Object.keys(D5.CLASSI).sort());assert.deepEqual(rz.sort(),Object.keys(D5.RAZZE).sort());

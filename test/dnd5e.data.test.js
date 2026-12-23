@@ -5,9 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const D5 = require('../js/dnd5e/data5e.js');
 
-test('data5e espone 9 razze classiche, 12 classi mappate su emblemi art/ e 5 archetipi', () => {
+test('data5e espone 9 razze classiche, 13 classi mappate su emblemi art/ e 5 archetipi', () => {
   assert.equal(Object.keys(D5.RAZZE).length, 9);
-  assert.equal(Object.keys(D5.CLASSI).length, 12);
+  assert.equal(Object.keys(D5.CLASSI).length, 13);
   assert.equal(D5.ARCHETIPI.length, 5);
   assert.equal(Object.keys(D5.CONDIZIONI).length, 14);
   assert.equal(Object.keys(D5.ABILITA).length, 18);

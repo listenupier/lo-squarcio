@@ -8,6 +8,7 @@
     umano: [1, 1, 1], nano: [0.8, 1.14, 1.04], elfo: [1.05, 0.93, 0.97], halfling: [0.72, 0.88, 0.98], tiefling: [1.02, 0.97, 1],
     orco: [1.1, 1.14, 1.06], gnomo: [0.68, 0.86, 0.98], dragonide: [1.08, 1.08, 1.06], mezzelfo: [1.01, 0.96, 1]
   };
+  const CORPO = { ecomante: 'warlock' }; // classi senza una miniatura propria
   const BOSS = new Set(['tsathoggua', 'nyarlathotep']);
 
   /* aspetto = { razza, classe, genere } | { nemico, strato } | { alleato } → { gruppo, chiave, pezzi } o null */
@@ -21,10 +22,11 @@
     if (a.alleato) return { gruppo: 'alleati', chiave: 'al_' + a.alleato, pezzi: [{ n: a.alleato, s: [1, 1, 1], p: [0, 0, 0] }] };
     const r = RAZZE[a.razza];
     if (!r || !a.classe) return null;
+    const corpo = CORPO[a.classe] || a.classe;
     const testa = a.razza + (a.genere === 'f' ? '_f' : '');
     return {
       gruppo: 'eroi', chiave: a.classe + '_' + testa,
-      pezzi: [{ n: a.classe, s: [r[1], r[0], r[1]], p: [0, 0, 0] }, { n: testa, s: [r[2], r[2], r[2]], su: a.classe, k: r }]
+      pezzi: [{ n: corpo, s: [r[1], r[0], r[1]], p: [0, 0, 0] }, { n: testa, s: [r[2], r[2], r[2]], su: corpo, k: r }]
     };
   }
 
