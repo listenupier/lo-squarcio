@@ -61,3 +61,10 @@
 @media (orientation:landscape) and (max-height:560px){ .lv4-col{padding-bottom:calc(16px + env(safe-area-inset-bottom))} }
 .lv4-solo{margin-bottom:calc(22 * var(--lu))!important;font-style:italic;color:var(--hv-osso-2)}
 :root[data-ui=aaa] .lv4 .lv4-altro>summary::after{display:none!important}
+
+/* schermi bassi (barre del browser aperte): un posto libero solo, così il pulsante per scendere si vede senza scorrere */
+@media (orientation:landscape) and (max-height:560px){
+ .lv4-riga.libero ~ .lv4-riga.libero{display:none}
+ .lv4-col{padding-top:46px}
+ .lv4-cod{min-height:40px;margin:0}
+}

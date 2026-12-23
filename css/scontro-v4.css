@@ -110,6 +110,8 @@
  :root[data-ui=aaa] .sv4 #fascia5e .fg-riga{font-size:11.5px!important;gap:.9em}
  .sv4-mappa{--mappa-sopra:58px}
  :root[data-ui=aaa] .sv4 .sv4-mappa .board3d-wrap{inset:0!important}
+ /* mappa vista dall'alto (strati ancora senza scena dipinta): parte sotto il titolo, altrimenti i nemici in alto a destra restano sotto le scritte */
+ :root[data-ui=aaa] .sv4.sv4-piana .sv4-mappa .board3d-wrap{inset:46px 0 0!important}
  .sv4-azioni{flex-direction:column;align-items:stretch;border-top:0;border-left:1px solid rgba(228,218,194,.12);padding:4px 0 max(6px,env(safe-area-inset-bottom)) 10px;background:linear-gradient(90deg,rgba(11,10,9,.6),#0b0a09 30%)}
  .sv4-azioni .sv4-pan-h{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
  .sv4-azioni .sv4-pan-h b{font:400 20px var(--sv-t)}
@@ -211,3 +213,12 @@
 :root[data-ui=aaa] body:has(.sv4) #tiro5e>.tiro-carta{width:100%!important;max-width:none!important;box-sizing:border-box}
 :root[data-ui=aaa] body:has(.sv4) #tiro5e>.tiro-carta{background:#0b0a09!important}
 @media (orientation:landscape) and (max-height:560px){ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{display:none!important} :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi{flex:1 1 auto} }
+
+/* telefoni stretti in orizzontale (740 e meno): vita e armatura del gruppo stanno sempre dentro la colonna */
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg{min-width:0!important;box-sizing:border-box}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 #fascia5e.in-flusso{width:100%!important;min-width:0!important;margin:0!important;transform:none!important}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg{grid-template-columns:40px minmax(0,1fr)}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-riga{justify-content:space-between;gap:4px!important}
+}

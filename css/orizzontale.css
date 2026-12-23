@@ -7,6 +7,11 @@
  :root[data-ui=aaa] nav.tabs button{min-height:40px;padding:6px 12px!important;font-size:15px!important;flex:none!important}
  :root[data-ui=aaa] nav.tabs button[aria-current]::after{bottom:4px!important;left:18%!important;right:18%!important}
  :root[data-ui=aaa] body{padding-bottom:0!important}
+ /* la testata fissa sta sopra le schede: non deve prendersi i tocchi, e la scritta del tavolo si ferma prima di loro */
+ :root[data-ui=aaa] nav.tabs{z-index:22!important}
+ :root[data-ui=aaa] header.top{pointer-events:none}
+ :root[data-ui=aaa] header.top #audio{pointer-events:auto}
+ :root[data-ui=aaa] #stato{flex:0 1 auto!important;max-width:calc(100vw - 580px)!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  :root[data-ui=aaa] #audio{position:fixed!important;top:6px!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;z-index:21}
 }
 
@@ -21,3 +26,26 @@
  :root[data-ui=aaa] body::after{animation:oriz-gira 2.4s cubic-bezier(.5,0,.2,1) infinite}
 }
 @keyframes oriz-gira{0%,20%{background-position:50% 0}50%,80%{background-position:50% 6px}100%{background-position:50% 0}}
+
+/* storia e prologo sul telefono in orizzontale */
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .scena-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:12px}
+ /* disegno a sinistra e testo accanto: si legge subito, senza scorrere. Le scelte (e «Avanti») restano in vista a destra */
+ :root[data-ui=aaa] .scena-col-storia>.mat>.carta.storia{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);column-gap:14px;align-content:start}
+ :root[data-ui=aaa] .carta.storia .art{grid-column:1;grid-row:1/span 3;height:auto!important;max-height:52vh!important;overflow:hidden;margin:0!important;align-self:start}
+ :root[data-ui=aaa] .carta.storia .art~*{grid-column:2}
+ :root[data-ui=aaa] .scena-col-scelte{position:sticky;top:62px;max-height:calc(100dvh - 70px);overflow-y:auto;scrollbar-width:thin}
+ /* niente vuoto in fondo: la colonna delle scelte resta agganciata anche a fine pagina */
+ :root[data-ui=aaa] main.wrap:has(.scena-layout){padding-bottom:8px!important}
+ :root[data-ui=aaa] .scena-col-scelte .row:has(#ai-ask){flex-wrap:wrap}
+ :root[data-ui=aaa] .scena-col-scelte #ai-ask{flex:1 0 100%!important;min-width:0}
+ :root[data-ui=aaa] .party{padding:2px 2px 4px;gap:14px}
+ :root[data-ui=aaa] .party .pedina{display:flex;align-items:center;gap:7px;width:auto!important;min-width:0}
+ :root[data-ui=aaa] .party .pedina .anello{width:34px!important;height:34px!important;margin:0!important}
+ :root[data-ui=aaa] .hero{min-height:0!important;height:38vh!important}
+ :root[data-ui=aaa] #prologo{align-items:flex-start;justify-content:flex-end;gap:10px;padding:14px max(28px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+ :root[data-ui=aaa] #prologo::after{background:linear-gradient(90deg,rgba(5,5,6,.93) 0%,rgba(5,5,6,.8) 48%,rgba(5,5,6,.1) 82%)}
+ :root[data-ui=aaa] #prologo .pro-t{max-width:min(560px,62vw)}
+ :root[data-ui=aaa] #prologo p{font-size:18px;line-height:1.28;margin-bottom:7px}
+ :root[data-ui=aaa] #salvato{top:auto!important;bottom:4px!important;left:12px!important}
+}

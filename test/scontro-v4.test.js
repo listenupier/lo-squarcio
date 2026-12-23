@@ -29,3 +29,10 @@ test('la vista ha mappa, gruppo e Fine turno nel turno del giocatore', () => {
   const h = V4.vista(v, { titolo: 'Tocca a Borin', div: { prioritarie: [], manovre: [] }, pan: null, sc: null });
   for (const k of ['id="board3d-s5e"', 'id="fascia5e-slot"', 'data-u="s5e:fine"', 'Passi 6', 'board3d-wrap']) assert.ok(h.includes(k), k);
 });
+
+test('finché rotola l\'ultimo dado non si legge già se si è vinto o perso', () => {
+  const v = { round: 2, tuoTurno: false, esito: 'vittoria', risorse: {}, pedine: [], celleAttacco: [], log: [], eventi: [] };
+  const ctx = { div: { prioritarie: [], manovre: [] }, pan: null, sc: null };
+  assert.doesNotMatch(V4.vista(v, { ...ctx, titolo: 'Ultimo colpo', ultimo: true }), /Scontro vinto/);
+  assert.match(V4.vista(v, { ...ctx, titolo: 'Vittoria' }), /Scontro vinto/);
+});
