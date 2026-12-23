@@ -13,6 +13,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const segno = (n) => (n >= 0 ? '+' : '−') + Math.abs(n);
   // glossario: nel browser è globale, nei test si carica dal file accanto
+  const IC = () => root.SQ_ICONE_COND || (typeof require === 'function' ? require('./icone-condizioni.js') : null);
   const GL = () => root.SQ_GLOSSARIO5E || (typeof require === 'function' ? require('./glossario5e.js') : null);
   const q = (k) => { const G = GL(); return G ? G.q(k) : ''; };
   // [1,8,3] → «1 dado da 8 +3»: niente notazione «1d8+3» per chi non conosce D&D
@@ -103,7 +104,7 @@
   </div>
   <button class="cn-x" type="button" aria-label="Chiudi">×</button>
  </div>
- ${d.condizioni.length ? `<div class="cn-cond">${d.condizioni.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+ ${d.condizioni.length ? `<div class="cn-cond">${(IC() ? IC().lista(d.condizioni) : d.condizioni.map((c) => `<span>${esc(c)}</span>`).join(''))}</div>` : ''}
  ${d.tratto ? `<p class="cn-tratto"><b>${esc(d.tratto.nome)}</b> ${esc(d.tratto.testo)}</p>` : ''}
  ${d.azioni.length ? `<ul class="cn-azioni">${d.azioni.map((a) => `<li><b>${esc(a.nome)}</b> ${esc(a.testo)}</li>`).join('')}</ul>` : ''}
  ${d.difese.length ? `<p class="cn-difese">${d.difese.map(esc).join(' · ')}</p>` : ''}`;

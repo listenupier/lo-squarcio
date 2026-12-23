@@ -339,3 +339,21 @@
 :root[data-ui=aaa] .sv4 .sv4-attesa .sv4-voce{width:100%;min-width:0}
 :root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{min-width:0}
 :root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et small{display:block;max-width:none;white-space:normal;overflow-wrap:anywhere;font-size:12.5px;color:var(--sv-osso-2,#cbbfa3)}
+
+/* condizioni: icona + nome, sempre insieme (nemico, carta nemico, fascia gruppo) */
+.cnd{display:inline-flex;align-items:center;gap:3px;margin:0 6px 0 0;font-style:normal;white-space:nowrap}
+.cnd img{width:14px;height:14px;flex:none;opacity:.92}
+.cnd-l{display:flex;flex-wrap:wrap;row-gap:2px;font-style:normal}
+.fg-cond{display:flex;flex-wrap:wrap;row-gap:1px;font-size:10px;line-height:1.2;color:#e0c9a0}
+.fg-cond:empty{display:none}
+.fg-cond .cnd img{width:12px;height:12px}
+.cn-cond .cnd{margin-right:4px}
+@media (orientation:landscape) and (max-height:500px){
+  #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-cond .cnd:nth-child(n+2){display:none}
+  #fascia5e:has(.fg-pg:nth-of-type(6)) .fg-cond{grid-column:1/-1;font-size:9px}
+}
+/* telefoni stretti in orizzontale: i nomi lunghi («Dardo Incantato», «Scheda di Borin») vanno a capo invece di finire tagliati */
+@media (max-width:950px) and (max-height:560px) and (orientation:landscape){
+ :root[data-ui=aaa] .sv4 .sv4-azioni .sv4-voce{width:100%;max-width:100%;box-sizing:border-box;white-space:normal}
+ :root[data-ui=aaa] .sv4 .sv4-pot .sv4-et,:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{font-size:13.5px!important;white-space:normal;overflow-wrap:break-word}
+}

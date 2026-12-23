@@ -283,7 +283,7 @@ function vScontro5e(){
  const r=v.risorse||{};
  const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni||[]):{prioritarie:v.azioni||[],manovre:[]};
  const pan=APP.s5ePannello||null;
- const statoTit=v.esito&&live5()?'Ultimo colpo':v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno?'Tocca a '+esc(v.turnoDi):v.turnoDiPg?'Attendi: '+esc(v.turnoDi):'Turno dei mostri';
+ const statoTit=v.esito&&live5()?'Ultimo colpo':v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno||v.turnoDiPg?esc(window.SQ_SCONTRO_V4?.titolo?SQ_SCONTRO_V4.titolo(v):(v.tuoTurno?'Tocca a ':'Attendi: ')+v.turnoDi):'Turno dei mostri';
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
  const lez=APP.lezione&&!live5()?lezione5e(v):null;
  const nuoveDa=righeNuove5e(v.log);
@@ -350,6 +350,8 @@ function entraBox(){
 }
 
 /* ---------- città ---------- */
+/* v4 (?ui=aaa): campo, città, scena e diario dentro .st4, stile in css/storia-v4.css */
+const st4=(k,h)=>`<div class="st4 st4-${k}">${h}</div>`;
 function vCitta(){
  const s=S(),c=s.c,cap=C.cap(s,c.cap),p=mio(),m=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto');
  if(!cap)return vEpilogo();
@@ -383,7 +385,7 @@ if(sede.fucina&&!campo&&is5e(p)&&D5){const voci=[...(p.armi||[]).map(id=>({k:'ar
   h+=`<div class="sec">${campo?'Il mercante del campo':'Il mercato dei debiti'}</div><div class="schede">${Object.keys(T).map(t=>`<button data-u="neg:${t}" aria-pressed="${APP.negozio===t}">${T[t]}</button>`).join('')}</div>`;
   h+=`<div class="banco">${lista.filter(id=>OGGETTI[id].tipo===APP.negozio).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,false,p);return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+id)}${rarita(o)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr)}</div></div>`}).join('')}</div>`;}
  }
- return h;
+ return st4(campo?'campo':'citta',h);
 }
 function vEpilogo(){
  const s=S();
@@ -577,7 +579,7 @@ function vScena(){
  if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
   h+=`<div class="giro mt" id="esito"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}${e.prova.abilita&&D5?.ABILITA?.[e.prova.abilita]?` (${esc(D5.ABILITA[e.prova.abilita].nome)})`:''}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
-  return h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`;
+  return st4('scena',h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`);
  }
  h+='</div></div><div class="scena-col-scelte">';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
@@ -586,7 +588,7 @@ function vScena(){
   const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
   return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
- return h+aigmBox()+(p?'':entraBox())+`</div></div>`;
+ return st4('scena',h+aigmBox()+(p?'':entraBox())+`</div></div>`);
 }
 
 /* intenzione del mostro (stile Slay the Spire): cosa farà al suo turno, letto dalle sue regole */
@@ -760,7 +762,7 @@ function vSchedaV4(p,s,al,citta,lista){
  return SQ_SCHEDA_V4.vista({...datiSchedaV4(p),scelte:scelteLivello(p,s,al),sotto});
 }
 /* scontro v4: zaino del proprio personaggio e scheda di chi è di turno */
-function zainoScontroV4(sc,v){const id=v?.tuoTurno?sc?.ordine?.[sc.idx]:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],primo:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
+function zainoScontroV4(sc,v){const id=v?.tuoTurno?v.turnoId:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],primo:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
 function alleatoScontroV4(sc){const id=sc?.ordine?.[sc.idx],c=id&&sc.creature?.[id];if(!c||c.lato!=='pg'||id===mio()?.id||!window.SQ_SCHEDA_V4)return '';const p=schedaPg5e(id);if(!p||!is5e(p))return '';try{return SQ_SCHEDA_V4.compatta({...datiSchedaV4(p),hp:c.hp??p.hp})}catch(e){console.error('alleato v4',e);return ''}}
 function vScheda(){
  if(document.documentElement.dataset.ui==='aaa'&&D5&&R5){const n=Object.keys(APP.miei).length;if(!n||APP.creaNuovo){try{return vCreaV4(n)}catch(e){console.error('crea v4',e)}}}
@@ -836,7 +838,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
  h+=`<button class="bt sang full mt" data-u="crea">Crea il ${PGN}</button></details></div>`;
  return h;
 }
-function vDiario(){const s=S();return `<h2>Diario</h2>${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`}
+function vDiario(){const s=S();return st4('diario',`<h2>Diario</h2>${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`)}
 const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2?'&campagna=v2':'');
 /* v4: volto della serie nuova per razza (come nello scontro), altrimenti il ritratto classico */
 function voltoV4(p){const vv=typeof CREA_VOLTO!=='undefined'&&CREA_VOLTO[p.razza];if(vv&&(!p.genere||vv[1]===p.genere))return `<img src="${HOME_ART}${vv[0]}.webp" alt="" width="540" height="720" decoding="async">`;return ritratto(p)}
@@ -1110,7 +1112,7 @@ let avvisato='';
 /* da tre eroi in su: chi viene dopo lo sa prima, così pensa la mossa mentre gli altri giocano */
 let quasiVisto='';
 function quasiTuo(){const st=S()?.combat5e,sc=st?.scontro,m=mio();if(!m||!sc||!L5)return;const vivi=Object.values(sc.creature).filter(c=>c.lato==='pg'&&!c.alleato&&c.stato==='attivo');if(vivi.length<3)return;
- if(quasiVisto===st.turnoK||sc.ordine[sc.idx]===m.id||window.SQ_SCONTRO_V4?.prossimoEroe(sc)!==m.id)return;quasiVisto=st.turnoK;toast('Sei il prossimo: prepara la mossa');try{navigator.vibrate?.(40)}catch(e){}}
+ if(quasiVisto===st.turnoK||L5.vista(S(),DEV)?.tuoTurno||!window.SQ_SCONTRO_V4?.prossimiEroi(sc).includes(m.id))return;quasiVisto=st.turnoK;toast('Sei il prossimo: prepara la mossa');try{navigator.vibrate?.(40)}catch(e){}}
 function avvisa(dafare){const s=S();if(!dafare||!s){avvisato='';return}const k=s.combat5e&&L5?'5e'+s.combat5e.turnoK:s.combat?SQ.diTurno(s)+s.combat.round+':'+s.combat.idx:'v'+(s.c.scena||s.mappa?.pos);if(avvisato===k)return;avvisato=k;SFX.play('pronto',.7);try{navigator.vibrate?.([80,60,80])}catch(e){}}
 
 /* ---------- carte trascinabili ---------- */
@@ -1279,6 +1281,8 @@ else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_
  if(Q.get('demo')==='combat'){S0.c.fase='gioco';S0.fase='citta';S0.strato=st;try{SQ.applica(S0,{type:'scendi',strato:0},{dev:'host',master:true})}catch(e){}S0.strato=st;
   (Q.get('m')||'ergastolano,guardiano_ceppi').split(',').forEach(id=>SQ.applica(S0,{type:'m.nemico',id},{dev:'host',master:true}));}
  if(Q.get('demo')==='citta'){S0.cassa=420;S0.sede={fucina:1,armeria:1};S0.legami={[['d0','d1'].sort().join('|')]:5};const p=S0.pgs.d0;p.xp=450;p.lumite=260;p.arma='picco_ribasso';p.gilda='cavatore';p.zaino.push('corona_campane','stadera_ferrata','spada_lunga+2','tonico');S0.pgs.d2.stato='caduto';if(Q.get('cap'))S0.c.cap=Math.max(0,+Q.get('cap')-1);}
+ /* ?demo=scena: una scena con almeno tre scelte, per provare la grafica della storia */
+ if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.c.voti={d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i}}}
  setTimeout(render,50);
 })();
 

@@ -58,7 +58,8 @@
         quota: quota(hp, hpMax),
         pf: formattaPf(hp, hpMax),
         stato: statoPf(hp, hpMax, c.stato),
-        turno: Boolean(p.turno)
+        turno: Boolean(p.turno),
+        cond: Array.isArray(p.condizioni) ? p.condizioni.filter(Boolean) : []
       };
     });
   }
@@ -94,7 +95,7 @@
     b.innerHTML = `<span class="fg-rt">${ritratto || `<span class="fg-iniz">${esc(m.nome.charAt(0).toUpperCase())}</span>`}<i class="fg-x" aria-hidden="true"></i></span>
 <span class="fg-dati"><span class="fg-nome">${esc(m.nome)}</span>
 <span class="fg-barra"><i class="fg-perso"></i><i class="fg-pf"></i></span>
-<span class="fg-riga"><b class="fg-num"></b><span class="fg-ca"></span></span></span>`;
+<span class="fg-riga"><b class="fg-num"></b><span class="fg-ca"></span></span><span class="fg-cond"></span></span>`;
     b.addEventListener('click', () => { if (opzioni.onTocco) opzioni.onTocco(m.id); });
     return b;
   }
@@ -129,6 +130,13 @@
     if (n.dataset) n.dataset.v = m.pf;
     b.querySelector('.fg-ca').textContent = difesa;
     const caEl = b.querySelector('.fg-ca'); if (caEl.dataset) caEl.dataset.v = m.ca != null ? m.ca : '';
+    const cnd = b.querySelector('.fg-cond');
+    const cndK = (m.cond || []).join('|');
+    if (cnd && cnd.dataset && cnd.dataset.k !== cndK) {
+      cnd.dataset.k = cndK;
+      const IC = root.SQ_ICONE_COND;
+      cnd.innerHTML = IC ? IC.lista(m.cond) : (m.cond || []).map(esc).join(', ');
+    }
     b.querySelector('.fg-pf').style.transform = `scaleX(${m.quota})`;
     if (h0 != null && m.hp < h0) {
       b.classList.remove('colpito'); void b.offsetWidth; b.classList.add('colpito');
