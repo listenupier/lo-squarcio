@@ -192,7 +192,7 @@ function vHome(){
 const LOGO={lungo:'art/logo/logo-il-baratro.svg',corto:'art/logo/logo-il-baratro-corto.svg'};
 /* Home dalle tavole di Pietro (stile v4). L'aspetto segue le immagini di riferimento: qui solo struttura e azioni. */
 const HOME_ART='art/home/';
-const HOME_FRASI={Borin:'La roccia tiene. Sempre.',Maren:'La fede mi guida. Anche qui.',Pip:'Faccio in fretta. E in silenzio.',Lyra:'La luce conosce altre strade.'};
+const HOME_FRASI={Borin:'La roccia tiene. Sempre.',Maren:'La fede mi guida. Anche qui.',Pip:'Faccio in fretta. E in silenzio.',Lyra:'La luce conosce altre strade.',Vesper:'Ho firmato. Ora pagano loro.'};
 function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
  const sc=!!window.SQ_DADO3D?.scossaAttiva?.();
  const conArte=eroi.filter(a=>HOME_FRASI[EROI_RAPIDI[a.id]?.[0]]);
@@ -694,7 +694,7 @@ function poteriScheda(p,liv){
 /* Crea il personaggio (stile v4, tavola di Pietro): riepilogo a righe, ogni riga apre la sua lista. Stesse azioni della creazione classica. */
 const CREA_ART='art/crea/';
 /* volti dipinti finora: si usano solo se razza e genere coincidono, altrimenti la sagoma neutra */
-const CREA_VOLTO={nano:['borin','m'],umano:['maren','f'],halfling:['pip','m'],elfo:['lyra','f']};
+const CREA_VOLTO={nano:['borin','m'],umano:['maren','f'],halfling:['pip','m'],elfo:['lyra','f'],tiefling:['vesper','m']};
 function statsAnteprima5e(N){
  const ar=N.modo==='archetipo'&&D5.ARCHETIPI.find(a=>a.id===N.archetipo);
  if(ar)return {...ar.stats};

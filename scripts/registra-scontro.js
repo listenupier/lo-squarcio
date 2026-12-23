@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Registra un mini video MP4 di uno scontro vero: la pedina si muove, colpisce, il dado rotola, il nemico cade.
    Uso: node scripts/registra-scontro.js <cartella del gioco> <uscita.mp4> [secondi=20] [strato=0] [pc|tel] [seme=1]
+   QUERY='&eroe=3d' aggiunge parametri all'indirizzo.
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
    La cartella è quella fatta da scripts/demo-pages.sh. Serve Playwright con Chromium, e ffmpeg.
    L'orologio della pagina è finto e avanza di un fotogramma per volta: il video è fluido anche se il computer è lento.
@@ -61,7 +62,7 @@ function mossa(){
   const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:TEL?2:1,isMobile:TEL,hasTouch:TEL,reducedMotion:'no-preference'});
   const p=await c.newPage();const errori=[];p.on('pageerror',e=>errori.push(e.message));p.on('console',m=>m.type()==='error'&&errori.push(m.text()));
   await p.addInitScript(orologio,+seme);
-  await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
+  await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3${process.env.QUERY||''}`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
   const dorme=ms=>new Promise(r=>setTimeout(r,ms)),passo=()=>p.evaluate(dt=>window.__passo(dt),DT);
   for(let i=0;i<60;i++){await passo();await dorme(60)} // immagini e modelli si caricano nel tempo vero
   await p.evaluate(()=>document.querySelector('#ov.on')?.click());for(let i=0;i<15;i++)await passo();

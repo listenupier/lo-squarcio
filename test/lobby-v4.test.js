@@ -26,3 +26,8 @@ test('vista: senza codice dice che la partita è su questo telefono e scappa i n
   assert.ok(h.includes('Partita su questo telefono'));
   assert.ok(!h.includes('<b>x'));
 });
+
+test('vista: scena con argano in pezzi, «Copia codice» e conto dei posti', () => {
+  const h = L.vista({ codice: 'AR7K2', righe: [{ nome: 'Borin', stato: 'Pronto' }, { nome: 'Maren', stato: 'In attesa' }] });
+  for (const k of ['art/lobby/fondo.webp', 'mz-telaio', 'mz-corde', 'mz-tam', 'mz-giri', 'Copia codice', `2 / ${L.POSTI_MAX} giocatori`]) assert.ok(h.includes(k), k);
+});

@@ -1,5 +1,5 @@
 """Prepara le immagini della mappa v4 dal pacchetto delle tavole.
-Uso: python prepara.py <cartella del pacchetto> <strato, da 1 a 12> [uscita, art/scontro]     (serve pillow e numpy)
+Uso: python prepara.py <cartella del pacchetto> <strato, da 1 a 12, oppure 0 = solo figure> [uscita, art/scontro]     (serve pillow e numpy)
 - figure: via gli aloni semitrasparenti, luce portata allo stesso livello per tutte, ritaglio sui piedi;
 - pietra: colore e rilievo fusi in una texture sola, con la luce del gioco (da destra e dal fondo)."""
 import sys, os, glob
@@ -39,6 +39,7 @@ for n in sorted({k.rsplit('-', 1)[0] for k in misure}):      # righe pronte per 
     f, r = misure[n + '-fronte'], misure[n + '-retro']
     print(f"    {n}: {{ file: '{n}', alto: 1.2, guarda: 1, fronte: {{ lati: {f['lati']}, piede: {f['piede']} }}, retro: {{ lati: {r['lati']}, piede: {r['piede']} }} }},   // chiarezza d'origine {f['mediana']}")
 
+if S == 'strato-00': sys.exit()
 for nome in ('pavimento', 'pavimento-rotto'):
     c = np.asarray(Image.open(f'{P}/assets/texture/{S}-{nome}.png').convert('L').resize((1024, 1024), Image.LANCZOS)).astype('f4')
     r = np.asarray(Image.open(f'{P}/assets/texture/{S}-{nome}-rilievo.png').convert('L').resize((1024, 1024), Image.LANCZOS)).astype('f4')
