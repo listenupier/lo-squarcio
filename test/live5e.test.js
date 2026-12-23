@@ -221,8 +221,9 @@ test('vista espone eventi strutturati con id progressivo (per i numeri di danno)
   L5.applica(S, { k: 'tocca', x: nem.x, y: nem.y }, { dev });
   const ev = L5.vista(S, dev).eventi;
   assert.ok(ev.length >= 1);
-  const e = ev.find((x) => x.tipo === 'colpo' || x.tipo === 'mancato');
-  assert.ok(e && e.a === nem.id && e.da === pg.id, JSON.stringify(ev));
+  // un nemico può aver agito prima: conta che ci sia il colpo di questo personaggio, sul bersaglio giusto
+  const e = ev.find((x) => (x.tipo === 'colpo' || x.tipo === 'mancato') && x.da === pg.id);
+  assert.ok(e && e.a === nem.id, JSON.stringify(ev));
   assert.ok(ev.every((x, i) => i === 0 || x.id === ev[i - 1].id + 1));
   assert.doesNotThrow(() => structuredClone(S));
 });

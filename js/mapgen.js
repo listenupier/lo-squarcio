@@ -41,16 +41,28 @@
     const spawnPg = [];
     const spawnMostri = [];
 
-    // PG: lato sinistro, dal basso verso l'alto
+    // Partenza sfalsata: una fila sì e una no si sta un passo avanti, così sul tabellone nessuno copre chi ha dietro.
+    // Vale allo stesso modo per le due parti: la distanza fra i due schieramenti resta pari.
+    for (let i = 0; i < rows && spawnPg.length < 4; i++) {
+      const c = { x: i % 2, y: rows - 1 - i };
+      if (celle[c.y][c.x] === 0) spawnPg.push(c);
+    }
+    for (let i = 0; i < rows && spawnMostri.length < 3; i++) {
+      const c = { x: cols - 1 - (i % 2), y: i };
+      if (celle[c.y][c.x] === 0) spawnMostri.push(c);
+    }
+    const presa = (lista, x, y) => lista.some(p => p.x === x && p.y === y);
+
+    // Se non bastano. PG: lato sinistro, dal basso verso l'alto
     for (let x = 0; x < midX && spawnPg.length < 4; x++) {
       for (let y = rows - 1; y >= 0 && spawnPg.length < 4; y--) {
-        if (celle[y][x] === 0) spawnPg.push({ x, y });
+        if (celle[y][x] === 0 && !presa(spawnPg, x, y)) spawnPg.push({ x, y });
       }
     }
     // Fallback se lato sinistro non ha abbastanza celle libere
     for (let y = rows - 1; y >= 0 && spawnPg.length < 4; y--) {
       for (let x = 0; x < cols && spawnPg.length < 4; x++) {
-        if (celle[y][x] === 0 && !spawnPg.some(p => p.x === x && p.y === y)) {
+        if (celle[y][x] === 0 && !presa(spawnPg, x, y)) {
           spawnPg.push({ x, y });
         }
       }
@@ -59,12 +71,12 @@
     // Mostri: lato destro, dall'alto verso il basso
     for (let x = cols - 1; x >= midX && spawnMostri.length < 3; x--) {
       for (let y = 0; y < rows && spawnMostri.length < 3; y++) {
-        if (celle[y][x] === 0) spawnMostri.push({ x, y });
+        if (celle[y][x] === 0 && !presa(spawnMostri, x, y)) spawnMostri.push({ x, y });
       }
     }
     for (let y = 0; y < rows && spawnMostri.length < 3; y++) {
       for (let x = cols - 1; x >= 0 && spawnMostri.length < 3; x--) {
-        if (celle[y][x] === 0 && !spawnMostri.some(p => p.x === x && p.y === y)) {
+        if (celle[y][x] === 0 && !presa(spawnMostri, x, y)) {
           spawnMostri.push({ x, y });
         }
       }
