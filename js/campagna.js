@@ -322,7 +322,11 @@ function donoDi(S){
 /* Armi speciali: dopo uno scontro vinto se ne trova al massimo una a capitolo (due con quattro o più al tavolo).
    La leggendaria dello strato ha la precedenza; poi quelle di classe, le armature leggendarie già passate, quelle di razza.
    Dopo un capo c'è già il suo reperto: niente armi. */
+/* Spente finché non hanno i disegni (Pietro, 23 dicembre). Per provarle: ?armi=1 nell'indirizzo di chi ospita.
+   Per accenderle per tutti: true qui sotto. Chi ne ha già trovata una la tiene. */
+C.armiAccese=typeof location!=='undefined'&&/[?&]armi=1(&|$)/.test(location.search||'');
 function ritrovamento(S){
+ if(!C.armiAccese)return null;
  const c=S.c,SP=SP5(),m=membri(S);if(!SP||!m.length||!m.every(p=>p.v5e)||c.cap>=C.CAP.length-1||!Object.keys(C.ARMI||{}).length)return null;
  const t=c.armi=c.armi||{viste:{},cap:{}};if((t.cap[c.cap]||0)>=(m.length>=4?2:1))return null;
  const tutte=Object.keys(SP.SPECIALI).filter(id=>C.ARMI[id]&&!t.viste[id]),d=id=>SP.def(id),qualcuno=f=>m.some(f);

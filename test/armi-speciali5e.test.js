@@ -98,8 +98,7 @@ test('le armi speciali rendono i nemici più tenaci, ma sotto la media dei reper
 });
 let K;function ctx(){if(K)return K;K={};vm.createContext(K);for(const f of['vault_v2_storia','png','varie'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/content/'+f+'.js'),'utf8'),K);
  const A=V2.adatta(K.SQ_VAULT_V2,NV);return Object.assign(K,{SQ_STORIA1:{capitoli:A.capitoli,scene:A.scene},SQ_STORIA2:{capitoli:[],scene:[],finali:A.finali},SQ_STORIA3:{capitoli:[],scene:[]},SQ_DONI:DO,SQ_ARMI:AR})}
-test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
- for(const gruppo of [[['mago','gnomo']],[['guerriero','nano'],['ladro','halfling'],['chierico','elfo']],[['barbaro','orco'],['druido','elfo'],['stregone','tiefling'],['paladino','umano'],['bardo','mezzelfo']]]){
+const giocaCampagna=gruppo=>{
   C.carica(ctx());let seed=11;SQ.rng=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
   const S=C.nuova('Sim');gruppo.forEach(([cl,rz],i)=>{const p=R5.creaPg({id:'p'+i,nome:'P'+i,razza:rz,classe:cl,stats:{...STATS},competenze:[],armi:['pugnale']});Object.assign(p,{v5e:true,owner:'d'+i,genere:'m',gilda:'cavatore',lumite:20,zaino:[]});C.applica(S,{type:'unisci',pg:p},{dev:'d'+i})});
   const trovate=[];let passi=0;
@@ -112,7 +111,16 @@ test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a
     m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:x.i},{dev:p.owner}));continue}
    const r=v.tipo==='strada'?SQ.raggiungibili(S)[0]:1;m.forEach(p=>C.applica(S,{type:'voto',pid:p.id,v:r},{dev:p.owner}));
   }
-  assert.equal(S.c.fase,'epilogo');assert.equal(new Set(trovate).size,trovate.length);
+  assert.equal(S.c.fase,'epilogo');return {S,trovate};
+};
+test('spente di norma: finché mancano i disegni nella campagna non se ne trova nessuna',()=>{
+ assert.equal(C.armiAccese,false);assert.equal(giocaCampagna([['guerriero','nano']]).trovate.length,0);
+});
+test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
+ C.armiAccese=true;
+ for(const gruppo of [[['mago','gnomo']],[['guerriero','nano'],['ladro','halfling'],['chierico','elfo']],[['barbaro','orco'],['druido','elfo'],['stregone','tiefling'],['paladino','umano'],['bardo','mezzelfo']]]){
+  const {S,trovate}=giocaCampagna(gruppo);
+  assert.equal(new Set(trovate).size,trovate.length);
   const leg=trovate.filter(id=>SP.def(id).rar===4&&SP.def(id).posto==='arma').length;assert.ok(leg>=10,'leggendarie '+leg);
   const di=r=>trovate.filter(id=>SP.def(id).rar===r).length;assert.equal(di(2),gruppo.length,'di classe');assert.ok(di(3)>=gruppo.length-1,'di razza '+di(3));
   for(const p of Object.values(S.pgs))assert.ok(SP.portate(p).length>=1,p.classe);
