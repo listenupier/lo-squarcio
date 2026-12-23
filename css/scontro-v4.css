@@ -230,3 +230,54 @@
  :root[data-ui=aaa] .sv4 #fascia5e .fg-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  :root[data-ui=aaa] .sv4 #fascia5e .fg-riga{justify-content:space-between;gap:4px!important}
 }
+/* comandi più chiari (richiesta di Pietro): icona più grande, una riga di spiegazione, stato premuto in pennellata;
+   poteri del personaggio subito in vista con icona e usi rimasti; zaino e scheda dell'alleato */
+:root[data-ui=aaa] .sv4 .sv4-et{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.05}
+:root[data-ui=aaa] .sv4 .sv4-et small{font:400 11.5px/1.15 var(--sv-f);font-style:normal;color:var(--sv-osso-3,#a89c80);white-space:nowrap}
+:root[data-ui=aaa] .sv4 .sv4-n{font:400 11.5px var(--sv-f);font-style:normal;color:#d8a09a;margin-left:.35em}
+:root[data-ui=aaa] .sv4 .sv4-et>.sv4-n{margin:0;order:2}
+:root[data-ui=aaa] .sv4 .sv4-voce .sv4-ico{width:28px;height:28px}
+:root[data-ui=aaa] .sv4 .sv4-voce{position:relative;isolation:isolate}
+:root[data-ui=aaa] .sv4 .sv4-voce[aria-pressed=true]{text-decoration:none!important}
+:root[data-ui=aaa] .sv4 .sv4-voce[aria-pressed=true]::before{content:"";position:absolute;inset:2px -10px;z-index:-1;background:var(--hv-pennellata-on,linear-gradient(90deg,#8e1c18,#5c1210)) center/100% 100% no-repeat;opacity:.92}
+:root[data-ui=aaa] .sv4 .sv4-voce:not(:disabled):active{transform:translateY(1px)}
+:root[data-ui=aaa] .sv4 .sv4-tel-pot{display:none}
+:root[data-ui=aaa] .sv4 .sv4-attesa{flex-direction:column;align-items:flex-start;gap:4px}
+:root[data-ui=aaa] .sv4 .sv4-fa{margin:0;font:italic 13px/1.3 var(--sv-f);color:var(--sv-osso-2,#cbbfa3);max-width:42ch}
+.sv4-foglio{width:min(420px,52vw)}
+.sv4-foglio-b{overflow:auto;padding-top:6px}
+.sk4c{display:flex;flex-direction:column;gap:8px;font-family:var(--sv-f,'Noto Serif',serif);color:var(--sv-osso,#e4dac2)}
+.sk4c-chi{margin:0;font-style:italic;color:var(--sv-osso-2,#cbbfa3)}
+.sk4c-chi b{font:500 20px var(--sv-t,'Playfair Display',serif);font-style:normal;color:var(--sv-osso,#e4dac2);margin-right:.3em}
+.sk4c .sk4-barra .sk4-bt{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+.sk4c .sk4-barra i{display:block;height:6px;margin-top:3px;background:linear-gradient(90deg,#8e1c18,#b3261e) 0 0/var(--q) 100% no-repeat,rgba(228,218,194,.1)}
+.sk4c-ca{margin:0;font-size:13px}
+.sk4c-car{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+.sk4c-car span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--sv-osso-3,#a89c80)}
+.sk4c-car b{font:500 18px var(--sv-t,'Playfair Display',serif)}
+.sk4c h3{margin:6px 0 0;font:400 11px var(--sv-f);letter-spacing:.14em;text-transform:uppercase;color:var(--sv-osso-2,#cbbfa3)}
+.sk4c ul.sk4c-ogg,.sk4c ul.sk4c-pot{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sk4c-ogg li{display:flex;align-items:center;gap:8px;font-style:italic;font-size:14px}
+.sk4c small{font-style:normal;font-size:11.5px;color:var(--sv-osso-3,#a89c80)}
+.sk4c-pot b{font:italic 500 15px var(--sv-t,'Playfair Display',serif)}
+.sk4c-pot p{margin:2px 0 0;font-size:12.5px;line-height:1.35;color:var(--sv-osso-2,#cbbfa3)}
+.sk4c .sec{font:400 11px var(--sv-f);letter-spacing:.14em;text-transform:uppercase;color:var(--sv-osso-2,#cbbfa3);margin:6px 0 2px}
+.sk4c .zaino{display:flex;flex-wrap:wrap;gap:6px}
+.sk4c .zaino .carta{background:rgba(228,218,194,.05);border:1px solid var(--sv-linea);padding:6px 8px;font-size:13px}
+@media (min-width:1000px) and (min-height:560px){
+ :root[data-ui=aaa] .sv4 .sv4-princ{min-height:54px}
+ :root[data-ui=aaa] .sv4 .sv4-princ .sv4-ico{width:32px;height:32px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 .sv4-tel-pot{display:contents}
+ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:40px}
+ :root[data-ui=aaa] .sv4 .sv4-voce .sv4-ico{width:24px;height:24px}
+ :root[data-ui=aaa] .sv4 .sv4-et small{font-size:10px}
+ :root[data-ui=aaa] .sv4 .sv4-tel-pot .sv4-et small{display:none}
+ :root[data-ui=aaa] .sv4 .sv4-voce[aria-pressed=true]::before{inset:3px -4px}
+ .sv4-foglio{width:min(400px,60vw)}
+}
+:root[data-ui=aaa] .sv4 .sv4-voce.sv4-pot{flex-direction:row!important;align-items:center!important;gap:10px}
+:root[data-ui=aaa] .sv4 .sv4-et small{white-space:normal;max-width:20ch}
+:root[data-ui=aaa] .sv4 .sv4-pc-zaino{margin-left:clamp(10px,1.6vw,30px);padding-left:clamp(10px,1.6vw,30px)!important;border-left:1px solid var(--sv-linea)!important}
+@media (min-width:1000px) and (min-height:560px){ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-zaino{display:none} }

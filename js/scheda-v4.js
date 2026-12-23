@@ -44,7 +44,23 @@
 </section>`;
   }
 
-  const SQ_SCHEDA_V4 = { vista, quota, CAR };
+  /* versione corta per lo scontro: chi è, vita, armatura, caratteristiche, cosa porta, poteri */
+  function compatta(d) {
+    const st = d.stats || {};
+    const ogg = (d.oggetti || []).map((o) => `<li><img src="${ICO}${o.ico || 'attacca'}.svg" alt="" width="22" height="22"><span>${e(o.nome)}${o.nota ? ` <small>${e(o.nota)}</small>` : ''}</span></li>`).join('');
+    const pot = (d.poteri || []).map((p) => `<li><b>${e(p.nome)}</b>${p.sub ? ` <small>${e(p.sub)}</small>` : ''}${p.desc ? `<p>${e(p.desc)}</p>` : ''}</li>`).join('');
+    return `<div class="sk4c">
+<p class="sk4c-chi"><b>${e(d.nome)}</b> ${e(d.chi)} · livello ${e(d.livello)}</p>
+${barra('vita', 'Vita', d.hp, d.hpMax)}
+<p class="sk4c-ca">Classe Armatura <b>${e(d.ca)}</b>${d.lumite != null ? ` · Lumite <b>${e(d.lumite)}</b>` : ''}</p>
+<ul class="sk4c-car">${CAR.map(([k, n]) => `<li><span>${n.slice(0, 3)}</span><b>${e(st[k] ?? 10)}</b></li>`).join('')}</ul>
+${ogg ? `<h3>Equipaggiamento</h3><ul class="sk4c-ogg">${ogg}</ul>` : ''}
+${pot ? `<h3>Poteri</h3><ul class="sk4c-pot">${pot}</ul>` : ''}
+${d.sotto || ''}
+</div>`;
+  }
+
+  const SQ_SCHEDA_V4 = { vista, compatta, quota, CAR };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_SCHEDA_V4;
   else root.SQ_SCHEDA_V4 = SQ_SCHEDA_V4;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
