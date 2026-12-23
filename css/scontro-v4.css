@@ -361,4 +361,4 @@
 }
 
 /* un colpo forte sta per arrivare: sempre leggibile, mai cliccabile */
-.arena-avviso{pointer-events:none;border-left:3px solid #c8321f!important;color:#f0d9c4}
+.arena-avviso{pointer-events:none;width:max-content;border-left:3px solid #c8321f!important;color:#f0d9c4}

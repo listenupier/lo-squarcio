@@ -101,7 +101,7 @@
     if (!m) return '';
     if (m.annuncio.tipo === 'pesa') {
       if (Number.isInteger(m.annuncio.lato)) return `${m.nome} ti ha pesato: passa dall'altra metà della stanza prima del suo turno.`;
-      return piattoCheCade(s, m) === null ? `${m.nome} pesa la stanza: siete in equilibrio. Restate divisi così.` : `${m.nome} pesa la stanza: dividetevi a metà tra sinistra e destra prima del suo turno.`;
+      return piattoCheCade(s, m) === null ? `${m.nome} pesa la stanza: siete in equilibrio. Restate divisi così.` : `${m.nome} pesa la stanza: metà di voi a sinistra, metà a destra.`;
     }
     return `${m.nome} prepara ${m.annuncio.nome}: uscite dalla zona rossa prima del suo turno.`;
   }
