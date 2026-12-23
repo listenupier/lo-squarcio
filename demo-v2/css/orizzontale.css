@@ -52,4 +52,14 @@
  /* in alto a sinistra, accanto al logo; nello scontro niente: copriva il registro */
  :root[data-ui=aaa] #salvato{top:max(18px,env(safe-area-inset-top))!important;left:max(12px,env(safe-area-inset-left))!important}
  :root[data-ui=aaa] body:has(.sv4) #salvato{display:none}
+ /* carta di inizio scontro: con tanti nemici usciva sopra e sotto. Figura a sinistra, testo a destra, e se serve si scorre */
+ :root[data-ui=aaa] #ov .box.gir:has(.ov-tratti,.ov-nota){width:min(720px,88vw);max-width:none}
+ :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota){width:100%!important;max-width:none!important;max-height:calc(100vh - 74px);overflow-y:auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);column-gap:16px;align-content:start}
+ :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>*{grid-column:2}
+ :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art{grid-column:1;grid-row:1/span 6;max-height:none;align-self:start}
+ :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art img{height:min(calc(100vh - 116px),250px)}
+ :root[data-ui=aaa] #ov .gir .carta>.nm{font-size:16px!important;letter-spacing:.06em!important}
+ :root[data-ui=aaa] #ov .gir .ov-nota{margin:2px 0 0;font-size:15px;line-height:1.25}
+ :root[data-ui=aaa] #ov .gir .ov-tratti{margin:8px 0 0;padding-top:7px;gap:3px}
+ :root[data-ui=aaa] #ov .gir .ov-tratti li{font-size:13px;line-height:1.25}
 }
