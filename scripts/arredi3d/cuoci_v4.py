@@ -13,8 +13,7 @@ g90 = math.pi / 2
 # triangoli massimi per oggetto: il telefono deve disegnarne una trentina insieme
 NOMI = {1: 'Haldrim', 2: 'Vessarak'}
 TETTO = {1: {'barile': 800, 'cassa': 1100, 'cassa-lunga': 1300, 'argano': 2000, 'corda': 700, 'gru': 2200, 'passerella': 1500, 'lampione': 900},
-    2: {'balle': 1500, 'bancone': 1500, 'bilancia': 1500, 'scaffale': 1800, 'muro-balle': 2200, 'muro-dogana': 2000, 'carte': 300, 'monete': 400, 'candele': 700, 'portico': 3000,
-        'grande-bilancia': 3000, 'scaffalone': 3000, 'sacchi': 1500, 'carretto': 2500, 'macerie': 1000}}[NS]
+    2: {'balle-stoffa': 900, 'bancone-registri': 1300, 'bilancia': 1600, 'scaffale-merci': 1900, 'muro-balle': 1600, 'candele': 700, 'portico': 1800, 'bilancia-gigante': 2600, 'sacchi': 1000, 'carretto': 2000}}[NS]
 
 # pezzi del tabellone: (nome, uso, peso, base, [(oggetto, x, y, z, giro, scala)...]); 1 = una casella
 PEZZI = {1: [
@@ -40,31 +39,35 @@ PEZZI = {1: [
     ('corda bordo', 'bordo', .5, 1.2, [('corda', 0, 0, 0, 0, .8)]),
     ('rovina bordo', 'bordo', .8, 2, [('muro-rotto', -.1, 0, 0, 0, .8)]),
 ], 2: [
-    ('balle', 'blocco', 1.2, 1, [('balle', 0, 0, 0, 0, 1)]),
-    ('bancone', 'blocco', 1, 1, [('bancone', 0, 0, 0, 0, 1)]),
-    ('bilancia', 'blocco', .8, 1, [('bilancia', 0, 0, 0, 0, 1)]),
-    ('scaffale', 'blocco', 1, 1, [('scaffale', 0, 0, 0, 0, 1)]),
-    ('muro di balle', 'blocco2', 1, 2, [('muro-balle', 0, 0, 0, 0, 1)]),
-    ('muro della dogana', 'blocco2', 1.2, 2, [('muro-dogana', 0, 0, 0, 0, 1)]),
-    ('bancone e balle', 'blocco2', 1, 2, [('bancone', -.48, 0, 0, 0, 1), ('balle', .5, 0, 0, 0, .9)]),
-    ('carte', 'minuto', 1, 1, [('carte', 0, 0, 0, 0, .8)]),
-    ('monete', 'minuto', .5, 1, [('monete', 0, 0, 0, 0, .8)]),
-    ('candele', 'luce', 1, 1, [('candele', 0, 0, 0, 0, 1)]),
-    ('portico', 'fondo', 1.6, 3.6, [('portico', 0, 0, 0, 0, 1)]),
-    ('grande bilancia', 'fondo', .8, 3.2, [('grande-bilancia', 0, 0, 0, 0, 1)]),
-    ('scaffalone', 'fondo', 1.4, 2.6, [('scaffalone', 0, 0, 0, 0, 1)]),
-    ('sacchi', 'bordo', 1, 1.6, [('sacchi', 0, 0, 0, 0, 1)]),
-    ('carretto', 'bordo', 1, 2.1, [('carretto', 0, 0, 0, 0, 1)]),
-    ('macerie', 'bordo', .7, 1.5, [('macerie', 0, 0, 0, 0, 1)]),
-    ('balle bordo', 'bordo', .8, 1.8, [('balle', -.4, .1, 0, .2, 1), ('sacchi', .55, -.2, 0, 1.2, .7)]),
+    ('balle', 'blocco', 1.3, 1, [('balle-stoffa', 0, 0, 0, .08, .6)]),
+    ('sacchi', 'blocco', 1, 1, [('sacchi', 0, 0, 0, .3, .6)]),
+    ('balle e sacchi', 'blocco', 1, 1, [('balle-stoffa', -.05, .16, 0, .05, .54), ('sacchi', .1, -.27, 0, 0, .34)]),
+    ('bancone', 'blocco2', 1.2, 2, [('bancone-registri', 0, 0, 0, 0, .88)]),
+    ('bilancia', 'blocco2', 1, 2, [('bilancia', 0, 0, 0, 0, .66)]),
+    ('scaffale', 'blocco2', 1, 2, [('scaffale-merci', 0, .08, 0, 0, .74)]),
+    ('muro di balle', 'blocco2', 1.2, 2, [('muro-balle', 0, 0, 0, 0, .6)]),
+    ('sacchetti', 'minuto', 1, 1, [('sacchi', 0, 0, 0, .7, .24)]),
+    ('candele', 'luce', 1, 1, [('candele', 0, 0, 0, 0, .44)]),
+    ('portico', 'fondo', 1.6, 3.6, [('portico', 0, 0, 0, 0, 1.1)]),
+    ('grande bilancia', 'fondo', .8, 4, [('bilancia-gigante', 0, 0, 0, 0, .52)]),
+    ('scaffalone', 'fondo', 1.2, 2.4, [('scaffale-merci', 0, 0, 0, 0, 1.15)]),
+    ('scaffale e balle', 'fondo', 1, 3.6, [('scaffale-merci', -.8, 0, 0, 0, 1), ('balle-stoffa', .95, -.1, 0, .15, .95), ('balle-stoffa', .9, -.05, .8, -.1, .7)]),
+    ('sacchi bordo', 'bordo', 1, 1.6, [('sacchi', 0, 0, 0, 0, .95)]),
+    ('carretto', 'bordo', 1, 2.4, [('carretto', 0, 0, 0, .5, .85)]),
+    ('balle bordo', 'bordo', 1, 1.9, [('balle-stoffa', -.3, .1, 0, .2, .95), ('sacchi', .6, -.35, 0, 1.2, .6)]),
+    ('muro di balle bordo', 'bordo', .8, 3, [('muro-balle', 0, 0, 0, .06, .9)]),
 ]}[NS]
 
 
 def carica():
     """ogni oggetto del .blend diventa una mesh sola, centrata, coi piedi a zero; 'gen' conserva le coordinate del suo materiale"""
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-    with bpy.data.libraries.load(BLEND) as (a, b): b.collections = [c for c in a.collections if not c.endswith('gancio')]   # il gancio sta appeso: non serve
-    for c in b.collections: sc.collection.children.link(c)
+    with bpy.data.libraries.load(BLEND) as (a, b): b.collections = [c for c in a.collections if not c.endswith('gancio') and not c.startswith('STUDIO')]   # il gancio sta appeso, lo studio ha solo luci: non servono
+    for c in b.collections:
+        sc.collection.children.link(c); c.hide_viewport = False
+        for o in [o for o in c.all_objects if o]:   # Blender non calcola la posizione di chi è nascosto
+            o.hide_viewport = False
+            if not o.parent: o.matrix_world = o.matrix_basis.copy()
     for o in [o for c in b.collections for o in c.all_objects]:
         for m in o.modifiers:
             if m.type == 'BEVEL': m.segments = 1
@@ -73,14 +76,15 @@ def carica():
     for c in b.collections:
         parti = []
         for o in c.all_objects:
+            if o.type not in ('MESH', 'CURVE', 'SURFACE', 'FONT'): continue
             me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg); co = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
             mn = co.min(0); gen = (co - mn) / np.maximum(np.ptp(co, 0), 1e-4)
             me.attributes.new('gen', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', gen.astype('f4').ravel())
-            me.attributes.new('lume', 'FLOAT', 'FACE').data.foreach_set('value', np.full(len(me.polygons), 1. if o.material_slots and o.material_slots[0].material.name.startswith(('Haldrim.004', 'Luce')) else 0., 'f4'))
+            me.attributes.new('lume', 'FLOAT', 'FACE').data.foreach_set('value', np.full(len(me.polygons), 1. if o.material_slots and o.material_slots[0].material.name.startswith(('Haldrim.004', 'Luce', 'Cera')) else 0., 'f4'))
             me.transform(o.matrix_world); q = bpy.data.objects.new('p', me); sc.collection.objects.link(q); parti.append(q)
         bpy.ops.object.select_all(action='DESELECT')
         for q in parti: q.select_set(True)
-        bpy.context.view_layer.objects.active = parti[0]; bpy.ops.object.join(); u = bpy.context.view_layer.objects.active; nome = c.name.replace('strato-%02d-' % NS, '')
+        bpy.context.view_layer.objects.active = parti[0]; bpy.ops.object.join(); u = bpy.context.view_layer.objects.active; nome = c.name.replace('strato-%02d-' % NS, '').replace('M%02d_' % NS, '')
         co = np.empty(len(u.data.vertices) * 3, 'f4'); u.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3); m = (co.min(0) + co.max(0)) / 2
         u.data.transform(Matrix.Translation((-m[0], -m[1], -co[:, 2].min()))); fatti[nome] = u
         n = sum(len(p.vertices) - 2 for p in u.data.polygons); t = TETTO.get(nome, n)

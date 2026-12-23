@@ -6,13 +6,13 @@
   'use strict';
   /* strati già rifatti; gli altri restano com'erano. Per accenderne uno: i file strato-NN-* in art/scontro, gli arredi
      in art/arredi/strato_NNv4.js e una riga qui. lastre = ogni quante caselle si ripete la texture del pavimento */
-  const SCENE = { 0: { lastre: 3.23 } };
+  const SCENE = { 0: { lastre: 3.23 }, 1: { lastre: 4 } };
   const STRATI = Object.keys(SCENE).map(Number);
   const nomeStrato = (s) => 'strato-' + String((s | 0) + 1).padStart(2, '0');
   const FIGURE_PREDEFINITE = 'auto';        // dipinte solo se tutti in campo ce l'hanno: i due stili non si mescolano
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20261223b';
+  const VERSIONE = '20261225a';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -51,6 +51,8 @@
     if (figure === 'modelli') return false;
     return aspetti.length > 0 && aspetti.every((a) => dipinta(a, figure === 'dipinte'));
   }
+  /* eroi e nemici si decidono a parte: in uno strato dove i nemici non sono ancora disegnati gli eroi restano come sono */
+  const partiDipinte = (figure, aspetti) => ({ eroi: usaDipinte(figure, aspetti.filter((a) => a && !a.nemico)), nemici: usaDipinte(figure, aspetti.filter((a) => a && a.nemico)) });
   /* telefono in verticale: si guarda il campo dal lato corto, così le caselle vengono più grandi. Conta lo schermo e non
      il riquadro: un consiglio che appare e lo restringe non deve far girare la mappa */
   const giro = (largo, alto, cols, rows) => (cols > rows && largo < 700 && largo < alto ? -Math.PI / 2 : 0);
@@ -218,7 +220,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

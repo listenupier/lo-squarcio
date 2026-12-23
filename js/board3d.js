@@ -860,9 +860,10 @@
     const geometrie = new Map();
     const materiali = new Map();
     const senza3d = new Set(); // personaggi il cui modello non si è caricato
+    const parte = (aspetto) => (aspetto && aspetto.nemico ? 'nemici' : 'eroi');
     function vestiPedina(entry, aspetto) {
-      if (state.v4 && state.v4.eroe3d && state.v4.dipinte && vestiEroe(entry, aspetto)) return;
-      if (state.v4 && state.v4.dipinte && vestiDipinta(entry, aspetto)) return;
+      if (state.v4 && state.v4.eroe3d && state.v4.dipinte[parte(aspetto)] && vestiEroe(entry, aspetto)) return;
+      if (state.v4 && state.v4.dipinte[parte(aspetto)] && vestiDipinta(entry, aspetto)) return;
       vestiModello(entry, aspetto);
     }
     /* personaggio in 3D animato: torna false se non esiste ancora o non si è caricato (resta la figura dipinta) */
@@ -1725,7 +1726,7 @@
     function aggiornaPedine(tokens = []) {
       state.tokens = Array.isArray(tokens) ? tokens : [];
       if (!state.mappa) return;
-      if (state.v4) state.v4.dipinte = S4().usaDipinte(state.v4.figure, state.tokens.map((t) => t.aspetto));
+      if (state.v4) state.v4.dipinte = S4().partiDipinte(state.v4.figure, state.tokens.map((t) => t.aspetto));
       const cols = state.mappa.cols || 10;
       const rows = state.mappa.rows || 10;
       const activeIds = new Set();

@@ -46,4 +46,4 @@ for nome in ('pavimento', 'pavimento-rotto'):
     luce = sum(r - np.roll(r, (k, -k), (0, 1)) for k in (1, 2, 3)) / 3        # in salita verso destra e verso il fondo = in luce
     v = c / c.mean() * 118 * (.55 + .45 * r / r.mean()) + luce * 1.5
     Image.fromarray(v.clip(0, 255).astype('u1')).convert('RGB').save(f'{OUT}/{S}-{nome}.webp', quality=74)
-f = Image.open(f'{P}/assets/{S}-fondale.png').convert('RGB'); f.resize((1280, 720), Image.LANCZOS).save(f'{OUT}/{S}-fondale.webp', quality=78)
+f = Image.open(f'{P}/assets/{S}-fondale.png').convert('RGB'); f.resize((round(720 * f.width / f.height), 720), Image.LANCZOS).save(f'{OUT}/{S}-fondale.webp', quality=78)
