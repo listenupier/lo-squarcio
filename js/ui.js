@@ -350,6 +350,8 @@ function entraBox(){
 }
 
 /* ---------- città ---------- */
+/* v4 (?ui=aaa): campo, città, scena e diario dentro .st4, stile in css/storia-v4.css */
+const st4=(k,h)=>`<div class="st4 st4-${k}">${h}</div>`;
 function vCitta(){
  const s=S(),c=s.c,cap=C.cap(s,c.cap),p=mio(),m=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto');
  if(!cap)return vEpilogo();
@@ -383,7 +385,7 @@ if(sede.fucina&&!campo&&is5e(p)&&D5){const voci=[...(p.armi||[]).map(id=>({k:'ar
   h+=`<div class="sec">${campo?'Il mercante del campo':'Il mercato dei debiti'}</div><div class="schede">${Object.keys(T).map(t=>`<button data-u="neg:${t}" aria-pressed="${APP.negozio===t}">${T[t]}</button>`).join('')}</div>`;
   h+=`<div class="banco">${lista.filter(id=>OGGETTI[id].tipo===APP.negozio).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,false,p);return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+id)}${rarita(o)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr)}</div></div>`}).join('')}</div>`;}
  }
- return h;
+ return st4(campo?'campo':'citta',h);
 }
 function vEpilogo(){
  const s=S();
@@ -577,7 +579,7 @@ function vScena(){
  if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
   h+=`<div class="giro mt" id="esito"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${esc(e.chi)}${e.prova.abilita&&D5?.ABILITA?.[e.prova.abilita]?` (${esc(D5.ABILITA[e.prova.abilita].nome)})`:''}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
-  return h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`;
+  return st4('scena',h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`);
  }
  h+='</div></div><div class="scena-col-scelte">';
  const opts=C.scelte(s,sc),m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
@@ -586,7 +588,7 @@ function vScena(){
   const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
   return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
- return h+aigmBox()+(p?'':entraBox())+`</div></div>`;
+ return st4('scena',h+aigmBox()+(p?'':entraBox())+`</div></div>`);
 }
 
 /* intenzione del mostro (stile Slay the Spire): cosa farà al suo turno, letto dalle sue regole */
@@ -836,7 +838,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
  h+=`<button class="bt sang full mt" data-u="crea">Crea il ${PGN}</button></details></div>`;
  return h;
 }
-function vDiario(){const s=S();return `<h2>Diario</h2>${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`}
+function vDiario(){const s=S();return st4('diario',`<h2>Diario</h2>${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`)}
 const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2?'&campagna=v2':'');
 /* v4: volto della serie nuova per razza (come nello scontro), altrimenti il ritratto classico */
 function voltoV4(p){const vv=typeof CREA_VOLTO!=='undefined'&&CREA_VOLTO[p.razza];if(vv&&(!p.genere||vv[1]===p.genere))return `<img src="${HOME_ART}${vv[0]}.webp" alt="" width="540" height="720" decoding="async">`;return ritratto(p)}
@@ -1279,6 +1281,8 @@ else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_
  if(Q.get('demo')==='combat'){S0.c.fase='gioco';S0.fase='citta';S0.strato=st;try{SQ.applica(S0,{type:'scendi',strato:0},{dev:'host',master:true})}catch(e){}S0.strato=st;
   (Q.get('m')||'ergastolano,guardiano_ceppi').split(',').forEach(id=>SQ.applica(S0,{type:'m.nemico',id},{dev:'host',master:true}));}
  if(Q.get('demo')==='citta'){S0.cassa=420;S0.sede={fucina:1,armeria:1};S0.legami={[['d0','d1'].sort().join('|')]:5};const p=S0.pgs.d0;p.xp=450;p.lumite=260;p.arma='picco_ribasso';p.gilda='cavatore';p.zaino.push('corona_campane','stadera_ferrata','spada_lunga+2','tonico');S0.pgs.d2.stato='caduto';if(Q.get('cap'))S0.c.cap=Math.max(0,+Q.get('cap')-1);}
+ /* ?demo=scena: una scena con almeno tre scelte, per provare la grafica della storia */
+ if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.c.voti={d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i}}}
  setTimeout(render,50);
 })();
 

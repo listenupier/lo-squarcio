@@ -3,6 +3,7 @@
    Uso: node scripts/registra-scontro.js <cartella del gioco> <uscita.mp4> [secondi=20] [strato=0] [pc|tel] [seme=1]
    QUERY='&eroe=2d' aggiunge parametri all'indirizzo.
    Con SCENA=mosse mette in fila attacco, colpo subito, parata, schivata, critico e cura: gli eventi sono recitati, gesti e numeri sono quelli del gioco.
+   Con TRATTO='5,10' registra solo quei secondi: più tratti insieme, poi uniti con ffmpeg, fanno prima.
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
    La cartella è quella fatta da scripts/demo-pages.sh. Serve Playwright con Chromium, e ffmpeg.
    L'orologio della pagina è finto e avanza di un fotogramma per volta: il video è fluido anche se il computer è lento.
@@ -69,8 +70,8 @@ function recita(voce){
   window.__render();
 }
 const VOCI=[[0,'',[]],[.8,'Attacco',[{tipo:'colpo',da:'pg',a:'n',inflitti:7,colpito:true,stileVfx:'lama'}]],[3.2,'Colpo subito',[{tipo:'colpo',da:'n',a:'pg',inflitti:4,colpito:true,stileVfx:'lama'}]],
-  [5.6,'Parata',[{tipo:'mancato',da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[8,'Colpo a vuoto',[{tipo:'mancato',da:'n2',a:'amico',difesa:'vuoto',stileVfx:'lama'}]],
-  [10.4,'Schivata',[{tipo:'gesto',a:'amico',gesto:'schivata'}]],[12,'Schivata',[{tipo:'mancato',da:'n2',a:'amico',difesa:'schivata',stileVfx:'lama'}]],
+  [5.6,'Parata',[{tipo:'mancato',colpito:false,da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[8,'Colpo a vuoto',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'vuoto',stileVfx:'lama'}]],
+  [10.4,'Schivata',[{tipo:'gesto',a:'amico',gesto:'schivata'}]],[12,'Schivata',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'schivata',stileVfx:'lama'}]],
   [14.4,'Colpo critico',[{tipo:'colpo',da:'pg',a:'n',inflitti:15,crit:true,colpito:true,stileVfx:'lama'}]],[17,'Cura',[{tipo:'cura',a:'pg',inflitti:6,colpito:true,stileVfx:'cura'}]],[19.2,'',[]]];
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -84,13 +85,13 @@ const VOCI=[[0,'',[]],[.8,'Attacco',[{tipo:'colpo',da:'pg',a:'n',inflitti:7,colp
   await p.evaluate(()=>document.querySelector('#ov.on')?.click());for(let i=0;i<15;i++)await passo();
   if(MOSSE){await p.evaluate(recita,VOCI[0]);for(let i=0;i<120;i++)await passo()} // il primo attacco vero finisce fuori campo
   if(process.env.FOTO){ /* con SCENA=mosse: solo questi istanti, in secondi */ for(let i=0,k=process.env.FOTO.split(',').map(s=>Math.round(+s*FPS));i<=Math.max(...k);i++){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);await passo();if(k.includes(i))await p.screenshot({path:uscita+'-'+(i/FPS).toFixed(2)+'.png'})}console.log([...new Set(errori)]);process.exit()}
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scontro-')),tot=Math.round(+secondi*FPS);let attesa=20;
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scontro-')),tot=Math.round(+secondi*FPS),[DA,FINO]=(process.env.TRATTO||`0,${secondi}`).split(',').map(x=>Math.round(+x*FPS));let attesa=20;
   for(let i=0;i<tot;i++){
     if(HOME){if(i===Math.round(1.5*FPS))await p.evaluate(()=>document.querySelector('[data-u^="rapida:"]').click())}
     else if(MOSSE){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v)}
     else if(--attesa<=0){const m=await p.evaluate(mossa);if(m)console.log((i/FPS).toFixed(1)+'s',m);attesa=m==='sceglie'?18:m==='muovi'?30:m==='attacca'?24:m?20:4}
     if(await p.evaluate(()=>{const e=document.querySelector('#tiro5e .tiro-avanti'),v=Boolean(e&&!e.disabled&&e.offsetParent),n=v&&!window.__letto;window.__letto=v;return n}))attesa=36; // il tempo di leggere il risultato
-    await passo();await p.screenshot({path:path.join(tmp,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88});
+    await passo();if(i>=DA&&i<FINO)await p.screenshot({path:path.join(tmp,String(i-DA).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88});if(i>=FINO)break;
   }
   await b.close();server.close();fs.mkdirSync(path.dirname(path.resolve(uscita)),{recursive:true});
   execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',String(FPS),'-i',path.join(tmp,'%05d.jpg'),'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2','-c:v','libx264','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',path.resolve(uscita)]);
