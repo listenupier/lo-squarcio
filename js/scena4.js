@@ -26,19 +26,20 @@
     maren: { file: 'maren', alto: 1.22, guarda: 1, fronte: { lati: 0.393, piede: 0.506 }, retro: { lati: 0.395, piede: 0.438 } },
     pip: { file: 'pip', alto: 0.93, guarda: 1, fronte: { lati: 0.447, piede: 0.555 }, retro: { lati: 0.437, piede: 0.492 } },
     lyra: { file: 'lyra', alto: 1.3, guarda: 1, fronte: { lati: 0.347, piede: 0.473 }, retro: { lati: 0.35, piede: 0.397 } },
+    vesper: { file: 'vesper', alto: 1.3, guarda: 1, fronte: { lati: 0.4, piede: 0.52 }, retro: { lati: 0.398, piede: 0.477 } },
     harkul: { file: 'harkul', alto: 1.18, guarda: 1, fronte: { lati: 0.378, piede: 0.476 }, retro: { lati: 0.388, piede: 0.455 } },
     veyrn: { file: 'veyrn', alto: 0.88, guarda: 1, fronte: { lati: 0.533, piede: 0.478 }, retro: { lati: 0.527, piede: 0.466 } },
     sodd: { file: 'sodd', alto: 1.22, guarda: 1, fronte: { lati: 0.567, piede: 0.563 }, retro: { lati: 0.576, piede: 0.49 } }
   };
-  const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra' };
+  const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra', 'tiefling|warlock': 'vesper' };
 
   /* attiva? search: query dell'indirizzo; ui: data-ui di <html>. Puro, per i test. */
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !STRATI.includes(strato | 0)) return null;
-    const f = new URLSearchParams(search || '').get('figure');
-    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE };
+    const q = new URLSearchParams(search || ''), f = q.get('figure');
+    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, ...(q.get('eroe') === '3d' ? { eroe3d: true } : {}) }; // eroe=3d: Borin in 3D animato
   }
-  const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'lyra' };
+  const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */
   function dipinta(aspetto, prestito) {
     if (!aspetto) return null;
@@ -183,13 +184,15 @@
         .replace('#include <output_fragment>', `
           float l=chiaroreV(outgoingLight);
           float quanta=mix(.92,1.25,clamp((fascio(vPiede)-.42)/.7,0.,1.))*mix(.5,1.,smoothstep(-.02,.42,vQuota));
-          ${o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
+          ${o.eroe ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
+          outgoingLight=pow(outgoingLight,vec3(1.55))*2.1*(.8+.4*max(0.,dot(nN,dL)));l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
+          outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),3.)*max(0.,dot(nN,dL))*vec3(.3,.28,.23);` : o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
           l*=.45+.95*max(0.,dot(nN,dL));outgoingLight=mix(rampa(l*.8),outgoingLight*.8,.16);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=pow(outgoingLight,vec3(2.1))*${ESPOSIZIONE};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
           float filo=diffuseColor.a*(1.-texture2D(map,vUv+vec2(uLato*.014,.009)).a);outgoingLight+=filo*vec3(.26,.24,.2)*smoothstep(.15,.7,vQuota);`}
           outgoingLight*=quanta*(1.+rumore(gl_FragCoord.xy)*.09);
           #include <output_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'figura4' + (o.modello ? 'M' : 'D');
+    mat.customProgramCacheKey = () => 'figura4' + (o.eroe ? 'E' : o.modello ? 'M' : 'D');
     return mat;
   }
 

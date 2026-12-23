@@ -738,10 +738,18 @@
         }
         piegaDipinta(f, posa);
       } else {
+        const eroe = f.userData.eroe;
         f.rotation.set(0, 0, posa.inclina - posa.dir * posa.piega * 0.7);
         f.scale.set(SCALA_ISO, SCALA_ISO * posa.alto, SCALA_ISO);
         f.position.y += posa.y;
-        f.children.forEach((m) => { m.rotation.y = g + entry.verso * 0.5; });
+        if (eroe) {
+          const s = eroe.scala * (state.ingrandita || 1), a = eroe.geo.attributes;
+          f.scale.setScalar(s);
+          f.rotation.z = posa.inclina; // il busto lo piegano le ossa
+          f.children.forEach((m) => { m.rotation.y = entry.rotta || 0; });
+          root.SQ_EROE3D.piega(eroe.dati, posa.mosse || [['riposo', 0, 1]], a.position.array, a.normal.array, eroe.ossa);
+          a.position.needsUpdate = a.normal.needsUpdate = true;
+        } else f.children.forEach((m) => { m.rotation.y = g + entry.verso * 0.5; });
         if (entry.ombraVera) {
           const a = S.assi(g);
           f.updateMatrix();
@@ -752,7 +760,7 @@
           entry.ombraVera.matrix.copy(schiaccia).multiply(f.matrix).multiply(f.children[0].matrix);
         }
       }
-      const alto = f.userData.altezza * (d ? 1 : SCALA_ISO);
+      const alto = f.userData.altezza * (d ? 1 : f.userData.eroe ? state.ingrandita || 1 : SCALA_ISO);
       entry.standee.position.y = alto * 0.5;
       const y = (alto * 0.5) * S.COS + 0.13;
       entry.hpBg.position.y = y;
@@ -818,6 +826,7 @@
     }
 
     function gira(entry, dx, dy) {
+      if (dx || dy) entry.guarda = Math.atan2(dx, dy); // le figure in 3D si voltano davvero, in ogni direzione
       const o = S4().orienta(dx, dy, state.giro);
       if (o.verso) entry.verso = o.verso;
       entry.spalle = o.spalle;
@@ -832,7 +841,7 @@
       }
       entry.poi = null;
       if (!meta) return;
-      const fermo = { verso: entry.verso, spalle: false };
+      const fermo = { verso: entry.verso, spalle: false, guarda: entry.guarda };
       gira(fermo, meta.x - tok.x, meta.y - tok.y);
       if (entry.moto) entry.poi = fermo; else Object.assign(entry, fermo);
     }
@@ -841,6 +850,7 @@
       if (entry.ombraVera) { entry.root.remove(entry.ombraVera); entry.ombraVera.material.dispose(); entry.ombraVera = null; }
       if (!entry.figura) return;
       if (entry.figura.userData.dipinta) entry.figura.children.forEach((m) => m.geometry.dispose());
+      if (entry.figura.userData.eroe) entry.figura.userData.eroe.geo.dispose();
       entry.root.remove(entry.figura);
       entry.figura.children.forEach((m) => m.material.dispose());
       entry.figura = null;
@@ -850,8 +860,51 @@
     const geometrie = new Map();
     const materiali = new Map();
     function vestiPedina(entry, aspetto) {
+      if (state.v4 && state.v4.eroe3d && vestiEroe(entry, aspetto)) return;
       if (state.v4 && state.v4.dipinte && vestiDipinta(entry, aspetto)) return;
       vestiModello(entry, aspetto);
+    }
+    /* eroe in 3D animato (?eroe=3d): torna false se per questo personaggio non esiste */
+    function vestiEroe(entry, aspetto) {
+      const E = root.SQ_EROE3D, d = S4().dipinta(aspetto, false), chi = d && d.file;
+      if (!E || !chi || !E.CHI[chi]) return false;
+      const chiave = 'eroe3d/' + chi;
+      if (entry.chiaveFigura === chiave) return true;
+      entry.chiaveFigura = chiave;
+      E.carica(chi).then((dati) => {
+        if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
+        if (!materiali.has(chiave)) {
+          const tex = new THREE.Texture(dati.immagine);
+          tex.anisotropy = 4;
+          tex.needsUpdate = true;
+          materiali.set(chiave, tex);
+        }
+        const geo = E.geometria(THREE, dati);
+        const mesh = new THREE.Mesh(geo, S4().vesteFigura(new THREE.MeshBasicMaterial({ map: materiali.get(chiave), transparent: true, side: THREE.DoubleSide }), { giro: state.giro, vivo: 0.85, eroe: true }));
+        mesh.userData.chiaro = 1;
+        mesh.renderOrder = 6;
+        const dietro = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth }));
+        dietro.renderOrder = 5;
+        const g = new THREE.Group();
+        g.add(mesh, dietro);
+        g.userData.eroe = { dati, geo, ossa: new Float32Array(dati.ossa * 12), scala: (d.alto * 1.07) / dati.alto };
+        g.userData.altezza = d.alto * 1.2;
+        g.traverse((m) => { m.frustumCulled = false; });
+        togliFigura(entry);
+        entry.figura = g;
+        entry.root.add(g);
+        // lo stampino fa scurire ogni punto del pavimento una volta sola, anche dove braccia e corpo si sovrappongono
+        const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x050403, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+        o.matrixAutoUpdate = false;
+        o.renderOrder = 3;
+        o.frustumCulled = false;
+        entry.ombraVera = o;
+        entry.root.add(o);
+        entry.standee.material.visible = false;
+        entry.standee.children[0].visible = false;
+        requestRender();
+      }, () => { if (entry.chiaveFigura === chiave) { state.v4.eroe3d = false; entry.chiaveFigura = ''; vestiPedina(entry, aspetto); } });
+      return true;
     }
     function vestiModello(entry, aspetto) {
       const P = pedine3d();
@@ -952,6 +1005,16 @@
         p.z += g.dz * q.avanti + g.dx * q.lato;
         return true;
       });
+      if (entry.figura && entry.figura.userData.eroe) {
+        const m = entry.moto, g = entry.gesti.find((q) => now > q.inizio);
+        p.mosse = root.SQ_EROE3D.mosse(now, m ? clamp01((now - m.start) / m.ms) * (m.punti.length - 1) : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
+        // da fermo resta un po' voltato verso chi guarda, così si vede il viso; quando cammina o colpisce va dritto dove deve
+        let meta = entry.guarda === undefined ? (entry.verso || 1) * 0.8 : entry.guarda;
+        if (!m && !g) { const q = Math.atan2(Math.sin(meta - state.giro), Math.cos(meta - state.giro)); if (Math.abs(q) < 2.2) meta = state.giro + Math.max(-0.85, Math.min(0.85, q)); }
+        if (entry.rotta === undefined) entry.rotta = meta;
+        const manca = Math.atan2(Math.sin(meta - entry.rotta), Math.cos(meta - entry.rotta)); // si volta dalla parte più corta
+        if (Math.abs(manca) > 0.02) { entry.rotta += manca * 0.22; vivo = true; } else entry.rotta = meta;
+      }
       entry.posa = p;
       return vivo;
     }
