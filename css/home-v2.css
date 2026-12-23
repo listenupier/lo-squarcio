@@ -330,3 +330,42 @@
  .hv-volto{height:58px!important}
  .hv .hv-form{margin-top:2px!important}
 }
+
+/* creazione v4 dalla tavola (mobile-revisione): sala ad archi, bilancia appesa che oscilla mentre si sceglie, carta del ritratto.
+   Il palco ha le misure della tavola (2532×1170) in unità --u e sta ancorato a destra, come la lobby. */
+.c4-palco{--u:calc(max(100vw,216.41dvh)/2532);position:absolute;right:0;top:50%;width:calc(2532*var(--u));height:calc(1170*var(--u));transform:translateY(-50%)}
+.c4-palco>*,.c4-bil>*,.c4b-asta>*{position:absolute}
+.c4-palco .c4-fondo{inset:0;width:100%;height:100%;object-fit:cover}
+.c4-sfondo .c4-palco .hv-velo{left:calc(1720*var(--u));top:calc(300*var(--u));right:auto;bottom:auto!important;width:calc(760*var(--u))!important;height:calc(520*var(--u))!important;opacity:.55}
+.c4-bil,.c4b-asta,.c4b-lato{inset:0}
+.c4-sfondo .c4b-supporto{left:calc(2286*var(--u));top:0;width:calc(48*var(--u))}
+.c4-sfondo .c4b-braccio{left:calc(2141*var(--u));top:calc(197*var(--u));width:calc(331*var(--u))}
+.c4-sfondo .c4b-lato.sx .c4b-corde{left:calc(2107*var(--u));top:calc(262*var(--u));width:calc(111*var(--u))}
+.c4-sfondo .c4b-lato.sx .c4b-piatto{left:calc(2104*var(--u));top:calc(426*var(--u));width:calc(116*var(--u))}
+.c4-sfondo .c4b-lato.dx .c4b-corde{left:calc(2398*var(--u));top:calc(240*var(--u));width:calc(118*var(--u))}
+.c4-sfondo .c4b-lato.dx .c4b-piatto{left:calc(2399*var(--u));top:calc(394*var(--u));width:calc(117*var(--u))}
+.c4b-asta{transform-origin:calc(2310*var(--u)) calc(219*var(--u));transform:rotate(var(--bil,0deg))}
+.c4b-lato.sx{transform-origin:calc(2163*var(--u)) calc(270*var(--u))}
+.c4b-lato.dx{transform-origin:calc(2457*var(--u)) calc(249*var(--u))}
+.c4b-lato{transform:rotate(calc(-1*var(--bil,0deg)))}
+/* carta del ritratto: volto nella cornice, razza e classe sotto */
+.c4-carta{left:calc(1765*var(--u));top:calc(240*var(--u));width:calc(347*var(--u))}
+.c4-sfondo .c4-carta .c4-volto{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;display:block;width:100%!important;height:calc(465*var(--u))!important;object-fit:cover;object-position:50% 18%;background:#050403;-webkit-mask-image:none!important;mask-image:none!important;box-shadow:0 calc(20*var(--u)) calc(60*var(--u)) #000}
+.c4-carta p{display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));margin:0 calc(-40*var(--u));padding:calc(18*var(--u)) calc(20*var(--u)) calc(30*var(--u));background:rgba(14,12,10,.9);color:var(--hv-osso);text-align:center}
+.c4-carta b{font:400 calc(64*var(--u))/1 var(--hv-f)}
+.c4-carta span{font:400 calc(34*var(--u))/1.1 var(--hv-f);color:var(--hv-osso-2)}
+/* la bilancia: a riposo appena storta; mentre una scelta è aperta ondeggia di più */
+@media (prefers-reduced-motion:no-preference){
+ .c4b-asta{animation:c4b-asta 7s ease-in-out infinite alternate}
+ .c4b-lato{animation:c4b-lato 7s ease-in-out infinite alternate}
+ .c4:has(.c4-riga[open]) .c4b-asta{animation:c4b-asta-on 2.2s ease-in-out infinite alternate}
+ .c4:has(.c4-riga[open]) .c4b-lato{animation:c4b-lato-on 2.2s ease-in-out infinite alternate}
+}
+@keyframes c4b-asta{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes c4b-lato{from{transform:rotate(1.2deg)}to{transform:rotate(-1.2deg)}}
+@keyframes c4b-asta-on{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes c4b-lato-on{from{transform:rotate(5deg)}to{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:no-preference){.c4-carta{animation:c4-volto .7s cubic-bezier(.2,.7,.2,1) both}}
+/* sulla sinistra il velo resta scuro: le righe si leggono sopra la sala */
+.c4-sfondo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(11,10,9,.94) 0,rgba(11,10,9,.82) 34%,rgba(11,10,9,.2) 58%,transparent 70%);pointer-events:none}
+.c4-sfondo .c4-bil img{right:auto;bottom:auto;height:auto;object-fit:fill;transform-origin:50% 50%}

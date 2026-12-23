@@ -721,7 +721,7 @@ function vCreaV4(nPg){
   riga('genere','Genere',N.genere==='f'?'Donna':'Uomo',opz('genere:m',N.genere!=='f','Uomo','')+opz('genere:f',N.genere==='f','Donna',''))
  ].join('');
  return `<div class="c4">
- <div class="hv-sfondo c4-sfondo" aria-hidden="true"><img class="hv-fondo" src="${CREA_ART}scena.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><img class="c4-volto" data-razza="${esc(razza)}" src="${CREA_ART}${volto||'ignoto'}${volto?'.webp':'.svg'}" alt=""></div>
+ <div class="hv-sfondo c4-sfondo" aria-hidden="true"><div class="c4-palco"><img class="c4-fondo" src="${CREA_ART}fondo.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><div class="c4-bil"><img class="c4b-supporto" src="${CREA_ART}bil-supporto.webp" alt=""><div class="c4b-asta"><img class="c4b-braccio" src="${CREA_ART}bil-braccio.webp" alt=""><div class="c4b-lato sx"><img class="c4b-corde" src="${CREA_ART}bil-corde-sx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-sx.webp" alt=""></div><div class="c4b-lato dx"><img class="c4b-corde" src="${CREA_ART}bil-corde-dx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-dx.webp" alt=""></div></div></div><div class="c4-carta"><img class="c4-volto" data-razza="${esc(razza)}" src="${CREA_ART}${volto||'ignoto'}${volto?'.webp':'.svg'}" alt=""><p><b>${esc(D5.RAZZE[razza]?.nome||razza)}</b><span>${esc(D5.CLASSI[classe]?.nome||classe)}</span></p></div></div></div>
  <section class="c4-main">
   <h2 class="c4-tit">Crea il ${PGN}</h2>
   <div class="c4-righe">${righe}
