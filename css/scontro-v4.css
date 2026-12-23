@@ -281,3 +281,35 @@
 :root[data-ui=aaa] .sv4 .sv4-et small{white-space:normal;max-width:20ch}
 :root[data-ui=aaa] .sv4 .sv4-pc-zaino{margin-left:clamp(10px,1.6vw,30px);padding-left:clamp(10px,1.6vw,30px)!important;border-left:1px solid var(--sv-linea)!important}
 @media (min-width:1000px) and (min-height:560px){ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-zaino{display:none} }
+
+/* dal collaudo: poteri sempre leggibili e raggiungibili.
+   PC: i poteri hanno una riga loro sotto i comandi (prima finivano nascosti dietro «Fine turno») */
+@media (min-width:1000px) and (max-width:1800px) and (min-height:560px){
+ :root[data-ui=aaa] .sv4 .sv4-azioni{flex-wrap:wrap;row-gap:0}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-fine{margin-left:auto}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-pc-pot{order:3;flex:1 0 100%!important;margin:0!important;padding:4px 0;border-top:1px solid var(--sv-linea);scrollbar-width:thin}
+ :root[data-ui=aaa] .sv4 .sv4-pc-pot .sv4-voce{min-height:46px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 .sv4-azioni .sv4-voce{justify-content:flex-start!important;text-align:left}
+ :root[data-ui=aaa] .sv4 .sv4-voce.sv4-pot{gap:8px}
+ :root[data-ui=aaa] .sv4 .sv4-et{min-width:0;flex:1 1 0}
+ :root[data-ui=aaa] .sv4 .sv4-pot .sv4-et,:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{font-size:14.5px;overflow-wrap:anywhere}
+ :root[data-ui=aaa] .sv4 .sv4-pot .sv4-n{border:0!important;padding:0!important;background:none!important;font-size:10.5px}
+ :root[data-ui=aaa] .sv4 .sv4-azioni .sv4-voce>span:not(.sv4-et){min-width:0;font-size:15px}
+ /* «Altro» e «Zaino» su una riga sola: una voce in meno da cercare scorrendo */
+ :root[data-ui=aaa] .sv4 .sv4-lista:not(.sv4-attesa):has(>.sv4-zaino){display:grid;grid-template-columns:1fr 1fr;align-content:start}
+ :root[data-ui=aaa] .sv4 .sv4-lista:not(.sv4-attesa)>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-lista .sv4-tel-pot>.sv4-voce{grid-column:1/-1}
+ :root[data-ui=aaa] .sv4 .sv4-lista:has(>.sv4-zaino)>[data-u="s5e_pannello:altro"]{grid-column:1}
+ :root[data-ui=aaa] .sv4 .sv4-lista:not(.sv4-attesa)>.sv4-zaino{grid-column:2}
+ :root[data-ui=aaa] .sv4 .sv4-lista:has(>.sv4-zaino)>[data-u="s5e_pannello:altro"] .sv4-ico,:root[data-ui=aaa] .sv4 .sv4-lista:not(.sv4-attesa)>.sv4-zaino .sv4-ico{display:none}
+ /* se la colonna scorre, in fondo resta un filo di luce */
+ :root[data-ui=aaa] .sv4 .sv4-lista{background:linear-gradient(#0b0a09 40%,transparent) 0 0/100% 26px no-repeat local,linear-gradient(transparent,#0b0a09 60%) 0 100%/100% 30px no-repeat local,linear-gradient(rgba(228,218,194,.3),transparent) 0 0/100% 9px no-repeat scroll,linear-gradient(transparent,rgba(228,218,194,.3)) 0 100%/100% 12px no-repeat scroll;scrollbar-width:none}
+ /* il messaggio breve sta in fondo alla mappa: senza questo si allungava su tutta la mappa */
+ :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-msg:not(.arena-scelta){top:auto!important;height:auto!important;min-height:0!important}
+}
+/* telefoni molto bassi: senza spiegazioni ci stanno più comandi */
+@media (orientation:landscape) and (max-height:365px){
+ :root[data-ui=aaa] .sv4 .sv4-princ small{display:none}
+ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:36px}
+}

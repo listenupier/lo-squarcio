@@ -34,7 +34,7 @@ test('se la home si ridisegna durante la discesa si preme il pulsante nuovo', ()
   let vecchio = 0, nuovo = 0;
   const el = { isConnected: false, dataset: { u: 'rapida:corda' }, click() { vecchio++; } };
   const altro = { isConnected: true, dataset: { u: 'rapida:corda' }, click() { nuovo++; } };
-  concludi({ querySelector: (s) => (s === '.hv [data-u="rapida:corda"]' ? altro : null) }, el, { annulla() {} });
+  concludi({ querySelector: (s) => (s.split(', ').includes('.hv [data-u="rapida:corda"]') ? altro : null) }, el, { annulla() {} });
   assert.equal(vecchio, 0);
   assert.equal(nuovo, 1);
 });
@@ -61,4 +61,12 @@ test('con una partita salvata prima si conferma, poi si scende', () => {
 test('anche «Scendi» della creazione apre la discesa', () => {
   assert.ok(AZIONI.includes('.c4 [data-u="crea"]'));
   assert.ok(fotogrammi(false).some(([s]) => s.includes('.c4-main')));
+});
+
+test('creazione: se qualcuno si siede durante la discesa e la pagina si ridisegna, si preme il pulsante nuovo', () => {
+  let premuti = 0;
+  const nuovo = { dataset: { u: 'crea' }, click: () => premuti++ };
+  const vecchio = { isConnected: false, dataset: { u: 'crea' }, click: () => assert.fail('pulsante vecchio') };
+  concludi({ querySelector: (s) => (s.split(', ').includes('.c4 [data-u="crea"]') ? nuovo : null) }, vecchio, { annulla() {} });
+  assert.equal(premuti, 1);
 });
