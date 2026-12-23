@@ -8,12 +8,12 @@
  :root[data-ui=aaa] nav.tabs button[aria-current]::after{bottom:4px!important;left:18%!important;right:18%!important}
  :root[data-ui=aaa] body{padding-bottom:0!important}
  /* la testata fissa sta sopra le schede: non deve prendersi i tocchi, e la scritta del tavolo si ferma prima di loro */
- :root[data-ui=aaa] nav.tabs{z-index:22!important}
+ :root[data-ui=aaa] nav.tabs.tabs{z-index:22!important;background:none!important}
  :root[data-ui=aaa] header.top{pointer-events:none}
  :root[data-ui=aaa] header.top #audio{pointer-events:auto}
  :root[data-ui=aaa] #stato{flex:0 1 auto!important;max-width:calc(100vw - 580px)!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- /* Home e «Crea il personaggio»: la scritta sta sotto le schede, a destra */
- :root[data-ui=aaa] body:has(.hv,.c4) #stato{max-width:none!important;position:fixed!important;top:44px!important;right:max(16px,env(safe-area-inset-right))!important;left:auto!important;font-size:12px!important;z-index:21;pointer-events:none}
+ /* Home, «Crea il personaggio» e Lobby: la scritta sta sotto le schede, a destra */
+ :root[data-ui=aaa] body:has(.hv,.c4,.lv4) #stato{max-width:none!important;position:fixed!important;top:44px!important;right:max(16px,env(safe-area-inset-right))!important;left:auto!important;font-size:12px!important;z-index:21;pointer-events:none}
  :root[data-ui=aaa] #audio{position:fixed!important;top:6px!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;z-index:21}
 }
 

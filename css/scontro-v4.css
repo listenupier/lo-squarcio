@@ -42,6 +42,9 @@
 :root[data-ui=aaa] .sv4 .sv4-mappa .board3d-wrap{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
 .sv4-mappa .arena-msg,.sv4-mappa .arena-ai{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;max-width:min(92%,560px);display:flex;align-items:center;gap:12px;padding:8px 14px;background:rgba(11,10,9,.86)!important;border:1px solid var(--sv-linea)!important;border-radius:0!important;font:400 14px/1.3 var(--sv-f);color:var(--sv-osso)}
 .sv4-mappa .arena-ai{top:8px;bottom:auto;font-size:13px}
+/* vince sulla regola della vecchia mappa che lo metteva in fila (finiva dietro il gruppo, pulsanti irraggiungibili) */
+:root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{position:absolute!important;margin:0!important}
+.sv4-mappa .arena-ai .bt-mini{flex:none}
 :root[data-ui=aaa] .sv4 .arena-msg .bt{min-height:40px;padding:0 18px!important;background:url(../art/home/scelto.svg) center/100% 100% no-repeat!important;border:0!important;font:italic 400 15px var(--sv-t)!important;letter-spacing:0!important;text-transform:none!important;color:var(--sv-osso)!important;clip-path:none!important}
 /* nemico a destra della mappa (PC) */
 .sv4-nemico{grid-area:nemico;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;text-align:center;font-size:clamp(14px,1.3vw,21px)}
@@ -125,7 +128,11 @@
  .sv4-tiro{font-size:14px;gap:7px}
  .sv4-nem-riga{font-size:13px}
  .sv4-mappa .arena-msg{bottom:6px;font-size:12px;padding:5px 10px}
- .sv4-mappa .arena-ai{display:none}
+ /* consigli e lezione anche sul telefono: una striscia sotto il titolo, sopra il muro di fondo */
+ :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:46px!important;left:6px;right:6px;bottom:auto!important;transform:none!important;width:auto;max-width:none!important;padding:3px 6px 3px 10px!important;gap:6px;font-size:12px;line-height:1.25}
+ :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai{flex-direction:row!important;align-items:center}
+ :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai b{flex:none;max-width:32%;margin:0}
+ .sv4-mappa .arena-ai .bt-mini{min-height:36px;padding:2px 9px!important;font-size:11px!important}
 }
 /* il menu e la cronaca: pannello sopra tutto, a destra */
 .sv4-menu-pan{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(360px,46vw);display:flex;flex-direction:column;padding:8px 18px max(12px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(11,10,9,.9),#0b0a09 18%);border-left:1px solid var(--sv-linea);overflow:auto}
