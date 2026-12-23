@@ -203,12 +203,13 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
  const copie=haSalv&&bk.length?`<p class="hv-sotto">Copie di sicurezza</p>${bk.map((b,i)=>`<button type="button" class="hv-riga" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}`:'';
  const entra=NET.LOCALE?'':`<details class="hv-entra" data-k="tt_entra" ${pre||APP.aperti.has('tt_entra')?'open':''}><summary>Hai un codice? Entra al tavolo</summary><div class="hv-form"><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Codice, es. K7QX" aria-label="Codice del tavolo" value="${esc(pre)}"><button type="button" class="hv-pennellata" data-u="entra">Siediti</button></div></details>`;
  return `<div class="hv">
- <div class="hv-sfondo" aria-hidden="true"><picture><source media="(max-aspect-ratio:6/5),(max-width:760px)" srcset="${HOME_ART}verticale.webp"><img class="hv-fondo" src="${HOME_ART}voragine.webp" alt=""></picture><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><img class="hv-ponte" src="${HOME_ART}ponte.webp" alt=""></div>
+ <div class="hv-sfondo" aria-hidden="true"><picture><source media="(max-aspect-ratio:6/5)" srcset="${HOME_ART}verticale.webp"><img class="hv-fondo" src="${HOME_ART}fondo-v4.webp" alt=""></picture><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><img class="hv-ponte" src="${HOME_ART}ponte.webp" alt=""></div>
  <section class="hv-main">
   <h1 class="hv-logo"><img src="${LOGO.lungo}" alt="Il Baratro"></h1>
   <p class="hv-tag">${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati alla discesa. Dal fondo qualcuno chiama i vostri nomi.'}</p>
   ${riprendi}
   ${volti?`<p class="hv-cue">Tocca un volto e scendi subito, da solo</p><div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
+  <div class="hv-pannello">
   <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
    <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">${haSalv?'Inizia da capo':'Apri la lobby'}</button></div>
    ${haSalv?'<p class="hv-avviso">Inizia da capo sovrascrive la partita salvata.</p>':''}
@@ -219,6 +220,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
    <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
+  </div>
   </div>
  </section>
 </div>`;
