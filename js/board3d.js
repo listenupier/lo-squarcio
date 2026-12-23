@@ -1054,7 +1054,7 @@
         let d = { dx: -(su.verso || 1) * S4().assi(state.giro).dx, dz: -(su.verso || 1) * S4().assi(state.giro).dz };
         if (chi) {
           d = verso(chi, su);
-          const nome = ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : 'affondo';
+          const nome = ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : ev.crit ? 'colpaccio' : 'affondo';
           const parte = chi.moto ? Math.max(0, chi.moto.start + chi.moto.ms - ora) : 0; // prima arriva, poi colpisce
           chi.poi = null;
           gira(chi, d.dx, d.dz);
@@ -1066,8 +1066,12 @@
           su.colpitoDa = ora + attesa;
           su.colpitoVisto = ora + attesa;
           const p = posto(su);
-          state.stretta = { x: p.x, z: p.z, start: ora + attesa - 120, forza: ev.crit ? 0.11 : 0.05, scossa: ev.crit ? 0.05 : 0.018 };
-        } else fai(su, 'scarto', d, ora + attesa - 120);
+          state.stretta = { x: p.x, z: p.z, start: ora + attesa - 120, forza: ev.crit ? 0.15 : 0.05, scossa: ev.crit ? 0.07 : 0.018 };
+        } else if (ev.difesa === 'parata') {
+          fai(su, 'parata', d, ora + attesa - 170); // l'urto (a 0.24 del gesto) cade insieme al colpo
+          const p = posto(su);
+          state.stretta = { x: p.x, z: p.z, start: ora + attesa - 100, forza: 0.03, scossa: 0.012 };
+        } else fai(su, 'scarto', d, ora + attesa - 150);
         requestRender();
         return attesa;
       }
@@ -1124,7 +1128,7 @@
     /* segni, scie e ripresa a ogni fotogramma; vero se c'è ancora qualcosa da finire */
     function muoviScena(now) {
       let vivo = false;
-      for (const e of state.tokenEntries.values()) if (e.moto && e.andatura === 'scatto' && !RID) lasciaScia(e, now);
+      for (const e of state.tokenEntries.values()) if (!RID && ((e.moto && e.andatura === 'scatto') || (e.gesti || []).some((g) => g.nome === 'scarto' && now > g.inizio && now < g.inizio + 260))) lasciaScia(e, now);
       state.scie = state.scie.filter((s) => {
         const t = (now - s.start) / 340;
         if (t >= 1) { tokenGroup.remove(s.m); s.m.geometry.dispose(); s.m.material.map = null; s.m.material.dispose(); return false; }

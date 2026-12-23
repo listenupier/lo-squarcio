@@ -909,10 +909,11 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
   if(!V)return;
   const p=(b3dCtrl?.posizioneSchermo?.(e.a))||posPrima[e.a];
   if(!p)return;
-  const ox=d?(d%2?26:-26):0,oy=-d*8;
-  if(e.tipo==='colpo'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti,da:e.da!=null&&e.da!==e.a?b3dCtrl?.posizioneSchermo?.(e.da):null,osso:document.documentElement.dataset.mappa==='v4'});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit})}
-  else if(e.tipo==='cura'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,'cura',{osso:document.documentElement.dataset.mappa==='v4'});V.numeroFluttuante(p.x+ox,p.y+oy,e.inflitti,{tipo:'cura'})}
-  else if(e.tipo==='mancato'){V.colpoSuPunto?.(p.x,p.y,'mancato');V.numeroFluttuante(p.x+ox,p.y+oy,0,{tipo:'mancato'})}
+  const osso=document.documentElement.dataset.mappa==='v4',ox=d?(d%2?26:-26):0,oy=-d*8-(osso?16:0);
+  const daDove=()=>e.da!=null&&e.da!==e.a?b3dCtrl?.posizioneSchermo?.(e.da):null,nemico=scontro5eAttivo()?.creature?.[e.a]?.lato!=='pg';
+  if(e.tipo==='colpo'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti,da:daDove(),osso});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit,osso,nemico})}
+  else if(e.tipo==='cura'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,'cura',{osso});V.numeroFluttuante(p.x+ox,p.y+oy,e.inflitti,{tipo:'cura',osso})}
+  else if(e.tipo==='mancato'){const para=e.difesa==='parata';V.colpoSuPunto?.(p.x,p.y,para?'parata':'mancato',{da:daDove(),osso});V.numeroFluttuante(p.x+ox,p.y+oy,0,{tipo:'mancato',difesa:e.difesa,osso})}
   else if(e.tipo==='parola')V.numeroFluttuante(p.x,p.y-26,e.parola,{tipo:'parola'});
  };
  /* eventi senza tiro (es. cura) partono subito; attacchi/tiri scattano quando atterra il d20 in #tiro5e */

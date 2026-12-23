@@ -99,3 +99,14 @@ test('passoFrame: le scritte durano lo stesso tempo anche se il telefono rallent
   assert.equal(V.passoFrame(1000), 30);
   assert.equal(V.passoFrame(NaN), 1);
 });
+
+test('mappa v4: danno, cura, critico e colpo a vuoto si leggono diversi', () => {
+  const V = carica();
+  const o = { osso: true };
+  assert.equal(V.stileNumero(0, { ...o, tipo: 'mancato', difesa: 'parata' }).testo, 'Parato');
+  assert.equal(V.stileNumero(0, { ...o, tipo: 'mancato', difesa: 'schivata' }).testo, 'Schivato');
+  assert.equal(V.stileNumero(0, { ...o, tipo: 'mancato', difesa: 'vuoto' }).testo, 'Mancato');
+  assert.equal(V.stileNumero(4, { ...o, tipo: 'cura' }).testo, '+4');
+  const c = V.stileNumero(12, { ...o, crit: true }), n = V.stileNumero(12, o);
+  assert.ok(c.px > n.px && c.ms > n.ms && c.sopra);
+});

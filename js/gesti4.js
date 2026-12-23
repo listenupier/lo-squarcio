@@ -45,14 +45,18 @@
   const GESTI = {
     /* si raccoglie, scatta sul bersaglio, resta un attimo nel colpo, torna */
     affondo: { ms: 640, colpo: 0.4, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.26, -0.13], [0.4, 0.46], [0.56, 0.4], [1, 0]]), piega: chiavi(t, [[0, 0], [0.26, -0.17], [0.4, 0.24], [0.56, 0.18], [1, 0]]), alto: chiavi(t, [[0, 1], [0.26, 0.93], [0.4, 1.03], [1, 1]]), passo: chiavi(t, [[0.2, 0], [0.36, 0.9], [0.5, 0], [1, 0]]) }) },
+    /* il critico: carica più a lungo, entra più a fondo e resta piantato nel colpo */
+    colpaccio: { ms: 1000, colpo: 0.46, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.62], [0.68, 0.56], [1, 0]]), piega: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.36], [0.68, 0.3], [1, 0]]), alto: chiavi(t, [[0, 1], [0.22, 0.9], [0.36, 1.1], [0.46, 0.97], [1, 1]]), y: chiavi(t, [[0.22, 0], [0.38, 0.2], [0.46, 0], [1, 0]]), passo: chiavi(t, [[0.26, 0], [0.4, 1], [0.5, 0], [1, 0]]) }) },
     /* tende, tiene, lascia andare: il rinculo è all'indietro */
     tiro: { ms: 620, colpo: 0.5, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.44, -0.05], [0.54, -0.15], [1, 0]]), piega: chiavi(t, [[0, 0], [0.44, -0.12], [0.54, 0.05], [1, 0]]), alto: chiavi(t, [[0, 1], [0.44, 1.03], [0.6, 0.97], [1, 1]]) }) },
     /* si solleva con la magia, poi la scaglia */
     magia: { ms: 760, colpo: 0.52, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.4, -0.06], [0.52, 0.14], [1, 0]]), y: chiavi(t, [[0, 0], [0.42, 0.09], [0.6, 0], [1, 0]]), piega: chiavi(t, [[0, 0], [0.42, -0.12], [0.52, 0.18], [1, 0]]), alto: chiavi(t, [[0, 1], [0.42, 1.07], [0.56, 0.98], [1, 1]]) }) },
     /* avanti = dalla parte opposta a chi colpisce */
-    contraccolpo: { ms: 560, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.14, 0.24], [0.4, 0.17], [1, 0]]), piega: chiavi(t, [[0, 0], [0.12, 0.26], [0.42, 0.1], [0.68, -0.04], [1, 0]]), alto: chiavi(t, [[0, 1], [0.14, 0.92], [0.5, 0.97], [1, 1]]), y: chiavi(t, [[0, 0], [0.1, 0.05], [0.24, 0], [1, 0]]) }) },
+    contraccolpo: { ms: 640, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.14, 0.3], [0.42, 0.22], [1, 0]]), piega: chiavi(t, [[0, 0], [0.12, 0.26], [0.42, 0.1], [0.68, -0.04], [1, 0]]), alto: chiavi(t, [[0, 1], [0.14, 0.92], [0.5, 0.97], [1, 1]]), y: chiavi(t, [[0, 0], [0.1, 0.05], [0.24, 0], [1, 0]]) }) },
     /* il colpo va a vuoto: si butta di lato e torna in guardia */
-    scarto: { ms: 580, posa: (t) => ({ lato: chiavi(t, [[0, 0], [0.24, 0.32], [0.5, 0.28], [1, 0]]), avanti: chiavi(t, [[0, 0], [0.24, 0.1], [1, 0]]), piega: chiavi(t, [[0, 0], [0.2, 0.2], [0.5, 0.08], [1, 0]]), alto: chiavi(t, [[0, 1], [0.2, 0.86], [0.55, 0.96], [1, 1]]) }) },
+    scarto: { ms: 760, posa: (t) => ({ lato: chiavi(t, [[0, 0], [0.22, 0.5], [0.56, 0.46], [1, 0]]), avanti: chiavi(t, [[0, 0], [0.22, 0.16], [0.56, 0.14], [1, 0]]), piega: chiavi(t, [[0, 0], [0.18, 0.28], [0.5, 0.1], [1, 0]]), alto: chiavi(t, [[0, 1], [0.18, 0.78], [0.55, 0.93], [1, 1]]) }) },
+    /* l'armatura o lo scudo ferma il colpo: si pianta incontro all'attacco, regge l'urto e respinge */
+    parata: { ms: 760, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.16, -0.14], [0.24, 0.05], [0.5, 0.03], [0.68, -0.12], [1, 0]]), piega: chiavi(t, [[0, 0], [0.16, -0.2], [0.24, -0.08], [0.5, -0.1], [0.68, -0.22], [1, 0]]), alto: chiavi(t, [[0, 1], [0.16, 0.86], [0.24, 0.82], [0.5, 0.86], [0.68, 1.04], [1, 1]]), inclina: 0 }) },
     scatto: { ms: 520, posa: (t) => ({ alto: chiavi(t, [[0, 1], [0.4, 0.82], [0.62, 1.07], [1, 1]]), piega: chiavi(t, [[0, 0], [0.4, 0.16], [0.7, 0.08], [1, 0]]), y: chiavi(t, [[0.4, 0], [0.62, 0.1], [0.85, 0], [1, 0]]) }) },
     disimpegno: { ms: 560, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.34, -0.3], [0.6, -0.24], [1, 0]]), y: chiavi(t, [[0, 0], [0.18, 0.11], [0.36, 0], [1, 0]]), piega: chiavi(t, [[0, 0], [0.3, -0.16], [1, 0]]), alto: chiavi(t, [[0, 1], [0.36, 0.9], [1, 1]]) }) },
     schivata: { ms: 520, posa: (t) => ({ alto: chiavi(t, [[0, 1], [0.4, 0.86], [1, 1]]), lato: chiavi(t, [[0, 0], [0.3, -0.12], [0.65, 0.1], [1, 0]]) }) },
