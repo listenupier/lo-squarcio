@@ -115,6 +115,7 @@
       const tp = { ...tempra(S.strato, attivi.length, n.elite || (v2 && v2.ruolo === 'boss'), attivi.map((p) => p.classe)) }, pr = presagio(attivi);
       tp.vita *= pr.vita; tp.danno *= pr.danno;
       if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; if (k.rapidi) c.azioniLeggendarie = c.azioniLeggendarieMax = k.rapidi; }
+      if (v2 && (v2.ruolo === 'capo' || v2.ruolo === 'boss')) { const f = freno(S.strato, n.id, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -190,6 +191,26 @@
     return { vita: 1 + P.vita * m + Q.vita * a + W.vita * v, danno: 1 + P.danno * m + Q.danno * a + W.danno * v };
   }
   // I capi degli strati: «teso ma giusto» (Pietro, 23 dic). colpo = quanto pesa il colpo annunciato rispetto al normale.
+  /* Quanto si frenano i capi rispetto a CAPI, SCALA_BOSS e RITOCCHI, che erano tarati su eroi freschi e un livello più alti.
+     Qui la misura è la campagna intera (23 dic 2026: livelli, lumite, armature e ferite veri): al primo tentativo un capo su dieci
+     vince contro gruppi da 2 a 8, invece di uno su quattro in 4. Chiave: strato (0-10) o nome del boss; colonne: da 1 a 8 giocatori. */
+  function freno(strato, id, n) {
+    const t = root.SQ_FRENO || FRENO, r = t[id] || t[strato];
+    return (r && r[Math.min(8, Math.max(1, n)) - 1]) || 1;
+  }
+  const FRENO = {
+    2: [1, 0.65, 0.7, 0.6, 0.85, 1, 1, 1],
+    3: [1, 0.95, 1, 0.85, 1, 1, 1, 1],
+    4: [1, 0.9, 0.85, 0.5, 0.5, 0.85, 0.85, 0.85],
+    5: [1, 0.75, 0.75, 0.55, 0.8, 1, 1, 1],
+    6: [1, 0.75, 0.65, 0.6, 0.65, 0.9, 0.9, 0.9],
+    7: [1, 0.7, 0.8, 0.6, 0.75, 0.9, 0.9, 0.9],
+    8: [1, 0.8, 0.8, 0.65, 0.9, 0.85, 0.85, 0.85],
+    9: [1, 0.9, 0.8, 0.65, 0.8, 0.85, 0.85, 0.85],
+    10: [1, 0.7, 0.55, 0.45, 0.55, 0.85, 0.85, 0.85],
+    tsathoggua: [1, 0.95, 0.75, 0.7, 0.6, 0.85, 0.85, 0.85],
+    yhuun: [1, 1, 0.95, 0.7, 0.85, 0.95, 0.95, 0.95]
+  };
   function capo(strato, n) {
     const k = (root.SQ_CAPI || CAPI)[Math.min(8, Math.max(1, n))] || CAPI[4];
     // Gruvar arriva al primo livello, quando si cade con due colpi: vale metà dell'aggiunta
@@ -394,7 +415,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { tempra, presagio, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;
