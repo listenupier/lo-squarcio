@@ -79,7 +79,8 @@
       const c = cella(x, y);
       if (c === 2 && rnd() < 0.6) metti(pesca('pozza'), X(x) + (rnd() - 0.5) * 0.2, Z(y) + (rnd() - 0.5) * 0.2, rnd() * 6.283, 0.85 + rnd() * 0.2);
       if (c !== 0) continue;
-      if (luci.has(x + ',' + y)) { metti(pesca('luce'), X(x), Z(y), 0); continue; }
+      // v4: il lampione sta nell'angolo lontano della casella, così non copre chi ci sale
+      if (luci.has(x + ',' + y)) { const q = opz.vista ? -0.33 : 0; metti(pesca('luce'), X(x) + q, Z(y) + q, 0); continue; }
       if (rnd() < (opz.vista ? 0.2 : 0.42) * densita) {
         const a = Math.floor(rnd() * 4), k = opz.vista ? 0.3 : 0.2;
         metti(pesca('minuto'), X(x) + (a % 2 ? k : -k), Z(y) + (a > 1 ? k : -k), rnd() * 6.283, 0.75 + rnd() * 0.35);

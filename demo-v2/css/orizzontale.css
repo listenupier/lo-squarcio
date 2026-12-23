@@ -1,0 +1,23 @@
+/* Telefono solo in orizzontale (?ui=aaa), come i giochi da telefono a schermo pieno.
+   iPhone Safari non permette di bloccare la rotazione: in verticale si chiede di girarlo. */
+
+/* orizzontale basso (telefono): le schede salgono in alto a destra come su PC, lo spazio sotto resta al gioco */
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] nav.tabs{top:0!important;bottom:auto!important;left:auto!important;right:max(52px,env(safe-area-inset-right))!important;width:auto!important;transform:none!important;display:flex!important;gap:2px;padding:4px 0 0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ :root[data-ui=aaa] nav.tabs button{min-height:40px;padding:6px 12px!important;font-size:15px!important;flex:none!important}
+ :root[data-ui=aaa] nav.tabs button[aria-current]::after{bottom:4px!important;left:18%!important;right:18%!important}
+ :root[data-ui=aaa] body{padding-bottom:0!important}
+ :root[data-ui=aaa] #audio{position:fixed!important;top:6px!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;z-index:21}
+}
+
+/* verticale su telefono: copre tutto e chiede di girare il telefono */
+@media (orientation:portrait) and (pointer:coarse) and (max-width:820px){
+ :root[data-ui=aaa] body::before{content:"";position:fixed;inset:0;z-index:9998;background:#0b0a09 radial-gradient(70% 45% at 50% 42%,#26221f,#0b0a09)}
+ :root[data-ui=aaa] body::after{content:"Gira il telefono\A Il Baratro si gioca in orizzontale";white-space:pre-line;position:fixed;left:50%;top:50%;z-index:9999;width:min(80vw,320px);transform:translate(-50%,-50%);padding-top:150px;text-align:center;color:#e4dac2;font:400 26px/1.35 "Playfair Display","Noto Serif",Georgia,serif;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23e4dac2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='42' y='18' width='36' height='64' rx='6'/%3E%3Cpath d='M56 74h8'/%3E%3Cpath d='M24 96a44 44 0 0 0 52 8' opacity='.7'/%3E%3Cpath d='M70 98l7 6-9 4' opacity='.7'/%3E%3C/svg%3E") 50% 0/120px 120px no-repeat}
+ :root[data-ui=aaa] body > *{visibility:hidden}
+}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:820px) and (prefers-reduced-motion:no-preference){
+ :root[data-ui=aaa] body::after{animation:oriz-gira 2.4s cubic-bezier(.5,0,.2,1) infinite}
+}
+@keyframes oriz-gira{0%,20%{background-position:50% 0}50%,80%{background-position:50% 6px}100%{background-position:50% 0}}
