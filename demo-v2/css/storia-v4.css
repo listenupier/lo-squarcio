@@ -135,3 +135,11 @@
  .st4 *{animation:none!important}
  :root[data-ui=aaa] .st4 .scelta-fascia::before{transition:none}
 }
+
+/* ---------- avvisi a tutto schermo (capitolo, accampamento, vittoria, sconfitta): titolo sul buio, senza riquadro blu ---------- */
+:root[data-ui=aaa] #ov .box:has(>.titolo){background:none!important;border:0!important;box-shadow:none!important}
+:root[data-ui=aaa] #ov .titolo{font:400 clamp(30px,6vw,54px)/1.12 "Playfair Display","Noto Serif",Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;color:#e4dac2!important;text-align:center;animation:none!important}
+:root[data-ui=aaa] #ov:has(.titolo){background:rgba(5,5,6,.95)!important}
+:root[data-ui=aaa] #ov .titolo::after{content:"";display:block;width:150px;height:7px;margin:12px auto 0;background:url(../art/home/scelto.svg) center/100% 100% no-repeat}
+:root[data-ui=aaa] #ov .box:has(>.titolo) p{font:italic 400 17px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important;text-transform:none!important;letter-spacing:0!important}
+:root[data-ui=aaa] #ov .chiudi{font-family:"Noto Serif",Georgia,serif!important;color:#9d927f!important}
