@@ -321,3 +321,12 @@
  :root[data-ui=aaa] .c4 label.c4-nome{margin:0!important;padding:0 .1em!important;min-height:36px!important}
  :root[data-ui=aaa] .c4 label.c4-nome input{min-height:0!important;height:34px!important}
 }
+/* Vesper: corna intere anche nel ritaglio piccolo */
+.hv-volto img[src*="vesper"]{object-position:50% 0;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 62%,#000a 82%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 62%,#000a 82%,transparent 100%)}
+.c4-volto img[src*="vesper"],.sk4-volto img[src*="vesper"]{object-position:50% 8%}
+/* telefoni bassi (740×360): «Apri la lobby» resta dentro lo schermo */
+@media (orientation:landscape) and (max-height:380px){
+ .hv-cue{display:none}
+ .hv-volto{height:58px!important}
+ .hv .hv-form{margin-top:2px!important}
+}
