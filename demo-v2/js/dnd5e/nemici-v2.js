@@ -131,6 +131,9 @@
 
   const NEMICI = {};
   for (const [s, nome, ruolo, att, tipo, extra] of ELENCO) NEMICI[slug(nome)] = genera(s, nome, ruolo, att, tipo, extra);
+  // Yhuun sta davanti a Tsathoggua (js/content/capi_v2.js): due capi nello stesso capitolo, quindi il primo dura e picchia meno.
+  // Partite simulate: 0-7% di sconfitte da uno a sette giocatori; con i numeri di serie arrivava al 38%.
+  { const y = NEMICI.yhuun; y.hp = y.maxHp = Math.round(y.hp * 0.7); y.attacchi[0].danno = [2, 8, 1]; }
 
   // Ritratti dei boss: due illustrazioni già pronte, finché non c'è la loro.
   // Boss finali (C23 Tsathoggua, C24 Nyarlathotep): mostri completi del motore con tratti leggendari e ricarica
