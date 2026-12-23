@@ -47,6 +47,7 @@
     serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
     potere_finito: 'L\'hai già usato: torna al prossimo scontro.',
+    mancano_voci: 'Non hai abbastanza Voci, e di Sanità te ne resta troppo poca.',
     hai_ancora_azione: 'Usa prima l\'azione che hai.',
     sei_illeso: 'Non sei ferito.',
     ti_sei_mosso: 'Solo se in questo turno non ti sei ancora mosso.',
@@ -229,7 +230,7 @@
 
   function attaccoUtile(att, bers, mappa) {
     const d = G.distanza(att, bers);
-    const mis = (att.attacchi || []).find((a) => a.tipo === 'mischia' && d <= (a.portata || 1));
+    const mis = (att.attacchi || []).find((a) => a.vicino && d <= 1) || (att.attacchi || []).find((a) => a.tipo === 'mischia' && d <= (a.portata || 1));
     if (mis) return mis;
     if (mappa && G.copertura(mappa, [], att, bers).livello === 3) return null;
     return (att.attacchi || []).find((a) => a.tipo === 'distanza' && a.gittata && d <= a.gittata[1]) || null;
@@ -569,7 +570,7 @@
     // trucchetti per primi (la mossa di ogni turno), poi i poteri, poi le magie con cariche
     const poteri = [];
     const conCariche = [];
-    for (const p of PV.elenco(s, c)) poteri.push({ k: 'pot:' + p.id, n: p.nome, ok: p.ok, potere: true, d: p.breve, desc: p.desc, resto: p.rimasti, bonus: p.costo === 'bonus' });
+    for (const p of PV.elenco(s, c)) poteri.push({ k: 'pot:' + p.id, n: p.nome, ok: p.ok, potere: true, d: p.breve, desc: p.desc, resto: p.rimasti, prezzo: p.prezzo, bonus: p.costo === 'bonus' });
     for (const e of MG.elenco(s, c)) {
       if (e.motivo === 'presto') continue;
       const sp = D5I.INCANTESIMI[e.id];

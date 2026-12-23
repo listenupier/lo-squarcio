@@ -93,19 +93,23 @@
   /* icone dei poteri (art/icone/poteri, dalla serie P4 di Pietro): chiave del motore pot:nome_potere */
   const ICO_POT = 'art/icone/poteri/';
   const POTERI = new Set(['recupera-fiato', 'azione-impetuosa', 'ira', 'mira-ferma', 'sfuggi', 'scatto-rapido', 'raffica-di-colpi', 'punizione-divina', 'imposizione-delle-mani', 'preda', 'preghiera-di-vita', 'recupero-arcano', 'stregoneria-innata', 'voce-del-patto', 'ispirazione', 'forma-selvatica', 'campione', 'attacco-extra', 'attacco-furtivo', 'patto-feroce']);
+  /* Ecomante: icone in prestito finché non arrivano le sue */
+  const PRESTITO_ICO = { 'eco-nota': 'voce-del-patto', 'eco-presta': 'recupera-fiato', 'eco-falso': 'preda', 'eco-coro': 'ispirazione', 'str-custode-nomi': 'preghiera-di-vita', 'str-bocca-vuota': 'stregoneria-innata' };
   /* incantesimi: icona cercata dal nome italiano (Dardo di Fuoco → dardo-di-fuoco) */
   const ICO_INC = 'art/icone/incantesimi/';
   const INCANTESIMI = new Set(['arma-spirituale','armatura-di-agathys','beffa-crudele','benedizione','blocca-persone','calmare-emozioni','controincantesimo','cura-ferite-di-massa','cura-ferite','dardo-di-fuoco','dardo-incantato','deflagrazione-occulta','disintegrazione','dissolvi-magie','fiamma-sacra','guida','individuazione-del-magico','invisibilita','luce','mani-brucianti','mano-magica','marchio-del-cacciatore','muro-di-fuoco','onda-tonante','palla-di-fuoco','parola-guaritrice','passo-velato','porta-dimensionale','raggio-di-gelo','raggio-rovente','rinascita','ristorare-inferiore','ristorare-superiore','scudo','silenzio','sonno','sortilegio','spiriti-guardiani','stabilizzare','tocco-gelido','velocita']);
   const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function iconaPotere(k, nome) {
     const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');
+    const presa = PRESTITO_ICO[id];
+    if (presa) return `<img class="sv4-ico" src="${ICO_POT}${presa}.svg" alt="" width="24" height="24">`;
     if (POTERI.has(id)) return `<img class="sv4-ico" src="${ICO_POT}${id}.svg" alt="" width="24" height="24">`;
     const inc = slug(nome);
     return INCANTESIMI.has(inc) ? `<img class="sv4-ico" src="${ICO_INC}${inc}.svg" alt="" width="24" height="24">` : icona('poteri');
   }
   const usi = (n) => (n == null ? '' : `<i class="sv4-n">${n === 1 ? '1 rimasto' : n + ' rimasti'}</i>`);
   function pannelloPoteri(div, v) {
-    return div.prioritarie.map((a) => `<button type="button" class="sv4-voce sv4-pot" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}>${iconaPotere(a.k, a.n)}<span class="sv4-et">${e(a.n)}${usi(a.resto)}${a.d ? `<small>${e(a.d)}</small>` : ''}</span></button>`).join('');
+    return div.prioritarie.map((a) => `<button type="button" class="sv4-voce sv4-pot" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}>${iconaPotere(a.k, a.n)}<span class="sv4-et">${e(a.n)}${a.prezzo ? `<i class="sv4-n">${e(a.prezzo)}</i>` : usi(a.resto)}${a.d ? `<small>${e(a.d)}</small>` : ''}</span></button>`).join('');
   }
   /* i poteri stanno subito tra i comandi quando sono pochi; oltre, dietro «Poteri» */
   const POTERI_IN_VISTA = 4;

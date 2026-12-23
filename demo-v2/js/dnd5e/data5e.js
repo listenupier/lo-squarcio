@@ -232,6 +232,21 @@ const CLASSI={
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
   ]
  },
+ ecomante:{
+  id:'ecomante',nome:'Ecomante',gilda:'Campanaro',emblema:'em_campanaro',dv:8,
+  statPri:'SAG',statInc:null,ts:['SAG','INT'],
+  abilitaScelta:['arcano','indagare','inganno','intuizione','medicina','percezione','religione','storia'],numAbilita:2,
+  armaturaMax:'leggera',scudo:false,armi:['semplici'],incantatore:null,
+  privilegi:[
+   {lv:1,nome:'Voci & Sussurro',desc:'Attacchi con la voce dei morti e paghi i poteri con le Voci di chi cade, o con la tua Sanità.'},
+   {lv:3,nome:'Falso compagno',desc:'Un nemico colpisce chi gli sta accanto.'},
+   {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
+   {lv:5,nome:'Coro dei caduti',desc:'Tutti i morti gridano insieme: danni psichici in un’area. Il Sussurro tira 2 dadi.'},
+   {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
+   {lv:11,nome:'Sussurro (3 dadi)',desc:'Il Sussurro tira 3 dadi.'},
+   {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
+  ]
+ },
  bardo:{
   id:'bardo',nome:'Bardo',gilda:'Laudese',emblema:'em_laudese',dv:8,
   statPri:'CAR',statInc:'CAR',ts:['DES','CAR'],

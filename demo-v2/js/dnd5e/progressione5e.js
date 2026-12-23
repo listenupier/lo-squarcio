@@ -26,7 +26,8 @@
     paladino: { tutte: ['FOR', 'CAR'] },
     ranger: { tutte: ['DES', 'SAG'] },
     stregone: { tutte: ['CAR'] },
-    warlock: { tutte: ['CAR'] }
+    warlock: { tutte: ['CAR'] },
+    ecomante: { tutte: ['SAG'] }
   };
 
   const INCANTATORE = {

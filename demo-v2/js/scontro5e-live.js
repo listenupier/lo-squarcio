@@ -203,11 +203,11 @@
   const PESO_STRADE = { 1: { vita: 0.05, danno: 0.03 }, 2: { vita: 0.15, danno: 0.1 }, 3: { vita: 0.22, danno: 0.16 }, 4: { vita: 0.28, danno: 0.2 } };
   const PRESAGIO = { 1: { vita: 0.05, danno: 0.05 }, 2: { vita: 0.07, danno: 0.09 }, 3: { vita: 0.11, danno: 0.14 }, 4: { vita: 0.15, danno: 0.21 } };
   // Quanto una classe soffre senza qualcuno davanti (0 = regge da sola la prima fila). Tarato con le campagne simulate.
-  const FRAGILITA = { ranger: 0.3, druido: 0.4, ladro: 0.5, chierico: 0.5, warlock: 0.6, bardo: 0.7, monaco: 0.8, stregone: 0.8, mago: 1 };
+  const FRAGILITA = { ranger: 0.3, druido: 0.4, ladro: 0.5, chierico: 0.5, ecomante: 0.6, warlock: 0.6, bardo: 0.7, monaco: 0.8, stregone: 0.8, mago: 1 };
   /* Chi gioca da solo con una classe fragile non ha nessuno davanti: nemici più deboli, dal primo scontro all'ultimo.
      Tarato con le simulazioni; le classi che mancano (guerriero, barbaro, paladino, ladro, ranger, druido) reggono già da sole. */
   const FRAGILE = { vita: 0.65, danno: 0.6 }, MOLTO_FRAGILE = { vita: 0.5, danno: 0.5 };
-  const SOLO = { chierico: FRAGILE, mago: { vita: 0.5, danno: 0.4 }, bardo: FRAGILE, warlock: MOLTO_FRAGILE, stregone: MOLTO_FRAGILE, monaco: MOLTO_FRAGILE };
+  const SOLO = { chierico: FRAGILE, mago: { vita: 0.5, danno: 0.4 }, bardo: FRAGILE, warlock: MOLTO_FRAGILE, ecomante: MOLTO_FRAGILE, stregone: MOLTO_FRAGILE, monaco: MOLTO_FRAGILE };
   const LADRO_SOLO = { vita: 0.75, danno: 0.7 }; // allo strato 0 regge, più giù no
   const TEMPRA = { 1: { vita: 1, danno: 1 }, 2: { vita: 1.2, danno: 1.25 }, 3: { vita: 1.25, danno: 1.3 }, 4: { vita: 1.25, danno: 1.3 },
     // da sei in su i nemici restano sei: sono loro a diventare più forti (campagne simulate, circa la stessa quota di scontri persi)
