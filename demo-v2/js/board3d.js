@@ -705,7 +705,7 @@
       const d = f.userData.dipinta;
       const lat = S.assi(g);
       const sf = entry.sf || 0;
-      const posa = entry.posa || G4().FERMA;
+      const posa = entry.posa || { ...G4().FERMA, x: 0, z: 0, dir: entry.verso || 1 };
       const px = lat.dx * sf + posa.x, pz = lat.dz * sf + posa.z; // il cerchio resta sulla casella, è il corpo che si butta
       f.position.set(px, 0.02, pz);
       entry.standee.position.x = px;
@@ -971,7 +971,12 @@
     /* somma respiro, passi, guardia e gesti in corso in entry.posa; vero se c'è un gesto da finire */
     function atteggia(entry, now) {
       const G = G4();
-      if (RID) { entry.posa = null; return false; }
+      // movimento ridotto (impostazione del telefono): ferma, ma completa; senza x e z la figura finiva fuori dal mondo
+      if (RID) {
+        const dir = entry.verso || 1, steso = entry.token.hp <= 0;
+        entry.posa = { ...G.FERMA, x: 0, z: 0, dir, ...(steso ? { inclina: -dir * 1.38, y: 0.1 } : {}) };
+        return false;
+      }
       const p = { ...G.FERMA, x: 0, z: 0, dir: entry.verso || 1 };
       const unisci = (q, dir) => {
         p.alto *= q.alto === undefined ? 1 : q.alto;

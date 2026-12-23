@@ -44,10 +44,10 @@
   }
 
   /* Preme davvero il pulsante e toglie sempre le animazioni: restano ferme sull'ultimo fotogramma,
-     quindi testata e schede sarebbero invisibili per tutta la partita. Se intanto la home si è
-     ridisegnata, il pulsante premuto non è più nella pagina: vale quello nuovo. */
+     quindi testata e schede sarebbero invisibili per tutta la partita. Se intanto la pagina si è
+     ridisegnata (per esempio qualcuno si è seduto al tavolo mentre si crea il personaggio), il pulsante premuto non è più nella pagina: vale quello nuovo. */
   function concludi(doc, el, discesa) {
-    const b = el.isConnected ? el : doc.querySelector(`.hv [data-u="${el.dataset.u}"]`);
+    const b = el.isConnected ? el : doc.querySelector(`.hv [data-u="${el.dataset.u}"], .c4 [data-u="${el.dataset.u}"]`);
     if (b) {
       b.dataset.via = '1';
       b.click();
