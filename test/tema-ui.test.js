@@ -4,9 +4,6 @@ const assert = require('node:assert');
 const fs = require('fs');
 const T = require('../js/tema-ui.js');
 
-test('senza parametri e senza scelta salvata resta l\'interfaccia classica', () => {
-  assert.deepEqual(T.leggiTema('', null), { ui: 'classica', tema: null });
-});
 test('?ui=aaa attiva la nuova interfaccia con il tema predefinito', () => {
   assert.deepEqual(T.leggiTema('?ui=aaa', null), { ui: 'aaa', tema: T.TEMA_PREDEFINITO });
 });
@@ -52,3 +49,10 @@ for (const k of Object.keys(T.TEMI)) {
     assert.ok(ratio(tok(b, 'trim-hi'), tok(b, 'bg-1')) >= 3);
   });
 }
+
+test('senza scelta vale la nuova; chi ha scelto la classica la ritrova', () => {
+  assert.equal(T.leggiTema('', null).ui, 'aaa');
+  assert.equal(T.leggiTema('?t=ABCD', null).ui, 'aaa');
+  assert.equal(T.leggiTema('', { ui: 'classica', tema: null }).ui, 'classica');
+  assert.equal(T.leggiTema('?ui=aaa', { ui: 'classica', tema: null }).ui, 'aaa');
+});
