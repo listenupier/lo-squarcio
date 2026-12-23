@@ -72,7 +72,12 @@ def allarga(c, m):
     if min(c.shape[:2]) < 4: return c / np.maximum(m, 1e-4)
     h, w = c.shape[0] // 2 * 2, c.shape[1] // 2 * 2; g = lambda z: z[:h, :w].reshape(h // 2, 2, w // 2, 2, -1).mean((1, 3)); sotto = allarga(g(c), g(m))
     su = np.repeat(np.repeat(sotto, 2, 0), 2, 1); su = np.pad(su, ((0, c.shape[0] - h), (0, c.shape[1] - w), (0, 0)), 'edge'); return np.where(m > .99, c, c + su * (1 - m))
-at = Image.fromarray((np.clip(allarga(col, al), 0, 1) * 255).astype('u1')).resize((TW * 720 // TH, 720), Image.LANCZOS); buf = io.BytesIO(); at.save(buf, 'WEBP', quality=84); atl = buf.getvalue()
+piena = np.clip(allarga(col, al), 0, 1); lume = np.array([.3, .59, .11], 'f4')
+# la luce la fa il gioco: si schiariscono i bui dipinti e si spengono i riflessi del bordo (come in eroi3d/officina.py)
+def sfoca(q): return np.asarray(Image.fromarray((np.clip(q, 0, 1) * 255).astype('u1')).filter(ImageFilter.GaussianBlur(38 * TH // 980)), 'f4') / 255
+basso = sfoca((piena @ lume) * al[..., 0]) / np.maximum(sfoca(al[..., 0]), .02); piena = piena * np.clip((.29 / np.maximum(basso, .02)) ** .6, .55, 2.1)[..., None]
+l = piena @ lume; piena = piena * np.where(l > .42, (.42 + (l - .42) * .3) / np.maximum(l, .01), 1)[..., None]
+at = Image.fromarray((np.clip(piena, 0, 1) * 255).astype('u1')).resize((TW * 720 // TH, 720), Image.LANCZOS); buf = io.BytesIO(); at.save(buf, 'WEBP', quality=84); atl = buf.getvalue()
 
 # ---------- scheletro ----------
 ad = bpy.data.armatures.new('ossa'); arm = bpy.data.objects.new('ossa', ad); sc.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
@@ -97,8 +102,8 @@ MOTI = {
     'riposo': (96, 24, True, {0: FERMO, 26: piu(alza=(0, 0, .004), busto=(-5, 0, 1), testa=(-13, 0, -5), braccioD=(-3, 8, 0), braccioS=(-3, -8, 0), manto=(3, 0, 0), barba=(2, 0, 0)), 48: piu(alza=(.006, 0, -.004), busto=(-1.5, 1.5, 0), testa=(-15, 0, -9), barba=(-1, 0, 0)), 74: piu(alza=(.004, 0, .004), busto=(-5, 1, -1), testa=(-13, 0, 7), braccioD=(-3, 8, 0), braccioS=(-3, -8, 0), manto=(3, 0, 0), barba=(2, 0, 0)), 96: FERMO}),
     'cammina': (24, 16, True, {0: passo, 6: mezzo, 12: ap, 18: am, 24: passo}),
     'attacca': (30, 30, False, {0: FERMO, 8: piu(alza=(0, .035, -.012), bacino=(-5, 0, -14), busto=(-13, 0, -26), testa=(-6, 0, 30), braccioD=(-158, 18, 0), avambD=(-52, 0, 0), manoD=(-20, 0, 0), braccioS=(-46, -16, 0), avambS=(-44, 0, 0), cosciaD=(18, 5, 0), gambaD=(8, 0, 0), cosciaS=(-20, -4, 0), gambaS=(12, 0, 0), manto=(-6, 0, 0), barba=(-6, 0, 0)),
-        12: piu(alza=(0, -.055, -.034), bacino=(10, 0, 14), busto=(30, 0, 24), testa=(-22, 0, -26), braccioD=(-74, -6, 0), avambD=(-6, 0, 0), manoD=(38, 0, 0), braccioS=(34, -14, 0), avambS=(-26, 0, 0), cosciaD=(-40, 4, 0), gambaD=(34, 0, 0), cosciaS=(20, -4, 0), gambaS=(14, 0, 0), manto=(26, 0, 0), barba=(-12, 0, 0)),
-        16: piu(alza=(0, -.05, -.038), bacino=(12, 0, 16), busto=(35, 0, 30), testa=(-26, 0, -30), braccioD=(-48, -10, 0), avambD=(-4, 0, 0), manoD=(30, 0, 0), braccioS=(38, -14, 0), avambS=(-26, 0, 0), cosciaD=(-42, 4, 0), gambaD=(38, 0, 0), cosciaS=(20, -4, 0), gambaS=(16, 0, 0), manto=(6, 0, 0), barba=(10, 0, 0)), 30: FERMO}),
+        12: piu(alza=(0, -.055, -.034), bacino=(5, 0, 14), busto=(15, 0, 24), testa=(-20, 0, -26), braccioD=(-74, -6, 0), avambD=(-6, 0, 0), manoD=(38, 0, 0), braccioS=(34, -14, 0), avambS=(-26, 0, 0), cosciaD=(-40, 4, 0), gambaD=(34, 0, 0), cosciaS=(20, -4, 0), gambaS=(14, 0, 0), manto=(26, 0, 0), barba=(-12, 0, 0)),
+        16: piu(alza=(0, -.05, -.038), bacino=(6, 0, 16), busto=(18, 0, 30), testa=(-22, 0, -30), braccioD=(-48, -10, 0), avambD=(-4, 0, 0), manoD=(30, 0, 0), braccioS=(38, -14, 0), avambS=(-26, 0, 0), cosciaD=(-42, 4, 0), gambaD=(38, 0, 0), cosciaS=(20, -4, 0), gambaS=(16, 0, 0), manto=(6, 0, 0), barba=(10, 0, 0)), 30: FERMO}),
     'colpito': (24, 24, False, {0: FERMO, 4: piu(alza=(0, .05, -.022), bacino=(-8, 0, 10), busto=(-19, 6, 16), testa=(-3, 8, 14), braccioD=(-34, 34, 0), avambD=(-30, 0, 0), braccioS=(-44, -38, 0), avambS=(-40, 0, 0), cosciaD=(16, 4, 0), gambaD=(16, 0, 0), cosciaS=(-22, -6, 0), gambaS=(26, 0, 0), manto=(-10, 0, 0), barba=(-9, 0, 0)),
         10: piu(alza=(0, .03, -.05), bacino=(6, 0, 4), busto=(16, 2, 6), testa=(12, 0, 4), braccioD=(-20, 14, 0), avambD=(-40, 0, 0), braccioS=(-36, -14, 0), avambS=(-60, 0, 0), cosciaD=(-14, 4, 0), gambaD=(40, 0, 0), cosciaS=(-30, -6, 0), gambaS=(36, 0, 0), manto=(12, 0, 0), barba=(12, 0, 0)), 24: FERMO}),
     'potere': (36, 24, False, {0: FERMO, 8: piu(alza=(0, 0, -.05), busto=(20, 0, 0), testa=(8, 0, 0), braccioD=(-30, 0, 0), avambD=(-50, 0, 0), braccioS=(-30, 0, 0), avambS=(-60, 0, 0), cosciaD=(-24, 6, 0), gambaD=(44, 0, 0), cosciaS=(-24, -6, 0), gambaS=(44, 0, 0)),

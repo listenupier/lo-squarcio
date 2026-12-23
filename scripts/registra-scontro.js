@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Registra un mini video MP4 di uno scontro vero: la pedina si muove, colpisce, il dado rotola, il nemico cade.
    Uso: node scripts/registra-scontro.js <cartella del gioco> <uscita.mp4> [secondi=20] [strato=0] [pc|tel] [seme=1]
-   QUERY='&eroe=3d' aggiunge parametri all'indirizzo.
+   QUERY='&eroe=2d' aggiunge parametri all'indirizzo.
    Con SCENA=mosse mette in fila attacco, colpo subito, parata, schivata, critico e cura: gli eventi sono recitati, gesti e numeri sono quelli del gioco.
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
    La cartella è quella fatta da scripts/demo-pages.sh. Serve Playwright con Chromium, e ffmpeg.

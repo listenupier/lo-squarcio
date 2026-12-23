@@ -37,7 +37,7 @@
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !STRATI.includes(strato | 0)) return null;
     const q = new URLSearchParams(search || ''), f = q.get('figure');
-    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, ...(q.get('eroe') === '3d' ? { eroe3d: true } : {}) }; // eroe=3d: Borin in 3D animato
+    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') !== '2d' }; // personaggi in 3D animati; eroe=2d o figure=dipinte: le figure dipinte
   }
   const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */

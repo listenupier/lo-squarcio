@@ -6,7 +6,7 @@ Unità: altezza circa 1, piedi a z=0, guarda verso -y, la sua destra è -x. Serv
 import bpy, bmesh, sys, os, math, json, base64, io
 import numpy as np
 from mathutils import Matrix, Vector, Euler
-from PIL import Image
+from PIL import Image, ImageFilter
 QUI = os.path.dirname(os.path.abspath(__file__)); A = sys.argv
 opz = lambda n, d=None: A[A.index(n) + 1] if n in A else d
 FRONTE, RETRO, PROVA = A[1], A[2], opz('--prova')

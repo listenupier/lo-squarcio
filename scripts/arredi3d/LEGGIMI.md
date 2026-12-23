@@ -34,3 +34,10 @@ Il contorno degli arredi costa circa un 15-30% di disegno in più (misura con sc
 - `js/terra4.js`: lastre, voragini e ciglio, calcolati dalla mappa. `js/gesti4.js`: respiro, passi, affondi, segni dei poteri (un potere nuovo va aggiunto a `POTERI`).
 - Solo figure, senza texture: `python3 scripts/scena4/prepara.py <pacchetto> 0`, poi la riga in `DIPINTE` e in `EROI` di `js/scena4.js`.
 - Borin in 3D (prova, `?eroe=3d`): `python scripts/borin3d/fai_borin.py borin-fronte.png borin-retro.png [--prova cartella] [--blend file.blend]` scrive `art/scontro/borin3d.js`; poi alzare `VERSIONE` in `js/eroe3d.js`. Corpo, scheletro e movimenti sono in Blender, la pelle viene dai due disegni.
+
+## Personaggi 3D dello scontro v4 (`scripts/eroi3d`)
+`officina.py` è l'attrezzeria comune; un file per personaggio (`maren.py`, `sodd.py`...). Borin è più vecchio e sta in `scripts/borin3d`.
+I due disegni (fronte e retro) valgono come due fotografie da telecamere note: danno la sagoma alla veste e la pelle a tutto il corpo.
+- Costruire: `python scripts/eroi3d/maren.py <cartella dei disegni>` scrive `art/scontro/maren3d.js`. Con `--prova <cartella>` salva modello sovrapposto e atlante.
+- Personaggio nuovo: file nuovo, nome in `CHI` di `js/eroe3d.js`, riga in `DIPINTE` di `js/scena4.js`. Dopo ogni modifica alzare `VERSIONE` in `js/eroe3d.js`.
+- Nel gioco sono predefiniti; `?eroe=2d` rimette le figure dipinte. Chi non ha il modello, o non lo carica, resta dipinto.
