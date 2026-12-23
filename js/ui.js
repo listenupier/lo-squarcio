@@ -203,12 +203,13 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
  const copie=haSalv&&bk.length?`<p class="hv-sotto">Copie di sicurezza</p>${bk.map((b,i)=>`<button type="button" class="hv-riga" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}`:'';
  const entra=NET.LOCALE?'':`<details class="hv-entra" data-k="tt_entra" ${pre||APP.aperti.has('tt_entra')?'open':''}><summary>Hai un codice? Entra al tavolo</summary><div class="hv-form"><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Codice, es. K7QX" aria-label="Codice del tavolo" value="${esc(pre)}"><button type="button" class="hv-pennellata" data-u="entra">Siediti</button></div></details>`;
  return `<div class="hv">
- <div class="hv-sfondo" aria-hidden="true"><picture><source media="(max-aspect-ratio:6/5),(max-width:760px)" srcset="${HOME_ART}verticale.webp"><img class="hv-fondo" src="${HOME_ART}voragine.webp" alt=""></picture><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><img class="hv-ponte" src="${HOME_ART}ponte.webp" alt=""></div>
+ <div class="hv-sfondo" aria-hidden="true"><picture><source media="(max-aspect-ratio:6/5)" srcset="${HOME_ART}verticale.webp"><img class="hv-fondo" src="${HOME_ART}fondo-v4.webp" alt=""></picture><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><img class="hv-ponte" src="${HOME_ART}ponte.webp" alt=""></div>
  <section class="hv-main">
   <h1 class="hv-logo"><img src="${LOGO.lungo}" alt="Il Baratro"></h1>
   <p class="hv-tag">${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati alla discesa. Dal fondo qualcuno chiama i vostri nomi.'}</p>
   ${riprendi}
   ${volti?`<p class="hv-cue">Tocca un volto e scendi subito, da solo</p><div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
+  <div class="hv-pannello">
   <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
    <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">${haSalv?'Inizia da capo':'Apri la lobby'}</button></div>
    ${haSalv?'<p class="hv-avviso">Inizia da capo sovrascrive la partita salvata.</p>':''}
@@ -219,6 +220,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
    <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
+  </div>
   </div>
  </section>
 </div>`;
@@ -721,7 +723,7 @@ function vCreaV4(nPg){
   riga('genere','Genere',N.genere==='f'?'Donna':'Uomo',opz('genere:m',N.genere!=='f','Uomo','')+opz('genere:f',N.genere==='f','Donna',''))
  ].join('');
  return `<div class="c4">
- <div class="hv-sfondo c4-sfondo" aria-hidden="true"><img class="hv-fondo" src="${CREA_ART}scena.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><img class="c4-volto" data-razza="${esc(razza)}" src="${CREA_ART}${volto||'ignoto'}${volto?'.webp':'.svg'}" alt=""></div>
+ <div class="hv-sfondo c4-sfondo" aria-hidden="true"><div class="c4-palco"><img class="c4-fondo" src="${CREA_ART}fondo.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><div class="c4-bil"><img class="c4b-supporto" src="${CREA_ART}bil-supporto.webp" alt=""><div class="c4b-asta"><img class="c4b-braccio" src="${CREA_ART}bil-braccio.webp" alt=""><div class="c4b-lato sx"><img class="c4b-corde" src="${CREA_ART}bil-corde-sx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-sx.webp" alt=""></div><div class="c4b-lato dx"><img class="c4b-corde" src="${CREA_ART}bil-corde-dx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-dx.webp" alt=""></div></div></div><div class="c4-carta"><img class="c4-volto" data-razza="${esc(razza)}" src="${CREA_ART}${volto||'ignoto'}${volto?'.webp':'.svg'}" alt=""><p><b>${esc(D5.RAZZE[razza]?.nome||razza)}</b><span>${esc(D5.CLASSI[classe]?.nome||classe)}</span></p></div></div></div>
  <section class="c4-main">
   <h2 class="c4-tit">Crea il ${PGN}</h2>
   <div class="c4-righe">${righe}
@@ -758,7 +760,7 @@ function vSchedaV4(p,s,al,citta,lista){
  return SQ_SCHEDA_V4.vista({...datiSchedaV4(p),scelte:scelteLivello(p,s,al),sotto});
 }
 /* scontro v4: zaino del proprio personaggio e scheda di chi è di turno */
-function zainoScontroV4(sc,v){const id=v?.tuoTurno?v.turnoId:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],sotto:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
+function zainoScontroV4(sc,v){const id=v?.tuoTurno?v.turnoId:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],primo:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
 function alleatoScontroV4(sc){const id=sc?.ordine?.[sc.idx],c=id&&sc.creature?.[id];if(!c||c.lato!=='pg'||id===mio()?.id||!window.SQ_SCHEDA_V4)return '';const p=schedaPg5e(id);if(!p||!is5e(p))return '';try{return SQ_SCHEDA_V4.compatta({...datiSchedaV4(p),hp:c.hp??p.hp})}catch(e){console.error('alleato v4',e);return ''}}
 function vScheda(){
  if(document.documentElement.dataset.ui==='aaa'&&D5&&R5){const n=Object.keys(APP.miei).length;if(!n||APP.creaNuovo){try{return vCreaV4(n)}catch(e){console.error('crea v4',e)}}}
@@ -1095,14 +1097,14 @@ function mostraFlash(){
     if(APP.ovSeq!==seq||!ov.classList.contains('on')){D?.nascondi();return}
     ovStato='fermo';dadoInCorso(false);ov.classList.remove('lanciando');ov.classList.add('fermo');
     if(btn){btn.textContent='Avanti';btn.disabled=false}
-    SFX.play('dado_ferma',1,.95);if(f.ok!==undefined)SFX.play(f.ok?'colpo_lama':'mancato',.8,1.15);
+    SFX.play('dado_ferma',1,.95);if(f.ok!==undefined)SFX.play(f.ok?'colpo_lama':'mancato',.8,1.15);try{window.SQ_ESITO_V4?.mostra(SQ_ESITO_V4.daFlash(f))}catch(x){console.error('esito v4',x)}
     if(!ok){ov.classList.remove('solo3d');c.style.visibility='';D.anima(c)}
    })});
   };
   ovLancia=lanciaOv;
   if(aspettaScossa){ovStato='attesa';ov.classList.add('attesa-scossa');ovStopScossa=D.ascoltaScossa(lanciaOv)}
   else{lanciaOv()}
- }else{ov.classList.remove('solo3d');chiudiOv(dur)}
+ }else{ov.classList.remove('solo3d');chiudiOv(dur);if(f.k==='dado')try{window.SQ_ESITO_V4?.mostra(SQ_ESITO_V4.daFlash(f))}catch(x){console.error('esito v4',x)}}
 }
 let avvisato='';
 /* da tre eroi in su: chi viene dopo lo sa prima, così pensa la mossa mentre gli altri giocano */

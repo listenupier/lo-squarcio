@@ -51,10 +51,11 @@
     const pot = (d.poteri || []).map((p) => `<li><b>${e(p.nome)}</b>${p.sub ? ` <small>${e(p.sub)}</small>` : ''}${p.desc ? `<p>${e(p.desc)}</p>` : ''}</li>`).join('');
     return `<div class="sk4c">
 <p class="sk4c-chi"><b>${e(d.nome)}</b> ${e(d.chi)} · livello ${e(d.livello)}</p>
+${d.primo ? d.primo + (ogg ? `<h3>Equipaggiamento</h3><ul class="sk4c-ogg">${ogg}</ul>` : "") : ""}
 ${barra('vita', 'Vita', d.hp, d.hpMax)}
 <p class="sk4c-ca">Classe Armatura <b>${e(d.ca)}</b>${d.lumite != null ? ` · Lumite <b>${e(d.lumite)}</b>` : ''}</p>
 <ul class="sk4c-car">${CAR.map(([k, n]) => `<li><span>${n.slice(0, 3)}</span><b>${e(st[k] ?? 10)}</b></li>`).join('')}</ul>
-${ogg ? `<h3>Equipaggiamento</h3><ul class="sk4c-ogg">${ogg}</ul>` : ''}
+${ogg && !d.primo ? `<h3>Equipaggiamento</h3><ul class="sk4c-ogg">${ogg}</ul>` : ''}
 ${pot ? `<h3>Poteri</h3><ul class="sk4c-pot">${pot}</ul>` : ''}
 ${d.sotto || ''}
 </div>`;

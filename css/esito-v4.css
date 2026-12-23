@@ -1,0 +1,60 @@
+/* Esito del dado (?ui=aaa, js/esito-v4.js). Sequenza in 1,9 s:
+   il numero uscito cade dall'alto e si stacca grande, il bonus gli arriva accanto e ci si fonde,
+   compare il totale, poi la pennellata porta l'esito. 20 naturale: anello d'urto e pennellata più larga;
+   1 naturale: il numero cade, oscilla e si incrina. Col movimento ridotto si vede solo il risultato. */
+.es4-velo{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding-bottom:12vh;background:radial-gradient(ellipse 46% 42% at 50% 44%,rgba(11,10,9,.78),rgba(11,10,9,.35) 70%,transparent);cursor:pointer;animation:es4-velo 1.9s linear forwards;-webkit-tap-highlight-color:transparent}
+.es4{position:relative;display:flex;flex-direction:column;align-items:center;color:#e4dac2;font-family:"Noto Serif",serif;text-align:center;pointer-events:none}
+.es4-nat-lbl{margin:0 0 .2em;font:italic 400 clamp(13px,2.6vh,18px) "Noto Serif",serif;letter-spacing:.04em;color:#cbbfa3;animation:es4-lbl 1.9s ease-out both}
+.es4-conto{position:relative;display:grid;place-items:center;min-width:1.6em;font-family:"Playfair Display",serif}
+.es4-nat,.es4-tot{grid-area:1/1;font:400 clamp(72px,17vh,136px)/1 "Playfair Display",serif;text-shadow:0 4px 24px #000,0 0 2px #000}
+.es4-nat{animation:es4-nat 1.9s cubic-bezier(.2,.8,.2,1) both}
+.es4-tot{animation:es4-tot 1.9s cubic-bezier(.2,.8,.2,1) both}
+.es4-mod{position:absolute;left:100%;top:50%;margin:-.62em 0 0 .25em;font:italic 400 clamp(26px,6vh,46px)/1.2 "Noto Serif",serif;white-space:nowrap;color:#cbbfa3;text-shadow:0 2px 12px #000;animation:es4-mod 1.9s cubic-bezier(.3,.7,.2,1) both}
+.es4-contro{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:-.2em;font:italic 400 clamp(12px,2.4vh,16px) "Noto Serif",serif;white-space:nowrap;color:#a89c80;animation:es4-tot 1.9s ease-out both}
+.es4-pen{position:relative;margin-top:clamp(14px,3vh,26px);padding:.32em 1.6em .38em;min-width:min(360px,70vw);background:url(../art/home/scelto.svg) center/100% 100% no-repeat;animation:es4-pen 1.9s cubic-bezier(.6,0,.2,1) both}
+.es4-pen span{display:block;font:italic 400 clamp(24px,5.4vh,40px)/1.1 "Playfair Display",serif;color:#f1e8d4;text-shadow:0 2px 6px rgba(0,0,0,.6);animation:es4-testo 1.9s ease-out both}
+.es4-nota{margin:.5em 0 0;font:400 clamp(13px,2.6vh,17px) "Noto Serif",serif;color:#cbbfa3;text-shadow:0 1px 6px #000;animation:es4-nota 1.9s ease-out both}
+
+/* fallito: pennellata scura, testo rosso spento */
+.es4.ko .es4-pen,.es4.fumble .es4-pen{background-image:url(../art/home/normale.svg);filter:brightness(.7)}
+.es4.ko .es4-pen span,.es4.fumble .es4-pen span{color:#d98a80}
+
+/* 20 naturale: il numero si accende, anello d'urto, pennellata più larga e storta */
+.es4.crit .es4-nat{color:#fff3d6;text-shadow:0 0 28px rgba(190,40,30,.9),0 4px 24px #000}
+.es4.crit .es4-tot{color:#fff3d6}
+.es4.crit .es4-conto::before{content:"";position:absolute;left:50%;top:50%;width:1.4em;height:1.4em;margin:-.7em 0 0 -.7em;font-size:clamp(72px,17vh,136px);border:2px solid rgba(228,218,194,.85);border-radius:50%;animation:es4-anello 1.9s ease-out both}
+.es4.crit .es4-pen{min-width:min(440px,80vw);transform:rotate(-2deg)}
+.es4-velo:has(.es4.crit){animation-name:es4-velo-crit}
+
+/* 1 naturale: cade, oscilla, si incrina */
+.es4.fumble .es4-nat{color:#d98a80;animation-name:es4-cade}
+.es4.fumble .es4-tot{color:#d98a80}
+.es4.fumble .es4-conto::after{content:"";position:absolute;left:12%;right:12%;top:52%;height:2px;background:#0b0a09;box-shadow:0 0 0 1px rgba(217,138,128,.5);transform:rotate(-24deg) scaleX(0);animation:es4-crepa 1.9s ease-out both}
+.es4.fumble .es4-pen{transform:rotate(2.5deg)}
+
+@keyframes es4-velo{0%{opacity:0}6%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes es4-velo-crit{0%{opacity:0;background-color:rgba(142,42,42,.45)}6%{opacity:1}20%{background-color:transparent}88%{opacity:1}100%{opacity:0}}
+@keyframes es4-lbl{0%,8%{opacity:0;transform:translateY(6px)}18%,100%{opacity:1;transform:none}}
+@keyframes es4-nat{0%{opacity:0;transform:translateY(-.5em) scale(2.3);filter:blur(8px)}17%{opacity:1;transform:scale(.94);filter:blur(0)}24%{transform:scale(1)}40%{opacity:1;transform:scale(1)}50%,100%{opacity:0;transform:scale(.82)}}
+@keyframes es4-cade{0%{opacity:0;transform:translateY(-1.2em)}13%{opacity:1;transform:translateY(.06em)}17%{transform:translateY(0) rotate(-8deg)}21%{transform:rotate(5deg)}25%{transform:rotate(-3deg)}29%{transform:rotate(0)}40%{opacity:1}50%,100%{opacity:0;transform:translateY(.15em) scale(.9)}}
+@keyframes es4-mod{0%,16%{opacity:0;transform:translateX(.8em)}26%{opacity:1;transform:none}40%{opacity:1;transform:none}50%,100%{opacity:0;transform:translateX(-1.6em) scale(.7)}}
+@keyframes es4-tot{0%,44%{opacity:0;transform:scale(.6)}54%{opacity:1;transform:scale(1.12)}60%,100%{opacity:1;transform:scale(1)}}
+@keyframes es4-anello{0%{opacity:0;transform:scale(.3)}6%{opacity:1}34%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes es4-crepa{0%,20%{transform:rotate(-24deg) scaleX(0)}28%,100%{transform:rotate(-24deg) scaleX(1)}}
+@keyframes es4-pen{0%,56%{clip-path:inset(0 100% 0 0)}70%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes es4-testo{0%,62%{opacity:0;letter-spacing:.25em}76%,100%{opacity:1;letter-spacing:0}}
+@keyframes es4-nota{0%,68%{opacity:0;transform:translateY(4px)}80%,100%{opacity:1;transform:none}}
+
+/* movimento ridotto: solo il risultato, fermo */
+.es4-velo.fermo,.es4-velo.fermo *,.es4-velo.fermo *::before,.es4-velo.fermo *::after{animation:none!important}
+.es4-velo.fermo .es4-nat,.es4-velo.fermo .es4-mod,.es4-velo.fermo .es4-conto::before{display:none}
+@media (prefers-reduced-motion:reduce){.es4-velo,.es4-velo *,.es4-velo *::before,.es4-velo *::after{animation:none!important}.es4-velo .es4-nat,.es4-velo .es4-mod{display:none}}
+
+/* telefono orizzontale: più in alto, sopra la barra dei comandi */
+@media (orientation:landscape) and (max-height:560px){.es4-velo{padding-bottom:18vh}.es4-pen{padding:.24em 1.4em .3em}}
+/* velo più fitto dietro il numero; la pennellata sta su uno strato suo, così quella dei falliti si spegne senza spegnere il testo */
+.es4-velo{background:radial-gradient(ellipse 40% 46% at 50% 42%,rgba(11,10,9,.92),rgba(11,10,9,.62) 62%,rgba(11,10,9,.15) 100%)}
+.es4-pen,.es4.ko .es4-pen,.es4.fumble .es4-pen{background:none;filter:none;isolation:isolate}
+.es4-pen::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../art/home/scelto.svg) center/100% 100% no-repeat}
+.es4.ko .es4-pen::before,.es4.fumble .es4-pen::before{filter:grayscale(1) brightness(.42) contrast(1.3)}
+.es4.ko .es4-pen span,.es4.fumble .es4-pen span{color:#e0948a}

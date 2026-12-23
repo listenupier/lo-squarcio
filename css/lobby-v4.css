@@ -132,3 +132,12 @@
  .lv4-col{grid-template-columns:auto 1fr;width:min(56vw,440px)}
  .lv4-conto{justify-self:start;margin:0 0 10px 4px}
 }
+/* fino a 8 al tavolo su telefono orizzontale: i volti si stringono e stanno tutti in vista, niente fila nascosta */
+@media (orientation:landscape) and (max-height:560px){
+ .lv4-lista{overflow:visible;gap:clamp(4px,1vw,12px);scroll-snap-type:none}
+ .lv4-riga,.lv4-riga.libero{flex:1 1 0;min-width:0;max-width:78px}
+ .lv4-volto{width:100%!important;height:auto!important;aspect-ratio:78/100}
+ .lv4-riga b,.lv4-riga i{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .lv4-lista:has(.lv4-riga:nth-child(6)) .lv4-riga b{font-size:14px}
+ .lv4-lista:has(.lv4-riga:nth-child(6)) .lv4-riga i{font-size:11px}
+}

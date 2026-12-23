@@ -122,7 +122,7 @@
     if (!v.tuoTurno) {
       const fa = v.turnoDiPg ? cheFa(v) : '';
       return `<div class="sv4-lista sv4-attesa"><p class="sv4-nota">${v.turnoDiPg ? `Tocca a <b>${e(v.turnoDi)}</b>.` : 'Tocca ai nemici.'}</p>${fa ? `<p class="sv4-fa">${e(fa)}</p>` : ''}
-${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda di ${e(v.turnoDi)}</span></button>` : ''}${zaino}</div>`;
+${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda <small>di ${e(v.turnoDi)}</small></span></button>` : ''}${zaino}</div>`;
     }
     const fine = `<button type="button" class="sv4-fine" data-u="s5e:fine">Fine turno</button>`;
     if (pan === 'poteri' || pan === 'altro') {
