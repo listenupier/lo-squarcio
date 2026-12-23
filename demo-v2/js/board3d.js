@@ -3,6 +3,7 @@
   'use strict';
 
   const TILE_SIZE = 1;
+  const CAMPO = 11;            // v4: apertura della telecamera, in gradi
   /* ---------- animazioni leggere del tabellone (pure, testabili) ----------
      Entrate con ease-out; durate brevi; con "riduci movimento" niente onde né rimbalzi. */
   const ONDA_PASSO_MS = 90;    // ritardo per ogni passo di distanza dal personaggio
@@ -22,6 +23,7 @@
     { densita: 1.15, ombre: false, luci: 1, lumi: false, contorno: false },
     { densita: 0.85, ombre: false, luci: 0, lumi: false, contorno: false }
   ];
+  const RESPIRO_MS = [45, 60, 110, 0];
   const regolatori = {};
   /* tocco: una casella comoda per il dito è di 44 px; sotto, il tocco si aggancia a ciò che si può scegliere */
   const DITO_PX = 44;
@@ -325,6 +327,7 @@
       aggiornaFog() { renderPending = true; },
       evidenziaCelle() { renderPending = true; },
       posizioneSchermo() { return null; },
+      gesto() { return 0; },
       evidenziaPedina() { renderPending = true; return false; },
       toggleVista() {
         vista = vista === 'iso' ? 'topdown' : 'iso';
@@ -479,7 +482,7 @@
 
     const frustumSize = 11;
     const aspect = width / height;
-    const camera = new THREE.OrthographicCamera(
+    const piatta = new THREE.OrthographicCamera(
       (-frustumSize * aspect) / 2,
       (frustumSize * aspect) / 2,
       frustumSize / 2,
@@ -487,6 +490,9 @@
       0.1,
       100
     );
+    // v4: un filo di prospettiva, così chi è davanti è più grande e muri e casse hanno un volume; le altre viste restano piatte
+    const profonda = new THREE.PerspectiveCamera(CAMPO, aspect, 1, 100);
+    let camera = piatta;
 
     const mapGroup = new THREE.Group();
     const highlightGroup = new THREE.Group();
@@ -551,6 +557,11 @@
       giro: 0,
       pietra: null,
       morenti: [],
+      segni: [],
+      scie: [],
+      stretta: null,
+      sonno: 0,
+      ripresa: { gira: 0, alza: 0, stringe: 0, x: 0, z: 0 },
       mappaNuova: true,
       disposed: false
     };
@@ -573,7 +584,7 @@
       const rows = state.mappa.rows || 10;
       if (state.v4) {
         state.margini = leggiMargini(w, h);
-        const z = S4().zoomAdatto(asp, frustumSize, cols, rows, state.giro, state.margini);
+        const z = S4().zoomAdatto(asp, frustumSize, cols, rows, state.giro, state.margini, CAMPO);
         state.ingrandita = (h * z) / frustumSize < 62 ? 1.14 : 1; // caselle piccole (telefono): figure un po' più grandi
         return z;
       }
@@ -597,20 +608,19 @@
     }
 
     function updateCameraTransform() {
+      camera = state.v4 ? profonda : piatta;
       const w = containerEl.clientWidth || 360;
       const h = containerEl.clientHeight || 320;
       const asp = w / h;
       const halfH = (frustumSize / state.zoom) / 2;
       const halfW = halfH * asp;
-      camera.left = -halfW;
-      camera.right = halfW;
-      camera.top = halfH;
-      camera.bottom = -halfH;
-      if (state.v4 && state.margini) {
-        const m = state.margini, su = (m.sotto - m.sopra) * halfH, dx = (m.destra - m.sinistra) * halfW;
-        camera.top -= su; camera.bottom -= su; camera.left += dx; camera.right += dx;
+      if (!state.v4) {
+        camera.left = -halfW;
+        camera.right = halfW;
+        camera.top = halfH;
+        camera.bottom = -halfH;
+        camera.updateProjectionMatrix();
       }
-      camera.updateProjectionMatrix();
       if (state.v4) {
         // telecamera unica delle tavole v4: 40 gradi, sempre dallo stesso lato
         const S = S4();
@@ -621,9 +631,16 @@
         const v = limitaPan(state.panX * a.vx + state.panZ * a.vz, (state.giro ? cols : rows) / 2 + 0.6, halfH / S.SIN);
         state.panX = u * a.dx + v * a.vx;
         state.panZ = u * a.dz + v * a.vz;
-        const alza = 0.42; // le figure salgono oltre l'ultima fila: il campo sta un filo più in basso
-        camera.position.set(state.panX + a.vx * 30 * S.COS, alza + 30 * S.SIN, state.panZ + a.vz * 30 * S.COS);
-        camera.lookAt(state.panX, alza, state.panZ);
+        // la ripresa si muove appena: gira di un grado o due e si stringe sui colpi, così i volumi si sentono
+        const r = state.ripresa, m = state.margini || { sopra: 0, sotto: 0, sinistra: 0, destra: 0 };
+        const D = S.distanza(halfH, CAMPO), vicino = Math.max(1, D - 24), k = vicino / D / (1 + r.stringe);
+        const su = (m.sotto - m.sopra) * halfH, lato = (m.destra - m.sinistra) * halfW;
+        camera.projectionMatrix.makePerspective((lato - halfW) * k, (lato + halfW) * k, (halfH - su) * k, (-halfH - su) * k, vicino, D + 34);
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+        const alza = 0.3; // le figure salgono oltre l'ultima fila: il campo sta un filo più in basso
+        const g = state.giro + r.gira, su2 = S.INCLINAZIONE + r.alza, px = state.panX + r.x, pz = state.panZ + r.z;
+        camera.position.set(px + Math.sin(g) * D * Math.cos(su2), alza + D * Math.sin(su2), pz + Math.cos(g) * D * Math.cos(su2));
+        camera.lookAt(px, alza, pz);
         return;
       }
       // vista dall'alto (telefono): la mappa non scivola mai fuori, niente metà schermo vuota
@@ -688,10 +705,12 @@
       const d = f.userData.dipinta;
       const lat = S.assi(g);
       const sf = entry.sf || 0;
-      f.position.set(lat.dx * sf, 0.02, lat.dz * sf);
-      entry.standee.position.x = lat.dx * sf;
-      entry.standee.position.z = lat.dz * sf;
-      entry.ombra.position.set(lat.dx * sf, 0.018, lat.dz * sf);
+      const posa = entry.posa || G4().FERMA;
+      const px = lat.dx * sf + posa.x, pz = lat.dz * sf + posa.z; // il cerchio resta sulla casella, è il corpo che si butta
+      f.position.set(px, 0.02, pz);
+      entry.standee.position.x = px;
+      entry.standee.position.z = pz;
+      entry.ombra.position.set(px, 0.018, pz);
       if (d) {
         f.rotation.set(0, g, 0);
         const spalle = Boolean(entry.spalle);
@@ -704,22 +723,33 @@
           const lato = f.userData[spalle ? 'retro' : 'fronte'];
           davanti.material.map = dietro.material.map = lato.tex;
           ombra.material.map = lato.ombra;
-          const scrivi = (m, punti) => {
-            const uv = m.geometry.attributes.uv;
-            punti.forEach((p, i) => { m.geometry.attributes.position.setXYZ(i, p[0], p[1], p[2]); uv.setX(i, (i % 2 === 1) !== q.specchiata ? 1 : 0); });
-            m.geometry.attributes.position.needsUpdate = uv.needsUpdate = true;
-          };
-          scrivi(davanti, q.figura);
-          scrivi(ombra, q.ombra);
+          const uv = davanti.geometry.attributes.uv, uo = ombra.geometry.attributes.uv;
+          for (let i = 0; i < uv.count; i++) {
+            const u = (i % (FITTA[0] + 1)) / FITTA[0];
+            uv.setX(i, q.specchiata ? 1 - u : u);
+            uo.setX(i, q.specchiata ? 1 - u : u);
+          }
+          uv.needsUpdate = uo.needsUpdate = true;
+          f.userData.quadro = { x: q.figura[0][0], alto: q.figura[0][1], largo: q.figura[1][0] - q.figura[0][0], basso: q.figura[2][1] };
           dietro.position.z = 0;
           f.userData.altezza = q.altezza;
           davanti.material.userData.lato = davanti.material.userData.lato || { value: 1 };
           davanti.material.userData.lato.value = q.specchiata ? -1 : 1; // il filo di luce resta a destra anche se la figura si gira
         }
+        piegaDipinta(f, posa);
       } else {
-        f.rotation.set(0, 0, 0);
-        f.scale.setScalar(SCALA_ISO);
-        f.children.forEach((m) => { m.rotation.y = g + entry.verso * 0.5; });
+        const eroe = f.userData.eroe;
+        f.rotation.set(0, 0, posa.inclina - posa.dir * posa.piega * 0.7);
+        f.scale.set(SCALA_ISO, SCALA_ISO * posa.alto, SCALA_ISO);
+        f.position.y += posa.y;
+        if (eroe) {
+          const s = eroe.scala * (state.ingrandita || 1), a = eroe.geo.attributes;
+          f.scale.setScalar(s);
+          f.rotation.z = posa.inclina; // il busto lo piegano le ossa
+          f.children.forEach((m) => { m.rotation.y = entry.rotta || 0; });
+          root.SQ_EROE3D.piega(eroe.dati, posa.mosse || [['riposo', 0, 1]], a.position.array, a.normal.array, eroe.ossa);
+          a.position.needsUpdate = a.normal.needsUpdate = true;
+        } else f.children.forEach((m) => { m.rotation.y = g + entry.verso * 0.5; });
         if (entry.ombraVera) {
           const a = S.assi(g);
           f.updateMatrix();
@@ -730,12 +760,26 @@
           entry.ombraVera.matrix.copy(schiaccia).multiply(f.matrix).multiply(f.children[0].matrix);
         }
       }
-      const alto = f.userData.altezza * (d ? 1 : SCALA_ISO);
+      const alto = f.userData.altezza * (d ? 1 : f.userData.eroe ? state.ingrandita || 1 : SCALA_ISO);
       entry.standee.position.y = alto * 0.5;
       const y = (alto * 0.5) * S.COS + 0.13;
       entry.hpBg.position.y = y;
       entry.hpFill.position.y = y;
       if (entry.punta) entry.punta.position.y = y + 0.2;
+    }
+
+    /* la lastra dipinta si piega come un corpo; l'ombra a terra è la stessa forma piegata, vista dalla luce */
+    const FITTA = [8, 14];
+    function piegaDipinta(f, posa) {
+      const { x, alto, largo, basso } = f.userData.quadro, O = S4().OMBRA, piega = G4().piegaPunto;
+      const p = f.children[0].geometry.attributes.position, o = f.children[2].geometry.attributes.position, nx = FITTA[0] + 1;
+      for (let i = 0; i < p.count; i++) {
+        const [X, Y0] = piega(x + ((i % nx) / FITTA[0]) * largo, alto + (Math.floor(i / nx) / FITTA[1]) * (basso - alto), alto, largo, posa, posa.dir);
+        const Y = Y0 + posa.y;
+        p.setXYZ(i, X, Y, 0);
+        o.setXYZ(i, X + O.x * Y, 0, O.z * Y);
+      }
+      p.needsUpdate = o.needsUpdate = true;
     }
 
     /* sagoma dipinta: torna false se il personaggio non ha ancora la sua figura */
@@ -759,13 +803,13 @@
         }
         const [fronte, retro] = dipinti.get(chiave);
         const { tex, ombra } = fronte;
-        const geo = new THREE.PlaneGeometry(1, 1);
+        const geo = new THREE.PlaneGeometry(1, 1, ...FITTA);
         const davanti = new THREE.Mesh(geo, S.vesteFigura(new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.06 }), { giro: state.giro, vivo: 0.85 }));
         davanti.userData.chiaro = 1;
         davanti.renderOrder = 6;
         const dietro = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.4, alphaTest: 0.06, depthWrite: false, depthFunc: THREE.GreaterDepth }));
         dietro.renderOrder = 5;
-        const terra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ombra, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }));
+        const terra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, ...FITTA), new THREE.MeshBasicMaterial({ map: ombra, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }));
         terra.renderOrder = 3;
         const g = new THREE.Group();
         g.add(davanti, dietro, terra);
@@ -782,6 +826,7 @@
     }
 
     function gira(entry, dx, dy) {
+      if (dx || dy) entry.guarda = Math.atan2(dx, dy); // le figure in 3D si voltano davvero, in ogni direzione
       const o = S4().orienta(dx, dy, state.giro);
       if (o.verso) entry.verso = o.verso;
       entry.spalle = o.spalle;
@@ -796,7 +841,7 @@
       }
       entry.poi = null;
       if (!meta) return;
-      const fermo = { verso: entry.verso, spalle: false };
+      const fermo = { verso: entry.verso, spalle: false, guarda: entry.guarda };
       gira(fermo, meta.x - tok.x, meta.y - tok.y);
       if (entry.moto) entry.poi = fermo; else Object.assign(entry, fermo);
     }
@@ -805,6 +850,7 @@
       if (entry.ombraVera) { entry.root.remove(entry.ombraVera); entry.ombraVera.material.dispose(); entry.ombraVera = null; }
       if (!entry.figura) return;
       if (entry.figura.userData.dipinta) entry.figura.children.forEach((m) => m.geometry.dispose());
+      if (entry.figura.userData.eroe) entry.figura.userData.eroe.geo.dispose();
       entry.root.remove(entry.figura);
       entry.figura.children.forEach((m) => m.material.dispose());
       entry.figura = null;
@@ -814,8 +860,51 @@
     const geometrie = new Map();
     const materiali = new Map();
     function vestiPedina(entry, aspetto) {
+      if (state.v4 && state.v4.eroe3d && vestiEroe(entry, aspetto)) return;
       if (state.v4 && state.v4.dipinte && vestiDipinta(entry, aspetto)) return;
       vestiModello(entry, aspetto);
+    }
+    /* eroe in 3D animato (?eroe=3d): torna false se per questo personaggio non esiste */
+    function vestiEroe(entry, aspetto) {
+      const E = root.SQ_EROE3D, d = S4().dipinta(aspetto, false), chi = d && d.file;
+      if (!E || !chi || !E.CHI[chi]) return false;
+      const chiave = 'eroe3d/' + chi;
+      if (entry.chiaveFigura === chiave) return true;
+      entry.chiaveFigura = chiave;
+      E.carica(chi).then((dati) => {
+        if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
+        if (!materiali.has(chiave)) {
+          const tex = new THREE.Texture(dati.immagine);
+          tex.anisotropy = 4;
+          tex.needsUpdate = true;
+          materiali.set(chiave, tex);
+        }
+        const geo = E.geometria(THREE, dati);
+        const mesh = new THREE.Mesh(geo, S4().vesteFigura(new THREE.MeshBasicMaterial({ map: materiali.get(chiave), transparent: true, side: THREE.DoubleSide }), { giro: state.giro, vivo: 0.85, eroe: true }));
+        mesh.userData.chiaro = 1;
+        mesh.renderOrder = 6;
+        const dietro = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth }));
+        dietro.renderOrder = 5;
+        const g = new THREE.Group();
+        g.add(mesh, dietro);
+        g.userData.eroe = { dati, geo, ossa: new Float32Array(dati.ossa * 12), scala: (d.alto * 1.07) / dati.alto };
+        g.userData.altezza = d.alto * 1.2;
+        g.traverse((m) => { m.frustumCulled = false; });
+        togliFigura(entry);
+        entry.figura = g;
+        entry.root.add(g);
+        // lo stampino fa scurire ogni punto del pavimento una volta sola, anche dove braccia e corpo si sovrappongono
+        const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x050403, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+        o.matrixAutoUpdate = false;
+        o.renderOrder = 3;
+        o.frustumCulled = false;
+        entry.ombraVera = o;
+        entry.root.add(o);
+        entry.standee.material.visible = false;
+        entry.standee.children[0].visible = false;
+        requestRender();
+      }, () => { if (entry.chiaveFigura === chiave) { state.v4.eroe3d = false; entry.chiaveFigura = ''; vestiPedina(entry, aspetto); } });
+      return true;
     }
     function vestiModello(entry, aspetto) {
       const P = pedine3d();
@@ -872,6 +961,208 @@
       else P.carica(ric.gruppo).then(monta, () => {});
     }
 
+    /* ---------- v4: gesti, segni dei poteri, ripresa ---------- */
+    const G4 = () => root.SQ_GESTI4;
+    /* dove sta davvero la direzione d sullo schermo: da che parte si piega il corpo */
+    const versoSchermo = (entry, dx, dz) => {
+      const a = S4().assi(state.giro), k = dx * a.dx + dz * a.dz;
+      return Math.abs(k) > 0.3 ? k : (entry.verso || 1) * 0.45;
+    };
+    /* somma respiro, passi, guardia e gesti in corso in entry.posa; vero se c'è un gesto da finire */
+    function atteggia(entry, now) {
+      const G = G4();
+      if (RID) { entry.posa = null; return false; }
+      const p = { ...G.FERMA, x: 0, z: 0, dir: entry.verso || 1 };
+      const unisci = (q, dir) => {
+        p.alto *= q.alto === undefined ? 1 : q.alto;
+        for (const k of ['y', 'inclina', 'passo', 'respiro']) p[k] += q[k] || 0;
+        p.piega += (q.piega || 0) * (dir === undefined ? 1 : dir * p.dir);
+      };
+      const seme = entry.seme === undefined ? (entry.seme = state.semi = (state.semi || 0) + 1) : entry.seme;
+      let vivo = false;
+      const terra = entry.token.hp <= 0;
+      entry.giu = entry.giu || 0;
+      if (terra !== entry.giu > 0.999 && (terra || entry.giu > 0)) { // chi è a zero sta steso, chi si rialza si rialza
+        entry.giu = Math.max(0, Math.min(1, entry.giu + (terra ? 0.07 : -0.05)));
+        vivo = true;
+      }
+      if (terra || entry.giu > 0) { const g = entry.giu * entry.giu; p.inclina += -p.dir * 1.38 * g; p.y += 0.1 * g; if (terra) { entry.posa = p; return vivo; } }
+      if (entry.moto) {
+        const m = entry.moto, n = m.punti.length - 1;
+        unisci(G.cammina(clamp01((now - m.start) / m.ms) * n, entry.andatura));
+      } else {
+        unisci(G.respiro(now, seme));
+        if (entry.andatura === 'schivata') { const q = G.guardia(now, seme), a = S4().assi(state.giro); unisci(q); p.x += a.dx * q.lato; p.z += a.dz * q.lato; }
+      }
+      entry.gesti = (entry.gesti || []).filter((g) => {
+        const t = (now - g.inizio) / G.GESTI[g.nome].ms;
+        if (t >= 1) return false;
+        vivo = true;
+        if (t <= 0) return true;
+        const q = G.gesto(g.nome, t);
+        unisci(q, versoSchermo(entry, g.dx, g.dz));
+        p.x += g.dx * q.avanti - g.dz * q.lato;
+        p.z += g.dz * q.avanti + g.dx * q.lato;
+        return true;
+      });
+      if (entry.figura && entry.figura.userData.eroe) {
+        const m = entry.moto, g = entry.gesti.find((q) => now > q.inizio);
+        p.mosse = root.SQ_EROE3D.mosse(now, m ? clamp01((now - m.start) / m.ms) * (m.punti.length - 1) : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
+        // da fermo resta un po' voltato verso chi guarda, così si vede il viso; quando cammina o colpisce va dritto dove deve
+        let meta = entry.guarda === undefined ? (entry.verso || 1) * 0.8 : entry.guarda;
+        if (!m && !g) { const q = Math.atan2(Math.sin(meta - state.giro), Math.cos(meta - state.giro)); if (Math.abs(q) < 2.2) meta = state.giro + Math.max(-0.85, Math.min(0.85, q)); }
+        if (entry.rotta === undefined) entry.rotta = meta;
+        const manca = Math.atan2(Math.sin(meta - entry.rotta), Math.cos(meta - entry.rotta)); // si volta dalla parte più corta
+        if (Math.abs(manca) > 0.02) { entry.rotta += manca * 0.22; vivo = true; } else entry.rotta = meta;
+      }
+      entry.posa = p;
+      return vivo;
+    }
+    const posto = (e) => ({ x: e.moto ? e.targetX : e.root.position.x, z: e.moto ? e.targetZ : e.root.position.z });
+    function verso(da, a) {
+      const p = posto(da), q = posto(a), l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+      return { dx: (q.x - p.x) / l, dz: (q.z - p.z) / l, lontano: l };
+    }
+    function avversario(entry) {
+      let meglio = null, l = Infinity;
+      for (const e of state.tokenEntries.values()) {
+        if ((e.token.tipo === 'mostro') === (entry.token.tipo === 'mostro') || e.token.hp <= 0) continue;
+        const d = verso(entry, e).lontano;
+        if (d < l) { l = d; meglio = e; }
+      }
+      return meglio;
+    }
+    function fai(entry, nome, d, quando) {
+      entry.gesti = (entry.gesti || []).filter((g) => g.nome !== nome);
+      entry.gesti.push({ nome, inizio: quando, dx: d.dx, dz: d.dz });
+    }
+    /* fa vedere un evento dello scontro (js/ui.js). Torna tra quanti ms arriva il colpo, per sangue e numeri. */
+    function mostraGesto(ev) {
+      const G = G4();
+      if (!state.v4 || !G || !ev || state.disposed) return 0;
+      const ora = performance.now();
+      const su = state.tokenEntries.get(ev.a);
+      if (ev.tipo === 'colpo' || ev.tipo === 'mancato') {
+        const chi = ev.da != null && ev.da !== ev.a ? state.tokenEntries.get(ev.da) : null;
+        if (!su || RID) return 0;
+        let attesa = 0;
+        let d = { dx: -(su.verso || 1) * S4().assi(state.giro).dx, dz: -(su.verso || 1) * S4().assi(state.giro).dz };
+        if (chi) {
+          d = verso(chi, su);
+          const nome = ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : 'affondo';
+          const parte = chi.moto ? Math.max(0, chi.moto.start + chi.moto.ms - ora) : 0; // prima arriva, poi colpisce
+          chi.poi = null;
+          gira(chi, d.dx, d.dz);
+          fai(chi, nome, d, ora + parte);
+          attesa = parte + G.GESTI[nome].colpo * G.GESTI[nome].ms;
+        }
+        if (ev.tipo === 'colpo') {
+          fai(su, 'contraccolpo', d, ora + attesa);
+          su.colpitoDa = ora + attesa;
+          su.colpitoVisto = ora + attesa;
+          const p = posto(su);
+          state.stretta = { x: p.x, z: p.z, start: ora + attesa - 120, forza: ev.crit ? 0.11 : 0.05, scossa: ev.crit ? 0.05 : 0.018 };
+        } else fai(su, 'scarto', d, ora + attesa - 120);
+        requestRender();
+        return attesa;
+      }
+      if (ev.tipo === 'cura') { if (su && !RID) { fai(su, 'potere', { dx: 0, dz: 0 }, ora); segna(su, 'fiato', false, true); } return 0; }
+      if (ev.tipo !== 'gesto' || !su) return 0;
+      const v = ev.potere ? G.POTERI[ev.potere] : ev.magia ? { gesto: 'magia', segno: 'cerchio' } : G.mossa(ev.gesto);
+      if (!v) return 0;
+      const altro = ev.su && ev.su !== ev.a ? state.tokenEntries.get(ev.su) : null;
+      const nem = altro || avversario(su);
+      const d = nem ? verso(su, nem) : { dx: su.verso || 1, dz: 0 };
+      if (v.andatura === 'schivata' || (v.andatura && su.token.turno)) su.andatura = v.andatura;
+      if (!RID) fai(su, v.gesto, d, ora);
+      segna(v.sulBersaglio && altro ? altro : su, v.segno, v.rosso, v.colonna, v.andatura === 'schivata');
+      requestRender();
+      return 0;
+    }
+    /* segno a terra (e, per i poteri di luce, una colonna che scende): si allarga, gira e svanisce */
+    const segniTex = {};
+    const segnoTex = (t) => segniTex[t] || (segniTex[t] = new THREE.CanvasTexture(t === 'colonna' ? G4().telaColonna() : G4().telaSegno(t)));
+    function segna(entry, tipo, rosso, colonna, resta) {
+      const colore = rosso ? S4().COLORI.rossoVivo : 0xfff1d6;
+      const pelle = (t) => new THREE.MeshBasicMaterial({ map: segnoTex(t), color: colore, transparent: true, opacity: 0, depthWrite: false, blending: rosso ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const terra = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), pelle(tipo));
+      terra.rotation.x = -Math.PI / 2;
+      terra.position.y = 0.036;
+      terra.renderOrder = 4;
+      entry.root.add(terra);
+      let luce = null;
+      if (colonna) {
+        luce = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 3.2), pelle('colonna'));
+        luce.rotation.y = state.giro;
+        luce.position.y = 1.5;
+        luce.renderOrder = 7;
+        entry.root.add(luce);
+      }
+      state.segni.push({ entry, terra, luce, start: performance.now(), ms: 1300, resta });
+    }
+    function togliSegno(s) {
+      for (const m of [s.terra, s.luce]) if (m) { s.entry.root.remove(m); m.geometry.dispose(); m.material.map = null; m.material.dispose(); }
+    }
+    /* scie dello scatto: copie della sagoma che restano indietro un istante */
+    function lasciaScia(entry, now) {
+      const f = entry.figura;
+      if (!f || !f.userData.dipinta || now - (entry.ultimaScia || 0) < 55) return;
+      entry.ultimaScia = now;
+      const m = new THREE.Mesh(f.children[0].geometry.clone(), new THREE.MeshBasicMaterial({ map: f.children[0].material.map, transparent: true, opacity: 0.5, alphaTest: 0.03, depthWrite: false, color: 0xb9b2a4 }));
+      m.position.copy(entry.root.position).add(f.position);
+      m.rotation.y = state.giro;
+      m.renderOrder = 5;
+      m.frustumCulled = false;
+      tokenGroup.add(m);
+      state.scie.push({ m, start: now });
+    }
+    /* segni, scie e ripresa a ogni fotogramma; vero se c'è ancora qualcosa da finire */
+    function muoviScena(now) {
+      let vivo = false;
+      for (const e of state.tokenEntries.values()) if (e.moto && e.andatura === 'scatto' && !RID) lasciaScia(e, now);
+      state.scie = state.scie.filter((s) => {
+        const t = (now - s.start) / 340;
+        if (t >= 1) { tokenGroup.remove(s.m); s.m.geometry.dispose(); s.m.material.map = null; s.m.material.dispose(); return false; }
+        s.m.material.opacity = 0.42 * (1 - t);
+        vivo = true;
+        return true;
+      });
+      state.segni = state.segni.filter((s) => {
+        const t = (now - s.start) / s.ms, tiene = s.resta && s.entry.andatura === 'schivata' && s.entry.root.parent;
+        if (t >= 1 && !tiene) { togliSegno(s); return false; }
+        const e = easeOut(clamp01(t * 1.6)), via = tiene ? Math.max(0.42, 1 - t) : 1 - clamp01((t - 0.45) / 0.55);
+        const k = tiene ? 0.72 : 0.55 + 0.5 * e;
+        s.terra.scale.setScalar(RID ? 0.8 : k);
+        if (!RID) s.terra.rotation.z = tiene ? now / 2600 : 0.7 * e;
+        s.terra.material.opacity = 0.95 * clamp01(t * 6) * via;
+        if (s.luce) { s.luce.material.opacity = 0.6 * clamp01(t * 4) * (1 - clamp01((t - 0.3) / 0.6)); s.luce.scale.x = 1.15 - 0.5 * e; }
+        if (t < 1) vivo = true;
+        return true;
+      });
+      // ripresa: a riposo oscilla di poco più di un grado, sui colpi si stringe e trema un istante
+      const r = state.ripresa;
+      r.gira = r.alza = r.stringe = r.x = r.z = 0;
+      if (!RID) {
+        if (LIVELLI[regola.livello].ombre) { r.gira = 0.024 * Math.sin(now / 5200); r.alza = 0.012 * Math.sin(now / 7300 + 1); }
+        const c = state.stretta;
+        if (c) {
+          const t = (now - c.start) / 720;
+          if (t >= 1) state.stretta = null;
+          else {
+            vivo = true;
+            if (t > 0) {
+              const k = t < 0.22 ? easeOut(t / 0.22) : 1 - easeOut((t - 0.22) / 0.78), s = c.scossa * Math.max(0, 1 - t * 2.4);
+              r.stringe = c.forza * k;
+              r.x = (c.x - state.panX) * 0.09 * k + s * Math.sin(now / 11);
+              r.z = (c.z - state.panZ) * 0.09 * k + s * Math.cos(now / 13);
+            }
+          }
+        }
+        updateCameraTransform();
+      }
+      return vivo;
+    }
+
     function stepAnimations(now) {
       let active = false;
 
@@ -884,7 +1175,7 @@
           const p = puntoLungoPercorso(m.punti, t);
           entry.root.position.x = p.x;
           entry.root.position.z = p.z;
-          entry.root.position.y = p.y;
+          entry.root.position.y = state.v4 ? 0 : p.y;
           if (t >= 1) {
             entry.moto = null;
             if (entry.poi) { Object.assign(entry, entry.poi); entry.poi = null; } // arrivato: si volta verso l'avversario
@@ -900,11 +1191,12 @@
           if (RID || Math.abs(d) < 0.01) entry.sf = entry.sfMeta;
           else { entry.sf += d * 0.16; active = true; }
         }
+        if (state.v4 && atteggia(entry, now)) active = true;
         // bersaglio colpito: scossa laterale e lampo cremisi sul segnalino
         if (entry.colpitoDa) {
           const t = (now - entry.colpitoDa) / SCOSSA_MS;
-          const s = scossaColpo(t, RID);
-          ox = s.dx;
+          const s = t < 0 ? { dx: 0, lampo: 0 } : scossaColpo(t, RID);
+          ox = state.v4 ? 0 : s.dx; // in v4 il corpo ha già il suo contraccolpo
           const pelle = entry.figura ? entry.figura.children[0].material : entry.standee.material;
           const chiaro = entry.figura ? entry.figura.children[0].userData.chiaro || CHIAREZZA : 1;
           pelle.color.setRGB(chiaro, chiaro * (1 - 0.65 * s.lampo), chiaro * (1 - 0.65 * s.lampo));
@@ -914,10 +1206,12 @@
         // pedina attiva: piccolo rimbalzo all'arrivo
         if (entry.rimbalzoDa) {
           const t = (now - entry.rimbalzoDa) / RIMBALZO_MS;
-          entry.root.position.y = rimbalzo(t);
+          entry.root.position.y = state.v4 ? 0 : rimbalzo(t);
           if (t >= 1) { entry.rimbalzoDa = 0; entry.root.position.y = 0; } else active = true;
         }
       });
+
+      if (state.v4 && muoviScena(now)) active = true;
 
       // chi muore: un colpo, poi cade di fianco e svanisce
       state.morenti = state.morenti.filter((m) => {
@@ -1042,6 +1336,10 @@
         // fermo: il prossimo intervallo sarebbe una pausa, non un fotogramma lento
         state.ultimoFotogramma = 0;
         regola.nuovaSerie();
+        // v4: a riposo le figure respirano, con pochi fotogrammi al secondo; sui telefoni lenti restano ferme
+        const ogni = state.v4 && !RID && state.tokenEntries.size ? RESPIRO_MS[regola.livello] : 0;
+        root.clearTimeout(state.sonno);
+        if (ogni) state.sonno = root.setTimeout(requestRender, ogni);
       }
     }
 
@@ -1184,14 +1482,15 @@
       if (A) {
         const lato = Math.max(cols, rows) + A.ANELLO * 2;
         const px = Math.max(24, Math.min(QUALITA === 'alta' ? (isMobile ? 72 : 96) : 48, Math.floor(2048 / lato)));
-        const tex = new THREE.CanvasTexture(A.dipingiPavimento(mappa, state.v4 ? null : kit && kit.pavimento, stratoIdx, px, tonoCella, { nudo: Boolean(state.v4) }));
+        const tex = new THREE.CanvasTexture(A.dipingiPavimento(state.v4 ? { ...mappa, celle: celle.map((r) => r.map((c) => (c === 2 ? 0 : c))) } : mappa, state.v4 ? null : kit && kit.pavimento, stratoIdx, px, tonoCella, { nudo: Boolean(state.v4) }));
         tex.anisotropy = QUALITA === 'alta' ? 4 : 1;
         const grezzo = new THREE.MeshLambertMaterial({ map: tex, color: state.v4 ? 0xffffff : amb.tinta, transparent: true });
         const mat = state.v4
           ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, pavimento: true })
           : A.conBuio(grezzo, state.buio, cols, rows, { sfuma: true, strato: stratoIdx });
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(cols + A.ANELLO * 2, rows + A.ANELLO * 2), mat);
-        floor.rotation.x = -Math.PI / 2;
+        const largo = cols + A.ANELLO * 2, alto = rows + A.ANELLO * 2;
+        const floor = new THREE.Mesh(state.v4 ? root.SQ_TERRA4.geometria(THREE, mappa, { giro: state.giro }, largo, alto) : new THREE.PlaneGeometry(largo, alto), mat);
+        if (!state.v4) floor.rotation.x = -Math.PI / 2;
         floor.receiveShadow = QUALITA === 'alta';
         floor.renderOrder = -2;
         mapGroup.add(floor);
@@ -1562,17 +1861,20 @@
         if (prima && (prima.x !== tok.x || prima.y !== tok.y)) {
           // parte da dov'è adesso (anche a metà di un passo precedente) e segue le caselle fino all'arrivo
           const passi = percorsoGriglia(state.mappa, { x: prima.x, y: prima.y }, { x: tok.x, y: tok.y });
-          const ms = durataPercorso(passi.length, RID);
+          const ms = state.v4 && !RID ? G4().durata(passi.length, entry.andatura) : durataPercorso(passi.length, RID);
           const punti = [{ x: entry.root.position.x, z: entry.root.position.z }]
             .concat(passi.map((c) => gridToWorld(c.x, c.y, cols, rows, TILE_SIZE)));
           entry.moto = ms > 0 ? { punti, start: ora, ms } : null;
           // si gira verso dove va, a sinistra o a destra dello schermo
           const lato = (tok.x - prima.x) - (state.vista === 'iso' ? tok.y - prima.y : 0);
-          if (state.v4) gira(entry, tok.x - prima.x, tok.y - prima.y);
+          if (state.v4 && entry.andatura === 'disimpegno') { /* arretra senza dare le spalle */ }
+          else if (state.v4) gira(entry, tok.x - prima.x, tok.y - prima.y);
           else if (lato) entry.verso = Math.sign(lato);
         }
         if (state.v4) guardaAvversario(entry, tok);
-        if (prima && Number.isFinite(prima.hp) && Number.isFinite(tok.hp) && tok.hp < prima.hp) entry.colpitoDa = ora;
+        if (prima && Number.isFinite(prima.hp) && Number.isFinite(tok.hp) && tok.hp < prima.hp && !(ora - entry.colpitoVisto < 5000)) entry.colpitoDa = ora;
+        // scatto e disimpegno valgono per il turno in cui si scelgono; la schivata fino al proprio turno dopo
+        if (prima && entry.andatura && Boolean(prima.turno) !== Boolean(tok.turno) && Boolean(tok.turno) === (entry.andatura === 'schivata')) entry.andatura = null;
         entry.token = tok;
         entry.targetX = wp.x;
         entry.targetZ = wp.z;
@@ -2013,6 +2315,7 @@
       aggiornaFog,
       evidenziaCelle,
       posizioneSchermo,
+      gesto: mostraGesto,
       evidenziaPedina,
       toggleVista,
       getVista() { return state.vista; },
@@ -2022,6 +2325,9 @@
         if (state.disposed) return;
         state.disposed = true;
         if (state.rafId) root.cancelAnimationFrame(state.rafId);
+        root.clearTimeout(state.sonno);
+        state.segni.splice(0).forEach(togliSegno);
+        Object.values(segniTex).forEach((t) => t.dispose());
         dom.removeEventListener('pointerdown', onPointerDown);
         dom.removeEventListener('pointermove', onPointerMove);
         dom.removeEventListener('pointerup', onPointerUp);

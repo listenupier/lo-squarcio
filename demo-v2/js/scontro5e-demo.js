@@ -90,6 +90,10 @@
     if (e.tipo === 'salvezza' && e.tiro) return { tipo: 'salvezza', a: e.id, inflitti: 0, crit: false, colpito: !e.ok, tiro: e.tiro, stileVfx: 'arcano' };
     if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true, stileVfx: stileVfxDa(e) };
     if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true, stileVfx: 'cura' };
+    // gesti da far vedere sulla mappa: mosse, poteri di classe, chi lancia una magia
+    if (e.tipo === 'scatto' || e.tipo === 'disimpegno' || e.tipo === 'schivata') return { tipo: 'gesto', a: e.id, gesto: e.tipo };
+    if (e.tipo === 'buff' && e.potere) return { tipo: 'gesto', a: e.id, potere: e.potere, su: e.su || e.id };
+    if (e.tipo === 'incantesimo' && e.spell) return { tipo: 'gesto', a: e.id, magia: e.spell };
     if (e.tipo === 'morte') return { tipo: 'morte', a: e.id, inflitti: 0, crit: false, colpito: true };
     if (e.parola) return { tipo: 'parola', a: e.id, parola: e.parola, inflitti: 0, crit: false, colpito: true };
     if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };
@@ -161,8 +165,8 @@
   // Livello del gruppo atteso per strato (tarato con le simulazioni, vedi test/bilanciamento)
   const LIVELLO_PER_STRATO = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const livelloPerStrato = (strato) => LIVELLO_PER_STRATO[Math.max(0, Math.min(LIVELLO_PER_STRATO.length - 1, strato))];
-  // I nemici seguono i giocatori in partita (1-5 telefoni)
-  const mostriPerGiocatori = (n) => Math.max(2, Math.min(7, n + 1));
+  // I nemici seguono i giocatori in partita. Dal sesto in poi non aumentano: diventano più forti (tempra), così il giro non si allunga
+  const mostriPerGiocatori = (n) => Math.max(2, Math.min(6, n + 1));
 
   // Sanità: vede solo ciò che la luce dei PG mostra (o chi gli sta addosso). Si ricollega a ogni caricamento.
   function collegaSanita(demo) {

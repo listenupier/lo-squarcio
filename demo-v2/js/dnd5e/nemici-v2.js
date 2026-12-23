@@ -165,14 +165,17 @@
   };
   Object.assign(NEMICI, BOSS);
 
-  // I boss finali seguono quanti giocano (1-5): vita, attacchi, azioni leggendarie, danno dell'attacco speciale.
+  // I boss finali seguono quanti giocano (1-8): vita, attacchi, azioni leggendarie, danno dell'attacco speciale.
   // Tarato con la campagna simulata per intero (livello 10-14 all'arrivo, armi non magiche): si vince, ma non sempre al primo colpo.
   const SCALA_BOSS = {
     1: { hp: 0.36, multi: 1, legg: 0, dadi: 0.3, ca: -2, atk: -4 },
     2: { hp: 0.6, multi: 1, legg: 1, dadi: 0.5, ca: -1, atk: -2 },
     3: { hp: 0.8, multi: 2, legg: 1, dadi: 0.65, ca: -1, atk: -1 },
     4: { hp: 0.95, multi: 2, legg: 1, dadi: 0.7, ca: -1, atk: -1 },
-    5: { hp: 1.1, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 }
+    5: { hp: 1.1, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 },
+    6: { hp: 1.2, multi: 2, legg: 2, dadi: 0.75, ca: -1, atk: -1 },
+    7: { hp: 1.35, multi: 2, legg: 2, dadi: 0.62, ca: -1, atk: -1 },
+    8: { hp: 1.55, multi: 2, legg: 2, dadi: 0.7, ca: -1, atk: -1 }
   };
   // Nyarlathotep colpisce la mente da lontano e nessuna armatura aiuta: con la scala comune in 2 o 3 si perdeva metà dei tentativi,
   // Così circa uno su quattro in gruppo (40 partite simulate per numero di giocatori).
@@ -181,11 +184,14 @@
     2: { hp: 0.65, atk: -2, dadi: 0.45 },
     3: { hp: 1.1, atk: -1, dadi: 0.6 },
     4: { hp: 1.2, atk: -1, dadi: 0.6 },
-    5: { hp: 1.4, atk: -1, dadi: 0.65 }
+    5: { hp: 1.4, atk: -1, dadi: 0.65 },
+    6: { hp: 1.6, atk: -1, dadi: 0.65 },
+    7: { hp: 1.6, atk: -1, dadi: 0.58 },
+    8: { hp: 1.8, atk: -1, dadi: 0.6 }
   } };
   function perGiocatori(sch, n) {
     if (!sch || sch.ruolo !== 'boss') return sch;
-    const g = clamp(Math.floor(n) || 1, 1, 5), k = { ...SCALA_BOSS[g], ...(RITOCCHI[sch.id] || {})[g] };
+    const g = clamp(Math.floor(n) || 1, 1, 8), k = { ...SCALA_BOSS[g], ...(RITOCCHI[sch.id] || {})[g] };
     const hp = Math.round(sch.hp * k.hp);
     const dadi = (d) => [Math.max(1, Math.round(d[0] * k.dadi)), d[1], d[2]];
     return { ...sch, hp, maxHp: hp, ca: sch.ca + k.ca, multiattacco: k.multi, azioniLeggendarie: k.legg, resistenze: [],

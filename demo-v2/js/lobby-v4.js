@@ -2,7 +2,7 @@
    Solo HTML: i dati li prepara ui.js. Tavola di riferimento: stile-v4 «03 Lobby». */
 (function (root) {
   'use strict';
-  const POSTI_MAX = 6;
+  const POSTI_MAX = 8;
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* «Pronto» o «Pronta» secondo il personaggio; chi non ha posato il gettone è «In attesa» */
