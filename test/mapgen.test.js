@@ -207,3 +207,11 @@ test('export browser IIFE popola globalThis.SQ_MAPGEN quando module non è defin
   assert.equal(typeof sandbox.globalThis.SQ_MAPGEN.calcolaVisibilita, 'function');
   assert.equal(typeof sandbox.globalThis.SQ_MAPGEN.scegliMappa, 'function');
 });
+
+test('partenza: eroi e nemici sfalsati su due colonne, ai due lati, nessuno in fila dietro un compagno', () => {
+  for (let strato = 0; strato < 12; strato++) for (let seed = 1; seed <= 20; seed++) {
+    const m = SQ_MAPGEN.generaStanza({ strato, seed, cols: 10, rows: 8 });
+    assert.deepEqual(m.spawnPg, [{ x: 0, y: 7 }, { x: 1, y: 6 }, { x: 0, y: 5 }, { x: 1, y: 4 }]);
+    assert.deepEqual(m.spawnMostri, [{ x: 9, y: 0 }, { x: 8, y: 1 }, { x: 9, y: 2 }]);
+  }
+});
