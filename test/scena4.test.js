@@ -7,7 +7,7 @@ const S = require('../js/scena4.js');
 test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   assert.equal(S.scelta('?ui=aaa', 'classica', 0), null);
   assert.equal(S.scelta('', undefined, 0), null);
-  assert.equal(S.scelta('', 'aaa', 1), null);
+  assert.equal(S.scelta('', 'aaa', 5), null);
   assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: true });
   assert.equal(S.scelta('?eroe=2d', 'aaa', 0).eroe3d, false);
   assert.equal(S.scelta('?figure=dipinte', 'aaa', 0).eroe3d, false);
@@ -24,6 +24,8 @@ test('figure dipinte: mai mescolate con le miniature', () => {
   assert.ok(S.usaDipinte('dipinte', [borin, altro, sodd]));
   assert.ok(!S.usaDipinte('modelli', [borin]));
   assert.ok(!S.usaDipinte('auto', []));
+  assert.deepEqual(S.partiDipinte('auto', [borin, { nemico: 'Ombrell' }]), { eroi: true, nemici: false });
+  assert.deepEqual(S.partiDipinte('auto', [borin, altro, sodd]), { eroi: false, nemici: true });
 });
 
 test('ogni figura dipinta ha il suo file, e il prestito copre tutte le classi', () => {

@@ -414,3 +414,26 @@
  .hv .hv-piede>details>summary,.hv .hv-piede>.hv-link{min-height:32px}
  .hv .hv-scossa{min-height:28px;margin-top:2px}
 }
+
+/* PC: niente vuoto sotto i volti. Colonna sinistra e pannello centrati in altezza, volti più grandi */
+@media (min-aspect-ratio:6/5) and (min-height:561px){
+ .hv .hv-main{min-height:100vh;min-height:100svh;align-content:center;padding-top:max(8vh,64px);padding-bottom:6vh}
+ .hv .hv-pannello{align-self:center!important}
+ .hv .hv-volto{height:min(17vw,34vh)}
+ .hv .hv-eroi{margin-top:1.2em}
+ .hv .hv-tag{margin-top:.6em}
+}
+
+/* creazione: razza (e genere) come griglia di riquadri, come nella tavola v4 */
+:root[data-ui=aaa] .c4 .c4-riga[data-k=c4_razza] .c4-lista,:root[data-ui=aaa] .c4 .c4-riga[data-k=c4_genere] .c4-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:none;overflow:visible;padding:.2em 0 .8em}
+:root[data-ui=aaa] .c4 .c4-riga[data-k=c4_genere] .c4-lista{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-ui=aaa] .c4 .c4-riga:is([data-k=c4_razza],[data-k=c4_genere]) .c4-opz{align-items:center;justify-content:center;text-align:center;min-height:48px;padding:.5em .3em;border:1px solid rgba(228,218,194,.28)!important;border-left-width:1px!important;background:rgba(16,14,12,.72)!important;transition:border-color .2s,background-color .2s}
+:root[data-ui=aaa] .c4 .c4-riga:is([data-k=c4_razza],[data-k=c4_genere]) .c4-opz>span{font-size:1.05em}
+:root[data-ui=aaa] .c4 .c4-riga:is([data-k=c4_razza],[data-k=c4_genere]) .c4-opz small{font-size:.68em;line-height:1.2}
+:root[data-ui=aaa] .c4 .c4-riga:is([data-k=c4_razza],[data-k=c4_genere]) .c4-opz:is(:hover,:focus-visible){border-color:rgba(228,218,194,.6)!important}
+:root[data-ui=aaa] .c4 .c4-riga:is([data-k=c4_razza],[data-k=c4_genere]) .c4-opz[aria-pressed=true]{border-color:#a33!important;background:rgba(70,20,20,.75)!important}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .c4 .c4-riga[data-k=c4_razza] .c4-lista{max-height:52vh;overflow:auto}
+ :root[data-ui=aaa] .c4 .c4-riga:is([data-k=c4_razza],[data-k=c4_genere]) .c4-opz{min-height:38px;padding:.3em}
+ :root[data-ui=aaa] .c4 .c4-riga[data-k=c4_razza] .c4-opz small{display:none}
+}

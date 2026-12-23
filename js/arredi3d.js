@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
 
-  const VERSIONE = '20261223a';
+  const VERSIONE = '20261225a';
   const stile = () => root.SQ_STILE3D || (typeof require !== 'undefined' ? require('./stile3d.js') : null);
   const ANELLO = 6; // caselle di scenario disegnate attorno al tabellone
   /* luce e materia di ogni strato: pietra quasi neutra, un solo accento spento per strato */
