@@ -79,7 +79,21 @@
     return null;
   }
 
-  const SQ_MERCATO5E = { catalogo, compra, saUsareArma, saUsareArmatura, MAX_ARMI, RICARICO_CAMPO };
+  /* L'armatura o lo scudo che oggi difende di più tra quelli che p può pagare; null se non c'è niente di meglio di quel che porta. */
+  function consiglio(p, opz = {}) {
+    const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E, ora = R5.calcolaCA(p);
+    let meglio = null;
+    for (const v of catalogo(p, opz)) {
+      if (v.tipo === 'arma' || v.motivo || v.prezzo > (p.lumite || 0)) continue;
+      const prova = JSON.parse(JSON.stringify(p));
+      if (compra(prova, v.k, opz)) continue;
+      const piu = R5.calcolaCA(prova) - ora;
+      if (piu > 0 && (!meglio || piu > meglio.piu || (piu === meglio.piu && v.prezzo < meglio.prezzo))) meglio = { k: v.k, nome: v.nome, prezzo: v.prezzo, piu };
+    }
+    return meglio;
+  }
+
+  const SQ_MERCATO5E = { catalogo, compra, consiglio, saUsareArma, saUsareArmatura, MAX_ARMI, RICARICO_CAMPO };
   if (isNode) module.exports = SQ_MERCATO5E;
   else root.SQ_MERCATO5E = SQ_MERCATO5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
