@@ -2,6 +2,8 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
 const codice = fs.readFileSync(path.join(__dirname, '../js/net.js'), 'utf8');
 const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
+// aspetta un fatto, non un tempo: sotto carico i tempi fissi facevano fallire la prova
+const finche = async (vero) => { for (let i = 0; i < 500 && !vero(); i++) await dorme(10); };
 
 // finto PeerJS: un registro di codici in comune tra più telefoni; lib = velocità degli orologi
 function rete() {
@@ -27,11 +29,11 @@ test('il telefono che ospita si spegne: un ospite prende il codice e gli altri r
   const R = rete(), a = R.telefono(), b = R.telefono(), c = R.telefono(), visti = [];
   const risponde = (nome) => (m, dev, risp) => { if (m.type === 'ciao') risp({ type: 'stato', S: nome }); };
   a.host('PRVA', 'a', risponde('da a'), () => {}); await dorme(20);
-  b.client('PRVA', 'b', () => {}, () => {}); c.client('PRVA', 'c', (m) => visti.push(m.S), () => {}); await dorme(30);
+  b.client('PRVA', 'b', () => {}, () => {}); c.client('PRVA', 'c', (m) => visti.push(m.S), () => {}); await finche(() => visti.length && a.collegati === 2);
   assert.deepEqual(visti, ['da a']);
   a.chiudi(); await dorme(20);
   assert.ok(b.prendi((peer) => b.host('PRVA', 'b', risponde('da b'), () => {}, { peer }), () => assert.fail('doveva riuscire')));
-  await dorme(200);
+  await finche(() => visti.at(-1) === 'da b');
   assert.equal(visti.at(-1), 'da b'); assert.equal(b.collegati, 1);
   b.chiudi(); c.chiudi();
 });
@@ -39,10 +41,10 @@ test('il telefono che ospita si spegne: un ospite prende il codice e gli altri r
 test('se il tavolo risponde di nuovo non lo prende nessuno; chi torna col vecchio codice viene avvisato', async () => {
   const R = rete(), a = R.telefono(), b = R.telefono(), d = R.telefono(), esito = [];
   a.host('PRVA', 'a', () => {}, () => {}); await dorme(20);
-  b.client('PRVA', 'b', () => {}, () => {}); await dorme(30);
-  b.prendi(() => esito.push('preso'), (torna) => esito.push(torna)); await dorme(100);
+  b.client('PRVA', 'b', () => {}, () => {}); await finche(() => a.collegati === 1); await dorme(10);
+  b.prendi(() => esito.push('preso'), (torna) => esito.push(torna)); await finche(() => esito.length);
   assert.deepEqual(esito, [true]);
-  let occupato = 0; d.host('PRVA', 'd', () => {}, () => {}, { occupato: () => { occupato++; d.chiudi(); } }); await dorme(150);
+  let occupato = 0; d.host('PRVA', 'd', () => {}, () => {}, { occupato: () => { occupato++; d.chiudi(); } }); await finche(() => occupato);
   assert.equal(occupato, 1);
   a.chiudi(); b.chiudi();
 });
@@ -53,10 +55,10 @@ test('telefono spento di colpo: il canale sembra aperto, ma il tavolo passa lo s
   const R = rete(), a = R.telefono(), b = R.telefono(), c = R.telefono(), visti = [], stati = [], esito = [];
   const risponde = (nome) => (m, dev, risp) => { if (m.type === 'ciao') risp({ type: 'stato', S: nome }); };
   a.host('PRVA', 'a', risponde('da a'), () => {}); await dorme(20);
-  b.client('PRVA', 'b', () => {}, () => {}); c.client('PRVA', 'c', (m) => visti.push(m.S), (t) => stati.push(t)); await dorme(30);
+  b.client('PRVA', 'b', () => {}, () => {}); c.client('PRVA', 'c', (m) => visti.push(m.S), (t) => stati.push(t)); await finche(() => visti.length && a.collegati === 2);
   R.spegni('squarcio-v2-prva');
   assert.ok(b.prendi((peer) => { esito.push('preso'); b.host('PRVA', 'b', risponde('da b'), () => {}, { peer }); }, () => esito.push('niente')));
-  await dorme(400);
+  await finche(() => visti.at(-1) === 'da b');
   assert.deepEqual(esito, ['preso']);
   assert.equal(visti.at(-1), 'da b'); assert.equal(stati.at(-1), 'Collegato al tavolo PRVA');
   b.chiudi(); c.chiudi();
