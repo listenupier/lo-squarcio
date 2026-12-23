@@ -172,3 +172,42 @@
 :root[data-ui=aaa] .sv4 #fascia5e .fg-dati{min-width:0;max-width:none!important}
 :root[data-ui=aaa] .sv4 #fascia5e .fg-rt{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent)!important;mask-image:radial-gradient(closest-side,#000 72%,transparent)!important}
 :root[data-ui=aaa] .sv4 #fascia5e .fg-rt img{object-position:50% 14%!important}
+
+/* comandi su PC: ogni voce tiene la sua larghezza, se non ci stanno la fila scorre (mai nomi accavallati) */
+:root[data-ui=aaa] .sv4 .sv4-voce{flex:none!important}
+:root[data-ui=aaa] .sv4 .sv4-voce small{display:block;font-size:.55em;font-style:normal;color:var(--sv-osso-3)}
+
+/* carta del tiro = fascia bassa: mai sopra la mappa, si vede chi viene colpito.
+   Durante il lancio solo «chi tira»; a dado fermo numero, esito, danno e Avanti in riga. */
+:root[data-ui=aaa] body:has(.sv4) #tiro5e{left:clamp(210px,19vw,320px)!important;right:clamp(160px,14vw,240px)!important;width:auto!important;transform:none!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;top:auto!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta{display:flex!important;flex-wrap:nowrap;align-items:center;gap:14px;min-height:56px;padding:6px 14px!important;text-align:left!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta>*{margin:0!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi{flex:0 1 auto;min-width:0;font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-dadi{flex:none;margin:0!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-d{min-width:44px!important;min-height:44px!important;padding:0!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-d-lbl{display:none!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-n{font-size:26px!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es{flex:none;font-size:20px!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-danno{flex:none;font-size:15px!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-avanti{flex:none;width:auto!important;min-width:120px;margin-left:auto!important}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-scossa-msg{flex:1;font-size:14px!important}
+/* durante il lancio la fascia non mostra caselle vuote */
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d:not(.fermo) .tiro-dadi{display:none!important}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] body:has(.sv4) #tiro5e{left:max(0px,env(safe-area-inset-left))!important;right:clamp(138px,19vw,170px)!important;bottom:0!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta{min-height:46px;height:46px;gap:10px;padding:2px 10px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{font-size:11.5px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-d{min-width:36px!important;min-height:36px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta.solo3d.fermo .tiro-n{font-size:21px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-es{font-size:16px!important}
+ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-avanti{min-height:38px!important;height:38px;min-width:96px}
+}
+@media (min-width:1000px) and (min-height:560px){
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista{flex:none!important;overflow:visible}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-pc-pot{flex:1 1 0!important;min-width:0;margin-left:clamp(12px,2vw,36px)!important;justify-content:flex-start;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);padding-right:40px}
+ :root[data-ui=aaa] .sv4 .sv4-pc-pot>b{flex:none;position:sticky;left:0;z-index:1;background:#0d0c0b;padding-right:10px}
+}
+:root[data-ui=aaa] body:has(.sv4) #tiro5e>.tiro-carta{width:100%!important;max-width:none!important;box-sizing:border-box}
+:root[data-ui=aaa] body:has(.sv4) #tiro5e>.tiro-carta{background:#0b0a09!important}
+@media (orientation:landscape) and (max-height:560px){ :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-riga{display:none!important} :root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi{flex:1 1 auto} }
