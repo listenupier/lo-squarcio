@@ -4,6 +4,7 @@
 const node=typeof module!=='undefined';
 const SQ=node?require('./rules.js'):root.SQ;
 const CONS=node?require('./content/conseguenze_v2.js'):root.SQ_CONSEGUENZE_V2;
+const CONF=node?require('./content/confidenze_v2.js'):root.SQ_CONFIDENZE_V2;
 const G=node?{}:root;
 const VIS=node?require('./visioni5e.js'):root.SQ_VISIONI;
 const {OGGETTI,RAZZE,GILDE}=SQ.D;
@@ -353,6 +354,7 @@ C.iniziaCapitolo=S=>{
  const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
  _.nonMorti(S).forEach(p=>{if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}if(p.v5e&&p.stats&&p.stato==='ok')p.hp=SQ.hpMax(p); /* l'accampamento cura: si riparte con tutti i PF */SQ.slotRipristina(p,1);if(p.v5e&&p.stats){p.san=Math.min(p.sanMax||50,(p.san==null?p.sanMax||50:p.san)+Math.round((p.sanMax||50)*0.2));SQ.sanSync&&SQ.sanSync(p)}});
  const m=membri(S);if(!m.length)return 'Nessuno al tavolo';
+ if(CONF){if(c.cap>0)m.forEach(p=>{CONF.pesa(p);SQ.sanSync&&SQ.sanSync(p)});CONF.assegna(m,(k=>()=>(k=(k*16807)%2147483647)/2147483647)([...String(c.seme)+c.cap].reduce((t,x)=>(t*31+x.charCodeAt(0))%2147483646,7)+1))}
  S.strato=cap.strato;S.mappa=SQ.generaMappa(cap.strato,false);S.fase='mappa';S.stanza=null;S.giorno++;
  c.stratiVisti=c.stratiVisti||[];const primo=!c.stratiVisti.includes(cap.strato);if(primo)c.stratiVisti.push(cap.strato);
  if(primo)m.forEach(p=>{const e=Math.max(0,SQ.D.STRATI[cap.strato].eco-SQ.bonus(p,'ecoMeno')+SQ.bonus(p,'ecoPiu')-SQ.passiva(p,'ecoScudo'));if(e)_.eco(S,p,e)});
@@ -443,10 +445,12 @@ const MALUS_FOLLIA=-2;
 const extra5e=(p,k)=>(MENTALI.includes(k)&&(p.follieIndefinite||[]).length?MALUS_FOLLIA:0)+SQ.passiva(p,'eventi');
 /* chi conosce Individuazione del Magico sente la magia attorno a sé (magia5e.js, SEMPRE) */
 const fiutoMagico=(p,ab)=>['arcano','indagare','religione'].includes(ab)&&(p.incantesimi||[]).includes('individuazione_magico')?2:0;
+/* il segreto che si tace aiuta in un'abilità (content/confidenze_v2.js) */
+const extraAbilita=(p,ab)=>fiutoMagico(p,ab)+(CONF?CONF.bonus(p,ab):0);
 function bonus5e(D,p,abilita,stat5e){
  const k=statProva(D,abilita,stat5e),mod=Math.floor(((p.stats[k]||10)-10)/2);
  const pb=abilita&&Array.isArray(p.competenze)&&p.competenze.includes(abilita)?2+Math.floor(((p.livello||1)-1)/4):0;
- return mod+pb+extra5e(p,k)+fiutoMagico(p,abilita);
+ return mod+pb+extra5e(p,k)+extraAbilita(p,abilita);
 }
 const SPUNTO=2;C.spunto=S=>S.c&&S.c.spunto&&S.c.spunto===S.c.scena?SPUNTO:0;
 function prova5e(o,sc,pool,spunto=0){
@@ -456,13 +460,13 @@ function prova5e(o,sc,pool,spunto=0){
  const abilita=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
  if(o.prova.gruppo){
   /* prova di gruppo: tirano tutti, ne basta la metà. Si mostra il tiro che ha deciso, quello di chi sta a metà della fila */
-  const tiri=pool.map(p=>{const opz={bonus:extra5e(p,statProva(D,abilita,m.stat5e))+fiutoMagico(p,abilita)+spunto,rng:SQ.rng},r=abilita?R.provaAbilita(p,abilita,o.prova.cd,opz):R.tiroSalvezza(p,m.stat5e,o.prova.cd,opz);
+  const tiri=pool.map(p=>{const opz={bonus:extra5e(p,statProva(D,abilita,m.stat5e))+extraAbilita(p,abilita)+spunto,rng:SQ.rng},r=abilita?R.provaAbilita(p,abilita,o.prova.cd,opz):R.tiroSalvezza(p,m.stat5e,o.prova.cd,opz);
    return {chi:p,d:r.tiro,tot:r.tot,ok:r.tiro!==1&&(r.tiro===20||r.tot>=o.prova.cd)}}).sort((a,b)=>(b.ok-a.ok)||(b.tot-a.tot));
   const serve=Math.ceil(tiri.length/2),t=tiri[serve-1];
   return {...t,abilita:abilita||m.stat5e,gruppo:{si:tiri.filter(x=>x.ok).length,n:tiri.length,serve}};
  }
  const chi=pool.slice().sort((a,b)=>bonus5e(D,b,abilita,m.stat5e)-bonus5e(D,a,abilita,m.stat5e))[0];
- const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e))+fiutoMagico(chi,abilita)+spunto,rng:SQ.rng};
+ const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e))+extraAbilita(chi,abilita)+spunto,rng:SQ.rng};
  const r=abilita?R.provaAbilita(chi,abilita,o.prova.cd,opz):R.tiroSalvezza(chi,m.stat5e,o.prova.cd,opz);
  const ok=r.tiro!==1&&(r.tiro===20||r.tot>=o.prova.cd);
  return {chi,d:r.tiro,tot:r.tot,ok,abilita:abilita||m.stat5e};
@@ -555,6 +559,16 @@ C.applica=(S,a,ctx)=>{
   const campo=C.cap(S,c.cap)?.sosta==='campo',e=MC5().compra(p,a.k,{campo});if(e)return e;
   const v=MC5().catalogo(p,{campo}).find(x=>x.k===a.k);_.log(S,`compra ${v?v.nome:'equipaggiamento'}.`,'',p.nome);return}
  case 'notte':{if(!mio)return 'Non tuo';const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E,r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
+ case 'racconta':{if(!mio||!CONF)return 'Non tuo';if(S.combat||S.combat5e)return 'Non durante uno scontro';const e=CONF.racconta(S,p);if(e)return e;SQ.sanSync&&SQ.sanSync(p);if(c.fase==='scena'&&!c.esito)c.spunto=c.scena;
+  _.log(S,'racconta: «'+c.confidati[c.confidati.length-1].testo+'»','mst',p.nome);return}
+ case 'identifica':case 'sciogli':{const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,x=RP.DUBBI[a.item];if(!mio)return 'Non tuo';if(S.combat||S.combat5e)return 'Non durante uno scontro';if(!x||!p.zaino.includes(a.item))return 'Non ce l\'hai';
+  const noto=RP.capito(p,a.item);p.capiti=p.capiti||{};
+  if(a.type==='sciogli'){const q=RP.costoTogliere(S.strato);if(noto!==1)return noto?'Il difetto non c\'è più':'Prima bisogna capire che cos\'ha';if((p.lumite||0)<q)return 'Non hai abbastanza lumite';p.lumite-=q;p.capiti[a.item]=2;_.log(S,`toglie il difetto da ${x.n}.`,'',p.nome);return}
+  if(noto)return 'Lo conosci già';p.tentati=p.tentati||{};if(p.tentati[a.item]===c.cap)return 'Ci avete già provato in questo capitolo';
+  const m=membri(S),vede=m.find(y=>(y.incantesimi||[]).includes('individuazione_magico')),chi=vede||m.filter(y=>y.v5e&&y.stats).sort((y,z)=>bonus5e(D5(),z,'arcano')-bonus5e(D5(),y,'arcano'))[0]||p;
+  p.tentati[a.item]=c.cap;const d=_.d(20),tot=d+bonus5e(D5(),chi,'arcano'),cd=RP.cdCapire(S.strato);
+  if(vede||tot>=cd){p.capiti[a.item]=1;_.log(S,`${vede?'sente la magia':`Arcano ${tot} su ${cd}: capisce`} di ${x.n}. ${x.male}`,'crit',chi.nome)}
+  else _.log(S,`gira tra le mani ${x.n} e non capisce che cosa non torna (Arcano ${tot} su ${cd}). Si riprova nel prossimo capitolo.`,'',chi.nome);return}
  case 'pronto':{if(!mio||p.stato==='morto')return 'Non tuo';if(c.fase!=='citta')return 'Siete già laggiù';c.pronti[p.id]=!c.pronti[p.id];const m=_.nonMorti(S);if(m.length&&m.every(x=>c.pronti[x.id]))return C.iniziaCapitolo(S);return}
  case 'tick':{if(ctx.dev!=='host')return 'No';
   if(c.votoT&&Date.now()-c.votoT>TEMPO_VOTO)return risolvi(S);

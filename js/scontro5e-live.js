@@ -203,7 +203,7 @@
   // Conta la media a testa (0-3). Un reperto resta sempre un vantaggio: il contrappeso vale meno di quello che dà.
   function presagio(pgs) {
     const RP = req('./dnd5e/reperti5e.js', 'SQ_REPERTI5E'), P = (root.SQ_PRESAGIO || PRESAGIO)[Math.min(4, Math.max(1, pgs.length))];
-    const m = RP && pgs.length ? pgs.reduce((t, p) => t + RP.attivi(p).length, 0) / pgs.length : 0;
+    const m = RP && pgs.length ? pgs.reduce((t, p) => t + RP.attivi(p).filter((id) => !RP.DUBBI[id]).length, 0) / pgs.length : 0;
     // le armi speciali contano allo stesso modo: di più quelle in mano a chi sono adatte, di meno armature, scudo ed elmo
     const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E'), Q = (root.SQ_PESO_SPECIALI || PESO_SPECIALI)[Math.min(4, Math.max(1, pgs.length))];
     const a = SP && pgs.length ? pgs.reduce((t, p) => t + SP.portate(p).reduce((x, id) => x + (SP.def(id).posto === 'arma' ? 1 : 0.5) * (SP.adatto(p, id) ? 1 : 0.6), 0), 0) / pgs.length : 0;
