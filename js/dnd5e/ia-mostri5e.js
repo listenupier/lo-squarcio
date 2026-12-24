@@ -5,6 +5,7 @@
   const isNode = typeof module !== 'undefined';
   const CB = isNode ? require('./combat5e.js') : root.SQ_COMBAT5E;
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
+  const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const lista = (s) => Object.values(s.creature);
@@ -58,6 +59,20 @@
     return null;
   }
 
+  /* ---- Il piano del capo ----
+     Il Master IA (ai-gm.js, chiediMossa) può scegliere chi colpire e su chi preparare il colpo forte, tra le scelte di qui sotto.
+     Il piano sta in m.piano, vale un turno solo e si ricontrolla quando si gioca: se non è più valido decide il gioco.
+     Chi sta per cadere e chi è già stato colpito per due turni di fila non si possono scegliere, se c'è qualcun altro. */
+  const QUASI_A_TERRA = 0.3, DI_FILA = 2;
+  const comanda = (m) => Boolean(m && m.lato !== 'pg' && m.stato === 'attivo' && (m.ruolo === 'capo' || m.ruolo === 'boss'));
+  function scelte(s, m) {
+    const eroi = lista(s).filter((c) => c.lato === 'pg' && !c.alleato && c.stato === 'attivo' && !CO.ha(c, 'invisibile'));
+    const giusti = eroi.filter((c) => c.hp >= c.hpMax * QUASI_A_TERRA && !(m.ultimo && m.ultimo.id === c.id && m.ultimo.volte >= DI_FILA));
+    const ids = (giusti.length ? giusti : eroi).map((c) => c.id);
+    const M = MC.di(m), mira = m.ruolo === 'capo' && m.tratto !== 'pesa' && !m.ricarica && (M ? M.mira : true);
+    return { attacco: ids, colpo: mira ? ids : [] };
+  }
+
   function scegliBersaglio(s, m) {
     const pg = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' && !CO.ha(c, 'invisibile'));
     if (!pg.length) return null;
@@ -67,6 +82,8 @@
     const attaccabili = pg.filter((p) =>
       (a && G.distanza(m, p) <= a.portata) || puoTirare(s, m, p) || celleDiAttacco(s, m, p, raggiunte).length);
     if (attaccabili.length) {
+      const voluto = m.piano && comanda(m) && scelte(s, m).attacco.includes(m.piano.attacco) && attaccabili.find((p) => p.id === m.piano.attacco);
+      if (voluto) return voluto;
       const primo = (voto) => attaccabili.sort((p, q) => (voto(p) - voto(q)) || (p.hp - q.hp) || perId(p, q))[0];
       // ognuno ha il suo modo: il bruto va sul più vicino, il capo su chi gli fa più male, chi caccia in branco su chi è già impegnato
       if (m.ruolo === 'bruto') return primo((p) => G.distanza(m, p));
@@ -110,6 +127,13 @@
     }
   }
 
+  // la frase si dice alla fine del turno: così resta sotto gli occhi di chi gioca dopo
+  function chiudiPiano(m, eventi) {
+    if (m.piano && m.piano.frase) eventi.push({ tipo: 'voce', id: m.id, testo: `${m.nome}: «${m.piano.frase}»` });
+    m.turni = (m.turni || 0) + 1;
+    delete m.piano;
+  }
+
   function giocaTurno(s, opts = {}) {
     const rng = opts.rng || Math.random;
     const eventi = [];
@@ -126,6 +150,7 @@
         eventi.push(...CB.azione(s, { tipo: 'colpo_annunciato' }, { rng }).eventi);
         if (s.finito) return eventi;
         if (speciale) {
+          chiudiPiano(m, eventi);
           eventi.push(...CB.azione(s, { tipo: 'fine' }, { rng }).eventi);
           return eventi;
         }
@@ -138,6 +163,7 @@
         eventi.push(...r.eventi);
       }
       if (bers) {
+        if (comanda(m)) m.ultimo = { id: bers.id, volte: m.ultimo && m.ultimo.id === bers.id ? m.ultimo.volte + 1 : 1 };
         const a = mischia(m);
         if (a && G.distanza(m, bers) <= a.portata) {
           attaccaFinchePuo(s, m, bers, a, eventi, rng);
@@ -161,6 +187,7 @@
     // un capo che non può agire perde il colpo che preparava; gli altri ne preparano uno nuovo
     if (!s.finito && m.annuncio && CO.incapacitato(m)) m.annuncio = null;
     else if (!s.finito && m.stato === 'attivo' && m.lato !== 'pg') eventi.push(...CB.azione(s, { tipo: 'annuncia' }, { rng }).eventi);
+    if (comanda(m)) chiudiPiano(m, eventi);
     if (!s.finito) {
       const r = CB.azione(s, { tipo: 'fine' }, { rng });
       eventi.push(...r.eventi);
@@ -168,7 +195,7 @@
     return eventi;
   }
 
-  const SQ_IAMOSTRI5E = { scegliBersaglio, giocaTurno };
+  const SQ_IAMOSTRI5E = { scegliBersaglio, scelte, comanda, giocaTurno };
 
   if (isNode) module.exports = SQ_IAMOSTRI5E;
   else root.SQ_IAMOSTRI5E = SQ_IAMOSTRI5E;

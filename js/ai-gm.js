@@ -295,6 +295,42 @@
     return Object.assign({ sorgente: 'gemini', canale: 'narrativa' }, v.dati);
   }
 
+  /* ---------- il capo in combattimento ----------
+     Sceglie solo tra gli eroi che il motore permette (ia-mostri5e.js, scelte). Dadi, danni e regole restano del gioco.
+     null = nessuna risposta buona: decide il motore, e nessuno aspetta. */
+  const MAX_FRASE = 90;
+  function validaMossa(raw, scelte) {
+    const r = SCHEMA.parse(raw);
+    if (!r) return null;
+    const tra = (lista, v) => (typeof v === 'string' && (lista || []).includes(v.trim()) ? v.trim() : null);
+    const attacco = tra(scelte.attacco, r.attacco), colpo = tra(scelte.colpo, r.colpo);
+    if (!attacco && !colpo) return null;
+    let frase = typeof r.frase === 'string' ? r.frase.replace(/[«»"<>\n]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    if (frase.length > MAX_FRASE || POLICY.trovaParolaVietata(frase) || !POLICY.controllaContenuto(frase).ok) frase = '';
+    return { attacco, colpo, frase: frase || null };
+  }
+
+  async function chiediMossa(opts = {}) {
+    const { capo, eroi, scelte, recenti } = opts;
+    if (!capo || !scelte || (scelte.attacco || []).length < 2) return null;
+    const contesto = [
+      'Combattimento a turni. Muovi ' + capo.nome + ' (vita ' + capo.vita + '%).' + (capo.mossa ? ' Il suo colpo forte: ' + capo.mossa : ''),
+      'Eroi in piedi:\n' + eroi.map(e => `- id ${e.id}: ${e.nome}, ${e.classe}, vita ${e.vita}%, a ${e.distanza} caselle, danni fatti al capo ${e.danni}`).join('\n'),
+      (recenti || []).length ? 'Ultimi fatti:\n' + recenti.slice(-4).join('\n') : ''
+    ].filter(Boolean).join('\n\n');
+    const richiesta = [
+      'Scegli chi attacca nel prossimo turno, da nemico astuto ma leale: non sempre lo stesso, e per un motivo che i giocatori possano capire.',
+      '"attacco": un id tra ' + scelte.attacco.join(', ') + '.',
+      scelte.colpo && scelte.colpo.length ? '"colpo": su chi prepara il colpo forte, un id tra ' + scelte.colpo.join(', ') + '.' : '"colpo": null.',
+      '"frase": quello che il capo dice agli eroi mentre lo fa, massimo 12 parole, oppure null.'
+    ].join('\n');
+    const raw = await chiamaProvider(Object.assign({}, opts, {
+      prompt: POLICY.promptCanale({ contesto, richiesta, schema: '{"attacco":"string","colpo":"string|null","frase":"string|null"}' }),
+      sistema: POLICY.promptSistema(), temperatura: 0.8
+    }));
+    return raw ? validaMossa(raw, scelte) : null;
+  }
+
   /* ---------- compatibilita: API precedente (usata dai test e dalla UI) ---------- */
   function validaRisposta(rawJson) {
     const v = SCHEMA.validaAzione(rawJson);
@@ -361,7 +397,7 @@
   const SQ_AIGM = {
     PAROLE_VIETATE: POLICY.PAROLE_VIETATE,
     costruisciContesto,
-    chiediDialogo, chiediAzione, narraScena,
+    chiediDialogo, chiediAzione, narraScena, chiediMossa, validaMossa,
     fallbackAzione, fallbackDialogo, fallbackNarrativa,
     validaRisposta, costruisciPrompt, fallbackProcedurale, chiediAlMaster
   };
