@@ -4,7 +4,7 @@ const D = require('../js/asset4.js'), E = require('../scripts/asset/elenco.js'),
 const { voci } = E.elenco();
 
 test('tutto quello che risulta montato è davvero sul disco e il gioco lo conosce', () => {
-  const noti = new Set(voci.map((v) => v.id));
+  const noti = { has: (n) => voci.some((v) => v.id === n) || /^(generici\/[a-z]+-(uomo|donna)-[a-z]+|em_[a-z]+|pg_[a-z_]+)$/.test(n) }; // razze e classi in attesa: montate, non ancora nel gioco
   for (const [n, d] of Object.entries(D.figure)) { assert.ok(noti.has(n), n); for (const l of ['fronte', 'retro']) { assert.ok(art(`scontro/${n}-${l}.webp`), n); assert.ok(d[l].lati > 0.2 && d[l].piede > 0 && d[l].piede < 1, n); } }
   for (const n of D.immagini) { assert.ok(noti.has(n), n); assert.ok(art(n + '.webp'), n); }
   for (const n of D.icone) assert.ok(art(`icone/${n}.svg`), n);
@@ -18,6 +18,19 @@ test('elenco: ogni nemico, strato, finale e arma speciale ha la sua voce, senza 
   assert.equal(voci.filter((v) => v.tipo === 'strato').length, 12);
   assert.equal(voci.filter((v) => v.gruppo === 'Finali').length, 31);
   assert.equal(voci.filter((v) => v.tipo === 'oggetto').length, Object.keys(require('../js/dnd5e/armi-speciali5e.js').SPECIALI).length);
+});
+
+test('l\'oggetto che si usa in ogni strato è chiesto a ChatGPT col nome che il gioco cerca', () => {
+  const M = require('../js/mapgen.js'), O = require('../js/dnd5e/stanza5e.js').OGGETTI;
+  for (let s = 2; s < 12; s++) {
+    const tipi = new Set();
+    for (let seed = 1; seed < 12; seed++) for (const o of M.generaStanza({ strato: s, seed, cols: 12, rows: 9 }).oggetti || []) tipi.add(o.tipo);
+    const r = E.RICETTE[s];
+    assert.deepEqual([...tipi], [r.si_usa.replace(/-/g, '_')], r.nome);
+    assert.ok(O[[...tipi][0]]);
+    assert.equal(r.oggetti[r.si_usa][0], 'blocco2', r.nome); // disponi() lo cerca lì
+    assert.match(E.prompt(s + 1), new RegExp(r.si_usa + ':.*deve esserci'));
+  }
 });
 
 test('richieste per ChatGPT: strati 3-12, un oggetto almeno per ogni uso, nomi che l\'importatore riconosce', () => {

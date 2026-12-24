@@ -159,7 +159,7 @@
     attese[s] = new Promise((ok, no) => {
       if (root.SQ_ARREDI_DATI && root.SQ_ARREDI_DATI[s]) { ok(); return; }
       const el = document.createElement('script');
-      el.src = 'art/arredi/strato_' + String(strato(idx) + 1).padStart(2, '0') + veste + '.js?v=' + VERSIONE;
+      el.src = 'art/arredi/strato_' + String(strato(idx) + 1).padStart(2, '0') + veste + '.js?v=' + VERSIONE + (veste ? '-' + (root.SQ_ASSET4 || { versione: 0 }).versione : ''); // l'importatore rifà i file v4: cambia l'indirizzo, o resta in memoria quello vecchio
       el.onload = ok;
       el.onerror = () => no(new Error('arredi non trovati'));
       document.head.appendChild(el);

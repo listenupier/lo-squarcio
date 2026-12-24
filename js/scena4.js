@@ -17,7 +17,7 @@
   const scena = (s) => SCENE[s | 0] || inPrestito(s | 0);
   const acceso = (strato, search) => STRATI.includes(strato | 0) || new URLSearchParams(search || '').get('strati') !== 'pronti';
   const nomeStrato = (s) => 'strato-' + String((s | 0) + 1).padStart(2, '0');
-  const FIGURE_PREDEFINITE = 'auto';        // dipinte per chi ce l'ha; i nemici solo se ce l'hanno tutti (partiDipinte)
+  const FIGURE_PREDEFINITE = 'auto';        // dipinta per chi ce l'ha, miniatura per gli altri: ognuno per conto suo
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
   const VERSIONE = '20261225f';
@@ -61,13 +61,17 @@
   };
   const STATURA = { umano: 1.24, nano: 1.05, elfo: 1.3, halfling: 0.93, tiefling: 1.28, orco: 1.34, gnomo: 0.9, dragonide: 1.34, mezzelfo: 1.27 };
   const VESTE = { guerriero: 0, barbaro: 0, paladino: 0, chierico: 0, ladro: 1, ranger: 1, monaco: 1, bardo: 1, mago: 2, stregone: 2, warlock: 2, druido: 2, ecomante: 2 };
-  if (DIPINTE.ecomante) EROI['umano|ecomante'] = 'ecomante';
+  for (const c of Object.keys(VESTE)) if (DIPINTE[c]) EROI['umano|' + c] = c; // classe con un personaggio suo, come l'ecomante
+  /* una razza o una classe nuova non tocca questo file: basta che l'importatore abbia montato <razza>-<uomo|donna>-<equipaggiamento o classe> */
   function generico(a) {
+    const nome = `generici/${a.razza === 'orco' ? 'mezzorco' : a.razza}-${a.genere === 'f' ? 'donna' : 'uomo'}-`, vesti = ['corazzato', 'leggero', 'incantatore'];
+    const nuova = DIPINTE[nome + a.classe] || DIPINTE[nome + vesti[VESTE[a.classe]]];
+    if (nuova) return nuova;
     const g = GENERICI[a.razza], v = VESTE[a.classe];
     if (!g || v === undefined) return null;
     const f = a.genere === 'f', [lf, pf, lr, pr] = g[(f ? 3 : 0) + v];
-    const file = `generici/${a.razza === 'orco' ? 'mezzorco' : a.razza}-${f ? 'donna' : 'uomo'}-${['corazzato', 'leggero', 'incantatore'][v]}`;
-    return DIPINTE[file] || { file, alto: STATURA[a.razza] * (f ? 0.97 : 1), guarda: 1, fronte: { lati: lf, piede: pf }, retro: { lati: lr, piede: pr } };
+    const file = nome + vesti[v];
+    return { file, alto: STATURA[a.razza] * (f ? 0.97 : 1), guarda: 1, fronte: { lati: lf, piede: pf }, retro: { lati: lr, piede: pr } };
   }
 
   /* attiva? search: query dell'indirizzo; ui: data-ui di <html>. Puro, per i test. */
@@ -92,14 +96,6 @@
   }
   /* quale degli 8 lati si vede: 0 = guarda chi gioca, 2 = destra dello schermo, 4 = di spalle. rotta e g in radianti */
   const latoOtto = (rotta, g) => ((Math.round((rotta - g) / (Math.PI / 4)) % 8) + 8) % 8;
-  /* vero = tutti questi hanno la sagoma dipinta */
-  function usaDipinte(figure, aspetti) {
-    if (figure === 'modelli') return false;
-    return aspetti.length > 0 && aspetti.every((a) => dipinta(a, figure === 'dipinte'));
-  }
-  /* gli eroi ognuno per conto suo: chi non ha la figura resta miniatura (o ritratto), gli altri tengono la loro.
-     I nemici tutti o nessuno: nello stesso branco i due stili non si mescolano */
-  const partiDipinte = (figure, aspetti) => ({ eroi: figure !== 'modelli', nemici: usaDipinte(figure, aspetti.filter((a) => a && a.nemico)) });
   /* telefono in verticale: si guarda il campo dal lato corto, così le caselle vengono più grandi. Conta lo schermo e non
      il riquadro: un consiglio che appare e lo restringe non deve far girare la mappa */
   const giro = (largo, alto, cols, rows) => (cols > rows && largo < 700 && largo < alto ? -Math.PI / 2 : 0);
@@ -315,7 +311,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, OTTO, conOtto, latoOtto, tagliaOtto, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, OTTO, conOtto, latoOtto, tagliaOtto, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

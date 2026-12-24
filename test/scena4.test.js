@@ -8,7 +8,7 @@ test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   assert.equal(S.scelta('?ui=aaa', 'classica', 0), null);
   assert.equal(S.scelta('', undefined, 0), null);
   assert.ok(S.scelta('', 'aaa', 9));
-  assert.equal(S.scelta('?strati=pronti', 'aaa', 9), null);
+  for (let s = 0; s < 12; s++) assert.equal(Boolean(S.scelta('?strati=pronti', 'aaa', s)), S.STRATI.includes(s)); // si riempie da solo man mano che arrivano i disegni
   assert.ok(S.scelta('?strati=pronti', 'aaa', 1));
   assert.equal(S.scelta('', 'classica', 9), null);
   assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false, otto: false });
@@ -37,18 +37,24 @@ test('8 lati: solo chi è stato fotografato, e il lato giusto da ogni parte del 
   assert.ok(Math.abs(q.figura[0][0] + q.figura[1][0]) < 1e-9); // l'asse sta nel mezzo: girandosi non scivola
 });
 
-test('figure dipinte: gli eroi ognuno per sé, i nemici tutti o nessuno', () => {
-  const borin = { razza: 'nano', classe: 'guerriero' }, altro = { razza: 'ignota', classe: 'monaco' }, sodd = { nemico: 'sodd', strato: 0 };
-  assert.equal(S.dipinta(borin).file, 'borin');
-  assert.equal(S.dipinta(altro), null);
-  assert.ok(S.usaDipinte('auto', [borin, sodd]));
-  assert.ok(!S.usaDipinte('auto', [borin, altro, sodd]));
-  assert.ok(S.usaDipinte('dipinte', [borin, altro, sodd]));
-  assert.ok(!S.usaDipinte('modelli', [borin]));
-  assert.ok(!S.usaDipinte('auto', []));
-  assert.deepEqual(S.partiDipinte('auto', [borin, { nemico: 'Ombrell' }]), { eroi: true, nemici: false });
-  assert.deepEqual(S.partiDipinte('auto', [borin, altro, sodd]), { eroi: true, nemici: true }); // a uno manca la figura: la perde solo lui
-  assert.deepEqual(S.partiDipinte('modelli', [borin, sodd]), { eroi: false, nemici: false });
+test('figure dipinte: ognuno per conto suo, eroi e nemici', () => {
+  assert.equal(S.dipinta({ razza: 'nano', classe: 'guerriero' }).file, 'borin');
+  assert.equal(S.dipinta({ razza: 'ignota', classe: 'monaco' }), null);
+  assert.ok(S.dipinta({ razza: 'ignota', classe: 'monaco' }, true)); // ?figure=dipinte: in prestito
+  assert.equal(S.dipinta({ nemico: 'sodd', strato: 0 }).file, 'sodd');
+  assert.equal(S.dipinta({ nemico: 'mai_disegnato', strato: 0 }), null);
+});
+
+test('razza o classe nuova: la figura montata dall\'importatore basta, senza toccare il codice', () => {
+  const f = (file) => ({ file, alto: 1, guarda: 1, fronte: { lati: 0.5, piede: 0.5 }, retro: { lati: 0.5, piede: 0.5 } });
+  const nuove = ['generici/provarazza-donna-corazzato', 'generici/umano-uomo-provaclasse'];
+  for (const n of nuove) S.DIPINTE[n] = f(n);
+  try {
+  assert.equal(S.dipinta({ razza: 'provarazza', classe: 'paladino', genere: 'f' }).file, nuove[0]);
+  assert.equal(S.dipinta({ razza: 'provarazza', classe: 'paladino', genere: 'm' }), null);
+  assert.equal(S.dipinta({ razza: 'umano', classe: 'provaclasse', genere: 'm' }).file, nuove[1]);
+  assert.equal(S.dipinta({ razza: 'umano', classe: 'mago', genere: 'm' }).file, 'generici/umano-uomo-incantatore');
+  } finally { for (const n of nuove) delete S.DIPINTE[n]; }
 });
 
 test('eroi generici: ogni razza, genere e classe del gioco ha la sua figura, fronte e retro', () => {
