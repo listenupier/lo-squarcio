@@ -203,6 +203,110 @@
     return muri;
   }
 
+  /* ---------- impianti: la pianta della stanza. Ognuno riempie `celle` (1 = copertura, 2 = vuoto o acqua); partenze e passaggi si aprono dopo ---------- */
+  const IMPIANTI = {
+    // coperture sparse, senza ordine
+    sparsi: (P) => P.tutte((x, y) => { const r = P.rng(); if (r < P.muro) P.metti(x, y, 1); else if (r < P.muro + P.vuoto) P.metti(x, y, 2); }),
+    // due o tre file di pilastri: si gira attorno, nessuno sta allo scoperto a lungo
+    colonne: (P) => {
+      const px = P.dado(2), py = 1 + P.dado(2);
+      for (let y = py; y < P.rows - 1; y += 3) for (let x = 2 + px + (y % 2); x < P.cols - 2; x += 3) if (P.rng() < 0.88) P.metti(x, y, 1);
+      P.chiazze(2, 2);
+    },
+    // un muro di ingombri taglia la stanza: si passa solo da due varchi
+    strettoia: (P) => {
+      const x0 = P.mezzoX + P.dado(3) - 1, a = 1 + P.dado(2), b = P.rows - 3 - P.dado(2);
+      for (let y = 0; y < P.rows; y++) if (![a, a + 1, b, b + 1].includes(y)) P.metti(x0 + (y > P.rows / 2 ? 1 : 0), y, P.rng() < 0.8 ? 1 : 2);
+      P.sparse(4, (x) => Math.abs(x - x0) > 2);
+    },
+    // un vuoto grande al centro: si combatte sull'orlo
+    voragine: (P) => {
+      const rx = 1.4 + P.rng() * 0.9, ry = 0.9 + P.rng() * 0.7, cx = (P.cols - 1) / 2 + P.rng() - 0.5, cy = (P.rows - 1) / 2 + P.rng() - 0.5;
+      P.tutte((x, y) => { if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.15) P.metti(x, y, 2); });
+      P.sparse(6, (x, y) => Math.abs(x - cx) > rx + 1 || Math.abs(y - cy) > ry + 1);
+    },
+    // una spaccatura da parte a parte, con due passaggi
+    ponti: (P) => {
+      const a = 1 + P.dado(2), b = P.rows - 3 - P.dado(2);
+      let x = P.mezzoX - 1 + P.dado(2);
+      for (let y = 0; y < P.rows; y++) {
+        if (![a, a + 1, b, b + 1].includes(y)) { P.metti(x, y, 2); P.metti(x + 1, y, 2); }
+        if (P.rng() < 0.35) x = Math.max(P.mezzoX - 2, Math.min(P.mezzoX + 1, x + (P.rng() < 0.5 ? 1 : -1)));
+      }
+      P.sparse(6, (q) => q < P.mezzoX - 2 || q > P.mezzoX + 2);
+    },
+    // corsie lunghe come in un magazzino: si avanza coperti, ma si vede solo la propria
+    corsie: (P) => {
+      const y0 = 1 + P.dado(2);
+      for (let y = y0; y < P.rows - 1; y += 3) for (let x = 2 + P.dado(2); x < P.cols - 2;) { const l = 2 + P.dado(2); for (let i = 0; i < l && x + i < P.cols - 2; i++) P.metti(x + i, y, 1); x += l + 1 + P.dado(2); }
+      P.chiazze(1, 2);
+    },
+    // due barricate una di fronte all'altra e terra di nessuno in mezzo
+    barricate: (P) => {
+      for (const x of [Math.floor(P.cols / 3), P.cols - 1 - Math.floor(P.cols / 3)]) { const buco = 1 + P.dado(P.rows - 3); for (let y = 1; y < P.rows - 1; y++) if (y !== buco && y !== buco + 1 && P.rng() < 0.72) P.metti(x + (P.rng() < 0.2 ? 1 : 0), y, 1); }
+      P.chiazze(2, 2);
+    },
+    // mucchi di due o tre coperture attaccate, con piazzole aperte tra l'uno e l'altro
+    isole: (P) => {
+      for (let k = 0, fatte = []; k < 40 && fatte.length < 5; k++) {
+        const x = 2 + P.dado(P.cols - 5), y = 1 + P.dado(P.rows - 3);
+        if (fatte.some((q) => Math.abs(q[0] - x) < 3 && Math.abs(q[1] - y) < 3)) continue;
+        fatte.push([x, y]);
+        const v = P.rng() < 0.28 ? 2 : 1, buco = P.dado(4);
+        [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j], n) => { if (n !== buco) P.metti(x + i, y + j, v); });
+      }
+    }
+  };
+  /* cosa si trova in ogni strato: ripetuto = più probabile */
+  const DI_CASA = [
+    ['corsie', 'ponti', 'isole', 'strettoia', 'voragine', 'sparsi'], ['corsie', 'corsie', 'colonne', 'barricate', 'isole', 'strettoia'],
+    ['sparsi', 'isole', 'colonne', 'voragine', 'sparsi', 'ponti'], ['strettoia', 'isole', 'ponti', 'sparsi', 'voragine', 'colonne'],
+    ['voragine', 'ponti', 'colonne', 'isole', 'ponti', 'sparsi'], ['strettoia', 'ponti', 'voragine', 'barricate', 'isole', 'corsie'],
+    ['colonne', 'colonne', 'corsie', 'voragine', 'barricate', 'isole'], ['ponti', 'voragine', 'isole', 'ponti', 'sparsi', 'strettoia'],
+    ['strettoia', 'barricate', 'colonne', 'corsie', 'isole', 'ponti'], ['corsie', 'colonne', 'corsie', 'strettoia', 'barricate', 'voragine'],
+    ['isole', 'sparsi', 'voragine', 'barricate', 'ponti', 'isole'], ['voragine', 'ponti', 'isole', 'strettoia', 'voragine', 'colonne']
+  ];
+  /* da dove si comincia. Le due parti restano lontane uguale, un passo dentro il bordo: più campo attorno, stessa distanza da coprire */
+  const PARTENZE = {
+    angoli: (c, r) => [[[1, r - 1], [2, r - 2], [1, r - 3], [2, r - 4]], [[c - 2, 0], [c - 3, 1], [c - 2, 2]]],
+    angoli2: (c, r) => [[[1, 0], [2, 1], [1, 2], [2, 3]], [[c - 2, r - 1], [c - 3, r - 2], [c - 2, r - 3]]],
+    fronte: (c, r) => { const m = r >> 1; return [[[1, m + 1], [2, m], [1, m - 1], [2, m + 2]], [[c - 2, m - 1], [c - 3, m], [c - 2, m + 1]]]; },
+    fondo: (c, r) => { const m = c >> 1; return [[[m - 1, r - 1], [m, r - 2], [m + 1, r - 1], [m - 2, r - 2]], [[m, 0], [m - 1, 1], [m + 1, 1]]]; }
+  };
+
+  function disegnaImpianto(celle, s, rng, opts) {
+    const rows = celle.length, cols = celle[0].length;
+    const dado = (n) => Math.floor(rng() * n);
+    const casa = DI_CASA[s], nome = IMPIANTI[opts.impianto] ? opts.impianto : casa[dado(casa.length)];
+    // con lo spacco in mezzo si parte sempre dai due lati: dall'alto e dal basso ci si troverebbe già dalla stessa parte
+    const vie = ['ponti', 'strettoia', 'barricate'].includes(nome) || rows < 9 ? ['angoli', 'angoli2', 'fronte'] : ['angoli', 'angoli2', 'fronte', 'fondo'];
+    const via = PARTENZE[opts.partenza] ? opts.partenza : vie[dado(vie.length)];
+    const [spawnPg, spawnMostri] = PARTENZE[via](cols, rows).map((l) => l.map(([x, y]) => ({ x, y })));
+    const metti = (x, y, v) => { if (y >= 0 && y < rows && x >= 2 && x < cols - 2) celle[y][x] = v; };
+    const libera = (x, y) => celle[y] && celle[y][x] === 0;
+    const P = {
+      rng, dado, cols, rows, metti, mezzoX: cols >> 1, muro: 0.12 + (s % 4) * 0.02, vuoto: [0, 7, 10, 11].includes(s) ? 0.1 : 0.05,
+      tutte: (f) => { for (let y = 1; y < rows - 1; y++) for (let x = 2; x < cols - 2; x++) f(x, y); },
+      sparse: (n, dove) => { for (let k = 0; k < 60 && n > 0; k++) { const x = 2 + dado(cols - 4), y = 1 + dado(rows - 2); if (libera(x, y) && dove(x, y)) { metti(x, y, 1); n--; if (rng() < 0.35 && libera(x, y + 1) && dove(x, y + 1)) metti(x, y + 1, 1); } } },
+      chiazze: (quante, lungo) => { for (let k = 0; k < quante; k++) { const x = 2 + dado(cols - 5), y = 1 + dado(rows - 2); for (let i = 0; i < lungo; i++) if (libera(x + i, y)) metti(x + i, y, 2); } }
+    };
+    IMPIANTI[nome](P);
+    // sagoma: uno o due angoli lontani da chi comincia franano, così il campo non è sempre lo stesso rettangolo
+    const tutti = [...spawnPg, ...spawnMostri];
+    for (const [ax, ay, dx, dy] of [[0, 0, 1, 1], [cols - 1, 0, -1, 1], [0, rows - 1, 1, -1], [cols - 1, rows - 1, -1, -1]]) {
+      if (rng() < 0.4 || tutti.some((c) => Math.abs(c.x - ax) < 5 && Math.abs(c.y - ay) < 5)) continue;
+      const l = 2 + dado(2), h = 1 + dado(2);
+      for (let j = 0; j <= h; j++) for (let i = 0; i < l - j; i++) celle[ay + dy * j][ax + dx * i] = 2;
+    }
+    // spazio per schierarsi, anche in otto
+    for (const c of tutti) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (celle[c.y + j] && celle[c.y + j][c.x + i] !== undefined) celle[c.y + j][c.x + i] = 0;
+    assicuraConnettivita(celle, spawnPg, spawnMostri);
+    // le caselle rimaste chiuse non servono a nessuno: diventano copertura
+    const viste = bfs(celle, spawnPg[0]);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (celle[y][x] === 0 && !viste.has(`${x},${y}`)) celle[y][x] = 1;
+    return { spawnPg, spawnMostri, impianto: nome, partenza: via };
+  }
+
   function generaStanza(opts = {}) {
     const s = clampStrato(opts.strato);
     const seedNum = hashSeed(opts.seed);
@@ -212,32 +316,37 @@
     const rng = mulberry32((seedNum ^ ((s + 1) * 0x9e3779b1)) >>> 0);
 
     const celle = Array.from({ length: rows }, () => Array(cols).fill(0));
-    const wallChance = 0.12 + (s % 4) * 0.02;
-    const hazardChance = (s === 0 || s === 7 || s === 10 || s === 11) ? 0.10 : 0.04;
+    let spawnPg, spawnMostri, impianto = 'sparsi', partenza = 'angoli';
+    // sotto queste misure (lezione, passaggi stretti, tutorial) non c'è posto per una pianta: restano le coperture sparse
+    if (cols >= 12 && rows >= 8) ({ spawnPg, spawnMostri, impianto, partenza } = disegnaImpianto(celle, s, rng, opts));
+    else {
+      const wallChance = 0.12 + (s % 4) * 0.02;
+      const hazardChance = (s === 0 || s === 7 || s === 10 || s === 11) ? 0.10 : 0.04;
 
-    for (let y = 1; y < rows - 1; y++) {
-      for (let x = 2; x < cols - 2; x++) {
-        const r = rng();
-        if (r < wallChance) {
-          celle[y][x] = 1;
-        } else if (r < wallChance + hazardChance) {
-          celle[y][x] = 2;
+      for (let y = 1; y < rows - 1; y++) {
+        for (let x = 2; x < cols - 2; x++) {
+          const r = rng();
+          if (r < wallChance) {
+            celle[y][x] = 1;
+          } else if (r < wallChance + hazardChance) {
+            celle[y][x] = 2;
+          }
         }
       }
-    }
 
-    // Assicura celle spawn pulite ai bordi
-    for (let y = rows - 2; y < rows; y++) {
-      celle[y][0] = 0;
-      celle[y][1] = 0;
-    }
-    for (let y = 0; y < 2; y++) {
-      celle[y][cols - 1] = 0;
-      celle[y][cols - 2] = 0;
-    }
+      // Assicura celle spawn pulite ai bordi
+      for (let y = rows - 2; y < rows; y++) {
+        celle[y][0] = 0;
+        celle[y][1] = 0;
+      }
+      for (let y = 0; y < 2; y++) {
+        celle[y][cols - 1] = 0;
+        celle[y][cols - 2] = 0;
+      }
 
-    const { spawnPg, spawnMostri } = calcolaSpawn(celle, cols, rows);
-    assicuraConnettivita(celle, spawnPg, spawnMostri);
+      ({ spawnPg, spawnMostri } = calcolaSpawn(celle, cols, rows));
+      assicuraConnettivita(celle, spawnPg, spawnMostri);
+    }
 
     // con un seme a parte: le altre estrazioni della stanza restano quelle di sempre
     const rngExtra = mulberry32((seedNum ^ ((s + 7) * 0x85ebca6b)) >>> 0);
@@ -245,7 +354,7 @@
     const difficile = ingombra(celle, spawnPg, spawnMostri, rngExtra);
 
     const muri = estraiMuriDaCelle(celle, cols, rows);
-    const numLuci = s >= 8 ? 1 : (s >= 4 ? 2 : 3);
+    const numLuci = (s >= 8 ? 1 : (s >= 4 ? 2 : 3)) + (cols >= 12 ? 1 : 0);
     const floorTiles = [];
     for (let y = 1; y < rows - 1; y++) {
       for (let x = 1; x < cols - 1; x++) {
@@ -285,6 +394,8 @@
       spawnMostri,
       difficile,
       oggetti,
+      impianto,
+      partenza,
       bioma
     };
   }
@@ -459,6 +570,8 @@
   }
 
   const SQ_MAPGEN = {
+    IMPIANTI: Object.keys(IMPIANTI),
+    PARTENZE: Object.keys(PARTENZE),
     generaStanza,
     parseDD2VTT,
     calcolaVisibilita,

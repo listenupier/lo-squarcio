@@ -365,12 +365,13 @@ test('scontro breve del ritmo: mappa stretta, un nemico in meno, obiettivo «res
 
 test('posti di partenza: dal quarto nemico in poi si resta dalla parte dei nemici, senza ammucchiarsi', () => {
   const DM = require('../js/scontro5e-demo.js'), MG5 = require('../js/mapgen.js');
-  for (let strato = 0; strato < 12; strato++) for (let seed = 1; seed <= 40; seed++) for (const [cols, rows] of [[10, 8], [8, 6]]) {
+  for (let strato = 0; strato < 12; strato++) for (let seed = 1; seed <= 40; seed++) for (const [cols, rows] of [[12, 9], [10, 8], [8, 6]]) {
     const m = MG5.generaStanza({ strato, seed, cols, rows }), occ = new Set();
     const pg = DM.celleLibere(m, m.spawnPg, 4, occ), nem = DM.celleLibere(m, m.spawnMostri, 6, occ);
     assert.equal(nem.length, 6);
     assert.equal(new Set([...pg, ...nem].map((c) => `${c.x},${c.y}`)).size, 10, 'nessuna casella doppia');
     const primi = Math.min(...m.spawnMostri.map((c) => c.x));
+    if (m.partenza === 'fondo') { for (const c of nem) assert.ok(c.y <= 3, `strato ${strato} seed ${seed}: nemico a ${c.x},${c.y}`); continue; }
     for (const c of nem.slice(3)) assert.ok(c.x >= Math.min(primi, cols - 1) - 2, `strato ${strato} seed ${seed}: nemico a ${c.x},${c.y}`);
   }
 });

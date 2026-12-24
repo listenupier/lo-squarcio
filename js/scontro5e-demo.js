@@ -135,7 +135,9 @@
     const base = (preferite || []).length ? preferite : [{ x: 0, y: 0 }];
     const cx = base.reduce((t, c) => t + c.x, 0) / base.length, cy = base.reduce((t, c) => t + c.y, 0) / base.length;
     const attaccata = (c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => occupate.has(G.chiave(c.x + dx, c.y + dy)));
-    const costo = (c) => Math.abs(c.x - cx) + Math.abs(c.y - cy) / 2 + (attaccata(c) ? 1.5 : 0);
+    // ci si allarga di fianco, mai verso gli altri: nelle stanze grandi farsi avanti pesa il doppio (chi parte dal fondo si allarga in orizzontale)
+    const grande = mappa.cols >= 12 && mappa.partenza, giu = mappa.partenza === 'fondo', k = grande ? 2 : 1;
+    const costo = (c) => (giu ? Math.abs(c.y - cy) * k + Math.abs(c.x - cx) / 2 : Math.abs(c.x - cx) * k + Math.abs(c.y - cy) / 2) + (attaccata(c) ? 1.5 : 0);
     while (out.length < n) {
       let meglio = null;
       for (let y = 0; y < mappa.rows; y++) for (let x = 0; x < mappa.cols; x++) {
@@ -180,9 +182,10 @@
       G.copertura(s.mappa, [], p, m).livello < 3 });
   }
 
-  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, cols = 10, rows = 8, vitaMostri = 1, capo = false, rng = Math.random } = {}) {
+  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, cols = null, rows = 9, vitaMostri = 1, capo = false, rng = Math.random } = {}) {
     archetipi = archetipi || ORDINE_ARCHETIPI.slice(0, Math.max(1, Math.min(5, giocatori)));
     nMostri = nMostri || mostriPerGiocatori(archetipi.length);
+    cols = cols || (archetipi.length >= 5 ? 14 : 12); // come in partita: in tanti la stanza si allarga
     livello = livello || livelloPerStrato(strato);
     const mappa = MAP.generaStanza({ strato, seed, cols, rows });
     const occupate = new Set();
