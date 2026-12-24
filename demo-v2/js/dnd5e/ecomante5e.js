@@ -13,7 +13,8 @@
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
 
   const MASSIMO = 5, SANITA_PER_VOCE = 3, SANITA_MINIMA = 10, GITTATA = 12;
-  const e = (c) => Boolean(c && c.lato === 'pg' && c.classe === 'ecomante');
+  const livE = (c) => R5.livClasse(c, 'ecomante');
+  const e = (c) => Boolean(c && c.lato === 'pg' && livE(c) > 0);
   const sag = (c) => R5.mod((c.stats && c.stats.SAG) || 10);
   const dadi = (lv) => 1 + (lv >= 5) + (lv >= 11);
   const cd = (c) => 8 + R5.pb(c.livello || 1) + sag(c);
@@ -35,13 +36,13 @@
     { lv: 1, nome: 'Orecchio dei morti', desc: 'Senti le voci sotto metà Sanità invece che sotto il 30%, e quando parlano di una scelta ti dicono il vero.' }
   ];
 
-  const inizio = (c) => Math.min(MASSIMO, 1 + ((c.livello || 1) >= 5) + daStrada(c, 'voci'));
+  const inizio = (c) => Math.min(MASSIMO, 1 + (livE(c) >= 5) + daStrada(c, 'voci'));
   // chi entra nello scontro: Voci e Sussurro (l'attacco viene prima delle armi)
   function applica(c) {
     if (!e(c)) return c;
-    const lv = c.livello || 1;
+    const lv = livE(c);
     c.voci = inizio(c);
-    c.attacchi = [{ id: 'sussurro', nome: 'Sussurro', tipo: 'distanza', bonus: sag(c) + R5.pb(lv), danno: [dadi(lv), 8, sag(c)], tipoDanno: 'psichico', portata: 1, gittata: [GITTATA, GITTATA], magia: true, vicino: true }]
+    c.attacchi = [{ id: 'sussurro', nome: 'Sussurro', tipo: 'distanza', bonus: sag(c) + R5.pb(c.livello || 1), danno: [dadi(lv), 8, sag(c)], tipoDanno: 'psichico', portata: 1, gittata: [GITTATA, GITTATA], magia: true, vicino: true }]
       .concat((c.attacchi || []).filter((a) => a.id !== 'sussurro'));
     return c;
   }
@@ -73,7 +74,7 @@
 
   function resiste(t, c, rng, contro) { return CO.tiroSalvezza(t, 'SAG', cd(c), { rng, ...(contro ? { contro } : {}) }); }
   function usa(s, c, p, t, eventi, rng, H, cura) {
-    const q = paga(c, p), lv = c.livello || 1, d = cd(c);
+    const q = paga(c, p), lv = livE(c), d = cd(c);
     H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, su: t.id, testo: `${c.nome}: ${p.nome}${q.san ? `. I morti vogliono altro in cambio: perde ${q.san} di Sanità, ne restano ${c.san}` : ''}.` });
     if (p.id === 'eco_nota') {
       const r = resiste(t, c, rng, 'spaventato');

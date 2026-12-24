@@ -18,7 +18,8 @@
 
   const prezzo = (base, campo) => Math.round(base * (campo ? RICARICO_CAMPO : 1));
 
-  function classeDi(p) { return (D5().CLASSI || {})[p && p.classe] || null; }
+  const R5 = () => (isNode ? require('./rules5e.js') : root.SQ_RULES5E);
+  function classeDi(p) { return p ? R5().mestiere(p) : null; }
 
   function saUsareArma(p, arma) {
     const c = classeDi(p);

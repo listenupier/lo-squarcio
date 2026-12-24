@@ -10,22 +10,22 @@
 <meta name="description" content="Gioco di ruolo dark fantasy horror da tavolo, da giocare insieme a voce, ognuno dal proprio telefono. Nessun master: la storia la racconta il gioco.">
 <link rel="preload" href="fonts/grenze-gotisch-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/tavolo.css?v=202612241308">
-<link rel="stylesheet" href="css/registro.css?v=202612241308">
-<link rel="stylesheet" href="css/baratro.css?v=202612241308">
-<link rel="stylesheet" href="css/aaa.css?v=202612241308">
-<link rel="stylesheet" href="css/titolo.css?v=202612241308">
-<link rel="stylesheet" href="css/home-v2.css?v=202612241308">
-<link rel="stylesheet" href="css/scontro-v4.css?v=202612241308">
-<link rel="stylesheet" href="css/storia-v4.css?v=202612241308">
-<link rel="stylesheet" href="css/lobby-v4.css?v=202612241308">
-<link rel="stylesheet" href="css/scheda-v4.css?v=202612241308">
-<link rel="stylesheet" href="css/esito-v4.css?v=202612241308">
-<link rel="stylesheet" href="css/orizzontale.css?v=202612241308">
+<link rel="stylesheet" href="css/tavolo.css?v=202612241317">
+<link rel="stylesheet" href="css/registro.css?v=202612241317">
+<link rel="stylesheet" href="css/baratro.css?v=202612241317">
+<link rel="stylesheet" href="css/aaa.css?v=202612241317">
+<link rel="stylesheet" href="css/titolo.css?v=202612241317">
+<link rel="stylesheet" href="css/home-v2.css?v=202612241317">
+<link rel="stylesheet" href="css/scontro-v4.css?v=202612241317">
+<link rel="stylesheet" href="css/storia-v4.css?v=202612241317">
+<link rel="stylesheet" href="css/lobby-v4.css?v=202612241317">
+<link rel="stylesheet" href="css/scheda-v4.css?v=202612241317">
+<link rel="stylesheet" href="css/esito-v4.css?v=202612241317">
+<link rel="stylesheet" href="css/orizzontale.css?v=202612241317">
 <script>window.SQ_ANTEPRIMA={campagna:'v2',mini:1};</script>
-<script src="js/tema-ui.js?v=202612241308"></script>
-<script src="js/ui-fx.js?v=202612241308" defer></script>
-<script src="js/home-discesa.js?v=202612241308" defer></script>
+<script src="js/tema-ui.js?v=202612241317"></script>
+<script src="js/ui-fx.js?v=202612241317" defer></script>
+<script src="js/home-discesa.js?v=202612241317" defer></script>
 </head>
 <body>
 <header class="top"><div class="in"><svg class="logo-mark" viewBox="0 0 18 24" aria-hidden="true"><path d="M9 1L11.8 9.2L10.2 12L11.8 14.8L9 23L6.2 14.8L7.8 12L6.2 9.2Z" fill="#0e0e10" stroke="#ea7d84" stroke-width="1.2"/><path d="M9 4.5L9.9 12L9 19.5L8.1 12Z" fill="#8f1920"/></svg><b>Il Baratro</b><span id="stato"><i></i>Non collegato</span><button id="audio" aria-pressed="true" aria-label="Suono acceso"></button></div></header>
@@ -34,94 +34,94 @@
 <div id="ov" role="dialog" aria-live="assertive"></div>
 <div id="toast" role="status"></div>
 <div id="salvato" aria-hidden="true"></div>
-<script src="lib/peerjs.min.js?v=202612241308"></script>
-<script src="lib/qrcode.js?v=202612241308"></script>
-<script src="js/razze.js?v=202612241308"></script>
-<script src="js/data.js?v=202612241308"></script>
-<script src="js/rules.js?v=202612241308"></script>
+<script src="lib/peerjs.min.js?v=202612241317"></script>
+<script src="lib/qrcode.js?v=202612241317"></script>
+<script src="js/razze.js?v=202612241317"></script>
+<script src="js/data.js?v=202612241317"></script>
+<script src="js/rules.js?v=202612241317"></script>
 <script>/* storie vecchie: con la campagna v2 non servono, non si scaricano */(function(){if(/(^|[?&])campagna=v2(&|$)/.test(location.search)||(window.SQ_ANTEPRIMA&&window.SQ_ANTEPRIMA.campagna==='v2'))return;["js/content/storia1.js","js/content/storia2.js","js/content/storia3.js","js/content/eventi.js"].forEach(function(f){document.write('<script src="'+f+'"><\/script>')})})();</script>
-<script src="js/content/png.js?v=202612241308"></script>
-<script src="js/content/varie.js?v=202612241308"></script>
+<script src="js/content/png.js?v=202612241317"></script>
+<script src="js/content/varie.js?v=202612241317"></script>
 <script>/* storie vecchie: con la campagna v2 non servono, non si scaricano */(function(){if(/(^|[?&])campagna=v2(&|$)/.test(location.search)||(window.SQ_ANTEPRIMA&&window.SQ_ANTEPRIMA.campagna==='v2'))return;["js/content/vault_storia.js"].forEach(function(f){document.write('<script src="'+f+'"><\/script>')})})();</script>
-<script src="js/content/vault_v2_storia.js?v=202612241308"></script>
-<script src="js/content/finali_v2.js?v=202612241308"></script>
-<script src="js/content/eventi_v2.js?v=202612241308"></script>
-<script src="js/content/personali_v2.js?v=202612241308"></script>
-<script src="js/content/reperti_v2.js?v=202612241308"></script>
-<script src="js/content/armi_v2.js?v=202612241308"></script>
-<script src="js/dnd5e/nemici-v2.js?v=202612241308"></script>
-<script src="js/content/ritmo_v2.js?v=202612241308"></script>
-<script src="js/content/conseguenze_v2.js?v=202612241308"></script>
-<script src="js/content/bivi_v2.js?v=202612241308"></script>
-<script src="js/content/capi_v2.js?v=202612241308"></script>
-<script src="js/content/promesse_v2.js?v=202612241308"></script>
-<script src="js/content/identita_v2.js?v=202612241308"></script>
-<script src="js/content/prove_v2.js?v=202612241308"></script>
-<script src="js/content/campagna_v2.js?v=202612241308"></script>
-<script src="js/visioni5e.js?v=202612241308"></script>
-<script src="js/asset4.js?v=202612241308"></script>
-<script src="js/campagna.js?v=202612241308"></script>
-<script src="js/img.js?v=202612241308"></script>
-<script src="js/glossario5e.js?v=202612241308"></script>
-<script src="js/esito-v4.js?v=202612241308"></script>
-<script src="js/dado3d.js?v=202612241308"></script>
-<script src="js/art.js?v=202612241308"></script>
-<script src="js/ink.js?v=202612241308"></script>
-<script src="js/vis.js?v=202612241308"></script>
-<script src="js/icons.js?v=202612241308"></script>
-<script src="js/suoni.js?v=202612241308"></script>
-<script src="js/sfx.js?v=202612241308"></script>
-<script src="js/vfx.js?v=202612241308"></script>
-<script src="js/turn.js?v=202612241308"></script>
-<script src="js/net.js?v=202612241308"></script>
-<script src="lib/three.min.js?v=202612241308"></script>
-<script src="js/dnd5e/data5e.js?v=202612241308"></script>
-<script src="js/dnd5e/razze5e.js?v=202612241308"></script>
-<script src="js/dnd5e/rules5e.js?v=202612241308"></script>
-<script src="js/dnd5e/bridge.js?v=202612241308"></script>
-<script src="js/dnd5e/griglia5e.js?v=202612241308"></script>
-<script src="js/dnd5e/condizioni5e.js?v=202612241308"></script>
-<script src="js/dnd5e/mosse-capi5e.js?v=202612241308"></script>
-<script src="js/dnd5e/stanza5e.js?v=202612241308"></script>
-<script src="js/dnd5e/strade5e.js?v=202612241308"></script>
-<script src="js/dnd5e/armi-speciali5e.js?v=202612241308"></script>
-<script src="js/dnd5e/magia5e.js?v=202612241308"></script>
-<script src="js/dnd5e/ecomante5e.js?v=202612241308"></script>
-<script src="js/dnd5e/privilegi5e.js?v=202612241308"></script>
-<script src="js/dnd5e/reperti5e.js?v=202612241308"></script>
-<script src="js/dnd5e/creatura5e.js?v=202612241308"></script>
-<script src="js/dnd5e/danno5e.js?v=202612241308"></script>
-<script src="js/dnd5e/combat5e.js?v=202612241308"></script>
-<script src="js/dnd5e/ia-mostri5e.js?v=202612241308"></script>
-<script src="js/dnd5e/sanita5e.js?v=202612241308"></script>
-<script src="js/dnd5e/mercato5e.js?v=202612241308"></script>
-<script src="js/dnd5e/progressione5e.js?v=202612241308"></script>
-<script src="js/dnd5e/ambiente5e.js?v=202612241308"></script>
-<script src="js/dnd5e/mostri5e.js?v=202612241308"></script>
-<script src="js/mapgen.js?v=202612241308"></script>
-<script src="js/scontro5e-demo.js?v=202612241308"></script>
-<script src="js/scontro5e-live.js?v=202612241308"></script>
-<script src="js/aiuti5e.js?v=202612241308"></script>
-<script src="js/stile3d.js?v=202612241308"></script>
-<script src="js/gesti4.js?v=202612241308"></script>
-<script src="js/terra4.js?v=202612241308"></script>
-<script src="js/eroe3d.js?v=202612241308"></script>
-<script src="js/scena4.js?v=202612241308"></script>
-<script src="js/arredi3d.js?v=202612241308"></script>
-<script src="js/pedine3d.js?v=202612241308"></script>
-<script src="js/board3d.js?v=202612241308"></script>
-<script src="js/ai-policy.js?v=202612241308"></script>
-<script src="js/ai-schema.js?v=202612241308"></script>
-<script src="js/ai-provider.js?v=202612241308"></script>
-<script src="js/ai-gm.js?v=202612241308"></script>
-<script src="js/tutorial.js?v=202612241308"></script>
-<script src="js/icone-condizioni.js?v=202612241308"></script>
-<script src="js/carta-nemico5e.js?v=202612241308"></script>
-<script src="js/fascia-gruppo5e.js?v=202612241308"></script>
-<script src="js/mappa-strato.js?v=202612241308"></script>
-<script src="js/scontro-v4.js?v=202612241308"></script>
-<script src="js/lobby-v4.js?v=202612241308"></script>
-<script src="js/scheda-v4.js?v=202612241308"></script>
-<script src="js/ui.js?v=202612241308"></script>
+<script src="js/content/vault_v2_storia.js?v=202612241317"></script>
+<script src="js/content/finali_v2.js?v=202612241317"></script>
+<script src="js/content/eventi_v2.js?v=202612241317"></script>
+<script src="js/content/personali_v2.js?v=202612241317"></script>
+<script src="js/content/reperti_v2.js?v=202612241317"></script>
+<script src="js/content/armi_v2.js?v=202612241317"></script>
+<script src="js/dnd5e/nemici-v2.js?v=202612241317"></script>
+<script src="js/content/ritmo_v2.js?v=202612241317"></script>
+<script src="js/content/conseguenze_v2.js?v=202612241317"></script>
+<script src="js/content/bivi_v2.js?v=202612241317"></script>
+<script src="js/content/capi_v2.js?v=202612241317"></script>
+<script src="js/content/promesse_v2.js?v=202612241317"></script>
+<script src="js/content/identita_v2.js?v=202612241317"></script>
+<script src="js/content/prove_v2.js?v=202612241317"></script>
+<script src="js/content/campagna_v2.js?v=202612241317"></script>
+<script src="js/visioni5e.js?v=202612241317"></script>
+<script src="js/asset4.js?v=202612241317"></script>
+<script src="js/campagna.js?v=202612241317"></script>
+<script src="js/img.js?v=202612241317"></script>
+<script src="js/glossario5e.js?v=202612241317"></script>
+<script src="js/esito-v4.js?v=202612241317"></script>
+<script src="js/dado3d.js?v=202612241317"></script>
+<script src="js/art.js?v=202612241317"></script>
+<script src="js/ink.js?v=202612241317"></script>
+<script src="js/vis.js?v=202612241317"></script>
+<script src="js/icons.js?v=202612241317"></script>
+<script src="js/suoni.js?v=202612241317"></script>
+<script src="js/sfx.js?v=202612241317"></script>
+<script src="js/vfx.js?v=202612241317"></script>
+<script src="js/turn.js?v=202612241317"></script>
+<script src="js/net.js?v=202612241317"></script>
+<script src="lib/three.min.js?v=202612241317"></script>
+<script src="js/dnd5e/data5e.js?v=202612241317"></script>
+<script src="js/dnd5e/razze5e.js?v=202612241317"></script>
+<script src="js/dnd5e/rules5e.js?v=202612241317"></script>
+<script src="js/dnd5e/bridge.js?v=202612241317"></script>
+<script src="js/dnd5e/griglia5e.js?v=202612241317"></script>
+<script src="js/dnd5e/condizioni5e.js?v=202612241317"></script>
+<script src="js/dnd5e/mosse-capi5e.js?v=202612241317"></script>
+<script src="js/dnd5e/stanza5e.js?v=202612241317"></script>
+<script src="js/dnd5e/strade5e.js?v=202612241317"></script>
+<script src="js/dnd5e/armi-speciali5e.js?v=202612241317"></script>
+<script src="js/dnd5e/magia5e.js?v=202612241317"></script>
+<script src="js/dnd5e/ecomante5e.js?v=202612241317"></script>
+<script src="js/dnd5e/privilegi5e.js?v=202612241317"></script>
+<script src="js/dnd5e/reperti5e.js?v=202612241317"></script>
+<script src="js/dnd5e/creatura5e.js?v=202612241317"></script>
+<script src="js/dnd5e/danno5e.js?v=202612241317"></script>
+<script src="js/dnd5e/combat5e.js?v=202612241317"></script>
+<script src="js/dnd5e/ia-mostri5e.js?v=202612241317"></script>
+<script src="js/dnd5e/sanita5e.js?v=202612241317"></script>
+<script src="js/dnd5e/mercato5e.js?v=202612241317"></script>
+<script src="js/dnd5e/progressione5e.js?v=202612241317"></script>
+<script src="js/dnd5e/ambiente5e.js?v=202612241317"></script>
+<script src="js/dnd5e/mostri5e.js?v=202612241317"></script>
+<script src="js/mapgen.js?v=202612241317"></script>
+<script src="js/scontro5e-demo.js?v=202612241317"></script>
+<script src="js/scontro5e-live.js?v=202612241317"></script>
+<script src="js/aiuti5e.js?v=202612241317"></script>
+<script src="js/stile3d.js?v=202612241317"></script>
+<script src="js/gesti4.js?v=202612241317"></script>
+<script src="js/terra4.js?v=202612241317"></script>
+<script src="js/eroe3d.js?v=202612241317"></script>
+<script src="js/scena4.js?v=202612241317"></script>
+<script src="js/arredi3d.js?v=202612241317"></script>
+<script src="js/pedine3d.js?v=202612241317"></script>
+<script src="js/board3d.js?v=202612241317"></script>
+<script src="js/ai-policy.js?v=202612241317"></script>
+<script src="js/ai-schema.js?v=202612241317"></script>
+<script src="js/ai-provider.js?v=202612241317"></script>
+<script src="js/ai-gm.js?v=202612241317"></script>
+<script src="js/tutorial.js?v=202612241317"></script>
+<script src="js/icone-condizioni.js?v=202612241317"></script>
+<script src="js/carta-nemico5e.js?v=202612241317"></script>
+<script src="js/fascia-gruppo5e.js?v=202612241317"></script>
+<script src="js/mappa-strato.js?v=202612241317"></script>
+<script src="js/scontro-v4.js?v=202612241317"></script>
+<script src="js/lobby-v4.js?v=202612241317"></script>
+<script src="js/scheda-v4.js?v=202612241317"></script>
+<script src="js/ui.js?v=202612241317"></script>
 </body>
 </html>

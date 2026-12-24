@@ -33,8 +33,24 @@
     return {};
   }
 
+  /* Multiclasse: gli incantatori sommano i livelli (paladino e ranger valgono metà, per eccesso) su un'unica tabella;
+     le cariche del patto si aggiungono alle altre. */
+  function slotDi(p) {
+    const cl = R5.classiDi(p);
+    if (cl.length < 2) return slotsMassimi(p.classe, p.livello || 1);
+    const di = (tipo) => cl.filter(([k]) => D5.CLASSI[k].incantatore === tipo);
+    const pieni = di('pieno').reduce((t, [, l]) => t + l, 0) + di('mezzo').reduce((t, [, l]) => t + Math.ceil(l / 2), 0);
+    const out = pieni ? aOggetto(PIENO[Math.min(20, pieni) - 1]) : {};
+    for (const [, l] of di('patto')) out[lvlSlotPatto(l)] = (out[lvlSlotPatto(l)] || 0) + nSlotPatto(l);
+    return out;
+  }
+
   // chi non lancia magie di mestiere (tiefling guerriero, ladro…) usa la migliore tra le tre
-  const statInc = (c) => STAT_INC[c.classe] || ['INT', 'SAG', 'CAR'].sort((a, b) => ((c.stats || {})[b] || 0) - ((c.stats || {})[a] || 0))[0];
+  // due classi che lanciano: vale la caratteristica più alta delle due
+  const statInc = (c) => {
+    const sue = R5.classiDi(c).map(([k]) => STAT_INC[k]).filter(Boolean);
+    return (sue.length ? sue : ['INT', 'SAG', 'CAR']).sort((a, b) => ((c.stats || {})[b] || 0) - ((c.stats || {})[a] || 0))[0];
+  };
   const modInc = (c) => R5.mod((c.stats && c.stats[statInc(c)]) || 10);
   const pbDi = (c) => R5.pb(c.livello || 1);
   const cdIncantesimi = (c) => 8 + pbDi(c) + modInc(c) + SP.cd(c);
@@ -337,12 +353,13 @@
   // Reazioni che partono da sole (combat5e): non hanno un pulsante, ma si possono imparare
   const REAZIONI = ['scudo', 'controincantesimo'];
   const utile = (sp) => lanciabile(sp) || REAZIONI.includes(sp.id);
+  const ordine = (a, b) => b.livello - a.livello || (a.nome < b.nome ? -1 : 1);
   // Magie che un personaggio può imparare ora: della sua classe, di un livello che sa lanciare, non già note
   function imparabili(classe, livello, note = []) {
     const max = Math.max(0, ...Object.keys(slotsMassimi(classe, livello)).map(Number));
     if (!max) return [];
     return Object.values(D5.INCANTESIMI).filter((sp) => sp.livello <= max && (sp.classi || []).includes(classe) && !note.includes(sp.id) && utile(sp))
-      .sort((a, b) => b.livello - a.livello || (a.nome < b.nome ? -1 : 1));
+      .sort(ordine);
   }
   // Quante magie nuove si sono guadagnate salendo di livello: una a livello, una ogni due per chi è incantatore a metà
   function guadagnate(classe, livello) {
@@ -350,6 +367,16 @@
     const l = livello || 1;
     return tipo === 'mezzo' ? Math.floor(l / 2) : tipo ? l - 1 : 0;
   }
+  // le stesse due domande per chi ha due classi: ognuna conta per i suoi livelli
+  function imparabiliDi(p) {
+    const cl = R5.classiDi(p), viste = new Map();
+    for (const [k, l] of cl) for (const sp of imparabili(k, l, p.incantesimi || [])) viste.set(sp.id, sp);
+    return [...viste.values()].sort(ordine);
+  }
+  const guadagnateDi = (p) => R5.classiDi(p).reduce((t, [k, l], i) => {
+    const tipo = D5.CLASSI[k] && D5.CLASSI[k].incantatore;
+    return t + (i ? (tipo === 'mezzo' ? Math.ceil(l / 2) : tipo ? l : 0) : guadagnate(k, l));
+  }, 0);
   // Dotazione di partenza per un personaggio creato a mano: due trucchetti e tre magie di primo livello che servono davvero
   function iniziali(classe) {
     if (!D5.CLASSI[classe] || !D5.CLASSI[classe].incantatore) return [];
@@ -359,7 +386,7 @@
     return di(0, 2).concat(di(1, 3));
   }
 
-  const SQ_MAGIA5E = { REAZIONI, imparabili, guadagnate, iniziali, trucchettoDi, dadiDanno, slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
+  const SQ_MAGIA5E = { REAZIONI, imparabili, guadagnate, imparabiliDi, guadagnateDi, slotDi, iniziali, trucchettoDi, dadiDanno, slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
     ritiraSalvezze, ripulisci, lanciabile, bersaglioDi, creatureInArea, slotLibero };
 
   if (isNode) module.exports = SQ_MAGIA5E;

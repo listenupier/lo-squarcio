@@ -15,13 +15,14 @@
 
   const METRI_QUADRETTO = 1.5;
   const EXTRA_ATTACCO_2 = ['barbaro', 'ranger', 'paladino', 'monaco'];
+  const colpiDi = (k, lv) => (k === 'guerriero' ? (lv >= 20 ? 4 : lv >= 11 ? 3 : lv >= 5 ? 2 : 1) : EXTRA_ATTACCO_2.includes(k) && lv >= 5 ? 2 : 1);
 
   function quadrettiDaMetri(m) {
     return Math.floor((m || 0) / METRI_QUADRETTO);
   }
 
   function competenteArma(pg, arma) {
-    const classe = D5.CLASSI[pg.classe];
+    const classe = R5.mestiere(pg);
     if (!classe) return true;
     return classe.armi.includes(arma.cat) || classe.armi.includes(arma.id) ||
       (Array.isArray(pg.armi) && pg.armi.includes(arma.id));
@@ -82,14 +83,15 @@
       stats: { ...pg.stats },
       livello: pg.livello || 1,
       classe: pg.classe,
+      ...(pg.classi ? { classi: { ...pg.classi } } : {}),
       ...(pg.strada ? { strada: pg.strada } : {}),
       competenze: [...(pg.competenze || [])],
       ...(pg.tsCompetenti ? { tsCompetenti: [...pg.tsCompetenti] } : {}),
       attacchi,
-      poteri: PV.usiIniziali(pg.classe, pg.livello || 1, pg.razza, pg.strada),
+      poteri: PV.usiIniziali(pg),
       incantesimi: [...(pg.incantesimi || [])],
-      slotMax: MG.slotsMassimi(pg.classe, pg.livello || 1),
-      slot: pg.slot ? { ...pg.slot } : MG.slotsMassimi(pg.classe, pg.livello || 1),
+      slotMax: MG.slotDi(pg),
+      slot: pg.slot ? { ...pg.slot } : MG.slotDi(pg),
       scurovisione: quadrettiDaMetri(pg.scurovisione),
       ...(pg.san === 0 ? { stato: 'perduto' } : {}),
       san: Number.isFinite(pg.san) ? pg.san : Math.min(100, ((pg.stats && pg.stats.SAG) || 10) * 5),
@@ -149,10 +151,7 @@
 
   function attacchiPerAzione(c) {
     if (c.lato !== 'pg' || c.alleato) return c.multiattacco || 1;
-    const lv = c.livello || 1;
-    if (c.classe === 'guerriero') return lv >= 20 ? 4 : lv >= 11 ? 3 : lv >= 5 ? 2 : 1;
-    if (EXTRA_ATTACCO_2.includes(c.classe)) return lv >= 5 ? 2 : 1;
-    return 1;
+    return Math.max(...R5.classiDi(c).map(([k, l]) => colpiDi(k, l))); // due classi: gli attacchi extra non si sommano
   }
 
   const SQ_CREATURA5E = { daPg, daMostro, attacchiPerAzione, attaccoDaArma, quadrettiDaMetri };

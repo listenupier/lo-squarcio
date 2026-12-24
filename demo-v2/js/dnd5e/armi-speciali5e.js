@@ -156,7 +156,7 @@
   const grado = (lv) => 1 + ((lv || 1) >= 5) + ((lv || 1) >= 11);
   const adatto = (p, id) => {
     const s = def(id);
-    return Boolean(s && p && ((s.per.classe || []).includes(p.classe) || (s.per.razza || []).includes(p.razza)));
+    return Boolean(s && p && ((s.per.classe || []).some((k) => R5.livClasse(p, k)) || (s.per.razza || []).includes(p.razza)));
   };
 
   if (D && D.OGGETTI) {
@@ -169,7 +169,7 @@
   /* ---- Scheda del personaggio ---- */
   const PESO = { nessuna: 0, veste: 0, leggera: 1, media: 2, pesante: 3 };
   function saUsare(p, id) {
-    const s = def(id), c = D5.CLASSI[p && p.classe];
+    const s = def(id), c = p && R5.mestiere(p);
     if (!s || !c) return false;
     if (adatto(p, id) || s.posto === 'elmo') return true;
     if (s.posto === 'arma') { const a = D5.ARMI[s.base]; return c.armi.includes(a.cat) || c.armi.includes(a.id); }
