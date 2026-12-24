@@ -143,3 +143,23 @@
 :root[data-ui=aaa] #ov .titolo::after{content:"";display:block;width:150px;height:7px;margin:12px auto 0;background:url(../art/home/scelto.svg) center/100% 100% no-repeat}
 :root[data-ui=aaa] #ov .box:has(>.titolo) p{font:italic 400 17px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important;text-transform:none!important;letter-spacing:0!important}
 :root[data-ui=aaa] #ov .chiudi{font-family:"Noto Serif",Georgia,serif!important;color:#9d927f!important}
+/* carta di inizio scontro: era rimasta marrone, con le scritte di prima */
+:root[data-ui=aaa] #ov:has(.gir .ov-tratti,.gir .ov-nota){background:rgba(5,5,6,.95)!important}
+:root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota){background:none!important;border:0!important;box-shadow:none!important}
+:root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art{border:0!important;box-shadow:none!important;background:none!important}
+:root[data-ui=aaa] #ov .gir .carta>.nm{font:400 25px/1.15 "Playfair Display","Noto Serif",Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;color:#e4dac2!important;text-align:left!important}
+:root[data-ui=aaa] #ov .gir .carta>.sm{font:400 14px/1.3 "Noto Serif",Georgia,serif!important;color:#9d927f!important;text-align:left;margin:4px 0!important}
+:root[data-ui=aaa] #ov .gir .ov-nota{font:italic 400 17px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important;text-align:left}
+:root[data-ui=aaa] #ov .gir .ov-tratti{border-top:1px solid rgba(201,189,166,.28)}
+:root[data-ui=aaa] #ov .gir .ov-tratti li{font:400 15px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important}
+:root[data-ui=aaa] #ov .gir .ov-tratti b{font-weight:600;color:#e4dac2}
+/* notte al campo, classi e magie in elenco: la riga sotto parte dove parte la scritta */
+:root[data-ui=aaa] .st4 .bt.leg.magia{background-position:22px bottom!important;background-size:calc(100% - 44px) 1px!important}
+/* scheda: gli elenchi da toccare (classi, magie) erano rimasti con le targhe di prima */
+:root[data-ui=aaa] .sk4 .bt.magia{clip-path:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:48px;padding:8px 4px!important;background:linear-gradient(rgba(228,218,194,.2),rgba(228,218,194,.2)) left bottom/100% 1px no-repeat!important;font:400 14px/1.35 "Noto Serif",Georgia,serif!important;color:#c9bda6!important;font-variant:normal!important}
+:root[data-ui=aaa] .sk4 .bt.magia::before,:root[data-ui=aaa] .sk4 .bt.magia::after{display:none!important}
+:root[data-ui=aaa] .sk4 .bt.magia b{font:italic 400 17px/1.25 "Playfair Display","Noto Serif",Georgia,serif!important;color:#e4dac2;letter-spacing:0!important;text-transform:none!important}
+:root[data-ui=aaa] .sk4 .bt.magia .xs{font:400 13.5px/1.35 "Noto Serif",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:#b3a78f!important}
+:root[data-ui=aaa] .sk4 .bt.magia.sang{background:linear-gradient(90deg,rgba(142,28,24,.8),rgba(142,28,24,.3) 70%,transparent)!important;padding-left:12px!important}
+:root[data-ui=aaa] .sk4 .bt.magia.sang .xs{color:#e4dac2!important}
+:root[data-ui=aaa] .sk4 .bt.magia:disabled{opacity:.5!important}
