@@ -191,9 +191,11 @@ function visioneLotta(v){
 }
 function mio(){const s=S();if(!s)return null;const p=Object.values(APP.miei).find(x=>s.membri.includes(x.id));return p?s.pgs[p.id]:null}
 const eco=p=>is5e(p)?`<div class="san" aria-label="Sanità ${p.san??p.sanMax} su ${p.sanMax}"><i style="width:${Math.max(0,Math.min(100,Math.round((p.san??p.sanMax)/(p.sanMax||1)*100)))}%"></i></div>`:`<div class="eco" aria-label="Eco ${p.eco} su 10">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`;
+/* la Sanità degli altri non si vede: chi sta per cedere lo dice, se vuole */
+const mente=p=>is5e(p)&&p.owner!==DEV?'':eco(p);
 function pedina(p,{turno,capo,lett}={}){
  const giu=p.stato!=='ok';
- return `<div class="pedina ${turno?'turno':''} ${giu?'giu':''}" data-p="${esc(p.id)}"><div class="anello" style="--hp:${Math.round(p.hp/hm(p)*100)}" aria-label="${esc(p.nome)}, vita ${p.hp} su ${hm(p)}">${ritratto(p)}</div>${lett?`<span class="bad" title="legge">${ico('u_lettore','')}</span>`:capo?`<span class="bad" title="capo-cordata">${ico('u_capo','')}</span>`:p.stato==='terra'?`<span class="bad">${ico('u_terra','')}</span>`:''}<div class="nm">${esc(p.nome)}${p.owner===DEV?' ·tu':''}</div>${eco(p)}</div>`;
+ return `<div class="pedina ${turno?'turno':''} ${giu?'giu':''}" data-p="${esc(p.id)}"><div class="anello" style="--hp:${Math.round(p.hp/hm(p)*100)}" aria-label="${esc(p.nome)}, vita ${p.hp} su ${hm(p)}">${ritratto(p)}</div>${lett?`<span class="bad" title="legge">${ico('u_lettore','')}</span>`:capo?`<span class="bad" title="capo-cordata">${ico('u_capo','')}</span>`:p.stato==='terra'?`<span class="bad">${ico('u_terra','')}</span>`:''}<div class="nm">${esc(p.nome)}${p.owner===DEV?' ·tu':''}</div>${mente(p)}</div>`;
 }
 function party(){const s=S(),t=SQ.diTurno(s),lt=s.c.fase==='scena'?C.lettore(s)?.id:null;return `<div class="party" aria-label="La compagnia">${s.membri.map(id=>s.pgs[id]).filter(Boolean).map(p=>pedina(p,{turno:t===p.id,lett:lt===p.id})).join('')||'<p class="mut sm">Nessuno al tavolo.</p>'}</div>`}
 function descrAff(o){if(!o?.aff)return '';const chi=[...(o.aff.gilda||[]).map(g=>GILDE[g]?.n),...(o.aff.razza||[]).map(r=>RAZZE[r]?.n)].filter(Boolean).join(', ');const b=Object.entries(o.aff.bonus||{}).map(([k,v])=>({tiro:`${v>0?'+':''}${v} al tiro`,danno:`+${v} danno`,dif:`+${v} difesa`,cura:`+${v} alle cure`,hp:`+${v} vita`,FOR:`+${v} Forza`,AGI:`+${v} Agilità`,MEN:`+${v} Mente`,critDa:`critico con ${v}`,lumite:`+${Math.round(v*100)}% lumite`,xp:`+${Math.round(v*100)}% esperienza`,fuga:`+${v} per fuggire`}[k]||k)).join(', ');return ` · Per ${chi}: ${b}`}
@@ -809,7 +811,7 @@ function datiSchedaV4(p){
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome,ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome,ico:'armatura'}]:[];
  const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');
- return {nome:p.nome,chi:`${razzaNm}, ${classeObj?.nome||p.classe}`,livello:liv,stats:p.stats,hp:p.hp,hpMax:hpTot,san:p.san??p.sanMax,sanMax:p.sanMax,lumite:p.lumite,ca:R5.calcolaCA(p),oggetti:armi.concat(arm),poteri,volto};
+ return {nome:p.nome,chi:`${razzaNm}, ${classeObj?.nome||p.classe}`,livello:liv,stats:p.stats,hp:p.hp,hpMax:hpTot,san:p.san??p.sanMax,sanMax:p.owner===DEV?p.sanMax:0,lumite:p.lumite,ca:R5.calcolaCA(p),oggetti:armi.concat(arm),poteri,volto};
 }
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 function vSchedaV4(p,s,al,citta,lista){
