@@ -808,7 +808,7 @@
         const immagini = dipinti.get(chiave), [fronte, retro] = immagini;
         const { tex, ombra } = fronte;
         const geo = new THREE.PlaneGeometry(1, 1, ...FITTA);
-        const davanti = new THREE.Mesh(geo, S.vesteFigura(new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.06 }), { giro: state.giro, vivo: 0.85 }));
+        const davanti = new THREE.Mesh(geo, S.vesteFigura(new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.06 }), { giro: state.giro, vivo: 0.85, viva }));
         davanti.userData.chiaro = 1;
         davanti.renderOrder = 6;
         const dietro = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.4, alphaTest: 0.06, depthWrite: false, depthFunc: THREE.GreaterDepth }));
@@ -1348,9 +1348,14 @@
       const ora = now || performance.now();
       if (!RID) tempoLiquido.value = (ora / 1000) % 3600;
       if (state.ultimoFotogramma && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
-      renderer.render(scene, camera);
+      let vive = false;
+      if (viva) {
+        viva.assi = S4().assi(state.giro);
+        vive = viva.muovi(ora, figureViva(), camera) && !RID;
+        viva.disegna(camera, (state.mappa && state.mappa.cols) || 10, (state.mappa && state.mappa.rows) || 10);
+      } else renderer.render(scene, camera);
       if (lente.cella) disegnaLente();
-      if (keepGoing) {
+      if (keepGoing || vive) {
         state.ultimoFotogramma = ora;
         state.rafId = root.requestAnimationFrame(renderLoop);
       } else {
@@ -1358,7 +1363,7 @@
         state.ultimoFotogramma = 0;
         regola.nuovaSerie();
         // v4: a riposo le figure respirano, con pochi fotogrammi al secondo; sui telefoni lenti restano ferme
-        const ogni = state.v4 && !RID && state.tokenEntries.size ? RESPIRO_MS[regola.livello] : 0;
+        const ogni = state.v4 && !RID && state.tokenEntries.size ? (viva ? viva.gradino.riposo : RESPIRO_MS[regola.livello]) : 0;
         root.clearTimeout(state.sonno);
         if (ogni) state.sonno = root.setTimeout(requestRender, ogni);
       }
@@ -1367,10 +1372,11 @@
     /* porta la scena al livello di resa scelto dal regolatore */
     function applicaLivello() {
       const l = LIVELLI[regola.livello];
+      if (viva) viva.livello(regola.livello);
       if (state.contorno) state.contorno.visible = l.contorno;
       renderer.setPixelRatio(densita());
-      for (const e of state.tokenEntries.values()) if (e.lume) e.lume.visible = l.lumi;
-      lightGroup.children.forEach((luce, i) => { luce.visible = i < l.luci; });
+      for (const e of state.tokenEntries.values()) if (e.lume) e.lume.visible = l.lumi && !viva;
+      lightGroup.children.forEach((luce, i) => { luce.visible = i < l.luci && !viva; });
       if (renderer.shadowMap.enabled !== conOmbre()) {
         renderer.shadowMap.enabled = conOmbre();
         renderer.shadowMap.needsUpdate = true;
@@ -1387,6 +1393,22 @@
 
     /* stile delle tavole v4 (prova): vale solo con ?ui=aaa e sugli strati di js/scena4.js */
     const S4 = () => root.SQ_SCENA4;
+    /* «luce viva» (js/luce4.js): solo con ?luce=viva; null = tutto come sempre */
+    let viva = null;
+    function preparaViva(stratoIdx) {
+      const L = root.SQ_LUCE4, si = Boolean(state.v4 && L && L.attiva(root.location && root.location.search, stratoIdx));
+      if (si === Boolean(viva)) return;
+      scartaPedine(); // le figure cambiano materiale
+      if (viva) { viva.butta(); viva = null; renderer.setRenderTarget(null); } else { viva = L.crea(THREE, renderer, scene, { fermo: RID }); viva.livello(regola.livello); }
+    }
+    function figureViva() {
+      const out = [];
+      for (const e of state.tokenEntries.values()) {
+        const p = e.root.position, f = e.figura ? e.figura.position : { x: 0, z: 0 }, tok = e.token || {};
+        out.push({ x: p.x + f.x, z: p.z + f.z, alto: Math.max(0.5, ((e.figura && e.figura.userData.altezza) || 1) * 0.78), turno: Boolean(tok.turno), nemico: tok.tipo === 'mostro', verso: e.verso });
+      }
+      return out;
+    }
     const veste = () => (state.v4 && !S4().scena(state.stratoV4).prestito ? 'v4' : ''); // strato non ancora disegnato: arredi di sempre, vestiti di pietra
     /* verso chi guarda; dall'alto le figure sono già sdraiate e svaniscono soltanto */
     function asseCaduta() {
@@ -1425,6 +1447,7 @@
       state.v4 = S4() ? S4().scelta(root.location && root.location.search, html.dataset.ui, stratoIdx) : null;
       if (prima !== Boolean(state.v4)) scartaPedine(); // le pedine dei due stili hanno basi diverse: si rifanno
       if (state.v4) html.dataset.mappa = 'v4'; else delete html.dataset.mappa;
+      preparaViva(stratoIdx);
       if (!state.v4) { state.giro = 0; dirLight.position.set(-7, 12, 5); return; }
       state.giro = S4().giro(root.innerWidth, root.innerHeight, mappa.cols || 10, mappa.rows || 10);
       const a = S4().assi(state.giro);
@@ -1512,7 +1535,7 @@
         tex.anisotropy = QUALITA === 'alta' ? 4 : 1;
         const grezzo = new THREE.MeshLambertMaterial({ map: tex, color: state.v4 ? 0xffffff : amb.tinta, transparent: true });
         const mat = state.v4
-          ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, pavimento: true })
+          ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, pavimento: true, viva })
           : A.conBuio(grezzo, state.buio, cols, rows, { sfuma: true, strato: stratoIdx });
         const largo = cols + A.ANELLO * 2, alto = rows + A.ANELLO * 2;
         const floor = new THREE.Mesh(state.v4 ? root.SQ_TERRA4.geometria(THREE, mappa, { giro: state.giro }, largo, alto) : new THREE.PlaneGeometry(largo, alto), mat);
@@ -1539,6 +1562,7 @@
       grid.renderOrder = -1;
       mapGroup.add(grid);
 
+      let arrediVivi = null;
       if (kit) {
         const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6, vista: state.v4 ? (state.giro ? 'ovest' : 'sud') : null, specchio: state.v4 ? quotaPozza(amb.pericolo) : 0 });
         const tex = new THREE.Texture(kit.atlante);
@@ -1546,13 +1570,14 @@
         tex.needsUpdate = true;
         const grezzo = new THREE.MeshLambertMaterial({ map: tex, color: state.v4 ? 0xffffff : amb.tinta, transparent: Boolean(state.v4) });
         const mat = state.v4
-          ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro })
+          ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva })
           : A.conBuio(grezzo, state.buio, cols, rows, { lume: true, strato: stratoIdx });
         const mesh = new THREE.Mesh(A.fondi(THREE, kit.modelli, posti), mat);
         mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
         mesh.frustumCulled = false;
         if (state.v4) mesh.scale.y = 0.8; // dalla telecamera bassa le casse alte nasconderebbero la casella dietro
         mapGroup.add(mesh);
+        arrediVivi = mesh;
         state.contorno = null;
         if (!state.v4) {
           const bordo = new THREE.Mesh(mesh.geometry, root.SQ_STILE3D.contorno(THREE, stratoIdx, [cols, rows]));
@@ -1586,8 +1611,9 @@
         lightGroup.add(light);
       }
 
+      if (viva) viva.mappa(arrediVivi, cols, rows);
       renderer.shadowMap.needsUpdate = true;
-      lightGroup.children.forEach((luce, i) => { luce.visible = i < LIVELLI[regola.livello].luci; });
+      lightGroup.children.forEach((luce, i) => { luce.visible = i < LIVELLI[regola.livello].luci && !viva; });
       requestRender();
     }
 
@@ -1824,7 +1850,7 @@
           if (QUALITA === 'alta' && tok.tipo !== 'mostro') {
             lume = new THREE.PointLight(0xbfbbb5, 0.55, 3.2, 1.6);
             lume.position.set(0, 1.0, 0);
-            lume.visible = LIVELLI[regola.livello].lumi;
+            lume.visible = LIVELLI[regola.livello].lumi && !viva;
             rootObj.add(lume);
           }
 
@@ -1962,7 +1988,7 @@
 
       // torcia: accesa sulla pedina di turno, spenta se non c'è nessuno di turno
       const diTurno = state.tokens.find((t) => t.turno);
-      torcia.intensity = diTurno ? (diTurno.tipo === 'mostro' ? 0.9 : 1.7) : 0;
+      torcia.intensity = viva ? 0 : diTurno ? (diTurno.tipo === 'mostro' ? 0.9 : 1.7) : 0;
       torcia.color.setHex(diTurno && diTurno.tipo === 'mostro' ? 0xd9434a : 0xb5b1ab);
       // cambio turno: se chi tocca è fuori quadro, il tabellone lo va a prendere
       const idTurno = diTurno ? diTurno.id : null;
@@ -2385,6 +2411,7 @@
       dispose() {
         if (state.disposed) return;
         state.disposed = true;
+        if (viva) { viva.butta(); viva = null; }
         if (state.rafId) root.cancelAnimationFrame(state.rafId);
         root.clearTimeout(state.sonno);
         state.segni.splice(0).forEach(togliSegno);
