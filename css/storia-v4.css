@@ -143,3 +143,13 @@
 :root[data-ui=aaa] #ov .titolo::after{content:"";display:block;width:150px;height:7px;margin:12px auto 0;background:url(../art/home/scelto.svg) center/100% 100% no-repeat}
 :root[data-ui=aaa] #ov .box:has(>.titolo) p{font:italic 400 17px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important;text-transform:none!important;letter-spacing:0!important}
 :root[data-ui=aaa] #ov .chiudi{font-family:"Noto Serif",Georgia,serif!important;color:#9d927f!important}
+/* carta di inizio scontro: era rimasta marrone, con le scritte di prima */
+:root[data-ui=aaa] #ov:has(.gir .ov-tratti,.gir .ov-nota){background:rgba(5,5,6,.95)!important}
+:root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota){background:none!important;border:0!important;box-shadow:none!important}
+:root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota)>.art{border:0!important;box-shadow:none!important;background:none!important}
+:root[data-ui=aaa] #ov .gir .carta>.nm{font:400 25px/1.15 "Playfair Display","Noto Serif",Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;color:#e4dac2!important;text-align:left!important}
+:root[data-ui=aaa] #ov .gir .carta>.sm{font:400 14px/1.3 "Noto Serif",Georgia,serif!important;color:#9d927f!important;text-align:left;margin:4px 0!important}
+:root[data-ui=aaa] #ov .gir .ov-nota{font:italic 400 17px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important;text-align:left}
+:root[data-ui=aaa] #ov .gir .ov-tratti{border-top:1px solid rgba(201,189,166,.28)}
+:root[data-ui=aaa] #ov .gir .ov-tratti li{font:400 15px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important}
+:root[data-ui=aaa] #ov .gir .ov-tratti b{font-weight:600;color:#e4dac2}
