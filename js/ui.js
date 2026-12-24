@@ -349,7 +349,7 @@ function vScontro5e(){
  const nuoveDa=righeNuove5e(v.log);
  /* v4: «Vittoria» solo quando l'ultimo dado si è fermato */
  const dadiInVolo=document.documentElement.dataset.ui==='aaa'&&v.esito&&!live5()&&window.SQ_DADO3D?.inCoda?.()>0;
- if(dadiInVolo){clearTimeout(vScontro5e.t);vScontro5e.t=setTimeout(render,400)}
+ if(dadiInVolo){window.SQ_DADO3D.soloUltimi?.(2);clearTimeout(vScontro5e.t);vScontro5e.t=setTimeout(render,400)}
  if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,ultimo:dadiInVolo||statoTit==='Ultimo colpo',div,pan,piana:!window.SQ_SCENA4?.acceso?.(scontro5eAttivo()?.mappa?.strato??0,location.search),sc:scontro5eAttivo(),
   messaggio:v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio||v.avviso?`<div class="arena-msg${v.messaggio?'':' arena-avviso'}">${esc(v.messaggio||v.avviso)}</div>`:visioneLotta(v),
   consiglio:lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:'',
@@ -399,7 +399,10 @@ function vScontro5e(){
  </div></div>`;
  return h;
 }
-function tocca5e(cell){if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca',.25);manda({type:'s5e',k:'tocca',x:cell.x,y:cell.y});return render()}if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
+function tocca5e(cell){
+ /* chi è già caduto ma aspetta il suo dado non è una casella libera: non ci si cammina e non lo si colpisce di nuovo */
+ if(pedine5ePrima.some(p=>p.cade&&p.x===cell.x&&p.y===cell.y)&&window.SQ_DADO3D?.sospesi?.().length){toast('Aspetta: il dado sta ancora rotolando.');return}
+ if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca',.25);manda({type:'s5e',k:'tocca',x:cell.x,y:cell.y});return render()}if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
 function entraBox(){
  const s=S(),liberi=Object.values(APP.miei).filter(p=>!s.membri.includes(p.id)&&p.stato!=='morto');
  if(mio())return '';
@@ -1031,15 +1034,16 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
    Chi cade resta sulla mappa finché il dado che l'ha abbattuto non si è fermato: se sparisce prima, il tiro è già raccontato. */
 let pedine5ePrima=[],pedine5eDi=null,cadutiT,cadutiFino=0,log5ePrima=null;
 function conCaduti5e(pedine,tiri){
- const di=scontro5eAttivo()?.mappa?.id||'',attesa=()=>(window.SQ_DADO3D?.inCoda?.()||0)>0||Date.now()<cadutiFino;
+ const D=window.SQ_DADO3D,di=scontro5eAttivo()?.mappa?.id||'';
  if(tiri)cadutiFino=Date.now()+300; // il dado entra in coda un attimo dopo il ridisegno
  if(di!==pedine5eDi){pedine5eDi=di;pedine5ePrima=[];log5ePrima=null}
- const vivi=new Set(pedine.map(p=>p.id)),tiene=Boolean(tiri||attesa()),restano=tiene?pedine5ePrima.filter(p=>p.tipo==='mostro'&&!vivi.has(p.id)).map(p=>({...p,turno:false})):[];
- const hpPrima=tiene?new Map(pedine5ePrima.map(p=>[p.id,p.hp])):null;
- pedine5ePrima=(tiene?pedine.map(p=>hpPrima.has(p.id)?{...p,hp:hpPrima.get(p.id)}:p):pedine).concat(restano);
+ const sospesi=()=>[...new Set((D?.sospesi?.()||[]).map(e=>e.a))],ids=new Set(sospesi()),entra=()=>Date.now()<cadutiFino,tiene=entra()||ids.size>0;
+ pedine5ePrima=D?.pedineInCampo?D.pedineInCampo(pedine,tiene?pedine5ePrima:[],id=>entra()||ids.has(id)):pedine;
  log5ePrima=log5ePrima||{};
  for(const k of ['.arena-log-mini','.sv4-log','.sv4-tiro','.sv4-nem-riga','.sv4-nemico']){const e=document.querySelector(k);if(!e)continue;if(tiene&&log5ePrima[k]!=null)e.innerHTML=log5ePrima[k];else log5ePrima[k]=e.innerHTML}
- if(tiene){clearTimeout(cadutiT);const libera=()=>{if(attesa()){cadutiT=setTimeout(libera,150);return}pedine5ePrima=[];log5ePrima=null;if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,400)}
+ clearTimeout(cadutiT);
+ /* si ridisegna appena un tiro è raccontato, senza aspettare tutta la fila */
+ if(tiene){const eraEntra=entra(),firma=sospesi().join();const libera=()=>{const ora=sospesi();if(entra()||(ora.length&&!eraEntra&&ora.join()===firma)){cadutiT=setTimeout(libera,120);return}if(!ora.length)log5ePrima=null;if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,eraEntra?320:120)}
  return pedine5ePrima}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');
@@ -1141,8 +1145,9 @@ function render(){
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
  $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suoni e volume':'Suoni e volume, ora spenti');
  montaBoard3D();
- /* finito lo scontro, i dadi ancora in coda non devono rotolare sopra la storia */
- if(!vista5()&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
+ /* finito lo scontro, o aperti Scheda, Diario e Tavolo, i dadi ancora in coda non devono rotolarci sopra. I tiri fatti nel frattempo si leggono in Cronaca */
+ if(APP.tab!=='gioco'){const v5=vista5(),u=v5?.eventi?.length?v5.eventi[v5.eventi.length-1].id:0;if(u&&ev5eDi)ev5eVisto=u;window.SQ_ESITO_V4?.togli()}
+ if((!vista5()||APP.tab!=='gioco')&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
  const v5f=APP.tab==='gioco'?vista5():null;window.SQ_FASCIA5E?.aggiorna(v5f&&pedine5ePrima.length?{...v5f,pedine:pedine5ePrima}:v5f,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,contenitore:document.getElementById('fascia5e-slot')});
  prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);quasiTuo();
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));

@@ -293,7 +293,7 @@ test('dado fisico: inizializza una sola volta, pulisce i dadi prima di ogni lanc
   assert.deepEqual(lanci, ['1d20@17', '1d20@19']);
 });
 
-test('solo3d: con WebGL attivo nasconde il dado 2D, aspetta atterraggio 3D, resta aperto finche non si preme Avanti', async () => {
+test('solo3d: con WebGL attivo nasconde il dado 2D, aspetta atterraggio 3D, resta leggibile, poi passa da solo', async () => {
   let risolviRoll;
   const lanci = [];
   class FakeDB {
@@ -359,14 +359,13 @@ test('solo3d: con WebGL attivo nasconde il dado 2D, aspetta atterraggio 3D, rest
   assert.equal(carta1.classList.contains('fermo'), true);
   assert.deepEqual(atterrati, [1]);
 
-  // Anche dopo 5 secondi la carta resta visibile finche il giocatore non fa Avanti
-  ora += 5000;
-  for (const t of timer.filter((x) => x.t <= ora)) t.f();
-  assert.equal(host.children.length, 1);
+  // per due secondi resta leggibile
+  const scatta = (ms) => { ora += ms; const pronti = timer.filter((x) => x.t <= ora); timer = timer.filter((x) => x.t > ora); for (const t of pronti) t.f(); };
+  scatta(2000);
   assert.equal(host.children[0], carta1);
-
-  // Il click/Avanti passa al tiro successivo
-  carta1.listeners.click();
+  assert.equal(D3.tiriMostrati, 1);
+  // poi passa al tiro dopo anche se nessuno preme «Avanti»: prima tutta la fila restava bloccata qui
+  scatta(1000);
   assert.equal(D3.tiriMostrati, 2);
 });
 
@@ -632,4 +631,37 @@ test('tavolo affollato: i tiri che non sono tuoi durano meno di un secondo, il t
   assert.ok(D3.durataTiro(1, true).totale <= 1000);
   assert.equal(D3.durataTiro(1, false).totale, D3.TIRO_MS.totale);
   assert.ok(D3.durataTiro(1, true).rotazione < D3.durataTiro(1, true).totale - D3.durataTiro(1, true).uscita);
+});
+
+/* Video di Pietro del 24 dic: figure una sopra l'altra e attacchi che sembrano non partire */
+const ped = (id, x, y, extra = {}) => ({ id, tipo: 'mostro', nome: id, x, y, hp: 5, ...extra });
+test('pedineInCampo: il caduto resta in piedi solo finché il suo tiro è sospeso', () => {
+  const D3 = carica(), prima = [ped('m1', 2, 2), ped('m2', 3, 3)];
+  assert.deepEqual([...D3.pedineInCampo([], prima, (id) => id === 'm1')].map((p) => p.id), ['m1']);
+  assert.equal(D3.pedineInCampo([], prima, () => false).length, 0);
+});
+test('pedineInCampo: mai due figure nella stessa casella', () => {
+  const D3 = carica();
+  const eroe = ped('p1', 2, 2, { tipo: 'pg' });
+  assert.deepEqual([...D3.pedineInCampo([eroe], [ped('m1', 2, 2)], () => true)].map((p) => p.id), ['p1'], 'eroe sulla casella del caduto');
+  assert.deepEqual([...D3.pedineInCampo([ped('m2', 2, 2)], [ped('m1', 2, 2)], () => true)].map((p) => p.id), ['m2'], 'nemico sulla casella del caduto');
+  assert.equal(D3.pedineInCampo([], [ped('m1', 2, 2), ped('m2', 2, 2)], () => true).length, 1, 'due caduti');
+});
+test('pedineInCampo: la Vita resta quella di prima solo per chi aspetta il dado', () => {
+  const D3 = carica(), v = D3.pedineInCampo([ped('a', 0, 0, { hp: 1 }), ped('b', 1, 1, { hp: 1 })], [ped('a', 0, 0), ped('b', 1, 1)], (id) => id === 'a');
+  assert.deepEqual([...v].map((p) => p.hp), [5, 1]);
+});
+test('coda: attaccando mentre i nemici tirano ancora, il tuo dado parte subito e i loro numeri si vedono lo stesso', () => {
+  const { D3 } = caricaConDom();
+  const visti = [], opz = { automatico: (o) => /^m/.test(o.da), onAtterra: (m, o) => visti.push(o.id) };
+  D3.mostraTiri([att(1, { da: 'm1' }), att(2, { da: 'm2' }), att(3, { da: 'm3' })], opz);
+  D3.mostraTiri([att(4, { da: 'pg', a: 'm1' })], opz);
+  assert.deepEqual(visti, [1, 2, 3]);
+  assert.equal(D3.inCoda(), 1);
+  assert.deepEqual([...D3.sospesi()].map((o) => o.id), [4]);
+});
+test('6 e 9 hanno la barretta sotto, nel dado fisico e in quello di riserva', () => {
+  const lib = fs.readFileSync(path.join(__dirname, '../lib/dice-box-threejs.umd.js'), 'utf8');
+  assert.match(lib, /\(q=="6"\|\|q=="9"\)&&\(f\.fillRect/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), /num===6\|\|num===9\)ctx\.fillRect/);
 });
