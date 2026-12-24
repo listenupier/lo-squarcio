@@ -106,7 +106,7 @@
       const x = ORD.find(([t]) => nuove.includes(t)); if (x) setTimeout(() => suona(x[1], .7), V.tiro && V.tiro.n !== (prima.tiro && prima.tiro.n) ? 1500 : 0);
     }
     if (V.log.length) APP.logVisto = V.log[V.log.length - 1].n;
-    if (SFX && SFX.on && V.fase === 'gioco') { const fondo = Math.max(...V.giocatori.map((g) => g.strato)); const k = 'amb_' + Math.min(5, Math.floor((fondo - 1) / 2)); if (APP.amb !== k) { APP.amb = k; try { SFX.ambiente(k); } catch (e) {} } }
+    if (SFX && SFX.on && V.fase === 'gioco') { const fondo = Math.max(...V.giocatori.map((g) => g.strato)); const k = 'amb_' + Math.max(0, Math.min(11, fondo - 1)); if (APP.amb !== k) { APP.amb = k; try { SFX.ambiente(k); } catch (e) {} } }
     if (APP.sel && !io()?.mano.includes(APP.sel)) APP.sel = null;
     for (const u of [...APP.pegno]) if (!io()?.mano.includes(u)) APP.pegno.delete(u);
     render();
