@@ -54,18 +54,19 @@
     return (m.lisce = out);
   }
 
-  /* contorno di china: la stessa forma appena più grande, vista da dentro. In lontananza si assottiglia e schiarisce. */
+  /* contorno di china (o di opz.colore, tinta piena): la stessa forma appena più grande, vista da dentro. In lontananza si assottiglia e schiarisce.
+     Con opz.colore sta un passo dietro la figura: resta solo la sagoma, senza righe sulle pieghe interne. */
   function contorno(THREE, strato, misura, opz = {}) {
     return new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: Boolean(opz.pedina), // le pedine si disegnano dopo i segni a terra
-      uniforms: { ...uniformi(strato), uMisura: { value: misura }, uSpessore: { value: opz.pedina ? SPESSORE.pedine : SPESSORE.arredi }, uChina: { value: rgb(CHINA) } },
+      uniforms: { ...uniformi(strato), uMisura: { value: misura }, uSpessore: { value: opz.colore ? 0.024 : opz.pedina ? SPESSORE.pedine : SPESSORE.arredi }, uChina: { value: rgb(opz.colore || CHINA) } },
       vertexShader: `attribute vec3 liscia;uniform vec2 uMisura;uniform float uSpessore;varying float vLontano;
         void main(){vec4 p=modelMatrix*vec4(position,1.);vec2 q=abs(p.xz)-uMisura*.5;
         vLontano=${opz.pedina ? '0.' : 'smoothstep(.3,5.,max(q.x,q.y))*step(p.x+p.z,0.)'};
-        p.xyz+=normalize(mat3(modelMatrix)*liscia+1e-5)*uSpessore*(1.-.55*vLontano);gl_Position=projectionMatrix*viewMatrix*p;}`,
+        p.xyz+=normalize(mat3(modelMatrix)*liscia+1e-5)*uSpessore*(1.-.55*vLontano);${opz.colore ? 'p.xyz+=normalize(p.xyz-cameraPosition)*.4;' : ''}gl_Position=projectionMatrix*viewMatrix*p;}`,
       fragmentShader: `uniform vec3 uChina;uniform vec3 uScuro;uniform vec3 uMedio;varying float vLontano;
-        void main(){gl_FragColor=vec4(mix(uChina*.75,mix(uScuro,uMedio,.9),vLontano),1.);}`
+        void main(){gl_FragColor=vec4(${opz.colore ? 'uChina' : 'mix(uChina*.75,mix(uScuro,uMedio,.9),vLontano)'},1.);}`
     });
   }
 

@@ -78,3 +78,14 @@ for (let s = 0; s < 12; s++) {
     }
   });
 }
+
+test('v4: i pezzi nelle caselle pericolose stanno alla quota dell\'acqua, e sopra una voragine non ce ne sono', () => {
+  const A = require('../js/arredi3d.js'), S = require('../js/scena4.js');
+  const modelli = [{ uso: 'pozza' }, { uso: 'blocco' }], mappa = { id: 'p', cols: 6, rows: 6, celle: Array.from({ length: 6 }, () => Array(6).fill(2)) };
+  const pozze = (specchio) => A.disponi(mappa, modelli, { vista: 'sud', specchio }).filter((p) => p.uso === 'pozza');
+  const q = S.liquido('acqua').quota;
+  assert.ok(pozze(q).length > 5 && pozze(q).every((p) => p.y === q));
+  assert.equal(pozze(null).length, 0);
+  assert.ok(pozze(undefined).every((p) => p.y === 0));
+  for (let s = 0; s < 12; s++) assert.equal(S.liquido(A.ambiente(s).pericolo) === null, A.ambiente(s).pericolo === 'voragine');
+});

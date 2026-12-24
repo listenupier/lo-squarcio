@@ -59,7 +59,7 @@
       return m;
     };
     const out = [];
-    const metti = (m, x, z, r = 0, s = 1) => { if (m) out.push({ m: m.i, uso: m.uso, x, z, r, s }); };
+    const metti = (m, x, z, r = 0, s = 1, y = 0) => { if (m && y !== null) out.push({ m: m.i, uso: m.uso, x, z, r, s, y }); };
     const X = (x) => x - (cols - 1) / 2, Z = (y) => y - (rows - 1) / 2;
     const cella = (x, y) => (celle[y] ? celle[y][x] : undefined);
 
@@ -87,7 +87,7 @@
     const ingombre = mappa.difficile ? new Set(mappa.difficile) : null;
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const c = cella(x, y);
-      if (c === 2 && rnd() < 0.6) metti(pesca('pozza'), X(x) + (rnd() - 0.5) * 0.2, Z(y) + (rnd() - 0.5) * 0.2, rnd() * 6.283, 0.85 + rnd() * 0.2);
+      if (c === 2 && rnd() < 0.6) metti(pesca('pozza'), X(x) + (rnd() - 0.5) * 0.2, Z(y) + (rnd() - 0.5) * 0.2, rnd() * 6.283, 0.85 + rnd() * 0.2, opz.specchio); // specchio: quota del liquido; null = sotto c'è il vuoto, niente può starci
       if (c !== 0) continue;
       // v4: il lampione sta nell'angolo lontano della casella, così non copre chi ci sale
       if (luci.has(x + ',' + y)) { const q = opz.vista ? -0.33 : 0; metti(pesca('luce'), X(x) + q, Z(y) + q, 0); continue; }
@@ -184,7 +184,7 @@
       const m = modelli[p.m], L = stile().lisce(m), c = Math.cos(p.r), s = Math.sin(p.r), q = p.s / 2000;
       for (let i = 0; i < m.v; i++) {
         const a = m.pos[i * 3], b = m.pos[i * 3 + 2], na = m.nor[i * 3], nb = m.nor[i * 3 + 2], j = (v + i) * 3;
-        pos[j] = p.x + (a * c + b * s) * q; pos[j + 1] = m.pos[i * 3 + 1] * q; pos[j + 2] = p.z + (b * c - a * s) * q;
+        pos[j] = p.x + (a * c + b * s) * q; pos[j + 1] = m.pos[i * 3 + 1] * q + (p.y || 0); pos[j + 2] = p.z + (b * c - a * s) * q;
         nor[j] = na * c + nb * s; nor[j + 1] = m.nor[i * 3 + 1]; nor[j + 2] = nb * c - na * s;
         lis[j] = L[i * 3] * c + L[i * 3 + 2] * s; lis[j + 1] = L[i * 3 + 1]; lis[j + 2] = L[i * 3 + 2] * c - L[i * 3] * s;
       }
