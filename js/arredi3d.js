@@ -180,6 +180,7 @@
     for (const p of posti) { nv += modelli[p.m].v; ni += modelli[p.m].i; }
     const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 3), uv = new Uint16Array(nv * 2), lume = new Uint8Array(nv), ind = new Uint32Array(ni), lis = new Int8Array(nv * 3);
     let v = 0, k = 0;
+    const pezzi = [];
     for (const p of posti) {
       const m = modelli[p.m], L = stile().lisce(m), c = Math.cos(p.r), s = Math.sin(p.r), q = p.s / 2000;
       for (let i = 0; i < m.v; i++) {
@@ -190,6 +191,7 @@
       }
       uv.set(m.uv, v * 2); lume.set(m.lume, v);
       for (let i = 0; i < m.i; i++) ind[k + i] = m.ind[i] + v;
+      pezzi.push({ n: m.n, da: v, v: m.v });
       v += m.v; k += m.i;
     }
     const g = new THREE.BufferGeometry();
@@ -199,6 +201,7 @@
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true));
     g.setAttribute('lume', new THREE.BufferAttribute(lume, 1, true));
     g.setIndex(new THREE.BufferAttribute(ind, 1));
+    g.userData.pezzi = pezzi;
     return g;
   }
 

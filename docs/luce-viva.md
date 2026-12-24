@@ -1,6 +1,7 @@
-# Luce viva nello scontro (prova su Haldrim)
+# Luce viva nello scontro (prova, tutti i 12 strati)
 
-Si accende con `?luce=viva`, solo sullo strato 0. Senza il parametro il gioco disegna la stessa identica immagine di prima.
+Si accende con `?luce=viva`.
+La luce viene dal luogo (Pietro, 24 dic): una fonte ferma, di solito fuori campo, in alto a destra dietro la scena. Niente fiamme sospese o che seguono chi è di turno: se una fiamma si vede ha un sostegno. I colori di ogni strato stanno in `LUOGHI`. Senza il parametro il gioco disegna la stessa identica immagine di prima.
 Tutti i valori stanno in `GRAFICA`, in cima a `js/luce4.js` (è il «GRAPHICS_CONFIG» del prompt di Pietro).
 
 ## Oggetti e materiali
@@ -15,7 +16,7 @@ Tutti i valori stanno in `GRAFICA`, in cima a `js/luce4.js` (è il «GRAPHICS_CO
 | Vetri dei lampioni | vetro acceso | bianco fisso |
 | Eroi e nemici | figure dipinte (pelle, stoffa) | luce uguale ovunque |
 
-La materia di ogni pezzo si riconosce dalla tinta della texture (`riconosci` e `materie`).
+Strati 1 e 2: la materia di ogni pezzo si riconosce dalla tinta della texture (`riconosci`). Strati 3-12, con gli arredi vecchi: dal nome del modello (`daNome`), con in più osso, carne e verde; un modello ha una materia sola.
 
 ## Le 12 tecniche
 
@@ -28,22 +29,23 @@ La materia di ogni pezzo si riconosce dalla tinta della texture (`riconosci` e `
 | 5 Luce attraverso la pelle | `LUCE_FIGURA`, `pelle` | solo pelle: qui non ci sono foglie o cera |
 | 6 Curva da pellicola | `FISICA`, `pellicola` (ACES) | fatta |
 | 7 Riflessi dell'ambiente | `FISICA`, `attornoF` | ambiente calcolato, non una foto a 360 gradi |
-| 8 Luce motivata e ombre | `V.muovi`, `passaF` | fatta |
+| 8 Luce motivata e ombre | `chiaveF`, `V.muovi`; ombre della scena e sagome a terra, stessa direzione; `passaF` per i lumi vicini | fatta |
 | 9 Aria e distanza | `FISICA`, `ariaF` | fatta |
 | 10 Alone selettivo | `mFuoco` | fatta |
 | 11 Angoli bui e contatto | `LUCE_SCENA`, `ao`, più l'ombra già cotta nella texture | fatta senza SSAO, che sui telefoni pesa |
 | 12 Correzione colore | `mFine` | fatta |
 
 Usura: sporco nelle conche e vicino a terra, spigoli più chiari, polvere in alto, pozze umide. Le impronte sono solo una ruvidità diversa sulla pietra calpestata.
-File toccati: `js/luce4.js` (nuovo), `js/scena4.js`, `js/board3d.js`, `index.html`, `test/luce4.test.js`.
+File toccati: `js/luce4.js` (nuovo), `js/scena4.js`, `js/board3d.js`, `js/arredi3d.js`, `index.html`, `test/luce4.test.js`.
 
 ## Valori
 
 - `esposizione`: 0.9
-- `fiaccola`: 1.9
-- `lampioni`: 0.18
+- `chiave`: 0.8
+- `lampioni`: 0.6
 - `fuoco`: 3
-- `pietraFredda`: 0.52
+- `figure`: 3.7
+- `pietraFredda`: 0.42
 - `specchi`: 1
 - `foschia`: 0.5
 - `rilievo`: 0.055
@@ -51,10 +53,10 @@ File toccati: `js/luce4.js` (nuovo), `js/scena4.js`, `js/board3d.js`, `index.htm
 - `angoli`: 0.55
 - `alone`: 0.85
 - `saturazione`: 1.03
-- `vignetta`: 0.42
+- `vignetta`: 0.32
 
 ## Costo
 
-Misurato solo con una scheda grafica simulata, quindi valgono i rapporti e non i tempi. Un fotogramma, rispetto a oggi:
-completo 3 volte, senza ombre dei lampioni 2,8, senza passaggio finale 1,9, minimo 1,4. Il passaggio finale (alone, sfocatura, colore) pesa circa un decimo.
-Il gioco scende di gradino da solo quando il dispositivo rallenta. I 60 fotogrammi al secondo NON sono verificati.
+Misurato solo con una scheda grafica simulata, quindi valgono i rapporti e non i tempi. Un fotogramma intero costa circa 1,2 volte quello di oggi
+(la prima versione, con la torcia, circa 3 volte). Il passaggio finale (alone, sfocatura, colore) pesa circa un dodicesimo.
+Il gioco scende di gradino da solo quando il dispositivo rallenta. I 60 fotogrammi al secondo NON sono verificati su un telefono vero.

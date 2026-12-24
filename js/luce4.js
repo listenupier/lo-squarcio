@@ -1,12 +1,13 @@
-/* Il Baratro — «luce viva» dello scontro v4 (prova, solo con ?luce=viva e solo per gli strati in STRATI).
-   Il fuoco è ambra e trema: la fiaccola sta accanto a chi è di turno e muove ombre vere di arredi e figure, i lampioni fanno
-   pozze più piccole, la pietra attorno resta fredda. Alla fine l'immagine passa da alone (solo sul fuoco), sfocatura fuori dal
-   campo e vignettatura. Senza il parametro niente di tutto questo viene creato.
+/* Il Baratro — «luce viva» dello scontro v4 (prova, solo con ?luce=viva).
+   La luce viene dal luogo: una fonte sola, ferma e quasi sempre fuori campo, in alto a destra dietro la scena, dà la stessa direzione
+   ad ambiente, figure e ombre. Lampioni, candele e lumi che si vedono fanno pozze più piccole attorno a sé; il resto è penombra fredda.
+   Ogni strato ha i suoi colori in LUOGHI. Alla fine l'immagine passa da alone (solo sul fuoco), sfocatura fuori dal campo e
+   vignettatura. Senza il parametro niente di tutto questo viene creato.
    Il gioco non usa la codifica sRGB in uscita: i colori qui sono quelli che si vedono sullo schermo. */
 (function (root) {
   'use strict';
-  const STRATI = [0];
-  const FUOCHI = 6;          // la fiaccola di turno e fino a 5 lampioni
+  const STRATI = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const FUOCHI = 6;          // la luce del luogo e fino a 5 lumi che si vedono
   const CORPI = 12;          // figure che fanno ombra
   const ALTO = 4;            // quota massima scritta nella mappa delle altezze, in caselle
   const MARGINE = 4;         // caselle attorno al campo coperte dalla mappa delle altezze
@@ -20,10 +21,11 @@
   /* tutto l'aspetto si regola da qui */
   const GRAFICA = {
     esposizione: 0.9,        // luce generale
-    fiaccola: 1.9,           // forza del fuoco di chi è di turno (nemici: 70%)
-    lampioni: 0.18,
+    chiave: 0.8,             // forza della luce del luogo
+    lampioni: 0.6,
     fuoco: 3.0,              // quanto il fuoco pesa rispetto alla luce fredda
-    pietraFredda: 0.52,      // luce fredda di sempre, lontano dal fuoco
+    figure: 3.7,             // lo stesso per le figure dipinte, che devono staccare dal pavimento
+    pietraFredda: 0.42,      // luce fredda di sempre, lontano dal fuoco
     specchi: 1.0,            // riflessi di quello che sta attorno
     foschia: 0.5,            // quanto il fondo si schiarisce e perde colore
     rilievo: 0.055,          // crepe e bordi nella luce radente
@@ -31,8 +33,23 @@
     angoli: 0.55,            // buio dove gli arredi toccano terra
     alone: 0.85,             // solo su fuoco e vetri accesi
     saturazione: 1.03,
-    vignetta: 0.42
+    vignetta: 0.32
   };
+  /* luce del luogo (calda) e penombra (fredda) di ogni strato, in lineare; aria = quanto la foschia mangia il fondo */
+  const LUOGHI = [
+    { nome: 'porto di Haldrim, lanterne del molo', calda: [1, 0.52, 0.22], fredda: [0.62, 0.76, 1], aria: 1 },
+    { nome: 'banchi, luce di candele', calda: [1, 0.62, 0.3], fredda: [0.7, 0.76, 0.9], aria: 0.8 },
+    { nome: 'bosco, chiarore tra i rami', calda: [0.94, 0.88, 0.6], fredda: [0.55, 0.78, 0.76], aria: 1.1 },
+    { nome: 'orlo nella nebbia, sole velato', calda: [0.98, 0.9, 0.78], fredda: [0.78, 0.86, 1], aria: 1.6 },
+    { nome: 'tetti sommersi, lampare', calda: [1, 0.64, 0.32], fredda: [0.5, 0.8, 0.92], aria: 1.3 },
+    { nome: 'miniera, fuochi di galleria', calda: [1, 0.56, 0.28], fredda: [0.68, 0.74, 0.9], aria: 0.8 },
+    { nome: 'casa dei silenziosi, ceri dietro i veli', calda: [1, 0.74, 0.52], fredda: [0.76, 0.72, 1], aria: 1.1 },
+    { nome: 'grotta, funghi accesi', calda: [0.62, 0.95, 0.74], fredda: [0.42, 0.66, 0.86], aria: 1.3 },
+    { nome: 'carcere, bracieri', calda: [1, 0.47, 0.25], fredda: [0.72, 0.68, 0.82], aria: 0.8 },
+    { nome: 'archivio, lucerne', calda: [1, 0.68, 0.36], fredda: [0.74, 0.76, 0.86], aria: 0.9 },
+    { nome: 'ossario, cielo malato', calda: [0.96, 0.86, 0.56], fredda: [0.66, 0.78, 0.7], aria: 1.2 },
+    { nome: 'fondo, brace', calda: [1, 0.48, 0.32], fredda: [0.74, 0.56, 0.66], aria: 1 }
+  ];
   const n = (x) => (Number.isInteger(x) ? x + '.' : String(x));
   const attiva = (search, strato) => new URLSearchParams(search || '').get('luce') === 'viva' && STRATI.includes(strato | 0);
 
@@ -61,18 +78,16 @@
     float nF(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hF(i),hF(i+vec2(1.,0.)),f.x),mix(hF(i+vec2(0.,1.)),hF(i+vec2(1.,1.)),f.x),f.y);}`;
   /* da mettere in cima agli shader di pavimento, arredi e figure */
   const GLSL = `
-    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform vec4 uArea;uniform float uPassi;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;
+    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform vec4 uArea;uniform float uPassi;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;uniform vec3 uCalda;uniform vec3 uFredda;uniform float uAria;uniform float uPortata;uniform float uVecchi;
     ${RUMORE}
-    const vec3 AMBRA=vec3(1.,.59,.27);const vec3 BRACE=vec3(.92,.47,.22);
-    vec3 tintaF(float f){return mix(BRACE,AMBRA,smoothstep(.02,.55,f));}
     float quotaF(vec2 p){return texture2D(uQuote,(p-uArea.xy)*uArea.zw).r*${ALTO}.;}
     // quanta luce del fuoco l arriva in p: 1 = tutta
     float passaF(vec3 p,vec3 l,float passi){
-      float chiuso=0.,lungo=distance(p.xz,l.xz),caso=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      float chiuso=0.,lungo=distance(p.xz,l.xz),fino=min(1.,max(2.4-p.y,.3)/max(l.y-p.y,.01)),caso=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
       for(int i=0;i<18;i++){if(float(i)>=passi)break;
-        float t=(float(i)+caso)/passi;vec3 q=mix(p,l,t);
+        float t=(float(i)+caso)/passi*fino;vec3 q=mix(p,l,t);
         if(distance(q.xz,l.xz)<.3||t*lungo<.05)continue;
-        chiuso=max(chiuso,smoothstep(.0,.1+.12*t*lungo,quotaF(q.xz)-q.y));}
+        chiuso=max(chiuso,smoothstep(.0,.14+.16*t*lungo,quotaF(q.xz)-q.y));}
       if(uCorpiSi>.5)for(int i=0;i<${CORPI};i++){vec4 c=uCorpi[i];if(c.w<=0.)continue;
         vec2 d=l.xz-p.xz;float t=clamp(dot(c.xy-p.xz,d)/max(dot(d,d),1e-4),0.,1.);
         float lato=distance(p.xz+d*t,c.xy),y=mix(p.y,l.y,t),via=t*lungo;
@@ -80,6 +95,12 @@
         chiuso=max(chiuso,(1.-smoothstep(r*.55,r+.05+.1*via,lato))*(1.-smoothstep(c.z-.05-.15*via,c.z+.05,y))*smoothstep(.02,.16,via));}
       return 1.-chiuso;}
     float caloF(vec3 p,vec3 l,float forza){float d=distance(p,l);return forza*1.7/(1.45+d*d*.95)*smoothstep(7.5,2.5,d);}
+    // la luce del luogo è grande e lontana: cala da un lato all'altro della scena, e travi e arcate fuori campo la tagliano in lame
+    float chiaveF(vec3 p,vec4 l){float d=distance(p,l.xyz)/uPortata;
+      // si segue il raggio fino a terra, così la lama di luce è la stessa sul pavimento e su chi ci sta in piedi
+      vec2 v=p.xz-l.xz*p.y/l.y,verso=normalize(l.xz);float lungo=dot(v,verso),largo=dot(v,vec2(-verso.y,verso.x));
+      float lame=smoothstep(.3,.62,nF(vec2(largo*.62+9.,lungo*.13+4.))*.7+nF(vec2(largo*1.9,lungo*.2+8.))*.3);
+      return l.w*mix(.3,1.15,lame)/(.5+d*d*d*1.9);}
     vec2 nP3(vec3 n,vec3 p){vec3 a=abs(n);return a.y>max(a.x,a.z)?p.xz:a.x>a.z?p.zy:p.xy;}`;
   /* Da qui in giù la luce si calcola in lineare, come nella realtà, e si torna ai colori dello schermo con una curva da pellicola
      (ACES): le luci forti si piegano, non diventano bianco pieno. materia: 0 legno, 1 corda e tela, 2 pietra, 3 ferro */
@@ -92,11 +113,11 @@
     // quello che sta attorno, visto nella direzione d: buio in basso, un chiarore freddo dall'alto a destra, il caldo delle fiamme lontane
     vec3 attornoF(vec3 d,float r){float su=d.y*.5+.5,lama=max(dot(d,normalize(vec3(uAssi.x*6.-uAssi.z*5.,11.,uAssi.y*6.-uAssi.w*5.))),0.);
       return mix(vec3(.010,.009,.009),vec3(.040,.050,.064),smoothstep(.3,1.,su))+vec3(.30,.36,.44)*pow(lama,mix(26.,2.5,r))*mix(1.,.3,r);}
-    // colore vero del fuoco (circa 1900 gradi, un po' schiarito): vicino è più giallo, lontano più rosso
-    vec3 fuocoF(float f){return mix(vec3(1.,.36,.10),vec3(1.,.52,.21),smoothstep(.03,.7,f));}
+    // vicino la luce è più chiara, lontano più rossa
+    vec3 fuocoF(float f){return uCalda*mix(vec3(1.,.72,.5),vec3(1.),smoothstep(.03,.7,f));}
     // aria: più si va verso il fondo, più tutto diventa chiaro, spento e grigio freddo
-    vec3 ariaF(vec3 c,vec3 p){float via=smoothstep(1.5,9.,-dot(p.xz,uAssi.zw))*${n(GRAFICA.foschia)}*exp(-max(p.y,0.)*.35);
-      return mix(c,vec3(.020,.025,.032)+c*.35,via);}
+    vec3 ariaF(vec3 c,vec3 p){float via=min(.85,smoothstep(1.5,9.,-dot(p.xz,uAssi.zw))*${n(GRAFICA.foschia)}*uAria)*exp(-max(p.y,0.)*.35);
+      return mix(c,uFredda*.030*uAria+c*.35,via);}
     float strati(vec2 p){return nF(p*.31+7.)*.5+nF(p*1.27)*.3+nF(p*5.3+2.)*.2;}`;
   /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight */
   const LUCE_SCENA = (pavimento) => `
@@ -124,19 +145,24 @@
     ao=1.-${n(GRAFICA.angoli)}*min(chiusa/3.4,1.)*dritto;
     if(uCorpiSi>.5)for(int i=0;i<${CORPI};i++){vec4 c=uCorpi[i];if(c.w>0.){vec2 d=vMondo.xz-c.xy;ao*=1.-(.75*exp(-dot(d,d)*42.)+.3*exp(-dot(d,d)*9.))*dritto;}}` : `
     // ARREDI. materia di ogni pezzo, ruvidezza e metallo diversi punto per punto
-    float legno=1.-step(.5,abs(vMat)),corda=1.-step(.5,abs(vMat-1.)),sasso=1.-step(.5,abs(vMat-2.)),metallo=1.-step(.5,abs(vMat-3.));
-    float lume0=chiaroreV(diffuseColor.rgb),rif0=.30*legno+.42*corda+.37*sasso+.24*metallo;
+    float legno=1.-step(.5,abs(vMat)),corda=1.-step(.5,abs(vMat-1.)),sasso=1.-step(.5,abs(vMat-2.)),metallo=1.-step(.5,abs(vMat-3.)),osso=1.-step(.5,abs(vMat-4.)),carne=1.-step(.5,abs(vMat-5.)),verde=1.-step(.5,abs(vMat-6.));
+    float lume0=chiaroreV(diffuseColor.rgb),rif0=.30*legno+.42*corda+.37*sasso+.24*metallo+.42*osso+.32*carne+.30*verde;
     ao=clamp(lume0/rif0,.05,1.15);float fine=texture2D(uPietra,qP/3.1).r;
     // rilievo: venature e trefoli stanno già nella texture, qui prendono spessore
     vec3 pX=dFdx(vMondo),pY=dFdy(vMondo),r1=cross(pY,nB),r2=cross(nB,pX);float det=dot(pX,r1),alt=lume0*2.2+fine*.5*(sasso+.4*metallo);
     nR=normalize(abs(det)*nB-sign(det)*(dFdx(alt)*r1+dFdy(alt)*r2)*(.010*legno+.012*corda+.022*sasso+.006*metallo));
     float ruggine=smoothstep(.42,.66,macchia+.25*(grana-.5)),vena=nF(vec2(qG.x*3.,qG.y*46.))*.5+nF(vec2(qG.x*38.,qG.y*4.))*.5;
-    colore=legno*mix(vec3(.125,.070,.038),vec3(.215,.135,.080),smoothstep(.25,.75,macchia))*(.72+.55*vena)
+    colore=legno*mix(vec3(.105,.070,.044),vec3(.205,.148,.098),smoothstep(.25,.75,macchia))*(.72+.55*vena)
       +corda*mix(vec3(.270,.200,.120),vec3(.390,.310,.200),macchia)
       +sasso*mix(vec3(.120,.113,.105),vec3(.230,.218,.200),macchia)*(.45+fine*1.35)
+      +osso*mix(vec3(.300,.250,.175),vec3(.480,.430,.340),macchia)*(.8+.3*vena)
+      +carne*mix(vec3(.110,.030,.030),vec3(.240,.085,.075),macchia)
+      +verde*mix(vec3(.050,.062,.026),vec3(.110,.120,.055),macchia)
       +metallo*mix(vec3(.460,.450,.435),vec3(.090,.036,.016),ruggine*.8);
+    // gli accenti già dipinti (sigilli, stoffe rosse, lamiere) restano del loro colore
+    float tinge=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),accento=smoothstep(.45,.75,(tinge-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(tinge,.02));colore=mix(colore,lineare(diffuseColor.rgb)*1.3,accento*step(3.5,vMat+step(.5,uVecchi)*9.));
     ferro=metallo*(1.-ruggine);
-    ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+metallo*mix(.30+.2*grana,.85,ruggine);
+    ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+osso*(.62+.2*grana)+carne*(.34+.3*grana)+verde*.82+metallo*mix(.30+.2*grana,.85,ruggine);
     float spigolo=smoothstep(.25,1.1,length(fwidth(nB)))*(1.-corda);
     colore=mix(colore,colore*1.7+.015,spigolo*.45);ruvido=mix(ruvido,ruvido*.75,spigolo*metallo);
     colore*=mix(1.,.45,smoothstep(.30,.0,vMondo.y)*(.5+.5*macchia));                          // sporco vicino a terra
@@ -145,14 +171,15 @@
     ao=min(ao,1.);
     vec3 f0=mix(vec3(.035),colore,ferro),opaco=colore*(1.-ferro);
     // luce fredda di sempre: arriva tiene già il sole basso con le sue ombre
-    vec3 freddo=vec3(.62,.76,1.)*${n(GRAFICA.pietraFredda)}*arriva*(.35+.9*fascio(vMondo.xz))*mix(.5,1.,chiaro);
+    vec3 freddo=uFredda*${n(GRAFICA.pietraFredda)}*mix(1.,arriva,.3)*(.35+.9*fascio(vMondo.xz))*mix(.5,1.,chiaro);
     float cielo=.6+.4*nR.y;
     vec3 luce=opaco*freddo*cielo*ao;
     vec3 rif=reflect(-vista,nR);float nv=max(dot(nR,vista),0.);
     luce+=attornoF(rif,ruvido)*(f0+(max(vec3(1.-ruvido),f0)-f0)*pow(1.-nv,5.))*ao*${n(GRAFICA.specchi)}*(${pavimento ? '1.' : '1.+2.*ferro'});
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
-      float calo=caloF(vMondo,f.xyz,f.w);if(calo<.006)continue;
-      vec3 dir=normalize(f.xyz-vMondo);float passa=i==0||uFine>1.5?passaF(vMondo+nB*.05,f.xyz,i==0?uPassi:uPassi*.5):1.;
+      float calo=i==0?chiaveF(vMondo,f):caloF(vMondo,f.xyz,f.w);if(calo<.006)continue;
+      vec3 dir=normalize(f.xyz-vMondo);// le ombre della luce del luogo sono quelle vere della scena (mappa delle ombre), con la stessa direzione delle sagome a terra
+      float passa=i==0?smoothstep(.5,.95,arriva):uFine>1.5?passaF(vMondo+nB*.05,f.xyz,uPassi*.5):1.;
       vec3 tinta=fuocoF(calo);float lam=max(dot(nR,dir)*.9+.1,0.);
       // rimbalzo: anche dove il fuoco non arriva diretto resta un po' del suo colore
       luce+=opaco*tinta*calo*${n(GRAFICA.fuoco)}*(lam*passa*mix(ao,1.,.4)+.035*ao);
@@ -171,12 +198,12 @@
     vec3 pittura=lineare(texture2D(map,vUv).rgb)*.92*diffuse;float tinta0=chiaroreV(pittura);pittura=max(mix(vec3(tinta0),pittura*(.7+tinta0*1.6),1.2),0.);
     float pelle=smoothstep(.12,.32,(pittura.r-pittura.b)/max(pittura.r,.01))*smoothstep(.05,.16,tinta0);
     float alto=smoothstep(-.02,.45,vQuota);
-    vec3 luce=pittura*vec3(.66,.78,1.)*.95*(.7+.3*gira+.3*su)*fascio(vPiede);
+    vec3 luce=pittura*uFredda*.95*(.7+.3*gira+.3*su)*fascio(vPiede);
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
-      float c=caloF(qui,f.xyz,f.w);if(c<.006)continue;vec2 d=normalize(f.xz-vPiede+1e-4);
+      float c=i==0?chiaveF(qui,f):caloF(qui,f.xyz,f.w);if(c<.006)continue;vec2 d=normalize(f.xz-vPiede+1e-4);
       float lato=dot(d,uAssi.xy),fronte=dot(d,uAssi.zw),gx=gira*lato,resta=sqrt(max(0.,1.-gira*gira));
       float lam=smoothstep(-.35,1.15,gx*.75+(fronte*.3+.5)*resta);
-      vec3 t=mix(fuocoF(c),vec3(.8),.3)*c*${n(GRAFICA.fuoco * 0.85)};
+      vec3 t=mix(fuocoF(c),vec3(.8),.3)*c*${n(GRAFICA.figure)};
       luce+=pittura*t*lam+pittura*vec3(1.,.32,.16)*t*pelle*.18*(1.-lam);
       luce+=t*.16*pow(max(gx,0.),2.)*(1.-smoothstep(-.2,.6,fronte));}
     luce*=mix(.28,1.,alto);
@@ -193,6 +220,16 @@
     if (caldo < 0.15) return forte < 80 ? 3 : 2;
     return caldo < 0.235 && forte > 96 ? 1 : 0;
   }
+  /* gli arredi non ancora rifatti hanno un atlante grigio: lì la materia si legge dal nome del modello */
+  const NOMI = [
+    [5, /^(massa|carne|gola|occhio|tentacoli|vene|sangue|mani|mano)/],
+    [4, /^(oss|costole|teschi|denti|mascella|vertebre|zann|cumulo|montagna|cera|ceri|conchiglie|spuntoni|gabbia_gigante)/],
+    [6, /^(erba|cespuglio|canne|alghe|muretto_edera|frutti)/],
+    [3, /^(campan|gong|grande_gong|grande_campana|gabbi|caten|colonna_catene|ringhiera|lanterna|lume|lucciole|attrezzi|piccone|scafandro|barriera|cancello|grata|braciere|lama|picchetti|rotaia|ceppi)/],
+    [1, /^(fasce|fagotti|colonna_fasciata|paravento|corda|libri|fogli|rotoli|pile|rete)/],
+    [0, /^(ceppo|albero|grande_albero|tronco|radic|palo|assi|relitto|puntello|legname|barca|scaffale|biblioteca|scrittoio|leggio|barricata|carrello|ponte|patibolo|ballatoi|tavolaccio|panca|banco|binari|sterp|galleria|argano)/]
+  ];
+  const daNome = (nome) => (NOMI.find(([, r]) => r.test(nome)) || [2])[0];
   /* un numero per vertice; i triangoli che condividono vertici sono un pezzo solo */
   function materie(uv, ind, tela) {
     const n = uv.length / 2, capo = new Int32Array(n).map((_, i) => i);
@@ -216,59 +253,39 @@
   }
 
   /* tutto quello che serve a un tabellone. scena: la THREE.Scene; assi: {dx,dz,vx,vz} di js/scena4.js */
-  function crea(THREE, renderer, scena, { fermo = false } = {}) {
+  function crea(THREE, renderer, scena, { fermo = false, sole = { destra: 6, alto: 11, fondo: 5 } } = {}) {
     const vuota = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     vuota.needsUpdate = true;
     const uniformi = {
       uFuochi: { value: Array.from({ length: FUOCHI }, () => new THREE.Vector4()) },
       uCorpi: { value: Array.from({ length: CORPI }, () => new THREE.Vector4()) },
       uQuote: { value: vuota }, uArea: { value: new THREE.Vector4(0, 0, 1, 1) },
-      uPassi: { value: 18 }, uCorpiSi: { value: 1 }, uTempoF: { value: 0 }, uFine: { value: 2 }
+      uPassi: { value: 18 }, uCorpiSi: { value: 1 }, uTempoF: { value: 0 }, uFine: { value: 2 },
+      uCalda: { value: new THREE.Vector3() }, uFredda: { value: new THREE.Vector3() }, uAria: { value: 1 }, uPortata: { value: 7 }, uVecchi: { value: 0 }
     };
-    const V = { uniformi, gradino: GRADINI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 } };
+    const V = { uniformi, gradino: GRADINI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 }, misura: [10, 10] };
+    V.luogo = (strato) => {
+      const l = LUOGHI[strato] || LUOGHI[0];
+      uniformi.uCalda.value.fromArray(l.calda); uniformi.uFredda.value.fromArray(l.fredda); uniformi.uAria.value = l.aria;
+    };
     const gruppo = new THREE.Group();
     scena.add(gruppo);
-    let lampade = [], quote = null, posto = null, forza = 0, prima = 0;
+    let lampade = [], quote = null;
 
-    /* ---------- fiamme ---------- */
-    const matFiamma = (seme, tipo) => new THREE.ShaderMaterial({
-      uniforms: { uT: uniformi.uTempoF, uS: { value: seme }, uF: { value: 1 }, uPassi: uniformi.uPassi }, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
-      blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: 'varying vec2 vP;void main(){vP=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 vP;uniform float uT;uniform float uS;uniform float uF;uniform float uPassi;${RUMORE}
-        void main(){vec2 p=vec2(vP.x*2.-1.,vP.y);float t=uT*1.5+uS*17.;
-          ${tipo === 'fiamma' ? `
-          // tre veli uno dentro l'altro: rosso trasparente fuori, arancio in mezzo, giallo chiaro alla base
-          float su=p.y;p.x+=(nF(vec2(su*2.2-t*1.3,uS*9.))-.5)*.6*su*su;
-          float lingue=nF(vec2(p.x*4.+uS*5.,su*3.4-t*2.2))*.6+nF(vec2(p.x*9.,su*7.-t*3.4))*.4;
-          float sagoma=abs(p.x)/(.80*pow(max(su+.03,0.),.42)*pow(max(1.-su,0.),.85)+.012)+(lingue-.45)*.9*smoothstep(.1,.9,su);
-          float velo=1.-smoothstep(.25,1.1,sagoma),mezzo=(1.-smoothstep(.1,.8,sagoma))*(1.-smoothstep(.35,.85,su+lingue*.2)),cuore=(1.-smoothstep(0.,.55,sagoma))*(1.-smoothstep(.12,.55,su+lingue*.15));
-          velo*=smoothstep(0.,.07,su)*(.55+.75*lingue);
-          vec3 c=vec3(.75,.13,.02)*velo+vec3(.95,.42,.07)*mezzo+vec3(.7,.75,.42)*cuore;
-          if(uPassi<.5)c/=max(1.,max(c.r,c.g)*1.05); // senza passaggio finale le luci oltre il massimo diventerebbero gialle
-          gl_FragColor=vec4(c*uF,clamp(velo*.18+mezzo*.35+cuore*.4,0.,.85)*uF);` : `
-          float d=length(vec2(p.x,p.y*2.-1.));float a=pow(max(0.,1.-d),2.6)*uF*.2;gl_FragColor=vec4(vec3(1.,.5,.17)*a,0.);`}
-        }`
-    });
-    const legnoGeo = new THREE.CylinderGeometry(0.028, 0.018, 0.86, 7);
-    const testaGeo = new THREE.CylinderGeometry(0.052, 0.036, 0.13, 8);
+    /* ---------- aloni dei lumi ---------- */
     const quadro = new THREE.PlaneGeometry(1, 1);
-    const fiaccola = new THREE.Group();
-    const asta = new THREE.Mesh(legnoGeo, new THREE.MeshBasicMaterial({ color: 0x2a1c12 }));
-    asta.position.y = 0.43;
-    const testa = new THREE.Mesh(testaGeo, new THREE.MeshBasicMaterial({ color: 0x5a2c10 }));
-    testa.position.y = 0.88;
-    fiaccola.add(asta, testa);
-    const cartello = (seme, tipo, w, h, ordine) => {
-      const m = new THREE.Mesh(quadro, matFiamma(seme, tipo));
+    const cartello = (seme, w, h) => {
+      const m = new THREE.Mesh(quadro, new THREE.ShaderMaterial({
+        uniforms: { uF: { value: 1 }, uCalda: uniformi.uCalda }, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+        vertexShader: 'varying vec2 vP;void main(){vP=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'varying vec2 vP;uniform float uF;uniform vec3 uCalda;void main(){float a=pow(max(0.,1.-length(vP*2.-1.)),2.6)*uF*.2;gl_FragColor=vec4(sqrt(uCalda)*a,0.);}'
+      }));
       m.scale.set(w, h, 1);
-      m.renderOrder = ordine;
+      m.renderOrder = 7;
       m.frustumCulled = false;
       return m;
     };
-    const fiamma = cartello(1, 'fiamma', 0.66, 0.72, 7), alone = cartello(1, 'alone', 2, 2, 7);
-    fiaccola.visible = fiamma.visible = alone.visible = false;
-    gruppo.add(fiaccola, fiamma, alone);
     const aloni = [];
 
     /* ---------- polvere e scintille: si muovono da sole nello shader ---------- */
@@ -291,18 +308,18 @@
     };
     const polvere = punti(NP, `void main(){
         vec3 p=vec3((fract(seme.x+uTempoF*.006*(seme.w-.5)+.02*sin(uTempoF*.21+seme.y*40.))-.5)*uCampo.x,.12+1.7*fract(seme.y+uTempoF*.008*(.3+seme.z)),(fract(seme.z+uTempoF*.005)-.5)*uCampo.y);
-        float l=0.;for(int i=0;i<${FUOCHI};i++){float d=distance(p,uFuochi[i].xyz);l+=uFuochi[i].w*exp(-d*d*.9);}
+        float l=0.;for(int i=0;i<${FUOCHI};i++){float d=distance(p,uFuochi[i].xyz);l+=i==0?uFuochi[0].w*.16:uFuochi[i].w*exp(-d*d*.9);}
         vA=min(l,1.2)*(.35+.65*seme.w)*smoothstep(0.,.3,p.y)*(.6+.4*sin(uTempoF*.9+seme.x*50.));vC=0.;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_PointSize=uPx*(.018+.02*seme.w);}`,
       'gl_FragColor=vec4(vec3(1.,.68,.38)*vA*.42*(1.-smoothstep(.2,1.,d)),0.);');
     const scintille = punti(NS, `void main(){
-        int k=int(seme.x*2.2)>0?int(floor(seme.y*${FUOCHI}.)):0;vec4 f=uFuochi[0];
+        int k=1+int(floor(seme.y*${FUOCHI - 1}.));vec4 f=vec4(0.);
         for(int i=1;i<${FUOCHI};i++)if(i==k)f=uFuochi[i];
         float v=fract(seme.z+uTempoF*(.22+.3*seme.w)),giro=floor(seme.z+uTempoF*(.22+.3*seme.w));
         float c=fract(seme.x*91.+giro*.37);
-        vec3 p=f.xyz+vec3(0.,k==0?.36:0.,0.)+vec3((c-.5)*.16+sin(v*6.+c*20.)*.09*v+(c-.5)*.5*v,.1+v*(.7+.5*seme.y),sin(v*5.+c*31.)*.09*v);
+        vec3 p=f.xyz+vec3((c-.5)*.16+sin(v*6.+c*20.)*.09*v+(c-.5)*.5*v,.1+v*(.7+.5*seme.y),sin(v*5.+c*31.)*.09*v);
         // le lampade chiuse da un vetro ne fanno poche
-        vA=f.w>0.?(1.-v)*smoothstep(0.,.08,v)*step(k==0?.25:.86,fract(c*13.)):0.;vC=v;
+        vA=f.w>0.?(1.-v)*smoothstep(0.,.08,v)*step(.8,fract(c*13.)):0.;vC=v;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_PointSize=uPx*(.02+.016*c)*(1.-.5*v);}`,
       'gl_FragColor=vec4(mix(vec3(1.7,.9,.35),vec3(.9,.2,.04),vC)*vA*(1.-smoothstep(.25,1.,d)),0.);');
 
@@ -313,7 +330,15 @@
       fragmentShader: `varying float vY;void main(){gl_FragColor=vec4(clamp(vY/${ALTO}.,0.,1.),0.,0.,1.);}`
     });
     /* prima di vestire gli arredi: dice di che materia è ogni pezzo */
-    V.materie = (geo, atlante) => {
+    V.materie = (geo, atlante, nuovi) => {
+      const pezzi = nuovi ? null : geo.userData.pezzi;
+      uniformi.uVecchi.value = pezzi ? 1 : 0;
+      if (pezzi) {
+        const m = new Float32Array(geo.attributes.position.count);
+        for (const p of pezzi) m.fill(daNome(p.n), p.da, p.da + p.v);
+        geo.setAttribute('materia', new THREE.BufferAttribute(m, 1));
+        return;
+      }
       const c = document.createElement('canvas');
       c.width = c.height = 1024;
       const g = c.getContext('2d', { willReadFrequently: true });
@@ -322,6 +347,7 @@
       geo.setAttribute('materia', new THREE.BufferAttribute(materie(Float32Array.from(uv.array, (x) => x / q), geo.index.array, g.getImageData(0, 0, 1024, 1024)), 1));
     };
     V.mappa = (mesh, cols, rows) => {
+      V.misura = [cols, rows];
       const w = cols + MARGINE * 2, h = rows + MARGINE * 2;
       uniformi.uArea.value.set(-w / 2, -h / 2, 1 / w, 1 / h);
       for (const p of [polvere, scintille]) p.material.uniforms.uCampo.value.set(cols + 1.5, rows + 1.5);
@@ -350,49 +376,28 @@
       const a = mesh.geometry.attributes;
       if (a.lume) lampade = trovaLampade(a.position.array, a.lume.array, mesh.scale.y, FUOCHI - 1, [cols / 2 + 1.5, rows / 2 + 1.5]);
       lampade.forEach((l, i) => {
-        const m = cartello(i + 3, 'alone', 0.95, 0.95, 7);
+        const m = cartello(i + 3, 0.95, 0.95);
         m.position.set(l.x, l.y, l.z);
         aloni.push(m);
         gruppo.add(m);
       });
     };
 
-    /* a ogni fotogramma. figure: [{x,z,alto,turno,nemico,verso}]; torna vero mentre la fiaccola cambia mano */
+    /* a ogni fotogramma. figure: [{x,z,alto}] */
     V.muovi = (ora, figure, camera) => {
-      const t = fermo ? 4 : (ora / 1000) % 3600, a = V.assi, dt = Math.min(0.1, Math.max(0, (ora - prima) / 1000));
-      prima = ora;
+      const t = fermo ? 4 : (ora / 1000) % 3600, a = V.assi, f = uniformi.uFuochi.value;
       uniformi.uTempoF.value = t;
-      const f = uniformi.uFuochi.value, di = figure.find((q) => q.turno);
-      let muove = false;
-      if (di) {
-        // accanto a chi è di turno, dietro la spalla: non copre il volto né chi ha davanti
-        const lato = -(di.verso || 1) * 0.37;
-        const meta = { x: di.x + a.dx * lato - a.vx * 0.34, z: di.z + a.dz * lato - a.vz * 0.34 };
-        const k = !posto || fermo ? 1 : 1 - Math.exp(-dt * 9);
-        posto = posto ? { x: posto.x + (meta.x - posto.x) * k, z: posto.z + (meta.z - posto.z) * k } : meta;
-        muove = Math.hypot(meta.x - posto.x, meta.z - posto.z) > 0.01;
-      }
-      // se per un momento non tocca a nessuno (fine dello scontro) la fiaccola resta dov'è, più bassa
-      const voluta = di ? GRAFICA.fiaccola * (di.nemico ? 0.7 : 1) : posto ? GRAFICA.fiaccola * 0.7 : 0;
-      forza += (voluta - forza) * (fermo ? 1 : 1 - Math.exp(-dt * 6));
-      if (posto) {
-        const vivo = fermo ? 1 : tremolio(t, 1);
-        f[0].set(posto.x + (fermo ? 0 : 0.022 * Math.sin(t * 5.3)), 1.3 + (fermo ? 0 : 0.03 * Math.sin(t * 6.7 + 1)), posto.z + (fermo ? 0 : 0.022 * Math.cos(t * 4.1)), forza * vivo);
-        fiaccola.visible = fiamma.visible = alone.visible = forza > 0.05;
-        fiaccola.position.set(posto.x, 0, posto.z);
-        fiamma.position.set(posto.x, 1.22, posto.z);
-        alone.position.set(posto.x, 1.1, posto.z);
-        fiamma.material.uniforms.uF.value = Math.min(1, forza * 1.2);
-        alone.material.uniforms.uF.value = forza * vivo;
-      }
+      // la luce del luogo: a destra e dietro, fuori dal campo; respira appena
+      const lungo = Math.hypot(V.misura[0], V.misura[1]) * 0.5 + 2.6, k = (lungo * 1.25) / Math.hypot(sole.destra, sole.alto, sole.fondo);
+      f[0].set((a.dx * sole.destra - a.vx * sole.fondo) * k, sole.alto * k, (a.dz * sole.destra - a.vz * sole.fondo) * k, GRAFICA.chiave * (fermo ? 1 : 0.6 + 0.4 * tremolio(t * 0.7, 1)));
+      uniformi.uPortata.value = lungo * 1.45;
       for (let i = 1; i < FUOCHI; i++) {
         const l = lampade[i - 1], vivo = fermo ? 1 : tremolio(t * 0.8, i + 2);
         if (l) { f[i].set(l.x, l.y, l.z, GRAFICA.lampioni * vivo); aloni[i - 1].material.uniforms.uF.value = 0.9 * vivo; } else f[i].set(0, -9, 0, 0);
       }
       const c = uniformi.uCorpi.value;
       for (let i = 0; i < CORPI; i++) { const q = figure[i]; if (q) c[i].set(q.x, q.z, q.alto, 0.2); else c[i].set(0, 0, 1, 0); }
-      for (const m of [fiamma, alone, ...aloni]) m.quaternion.copy(camera.quaternion);
-      return muove;
+      for (const m of aloni) m.quaternion.copy(camera.quaternion);
     };
 
     /* ---------- passaggio finale ---------- */
@@ -487,7 +492,7 @@
     return V;
   }
 
-  const API = { STRATI, GRAFICA, riconosci, materie, FISICA, FUOCHI, CORPI, GRADINI, attiva, tremolio, trovaLampade, GLSL, LUCE_SCENA, LUCE_FIGURA, crea };
+  const API = { STRATI, GRAFICA, LUOGHI, daNome, riconosci, materie, FISICA, FUOCHI, CORPI, GRADINI, attiva, tremolio, trovaLampade, GLSL, LUCE_SCENA, LUCE_FIGURA, crea };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_LUCE4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

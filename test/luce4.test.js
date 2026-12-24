@@ -4,7 +4,8 @@ const L = require('../js/luce4.js');
 
 test('luce viva: si accende solo con ?luce=viva e solo sugli strati previsti', () => {
   assert.equal(L.attiva('?luce=viva', 0), true);
-  assert.equal(L.attiva('?ui=aaa&luce=viva', 1), false);
+  assert.equal(L.attiva('?ui=aaa&luce=viva', 11), true);
+  assert.equal(L.attiva('?luce=viva', 12), false);
   assert.equal(L.attiva('', 0), false);
   assert.equal(L.attiva('?luce=altro', 0), false);
 });
@@ -44,4 +45,15 @@ test('riconosce la materia di un pezzo dalla sua tinta', () => {
   assert.equal(L.riconosci(tanti([60, 59, 57])), 3);   // ferro
   // gli angoli bui non cambiano la risposta
   assert.equal(L.riconosci([...tanti([97, 93, 88]), ...tanti([8, 5, 2])]), 2);
+});
+
+test('ogni strato ha la sua luce e ogni arredo la sua materia', () => {
+  assert.equal(L.LUOGHI.length, 12);
+  for (const l of L.LUOGHI) for (const v of [...l.calda, ...l.fredda]) assert.ok(v > 0 && v <= 1);
+  assert.equal(L.daNome('scaffale_caduto'), 0);
+  assert.equal(L.daNome('libri'), 1);
+  assert.equal(L.daNome('macerie'), 2);
+  assert.equal(L.daNome('gong_velato'), 3);
+  assert.equal(L.daNome('teschi'), 4);
+  assert.equal(L.daNome('tentacoli_bassi'), 5);
 });
