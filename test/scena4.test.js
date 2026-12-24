@@ -7,9 +7,10 @@ const S = require('../js/scena4.js');
 test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   assert.equal(S.scelta('?ui=aaa', 'classica', 0), null);
   assert.equal(S.scelta('', undefined, 0), null);
-  assert.equal(S.scelta('', 'aaa', 9), null);
-  assert.ok(S.scelta('?strati=tutti', 'aaa', 9));
-  assert.equal(S.scelta('?strati=tutti', 'classica', 9), null);
+  assert.ok(S.scelta('', 'aaa', 9));
+  assert.equal(S.scelta('?strati=pronti', 'aaa', 9), null);
+  assert.ok(S.scelta('?strati=pronti', 'aaa', 1));
+  assert.equal(S.scelta('', 'classica', 9), null);
   assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false });
   assert.equal(S.scelta('?eroe=3d', 'aaa', 0).eroe3d, true);
   assert.equal(S.scelta('?figure=dipinte', 'aaa', 0).eroe3d, false);

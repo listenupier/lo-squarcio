@@ -26,7 +26,7 @@ Il contorno degli arredi costa circa un 15-30% di disegno in più (misura con sc
 - `cuoci_v4.py <strato-NN-oggetti.blend> <strato>`: solo gli oggetti 3D, `art/arredi/strato_NNv4.js` (1 minuto). Haldrim e Vessarak hanno i pezzi scelti a mano, gli altri la ricetta automatica.
 - Se un comando sta appoggiato sopra la mappa, chi disegna l'interfaccia mette su `.board3d-wrap` le variabili CSS
   `--mappa-sopra`, `--mappa-sotto`, `--mappa-sinistra`, `--mappa-destra` (pixel coperti): il campo si centra in quel che resta.
-- Gli strati si accendono da soli quando il pacchetto è completo. `?strati=tutti` mostra anche gli altri, con la pietra in prestito.
+- Gli strati senza disegni sono accesi con la pietra in prestito, che sparisce da sola quando il pacchetto è completo. `?strati=pronti` li mostra com'erano prima.
 
 ## Terreno, movimenti ed eroe 3D (stile v4)
 - `js/terra4.js`: lastre, voragini e ciglio, calcolati dalla mappa. `js/gesti4.js`: respiro, passi, affondi, segni dei poteri (un potere nuovo va aggiunto a `POTERI`).

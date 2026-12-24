@@ -5,7 +5,7 @@ Procedimento, uguale per ogni consegna:
 1. **Controllo**, senza toccare il gioco: `python3 scripts/asset/importa.py pacchetto.zip`
 2. Guardare `/tmp/asset/foglio.jpg`: il programma non vede facce schiacciate, scritte dentro le immagini o costumi diversi tra fronte e retro. Questo passo resta a occhio.
 3. Se c'è da rifare qualcosa, in fondo al rapporto c'è il testo da dare a Pietro per ChatGPT. I pezzi buoni si montano lo stesso.
-4. **Montaggio**: lo stesso comando con `--monta`. Converte, copia in `art/`, scrive misure ed elenco in `js/asset4.js` e alza la versione. Uno strato si accende da solo quando ha pietra, fondale e oggetti; le armi speciali quando ci sono tutte.
+4. **Montaggio**: lo stesso comando con `--monta`. Converte, copia in `art/`, scrive misure ed elenco in `js/asset4.js` e alza la versione. Uno strato lascia i pezzi provvisori da solo quando ha pietra, fondale e oggetti; le armi speciali quando ci sono tutte.
 5. `node --test test/*.test.js`, uno sguardo allo scontro (`?locale&demo=scontro5e&strato=N&giocatori=4`), commit, demo.
 
 Per i pacchetti con oggetti 3D serve Blender come modulo, una volta sola: `python3.13 -m venv /tmp/bv && /tmp/bv/bin/pip install bpy pillow numpy`, poi si usa `/tmp/bv/bin/python` al posto di `python3`. Circa un minuto a strato.
@@ -28,6 +28,6 @@ La cartella non conta, il nome sì.
 Non passano di qui, si montano a mano: schermate e componenti dell'interfaccia, effetti animati, volti quadrati, figure degli alleati (il gioco le cerca come `alleato-<id>`).
 
 ## Finché non arrivano i disegni
-`?strati=tutti` mostra i dieci strati mancanti già nello stile nuovo: pietra di Haldrim o Vessarak, vecchi arredi senza colore, vecchio sfondo in grigio (`strato-NN-fondale-provvisorio.webp`). Limiti: dove lo strato ha acqua o melma si vede una voragine, e i nemici sono le miniature vecchie.
+I dieci strati mancanti si vedono già nello stile nuovo (Pietro, 24 dicembre): pietra di Haldrim o Vessarak, vecchi arredi senza colore, vecchio sfondo in grigio (`strato-NN-fondale-provvisorio.webp`). Limiti: dove lo strato ha acqua o melma si vede una voragine, e i nemici sono le miniature vecchie. `?strati=pronti` li mostra com'erano prima.
 
 Prove dell'importatore: `python3 scripts/asset/prova.py`.

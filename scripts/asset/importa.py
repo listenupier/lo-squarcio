@@ -157,8 +157,8 @@ def main():
                 elif t == 'strato':
                     if i in cotti: shutil.copy(cotti[i], os.path.join(RADICE, 'art/arredi', os.path.basename(cotti[i])))
                     m = strato_completo(voci[i])
-                    if m: note.append(f"{voci[i]['nome']}: non ancora acceso, mancano {', '.join(m)}")
-                    elif voci[i]['strato'] > 1: D['strati'][str(voci[i]['strato'])] = {'lastre': 3.6}; note.append(f"{voci[i]['nome']}: strato completo, acceso")
+                    if m: note.append(f"{voci[i]['nome']}: resta provvisorio, mancano {', '.join(m)}")
+                    elif voci[i]['strato'] > 1: D['strati'][str(voci[i]['strato'])] = {'lastre': 3.6}; note.append(f"{voci[i]['nome']}: strato completo, via i pezzi provvisori")
                 else: D['immagini'] = sorted({*D['immagini'], i})
             D['armiComplete'] = all(v['id'] in D['immagini'] for v in voci.values() if v['tipo'] == 'oggetto')
             if D['armiComplete']: note.append('tutte le armi speciali hanno il disegno: accese nel gioco')
