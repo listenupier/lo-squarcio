@@ -37,7 +37,7 @@ test('8 lati: solo chi è stato fotografato, e il lato giusto da ogni parte del 
   assert.ok(Math.abs(q.figura[0][0] + q.figura[1][0]) < 1e-9); // l'asse sta nel mezzo: girandosi non scivola
 });
 
-test('figure dipinte: mai mescolate con le miniature', () => {
+test('figure dipinte: gli eroi ognuno per sé, i nemici tutti o nessuno', () => {
   const borin = { razza: 'nano', classe: 'guerriero' }, altro = { razza: 'ignota', classe: 'monaco' }, sodd = { nemico: 'sodd', strato: 0 };
   assert.equal(S.dipinta(borin).file, 'borin');
   assert.equal(S.dipinta(altro), null);
@@ -47,7 +47,8 @@ test('figure dipinte: mai mescolate con le miniature', () => {
   assert.ok(!S.usaDipinte('modelli', [borin]));
   assert.ok(!S.usaDipinte('auto', []));
   assert.deepEqual(S.partiDipinte('auto', [borin, { nemico: 'Ombrell' }]), { eroi: true, nemici: false });
-  assert.deepEqual(S.partiDipinte('auto', [borin, altro, sodd]), { eroi: false, nemici: true });
+  assert.deepEqual(S.partiDipinte('auto', [borin, altro, sodd]), { eroi: true, nemici: true }); // a uno manca la figura: la perde solo lui
+  assert.deepEqual(S.partiDipinte('modelli', [borin, sodd]), { eroi: false, nemici: false });
 });
 
 test('eroi generici: ogni razza, genere e classe del gioco ha la sua figura, fronte e retro', () => {

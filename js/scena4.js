@@ -17,7 +17,7 @@
   const scena = (s) => SCENE[s | 0] || inPrestito(s | 0);
   const acceso = (strato, search) => STRATI.includes(strato | 0) || new URLSearchParams(search || '').get('strati') !== 'pronti';
   const nomeStrato = (s) => 'strato-' + String((s | 0) + 1).padStart(2, '0');
-  const FIGURE_PREDEFINITE = 'auto';        // dipinte solo se tutti in campo ce l'hanno: i due stili non si mescolano
+  const FIGURE_PREDEFINITE = 'auto';        // dipinte per chi ce l'ha; i nemici solo se ce l'hanno tutti (partiDipinte)
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
   const VERSIONE = '20261225f';
@@ -92,13 +92,14 @@
   }
   /* quale degli 8 lati si vede: 0 = guarda chi gioca, 2 = destra dello schermo, 4 = di spalle. rotta e g in radianti */
   const latoOtto = (rotta, g) => ((Math.round((rotta - g) / (Math.PI / 4)) % 8) + 8) % 8;
-  /* vero = tutto il campo con le sagome dipinte */
+  /* vero = tutti questi hanno la sagoma dipinta */
   function usaDipinte(figure, aspetti) {
     if (figure === 'modelli') return false;
     return aspetti.length > 0 && aspetti.every((a) => dipinta(a, figure === 'dipinte'));
   }
-  /* eroi e nemici si decidono a parte: in uno strato dove i nemici non sono ancora disegnati gli eroi restano come sono */
-  const partiDipinte = (figure, aspetti) => ({ eroi: usaDipinte(figure, aspetti.filter((a) => a && !a.nemico && !a.alleato)), nemici: usaDipinte(figure, aspetti.filter((a) => a && a.nemico)) });
+  /* gli eroi ognuno per conto suo: chi non ha la figura resta miniatura (o ritratto), gli altri tengono la loro.
+     I nemici tutti o nessuno: nello stesso branco i due stili non si mescolano */
+  const partiDipinte = (figure, aspetti) => ({ eroi: figure !== 'modelli', nemici: usaDipinte(figure, aspetti.filter((a) => a && a.nemico)) });
   /* telefono in verticale: si guarda il campo dal lato corto, così le caselle vengono più grandi. Conta lo schermo e non
      il riquadro: un consiglio che appare e lo restringe non deve far girare la mappa */
   const giro = (largo, alto, cols, rows) => (cols > rows && largo < 700 && largo < alto ? -Math.PI / 2 : 0);
