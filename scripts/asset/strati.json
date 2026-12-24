@@ -1,0 +1,62 @@
+{
+ "2": {"nemici": {"isvar": "uomo innestato con rami", "moroth": "sciame in forma umana", "pellun": "tronco gonfio con un volto", "sarvik": "potatore con cesoie"},
+  "nome": "Corvenne", "luogo": "frutteto sotterraneo", "pavimento": "terra scura battuta e radici affioranti", "oggetti": {
+  "albero-nano": ["blocco", "albero nano contorto, chioma rada"], "ceppo": ["blocco", "ceppo largo con radici"], "gabbia": ["blocco", "gabbia di ferro vuota, appoggiata a terra"],
+  "muretto": ["blocco2", "muretto di pietra con rampicanti secchi"], "tronco-caduto": ["blocco2", "tronco caduto e spaccato"], "frutti-caduti": ["minuto", "frutti caduti e foglie"],
+  "lanterna": ["luce", "lanterna di ferro su un paletto"], "grande-albero": ["fondo", "albero enorme dalla corteccia simile a pelle"], "muro-frutteto": ["fondo", "muro alto con rami che passano da sopra"],
+  "cespuglio": ["bordo", "cespuglio secco"], "radice-enorme": ["bordo", "radice enorme che esce dal terreno"], "canne": ["bordo", "ciuffo di canne"]}},
+ "3": {"nemici": {"aelwyn": "figura che soffia nebbia", "lurr": "esca con lanterna", "dolven": "uomo avvolto nella corda", "mirak": "richiamatore con corno"},
+  "nome": "Dolmor", "luogo": "gola di nebbia", "pavimento": "roccia nuda e ghiaia", "oggetti": {
+  "masso": ["blocco", "masso spigoloso"], "sperone": ["blocco", "sperone di roccia"], "palo-corde": ["blocco", "palo con rotoli di corda"],
+  "cresta": ["blocco2", "cresta di roccia bassa e lunga"], "tronco-morto": ["blocco2", "tronco morto di traverso"], "corda": ["minuto", "corda e picchetti a terra"],
+  "lanterna-curva": ["luce", "lanterna appesa a un'asta curva"], "guglia": ["fondo", "guglia di roccia altissima"], "ponte-rotto": ["fondo", "ponte di corde spezzato, visto di lato"],
+  "rocce": ["bordo", "rocce franate"], "sterpaglia": ["bordo", "sterpaglia"], "picchetti": ["bordo", "fila di picchetti con corde tese"]}},
+ "4": {"nemici": {"nuvren": "campanaro annegato", "ghel": "figura legata a una ruota", "isaule": "scheletro con campanelle", "kordath": "bruto a forma di batacchio"},
+  "nome": "Ymrath", "luogo": "città annegata", "pavimento": "selciato bagnato con alghe", "oggetti": {
+  "campana": ["blocco", "campana caduta a terra, inclinata"], "pilastro-mozzo": ["blocco", "pilastro mozzo incrostato"], "guglia": ["blocco", "punta di guglia affondata"],
+  "ringhiera": ["blocco2", "tratto di ringhiera di ferro su muretto"], "tetto-sommerso": ["blocco2", "colmo di un tetto che emerge"], "assi-marce": ["minuto", "assi marce e alghe"],
+  "lume": ["luce", "lume da banchina"], "campanile-spezzato": ["fondo", "campanile spezzato"], "campana-enorme": ["fondo", "campana enorme sospesa a un'armatura"],
+  "relitto": ["bordo", "scafo di barca sfondato"], "macerie": ["bordo", "pietre e tegole"]}},
+ "5": {"nemici": {"dolgrim": "carrello vivo", "vesk": "minatore dal petto vuoto", "tilmar": "lampionaio tremante", "aurgon": "caposquadra"},
+  "nome": "Selvane", "luogo": "miniera di cristallo", "pavimento": "roccia scavata e polvere di cristallo", "oggetti": {
+  "carrello": ["blocco", "carrello da miniera pieno di pietre"], "cristalli": ["blocco", "gruppo di cristalli color osso"], "puntello": ["blocco", "puntello di legno piegato con sassi alla base"],
+  "frana": ["blocco2", "mucchio di frana"], "legname": ["blocco2", "catasta di travi"], "attrezzi": ["minuto", "picconi e pale a terra"],
+  "lampada": ["luce", "lampada da minatore su un paletto"], "bocca-galleria": ["fondo", "imbocco di galleria puntellato"], "argano": ["fondo", "argano da pozzo"],
+  "binari": ["bordo", "tratto di binari divelti"], "rocce": ["bordo", "rocce con vene di cristallo"]}},
+ "6": {"nemici": {"bardel": "muto in grigio", "yune": "gong con un volto", "karth": "uomo dalla lingua pendente", "menulor": "cerimoniere mascherato"},
+  "nome": "Noruun", "luogo": "sala del silenzio", "pavimento": "pietra levigata con cera colata", "oggetti": {
+  "colonna-fasciata": ["blocco", "colonna mozza avvolta nella stoffa"], "statua-velata": ["blocco", "statua velata, piccola"], "gong-velato": ["blocco", "gong coperto da un telo"],
+  "paravento": ["blocco2", "paravento di legno e stoffa"], "panca": ["blocco2", "panca di pietra con fagotti"], "fasce": ["minuto", "fasce di stoffa e un campanello muto"],
+  "ceri": ["luce", "gruppo di ceri accesi"], "gong-enorme": ["fondo", "gong enorme in una cornice di pietra"], "colonnato": ["fondo", "tre colonne altissime fasciate"],
+  "fagotti": ["bordo", "fagotti legati"], "cera": ["bordo", "colata di cera con mozziconi"]}},
+ "7": {"nemici": {"nereth": "annegato", "tuul": "creatura a forma di mano", "vask": "pescatore con reti d'osso", "emmerac": "palombaro dal casco vuoto"},
+  "nome": "Thessalor", "luogo": "caverna allagata", "pavimento": "roccia bagnata e sale", "oggetti": {
+  "mano-roccia": ["blocco", "mano di roccia che esce dal terreno"], "stalagmiti": ["blocco", "stalagmiti fitte"], "scafandro": ["blocco", "scafandro da palombaro vuoto, seduto"],
+  "barca": ["blocco2", "barca rovesciata"], "denti-roccia": ["blocco2", "fila di denti di roccia"], "conchiglie": ["minuto", "conchiglie e sale"],
+  "lume": ["luce", "lume da pesca su un'asta"], "mani-giganti": ["fondo", "due mani giganti di roccia"], "campana-palombaro": ["fondo", "campana da palombaro appesa"],
+  "rete-stesa": ["bordo", "rete stesa su pali"], "rocce": ["bordo", "rocce incrostate"]}},
+ "8": {"nemici": {"zhurak": "carceriere scheletrico", "ael": "catena viva", "vorgul": "gigante in ceppi", "ithrenn": "signore delle catene"},
+  "nome": "Xhorneth", "luogo": "prigione colossale", "pavimento": "lastre di ferro e pietra", "oggetti": {
+  "gabbia-uomo": ["blocco", "gabbia da uomo, vuota"], "ceppi": ["blocco", "ceppi su un blocco di pietra"], "colonna-catene": ["blocco", "colonna mozza avvolta di catene"],
+  "muro-cella": ["blocco2", "tratto di muro con sbarre"], "tavolaccio": ["blocco2", "tavolaccio di legno con cinghie, vuoto"], "catene": ["minuto", "catene e una grata a terra"],
+  "braciere": ["luce", "braciere di ferro"], "muro-celle": ["fondo", "muro di celle a più piani"], "patibolo": ["fondo", "patibolo vuoto"], "gabbie-appese": ["fondo", "gabbie vuote appese a una trave"],
+  "cancello": ["bordo", "cancello basso divelto"], "ossario": ["bordo", "mucchio di ossa antiche"]}},
+ "9": {"nemici": {"veth": "uomo coperto di numeri", "oroc": "timbro con molti occhi", "lisaeu": "archivista bendata", "kyrmund": "contabile altissimo con abaco d'osso"},
+  "nome": "Aumeril", "luogo": "archivio infinito", "pavimento": "marmo spento coperto di fogli", "oggetti": {
+  "scaffale": ["blocco", "scaffale basso pieno di registri"], "pile-libri": ["blocco", "pile di libri"], "cariatide": ["blocco", "cariatide bendata, spezzata in vita"],
+  "scaffale-doppio": ["blocco2", "scaffale doppio basso"], "scrittoio": ["blocco2", "scrittoio lungo"], "rotoli": ["minuto", "rotoli e fogli senza testo"],
+  "ceri": ["luce", "ceri su un piatto alto"], "scaffalone": ["fondo", "scaffale altissimo con scala"], "arco": ["fondo", "arco di pietra tra due scaffali"],
+  "leggio": ["bordo", "leggio"], "scaffale-caduto": ["bordo", "scaffale caduto con i libri sparsi"]}},
+ "10": {"nemici": {"gaul": "corpo spezzato che striscia", "ymrik": "scheletro seduto", "seloth": "ancora viva", "vhaalor": "il primo gettato, cadavere coronato"},
+  "nome": "Dhurgaal", "luogo": "fossa delle cose gettate", "pavimento": "ossa schiacciate e melma asciutta", "oggetti": {
+  "cumulo": ["blocco", "cumulo di oggetti gettati"], "costole": ["blocco", "costole grandi piantate a terra"], "trono-rotto": ["blocco", "trono di pietra rotto"],
+  "barricata": ["blocco2", "barricata di mobili e ossa"], "ancora": ["blocco2", "àncora coricata"], "ossa": ["minuto", "ossa e cocci"],
+  "teschio-lume": ["luce", "teschio con una fiamma dentro, su un palo"], "trono": ["fondo", "trono di pietra gigantesco"], "montagna-ossa": ["fondo", "montagna di ossa"], "gabbia-gigante": ["fondo", "gabbia gigante coricata"],
+  "teschio-enorme": ["bordo", "teschio enorme mezzo sepolto"], "relitto": ["bordo", "carro sfondato"]}},
+ "11": {"nemici": {"illyr": "mano di cristallo", "tsu": "voce fatta d'aria", "valkor": "lettore muto con un libro chiuso", "yhuun": "bocca di pietra", "tsathoggua": "enorme dio rospo addormentato", "nyarlathotep": "il mercante con l'ombra troppo alta"},
+  "nome": "Il Baratro", "luogo": "fondo del mondo", "pavimento": "pietra viva con vene di lumite color osso", "oggetti": {
+  "denti-pietra": ["blocco", "denti di pietra"], "occhio-chiuso": ["blocco", "occhio chiuso, grande come un masso"], "vertebra": ["blocco", "vertebra gigante"],
+  "mascella": ["blocco2", "mascella di pietra"], "vertebre": ["blocco2", "tre vertebre in fila"], "vene": ["minuto", "vene sporgenti e dentini"],
+  "vena-accesa": ["luce", "vena di lumite che sporge e fa luce"], "scala": ["fondo", "scala di pietra che sale nel buio"], "massa": ["fondo", "massa informe altissima"], "zanna": ["fondo", "zanna curva altissima"],
+  "tentacolo": ["bordo", "tentacolo pietrificato"], "denti-bassi": ["bordo", "denti bassi e spezzati"]}}
+}

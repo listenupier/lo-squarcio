@@ -1377,7 +1377,7 @@
 
     /* stile delle tavole v4 (prova): vale solo con ?ui=aaa e sugli strati di js/scena4.js */
     const S4 = () => root.SQ_SCENA4;
-    const veste = () => (state.v4 ? 'v4' : '');
+    const veste = () => (state.v4 && !S4().scena(state.stratoV4).prestito ? 'v4' : ''); // strato non ancora disegnato: arredi di sempre, vestiti di pietra
     /* verso chi guarda; dall'alto le figure sono già sdraiate e svaniscono soltanto */
     function asseCaduta() {
       if (state.v4) { const a = S4().assi(state.giro); return new THREE.Vector3(a.vx, 0, a.vz); }
@@ -1411,6 +1411,7 @@
     function preparaV4(mappa, stratoIdx) {
       const html = document.documentElement;
       const prima = Boolean(state.v4);
+      state.stratoV4 = stratoIdx;
       state.v4 = S4() ? S4().scelta(root.location && root.location.search, html.dataset.ui, stratoIdx) : null;
       if (prima !== Boolean(state.v4)) scartaPedine(); // le pedine dei due stili hanno basi diverse: si rifanno
       if (state.v4) html.dataset.mappa = 'v4'; else delete html.dataset.mappa;
@@ -1419,7 +1420,7 @@
       const a = S4().assi(state.giro);
       const L = S4().LUCE;
       dirLight.position.set(a.dx * L.destra - a.vx * L.fondo, L.alto, a.dz * L.destra - a.vz * L.fondo);
-      const scena = S4().SCENE[stratoIdx | 0];
+      const scena = S4().scena(stratoIdx);
       html.style.setProperty('--fondale', `url("${S4().fondale(stratoIdx)}")`);
       if (!state.pietra || state.pietra.strato !== stratoIdx) {
         const grigia = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); // grigio finché arriva la pietra dipinta

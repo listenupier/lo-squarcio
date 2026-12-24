@@ -331,7 +331,7 @@ function donoDi(S){
    Dopo un capo c'è già il suo reperto: niente armi. */
 /* Spente finché non hanno i disegni (Pietro, 23 dicembre). Per provarle: ?armi=1 nell'indirizzo di chi ospita.
    Per accenderle per tutti: true qui sotto. Chi ne ha già trovata una la tiene. */
-C.armiAccese=typeof location!=='undefined'&&/[?&]armi=1(&|$)/.test(location.search||'');
+C.armiAccese=typeof location!=='undefined'&&(/[?&]armi=1(&|$)/.test(location.search||'')||!!globalThis.SQ_ASSET4?.armiComplete); // si accendono da sole quando l'importatore ha montato tutti i disegni
 function ritrovamento(S){
  if(!C.armiAccese)return null;
  const c=S.c,SP=SP5(),m=membri(S);if(!SP||!m.length||!m.every(p=>p.v5e)||c.cap>=C.CAP.length-1||!Object.keys(C.ARMI||{}).length)return null;

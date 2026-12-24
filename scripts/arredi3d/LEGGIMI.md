@@ -21,18 +21,15 @@ La texture ha solo forme, tre gradini d'ombra, trattini e filo di china. La tint
 del contorno stanno in `js/stile3d.js`: per cambiare palette basta quel file, senza rigenerare nulla.
 Il contorno degli arredi costa circa un 15-30% di disegno in più (misura con scheda grafica simulata): dal terzo livello di resa si spegne da solo.
 
-## Stile v4 (prova sullo strato 1, con `?ui=aaa`)
-- `cuoci_v4.py <strato-NN-oggetti.blend> <strato>`: prende gli oggetti consegnati con le tavole, li alleggerisce e genera `art/arredi/strato_NNv4.js` (1 minuto).
-- `../scena4/prepara.py <cartella del pacchetto> <strato>`: ripulisce figure (fronte e retro), pietra e fondale in `art/scontro/`.
-  Stampa le misure `lati` e `piede` da ricopiare in `DIPINTE` di `js/scena4.js`.
-- Dopo una modifica alzare `VERSIONE` in `js/scena4.js` e `js/arredi3d.js` e i `?v=` in `index.html`.
+## Stile v4
+- I pacchetti di ChatGPT si montano con `scripts/asset/importa.py` (istruzioni in `scripts/asset/LEGGIMI.md`): figure, pietra, fondale e oggetti insieme.
+- `cuoci_v4.py <strato-NN-oggetti.blend> <strato>`: solo gli oggetti 3D, `art/arredi/strato_NNv4.js` (1 minuto). Haldrim e Vessarak hanno i pezzi scelti a mano, gli altri la ricetta automatica.
 - Se un comando sta appoggiato sopra la mappa, chi disegna l'interfaccia mette su `.board3d-wrap` le variabili CSS
   `--mappa-sopra`, `--mappa-sotto`, `--mappa-sinistra`, `--mappa-destra` (pixel coperti): il campo si centra in quel che resta.
-- Per accendere un altro strato basta poi una riga in `SCENE` di `js/scena4.js`. Accesi: Haldrim (1) e Vessarak (2).
+- Gli strati si accendono da soli quando il pacchetto è completo. `?strati=tutti` mostra anche gli altri, con la pietra in prestito.
 
 ## Terreno, movimenti ed eroe 3D (stile v4)
 - `js/terra4.js`: lastre, voragini e ciglio, calcolati dalla mappa. `js/gesti4.js`: respiro, passi, affondi, segni dei poteri (un potere nuovo va aggiunto a `POTERI`).
-- Solo figure, senza texture: `python3 scripts/scena4/prepara.py <pacchetto> 0`, poi la riga in `DIPINTE` e in `EROI` di `js/scena4.js`.
 - Borin in 3D (il primo, con uno script suo): `python scripts/borin3d/fai_borin.py borin-fronte.png borin-retro.png [--prova cartella] [--blend file.blend]` scrive `art/scontro/borin3d.js`; poi alzare `VERSIONE` in `js/eroe3d.js`. Corpo, scheletro e movimenti sono in Blender, la pelle viene dai due disegni.
 
 ## Personaggi 3D dello scontro v4 (`scripts/eroi3d`)
@@ -41,4 +38,4 @@ I due disegni (fronte e retro) valgono come due fotografie da telecamere note: d
 - Costruire: `python scripts/eroi3d/maren.py <cartella dei disegni>` scrive `art/scontro/maren3d.js`. Con `--prova <cartella>` salva modello sovrapposto e atlante.
 - Personaggio nuovo: file nuovo, nome in `CHI` di `js/eroe3d.js`, riga in `DIPINTE` di `js/scena4.js`. Dopo ogni modifica alzare `VERSIONE` in `js/eroe3d.js`.
 - Bocciati da Pietro il 23 dic (volti schiacciati): di norma si vedono le figure dipinte, `?eroe=3d` mostra ancora i modelli. Non modellarne altri con questo metodo.
-- Eroi generici dipinti (54, pacchetto P1): `python3 scripts/scena4/prepara.py <pacchetto> 0 art/scontro/generici`, misure in `GENERICI` di `js/scena4.js`.
+- Eroi generici dipinti (54, pacchetto P1): misure in `GENERICI` di `js/scena4.js`; quelli rifatti con l'importatore vincono su queste.

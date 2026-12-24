@@ -59,7 +59,7 @@ const host=()=>APP.mode==='host';
 /* ---------- disegni e icone ---------- */
 /* disegno di riserva delle armi speciali finché manca la loro immagine: per tipo d'arma di partenza */
 const ICO_SPECIALI={spada_lunga:'o_spada_lunga',spadone:'o_spada_lunga',spada_corta:'o_pugnale',stocco:'o_spada_lunga',pugnale:'o_pugnale',ascia_bipenne:'o_ascia',ascia_battaglia:'o_ascia',mazza:'o_verga',martello_guerra:'o_verga',bastone:'o_bastone',arco_lungo:'o_arco_corto',balestra_leggera:'o_balestra',lancia:'o_falce',giavellotto:'o_falce',scudo:'o_piastre',armatura_piastre:'o_piastre',cuoio_borchiato:'o_cuoio',veste:'o_abiti_cerati'};
-const ico=(k,cls='ic')=>{if(IC[k])return IC[k](cls);if(k.startsWith('o_')){const id=k.slice(2),o=OGGETTI[id],b=o?.base?'o_'+o.base:null;if(b&&IC[b])return IC[b](cls);const t=o?.tipo==='speciale'?ICO_SPECIALI[window.SQ_SPECIALI5E?.def(id)?.base]||'o_campanella':{arma:'o_spada_lunga',armatura:'o_cuoio',reliquia:'o_amuleto',consumo:'o_tonico'}[o?.tipo];if(t&&IC[t])return IC[t](cls)}const m=/^(g|a)_([a-z]+)(_\d)?$/.exec(k),f=m&&GILDE[m[2]]?.fam;return f&&IC[m[1]+'_'+f+(m[3]||'')]?IC[m[1]+'_'+f+(m[3]||'')](cls):''};
+const ico=(k,cls='ic')=>{if(k.startsWith('o_')&&window.SQ_IMG?.ha?.(k))return `<img class="${cls} ico-dip" src="${SQ_IMG.url(k)}" alt="" loading="lazy">`;if(IC[k])return IC[k](cls);if(k.startsWith('o_')){const id=k.slice(2),o=OGGETTI[id],b=o?.base?'o_'+o.base:null;if(b&&IC[b])return IC[b](cls);const t=o?.tipo==='speciale'?ICO_SPECIALI[window.SQ_SPECIALI5E?.def(id)?.base]||'o_campanella':{arma:'o_spada_lunga',armatura:'o_cuoio',reliquia:'o_amuleto',consumo:'o_tonico'}[o?.tipo];if(t&&IC[t])return IC[t](cls)}const m=/^(g|a)_([a-z]+)(_\d)?$/.exec(k),f=m&&GILDE[m[2]]?.fam;return f&&IC[m[1]+'_'+f+(m[3]||'')]?IC[m[1]+'_'+f+(m[3]||'')](cls):''};
 const icoIn=(k,x,y,s,col)=>IC[k]?IC[k]('').replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" height="${s}" style="color:${col}" `):'';
 const IMG=window.SQ_IMG;
 /* una riga per scegliere la classe senza conoscere D&D */
@@ -68,7 +68,7 @@ const emblemaOverlay=gilda=>{
  const svg=ART.emblema(gilda,'em-svg');
  return `<span class="pg-em" title="${esc(GILDE[gilda]?.n||gilda)}">${IMG?.wrap?IMG.wrap('em_'+gilda,svg,'em-slot',gilda):svg}</span>`;
 };
-const chiavePg=p=>{const skin=D5?.RAZZE?.[p.razza]?.skinDefault||p.razza;
+const chiavePg=p=>{if(p.classe==='ecomante'&&p.razza==='umano'&&p.genere==='f'&&IMG?.ha?.('pg_ecomante'))return 'pg_ecomante';const skin=D5?.RAZZE?.[p.razza]?.skinDefault||p.razza;
  const r5=D5?.RAZZE?.[p.razza]?p.razza:Object.keys(D5?.RAZZE||{}).find(k=>D5.RAZZE[k].skinDefault===p.razza); // razza 5e -> art/pg_<razza>.webp
  const base='pg_'+(r5||skin),f=p.genere==='f'?'_f':'',bg=p.background?base+'_'+p.background+f:''; // con il background il ritratto è il suo
  return bg&&IMG?.ha?.(bg)?bg:base+f};
@@ -331,7 +331,7 @@ function vScontro5e(){
  /* v4: «Vittoria» solo quando l'ultimo dado si è fermato */
  const dadiInVolo=document.documentElement.dataset.ui==='aaa'&&v.esito&&!live5()&&window.SQ_DADO3D?.inCoda?.()>0;
  if(dadiInVolo){clearTimeout(vScontro5e.t);vScontro5e.t=setTimeout(render,400)}
- if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,ultimo:dadiInVolo||statoTit==='Ultimo colpo',div,pan,piana:!window.SQ_SCENA4?.STRATI?.includes(scontro5eAttivo()?.mappa?.strato??0),sc:scontro5eAttivo(),
+ if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,ultimo:dadiInVolo||statoTit==='Ultimo colpo',div,pan,piana:!window.SQ_SCENA4?.acceso?.(scontro5eAttivo()?.mappa?.strato??0,location.search),sc:scontro5eAttivo(),
   messaggio:v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio||v.avviso?`<div class="arena-msg${v.messaggio?'':' arena-avviso'}">${esc(v.messaggio||v.avviso)}</div>`:visioneLotta(v),
   consiglio:lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:'',
   fine:v.esito&&!dadiInVolo&&!live5()?(lez?`<button type="button" class="sv4-fine" data-u="${v.esito==='vittoria'?'s5e_esci':'tutorial'}">${v.esito==='vittoria'?'Scegli il tuo eroe':'Riprova'}</button>`:`<button type="button" class="sv4-fine" data-u="s5e_nuovo">Nuovo scontro</button>`):'',
@@ -437,7 +437,7 @@ function vEpilogo(){
  const tit=s.c&&s.c.onoreCaduta?'Caduti con l\'Onore':(fin?fin.titolo:'Fine');
  const sub=fin?`Finale ${fin.n} di 31${fin.nascosto?' · Nascosto':fin.gruppo==='cosmico'?' · Cosmico':''} · ${s.nome}`:s.nome;
  const corpo=s.c&&s.c.onoreCaduta?"Nessuna corda scende a prendervi. Il Registro di Aldrenn segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":(fin?fin.testo:"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite.");
- return st4('epilogo',`<div class="hero">${vignetta('coro',5)}<div class="tx"><p>${esc(sub)}</p><h1>${esc(tit)}</h1></div></div><div class="carta storia"><div class="tx">${esc(corpo)}</div>${fin&&fin.perdita&&!(s.c&&s.c.onoreCaduta)?`<p class="sm mut" style="margin:10px 0 0"><b>Perdita chiave:</b> ${esc(fin.perdita)}</p>`:''}</div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`);
+ return st4('epilogo',`<div class="hero">${vignetta('coro',5,'',fin&&!(s.c&&s.c.onoreCaduta)&&IMG?.ha?.('finale_'+fin.id)?'finale_'+fin.id:undefined)}<div class="tx"><p>${esc(sub)}</p><h1>${esc(tit)}</h1></div></div><div class="carta storia"><div class="tx">${esc(corpo)}</div>${fin&&fin.perdita&&!(s.c&&s.c.onoreCaduta)?`<p class="sm mut" style="margin:10px 0 0"><b>Perdita chiave:</b> ${esc(fin.perdita)}</p>`:''}</div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`);
 }
 
 /* ---------- scena: carta della storia + mano di scelte ---------- */

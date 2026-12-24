@@ -98,6 +98,9 @@
   /* incantesimi: icona cercata dal nome italiano (Dardo di Fuoco → dardo-di-fuoco) */
   const ICO_INC = 'art/icone/incantesimi/';
   const INCANTESIMI = new Set(['arma-spirituale','armatura-di-agathys','beffa-crudele','benedizione','blocca-persone','calmare-emozioni','controincantesimo','cura-ferite-di-massa','cura-ferite','dardo-di-fuoco','dardo-incantato','deflagrazione-occulta','disintegrazione','dissolvi-magie','fiamma-sacra','guida','individuazione-del-magico','invisibilita','luce','mani-brucianti','mano-magica','marchio-del-cacciatore','muro-di-fuoco','onda-tonante','palla-di-fuoco','parola-guaritrice','passo-velato','porta-dimensionale','raggio-di-gelo','raggio-rovente','rinascita','ristorare-inferiore','ristorare-superiore','scudo','silenzio','sonno','sortilegio','spiriti-guardiani','stabilizzare','tocco-gelido','velocita']);
+  /* icone arrivate dopo, montate da scripts/asset/importa.py: 'poteri/eco-nota', 'incantesimi/luce'... Chi ha la sua non la prende più in prestito */
+  const ASSET = root.SQ_ASSET4 || (typeof require === 'function' ? require('./asset4.js') : { icone: [] });
+  for (const i of ASSET.icone) { const [dove, n] = i.split('/'); if (dove === 'poteri') { POTERI.add(n); delete PRESTITO_ICO[n]; } if (dove === 'incantesimi') INCANTESIMI.add(n); }
   const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function iconaPotere(k, nome) {
     const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');

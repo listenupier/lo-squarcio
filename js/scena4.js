@@ -7,7 +7,16 @@
   /* strati già rifatti; gli altri restano com'erano. Per accenderne uno: i file strato-NN-* in art/scontro, gli arredi
      in art/arredi/strato_NNv4.js e una riga qui. lastre = ogni quante caselle si ripete la texture del pavimento */
   const SCENE = { 0: { lastre: 3.23 }, 1: { lastre: 4 } };
+  /* quello che monta scripts/asset/importa.py si accende da solo: strati completi, figure e misure stanno in js/asset4.js */
+  const ASSET = root.SQ_ASSET4 || (typeof require === 'function' ? require('./asset4.js') : { versione: '0', figure: {}, strati: {} });
+  Object.assign(SCENE, ASSET.strati);
   const STRATI = Object.keys(SCENE).map(Number);
+  /* strato non ancora disegnato, visto lo stesso nello stile v4 (?strati=tutti): pietra di uno strato già fatto,
+     il suo vecchio sfondo in grigio e i suoi vecchi arredi, che vesteScena spoglia del colore */
+  const inPrestito = (s) => ({ prestito: true, lastre: SCENE[s % 2].lastre, da: s % 2 });
+  const scena = (s) => SCENE[s | 0] || inPrestito(s | 0);
+  const tuttiAccesi = (search) => new URLSearchParams(search || '').get('strati') === 'tutti';
+  const acceso = (strato, search) => STRATI.includes(strato | 0) || tuttiAccesi(search);
   const nomeStrato = (s) => 'strato-' + String((s | 0) + 1).padStart(2, '0');
   const FIGURE_PREDEFINITE = 'auto';        // dipinte solo se tutti in campo ce l'hanno: i due stili non si mescolano
   const INCLINAZIONE = (40 * Math.PI) / 180;
@@ -18,7 +27,7 @@
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
 
   /* alto = altezza sullo schermo in caselle; fronte e retro: lati = larghezza/altezza, piede = punto d'appoggio da sinistra (0-1).
-     Immagini e misure escono da scripts/scena4/prepara.py: file <nome>-fronte.webp e <nome>-retro.webp, tutte rivolte a destra */
+     Immagini e misure escono da scripts/asset/importa.py, che scrive quelle nuove in js/asset4.js: file <nome>-fronte.webp e <nome>-retro.webp, tutte rivolte a destra */
   const PIEDE = 0.045;                      // i piedi visti dall'alto poggiano un filo sopra il bordo dell'immagine
   const ESPOSIZIONE = '2.8';                // quanto le figure staccano dal pavimento scuro
   const DIPINTE = {
@@ -32,7 +41,8 @@
     sodd: { file: 'sodd', alto: 1.22, guarda: 1, fronte: { lati: 0.567, piede: 0.563 }, retro: { lati: 0.576, piede: 0.49 } }
   };
   const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra', 'tiefling|warlock': 'vesper' };
-  const DONNE = new Set(['maren', 'lyra']); // una nana guerriera non è Borin: chi ha l'altro genere prende la figura generica
+  Object.assign(DIPINTE, ASSET.figure);
+  const DONNE = new Set(['maren', 'lyra', 'ecomante']); // una nana guerriera non è Borin: chi ha l'altro genere prende la figura generica
 
   /* eroi generici (pacchetto P1): 9 razze x 2 generi x 3 equipaggiamenti, per chi non è uno dei cinque personaggi.
      Per ogni razza: uomo corazzato, leggero, incantatore, poi donna; ogni quartetto è lati e piede di fronte, lati e piede di retro */
@@ -49,16 +59,18 @@
   };
   const STATURA = { umano: 1.24, nano: 1.05, elfo: 1.3, halfling: 0.93, tiefling: 1.28, orco: 1.34, gnomo: 0.9, dragonide: 1.34, mezzelfo: 1.27 };
   const VESTE = { guerriero: 0, barbaro: 0, paladino: 0, chierico: 0, ladro: 1, ranger: 1, monaco: 1, bardo: 1, mago: 2, stregone: 2, warlock: 2, druido: 2, ecomante: 2 };
+  if (DIPINTE.ecomante) EROI['umano|ecomante'] = 'ecomante';
   function generico(a) {
     const g = GENERICI[a.razza], v = VESTE[a.classe];
     if (!g || v === undefined) return null;
     const f = a.genere === 'f', [lf, pf, lr, pr] = g[(f ? 3 : 0) + v];
-    return { file: `generici/${a.razza === 'orco' ? 'mezzorco' : a.razza}-${f ? 'donna' : 'uomo'}-${['corazzato', 'leggero', 'incantatore'][v]}`, alto: STATURA[a.razza] * (f ? 0.97 : 1), guarda: 1, fronte: { lati: lf, piede: pf }, retro: { lati: lr, piede: pr } };
+    const file = `generici/${a.razza === 'orco' ? 'mezzorco' : a.razza}-${f ? 'donna' : 'uomo'}-${['corazzato', 'leggero', 'incantatore'][v]}`;
+    return DIPINTE[file] || { file, alto: STATURA[a.razza] * (f ? 0.97 : 1), guarda: 1, fronte: { lati: lf, piede: pf }, retro: { lati: lr, piede: pr } };
   }
 
   /* attiva? search: query dell'indirizzo; ui: data-ui di <html>. Puro, per i test. */
   function scelta(search, ui, strato) {
-    if (ui !== 'aaa' || !STRATI.includes(strato | 0)) return null;
+    if (ui !== 'aaa' || !acceso(strato, search)) return null;
     const q = new URLSearchParams(search || ''), f = q.get('figure');
     return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
   }
@@ -67,6 +79,7 @@
   function dipinta(aspetto, prestito) {
     if (!aspetto) return null;
     if (aspetto.nemico) return DIPINTE[String(aspetto.nemico).toLowerCase()] || null;
+    if (aspetto.alleato) return DIPINTE['alleato-' + aspetto.alleato] || null;
     const noto = EROI[aspetto.razza + '|' + aspetto.classe], suo = noto && (!aspetto.genere || (aspetto.genere === 'f') === DONNE.has(noto));
     return (suo && DIPINTE[noto]) || generico(aspetto) || (prestito && DIPINTE[PRESTITO[aspetto.classe]]) || null;
   }
@@ -128,7 +141,7 @@
   }
 
   const carico = {};
-  const indirizzo = (nome) => 'art/scontro/' + nome + '.webp?v=' + VERSIONE;
+  const indirizzo = (nome) => 'art/scontro/' + nome + '.webp?v=' + VERSIONE + '-' + ASSET.versione;
   const immagine = (nome) => carico[nome] || (carico[nome] = new Promise((ok, no) => {
     const i = new Image();
     i.onload = () => ok(i);
@@ -151,8 +164,9 @@
   const assiUniform = (g) => { const a = assi(g); return { value: [a.dx, a.dz, a.vx, a.vz] }; };
 
   /* le tre pietre di uno strato: quella dipinta, comune a tutti, e le sue lastre intere e rotte */
-  const pietre = (s) => ['pietra', nomeStrato(s) + '-pavimento', nomeStrato(s) + '-pavimento-rotto'];
-  const fondale = (s) => new URL(indirizzo(nomeStrato(s) + '-fondale'), document.baseURI).href;
+  const pietre = (s) => { const n = nomeStrato(scena(s).da ?? s); return ['pietra', n + '-pavimento', n + '-pavimento-rotto']; };
+  const nomeFondale = (s) => nomeStrato(s) + '-fondale' + (scena(s).prestito ? '-provvisorio' : '');
+  const fondale = (s) => new URL(indirizzo(nomeFondale(s)), document.baseURI).href;
 
   /* pavimento e arredi: la tinta del vecchio atlante sparisce, resta il chiaroscuro, con sopra la pietra dipinta */
   function vesteScena(mat, o) {
@@ -244,7 +258,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

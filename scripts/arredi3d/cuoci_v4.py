@@ -1,8 +1,10 @@
 """Arredi di uno strato nello stile delle tavole v4: prende i modelli del file .blend consegnato con le tavole,
 li alleggerisce, cuoce colore e ombra ambiente (senza luce: quella la mette il gioco) e compone i pezzi del tabellone.
 Uso: python cuoci_v4.py <strato-NN-oggetti.blend> <strato, da 1 a 12> [--prova immagine.jpg] [--uscita file.js]      Uscita: art/arredi/strato_NNv4.js
+Haldrim e Vessarak hanno i pezzi scelti a mano; per gli altri la ricetta si fa da sola: l'uso di ogni oggetto viene da scripts/asset/strati.json,
+o dalle sue misure se il nome non è in elenco, e la scala da quanto è grande davvero. --ricetta prova la ricetta automatica anche sui primi due.
 Serve `pip install bpy pillow` (Python 3.13)."""
-import bpy, sys, os, math, json, base64, io
+import bpy, sys, os, re, math, json, base64, io
 import numpy as np
 from mathutils import Matrix, Vector
 QUI = os.path.dirname(os.path.abspath(__file__)); LATO = 2048
@@ -11,9 +13,10 @@ PROVA = sys.argv[sys.argv.index('--prova') + 1] if '--prova' in sys.argv else No
 g90 = math.pi / 2
 
 # triangoli massimi per oggetto: il telefono deve disegnarne una trentina insieme
-NOMI = {1: 'Haldrim', 2: 'Vessarak'}
+STRATI = json.load(open(os.path.join(QUI, '..', 'asset', 'strati.json'), encoding='utf8'))
+NOMI = {1: 'Haldrim', 2: 'Vessarak', **{int(k) + 1: v['nome'] for k, v in STRATI.items()}}
 TETTO = {1: {'barile': 800, 'cassa': 1100, 'cassa-lunga': 1300, 'argano': 2000, 'corda': 700, 'gru': 2200, 'passerella': 1500, 'lampione': 900},
-    2: {'balle-stoffa': 900, 'bancone-registri': 1300, 'bilancia': 1600, 'scaffale-merci': 1900, 'muro-balle': 1600, 'candele': 700, 'portico': 1800, 'bilancia-gigante': 2600, 'sacchi': 1000, 'carretto': 2000}}[NS]
+    2: {'balle-stoffa': 900, 'bancone-registri': 1300, 'bilancia': 1600, 'scaffale-merci': 1900, 'muro-balle': 1600, 'candele': 700, 'portico': 1800, 'bilancia-gigante': 2600, 'sacchi': 1000, 'carretto': 2000}}.get(NS)
 
 # pezzi del tabellone: (nome, uso, peso, base, [(oggetto, x, y, z, giro, scala)...]); 1 = una casella
 PEZZI = {1: [
@@ -56,7 +59,51 @@ PEZZI = {1: [
     ('carretto', 'bordo', 1, 2.4, [('carretto', 0, 0, 0, .5, .85)]),
     ('balle bordo', 'bordo', 1, 1.9, [('balle-stoffa', -.3, .1, 0, .2, .95), ('sacchi', .6, -.35, 0, 1.2, .6)]),
     ('muro di balle bordo', 'bordo', .8, 3, [('muro-balle', 0, 0, 0, .06, .9)]),
-]}[NS]
+]}.get(NS)
+if '--ricetta' in sys.argv: TETTO = PEZZI = None
+
+# uso: (larghezza, profondità, altezza massime in caselle, triangoli); le stesse misure sono nella richiesta a ChatGPT (scripts/asset/elenco.js)
+LIMITI = {'blocco': (.95, .95, 1.15, 1200), 'blocco2': (1.9, .95, 1.15, 1700), 'minuto': (.5, .5, .2, 500), 'luce': (.42, .42, .95, 800), 'fondo': (4, 1.6, 4, 2400), 'bordo': (2.4, 1.6, 1.3, 1500)}
+USO, MISURE = {}, {}
+
+
+def uso_di(nome, w, d, h):
+    noti = STRATI.get(str(NS - 1), {}).get('oggetti', {})
+    if nome in noti: return noti[nome][0]
+    simile = max((k for k in noti if nome.startswith(k) or k.startswith(nome)), key=len, default=None)      # «grande-albero-pelle» è il grande albero
+    if simile: return noti[simile][0]
+    if any(k in nome for k in ('candel', 'lampad', 'lampion', 'lantern', 'lume', 'ceri', 'bracier')): return 'luce'
+    lungo, corto = max(w, d), min(w, d); u = 'minuto' if h < .3 else 'fondo' if h > 2.2 else 'luce' if lungo < .6 and h > .6 else 'blocco' if lungo < 1.35 else 'blocco2' if lungo < 2.6 and corto < 1.4 else 'bordo'
+    print(f'AVVISO: {nome} non è in elenco, dalle misure lo uso come {u}'); return u
+
+
+def ricetta(misure):
+    """pezzi del tabellone dalle misure vere {nome: (w, d, h)}. Ogni uso deve avere almeno un pezzo: se manca lo si ricava da un altro."""
+    pezzi = []
+
+    def scala(n, uso):
+        w, d, h = misure[n]; gira = uso in ('blocco2', 'fondo') and d > w * 1.2; w, d = (d, w) if gira else (w, d); L = LIMITI[uso]
+        s = min(L[0] / w, L[1] / d, L[2] / h); return min(s, 1.3 if uso in ('blocco', 'blocco2') else 1), g90 if gira else 0, w
+
+    def pezzo(n, uso, nome=None):
+        s, giro, w = scala(n, uso); base = {'blocco': 1, 'minuto': 1, 'luce': 1, 'blocco2': 2}.get(uso, round(w * s + .4, 2))
+        if s < .45 and nome is None: print(f'AVVISO: {n} è molto più grande del previsto, ridotto al {s * 100:.0f}%')
+        pezzi.append((nome or n, uso, 1, base, [(n, 0, 0, 0, giro, round(s, 3))]))
+    for n in misure: pezzo(n, USO[n])
+    per = lambda u: [n for n in misure if USO[n] == u]
+    if not per('blocco'):
+        for n in per('blocco2') or per('bordo') or list(misure)[:1]: pezzo(n, 'blocco', n + ' piccolo')
+        print('AVVISO: nessuna copertura da una casella, ricavata da altri oggetti')
+    if not per('blocco2'):      # due coperture singole affiancate
+        q = [p for p in pezzi if p[1] == 'blocco']
+        for i, p in enumerate(q): (a, *_, g, s), (b, *_, g2, s2) = p[4][0], q[(i + 1) % len(q)][4][0]; pezzi.append((p[0] + ' doppio', 'blocco2', 1, 2, [(a, -.48, 0, 0, g, s * .97), (b, .48, 0, 0, g2, s2 * .97)]))
+    if not per('minuto'):
+        n = min([n for n in misure if USO[n] != 'luce'] or misure, key=lambda n: misure[n][2]); w, d, h = misure[n]; pezzi.append((n + ' a terra', 'minuto', 1, 1, [(n, 0, 0, 0, .7, round(min(.5 / max(w, d), .28 / h), 3))]))
+    if not per('fondo'): n = max(misure, key=lambda n: misure[n][2]); w, d, h = misure[n]; s = min(3 / h, 4 / w); pezzi.append((n + ' alto', 'fondo', 1, round(w * s + .4, 2), [(n, 0, 0, 0, 0, round(s, 3))])); print('AVVISO: niente sfondo alto, ingrandito ' + n)
+    if len(per('bordo')) < 3:
+        for n in per('blocco')[:3]: pezzo(n, 'bordo', n + ' al bordo')
+    if not per('luce'): print('AVVISO: nessun oggetto che fa luce: le caselle illuminate restano senza lampada')
+    return pezzi
 
 
 def carica():
@@ -76,18 +123,21 @@ def carica():
     for c in b.collections:
         parti = []
         for o in c.all_objects:
-            if o.type not in ('MESH', 'CURVE', 'SURFACE', 'FONT'): continue
+            if o.type not in ('MESH', 'CURVE', 'SURFACE', 'FONT') or (o.type == 'MESH' and not o.data.polygons): continue
             me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg); co = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
             mn = co.min(0); gen = (co - mn) / np.maximum(np.ptp(co, 0), 1e-4)
             me.attributes.new('gen', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', gen.astype('f4').ravel())
             me.attributes.new('lume', 'FLOAT', 'FACE').data.foreach_set('value', np.full(len(me.polygons), 1. if o.material_slots and o.material_slots[0].material.name.startswith(('Haldrim.004', 'Luce', 'Cera')) else 0., 'f4'))
             me.transform(o.matrix_world); q = bpy.data.objects.new('p', me); sc.collection.objects.link(q); parti.append(q)
+        if not parti: print(f'AVVISO: {c.name} è vuoto, saltato'); continue
         bpy.ops.object.select_all(action='DESELECT')
         for q in parti: q.select_set(True)
-        bpy.context.view_layer.objects.active = parti[0]; bpy.ops.object.join(); u = bpy.context.view_layer.objects.active; nome = c.name.replace('strato-%02d-' % NS, '').replace('M%02d_' % NS, '')
+        bpy.context.view_layer.objects.active = parti[0]; bpy.ops.object.join(); u = bpy.context.view_layer.objects.active; nome = re.sub(r'^(strato-\d+-|m\d+-)', '', c.name.split('.')[0].strip().lower().replace('_', '-').replace(' ', '-'))
         co = np.empty(len(u.data.vertices) * 3, 'f4'); u.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3); m = (co.min(0) + co.max(0)) / 2
         u.data.transform(Matrix.Translation((-m[0], -m[1], -co[:, 2].min()))); fatti[nome] = u
-        n = sum(len(p.vertices) - 2 for p in u.data.polygons); t = TETTO.get(nome, n)
+        MISURE[nome] = tuple(float(v) for v in np.maximum(np.ptp(co, 0), .02))
+        if PEZZI is None: USO[nome] = uso_di(nome, *MISURE[nome])
+        n = sum(len(p.vertices) - 2 for p in u.data.polygons); t = LIMITI[USO[nome]][3] if PEZZI is None else TETTO.get(nome, n)
         if n > t: m = u.modifiers.new('meno', 'DECIMATE'); m.ratio = t / n; bpy.ops.object.modifier_apply(modifier='meno')
     for c in b.collections: sc.collection.children.unlink(c)
     return sc, fatti
@@ -131,7 +181,7 @@ def main():
         tt = T[chi[TP] == i]; cc = CO[VI[tt]]; tt = tt[~(cc[:, :, 2].max(1) < .012)]; ls = tt.ravel()   # via le facce appoggiate a terra
         base[n] = (CO[VI[ls]] - [40 * i, 0, 0], N[ls], UV[ls], np.repeat(lum[chi == i].max(initial=0) * 0 + lum[TP[(chi[TP] == i)]][~(cc[:, :, 2].max(1) < .012)], 3))
     testa, corpo = [], b''
-    for nome, uso, peso, largo, parti in PEZZI:
+    for nome, uso, peso, largo, parti in PEZZI or ricetta(MISURE):
         R = []
         for (ogg, x, y, z, giro, s) in parti:
             p, n, uv, l = base[ogg]; c, q = math.cos(giro), math.sin(giro); M = np.array([[c, -q, 0], [q, c, 0], [0, 0, 1]])

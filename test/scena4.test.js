@@ -7,7 +7,9 @@ const S = require('../js/scena4.js');
 test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   assert.equal(S.scelta('?ui=aaa', 'classica', 0), null);
   assert.equal(S.scelta('', undefined, 0), null);
-  assert.equal(S.scelta('', 'aaa', 5), null);
+  assert.equal(S.scelta('', 'aaa', 9), null);
+  assert.ok(S.scelta('?strati=tutti', 'aaa', 9));
+  assert.equal(S.scelta('?strati=tutti', 'classica', 9), null);
   assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false });
   assert.equal(S.scelta('?eroe=3d', 'aaa', 0).eroe3d, true);
   assert.equal(S.scelta('?figure=dipinte', 'aaa', 0).eroe3d, false);
@@ -40,6 +42,7 @@ test('eroi generici: ogni razza, genere e classe del gioco ha la sua figura, fro
     }
   }
   assert.ok(visti.size >= 54);
+  assert.equal(S.dipinta({ alleato: 'nessuno' }), null);
   assert.equal(S.dipinta({ razza: 'nano', classe: 'guerriero', genere: 'm' }).file, 'borin');
   assert.equal(S.dipinta({ razza: 'nano', classe: 'guerriero', genere: 'f' }).file, 'generici/nano-donna-corazzato');
 });
@@ -117,5 +120,13 @@ test('ogni strato acceso ha le sue pietre, il fondale e gli arredi', () => {
     assert.ok(S.SCENE[s].lastre > 1);
     for (const n of [...S.pietre(s), S.nomeStrato(s) + '-fondale']) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', n + '.webp')), n);
     assert.ok(fs.existsSync(path.join(__dirname, '../art/arredi', S.nomeStrato(s).replace('-', '_') + 'v4.js')));
+  }
+});
+
+test('strati non ancora disegnati: pietra di uno già fatto e il loro sfondo provvisorio, tutti sul disco', () => {
+  for (let s = 0; s < 12; s++) {
+    assert.ok(S.scena(s).lastre > 1);
+    assert.equal(Boolean(S.scena(s).prestito), !S.STRATI.includes(s));
+    for (const n of [...S.pietre(s), S.nomeFondale(s)]) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', n + '.webp')), n);
   }
 });

@@ -45,6 +45,8 @@ const IMG={
   return `<span class="art-slot ${esc(cls)}"><img class="art-img" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="${mini?`this.onerror=function(){this.remove()};this.src='${esc(IMG.url(name))}'`:'this.remove()'}">${fallbackHtml}</span>`;
  }
 };
+/* immagini montate da scripts/asset/importa.py */
+for(const n of (root.SQ_ASSET4&&root.SQ_ASSET4.immagini)||[])IMG.files[n]=1;
 root.SQ_IMG=IMG;
 if(root.document&&root.document.documentElement)IMG.applicaUi(root.document.documentElement);
 })(this);

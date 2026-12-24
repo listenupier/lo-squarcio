@@ -1,0 +1,33 @@
+# Montare un pacchetto di ChatGPT
+
+Procedimento, uguale per ogni consegna:
+
+1. **Controllo**, senza toccare il gioco: `python3 scripts/asset/importa.py pacchetto.zip`
+2. Guardare `/tmp/asset/foglio.jpg`: il programma non vede facce schiacciate, scritte dentro le immagini o costumi diversi tra fronte e retro. Questo passo resta a occhio.
+3. Se c'è da rifare qualcosa, in fondo al rapporto c'è il testo da dare a Pietro per ChatGPT. I pezzi buoni si montano lo stesso.
+4. **Montaggio**: lo stesso comando con `--monta`. Converte, copia in `art/`, scrive misure ed elenco in `js/asset4.js` e alza la versione. Uno strato si accende da solo quando ha pietra, fondale e oggetti; le armi speciali quando ci sono tutte.
+5. `node --test test/*.test.js`, uno sguardo allo scontro (`?locale&demo=scontro5e&strato=N&giocatori=4`), commit, demo.
+
+Per i pacchetti con oggetti 3D serve Blender come modulo, una volta sola: `python3.13 -m venv /tmp/bv && /tmp/bv/bin/pip install bpy pillow numpy`, poi si usa `/tmp/bv/bin/python` al posto di `python3`. Circa un minuto a strato.
+
+## Cosa manca
+- `node scripts/asset/elenco.js` riassunto, `--tutto` con i nomi dei file. L'elenco nasce dai dati del gioco: una scena o un nemico nuovo ci entra da solo.
+- `node scripts/asset/elenco.js --prompt 5` stampa la richiesta per lo strato 5 (da 3 a 12), con nomi e misure giusti. Gli oggetti di ogni strato e il loro uso sono in `strati.json`.
+
+## Nomi riconosciuti
+La cartella non conta, il nome sì.
+
+| File | Cosa diventa |
+|---|---|
+| `strato-NN-pavimento.png`, `-pavimento-rotto.png` e i due `-rilievo.png`, `strato-NN-fondale.png`, `strato-NN-oggetti.blend` | mappa dello strato |
+| `<nemico>-fronte.png` e `<nemico>-retro.png` (anche `ecomante`, gli eroi, `elfo-uomo-leggero`...) | figura nello scontro |
+| `scena_<id>`, `finale_<id>`, `cap_NN`, `nemico_NN_<nome>`, `pg_...`, `em_...` | illustrazioni e ritratti |
+| `o_<id>.png` | disegno dell'arma speciale |
+| `.svg` col nome di un potere, incantesimo o condizione | icona, ripulita da script e metadati (`luce` e `scudo` solo dentro una cartella «incantesimi») |
+
+Non passano di qui, si montano a mano: schermate e componenti dell'interfaccia, effetti animati, volti quadrati, figure degli alleati (il gioco le cerca come `alleato-<id>`).
+
+## Finché non arrivano i disegni
+`?strati=tutti` mostra i dieci strati mancanti già nello stile nuovo: pietra di Haldrim o Vessarak, vecchi arredi senza colore, vecchio sfondo in grigio (`strato-NN-fondale-provvisorio.webp`). Limiti: dove lo strato ha acqua o melma si vede una voragine, e i nemici sono le miniature vecchie.
+
+Prove dell'importatore: `python3 scripts/asset/prova.py`.
