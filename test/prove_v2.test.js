@@ -15,3 +15,13 @@ test('le abilità hanno senso con il titolo della scelta',()=>{
 test('le eccezioni combaciano con scelte che esistono davvero',()=>{
  const T=new Set(A.scene.flatMap(s=>(s.scelte||[]).map(o=>o.t)));for(const t in P.ECCEZIONI)assert.ok(T.has(t),t);
 });
+test('le prove usano tutte le abilità: Persuasione sotto un quinto, nessuna meno di cinque volte, una prova di gruppo a capitolo',()=>{
+ const {scene,capitoli}=require('../scripts/controlla-contenuti.js').carica(),conto={};let tot=0;const gruppo=new Set();
+ for(const s of Object.values(scene))for(const o of s.scelte||[])if(o.prova){tot++;assert.ok(D.ABILITA[o.prova.abilita],s.id+' '+o.t);conto[o.prova.abilita]=(conto[o.prova.abilita]||0)+1;if(o.prova.gruppo)gruppo.add(s.cap)}
+ assert.ok(conto.persuasione<tot/5,'persuasione '+conto.persuasione+' su '+tot);
+ for(const a in D.ABILITA)assert.ok((conto[a]||0)>=5,a+' '+(conto[a]||0));
+ for(const c of capitoli)assert.ok([...gruppo].some(g=>g===c.id||g===c.n||g===c.num),JSON.stringify(c.id||c.n));
+});
+test('le riscritture combaciano con scelte che esistono davvero',()=>{
+ const T=new Set(A.scene.flatMap(s=>(s.scelte||[]).map(o=>o.t)));for(const [t,[nuovo]] of Object.entries(P.RISCRITTE)){assert.ok(T.has(nuovo),nuovo);if(nuovo!==t)assert.ok(!T.has(t),t)}
+});
