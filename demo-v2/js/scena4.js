@@ -11,12 +11,11 @@
   const ASSET = root.SQ_ASSET4 || (typeof require === 'function' ? require('./asset4.js') : { versione: '0', figure: {}, strati: {} });
   Object.assign(SCENE, ASSET.strati);
   const STRATI = Object.keys(SCENE).map(Number);
-  /* strato non ancora disegnato, visto lo stesso nello stile v4 (?strati=tutti): pietra di uno strato già fatto,
+  /* strato non ancora disegnato, acceso lo stesso nello stile v4 (Pietro, 24 dic; ?strati=pronti li lascia com'erano): pietra di uno strato già fatto,
      il suo vecchio sfondo in grigio e i suoi vecchi arredi, che vesteScena spoglia del colore */
   const inPrestito = (s) => ({ prestito: true, lastre: SCENE[s % 2].lastre, da: s % 2 });
   const scena = (s) => SCENE[s | 0] || inPrestito(s | 0);
-  const tuttiAccesi = (search) => new URLSearchParams(search || '').get('strati') === 'tutti';
-  const acceso = (strato, search) => STRATI.includes(strato | 0) || tuttiAccesi(search);
+  const acceso = (strato, search) => STRATI.includes(strato | 0) || new URLSearchParams(search || '').get('strati') !== 'pronti';
   const nomeStrato = (s) => 'strato-' + String((s | 0) + 1).padStart(2, '0');
   const FIGURE_PREDEFINITE = 'auto';        // dipinte solo se tutti in campo ce l'hanno: i due stili non si mescolano
   const INCLINAZIONE = (40 * Math.PI) / 180;
