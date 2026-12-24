@@ -86,7 +86,7 @@ function conVie(scene){
   const esiti=(sc.scelte||[]).flatMap(o=>[o.ok,o.ko].filter(e=>e&&Array.isArray(e.scontro)).map(e=>({e,vai:e.vai||o.vai})));
   const m=esiti.find(x=>(!altro.vai||x.vai===altro.vai)&&(!altro.scontro||x.e.scontro[0]===altro.scontro[0]))||esiti[0];if(!m)return sc;
   const vai=altro.vai||m.vai,lotta={scontro:m.e.scontro.slice(),variante:m.e.variante?{...m.e.variante}:undefined};
-  return{...sc,scelte:[...sc.scelte,{t,via:true,vai,prova:{stat:STAT[ABI[abilita]||'MEN'],cd,abilita,gruppo:true},
+  return{...sc,scelte:[...sc.scelte,{t,via:true,vai,prova:{stat:STAT[ABI[abilita]||'INT'],cd,abilita,gruppo:true},
    ok:{testo:ok,...prezzo,tutti:1,vai,evitato:{scontro:lotta.scontro,variante:lotta.variante},...(altro.segno?{segno:altro.segno}:{})},
    ko:{testo:ko,vai,...lotta,...(altro.segno?{segno:altro.segno}:{})}}]}});
 }
