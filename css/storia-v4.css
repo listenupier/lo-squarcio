@@ -162,4 +162,5 @@
 :root[data-ui=aaa] .sk4 .bt.magia .xs{font:400 13.5px/1.35 "Noto Serif",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:#b3a78f!important}
 :root[data-ui=aaa] .sk4 .bt.magia.sang{background:linear-gradient(90deg,rgba(142,28,24,.8),rgba(142,28,24,.3) 70%,transparent)!important;padding-left:12px!important}
 :root[data-ui=aaa] .sk4 .bt.magia.sang .xs{color:#e4dac2!important}
-:root[data-ui=aaa] .sk4 .bt.magia:disabled{opacity:.5!important}
+:root[data-ui=aaa] .sk4 .bt.magia:disabled:not(.sang){opacity:.5!important}
+:root[data-ui=aaa] .sk4 .bt.magia.sang:disabled{opacity:1!important}
