@@ -440,10 +440,12 @@ const statProva=(D,abilita,stat5e)=>abilita?D.ABILITA[abilita].stat:stat5e;
 /* Una follia indefinita pesa sulle prove mentali (−2): è la Sanità 5e, non l'Eco, a contare. */
 const MALUS_FOLLIA=-2;
 const extra5e=(p,k)=>(MENTALI.includes(k)&&(p.follieIndefinite||[]).length?MALUS_FOLLIA:0)+SQ.passiva(p,'eventi');
+/* chi conosce Individuazione del Magico sente la magia attorno a sé (magia5e.js, SEMPRE) */
+const fiutoMagico=(p,ab)=>['arcano','indagare','religione'].includes(ab)&&(p.incantesimi||[]).includes('individuazione_magico')?2:0;
 function bonus5e(D,p,abilita,stat5e){
  const k=statProva(D,abilita,stat5e),mod=Math.floor(((p.stats[k]||10)-10)/2);
  const pb=abilita&&Array.isArray(p.competenze)&&p.competenze.includes(abilita)?2+Math.floor(((p.livello||1)-1)/4):0;
- return mod+pb+extra5e(p,k);
+ return mod+pb+extra5e(p,k)+fiutoMagico(p,abilita);
 }
 const SPUNTO=2;C.spunto=S=>S.c&&S.c.spunto&&S.c.spunto===S.c.scena?SPUNTO:0;
 function prova5e(o,sc,pool,spunto=0){
@@ -452,7 +454,7 @@ function prova5e(o,sc,pool,spunto=0){
  const m=B.mappaProvaLegacy(o.prova,[o.t,sc&&sc.testo].filter(Boolean).join(' '));
  const abilita=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
  const chi=pool.slice().sort((a,b)=>bonus5e(D,b,abilita,m.stat5e)-bonus5e(D,a,abilita,m.stat5e))[0];
- const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e))+spunto,rng:SQ.rng};
+ const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e))+fiutoMagico(chi,abilita)+spunto,rng:SQ.rng};
  const r=abilita?R.provaAbilita(chi,abilita,o.prova.cd,opz):R.tiroSalvezza(chi,m.stat5e,o.prova.cd,opz);
  const ok=r.tiro!==1&&(r.tiro===20||r.tot>=o.prova.cd);
  return {chi,d:r.tiro,tot:r.tot,ok,abilita:abilita||m.stat5e};
@@ -551,6 +553,7 @@ C.applica=(S,a,ctx)=>{
  }
  return r||null;
 };
+C._bonusProva=(p,ab)=>bonus5e(D5(),p,ab,null);
 C.finaliDisponibili=S=>C.FINALI.filter(f=>C.requisito(S,f.req));
 if(node)module.exports=C;else root.SQ_C=C;
 })(this);

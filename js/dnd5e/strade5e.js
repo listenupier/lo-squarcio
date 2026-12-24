@@ -141,7 +141,7 @@
   const di = (p) => { const x = def(p && p.strada); return x && R5.livClasse(p, x.classe) >= DAL ? x : null; };
   // le strade aperte: quelle di ogni sua classe arrivata al livello 3 (se ne tiene una sola)
   const aperte = (p) => R5.classiDi(p).filter(([, l]) => l >= DAL).flatMap(([k]) => perClasse(k));
-  const livDi = (p) => R5.livClasse(p, di(p).classe);
+  const livDi = (p) => R5.forza(p, di(p).classe);
   const pendente = (p) => Boolean(p && p.v5e && !di(p) && aperte(p).length);
 
   // effetti sempre attivi: finti oggetti per armi-speciali5e.js («strada:id:3»), così valgono gli stessi ganci

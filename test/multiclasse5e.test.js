@@ -36,24 +36,39 @@ test('Vita, attacchi e cariche contano i livelli di ogni classe', () => {
   assert.equal(p.hpMax, (10 + 2) + 4 * (6 + 2) + 3 * (4 + 2));
   assert.equal(CR.attacchiPerAzione(cr(p)), 2);
   assert.equal(CR.attacchiPerAzione(cr(eroe({ guerriero: 5, paladino: 5 }))), 2, 'non si sommano');
-  assert.equal(CR.attacchiPerAzione(cr(eroe({ guerriero: 4, mago: 4 }))), 1, 'serve il quinto della classe');
-  assert.deepEqual(MG.slotDi(p), MG.slotsMassimi('mago', 3));
+  assert.equal(CR.attacchiPerAzione(cr(eroe({ guerriero: 4, mago: 4 }))), 2, 'a metà non si resta indietro');
+  assert.equal(CR.attacchiPerAzione(cr(eroe({ guerriero: 2, mago: 6 }))), 1, 'due livelli non bastano');
+  assert.deepEqual(MG.slotDi(p), MG.slotsMassimi('mago', 6));
   assert.deepEqual(MG.slotDi(eroe({ mago: 3, chierico: 2 })), MG.slotsMassimi('mago', 5));
   assert.deepEqual(MG.slotDi(eroe({ mago: 3, paladino: 3 })), MG.slotsMassimi('mago', 5));
   assert.deepEqual(MG.slotDi(eroe({ mago: 1, warlock: 1 })), { 1: 3 });
 });
 
-test('le magie nuove restano nel livello di ogni classe, non in quello totale', () => {
+test('le magie nuove seguono quanto vale la classe, non il livello totale', () => {
   const p = eroe({ guerriero: 5, mago: 3 });
   const liv = SQ.magieImparabili(p).map((x) => x.livello);
-  assert.ok(liv.length); assert.ok(Math.max(...liv) <= 2);
+  assert.ok(liv.length); assert.equal(Math.max(...liv), 3); // vale come un mago di livello 6, non di 8
+});
+
+test('ogni classe vale il doppio dei suoi livelli, ma sempre un livello meno di chi ne ha una sola', () => {
+  const v = (cl) => Object.keys(cl).map((k) => R5.forza(eroe(cl), k));
+  assert.deepEqual(v({ guerriero: 5 }), [5]);
+  assert.deepEqual(v({ guerriero: 1, mago: 1 }), [1, 1]);
+  assert.deepEqual(v({ guerriero: 5, mago: 5 }), [9, 9]);
+  assert.deepEqual(v({ guerriero: 8, mago: 2 }), [9, 4]);
+  assert.equal(SQ.asiPendenti(eroe({ guerriero: 4, mago: 4 })), SQ.asiPendenti(eroe({ mago: 8 })), 'gli aumenti seguono il livello totale');
+});
+
+test('l\'attacco furtivo conta solo i livelli da ladro: con due attacchi sarebbe il più forte di tutti', () => {
+  const dadi = (cl) => { const c = cr(eroe(cl)); let max = 0; for (let i = 0; i < 400; i++) max = Math.max(max, PV.danniExtra(c, { id: 'x', x: 2, y: 1 }, { id: 'stocco', tipo: 'mischia' }, { crit: false, rng: Math.random, netto: 'vantaggio', creature: [] }).danni); return max; };
+  assert.ok(dadi({ guerriero: 5, ladro: 5 }) <= 18); assert.ok(dadi({ ladro: 10 }) > 18);
 });
 
 test('i poteri sono quelli di tutte e due, con gli usi giusti', () => {
   const c = cr(eroe({ ladro: 3, paladino: 6 })), ids = PV.diPg(c).map((x) => x.id);
   for (const id of ['mira_ferma', 'sfuggi', 'punizione', 'mani']) assert.ok(ids.includes(id), id);
   assert.equal(c.poteri.punizione, 3);
-  assert.equal(PV.criticoDa(cr(eroe({ guerriero: 2, ladro: 5 }))), 20);
+  assert.equal(PV.criticoDa(cr(eroe({ guerriero: 1, ladro: 6 }))), 20);
   assert.equal(PV.criticoDa(cr(eroe({ ladro: 5, guerriero: 3 }))), 19);
   assert.ok(cr(eroe({ guerriero: 3, ecomante: 2 })).attacchi.some((a) => a.id === 'sussurro'));
 });
