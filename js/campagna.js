@@ -301,6 +301,7 @@ function vaiA(S,dest){
  if(dest==='fine_campagna'&&C.CAP[c.cap+1])return fineCapitolo(S);
  if(dest==='fine_campagna'){c.fase='epilogo';c.scena=null;_.log(S,'Fine della campagna.','morte','');return}
  if(!C.SCENE[dest]){_.log(S,'(scena mancante: '+dest+')','mst','');return vaiA(S,'continua')}
+ if(C.SCENE[dest].log?.scoperto){c.saputo=c.saputo||[];if(!c.saputo.some(x=>x[1]===dest))c.saputo.push([c.cap,dest])} // per il Diario: resta dopo la fine del capitolo
  c.scena=dest;c.fase='scena';c.lettore++;c.percorso=(c.percorso||[]).concat(dest).slice(-40);
  const sc=C.SCENE[dest];_.flash(S,{k:'scena',tit:sc.titolo,vis:sc.vis});
 }
@@ -480,6 +481,10 @@ C.probabilita=(S,o,pid)=>{
  return una(b);
 };
 /* il prezzo di una via d'uscita, come lo legge il giocatore prima di scegliere */
+/* Diario, «Che cosa sappiamo»: le scoperte delle scene giocate, per capitolo. Le partite salvate prima hanno solo il percorso del capitolo in corso */
+C.saputo=s=>{const c=s&&s.c;if(!c)return [];const viste=c.saputo||[],l=viste.concat((c.percorso||[]).filter(id=>!viste.some(x=>x[1]===id)).map(id=>[c.cap,id])),out=[];
+ for(const [n,id] of l){const v=C.SCENE[id]?.log?.scoperto;if(!v)continue;let g=out.find(x=>x.n===n);if(!g)out.push(g={n,titolo:C.CAP[n]?.titolo||'',voci:[]});if(!g.voci.includes(v))g.voci.push(v)}
+ return out.sort((a,b)=>a.n-b.n)};
 C.prezzo=o=>{const e=o&&o.via&&o.ok;return e?e.lumite?`costa ${-e.lumite} lumite a testa`:e.hp?`costa ${-e.hp} Vita a testa`:e.eco?`costa ${3*e.eco} Sanità a testa`:'':''};
 function risolviScena(S){
  const c=S.c,sc=C.scena(S),opts=C.scelte(S,sc);if(!sc||!opts.length)return;

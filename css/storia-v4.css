@@ -164,3 +164,19 @@
 :root[data-ui=aaa] .sk4 .bt.magia.sang .xs{color:#e4dac2!important}
 :root[data-ui=aaa] .sk4 .bt.magia:disabled:not(.sang){opacity:.5!important}
 :root[data-ui=aaa] .sk4 .bt.magia.sang:disabled{opacity:1!important}
+
+/* Diario: creature e che cosa sappiamo */
+.st4-diario .schede{display:flex;gap:4px 18px;flex-wrap:wrap;margin:2px 0 14px}
+.st4-diario .schede button{min-height:44px;font-size:15px!important}
+.st4-diario h3{font:italic 400 20px/1.3 var(--s4-f,serif)!important;color:var(--s4-osso,#e8e0d0)!important;margin:16px 0 2px!important;text-align:left!important}
+.creature,.saputo{list-style:none;margin:0;padding:0;color:var(--s4-osso,#e8e0d0)}
+.creature{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 26px}
+.creature li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--s4-linea,#3a332c)}
+.creature img,.cr-vuoto{width:64px;height:80px;object-fit:cover;object-position:50% 20%;display:block}
+.creature b{font:400 19px/1.2 var(--s4-t,serif)}
+.creature small{font-size:12.5px;color:var(--s4-osso-3,#a2988a)}
+.creature .cr-n{display:block}
+.creature p{margin:4px 0 0;font-size:14.5px;line-height:1.4}
+.creature .cr-dif::first-letter{text-transform:uppercase}
+.creature .cr-dif{color:#e0b48a}
+.saputo li{padding:9px 0;border-bottom:1px solid var(--s4-linea,#3a332c);font-size:16px;line-height:1.45}

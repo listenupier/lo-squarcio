@@ -15,6 +15,7 @@
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+  const BE = isNode ? require('../bestiario5e.js') : root.SQ_BESTIARIO5E;
   const SR = isNode ? require('./strati5e.js') : root.SQ_STRATI5E;
   const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
@@ -198,6 +199,7 @@
       return r;
     }
     const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
+    impara(s, att, bers, r.tipoDanno, eventi);
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
     MC.ferito(s, att, bers, d.inflitti);
@@ -336,9 +338,17 @@
     if (d.stato === 'morto' && bers.tratto === 'scoppia') scoppia(s, bers, eventi, rng);
   }
 
+  // il bestiario si scrive colpendo (js/bestiario5e.js)
+  function impara(s, att, bers, tipo, eventi) {
+    if (!att || att.lato !== 'pg' || bers.lato === 'pg') return;
+    const x = BE.prova(s, bers, tipo);
+    if (x) emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: x === 'debole' ? 'punto debole' : 'resiste', testo: `${bers.nome.replace(/ \d+$/, '')}: ${x === 'debole' ? 'il punto debole è' : 'regge bene il danno'} ${tipo}. Lo segnate nel Diario.` });
+  }
+
   // Danno senza tiro per colpire (incantesimi): stesso seguito di un colpo
   function infliggi(s, att, bers, quantita, tipo, eventi, rng, testo) {
     const d = DN.applicaDanno(bers, quantita, tipo, {});
+    impara(s, att, bers, tipo, eventi);
     emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? `: ne arrivano ${d.inflitti}, per le sue difese o debolezze` : ''}.` });
     MC.ferito(s, att, bers, d.inflitti);
     dopoDanno(s, bers, d, eventi, rng);
