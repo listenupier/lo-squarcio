@@ -937,9 +937,8 @@
           color: entry.token.tipo === 'mostro' ? 0x8f2a30 : 0x8a8681, transparent: true, opacity: 0.34, depthWrite: false, depthFunc: THREE.GreaterDepth
         }));
         dietro.renderOrder = 5;
-        const bordo = new THREE.Mesh(geo, root.SQ_STILE3D.contorno(THREE, state.strato, [1, 1], { pedina: true }));
+        const bordo = new THREE.Mesh(geo, root.SQ_STILE3D.contorno(THREE, state.strato, [1, 1], { pedina: true, colore: state.v4 ? (entry.token.tipo === 'mostro' ? S4().COLORI.rosso : S4().COLORI.nero) : null })); // v4: rosso attorno ai nemici, o si perdono sulla pietra grigia
         bordo.renderOrder = 6;
-        bordo.visible = !state.v4;
         g.add(mesh, bordo, dietro);
         g.userData.altezza = geo.userData.altezza;
         togliFigura(entry);
@@ -1337,6 +1336,7 @@
       const keepGoing = stepAnimations(now || performance.now());
       billboardTokens();
       const ora = now || performance.now();
+      if (!RID) tempoLiquido.value = (ora / 1000) % 3600;
       if (state.ultimoFotogramma && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
       renderer.render(scene, camera);
       if (lente.cella) disegnaLente();
@@ -1441,6 +1441,7 @@
       }
     }
 
+    const tempoLiquido = { value: 0 };
     function caricaMappa(mappa, stratoIdx = 0) {
       if (!mappa) return;
       state.mappa = mappa;
@@ -1480,6 +1481,9 @@
       requestRender();
     }
 
+    /* relitti e canne galleggiano sull'acqua; sopra una voragine o la brace non c'è dove posarli */
+    const quotaPozza = (pericolo) => { const l = S4().liquido(pericolo); return l && !l.brace ? l.quota : null; };
+
     function costruisciMappa(mappa, stratoIdx, kit) {
       const A = arredi();
       disposeGroup(mapGroup);
@@ -1506,6 +1510,12 @@
         floor.receiveShadow = QUALITA === 'alta';
         floor.renderOrder = -2;
         mapGroup.add(floor);
+        const l = state.v4 && S4().liquido(amb.pericolo);
+        if (l && celle.some((r) => r.includes(2))) {
+          const acqua = new THREE.Mesh(root.SQ_TERRA4.geometriaSpecchio(THREE, mappa, l.quota), S4().vesteLiquido(THREE, l, { tempo: tempoLiquido, buio: state.buio, cols, rows, giro: state.giro }));
+          acqua.renderOrder = -2;
+          mapGroup.add(acqua);
+        }
       }
 
       // righe della griglia: sottili, per contare le caselle
@@ -1520,7 +1530,7 @@
       mapGroup.add(grid);
 
       if (kit) {
-        const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6, vista: state.v4 ? (state.giro ? 'ovest' : 'sud') : null });
+        const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6, vista: state.v4 ? (state.giro ? 'ovest' : 'sud') : null, specchio: state.v4 ? quotaPozza(amb.pericolo) : 0 });
         const tex = new THREE.Texture(kit.atlante);
         tex.anisotropy = 2;
         tex.needsUpdate = true;

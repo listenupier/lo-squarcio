@@ -29,3 +29,16 @@ test('costo contenuto sulla mappa vera più grande', () => {
   const m = M.generaStanza({ strato: 0, seed: 7, cols: 12, rows: 9 });
   assert.ok(T.scolpisci(m).ind.length / 3 < 24000);
 });
+test('specchio: copre solo le caselle vuote, riva a zero contro la pietra e nessuna riga tra caselle vicine', () => {
+  const lago = { id: 'l', cols: 5, rows: 4, celle: [[0, 0, 0, 0, 0], [0, 2, 2, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] };
+  const { pos, riva, ind } = T.specchio(lago, -0.13);
+  assert.equal(riva.length, pos.length / 3);
+  assert.ok(Math.max(...ind) < riva.length);
+  for (let i = 0; i < riva.length; i++) {
+    const x = pos[i * 3] + 2.5, y = pos[i * 3 + 2] + 2;
+    assert.ok(x >= 1 && x <= 3 && y >= 1 && y <= 2 && Math.abs(pos[i * 3 + 1] + 0.13) < 1e-6);
+    if (x === 1 || y === 1) assert.equal(riva[i], 0);
+    if (x === 2 && y === 1.5) assert.equal(riva[i], 1); // in mezzo alle due caselle è acqua larga
+  }
+  assert.equal(T.specchio({ ...lago, celle: [[0]] }, 0).ind.length, 0);
+});

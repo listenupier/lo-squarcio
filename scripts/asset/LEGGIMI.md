@@ -28,6 +28,6 @@ La cartella non conta, il nome sì.
 Non passano di qui, si montano a mano: schermate e componenti dell'interfaccia, effetti animati, volti quadrati, figure degli alleati (il gioco le cerca come `alleato-<id>`).
 
 ## Finché non arrivano i disegni
-I dieci strati mancanti si vedono già nello stile nuovo (Pietro, 24 dicembre): pietra di Haldrim o Vessarak, vecchi arredi senza colore, vecchio sfondo in grigio (`strato-NN-fondale-provvisorio.webp`). Limiti: dove lo strato ha acqua o melma si vede una voragine, e i nemici sono le miniature vecchie. `?strati=pronti` li mostra com'erano prima.
+I dieci strati mancanti si vedono già nello stile nuovo (Pietro, 24 dicembre): pietra di Haldrim o Vessarak, vecchi arredi senza colore, vecchio sfondo in grigio (`strato-NN-fondale-provvisorio.webp`). Acqua, sangue e brace sono disegnati dal gioco (`LIQUIDI` in `js/scena4.js`, scelti da `pericolo` in `js/arredi3d.js`). I nemici sono le miniature vecchie, con un filo rosso attorno alla sagoma. `?strati=pronti` li mostra com'erano prima.
 
 Prove dell'importatore: `python3 scripts/asset/prova.py`.
