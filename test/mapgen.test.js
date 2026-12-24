@@ -215,3 +215,26 @@ test('partenza: eroi e nemici sfalsati su due colonne, ai due lati, nessuno in f
     assert.deepEqual(m.spawnMostri, [{ x: 9, y: 0 }, { x: 8, y: 1 }, { x: 9, y: 2 }]);
   }
 });
+
+test('impianti: ogni pianta e ogni partenza danno una stanza giocabile, varia, con gli schieramenti lontani uguale', () => {
+  const { IMPIANTI, PARTENZE } = SQ_MAPGEN;
+  const dist = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  for (const [cols, rows] of [[12, 9], [14, 9]]) for (const impianto of IMPIANTI) for (const partenza of PARTENZE) for (let seed = 1; seed <= 12; seed++) {
+    const m = SQ_MAPGEN.generaStanza({ strato: seed % 12, seed, cols, rows, impianto, partenza }), nome = `${impianto} ${partenza} ${seed}`;
+    const spawn = [...m.spawnPg, ...m.spawnMostri], via = bfsReachable(m.celle, m.spawnPg[0]);
+    assert.ok(m.spawnPg.length === 4 && m.spawnMostri.length === 3, nome);
+    for (const c of spawn) assert.ok(via.has(`${c.x},${c.y}`), nome + ' partenza chiusa');
+    const libere = m.celle.flat().filter((c) => c === 0).length;
+    assert.ok(libere >= cols * rows * 0.6, `${nome}: solo ${libere} caselle libere`);
+    // tutto quello che si può calpestare si può anche raggiungere, a parte ciò che chiude l'oggetto da usare
+    assert.ok(via.size >= libere - 2, `${nome}: ${libere - via.size} caselle chiuse`);
+    const vicini = Math.min(...m.spawnPg.flatMap((a) => m.spawnMostri.map((b) => dist(a, b))));
+    assert.ok(vicini >= 5, `${nome}: schieramenti a ${vicini}`);
+  }
+  // in ogni strato, dieci stanze di fila non si somigliano tutte
+  for (let strato = 0; strato < 12; strato++) {
+    const visti = new Set(), da = new Set();
+    for (let seed = 1; seed <= 40; seed++) { const m = SQ_MAPGEN.generaStanza({ strato, seed, cols: 12, rows: 9 }); visti.add(m.impianto); da.add(m.partenza); }
+    assert.ok(visti.size >= 4 && da.size >= 3, `strato ${strato}: ${[...visti]} da ${[...da]}`);
+  }
+});

@@ -93,7 +93,7 @@
     const rng = rngDi(st);
     // variante dello scontro breve (js/content/ritmo_v2.js): terreno stretto, obiettivo «resisti», un nemico in meno
     const va = opts.variante || null;
-    const mis = misuraMappa(attivi.length, (va && va.cols) || 10, (va && va.rows) || 8);
+    const mis = misuraMappa(attivi.length, (va && va.cols) || 12, (va && va.rows) || 9);
     const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), ...mis });
     const occupate = new Set();
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);

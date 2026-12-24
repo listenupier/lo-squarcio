@@ -1,0 +1,51 @@
+/* Menu dello scontro e pannello Suoni nello stile v4 (?ui=aaa).
+   Il pannello Suoni diventa un foglio laterale come il menu: titolo Playfair, righe con voce a sinistra
+   e stato a destra, barre del volume sottili color osso con il tratto pieno in rosso. */
+:root[data-ui=aaa]{--m4-osso:#e4dac2;--m4-osso-2:#c9bda6;--m4-osso-3:#8f846f;--m4-linea:rgba(228,218,194,.16);--m4-sangue-v:#b3262e;--m4-t:"Playfair Display","Noto Serif",serif;--m4-f:"Noto Serif",serif}
+
+/* righe con valore: voce a sinistra, stato in corsivo a destra */
+:root[data-ui=aaa] .sv4-riga.sv4-val{display:flex;align-items:center;justify-content:space-between;gap:12px}
+:root[data-ui=aaa] .sv4-riga.sv4-val>i{font:italic 400 15px var(--m4-f);color:var(--m4-osso-3)}
+:root[data-ui=aaa] .sv4-riga.sv4-val[aria-pressed=true]>i{color:var(--m4-osso)}
+:root[data-ui=aaa] .sv4-riga{transition:background-color .2s,padding-left .2s}
+:root[data-ui=aaa] .sv4-riga:is(:hover,:focus-visible){background:linear-gradient(90deg,rgba(142,42,42,.22),transparent 70%)!important;padding-left:10px!important}
+
+/* pannello Suoni: foglio laterale a tutta altezza */
+:root[data-ui=aaa] #suoni{padding:0;background:rgba(5,4,4,.45);align-items:stretch}
+:root[data-ui=aaa] #suoni .su-box{width:min(380px,52vw);max-height:none;height:100%;padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 20px;background:linear-gradient(90deg,rgba(11,10,9,.92),#0b0a09 18%);border:0;border-left:1px solid var(--m4-linea);font-family:var(--m4-f)}
+@media (prefers-reduced-motion:no-preference){:root[data-ui=aaa] #suoni .su-box{animation:m4-entra .28s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes m4-entra{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+:root[data-ui=aaa] #suoni .su-testa{min-height:52px}
+:root[data-ui=aaa] #suoni .su-testa b{font:400 24px var(--m4-t);color:var(--m4-osso)}
+:root[data-ui=aaa] #suoni .su-testa button{font:italic 400 15px var(--m4-f);color:var(--m4-osso-2)}
+:root[data-ui=aaa] #suoni .su-scelta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 4px;border:0;border-bottom:1px solid var(--m4-linea);font:italic 400 17px var(--m4-t);color:var(--m4-osso);text-align:left;transition:background-color .2s,padding-left .2s}
+:root[data-ui=aaa] #suoni .su-scelta:is(:hover,:focus-visible){background:linear-gradient(90deg,rgba(142,42,42,.22),transparent 70%);padding-left:10px}
+:root[data-ui=aaa] #suoni .su-scelta>i{font:italic 400 15px var(--m4-f);color:var(--m4-osso-3)}
+:root[data-ui=aaa] #suoni .su-scelta[aria-pressed=true]>i{color:var(--m4-osso)}
+:root[data-ui=aaa] #suoni .su-riga{grid-template-columns:7.5em 1fr 2.2em;gap:14px;min-height:56px;border-bottom:1px solid var(--m4-linea);padding:0 4px}
+:root[data-ui=aaa] #suoni .su-riga>span{font:italic 400 17px var(--m4-t);color:var(--m4-osso)}
+:root[data-ui=aaa] #suoni output{font:400 15px var(--m4-f);color:var(--m4-osso-2)}
+:root[data-ui=aaa] #suoni p{font:italic 400 14px/1.5 var(--m4-f);color:var(--m4-osso-3);margin:14px 4px 4px}
+
+/* barra del volume: filo osso, tratto pieno rosso fino al valore (--p), tacca verticale come cursore */
+:root[data-ui=aaa] #suoni input[type=range]{-webkit-appearance:none;appearance:none;height:44px;cursor:pointer;background:linear-gradient(var(--m4-sangue-v),var(--m4-sangue-v)) left center/var(--p,50%) 3px no-repeat,linear-gradient(var(--m4-linea),var(--m4-linea)) center/100% 1px no-repeat!important}
+:root[data-ui=aaa] #suoni input[type=range]::-webkit-slider-runnable-track{height:44px;background:none}
+:root[data-ui=aaa] #suoni input[type=range]::-moz-range-track{height:1px;background:none}
+:root[data-ui=aaa] #suoni input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:22px;margin-top:11px;border:0;border-radius:0;background:var(--m4-osso);box-shadow:0 0 0 3px #0b0a09,0 2px 8px #000;transition:transform .15s}
+:root[data-ui=aaa] #suoni input[type=range]::-moz-range-thumb{width:6px;height:22px;border:0;border-radius:0;background:var(--m4-osso);box-shadow:0 0 0 3px #0b0a09,0 2px 8px #000}
+:root[data-ui=aaa] #suoni input[type=range]:active::-webkit-slider-thumb{transform:scaleY(1.2)}
+:root[data-ui=aaa] #suoni input[type=range]:focus-visible{outline:1px solid var(--m4-osso);outline-offset:2px}
+:root[data-ui=aaa] #suoni input[type=range]:disabled{opacity:.35;cursor:default}
+
+/* telefono orizzontale: righe più basse, tutto in un'altezza */
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] #suoni .su-box{width:min(380px,56vw)}
+ :root[data-ui=aaa] #suoni .su-testa{min-height:44px}
+ :root[data-ui=aaa] #suoni .su-riga{min-height:46px}
+ :root[data-ui=aaa] #suoni p{margin-top:8px;font-size:13px}
+}
+
+/* cronaca: righe di registro, l'ultima chiara e le vecchie più spente */
+:root[data-ui=aaa] .sv4-cronaca-b p{padding:8px 4px;font:400 14px/1.45 var(--m4-f);color:var(--m4-osso-3)}
+:root[data-ui=aaa] .sv4-cronaca-b p:first-child{color:var(--m4-osso)}
+:root[data-ui=aaa] .sv4-cronaca-b p:nth-child(2),:root[data-ui=aaa] .sv4-cronaca-b p:nth-child(3){color:var(--m4-osso-2)}

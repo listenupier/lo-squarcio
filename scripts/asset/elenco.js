@@ -96,6 +96,7 @@ Due file per ognuna: ${nem.map((x) => `${x.id}-fronte.png e ${x.id}-retro.png`).
 
 5. OGGETTI 3D: ${S}-oggetti.blend. Blender 4.x, una collezione per oggetto con il nome esatto scritto sotto. 1 unità = 1 casella. Z in alto, base a Z = 0, oggetto centrato, fronte verso -Y. Materiali procedurali, niente immagini esterne, smussi con un solo segmento.
 ${ogg}
+In più, per non vedere sempre gli stessi ingombri: altre TRE coperture da una casella e altre DUE da due caselle, soggetti scelti da te, adatti al luogo e con sagome ben diverse da quelle sopra (una bassa e larga, una alta e stretta, una rotta o rovesciata). Stesse misure massime, alte almeno 0,5. Nomi: ${S}- seguito da una o due parole.
 
 PRIMA DI CONSEGNARE CONTROLLA: trasparenza vera; piedi nello stesso punto; nomi esatti; nessun oggetto fuori misura; nessun testo leggibile; nessun elemento riconoscibile di altri giochi o film. Poi fermati.
 `;
