@@ -183,10 +183,10 @@
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uLastre: { value: o.pietra.lastre }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } }, o.viva && o.viva.uniformi);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'attribute float tinta;varying float vTinta;' : 'attribute float lume;'))
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.;vTinta=tinta' : 'lume'};`);
+        .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'attribute float tinta;varying float vTinta;' : 'attribute float lume;' + (o.viva ? 'attribute float materia;varying float vMat;' : '')))
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.;vTinta=tinta' : o.viva ? 'lume;vMat=materia' : 'lume'};`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'varying float vTinta;float pietraA(vec2 q,vec2 l,float u){return mix(texture2D(uPietra,q/vec2(7.,8.6)).r,mix(texture2D(uIntero,l).r,texture2D(uRotto,l).r,u),.5);}' : '') + GLSL + (o.viva ? root.SQ_LUCE4.GLSL : ''))
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'varying float vTinta;float pietraA(vec2 q,vec2 l,float u){return mix(texture2D(uPietra,q/vec2(7.,8.6)).r,mix(texture2D(uIntero,l).r,texture2D(uRotto,l).r,u),.5);}' : o.viva ? 'varying float vMat;' : '') + GLSL + (o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA : ''))
         .replace('#include <output_fragment>', `
           vec2 qC=vMondo.xz/uMisura+.5;vec2 qD=clamp(qC,vec2(.5)/uMisura,1.-vec2(.5)/uMisura);
           vec2 qF=(qC-clamp(qC,0.,1.))*uMisura;float fuori=length(qF);
@@ -210,7 +210,7 @@
             : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
-          outgoingLight=rampa(v);${o.viva ? `float pelleF=${o.pavimento ? 'pelle' : 'texture2D(uPietra,qP/3.1).r'};` + root.SQ_LUCE4.LUCE_SCENA(o.pavimento) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
+          outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
           outgoingLight=mix(outgoingLight,${o.viva ? 'vec3(1.35,.78,.32)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);
           // lontano si perde nella nebbia, il primo piano affonda nel nero
           outgoingLight=mix(outgoingLight,mix(${rgb(0x090807)},${rgb(0x4a4741)},dietro),via*mix(.96,.72,dietro));
@@ -266,7 +266,7 @@
         .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;' + (o.modello ? 'attribute vec3 liscia;' : ''))
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiede=(modelMatrix*vec4(0.,0.,0.,1.)).xz;vPosto=(modelMatrix*vec4(position,1.)).xyz;vQuota=vPosto.y;vNorma=mat3(modelMatrix)*vec3(' + (o.modello ? 'liscia' : 'normal') + ');');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;uniform float uLato;' + GLSL + (o.viva ? root.SQ_LUCE4.GLSL : ''))
+        .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;uniform float uLato;' + GLSL + (o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA : ''))
         .replace('#include <output_fragment>', `
           float l=chiaroreV(outgoingLight);
           float quanta=mix(.92,1.25,clamp((fascio(vPiede)-.42)/.7,0.,1.))*mix(.5,1.,smoothstep(-.02,.42,vQuota));

@@ -1,0 +1,47 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const L = require('../js/luce4.js');
+
+test('luce viva: si accende solo con ?luce=viva e solo sugli strati previsti', () => {
+  assert.equal(L.attiva('?luce=viva', 0), true);
+  assert.equal(L.attiva('?ui=aaa&luce=viva', 1), false);
+  assert.equal(L.attiva('', 0), false);
+  assert.equal(L.attiva('?luce=altro', 0), false);
+});
+
+test('il fuoco trema poco: mai spento, mai un lampo, e senza salti tra due fotogrammi', () => {
+  let prima = L.tremolio(0, 1);
+  for (let t = 0; t < 60; t += 1 / 30) {
+    const v = L.tremolio(t, 1);
+    assert.ok(v > 0.8 && v < 1.15, String(v));
+    assert.ok(Math.abs(v - prima) < 0.05);
+    prima = v;
+  }
+});
+
+test('i vetri accesi degli arredi diventano lampade: vertici vicini una sola, lontani dal campo nessuna', () => {
+  const pos = [1, 1, 1, 1.1, 1.2, 1, -2, 1, 0, 9, 1, 0, 0, 1, 0];
+  const lume = [255, 255, 200, 255, 0];
+  const l = L.trovaLampade(pos, lume, 0.5, 5, [4, 4]);
+  assert.equal(l.length, 2);
+  assert.ok(Math.abs(l[0].x - 1.05) < 1e-6 && Math.abs(l[0].y - 0.55) < 1e-6);
+  assert.equal(L.trovaLampade(pos, lume, 0.5, 1, [4, 4]).length, 1);
+});
+
+test('la resa scende un effetto alla volta: prima la sfocatura, poi il passaggio finale, poi le ombre delle figure', () => {
+  const g = L.GRADINI;
+  assert.equal(g.length, require('../js/board3d.js').LIVELLI.length);
+  assert.deepEqual(g.map((x) => x.sfoca), [true, false, false, false]);
+  assert.deepEqual(g.map((x) => x.finale), [true, true, false, false]);
+  assert.deepEqual(g.map((x) => x.corpi), [true, true, true, false]);
+});
+
+test('riconosce la materia di un pezzo dalla sua tinta', () => {
+  const tanti = (c) => Array(20).fill(c);
+  assert.equal(L.riconosci(tanti([84, 73, 62])), 0);   // legno
+  assert.equal(L.riconosci(tanti([116, 107, 93])), 1); // corda
+  assert.equal(L.riconosci(tanti([97, 93, 88])), 2);   // pietra
+  assert.equal(L.riconosci(tanti([60, 59, 57])), 3);   // ferro
+  // gli angoli bui non cambiano la risposta
+  assert.equal(L.riconosci([...tanti([97, 93, 88]), ...tanti([8, 5, 2])]), 2);
+});
