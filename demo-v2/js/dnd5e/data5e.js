@@ -340,6 +340,7 @@ const EFFETTI_MAGICI={
  benedetto:{id:'benedetto',nome:'Benedetto',desc:'Aggiunge 1 dado da 4 ai tiri per colpire e ai tiri per resistere.'},
  guidato:{id:'guidato',nome:'Guidato',desc:'Aggiunge 1 dado da 4 alla prossima prova di abilità.'},
  velocizzato:{id:'velocizzato',nome:'Velocizzato',desc:'Movimento doppio, +2 alla Classe Armatura, Vantaggio ai tiri di Destrezza per resistere, un attacco in più.'},
+ silenziato:{id:'silenziato',nome:'Silenziato',desc:'Non può preparare colpi annunciati. Alla fine del suo turno può liberarsi con la Saggezza.'},
  segnato:{id:'segnato',nome:'Segnato',desc:'Chi lo ha segnato gli fa 1 dado da 6 di danni in più a ogni colpo.'},
  scudo_magico:{id:'scudo_magico',nome:'Scudo',desc:'+5 alla Classe Armatura fino al suo prossimo turno.'},
 };
@@ -401,7 +402,7 @@ const INCANTESIMI={
  sortilegio:{id:'sortilegio',nome:'Sortilegio',livello:1,scuola:'Ammaliamento',tempo:'bonus',gittata:18,concentrazione:true,classi:['warlock'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: i tuoi colpi sul bersaglio fanno +1 dado da 6 di danni necrotici.'},
  marchio_cacciatore:{id:'marchio_cacciatore',nome:'Marchio del Cacciatore',livello:1,scuola:'Divinazione',tempo:'bonus',gittata:18,concentrazione:true,classi:['ranger'],tipo:'debuff',dannoExtra:[1,6],desc:'Azione Bonus: i tuoi attacchi d’arma sul bersaglio fanno +1 dado da 6 di danni.'},
  armatura_agathys:{id:'armatura_agathys',nome:'Armatura di Agathys',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:0,concentrazione:false,classi:['warlock'],tipo:'buff',pfTemp:5,dannoRiflesso:5,desc:'5 di Vita temporanea; chi ti colpisce in mischia subisce 5 danni da freddo.'},
- individuazione_magico:{id:'individuazione_magico',nome:'Individuazione del Magico',livello:1,scuola:'Divinazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone','chierico','paladino','ranger','bardo','druido'],tipo:'utilita',desc:'Rivela aure magiche e fonti di magia nascoste entro 9 m.'},
+ individuazione_magico:{id:'individuazione_magico',nome:'Individuazione del Magico',livello:1,scuola:'Divinazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone','chierico','paladino','ranger','bardo','druido'],tipo:'utilita',desc:'Fuori dagli scontri senti la magia attorno a te: +2 alle prove di Arcano, Indagare e Religione. Non si lancia e non costa niente.'},
 
  // Livello 2
  passo_velato:{id:'passo_velato',nome:'Passo Velato',livello:2,scuola:'Evocazione',tempo:'bonus',gittata:6,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'utilita',desc:'Azione Bonus: teletrasporto fino a 6 quadretti in uno spazio visibile.'},
@@ -410,7 +411,7 @@ const INCANTESIMI={
  raggio_rovente:{id:'raggio_rovente',nome:'Raggio Rovente',livello:2,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[2,6],raggi:3,dannoTipo:'fuoco',desc:'3 raggi di fuoco; ogni raggio che colpisce fa 2 dadi da 6 di danni.'},
  invisibilita:{id:'invisibilita',nome:'Invisibilità',livello:2,scuola:'Illusione',tempo:'azione',gittata:1,concentrazione:true,classi:['mago','stregone','warlock','bardo'],tipo:'buff',condizione:'invisibile',desc:'Il bersaglio diventa Invisibile finché non attacca o lancia incantesimi.'},
  arma_spirituale:{id:'arma_spirituale',nome:'Arma Spirituale',livello:2,scuola:'Invocazione',tempo:'bonus',gittata:12,concentrazione:true,classi:['chierico'],tipo:'attacco',danno:[1,8],aggMod:true,dannoTipo:'forza',desc:'Evoca un’arma spettrale che attacca come Azione Bonus (1 dado da 8 + bonus di Saggezza).'},
- silenzio:{id:'silenzio',nome:'Silenzio',livello:2,scuola:'Illusione',tempo:'azione',gittata:24,concentrazione:true,classi:['chierico','ranger','bardo'],tipo:'controllo',desc:'Sfera di silenzio assoluto (blocca incantesimi verbali e suoni).'},
+ silenzio:{id:'silenzio',nome:'Silenzio',livello:2,scuola:'Illusione',tempo:'azione',gittata:24,concentrazione:true,classi:['chierico','ranger','bardo'],tipo:'controllo',desc:'Il colpo che un capo sta preparando si spegne, senza tiri. Finché resti concentrato non ne prepara altri; alla fine di ogni suo turno può liberarsi con la Saggezza.'},
  calmare_emozioni:{id:'calmare_emozioni',nome:'Calmare Emozioni',livello:2,scuola:'Ammaliamento',tempo:'azione',gittata:12,concentrazione:true,classi:['chierico','bardo'],tipo:'cura',sospendeFollia:true,desc:'Sospende Follia Breve/Lunga, Affascinato e Spaventato sugli alleati nell’area.'},
 
  // Livello 3

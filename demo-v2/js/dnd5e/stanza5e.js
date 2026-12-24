@@ -144,7 +144,7 @@
 
   // alla fine del suo turno il capo prepara il colpo: dove ci sono più eroi insieme
   function annuncia(s, m, eventi, H) {
-    if (m.lato === 'pg' || m.annuncio || CO.incapacitato(m)) return H.ko('non_carica');
+    if (m.lato === 'pg' || m.annuncio || CO.incapacitato(m) || CO.ha(m, 'silenziato')) return H.ko('non_carica');
     const bersagli = eroi(s).filter((c) => !CO.ha(c, 'invisibile'));
     if (!bersagli.length) return H.ko('nessun_bersaglio');
     const rc = m.ricarica;

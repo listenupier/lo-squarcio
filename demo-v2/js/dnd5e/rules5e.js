@@ -31,6 +31,9 @@
     return altre.sort(([a], [b]) => (b === p.classe) - (a === p.classe));
   }
   const livClasse = (p, k) => (classiDi(p).find(([c]) => c === k) || [k, 0])[1];
+  // quanto vale una classe per poteri, attacchi e cariche: con due classi il doppio dei suoi livelli, ma sempre un livello meno
+  // di chi ne ha una sola. Misurato (24 dic 2026): dividersi a metà perdeva il 16-18% dei capi, così il 7-9% come gli altri.
+  const forza = (p, k) => { const l = livClasse(p, k), tot = (p && p.livello) || 1; return l && l < tot ? Math.max(l, Math.min(tot - 1, 2 * l)) : l; };
   // armi, armatura e scudo che sa usare: la seconda classe non insegna l'armatura pesante
   const PESI = ['nessuna', 'leggera', 'media', 'pesante'];
   function mestiere(p) {
@@ -487,6 +490,7 @@
     creaDaArchetipo,
     classiDi,
     livClasse,
+    forza,
     mestiere,
     calcolaCA,
     hpMax,

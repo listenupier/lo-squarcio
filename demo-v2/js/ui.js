@@ -118,7 +118,7 @@ function mostraPerso(prendo){
 function prendiTavolo(){
  const copia=copiaTavolo(),code=APP.code;if(!copia)return;mostraPerso(true);
  const partito=NET.prendi(peer=>{
-  const S1=copiaTavolo()||copia,mia=LS.get('sq_lobby');
+  const S1=SQ_SEGRETI.riapri(copiaTavolo()||copia),mia=LS.get('sq_lobby');
   /* la partita che questo telefono aveva aperto per conto suo non si perde: va tra le copie di sicurezza */
   if(mia?.v===3&&mia.c?.seme!==S1.c?.seme){const bk=LS.get('sq_bk',[]);bk.unshift({t:Date.now(),k:'prima',cap:mia.c?.cap,scena:mia.c?.scena||mia.c?.fase,S:mia});while(bk.length>3)bk.pop();LS.set('sq_bk',bk)}
   APP.S=S1;LS.set('sq_lobby',S1);LS.del('sq_ospite');$('#perso')?.remove();apriLobby(code,peer);cambiato();toast('Ora il tavolo è su questo telefono');
@@ -134,7 +134,7 @@ let tick=null;
 function apriLobby(code,peer){
  APP.mode='host';APP.code=code;LS.set('sq_hostcode',code);LS.del('sq_join');
  NET.host(code,DEV,(m,dev,risp)=>{
-  if(m.type==='ciao'){risp({type:'stato',S:APP.S});return}
+  if(m.type==='ciao'){risp(perChi(dev));return}
   if(m.type==='ai_richiesta'){rispostaMaster(m).then(r=>risp(r));return}
   const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato,{peer,occupato:()=>rientra(code)});
  clearInterval(tick);tick=setInterval(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},2000);
@@ -167,7 +167,9 @@ async function capoPensa(){
   if(piano&&x&&IA5.comanda(x)&&(x.turni||0)===giro){x.piano=piano;salvaAuto()}
  }catch(e){console.error('capo',e)}
 }
-function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondi({type:'stato',S:APP.S});
+/* a ogni telefono la sua copia: la Sanità degli altri viaggia chiusa (segreti.js) */
+const perChi=d=>({type:'stato',S:SQ_SEGRETI.perTelefono(APP.S,d)});
+function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondiPer(perChi);
  if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
 function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
@@ -766,7 +768,7 @@ function poteriScheda(p,liv){
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;if(!PV||!MG)return '';
  const riga=(n,sub,d)=>`<div class="carta potere"><b>${esc(n)}</b><span class="xs">${esc(sub)}</span><p class="xs">${esc(d)}</p></div>`;
  const pot=PV.diPg({...p,livello:liv}).map(x=>riga(x.nome,x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
- const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+(MG.REAZIONI.includes(sp.id)?' · parte da sola':''),sp.desc));
+ const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+(MG.REAZIONI.includes(sp.id)?' · parte da sola':MG.SEMPRE.includes(sp.id)?' · sempre attiva':''),sp.desc));
  const sl=MG.slotDi({...p,livello:liv}),car=Object.entries(sl).map(([l,n])=>`liv. ${l}: ${p.slot?.[l]??n}/${n}`).join(' · ');
  return (pot.length?`<div class="sec">Poteri di classe</div><div class="poteri">${pot.join('')}</div>`:'')+(mag.length?`<div class="sec">Magie</div>${car?`<p class="xs mut" style="margin:0 2px 6px">Cariche magiche: ${car}</p>`:''}<div class="poteri">${mag.join('')}</div>`:'');
 }
@@ -828,14 +830,14 @@ function scelteLivello(p,s,al){let h=STRADE?.pendente(p)?stradaBox(p,s,al):'';
 function crescitaBox(p,s,al){
  if(!al||!is5e(p)||s.combat||s.combat5e)return '';const ora=p.prossima||p.classe,nome=k=>esc(D5.CLASSI[k]?.nome||k),V=SQ.classiPossibili(p);
  const tasto=c=>`<button class="bt ${c.id===ora?'sang':'leg'} magia" data-u="crescita:${esc(p.id)}:${c.id}" aria-pressed="${c.id===ora}" ${c.ok&&c.id!==ora?'':'disabled'}><b>${nome(c.id)}</b><span class="xs">${c.id===ora?'i prossimi livelli vanno qui':c.ok?esc(RUOLO5[c.id]||''):esc(c.motivo.replace(/\b(FOR|DES|COS|INT|SAG|CAR)\b/g,x=>glN(x)))}</span></button>`;
- return `<details class="carta mt punti" data-k="crescita"><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i suoi poteri, ma quelli forti della prima arrivano più tardi. Due o tre livelli bastano: dividersi a metà rende più deboli. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
+ return `<details class="carta mt punti" data-k="crescita"><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i poteri di tutte e due, ma arrivano sempre un po\' dopo rispetto a chi ne ha una sola. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
 }
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 /* dati della scheda v4 di un personaggio 5e: usati dalla scheda e dallo scontro (zaino, scheda dell'alleato) */
 function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.RAZZE[p.razza]?.nome||p.razza,hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
- const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
+ const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome,ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome,ico:'armatura'}]:[];
  const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');

@@ -13,7 +13,7 @@
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
 
   const MASSIMO = 5, SANITA_PER_VOCE = 3, SANITA_MINIMA = 10, GITTATA = 12;
-  const livE = (c) => R5.livClasse(c, 'ecomante');
+  const livE = (c) => R5.forza(c, 'ecomante');
   const e = (c) => Boolean(c && c.lato === 'pg' && livE(c) > 0);
   const sag = (c) => R5.mod((c.stats && c.stats.SAG) || 10);
   const dadi = (lv) => 1 + (lv >= 5) + (lv >= 11);
@@ -75,7 +75,7 @@
   function resiste(t, c, rng, contro) { return CO.tiroSalvezza(t, 'SAG', cd(c), { rng, ...(contro ? { contro } : {}) }); }
   function usa(s, c, p, t, eventi, rng, H, cura) {
     const q = paga(c, p), lv = livE(c), d = cd(c);
-    H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, su: t.id, testo: `${c.nome}: ${p.nome}${q.san ? `. I morti vogliono altro in cambio: perde ${q.san} di Sanità, ne restano ${c.san}` : ''}.` });
+    H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, su: t.id, testo: `${c.nome}: ${p.nome}${q.san ? `. I morti vogliono altro in cambio: perde ${q.san} di Sanità` : ''}.` });
     if (p.id === 'eco_nota') {
       const r = resiste(t, c, rng, 'spaventato');
       if (!r.ok) {

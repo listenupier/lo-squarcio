@@ -41,6 +41,9 @@
   };
   const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra', 'tiefling|warlock': 'vesper' };
   Object.assign(DIPINTE, ASSET.figure);
+  /* prova (Pietro, 24 dic), solo con ?eroe=8lati: il modello 3D fotografato da 8 lati, una striscia <nome>-otto.webp con riquadri uguali.
+     Immagine e misure escono da scripts/ottolati/fotografa.js. sotto = quota del punto d'appoggio, cresce = quanto il riquadro supera la figura */
+  const OTTO = { borin: { lati: 0.728, piede: 0.5, sotto: 0.105, cresce: 1.071 } };
   const DONNE = new Set(['maren', 'lyra', 'ecomante']); // una nana guerriera non è Borin: chi ha l'altro genere prende la figura generica
 
   /* eroi generici (pacchetto P1): 9 razze x 2 generi x 3 equipaggiamenti, per chi non è uno dei cinque personaggi.
@@ -71,7 +74,7 @@
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !acceso(strato, search)) return null;
     const q = new URLSearchParams(search || ''), f = q.get('figure');
-    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
+    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d', otto: f !== 'modelli' && q.get('eroe') === '8lati' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
   }
   const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper', ecomante: 'maren' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */
@@ -82,6 +85,13 @@
     const noto = EROI[aspetto.razza + '|' + aspetto.classe], suo = noto && (!aspetto.genere || (aspetto.genere === 'f') === DONNE.has(noto));
     return (suo && DIPINTE[noto]) || generico(aspetto) || (prestito && DIPINTE[PRESTITO[aspetto.classe]]) || null;
   }
+  /* la stessa figura dipinta, ma con i suoi 8 lati; chi non è stato fotografato resta com'è */
+  function conOtto(d) {
+    const o = d && OTTO[d.file];
+    return o ? { ...d, otto: true, alto: d.alto * o.cresce, fronte: o } : d;
+  }
+  /* quale degli 8 lati si vede: 0 = guarda chi gioca, 2 = destra dello schermo, 4 = di spalle. rotta e g in radianti */
+  const latoOtto = (rotta, g) => ((Math.round((rotta - g) / (Math.PI / 4)) % 8) + 8) % 8;
   /* vero = tutto il campo con le sagome dipinte */
   function usaDipinte(figure, aspetti) {
     if (figure === 'modelli') return false;
@@ -113,7 +123,7 @@
   function angoli(d, verso, spalle) {
     const lato = d[spalle ? 'retro' : 'fronte'];
     const h = d.alto / COS, w = d.alto * lato.lati, u = verso === d.guarda ? lato.piede : 1 - lato.piede;
-    const x0 = -u * w, y0 = -PIEDE * h;
+    const x0 = -u * w, y0 = -(lato.sotto || PIEDE) * h;
     const figura = [[x0, y0 + h, 0], [x0 + w, y0 + h, 0], [x0, y0, 0], [x0 + w, y0, 0]];
     return { figura, ombra: figura.map(([x, y]) => [x + OMBRA.x * y, 0, OMBRA.z * y]), specchiata: verso !== d.guarda, altezza: h + y0 };
   }
@@ -271,6 +281,17 @@
     return mat;
   }
 
+  /* la striscia degli 8 lati tagliata nei suoi riquadri */
+  function tagliaOtto(img) {
+    const w = img.width / 8;
+    return Array.from({ length: 8 }, (_, k) => {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = img.height;
+      c.getContext('2d').drawImage(img, -k * w, 0);
+      return c;
+    });
+  }
+
   /* ombra della sagoma: la stessa immagine in nero, rimpicciolita perché i bordi vengano morbidi */
   function telaOmbra(img) {
     const c = document.createElement('canvas');
@@ -293,7 +314,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, OTTO, conOtto, latoOtto, tagliaOtto, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

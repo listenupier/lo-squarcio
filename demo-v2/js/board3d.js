@@ -713,14 +713,17 @@
       entry.ombra.position.set(px, 0.018, pz);
       if (d) {
         f.rotation.set(0, g, 0);
-        const spalle = Boolean(entry.spalle);
-        if (f.userData.verso !== entry.verso || f.userData.spalle !== spalle || f.userData.ingrandita !== state.ingrandita) {
-          f.userData.verso = entry.verso;
+        const otto = d.otto ? S.latoOtto(entry.rotta || 0, g) : null; // fotografata da 8 lati: si volta davvero, niente specchio
+        const verso = d.otto ? d.guarda : entry.verso;
+        const spalle = !d.otto && Boolean(entry.spalle);
+        if (f.userData.otto !== otto || f.userData.verso !== verso || f.userData.spalle !== spalle || f.userData.ingrandita !== state.ingrandita) {
+          f.userData.otto = otto;
+          f.userData.verso = verso;
           f.userData.spalle = spalle;
           f.userData.ingrandita = state.ingrandita;
-          const q = S.angoli({ ...d, alto: d.alto * (state.ingrandita || 1) }, entry.verso, spalle);
+          const q = S.angoli({ ...d, alto: d.alto * (state.ingrandita || 1) }, verso, spalle);
           const [davanti, dietro, ombra] = f.children;
-          const lato = f.userData[spalle ? 'retro' : 'fronte'];
+          const lato = d.otto ? f.userData.immagini[otto] : f.userData[spalle ? 'retro' : 'fronte'];
           davanti.material.map = dietro.material.map = lato.tex;
           ombra.material.map = lato.ombra;
           const uv = davanti.geometry.attributes.uv, uo = ombra.geometry.attributes.uv;
@@ -786,12 +789,13 @@
     const dipinti = new Map();
     function vestiDipinta(entry, aspetto) {
       const S = S4();
-      const d = S.dipinta(aspetto, state.v4.figure === 'dipinte');
+      const piatta = S.dipinta(aspetto, state.v4.figure === 'dipinte');
+      const d = state.v4.otto && !entry.senzaOtto ? S.conOtto(piatta) : piatta;
       if (!d) return false;
-      const chiave = 'dipinta/' + d.file;
+      const chiave = (d.otto ? 'otto/' : 'dipinta/') + d.file;
       if (entry.chiaveFigura === chiave) return true;
       entry.chiaveFigura = chiave;
-      Promise.all(['fronte', 'retro'].map((l) => S.immagine(d.file + '-' + l))).then((img) => {
+      (d.otto ? S.immagine(d.file + '-otto').then(S.tagliaOtto) : Promise.all(['fronte', 'retro'].map((l) => S.immagine(d.file + '-' + l)))).then((img) => {
         if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
         if (!dipinti.has(chiave)) {
           dipinti.set(chiave, img.map((i) => {
@@ -801,7 +805,7 @@
             return { tex, ombra: new THREE.CanvasTexture(S.telaOmbra(i)) };
           }));
         }
-        const [fronte, retro] = dipinti.get(chiave);
+        const immagini = dipinti.get(chiave), [fronte, retro] = immagini;
         const { tex, ombra } = fronte;
         const geo = new THREE.PlaneGeometry(1, 1, ...FITTA);
         const davanti = new THREE.Mesh(geo, S.vesteFigura(new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.06 }), { giro: state.giro, vivo: 0.85 }));
@@ -813,7 +817,7 @@
         terra.renderOrder = 3;
         const g = new THREE.Group();
         g.add(davanti, dietro, terra);
-        Object.assign(g.userData, { dipinta: d, fronte, retro });
+        Object.assign(g.userData, { dipinta: d, fronte, retro, immagini });
         g.traverse((m) => { m.frustumCulled = false; });
         togliFigura(entry);
         entry.figura = g;
@@ -821,7 +825,7 @@
         entry.standee.material.visible = false;
         entry.standee.children[0].visible = false;
         requestRender();
-      }, () => { if (entry.chiaveFigura === chiave) { entry.chiaveFigura = ''; vestiModello(entry, aspetto); } });
+      }, () => { if (entry.chiaveFigura === chiave) { entry.chiaveFigura = ''; if (d.otto) { entry.senzaOtto = true; vestiDipinta(entry, aspetto); } else vestiModello(entry, aspetto); } });
       return true;
     }
 
@@ -969,12 +973,18 @@
       const a = S4().assi(state.giro), k = dx * a.dx + dz * a.dz;
       return Math.abs(k) > 0.3 ? k : (entry.verso || 1) * 0.45;
     };
+    const rottaVera = (entry) => (entry.guarda === undefined ? (entry.verso || 1) * 0.8 : entry.guarda);
+    function rottaDaFermo(entry) {
+      const meta = rottaVera(entry), q = Math.atan2(Math.sin(meta - state.giro), Math.cos(meta - state.giro));
+      return Math.abs(q) < 2.2 ? state.giro + Math.max(-0.85, Math.min(0.85, q)) : meta;
+    }
     /* somma respiro, passi, guardia e gesti in corso in entry.posa; vero se c'è un gesto da finire */
     function atteggia(entry, now) {
       const G = G4();
       // movimento ridotto (impostazione del telefono): ferma, ma completa; senza x e z la figura finiva fuori dal mondo
       if (RID) {
         const dir = entry.verso || 1, steso = entry.token.hp <= 0;
+        entry.rotta = rottaDaFermo(entry);
         entry.posa = { ...G.FERMA, x: 0, z: 0, dir, ...(steso ? { inclina: -dir * 1.38, y: 0.1 } : {}) };
         return false;
       }
@@ -1011,12 +1021,12 @@
         p.z += g.dz * q.avanti + g.dx * q.lato;
         return true;
       });
-      if (entry.figura && entry.figura.userData.eroe) {
+      const chi = entry.figura && entry.figura.userData;
+      if (chi && (chi.eroe || (chi.dipinta && chi.dipinta.otto))) {
         const m = entry.moto, g = entry.gesti.find((q) => now > q.inizio);
-        p.mosse = root.SQ_EROE3D.mosse(now, m ? clamp01((now - m.start) / m.ms) * (m.punti.length - 1) : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
+        if (chi.eroe) p.mosse = root.SQ_EROE3D.mosse(now, m ? clamp01((now - m.start) / m.ms) * (m.punti.length - 1) : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
         // da fermo resta un po' voltato verso chi guarda, così si vede il viso; quando cammina o colpisce va dritto dove deve
-        let meta = entry.guarda === undefined ? (entry.verso || 1) * 0.8 : entry.guarda;
-        if (!m && !g) { const q = Math.atan2(Math.sin(meta - state.giro), Math.cos(meta - state.giro)); if (Math.abs(q) < 2.2) meta = state.giro + Math.max(-0.85, Math.min(0.85, q)); }
+        const meta = m || g ? rottaVera(entry) : rottaDaFermo(entry);
         if (entry.rotta === undefined) entry.rotta = meta;
         const manca = Math.atan2(Math.sin(meta - entry.rotta), Math.cos(meta - entry.rotta)); // si volta dalla parte più corta
         if (Math.abs(manca) > 0.02) { entry.rotta += manca * 0.22; vivo = true; } else entry.rotta = meta;

@@ -160,7 +160,7 @@ SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,(p.livello||1)-1-(p.puntiFatti||0)):0; 
 /* magie nuove da scegliere: una a livello per gli incantatori pieni, finché la classe ne ha */
 SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabiliDi(p):[];
 SQ.magiePendenti=p=>is5ePg(p)?Math.min(SQ.magieImparabili(p).length,Math.max(0,MG5().guadagnateDi(p)-(p.magieFatte||0))):0;
-const asiDi=p=>R5x().classiDi(p).reduce((t,[k,liv])=>t+ASI_LIVELLI(k).filter(l=>l<=liv).length,0); /* con due classi gli aumenti contano i livelli di ognuna */
+const asiDi=p=>ASI_LIVELLI(R5x().classiDi(p).length<2?p.classe:'').filter(l=>l<=(p.livello||1)).length; /* con due classi contano i livelli totali, senza gli aumenti in più di guerriero e ladro */
 SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,asiDi(p)-(p.asiFatti||0)):0;
 /* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
 SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(frac>=1)delete p.tenaciaUsata;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotDi(p),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
