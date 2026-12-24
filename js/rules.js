@@ -45,6 +45,26 @@ SQ.nuovoPg=({id,owner,nome,razza,gilda,ritratto,genere})=>{
   arma:k.find(i=>OGGETTI[i].tipo==='arma'),armatura:k.find(i=>OGGETTI[i].tipo==='armatura'),zaino:k.filter(i=>!['arma','armatura'].includes(OGGETTI[i].tipo)),stato:'ok'};
  p.hp=SQ.hpMax(p);return p;
 };
+/* Una scheda arriva dal telefono di chi si siede: quello che le regole sanno calcolare lo ricalcola il tavolo, il resto non può
+   superare quanto si guadagna al suo livello. Un personaggio cresciuto giocando passa identico (test/scheda-onesta.test.js). */
+const STAT_BASE=80; /* creazione più tratti di razza: gli eroi pronti stanno tra 74 e 76 */
+function onesto(p){
+ const D=D5x(),R=R5x(),M=MG5(),raz=D.RAZZE[p.razza]||D.RAZZE.umano,cl=D.CLASSI[p.classe]||D.CLASSI.guerriero;
+ p.razza=raz.id;p.classe=cl.id;p.livello=Math.min(p.livello,R.livelloDaXp(p.xp));
+ const L=p.livello,asi=ASI_LIVELLI(p.classe).filter(l=>l<=L).length,K=Object.keys(p.stats);
+ if(p.asiFatti)p.asiFatti=Math.min(p.asiFatti,asi);if(p.puntiFatti)p.puntiFatti=Math.min(p.puntiFatti,L-1);
+ for(const k of K)p.stats[k]=Math.min(20,Math.floor(p.stats[k]));
+ let troppo=K.reduce((t,k)=>t+p.stats[k],0)-(STAT_BASE+(p.puntiFatti||0)+2*(p.asiFatti||0));
+ for(;troppo>0;troppo--)p.stats[K.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a)]--;
+ p.armi=p.armi.filter(a=>D.ARMI[a]);if(p.armatura&&!D.ARMATURE[p.armatura])p.armatura=null;
+ const pieno=Math.max(0,...Object.keys(M.slotsMassimi(p.classe,L)).map(Number));
+ p.incantesimi=[...new Set(p.incantesimi)].filter(i=>D.INCANTESIMI[i]&&D.INCANTESIMI[i].livello<=pieno).slice(0,8+M.guadagnate(p.classe,L));
+ p.lumite=Math.min(p.lumite,500+1000*L);
+ p.tsCompetenti=[...cl.ts];p.velBase=raz.vel;p.scurovisione=raz.scurovisione;p.bonusHpLivello=raz.bonusHpLivello;
+ p.hpMax=R.hpMax(p);p.hp=Math.min(p.hp,p.hpMax);p.ca=R.calcolaCA(p);
+ p.sanMax=Math.min(p.sanMax,100);
+ return p;
+}
 function pulisciPg(pg,dev){
  if(!pg||typeof pg.id!=='string'||!pg.id)return null;
  if(pg.stato==='morto')return null;
@@ -93,7 +113,7 @@ function pulisciPg(pg,dev){
   if(pg.morte&&typeof pg.morte==='object')p.morte={successi:clamp(+pg.morte.successi||0,0,3),fallimenti:clamp(+pg.morte.fallimenti||0,0,3)};
   if(Number.isFinite(+pg.dadiVitaDisp))p.dadiVitaDisp=clamp(+pg.dadiVitaDisp,0,20);
   if(Array.isArray(pg.equip))p.equip=pg.equip.map(String).slice(0,30);
-  return p;
+  return onesto(p);
  }
  const p=SQ.nuovoPg({id:pg.id.slice(0,20),owner:dev,nome:pg.nome,razza:pg.razza,gilda:pg.gilda,genere:pg.genere,ritratto:pg.ritratto});
  p.xp=clamp(+pg.xp||0,0,2000);p.lumite=clamp(+pg.lumite||0,0,99999);p.cicatrice=clamp(+pg.cicatrice||0,0,9);p.eco=clamp(+pg.eco||0,p.cicatrice,9);

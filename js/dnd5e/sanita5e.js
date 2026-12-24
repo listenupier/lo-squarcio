@@ -128,7 +128,7 @@
         emetti({ tipo: 'sanita', id: p.id, mostro: m.id, cd: r.cd, tot: r.tot, perdita: r.perdita, san: p.san,
           testo: r.riuscito
             ? `${p.nome} vede ${nomeM} e regge: tiro di Saggezza ${r.tot} contro una Difficoltà di ${r.cd}.`
-            : `${p.nome} vede ${nomeM}: tiro di Saggezza ${r.tot}, serviva ${r.cd}. Perde ${r.perdita} di Sanità, ne restano ${p.san}.` });
+            : `${p.nome} vede ${nomeM}: tiro di Saggezza ${r.tot}, serviva ${r.cd}. Perde ${r.perdita} di Sanità.` });
         if (r.follia) emetti({ tipo: 'follia', id: p.id, effetto: r.follia.effetto, turni: r.follia.turni, testo: `${p.nome} impazzisce: ${r.follia.nome}, per ${r.follia.turni} ${r.follia.turni === 1 ? 'giro' : 'giri'}.` });
         if (r.indefinita) emetti({ tipo: 'follia_indefinita', id: p.id, follia: r.indefinita.id, testo: `Qualcosa si rompe in ${p.nome} per sempre: ${r.indefinita.nome}.` });
         if (r.perduto) emetti({ tipo: 'perduto', id: p.id, testo: `${p.nome} non è più se stesso: la sua mente si dissolve.` });
