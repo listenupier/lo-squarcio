@@ -232,10 +232,10 @@
 
     /* ---------- fiamme ---------- */
     const matFiamma = (seme, tipo) => new THREE.ShaderMaterial({
-      uniforms: { uT: uniformi.uTempoF, uS: { value: seme }, uF: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
+      uniforms: { uT: uniformi.uTempoF, uS: { value: seme }, uF: { value: 1 }, uPassi: uniformi.uPassi }, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
       vertexShader: 'varying vec2 vP;void main(){vP=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 vP;uniform float uT;uniform float uS;uniform float uF;${RUMORE}
+      fragmentShader: `varying vec2 vP;uniform float uT;uniform float uS;uniform float uF;uniform float uPassi;${RUMORE}
         void main(){vec2 p=vec2(vP.x*2.-1.,vP.y);float t=uT*1.5+uS*17.;
           ${tipo === 'fiamma' ? `
           // tre veli uno dentro l'altro: rosso trasparente fuori, arancio in mezzo, giallo chiaro alla base
@@ -245,6 +245,7 @@
           float velo=1.-smoothstep(.25,1.1,sagoma),mezzo=(1.-smoothstep(.1,.8,sagoma))*(1.-smoothstep(.35,.85,su+lingue*.2)),cuore=(1.-smoothstep(0.,.55,sagoma))*(1.-smoothstep(.12,.55,su+lingue*.15));
           velo*=smoothstep(0.,.07,su)*(.55+.75*lingue);
           vec3 c=vec3(.75,.13,.02)*velo+vec3(.95,.42,.07)*mezzo+vec3(.7,.75,.42)*cuore;
+          if(uPassi<.5)c/=max(1.,max(c.r,c.g)*1.05); // senza passaggio finale le luci oltre il massimo diventerebbero gialle
           gl_FragColor=vec4(c*uF,clamp(velo*.18+mezzo*.35+cuore*.4,0.,.85)*uF);` : `
           float d=length(vec2(p.x,p.y*2.-1.));float a=pow(max(0.,1.-d),2.6)*uF*.2;gl_FragColor=vec4(vec3(1.,.5,.17)*a,0.);`}
         }`
