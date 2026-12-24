@@ -40,3 +40,7 @@ test('il prezzo in Vita lascia tutti in piedi',()=>{
  const S=tavolo('c23_trono'),i=di('c23_trono').scelte.findIndex(o=>o.via);Object.values(S.pgs).forEach(p=>{p.xp=355000;p.livello=20;p.hp=3});
  conDadi([20],()=>vota(S,i));Object.values(S.pgs).forEach(p=>{assert.equal(p.hp,1);assert.equal(p.stato,'ok')});
 });
+
+test('ogni prova ha un segno che la schermata conosce: senza, la scena non si disegna e la partita si ferma',()=>{
+ for(const s of A.scene)for(const o of s.scelte||[])if(o.prova)assert.ok(['FOR','AGI','MEN'].includes(o.prova.stat),`${s.id}: ${o.t} (${o.prova.stat})`);
+});
