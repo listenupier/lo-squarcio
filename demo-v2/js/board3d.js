@@ -813,7 +813,7 @@
         davanti.renderOrder = 6;
         const dietro = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.4, alphaTest: 0.06, depthWrite: false, depthFunc: THREE.GreaterDepth }));
         dietro.renderOrder = 5;
-        const terra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, ...FITTA), new THREE.MeshBasicMaterial({ map: ombra, transparent: true, opacity: viva ? 0.16 : 0.62, depthWrite: false, side: THREE.DoubleSide }));
+        const terra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, ...FITTA), new THREE.MeshBasicMaterial({ map: ombra, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }));
         terra.renderOrder = 3;
         const g = new THREE.Group();
         g.add(davanti, dietro, terra);
@@ -1347,14 +1347,13 @@
       const ora = now || performance.now();
       if (!RID) tempoLiquido.value = (ora / 1000) % 3600;
       if (state.ultimoFotogramma && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
-      let vive = false;
       if (viva) {
         viva.assi = S4().assi(state.giro);
-        vive = viva.muovi(ora, figureViva(), camera) && !RID;
+        viva.muovi(ora, figureViva(), camera);
         viva.disegna(camera, (state.mappa && state.mappa.cols) || 10, (state.mappa && state.mappa.rows) || 10);
       } else renderer.render(scene, camera);
       if (lente.cella) disegnaLente();
-      if (keepGoing || vive) {
+      if (keepGoing) {
         state.ultimoFotogramma = ora;
         state.rafId = root.requestAnimationFrame(renderLoop);
       } else {
@@ -1398,13 +1397,13 @@
       const L = root.SQ_LUCE4, si = Boolean(state.v4 && L && L.attiva(root.location && root.location.search, stratoIdx));
       if (si === Boolean(viva)) return;
       scartaPedine(); // le figure cambiano materiale
-      if (viva) { viva.butta(); viva = null; renderer.setRenderTarget(null); } else { viva = L.crea(THREE, renderer, scene, { fermo: RID }); viva.livello(regola.livello); }
+      if (viva) { viva.butta(); viva = null; renderer.setRenderTarget(null); } else { viva = L.crea(THREE, renderer, scene, { fermo: RID, sole: S4().LUCE }); viva.livello(regola.livello); }
     }
     function figureViva() {
       const out = [];
       for (const e of state.tokenEntries.values()) {
-        const p = e.root.position, f = e.figura ? e.figura.position : { x: 0, z: 0 }, tok = e.token || {};
-        out.push({ x: p.x + f.x, z: p.z + f.z, alto: Math.max(0.5, ((e.figura && e.figura.userData.altezza) || 1) * 0.92), turno: Boolean(tok.turno), nemico: tok.tipo === 'mostro', verso: e.verso });
+        const p = e.root.position, f = e.figura ? e.figura.position : { x: 0, z: 0 };
+        out.push({ x: p.x + f.x, z: p.z + f.z, alto: Math.max(0.5, ((e.figura && e.figura.userData.altezza) || 1) * 0.92) });
       }
       return out;
     }
@@ -1447,6 +1446,7 @@
       if (prima !== Boolean(state.v4)) scartaPedine(); // le pedine dei due stili hanno basi diverse: si rifanno
       if (state.v4) html.dataset.mappa = 'v4'; else delete html.dataset.mappa;
       preparaViva(stratoIdx);
+      if (viva) viva.luogo(stratoIdx);
       if (!state.v4) { state.giro = 0; dirLight.position.set(-7, 12, 5); return; }
       state.giro = S4().giro(root.innerWidth, root.innerHeight, mappa.cols || 10, mappa.rows || 10);
       const a = S4().assi(state.giro);
@@ -1557,7 +1557,7 @@
       for (let x = 1; x < cols; x++) gridPoints.push(new THREE.Vector3(x - halfW, 0.01, -halfH), new THREE.Vector3(x - halfW, 0.01, halfH));
       for (let y = 1; y < rows; y++) gridPoints.push(new THREE.Vector3(-halfW, 0.01, y - halfH), new THREE.Vector3(halfW, 0.01, y - halfH));
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const grid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0xb9b3aa, transparent: true, opacity: viva ? 0.42 : state.v4 ? 0.3 : 0.2, depthWrite: false }));
+      const grid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0xb9b3aa, transparent: true, opacity: viva ? 0.55 : state.v4 ? 0.3 : 0.2, depthWrite: false }));
       grid.renderOrder = -1;
       mapGroup.add(grid);
 
@@ -1572,7 +1572,7 @@
           ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva })
           : A.conBuio(grezzo, state.buio, cols, rows, { lume: true, strato: stratoIdx });
         const mesh = new THREE.Mesh(A.fondi(THREE, kit.modelli, posti), mat);
-        if (viva) viva.materie(mesh.geometry, kit.atlante);
+        if (viva) viva.materie(mesh.geometry, kit.atlante, !S4().scena(state.stratoV4).prestito);
         mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
         mesh.frustumCulled = false;
         if (state.v4) mesh.scale.y = 0.8; // dalla telecamera bassa le casse alte nasconderebbero la casella dietro
