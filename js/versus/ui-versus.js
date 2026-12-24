@@ -106,7 +106,7 @@
       const x = ORD.find(([t]) => nuove.includes(t)); if (x) setTimeout(() => suona(x[1], .7), V.tiro && V.tiro.n !== (prima.tiro && prima.tiro.n) ? 1500 : 0);
     }
     if (V.log.length) APP.logVisto = V.log[V.log.length - 1].n;
-    if (SFX && SFX.on && V.fase === 'gioco') { const fondo = Math.max(...V.giocatori.map((g) => g.strato)); const k = 'amb_' + Math.min(5, Math.floor((fondo - 1) / 2)); if (APP.amb !== k) { APP.amb = k; try { SFX.ambiente(k); } catch (e) {} } }
+    if (SFX && SFX.on && V.fase === 'gioco') { const fondo = Math.max(...V.giocatori.map((g) => g.strato)); const k = 'amb_' + Math.max(0, Math.min(11, fondo - 1)); if (APP.amb !== k) { APP.amb = k; try { SFX.ambiente(k); } catch (e) {} } }
     if (APP.sel && !io()?.mano.includes(APP.sel)) APP.sel = null;
     for (const u of [...APP.pegno]) if (!io()?.mano.includes(u)) APP.pegno.delete(u);
     render();
@@ -423,7 +423,10 @@
   /* ---------- avvio ---------- */
   if (NET.LOCALE) stato('Prova locale', true);
   const t0 = (Q.get('t') || '').toUpperCase();
-  if (LS.get('join') && (!t0 || t0 === LS.get('join')) && LS.get('nome')) entra(LS.get('join'));
-  else render();
+  /* gioco installato (js/app.js): prima la versione nuova, poi il tavolo */
+  const siediti = () => { if (LS.get('join') && (!t0 || t0 === LS.get('join')) && LS.get('nome')) entra(LS.get('join')); else render(); };
+  const AP = window.SQ_APP;
+  if (AP) { AP.contesto = () => ({ casa: false, scrive: APP.mode !== 'home' }); /* qui una partita ospitata non riparte da sola: mai ricaricare durante la sfida */ AP.prima = () => NET.chiudi(); }
+  if (AP && AP.pronto) { render(); AP.pronto.then(() => { if (!APP.mode || APP.mode === 'home') siediti(); }); } else siediti();
   window.SQ_VSUI = { APP, render, manda };
 })();

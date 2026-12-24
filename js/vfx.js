@@ -80,7 +80,7 @@ const FX={
   const el=elN(e.a);el&&!RID&&el.animate([{transform:'translateX(0)'},{transform:`translateX(${-lato*14}px) rotate(${-lato*4}deg)`,offset:.3},{transform:'translateX(0)'}],{duration:420,easing:'ease-out'});return null},
  artiglio(e,t,s){ /* il mostro ferisce un condannato: tre graffi sul medaglione, lampo rosso */
   for(let i=0;i<3;i++)fendente(t.x-28+i*14,t.y-38,t.x-12+i*14,t.y+38,t.x-6+i*14,t.y,5,'#b01722',6);
-  setTimeout(()=>{sangue(t.x,t.y,e.crit?26:14,Math.PI/2);lampo('#7e0f15',e.crit?.45:.28,320);suona(e.crit?'urlo':'colpo_duro',.9);vibra(e.crit?[60,40,90]:70);scritta(t.x,t.y-10,'−'+e.dn,e.crit?'crit ferita':'ferita');ferita(elP(e.a));scuoti(e.crit?1.6:1)},60);
+  setTimeout(()=>{sangue(t.x,t.y,e.crit?26:14,Math.PI/2);lampo('#7e0f15',e.crit?.45:.28,320);suona(e.crit?'critico':'colpo_duro',.9);vibra(e.crit?[60,40,90]:70);scritta(t.x,t.y-10,'−'+e.dn,e.crit?'crit ferita':'ferita');ferita(elP(e.a));scuoti(e.crit?1.6:1)},60);
   return null},
  parato(e,t){anello(t.x,t.y,46,'rgba(176,171,165,',4,16);scintille(t.x,t.y,8,'#cac6c0',4);suona('scudo',.6);return null},
  /* l'armatura ferma il colpo: lampo di ferro dalla parte di chi attacca, scintille che rimbalzano indietro */

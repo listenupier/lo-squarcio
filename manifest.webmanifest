@@ -1,0 +1,23 @@
+{
+  "name": "Il Baratro",
+  "short_name": "Il Baratro",
+  "description": "Gioco di ruolo dark fantasy horror da giocare insieme, ognuno dal proprio telefono.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "categories": ["games"],
+  "icons": [
+    { "src": "art/app/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "art/app/icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "art/app/icona-piena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "art/app/schermata-home.jpg", "sizes": "1688x780", "type": "image/jpeg", "form_factor": "wide", "label": "La home" },
+    { "src": "art/app/schermata-scontro.jpg", "sizes": "1688x780", "type": "image/jpeg", "label": "Uno scontro" }
+  ]
+}

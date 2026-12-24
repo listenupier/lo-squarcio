@@ -135,7 +135,7 @@
     if (!testo) return false;
     s.finito = true;
     s.esito = 'vittoria';
-    emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', testo });
+    emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', obiettivo: true, testo });
     return true;
   }
   function controllaFine(s, eventi) {
@@ -731,7 +731,7 @@
         s.sospesi = null;
         if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
         if (vinciSe(s, eventi, OB.fineGiro(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })))) return;
-        if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo }));
+        if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'corrente', testo }));
         azioneTana(s, eventi, rng);
         if (s.finito) return;
       }
