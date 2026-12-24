@@ -21,7 +21,7 @@ const CAPI={
   arrivo:'La fila dei Ceneri si apre per lasciar passare una maschera da cerimonia. Menulor non chiede i vostri nomi. È venuto a prenderli.'},
  emmerac:{scena:'c16_mezzanotte',indizio:'Sotto il pelo dell\'acqua una luce gialla gira intorno all\'isolotto. Gli adepti ritirano i piedi. «Emmerac», mormora uno. «Un elmo da palombaro. Dentro non c\'è nessuno da anni, e cammina lo stesso.»',
   arrivo:'L\'acqua si gonfia e ne esce un elmo d\'ottone, grande come una campana. Emmerac sale sulla piattaforma e versa mare a ogni passo.'},
- ithrenn:{scena:'c18_arco',indizio:'Dal fondo della scalinata sale un rumore di catene: non una, tante, e tutte a tempo. Ysmera le conta. «Cento», dice. «E una mano sola che le tiene. Su questa pianura lo chiamavano Ithrenn.»',
+ ithrenn:{scena:'c18_arco',indizio:'Dal fondo della scalinata sale un rumore di catene: non una, tante, e tutte a tempo. Ysmera le conta. «Cento», dice. «E una mano sola che le tiene. In questa prigione lo chiamavano Ithrenn.»',
   arrivo:'Cento catene si tendono insieme. All\'altro capo c\'è Ithrenn, con un anello al dito per ricordarsi quante sono. Ne prepara altre, una per ciascuno di voi.'},
  kyrmund:{scena:'c20_bottega',indizio:'Dalla stanza sul retro arriva un ticchettio secco, d\'osso contro osso. «Kyrmund fa i conti», dice Venn, e versa. «Non disturbatelo. Quando un conto non torna, esce a cercare la differenza.»',
   arrivo:'Il ticchettio nel retro si ferma. Kyrmund deve piegarsi in due per passare dalla porta. Ha l\'abaco d\'osso in mano e vi guarda uno alla volta: siete voi, la differenza.'},

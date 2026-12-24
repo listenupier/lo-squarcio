@@ -23,7 +23,7 @@ const DONI=[
  d('r_battaglio',4,'Il battaglio','campana','La campana di Kordath è muta, adesso. Il battaglio è rotolato fino ai vostri piedi. Ha la forma di un braccio piegato, e dove dovrebbe esserci la mano è consumato da mille colpi.',
   '{eroe} lo solleva. Un rintocco basso, che nessuno ha suonato, fa tremare i denti a tutti.',
   'Rimettetelo alla campana e suonate per i bruciati',
-  'Un colpo per ogni palo. Gli Ymrathi escono dalle case e non cantano. È la prima volta che contano anche loro.',{xp:110,eco:-3,tutti:1}),
+  'Un colpo per ogni palo. Gli Ymrathi escono dai campanili e non cantano. È la prima volta che contano anche loro.',{xp:110,eco:-3,tutti:1}),
  d('r_lampada',5,'La lampada del turno','lanterna','Alla cintura di Aurgon c\'è una lampada da miniera. È accesa. Sul vetro è graffiato un orario di uscita, corretto, e poi corretto ancora, finché non c\'è stato più vetro.',
   '{eroe} la aggancia al fianco. La fatica, per un poco, sembra di qualcun altro.',
   'Spegnetela',
