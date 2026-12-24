@@ -70,6 +70,22 @@
     [11, 'Yhuun', 'capo', 'Fauci della roccia', 'contundente', { taglia: 'grande' }]
   ];
 
+  /* Punti deboli e resistenze dei comuni, da scoprire colpendo (js/bestiario5e.js): [debole, resiste]. Si ricavano da come sono fatti. */
+  const DIFESE = {
+    veyrn: ['tagliente', 'contundente'], sodd: ['perforante', 'contundente'],
+    ombrell: ['fuoco', 'contundente'], sivane: ['fuoco', 'freddo'], marchak: ['freddo', 'fuoco'],
+    isvar: ['fuoco', 'perforante'], pellun: ['tagliente', 'contundente'],
+    aelwyn: ['radioso', 'perforante'], lurr: ['contundente', 'freddo'], dolven: ['tagliente', 'contundente'],
+    nuvren: ['contundente', 'tagliente'], ghel: ['fuoco', 'perforante'], isaule: ['contundente', 'tuono'],
+    dolgrim: ['contundente', 'tagliente'], vesk: ['radioso', 'perforante'], tilmar: ['contundente', 'radioso'],
+    bardel: ['tagliente', 'psichico'], yune: ['contundente', null], karth: ['tagliente', 'psichico'],
+    nereth: ['freddo', 'fuoco'], tuul: ['tagliente', 'contundente'], vask: ['contundente', 'perforante'],
+    zhurak: ['radioso', 'necrotico'], ael: ['contundente', 'perforante'], vorgul: ['perforante', 'necrotico'],
+    veth: ['tagliente', 'psichico'], oroc: ['fuoco', 'necrotico'], lisaeu: ['freddo', 'perforante'],
+    gaul: ['contundente', 'perforante'], ymrik: ['forza', 'tagliente'], seloth: ['radioso', 'freddo'],
+    illyr: ['contundente', 'tagliente'], tsu: ['forza', null], valkor: ['fuoco', 'contundente']
+  };
+
   /* Tratti: una cosa sola per nemico, che il giocatore impara a riconoscere e a cui può rispondere.
      L'effetto è in combat5e.js (trattiAlColpo, trattiAlDanno) e danno5e.js (branco, furia, incitato). Il testo si legge sulla carta del nemico. */
   const TRATTI = {
@@ -104,6 +120,7 @@
 
   const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
+  const difesa = (nome, i) => [(DIFESE[slug(nome)] || [])[i]].filter(Boolean);
   function genera(strato, nome, ruolo, attacco, tipo, extra = {}) {
     const R = RUOLI[ruolo];
     const base = strato <= 6 ? 9 + 5.5 * strato : 42 + 2.5 * (strato - 6);
@@ -124,7 +141,7 @@
     return {
       id: slug(nome), nome, strato, ruolo, cr, ca, hp, maxHp: hp, vel: extra.vel || 6, taglia: extra.taglia || 'media', stats,
       multiattacco: 1, manovre: extra.manovre || [], tratto: TRATTO_DI[slug(nome)] || null, attacchi: [att],
-      resistenze: extra.resistenze || [], immunita: extra.immunita || [], vulnerabilita: extra.vulnerabilita || [],
+      resistenze: extra.resistenze || difesa(nome, 1), immunita: extra.immunita || [], vulnerabilita: extra.vulnerabilita || difesa(nome, 0),
       scurovisione: 12, elite: capo, v2: true, img: `nemico_${String(strato + 1).padStart(2, '0')}_${slug(nome)}`
     };
   }

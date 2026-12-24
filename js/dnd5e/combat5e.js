@@ -15,6 +15,8 @@
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+  const BE = isNode ? require('../bestiario5e.js') : root.SQ_BESTIARIO5E;
+  const SR = isNode ? require('./strati5e.js') : root.SQ_STRATI5E;
   const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
   const OB = isNode ? require('./obiettivi5e.js') : root.SQ_OBIETTIVI5E;
@@ -197,6 +199,7 @@
       return r;
     }
     const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
+    impara(s, att, bers, r.tipoDanno, eventi);
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
     MC.ferito(s, att, bers, d.inflitti);
@@ -335,9 +338,17 @@
     if (d.stato === 'morto' && bers.tratto === 'scoppia') scoppia(s, bers, eventi, rng);
   }
 
+  // il bestiario si scrive colpendo (js/bestiario5e.js)
+  function impara(s, att, bers, tipo, eventi) {
+    if (!att || att.lato !== 'pg' || bers.lato === 'pg') return;
+    const x = BE.prova(s, bers, tipo);
+    if (x) emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: x === 'debole' ? 'punto debole' : 'resiste', testo: `${bers.nome.replace(/ \d+$/, '')}: ${x === 'debole' ? 'il punto debole è' : 'regge bene il danno'} ${tipo}. Lo segnate nel Diario.` });
+  }
+
   // Danno senza tiro per colpire (incantesimi): stesso seguito di un colpo
   function infliggi(s, att, bers, quantita, tipo, eventi, rng, testo) {
     const d = DN.applicaDanno(bers, quantita, tipo, {});
+    impara(s, att, bers, tipo, eventi);
     emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? `: ne arrivano ${d.inflitti}, per le sue difese o debolezze` : ''}.` });
     MC.ferito(s, att, bers, d.inflitti);
     dopoDanno(s, bers, d, eventi, rng);
@@ -720,6 +731,7 @@
         s.sospesi = null;
         if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
         if (vinciSe(s, eventi, OB.fineGiro(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })))) return;
+        if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo }));
         azioneTana(s, eventi, rng);
         if (s.finito) return;
       }
@@ -757,7 +769,12 @@
 
   // Dopo ogni mossa riuscita: gancio dell'orrore (Sanità), se collegato
   function azione(s, mossa, opts = {}) {
+    const chi = attivo(s);
     const r = eseguiAzione(s, mossa, opts);
+    if (r.ok && chi && SR.rumorosa(mossa, (chi.attacchi || []).find((a) => a.id === mossa.attacco) || (chi.attacchi || [])[0]) && SR.rumore(s, chi)) {
+      emetti(s, r.eventi, { tipo: 'tratto', id: chi.id, parola: 'ti sentono', testo: `Hanno sentito ${chi.nome}: ora vanno da quella parte.` });
+    }
+    SR.aggiorna(s);
     MG.ripulisci(s);
     for (const c of lista(s)) if (c.avviso) { // tiri ritirati nei tiri per resistere (condizioni5e.js)
       emetti(s, r.eventi, { tipo: 'tratto', id: c.id, parola: 'si ritira', testo: c.avviso });
@@ -798,6 +815,20 @@
         return ST.annuncia(s, c, eventi, { emetti, ok, ko });
       case 'colpo_annunciato':
         return ST.scarica(s, c, eventi, rng, { emetti, infliggi, usaRicarica, controllaFine, ok, ko });
+      case 'chiama':
+        if (s.regola !== 'rumore' || c.lato !== 'pg') return ko('mossa_sconosciuta');
+        if (!s.turno.bonus) return ko('nessuna_azione_bonus');
+        s.turno.bonus = false;
+        return ok(eventi);
+      case 'lanterna': {
+        const a = s.creature[mossa.bersaglio];
+        if (s.regola !== 'lanterna' || !SR.puoPassare(s, c, a)) return ko('bersaglio_non_valido');
+        if (!s.turno.bonus) return ko('nessuna_azione_bonus');
+        s.turno.bonus = false;
+        s.lanterna = a.id;
+        emetti(s, eventi, { tipo: 'tratto', id: a.id, parola: 'lanterna', testo: `${c.nome} passa la lanterna a ${a.nome}.` });
+        return ok(eventi);
+      }
       case 'afferra':
       case 'spingi':
         return manovra(s, c, mossa, eventi, rng);

@@ -20,11 +20,3 @@ test('in 4 il capo del quinto strato ha meno vita che senza freno; il boss segue
   assert.ok(con < senza * 0.75 && con > senza * 0.65, `${con} ${senza}`);
   assert.ok(L.freno(11, 'tsathoggua', 5) < 1); assert.equal(L.freno(11, 'nyarlathotep', 5), 1);
 });
-test('contro Aurgon in 6 e 7 si frena anche la scorta; altrove, e negli scontri senza capo, no', () => {
-  assert.ok(L.frenoScorta(5, 7) < 1 && L.frenoScorta(5, 7) >= 0.6); assert.equal(L.frenoScorta(5, 4), 1); assert.equal(L.frenoScorta(4, 7), 1);
-  const vita = (ids, f) => { const pg = Array.from({ length: 7 }, (_, i) => Object.assign(R5.creaDaArchetipo(['muro', 'corda', 'ombra'][i % 3], { id: 'p' + i, owner: 'd' + i, nome: 'P' + i }), { v5e: true, stato: 'ok', zaino: [] }));
-    if (f) globalThis.SQ_FRENO = f; const st = L.avvia({ strato: 5, membri: pg.map((p) => p.id), pgs: Object.fromEntries(pg.map((p) => [p.id, p])), smarriti: [] }, ids.map((x) => [x]), 'evento', { seed: 7 }); delete globalThis.SQ_FRENO;
-    return Object.values(st.scontro.creature).find((c) => c.tipoMostro === 'dolgrim' || /Dolgrim/.test(c.nome)).hpMax; };
-  assert.ok(vita(['aurgon', 'dolgrim']) < vita(['aurgon', 'dolgrim'], {}));
-  assert.equal(vita(['dolgrim']), vita(['dolgrim'], {}));
-});

@@ -152,7 +152,13 @@
 
   // 5.2 su griglia: dall'angolo migliore del quadretto dell'attaccante si tirano le linee ai 4 angoli del bersaglio.
   // 1-2 linee bloccate dai muri = mezza, 3-4 = tre quarti, tutto bloccato = totale. Una creatura in mezzo dà almeno mezza.
+  // nebbia di Dolmor (strati5e.js): conta solo tra due creature avversarie, non per le caselle
+  function nellaNebbia(mappa, att, bers) {
+    if (!mappa.nebbia || !att.lato || !bers.lato || att.lato === bers.lato || distanza(att, bers) <= mappa.nebbia) return false;
+    return !((mappa.segnalati || {})[att.lato === 'pg' ? 'pg' : 'altri'] || []).includes(bers.id);
+  }
   function copertura(mappa, creature, att, bers) {
+    if (nellaNebbia(mappa, att, bers)) return { ...LIVELLI_COPERTURA[3] };
     const escluse = new Set([chiave(att.x, att.y), chiave(bers.x, bers.y)]);
     const angoli = (c) => [[c.x, c.y], [c.x + 1, c.y], [c.x, c.y + 1], [c.x + 1, c.y + 1]];
     let minimo = 4;

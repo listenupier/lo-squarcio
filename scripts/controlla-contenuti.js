@@ -53,6 +53,7 @@ function controlla(dati = carica()) {
       if (o.prova) {
         prove++;
         const a = o.prova.abilita;
+        if (!['FOR', 'AGI', 'MEN'].includes(o.prova.stat)) E(dove, `prova senza caratteristica (${o.prova.stat}): la scena non si disegna`);
         if (a && !D5.ABILITA[a]) E(dove, `abilità inesistente ${a}`);
         if (!(o.prova.cd >= 5 && o.prova.cd <= 25)) E(dove, `difficoltà ${o.prova.cd} fuori misura`);
         abilita[a || o.prova.stat] = (abilita[a || o.prova.stat] || 0) + 1;

@@ -14,6 +14,8 @@
   const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const NV2 = () => req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const ST = () => req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
+  const BE = () => req('./bestiario5e.js', 'SQ_BESTIARIO5E');
+  const SR = () => req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = () => req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const MC = () => req('./dnd5e/mosse-capi5e.js', 'SQ_MOSSE5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
@@ -118,7 +120,6 @@
       return c;
     });
     let totaleXp = 0;
-    const conCapo = nem.some((n) => (NV2().scheda(n.id) || {}).ruolo === 'capo');
     nem.forEach((n, i) => {
       const v2 = NV2().scheda(n.id);
       const base = v2 || (n.id.startsWith('smarrito_') ? schedaSmarrito(S, n.id) : M[n.id]);
@@ -129,7 +130,6 @@
       tp.vita *= pr.vita; tp.danno *= pr.danno;
       if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; if (k.rapidi) c.azioniLeggendarie = c.azioniLeggendarieMax = k.rapidi; }
       if (v2 && (v2.ruolo === 'capo' || v2.ruolo === 'boss')) { const f = freno(S.strato, n.id, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
-      else if (v2 && conCapo) { const f = frenoScorta(S.strato, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -157,6 +157,8 @@
     st.scontro = CB().creaScontro({ mappa, creature, rng });
     st.scontro.insieme = attivi.length >= INSIEME_DA;
     OB().imposta(st.scontro, va);
+    SR().imposta(st.scontro);
+    BE().incontra(S, st.scontro);
     st.log.push("Lo scontro comincia. Tira l'iniziativa.");
     if (va && va.testo) st.log.push(va.testo);
     if (al && al.entra) st.log.push(al.entra);
@@ -172,8 +174,8 @@
   // I tratti di chi avete davanti, uno per tipo di nemico: si leggono sulla carta che apre lo scontro
   function trattiInCampo(st) {
     const NV = NV2(), visti = new Set();
-    return st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))
-      .slice(0, 3).map((n) => { const t = MC().di(n) || NV.TRATTI[n.tratto]; return { chi: n.nome, nome: t.nome, testo: t.testo }; })
+    return [SR().carta(st.scontro)].filter(Boolean).concat(st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))
+      .slice(0, 3).map((n) => { const t = MC().di(n) || NV.TRATTI[n.tratto]; return { chi: n.nome, nome: t.nome, testo: t.testo }; }))
       .concat(Object.values(st.scontro.creature).some((c) => c.ruolo === 'capo' && c.azioniLeggendarieMax) ? [{ chi: 'Il capo', nome: 'Colpi rapidi', testo: 'Siete in tanti: colpisce anche fuori dal suo turno chi gli resta vicino.' }] : [])
       .concat(st.nemici.some((n) => n.elite) ? [{ chi: 'Colpi forti', nome: 'Annunciati', testo: 'Quando la zona diventa rossa, uscite prima del suo turno.' }] : [])
       .concat((st.scontro.oggetti || []).slice(0, 1).map((o) => ({ chi: ST().OGGETTI[o.tipo].nome, nome: 'Da usare', testo: `Standoci accanto: ${ST().OGGETTI[o.tipo].breve}.` })));
@@ -218,22 +220,16 @@
     const t = root.SQ_FRENO || FRENO, r = t[id] || t[strato];
     return (r && r[Math.min(8, Math.max(1, n)) - 1]) || 1;
   }
-  // dove a fare male è la scorta, non il capo (Aurgon da 6 in su: i Dolgrim colpiscono quanto lui)
-  function frenoScorta(strato, n) {
-    const r = (root.SQ_FRENO || FRENO)['scorta' + strato];
-    return (r && r[Math.min(8, Math.max(1, n)) - 1]) || 1;
-  }
   const FRENO = {
     2: [1, 0.65, 0.7, 0.6, 0.85, 0.93, 0.95, 0.95],
     3: [1, 0.95, 1, 0.85, 1, 1, 1, 1],
-    4: [1, 0.9, 0.85, 0.5, 0.5, 0.85, 0.85, 0.85],
-    5: [1, 0.75, 0.75, 0.5, 0.67, 0.74, 0.74, 0.8],
-    scorta5: [1, 1, 1, 1, 0.9, 0.78, 0.76, 0.85],
-    6: [1, 0.75, 0.65, 0.54, 0.65, 0.8, 0.82, 0.82],
+    4: [1, 0.9, 0.85, 0.5, 0.5, 0.82, 0.8, 0.79],
+    5: [1, 0.75, 0.75, 0.5, 0.72, 0.74, 0.73, 0.72],
+    6: [1, 0.6, 0.55, 0.43, 0.6, 0.76, 0.82, 0.82],
     7: [1, 0.7, 0.8, 0.6, 0.75, 0.9, 0.9, 0.9],
     8: [1, 0.8, 0.8, 0.59, 0.9, 0.85, 0.85, 0.85],
     9: [1, 0.9, 0.8, 0.58, 0.8, 0.79, 0.8, 0.8],
-    10: [1, 0.7, 0.55, 0.4, 0.55, 0.8, 0.82, 0.82],
+    10: [1, 0.7, 0.55, 0.4, 0.55, 0.78, 0.74, 0.7],
     tsathoggua: [1, 0.95, 0.75, 0.7, 0.6, 0.85, 0.85, 0.85],
     yhuun: [1, 1, 0.95, 0.7, 0.85, 0.95, 0.95, 0.95]
   };
@@ -389,6 +385,7 @@
 
   function riportaNeiPg(S) {
     const st = S.combat5e;
+    BE().chiudi(S, st.scontro);
     for (const c of Object.values(st.scontro.creature)) {
       if (c.lato !== 'pg') continue;
       const p = S.pgs[c.id];
@@ -441,7 +438,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, frenoScorta, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;

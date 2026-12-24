@@ -17,6 +17,7 @@
   const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
   const PV = req('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E');
   const ST = req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
+  const SR = req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
@@ -44,7 +45,7 @@
     fuori_portata: 'Devi essergli accanto.',
     bersaglio_non_valido: 'Non è un bersaglio valido.',
     nessuna_azione_bonus: 'Hai già usato l\'azione bonus.',
-    copertura_totale: 'Un muro lo copre del tutto.',
+    copertura_totale: 'Da qui non lo vedi: c\'è un muro o la nebbia.',
     serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
     potere_finito: 'L\'hai già usato: torna al prossimo scontro.',
@@ -209,6 +210,7 @@
       log: ['Lo scontro comincia. Tira l\'iniziativa.'],
       messaggio: ''
     };
+    SR.imposta(demo.scontro);
     collegaSanita(demo);
     aggiungiLog(demo, SA.controlla(demo.scontro, { rng }));
     giocaMostri(demo, rng);
@@ -521,6 +523,13 @@
       demo.messaggio = demo.modo ? `${sp.nome}: tocca il bersaglio.` : '';
       return { demo, messaggio: demo.messaggio };
     }
+    if (tipo.startsWith('lan:')) {
+      demo.modo = null;
+      const r = CB.azione(demo.scontro, { tipo: 'lanterna', bersaglio: tipo.slice(4) }, { rng });
+      aggiungiLog(demo, r.eventi);
+      demo.messaggio = r.ok ? r.eventi[0].testo : ERRORI[r.errore] || 'Non si può.';
+      return { demo, messaggio: demo.messaggio };
+    }
     if (tipo.startsWith('pot:')) {
       const c = CB.attivo(demo.scontro);
       const p = c && c.lato === 'pg' ? PV.trova(c, tipo.slice(4)) : null;
@@ -588,6 +597,8 @@
     }
     out.push(...poteri, ...conCariche);
     for (const o of ST.elenco(s, c).filter((x) => x.vicino)) out.unshift({ k: 'ogg:' + o.id, n: o.nome, ok: o.ok, oggetto: true, bonus: o.bonus, d: o.bersagli.length ? `ora colpisce ${o.bersagli.length === 1 ? o.bersagli[0].nome : o.bersagli.length}` : 'ora non colpisce nessuno', desc: o.breve });
+    if (SR.lanterna(s) === c) for (const a of Object.values(s.creature).filter((o) => SR.puoPassare(s, c, o)).sort((p, q) => G.distanza(p, c) - G.distanza(q, c)).slice(0, 4)) out.push({ k: 'lan:' + a.id, n: `Lanterna a ${a.nome}`, ok: s.turno.bonus, bonus: true });
+    if (s.regola === 'rumore') out.unshift({ k: 'chiama', n: 'Fatti sentire', ok: s.turno.bonus && SR.sentito(s) !== c, potere: true, bonus: true, d: 'i nemici cercano te' });
     if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
     if (CO.ha(c, 'afferrato')) out.unshift({ k: 'liberati', n: 'Liberati', ok: az });
     return out;
@@ -655,6 +666,7 @@
       pericolo: s.finito ? [] : ST.pericolo(s),
       avviso: s.finito ? '' : ST.avviso(s),
       obiettivo: OB.testo(s),
+      regola: SR.testo(s),
       meta: OB.segni(s),
       oggetti: s.finito ? [] : (s.oggetti || []).filter((o) => !o.usato).map((o) => ({ id: o.id, celle: o.celle, zona: o.zona, scelto: demo.modo === 'ogg:' + o.id })),
       luci,
