@@ -215,23 +215,25 @@
   // I capi degli strati: «teso ma giusto» (Pietro, 23 dic). colpo = quanto pesa il colpo annunciato rispetto al normale.
   /* Quanto si frenano i capi rispetto a CAPI, SCALA_BOSS e RITOCCHI, che erano tarati su eroi freschi e un livello più alti.
      Qui la misura è la campagna intera (23 dic 2026: livelli, lumite, armature e ferite veri): al primo tentativo un capo su dieci
-     vince contro gruppi da 2 a 8, invece di uno su quattro in 4. Chiave: strato (0-10) o nome del boss; colonne: da 1 a 8 giocatori. */
+     vince contro gruppi da 2 a 8, invece di uno su quattro in 4.
+     24 dic: colonne da 6 a 8 rimisurate con tutti gli eroi al tavolo (prima il simulatore ne metteva 5): capi persi 28-44% senza, 5-12% con. Chiave: strato (0-10) o nome del boss; colonne: da 1 a 8 giocatori. */
   function freno(strato, id, n) {
     const t = root.SQ_FRENO || FRENO, r = t[id] || t[strato];
     return (r && r[Math.min(8, Math.max(1, n)) - 1]) || 1;
   }
   const FRENO = {
-    2: [1, 0.65, 0.7, 0.6, 0.85, 0.93, 0.95, 0.95],
-    3: [1, 0.95, 1, 0.85, 1, 1, 1, 1],
-    4: [1, 0.9, 0.85, 0.5, 0.5, 0.82, 0.8, 0.79],
-    5: [1, 0.75, 0.75, 0.5, 0.72, 0.74, 0.73, 0.72],
-    6: [1, 0.6, 0.55, 0.43, 0.6, 0.76, 0.82, 0.82],
-    7: [1, 0.7, 0.8, 0.6, 0.75, 0.9, 0.9, 0.9],
-    8: [1, 0.8, 0.8, 0.59, 0.9, 0.85, 0.85, 0.85],
-    9: [1, 0.9, 0.8, 0.58, 0.8, 0.79, 0.8, 0.8],
-    10: [1, 0.7, 0.55, 0.4, 0.55, 0.78, 0.74, 0.7],
-    tsathoggua: [1, 0.95, 0.75, 0.7, 0.6, 0.85, 0.85, 0.85],
-    yhuun: [1, 1, 0.95, 0.7, 0.85, 0.95, 0.95, 0.95]
+    2: [1, 0.65, 0.7, 0.6, 0.85, 0.64, 0.84, 0.7],
+    3: [1, 0.95, 1, 0.85, 1, 0.92, 0.74, 0.61],
+    4: [1, 0.9, 0.85, 0.5, 0.5, 0.28, 0.35, 0.36],
+    5: [1, 0.7, 0.75, 0.5, 0.62, 0.42, 0.47, 0.47],
+    6: [1, 0.6, 0.55, 0.43, 0.6, 0.5, 0.48, 0.44],
+    7: [1, 0.7, 0.8, 0.6, 0.75, 0.5, 0.61, 0.5],
+    8: [1, 0.8, 0.8, 0.59, 0.9, 0.55, 0.68, 0.66],
+    9: [1, 0.9, 0.8, 0.58, 0.8, 0.41, 0.55, 0.53],
+    10: [1, 0.7, 0.55, 0.4, 0.55, 0.28, 0.36, 0.32],
+    tsathoggua: [1, 0.95, 0.75, 0.7, 0.6, 0.46, 0.4, 0.38],
+    yhuun: [1, 1, 0.95, 0.7, 0.85, 0.7, 0.67, 0.71],
+    nyarlathotep: [1, 1, 1, 1, 1, 0.79, 0.99, 0.78]
   };
   function capo(strato, n) {
     const k = (root.SQ_CAPI || CAPI)[Math.min(8, Math.max(1, n))] || CAPI[4];
@@ -241,7 +243,7 @@
   /* In tanti i capi durano di più invece di picchiare molto di più: così si perde qualche volta, ma nessuno cade al primo colpo.
      rapidi: da sei giocatori in su, quanti colpi in più a giro, subito dopo il turno di un eroe che gli sta addosso (azioni leggendarie del motore). */
   const CAPI = { 1: { vita: 0.85, danno: 0.85, colpo: 0.4 }, 2: { vita: 1.1, danno: 1.08, colpo: 1 }, 3: { vita: 1.35, danno: 1.25, colpo: 1 }, 4: { vita: 2.4, danno: 1.62, colpo: 1.1 },
-    5: { vita: 2.6, danno: 1.65, colpo: 1.2 }, 6: { vita: 3.6, danno: 1.9, colpo: 1.4, rapidi: 1 }, 7: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 1 }, 8: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 2 } };
+    5: { vita: 2.6, danno: 1.65, colpo: 1.2 }, 6: { vita: 3.6, danno: 1.9, colpo: 1.4, rapidi: 1 }, 7: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 1 }, 8: { vita: 3.7, danno: 1.9, colpo: 1.4, rapidi: 1 } };
   const PESO_SPECIALI = { 1: { vita: 0.03, danno: 0.03 }, 2: { vita: 0.1, danno: 0.06 }, 3: { vita: 0.15, danno: 0.1 }, 4: { vita: 0.18, danno: 0.12 } };
   const PESO_STRADE = { 1: { vita: 0.05, danno: 0.03 }, 2: { vita: 0.15, danno: 0.1 }, 3: { vita: 0.22, danno: 0.16 }, 4: { vita: 0.28, danno: 0.2 } };
   const PRESAGIO = { 1: { vita: 0.05, danno: 0.05 }, 2: { vita: 0.07, danno: 0.09 }, 3: { vita: 0.11, danno: 0.14 }, 4: { vita: 0.15, danno: 0.21 } };
