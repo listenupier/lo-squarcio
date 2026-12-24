@@ -13,7 +13,7 @@ stato: bozza v2
 ---
 # C10 Il rogo
 
-**Sinossi.** Al centro della valle gli Ymrathi ballano attorno a un corpo vivo, legato a un palo, mentre le fiamme salgono lente. Il gruppo può fermarlo o lasciare che bruci. Chi si espone perde Sanità: la città non perdona chi spegne il fuoco.
+**Sinossi.** In cima alla torre maggiore gli Ymrathi ballano attorno a un corpo vivo, legato a un palo, mentre le fiamme salgono lente. Il gruppo può fermarlo o lasciare che bruci. Chi si espone perde Sanità: la città non perdona chi spegne il fuoco.
 
 ## Struttura
 - **APERTURA**: c10_piazza
@@ -32,7 +32,7 @@ Scene di raccordo e di bivio: .
 
 ### SCENA c10_piazza — Il rogo
 Immagine: fuoco
-Testo: A mezzogiorno la valle si riempie. Gli Ymrathi sono in cerchio intorno a una catasta, e sulla catasta c'è un palo, e al palo un uomo con le mani legate dietro la schiena. Non grida. Il canto è lento. Un sacerdote tiene una torcia di lumite grigia e aspetta che il canto arrivi alla quarta strofa. La fiamma, quando partirà, salirà piano.
+Testo: A mezzogiorno la terrazza della torre maggiore si riempie: è l'unica piazza rimasta sopra l'acqua. Ai bordi girano le ruote delle campane, ognuna con un Ghel legato ai raggi. Gli Ymrathi sono in cerchio intorno a una catasta, e sulla catasta c'è un palo, e al palo un uomo con le mani legate dietro la schiena. Non grida. Il canto è lento. Un sacerdote tiene una torcia di lumite grigia e aspetta che il canto arrivi alla quarta strofa. La fiamma, quando partirà, salirà piano.
 
 SCELTE
 1. Chiedete chi è l'uomo → c10_scelta
@@ -91,14 +91,14 @@ LOG
 
 ### SCENA c10_dopo — Dopo il fuoco
 Immagine: ossa
-Testo: Quando la catasta ha finito di consumarsi, la cenere è tiepida e uguale a quella delle tombe. Qualcuno ha raccolto una manciata e la versa a mano, con cura, in una ciotola. Se l'uomo è salvo è seduto a terra, con le mani che tremano. Se non lo è, resta un odore. In entrambi i casi, la valle riprende a respirare come prima.
+Testo: Quando la catasta ha finito di consumarsi, la cenere è tiepida e uguale a quella delle ciotole. Qualcuno ha raccolto una manciata e la versa a mano, con cura, in una ciotola. Se l'uomo è salvo è seduto a terra, con le mani che tremano. Se non lo è, resta un odore. In entrambi i casi, sotto la torre l'acqua riprende a muoversi come prima.
 
 SCELTE
 1. Parlate con chi resta → c10_sera
    Prova: MEN 12
    Riuscita: Nessuno vi accusa. Alcuni sembrano sollevati, altri delusi, tutti uguali. Effetti: xp 15
    Fallimento: Vi evitano. Qualcuno sputa per terra senza guardarvi. Effetti: eco +1
-2. Lasciate la valle subito → c10_sera
+2. Lasciate la torre subito → c10_sera
    Riuscita: Camminate con la cenere sui vestiti. Quella sul viso non va via.
 3. Raccogliete un pugno di cenere → c10_sera
    Riuscita: È tiepida e leggera. Dentro c'è una scheggia di lumite, più grande delle altre. Effetti: lumite 30
@@ -107,7 +107,7 @@ AMBIENTE
 - Sul palo, ormai spoglio, qualcuno ha inciso una croce.
 
 REGIA
-- La valle ha ripreso il canto, con una nota più bassa.
+- I campanili hanno ripreso il canto, con una nota più bassa.
 
 LOG
 - Scoperto: Il rogo è finito.
@@ -133,7 +133,7 @@ AMBIENTE
 - Il sacerdote ha cenere nelle pieghe delle dita, sempre.
 
 REGIA
-- Un vento caldo, dal fondo della valle. Il canto si abbassa e si spegne.
+- Un vento caldo, dal pelo dell'acqua. Il canto si abbassa e si spegne.
 
 LOG
 - Scoperto: Chi interviene perde Sanità.

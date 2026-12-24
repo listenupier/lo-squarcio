@@ -13,7 +13,7 @@ stato: bozza v2
 ---
 # C09 I santi bruciati
 
-**Sinossi.** Ymrath è una valle di tombe aperte. Il culto Ymrathi venera i santi di Aldrenn e crede che bruciare i nomi li purifichi. Un sacerdote offre la guarigione di una ferita in cambio di un nome: chi accetta guarisce, ma nella memoria manca un volto.
+**Sinossi.** Ymrath è una città annegata: dall'acqua escono solo i campanili e qualche tetto. Il culto Ymrathi venera i santi di Aldrenn, raschia i nomi dei morti dal bronzo delle campane e li brucia, perché crede che così siano purificati. Un sacerdote offre la guarigione di una ferita in cambio di un nome: chi accetta guarisce, ma nella memoria manca un volto.
 
 ## Struttura
 - **APERTURA**: c09_valle
@@ -30,9 +30,9 @@ Scene di raccordo e di bivio: c09_guarigione.
 
 ## Versione A (completa)
 
-### SCENA c09_valle — La valle delle tombe aperte
+### SCENA c09_valle — La città annegata
 Immagine: ossa
-Testo: Ymrath è una valle di tombe aperte, con le lapidi sollevate come coperchi. Dai buchi sale un fumo basso e dolce. Persone in tonache bianche e grigie camminano tra le tombe con ciotole di cenere e le versano a mano, con cura, come si innaffia un orto. Cantano piano il nome di tre santi. Nessuno vi guarda in faccia: guardano la ferita di chi ne ha una.
+Testo: Ymrath è una città annegata. Dall'acqua nera escono i campanili, qualche tetto, e tra l'uno e l'altro passerelle di assi, con una lanterna ogni dieci passi. Ogni campana porta fusi nel bronzo i nomi dei suoi morti. Persone in tonache bianche e grigie li raschiano via, li bruciano nelle ciotole e versano la cenere in acqua, con cura, come si innaffia un orto. Cantano piano il nome di tre santi. Nessuno vi guarda in faccia: guardano la ferita di chi ne ha una.
 
 SCELTE
 1. Ascoltate il canto dei santi → c09_cappella
@@ -41,24 +41,24 @@ SCELTE
    Fallimento: Il canto ha un ritmo che si aggancia al respiro. Vi accorgete di cantare anche voi. Effetti: eco +1
 2. Chiedete dove sono i morti → c09_cappella
    Riuscita: «Nella cenere», dice una donna senza voltarsi. «Dove devono essere.» Effetti: xp 10
-3. Attraversate la valle senza fermarvi → c09_cappella
+3. Attraversate le passerelle senza fermarvi → c09_cappella
    Riuscita: Nessuno vi ferma. Nessuno vi guarda. La cenere vi resta sulle scarpe.
 
 AMBIENTE
-- Ogni tomba ha una scheggia di lumite grigia al posto del nome.
+- Dove il nome è stato raschiato via, nel bronzo resta una scheggia di lumite grigia.
 
 REGIA
 - Il canto in sottofondo, il fruscio della cenere versata. Un respiro collettivo.
 
 LOG
-- Scoperto: Gli Ymrathi bruciano nomi in una valle di tombe aperte.
+- Scoperto: Gli Ymrathi raschiano i nomi dei morti dalle campane e li bruciano.
 - Personaggi: gli Ymrathi
 - Segni: ?c09_santi_ascoltati
 - Aperto: Cosa credono di purificare
 
 ### SCENA c09_cappella — La cappella dei tre santi
 Immagine: lanterna
-Testo: In fondo alla valle una cappella bassa ha tre nicchie, ognuna con una candela e una scheggia di lumite sotto vetro. Santa Ilvane ha le mani aperte, San Brond una lanterna, San Hael un libro chiuso. Sul pavimento, in cerchi concentrici, c'è cenere ordinata. Un sacerdote con le mani ricoperte di cenere fino ai gomiti vi saluta, senza stringervi la mano.
+Testo: In cima al primo campanile una cappella bassa ha tre nicchie, ognuna con una candela e una scheggia di lumite sotto vetro. Santa Ilvane ha le mani aperte, San Brond una lanterna, San Hael un libro chiuso. Sul pavimento, in cerchi concentrici, c'è cenere ordinata. Un sacerdote con le mani ricoperte di cenere fino ai gomiti vi saluta, senza stringervi la mano. Più sotto, nella scala allagata, i campanari annegati tirano corde che non ci sono più. I fedeli li chiamano Nuvren.
 
 DIALOGO
 - Il sacerdote di cenere (dolce, lento): «Non offriamo niente che non abbiate già perso.»
@@ -87,7 +87,7 @@ LOG
 
 ### SCENA c09_offerta — L'offerta del sacerdote
 Immagine: mano
-Testo: Uno di voi è ferito: un taglio profondo, una caviglia gonfia. Il sacerdote si china e posa le mani di cenere sulla ferita. «Posso guarirla. Un nome in cambio: uno solo, di una persona che amate. Lo bruceremo per voi e la ferita si chiuderà. Non fa male. Dopo, non saprete cosa vi manca.»
+Testo: Uno di voi è ferito: un taglio profondo, una caviglia gonfia. Il sacerdote si china e posa le mani di cenere sulla ferita. «Posso guarirla. Un nome in cambio: uno solo, di una persona che amate. Lo bruceremo per voi e la ferita si chiuderà. Non fa male. Dopo, non saprete cosa vi manca.» Alle sue spalle gira piano una ruota da campana, con qualcuno legato ai raggi.
 
 DIALOGO
 - Il sacerdote di cenere (gentile): «Non è un furto. È un prestito alla città: un giorno qualcuno brucerà il vostro nome.»
@@ -118,7 +118,7 @@ LOG
 
 ### SCENA c09_guarigione — Il volto che manca
 Immagine: volto
-Testo: Più tardi, mentre il gruppo si siede, uno di voi nota che manca qualcosa. Non un oggetto. Un volto: la persona di cui avete parlato, sul sentiero, e che adesso nessuno ricorda. Non è un'amnesia. Il nome è andato, e con il nome il resto. Le tombe, intorno, sembrano un po' più larghe di prima.
+Testo: Più tardi, mentre il gruppo si siede, uno di voi nota che manca qualcosa. Non un oggetto. Un volto: la persona di cui avete parlato, sulla scala, e che adesso nessuno ricorda. Non è un'amnesia. Il nome è andato, e con il nome il resto. Sulla campana, sopra di voi, c'è un tratto di bronzo liscio che prima non c'era.
 
 SCELTE
 1. Provate a ricostruire il volto → c09_sera
@@ -131,7 +131,7 @@ SCELTE
    Riuscita: Il vuoto si chiude come una ferita. Strano: fa meno male di prima. Effetti: xp 10
 
 AMBIENTE
-- Sulle tombe vicine ci sono fiori freschi, senza nome sopra.
+- Al parapetto sono legati fiori freschi, senza un nome.
 
 REGIA
 - Il canto riprende, più basso. Un coro che sembra tollerare la vostra presenza.
@@ -144,11 +144,11 @@ LOG
 
 ### SCENA c09_sera — La sera a Ymrath
 Immagine: fuoco
-Testo: Alla sera la valle si illumina di piccoli fuochi, uno per tomba. Chi ha cantato tutto il giorno ora dorme sulla terra. Il sacerdote vi lascia una scodella di zuppa e non chiede niente. Al centro della valle, lontano, si alza una colonna di fumo più alta delle altre, e il canto che arriva da lì ha un'altra voce.
+Testo: Alla sera i campanili si illuminano di piccoli fuochi, uno per finestra. Chi ha cantato tutto il giorno ora dorme sulle assi. Il sacerdote vi lascia una scodella di zuppa e non chiede niente. Sulla torre maggiore, in mezzo all'acqua, si alza una colonna di fumo più alta delle altre, e il canto che arriva da lì ha un'altra voce.
 
 SCELTE
 1. Andate a vedere il fuoco grande → fine_capitolo
-   Riuscita: Camminate nel buio tra tombe aperte. Il canto cresce. Effetti: xp 15
+   Riuscita: Camminate nel buio, da una passerella all'altra. Il canto cresce. Effetti: xp 15
 2. Aspettate l'alba → fine_capitolo
    Riuscita: Il fumo sale tutta la notte. Alle prime luci è ancora lì. Effetti: eco +1
 3. Chiedete al sacerdote cos'è → fine_capitolo

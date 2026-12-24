@@ -31,7 +31,7 @@ v('devono','c03_aldous_con_voi','Aldous Marr','Gli avete offerto un posto nella 
 v('devono','c04_palo_libero','L\'uomo del palo','Slegato davanti a tutta la piazza di Vessarak.'),
 v('devono','c05_prigioniero_salvato','Il cantiniere di Haldrim','Non lo avete venduto.'),
 v('devono','c10_condannato_salvo','L\'uomo del rogo','Tolto dalla catasta alla quarta strofa.',
- f('c10_uomo_lasciato','rotto','Nella gola di cenere avete corso più forte di lui.')),
+ f('c10_uomo_lasciato','rotto','Nella strada dei fonditori avete corso più forte di lui.')),
 v('devono','c12_selvana_con_voi','La donna Selvana','Portata fuori dal tempio con gli altri.'),
 v('devono','c14_testimone_al_sicuro','Il testimone di Noruun','Vivo, e fuori dalla portata dei Ceneri.'),
 v('devono','c14_cenere_con_voi','Il Cenere senza numero','Gli avete detto che un nome si può riprendere.'),
