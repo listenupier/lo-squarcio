@@ -17,10 +17,9 @@
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
   const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
+  const OB = isNode ? require('./obiettivi5e.js') : root.SQ_OBIETTIVI5E;
 
   const lista = (s) => Object.values(s.creature);
-  /* «Resistere» non è stare fermi: i nemici si ritirano solo se almeno uno è stato ferito o abbattuto. */
-  const assaltoRespinto = (s) => { const n = lista(s).filter((x) => x.lato !== 'pg'); return !n.length || n.some((x) => x.hp < x.hpMax || x.stato !== 'attivo'); };
   const ok = (eventi = []) => ({ ok: true, eventi });
   const ko = (errore) => ({ ok: false, errore, eventi: [] });
 
@@ -129,6 +128,14 @@
     }
   }
 
+  // obiettivo raggiunto (obiettivi5e.js): testo della vittoria, o niente
+  function vinciSe(s, eventi, testo) {
+    if (!testo) return false;
+    s.finito = true;
+    s.esito = 'vittoria';
+    emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', testo });
+    return true;
+  }
   function controllaFine(s, eventi) {
     if (s.finito) return true;
     const tutte = lista(s);
@@ -138,7 +145,7 @@
       s.finito = true;
       s.esito = !mostriVivi ? 'vittoria' : 'sconfitta';
       emetti(s, eventi, { tipo: 'fine', esito: s.esito, testo: s.esito === 'vittoria' ? 'Lo scontro è vinto.' : 'La compagnia è caduta.' });
-    }
+    } else vinciSe(s, eventi, OB.caduto(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })));
     return s.finito;
   }
 
@@ -712,13 +719,7 @@
         s.round += 1;
         s.sospesi = null;
         if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
-        // obiettivo «resisti»: finito l'ultimo giro richiesto, i nemici si ritirano
-        if (s.obiettivo && s.obiettivo.tipo === 'resisti' && s.round > s.obiettivo.giri && assaltoRespinto(s) && lista(s).some((x) => x.lato === 'pg' && !x.alleato && x.stato === 'attivo')) {
-          s.finito = true;
-          s.esito = 'vittoria';
-          emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', testo: 'Avete resistito: i nemici si ritirano nel buio.' });
-          return;
-        }
+        if (vinciSe(s, eventi, OB.fineGiro(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })))) return;
         azioneTana(s, eventi, rng);
         if (s.finito) return;
       }

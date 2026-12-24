@@ -25,7 +25,7 @@ function conRitmo(V,capitoli,scene,NV,R){
   if((R.SENZA_BREVE||[]).includes(c.id))return;
   const k=(c.chiave||[])[0],k2=(c.chiave||[])[1];if(!k||(k2&&k2.scena===k.scena))return;
   const l=NV.comuni(capitoli[i].strato);if(!l.length)return;
-  const v=R.VARIANTI_BREVI[i%R.VARIANTI_BREVI.length];
+  const v=(R.OBIETTIVI||{})[c.id]||R.VARIANTI_BREVI[i%R.VARIANTI_BREVI.length];
   breve[k.scena]={ids:[l[(i+1)%l.length].id],variante:{...v}}});
  let out=scene.map(sc=>{const b=breve[sc.id];if(!b)return sc;
   const fx=e=>e&&typeof e==='object'?{...e,scontro:b.ids.slice(),variante:{...b.variante}}:e;
@@ -72,6 +72,8 @@ function adatta(V,NV,RITMO){
  if(CONS)scene=CONS.conScelte(scene).map(sc=>{const img=sc.img||CONS.ART[sc.id]||(CONS.CITTA.includes(sc.id)?'sfondo_citta':'');return img?{...sc,img}:sc});
  const BIVI=node?require('./bivi_v2.js'):root.SQ_BIVI_V2;
  if(BIVI){const strati={};capitoli.forEach(c=>strati[c.id]=c.strato);scene=BIVI.conBivi(scene,strati)}
+ const VIE=node?require('./vie_v2.js'):root.SQ_VIE_V2;
+ if(VIE)scene=VIE.conVie(scene);
  const IDE=node?require('./identita_v2.js'):root.SQ_IDENTITA_V2;
  if(IDE)scene=IDE.conIdentita(scene);
  const CAPI=node?require('./capi_v2.js'):root.SQ_CAPI_V2;

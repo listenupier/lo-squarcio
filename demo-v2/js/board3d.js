@@ -1614,9 +1614,9 @@
       const origine = attivo ? { x: attivo.x, y: attivo.y } : null;
       const sel = opz && opz.selezione && Number.isFinite(opz.selezione.x) ? opz.selezione : null;
       state.utili = { mov: celleMovimento || [], att: celleAttacco || [], sel };
-      const pericolo = (opz && opz.pericolo) || [], oggetti = (opz && opz.oggetti) || [];
+      const pericolo = (opz && opz.pericolo) || [], oggetti = (opz && opz.oggetti) || [], meta = (opz && opz.meta) || [];
       const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '')
-        + '|p' + pericolo.map((c) => c.x + ',' + c.y).join(' ') + '|o' + oggetti.map((o) => o.id + (o.scelto ? '!' : '')).join(' ');
+        + '|m' + meta.map((c) => c.x + ',' + c.y).join(' ') + '|p' + pericolo.map((c) => c.x + ',' + c.y).join(' ') + '|o' + oggetti.map((o) => o.id + (o.scelto ? '!' : '')).join(' ');
       if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
       state.chiaveCelle = chiave;
       disposeGroup(highlightGroup);
@@ -1651,6 +1651,11 @@
       const percorso = Boolean(sel && sel.tipo === 'muovi');
       addCells(celleMovimento, state.v4 ? S4().COLORI.osso : percorso ? COLORI_MOVIMENTO.cellaPercorso : COLORI_MOVIMENTO.cella);
       addCells(celleAttacco, state.v4 ? S4().COLORI.rossoVivo : 0xe23a42, state.v4 ? mirinoTex() : bersaglioTex);
+      // obiettivo dello scontro: dove arrivare, chi proteggere o chi fermare
+      if (meta.length) {
+        riempi(meta, 0xe9e2c8, 0.16, cols, rows);
+        disegnaConfine(meta, cols, rows, { colore: 0xf4ecd0, opacita: 0.9, spesso: 0.07, tratteggio: true });
+      }
       // colpo annunciato: la zona resta rossa finché non cade. Oggetti da usare: cornice d'ottone su di loro e sulla zona che colpiscono
       if (pericolo.length) {
         riempi(pericolo, 0xc4161f, 0.34, cols, rows);

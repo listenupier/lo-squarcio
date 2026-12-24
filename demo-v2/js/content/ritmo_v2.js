@@ -8,13 +8,32 @@ const node=typeof module!=='undefined';
 const SCONTRI_PER_CAPITOLO=2;
 /* capitoli senza scontro breve: il finale resta com'è */
 const SENZA_BREVE=['c24'];
-/* lo scontro breve cambia obiettivo o terreno, a capitoli alterni; un nemico in meno del principale */
+/* lo scontro breve cambia obiettivo o terreno: a capitoli alterni questi due, se OBIETTIVI (sotto) non ne dà uno suo */
 const VARIANTI_BREVI=[
  /* il primo scontro della campagna è questo: nemici vicini, si vince solo colpendo */
  {tipo:'stretto',nemiciInMeno:1,cols:8,rows:5,testo:'Il passaggio è stretto: poco spazio per girare attorno.'},
  /* si vince anche solo resistendo, ma sono al completo, arrivano subito e chi non cade non lascia niente (rules.js, chiudi5e) */
  {tipo:'resisti',giri:4,nemiciInMeno:0,menoDaSolo:1,cols:8,rows:6,testo:'Resistete quattro giri e feritene almeno uno: poi si ritirano. Ogni nemico abbattuto vale di più.'}
 ];
+/* Obiettivi dei singoli capitoli (js/dnd5e/obiettivi5e.js): quello che la scena sta già raccontando */
+const raggiungi=(meta,testo)=>({tipo:'raggiungi',meta,nemiciInMeno:0,menoDaSolo:1,cols:14,rows:6,testo});
+const proteggi=(nome,img,testo)=>({tipo:'proteggi',giri:4,protetto:{nome,img},nemiciInMeno:0,menoDaSolo:1,cols:9,rows:6,testo});
+const interrompi=(rito,testo)=>({tipo:'interrompi',giri:4,rito,nemiciInMeno:0,cols:10,rows:6,testo});
+const OBIETTIVI={
+ c03:proteggi('Ilwen Marr','pg_umano_chirurgo_f','Ilwen non smette di cucire. Tenete lontano da lei quella cosa per quattro giri.'),
+ c04:interrompi('riempia la tavoletta','Una Sivane non combatte: scrive i vostri nomi. Abbattete lei e le altre si fermano.'),
+ c05:raggiungi('il cancello','Il cancello è in fondo. Devono arrivarci due di voi su tre.'),
+ c08:raggiungi('la galleria alta','La galleria alta è troppo stretta per la sua fune. Devono arrivarci due di voi su tre.'),
+ c11:interrompi('la lampada si accenda','Un Tilmar regge la lampada e non si muove. Abbattete lui prima che faccia luce.'),
+ c12:raggiungi('la scala','Sulla scala un carrello non sale. Devono arrivarci due di voi su tre.'),
+ c13:proteggi('Il testimone','pg_gettati','Il testimone è ancora legato alla sedia. Teneteli lontani da lui per quattro giri.'),
+ c14:interrompi('dia l\'allarme','Un Karth sta prendendo fiato per gridare. Abbattete lui prima che dia l\'allarme.'),
+ c15:interrompi('la marea salga','Un Nereth chiama la marea e non si volta. Abbattete lui prima che salga.'),
+ c18:raggiungi('la scalinata','Un carceriere non lascia il suo piano. Devono arrivare alla scalinata due di voi su tre.'),
+ c19:proteggi('Aldous Marr','pg_umano_cacciatore','Aldous tiene uniti i bordi della crepa e non può lasciarli. Copritelo per quattro giri.'),
+ c20:interrompi('finisca di scrivervi','Una Lisaeu sta copiando i vostri nomi. Abbattete lei prima dell\'ultima riga.'),
+ c21:raggiungi('l\'arco','L\'arco è in fondo, oltre le ossa. Devono arrivarci due di voi su tre.')
+};
 /* Missioni facoltative, una per atto: si aprono dopo la prima scena chiave del capitolo «cap». */
 const MISSIONI=[
  {id:'m1',atto:'I',cap:'c04',lumite:45,xp:30,
@@ -51,6 +70,6 @@ const MISSIONI=[
    forza:{t:'Affrontate quello che si alza',testo:"Si alza piano, come chi ha aspettato a lungo."},
    lascia:{t:'Richiudete il muro',testo:"Ogni lumite bruciata qui allarga il Cancello. Forse è meglio che resti al buio."}}}
 ];
-const RITMO={SCONTRI_PER_CAPITOLO,SENZA_BREVE,VARIANTI_BREVI,MISSIONI};
+const RITMO={SCONTRI_PER_CAPITOLO,SENZA_BREVE,VARIANTI_BREVI,OBIETTIVI,MISSIONI};
 if(node)module.exports=RITMO;else root.SQ_RITMO_V2=RITMO;
 })(this);
