@@ -16,6 +16,7 @@
 
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
   const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
+  const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
 
   const lista = (s) => Object.values(s.creature);
   /* «Resistere» non è stare fermi: i nemici si ritirano solo se almeno uno è stato ferito o abbattuto. */
@@ -185,6 +186,7 @@
     const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
+    MC.ferito(s, att, bers, d.inflitti);
     dopoDanno(s, bers, d, eventi, rng);
     trattiAlColpo(s, att, bers, attacco, d, eventi, rng);
     RP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
@@ -324,6 +326,7 @@
   function infliggi(s, att, bers, quantita, tipo, eventi, rng, testo) {
     const d = DN.applicaDanno(bers, quantita, tipo, {});
     emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? `: ne arrivano ${d.inflitti}, per le sue difese o debolezze` : ''}.` });
+    MC.ferito(s, att, bers, d.inflitti);
     dopoDanno(s, bers, d, eventi, rng);
     RP.abbattuto(s, att, bers, eventi, { emetti });
     SP.abbattuto(s, att, bers, eventi, { emetti });

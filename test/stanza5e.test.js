@@ -22,22 +22,24 @@ const mostro = (id, x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(N
 const scontro = (creature, tipo) => { let i = 0; return CB.creaScontro({ mappa: mappa(tipo), creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
 const basso = { rng: () => 0.05 };
 
-test('mappe: argano a Haldrim e bilancia a Vessarak, sempre raggiungibili; caselle ingombre ovunque, mai sotto chi comincia', () => {
+test('mappe: ogni strato ha il suo oggetto, sempre raggiungibile, e il modello che lo disegna; caselle ingombre ovunque, mai sotto chi comincia', () => {
   let senza = 0;
-  for (const s of [0, 1, 6]) for (const [cols, rows] of [[8, 5], [10, 8], [12, 8]]) for (let seed = 1; seed <= 40; seed++) {
+  const fs = require('fs'), tipi = Object.keys(ST.OGGETTI);
+  const modello = (n, s) => ['', 'v4'].some((v) => { const f = `${__dirname}/../art/arredi/strato_${String(s + 1).padStart(2, '0')}${v}.js`; return fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes(`"n":"${n}"`); });
+  assert.deepEqual(tipi.map(modello), Array(12).fill(true));
+  for (let s = 0; s < 12; s++) for (const [cols, rows] of [[8, 5], [10, 8], [12, 8]]) for (let seed = 1; seed <= 25; seed++) {
     const m = MAP.generaStanza({ strato: s, seed: seed * 37, cols, rows });
     assert.deepEqual(JSON.parse(JSON.stringify(m)).difficile, m.difficile);
     const spawn = [...m.spawnPg, ...m.spawnMostri].map((c) => `${c.x},${c.y}`);
     for (const k of m.difficile) { const [x, y] = k.split(',').map(Number); assert.equal(m.celle[y][x], 0); assert.ok(!spawn.includes(k)); }
-    if (s === 6) { assert.equal(m.oggetti.length, 0); continue; }
     if (!m.oggetti.length) { senza++; continue; }
     const o = m.oggetti[0], via = G.raggiungibili(m, [], { id: 'x', ...m.spawnPg[0] }, 99);
-    assert.equal(o.tipo, s ? 'bilancia' : 'argano');
+    assert.equal(o.tipo, tipi[s]);
     assert.ok(o.celle.every((c) => m.celle[c.y][c.x] === 1) && G.distanza(o.celle[0], o.celle[1]) === 1);
     assert.ok([...via.keys()].some((k) => { const [x, y] = k.split(',').map(Number); return o.celle.some((c) => G.distanza(c, { x, y }) <= 1); }));
     for (const c of m.spawnMostri) assert.ok(via.has(`${c.x},${c.y}`));
   }
-  assert.ok(senza <= 3, 'quasi ogni stanza ha il suo oggetto: ' + senza);
+  assert.ok(senza <= 12, 'quasi ogni stanza ha il suo oggetto: ' + senza);
 });
 
 test('il modello dell\'argano sta sulle sue due caselle ed è l\'unico in campo; i pezzi a terra segnano solo il terreno ingombro', () => {
@@ -83,7 +85,7 @@ test('tocchi: il pulsante dice chi colpisce, poi si usa; toccare l\'oggetto da l
 });
 
 test('i capi annunciano il colpo e lo scaricano il turno dopo: chi esce dalla zona è salvo', () => {
-  const m = mostro('sarvik', 6, 4), a = pg('a', 'nano', 5, 4), b = pg('b', 'nano', 5, 5), s = scontro([m, a, b]);
+  const m = mostro('sarvik', 6, 4, 'm1', { tipoMostro: 'capo_di_prova' }), a = pg('a', 'nano', 5, 4), b = pg('b', 'nano', 5, 5), s = scontro([m, a, b]);
   IA.giocaTurno(s, { rng: () => 0.5 });
   assert.equal(m.annuncio.tipo, 'zona');
   const v = DEMO.vista({ scontro: s, log: [], eventi: [] });

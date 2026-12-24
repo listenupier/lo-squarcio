@@ -13,6 +13,7 @@
   const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const NV2 = () => req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const ST = () => req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
+  const MC = () => req('./dnd5e/mosse-capi5e.js', 'SQ_MOSSE5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
   const TEMPO_TURNO = 90000;
@@ -153,7 +154,7 @@
   function trattiInCampo(st) {
     const NV = NV2(), visti = new Set();
     return st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))
-      .slice(0, 3).map((n) => ({ chi: n.nome, nome: NV.TRATTI[n.tratto].nome, testo: NV.TRATTI[n.tratto].testo }))
+      .slice(0, 3).map((n) => { const t = MC().di(n) || NV.TRATTI[n.tratto]; return { chi: n.nome, nome: t.nome, testo: t.testo }; })
       .concat(Object.values(st.scontro.creature).some((c) => c.ruolo === 'capo' && c.azioniLeggendarieMax) ? [{ chi: 'Il capo', nome: 'Colpi rapidi', testo: 'Siete in tanti: colpisce anche fuori dal suo turno chi gli resta vicino.' }] : [])
       .concat(st.nemici.some((n) => n.elite) ? [{ chi: 'Colpi forti', nome: 'Annunciati', testo: 'Quando la zona diventa rossa, uscite prima del suo turno.' }] : [])
       .concat((st.scontro.oggetti || []).slice(0, 1).map((o) => ({ chi: ST().OGGETTI[o.tipo].nome, nome: 'Da usare', testo: `Standoci accanto: ${ST().OGGETTI[o.tipo].breve}.` })));

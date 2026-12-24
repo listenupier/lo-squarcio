@@ -94,9 +94,9 @@ function arma(gr, strato, modo) {
 const ATTENZIONE = Number(process.env.ATTENZIONE) || 0.8;
 function esci(s, c, nem, fai, rng) {
   const rosse = new Set(ST.pericolo(s).map((q) => G.chiave(q.x, q.y)));
-  if (!rosse.has(G.chiave(c.x, c.y)) || rng() > ATTENZIONE) return;
+  if (!ST.preso(s, c) || rng() > ATTENZIONE) return;
   const v = nem[0];
-  const vie = () => [...G.raggiungibili(s.mappa, Object.values(s.creature), c, CB.passiDisponibili(s, c)).keys()].filter((k) => !rosse.has(k)).map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; })
+  const vie = () => [...G.raggiungibili(s.mappa, Object.values(s.creature), c, CB.passiDisponibili(s, c)).keys()].map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; }).filter((q) => !ST.preso(s, c, q))
     .sort((a, b) => Math.max(1, G.distanza(a, v)) - Math.max(1, G.distanza(b, v)) || G.distanza(a, c) - G.distanza(b, c));
   let d = vie()[0];
   if (!d && s.turno.azione && rosse.size > 16 && fai({ tipo: 'scatto' })) d = vie()[0];
@@ -110,7 +110,7 @@ function turno(st, rng) {
   for (let k = 0; k < 14 && !s.finito && CB.attivo(s) === c && c.stato === 'attivo'; k++) {
     const nem = vivi('mostri').sort((a, b) => G.distanza(a, c) - G.distanza(b, c) || a.hp - b.hp);
     if (!nem.length) break;
-    const v = nem[0], dist = G.distanza(v, c);
+    const v = nem.find((o) => !ST.farebbePagare(o)) || nem[0], dist = G.distanza(v, c); // chi farebbe pagare si lascia stare, se c'è altro da colpire
     const ogg = ST.elenco(s, c).find((o) => o.ok && !o.bersagli.some((t) => t.lato === 'pg') && (o.bersagli.length >= 2 || o.bersagli.some((t) => t.ruolo === 'capo')));
     if (ogg && fai({ tipo: 'oggetto', id: ogg.id })) continue;
     const accanto = nem.filter((o) => G.distanza(o, c) <= 1).length, vicini2 = nem.filter((o) => G.distanza(o, c) <= 2).length, folla = nem.filter((o) => G.distanza(o, v) <= 1).length;
