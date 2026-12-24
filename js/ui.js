@@ -743,9 +743,9 @@ const RZPOT=(razza,x)=>{const n=s=>s.toLowerCase().split(' ')[0];return (window.
 function poteriScheda(p,liv){
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;if(!PV||!MG)return '';
  const riga=(n,sub,d)=>`<div class="carta potere"><b>${esc(n)}</b><span class="xs">${esc(sub)}</span><p class="xs">${esc(d)}</p></div>`;
- const pot=PV.di(p.classe,liv,p.razza,p.strada).map(x=>riga(x.nome,x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passivi(p.classe,liv).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
+ const pot=PV.diPg({...p,livello:liv}).map(x=>riga(x.nome,x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
  const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+(MG.REAZIONI.includes(sp.id)?' · parte da sola':''),sp.desc));
- const sl=MG.slotsMassimi(p.classe,liv),car=Object.entries(sl).map(([l,n])=>`liv. ${l}: ${p.slot?.[l]??n}/${n}`).join(' · ');
+ const sl=MG.slotDi({...p,livello:liv}),car=Object.entries(sl).map(([l,n])=>`liv. ${l}: ${p.slot?.[l]??n}/${n}`).join(' · ');
  return (pot.length?`<div class="sec">Poteri di classe</div><div class="poteri">${pot.join('')}</div>`:'')+(mag.length?`<div class="sec">Magie</div>${car?`<p class="xs mut" style="margin:0 2px 6px">Cariche magiche: ${car}</p>`:''}<div class="poteri">${mag.join('')}</div>`:'');
 }
 /* Crea il personaggio (stile v4, tavola di Pietro): riepilogo a righe, ogni riga apre la sua lista. Stesse azioni della creazione classica. */
@@ -794,24 +794,30 @@ function vCreaV4(nPg){
 function stradaBox(p,s,al){
  if(!STRADE||!al||s.combat||s.combat5e)return '';const mia=STRADE.di(p),campo=s.fase==='citta';if(!STRADE.pendente(p)&&!(mia&&campo))return '';
  const carta=x=>`<div class="strada${mia===x?' mia':''}"><b>${esc(x.nome)}</b><i>${esc(x.breve)}</i><ul><li><small>Livello 3</small>${esc(x.tre.t)}</li><li><small>Livello 6</small><b>${esc(x.sei.nome)}.</b> ${esc(x.sei.desc)} Una volta a scontro.</li><li><small>Livello 10</small>${esc(x.dieci.t)}</li></ul>${mia===x?'<span class="xs">La tua strada</span>':`<button class="bt ${mia?'leg':'sang'}" data-u="strada:${esc(p.id)}:${x.id}">${mia?'Cambia strada':'Prendi questa'}</button>`}</div>`;
- const due=`<div class="strade">${STRADE.perClasse(p.classe).map(carta).join('')}</div>`;
+ const due=`<div class="strade">${STRADE.aperte(p).map(carta).join('')}</div>`;
  return mia?`<details class="carta mt punti" data-k="strada"><summary>La tua strada: ${esc(mia.nome)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Al campo puoi ancora cambiarla.</p>${due}</details>`:`<div class="carta mt punti"><b>Scegli la tua strada</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ognuna ti cambia il modo di combattere. Puoi cambiarla solo al campo.</p>${due}</div>`;
 }
 function scelteLivello(p,s,al){let h=STRADE?.pendente(p)?stradaBox(p,s,al):'';
    const pp=SQ.puntiPendenti(p);if(pp>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pp===1?'1 punto da spendere':pp+' punti da spendere'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ogni livello dà un punto per una caratteristica. Quella che conta di più per te è <b>${glN(D5.CLASSI[p.classe]?.statPri||'FOR')}</b>; Costituzione dà più Vita.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt ${k===D5.CLASSI[p.classe]?.statPri?'sang':'leg'}" data-u="punto5e:${p.id}:${k}" ${(p.stats[k]||10)>=18?'disabled':''}>+1 ${glN(k)} (${p.stats[k]||10})</button>`).join('')}</div></div>`;
    const asi=SQ.asiPendenti(p);if(asi>0&&al&&!s.combat&&!s.combat5e){const A=APP.asi&&APP.asi.pid===p.id?APP.asi.v:{},tot=Object.values(A).reduce((x,y)=>x+y,0);h+=`<div class="carta mt punti"><b>Aumento di caratteristica</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegli +2 a una caratteristica o +1 a due (max 20). ${tot}/2 scelti.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="asi:${p.id}:${k}" ${(p.stats[k]||10)+(A[k]||0)>=20||tot>=2?'disabled':''}>+1 ${glN(k)} (${(p.stats[k]||10)+(A[k]||0)})</button>`).join('')}</div><div class="row mt"><button class="bt leg" data-u="asi_reset:${p.id}">Azzera</button><button class="bt sang" data-u="asi_ok:${p.id}" ${tot===2?'':'disabled'}>Conferma</button></div></div>`}
    const mg=SQ.magiePendenti(p);if(mg>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${mg===1?'Una nuova magia da imparare':mg+' nuove magie da imparare'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegline ${mg===1?'una':'una alla volta'}: resta tua per tutta la campagna.</p><div class="magie-lista">${SQ.magieImparabili(p).map(sp=>`<button class="bt leg magia" data-u="impara:${p.id}:${sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto'}</span><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div></div>`;
- return h+(STRADE?.pendente(p)?'':stradaBox(p,s,al))}
+ return h+(STRADE?.pendente(p)?'':stradaBox(p,s,al))+crescitaBox(p,s,al)}
+/* multiclasse: a chi vanno i prossimi livelli. Chiuso di suo, perché chi non lo cerca non deve sceglierlo */
+function crescitaBox(p,s,al){
+ if(!al||!is5e(p)||s.combat||s.combat5e)return '';const ora=p.prossima||p.classe,nome=k=>esc(D5.CLASSI[k]?.nome||k),V=SQ.classiPossibili(p);
+ const tasto=c=>`<button class="bt ${c.id===ora?'sang':'leg'} magia" data-u="crescita:${esc(p.id)}:${c.id}" aria-pressed="${c.id===ora}" ${c.ok&&c.id!==ora?'':'disabled'}><b>${nome(c.id)}</b><span class="xs">${c.id===ora?'i prossimi livelli vanno qui':c.ok?esc(RUOLO5[c.id]||''):esc(c.motivo.replace(/\b(FOR|DES|COS|INT|SAG|CAR)\b/g,x=>glN(x)))}</span></button>`;
+ return `<details class="carta mt punti" data-k="crescita"><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i suoi poteri, ma quelli forti della prima arrivano più tardi. Due o tre livelli bastano: dividersi a metà rende più deboli. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
+}
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 /* dati della scheda v4 di un personaggio 5e: usati dalla scheda e dallo scontro (zaino, scheda dell'alleato) */
 function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.RAZZE[p.razza]?.nome||p.razza,hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
- const poteri=PV&&MG?PV.di(p.classe,liv,p.razza,p.strada).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(liv)} ${x.usi(liv)===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passivi(p.classe,liv).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
+ const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&(MG.lanciabile(sp)||MG.REAZIONI.includes(sp.id))).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome,ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome,ico:'armatura'}]:[];
  const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');
- return {nome:p.nome,chi:`${razzaNm}, ${classeObj?.nome||p.classe}`,livello:liv,stats:p.stats,hp:p.hp,hpMax:hpTot,san:p.san??p.sanMax,sanMax:p.owner===DEV?p.sanMax:0,lumite:p.lumite,ca:R5.calcolaCA(p),oggetti:armi.concat(arm),poteri,volto};
+ return {nome:p.nome,chi:`${razzaNm}, ${SQ.nomeClassi(p)}`,livello:liv,stats:p.stats,hp:p.hp,hpMax:hpTot,san:p.san??p.sanMax,sanMax:p.owner===DEV?p.sanMax:0,lumite:p.lumite,ca:R5.calcolaCA(p),oggetti:armi.concat(arm),poteri,volto};
 }
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 function vSchedaV4(p,s,al,citta,lista){
@@ -832,7 +838,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   const razzaNm=e5?(D5.RAZZE[p.razza]?.nome||p.razza):(RAZZE[p.razza]?.n||p.razza);
   const classeObj=e5?D5.CLASSI[p.classe]:null;
   const bgNm=e5?((D5.BACKGROUND||[]).find(b=>b.id===p.background)||{}).nome:'';
-  const gildaNm=e5?(classeObj?`${classeObj.nome} · ${bgNm||classeObj.gilda}`:p.classe):(GILDE[p.gilda]?.n||p.gilda);
+  const gildaNm=e5?(classeObj?`${SQ.nomeClassi(p)} · ${bgNm||classeObj.gilda}`:p.classe):(GILDE[p.gilda]?.n||p.gilda);
   const hpTot=e5?(p.hpMax||R5.hpMax(p)):hm(p);
   const liv=e5?(p.livello||R5.livelloDaXp(p.xp||0)):lv(p);
   if(e5&&document.documentElement.dataset.ui==='aaa'&&window.SQ_SCHEDA_V4){try{return vSchedaV4(p,s,al,citta,lista)}catch(e){console.error('scheda v4',e)}}
@@ -1303,6 +1309,7 @@ document.addEventListener('click',e=>{
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}
   case 'punto5e':{const [pid,st]=v.split(':');return manda({type:'punto5e',pid,stat:st})}
+  case 'crescita':{const [pid,classe]=v.split(':');SFX.play('pagina');return manda({type:'crescita',pid,classe})}
   case 'strada':{const [pid,strada]=v.split(':');return manda({type:'strada',pid,strada})}
   case 'asi_reset':{APP.asi=null;return render()}
   case 'asi_ok':{const A=APP.asi&&APP.asi.pid===v?APP.asi.v:null;if(!A)return;APP.asi=null;return manda({type:'asi',pid:v,stats:A})}

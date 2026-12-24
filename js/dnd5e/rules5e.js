@@ -23,6 +23,25 @@
     return 1;
   }
 
+  /* Multiclasse: pg.classe è la prima classe, pg.classi = {classe: livelli} c'è solo per chi ne ha due. */
+  function classiDi(p) {
+    if (!p) return [];
+    const altre = p.classi ? Object.entries(p.classi).filter(([k, l]) => D5.CLASSI[k] && l > 0) : [];
+    if (!altre.length) return [[p.classe, p.livello || 1]];
+    return altre.sort(([a], [b]) => (b === p.classe) - (a === p.classe));
+  }
+  const livClasse = (p, k) => (classiDi(p).find(([c]) => c === k) || [k, 0])[1];
+  // armi, armatura e scudo che sa usare: la seconda classe non insegna l'armatura pesante
+  const PESI = ['nessuna', 'leggera', 'media', 'pesante'];
+  function mestiere(p) {
+    const cl = classiDi(p).map(([k]) => D5.CLASSI[k]).filter(Boolean);
+    if (!cl.length) return null;
+    const peso = Math.max(...cl.map((c, i) => Math.min(i ? 2 : 3, PESI.indexOf(c.armaturaMax))));
+    return { armi: [...new Set(cl.flatMap((c) => c.armi))], armaturaMax: PESI[Math.max(0, peso)], scudo: cl.some((c) => c.scudo) };
+  }
+  // difesa senza armatura: barbaro (Costituzione) o monaco (Saggezza, senza scudo)
+  const difesaNuda = (pg, scudo) => Math.max(0, livClasse(pg, 'barbaro') ? mod(pg.stats.COS) : 0, livClasse(pg, 'monaco') && !scudo ? mod(pg.stats.SAG) : 0);
+
   function calcolaCA(pg) {
     const desMod = mod(pg.stats.DES);
     // armi-speciali5e.js: un'armatura con un nome copre quella comune
@@ -32,12 +51,10 @@
     let ca;
 
     if (!armatura) {
-      ca = 10 + desMod;
-      if (pg.classe === 'barbaro') ca += mod(pg.stats.COS);
-      else if (pg.classe === 'monaco' && !scudo) ca += mod(pg.stats.SAG);
+      ca = 10 + desMod + difesaNuda(pg, scudo);
     } else if (armatura.tipo === 'veste') {
       // non è peggio della difesa senza armatura di barbari e monaci
-      ca = Math.max(armatura.caBase + desMod, 10 + desMod + (pg.classe === 'barbaro' ? mod(pg.stats.COS) : pg.classe === 'monaco' && !scudo ? mod(pg.stats.SAG) : 0));
+      ca = Math.max(armatura.caBase + desMod, 10 + desMod + difesaNuda(pg, scudo));
     } else if (armatura.tipo === 'leggera') {
       ca = armatura.caBase + desMod;
     } else if (armatura.tipo === 'media') {
@@ -64,8 +81,8 @@
 
     const lv1 = Math.max(1, dv + modCos + bonusHp);
     if (lvl === 1) return lv1;
-    const perLvl = dv / 2 + 1 + modCos + bonusHp;
-    return Math.max(lvl, lv1 + (lvl - 1) * perLvl);
+    const dadi = classiDi(pg).reduce((t, [k, l], i) => t + (l - (i ? 0 : 1)) * (((D5.CLASSI[k] || {}).dv || 8) / 2 + 1), 0);
+    return Math.max(lvl, lv1 + dadi + (lvl - 1) * (modCos + bonusHp));
   }
 
   function creaPg(opts = {}) {
@@ -418,7 +435,7 @@
       ? Math.max(mod(attaccante.stats.FOR), mod(attaccante.stats.DES))
       : mod(attaccante.stats[arma.stat]);
 
-    const classeObj = D5.CLASSI[attaccante.classe];
+    const classeObj = mestiere(attaccante);
     const competente = opts.competente !== undefined
       ? opts.competente
       : (!classeObj ||
@@ -468,6 +485,9 @@
     livelloDaXp,
     creaPg,
     creaDaArchetipo,
+    classiDi,
+    livClasse,
+    mestiere,
     calcolaCA,
     hpMax,
     tiraD20,

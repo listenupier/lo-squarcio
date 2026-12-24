@@ -95,18 +95,27 @@
 
   // poteri della classe, poi quello della strada (strade5e.js) e quello della razza (razze5e.js)
   const di = (classe, livello, razza, strada) => (POTERI[classe] || []).concat(STR.poteri(classe, livello || 1, strada), RZ.poteri(razza)).filter((p) => (livello || 1) >= p.lv);
-  const trovaP = (c, id) => di(c.classe, c.livello, c.razza, c.strada).find((p) => p.id === id);
+  // i poteri di una creatura: con due classi ognuna dà i suoi, ai suoi livelli (p.liv)
+  function diPg(c) {
+    const cl = R5.classiDi(c);
+    if (cl.length < 2) return di(c.classe, c.livello, c.razza, c.strada);
+    const suoi = cl.flatMap(([k, l]) => (POTERI[k] || []).filter((p) => l >= p.lv).map((p) => ({ ...p, liv: l })));
+    return suoi.concat(STR.poteriDi(c), RZ.poteri(c.razza).filter((p) => (c.livello || 1) >= p.lv));
+  }
+  const passiviDi = (c) => R5.classiDi(c).flatMap(([k, l]) => passivi(k, l));
+  const livP = (c, p) => p.liv || c.livello || 1;
+  const trovaP = (c, id) => diPg(c).find((p) => p.id === id);
 
-  function usiIniziali(classe, livello, razza, strada) {
+  function usiIniziali(c) {
     const o = {};
-    for (const p of di(classe, livello, razza, strada)) if (p.usi) o[p.id] = p.usi(livello || 1);
+    for (const p of diPg(c)) if (p.usi) o[p.id] = p.usi(livP(c, p));
     return o;
   }
   // salvataggi aperti a metà scontro prima dei poteri: si danno le cariche piene
   function rimasti(c, p) {
     if (!p.usi) return null;
-    if (!c.poteri) c.poteri = usiIniziali(c.classe, c.livello, c.razza, c.strada);
-    return c.poteri[p.id] == null ? p.usi(c.livello || 1) : c.poteri[p.id];
+    if (!c.poteri) c.poteri = usiIniziali(c);
+    return c.poteri[p.id] == null ? p.usi(livP(c, p)) : c.poteri[p.id];
   }
 
   function motivoNo(s, c, p) {
@@ -120,20 +129,20 @@
     if (p.id === 'mira_ferma' && (s.turno.movimento < c.vel || CO.ha(c, 'mira'))) return 'ti_sei_mosso';
     if (p.id === 'punizione' && CO.ha(c, 'punizione')) return 'gia_attivo';
     if (p.id === 'ira' && CO.ha(c, 'ira')) return 'gia_attivo';
-    if (p.id === 'recupero_arcano' && slotDaRidare(c) === null) return 'cariche_piene';
+    if (p.id === 'recupero_arcano' && slotDaRidare(c, livP(c, p)) === null) return 'cariche_piene';
     if (p.strada) return p.id === 'str_vena_storta' && slotDaRidare(c) === null ? 'cariche_piene' : STR.motivoNo(s, c, p);
     return null;
   }
 
   function elenco(s, c) {
-    return di(c.classe, c.livello, c.razza, c.strada).map((p) => {
+    return diPg(c).map((p) => {
       const motivo = motivoNo(s, c, p);
       return { id: p.id, nome: p.nome, breve: p.breve, desc: p.desc, costo: p.costo, bersaglio: p.bersaglio || 'nessuno', rimasti: rimasti(c, p), ...(p.voci ? { prezzo: EC.etichetta(c, p) } : {}), ok: !motivo, motivo };
     });
   }
 
-  function slotDaRidare(c) {
-    const max = Math.max(1, Math.ceil((c.livello || 1) / 2));
+  function slotDaRidare(c, lv) {
+    const max = Math.max(1, Math.ceil((lv || c.livello || 1) / 2));
     const k = Object.keys(c.slotMax || {}).map(Number).filter((l) => l <= max && (c.slot[l] || 0) < c.slotMax[l]).sort((a, b) => b - a);
     return k.length ? k[0] : null;
   }
@@ -166,7 +175,7 @@
     if (p.costo === 'bonus') s.turno.bonus = false;
     if (p.costo === 'azione') { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
     if (p.costo === 'attacco') H.consumaAttacco(s, c);
-    const lv = c.livello || 1;
+    const lv = livP(c, p), pb = R5.pb(c.livello || 1);
     const di1 = (testo, extra) => H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, testo, ...(extra || {}) });
     const segna = (chi, id, dati) => CO.aggiungi(chi, id, { fonte: c.id, dati: dati || {} });
     switch (p.id) {
@@ -178,7 +187,7 @@
       case 'scatto_scaltro': s.turno.movimento += CO.velocita(c); di1(`${c.nome} scatta.`); break;
       case 'raffica': {
         const mod = Math.max(m(c, 'DES'), m(c, 'FOR'));
-        const colpo = { id: 'raffica', nome: 'Raffica', tipo: 'mischia', bonus: mod + R5.pb(lv), danno: [1, lv >= 11 ? 10 : lv >= 5 ? 8 : 6, mod], tipoDanno: 'contundente', portata: 1, gittata: null };
+        const colpo = { id: 'raffica', nome: 'Raffica', tipo: 'mischia', bonus: mod + pb, danno: [1, lv >= 11 ? 10 : lv >= 5 ? 8 : 6, mod], tipoDanno: 'contundente', portata: 1, gittata: null };
         for (let i = 0; i < (lv >= 2 ? 2 : 1) && t.stato === 'attivo'; i++) H.colpisci(s, c, t, colpo, eventi, rng, 'attacco');
         break;
       }
@@ -192,10 +201,10 @@
         feriti.forEach((o, i) => { const q = Math.min(o.hpMax - o.hp, Math.ceil(resto / (feriti.length - i))); if (q > 0) { cura(s, o, q, eventi, H); resto -= q; } });
         break;
       }
-      case 'recupero_arcano': { const l = slotDaRidare(c); c.slot[l] = (c.slot[l] || 0) + 1; di1(`${c.nome} ritrova una magia di livello ${l}.`); break; }
+      case 'recupero_arcano': { const l = slotDaRidare(c, lv); c.slot[l] = (c.slot[l] || 0) + 1; di1(`${c.nome} ritrova una magia di livello ${l}.`); break; }
       case 'innata': segna(c, 'innata'); di1(`La magia di ${c.nome} trabocca.`); break;
       case 'patto_oscuro': {
-        const cd = 8 + R5.pb(lv) + m(c, 'CAR');
+        const cd = 8 + pb + m(c, 'CAR');
         const r = CO.tiroSalvezza(t, 'SAG', cd, { rng, contro: 'spaventato' });
         if (!r.ok) CO.aggiungi(t, 'spaventato', { fonte: c.id, dati: { turni: 2 } });
         di1(r.ok ? `${t.nome} sente la voce del patto e la ignora (${r.tot} contro ${cd}).` : `${t.nome} sente la voce del patto e trema (${r.tot} contro ${cd}).`, { su: t.id });
@@ -205,13 +214,13 @@
       case 'forma': {
         c.hpTemp = Math.max(c.hpTemp || 0, 4 + 3 * lv);
         const mod = m(c, 'SAG');
-        c.attacchi = [{ id: 'artigli', nome: 'Artigli', tipo: 'mischia', bonus: mod + R5.pb(lv), danno: [lv >= 5 ? 2 : 1, 8, mod], tipoDanno: 'tagliente', portata: 1, gittata: null, leggera: false }].concat((c.attacchi || []).filter((a) => a.id !== 'artigli'));
+        c.attacchi = [{ id: 'artigli', nome: 'Artigli', tipo: 'mischia', bonus: mod + pb, danno: [lv >= 5 ? 2 : 1, 8, mod], tipoDanno: 'tagliente', portata: 1, gittata: null, leggera: false }].concat((c.attacchi || []).filter((a) => a.id !== 'artigli'));
         segna(c, 'forma');
         di1(`${c.nome} cambia pelle: ${vita(c.hpTemp)} temporanea e artigli.`);
         break;
       }
       case 'soffio': {
-        const cd = 8 + R5.pb(lv) + m(c, 'COS');
+        const cd = 8 + pb + m(c, 'COS');
         const presi = Object.values(s.creature).filter((o) => o.lato !== c.lato && o.stato === 'attivo' && G.inCono(c, t, o, p.raggio) && G.copertura(s.mappa, [], c, o).livello < 3);
         di1(`${c.nome} spalanca le fauci e il gelo riempie l'aria.`, { su: t.id });
         const danno = R5.tiraDadi([RZ.dadiSoffio(lv), 10, 0], { rng }).tot;
@@ -223,7 +232,7 @@
         }
         break;
       }
-      case 'scatto_furioso': s.turno.movimento += CO.velocita(c); c.hpTemp = Math.max(c.hpTemp || 0, R5.pb(lv)); di1(`${c.nome} abbassa la testa e carica.`); break;
+      case 'scatto_furioso': s.turno.movimento += CO.velocita(c); c.hpTemp = Math.max(c.hpTemp || 0, pb); di1(`${c.nome} abbassa la testa e carica.`); break;
       case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
       default: if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
@@ -239,12 +248,12 @@
     if (attacco.magia && CO.ha(att, 'innata')) out.push('stregoneria innata');
     return out;
   }
-  const criticoDa = (att) => (att.lato === 'pg' && att.classe === 'guerriero' && (att.livello || 1) >= 3 ? 19 : 20);
+  const criticoDa = (att) => (att.lato === 'pg' && R5.livClasse(att, 'guerriero') >= 3 ? 19 : 20);
   const bonusColpire = (att, rng) => { const x = CO.trova(att, 'ispirato')[0]; return x ? R5.tiraDadi([1, (x.dati && x.dati.dado) || 6, 0], { rng }).tot : 0; };
 
   const dadiFurtivo = (lv) => Math.ceil((lv || 1) / 2);
   function furtivoPossibile(att, bers, attacco, netto, creature) {
-    if (att.lato !== 'pg' || att.classe !== 'ladro' || att.furtivoUsato || attacco.magia || netto === 'svantaggio') return false;
+    if (att.lato !== 'pg' || !R5.livClasse(att, 'ladro') || att.furtivoUsato || attacco.magia || netto === 'svantaggio') return false;
     if (attacco.tipo !== 'distanza' && !['pugnale', 'stocco', 'spada_corta'].includes(attacco.base || attacco.id)) return false;
     return netto === 'vantaggio' || (creature || []).some((o) => o.id !== att.id && o.lato === att.lato && o.stato === 'attivo' && G.distanza(o, bers) <= 1);
   }
@@ -252,13 +261,13 @@
   function danniExtra(att, bers, attacco, { crit, rng, netto, creature }) {
     const out = { danni: 0, note: [], segni: [] };
     if (att.lato !== 'pg') return out;
-    const lv = att.livello || 1;
+    const lv = (k) => R5.livClasse(att, k);
     const tira = (n, d) => R5.tiraDadi([n, d, 0], { crit, rng }).tot;
     const piu = (q, nota) => { out.danni += q; out.note.push(`${nota} +${q}`); };
-    if (furtivoPossibile(att, bers, attacco, netto, creature)) { piu(tira(dadiFurtivo(lv), 6), 'Attacco furtivo'); out.segni.push('furtivo'); }
-    if (CO.ha(att, 'ira') && attacco.tipo === 'mischia' && !attacco.magia) piu(lv >= 9 ? 3 : 2, 'Ira');
-    if (CO.ha(att, 'punizione') && attacco.tipo === 'mischia' && !attacco.magia) { piu(tira(lv >= 9 ? 3 : 2, 8), 'Punizione divina'); out.segni.push('punizione'); }
-    if (attacco.id === 'deflagrazione_occulta' && lv >= 2) piu(Math.max(0, m(att, 'CAR')), 'Patto');
+    if (furtivoPossibile(att, bers, attacco, netto, creature)) { piu(tira(dadiFurtivo(lv('ladro')), 6), 'Attacco furtivo'); out.segni.push('furtivo'); }
+    if (CO.ha(att, 'ira') && attacco.tipo === 'mischia' && !attacco.magia) piu(lv('barbaro') >= 9 ? 3 : 2, 'Ira');
+    if (CO.ha(att, 'punizione') && attacco.tipo === 'mischia' && !attacco.magia) { piu(tira(lv('paladino') >= 9 ? 3 : 2, 8), 'Punizione divina'); out.segni.push('punizione'); }
+    if (attacco.id === 'deflagrazione_occulta' && lv('warlock') >= 2) piu(Math.max(0, m(att, 'CAR')), 'Patto');
     return out;
   }
   // dopo il tiro: si consumano mira, ispirazione, punizione e furtivo
@@ -271,7 +280,7 @@
   const dimezza = (bers, tipo) => CO.ha(bers, 'ira') && FISICI.includes(tipo);
   function nuovoTurno(creature) { for (const c of creature) if (c.furtivoUsato) c.furtivoUsato = false; }
 
-  const SQ_PRIVILEGI5E = { POTERI, PASSIVI, passivi, di, trova: trovaP, usiIniziali, elenco, valido, usa, vantaggi, criticoDa, bonusColpire, danniExtra, dopoAttacco, dimezza, nuovoTurno, dadiFurtivo };
+  const SQ_PRIVILEGI5E = { POTERI, PASSIVI, passivi, passiviDi, di, diPg, livP, trova: trovaP, usiIniziali, elenco, valido, usa, vantaggi, criticoDa, bonusColpire, danniExtra, dopoAttacco, dimezza, nuovoTurno, dadiFurtivo };
 
   if (isNode) module.exports = SQ_PRIVILEGI5E;
   else root.SQ_PRIVILEGI5E = SQ_PRIVILEGI5E;

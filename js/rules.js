@@ -10,6 +10,7 @@ const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const SP5=()=>typeof module!=='undefined'?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
 const STR5=()=>typeof module!=='undefined'?require('./dnd5e/strade5e.js'):root.SQ_STRADE5E;
+const PR5=()=>typeof module!=='undefined'?require('./dnd5e/progressione5e.js'):root.SQ_PROGRESSIONE5E;
 const SN5=()=>typeof module!=='undefined'?require('./dnd5e/sanita5e.js'):root.SQ_SANITA5E;
 const d=n=>n>0?1+Math.floor(SQ.rng()*n):0;
 /* SRD 5.1 (CC-BY-4.0): vantaggio/svantaggio. Non si sommano: contano solo come +1, -1 o 0. */
@@ -51,14 +52,16 @@ const STAT_BASE=80; /* creazione più tratti di razza: gli eroi pronti stanno tr
 function onesto(p){
  const D=D5x(),R=R5x(),M=MG5(),raz=D.RAZZE[p.razza]||D.RAZZE.umano,cl=D.CLASSI[p.classe]||D.CLASSI.guerriero;
  p.razza=raz.id;p.classe=cl.id;p.livello=Math.min(p.livello,R.livelloDaXp(p.xp));
- const L=p.livello,asi=ASI_LIVELLI(p.classe).filter(l=>l<=L).length,K=Object.keys(p.stats);
+ if(p.classi){const altre=Object.keys(p.classi).filter(k=>D.CLASSI[k]&&k!==p.classe&&p.classi[k]>0).slice(0,1),k=altre[0];if(k&&p.classi[k]<p.livello)p.classi={[p.classe]:p.livello-p.classi[k],[k]:p.classi[k]};else delete p.classi}
+ if(p.prossima&&!D.CLASSI[p.prossima])delete p.prossima;
+ const L=p.livello,asi=asiDi(p),K=Object.keys(p.stats);
  if(p.asiFatti)p.asiFatti=Math.min(p.asiFatti,asi);if(p.puntiFatti)p.puntiFatti=Math.min(p.puntiFatti,L-1);
  for(const k of K)p.stats[k]=Math.min(20,Math.floor(p.stats[k]));
  let troppo=K.reduce((t,k)=>t+p.stats[k],0)-(STAT_BASE+(p.puntiFatti||0)+2*(p.asiFatti||0));
  for(;troppo>0;troppo--)p.stats[K.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a)]--;
  p.armi=p.armi.filter(a=>D.ARMI[a]);if(p.armatura&&!D.ARMATURE[p.armatura])p.armatura=null;
- const pieno=Math.max(0,...Object.keys(M.slotsMassimi(p.classe,L)).map(Number));
- p.incantesimi=[...new Set(p.incantesimi)].filter(i=>D.INCANTESIMI[i]&&D.INCANTESIMI[i].livello<=pieno).slice(0,8+M.guadagnate(p.classe,L));
+ const pieno=Math.max(0,...Object.keys(M.slotDi(p)).map(Number));
+ p.incantesimi=[...new Set(p.incantesimi)].filter(i=>D.INCANTESIMI[i]&&D.INCANTESIMI[i].livello<=pieno).slice(0,10+M.guadagnateDi(p));
  p.lumite=Math.min(p.lumite,500+1000*L);
  p.tsCompetenti=[...cl.ts];p.velBase=raz.vel;p.scurovisione=raz.scurovisione;p.bonusHpLivello=raz.bonusHpLivello;
  p.hpMax=R.hpMax(p);p.hp=Math.min(p.hp,p.hpMax);p.ca=R.calcolaCA(p);
@@ -94,9 +97,11 @@ function pulisciPg(pg,dev){
   p.follieIndefinite=Array.isArray(pg.follieIndefinite)?pg.follieIndefinite.map(String).slice(0,10):[];
   p.stigmi=Array.isArray(pg.stigmi)?pg.stigmi.map(String).slice(0,10):[];
   p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
-  if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotsMassimi(p.classe,p.livello||1);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
+  if(pg.classi&&typeof pg.classi==='object'){const c={};Object.keys(pg.classi).slice(0,2).forEach(k=>{const n=clamp(Math.floor(+pg.classi[k])||0,0,20);if(D5x().CLASSI[k]&&n)c[k]=n});if(Object.keys(c).length===2&&c[p.classe])p.classi=c}
+  if(typeof pg.prossima==='string'&&D5x().CLASSI[pg.prossima])p.prossima=pg.prossima;
+  if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotDi(p);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
   if(pg.tenaciaUsata)p.tenaciaUsata=true;
-  if(STR5()?.di({strada:pg.strada,classe:p.classe,livello:20}))p.strada=pg.strada;
+  if(STR5()?.di({strada:pg.strada,classe:p.classe,classi:p.classi,livello:p.livello}))p.strada=pg.strada;
   if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
   if(pg.magieFatte)p.magieFatte=clamp(+pg.magieFatte||0,0,19);
   if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,19);
@@ -153,11 +158,12 @@ function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==n
 const ASI_LIVELLI=c=>[4,8,12,16,19].concat(c==='guerriero'?[6,14]:c==='ladro'?[10]:[]);
 SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,(p.livello||1)-1-(p.puntiFatti||0)):0; /* 1 punto a ogni livello, tetto 18 (19-20 solo con gli aumenti) */
 /* magie nuove da scegliere: una a livello per gli incantatori pieni, finché la classe ne ha */
-SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabili(p.classe,p.livello||1,p.incantesimi||[]):[];
-SQ.magiePendenti=p=>is5ePg(p)?Math.min(SQ.magieImparabili(p).length,Math.max(0,MG5().guadagnate(p.classe,p.livello||1)-(p.magieFatte||0))):0;
-SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,ASI_LIVELLI(p.classe).filter(l=>l<=(p.livello||1)).length-(p.asiFatti||0)):0;
+SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabiliDi(p):[];
+SQ.magiePendenti=p=>is5ePg(p)?Math.min(SQ.magieImparabili(p).length,Math.max(0,MG5().guadagnateDi(p)-(p.magieFatte||0))):0;
+const asiDi=p=>R5x().classiDi(p).reduce((t,[k,liv])=>t+ASI_LIVELLI(k).filter(l=>l<=liv).length,0); /* con due classi gli aumenti contano i livelli di ognuna */
+SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,asiDi(p)-(p.asiFatti||0)):0;
 /* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
-SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(frac>=1)delete p.tenaciaUsata;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotsMassimi(p.classe,p.livello||1),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
+SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(frac>=1)delete p.tenaciaUsata;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotDi(p),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
 SQ.sanSync=p=>is5ePg(p)?ecoDaSan(p):0;
 SQ.ecoPt=p=>is5ePg(p)?Math.max(0,Math.round(((p.sanMax||50)-(p.san==null?p.sanMax||50:p.san))/3)):Math.max(0,(p.eco||0)-(p.cicatrice||0));
 /* Stigmi: segni fisici permanenti del Baratro. Compaiono la prima volta che la Sanità scende sotto metà. */
@@ -203,10 +209,22 @@ function ferisci(S,p,n){
  if(p.hp===0){p.stato='terra';log(S,'è a terra!','fail',p.nome)}
 }
 function cura(p,n){if(p.stato==='ok'||p.stato==='terra'){p.hp=clamp(p.hp+n,0,SQ.hpMax(p));if(p.stato==='terra'&&p.hp>0)p.stato='ok'}}
+/* I livelli nuovi vanno alla classe scelta con «crescita» (p.prossima), altrimenti alla prima. Al primo livello di una classe che lancia arrivano due trucchetti. */
+function cresci(p,l2){
+ const k=p.prossima||p.classe,n=l2-(p.livello||1);
+ if(k!==p.classe||p.classi){
+  const nuova=!p.classi;p.classi=p.classi||{[p.classe]:p.livello||1};p.classi[k]=(p.classi[k]||0)+n;
+  if(nuova)MG5().iniziali(k).filter(i=>D5x().INCANTESIMI[i].livello===0&&!(p.incantesimi||[]).includes(i)).forEach(i=>{p.incantesimi=(p.incantesimi||[]).concat(i)});
+ }
+ p.livello=l2;return p.classi?`Ora è ${SQ.nomeClassi(p)}`:'';
+}
+SQ.nomeClassi=p=>{const c=R5x().classiDi(p),n=k=>D5x().CLASSI[k]?.nome||k;return c.length>1?c.map(([k,l])=>`${n(k)} ${l}`).join(' e '):n(p.classe)};
+/* le classi in cui può crescere: la sua, la seconda già presa, o una nuova se ha 13 dove serve */
+SQ.classiPossibili=p=>{const mie=R5x().classiDi(p).map(([k])=>k);return Object.keys(D5x().CLASSI).filter(k=>mie.length<2||mie.includes(k)).map(k=>{const r=mie.includes(k)?{ok:true}:PR5().puoMulticlasse(p,k);return{id:k,mia:mie.includes(k),ok:r.ok,motivo:r.motivo||''}})};
 function daiXp(S,p,n){if(!p||p.stato==='morto')return;
  if(p.v5e){const l=p.livello||1;p.xp=(p.xp||0)+Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));
   const l2=Math.min(20,R5x().livelloDaXp(p.xp));
-  if(l2>l){p.livello=l2;p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=SQ.asiPendenti(p);log(S,`sale al livello ${l2}!${p.scelteInSospeso?` Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'aumento di caratteristica':'aumenti di caratteristica'} da scegliere.`:''}${SQ.magiePendenti(p)?' Può imparare una nuova magia.':''}`,'crit',p.nome)}
+  if(l2>l){const nuova=cresci(p,l2);p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=SQ.asiPendenti(p);log(S,`sale al livello ${l2}!${nuova?` ${nuova}.`:''}${p.scelteInSospeso?` Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'aumento di caratteristica':'aumenti di caratteristica'} da scegliere.`:''}${SQ.magiePendenti(p)?' Può imparare una nuova magia.':''}`,'crit',p.nome)}
   return}
  const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
@@ -546,9 +564,13 @@ SQ.applica=(S,a,ctx)=>{
   const hp0=SQ.hpMax(p);ks.forEach(k=>{p.stats[k]=(p.stats[k]||10)+st[k]});p.asiFatti=(p.asiFatti||0)+1;p.scelteInSospeso=SQ.asiPendenti(p);
   p.hpMax=R5x().hpMax(p);p.hp=Math.min(p.hpMax,p.hp+Math.max(0,p.hpMax-hp0));p.ca=R5x().calcolaCA(p);
   log(S,`cresce: ${ks.map(k=>`${k} +${st[k]}`).join(', ')}.`,'crit',p.nome);return}
+ case 'crescita':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
+  const c=SQ.classiPossibili(p).find(x=>x.id===a.classe);if(!c)return 'Al massimo due classi';if(!c.ok)return c.motivo;
+  if((p.prossima||p.classe)===c.id)return 'Cresce già così';if(c.id===p.classe)delete p.prossima;else p.prossima=c.id;
+  log(S,`dal prossimo livello cresce come ${D5x().CLASSI[c.id].nome}.`,'',p.nome);return}
  /* la strada della classe (dal livello 3): si sceglie quando si vuole, si cambia solo al campo */
  case 'strada':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
-  const x=STR5().def(a.strada);if(!x||x.classe!==p.classe)return 'Strada non valida';if((p.livello||1)<STR5().DAL)return `Si sceglie dal livello ${STR5().DAL}`;
+  const x=STR5().def(a.strada);if(!x||!R5x().livClasse(p,x.classe))return 'Strada non valida';if(R5x().livClasse(p,x.classe)<STR5().DAL)return `Si sceglie dal livello ${STR5().DAL}`;
   if(p.strada===x.id)return 'È già la tua strada';if(p.strada&&S.fase!=='citta')return 'Si cambia strada solo al campo';
   p.strada=x.id;p.ca=R5x().calcolaCA(p);log(S,`prende la strada: ${x.nome}.`,'crit',p.nome);return}
  case 'lascia':{if(!mio)return 'Non tuo';S.membri=S.membri.filter(x=>x!==a.pid);log(S,'lascia la compagnia.','',p.nome);if(S.combat&&togliDaOrdine(S,a.pid))avanzaTurno(S);else if(S.combat&&!attivi(S).length)sconfitta(S);return}

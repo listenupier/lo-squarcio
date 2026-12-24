@@ -188,7 +188,7 @@
     const a = SP && pgs.length ? pgs.reduce((t, p) => t + SP.portate(p).reduce((x, id) => x + (SP.def(id).posto === 'arma' ? 1 : 0.5) * (SP.adatto(p, id) ? 1 : 0.6), 0), 0) / pgs.length : 0;
     // le strade di classe: un terzo del peso al livello 3, due al 6, tutto al 10; chi non ha ancora scelto non pesa
     const STR = req('./dnd5e/strade5e.js', 'SQ_STRADE5E'), W = (root.SQ_PESO_STRADE || PESO_STRADE)[Math.min(4, Math.max(1, pgs.length))];
-    const v = STR && pgs.length ? pgs.reduce((t, p) => t + (STR.effetti(p).length + STR.poteri(p.classe, p.livello || 1, p.strada).length) / 3, 0) / pgs.length : 0;
+    const v = STR && pgs.length ? pgs.reduce((t, p) => t + (STR.effetti(p).length + STR.poteriDi(p).length) / 3, 0) / pgs.length : 0;
     return { vita: 1 + P.vita * m + Q.vita * a + W.vita * v, danno: 1 + P.danno * m + Q.danno * a + W.danno * v };
   }
   // I capi degli strati: «teso ma giusto» (Pietro, 23 dic). colpo = quanto pesa il colpo annunciato rispetto al normale.

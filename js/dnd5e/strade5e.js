@@ -138,24 +138,28 @@
 
   const def = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(STRADE, id) ? STRADE[id] : null);
   const perClasse = (classe) => Object.values(STRADE).filter((x) => x.classe === classe);
-  const di = (p) => { const x = def(p && p.strada); return x && x.classe === p.classe && (p.livello || 1) >= DAL ? x : null; };
-  const pendente = (p) => Boolean(p && p.v5e && (p.livello || 1) >= DAL && !di(p) && perClasse(p.classe).length);
+  const di = (p) => { const x = def(p && p.strada); return x && R5.livClasse(p, x.classe) >= DAL ? x : null; };
+  // le strade aperte: quelle di ogni sua classe arrivata al livello 3 (se ne tiene una sola)
+  const aperte = (p) => R5.classiDi(p).filter(([, l]) => l >= DAL).flatMap(([k]) => perClasse(k));
+  const livDi = (p) => R5.livClasse(p, di(p).classe);
+  const pendente = (p) => Boolean(p && p.v5e && !di(p) && aperte(p).length);
 
   // effetti sempre attivi: finti oggetti per armi-speciali5e.js («strada:id:3»), così valgono gli stessi ganci
   const PASSI = [[3, 'tre'], [FINE_DAL, 'dieci']];
-  const effetti = (p) => { const x = di(p); return x ? PASSI.filter(([l]) => (p.livello || 1) >= l).map(([l]) => `strada:${x.id}:${l}`) : []; };
+  const effetti = (p) => { const x = di(p); return x ? PASSI.filter(([l]) => livDi(p) >= l).map(([l]) => `strada:${x.id}:${l}`) : []; };
   const VOCI = {};
   for (const x of Object.values(STRADE)) for (const [l, k] of PASSI) VOCI[`strada:${x.id}:${l}`] = { n: x.nome, posto: 'strada', strada: true, per: { classe: [x.classe] }, fx: x[k].fx, aff: [], t: x[k].t };
   const voce = (id) => (Object.prototype.hasOwnProperty.call(VOCI, id) ? VOCI[id] : null);
 
   // potere del livello 6, nella forma di privilegi5e.POTERI
-  function poteri(classe, livello, strada) {
-    const x = di({ classe, livello, strada });
-    return x && livello >= POTERE_DAL ? [{ id: 'str_' + x.id, lv: POTERE_DAL, usi: () => 1, strada: x.id, ...x.sei }] : [];
+  function poteriDi(p) {
+    const x = di(p);
+    return x && livDi(p) >= POTERE_DAL ? [{ id: 'str_' + x.id, lv: POTERE_DAL, usi: () => 1, strada: x.id, ...x.sei }] : [];
   }
-  const passivi = (p) => { const x = di(p); return x ? PASSI.filter(([l]) => (p.livello || 1) >= l).map(([l, k]) => ({ lv: l, nome: x.nome, desc: x[k].t })) : []; };
+  const poteri = (classe, livello, strada) => poteriDi({ classe, livello, strada });
+  const passivi = (p) => { const x = di(p); return x ? PASSI.filter(([l]) => livDi(p) >= l).map(([l, k]) => ({ lv: l, nome: x.nome, desc: x[k].t })) : []; };
 
-  const cdDi = (c) => 8 + R5.pb(c.livello || 1) + R5.mod(Math.max(...['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'].map((k) => (k === D5.CLASSI[c.classe].statPri ? (c.stats || {})[k] || 10 : 0))));
+  const cdDi = (c) => 8 + R5.pb(c.livello || 1) + R5.mod(Math.max(...['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'].map((k) => (k === D5.CLASSI[(di(c) || c).classe].statPri ? (c.stats || {})[k] || 10 : 0))));
   const piuDadi = (c, d) => [d[0] + ((c.livello || 1) >= 11 ? 1 : 0), d[1], 0];
   const attornoA = (s, c, r) => Object.values(s.creature).filter((o) => o.lato === c.lato && o.stato !== 'morto' && o.stato !== 'perduto' && (o.id === c.id || (r !== 'me' && G.distanza(o, c) <= r)));
   const COSA = { prono: 'cade a terra', avvelenato: 'è avvelenato', spaventato: 'ha paura' };
@@ -213,7 +217,7 @@
     }
   }
 
-  const SQ_STRADE5E = { STRADE, DAL, POTERE_DAL, FINE_DAL, def, perClasse, di, pendente, effetti, voce, poteri, passivi, motivoNo, usa };
+  const SQ_STRADE5E = { STRADE, DAL, POTERE_DAL, FINE_DAL, def, perClasse, aperte, poteriDi, di, pendente, effetti, voce, poteri, passivi, motivoNo, usa };
   if (isNode) module.exports = SQ_STRADE5E;
   else root.SQ_STRADE5E = SQ_STRADE5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

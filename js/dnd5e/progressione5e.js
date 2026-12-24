@@ -1,4 +1,4 @@
-/* Baratro D&D 5e (SRD 5.2) — Progressione 1-20, Point Buy 27, PF retroattivi e Multiclasse completo. */
+/* Baratro D&D 5e (SRD 5.2) — Progressione 1-20, Point Buy 27, PF retroattivi e requisiti del multiclasse (i calcoli stanno in rules5e, magia5e e privilegi5e). */
 (function (root) {
   'use strict';
 
@@ -28,11 +28,6 @@
     stregone: { tutte: ['CAR'] },
     warlock: { tutte: ['CAR'] },
     ecomante: { tutte: ['SAG'] }
-  };
-
-  const INCANTATORE = {
-    bardo: 1, chierico: 1, druido: 1, mago: 1, stregone: 1,
-    paladino: 0.5, ranger: 0.5
   };
 
   function livelloDaPe(pe) {
@@ -94,37 +89,10 @@
     return controllaPrerequisito(pg.stats, classeDest);
   }
 
-  function livelloIncantatoreMulticlasse(classi) {
-    let tot = 0;
-    for (const [cl, liv] of Object.entries(classi || {})) {
-      const mult = INCANTATORE[String(cl).toLowerCase()] || 0;
-      const l = Math.max(0, Math.floor(liv) || 0);
-      tot += mult === 1 ? l : Math.floor(l * mult);
-    }
-    return tot;
-  }
-
-  function attaccoExtraMulticlasse(classi) {
-    let max = 1;
-    const marziali = new Set(['barbaro', 'guerriero', 'monaco', 'paladino', 'ranger']);
-    for (const [cl, liv] of Object.entries(classi || {})) {
-      const c = String(cl).toLowerCase();
-      const l = Math.floor(liv) || 0;
-      if (c === 'guerriero') {
-        if (l >= 20) max = Math.max(max, 4);
-        else if (l >= 11) max = Math.max(max, 3);
-        else if (l >= 5) max = Math.max(max, 2);
-      } else if (marziali.has(c) && l >= 5) {
-        max = Math.max(max, 2);
-      }
-    }
-    return max;
-  }
-
   const SQ_PROGRESSIONE5E = {
     PE_LIVELLO, ARRAY_STANDARD, PREREQUISITI_MC,
     livelloDaPe, competenza, pfLivello, aumentiCaratteristica,
-    verificaPointBuy, puoMulticlasse, livelloIncantatoreMulticlasse, attaccoExtraMulticlasse
+    verificaPointBuy, puoMulticlasse
   };
   if (isNode) module.exports = SQ_PROGRESSIONE5E;
   else root.SQ_PROGRESSIONE5E = SQ_PROGRESSIONE5E;

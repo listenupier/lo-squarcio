@@ -33,7 +33,7 @@ C.nuova=nome=>{const S=SQ.nuovaCampagna(nome);S.v=3;S.c={cap:0,fase:'citta',scen
 /* ---------- condizioni ---------- */
 const membri=S=>_.attivi(S);
 /* Chi al tavolo ha l'origine, la classe e la razza chieste (js/content/identita_v2.js). */
-const chiApre=(S,r)=>membri(S).find(p=>(!r.bg||p.background===r.bg)&&(!r.classe||p.classe===r.classe)&&(!r.razza||p.razza===r.razza))||null;
+const chiApre=(S,r)=>membri(S).find(p=>(!r.bg||p.background===r.bg)&&(!r.classe||p.classe===r.classe||p.classi?.[r.classe]>0)&&(!r.razza||p.razza===r.razza))||null;
 C.requisito=(S,r)=>{
  if(!r)return true;const m=membri(S),c=S.c;
  if(r.gilda&&!m.some(p=>p.gilda===r.gilda))return false;
@@ -537,7 +537,7 @@ C.applica=(S,a,ctx)=>{
   if(S.combat5e){const r=SQ.tick5e(S,Date.now());if(r!=='nulla')return r}
   if(S.combat){const k=SQ.diTurno(S)+':'+S.combat.round+':'+S.combat.idx;if(c.turnoK!==k){c.turnoK=k;c.turnoT=Date.now();return}if(Date.now()-c.turnoT>TEMPO_TURNO){c.turnoK='';return SQ.applica(S,{type:'mossa',pid:SQ.diTurno(S),m:'difendi'},{dev:'cpu',master:true})}}
   return 'nulla'}
- case 'mossa':case 's5e':case 'usa':case 'indossa':case 'impugna':case 'riponi':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'strada':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
+ case 'mossa':case 's5e':case 'usa':case 'indossa':case 'impugna':case 'riponi':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'strada':case 'crescita':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
  default:return 'Azione non disponibile';
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)
