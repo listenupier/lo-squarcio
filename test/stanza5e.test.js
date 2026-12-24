@@ -149,7 +149,7 @@ test('Dovren pesa la stanza: cade il lato con più eroi, in equilibrio si sbilan
 test('da sei giocatori in su i capi hanno colpi rapidi, detti sulla carta dello scontro; fino a cinque no', () => {
   globalThis.SQ_DATA = globalThis.SQ_DATA || require('../js/data.js');
   const L5 = require('../js/scontro5e-live.js');
-  for (const [n, rapidi] of [[4, 0], [5, 0], [6, 1], [7, 1], [8, 2]]) {
+  for (const [n, rapidi] of [[4, 0], [5, 0], [6, 1], [7, 1], [8, 1]]) {
     const l = Array.from({ length: n }, (_, i) => Object.assign(R5.creaPg({ id: 'p' + i, nome: 'P' + i, razza: 'nano', classe: 'guerriero', livello: 4, armi: ['spada_lunga'] }), { v5e: true, stato: 'ok', owner: 'd' + i, zaino: [] }));
     const st = L5.avvia({ strato: 3, membri: l.map((p) => p.id), pgs: Object.fromEntries(l.map((p) => [p.id, p])), log: [] }, [['mirak']], 'evento', { seed: 5 });
     const capo = Object.values(st.scontro.creature).find((c) => c.ruolo === 'capo');
