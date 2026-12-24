@@ -14,6 +14,7 @@
   const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const NV2 = () => req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const ST = () => req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
+  const BE = () => req('./bestiario5e.js', 'SQ_BESTIARIO5E');
   const SR = () => req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = () => req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const MC = () => req('./dnd5e/mosse-capi5e.js', 'SQ_MOSSE5E');
@@ -157,6 +158,7 @@
     st.scontro.insieme = attivi.length >= INSIEME_DA;
     OB().imposta(st.scontro, va);
     SR().imposta(st.scontro);
+    BE().incontra(S, st.scontro);
     st.log.push("Lo scontro comincia. Tira l'iniziativa.");
     if (va && va.testo) st.log.push(va.testo);
     if (al && al.entra) st.log.push(al.entra);
@@ -383,6 +385,7 @@
 
   function riportaNeiPg(S) {
     const st = S.combat5e;
+    BE().chiudi(S, st.scontro);
     for (const c of Object.values(st.scontro.creature)) {
       if (c.lato !== 'pg') continue;
       const p = S.pgs[c.id];

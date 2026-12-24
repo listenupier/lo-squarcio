@@ -937,7 +937,20 @@ function vPromesse(s){
  const E={aperto:'Aperto',saldato:'Chiuso',rotto:'Rotto'};
  return `<section class="promesse" aria-label="Debiti e promesse"><h3>Debiti e promesse</h3>${g.map(x=>`<h4>${esc(x.titolo)}</h4><ul>${x.voci.map(v=>`<li class="pr-${v.esito}"><span class="pr-st">${E[v.esito]}</span><b>${esc(v.chi)}</b><p>${esc(v.testo)}</p>${v.fine?`<p class="pr-fine">${esc(v.fine)}</p>`:''}${v.cap?`<small>Capitolo ${v.cap}</small>`:''}</li>`).join('')}</ul>`).join('')}</section>`;
 }
-function vDiario(){const s=S();return st4('diario',`<h2>Diario</h2>${vPromesse(s)}${s&&vPromesse(s)?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`)}
+/* Diario: tre pagine. Promesse e fatti, creature incontrate (js/bestiario5e.js), quello che si è capito della storia (log.scoperto delle scene) */
+const PAGINE_DIARIO={promesse:'Promesse',creature:'Creature',sappiamo:'Che cosa sappiamo'};
+function vCreature(s){
+ const B=window.SQ_BESTIARIO5E,NV=window.SQ_NEMICI5E,l=B&&NV&&s?B.pagine(s,NV,window.SQ_CARTA5E?.trattoDi):[];
+ if(!l.length)return '<p class="mut">Qui finiscono i nemici che incontrate. Punti deboli e resistenze li scoprite colpendo.</p>';
+ let h='',strato=-1;for(const c of l){if(c.strato!==strato){h+=`${strato<0?'':'</ul>'}<h3>${esc(STRATI[c.strato]?.n||'')}</h3><ul class="creature">`;strato=c.strato}
+  h+=`<li>${IMG?.ha?.(c.img)?`<img src="${esc(IMG.url(c.img))}" alt="" loading="lazy" decoding="async">`:'<span class="cr-vuoto" aria-hidden="true"></span>'}<div><b>${esc(c.nome)}</b>${c.capo?' <small>capo</small>':''}<small class="cr-n">${c.battuti?`Abbattuti: ${c.battuti}`:'Mai abbattuto'}</small>${c.tratto?`<p><i>${esc(c.tratto.nome)}.</i> ${esc(c.tratto.testo)}</p>`:''}${c.note.map(t=>`<p class="cr-dif">${esc(t)}</p>`).join('')}${c.manca?'<p class="mut">C\'è ancora qualcosa da scoprire.</p>':''}</div></li>`}
+ return h+'</ul>'}
+function vSappiamo(s){
+ const l=C.saputo?C.saputo(s):[];if(!l.length)return '<p class="mut">Quello che capite della storia resta scritto qui, capitolo per capitolo.</p>';
+ return l.map(x=>`<h3>${esc(x.titolo)}</h3><ul class="saputo">${x.voci.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`).join('')}
+function vDiario(){const s=S(),k=PAGINE_DIARIO[APP.diario]?APP.diario:'promesse',pr=s?vPromesse(s):'';
+ const corpo=k==='creature'?vCreature(s):k==='sappiamo'?vSappiamo(s):`${pr}${pr?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`;
+ return st4('diario',`<h2>Diario</h2><div class="schede" role="group" aria-label="Pagine del diario">${Object.entries(PAGINE_DIARIO).map(([i,n])=>`<button data-u="diario:${i}" aria-pressed="${k===i}">${n}</button>`).join('')}</div>${corpo}`)}
 const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2?'&campagna=v2':'');
 /* v4: volto della serie nuova per razza (come nello scontro), altrimenti il ritratto classico */
 function voltoV4(p){const vv=typeof CREA_VOLTO!=='undefined'&&CREA_VOLTO[p.razza];if(vv&&(!p.genere||vv[1]===p.genere))return `<img src="${HOME_ART}${vv[0]}.webp" alt="" width="540" height="720" decoding="async">`;return ritratto(p)}
@@ -1287,6 +1300,7 @@ document.addEventListener('click',e=>{
  const u=e.target.closest('[data-u]');if(!u)return;const _du=u.dataset.u,_ki=_du.indexOf(':'),k=_ki<0?_du:_du.slice(0,_ki),v=_ki<0?'':_du.slice(_ki+1);
  switch(k){
   case 'tab':APP.tab=v;scrollTo(0,0);return render();
+  case 'diario':APP.diario=v;scrollTo(0,0);return render();
   case 'neg':APP.negozio=v;return render();
   case 'ogg':APP.ogg=APP.ogg===+v?null:+v;return render();
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entra(c)}

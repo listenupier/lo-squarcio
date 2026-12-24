@@ -15,6 +15,7 @@
   // glossario: nel browser è globale, nei test si carica dal file accanto
   const IC = () => root.SQ_ICONE_COND || (typeof require === 'function' ? require('./icone-condizioni.js') : null);
   const GL = () => root.SQ_GLOSSARIO5E || (typeof require === 'function' ? require('./glossario5e.js') : null);
+  const BE = () => root.SQ_BESTIARIO5E || (typeof require === 'function' ? require('./bestiario5e.js') : null);
   const q = (k) => { const G = GL(); return G ? G.q(k) : ''; };
   // [1,8,3] → «1 dado da 8 +3»: niente notazione «1d8+3» per chi non conosce D&D
   const dadi = (d) => {
@@ -45,8 +46,9 @@
     return azioni;
   }
 
-  function difeseDi(creatura, scheda) {
+  function difeseDi(creatura, scheda, noti) {
     const f = creatura || scheda || {};
+    if (noti) return BE().difese(f, noti).note; // solo quello che la compagnia ha scoperto
     const out = [];
     if ((f.resistenze || []).length) out.push('Resiste: ' + f.resistenze.join(', '));
     if ((f.immunita || []).length) out.push('Immune: ' + f.immunita.join(', '));
@@ -65,7 +67,7 @@
   };
 
   /* Dati della carta, puri: pedina della vista (PF, condizioni), creatura dello scontro, scheda del nemico */
-  function datiCarta(pedina, creatura, scheda) {
+  function datiCarta(pedina, creatura, scheda, noti) {
     const p = pedina || {};
     const hpMax = Math.max(0, p.hpMax ?? p.maxHp ?? (creatura && creatura.hpMax) ?? (scheda && scheda.maxHp) ?? 0);
     const hp = Math.max(0, Math.min(hpMax, p.hp ?? (creatura && creatura.hp) ?? hpMax));
@@ -79,7 +81,8 @@
       ca: (creatura && creatura.ca) ?? (scheda && scheda.ca) ?? null,
       tratto: trattoDi(creatura || scheda),
       azioni: azioniDi(creatura, scheda),
-      difese: difeseDi(creatura, scheda),
+      difese: difeseDi(creatura, scheda, noti),
+      daScoprire: Boolean(noti) && BE().difese(creatura || scheda, noti).manca,
       condizioni: Array.isArray(p.condizioni) ? [...p.condizioni] : []
     };
   }
@@ -111,7 +114,7 @@
  ${d.condizioni.length ? `<div class="cn-cond">${(IC() ? IC().lista(d.condizioni) : d.condizioni.map((c) => `<span>${esc(c)}</span>`).join(''))}</div>` : ''}
  ${d.tratto ? `<p class="cn-tratto"><b>${esc(d.tratto.nome)}</b> ${esc(d.tratto.testo)}</p>` : ''}
  ${d.azioni.length ? `<ul class="cn-azioni">${d.azioni.map((a) => `<li><b>${esc(a.nome)}</b> ${esc(a.testo)}</li>`).join('')}</ul>` : ''}
- ${d.difese.length ? `<p class="cn-difese">${d.difese.map(esc).join(' · ')}</p>` : ''}`;
+ ${d.difese.length || d.daScoprire ? `<p class="cn-difese">${d.difese.map(esc).concat(d.daScoprire ? ['Ha difese o punti deboli che non conoscete: provate danni diversi'] : []).join(' · ')}</p>` : ''}`;
   }
 
   const daRiaprire = (chiusa, id, ora) => !(chiusa && chiusa.id === id && ora - chiusa.t < NON_RIAPRIRE_MS);
@@ -179,13 +182,13 @@
     }
     const NV = root.SQ_NEMICI5E;
     const scheda = NV && creatura ? NV.scheda(creatura.tipoMostro) : null;
-    const d = datiCarta(pedina, creatura, scheda);
+    const d = datiCarta(pedina, creatura, scheda, sc && sc.noti && creatura ? sc.noti[creatura.tipoMostro] : null);
     const IM = root.SQ_IMG;
     const url = d.img && IM && IM.files && IM.files[d.img] ? IM.url(d.img) : null;
     return apri(d, url);
   }
 
-  const SQ_CARTA5E = { datiCarta, datiAlleato, html, daRiaprire, apri, chiudi, dalTocco, APRI_MS, CHIUDI_MS };
+  const SQ_CARTA5E = { datiCarta, trattoDi, datiAlleato, html, daRiaprire, apri, chiudi, dalTocco, APRI_MS, CHIUDI_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_CARTA5E;
   else root.SQ_CARTA5E = SQ_CARTA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
