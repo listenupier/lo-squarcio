@@ -8,11 +8,14 @@ from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 from PIL import Image, ImageDraw
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
-import lavora
+import lavora, unisci
 RADICE = os.path.normpath(os.path.join(QUI, '..', '..'))
 IGNORA = re.compile(r'(-ombra|-parete|-bordo|-pericolo|-parete-rilievo|-bordo-rilievo|-fondale-verticale)$')      # il gioco li fa da sé
 CARTELLE_ICONE = {'incantesimi': 'incantesimi', 'poteri': 'poteri', 'condizioni': 'condizioni'}
 AMBIGUE = {'luce', 'scudo'}       # nomi usati anche per altri disegni: valgono solo dentro la cartella giusta
+# razze e classi non ancora nel gioco: i disegni si montano, ma non si vedono finché qualcuno non aggiunge la razza o la classe
+NUOVA = re.compile(r'([a-z]{3,})-(uomo|donna)-([a-z]{3,})')
+STATURE = {'goliath': 1.42, 'goblin': .94, 'ferrato': 1.32, 'changeling': 1.24}      # altezza sullo schermo in caselle; le altre 1,24
 MASSIMO = 1_500_000_000           # byte, una volta aperto lo zip
 
 
@@ -51,15 +54,18 @@ def riconosci(files, attesi):
     for rel, p in files:
         nome, est = os.path.splitext(os.path.basename(rel)); nome = nome.lower().strip().replace(' ', '-'); est = est.lower(); cart = rel.lower().split('/')[:-1]
         if est in ('.txt', '.md', '.json', '.csv', '.html') or 'reference' in cart or 'tavole' in cart or 'source' in cart or IGNORA.search(nome) or (cart and cart[-1] == 'oggetti'): inutili.append(rel); continue
-        m = re.fullmatch(r'(strato-\d\d)-(oggetti|fondale|pavimento|pavimento-rilievo|pavimento-rotto|pavimento-rotto-rilievo)', nome)
-        if m and m[1] in voci and est == ('.blend' if m[2] == 'oggetti' else '.png'): metti(m[1], m[2], rel, p); continue
+        m = re.fullmatch(r'(strato-\d\d)-(oggetti|oggetti-extra|fondale|pavimento|pavimento-rilievo|pavimento-rotto|pavimento-rotto-rilievo)', nome)
+        if m and m[1] in voci and est == ('.blend' if m[2].startswith('oggetti') else '.png'): metti(m[1], m[2], rel, p); continue
         if est in ('.png', '.webp'):
             m = re.fullmatch(r'(.+)-(fronte|retro)', nome)
             if m:
                 i = next((c for c in (m[1], 'generici/' + m[1]) if c in voci and voci[c]['tipo'] == 'figura'), None)
+                if not i and (q := NUOVA.fullmatch(m[1])):
+                    i = 'generici/' + m[1]; voci[i] = dict(id=i, tipo='figura', alto=round(STATURE.get(q[1], 1.24) * (.97 if q[2] == 'donna' else 1), 2), nuova=True)
                 if i: metti(i, m[2], rel, p); continue
         if est in ('.png', '.webp', '.jpg', '.jpeg'):
             i = nome.replace('-', '_')
+            if i not in voci and re.fullmatch(r'(em_[a-z]{3,}|pg_[a-z]{3,}(_[a-z]+)?(_f)?)', i): voci[i] = dict(id=i, tipo='immagine', nuova=True)
             if i in voci and voci[i]['tipo'] in ('immagine', 'oggetto'): metti(i, 'file', rel, p); continue
         if est == '.svg':
             suggerita = next((v for c in cart for k, v in CARTELLE_ICONE.items() if k in c), None); trovate = nomi_ic.get(nome.replace('_', '-'), []) + (nomi_ic.get(nome.replace('-', '_'), []) if '-' in nome or '_' in nome else [])
@@ -141,12 +147,20 @@ def main():
         with ThreadPoolExecutor(4) as ex: esiti = dict(zip(lavori, ex.map(lambda i: lavora_voce(voci[i], lavori[i]), lavori)))
         blender = bool(importlib.util.find_spec('bpy')) and not a.senza_blender; cotti = {}
         for i, parti in lavori.items():         # oggetti 3D: cotti in una cartella a parte, si copiano solo se si monta
-            if 'oggetti' not in parti: continue
+            if 'oggetti' not in parti and 'oggetti-extra' not in parti: continue
             if not blender: esiti[i][3].append('oggetti 3D non lavorati: serve Blender (vedi LEGGIMI)'); continue
-            f = os.path.join(tmp, i.replace('-', '_') + 'v4.js')
-            r = subprocess.run([sys.executable, '-B', os.path.join(QUI, '../arredi3d/cuoci_v4.py'), parti['oggetti'], str(voci[i]['strato'] + 1), '--uscita', f], capture_output=True, text=True)
-            if r.returncode or not os.path.exists(f): esiti[i][2].append('oggetti 3D: ' + (r.stderr.strip().splitlines() or ['errore di Blender'])[-1]); continue
-            cotti[i] = f; esiti[i][3].extend('oggetti 3D: ' + l[8:] for l in r.stdout.splitlines() if l.startswith('AVVISO: '))
+            f = os.path.join(tmp, i.replace('-', '_') + 'v4.js'); casa = os.path.join(RADICE, 'art/arredi', os.path.basename(f)); era = 'oggetti' in parti and os.path.exists(casa) and unisci.ha_extra(casa)
+            for parte in ('oggetti', 'oggetti-extra'):
+                if parte not in parti: continue
+                e = parte == 'oggetti-extra'; g = f[:-3] + '-extra.js' if e else f; che = 'oggetti in più' if e else 'oggetti 3D'
+                r = subprocess.run([sys.executable, '-B', os.path.join(QUI, '../arredi3d/cuoci_v4.py'), parti[parte], str(voci[i]['strato'] + 1), '--uscita', g] + ['--extra'] * e, capture_output=True, text=True)
+                if r.returncode or not os.path.exists(g): esiti[i][2].append(f'{che}: ' + (r.stderr.strip().splitlines() or ['errore di Blender'])[-1]); continue
+                esiti[i][3].extend(f'{che}: ' + l[8:] for l in r.stdout.splitlines() if l.startswith('AVVISO: '))
+                if not e: cotti[i] = f; continue
+                base = cotti.get(i) or (casa if os.path.exists(casa) else None)
+                if not base: esiti[i][2].append(f"{che}: prima serve {i}-oggetti.blend"); continue
+                n, doppi_e = unisci.unisci(base, g, f); cotti[i] = f; esiti[i][3].append(f'{n} oggetti in più uniti a quelli che c\'erano' + (f" (saltati, nome già usato: {', '.join(doppi_e)})" if doppi_e else ''))
+            if era and 'oggetti-extra' not in parti: esiti[i][3].append('attenzione: gli oggetti in più montati prima si perdono, rimontare anche quel pacchetto')
         prima, D, dopo = leggi_asset(); montati = [i for i, e in esiti.items() if (e[0] or i in cotti) and not e[2]]; note = []
         if a.monta and montati:
             for i in montati:
@@ -160,6 +174,8 @@ def main():
                     if m: note.append(f"{voci[i]['nome']}: resta provvisorio, mancano {', '.join(m)}")
                     elif voci[i]['strato'] > 1: D['strati'][str(voci[i]['strato'])] = {'lastre': 3.6}; note.append(f"{voci[i]['nome']}: strato completo, via i pezzi provvisori")
                 else: D['immagini'] = sorted({*D['immagini'], i})
+            nuove = [i for i in montati if voci[i].get('nuova')]
+            if nuove: note.append(f"pronti ma non si vedono ancora ({len(nuove)}): la loro razza o classe non è nel gioco, si aggiunge solo quando Pietro dice sì")
             D['armiComplete'] = all(v['id'] in D['immagini'] for v in voci.values() if v['tipo'] == 'oggetto')
             if D['armiComplete']: note.append('tutte le armi speciali hanno il disegno: accese nel gioco')
             D['versione'] = time.strftime('%Y%m%d%H%M%S'); scrivi('js/asset4.js', prima + json.dumps(D, ensure_ascii=False, indent=1) + dopo)

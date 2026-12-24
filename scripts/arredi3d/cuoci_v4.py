@@ -60,18 +60,20 @@ PEZZI = {1: [
     ('balle bordo', 'bordo', 1, 1.9, [('balle-stoffa', -.3, .1, 0, .2, .95), ('sacchi', .6, -.35, 0, 1.2, .6)]),
     ('muro di balle bordo', 'bordo', .8, 3, [('muro-balle', 0, 0, 0, .06, .9)]),
 ]}.get(NS)
-if '--ricetta' in sys.argv: TETTO = PEZZI = None
+EXTRA = '--extra' in sys.argv        # solo oggetti in più per uno strato già fatto: li unisce al resto scripts/asset/unisci.py
+if EXTRA or '--ricetta' in sys.argv: TETTO = PEZZI = None
 
 # uso: (larghezza, profondità, altezza massime in caselle, triangoli); le stesse misure sono nella richiesta a ChatGPT (scripts/asset/elenco.js)
 LIMITI = {'blocco': (.95, .95, 1.15, 1200), 'blocco2': (1.9, .95, 1.15, 1700), 'minuto': (.5, .5, .2, 500), 'luce': (.42, .42, .95, 800), 'fondo': (4, 1.6, 4, 2400), 'bordo': (2.4, 1.6, 1.3, 1500)}
 USO, MISURE = {}, {}
+CANONICO = {}      # nome in elenco -> nome vero nel file
 
 
 def uso_di(nome, w, d, h):
     noti = STRATI.get(str(NS - 1), {}).get('oggetti', {})
-    if nome in noti: return noti[nome][0]
+    if nome in noti: CANONICO[nome] = nome; return noti[nome][0]
     simile = max((k for k in noti if nome.startswith(k) or k.startswith(nome)), key=len, default=None)      # «grande-albero-pelle» è il grande albero
-    if simile: return noti[simile][0]
+    if simile: CANONICO.setdefault(simile, nome); return noti[simile][0]
     if any(k in nome for k in ('candel', 'lampad', 'lampion', 'lantern', 'lume', 'ceri', 'bracier')): return 'luce'
     lungo, corto = max(w, d), min(w, d); u = 'minuto' if h < .3 else 'fondo' if h > 2.2 else 'luce' if lungo < .6 and h > .6 else 'blocco' if lungo < 1.35 else 'blocco2' if lungo < 2.6 and corto < 1.4 else 'bordo'
     print(f'AVVISO: {nome} non è in elenco, dalle misure lo uso come {u}'); return u
@@ -81,6 +83,8 @@ def ricetta(misure):
     """pezzi del tabellone dalle misure vere {nome: (w, d, h)}. Ogni uso deve avere almeno un pezzo: se manca lo si ricava da un altro."""
     pezzi = []
 
+    chiama = {v: k for k, v in CANONICO.items()}
+
     def scala(n, uso):
         w, d, h = misure[n]; gira = uso in ('blocco2', 'fondo') and d > w * 1.2; w, d = (d, w) if gira else (w, d); L = LIMITI[uso]
         s = min(L[0] / w, L[1] / d, L[2] / h); return min(s, 1.3 if uso in ('blocco', 'blocco2') else 1), g90 if gira else 0, w
@@ -88,9 +92,12 @@ def ricetta(misure):
     def pezzo(n, uso, nome=None):
         s, giro, w = scala(n, uso); base = {'blocco': 1, 'minuto': 1, 'luce': 1, 'blocco2': 2}.get(uso, round(w * s + .4, 2))
         if s < .45 and nome is None: print(f'AVVISO: {n} è molto più grande del previsto, ridotto al {s * 100:.0f}%')
-        pezzi.append((nome or n, uso, 1, base, [(n, 0, 0, 0, giro, round(s, 3))]))
+        pezzi.append((nome or chiama.get(n, n).replace('-', '_'), uso, 1, base, [(n, 0, 0, 0, giro, round(s, 3))]))
     for n in misure: pezzo(n, USO[n])
+    if EXTRA: return pezzi
     per = lambda u: [n for n in misure if USO[n] == u]
+    usa = STRATI.get(str(NS - 1), {}).get('si_usa')      # il gioco lo cerca per nome tra i pezzi da due caselle
+    if usa and usa not in CANONICO: print(f'AVVISO: manca {usa}, l\'oggetto che si usa nello scontro: al suo posto si vede una copertura qualsiasi')
     if not per('blocco'):
         for n in per('blocco2') or per('bordo') or list(misure)[:1]: pezzo(n, 'blocco', n + ' piccolo')
         print('AVVISO: nessuna copertura da una casella, ricavata da altri oggetti')
@@ -178,8 +185,11 @@ def main():
     T, TP = leggi(me.loop_triangles, 'loops', 3, 'i4'), leggi(me.loop_triangles, 'polygon_index', 1, 'i4')
     base = {}
     for i, n in enumerate(nomi):
-        tt = T[chi[TP] == i]; cc = CO[VI[tt]]; tt = tt[~(cc[:, :, 2].max(1) < .012)]; ls = tt.ravel()   # via le facce appoggiate a terra
-        base[n] = (CO[VI[ls]] - [40 * i, 0, 0], N[ls], UV[ls], np.repeat(lum[chi == i].max(initial=0) * 0 + lum[TP[(chi[TP] == i)]][~(cc[:, :, 2].max(1) < .012)], 3))
+        tt = T[chi[TP] == i]; cc = CO[VI[tt]]; giu = cc[:, :, 2].max(1) < .012; piatto = cc[:, :, 2].max() < .04
+        if piatto: giu = N[tt][:, :, 2].mean(1) < 0      # un telo steso: resta la faccia di sopra, alzata di un filo dal pavimento
+        tt = tt[~giu]; ls = tt.ravel()   # via le facce appoggiate a terra
+        if not len(ls): raise SystemExit(f'{n} non ha facce visibili')
+        base[n] = (CO[VI[ls]] - [40 * i, 0, -.02 if piatto else 0], N[ls], UV[ls], np.repeat(lum[TP[chi[TP] == i]][~giu], 3))
     testa, corpo = [], b''
     for nome, uso, peso, largo, parti in PEZZI or ricetta(MISURE):
         R = []

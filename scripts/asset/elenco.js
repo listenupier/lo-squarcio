@@ -66,13 +66,13 @@ function elenco() {
 }
 
 function prompt(n) {
-  const r = RICETTE[n - 1];
-  if (!r) throw new Error('strati da 3 a 12');
-  const S = 'strato-' + due(n), num = (x) => String(x).replace('.', ',');
+  const r = RICETTE[n - 1]; // i primi due strati hanno solo gli oggetti in più
+  if (!r || !r.pavimento) throw new Error('strati da 3 a 12');
+  const S = 'strato-' + due(n), si = r.si_usa, num = (x) => String(x).replace('.', ',');
   const nem = campagna().nemici.filter((x) => x.strato === n - 1);
   const descr = (x) => r.nemici[x.nome.toLowerCase()];
   const ogg = Object.entries(USI).map(([uso, u]) => `${u.titolo}. Misure massime ${u.misure.map(num).join(' x ')}, triangoli massimi ${u.tri}:\n` +
-    Object.entries(r.oggetti).filter(([, o]) => o[0] === uso).map(([k, o]) => `- ${S}-${k}: ${o[1]}.`).join('\n')).join('\n');
+    Object.entries(r.oggetti).filter(([, o]) => o[0] === uso).map(([k, o]) => `- ${S}-${k}: ${o[1]}${k === si ? '. Questo si usa durante lo scontro: deve esserci' : ''}.`).join('\n')).join('\n');
   return `IL BARATRO - PACCHETTO STRATO ${due(n)}, ${r.nome.toUpperCase()} (${r.luogo})
 
 Stesso lavoro di Vessarak: stessa telecamera (40 gradi verso il basso), stessa pittura, stessi colori (nero caldo, grigi di pietra, osso, un solo rosso). Un programma legge i file da solo: nomi e misure devono essere esatti. Consegna un solo zip.
