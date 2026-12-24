@@ -423,7 +423,10 @@
   /* ---------- avvio ---------- */
   if (NET.LOCALE) stato('Prova locale', true);
   const t0 = (Q.get('t') || '').toUpperCase();
-  if (LS.get('join') && (!t0 || t0 === LS.get('join')) && LS.get('nome')) entra(LS.get('join'));
-  else render();
+  /* gioco installato (js/app.js): prima la versione nuova, poi il tavolo */
+  const siediti = () => { if (LS.get('join') && (!t0 || t0 === LS.get('join')) && LS.get('nome')) entra(LS.get('join')); else render(); };
+  const AP = window.SQ_APP;
+  if (AP) { AP.contesto = () => ({ casa: false, scrive: APP.mode !== 'home' }); /* qui una partita ospitata non riparte da sola: mai ricaricare durante la sfida */ AP.prima = () => NET.chiudi(); }
+  if (AP && AP.pronto) { render(); AP.pronto.then(() => { if (!APP.mode || APP.mode === 'home') siediti(); }); } else siediti();
   window.SQ_VSUI = { APP, render, manda };
 })();

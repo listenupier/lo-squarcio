@@ -134,13 +134,13 @@ let tick=null;
 function apriLobby(code,peer){
  APP.mode='host';APP.code=code;LS.set('sq_hostcode',code);LS.del('sq_join');
  NET.host(code,DEV,(m,dev,risp)=>{
-  if(m.type==='ciao'){risp(perChi(dev));return}
+  if(m.type==='ciao'){risp(perChi(dev));SQ_APP.ospite?.(m.ver);return}
   if(m.type==='ai_richiesta'){rispostaMaster(m).then(r=>risp(r));return}
   const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato,{peer,occupato:()=>rientra(code)});
  clearInterval(tick);tick=setInterval(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},2000);
  render();
 }
-function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){APP.S=m.S;LS.set('sq_ospite',{code,S:m.S});sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
+function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){SQ_APP.tavolo?.(m.ver);APP.S=m.S;LS.set('sq_ospite',{code,S:m.S});sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
 /* Salvataggio automatico: a ogni cambiamento sul telefono dell'host; copie di sicurezza a ogni scena e dopo ogni scontro. */
 let saveK='',saveErr=0;
 function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
@@ -168,7 +168,7 @@ async function capoPensa(){
  }catch(e){console.error('capo',e)}
 }
 /* a ogni telefono la sua copia: la Sanità degli altri viaggia chiusa (segreti.js) */
-const perChi=d=>({type:'stato',S:SQ_SEGRETI.perTelefono(APP.S,d)});
+const perChi=d=>({type:'stato',ver:window.SQ_VERSIONE,S:SQ_SEGRETI.perTelefono(APP.S,d)});
 function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondiPer(perChi);
  if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
@@ -294,6 +294,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
    <details class="hv-carica" data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary><img src="${HOME_ART}carica.svg" alt="">Carica un salvataggio</summary><div class="hv-pop"><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" aria-label="Testo del salvataggio"></textarea><button type="button" class="hv-pennellata" data-u="importa">Carica e apri</button>${copie}</div></details>
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
+   ${SQ_APP.modo?.()?'<button type="button" class="hv-link" data-u="installa">Installa il gioco</button>':''}
    <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
   </div>
   </div>
@@ -1353,6 +1354,7 @@ document.addEventListener('click',e=>{
   case 's5e_suono':return pannelloSuoni(true);
   case 's5e_conferma':{const q=vista5()?.selezione;if(q)tocca5e(q);return}
   case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
+  case 'installa':{const sv=LS.get('sq_lobby');return SQ_APP.installa(sv?.v===3?JSON.stringify(sv):'')}
   case 'toggle_scossa':{
    const D=window.SQ_DADO3D;if(!D)return;
    const ora=!D.scossaAttiva();
@@ -1426,9 +1428,17 @@ document.addEventListener('click',e=>{
 /* ---------- avvio ---------- */
 render();
 if(NET.LOCALE&&APP.mode==='home')stato('Un solo telefono',true); /* prova su un telefono: niente «Non collegato» */
-const t0=(Q.get('t')||'').toUpperCase();
-if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
-else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
+/* gioco installato (js/app.js): prima si guarda se c'è una versione nuova, poi ci si siede al tavolo */
+SQ_APP.contesto=()=>({casa:APP.mode==='home',scrive:['jc','tn','imp'].some(i=>document.getElementById(i)?.value&&document.getElementById(i).value!==(Q.get('t')||''))});
+SQ_APP.prima=()=>NET.chiudi();
+SQ_APP.cambiato=()=>{if(APP.mode==='home')render()};
+function siediti(){
+ if(APP.mode!=='home')return; /* nell'attesa ha già toccato qualcosa: decide chi gioca */
+ const t0=(Q.get('t')||'').toUpperCase();
+ if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
+ else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
+}
+if(SQ_APP.pronto)SQ_APP.pronto.then(siediti);else siediti();
 /* Demo per controlli visivi: ?locale&demo=combat&strato=7&m=ergastolano,guardiano_ceppi (non usata nel gioco normale) */
 (function(){const Q=new URLSearchParams(location.search);if(!Q.has('demo'))return;
  const st=Math.max(0,Math.min(11,+Q.get('strato')||0));
