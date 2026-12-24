@@ -108,6 +108,8 @@ function pulisciPg(pg,dev){
   if(pg.speciali&&SP5()){const q=SP5().pulisci(pg.speciali);if(Object.keys(q).length){p.speciali=q;p.zaino=p.zaino.filter(i=>!Object.values(q).includes(i))}}
   if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,12).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
+  if(pg.segreto&&/^[a-z]{2,20}$/.test(pg.segreto.id||''))p.segreto=pg.segreto.detto?{id:pg.segreto.id,detto:1}:{id:pg.segreto.id};
+  if(pg.capiti&&typeof pg.capiti==='object')p.capiti=Object.fromEntries(Object.keys(pg.capiti).filter(k=>OGGETTI[k]&&[1,2].includes(pg.capiti[k])).slice(0,12).map(k=>[k,pg.capiti[k]]));
   ecoDaSan(p);
   if(Array.isArray(pg.tsCompetenti))p.tsCompetenti=pg.tsCompetenti.map(String).slice(0,6);
   if(Number.isFinite(+pg.velBase))p.velBase=clamp(+pg.velBase,0,30);

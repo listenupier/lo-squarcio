@@ -33,7 +33,18 @@
     r_branchia: { n: 'Branchia dei Morrel', r5: { resistenze: ['veleno', 'freddo', 'necrotico'] }, t: 'Freddo, veleno e danni necrotici ti fanno metà male.' },
     r_dado: { n: 'Dado di Drakan', r5: { critico: 1 }, fx: { lumite: 1 }, t: 'Fai un critico con un numero in meno sul dado, e trovi il 50% di lumite in più.' }
   };
+  /* Sei oggetti con un difetto nascosto (dove si trovano: js/content/dubbi_v2.js). Il difetto vale subito, che lo si sappia o no.
+     pg.capiti[id]: 1 = il difetto è noto, 2 = tolto a pagamento. difetto: numeri come r5, più iniziativa, vulnerabilita, sanita (perdite in più). */
+  const DUBBI = {
+    x_guanto: { n: 'Guanto del boia', r5: { danno: 2 }, difetto: { ca: -1 }, bene: '+2 danni a ogni colpo.', male: 'La mano non torna mai in guardia: 1 in meno alla Classe Armatura.' },
+    x_fibbia: { n: 'Fibbia di piombo', r5: { ca: 1 }, difetto: { vel: -1 }, bene: '+1 alla Classe Armatura.', male: 'Pesa più di quanto pesa: ti muovi di una casella in meno.' },
+    x_campanello: { n: 'Campanello muto', r5: { resistenze: ['psichico', 'tuono'] }, difetto: { iniziativa: -4 }, bene: 'I danni psichici e da tuono ti fanno metà male.', male: 'Copre anche i passi di chi arriva: 4 in meno all\'iniziativa.' },
+    x_dente: { n: 'Dente cavo', r5: { resistenze: ['veleno', 'acido'] }, difetto: { vulnerabilita: ['fuoco'] }, bene: 'Veleno e acido ti fanno metà male.', male: 'Quello che c\'è dentro prende fuoco: i danni da fuoco ti fanno il doppio.' },
+    x_scarpe: { n: 'Scarpe di chi è scappato', r5: { vel: 1 }, difetto: { vulnerabilita: ['freddo'] }, bene: 'Ti muovi di una casella in più.', male: 'Sono ancora gelate, dentro: i danni da freddo ti fanno il doppio.' },
+    x_occhio: { n: 'Occhio di vetro', r5: { critico: 1 }, difetto: { sanita: 1 }, bene: 'Fai un critico con un numero in meno sul dado.', male: 'Guarda anche per conto suo: ogni volta che perdi Sanità, ne perdi 1 in più.' }
+  };
   if (D && D.OGGETTI) {
+    for (const [id, r] of Object.entries(DUBBI)) D.OGGETTI[id] = { n: r.n, tipo: 'reliquia', fx: {}, r5: r.r5, rar: 3, cimelio: 1, t: r.bene };
     for (const [id, r] of Object.entries(REPERTI)) D.OGGETTI[id] = { n: r.n, tipo: 'reliquia', fx: r.fx || {}, r5: r.r5, rar: r.da ? 4 : 3, cimelio: 1, t: r.t };
     // le vecchie reliquie del bottino valgono anche nello scontro tattico
     if (D.OGGETTI.dente) D.OGGETTI.dente.r5 = { danno: 1 };
@@ -46,6 +57,12 @@
   const attivi = (p) => [...new Set((p && p.zaino) || [])].filter(diScontro).slice(0, MAX);
   const diCapo = (nemici) => Object.keys(REPERTI).find((id) => REPERTI[id].da && (nemici || []).includes(REPERTI[id].da)) || null;
 
+  const capito = (p, id) => ((p && p.capiti) || {})[id] || 0;
+  // quello che il giocatore può sapere dell'oggetto
+  const leggi = (p, id) => { const x = DUBBI[id]; return !x ? '' : `${x.bene} ${capito(p, id) === 2 ? 'Il difetto non c\'è più.' : capito(p, id) ? x.male : 'Qualcosa non torna, ma non sai che cosa.'}`; };
+  const cdCapire = (strato) => 12 + Math.floor((strato || 0) / 3);
+  const costoTogliere = (strato) => 30 + 10 * (strato || 0);
+
   // un reperto che si porta addosso passa davanti agli altri
   function indossa(p, id) {
     const i = ((p && p.zaino) || []).indexOf(id);
@@ -56,7 +73,8 @@
     return null;
   }
 
-  const somma = (c, k) => (c.reperti || []).reduce((t, id) => t + (((info(id) || {}).r5 || {})[k] || 0), 0);
+  const difetti = (c, k) => (c.difetti || []).reduce((t, id) => t + (DUBBI[id].difetto[k] || 0), 0);
+  const somma = (c, k) => (c.reperti || []).reduce((t, id) => t + (((info(id) || {}).r5 || {})[k] || 0), 0) + difetti(c, k);
   const ha = (c, fa) => (c.reperti || []).some((id) => ((info(id) || {}).r5 || {}).fa === fa);
   // una volta a scontro
   const libero = (c, fa) => ha(c, fa) && !(c.repertiUsati || {})[fa];
@@ -66,6 +84,8 @@
   function applica(c, pg) {
     c.reperti = attivi(pg);
     if (!c.reperti.length) return c;
+    c.difetti = c.reperti.filter((id) => DUBBI[id] && capito(pg, id) !== 2);
+    for (const id of c.difetti) for (const t of DUBBI[id].difetto.vulnerabilita || []) if (!c.vulnerabilita.includes(t)) c.vulnerabilita.push(t);
     c.ca += somma(c, 'ca');
     c.vel = Math.max(1, c.vel + somma(c, 'vel'));
     for (const id of c.reperti) for (const t of info(id).r5.resistenze || []) if (!c.resistenze.includes(t)) c.resistenze.push(t);
@@ -147,9 +167,10 @@
     c.hp = Math.min(c.hpMax, c.hp + q);
     H.emetti(s, eventi, { tipo: 'cura', id: c.id, cura: q, testo: `I ferri di Sethis ricuciono ${c.nome}: +${q} di Vita.` });
   }
-  const sanita = (c, n) => (ha(c, 'gia_visto') ? Math.floor(n / 2) : n);
+  const sanita = (c, n) => { const q = n > 0 ? n + difetti(c, 'sanita') : n; return ha(c, 'gia_visto') ? Math.floor(q / 2) : q; };
+  const iniziativa = (c) => difetti(c, 'iniziativa');
 
-  const SQ_REPERTI5E = { REPERTI, MAX, attivi, diScontro, diCapo, indossa, applica, somma, adunata, vantaggio, svantaggio, danniExtra, ritira, dopoTiro, dazio, regge, dopoColpo, abbattuto, inizioTurno, sanita };
+  const SQ_REPERTI5E = { REPERTI, DUBBI, MAX, capito, leggi, cdCapire, costoTogliere, iniziativa, attivi, diScontro, diCapo, indossa, applica, somma, adunata, vantaggio, svantaggio, danniExtra, ritira, dopoTiro, dazio, regge, dopoColpo, abbattuto, inizioTurno, sanita };
   if (isNode) module.exports = SQ_REPERTI5E;
   else root.SQ_REPERTI5E = SQ_REPERTI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

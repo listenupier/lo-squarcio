@@ -180,3 +180,10 @@
 .creature .cr-dif::first-letter{text-transform:uppercase}
 .creature .cr-dif{color:#e0b48a}
 .saputo li{padding:9px 0;border-bottom:1px solid var(--s4-linea,#3a332c);font-size:16px;line-height:1.45}
+
+/* segreto personale: quello che si sa davvero. Ocra, al contrario del rosso delle visioni */
+.sussurro{margin:0 0 12px;padding:8px 12px;border-left:2px solid #b8894a;background:linear-gradient(90deg,rgba(184,137,74,.14),transparent);color:var(--s4-osso,#e8e0d0);text-align:left}
+.sussurro small,.sussurro summary{font-size:13px;color:#e0b48a}
+.sussurro summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.sussurro p{margin:2px 0 0;font-size:16px;line-height:1.4}
+.sussurro p.xs{font-size:13.5px;margin:8px 0;color:var(--s4-osso-3,#a2988a)}

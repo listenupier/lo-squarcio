@@ -201,6 +201,21 @@ function visioneScena(s,sc,p){
  if(!VISIONI||!p||!VISIONI.attiva(p))return '';
  return VISIONI.html(VISIONI.scena({seme:s.c.seme,scena:sc.id,pg:p,scelte:C.scelte(s,sc),compagni:altriNomi(s,p)}),inDue(s)?p.nome:'');
 }
+/* quello che il personaggio sa e gli altri no (js/content/confidenze_v2.js): sempre vero, al contrario delle visioni.
+   Con più eroi sullo stesso telefono resta coperto finché non lo si tocca */
+const CONF=window.SQ_CONFIDENZE_V2;
+function sussurroScena(s,sc,p){
+ if(!CONF)return '';
+ const l=CONF.sussurri(s,sc.id,p);
+ if(!l.length)return s.c.cap===0&&CONF.tace(p)?'<div class="sussurro"><small>Hai un segreto. Lo leggi nella tua Scheda, in fondo.</small></div>':'';
+ return l.map(x=>x.mio&&inDue(s)?`<details class="sussurro" data-k="suss-${esc(sc.id)}-${esc(p.id)}" ${APP.aperti.has('suss-'+sc.id+'-'+p.id)?'open':''}><summary>Solo per ${esc(p.nome)}: tocca per leggere</summary><p>${esc(x.testo)}</p></details>`
+  :`<div class="sussurro"><small>${x.mio?'Solo tu lo sai':`Lo sapete da ${esc(x.chi)}`}</small><p>${esc(x.testo)}</p></div>`).join('')}
+function segretoScheda(p,s,al){
+ const x=CONF&&al&&p.segreto&&CONF.di(p.segreto.id);if(!x)return '';const ab=D5?.ABILITA?.[x.abilita]?.nome||'';
+ if(p.segreto.detto)return `<div class="sussurro"><small>Il tuo segreto, raccontato</small><p>${esc(x.testo)}</p></div>`;
+ return `<details class="sussurro" data-k="segreto-${esc(p.id)}" ${APP.aperti.has('segreto-'+p.id)?'open':''}><summary>Il tuo segreto: tocca per leggere</summary><b>${esc(x.nome)}</b><p>${esc(x.testo)}</p>
+ <p class="xs">Finché taci: +2 in ${esc(ab)}, 1 di Sanità in meno a ogni capitolo, e in tre momenti della storia saprai qualcosa che gli altri non sanno. Se lo racconti: ${CONF.SOLLIEVO} di Sanità, +2 alla prossima prova di tutti, e quello che sai lo leggeranno tutti.</p>
+ ${s.combat||s.combat5e?'':bt({type:'racconta',pid:p.id},'Raccontalo a tutti','leg')}</details>`}
 function visioneLotta(v){
  if(!VISIONI||!live5()||v.esito)return '';const s=S(),p=mio(),c=p&&s.combat5e.scontro.creature[p.id];if(!c||c.stato!=='attivo')return '';
  const x=VISIONI.lotta({seme:s.c.seme+'|'+s.c.cap,giro:v.round,pg:{...p,san:c.san},compagni:altriNomi(s,p)});
@@ -648,7 +663,7 @@ function vScena(){
   h+=`<div class="giro mt" id="esito"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${e.prova.gruppo?`Prova di gruppo, ${e.prova.gruppo.si} su ${e.prova.gruppo.n} ce la fanno (ne servono ${e.prova.gruppo.serve}). ${esc(e.chi)}`:esc(e.chi)}${e.prova.abilita&&D5?.ABILITA?.[e.prova.abilita]?` (${esc(D5.ABILITA[e.prova.abilita].nome)})`:''}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
   return st4('scena',h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`);
  }
- h+='</div></div><div class="scena-col-scelte">'+visioneScena(s,sc,p);
+ h+='</div></div><div class="scena-col-scelte">'+visioneScena(s,sc,p)+sussurroScena(s,sc,p);
  /* la scelta aperta da chi sei sta in cima: in fondo finirebbe fuori dallo schermo del telefono */
  const tutte=C.scelte(s,sc),opts=[...tutte.filter(o=>o.apre),...tutte.filter(o=>!o.apre)],m=SQ.attivi(s),nv=m.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
  h+=`<div class="sec" style="margin-top:0!important">Le vostre scelte · ${nv}/${m.length}</div>${C.spunto(s)?'<p class="xs" style="margin:0 0 6px;color:var(--ottone2)">La vostra idea vi aiuta: +2 alla prossima prova.</p>':''}<div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
@@ -748,8 +763,8 @@ function specialiBox(p,al){const SP=window.SQ_SPECIALI5E,s=S(),ids=SP?SP.portate
 function zainoBox(p,al,citta){
  const s=S(),zaino=p.zaino||[];let h='';
 h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button class="carta rar-b r${OGGETTI[id]?.rar||0} ${SQ.affine(p,OGGETTI[id])?'affine':''}" data-u="ogg:${j}" aria-pressed="${APP.ogg===j}">${ico('o_'+id)}${rarita(OGGETTI[id])}${esc(OGGETTI[id]?.n)}</button>`).join('')||'<p class="mut sm">Vuoto.</p>'}</div>`;
- const j=APP.ogg,id=zaino[j];if(id!=null&&OGGETTI[id]){const o=OGGETTI[id],a=[];if(al&&!is5e(p)&&['arma','armatura'].includes(o.tipo)&&!s.combat&&!s.combat5e)a.push(bt({type:'equip',pid:p.id,item:id},'Equipaggia'));const SP=window.SQ_SPECIALI5E,spec=is5e(p)&&SP&&SP.def(id);if(al&&spec&&!s.combat5e&&SP.saUsare(p,id))a.push(bt({type:'impugna',pid:p.id,item:id},spec.posto==='arma'?'Impugna':'Indossa'));const RP=window.SQ_REPERTI5E,vale=is5e(p)&&RP&&RP.diScontro(id),addosso=vale&&RP.attivi(p).includes(id);if(al&&vale&&!addosso&&!s.combat5e)a.push(bt({type:'indossa',pid:p.id,item:id},'Porta addosso'));if(al&&o.tipo==='consumo'&&!o.combat&&!s.combat&&!s.combat5e)a.push(bt({type:'usa',pid:p.id,item:id},'Usa'));if(al&&citta&&o.prezzo)a.push(bt({type:'vendi',pid:p.id,item:id},`Vendi · ${Math.floor(o.prezzo/2)}`,'leg'));
-  h+=`<div class="giro mt"><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('o_'+id,'ic')}<div><div class="nm" style="margin:0">${esc(o.n)}</div><div class="meta">${spec?`<span>${descrSpeciale(p,id)}</span>`:esc(is5e(p)?descrConsumo5e(o):descrOgg(o))}${vale?`<br>${addosso?'Lo porti addosso.':`Nello zaino: valgono solo i ${RP.MAX} che porti addosso.`}`:''}</div></div></div>${a.length?`<div class="row mt">${a.join('')}</div>`:''}</div></div>`}
+ const j=APP.ogg,id=zaino[j];if(id!=null&&OGGETTI[id]){const o=OGGETTI[id],a=[];if(al&&!is5e(p)&&['arma','armatura'].includes(o.tipo)&&!s.combat&&!s.combat5e)a.push(bt({type:'equip',pid:p.id,item:id},'Equipaggia'));const SP=window.SQ_SPECIALI5E,spec=is5e(p)&&SP&&SP.def(id);if(al&&spec&&!s.combat5e&&SP.saUsare(p,id))a.push(bt({type:'impugna',pid:p.id,item:id},spec.posto==='arma'?'Impugna':'Indossa'));const RP=window.SQ_REPERTI5E,dub=is5e(p)&&RP&&RP.DUBBI[id];if(dub&&al&&!s.combat5e){const n=RP.capito(p,id);if(!n)a.push(p.tentati&&p.tentati[id]===s.c?.cap?'<p class="xs mut">Ci avete già provato in questo capitolo.</p>':bt({type:'identifica',pid:p.id,item:id},`Capisci che cos\'ha · Arcano ${RP.cdCapire(s.strato)}`));else if(n===1)a.push(bt({type:'sciogli',pid:p.id,item:id},`Togli il difetto · ${RP.costoTogliere(s.strato)} lumite`))}const vale=is5e(p)&&RP&&RP.diScontro(id),addosso=vale&&RP.attivi(p).includes(id);if(al&&vale&&!addosso&&!s.combat5e)a.push(bt({type:'indossa',pid:p.id,item:id},'Porta addosso'));if(al&&o.tipo==='consumo'&&!o.combat&&!s.combat&&!s.combat5e)a.push(bt({type:'usa',pid:p.id,item:id},'Usa'));if(al&&citta&&o.prezzo)a.push(bt({type:'vendi',pid:p.id,item:id},`Vendi · ${Math.floor(o.prezzo/2)}`,'leg'));
+  h+=`<div class="giro mt"><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('o_'+id,'ic')}<div><div class="nm" style="margin:0">${esc(o.n)}</div><div class="meta">${spec?`<span>${descrSpeciale(p,id)}</span>`:dub?esc(RP.leggi(p,id)):esc(is5e(p)?descrConsumo5e(o):descrOgg(o))}${vale?`<br>${addosso?'Lo porti addosso.':`Nello zaino: valgono solo i ${RP.MAX} che porti addosso.`}`:''}</div></div></div>${a.length?`<div class="row mt">${a.join('')}</div>`:''}</div></div>`}
  return h;
 }
 /* Poteri di classe e magie note: quello che nello scontro si può davvero usare */
@@ -822,7 +837,7 @@ function stradaBox(p,s,al){
  if(!STRADE||!al||s.combat||s.combat5e)return '';const mia=STRADE.di(p),campo=s.fase==='citta';if(!STRADE.pendente(p)&&!(mia&&campo))return '';
  const carta=x=>`<div class="strada${mia===x?' mia':''}"><b>${esc(x.nome)}</b><i>${esc(x.breve)}</i><ul><li><small>Livello 3</small>${esc(x.tre.t)}</li><li><small>Livello 6</small><b>${esc(x.sei.nome)}.</b> ${esc(x.sei.desc)} Una volta a scontro.</li><li><small>Livello 10</small>${esc(x.dieci.t)}</li></ul>${mia===x?'<span class="xs">La tua strada</span>':`<button class="bt ${mia?'leg':'sang'}" data-u="strada:${esc(p.id)}:${x.id}">${mia?'Cambia strada':'Prendi questa'}</button>`}</div>`;
  const due=`<div class="strade">${STRADE.aperte(p).map(carta).join('')}</div>`;
- return mia?`<details class="carta mt punti" data-k="strada"><summary>La tua strada: ${esc(mia.nome)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Al campo puoi ancora cambiarla.</p>${due}</details>`:`<div class="carta mt punti"><b>Scegli la tua strada</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ognuna ti cambia il modo di combattere. Puoi cambiarla solo al campo.</p>${due}</div>`;
+ return mia?`<details class="carta mt punti" data-k="strada" ${APP.aperti.has('strada')?'open':''}><summary>La tua strada: ${esc(mia.nome)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Al campo puoi ancora cambiarla.</p>${due}</details>`:`<div class="carta mt punti"><b>Scegli la tua strada</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ognuna ti cambia il modo di combattere. Puoi cambiarla solo al campo.</p>${due}</div>`;
 }
 function scelteLivello(p,s,al){let h=STRADE?.pendente(p)?stradaBox(p,s,al):'';
    const pp=SQ.puntiPendenti(p);if(pp>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pp===1?'1 punto da spendere':pp+' punti da spendere'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ogni livello dà un punto per una caratteristica. Quella che conta di più per te è <b>${glN(D5.CLASSI[p.classe]?.statPri||'FOR')}</b>; Costituzione dà più Vita.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt ${k===D5.CLASSI[p.classe]?.statPri?'sang':'leg'}" data-u="punto5e:${p.id}:${k}" ${(p.stats[k]||10)>=18?'disabled':''}>+1 ${glN(k)} (${p.stats[k]||10})</button>`).join('')}</div></div>`;
@@ -833,7 +848,7 @@ function scelteLivello(p,s,al){let h=STRADE?.pendente(p)?stradaBox(p,s,al):'';
 function crescitaBox(p,s,al){
  if(!al||!is5e(p)||s.combat||s.combat5e)return '';const ora=p.prossima||p.classe,nome=k=>esc(D5.CLASSI[k]?.nome||k),V=SQ.classiPossibili(p);
  const tasto=c=>`<button class="bt ${c.id===ora?'sang':'leg'} magia" data-u="crescita:${esc(p.id)}:${c.id}" aria-pressed="${c.id===ora}" ${c.ok&&c.id!==ora?'':'disabled'}><b>${nome(c.id)}</b><span class="xs">${c.id===ora?'i prossimi livelli vanno qui':c.ok?esc(RUOLO5[c.id]||''):esc(c.motivo.replace(/\b(FOR|DES|COS|INT|SAG|CAR)\b/g,x=>glN(x)))}</span></button>`;
- return `<details class="carta mt punti" data-k="crescita"><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i poteri di tutte e due, ma arrivano sempre un po\' dopo rispetto a chi ne ha una sola. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
+ return `<details class="carta mt punti" data-k="crescita" ${APP.aperti.has('crescita')?'open':''}><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i poteri di tutte e due, ma arrivano sempre un po\' dopo rispetto a chi ne ha una sola. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
 }
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 /* dati della scheda v4 di un personaggio 5e: usati dalla scheda e dallo scontro (zaino, scheda dell'alleato) */
@@ -848,7 +863,7 @@ function datiSchedaV4(p){
 }
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 function vSchedaV4(p,s,al,citta,lista){
- let sotto=`<details class="sk4-piu" data-k="sk4piu"><summary>Zaino, mente e oggetti speciali</summary>${menteScheda(p)}<div class="zaino">${specialiBox(p,al)}</div>${zainoBox(p,al,citta)}</details>`;
+ let sotto=segretoScheda(p,s,al)+`<details class="sk4-piu" data-k="sk4piu" ${APP.aperti.has('sk4piu')?'open':''}><summary>Zaino, mente e oggetti speciali</summary>${menteScheda(p)}<div class="zaino">${specialiBox(p,al)}</div>${zainoBox(p,al,citta)}</details>`;
  if(al&&!s.combat&&!s.combat5e)sotto+=`<button class="sk4-link" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
  if(lista.length>1)sotto+=`<div class="sk4-altri"><h2>I tuoi personaggi</h2><div>${lista.map(x=>`<button type="button" class="sk4-altro" data-u="usa:${esc(x.id)}" aria-pressed="${x.id===p.id}">${esc(x.nome)}</button>`).join('')}</div></div>`;
  if(!APP.creaNuovo)sotto+=`<button class="sk4-link" data-u="nuovo_pg">Aggiungi un altro personaggio</button>`;
@@ -946,7 +961,7 @@ function vCreature(s){
   h+=`<li>${IMG?.ha?.(c.img)?`<img src="${esc(IMG.url(c.img))}" alt="" loading="lazy" decoding="async">`:'<span class="cr-vuoto" aria-hidden="true"></span>'}<div><b>${esc(c.nome)}</b>${c.capo?' <small>capo</small>':''}<small class="cr-n">${c.battuti?`Abbattuti: ${c.battuti}`:'Mai abbattuto'}</small>${c.tratto?`<p><i>${esc(c.tratto.nome)}.</i> ${esc(c.tratto.testo)}</p>`:''}${c.note.map(t=>`<p class="cr-dif">${esc(t)}</p>`).join('')}${c.manca?'<p class="mut">C\'è ancora qualcosa da scoprire.</p>':''}</div></li>`}
  return h+'</ul>'}
 function vSappiamo(s){
- const l=C.saputo?C.saputo(s):[];if(!l.length)return '<p class="mut">Quello che capite della storia resta scritto qui, capitolo per capitolo.</p>';
+ const l=(s?.c?.confidati||[]).length?[{titolo:'Tra di voi',voci:s.c.confidati.map(x=>x.testo)}]:[];if(C.saputo)l.push(...C.saputo(s));if(!l.length)return '<p class="mut">Quello che capite della storia resta scritto qui, capitolo per capitolo.</p>';
  return l.map(x=>`<h3>${esc(x.titolo)}</h3><ul class="saputo">${x.voci.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`).join('')}
 function vDiario(){const s=S(),k=PAGINE_DIARIO[APP.diario]?APP.diario:'promesse',pr=s?vPromesse(s):'';
  const corpo=k==='creature'?vCreature(s):k==='sappiamo'?vSappiamo(s):`${pr}${pr?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`;
