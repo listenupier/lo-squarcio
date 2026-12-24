@@ -153,3 +153,13 @@
 :root[data-ui=aaa] #ov .gir .ov-tratti{border-top:1px solid rgba(201,189,166,.28)}
 :root[data-ui=aaa] #ov .gir .ov-tratti li{font:400 15px/1.4 "Noto Serif",Georgia,serif!important;color:#c9bda6!important}
 :root[data-ui=aaa] #ov .gir .ov-tratti b{font-weight:600;color:#e4dac2}
+/* notte al campo, classi e magie in elenco: la riga sotto parte dove parte la scritta */
+:root[data-ui=aaa] .st4 .bt.leg.magia{background-position:22px bottom!important;background-size:calc(100% - 44px) 1px!important}
+/* scheda: gli elenchi da toccare (classi, magie) erano rimasti con le targhe di prima */
+:root[data-ui=aaa] .sk4 .bt.magia{clip-path:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:48px;padding:8px 4px!important;background:linear-gradient(rgba(228,218,194,.2),rgba(228,218,194,.2)) left bottom/100% 1px no-repeat!important;font:400 14px/1.35 "Noto Serif",Georgia,serif!important;color:#c9bda6!important;font-variant:normal!important}
+:root[data-ui=aaa] .sk4 .bt.magia::before,:root[data-ui=aaa] .sk4 .bt.magia::after{display:none!important}
+:root[data-ui=aaa] .sk4 .bt.magia b{font:italic 400 17px/1.25 "Playfair Display","Noto Serif",Georgia,serif!important;color:#e4dac2;letter-spacing:0!important;text-transform:none!important}
+:root[data-ui=aaa] .sk4 .bt.magia .xs{font:400 13.5px/1.35 "Noto Serif",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:#b3a78f!important}
+:root[data-ui=aaa] .sk4 .bt.magia.sang{background:linear-gradient(90deg,rgba(142,28,24,.8),rgba(142,28,24,.3) 70%,transparent)!important;padding-left:12px!important}
+:root[data-ui=aaa] .sk4 .bt.magia.sang .xs{color:#e4dac2!important}
+:root[data-ui=aaa] .sk4 .bt.magia:disabled{opacity:.5!important}

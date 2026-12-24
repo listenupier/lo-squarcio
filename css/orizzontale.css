@@ -52,6 +52,8 @@
  /* in alto a sinistra, accanto al logo; nello scontro niente: copriva il registro */
  :root[data-ui=aaa] #salvato{top:max(18px,env(safe-area-inset-top))!important;left:max(12px,env(safe-area-inset-left))!important}
  :root[data-ui=aaa] body:has(.sv4) #salvato{display:none}
+ /* scheda: scorrendo, il testo passava sotto le voci del menu e non si leggeva niente */
+ :root[data-ui=aaa] .sk4::after{content:"";position:fixed;left:26vw;right:0;top:0;height:54px;background:linear-gradient(90deg,transparent,#0b0a09 12%) 0 0/100% 100%;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent);pointer-events:none;z-index:3}
  /* carta di inizio scontro: con tanti nemici usciva sopra e sotto. Figura a sinistra, testo a destra, e se serve si scorre */
  :root[data-ui=aaa] #ov .box.gir:has(.ov-tratti,.ov-nota){width:min(720px,88vw);max-width:none}
  :root[data-ui=aaa] #ov .gir .carta:has(.ov-tratti,.ov-nota){width:100%!important;max-width:none!important;max-height:calc(100vh - 74px);overflow-y:auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);column-gap:16px;align-content:start}
