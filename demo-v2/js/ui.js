@@ -411,6 +411,7 @@ function vCitta(){
  if(!m.length&&Object.keys(s.pgs||{}).length)h+=`<div class="carta" style="margin-bottom:12px"><b>Nessuno è rimasto.</b><p class="sm" style="margin:4px 0 0">Tutta la compagnia è perduta. Create nuovi ${PGN==='personaggio'?'personaggi':'condannati'} in Scheda e sedetevi: si riparte da questo capitolo.</p></div>`;
  h+=entraBox();
  h+=cresciBox(s,p);
+ h+=notteBox(s,p);
  if(p){const np=m.filter(x=>c.pronti[x.id]).length,pronto=!!c.pronti[p.id];
   /* il banco sta sotto il gettone e quasi nessuno ci arriva: senza armature nuove si perde quasi il doppio degli scontri */
   const cons=is5e(p)&&!pronto?window.SQ_MERCATO5E?.consiglio?.(p,{campo:!!campo}):null;
@@ -734,6 +735,12 @@ h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button 
 /* Poteri di classe e magie note: quello che nello scontro si può davvero usare */
 const STRADE=window.SQ_STRADE5E;
 const scelteDaFare=(s,p)=>s&&p&&is5e(p)?SQ.puntiPendenti(p)+SQ.asiPendenti(p)+SQ.magiePendenti(p)+(STRADE?.pendente(p)?1:0):0;
+/* una cosa sola per notte, a testa: js/campo5e.js */
+function notteBox(s,p){
+ const N=p&&window.SQ_CAMPO5E?.elenco(s,p);if(!N)return '';
+ if(N.fatta)return `<div class="carta mt"><b>Questa notte: ${esc(N.fatta.toLowerCase())}.</b></div>`;
+ return `<div class="carta mt punti"><b>Come passi la notte?</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Una cosa sola a testa. Non si cambia.</p><div class="magie-lista">${N.voci.map(x=>`<button class="bt leg magia" data-u="notte:${esc(p.id)}:${x.id}" ${x.motivo?'disabled':''}><b>${esc(x.nome)}</b><span class="xs">${esc(x.motivo||x.desc)}</span></button>`).join('')}</div></div>`;
+}
 function cresciBox(s,p){
  if(!scelteDaFare(s,p))return '';const q=[[SQ.puntiPendenti(p),'punto da spendere','punti da spendere'],[SQ.asiPendenti(p),'aumento di caratteristica','aumenti di caratteristica'],[SQ.magiePendenti(p),'nuova magia','nuove magie'],[STRADE?.pendente(p)?1:0,'strada da scegliere','']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ');
  return `<div class="carta punti cresci"><div><b>${esc(p.nome)} è più forte</b><p class="xs" style="margin:2px 0 0;color:var(--mut)">Livello ${p.livello||1}: ${q}.</p></div><button class="bt sang" data-u="tab:scheda">Scegli</button></div>`;
@@ -1309,6 +1316,7 @@ document.addEventListener('click',e=>{
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}
   case 'punto5e':{const [pid,st]=v.split(':');return manda({type:'punto5e',pid,stat:st})}
+  case 'notte':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'notte',pid,id})}
   case 'crescita':{const [pid,classe]=v.split(':');SFX.play('pagina');return manda({type:'crescita',pid,classe})}
   case 'strada':{const [pid,strada]=v.split(':');return manda({type:'strada',pid,strada})}
   case 'asi_reset':{APP.asi=null;return render()}

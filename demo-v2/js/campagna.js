@@ -531,6 +531,7 @@ C.applica=(S,a,ctx)=>{
  case 'compra5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si compra in città o al campo';if(!p.v5e)return 'Solo per i personaggi 5e';
   const campo=C.cap(S,c.cap)?.sosta==='campo',e=MC5().compra(p,a.k,{campo});if(e)return e;
   const v=MC5().catalogo(p,{campo}).find(x=>x.k===a.k);_.log(S,`compra ${v?v.nome:'equipaggiamento'}.`,'',p.nome);return}
+ case 'notte':{if(!mio)return 'Non tuo';const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E,r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
  case 'pronto':{if(!mio||p.stato==='morto')return 'Non tuo';if(c.fase!=='citta')return 'Siete già laggiù';c.pronti[p.id]=!c.pronti[p.id];const m=_.nonMorti(S);if(m.length&&m.every(x=>c.pronti[x.id]))return C.iniziaCapitolo(S);return}
  case 'tick':{if(ctx.dev!=='host')return 'No';
   if(c.votoT&&Date.now()-c.votoT>TEMPO_VOTO)return risolvi(S);

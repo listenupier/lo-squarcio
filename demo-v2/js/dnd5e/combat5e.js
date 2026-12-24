@@ -49,7 +49,7 @@
     const adunata = RP.adunata(creature); // Corno di Mirak
     for (const c of creature) {
       const des = R5.mod((c.stats && c.stats.DES) || 10);
-      c.iniziativa = R5.tiraD20({ bonus: des + (c.lato === 'pg' ? adunata : 0) + SP.iniziativa(c) + RZ.iniziativa(c), fortunato: RZ.fortunato(c), rng }).tot;
+      c.iniziativa = R5.tiraD20({ bonus: des + (c.lato === 'pg' ? adunata : 0) + SP.iniziativa(c) + RZ.iniziativa(c) + (c.sveglio || 0), fortunato: RZ.fortunato(c), rng }).tot;
       c.modDes = des;
       s.creature[c.id] = c;
     }
