@@ -1,4 +1,4 @@
-/* Suoni: file fatti con earshot (js/suoni.js → sfx/), con ripiego sintetizzato se un file manca.
+/* Suoni: file fatti con earshot o con scripts/suoni/genera.py (js/suoni.js → sfx/), con ripiego sintetizzato se un file manca.
    Su iPhone l'audio web tace con l'interruttore silenzioso: chiediamo la sessione "playback" (iOS 17+). */
 (function(root){
 const MAP=root.SQ_SUONI||{};
@@ -8,14 +8,17 @@ try{on=localStorage.getItem('sq_audio')!=='0'}catch(e){}
 const LIV={effetti:100,ambiente:100};
 try{Object.assign(LIV,JSON.parse(localStorage.getItem('sq_volumi')||'{}'))}catch(e){}
 for(const k of['effetti','ambiente'])LIV[k]=Math.max(0,Math.min(100,Number.isFinite(+LIV[k])?+LIV[k]:100));
-let bus={};
+let bus={},fondo=null;
 /* al tavolo suona un altro telefono: qui restano solo i suoni di chi tocca e l'avviso del proprio turno */
 let zitto=false;
-const MIEI=new Set(['tocca','gettone','carta_posa','carta_scivola','pagina','errore','pronto']);
+const MIEI=new Set(['tocca','gettone','carta_posa','carta_scivola','pagina','errore','pronto','visione']);
+/* dopo questi il fondo si abbassa per un attimo: secondi */
+const VUOTO={critico:.8,a_terra:1.6};let coperti=0;
 function avvia(){
  if(ctx&&ctx.state==='closed')ctx=null;
  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);
-  for(const k in LIV){bus[k]=ctx.createGain();bus[k].gain.value=LIV[k]/100;bus[k].connect(master)}}catch(e){return null}
+  for(const k in LIV){bus[k]=ctx.createGain();bus[k].gain.value=LIV[k]/100;bus[k].connect(master)}
+  fondo=ctx.createGain();fondo.gain.value=1;fondo.connect(bus.ambiente)}catch(e){return null}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}catch(e){}
   precarica()}
@@ -39,7 +42,7 @@ function prendi(url){
  if(!carica[url])carica[url]=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ko)=>ctx.decodeAudioData(a,ok,ko))).then(b=>buf[url]=b).catch(()=>null);
  return carica[url];
 }
-function precarica(){Object.entries(MAP).forEach(([k,v])=>{if(k.startsWith('_')||k.startsWith('amb'))return;(Array.isArray(v)?v:[v]).forEach(u=>prendi(u))})}
+function precarica(){Object.entries(MAP).forEach(([k,v])=>{if(k.startsWith('_')||(MAP._beds||[]).includes(k)||k.startsWith('amb'))return;(Array.isArray(v)?v:[v]).forEach(u=>prendi(u))})}
 function suona(b,vol=1,quando=0,rate=1){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(bus.effetti);s.start(ctx.currentTime+quando);return s}
 /* ripieghi sintetizzati */
 function rumore(dur,f0,f1,vol=.3,t0=0,q=1){const t=ctx.currentTime+t0,n=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -59,12 +62,16 @@ const SINT={
 };
 function play(n,vol=1,quando=0){
  if(!on||!LIV.effetti||(zitto&&!MIEI.has(n)))return;if(!avvia())return;
+ /* il critico è un colpo secco e poi niente: gli altri suoni del colpo tacciono */
+ if(n==='critico')coperti=Date.now()+500;else if(Date.now()<coperti&&/^(colpo_|urlo)/.test(n))return;
+ if(VUOTO[n])abbassa(VUOTO[n]);
  const u=file(n);
  if(u&&buf[u])return suona(buf[u],vol,quando,.96+Math.random()*.08);
  if(u)prendi(u);
  setTimeout(()=>SINT[n]?.(),quando*1000);
 }
-/* Strati profondi (6-11): bordone sintetico. Più si scende, più è basso, stonato e vuoto. */
+function abbassa(sec){const g=fondo&&fondo.gain;if(!g)return;const t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.15,t+.06);g.setValueAtTime(.15,t+sec);g.linearRampToValueAtTime(1,t+sec+1.2)}
+/* Strati profondi (6-11), se il file non arriva: bordone sintetico. Più si scende, più è basso, stonato e vuoto. */
 function drone(n,mio){
  const k=(n-6)/5,g=ctx.createGain(),f=ctx.createBiquadFilter(),os=[];
  f.type='lowpass';f.frequency.value=520-380*k;f.Q.value=2+6*k;g.gain.value=0;
@@ -72,9 +79,11 @@ function drone(n,mio){
  const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.07+.05*k;lg.gain.value=90;l.connect(lg).connect(f.frequency);l.start();os.push(l);
  const len=ctx.sampleRate*4,nb=ctx.createBuffer(1,len,ctx.sampleRate),d=nb.getChannelData(0);let y=0;for(let i=0;i<len;i++){y=y*.985+(Math.random()-.5)*.06;d[i]=y}
  const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;const nf=ctx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=200+700*(1-k);nf.Q.value=.8;const ng=ctx.createGain();ng.gain.value=.5;ns.connect(nf).connect(ng).connect(g);ns.start();
- f.connect(g);g.connect(bus.ambiente);g.gain.linearRampToValueAtTime(.3-.1*k,ctx.currentTime+4);
+ f.connect(g);g.connect(fondo);g.gain.linearRampToValueAtTime(.3-.1*k,ctx.currentTime+4);
  mio.g=g;mio.s={stop(){os.forEach(o=>{try{o.stop()}catch(e){}});try{ns.stop()}catch(e){}}};
 }
+/* un fondo decodificato pesa 5-14 MB in memoria: si tengono quello che suona e i due degli scontri */
+function sgombra(u){for(const k of MAP._beds||[]){const v=MAP[k];if(v!==u&&!k.startsWith('scontro')){delete buf[v];delete carica[v]}}}
 /* letti d'ambiente in loop, con dissolvenza */
 function ambiente(key){
  if(!on||!key||zitto||!LIV.ambiente){ferma();return}if(bed&&bed.key===key)return;if(!ctx)return;avvia();
@@ -82,7 +91,9 @@ function ambiente(key){
  const dn=/^amb_(\d+)$/.exec(key);
  if(!u&&dn&&+dn[1]>=6){bed=mio;drone(+dn[1],mio);return}
  if(!u)return;bed=mio;
- prendi(u).then(b=>{if(bed!==mio||!b)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(bus.ambiente);s.start();g.gain.linearRampToValueAtTime(.35,ctx.currentTime+3);mio.s=s;mio.g=g});
+ prendi(u).then(b=>{if(bed!==mio)return;if(!b){delete carica[u];if(dn&&+dn[1]>=6)drone(+dn[1],mio);return}sgombra(u);const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(fondo);
+  /* i cicli nuovi hanno 0,1 s in più per parte: si ripete il pezzo in mezzo e l'attacco non si sente */
+  const giro=MAP._giri?.[key];if(giro){s.loopStart=.1;s.loopEnd=.1+giro}s.start();g.gain.linearRampToValueAtTime(.35,ctx.currentTime+3);mio.s=s;mio.g=g});
 }
 function ferma(){if(!bed||!ctx)return;const b=bed;bed=null;if(b.g){const t=ctx.currentTime;b.g.gain.cancelScheduledValues(t);b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+1.5);setTimeout(()=>{try{b.s.stop()}catch(e){}},1700)}}
 root.SQ_SFX={

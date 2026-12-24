@@ -144,3 +144,36 @@ Librerie nel gioco: three.js (MIT).
 ## Modelli 3D
 
 Arredi della mappa e pedine sono modelli originali del progetto, generati con Blender dagli script in `scripts/arredi3d` e `scripts/pedine3d`. Nessun modello o texture di terzi.
+
+## Suoni
+
+I 42 suoni fatti con earshot sono originali del progetto. I 21 del 24 dicembre 2026 li monta `scripts/suoni/genera.py`: registrazioni libere rallentate, filtrate e mescolate con parti create dal codice (vento, respiri, scricchiolii, riverbero). Nessuna fonte chiede la condivisione allo stesso modo o vieta l'uso commerciale.
+
+Le licenze sono quelle dichiarate nei pacchetti da cui vengono i file (`sonic-pi-samples`, `minetest-data`, `fluid-soundfont-gm` di Ubuntu); le pagine di Freesound non sono state riaperte una per una.
+
+| Registrazione | Autore e fonte | Licenza | Dove si sente |
+|---|---|---|---|
+| Tamburo basso (tom) | menegass, freesound.org/s/100065 | CC0 | scontro, scontro_capo, amb_9, ts_morte |
+| Grancassa forte e piano | menegass, freesound.org/s/100051 e 100052 | CC0 | critico, a_terra |
+| Campana | AlaskaRobotics, freesound.org/s/221515 | CC0 | amb_6 (gong) |
+| Campana, porta, urto | hullum, freesound.org/s/415559, 415579 e 415581 | CC0 | amb_6, amb_9, critico |
+| Ronzio | kaligari, freesound.org/s/35392 | CC0 | amb_6 |
+| Colpo basso | Snapper4298, freesound.org/s/157245 | CC0 | amb_11 (cuore) |
+| Bordone | Autistic Lucario, freesound.org/s/195341 | CC0 | amb_11 |
+| Vetro sfregato | ani_music, freesound.org/s/198403 | CC0 | annuncio |
+| Soffio scuro | EcoDTR, freesound.org/s/27281 | CC0 | a_terra |
+| Schiocco | SoundCollectah, freesound.org/s/109400 | CC0 | punto_debole |
+| Corda di chitarra | Suva, freesound.org/s/2410 | CC0 | obiettivo |
+| Coro breve | Exsomniel, freesound.org/s/207809 | CC0 | visione |
+| Acqua | Yuval, freesound.org/s/197023 | CC0 | amb_7, corrente |
+| Lava | Halion, freesound.org/s/17785 | CC0 | amb_11 |
+| Passi sul metallo | mypantsfelldown, freesound.org/s/398937 | CC0 | amb_8 (catene), rumore, lanterna |
+| Metallo | Iwan Gabovitch (qubodup), opengameart.org/users/qubodup | CC0 | amb_8 (catene e chiavi), annuncio, a_terra |
+| Ghiaia | lolamadeus, freesound.org/s/179341 | CC0 | a_terra, rumore |
+| Neve | Ryding, freesound.org/s/94337 | CC0 | nebbia, segreto |
+| Sabbia | worthahep88, freesound.org/s/319224 | CC0 | rumore |
+| Legno tagliato | Sheyvan, freesound.org/s/476113 | CC0 | corrente |
+| Porta di vetro | SkeetMasterFunk69, freesound.org/s/235546 | CC0 | lanterna |
+| Taiko, contrabbasso, archi in tremolo, cori (FluidR3 GM) | Copyright © 2000-2002, 2008 Frank Wen | MIT | scontro, scontro_capo |
+
+Solo codice, senza registrazioni: amb_10, scala.
