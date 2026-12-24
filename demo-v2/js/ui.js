@@ -134,13 +134,13 @@ let tick=null;
 function apriLobby(code,peer){
  APP.mode='host';APP.code=code;LS.set('sq_hostcode',code);LS.del('sq_join');
  NET.host(code,DEV,(m,dev,risp)=>{
-  if(m.type==='ciao'){risp(perChi(dev));return}
+  if(m.type==='ciao'){risp(perChi(dev));SQ_APP.ospite?.(m.ver);return}
   if(m.type==='ai_richiesta'){rispostaMaster(m).then(r=>risp(r));return}
   const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato,{peer,occupato:()=>rientra(code)});
  clearInterval(tick);tick=setInterval(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},2000);
  render();
 }
-function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){APP.S=m.S;LS.set('sq_ospite',{code,S:m.S});sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
+function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){SQ_APP.tavolo?.(m.ver);APP.S=m.S;LS.set('sq_ospite',{code,S:m.S});sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
 /* Salvataggio automatico: a ogni cambiamento sul telefono dell'host; copie di sicurezza a ogni scena e dopo ogni scontro. */
 let saveK='',saveErr=0;
 function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
@@ -168,7 +168,7 @@ async function capoPensa(){
  }catch(e){console.error('capo',e)}
 }
 /* a ogni telefono la sua copia: la Sanità degli altri viaggia chiusa (segreti.js) */
-const perChi=d=>({type:'stato',S:SQ_SEGRETI.perTelefono(APP.S,d)});
+const perChi=d=>({type:'stato',ver:window.SQ_VERSIONE,S:SQ_SEGRETI.perTelefono(APP.S,d)});
 function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondiPer(perChi);
  if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
@@ -294,6 +294,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
    <details class="hv-carica" data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary><img src="${HOME_ART}carica.svg" alt="">Carica un salvataggio</summary><div class="hv-pop"><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" aria-label="Testo del salvataggio"></textarea><button type="button" class="hv-pennellata" data-u="importa">Carica e apri</button>${copie}</div></details>
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
+   ${SQ_APP.modo?.()?'<button type="button" class="hv-link" data-u="installa">Installa il gioco</button>':''}
    <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
   </div>
   </div>
@@ -993,14 +994,14 @@ function vTavoloClassico(){
  <p><b>Combattimento.</b> Al tuo turno trascina una carta azione su un nemico. Il dado lo tira il telefono che ospita. Poi attaccano i mostri.</p>
  <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza e il personaggio torna in superficie svuotato. Si recupera meditando al riposo e al tempio.</p>
  <p><b>Vita a zero.</b> Sei a terra: un alleato può rialzarti. Se lo scontro finisce prima, l'Ordine della Corda ti riporta su senza zaino.</p>`}
- <p class="xs" style="color:var(--mut)">Icone: game-icons.net (Lorc, Delapouite e altri, CC BY 3.0). Suoni fatti con earshot.</p></div>`;
+ <p class="xs" style="color:var(--mut)">Icone: game-icons.net (Lorc, Delapouite e altri, CC BY 3.0). Suoni fatti con earshot e da registrazioni libere: Sonic Pi, Minetest Game (CC0) e FluidR3 di Frank Wen (MIT).</p></div>`;
 }
 
 /* ---------- suoni dal diario ---------- */
 function suoniNuovi(){
  const s=S();if(!s)return;const nuovi=s.log.filter(l=>l.t>APP.logVisto);if(!APP.logVisto){APP.logVisto=s.log[0]?.t||1;return}APP.logVisto=s.log[0]?.t||APP.logVisto;
  let n=0;for(const l of nuovi.reverse()){if(n>2)break;const t=l.txt;let k=null;
-  if(window.SQ_VFX&&/colpisce|manca|danni|abbattuto/.test(t))k=null;else if(/colpisce/.test(t))k=/CRITICO/.test(t)?'colpo_duro':'urlo';else if(/manca/.test(t))k='mancato';else if(/abbattuto/.test(t))k='caduta';else if(/danni/.test(t))k='colpo_lama';
+  if(window.SQ_VFX&&/colpisce|manca|danni|abbattuto/.test(t))k=null;else if(/^racconta: «/.test(t))k='segreto';else if(/colpisce/.test(t))k=/CRITICO/.test(t)?'critico':'urlo';else if(/manca/.test(t))k='mancato';else if(/abbattuto/.test(t))k='caduta';else if(/danni/.test(t))k='colpo_lama';
   else if(/Vittoria/.test(t))k='vittoria';else if(/livello/.test(t))k='livello';else if(/Smarrito|non c'è più/.test(t))k='morte';else if(/compra|lumite/.test(t))k='lumite';else if(/si unisce/.test(t))k='gettone';else if(/Cura|cura|rialza/.test(t))k='cura';else if(/guardia|difesa/.test(t))k='scudo';else if(/Fuga|fuga/.test(t))k='fuga';else if(/Trova|Reperto/.test(t))k='oggetto';
   if(k){SFX.play(k,1,n*.25);n++}}
 }
@@ -1027,16 +1028,17 @@ function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEM
   return{...p,...(aspetto?{aspetto}:{}),...(img&&IM?.files?.[img]?{imgUrl:IM.url(img)}:{})}})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
    Si chiama prima di aggiornare le pedine, così anche chi è appena caduto ha ancora la sua posizione. */
-let ev5eVisto=0,ev5eDi=null;
+let ev5eVisto=0,ev5eDi=null,suoni5eAttesa=[];
 function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_VFX,sul3d=Boolean(V&&b3dCtrl&&b3dCtrl.posizioneSchermo);
  const di=APP.scontro5e||'live:'+(scontro5eAttivo()?.mappa?.id||''),ult=v.eventi.length?v.eventi[v.eventi.length-1].id:0;
  /* scontro nuovo: si mostra dall'inizio (anche i mostri che attaccano per primi); solo a pagina appena aperta su uno scontro live già oltre il primo round il passato non si rigioca */
- if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e&&(scontro5eAttivo()?.round||1)>1;ev5eDi=di;ev5eVisto=appena?ult:0;if(appena)return}
+ if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e&&(scontro5eAttivo()?.round||1)>1;ev5eDi=di;suoni5eAttesa=[];ev5eVisto=appena?ult:0;if(appena)return}
  const nuovi=[],posPrima={};
  for(const e of v.eventi){if(e.id<=ev5eVisto)continue;nuovi.push(e);if(sul3d&&e.a!=null&&!posPrima[e.a]){const p=b3dCtrl.posizioneSchermo(e.a);if(p)posPrima[e.a]=p}}
  /* prima il corpo, poi sangue e numeri: gesto() dice tra quanto arriva il colpo (mappa v4, js/gesti4.js) */
- const lanciaVfx=(e,d=0)=>{const attesa=b3dCtrl?.gesto?.(e)||0;if(attesa)setTimeout(()=>disegnaVfx(e,d),attesa);else disegnaVfx(e,d)};
+ const lanciaVfx=(e,d=0)=>{if(e.tipo==='suono'){SFX.play(e.suono);return}const attesa=b3dCtrl?.gesto?.(e)||0;if(attesa)setTimeout(()=>disegnaVfx(e,d),attesa);else disegnaVfx(e,d)};
  const disegnaVfx=(e,d=0)=>{
+  if(e.tipo==='colpo'&&e.crit&&e.inflitti>0)SFX.play('critico');
   if(!V)return;
   const p=(b3dCtrl?.posizioneSchermo?.(e.a))||posPrima[e.a];
   if(!p)return;
@@ -1051,9 +1053,14 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  const tiriSet=new Set((window.SQ_DADO3D?.tiriDaMostrare?window.SQ_DADO3D.tiriDaMostrare(nuovi):[]).map(e=>e.id));
  let k=0;
  const paroleDi=orig=>nuovi.filter(e=>e.tipo==='parola'&&e.dopo===orig.id).forEach((e,i)=>setTimeout(()=>lanciaVfx(e),650+i*500));
- for(const e of nuovi){if(e.tipo==='parola'&&tiriSet.has(e.dopo))continue;if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
+ /* un suono aspetta il suo dado anche se quel dado è in fila da prima: la caduta non si sente prima del colpo */
+ const inFila=new Set([...tiriSet,...(window.SQ_DADO3D?.sospesi?.()||[]).map(e=>e.id)]);
+ const suoniDi=orig=>{const ora=suoni5eAttesa.filter(e=>e.dopo===orig.id);suoni5eAttesa=suoni5eAttesa.filter(e=>e.dopo!==orig.id);ora.forEach((e,i)=>setTimeout(()=>lanciaVfx(e),500+i*400))};
+ /* il dado è sparito dalla fila senza cadere (tavolo chiuso, turno saltato): resta solo l'ultimo suono */
+ const persi=suoni5eAttesa.filter(e=>!inFila.has(e.dopo));if(persi.length){suoni5eAttesa=suoni5eAttesa.filter(e=>inFila.has(e.dopo));lanciaVfx(persi[persi.length-1])}
+ for(const e of nuovi){if(e.tipo==='parola'&&tiriSet.has(e.dopo))continue;if(e.tipo==='suono'&&inFila.has(e.dopo)){suoni5eAttesa.push(e);continue}if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
  /* dopo il ridisegno: se si apre la carta dell'incontro, i dadi la aspettano */
- if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>{lanciaVfx(orig,0);paroleDi(orig)},
+ if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>{lanciaVfx(orig,0);paroleDi(orig);suoniDi(orig)},
   folla:Object.values(scontro5eAttivo().creature).filter(c=>c.lato==='pg'&&!c.alleato).length>=5,
   /* i tiri dei mostri, degli alleati e degli altri giocatori scorrono da soli: si tocca solo per i propri */
   automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
@@ -1180,7 +1187,8 @@ function render(){
  prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);quasiTuo();
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  const zitto=!!altoparlante();if(SFX.zitto!==zitto)SFX.zitto=zitto;
- if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
+ suonaVisione();
+ const lotta=fondoScontro();if(lotta)SFX.ambiente(lotta);else if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
 }
 /* Sul telefono l'esito della prova nasce sotto la storia e la scena nuova restava a metà pagina: a ogni passo si va dove c'è da leggere.
    Prima si lascia finire il dado, così l'esito non si legge in anticipo. */
@@ -1207,7 +1215,7 @@ function mostraFlash(){
  const D=window.SQ_DADO3D,aspettaScossa=f.k==='dado'&&Boolean(window.WebGLRenderingContext&&(D?.deveAspettareScossa?D.deveAspettareScossa():D?.scossaAttiva?.()&&!D.ridotto?.()));
  if(f.k==='dado'){h=`<div class="box">${aspettaScossa?`<div class="tiro-scossa-msg ov-scossa" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:''}<div class="ov-num-wrap"><span class="tiro-d-lbl">d20</span><b class="ov-num">${f.d|0}</b></div><div class="dado">${D?D.html(f.d):dado(f.d)}</div><div class="ombra"></div><div class="es ${f.ok?'ok':'ko'}">${esc(f.esito)}</div><p><b>${esc(f.chi)}</b>: ${esc(f.az)}. Totale <b>${f.tot}</b></p></div>`;dur=2600}
  else if(f.k==='scena'){h=`<div class="box ov-luogo"><div class="titolo">${esc(f.tit)}</div></div>`;dur=1500;SFX.play('carta_gira')}
- else if(f.k==='capitolo'){const ci=IMG?.ha?.('cap_'+String(S().c.cap+1).padStart(2,'0'))?'cap_'+String(S().c.cap+1).padStart(2,'0'):'';h=`${ci&&V2?`<img class="ov-cap" src="${esc(IMG.url(ci))}" alt="">`:''}<div class="box${ci&&V2?' ov-luogo':''}"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');SFX.play('corda',.8,.4)}
+ else if(f.k==='capitolo'){const ci=IMG?.ha?.('cap_'+String(S().c.cap+1).padStart(2,'0'))?'cap_'+String(S().c.cap+1).padStart(2,'0'):'';h=`${ci&&V2?`<img class="ov-cap" src="${esc(IMG.url(ci))}" alt="">`:''}<div class="box${ci&&V2?' ov-luogo':''}"><p class="mn" style="font-size:18px;color:var(--ottone2)">${esc(f.tit)}</p><div class="titolo">${esc(f.sub)}</div><p class="mut">${esc(STRATI[f.strato]?.n||'')}</p></div>`;dur=3200;SFX.play('pagina');/* strato nuovo: la corda scorre a lungo e non arriva */const nuovo=f.strato!==C.CAP[S().c.cap-1]?.strato;SFX.play(nuovo?'scala':'corda',nuovo?1:.8,.4)}
  else if(f.k==='carta'){const art=f.img?.mostro?mostro(f.img.mostro):f.img?.oggetto?`<div style="padding:20px;color:var(--ink-1)">${ico('o_'+f.img.oggetto,'')}</div>`:vignetta('ossa',S().strato);h=`<div class="box gir"><div class="carta"><div class="art">${art}</div><div class="nm" style="font-size:22px;text-align:center">${esc(f.tit)}</div><p class="sm" style="margin:4px;color:var(--mut)">${esc(f.sub)}</p>${f.nota?`<p class="ov-nota">${esc(f.nota)}</p>`:''}${(f.tratti||[]).length?`<ul class="ov-tratti">${f.tratti.map(t=>`<li><b>${esc(t.chi)}: ${esc(t.nome.toLowerCase())}.</b> ${esc(t.testo)}</li>`).join('')}</ul>`:''}</div></div>`;if(f.nota||(f.tratti||[]).length)dur=9000;SFX.play('carta_gira');if(f.img?.mostro)SFX.play('ringhio',.9,.5)}
  else{h=`<div class="box"><div class="titolo" style="color:${f.k==='vittoria'?'var(--carta)':'var(--sangl)'}">${esc(f.tit)}</div><p>${esc(f.sub||'')}</p></div>`;SFX.play({vittoria:'vittoria',sconfitta:'sconfitta',morte:'morte',citta:'pagina',missione:'livello'}[f.k]||'carta_gira')}
  if(f.vinto&&f.k!=='dado'){h=`<div class="box ov-vinto"><div class="titolo">Vittoria</div><p>${esc(f.vinto)}</p></div>`+h;dur=Math.max(dur,3600);SFX.play('vittoria')}
@@ -1239,6 +1247,12 @@ function mostraFlash(){
   else{lanciaOv()}
  }else{ov.classList.remove('solo3d');chiudiOv(dur);if(f.k==='dado')try{window.SQ_ESITO_V4?.mostra(SQ_ESITO_V4.daFlash(f))}catch(x){console.error('esito v4',x)}}
 }
+/* Il fondo dello scontro: finché si combatte copre quello dello strato, più vicino e con il coro se c'è un capo */
+function fondoScontro(){const sc=scontro5eAttivo();if(!sc)return S()?.combat?'scontro':'';if(sc.finito)return '';
+ return Object.values(sc.creature||{}).some(c=>c.lato!=='pg'&&['capo','boss'].includes(c.ruolo))?'scontro_capo':'scontro'}
+/* una visione comparsa su questo telefono: si sente una volta sola, e solo qui */
+let visioneVista='';
+function suonaVisione(){const t=document.querySelector('.visione')?.textContent||'';if(t&&t!==visioneVista)SFX.play('visione');visioneVista=t}
 let avvisato='';
 /* da tre eroi in su: chi viene dopo lo sa prima, così pensa la mossa mentre gli altri giocano */
 let quasiVisto='';
@@ -1353,6 +1367,7 @@ document.addEventListener('click',e=>{
   case 's5e_suono':return pannelloSuoni(true);
   case 's5e_conferma':{const q=vista5()?.selezione;if(q)tocca5e(q);return}
   case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
+  case 'installa':{const sv=LS.get('sq_lobby');return SQ_APP.installa(sv?.v===3?JSON.stringify(sv):'')}
   case 'toggle_scossa':{
    const D=window.SQ_DADO3D;if(!D)return;
    const ora=!D.scossaAttiva();
@@ -1426,9 +1441,17 @@ document.addEventListener('click',e=>{
 /* ---------- avvio ---------- */
 render();
 if(NET.LOCALE&&APP.mode==='home')stato('Un solo telefono',true); /* prova su un telefono: niente «Non collegato» */
-const t0=(Q.get('t')||'').toUpperCase();
-if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
-else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
+/* gioco installato (js/app.js): prima si guarda se c'è una versione nuova, poi ci si siede al tavolo */
+SQ_APP.contesto=()=>({casa:APP.mode==='home',scrive:['jc','tn','imp'].some(i=>document.getElementById(i)?.value&&document.getElementById(i).value!==(Q.get('t')||''))});
+SQ_APP.prima=()=>NET.chiudi();
+SQ_APP.cambiato=()=>{if(APP.mode==='home')render()};
+function siediti(){
+ if(APP.mode!=='home')return; /* nell'attesa ha già toccato qualcosa: decide chi gioca */
+ const t0=(Q.get('t')||'').toUpperCase();
+ if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
+ else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
+}
+if(SQ_APP.pronto)SQ_APP.pronto.then(siediti);else siediti();
 /* Demo per controlli visivi: ?locale&demo=combat&strato=7&m=ergastolano,guardiano_ceppi (non usata nel gioco normale) */
 (function(){const Q=new URLSearchParams(location.search);if(!Q.has('demo'))return;
  const st=Math.max(0,Math.min(11,+Q.get('strato')||0));

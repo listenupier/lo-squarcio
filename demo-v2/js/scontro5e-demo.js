@@ -107,15 +107,26 @@
     if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };
     return null;
   }
+  // quello che si sente e non viene da un colpo (js/suoni.js): il nome del suono, o niente
+  const SUONO_PAROLA = { 'si prepara': 'annuncio', 'punto debole': 'punto_debole', 'ti sentono': 'rumore', lanterna: 'lanterna' };
+  function suonoDi(e, s) {
+    if (e.tipo === 'tratto') return SUONO_PAROLA[e.parola] || null;
+    if (e.tipo === 'ts_morte' || e.tipo === 'corrente') return e.tipo;
+    if (e.tipo === 'cade') return s && s.creature[e.id] && s.creature[e.id].lato === 'pg' ? 'a_terra' : null;
+    if (e.tipo === 'nascondi') return e.riuscito && s && s.regola === 'nebbia' ? 'nebbia' : null;
+    if (e.tipo === 'fine') return e.obiettivo ? 'obiettivo' : null;
+    return null;
+  }
   function aggiungiLog(demo, eventi) {
     if (!demo.eventi) demo.eventi = [];
     for (const e of eventi || []) {
       if (e.testo) demo.log.push(e.testo);
-      const x = evStrutturato(e);
-      if (x) {
+      const suono = suonoDi(e, demo.scontro);
+      for (const x of [evStrutturato(e), suono && { tipo: 'suono', suono, a: e.id }]) {
+        if (!x) continue;
         const ult = demo.eventi.length ? demo.eventi[demo.eventi.length - 1].id : 0;
-        // una parola («si rialza», «avvelenato») aspetta il dado che l'ha causata: «dopo» è quel tiro
-        const tiro = x.tipo === 'parola' && [...demo.eventi].reverse().find((y) => y.tiro);
+        // una parola («si rialza», «avvelenato») o un suono aspettano il dado che li ha causati: «dopo» è quel tiro
+        const tiro = (x.tipo === 'parola' || x.tipo === 'suono') && [...demo.eventi].reverse().find((y) => y.tiro);
         demo.eventi.push({ id: ult + 1, ...x, ...(tiro ? { dopo: tiro.id } : {}) });
       }
     }
