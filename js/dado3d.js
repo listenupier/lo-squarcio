@@ -39,7 +39,7 @@ const D3={
     ctx.fillStyle=`rgb(${Math.round(70+150*lum)},${Math.round(62+140*lum)},${Math.round(52+120*lum)})`;ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle='#111113';ctx.lineJoin='round';ctx.stroke();
     if(s.z>.35){const cx=(s.a[0].x+s.a[1].x+s.a[2].x)/3,cy=(s.a[0].y+s.a[1].y+s.a[2].y)/3;
-     ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle='#2a0d10';ctx.font=`800 ${Math.round(W*.14)}px "Grenze Gotisch",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})()),0,0);ctx.restore()}
+     ctx.save();ctx.translate(cx,cy);ctx.scale(s.z,1);ctx.fillStyle='#2a0d10';ctx.font=`800 ${Math.round(W*.14)}px "Grenze Gotisch",serif`;ctx.textAlign='center';ctx.textBaseline='middle';const num=s.i===fi?n:(()=>{const m=(s.i*7+3)%20+1;return m===n?21-n:m})();ctx.fillText(String(num),0,0);if(num===6||num===9)ctx.fillRect(-W*.045,W*.062,W*.09,W*.016);ctx.restore()}
    }
   };
   if(ridotto()){draw(front);return} /* niente rotazione: la faccia del risultato, subito */
@@ -58,7 +58,9 @@ const D3={
    inizializzazione singola con dimensioni viewport esplicite, lanci serializzati, clearDice prima di ogni tiro,
    nessuna ricreazione di canvas WebGL su errori/timeout di un singolo roll. */
 let box=null,prova=null,lancioCoda=Promise.resolve();
-const carica=()=>new Promise((ok,ko)=>{if(root['dice-box-threejs'])return ok();const sc=document.createElement('script');sc.src='lib/dice-box-threejs.umd.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
+/* ogni nascondi() scade i lanci chiesti prima: uno rimasto indietro non parte a schermo ormai cambiato e non fa aspettare quello dopo */
+let giroLancio=0,scadi=null;
+const carica=()=>new Promise((ok,ko)=>{if(root['dice-box-threejs'])return ok();const sc=document.createElement('script');sc.src='lib/dice-box-threejs.umd.js?v=2';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
 const inizializzaFisico=()=>{
  if(prova)return prova;
  prova=(async()=>{
@@ -87,23 +89,60 @@ const zonaDadi=h=>{
  Object.assign(h.style,{position:'fixed',left:z.l+'px',top:z.t+'px',width:z.w+'px',height:z.h+'px'});
  if(box&&box.setDimensions&&(h.dataset.w!=String(z.w)||h.dataset.h!=String(z.h))){try{box.setDimensions({x:z.w,y:z.h});h.dataset.w=z.w;h.dataset.h=z.h}catch(x){}}
 };
+/* il dado fermo si gira verso chi guarda: numero uscito dritto, un po' più grande. Prima restava storto e di lato, e non si capiva quale fosse */
+const STORTO=-7.5*Math.PI/180; /* la libreria scrive i numeri del d20 inclinati di 7,5 gradi */
+const POSA_MS=260,POSA_SCALA=1.35;
+const mettiInPosa=()=>{
+ try{
+  const m=box&&box.diceList&&box.diceList[0];if(!m||!m.geometry||!box.camera||!box.renderer)return;
+  const g=m.geometry,P=g.getAttribute('position').array,U=g.getAttribute('uv').array,N=g.getAttribute('normal').array;
+  const q0=[m.quaternion.w,m.quaternion.x,m.quaternion.y,m.quaternion.z];
+  let su=null;for(const gr of g.groups){if(gr.materialIndex===0)continue;const n=qRot(q0,[N[gr.start*3],N[gr.start*3+1],N[gr.start*3+2]]);if(!su||n[2]>su.n[2])su={n,i:gr.start,mat:gr.materialIndex}}
+  if(!su)return;
+  /* verso del numero: dove cresce la v della texture sulla faccia */
+  const p=k=>[0,1,2].map(j=>P[(su.i+k)*3+j]),uv=k=>[U[(su.i+k)*2],U[(su.i+k)*2+1]];
+  const [a,b,c]=[p(0),p(1),p(2)],[ua,ub,uc]=[uv(0),uv(1),uv(2)];
+  const e1=b.map((x,j)=>x-a[j]),e2=c.map((x,j)=>x-a[j]),d1=[ub[0]-ua[0],ub[1]-ua[1]],d2=[uc[0]-ua[0],uc[1]-ua[1]],det=d1[0]*d2[1]-d2[0]*d1[1];
+  if(!det)return;
+  const cam=norm([box.camera.position.x-m.position.x,box.camera.position.y-m.position.y,box.camera.position.z-m.position.z]);
+  const q1=qMul(qFromTo(su.n,cam),q0),alto=norm(qRot(q1,e1.map((x,j)=>(e2[j]*d1[0]-x*d2[0])/det)));
+  const vert=norm([0,1,0].map((x,j)=>x-cam[j]*cam[1]));
+  const ang=Math.atan2(dot(cross(alto,vert),cam),dot(alto,vert))+STORTO,q2=qMul(qAx(cam,ang),q1);
+  const segno=q0.reduce((t,x,j)=>t+x*q2[j],0)<0?-1:1,t0=performance.now(),z0=m.position.z,x0=m.position.x,y0=m.position.y;
+  /* le altre facce si spengono: resta un numero solo da leggere */
+  const spente=(Array.isArray(m.material)?m.material:[]).filter((x,i)=>i!==su.mat&&x&&x.color).map(x=>({c:x.color,da:[x.color.r,x.color.g,x.color.b]}));
+  const passo=()=>{
+   if(!box||box.diceList[0]!==m)return;
+   const t=Math.min(1,(performance.now()-t0)/POSA_MS),e=ease(t),q=q0.map((x,j)=>x+(q2[j]*segno-x)*e),l=Math.hypot(...q);
+   m.quaternion.set(q[1]/l,q[2]/l,q[3]/l,q[0]/l);const k=1+(POSA_SCALA-1)*e;m.scale.set(k,k,k);m.position.z=z0*k;const w=1-.12*e;m.position.x=x0*w;m.position.y=y0*w; /* un poco verso il centro: ingrandito non esce dal riquadro */
+   for(const f of spente){const l=1-.62*e;f.c.setRGB(f.da[0]*l,f.da[1]*l,f.da[2]*l)}
+   box.renderer.render(box.scene,box.camera);
+   if(t<1)requestAnimationFrame(passo);
+  };
+  passo();
+ }catch(x){console.error('posa del dado',x)}
+};
 D3.fisico=n=>{
  if(ridotto()||!root.WebGLRenderingContext)return Promise.resolve(false);
- const val=Math.max(1,Math.min(20,n|0));
+ const val=Math.max(1,Math.min(20,n|0)),giro=giroLancio;
  const esegui=async()=>{
+  if(giro!==giroLancio)return false;
   const okInit=await inizializzaFisico();
-  if(!okInit||!box)return false;
+  if(!okInit||!box||giro!==giroLancio)return false;
   let timerId=null;
   try{
    const h=document.getElementById('dadi3d');
    if(h){h.classList.add('on');zonaDadi(h)}
    try{box.clearDice&&box.clearDice()}catch(x){}
    const timeout=new Promise((_,r)=>{timerId=setTimeout(()=>r('timeout'),4500)});
-   await Promise.race([box.roll('1d20@'+val),timeout]);
-   clearTimeout(timerId);
+   const scaduto=new Promise(ok=>{scadi=()=>ok('scaduto')});
+   const come=await Promise.race([box.roll('1d20@'+val),timeout,scaduto]);
+   clearTimeout(timerId);scadi=null;
+   if(come==='scaduto')return false;
+   mettiInPosa();
    return true;
   }catch(e){
-   clearTimeout(timerId);
+   clearTimeout(timerId);scadi=null;
    try{box.clearDice&&box.clearDice()}catch(x){}
    return false;
   }
@@ -218,7 +257,7 @@ function rinnovaPermessoAlTocco(){
 }
 if(scossaAttiva()){avviaSentinella();rinnovaPermessoAlTocco()}
 D3.SOGLIA_SCOSSA=SOGLIA_SCOSSA;D3.ascoltaScossa=ascoltaScossa;D3.chiediPermessoScossa=chiediPermessoScossa;D3.scossaAttiva=scossaAttiva;D3.impostaScossa=impostaScossa;D3.deveAspettareScossa=deveAspettareScossa;
-D3.nascondi=()=>{const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
+D3.nascondi=()=>{giroLancio++;if(scadi){scadi();scadi=null}const h=document.getElementById('dadi3d');if(h){h.classList.remove('on');try{box&&box.clearDice()}catch(e){}}};
 /* ---- Overlay del tiro nello scontro 5e: per ogni attacco/tiro un d20 che ruota ~900ms, poi il numero grande,
    la riga «valore + mod = totale contro CA/CD» e l'esito. Parte pura (modello) + parte DOM (mostraTiri). ---- */
 const TIRO_MS={rotazione:900,totale:1800,uscita:200};
@@ -308,6 +347,7 @@ const cartaHtml=(m,usaFisico,attesaScossa,cnt)=>(m.chi||cnt?`<div class="tiro-ch
   (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'')+
   (usaFisico?`<button type="button" class="tiro-avanti bt sang">${attesaScossa?'Lancia ora':'Avanti'}</button>`:'');
 const svelaEsito=(c,m,orig,o)=>{
+ if(attivo&&attivo.el===c)attivo.fermoDa=Date.now();
  if(c.classList&&c.classList.remove)c.classList.remove('attesa-scossa','lanciando');
  c.classList.add('fermo');
  const btn=c.querySelector&&c.querySelector('.tiro-avanti');
@@ -347,9 +387,10 @@ const prossimoTiro=()=>{
  c.setAttribute('role','status');c.setAttribute('aria-live','polite');
  c.innerHTML=cartaHtml(m,usaFisico,aspettaScossa,cnt);
  contenitore().appendChild(c);
- attivo={el:c,inizio:Date.now(),durata:T.totale,attesaUtente:usaFisico,lanciato:false,fermo:false};D3.tiriMostrati++;
+ attivo={el:c,m,orig,o,auto,inizio:Date.now(),durata:T.totale,attesaUtente:usaFisico,lanciato:false,fermo:false,fermoDa:0};D3.tiriMostrati++;
  if(usaFisico){
-  /* un solo dado fisico 3D per tiro: se Scuoti è attivo aspetta lo scuotimento (o "Lancia ora"), poi atterra e resta visibile finché si preme Avanti */
+  /* un solo dado fisico 3D per tiro: se Scuoti è attivo aspetta lo scuotimento (o "Lancia ora"), poi atterra e resta visibile MIO_AVANTI_MS; «Avanti» lo chiude prima.
+     Non deve mai aspettare un tocco: chi gioca senza premerlo si ritrovava tutti i tiri dopo fermi in fila, e i caduti in piedi */
   const lancia=()=>{
    if(!attivo||attivo.el!==c||attivo.lanciato)return;
    attivo.lanciato=true;
@@ -364,7 +405,7 @@ const prossimoTiro=()=>{
    D3.fisico(m.dadi[0].n).then(ok=>{
     if(!attivo||attivo.el!==c)return;
     attivo.fermo=true;
-    if(ok){svelaEsito(c,m,orig,o);if(auto){attivo.attesaUtente=false;tiroT.push(setTimeout(()=>{if(attivo&&attivo.el===c)saltaTiro()},D3.AUTO_AVANTI_MS))}}
+    if(ok){svelaEsito(c,m,orig,o);attivo.attesaUtente=false;attivo.durata=Date.now()-attivo.inizio+(auto?D3.AUTO_AVANTI_MS:D3.MIO_AVANTI_MS);tiroT.push(setTimeout(()=>{if(attivo&&attivo.el===c)saltaTiro()},auto?D3.AUTO_AVANTI_MS:D3.MIO_AVANTI_MS))}
     else{attivo.attesaUtente=false;c.classList.remove('solo3d','lanciando');avvia2D(c,m,orig,o,T,rot)}
    });
   };
@@ -386,11 +427,35 @@ const prossimoTiro=()=>{
 };
 D3.tiriMostrati=0;
 D3.AUTO_AVANTI_MS=1300; /* quanto resta visibile il dado di un mostro prima del tiro dopo */
+D3.MIO_AVANTI_MS=2600; /* il tuo: il tempo di leggere numero ed esito */
+const CADE_MS=700; /* dopo l'atterraggio il colpito resta ancora un attimo: si vede il gesto, poi cade */
+const smaltisci=tieniAttivo=>{
+ const resto=(!tieniAttivo&&attivo&&!attivo.fermoDa?[{m:attivo.m,orig:attivo.orig,opz:attivo.o}]:[]).concat(coda);
+ if(tieniAttivo){coda=[];batchTot=batchIdx}else chiudiTiro();
+ for(const v of resto)if(v.opz&&v.opz.onAtterra)try{v.opz.onAtterra(v.m,v.orig)}catch(x){}
+};
+/* tiri non ancora raccontati: quelli in fila e quello in aria (o appena fermo) */
+D3.sospesi=()=>(attivo&&(!attivo.fermoDa||Date.now()-attivo.fermoDa<CADE_MS)?[attivo.orig]:[]).concat(coda.map(v=>v.orig));
+/* Pedine da disegnare finché i dadi rotolano: chi è già caduto resta in piedi solo se il SUO tiro è sospeso
+   e solo se nessuno ha preso la sua casella. Mai due figure nella stessa casella. La Vita resta quella di prima, con la stessa regola. */
+D3.pedineInCampo=(vive,prima,sospeso)=>{
+ const ids=new Set(vive.map(p=>p.id)),prese=new Set(vive.map(p=>p.x+','+p.y)),hp=new Map(prima.map(p=>[p.id,p.hp])),caduti=[];
+ for(const p of prima.slice().reverse()){
+  const k=p.x+','+p.y;
+  if(p.tipo!=='mostro'||ids.has(p.id)||!sospeso(p.id)||prese.has(k))continue;
+  prese.add(k);caduti.unshift({...p,turno:false,cade:true});
+ }
+ return vive.map(p=>hp.has(p.id)&&sospeso(p.id)?{...p,hp:hp.get(p.id)}:p).concat(caduti);
+};
 D3.mostraTiri=(eventi,opz={})=>{
  if(typeof document==='undefined')return 0;
  const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome),orig,opz}));
  if(!nuovi.length)return 0;
  tiroOpz=opz;
+ /* il giocatore ha già fatto la mossa dopo: il suo tiro fermo si chiude, quelli ancora in fila mostrano subito i loro numeri. Così la fila non cresce mai oltre l'ultima mossa */
+ const suo=v=>{try{return Boolean(v.opz.automatico)&&!v.opz.automatico(v.orig)}catch(x){return false}};
+ if(attivo&&attivo.fermoDa&&!attivo.auto&&!coda.length)togliCarta();
+ else if((attivo||coda.length)&&nuovi.some(suo))smaltisci(attivo&&!attivo.auto&&!attivo.fermoDa);
  if(!attivo&&!coda.length){batchTot=nuovi.length;batchIdx=0}
  else{batchTot+=nuovi.length}
  coda=coda.concat(nuovi);

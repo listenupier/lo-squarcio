@@ -183,3 +183,17 @@ test('colpo a vuoto: la grafica sa se è stato parato, schivato o solo sbagliato
   assert.equal(difesaDi({ modDes: 1 }, { tot: 15, fumble: true }), 'vuoto');
   assert.equal(difesaDi({ modDes: 1, schivata: true }, { tot: 15 }), 'schivata');
 });
+
+test('colpo mancato: la frase dice la soglia vera, non solo la Classe Armatura della scheda', () => {
+  // Velocità: +2. Tiro 9 + 5 = 14, che supera 12 ma serviva 15
+  const m = creatura('m', 'mostri', 3, 2, { ca: 13, condizioni: [{ id: 'velocizzato', fonte: 'x' }] });
+  let s = scontro([creatura('a', 'pg', 2, 2), m], [20, 1]);
+  let r = CB.azione(s, { tipo: 'attacca', bersaglio: 'm' }, { rng: seqRng([d20(9)]) });
+  let ev = r.eventi.find((e) => e.a === 'm');
+  assert.equal(ev.colpito, false);
+  assert.equal(ev.testo, 'a manca m: fa 14, serviva almeno 15 (Classe Armatura 13, più 2 per ripari e protezioni).');
+  s = scontro([creatura('a', 'pg', 2, 2), creatura('m', 'mostri', 3, 2)], [20, 1]);
+  r = CB.azione(s, { tipo: 'attacca', bersaglio: 'm' }, { rng: seqRng([d20(3)]) });
+  ev = r.eventi.find((e) => e.a === 'm');
+  assert.equal(ev.testo, 'a manca m: fa 8, serviva almeno 12 (la sua Classe Armatura).');
+});

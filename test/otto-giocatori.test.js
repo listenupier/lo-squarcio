@@ -38,13 +38,13 @@ test('scontro da 5 a 8: posti liberi per tutti, eroi e nemici da parti opposte, 
     const cs = Object.values(st.scontro.creature), pg = cs.filter((c) => c.lato === 'pg'), nem = cs.filter((c) => c.lato === 'mostri');
     assert.equal(pg.length, n);
     assert.ok(nem.length >= 5 && nem.length <= 6, `${n} giocatori, ${nem.length} nemici`);
-    assert.equal(st.scontro.mappa.cols, (variante ? variante.cols : 10) + 2);
+    assert.equal(st.scontro.mappa.cols, (variante ? variante.cols : 12) + 2);
   }
 });
 
 test('partenza a 8: nessuno sovrapposto o dentro un muro, distanza di almeno 3 caselle fra gli schieramenti', () => {
   const MP = require('../js/mapgen.js');
-  for (let seed = 1; seed <= 60; seed++) for (const [cols, rows] of [[12, 8], [10, 6], [10, 7]]) {
+  for (let seed = 1; seed <= 60; seed++) for (const [cols, rows] of [[14, 9], [12, 9], [12, 8], [10, 6], [10, 7]]) {
     const m = MP.generaStanza({ strato: seed % 12, seed, cols, rows }), occ = new Set();
     const pg = DM.celleLibere(m, m.spawnPg, 8, occ), nem = DM.celleLibere(m, m.spawnMostri, 6, occ);
     assert.equal(pg.length + nem.length, 14);
