@@ -178,7 +178,7 @@
       G.copertura(s.mappa, [], p, m).livello < 3 });
   }
 
-  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, cols = 10, rows = 8, vitaMostri = 1, rng = Math.random } = {}) {
+  function avvia({ strato = 0, seed = 1, giocatori = 2, archetipi = null, livello = null, nMostri = null, cols = 10, rows = 8, vitaMostri = 1, capo = false, rng = Math.random } = {}) {
     archetipi = archetipi || ORDINE_ARCHETIPI.slice(0, Math.max(1, Math.min(5, giocatori)));
     nMostri = nMostri || mostriPerGiocatori(archetipi.length);
     livello = livello || livelloPerStrato(strato);
@@ -189,10 +189,10 @@
     const creature = archetipi.map((a, i) => CR.daPg(R5.creaDaArchetipo(a, { id: `pg_${a}`, livello }), postiPg[i]));
     const pool = mostriDelloStrato(strato);
     postiM.forEach((pos, i) => {
-      const m = pool[Math.floor(rng() * pool.length)];
+      const m = capo && !i ? NV2.capo(Math.max(0, Math.min(11, strato))) : pool[Math.floor(rng() * pool.length)];
       const scheda = m.v2 ? m : BR.convertiMostroLegacy(m, strato);
       const c = CR.daMostro(scheda, pos, `m${i + 1}`);
-      c.nome = postiM.length > 1 ? `${scheda.nome} ${i + 1}` : scheda.nome;
+      c.nome = postiM.length > 1 && !(capo && !i) ? `${scheda.nome} ${i + 1}` : scheda.nome;
       if (vitaMostri !== 1) { c.hpMax = Math.max(1, Math.round(c.hpMax * vitaMostri)); c.hp = c.hpMax; }
       creature.push(c);
     });
@@ -466,7 +466,7 @@
       }
       const pr = probabilita(c, bers, attacco, lista(demo), s.mappa);
       demo.selezione = { x: cella.x, y: cella.y, tipo: 'attacca', bersaglio: bers.id, anteprima: { attacco: attacco.id, ...pr } };
-      return fine(`${seconda ? 'Seconda arma (azione bonus): ' : ''}${attacco.nome} contro ${bers.nome}: ${Math.round(pr.probabilita * 100)}% di colpire${pr.motivi.length ? ` (${pr.motivi.join(', ')})` : ''}. Tocca di nuovo per attaccare.`);
+      return fine(`${seconda ? 'Seconda arma (azione bonus): ' : ''}${attacco.nome} contro ${bers.nome}: ${Math.round(pr.probabilita * 100)}% di colpire${pr.motivi.length ? ` (${pr.motivi.join(', ')})` : ''}.${ST.farebbePagare(bers) ? ` ${bers.nome} te la farà pagare.` : ''} Tocca di nuovo per attaccare.`);
     }
     if (bers) {
       demo.selezione = null;
@@ -489,7 +489,7 @@
     const opportunita = opportunitaLungo(demo, c, percorso);
     demo.selezione = { x: cella.x, y: cella.y, tipo: 'muovi', anteprima: { percorso, costo: raggiunte.get(k).costo, opportunita } };
     const ingombro = !c.passoLieve && percorso.some((p) => G.difficile(s.mappa, G.chiave(p.x, p.y)));
-    return fine(`${raggiunte.get(k).costo} ${raggiunte.get(k).costo === 1 ? 'passo' : 'passi'}${ingombro ? ' (il terreno ingombro ne costa due)' : ''}${ST.pericolo(s).some((q) => q.x === cella.x && q.y === cella.y) ? '. Attenzione: lì sta per cadere il colpo' : ''}${opportunita.length ? `. Attenzione: uscendo dalla loro portata ti colpiranno al volo ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
+    return fine(`${raggiunte.get(k).costo} ${raggiunte.get(k).costo === 1 ? 'passo' : 'passi'}${ingombro ? ' (il terreno ingombro ne costa due)' : ''}${ST.preso(s, c, cella) ? '. Attenzione: lì sta per cadere il colpo' : ''}${opportunita.length ? `. Attenzione: uscendo dalla loro portata ti colpiranno al volo ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
   }
 
   function bottone(demo, tipo, opts = {}) {

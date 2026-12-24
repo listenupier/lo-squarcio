@@ -1364,7 +1364,7 @@ else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_
 /* Demo per controlli visivi: ?locale&demo=combat&strato=7&m=ergastolano,guardiano_ceppi (non usata nel gioco normale) */
 (function(){const Q=new URLSearchParams(location.search);if(!Q.has('demo'))return;
  const st=Math.max(0,Math.min(11,+Q.get('strato')||0));
- if(Q.get('demo')==='scontro5e'){if(S5D){APP.scontro5e=S5D.avvia({strato:st,seed:+Q.get('seed')||Date.now()%100000,giocatori:+Q.get('giocatori')||2});APP.scontro5e.giocatori=+Q.get('giocatori')||2;APP.tab='gioco';setTimeout(render,50)}return}
+ if(Q.get('demo')==='scontro5e'){if(S5D){APP.scontro5e=S5D.avvia({strato:st,seed:+Q.get('seed')||Date.now()%100000,giocatori:+Q.get('giocatori')||2,capo:Q.has('capo')});APP.scontro5e.giocatori=+Q.get('giocatori')||2;APP.tab='gioco';setTimeout(render,50)}return}
  const S0=C.nuova('Compagnia di prova');
  [['Bruna Sette','cavatori','cerusico','f',DEV],['Iseo','calatini','scorticatore','m','x1'],['Agnese','falenidi','laudese','f','x2']].forEach(([n,r,g,ge,o],i)=>C.applica(S0,{type:'unisci',pg:SQ.nuovoPg({id:'d'+i,owner:o,nome:n,razza:r,gilda:g,genere:ge})},{dev:o}));
  APP.mode='host';APP.S=S0;APP.tab='gioco';APP.mio='d0';APP.miei={d0:S0.pgs.d0};

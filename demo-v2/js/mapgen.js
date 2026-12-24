@@ -135,7 +135,7 @@
 
   /* Oggetto da usare nello scontro (js/dnd5e/stanza5e.js): occupa due caselle di muro affiancate, e «mira» è il centro della zona 3x3 dove colpisce.
      Solo negli strati che hanno il modello giusto. Se due muri affiancati non ci sono, ne alza uno accanto a un altro, senza chiudere passaggi. */
-  const OGGETTO_DI = { 0: 'argano', 1: 'bilancia' };
+  const OGGETTO_DI = { 0: 'argano', 1: 'bilancia', 2: 'tronco_caduto', 3: 'cresta', 4: 'tetto_sommerso', 5: 'frana', 6: 'banco_fasce', 7: 'barca', 8: 'muro_cella', 9: 'scaffale_doppio', 10: 'cumulo_grande', 11: 'mascella' };
   function mettiOggetto(celle, strato, spawnPg, spawnMostri, rng) {
     const tipo = OGGETTO_DI[strato], rows = celle.length, cols = celle[0].length;
     if (!tipo) return [];

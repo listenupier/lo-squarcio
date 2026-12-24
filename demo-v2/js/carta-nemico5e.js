@@ -57,6 +57,10 @@
   // il tratto del nemico: nome e una frase che dice cosa fa e come rispondere
   const trattoDi = (f) => {
     const NV = root.SQ_NEMICI5E || (typeof require === 'function' ? require('./dnd5e/nemici-v2.js') : null);
+    // un capo ha la sua mossa: è quella che cambia come ci si muove
+    const MC = root.SQ_MOSSE5E || (typeof require === 'function' ? require('./dnd5e/mosse-capi5e.js') : null);
+    const mossa = MC && MC.di(f);
+    if (mossa) return mossa;
     return (f && f.tratto && NV && NV.TRATTI && NV.TRATTI[f.tratto]) || null;
   };
 
