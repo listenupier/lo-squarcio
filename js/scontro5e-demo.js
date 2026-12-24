@@ -59,6 +59,7 @@
     incantesimo_non_disponibile: 'Questo incantesimo non si può ancora lanciare.',
     incantesimo_sconosciuto: 'Non conosci questo incantesimo.',
     oggetto_usato: 'È già stato usato.',
+    nessun_oggetto: 'Nessun oggetto da usare entro 6 caselle.',
     oggetto_lontano: 'Devi starci accanto per usarlo.'
   };
   const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E');
@@ -239,7 +240,7 @@
   function visibilitaPg(demo) {
     const s = demo.scontro;
     const luci = lista(demo).filter((c) => c.lato === 'pg' && c.stato === 'attivo')
-      .map((c) => ({ x: c.x, y: c.y, raggioChiara: 2, raggioPenombra: Math.max(4, c.scurovisione || 0) }));
+      .map((c) => ({ x: c.x, y: c.y, raggioChiara: c.luce ? 5 : 2, raggioPenombra: Math.max(c.luce ? 9 : 4, c.scurovisione || 0) }));
     return { luci, visibilita: MAP.calcolaVisibilita(s.mappa, luci) };
   }
 
@@ -284,7 +285,7 @@
     const s = demo.scontro;
     const id = demo.modo.slice(4);
     const sp = D5I.INCANTESIMI[id];
-    const chi = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && o.stato !== 'morto');
+    const chi = lista(demo).find((o) => o.x === cella.x && o.y === cella.y && (o.stato === 'morto') === (id === 'rinascita'));
     const mod = MG.bersaglioDi(sp);
     if ((mod === 'nemico' || mod === 'alleato') && (!chi || (chi.lato !== c.lato && !visto(chi)) || (mod === 'nemico' ? chi.lato === c.lato : chi.lato !== c.lato))) {
       demo.modo = null;
@@ -550,6 +551,9 @@
     if (sp.pfTemp) return `+${sp.pfTemp} Vita temporanea`;
     if (sp.condizione) return `${sp.tipo === 'buff' ? 'rende' : 'blocca:'} ${sp.condizione.replace(/_/g, ' ')}`;
     if (sp.dannoExtra) return '+1d6 a ogni tuo colpo';
+    if (sp.id === 'rinascita') return 'rialza un morto accanto';
+    if (sp.id === 'luce') return 'si vede più lontano';
+    if (sp.id === 'mano_magica') return 'usa un oggetto da lontano';
     if (sp.tipo === 'utilita' && MG.bersaglioDi(sp) === 'cella') return 'ricompari altrove';
     return '';
   }
@@ -619,7 +623,7 @@
         celleAttacco = p ? tutte.filter((o) => (o.lato === 'pg' || visto(o)) && PV.valido(s, att, p, o)).map((o) => ({ x: o.x, y: o.y })) : [];
       } else if (demo.modo && demo.modo.startsWith('inc:')) {
         const sp = D5I.INCANTESIMI[demo.modo.slice(4)];
-        const alleati = tutte.filter((o) => o.lato === 'pg' && o.stato !== 'morto');
+        const alleati = tutte.filter((o) => o.lato === 'pg' && (o.stato === 'morto') === (sp.id === 'rinascita'));
         if (sp.tipo === 'utilita' && MG.bersaglioDi(sp) === 'cella') {
           // teletrasporto: le caselle libere a portata al posto del movimento
           celleMovimento = [];

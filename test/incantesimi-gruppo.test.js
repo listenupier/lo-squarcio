@@ -26,12 +26,12 @@ function scontro(creature, chi) {
 }
 const lancia = (s, mossa, rng = () => 0.5) => CB.azione(s, { tipo: 'incantesimo', ...mossa }, { rng });
 
-test('buff, marchi e teletrasporti ora si possono lanciare; luce e simili restano fuori dallo scontro', () => {
+test('buff, marchi e teletrasporti ora si possono lanciare; silenzio e simili restano fuori dallo scontro', () => {
   const D5 = require('../js/dnd5e/data5e.js');
   for (const id of ['guida', 'benedizione', 'velocita', 'sortilegio', 'marchio_cacciatore', 'passo_velato', 'porta_dimensionale', 'dissolvi_magie']) {
     assert.ok(MG.lanciabile(D5.INCANTESIMI[id]), id);
   }
-  for (const id of ['luce', 'mano_magica', 'scudo', 'controincantesimo']) assert.equal(MG.lanciabile(D5.INCANTESIMI[id]), false, id);
+  for (const id of ['silenzio', 'individuazione_magico', 'scudo', 'controincantesimo']) assert.equal(MG.lanciabile(D5.INCANTESIMI[id]), false, id);
 });
 
 test('Benedizione: fino a tre alleati vicini prendono +1d4 ai tiri salvezza', () => {

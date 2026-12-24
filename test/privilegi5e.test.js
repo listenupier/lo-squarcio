@@ -40,7 +40,7 @@ test('chi lancia magie tocca il nemico lontano e parte il trucchetto; toccare al
  const h=n.hp;DEMO.tocca(demo,{x:n.x,y:n.y},{rng:()=>.7});assert.ok(n.hp<h);assert.equal(s.turno.azione,false);
 });
 test('magie: si imparano salendo di livello, solo della propria classe e del livello giusto',()=>{
- const p=pg('mago',5);const L=MG.imparabili('mago',5,p.incantesimi).map(x=>x.id);assert.ok(L.includes('palla_fuoco'));assert.ok(!L.includes('disintegrazione'));assert.ok(!L.includes('cura_ferite'));assert.ok(!L.includes('luce'));
+ const p=pg('mago',5);const L=MG.imparabili('mago',5,p.incantesimi).map(x=>x.id);assert.ok(L.includes('palla_fuoco'));assert.ok(!L.includes('disintegrazione'));assert.ok(!L.includes('cura_ferite'));assert.ok(!L.includes('individuazione_magico'));
  assert.equal(MG.guadagnate('mago',5),4);assert.equal(MG.guadagnate('paladino',5),2);assert.equal(MG.guadagnate('guerriero',9),0);
  for(const k of Object.keys(D5.CLASSI))if(D5.CLASSI[k].incantatore)assert.ok(MG.iniziali(k).length>=2,k);
 });

@@ -90,8 +90,8 @@ test('fuori gittata e bersaglio alleato rifiutati', () => {
 
 test('incantesimo non ancora scritto non si lancia in silenzio', () => {
   const { s, mago } = scenario();
-  mago.incantesimi.push('luce');
-  assert.equal(CB.azione(s, { tipo: 'incantesimo', id: 'luce' }, {}).errore, 'incantesimo_non_disponibile');
+  mago.incantesimi.push('silenzio');
+  assert.equal(CB.azione(s, { tipo: 'incantesimo', id: 'silenzio' }, {}).errore, 'incantesimo_non_disponibile');
 });
 
 test('Sonno: salvezza fallita = privo di sensi con concentrazione; se la rompi finisce', () => {
@@ -140,7 +140,7 @@ test('elenco per l\'interfaccia: stati e motivi', () => {
   const e = MG.elenco(s, mago);
   const d = e.find((x) => x.id === 'dardo_fuoco');
   assert.equal(d.ok, true);
-  assert.equal(e.find((x) => x.id === 'luce').motivo, 'presto');
+  assert.equal(e.find((x) => x.id === 'luce').ok, true);
   s.turno.azione = false;
   assert.equal(MG.elenco(s, mago).find((x) => x.id === 'dardo_fuoco').motivo, 'azione');
 });

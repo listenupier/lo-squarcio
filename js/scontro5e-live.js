@@ -8,6 +8,7 @@
   const req = (p, g) => (isNode ? require(p) : root[g]);
   const DEMO = () => req('./scontro5e-demo.js', 'SQ_SCONTRO5E_DEMO');
   const CB = () => req('./dnd5e/combat5e.js', 'SQ_COMBAT5E');
+  const CA = () => (isNode ? require('./campo5e.js') : root.SQ_CAMPO5E);
   const CR = () => req('./dnd5e/creatura5e.js', 'SQ_CREATURA5E');
   const BR = () => req('./dnd5e/bridge.js', 'SQ_BRIDGE5E');
   const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
@@ -104,6 +105,7 @@
     const creature = attivi.map((p, i) => {
       const c = CR().daPg(p, postiPg[i]);
       delete c.ref;
+      CA().entra(p, c);
       return c;
     });
     let totaleXp = 0;

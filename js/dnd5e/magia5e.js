@@ -5,6 +5,7 @@
   'use strict';
 
   const isNode = typeof module !== 'undefined';
+  const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
   const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
@@ -65,7 +66,7 @@
     if (!sp) return false;
     if (sp.tempo !== 'azione' && sp.tempo !== 'bonus') return false;
     if (['attacco', 'automatico', 'ts'].includes(sp.tipo)) return true;
-    if (sp.tipo === 'cura') return sp.id !== 'rinascita';
+    if (sp.tipo === 'cura') return true;
     if (sp.tipo === 'buff') return Boolean(sp.pfTemp || sp.condizione);
     if (sp.tipo === 'debuff') return Boolean(sp.dannoExtra);
     if (sp.tipo === 'utilita') return Boolean(UTILITA[sp.id]);
@@ -73,7 +74,12 @@
   }
 
   // Utilità che hanno senso in scontro: chi tocca e cosa fa (le altre servono fuori, nel racconto)
-  const UTILITA = { passo_velato: 'cella', porta_dimensionale: 'cella', dissolvi_magie: 'alleato' };
+  const UTILITA = { passo_velato: 'cella', porta_dimensionale: 'cella', dissolvi_magie: 'alleato', luce: 'alleato', mano_magica: 'nessuno' };
+
+  // Mano Magica: l'oggetto della stanza a portata che adesso prende più nemici
+  const oggettoPerMano = (s, c, sp) => (s.oggetti || []).filter((o) => !o.usato && o.celle.some((q) => G.distanza(c, q) <= sp.gittata))
+    .map((o) => ({ o, n: ST.colpiti(s, o).filter((t) => t.lato !== c.lato).length })).sort((a, b) => b.n - a.n).map((x) => x.o)[0] || null;
+  const mortoVicino = (s, c) => Object.values(s.creature).some((o) => o.lato === c.lato && o.stato === 'morto' && G.distanza(o, c) <= 1);
 
   function bersaglioDi(sp) {
     if (sp.tipo === 'ts') return sp.area && ['cono', 'cubo', 'aura'].includes(sp.area) ? (sp.area === 'aura' ? 'nessuno' : 'cella') : sp.area ? 'cella' : 'nemico';
@@ -102,6 +108,9 @@
       if (!lanciabile(sp)) motivo = 'presto';
       else if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) motivo = 'azione';
       else if (slotLibero(c, sp.livello) === null) motivo = 'slot';
+      else if (id === 'mano_magica' && !oggettoPerMano(s, c, sp)) motivo = 'oggetto';
+      else if (id === 'rinascita' && !mortoVicino(s, c)) motivo = 'caduto';
+      else if (id === 'luce' && c.luce && !Object.values(s.creature).some((o) => o.lato === c.lato && !o.luce && o.stato === 'attivo' && G.distanza(o, c) <= 1)) motivo = 'luce';
       out.push({ id, nome: sp.nome, livello: sp.livello, ok: !motivo, motivo, bersaglio: bersaglioDi(sp), tipo: sp.tipo, concentrazione: sp.concentrazione });
     }
     return out;
@@ -184,6 +193,10 @@
     if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) return ko(sp.tempo === 'bonus' ? 'nessuna_azione_bonus' : 'nessuna_azione');
     const liv = slotLibero(c, sp.livello, mossa.livelloSlot);
     if (liv === null) return ko('niente_slot');
+    if (sp.id === 'mano_magica') {
+      const o = oggettoPerMano(s, c, sp);
+      return o ? ST.usa(s, c, { id: o.id, mano: true }, eventi, rng, H) : ko('nessun_oggetto');
+    }
 
     const mod = bersaglioDi(sp);
     const tutte = Object.values(s.creature);
@@ -191,11 +204,12 @@
     let cella = null;
     if (mod === 'nemico' || mod === 'alleato') {
       principale = s.creature[mossa.bersaglio];
-      if (!principale || principale.stato === 'morto') return ko('bersaglio_non_valido');
+      if (!principale || (principale.stato === 'morto') !== (sp.id === 'rinascita')) return ko('bersaglio_non_valido');
       if (mod === 'nemico' && (principale.lato === c.lato || principale.stato !== 'attivo')) return ko('bersaglio_non_valido');
       if (mod === 'alleato' && principale.lato !== c.lato) return ko('bersaglio_non_valido');
       if (G.distanza(c, principale) > Math.max(1, sp.gittata)) return ko('fuori_gittata');
       if (principale.id !== c.id && sp.id !== 'fiamma_sacra' && coperto(s, c, principale)) return ko('copertura_totale');
+      if (sp.id === 'rinascita' && tutte.some((o) => o !== principale && o.stato !== 'morto' && o.x === principale.x && o.y === principale.y)) return ko('casella_occupata');
     } else if (mod === 'cella') {
       cella = { x: mossa.x, y: mossa.y };
       if (!Number.isFinite(cella.x) || !Number.isFinite(cella.y)) return ko('bersaglio_non_valido');
@@ -261,6 +275,13 @@
         }
       }
       if (ferito) SP.dopoDanno(s, c, ferito, magico, 1, eventi, H);
+    } else if (sp.id === 'rinascita') {
+      Object.assign(principale, { stato: 'attivo', hp: 1, morte: { successi: 0, fallimenti: 0 } });
+      CO.aggiungi(principale, 'prono');
+      emetti(s, eventi, { tipo: 'cura', id: principale.id, cura: 1, testo: `${principale.nome} riapre gli occhi, con 1 di Vita.` });
+    } else if (sp.id === 'luce') {
+      principale.luce = true;
+      emetti(s, eventi, { tipo: 'buff', id: principale.id, testo: `${principale.nome} fa luce: il buio si allontana.` });
     } else if (sp.tipo === 'cura') {
       const bers = sp.tutti
         ? tutte.filter((o) => o.lato === c.lato && o.stato !== 'morto' && G.distanza(o, c) <= sp.gittata).slice(0, 6)

@@ -55,9 +55,11 @@
   const accanto = (c, o) => o.celle.some((q) => G.distanza(c, q) <= 1);
   // Mani di Officina: allo gnomo basta l'azione bonus
   const bonus = (s, c) => c.razza === 'gnomo' && s.turno.bonus;
-  function motivoNo(s, c, o) {
+  // mano: Mano Magica (magia5e.js), che ha già controllato la distanza
+  function motivoNo(s, c, o, mano) {
     if (!o || o.usato) return 'oggetto_usato';
-    if (!accanto(c, o)) return 'oggetto_lontano';
+    if (!mano && !accanto(c, o)) return 'oggetto_lontano';
+    if (mano) return s.turno.azione ? null : 'nessuna_azione';
     return bonus(s, c) || s.turno.azione ? null : 'nessuna_azione';
   }
   function elenco(s, c) {
@@ -68,14 +70,14 @@
   }
   function usa(s, c, mossa, eventi, rng, H) {
     const o = (s.oggetti || []).find((x) => x.id === mossa.id);
-    const no = c.lato !== 'pg' ? 'mossa_sconosciuta' : motivoNo(s, c, o);
+    const no = c.lato !== 'pg' ? 'mossa_sconosciuta' : motivoNo(s, c, o, mossa.mano);
     if (no) return H.ko(no);
-    if (bonus(s, c)) s.turno.bonus = false;
+    if (!mossa.mano && bonus(s, c)) s.turno.bonus = false;
     else { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
     o.usato = true;
     const T = OGGETTI[o.tipo], cdOgg = T.cd || CD_OGGETTO;
     const presi = colpiti(s, o);
-    H.emetti(s, eventi, { tipo: 'oggetto', id: c.id, oggetto: o.id, parola: T.nome.toLowerCase(), testo: `${c.nome} ${T.usa}${presi.length ? '' : ', ma sotto non c\'è nessuno'}.` });
+    H.emetti(s, eventi, { tipo: 'oggetto', id: c.id, oggetto: o.id, parola: T.nome.toLowerCase(), testo: `${mossa.mano ? `La mano spettrale di ${c.nome}` : c.nome} ${T.usa}${presi.length ? '' : ', ma sotto non c\'è nessuno'}.` });
     const base = R5.tiraDadi(T.dadi, { rng }).tot;
     for (const t of presi) {
       if (t.stato !== 'attivo') continue;
