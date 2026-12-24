@@ -13,7 +13,7 @@ stato: bozza v2
 ---
 # C11 Gli ibridi
 
-**Sinossi.** Il culto Selvani vive in case sull'acqua e fa ibridi con il sangue di Innsmouth. Gli Stigmi nascono da questo sangue e si sviluppano più in fretta in chi ne ha già. Un personaggio con uno Stigma visibile viene cacciato dal villaggio con pietre.
+**Sinossi.** Il culto Selvani vive nelle gallerie alte di una miniera di cristallo, sopra una falda nera, e fa ibridi con il sangue di Innsmouth. Gli Stigmi nascono da questo sangue e si sviluppano più in fretta in chi ne ha già. Un personaggio con uno Stigma visibile viene cacciato dal villaggio con pietre.
 
 ## Struttura
 - **APERTURA**: c11_palafitte
@@ -30,13 +30,13 @@ Scene di raccordo e di bivio: c11_cacciata.
 
 ## Versione A (completa)
 
-### SCENA c11_palafitte — Le case sull'acqua
+### SCENA c11_palafitte — Le case nella miniera
 Immagine: pozzo
-Testo: Selvane è un villaggio di palafitte su un'acqua nera e ferma, collegate da assi consumate. Gli abitanti hanno mani con una membrana tra le dita, occhi che non si chiudono, schiene che si piegano un po' male. Nessuno si copre. Vi osservano da dietro i vetri senza voltarsi, come si osserva il tempo. Un uomo con le branchie sul collo vi indica la locanda.
+Testo: Selvane è una miniera di cristallo. Le case sono scavate nelle gallerie alte, una lampada per porta. Più in basso i binari arrugginiti scendono dritti in un'acqua nera e ferma. Gli abitanti hanno mani con una membrana tra le dita, occhi che non si chiudono, schiene piegate dal lavoro o da altro. Nessuno si copre. Vi osservano da dietro i vetri senza voltarsi, come si osserva il tempo. Un uomo con le branchie sul collo vi indica la mensa.
 
 SCELTE
-1. Seguite l'uomo alla locanda → c11_stigma
-   Riuscita: Vi fa strada senza parlare. Le assi scricchiolano e nessuna cede.
+1. Seguite l'uomo alla mensa → c11_stigma
+   Riuscita: Vi fa strada senza parlare. I puntelli scricchiolano e nessuno cede.
 2. Chiedete cosa sono → c11_stigma
    Prova: MEN 12
    Riuscita: «Selvani. Un sangue vecchio, dal mare di sotto. Non chiediamo scusa.» Effetti: xp 15
@@ -48,17 +48,17 @@ AMBIENTE
 - Sott'acqua passa qualcosa di lungo, a distanza costante.
 
 REGIA
-- Il tonfo ovattato di assi sotto i passi. Un gorgoglio, nessun uccello.
+- Un piccone lontano, che non cambia mai ritmo. Un gorgoglio, sotto i binari.
 
 LOG
-- Scoperto: I Selvani vivono in palafitte e hanno sangue di Innsmouth.
+- Scoperto: I Selvani vivono in una miniera di cristallo e hanno sangue di Innsmouth.
 - Personaggi: un Selvano
 - Segni: nessuno
 - Aperto: Da dove viene il sangue
 
 ### SCENA c11_stigma — Lo Stigma
 Immagine: volto
-Testo: Nella locanda, un personaggio si toglie il guanto per bere. Sulla pelle c'è uno Stigma: un segno che compare a chi ha toccato troppo il Baratro, scuro, a forma di squame. Un silenzio nuovo riempie la stanza. I Selvani, senza dire niente, posano le tazze. Uno si alza e va alla porta.
+Testo: Nella mensa, un personaggio si toglie il guanto per bere. Sulla pelle c'è uno Stigma: un segno che compare a chi ha toccato troppo il Baratro, scuro, a forma di squame. Un silenzio nuovo riempie la stanza. I Selvani, senza dire niente, posano le tazze. Uno si alza e va alla porta. Fuori, nella galleria, una lampada si è messa a tremare. «Tilmar», dice qualcuno. «Il lampionaio. Viene sempre, quando uno si scopre.»
 
 DIALOGO
 - Un anziano Selvano (piano): «Il sangue vi riconosce. Per questo non lo chiamiamo malattia.»
@@ -74,7 +74,7 @@ SCELTE
    Fallimento: Il racconto non convince. Le tazze restano sul tavolo. Effetti: eco +1
 
 AMBIENTE
-- Sulle travi sono appese reti con perle nere, una per ogni neonato.
+- Alle travi sono appesi cristalli color osso, uno per ogni neonato.
 
 REGIA
 - Un silenzio denso. Una tazza posata troppo forte.
@@ -113,11 +113,11 @@ LOG
 
 ### SCENA c11_cacciata — La cacciata
 Immagine: porta
-Testo: Quando uscite dalla locanda trovate la passerella sbarrata. Un gruppo di abitanti, ordinato, in silenzio, tiene pietre piatte e rotonde in mano. Non vi minacciano: si limitano a stare. «Chi ha uno Stigma vecchio deve andarsene», dice il più anziano. «Non per cattiveria. Perché il villaggio lo sente.»
+Testo: Quando uscite dalla mensa trovate la galleria sbarrata. Un gruppo di abitanti, ordinato, in silenzio, tiene pietre piatte e rotonde in mano. Non vi minacciano: si limitano a stare. «Chi ha uno Stigma vecchio deve andarsene», dice il più anziano. «Non per cattiveria. Perché il villaggio lo sente.»
 
 SCELTE
 1. Uscite con calma → c11_notte
-   Riuscita: Le pietre non volano. Una sfiora la tavola vicina e cade nell'acqua. È un avvertimento. Effetti: +segno: c11_cacciato
+   Riuscita: Le pietre non volano. Una sfiora il puntello vicino e rotola giù per i binari, fino all'acqua. È un avvertimento. Effetti: +segno: c11_cacciato
 2. Discutete con loro → c11_notte
    Prova: MEN 14
    Riuscita: Alla fine vi lasciano restare fino all'alba, a una condizione: lo Stigma in vista. Effetti: xp 25
@@ -125,7 +125,7 @@ SCELTE
 3. Estraete l'arma → c11_notte
    Prova: FOR 13
    Riuscita: Il silenzio si fa fermo. Nessuno cede, nessuno attacca. Vi lasciano passare con le pietre ancora in mano. Effetti: eco +1, +segno: c11_cacciato
-   Fallimento: La mischia è breve. Vi ritrovate sul sentiero, senza zaino. Effetti: vita -4, +segno: c11_cacciato
+   Fallimento: La mischia è breve. Vi ritrovate più in basso, sui binari, senza zaino. Effetti: vita -4, +segno: c11_cacciato
 
 AMBIENTE
 - Le pietre sono lisce, scelte con cura.
@@ -141,7 +141,7 @@ LOG
 
 ### SCENA c11_notte — La notte fuori dal villaggio
 Immagine: lanterna
-Testo: Accampati fuori dalle palafitte, guardate le luci basse del villaggio. Chi ha lo Stigma è silenzioso. Aldous si siede accanto a lui senza dire niente. Ilwen conta le stelle riflesse. Nell'acqua, a distanza, qualcosa di lungo si muove, in cerchio, paziente, come un cane che aspetta.
+Testo: Accampati in una galleria morta, vicino all'acqua, guardate le lampade basse del villaggio. Chi ha lo Stigma è silenzioso. Aldous si siede accanto a lui senza dire niente. Ilwen conta le lampade riflesse. Nell'acqua, a distanza, qualcosa di lungo si muove, in cerchio, paziente, come un cane che aspetta.
 
 SCELTE
 1. Vegliate a turni → fine_capitolo

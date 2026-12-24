@@ -32,7 +32,7 @@ Scene di raccordo e di bivio: c12_scelta.
 
 ### SCENA c12_tempio — Il tempio sommerso
 Immagine: pozzo
-Testo: L'indomani una donna Selvana vi raggiunge sulla riva. Non vi guarda: guarda lo Stigma. «Il tempio è aperto a chi è stato cacciato», dice. Vi guida fino a una scala che scende sott'acqua e che l'acqua non bagna. In fondo c'è un salone circolare, con un altare di pietra e, sull'altare, una conchiglia nera grande come un pane.
+Testo: L'indomani una donna Selvana vi raggiunge dove i binari entrano in acqua. Dietro di lei cigola Dolgrim, un carrello che nessuno spinge. Non vi guarda: guarda lo Stigma. «Il tempio è aperto a chi è stato cacciato», dice. Vi guida fino a un pozzo della miniera: dentro c'è una scala che scende sott'acqua e che l'acqua non bagna. In fondo c'è un salone circolare, con un altare di pietra e, sull'altare, una conchiglia nera grande come un pane.
 
 SCELTE
 1. Seguite la donna → c12_conchiglia
@@ -137,7 +137,7 @@ LOG
 
 ### SCENA c12_riva — Sulla riva
 Immagine: lanterna
-Testo: Risalite dalle acque senza bagnarvi. Fuori è mezzogiorno e le palafitte sono vuote. La donna vi accompagna fino a una passerella e si ferma. «Il culto dice che protegge», dice. «Io dico solo che fa stare zitti.» Torna indietro senza voltarsi. La sua ombra, sul legno, è un po' più corta della sua figura.
+Testo: Risalite dalle acque senza bagnarvi. Fuori è l'ora del turno e le case sono vuote. La donna vi accompagna fino ai binari e si ferma. «Il culto dice che protegge», dice. «Io dico solo che fa stare zitti.» Torna indietro senza voltarsi. La sua ombra, sulla roccia, è un po' più corta della sua figura.
 
 SCELTE
 1. Chiedete cosa intende → fine_capitolo
@@ -147,7 +147,7 @@ SCELTE
 2. La ringraziate → fine_capitolo
    Riuscita: Annuisce senza voltarsi. «Fate presto. Qualcuno scende dietro di voi.» Effetti: xp 10
 3. La lasciate andare → fine_capitolo
-   Riuscita: La passerella dondola quando se ne va.
+   Riuscita: Una lampada dondola dove è passata.
 
 AMBIENTE
 - Un'ombra lunga sull'acqua, subito sotto la superficie, accompagna la donna.

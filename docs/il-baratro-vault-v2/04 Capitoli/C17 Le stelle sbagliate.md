@@ -13,7 +13,7 @@ stato: bozza v2
 ---
 # C17 Le stelle sbagliate
 
-**Sinossi.** Xhorneth è una pianura di cenere sotto un cielo che non è quello di Aldrenn. Le stelle sono al posto sbagliato e battono un ritmo nel petto: è Cthulhu, che sale di notte come una città sommersa. Chi dorme lì sente il ritmo e al risveglio perde Sanità.
+**Sinossi.** Xhorneth è una prigione senza soffitto: muri di celle, catene, e in alto lumi che sembrano stelle. Le stelle sono al posto sbagliato e battono un ritmo nel petto: è Cthulhu, che sale di notte come una città sommersa. Chi dorme lì sente il ritmo e al risveglio perde Sanità.
 
 ## Struttura
 - **APERTURA**: c17_pianura
@@ -30,9 +30,9 @@ Scene di raccordo e di bivio: .
 
 ## Versione A (completa)
 
-### SCENA c17_pianura — La pianura di cenere
+### SCENA c17_pianura — La prigione senza soffitto
 Immagine: scala_calda
-Testo: Dopo la scala, Xhorneth si apre senza orizzonte: cenere fine fino a dove arriva la vista, e un cielo nero con troppe stelle, e nessuna al posto giusto. Ysmera Tolle, la cartografa cieca, si ferma e piega la testa. «Non ci sono punti fissi», dice. «Il cielo si muove. Me lo dicono le ossa del collo.»
+Testo: Dopo la scala, Xhorneth si apre e non finisce: muri di celle uno sull'altro, ballatoi di ferro, catene grosse come tronchi. Su un ballatoio un carceriere senza carne conta le chiavi, Zhurak, e ricomincia. In alto, dove ci vorrebbe un soffitto, c'è un cielo nero con troppe stelle, e nessuna al posto giusto. Ysmera Tolle, la cartografa cieca, si ferma e piega la testa. «Non ci sono punti fissi», dice. «Il cielo si muove. Me lo dicono le ossa del collo.»
 
 DIALOGO
 - Ysmera Tolle (calma): «Non guardate in alto più del necessario. Il cielo guarda indietro.»
@@ -46,11 +46,11 @@ SCELTE
    Riuscita: Camminate dietro la sua canna da cieca. Ysmera non sbaglia mai direzione. Effetti: xp 15
 3. Contate i passi per non perdervi → c17_accampamento
    Prova: AGI 12
-   Riuscita: Mille passi, poi altri mille. La cenere conserva le orme. Effetti: xp 15
+   Riuscita: Mille passi, poi altri mille. La ruggine conserva le orme. Effetti: xp 15
    Fallimento: Perdete il conto e vi accorgete di avere camminato in cerchio. Effetti: eco +1
 
 AMBIENTE
-- Le orme nella cenere si richiudono dopo pochi passi, come se la terra respirasse.
+- Le porte delle celle si riaccostano dopo il vostro passaggio, piano, come se la prigione respirasse.
 
 REGIA
 - Silenzio totale, poi un battito lontano, lento, dentro il corpo più che nelle orecchie.
@@ -59,11 +59,11 @@ LOG
 - Scoperto: Le stelle di Xhorneth sono al posto sbagliato.
 - Personaggi: Ysmera Tolle
 - Segni: ?c17_stelle_lette ?c17_ritmo_sentito
-- Aperto: Cosa batte sotto la pianura
+- Aperto: Cosa batte sotto la prigione
 
 ### SCENA c17_accampamento — L'accampamento
 Immagine: fuoco
-Testo: Fate il campo dove la cenere è più compatta. Aldous Marr accende il fuoco con la scheggia di lumite, e la fiamma fa un'ombra troppo lunga. Ilwen si siede accanto a lui e non parla. Ogni tanto controlla le funi, anche se non servono. Sotto di voi, a intervalli regolari, la cenere trema.
+Testo: Fate il campo in una cella con la porta divelta. In quella di fronte un gigante in ceppi, Vorgul, vi guarda mangiare. Aldous Marr accende il fuoco con la scheggia di lumite, e la fiamma fa un'ombra troppo lunga. Ilwen si siede accanto a lui e non parla. Ogni tanto controlla le funi, anche se non servono. Sotto di voi, a intervalli regolari, il ferro trema.
 
 DIALOGO
 - Aldous Marr (piano): «Mia figlia non ha mai avuto paura dell'acqua. Qui l'acqua non c'è, e ha paura lo stesso.»
@@ -76,23 +76,23 @@ SCELTE
    Riuscita: Aldous racconta di sua moglie, che morì senza un nome sulla lapide. Poi si ferma. «Ilwen ha le sue mani.» Effetti: xp 20
    Fallimento: Aldous si chiude. Il fuoco crepita. Effetti: eco +1
 3. Fate i turni di guardia → c17_notte
-   Riuscita: Dormite a coppie. Ognuno veglia con un orecchio sul terreno. Effetti: xp 10
+   Riuscita: Dormite a coppie. Ognuno veglia con un orecchio sul ferro. Effetti: xp 10
 
 AMBIENTE
-- La cenere, vicino al fuoco, ha il colore delle ossa lavate.
+- Sul muro, vicino al fuoco, qualcuno ha contato i giorni fino al soffitto.
 
 REGIA
-- Il crepitio del fuoco, e sotto, a tempo, la cenere che trema.
+- Il crepitio del fuoco, e sotto, a tempo, il ferro che trema.
 
 LOG
-- Scoperto: Ilwen conta i battiti sotto la pianura.
+- Scoperto: Ilwen conta i battiti sotto la prigione.
 - Personaggi: Aldous Marr, Ilwen Marr
 - Segni: nessuno
 - Aperto: Cosa vuole Ilwen
 
 ### SCENA c17_notte — La città che sale
 Immagine: occhio
-Testo: Nel cuore della notte, la cenere si solleva in un'onda lenta e una città di pietra nera sale dal fondo: torri senza angoli, finestre senza lati, una geometria che si rifiuta di restare ferma. Non fa rumore. Non c'è nessuno. Non è una città, è un respiro lungo. Chi guarda sente il ritmo diventare più forte, più vicino, quasi gentile.
+Testo: Nel cuore della notte le catene si tendono tutte insieme, e dal pozzo in mezzo alle celle sale una città di pietra nera: torri senza angoli, finestre senza lati, una geometria che si rifiuta di restare ferma. Non fa rumore. Non c'è nessuno. Non è una città, è un respiro lungo. Chi guarda sente il ritmo diventare più forte, più vicino, quasi gentile.
 
 SCELTE
 1. Guardate la città salire → c17_alba
@@ -106,10 +106,10 @@ SCELTE
 3. Svegliate gli altri e fuggite → c17_alba
    Prova: AGI 13
    Riuscita: Correte nel buio con le coperte in spalla. La città scende alle vostre spalle. Effetti: xp 20, +segno: c17_ritmo_ignorato
-   Fallimento: Inciampate nella cenere. Dietro di voi c'è la geometria. Effetti: vita -3, eco +1, +segno: c17_ritmo_ignorato
+   Fallimento: Inciampate in una catena. Dietro di voi c'è la geometria. Effetti: vita -3, eco +1, +segno: c17_ritmo_ignorato
 
 AMBIENTE
-- Per un attimo, sulla cenere, le vostre ombre sono sei, non quattro.
+- Per un attimo, sul muro delle celle, le vostre ombre sono sei, non quattro.
 
 REGIA
 - Il battito si ferma. Un secondo di silenzio. Poi riparte, più vicino.
@@ -122,7 +122,7 @@ LOG
 
 ### SCENA c17_alba — L'alba senza sole
 Immagine: porta
-Testo: L'alba qui è una luce grigia e sorda, senza sorgente. La pianura è di nuovo vuota. Ysmera tasta la cenere con la canna e si ferma, perché sotto la cenere c'è una linea dritta, un orlo di pietra. A trecento passi, un arco nero emerge dal terreno come una costola sporgente: il Cancello d'Ossa.
+Testo: L'alba qui è una luce grigia e sorda, senza sorgente. Il pozzo è di nuovo vuoto. Ysmera tasta le lastre con la canna e si ferma, perché tra il ferro c'è una linea dritta, un bordo di pietra. A trecento passi, in fondo all'ultimo corridoio di celle, un arco nero esce dal muro come una costola: il Cancello d'Ossa.
 
 SCELTE
 1. Avvicinatevi all'arco → fine_capitolo
@@ -135,7 +135,7 @@ SCELTE
    Fallimento: Ysmera scuote la testa. «Non voglio dirlo ad alta voce.» Effetti: eco +1
 
 AMBIENTE
-- Dalla cenere sporgono, ogni tanto, frammenti di vertebra grandi come ceppi.
+- Tra le lastre sporgono, ogni tanto, frammenti di vertebra grandi come ceppi.
 
 REGIA
 - Il vento si alza di colpo e si ferma. Il ritmo torna.
