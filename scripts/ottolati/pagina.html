@@ -1,0 +1,41 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const N = 8, GRADI = 40, ALTO = 320, MARGINE = 6; // 40 gradi = la telecamera del gioco (INCLINAZIONE in js/scena4.js)
+const tela = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const pixel = (c) => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
+function riquadro(d) { let a = d.width, b = d.height, c = -1, e = -1; for (let y = 0; y < d.height; y++) for (let x = 0; x < d.width; x++) if (d.data[(y * d.width + x) * 4 + 3] > 24) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); e = Math.max(e, y); } return { x0: a, y0: b, x1: c + 1, y1: e + 1 }; }
+function media(d) { const m = [0, 0, 0]; let n = 0; for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3] > 200) { n++; for (let k = 0; k < 3; k++) m[k] += d.data[i + k]; } return m.map((v) => v / n); }
+window.fotografa = async () => {
+  const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+  const g = (await L.loadAsync('/modello.glb')).scene; g.updateMatrixWorld(true);
+  const b = new T.Box3().setFromObject(g), alto = b.max.y - b.min.y;
+  // l'asse su cui gira passa in mezzo ai piedi, non al mantello
+  const piedi = new T.Box3(), v = new T.Vector3();
+  g.traverse((m) => { if (m.isMesh) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (v.y < b.min.y + alto * 0.08) piedi.expandByPoint(v); } } });
+  const c = piedi.getCenter(new T.Vector3()); g.position.sub(new T.Vector3(c.x, b.min.y, c.z));
+  const perno = new T.Group(); perno.add(g); perno.scale.setScalar(1 / alto);
+  const S = new T.Scene(); S.add(perno, new T.HemisphereLight(0xffffff, 0x8a8178, 3.2));
+  const sole = new T.DirectionalLight(0xffffff, 4); sole.position.set(6, 11, 5); S.add(sole); // dall'alto a destra, come nel gioco
+  const M = 1024, R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(M, M);
+  const a = (GRADI * Math.PI) / 180, C = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
+  C.position.set(0, 0.5 + 5 * Math.sin(a), 5 * Math.cos(a)); C.lookAt(0, 0.5, 0); C.updateMatrixWorld();
+  const terra = (1 - new T.Vector3(0, 0, 0).project(C).y) * M / 2;
+  const scatti = [];
+  for (let k = 0; k < N; k++) { perno.rotation.y = (k * 2 * Math.PI) / N; R.render(S, C); const t = tela(M, M); t.getContext('2d').drawImage(R.domElement, 0, 0); scatti.push({ t, r: riquadro(pixel(t)) }); }
+  const su = Math.min(...scatti.map((s) => s.r.y0)), giu = Math.max(...scatti.map((s) => s.r.y1));
+  const mezzo = Math.max(...scatti.map((s) => Math.max(M / 2 - s.r.x0, s.r.x1 - M / 2)));
+  const q = (ALTO - 2 * MARGINE) / (giu - su), W = Math.ceil(mezzo * 2 * q) + 2 * MARGINE, out = tela(W * N, ALTO), x = out.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  scatti.forEach((s, k) => x.drawImage(s.t, M / 2 - (W / 2) / q, su - MARGINE / q, W / q, ALTO / q, k * W, 0, W, ALTO));
+  // stessa luminosità e stessa tinta media della figura dipinta, così i due stanno bene vicini
+  const i = new Image(); i.src = '/dipinto.webp'; await i.decode(); const d = tela(i.width, i.height); d.getContext('2d').drawImage(i, 0, 0);
+  const px = pixel(out), da = media(px), verso = media(pixel(d)), k = verso.map((n, j) => n / da[j]);
+  for (let j = 0; j < px.data.length; j += 4) for (let z = 0; z < 3; z++) px.data[j + z] *= k[z];
+  x.putImageData(px, 0, 0);
+  const tre = scatti[1].r; // di tre quarti, come il dipinto
+  return { immagine: out.toDataURL('image/webp', 0.72), misure: { lati: +(W / ALTO).toFixed(3), piede: 0.5, sotto: +(((giu - terra) * q + MARGINE) / ALTO).toFixed(3), cresce: +(ALTO / ((tre.y1 - tre.y0) * q)).toFixed(3) } };
+};
+</script>

@@ -38,4 +38,5 @@ I due disegni (fronte e retro) valgono come due fotografie da telecamere note: d
 - Costruire: `python scripts/eroi3d/maren.py <cartella dei disegni>` scrive `art/scontro/maren3d.js`. Con `--prova <cartella>` salva modello sovrapposto e atlante.
 - Personaggio nuovo: file nuovo, nome in `CHI` di `js/eroe3d.js`, riga in `DIPINTE` di `js/scena4.js`. Dopo ogni modifica alzare `VERSIONE` in `js/eroe3d.js`.
 - Bocciati da Pietro il 23 dic (volti schiacciati): di norma si vedono le figure dipinte, `?eroe=3d` mostra ancora i modelli. Non modellarne altri con questo metodo.
+- Prova `?eroe=8lati` (24 dic): modello 3D fotografato da 8 lati, `node scripts/ottolati/fotografa.js <modello.glb> <nome> <cartella di three>`; le misure stampate vanno in `OTTO` di `js/scena4.js`. Per ora solo Borin.
 - Eroi generici dipinti (54, pacchetto P1): misure in `GENERICI` di `js/scena4.js`; quelli rifatti con l'importatore vincono su queste.
