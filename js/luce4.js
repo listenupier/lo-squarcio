@@ -12,10 +12,10 @@
   const MARGINE = 4;         // caselle attorno al campo coperte dalla mappa delle altezze
   /* un gradino per ogni livello di resa di js/board3d.js: si spegne prima la sfocatura, poi l'alone, poi le ombre del fuoco */
   const GRADINI = [
-    { passi: 18, corpi: true, finale: true, sfoca: true, polvere: 1, riposo: 33 },
-    { passi: 10, corpi: true, finale: true, sfoca: false, polvere: 0.6, riposo: 40 },
-    { passi: 0, corpi: true, finale: false, sfoca: false, polvere: 0.35, riposo: 66 },
-    { passi: 0, corpi: false, finale: false, sfoca: false, polvere: 0, riposo: 0 }
+    { fine: 2, passi: 18, corpi: true, finale: true, sfoca: true, polvere: 1, riposo: 33 },
+    { fine: 1, passi: 10, corpi: true, finale: true, sfoca: false, polvere: 0.6, riposo: 40 },
+    { fine: 1, passi: 0, corpi: true, finale: false, sfoca: false, polvere: 0.35, riposo: 66 },
+    { fine: 0, passi: 0, corpi: false, finale: false, sfoca: false, polvere: 0, riposo: 0 }
   ];
   /* tutto l'aspetto si regola da qui */
   const GRAFICA = {
@@ -61,7 +61,7 @@
     float nF(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hF(i),hF(i+vec2(1.,0.)),f.x),mix(hF(i+vec2(0.,1.)),hF(i+vec2(1.,1.)),f.x),f.y);}`;
   /* da mettere in cima agli shader di pavimento, arredi e figure */
   const GLSL = `
-    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform vec4 uArea;uniform float uPassi;uniform float uCorpiSi;uniform float uTempoF;
+    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform vec4 uArea;uniform float uPassi;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;
     ${RUMORE}
     const vec3 AMBRA=vec3(1.,.59,.27);const vec3 BRACE=vec3(.92,.47,.22);
     vec3 tintaF(float f){return mix(BRACE,AMBRA,smoothstep(.02,.55,f));}
@@ -79,7 +79,7 @@
         float r=c.w*mix(1.,.55,smoothstep(.62,.95,y/c.z)); // spalle larghe, testa stretta
         chiuso=max(chiuso,(1.-smoothstep(r*.55,r+.05+.1*via,lato))*(1.-smoothstep(c.z-.05-.15*via,c.z+.05,y))*smoothstep(.02,.16,via));}
       return 1.-chiuso;}
-    float caloF(vec3 p,vec3 l,float forza){float d=distance(p,l);return forza*1.7/(1.15+d*d*1.05)*smoothstep(7.5,2.5,d);}
+    float caloF(vec3 p,vec3 l,float forza){float d=distance(p,l);return forza*1.7/(1.45+d*d*.95)*smoothstep(7.5,2.5,d);}
     vec2 nP3(vec3 n,vec3 p){vec3 a=abs(n);return a.y>max(a.x,a.z)?p.xz:a.x>a.z?p.zy:p.xy;}`;
   /* Da qui in giù la luce si calcola in lineare, come nella realtà, e si torna ai colori dello schermo con una curva da pellicola
      (ACES): le luci forti si piegano, non diventano bianco pieno. materia: 0 legno, 1 corda e tela, 2 pietra, 3 ferro */
@@ -105,11 +105,13 @@
     ${pavimento ? `
     // PIETRA. rilievo da due letture vicine della texture; dentro il campo un po' meno, così le caselle si contano
     vec2 eX=vec2(.026,0.),eZ=vec2(0.,.026);
-    float hX=pietraA(qT+eX,qL+vec2(eX.x*uAssi.x,-eX.x*uAssi.z)/uLastre,usura)-pelle,hZ=pietraA(qT+eZ,qL+vec2(eZ.y*uAssi.y,-eZ.y*uAssi.w)/uLastre,usura)-pelle;
+    float hX=0.,hZ=0.;if(uFine>.5){hX=pietraA(qT+eX,qL+vec2(eX.x*uAssi.x,-eX.x*uAssi.z)/uLastre,usura)-pelle;hZ=pietraA(qT+eZ,qL+vec2(eZ.y*uAssi.y,-eZ.y*uAssi.w)/uLastre,usura)-pelle;}
     float dritto=step(.5,nB.y);
     nR=normalize(nB-(dritto>.5?vec3(hX,0.,hZ):nP.x>nP.z?vec3(0.,hZ,hX):vec3(hX,hZ,0.))*${n(GRAFICA.rilievo / 0.026)}*mix(1.,.75,1.-smoothstep(0.,.5,fuori)));
     float conca=smoothstep(.55,.2,pelle),orma=smoothstep(.5,.75,nF(vMondo.xz*.42+11.));
     colore=mix(vec3(.105,.098,.092),vec3(.205,.200,.188),smoothstep(.25,.8,macchia))*(.32+pelle*1.5)*vTinta;
+    // chiazze larghe tre o quattro caselle: umido scuro, calcare chiaro, terra. Così la ripetizione non si vede
+    float largo=nF(vMondo.xz*.29+31.),terra=smoothstep(.52,.78,nF(vMondo.xz*.37+53.));colore*=mix(.62,1.28,smoothstep(.2,.8,largo));colore=mix(colore,colore*vec3(1.12,.90,.66),terra*.7);
     colore*=mix(1.,.55,conca*.8);colore=mix(colore,vec3(.060,.046,.034),conca*smoothstep(.45,.7,macchia)*.6); // sporco nelle conche
     colore=mix(colore,colore*1.35+.01,smoothstep(.6,.85,pelle)*dritto*.6)*(.88+.24*grana);                     // spigoli consumati
     colore*=mix(1.,.1,fondo*.9)*mix(.35,1.,contatto);
@@ -118,7 +120,7 @@
     ruvido=mix(ruvido,.17+.08*grana,bagnato);colore*=mix(1.,.5,bagnato);
     nR=normalize(mix(nR,nB+vec3(nF(vMondo.xz*7.)-.5,0.,nF(vMondo.zx*7.+4.)-.5)*.05,bagnato*.85));
     // angoli bui: più arredi ci sono attorno, meno luce arriva; e il nero stretto sotto ogni piede
-    float chiusa=0.;for(int k=0;k<6;k++){float a=float(k)*1.0472+.4;vec2 o=vec2(cos(a),sin(a));chiusa+=smoothstep(.03,.35,quotaF(vMondo.xz+o*.13))*.6+smoothstep(.05,.6,quotaF(vMondo.xz+o*.34))*.4;}
+    float chiusa=0.;if(uFine>.5)for(int k=0;k<6;k++){float a=float(k)*1.0472+.4;vec2 o=vec2(cos(a),sin(a));chiusa+=smoothstep(.03,.35,quotaF(vMondo.xz+o*.13))*.6+smoothstep(.05,.6,quotaF(vMondo.xz+o*.34))*.4;}
     ao=1.-${n(GRAFICA.angoli)}*min(chiusa/3.4,1.)*dritto;
     if(uCorpiSi>.5)for(int i=0;i<${CORPI};i++){vec4 c=uCorpi[i];if(c.w>0.){vec2 d=vMondo.xz-c.xy;ao*=1.-(.75*exp(-dot(d,d)*42.)+.3*exp(-dot(d,d)*9.))*dritto;}}` : `
     // ARREDI. materia di ogni pezzo, ruvidezza e metallo diversi punto per punto
@@ -132,9 +134,9 @@
     colore=legno*mix(vec3(.125,.070,.038),vec3(.215,.135,.080),smoothstep(.25,.75,macchia))*(.72+.55*vena)
       +corda*mix(vec3(.270,.200,.120),vec3(.390,.310,.200),macchia)
       +sasso*mix(vec3(.120,.113,.105),vec3(.230,.218,.200),macchia)*(.45+fine*1.35)
-      +metallo*mix(vec3(.330,.320,.310),vec3(.105,.045,.020),ruggine);
+      +metallo*mix(vec3(.460,.450,.435),vec3(.090,.036,.016),ruggine*.8);
     ferro=metallo*(1.-ruggine);
-    ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+metallo*mix(.36+.2*grana,.92,ruggine);
+    ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+metallo*mix(.30+.2*grana,.85,ruggine);
     float spigolo=smoothstep(.25,1.1,length(fwidth(nB)))*(1.-corda);
     colore=mix(colore,colore*1.7+.015,spigolo*.45);ruvido=mix(ruvido,ruvido*.75,spigolo*metallo);
     colore*=mix(1.,.45,smoothstep(.30,.0,vMondo.y)*(.5+.5*macchia));                          // sporco vicino a terra
@@ -150,13 +152,13 @@
     luce+=attornoF(rif,ruvido)*(f0+(max(vec3(1.-ruvido),f0)-f0)*pow(1.-nv,5.))*ao*${n(GRAFICA.specchi)}*(${pavimento ? '1.' : '1.+2.*ferro'});
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
       float calo=caloF(vMondo,f.xyz,f.w);if(calo<.006)continue;
-      vec3 dir=normalize(f.xyz-vMondo);float passa=passaF(vMondo+nB*.05,f.xyz,i==0?uPassi:uPassi*.5);
+      vec3 dir=normalize(f.xyz-vMondo);float passa=i==0||uFine>1.5?passaF(vMondo+nB*.05,f.xyz,i==0?uPassi:uPassi*.5):1.;
       vec3 tinta=fuocoF(calo);float lam=max(dot(nR,dir)*.9+.1,0.);
       // rimbalzo: anche dove il fuoco non arriva diretto resta un po' del suo colore
       luce+=opaco*tinta*calo*${n(GRAFICA.fuoco)}*(lam*passa*mix(ao,1.,.4)+.035*ao);
       luce+=lucidoF(nR,vista,dir,ruvido,f0)*tinta*calo*passa*${n(GRAFICA.fuoco)}*1.6;
     }
-    luce*=mix(.6,1.,chiaro);
+    luce*=mix(.6,1.,chiaro)*mix(1.,.68,smoothstep(.0,1.6,fuori));
     outgoingLight=pellicola(ariaF(luce,vMondo));
     outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05;
     }`;
@@ -176,7 +178,7 @@
       float lam=smoothstep(-.35,1.15,gx*.75+(fronte*.3+.5)*resta);
       vec3 t=mix(fuocoF(c),vec3(.8),.3)*c*${n(GRAFICA.fuoco * 0.85)};
       luce+=pittura*t*lam+pittura*vec3(1.,.32,.16)*t*pelle*.18*(1.-lam);
-      luce+=t*.085*pow(max(gx,0.),2.)*(1.-smoothstep(-.2,.6,fronte));}
+      luce+=t*.16*pow(max(gx,0.),2.)*(1.-smoothstep(-.2,.6,fronte));}
     luce*=mix(.28,1.,alto);
     outgoingLight=pellicola(ariaF(luce*1.25,qui));outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05;}`;
 
@@ -221,7 +223,7 @@
       uFuochi: { value: Array.from({ length: FUOCHI }, () => new THREE.Vector4()) },
       uCorpi: { value: Array.from({ length: CORPI }, () => new THREE.Vector4()) },
       uQuote: { value: vuota }, uArea: { value: new THREE.Vector4(0, 0, 1, 1) },
-      uPassi: { value: 18 }, uCorpiSi: { value: 1 }, uTempoF: { value: 0 }
+      uPassi: { value: 18 }, uCorpiSi: { value: 1 }, uTempoF: { value: 0 }, uFine: { value: 2 }
     };
     const V = { uniformi, gradino: GRADINI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 } };
     const gruppo = new THREE.Group();
@@ -369,7 +371,8 @@
         posto = posto ? { x: posto.x + (meta.x - posto.x) * k, z: posto.z + (meta.z - posto.z) * k } : meta;
         muove = Math.hypot(meta.x - posto.x, meta.z - posto.z) > 0.01;
       }
-      const voluta = di ? GRAFICA.fiaccola * (di.nemico ? 0.7 : 1) : 0;
+      // se per un momento non tocca a nessuno (fine dello scontro) la fiaccola resta dov'è, più bassa
+      const voluta = di ? GRAFICA.fiaccola * (di.nemico ? 0.7 : 1) : posto ? GRAFICA.fiaccola * 0.7 : 0;
       forza += (voluta - forza) * (fermo ? 1 : 1 - Math.exp(-dt * 6));
       if (posto) {
         const vivo = fermo ? 1 : tremolio(t, 1);
@@ -467,6 +470,7 @@
     V.livello = (n) => {
       V.gradino = GRADINI[Math.max(0, Math.min(GRADINI.length - 1, n))];
       uniformi.uPassi.value = V.gradino.passi;
+      uniformi.uFine.value = V.gradino.fine;
       uniformi.uCorpiSi.value = V.gradino.corpi ? 1 : 0;
       polvere.geometry.setDrawRange(0, Math.round(NP * V.gradino.polvere));
       scintille.geometry.setDrawRange(0, Math.round(NS * V.gradino.polvere));
