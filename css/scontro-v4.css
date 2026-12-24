@@ -45,7 +45,7 @@
 /* vince sulla regola della vecchia mappa che lo metteva in fila (finiva dietro il gruppo, pulsanti irraggiungibili) */
 :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{position:absolute!important;margin:0!important}
 .sv4-mappa .arena-ai .bt-mini{flex:none}
-:root[data-ui=aaa] .sv4 .arena-msg .bt{min-height:40px;padding:0 18px!important;background:url(../art/home/scelto.svg) center/100% 100% no-repeat!important;border:0!important;font:italic 400 15px var(--sv-t)!important;letter-spacing:0!important;text-transform:none!important;color:var(--sv-osso)!important;clip-path:none!important}
+:root[data-ui=aaa] .sv4 .arena-msg .bt{min-height:44px;padding:0 18px!important;background:url(../art/home/scelto.svg) center/100% 100% no-repeat!important;border:0!important;font:italic 400 15px var(--sv-t)!important;letter-spacing:0!important;text-transform:none!important;color:var(--sv-osso)!important;clip-path:none!important}
 /* nemico a destra della mappa (PC) */
 .sv4-nemico{grid-area:nemico;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;text-align:center;font-size:clamp(14px,1.3vw,21px)}
 .sv4-nemico b{font:400 clamp(22px,2.1vw,34px)/1.1 var(--sv-t)}
@@ -103,7 +103,7 @@
  :root[data-ui=aaa] .sv4 .sv4-tit h2{font-size:22px!important}
  .sv4-tit p{font-size:12px}
  .sv4-ris{font-size:13px;gap:14px;padding-top:6px}
- .sv4-apri-menu{position:absolute;right:-4px;top:0;width:40px;height:40px;padding:11px!important;display:none}
+ .sv4-apri-menu{position:absolute;right:-6px;top:0;width:44px;height:44px;padding:13px 12px!important;display:none}
  .sv4-gruppo{padding:38px 4px 4px 0}
  :root[data-ui=aaa] .sv4 #fascia5e.in-flusso{gap:4px!important}
  :root[data-ui=aaa] .sv4 #fascia5e .fg-pg{grid-template-columns:40px 1fr;gap:7px;min-height:44px;padding:2px 0!important}
@@ -270,7 +270,7 @@
 }
 @media (orientation:landscape) and (max-height:560px){
  :root[data-ui=aaa] .sv4 .sv4-tel-pot{display:contents}
- :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:40px}
+ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:44px!important}
  :root[data-ui=aaa] .sv4 .sv4-voce .sv4-ico{width:24px;height:24px}
  :root[data-ui=aaa] .sv4 .sv4-et small{font-size:10px}
  :root[data-ui=aaa] .sv4 .sv4-tel-pot .sv4-et small{display:none}
@@ -311,7 +311,6 @@
 /* telefoni molto bassi: senza spiegazioni ci stanno più comandi */
 @media (orientation:landscape) and (max-height:365px){
  :root[data-ui=aaa] .sv4 .sv4-princ small{display:none}
- :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:36px}
 }
 /* da 6 eroi in su (fino a 8) su telefono orizzontale: righe del gruppo più basse, così stanno tutti in colonna */
 @media (orientation:landscape) and (max-height:560px){
@@ -355,7 +354,7 @@
 /* telefoni stretti in orizzontale: i nomi lunghi («Dardo Incantato», «Scheda di Borin») vanno a capo invece di finire tagliati */
 @media (max-width:950px) and (max-height:560px) and (orientation:landscape){
  :root[data-ui=aaa] .sv4 .sv4-azioni .sv4-voce{width:100%;max-width:100%;box-sizing:border-box;white-space:normal;height:auto!important}
- :root[data-ui=aaa] .sv4 .sv4-lista .sv4-tel-pot>.sv4-pot{height:auto!important;min-height:max-content!important;padding-block:5px!important}
+ :root[data-ui=aaa] .sv4 .sv4-lista .sv4-tel-pot>.sv4-pot{height:auto!important;min-height:44px!important;padding-block:5px!important}
  :root[data-ui=aaa] .sv4 .sv4-lista,:root[data-ui=aaa] .sv4 .sv4-tel-pot{grid-auto-rows:max-content}
  :root[data-ui=aaa] .sv4 .sv4-pot .sv4-et,:root[data-ui=aaa] .sv4 .sv4-attesa .sv4-et{font-size:13.5px!important;white-space:normal;overflow-wrap:break-word}
 }
@@ -387,3 +386,10 @@
 /* il telefono che ospita non risponde (ui.js, mostraPerso) */
 #perso{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:900;display:flex;gap:14px;align-items:center;box-sizing:border-box;width:min(640px,calc(100vw - 32px));padding:12px 16px;background:#14100d;border:1px solid #8d1d1d;color:#e4dac2;font-size:15px;line-height:1.35}
 #perso p{margin:0;flex:1}#perso .bt{flex:none;min-height:48px;margin:0}
+
+/* telefono: ogni comando almeno 44 px. Se non ci stanno tutti la colonna scorre, ma «Altro» e «Zaino» restano fermi in fondo */
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 .sv4-lista:not(.sv4-attesa)>.sv4-zaino,:root[data-ui=aaa] .sv4 .sv4-lista:has(>.sv4-zaino)>[data-u="s5e_pannello:altro"]{position:sticky;bottom:0;z-index:1;background:#0b0a09!important}
+ :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai .bt-mini{position:relative}
+ :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai .bt-mini::after{content:"";position:absolute;inset:-5px -6px}
+}
