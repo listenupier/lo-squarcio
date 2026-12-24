@@ -8,6 +8,8 @@
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const SR = isNode ? require('./strati5e.js') : root.SQ_STRATI5E;
+
   const lista = (s) => Object.values(s.creature);
   const eucl2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
   const perId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -87,6 +89,8 @@
       if (caro && dispari && attaccabili.includes(caro)) return caro;
       const voluto = m.piano && comanda(m) && scelte(s, m).attacco.includes(m.piano.attacco) && attaccabili.find((p) => p.id === m.piano.attacco);
       if (voluto) return voluto;
+      const esca = m.lato !== 'pg' && SR.esca(s);
+      if (esca && attaccabili.includes(esca)) return esca;
       const primo = (voto) => attaccabili.sort((p, q) => (voto(p) - voto(q)) || (p.hp - q.hp) || perId(p, q))[0];
       // ognuno ha il suo modo: il bruto va sul più vicino, il capo su chi gli fa più male, chi caccia in branco su chi è già impegnato
       if (m.ruolo === 'bruto') return primo((p) => G.distanza(m, p));
@@ -95,6 +99,8 @@
       return attaccabili.sort((p, q) => (p.hp - q.hp) || perId(p, q))[0];
     }
     if (caro && dispari) return caro;
+    const esca = m.lato !== 'pg' && SR.esca(s);
+    if (esca) return esca;
     return pg.sort((p, q) => (G.distanza(m, p) - G.distanza(m, q)) || perId(p, q))[0];
   }
 

@@ -15,6 +15,7 @@
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+  const SR = isNode ? require('./strati5e.js') : root.SQ_STRATI5E;
   const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
   const OB = isNode ? require('./obiettivi5e.js') : root.SQ_OBIETTIVI5E;
@@ -720,6 +721,7 @@
         s.sospesi = null;
         if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
         if (vinciSe(s, eventi, OB.fineGiro(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })))) return;
+        if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo }));
         azioneTana(s, eventi, rng);
         if (s.finito) return;
       }
@@ -757,7 +759,12 @@
 
   // Dopo ogni mossa riuscita: gancio dell'orrore (Sanità), se collegato
   function azione(s, mossa, opts = {}) {
+    const chi = attivo(s);
     const r = eseguiAzione(s, mossa, opts);
+    if (r.ok && chi && SR.rumorosa(mossa, (chi.attacchi || []).find((a) => a.id === mossa.attacco) || (chi.attacchi || [])[0]) && SR.rumore(s, chi)) {
+      emetti(s, r.eventi, { tipo: 'tratto', id: chi.id, parola: 'ti sentono', testo: `Hanno sentito ${chi.nome}: ora vanno da quella parte.` });
+    }
+    SR.aggiorna(s);
     MG.ripulisci(s);
     for (const c of lista(s)) if (c.avviso) { // tiri ritirati nei tiri per resistere (condizioni5e.js)
       emetti(s, r.eventi, { tipo: 'tratto', id: c.id, parola: 'si ritira', testo: c.avviso });
@@ -798,6 +805,20 @@
         return ST.annuncia(s, c, eventi, { emetti, ok, ko });
       case 'colpo_annunciato':
         return ST.scarica(s, c, eventi, rng, { emetti, infliggi, usaRicarica, controllaFine, ok, ko });
+      case 'chiama':
+        if (s.regola !== 'rumore' || c.lato !== 'pg') return ko('mossa_sconosciuta');
+        if (!s.turno.bonus) return ko('nessuna_azione_bonus');
+        s.turno.bonus = false;
+        return ok(eventi);
+      case 'lanterna': {
+        const a = s.creature[mossa.bersaglio];
+        if (s.regola !== 'lanterna' || !SR.puoPassare(s, c, a)) return ko('bersaglio_non_valido');
+        if (!s.turno.bonus) return ko('nessuna_azione_bonus');
+        s.turno.bonus = false;
+        s.lanterna = a.id;
+        emetti(s, eventi, { tipo: 'tratto', id: a.id, parola: 'lanterna', testo: `${c.nome} passa la lanterna a ${a.nome}.` });
+        return ok(eventi);
+      }
       case 'afferra':
       case 'spingi':
         return manovra(s, c, mossa, eventi, rng);
