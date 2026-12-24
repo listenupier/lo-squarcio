@@ -90,8 +90,8 @@ test('fuori gittata e bersaglio alleato rifiutati', () => {
 
 test('incantesimo non ancora scritto non si lancia in silenzio', () => {
   const { s, mago } = scenario();
-  mago.incantesimi.push('silenzio');
-  assert.equal(CB.azione(s, { tipo: 'incantesimo', id: 'silenzio' }, {}).errore, 'incantesimo_non_disponibile');
+  mago.incantesimi.push('individuazione_magico');
+  assert.equal(CB.azione(s, { tipo: 'incantesimo', id: 'individuazione_magico' }, {}).errore, 'incantesimo_non_disponibile');
 });
 
 test('Sonno: salvezza fallita = privo di sensi con concentrazione; se la rompi finisce', () => {

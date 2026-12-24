@@ -99,10 +99,10 @@
   function diPg(c) {
     const cl = R5.classiDi(c);
     if (cl.length < 2) return di(c.classe, c.livello, c.razza, c.strada);
-    const suoi = cl.flatMap(([k, l]) => (POTERI[k] || []).filter((p) => l >= p.lv).map((p) => ({ ...p, liv: l })));
+    const suoi = cl.flatMap(([k]) => { const l = R5.forza(c, k); return (POTERI[k] || []).filter((p) => l >= p.lv).map((p) => ({ ...p, liv: l })); });
     return suoi.concat(STR.poteriDi(c), RZ.poteri(c.razza).filter((p) => (c.livello || 1) >= p.lv));
   }
-  const passiviDi = (c) => R5.classiDi(c).flatMap(([k, l]) => passivi(k, l));
+  const passiviDi = (c) => R5.classiDi(c).flatMap(([k]) => passivi(k, R5.forza(c, k)));
   const livP = (c, p) => p.liv || c.livello || 1;
   const trovaP = (c, id) => diPg(c).find((p) => p.id === id);
 
@@ -248,7 +248,7 @@
     if (attacco.magia && CO.ha(att, 'innata')) out.push('stregoneria innata');
     return out;
   }
-  const criticoDa = (att) => (att.lato === 'pg' && R5.livClasse(att, 'guerriero') >= 3 ? 19 : 20);
+  const criticoDa = (att) => (att.lato === 'pg' && R5.forza(att, 'guerriero') >= 3 ? 19 : 20);
   const bonusColpire = (att, rng) => { const x = CO.trova(att, 'ispirato')[0]; return x ? R5.tiraDadi([1, (x.dati && x.dati.dado) || 6, 0], { rng }).tot : 0; };
 
   const dadiFurtivo = (lv) => Math.ceil((lv || 1) / 2);
@@ -261,10 +261,10 @@
   function danniExtra(att, bers, attacco, { crit, rng, netto, creature }) {
     const out = { danni: 0, note: [], segni: [] };
     if (att.lato !== 'pg') return out;
-    const lv = (k) => R5.livClasse(att, k);
+    const lv = (k) => R5.forza(att, k);
     const tira = (n, d) => R5.tiraDadi([n, d, 0], { crit, rng }).tot;
     const piu = (q, nota) => { out.danni += q; out.note.push(`${nota} +${q}`); };
-    if (furtivoPossibile(att, bers, attacco, netto, creature)) { piu(tira(dadiFurtivo(lv('ladro')), 6), 'Attacco furtivo'); out.segni.push('furtivo'); }
+    if (furtivoPossibile(att, bers, attacco, netto, creature)) { piu(tira(dadiFurtivo(R5.livClasse(att, 'ladro')), 6), 'Attacco furtivo'); out.segni.push('furtivo'); }
     if (CO.ha(att, 'ira') && attacco.tipo === 'mischia' && !attacco.magia) piu(lv('barbaro') >= 9 ? 3 : 2, 'Ira');
     if (CO.ha(att, 'punizione') && attacco.tipo === 'mischia' && !attacco.magia) { piu(tira(lv('paladino') >= 9 ? 3 : 2, 8), 'Punizione divina'); out.segni.push('punizione'); }
     if (attacco.id === 'deflagrazione_occulta' && lv('warlock') >= 2) piu(Math.max(0, m(att, 'CAR')), 'Patto');

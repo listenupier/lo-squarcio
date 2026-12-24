@@ -60,13 +60,14 @@
     incantesimo_sconosciuto: 'Non conosci questo incantesimo.',
     oggetto_usato: 'È già stato usato.',
     nessun_oggetto: 'Nessun oggetto da usare entro 6 caselle.',
+    niente_da_zittire: 'Serve contro chi prepara colpi: un capo, o chi ha un attacco speciale.',
     oggetto_lontano: 'Devi starci accanto per usarlo.'
   };
   const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E');
   const NOMI_CONDIZIONE = {
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
-    benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', scudo_magico: 'scudo',
+    benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', silenziato: 'senza voce', scudo_magico: 'scudo',
     ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)

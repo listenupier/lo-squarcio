@@ -151,7 +151,7 @@
 
   function attacchiPerAzione(c) {
     if (c.lato !== 'pg' || c.alleato) return c.multiattacco || 1;
-    return Math.max(...R5.classiDi(c).map(([k, l]) => colpiDi(k, l))); // due classi: gli attacchi extra non si sommano
+    return Math.max(...R5.classiDi(c).map(([k]) => colpiDi(k, R5.forza(c, k)))); // due classi: gli attacchi extra non si sommano
   }
 
   const SQ_CREATURA5E = { daPg, daMostro, attacchiPerAzione, attaccoDaArma, quadrettiDaMetri };

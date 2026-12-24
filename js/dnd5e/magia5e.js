@@ -39,6 +39,7 @@
   function slotDi(p) {
     const cl = R5.classiDi(p);
     if (cl.length < 2) return slotsMassimi(p.classe, p.livello || 1);
+    if (cl.filter(([k]) => D5.CLASSI[k].incantatore).length === 1) { const [k] = cl.find(([x]) => D5.CLASSI[x].incantatore); return slotsMassimi(k, R5.forza(p, k)); }
     const di = (tipo) => cl.filter(([k]) => D5.CLASSI[k].incantatore === tipo);
     const pieni = di('pieno').reduce((t, [, l]) => t + l, 0) + di('mezzo').reduce((t, [, l]) => t + Math.ceil(l / 2), 0);
     const out = pieni ? aOggetto(PIENO[Math.min(20, pieni) - 1]) : {};
@@ -69,6 +70,7 @@
     if (sp.tipo === 'cura') return true;
     if (sp.tipo === 'buff') return Boolean(sp.pfTemp || sp.condizione);
     if (sp.tipo === 'debuff') return Boolean(sp.dannoExtra);
+    if (sp.id === 'silenzio') return true;
     if (sp.tipo === 'utilita') return Boolean(UTILITA[sp.id]);
     return false;
   }
@@ -79,13 +81,15 @@
   // Mano Magica: l'oggetto della stanza a portata che adesso prende più nemici
   const oggettoPerMano = (s, c, sp) => (s.oggetti || []).filter((o) => !o.usato && o.celle.some((q) => G.distanza(c, q) <= sp.gittata))
     .map((o) => ({ o, n: ST.colpiti(s, o).filter((t) => t.lato !== c.lato).length })).sort((a, b) => b.n - a.n).map((x) => x.o)[0] || null;
+  // Silenzio serve solo contro chi prepara colpi: i capi e chi ha un attacco speciale che si ricarica
+  const daZittire = (m) => m.lato !== 'pg' && m.stato === 'attivo' && Boolean(m.annuncio || m.ricarica || m.ruolo === 'capo') && !CO.ha(m, 'silenziato');
   const mortoVicino = (s, c) => Object.values(s.creature).some((o) => o.lato === c.lato && o.stato === 'morto' && G.distanza(o, c) <= 1);
 
   function bersaglioDi(sp) {
     if (sp.tipo === 'ts') return sp.area && ['cono', 'cubo', 'aura'].includes(sp.area) ? (sp.area === 'aura' ? 'nessuno' : 'cella') : sp.area ? 'cella' : 'nemico';
     if (sp.tipo === 'cura' && sp.tutti) return 'nessuno';
     if (sp.tipo === 'buff' && (sp.gittata === 0 || sp.bersagli)) return 'nessuno';
-    if (sp.tipo === 'debuff') return 'nemico';
+    if (sp.tipo === 'debuff' || sp.id === 'silenzio') return 'nemico';
     if (sp.tipo === 'utilita') return UTILITA[sp.id] || 'nessuno';
     return MODO_BERSAGLIO[sp.tipo] || 'nessuno';
   }
@@ -109,6 +113,7 @@
       else if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) motivo = 'azione';
       else if (slotLibero(c, sp.livello) === null) motivo = 'slot';
       else if (id === 'mano_magica' && !oggettoPerMano(s, c, sp)) motivo = 'oggetto';
+      else if (id === 'silenzio' && !Object.values(s.creature).some((o) => daZittire(o) && G.distanza(o, c) <= sp.gittata)) motivo = 'voce';
       else if (id === 'rinascita' && !mortoVicino(s, c)) motivo = 'caduto';
       else if (id === 'luce' && c.luce && !Object.values(s.creature).some((o) => o.lato === c.lato && !o.luce && o.stato === 'attivo' && G.distanza(o, c) <= 1)) motivo = 'luce';
       out.push({ id, nome: sp.nome, livello: sp.livello, ok: !motivo, motivo, bersaglio: bersaglioDi(sp), tipo: sp.tipo, concentrazione: sp.concentrazione });
@@ -207,6 +212,7 @@
       if (!principale || (principale.stato === 'morto') !== (sp.id === 'rinascita')) return ko('bersaglio_non_valido');
       if (mod === 'nemico' && (principale.lato === c.lato || principale.stato !== 'attivo')) return ko('bersaglio_non_valido');
       if (mod === 'alleato' && principale.lato !== c.lato) return ko('bersaglio_non_valido');
+      if (sp.id === 'silenzio' && !daZittire(principale)) return ko('niente_da_zittire');
       if (G.distanza(c, principale) > Math.max(1, sp.gittata)) return ko('fuori_gittata');
       if (principale.id !== c.id && sp.id !== 'fiamma_sacra' && coperto(s, c, principale)) return ko('copertura_totale');
       if (sp.id === 'rinascita' && tutte.some((o) => o !== principale && o.stato !== 'morto' && o.x === principale.x && o.y === principale.y)) return ko('casella_occupata');
@@ -321,6 +327,11 @@
     } else if (sp.tipo === 'debuff') {
       CO.aggiungi(principale, 'segnato', { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione), dannoExtra: [...sp.dannoExtra, 0].slice(0, 3) } });
       emetti(s, eventi, { tipo: 'condizione', id: principale.id, testo: `${principale.nome} è segnato: ogni colpo di ${c.nome} gli farà più male.` });
+    } else if (sp.id === 'silenzio') {
+      // niente tiro: il colpo che sta preparando si spegne di sicuro. Poi, alla fine di ogni suo turno, prova a liberarsi
+      CO.aggiungi(principale, 'silenziato', { fonte: c.id, dati: { turni: 10, conc: true, rs: { stat: 'SAG', cd: cdIncantesimi(c) } } });
+      emetti(s, eventi, { tipo: 'condizione', id: principale.id, testo: `Attorno a ${principale.nome} non c'è più nessun suono.` });
+      ST.interrompi(s, principale, eventi, H);
     } else if (sp.tipo === 'utilita' && mod === 'cella') {
       c.x = cella.x;
       c.y = cella.y;
@@ -373,7 +384,9 @@
 
   // Reazioni che partono da sole (combat5e): non hanno un pulsante, ma si possono imparare
   const REAZIONI = ['scudo', 'controincantesimo'];
-  const utile = (sp) => lanciabile(sp) || REAZIONI.includes(sp.id);
+  // Magie che lavorano da sole fuori dagli scontri: nessun pulsante, chi le sa ha un aiuto nelle prove (campagna.js, bonus5e)
+  const SEMPRE = ['individuazione_magico'];
+  const utile = (sp) => lanciabile(sp) || REAZIONI.includes(sp.id) || SEMPRE.includes(sp.id);
   const ordine = (a, b) => b.livello - a.livello || (a.nome < b.nome ? -1 : 1);
   // Magie che un personaggio può imparare ora: della sua classe, di un livello che sa lanciare, non già note
   function imparabili(classe, livello, note = []) {
@@ -391,10 +404,11 @@
   // le stesse due domande per chi ha due classi: ognuna conta per i suoi livelli
   function imparabiliDi(p) {
     const cl = R5.classiDi(p), viste = new Map();
-    for (const [k, l] of cl) for (const sp of imparabili(k, l, p.incantesimi || [])) viste.set(sp.id, sp);
+    for (const [k] of cl) for (const sp of imparabili(k, R5.forza(p, k), p.incantesimi || [])) viste.set(sp.id, sp);
     return [...viste.values()].sort(ordine);
   }
-  const guadagnateDi = (p) => R5.classiDi(p).reduce((t, [k, l], i) => {
+  const guadagnateDi = (p) => R5.classiDi(p).reduce((t, [k], i) => {
+    const l = R5.forza(p, k);
     const tipo = D5.CLASSI[k] && D5.CLASSI[k].incantatore;
     return t + (i ? (tipo === 'mezzo' ? Math.ceil(l / 2) : tipo ? l : 0) : guadagnate(k, l));
   }, 0);
@@ -407,7 +421,7 @@
     return di(0, 2).concat(di(1, 3));
   }
 
-  const SQ_MAGIA5E = { REAZIONI, imparabili, guadagnate, imparabiliDi, guadagnateDi, slotDi, iniziali, trucchettoDi, dadiDanno, slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
+  const SQ_MAGIA5E = { REAZIONI, SEMPRE, utile, imparabili, guadagnate, imparabiliDi, guadagnateDi, slotDi, iniziali, trucchettoDi, dadiDanno, slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
     ritiraSalvezze, ripulisci, lanciabile, bersaglioDi, creatureInArea, slotLibero };
 
   if (isNode) module.exports = SQ_MAGIA5E;
