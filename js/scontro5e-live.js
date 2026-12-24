@@ -118,6 +118,7 @@
       return c;
     });
     let totaleXp = 0;
+    const conCapo = nem.some((n) => (NV2().scheda(n.id) || {}).ruolo === 'capo');
     nem.forEach((n, i) => {
       const v2 = NV2().scheda(n.id);
       const base = v2 || (n.id.startsWith('smarrito_') ? schedaSmarrito(S, n.id) : M[n.id]);
@@ -128,6 +129,7 @@
       tp.vita *= pr.vita; tp.danno *= pr.danno;
       if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; if (k.rapidi) c.azioniLeggendarie = c.azioniLeggendarieMax = k.rapidi; }
       if (v2 && (v2.ruolo === 'capo' || v2.ruolo === 'boss')) { const f = freno(S.strato, n.id, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
+      else if (v2 && conCapo) { const f = frenoScorta(S.strato, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -216,11 +218,17 @@
     const t = root.SQ_FRENO || FRENO, r = t[id] || t[strato];
     return (r && r[Math.min(8, Math.max(1, n)) - 1]) || 1;
   }
+  // dove a fare male è la scorta, non il capo (Aurgon da 6 in su: i Dolgrim colpiscono quanto lui)
+  function frenoScorta(strato, n) {
+    const r = (root.SQ_FRENO || FRENO)['scorta' + strato];
+    return (r && r[Math.min(8, Math.max(1, n)) - 1]) || 1;
+  }
   const FRENO = {
     2: [1, 0.65, 0.7, 0.6, 0.85, 0.93, 0.95, 0.95],
     3: [1, 0.95, 1, 0.85, 1, 1, 1, 1],
     4: [1, 0.9, 0.85, 0.5, 0.5, 0.85, 0.85, 0.85],
-    5: [1, 0.75, 0.75, 0.5, 0.8, 0.87, 0.9, 0.9],
+    5: [1, 0.75, 0.75, 0.5, 0.67, 0.74, 0.74, 0.8],
+    scorta5: [1, 1, 1, 1, 0.9, 0.78, 0.76, 0.85],
     6: [1, 0.75, 0.65, 0.54, 0.65, 0.8, 0.82, 0.82],
     7: [1, 0.7, 0.8, 0.6, 0.75, 0.9, 0.9, 0.9],
     8: [1, 0.8, 0.8, 0.59, 0.9, 0.85, 0.85, 0.85],
@@ -433,7 +441,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, frenoScorta, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;
