@@ -60,7 +60,7 @@ const N={
  get devs(){return LOCALE?[...devLocali]:[...devConn.keys()].filter(d=>devConn.get(d).open)},
  diffondi(obj){if(LOCALE&&bc)bc.postMessage({to:'*',msg:obj});conns.forEach(c=>{try{c.send(obj)}catch(e){}})},
  client(c,d,dataCb,statusCb){mode='client';code=c;dev=d;onData=dataCb;onStatus=statusCb;
-  if(LOCALE){bc=new BroadcastChannel(canale+c);bc.onmessage=e=>{const m=e.data;if(m.to==='*'||m.to===d)onData(m.msg)};onStatus('Collegato (prova locale)',true);N.manda({type:'ciao'});return}
+  if(LOCALE){bc=new BroadcastChannel(canale+c);bc.onmessage=e=>{const m=e.data;if(m.to==='*'||m.to===d)onData(m.msg)};onStatus('Collegato (prova locale)',true);N.manda({type:'ciao',ver:root.SQ_VERSIONE});return}
   if(!root.Peer){onStatus('Libreria di rete mancante',false);return}
   onStatus('Mi collego al tavolo '+c+'…',null);
   peer=new Peer(opzioniPeer());
@@ -111,7 +111,7 @@ function collega(){
  conn.on('iceStateChanged',st=>{if(st==='failed')reti();else if(st==='disconnected'&&conn===questa){onStatus('Il tavolo non risponde…',false);
   /* se non torna da solo, si chiude e si bussa di nuovo: altrimenti questo telefono non rientra quando il tavolo passa a un altro */
   clearTimeout(mutoT);mutoT=setTimeout(()=>{if(conn===questa&&mode==='client'&&!viva(questa))collega()},8000)}else if(st==='connected'&&conn===questa&&questa.open)onStatus('Collegato al tavolo '+code,true)});
- conn.on('open',()=>{clearTimeout(apriT);N.ultimoErrore=null;onStatus('Collegato al tavolo '+code,true);N.manda({type:'ciao'})});
+ conn.on('open',()=>{clearTimeout(apriT);N.ultimoErrore=null;onStatus('Collegato al tavolo '+code,true);N.manda({type:'ciao',ver:root.SQ_VERSIONE})});
  conn.on('data',m=>onData(m));
  conn.on('close',()=>{if(conn!==questa)return;onStatus('Il tavolo si è disconnesso, riprovo…',false);riprova()});
 }

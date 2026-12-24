@@ -1,0 +1,13 @@
+/* Gioco installato: avviso di aggiornamento e istruzioni per installare (js/app.js) */
+#agg{position:fixed;z-index:60;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(620px,calc(100vw - 32px));padding:10px 16px;background:#14110f;border:1px solid rgba(228,218,194,.4);color:#e4dac2;font-size:15px;line-height:1.35}
+#agg p{margin:0}
+#agg button{flex:none;min-height:44px}
+#agg .agg-dopo{background:none;border:0;padding:0 8px;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#installa{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:18px 22px;background:#14110f;border:1px solid rgba(228,218,194,.4);color:#e4dac2;font-size:16px;line-height:1.45}
+#installa::backdrop{background:rgba(5,4,4,.78)}
+#installa h2{margin:0 0 8px;font-size:1.4em}
+#installa ol{margin:0 0 10px;padding-left:1.3em}
+#installa li{margin:0 0 6px}
+#installa p{margin:0 0 8px;color:#cbbfa5}
+.installa-fondo{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.installa-fondo .bt{min-height:44px}

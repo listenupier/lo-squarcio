@@ -5,6 +5,8 @@ Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessio
 ## Aggiornamento 22 dicembre 2026: demo v2
 
 - Demo: https://listenupier.github.io/lo-squarcio/demo-v2/ (cartella `demo-v2/` di `gh-pages`, generata da `scripts/demo-pages.sh`).
+- PUBBLICARE la demo sempre con `scripts/pubblica-demo.sh "messaggio"` (costruisce, controlla, sostituisce solo `demo-v2/`, push). Mai copiare singoli file a mano su `gh-pages`: dal 24 dicembre il gioco si installa come app e confronta ogni file con l'elenco in `sw.js`; se uno non torna, i telefoni rifiutano l'aggiornamento.
+- Gioco installabile: `js/app.js`, `sw.js`, `manifest.webmanifest`, `scripts/app-installabile.py`; spiegazione in `specs/2026-12-24-baratro-installabile-design.md`, prova nel browser `scripts/prova-installato.js`. Un file nuovo fuori dalle cartelle già copiate va aggiunto a `demo-pages.sh`. Se cambia la forma dello stato di gioco, i telefoni al tavolo si allineano da soli.
 - Poteri di classe veri nello scontro: `js/dnd5e/privilegi5e.js`. I testi `privilegi` in `data5e.js` descrivono anche cose non costruite: non fidarsi.
 - Magie da imparare salendo di livello: azione `impara`. Ogni azione nuova va aggiunta anche alla lista in `js/campagna.js`.
 - Difficoltà: `tempra()` in `js/scontro5e-live.js` riceve le classi del gruppo. Da soli vale la tabella `SOLO`, in gruppo `FRAGILITA`: più il gruppo è fragile, meno i nemici resistono e picchiano.

@@ -37,3 +37,33 @@ test('il tavolo ricorda quale telefono suona, e chiunque può rimettere tutti',(
  globalThis.SQ_DATA=require('../js/data.js');const C=require('../js/campagna.js');C.carica({});const S=C.nuova('Suoni');
  C.applica(S,{type:'altoparlante',on:true},{dev:'d1'});assert.equal(S.altoparlante,'d1');C.applica(S,{type:'altoparlante',on:false},{dev:'d2'});assert.equal(S.altoparlante,null);
 });
+
+/* ---------- i 21 suoni del 24 dicembre ---------- */
+const mappa=()=>{const g={};vm.createContext(g);vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/suoni.js'),'utf8'),g);return g.SQ_SUONI};
+test('ogni suono in elenco ha il suo file, e i 21 nuovi ci sono',()=>{
+ const M=mappa();for(const [k,v] of Object.entries(M)){if(k.startsWith('_'))continue;for(const f of [].concat(v))assert.ok(fs.existsSync(path.join(__dirname,'..',f)),f)}
+ for(const k of ['scontro','scontro_capo','amb_6','amb_7','amb_8','amb_9','amb_10','amb_11','annuncio','critico','a_terra','ts_morte','punto_debole','obiettivo','visione','segreto','nebbia','rumore','corrente','lanterna','scala'])assert.ok(M[k],k);
+});
+test('i cicli nuovi si ripetono dentro il margine, non da capo a fondo',async()=>{
+ const f=finto();f.g.SQ_SUONI.amb_9='n.mp3';f.g.SQ_SUONI._giri={amb_9:28};await pronto(f);f.S.ambiente('amb_9');await giro();await giro();
+ const s=f.nati[0].suonati[0];assert.equal(s.loop,true);assert.equal(s.loopStart,.1);assert.equal(s.loopEnd,28.1);
+});
+test('strato profondo senza file: resta il bordone fatto dal telefono',async()=>{
+ const f=finto();f.g.SQ_SUONI.amb_9='n.mp3';await pronto(f);f.g.fetch=()=>Promise.resolve({ok:false});f.S.ambiente('amb_9');for(let k=0;k<6;k++)await giro();
+ assert.ok(f.nati[0].suonati.length>3);
+});
+test('il critico copre gli altri suoni del colpo; la visione si sente anche se suona un altro telefono',async()=>{
+ const f=finto();Object.assign(f.g.SQ_SUONI,{critico:'c.mp3',colpo_lama:'l.mp3',visione:'v.mp3'});await pronto(f);
+ f.S.play('critico');f.S.play('colpo_lama');assert.equal(f.nati[0].suonati.length,1);f.S.play('dado_lancio');assert.equal(f.nati[0].suonati.length,2);
+ f.S.zitto=true;f.S.play('critico');f.S.play('visione');assert.equal(f.nati[0].suonati.length,3);
+});
+test('gli eventi dello scontro diventano suoni, dopo il dado che li ha causati',()=>{
+ const DM=require('../js/scontro5e-demo.js'),d={log:[],scontro:{regola:'nebbia',creature:{a:{lato:'pg'},m:{lato:'mostro'}}}};
+ const senti=e=>{const da=d.eventi?.length||0;DM.aggiungiLog(d,[].concat(e));return d.eventi.slice(da).filter(x=>x.tipo==='suono')};
+ assert.equal(senti({tipo:'tratto',id:'m',parola:'si prepara'})[0].suono,'annuncio');
+ assert.equal(senti({tipo:'cade',id:'m'}).length,0);assert.equal(senti({tipo:'nascondi',id:'a',riuscito:false}).length,0);
+ assert.equal(senti({tipo:'nascondi',id:'a',riuscito:true})[0].suono,'nebbia');assert.equal(senti({tipo:'ts_morte',id:'a'})[0].suono,'ts_morte');
+ assert.equal(senti({tipo:'corrente'})[0].suono,'corrente');assert.equal(senti({tipo:'tratto',id:'a',parola:'ti sentono'})[0].suono,'rumore');assert.equal(senti({tipo:'tratto',id:'a',parola:'lanterna'})[0].suono,'lanterna');
+ assert.equal(senti({tipo:'fine',esito:'vittoria'}).length,0);assert.equal(senti({tipo:'fine',esito:'vittoria',obiettivo:true})[0].suono,'obiettivo');
+ const x=senti([{tipo:'attacco',da:'m',a:'a',colpito:true,inflitti:9,tiro:{d:20}},{tipo:'cade',id:'a'}])[0];assert.equal(x.suono,'a_terra');assert.equal(d.eventi.find(e=>e.id===x.dopo).tipo,'colpo');
+});
