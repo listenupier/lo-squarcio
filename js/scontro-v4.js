@@ -185,6 +185,8 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
   }
 
   /* ctx: { titolo, ultimo (l'ultimo dado rotola: niente esito), div, pan, sc, messaggio (html), consiglio (html), fine (html), scossa, suono, esci } */
+  /* una riga sotto il titolo: obiettivo diverso dal solito e regola dello strato */
+  const avviso4 = (v) => [v.obiettivo !== 'Abbatteteli tutti' && v.obiettivo, v.regola].filter(Boolean).join(' · ');
   function vista(v, ctx) {
     const r = v.risorse || {};
     const nem = nemicoInVista(v, ctx.sc);
@@ -195,7 +197,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     return `<div class="arena5e sv4${ctx.piana ? ' sv4-piana' : ''}${pan ? ' sv4-con-' + pan : ''}">
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}</span>
- <div class="sv4-tit"><h2>${ctx.titolo}</h2>${ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && v.obiettivo && v.obiettivo !== 'Abbatteteli tutti' ? `<b class="sv4-ob" role="status">${e(v.obiettivo)}</b>` : ''}</div>
+ <div class="sv4-tit"><h2>${ctx.titolo}</h2>${ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
  ${!v.esito && v.tuoTurno ? `<div class="sv4-ris"><span>Passi ${r.movimento ?? 0}</span><span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span></div>` : '<div class="sv4-ris"></div>'}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>
 </header>

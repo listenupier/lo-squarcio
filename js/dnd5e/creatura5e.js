@@ -45,7 +45,8 @@
       tipoDanno: arma.dannoTipo,
       portata: prop.includes('portata') ? 2 : 1,
       gittata: arma.gittata ? [...arma.gittata] : null,
-      leggera: prop.includes('leggera')
+      leggera: prop.includes('leggera'),
+      accurata: prop.includes('accurata')
     };
   }
 

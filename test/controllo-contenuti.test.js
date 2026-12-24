@@ -8,10 +8,10 @@ test('la campagna non ha errori che fermano la partita', () => { assert.deepEqua
 test('trova destinazioni, nemici, abilità, oggetti sbagliati e nomi doppi', () => {
   const d = carica(), s = JSON.parse(JSON.stringify(d.scene.find((x) => x.id === 'c01_scale')));
   s.id = 'c01_prova';
-  Object.assign(s.scelte[0].prova, { abilita: 'volare', cd: 40 });
+  Object.assign(s.scelte[0].prova, { abilita: 'volare', cd: 40, stat: undefined });
   Object.assign(s.scelte[0].ok, { vai: 'c99_nulla', scontro: ['drago_rosa'], oggetto: 'spadone_finto' });
   const { errori, avvisi } = controlla({ capitoli: d.capitoli, scene: [...d.scene, s, s] }), tutto = errori.join('\n');
-  for (const x of ['c99_nulla', 'drago_rosa', 'volare', 'difficoltà 40', 'spadone_finto', 'due scene']) assert.ok(tutto.includes(x), x);
+  for (const x of ['c99_nulla', 'drago_rosa', 'volare', 'senza caratteristica', 'difficoltà 40', 'spadone_finto', 'due scene']) assert.ok(tutto.includes(x), x);
   assert.ok(avvisi.some((a) => a.tipo === 'scena irraggiungibile' && a.dove === 'c01_prova'));
 });
 

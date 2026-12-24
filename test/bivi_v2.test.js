@@ -97,7 +97,8 @@ test('svolte: chiudere le vene indebolisce il boss finale, lasciarle aperte lo r
  const n=vita();assert.ok(vita('c18_vene_chiuse')<n);assert.ok(vita('c18_vene_aperte')>n);
 });
 test('svolte: il servo di Dhurgaal vi segue fino al trono',()=>{
- const S=tavolo();scegli(S,'c22_archivio',21,'Scrivete un nome sul registro vuoto');assert.equal(S.c.scena,'c22_coppa');
+ const S=tavolo();for(const p of Object.values(S.pgs)){p.hpMax=p.hp=400} // qui conta chi entra in campo, non reggere al livello 1
+ scegli(S,'c22_archivio',21,'Scrivete un nome sul registro vuoto');assert.equal(S.c.scena,'c22_coppa');
  scegli(S,'c22_coppa',21,'Riempite la coppa con la vostra acqua');assert.deepEqual(alleati(S),['Il servo dai mille occhi']);
 });
 test('Nyarlathotep: ogni numero di giocatori ha la sua taratura',()=>{
