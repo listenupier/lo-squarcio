@@ -1244,15 +1244,15 @@ const nomeTelefono=d=>Object.values(S()?.pgs||{}).find(p=>p.owner===d)?.nome||'c
 function pannelloSuoni(apri){
  let el=$('#suoni');if(apri===undefined)apri=!el;if(el)el.remove();$('#audio').setAttribute('aria-expanded',String(!!apri));if(!apri)return;
  const s=S(),altro=altoparlante(),solo=s&&s.altoparlante===DEV,tavolo=APP.mode!=='home'&&s;
- const riga=(k,n)=>`<label class="su-riga"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${SFX.volume(k)}" data-vol="${k}" ${SFX.on?'':'disabled'}><output>${SFX.volume(k)}</output></label>`;
+ const riga=(k,n)=>`<label class="su-riga"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${SFX.volume(k)}" style="--p:${SFX.volume(k)}%" data-vol="${k}" ${SFX.on?'':'disabled'}><output>${SFX.volume(k)}</output></label>`;
  el=document.createElement('div');el.id='suoni';el.setAttribute('role','dialog');el.setAttribute('aria-label','Suoni');
  el.innerHTML=`<div class="su-box"><div class="su-testa"><b>Suoni</b><button type="button" data-su="chiudi" aria-label="Chiudi">Chiudi</button></div>
- <button type="button" class="su-scelta" data-su="acceso">${SFX.on?'Spegni i suoni su questo telefono':'Riaccendi i suoni su questo telefono'}</button>
+ <button type="button" class="su-scelta su-val" data-su="acceso" aria-pressed="${SFX.on}" aria-label="${SFX.on?'Spegni i suoni su questo telefono':'Riaccendi i suoni su questo telefono'}"><span>Suoni su questo telefono</span><i>${SFX.on?'accesi':'spenti'}</i></button>
  ${riga('effetti','Dadi e colpi')}${riga('ambiente','Ambiente')}
  ${tavolo?`<p>${altro?`Al tavolo suona il telefono di ${esc(nomeTelefono(altro))}. Qui senti solo i tuoi tocchi e il tuo turno.`:solo?'Al tavolo suona solo questo telefono.':'Siete nella stessa stanza? Fate suonare un telefono solo.'}</p>
  <button type="button" class="su-scelta" data-su="${altro||solo?'tutti':'solo'}">${altro||solo?'Fate suonare tutti i telefoni':'Suona solo questo telefono'}</button>`:''}</div>`;
  document.body.appendChild(el);
- el.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;SFX.volumi(k,e.target.value);e.target.nextElementSibling.textContent=e.target.value});
+ el.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;SFX.volumi(k,e.target.value);e.target.style.setProperty('--p',e.target.value+'%');e.target.nextElementSibling.textContent=e.target.value});
  el.addEventListener('change',e=>{const k=e.target.dataset.vol;if(k==='effetti')SFX.play('dado_ferma');if(k)render()});
  el.addEventListener('click',e=>{const q=e.target.closest('[data-su]')?.dataset.su;if(e.target===el||q==='chiudi')return pannelloSuoni(false);if(!q)return;
   if(q==='acceso'){SFX.on=!SFX.on;render()}else manda({type:'altoparlante',on:q==='solo'});
