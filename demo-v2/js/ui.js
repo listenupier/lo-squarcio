@@ -152,7 +152,22 @@ function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
  else if(!saveErr++)toast('Salvataggio automatico non riuscito: spazio del telefono pieno o browser bloccato. Usa «Copia salvataggio».');
 }
 SQ.attesaFine=900; /* il tiro che chiude lo scontro arriva a tutti i telefoni prima della vittoria */
-function cambiato(){salvaAuto();sync();render();NET.diffondi({type:'stato',S:APP.S});
+/* Il Master IA prepara la prossima mossa del capo mentre giocano gli eroi: nessuno aspetta. Se non risponde, o tardi, decide il gioco. */
+let capoChiesto='';
+async function capoPensa(){
+ const st=APP.S?.combat5e,IA5=window.SQ_IAMOSTRI5E,s=st?.scontro;if(!host()||!s||s.finito||!IA5||!AIGM?.chiediMossa||!getGeminiKey())return;
+ const m=Object.values(s.creature).find(IA5.comanda);if(!m||m.piano)return;
+ const giro=m.turni||0,k=[st.seed,m.id,giro].join(':'),scelte=IA5.scelte(s,m);if(k===capoChiesto||scelte.attacco.length<2)return;capoChiesto=k;
+ const G5=window.SQ_GRIGLIA5E,perc=c=>Math.round(c.hp/c.hpMax*100),cfg=aiCfg();
+ try{
+  const piano=await AIGM.chiediMossa({apiKey:getGeminiKey(),provider:cfg.provider,modello:cfg.modello,endpoint:cfg.endpoint,scelte,recenti:st.log.slice(-4),
+   capo:{nome:m.nome,vita:perc(m),mossa:window.SQ_MOSSE5E?.di(m)?.testo||''},
+   eroi:scelte.attacco.map(id=>s.creature[id]).map(c=>({id:c.id,nome:c.nome,classe:D5.CLASSI[c.classe]?.nome||c.classe,vita:perc(c),distanza:G5.distanza(c,m),danni:(s.merito||{})[c.id]||0}))});
+  const ora=APP.S?.combat5e,x=ora?.seed===st.seed&&!ora.scontro.finito&&ora.scontro.creature[m.id];
+  if(piano&&x&&IA5.comanda(x)&&(x.turni||0)===giro){x.piano=piano;salvaAuto()}
+ }catch(e){console.error('capo',e)}
+}
+function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondi({type:'stato',S:APP.S});
  if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
 function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
@@ -476,7 +491,7 @@ function aiPersoneInScena(){
 const AI_KEY_URL='https://aistudio.google.com/apikey';
 function chiaveBox(){
  const k=getGeminiKey(),err=APP.aiProva;
- return `<p class="xs" style="margin:6px 0;color:var(--mut)">Stato: <b>${k?(APP.aiProva&&!APP.aiProva.ok?'Chiave salvata ma non funziona':'Chiave salvata: Master IA attivo'):'Regista offline (nessuna chiave)'}</b>. Serve solo sul telefono di chi apre il tavolo. Resta su questo telefono, non va online.</p>`
+ return `<p class="xs" style="margin:6px 0;color:var(--mut)">Stato: <b>${k?(APP.aiProva&&!APP.aiProva.ok?'Chiave salvata ma non funziona':'Chiave salvata: Master IA attivo'):'Regista offline (nessuna chiave)'}</b>. Serve solo sul telefono di chi apre il tavolo. Resta su questo telefono, non va online. Con la chiave il Master parla, risponde e muove i capi.</p>`
  +`<ol class="xs" style="margin:4px 0 8px 18px;padding:0;color:var(--mut);line-height:1.5"><li>Apri <a href="${AI_KEY_URL}" target="_blank" rel="noopener">aistudio.google.com/apikey</a> col tuo account Google.</li><li>Premi «Create API key» (gratis, niente carta).</li><li>Copia la chiave (inizia con AIza) e incollala qui sotto.</li></ol>`
  +`<label for="gemini-key" style="color:var(--mut)">Chiave API Gemini</label><input type="password" id="gemini-key" autocomplete="off" placeholder="AIza..." value="${esc(k)}" style="color:var(--carta)">`
  +`<div class="row mt" style="flex-wrap:wrap;gap:6px"><button class="bt" data-u="salva_key">Salva</button><button class="bt" data-u="prova_key" ${APP.aiProvaIn?'disabled':''}>${APP.aiProvaIn?'Provo…':'Prova chiave'}</button><button class="bt leg" data-u="cancella_key">Rimuovi</button></div>`

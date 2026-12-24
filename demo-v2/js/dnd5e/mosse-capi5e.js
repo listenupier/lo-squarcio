@@ -36,12 +36,12 @@
     kordath: { nome: 'Il rintocco', colpo: 'il rintocco', testo: 'L\'onda colpisce a due e tre caselle da lui. Stategli addosso, o lontano.', stat: 'COS', danno: 0.9,
       celle: (s, m) => dove(s, (q) => { const d = G.distanza(q, m); return d === 2 || d === 3; }),
       avviso: (s, m) => `${m.nome} sta per suonare: stategli addosso, oppure ad almeno quattro caselle.` },
-    aurgon: { nome: 'La galleria cede', colpo: 'il crollo', testo: 'Cede una fila intera e la colonna che la incrocia. Spostatevi in diagonale.', stat: 'DES', danno: 1,
-      dati: (s, m, b) => { const t = affollato(b); return { x: t.x, y: t.y }; },
+    aurgon: { nome: 'La galleria cede', colpo: 'il crollo', testo: 'Cede una fila intera e la colonna che la incrocia. Spostatevi in diagonale.', stat: 'DES', danno: 1, mira: true,
+      dati: (s, m, b, chi) => { const t = b.find((c) => c.id === chi) || affollato(b); return { x: t.x, y: t.y }; },
       celle: (s, m, a) => dove(s, (q) => q.x === a.x || q.y === a.y),
       avviso: (s, m) => `${m.nome} fa cedere due gallerie in croce: uscite dalla fila e dalla colonna rosse.` },
-    menulor: { nome: 'Prende un nome', colpo: 'il nome', testo: 'Sceglie un eroe. Se un compagno gli sta più vicino, sbaglia nome. Mettetevi in mezzo.', stat: 'SAG', danno: 1.4, gruppo: true,
-      dati: (s, m, b) => ({ chi: b.slice().sort((p, q) => ((s.merito || {})[q.id] || 0) - ((s.merito || {})[p.id] || 0) || (p.id < q.id ? -1 : 1))[0].id }),
+    menulor: { nome: 'Prende un nome', colpo: 'il nome', testo: 'Sceglie un eroe. Se un compagno gli sta più vicino, sbaglia nome. Mettetevi in mezzo.', stat: 'SAG', danno: 1.4, gruppo: true, mira: true,
+      dati: (s, m, b, chi) => ({ chi: b.some((c) => c.id === chi) ? chi : b.slice().sort((p, q) => ((s.merito || {})[q.id] || 0) - ((s.merito || {})[p.id] || 0) || (p.id < q.id ? -1 : 1))[0].id }),
       celle: (s, m, a) => { const t = vivo(s, a.chi); return t && !coperto(s, m, t) ? [cella(t)] : []; },
       avviso: (s, m, a) => { const t = vivo(s, a.chi);
         return !t ? `${m.nome} ha perso il nome che cercava.` : coperto(s, m, t) ? `${m.nome} cerca ${t.nome}, ma qualcuno gli sta più vicino. Restate così.` : `${m.nome} vuole il nome di ${t.nome}: un compagno gli si metta più vicino di lui.`; } },
@@ -87,10 +87,11 @@
   // la mossa di una creatura in campo, di una scheda o di un id
   const di = (x) => (x && MOSSE[typeof x === 'string' ? x : x.tipoMostro || x.id]) || null;
 
-  function prepara(s, m, bersagli) {
+  // chi: l'eroe scelto dal piano del Master, per le mosse che prendono la mira
+  function prepara(s, m, bersagli, chi) {
     const M = di(m);
     if (!M || (M.gruppo && eroi(s).length < 2)) return null;
-    return { tipo: 'mossa', nome: M.colpo, ...(M.dati ? M.dati(s, m, bersagli) : {}) };
+    return { tipo: 'mossa', nome: M.colpo, ...(M.dati ? M.dati(s, m, bersagli, chi) : {}) };
   }
   // chi ferisce il capo mentre tende la mano finisce nel conto
   function ferito(s, att, m, inflitti) {

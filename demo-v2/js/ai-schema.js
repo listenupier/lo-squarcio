@@ -237,7 +237,7 @@
 
   const SQ_AISCHEMA = {
     LIMITE, CD_MIN, CD_MAX, MAX_NARRAZIONE,
-    clampInt, validaEffetti, validaTiro, validaScelte,
+    parse, clampInt, validaEffetti, validaTiro, validaScelte,
     validaDialogo, validaAzione, validaNarrativa, validaControCanone
   };
 

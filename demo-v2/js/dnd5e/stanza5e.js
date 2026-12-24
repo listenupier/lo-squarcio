@@ -161,8 +161,9 @@
         const vicini = bersagli.filter((c) => G.distanza(c, m) <= RAGGIO_VISTA);
         if (!vicini.length) return H.ko('nessun_bersaglio');
         const quanti = (c) => vicini.filter((o) => G.distanza(o, c) <= 1).length, merito = (c) => (s.merito || {})[c.id] || 0;
-        const t = vicini.slice().sort((a, b) => quanti(b) - quanti(a) || merito(b) - merito(a) || (a.id < b.id ? -1 : 1))[0];
-        m.annuncio = MC.prepara(s, m, vicini) || { tipo: 'zona', nome: m.tratto === 'gru' ? 'la catena' : 'un colpo pesante', celle: zona(s.mappa, t.x, t.y) };
+        const voluto = m.piano && m.piano.colpo;
+        const t = vicini.find((c) => c.id === voluto) || vicini.slice().sort((a, b) => quanti(b) - quanti(a) || merito(b) - merito(a) || (a.id < b.id ? -1 : 1))[0];
+        m.annuncio = MC.prepara(s, m, vicini, voluto) || { tipo: 'zona', nome: m.tratto === 'gru' ? 'la catena' : 'un colpo pesante', celle: zona(s.mappa, t.x, t.y) };
       }
     }
     H.emetti(s, eventi, { tipo: 'tratto', id: m.id, parola: 'si prepara', testo: avviso(s) });
