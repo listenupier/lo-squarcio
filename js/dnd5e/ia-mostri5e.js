@@ -76,12 +76,15 @@
   function scegliBersaglio(s, m) {
     const pg = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' && !CO.ha(c, 'invisibile'));
     if (!pg.length) return null;
+    // c'è qualcuno da proteggere: metà dei nemici va da lui, se lo raggiunge
+    const caro = m.lato !== 'pg' && pg.find((c) => c.protetto), dispari = (parseInt(String(m.id).slice(1), 10) || 0) % 2;
     const passi = s.turno && CB.attivo(s) === m ? s.turno.movimento : m.vel;
     const raggiunte = G.raggiungibili(s.mappa, lista(s), m, passi);
     const a = mischia(m);
     const attaccabili = pg.filter((p) =>
       (a && G.distanza(m, p) <= a.portata) || puoTirare(s, m, p) || celleDiAttacco(s, m, p, raggiunte).length);
     if (attaccabili.length) {
+      if (caro && dispari && attaccabili.includes(caro)) return caro;
       const voluto = m.piano && comanda(m) && scelte(s, m).attacco.includes(m.piano.attacco) && attaccabili.find((p) => p.id === m.piano.attacco);
       if (voluto) return voluto;
       const primo = (voto) => attaccabili.sort((p, q) => (voto(p) - voto(q)) || (p.hp - q.hp) || perId(p, q))[0];
@@ -91,6 +94,7 @@
       if (m.tratto === 'branco') return primo((p) => (lista(s).some((c) => c !== m && c.lato === m.lato && c.stato === 'attivo' && G.distanza(c, p) <= 1) ? 0 : 1));
       return attaccabili.sort((p, q) => (p.hp - q.hp) || perId(p, q))[0];
     }
+    if (caro && dispari) return caro;
     return pg.sort((p, q) => (G.distanza(m, p) - G.distanza(m, q)) || perId(p, q))[0];
   }
 
@@ -139,7 +143,7 @@
     const eventi = [];
     const m = CB.attivo(s);
     if (s.finito || !m) return eventi;
-    if (m.stato === 'attivo' && (m.lato !== 'pg' || m.alleato) && !CO.incapacitato(m)) {
+    if (m.stato === 'attivo' && (m.lato !== 'pg' || m.alleato) && !m.protetto && !m.officia && !CO.incapacitato(m)) {
       if (CO.ha(m, 'prono')) {
         const r = CB.azione(s, { tipo: 'rialzati' }, { rng });
         eventi.push(...r.eventi);
@@ -186,7 +190,7 @@
     }
     // un capo che non può agire perde il colpo che preparava; gli altri ne preparano uno nuovo
     if (!s.finito && m.annuncio && CO.incapacitato(m)) m.annuncio = null;
-    else if (!s.finito && m.stato === 'attivo' && m.lato !== 'pg') eventi.push(...CB.azione(s, { tipo: 'annuncia' }, { rng }).eventi);
+    else if (!s.finito && m.stato === 'attivo' && m.lato !== 'pg' && !m.officia) eventi.push(...CB.azione(s, { tipo: 'annuncia' }, { rng }).eventi);
     if (comanda(m)) chiudiPiano(m, eventi);
     if (!s.finito) {
       const r = CB.azione(s, { tipo: 'fine' }, { rng });

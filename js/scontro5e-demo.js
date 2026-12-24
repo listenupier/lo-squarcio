@@ -17,6 +17,7 @@
   const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
   const PV = req('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E');
   const ST = req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
+  const OB = req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
 
@@ -650,6 +651,8 @@
       // zona del colpo annunciato, oggetti ancora da usare con la loro zona, caselle dove il passo costa doppio
       pericolo: s.finito ? [] : ST.pericolo(s),
       avviso: s.finito ? '' : ST.avviso(s),
+      obiettivo: OB.testo(s),
+      meta: OB.segni(s),
       oggetti: s.finito ? [] : (s.oggetti || []).filter((o) => !o.usato).map((o) => ({ id: o.id, celle: o.celle, zona: o.zona, scelto: demo.modo === 'ogg:' + o.id })),
       luci,
       visibilita,

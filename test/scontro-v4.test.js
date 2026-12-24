@@ -81,3 +81,11 @@ test('eroi insieme: il prossimo turno è di tutto il gruppo, e nell\'ordine occu
   assert.equal(V4.titolo({ tuoTurno: false, turnoDi: 'b', insieme: ['b', 'd', 'a'] }), 'Attendi: b, d e a');
   assert.equal(V4.titolo({ tuoTurno: true, turnoDi: 'b', insieme: [] }), 'Tocca a b');
 });
+
+test('l\'obiettivo diverso dal solito si legge sotto il titolo, finché lo scontro è aperto', () => {
+  const v = { round: 1, tuoTurno: true, risorse: { movimento: 6, azione: true }, pedine: [], celleAttacco: [], log: [], eventi: [], obiettivo: 'Raggiungete il cancello: 0 di 3 a fine giro' };
+  const ctx = { titolo: 'Tocca a Borin', div: { prioritarie: [], manovre: [] }, pan: null, sc: null };
+  assert.match(V4.vista(v, ctx), /class="sv4-ob"[^>]*>Raggiungete il cancello: 0 di 3 a fine giro</);
+  assert.doesNotMatch(V4.vista({ ...v, obiettivo: 'Abbatteteli tutti' }, ctx), /sv4-ob/);
+  assert.doesNotMatch(V4.vista({ ...v, esito: 'vittoria', tuoTurno: false }, ctx), /sv4-ob/);
+});

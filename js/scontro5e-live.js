@@ -14,6 +14,7 @@
   const SA = () => req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const NV2 = () => req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const ST = () => req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
+  const OB = () => req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const MC = () => req('./dnd5e/mosse-capi5e.js', 'SQ_MOSSE5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
@@ -85,6 +86,14 @@
     return out.slice(0, 7).map((n) => ({ ...n, elite: Boolean((NV.scheda(n.id) && NV.scheda(n.id).elite) || n.mod === 'alfa') }));
   }
 
+  // esperienza a testa di uno scontro che non si combatte (js/content/vie_v2.js)
+  function stimaXp(S, ids, variante) {
+    const attivi = S.membri.map((id) => S.pgs[id]).filter((p) => p && p.stato === 'ok'), n = Math.max(1, attivi.length), va = variante || {};
+    const tutti = listaNemici(S, ids.map((id) => [id]), attivi, () => 0, 'evento');
+    const meno = (va.nemiciInMeno || 0) + (n === 1 ? va.menoDaSolo || 0 : 0);
+    return Math.round(tutti.slice(0, Math.max(1, tutti.length - meno)).reduce((t, x) => { const v = NV2().scheda(x.id); return t + (v ? xpPerGs(v.cr) : 0); }, 0) / n);
+  }
+
   function avvia(S, lista, origine, opts = {}) {
     const attivi = opts.attivi || S.membri.map((id) => S.pgs[id]).filter((p) => p && p.stato === 'ok');
     const D = DEMO();
@@ -137,9 +146,15 @@
       if (posto) creature.push(Object.assign(CR().daMostro(al, posto, al.id), { lato: 'pg', alleato: true, img: al.img || null, tipoMostro: null }));
     }
     st.xp5e = Math.round(totaleXp / Math.max(1, attivi.length));
+    // chi va protetto sta fermo dietro al gruppo; non combatte, e i nemici lo cercano (obiettivi5e.js)
+    if (va && va.tipo === 'proteggi' && va.protetto) {
+      const posto = D.celleLibere(mappa, mappa.spawnPg, 1, occupate)[0], l = attivi.reduce((t, p) => t + (p.livello || 1), 0) / attivi.length;
+      const vita = Math.round((8 + 4 * l) * (1 + attivi.length * 0.2));
+      if (posto) creature.push(Object.assign(CR().daMostro({ id: 'protetto', nome: va.protetto.nome, ca: 13 + Math.floor(l / 5), hp: vita, vel: 5, stats: { FOR: 10, DES: 12, COS: 14, INT: 10, SAG: 12, CAR: 10 }, cr: 0.25, attacchi: [] }, posto, 'protetto'), { lato: 'pg', alleato: true, protetto: true, img: va.protetto.img || null, tipoMostro: null }));
+    }
     st.scontro = CB().creaScontro({ mappa, creature, rng });
     st.scontro.insieme = attivi.length >= INSIEME_DA;
-    if (va && va.tipo === 'resisti') st.scontro.obiettivo = { tipo: 'resisti', giri: va.giri || 3 };
+    OB().imposta(st.scontro, va);
     st.log.push("Lo scontro comincia. Tira l'iniziativa.");
     if (va && va.testo) st.log.push(va.testo);
     if (al && al.entra) st.log.push(al.entra);
@@ -202,15 +217,15 @@
     return (r && r[Math.min(8, Math.max(1, n)) - 1]) || 1;
   }
   const FRENO = {
-    2: [1, 0.65, 0.7, 0.6, 0.85, 1, 1, 1],
+    2: [1, 0.65, 0.7, 0.6, 0.85, 0.93, 0.95, 0.95],
     3: [1, 0.95, 1, 0.85, 1, 1, 1, 1],
     4: [1, 0.9, 0.85, 0.5, 0.5, 0.85, 0.85, 0.85],
-    5: [1, 0.75, 0.75, 0.55, 0.8, 1, 1, 1],
-    6: [1, 0.75, 0.65, 0.6, 0.65, 0.9, 0.9, 0.9],
+    5: [1, 0.75, 0.75, 0.5, 0.8, 0.87, 0.9, 0.9],
+    6: [1, 0.75, 0.65, 0.54, 0.65, 0.8, 0.82, 0.82],
     7: [1, 0.7, 0.8, 0.6, 0.75, 0.9, 0.9, 0.9],
-    8: [1, 0.8, 0.8, 0.65, 0.9, 0.85, 0.85, 0.85],
-    9: [1, 0.9, 0.8, 0.65, 0.8, 0.85, 0.85, 0.85],
-    10: [1, 0.7, 0.55, 0.45, 0.55, 0.85, 0.85, 0.85],
+    8: [1, 0.8, 0.8, 0.59, 0.9, 0.85, 0.85, 0.85],
+    9: [1, 0.9, 0.8, 0.58, 0.8, 0.79, 0.8, 0.8],
+    10: [1, 0.7, 0.55, 0.4, 0.55, 0.8, 0.82, 0.82],
     tsathoggua: [1, 0.95, 0.75, 0.7, 0.6, 0.85, 0.85, 0.85],
     yhuun: [1, 1, 0.95, 0.7, 0.85, 0.95, 0.95, 0.95]
   };
@@ -418,7 +433,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;

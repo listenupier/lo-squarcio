@@ -90,7 +90,7 @@ C.testo=(S,t)=>String(t||'').replace(/\{(archivista|cacciatore|chirurgo|esule|sa
 function applicaEffetti(S,e,p){
  const c=S.c,out=[];if(!e)return '';
  const tgt=e.tutti?membri(S):[p].filter(Boolean);
- tgt.forEach(x=>{if(e.hp){if(e.hp>0)_.cura(x,e.hp);else _.ferisci(S,x,-e.hp)}if(e.eco)_.eco(S,x,e.eco);if(e.lumite)_.lumite(x,e.lumite);if(e.xp)_.daiXp(S,x,e.xp)});
+ tgt.forEach(x=>{if(e.hp){if(e.hp>0)_.cura(x,e.hp);else if(!e.evitato||x.hp>1)_.ferisci(S,x,e.evitato?Math.min(-e.hp,x.hp-1):-e.hp)}if(e.eco)_.eco(S,x,e.eco);if(e.lumite)_.lumite(x,e.lumite);if(e.xp)_.daiXp(S,x,e.xp)});
  if(e.hp)out.push((e.hp>0?'+':'')+e.hp+' vita');if(e.eco)out.push(SQ.testoMente(tgt[0]||membri(S)[0],e.eco));if(e.lumite)out.push((e.lumite>0?'+':'')+e.lumite+' lumite');if(e.xp)out.push('+'+e.xp+' XP');
  if(e.togliStigma){const con=membri(S).filter(x=>(x.stigmi||[]).length);con.forEach(x=>{x.stigmi=[]});if(con.length)out.push('Stigma cancellato')}
  if(e.tutti&&out.length)out[out.length-1]+=' a tutti';
@@ -453,6 +453,13 @@ function prova5e(o,sc,pool,spunto=0){
  if(!B||!R||!D||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
  const m=B.mappaProvaLegacy(o.prova,[o.t,sc&&sc.testo].filter(Boolean).join(' '));
  const abilita=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
+ if(o.prova.gruppo){
+  /* prova di gruppo: tirano tutti, ne basta la metà. Si mostra il tiro che ha deciso, quello di chi sta a metà della fila */
+  const tiri=pool.map(p=>{const opz={bonus:extra5e(p,statProva(D,abilita,m.stat5e))+fiutoMagico(p,abilita)+spunto,rng:SQ.rng},r=abilita?R.provaAbilita(p,abilita,o.prova.cd,opz):R.tiroSalvezza(p,m.stat5e,o.prova.cd,opz);
+   return {chi:p,d:r.tiro,tot:r.tot,ok:r.tiro!==1&&(r.tiro===20||r.tot>=o.prova.cd)}}).sort((a,b)=>(b.ok-a.ok)||(b.tot-a.tot));
+  const serve=Math.ceil(tiri.length/2),t=tiri[serve-1];
+  return {...t,abilita:abilita||m.stat5e,gruppo:{si:tiri.filter(x=>x.ok).length,n:tiri.length,serve}};
+ }
  const chi=pool.slice().sort((a,b)=>bonus5e(D,b,abilita,m.stat5e)-bonus5e(D,a,abilita,m.stat5e))[0];
  const opz={bonus:extra5e(chi,statProva(D,abilita,m.stat5e))+fiutoMagico(chi,abilita)+spunto,rng:SQ.rng};
  const r=abilita?R.provaAbilita(chi,abilita,o.prova.cd,opz):R.tiroSalvezza(chi,m.stat5e,o.prova.cd,opz);
@@ -462,11 +469,18 @@ function prova5e(o,sc,pool,spunto=0){
 /* Quanto è probabile riuscire (0-100): chi ha il bonus più alto tira un d20. 1 fallisce sempre, 20 riesce sempre.
    Tira solo chi vota quella scelta: si contano i voti già dati e il personaggio di chi guarda (pid). */
 C.probabilita=(S,o,pid)=>{
- const D=D5(),B=B5(),e0=eroe(S),tutti=e0?[e0]:membri(S),chi=tutti.filter(p=>S.c.voti[p.id]===o.i||p.id===pid),pool=chi.length?chi:tutti;if(!o||!o.prova||!D||!B||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
+ const D=D5(),B=B5(),e0=eroe(S),tutti=e0?[e0]:membri(S),chi=tutti.filter(p=>S.c.voti[p.id]===o.i||p.id===pid),pool=o&&o.prova&&o.prova.gruppo?membri(S):chi.length?chi:tutti;if(!o||!o.prova||!D||!B||!pool.length||!pool.every(p=>p&&p.v5e&&p.stats))return null;
  const sc=C.scena(S),m=B.mappaProvaLegacy(o.prova,[o.t,sc&&sc.testo].filter(Boolean).join(' ')),ab=m.abilita&&D.ABILITA[m.abilita]?m.abilita:null;
+ const una=b=>Math.max(5,Math.min(95,(21-o.prova.cd+b)*5));
+ if(o.prova.gruppo){ /* quanti ce la fanno, uno alla volta */
+  let q=[1];for(const p of pool){const s=una(bonus5e(D,p,ab,m.stat5e)+C.spunto(S))/100,n=Array(q.length+1).fill(0);q.forEach((x,i)=>{n[i]+=x*(1-s);n[i+1]+=x*s});q=n}
+  return Math.round(100*q.slice(Math.ceil(pool.length/2)).reduce((a,x)=>a+x,0));
+ }
  const b=Math.max(...pool.map(p=>bonus5e(D,p,ab,m.stat5e)))+C.spunto(S);
- return Math.max(5,Math.min(95,(21-o.prova.cd+b)*5));
+ return una(b);
 };
+/* il prezzo di una via d'uscita, come lo legge il giocatore prima di scegliere */
+C.prezzo=o=>{const e=o&&o.via&&o.ok;return e?e.lumite?`costa ${-e.lumite} lumite a testa`:e.hp?`costa ${-e.hp} Vita a testa`:e.eco?`costa ${3*e.eco} Sanità a testa`:'':''};
 function risolviScena(S){
  const c=S.c,sc=C.scena(S),opts=C.scelte(S,sc);if(!sc||!opts.length)return;
  const conta={},ero=eroe(S);for(const pid in c.voti){const v=c.voti[pid];conta[v]=(conta[v]||0)+(ero&&pid===ero.id?100:1)}
@@ -474,14 +488,16 @@ function risolviScena(S){
  opts.forEach(o=>{const n=conta[o.i]||0;if(n>max||(n===max&&o.i===lv)){best=o.i;max=n}});
  const o=opts.find(x=>x.i===best),voters=membri(S).filter(p=>c.voti[p.id]===best),pool=ero?[ero]:voters.length?voters:membri(S);
  let ok=true,chi=ero||C.lettore(S),d=0,tot=0;
- let ab5=null;
+ let ab5=null,gruppo=null;
  if(o.prova){
-  const p5=prova5e(o,sc,pool,C.spunto(S));c.spunto=null;
-  if(p5){chi=p5.chi;d=p5.d;tot=p5.tot;ok=p5.ok;ab5=p5.abilita}
+  const p5=prova5e(o,sc,o.prova.gruppo?membri(S):pool,C.spunto(S));c.spunto=null;
+  if(p5){gruppo=p5.gruppo||null;chi=p5.chi;d=p5.d;tot=p5.tot;ok=p5.ok;ab5=p5.abilita}
   else{const st=o.prova.stat;chi=pool.slice().sort((a,b)=>SQ.stat(b,st)-SQ.stat(a,st))[0];const b=SQ.stat(chi,st)+SQ.passiva(chi,'eventi')+(st==='MEN'?SQ.eco(chi.eco)[1]:0);d=_.d(20);tot=d+b;ok=d!==1&&(d===20||tot>=o.prova.cd)}
-  _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:chi.nome,az:o.t})}
- const eff=(ok?o.ok:o.ko)||o.ok||{};if(eff.a&&S.pgs[eff.a])chi=S.pgs[eff.a];if(o.apre)chi=S.pgs[o.apre.id];const res=applicaEffetti(S,eff,chi);
- c.esito={scelta:o.t,ok,testo:C.testo(S,o.apre?eff.testo.replace(/\{eroe\}/g,o.apre.nome):eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null,da:c.scena,alleato:eff.alleato||null,variante:eff.variante?{...eff.variante}:null};
+  _.flash(S,{k:'dado',d,tot,esito:ok?'RIUSCITO':'FALLITO',ok,chi:gruppo?`${gruppo.si} su ${gruppo.n} ce la fanno`:chi.nome,az:o.t})}
+ let eff=(ok?o.ok:o.ko)||o.ok||{};
+ if(eff.evitato){const L5=node?require('./scontro5e-live.js'):root.SQ_LIVE5E;eff={...eff,xp:(eff.xp||0)+L5.stimaXp(S,eff.evitato.scontro,eff.evitato.variante)}}
+ if(eff.a&&S.pgs[eff.a])chi=S.pgs[eff.a];if(o.apre)chi=S.pgs[o.apre.id];const res=applicaEffetti(S,eff,chi);
+ c.esito={scelta:o.t,ok,testo:C.testo(S,o.apre?eff.testo.replace(/\{eroe\}/g,o.apre.nome):eff.testo),res,chi:chi?.nome,prova:o.prova?{d,tot,cd:o.prova.cd,stat:o.prova.stat,abilita:ab5,...(gruppo?{gruppo}:{})}:null,vai:eff.vai||'continua',mostro:eff.mostro||null,scontro:Array.isArray(eff.scontro)?eff.scontro.slice():null,da:c.scena,alleato:eff.alleato||null,variante:eff.variante?{...eff.variante}:null};
  _.log(S,`«${o.t}»${o.prova?` (${o.prova.stat} ${d}→${tot} su ${o.prova.cd})`:''}: ${c.esito.testo} ${res?'('+res+')':''}`,o.prova&&!ok?'fail':'',chi?.nome||'');
  c.voti={};c.votoT=0;
  if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}

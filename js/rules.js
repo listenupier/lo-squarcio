@@ -666,8 +666,8 @@ function fine5e(S){
  S.combat5e=null;
  /* «resistete»: chi si ritira non lascia bottino, e l'esperienza dipende da quanti ne avete abbattuti */
  const mostri=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg'),vivi=mostri.filter(c=>c.stato==='attivo').length,ritirati=vinto&&vivi>0;
- const quotaXp=ritirati?.25+.75*(mostri.length-vivi)/mostri.length:1,presi=ritirati?st.nemici.filter((n,i)=>st.scontro.creature['m'+(i+1)]?.stato!=='attivo'):st.nemici;
- if(ritirati)log(S,vivi===mostri.length?'Avete resistito senza abbatterne nessuno: si ritirano con tutto quello che portavano.':`Avete resistito: ${vivi===1?'uno si ritira':vivi+' si ritirano'} nel buio.`,'mst','');
+ const O5=typeof module!=='undefined'?require('./dnd5e/obiettivi5e.js'):root.SQ_OBIETTIVI5E,quotaXp=O5.quotaXp(st.scontro,mostri.length-vivi,mostri.length),presi=ritirati?st.nemici.filter((n,i)=>st.scontro.creature['m'+(i+1)]?.stato!=='attivo'):st.nemici;
+ if(ritirati)log(S,vivi===mostri.length?'È finita senza abbatterne nessuno: si ritirano con tutto quello che portavano.':`È finita: ${vivi===1?'uno si ritira':vivi+' si ritirano'} nel buio.`,'mst','');
  if(vinto){S.combat={nemici:presi.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{...(st.scontro.merito||{})},origine:st.origine,xp5e:Math.round(st.xp5e*quotaXp),ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
  else sconfitta(S);
 }
