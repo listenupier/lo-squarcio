@@ -84,6 +84,42 @@
     return { pos: new Float32Array(pos), nor: new Float32Array(nor), tinta: new Float32Array(tinta), ind: new Uint32Array(ind) };
   }
 
+  /* superficie dentro le caselle vuote (acqua, sangue, brace): quota sotto il piano, e per ogni punto quanto dista la riva
+     (0 = contro la pietra, 1 = al largo). Caselle vicine fanno un solo specchio, senza righe in mezzo */
+  function specchio(mappa, quota, passi = 6) {
+    const { cols, rows } = mappa, celle = mappa.celle || [], pos = [], riva = [], ind = [];
+    const vuota = (x, y) => Boolean(celle[y] && celle[y][x] === 2);
+    const dista = (px, py) => {
+      let d = 0.5;
+      const cx = Math.floor(px), cy = Math.floor(py);
+      for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) {
+        if (!vuota(x, y)) d = Math.min(d, Math.hypot(px - Math.max(x, Math.min(x + 1, px)), py - Math.max(y, Math.min(y + 1, py))));
+      }
+      return d * 2;
+    };
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      if (!vuota(x, y)) continue;
+      const base = pos.length / 3, n = passi + 1;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        const px = x + i / passi, py = y + j / passi;
+        pos.push(px - cols / 2, quota, py - rows / 2);
+        riva.push(dista(px, py));
+      }
+      for (let j = 0; j < passi; j++) for (let i = 0; i < passi; i++) {
+        const a = base + j * n + i;
+        ind.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+      }
+    }
+    return { pos: new Float32Array(pos), riva: new Float32Array(riva), ind: new Uint32Array(ind) };
+  }
+  function geometriaSpecchio(THREE, mappa, quota) {
+    const d = specchio(mappa, quota), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3));
+    g.setAttribute('riva', new THREE.BufferAttribute(d.riva, 1));
+    g.setIndex(new THREE.BufferAttribute(d.ind, 1));
+    return g;
+  }
+
   /* larga, alta: misure in caselle della tela del pavimento (js/arredi3d.js), per ritrovare le ombre di contatto */
   function geometria(THREE, mappa, opz, larga, alta) {
     const d = scolpisci(mappa, opz), g = new THREE.BufferGeometry(), uv = new Float32Array((d.pos.length / 3) * 2);
@@ -96,7 +132,7 @@
     return g;
   }
 
-  const API = { ABISSO, scolpisci, geometria, taglia };
+  const API = { ABISSO, scolpisci, specchio, geometria, geometriaSpecchio, taglia };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_TERRA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

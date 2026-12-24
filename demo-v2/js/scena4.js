@@ -211,13 +211,49 @@
     return mat;
   }
 
+  /* cosa riempie le caselle pericolose, secondo `pericolo` di js/arredi3d.js; quota = quanto sta sotto il pavimento.
+     Le voragini non sono qui: restano un buco. fondo e chiaro in lineare; brace: la luce viene dalle crepe */
+  const LIQUIDI = {
+    acqua: { quota: -0.13, fondo: [0.022, 0.031, 0.032], chiaro: [0.46, 0.5, 0.47], lento: 1 },
+    sangue: { quota: -0.13, fondo: [0.045, 0.004, 0.005], chiaro: [0.5, 0.1, 0.09], lento: 0.45 },
+    brace: { quota: -0.3, fondo: [0.012, 0.005, 0.004], chiaro: [0.95, 0.13, 0.05], lento: 0.35, brace: true }
+  };
+  const liquido = (pericolo) => LIQUIDI[pericolo] || null;
+  /* tempo: {value} in secondi, lo muove il tabellone a ogni fotogramma; fermo con «riduci movimento» */
+  function vesteLiquido(THREE, l, o) {
+    return new THREE.ShaderMaterial({
+      uniforms: { uTempo: o.tempo, uAssi: assiUniform(o.giro), uVivo: { value: 1 }, uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uFondo: { value: l.fondo }, uChiaro: { value: l.chiaro }, uLento: { value: l.lento } },
+      vertexShader: 'attribute float riva;varying float vRiva;varying vec2 vP;void main(){vRiva=riva;vec4 m=modelMatrix*vec4(position,1.);vP=m.xz;gl_Position=projectionMatrix*viewMatrix*m;}',
+      fragmentShader: `varying float vRiva;varying vec2 vP;uniform float uTempo;uniform float uLento;uniform sampler2D uBuio;uniform vec2 uMisura;uniform vec3 uFondo;uniform vec3 uChiaro;${GLSL}
+        float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
+        float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+        void main(){
+          float t=uTempo*uLento;vec2 q=vec2(dot(vP,uAssi.xy),dot(vP,uAssi.zw))+40.;
+          float buio=1.-texture2D(uBuio,vP/uMisura+.5).r;float luce=fascio(vP)*max(buio,.45);
+          ${l.brace ? `
+          float a=n(q*2.6+vec2(t*.12,0.)),b=n(q*5.3-vec2(0.,t*.1));float crepa=1.-smoothstep(.0,.11,abs(a+.35*b-.66));
+          float vivo=.55+.45*sin(t*1.7+a*9.);vec3 c=uFondo+uChiaro*(crepa*vivo*1.3+.13*vivo+.12*(1.-vRiva));` : `
+          // increspature lunghe di traverso a chi guarda, e una riga chiara dove il liquido tocca la pietra
+          float o1=n(vec2(q.x*1.5+t*.16,q.y*5.+t*.22)),o2=n(vec2(q.x*2.7-t*.2,q.y*9.-t*.13));
+          float onda=smoothstep(.56,.8,o1*.6+o2*.5);
+          float mosso=vRiva+.10*(n(q*7.+t*.3)-.5);
+          float riga=smoothstep(.03,.09,mosso)*(1.-smoothstep(.11,.2,mosso));
+          float eco=smoothstep(.3,.36,mosso)*(1.-smoothstep(.38,.46,mosso))*.35;
+          vec3 c=uFondo*(1.+1.4*n(q*.9))+uChiaro*(onda*.8+riga*1.1+eco+.12)*luce;`}
+          c*=1.+rumore(gl_FragCoord.xy)*.09;
+          gl_FragColor=vec4(c,1.);
+          #include <encodings_fragment>
+        }`
+    });
+  }
+
   /* figure (dipinte o modellate): stessa luce del pavimento su cui stanno, piedi un po' in ombra, tinte spente */
   function vesteFigura(mat, o) {
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, { uAssi: assiUniform(o.giro), uVivo: { value: o.vivo }, uLato: mat.userData.lato || (mat.userData.lato = { value: 1 }) });
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiede=(modelMatrix*vec4(0.,0.,0.,1.)).xz;vPosto=(modelMatrix*vec4(position,1.)).xyz;vQuota=vPosto.y;vNorma=mat3(modelMatrix)*vec3(normal);');
+        .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;' + (o.modello ? 'attribute vec3 liscia;' : ''))
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiede=(modelMatrix*vec4(0.,0.,0.,1.)).xz;vPosto=(modelMatrix*vec4(position,1.)).xyz;vQuota=vPosto.y;vNorma=mat3(modelMatrix)*vec3(' + (o.modello ? 'liscia' : 'normal') + ');');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;uniform float uLato;' + GLSL)
         .replace('#include <output_fragment>', `
@@ -226,7 +262,7 @@
           ${o.eroe ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
           outgoingLight=pow(outgoingLight,vec3(1.55))*2.1*(.8+.4*max(0.,dot(nN,dL)));l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
           outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),3.)*max(0.,dot(nN,dL))*vec3(.3,.28,.23);` : o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
-          l*=.45+.95*max(0.,dot(nN,dL));outgoingLight=mix(rampa(l*.8),outgoingLight*.8,.16);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=pow(outgoingLight,vec3(2.1))*${ESPOSIZIONE};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
+          l=pow(l,.8)*(.5+1.*max(0.,dot(nN,dL)));outgoingLight=mix(rampa(l*1.05),outgoingLight,.2);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=pow(outgoingLight,vec3(2.1))*${ESPOSIZIONE};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
           float filo=diffuseColor.a*(1.-texture2D(map,vUv+vec2(uLato*.014,.009)).a);outgoingLight+=filo*vec3(.26,.24,.2)*smoothstep(.15,.7,vQuota);`}
           outgoingLight*=quanta*(1.+rumore(gl_FragCoord.xy)*.09);
           #include <output_fragment>`);
@@ -257,7 +293,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, usaDipinte, partiDipinte, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
