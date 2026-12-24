@@ -11,11 +11,30 @@ test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   assert.equal(S.scelta('?strati=pronti', 'aaa', 9), null);
   assert.ok(S.scelta('?strati=pronti', 'aaa', 1));
   assert.equal(S.scelta('', 'classica', 9), null);
-  assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false });
+  assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false, otto: false });
+  assert.equal(S.scelta('?eroe=8lati', 'aaa', 0).otto, true);
+  assert.equal(S.scelta('?figure=modelli&eroe=8lati', 'aaa', 0).otto, false);
   assert.equal(S.scelta('?eroe=3d', 'aaa', 0).eroe3d, true);
   assert.equal(S.scelta('?figure=dipinte', 'aaa', 0).eroe3d, false);
   assert.equal(S.scelta('?figure=dipinte', 'aaa', 0).figure, 'dipinte');
   assert.equal(S.scelta('?figure=boh', 'aaa', 0).figure, 'auto');
+});
+
+test('8 lati: solo chi è stato fotografato, e il lato giusto da ogni parte del tavolo', () => {
+  const b = S.conOtto(S.DIPINTE.borin);
+  assert.ok(b.otto);
+  assert.equal(S.conOtto(S.DIPINTE.maren), S.DIPINTE.maren);
+  assert.equal(S.conOtto(null), null);
+  for (const n of Object.keys(S.OTTO)) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', n + '-otto.webp')), n);
+  const G = Math.PI / 4;
+  assert.deepEqual([0, 1, 2, 4, 6, 7].map((k) => S.latoOtto(k * G, 0)), [0, 1, 2, 4, 6, 7]);
+  assert.equal(S.latoOtto(-G, 0), 7);
+  assert.equal(S.latoOtto(-Math.PI, 0), 4);
+  assert.equal(S.latoOtto(-Math.PI / 2, -Math.PI / 2), 0); // telefono in verticale: il campo si guarda dal lato corto
+  const q = S.angoli(b, 1, false), y = q.figura.map((p) => p[1]);
+  assert.equal(q.specchiata, false);
+  assert.ok(Math.min(...y) < 0 && Math.min(...y) > -0.25);
+  assert.ok(Math.abs(q.figura[0][0] + q.figura[1][0]) < 1e-9); // l'asse sta nel mezzo: girandosi non scivola
 });
 
 test('figure dipinte: mai mescolate con le miniature', () => {

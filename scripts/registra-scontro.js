@@ -3,6 +3,7 @@
    Uso: node scripts/registra-scontro.js <cartella del gioco> <uscita.mp4> [secondi=20] [strato=0] [pc|tel] [seme=1]
    QUERY='&eroe=3d' aggiunge parametri all'indirizzo.
    Con SCENA=mosse mette in fila attacco, colpo subito, parata, schivata, critico e cura: gli eventi sono recitati, gesti e numeri sono quelli del gioco.
+   Con SCENA=giro il primo eroe gira attorno a un nemico: si vede come si volta da ogni lato.
    Con TRATTO='5,10' registra solo quei secondi: più tratti insieme, poi uniti con ffmpeg, fanno prima.
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
    La cartella è quella fatta da scripts/demo-pages.sh. Serve Playwright con Chromium, e ffmpeg.
@@ -13,7 +14,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
-const HOME=process.env.SCENA==='home',MOSSE=process.env.SCENA==='mosse';
+const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',MOSSE=GIRO||process.env.SCENA==='mosse';
 const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?844:1280,H=TEL?390:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
@@ -65,11 +66,12 @@ function recita(voce){
   if(!window.__pronta){window.__pronta=1;const posti={pg:[4,4],n:[5,4],amico:[1,4],n2:[2,4]};for(const k in posti){const q=window.__demo.scontro.creature[id[k]];[q.x,q.y]=posti[k];q.hp=q.hpMax=20}
     const d=document.createElement('div');d.id='didascalia';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;font:italic 600 26px "Playfair Display",serif;color:#efe4cc;text-shadow:0 2px 8px #000,0 0 3px #000';document.body.appendChild(d);
     const st=document.createElement('style');st.textContent='.sv4-tit{visibility:hidden}';document.head.appendChild(st);window.__demo.eventi=[]}
+  if(voce[3]){const q=window.__demo.scontro.creature;[q[id.n].x,q[id.n].y]=[4,4];[q[id.pg].x,q[id.pg].y]=voce[3]}
   document.getElementById('didascalia').textContent=voce[1];
   const E=window.__demo.eventi;for(const e of voce[2]||[])E.push({id:(E.length?E[E.length-1].id:0)+1,inflitti:0,crit:false,...e,a:id[e.a],...(e.da?{da:id[e.da]}:{}),...(e.su?{su:id[e.su]}:{})});
   window.__render();
 }
-const VOCI=[[0,'',[]],[.8,'Attacco',[{tipo:'colpo',da:'pg',a:'n',inflitti:7,colpito:true,stileVfx:'lama'}]],[3.2,'Colpo subito',[{tipo:'colpo',da:'n',a:'pg',inflitti:4,colpito:true,stileVfx:'lama'}]],
+const VOCI=GIRO?[[0,'',[]],...[[3,4],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3],[3,3]].map((c,i)=>[.1+i*.8,'',[],c])]:[[0,'',[]],[.8,'Attacco',[{tipo:'colpo',da:'pg',a:'n',inflitti:7,colpito:true,stileVfx:'lama'}]],[3.2,'Colpo subito',[{tipo:'colpo',da:'n',a:'pg',inflitti:4,colpito:true,stileVfx:'lama'}]],
   [5.6,'Parata',[{tipo:'mancato',colpito:false,da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[8,'Colpo a vuoto',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'vuoto',stileVfx:'lama'}]],
   [10.4,'Schivata',[{tipo:'gesto',a:'amico',gesto:'schivata'}]],[12,'Schivata',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'schivata',stileVfx:'lama'}]],
   [14.4,'Colpo critico',[{tipo:'colpo',da:'pg',a:'n',inflitti:15,crit:true,colpito:true,stileVfx:'lama'}]],[17,'Cura',[{tipo:'cura',a:'pg',inflitti:6,colpito:true,stileVfx:'cura'}]],[19.2,'',[]]];
