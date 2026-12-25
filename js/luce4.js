@@ -148,7 +148,7 @@
   /* arredi: 0 legno, 1 corda e tela, 2 pietra, 3 ferro; osso, carne e verde restano calcolati */
   const FOTO_ARREDI = `
     {vec3 aN=abs(nB);vec3 mU=aN.y>max(aN.x,aN.z)?vec3(1.,0.,0.):aN.x>aN.z?vec3(0.,0.,1.):vec3(1.,0.,0.),mV=aN.y>max(aN.x,aN.z)?vec3(0.,0.,-1.):vec3(0.,1.,0.);
-    float piano=3.*legno+5.*corda+2.*sasso+4.*metallo,ha=legno+corda+sasso+metallo,passo=1.5*legno+.55*corda+2.6*sasso+1.8*metallo+osso+carne+verde;
+    float piano=3.*legno+5.*corda+2.*sasso+4.*metallo,ha=(legno+corda+sasso+metallo)*(1.-accento*step(3.5,vMat+step(.5,uVecchi)*9.)),passo=1.5*legno+.55*corda+2.6*sasso+1.8*metallo+osso+carne+verde;
     vec2 qM=vec2(dot(vMondo,mU),-dot(vMondo,mV))/passo;vec4 mR=texture(uMatR,vec3(qM,piano));vec3 mC=fotoC(qM,piano);
     colore=mix(colore,mC*(.92+.16*grana)*(1.+.5*metallo*(1.-ruggine)),ha);ruvido=mix(ruvido,mix(mR.b,.42,metallo*(1.-ruggine)*.7),ha);
     nR=normalize(mix(nR,fotoN(mR.xy,mU,mV,nB,1.),ha*.7));}`;
