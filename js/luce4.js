@@ -126,14 +126,16 @@
     // da pendenza e assi della superficie alla direzione vera in cui guarda quel punto
     vec3 fotoN(vec2 p,vec3 U,vec3 V,vec3 N,float forza){p=(p*2.-1.)*forza;return normalize(U*p.x+V*p.y+N*sqrt(max(.05,1.-dot(p,p))));}`;
   /* suolo e pareti: scrive pelle, colore, ruvido, nR come farebbe la pietra calcolata */
-  const FOTO_SUOLO = (due) => `
+  const FOTO_SUOLO = ({ due, pezze }) => `
     float dritto=step(.5,nB.y);vec3 mU=dritto>.5?vec3(uAssi.x,0.,uAssi.y):nP.x>nP.z?vec3(0.,0.,1.):vec3(1.,0.,0.),mV=dritto>.5?vec3(-uAssi.z,0.,-uAssi.w):vec3(0.,1.,0.);
     vec2 qM=vec2(dot(vMondo,mU),-dot(vMondo,mV));float piano=dritto>.5?0.:2.;vec2 qA=qM/(dritto>.5?uMatS.x:2.6);
     vec4 mR=texture(uMatR,vec3(qA,piano));colore=fotoC(qA,piano);
     ${due ? `// il secondo suolo affiora a chiazze, prima nelle conche del primo
     vec2 qB=mat2(.8,.6,-.6,.8)*qM/uMatS.y;vec4 mR2=texture(uMatR,vec3(qB,1.));
-    float chiazza=dritto*smoothstep(.40,.62,nF(vMondo.xz*.38+17.)*.75+nF(vMondo.xz*1.3)*.25+(mR2.a-mR.a)*.22);
-    mR=mix(mR,mR2,chiazza);colore=mix(colore,fotoC(qB,1.),chiazza);` : ''}
+    ${pezze ? `// riquadri accostati: ognuno di un materiale, con la fuga scura attorno
+    vec2 qZ=vMondo.xz/vec2(${pezze.map((x) => x.toFixed(1)).join()}),iZ=floor(qZ);qZ.x+=.5*mod(iZ.y,2.);iZ=floor(qZ);vec2 oZ=(.5-abs(fract(qZ)-.5))*vec2(${pezze.map((x) => x.toFixed(1)).join()});
+    float sorte=fract(sin(dot(iZ,vec2(12.98,78.23)))*43758.5),chiazza=dritto*step(.5,sorte),fuga=dritto*smoothstep(.035,.012,min(oZ.x,oZ.y));` : `float chiazza=dritto*smoothstep(.40,.62,nF(vMondo.xz*.38+17.)*.75+nF(vMondo.xz*1.3)*.25+(mR2.a-mR.a)*.22);`}
+    mR=mix(mR,mR2,chiazza);colore=mix(colore,fotoC(qB,1.),chiazza);${pezze ? 'colore*=(.78+.44*fract(sorte*7.3))*(1.-.75*fuga);' : ''}` : ''}
     pelle=mR.a;nR=fotoN(mR.xy,mU,mV,nB,1.15);
     float conca=smoothstep(.45,.08,pelle),orma=smoothstep(.5,.75,nF(vMondo.xz*.42+11.));
     colore*=mix(1.,vTinta,.3+.7*uMatS.z)*mix(.74,1.2,smoothstep(.2,.8,nF(vMondo.xz*.29+31.)))*mix(1.,.6,conca);
@@ -155,7 +157,7 @@
     {vec3 nB=normalize(vNorma+1e-5),vista=normalize(cameraPosition-vMondo),nR=nB,colore;float ruvido,ferro=0.,ao=1.;
     vec2 qG=nP3(nB,vMondo);float macchia=strati(qG),grana=nF(qG*41.)*.6+nF(qG*97.)*.4;
     ${pavimento ? `
-    ${foto ? FOTO_SUOLO(foto.due) : `
+    ${foto ? FOTO_SUOLO(foto) : `
     // PIETRA. rilievo da due letture vicine della texture; dentro il campo un po' meno, così le caselle si contano
     vec2 eX=vec2(.026,0.),eZ=vec2(0.,.026);
     float hX=0.,hZ=0.;if(uFine>.5){hX=pietraA(qT+eX,qL+vec2(eX.x*uAssi.x,-eX.x*uAssi.z)/uLastre,usura)-pelle;hZ=pietraA(qT+eZ,qL+vec2(eZ.y*uAssi.y,-eZ.y*uAssi.w)/uLastre,usura)-pelle;}

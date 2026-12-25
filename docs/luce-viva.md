@@ -67,3 +67,10 @@ Si accendono con `?luce=viva&materiali=foto`. Foto CC0 di Poly Haven per pietra,
 Dove il suolo non è a lastre il terreno diventa continuo (`unito` in `js/terra4.js`). Se le foto non arrivano restano i materiali calcolati.
 Cambiare una foto: `scripts/materiali/scarica.py`, poi `VERSIONE` in `js/materiali4.js` e la tabella in `ASSETS.md`.
 Prova sul telefono: aggiungere `&fotogrammi` per vedere i fotogrammi al secondo.
+
+### La forma dei luoghi (`js/luoghi4.js`)
+
+Con gli stessi parametri ogni strato ha anche dintorni suoi: molo sull'acqua, cengia sulla nebbia, zattere di tetti, spiaggia, ballatoio nel vuoto, conca d'ossa.
+Seguono le voci «ambiente» di `scripts/asset/strati.json`. Una riga di `FORME` per strato: il profilo del terreno, il liquido attorno e quel che ci cresce o giace.
+Il campo resta piano e le caselle non cambiano: nessuna regola del gioco dipende da questo file.
+Costo con scheda grafica simulata: come la luce viva da sola, entro l'errore di misura.

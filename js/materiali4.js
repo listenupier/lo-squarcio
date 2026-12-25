@@ -7,20 +7,20 @@
   const VERSIONE = '20261225a';
   const LATO = 512;
   /* il suolo di ogni strato, secondo «pavimento» di scripts/asset/strati.json. suolo: uno o due materiali mescolati a chiazze;
-     passo: quante caselle copre una foto; lastre: quanto si vedono le lastre dipinte sulla mappa; vene: quanta lumite color osso */
+     passo: quante caselle copre una foto; pezze: i due suoli non a chiazze ma a riquadri di tante caselle, come lamiere, assi o tappeti; lastre: quanto si vedono le lastre dipinte sulla mappa; vene: quanta lumite color osso */
   const SUOLI = [
     { suolo: ['rock_tile_floor'], passo: [6.4, 6.4] },
     { suolo: ['monastery_stone_floor'], passo: [6, 6] },
     { suolo: ['mud_forest', 'roots'], passo: [4, 5] },
     { suolo: ['rocky_trail', 'rock_ground'], passo: [3.6, 4.4] },
-    { suolo: ['mossy_cobblestone'], passo: [4.6, 4.6] },
-    { suolo: ['rock_ground', 'rock_04'], passo: [4.4, 4] },
-    { suolo: ['slate_floor'], passo: [4.4, 4.4] },
-    { suolo: ['rock_face_03', 'low_tide_rocks'], passo: [4.6, 3.4] },
-    { suolo: ['stone_wall_05', 'metal_plate_02'], passo: [5, 4], lastre: 0.8 },
+    { suolo: ['roof_slates_02', 'weathered_planks'], passo: [5, 3], pezze: [4, 2] },
+    { suolo: ['rock_04', 'moon_dusted_03'], passo: [4.4, 3] },
+    { suolo: ['dirty_carpet', 'rough_linen'], passo: [2.6, 1.2], pezze: [3, 2] },
+    { suolo: ['aerial_beach_01', 'shell_floor_01'], passo: [5, 3.4] },
+    { suolo: ['metal_grate_rusty', 'metal_plate_02'], passo: [2, 3], pezze: [2, 3] },
     { suolo: ['marble_01'], passo: [4.6, 4.6], lastre: 0.9 },
     { suolo: ['mud_cracked_dry_03', 'shell_floor_01'], passo: [4.2, 3.4] },
-    { suolo: ['rock_pitted_mossy', 'rock_face'], passo: [4.6, 4.2], vene: 0.8 }
+    { suolo: ['bark_willow', 'rock_face'], passo: [5, 4.2], vene: 0.8 }
   ];
   /* piani della pila: 0 e 1 suolo, 2 muri e oggetti di pietra, 3 legno, 4 ferro, 5 corda e tela */
   const COMUNI = ['broken_wall', 'rough_wood', 'metal_plate_02', 'hessian_230'];
@@ -46,7 +46,7 @@
     g.drawImage(img, 0, 0, w, h);
     return g.getImageData(0, 0, w, h).data;
   }
-  /* le foto di uno strato, già sulla scheda grafica: { colore, rilievo, passo, due, lastre, vene, butta } */
+  /* le foto di uno strato, già sulla scheda grafica: { colore, rilievo, passo, due, pezze, lastre, vene, butta } */
   async function carica(THREE, strato) {
     const nomi = pila(strato), unici = [...new Set(nomi)];
     const img = await Promise.all(unici.flatMap((n) => [immagine(n + '-c'), immagine(n + '-r')]));
@@ -67,7 +67,7 @@
       return t;
     });
     const s = SUOLI[strato] || SUOLI[0];
-    return { colore: a, rilievo: b, passo: s.passo, due: s.suolo.length > 1, lastre: s.lastre || 0, vene: s.vene || 0, butta() { a.dispose(); b.dispose(); } };
+    return { colore: a, rilievo: b, passo: s.passo, due: s.suolo.length > 1, pezze: s.pezze || null, lastre: s.lastre || 0, vene: s.vene || 0, butta() { a.dispose(); b.dispose(); } };
   }
 
   const API = { VERSIONE, LATO, SUOLI, COMUNI, attivi, pila, ricomponi, carica };

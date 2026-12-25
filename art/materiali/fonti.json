@@ -1,4 +1,57 @@
 {
+ "aerial_beach_01": {
+  "titolo": "Aerial Beach 01",
+  "pagina": "https://polyhaven.com/a/aerial_beach_01",
+  "autori": [
+   "Rob Tuytel"
+  ],
+  "licenza": "CC0 1.0",
+  "originali": {
+   "Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_beach_01/aerial_beach_01_diff_1k.jpg",
+    "md5": "0ec8483b18d960f2152dae2a64806b3d"
+   },
+   "nor_gl": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_beach_01/aerial_beach_01_nor_gl_1k.jpg",
+    "md5": "f6810f845aefe51dccf4c4ac6f2ab05a"
+   },
+   "Rough": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_beach_01/aerial_beach_01_rough_1k.jpg",
+    "md5": "de38ac4f204371566b06c806236d656c"
+   },
+   "Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_beach_01/aerial_beach_01_disp_1k.jpg",
+    "md5": "e18f221c80180cb587fe79c6f5590321"
+   }
+  }
+ },
+ "bark_willow": {
+  "titolo": "Bark Willow",
+  "pagina": "https://polyhaven.com/a/bark_willow",
+  "autori": [
+   "Dario Barresi",
+   "Dimitrios Savva"
+  ],
+  "licenza": "CC0 1.0",
+  "originali": {
+   "Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow/bark_willow_diff_1k.jpg",
+    "md5": "792d4f8467fe360092eee335ee60b698"
+   },
+   "nor_gl": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow/bark_willow_nor_gl_1k.jpg",
+    "md5": "91ffa6e3a1ba8cccb714908ef50122d5"
+   },
+   "Rough": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow/bark_willow_rough_1k.jpg",
+    "md5": "794115a3942e6e435274aabfa0967818"
+   },
+   "Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow/bark_willow_disp_1k.jpg",
+    "md5": "efb57b9b29c8cc6a193673c3b1ab856b"
+   }
+  }
+ },
  "broken_wall": {
   "titolo": "Broken Wall",
   "pagina": "https://polyhaven.com/a/broken_wall",
@@ -22,6 +75,32 @@
    "Displacement": {
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_wall/broken_wall_disp_1k.jpg",
     "md5": "f11e355be0599c842c3f13f0e286abb0"
+   }
+  }
+ },
+ "dirty_carpet": {
+  "titolo": "Dirty Carpet",
+  "pagina": "https://polyhaven.com/a/dirty_carpet",
+  "autori": [
+   "Rohit Seervi"
+  ],
+  "licenza": "CC0 1.0",
+  "originali": {
+   "Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_diff_1k.jpg",
+    "md5": "97c0a4b94e5660c117cc511b240aa3b3"
+   },
+   "nor_gl": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_nor_gl_1k.jpg",
+    "md5": "f6835454628831b0d8feceba6202e7a1"
+   },
+   "Rough": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_rough_1k.jpg",
+    "md5": "c2862c2725bddaa3ad6bbf5eb0ccb9d8"
+   },
+   "Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_disp_1k.jpg",
+    "md5": "4d4ea1aebe2aa8616c8d70aa52658f68"
    }
   }
  },
@@ -52,32 +131,6 @@
    }
   }
  },
- "low_tide_rocks": {
-  "titolo": "Low Tide Rocks",
-  "pagina": "https://polyhaven.com/a/low_tide_rocks",
-  "autori": [
-   "Dimitrios Savva"
-  ],
-  "licenza": "CC0 1.0",
-  "originali": {
-   "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/low_tide_rocks/low_tide_rocks_diff_1k.jpg",
-    "md5": "e3c17475205f89be89b961b1fb8f63c8"
-   },
-   "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/low_tide_rocks/low_tide_rocks_nor_gl_1k.jpg",
-    "md5": "eef6b11387192618d2eaed3d0c625a28"
-   },
-   "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/low_tide_rocks/low_tide_rocks_rough_1k.jpg",
-    "md5": "e245316c39c8d7c7d693a137fc4a9d27"
-   },
-   "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/low_tide_rocks/low_tide_rocks_disp_1k.jpg",
-    "md5": "890351c11c2d1a26d4e5b67fec8d1bca"
-   }
-  }
- },
  "marble_01": {
   "titolo": "Marble 01",
   "pagina": "https://polyhaven.com/a/marble_01",
@@ -101,6 +154,33 @@
    "Displacement": {
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_disp_1k.jpg",
     "md5": "cd0ee5ada8943324e99acce649a123c7"
+   }
+  }
+ },
+ "metal_grate_rusty": {
+  "titolo": "Metal Grate Rusty",
+  "pagina": "https://polyhaven.com/a/metal_grate_rusty",
+  "autori": [
+   "Dimitrios Savva",
+   "Rob Tuytel"
+  ],
+  "licenza": "CC0 1.0",
+  "originali": {
+   "Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_diff_1k.jpg",
+    "md5": "96ca939eb6dd637959ee64d1a03bb2ab"
+   },
+   "nor_gl": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_nor_gl_1k.jpg",
+    "md5": "54183a92d9fa896d15042a7b30ba5e7f"
+   },
+   "Rough": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_rough_1k.jpg",
+    "md5": "5e0e02466a962b25f5b40de7297442d9"
+   },
+   "Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_disp_1k.jpg",
+    "md5": "78a3649540788ee0dd09641c88d7fa25"
    }
   }
  },
@@ -156,29 +236,31 @@
    }
   }
  },
- "mossy_cobblestone": {
-  "titolo": "Mossy Cobblestone",
-  "pagina": "https://polyhaven.com/a/mossy_cobblestone",
+ "moon_dusted_03": {
+  "titolo": "Moon Dusted 03",
+  "pagina": "https://polyhaven.com/a/moon_dusted_03",
   "autori": [
-   "Sơn Nguyễn"
+   "Greg Zaal",
+   "Jenelle van Heerden",
+   "Rico Cilliers"
   ],
   "licenza": "CC0 1.0",
   "originali": {
    "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_diff_1k.jpg",
-    "md5": "e400e051cac040e67d759dbd9a51ca3d"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_diff_1k.jpg",
+    "md5": "ab17ed057bf8d2c7b8cf4d68ae1e6756"
    },
    "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_nor_gl_1k.jpg",
-    "md5": "3bcd336a29c8eb273b8d54e8953eb5f3"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_nor_gl_1k.jpg",
+    "md5": "e0cba43e68c59449d0e6e415653692c7"
    },
    "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_rough_1k.jpg",
-    "md5": "82ded64e16b3bba9f2cbae34ab9e28b0"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_rough_1k.jpg",
+    "md5": "8595d543a1db84c5fa62754295e196f9"
    },
    "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_disp_1k.jpg",
-    "md5": "2a5920ac5ac0ca964b46cbd9a24e3413"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_disp_1k.jpg",
+    "md5": "8d6e08e46031035c71494d1e8e134b35"
    }
   }
  },
@@ -288,33 +370,6 @@
    }
   }
  },
- "rock_face_03": {
-  "titolo": "Rock Face 03",
-  "pagina": "https://polyhaven.com/a/rock_face_03",
-  "autori": [
-   "Dario Barresi",
-   "Rico Cilliers"
-  ],
-  "licenza": "CC0 1.0",
-  "originali": {
-   "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg",
-    "md5": "e4c34abb1aad5befe12754fad507147a"
-   },
-   "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg",
-    "md5": "cbd30858439ece391480c5e67e09de89"
-   },
-   "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_rough_1k.jpg",
-    "md5": "bbb2c7dafde3f81808fa7404d4527a56"
-   },
-   "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_disp_1k.jpg",
-    "md5": "9d51d6b2496de79f97b80d43ff1dd7fb"
-   }
-  }
- },
  "rock_ground": {
   "titolo": "Rock Ground",
   "pagina": "https://polyhaven.com/a/rock_ground",
@@ -338,33 +393,6 @@
    "Displacement": {
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_ground/rock_ground_disp_1k.jpg",
     "md5": "f89ce9115ebd7d00070a42480e28295d"
-   }
-  }
- },
- "rock_pitted_mossy": {
-  "titolo": "Rock Pitted Mossy",
-  "pagina": "https://polyhaven.com/a/rock_pitted_mossy",
-  "autori": [
-   "Dimitrios Savva",
-   "Rico Cilliers"
-  ],
-  "licenza": "CC0 1.0",
-  "originali": {
-   "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_diff_1k.jpg",
-    "md5": "03b18a8408cda2cd99c08da2b567c6ce"
-   },
-   "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_nor_gl_1k.jpg",
-    "md5": "b59f8349d301c3c3e886acfba561352b"
-   },
-   "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_rough_1k.jpg",
-    "md5": "2ea5c41d5f89e77ff8b295922610e53f"
-   },
-   "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_disp_1k.jpg",
-    "md5": "62dfef49f098bdd148a022bf8f524060"
    }
   }
  },
@@ -420,6 +448,32 @@
    }
   }
  },
+ "roof_slates_02": {
+  "titolo": "Roof Slates 02",
+  "pagina": "https://polyhaven.com/a/roof_slates_02",
+  "autori": [
+   "Rob Tuytel"
+  ],
+  "licenza": "CC0 1.0",
+  "originali": {
+   "Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_diff_1k.jpg",
+    "md5": "d7683ac63f6d46159790186f2e19919f"
+   },
+   "nor_gl": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_nor_gl_1k.jpg",
+    "md5": "e661093ac3305df7de9159ad07ef5f75"
+   },
+   "Rough": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_rough_1k.jpg",
+    "md5": "90922aa9a6fe1bd6b6fc59548e476705"
+   },
+   "Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_disp_1k.jpg",
+    "md5": "c45b66d086fa06a8abd280cd71b9faf6"
+   }
+  }
+ },
  "roots": {
   "titolo": "Roots",
   "pagina": "https://polyhaven.com/a/roots",
@@ -444,6 +498,33 @@
    "Displacement": {
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roots/roots_disp_1k.jpg",
     "md5": "6a74628b6d7148ca6b61d7a4453f71f3"
+   }
+  }
+ },
+ "rough_linen": {
+  "titolo": "Rough Linen",
+  "pagina": "https://polyhaven.com/a/rough_linen",
+  "autori": [
+   "Rico Cilliers",
+   "colormass"
+  ],
+  "licenza": "CC0 1.0",
+  "originali": {
+   "Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+    "md5": "663db789fb075462b685c1f740e58930"
+   },
+   "nor_gl": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+    "md5": "3350269a2e9c472aa406bd3cc1eaf2c8"
+   },
+   "Rough": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_rough_1k.jpg",
+    "md5": "a380b24cc43cff88c39510305ebf0020"
+   },
+   "Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_disp_1k.jpg",
+    "md5": "ae9235beae232e1f8e28aa2120bba199"
    }
   }
  },
@@ -499,55 +580,30 @@
    }
   }
  },
- "slate_floor": {
-  "titolo": "Slate Floor",
-  "pagina": "https://polyhaven.com/a/slate_floor",
+ "weathered_planks": {
+  "titolo": "Weathered Planks",
+  "pagina": "https://polyhaven.com/a/weathered_planks",
   "autori": [
+   "Dario Barresi",
    "Dimitrios Savva"
   ],
   "licenza": "CC0 1.0",
   "originali": {
    "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/slate_floor/slate_floor_diff_1k.jpg",
-    "md5": "33760bd0e0668f1ff92086a6cd9c38af"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_diff_1k.jpg",
+    "md5": "5d7c9e7088bfa54490ba03ba15b660d8"
    },
    "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/slate_floor/slate_floor_nor_gl_1k.jpg",
-    "md5": "254a48926b0bbc6cf2266586e943e90e"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_nor_gl_1k.jpg",
+    "md5": "119541f6b143f21f0a6e9774e9208905"
    },
    "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/slate_floor/slate_floor_rough_1k.jpg",
-    "md5": "829bae26caaeb4a7a8bee3905cff5270"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_rough_1k.jpg",
+    "md5": "4ca50b076e1fc58f6862a5b039a7d5c9"
    },
    "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/slate_floor/slate_floor_disp_1k.jpg",
-    "md5": "733f54e051d9a6ae04295722ee01b73f"
-   }
-  }
- },
- "stone_wall_05": {
-  "titolo": "Stone Wall 05",
-  "pagina": "https://polyhaven.com/a/stone_wall_05",
-  "autori": [
-   "Charlotte Baglioni"
-  ],
-  "licenza": "CC0 1.0",
-  "originali": {
-   "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_05/stone_wall_05_diff_1k.jpg",
-    "md5": "2328a634870368815953c5c4332e8d3b"
-   },
-   "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_05/stone_wall_05_nor_gl_1k.jpg",
-    "md5": "3263c9e6b656e53c6385883c16f1ebf9"
-   },
-   "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_05/stone_wall_05_rough_1k.jpg",
-    "md5": "3348d06a0f3bfd1a363c15403ae176be"
-   },
-   "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_05/stone_wall_05_disp_1k.jpg",
-    "md5": "eb9d6399452bc95e24925fceb5816652"
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_disp_1k.jpg",
+    "md5": "a0d241a49a9be48574cf0375e9728c0e"
    }
   }
  }
