@@ -118,3 +118,48 @@ test('mostro con la manovra in scheda afferra prima di colpire; prono si rialza'
   assert.ok(ev.some((e) => e.tipo === 'afferra'));
   assert.equal(CO.ha(p, 'afferrato'), true);
 });
+
+/* Pietro, 25 dic: «i bot attaccano sempre lo stesso alleato» */
+const bersagliDi = (s, m, turni) => {
+  const chi = [];
+  for (let i = 0; i < turni; i++) {
+    while (CB.attivo(s) !== m) CB.azione(s, { tipo: 'fine' }, { rng: seqRng([0.5]) });
+    chi.push(attacchi(IA.giocaTurno(s, { rng: seqRng([0.01]) }))[0].a);
+  }
+  return chi;
+};
+test('un nemico con tre eroi addosso non colpisce sempre lo stesso', () => {
+  const m = cr('m', 'mostri', 3, 3);
+  const s = scontro([m, cr('a', 'pg', 4, 3, { hp: 9 }), cr('b', 'pg', 2, 3), cr('c', 'pg', 3, 2)]);
+  const chi = bersagliDi(s, m, 6);
+  assert.equal(chi[0], 'a'); // il primo resta il più ferito
+  for (const id of ['a', 'b', 'c']) assert.equal(chi.filter((x) => x === id).length, 2, chi.join());
+});
+test('due nemici comuni nello stesso giro si dividono i bersagli', () => {
+  const m = cr('m1', 'mostri', 3, 3), n = cr('m2', 'mostri', 3, 4);
+  const s = scontro([m, n, cr('a', 'pg', 4, 3, { hp: 9 }), cr('b', 'pg', 2, 3)]);
+  const uno = attacchi(IA.giocaTurno(s, { rng: seqRng([0.01]) }))[0].a, due = attacchi(IA.giocaTurno(s, { rng: seqRng([0.01]) }))[0].a;
+  assert.notEqual(uno, due);
+});
+test('bruto e capo tengono il loro modo, ma non oltre due volte di fila', () => {
+  for (const ruolo of ['bruto', 'capo']) {
+    const m = cr('m', 'mostri', 3, 3, { ruolo });
+    const s = scontro([m, cr('a', 'pg', 4, 3, { hp: 60, hpMax: 60 }), cr('b', 'pg', 2, 3, { hp: 90, hpMax: 90 })]);
+    s.merito = { a: 50 };
+    const chi = bersagliDi(s, m, 6);
+    assert.deepEqual(chi.slice(0, 2), ['a', 'a'], ruolo);
+    assert.ok(!/a,a,a|b,b,b/.test(chi.join()), ruolo + ' ' + chi.join());
+  }
+});
+test('un nemico comune non volta le spalle a chi ha addosso al primo cambio', () => {
+  const m = cr('m', 'mostri', 3, 3);
+  const s = scontro([m, cr('a', 'pg', 4, 3), cr('b', 'pg', 6, 3, { hp: 5 })]);
+  assert.equal(IA.scegliBersaglio(s, m).id, 'a');
+  s.mirati = ['a', 'a'];
+  assert.equal(IA.scegliBersaglio(s, m).id, 'b');
+});
+test('un solo eroe resta il bersaglio, e la memoria non cresce', () => {
+  const m = cr('m', 'mostri', 3, 3), s = scontro([m, cr('a', 'pg', 4, 3, { hp: 90 })]);
+  assert.equal(bersagliDi(s, m, 6).join(), 'a,a,a,a,a,a');
+  assert.ok(s.mirati.length <= 2);
+});
