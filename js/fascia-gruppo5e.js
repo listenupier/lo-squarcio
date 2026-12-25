@@ -12,6 +12,7 @@
   const SCORRE_MS = 450;
   const TREMA_MS = 120;
   const SCATTO_MS = 220;
+  const VIA_MS = 1800;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n, d = 0) => (Number.isFinite(+n) ? +n : d);
@@ -141,6 +142,9 @@
     if (h0 != null && m.hp < h0) {
       b.classList.remove('colpito'); void b.offsetWidth; b.classList.add('colpito');
       perso.classList.add('flash');
+      const via = root.document.createElement('b'); // quanto hai perso, accanto al tuo ritratto
+      via.className = 'fg-via'; via.textContent = `−${h0 - m.hp}`;
+      b.appendChild(via); setTimeout(() => via.remove(), VIA_MS);
       scorriPerso(perso, m.quota);
       setTimeout(() => { perso.classList.remove('flash'); b.classList.remove('colpito'); }, RITARDO_PERSO_MS + SCORRE_MS);
       anima(n, [{ transform: 'none' }, { transform: 'translateY(-3px) scale(1.18)', offset: 0.4 }, { transform: 'none' }], SCATTO_MS);

@@ -164,6 +164,13 @@
     H.emetti(s, eventi, { tipo: 'cura', id: t.id, cura: vera, testo: `${t.nome} recupera ${vita(vera)}${giu ? ' e si rialza a fatica' : ''}.` });
   }
 
+  // Scatto, da azione o da potere: altri passi pari alla velocità, contati anche nel totale del turno
+  function passiInPiu(s, c) {
+    const n = CO.velocita(c);
+    s.turno.movimento += n;
+    if (Number.isFinite(s.turno.movimentoTot)) s.turno.movimentoTot += n;
+  }
+
   function usa(s, c, mossa, eventi, rng, H) {
     const p = trovaP(c, mossa.id);
     if (!p) return H.ko('potere_sconosciuto');
@@ -184,7 +191,7 @@
       case 'ira': segna(c, 'ira'); di1(`${c.nome} va in Ira: il dolore non conta più.`); break;
       case 'mira_ferma': s.turno.movimento = 0; segna(c, 'mira'); di1(`${c.nome} si ferma e prende la mira.`); break;
       case 'sfuggi': s.turno.disimpegno = true; di1(`${c.nome} scivola via: nessuno riesce a colpirlo mentre si allontana.`); break;
-      case 'scatto_scaltro': s.turno.movimento += CO.velocita(c); di1(`${c.nome} scatta.`); break;
+      case 'scatto_scaltro': passiInPiu(s, c); di1(`${c.nome} scatta.`); break;
       case 'raffica': {
         const mod = Math.max(m(c, 'DES'), m(c, 'FOR'));
         const colpo = { id: 'raffica', nome: 'Raffica', tipo: 'mischia', bonus: mod + pb, danno: [1, lv >= 11 ? 10 : lv >= 5 ? 8 : 6, mod], tipoDanno: 'contundente', portata: 1, gittata: null };
@@ -232,7 +239,7 @@
         }
         break;
       }
-      case 'scatto_furioso': s.turno.movimento += CO.velocita(c); c.hpTemp = Math.max(c.hpTemp || 0, pb); di1(`${c.nome} abbassa la testa e carica.`); break;
+      case 'scatto_furioso': passiInPiu(s, c); c.hpTemp = Math.max(c.hpTemp || 0, pb); di1(`${c.nome} abbassa la testa e carica.`); break;
       case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
       default: if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
@@ -280,7 +287,7 @@
   const dimezza = (bers, tipo) => CO.ha(bers, 'ira') && FISICI.includes(tipo);
   function nuovoTurno(creature) { for (const c of creature) if (c.furtivoUsato) c.furtivoUsato = false; }
 
-  const SQ_PRIVILEGI5E = { POTERI, PASSIVI, passivi, passiviDi, di, diPg, livP, trova: trovaP, usiIniziali, elenco, valido, usa, vantaggi, criticoDa, bonusColpire, danniExtra, dopoAttacco, dimezza, nuovoTurno, dadiFurtivo };
+  const SQ_PRIVILEGI5E = { POTERI, PASSIVI, passivi, passiviDi, di, diPg, livP, trova: trovaP, usiIniziali, elenco, valido, usa, vantaggi, criticoDa, bonusColpire, danniExtra, dopoAttacco, dimezza, nuovoTurno, passiInPiu, dadiFurtivo };
 
   if (isNode) module.exports = SQ_PRIVILEGI5E;
   else root.SQ_PRIVILEGI5E = SQ_PRIVILEGI5E;

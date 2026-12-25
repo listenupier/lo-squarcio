@@ -69,12 +69,13 @@
   }
 
   /* ultimo tiro di dado: «17 · −4 vita» oppure «9 · mancato» */
-  function ultimoTiro(v) {
+  function ultimoTiro(v, sc) {
     const ev = (v.eventi || []).slice().reverse().find((x) => x.tiro != null && (x.tipo === 'colpo' || x.tipo === 'mancato' || x.tipo === 'salvezza'));
     if (!ev) return '';
     const n = typeof ev.tiro === 'object' ? (ev.tiro.tot != null ? ev.tiro.tot : ev.tiro.totale) : ev.tiro;
     if (n == null) return '';
-    const esito = ev.tipo === 'mancato' ? 'mancato' : ev.inflitti ? `−${ev.inflitti} vita` : ev.colpito ? 'a segno' : 'resiste';
+    const chi = sc && sc.creature && sc.creature[ev.a] ? sc.creature[ev.a].nome : '';
+    const esito = ev.tipo === 'mancato' ? `mancato${chi ? ' ' + chi : ''}` : ev.inflitti ? `${chi ? chi + ' ' : ''}−${ev.inflitti} vita` : ev.colpito ? 'a segno' : 'resiste';
     return `${n} · ${esito}`;
   }
 
@@ -86,7 +87,7 @@
     schivata: 'più difficile colpirti'
   };
   function voce(k, nome, attiva, extra) {
-    const sp = SPIEGA[nome.k];
+    const sp = nome.sp || SPIEGA[nome.k];
     return `<button type="button" class="sv4-voce${sp ? ' sv4-princ' : ''}" data-u="${k}" ${attiva ? '' : 'disabled'} ${extra || ''}>${icona(nome.k)}<span class="sv4-et">${e(nome.t)}${sp ? `<small>${sp}</small>` : ''}</span></button>`;
   }
 
@@ -127,6 +128,29 @@
     return div.manovre.map((a) => `<button type="button" class="sv4-voce" data-u="s5e:${a.k}" aria-pressed="${v.modo === a.k}" ${a.ok ? '' : 'disabled'}>${icona(a.k)}<span>${e(a.n)}</span></button>`).join('');
   }
 
+  /* turno senza più niente da fare: né passi né azione né un potere pronto */
+  const finito = (v) => { const r = v.risorse || {}; return Boolean(v.tuoTurno && !v.esito && !r.azione && !(r.attacchiRimasti > 0) && !(r.movimento > 0) && !(v.azioni || []).some((a) => a.ok)); };
+
+  /* i passi: quanti ne restano su quanti, con un segno per ciascuno finché ci stanno */
+  function passi(r) {
+    const ora = r.movimento || 0, tot = r.movimentoTot;
+    if (!(tot > 0)) return `<span class="sv4-passi">Passi ${ora}</span>`;
+    const segni = tot <= 12 ? `<i class="sv4-pd" aria-hidden="true">${Array.from({ length: tot }, (_, i) => `<i${i < ora ? ' class="on"' : ''}></i>`).join('')}</i>` : '';
+    return `<span class="sv4-passi${ora ? '' : ' speso0'}">Passi ${ora} di ${tot}${segni}</span>`;
+  }
+
+  /* cosa si può ancora fare, a parole: quando non c'è altro da dire */
+  function guida(v) {
+    const r = v.risorse;
+    if (!v.tuoTurno || v.esito || !r) return '';
+    if (finito(v)) return 'Hai usato tutto: tocca «Fine turno».';
+    const p = r.movimento || 0, puo = r.azione || r.attacchiRimasti > 0;
+    if (p === r.movimentoTot && r.azione && v.round === 1) return `Puoi fare ${p === 1 ? '1 passo' : p + ' passi'} (una casella l'uno, anche in diagonale) e un'azione, nell'ordine che vuoi.`;
+    if (p === r.movimentoTot && r.azione) return '';
+    const restano = p ? (p === 1 ? 'Ti resta 1 passo' : `Ti restano ${p} passi`) : 'Passi finiti';
+    return `${restano}${puo ? (p ? ' e l\'azione.' : ': ti resta l\'azione.') : '. Azione usata.'}`;
+  }
+
   function azioni(v, div, pan, ctx) {
     const r = v.risorse || {};
     if (ctx.ultimo) return '<div class="sv4-lista"><p class="sv4-nota">Il dado sta ancora rotolando.</p></div>';
@@ -139,7 +163,7 @@
       return `<div class="sv4-lista sv4-attesa"><p class="sv4-nota">${v.turnoDiPg ? `Tocca a <b>${e(v.turnoDi)}</b>.` : 'Tocca ai nemici.'}</p>${fa ? `<p class="sv4-fa">${e(fa)}</p>` : ''}
 ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda <small>di ${e(v.turnoDi)}</small></span></button>` : ''}${zaino}</div>`;
     }
-    const fine = `<button type="button" class="sv4-fine" data-u="s5e:fine">Fine turno</button>`;
+    const fine = `<button type="button" class="sv4-fine${finito(v) ? ' sv4-ora' : ''}" data-u="s5e:fine">Fine turno</button>`;
     if (pan === 'poteri' || pan === 'altro') {
       const titolo = pan === 'poteri' ? 'Poteri' : 'Altro';
       return `<div class="sv4-pan-h"><b>${titolo}</b><button type="button" class="sv4-x" data-u="s5e_pannello:${pan}" aria-label="Chiudi">×</button></div>
@@ -149,7 +173,7 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     const premuto = (k) => `aria-pressed="${v.modo === k}"`;
     const inVista = div.prioritarie.length > 0 && div.prioritarie.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
-${voce('s5e_attacca', { k: 'attacca', t: 'Attacca' }, puoColpire, premuto('attacca'))}
+${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? '' : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
 ${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}
@@ -192,13 +216,13 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     const nem = nemicoInVista(v, ctx.sc);
     const ord = ordine(ctx.sc);
     const pan = ctx.pan;
-    const tiro = ultimoTiro(v);
+    const tiro = ultimoTiro(v, ctx.sc);
     const nemTxt = nem ? `<b>${e(nem.nome)}</b> · ${nem.hp}/${nem.hpMax}${nem.ca != null ? ` · Armatura ${nem.ca}` : ''}${nem.cond.length ? `<i class="cnd-l">${condHtml(nem.cond)}</i>` : ''}` : '';
     return `<div class="arena5e sv4${ctx.piana ? ' sv4-piana' : ''}${pan ? ' sv4-con-' + pan : ''}">
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}</span>
- <div class="sv4-tit"><h2>${ctx.titolo}</h2>${ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
- ${!v.esito && v.tuoTurno ? `<div class="sv4-ris"><span>Passi ${r.movimento ?? 0}</span><span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span></div>` : '<div class="sv4-ris"></div>'}
+ <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
+ ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span></div>` : '<div class="sv4-ris"></div>'}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>
 </header>
 <aside class="sv4-gruppo"><div id="fascia5e-slot"></div></aside>
@@ -218,7 +242,7 @@ ${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan ==
 </div>`;
   }
 
-  const SQ_SCONTRO_V4 = { vista, ordine, prossimiEroi, titolo, nemicoInVista, ultimoTiro, cheFa, iconaPotere, ICONE, SPIEGA };
+  const SQ_SCONTRO_V4 = { vista, ordine, prossimiEroi, titolo, nemicoInVista, ultimoTiro, guida, finito, cheFa, iconaPotere, ICONE, SPIEGA };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_SCONTRO_V4;
   else root.SQ_SCONTRO_V4 = SQ_SCONTRO_V4;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

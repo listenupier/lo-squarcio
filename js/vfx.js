@@ -103,7 +103,7 @@ function stileNumero4(valore,o){
  if(o.tipo==='mancato')return {testo:{parata:'Parato',schivata:'Schivato'}[o.difesa]||'Mancato',col:'#d8ccb4',px:24,corsivo:true,ms:1150};
  if(o.tipo==='cura')return {testo:'+'+Math.abs(valore|0),col:'#fff0cf',px:36,ms:1250};
  const n='−'+Math.abs(valore|0);
- return o.crit?{testo:n,col:o.nemico?'#fff6e6':'#e23a40',px:58,sopra:'Critico',ms:1600}:{testo:n,col:o.nemico?'#f3e8d2':'#e23a40',px:38,ms:1250};
+ return o.crit?{testo:n,col:o.nemico?'#fff6e6':'#e23a40',px:58,sopra:'Critico',ms:1600}:{testo:n,col:o.nemico?'#f3e8d2':'#e23a40',px:o.nemico?38:46,...(o.chi?{sopra:o.chi}:{}),ms:1500};
 }
 function stileNumero(valore,o={}){
  if(o.osso&&o.tipo!=='parola')return stileNumero4(valore,o);

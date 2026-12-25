@@ -214,3 +214,41 @@ test('primo round: tutti i nemici si vedono, anche nel buio', () => {
   const v = DEMO.vista(demo);
   assert.equal(v.pedine.filter((t) => t.tipo === 'mostro').length, nem.length);
 });
+
+/* Pietro, 25 dic: «non ho capito quanti movimenti posso fare» */
+function arena() {
+  const demo = DEMO.avvia({ strato: 0, seed: 7, archetipi: ['muro'], nMostri: 1, cols: 12, rows: 9, rng: mulberry(3) });
+  const s = demo.scontro, [p, m] = [Object.values(s.creature).find((c) => c.lato === 'pg'), Object.values(s.creature).find((c) => c.lato !== 'pg')];
+  s.mappa.celle = s.mappa.celle.map((r) => r.map(() => 0)); s.mappa.difficile = []; s.oggetti = [];
+  Object.assign(p, { x: 1, y: 4, hp: p.hpMax }); s.idx = s.ordine.indexOf(p.id);
+  s.turno = { movimento: p.vel, movimentoTot: p.vel, azione: true, bonus: true, attacchiRimasti: 0, disimpegno: false, leggeraUsata: null };
+  demo.selezione = null; demo.modo = null;
+  return { demo, s, p, m };
+}
+test('passi: totale del turno, quanti ne restano dopo la mossa, Scatto li aggiunge', () => {
+  const { demo, p } = arena();
+  const r0 = DEMO.vista(demo).risorse;
+  assert.equal(r0.movimento, p.vel); assert.equal(r0.movimentoTot, p.vel);
+  assert.match(DEMO.tocca(demo, { x: 1, y: 6 }).messaggio, new RegExp(`^2 passi, poi te ne restano ${p.vel - 2}\\.`));
+  DEMO.tocca(demo, { x: 1, y: 6 });
+  assert.equal(DEMO.vista(demo).risorse.movimento, p.vel - 2);
+  assert.equal(DEMO.vista(demo).risorse.movimentoTot, p.vel);
+  DEMO.bottone(demo, 'scatto');
+  assert.equal(DEMO.vista(demo).risorse.movimentoTot, 2 * p.vel);
+});
+test('nemico lontano ma raggiungibile: il primo tocco propone di avvicinarsi, il secondo ci porta accanto', () => {
+  const { demo, p, m } = arena();
+  Object.assign(m, { x: 1 + p.vel, y: 4 });
+  p.attacchi = p.attacchi.filter((a) => a.tipo === 'mischia'); p.incantesimi = [];
+  const t = DEMO.tocca(demo, { x: m.x, y: m.y }).messaggio;
+  assert.match(t, /è lontano\. Con \d+ pass/);
+  assert.equal(demo.selezione.tipo, 'muovi');
+  DEMO.tocca(demo, { x: m.x, y: m.y });
+  assert.equal(G.distanza(p, m), 1);
+  assert.ok(demo.scontro.turno.azione, 'l\'azione resta: ci si è solo avvicinati');
+});
+test('casella troppo lontana: dice quanti passi servono e se basta Scatto', () => {
+  const { demo, p, m } = arena();
+  Object.assign(m, { x: 11, y: 0 });
+  assert.equal(DEMO.tocca(demo, { x: 1 + p.vel + 1, y: 4 }).messaggio, `Servono ${p.vel + 1} passi, te ne restano ${p.vel}. Con Scatto ci arrivi.`);
+});

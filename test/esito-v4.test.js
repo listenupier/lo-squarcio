@@ -4,7 +4,13 @@ const E = require('../js/esito-v4.js');
 
 test('esito dal tiro dello scontro: numero, bonus, totale e tipo', () => {
   const d = E.daModello({ dadi: [{ n: 14 }], conti: { nat: 14, mod: 5, tot: 19, contro: 15 }, esito: { testo: 'Colpito', cls: 'ok' }, danno: '4 + 3 → 7 danni' });
-  assert.deepStrictEqual(d, { nat: 14, mod: 5, tot: 19, contro: 15, tipo: 'ok', testo: 'Colpito', nota: '4 + 3 → 7 danni' });
+  assert.deepStrictEqual(d, { nat: 14, mod: 5, tot: 19, contro: 15, tipo: 'ok', testo: 'Colpito', nota: '4 + 3 → 7 danni', frase: '', nemico: false });
+});
+
+test('colpo di un nemico: si legge chi attacca e chi perde Vita', () => {
+  const d = E.daModello({ conti: { nat: 13, mod: 2, tot: 15 }, esito: { testo: 'Colpito', cls: 'ok' }, frase: 'Harkul attacca Borin', subisce: 'Borin perde 3 Vita', nemico: true, danno: '3 danni' });
+  const h = E.html(d);
+  assert.ok(h.includes('Harkul attacca Borin') && h.includes('Borin perde 3 Vita') && h.includes('nemico'));
 });
 
 test('20 e 1 naturali hanno un tipo proprio anche se il motore non lo dice', () => {

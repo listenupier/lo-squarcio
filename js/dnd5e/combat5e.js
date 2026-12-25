@@ -27,7 +27,7 @@
 
   function nuovoTurno(c) {
     // la velocità 0 (afferrato, ecc.) si controlla al momento di muoversi: chi si libera può ancora usare il suo movimento
-    return { movimento: c.vel, azione: true, bonus: true, attacchiRimasti: 0, disimpegno: false, leggeraUsata: null };
+    return { movimento: c.vel, movimentoTot: c.vel, azione: true, bonus: true, attacchiRimasti: 0, disimpegno: false, leggeraUsata: null };
   }
 
 
@@ -91,7 +91,7 @@
   // il turno appena cominciato di una creatura. Velocità: movimento doppio e un attacco in più con l'azione
   function turnoDi(c) {
     const t = nuovoTurno(c);
-    return CO.ha(c, 'velocizzato') ? { ...t, movimento: t.movimento * 2, attaccoVeloce: true } : t;
+    return CO.ha(c, 'velocizzato') ? { ...t, movimento: t.movimento * 2, movimentoTot: t.movimento * 2, attaccoVeloce: true } : t;
   }
   // lo scontro come lo vede un eroe del gruppo prima della sua prima mossa: solo da guardare, non cambia niente
   function conAttivo(s, id) {
@@ -838,7 +838,7 @@
         if (!s.turno.azione) return ko('nessuna_azione');
         s.turno.azione = false;
         s.turno.attacchiRimasti = 0;
-        if (mossa.tipo === 'scatto') s.turno.movimento += CO.velocita(c);
+        if (mossa.tipo === 'scatto') PV.passiInPiu(s, c);
         if (mossa.tipo === 'disimpegno') s.turno.disimpegno = true;
         if (mossa.tipo === 'schivata') c.schivata = true;
         emetti(s, eventi, { tipo: mossa.tipo, id: c.id, testo: `${c.nome}: ${mossa.tipo === 'scatto' ? 'Scatto' : mossa.tipo === 'disimpegno' ? 'Disimpegno' : 'Schivata'}.` });
@@ -917,12 +917,18 @@
     return s;
   }
 
-    function passiDisponibili(s, c) {
+  // quante caselle può ancora fare, e quante ne aveva in tutto questo turno (null se il salvataggio è vecchio)
+  function passiTotali(s, c) {
+    if (!Number.isFinite(s.turno.movimentoTot)) return null;
+    return Math.floor(s.turno.movimentoTot / moltiplicatoreMovimento(s, c));
+  }
+
+  function passiDisponibili(s, c) {
     if (CO.velocita(c) === 0) return 0;
     return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
   }
 
-  const SQ_COMBAT5E = { infliggi, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, controllaFine };
+  const SQ_COMBAT5E = { infliggi, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, passiTotali, controllaFine };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;

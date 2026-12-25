@@ -160,7 +160,7 @@ const caricaConDom = (ridotto = false) => {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), ctx);
   const avanza = (ms) => { const fine = ora + ms; for (;;) { timer.sort((a, b) => a.t - b.t); const x = timer[0]; if (!x || x.t > fine) break; timer.shift(); ora = x.t; x.f(); } ora = fine; };
   const carte = () => (document.getElementById('tiro5e') || { children: [] }).children;
-  return { D3: ctx.SQ_DADO3D, avanza, carte };
+  return { D3: ctx.SQ_DADO3D, ctx, avanza, carte };
 };
 const att = (id, extra = {}) => ({ id, tipo: 'colpo', da: 'm', a: 'p', colpito: true, inflitti: 3,
   tiro: { dado: 'd20', valore: 12, dadi: [12], mod: 3, totale: 15, contro: 13, vantaggio: null, esito: 'successo' }, ...extra });
@@ -569,7 +569,7 @@ test('solo3d con Scuoti ON: attende la scossa prima di lanciare, mostra prompt e
   assert.match(carta.innerHTML, /Scuoti il telefono per lanciare/);
   assert.match(carta.innerHTML, /Lancia ora/);
   assert.match(carta.innerHTML, /1 \/ 2/);
-  assert.match(carta.innerHTML, /Kael → Ratto A/);
+  assert.match(carta.innerHTML, /Kael attacca Ratto A/);
   assert.equal(lanci.length, 0); // NON parte finché non scuoti!
 
   // scossa avanti-indietro: lancia UNA sola volta, vibra per conferma, non salta al tiro 2
@@ -664,4 +664,32 @@ test('6 e 9 hanno la barretta sotto, nel dado fisico e in quello di riserva', ()
   const lib = fs.readFileSync(path.join(__dirname, '../lib/dice-box-threejs.umd.js'), 'utf8');
   assert.match(lib, /\(q=="6"\|\|q=="9"\)&&\(f\.fillRect/);
   assert.match(fs.readFileSync(path.join(__dirname, '../js/dado3d.js'), 'utf8'), /num===6\|\|num===9\)ctx\.fillRect/);
+});
+
+/* Pietro, 25 dic: «quando i nemici attaccano e va a segno, perdono loro danno e non io» */
+test('tiro di un nemico: a parole chi attacca e chi perde Vita', () => {
+  const D3 = carica(), nome = (id) => ({ m1: 'Harkul', p1: 'Borin' })[id], lato = (id) => (id === 'p1' ? 'pg' : 'mostri');
+  const m = D3.modelloTiro({ tipo: 'colpo', da: 'm1', a: 'p1', inflitti: 3, colpito: true, tiro: { valore: 13, mod: 2, totale: 15, contro: 14 } }, nome, lato);
+  assert.equal(m.frase, 'Harkul attacca Borin');
+  assert.equal(m.subisce, 'Borin perde 3 Vita');
+  assert.equal(m.nemico, true);
+  assert.equal(D3.modelloTiro({ tipo: 'mancato', da: 'p1', a: 'm1', colpito: false, tiro: { valore: 3 } }, nome, lato).nemico, false);
+});
+test('col numero grande il colpo sulla mappa aspetta che si tolga, una volta sola, e chi salta la carta lo vede subito', async () => {
+  for (const salta of [false, true]) {
+    const { D3, ctx, avanza } = caricaConDom();
+    let fine = null;
+    let tolto = 0;
+    ctx.SQ_ESITO_V4 = { daModello: (m) => m, togli: () => { tolto++; }, mostra: (m, o) => { fine = o.fine; return true; } };
+    const visti = [];
+    D3.mostraTiri([att(1, { da: 'm1', a: 'p1' })], { automatico: () => true, onAtterra: (m, o) => visti.push(o.id) });
+    avanza(D3.TIRO_MS.rotazione);
+    assert.deepEqual(visti, []);
+    assert.equal(D3.sospesi().length, 1, 'la Vita resta quella di prima');
+    if (salta) D3.mostraTiri([att(2, { da: 'pg', a: 'm1' })], { automatico: () => false }); else fine();
+    assert.deepEqual(visti, [1]);
+    if (salta) assert.equal(tolto, 1, 'saltando la carta si toglie anche il numero grande');
+    fine(); avanza(D3.VELO_MS);
+    assert.deepEqual(visti, [1]);
+  }
 });

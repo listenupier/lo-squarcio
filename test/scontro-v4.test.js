@@ -89,3 +89,23 @@ test('l\'obiettivo diverso dal solito si legge sotto il titolo, finché lo scont
   assert.doesNotMatch(V4.vista({ ...v, obiettivo: 'Abbatteteli tutti' }, ctx), /sv4-ob/);
   assert.doesNotMatch(V4.vista({ ...v, esito: 'vittoria', tuoTurno: false }, ctx), /sv4-ob/);
 });
+
+test('passi: quanti ne restano su quanti, e che cosa si può ancora fare', () => {
+  const v = (r, extra) => ({ round: 1, tuoTurno: true, risorse: r, pedine: [], celleAttacco: [], log: [], eventi: [], ...extra });
+  const h = V4.vista(v({ movimento: 4, movimentoTot: 6, azione: true }), { titolo: 'x', div: { prioritarie: [], manovre: [] } });
+  assert.match(h, /Passi 4 di 6/);
+  assert.equal((h.match(/<i class="on">/g) || []).length, 4);
+  assert.match(h, /nessuno a portata/);
+  assert.match(V4.guida(v({ movimento: 6, movimentoTot: 6, azione: true })), /^Puoi fare 6 passi/);
+  assert.equal(V4.guida(v({ movimento: 2, movimentoTot: 6, azione: true })), "Ti restano 2 passi e l'azione.");
+  assert.equal(V4.guida(v({ movimento: 0, movimentoTot: 6, azione: true })), "Passi finiti: ti resta l'azione.");
+  assert.match(V4.guida(v({ movimento: 0, movimentoTot: 6, azione: false })), /Fine turno/);
+  assert.equal(V4.guida(v({ movimento: 0, movimentoTot: 6 }, { tuoTurno: false })), '');
+});
+
+test('mentre tira un nemico non si leggono passi e azione propri; l\'ultimo tiro dice chi ha perso Vita', () => {
+  const v = { round: 1, tuoTurno: true, risorse: { movimento: 6, movimentoTot: 6, azione: true }, pedine: [], celleAttacco: [], log: [], eventi: [{ tipo: 'colpo', a: 'p', tiro: { tot: 15 }, inflitti: 3, colpito: true }] };
+  const sc = { creature: { p: { nome: 'Borin' } } };
+  assert.ok(!V4.vista(v, { titolo: 'Harkul attacca Borin', dadoNemico: true, div: { prioritarie: [], manovre: [] } }).includes('Passi'));
+  assert.equal(V4.ultimoTiro(v, sc), '15 · Borin −3 vita');
+});

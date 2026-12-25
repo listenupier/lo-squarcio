@@ -413,3 +413,18 @@
  :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-riga{display:none!important}
  :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(5)).in-flusso{gap:2px!important}
 }
+
+/* colpi nemici e passi (25 dic): chi attacca, quanta Vita si perde, quanti passi restano */
+:root[data-ui=aaa] .sv4 .sv4-tit.sv4-sotto h2{color:#f3b3aa!important}
+.sv4-passi{display:inline-flex;flex-direction:column;gap:5px}
+.sv4-passi.speso0{color:var(--sv-osso-3)}
+.sv4-pd{display:flex;gap:4px}
+.sv4-pd i{flex:1 1 0;min-width:6px;height:5px;background:rgba(228,218,194,.2)}
+.sv4-pd i.on{background:var(--sv-osso)}
+:root[data-ui=aaa] .sv4 .sv4-fine.sv4-ora{background-image:url(../art/home/scelto.svg)!important;color:#fff!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-via{position:absolute;z-index:3;left:6px;top:14%;font:700 clamp(26px,2.6vw,40px)/1 var(--sv-f);color:#ff5a55;text-shadow:0 0 3px #000,0 2px 8px #000,0 0 14px #000;pointer-events:none;animation:fg-via 1.8s ease-out both}
+@keyframes fg-via{0%{opacity:0;transform:scale(.5)}10%{opacity:1;transform:scale(1.25)}20%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi.nemico{color:#f3b3aa!important}
+.sv4-pc-altro>*{flex:none}
+.sv4-pc-altro.sv4-pc-altro{justify-content:flex-start}
+@media (min-width:1000px) and (min-height:560px){:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi{flex:0 0 auto}}
