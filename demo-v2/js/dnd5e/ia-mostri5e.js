@@ -75,6 +75,27 @@
     return { attacco: ids, colpo: mira ? ids : [] };
   }
 
+  /* ---- Non sempre lo stesso ----
+     s.mirati ricorda su chi sono andati gli ultimi attacchi dei nemici (un nome per turno di nemico, due giri di gruppo al massimo).
+     I nemici comuni vanno su chi ne ha presi meno; chi ha un suo modo di scegliere lo tiene, finché non esagera con uno solo. */
+  const TROPPI = 2;
+  const presi = (s, p) => (s.mirati || []).filter((id) => id === p.id).length;
+  function segnaMira(s, m, bers) {
+    if (m.lato === 'pg') return;
+    const gruppo = lista(s).filter((c) => c.lato === 'pg' && c.stato === 'attivo').length;
+    s.mirati = [...(s.mirati || []), bers.id].slice(-2 * Math.max(1, gruppo));
+  }
+  function nonTroppi(s, m, tra) {
+    const meno = Math.min(...tra.map((p) => presi(s, p)));
+    const ok = tra.filter((p) => presi(s, p) - meno < TROPPI && !(comanda(m) && m.ultimo && m.ultimo.id === p.id && m.ultimo.volte >= DI_FILA));
+    return ok.length ? ok : tra;
+  }
+  // per arrivare a p dovrebbe voltare le spalle a chi ha addosso, e prendersi un colpo
+  function siScopre(s, m, p) {
+    const a = mischia(m);
+    return Boolean(a && G.distanza(m, p) > a.portata && !puoTirare(s, m, p) && minacciato(s, m));
+  }
+
   function scegliBersaglio(s, m) {
     const pg = lista(s).filter((c) => c.lato !== m.lato && c.stato === 'attivo' && !CO.ha(c, 'invisibile'));
     if (!pg.length) return null;
@@ -91,17 +112,18 @@
       if (voluto) return voluto;
       const esca = m.lato !== 'pg' && SR.esca(s);
       if (esca && attaccabili.includes(esca)) return esca;
-      const primo = (voto) => attaccabili.sort((p, q) => (voto(p) - voto(q)) || (p.hp - q.hp) || perId(p, q))[0];
+      const giusti = m.lato === 'pg' ? attaccabili : nonTroppi(s, m, attaccabili);
+      const primo = (voto) => giusti.sort((p, q) => (voto(p) - voto(q)) || (p.hp - q.hp) || perId(p, q))[0];
       // ognuno ha il suo modo: il bruto va sul più vicino, il capo su chi gli fa più male, chi caccia in branco su chi è già impegnato
       if (m.ruolo === 'bruto') return primo((p) => G.distanza(m, p));
       if (m.ruolo === 'capo') return primo((p) => -((s.merito || {})[p.id] || 0));
       if (m.tratto === 'branco') return primo((p) => (lista(s).some((c) => c !== m && c.lato === m.lato && c.stato === 'attivo' && G.distanza(c, p) <= 1) ? 0 : 1));
-      return attaccabili.sort((p, q) => (p.hp - q.hp) || perId(p, q))[0];
+      return primo((p) => (m.lato === 'pg' ? 0 : presi(s, p) + (siScopre(s, m, p) ? 1 : 0)));
     }
     if (caro && dispari) return caro;
     const esca = m.lato !== 'pg' && SR.esca(s);
     if (esca) return esca;
-    return pg.sort((p, q) => (G.distanza(m, p) - G.distanza(m, q)) || perId(p, q))[0];
+    return pg.sort((p, q) => (G.distanza(m, p) - G.distanza(m, q)) || (m.lato === 'pg' ? 0 : presi(s, p) - presi(s, q)) || perId(p, q))[0];
   }
 
   // Chi tira da lontano e ha un nemico addosso arretra di pochi passi: resta raggiungibile, ma costringe a inseguirlo
@@ -118,6 +140,7 @@
 
   function attaccaFinchePuo(s, m, bers, attacco, eventi, rng) {
     let b = bers;
+    segnaMira(s, m, bers);
     // manovra di scheda: prima afferra, poi colpisce
     if ((m.manovre || []).includes('afferra') && attacco.tipo === 'mischia' && G.distanza(m, b) <= 1 &&
         !CO.trova(b, 'afferrato').some((x) => x.fonte === m.id)) {
