@@ -394,6 +394,54 @@
     return fine(`${o.nome}: ${chi ? `colpisce ${chi}` : 'adesso sotto non c\'è nessuno'}${o.bonus ? ' (azione bonus)' : ''}. Tocca di nuovo per usarlo.`);
   }
 
+  const nPassi = (n) => `${n} ${n === 1 ? 'passo' : 'passi'}`;
+
+  // Primo tocco: percorso, costo e quanti passi restano. Secondo: si va
+  function versoCella(demo, c, cella, raggiunte, rng, fine) {
+    const s = demo.scontro;
+    if (stessaSelezione(demo.selezione, cella, 'muovi')) {
+      demo.selezione = null;
+      const r = CB.azione(s, { tipo: 'muovi', a: { x: cella.x, y: cella.y } }, { rng });
+      aggiungiLog(demo, r.eventi);
+      return fine(r.ok ? '' : 'Movimento non possibile.');
+    }
+    const costo = raggiunte.get(G.chiave(cella.x, cella.y)).costo;
+    const percorso = G.percorso(raggiunte, cella);
+    const opportunita = opportunitaLungo(demo, c, percorso);
+    demo.selezione = { x: cella.x, y: cella.y, tipo: 'muovi', anteprima: { percorso, costo, opportunita } };
+    const ingombro = !c.passoLieve && percorso.some((p) => G.difficile(s.mappa, G.chiave(p.x, p.y)));
+    const resta = CB.passiDisponibili(s, c) - costo;
+    return fine(`${nPassi(costo)}${ingombro ? ' (il terreno ingombro ne costa due)' : ''}, poi te ne ${resta === 1 ? 'resta 1' : `restano ${resta}`}${ST.preso(s, c, cella) ? '. Attenzione: lì sta per cadere il colpo' : ''}${opportunita.length ? `. Attenzione: uscendo dalla loro portata ti colpiranno al volo ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
+  }
+
+  // Perché lì non si arriva, in numeri
+  function troppoLontano(s, c, cella) {
+    const hai = CB.passiDisponibili(s, c);
+    if (!hai) return 'Hai finito i passi di questo turno.';
+    const tutte = G.raggiungibili(s.mappa, Object.values(s.creature), c, 99).get(G.chiave(cella.x, cella.y));
+    if (!tutte) return 'Lì non puoi arrivare: la strada è chiusa.';
+    const conScatto = s.turno.azione && tutte.costo <= hai + (CB.passiTotali(s, c) || 0);
+    return `Servono ${nPassi(tutte.costo)}, te ne ${hai === 1 ? 'resta 1' : `restano ${hai}`}.${conScatto ? ' Con Scatto ci arrivi.' : ''}`;
+  }
+
+  // Nemico toccato ma fuori tiro: si propone la casella più vicina da cui colpirlo, e il secondo tocco ci porta
+  function avvicinati(demo, c, bers, rng, fine) {
+    const s = demo.scontro;
+    const raggiunte = G.raggiungibili(s.mappa, lista(demo), c, CB.passiDisponibili(s, c));
+    const sel = demo.selezione;
+    if (sel && sel.tipo === 'muovi' && sel.verso === bers.id) return versoCella(demo, c, { x: sel.x, y: sel.y }, raggiunte, rng, fine);
+    demo.selezione = null;
+    const puo = s.turno.azione || s.turno.attacchiRimasti > 0;
+    if (!puo) return fine('Hai già usato l\'azione in questo turno.');
+    const da = [...raggiunte].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; })
+      .filter((p) => !ST.preso(s, c, p) && (attaccoUtile({ ...c, x: p.x, y: p.y }, bers, s.mappa)))
+      .sort((p, q) => (opportunitaLungo(demo, c, G.percorso(raggiunte, p)).length - opportunitaLungo(demo, c, G.percorso(raggiunte, q)).length) || (p.costo - q.costo) || (p.y - q.y) || (p.x - q.x))[0];
+    if (!da) return fine(`${bers.nome} è fuori portata: con i passi che ti restano (${CB.passiDisponibili(s, c)}) non arrivi a colpirlo.`);
+    versoCella(demo, c, da, raggiunte, rng, fine);
+    demo.selezione.verso = bers.id;
+    return fine(`${bers.nome} è lontano. Con ${demo.messaggio.replace(/ Tocca di nuovo per muoverti\.$/, '')} Tocca di nuovo per avvicinarti, poi colpiscilo.`);
+  }
+
   function tocca(demo, cella, opts = {}) {
     const rng = opts.rng || Math.random;
     const s = demo.scontro;
@@ -469,10 +517,7 @@
         demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: bers.id, auto: true };
         return fine(`${tr.sp.nome} contro ${bers.nome}: ${Math.round(tr.p * 100)}% di colpire. Tocca di nuovo per lanciare.`);
       }
-      if (!attacco) {
-        demo.selezione = null;
-        return fine(`${bers.nome} è fuori portata o dietro un muro.`);
-      }
+      if (!attacco) return avvicinati(demo, c, bers, rng, fine);
       if (!seconda && s.turno.attacchiRimasti <= 0 && !s.turno.azione) {
         demo.selezione = null;
         return fine('Hai già usato l\'azione in questo turno.');
@@ -496,19 +541,9 @@
     const k = G.chiave(cella.x, cella.y);
     if (!raggiunte.has(k)) {
       demo.selezione = null;
-      return fine(G.libera(s.mappa, cella.x, cella.y) ? 'Non ci arrivi con il movimento che ti resta.' : 'Lì non si passa.');
+      return fine(G.libera(s.mappa, cella.x, cella.y) ? troppoLontano(s, c, cella) : 'Lì non si passa.');
     }
-    if (stessaSelezione(demo.selezione, cella, 'muovi')) {
-      demo.selezione = null;
-      const r = CB.azione(s, { tipo: 'muovi', a: { x: cella.x, y: cella.y } }, { rng });
-      aggiungiLog(demo, r.eventi);
-      return fine(r.ok ? '' : 'Movimento non possibile.');
-    }
-    const percorso = G.percorso(raggiunte, cella);
-    const opportunita = opportunitaLungo(demo, c, percorso);
-    demo.selezione = { x: cella.x, y: cella.y, tipo: 'muovi', anteprima: { percorso, costo: raggiunte.get(k).costo, opportunita } };
-    const ingombro = !c.passoLieve && percorso.some((p) => G.difficile(s.mappa, G.chiave(p.x, p.y)));
-    return fine(`${raggiunte.get(k).costo} ${raggiunte.get(k).costo === 1 ? 'passo' : 'passi'}${ingombro ? ' (il terreno ingombro ne costa due)' : ''}${ST.preso(s, c, cella) ? '. Attenzione: lì sta per cadere il colpo' : ''}${opportunita.length ? `. Attenzione: uscendo dalla loro portata ti colpiranno al volo ${opportunita.join(', ')}` : ''}. Tocca di nuovo per muoverti.`);
+    return versoCella(demo, c, cella, raggiunte, rng, fine);
   }
 
   function bottone(demo, tipo, opts = {}) {
@@ -687,7 +722,7 @@
       turnoDi: att ? att.nome : '',
       turnoId: att ? att.id : null,
       tuoTurno: !s.finito && att && att.lato === 'pg',
-      risorse: s.turno ? { movimento: att && CO.velocita(att) === 0 ? 0 : s.turno.movimento, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
+      risorse: s.turno ? { movimento: att ? CB.passiDisponibili(s, att) : 0, movimentoTot: att ? CB.passiTotali(s, att) : null, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
       azioni: azioniDisponibili(s, att),
       modo: demo.modo || null,
       selezione: demo.selezione ? { x: demo.selezione.x, y: demo.selezione.y, tipo: demo.selezione.tipo } : null,

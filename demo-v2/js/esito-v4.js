@@ -25,7 +25,9 @@
       contro: c.contro != null ? +c.contro : null,
       tipo: tipoDi(nat, m.esito && m.esito.cls),
       testo: (m.esito && m.esito.testo) || '',
-      nota: m.danno || '',
+      nota: m.subisce || m.danno || '',
+      frase: m.frase || '',
+      nemico: Boolean(m.nemico),
     };
   }
 
@@ -43,7 +45,7 @@
     /* sotto il totale resta il conto: senza bonus il dado basta, e il «contro» da solo */
     const parti = [d.mod ? `dado ${d.nat} ${segno} ${Math.abs(d.mod)}` : '', d.contro != null ? `contro ${d.contro}` : ''].filter(Boolean);
     const contro = d.mod ? `<span class="es4-sotto">${parti.join(' · ')}</span>` : (d.contro != null ? `<span class="es4-contro">contro ${d.contro}</span>` : '');
-    return `<div class="es4 ${e(d.tipo)}" role="status" aria-live="polite">${nat}`
+    return `<div class="es4 ${e(d.tipo)}${d.nemico ? ' nemico' : ''}" role="status" aria-live="polite">${d.frase ? `<p class="es4-chi">${e(d.frase)}</p>` : ''}${nat}`
       + `<div class="es4-conto"><b class="es4-nat">${d.nat}</b>${mod}<b class="es4-tot">${d.tot}</b>${contro}</div>`
       + `<div class="es4-pen"><span>${e(d.testo)}</span></div>`
       + (d.nota ? `<p class="es4-nota">${e(d.nota)}</p>` : '')
@@ -51,14 +53,16 @@
   }
 
   /* parte DOM: un esito alla volta, sopra tutto; il tocco lo toglie subito */
-  let attuale = null, timer = 0;
+  let attuale = null, timer = 0, finito = null;
   function togli() {
+    if (finito) { const f = finito; finito = null; f(); }
     if (timer) root.clearTimeout(timer);
     timer = 0;
     if (attuale && attuale.parentNode) attuale.parentNode.removeChild(attuale);
     attuale = null;
   }
-  function mostra(d) {
+  /* opz.ms = quanto dura; opz.fine = chiamata una volta, quando il velo comincia a togliersi o lo si tocca */
+  function mostra(d, opz = {}) {
     const doc = root.document;
     if (!d || !doc || doc.documentElement.dataset.ui !== 'aaa') return false;
     togli();
@@ -67,9 +71,12 @@
     wrap.className = 'es4-velo' + (ridotto ? ' fermo' : '');
     wrap.innerHTML = html(d);
     wrap.addEventListener('pointerdown', togli);
+    const ms = ridotto ? Math.min(RIDOTTO_MS, opz.ms || RIDOTTO_MS) : opz.ms || DURATA_MS;
+    if (wrap.style && wrap.style.setProperty) wrap.style.setProperty('--es4-ms', ms + 'ms');
     doc.body.appendChild(wrap);
     attuale = wrap;
-    timer = root.setTimeout(togli, ridotto ? RIDOTTO_MS : DURATA_MS);
+    finito = opz.fine || null;
+    timer = root.setTimeout(togli, ms);
     return true;
   }
 

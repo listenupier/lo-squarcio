@@ -291,7 +291,7 @@ const dadiTiro=t=>{
  if(Array.isArray(t.dadi)&&t.dadi.length===2){const i=t.dadi.indexOf(t.valore),j=i<0?1:1-i;return [{n:t.valore,spento:false},{n:t.dadi[j],spento:true}]}
  return [{n:t.valore,spento:false}];
 };
-const modelloTiro=(e,nome)=>{
+const modelloTiro=(e,nome,lato)=>{
  const t=e.tiro||null,attacco=ATTACCO.includes(e.tipo),inf=+e.inflitti||0;
  const dd=Array.isArray(e.dadiDanno)?e.dadiDanno:[],tipo=e.tipoDanno?` · ${e.tipoDanno}`:'';
  const danno=e.colpito!==false&&inf>0?(dd.length?`${dd.join(' + ')} → `:'')+`${inf} ${inf===1?'danno':'danni'}${tipo}`:'';
@@ -299,8 +299,12 @@ const modelloTiro=(e,nome)=>{
  const nDa=typeof nome==='function'&&e.da!=null?nome(e.da):'';
  const nA=typeof nome==='function'&&e.a!=null?nome(e.a):'';
  const chi=nDa&&nA&&nDa!==nA?`${nDa} → ${nA}`:(nDa||nA||'');
+ /* detto a parole: «Harkul attacca Borin», «Borin perde 3 Vita». Senza, un colpo nemico sembrava proprio */
+ const nemico=Boolean(attacco&&typeof lato==='function'&&e.da!=null&&lato(e.da)!=='pg');
+ const frase=attacco&&nDa&&nA&&nDa!==nA?`${nDa} attacca ${nA}`:chi;
+ const subisce=attacco&&nA&&e.colpito!==false?(inf>0?`${nA} perde ${inf} Vita`:`${nA} non perde Vita`):'';
  return {
-  chi,
+  chi,frase,subisce,nemico,
   dadi:dadiTiro(t),
   numero:t&&t.valore!=null?t.valore:(danno?inf:null),
   sotto:t&&t.valore!=null?'':(danno?'danni':''),
@@ -331,20 +335,20 @@ let coda=[],tiroT=[],tiroOpz={},attivo=null,stopScossa=null,batchTot=0,batchIdx=
 const contenitore=()=>{let h=document.getElementById('tiro5e');if(!h){h=document.createElement('div');h.id='tiro5e';document.body.appendChild(h)}return h};
 const fermaTimer=()=>{tiroT.forEach(clearTimeout);tiroT=[]};
 const fermaScossa=()=>{if(stopScossa){try{stopScossa()}catch(x){}stopScossa=null}};
-const togliCarta=()=>{fermaTimer();fermaScossa();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
-const chiudiTiro=()=>{togliCarta();clearTimeout(attesaCarta);attesaCarta=null;coda=[];batchTot=0;batchIdx=0};
+const togliCarta=zitto=>{if(attivo&&attivo.racconta){clearTimeout(attivo.colpoT);if(zitto)attivo.zitto=true;attivo.racconta();/* «Avanti» toglie anche il numero grande: il colpo si vede subito */const E=root.SQ_ESITO_V4;if(E&&E.togli)E.togli()}fermaTimer();fermaScossa();if(attivo&&attivo.el&&attivo.el.parentNode)attivo.el.parentNode.removeChild(attivo.el);attivo=null;D3.nascondi()};
+const chiudiTiro=zitto=>{togliCarta(zitto===true);clearTimeout(attesaCarta);attesaCarta=null;coda=[];batchTot=0;batchIdx=0};
 const saltaTiro=()=>{togliCarta();if(!coda.length){batchTot=0;batchIdx=0}prossimoTiro()};
 const GL=()=>root.SQ_GLOSSARIO5E;
 const glQ=k=>{const G=GL();return G?G.q(k):''};
 const ESITO_GL={crit:'critico',fumble:'fumble'};
-const cartaHtml=(m,usaFisico,attesaScossa,cnt)=>(m.chi||cnt?`<div class="tiro-chi"><span>${escT(m.chi)}${m.modo?` · <i>${m.modo}</i>${glQ(m.modo.toLowerCase())}`:''}</span>${cnt?`<span class="tiro-cnt">${cnt}</span>`:''}</div>`:'')+
+const cartaHtml=(m,usaFisico,attesaScossa,cnt)=>(m.chi||cnt?`<div class="tiro-chi${m.nemico?' nemico':''}"><span>${escT(m.frase||m.chi)}${m.modo?` · <i>${m.modo}</i>${glQ(m.modo.toLowerCase())}`:''}</span>${cnt?`<span class="tiro-cnt">${cnt}</span>`:''}</div>`:'')+
   (attesaScossa?`<div class="tiro-scossa-msg" role="alert"><i class="tiro-scossa-ico" aria-hidden="true"></i>Scuoti il telefono per lanciare</div>`:'')+
   `<div class="tiro-dadi">${m.dadi.map(d=>`<div class="tiro-d${d.spento?' spento':''}">${D3.html(d.n)}<span class="tiro-d-lbl">d20</span><b class="tiro-n">${d.n}</b></div>`).join('')}`+
   (!m.dadi.length&&m.numero!=null?`<div class="tiro-d senza"><b class="tiro-n">${m.numero}</b></div>`:'')+`</div>`+
   (m.sotto?`<div class="tiro-sotto">${m.sotto}</div>`:'')+
   (m.riga?`<div class="tiro-riga">${escT(m.riga)}${glQ(m.rigaGl)}</div>`:'')+
   `<div class="tiro-es ${m.esito.cls}">${escT(m.esito.testo)}${ESITO_GL[m.esito.cls]?glQ(ESITO_GL[m.esito.cls]):''}</div>`+
-  (m.danno?`<div class="tiro-danno">${escT(m.danno)}</div>`:'')+
+  (m.subisce||m.danno?`<div class="tiro-danno">${escT(m.subisce||m.danno)}</div>`:'')+
   (usaFisico?`<button type="button" class="tiro-avanti bt sang">${attesaScossa?'Lancia ora':'Avanti'}</button>`:'');
 const svelaEsito=(c,m,orig,o)=>{
  if(attivo&&attivo.el===c)attivo.fermoDa=Date.now();
@@ -352,16 +356,23 @@ const svelaEsito=(c,m,orig,o)=>{
  c.classList.add('fermo');
  const btn=c.querySelector&&c.querySelector('.tiro-avanti');
  if(btn){btn.textContent='Avanti';btn.disabled=false}
- if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}
- if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){}
- /* ui aaa: il numero uscito si stacca, si somma al bonus, poi l'esito in pennellata (js/esito-v4.js) */
- if(root.SQ_ESITO_V4)try{root.SQ_ESITO_V4.mostra(root.SQ_ESITO_V4.daModello(m))}catch(x){console.error('esito v4',x)}
+ /* ui aaa: il numero uscito si stacca, si somma al bonus, poi l'esito in pennellata (js/esito-v4.js).
+    Il colpo sulla mappa (gesto, sangue, numero) parte quando l'esito si scosta: insieme, il velo li copriva e non si vedeva chi perdeva Vita.
+    Nei tiri che scorrono in fretta il velo non c'è: basta la riga in basso, e il colpo si vede subito. */
+ const mio=attivo&&attivo.el===c?attivo:null;let detto=false,velato=false;
+ const racconta=()=>{if(detto)return;detto=true;if(mio&&mio.zitto)return;if(velato)D3.nascondi(); /* il dado letto si toglie da sopra le figure */if(mio)mio.colpoDa=Date.now();if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){console.error('colpo sulla mappa',x)}};
+ let velo=false;
+ if(root.SQ_ESITO_V4&&!(mio&&mio.svelto))try{velo=root.SQ_ESITO_V4.mostra(root.SQ_ESITO_V4.daModello(m),{ms:VELO_MS,fine:racconta})}catch(x){console.error('esito v4',x)}
+ if(velo&&mio){velato=true;mio.racconta=racconta;mio.colpoT=setTimeout(racconta,VELO_MS)}else racconta();
 };
 const avvia2D=(c,m,orig,o,T,rot)=>{
  if(c.querySelectorAll)c.querySelectorAll('canvas.d3').forEach(cv=>D3.anima(cv,rot||1));
+ /* col numero grande la carta resta il tempo del velo e del colpo */
+ const doc=document.documentElement,tot=T.totale+(root.SQ_ESITO_V4&&doc&&doc.dataset&&doc.dataset.ui==='aaa'&&!ridotto()&&attivo&&!attivo.svelto?D3.AUTO_AVANTI_MS-(T.totale-rot):0);
+ if(attivo)attivo.durata=Date.now()-attivo.inizio+tot;
  tiroT.push(setTimeout(()=>svelaEsito(c,m,orig,o),rot));
- tiroT.push(setTimeout(()=>c.classList.add('via'),T.totale-T.uscita));
- tiroT.push(setTimeout(saltaTiro,T.totale));
+ tiroT.push(setTimeout(()=>c.classList.add('via'),tot-T.uscita));
+ tiroT.push(setTimeout(saltaTiro,tot));
 };
 /* carta dell'incontro o titolo di scena aperti (#ov): i dadi aspettano, altrimenti il primo attacco nemico copre la carta */
 let attesaCarta=null;
@@ -378,6 +389,7 @@ const prossimoTiro=()=>{
  const folla=auto&&Boolean(o.folla);
  const T=durataTiro(coda.length+(coda.length>=2?2:1),folla),rid=ridotto(),conDado=m.dadi.length>0,rot=conDado&&!rid?T.rotazione:0;
  /* se dietro c'è già la fila, i tiri dei mostri passano con il dado rapido: nessuno aspetta mezzo minuto */
+ const svelto=auto&&(folla||coda.length>=2);
  const usaFisico=conDado&&!rid&&!folla&&!(auto&&coda.length>=2)&&Boolean(m.dadi[0]&&root.WebGLRenderingContext);
  const aspettaScossa=usaFisico&&!auto&&deveAspettareScossa();
  const c=document.createElement('div');
@@ -387,7 +399,7 @@ const prossimoTiro=()=>{
  c.setAttribute('role','status');c.setAttribute('aria-live','polite');
  c.innerHTML=cartaHtml(m,usaFisico,aspettaScossa,cnt);
  contenitore().appendChild(c);
- attivo={el:c,m,orig,o,auto,inizio:Date.now(),durata:T.totale,attesaUtente:usaFisico,lanciato:false,fermo:false,fermoDa:0};D3.tiriMostrati++;
+ attivo={el:c,m,orig,o,auto,inizio:Date.now(),durata:T.totale,attesaUtente:usaFisico,lanciato:false,fermo:false,fermoDa:0,colpoDa:0,svelto};D3.tiriMostrati++;
  if(usaFisico){
   /* un solo dado fisico 3D per tiro: se Scuoti è attivo aspetta lo scuotimento (o "Lancia ora"), poi atterra e resta visibile MIO_AVANTI_MS; «Avanti» lo chiude prima.
      Non deve mai aspettare un tocco: chi gioca senza premerlo si ritrovava tutti i tiri dopo fermi in fila, e i caduti in piedi */
@@ -426,7 +438,9 @@ const prossimoTiro=()=>{
  }
 };
 D3.tiriMostrati=0;
-D3.AUTO_AVANTI_MS=1300; /* quanto resta visibile il dado di un mostro prima del tiro dopo */
+const VELO_MS=1500; /* quanto resta il numero grande nello scontro, prima che si veda il colpo */
+D3.VELO_MS=VELO_MS;
+D3.AUTO_AVANTI_MS=2200; /* quanto resta visibile il dado di un mostro prima del tiro dopo: numero, poi colpo sulla mappa */
 D3.MIO_AVANTI_MS=2600; /* il tuo: il tempo di leggere numero ed esito */
 const CADE_MS=700; /* dopo l'atterraggio il colpito resta ancora un attimo: si vede il gesto, poi cade */
 const smaltisci=tieniAttivo=>{
@@ -435,7 +449,7 @@ const smaltisci=tieniAttivo=>{
  for(const v of resto)if(v.opz&&v.opz.onAtterra)try{v.opz.onAtterra(v.m,v.orig)}catch(x){}
 };
 /* tiri non ancora raccontati: quelli in fila e quello in aria (o appena fermo) */
-D3.sospesi=()=>(attivo&&(!attivo.fermoDa||Date.now()-attivo.fermoDa<CADE_MS)?[attivo.orig]:[]).concat(coda.map(v=>v.orig));
+D3.sospesi=()=>(attivo&&(!attivo.colpoDa||Date.now()-attivo.colpoDa<CADE_MS)?[attivo.orig]:[]).concat(coda.map(v=>v.orig));
 /* Pedine da disegnare finché i dadi rotolano: chi è già caduto resta in piedi solo se il SUO tiro è sospeso
    e solo se nessuno ha preso la sua casella. Mai due figure nella stessa casella. La Vita resta quella di prima, con la stessa regola. */
 D3.pedineInCampo=(vive,prima,sospeso)=>{
@@ -449,7 +463,7 @@ D3.pedineInCampo=(vive,prima,sospeso)=>{
 };
 D3.mostraTiri=(eventi,opz={})=>{
  if(typeof document==='undefined')return 0;
- const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome),orig,opz}));
+ const nuovi=tiriDaMostrare(eventi).map(orig=>({m:modelloTiro(orig,opz.nome,opz.lato),orig,opz}));
  if(!nuovi.length)return 0;
  tiroOpz=opz;
  /* il giocatore ha già fatto la mossa dopo: il suo tiro fermo si chiude, quelli ancora in fila mostrano subito i loro numeri. Così la fila non cresce mai oltre l'ultima mossa */
@@ -465,7 +479,7 @@ D3.mostraTiri=(eventi,opz={})=>{
  return nuovi.length;
 };
 D3.inCoda=()=>coda.length+(attivo?1:0);
-D3.chiudiTiro=chiudiTiro;
+D3.chiudiTiro=()=>chiudiTiro(true);
 /* a scontro finito contano solo gli ultimi tiri: il resto della fila si salta */
 D3.soloUltimi=n=>{if(coda.length>n){coda=coda.slice(-n);batchTot=batchIdx+coda.length}};
 root.SQ_DADO3D=D3;

@@ -1678,7 +1678,7 @@
       requestRender();
     }
 
-    const opacitaCella = () => (state.v4 ? 0.12 : OPACITA_CELLA);
+    const opacitaCella = () => (state.v4 ? 0.2 : OPACITA_CELLA);
     function evidenziaCelle(celleMovimento = [], celleAttacco = [], opz = {}) {
       if (!state.mappa) return;
       const attivo = state.tokens.find((t) => t.turno);
