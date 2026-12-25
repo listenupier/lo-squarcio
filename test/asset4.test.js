@@ -44,3 +44,21 @@ test('richieste per ChatGPT: strati 3-12, un oggetto almeno per ogni uso, nomi c
     for (const [, f] of p.matchAll(/\b((?:nemico|m)_[a-z0-9_]+)\.png/g)) assert.ok(ids.has(f), f);
   }
 });
+
+test('ambientazioni: ogni strato da 3 a 12 ha un suolo e una forma suoi, e la richiesta li ripete', () => {
+  const tutti = E.ambienti(), visti = { suolo: new Set(), forma: new Set(), luce: new Set() };
+  for (let n = 3; n <= 12; n++) {
+    const r = E.RICETTE[n - 1], p = E.prompt(n);
+    for (const k of ['suolo', 'forma', 'intorno', 'luce']) {
+      assert.ok(tutti.includes(r.ambiente[k]), r.nome + ' ' + k);
+      assert.ok(p.includes(r.ambiente[k]), r.nome + ' ' + k + ' nella richiesta');
+      if (visti[k]) visti[k].add(r.ambiente[k]);
+    }
+    assert.match(p, /immagine d'insieme/);
+    assert.doesNotMatch(p, /PIETRA, PNG|grigi di pietra/);
+    assert.doesNotMatch(r.pavimento, /selciato|lastre|lastricato|pavé/);
+  }
+  for (const k of Object.keys(visti)) assert.equal(visti[k].size, 10);
+  assert.match(tutti, /ambiente-03-corvenne\.png/);
+  assert.match(tutti, /ambiente-12-il-baratro\.png/);
+});

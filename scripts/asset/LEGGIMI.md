@@ -12,6 +12,7 @@ Per i pacchetti con oggetti 3D serve Blender come modulo, una volta sola: `pytho
 
 ## Cosa manca
 - `node scripts/asset/elenco.js` riassunto, `--tutto` con i nomi dei file. L'elenco nasce dai dati del gioco: una scena o un nemico nuovo ci entra da solo.
+- `node scripts/asset/elenco.js --ambienti` stampa la richiesta che viene PRIMA: un'immagine d'insieme per ogni strato da 3 a 12, da far scegliere a Pietro. Non si montano: si allegano poi alla richiesta dello strato. Suolo, forma, dintorni e luce stanno in `strati.json`, voce `ambiente`, e finiscono in tutte e due le richieste.
 - `node scripts/asset/elenco.js --prompt 5` stampa la richiesta per lo strato 5 (da 3 a 12), con nomi e misure giusti. Gli oggetti di ogni strato e il loro uso sono in `strati.json`; `si_usa` è quello che nello scontro si può far cadere o rovesciare, e deve arrivare con quel nome.
 
 ## Nomi riconosciuti

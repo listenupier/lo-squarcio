@@ -3,7 +3,8 @@
    node scripts/asset/elenco.js              riassunto
    node scripts/asset/elenco.js --tutto      ogni pezzo che manca, col nome esatto del file
    node scripts/asset/elenco.js --json       per importa.py
-   node scripts/asset/elenco.js --prompt 3   richiesta pronta per ChatGPT: kit e nemici dello strato 3 (da 3 a 12) */
+   node scripts/asset/elenco.js --prompt 3   richiesta pronta per ChatGPT: kit e nemici dello strato 3 (da 3 a 12)
+   node scripts/asset/elenco.js --ambienti   prima richiesta: un'immagine d'insieme per ogni strato da 3 a 12, da scegliere */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..', '..'), da = (f) => require(path.join(R, 'js', f));
@@ -75,7 +76,13 @@ function prompt(n) {
     Object.entries(r.oggetti).filter(([, o]) => o[0] === uso).map(([k, o]) => `- ${S}-${k}: ${o[1]}${k === si ? '. Questo si usa durante lo scontro: deve esserci' : ''}.`).join('\n')).join('\n');
   return `IL BARATRO - PACCHETTO STRATO ${due(n)}, ${r.nome.toUpperCase()} (${r.luogo})
 
-Stesso lavoro di Vessarak: stessa telecamera (40 gradi verso il basso), stessa pittura, stessi colori (nero caldo, grigi di pietra, osso, un solo rosso). Un programma legge i file da solo: nomi e misure devono essere esatti. Consegna un solo zip.
+Stesso lavoro di Vessarak: stessa telecamera (40 gradi verso il basso), stessa pittura, stessa famiglia di colori (nero caldo, osso, un solo rosso) con la luce propria del luogo. Un programma legge i file da solo: nomi e misure devono essere esatti. Consegna un solo zip.
+
+IL LUOGO. Se è allegata l'immagine d'insieme approvata di questo strato, seguila per suolo, forme e luce; per soggetti, nomi e misure vale questo testo. NON è un lastricato: niente lastre squadrate, niente file di mattoni, niente fughe regolari.
+- Suolo: ${r.ambiente.suolo}.
+- Forma: ${r.ambiente.forma}.
+- Attorno: ${r.ambiente.intorno}.
+- Luce: ${r.ambiente.luce}.
 
 1. FIGURE (${nem.length * 2} file): ${nem.map((x) => x.nome + (x.ruolo === 'capo' ? ' (capo)' : '')).join(', ')}.
 ${nem.map((x) => `- ${x.nome}: ${descr(x)}.`).join('\n')}
@@ -88,11 +95,11 @@ Due file per ognuna: ${nem.map((x) => `${x.id}-fronte.png e ${x.id}-retro.png`).
 
 2. RITRATTI (${nem.length} file), 1086x1448, sfondo scuro, proporzioni naturali: ${nem.map((x) => x.img + '.png' + (x.img.includes(x.nome.toLowerCase()) ? '' : ` (${x.nome})`)).join(', ')}.
 
-3. PIETRA, PNG 2048x2048, vista perfettamente dall'alto, ripetibile senza giunture, senza luci né ombre dipinte. Soggetto: ${r.pavimento}.
+3. SUOLO, PNG 2048x2048, vista perfettamente dall'alto, ripetibile senza giunture, senza luci né ombre dipinte. Soggetto: ${r.pavimento}.
 - ${S}-pavimento.png e ${S}-pavimento-rilievo.png (rilievo in grigio, bianco = alto)
-- ${S}-pavimento-rotto.png e ${S}-pavimento-rotto-rilievo.png: la stessa superficie, rovinata; le fughe coincidono.
+- ${S}-pavimento-rotto.png e ${S}-pavimento-rotto-rilievo.png: la stessa superficie, rovinata; i segni grandi e i quattro bordi coincidono con la prima.
 
-4. FONDALE: ${S}-fondale.png, 1920x1080. Il luogo visto da lontano, nella nebbia, luce fredda dall'alto a destra, contrasto basso.
+4. FONDALE: ${S}-fondale.png, 1920x1080. Il luogo visto da lontano, nella nebbia, con la luce descritta sopra, contrasto basso.
 
 5. OGGETTI 3D: ${S}-oggetti.blend. Blender 4.x, una collezione per oggetto con il nome esatto scritto sotto. 1 unità = 1 casella. Z in alto, base a Z = 0, oggetto centrato, fronte verso -Y. Materiali procedurali, niente immagini esterne, smussi con un solo segmento.
 ${ogg}
@@ -102,9 +109,52 @@ PRIMA DI CONSEGNARE CONTROLLA: trasparenza vera; piedi nello stesso punto; nomi 
 `;
 }
 
+const nomeAmbiente = (n) => `ambiente-${due(n)}-${RICETTE[n - 1].nome.toLowerCase().replace(/ /g, '-')}.png`;
+/* le immagini d'insieme: servono a scegliere e a guidare i pacchetti, l'importatore non le monta */
+function ambienti() {
+  const primi = [3, 5, 11], uno = (n) => {
+    const { nome, luogo, ambiente: a } = RICETTE[n - 1];
+    return `${nomeAmbiente(n)} - ${nome.toUpperCase()}, ${luogo}\n- Suolo: ${a.suolo}.\n- Forma: ${a.forma}.\n- Attorno: ${a.intorno}.\n- Luce: ${a.luce}.`;
+  };
+  const resto = [4, 6, 7, 8, 9, 10, 12];
+  return `IL BARATRO - AMBIENTAZIONI DEGLI SCONTRI, IMMAGINI D'INSIEME
+
+Gioco di ruolo dark fantasy a turni, visto dall'alto su una griglia. Oggi tutti i luoghi sembrano la stessa stanza di pietra con una luce diversa. Voglio dieci luoghi che si riconoscano anche in bianco e nero, dalla sola sagoma: cambiano il suolo, la forma del terreno, il rilievo, l'acqua, le piante e quello che c'è attorno. Cambiare solo colore o luce è un errore.
+
+LE TRE IMMAGINI ALLEGATE
+1. griglia-vuota.png: l'inquadratura. Stessa telecamera, stessa inclinazione, campo nello stesso punto e grande uguale. Le sagome chiare danno la scala di una persona: non disegnarle.
+2. haldrim-riferimento.png: un luogo già fatto. Prendi SOLO la qualità dei materiali, la scala degli oggetti e come la luce cade. NON copiare il pavimento di lastre, le casse, i barili, i lampioni né la tinta arancione: appartengono a quel luogo.
+3. riferimento-stile.png: l'atmosfera generale. Ignora scritte, volti e pulsanti.
+
+REGOLE PER OGNI IMMAGINE
+- Un file per luogo, orizzontale 1536x1024. Mai più luoghi nella stessa immagine.
+- Luogo vuoto: nessuna persona, nessun mostro, nessun testo, nessuna interfaccia, nessun cerchio o casella colorata.
+- Campo di 12 x 9 caselle. La griglia si vede appena, come un filo chiaro sottile appoggiato sul suolo.
+- Dove si cammina il suolo è a un'unica altezza e abbastanza calmo da leggere una figura alta 60 pixel. I dislivelli forti stanno attorno, sotto e oltre il bordo, oppure nei buchi.
+- Dentro il campo: da 6 a 9 ingombri bassi, alti al massimo quanto una persona, e una o due zone dove non si cammina (vuoto, acqua o altro, secondo il luogo). Almeno due strade larghe due caselle tra il lato sinistro e il destro.
+- Le cose altissime solo dietro o ai lati, mai davanti: non coprono il campo.
+- Realistico e materico, come una miniatura costruita a mano e fotografata. Fondo quasi nero, tinte spente, rosso acceso quasi assente. Ogni luogo ha una sola fonte di luce principale, la sua.
+- VIETATO in tutti e dieci: lastre squadrate, mattoni, ciottolato, piastrelle, bordo del campo dritto come un tavolo.
+- Idee tue originali, nessun elemento riconoscibile di altri giochi, film o libri. Niente sangue, corpi o torture in vista.
+
+PRIMO GIRO, tre immagini, i luoghi più lontani tra loro:
+
+${primi.map(uno).join('\n\n')}
+
+Dopo queste tre FERMATI. Mettile accanto e controlla: tolto il colore, si distinguono ancora? Se due hanno la stessa sagoma o lo stesso suolo, rifai la peggiore. Poi aspetta il mio parere.
+
+SECONDO GIRO, solo quando scrivo «continua». Fanne tre, fermati, poi le altre, con lo stesso controllo rispetto a tutte quelle già fatte:
+
+${resto.map(uno).join('\n\n')}
+
+Per ora SOLO queste immagini: niente oggetti 3D, niente texture, niente zip. I pezzi da montare te li chiedo dopo, un luogo alla volta, partendo dall'immagine che avrò approvato.
+`;
+}
+
 if (require.main === module) {
   const a = process.argv.slice(2);
   if (a[0] === '--prompt') console.log(prompt(+a[1]));
+  else if (a[0] === '--ambienti') console.log(ambienti());
   else {
     const E = elenco();
     if (a[0] === '--json') console.log(JSON.stringify(E));
@@ -118,4 +168,4 @@ if (require.main === module) {
     }
   }
 }
-module.exports = { elenco, prompt, USI, RICETTE };
+module.exports = { elenco, prompt, ambienti, USI, RICETTE };
