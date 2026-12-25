@@ -28,8 +28,10 @@
   }
 
   /* giro: da che lato si guarda (0 = da sud, altrimenti da ovest), come in js/scena4.js.
+     unito: suolo continuo appena mosso invece delle lastre, per terra, ghiaia e pavimenti fotografici (js/materiali4.js).
+     solo: soltanto il campo, perché attorno il terreno lo fa js/luoghi4.js.
      Torna posizioni, normali, tinta per lastra (1 = normale) e triangoli; il centro del campo è 0,0 */
-  function scolpisci(mappa, { anello = 5, giro = 0 } = {}) {
+  function scolpisci(mappa, { anello = 5, giro = 0, unito = false, solo = false } = {}) {
     const { cols, rows } = mappa, celle = mappa.celle || [];
     const rnd = semeDa('terra' + (mappa.id || '') + cols + 'x' + rows);
     const pos = [], nor = [], tinta = [], ind = [];
@@ -63,6 +65,26 @@
         faccia([sotto[i], sotto[j], orlo[j], orlo[i]], fondo < -SPESSORE ? t : t * 0.3); // nelle fughe è buio
       });
     }
+    const quota = (x, y) => (solo && (x <= 0 || y <= 0 || x >= cols || y >= rows) ? 0 : -0.018) * semeDa((mappa.id || '') + 'q' + x + ',' + y)(); // stesso angolo, stessa altezza: nessun gradino tra le caselle
+    function distesa(x, y, X, Z, fondo) {
+      const a = [X, quota(x, y), Z], b = [X, quota(x, y + 1), Z + 1], c = [X + 1, quota(x + 1, y + 1), Z + 1], d = [X + 1, quota(x + 1, y), Z];
+      const i = [a, b, c, d].map((p) => vertice(p, [0, 1, 0], 1));
+      ind.push(i[0], i[1], i[2], i[0], i[2], i[3]);
+      const giu = (p) => [p[0], fondo, p[2]], aperto = (u, v) => vuota(u, v) || (!solo && davanti(u, v) > 0);
+      for (const [u, v, p, q] of [[x - 1, y, a, b], [x, y + 1, b, c], [x + 1, y, c, d], [x, y - 1, d, a]]) if (aperto(u, v)) faccia([giu(p), giu(q), q, p], 1);
+    }
+    if (solo) {
+      anello = 0;
+      // una buca contro l'orlo del campo: la sua parete da quella parte non è di nessuna casella
+      const giu = -ABISSO * 0.8;
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (vuota(x, y)) {
+        const X = x - ox, Z = y - oz, parete = (a, b) => faccia([[a[0], giu, a[1]], [b[0], giu, b[1]], [b[0], 0, b[1]], [a[0], 0, a[1]]], 1);
+        if (y === 0) parete([X, Z], [X + 1, Z]);
+        if (y === rows - 1) parete([X + 1, Z + 1], [X, Z + 1]);
+        if (x === 0) parete([X, Z + 1], [X, Z]);
+        if (x === cols - 1) parete([X + 1, Z], [X + 1, Z + 1]);
+      }
+    }
     for (let y = -anello; y < rows + anello; y++) for (let x = -anello; x < cols + anello; x++) {
       const fuori = davanti(x, y);
       if (fuori > 1 || vuota(x, y)) continue;
@@ -70,6 +92,7 @@
       const vicinoAlVuoto = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => vuota(x + a, y + b));
       const fondo = orlo ? -ABISSO : vicinoAlVuoto ? -ABISSO * 0.8 : -SPESSORE;
       const X = x - ox, Z = y - oz;
+      if (unito && !orlo) { distesa(x, y, X, Z, vicinoAlVuoto ? fondo : !solo && davanti(x, y) === 0 ? -ABISSO : fondo); continue; }
       for (const [a, b, c, d] of taglia(rnd)) {
         let q = [a + FUGA, b + FUGA, c - FUGA, d - FUGA];
         if (orlo) { // il ciglio è rotto: ogni lastra finisce dove capita, qualcuna è già caduta
@@ -112,17 +135,25 @@
     }
     return { pos: new Float32Array(pos), riva: new Float32Array(riva), ind: new Uint32Array(ind) };
   }
-  function geometriaSpecchio(THREE, mappa, quota) {
-    const d = specchio(mappa, quota), g = new THREE.BufferGeometry();
+  function geometriaSpecchio(THREE, mappa, quota, fatto) {
+    const d = fatto ? { pos: new Float32Array(fatto.pos), riva: new Float32Array(fatto.riva), ind: new Uint32Array(fatto.ind) } : specchio(mappa, quota), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3));
     g.setAttribute('riva', new THREE.BufferAttribute(d.riva, 1));
     g.setIndex(new THREE.BufferAttribute(d.ind, 1));
     return g;
   }
 
+  /* terreno attorno al campo, da js/luoghi4.js: si unisce a quello scolpito */
+  function unisci(d, a) {
+    const n = d.pos.length / 3, tinta = new Float32Array(n + a.pos.length / 3).fill(1), ind = new Uint32Array(d.ind.length + a.ind.length);
+    tinta.set(d.tinta); ind.set(d.ind); a.ind.forEach((i, k) => { ind[d.ind.length + k] = i + n; });
+    const somma = (x, y) => { const f = new Float32Array(x.length + y.length); f.set(x); f.set(y, x.length); return f; };
+    return { pos: somma(d.pos, a.pos), nor: somma(d.nor, a.nor), tinta, ind };
+  }
+
   /* larga, alta: misure in caselle della tela del pavimento (js/arredi3d.js), per ritrovare le ombre di contatto */
   function geometria(THREE, mappa, opz, larga, alta) {
-    const d = scolpisci(mappa, opz), g = new THREE.BufferGeometry(), uv = new Float32Array((d.pos.length / 3) * 2);
+    const d = opz.attorno ? unisci(scolpisci(mappa, { ...opz, solo: true }), opz.attorno) : scolpisci(mappa, opz), g = new THREE.BufferGeometry(), uv = new Float32Array((d.pos.length / 3) * 2);
     for (let i = 0; i < uv.length / 2; i++) { uv[i * 2] = d.pos[i * 3] / larga + 0.5; uv[i * 2 + 1] = 0.5 - d.pos[i * 3 + 2] / alta; }
     g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(d.nor, 3));

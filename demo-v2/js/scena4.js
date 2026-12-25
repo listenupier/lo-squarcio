@@ -182,7 +182,9 @@
         .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'attribute float tinta;varying float vTinta;' : 'attribute float lume;' + (o.viva ? 'attribute float materia;varying float vMat;' : '')))
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.;vTinta=tinta' : o.viva ? 'lume;vMat=materia' : 'lume'};`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'varying float vTinta;float pietraA(vec2 q,vec2 l,float u){return mix(texture2D(uPietra,q/vec2(7.,8.6)).r,mix(texture2D(uIntero,l).r,texture2D(uRotto,l).r,u),.5);}' : o.viva ? 'varying float vMat;' : '') + GLSL + (o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA : ''))
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'varying float vTinta;float pietraA(vec2 q,vec2 l,float u){return mix(texture2D(uPietra,q/vec2(7.,8.6)).r,mix(texture2D(uIntero,l).r,texture2D(uRotto,l).r,u),.5);}' : o.viva ? 'varying float vMat;' : '') + GLSL + (o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA + (o.viva.foto ? root.SQ_LUCE4.FOTO_GLSL : '') : ''))
+        // con le foto i giunti neri dipinti sulla mappa non devono spegnere la luce, tranne dove il pavimento è a lastre
+        .replace('#include <map_fragment>', '#include <map_fragment>' + (o.pavimento && o.viva && o.viva.foto ? '\nif(uMatS.z<.01)diffuseColor.rgb=max(diffuseColor.rgb,vec3(.12));' : ''))
         .replace('#include <output_fragment>', `
           vec2 qC=vMondo.xz/uMisura+.5;vec2 qD=clamp(qC,vec2(.5)/uMisura,1.-vec2(.5)/uMisura);
           vec2 qF=(qC-clamp(qC,0.,1.))*uMisura;float fuori=length(qF);
@@ -206,7 +208,7 @@
             : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
-          outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
+          outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
           outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);
           // lontano si perde nella nebbia, il primo piano affonda nel nero
           outgoingLight=mix(outgoingLight,mix(${rgb(0x090807)},${rgb(0x4a4741)},dietro),via*mix(.96,.72,dietro));
@@ -214,7 +216,7 @@
           ${o.pavimento ? 'diffuseColor.a*=1.-smoothstep(2.4,4.6,fuori);' : ''}
           #include <output_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : 'A') + (o.viva ? 'V' : '');
+    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : 'A') + (o.viva ? 'V' + (o.viva.foto ? 'F' + (o.viva.foto.due ? 2 : '') + (o.viva.foto.pezze || '') : '') : '');
     return mat;
   }
 
@@ -223,12 +225,14 @@
   const LIQUIDI = {
     acqua: { quota: -0.13, fondo: [0.022, 0.031, 0.032], chiaro: [0.46, 0.5, 0.47], lento: 1 },
     sangue: { quota: -0.13, fondo: [0.045, 0.004, 0.005], chiaro: [0.5, 0.1, 0.09], lento: 0.45 },
-    brace: { quota: -0.3, fondo: [0.012, 0.005, 0.004], chiaro: [0.95, 0.13, 0.05], lento: 0.35, brace: true }
+    brace: { quota: -0.3, fondo: [0.012, 0.005, 0.004], chiaro: [0.95, 0.13, 0.05], lento: 0.35, brace: true },
+    nebbia: { quota: -0.6, fondo: [0.16, 0.165, 0.175], chiaro: [0.62, 0.64, 0.68], lento: 0.5, nebbia: true }
   };
   const liquido = (pericolo) => LIQUIDI[pericolo] || null;
   /* tempo: {value} in secondi, lo muove il tabellone a ogni fotogramma; fermo con «riduci movimento» */
   function vesteLiquido(THREE, l, o) {
     return new THREE.ShaderMaterial({
+      transparent: Boolean(o.sfuma || l.nebbia), depthWrite: !l.nebbia,
       uniforms: { uTempo: o.tempo, uAssi: assiUniform(o.giro), uVivo: { value: 1 }, uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uFondo: { value: l.fondo }, uChiaro: { value: l.chiaro }, uLento: { value: l.lento } },
       vertexShader: 'attribute float riva;varying float vRiva;varying vec2 vP;void main(){vRiva=riva;vec4 m=modelMatrix*vec4(position,1.);vP=m.xz;gl_Position=projectionMatrix*viewMatrix*m;}',
       fragmentShader: `varying float vRiva;varying vec2 vP;uniform float uTempo;uniform float uLento;uniform sampler2D uBuio;uniform vec2 uMisura;uniform vec3 uFondo;uniform vec3 uChiaro;${GLSL}
@@ -239,7 +243,10 @@
           float buio=1.-texture2D(uBuio,vP/uMisura+.5).r;float luce=fascio(vP)*max(buio,.45);
           ${l.brace ? `
           float a=n(q*2.6+vec2(t*.12,0.)),b=n(q*5.3-vec2(0.,t*.1));float crepa=1.-smoothstep(.0,.11,abs(a+.35*b-.66));
-          float vivo=.55+.45*sin(t*1.7+a*9.);vec3 c=uFondo+uChiaro*(crepa*vivo*1.3+.13*vivo+.12*(1.-vRiva));` : `
+          float vivo=.55+.45*sin(t*1.7+a*9.);vec3 c=uFondo+uChiaro*(crepa*vivo*1.3+.13*vivo+.12*(1.-vRiva));` : l.nebbia ? `
+          // mare di nebbia: due strati di fumo che scorrono, più chiari dove batte la luce
+          float f=n(q*.55+vec2(t*.10,t*.03))*.6+n(q*1.3-vec2(t*.07,0.))*.28+n(q*2.9+t*.09)*.12;
+          vec3 c=uFondo+uChiaro*smoothstep(.18,.85,f)*mix(.55,1.1,luce);` : `
           // increspature lunghe di traverso a chi guarda, e una riga chiara dove il liquido tocca la pietra
           float o1=n(vec2(q.x*1.5+t*.16,q.y*5.+t*.22)),o2=n(vec2(q.x*2.7-t*.2,q.y*9.-t*.13));
           float onda=smoothstep(.56,.8,o1*.6+o2*.5);
@@ -248,7 +255,8 @@
           float eco=smoothstep(.3,.36,mosso)*(1.-smoothstep(.38,.46,mosso))*.35;
           vec3 c=uFondo*(1.+1.4*n(q*.9))+uChiaro*(onda*.8+riga*1.1+eco+.12)*luce;`}
           c*=1.+rumore(gl_FragCoord.xy)*.09;
-          gl_FragColor=vec4(c,1.);
+          ${o.sfuma || l.nebbia ? 'vec2 qF=max(abs(vP)-uMisura*.5,0.);float alfa=1.-smoothstep(2.4,4.5,length(qF));' : ''}
+          gl_FragColor=vec4(c,${l.nebbia ? 'alfa*smoothstep(0.,.55,vRiva)*(.55+.4*f)' : o.sfuma ? 'alfa' : '1.'});
           #include <encodings_fragment>
         }`
     });
