@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
 
-  const VERSIONE = '20261225a';
+  const VERSIONE = '20261225b';
   const stile = () => root.SQ_STILE3D || (typeof require !== 'undefined' ? require('./stile3d.js') : null);
   const ANELLO = 6; // caselle di scenario disegnate attorno al tabellone
   /* luce e materia di ogni strato: pietra quasi neutra, un solo accento spento per strato */
@@ -137,10 +137,29 @@
 
   /* ---------- caricamento ---------- */
   const pronti = {}, attese = {};
-  function sciogli(dati) { // base64 → viste sui dati di ogni modello
+  /* geometria stretta con meshoptimizer (lib/meshopt_decoder.js, 1.3.0): le uniche righe che lo conoscono sono queste due funzioni.
+     Un vertice stretto: posizione Int16×3, atlante Uint16×2, normale Int8×3, lume Uint8, due byte vuoti */
+  const PASSO_VERTICE = 16;
+  const meshopt = () => (typeof module !== 'undefined' && module.exports ? require('../lib/meshopt_decoder.js') : root.MeshoptDecoder);
+  const pronto3d = () => (meshopt() ? meshopt().ready : Promise.resolve());
+  function apriStretto(m, u8, o) {
+    const D = meshopt(), b = new Uint8Array(m.v * PASSO_VERTICE), ind = new Uint16Array(m.i), vista = new DataView(b.buffer);
+    D.decodeVertexBuffer(b, m.v, PASSO_VERTICE, u8.subarray(o, o + m.cv));
+    D.decodeIndexBuffer(new Uint8Array(ind.buffer), m.i, 2, u8.subarray(o + m.cv, o + m.cv + m.ci));
+    const pos = new Int16Array(m.v * 3), uv = new Uint16Array(m.v * 2), nor = new Int8Array(m.v * 3), lume = new Uint8Array(m.v);
+    for (let i = 0; i < m.v; i++) {
+      const q = i * PASSO_VERTICE;
+      for (let k = 0; k < 3; k++) { pos[i * 3 + k] = vista.getInt16(q + k * 2, true); nor[i * 3 + k] = vista.getInt8(q + 10 + k); }
+      uv[i * 2] = vista.getUint16(q + 6, true); uv[i * 2 + 1] = vista.getUint16(q + 8, true); lume[i] = b[q + 13];
+    }
+    return { pos, uv, nor, lume, ind };
+  }
+  /* base64 → dati di ogni modello. I file stretti (dati.forma) vogliono prima `await pronto3d()` */
+  function sciogli(dati) {
     const bin = root.atob(dati.geo), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     let o = 0;
+    if (dati.forma) return dati.modelli.map((m) => { const r = apriStretto(m, u8, o); o += m.cv + m.ci; return { ...m, ...r }; });
     const presi = (T, n) => { const v = new T(buf, o, n); o += v.byteLength; return v; };
     const allinea = () => { o += (4 - (o % 4)) % 4; };
     return dati.modelli.map((m) => {
@@ -165,7 +184,7 @@
       document.head.appendChild(el);
     }).then(async () => {
       const d = root.SQ_ARREDI_DATI[s];
-      const [atlante, pavimento] = await Promise.all([immagine(d.atlante), d.pavimento ? immagine(d.pavimento) : null]);
+      const [atlante, pavimento] = await Promise.all([immagine(d.atlante), d.pavimento ? immagine(d.pavimento) : null, pronto3d()]);
       pronti[s] = { modelli: sciogli(d), atlante, pavimento };
       delete root.SQ_ARREDI_DATI[s]; // il testo in base64 non serve più
       return pronti[s];
@@ -318,7 +337,7 @@
     return c;
   }
 
-  const SQ_ARREDI3D = { ANELLO, AMBIENTI, ambiente: (s) => AMBIENTI[strato(s)], disponi, sciogli, carica, pronto: (s, veste = '') => pronti[strato(s) + veste] || null, fondi, conBuio, dipingiPavimento };
+  const SQ_ARREDI3D = { ANELLO, AMBIENTI, ambiente: (s) => AMBIENTI[strato(s)], disponi, sciogli, pronto3d, PASSO_VERTICE, carica, pronto: (s, veste = '') => pronti[strato(s) + veste] || null, fondi, conBuio, dipingiPavimento };
   if (typeof module !== 'undefined') module.exports = SQ_ARREDI3D;
   else root.SQ_ARREDI3D = SQ_ARREDI3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

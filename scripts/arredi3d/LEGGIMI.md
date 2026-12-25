@@ -16,6 +16,8 @@ Tipi di pezzo: `blocco` e `blocco2` riempiono una o due caselle piene (coperture
 `pozza` va nelle caselle pericolose; `fondo` è lo scenario alto dietro al campo; `bordo` quello basso davanti; `luce` segna le luci della stanza.
 Le regole del gioco non cambiano: le caselle piene le decide sempre `js/mapgen.js`.
 
+I file escono già stretti con meshoptimizer: ci pensa `comprimi.mjs`, chiamato da solo (serve `node`). `node scripts/arredi3d/comprimi.mjs --dati file.js` ridà i dati com'erano.
+
 ## Colori e stile
 La texture ha solo forme, tre gradini d'ombra, trattini e filo di china. La tinta di ogni strato (scuro, medio, bagliore) e lo spessore
 del contorno stanno in `js/stile3d.js`: per cambiare palette basta quel file, senza rigenerare nulla.

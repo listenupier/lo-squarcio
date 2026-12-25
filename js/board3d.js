@@ -1339,10 +1339,12 @@
       return active;
     }
 
+    // ?fotogrammi: conta i fotogrammi al secondo e disegna di continuo (js/contatore4.js)
+    const contatore = root.SQ_CONTATORE4 && root.SQ_CONTATORE4.attivo(root.location && root.location.search) ? root.SQ_CONTATORE4.crea(containerEl) : null;
     function renderLoop(now) {
       state.rafId = 0;
       if (state.disposed) return;
-      const keepGoing = stepAnimations(now || performance.now());
+      const keepGoing = stepAnimations(now || performance.now()) || Boolean(contatore);
       billboardTokens();
       const ora = now || performance.now();
       if (!RID) tempoLiquido.value = (ora / 1000) % 3600;
@@ -1353,6 +1355,7 @@
         viva.disegna(camera, (state.mappa && state.mappa.cols) || 10, (state.mappa && state.mappa.rows) || 10);
       } else renderer.render(scene, camera);
       if (lente.cella) disegnaLente();
+      if (contatore) contatore.segna(ora, `resa ${regola.livello + 1} di ${LIVELLI.length}, ${dom.width}×${dom.height}${viva ? ', luce viva' : ''}${viva && viva.foto ? ', foto' : ''}`);
       if (keepGoing) {
         state.ultimoFotogramma = ora;
         state.rafId = root.requestAnimationFrame(renderLoop);
@@ -1398,6 +1401,18 @@
       if (si === Boolean(viva)) return;
       scartaPedine(); // le figure cambiano materiale
       if (viva) { viva.butta(); viva = null; renderer.setRenderTarget(null); } else { viva = L.crea(THREE, renderer, scene, { fermo: RID, sole: S4().LUCE }); viva.livello(regola.livello); }
+    }
+    /* materiali fotografici (js/materiali4.js), solo con ?materiali=foto: finché non arrivano, o se mancano, restano quelli calcolati */
+    function preparaMateriali(stratoIdx) {
+      const M = root.SQ_MATERIALI4, v = viva;
+      if (!M || !renderer.capabilities.isWebGL2 || !M.attivi(root.location && root.location.search) || v.fotoDi === stratoIdx) return;
+      v.fotoDi = stratoIdx;
+      v.materiali(null);
+      M.carica(THREE, stratoIdx).then((m) => {
+        if (state.disposed || viva !== v || v.fotoDi !== stratoIdx) { m.butta(); return; }
+        v.materiali(m);
+        if (state.mappa) { costruisciMappa(state.mappa, state.strato, arredi().pronto(state.strato, veste())); requestRender(); }
+      }).catch(() => {});
     }
     function figureViva() {
       const out = [];
@@ -1446,7 +1461,7 @@
       if (prima !== Boolean(state.v4)) scartaPedine(); // le pedine dei due stili hanno basi diverse: si rifanno
       if (state.v4) html.dataset.mappa = 'v4'; else delete html.dataset.mappa;
       preparaViva(stratoIdx);
-      if (viva) viva.luogo(stratoIdx);
+      if (viva) { viva.luogo(stratoIdx); preparaMateriali(stratoIdx); }
       if (!state.v4) { state.giro = 0; dirLight.position.set(-7, 12, 5); return; }
       state.giro = S4().giro(root.innerWidth, root.innerHeight, mappa.cols || 10, mappa.rows || 10);
       const a = S4().assi(state.giro);
@@ -1537,7 +1552,7 @@
           ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, pavimento: true, viva })
           : A.conBuio(grezzo, state.buio, cols, rows, { sfuma: true, strato: stratoIdx });
         const largo = cols + A.ANELLO * 2, alto = rows + A.ANELLO * 2;
-        const floor = new THREE.Mesh(state.v4 ? root.SQ_TERRA4.geometria(THREE, mappa, { giro: state.giro }, largo, alto) : new THREE.PlaneGeometry(largo, alto), mat);
+        const floor = new THREE.Mesh(state.v4 ? root.SQ_TERRA4.geometria(THREE, mappa, { giro: state.giro, unito: Boolean(viva && viva.foto && !viva.foto.lastre) }, largo, alto) : new THREE.PlaneGeometry(largo, alto), mat);
         if (!state.v4) floor.rotation.x = -Math.PI / 2;
         floor.receiveShadow = QUALITA === 'alta';
         floor.renderOrder = -2;
@@ -2410,6 +2425,7 @@
       dispose() {
         if (state.disposed) return;
         state.disposed = true;
+        if (contatore) contatore.butta();
         if (viva) { viva.butta(); viva = null; }
         if (state.rafId) root.cancelAnimationFrame(state.rafId);
         root.clearTimeout(state.sonno);

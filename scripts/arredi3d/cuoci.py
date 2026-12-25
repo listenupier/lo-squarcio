@@ -203,6 +203,7 @@ def main():
     d64 = lambda x: base64.b64encode(x).decode(); os.makedirs(USCITA, exist_ok=True); f = f'{USCITA}/strato_{S + 1:02d}.js'
     with open(f, 'w') as h:
         h.write('/* Arredi 3D originali de Il Baratro, generati da scripts/arredi3d (non modificare a mano) */\n(function(r){(r.SQ_ARREDI_DATI=r.SQ_ARREDI_DATI||{})[' + str(S) + ']=' + json.dumps(dict(nome=K['nome'], modelli=testa, geo=d64(corpo), atlante='data:image/webp;base64,' + d64(atl), pavimento='data:image/webp;base64,' + d64(pav)), separators=(',', ':')) + '})(typeof globalThis!=="undefined"?globalThis:this);\n')
+    import subprocess; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'comprimi.mjs'), f], check=True)  # stringe la geometria, senza perdite
     print('STRATO', S, 'modelli', len(testa), 'tri', sum(t['i'] for t in testa) // 3, 'geo KB', len(corpo) // 1024, 'atlante KB', len(atl) // 1024, 'pav KB', len(pav) // 1024, 'file KB', os.path.getsize(f) // 1024)
     for t in testa: print('  ', t['uso'], t['n'], t['i'] // 3)
     if PROVA: anteprima(sc, o, modelli)

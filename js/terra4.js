@@ -28,8 +28,9 @@
   }
 
   /* giro: da che lato si guarda (0 = da sud, altrimenti da ovest), come in js/scena4.js.
+     unito: suolo continuo appena mosso invece delle lastre, per terra, ghiaia e pavimenti fotografici (js/materiali4.js).
      Torna posizioni, normali, tinta per lastra (1 = normale) e triangoli; il centro del campo è 0,0 */
-  function scolpisci(mappa, { anello = 5, giro = 0 } = {}) {
+  function scolpisci(mappa, { anello = 5, giro = 0, unito = false } = {}) {
     const { cols, rows } = mappa, celle = mappa.celle || [];
     const rnd = semeDa('terra' + (mappa.id || '') + cols + 'x' + rows);
     const pos = [], nor = [], tinta = [], ind = [];
@@ -63,6 +64,14 @@
         faccia([sotto[i], sotto[j], orlo[j], orlo[i]], fondo < -SPESSORE ? t : t * 0.3); // nelle fughe è buio
       });
     }
+    const quota = (x, y) => -0.018 * semeDa((mappa.id || '') + 'q' + x + ',' + y)(); // stesso angolo, stessa altezza: nessun gradino tra le caselle
+    function distesa(x, y, X, Z, fondo) {
+      const a = [X, quota(x, y), Z], b = [X, quota(x, y + 1), Z + 1], c = [X + 1, quota(x + 1, y + 1), Z + 1], d = [X + 1, quota(x + 1, y), Z];
+      const i = [a, b, c, d].map((p) => vertice(p, [0, 1, 0], 1));
+      ind.push(i[0], i[1], i[2], i[0], i[2], i[3]);
+      const giu = (p) => [p[0], fondo, p[2]], aperto = (u, v) => vuota(u, v) || davanti(u, v) > 0;
+      for (const [u, v, p, q] of [[x - 1, y, a, b], [x, y + 1, b, c], [x + 1, y, c, d], [x, y - 1, d, a]]) if (aperto(u, v)) faccia([giu(p), giu(q), q, p], 1);
+    }
     for (let y = -anello; y < rows + anello; y++) for (let x = -anello; x < cols + anello; x++) {
       const fuori = davanti(x, y);
       if (fuori > 1 || vuota(x, y)) continue;
@@ -70,6 +79,7 @@
       const vicinoAlVuoto = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => vuota(x + a, y + b));
       const fondo = orlo ? -ABISSO : vicinoAlVuoto ? -ABISSO * 0.8 : -SPESSORE;
       const X = x - ox, Z = y - oz;
+      if (unito && !orlo) { distesa(x, y, X, Z, vicinoAlVuoto ? fondo : davanti(x, y) === 0 ? -ABISSO : fondo); continue; }
       for (const [a, b, c, d] of taglia(rnd)) {
         let q = [a + FUGA, b + FUGA, c - FUGA, d - FUGA];
         if (orlo) { // il ciglio è rotto: ogni lastra finisce dove capita, qualcuna è già caduta
