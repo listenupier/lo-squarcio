@@ -59,7 +59,8 @@ test('limitaPanIso: la mappa che entra resta centrata, quella grande si sposta s
 });
 
 for (let s = 0; s < 12; s++) {
-  test(`arredi dello strato ${s + 1}: file valido, tutti gli usi presenti, leggero`, () => {
+  test(`arredi dello strato ${s + 1}: file valido, tutti gli usi presenti, leggero`, async () => {
+    await A.pronto3d();
     const f = path.join(__dirname, '..', 'art', 'arredi', `strato_${String(s + 1).padStart(2, '0')}.js`);
     assert.ok(fs.statSync(f).size < 1.7e6, 'troppo pesante per il telefono');
     delete globalThis.SQ_ARREDI_DATI;
@@ -88,4 +89,25 @@ test('v4: i pezzi nelle caselle pericolose stanno alla quota dell\'acqua, e sopr
   assert.equal(pozze(null).length, 0);
   assert.ok(pozze(undefined).every((p) => p.y === 0));
   for (let s = 0; s < 12; s++) assert.equal(S.liquido(A.ambiente(s).pericolo) === null, A.ambiente(s).pericolo === 'voragine');
+});
+
+test('arredi stretti: tutti i file lo sono, e il lettore ridà gli stessi numeri scritti da chi li ha stretti', async () => {
+  await A.pronto3d();
+  const dir = path.join(__dirname, '..', 'art', 'arredi');
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) assert.ok(fs.readFileSync(path.join(dir, f), 'utf8').includes('"forma":"meshopt1"') || fs.readFileSync(path.join(dir, f), 'utf8').includes('"forma": "meshopt1"'), f + ': passare scripts/arredi3d/comprimi.mjs');
+  // un triangolo scritto a mano, nel formato di prima: deve uscire uguale dopo andata e ritorno
+  const { execFileSync } = require('node:child_process'), os = require('node:os');
+  const corpo = Buffer.alloc(14 * 3 + 2 + 6 + 2), v = new DataView(corpo.buffer, corpo.byteOffset);
+  [-2000, 0, 5, 2000, 0, 5, 0, 1500, 5].forEach((x, i) => v.setInt16(i * 2, x, true));
+  [0, 65535, 65535, 65535, 32768, 0].forEach((x, i) => v.setUint16(18 + i * 2, x, true));
+  [0, 0, 127, 0, 0, 127, 0, 0, 127].forEach((x, i) => v.setInt8(30 + i, x));
+  corpo[41] = 255; [0, 1, 2].forEach((x, i) => v.setUint16(44 + i * 2, x, true));
+  const d = { nome: 'p', modelli: [{ n: 'tri', uso: 'blocco', v: 3, i: 3 }], geo: corpo.toString('base64'), atlante: '' };
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'arredi-')), 'p.js');
+  fs.writeFileSync(tmp, '(function(r){(r.X=r.X||{})[0]=' + JSON.stringify(d) + '})(typeof globalThis!=="undefined"?globalThis:this);\n');
+  execFileSync('node', [path.join(__dirname, '..', 'scripts', 'arredi3d', 'comprimi.mjs'), tmp]);
+  require(tmp);
+  const [m] = A.sciogli(globalThis.X[0]), angolo = (q) => [...m.pos.slice(q * 3, q * 3 + 3), ...m.uv.slice(q * 2, q * 2 + 2), ...m.nor.slice(q * 3, q * 3 + 3), m.lume[q]].join();
+  delete globalThis.X;
+  assert.deepEqual([...m.ind].map(angolo).sort(), ['-2000,0,5,0,65535,0,0,127,0', '0,1500,5,32768,0,0,0,127,255', '2000,0,5,65535,65535,0,0,127,0'].sort());
 });

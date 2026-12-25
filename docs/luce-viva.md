@@ -60,3 +60,10 @@ File toccati: `js/luce4.js` (nuovo), `js/scena4.js`, `js/board3d.js`, `js/arredi
 Misurato solo con una scheda grafica simulata, quindi valgono i rapporti e non i tempi. Un fotogramma intero costa circa 1,2 volte quello di oggi
 (la prima versione, con la torcia, circa 3 volte). Il passaggio finale (alone, sfocatura, colore) pesa circa un dodicesimo.
 Il gioco scende di gradino da solo quando il dispositivo rallenta. I 60 fotogrammi al secondo NON sono verificati su un telefono vero.
+
+## Materiali fotografici (prova, 25 dicembre 2026)
+
+Si accendono con `?luce=viva&materiali=foto`. Foto CC0 di Poly Haven per pietra, legno, ferro e tela, e un suolo diverso per ogni strato (`SUOLI` in `js/materiali4.js`).
+Dove il suolo non è a lastre il terreno diventa continuo (`unito` in `js/terra4.js`). Se le foto non arrivano restano i materiali calcolati.
+Cambiare una foto: `scripts/materiali/scarica.py`, poi `VERSIONE` in `js/materiali4.js` e la tabella in `ASSETS.md`.
+Prova sul telefono: aggiungere `&fotogrammi` per vedere i fotogrammi al secondo.
