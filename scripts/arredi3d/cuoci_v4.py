@@ -205,6 +205,7 @@ def main():
     d64 = lambda x: base64.b64encode(x).decode(); f = USCITA
     with open(f, 'w') as h:
         h.write('/* Arredi di ' + NOMI[NS] + ' nello stile v4, generati da scripts/arredi3d/cuoci_v4.py (non modificare a mano) */\n(function(r){(r.SQ_ARREDI_DATI=r.SQ_ARREDI_DATI||{})["' + str(NS - 1) + 'v4"]=' + json.dumps(dict(nome=NOMI[NS], modelli=testa, geo=d64(corpo), atlante='data:image/webp;base64,' + d64(atl)), separators=(',', ':')) + '})(typeof globalThis!=="undefined"?globalThis:this);\n')
+    import subprocess; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'comprimi.mjs'), f], check=True)  # stringe la geometria, senza perdite
     print('geo KB', len(corpo) // 1024, 'atlante KB', len(atl) // 1024, 'file KB', os.path.getsize(f) // 1024)
     for t in testa: print(' ', t['uso'], t['n'], t['i'] // 3, 'alto', t['alt'], 'luce' if t['luce'] else '')
 

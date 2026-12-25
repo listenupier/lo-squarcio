@@ -134,6 +134,15 @@ Icone utilizzate (114):
 - PeerJS - licenza MIT
 - qrcode-generator - licenza MIT
 - earshot (Leon Lin) - licenza MIT
+- dice-box-threejs (3D Dice) - licenza MIT
+- cannon-es (pmndrs, da cannon.js di Stefan Hedman) - licenza MIT
+- meshoptimizer (Arseny Kapoulkine) - licenza MIT
+
+Versioni e indirizzi in `DEPENDENCIES.md`.
+
+## Foto dei materiali
+
+Poly Haven (https://polyhaven.com), licenza CC0 1.0. Autori e indirizzo di ogni foto in `ASSETS.md`.
 
 ## Arredi 3D del tabellone
 

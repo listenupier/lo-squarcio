@@ -119,11 +119,45 @@
     vec3 ariaF(vec3 c,vec3 p){float via=min(.85,smoothstep(1.5,9.,-dot(p.xz,uAssi.zw))*${n(GRAFICA.foschia)}*uAria)*exp(-max(p.y,0.)*.35);
       return mix(c,uFredda*.030*uAria+c*.35,via);}
     float strati(vec2 p){return nF(p*.31+7.)*.5+nF(p*1.27)*.3+nF(p*5.3+2.)*.2;}`;
-  /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight */
-  const LUCE_SCENA = (pavimento) => `
+  /* ---------- materiali fotografici (js/materiali4.js): una pila di foto, una per materia ---------- */
+  const FOTO_GLSL = `
+    uniform mediump sampler2DArray uMatC;uniform mediump sampler2DArray uMatR;uniform vec4 uMatS;
+    vec3 fotoC(vec2 q,float k){return lineare(texture(uMatC,vec3(q,k)).rgb);}
+    // da pendenza e assi della superficie alla direzione vera in cui guarda quel punto
+    vec3 fotoN(vec2 p,vec3 U,vec3 V,vec3 N,float forza){p=(p*2.-1.)*forza;return normalize(U*p.x+V*p.y+N*sqrt(max(.05,1.-dot(p,p))));}`;
+  /* suolo e pareti: scrive pelle, colore, ruvido, nR come farebbe la pietra calcolata */
+  const FOTO_SUOLO = ({ due, pezze }) => `
+    float dritto=step(.5,nB.y);vec3 mU=dritto>.5?vec3(uAssi.x,0.,uAssi.y):nP.x>nP.z?vec3(0.,0.,1.):vec3(1.,0.,0.),mV=dritto>.5?vec3(-uAssi.z,0.,-uAssi.w):vec3(0.,1.,0.);
+    vec2 qM=vec2(dot(vMondo,mU),-dot(vMondo,mV));float piano=dritto>.5?0.:2.;vec2 qA=qM/(dritto>.5?uMatS.x:2.6);
+    vec4 mR=texture(uMatR,vec3(qA,piano));colore=fotoC(qA,piano);
+    ${due ? `// il secondo suolo affiora a chiazze, prima nelle conche del primo
+    vec2 qB=mat2(.8,.6,-.6,.8)*qM/uMatS.y;vec4 mR2=texture(uMatR,vec3(qB,1.));
+    ${pezze ? `// riquadri accostati: ognuno di un materiale, con la fuga scura attorno
+    vec2 qZ=vMondo.xz/vec2(${pezze.map((x) => x.toFixed(1)).join()}),iZ=floor(qZ);qZ.x+=.5*mod(iZ.y,2.);iZ=floor(qZ);vec2 oZ=(.5-abs(fract(qZ)-.5))*vec2(${pezze.map((x) => x.toFixed(1)).join()});
+    float sorte=fract(sin(dot(iZ,vec2(12.98,78.23)))*43758.5),chiazza=dritto*step(.5,sorte),fuga=dritto*smoothstep(.035,.012,min(oZ.x,oZ.y));` : `float chiazza=dritto*smoothstep(.40,.62,nF(vMondo.xz*.38+17.)*.75+nF(vMondo.xz*1.3)*.25+(mR2.a-mR.a)*.22);`}
+    mR=mix(mR,mR2,chiazza);colore=mix(colore,fotoC(qB,1.),chiazza);${pezze ? 'colore*=(.78+.44*fract(sorte*7.3))*(1.-.75*fuga);' : ''}` : ''}
+    pelle=mR.a;nR=fotoN(mR.xy,mU,mV,nB,1.15);
+    float conca=smoothstep(.45,.08,pelle),orma=smoothstep(.5,.75,nF(vMondo.xz*.42+11.));
+    colore*=mix(1.,vTinta,.3+.7*uMatS.z)*mix(.74,1.2,smoothstep(.2,.8,nF(vMondo.xz*.29+31.)))*mix(1.,.6,conca);
+    // vene di lumite color osso: linee sottili che girano nella roccia, più larghe dove la pietra è incavata
+    float vena=uMatS.w*dritto*smoothstep(.030+.03*conca,.006,abs(nF(vMondo.xz*.62+5.)+.35*nF(vMondo.xz*2.3)+.10*nF(vMondo.xz*9.)-.72))*smoothstep(.36,.56,nF(vMondo.xz*.33+41.));
+    colore=mix(colore,vec3(.46,.40,.29)*(.7+.3*grana),vena);
+    // le lastre dipinte sulla mappa restano solo dove il pavimento è davvero a lastre
+    colore*=mix(1.,.1,fondo*.9)*mix(1.,mix(.35,1.,contatto),uMatS.z);
+    ruvido=clamp(mR.b-.12*orma*(1.-conca),.35,1.);`;
+  /* arredi: 0 legno, 1 corda e tela, 2 pietra, 3 ferro; osso, carne e verde restano calcolati */
+  const FOTO_ARREDI = `
+    {vec3 aN=abs(nB);vec3 mU=aN.y>max(aN.x,aN.z)?vec3(1.,0.,0.):aN.x>aN.z?vec3(0.,0.,1.):vec3(1.,0.,0.),mV=aN.y>max(aN.x,aN.z)?vec3(0.,0.,-1.):vec3(0.,1.,0.);
+    float piano=3.*legno+5.*corda+2.*sasso+4.*metallo,ha=(legno+corda+sasso+metallo)*(1.-accento*step(3.5,vMat+step(.5,uVecchi)*9.)),passo=1.5*legno+.55*corda+2.6*sasso+1.8*metallo+osso+carne+verde;
+    vec2 qM=vec2(dot(vMondo,mU),-dot(vMondo,mV))/passo;vec4 mR=texture(uMatR,vec3(qM,piano));vec3 mC=fotoC(qM,piano);
+    colore=mix(colore,mC*(.92+.16*grana)*(1.+.5*metallo*(1.-ruggine)),ha);ruvido=mix(ruvido,mix(mR.b,.42,metallo*(1.-ruggine)*.7),ha);
+    nR=normalize(mix(nR,fotoN(mR.xy,mU,mV,nB,1.),ha*.7));}`;
+  /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight. foto: null o { due } */
+  const LUCE_SCENA = (pavimento, foto) => `
     {vec3 nB=normalize(vNorma+1e-5),vista=normalize(cameraPosition-vMondo),nR=nB,colore;float ruvido,ferro=0.,ao=1.;
     vec2 qG=nP3(nB,vMondo);float macchia=strati(qG),grana=nF(qG*41.)*.6+nF(qG*97.)*.4;
     ${pavimento ? `
+    ${foto ? FOTO_SUOLO(foto) : `
     // PIETRA. rilievo da due letture vicine della texture; dentro il campo un po' meno, così le caselle si contano
     vec2 eX=vec2(.026,0.),eZ=vec2(0.,.026);
     float hX=0.,hZ=0.;if(uFine>.5){hX=pietraA(qT+eX,qL+vec2(eX.x*uAssi.x,-eX.x*uAssi.z)/uLastre,usura)-pelle;hZ=pietraA(qT+eZ,qL+vec2(eZ.y*uAssi.y,-eZ.y*uAssi.w)/uLastre,usura)-pelle;}
@@ -135,9 +169,9 @@
     float largo=nF(vMondo.xz*.29+31.),terra=smoothstep(.52,.78,nF(vMondo.xz*.37+53.));colore*=mix(.62,1.28,smoothstep(.2,.8,largo));colore=mix(colore,colore*vec3(1.12,.90,.66),terra*.7);
     colore*=mix(1.,.55,conca*.8);colore=mix(colore,vec3(.060,.046,.034),conca*smoothstep(.45,.7,macchia)*.6); // sporco nelle conche
     colore=mix(colore,colore*1.35+.01,smoothstep(.6,.85,pelle)*dritto*.6)*(.88+.24*grana);                     // spigoli consumati
-    colore*=mix(1.,.1,fondo*.9)*mix(.35,1.,contatto);
+    colore*=mix(1.,.1,fondo*.9)*mix(.35,1.,contatto);`}
     float bagnato=${n(GRAFICA.bagnato)}*smoothstep(.50,.62,nF(vMondo.xz*.5+3.7)*.7+nF(vMondo.xz*1.7)*.3)*smoothstep(.72,.34,pelle)*dritto*smoothstep(1.6,.4,fuori);
-    ruvido=clamp(.88-.26*orma*smoothstep(.3,.7,pelle)+.14*(grana-.5),.45,.98);
+    ${foto ? '' : 'ruvido=clamp(.88-.26*orma*smoothstep(.3,.7,pelle)+.14*(grana-.5),.45,.98);'}
     ruvido=mix(ruvido,.17+.08*grana,bagnato);colore*=mix(1.,.5,bagnato);
     nR=normalize(mix(nR,nB+vec3(nF(vMondo.xz*7.)-.5,0.,nF(vMondo.zx*7.+4.)-.5)*.05,bagnato*.85));
     // angoli bui: più arredi ci sono attorno, meno luce arriva; e il nero stretto sotto ogni piede
@@ -163,6 +197,7 @@
     float tinge=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),accento=smoothstep(.45,.75,(tinge-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(tinge,.02));colore=mix(colore,lineare(diffuseColor.rgb)*1.3,accento*step(3.5,vMat+step(.5,uVecchi)*9.));
     ferro=metallo*(1.-ruggine);
     ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+osso*(.62+.2*grana)+carne*(.34+.3*grana)+verde*.82+metallo*mix(.30+.2*grana,.85,ruggine);
+    ${foto ? FOTO_ARREDI : ''}
     float spigolo=smoothstep(.25,1.1,length(fwidth(nB)))*(1.-corda);
     colore=mix(colore,colore*1.7+.015,spigolo*.45);ruvido=mix(ruvido,ruvido*.75,spigolo*metallo);
     colore*=mix(1.,.45,smoothstep(.30,.0,vMondo.y)*(.5+.5*macchia));                          // sporco vicino a terra
@@ -261,12 +296,20 @@
       uCorpi: { value: Array.from({ length: CORPI }, () => new THREE.Vector4()) },
       uQuote: { value: vuota }, uArea: { value: new THREE.Vector4(0, 0, 1, 1) },
       uPassi: { value: 18 }, uCorpiSi: { value: 1 }, uTempoF: { value: 0 }, uFine: { value: 2 },
-      uCalda: { value: new THREE.Vector3() }, uFredda: { value: new THREE.Vector3() }, uAria: { value: 1 }, uPortata: { value: 7 }, uVecchi: { value: 0 }
+      uCalda: { value: new THREE.Vector3() }, uFredda: { value: new THREE.Vector3() }, uAria: { value: 1 }, uPortata: { value: 7 }, uVecchi: { value: 0 },
+      uMatC: { value: null }, uMatR: { value: null }, uMatS: { value: new THREE.Vector4(4, 4, 0, 0) }
     };
-    const V = { uniformi, gradino: GRADINI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 }, misura: [10, 10] };
+    const V = { uniformi, foto: null, gradino: GRADINI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 }, misura: [10, 10] };
     V.luogo = (strato) => {
       const l = LUOGHI[strato] || LUOGHI[0];
       uniformi.uCalda.value.fromArray(l.calda); uniformi.uFredda.value.fromArray(l.fredda); uniformi.uAria.value = l.aria;
+    };
+    /* foto dei materiali, o null per tornare a quelli calcolati; poi la mappa va ricostruita */
+    V.materiali = (m) => {
+      if (V.foto && V.foto !== m) V.foto.butta();
+      V.foto = m;
+      uniformi.uMatC.value = m && m.colore; uniformi.uMatR.value = m && m.rilievo;
+      if (m) uniformi.uMatS.value.set(m.passo[0], m.passo[1], m.lastre, m.vene);
     };
     const gruppo = new THREE.Group();
     scena.add(gruppo);
@@ -486,13 +529,14 @@
       scena.remove(gruppo);
       gruppo.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       buttaTele();
+      V.materiali(null);
       if (quote) quote.dispose();
       [mFuoco, mSfoca, mFine, matQuote, tela.geometry, vuota].forEach((x) => x.dispose());
     };
     return V;
   }
 
-  const API = { STRATI, GRAFICA, LUOGHI, daNome, riconosci, materie, FISICA, FUOCHI, CORPI, GRADINI, attiva, tremolio, trovaLampade, GLSL, LUCE_SCENA, LUCE_FIGURA, crea };
+  const API = { STRATI, GRAFICA, LUOGHI, daNome, riconosci, materie, FISICA, FUOCHI, CORPI, GRADINI, attiva, tremolio, trovaLampade, GLSL, FOTO_GLSL, LUCE_SCENA, LUCE_FIGURA, crea };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_LUCE4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

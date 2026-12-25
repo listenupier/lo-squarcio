@@ -125,8 +125,9 @@ test('telefono in orizzontale: caselle da circa 50 pixel, e i comandi appoggiati
   assert.ok(zm < z && (8 * S.SIN * 345 * zm) / 11 < 345 * (1 - m.sopra - m.sotto));
 });
 
-test('arredi v4: ogni pezzo sta nelle sue caselle e il tabellone resta leggero', () => {
+test('arredi v4: ogni pezzo sta nelle sue caselle e il tabellone resta leggero', async () => {
   const A = require('../js/arredi3d.js');
+  await A.pronto3d();
   delete globalThis.SQ_ARREDI_DATI;
   require('../art/arredi/strato_01v4.js');
   const modelli = A.sciogli(globalThis.SQ_ARREDI_DATI['0v4']);
