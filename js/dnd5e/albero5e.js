@@ -153,7 +153,7 @@
       return q;
     });
   }
-  const passivi = (p) => presi(p).map((id) => TUTTI[id]).filter((x) => x.fx).map((x) => ({ lv: x.liv, nome: x.n, desc: x.t }));
+  const passivi = (p) => presi(p).map((id) => TUTTI[id]).filter((x) => !x.potere).map((x) => ({ lv: x.liv, nome: x.n, desc: x.t }));
 
   const SQ_ALBERO5E = { NODI, TUTTI, def, presi, costo, manca, pulisci, MAX, COSTI, LIVELLI, TEMPRA, TEMPRE, fermo, prezzo, magie, magiaForte, grado, perGrado, forzaMagia,
     tempraDi, tipoTempra, pulisciTempre, voce, effetti, poteri, passivi };
