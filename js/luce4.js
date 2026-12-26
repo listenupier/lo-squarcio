@@ -1,8 +1,8 @@
-/* Il Baratro — «luce viva» dello scontro v4 (prova, solo con ?luce=viva).
+/* Il Baratro — «luce viva» dello scontro v4: accesa di norma, ?luce=spenta mostra lo scontro com'era.
    La luce viene dal luogo: una fonte sola, ferma e quasi sempre fuori campo, in alto a destra dietro la scena, dà la stessa direzione
    ad ambiente, figure e ombre. Lampioni, candele e lumi che si vedono fanno pozze più piccole attorno a sé; il resto è penombra fredda.
    Ogni strato ha i suoi colori in LUOGHI. Alla fine l'immagine passa da alone (solo sul fuoco), sfocatura fuori dal campo e
-   vignettatura. Senza il parametro niente di tutto questo viene creato.
+   vignettatura. Con ?luce=spenta niente di tutto questo viene creato.
    Il gioco non usa la codifica sRGB in uscita: i colori qui sono quelli che si vedono sullo schermo. */
 (function (root) {
   'use strict';
@@ -25,6 +25,7 @@
     lampioni: 0.6,
     fuoco: 3.0,              // quanto il fuoco pesa rispetto alla luce fredda
     figure: 3.7,             // lo stesso per le figure dipinte, che devono staccare dal pavimento
+    schiarita: 0.75,         // luce di riempimento davanti alle figure: anche lontano dal fuoco volti e vesti si leggono
     pietraFredda: 0.42,      // luce fredda di sempre, lontano dal fuoco
     specchi: 1.0,            // riflessi di quello che sta attorno
     foschia: 0.5,            // quanto il fondo si schiarisce e perde colore
@@ -33,6 +34,8 @@
     angoli: 0.55,            // buio dove gli arredi toccano terra
     alone: 0.85,             // solo su fuoco e vetri accesi
     saturazione: 1.03,
+    nitidezza: 0.55,         // contorni più netti nel passaggio finale (0 = spenta)
+    grana: 0.035,            // grana da pellicola, data dopo la nitidezza perché non la esageri
     vignetta: 0.32
   };
   /* luce del luogo (calda) e penombra (fredda) di ogni strato, in lineare; aria = quanto la foschia mangia il fondo */
@@ -51,7 +54,7 @@
     { nome: 'fondo, brace', calda: [1, 0.48, 0.32], fredda: [0.74, 0.56, 0.66], aria: 1 }
   ];
   const n = (x) => (Number.isInteger(x) ? x + '.' : String(x));
-  const attiva = (search, strato) => new URLSearchParams(search || '').get('luce') === 'viva' && STRATI.includes(strato | 0);
+  const attiva = (search, strato) => new URLSearchParams(search || '').get('luce') !== 'spenta' && STRATI.includes(strato | 0);
 
   /* tremolio del fuoco: lento e irregolare, mai uno sfarfallio. t in secondi, seme diverso per ogni fiamma; torna circa 0,85-1,1 */
   function tremolio(t, seme = 0) {
@@ -78,7 +81,7 @@
     float nF(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hF(i),hF(i+vec2(1.,0.)),f.x),mix(hF(i+vec2(0.,1.)),hF(i+vec2(1.,1.)),f.x),f.y);}`;
   /* da mettere in cima agli shader di pavimento, arredi e figure */
   const GLSL = `
-    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform vec4 uArea;uniform float uPassi;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;uniform vec3 uCalda;uniform vec3 uFredda;uniform float uAria;uniform float uPortata;uniform float uVecchi;
+    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform vec4 uArea;uniform float uPassi;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;uniform vec3 uCalda;uniform vec3 uFredda;uniform float uAria;uniform float uPortata;uniform float uVecchi;uniform float uGrana;
     ${RUMORE}
     float quotaF(vec2 p){return texture2D(uQuote,(p-uArea.xy)*uArea.zw).r*${ALTO}.;}
     // quanta luce del fuoco l arriva in p: 1 = tutta
@@ -136,6 +139,8 @@
     vec2 qZ=vMondo.xz/vec2(${pezze.map((x) => x.toFixed(1)).join()}),iZ=floor(qZ);qZ.x+=.5*mod(iZ.y,2.);iZ=floor(qZ);vec2 oZ=(.5-abs(fract(qZ)-.5))*vec2(${pezze.map((x) => x.toFixed(1)).join()});
     float sorte=fract(sin(dot(iZ,vec2(12.98,78.23)))*43758.5),chiazza=dritto*step(.5,sorte),fuga=dritto*smoothstep(.035,.012,min(oZ.x,oZ.y));` : `float chiazza=dritto*smoothstep(.40,.62,nF(vMondo.xz*.38+17.)*.75+nF(vMondo.xz*1.3)*.25+(mR2.a-mR.a)*.22);`}
     mR=mix(mR,mR2,chiazza);colore=mix(colore,fotoC(qB,1.),chiazza);${pezze ? 'colore*=(.78+.44*fract(sorte*7.3))*(1.-.75*fuga);' : ''}` : ''}
+    // foglie, conchiglie e spigoli chiarissimi si abbassano: il suolo resta ricco ma non ruba l'occhio alle figure
+    float acceso=chiaroreV(colore);colore*=mix(1.,.13/max(acceso,.13),.7);
     pelle=mR.a;nR=fotoN(mR.xy,mU,mV,nB,1.15);
     float conca=smoothstep(.45,.08,pelle),orma=smoothstep(.5,.75,nF(vMondo.xz*.42+11.));
     colore*=mix(1.,vTinta,.3+.7*uMatS.z)*mix(.74,1.2,smoothstep(.2,.8,nF(vMondo.xz*.29+31.)))*mix(1.,.6,conca);
@@ -222,7 +227,7 @@
     }
     luce*=mix(.6,1.,chiaro)*mix(1.,.68,smoothstep(.0,1.6,fuori));
     outgoingLight=pellicola(ariaF(luce,vMondo));
-    outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05;
+    outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05*uGrana;
     }`;
   /* figure dipinte. Il volume si ricava dalla sagoma: vicino al bordo la superficie guarda di lato, quindi la metà verso il fuoco
      è calda e l'altra resta fredda; la pelle lascia passare un po' di luce */
@@ -230,10 +235,11 @@
     {vec3 qui=vec3(vPiede.x,.55,vPiede.y);
     float s1=texture2D(map,vUv+vec2(.05*uLato,0.)).a,s2=texture2D(map,vUv-vec2(.05*uLato,0.)).a,s3=texture2D(map,vUv+vec2(.11*uLato,0.)).a,s4=texture2D(map,vUv-vec2(.11*uLato,0.)).a;
     float gira=clamp((s2-s1)*.55+(s4-s3)*.45,-1.,1.),su=smoothstep(.2,1.,1.-texture2D(map,vUv+vec2(0.,.05)).a);
-    vec3 pittura=lineare(texture2D(map,vUv).rgb)*.92*diffuse;float tinta0=chiaroreV(pittura);pittura=max(mix(vec3(tinta0),pittura*(.7+tinta0*1.6),1.2),0.);
+    vec3 pittura=lineare(texture2D(map,vUv,-.8).rgb)*.92*diffuse; // -.8: un gradino più nitido, le figure sono piccole e il dettaglio è tutto lì
+    float tinta0=chiaroreV(pittura);pittura=max(mix(vec3(tinta0),pittura*(.7+tinta0*1.6),1.2),0.);
     float pelle=smoothstep(.12,.32,(pittura.r-pittura.b)/max(pittura.r,.01))*smoothstep(.05,.16,tinta0);
     float alto=smoothstep(-.02,.45,vQuota);
-    vec3 luce=pittura*uFredda*.95*(.7+.3*gira+.3*su)*fascio(vPiede);
+    vec3 luce=pittura*(uFredda*.95*(.7+.3*gira+.3*su)*fascio(vPiede)+mix(uFredda,uCalda,.45)*${n(GRAFICA.schiarita)}*(1.-.35*abs(gira)));
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
       float c=i==0?chiaveF(qui,f):caloF(qui,f.xyz,f.w);if(c<.006)continue;vec2 d=normalize(f.xz-vPiede+1e-4);
       float lato=dot(d,uAssi.xy),fronte=dot(d,uAssi.zw),gx=gira*lato,resta=sqrt(max(0.,1.-gira*gira));
@@ -242,7 +248,19 @@
       luce+=pittura*t*lam+pittura*vec3(1.,.32,.16)*t*pelle*.18*(1.-lam);
       luce+=t*.16*pow(max(gx,0.),2.)*(1.-smoothstep(-.2,.6,fronte));}
     luce*=mix(.28,1.,alto);
-    outgoingLight=pellicola(ariaF(luce*1.25,qui));outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05;}`;
+    outgoingLight=pellicola(ariaF(luce*1.25,qui));outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05*uGrana;}`;
+  /* miniature 3D dei nemici che non hanno ancora la figura dipinta: stessa luce, con i volumi veri. base: colore dell'atlante, un po' spento */
+  const LUCE_MODELLO = `
+    {vec3 nM=normalize(vNorma+1e-5),vistaM=normalize(cameraPosition-vPosto);vec3 base=lineare(texture2D(map,vUv).rgb);
+    base=mix(chiaroreV(base)*vec3(1.05,1.,.92),base,.6)*.85+.012;float alto=smoothstep(-.02,.5,vQuota);
+    vec3 luce=base*uFredda*(.6+.4*nM.y)*(.55+.45*max(dot(nM,vistaM),0.))*fascio(vPiede);
+    for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
+      float c=i==0?chiaveF(vPosto,f):caloF(vPosto,f.xyz,f.w);if(c<.006)continue;
+      vec3 dir=normalize(f.xyz-vPosto),t=fuocoF(c)*c*${n(GRAFICA.figure)};
+      luce+=base*t*smoothstep(-.35,1.,dot(nM,dir))*.9+lucidoF(nM,vistaM,dir,.5,vec3(.05))*t*.55;}
+    luce+=uFredda*.10*pow(1.-max(dot(nM,vistaM),0.),3.)*max(nM.y*.5+.5,0.);
+    luce*=mix(.3,1.,alto);
+    outgoingLight=pellicola(ariaF(luce,vPosto));outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05*uGrana;}`;
 
   /* che materia è ogni pezzo degli arredi. Nella texture ogni oggetto ha la sua tinta per il buio dei suoi angoli: la tinta basta
      a riconoscere legno, corda, pietra e ferro. punti: [r,g,b] di un pezzo, 0-255; torna 0 legno, 1 corda, 2 pietra, 3 ferro */
@@ -296,7 +314,7 @@
       uCorpi: { value: Array.from({ length: CORPI }, () => new THREE.Vector4()) },
       uQuote: { value: vuota }, uArea: { value: new THREE.Vector4(0, 0, 1, 1) },
       uPassi: { value: 18 }, uCorpiSi: { value: 1 }, uTempoF: { value: 0 }, uFine: { value: 2 },
-      uCalda: { value: new THREE.Vector3() }, uFredda: { value: new THREE.Vector3() }, uAria: { value: 1 }, uPortata: { value: 7 }, uVecchi: { value: 0 },
+      uCalda: { value: new THREE.Vector3() }, uFredda: { value: new THREE.Vector3() }, uAria: { value: 1 }, uPortata: { value: 7 }, uVecchi: { value: 0 }, uGrana: { value: 0 },
       uMatC: { value: null }, uMatR: { value: null }, uMatS: { value: new THREE.Vector4(4, 4, 0, 0) }
     };
     const V = { uniformi, foto: null, gradino: GRADINI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 }, misura: [10, 10] };
@@ -456,9 +474,14 @@
     const mFuoco = passata({ tA: { value: null } }, 'uniform sampler2D tA;void main(){vec3 c=texture2D(tA,vU).rgb;float k=smoothstep(1.1,1.6,c.r)*smoothstep(.12,.4,c.g)*smoothstep(.18,.5,c.r-c.b);gl_FragColor=vec4(min(c,vec3(2.))*k,1.);}');
     const mSfoca = passata({ tA: { value: null }, uD: { value: new THREE.Vector2() } }, `uniform sampler2D tA;uniform vec2 uD;void main(){vec4 s=texture2D(tA,vU)*.227;
       s+=(texture2D(tA,vU+uD*1.385)+texture2D(tA,vU-uD*1.385))*.316;s+=(texture2D(tA,vU+uD*3.231)+texture2D(tA,vU-uD*3.231))*.0703;gl_FragColor=s;}`);
-    const mFine = passata({ tA: { value: null }, tB: { value: null }, tS: { value: null }, uBanda: { value: new THREE.Vector2(0, 1) }, uSf: { value: 1 } }, `
-      uniform sampler2D tA;uniform sampler2D tB;uniform sampler2D tS;uniform vec2 uBanda;uniform float uSf;
+    const mFine = passata({ tA: { value: null }, tB: { value: null }, tS: { value: null }, uBanda: { value: new THREE.Vector2(0, 1) }, uSf: { value: 1 }, uPasso: { value: new THREE.Vector2() }, uTempoF: uniformi.uTempoF }, `
+      uniform sampler2D tA;uniform sampler2D tB;uniform sampler2D tS;uniform vec2 uBanda;uniform float uSf;uniform vec2 uPasso;uniform float uTempoF;
       void main(){vec4 c=texture2D(tA,vU);
+        // nitidezza che guarda il contrasto attorno: forte sui dettagli tenui, quasi nulla dove il bordo è già netto, così non fa aloni
+        vec3 n1=texture2D(tA,vU+vec2(0.,uPasso.y)).rgb,n2=texture2D(tA,vU-vec2(0.,uPasso.y)).rgb,n3=texture2D(tA,vU+vec2(uPasso.x,0.)).rgb,n4=texture2D(tA,vU-vec2(uPasso.x,0.)).rgb;
+        vec3 mn=min(c.rgb,min(min(n1,n2),min(n3,n4))),mx=max(c.rgb,max(max(n1,n2),max(n3,n4)));
+        vec3 k0=sqrt(clamp(min(mn,1.-mx)/max(mx,.001),0.,1.))*-${(GRAFICA.nitidezza * 0.2).toFixed(3)};float k1=min(k0.r,min(k0.g,k0.b));
+        c.rgb=max((c.rgb+(n1+n2+n3+n4)*k1)/(1.+4.*k1),0.);
         float s=max(smoothstep(0.,.13,uBanda.x-vU.y),smoothstep(0.,.13,vU.y-uBanda.y))*uSf;
         if(s>0.)c=mix(c,texture2D(tS,vU),s);
         c.rgb+=texture2D(tB,vU).rgb*${GRAFICA.alone.toFixed(2)};
@@ -466,6 +489,7 @@
         float l=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(vec3(l),c.rgb,${GRAFICA.saturazione.toFixed(2)})*v;
         // le luci forti si piegano invece di bruciare
         float m=max(c.r,max(c.g,c.b));if(m>.86){float k=.86+.14*(1.-exp(-(m-.86)*3.));c.rgb=mix(c.rgb*k/m,vec3(1.,.86,.56)*k,clamp((m-1.05)*.75,0.,.8));}
+        c.rgb*=1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(uTempoF*8.)*vec2(5.6,3.4),vec2(.06711056,.00583715))))-.5)*${(GRAFICA.grana * 2).toFixed(3)};
         gl_FragColor=vec4(c.rgb,c.a);}`);
     let tele = null;
     const buttaTele = () => { if (tele) Object.values(tele).forEach((t) => t.dispose && t.dispose()); tele = null; };
@@ -513,6 +537,7 @@
       const u = mFine.uniforms;
       u.tA.value = tele.intera.texture; u.tB.value = tele.a.texture; u.tS.value = tele.s.texture;
       u.uSf.value = V.gradino.sfoca ? 1 : 0;
+      u.uPasso.value.set(1 / misura.x, 1 / misura.y);
       u.uBanda.value.set(...banda(camera, cols, rows));
       stendi(mFine, null);
     };
@@ -521,6 +546,7 @@
       uniformi.uPassi.value = V.gradino.passi;
       uniformi.uFine.value = V.gradino.fine;
       uniformi.uCorpiSi.value = V.gradino.corpi ? 1 : 0;
+      uniformi.uGrana.value = V.gradino.finale ? 0 : 1; // con il passaggio finale la grana la mette lui
       polvere.geometry.setDrawRange(0, Math.round(NP * V.gradino.polvere));
       scintille.geometry.setDrawRange(0, Math.round(NS * V.gradino.polvere));
       if (!V.gradino.finale) buttaTele();
@@ -536,7 +562,7 @@
     return V;
   }
 
-  const API = { STRATI, GRAFICA, LUOGHI, daNome, riconosci, materie, FISICA, FUOCHI, CORPI, GRADINI, attiva, tremolio, trovaLampade, GLSL, FOTO_GLSL, LUCE_SCENA, LUCE_FIGURA, crea };
+  const API = { STRATI, GRAFICA, LUOGHI, daNome, riconosci, materie, FISICA, FUOCHI, CORPI, GRADINI, attiva, tremolio, trovaLampade, GLSL, FOTO_GLSL, LUCE_SCENA, LUCE_FIGURA, LUCE_MODELLO, crea };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_LUCE4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

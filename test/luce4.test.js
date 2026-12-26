@@ -2,12 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert');
 const L = require('../js/luce4.js');
 
-test('luce viva: si accende solo con ?luce=viva e solo sugli strati previsti', () => {
-  assert.equal(L.attiva('?luce=viva', 0), true);
+test('luce viva: accesa di norma sugli strati previsti, ?luce=spenta mostra lo scontro com\'era', () => {
+  assert.equal(L.attiva('', 0), true);
   assert.equal(L.attiva('?ui=aaa&luce=viva', 11), true);
-  assert.equal(L.attiva('?luce=viva', 12), false);
-  assert.equal(L.attiva('', 0), false);
-  assert.equal(L.attiva('?luce=altro', 0), false);
+  assert.equal(L.attiva('', 12), false);
+  assert.equal(L.attiva('?luce=spenta', 0), false);
 });
 
 test('il fuoco trema poco: mai spento, mai un lampo, e senza salti tra due fotogrammi', () => {
@@ -56,4 +55,13 @@ test('ogni strato ha la sua luce e ogni arredo la sua materia', () => {
   assert.equal(L.daNome('gong_velato'), 3);
   assert.equal(L.daNome('teschi'), 4);
   assert.equal(L.daNome('tentacoli_bassi'), 5);
+});
+
+test('le miniature prendono la luce del luogo e la grana si spegne quando la mette il passaggio finale', () => {
+  assert.match(L.LUCE_MODELLO, /chiaveF\(vPosto/);
+  for (const s of [L.LUCE_MODELLO, L.LUCE_FIGURA, L.LUCE_SCENA(true, null), L.LUCE_SCENA(false, null)]) {
+    assert.match(s, /\*uGrana/);
+    assert.ok(!s.includes('undefined') && !s.includes('NaN'));
+  }
+  assert.match(L.GLSL, /uniform float uGrana;/);
 });

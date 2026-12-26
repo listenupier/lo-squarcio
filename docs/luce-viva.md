@@ -1,7 +1,7 @@
-# Luce viva nello scontro (prova, tutti i 12 strati)
+# Luce viva nello scontro (tutti i 12 strati)
 
-Si accende con `?luce=viva`.
-La luce viene dal luogo (Pietro, 24 dic): una fonte ferma, di solito fuori campo, in alto a destra dietro la scena. Niente fiamme sospese o che seguono chi è di turno: se una fiamma si vede ha un sostegno. I colori di ogni strato stanno in `LUOGHI`. Senza il parametro il gioco disegna la stessa identica immagine di prima.
+Accesa di norma dal 26 dicembre 2026, insieme ai materiali fotografici. `?luce=spenta` mostra lo scontro com'era.
+La luce viene dal luogo (Pietro, 24 dic): una fonte ferma, di solito fuori campo, in alto a destra dietro la scena. Niente fiamme sospese o che seguono chi è di turno: se una fiamma si vede ha un sostegno. I colori di ogni strato stanno in `LUOGHI`. Con `?luce=spenta` il gioco disegna la stessa identica immagine di prima.
 Tutti i valori stanno in `GRAFICA`, in cima a `js/luce4.js` (è il «GRAPHICS_CONFIG» del prompt di Pietro).
 
 ## Oggetti e materiali
@@ -55,15 +55,31 @@ File toccati: `js/luce4.js` (nuovo), `js/scena4.js`, `js/board3d.js`, `js/arredi
 - `saturazione`: 1.03
 - `vignetta`: 0.32
 
+- `nitidezza`: 0.55
+- `grana`: 0.035
+- `schiarita`: 0.75
+
+## Nitidezza, nemici e caricamento (26 dicembre 2026)
+
+- Nitidezza nel passaggio finale (gradini 1 e 2), che guarda il contrasto attorno e non fa aloni. La grana arriva dopo, o verrebbe esagerata.
+- Le figure leggono la loro immagine un gradino più nitido. Sul telefono una figura è alta circa 130 px sulla tela e il suo file 512: a limitare la nitidezza è la risoluzione della tela, non il disegno.
+- Le miniature 3D dei nemici senza figura dipinta prendono la stessa luce (`LUCE_MODELLO`), con un filo scuro al posto del contorno rosso.
+- Una luce di riempimento (`schiarita`) tiene leggibili le figure lontane dal fuoco; i punti chiarissimi del suolo si abbassano.
+- La scena si costruisce una volta sola, quando pietra, foto e arredi sono arrivati (`mettiInAttesa` in `js/board3d.js`, al massimo `ATTESA_MS`), e poi compare in dissolvenza.
+- Quando la resa scende le ombre restano: toglierle faceva rifare tutti gli shader, un blocco di quasi due secondi in pieno scontro.
+- `?resa=1..4` fissa il livello di resa, per confrontare.
+
+Misure del 26 dicembre su scheda integrata Intel UHD, schermo 844×390 a densità 3, strato 1, `?fotogrammi` acceso (mediana): resa 1 44 fotogrammi al secondo, resa 2 67, resa 3 133. È un PC, non un telefono.
+
 ## Costo
 
 Misurato solo con una scheda grafica simulata, quindi valgono i rapporti e non i tempi. Un fotogramma intero costa circa 1,2 volte quello di oggi
 (la prima versione, con la torcia, circa 3 volte). Il passaggio finale (alone, sfocatura, colore) pesa circa un dodicesimo.
 Il gioco scende di gradino da solo quando il dispositivo rallenta. I 60 fotogrammi al secondo NON sono verificati su un telefono vero.
 
-## Materiali fotografici (prova, 25 dicembre 2026)
+## Materiali fotografici
 
-Si accendono con `?luce=viva&materiali=foto`. Foto CC0 di Poly Haven per pietra, legno, ferro e tela, e un suolo diverso per ogni strato (`SUOLI` in `js/materiali4.js`).
+Accesi con la luce viva; `?materiali=calcolati` li spegne. Foto CC0 di Poly Haven per pietra, legno, ferro e tela, e un suolo diverso per ogni strato (`SUOLI` in `js/materiali4.js`).
 Dove il suolo non è a lastre il terreno diventa continuo (`unito` in `js/terra4.js`). Se le foto non arrivano restano i materiali calcolati.
 Cambiare una foto: `scripts/materiali/scarica.py`, poi `VERSIONE` in `js/materiali4.js` e la tabella in `ASSETS.md`.
 Prova sul telefono: aggiungere `&fotogrammi` per vedere i fotogrammi al secondo.

@@ -7,9 +7,9 @@ const L = require('../js/luce4.js');
 const T = require('../js/terra4.js');
 const dir = path.join(__dirname, '..', 'art', 'materiali');
 
-test('materiali: spenti se non si chiedono', () => {
-  assert.equal(M.attivi(''), false);
-  assert.equal(M.attivi('?luce=viva'), false);
+test('materiali: accesi di norma, si spengono a richiesta', () => {
+  assert.equal(M.attivi(''), true);
+  assert.equal(M.attivi('?materiali=calcolati'), false);
   assert.equal(M.attivi('?luce=viva&materiali=foto'), true);
 });
 test('ogni strato ha il suo suolo, con foto presenti, leggere e di fonte dichiarata', () => {

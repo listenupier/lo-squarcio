@@ -24,6 +24,7 @@
     { densita: 0.85, ombre: false, luci: 0, lumi: false, contorno: false }
   ];
   const RESPIRO_MS = [45, 60, 110, 0];
+  const ATTESA_MS = 4000;    // con la luce viva: quanto si aspettano al massimo pietra, foto e arredi prima di mostrare quel che c'è
   const regolatori = {};
   /* tocco: una casella comoda per il dito è di 44 px; sotto, il tocco si aggancia a ciò che si può scegliere */
   const DITO_PX = 44;
@@ -506,7 +507,12 @@
     // livello di resa: vale per tutta la visita, così ogni scontro riparte da quello che andava bene nel precedente
     const regola = regolatori[QUALITA] || (regolatori[QUALITA] = creaRegolatore(QUALITA === 'alta' ? 0 : 1));
     const densita = () => Math.min(root.devicePixelRatio || 1, LIVELLI[regola.livello].densita);
-    const conOmbre = () => QUALITA === 'alta' && LIVELLI[regola.livello].ombre;
+    // ?resa=1..4: livello fisso, per provare e confrontare
+    const fissa = Number(new URLSearchParams((root.location && root.location.search) || '').get('resa'));
+    if (fissa >= 1 && fissa <= LIVELLI.length) { regola.livello = fissa - 1; regola.fermo = true; }
+    // con la luce viva le ombre restano anche quando la resa scende: toglierle farebbe rifare tutti gli shader, un blocco di oltre un secondo in pieno scontro
+    const conOmbre = () => QUALITA === 'alta' && Boolean(viva || LIVELLI[regola.livello].ombre);
+    let viva = null; // la luce viva, vedi preparaViva
     renderer.setPixelRatio(densita());
     // luce più bassa e fredda attorno, calda dove ci sono le torce: il tavolo «si accende» vicino ai personaggi
     scene.add(new THREE.AmbientLight(0xc5c1bb, 0.62));
@@ -932,7 +938,7 @@
         const g = new THREE.Group();
         // la luce è già cotta nell'atlante: nessun calcolo in più per la scheda grafica, e la pedina si legge anche al buio
         const pelle = new THREE.MeshBasicMaterial({ map: materiali.get(ric.gruppo), transparent: true });
-        const mesh = new THREE.Mesh(geo, state.v4 ? S4().vesteFigura(pelle, { giro: state.giro, vivo: 0.2, modello: true }) : root.SQ_STILE3D.vestePedina(pelle, state.strato));
+        const mesh = new THREE.Mesh(geo, state.v4 ? S4().vesteFigura(pelle, { giro: state.giro, vivo: 0.2, modello: true, viva }) : root.SQ_STILE3D.vestePedina(pelle, state.strato));
         mesh.material.color.setScalar(CHIAREZZA);
         mesh.renderOrder = 6;
         // dietro un arredo resta la sagoma
@@ -940,7 +946,7 @@
           color: entry.token.tipo === 'mostro' ? 0x8f2a30 : 0x8a8681, transparent: true, opacity: 0.34, depthWrite: false, depthFunc: THREE.GreaterDepth
         }));
         dietro.renderOrder = 5;
-        const bordo = new THREE.Mesh(geo, root.SQ_STILE3D.contorno(THREE, state.strato, [1, 1], { pedina: true, colore: state.v4 ? (entry.token.tipo === 'mostro' ? S4().COLORI.rosso : S4().COLORI.nero) : null })); // v4: rosso attorno ai nemici, o si perdono sulla pietra grigia
+        const bordo = new THREE.Mesh(geo, root.SQ_STILE3D.contorno(THREE, state.strato, [1, 1], { pedina: true, spessore: viva ? 0.011 : 0, colore: state.v4 ? (entry.token.tipo === 'mostro' && !viva ? S4().COLORI.rosso : S4().COLORI.nero) : null })); // v4: rosso attorno ai nemici, o si perdono sulla pietra grigia; con la luce viva li stacca la luce e basta un filo scuro
         bordo.renderOrder = 6;
         g.add(mesh, bordo, dietro);
         g.userData.altezza = geo.userData.altezza;
@@ -1394,25 +1400,44 @@
 
     /* stile delle tavole v4 (prova): vale solo con ?ui=aaa e sugli strati di js/scena4.js */
     const S4 = () => root.SQ_SCENA4;
-    /* «luce viva» (js/luce4.js): solo con ?luce=viva; null = tutto come sempre */
-    let viva = null;
+    /* «luce viva» (js/luce4.js): spenta con ?luce=spenta; null = tutto come prima */
     function preparaViva(stratoIdx) {
       const L = root.SQ_LUCE4, si = Boolean(state.v4 && L && L.attiva(root.location && root.location.search, stratoIdx));
       if (si === Boolean(viva)) return;
       scartaPedine(); // le figure cambiano materiale
       if (viva) { viva.butta(); viva = null; renderer.setRenderTarget(null); } else { viva = L.crea(THREE, renderer, scene, { fermo: RID, sole: S4().LUCE }); viva.livello(regola.livello); }
     }
-    /* materiali fotografici (js/materiali4.js), solo con ?materiali=foto: finché non arrivano, o se mancano, restano quelli calcolati */
+    /* materiali fotografici (js/materiali4.js): finché non arrivano, o se mancano, restano quelli calcolati */
     function preparaMateriali(stratoIdx) {
       const M = root.SQ_MATERIALI4, v = viva;
       if (!M || !renderer.capabilities.isWebGL2 || !M.attivi(root.location && root.location.search) || v.fotoDi === stratoIdx) return;
       v.fotoDi = stratoIdx;
+      v.senzaFoto = false;
       v.materiali(null);
       M.carica(THREE, stratoIdx).then((m) => {
         if (state.disposed || viva !== v || v.fotoDi !== stratoIdx) { m.butta(); return; }
         v.materiali(m);
-        if (state.mappa) { costruisciMappa(state.mappa, state.strato, arredi().pronto(state.strato, veste())); requestRender(); }
-      }).catch(() => {});
+        arrivato('foto');
+      }).catch(() => { if (viva === v && v.fotoDi === stratoIdx) { v.senzaFoto = true; arrivato('foto'); } });
+    }
+    /* con la luce viva la scena si costruisce una volta sola, quando c'è tutto: ogni passaggio intermedio si vedrebbe cambiare
+       e costerebbe al telefono altri shader da preparare. Intanto la tela resta trasparente sopra lo sfondo dello strato */
+    const attesa = { manca: new Set(), timer: 0 };
+    function mettiInAttesa(cosa) {
+      root.clearTimeout(attesa.timer);
+      attesa.manca = new Set(cosa);
+      dom.style.transition = RID ? '' : 'opacity .4s ease-out';
+      dom.style.opacity = attesa.manca.size ? '0' : '1';
+      if (attesa.manca.size) attesa.timer = root.setTimeout(() => { attesa.manca.clear(); arrivato(''); }, ATTESA_MS);
+    }
+    function arrivato(cosa) {
+      const aspettava = attesa.manca.delete(cosa) || !cosa;
+      if (state.disposed || attesa.manca.size || !state.mappa) return;
+      root.clearTimeout(attesa.timer);
+      costruisciMappa(state.mappa, state.strato, arredi() && arredi().pronto(state.strato, veste()));
+      if (state.visibilita) aggiornaFog(state.visibilita);
+      if (aspettava) dom.style.opacity = '1';
+      requestRender();
     }
     /* il liquido attorno al campo e quel che cresce o giace a terra */
     function vestiLuogo(luogo, stratoIdx, mappa) {
@@ -1509,8 +1534,9 @@
             return t;
           });
           state.pietra = { strato: stratoIdx, lastre: scena.lastre, dipinta, intero, rotto };
-          if (state.v4 && state.mappa) costruisciMappa(state.mappa, state.strato, arredi().pronto(state.strato, veste()));
-        }, () => {});
+          state.pietra.pronta = true;
+          if (state.v4) arrivato('pietra');
+        }, () => { if (state.pietra.strato === stratoIdx) { state.pietra.pronta = true; arrivato('pietra'); } });
       }
     }
 
@@ -1542,13 +1568,16 @@
       state.buio.needsUpdate = true;
       const A = arredi();
       const kit = A && A.pronto(stratoIdx, veste());
+      const M = root.SQ_MATERIALI4;
+      mettiInAttesa(viva ? [!state.pietra.pronta && 'pietra', M && M.attivi(root.location.search) && renderer.capabilities.isWebGL2 && !viva.foto && !viva.senzaFoto && 'foto', A && !kit && 'arredi'].filter(Boolean) : []);
       costruisciMappa(mappa, stratoIdx, kit);
       if (A && !kit) {
         A.carica(stratoIdx, veste()).then((k) => {
           if (state.disposed || state.mappa !== mappa) return;
+          if (viva) { arrivato('arredi'); return; }
           costruisciMappa(mappa, stratoIdx, k);
           if (state.visibilita) aggiornaFog(state.visibilita);
-        }).catch(() => {}); // senza arredi restano i blocchi semplici: si gioca lo stesso
+        }).catch(() => { if (viva && state.mappa === mappa) arrivato('arredi'); }); // senza arredi restano i blocchi semplici: si gioca lo stesso
       }
       updateCameraTransform();
       requestRender();
@@ -1566,6 +1595,7 @@
       const amb = A ? A.ambiente(stratoIdx) : { tinta: 0xffffff, sole: 0xede9e3, luce: 0xffb070 };
       dirLight.color.setHex(amb.sole);
       state.strato = stratoIdx;
+      if (attesa.manca.size) return; // manca ancora qualcosa: ci pensa arrivato()
       const celle = mappa.celle || [];
 
       if (A) {
