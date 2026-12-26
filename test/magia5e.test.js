@@ -140,7 +140,7 @@ test('elenco per l\'interfaccia: stati e motivi', () => {
   const e = MG.elenco(s, mago);
   const d = e.find((x) => x.id === 'dardo_fuoco');
   assert.equal(d.ok, true);
-  assert.equal(e.find((x) => x.id === 'luce').ok, true);
+  assert.equal(e.find((x) => x.id === 'raggio_gelo').ok, true);
   s.turno.azione = false;
   assert.equal(MG.elenco(s, mago).find((x) => x.id === 'dardo_fuoco').motivo, 'azione');
 });

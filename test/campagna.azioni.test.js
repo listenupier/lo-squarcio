@@ -12,7 +12,7 @@ test('le azioni mandate da ui.js passano tutte da campagna.js', () => {
   const camp = leggi('campagna.js');
   const mandate = new Set([...ui.matchAll(/(?:bt\(|manda\(|stringify\(|a:|puo\?)\{type:'([a-z0-9]+)'/g)].map((m) => m[1]));
   const accettate = new Set([...camp.matchAll(/case '([a-z0-9]+)'/g)].map((m) => m[1]));
-  const mancanti = [...mandate].filter((t) => !accettate.has(t) && !['ciao', 'ai_richiesta', 'tick'].includes(t));
+  const mancanti = [...mandate].filter((t) => !accettate.has(t) && !['ciao', 'ai_richiesta', 'tick', 'avanti', 'copia'].includes(t));
   assert.ok(mandate.has('asi') && mandate.has('usa') && mandate.has('voto'));
   assert.deepEqual(mancanti, []);
 });

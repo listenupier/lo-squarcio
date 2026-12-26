@@ -125,16 +125,16 @@ test('provaAbilita e tiroSalvezza applicano competenza e malus Eco su TS mentali
   assert.equal(ab.pbApplicato, 2);
   assert.equal(ab.tot, 15);
 
-  // TS SAG (NON competente per ladro, SAG 13 -> +1) con Eco 4 -> -1 stress = bonus 0
+  // TS SAG (NON competente per ladro, SAG 14 -> +2) con Eco 4 -> -1 stress = bonus 1
   pg.eco = 4;
-  const tsSag = R.tiroSalvezza(pg, 'SAG', 12, { rng: seqRng([0.5]) }); // d20 = 11 -> tot 11
-  assert.equal(tsSag.bonus, 0);
+  const tsSag = R.tiroSalvezza(pg, 'SAG', 13, { rng: seqRng([0.5]) }); // d20 = 11 -> tot 12
+  assert.equal(tsSag.bonus, 1);
   assert.equal(tsSag.ok, false);
 
   // Eco 7 -> -2 su INT/SAG/CAR, ma 0 malus su DES (competente +2, DES +3 => +5)
   pg.eco = 7;
-  const tsCar = R.tiroSalvezza(pg, 'CAR', 10, { rng: seqRng([0.5]) }); // CAR 12 (+1) - 2 = -1
-  assert.equal(tsCar.bonus, -1);
+  const tsCar = R.tiroSalvezza(pg, 'CAR', 10, { rng: seqRng([0.5]) }); // CAR 10 (+0) - 2 = -2
+  assert.equal(tsCar.bonus, -2);
   const tsDes = R.tiroSalvezza(pg, 'DES', 15, { rng: seqRng([0.45]) }); // 10 + 5 = 15
   assert.equal(tsDes.bonus, 5);
   assert.equal(tsDes.ok, true);
