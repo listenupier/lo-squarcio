@@ -98,7 +98,16 @@ const chiavePg=p=>{if(p.classe==='ecomante'&&p.razza==='umano'&&p.genere==='f'&&
  const r5=D5?.RAZZE?.[p.razza]?p.razza:Object.keys(D5?.RAZZE||{}).find(k=>D5.RAZZE[k].skinDefault===p.razza); // razza 5e -> art/pg_<razza>.webp
  const base='pg_'+(r5||skin),f=p.genere==='f'?'_f':'',bg=p.background?base+'_'+p.background+f:''; // con il background il ritratto è il suo
  return bg&&IMG?.ha?.(bg)?bg:base+f};
+/* volto dipinto di un eroe 5e: segue la figura che ha sulla mappa (js/scena4.js). grande = quello della scheda e della creazione */
+const voltoDipinto=(p,grande)=>{
+ if(!p||document.documentElement.dataset.ui!=='aaa'||!D5?.RAZZE?.[p.razza])return '';
+ const f=window.SQ_SCENA4?.dipinta({razza:p.razza,classe:p.classe,genere:p.genere},false)?.file||'';
+ if(f.startsWith('generici/'))return 'art/volti/'+f.slice(9)+'.webp';
+ return /^(borin|maren|pip|lyra|vesper)$/.test(f)?(grande?'art/crea/':'art/home/')+f+'.webp':'';
+};
+const imgVolto=(p,grande)=>{const v=voltoDipinto(p,grande);return v?`<img src="${v}" alt="" width="${grande?900:540}" height="${grande?1200:720}" decoding="async">`:''};
 const ritratto=(p,cls='')=>{
+ const dip=voltoDipinto(p);if(dip)return `<span class="pg-wrap ${esc(cls)}"><span class="art-slot pg-slot ${esc(cls)}"><img class="art-img" src="${dip}" alt="${esc(p.nome||p.razza)}" loading="lazy"></span></span>`;
  const skin=D5?.RAZZE?.[p.razza]?.skinDefault||p.razza;
  const base=INK?.ritratti?.[skin]?INK.ritratti[skin](p.gilda,cls):ART.ritratto(skin,p.gilda,cls);
  const key=chiavePg(p);
@@ -340,7 +349,7 @@ function vHome(){
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details></div></div>`;
  const tut=TUT||S5D?`<div class="mat"><div class="tit">Mai giocato di ruolo?</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Uno scontro vero, piccolo, spiegato una mossa alla volta. Due minuti.</p><button class="bt full" data-u="tutorial">Prova il tutorial</button></div></div>`:'';
  if(document.documentElement.dataset.ui==='aaa'){try{return vHomeTitolo({pre,haSalv,salv,bk,ora,eroi})}catch(e){return '<pre>'+e.stack+'</pre>'}}
- return `<div class="home-l"><div class="home-c1"><div class="hero">${heroArt('home_hero','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div></div><div class="home-c2">
+ return `<div class="home-l"><div class="home-c1"><div class="hero">${heroArt('prologo','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div></div><div class="home-c2">
  ${pre?entra:''}${riprendi}${subito}
  <div class="home-grid">${pre?'':entra}${apri}${tut}<div class="mat"><div class="tit">Sfida tra amici</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">La Corsa al Fondo: tutti contro tutti, un telefono a testa. Alleanze comprate, tradimenti, il primo che tocca il fondo vince.</p><a class="bt full" href="versus.html${NET.LOCALE?'?locale':''}" style="text-decoration:none;display:flex;width:100%;justify-content:center">Apri la Corsa al Fondo</a></div></div></div>
  <div class="row sp" style="justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap">
@@ -393,14 +402,14 @@ function prologo(){
  const s=S(),el=$('#prologo');if(!V2||!s||s.c.cap!==0||s.c.scena!=='c01_sala'||s.c.esito||LS.get('sq_prologo')===s.c.seme){el?.remove();return}
  if(el)return;
  const d=document.createElement('div');d.id='prologo';d.setAttribute('role','dialog');d.setAttribute('aria-label','Prologo');
- d.innerHTML=`<img src="${esc(IMG?.url?IMG.url(innerWidth>innerHeight?'home_hero':'titolo'):'art/titolo.webp')}" alt=""><div class="pro-t">${PROLOGO.map((t,i)=>`<p style="--i:${i}">${esc(t)}</p>`).join('')}</div><button type="button" class="bt sang" data-u="prologo_via">Rispondete alla chiamata</button>`;
+ d.innerHTML=`<img src="${esc(IMG?.url?IMG.url(innerWidth>innerHeight?'prologo':'home/verticale'):'art/prologo.webp')}" alt=""><div class="pro-t">${PROLOGO.map((t,i)=>`<p style="--i:${i}">${esc(t)}</p>`).join('')}</div><button type="button" class="bt sang" data-u="prologo_via">Rispondete alla chiamata</button>`;
  document.body.append(d);d.querySelector('button').focus({preventScroll:true});
 }
 function vTutorial(){
  const t=APP.tutorial;if(!t||!TUT)return '';
  const step=TUT.STEP[t.step],tot=TUT.STEP.length;
  const lbl={muovi:'Muovi la pedina',prova:'Tira d20 (Percezione)',attacca:'Attacca il Ratto',lumite_eco:'Accendi la lumite e controlla la Sanità'};
- let h=`<div class="hero">${heroArt('home_hero')}<div class="tx"><p>Capitolo 0 · ${t.completato?'Completato':`Passo ${t.step+1} di ${tot}`}</p><h1>Tutorial guidato</h1></div></div>`;
+ let h=`<div class="hero">${heroArt('prologo')}<div class="tx"><p>Capitolo 0 · ${t.completato?'Completato':`Passo ${t.step+1} di ${tot}`}</p><h1>Tutorial guidato</h1></div></div>`;
  h+=`<div class="board3d-wrap"><div id="board3d-tut" style="width:100%;height:100%"></div></div>${barraB3D()}`;
  if(!t.completato&&step){
   h+=`<div class="carta mt"><div class="nm">${esc(step.titolo)}</div><p class="sm" style="margin:6px 0">${esc(step.istruzione)}</p><p class="xs mut" style="margin:0;color:var(--mut)"><b>Come funziona:</b> ${esc(step.consiglio)}</p><button class="bt sang full mt" data-u="tut_step:${esc(step.azioneRichiesta)}">${esc(lbl[step.azioneRichiesta]||step.azioneRichiesta)}</button></div>`;
@@ -968,8 +977,6 @@ function poteriScheda(p,liv){
 }
 /* Crea il personaggio (stile v4, tavola di Pietro): riepilogo a righe, ogni riga apre la sua lista. Stesse azioni della creazione classica. */
 const CREA_ART='art/crea/';
-/* volti dipinti finora: si usano solo se razza e genere coincidono, altrimenti la sagoma neutra */
-const CREA_VOLTO={nano:['borin','m'],umano:['maren','f'],halfling:['pip','m'],elfo:['lyra','f'],tiefling:['vesper','m']};
 function statsAnteprima5e(N){
  const ar=N.modo==='archetipo'&&D5.ARCHETIPI.find(a=>a.id===N.archetipo);
  return {...(D5.DOTAZIONE[ar?ar.classe:N.classe]||D5.DOTAZIONE.guerriero).stats};
@@ -982,7 +989,7 @@ function vCreaV4(nPg){
  const opz=(u,on,nome,desc)=>`<button type="button" class="c4-opz" data-u="${u}" aria-pressed="${on}"><span>${esc(nome)}</span>${desc?`<small>${esc(desc)}</small>`:''}</button>`;
  const riga=(k,etichetta,valore,lista)=>`<details class="c4-riga" name="c4" data-k="c4_${k}" ${APP.aperti.has('c4_'+k)?'open':''}><summary><span>${etichetta}</span><i>${valore}</i></summary><div class="c4-lista">${lista}</div></details>`;
  const st=statsAnteprima5e(N);
- const volto=CREA_VOLTO[razza]?.[1]===(N.genere==='f'?'f':'m')?CREA_VOLTO[razza][0]:null;
+ const volto=voltoDipinto({razza,classe,genere:N.genere},1);
  const righe=[
   riga('parti','Parti da',ar?esc(ar.nome):'Da zero',D5.ARCHETIPI.map(a=>opz(`arch:${a.id}`,N.modo==='archetipo'&&N.archetipo===a.id,a.nome,`${a.ruolo} · ${D5.RAZZE[a.razza]?.nome||a.razza}, ${D5.CLASSI[a.classe]?.nome||a.classe}`)).join('')+opz('modo:custom',N.modo!=='archetipo','Da zero','Scegli tu razza, classe e paura')),
   riga('razza','Razza',esc(D5.RAZZE[razza]?.nome||razza),Object.entries(D5.RAZZE).map(([k,r])=>opz(`razza5e:${k}`,razza===k,r.nome,`${r.vel} caselle a turno${r.scurovisione?', vede al buio':''}`)).join('')),
@@ -993,7 +1000,7 @@ function vCreaV4(nPg){
   riga('genere','Genere',N.genere==='f'?'Donna':'Uomo',opz('genere:m',N.genere!=='f','Uomo','')+opz('genere:f',N.genere==='f','Donna',''))
  ].join('');
  return `<div class="c4">
- <div class="hv-sfondo c4-sfondo" aria-hidden="true"><div class="c4-palco"><img class="c4-fondo" src="${CREA_ART}fondo.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><div class="c4-bil"><img class="c4b-supporto" src="${CREA_ART}bil-supporto.webp" alt=""><div class="c4b-asta"><img class="c4b-braccio" src="${CREA_ART}bil-braccio.webp" alt=""><div class="c4b-lato sx"><img class="c4b-corde" src="${CREA_ART}bil-corde-sx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-sx.webp" alt=""></div><div class="c4b-lato dx"><img class="c4b-corde" src="${CREA_ART}bil-corde-dx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-dx.webp" alt=""></div></div></div><div class="c4-carta"><img class="c4-volto" data-razza="${esc(razza)}" src="${CREA_ART}${volto||'ignoto'}${volto?'.webp':'.svg'}" alt=""><p><b>${esc(D5.RAZZE[razza]?.nome||razza)}</b><span>${esc(D5.CLASSI[classe]?.nome||classe)}</span></p></div></div></div>
+ <div class="hv-sfondo c4-sfondo" aria-hidden="true"><div class="c4-palco"><img class="c4-fondo" src="${CREA_ART}fondo.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""><div class="c4-bil"><img class="c4b-supporto" src="${CREA_ART}bil-supporto.webp" alt=""><div class="c4b-asta"><img class="c4b-braccio" src="${CREA_ART}bil-braccio.webp" alt=""><div class="c4b-lato sx"><img class="c4b-corde" src="${CREA_ART}bil-corde-sx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-sx.webp" alt=""></div><div class="c4b-lato dx"><img class="c4b-corde" src="${CREA_ART}bil-corde-dx.webp" alt=""><img class="c4b-piatto" src="${CREA_ART}bil-piatto-dx.webp" alt=""></div></div></div><div class="c4-carta"><img class="c4-volto" data-razza="${esc(razza)}" src="${volto||CREA_ART+'ignoto.svg'}" alt=""><p><b>${esc(D5.RAZZE[razza]?.nome||razza)}</b><span>${esc(D5.CLASSI[classe]?.nome||classe)}</span></p></div></div></div>
  <section class="c4-main">
   <h2 class="c4-tit">Crea il ${PGN}</h2>
   <div class="c4-righe">${righe}
@@ -1028,7 +1035,7 @@ function datiSchedaV4(p){
  const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome+((p.potenz||{})[x.id]?' +'+p.potenz[x.id]:''),fig:NG?.immagine(x.id),ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome+((p.potenz||{}).armatura?' +'+p.potenz.armatura:''),fig:NG?.immagine(p.armatura),ico:'armatura'}]:[];if(p.scudo)arm.push({nome:'Scudo',fig:NG?.immagine('scudo'),ico:'armatura'});
- const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');
+ const volto=imgVolto(p,1)||ritratto(p,'');
  return {nome:p.nome,chi:`${razzaNm}, ${SQ.nomeClassi(p)}`,livello:liv,stats:p.stats,hp:p.hp,hpMax:hpTot,san:p.san??p.sanMax,sanMax:p.owner===DEV?p.sanMax:0,lumite:p.lumite,ca:R5.calcolaCA(p),oggetti:armi.concat(arm),poteri,volto};
 }
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
@@ -1147,7 +1154,7 @@ function mostraQr(){
  e.innerHTML=`<div class="qg-c" role="dialog" aria-label="Entra al tavolo ${esc(APP.code)}"><div class="qg-lastra">${qrTavolo()}</div><div class="qg-t"><h2>Entrate al tavolo</h2><p>Inquadrate con la fotocamera, oppure scrivete il codice nella schermata iniziale.</p><b class="qg-cod">${esc(APP.code)}</b><p class="qg-n">Vale anche per chi è uscito per sbaglio: ritrova il suo eroe.</p><div class="row"><button type="button" class="bt" data-u="copialink">Copia il link</button><button type="button" class="bt leg" data-u="qr">Chiudi</button></div></div></div>`;
 }
 /* v4: volto della serie nuova per razza (come nello scontro), altrimenti il ritratto classico */
-function voltoV4(p){const vv=typeof CREA_VOLTO!=='undefined'&&CREA_VOLTO[p.razza];if(vv&&(!p.genere||vv[1]===p.genere))return `<img src="${HOME_ART}${vv[0]}.webp" alt="" width="540" height="720" decoding="async">`;return ritratto(p)}
+function voltoV4(p){return imgVolto(p)||ritratto(p)}
 function vTavolo(){
  if(document.documentElement.dataset.ui!=='aaa'||!window.SQ_LOBBY_V4)return vTavoloClassico();
  const s=S(),p=s&&mio(),c=s?.c||{},m=s?s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato!=='morto'):[];
@@ -1196,7 +1203,7 @@ const barraB3D=()=>`<div class="b3d-barra"><div class="b3d-leg"><span><i class="
 /* fascia del gruppo e carta alleato (js/fascia-gruppo5e.js, js/carta-nemico5e.js): ritratto del PG e tocco = evidenza + carta */
 /* nella partita vera la creatura non porta con sé la scheda (ref): si prende dal gruppo */
 const schedaPg5e=id=>scontro5eAttivo()?.creature?.[id]?.ref||S()?.pgs?.[id]||null;
-function ritrattoPg5e(id){const al=scontro5eAttivo()?.creature?.[id];if(al?.alleato)return al.img?`<span class="pg-wrap">${IMG.wrap(al.img,'','pg-slot',esc(al.nome))}</span>`:'';const p=schedaPg5e(id);if(p&&document.documentElement.dataset.ui==='aaa'&&typeof CREA_VOLTO!=='undefined'){const vv=CREA_VOLTO[p.razza];if(vv&&(!p.genere||vv[1]===p.genere))return `<img src="${HOME_ART}${vv[0]}.webp" alt="" width="540" height="720" decoding="async">`}try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
+function ritrattoPg5e(id){const al=scontro5eAttivo()?.creature?.[id];if(al?.alleato)return al.img?`<span class="pg-wrap">${IMG.wrap(al.img,'','pg-slot',esc(al.nome))}</span>`:'';const p=schedaPg5e(id);const vd=imgVolto(p);if(vd)return vd;try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
 function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!pedine)return pedine;
  return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];let img='',aspetto=null; // aspetto = chi disegnare come miniatura (js/pedine3d.js)
