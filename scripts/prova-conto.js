@@ -1,0 +1,106 @@
+/* Prova completa dell'account, con Firebase finto (emulatori) e PeerJS vero su questa macchina.
+   Si lancia con scripts/prova-conto.sh. Uso diretto: node scripts/prova-conto.js <cartella della demo> <config.json> [cartella foto] */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const [, , DIR, CONF, FOTO] = process.argv, PORTA = 8093, PEER = 9093, U = `http://localhost:${PORTA}/`;
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const server = http.createServer((q, a) => { let p = path.join(DIR, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': MIME[p.split('.').pop()] || 'application/octet-stream' }); a.end(e ? '' : b); }); });
+let ko = 0; const errori = [];
+const dici = (t, ok, x = '') => { if (!ok) ko++; console.log((ok ? 'ok  ' : 'KO  ') + t + (x ? ' (' + x + ')' : '')); };
+const GIORNO = 864e5;
+
+(async () => {
+  await new Promise((r) => server.listen(PORTA, r));
+  require('peer').PeerServer({ port: PEER, host: '127.0.0.1', path: '/' });
+  const b = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  // un telefono nuovo; `dopo` sposta avanti il suo orologio
+  async function telefono(nome, dopo = 0, contesto) {
+    const c = contesto || await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'it-IT' });
+    const p = await c.newPage();
+    p.on('pageerror', (e) => errori.push(nome + ': ' + e.message));
+    await p.route('**/lib/peerjs.min.js**', async (r) => { const x = await r.fetch(); r.fulfill({ response: x, body: await x.text() + `;(()=>{const P=window.Peer;window.Peer=class extends P{constructor(a,b){if(typeof a==='object'){b=a;a=undefined}super(a,{...(b||{}),host:'127.0.0.1',port:${PEER},path:'/',secure:false,config:{iceServers:[]}})}}})();` }); });
+    await p.route('**/js/campagna.js**', async (r) => { const x = await r.fetch(); r.fulfill({ response: x, body: await x.text() + ';(()=>{const C=window.SQ_C,a=C.applica;C.applica=(S,...z)=>{window.__S=S;return a(S,...z)}})();' }); });
+    await p.addInitScript(({ conf, dopo }) => {
+      window.SQ_FIREBASE = conf; window.SQ_FIREBASE_PROVA = { host: '127.0.0.1', auth: 9099, firestore: 8085, pausa: 1500 };
+      if (dopo) { const D = Date, n = D.now.bind(D); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(n() + dopo); } static now() { return n() + dopo; } }; }
+    }, { conf: JSON.parse(fs.readFileSync(CONF, 'utf8')), dopo });
+    await p.goto(U); await p.waitForSelector('.hv, .home-l', { state: 'attached' }); p.c = c;
+    return p;
+  }
+  const attendi = (p, f, a, ms = 15000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
+  const foto = (p, n) => (FOTO ? p.screenshot({ path: path.join(FOTO, n + '.png') }) : null);
+  const tocca = (p, s) => p.evaluate((q) => document.querySelector(q).click(), s);
+  const mem = (p, k) => p.evaluate((x) => { for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (n.endsWith(x)) return JSON.parse(localStorage[n]); } return null; }, k);
+  async function accedi(p, mail, nuovo) {
+    await p.waitForSelector('[data-u="conto"]', { state: 'attached' }); await tocca(p, '[data-u="conto"]'); await p.waitForSelector('dialog.ct');
+    await p.fill('#ct-mail', mail); await p.fill('#ct-pw', 'segreta1'); await p.click(`[data-c="${nuovo ? 'registra' : 'email'}"]`);
+    return attendi(p, () => !document.querySelector('dialog.ct') && [...document.querySelectorAll('[data-u="conto"]')].some((x) => x.textContent === 'Il tuo account'));
+  }
+  const sulCloud = (p) => attendi(p, () => { const S = window.__S; return S && S.nube === true; });
+  const tavolo = (p) => attendi(p, () => /Tavolo [A-Z0-9]{4}/.test(document.querySelector('#stato').textContent));
+  const collegato = (p) => attendi(p, () => /Collegato al tavolo/.test(document.querySelector('#stato').textContent));
+  const S = (p) => p.evaluate(() => { const s = window.__S; return s && { nome: s.nome, cap: s.c.cap, rev: s.rev, id: s.idPartita, eroi: s.membri.map((i) => s.pgs[i].nome), san: s.membri.map((i) => s.pgs[i].san), owner: s.membri.map((i) => s.pgs[i].owner) }; });
+
+  /* prima sera: Pietro ospita, Luca si siede */
+  const pietro = await telefono('pietro'); await foto(pietro, '1-home');
+  await tocca(pietro, '[data-u="conto"]'); await pietro.waitForSelector('dialog.ct'); await foto(pietro, '2-accedi');
+  await pietro.fill('#ct-mail', 'pietro@prova.it'); await pietro.fill('#ct-pw', 'sbagliata'); await pietro.click('[data-c="email"]');
+  dici('password sbagliata: lo dice in italiano', await attendi(pietro, () => /sbagliata/.test(document.querySelector('.ct-msg').textContent)));
+  await pietro.click('[data-c="chiudi"]');
+  dici('Pietro crea l\'account', await accedi(pietro, 'pietro@prova.it', true));
+  await tocca(pietro, '[data-u="rapida:muro"]'); dici('Pietro apre il tavolo', await tavolo(pietro));
+  const codice = await mem(pietro, 'sq_hostcode');
+  const luca = await telefono('luca'); await accedi(luca, 'luca@prova.it', true);
+  await luca.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click()); await luca.waitForSelector('#pn', { state: 'attached' });
+  await luca.evaluate(() => { document.querySelector('[data-u="arch:scintilla"]')?.click(); document.querySelector('#pn').value = 'Lyra'; document.querySelector('[data-u="crea"]').click(); });
+  await luca.evaluate((c) => { document.querySelector('[data-u="tab:gioco"]').click(); document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, codice);
+  dici('Luca entra al tavolo', await collegato(luca));
+  await luca.waitForSelector('[data-u^="unisci:"]', { state: 'attached', timeout: 15000 }).then(() => tocca(luca, '[data-u^="unisci:"]'), () => {});
+  dici('due eroi al tavolo', await attendi(pietro, () => window.__S.membri.length === 2));
+  dici('la partita è nell\'account', await sulCloud(pietro), JSON.stringify(await S(pietro)));
+  await luca.waitForTimeout(4000); // l'ospite si siede anche nell'account
+  const prima = await S(pietro);
+  await pietro.c.close(); await luca.c.close();
+
+  /* due settimane dopo, telefoni nuovi e vuoti: Pietro non c'è, riapre Luca */
+  const luca2 = await telefono('luca2', 14 * GIORNO);
+  dici('Luca entra da un telefono nuovo', await accedi(luca2, 'luca@prova.it'));
+  dici('vede la partita e il suo eroe', await attendi(luca2, () => /Giochi Lyra con Borin/.test(document.querySelector('.pt')?.textContent || '')), await luca2.evaluate(() => document.querySelector('.pt')?.innerText.replace(/\n/g, ' ')));
+  await foto(luca2, '3-le-tue-partite');
+  await tocca(luca2, '[data-u^="partita:"]');
+  dici('Luca riapre il tavolo senza Pietro', await tavolo(luca2));
+  await luca2.waitForTimeout(3000); const mezzo = await S(luca2);
+  dici('stesso capitolo, stessi eroi, Sanità di tutti intatta', JSON.stringify([mezzo.cap, mezzo.eroi, mezzo.san, mezzo.id]) === JSON.stringify([prima.cap, prima.eroi, prima.san, prima.id]), JSON.stringify(mezzo));
+  dici('Lyra è sua', mezzo.owner[1] === await mem(luca2, 'sq_dev'));
+  await foto(luca2, '4-riaperta');
+  // si gioca: un capitolo avanti, e Luca vota
+  await luca2.evaluate(() => { document.querySelector('#prologo button')?.click(); document.querySelector('[data-u="tab:gioco"]').click(); });
+  await luca2.waitForSelector(`#app [data-a*='"voto"']`, { state: 'attached' });
+  await luca2.evaluate(() => { const s = window.__S; s.c.cap = 3; s.nube = false; document.querySelector(`#app [data-a*='"voto"']`).click(); });
+  dici('quello che ha giocato è nell\'account', await sulCloud(luca2)); const dopo = await S(luca2);
+
+  /* Pietro torna mentre Luca ha ancora il tavolo aperto, poi quando è chiuso */
+  const pietro2 = await telefono('pietro2', 14 * GIORNO); await accedi(pietro2, 'pietro@prova.it');
+  dici('Pietro vede una copia sola, al capitolo 4', await attendi(pietro2, () => document.querySelectorAll('.pt-riga').length === 1 && /Capitolo 4/.test(document.querySelector('.pt').textContent)), await pietro2.evaluate(() => document.querySelector('.pt')?.innerText.replace(/\n/g, ' ')));
+  await tocca(pietro2, '[data-u^="partita:"]');
+  dici('il tavolo è aperto da Luca: Pietro si siede lì', await collegato(pietro2));
+  await pietro2.c.close(); await luca2.c.close();
+  const pietro3 = await telefono('pietro3', 15 * GIORNO); await accedi(pietro3, 'pietro@prova.it'); await attendi(pietro3, () => document.querySelector('.pt-riga'));
+  await tocca(pietro3, '[data-u^="partita:"]'); dici('Luca non c\'è: Pietro riapre lui', await tavolo(pietro3)); await pietro3.waitForTimeout(2500);
+  const fine = await S(pietro3); dici('riparte da dove è arrivato Luca', fine.cap === 3 && fine.rev >= dopo.rev && fine.id === prima.id, JSON.stringify(fine));
+
+  /* telefono di Pietro con la copia vecchia ancora in memoria, che si riapre da sola */
+  await pietro3.evaluate(() => { for (const k of Object.keys(localStorage)) if (/sq_lobby$|sq_partita_/.test(k)) { const x = JSON.parse(localStorage[k]); x.c.cap = 0; x.rev = 1; localStorage[k] = JSON.stringify(x); } });
+  
+  await pietro3.reload(); await tavolo(pietro3);
+  dici('una copia vecchia sul telefono si aggiorna da sola', await attendi(pietro3, () => window.__S && window.__S.c.cap === 3));
+
+  /* un estraneo con un account non vede niente */
+  const zoe = await telefono('zoe'); await accedi(zoe, 'zoe@prova.it', true); await zoe.waitForTimeout(1500);
+  dici('un altro account non vede le partite', await zoe.evaluate(() => !document.querySelector('.pt-riga')));
+  /* senza account: due partite sullo stesso telefono, nessuna si perde */
+  const senza = await telefono('senza');
+  for (const e of ['muro', 'ombra']) { await tocca(senza, `[data-u="rapida:${e}"]`); await tavolo(senza); await senza.waitForTimeout(800); await senza.evaluate(() => document.querySelector('#prologo button')?.click()); await senza.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await senza.waitForSelector('[data-u="chiudi"]', { state: 'attached' }); await tocca(senza, '[data-u="chiudi"]'); await tocca(senza, '[data-u="chiudi"]'); await senza.waitForSelector('.pt-riga', { state: 'attached' }); }
+  dici('senza account: due partite, tutte e due nell\'elenco', await senza.evaluate(() => document.querySelectorAll('.pt-riga').length === 2)); await foto(senza, '5-senza-account');
+  dici('nessun errore in pagina', !errori.length, errori.join(' | '));
+  await b.close(); console.log(ko ? ko + ' prove fallite' : 'tutto a posto'); process.exit(ko ? 1 : 0);
+})().catch((e) => { console.error(e, errori); process.exit(1); });
