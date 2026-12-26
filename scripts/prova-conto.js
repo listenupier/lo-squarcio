@@ -101,6 +101,34 @@ const GIORNO = 864e5;
   const senza = await telefono('senza');
   for (const e of ['muro', 'ombra']) { await tocca(senza, `[data-u="rapida:${e}"]`); await tavolo(senza); await senza.waitForTimeout(800); await senza.evaluate(() => document.querySelector('#prologo button')?.click()); await senza.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await senza.waitForSelector('[data-u="chiudi"]', { state: 'attached' }); await tocca(senza, '[data-u="chiudi"]'); await tocca(senza, '[data-u="chiudi"]'); await senza.waitForSelector('.pt-riga', { state: 'attached' }); }
   dici('senza account: due partite, tutte e due nell\'elenco', await senza.evaluate(() => document.querySelectorAll('.pt-riga').length === 2)); await foto(senza, '5-senza-account');
+  /* si entra a metà partita, senza perderla */
+  const nelGioco = async (p, mail, nuovo) => {
+    await p.waitForSelector('#tabs .tab-conto', { state: 'attached' }); await tocca(p, '#tabs .tab-conto'); await p.waitForSelector('dialog.ct');
+    await p.fill('#ct-mail', mail); await p.fill('#ct-pw', 'segreta1'); await p.click(`[data-c="${nuovo ? 'registra' : 'email'}"]`);
+    return attendi(p, () => !document.querySelector('dialog.ct') && !document.querySelector('.tab-conto') && window.__S);
+  };
+  const mia = async (p) => { const s = await S(p), d = await mem(p, 'sq_dev'); return s && s.owner.includes(d) ? s : null; };
+  const sola = await telefono('sola'); await tocca(sola, '[data-u="rapida:muro"]'); await tavolo(sola); await sola.waitForTimeout(800); await sola.evaluate(() => document.querySelector('#prologo button')?.click()); await sola.waitForTimeout(6000); const s1 = await S(sola);
+  await foto(sola, '6-accedi-in-partita');
+  dici('accesso a metà partita: si resta nella partita', await nelGioco(sola, 'sola@prova.it', true) && (await mia(sola))?.id === s1.id && await tavolo(sola));
+  const terzo = await telefono('terzo'); await accedi(terzo, 'sola@prova.it');
+  dici('la partita aperta è salita nell\'account', await attendi(terzo, () => /Giochi Borin/.test(document.querySelector('.pt')?.textContent || '')));
+  await sola.waitForTimeout(3000); await foto(sola, '8-dentro-la-partita'); await sola.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await sola.waitForTimeout(600); await foto(sola, '9-lobby');
+  const sola2 = await telefono('sola2'); await tocca(sola2, '[data-u="rapida:ombra"]'); await tavolo(sola2); await sola2.waitForTimeout(800); const s2 = await S(sola2);
+  await sola2.evaluate(() => document.querySelector('#prologo button')?.click());
+  await nelGioco(sola2, 'sola@prova.it'); await sola2.waitForTimeout(4000); await tavolo(sola2); const s3 = await mia(sola2);
+  dici('secondo telefono, accesso a metà di un\'altra partita: stessa partita e stesso eroe', s3?.id === s2.id && s3.eroi[0] === s2.eroi[0], JSON.stringify(s3));
+  /* un ospite entra nel suo account, già usato altrove, a metà partita */
+  const cod = await mem(sola2, 'sq_hostcode'), osp = await telefono('ospite');
+  await osp.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click()); await osp.waitForSelector('#pn', { state: 'attached' });
+  await osp.evaluate(() => { document.querySelector('[data-u="arch:scintilla"]')?.click(); document.querySelector('#pn').value = 'Ivo'; document.querySelector('[data-u="crea"]').click(); });
+  await osp.evaluate((c) => { document.querySelector('[data-u="tab:gioco"]').click(); document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, cod);
+  await collegato(osp); await osp.waitForSelector('[data-u^="unisci:"]', { state: 'attached', timeout: 15000 }).then(() => tocca(osp, '[data-u^="unisci:"]'), () => {});
+  await attendi(sola2, () => window.__S.membri.length === 2);
+  await nelGioco(osp, 'luca@prova.it'); await osp.waitForTimeout(4000); await collegato(osp); await osp.waitForTimeout(1500);
+  const dOsp = await mem(osp, 'sq_dev'), alTavolo = await S(sola2);
+  await foto(osp, '7-ospite-rientrato');
+  dici('un ospite entra a metà partita: il suo eroe è ancora suo', alTavolo.eroi.length === 2 && alTavolo.owner[1] === dOsp, JSON.stringify({ alTavolo, dOsp, vede: await osp.evaluate(() => document.querySelector('#app').innerText.slice(0, 300)) }));
   dici('nessun errore in pagina', !errori.length, errori.join(' | '));
   await b.close(); console.log(ko ? ko + ' prove fallite' : 'tutto a posto'); process.exit(ko ? 1 : 0);
 })().catch((e) => { console.error(e, errori); process.exit(1); });
