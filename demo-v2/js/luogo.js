@@ -25,6 +25,7 @@ const SEGNI={
  candela:`<path ${T} d="M38 84h24V48H38zM30 84h40M50 48v-8"/><path fill="currentColor" d="M50 12c9 11 8 22 0 26-8-4-9-13 0-26z"/>`,
  uncino:`<path ${T} d="M56 14v36c0 6 4 9 4 18a18 18 0 0 1-36 0c0-5 2-9 5-12M29 56l-9 3M29 56l3 9"/><circle cx="56" cy="14" r="6" ${T}/>`,
  goccia:`<path ${T} d="M50 14c15 21 24 33 24 47a24 24 0 0 1-48 0c0-14 9-26 24-47z"/><path ${T} d="M38 62c0 8 5 12 11 13"/>`,
+ chiave:`<circle cx="34" cy="34" r="17" ${T}/><path ${T} d="M46 46l36 36M70 70l9-9M59 59l8-8"/>`,
  occhio:`<path ${T} d="M10 50c12-19 26-27 40-27s28 8 40 27c-12 19-26 27-40 27S22 69 10 50z"/><circle cx="50" cy="50" r="12" fill="currentColor"/><path ${T} d="M50 12v-4M24 18l-3-5M76 18l3-5"/>`};
 const segno=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${SEGNI[k]||''}</svg>`;
 
@@ -155,5 +156,5 @@ function aggiorna(nuova,f){
  if(v.ultimo&&v.ultimo.n!==ultimoN){ultimoN=v.ultimo.n;return accaduto(v.ultimo)}
  if(!attende){disegna();scriviCarta()}
 }
-root.SQ_LUOGO={...PURO,aggiorna};
+root.SQ_LUOGO={...PURO,aggiorna,segno};
 })(typeof window!=='undefined'?window:globalThis);

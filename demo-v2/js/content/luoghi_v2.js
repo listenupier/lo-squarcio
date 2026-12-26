@@ -49,17 +49,20 @@ const LUOGHI={
    testi:[{scena:'c05_prigione',req:{segno:'c01_cantiniere_libero'},testo:'Vi riconosce prima lui. «Voi. Lo scolo.» Muove appena le mani legate. «Ero fuori. Sono tornato giù per gli altri.»'}]}
  }
 };
+/* i giochi di squadra (giochi_v2.js) entrano nella storia dalla stessa porta */
+const GIO=typeof module!=='undefined'?require('./giochi_v2.js'):root.SQ_GIOCHI_V2;
+const GIOCHI=GIO?GIO.GIOCHI:{},TUTTI=[...Object.values(LUOGHI),...Object.values(GIOCHI)];
 /* scelte in più nelle scene dopo; «evita» = stessa esperienza dello scontro che si salta */
 function conLuoghi(scene){
- const agg=Object.values(LUOGHI).flatMap(l=>l.poi?.scelte||[]);
- return scene.map(sc=>{const l=LUOGHI[sc.id],a=agg.filter(x=>x.scena===sc.id);if(!l&&!a.length)return sc;
+ const agg=TUTTI.flatMap(l=>l.poi?.scelte||[]);
+ return scene.map(sc=>{const l=LUOGHI[sc.id],g=GIOCHI[sc.id],a=agg.filter(x=>x.scena===sc.id);if(!l&&!g&&!a.length)return sc;
   const con=(sc.scelte||[]).map(o=>o.ok).find(e=>e&&e.scontro);
-  return{...sc,...(l?{luogo:sc.id}:{}),scelte:[...sc.scelte,...a.map(({scena,ok,...o})=>{const{evita,...e}=ok;
+  return{...sc,...(l?{luogo:sc.id}:{}),...(g?{gioco:sc.id}:{}),scelte:[...sc.scelte,...a.map(({scena,ok,...o})=>{const{evita,...e}=ok;
    return{...o,vai:e.vai,ok:{...e,...(evita&&con?{evitato:{scontro:con.scontro.slice(),...(con.variante?{variante:{...con.variante}}:{})}}:{})}}})]}});
 }
-const poi=k=>Object.values(LUOGHI).flatMap(l=>(l.poi||{})[k]||[]);
+const poi=k=>TUTTI.flatMap(l=>(l.poi||{})[k]||[]);
 /* segni che nascono frugando, non da una scelta scritta: servono al canone e al controllo dei contenuti */
-const segni=()=>Object.values(LUOGHI).flatMap(l=>[...l.punti.map(p=>p.da.segno),...Object.values(l.fine).map(f=>f.segno)]).filter(Boolean);
+const segni=()=>Object.values(LUOGHI).flatMap(l=>[...l.punti.map(p=>p.da.segno),...Object.values(l.fine).map(f=>f.segno)]).concat(GIO?GIO.segni():[]).filter(Boolean);
 const API={LUOGHI,conLuoghi,poi,segni};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_LUOGHI_V2=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

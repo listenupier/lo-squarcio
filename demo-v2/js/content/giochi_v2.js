@@ -1,0 +1,65 @@
+/* Il Baratro v2 — giochi di squadra (regole js/giochi5e.js, schermo js/giochi.js): testi, comandi, premi.
+   Si giocano prima delle scelte della scena: le scelte restano tutte.
+   fine: 'bene' | 'male' con premi e segno; poi = che cosa cambia più avanti (scelte, pesi, testi, come in luoghi_v2.js).
+   Testi: mai dire se un eroe è uomo o donna. */
+(function(root){
+'use strict';
+const GIOCHI={
+ c02_cella:{
+  tipo:'ferri',titolo:'La sedia di ferro',fondo:'cap_02',
+  testo:'La Maestra è chiusa nella sedia da cinque serrature. Chi le ha montate ha previsto che qualcuno venisse a liberarla: se ne aprite una nel momento sbagliato, le altre stringono.',
+  regola:'Ogni telefono sa cose diverse. Non mostratelo: ditelo a voce.',
+  regolaSolo:'Leggi gli indizi e trova l\'ordine delle cinque serrature.',
+  comincia:'Avvicinatevi alla sedia',
+  /* posti sul disegno cap_02, in centesimi; il nome del posto è l'unica cosa che vedono tutti */
+  posti:[{id:'petto',x:35,y:41,nome:'petto'},{id:'polso_sx',x:29.3,y:55,nome:'polso sinistro'},{id:'polso_dx',x:40.8,y:53.5,nome:'polso destro'},{id:'piede_sx',x:26.2,y:87,nome:'caviglia sinistra'},{id:'piede_dx',x:47.5,y:77,nome:'caviglia destra'}],
+  segni:{candela:'la Candela',uncino:'l\'Uncino',goccia:'la Goccia',occhio:'l\'Occhio',chiave:'la Chiave'},
+  metalli:{oro:'la serratura d\'oro',rame:'la serratura di rame',argento:'la serratura d\'argento',piombo:'la serratura di piombo',ottone:'la serratura d\'ottone'},
+  sbaglio:'Le altre serrature scattano di un dente. La Maestra perde il fiato.',
+  fine:{
+   bene:{segno:'c02_sedia_aperta',xp:25,titolo:'I ferri sono aperti',testo:'L\'ultima serratura cade sul pavimento. La Maestra respira fino in fondo, per la prima volta da giorni. Restano solo le funi, e quelle non fanno male a nessuno.'},
+   male:{segno:'c02_sedia_forzata',eco:1,titolo:'I ferri cedono male',testo:'Il meccanismo si blocca e poi salta tutto insieme. La Maestra non grida. Respira corto, e ci mette molto a ricominciare. «È aperta», dice. «Va bene lo stesso.»'}},
+  poi:{
+   testi:[{scena:'c02_diario',req:{segno:'c02_sedia_aperta'},testo:'Parla senza fermarsi a prendere fiato, e guarda le scale. «Quello che verrà a cercarmi cammina appeso a una rotaia. Se lo fate scendere, zoppica.»'},
+    {scena:'c02_diario',req:{segno:'c02_sedia_forzata'},testo:'Ogni tre parole deve fermarsi. Dice solo quelle che servono.'}],
+   pesi:[{scene:['c02_tenda'],se:{segno:'c02_sedia_aperta'},vita:.85,testo:'La Maestra vi ha detto dove colpirlo.'}]}
+ },
+ c03_porto:{
+  tipo:'manovra',titolo:'La nave appesa',fondo:'giochi/porto',nave:'giochi/nave',
+  testo:'Una catena del porto cede con un colpo secco. Una nave della Compagnia resta appesa a un gancio solo, con la gente sopra. Un uomo vi spinge verso le leve: «Tiratela su, o viene giù tutto!»',
+  regola:'Sul tuo telefono leggi un ordine, ma la leva ce l\'ha un altro. Gridaglielo. Intanto ascolta: qualcuno sta chiamando le tue.',
+  regolaSolo:'Leggi l\'ordine e muovi la leva giusta prima che scada.',
+  comincia:'Alle leve',
+  /* v = posizioni della leva; t = come si legge l'ordine */
+  comandi:[
+   {id:'argano',nome:'Argano',v:['1','2','3','4'],t:'Argano sul {v}'},
+   {id:'timone',nome:'Timone',v:['sinistra','dritto','destra'],t:'Timone: {v}'},
+   {id:'freno',nome:'Freno',v:['molla','tira'],t:'Freno: {v}'},
+   {id:'zavorra',nome:'Zavorra',v:['poca','mezza','tutta'],t:'Zavorra: {v}'},
+   {id:'vela',nome:'Vela',v:['chiusa','mezza','piena'],t:'Vela: {v}'},
+   {id:'campana',nome:'Campana',v:['1','2','3'],t:'Campana: rintocco {v}'},
+   {id:'pompa',nome:'Pompa',v:['ferma','piano','forte'],t:'Pompa: {v}'},
+   {id:'lanterna',nome:'Lanterna',v:['spenta','rossa','verde'],t:'Lanterna: {v}'},
+   {id:'gru',nome:'Gru',v:['bassa','media','alta'],t:'Gru: {v}'},
+   {id:'botola',nome:'Botola',v:['chiusa','aperta'],t:'Botola: {v}'},
+   {id:'carrucola',nome:'Carrucola',v:['1','2','3','4'],t:'Carrucola sul {v}'},
+   {id:'puntello',nome:'Puntello',v:['dentro','fuori'],t:'Puntello: {v}'},
+   {id:'ancora',nome:'Ancora',v:['su','giù'],t:'Ancora: {v}'},
+   {id:'verricello',nome:'Verricello',v:['A','B','C'],t:'Verricello su {v}'},
+   {id:'gancio',nome:'Gancio',v:['corto','medio','lungo'],t:'Gancio: {v}'},
+   {id:'passerella',nome:'Passerella',v:['ritira','stendi'],t:'Passerella: {v}'}],
+  fine:{
+   bene:{segno:'c03_nave_salva',xp:25,lumite:15,titolo:'La nave è salva',testo:'Lo scafo tocca la banchina e nessuno esulta: scendono in fila, e ognuno vi mette in mano qualcosa. Sono quindici di lumite a testa. Il capitano della nave non dice niente. Si toglie il cappello, e lo tiene in mano finché non siete passati.'},
+   male:{segno:'c03_nave_persa',eco:1,titolo:'La nave è andata',testo:'L\'ultimo gancio si apre piano, come una mano stanca. La nave scende nella nebbia senza un rumore. Il rumore arriva dopo, da molto sotto. Metà della gente era riuscita a saltare.'}},
+  poi:{
+   testi:[{scena:'c03_porto',req:{segno:'c03_nave_salva'},testo:'«Quella nave era mia», dice, e guarda le vostre mani. «Non lo dimentico. Di solito mi conviene.»'},
+    {scena:'c03_porto',req:{segno:'c03_nave_persa'},testo:'«Quella nave era mia», dice. Non alza la voce. «Avete provato. Qui, di solito, non prova nessuno.»'},
+    {scena:'c03_notte',req:{segno:'c03_nave_salva'},testo:'Questa volta, quando dice «protezione», guarda verso il porto, dove la nave è ancora al suo gancio.'}],
+   scelte:[{scena:'c03_notte',t:'Ricordategli chi ha salvato la nave',req:{segno:'c03_nave_salva'},prova:null,
+    ok:{testo:'Aldric fa per parlare, poi ci ripensa. Strappa un foglio dal registro e lo brucia alla candela. «Il conto era quello», dice. «Siamo pari. Non fateci l\'abitudine.»',xp:15,segno:'c03_conto_pari',vai:'fine_capitolo'}}]}
+ }
+};
+const segni=()=>Object.values(GIOCHI).flatMap(g=>Object.values(g.fine).map(f=>f.segno)).filter(Boolean);
+const API={GIOCHI,segni};
+if(typeof module!=='undefined')module.exports=API;else root.SQ_GIOCHI_V2=API;
+})(typeof globalThis!=='undefined'?globalThis:this);

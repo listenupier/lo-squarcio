@@ -8,6 +8,7 @@ const CONF=node?require('./content/confidenze_v2.js'):root.SQ_CONFIDENZE_V2;
 const G=node?{}:root;
 const VIS=node?require('./visioni5e.js'):root.SQ_VISIONI;
 const LU=node?require('./luogo5e.js'):root.SQ_LUOGO5E;
+const GI=node?require('./giochi5e.js'):root.SQ_GIOCHI5E;
 const LUC=node?require('./content/luoghi_v2.js'):root.SQ_LUOGHI_V2;
 const {OGGETTI,RAZZE,GILDE}=SQ.D;
 const _=SQ._;
@@ -533,6 +534,23 @@ function chiudiLuogo(S){
  _.log(S,`${c.esito.testo} ${res?'('+res+')':''}`,e==='scoperti'?'fail':'','');
  if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}
 }
+/* ---------- giochi di squadra (js/giochi5e.js) ----------
+   La scena ha «gioco»: si gioca una volta sola, prima delle scelte. c.giochi = {scena: com'è andata}. */
+const scenaGioco=S=>{const c=S&&S.c,sc=GI&&c&&c.fase==='scena'&&!c.esito&&c.scena&&C.SCENE[c.scena],m=sc&&sc.gioco?membri(S):null;return m&&m.length&&m.every(p=>p.v5e&&p.stats)&&GI.def(sc.gioco)?sc.gioco:null};
+C.gioco=S=>{const id=scenaGioco(S);return id&&!(S.c.giochi||{})[id]&&!Object.keys(S.c.voti||{}).length?id:null};
+/* anche a gioco finito, finché si è in quella scena: ognuno legge com'è andata e poi tocca «Avanti» */
+C.vistaGioco=(S,pid)=>{const id=C.gioco(S)||(S&&S.c&&S.c.gioco?.fine&&S.c.gioco.fine!=='saltato'&&scenaGioco(S)===S.c.gioco.id?S.c.gioco.id:null);return id?GI.vista(S,id,presenti(S),pid):null};
+function azioneGioco(S,p,a){
+ const c=S.c,id=C.gioco(S);if(!id)return a.k==='batti'?'nulla':'Qui non c\'è niente da fare';
+ const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v});
+ if(r.errore)return r.errore;if(r.nulla)return a.k==='batti'?'nulla':undefined;
+ c.gioco=r.g;const G=GI.def(id);
+ if(r.effetto){applicaEffetti(S,r.effetto,p);_.log(S,G.sbaglio,'fail',p.nome)}
+ if(!r.g.fine)return;
+ c.giochi=c.giochi||{};c.giochi[id]=r.g.fine;const f=G.fine[r.g.fine];if(!f)return;
+ const{titolo,testo,...eff}=f;c.gioco.res=applicaEffetti(S,{...eff,tutti:1},C.lettore(S));_.log(S,`${testo} ${c.gioco.res?'('+c.gioco.res+')':''}`,r.g.fine==='bene'?'crit':'fail','');
+ if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null}
+}
 function risolviScena(S){
  if(C.luogo(S))return chiudiLuogo(S);
  const c=S.c,sc=C.scena(S),opts=C.scelte(S,sc);if(!sc||!opts.length)return;
@@ -595,6 +613,7 @@ C.applica=(S,a,ctx)=>{
   if(v.tipo==='strada'&&!SQ.raggiungibili(S).includes(a.v))return 'Strada non valida';
   if(v.tipo==='riposo'&&![0,1].includes(a.v))return 'Scelta non valida';
   c.voti[p.id]=a.v;if(!c.votoT)c.votoT=Date.now();if(tuttiVotato(S))return risolvi(S);return}
+ case 'gioco':{if(a.k==='batti')return azioneGioco(S,null,a);if(!mio||p.stato!=='ok')return 'Non puoi farlo adesso';return azioneGioco(S,p,a)}
  case 'luogo':{if(!mio||p.stato!=='ok')return 'Non puoi farlo adesso';return azioneLuogo(S,p,a)}
  case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'Niente da fare';const e=c.esito;
   if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0,da:e.da||null,alleato:e.alleato||null};return avviaScontro(S)}

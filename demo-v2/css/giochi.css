@@ -1,0 +1,123 @@
+/* Giochi di squadra (js/giochi.js): la sedia di ferro e la nave appesa */
+#squadra{--serif:"Playfair Display","Noto Serif",Georgia,serif;position:fixed;inset:0;z-index:14;overflow:hidden;background:#060505;color:#e4dac2;font-family:"Noto Serif",Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#squadra[hidden],#squadra [hidden]{display:none!important}
+body.con-gioco{overflow:hidden}
+body.con-gioco #app{visibility:hidden}
+:root[data-ui=aaa] body.con-gioco header.top{background:linear-gradient(rgba(6,5,5,.85),transparent)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:20}
+#squadra .gi-quadro{position:absolute;aspect-ratio:16/9;container-type:size}
+#squadra .gi-fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#squadra .gi-velo,#squadra .gi-rosso{position:absolute;inset:0;pointer-events:none}
+#squadra .gi-rosso{z-index:60;opacity:calc(var(--q,0)*.7);background:radial-gradient(95% 95% at 50% 50%,transparent 45%,rgba(140,20,22,.85));transition:opacity .6s}
+#squadra.male .gi-rosso{animation:gi-lampo .8s ease-out}
+@keyframes gi-lampo{0%{opacity:0}18%{opacity:1}}
+#squadra.male .gi-quadro{animation:gi-trema .5s linear}
+@keyframes gi-trema{0%,100%{translate:0 0}20%{translate:-9px 4px}45%{translate:7px -4px}70%{translate:-4px 2px}}
+#squadra button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#squadra button:focus-visible{outline:2px solid #e8b65c;outline-offset:3px}
+#squadra h2,#squadra h3,#squadra h4{font-family:var(--serif)!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;color:#f4e8cb!important;margin:0}
+#squadra .gi-salta{position:absolute;z-index:70;right:max(16px,env(safe-area-inset-right));top:58px;min-height:44px;padding:6px 14px;border:0;background:none;color:#c9bfa9;font:italic 400 15px/1.2 var(--serif);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(228,218,194,.35)}
+
+/* carta d'inizio e di fine */
+#squadra .gi-carta{position:absolute;z-index:65;inset:0;display:none;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px max(9vw,env(safe-area-inset-left)) 20px;background:linear-gradient(90deg,rgba(7,6,6,.93) 38%,rgba(7,6,6,.5) 64%,transparent 82%);overflow:auto}
+#squadra .gi-carta.on{display:flex}
+#squadra .gi-carta>*{max-width:min(600px,62vw)}
+#squadra .gi-carta h2{font-size:clamp(27px,3.4vw,42px);line-height:1.15;margin-bottom:12px}
+#squadra .gi-carta p{font-size:clamp(15.5px,1.35vw,18px);line-height:1.5;margin:0 0 12px}
+#squadra .gi-carta .gi-regola{color:#e8c98a}
+#squadra .gi-carta .gi-res{color:#e8b65c}
+#squadra .gi-b{min-height:48px;padding:10px 28px;border:1px solid #b3262b;background:#741a1f;color:#fff3dc;font:italic 400 19px/1.2 var(--serif)}
+#squadra .gi-b:disabled{background:rgba(28,24,21,.9);border-color:rgba(228,218,194,.35);color:#d8cfb9}
+#squadra[data-comefinita=bene] .gi-ordine,#squadra[data-comefinita=male] .gi-ordine,#squadra[data-comefinita=bene] .gi-grida,#squadra[data-comefinita=male] .gi-grida,#squadra.coperto .gi-stato,#squadra.coperto .gi-ordine,#squadra.coperto .gi-grida,#squadra.coperto .gi-leve,#squadra.coperto .gi-lato,#squadra.coperto .gi-posti{visibility:hidden}
+
+/* ---- la sedia ---- */
+#squadra[data-tipo=ferri] .gi-quadro{height:138dvh;min-width:112vw;left:27vw;top:55%;transform:translate(-35.2%,-65%)}
+#squadra[data-tipo=ferri] .gi-fondo{filter:brightness(.72) saturate(.85)}
+#squadra[data-tipo=ferri] .gi-velo{background:radial-gradient(38vw 60vh at 27vw 52%,transparent 45%,rgba(6,5,5,.72)),linear-gradient(90deg,transparent 46%,rgba(8,7,6,.95) 58%)}
+#squadra:not([data-tipo=ferri]) .gi-posti,#squadra:not([data-tipo=ferri]) .gi-lato,#squadra:not([data-tipo=manovra]) .gi-arco,#squadra:not([data-tipo=manovra]) .gi-stato,#squadra:not([data-tipo=manovra]) .gi-ordine,#squadra:not([data-tipo=manovra]) .gi-grida,#squadra:not([data-tipo=manovra]) .gi-leve{display:none}
+#squadra .gi-posti{position:absolute;inset:0;z-index:20}
+#squadra .gi-ferro{position:absolute;width:76px;margin:-34px 0 0 -38px;padding:0;border:0;background:none;color:#cfc6b4;touch-action:none}
+#squadra .gi-disco{position:relative;display:block;width:60px;height:60px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 34% 26%,var(--m1,#77716c),var(--m2,#35302e) 46%,var(--m3,#13100f) 86%);box-shadow:inset 0 2px 2px rgba(255,255,255,.3),inset 0 -6px 10px rgba(0,0,0,.7),0 0 0 3px #0d0b0a,0 0 0 4px rgba(228,218,194,.28),0 6px 16px #000;transition:transform .25s}
+#squadra .gi-disco svg{position:absolute;inset:18%;width:64%;height:64%;color:var(--m4,#efe3c4);filter:drop-shadow(0 1px 1px #000)}
+#squadra .gi-disco b{position:absolute;right:-7px;top:-7px;font:400 17px/24px var(--serif);color:#ffe2a8}
+/* anello che si riempie mentre si tiene premuto */
+@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+#squadra .gi-disco::after{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffca6e var(--giro),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 84%);mask:radial-gradient(closest-side,transparent 82%,#000 84%)}
+#squadra .gi-ferro.tiene .gi-disco{transform:scale(1.1) rotate(-12deg)}
+#squadra .gi-ferro.tiene .gi-disco::after{--giro:360deg;transition:--giro .9s linear}
+#squadra .gi-ferro em{display:block;width:max-content;max-width:130px;margin:7px 0 0 50%;transform:translateX(-50%);padding:1px 7px;background:rgba(9,8,7,.8);font:italic 400 14px/1.3 var(--serif);color:#f0e6cf}
+#squadra .gi-ferro strong{display:block;font-weight:500;color:#ffd894;font-style:normal}
+#squadra .gi-ferro.aperto{opacity:.6}
+#squadra .gi-ferro.aperto .gi-disco{transform:translateY(7px) rotate(24deg);filter:grayscale(.7) brightness(.7)}
+#squadra .m-oro{--m1:#ffe9a0;--m2:#d59a25;--m3:#5f3a08;--m4:#3a2205}
+#squadra .m-rame{--m1:#ffb48c;--m2:#b1532d;--m3:#4c1a0c;--m4:#2c0f07}
+#squadra .m-argento{--m1:#fff;--m2:#aab3bb;--m3:#454d55;--m4:#20262b}
+#squadra .m-piombo{--m1:#7e8792;--m2:#3f4650;--m3:#16191e;--m4:#c9d0d8}
+#squadra .m-ottone{--m1:#dcd18a;--m2:#7f7a33;--m3:#2e2c10;--m4:#f3ecc0}
+#squadra .gi-lato{position:absolute;z-index:30;right:0;top:0;bottom:0;width:42vw;max-width:560px;box-sizing:border-box;padding:100px max(24px,env(safe-area-inset-right)) 18px 12px;overflow:auto}
+#squadra .gi-fiato{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#squadra .gi-fiato img{width:56px;height:56px;object-fit:cover;object-position:50% 12%;border-radius:50%;filter:sepia(.25) brightness(.9)}
+#squadra .gi-fiato b{display:block;font-weight:500;font-size:14.5px;color:#d8cfb9}
+#squadra .gi-fiato span{display:flex;gap:5px;margin-top:6px}
+#squadra .gi-fiato i{width:34px;height:8px;background:rgba(228,218,194,.2);transform:skewX(-18deg);transition:background .4s}
+#squadra .gi-fiato i.on{background:#d9c9a2}
+#squadra .gi-lato h3{font-size:22px;margin-bottom:6px}
+#squadra .gi-lato ul{list-style:none;margin:0 0 12px;padding:0}
+#squadra .gi-lato li{font-size:18.5px;line-height:1.42;color:#fbeecb;padding:7px 0;border-bottom:1px solid rgba(228,218,194,.16)}
+#squadra .gi-nota{font-size:14.5px;line-height:1.45;color:#c9bfa9;margin:0 0 10px}
+#squadra .gi-nota strong{color:#ffca6e;font-weight:500}
+#squadra .gi-detto h3{font-size:18px;color:#e0948a!important}
+#squadra .gi-detto p{font-size:15px;line-height:1.4;margin:0 0 6px}
+#squadra .gi-detto b,#squadra .gi-grida b{color:#e8c98a;font-weight:500}
+
+/* ---- la nave ---- */
+#squadra[data-tipo=manovra] .gi-quadro{width:max(152vw,250dvh);left:64vw;top:50%;transform:translate(-75.5%,-62%)}
+#squadra[data-tipo=manovra] .gi-fondo{filter:brightness(1.45) contrast(1.18)}
+#squadra[data-tipo=manovra] .gi-velo{background:linear-gradient(rgba(10,20,26,.45),rgba(24,40,46,.12) 35%,rgba(6,8,9,.2) 62%,rgba(6,8,9,.9) 88%),linear-gradient(90deg,rgba(6,8,9,.72),transparent 50%)}
+#squadra .gi-arco{position:absolute;inset:0;clip-path:polygon(58.54% 100%,58.54% 65.18%,58.9% 58.81%,60.04% 51.38%,62.13% 43.95%,65.11% 37.79%,68.7% 33.12%,72.28% 29.94%,75.87% 28.13%,80.05% 27.6%,83.63% 28.24%,86.62% 30.79%,89.01% 34.39%,91.1% 40.23%,92.35% 48.2%,92.83% 56.69%,93.31% 65.18%,93.31% 100%)}
+#squadra .gi-scafo{position:absolute;left:59.14%;top:1.7%;width:31.66%;height:93.21%;transform:translateY(var(--ny,24%)) rotate(var(--nr,0deg));transform-origin:52% 20%;transition:transform 1.1s cubic-bezier(.3,1.5,.5,1)}
+#squadra[data-comefinita=male] .gi-scafo{transition:transform 2.6s cubic-bezier(.6,0,.9,.5)}
+#squadra .gi-scafo img{width:100%;height:100%;display:block;animation:gi-oscilla 4.5s ease-in-out infinite alternate;transform-origin:52% 0}
+@keyframes gi-oscilla{from{rotate:-.7deg}to{rotate:.7deg}}
+/* le lanterne di chi è a bordo */
+#squadra .gi-scafo i{position:absolute;width:5.4cqw;height:5.4cqw;margin:-2.7cqw;border-radius:50%;background:radial-gradient(circle,#fff0c0 0 5%,rgba(255,176,74,.75) 9%,rgba(255,130,40,.22) 34%,transparent 66%);animation:gi-fiamma 1.7s ease-in-out infinite alternate}
+#squadra .gi-scafo i:nth-of-type(1){left:19%;top:79.5%}#squadra .gi-scafo i:nth-of-type(2){left:52%;top:77.5%;animation-delay:-.6s}#squadra .gi-scafo i:nth-of-type(3){left:87%;top:75.5%;animation-delay:-1.1s}
+@keyframes gi-fiamma{from{opacity:.72}to{opacity:1}}
+#squadra .gi-stato{position:absolute;z-index:40;left:max(20px,env(safe-area-inset-left));top:62px;width:210px;text-shadow:0 1px 4px #000}
+#squadra .gi-stato b{font:italic 400 19px/1.2 var(--serif);color:#f4e8cb}
+#squadra .gi-corsa{display:block;height:5px;margin:4px 0 7px;background:rgba(228,218,194,.2)}
+#squadra .gi-corsa i{display:block;height:100%;background:#e8b65c;transition:width .4s}
+#squadra .gi-stato em{font-size:14px;color:#d8cfb9;font-style:normal}
+#squadra .gi-tacche{display:flex;gap:4px;margin-top:5px}
+#squadra .gi-tacche i{width:15px;height:7px;background:rgba(200,50,58,.3);transform:skewX(-18deg)}
+#squadra .gi-tacche i.on{background:#d9c9a2}
+#squadra .gi-ordine{position:absolute;z-index:45;left:max(20px,env(safe-area-inset-left));top:47%;transform:translateY(-50%);width:min(47vw,620px)}
+#squadra .gi-ordine small{display:block;font-size:15px;color:#e8c98a;text-shadow:0 1px 4px #000;margin-bottom:2px}
+#squadra .gi-ordine strong{display:block;font:400 clamp(30px,4.6vw,64px)/1.08 var(--serif);color:#fff6e0;text-shadow:0 2px 14px #000,0 0 3px #000}
+#squadra .gi-tempo{display:block;height:7px;margin-top:10px;background:rgba(228,218,194,.18);overflow:hidden}
+#squadra .gi-tempo i{display:block;height:100%;background:#e8b65c;transform-origin:0 0}
+#squadra .gi-ordine.presto .gi-tempo i{background:#e0474b}
+#squadra .gi-ordine.presto strong{color:#ffd0c4}
+#squadra .gi-ordine.attende strong{opacity:.55}
+#squadra.bene .gi-ordine strong{animation:gi-fatto .5s ease-out}
+@keyframes gi-fatto{from{color:#ffca6e;transform:translateX(-14px);opacity:.2}}
+#squadra .gi-grida{position:absolute;z-index:44;right:max(20px,env(safe-area-inset-right));top:104px;text-align:right;text-shadow:0 1px 4px #000,0 0 10px #000}
+#squadra .gi-grida p{margin:0 0 5px;font:italic 400 19px/1.25 var(--serif);color:#fff3dc}
+#squadra .gi-leve{position:absolute;z-index:46;left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(var(--leve,3),minmax(0,1fr));gap:clamp(10px,1.8vw,30px)}
+#squadra .gi-leva h4{font-size:clamp(16px,1.6vw,22px);margin-bottom:5px;text-shadow:0 1px 4px #000}
+/* la guida di ferro: la manopola scorre fino alla tacca */
+#squadra .gi-guida{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));height:clamp(60px,11dvh,84px);background:linear-gradient(#171311,#2b2521 45%,#141110);box-shadow:inset 0 3px 8px #000,inset 0 -1px 0 rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.6)}
+#squadra .gi-guida i{position:absolute;top:5px;bottom:5px;left:calc(100%/var(--n)*var(--v) + 4px);width:calc(100%/var(--n) - 8px);background:linear-gradient(#f0d9a0,#b98a3f 40%,#7c5320);box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -4px 6px rgba(50,25,0,.6),0 3px 8px #000;transition:left .16s cubic-bezier(.3,1.4,.5,1)}
+#squadra .gi-guida button{position:relative;z-index:1;min-width:0;padding:0 2px;border:0;background:none;color:#d8cfb9;font:500 clamp(14px,1.35vw,18px)/1.1 "Noto Serif",Georgia,serif;transition:color .16s}
+#squadra .gi-guida button[aria-pressed=true]{color:#231405}
+#squadra .gi-guida button+button{box-shadow:-1px 0 0 rgba(228,218,194,.14)}
+
+@media (max-height:560px){
+ #squadra .gi-salta{top:48px}
+ #squadra .gi-stato{top:54px;width:170px}#squadra .gi-stato b{font-size:17px}
+ #squadra .gi-ordine{top:51%}#squadra .gi-ordine small{font-size:14px}#squadra .gi-tempo{margin-top:7px}
+ #squadra .gi-grida{top:88px}#squadra .gi-grida p{font-size:17px}
+ #squadra .gi-lato{padding-top:62px}#squadra .gi-fiato{margin-bottom:7px;padding-right:64px}#squadra .gi-fiato img{width:42px;height:42px}
+ #squadra .gi-lato h3{font-size:18px;margin-bottom:0}#squadra .gi-lato li{font-size:16px;line-height:1.35;padding:4px 0}#squadra .gi-nota{font-size:14px}#squadra .gi-detto p{font-size:14.5px}
+ #squadra .gi-disco{width:50px;height:50px}#squadra .gi-ferro{margin-top:-28px}#squadra .gi-ferro em{font-size:13.5px;margin-top:5px}
+}
+@media (prefers-reduced-motion:reduce){#squadra *{animation:none!important}#squadra .gi-scafo,#squadra .gi-disco{transition:none}}
