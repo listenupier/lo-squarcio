@@ -59,7 +59,7 @@ function giroIniziale(){
 const io=()=>v.eroi.find(p=>p.id===v.io);
 const appunti=()=>v.punti.filter(p=>p.trovato&&p.indizio);
 function disegna(){
- $('.lg-punti').innerHTML=[...v.punti.map(p=>({...p,c:p.trovato?'fatto':''})),{id:'cassa',...v.cassa,c:'cassa'+(v.aperta?' fatto':'')}].map(p=>`<button type="button" class="lg-p ${p.c}${p.segreto?' segreto':''}${visti.has(p.id)?' visto':''}" data-p="${esc(p.id)}" data-x="${p.x}" data-y="${p.y}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.nome)}${p.trovato?', già frugato':''}"><i></i><span>${esc(p.nome)}</span></button>`).join('');
+ $('.lg-punti').innerHTML=[...v.punti.map(p=>({...p,c:p.trovato?'fatto':''})),{id:'cassa',...v.cassa,c:'cassa'+(v.aperta?' fatto':'')}].map(p=>`<button type="button" class="lg-p ${p.c}${p.segreto?' segreto':''}${visti.has(p.id)?' visto':''}${p.y>72?' basso':''}" data-p="${esc(p.id)}" data-x="${p.x}" data-y="${p.y}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.nome)}${p.trovato?', già frugato':''}"><i></i><span>${esc(p.nome)}</span></button>`).join('');
  $('.lg-rumore').innerHTML=`<b>${esc(v.minaccia.nome)}</b><span class="lg-tacche" aria-label="Rumore ${v.rumore} su ${v.max}">${Array.from({length:v.max},(_,i)=>`<i class="${i<v.rumore?'on':''}"></i>`).join('')}</span><em>${esc(v.aperta?'Aspetta il canto. Non vi cerca più.':v.minaccia.stato)}</em>`;
  $('.lg-gruppo').innerHTML=v.eroi.map(p=>`<span class="${p.id===v.io?'io':''}"><b>${esc(p.nome)}</b><i>${p.restano?'●'.repeat(p.restano):'fermo'}</i></span>`).join('');
  const m=io(),finite=v.eroi.every(p=>!p.restano);
@@ -106,7 +106,7 @@ function scriviCarta(){
  const c=$('.lg-carta');if(!carta){c.className='lg-carta'+(/sinistra/.test(c.className)?' sinistra':'');delete el.dataset.carta;return}
  const m=io();let h='',lato='';
  if(carta.k==='inizio'){h=`<h2>${esc(v.titolo)}</h2><p>${esc(v.testo)}</p><p class="lg-regola">${v.eroi.length>1?`Ognuno fruga dal suo telefono, senza votare. Quello che trovi lo leggi solo tu: dillo a voce.`:'Hai cinque mosse. Usale bene.'} Se fate troppo rumore, vi sente.</p><button type="button" class="lg-b sang" data-l="comincia">Alza la lanterna</button>`;lato=' centro'}
- else if(carta.k==='via'){h=chiudi+`<h3>Andate via così?</h3><p>${v.aperta?'La cassa è aperta: potete prenderla e andare.':'La cassa è ancora chiusa. La cera si può rompere a mani nude: 3 di Sanità a testa, e quello sopra le travi vi sente arrivare.'}</p><button type="button" class="lg-b sang" data-l="vota">${v.aperta?'Prendiamola':'Rompiamo la cera'}</button><button type="button" class="lg-b" data-l="chiudi">Restiamo ancora</button>`}
+ else if(carta.k==='via'){h=chiudi+`<h3>${v.aperta?'La cassa è vostra':'Andate via così?'}</h3><p>${v.aperta?'La cassa è aperta: potete prenderla e andare.':'La cassa è ancora chiusa. La cera si può rompere a mani nude: 3 di Sanità a testa, e quello sopra le travi vi sente arrivare.'}</p><button type="button" class="lg-b sang" data-l="vota">${v.aperta?'Prendiamola':'Rompiamo la cera'}</button><button type="button" class="lg-b" data-l="chiudi">Restiamo ancora</button>`}
  else if(carta.k==='cassa'){
   const u=v.ultimo&&v.ultimo.k==='sigilli'?v.ultimo:null,nome=u&&v.eroi.find(p=>p.id===u.pid)?.nome||'',sbaglio=u&&!u.ok&&carta.esito!==0&&!v.aperta,sanno=appunti().length>0;
   h=chiudi+`<h3>${esc(v.cassa.nome)}</h3>${sbaglio||v.aperta||!sanno?`<p>${esc(v.aperta?v.cassa.giusto:sbaglio?v.cassa.sbagliato.replace('{eroe}',nome):v.cassa.testo)}</p>`:righeAppunti()}`;
@@ -127,6 +127,7 @@ function scriviCarta(){
  c.innerHTML=h;c.className='lg-carta on'+lato;el.dataset.carta=lato.trim()||'destra';
 }
 function tocco(e){
+ if(!v)return; // il luogo si è appena chiuso
  const p=e.target.closest('.lg-p');
  if(p){if(!iniziato)return;luce={x:+p.dataset.x,y:+p.dataset.y};visti.add(p.dataset.p);illumina();suona('carta_gira',.4);carta=p.dataset.p==='cassa'?{k:'cassa'}:{k:'punto',id:p.dataset.p};return scriviCarta()}
  if(e.target.closest('.lg-guardia')){suona('scudo',.5);return manda({k:'guardia'})}

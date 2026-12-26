@@ -9,7 +9,8 @@ const RUMORE_FRETTA=2,RUMORE_FALLITO=1,RUMORE_SIGILLI=2,GUARDIA=2;
 const def=id=>CONT.LUOGHI[id]||null;
 /* mosse a testa: tra cinque e otto in tutto, quanti che siano */
 const mani=n=>n<=1?5:Math.max(1,[0,5,3,2,2][n]||1);
-const rumoreMax=n=>n>=4?8:6;
+/* fino a quattro eroi la prima mossa di tutti, anche in fretta, non basta a farsi scoprire */
+const rumoreMax=n=>n>=4?10:n===3?8:6;
 
 function hash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 /* l'ordine dei segni di questa partita: tre buoni in fila, il quarto è quello falso */

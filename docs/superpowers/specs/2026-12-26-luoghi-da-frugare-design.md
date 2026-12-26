@@ -21,3 +21,7 @@ Nella campagna v2, in 78 scene su 139 tutte le scelte libere portano alla stessa
 - Per andarsene si vota come prima (`voto`): chi non conosce i luoghi (simulatori, vecchi telefoni) attraversa la scena senza bloccarsi.
 - Con eroi non 5e resta la scena di prima.
 - Un luogo nuovo è una voce in `luoghi_v2.js` più la sua immagine: niente codice.
+
+## Dopo il collaudo con tre telefoni
+- Rumore massimo: 6 da soli e in due, 8 in tre, 10 da quattro in su. Con 6, tre mosse in fretta chiudevano il luogo prima che si leggesse qualcosa.
+- «Fai la guardia» è un pulsante: compare solo se c'è rumore.

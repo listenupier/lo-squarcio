@@ -74,3 +74,6 @@ test('non si agisce per gli altri né con dati storti',()=>{
  const S=tavolo(2);assert.ok(C.applica(S,{type:'luogo',pid:'p0',k:'cerca',punto:'ganci'},{dev:'d1'}));
  for(const a of [{k:'boh'},{k:'cerca',punto:'__proto__'},{k:'sigilli',ordine:['candela','candela','occhio']},{k:'sigilli',ordine:['toString','goccia','occhio']},{k:'sigilli'},{k:'guardia'}])assert.equal(typeof fa(S,0,a),'string');
 });
+test('fino a quattro eroi la prima mossa di tutti in fretta non chiude il luogo',()=>{
+ const LU=require('../js/luogo5e.js');for(const n of [1,2,3,4])assert.ok(n*2<LU.rumoreMax(n),n+' eroi');
+});
