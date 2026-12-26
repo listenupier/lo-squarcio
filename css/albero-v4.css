@@ -6,7 +6,8 @@
 .al4 *{box-sizing:border-box}
 .al4 button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;min-height:0;width:auto;text-transform:none;letter-spacing:0;cursor:pointer;border-radius:0;box-shadow:none;text-shadow:none}
 .al4 button:focus-visible{outline:2px solid var(--osso);outline-offset:3px}
-:root .al4.al4.al4 :is(h1,h2,h3,h4){font-family:var(--hv-t,'Playfair Display',serif)!important;font-weight:600!important;font-variant:lining-nums!important;margin:0;color:var(--osso)!important;letter-spacing:0!important;text-transform:none!important;border:0;padding:0}
+.al4 h1,.al4 h2,.al4 h3,.al4 h4{margin:0;border:0;padding:0}
+:root .al4.al4.al4 :is(h1,h2,h3,h4){font-family:var(--hv-t,'Playfair Display',serif)!important;font-weight:600!important;font-variant:lining-nums!important;color:var(--osso)!important;letter-spacing:0!important;text-transform:none!important;}
 .al4 p{margin:0}.al4 small{font-size:12px;color:var(--osso2)}
 
 .al4-testa{display:flex;align-items:center;gap:14px;padding:10px 16px 8px}
@@ -37,7 +38,7 @@
 .al4-radici path.on,.al4-ramo.on path{stroke:var(--osso);stroke-opacity:.95;stroke-width:2.2;stroke-dasharray:none}
 .al4-rami{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 4px}
 .al4-col{display:flex;flex-direction:column;align-items:center;min-width:0}
-.al4-col h4{font-size:15px;padding:3px 0 9px;color:var(--osso2)}
+.al4 .al4-col h4{font-size:15px;padding:3px 0 9px;color:var(--osso2)}
 .al4-ramo{width:40px;height:26px;display:block;overflow:visible;margin:2px 0}
 .al4 .al4-sig{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:2px;text-align:center;line-height:1.15}
 .al4-sig i{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--osso3);background:#12100e;transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .16s}
@@ -76,7 +77,7 @@
 .al4-num{font:600 34px/1 var(--hv-t,'Playfair Display',serif);font-variant-numeric:lining-nums}
 
 /* ---- armi e magie ---- */
-.p-armi .al4-corpo-pag>h3{max-width:1000px;margin:6px auto 10px;font-size:20px}
+.al4.p-armi .al4-corpo-pag>h3{max-width:1000px;margin:6px auto 10px;font-size:20px}
 .al4-pezzi{max-width:1000px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:28px}
 .al4 .al4-pezzo{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;height:100%;padding:12px 8px 14px;text-align:center;border:1px solid var(--linea);background:rgba(18,16,14,.82)}
 .al4 .al4-pezzo[aria-pressed=true]{border-color:var(--osso)}
@@ -111,7 +112,7 @@
 .al4 .al4-prendi{display:block;width:100%;min-height:50px;margin-top:12px;background:#8e1c18;color:#fff5e6;font-size:17px;font-weight:600;transition:background .15s,transform .12s}
 .al4 .al4-prendi:active{transform:scale(.985)}@media (hover:hover){.al4 .al4-prendi:hover{background:#a8241d}}
 .al4-gia,.al4-no{margin-top:10px!important;color:var(--osso2)}.al4-gia{color:var(--osso)}
-.al4-tempre{margin-top:16px;padding-top:12px;border-top:1px solid var(--linea)}.al4-tempre h4{font-size:17px;margin-bottom:8px}.al4-tempre h4 small{font-family:var(--hv-f,'Noto Serif',serif);font-weight:400;margin-left:8px}
+.al4-tempre{margin-top:16px;padding-top:12px;border-top:1px solid var(--linea)}.al4 .al4-tempre h4{font-size:17px;margin-bottom:8px}.al4-tempre h4 small{font-family:var(--hv-f,'Noto Serif',serif);font-weight:400;margin-left:8px}
 .al4-fila{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
 .al4-sig.piccolo .al4-ico{width:28px;height:28px;padding:0}.al4-sig.piccolo>span{min-height:0}
 .al4 .al4-sig.piccolo{padding:9px 2px;border:1px solid transparent}.al4 .al4-sig.piccolo[aria-pressed=true]{border-color:var(--osso3)}.al4 .al4-sig.piccolo.preso{background:var(--osso);color:#16120e}
