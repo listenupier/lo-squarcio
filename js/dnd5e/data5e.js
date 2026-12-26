@@ -430,47 +430,33 @@ const INCANTESIMI={
  disintegrazione:{id:'disintegrazione',nome:'Disintegrazione',livello:6,scuola:'Trasmutazione',tempo:'azione',gittata:12,concentrazione:false,classi:['mago','stregone'],tipo:'ts',ts:'DES',danno:[10,6],bonus:40,dannoTipo:'forza',desc:'Il bersaglio resiste con la Destrezza o subisce 10 dadi da 6 + 40 danni da forza; se la sua Vita arriva a 0 diventa polvere.'}
 };
 
+/* Dotazione di partenza, una sola per classe: la usano sia gli eroi pronti sia i personaggi creati a mano, così a parità di
+   classe e razza partono identici (test/eroi-pari.test.js). Punteggi: 15-14-13-12-10-8 più i 3 punti delle regole 5.2, somma 75 per tutti.
+   Una classe nuova deve avere qui la sua riga. */
+const DOTAZIONE={
+ guerriero:{stats:{FOR:16,DES:12,COS:16,INT:8,SAG:13,CAR:10},abilita:['atletica','percezione'],armi:['ascia_battaglia'],armatura:'cotta_maglia',scudo:true,incantesimi:[]},
+ barbaro:{stats:{FOR:17,DES:14,COS:14,INT:8,SAG:12,CAR:10},abilita:['atletica','percezione'],armi:['ascia_battaglia'],armatura:'corazza_scaglie',scudo:true,incantesimi:[]},
+ paladino:{stats:{FOR:17,DES:10,COS:14,INT:8,SAG:12,CAR:14},abilita:['atletica','persuasione'],armi:['spada_lunga'],armatura:'cotta_maglia',scudo:true,incantesimi:['cura_ferite','benedizione','individuazione_magico']},
+ ladro:{stats:{FOR:8,DES:17,COS:14,INT:12,SAG:14,CAR:10},abilita:['furtivita','acrobazia','indagare','percezione'],armi:['stocco','arco_corto'],armatura:'armatura_cuoio',scudo:false,incantesimi:[]},
+ ranger:{stats:{FOR:12,DES:17,COS:14,INT:10,SAG:14,CAR:8},abilita:['furtivita','percezione','sopravvivenza'],armi:['stocco','arco_lungo'],armatura:'corazza_scaglie',scudo:true,incantesimi:['cura_ferite','marchio_cacciatore','individuazione_magico']},
+ monaco:{stats:{FOR:12,DES:17,COS:14,INT:10,SAG:14,CAR:8},abilita:['acrobazia','furtivita'],armi:['spada_corta'],armatura:null,scudo:false,incantesimi:[]},
+ chierico:{stats:{FOR:14,DES:10,COS:14,INT:8,SAG:17,CAR:12},abilita:['medicina','religione'],armi:['mazza'],armatura:'corazza_scaglie',scudo:true,incantesimi:['fiamma_sacra','luce','cura_ferite','parola_guaritrice','benedizione']},
+ druido:{stats:{FOR:10,DES:14,COS:14,INT:12,SAG:17,CAR:8},abilita:['natura','percezione'],armi:['pugnale'],armatura:'corazza_scaglie',scudo:true,incantesimi:['guida','stabilizzare','onda_tonante','cura_ferite','parola_guaritrice']},
+ mago:{stats:{FOR:8,DES:14,COS:14,INT:17,SAG:12,CAR:10},abilita:['arcano','indagare'],armi:['bastone'],armatura:null,scudo:false,incantesimi:['dardo_fuoco','raggio_gelo','dardo_incantato','scudo','sonno']},
+ stregone:{stats:{FOR:8,DES:14,COS:14,INT:10,SAG:12,CAR:17},abilita:['arcano','persuasione'],armi:['pugnale'],armatura:null,scudo:false,incantesimi:['dardo_fuoco','raggio_gelo','dardo_incantato','mani_brucianti','onda_tonante']},
+ warlock:{stats:{FOR:8,DES:14,COS:14,INT:10,SAG:12,CAR:17},abilita:['inganno','intimidire'],armi:['pugnale'],armatura:'armatura_cuoio',scudo:false,incantesimi:['deflagrazione_occulta','tocco_gelido','sortilegio','armatura_agathys']},
+ bardo:{stats:{FOR:8,DES:14,COS:14,INT:10,SAG:12,CAR:17},abilita:['persuasione','inganno','percezione'],armi:['stocco'],armatura:'armatura_cuoio',scudo:false,incantesimi:['beffa_crudele','luce','onda_tonante','cura_ferite','parola_guaritrice']},
+ ecomante:{stats:{FOR:8,DES:14,COS:14,INT:12,SAG:17,CAR:10},abilita:['arcano','indagare'],armi:['pugnale'],armatura:'armatura_cuoio',scudo:false,incantesimi:[]}
+};
+const SOMMA_PARTENZA=75;
+
+/* Gli eroi pronti sono solo una scelta già fatta: nome, razza, classe e paura. Il resto viene dalla dotazione della classe. */
 const ARCHETIPI=[
- {
-  id:'muro',nome:'Il Muro',ruolo:'Prima linea',difficolta:'Facile',
-  razza:'nano',classe:'guerriero',
-  stats:{FOR:16,DES:12,COS:16,INT:8,SAG:13,CAR:10},
-  abilita:['atletica','percezione'],
-  armi:['ascia_battaglia'],armatura:'cotta_maglia',scudo:true,
-  incantesimi:[],equip:['torcia','torcia'],semePaura:'buio_assoluto'
- },
- {
-  id:'corda',nome:'La Corda',ruolo:'Guaritore / Supporto',difficolta:'Facile',
-  razza:'umano',classe:'chierico',
-  stats:{FOR:14,DES:10,COS:14,INT:10,SAG:16,CAR:12},
-  abilita:['medicina','religione','persuasione'],
-  armi:['mazza'],armatura:'corazza_scaglie',scudo:true,
-  incantesimi:['cura_ferite','benedizione','fiamma_sacra'],equip:[],semePaura:'tradimento'
- },
- {
-  id:'ombra',nome:"L'Ombra",ruolo:'Esploratore / Furtivo',difficolta:'Facile',
-  razza:'halfling',classe:'ladro',
-  stats:{FOR:8,DES:17,COS:14,INT:12,SAG:13,CAR:12},
-  abilita:['furtivita','acrobazia','indagare','percezione'],
-  armi:['stocco','arco_corto'],armatura:'armatura_cuoio',scudo:false,
-  incantesimi:[],equip:['attrezzi_scasso','corda_15m'],semePaura:'spazi_stretti'
- },
- {
-  id:'scintilla',nome:'La Scintilla',ruolo:'Incantatore / Controllo',difficolta:'Media',
-  razza:'elfo',classe:'mago',
-  stats:{FOR:8,DES:14,COS:13,INT:17,SAG:12,CAR:10},
-  abilita:['arcano','indagare','percezione'],
-  armi:['bastone'],armatura:null,scudo:false,
-  incantesimi:['dardo_fuoco','luce','dardo_incantato','scudo','sonno'],equip:[],semePaura:'campane'
- },
- {
-  id:'segnato',nome:'Il Segnato',ruolo:'Danni a distanza',difficolta:'Media',
-  razza:'tiefling',classe:'warlock',
-  stats:{FOR:8,DES:14,COS:14,INT:10,SAG:12,CAR:17},
-  abilita:['inganno','intimidire'],
-  armi:['pugnale'],armatura:'armatura_cuoio',scudo:false,
-  incantesimi:['deflagrazione_occulta','sortilegio','armatura_agathys'],equip:[],semePaura:'acqua_nera'
- }
+ {id:'muro',nome:'Il Muro',ruolo:'Prima linea',difficolta:'Facile',razza:'nano',classe:'guerriero',semePaura:'buio_assoluto'},
+ {id:'corda',nome:'La Corda',ruolo:'Guaritore / Supporto',difficolta:'Facile',razza:'umano',classe:'chierico',semePaura:'tradimento'},
+ {id:'ombra',nome:"L'Ombra",ruolo:'Esploratore / Furtivo',difficolta:'Facile',razza:'halfling',classe:'ladro',semePaura:'spazi_stretti'},
+ {id:'scintilla',nome:'La Scintilla',ruolo:'Incantatore / Controllo',difficolta:'Media',razza:'elfo',classe:'mago',semePaura:'campane'},
+ {id:'segnato',nome:'Il Segnato',ruolo:'Danni a distanza',difficolta:'Media',razza:'tiefling',classe:'warlock',semePaura:'acqua_nera'}
 ];
 
 const ECO_FOLLIA_BREVE=[
@@ -529,7 +515,7 @@ const XP_LIVELLI=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000
 
 const SQ_DND5E={
  RAZZE,CLASSI,ABILITA,CONDIZIONI,EFFETTI_MAGICI,ARMI,ARMATURE,INCANTESIMI,
- ARCHETIPI,BACKGROUND,ECO_FOLLIA_BREVE,ECO_FOLLIA_LUNGA,SEMI_PAURA,STRATI_LUCE,XP_LIVELLI
+ DOTAZIONE,SOMMA_PARTENZA,ARCHETIPI,BACKGROUND,ECO_FOLLIA_BREVE,ECO_FOLLIA_LUNGA,SEMI_PAURA,STRATI_LUCE,XP_LIVELLI
 };
 
 if(typeof module!=='undefined')module.exports=SQ_DND5E;

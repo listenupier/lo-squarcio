@@ -48,14 +48,14 @@ SQ.nuovoPg=({id,owner,nome,razza,gilda,ritratto,genere})=>{
 };
 /* Una scheda arriva dal telefono di chi si siede: quello che le regole sanno calcolare lo ricalcola il tavolo, il resto non può
    superare quanto si guadagna al suo livello. Un personaggio cresciuto giocando passa identico (test/scheda-onesta.test.js). */
-const STAT_BASE=80; /* creazione più tratti di razza: gli eroi pronti stanno tra 74 e 76 */
+const STAT_BASE=80; /* creazione più tratti di razza: si parte da 75 (data5e.js, DOTAZIONE), le schede vecchie arrivano a 76 */
 function onesto(p){
  const D=D5x(),R=R5x(),M=MG5(),raz=D.RAZZE[p.razza]||D.RAZZE.umano,cl=D.CLASSI[p.classe]||D.CLASSI.guerriero;
  p.razza=raz.id;p.classe=cl.id;p.livello=Math.min(p.livello,R.livelloDaXp(p.xp));
  if(p.classi){const altre=Object.keys(p.classi).filter(k=>D.CLASSI[k]&&k!==p.classe&&p.classi[k]>0).slice(0,1),k=altre[0];if(k&&p.classi[k]<p.livello)p.classi={[p.classe]:p.livello-p.classi[k],[k]:p.classi[k]};else delete p.classi}
  if(p.prossima&&!D.CLASSI[p.prossima])delete p.prossima;
  const L=p.livello,asi=asiDi(p),K=Object.keys(p.stats);
- if(p.asiFatti)p.asiFatti=Math.min(p.asiFatti,asi);if(p.puntiFatti)p.puntiFatti=Math.min(p.puntiFatti,L-1);
+ if(p.asiFatti)p.asiFatti=Math.min(p.asiFatti,asi);if(p.puntiFatti)p.puntiFatti=Math.min(p.puntiFatti,L-1+R.puntiArretrati(p));
  for(const k of K)p.stats[k]=Math.min(20,Math.floor(p.stats[k]));
  let troppo=K.reduce((t,k)=>t+p.stats[k],0)-(STAT_BASE+(p.puntiFatti||0)+2*(p.asiFatti||0));
  for(;troppo>0;troppo--)p.stats[K.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a)]--;
@@ -158,7 +158,7 @@ const is5ePg=p=>!!(p&&p.v5e&&p.stats);
 function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==null?m:p.san)/m),0,9);return p.eco}
 /* Aumenti di caratteristica (5e): livelli 4, 8, 12, 16, 19; il guerriero anche 6 e 14, il ladro anche 10. Si SCELGONO (non automatici). */
 const ASI_LIVELLI=c=>[4,8,12,16,19].concat(c==='guerriero'?[6,14]:c==='ladro'?[10]:[]);
-SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,(p.livello||1)-1-(p.puntiFatti||0)):0; /* 1 punto a ogni livello, tetto 18 (19-20 solo con gli aumenti) */
+SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,(p.livello||1)-1+R5x().puntiArretrati(p)-(p.puntiFatti||0)):0; /* 1 punto a ogni livello, più quelli mancati alla creazione, tetto 18 (19-20 solo con gli aumenti) */
 /* magie nuove da scegliere: una a livello per gli incantatori pieni, finché la classe ne ha */
 SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabiliDi(p):[];
 SQ.magiePendenti=p=>is5ePg(p)?Math.min(SQ.magieImparabili(p).length,Math.max(0,MG5().guadagnateDi(p)-(p.magieFatte||0))):0;
