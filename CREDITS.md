@@ -154,6 +154,10 @@ Librerie nel gioco: three.js (MIT).
 
 Arredi della mappa e pedine sono modelli originali del progetto, generati con Blender dagli script in `scripts/arredi3d` e `scripts/pedine3d`. Nessun modello o texture di terzi.
 
+## Figure degli oggetti (negozio e scheda)
+
+`art/o_<id>.webp`: figure provvisorie fatte con `scripts/oggetti3d/cuoci_oggetti.py` (Blender via Python). Quasi tutte da forme originali del progetto. Cinque vengono da modelli Poly Haven (https://polyhaven.com), licenza CC0 1.0: pugnale (`ornate_medieval_dagger`), mazza (`ornate_medieval_mace`), stocco (`antique_estoc`), martello da guerra (`ornate_war_hammer`), scudo (`kite_shield`).
+
 ## Suoni
 
 I 42 suoni fatti con earshot sono originali del progetto. I 21 del 24 dicembre 2026 li monta `scripts/suoni/genera.py`: registrazioni libere rallentate, filtrate e mescolate con parti create dal codice (vento, respiri, scricchiolii, riverbero). Nessuna fonte chiede la condivisione allo stesso modo o vieta l'uso commerciale.

@@ -18,7 +18,7 @@
   function vista(d) {
     const st = d.stats || {};
     const car = CAR.map(([k, n]) => `<li><span>${n}</span><b>${e(st[k] ?? 10)}</b></li>`).join('');
-    const ogg = (d.oggetti || []).map((o) => `<li class="sk4-ogg"><img src="${ICO}${o.ico || 'attacca'}.svg" alt="" width="24" height="24"><span>${e(o.nome)}${o.nota ? `<small>${e(o.nota)}</small>` : ''}</span></li>`).join('');
+    const ogg = (d.oggetti || []).map((o) => `<li class="sk4-ogg">${o.fig || `<img src="${ICO}${o.ico || 'attacca'}.svg" alt="" width="24" height="24">`}<span>${e(o.nome)}${o.nota ? `<small>${e(o.nota)}</small>` : ''}</span></li>`).join('');
     const poteri = (d.poteri || []).map((p) => `<li class="sk4-pot"><img src="${ICO}poteri.svg" alt="" width="24" height="24"><span><b>${e(p.nome)}</b>${p.sub ? `<small>${e(p.sub)}</small>` : ''}</span>${p.desc ? `<p>${e(p.desc)}</p>` : ''}</li>`).join('');
     return `<section class="sk4" aria-labelledby="sk4-nome">
 <div class="sk4-sfondo" aria-hidden="true"><span class="sk4-volto">${d.volto || ''}</span></div>
@@ -47,7 +47,7 @@
   /* versione corta per lo scontro: chi è, vita, armatura, caratteristiche, cosa porta, poteri */
   function compatta(d) {
     const st = d.stats || {};
-    const ogg = (d.oggetti || []).map((o) => `<li><img src="${ICO}${o.ico || 'attacca'}.svg" alt="" width="22" height="22"><span>${e(o.nome)}${o.nota ? ` <small>${e(o.nota)}</small>` : ''}</span></li>`).join('');
+    const ogg = (d.oggetti || []).map((o) => `<li>${o.fig || `<img src="${ICO}${o.ico || 'attacca'}.svg" alt="" width="22" height="22">`}<span>${e(o.nome)}${o.nota ? ` <small>${e(o.nota)}</small>` : ''}</span></li>`).join('');
     const pot = (d.poteri || []).map((p) => `<li><b>${e(p.nome)}</b>${p.sub ? ` <small>${e(p.sub)}</small>` : ''}${p.desc ? `<p>${e(p.desc)}</p>` : ''}</li>`).join('');
     return `<div class="sk4c">
 <p class="sk4c-chi"><b>${e(d.nome)}</b> ${e(d.chi)} · livello ${e(d.livello)}</p>

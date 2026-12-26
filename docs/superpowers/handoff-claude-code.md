@@ -22,6 +22,9 @@ Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessio
 - Versus: `versus.html`, `js/versus/`.
 - Da provare: telefoni veri su reti diverse, fluidità 3D su telefoni economici.
 
+## Negozio (26 dicembre 2026)
+Schermata propria (`js/negozio.js`, `css/negozio.css`) al campo e ad Aldrenn, per gli eroi 5e; lumite sempre in alto (`#borsa`). Prova: `?campagna=v2&locale&demo=negozio[&fuori][&cap=3][&lumite=60][&classe=corda]`. Figure `art/o_<id>.webp` provvisorie da `scripts/oggetti3d/`: un disegno con lo stesso nome le sostituisce. Le armi si rivendono a metà prezzo (`vendi5e`). `SQ_NEGOZIO.immagine(id)` e `.borsa(n)` valgono per tutte le schermate.
+
 ## Stato del codice
 - Branch `dnd5e-merge` (questo): contiene `dnd5e` (motore 5e, tabellone 3D, Master IA Gemini, tutorial) con dentro `main` (arte, modalità Onore, vault, fix lentezza). Merge fatto, 131/131 test (`node --test test/*.test.js`).
 - Il vault è in `docs/il-baratro-vault` ed è importato nel gioco in `js/content/vault_storia.js` con `scripts/vault-import.js`. Il vault usa già i nuovi nomi dei personaggi (Gnese Cima, Giobatta Cima, Adelasia Cassone, Zanetta Spluga, Alvise Mezzaluce, Madre Bonadonna del Sale, Bastiana Bigio, Reggimento di Orlo). Gli identificatori dei segni (es. `bruno_salvo`) sono rimasti volutamente.
@@ -56,3 +59,5 @@ Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessio
 
 ## Video dello scontro da mostrare a Pietro
 `NODE_PATH=$(npm root -g) node scripts/registra-scontro.js <cartella costruita con demo-pages.sh> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]` gioca da solo e registra un MP4 (nemici a metà vita, orologio simulato: non dice nulla sulla fluidità vera). A ogni schermata nuova: video e schermate in chat. Con `SCENA=home` davanti registra la home e la discesa (7,5 s bastano).
+
+- Albero dei potenziamenti (26 dic): `docs/superpowers/specs/2026-12-26-albero-potenziamenti.md`. Guerriero e mago fatti, le altre dieci da fare.

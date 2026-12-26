@@ -68,7 +68,7 @@
 
     if (armatura && pg.potenz) ca += pg.potenz[speciale ? speciale.id : 'armatura'] || 0;
     if (scudo) ca += 2;
-    if ((pg.speciali || pg.strada) && D5.caSpeciale) ca += D5.caSpeciale(pg);
+    if (D5.caSpeciale) ca += D5.caSpeciale(pg);
     return ca;
   }
 

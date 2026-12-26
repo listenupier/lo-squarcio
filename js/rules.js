@@ -9,6 +9,9 @@ const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_D
 const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const SP5=()=>typeof module!=='undefined'?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
+const AL5=()=>typeof module!=='undefined'?require('./dnd5e/albero5e.js'):root.SQ_ALBERO5E;
+const nomeArma=id=>SP5()?.def(id)?.n||D5x().ARMI[id]?.nome||D5x().ARMATURE[id]?.nome||id;
+const armaMia=(p,id)=>(p.armi||[]).includes(id)||(p.speciali||{}).arma===id;
 const STR5=()=>typeof module!=='undefined'?require('./dnd5e/strade5e.js'):root.SQ_STRADE5E;
 const PR5=()=>typeof module!=='undefined'?require('./dnd5e/progressione5e.js'):root.SQ_PROGRESSIONE5E;
 const SN5=()=>typeof module!=='undefined'?require('./dnd5e/sanita5e.js'):root.SQ_SANITA5E;
@@ -55,7 +58,8 @@ function onesto(p){
  if(p.classi){const altre=Object.keys(p.classi).filter(k=>D.CLASSI[k]&&k!==p.classe&&p.classi[k]>0).slice(0,1),k=altre[0];if(k&&p.classi[k]<p.livello)p.classi={[p.classe]:p.livello-p.classi[k],[k]:p.classi[k]};else delete p.classi}
  if(p.prossima&&!D.CLASSI[p.prossima])delete p.prossima;
  const L=p.livello,asi=asiDi(p),K=Object.keys(p.stats);
- if(p.asiFatti)p.asiFatti=Math.min(p.asiFatti,asi);if(p.puntiFatti)p.puntiFatti=Math.min(p.puntiFatti,L-1+R.puntiArretrati(p));
+ if(p.asiFatti)p.asiFatti=Math.min(p.asiFatti,asi);if(p.puntiFatti)p.puntiFatti=Math.min(p.puntiFatti,puntiAvuti(p)-2*(p.asiFatti||0));
+ if(p.nodi){p.nodi=AL5().pulisci(p,puntiAvuti(p)-puntiInCaratteristiche(p));if(!p.nodi.length)delete p.nodi}
  for(const k of K)p.stats[k]=Math.min(20,Math.floor(p.stats[k]));
  let troppo=K.reduce((t,k)=>t+p.stats[k],0)-(STAT_BASE+(p.puntiFatti||0)+2*(p.asiFatti||0));
  for(;troppo>0;troppo--)p.stats[K.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a)]--;
@@ -96,17 +100,18 @@ function pulisciPg(pg,dev){
   p.san=clamp(Number.isFinite(+pg.san)?+pg.san:p.sanMax,0,p.sanMax);
   p.follieIndefinite=Array.isArray(pg.follieIndefinite)?pg.follieIndefinite.map(String).slice(0,10):[];
   p.stigmi=Array.isArray(pg.stigmi)?pg.stigmi.map(String).slice(0,10):[];
-  p.scelteInSospeso=clamp(+pg.scelteInSospeso||0,0,40);
-  if(pg.classi&&typeof pg.classi==='object'){const c={};Object.keys(pg.classi).slice(0,2).forEach(k=>{const n=clamp(Math.floor(+pg.classi[k])||0,0,20);if(D5x().CLASSI[k]&&n)c[k]=n});if(Object.keys(c).length===2&&c[p.classe])p.classi=c}
+   if(pg.classi&&typeof pg.classi==='object'){const c={};Object.keys(pg.classi).slice(0,2).forEach(k=>{const n=clamp(Math.floor(+pg.classi[k])||0,0,20);if(D5x().CLASSI[k]&&n)c[k]=n});if(Object.keys(c).length===2&&c[p.classe])p.classi=c}
   if(typeof pg.prossima==='string'&&D5x().CLASSI[pg.prossima])p.prossima=pg.prossima;
   if(pg.slot&&typeof pg.slot==='object'){const mx=MG5().slotDi(p);p.slot={};for(const l in mx)if(Number.isFinite(+pg.slot[l]))p.slot[l]=clamp(+pg.slot[l],0,mx[l])}
   if(pg.tenaciaUsata)p.tenaciaUsata=true;
   if(STR5()?.di({strada:pg.strada,classe:p.classe,classi:p.classi,livello:p.livello}))p.strada=pg.strada;
   if(pg.asiFatti)p.asiFatti=clamp(+pg.asiFatti||0,0,7);
   if(pg.magieFatte)p.magieFatte=clamp(+pg.magieFatte||0,0,19);
-  if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,19);
+  if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,40);
+  if(Array.isArray(pg.nodi)&&pg.nodi.length)p.nodi=pg.nodi.map(String).slice(0,60);
+  {const t=AL5().pulisciTempre(pg.tempre);if(Object.keys(t).length)p.tempre=t}
   if(pg.speciali&&SP5()){const q=SP5().pulisci(pg.speciali);if(Object.keys(q).length){p.speciali=q;p.zaino=p.zaino.filter(i=>!Object.values(q).includes(i))}}
-  if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,12).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
+  if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,60).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
   if(pg.segreto&&/^[a-z]{2,20}$/.test(pg.segreto.id||''))p.segreto=pg.segreto.detto?{id:pg.segreto.id,detto:1}:{id:pg.segreto.id};
   if(pg.capiti&&typeof pg.capiti==='object')p.capiti=Object.fromEntries(Object.keys(pg.capiti).filter(k=>OGGETTI[k]&&[1,2].includes(pg.capiti[k])).slice(0,12).map(k=>[k,pg.capiti[k]]));
@@ -152,18 +157,22 @@ SQ.puoScendere=(S,s)=>s===0||(S.stratoMax>=s-1&&(!STRATI[s].req||!!S.fatte[STRAT
 SQ.disponibile=(S,m)=>!S.fatte[m.id]&&m.req.every(r=>S.fatte[r]);
 SQ.prezzo=(i,mercante,p)=>Math.ceil((OGGETTI[i]?.prezzo||0)*(mercante?1.25:1)*(1-(p?SQ.bonus(p,'sconto'):0)));
 SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&!OGGETTI[i].unico&&OGGETTI[i].rar<=Math.min(3,SQ.fama(S.fama)+((S.sede||{}).armeria||0)));
+/* le pozioni per un eroe 5e, anche quelle non ancora in vendita: tra = capitoli da chiudere prima che arrivino (ogni capitolo dà 2 di fama) */
+SQ.pozioni5e=S=>{const ora=SQ.negozio(S),arm=(S.sede||{}).armeria||0;
+ return Object.keys(OGGETTI).filter(i=>OGGETTI[i].tipo==='consumo'&&OGGETTI[i].prezzo&&!OGGETTI[i].unico&&utile5e(i)).map(id=>({id,tra:ora.includes(id)?0:Math.max(1,Math.ceil(((FAMA[OGGETTI[id].rar-arm]||{min:0}).min-(S.fama||0))/2))})).sort((a,b)=>a.tra-b.tra)};
 
 /* PG 5e: una sola Eco. Il contatore vero è la Sanità (SAN 0-sanMax); 1 punto Eco = 3 SAN. p.eco resta come valore derivato per barre e scheda. */
 const is5ePg=p=>!!(p&&p.v5e&&p.stats);
 function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==null?m:p.san)/m),0,9);return p.eco}
 /* Aumenti di caratteristica (5e): livelli 4, 8, 12, 16, 19; il guerriero anche 6 e 14, il ladro anche 10. Si SCELGONO (non automatici). */
 const ASI_LIVELLI=c=>[4,8,12,16,19].concat(c==='guerriero'?[6,14]:c==='ladro'?[10]:[]);
-SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,(p.livello||1)-1+R5x().puntiArretrati(p)-(p.puntiFatti||0)):0; /* 1 punto a ogni livello, più quelli mancati alla creazione, tetto 18 (19-20 solo con gli aumenti) */
+/* una riserva sola: un punto a livello (il primo subito), quelli mancati alla creazione (R5.puntiArretrati) e altri due a ogni livello d'aumento. Si spendono nell'albero: caratteristiche (tetto 20) o nodi */
+const puntiAvuti=p=>(p.livello||1)+2*asiDi(p)+R5x().puntiArretrati(p),puntiInCaratteristiche=p=>(p.puntiFatti||0)+2*(p.asiFatti||0); /* asiFatti: aumenti scelti prima dell'albero */
+SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,puntiAvuti(p)-puntiInCaratteristiche(p)-AL5().costo(p)):0;
 /* magie nuove da scegliere: una a livello per gli incantatori pieni, finché la classe ne ha */
 SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabiliDi(p):[];
 SQ.magiePendenti=p=>is5ePg(p)?Math.min(SQ.magieImparabili(p).length,Math.max(0,MG5().guadagnateDi(p)-(p.magieFatte||0))):0;
 const asiDi=p=>ASI_LIVELLI(R5x().classiDi(p).length<2?p.classe:'').filter(l=>l<=(p.livello||1)).length; /* con due classi contano i livelli totali, senza gli aumenti in più di guerriero e ladro */
-SQ.asiPendenti=p=>is5ePg(p)?Math.max(0,asiDi(p)-(p.asiFatti||0)):0;
 /* Slot incantesimo dei PG 5e: frazione 1 = tutti, 0.5 = metà (arrotondata per eccesso) */
 SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(frac>=1)delete p.tenaciaUsata;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotDi(p),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
 SQ.sanSync=p=>is5ePg(p)?ecoDaSan(p):0;
@@ -226,7 +235,7 @@ SQ.classiPossibili=p=>{const mie=R5x().classiDi(p).map(([k])=>k);return Object.k
 function daiXp(S,p,n){if(!p||p.stato==='morto')return;
  if(p.v5e){const l=p.livello||1;p.xp=(p.xp||0)+Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));
   const l2=Math.min(20,R5x().livelloDaXp(p.xp));
-  if(l2>l){const nuova=cresci(p,l2);p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=SQ.asiPendenti(p);log(S,`sale al livello ${l2}!${nuova?` ${nuova}.`:''}${p.scelteInSospeso?` Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'aumento di caratteristica':'aumenti di caratteristica'} da scegliere.`:''}${SQ.magiePendenti(p)?' Può imparare una nuova magia.':''}`,'crit',p.nome)}
+  if(l2>l){const nuova=cresci(p,l2);p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);const pt=SQ.puntiPendenti(p);log(S,`sale al livello ${l2}!${nuova?` ${nuova}.`:''}${pt?` Ha ${pt} ${pt===1?'punto':'punti'} da spendere.`:''}${SQ.magiePendenti(p)?' Può imparare una nuova magia.':''}`,'crit',p.nome)}
   return}
  const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
 /* chi ha saltato una serata torna con l'esperienza e la lumite di chi, fra i presenti, ne ha di meno */
@@ -562,21 +571,23 @@ SQ.applica=(S,a,ctx)=>{
   if(S.combat&&!S.combat.ordine.includes(pg.id)&&S.pgs[pg.id].stato==='ok')S.combat.ordine.push(pg.id);return}
  case 'punto5e':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   if(SQ.puntiPendenti(p)<1)return 'Nessun punto da spendere';const k=a.stat;if(!['FOR','DES','COS','INT','SAG','CAR'].includes(k))return 'Caratteristica non valida';
-  if((p.stats[k]||10)>=18)return 'Con i punti si arriva a 18: oltre servono gli aumenti di livello';
+  if((p.stats[k]||10)>=20)return 'È già al massimo (20)';
   const hp0=SQ.hpMax(p);p.stats[k]=(p.stats[k]||10)+1;p.puntiFatti=(p.puntiFatti||0)+1;
   p.hpMax=R5x().hpMax(p);p.hp=Math.min(p.hpMax,p.hp+Math.max(0,p.hpMax-hp0));p.ca=R5x().calcolaCA(p);
   log(S,`si allena: ${k} +1.`,'',p.nome);return}
  case 'impara':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   if(SQ.magiePendenti(p)<1)return 'Nessuna magia da imparare';const sp=SQ.magieImparabili(p).find(x=>x.id===a.inc);if(!sp)return 'Magia non disponibile';
   p.incantesimi=(p.incantesimi||[]).concat(sp.id);p.magieFatte=(p.magieFatte||0)+1;log(S,`impara ${sp.nome}.`,'crit',p.nome);return}
- case 'asi':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
-  if(SQ.asiPendenti(p)<1)return 'Nessun aumento da scegliere';const st=a.stats&&typeof a.stats==='object'?a.stats:{};const ks=Object.keys(st);
-  if(!ks.length||ks.length>2||ks.some(k=>!['FOR','DES','COS','INT','SAG','CAR'].includes(k)))return 'Scelta non valida';
-  const v=ks.map(k=>+st[k]);if(v.some(x=>!Number.isInteger(x)||x<1||x>2)||v.reduce((t,x)=>t+x,0)!==2)return 'Servono +2 a una caratteristica o +1 a due';
-  if(ks.some(k=>(p.stats[k]||10)+st[k]>20))return 'Una caratteristica non può superare 20';
-  const hp0=SQ.hpMax(p);ks.forEach(k=>{p.stats[k]=(p.stats[k]||10)+st[k]});p.asiFatti=(p.asiFatti||0)+1;p.scelteInSospeso=SQ.asiPendenti(p);
-  p.hpMax=R5x().hpMax(p);p.hp=Math.min(p.hpMax,p.hp+Math.max(0,p.hpMax-hp0));p.ca=R5x().calcolaCA(p);
-  log(S,`cresce: ${ks.map(k=>`${k} +${st[k]}`).join(', ')}.`,'crit',p.nome);return}
+ /* albero dei potenziamenti (js/dnd5e/albero5e.js): un nodo costa punti; al campo si possono riprendere tutti */
+ case 'nodo':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
+  const x=AL5().def(a.nodo);if(!x)return 'Nodo non valido';const no=AL5().manca(p,x.id);if(no)return no;if(SQ.puntiPendenti(p)<x.c)return x.c===1?'Nessun punto da spendere':`Servono ${x.c} punti`;
+  p.nodi=(p.nodi||[]).concat(x.id);p.ca=R5x().calcolaCA(p);log(S,`impara: ${x.n}.`,'crit',p.nome);return}
+ case 'nodi_via':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';if(S.fase!=='citta')return 'Si ricomincia solo al campo';
+  if(!(p.nodi||[]).length)return 'Niente da riprendere';delete p.nodi;p.ca=R5x().calcolaCA(p);log(S,'ricomincia l\'albero da capo.','',p.nome);return}
+ case 'tempra':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';if(S.fase!=='citta')return 'Si lavora al campo o ad Aldrenn';
+  const A=AL5(),k=String(a.arma||''),T=A.TEMPRE[a.tempra];if(!T||!Object.keys(A.TEMPRE).includes(a.tempra)||!armaMia(p,k))return 'Tempra non valida';if(A.grado(p,k)<A.TEMPRA.da)return `Prima portala a +${A.TEMPRA.da}`;
+  if((p.livello||1)<A.TEMPRA.liv)return `Serve il livello ${A.TEMPRA.liv}`;if((p.tempre||{})[k]===a.tempra)return 'Ce l\'ha già';if(p.lumite<A.TEMPRA.costo)return `Servono ${A.TEMPRA.costo} lumite`;
+  p.lumite-=A.TEMPRA.costo;p.tempre={...(p.tempre||{}),[k]:a.tempra};log(S,`tempra ${nomeArma(k)}: ${T.n}.`,'crit',p.nome);return}
  case 'crescita':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   const c=SQ.classiPossibili(p).find(x=>x.id===a.classe);if(!c)return 'Al massimo due classi';if(!c.ok)return c.motivo;
   if((p.prossima||p.classe)===c.id)return 'Cresce già così';if(c.id===p.classe)delete p.prossima;else p.prossima=c.id;
@@ -585,7 +596,7 @@ SQ.applica=(S,a,ctx)=>{
  case 'strada':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   const x=STR5().def(a.strada);if(!x||!R5x().livClasse(p,x.classe))return 'Strada non valida';if(R5x().livClasse(p,x.classe)<STR5().DAL)return `Si sceglie dal livello ${STR5().DAL}`;
   if(p.strada===x.id)return 'È già la tua strada';if(p.strada&&S.fase!=='citta')return 'Si cambia strada solo al campo';
-  p.strada=x.id;p.ca=R5x().calcolaCA(p);log(S,`prende la strada: ${x.nome}.`,'crit',p.nome);return}
+  p.strada=x.id;if(p.nodi)p.nodi=AL5().pulisci(p);p.ca=R5x().calcolaCA(p);log(S,`prende la strada: ${x.nome}.`,'crit',p.nome);return}
  case 'lascia':{if(!mio)return 'Non tuo';S.membri=S.membri.filter(x=>x!==a.pid);log(S,'lascia la compagnia.','',p.nome);if(S.combat&&togliDaOrdine(S,a.pid))avanzaTurno(S);else if(S.combat&&!attivi(S).length)sconfitta(S);return}
  case 'compra':{if(!mio)return 'Non tuo';const o=OGGETTI[a.item];const merc=S.fase==='stanza'&&S.stanza?.tipo==='mercante';
   if(!o||!o.prezzo)return 'Non in vendita';if(S.fase!=='citta'&&!merc)return 'Il negozio è in città';
@@ -605,15 +616,14 @@ SQ.applica=(S,a,ctx)=>{
   case 'punto':{if(!mio)return 'Non tuo';if(S.combat)return 'Non durante il combattimento';if(!['FOR','AGI','MEN'].includes(a.stat))return 'Statistica?';p.alloc=p.alloc||{};const k=p.alloc[a.stat]||0;if(k>=3)return 'Già al massimo (+3)';if(SQ.punti(p)<k+1)return `Servono ${k+1} punti`;p.alloc[a.stat]=k+1;log(S,`allena ${a.stat}: ora +${k+1}.`,'',p.nome);return}
  case 'versa':{if(!mio)return 'Non tuo';const n=Math.floor(+a.n||0);if(n<=0||n>p.lumite)return 'Quanto?';p.lumite-=n;S.cassa=(S.cassa||0)+n;log(S,`versa ${n} lumite nella cassa comune (ora ${S.cassa}).`,'',p.nome);return}
  case 'costruisci':{if(!p&&!M)return 'Chi?';if(S.fase!=='citta')return 'La sede è ad Aldrenn';const e=SEDE[a.edificio];if(!e)return 'Edificio?';S.sede=S.sede||{};const l=S.sede[a.edificio]||0;if(l>=3)return 'Già al massimo';const c=e.costi[l];if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;S.sede[a.edificio]=l+1;log(S,`La compagnia costruisce: ${e.n} livello ${l+1} (${e.liv[l]}). Pagato dalla cassa: ${c}.`,'crit',p?.nome||'');return}
- case 'potenzia':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'La fucina è ad Aldrenn';
-  if(is5ePg(p)){const D=D5x(),k=String(a.slot||''),eArm=k==='armatura',sp=k.startsWith('speciale:')&&SP5().portate(p).includes(k.slice(9))?SP5().def(k.slice(9)):null;
-   if(sp?!['arma','armatura'].includes(sp.posto):eArm?!p.armatura:!(k.startsWith('arma:')&&(p.armi||[]).includes(k.slice(5))))return 'Niente da potenziare';
-   const chiave=sp?k.slice(9):eArm?'armatura':k.slice(5);p.potenz=p.potenz||{};const l5=p.potenz[chiave]||0;
-   if(l5>=3)return 'Già al massimo (+3)';if(((S.sede||{}).fucina||0)<l5+1)return `Serve la fucina di livello ${l5+1}`;
-   const c5=50*(l5+1)+20;if(p.lumite<c5)return `Servono ${c5} lumite`;p.lumite-=c5;p.potenz[chiave]=l5+1;
-   if(eArm||sp)p.ca=R5x().calcolaCA(p);
-   const nm=sp?sp.n:eArm?(D.ARMATURE[p.armatura]?.nome||'armatura'):(D.ARMI[chiave]?.nome||chiave);
-   log(S,`fa potenziare ${nm} alla fucina: ora +${l5+1} (${c5} lumite).`,'',p.nome);return}const slot=a.slot==='armatura'?'armatura':'arma',id=p[slot];if(!id)return 'Niente da potenziare';const o=OGGETTI[id],base=o.base||id,liv=o.liv||0;
+ case 'potenzia':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return is5ePg(p)?'Si lavora al campo o ad Aldrenn':'La fucina è ad Aldrenn';
+  /* 5e: armi, armature e magie da +1 a +3, al campo e ad Aldrenn (js/dnd5e/albero5e.js) */
+  if(is5ePg(p)){const A=AL5(),k=String(a.slot||''),id=k.slice(k.indexOf(':')+1),arm=k==='armatura',sp=k.startsWith('speciale:')&&SP5().portate(p).includes(id)?SP5().def(id):null,mg=k.startsWith('magia:')?A.magie(p).find(x=>x.id===id):null;
+   if(sp?!['arma','armatura'].includes(sp.posto):arm?!p.armatura:!(mg||(k.startsWith('arma:')&&(p.armi||[]).includes(id))))return 'Niente da potenziare';
+   const F=(S.sede||{}).fucina||0,l5=A.grado(p,id),no=A.fermo(p,l5,F);if(no)return no;
+   const c5=A.prezzo(l5,F);if(p.lumite<c5)return `Servono ${c5} lumite`;p.lumite-=c5;p.potenz={...(p.potenz||{}),[id]:l5+1};
+   p.ca=R5x().calcolaCA(p);
+   log(S,`${mg?'affina':'fa potenziare'} ${mg?mg.nome:nomeArma(arm?p.armatura:id)}: ora +${l5+1} (${c5} lumite).`,'crit',p.nome);return}const slot=a.slot==='armatura'?'armatura':'arma',id=p[slot];if(!id)return 'Niente da potenziare';const o=OGGETTI[id],base=o.base||id,liv=o.liv||0;
   if(liv>=3)return 'Già al massimo (+3)';if(((S.sede||{}).fucina||0)<liv+1)return `Serve la fucina di livello ${liv+1}`;const c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;if(p.lumite<c)return `Servono ${c} lumite`;p.lumite-=c;p[slot]=base+'+'+(liv+1);log(S,`fa potenziare ${OGGETTI[base].n} alla fucina: ora +${liv+1} (${c} lumite).`,'',p.nome);return}
  case 'resuscita':{if(S.fase!=='citta')return 'Il tempio è ad Aldrenn';const t=S.pgs[a.pid];if(!t||t.stato!=='caduto')return 'Nessuno da riportare indietro';const c=40*SQ.lvl(t);if((S.cassa||0)<c)return `Servono ${c} lumite nella cassa`;S.cassa-=c;t.stato='ok';t.hp=Math.ceil(SQ.hpMax(t)/2);t.tm=null;t.stabile=false;t.cicatrice=Math.min(9,(t.cicatrice||0)+1);t.eco=Math.max(t.eco,t.cicatrice);log(S,`viene riportato indietro al tempio, chiamato per nome cento volte. Torna con una cicatrice (${c} lumite dalla cassa).`,'crit',t.nome);return}
  case 'tempio':{if(!mio)return 'Non tuo';if(S.fase!=='citta')return 'Il tempio è in città';const pt=SQ.ecoPt(p),inf=(S.sede||{}).infermeria||0,c=Math.round(pt*8*[1,.7,.4,0][inf]);if(p.lumite<c)return `Servono ${c} lumite`;

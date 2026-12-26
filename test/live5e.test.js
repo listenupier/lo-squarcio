@@ -258,25 +258,16 @@ test('scena con scontro:[ids v2] avvia il combattimento 5e e poi riprende la sce
   assert.ok(S.combat5e.nemici.some((n) => n.id === 'harkul'));
 });
 
-test('aumento di caratteristica: si sceglie ai livelli 4, 8... e rispetta i limiti', () => {
-  const S = gruppo(2);
-  const p = S.pgs.p0;
-  assert.equal(SQ.asiPendenti(p), 0);
-  p.livello = 4;
-  assert.equal(SQ.asiPendenti(p), 1);
-  const f0 = p.stats.FOR;
-  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 3 } }, { dev: 'd0' }), 'Servono +2 a una caratteristica o +1 a due');
-  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 1, DES: 1, COS: 0 } }, { dev: 'd0' }) !== null, true);
-  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 1, DES: 1 } }, { dev: 'd1' }), 'Non tuo');
-  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 1, DES: 1 } }, { dev: 'd0' }), null);
-  assert.equal(p.stats.FOR, f0 + 1);
-  assert.equal(SQ.asiPendenti(p), 0);
-  assert.equal(SQ.applica(S, { type: 'asi', pid: 'p0', stats: { FOR: 2 } }, { dev: 'd0' }), 'Nessun aumento da scegliere');
-  // il guerriero ne ha uno in più al livello 6
-  const g = S.pgs.p0; g.classe = 'guerriero'; g.livello = 6;
-  assert.equal(SQ.asiPendenti(g), 1);
-  const D = require('../js/dnd5e/data5e.js');
-  assert.equal(D.XP_LIVELLI.length, 20);
+test('una riserva sola di punti: uno a livello, due in più ai livelli d\'aumento', () => {
+  const p = gruppo(2).pgs.p0;
+  p.classe = 'chierico';
+  const a = (l) => { p.livello = l; return SQ.puntiPendenti(p); };
+  assert.deepEqual([1, 3, 4, 5, 8].map(a), [1, 3, 6, 7, 12]);
+  p.classe = 'guerriero';
+  assert.equal(a(6), 10, 'il guerriero ha un aumento in più al 6');
+  p.puntiFatti = 3; p.asiFatti = 1; // partita iniziata prima dell'albero
+  assert.equal(a(6), 5);
+  assert.equal(require('../js/dnd5e/data5e.js').XP_LIVELLI.length, 20);
 });
 
 test('durante lo scontro la scheda del PG segue i PF reali', () => {
@@ -317,15 +308,15 @@ test('partita ripresa: un telefono nuovo si riprende un personaggio del gruppo',
   assert.equal(S.pgs.p1.owner, 'altro');
 });
 
-test('punti di caratteristica: 1 a livello, tetto 18, la fucina potenzia armi 5e', () => {
+test('punti di caratteristica: tetto 20, la fucina potenzia armi 5e', () => {
   const S = gruppo(2);
   const p = S.pgs.p0;
-  p.livello = 3; p.puntiFatti = 0;
+  p.livello = 3; p.puntiFatti = 1; p.stats.COS++;
   assert.equal(SQ.puntiPendenti(p), 2);
-  p.stats.FOR = 17;
+  p.stats.CAR += p.stats.FOR - 19; p.stats.FOR = 19;
   assert.equal(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'FOR' }, { dev: 'd0' }), null);
-  assert.equal(p.stats.FOR, 18);
-  assert.match(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'FOR' }, { dev: 'd0' }), /18/);
+  assert.equal(p.stats.FOR, 20);
+  assert.match(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'FOR' }, { dev: 'd0' }), /20/);
   assert.equal(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'DES' }, { dev: 'd0' }), null);
   assert.equal(SQ.puntiPendenti(p), 0);
   assert.equal(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'DES' }, { dev: 'd0' }), 'Nessun punto da spendere');
@@ -338,7 +329,7 @@ test('punti di caratteristica: 1 a livello, tetto 18, la fucina potenzia armi 5e
   const dopo = A.attaccoDaArma(p, arma);
   assert.equal(dopo.bonus, prima.bonus + 1);
   assert.equal(dopo.danno[2], prima.danno[2] + 1);
-  assert.match(SQ.applica(S, { type: 'potenzia', pid: 'p0', slot: 'arma:' + arma }, { dev: 'd0' }), /fucina di livello 2/);
+  assert.match(SQ.applica(S, { type: 'potenzia', pid: 'p0', slot: 'arma:' + arma }, { dev: 'd0' }), /livello 4/);
 });
 
 test('scontro breve del ritmo: mappa stretta, un nemico in meno, obiettivo «resisti» che chiude lo scontro', () => {

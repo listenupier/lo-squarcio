@@ -13,7 +13,7 @@
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
-  const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
+  const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
 
   /* Mattoni degli effetti.
      dado: danni in più, 1 dado da f (2 dal livello 5, 3 dal livello 11). «se» = quando; «per» = 'arma' (se manca), 'magia', 'tutto'.
@@ -228,25 +228,26 @@
 
   /* ---- Effetti ---- */
   // vale per una scheda (p.speciali) e per una creatura dello scontro (c.speciali: elenco di id, c.adatte: quelle giuste per lui)
-  // le strade di classe (strade5e.js) usano gli stessi mattoni: voce() trova sia gli oggetti sia i loro passi
-  const voce = (id) => def(id) || STR.voce(id);
+  // strade, nodi dell'albero e tempre (strade5e.js, albero5e.js) usano gli stessi mattoni: voce() trova sia gli oggetti sia loro
+  const voce = (id) => def(id) || AL.voce(id);
   function effetti(x) {
     if (Array.isArray(x.speciali)) return x.speciali.flatMap((id) => [...voce(id).fx, ...((x.adatte || []).includes(id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
-    return [...portate(x), ...STR.effetti(x)].flatMap((id) => [...voce(id).fx, ...(adatto(x, id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
+    return [...portate(x), ...AL.effetti(x)].flatMap((id) => [...voce(id).fx, ...(adatto(x, id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
   }
-  const di = (x, fa) => (x.speciali || x.strada ? effetti(x).filter((e) => e.fa === fa) : []);
+  const cresciuto = (x) => Boolean(x.speciali || x.strada || x.nodi || x.tempre);
+  const di = (x, fa) => (cresciuto(x) ? effetti(x).filter((e) => e.fa === fa) : []);
   const somma = (x, fa) => di(x, fa).reduce((t, e) => t + e.n, 0);
   const cresce = (c, e) => e.n + grado(c.livello);
   // l'effetto riguarda questo attacco? arma = quella speciale, magia = magie, corpo = da vicino con o senza arma
   const riguarda = (e, attacco) => (e.per === 'tutto' ? true : e.per === 'magia' ? Boolean(attacco.magia)
-    : e.per === 'corpo' ? attacco.tipo === 'mischia' && !attacco.magia : STR.voce(e.id) ? !attacco.magia : attacco.speciale === e.id);
+    : e.per === 'corpo' ? attacco.tipo === 'mischia' && !attacco.magia : !def(e.id) ? !attacco.magia && (!voce(e.id).arma || voce(e.id).arma === attacco.id) : attacco.speciale === e.id);
 
   // CA della scheda (rules5e.calcolaCA)
   function armaturaDi(pg) {
     const id = pg.speciali && pg.speciali.armatura, s = def(id);
     return s && s.posto === 'armatura' ? { id, ...baseArmatura(s) } : null;
   }
-  const caScheda = (pg) => (pg.speciali || pg.strada ? somma(pg, 'ca') : 0);
+  const caScheda = (pg) => somma(pg, 'ca');
   D5.armaturaSpeciale = armaturaDi;
   D5.caSpeciale = caScheda;
 
@@ -260,14 +261,14 @@
     return {
       id, speciale: id, base: s.base, nome: s.n, tipo: a.tipo === 'distanza' ? 'distanza' : 'mischia',
       bonus: mod + (saUsare(pg, id) ? R5.pb(pg.livello || 1) : 0) + su + n('colpire'),
-      danno: [a.danno[0], a.danno[1], mod + su], tipoDanno: tipo ? tipo.tipo : a.dannoTipo,
+      danno: [a.danno[0], a.danno[1], mod + su], tipoDanno: AL.tipoTempra(pg, id) || (tipo ? tipo.tipo : a.dannoTipo),
       portata: fx.some((e) => e.fa === 'portata') ? 2 : 1, gittata: a.gittata ? [...a.gittata] : null, leggera: prop.includes('leggera')
     };
   }
 
   // scheda del PG → creatura dello scontro (la CA è già nella scheda)
   function applica(c, pg) {
-    const ids = [...portate(pg), ...STR.effetti(pg)];
+    const ids = [...portate(pg), ...AL.effetti(pg)];
     if (!ids.length) return c;
     c.speciali = ids;
     c.adatte = ids.filter((id) => adatto(pg, id));
@@ -395,7 +396,7 @@
     }
     if (!att.speciali) return;
     dopoDanno(s, att, bers, attacco, d.inflitti, eventi, H);
-    const mia = (fa) => di(att, fa).find((e) => STR.voce(e.id) || attacco.speciale === e.id);
+    const mia = (fa) => di(att, fa).find((e) => AL.voce(e.id) || attacco.speciale === e.id);
     const parola = (p, testo) => H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: p, testo });
     if (bers.stato === 'attivo') {
       const paura = () => {
