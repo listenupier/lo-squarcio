@@ -131,14 +131,14 @@
  .sv4-nem-riga{font-size:13px}
  .sv4-mappa .arena-msg{bottom:6px;font-size:12px;padding:5px 10px}
  /* consigli e lezione anche sul telefono: una striscia sotto il titolo, sopra il muro di fondo */
- :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:46px!important;left:6px;right:6px;bottom:auto!important;transform:none!important;width:auto;max-width:none!important;padding:3px 6px 3px 10px!important;gap:6px;font-size:12px;line-height:1.25}
+ :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:46px!important;left:calc(max(10px,env(safe-area-inset-left)) + 64px);right:6px;bottom:auto!important;transform:none!important;width:auto;max-width:none!important;padding:3px 6px 3px 10px!important;gap:6px;font-size:12px;line-height:1.25}
  :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{display:block!important}
  :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai b{display:inline;margin:0 4px 0 0}
  .sv4-mappa .arena-ai .bt-mini{float:right;margin:0 0 0 6px}
  .sv4-mappa .arena-ai .bt-mini{min-height:36px;padding:2px 9px!important;font-size:11px!important}
 }
 /* il menu e la cronaca: pannello sopra tutto, a destra */
-.sv4-menu-pan{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(360px,46vw);display:flex;flex-direction:column;padding:8px 18px max(12px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(11,10,9,.9),#0b0a09 18%);border-left:1px solid var(--sv-linea);overflow:auto}
+.sv4-menu-pan{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(360px,46vw);display:flex;flex-direction:column;padding:8px max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) 18px;background:#0b0a09;border-left:1px solid var(--sv-linea);overflow:auto}
 .sv4-menu-pan .sv4-pan-h{display:flex;align-items:center;justify-content:space-between}
 .sv4-menu-pan .sv4-pan-h b{font:400 24px var(--sv-t)}
 .sv4-riga{min-height:48px;text-align:left;padding:0 4px!important;background:none!important;border:0!important;border-bottom:1px solid var(--sv-linea)!important;font:italic 400 17px var(--sv-t)!important;color:var(--sv-osso)!important;cursor:pointer}

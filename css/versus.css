@@ -18,7 +18,7 @@ button{cursor:pointer}
 input,select{width:100%;min-height:48px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--bordo);background:#09090b}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 .wrap{max-width:720px;margin:0 auto;padding:12px 12px 0}
-.top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #222;position:sticky;top:0;background:rgba(12,12,14,.94);backdrop-filter:blur(6px);z-index:5}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));border-bottom:1px solid #222;position:sticky;top:0;background:rgba(12,12,14,.94);backdrop-filter:blur(6px);z-index:5}
 .top .t{font-family:"Grenze Gotisch",serif;font-size:21px;white-space:nowrap}
 .stato{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .stato{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
