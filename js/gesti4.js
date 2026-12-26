@@ -122,6 +122,8 @@
     ...Object.fromEntries(['frana', 'mille_mani', 'sangue_caldo', 'patto_coro'].map((k) => ['str_' + k, { gesto: 'furia', segno: 'schegge', rosso: true }])),
     ...Object.fromEntries(['fiele', 'cenere', 'scriba_roghi', 'patto_sete', 'canto_funebre', 'castigo'].map((k) => ['str_' + k, { gesto: 'magia', segno: 'cerchio', rosso: true, sulBersaglio: true }])),
     ...Object.fromEntries(['boia', 'pietra', 'artiglio'].map((k) => ['str_' + k, { gesto: 'furia', segno: 'raggi' }])),
+    // poteri dell'albero (js/dnd5e/albero5e.js)
+    nodo_spazzata: { gesto: 'furia', segno: 'raggi', rosso: true },
     str_ceppo: { gesto: 'potere', segno: 'fiato' },
     str_senza_volto: { gesto: 'disimpegno', segno: 'fuga' },
     str_branco: { gesto: 'tiro', segno: 'mira' },

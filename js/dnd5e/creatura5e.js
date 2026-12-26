@@ -11,6 +11,7 @@
   const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
+  const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
   const METRI_QUADRETTO = 1.5;
@@ -42,7 +43,7 @@
       tipo: arma.tipo === 'distanza' ? 'distanza' : 'mischia',
       bonus: modStat + pb + ((pg.potenz && pg.potenz[arma.id]) || 0),
       danno: [arma.danno[0], arma.danno[1], modStat + ((pg.potenz && pg.potenz[arma.id]) || 0)],
-      tipoDanno: arma.dannoTipo,
+      tipoDanno: AL.tipoTempra(pg, arma.id) || arma.dannoTipo,
       portata: prop.includes('portata') ? 2 : 1,
       gittata: arma.gittata ? [...arma.gittata] : null,
       leggera: prop.includes('leggera'),
@@ -86,6 +87,8 @@
       classe: pg.classe,
       ...(pg.classi ? { classi: { ...pg.classi } } : {}),
       ...(pg.strada ? { strada: pg.strada } : {}),
+      ...(pg.nodi && pg.nodi.length ? { nodi: [...pg.nodi] } : {}),
+      ...(pg.potenz ? { potenz: { ...pg.potenz } } : {}),
       competenze: [...(pg.competenze || [])],
       ...(pg.tsCompetenti ? { tsCompetenti: [...pg.tsCompetenti] } : {}),
       attacchi,

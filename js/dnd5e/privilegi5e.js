@@ -10,6 +10,7 @@
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
+  const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
   const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
 
@@ -98,9 +99,9 @@
   // i poteri di una creatura: con due classi ognuna dà i suoi, ai suoi livelli (p.liv)
   function diPg(c) {
     const cl = R5.classiDi(c);
-    if (cl.length < 2) return di(c.classe, c.livello, c.razza, c.strada);
+    if (cl.length < 2) return AL.poteri(c, di(c.classe, c.livello, c.razza, c.strada));
     const suoi = cl.flatMap(([k]) => { const l = R5.forza(c, k); return (POTERI[k] || []).filter((p) => l >= p.lv).map((p) => ({ ...p, liv: l })); });
-    return suoi.concat(STR.poteriDi(c), RZ.poteri(c.razza).filter((p) => (c.livello || 1) >= p.lv));
+    return AL.poteri(c, suoi.concat(STR.poteriDi(c), RZ.poteri(c.razza).filter((p) => (c.livello || 1) >= p.lv)));
   }
   const passiviDi = (c) => R5.classiDi(c).flatMap(([k]) => passivi(k, R5.forza(c, k)));
   const livP = (c, p) => p.liv || c.livello || 1;
@@ -243,6 +244,7 @@
       case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
       default: if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
+    if (p.piu && p.piu.length && !s.finito) STR.passi(s, c, p, p.piu, t, eventi, rng, H, cura);
     H.controllaFine(s, eventi);
     return H.ok(eventi);
   }

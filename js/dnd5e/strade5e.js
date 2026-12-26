@@ -172,8 +172,12 @@
   }
 
   function usa(s, c, p, t, eventi, rng, H, cura) {
-    const lv = c.livello || 1, cd = cdDi(c);
     H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, testo: `${c.nome}: ${p.nome}.`, ...(t ? { su: t.id } : {}) });
+    passi(s, c, p, p.fai, t, eventi, rng, H, cura);
+  }
+  // i passi di un potere, uno dopo l'altro; anche quelli che un nodo dell'albero (albero5e.js) aggiunge a un potere di classe
+  function passi(s, c, p, fai, t, eventi, rng, H, cura) {
+    const lv = c.livello || 1, cd = cdDi(c);
     const ferisci = (o, f, danno) => {
       const ts = CO.tiroSalvezza(o, f.ts, cd, { rng, ...(f.cond ? { contro: f.cond } : {}) }), q = ts.ok ? Math.floor(danno / 2) : danno;
       const d = H.infliggi(s, c, o, q, f.tipo, eventi, rng, `${o.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${cd}): ${q} danni`);
@@ -183,7 +187,7 @@
       }
       return d.inflitti;
     };
-    for (const f of p.fai) {
+    for (const f of fai) {
       if (f.f === 'scoppio') {
         const centro = f.su === 'me' ? c : { x: t.x, y: t.y }, danno = R5.tiraDadi(piuDadi(c, f.dadi), { rng }).tot;
         for (const o of Object.values(s.creature)) {
@@ -197,8 +201,9 @@
         const q = f.x === 1 ? 4 + lv : f.x * lv;
         for (const o of attornoA(s, c, f.chi)) if (o.stato === 'attivo') o.hpTemp = Math.max(o.hpTemp || 0, q);
       } else if (f.f === 'cura') {
-        for (const o of attornoA(s, c, f.chi)) if (f.soloGiu ? o.stato === 'privo_di_sensi' : o.hp < o.hpMax) cura(s, o, 4 + f.x * lv, eventi, H);
-      } else if (f.f === 'mira') { for (const o of attornoA(s, c, f.chi)) if (o.stato === 'attivo') CO.aggiungi(o, 'mira', { fonte: c.id }); }
+        for (const o of attornoA(s, c, f.chi)) if (f.soloGiu ? o.stato === 'privo_di_sensi' : o.hp < o.hpMax) cura(s, o, (f.n == null ? 4 : f.n) + f.x * lv, eventi, H);
+      } else if (f.f === 'togli') { for (const k of f.cond) CO.togli(c, k); }
+      else if (f.f === 'passi') { s.turno.movimento += f.n; s.turno.disimpegno = true; if (Number.isFinite(s.turno.movimentoTot)) s.turno.movimentoTot += f.n; } else if (f.f === 'mira') { for (const o of attornoA(s, c, f.chi)) if (o.stato === 'attivo') CO.aggiungi(o, 'mira', { fonte: c.id }); }
       else if (f.f === 'ispira') { for (const o of attornoA(s, c, f.chi)) if (o.stato === 'attivo') CO.aggiungi(o, 'ispirato', { fonte: c.id, dati: { dado: 6 } }); }
       else if (f.f === 'sparisci') CO.aggiungi(c, 'invisibile', { fonte: 'strada', scade: { quando: 'inizio', di: c.id } });
       else if (f.f === 'segna') CO.aggiungi(t, 'segnato', { fonte: c.id, dati: { turni: 20, dannoExtra: [...f.dadi, 0] } });
@@ -217,7 +222,7 @@
     }
   }
 
-  const SQ_STRADE5E = { STRADE, DAL, POTERE_DAL, FINE_DAL, def, perClasse, aperte, poteriDi, di, pendente, effetti, voce, poteri, passivi, motivoNo, usa };
+  const SQ_STRADE5E = { STRADE, DAL, POTERE_DAL, FINE_DAL, def, perClasse, aperte, poteriDi, di, pendente, effetti, voce, poteri, passivi, motivoNo, usa, passi };
   if (isNode) module.exports = SQ_STRADE5E;
   else root.SQ_STRADE5E = SQ_STRADE5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
