@@ -379,7 +379,7 @@ const PESI=[
 ];
 /* il peso di uno scontro: tutte le righe vere insieme, entro limiti che non lo rendano né nullo né un muro; al massimo due frasi */
 function pesoPer(scena,ok){
- const l=PESI.filter(x=>x.scene.includes(scena)&&ok(x.se));if(!l.length)return null;
+ const LUO=typeof module!=='undefined'?require('./luoghi_v2.js'):globalThis.SQ_LUOGHI_V2,l=PESI.concat(LUO?LUO.poi('pesi'):[]).filter(x=>x.scene.includes(scena)&&ok(x.se));if(!l.length)return null;
  const vita=Math.max(.7,Math.min(1.2,l.reduce((t,x)=>t*x.vita,1)));
  return{vita:Math.round(vita*1000)/1000,testo:l.slice(0,2).map(x=>x.testo).join(' ')};
 }
