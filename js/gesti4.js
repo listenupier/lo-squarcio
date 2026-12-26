@@ -123,6 +123,7 @@
     ...Object.fromEntries(['fiele', 'cenere', 'scriba_roghi', 'patto_sete', 'canto_funebre', 'castigo'].map((k) => ['str_' + k, { gesto: 'magia', segno: 'cerchio', rosso: true, sulBersaglio: true }])),
     ...Object.fromEntries(['boia', 'pietra', 'artiglio'].map((k) => ['str_' + k, { gesto: 'furia', segno: 'raggi' }])),
     // poteri dell'albero (js/dnd5e/albero5e.js)
+    nodo_respinta: { gesto: 'magia', segno: 'raggi', rosso: true },
     nodo_spazzata: { gesto: 'furia', segno: 'raggi', rosso: true },
     str_ceppo: { gesto: 'potere', segno: 'fiato' },
     str_senza_volto: { gesto: 'disimpegno', segno: 'fuga' },

@@ -46,6 +46,35 @@
           { id: 'odore_di_sangue', n: 'Odore di sangue', liv: 4, c: 1, ico: 'goccia', t: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] },
           { id: 'nessun_appello', n: 'Nessun appello', liv: 7, c: 1, ico: 'lama', t: 'Sentenza si usa due volte a scontro.', mod: { potere: 'str_boia', usi: 1 } },
           { id: 'il_prossimo', n: 'Il prossimo', liv: 10, c: 2, ico: 'doppio', t: 'Una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.', fx: [{ fa: 'ancora' }] }] }
+    },
+    mago: {
+      rami: [
+        { nome: 'Cariche', nodi: [
+          { id: 'seconda_lettura', n: 'Seconda lettura', liv: 2, c: 1, ico: 'doppio', t: 'Recupero arcano si usa due volte a scontro.', mod: { potere: 'recupero_arcano', usi: 1 } },
+          { id: 'pagina_gratis', n: 'Pagina gratis', liv: 5, c: 2, ico: 'libro', t: 'La prima magia con una carica che lanci in ogni scontro non la consuma.', fx: [{ fa: 'gratis' }] },
+          { id: 'mente_salda', n: 'Mente salda', liv: 9, c: 2, ico: 'scudo', t: 'Quando usi Recupero arcano prendi anche Vita temporanea pari a 4 + il tuo livello.', mod: { potere: 'recupero_arcano', piu: [{ f: 'scorza', chi: 'me', x: 1 }] } }] },
+        { nome: 'Parola', nodi: [
+          { id: 'voce_ferma', n: 'Voce ferma', liv: 1, c: 1, ico: 'fuoco', t: 'Le tue magie fanno 1 danno in più, che cresce ai livelli 5 e 11.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+          { id: 'parola_esatta', n: 'Parola esatta', liv: 5, c: 2, ico: 'mira', t: 'Le tue magie colpiscono meglio e resisterti è più difficile: +1 a entrambi.', fx: [{ fa: 'magia_cd', n: 1 }, { fa: 'magia_colpire', n: 1 }] },
+          { id: 'prima_parola', n: 'Prima parola', liv: 9, c: 3, ico: 'stella', t: 'La prima magia che ferisce in ogni tuo turno fa danni in più.', cresce: 6, fx: [dado(6, 'primo', 'magia')] }] },
+        { nome: 'Spinta', nodi: [
+          { id: 'respinta', n: 'Respinta', liv: 1, c: 1, ico: 'giro', t: 'Pulsante nuovo: se ti stanno addosso li ferisci tutti e li butti a terra.',
+            potere: { nome: 'Respinta', breve: 'butta a terra i vicini', desc: 'Azione bonus: ogni nemico accanto a te subisce 1 dado da 8 e cade a terra; se resiste con la Forza subisce metà e resta in piedi.', costo: 'bonus', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'FOR', dadi: [1, 8], tipo: 'forza', cond: 'prono' }] } },
+          { id: 'largo', n: 'Fate largo', liv: 4, c: 1, ico: 'passo', t: 'Con Respinta ti muovi anche di 3 caselle in più, e chi lasci non può colpirti.', mod: { potere: 'nodo_respinta', piu: [{ f: 'passi', n: 3 }] } },
+          { id: 'ancora_largo', n: 'Ancora largo', liv: 8, c: 2, ico: 'clessidra', t: 'Respinta si usa due volte a scontro.', mod: { potere: 'nodo_respinta', usi: 1 } }] },
+        { nome: 'Mente', nodi: [
+          { id: 'gia_letto', n: 'Già letto', liv: 1, c: 1, ico: 'occhio', t: 'All\'inizio dello scontro agisci quasi sempre tra i primi (+4 all\'iniziativa).', fx: [{ fa: 'iniziativa', n: 4 }] },
+          { id: 'mente_chiusa', n: 'Mente chiusa', liv: 5, c: 1, ico: 'testa', t: 'Perdi un terzo di Sanità in meno.', fx: [{ fa: 'sanita' }] },
+          { id: 'nota_a_margine', n: 'Nota a margine', liv: 9, c: 3, ico: 'corona', t: 'La prima volta che cadresti in ogni scontro resti in piedi con 1 di Vita.', fx: [{ fa: 'regge' }] }] }],
+      strade: {
+        scriba_scudi: [
+          { id: 'inchiostro_vivo', n: 'Inchiostro vivo', liv: 4, c: 1, ico: 'cuore', t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] },
+          { id: 'altra_pagina', n: 'Altra pagina', liv: 7, c: 1, ico: 'libro', t: 'Pagina bianca si usa due volte a scontro.', mod: { potere: 'str_scriba_scudi', usi: 1 } },
+          { id: 'scudo_di_carta', n: 'Scudo di carta', liv: 10, c: 2, ico: 'gruppo', t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] }],
+        scriba_roghi: [
+          { id: 'brucia_ancora', n: 'Brucia ancora', liv: 4, c: 1, ico: 'fuoco', t: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] },
+          { id: 'rogo_largo', n: 'Rogo largo', liv: 7, c: 1, ico: 'giro', t: 'Pagina che brucia fa un dado da 8 in più e brucia anche una casella più in là, tutt\'intorno.', mod: { potere: 'str_scriba_roghi', dadi: 1, raggio: 1 } },
+          { id: 'due_roghi', n: 'Due roghi', liv: 10, c: 2, ico: 'doppio', t: 'Pagina che brucia si usa due volte a scontro.', mod: { potere: 'str_scriba_roghi', usi: 1 } }] }
     }
   };
 

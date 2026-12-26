@@ -243,7 +243,7 @@
     if (sp.livello > 0 && !gratis) c.slot[liv] -= 1;
     if (sp.concentrazione) rompiConcentrazione(s, c);
     emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id,
-      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(il Registro Bruciato paga la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}.` });
+      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(senza spendere la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}.` });
     // danni in più delle armi speciali sulle magie senza tiro per colpire
     const magico = { id: sp.id, magia: true, tipo: 'distanza' };
     const extra = (t) => SP.danniExtra(c, t, magico, { rng, creature: tutte }).danni;
