@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/aaa.css?v=5ed0546196">
 <link rel="stylesheet" href="css/titolo.css?v=e6ec6d8add">
 <link rel="stylesheet" href="css/home-v2.css?v=f43bde3d13">
+<link rel="stylesheet" href="css/conto.css?v=7696ad0204">
 <link rel="stylesheet" href="css/scontro-v4.css?v=4a3465a8d6">
 <link rel="stylesheet" href="css/storia-v4.css?v=1ca3c02a08">
 <link rel="stylesheet" href="css/menu-v4.css?v=7fe5e1ebf0">
@@ -30,11 +31,12 @@
 <link rel="stylesheet" href="css/orizzontale.css?v=12727d5310">
 <link rel="stylesheet" href="css/app.css?v=7b382c73e0">
 <link rel="stylesheet" href="css/teatro.css?v=de6c242020">
-<script>window.SQ_VERSIONE={"v":"20261226184735","codice":"85041d7021"};</script>
+<link rel="stylesheet" href="css/luogo.css?v=d23343903f">
+<script>window.SQ_VERSIONE={"v":"20261226193303","codice":"b63ebf33c8"};</script>
 <script>window.SQ_ANTEPRIMA={campagna:'v2',mini:1};</script>
 <script src="js/tema-ui.js?v=f4c95f4b98"></script>
 <script src="js/ui-fx.js?v=f42994dedf" defer></script>
-<script src="js/home-discesa.js?v=3a26cf1368" defer></script>
+<script src="js/home-discesa.js?v=854403c7e3" defer></script>
 </head>
 <body>
 <header class="top"><div class="in"><svg class="logo-mark" viewBox="0 0 18 24" aria-hidden="true"><path d="M9 1L11.8 9.2L10.2 12L11.8 14.8L9 23L6.2 14.8L7.8 12L6.2 9.2Z" fill="#0e0e10" stroke="#ea7d84" stroke-width="1.2"/><path d="M9 4.5L9.9 12L9 19.5L8.1 12Z" fill="#8f1920"/></svg><b>Il Baratro</b><span id="stato"><i></i>Non collegato</span><button id="audio" aria-pressed="true" aria-label="Suono acceso"></button></div></header>
@@ -47,7 +49,7 @@
 <script src="lib/qrcode.js?v=18ae399f81"></script>
 <script src="js/razze.js?v=d95626da15"></script>
 <script src="js/data.js?v=fd809d2540"></script>
-<script src="js/rules.js?v=943a9f866b"></script>
+<script src="js/rules.js?v=c9ee19396d"></script>
 <script>/* storie vecchie: con la campagna v2 non servono, non si scaricano */(function(){if(/(^|[?&])campagna=v2(&|$)/.test(location.search)||(window.SQ_ANTEPRIMA&&window.SQ_ANTEPRIMA.campagna==='v2'))return;["js/content/storia1.js","js/content/storia2.js","js/content/storia3.js","js/content/eventi.js"].forEach(function(f){document.write('<script src="'+f+'"><\/script>')})})();</script>
 <script src="js/content/png.js?v=9ee6099bc8"></script>
 <script src="js/content/varie.js?v=40441bc9fb"></script>
@@ -60,8 +62,10 @@
 <script src="js/content/armi_v2.js?v=5debe7a3cc"></script>
 <script src="js/dnd5e/nemici-v2.js?v=86409b07e3"></script>
 <script src="js/content/ritmo_v2.js?v=172353d134"></script>
-<script src="js/content/conseguenze_v2.js?v=033f49cea3"></script>
-<script src="js/content/bivi_v2.js?v=5208b28757"></script>
+<script src="js/content/luoghi_v2.js?v=b813c7d14b"></script>
+<script src="js/luogo5e.js?v=c698c62287"></script>
+<script src="js/content/conseguenze_v2.js?v=e7a2760987"></script>
+<script src="js/content/bivi_v2.js?v=405253763d"></script>
 <script src="js/content/capi_v2.js?v=13d1a78692"></script>
 <script src="js/content/promesse_v2.js?v=20f6a62dff"></script>
 <script src="js/content/vie_v2.js?v=60148163d5"></script>
@@ -69,10 +73,10 @@
 <script src="js/content/dubbi_v2.js?v=9a91bf78aa"></script>
 <script src="js/content/confidenze_v2.js?v=55870e9d5b"></script>
 <script src="js/content/prove_v2.js?v=2a847fa74b"></script>
-<script src="js/content/campagna_v2.js?v=27ba792a9e"></script>
+<script src="js/content/campagna_v2.js?v=e89357efab"></script>
 <script src="js/visioni5e.js?v=6951bdac58"></script>
 <script src="js/asset4.js?v=3a40b954b5"></script>
-<script src="js/campagna.js?v=79a3f838e1"></script>
+<script src="js/campagna.js?v=418f0ae058"></script>
 <script src="js/img.js?v=7b436de327"></script>
 <script src="js/glossario5e.js?v=bef56f1f3a"></script>
 <script src="js/esito-v4.js?v=7568dab16f"></script>
@@ -82,16 +86,20 @@
 <script src="js/vis.js?v=1eb7aee879"></script>
 <script src="js/icons.js?v=e989a1c8e6"></script>
 <script src="js/suoni.js?v=5507611424"></script>
-<script src="js/sfx.js?v=423f9f0c4e"></script>
+<script src="js/sfx.js?v=9434a79c9d"></script>
 <script src="js/vfx.js?v=d223c2c9d1"></script>
 <script src="js/turn.js?v=6d3c536db9"></script>
 <script src="js/segreti.js?v=b2aae5e5ec"></script>
+<script src="js/partite.js?v=c312b81884"></script>
+<script src="js/conto-config.js?v=9c6eef392e"></script>
+<script src="js/conto.js?v=3a3563c2e8"></script>
+<script src="js/conto-vista.js?v=d87cb7568d"></script>
 <script src="js/net.js?v=5ac32ca800"></script>
 <script src="lib/three.min.js?v=8a5f724990"></script>
 <script src="lib/meshopt_decoder.js?v=fabafaaa29"></script>
-<script src="js/dnd5e/data5e.js?v=6411c9f994"></script>
+<script src="js/dnd5e/data5e.js?v=6b42be203e"></script>
 <script src="js/dnd5e/razze5e.js?v=50a76351a5"></script>
-<script src="js/dnd5e/rules5e.js?v=2d7decf724"></script>
+<script src="js/dnd5e/rules5e.js?v=6efdbdd95e"></script>
 <script src="js/dnd5e/bridge.js?v=f136a56795"></script>
 <script src="js/dnd5e/griglia5e.js?v=1921ad6cc5"></script>
 <script src="js/dnd5e/condizioni5e.js?v=fa2a17ec8d"></script>
@@ -99,7 +107,7 @@
 <script src="js/dnd5e/stanza5e.js?v=028e6855f3"></script>
 <script src="js/dnd5e/strade5e.js?v=215edf8cf1"></script>
 <script src="js/dnd5e/armi-speciali5e.js?v=cb76b21b63"></script>
-<script src="js/dnd5e/magia5e.js?v=fd328be950"></script>
+<script src="js/dnd5e/magia5e.js?v=c0ed74968f"></script>
 <script src="js/dnd5e/ecomante5e.js?v=d4cf76e4be"></script>
 <script src="js/dnd5e/privilegi5e.js?v=1cd11c192d"></script>
 <script src="js/dnd5e/reperti5e.js?v=17a40b665a"></script>
@@ -120,6 +128,7 @@
 <script src="js/campo5e.js?v=c449317b2f"></script>
 <script src="js/content/teatro_v2.js?v=fa544e6512"></script>
 <script src="js/teatro.js?v=edc6c259cd"></script>
+<script src="js/luogo.js?v=bbfe4d699c"></script>
 <script src="js/scontro5e-live.js?v=4b471e3bfb"></script>
 <script src="js/aiuti5e.js?v=61449239c9"></script>
 <script src="js/stile3d.js?v=38fe1330f2"></script>
@@ -147,6 +156,6 @@
 <script src="js/lobby-v4.js?v=d92b1292d2"></script>
 <script src="js/scheda-v4.js?v=c9bf884840"></script>
 <script src="js/app.js?v=edf2c9c85c"></script>
-<script src="js/ui.js?v=5ba956126b"></script>
+<script src="js/ui.js?v=4ff49410ec"></script>
 </body>
 </html>

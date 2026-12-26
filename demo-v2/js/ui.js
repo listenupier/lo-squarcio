@@ -53,6 +53,38 @@ const setAI=c=>{try{localStorage.setItem('sq_ai_cfg',JSON.stringify(c||{}))}catc
 const aiCfg=()=>({provider:'gemini',modello:'',endpoint:'',...getAI()});
 (()=>{const m=APP.miei||{};Object.keys(m).forEach(k=>{const x=m[k];if(!x||typeof x!=='object')return;x.razza=RAZZA_ALIAS[x.razza]||x.razza;x.gilda=GILDA_ALIAS[x.gilda]||x.gilda;if(!RAZZE[x.razza])x.razza='calatini';if(!GILDE[x.gilda])x.gilda='cavatore';if(!x.genere)x.genere='m'})})();
 const salvaMiei=()=>LS.set('sq_miei',APP.miei);
+/* le partite di questo telefono (js/partite.js) e, per chi entra, quelle dell'account (js/conto.js) */
+const ARCH=window.SQ_PARTITE.crea(LS);ARCH.raccogli();
+let CONTO=null,contoPronto=null;
+const HA_CONTO=!!window.SQ_FIREBASE&&!NET.LOCALE;
+/* la libreria di Firebase si scarica solo se serve: a chi è già entrato, o a chi tocca «Accedi» */
+function accendiConto(){
+ return contoPronto=contoPronto||new Promise((si,no)=>{const e=document.createElement('script');e.src='lib/firebase-conto.min.js';e.onload=si;e.onerror=()=>no(new Error('Internet assente o instabile'));document.head.appendChild(e)}).then(async()=>{
+  const c=SQ_CONTO.crea({servizio:SQ_FIREBASE_SERVIZIO.apri(SQ_FIREBASE,window.SQ_FIREBASE_PROVA),memoria:LS,archivio:ARCH,segreti:SQ_SEGRETI,dev:DEV,nuovoDev:()=>rid(12),pausa:window.SQ_FIREBASE_PROVA?.pausa,
+   riavvia:()=>{NET.chiudi();location.reload()},avvisa:(k,S)=>copiaAParte(S)});
+  await c.avvia();CONTO=c;if(APP.mode==='home')render();
+ }).catch(e=>{contoPronto=null;throw e});
+}
+/* due telefoni hanno portato avanti la stessa partita senza internet: nessuna si perde, questa diventa una partita a parte */
+function copiaAParte(S){if(S!==APP.S||!host())return;S.idPartita=SQ_PARTITE.nuovoId();S.nome=(S.nome+' (copia)').slice(0,40);delete S.nube;CONTO.controlla(S.idPartita,S.rev).catch(()=>{});cambiato();toast('Questa partita è andata avanti anche altrove: qui resta come copia a parte')}
+/* chi ospita guarda se gli altri hanno giocato senza di lui: in quel caso si riparte dalla loro */
+async function ultimaCopia(S){
+ const id=S.idPartita,rev=S.rev|0,inizio=Date.now();if(!HA_CONTO||!LS.get('sq_dev_di'))return;
+ try{await accendiConto();const x=await CONTO.controlla(id,rev);if(!x||APP.S!==S||!host())return;
+  if(Date.now()-inizio>20000&&(S.rev|0)>rev+3)return copiaAParte(S);
+  SQ_PARTITE.risveglia(x.S,C);APP.S=x.S;cambiato();toast('Gli altri sono andati avanti: riprendi da dove sono arrivati')}catch(e){}
+}
+async function riprendiPartita(id){
+ let v;try{v=await (CONTO||ARCH).apri(id)}catch(e){return toast('Serve internet per aprire questa partita')}
+ if(!v||APP.mode!=='home')return v?undefined:toast('Questa partita non si legge più');
+ const S=SQ_SEGRETI.riapri(v.S),code=v.code||codice(),apro=()=>{APP.S=S;LS.set('sq_lobby',S);LS.del('sq_ospite');apriLobby(code)};
+ if(v.ruolo==='ospita'||NET.LOCALE)return apro();
+ /* ero ospite: prima si bussa; se al tavolo non c'è nessuno lo apre questo telefono e gli altri entrano qui */
+ LS.set('sq_ospite',{code,S});NET.ultimoErrore=null;entra(code);
+ const guarda=setInterval(()=>{if(APP.mode!=='client'||APP.code!==code||APP.S)return clearInterval(guarda);
+  if(NET.ultimoErrore==='tavolo'){clearInterval(guarda);NET.chiudi();apro();toast('Non c’era nessuno: il tavolo ora è su questo telefono')}},300);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')CONTO?.invia()});
 const S=()=>APP.S;
 const host=()=>APP.mode==='host';
 
@@ -133,6 +165,8 @@ function rientra(code){
 let tick=null;
 function apriLobby(code,peer){
  APP.mode='host';APP.code=code;LS.set('sq_hostcode',code);LS.del('sq_join');
+ if(APP.S&&SQ_PARTITE.risveglia(APP.S,C)==='scena')toast('Il gioco è stato aggiornato: riprendete dalla sosta del capitolo');
+ if(APP.S){sync();ARCH.salva(APP.S,{code,ruolo:'ospita'});ultimaCopia(APP.S)} /* sync: su un telefono nuovo il mio eroe si riconosce subito */
  NET.host(code,DEV,(m,dev,risp)=>{
   if(m.type==='ciao'){risp(perChi(dev));SQ_APP.ospite?.(m.ver);return}
   if(m.type==='ai_richiesta'){rispostaMaster(m).then(r=>risp(r));return}
@@ -140,11 +174,12 @@ function apriLobby(code,peer){
  clearInterval(tick);tick=setInterval(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},2000);
  render();
 }
-function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){SQ_APP.tavolo?.(m.ver);APP.S=m.S;LS.set('sq_ospite',{code,S:m.S});sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
+function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){SQ_APP.tavolo?.(m.ver);APP.S=m.S;LS.set('sq_ospite',{code,S:m.S});ARCH.salva(m.S,{code,ruolo:'ospite'});CONTO?.salva(m.S,{code,ruolo:'ospite'});sync();render()}else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
 /* Salvataggio automatico: a ogni cambiamento sul telefono dell'host; copie di sicurezza a ogni scena e dopo ogni scontro. */
 let saveK='',saveErr=0;
 function salvaAuto(){const S0=APP.S;if(!S0||S0.v!==3)return;
- const ok=LS.set('sq_lobby',S0);
+ S0.rev=(S0.rev|0)+1;
+ const ok=LS.set('sq_lobby',S0)&&ARCH.salva(S0,{code:APP.code,ruolo:'ospita'});CONTO?.salva(S0,{code:APP.code,ruolo:'ospita'});
  const k=(S0.c?.cap)+':'+(S0.c?.fase)+':'+(S0.c?.scena||'')+':'+(S0.combat5e||S0.combat?'c':'-');
  if(ok&&k!==saveK){if(saveK){const bk=LS.get('sq_bk',[]);bk.unshift({t:Date.now(),k,cap:S0.c.cap,scena:S0.c.scena||S0.c.fase,S:S0});while(bk.length>3)bk.pop();if(!LS.set('sq_bk',bk))LS.set('sq_bk',bk.slice(0,1))}saveK=k}
  const e=$('#salvato');
@@ -172,7 +207,7 @@ const perChi=d=>({type:'stato',ver:window.SQ_VERSIONE,S:SQ_SEGRETI.perTelefono(A
 function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondiPer(perChi);
  if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
 function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
-function esci(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
+function esci(){CONTO?.invia().then(()=>CONTO.sincronizza()).then(()=>{if(APP.mode==='home')render()});NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
 function sync(){const s=S();if(!s)return;for(const id in s.pgs){const p=s.pgs[id];if(p.owner===DEV)APP.miei[id]=p}salvaMiei()}
 let tT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',2600)}
 
@@ -243,14 +278,15 @@ function cartaMano({k,a,mira,ic,nm,ds,extra='',cls='',costo}){return `<div class
 /* completa un personaggio 5e appena creato (usato da Scheda e dagli eroi pronti) */
 function rifinisci5e(p,N={}){p.v5e=true;p.genere=N.genere==='f'?'f':'m';p.gilda=GILDE[N.gilda]?N.gilda:'cavatore';p.ritratto=1;p.lumite=20;p.zaino=p.zaino||p.equip||[];return p}
 const EROI_RAPIDI={muro:['Borin','Prende i colpi per tutti','m','predone'],ombra:['Pip','Colpisce e sparisce','m','cacciatore'],scintilla:['Lyra','Fuoco e magia, da lontano','f','archivista'],corda:['Maren','Cura e combatte','f','chirurgo'],segnato:['Vesper','Un patto, e il suo prezzo','m','esule']};
+const vPartite=()=>SQ_CONTO_VISTA.elenco((CONTO||ARCH).elenco(DEV),{capitoli:C.CAP.length,aperto:APP.aperti.has('partite')});
 function vHome(){
  const salv=LS.get('sq_lobby'),haSalv=!!(salv&&salv.v===3),pre=(Q.get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),ora=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),bk=LS.get('sq_bk',[])||[];
  const entra=NET.LOCALE?'':`<div class="mat"><div class="tit">Entra al tavolo di un amico</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Cinzel',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt ${pre?'sang':''} full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>`;
- const riprendi=haSalv?`<div class="mat"><div class="tit">La vostra discesa</div><div class="home-flat"><button class="bt sang full" data-u="riapri">Riprendi «${esc(salv.nome)}»</button><p class="xs" style="color:var(--mut)">Capitolo ${Math.min(C.CAP.length,salv.c.cap+1)} di ${C.CAP.length}</p>${bk.length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${bk.map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}</details>`:''}</div></div>`:'';
+ const riprendi=haSalv?`<div class="mat"><div class="tit">La vostra discesa</div><div class="home-flat">${vPartite()}${HA_CONTO?`<button class="bt leg full" data-u="conto">${CONTO?.utente?'Il tuo account':'Accedi'}</button>`:''}${bk.length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${bk.map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}</details>`:''}</div></div>`:'';
  const eroi=(D5?.ARCHETIPI||[]).filter(a=>EROI_RAPIDI[a.id]);
  const subito=R5&&eroi.length?`<div class="mat"><div class="tit">${haSalv?'Una nuova discesa':'Scendi subito'}</div><p class="sm" style="margin:0 0 10px;color:var(--mut)">Scegli chi sei e la storia comincia. Gli amici possono unirsi anche dopo, con il codice nella Lobby.</p><div class="eroi-rapidi">${eroi.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];return `<button type="button" class="eroe-r" data-u="rapida:${a.id}"><span class="eroe-img">${ritratto({razza:a.razza,nome:n,genere:g,background:bg})}</span><b>${esc(n)}</b><span class="xs">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span><span class="xs mut">${esc(d)}</span></button>`}).join('')}</div></div>`:'';
  const apri=`<div class="mat"><div class="tit">Apri una partita con gli amici</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu. Prima crea il tuo ${PGN} in <b>Scheda</b>.</p>
- <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${haSalv?'leg':''} full mt" data-u="nuova">${haSalv?'Inizia da capo (sovrascrive)':'Apri la lobby'}</button>
+ <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${haSalv?'leg':''} full mt" data-u="nuova">Apri la lobby</button>
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details></div></div>`;
  const tut=TUT||S5D?`<div class="mat"><div class="tit">Mai giocato di ruolo?</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Uno scontro vero, piccolo, spiegato una mossa alla volta. Due minuti.</p><button class="bt full" data-u="tutorial">Prova il tutorial</button></div></div>`:'';
  if(document.documentElement.dataset.ui==='aaa'){try{return vHomeTitolo({pre,haSalv,salv,bk,ora,eroi})}catch(e){return '<pre>'+e.stack+'</pre>'}}
@@ -274,7 +310,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
  const scelti=conArte.length?conArte:eroi;
  const volti=R5?scelti.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];const img=HOME_FRASI[n]?`<img src="${HOME_ART}${n.toLowerCase()}.webp" alt="" width="540" height="720" decoding="async">`:ritratto({razza:a.razza,nome:n,genere:g,background:bg});
   return `<button type="button" class="hv-eroe" data-u="rapida:${a.id}" aria-label="Scendi da solo con ${esc(n)}"><span class="hv-volto">${img}</span><strong>${esc(n)}</strong><small>${esc(D5.RAZZE[a.razza]?.nome||a.razza)}, ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</small><i>${esc(HOME_FRASI[n]||d)}</i></button>`}).join(''):'';
- const riprendi=haSalv?`<div class="hv-riprendi"><button type="button" class="hv-pennellata" data-u="riapri">Riprendi ${esc(salv.nome)}</button><span>capitolo ${Math.min(C.CAP.length,salv.c.cap+1)}</span></div>`:'';
+ const riprendi=vPartite();
  const copie=haSalv&&bk.length?`<p class="hv-sotto">Copie di sicurezza</p>${bk.map((b,i)=>`<button type="button" class="hv-riga" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}`:'';
  const entra=NET.LOCALE?'':`<details class="hv-entra" data-k="tt_entra" ${pre||APP.aperti.has('tt_entra')?'open':''}><summary>Hai un codice? Entra al tavolo</summary><div class="hv-form"><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Codice, es. K7QX" aria-label="Codice del tavolo" value="${esc(pre)}"><button type="button" class="hv-pennellata" data-u="entra">Siediti</button></div></details>`;
  return `<div class="hv">
@@ -286,13 +322,13 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
   ${volti?`<p class="hv-cue">Tocca un volto e scendi subito, da solo</p><div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
   <div class="hv-pannello">
   <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
-   <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">${haSalv?'Inizia da capo':'Apri la lobby'}</button></div>
-   ${haSalv?'<p class="hv-avviso">Inizia da capo sovrascrive la partita salvata.</p>':''}
+   <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">Apri la lobby</button></div>
    ${entra}
   </div>
   <div class="hv-piede">
    <details class="hv-carica" data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary><img src="${HOME_ART}carica.svg" alt="">Carica un salvataggio</summary><div class="hv-pop"><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" aria-label="Testo del salvataggio"></textarea><button type="button" class="hv-pennellata" data-u="importa">Carica e apri</button>${copie}</div></details>
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
+   ${HA_CONTO?`<button type="button" class="hv-link" data-u="conto">${CONTO?.utente?'Il tuo account':'Accedi'}</button>`:''}
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
    ${SQ_APP.modo?.()?'<button type="button" class="hv-link" data-u="installa">Installa il gioco</button>':''}
    <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
@@ -663,19 +699,29 @@ async function rispostaMaster(m){
  return {type:'ai_out',ris:res,pngId:m.pngId};
 }
 /* ---------- teatro della storia (js/teatro.js): che cosa si vede accanto al testo ---------- */
+/* la figura dipinta di un eroe, la stessa dello scontro */
+function figuraDi(p){const d=window.SQ_SCENA4?.dipinta({razza:p.razza,classe:p.classe,genere:p.genere},true),f='scontro/'+(d?d.file:'generici/umano-'+(p.genere==='f'?'donna':'uomo')+'-leggero');return {alto:d?d.alto:1.24,fronte:f+'-fronte',retro:f+'-retro'}}
 function vistaTeatro(){
  const T=window.SQ_TEATRO,s=S(),c=s?.c;
- if(!T||!V2||!T.acceso()||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!c||c.fase!=='scena'||s.combat||s.combat5e)return null;
+ if(!T||!V2||!T.acceso()||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!c||c.fase!=='scena'||s.combat||s.combat5e||C.luogo(s))return null;
  const sc=C.scena(s);if(!sc)return null;
  const img=IMG.scena(sc)||'sfondo_'+String((s.strato??0)+1).padStart(2,'0'),reg=window.SQ_TEATRO_V2,riga=reg.SCENE[sc.id]||{};
- const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>{
-  const d=window.SQ_SCENA4?.dipinta({razza:p.razza,classe:p.classe,genere:p.genere},true),f='scontro/'+(d?d.file:'generici/umano-'+(p.genere==='f'?'donna':'uomo')+'-leggero');
-  return {k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),alto:d?d.alto:1.24,fronte:f+'-fronte',retro:f+'-retro'}});
+ const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
  const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,npc=nome&&reg.FIGURE[nome]?{...reg.FIGURE[nome],nome}:null,e=c.esito;
  return {scena:sc.id,suolo:riga.suolo,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
   battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:(sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):'',
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
 }
+/* luogo da frugare (js/luogo.js): prende tutto lo schermo finché il tavolo non se ne va */
+function vistaLuogo(){
+ const s=S();if(!window.SQ_LUOGO||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!s||!s.c||s.combat||s.combat5e||document.getElementById('prologo'))return null;
+ const miei=s.membri.filter(id=>s.pgs[id]?.owner===DEV),v=C.vistaLuogo(s,miei);if(!v)return null;
+ const p=mio(),m=SQ.attivi(s),art=f=>'art/'+f+'.webp';
+ return {...v,partita:s.c.seme+':'+s.giorno,io:p&&p.stato==='ok'?p.id:null,fondo:IMG.url(IMG.scena(C.SCENE[v.id])),minaccia:{...v.minaccia,fig:art(v.minaccia.fig)},voti:m.filter(x=>x.id in s.c.voti).length,votato:!!(p&&p.id in s.c.voti),
+  figure:Object.fromEntries(m.map(x=>{const f=figuraDi(x);return[x.id,{alto:f.alto,fronte:art(f.fronte)}]})),
+  punti:v.punti.map(q=>({...q,calma:{...q.calma,nome:D5.ABILITA[q.calma.abilita].nome,prob:p&&p.stats?C.probabilitaLuogo(p,q.calma):0}}))};
+}
+const mandaLuogo=x=>{const p=mio();if(p)manda(x.voto?{type:'voto',pid:p.id,v:C.scelte(S(),C.scena(S()))[0].i}:{type:'luogo',pid:p.id,...x})};
 /* quello che un personaggio risponde, scritto o dal Master, si vede dire a lui */
 let ultimaVoce=null;
 function voceTeatro(){
@@ -684,6 +730,7 @@ function voceTeatro(){
 }
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
+ if(window.SQ_LUOGO&&C.luogo(s))return st4('scena',`<h2>${esc(sc.titolo)}</h2>`+(p?'':entraBox()));
  let h=party()+`<div class="scena-layout"><div class="scena-col-storia"><div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:'Scena'}</div>
  <div class="carta storia" data-key="${esc(sc.id)}"><div class="art ${inquadra(s,sc)}">${vignetta(sc.vis,s.strato,'',IMG?.scena?IMG.scena(sc):(sc.png?'png_'+sc.png:undefined))}</div><div class="nm">${esc(sc.titolo)}</div><div class="tx">${esc(C.testo(s,sc.testo))}</div></div>`;
  const inScena=aiPersoneInScena();
@@ -825,10 +872,7 @@ const CREA_ART='art/crea/';
 const CREA_VOLTO={nano:['borin','m'],umano:['maren','f'],halfling:['pip','m'],elfo:['lyra','f'],tiefling:['vesper','m']};
 function statsAnteprima5e(N){
  const ar=N.modo==='archetipo'&&D5.ARCHETIPI.find(a=>a.id===N.archetipo);
- if(ar)return {...ar.stats};
- const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;
- const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);
- return Object.fromEntries(ord.slice(0,6).map((k,i)=>[k,[15,14,13,12,10,8][i]]));
+ return {...(D5.DOTAZIONE[ar?ar.classe:N.classe]||D5.DOTAZIONE.guerriero).stats};
 }
 function vCreaV4(nPg){
  const N=APP.nuovo,ar=N.modo==='archetipo'?D5.ARCHETIPI.find(a=>a.id===N.archetipo):null;
@@ -845,7 +889,7 @@ function vCreaV4(nPg){
   riga('classe','Classe',esc(D5.CLASSI[classe]?.nome||classe),Object.entries(D5.CLASSI).map(([k,cl])=>opz(`classe5e:${k}`,classe===k,cl.nome,RUOLO5[k]||cl.gilda)).join('')),
   riga('origine','Origine',esc(bg.nome),(D5.BACKGROUND||[]).map(b=>opz(`bg:${b.id}`,N.background===b.id,b.nome,b.desc)).join('')),
   riga('paura','Paura',esc(sp.nome),D5.SEMI_PAURA.map(x=>opz(`seme:${x.id}`,seme===x.id,x.nome,x.desc)).join('')),
-  riga('car','Caratteristiche','›',`<div class="c4-stats">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<div><b>${st[k]??10}</b><span>${glN(k)}</span></div>`).join('')}</div><p class="c4-nota">Punteggi di partenza: li sceglie la classe. La razza dà i suoi tratti, non punti.</p>`),
+  riga('car','Caratteristiche','›',`<div class="c4-stats">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<div><b>${st[k]??10}</b><span>${glN(k)}</span></div>`).join('')}</div><p class="c4-nota">Punteggi, armi e magie di partenza li dà la classe, uguali per gli eroi pronti e per chi crei tu. La razza dà i suoi tratti, non punti.</p>`),
   riga('genere','Genere',N.genere==='f'?'Donna':'Uomo',opz('genere:m',N.genere!=='f','Uomo','')+opz('genere:f',N.genere==='f','Donna',''))
  ].join('');
  return `<div class="c4">
@@ -869,7 +913,7 @@ function stradaBox(p,s,al){
  return mia?`<details class="carta mt punti" data-k="strada" ${APP.aperti.has('strada')?'open':''}><summary>La tua strada: ${esc(mia.nome)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Al campo puoi ancora cambiarla.</p>${due}</details>`:`<div class="carta mt punti"><b>Scegli la tua strada</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ognuna ti cambia il modo di combattere. Puoi cambiarla solo al campo.</p>${due}</div>`;
 }
 function scelteLivello(p,s,al){let h=STRADE?.pendente(p)?stradaBox(p,s,al):'';
-   const pp=SQ.puntiPendenti(p);if(pp>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pp===1?'1 punto da spendere':pp+' punti da spendere'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ogni livello dà un punto per una caratteristica. Quella che conta di più per te è <b>${glN(D5.CLASSI[p.classe]?.statPri||'FOR')}</b>; Costituzione dà più Vita.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt ${k===D5.CLASSI[p.classe]?.statPri?'sang':'leg'}" data-u="punto5e:${p.id}:${k}" ${(p.stats[k]||10)>=18?'disabled':''}>+1 ${glN(k)} (${p.stats[k]||10})</button>`).join('')}</div></div>`;
+   const pp=SQ.puntiPendenti(p),arr=Math.max(0,R5.puntiArretrati(p)-(p.puntiFatti||0));if(pp>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pp===1?'1 punto da spendere':pp+' punti da spendere'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">${arr?`${arr===1?'Un punto è':arr+' punti sono'} un recupero: alla creazione ne avevi meno degli eroi pronti. `:''}Ogni livello dà un punto per una caratteristica. Quella che conta di più per te è <b>${glN(D5.CLASSI[p.classe]?.statPri||'FOR')}</b>; Costituzione dà più Vita.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt ${k===D5.CLASSI[p.classe]?.statPri?'sang':'leg'}" data-u="punto5e:${p.id}:${k}" ${(p.stats[k]||10)>=18?'disabled':''}>+1 ${glN(k)} (${p.stats[k]||10})</button>`).join('')}</div></div>`;
    const asi=SQ.asiPendenti(p);if(asi>0&&al&&!s.combat&&!s.combat5e){const A=APP.asi&&APP.asi.pid===p.id?APP.asi.v:{},tot=Object.values(A).reduce((x,y)=>x+y,0);h+=`<div class="carta mt punti"><b>Aumento di caratteristica</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegli +2 a una caratteristica o +1 a due (max 20). ${tot}/2 scelti.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="asi:${p.id}:${k}" ${(p.stats[k]||10)+(A[k]||0)>=20||tot>=2?'disabled':''}>+1 ${glN(k)} (${(p.stats[k]||10)+(A[k]||0)})</button>`).join('')}</div><div class="row mt"><button class="bt leg" data-u="asi_reset:${p.id}">Azzera</button><button class="bt sang" data-u="asi_ok:${p.id}" ${tot===2?'':'disabled'}>Conferma</button></div></div>`}
    const mg=SQ.magiePendenti(p);if(mg>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${mg===1?'Una nuova magia da imparare':mg+' nuove magie da imparare'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegline ${mg===1?'una':'una alla volta'}: resta tua per tutta la campagna.</p><div class="magie-lista">${SQ.magieImparabili(p).map(sp=>`<button class="bt leg magia" data-u="impara:${p.id}:${sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto'}</span><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div></div>`;
  return h+(STRADE?.pendente(p)?'':stradaBox(p,s,al))+crescitaBox(p,s,al)}
@@ -1206,7 +1250,7 @@ function render(){
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='scheda'&&scelteDaFare(s,p)&&!s.combat5e?'<span class="dot" aria-label="hai scelte da fare"></span>':''}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
  scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
  animaRender();
- window.SQ_TEATRO?.aggiorna(vistaTeatro());voceTeatro();
+ window.SQ_TEATRO?.aggiorna(vistaTeatro());voceTeatro();window.SQ_LUOGO?.aggiorna(vistaLuogo(),mandaLuogo);
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
@@ -1242,6 +1286,7 @@ const dadoInCorso=on=>document.body.classList.toggle('dado-in-corso',Boolean(on)
 const fermaOvScossa=()=>{if(ovStopScossa){try{ovStopScossa()}catch(x){}ovStopScossa=null}};
 function mostraFlash(){
  const f=S()?.flash;if(!f||f.t===APP.flashVisto)return;const primo=!APP.flashVisto;APP.flashVisto=f.t;if(primo&&Date.now()-f.t>8000)return;
+ if(f.per&&f.per!==DEV)return; // tiro fatto da solo in un luogo: lo guarda chi lo ha fatto, gli altri continuano a cercare
  if(f.k!=='dado')window.SQ_ESITO_V4?.togli(); // un altro ha già toccato «Avanti»: il tiro vecchio non copre il titolo nuovo
  const ov=$('#ov');let h='',dur=3000;fermaOvScossa();dadoInCorso(false);ovLancia=null;ovStato='';
  const D=window.SQ_DADO3D,aspettaScossa=f.k==='dado'&&Boolean(window.WebGLRenderingContext&&(D?.deveAspettareScossa?D.deveAspettareScossa():D?.scossaAttiva?.()&&!D.ridotto?.()));
@@ -1365,13 +1410,19 @@ document.addEventListener('click',e=>{
   case 'neg':APP.negozio=v;return render();
   case 'ogg':APP.ogg=APP.ogg===+v?null:+v;return render();
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entra(c)}
-  case 'nuova':{if(LS.get('sq_lobby')&&u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}APP.S=C.nuova(($('#tn').value||'').trim()||'Compagnia senza nome');LS.set('sq_lobby',APP.S);APP.tab='tavolo';return apriLobby(codice())}
-  case 'ripristina':{const b=LS.get('sq_bk',[])[+v];if(!b){return}APP.S=b.S;LS.set('sq_lobby',b.S);return apriLobby(LS.get('sq_hostcode')||codice())}
+  case 'nuova':{APP.S=C.nuova(($('#tn').value||'').trim()||'Compagnia senza nome');LS.set('sq_lobby',APP.S);APP.tab='tavolo';return apriLobby(codice())}
+  case 'ripristina':{const b=LS.get('sq_bk',[])[+v];if(!b){return}
+   /* la copia scelta vale più di tutte le altre: riparte con la rev più alta */
+   const x=b.S,vive=(CONTO||ARCH).elenco(DEV).find(y=>y.id===x.idPartita);x.rev=Math.max(x.rev|0,vive?.rev|0)+1;APP.S=x;LS.set('sq_lobby',x);return apriLobby(vive?.code||codice())}
+  case 'partita':return riprendiPartita(v);
+  case 'togli_partita':{if(u.textContent!=='Sicuro?'){u.textContent='Sicuro?';return}
+   if(LS.get('sq_lobby')?.idPartita===v){LS.del('sq_lobby');LS.del('sq_hostcode')}
+   Promise.resolve((CONTO||ARCH).togli(v)).catch(()=>toast('Serve internet per toglierla dall’account')).then(()=>render());return}
+  case 'conto':return accendiConto().then(()=>SQ_CONTO_VISTA.apri({conto:CONTO,frase:SQ_CONTO.frase,fatto:()=>{render();toast('Sei entrato: le partite si salvano nel tuo account')}}),e=>toast(SQ_CONTO.frase(e)));
   case 'riprendi':{APP.mio=v;LS.set('sq_mio',v);SFX.play('gettone');manda({type:'riprendi',pid:v});return}
   case 'nuovo_pg':APP.creaNuovo=true;return render();
   case 'nuovo_pg_x':APP.creaNuovo=false;return render();
   case 'prendi_tavolo':return prendiTavolo();
-  case 'riapri':APP.S=LS.get('sq_lobby');return apriLobby(LS.get('sq_hostcode')||codice());
   case 'importa':{try{const x=JSON.parse($('#imp').value);if(x?.v!==3||!x.c||!x.pgs)throw 0;APP.S=x;LS.set('sq_lobby',x);apriLobby(codice())}catch(z){toast('Salvataggio non valido')}return}
   case 'esci':return esci();
   case 'chiudi':if(u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}return esci();
@@ -1388,7 +1439,7 @@ document.addEventListener('click',e=>{
   case 'classe5e':if(APP.nuovo.modo==='archetipo'){APP.nuovo.modo='custom';APP.nuovo.archetipo=null}APP.nuovo.classe=v;if(D5&&!D5.RAZZE[APP.nuovo.razza])APP.nuovo.razza='umano';return render();
   case 'seme':if(APP.nuovo.modo==='archetipo'){APP.nuovo.modo='custom';APP.nuovo.archetipo=null}APP.nuovo.semePaura=v;return render();
   case 'prologo_via':{LS.set('sq_prologo',S()?.c?.seme);const e=$('#prologo');if(e){e.classList.add('via');setTimeout(()=>e.remove(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:500)}SFX.play('pagina');return}
-  case 'rapida':{if(LS.get('sq_lobby')&&u.dataset.sicuro!=='1'){u.dataset.sicuro='1';toast('Sovrascrive la partita salvata: tocca di nuovo per confermare');return}
+  case 'rapida':{
    const n=EROI_RAPIDI[v]?.[0]||'Senza nome',p=rifinisci5e(R5.creaDaArchetipo(v,{id:rid(10),owner:DEV,nome:n,background:EROI_RAPIDI[v]?.[3]}),{genere:EROI_RAPIDI[v]?.[2]});APP.miei[p.id]=p;salvaMiei();APP.mio=p.id;LS.set('sq_mio',p.id);
    APP.S=C.nuova('La compagnia di '+n);LS.set('sq_lobby',APP.S);APP.tab='gioco';apriLobby(codice());manda({type:'unisci',pg:p});manda({type:'pronto',pid:p.id});scrollTo(0,0);return}
   case 'tutorial':{if(S5D){avviaLezione();scrollTo(0,0);return render()}if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
@@ -1465,7 +1516,7 @@ document.addEventListener('click',e=>{
    toast('Proposta inviata all’host');
    return;
   }
-  case 'crea':{APP.creaNuovo=false;const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else{const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);const arr=[15,14,13,12,10,8];const stats={};ord.forEach((k,i)=>{stats[k]=arr[i]});const competenze=(c.abilitaScelta||[]).slice(0,c.numAbilita||2);const armi=c.armi?.includes('da_guerra')?[c.statPri==='DES'?'stocco':'spada_lunga']:c.armi?.includes('spada_corta')?['spada_corta']:c.armi?.includes('bastone')?['bastone']:c.armi?.includes('semplici')?['mazza']:['pugnale'];const armMap={pesante:'cotta_maglia',media:'corazza_scaglie',leggera:'armatura_cuoio'};const armatura=armMap[c.armaturaMax]||null;const incantesimi=window.SQ_MAGIA5E?SQ_MAGIA5E.iniziali(c.id):[];p=R5.creaPg({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura,stats,competenze,armi,armatura,scudo:!!c.scudo,incantesimi})}rifinisci5e(p,N)}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(S()?`${nome} si siede al tavolo`:`${nome} ti aspetta nella scheda`);if(S()){const c=S().c;APP.tab=document.documentElement.dataset.ui==='aaa'&&c?.fase==='citta'&&!c.cap?'tavolo':'gioco';if(!mio())manda({type:'unisci',pg:p}) /* appena creato si siede da solo: non si sceglie due volte */}return render()}
+  case 'crea':{APP.creaNuovo=false;const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else p=R5.creaEroe({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura});rifinisci5e(p,N)}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(S()?`${nome} si siede al tavolo`:`${nome} ti aspetta nella scheda`);if(S()){const c=S().c;APP.tab=document.documentElement.dataset.ui==='aaa'&&c?.fase==='citta'&&!c.cap?'tavolo':'gioco';if(!mio())manda({type:'unisci',pg:p}) /* appena creato si siede da solo: non si sceglie due volte */}return render()}
   case 'copialink':case 'copiasave':{const txt=k==='copialink'?linkTavolo():JSON.stringify(S());navigator.clipboard?.writeText(txt).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto per selezionare'));return}
  }
 });
@@ -1484,6 +1535,7 @@ function siediti(){
  else if(!t0&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=LS.get('sq_lobby');apriLobby(LS.get('sq_hostcode'))}
 }
 if(SQ_APP.pronto)SQ_APP.pronto.then(siediti);else siediti();
+if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
 /* Demo per controlli visivi: ?locale&demo=combat&strato=7&m=ergastolano,guardiano_ceppi (non usata nel gioco normale) */
 (function(){const Q=new URLSearchParams(location.search);if(!Q.has('demo'))return;
  const st=Math.max(0,Math.min(11,+Q.get('strato')||0));
@@ -1495,11 +1547,16 @@ if(SQ_APP.pronto)SQ_APP.pronto.then(siediti);else siediti();
   (Q.get('m')||'ergastolano,guardiano_ceppi').split(',').forEach(id=>SQ.applica(S0,{type:'m.nemico',id},{dev:'host',master:true}));}
  if(Q.get('demo')==='citta'){S0.cassa=420;S0.sede={fucina:1,armeria:1};S0.legami={[['d0','d1'].sort().join('|')]:5};const p=S0.pgs.d0;p.xp=450;p.lumite=260;p.arma='picco_ribasso';p.gilda='cavatore';p.zaino.push('corona_campane','stadera_ferrata','spada_lunga+2','tonico');S0.pgs.d2.stato='caduto';if(Q.get('cap'))S0.c.cap=Math.max(0,+Q.get('cap')-1);}
  /* ?demo=scena: una scena con almeno tre scelte, per provare la grafica della storia */
- if(Q.get('demo')==='scena'&&V2&&R5){const ARC=['muro','corda','ombra','scintilla','segnato'],n=Math.max(2,Math.min(8,+Q.get('giocatori')||3));S0.membri=[];S0.pgs={};
+ if(Q.get('demo')==='scena'&&V2&&R5){const ARC=['muro','corda','ombra','scintilla','segnato'],n=Math.max(1,Math.min(8,+Q.get('giocatori')||3));S0.membri=[];S0.pgs={};
   for(let i=0;i<n;i++)C.applica(S0,{type:'unisci',pg:Object.assign(R5.creaDaArchetipo(ARC[i%5],{id:'d'+i,owner:i?'x'+i:DEV,nome:['Borin','Maren','Pip','Lyra','Vesper','Orla','Dunn','Kessa'][i]}),{v5e:true,genere:[1,3,5,7].includes(i)?'f':'m',gilda:'cavatore',lumite:20,zaino:[]})},{dev:i?'x'+i:DEV});
   APP.miei={d0:S0.pgs.d0}}
- if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;S0.c.voti={d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
+ if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;S0.c.voti=C.SCENE[k].luogo?{}:{d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
+  /* nei luoghi i compagni finti frugano da soli, uno ogni tanto, dopo la tua prima mossa, e dicono quello che trovano */
+  if(Q.has('segui')&&C.SCENE[k].luogo){const L=window.SQ_LUOGO5E,def=L.def(k);setInterval(()=>{if(C.luogo(S0)!==k||!S0.c.luogo||document.querySelector('#ov.on'))return;const l=S0.c.luogo,dev=id=>S0.pgs[id].owner,al=S0.membri.filter(id=>id!=='d0');
+    const muto=Object.entries(l.trovati).find(([,t])=>t.pid!=='d0'&&!t.detto);if(muto){C.applica(S0,{type:'luogo',pid:muto[1].pid,k:'dillo',punto:muto[0]},{dev:dev(muto[1].pid)});return cambiato()}
+    const chi=al.find(id=>L.restano(l,SQ.attivi(S0),id)),p=def.punti.find(q=>!q.segreto&&!l.trovati[q.id]);if(!chi||!p)return;
+    C.applica(S0,{type:'luogo',pid:chi,...(l.rumore>3&&!l.guardia[chi]?{k:'guardia'}:{k:'cerca',punto:p.id,modo:'calma'})},{dev:dev(chi)});cambiato()},5000)}
   if(Q.has('segui')){S0.c.voti={};setInterval(()=>{const v=S0.c.fase==='scena'&&!S0.c.esito&&S0.c.voti.d0;if(typeof v!=='number')return;for(const id of S0.membri)if(id!=='d0'&&!(id in S0.c.voti)&&!S0.c.esito)C.applica(S0,{type:'voto',pid:id,v},{dev:S0.pgs[id].owner});cambiato()},250)}}}
  setTimeout(render,50);
 })();
