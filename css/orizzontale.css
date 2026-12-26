@@ -100,3 +100,12 @@
 /* PC: scorrendo la Lobby il testo passava dentro la riga delle lumite */
 @media (min-height:561px){:root[data-ui=aaa] body:has(.lv4) header.top{background:linear-gradient(#0b0a09 40%,rgba(11,10,9,.75) 72%,transparent)!important}}
 :root[data-ui=aaa] #suoni .su-testa button{padding:0 12px;margin-right:-12px}
+/* «Accedi» nel menu e nella Lobby: con cinque voci il menu arrivava sopra lo stato, e il tasto nella griglia spostava «giocatori» sotto il menu */
+@media (max-height:560px){
+ :root[data-ui=aaa] nav.tabs:has(.tab-conto) button{padding-inline:7px!important}
+ :root[data-ui=aaa] body:has(.tab-conto):not(:has(.hv,.c4,.lv4)) #stato{display:block;max-width:96px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.4!important}
+ :root[data-ui=aaa] .lv4-col>[data-u=conto]{grid-column:1/-1;grid-row:7;justify-self:start;width:auto!important;min-height:44px!important;margin:0!important;padding:4px 0!important;border:0!important;background:none!important;clip-path:none!important;box-shadow:none!important;font:italic 400 15px var(--hv-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--hv-osso-2)!important;text-decoration:underline;text-underline-offset:.28em}
+ :root[data-ui=aaa] .lv4-col>[data-u=conto]::before,:root[data-ui=aaa] .lv4-col>[data-u=conto]::after{content:none!important}
+}
+@media (max-height:560px) and (max-width:780px){:root[data-ui=aaa] body:has(.tab-conto):not(:has(.hv,.c4,.lv4)) #stato{display:none}}
+@media (max-height:560px) and (max-width:780px){:root[data-ui=aaa] body:has(.lv4) .tab-conto{display:none}} /* nella Lobby c'è già il collegamento sotto */
