@@ -54,7 +54,7 @@ const HA_CONTO=!!window.SQ_FIREBASE&&!NET.LOCALE;
 function accendiConto(){
  return contoPronto=contoPronto||new Promise((si,no)=>{const e=document.createElement('script');e.src='lib/firebase-conto.min.js';e.onload=si;e.onerror=()=>no(new Error('Internet assente o instabile'));document.head.appendChild(e)}).then(async()=>{
   const c=SQ_CONTO.crea({servizio:SQ_FIREBASE_SERVIZIO.apri(SQ_FIREBASE,window.SQ_FIREBASE_PROVA),memoria:LS,archivio:ARCH,segreti:SQ_SEGRETI,dev:DEV,nuovoDev:()=>rid(12),pausa:window.SQ_FIREBASE_PROVA?.pausa,
-   riavvia:()=>{NET.chiudi();location.reload()},avvisa:(k,S)=>copiaAParte(S)});
+   riavvia:()=>{const m=APP.mode==='client'&&mio();if(m)LS.set('sq_riprendo',m.id);NET.chiudi();clearInterval(tick);APP.S=null;location.reload()},avvisa:(k,S)=>copiaAParte(S)});
   await c.avvia();CONTO=c;if(APP.mode==='home')render();
  }).catch(e=>{contoPronto=null;throw e});
 }
@@ -78,6 +78,13 @@ async function riprendiPartita(id){
   if(NET.ultimoErrore==='tavolo'){clearInterval(guarda);NET.chiudi();apro();toast('Non c’era nessuno: il tavolo ora è su questo telefono')}},300);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')CONTO?.invia()});
+/* entrato nell'account? Prima che la libreria sia pronta fa fede il telefono, così «Accedi» non lampeggia */
+const entrato=()=>CONTO?!!CONTO.utente:!!LS.get('sq_dev_di');
+/* dopo l'accesso: a metà partita quella aperta va subito nell'account, e si continua da dove si era */
+function appenaEntrato(){
+ render();if(APP.mode==='home')return toast('Sei entrato: le partite si salvano nel tuo account');
+ toast('Sei entrato: questa partita è nel tuo account');if(host()&&APP.S){CONTO.salva(APP.S,{code:APP.code,ruolo:'ospita'});ultimaCopia(APP.S)}
+}
 const S=()=>APP.S;
 const host=()=>APP.mode==='host';
 
@@ -265,6 +272,8 @@ function esci(){
  const e=host()&&!NET.LOCALE?eredi(APP.S)[0]:null;if(e)return cediTavolo(e,fuori);fuori()}
 function fuori(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
 function sync(){const s=S();if(!s)return;for(const id in s.pgs){const p=s.pgs[id];if(p.owner===DEV)APP.miei[id]=p}salvaMiei();
+ /* entrato nell'account mentre ero ospite: al tavolo il mio eroe porta ancora il nome di prima, lo si riprende una volta sola */
+ const rp=APP.mode==='client'&&LS.get('sq_riprendo');if(rp){LS.del('sq_riprendo');const p=s.pgs[rp];if(p&&p.owner!==DEV)setTimeout(()=>manda({type:'riprendi',pid:rp,forza:true}),200)}
  /* chi è arrivato a scontro cominciato si siede appena finisce */
  if(APP.inAttesa&&!s.combat5e&&!s.combat){const p=APP.miei[APP.inAttesa];APP.inAttesa=null;if(p&&!mio())setTimeout(()=>manda({type:'unisci',pg:p}),200)}}
 function siediti5(p){if(S()?.combat5e||S()?.combat){APP.inAttesa=p.id;return toast(`${p.nome} si siede appena finisce lo scontro`)}manda({type:'unisci',pg:p})}
@@ -341,7 +350,7 @@ const vPartite=()=>SQ_CONTO_VISTA.elenco((CONTO||ARCH).elenco(DEV),{capitoli:C.C
 function vHome(){
  const salv=partitaMia(),haSalv=!!(salv&&salv.v===3),pre=(Q.get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),ora=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),bk=LS.get('sq_bk',[])||[];
  const entra=NET.LOCALE?'':`<div class="mat"><div class="tit">Entra al tavolo di un amico</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Cinzel',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt ${pre?'sang':''} full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>`;
- const riprendi=haSalv?`<div class="mat"><div class="tit">La vostra discesa</div><div class="home-flat">${vPartite()}${HA_CONTO?`<button class="bt leg full" data-u="conto">${CONTO?.utente?'Il tuo account':'Accedi'}</button>`:''}${bk.length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${bk.map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}</details>`:''}</div></div>`:'';
+ const riprendi=haSalv?`<div class="mat"><div class="tit">La vostra discesa</div><div class="home-flat">${vPartite()}${HA_CONTO?`<button class="bt leg full" data-u="conto">${entrato()?'Il tuo account':'Accedi'}</button>`:''}${bk.length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${bk.map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}</details>`:''}</div></div>`:'';
  const eroi=(D5?.ARCHETIPI||[]).filter(a=>EROI_RAPIDI[a.id]);
  const subito=R5&&eroi.length?`<div class="mat"><div class="tit">${haSalv?'Una nuova discesa':'Scendi subito'}</div><p class="sm" style="margin:0 0 10px;color:var(--mut)">Scegli chi sei e la storia comincia. Gli amici possono unirsi anche dopo, con il codice nella Lobby.</p><div class="eroi-rapidi">${eroi.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];return `<button type="button" class="eroe-r" data-u="rapida:${a.id}"><span class="eroe-img">${ritratto({razza:a.razza,nome:n,genere:g,background:bg})}</span><b>${esc(n)}</b><span class="xs">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span><span class="xs mut">${esc(d)}</span></button>`}).join('')}</div></div>`:'';
  const apri=`<div class="mat"><div class="tit">Apri una partita con gli amici</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu. Prima crea il tuo ${PGN} in <b>Scheda</b>.</p>
@@ -380,7 +389,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
   ${riprendi}
   ${volti?`<p class="hv-cue">Tocca un volto e scendi subito, da solo</p><div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
   <div class="hv-pannello">
-  ${HA_CONTO?`<button type="button" class="hv-conto" data-u="conto">${CONTO?.utente?'Il tuo account':'<b>Accedi</b><span>e ritrovi le tue partite su ogni telefono</span>'}</button>`:''}
+  ${HA_CONTO?`<button type="button" class="hv-conto" data-u="conto">${entrato()?'Il tuo account':'<b>Accedi</b><span>e ritrovi le tue partite su ogni telefono</span>'}</button>`:''}
   <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
    <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">Apri la lobby</button></div>
    ${entra}
@@ -1164,7 +1173,7 @@ function vTavolo(){
  else if(s&&!p)bottone={attr:'data-u="tab:gioco"',testo:'Siediti al tavolo'};
  if(bottone&&s&&!p&&!Object.keys(APP.miei).length)bottone={attr:'data-u="tab:scheda"',testo:'Crea il personaggio'};
  else if(!s)nota='Aspetto il telefono che ha aperto la partita.';
- return SQ_LOBBY_V4.vista({codice:APP.code,qr:NET.LOCALE?'':qrTavolo(),righe,bottone,nota,sotto:`${s?chiManca(s):''}<details class="lv4-altro" data-k="lv4altro" ${APP.aperti.has('lv4altro')?'open':''}><summary>Invito, salvataggio e Master</summary>${vTavoloClassico()}</details>`});
+ return SQ_LOBBY_V4.vista({codice:APP.code,qr:NET.LOCALE?'':qrTavolo(),righe,bottone,nota,sotto:`${s?chiManca(s):''}${HA_CONTO?`<button type="button" class="bt leg full mt" data-u="conto">${entrato()?'Il tuo account':'Accedi: ritrovi questa partita su ogni telefono'}</button>`:''}<details class="lv4-altro" data-k="lv4altro" ${APP.aperti.has('lv4altro')?'open':''}><summary>Invito, salvataggio e Master</summary>${vTavoloClassico()}</details>`});
 }
 function vTavoloClassico(){
  const link=linkTavolo();
@@ -1361,7 +1370,7 @@ function render(){
  const keep={};['pn','jc','tn','imp','gemini-key','ai-ask'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
- $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='scheda'&&scelteDaFare(s,p)&&!s.combat5e?'<span class="dot" aria-label="hai scelte da fare"></span>':''}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
+ $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='scheda'&&scelteDaFare(s,p)&&!s.combat5e?'<span class="dot" aria-label="hai scelte da fare"></span>':''}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('')+(HA_CONTO&&APP.mode!=='home'&&!entrato()&&!s?.combat5e&&!s?.combat?'<button type="button" class="tab-conto" data-u="conto">Accedi</button>':'');
  NG?.prima();
  scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
  NG?.dopo(s&&APP.mode!=='home'&&p?p:null,id=>D5?.ARMI?.[id]?.nome||D5?.ARMATURE?.[id]?.nome||OGGETTI[id]?.n||'');
@@ -1535,7 +1544,7 @@ document.addEventListener('click',e=>{
   case 'togli_partita':{if(u.textContent!=='Sicuro?'){u.textContent='Sicuro?';return}
    if(LS.get('sq_lobby')?.idPartita===v){LS.del('sq_lobby');LS.del('sq_hostcode')}
    Promise.resolve((CONTO||ARCH).togli(v)).catch(()=>toast('Serve internet per toglierla dall’account')).then(()=>render());return}
-  case 'conto':return accendiConto().then(()=>SQ_CONTO_VISTA.apri({conto:CONTO,frase:SQ_CONTO.frase,fatto:()=>{render();toast('Sei entrato: le partite si salvano nel tuo account')}}),e=>toast(SQ_CONTO.frase(e)));
+  case 'conto':return accendiConto().then(()=>SQ_CONTO_VISTA.apri({conto:CONTO,frase:SQ_CONTO.frase,fatto:appenaEntrato}),e=>toast(SQ_CONTO.frase(e)));
   case 'riprendi':{if(live5()&&S()?.pgs[v]?.owner===DEV&&!S().membri.includes(v))return siediti5(S().pgs[v]);const forza=u.dataset.via==='0';if(forza&&u.dataset.sicuro!=='1'){u.dataset.sicuro='1';toast('Lo sta giocando un altro telefono. Se sei tu, tocca di nuovo');return}APP.mio=v;LS.set('sq_mio',v);SFX.play('gettone');manda({type:'riprendi',pid:v,...(forza?{forza}:{})});return}
   case 'nuovo_pg':APP.creaNuovo=true;return render();
   case 'nuovo_pg_x':APP.creaNuovo=false;return render();

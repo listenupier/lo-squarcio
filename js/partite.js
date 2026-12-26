@@ -57,8 +57,9 @@
       const voci = indice();
       for (const x of voci) { const S = memoria.get(CHIAVE + x.id); if (valida(S)) memoria.set(CHIAVE + x.id, partita(S)); eroi(x.eroi); }
       memoria.set(INDICE, voci);
-      const lobby = memoria.get('sq_lobby'), miei = memoria.get('sq_miei'), copie = memoria.get('sq_bk');
+      const lobby = memoria.get('sq_lobby'), miei = memoria.get('sq_miei'), copie = memoria.get('sq_bk'), ospite = memoria.get('sq_ospite');
       if (valida(lobby)) memoria.set('sq_lobby', partita(lobby));
+      if (ospite && valida(ospite.S)) memoria.set('sq_ospite', { ...ospite, S: partita(ospite.S) });
       if (miei) memoria.set('sq_miei', eroi(miei));
       if (Array.isArray(copie)) memoria.set('sq_bk', copie.map((b) => ({ ...b, S: valida(b.S) ? partita(b.S) : b.S })));
     }
