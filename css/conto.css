@@ -1,6 +1,6 @@
 /* Le partite nella home e la finestra dell'account */
 .pt{width:93%;margin:.2em auto .7em;text-align:left}
-.pt-tit{margin:0 0 .2em!important;font:400 1.15em/1.25 var(--hv-f,Georgia,serif)!important;font-variant:normal!important;color:var(--hv-osso,#e4dac2);text-align:center;text-transform:none;letter-spacing:0!important}
+:root .hv .pt .pt-tit,.pt .pt-tit{margin:0 0 .2em!important;font:400 1.15em/1.25 var(--hv-f,Georgia,serif)!important;font-variant:normal!important;color:var(--hv-osso,#e4dac2);text-align:center;text-transform:none;letter-spacing:0!important}
 .pt ul{list-style:none;margin:0;padding:0}
 .pt-riga{display:flex;align-items:center;gap:.7em;padding:.45em 0;border-top:1px solid var(--hv-linea,rgba(228,218,194,.25))}
 .pt-chi{flex:1;min-width:0}
@@ -34,3 +34,5 @@
 .ct-lieve{margin-top:.4em}
 .ct-chiudi{position:absolute;top:.6em;right:1em}
 .ct-nota{margin:.7em 0 0!important;font-size:.9em;color:#c9bfa8}
+/* telefono in orizzontale: la frase lascia il posto alle partite, così i volti restano in vista */
+@media (max-height:480px){.hv:has(.pt) .hv-tag{display:none}}

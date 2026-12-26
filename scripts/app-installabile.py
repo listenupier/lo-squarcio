@@ -10,7 +10,7 @@ from pathlib import Path
 
 PAGINE = ('index.html', 'versus.html')
 # indispensabili: si scaricano tutti insieme prima di passare alla versione nuova; il resto quando serve
-BASE = re.compile(r'^([^/]+\.(html|webmanifest)|(css|js|lib|fonts|data)/.+|art/(home|logo|app)/.+)$')
+BASE = re.compile(r'^([^/]+\.(html|webmanifest)|(css|js|lib(?!/firebase-conto)|fonts|data)/.+|art/(home|logo|app)/.+)$')
 SEGNO = re.compile(r'const ELENCO = .*;/\*ELENCO\*/')
 
 impronta = lambda b: hashlib.sha256(b).hexdigest()[:10]

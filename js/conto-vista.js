@@ -17,7 +17,7 @@
   function elenco(voci, { capitoli, aperto, ora = Date.now() }) {
     if (!voci.length) return '';
     const [prima, ...altre] = voci;
-    return `<section class="pt" aria-label="Le tue partite"><h2 class="pt-tit">Le tue partite</h2><ul>${riga(prima, capitoli, ora)}</ul>${altre.length
+    return `<section class="pt" aria-label="Le tue partite"><h2 class="hv-tit pt-tit">Le tue partite</h2><ul>${riga(prima, capitoli, ora)}</ul>${altre.length
       ? `<details data-k="partite" ${aperto ? 'open' : ''}><summary>${altre.length === 1 ? 'Un\'altra partita' : `Altre ${altre.length} partite`}</summary><ul>${altre.map((x) => riga(x, capitoli, ora)).join('')}</ul></details>` : ''}</section>`;
   }
 
