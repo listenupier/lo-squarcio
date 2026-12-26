@@ -182,7 +182,7 @@ const CITTA=['c01_sala','c01_anticipo','c01_lampade','c01_risalita'];
 
 /* La scena com'è per questo tavolo: testi aggiunti secondo i segni. «ok(req)» dice se la condizione è vera. */
 function testoScena(sc,ok){
- const l=TESTI.filter(t=>t.scena===sc.id&&ok(t.req));if(!l.length)return sc.testo;
+ const LUO=node?require('./luoghi_v2.js'):root.SQ_LUOGHI_V2,l=TESTI.concat(LUO?LUO.poi('testi'):[]).filter(t=>t.scena===sc.id&&ok(t.req));if(!l.length)return sc.testo;
  const intero=l.find(t=>t.intero);
  return [intero?intero.testo:sc.testo,...l.filter(t=>!t.intero).slice(0,4).map(t=>t.testo)] /* al massimo quattro richiami: oltre, sul telefono è un muro */
  .join('\n\n');

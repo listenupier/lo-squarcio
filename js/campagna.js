@@ -7,6 +7,8 @@ const CONS=node?require('./content/conseguenze_v2.js'):root.SQ_CONSEGUENZE_V2;
 const CONF=node?require('./content/confidenze_v2.js'):root.SQ_CONFIDENZE_V2;
 const G=node?{}:root;
 const VIS=node?require('./visioni5e.js'):root.SQ_VISIONI;
+const LU=node?require('./luogo5e.js'):root.SQ_LUOGO5E;
+const LUC=node?require('./content/luoghi_v2.js'):root.SQ_LUOGHI_V2;
 const {OGGETTI,RAZZE,GILDE}=SQ.D;
 const _=SQ._;
 const C={};
@@ -23,6 +25,7 @@ C.carica=(src)=>{
    if(typeof e.segno==='string')C.SEGNI[e.segno]=1;
    (Array.isArray(e.segni)?e.segni:[]).forEach(s=>C.SEGNI[s]=1);
    if(typeof e.togliSegno==='string')C.SEGNI[e.togliSegno]=1;});}));
+ if(LUC)LUC.segni().forEach(s=>C.SEGNI[s]=1);
  const V=src.SQ_VAULT||null;
  C.VAULT={capitoli:(V&&V.capitoli)||[],scene:{},finali:(V&&V.finali)||[],eventi:(V&&V.eventi)||[],segni:(V&&V.segni)||[],personaggi:(V&&V.personaggi)||[],strati:(V&&V.strati)||[]};
  (V&&V.scene||[]).forEach(sc=>{C.VAULT.scene[sc.id]=sc});
@@ -490,7 +493,39 @@ C.saputo=s=>{const c=s&&s.c;if(!c)return [];const viste=c.saputo||[],l=viste.con
  for(const [n,id] of l){const v=C.SCENE[id]?.log?.scoperto;if(!v)continue;let g=out.find(x=>x.n===n);if(!g)out.push(g={n,titolo:C.CAP[n]?.titolo||'',voci:[]});if(!g.voci.includes(v))g.voci.push(v)}
  return out.sort((a,b)=>a.n-b.n)};
 C.prezzo=o=>{const e=o&&o.via&&o.ok;return e?e.lumite?`costa ${-e.lumite} lumite a testa`:e.hp?`costa ${-e.hp} Vita a testa`:e.eco?`costa ${3*e.eco} Sanità a testa`:'':''};
+/* ---------- luoghi da frugare (js/luogo5e.js) ----------
+   La scena ha «luogo»: finché non c'è un esito ognuno agisce dal suo telefono, senza voto; il voto serve solo per andarsene. */
+C.luogo=S=>{const c=S&&S.c,sc=c&&c.fase==='scena'&&!c.esito&&c.scena&&C.SCENE[c.scena],m=sc&&sc.luogo&&LU?membri(S):null;return m&&m.length&&m.every(p=>p.v5e&&p.stats)&&LU.def(sc.luogo)?sc.luogo:null};
+/* il punto nascosto lo vede chi ha la Percezione più alta */
+const chiVede=S=>membri(S).slice().sort((a,b)=>bonus5e(D5(),b,'percezione')-bonus5e(D5(),a,'percezione'))[0]?.id;
+C.vistaLuogo=(S,miei)=>{const id=C.luogo(S);return id?{...LU.vista(S,id,membri(S),miei,chiVede(S)),titolo:C.SCENE[id].titolo,testo:C.testo(S,C.scena(S).testo)}:null};
+C.probabilitaLuogo=(p,q)=>Math.max(5,Math.min(95,(21-q.cd+bonus5e(D5(),p,q.abilita))*5));
+function azioneLuogo(S,p,a){
+ const c=S.c,id=C.luogo(S);if(!id)return 'Qui non c\'è niente da frugare';
+ const r=LU.agisci(S,id,{pid:p.id,m:membri(S),k:a.k,punto:a.punto,modo:a.modo,ordine:a.ordine,vede:chiVede(S),
+  tira:(ab,cd)=>{const x=R5().provaAbilita(p,ab,cd,{bonus:extra5e(p,statProva(D5(),ab))+extraAbilita(p,ab),rng:SQ.rng});return{d:x.tiro,tot:x.tot,ok:x.tiro!==1&&(x.tiro===20||x.tot>=cd)}}});
+ if(r.errore)return r.errore;
+ c.luogo=r.l;const u=r.l.ultimo,L=LU.def(id);
+ if(r.effetto){const res=applicaEffetti(S,r.effetto,p);if(a.k==='cerca'){c.luogo.trovati[a.punto].res=res;u.res=res}}
+ if(r.tiro){u.tiro={...r.tiro,abilita:r.punto.calma.abilita,cd:r.punto.calma.cd};_.flash(S,{k:'dado',d:r.tiro.d,tot:r.tiro.tot,esito:r.tiro.ok?'RIUSCITO':'FALLITO',ok:r.tiro.ok,chi:p.nome,az:r.punto.calma.t,per:p.owner})}
+ /* nel Diario va che cosa si è fatto, non che cosa si è letto: quello lo dice chi l'ha trovato */
+ if(a.k==='cerca')_.log(S,`${r.punto.nome}: ${u.ok?'trova qualcosa':'non trova niente'}${u.rumore?', e fa rumore':''}.`,u.ok?'':'fail',p.nome);
+ else if(a.k==='dillo'){const q=L.punti.find(x=>x.id===a.punto);_.log(S,LU.testoTrovato(id,c.seme,q),'mst',p.nome)}
+ else if(a.k==='sigilli')_.log(S,(u.ok?L.cassa.giusto:L.cassa.sbagliato).replace('{eroe}',p.nome),u.ok?'crit':'fail',p.nome);
+ else if(a.k==='guardia')_.log(S,'fa la guardia: tutti fermi, e il rumore cala.','',p.nome);
+ if(c.luogo.scoperti||!membri(S).length)chiudiLuogo(S);
+}
+function chiudiLuogo(S){
+ const c=S.c,id=C.luogo(S);if(!id){if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}return}
+ const L=LU.def(id),e=LU.esito(LU.stato(S,id)),f=L.fine[e],{testo,...eff}=f,vai=(C.SCENE[id].scelte[0].ok||{}).vai||'continua';
+ const res=applicaEffetti(S,{...eff,tutti:1},C.lettore(S));
+ c.voti={};c.votoT=0;c.luogo=null;
+ c.esito={scelta:e==='scoperti'?'Vi hanno sentiti':L.scelta,ok:e!=='scoperti',testo:C.testo(S,testo),res,chi:C.lettore(S)?.nome,prova:null,vai,mostro:null,scontro:null,da:c.scena,alleato:null,variante:null};
+ _.log(S,`${c.esito.testo} ${res?'('+res+')':''}`,e==='scoperti'?'fail':'','');
+ if(!membri(S).length){_.sconfitta(S);c.fase='citta';c.scena=null;c.esito=null}
+}
 function risolviScena(S){
+ if(C.luogo(S))return chiudiLuogo(S);
  const c=S.c,sc=C.scena(S),opts=C.scelte(S,sc);if(!sc||!opts.length)return;
  const conta={},ero=eroe(S);for(const pid in c.voti){const v=c.voti[pid];conta[v]=(conta[v]||0)+(ero&&pid===ero.id?100:1)}
  let best=opts[0].i,max=-1;const lv=c.voti[C.lettore(S)?.id];
@@ -551,6 +586,7 @@ C.applica=(S,a,ctx)=>{
   if(v.tipo==='strada'&&!SQ.raggiungibili(S).includes(a.v))return 'Strada non valida';
   if(v.tipo==='riposo'&&![0,1].includes(a.v))return 'Scelta non valida';
   c.voti[p.id]=a.v;if(!c.votoT)c.votoT=Date.now();if(tuttiVotato(S))return risolvi(S);return}
+ case 'luogo':{if(!mio||p.stato!=='ok')return 'Non puoi farlo adesso';return azioneLuogo(S,p,a)}
  case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'Niente da fare';const e=c.esito;
   if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0,da:e.da||null,alleato:e.alleato||null};return avviaScontro(S)}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}

@@ -102,6 +102,8 @@ root.SQ_SFX={
  volume:k=>LIV[k],
  volumi(k,v){if(!(k in LIV))return;LIV[k]=Math.max(0,Math.min(100,Math.round(+v)||0));if(bus[k]&&ctx)bus[k].gain.setTargetAtTime?bus[k].gain.setTargetAtTime(LIV[k]/100,ctx.currentTime,.03):bus[k].gain.value=LIV[k]/100;try{localStorage.setItem('sq_volumi',JSON.stringify(LIV))}catch(e){}},
  get zitto(){return zitto},set zitto(v){zitto=!!v;if(zitto)ferma()},play,ambiente,ferma,
+ /* una nota pulita: i segni della cassa (js/luogo.js) */
+ nota(f){if(on&&LIV.effetti&&avvia()){tono(f,1.5,'sine',.16);tono(f*2.01,1,'sine',.035)}},
  dado:()=>{play('dado_lancio');play('dado_ferma',1,.9)},carta:()=>play('carta_gira'),colpo:()=>play('colpo_lama'),manca:()=>play('mancato'),vittoria:()=>play('vittoria'),sconfitta:()=>play('sconfitta'),eco:()=>play('eco'),turno:()=>play('pronto',.7),strato:()=>{play('pagina');play('corda',.8,.3)}
 };
 })(this);
