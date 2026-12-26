@@ -36,3 +36,19 @@
 .ct-nota{margin:.7em 0 0!important;font-size:.9em;color:#c9bfa8}
 /* telefono in orizzontale: la frase lascia il posto alle partite, così i volti restano in vista */
 @media (max-height:480px){.hv:has(.pt) .hv-tag{display:none}}
+
+/* «Accedi» in cima al pannello della home: è la prima cosa a destra, sul telefono e sul PC */
+.hv .hv-conto{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:52px;margin:0 0 .9em;padding:.35em .8em;border:1px solid var(--hv-osso,#e4dac2);background:rgba(120,16,22,.55);color:var(--hv-osso,#e4dac2);cursor:pointer;line-height:1.25;text-shadow:0 1px 3px #000}
+.hv .hv-conto b{font-weight:400;font-size:1.25em}
+.hv .hv-conto span{font-size:.82em;color:var(--hv-osso-2,#c9bfa8)}
+.hv .hv-conto:hover{background:rgba(150,22,30,.8)}
+.hv .hv-conto:focus-visible{outline:2px solid var(--hv-osso,#e4dac2);outline-offset:2px}
+@media (orientation:landscape) and (max-height:560px){.hv .hv-conto{min-height:44px;margin-bottom:6px;padding:.1em .6em}}
+/* telefono in verticale: sotto «Gira il telefono» si può già entrare, e la tastiera lascia più spazio che di traverso */
+@media (orientation:portrait) and (pointer:coarse) and (max-width:820px){
+ :root[data-ui=aaa] .hv{z-index:10000}
+ :root[data-ui=aaa] .hv .hv-conto{visibility:visible;position:fixed;z-index:1;left:50%;bottom:calc(9svh + env(safe-area-inset-bottom));width:min(84vw,340px);min-height:64px;margin:0;transform:translateX(-50%)}
+ :root[data-ui=aaa] body>dialog.ct{visibility:visible}
+}
+/* già entrati: resta in cima ma non chiama più */
+.hv .hv-conto:not(:has(b)){background:rgba(11,10,9,.6);border-color:var(--hv-linea,rgba(228,218,194,.4))}
