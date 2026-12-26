@@ -36,5 +36,5 @@ I dieci strati mancanti si vedono già nello stile nuovo (Pietro, 24 dicembre): 
 Prove dell'importatore: `python3 scripts/asset/prova.py`.
 
 ## Volti e tinta provvisoria (26 dicembre 2026)
-- `scripts/asset/busti.py`: ricava da `p1-kit` i busti `art/volti/<razza>-<genere>-<veste>.webp`. Il volto di ogni eroe segue la figura che ha sulla mappa (`voltoDipinto` in `js/ui.js`).
+- `scripts/asset/busti.py`: ricava da `p1-kit` i busti `art/volti/<razza>-<genere>-<veste>.webp`. Il volto di ogni eroe segue la figura che ha sulla mappa (`voltoDipinto` in `js/ui.js`). Terzo argomento: la cartella dei modelli Real-ESRGAN, che li rende nitidi (nota in testa allo script).
 - `scripts/asset/patina.py`: porta i vecchi disegni a china (sfondi, scene, capitoli, creature) nei colori dell'interfaccia. È un ripiego: quando arriva il disegno nuovo si sostituisce il file e non si rilancia lo script su quel nome.
