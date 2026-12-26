@@ -1,0 +1,38 @@
+/* Le partite nella home e la finestra dell'account */
+.pt{width:93%;margin:.2em auto .7em;text-align:left}
+:root .hv .pt .pt-tit,.pt .pt-tit{margin:0 0 .2em!important;font:400 1.15em/1.25 var(--hv-f,Georgia,serif)!important;font-variant:normal!important;color:var(--hv-osso,#e4dac2);text-align:center;text-transform:none;letter-spacing:0!important}
+.pt ul{list-style:none;margin:0;padding:0}
+.pt-riga{display:flex;align-items:center;gap:.7em;padding:.45em 0;border-top:1px solid var(--hv-linea,rgba(228,218,194,.25))}
+.pt-chi{flex:1;min-width:0}
+.pt-chi strong{display:block;font-weight:400;font-size:1.1em;overflow-wrap:anywhere}
+.pt-chi small{display:block;font-size:.85em;color:var(--hv-osso-2,#c9bfa8);line-height:1.35}
+.pt button{min-height:44px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 .3em}
+.pt .pt-vai{padding:0 1em;border:1px solid var(--hv-osso-2,#c9bfa8);background:rgba(120,16,22,.55)}
+.pt .pt-vai:hover{background:rgba(150,22,30,.8)}
+.pt .pt-togli{font-size:.8em;color:var(--hv-osso-3,#a69c87);text-decoration:underline;text-underline-offset:.2em}
+.pt button:focus-visible,.ct button:focus-visible,.ct input:focus-visible,.pt summary:focus-visible{outline:2px solid var(--hv-osso,#e4dac2);outline-offset:2px}
+.pt summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-style:italic;color:var(--hv-osso-2,#c9bfa8);border-top:1px solid var(--hv-linea,rgba(228,218,194,.25))}
+.pt details[open]{max-height:42vh;overflow:auto}
+
+.ct{width:min(42em,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:1.2em 1.3em 1.4em;border:1px solid #6d6455;background:#12100e;color:#e4dac2;font:400 16px/1.42 'Noto Serif',Georgia,serif;border-radius:0}
+.ct::backdrop{background:rgba(5,4,4,.78)}
+.ct h2{margin:0 0 .3em;font:400 1.4em/1.2 'Playfair Display',Georgia,serif!important;color:inherit;text-transform:none;letter-spacing:0!important;font-variant:normal!important}
+.ct p{margin:0 0 .9em}
+.ct label{display:block;margin:.6em 0 .2em;color:#c9bfa8}
+.ct input{width:100%;min-height:46px;padding:.3em .6em;font:inherit;font-size:17px;color:inherit;background:#1b1815;border:1px solid #6d6455;border-radius:0}
+.ct button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
+.ct button:disabled{opacity:.5;cursor:default}
+.ct-bt{min-height:48px;width:100%;display:flex;align-items:center;justify-content:center;gap:.6em;background:#4a1216;border:1px solid #8a5a4e}
+.ct-bt:hover:not(:disabled){background:#631a1f}
+.ct .ct-google{background:#f4efe4;color:#1b1815;border-color:#f4efe4}
+.ct-due{display:flex;gap:.6em;margin-top:.9em}
+.ct-colonne{display:grid;gap:0 1.6em}
+@media (min-width:640px){.ct-colonne{grid-template-columns:1fr 1fr}.ct form label:first-child{margin-top:0}}
+.ct-due [data-c=registra]{background:none}
+.ct-msg{min-height:1.45em;margin:.7em 0 .5em!important;color:#f0b9a8}
+.ct-lieve,.ct-chiudi{background:none;border:0;min-height:44px;text-decoration:underline;text-underline-offset:.2em;color:#c9bfa8}
+.ct-lieve{margin-top:.4em}
+.ct-chiudi{position:absolute;top:.6em;right:1em}
+.ct-nota{margin:.7em 0 0!important;font-size:.9em;color:#c9bfa8}
+/* telefono in orizzontale: la frase lascia il posto alle partite, così i volti restano in vista */
+@media (max-height:480px){.hv:has(.pt) .hv-tag{display:none}}

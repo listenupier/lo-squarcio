@@ -1,13 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { fotogrammi, DURATA, AZIONI, concludi, daConfermare } = require('../js/home-discesa.js');
+const { fotogrammi, DURATA, AZIONI, concludi } = require('../js/home-discesa.js');
 
 test('la discesa dura circa due secondi e mezzo', () => {
   assert.strictEqual(DURATA, 2450);
 });
 
 test('la discesa parte da lobby, eroe e ripresa della partita', () => {
-  for (const u of ['"nuova"', '"rapida:', '"riapri"']) assert.ok(AZIONI.includes(u), u);
+  for (const u of ['"nuova"', '"rapida:', '"partita:']) assert.ok(AZIONI.includes(u), u);
 });
 
 test('sul telefono lo sfondo fa solo zoom, sul PC anche si sposta', () => {
@@ -45,28 +45,4 @@ test('i volti della home si ritagliano, non si stirano', () => {
   assert.ok(regola, 'manca la regola dei volti');
   assert.match(regola[1], /object-fit:cover/);
   assert.doesNotMatch(css, /object-fit:fill[^}]*hv-volto/);
-});
-
-test('con una partita salvata prima si conferma, poi si scende', () => {
-  const doc = (salvata) => ({ querySelector: () => (salvata ? {} : null) });
-  const eroe = { dataset: { u: 'rapida:corda' }, textContent: 'Borin' };
-  assert.equal(daConfermare(doc(true), eroe), true);
-  assert.equal(daConfermare(doc(false), eroe), false);
-  assert.equal(daConfermare(doc(true), { dataset: { u: 'rapida:corda', sicuro: '1' }, textContent: 'Borin' }), false);
-  assert.equal(daConfermare(doc(true), { dataset: { u: 'nuova' }, textContent: 'Inizia da capo' }), true);
-  assert.equal(daConfermare(doc(true), { dataset: { u: 'nuova' }, textContent: 'Sicuro? Tocca di nuovo' }), false);
-  assert.equal(daConfermare(doc(true), { dataset: { u: 'riapri' }, textContent: 'Riprendi' }), false);
-});
-
-test('anche «Scendi» della creazione apre la discesa', () => {
-  assert.ok(AZIONI.includes('.c4 [data-u="crea"]'));
-  assert.ok(fotogrammi(false).some(([s]) => s.includes('.c4-main')));
-});
-
-test('creazione: se qualcuno si siede durante la discesa e la pagina si ridisegna, si preme il pulsante nuovo', () => {
-  let premuti = 0;
-  const nuovo = { dataset: { u: 'crea' }, click: () => premuti++ };
-  const vecchio = { isConnected: false, dataset: { u: 'crea' }, click: () => assert.fail('pulsante vecchio') };
-  concludi({ querySelector: (s) => (s.split(', ').includes('.c4 [data-u="crea"]') ? nuovo : null) }, vecchio, { annulla() {} });
-  assert.equal(premuti, 1);
 });
