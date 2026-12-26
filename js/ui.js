@@ -371,6 +371,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
   ${riprendi}
   ${volti?`<p class="hv-cue">Tocca un volto e scendi subito, da solo</p><div class="hv-eroi" role="group" aria-label="Scendi da solo: scegli il tuo condannato">${volti}</div>`:''}
   <div class="hv-pannello">
+  ${HA_CONTO?`<button type="button" class="hv-conto" data-u="conto">${CONTO?.utente?'Il tuo account':'<b>Accedi</b><span>e ritrovi le tue partite su ogni telefono</span>'}</button>`:''}
   <div class="hv-apri"><h2 class="hv-tit">Apri una partita con gli amici</h2>
    <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">Apri la lobby</button></div>
    ${entra}
@@ -378,7 +379,6 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
   <div class="hv-piede">
    <details class="hv-carica" data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary><img src="${HOME_ART}carica.svg" alt="">Carica un salvataggio</summary><div class="hv-pop"><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" aria-label="Testo del salvataggio"></textarea><button type="button" class="hv-pennellata" data-u="importa">Carica e apri</button>${copie}</div></details>
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
-   ${HA_CONTO?`<button type="button" class="hv-link" data-u="conto">${CONTO?.utente?'Il tuo account':'Accedi'}</button>`:''}
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
    ${SQ_APP.modo?.()?'<button type="button" class="hv-link" data-u="installa">Installa il gioco</button>':''}
    <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
