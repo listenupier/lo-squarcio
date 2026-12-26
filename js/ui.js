@@ -20,19 +20,12 @@ const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq
 const is5e=p=>!!(p&&(p.v5e||p.stats)&&p.stats);
 /* etichetta della prova di una scelta: con un gruppo tutto 5e il nome dell'abilità (Percezione, Atletica...), altrimenti la vecchia caratteristica */
 const nomeProva=(pr,t,sc,m)=>{const B=window.SQ_BRIDGE5E,A=window.SQ_DND5E?.ABILITA;if(B&&A&&m.length&&m.every(is5e)){const k=B.mappaProvaLegacy(pr,[t,sc&&sc.testo].filter(Boolean).join(' '));if(k.abilita&&A[k.abilita])return esc(A[k.abilita].nome)}return STAT[pr.stat]};
-/* Mercato per i PG 5e: armi e armature che la classe sa usare (mercato5e.js), più i consumabili che si usano fuori dallo scontro */
 const descrConsumo5e=o=>String(descrOgg(o)).replace(/Toglie (\d+) Eco/g,(_,n)=>`+${3*n} Sanità`);
-function mercato5e(p,s,campo){
- const MC=window.SQ_MERCATO5E,T={consumo:'Consumabili',arma:'Armi',armatura:'Armature'},tab=T[APP.negozio]?APP.negozio:'consumo';
- let h=`<div class="sec">${campo?'Il mercante del campo':'Il mercato di Aldrenn'}</div>${campo?'<p class="xs" style="margin:-4px 2px 8px;color:var(--mut)">Quaggiù la merce costa la metà in più.</p>':''}<div class="schede">${Object.keys(T).map(t=>`<button data-u="neg:${t}" aria-pressed="${tab===t}">${T[t]}</button>`).join('')}</div>`;
- if(tab==='consumo'){
-  const lista=SQ.negozio(s).filter(id=>OGGETTI[id].tipo==='consumo'&&!OGGETTI[id].combat);
-  return h+`<div class="banco">${lista.map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,false,p);return `<div class="carta">${ico('o_'+id)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrConsumo5e(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr)}</div></div>`}).join('')}</div>`;
- }
- const voci=MC.catalogo(p,{campo}).filter(v=>tab==='arma'?v.tipo==='arma':v.tipo!=='arma');
- if(!voci.length)return h+`<p class="sm" style="color:var(--mut)">La tua classe non sa usare niente di questo banco.</p>`;
- return h+`<div class="banco">${voci.map(v=>`<div class="carta"><div class="nm">${esc(v.nome)}</div><div class="ds">${esc(v.desc)}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${v.prezzo}</span>${v.motivo?`<span class="xs" style="color:var(--mut)">${esc(v.motivo)}</span>`:bt({type:'compra5e',pid:p.id,k:v.k},'Compra','',p.lumite<v.prezzo)}</div></div>`).join('')}</div>`;
-}
+/* Negozio per gli eroi 5e (js/negozio.js): si apre dalla schermata di campo e città */
+const NG=window.SQ_NEGOZIO;
+const datiNegozio=(p,s,campo)=>({p,S:s,campo:!!campo,tab:APP.negozioTab||'arma',scelta:APP.negozioK,SQ,OGGETTI});
+const alCampo=s=>C.cap(s,s.c.cap)?.sosta==='campo';
+function vNegozio(p,s){const campo=alCampo(s),st=campo?C.cap(s,s.c.cap-1)?.strato??0:null,f=st==null?'sfondo_citta':'sfondo_'+String(st+1).padStart(2,'0');return NG.vista({...datiNegozio(p,s,campo),fondo:IMG?.url?.(f)||''})}
 /* Regole in breve per la campagna v2 (lobby) */
 const comeSiGiocaV2=()=>`<p><b>Il Master.</b> La storia la racconta il gioco; se chi ospita mette la chiave di Gemini, un Master IA la arricchisce. A ogni scena un giocatore la legge ad alta voce, poi ognuno vota una scelta. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
  <p><b>Prove.</b> Tra chi ha votato tira il più bravo nell'abilità che serve (Percezione, Atletica, Persuasione…): d20 più caratteristica e competenza, contro la difficoltà scritta sulla scelta. Un 20 riesce sempre, un 1 fallisce sempre.</p>
@@ -60,6 +53,7 @@ const host=()=>APP.mode==='host';
 /* disegno di riserva delle armi speciali finché manca la loro immagine: per tipo d'arma di partenza */
 const ICO_SPECIALI={spada_lunga:'o_spada_lunga',spadone:'o_spada_lunga',spada_corta:'o_pugnale',stocco:'o_spada_lunga',pugnale:'o_pugnale',ascia_bipenne:'o_ascia',ascia_battaglia:'o_ascia',mazza:'o_verga',martello_guerra:'o_verga',bastone:'o_bastone',arco_lungo:'o_arco_corto',balestra_leggera:'o_balestra',lancia:'o_falce',giavellotto:'o_falce',scudo:'o_piastre',armatura_piastre:'o_piastre',cuoio_borchiato:'o_cuoio',veste:'o_abiti_cerati'};
 const ico=(k,cls='ic')=>{if(k.startsWith('o_')&&window.SQ_IMG?.ha?.(k))return `<img class="${cls} ico-dip" src="${SQ_IMG.url(k)}" alt="" loading="lazy">`;if(IC[k])return IC[k](cls);if(k.startsWith('o_')){const id=k.slice(2),o=OGGETTI[id],b=o?.base?'o_'+o.base:null;if(b&&IC[b])return IC[b](cls);const t=o?.tipo==='speciale'?ICO_SPECIALI[window.SQ_SPECIALI5E?.def(id)?.base]||'o_campanella':{arma:'o_spada_lunga',armatura:'o_cuoio',reliquia:'o_amuleto',consumo:'o_tonico'}[o?.tipo];if(t&&IC[t])return IC[t](cls)}const m=/^(g|a)_([a-z]+)(_\d)?$/.exec(k),f=m&&GILDE[m[2]]?.fam;return f&&IC[m[1]+'_'+f+(m[3]||'')]?IC[m[1]+'_'+f+(m[3]||'')](cls):''};
+if(window.SQ_NEGOZIO)window.SQ_NEGOZIO.riserva=ico;
 const icoIn=(k,x,y,s,col)=>IC[k]?IC[k]('').replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" height="${s}" style="color:${col}" `):'';
 const IMG=window.SQ_IMG;
 /* una riga per scegliere la classe senza conoscere D&D */
@@ -460,6 +454,7 @@ function vCitta(){
   /* il banco sta sotto il gettone e quasi nessuno ci arriva: senza armature nuove si perde quasi il doppio degli scontri */
   const cons=is5e(p)&&!pronto?window.SQ_MERCATO5E?.consiglio?.(p,{campo:!!campo}):null;
   if(cons)h+=`<div class="carta consiglio"><div class="row sp"><span><b>${esc(p.nome)} può difendersi meglio.</b> ${esc(cons.nome)}: +${cons.piu} all'armatura.</span>${bt({type:'compra5e',pid:p.id,k:cons.k},`Compra, ${cons.prezzo} lumite`,'leg')}</div></div>`;
+  if(is5e(p)&&NG)h+=NG.porta(datiNegozio(p,s,campo));
   h+=`<div class="mat"><div class="tit">${rit?'Si ritenta':campo?'Si riparte':'Si scende'} quando tutti hanno posato il gettone</div><div class="carta" style="text-align:center"><div class="nm">${rit?'Tornate a finire lo scontro':campo?'Riprendete la discesa':'Scendete nel Baratro'}</div><div class="gettoni" style="justify-content:center;min-height:30px">${m.filter(x=>c.pronti[x.id]).map(get).join('')}</div><p class="xs" style="color:var(--mut)">${np} di ${m.length} pronti</p>${bt({type:'pronto',pid:p.id},pronto?'Riprendi il gettone':`${ico('u_pronto','')}Posa il gettone`,pronto?'leg full':'sang full')}</div></div>`;
   const sede=s.sede||{},cassa=s.cassa||0;
   if(s.c&&!s.c.cap)h+=`<div class="carta"><div class="row sp"><b>Modalità Onore: ${s.onore?'attiva':'spenta'}</b>${bt({type:'onore',pid:p.id},s.onore?'Spegni':'Attiva','leg')}</div><p class="xs" style="margin:4px 0 0;color:var(--mut)">Con l'Onore, se cade tutta la compagnia la campagna finisce. Si sceglie solo prima del primo capitolo.</p></div>`;
@@ -471,7 +466,7 @@ if(sede.fucina&&!campo&&is5e(p)&&D5){const voci=[...(p.armi||[]).map(id=>({k:'ar
   const pt=SQ.ecoPt(p),ct=Math.round(pt*8*[1,.7,.4,0][sede.infermeria||0]);
   if(caduti.length)h+=`<div class="sec">I caduti</div>${caduti.map(x=>`<div class="carta"><div class="row sp"><span><b>${esc(x.nome)}</b> non respira. ${V2?'Il santuario':'Il tempio'} lo può chiamare indietro per nome.</span>${bt({type:'resuscita',pid:x.id},`Riporta indietro · ${40*SQ.lvl(x)} dalla cassa`,'sang',cassa<40*SQ.lvl(x))}</div></div>`).join('')}`;
   h+=`<div class="sec">${campo?'Il fuoco del campo':(V2?'Il santuario di Aldrenn':'Il tempio della Corda')}</div><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('s_riposo','ic')}<p class="sm" style="margin:0">${is5e(p)?'Cura le ferite e riporta la Sanità al massimo: 8 lumite ogni 3 punti di Sanità persi.':"Cura le ferite. Togliere l'Eco costa 8 lumite a punto."} Hai <b>${p.lumite}</b> lumite.</p></div><div class="row mt">${bt({type:'tempio',pid:p.id},`Riposa · ${ct}`,'')}${p.cicatrice?bt({type:'cicatrice',pid:p.id},`Purifica cicatrice · ${60*p.cicatrice}`,'leg'):''}</div></div>`;
-  if(is5e(p)&&window.SQ_MERCATO5E)h+=mercato5e(p,s,campo);else{
+  if(!is5e(p)||!NG){
   const T={arma:'Armi',armatura:'Armature',consumo:'Consumabili',reliquia:'Reliquie'},lista=SQ.negozio(s);
   h+=`<div class="sec">${campo?'Il mercante del campo':'Il mercato dei debiti'}</div><div class="schede">${Object.keys(T).map(t=>`<button data-u="neg:${t}" aria-pressed="${APP.negozio===t}">${T[t]}</button>`).join('')}</div>`;
   h+=`<div class="banco">${lista.filter(id=>OGGETTI[id].tipo===APP.negozio).map(id=>{const o=OGGETTI[id],pr=SQ.prezzo(id,false,p);return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+id)}${rarita(o)}<div class="nm">${esc(o.n)}</div><div class="ds">${esc(descrOgg(o))}</div><div class="row sp"><span class="prezzo">${ico('c_lumite','')}${pr}</span>${bt({type:'compra',pid:p.id,item:id},'Compra','',p.lumite<pr)}</div></div>`}).join('')}</div>`;}
@@ -776,7 +771,8 @@ function vTavoloGioco(){
  const s=S();if(!s)return `<div class="mat"><div class="carta"><h2>Lobby ${esc(APP.code)}</h2><p>Aspetto il telefono che ha aperto la partita…</p><p class="sm" style="color:var(--mut)">Controlla il codice. Quel telefono deve avere il gioco aperto e lo schermo acceso. Meglio tutti sullo stesso Wi‑Fi.</p><button class="bt leg full" data-u="esci">Annulla</button></div></div>`;
  const c=s.c;
  if(c.fase==='epilogo')return vEpilogo();
- if(c.fase==='citta')return vCitta();
+ if(c.fase!=='citta')APP.inNegozio=false;
+ if(c.fase==='citta'){const p=mio();if(APP.inNegozio&&NG&&p&&is5e(p)&&p.stato!=='morto')return vNegozio(p,s);return vCitta()}
  if(c.fase==='scena'&&!s.combat&&!s.combat5e)return vScena();
  return vGioco();
 }
@@ -882,8 +878,8 @@ function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.RAZZE[p.razza]?.nome||p.razza,hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
  const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
- const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome,ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
- const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome,ico:'armatura'}]:[];
+ const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome+((p.potenz||{})[x.id]?' +'+p.potenz[x.id]:''),fig:NG?.immagine(x.id),ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
+ const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome+((p.potenz||{}).armatura?' +'+p.potenz.armatura:''),fig:NG?.immagine(p.armatura),ico:'armatura'}]:[];if(p.scudo)arm.push({nome:'Scudo',fig:NG?.immagine('scudo'),ico:'armatura'});
  const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');
  return {nome:p.nome,chi:`${razzaNm}, ${SQ.nomeClassi(p)}`,livello:liv,stats:p.stats,hp:p.hp,hpMax:hpTot,san:p.san??p.sanMax,sanMax:p.owner===DEV?p.sanMax:0,lumite:p.lumite,ca:R5.calcolaCA(p),oggetti:armi.concat(arm),poteri,volto};
 }
@@ -1201,7 +1197,9 @@ function render(){
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='scheda'&&scelteDaFare(s,p)&&!s.combat5e?'<span class="dot" aria-label="hai scelte da fare"></span>':''}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
+ NG?.prima();
  scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
+ NG?.dopo(s&&APP.mode!=='home'&&p?p:null,id=>D5?.ARMI?.[id]?.nome||D5?.ARMATURE?.[id]?.nome||OGGETTI[id]?.n||'');
  animaRender();
  window.SQ_TEATRO?.aggiorna(vistaTeatro());voceTeatro();
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
@@ -1354,12 +1352,13 @@ document.addEventListener('click',e=>{
  const mc=e.target.closest('.mano .carta');
  if(mc){if(mc.dataset.trascinata)return;if(!mc.dataset.gioca){SFX.play('errore',.5);return}if(APP.su===mc.dataset.k)return gioca(mc,e.clientX,e.clientY);APP.su=mc.dataset.k;SFX.play('carta_scivola',.25);document.querySelectorAll('.mano .carta.su').forEach(n=>n.classList.remove('su'));mc.classList.add('su');return}
  const t=e.target.closest('[data-t]');if(t){APP.target=t.dataset.t;SFX.play('tocca',.25);const sel=APP.su&&document.querySelector(`.mano .carta[data-k="${APP.su}"][data-mira]`);if(sel)return gioca(sel,0,0);return render()}
- const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);if(x.type==='indossa')APP.ogg=0;if(['voto','pronto'].includes(x.type))SFX.play('gettone',.45);else if(x.type==='compra')SFX.play('lumite',.5);if(x.type==='compra')toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');return manda(x)}
+ const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);if(x.type==='indossa')APP.ogg=0;if(['voto','pronto'].includes(x.type))SFX.play('gettone',.45);else if(['compra','compra5e','vendi','vendi5e'].includes(x.type))SFX.play('lumite',.5);if(x.type==='compra'&&!APP.inNegozio)toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');return manda(x)}
  const u=e.target.closest('[data-u]');if(!u)return;const _du=u.dataset.u,_ki=_du.indexOf(':'),k=_ki<0?_du:_du.slice(0,_ki),v=_ki<0?'':_du.slice(_ki+1);
  switch(k){
   case 'tab':APP.tab=v;scrollTo(0,0);return render();
   case 'diario':APP.diario=v;scrollTo(0,0);return render();
-  case 'neg':APP.negozio=v;return render();
+  case 'neg':APP.negozio=APP.negozioTab=v;APP.negozioK=null;SFX.play('tocca',.25);return render();
+  case 'negozio':if(v==='apri'||v==='chiudi'){APP.inNegozio=v==='apri';APP.negozioK=null;scrollTo(0,0);SFX.play(v==='apri'?'carta_gira':'carta_posa',.4)}else{APP.negozioK=v;SFX.play('tocca',.25)}return render();
   case 'ogg':APP.ogg=APP.ogg===+v?null:+v;return render();
   case 'entra':{const c=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Il codice ha 4 caratteri');return $('#jc').focus()}return entra(c)}
   case 'nuova':{if(LS.get('sq_lobby')&&u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}APP.S=C.nuova(($('#tn').value||'').trim()||'Compagnia senza nome');LS.set('sq_lobby',APP.S);APP.tab='tavolo';return apriLobby(codice())}
@@ -1492,9 +1491,11 @@ if(SQ_APP.pronto)SQ_APP.pronto.then(siediti);else siediti();
   (Q.get('m')||'ergastolano,guardiano_ceppi').split(',').forEach(id=>SQ.applica(S0,{type:'m.nemico',id},{dev:'host',master:true}));}
  if(Q.get('demo')==='citta'){S0.cassa=420;S0.sede={fucina:1,armeria:1};S0.legami={[['d0','d1'].sort().join('|')]:5};const p=S0.pgs.d0;p.xp=450;p.lumite=260;p.arma='picco_ribasso';p.gilda='cavatore';p.zaino.push('corona_campane','stadera_ferrata','spada_lunga+2','tonico');S0.pgs.d2.stato='caduto';if(Q.get('cap'))S0.c.cap=Math.max(0,+Q.get('cap')-1);}
  /* ?demo=scena: una scena con almeno tre scelte, per provare la grafica della storia */
- if(Q.get('demo')==='scena'&&V2&&R5){const ARC=['muro','corda','ombra','scintilla','segnato'],n=Math.max(2,Math.min(8,+Q.get('giocatori')||3));S0.membri=[];S0.pgs={};
+ if((Q.get('demo')==='scena'||Q.get('demo')==='negozio')&&V2&&R5){const ARC=['muro','corda','ombra','scintilla','segnato'],n=Math.max(2,Math.min(8,+Q.get('giocatori')||3));S0.membri=[];S0.pgs={};
   for(let i=0;i<n;i++)C.applica(S0,{type:'unisci',pg:Object.assign(R5.creaDaArchetipo(ARC[i%5],{id:'d'+i,owner:i?'x'+i:DEV,nome:['Borin','Maren','Pip','Lyra','Vesper','Orla','Dunn','Kessa'][i]}),{v5e:true,genere:[1,3,5,7].includes(i)?'f':'m',gilda:'cavatore',lumite:20,zaino:[]})},{dev:i?'x'+i:DEV});
   APP.miei={d0:S0.pgs.d0}}
+ /* ?demo=negozio[&lumite=180][&cap=3][&classe=muro|corda|ombra|scintilla|segnato]: il campo e il suo mercante */
+ if(Q.get('demo')==='negozio'&&V2&&R5){const p=S0.pgs.d0,a=Q.get('classe');if(a){Object.assign(p,R5.creaDaArchetipo(a,{id:'d0',owner:DEV,nome:p.nome}),{v5e:true,zaino:[]})}p.lumite=+Q.get('lumite')||180;S0.c.cap=Math.max(0,(+Q.get('cap')||1)-1);S0.fama=S0.c.cap*2;p.zaino.push('tonico','bende','bende');APP.inNegozio=!Q.has('fuori')}
  if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;S0.c.voti={d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
   if(Q.has('segui')){S0.c.voti={};setInterval(()=>{const v=S0.c.fase==='scena'&&!S0.c.esito&&S0.c.voti.d0;if(typeof v!=='number')return;for(const id of S0.membri)if(id!=='d0'&&!(id in S0.c.voti)&&!S0.c.esito)C.applica(S0,{type:'voto',pid:id,v},{dev:S0.pgs[id].owner});cambiato()},250)}}}

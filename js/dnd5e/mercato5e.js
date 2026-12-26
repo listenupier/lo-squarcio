@@ -64,6 +64,34 @@
     return voci;
   }
 
+  /* la merce che questa classe non sa usare: si vede, ma non si compra */
+  function altrui(p, opz = {}) {
+    const D = D5(), campo = Boolean(opz.campo);
+    return Object.values(D.ARMI).filter((a) => !saUsareArma(p, a)).map((a) => ({ k: 'arma:' + a.id, tipo: 'arma', id: a.id, nome: a.nome, prezzo: prezzo(PREZZO_ARMA[a.cat] || 30, campo) }))
+      .concat(Object.values(D.ARMATURE).filter((a) => !saUsareArmatura(p, a)).map((a) => {
+        const t = a.tipo === 'scudo' ? 'scudo' : 'armatura';
+        return { k: t + ':' + a.id, tipo: t, id: a.id, nome: a.nome, prezzo: prezzo(PREZZO_ARMATURA[a.id] || 60, campo) };
+      }));
+  }
+
+  /* quanto dà il mercante per un'arma usata: metà del prezzo di città, ovunque */
+  function valore(k) {
+    const a = D5().ARMI[String(k).replace(/^arma:/, '')];
+    return a ? Math.floor((PREZZO_ARMA[a.cat] || 30) / 2) : 0;
+  }
+
+  /* vende un'arma (così si libera uno dei 4 posti). Torna null se riuscito, altrimenti il motivo. */
+  function vendi(p, k) {
+    if (!/^arma:/.test(String(k))) return 'Non si può vendere';
+    const id = k.slice(5), armi = p.armi || [];
+    if (!armi.includes(id)) return "Non ce l'hai";
+    if (armi.length < 2) return "È la tua ultima arma: non si vende";
+    p.armi = armi.filter((x) => x !== id);
+    if (p.potenz && id in p.potenz) { p.potenz = { ...p.potenz }; delete p.potenz[id]; } // il potenziamento resta sull'arma venduta
+    p.lumite = (p.lumite || 0) + valore(k);
+    return null;
+  }
+
   /* compra una voce: aggiorna p (lumite, armi, armatura, scudo). Torna null se riuscito, altrimenti il motivo. */
   function compra(p, k, opz = {}) {
     const v = catalogo(p, opz).find((x) => x.k === k);
@@ -94,7 +122,7 @@
     return meglio;
   }
 
-  const SQ_MERCATO5E = { catalogo, compra, consiglio, saUsareArma, saUsareArmatura, MAX_ARMI, RICARICO_CAMPO };
+  const SQ_MERCATO5E = { catalogo, altrui, compra, vendi, valore, consiglio, saUsareArma, saUsareArmatura, MAX_ARMI, RICARICO_CAMPO };
   if (isNode) module.exports = SQ_MERCATO5E;
   else root.SQ_MERCATO5E = SQ_MERCATO5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
