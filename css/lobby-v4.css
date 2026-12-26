@@ -150,3 +150,13 @@
 @media (orientation:landscape) and (max-height:560px){
  .lv4-lista:has(.lv4-riga:nth-child(7)) .lv4-riga b.lungo{font-size:10.5px;letter-spacing:-.01em}
 }
+
+/* codice QR (js/qr-tavolo.js): lastra di pergamena accanto al codice; si tocca per averlo a tutto schermo */
+.lv4-qr{position:absolute;right:0;top:calc(96 * var(--lu));width:calc(196 * var(--lu));min-width:96px;padding:0;border:1px solid #8a7c5f;outline:1px solid rgba(228,218,194,.28);outline-offset:4px;background:#e4dac2;cursor:zoom-in;box-shadow:0 8px 24px #000}
+.lv4-qr:focus-visible{outline:2px solid var(--hv-osso)}
+.lv4-riga.via .lv4-volto{filter:grayscale(1) brightness(.55)}.lv4-riga.via b,.lv4-riga.via i{color:var(--hv-osso-3)}
+.qr.mt{display:block;width:min(220px,70%);margin:12px auto;padding:0;border:1px solid #8a7c5f;background:#e4dac2;cursor:zoom-in}
+@media (orientation:landscape) and (max-height:560px){
+ .lv4-col{position:relative}
+ .lv4-qr{position:static;grid-column:2;grid-row:1/4;justify-self:end;align-self:center;width:92px;min-width:0}
+}

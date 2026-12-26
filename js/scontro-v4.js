@@ -161,7 +161,7 @@
     if (!v.tuoTurno) {
       const fa = v.turnoDiPg ? cheFa(v) : '';
       return `<div class="sv4-lista sv4-attesa"><p class="sv4-nota">${v.turnoDiPg ? `Tocca a <b>${e(v.turnoDi)}</b>.` : 'Tocca ai nemici.'}</p>${fa ? `<p class="sv4-fa">${e(fa)}</p>` : ''}
-${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda <small>di ${e(v.turnoDi)}</small></span></button>` : ''}${zaino}</div>`;
+${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda <small>di ${e(v.turnoDi)}</small></span></button>` : ''}${ctx.attesa || ''}${zaino}</div>`;
     }
     const fine = `<button type="button" class="sv4-fine${finito(v) ? ' sv4-ora' : ''}" data-u="s5e:fine">Fine turno</button>`;
     if (pan === 'poteri' || pan === 'altro') {
@@ -189,7 +189,8 @@ ${zaino}
 <button type="button" class="sv4-riga" data-u="s5e_pannello:cronaca">Cronaca dello scontro</button>
 <button type="button" class="sv4-riga sv4-val" data-u="toggle_scossa" aria-pressed="${!!ctx.scossa}"><span>Scuoti il telefono per tirare</span><i>${ctx.scossa ? 'sì' : 'no'}</i></button>
 <button type="button" class="sv4-riga sv4-val" data-u="s5e_suono"><span>Suoni e volume</span><i>${ctx.suono ? 'accesi' : 'spenti'}</i></button>
-<button type="button" class="sv4-riga" data-u="tab:scheda">Scheda</button>
+${ctx.codice ? `<button type="button" class="sv4-riga sv4-val" data-u="qr"><span>Fai entrare o rientrare qualcuno</span><i>${e(ctx.codice)}</i></button>
+` : ''}<button type="button" class="sv4-riga" data-u="tab:scheda">Scheda</button>
 <button type="button" class="sv4-riga" data-u="tab:diario">Diario</button>
 ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dallo scontro</button>' : ''}
 </div>`;

@@ -126,6 +126,7 @@
     b.classList.toggle('turno', m.turno);
     b.classList.toggle('basso', m.stato === 'basso');
     b.classList.toggle('terra', m.stato === 'terra');
+    b.classList.toggle('via', Boolean(opzioni.assenti && opzioni.assenti[m.id]));
     const [vita, difesa] = etichette(m);
     n.textContent = vita;
     if (n.dataset) n.dataset.v = m.pf;

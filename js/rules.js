@@ -229,6 +229,11 @@ function daiXp(S,p,n){if(!p||p.stato==='morto')return;
   if(l2>l){const nuova=cresci(p,l2);p.hpMax=R5x().hpMax(p);p.hp=p.hpMax;SQ.slotRipristina(p,1);p.scelteInSospeso=SQ.asiPendenti(p);log(S,`sale al livello ${l2}!${nuova?` ${nuova}.`:''}${p.scelteInSospeso?` Ha ${p.scelteInSospeso} ${p.scelteInSospeso===1?'aumento di caratteristica':'aumenti di caratteristica'} da scegliere.`:''}${SQ.magiePendenti(p)?' Può imparare una nuova magia.':''}`,'crit',p.nome)}
   return}
  const l=SQ.lvl(p);p.xp+=Math.round(n*(1+SQ.bonus(p,'xp')+.05*((S.sede||{}).archivio||0)));const l2=SQ.lvl(p);if(l2>l){p.hp=SQ.hpMax(p);const nu=GILDE[p.gilda].ab.find(a=>a.lv===l2);log(S,`sale al livello ${l2}!${nu?' Nuova abilità: '+nu.n+'.':''}`,'crit',p.nome)}}
+/* chi ha saltato una serata torna con l'esperienza e la lumite di chi, fra i presenti, ne ha di meno */
+function alPasso(S,p){const altri=S.membri.map(i=>S.pgs[i]).filter(x=>x&&x!==p&&x.stato!=='morto');if(!p.riposa)return;delete p.riposa;if(!altri.length)return;
+ const xp=Math.min(...altri.map(x=>x.xp||0)),lu=Math.min(...altri.map(x=>x.lumite||0));
+ if((p.lumite||0)<lu)p.lumite=lu;
+ if((p.xp||0)<xp){if(p.v5e){p.xp=xp;daiXp(S,p,0)}else daiXp(S,p,xp-(p.xp||0));log(S,'ascolta attorno al fuoco che cosa è successo: è di nuovo al passo con la compagnia.','',p.nome)}}
 function lumite(p,n){p.lumite=Math.max(0,(p.lumite||0)+Math.round(n>0?n*(1+0.5*SQ.passiva(p,'lumite')):n))}
 /* nello scontro tattico armi e armature vecchie non si impugnano: chi gioca in 5e trova solo cose che gli servono */
 const NON_5E=['corda_benedetta','lanterna_lumite','maschera_tessitore'];
@@ -533,20 +538,26 @@ function usaOggetto(S,p,item,inCombat){
 /* ---------- applica: unico punto d'ingresso ---------- */
 SQ.applica=(S,a,ctx)=>{
  if(!a||typeof a.type!=='string')return 'Azione non valida';
- if(S.combat5e&&['lascia','unisci','riprendi','equip','usa','m.nemico','m.hp','m.eco','m.xp'].includes(a.type))return 'Combattimento in corso';
+ if(S.combat5e&&['lascia','unisci','equip','usa','m.nemico','m.hp','m.eco','m.xp'].includes(a.type))return 'Combattimento in corso';
  const M=!!ctx.master,p=a.pid?S.pgs[a.pid]:null;
  const mio=p&&(p.owner===ctx.dev||M);
  const err=(()=>{switch(a.type){
  case 'riprendi':{ /* partita ripresa: un telefono si prende un personaggio già nel gruppo (telefono cambiato, salvataggio importato, memoria cancellata) */
-  const pg=S.pgs[a.pid];if(!pg||!S.membri.includes(pg.id))return 'Personaggio non trovato';if(pg.stato==='morto')return 'Questo personaggio è Smarrito';
-  if(S.combat||S.combat5e)return 'Non durante uno scontro';
+  const pg=S.pgs[a.pid];if(!pg)return 'Personaggio non trovato';if(pg.stato==='morto')return 'Questo personaggio è Smarrito';
+  /* anche a metà scontro: chi ha perso il telefono, o ha riaperto il link in un altro browser, torna subito nel suo eroe */
+  const via=!!(S.assenti&&S.assenti[pg.id]);
+  if(pg.owner!==ctx.dev&&!via&&!a.forza&&S.assenti)return 'Lo sta giocando un altro telefono';
+  const fuori=!S.membri.includes(pg.id);
+  if(fuori&&(S.combat||S.combat5e))return 'Rientri appena finisce lo scontro';
+  if(fuori&&S.membri.filter(i=>S.pgs[i]&&S.pgs[i].stato!=='morto').length>=SQ.MAX_GIOCATORI)return `Il tavolo è pieno: si gioca al massimo in ${SQ.MAX_GIOCATORI}`;
   if(attivi(S).some(x=>x.owner===ctx.dev&&x.id!==pg.id))return 'Hai già un personaggio al tavolo';
-  if(pg.owner!==ctx.dev){pg.owner=ctx.dev;log(S,'riprende il suo posto al tavolo.','',pg.nome)}return}
+  if(fuori){alPasso(S,pg);S.membri.push(pg.id)}if(via)delete S.assenti[pg.id];
+  if(pg.owner!==ctx.dev||fuori){pg.owner=ctx.dev;log(S,'riprende il suo posto al tavolo.','',pg.nome)}return}
  case 'unisci':{const pg=pulisciPg(a.pg,ctx.dev);if(!pg)return 'Personaggio non valido';
   const ex=S.pgs[pg.id];if(ex&&ex.owner!==ctx.dev)return 'Personaggio di un altro giocatore';if(ex?.stato==='morto')return 'Questo personaggio è Smarrito';
   if(!S.membri.includes(pg.id)&&S.membri.filter(i=>S.pgs[i]&&S.pgs[i].stato!=='morto').length>=SQ.MAX_GIOCATORI)return `Il tavolo è pieno: si gioca al massimo in ${SQ.MAX_GIOCATORI}`;
   if(!ex)S.pgs[pg.id]=pg;if(!S.membri.includes(pg.id)){const altri=S.membri.map(i=>S.pgs[i]).filter(x=>x&&x.stato!=='morto');
-   const q=S.pgs[pg.id];if(altri.length&&!S.combat){const med=altri.reduce((t,x)=>t+x.xp,0)/altri.length;if(q.xp<med*.75){const g=Math.round(med*.75-q.xp);q.xp+=g;log(S,`ascolta i racconti della compagnia attorno al fuoco: +${g} XP per rimettersi al passo.`,'',q.nome)}}
+   const q=S.pgs[pg.id];alPasso(S,q);if(altri.length&&!S.combat){const med=altri.reduce((t,x)=>t+x.xp,0)/altri.length;if(q.xp<med*.75){const g=Math.round(med*.75-q.xp);q.xp+=g;log(S,`ascolta i racconti della compagnia attorno al fuoco: +${g} XP per rimettersi al passo.`,'',q.nome)}}
    S.membri.push(pg.id);log(S,'si unisce alla compagnia.','',q.nome)}
   if(S.combat&&!S.combat.ordine.includes(pg.id)&&S.pgs[pg.id].stato==='ok')S.combat.ordine.push(pg.id);return}
  case 'punto5e':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';

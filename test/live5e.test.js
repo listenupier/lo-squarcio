@@ -313,7 +313,8 @@ test('partita ripresa: un telefono nuovo si riprende un personaggio del gruppo',
   assert.match(SQ.applica(S, { type: 'riprendi', pid: 'p1' }, { dev: 'nuovo' }), /già un personaggio/);
   assert.equal(SQ.applica(S, { type: 'riprendi', pid: 'zzz' }, { dev: 'altro' }), 'Personaggio non trovato');
   SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
-  assert.equal(SQ.applica(S, { type: 'riprendi', pid: 'p1' }, { dev: 'altro' }), 'Combattimento in corso');
+  assert.equal(SQ.applica(S, { type: 'riprendi', pid: 'p1' }, { dev: 'altro' }), null, 'si rientra anche a metà scontro');
+  assert.equal(S.pgs.p1.owner, 'altro');
 });
 
 test('punti di caratteristica: 1 a livello, tetto 18, la fucina potenzia armi 5e', () => {

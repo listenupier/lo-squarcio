@@ -228,7 +228,7 @@
     return eventi;
   }
 
-  const SQ_IAMOSTRI5E = { scegliBersaglio, scelte, comanda, giocaTurno };
+  const SQ_IAMOSTRI5E = { passoVerso, scegliBersaglio, scelte, comanda, giocaTurno };
 
   if (isNode) module.exports = SQ_IAMOSTRI5E;
   else root.SQ_IAMOSTRI5E = SQ_IAMOSTRI5E;

@@ -25,6 +25,8 @@
   const tempoTurno = (n) => (n >= 5 ? 60000 : TEMPO_TURNO);
   // eroi che giocano insieme: si pensa nello stesso momento, quindi bastano 20 secondi in più a testa
   const PER_COMPAGNO = 20000;
+  const TEMPO_LENTO = 30000; // chi ha già lasciato scadere un turno senza fare niente
+  const RIENTRO = 10000, RITMO_ASSENTE = 1500; // chi si stacca: tempo per rientrare, poi ritmo delle mosse automatiche
   const INSIEME_DA = 5;
   // in tanti la stanza si allarga (di lato: il telefono sta in orizzontale)
   const misuraMappa = (n, cols, rows) => (n >= 5 ? { cols: cols + 2, rows: rows < 8 ? rows + 1 : rows } : { cols, rows });
@@ -314,6 +316,7 @@
     const dev = ctx.dev || '';
     const chi = chiAgisce(S, s, dev) || (ctx.master ? att.id : null);
     if (!chi) return 'Non è il tuo turno';
+    if (st.lenti) delete st.lenti[chi];
     const rng = rngDi(st);
     const demo = demoDi(st, dev);
     if (chi !== att.id) DEMO().aggiungiLog(demo, CB().passaA(s, chi, { rng }).eventi);
@@ -338,6 +341,14 @@
     return null;
   }
 
+  /* quanto si aspetta il turno in corso: meno se chi manca ha già lasciato scadere il turno prima */
+  function limite(S) {
+    const st = S.combat5e, s = st.scontro, b = CB().blocco(s);
+    if (b.length && b.every((id) => st.lenti && st.lenti[id])) return TEMPO_LENTO;
+    const eroi = Object.values(s.creature).filter((c) => c.lato === 'pg' && !c.alleato).length;
+    return tempoTurno(eroi) + PER_COMPAGNO * (Math.max(1, st.turnoN || 1) - 1);
+  }
+
   // Dopo 90 secondi (60 da cinque giocatori in su) il PG di turno fa Schivata e passa (come nel vecchio combattimento)
   function tick(S, ora = Date.now()) {
     const st = pronto(S);
@@ -347,16 +358,30 @@
       segnaTurno(st, ora);
       return null;
     }
+    // chi si è staccato dal tavolo non si aspetta: dopo qualche secondo per rientrare, il suo eroe lo muove il gioco
+    const via = CB().blocco(st.scontro).find((id) => S.assenti && S.assenti[id] && ora - S.assenti[id] >= RIENTRO);
+    if (via) {
+      if (ora - Math.max(st.turnoT || 0, st.soloT || 0) < RITMO_ASSENTE) return 'nulla';
+      const rng = rngDi(st), demo = demoDi(st, null);
+      if (via !== CB().attivo(st.scontro).id) DEMO().aggiungiLog(demo, CB().passaA(st.scontro, via, { rng }).eventi);
+      DEMO().giocaAssente(demo, rng);
+      st.soloT = ora;
+      if (chiaveTurno(st) !== k) { segnaTurno(st, ora); st.sel = {}; st.modo = {}; st.msg = {}; }
+      potaLog(st);
+      specchia(S);
+      return null;
+    }
     // salvataggio ripreso dopo una lunga pausa: l'orologio riparte, nessuno perde il turno
     if (ora - st.turnoT > TEMPO_TURNO * 20) { st.turnoT = ora; return null; }
     const att = CB().attivo(st.scontro);
     if (!att || att.lato !== 'pg') return 'nulla';
     const eroi = Object.values(st.scontro.creature).filter((c) => c.lato === 'pg' && !c.alleato).length;
-    if (ora - st.turnoT <= tempoTurno(eroi) + PER_COMPAGNO * (Math.max(1, st.turnoN || 1) - 1)) return 'nulla';
+    if (ora - st.turnoT <= limite(S)) return 'nulla';
     const rng = rngDi(st);
     const demo = demoDi(st, null);
     // chi del gruppo non ha ancora finito si difende e passa
     for (let i = 0; i < eroi && !st.scontro.finito && chiaveTurno(st) === k; i++) {
+      (st.lenti || (st.lenti = {}))[CB().attivo(st.scontro).id] = 1; // la prossima volta si aspetta meno, finché non fa una mossa
       CB().azione(st.scontro, { tipo: 'schivata' }, { rng });
       DEMO().bottone(demo, 'fine', { rng });
     }
@@ -440,7 +465,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, limite, RIENTRO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;
