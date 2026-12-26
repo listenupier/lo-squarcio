@@ -55,6 +55,8 @@ function elenco() {
   for (const s of scene) imm('scena_' + s.id, 'Scene della campagna');
   for (const f of da('content/finali_v2.js').FINALI) imm('finale_' + f.id, 'Finali');
   for (const id of Object.keys(da('dnd5e/armi-speciali5e.js').SPECIALI)) imm('o_' + id, 'Armi speciali', 'oggetto');
+  /* figure provvisorie fatte in 3D (scripts/oggetti3d): un disegno con lo stesso nome le sostituisce */
+  for (const f of fs.readdirSync(path.join(R, 'art'))) if (/^o_.*\.webp$/.test(f) && !out.some((v) => v.id === f.slice(0, -5))) imm(f.slice(0, -5), 'Oggetti del negozio (provvisori)', 'oggetto');
   const visti = new Set(out.map((v) => v.id));
   for (const id of Object.keys(note)) if (/^(pg|em|cap|sfondo|png)_/.test(id) && !visti.has(id)) imm(id, 'Altre immagini già nel gioco');
   /* già disegnate e montate a mano prima dell'importatore: si possono sostituire, ma non mancano */

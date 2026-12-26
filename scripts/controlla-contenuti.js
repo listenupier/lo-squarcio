@@ -36,6 +36,7 @@ function controlla(dati = carica()) {
   const chiede = (r, dove) => { if (r) for (const x of [r.segno, r.nonSegno, ...(r.segni || [])].filter(Boolean)) if (!chiesti.has(x)) chiesti.set(x, dove); };
 
   for (const s of Object.values(S)) for (const o of s.scelte || []) for (const [, e] of rami(o)) segniDi(e).forEach((x) => creati.add(x));
+  require(R + 'js/content/luoghi_v2.js').segni().forEach((x) => creati.add(x)); // nascono frugando (js/luogo5e.js)
 
   const abilita = {}; let prove = 0;
   for (const s of Object.values(S)) {
