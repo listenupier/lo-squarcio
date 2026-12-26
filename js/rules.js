@@ -157,6 +157,9 @@ SQ.puoScendere=(S,s)=>s===0||(S.stratoMax>=s-1&&(!STRATI[s].req||!!S.fatte[STRAT
 SQ.disponibile=(S,m)=>!S.fatte[m.id]&&m.req.every(r=>S.fatte[r]);
 SQ.prezzo=(i,mercante,p)=>Math.ceil((OGGETTI[i]?.prezzo||0)*(mercante?1.25:1)*(1-(p?SQ.bonus(p,'sconto'):0)));
 SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&!OGGETTI[i].unico&&OGGETTI[i].rar<=Math.min(3,SQ.fama(S.fama)+((S.sede||{}).armeria||0)));
+/* le pozioni per un eroe 5e, anche quelle non ancora in vendita: tra = capitoli da chiudere prima che arrivino (ogni capitolo dà 2 di fama) */
+SQ.pozioni5e=S=>{const ora=SQ.negozio(S),arm=(S.sede||{}).armeria||0;
+ return Object.keys(OGGETTI).filter(i=>OGGETTI[i].tipo==='consumo'&&OGGETTI[i].prezzo&&!OGGETTI[i].unico&&utile5e(i)).map(id=>({id,tra:ora.includes(id)?0:Math.max(1,Math.ceil(((FAMA[OGGETTI[id].rar-arm]||{min:0}).min-(S.fama||0))/2))})).sort((a,b)=>a.tra-b.tra)};
 
 /* PG 5e: una sola Eco. Il contatore vero è la Sanità (SAN 0-sanMax); 1 punto Eco = 3 SAN. p.eco resta come valore derivato per barre e scheda. */
 const is5ePg=p=>!!(p&&p.v5e&&p.stats);

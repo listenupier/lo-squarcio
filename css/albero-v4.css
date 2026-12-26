@@ -6,7 +6,7 @@
 .al4 *{box-sizing:border-box}
 .al4 button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;min-height:0;width:auto;text-transform:none;letter-spacing:0;cursor:pointer;border-radius:0;box-shadow:none;text-shadow:none}
 .al4 button:focus-visible{outline:2px solid var(--osso);outline-offset:3px}
-.al4 h1,.al4 h2,.al4 h3,.al4 h4{font-family:var(--hv-t,'Playfair Display',serif)!important;font-weight:600!important;font-variant:lining-nums!important;margin:0;color:var(--osso)!important;letter-spacing:0!important;text-transform:none!important;border:0;padding:0}
+:root .al4.al4.al4 :is(h1,h2,h3,h4){font-family:var(--hv-t,'Playfair Display',serif)!important;font-weight:600!important;font-variant:lining-nums!important;margin:0;color:var(--osso)!important;letter-spacing:0!important;text-transform:none!important;border:0;padding:0}
 .al4 p{margin:0}.al4 small{font-size:12px;color:var(--osso2)}
 
 .al4-testa{display:flex;align-items:center;gap:14px;padding:10px 16px 8px}
