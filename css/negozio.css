@@ -149,3 +149,27 @@ body:has(.ng) header.top .in{max-width:none;padding-left:22px}
  .ng-mostra .ng-fig{width:64px;height:64px}
  .ng-porta .ng-invito b{font-size:20px}
 }
+
+/* finestra stretta o telefono in verticale: prima il banco, sotto l'oggetto scelto */
+@media (max-width:760px) and (orientation:portrait){
+ .ng{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"testa" "tab" "banco" "lato";padding:62px 16px calc(74px + env(safe-area-inset-bottom))}
+ :root[data-ui=aaa] #app .ng .ng-testa h1{font-size:23px!important}
+ .ng-tab{gap:18px;overflow-x:auto;scrollbar-width:none}
+ .ng-tab button{flex:none;font-size:16px}
+ .ng-griglia{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+ .ng-carta{padding:4px 4px 8px}
+ .ng-carta .ng-fig{height:76px}
+ .ng-nm{font-size:15px}
+ .ng-lato{border-top:1px solid var(--l);padding-top:8px}
+ .ng-det{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:12px}
+ .ng-grande{min-height:0;height:110px}
+ .ng-testo{padding-top:0}
+ .ng-testo h2{font-size:21px}
+ .ng-testo p{font-size:13.5px;line-height:1.35}
+ .ng-conf div{font-size:13px;grid-template-columns:96px 1fr 24px}
+ .ng-fai{grid-column:1/-1;padding-top:8px}
+ .ng-porta{grid-template-columns:auto 1fr;column-gap:12px}
+ .ng-mostra .ng-fig{width:60px;height:60px}
+ .ng-porta .ng-invito b{font-size:20px}
+ .ng-porta .ng-entra{grid-column:1/-1;justify-self:start}
+}
