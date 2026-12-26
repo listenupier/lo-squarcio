@@ -497,8 +497,7 @@ function vCitta(){
   if(s.c&&!s.c.cap)h+=`<div class="carta"><div class="row sp"><b>Modalità Onore: ${s.onore?'attiva':'spenta'}</b>${bt({type:'onore',pid:p.id},s.onore?'Spegni':'Attiva','leg')}</div><p class="xs" style="margin:4px 0 0;color:var(--mut)">Con l'Onore, se cade tutta la compagnia la campagna finisce. Si sceglie solo prima del primo capitolo.</p></div>`;
   if(!campo)h+=`<div class="sec">La sede della compagnia</div><div class="carta cassa"><div class="row sp"><b>Cassa comune: ${ico('c_lumite','')}${cassa}</b><span class="row">${bt({type:'versa',pid:p.id,n:50},'Versa 50','leg',p.lumite<50)}${bt({type:'versa',pid:p.id,n:200},'Versa 200','leg',p.lumite<200)}</span></div><p class="xs" style="margin:4px 0 0;color:var(--mut)">Un quinto di ogni bottino va qui. Si spende per la sede e per riportare indietro i caduti.</p></div>
   <div class="banco sede">${Object.entries(SEDE).filter(([k])=>!(V2&&k==='armeria')).map(([k,e])=>{const l=sede[k]||0;return `<div class="carta"><div class="nm">${esc(e.n)} <span class="xs">${'◆'.repeat(l)}${'◇'.repeat(3-l)}</span></div><div class="ds">${esc(santuario(l?e.liv[l-1]:e.t))}</div>${l<3?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${e.costi[l]}</span>${bt({type:'costruisci',pid:p.id,edificio:k},l?'Migliora':'Costruisci','',cassa<e.costi[l])}</div>`:'<p class="xs">Completo</p>'}</div>`}).join('')}</div>`;
-if(sede.fucina&&!campo&&is5e(p)&&D5){const voci=[...(p.armi||[]).map(id=>({k:'arma:'+id,nome:D5.ARMI[id]?.nome||id,l:(p.potenz||{})[id]||0})),...(window.SQ_SPECIALI5E?SQ_SPECIALI5E.portate(p).filter(id=>['arma','armatura'].includes(SQ_SPECIALI5E.def(id).posto)).map(id=>({k:'speciale:'+id,nome:OGGETTI[id].n,l:(p.potenz||{})[id]||0,arm:SQ_SPECIALI5E.def(id).posto==='armatura'})):[]),...(p.armatura?[{k:'armatura',nome:D5.ARMATURE[p.armatura]?.nome||'Armatura',l:(p.potenz||{}).armatura||0}]:[])];
-   h+=`<div class="sec">La fucina</div><div class="banco">${voci.map(o=>{const c=50*(o.l+1)+20;return `<div class="carta"><div class="nm">${esc(o.nome)}${o.l?' +'+o.l:''}</div><div class="ds">${o.l>=3?'Al massimo.':o.l>=sede.fucina?`Serve la fucina di livello ${o.l+1}.`:`Diventa +${o.l+1}: ${o.k==='armatura'||o.arm?'+1 alla CA':'+1 a colpire e ai danni'}.`}</div>${o.l<3&&o.l<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:o.k},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`}else if(sede.fucina&&!campo)h+=`<div class="sec">La fucina</div><div class="banco">${['arma','armatura'].filter(sl=>p[sl]).map(sl=>{const o=OGGETTI[p[sl]],base=o.base||p[sl],liv=o.liv||0,c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+p[sl])}<div class="nm">${esc(o.n)}</div><div class="ds">${liv>=3?'Al massimo.':liv>=sede.fucina?`Serve la fucina di livello ${liv+1}.`:`Diventa +${liv+1}.`}</div>${liv<3&&liv<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:sl},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`;
+if(is5e(p)&&window.SQ_ALBERO)h+=`<div class="sec">${campo?"L'incudine da campo":'La fucina'}</div><div class="carta"><div class="row sp"><span><b>Armi, armature e magie</b><p class="xs" style="margin:2px 0 0;color:var(--mut)">Da +1 a +3, in lumite.${sede.fucina?` La fucina toglie ${sede.fucina*10}% al prezzo.`:''}</p></span><button class="bt sang" data-u="albero:${esc(p.id)}:armi">Potenzia</button></div></div>`;else if(sede.fucina&&!campo)h+=`<div class="sec">La fucina</div><div class="banco">${['arma','armatura'].filter(sl=>p[sl]).map(sl=>{const o=OGGETTI[p[sl]],base=o.base||p[sl],liv=o.liv||0,c=Math.round((OGGETTI[base].prezzo||20)*.5*(liv+1))+20;return `<div class="carta rar-b r${o.rar||0}">${ico('o_'+p[sl])}<div class="nm">${esc(o.n)}</div><div class="ds">${liv>=3?'Al massimo.':liv>=sede.fucina?`Serve la fucina di livello ${liv+1}.`:`Diventa +${liv+1}.`}</div>${liv<3&&liv<sede.fucina?`<div class="row sp"><span class="prezzo">${ico('c_lumite','')}${c}</span>${bt({type:'potenzia',pid:p.id,slot:sl},'Potenzia','',p.lumite<c)}</div>`:''}</div>`}).join('')}</div>`;
   const caduti=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato==='caduto');
   const pt=SQ.ecoPt(p),ct=Math.round(pt*8*[1,.7,.4,0][sede.infermeria||0]);
   if(caduti.length)h+=`<div class="sec">I caduti</div>${caduti.map(x=>`<div class="carta"><div class="row sp"><span><b>${esc(x.nome)}</b> non respira. ${V2?'Il santuario':'Il tempio'} lo può chiamare indietro per nome.</span>${bt({type:'resuscita',pid:x.id},`Riporta indietro · ${40*SQ.lvl(x)} dalla cassa`,'sang',cassa<40*SQ.lvl(x))}</div></div>`).join('')}`;
@@ -842,7 +841,7 @@ h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button 
 }
 /* Poteri di classe e magie note: quello che nello scontro si può davvero usare */
 const STRADE=window.SQ_STRADE5E;
-const scelteDaFare=(s,p)=>s&&p&&is5e(p)?SQ.puntiPendenti(p)+SQ.asiPendenti(p)+SQ.magiePendenti(p)+(STRADE?.pendente(p)?1:0):0;
+const scelteDaFare=(s,p)=>s&&p&&is5e(p)?SQ.puntiPendenti(p)+SQ.magiePendenti(p)+(STRADE?.pendente(p)?1:0):0;
 /* una cosa sola per notte, a testa: js/campo5e.js */
 function notteBox(s,p){
  const N=p&&window.SQ_CAMPO5E?.elenco(s,p);if(!N)return '';
@@ -850,15 +849,15 @@ function notteBox(s,p){
  return `<div class="carta mt punti"><b>Come passi la notte?</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Una cosa sola a testa. Non si cambia.</p><div class="magie-lista">${N.voci.map(x=>`<button class="bt leg magia" data-u="notte:${esc(p.id)}:${x.id}" ${x.motivo?'disabled':''}><b>${esc(x.nome)}</b><span class="xs">${esc(x.motivo||x.desc)}</span></button>`).join('')}</div></div>`;
 }
 function cresciBox(s,p){
- if(!scelteDaFare(s,p))return '';const q=[[SQ.puntiPendenti(p),'punto da spendere','punti da spendere'],[SQ.asiPendenti(p),'aumento di caratteristica','aumenti di caratteristica'],[SQ.magiePendenti(p),'nuova magia','nuove magie'],[STRADE?.pendente(p)?1:0,'strada da scegliere','']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ');
- return `<div class="carta punti cresci"><div><b>${esc(p.nome)} è più forte</b><p class="xs" style="margin:2px 0 0;color:var(--mut)">Livello ${p.livello||1}: ${q}.</p></div><button class="bt sang" data-u="tab:scheda">Scegli</button></div>`;
+ if(!scelteDaFare(s,p))return '';const q=[[SQ.puntiPendenti(p),'punto da spendere','punti da spendere'],[SQ.magiePendenti(p),'nuova magia','nuove magie'],[STRADE?.pendente(p)?1:0,'strada da scegliere','']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ');
+ return `<div class="carta punti cresci"><div><b>${esc(p.nome)} è più forte</b><p class="xs" style="margin:2px 0 0;color:var(--mut)">Livello ${p.livello||1}: ${q}.</p></div><button class="bt sang" data-u="albero:${esc(p.id)}">Apri l'albero</button></div>`;
 }
 /* i tratti di razza che sono già un potere con pulsante (soffio, scatto furioso, intesa) non si ripetono */
 const RZPOT=(razza,x)=>{const n=s=>s.toLowerCase().split(' ')[0];return (window.SQ_RAZZE5E?.poteri(razza)||[]).some(q=>n(q.nome)===n(x.nome))};
 function poteriScheda(p,liv){
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;if(!PV||!MG)return '';
  const riga=(n,sub,d)=>`<div class="carta potere"><b>${esc(n)}</b><span class="xs">${esc(sub)}</span><p class="xs">${esc(d)}</p></div>`;
- const pot=PV.diPg({...p,livello:liv}).map(x=>riga(x.nome,x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
+ const pot=PV.diPg({...p,livello:liv}).map(x=>riga(x.nome,x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',x.desc)).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
  const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+(MG.REAZIONI.includes(sp.id)?' · parte da sola':MG.SEMPRE.includes(sp.id)?' · sempre attiva':''),sp.desc));
  const sl=MG.slotDi({...p,livello:liv}),car=Object.entries(sl).map(([l,n])=>`liv. ${l}: ${p.slot?.[l]??n}/${n}`).join(' · ');
  return (pot.length?`<div class="sec">Poteri di classe</div><div class="poteri">${pot.join('')}</div>`:'')+(mag.length?`<div class="sec">Magie</div>${car?`<p class="xs mut" style="margin:0 2px 6px">Cariche magiche: ${car}</p>`:''}<div class="poteri">${mag.join('')}</div>`:'');
@@ -902,30 +901,27 @@ function vCreaV4(nPg){
 </div>`;
 }
 /* scelte di livello (punti, aumento di caratteristica, nuove magie): usate dalla scheda classica e dalla v4 */
-/* le due strade della classe (js/dnd5e/strade5e.js): la scelta al livello 3, poi il cambio solo al campo */
-function stradaBox(p,s,al){
- if(!STRADE||!al||s.combat||s.combat5e)return '';const mia=STRADE.di(p),campo=s.fase==='citta';if(!STRADE.pendente(p)&&!(mia&&campo))return '';
- const carta=x=>`<div class="strada${mia===x?' mia':''}"><b>${esc(x.nome)}</b><i>${esc(x.breve)}</i><ul><li><small>Livello 3</small>${esc(x.tre.t)}</li><li><small>Livello 6</small><b>${esc(x.sei.nome)}.</b> ${esc(x.sei.desc)} Una volta a scontro.</li><li><small>Livello 10</small>${esc(x.dieci.t)}</li></ul>${mia===x?'<span class="xs">La tua strada</span>':`<button class="bt ${mia?'leg':'sang'}" data-u="strada:${esc(p.id)}:${x.id}">${mia?'Cambia strada':'Prendi questa'}</button>`}</div>`;
- const due=`<div class="strade">${STRADE.aperte(p).map(carta).join('')}</div>`;
- return mia?`<details class="carta mt punti" data-k="strada" ${APP.aperti.has('strada')?'open':''}><summary>La tua strada: ${esc(mia.nome)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Al campo puoi ancora cambiarla.</p>${due}</details>`:`<div class="carta mt punti"><b>Scegli la tua strada</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Ognuna ti cambia il modo di combattere. Puoi cambiarla solo al campo.</p>${due}</div>`;
-}
-function scelteLivello(p,s,al){let h=STRADE?.pendente(p)?stradaBox(p,s,al):'';
-   const pp=SQ.puntiPendenti(p),arr=Math.max(0,R5.puntiArretrati(p)-(p.puntiFatti||0));if(pp>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${pp===1?'1 punto da spendere':pp+' punti da spendere'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">${arr?`${arr===1?'Un punto è':arr+' punti sono'} un recupero: alla creazione ne avevi meno degli eroi pronti. `:''}Ogni livello dà un punto per una caratteristica. Quella che conta di più per te è <b>${glN(D5.CLASSI[p.classe]?.statPri||'FOR')}</b>; Costituzione dà più Vita.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt ${k===D5.CLASSI[p.classe]?.statPri?'sang':'leg'}" data-u="punto5e:${p.id}:${k}" ${(p.stats[k]||10)>=18?'disabled':''}>+1 ${glN(k)} (${p.stats[k]||10})</button>`).join('')}</div></div>`;
-   const asi=SQ.asiPendenti(p);if(asi>0&&al&&!s.combat&&!s.combat5e){const A=APP.asi&&APP.asi.pid===p.id?APP.asi.v:{},tot=Object.values(A).reduce((x,y)=>x+y,0);h+=`<div class="carta mt punti"><b>Aumento di caratteristica</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegli +2 a una caratteristica o +1 a due (max 20). ${tot}/2 scelti.</p><div class="row">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<button class="bt leg" data-u="asi:${p.id}:${k}" ${(p.stats[k]||10)+(A[k]||0)>=20||tot>=2?'disabled':''}>+1 ${glN(k)} (${(p.stats[k]||10)+(A[k]||0)})</button>`).join('')}</div><div class="row mt"><button class="bt leg" data-u="asi_reset:${p.id}">Azzera</button><button class="bt sang" data-u="asi_ok:${p.id}" ${tot===2?'':'disabled'}>Conferma</button></div></div>`}
-   const mg=SQ.magiePendenti(p);if(mg>0&&al&&!s.combat&&!s.combat5e)h+=`<div class="carta mt punti"><b>${mg===1?'Una nuova magia da imparare':mg+' nuove magie da imparare'}</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Scegline ${mg===1?'una':'una alla volta'}: resta tua per tutta la campagna.</p><div class="magie-lista">${SQ.magieImparabili(p).map(sp=>`<button class="bt leg magia" data-u="impara:${p.id}:${sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto'}</span><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div></div>`;
- return h+(STRADE?.pendente(p)?'':stradaBox(p,s,al))+crescitaBox(p,s,al)}
+function scelteLivello(p,s,al){
+ if(!is5e(p)||!window.SQ_ALBERO)return '';const n=al?scelteDaFare(s,p):0;
+ return `<button type="button" class="al4-porta${n?' ne-ha':''}" data-u="albero:${esc(p.id)}">${n?`<b>${n}</b>`:''}<span>L'albero dei potenziamenti<small>${n?(n===1?'una scelta ti aspetta':'scelte ti aspettano'):'poteri, corpo, armi e magie'}</small></span></button>`}
+function magieNuove(p,s,al){const mg=SQ.magiePendenti(p);return mg>0&&al&&!s.combat&&!s.combat5e?`<h3>${mg===1?'Una magia nuova da imparare':mg+' magie nuove da imparare'}</h3><div class="magie-lista">${SQ.magieImparabili(p).map(sp=>`<button class="bt leg magia" data-u="impara:${p.id}:${sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto'}</span><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div>`:''}
+/* l'albero dei potenziamenti (js/albero-v4.js): si apre sopra la scheda. APP.albero = {pid, pagina, sel, tempra, nuovo} */
+function vAlbero(p,s,al){
+ const A=APP.albero,puoi=!!(al&&!s.combat&&!s.combat5e),neg=window.SQ_NEGOZIO,mg=al?SQ.magiePendenti(p):0,punti=al?SQ.puntiPendenti(p):0;
+ const figura=x=>x.tipo==='magia'?(window.SQ_SCONTRO_V4?.iconaPotere?.('inc:'+x.id,x.nome)||ico('c_eco','')):neg?.immagine?neg.immagine(x.dis||x.id,'al4-img'):ico(x.tipo==='arma'?(window.SQ_ICO?.['o_'+x.id]?'o_'+x.id:'c_danno'):'c_difesa','');
+ return SQ_ALBERO.vista({p,punti,puoi,campo:!s||s.fase==='citta'||!al,fucina:(s?.sede||{}).fucina||0,pagina:A.pagina,sel:A.sel,tempra:A.tempra,nuovo:A.nuovo,avviso:{albero:punti>0||(al&&STRADE?.pendente(p)),corpo:0,armi:mg>0},volto:datiSchedaV4(p).volto,figura,lumite:neg?.borsa?neg.borsa(p.lumite||0):'',magieNuove:magieNuove(p,s,al),crescita:crescitaBox(p,s,al)})}
 /* multiclasse: a chi vanno i prossimi livelli. Chiuso di suo, perché chi non lo cerca non deve sceglierlo */
 function crescitaBox(p,s,al){
  if(!al||!is5e(p)||s.combat||s.combat5e)return '';const ora=p.prossima||p.classe,nome=k=>esc(D5.CLASSI[k]?.nome||k),V=SQ.classiPossibili(p);
  const tasto=c=>`<button class="bt ${c.id===ora?'sang':'leg'} magia" data-u="crescita:${esc(p.id)}:${c.id}" aria-pressed="${c.id===ora}" ${c.ok&&c.id!==ora?'':'disabled'}><b>${nome(c.id)}</b><span class="xs">${c.id===ora?'i prossimi livelli vanno qui':c.ok?esc(RUOLO5[c.id]||''):esc(c.motivo.replace(/\b(FOR|DES|COS|INT|SAG|CAR)\b/g,x=>glN(x)))}</span></button>`;
- return `<details class="carta mt punti" data-k="crescita" ${APP.aperti.has('crescita')?'open':''}><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i poteri di tutte e due, ma arrivano sempre un po\' dopo rispetto a chi ne ha una sola. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
+ return `<details class="al4-seconda" data-k="crescita" ${APP.aperti.has('crescita')?'open':''}><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i poteri di tutte e due, ma arrivano sempre un po\' dopo rispetto a chi ne ha una sola. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
 }
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 /* dati della scheda v4 di un personaggio 5e: usati dalla scheda e dallo scontro (zaino, scheda dell'alleato) */
 function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.RAZZE[p.razza]?.nome||p.razza,hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
- const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
+ const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map(x=>({nome:x.nome+((p.potenz||{})[x.id]?' +'+p.potenz[x.id]:''),fig:NG?.immagine(x.id),ico:'attacca',nota:'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome+((p.potenz||{}).armatura?' +'+p.potenz.armatura:''),fig:NG?.immagine(p.armatura),ico:'armatura'}]:[];if(p.scudo)arm.push({nome:'Scudo',fig:NG?.immagine('scudo'),ico:'armatura'});
  const vv=CREA_VOLTO[p.razza],volto=vv&&(!p.genere||vv[1]===p.genere)?`<img src="${CREA_ART}${vv[0]}.webp" alt="" width="900" height="1200" decoding="async">`:ritratto(p,'');
@@ -946,6 +942,7 @@ function vScheda(){
  if(document.documentElement.dataset.ui==='aaa'&&D5&&R5){const n=Object.keys(APP.miei).length;if(!n||APP.creaNuovo){try{return vCreaV4(n)}catch(e){console.error('crea v4',e)}}}
  const s=S(),lista=Object.values(APP.miei);let h='';
  const p0=mio()||APP.miei[APP.mio]||lista[0],p=p0&&(s?.pgs[p0.id]||p0);
+if(p&&APP.albero&&APP.albero.pid===p.id&&is5e(p)&&D5&&R5&&window.SQ_ALBERO){try{return vAlbero(p,s,!!(s&&s.membri.includes(p.id)))}catch(e){console.error('albero',e);APP.albero=null}}
 if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(p)&&D5&&R5;
   const razzaNm=e5?(D5.RAZZE[p.razza]?.nome||p.razza):(RAZZE[p.razza]?.n||p.razza);
   const classeObj=e5?D5.CLASSI[p.classe]:null;
@@ -1217,7 +1214,8 @@ const NOMI={gioco:'Gioco',scheda:'Scheda',diario:'Diario',tavolo:'Lobby'},TI={gi
 /* Ridisegno: nello scontro 5e il riquadro del tabellone 3D (#board3d-s5e col suo canvas) resta al suo posto;
    si sostituisce solo quello che sta prima e dopo (titolo, pulsanti, PF, cronaca). Altrimenti tutto come prima. */
 function scriviApp(html){
- const app=$('#app'),vecchio=app.querySelector(':scope>.board3d-wrap');
+ const app=$('#app'),vecchio=app.querySelector(':scope>.board3d-wrap'),alb=app.querySelector('.al4-corpo-pag'),y=alb&&alb.scrollTop,pg=alb&&alb.parentElement.className.match(/p-\w+/)?.[0];
+ if(alb){app.innerHTML=html;const n=app.querySelector('.al4.'+pg+' .al4-corpo-pag');if(n){n.scrollTop=y;n.parentElement.classList.add('fermo')}return}
  if(!vecchio||!vecchio.querySelector('#board3d-s5e canvas')){app.innerHTML=html;return}
  const t=document.createElement('template');t.innerHTML=html;const nuovo=t.content.querySelector(':scope>.board3d-wrap');
  if(!nuovo||!nuovo.querySelector('#board3d-s5e')){app.innerHTML=html;return}
@@ -1401,10 +1399,10 @@ document.addEventListener('click',e=>{
  const mc=e.target.closest('.mano .carta');
  if(mc){if(mc.dataset.trascinata)return;if(!mc.dataset.gioca){SFX.play('errore',.5);return}if(APP.su===mc.dataset.k)return gioca(mc,e.clientX,e.clientY);APP.su=mc.dataset.k;SFX.play('carta_scivola',.25);document.querySelectorAll('.mano .carta.su').forEach(n=>n.classList.remove('su'));mc.classList.add('su');return}
  const t=e.target.closest('[data-t]');if(t){APP.target=t.dataset.t;SFX.play('tocca',.25);const sel=APP.su&&document.querySelector(`.mano .carta[data-k="${APP.su}"][data-mira]`);if(sel)return gioca(sel,0,0);return render()}
- const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);if(x.type==='indossa')APP.ogg=0;if(['voto','pronto'].includes(x.type))SFX.play('gettone',.45);else if(['compra','compra5e','vendi','vendi5e'].includes(x.type))SFX.play('lumite',.5);if(x.type==='compra'&&!APP.inNegozio)toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');return manda(x)}
+ const a=e.target.closest('[data-a]');if(a){if(a.disabled)return;const x=JSON.parse(a.dataset.a);if(x.type==='indossa')APP.ogg=0;if(['voto','pronto'].includes(x.type))SFX.play('gettone',.45);else if(['compra','compra5e','vendi','vendi5e'].includes(x.type))SFX.play('lumite',.5);if(x.type==='compra'&&!APP.inNegozio)toast('Comprato: '+(OGGETTI[x.item]?.n||''));if(x.type==='tempio'||x.type==='cicatrice')toast('Il tempio prende la sua parte.');if(x.type==='equip')toast('Equipaggiato');if(APP.albero){APP.albero.nuovo={nodo:'n.'+x.nodo,potenzia:'p.'+x.slot,tempra:'p.'+APP.albero.sel?.slice(2),strada:'s.'+x.strada+'.tre',punto5e:'c.'+x.stat}[x.type]||null;SFX.play({nodo:'sblocca',strada:'sblocca',potenzia:'lumite',tempra:'lumite'}[x.type]||'pagina',.6)}return manda(x)}
  const u=e.target.closest('[data-u]');if(!u)return;const _du=u.dataset.u,_ki=_du.indexOf(':'),k=_ki<0?_du:_du.slice(0,_ki),v=_ki<0?'':_du.slice(_ki+1);
  switch(k){
-  case 'tab':APP.tab=v;scrollTo(0,0);return render();
+  case 'tab':APP.albero=null;APP.tab=v;scrollTo(0,0);return render();
   case 'diario':APP.diario=v;scrollTo(0,0);return render();
   case 'neg':APP.negozio=APP.negozioTab=v;APP.negozioK=null;SFX.play('tocca',.25);return render();
   case 'negozio':if(v==='apri'||v==='chiudi'){APP.inNegozio=v==='apri';APP.negozioK=null;scrollTo(0,0);SFX.play(v==='apri'?'carta_gira':'carta_posa',.4)}else{APP.negozioK=v;SFX.play('tocca',.25)}return render();
@@ -1428,7 +1426,7 @@ document.addEventListener('click',e=>{
   case 'chiudi':if(u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}return esci();
   case 'lascia':return manda({type:'lascia',pid:v});
   case 'unisci':{const p=APP.miei[v];if(p){APP.mio=v;LS.set('sq_mio',v);SFX.play('gettone');manda({type:'unisci',pg:p})}return}
-  case 'usa':APP.mio=v;LS.set('sq_mio',v);return render();
+  case 'usa':APP.albero=null;APP.mio=v;LS.set('sq_mio',v);return render();
   case 'razza':APP.nuovo.razza=v;return render();
   case 'gilda':APP.nuovo.gilda=v;return render();
   case 'genere':APP.nuovo.genere=v==='f'?'f':'m';return render();
@@ -1461,15 +1459,17 @@ document.addEventListener('click',e=>{
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
   case 's5e_esci':{APP.scontro5e=null;APP.lezione=null;scrollTo(0,0);return render()}
   case 'impara':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'impara',pid,inc:id})}
-  case 'asi':{const [pid,st]=v.split(':');if(!APP.asi||APP.asi.pid!==pid)APP.asi={pid,v:{}};const tot=Object.values(APP.asi.v).reduce((x,y)=>x+y,0);if(tot<2)APP.asi.v[st]=(APP.asi.v[st]||0)+1;return render()}
+  case 'albero':{const [pid,pagina]=v.split(':');if(APP.miei[pid]){APP.mio=pid;LS.set('sq_mio',pid)}APP.albero={pid,pagina:pagina||'albero',sel:''};APP.tab='scheda';SFX.play('pagina');scrollTo(0,0);return render()}
+  case 'albero_via':{APP.albero=null;scrollTo(0,0);return render()}
+  case 'albero_p':{if(!APP.albero)return;Object.assign(APP.albero,{pagina:v,sel:'',tempra:null,nuovo:null});SFX.play('pagina',.6);return render()}
+  case 'albero_s':{if(!APP.albero)return;Object.assign(APP.albero,{sel:APP.albero.sel===v?'':v,tempra:null,nuovo:null});SFX.play('tocca',.3);return render()}
+  case 'albero_t':{if(!APP.albero)return;APP.albero.tempra=v;APP.albero.nuovo=null;SFX.play('tocca',.3);return render()}
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}
   case 'punto5e':{const [pid,st]=v.split(':');return manda({type:'punto5e',pid,stat:st})}
   case 'notte':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'notte',pid,id})}
   case 'crescita':{const [pid,classe]=v.split(':');SFX.play('pagina');return manda({type:'crescita',pid,classe})}
   case 'strada':{const [pid,strada]=v.split(':');return manda({type:'strada',pid,strada})}
-  case 'asi_reset':{APP.asi=null;return render()}
-  case 'asi_ok':{const A=APP.asi&&APP.asi.pid===v?APP.asi.v:null;if(!A)return;APP.asi=null;return manda({type:'asi',pid:v,stats:A})}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();vista3d=m;u.textContent=etichettaVista(m)}return}
   case 'prova_key':{const val=($('#gemini-key')?.value||'').trim();if(!val){toast('Incolla prima la chiave');return}setGeminiKey(val);APP.aiProvaIn=true;APP.aiProva=null;render();
    const P=window.SQ_AIPROV,g=P&&P.ottieni('gemini');if(P&&P.azzeraPausa)P.azzeraPausa();
@@ -1545,6 +1545,7 @@ if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
  APP.mode='host';APP.S=S0;APP.tab='gioco';APP.mio='d0';APP.miei={d0:S0.pgs.d0};
  if(Q.get('demo')==='combat'){S0.c.fase='gioco';S0.fase='citta';S0.strato=st;try{SQ.applica(S0,{type:'scendi',strato:0},{dev:'host',master:true})}catch(e){}S0.strato=st;
   (Q.get('m')||'ergastolano,guardiano_ceppi').split(',').forEach(id=>SQ.applica(S0,{type:'m.nemico',id},{dev:'host',master:true}));}
+ if(Q.get('demo')==='albero'&&R5&&D5){const cl=D5.CLASSI[Q.get('classe')]?Q.get('classe'):'guerriero',l=Math.max(1,Math.min(20,+Q.get('livello')||5)),ar=D5.ARCHETIPI.find(a=>a.classe===cl)||D5.ARCHETIPI[0],p=Object.assign(R5.creaDaArchetipo(ar.id,{id:'d0',owner:DEV,nome:Q.get('nome')||'Borin'}),{v5e:true,genere:'m',gilda:'cavatore',background:'archivista',zaino:[],lumite:+Q.get('lumite')||600,livello:l,xp:D5.XP_LIVELLI[l-1]});p.classe=cl;p.hpMax=p.hp=R5.hpMax(p);S0.membri=['d0'];S0.pgs={d0:p};APP.miei={d0:p};APP.mio='d0';S0.fase='citta';if(S0.c)S0.c.fase='citta';(Q.get('fai')||'').split(',').filter(Boolean).forEach(x=>{const [t,a,b]=x.split('.');const e=C.applica(S0,{pid:'d0',...(t==='nodo'?{type:t,nodo:a}:t==='strada'?{type:t,strada:a}:t==='punto5e'?{type:t,stat:a}:t==='tempra'?{type:t,arma:a,tempra:b}:{type:t,slot:a})},{dev:DEV,master:true});if(e)console.warn(x,e)});APP.albero={pid:'d0',pagina:Q.get('pagina')||'albero',sel:Q.get('sel')||''};APP.tab='scheda'}
  if(Q.get('demo')==='citta'){S0.cassa=420;S0.sede={fucina:1,armeria:1};S0.legami={[['d0','d1'].sort().join('|')]:5};const p=S0.pgs.d0;p.xp=450;p.lumite=260;p.arma='picco_ribasso';p.gilda='cavatore';p.zaino.push('corona_campane','stadera_ferrata','spada_lunga+2','tonico');S0.pgs.d2.stato='caduto';if(Q.get('cap'))S0.c.cap=Math.max(0,+Q.get('cap')-1);}
  /* ?demo=scena: una scena con almeno tre scelte, per provare la grafica della storia */
  if((Q.get('demo')==='scena'||Q.get('demo')==='negozio')&&V2&&R5){const ARC=['muro','corda','ombra','scintilla','segnato'],n=Math.max(1,Math.min(8,+Q.get('giocatori')||3));S0.membri=[];S0.pgs={};

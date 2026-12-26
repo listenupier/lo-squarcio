@@ -56,7 +56,7 @@ test('ogni classe vale il doppio dei suoi livelli, ma sempre un livello meno di 
   assert.deepEqual(v({ guerriero: 1, mago: 1 }), [1, 1]);
   assert.deepEqual(v({ guerriero: 5, mago: 5 }), [9, 9]);
   assert.deepEqual(v({ guerriero: 8, mago: 2 }), [9, 4]);
-  assert.equal(SQ.asiPendenti(eroe({ guerriero: 4, mago: 4 })), SQ.asiPendenti(eroe({ mago: 8 })), 'gli aumenti seguono il livello totale');
+  assert.equal(SQ.puntiPendenti(eroe({ guerriero: 4, mago: 4 })), SQ.puntiPendenti(eroe({ mago: 8 })), 'gli aumenti seguono il livello totale');
 });
 
 test('l\'attacco furtivo conta solo i livelli da ladro: con due attacchi sarebbe il più forte di tutti', () => {

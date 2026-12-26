@@ -17,7 +17,7 @@ test('elenco: ogni nemico, strato, finale e arma speciale ha la sua voce, senza 
   for (const n of Object.values(N)) { assert.ok(ids.includes(n.id), n.id); assert.ok(ids.includes(n.img), n.img); }
   assert.equal(voci.filter((v) => v.tipo === 'strato').length, 12);
   assert.equal(voci.filter((v) => v.gruppo === 'Finali').length, 31);
-  assert.equal(voci.filter((v) => v.tipo === 'oggetto').length, Object.keys(require('../js/dnd5e/armi-speciali5e.js').SPECIALI).length);
+  assert.equal(voci.filter((v) => v.gruppo === 'Armi speciali').length, Object.keys(require('../js/dnd5e/armi-speciali5e.js').SPECIALI).length);
 });
 
 test('l\'oggetto che si usa in ogni strato è chiesto a ChatGPT col nome che il gioco cerca', () => {

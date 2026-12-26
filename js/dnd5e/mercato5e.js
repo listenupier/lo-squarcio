@@ -88,6 +88,7 @@
     if (armi.length < 2) return "È la tua ultima arma: non si vende";
     p.armi = armi.filter((x) => x !== id);
     if (p.potenz && id in p.potenz) { p.potenz = { ...p.potenz }; delete p.potenz[id]; } // il potenziamento resta sull'arma venduta
+    if (p.tempre && id in p.tempre) { p.tempre = { ...p.tempre }; delete p.tempre[id]; }
     p.lumite = (p.lumite || 0) + valore(k);
     return null;
   }

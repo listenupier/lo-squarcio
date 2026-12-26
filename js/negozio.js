@@ -116,7 +116,7 @@
       const usa = v.usa ? az({ type: 'usa', pid: p.id, item: v.id }, 'Usa ora', 'ng-si') : '';
       const vendi = v.vale ? az(v.tipo === 'arma' ? { type: 'vendi5e', pid: p.id, k: v.k } : { type: 'vendi', pid: p.id, item: v.id }, `Vendi ${moneta}${v.vale}`, usa ? '' : 'ng-si') : '';
       const perde = v.tipo === 'arma' && piu(p, v.id) ? '<p class="ng-poi">Venduta, perdi anche il potenziamento.</p>' : '';
-      const migliora = root.SQ_ALBERO && v.tipo !== 'zaino' && v.tipo !== 'scudo' ? `<button type="button" class="ng-bt" data-u="albero:${e(p.id)}">Potenzia</button>` : '';
+      const migliora = root.SQ_ALBERO && v.tipo !== 'zaino' && v.tipo !== 'scudo' ? `<button type="button" class="ng-bt" data-u="albero:${e(p.id)}:armi">Potenzia</button>` : '';
       fai = usa + vendi + migliora + perde + (!vendi && v.tipo === 'arma' ? '<p class="ng-no">È la tua ultima arma: non si vende.</p>' : '');
     }
     return `<div class="ng-det" data-k="${e(v.k)}"><div class="ng-grande${v.stato === 'arrivo' ? ' ng-buio' : ''}">${immagine(v.id)}</div><div class="ng-testo"><h2>${e(v.nome)}</h2>${righe.filter(Boolean).map((t) => `<p>${e(t)}</p>`).join('')}${conf}</div><div class="ng-fai">${fai}</div></div>`;
@@ -144,7 +144,7 @@
     const griglia = (a) => `<div class="ng-griglia">${a.map((x) => carta(x, v && v.k, c.p)).join('')}</div>`;
     return `<section class="ng" aria-label="Negozio"${c.fondo ? ` style="--ng-fondo:url('${e(c.fondo)}')"` : ''}>
 <header class="ng-testa"><button type="button" class="ng-esci" data-u="negozio:chiudi">‹ ${c.campo ? 'Al campo' : 'In città'}</button><h1>${c.campo ? 'Il mercante del campo' : 'Il mercato di Aldrenn'}</h1></header>
-<nav class="ng-tab" aria-label="Reparti">${TAB.map(([k, n]) => `<button type="button" data-u="neg:${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}${root.SQ_ALBERO ? `<button type="button" data-u="albero:${e(c.p.id)}">Potenziamenti</button>` : ''}</nav>
+<nav class="ng-tab" aria-label="Reparti">${TAB.map(([k, n]) => `<button type="button" data-u="neg:${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}${root.SQ_ALBERO ? `<button type="button" data-u="albero:${e(c.p.id)}:armi">Potenziamenti</button>` : ''}</nav>
 <div class="ng-banco" data-tab="${tab}"><p class="ng-nota">${nota}</p>${griglia(mia)}${altri.length ? `<h2 class="ng-alt">Non le sai usare</h2>${griglia(altri)}` : ''}</div>
 <aside class="ng-lato">${v ? dettaglio(c, v) : ''}</aside>
 </section>`;
