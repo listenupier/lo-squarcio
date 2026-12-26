@@ -60,7 +60,7 @@
     return new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: Boolean(opz.pedina), // le pedine si disegnano dopo i segni a terra
-      uniforms: { ...uniformi(strato), uMisura: { value: misura }, uSpessore: { value: opz.colore ? 0.024 : opz.pedina ? SPESSORE.pedine : SPESSORE.arredi }, uChina: { value: rgb(opz.colore || CHINA) } },
+      uniforms: { ...uniformi(strato), uMisura: { value: misura }, uSpessore: { value: opz.spessore ? opz.spessore : opz.colore ? 0.024 : opz.pedina ? SPESSORE.pedine : SPESSORE.arredi }, uChina: { value: rgb(opz.colore || CHINA) } },
       vertexShader: `attribute vec3 liscia;uniform vec2 uMisura;uniform float uSpessore;varying float vLontano;
         void main(){vec4 p=modelMatrix*vec4(position,1.);vec2 q=abs(p.xz)-uMisura*.5;
         vLontano=${opz.pedina ? '0.' : 'smoothstep(.3,5.,max(q.x,q.y))*step(p.x+p.z,0.)'};

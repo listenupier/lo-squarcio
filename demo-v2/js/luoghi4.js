@@ -1,6 +1,6 @@
 /* Il Baratro — la forma dei luoghi dello scontro: che cosa c'è attorno al campo e che cosa ci cresce sopra. Molo sull'acqua, gola nella
    nebbia, dune d'ossa, gradoni… Solo figura: il campo resta piano e le caselle sono quelle di mapgen. Puro e ripetibile, come terra4.
-   Si vede insieme ai materiali fotografici (?luce=viva&materiali=foto). */
+   Si vede insieme ai materiali fotografici (js/materiali4.js). */
 (function (root) {
   'use strict';
   const PASSO = 0.25, LARGO = 4.75, AVANTI = 2.5; // maglia del terreno attorno, quanto si allarga, quanto viene verso chi guarda (in caselle)
@@ -25,7 +25,7 @@
     { nome: 'gradinate della sala', alza: (p) => (p.davanti > 0.5 ? -1.2 * stringi(0.5, 0.9, p.d) : scale(p.d + 0.3 + 0.8 * p.angolo, 0.62, 0.2, 6)), semina: [['cero', 90, 'fuori'], ['cero', 14, 'campo'], ['cera', 34, 'campo'], ['cera', 30, 'fuori']] },
     { nome: 'spiaggia sul lago', alza: (p) => -0.5 * stringi(0, 2.4, p.d + 0.7 * (p.n - 0.4)) * (p.dietro > 0.6 ? 0.8 : 1) - 0.02 * p.m, specchio: ['acqua', -0.09], semina: [['stalagmite', 26, 'fuori'], ['fungo', 90, 'riva'], ['fungo', 22, 'campo'], ['conchiglia', 60, 'campo'], ['conchiglia', 60, 'fuori']] },
     { nome: 'ballatoio nel vuoto', alza: (p) => (p.dietro > 0.6 ? -2.4 * stringi(0.55, 0.62, p.d) * (1 - stringi(1.35, 1.42, p.d)) : -2.4 * stringi(0.45, 0.52, p.d - 1.1 * Math.round(p.b * 1.1))), semina: [['sbarra', 90, 'orlo'], ['catena', 16, 'orlo']] },
-    { nome: 'corridoio tra gli scaffali', alza: (p) => (p.davanti > 0.5 ? -0.3 : 0.75) * stringi(0.05, 2, p.d + 0.6 * (p.n - 0.5)) * (0.4 + p.n), semina: [['foglio', 520, 'fuori'], ['foglio', 900, 'campo'], ['libro', 110, 'fuori'], ['libro', 16, 'campo']] },
+    { nome: 'corridoio tra gli scaffali', alza: (p) => (p.davanti > 0.5 ? -0.3 : 0.75) * stringi(0.05, 2, p.d + 0.6 * (p.n - 0.5)) * (0.4 + p.n), semina: [['foglio', 300, 'fuori'], ['foglio', 330, 'campo'], ['libro', 110, 'fuori'], ['libro', 16, 'campo']] },
     { nome: 'conca d\'ossa', alza: (p) => stringi(0, 2, p.d) * (p.davanti > 0.5 ? -0.3 : 1.5) * (0.35 + 0.9 * p.n) + 0.1 * p.m * stringi(0, 0.5, p.d), semina: [['costola', 54, 'fuori'], ['osso', 190, 'fuori'], ['osso', 50, 'campo'], ['sterpo', 40, 'fuori']] },
     { nome: 'orlo della bocca', alza: (p) => 0.35 * p.m * stringi(0, 0.5, p.d) - 1.7 * stringi(0.25, 0.7, p.d - 0.95 * p.n) * (p.dietro > 0.6 ? stringi(0.35, 0.6, p.n) : 1), specchio: ['brace', -0.55], semina: [['dente', 130, 'fuori'], ['scheggia', 40, 'campo']] }
   ];

@@ -662,6 +662,26 @@ async function rispostaMaster(m){
  cambiato();
  return {type:'ai_out',ris:res,pngId:m.pngId};
 }
+/* ---------- teatro della storia (js/teatro.js): che cosa si vede accanto al testo ---------- */
+function vistaTeatro(){
+ const T=window.SQ_TEATRO,s=S(),c=s?.c;
+ if(!T||!V2||!T.acceso()||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!c||c.fase!=='scena'||s.combat||s.combat5e)return null;
+ const sc=C.scena(s);if(!sc)return null;
+ const img=IMG.scena(sc)||'sfondo_'+String((s.strato??0)+1).padStart(2,'0'),reg=window.SQ_TEATRO_V2,riga=reg.SCENE[sc.id]||{};
+ const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>{
+  const d=window.SQ_SCENA4?.dipinta({razza:p.razza,classe:p.classe,genere:p.genere},true),f='scontro/'+(d?d.file:'generici/umano-'+(p.genere==='f'?'donna':'uomo')+'-leggero');
+  return {k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),alto:d?d.alto:1.24,fronte:f+'-fronte',retro:f+'-retro'}});
+ const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,npc=nome&&reg.FIGURE[nome]?{...reg.FIGURE[nome],nome}:null,e=c.esito;
+ return {scena:sc.id,suolo:riga.suolo,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
+  battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:(sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):'',
+  esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
+}
+/* quello che un personaggio risponde, scritto o dal Master, si vede dire a lui */
+let ultimaVoce=null;
+function voceTeatro(){
+ const r=APP.aiRisposta;if(r===ultimaVoce)return;ultimaVoce=r;if(!r||!r.battuta)return;
+ const kp=String(APP.aiPng||'').replace(/^v:/,'');window.SQ_TEATRO?.parla(C.PNG[kp]?.nome||kp||r.chi||'',`«${String(r.battuta).replace(/^«|»$/g,'')}»`);
+}
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
  let h=party()+`<div class="scena-layout"><div class="scena-col-storia"><div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:'Scena'}</div>
@@ -1186,6 +1206,7 @@ function render(){
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='scheda'&&scelteDaFare(s,p)&&!s.combat5e?'<span class="dot" aria-label="hai scelte da fare"></span>':''}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('');
  scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
  animaRender();
+ window.SQ_TEATRO?.aggiorna(vistaTeatro());voceTeatro();
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
@@ -1474,7 +1495,12 @@ if(SQ_APP.pronto)SQ_APP.pronto.then(siediti);else siediti();
   (Q.get('m')||'ergastolano,guardiano_ceppi').split(',').forEach(id=>SQ.applica(S0,{type:'m.nemico',id},{dev:'host',master:true}));}
  if(Q.get('demo')==='citta'){S0.cassa=420;S0.sede={fucina:1,armeria:1};S0.legami={[['d0','d1'].sort().join('|')]:5};const p=S0.pgs.d0;p.xp=450;p.lumite=260;p.arma='picco_ribasso';p.gilda='cavatore';p.zaino.push('corona_campane','stadera_ferrata','spada_lunga+2','tonico');S0.pgs.d2.stato='caduto';if(Q.get('cap'))S0.c.cap=Math.max(0,+Q.get('cap')-1);}
  /* ?demo=scena: una scena con almeno tre scelte, per provare la grafica della storia */
- if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.c.voti={d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i}}}
+ if(Q.get('demo')==='scena'&&V2&&R5){const ARC=['muro','corda','ombra','scintilla','segnato'],n=Math.max(2,Math.min(8,+Q.get('giocatori')||3));S0.membri=[];S0.pgs={};
+  for(let i=0;i<n;i++)C.applica(S0,{type:'unisci',pg:Object.assign(R5.creaDaArchetipo(ARC[i%5],{id:'d'+i,owner:i?'x'+i:DEV,nome:['Borin','Maren','Pip','Lyra','Vesper','Orla','Dunn','Kessa'][i]}),{v5e:true,genere:[1,3,5,7].includes(i)?'f':'m',gilda:'cavatore',lumite:20,zaino:[]})},{dev:i?'x'+i:DEV});
+  APP.miei={d0:S0.pgs.d0}}
+ if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;S0.c.voti={d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
+  /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
+  if(Q.has('segui')){S0.c.voti={};setInterval(()=>{const v=S0.c.fase==='scena'&&!S0.c.esito&&S0.c.voti.d0;if(typeof v!=='number')return;for(const id of S0.membri)if(id!=='d0'&&!(id in S0.c.voti)&&!S0.c.esito)C.applica(S0,{type:'voto',pid:id,v},{dev:S0.pgs[id].owner});cambiato()},250)}}}
  setTimeout(render,50);
 })();
 

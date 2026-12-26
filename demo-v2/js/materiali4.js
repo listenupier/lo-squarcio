@@ -1,4 +1,4 @@
-/* Il Baratro — materiali fotografici dello scontro (prova: ?luce=viva&materiali=foto). Foto CC0 di Poly Haven, elenco in ASSETS.md,
+/* Il Baratro — materiali fotografici dello scontro (accesi con la luce viva; ?materiali=calcolati li spegne). Foto CC0 di Poly Haven, elenco in ASSETS.md,
    scaricate e portate ai toni del gioco da scripts/materiali/scarica.py.
    È l'unico punto che sa da dove vengono le foto: per cambiarle, o per toglierle, basta questo file. Senza foto la luce viva
    torna da sola ai materiali calcolati. */
@@ -24,7 +24,7 @@
   ];
   /* piani della pila: 0 e 1 suolo, 2 muri e oggetti di pietra, 3 legno, 4 ferro, 5 corda e tela */
   const COMUNI = ['broken_wall', 'rough_wood', 'metal_plate_02', 'hessian_230'];
-  const attivi = (search) => new URLSearchParams(search || '').get('materiali') === 'foto';
+  const attivi = (search) => new URLSearchParams(search || '').get('materiali') !== 'calcolati';
   const pila = (strato) => { const s = (SUOLI[strato] || SUOLI[0]).suolo; return [s[0], s[1] || s[0], ...COMUNI]; };
 
   const immagine = (nome) => new Promise((ok, no) => {
