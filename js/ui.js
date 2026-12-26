@@ -772,7 +772,7 @@ async function rispostaMaster(m){
 function figuraDi(p){const d=window.SQ_SCENA4?.dipinta({razza:p.razza,classe:p.classe,genere:p.genere},true),f='scontro/'+(d?d.file:'generici/umano-'+(p.genere==='f'?'donna':'uomo')+'-leggero');return {alto:d?d.alto:1.24,fronte:f+'-fronte',retro:f+'-retro'}}
 function vistaTeatro(){
  const T=window.SQ_TEATRO,s=S(),c=s?.c;
- if(!T||!V2||!T.acceso()||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!c||c.fase!=='scena'||s.combat||s.combat5e||C.luogo(s))return null;
+ if(!T||!V2||!T.acceso()||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!c||c.fase!=='scena'||s.combat||s.combat5e||C.luogo(s)||vistaGioco())return null;
  const sc=C.scena(s);if(!sc)return null;
  const img=IMG.scena(sc)||'sfondo_'+String((s.strato??0)+1).padStart(2,'0'),reg=window.SQ_TEATRO_V2,riga=reg.SCENE[sc.id]||{};
  const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
@@ -781,6 +781,16 @@ function vistaTeatro(){
   battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:(sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):'',
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
 }
+/* gioco di squadra (js/giochi.js): prende tutto lo schermo finché non finisce e chi guarda non tocca «Avanti» */
+function vistaGioco(){
+ const s=S();if(!window.SQ_GIOCHI||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!s||!s.c||s.combat||s.combat5e||document.getElementById('prologo'))return null;
+ const p=mio(),v=p&&p.stato==='ok'?C.vistaGioco(s,p.id):null;if(!v||!v.io)return null;
+ const G=SQ_GIOCHI5E.def(v.id),art=f=>'art/'+f+'.webp';v.partita=v.id+'|'+s.c.seme;if(v.fine&&SQ_GIOCHI.letto(v.partita))return null;
+ return {...v,fondo:G.fondo?art(G.fondo):IMG.url(IMG.scena(C.SCENE[v.id])),nave:G.nave?art(G.nave):'',grida:APP.gridaDemo?SQ_GIOCHI5E.dette(s,v.id,C.presenti(s),p.id):null};
+}
+const mandaGioco=x=>{if(!x)return render();const p=mio();if(p)manda({type:'gioco',pid:p.id,...x})};
+/* il tempo degli ordini lo tiene il telefono che ospita */
+setInterval(()=>{if(APP.S&&host()&&APP.S.c?.gioco?.via&&C.gioco(APP.S)&&!C.applica(APP.S,{type:'gioco',k:'batti'},{dev:'host'}))cambiato()},250);
 /* luogo da frugare (js/luogo.js): prende tutto lo schermo finché il tavolo non se ne va */
 function vistaLuogo(){
  const s=S();if(!window.SQ_LUOGO||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!s||!s.c||s.combat||s.combat5e||document.getElementById('prologo'))return null;
@@ -818,6 +828,7 @@ function chiManca(s){
 }
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
+ if(window.SQ_GIOCHI&&C.gioco(s))return st4('scena',`<h2>${esc(sc.titolo)}</h2><p>${esc(SQ_GIOCHI5E.def(sc.id).titolo)}: il tavolo sta giocando.</p>`+(p?'':entraBox()));
  if(window.SQ_LUOGO&&C.luogo(s))return st4('scena',`<h2>${esc(sc.titolo)}</h2>`+(p?'':entraBox()));
  let h=party()+`<div class="scena-layout"><div class="scena-col-storia"><div class="mat"><div class="tit">${lett?`Legge ad alta voce ${esc(lett.nome)}`:'Scena'}</div>
  <div class="carta storia" data-key="${esc(sc.id)}"><div class="art ${inquadra(s,sc)}">${vignetta(sc.vis,s.strato,'',IMG?.scena?IMG.scena(sc):(sc.png?'png_'+sc.png:undefined))}</div><div class="nm">${esc(sc.titolo)}</div><div class="tx">${esc(C.testo(s,sc.testo))}</div></div>`;
@@ -1348,7 +1359,7 @@ function render(){
  scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
  NG?.dopo(s&&APP.mode!=='home'&&p?p:null,id=>D5?.ARMI?.[id]?.nome||D5?.ARMATURE?.[id]?.nome||OGGETTI[id]?.n||'');
  animaRender();
- window.SQ_TEATRO?.aggiorna(vistaTeatro());voceTeatro();window.SQ_LUOGO?.aggiorna(vistaLuogo(),mandaLuogo);
+ window.SQ_TEATRO?.aggiorna(vistaTeatro());voceTeatro();window.SQ_LUOGO?.aggiorna(vistaLuogo(),mandaLuogo);window.SQ_GIOCHI?.aggiorna(vistaGioco(),mandaGioco);
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
@@ -1660,8 +1671,12 @@ if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
   APP.miei={d0:S0.pgs.d0}}
  /* ?demo=negozio[&lumite=180][&cap=3][&classe=muro|corda|ombra|scintilla|segnato]: il campo e il suo mercante */
  if(Q.get('demo')==='negozio'&&V2&&R5){const p=S0.pgs.d0,a=Q.get('classe');if(a){Object.assign(p,R5.creaDaArchetipo(a,{id:'d0',owner:DEV,nome:p.nome}),{v5e:true,zaino:[]})}p.lumite=+Q.get('lumite')||180;S0.c.cap=Math.max(0,(+Q.get('cap')||1)-1);S0.fama=S0.c.cap*2;p.zaino.push('tonico','bende','bende');APP.inNegozio=!Q.has('fuori')}
- if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;S0.c.voti=C.SCENE[k].luogo?{}:{d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
+ if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;S0.c.voti=C.SCENE[k].luogo||C.SCENE[k].gioco&&!Q.has('scelte')?{}:{d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
+  /* nei giochi di squadra i compagni finti sono pronti quando lo sei tu, muovono le loro leve dopo un po' e «gridano» gli ordini per le tue */
+  if(Q.has('segui')&&C.SCENE[k].gioco){APP.gridaDemo=true;const visti={};setInterval(()=>{const g=S0.c.gioco;if(C.gioco(S0)!==k||!g||g.tipo!=='manovra')return;const fa=(id,a)=>{C.applica(S0,{type:'gioco',pid:id,...a},{dev:S0.pgs[id].owner});cambiato()};
+    if(!g.via){const id=S0.membri.find(i=>i!=='d0'&&!g.pronti[i]);if(g.pronti.d0&&id)fa(id,{k:'pronto'});return}
+    for(const [p,o] of Object.entries(g.ordini)){const l=g.leve[o.c];if(l.pid==='d0')continue;visti[o.n]=visti[o.n]||Date.now()+(p==='d0'?1800:4200)+o.attesa;if(Date.now()>visti[o.n])return fa(l.pid,{k:'leva',leva:o.c,v:o.v})}},300)}
   /* nei luoghi i compagni finti frugano da soli, uno ogni tanto, dopo la tua prima mossa, e dicono quello che trovano */
   if(Q.has('segui')&&C.SCENE[k].luogo){const L=window.SQ_LUOGO5E,def=L.def(k);setInterval(()=>{if(C.luogo(S0)!==k||!S0.c.luogo||document.querySelector('#ov.on'))return;const l=S0.c.luogo,dev=id=>S0.pgs[id].owner,al=S0.membri.filter(id=>id!=='d0');
     const muto=Object.entries(l.trovati).find(([,t])=>t.pid!=='d0'&&!t.detto);if(muto){C.applica(S0,{type:'luogo',pid:muto[1].pid,k:'dillo',punto:muto[0]},{dev:dev(muto[1].pid)});return cambiato()}
