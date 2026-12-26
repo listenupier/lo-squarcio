@@ -27,18 +27,34 @@ const viva=cn=>!!(cn&&cn.open&&!['disconnected','failed','closed'].includes(cn.p
 let occupati=0,presaT=null,mutoT=null;
 let peer=null,conns=new Set(),conn=null,bc=null,retryT=null,wake=null,mode=null,code=null,dev=null,onStatus=()=>{},onData=()=>{},onMsg=()=>{};
 async function tieniAcceso(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode==='host')tieniAcceso()});
+document.addEventListener('visibilitychange',()=>{const via=document.visibilityState!=='visible';if(!mode)return;
+ if(mode==='client')battito(via);
+ if(via)return;
+ tieniAcceso(); /* anche chi è ospite: uno schermo che si spegne tra un turno e l'altro stacca il telefono dal tavolo */
+ if(mode==='client'&&!LOCALE&&!viva(conn))N.riprova();
+ if(mode==='host'&&peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch(e){}});
+/* chi chiude il gioco lo dice subito: gli altri non devono aspettare che il collegamento muoia da solo */
+if(root.addEventListener){root.addEventListener('pagehide',()=>{if(mode&&peer)try{peer.destroy()}catch(e){}});
+ root.addEventListener('pageshow',e=>{if(e.persisted&&mode)location.reload()})}
+/* chi c'è davvero: ogni ospite manda un battito; chi tace, o tiene il gioco nascosto a lungo, risulta assente (N.presente) */
+const BATTITO=4000,SILENZIO=LOCALE?70000:13000,NASCOSTO=30000;
+let visti=new Map(),battitoT=null;
+function battito(via=document.visibilityState==='hidden'){const m={type:'qui',via,dev};
+ if(LOCALE)bc?.postMessage({to:'host',dev,msg:m});else if(viva(conn))try{conn.send(m)}catch(e){}}
+function batti(){clearTimeout(battitoT);battitoT=setTimeout(()=>{if(mode==='client'){battito();batti()}},BATTITO);battitoT?.unref?.()}
+/* true se il messaggio era solo un battito */
+function segna(d,m){const v=visti.get(d)||{},via=m.type==='qui'?!!m.via:false;visti.set(d,{t:Date.now(),via:via?v.via||Date.now():0});return m.type==='qui'}
 const N={
  LOCALE,
  host(c,d,msgCb,statusCb,opz={}){mode='host';code=c;dev=d;onMsg=msgCb;onStatus=statusCb;tieniAcceso();
-  if(LOCALE){bc=new BroadcastChannel(canale+c);bc.onmessage=e=>{const m=e.data;if(m.to==='host'){devLocali.add(m.dev);onMsg(m.msg,m.dev,x=>bc.postMessage({to:m.dev,msg:x}))}};onStatus('Tavolo aperto (prova locale)',true);return}
+  if(LOCALE){bc=new BroadcastChannel(canale+c);bc.onmessage=e=>{const m=e.data;if(m.to==='host'){devLocali.add(m.dev);if(segna(m.dev,m.msg))return;onMsg(m.msg,m.dev,x=>bc.postMessage({to:m.dev,msg:x}))}};onStatus('Tavolo aperto (prova locale)',true);return}
   if(!root.Peer){onStatus('Libreria di rete mancante',false);return}
   const aperto=()=>{occupati=0;onStatus('Tavolo aperto: gli altri possono entrare',true)};
   if(opz.peer)peer=opz.peer;else{onStatus('Apro il tavolo…',null);peer=new Peer(PID(c),opzioniPeer())}
   peer.on('open',aperto);if(opz.peer)aperto();
   peer.on('connection',cn=>{
    cn.on('open',()=>{conns.add(cn)});
-   cn.on('data',m=>{if(m&&typeof m.dev==='string'){const vecchia=devConn.get(m.dev);if(vecchia!==cn){devConn.set(m.dev,cn);if(vecchia&&vecchia!==cn)conns.delete(vecchia)}onMsg(m,m.dev,x=>{try{cn.send(x)}catch(e){}})}});
+   cn.on('data',m=>{if(m&&typeof m.dev==='string'){const vecchia=devConn.get(m.dev);if(vecchia!==cn&&(!vecchia||m.type==='ciao'||!viva(vecchia))){devConn.set(m.dev,cn);if(vecchia&&vecchia!==cn)conns.delete(vecchia)}if(segna(m.dev,m))return;onMsg(m,m.dev,x=>{try{cn.send(x)}catch(e){}})}});
    const via=()=>{conns.delete(cn);for(const [k,v] of devConn)if(v===cn)devConn.delete(k)};cn.on('close',via);cn.on('error',via);
   });
   peer.on('disconnected',()=>{onStatus('Connessione persa, riprovo…',false);setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
@@ -57,9 +73,11 @@ const N={
   if(LOCALE&&bc)devLocali.forEach(d=>{const x=fn(d);if(x)bc.postMessage({to:d,msg:x})});
   devConn.forEach((cn,d)=>{if(!cn.open)return;const x=fn(d);if(x){try{cn.send(x)}catch(e){}}});
  },
+ /* host: quel telefono è al tavolo adesso? */
+ presente(d){const v=visti.get(d);if(!v||Date.now()-v.t>SILENZIO)return false;if(LOCALE)return true;return viva(devConn.get(d))&&!(v.via&&Date.now()-v.via>NASCOSTO)},
  get devs(){return LOCALE?[...devLocali]:[...devConn.keys()].filter(d=>devConn.get(d).open)},
  diffondi(obj){if(LOCALE&&bc)bc.postMessage({to:'*',msg:obj});conns.forEach(c=>{try{c.send(obj)}catch(e){}})},
- client(c,d,dataCb,statusCb){mode='client';code=c;dev=d;onData=dataCb;onStatus=statusCb;
+ client(c,d,dataCb,statusCb){mode='client';code=c;dev=d;onData=dataCb;onStatus=statusCb;tieniAcceso();batti();
   if(LOCALE){bc=new BroadcastChannel(canale+c);bc.onmessage=e=>{const m=e.data;if(m.to==='*'||m.to===d)onData(m.msg)};onStatus('Collegato (prova locale)',true);N.manda({type:'ciao',ver:root.SQ_VERSIONE});return}
   if(!root.Peer){onStatus('Libreria di rete mancante',false);return}
   onStatus('Mi collego al tavolo '+c+'…',null);
@@ -79,7 +97,7 @@ const N={
    const p=new root.Peer(PID(c),opzioniPeer());let chiuso=false;const via=()=>{if(chiuso)return;chiuso=true;try{p.destroy()}catch(e){}presaT=setTimeout(prova,4000)};
    p.on('error',via);
    p.on('open',()=>{if(chiuso)return;if(mode!=='client'||code!==c||viva(conn)){chiuso=true;try{p.destroy()}catch(e){}const torna=viva(conn);basta();if(torna)niente(true);return}
-    chiuso=true;basta();clearTimeout(retryT);clearTimeout(apriT);mode=null;try{peer?.destroy()}catch(e){}peer=null;conn=null;conns=new Set();devConn=new Map();preso(p)});
+    chiuso=true;basta();clearTimeout(retryT);clearTimeout(apriT);mode=null;try{peer?.destroy()}catch(e){}peer=null;conn=null;conns=new Set();devConn=new Map();visti=new Map();clearTimeout(battitoT);preso(p)});
   };
   presaT=setTimeout(prova,0);return true;
  },
@@ -88,7 +106,9 @@ const N={
  manda(m){const msg={...m,dev};
   if(LOCALE&&bc&&mode==='client')return bc.postMessage({to:'host',dev,msg});
   if(conn&&conn.open){try{conn.send(msg);return true}catch(e){}}onStatus('Non collegato: riprovo…',false);return false},
- chiudi(){try{peer?.destroy()}catch(e){}try{bc?.close()}catch(e){}try{wake?.release()}catch(e){}peer=null;conn=null;bc=null;conns=new Set();devConn=new Map();devLocali=new Set();clearTimeout(retryT);clearTimeout(mutoT);clearTimeout(presaT);presaT=null;occupati=0;mode=null},
+ chiudi(){try{peer?.destroy()}catch(e){}try{bc?.close()}catch(e){}try{wake?.release()}catch(e){}peer=null;conn=null;bc=null;conns=new Set();devConn=new Map();devLocali=new Set();visti=new Map();clearTimeout(battitoT);clearTimeout(retryT);clearTimeout(mutoT);clearTimeout(presaT);presaT=null;occupati=0;mode=null},
+ /* client: il tavolo risponde? */
+ get vivo(){return LOCALE||viva(conn)},
  get collegati(){return conns.size},
  /* null, 'tavolo' (codice inesistente o host spento), 'reti' (le due reti non si parlano), 'rete' (internet assente) */
  ultimoErrore:null,

@@ -62,7 +62,7 @@ function vista(S,id,m,miei,vede){
  const L=def(id),l=stato(S,id),max=maxDi(m),q=l.rumore/max,nome=pid=>S.pgs[pid]?.nome||'';
  return{id,titolo:L.titolo,aiuto:L.aiuto,minaccia:{...L.minaccia,stato:L.minaccia.stati[l.scoperti?3:Math.min(3,Math.ceil(q*3))]},rumore:l.rumore,max,aperta:l.aperta,fila:l.fila||null,scoperti:l.scoperti,prove:l.prove,ultimo:l.ultimo,segni:L.segni,cassa:L.cassa,
   eroi:m.map(p=>({id:p.id,nome:p.nome,restano:restano(l,m,p.id),guardia:!!l.guardia[p.id],mio:miei.includes(p.id)})),
-  punti:L.punti.filter(p=>!p.segreto||miei.includes(vede)||l.trovati[p.id]?.detto).map(p=>{const t=l.trovati[p.id],leggo=t&&(t.detto||miei.includes(t.pid));
+  punti:L.punti.filter(p=>!p.segreto||miei.includes(vede)||l.trovati[p.id]?.detto).map(p=>{const t=l.trovati[p.id],leggo=t&&(t.detto||miei.includes(t.pid)||!!S.assenti?.[t.pid]); /* chi si è staccato non porta via gli indizi */
    return{id:p.id,x:p.x,y:p.y,piede:p.piede,nome:p.nome,testo:p.testo,calma:p.calma,fretta:p.fretta,segreto:!!p.segreto,trovato:!!t,di:t?nome(t.pid):'',mio:!!t&&miei.includes(t.pid),detto:!!t?.detto,indizio:!!p.da.indizio,dice:leggo?testoTrovato(id,S.c.seme,p):''}})};
 }
 const API={def,mani,rumoreMax,ordine,stato,restano,agisci,esito,vista,testoTrovato};

@@ -36,6 +36,15 @@ C.nuova=nome=>{const S=SQ.nuovaCampagna(nome);S.v=3;S.c={cap:0,fase:'citta',scen
 
 /* ---------- condizioni ---------- */
 const membri=S=>_.attivi(S);
+/* Chi è staccato dal tavolo: S.assenti = {id del personaggio: da quando}, lo scrive chi ospita (presenze in ui.js).
+   Il personaggio resta nel gruppo, ma nessuno aspetta il suo voto, il suo gettone o il suo turno. */
+const PAUSA_PARTENZA=20000,CONGEDO=15000;
+const assente=(S,id)=>!!(S.assenti&&S.assenti[id]);C.assente=assente;
+const presenti=S=>membri(S).filter(p=>!assente(S,p.id));C.presenti=presenti;
+/* per partire si lascia a chi è appena caduto il tempo di rientrare */
+const viaDaTanto=(S,id)=>assente(S,id)&&Date.now()-S.assenti[id]>=PAUSA_PARTENZA;
+const tuttiPronti=S=>{const m=_.nonMorti(S),q=m.filter(x=>!viaDaTanto(S,x.id));return q.length>0&&q.every(x=>S.c.pronti[x.id])};
+C.congedabile=(S,id)=>assente(S,id)&&Date.now()-S.assenti[id]>=CONGEDO&&!S.combat&&!S.combat5e;
 /* Chi al tavolo ha l'origine, la classe e la razza chieste (js/content/identita_v2.js). */
 const chiApre=(S,r)=>membri(S).find(p=>(!r.bg||p.background===r.bg)&&(!r.classe||p.classe===r.classe||p.classi?.[r.classe]>0)&&(!r.razza||p.razza===r.razza))||null;
 C.requisito=(S,r)=>{
@@ -86,7 +95,7 @@ const eroe=S=>{const c=S.c,sc=c.scena&&C.SCENE[c.scena];return sc&&sc.sfondo?mem
 C.estrai=S=>{const c=S.c;c.seme=c.seme||(Date.now()^Math.floor(SQ.rng()*1e9))>>>0;c.estr=c.estr||{};
  C.CAP.forEach(b=>{if(b.versioni&&b.versioni.length&&c.estr['v_'+b.id]==null)c.estr['v_'+b.id]=hash(c.seme+':'+b.id)%(b.versioni.length+1)});
  for(const [k,lista] of Object.entries(C.SORTEGGI||{}))if(c.estr[k]==null&&lista.length)c.estr[k]=lista[hash(c.seme+':'+k)%lista.length]};
-C.lettore=S=>{const m=membri(S);return m.length?m[S.c.lettore%m.length]:null};
+C.lettore=S=>{const q=presenti(S),m=q.length?q:membri(S);return m.length?m[S.c.lettore%m.length]:null};
 /* {cacciatore}, {sangue}...: il nome di chi al tavolo ha quell'origine */
 C.testo=(S,t)=>String(t||'').replace(/\{(archivista|cacciatore|chirurgo|esule|sangue|predone)\}/g,(_x,bg)=>(chiApre(S,{bg})||Object.values(S.pgs).find(p=>p.background===bg)||{}).nome||'qualcuno di voi').replace(/\{nome\}/g,C.lettore(S)?.nome||'').replace(/\{eroe\}/g,S.pgs[S.c.eroe]?.nome||'');
 
@@ -377,7 +386,7 @@ const EVENTO_SU_100=85,PERSONALE_SU_100=55;
 function intermezzo(S){
  const c=S.c,cap=C.cap(S,c.cap);if(!cap.sosta||c.cap<1||c.cap>=C.CAP.length-2)return null;
  c.intermezzi=c.intermezzi||{};if(c.intermezzi[c.cap])return null;c.intermezzi[c.cap]=1;
- const n=c.cap+1,m=membri(S),pers=C.PERSONALI.filter(p=>p.sfondo&&n>=p.dal&&n<=p.al&&!c.personali.includes(p.id)&&m.some(x=>x.background===p.sfondo));
+ const n=c.cap+1,qui=presenti(S),m=qui.length?qui:membri(S),pers=C.PERSONALI.filter(p=>p.sfondo&&n>=p.dal&&n<=p.al&&!c.personali.includes(p.id)&&m.some(x=>x.background===p.sfondo));
  if(pers.length){
   const p=_.pick(pers);
   if(pers.length>=p.al-n+1||_.d(100)<=PERSONALE_SU_100){c.personali.push(p.id);c.eroi=c.eroi||{};
@@ -565,7 +574,7 @@ C.votazione=S=>{
  }
  return null;
 };
-function tuttiVotato(S){const m=membri(S),e=S.c.fase==='scena'?eroe(S):null;if(e)return e.id in S.c.voti;return m.length&&m.every(p=>p.id in S.c.voti)}
+function tuttiVotato(S){const m=presenti(S),e=S.c.fase==='scena'?eroe(S):null;if(e&&!assente(S,e.id))return e.id in S.c.voti;return m.length&&m.every(p=>p.id in S.c.voti)}
 function risolvi(S){
  const v=C.votazione(S);if(!v)return;
  if(v.tipo==='scena')return risolviScena(S);
@@ -574,7 +583,7 @@ function risolvi(S){
 }
 
 /* ---------- unico ingresso: azioni dei giocatori + ticchettio dell'host ---------- */
-const TEMPO_VOTO=45000,TEMPO_TURNO=90000;
+const TEMPO_VOTO=45000,TEMPO_TURNO=90000;C.TEMPO_VOTO=TEMPO_VOTO;
 C.applica=(S,a,ctx)=>{
  if(!S.c)return SQ.applica(S,a,ctx);
  const c=S.c,p=a.pid?S.pgs[a.pid]:null,mio=p&&p.owner===ctx.dev;
@@ -594,6 +603,8 @@ C.applica=(S,a,ctx)=>{
  case 'compra5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si compra in città o al campo';if(!p.v5e)return 'Solo per i personaggi 5e';
   const campo=C.cap(S,c.cap)?.sosta==='campo',e=MC5().compra(p,a.k,{campo});if(e)return e;
   const v=MC5().catalogo(p,{campo}).find(x=>x.k===a.k);_.log(S,`compra ${v?v.nome:'equipaggiamento'}.`,'',p.nome);return}
+ case 'vendi5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si vende in città o al campo';const e=MC5().vendi(p,a.k);if(e)return e;
+  _.log(S,`vende ${D5().ARMI[a.k.slice(5)].nome}: ${MC5().valore(a.k)} lumite.`,'',p.nome);return}
  case 'notte':{if(!mio)return 'Non tuo';const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E,r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
  case 'racconta':{if(!mio||!CONF)return 'Non tuo';if(S.combat||S.combat5e)return 'Non durante uno scontro';const e=CONF.racconta(S,p);if(e)return e;SQ.sanSync&&SQ.sanSync(p);if(c.fase==='scena'&&!c.esito)c.spunto=c.scena;
   _.log(S,'racconta: «'+c.confidati[c.confidati.length-1].testo+'»','mst',p.nome);return}
@@ -605,13 +616,19 @@ C.applica=(S,a,ctx)=>{
   p.tentati[a.item]=c.cap;const d=_.d(20),tot=d+bonus5e(D5(),chi,'arcano'),cd=RP.cdCapire(S.strato);
   if(vede||tot>=cd){p.capiti[a.item]=1;_.log(S,`${vede?'sente la magia':`Arcano ${tot} su ${cd}: capisce`} di ${x.n}. ${x.male}`,'crit',chi.nome)}
   else _.log(S,`gira tra le mani ${x.n} e non capisce che cosa non torna (Arcano ${tot} su ${cd}). Si riprova nel prossimo capitolo.`,'',chi.nome);return}
- case 'pronto':{if(!mio||p.stato==='morto')return 'Non tuo';if(c.fase!=='citta')return 'Siete già laggiù';c.pronti[p.id]=!c.pronti[p.id];const m=_.nonMorti(S);if(m.length&&m.every(x=>c.pronti[x.id]))return C.iniziaCapitolo(S);return}
+ case 'pronto':{if(!mio||p.stato==='morto')return 'Non tuo';if(c.fase!=='citta')return 'Siete già laggiù';c.pronti[p.id]=!c.pronti[p.id];if(tuttiPronti(S))return C.iniziaCapitolo(S);return}
+ /* chi non torna stasera resta al campo: il suo personaggio non si perde e riprende il posto quando rientra */
+ case 'congeda':{if(!membri(S).some(x=>x.owner===ctx.dev&&x.id!==a.pid))return 'Prima siediti al tavolo';if(!p||!S.membri.includes(p.id)||!C.congedabile(S,p.id))return 'Si può lasciare al campo solo chi non è collegato';
+  S.membri=S.membri.filter(x=>x!==p.id);p.riposa=c.cap+1;delete c.pronti[p.id];delete c.voti[p.id];_.log(S,'resta al campo: riprende il posto quando torna.','',p.nome);if(c.fase==='citta'&&tuttiPronti(S)&&Object.keys(c.pronti).length)return C.iniziaCapitolo(S);return}
+ case 'sollecita':{if(!membri(S).some(x=>x.owner===ctx.dev))return 'Prima siediti al tavolo';if(!p)return 'Chi?';if(S.sollecito&&Date.now()-S.sollecito.t<8000)return 'Aspetta un momento prima di richiamare';S.sollecito={a:p.id,da:membri(S).find(x=>x.owner===ctx.dev).nome,t:Date.now()};return}
  case 'tick':{if(ctx.dev!=='host')return 'No';
+  if(S.assenti&&c.fase==='citta'&&Object.values(c.pronti||{}).some(Boolean)&&tuttiPronti(S))return C.iniziaCapitolo(S);
+  if(S.assenti&&c.votoT&&tuttiVotato(S))return risolvi(S);
   if(c.votoT&&Date.now()-c.votoT>TEMPO_VOTO)return risolvi(S);
   if(S.combat5e){const r=SQ.tick5e(S,Date.now());if(r!=='nulla')return r}
   if(S.combat){const k=SQ.diTurno(S)+':'+S.combat.round+':'+S.combat.idx;if(c.turnoK!==k){c.turnoK=k;c.turnoT=Date.now();return}if(Date.now()-c.turnoT>TEMPO_TURNO){c.turnoK='';return SQ.applica(S,{type:'mossa',pid:SQ.diTurno(S),m:'difendi'},{dev:'cpu',master:true})}}
   return 'nulla'}
- case 'mossa':case 's5e':case 'usa':case 'indossa':case 'impugna':case 'riponi':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'asi':case 'strada':case 'crescita':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
+ case 'mossa':case 's5e':case 'usa':case 'indossa':case 'impugna':case 'riponi':case 'equip':case 'compra':case 'vendi':case 'tempio':case 'cicatrice':case 'unisci':case 'riprendi':case 'punto5e':case 'nodo':case 'nodi_via':case 'tempra':case 'strada':case 'crescita':case 'impara':case 'lascia':case 'punto':case 'versa':case 'costruisci':case 'potenzia':case 'resuscita':case 'onore':return SQ.applica(S,a,ctx);
  default:return 'Azione non disponibile';
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)

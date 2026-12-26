@@ -95,7 +95,7 @@
   const ICO_POT = 'art/icone/poteri/';
   const POTERI = new Set(['recupera-fiato', 'azione-impetuosa', 'ira', 'mira-ferma', 'sfuggi', 'scatto-rapido', 'raffica-di-colpi', 'punizione-divina', 'imposizione-delle-mani', 'preda', 'preghiera-di-vita', 'recupero-arcano', 'stregoneria-innata', 'voce-del-patto', 'ispirazione', 'forma-selvatica', 'campione', 'attacco-extra', 'attacco-furtivo', 'patto-feroce']);
   /* Ecomante: icone in prestito finché non arrivano le sue */
-  const PRESTITO_ICO = { 'eco-nota': 'voce-del-patto', 'eco-presta': 'recupera-fiato', 'eco-falso': 'preda', 'eco-coro': 'ispirazione', 'str-custode-nomi': 'preghiera-di-vita', 'str-bocca-vuota': 'stregoneria-innata' };
+  const PRESTITO_ICO = { 'eco-nota': 'voce-del-patto', 'eco-presta': 'recupera-fiato', 'eco-falso': 'preda', 'eco-coro': 'ispirazione', 'str-custode-nomi': 'preghiera-di-vita', 'str-bocca-vuota': 'stregoneria-innata', 'nodo-spazzata': 'raffica-di-colpi', 'nodo-respinta': 'raffica-di-colpi' };
   /* incantesimi: icona cercata dal nome italiano (Dardo di Fuoco → dardo-di-fuoco) */
   const ICO_INC = 'art/icone/incantesimi/';
   const INCANTESIMI = new Set(['arma-spirituale','armatura-di-agathys','beffa-crudele','benedizione','blocca-persone','calmare-emozioni','controincantesimo','cura-ferite-di-massa','cura-ferite','dardo-di-fuoco','dardo-incantato','deflagrazione-occulta','disintegrazione','dissolvi-magie','fiamma-sacra','guida','individuazione-del-magico','invisibilita','luce','mani-brucianti','mano-magica','marchio-del-cacciatore','muro-di-fuoco','onda-tonante','palla-di-fuoco','parola-guaritrice','passo-velato','porta-dimensionale','raggio-di-gelo','raggio-rovente','rinascita','ristorare-inferiore','ristorare-superiore','scudo','silenzio','sonno','sortilegio','spiriti-guardiani','stabilizzare','tocco-gelido','velocita']);
@@ -161,7 +161,7 @@
     if (!v.tuoTurno) {
       const fa = v.turnoDiPg ? cheFa(v) : '';
       return `<div class="sv4-lista sv4-attesa"><p class="sv4-nota">${v.turnoDiPg ? `Tocca a <b>${e(v.turnoDi)}</b>.` : 'Tocca ai nemici.'}</p>${fa ? `<p class="sv4-fa">${e(fa)}</p>` : ''}
-${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda <small>di ${e(v.turnoDi)}</small></span></button>` : ''}${zaino}</div>`;
+${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda <small>di ${e(v.turnoDi)}</small></span></button>` : ''}${ctx.attesa || ''}${zaino}</div>`;
     }
     const fine = `<button type="button" class="sv4-fine${finito(v) ? ' sv4-ora' : ''}" data-u="s5e:fine">Fine turno</button>`;
     if (pan === 'poteri' || pan === 'altro') {
@@ -189,7 +189,8 @@ ${zaino}
 <button type="button" class="sv4-riga" data-u="s5e_pannello:cronaca">Cronaca dello scontro</button>
 <button type="button" class="sv4-riga sv4-val" data-u="toggle_scossa" aria-pressed="${!!ctx.scossa}"><span>Scuoti il telefono per tirare</span><i>${ctx.scossa ? 'sì' : 'no'}</i></button>
 <button type="button" class="sv4-riga sv4-val" data-u="s5e_suono"><span>Suoni e volume</span><i>${ctx.suono ? 'accesi' : 'spenti'}</i></button>
-<button type="button" class="sv4-riga" data-u="tab:scheda">Scheda</button>
+${ctx.codice ? `<button type="button" class="sv4-riga sv4-val" data-u="qr"><span>Fai entrare o rientrare qualcuno</span><i>${e(ctx.codice)}</i></button>
+` : ''}<button type="button" class="sv4-riga" data-u="tab:scheda">Scheda</button>
 <button type="button" class="sv4-riga" data-u="tab:diario">Diario</button>
 ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dallo scontro</button>' : ''}
 </div>`;
@@ -220,7 +221,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     const nemTxt = nem ? `<b>${e(nem.nome)}</b> · ${nem.hp}/${nem.hpMax}${nem.ca != null ? ` · Armatura ${nem.ca}` : ''}${nem.cond.length ? `<i class="cnd-l">${condHtml(nem.cond)}</i>` : ''}` : '';
     return `<div class="arena5e sv4${ctx.piana ? ' sv4-piana' : ''}${pan ? ' sv4-con-' + pan : ''}">
 <header class="sv4-top">
- <span class="sv4-giro">Giro ${v.round || 1}</span>
+ <span class="sv4-giro">Giro ${v.round || 1}${v.borsa || ''}</span>
  <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
  ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span></div>` : '<div class="sv4-ris"></div>'}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>

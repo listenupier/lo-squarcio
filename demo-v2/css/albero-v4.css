@@ -1,0 +1,145 @@
+/* L'albero dei potenziamenti (js/albero-v4.js). I rami scendono, come tutto il resto: il tronco è in alto, i nodi forti in fondo.
+   Osso = preso, rosso = si può prendere adesso, spento = non ancora. */
+.al4{--osso:var(--hv-osso,#e4dac2);--osso2:var(--hv-osso-2,#b9ae96);--osso3:var(--hv-osso-3,#8a806c);--linea:var(--hv-linea,rgba(228,218,194,.16));--sangue:#b3261e;--fondo:#0b0a09;
+ position:fixed;inset:0;z-index:30;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);color:var(--osso);font-family:var(--hv-f,'Noto Serif',serif);font-size:15px;line-height:1.45;
+ background:linear-gradient(rgba(11,10,9,.80),rgba(11,10,9,.93) 60%),#0b0a09 url(../art/home/voragine.webp) 60% 30%/cover no-repeat;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.al4 *{box-sizing:border-box}
+.al4 button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;min-height:0;width:auto;text-transform:none;letter-spacing:0;cursor:pointer;border-radius:0;box-shadow:none;text-shadow:none}
+.al4 button:focus-visible{outline:2px solid var(--osso);outline-offset:3px}
+.al4 h1,.al4 h2,.al4 h3,.al4 h4{margin:0;border:0;padding:0}
+:root .al4.al4.al4 :is(h1,h2,h3,h4){font-family:var(--hv-t,'Playfair Display',serif)!important;font-weight:600!important;font-variant:lining-nums!important;color:var(--osso)!important;letter-spacing:0!important;text-transform:none!important;}
+.al4 p{margin:0}.al4 small{font-size:12px;color:var(--osso2)}
+
+.al4-testa{display:flex;align-items:center;gap:14px;padding:10px 16px 8px}
+.al4 .al4-esci{min-height:44px;padding:0 4px;color:var(--osso2);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--linea)}
+.al4-chi{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.al4 .al4-chi h1{font-size:21px!important;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al4-volto{width:40px;height:40px;flex:none;overflow:hidden;border-radius:50%;border:1px solid var(--osso3)}
+.al4-volto img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.al4-punti,.al4-lum{text-align:center;line-height:1}
+.al4-punti b,.al4-lum b{display:block;font:600 24px/1 var(--hv-t,'Playfair Display',serif);font-variant-numeric:lining-nums tabular-nums}
+.al4-punti span,.al4-lum span{font-size:12px;color:var(--osso2)}
+.al4-punti.ne-ha b{color:#ef6a5b}
+
+.al4-nav{display:flex;gap:26px;padding:0 20px;border-bottom:1px solid var(--linea)}
+.al4 .al4-nav button{position:relative;min-height:44px;font-size:16px;color:var(--osso2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.al4 .al4-nav button[aria-current]{color:var(--osso);border-color:var(--sangue)}
+.al4-nav .dot{position:absolute;top:10px;right:-10px;width:7px;height:7px;border-radius:50%;background:var(--sangue)}
+.al4-corpo-pag{overflow-y:auto;overscroll-behavior:contain;padding:18px 12px 40px;scrollbar-width:thin;scrollbar-color:var(--osso3) transparent}
+.al4:not(.fermo) .al4-corpo-pag{animation:al4-entra .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes al4-entra{from{opacity:0;transform:translateY(10px)}}
+
+/* ---- albero ---- */
+.al4-classe{max-width:1080px;margin:0 auto 34px}
+.al4-classe>h3{text-align:center;font-size:24px;line-height:1.1}
+.al4-classe>h3 small{display:block;font-family:var(--hv-f,'Noto Serif',serif);font-weight:400;margin-top:3px}
+.al4-radici{display:block;width:100%;height:34px;overflow:visible}
+.al4-radici path,.al4-ramo path{fill:none;stroke:var(--osso3);stroke-opacity:.45;stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-dasharray:2 5;stroke-linecap:round}
+.al4-radici path.on,.al4-ramo.on path{stroke:var(--osso);stroke-opacity:.95;stroke-width:2.2;stroke-dasharray:none}
+.al4-rami{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 4px}
+.al4-col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.al4 .al4-col h4{font-size:15px;padding:3px 0 9px;color:var(--osso2)}
+.al4-ramo{width:40px;height:26px;display:block;overflow:visible;margin:2px 0}
+.al4 .al4-sig{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:2px;text-align:center;line-height:1.15}
+.al4-sig i{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--osso3);background:#12100e;transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .16s}
+.al4-sig.quadro i{border-radius:3px;transform:rotate(45deg) scale(.76)}.al4-sig.quadro .al4-ico{transform:rotate(-45deg) scale(1.2)}
+.al4-ico{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.al4-sig>span{font-size:13px;overflow-wrap:break-word;max-width:100%;min-height:30px;display:grid;place-items:start center}
+.al4-sig>small{margin-top:-3px;min-height:16px}
+.al4-sig b{position:absolute;right:-7px;bottom:-4px;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;background:#1d1916;border:1px solid var(--osso3);color:var(--osso2);font:600 13px/1 var(--hv-f,'Noto Serif',serif);font-variant-numeric:lining-nums}
+.al4-sig.preso i{background:var(--osso);border-color:var(--osso);color:#16120e}
+.al4-sig.aperto i{border-color:var(--sangue);background:#2a0f0c;color:#f3e6cf}.al4-sig.aperto b{background:var(--sangue);border-color:var(--sangue);color:#fff}
+.al4-sig.attesa i{border-color:var(--osso2);color:var(--osso)}
+.al4-sig.chiuso{color:var(--osso3)}.al4-sig.chiuso i{border-color:rgba(138,128,108,.5)}.al4-sig.chiuso>span{color:var(--osso2)}
+.al4-sig[aria-pressed=true] i{outline:1.5px solid var(--osso);outline-offset:5px}
+@media (hover:hover){.al4-sig:hover i{border-color:var(--osso)}}
+.al4-sig:active i{transform:scale(.94)}.al4-sig.quadro:active i{transform:rotate(45deg) scale(.7)}
+.al4-sig.nuovo i{animation:al4-preso .7s cubic-bezier(.2,.8,.2,1)}
+.al4-sig.nuovo i::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--osso);animation:al4-onda .9s ease-out both}
+@keyframes al4-preso{0%{background:#2a0f0c;color:#f3e6cf;scale:.86}35%{background:#e2483b;scale:1.12}}
+@keyframes al4-onda{from{opacity:.9}to{opacity:0;scale:1.9}}
+.al4-strade{margin-top:28px;padding-top:4px}
+.al4 .al4-via{width:100%;padding:12px 6px 10px;text-align:center;border-top:1px solid var(--linea);min-height:64px}
+.al4-via b{display:block;font:600 18px/1.15 var(--hv-t,'Playfair Display',serif)}.al4-via small{display:block;line-height:1.3;margin-top:2px}
+.al4 .al4-strada.mia .al4-via{border-top:2px solid var(--osso)}
+.al4-via[aria-pressed=true] b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.al4-col.altra{opacity:.5}
+.al4-fondo{max-width:640px;margin:0 auto;text-align:center}
+.al4 .al4-link{min-height:44px;color:var(--osso2);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+
+/* ---- corpo ---- */
+.al4-corpo,.al4-pezzi{list-style:none;margin:0 auto;padding:0;max-width:640px}
+.al4 .al4-car{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 16px;width:100%;padding:13px 10px 15px;text-align:left;border-bottom:1px solid var(--linea)}
+.al4-car span{font:600 19px/1.2 var(--hv-t,'Playfair Display',serif)}.al4-car small{display:block;font:400 12px/1.3 var(--hv-f,'Noto Serif',serif)}
+.al4-car>b{font:600 28px/1 var(--hv-t,'Playfair Display',serif);font-variant-numeric:lining-nums}
+.al4-car i{grid-column:1/-1;height:3px;background:linear-gradient(90deg,var(--osso) var(--q),rgba(228,218,194,.14) 0)}
+.al4-car[aria-pressed=true]{background:rgba(228,218,194,.07)!important}
+.al4-num{font:600 34px/1 var(--hv-t,'Playfair Display',serif);font-variant-numeric:lining-nums}
+
+/* ---- armi e magie ---- */
+.al4.p-armi .al4-corpo-pag>h3{max-width:1000px;margin:6px auto 10px;font-size:20px}
+.al4-pezzi{max-width:1000px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.al4 .al4-pezzo{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;height:100%;padding:12px 8px 14px;text-align:center;border:1px solid var(--linea);background:rgba(18,16,14,.82)}
+.al4 .al4-pezzo[aria-pressed=true]{border-color:var(--osso)}
+.al4-fig{height:104px;width:100%;display:grid;place-items:center}
+.al4-fig>*{max-width:100%;max-height:104px}.al4-fig>:not(img){width:64px;height:64px;font-size:64px}.al4-fig img{height:104px;width:100%;object-fit:contain}.al4-fig svg{width:60px;height:60px}
+.al4-pn{flex:1;font-size:15px;line-height:1.2}.al4-pn small{display:block;margin-top:2px;color:#ef8d7d}
+.al4-gradi{display:flex;gap:6px}.al4-gradi i{width:22px;height:4px;background:rgba(228,218,194,.17)}.al4-gradi i.on{background:var(--osso)}
+.al4-pezzo.g3 .al4-gradi i{background:#e0a03c}
+.al4-pezzo.nuovo{animation:al4-lampo .8s ease-out}
+@keyframes al4-lampo{0%{background:#6b1c12;scale:.97}30%{scale:1.03}}
+
+.al4-nuove{max-width:1000px;margin:0 auto 24px;border:1px solid var(--sangue)!important;background:#1a0d0b!important;padding:0!important}
+.al4 .al4-nuove summary{cursor:pointer;padding:14px 16px;font:600 17px/1.3 var(--hv-f,'Noto Serif',serif)!important;font-variant:normal!important;color:var(--osso)!important;letter-spacing:0!important;text-transform:none!important}
+.al4-nuove .al4-imp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 24px;padding:0 16px 10px}
+.al4 .al4-nuove .al4-magia{display:block;width:100%;height:auto;padding:12px 0;text-align:left;border-top:1px solid var(--linea);clip-path:none;font:400 14px/1.4 var(--hv-f,'Noto Serif',serif)}
+.al4-nuove .al4-magia b{display:block;font-size:16px}.al4-nuove .al4-magia span{display:block;font-size:13px;color:var(--osso2);letter-spacing:0;text-transform:none;font-family:inherit}
+
+/* ---- riquadro ---- */
+.al4-det{border-top:1px solid var(--linea);background:#0f0d0b;padding:12px 18px calc(12px + env(safe-area-inset-bottom));position:relative}
+.al4-vuoto{text-align:center;color:var(--osso2);font-size:14px}
+.al4-det.aperto{border-top:2px solid var(--osso3);max-height:56dvh;overflow-y:auto;padding-top:16px}
+.al4:not(.fermo) .al4-det.aperto{animation:al4-sale .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes al4-sale{from{transform:translateY(24px);opacity:0}}
+.al4 .al4-x{position:absolute;top:6px;right:8px;width:44px;height:44px;font-size:26px;color:var(--osso2)}
+.al4-det header{display:flex;align-items:center;gap:14px;margin-bottom:8px;padding-right:44px}
+.al4 .al4-det h2{font-size:22px!important;line-height:1.15}
+.al4-dico{flex:none;width:52px;height:52px;display:grid;place-items:center}.al4-dico svg{width:40px;height:40px}.al4-dico>*{max-width:52px;max-height:52px}.al4-dico img{width:52px;height:52px;object-fit:contain}
+.al4-det>p{margin-bottom:8px;max-width:62ch}
+.al4-cfr{margin:10px 0}.al4-cfr div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid var(--linea)}
+.al4-cfr dt{color:var(--osso2);font-size:14px}.al4-cfr dd{margin:0;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+.al4-cfr s{text-decoration:none;color:var(--osso3)}.al4-cfr s::after{content:"→";margin:0 8px;color:var(--osso2)}.al4-cfr b{font-weight:600;font-size:17px}
+.al4 .al4-prendi{display:block;width:100%;min-height:50px;margin-top:12px;background:#8e1c18;color:#fff5e6;font-size:17px;font-weight:600;transition:background .15s,transform .12s}
+.al4 .al4-prendi:active{transform:scale(.985)}@media (hover:hover){.al4 .al4-prendi:hover{background:#a8241d}}
+.al4-gia,.al4-no{margin-top:10px!important;color:var(--osso2)}.al4-gia{color:var(--osso)}
+.al4-tempre{margin-top:16px;padding-top:12px;border-top:1px solid var(--linea)}.al4 .al4-tempre h4{font-size:17px;margin-bottom:8px}.al4-tempre h4 small{font-family:var(--hv-f,'Noto Serif',serif);font-weight:400;margin-left:8px}
+.al4-fila{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.al4-sig.piccolo .al4-ico{width:28px;height:28px;padding:0}.al4-sig.piccolo>span{min-height:0}
+.al4 .al4-sig.piccolo{padding:9px 2px;border:1px solid transparent}.al4 .al4-sig.piccolo[aria-pressed=true]{border-color:var(--osso3)}.al4 .al4-sig.piccolo.preso{background:var(--osso);color:#16120e}
+.al4 details{border:0;background:none}
+.al4-seconda{margin-top:18px;text-align:left}
+
+/* ---- PC e telefono di traverso: il riquadro sta di fianco ---- */
+@media (min-width:760px) and (orientation:landscape){
+ .al4{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) clamp(280px,30vw,400px)}
+ .al4-testa,.al4-nav{grid-column:1/-1}
+ .al4-det,.al4-det.aperto{border-top:0;border-left:1px solid var(--linea);max-height:none;overflow-y:auto;background:rgba(15,13,11,.88)}
+ .al4-vuoto{margin-top:28vh}
+ .al4-chioma{display:grid;grid-template-columns:2fr 1.15fr;gap:0 26px;align-items:start}
+ .al4-strade{margin-top:0;padding-top:16px}
+}
+@media (min-width:1100px) and (min-height:700px){
+ .al4{font-size:17px}.al4 small{font-size:13px}
+ .al4-testa{padding:18px 40px 10px;gap:28px}.al4-nav{padding:0 44px}.al4 .al4-chi h1{font-size:30px!important}.al4-volto{width:56px;height:56px}
+ .al4-corpo-pag{padding:26px 34px 60px}.al4-det{padding:30px 30px}.al4 .al4-det h2{font-size:28px!important}
+ .al4-sig i{width:78px;height:78px}.al4-ico{width:40px;height:40px}.al4-sig>span{font-size:16px;min-height:38px}.al4-col h4{font-size:19px}.al4-ramo{height:34px}.al4-radici{height:46px}
+ .al4-classe>h3{font-size:32px}.al4-via b{font-size:21px}.al4-pezzi{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+}
+@media (orientation:landscape) and (max-height:480px){.al4-testa{padding:4px 16px}.al4 .al4-nav button{min-height:38px}.al4-volto{width:34px;height:34px}.al4-corpo-pag{padding-top:10px}}
+@media (prefers-reduced-motion:reduce){.al4 *,.al4 *::after{animation:none!important;transition:none!important}}
+
+/* ---- la porta dalla scheda ---- */
+.al4-porta{display:flex!important;align-items:center;gap:14px;width:100%;min-height:58px;margin:10px 0;padding:10px 16px;text-align:left;border:1px solid rgba(228,218,194,.28);background:#14110e;color:#e4dac2;font:600 17px/1.25 'Playfair Display',serif;cursor:pointer}
+.al4-porta small{display:block;font:400 13px/1.3 'Noto Serif',serif;color:#b9ae96}
+.al4-porta b{display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:#b3261e;color:#fff;font-size:17px}
+.al4-porta.ne-ha{border-color:#b3261e}

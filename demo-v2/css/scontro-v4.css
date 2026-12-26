@@ -386,8 +386,8 @@
 .strada .bt{margin-top:auto;min-height:48px}
 
 /* il telefono che ospita non risponde (ui.js, mostraPerso) */
-#perso{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:900;display:flex;gap:14px;align-items:center;box-sizing:border-box;width:min(640px,calc(100vw - 32px));padding:12px 16px;background:#14100d;border:1px solid #8d1d1d;color:#e4dac2;font-size:15px;line-height:1.35}
-#perso p{margin:0;flex:1}#perso .bt{flex:none;min-height:48px;margin:0}
+#perso,.avviso4{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:900;display:flex;gap:14px;align-items:center;box-sizing:border-box;width:min(640px,calc(100vw - 32px));padding:12px 16px;background:#14100d;border:1px solid #8d1d1d;color:#e4dac2;font-size:15px;line-height:1.35}
+#perso p,.avviso4 p{margin:0;flex:1}#perso .bt,.avviso4 .bt{flex:none;min-height:48px;margin:0}
 
 /* telefono: ogni comando almeno 44 px. Se non ci stanno tutti la colonna scorre, ma «Altro» e «Zaino» restano fermi in fondo */
 @media (orientation:landscape) and (max-height:560px){
@@ -428,3 +428,32 @@
 .sv4-pc-altro>*{flex:none}
 .sv4-pc-altro.sv4-pc-altro{justify-content:flex-start}
 @media (min-width:1000px) and (min-height:560px){:root[data-ui=aaa] body:has(.sv4) .tiro-carta .tiro-chi{flex:0 0 auto}}
+
+/* ---- chi si stacca e chi rientra (26 dicembre) ---- */
+#rientro{position:fixed;inset:0;z-index:850;display:grid;place-items:center;background:rgba(8,7,6,.82);padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left));box-sizing:border-box;overflow:auto}
+.ri-c{width:min(760px,100%);color:#e4dac2;font-family:var(--hv-f,Georgia,serif)}
+.ri-c h2{margin:0;font:400 clamp(24px,5.4vh,38px)/1.1 var(--hv-t,Georgia,serif)!important;letter-spacing:0!important;text-transform:none!important;color:#e4dac2!important}
+.ri-c>p{margin:6px 0 14px;color:#cbbfa3;font-size:15px}
+.ri-c .row{gap:10px;margin-top:14px;align-items:center}.ri-c .row p{margin:0;flex:1}
+:root[data-ui] #rientro .pick{display:flex;gap:10px;overflow-x:auto;padding:0 0 4px}
+:root[data-ui] #rientro .pick .carta{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;margin:0;padding:0 0 8px;background:#14100d;border:1px solid rgba(228,218,194,.28);border-radius:0;box-shadow:none;color:#e4dac2;opacity:.62;cursor:pointer}
+:root[data-ui] #rientro .pick .carta.libero{opacity:1;border-color:#e4dac2}
+:root[data-ui] #rientro .pick .carta img,:root[data-ui] #rientro .pick .carta svg,:root[data-ui] #rientro .pick .carta .pg-wrap{display:block;width:100%;height:clamp(84px,24vh,130px);object-fit:cover;object-position:50% 14%;border:0;border-radius:0}
+:root[data-ui] #rientro .pick .carta b{font:400 18px/1.1 var(--hv-t,Georgia,serif);color:#e4dac2}
+:root[data-ui] #rientro .pick .carta .xs{font-size:12px;line-height:1.2;color:#cbbfa3;text-align:center;padding:0 6px}
+.attesa4{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 10px;padding:6px 10px;border-left:2px solid #8d1d1d;color:#e4dac2;background:rgba(16,14,12,.72);font-size:14.5px;line-height:1.3;text-align:left}
+.attesa4>span{flex:1 1 180px}.attesa4 .bt{flex:none;margin:0;min-height:44px}
+.pedina.via .anello{filter:grayscale(1) brightness(.6)}.ped-via{font-size:11.5px;font-style:italic;color:#cbbfa3;text-align:center}
+#fascia5e .fg-pg.via .fg-rt{position:relative}#fascia5e .fg-pg.via .fg-rt img{filter:grayscale(1) brightness(.5)}
+#fascia5e .fg-pg.via .fg-rt::after{content:"via";position:absolute;inset:0;display:grid;place-items:center;font:italic 14px var(--sv-f,Georgia,serif);color:#e4dac2;text-shadow:0 1px 3px #000}
+/* il codice QR grande */
+#qrgrande{position:fixed;inset:0;z-index:880;display:grid;place-items:center;background:radial-gradient(circle at 34% 50%,rgba(60,14,14,.5),transparent 55%),#0b0a09;padding:12px max(16px,env(safe-area-inset-left));box-sizing:border-box;overflow:auto}
+.qg-c{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,72px);max-width:1100px}
+.qg-lastra{flex:none;width:min(84vh,46vw,560px);width:min(84dvh,46vw,560px);padding:0;border:1px solid #8a7c5f;outline:1px solid rgba(228,218,194,.32);outline-offset:6px;box-shadow:0 18px 50px #000}
+.qr4{display:block;width:100%;height:auto}
+.qg-t{max-width:380px;color:#e4dac2;font-family:var(--hv-f,Georgia,serif)}
+.qg-t h2{margin:0;font:400 clamp(26px,6vh,46px)/1.05 var(--hv-t,Georgia,serif)!important;letter-spacing:0!important;text-transform:none!important;color:#e4dac2!important}
+.qg-t p{margin:10px 0 0;font-size:16px;line-height:1.4;color:#cbbfa3}.qg-t .qg-n{font-size:14px}
+.qg-cod{display:block;margin-top:12px;font:400 clamp(40px,12vh,84px)/1 var(--hv-t,Georgia,serif);letter-spacing:.06em;color:#e4dac2}
+.qg-t .row{gap:10px;margin-top:16px}.qg-t .bt{min-height:48px;margin:0}
+@media (orientation:portrait){.qg-c{flex-direction:column}.qg-lastra{width:min(82vw,56vh)}.qg-t{text-align:center}.qg-t .row{justify-content:center}}

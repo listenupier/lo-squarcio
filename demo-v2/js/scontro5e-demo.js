@@ -182,6 +182,52 @@
     }
   }
 
+  /* L'eroe di chi si è staccato dal tavolo: gioca da solo, semplice e prudente, finché il giocatore non rientra.
+     Niente poteri e magie con cariche (sono di chi gioca), tranne curare un compagno a terra. */
+  function giocaAssente(demo, rng) {
+    const s = demo.scontro, c = CB.attivo(s);
+    if (s.finito || !c || c.lato !== 'pg' || c.alleato) return;
+    const fai = (m) => { const r = CB.azione(s, m, { rng }); aggiungiLog(demo, r.eventi); return r.ok; };
+    const mio = () => !s.finito && CB.attivo(s) === c && c.stato === 'attivo';
+    const tutte = () => Object.values(s.creature);
+    const vie = () => { const r = G.raggiungibili(s.mappa, tutte(), c, CB.passiDisponibili(s, c)); return { r, celle: [...r].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; }).filter((q) => !ST.preso(s, c, q)) }; };
+    if (mio() && !CO.incapacitato(c)) {
+      if (CO.ha(c, 'prono')) fai({ tipo: 'rialzati' });
+      if (ST.preso(s, c)) { const q = vie().celle.sort((a, b) => a.costo - b.costo)[0]; if (q) fai({ tipo: 'muovi', a: { x: q.x, y: q.y } }); }
+      const aTerra = tutte().find((o) => o.lato === 'pg' && ['privo_di_sensi', 'stabilizzato'].includes(o.stato));
+      if (mio() && aTerra) {
+        const cura = MG.elenco(s, c).filter((e) => e.ok && e.bersaglio === 'alleato' && D5I.INCANTESIMI[e.id].cura && G.distanza(c, aTerra) <= Math.max(1, D5I.INCANTESIMI[e.id].gittata)).sort((a, b) => a.livello - b.livello)[0];
+        if (cura) fai({ tipo: 'incantesimo', id: cura.id, bersaglio: aTerra.id, x: aTerra.x, y: aTerra.y });
+      }
+      const O = s.obiettivo && !s.obiettivo.perso ? s.obiettivo : null;
+      const corre = O && O.tipo === 'raggiungi', arrivato = (q) => O.celle.some((z) => z.x === q.x && z.y === q.y);
+      if (mio() && corre && !arrivato(c)) {
+        const lontano = (q) => Math.min(...O.celle.map((z) => G.distanza(z, q)));
+        const q = vie().celle.sort((a, b) => lontano(a) - lontano(b) || a.costo - b.costo)[0];
+        if (q && lontano(q) < lontano(c)) fai({ tipo: 'muovi', a: { x: q.x, y: q.y } });
+      }
+      const conCosa = (da, o) => { const a = attaccoUtile(da, o, s.mappa), t = trucchettoMigliore(s, da, o, a); return t ? { tipo: 'incantesimo', id: t.id, bersaglio: o.id, x: o.x, y: o.y } : a ? { tipo: 'attacca', bersaglio: o.id, attacco: a.id } : null; };
+      let mosso = false;
+      for (let k = 0; k < 10 && mio() && (s.turno.azione || s.turno.attacchiRimasti > 0); k++) {
+        const { visibilita } = visibilitaPg(demo);
+        const nemici = tutte().filter((o) => o.lato !== 'pg' && o.stato === 'attivo' && mostrato(demo, visibilita, o))
+          .sort((a, b) => (O && O.tipo === 'interrompi' ? (b.id === O.chi) - (a.id === O.chi) : 0) || ST.farebbePagare(a) - ST.farebbePagare(b) || a.hp - b.hp || G.distanza(a, c) - G.distanza(b, c));
+        const mossa = nemici.map((o) => conCosa(c, o)).find(Boolean);
+        if (mossa) { if (fai(mossa)) continue; break; }
+        if (mosso || (corre && arrivato(c)) || !CB.passiDisponibili(s, c)) break;
+        mosso = true;
+        const { r, celle } = vie();
+        const vicini = nemici.slice().sort((a, b) => G.distanza(a, c) - G.distanza(b, c));
+        const q = celle.filter((p) => vicini.some((o) => conCosa({ ...c, x: p.x, y: p.y }, o)))
+          .sort((a, b) => opportunitaLungo(demo, c, G.percorso(r, a)).length - opportunitaLungo(demo, c, G.percorso(r, b)).length || a.costo - b.costo)[0]
+          || (vicini[0] || tutte().find((o) => o.lato !== 'pg' && o.stato === 'attivo') ? IA.passoVerso(s, c, vicini[0] || tutte().find((o) => o.lato !== 'pg' && o.stato === 'attivo'), r) : null);
+        if (!q || ST.preso(s, c, q) || !fai({ tipo: 'muovi', a: { x: q.x, y: q.y } })) break;
+      }
+      if (mio() && s.turno.azione) fai({ tipo: 'schivata' });
+    }
+    if (!s.finito && CB.attivo(s) === c) bottone(demo, 'fine', { rng });
+  }
+
   const ORDINE_ARCHETIPI = ['muro', 'ombra', 'corda', 'scintilla', 'segnato'];
   // Livello del gruppo atteso per strato (tarato con le simulazioni, vedi test/bilanciamento)
   const LIVELLO_PER_STRATO = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -733,7 +779,7 @@
     };
   }
 
-  const SQ_SCONTRO5E_DEMO = { probabilita, avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori, collegaSanita, giocaMostri, celleLibere, aggiungiLog, mostriDelloStrato };
+  const SQ_SCONTRO5E_DEMO = { probabilita, avvia, tocca, bottone, vista, livelloPerStrato, mostriPerGiocatori, collegaSanita, giocaMostri, giocaAssente, celleLibere, aggiungiLog, mostriDelloStrato };
 
   if (isNode) module.exports = SQ_SCONTRO5E_DEMO;
   else root.SQ_SCONTRO5E_DEMO = SQ_SCONTRO5E_DEMO;

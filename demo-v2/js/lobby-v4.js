@@ -28,7 +28,7 @@
   const NOME_LUNGO = 8; /* da 8 lettere il nome non sta intero in una colonna da 8 su telefono */
   function riga(r) {
     const volto = r.img ? `<span class="lv4-volto">${r.img}</span>` : '<span class="lv4-volto"></span>';
-    return `<li class="lv4-riga${r.mio ? ' mio' : ''}${r.pronto ? ' pronto' : ''}">${volto}<b${String(r.nome || '').length >= NOME_LUNGO ? ' class="lungo"' : ''}>${e(r.nome)}</b><i>${e(r.stato)}</i></li>`;
+    return `<li class="lv4-riga${r.mio ? ' mio' : ''}${r.pronto ? ' pronto' : ''}${r.via ? ' via' : ''}">${volto}<b${String(r.nome || '').length >= NOME_LUNGO ? ' class="lungo"' : ''}>${e(r.nome)}</b><i>${e(r.stato)}</i></li>`;
   }
 
   function vista(d) {
@@ -44,6 +44,7 @@ ${SCENA}
  ${d.codice ? `<p class="lv4-cod-lbl">Codice della partita</p>
  <button type="button" class="lv4-cod" data-u="copialink" aria-label="Codice ${e(d.codice)}: tocca per copiare il link">${codiceSpaziato(d.codice)}</button>` : '<p class="lv4-cod-lbl lv4-solo">Partita su questo telefono</p>'}
  ${d.codice ? `<button type="button" class="lv4-copia" data-u="copialink">Copia codice</button>` : ''}
+ ${d.codice && d.qr ? `<button type="button" class="lv4-qr" data-u="qr" aria-label="Mostra il codice QR grande">${d.qr}</button>` : ''}
  <p class="lv4-conto">${(d.righe || []).length} / ${POSTI_MAX} giocatori</p>
  <ul class="lv4-lista">${righe}${liberi}</ul>
  ${d.nota ? `<p class="lv4-nota">${e(d.nota)}</p>` : ''}

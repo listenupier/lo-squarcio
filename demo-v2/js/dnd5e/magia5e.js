@@ -12,6 +12,7 @@
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
+  const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
   const STAT_INC = { mago: 'INT', stregone: 'CAR', bardo: 'CAR', warlock: 'CAR', paladino: 'CAR', chierico: 'SAG', druido: 'SAG', ranger: 'SAG' };
   // Slot per livello d'incantatore pieno (indice = livello - 1; valori = slot di livello 1, 2, 3...)
   const PIENO = [[2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
@@ -55,8 +56,9 @@
   };
   const modInc = (c) => R5.mod((c.stats && c.stats[statInc(c)]) || 10);
   const pbDi = (c) => R5.pb(c.livello || 1);
-  const cdIncantesimi = (c) => 8 + pbDi(c) + modInc(c) + SP.cd(c);
-  const bonusAttacco = (c) => pbDi(c) + modInc(c) + SP.colpireMagia(c);
+  // sp: la magia che si lancia, per contare i gradi presi alla fucina (albero5e.js)
+  const cdIncantesimi = (c, sp) => 8 + pbDi(c) + modInc(c) + SP.cd(c) + (sp ? AL.grado(c, sp.id) : 0);
+  const bonusAttacco = (c, sp) => pbDi(c) + modInc(c) + SP.colpireMagia(c) + (sp ? AL.grado(c, sp.id) : 0);
 
   const MODO_BERSAGLIO = {
     // chi serve toccare: 'nemico', 'alleato', 'cella' (area), 'nessuno' (su di sé / tutti)
@@ -127,6 +129,7 @@
     let [n, d, b] = [sp.danno[0], sp.danno[1], sp.bonus || 0];
     if (sp.scalaCantrip) n *= scalaCantrip(c);
     if (sp.aggMod) b += modInc(c);
+    b += AL.forzaMagia(c, sp);
     return [n, d, b];
   }
 
@@ -186,8 +189,8 @@
     else if (mod === 'nessuno') bersagli = sp.tipo === 'ts' ? creatureInArea(s, c, sp, c) : [c];
     else if (bers) bersagli = [bers];
     const dm = sp.danno ? (() => { const [n, d, b] = dadiDanno(c, sp); return Math.round(n * (d + 1) / 2 + b); })() : null;
-    return { sp, bersagli, cd: sp.tipo === 'ts' ? cdIncantesimi(c) : null, dannoMedio: dm,
-      attacco: sp.tipo === 'attacco' ? bonusAttacco(c) : null };
+    return { sp, bersagli, cd: sp.tipo === 'ts' ? cdIncantesimi(c, sp) : null, dannoMedio: dm,
+      attacco: sp.tipo === 'attacco' ? bonusAttacco(c, sp) : null };
   }
 
   function lancia(s, c, mossa, eventi, rng, H) {
@@ -240,7 +243,7 @@
     if (sp.livello > 0 && !gratis) c.slot[liv] -= 1;
     if (sp.concentrazione) rompiConcentrazione(s, c);
     emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id,
-      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(il Registro Bruciato paga la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}.` });
+      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(senza spendere la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}.` });
     // danni in più delle armi speciali sulle magie senza tiro per colpire
     const magico = { id: sp.id, magia: true, tipo: 'distanza' };
     const extra = (t) => SP.danniExtra(c, t, magico, { rng, creature: tutte }).danni;
@@ -248,7 +251,7 @@
     if (sp.tipo === 'attacco') {
       const raggi = sp.scalaRaggi ? scalaCantrip(c) : (sp.raggi || 1);
       const att = {
-        id: sp.id, nome: sp.nome, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c),
+        id: sp.id, nome: sp.nome, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c, sp),
         danno: dadiDanno(c, sp), tipoDanno: sp.dannoTipo, portata: Math.max(1, sp.gittata), gittata: [sp.gittata, sp.gittata], magia: true
       };
       for (let i = 0; i < raggi && principale.stato !== 'morto'; i++) colpisci(s, c, principale, att, eventi, rng, 'incantesimo');
@@ -260,7 +263,7 @@
     } else if (sp.tipo === 'ts') {
       const bersagli = mod === 'nemico' ? [principale] : creatureInArea(s, c, sp, mod === 'nessuno' ? c : cella)
         .filter((o) => o.stato === 'attivo' && (sp.id === 'fiamma_sacra' || !coperto(s, c, o) || o.id === c.id));
-      const cd = cdIncantesimi(c);
+      const cd = cdIncantesimi(c, sp);
       const tiro = sp.danno ? R5.tiraDadi(dadiDanno(c, sp), { rng }).tot : 0;
       if (!bersagli.length) emetti(s, eventi, { tipo: 'incantesimo', id: c.id, testo: 'Nessuno è stato colpito.' });
       let ferito = null;
@@ -292,7 +295,7 @@
       const bers = sp.tutti
         ? tutte.filter((o) => o.lato === c.lato && o.stato !== 'morto' && G.distanza(o, c) <= sp.gittata).slice(0, 6)
         : [principale];
-      const tiro = sp.cura ? R5.tiraDadi([sp.cura[0], sp.cura[1], sp.aggMod ? modInc(c) : 0], { rng }).tot + SP.curaPiu(c) : 0;
+      const tiro = sp.cura ? R5.tiraDadi([sp.cura[0], sp.cura[1], sp.aggMod ? modInc(c) : 0], { rng }).tot + SP.curaPiu(c) + AL.forzaMagia(c, sp) : 0;
       for (const t of bers) {
         if (sp.cura) {
           const q = Math.max(1, tiro);
@@ -348,8 +351,9 @@
     } else if (sp.tipo === 'buff') {
       const t = principale || c;
       if (sp.pfTemp) {
-        t.hpTemp = Math.max(t.hpTemp || 0, sp.pfTemp);
-        emetti(s, eventi, { tipo: 'buff', id: t.id, testo: `${t.nome} guadagna ${sp.pfTemp} di Vita temporanea, che si consuma per prima.` });
+        const q = sp.pfTemp + AL.forzaMagia(c, sp);
+        t.hpTemp = Math.max(t.hpTemp || 0, q);
+        emetti(s, eventi, { tipo: 'buff', id: t.id, testo: `${t.nome} guadagna ${q} di Vita temporanea, che si consuma per prima.` });
       }
       if (sp.condizione) {
         CO.aggiungi(t, sp.condizione, { fonte: c.id, dati: { turni: 10, conc: Boolean(sp.concentrazione) } });
@@ -378,8 +382,8 @@
   function trucchettoDi(c, sp) {
     const danno = dadiDanno(c, sp);
     if (sp.scalaRaggi) danno[0] *= scalaCantrip(c);
-    return { danno, medio: danno[0] * (danno[1] + 1) / 2 + (danno[2] || 0), cd: sp.tipo === 'ts' ? cdIncantesimi(c) : null,
-      attacco: { id: sp.id, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c), portata: 1, gittata: [sp.gittata, sp.gittata], magia: true } };
+    return { danno, medio: danno[0] * (danno[1] + 1) / 2 + (danno[2] || 0), cd: sp.tipo === 'ts' ? cdIncantesimi(c, sp) : null,
+      attacco: { id: sp.id, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c, sp), portata: 1, gittata: [sp.gittata, sp.gittata], magia: true } };
   }
 
   // Reazioni che partono da sole (combat5e): non hanno un pulsante, ma si possono imparare
