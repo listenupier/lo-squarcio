@@ -5,7 +5,9 @@ import numpy as np
 from PIL import Image
 QUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art'); tot = 0
 for f in sorted(glob.glob(os.path.join(sys.argv[1], 'o_*.png'))):
-    a = np.asarray(Image.open(f).convert('RGBA').resize((512, 512), Image.LANCZOS), dtype=np.float32) / 255
+    im = Image.open(f).convert('RGBA'); x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 * (v > 12)).getbbox()   # si taglia attorno all'oggetto
+    l = int(max(x1 - x0, y1 - y0) * 1.06); q = Image.new('RGBA', (l, l)); q.paste(im.crop((x0, y0, x1, y1)), ((l - x1 + x0) // 2, (l - y1 + y0) // 2))
+    a = np.asarray(q.resize((512, 512), Image.LANCZOS), dtype=np.float32) / 255
     c, al = a[..., :3], a[..., 3:]; g = (c @ np.float32([.3, .59, .11]))[..., None]
     c = g + (c - g) * .86; c = np.clip(c, 0, 1); c = c * (.80 + .20 * c)          # ombre più fonde, luci intatte
     c = c * np.float32([1.0, .975, .93]); y = np.linspace(1.04, .84, 512, dtype=np.float32)[:, None, None]; c = np.clip(c * y, 0, 1)

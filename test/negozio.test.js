@@ -64,7 +64,7 @@ test('la schermata: lumite, prezzo, confronto, merce in arrivo, testo del giocat
   const p = eroe('muro', { nome: '<b>x', lumite: 40, armi: ['pugnale'] });
   const S = { fama: 0, sede: {}, pgs: { p0: p }, membri: ['p0'] };
   const h = (tab, sc) => N.vista({ p, S, campo: false, tab, scelta: sc, SQ, OGGETTI: SQ_DATA.OGGETTI });
-  assert.match(N.borsa(40), /<b>40<\/b>/); // la lumite sta in alto, fuori dalla schermata, uguale dappertutto
+  assert.match(N.borsa(40), />40</); // la lumite sta in alto, fuori dalla schermata, uguale dappertutto
   assert.match(h('arma', 'arma:spada_lunga'), /Spada lunga/);
   assert.match(h('arma', 'arma:spada_lunga'), /compra5e/);
   assert.match(h('arma', 'arma:spada_lunga'), /Ti restano <b>5<\/b>/);

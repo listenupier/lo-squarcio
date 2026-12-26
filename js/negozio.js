@@ -18,7 +18,7 @@
     return `<span class="${c} ng-ris">${SQ_NEGOZIO.riserva ? SQ_NEGOZIO.riserva('o_' + id, '') : ''}</span>`;
   }
   const moneta = '<svg class="lum" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1 17 8 14.5 21 6 23 2.5 9.5Z" fill="#e9dfc6"/><path d="M10 1 8.6 10.4 2.5 9.5ZM8.6 10.4 6 23 2.5 9.5ZM10 1 17 8 8.6 10.4Z" fill="#fffaf0"/><path d="M17 8 14.5 21 6 23 8.6 10.4Z" fill="#b9ab8b"/></svg>';
-  const borsa = (n) => `<span class="borsa" title="La tua lumite" aria-label="${n | 0} lumite">${moneta}<b>${n | 0}</b></span>`;
+  const borsa = (n) => `<span class="borsa" title="La tua lumite" aria-label="${n | 0} lumite">${moneta}<strong>${n | 0}</strong></span>`;
 
   /* quanto fa un'arma in mano a questo eroe, a parole: minimo, massimo, di solito */
   function danni(p, id) {
@@ -74,7 +74,7 @@
 
   function carta(v, scelta, p) {
     const poco = v.stato === '' && (p.lumite || 0) < v.prezzo;
-    const sotto = v.stato === 'arrivo' ? `<span class="ng-tra">Arriva ${arrivo(v.tra)}</span>` : v.stato === 'tuo' ? '<span class="ng-tua">È già tua</span>' : v.stato === 'mia' ? (v.vale ? `<span class="ng-pr">vale ${moneta}${v.vale}</span>` : '') : v.stato === 'altrui' ? '' : `<span class="ng-pr${poco ? ' poco' : ''}">${moneta}${v.prezzo}</span>`;
+    const sotto = v.stato === 'arrivo' ? `<span class="ng-tra">Arriva ${arrivo(v.tra)}</span>` : v.stato === 'tuo' ? '<span class="ng-tua">Ce l\'hai già</span>' : v.stato === 'mia' ? (v.vale ? `<span class="ng-pr">vale ${moneta}${v.vale}</span>` : '') : v.stato === 'altrui' ? '' : `<span class="ng-pr${poco ? ' poco' : ''}">${moneta}${v.prezzo}</span>`;
     return `<button type="button" class="ng-carta ng-${v.stato || 'vende'}" data-u="negozio:${e(v.k)}" aria-pressed="${scelta === v.k}">${immagine(v.id)}${v.ne ? `<i class="ng-ne">${v.ne}</i>` : ''}<span class="ng-nm">${e(v.nome)}</span><span class="ng-ri">${e(v.riga)}</span>${sotto}</button>`;
   }
 
@@ -122,13 +122,23 @@
     return `<div class="ng-det" data-k="${e(v.k)}"><div class="ng-grande${v.stato === 'arrivo' ? ' ng-buio' : ''}">${immagine(v.id)}</div><div class="ng-testo"><h2>${e(v.nome)}</h2>${righe.filter(Boolean).map((t) => `<p>${e(t)}</p>`).join('')}${conf}</div><div class="ng-fai">${fai}</div></div>`;
   }
 
+  /* appena entrati si guarda la cosa più utile che ci si può permettere, non la prima della fila */
+  function consigliata(c, l) {
+    const p = c.p, ora = R5().calcolaCA(p), utile = (v) => {
+      if (v.stato !== '' || v.prezzo > (p.lumite || 0)) return 0;
+      if (v.tipo === 'arma') { const m = migliore(p, daLontano(v.id)); return danni(p, v.id).media - (m ? m.media : 0); }
+      return v.tipo === 'pozione' ? 0 : difesaCon(p, v) - ora;
+    };
+    return l.map((v) => [utile(v), v]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1])[0];
+  }
+
   const NOTE = {
     arma: 'Le armi che sai usare sono tutte in vendita da subito.', armatura: 'Le armature che sai usare sono tutte in vendita da subito.',
     consumo: 'Le pozioni più forti arrivano andando avanti nella discesa.', mie: 'Quello che porti con te. Il mercante paga metà prezzo.'
   };
   /* c: { p, S, campo, tab, scelta, SQ, OGGETTI, fondo } */
   function vista(c) {
-    const tab = TAB.some(([k]) => k === c.tab) ? c.tab : 'arma', l = voci(c, tab), v = l.find((x) => x.k === c.scelta) || l[0];
+    const tab = TAB.some(([k]) => k === c.tab) ? c.tab : 'arma', l = voci(c, tab), v = l.find((x) => x.k === c.scelta) || consigliata(c, l) || l[0];
     const mia = l.filter((x) => x.stato !== 'altrui'), altri = l.filter((x) => x.stato === 'altrui');
     const nota = NOTE[tab] + (c.campo && (tab === 'arma' || tab === 'armatura') ? ' Quaggiù costano la metà in più che ad Aldrenn.' : '');
     const griglia = (a) => `<div class="ng-griglia">${a.map((x) => carta(x, v && v.k, c.p)).join('')}</div>`;
@@ -157,12 +167,12 @@
     const doc = root.document, b = doc.querySelector('.ng-banco'); if (b) b.scrollTop = scorsa[b.dataset.tab] || 0; else scorsa = {};
     doc.body.classList.toggle('nel-negozio', !!b);
     let q = doc.getElementById('borsa');
-    if (!q) { q = doc.createElement('span'); q.id = 'borsa'; doc.body.append(q); }
+    if (!q) { q = doc.createElement('span'); q.id = 'borsa'; const st = doc.getElementById('stato'); if (st) st.before(q); else doc.body.append(q); }
     q.hidden = !p; if (!p) { visto = avuto = null; return; }
     const ora = p.lumite || 0, chi = p.id;
     if (!visto || visto.chi !== chi || !q.firstChild) { q.innerHTML = borsa(ora); }
     else if (visto.n !== ora) {
-      const da = visto.n, t0 = root.performance.now(), num = q.querySelector('b'), lieve = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const da = visto.n, t0 = root.performance.now(), num = q.querySelector('strong'), lieve = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const segno = doc.createElement('i'); segno.className = 'borsa-d ' + (ora > da ? 'su' : 'giu'); segno.textContent = (ora > da ? '+' : '−') + Math.abs(ora - da); q.append(segno); root.setTimeout(() => segno.remove(), 2200);
       q.firstChild.setAttribute('aria-label', ora + ' lumite');
       const giro = () => { const k = lieve ? 1 : Math.min(1, (root.performance.now() - t0) / 700); if (visto.n !== ora) return; num.textContent = Math.round(da + (ora - da) * (1 - (1 - k) ** 3)); if (k < 1) root.requestAnimationFrame(giro); };
@@ -175,7 +185,7 @@
   }
   function consegna(id, nome) {
     const doc = root.document; doc.querySelector('.ng-preso')?.remove();
-    const d = doc.createElement('div'); d.className = 'ng-preso'; d.setAttribute('role', 'status'); d.innerHTML = `<div>${immagine(id)}<p><small>Ora è tua</small>${e(nome)}</p></div>`;
+    const d = doc.createElement('div'); d.className = 'ng-preso'; d.setAttribute('role', 'status'); d.innerHTML = `<div>${immagine(id)}<p><small>Adesso è con te</small>${e(nome)}</p></div>`;
     d.addEventListener('click', () => d.remove()); doc.body.append(d); root.setTimeout(() => d.remove(), 1900);
   }
 
