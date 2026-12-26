@@ -158,5 +158,5 @@
 .qr.mt{display:block;width:min(220px,70%);margin:12px auto;padding:0;border:1px solid #8a7c5f;background:#e4dac2;cursor:zoom-in}
 @media (orientation:landscape) and (max-height:560px){
  .lv4-col{position:relative}
- .lv4-qr{position:static;grid-column:2;grid-row:1/4;justify-self:end;align-self:center;width:92px;min-width:0}
+ .lv4-qr{position:static;grid-column:2;grid-row:1/4;justify-self:end;align-self:center;width:92px;min-width:0;margin-right:36px}
 }
