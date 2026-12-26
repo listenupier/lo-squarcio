@@ -18,6 +18,7 @@
     cuore: 'M12 20C6 15.5 3.5 12 3.5 8.6 3.5 6 5.4 4.2 7.7 4.2c1.9 0 3.4 1.1 4.3 2.9.9-1.8 2.4-2.9 4.3-2.9 2.3 0 4.2 1.8 4.2 4.4 0 3.4-2.5 6.9-8.5 11.4ZM7 10.5h2.6l1.4-2.6 2 4.8 1.2-2.2H17',
     occhio: 'M2.5 12C5.4 7.7 8.5 5.6 12 5.6s6.6 2.1 9.5 6.4c-2.9 4.3-6 6.4-9.5 6.4S5.4 16.3 2.5 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2v1.6M5 4l1 1.4M19 4l-1 1.4',
     testa: 'M8 21v-3.5c-2.5-1.4-4-3.8-4-6.5C4 6.6 7.4 3 12 3c4.2 0 7 3 7 6.800l1.8 3.4-2 .8v2.500c0 1.1-.8 2-2 2H15V21M12 14.500v-7M9 10l3-3 3 3',
+    clessidra: 'M6 3h12M6 21h12M7.5 3v3.500c0 2.500 4.500 3.500 4.500 5.500s-4.500 3-4.500 5.500V21M16.500 3v3.500c0 2.500-4.500 3.500-4.500 5.500s4.500 3 4.500 5.500V21',
     gruppo: 'M12 4a2.6 2.6 0 1 0 0 5.2A2.6 2.6 0 0 0 12 4ZM7 20c0-5 1.8-8 5-8s5 3 5 8M5.2 8a1.9 1.9 0 1 0 0 3.8M2 19c0-3.3.9-5.3 2.8-5.9M18.8 8a1.9 1.9 0 1 1 0 3.8M22 19c0-3.3-.9-5.3-2.8-5.9',
     passo: 'M4 6l6 6-6 6M10 6l6 6-6 6M16 6l5 6-5 6',
     lama: 'M20.5 3.5L9.5 14.5M20.5 3.5l-5 .8L6.8 13l4.2 4.2 8.7-8.7.8-5ZM5 11.5l7.5 7.5M8 16l-4.5 4.5',
@@ -104,7 +105,7 @@
     const righe = g < AL.MAX ? confronto(p, { ...p, potenz: { ...(p.potenz || {}), [x.id]: g + 1 } }) : [];
     const az = no ? `<p class="${g >= AL.MAX ? 'al4-gia' : 'al4-no'}">${e(no)}</p>` : p.lumite < c ? `<p class="al4-no">Costa ${c} lumite, ne hai ${p.lumite}</p>`
       : !d.campo ? '<p class="al4-no">Si lavora al campo o ad Aldrenn</p>' : d.puoi ? tasto({ type: 'potenzia', pid: p.id, slot: x.k }, `Porta a +${g + 1}, ${c} lumite`) : '';
-    return { ico: figura(d, x), nome: x.nome + (g ? ` +${g}` : ''), sopra: x.tipo === 'magia' ? (x.sp.livello ? `Magia di livello ${x.sp.livello}` : 'Trucchetto') : x.tipo === 'arma' ? 'Arma' : 'Armatura',
+    return { ico: figura(d, x), pezzo: x.nome, nome: x.nome + (g ? ` +${g}` : ''), sopra: x.tipo === 'magia' ? (x.sp.livello ? `Magia di livello ${x.sp.livello}` : 'Trucchetto') : x.tipo === 'arma' ? 'Arma' : 'Armatura',
       testo: x.tipo === 'magia' ? [x.sp.desc] : [], righe, azione: az, tempre: x.tipo === 'arma' ? tempre(d, x, g) : '' };
   }
   function tempre(d, x, g) {
@@ -132,7 +133,7 @@
   function stradaCol(d, s) {
     const p = d.p, mia = STR.di(p) === s, f = R5.forza(p, s.classe), scelta = STR.di(p), liv = R5.livClasse(p, s.classe);
     const suoi = ((AL.NODI[s.classe] || {}).strade || {})[s.id] || [];
-    const auto = (l, k, nome, ico) => ({ liv: l, h: (i) => ramo(i % 2 ? 4 : 34, i % 2 ? 32 : 8, mia && f >= l) + sigillo(d, { k: `s.${s.id}.${k}`, nome, ico, stato: mia && f >= l ? 'preso' : 'chiuso', sotto: mia && f >= l ? '' : `livello ${l}`, quadro: 1 }) });
+    const auto = (l, k, nome, ico) => ({ liv: l, h: (i) => ramo(i % 2 ? 4 : 34, i % 2 ? 32 : 8, mia && f >= l) + sigillo(d, { k: `s.${s.id}.${k}`, nome, ico, stato: mia && f >= l ? 'preso' : 'chiuso', sotto: f >= l ? '' : `livello ${l}`, quadro: 1 }) });
     const passi = [auto(3, 'tre', 'Primo passo', 'strada'), auto(6, 'sei', s.sei.nome, 'stella'), auto(10, 'dieci', 'Fino in fondo', 'corona'), ...suoi.map((x) => ({ liv: x.liv, h: (i) => nodo(d, x, i) }))].sort((a, b) => a.liv - b.liv);
     return `<div class="al4-col al4-strada${mia ? ' mia' : scelta && scelta.classe === s.classe ? ' altra' : ''}"><button type="button" class="al4-via" data-u="albero_s:s.${s.id}" aria-pressed="${d.sel === 's.' + s.id}"><b>${e(s.nome)}</b><small>${mia ? 'la tua strada' : liv < STR.DAL ? 'dal livello 3' : scelta ? e(s.breve) : 'da scegliere'}</small></button>${passi.map((x, i) => x.h(i)).join('')}</div>`;
   }
@@ -167,7 +168,7 @@ ${rami.length ? `<div class="al4-mestiere">${radici(rami.length, rami.map((r) =>
   /* d: {p scheda, punti, puoi (seduto e fuori dallo scontro), campo, fucina, pagina, sel, tempra, nuovo, avviso {albero, armi}, volto, figura(x), crescita, magieNuove, lumite} */
   function vista(d) {
     const p = d.p, pag = PAGINE[d.pagina] ? d.pagina : 'albero', x = dettaglio(d);
-    const riquadro = x ? `<aside class="al4-det aperto" aria-live="polite"><button type="button" class="al4-x" data-u="albero_s:" aria-label="Chiudi">×</button><header><span class="al4-dico">${x.ico}</span><div><small>${e(x.sopra)}</small><h2>${e(x.nome)}</h2></div></header>${x.testo.map((t) => `<p>${e(t)}</p>`).join('')}${x.righe.length ? `<dl class="al4-cfr">${x.righe.slice(0, 7).map(([k, a, b]) => `<div><dt>${e(k)}</dt><dd><s>${e(a)}</s><b>${e(b)}</b></dd></div>`).join('')}</dl>` : ''}${x.azione}${x.tempre || ''}</aside>` : `<aside class="al4-det"><p class="al4-vuoto">${LIBERO[pag]}</p></aside>`;
+    const riquadro = x ? `<aside class="al4-det aperto" aria-live="polite"><button type="button" class="al4-x" data-u="albero_s:" aria-label="Chiudi">×</button><header><span class="al4-dico">${x.ico}</span><div><small>${e(x.sopra)}</small><h2>${e(x.nome)}</h2></div></header>${x.testo.map((t) => `<p>${e(t)}</p>`).join('')}${x.righe.length ? `<dl class="al4-cfr">${x.righe.slice(0, 7).map(([k, a, b]) => [k.startsWith(x.pezzo + ': ') ? k.slice(x.pezzo.length + 2).replace(/^./, (l) => l.toUpperCase()) : k, a, b]).map(([k, a, b]) => `<div><dt>${e(k)}</dt><dd><s>${e(a)}</s><b>${e(b)}</b></dd></div>`).join('')}</dl>` : ''}${x.azione}${x.tempre || ''}</aside>` : `<aside class="al4-det"><p class="al4-vuoto">${LIBERO[pag]}</p></aside>`;
     return `<section class="al4 p-${pag}${x ? ' con-det' : ''}" aria-label="Albero dei potenziamenti">
 <header class="al4-testa"><button type="button" class="al4-esci" data-u="albero_via">Scheda</button><div class="al4-chi">${d.volto ? `<span class="al4-volto">${d.volto}</span>` : ''}<div><h1>${e(p.nome)}</h1><small>livello ${e(p.livello || 1)}</small></div></div>
 <p class="al4-punti${d.punti ? ' ne-ha' : ''}"><b>${d.punti}</b><span>${d.punti === 1 ? 'punto' : 'punti'}</span></p><p class="al4-lum">${d.lumite || `<b>${e(p.lumite || 0)}</b><span>lumite</span>`}</p></header>

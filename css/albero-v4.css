@@ -101,7 +101,7 @@
 .al4-det>p{margin-bottom:8px;max-width:62ch}
 .al4-cfr{margin:10px 0}.al4-cfr div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid var(--linea)}
 .al4-cfr dt{color:var(--osso2);font-size:14px}.al4-cfr dd{margin:0;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
-.al4-cfr s{text-decoration:none;color:var(--osso3)}.al4-cfr s::after{content:"";display:inline-block;width:14px;border-top:1px solid var(--osso3);margin:0 8px;vertical-align:middle}.al4-cfr b{font-weight:600;font-size:17px}
+.al4-cfr s{text-decoration:none;color:var(--osso3)}.al4-cfr s::after{content:"→";margin:0 8px;color:var(--osso2)}.al4-cfr b{font-weight:600;font-size:17px}
 .al4 .al4-prendi{display:block;width:100%;min-height:50px;margin-top:12px;background:#8e1c18;color:#fff5e6;font-size:17px;font-weight:600;transition:background .15s,transform .12s}
 .al4 .al4-prendi:active{transform:scale(.985)}@media (hover:hover){.al4 .al4-prendi:hover{background:#a8241d}}
 .al4-gia,.al4-no{margin-top:10px!important;color:var(--osso2)}.al4-gia{color:var(--osso)}

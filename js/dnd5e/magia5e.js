@@ -416,9 +416,10 @@
     const tipo = D5.CLASSI[k] && D5.CLASSI[k].incantatore;
     return t + (i ? (tipo === 'mezzo' ? Math.ceil(l / 2) : tipo ? l : 0) : guadagnate(k, l));
   }, 0);
-  // Dotazione di partenza per un personaggio creato a mano: due trucchetti e tre magie di primo livello che servono davvero
+  // Magie di partenza: quelle della dotazione di classe (data5e.js); senza, due trucchetti e tre magie di primo livello che servono davvero
   function iniziali(classe) {
     if (!D5.CLASSI[classe] || !D5.CLASSI[classe].incantatore) return [];
+    if (D5.DOTAZIONE[classe]) return [...D5.DOTAZIONE[classe].incantesimi];
     const mie = Object.values(D5.INCANTESIMI).filter((sp) => (sp.classi || []).includes(classe) && utile(sp));
     const danno = (sp) => (sp.danno ? 0 : 1);
     const di = (l, n) => mie.filter((sp) => sp.livello === l).sort((a, b) => danno(a) - danno(b)).slice(0, n).map((sp) => sp.id);

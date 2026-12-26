@@ -32,7 +32,7 @@
           { id: 'spazzata', n: 'Spazzata', liv: 1, c: 1, ico: 'giro', t: 'Pulsante nuovo: con un\'azione ferisci tutti i nemici accanto a te.',
             potere: { nome: 'Spazzata', breve: 'ferisce tutti i vicini', desc: 'Azione: ogni nemico accanto a te subisce 2 dadi da 8, metà se resiste con la Destrezza.', costo: 'azione', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'DES', dadi: [2, 8], tipo: 'tagliente' }] } },
           { id: 'falciata', n: 'Falciata', liv: 4, c: 1, ico: 'terra', t: 'La Spazzata fa un dado da 8 in più e getta a terra chi non resiste.', mod: { potere: 'nodo_spazzata', dadi: 1, cond: 'prono' } },
-          { id: 'da_capo', n: 'Da capo', liv: 8, c: 2, ico: 'doppio', t: 'La Spazzata si usa due volte a scontro.', mod: { potere: 'nodo_spazzata', usi: 1 } }] },
+          { id: 'da_capo', n: 'Da capo', liv: 8, c: 2, ico: 'clessidra', t: 'La Spazzata si usa due volte a scontro.', mod: { potere: 'nodo_spazzata', usi: 1 } }] },
         { nome: 'Guardia', nodi: [
           { id: 'occhi_aperti', n: 'Occhi aperti', liv: 1, c: 1, ico: 'occhio', t: 'All\'inizio dello scontro agisci quasi sempre tra i primi (+4 all\'iniziativa).', fx: [{ fa: 'iniziativa', n: 4 }] },
           { id: 'guardia_alta', n: 'Guardia alta', liv: 5, c: 2, ico: 'scudo', t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },

@@ -824,10 +824,7 @@ const CREA_ART='art/crea/';
 const CREA_VOLTO={nano:['borin','m'],umano:['maren','f'],halfling:['pip','m'],elfo:['lyra','f'],tiefling:['vesper','m']};
 function statsAnteprima5e(N){
  const ar=N.modo==='archetipo'&&D5.ARCHETIPI.find(a=>a.id===N.archetipo);
- if(ar)return {...ar.stats};
- const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;
- const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);
- return Object.fromEntries(ord.slice(0,6).map((k,i)=>[k,[15,14,13,12,10,8][i]]));
+ return {...(D5.DOTAZIONE[ar?ar.classe:N.classe]||D5.DOTAZIONE.guerriero).stats};
 }
 function vCreaV4(nPg){
  const N=APP.nuovo,ar=N.modo==='archetipo'?D5.ARCHETIPI.find(a=>a.id===N.archetipo):null;
@@ -844,7 +841,7 @@ function vCreaV4(nPg){
   riga('classe','Classe',esc(D5.CLASSI[classe]?.nome||classe),Object.entries(D5.CLASSI).map(([k,cl])=>opz(`classe5e:${k}`,classe===k,cl.nome,RUOLO5[k]||cl.gilda)).join('')),
   riga('origine','Origine',esc(bg.nome),(D5.BACKGROUND||[]).map(b=>opz(`bg:${b.id}`,N.background===b.id,b.nome,b.desc)).join('')),
   riga('paura','Paura',esc(sp.nome),D5.SEMI_PAURA.map(x=>opz(`seme:${x.id}`,seme===x.id,x.nome,x.desc)).join('')),
-  riga('car','Caratteristiche','›',`<div class="c4-stats">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<div><b>${st[k]??10}</b><span>${glN(k)}</span></div>`).join('')}</div><p class="c4-nota">Punteggi di partenza: li sceglie la classe. La razza dà i suoi tratti, non punti.</p>`),
+  riga('car','Caratteristiche','›',`<div class="c4-stats">${['FOR','DES','COS','INT','SAG','CAR'].map(k=>`<div><b>${st[k]??10}</b><span>${glN(k)}</span></div>`).join('')}</div><p class="c4-nota">Punteggi, armi e magie di partenza li dà la classe, uguali per gli eroi pronti e per chi crei tu. La razza dà i suoi tratti, non punti.</p>`),
   riga('genere','Genere',N.genere==='f'?'Donna':'Uomo',opz('genere:m',N.genere!=='f','Uomo','')+opz('genere:f',N.genere==='f','Donna',''))
  ].join('');
  return `<div class="c4">
@@ -1465,7 +1462,7 @@ document.addEventListener('click',e=>{
    toast('Proposta inviata all’host');
    return;
   }
-  case 'crea':{APP.creaNuovo=false;const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else{const c=D5.CLASSI[N.classe]||D5.CLASSI.guerriero;const ord=[c.statPri,c.statInc,'COS','DES','SAG','INT','FOR','CAR'].filter((x,i,a)=>x&&a.indexOf(x)===i);const arr=[15,14,13,12,10,8];const stats={};ord.forEach((k,i)=>{stats[k]=arr[i]});const competenze=(c.abilitaScelta||[]).slice(0,c.numAbilita||2);const armi=c.armi?.includes('da_guerra')?[c.statPri==='DES'?'stocco':'spada_lunga']:c.armi?.includes('spada_corta')?['spada_corta']:c.armi?.includes('bastone')?['bastone']:c.armi?.includes('semplici')?['mazza']:['pugnale'];const armMap={pesante:'cotta_maglia',media:'corazza_scaglie',leggera:'armatura_cuoio'};const armatura=armMap[c.armaturaMax]||null;const incantesimi=window.SQ_MAGIA5E?SQ_MAGIA5E.iniziali(c.id):[];p=R5.creaPg({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura,stats,competenze,armi,armatura,scudo:!!c.scudo,incantesimi})}rifinisci5e(p,N)}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(S()?`${nome} si siede al tavolo`:`${nome} ti aspetta nella scheda`);if(S()){const c=S().c;APP.tab=document.documentElement.dataset.ui==='aaa'&&c?.fase==='citta'&&!c.cap?'tavolo':'gioco';if(!mio())manda({type:'unisci',pg:p}) /* appena creato si siede da solo: non si sceglie due volte */}return render()}
+  case 'crea':{APP.creaNuovo=false;const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}let p;if(D5&&R5){const N=APP.nuovo;if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else p=R5.creaEroe({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura});rifinisci5e(p,N)}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(S()?`${nome} si siede al tavolo`:`${nome} ti aspetta nella scheda`);if(S()){const c=S().c;APP.tab=document.documentElement.dataset.ui==='aaa'&&c?.fase==='citta'&&!c.cap?'tavolo':'gioco';if(!mio())manda({type:'unisci',pg:p}) /* appena creato si siede da solo: non si sceglie due volte */}return render()}
   case 'copialink':case 'copiasave':{const txt=k==='copialink'?linkTavolo():JSON.stringify(S());navigator.clipboard?.writeText(txt).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto per selezionare'));return}
  }
 });

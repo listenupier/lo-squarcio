@@ -63,7 +63,8 @@ test('riferimenti incrociati di abilità, armi, armature, incantesimi e archetip
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'art', `${c.emblema}.webp`)), `emblema mancante: ${c.emblema}`);
   }
   const semiSet = new Set(D5.SEMI_PAURA.map((s) => s.id));
-  for (const a of D5.ARCHETIPI) {
+  for (const { id, classe, semePaura } of D5.ARCHETIPI) {
+    const a = { ...D5.DOTAZIONE[classe], id, semePaura };
     for (const w of a.armi) assert.ok(D5.ARMI[w], `arma mancante in archetipo ${a.id}: ${w}`);
     if (a.armatura) assert.ok(D5.ARMATURE[a.armatura], `armatura mancante in archetipo ${a.id}: ${a.armatura}`);
     for (const sp of a.incantesimi) assert.ok(D5.INCANTESIMI[sp], `incantesimo mancante in archetipo ${a.id}: ${sp}`);

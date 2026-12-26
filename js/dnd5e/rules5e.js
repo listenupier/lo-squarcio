@@ -135,26 +135,27 @@
     return pg;
   }
 
+  // Personaggio di livello iniziale con la dotazione della sua classe: la stessa strada per chi è creato a mano e per gli eroi pronti
+  function creaEroe(opts = {}) {
+    const classe = D5.CLASSI[opts.classe] ? opts.classe : 'guerriero', d = D5.DOTAZIONE[classe];
+    return creaPg({ ...opts, classe, stats: d.stats, competenze: d.abilita, armi: d.armi, armatura: d.armatura, scudo: d.scudo, incantesimi: d.incantesimi, equip: [] });
+  }
+
   function creaDaArchetipo(archetipoId, opts = {}) {
     const arch = D5.ARCHETIPI.find((a) => a.id === archetipoId);
     if (!arch) throw new Error(`Archetipo sconosciuto: ${archetipoId}`);
-    return creaPg({
-      id: opts.id,
-      owner: opts.owner,
-      nome: opts.nome || arch.nome,
-      livello: opts.livello,
-      razza: arch.razza,
-      classe: arch.classe,
-      stats: arch.stats,
-      competenze: arch.abilita,
-      armi: arch.armi,
-      armatura: arch.armatura,
-      scudo: arch.scudo,
-      incantesimi: arch.incantesimi,
-      semePaura: arch.semePaura,
-      equip: arch.equip,
-      background: opts.background
+    return creaEroe({
+      id: opts.id, owner: opts.owner, nome: opts.nome || arch.nome, livello: opts.livello,
+      razza: arch.razza, classe: arch.classe, semePaura: arch.semePaura, background: opts.background
     });
+  }
+
+  /* I personaggi creati a mano prima del 26 dic 2026 partivano con 72 punti di caratteristica invece di 75 (l'eroina maga con 74).
+     Quanti ne mancano si ricava dalla scheda: non cambia quando li si spende, quindi vale anche per le partite già iniziate. */
+  function puntiArretrati(pg) {
+    const somma = Object.values((pg && pg.stats) || {}).reduce((t, v) => t + v, 0);
+    const manca = D5.SOMMA_PARTENZA - (somma - (pg.puntiFatti || 0) - 2 * (pg.asiFatti || 0));
+    return manca > 0 && manca <= 3 ? manca : 0;
   }
 
   function tiraD20(opts = {}) {
@@ -487,7 +488,9 @@
     pb,
     livelloDaXp,
     creaPg,
+    creaEroe,
     creaDaArchetipo,
+    puntiArretrati,
     classiDi,
     livClasse,
     forza,

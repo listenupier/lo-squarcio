@@ -51,7 +51,7 @@ SQ.nuovoPg=({id,owner,nome,razza,gilda,ritratto,genere})=>{
 };
 /* Una scheda arriva dal telefono di chi si siede: quello che le regole sanno calcolare lo ricalcola il tavolo, il resto non può
    superare quanto si guadagna al suo livello. Un personaggio cresciuto giocando passa identico (test/scheda-onesta.test.js). */
-const STAT_BASE=80; /* creazione più tratti di razza: gli eroi pronti stanno tra 74 e 76 */
+const STAT_BASE=80; /* creazione più tratti di razza: si parte da 75 (data5e.js, DOTAZIONE), le schede vecchie arrivano a 76 */
 function onesto(p){
  const D=D5x(),R=R5x(),M=MG5(),raz=D.RAZZE[p.razza]||D.RAZZE.umano,cl=D.CLASSI[p.classe]||D.CLASSI.guerriero;
  p.razza=raz.id;p.classe=cl.id;p.livello=Math.min(p.livello,R.livelloDaXp(p.xp));
@@ -163,8 +163,8 @@ const is5ePg=p=>!!(p&&p.v5e&&p.stats);
 function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==null?m:p.san)/m),0,9);return p.eco}
 /* Aumenti di caratteristica (5e): livelli 4, 8, 12, 16, 19; il guerriero anche 6 e 14, il ladro anche 10. Si SCELGONO (non automatici). */
 const ASI_LIVELLI=c=>[4,8,12,16,19].concat(c==='guerriero'?[6,14]:c==='ladro'?[10]:[]);
-/* una riserva sola: un punto a livello (il primo subito) e altri due a ogni livello d'aumento. Si spendono nell'albero: caratteristiche (tetto 20) o nodi */
-const puntiAvuti=p=>(p.livello||1)+2*asiDi(p),puntiInCaratteristiche=p=>(p.puntiFatti||0)+2*(p.asiFatti||0); /* asiFatti: aumenti scelti prima dell'albero */
+/* una riserva sola: un punto a livello (il primo subito), quelli mancati alla creazione (R5.puntiArretrati) e altri due a ogni livello d'aumento. Si spendono nell'albero: caratteristiche (tetto 20) o nodi */
+const puntiAvuti=p=>(p.livello||1)+2*asiDi(p)+R5x().puntiArretrati(p),puntiInCaratteristiche=p=>(p.puntiFatti||0)+2*(p.asiFatti||0); /* asiFatti: aumenti scelti prima dell'albero */
 SQ.puntiPendenti=p=>is5ePg(p)?Math.max(0,puntiAvuti(p)-puntiInCaratteristiche(p)-AL5().costo(p)):0;
 /* magie nuove da scegliere: una a livello per gli incantatori pieni, finché la classe ne ha */
 SQ.magieImparabili=p=>is5ePg(p)?MG5().imparabiliDi(p):[];

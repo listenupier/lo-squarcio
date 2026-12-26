@@ -310,9 +310,9 @@ test('partita ripresa: un telefono nuovo si riprende un personaggio del gruppo',
 test('punti di caratteristica: tetto 20, la fucina potenzia armi 5e', () => {
   const S = gruppo(2);
   const p = S.pgs.p0;
-  p.livello = 3; p.puntiFatti = 1;
+  p.livello = 3; p.puntiFatti = 1; p.stats.COS++;
   assert.equal(SQ.puntiPendenti(p), 2);
-  p.stats.FOR = 19;
+  p.stats.CAR += p.stats.FOR - 19; p.stats.FOR = 19;
   assert.equal(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'FOR' }, { dev: 'd0' }), null);
   assert.equal(p.stats.FOR, 20);
   assert.match(SQ.applica(S, { type: 'punto5e', pid: 'p0', stat: 'FOR' }, { dev: 'd0' }), /20/);
