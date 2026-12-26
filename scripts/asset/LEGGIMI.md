@@ -34,3 +34,7 @@ Non passano di qui, si montano a mano: schermate e componenti dell'interfaccia, 
 I dieci strati mancanti si vedono già nello stile nuovo (Pietro, 24 dicembre): pietra di Haldrim o Vessarak, vecchi arredi senza colore, vecchio sfondo in grigio (`strato-NN-fondale-provvisorio.webp`). Acqua, sangue e brace sono disegnati dal gioco (`LIQUIDI` in `js/scena4.js`, scelti da `pericolo` in `js/arredi3d.js`). I nemici sono le miniature vecchie, con un filo rosso attorno alla sagoma. `?strati=pronti` li mostra com'erano prima.
 
 Prove dell'importatore: `python3 scripts/asset/prova.py`.
+
+## Volti e tinta provvisoria (26 dicembre 2026)
+- `scripts/asset/busti.py`: ricava da `p1-kit` i busti `art/volti/<razza>-<genere>-<veste>.webp`. Il volto di ogni eroe segue la figura che ha sulla mappa (`voltoDipinto` in `js/ui.js`).
+- `scripts/asset/patina.py`: porta i vecchi disegni a china (sfondi, scene, capitoli, creature) nei colori dell'interfaccia. È un ripiego: quando arriva il disegno nuovo si sostituisce il file e non si rilancia lo script su quel nome.

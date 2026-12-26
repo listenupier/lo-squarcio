@@ -124,6 +124,7 @@ body.con-luogo #app{visibility:hidden}
  #luogo .lg-carta{padding-top:50px}#luogo .lg-x{top:46px}#luogo .lg-carta h2{font-size:27px}#luogo .lg-carta h3{font-size:21px;margin-bottom:5px}
  #luogo .lg-carta p{font-size:15px;line-height:1.42;margin-bottom:9px}#luogo .lg-trovato{font-size:16.5px!important}#luogo .lg-b{font-size:16.5px;margin-bottom:7px}
  #luogo .lg-gruppo span{font-size:13px}#luogo .lg-aiuto{font-size:14px}
+ #luogo .lg-carta.centro{justify-content:safe center;scrollbar-width:none}#luogo .lg-carta.centro h2{font-size:25px;margin-bottom:6px} /* il titolo resta sotto le lumite anche quando il testo riempie lo schermo */
 }
 @media (prefers-reduced-motion:reduce){#luogo,#luogo *{animation:none!important;transition:none!important}}
 

@@ -18,6 +18,12 @@ test('un eroe pronto si siede identico', () => {
   for (const a of D5.ARCHETIPI) { const pg = eroe(a.id); assert.deepEqual(foto(siede(pg).pgs.p1), foto(pg), a.id); }
 });
 
+test('chi crea una donna si siede come donna: prima il tavolo perdeva il genere e il volto diventava maschile', () => {
+  assert.equal(siede(eroe('muro', { genere: 'f' })).pgs.p1.genere, 'f');
+  assert.equal(siede(eroe('muro')).pgs.p1.genere, 'm');
+  assert.equal(siede(eroe('muro', { genere: 'x' })).pgs.p1.genere, undefined); // schede vecchie: come prima
+});
+
 test('un eroe cresciuto giocando, con punti, aumenti e magie, si siede identico a ogni livello', () => {
   const xp = D5.XP_LIVELLI;
   for (const a of D5.ARCHETIPI) {

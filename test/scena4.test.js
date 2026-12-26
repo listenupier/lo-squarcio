@@ -158,3 +158,12 @@ test('strati non ancora disegnati: pietra di uno già fatto e il loro sfondo pro
     for (const n of [...S.pietre(s), S.nomeFondale(s)]) assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', n + '.webp')), n);
   }
 });
+
+test('ogni eroe che si può creare ha un volto dipinto', () => {
+  const D5 = require('../js/dnd5e/data5e.js'), eroi = new Set(['borin', 'maren', 'pip', 'lyra', 'vesper']);
+  for (const razza of Object.keys(D5.RAZZE)) for (const classe of Object.keys(D5.CLASSI)) for (const genere of ['m', 'f']) {
+    const f = S.dipinta({ razza, classe, genere }).file;
+    const volto = f.startsWith('generici/') ? `volti/${f.slice(9)}.webp` : eroi.has(f) ? `home/${f}.webp` : '';
+    assert.ok(volto && fs.existsSync(path.join(__dirname, '../art', volto)), `${razza} ${classe} ${genere}: ${f}`);
+  }
+});
