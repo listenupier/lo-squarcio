@@ -95,6 +95,7 @@ function pulisciPg(pg,dev){
    zaino:Array.isArray(pg.zaino)?pg.zaino.filter(i=>OGGETTI[i]).slice(0,30):[],
    stato:'ok'
   };
+  if(pg.genere==='f'||pg.genere==='m')p.genere=pg.genere;
   /* Sanità (sostituisce l'Eco nel motore 5e): SAN 0-100, follie permanenti, stigmi, scelte di livello in sospeso */
   p.sanMax=clamp(+pg.sanMax||Math.min(100,stats.SAG*5),1,100);
   p.san=clamp(Number.isFinite(+pg.san)?+pg.san:p.sanMax,0,p.sanMax);

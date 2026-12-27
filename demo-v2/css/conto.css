@@ -52,3 +52,5 @@
 }
 /* già entrati: resta in cima ma non chiama più */
 .hv .hv-conto:not(:has(b)){background:rgba(11,10,9,.6);border-color:var(--hv-linea,rgba(228,218,194,.4))}
+/* dentro la partita: «Accedi» accanto alle voci del menu, finché non si entra */
+#tabs .tab-conto{text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px}

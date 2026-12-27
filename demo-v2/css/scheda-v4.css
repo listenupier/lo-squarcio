@@ -37,7 +37,7 @@
 .sk4-piu{border-top:1px solid var(--hv-linea,rgba(228,218,194,.2));padding-top:.6em}
 .sk4-piu>summary{cursor:pointer;font-style:italic;font-size:clamp(14px,17*var(--su),18px);list-style:none;padding:.3em 0}
 .sk4-piu>summary::-webkit-details-marker{display:none}
-.sk4-piu>summary::after{content:" ›";display:inline-block;transition:transform .2s}
+.sk4-piu>summary::after{content:"›";display:inline-block;margin-left:.45em;transition:transform .2s}
 .sk4-piu[open]>summary::after{transform:rotate(90deg)}
 .sk4-link{background:none;border:0;border-bottom:1px solid var(--hv-linea,rgba(228,218,194,.3));color:var(--hv-osso,#e4dac2);font:italic clamp(14px,16*var(--su),17px) var(--hv-f,'Noto Serif',serif);padding:.3em 0;cursor:pointer;align-self:flex-start;margin-right:1.4em}
 .sk4-link:hover,.sk4-link:focus-visible{color:#fff;border-color:#b3261e;outline:none}
@@ -52,7 +52,10 @@
 /* telefono in orizzontale */
 @media (orientation:landscape) and (max-height:560px){
  .sk4-sfondo{width:34vw}
- .sk4-main{margin-left:28vw;width:min(68vw,620px);padding:50px 0 30px;gap:12px}
+ .sk4-main{margin-left:28vw;margin-right:max(24px,env(safe-area-inset-right));width:auto;max-width:620px;padding:54px 0 calc(30px + env(safe-area-inset-bottom));gap:12px}
+ /* la lumite sta sopra la colonna del testo, dentro il velo scuro: non tocca più quello che scorre */
+ :root[data-ui=aaa] body:has(.sk4) header.top b{display:none!important}
+ :root[data-ui=aaa] body:has(.sk4) header.top .in{max-width:none;margin:0;padding-left:calc(28vw - max(12px,env(safe-area-inset-left)))}
  .sk4-nome{font-size:30px}
  .sk4-chi{font-size:13px}
  .sk4-car li{padding:.25em .1em;font-size:12px}

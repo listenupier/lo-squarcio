@@ -101,7 +101,8 @@ body.con-teatro .st4-scena .carta.storia .art{display:none!important}
 :root[data-ui=aaa] body.con-teatro .scena-col-scelte{position:static;max-height:none;overflow:visible;margin-top:14px}
 :root[data-ui=aaa] body.con-teatro header.top{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:20}
 :root[data-ui=aaa] body.con-teatro nav.tabs{background:linear-gradient(#0b0a09 70%,transparent)!important}
-body.con-teatro::before{content:"";position:fixed;left:56vw;right:0;top:0;height:58px;z-index:19;background:linear-gradient(#0b0a09 80%,transparent);pointer-events:none}
+/* display con !important: baratro.css spegne body::before ovunque, e il velo dietro il menu non si vedeva mai */
+body.con-teatro::before{display:block!important;content:"";position:fixed;left:56vw;right:0;top:0;height:58px;z-index:19;background:linear-gradient(#0b0a09 80%,transparent);pointer-events:none}
 body.te-recita header.top,body.te-recita nav.tabs,body.te-recita #audio{opacity:0;pointer-events:none;transition:opacity .3s}
 
 @media (orientation:landscape) and (max-height:560px){
@@ -114,7 +115,22 @@ body.te-recita header.top,body.te-recita nav.tabs,body.te-recita #audio{opacity:
  #teatro.te-cinema{height:100dvh}
  #teatro .te-luce{background:linear-gradient(180deg,rgba(11,10,9,.62),transparent 24%,transparent 62%,#0b0a09)}
  body.con-teatro main.wrap{margin:calc(44dvh - 40px) 0 0!important;width:100%!important}
+ body.con-teatro::before{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){
  #teatro,#teatro *,#teatro *::before,#teatro *::after{animation:none!important;transition:none!important}
 }
+
+/* ---------- prologo: la prima schermata della storia, nella mano dipinta della home ---------- */
+:root[data-ui=aaa] #prologo{background:#070605;gap:16px}
+:root[data-ui=aaa] #prologo img{object-position:100% 50%;opacity:1}
+:root[data-ui=aaa] #prologo p{font:400 clamp(17px,4.4vh,25px)/1.38 "Noto Serif",Georgia,serif;color:#e4dac2;margin:0 0 .55em}
+:root[data-ui=aaa] #prologo p:last-child{color:#fff6e2}
+:root[data-ui=aaa] #prologo .bt.sang{min-width:0 !important;min-height:48px !important;padding:.5em 34px !important;border:0 !important;box-shadow:none !important;background:var(--hv-pennellata,linear-gradient(#8d1f24,#6d171b)) center/100% 100% no-repeat !important;font:italic 400 18px/1.2 "Playfair Display",Georgia,serif !important;letter-spacing:0 !important;text-transform:none !important;color:#f6eeda !important;clip-path:none!important}
+:root[data-ui=aaa] #prologo .bt.sang::before,:root[data-ui=aaa] #prologo .bt.sang::after{content:none!important}
+@media (min-aspect-ratio:1/1){
+ :root[data-ui=aaa] #prologo{align-items:flex-start;justify-content:center;padding:18px 24px 18px max(6vw,calc(18px + env(safe-area-inset-left)))}
+ :root[data-ui=aaa] #prologo .pro-t{max-width:min(50vw,620px)}
+ :root[data-ui=aaa] #prologo::after{background:linear-gradient(90deg,rgba(7,6,5,.86) 0,rgba(7,6,5,.62) 46%,rgba(7,6,5,0) 74%)}
+}
+:root[data-ui=aaa] #prologo .bt.sang:focus-visible{outline:0!important;filter:brightness(1.15)} /* il fuoco ci arriva da solo all'apertura: il riquadro sembrava un difetto */
