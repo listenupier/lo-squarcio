@@ -161,7 +161,7 @@ const VOLTO={
  compagno(G,g,m,salvo,S){if(!g.via)return pronti(g,m,salvo);if(g.fine)return null;const p=m[g.qui%m.length];return p.id===salvo?null:{pid:p.id,k:'traccia',v:voltoDi(g.id,S.c.seme)[g.qui].giusto,da:g.giro}}
 };
 
-const NUOVI={addosso:ADDOSSO,trama:TRAMA,stigma:STIGMA,volto:VOLTO},API={NUOVI,domandeDi,domandeN,tramaDi,incroci,nodiN,maniDi,maniN,voltoDi,TRATTI_V};
+const NUOVI={addosso:ADDOSSO,trama:TRAMA,stigma:STIGMA,volto:VOLTO},API={NUOVI,domandeDi,domandeN,tramaDi,incroci,nodiN,maniDi,maniN,voltoDi,TRATTI_V,INIZIO,avvio,comune,pronti,nomeDi,intero};
 Object.assign(TIPI,NUOVI);
 if(node)module.exports=API;else root.SQ_SQUADRA5E_TERZA=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
