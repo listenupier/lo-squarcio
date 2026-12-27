@@ -3,6 +3,7 @@
 (function(root){
 const node=typeof module!=='undefined';
 const SQ=node?require('./rules.js'):root.SQ;
+const IND=node?require('./content/indole_v2.js'):root.SQ_INDOLE_V2;
 const CONS=node?require('./content/conseguenze_v2.js'):root.SQ_CONSEGUENZE_V2;
 const CONF=node?require('./content/confidenze_v2.js'):root.SQ_CONFIDENZE_V2;
 const G=node?{}:root;
@@ -48,6 +49,8 @@ const tuttiPronti=S=>{const m=_.nonMorti(S),q=m.filter(x=>!viaDaTanto(S,x.id));r
 C.congedabile=(S,id)=>assente(S,id)&&Date.now()-S.assenti[id]>=CONGEDO&&!S.combat&&!S.combat5e;
 /* Chi al tavolo ha l'origine, la classe e la razza chieste (js/content/identita_v2.js). */
 const chiApre=(S,r)=>membri(S).find(p=>(!r.bg||p.background===r.bg)&&(!r.classe||p.classe===r.classe||p.classi?.[r.classe]>0)&&(!r.razza||p.razza===r.razza))||null;
+/* che gente siete: come il tavolo sceglie di solito (js/content/indole_v2.js) */
+C.indole=S=>IND?IND.dominante(S.c.indole):null;
 C.requisito=(S,r)=>{
  if(!r)return true;const m=membri(S),c=S.c;
  if(r.gilda&&!m.some(p=>p.gilda===r.gilda))return false;
@@ -55,6 +58,7 @@ C.requisito=(S,r)=>{
  if((r.bg||r.classe)&&!chiApre(S,r))return false;
  if(r.segno&&!c.segni[r.segno])return false;
  if(r.nonSegno&&c.segni[r.nonSegno])return false;
+ if(r.indole&&C.indole(S)!==r.indole)return false;
  if(r.estratto&&Object.entries(r.estratto).some(([k,v])=>(c.estr||{})[k]!==v))return false;
  if(r.segni&&r.segni.some(x=>!c.segni[x]))return false;
  if(r.oggetto&&!m.some(p=>p.zaino.includes(r.oggetto)||p.arma===r.oggetto||p.armatura===r.oggetto||Object.values(p.speciali||{}).includes(r.oggetto)))return false;
@@ -558,6 +562,7 @@ function risolviScena(S){
  let best=opts[0].i,max=-1;const lv=c.voti[C.lettore(S)?.id];
  opts.forEach(o=>{const n=conta[o.i]||0;if(n>max||(n===max&&o.i===lv)){best=o.i;max=n}});
  const o=opts.find(x=>x.i===best),voters=membri(S).filter(p=>c.voti[p.id]===best),pool=ero?[ero]:voters.length?voters:membri(S);
+ if(IND&&/^c\d\d_/.test(sc.id)){const n=IND.segna(c.indole,o.t,opts.map(x=>x.t));if(n)c.indole=n}
  let ok=true,chi=ero||C.lettore(S),d=0,tot=0;
  let ab5=null,gruppo=null;
  if(o.prova){
