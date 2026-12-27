@@ -30,7 +30,7 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 3. Luce dello scontro («Rendi spettacolare la luce del gioco»).
 4. FATTO: giochi di squadra nei capitoli 8, 14, 17, 19, 20, 23 (`js/squadra5e-quarta.js`, `js/squadra-quarta.js`).
 5. FATTO (27 dic): conseguenze riconoscibili delle scelte. Prova: `test/indole_v2.test.js`; a vista `&indole=cura`. Chi sceglie a caso resta senza etichetta nell'85-93% dei casi.
-6. Bersagli da 48 punti a 844×390 su tutte le schermate (direzione).
+6. FATTO (27 dic): bersagli da 48 punti su telefono, 73 schermate misurate (`DITO=1 node scripts/prova-schermate.js tel`, foglio `css/dito.css`). Eccezione voluta: le facce dell'ordine di turno, 38 punti, perché la stessa persona si tocca sul campo.
 7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione).
 8. Musica: assente. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
 9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.

@@ -1,0 +1,28 @@
+/* Bersagli del dito: sul telefono ogni cosa da toccare risponde su almeno 48 punti. Sta per ultimo perché corregge le altezze di tutti gli altri fogli.
+   Dove c'è posto il tasto cresce davvero; dove non c'è cresce solo l'area che sente il tocco (margini negativi o ::before), e l'occhio non vede differenza.
+   Misura: DITO=1 node scripts/prova-schermate.js tel. Eccezione voluta: le facce dell'ordine di turno (38 punti l'una), perché la stessa persona si tocca anche sul campo. */
+@media (pointer:coarse){
+ :root body :is(.bt,.c5-classe,.c5-gettone,.c5-link,.c5-amici,.c5-via,.ct-chiudi,.ct-lieve,.hv-conto,.hv-altro,.hv-crea,.hv-pennellata,.lg-b,.gi-salta,.ng-bt,.te-apri,.al4-esci,.pt-vai,.pt-togli,.lv4-cod,.sv4-voce,.sv4-fine,summary,#tn,#jc,#nome,#ct-mail,#ct-pw,.pen,.via){min-height:48px!important}
+ :root body :is(.pt-togli,.via,.c5-gettone,.c5-link){min-width:48px}
+ :root body .c5-gettone{justify-content:center}
+ /* righe strette: 48 punti al tocco, la riga resta alta com'era */
+ :root body .tabs button{min-height:48px!important;margin-block:-4px!important}
+ :root body .ng-tab button{min-height:48px;min-width:48px;margin-block:-4px}
+ :root body :is(.al4-nav,.c5-passi) button{min-height:48px;min-width:48px;margin-block:-3px}
+ :root body .schede button{min-height:48px}
+ :root body .c5-classi{row-gap:2px}
+ :root body .ng-esci{min-height:48px!important;margin-block:-14px 0}
+ :root body .sk4-link{min-height:48px}
+ :root body #audio{width:48px;height:48px;padding:12px;margin:-4px}
+ :root body .te-punto::before{content:"";position:absolute;inset:-4px}
+ :root body .arena-ai .bt-mini::before{content:"";position:absolute;inset:-7px 0}
+ :root body .arena-ai .bt-mini:first-of-type{clear:both}
+ :root body .sv4-apri-menu{width:48px;height:48px;padding:15px 14px!important}
+ /* la colonna di destra della prima schermata: quattro voci in due file da 48 invece di quattro da 32 */
+ @media (max-height:500px) and (orientation:landscape){
+  :root body .hv .hv-piede{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:4px}
+  :root body .hv .hv-piede>details{min-width:0}
+  :root body .hv .hv-piede :is(summary,.hv-link,.hv-scossa){min-height:48px!important;width:100%;margin:0;padding-inline:2px!important;justify-content:center;text-align:center;line-height:1.15;border-top:0!important;border-bottom:1px solid var(--hv-linea)!important}
+  :root body .hv .hv-pronti>summary{margin-block:-6px}
+ }
+}

@@ -1,5 +1,5 @@
 // Fotografa tutte le schermate con i margini veri di iPhone e segnala testi e tasti che si coprono.
-// Uso: NODE_PATH=$(npm root -g) node scripts/prova-schermate.js <saf|se|tel|max|vert|pc> '<regex schermate>'. Foto in /tmp/schermate.
+// Uso: NODE_PATH=$(npm root -g) node scripts/prova-schermate.js <saf|se|tel|max|vert|pc> '<regex schermate>'. Foto in /tmp/schermate. Con DITO=1 davanti misura invece i bersagli più piccoli di 48 punti.
 require('fs').mkdirSync('/tmp/schermate',{recursive:true});
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const R=require('path').join(__dirname,'..');const T={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',json:'application/json',webp:'image/webp',png:'image/png',woff2:'font/woff2',jpg:'image/jpeg'};
@@ -101,6 +101,10 @@ const AUDIT=()=>{const W=innerWidth,H=innerHeight,out=[];const vis=e=>{if(!e.che
  /* pulsanti coperti al centro da altro */
  document.querySelectorAll('button,a[href],summary,input').forEach(e=>{if(!vis(e))return;const k=clip(e,e.getBoundingClientRect());if(k.r-k.l<8||k.b-k.t<8)return;const pt=[[.5,.5],[.12,.5],[.88,.5]].map(([f,g])=>document.elementFromPoint(k.l+(k.r-k.l)*f,k.t+(k.b-k.t)*g));const m=pt.filter(q=>q&&!e.contains(q)&&!q.contains(e));if(m.length)out.push(['TASTO',(e.innerText||e.id||e.placeholder||e.getAttribute('aria-label')||'').trim().slice(0,30),'coperto '+m.length+'/3 da '+m[0].tagName+'.'+String(m[0].className?.baseVal??m[0].className).slice(0,30)+'#'+m[0].id])});
  return out};
+/* DITO=1: zone che rispondono al tocco più strette di 48 punti, misurate dove il tocco arriva davvero (contano anche le aree allargate). Salta quello tagliato dal bordo o dallo scorrimento. */
+const DITO=()=>{const out=[],W=innerWidth,H=innerHeight;for(const e of document.querySelectorAll('button,a[href],summary,select,input,textarea,label[for],[role=button],[data-u],[data-a]')){if(!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})||e.disabled||e.type==='hidden')continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(r.width<4||r.height<4||r.top<0||r.left<0||r.right>W||r.bottom>H)continue;
+  const mio=(a,b)=>{const q=document.elementFromPoint(a,b);return q&&(q===e||e.contains(q)||e.closest('label')&&e.closest('label').contains(q)||(e.id&&q.closest(`label[for="${CSS.escape(e.id)}"]`)))};if(!mio(x,y))continue;
+  const corsa=(dx,dy)=>{let n=0;while(n<60&&mio(x+dx*(n+1),y+dy*(n+1)))n++;return n};const w=corsa(1,0)+corsa(-1,0)+1,h=corsa(0,1)+corsa(0,-1)+1;if(w<47||h<47)out.push(['DITO',e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].map(c=>'.'+c).join(''),(e.innerText||e.getAttribute('aria-label')||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,24),w+'x'+h])}return out};
 (async()=>{await new Promise(r=>srv.listen(0,r));const U=`http://localhost:${srv.address().port}/index.html?locale&campagna=v2&`;
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const coda=[];for(const m of misure)for(const k in ST)if(!filtro||filtro.test(k))coda.push([m,k]);
@@ -111,6 +115,6 @@ const AUDIT=()=>{const W=innerWidth,H=innerHeight,out=[];const vis=e=>{if(!e.che
   if(sx){const s=await c.newCDPSession(p);await s.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:sx,right:sx,bottom:giuI,top:0}}).catch(e=>console.log(e.message))}
   let u=ST[k][0].replace('__L',ids.L).replace('__G0',ids.G[0]).replace('__G1',ids.G[1]);
   try{await p.goto(u==='ONLINE'?U.replace('locale&',''):u==='VERSUS'?U.replace(/index.*/,'versus.html?locale'):U+u);await w(p,1800);if(ST[k][0])await p.evaluate(()=>{document.querySelector('[data-u=prologo_via]')?.click()});await w(p,300);if(ST[k][1])await ST[k][1](p)}catch(e){err.push('PASSO '+e.message.slice(0,150))}
-  const a=await p.evaluate(AUDIT).catch(e=>[['ERR',e.message]]);await p.screenshot({path:`/tmp/schermate/${m}_${k}.jpg`,type:'jpeg',quality:80,timeout:60000}).catch(e=>err.push('foto'));
-  console.log(`## ${m} ${k}`+(err.length?' ERR '+err.join('|'):'')+'\n'+a.filter(x=>x[0]!=='coperto').slice(0,25).map(x=>'  '+x.join(' | ')).join('\n'));await c.close()}}));
+  const a=await p.evaluate(process.env.DITO?DITO:AUDIT).catch(e=>[['ERR',e.message]]);await p.screenshot({path:`/tmp/schermate/${m}_${k}.jpg`,type:'jpeg',quality:80,timeout:60000}).catch(e=>err.push('foto'));
+  console.log(`## ${m} ${k}`+(err.length?' ERR '+err.join('|'):'')+'\n'+a.filter(x=>x[0]!=='coperto').slice(0,process.env.DITO?80:25).map(x=>'  '+x.join(' | ')).join('\n'));await c.close()}}));
  await b.close();srv.close()})();
