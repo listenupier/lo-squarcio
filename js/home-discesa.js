@@ -4,7 +4,7 @@
   'use strict';
   const DURATA = 2450;
   const CURVA = 'cubic-bezier(.45,0,.45,1)';
-  const AZIONI = '.hv [data-u="nuova"], .hv [data-u^="rapida:"], .hv [data-u^="partita:"], .c4 [data-u="crea"]';
+  const AZIONI = '.hv [data-u="nuova"], .hv [data-u^="rapida:"], .hv [data-u^="partita:"], .hv [data-u^="parti:"], .c4 [data-u^="crea"]';
   const PARALLASSE = { fondo: 6, ponte: 18 };
 
   const ridotto = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,8 +14,8 @@
   function fotogrammi(telefono) {
     const sparisce = [{ opacity: 1 }, { opacity: 0, offset: 0.21 }, { opacity: 0 }];
     return [
-      ['.hv-main, .c4-main', sparisce],
-      ['.c4-volto', [{ opacity: 1 }, { opacity: 0, offset: 0.35 }, { opacity: 0 }]],
+      ['.hv-main, .c5-pan', sparisce],
+      ['.c5-scena', [{ opacity: 1 }, { opacity: 0, offset: 0.35 }, { opacity: 0 }]],
       ['#tabs', sparisce],
       ['header.top', sparisce],
       ['.hv-fondo', telefono
@@ -61,7 +61,7 @@
     const el = e.target.closest && e.target.closest(AZIONI);
     if (!el || el.dataset.via === '1' || ridotto()) return;
     /* senza nome la creazione si ferma subito con il suo messaggio: niente discesa */
-    if (el.dataset.u === 'crea' && !(el.ownerDocument.querySelector('#pn')?.value || '').trim()) return;
+    if (el.dataset.u.startsWith('crea') && !(el.ownerDocument.querySelector('#pn')?.value || '').trim()) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (inCorso) return;

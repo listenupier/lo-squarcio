@@ -116,3 +116,22 @@ test('l\'albero mostra ogni riga con il suo livello, per ogni classe', () => {
     assert.equal((h.match(/al4-riga aperta/g) || []).length, 3, k); assert.ok(!/undefined|NaN/.test(h), k);
   }
 });
+
+test('nessun capo finale annulla tutti i danni di una classe', () => {
+  // 27 dic: Nyarlathotep era immune ai danni psichici, gli unici di Ecomante e quasi gli unici del Bardo: da soli perdevano 97 volte su 100
+  const NV = require('../js/dnd5e/nemici-v2.js');
+  for (const id of ['tsathoggua', 'nyarlathotep']) assert.ok(!NV.scheda(id).immunita.includes('psichico'), id);
+});
+
+test('chi cambia mestiere cambia anche abito: niente maghi in corazza', () => {
+  const { VESTI } = require('../js/dnd5e/creazione5e.js');
+  const p = eroe('guerriero', 3, { veste: 0 });
+  assert.equal(CL.cambia(p, { prima: 'mago', seconda: null, n: 0 }), '');
+  assert.equal(p.veste, VESTI.mago[0]);
+  const q = eroe('ladro', 3, { veste: 1 }); // il cuoio va bene anche al guerriero: resta
+  CL.cambia(q, { prima: 'guerriero', seconda: null, n: 0 });
+  assert.equal(q.veste, 1);
+  const r = eroe('guerriero', 3); // gli eroi pronti non hanno un abito scelto
+  CL.cambia(r, { prima: 'mago', seconda: null, n: 0 });
+  assert.equal(r.veste, undefined);
+});

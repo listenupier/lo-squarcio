@@ -462,3 +462,5 @@
 :root[data-ui=aaa] .sv4 .sv4-voce .sv4-arma{width:44px;height:44px;flex:none;object-fit:contain;margin:-4px 0}
 :root[data-ui=aaa] .sv4 .sv4-voce.sv4-armi{align-items:center;padding-block:6px!important}
 :root[data-ui=aaa] .sv4 .sv4-voce.sv4-armi .sv4-arma{width:56px;height:56px}
+:root[data-ui=aaa] .sv4 .sv4-voce.sv4-armi[aria-pressed=true] small{color:#f3ead4}
+@media (min-width:1000px) and (min-height:560px){:root[data-ui=aaa] .sv4 .sv4-voce.sv4-armi{padding-block:0!important}:root[data-ui=aaa] .sv4 .sv4-voce.sv4-armi .sv4-arma{width:44px;height:44px}}

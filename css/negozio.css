@@ -210,3 +210,4 @@ body:has(.ng) header.top .in{max-width:none;padding-left:22px}
 .ng-gradi .ng-fig{display:block;width:100%;height:clamp(46px,8vh,74px);object-fit:contain;filter:none}
 .ng-gradi .poi .ng-fig{opacity:.62}
 .ng-gradi .ora{color:#f3ead4;border-color:#a3211c}
+.ng-gradi{margin-bottom:12px}

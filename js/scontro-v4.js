@@ -153,7 +153,7 @@
   const figArma = (a) => { const N = root.SQ_NEGOZIO; return N ? N.immagine(a.base && root.SQ_IMG && !root.SQ_IMG.ha('o_' + a.id) ? a.base : a.id, 'sv4-arma', a.grado, a.tempra) : icona('attacca'); };
   const nomeArma = (a) => e(a.nome) + (a.grado ? ` +${a.grado}` : '');
   function pannelloArmi(v) {
-    return (v.armi || []).map((a) => `<button type="button" class="sv4-voce sv4-pot sv4-armi" data-u="s5e:arm:${e(a.id)}" aria-pressed="${!!a.mano}">${figArma(a)}<span class="sv4-et">${nomeArma(a)}${a.mano ? '<i class="sv4-n">in mano</i>' : ''}${a.tratto ? `<small>${e(a.tratto.t)}</small>` : ''}</span></button>`).join('');
+    return (v.armi || []).map((a) => `<button type="button" class="sv4-voce sv4-pot sv4-armi" data-u="s5e:arm:${e(a.id)}" aria-pressed="${!!a.mano}">${figArma(a)}<span class="sv4-et">${nomeArma(a)}<small>${a.mano ? 'in mano' : a.tratto ? e(a.tratto.n) : ''}</small></span></button>`).join('');
   }
   function azioni(v, div, pan, ctx) {
     const r = v.risorse || {};
