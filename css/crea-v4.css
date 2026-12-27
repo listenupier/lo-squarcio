@@ -29,6 +29,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .c5-corpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5b4c3a transparent;padding:2px 8px 20px 2px;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
 :root[data-ui=aaa] #app .c5 h3{font-variant:normal!important;margin:1em 0 .45em!important;font:400 1.12em/1.2 var(--hv-f)!important;color:var(--hv-osso)!important;text-transform:none!important;letter-spacing:0!important;background:none!important;-webkit-text-fill-color:currentColor;text-shadow:none!important}
 :root[data-ui=aaa] #app .c5 h3:first-child{margin-top:.1em!important}
+.c5 .c5-nota{margin:.7em 0 0;font-size:.9em;font-style:italic;color:var(--hv-osso-2)}
 .c5 h3 small{font-size:.78em;font-style:italic;color:var(--hv-osso-3);margin-left:.4em}
 .c5 :focus-visible{outline:2px solid var(--hv-osso);outline-offset:2px}
 

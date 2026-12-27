@@ -9,7 +9,7 @@
   const usa = (file, nome) => (isNode ? require(file) : root[nome]);
   const D5 = usa('./data5e.js', 'SQ_DND5E'), R5 = usa('./rules5e.js', 'SQ_RULES5E'), MG = usa('./magia5e.js', 'SQ_MAGIA5E');
   const PR = usa('./progressione5e.js', 'SQ_PROGRESSIONE5E'), MK = usa('./mercato5e.js', 'SQ_MERCATO5E'), SP = usa('./armi-speciali5e.js', 'SQ_SPECIALI5E');
-  const RZ = usa('./razze5e.js', 'SQ_RAZZE5E'), STR = usa('./strade5e.js', 'SQ_STRADE5E');
+  const RZ = usa('./razze5e.js', 'SQ_RAZZE5E'), STR = usa('./strade5e.js', 'SQ_STRADE5E'), CZ = usa('./creazione5e.js', 'SQ_CREAZIONE5E');
 
   const MINIMO = 13, MAX_ARMI = 4;
   const classe = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(D5.CLASSI, k);
@@ -97,6 +97,7 @@
       const delMestiere = RZ.competenze(p.razza, ora.prima, vecchia.abilita), suoi = (p.competenze || []).filter((a) => !delMestiere.includes(a));
       p.competenze = [...new Set([...RZ.competenze(p.razza, prima, D5.DOTAZIONE[prima].abilita), ...suoi])];
       p.tsCompetenti = [...D5.CLASSI[prima].ts];
+      if (p.veste != null && !CZ.VESTI[prima].includes(p.veste)) p.veste = CZ.VESTI[prima][0]; // l'abito scelto alla creazione resta solo se il mestiere nuovo lo porta
     }
     if (p.strada && !STR.di(p)) delete p.strada;
     equipaggia(p, nuovaPrima);
