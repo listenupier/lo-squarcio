@@ -1,0 +1,82 @@
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera) e candele (Noruun).
+   Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
+   Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
+(function(root){
+'use strict';
+const VEDI=7000; // da soli: quanto restano accese le lanterne
+/* candele: ognuna sta sulla mensola al posto della sua altezza; se due sono vicine si fanno largo senza cambiare ordine */
+function posti(l,largo,min){
+ const o=l.map((c,i)=>({i,x:c.v/100*largo})).sort((a,b)=>a.x-b.x);
+ for(let k=1;k<o.length;k++)o[k].x=Math.max(o[k].x,o[k-1].x+min);
+ if(o.length&&o[o.length-1].x>largo){o[o.length-1].x=largo;for(let k=o.length-2;k>=0;k--)o[k].x=Math.min(o[k].x,o[k+1].x-min)}
+ const r=[];for(const c of o)r[c.i]=c.x;return r;
+}
+const alta=v=>16+v*.84; // percento dello spazio sopra la mensola
+if(typeof module!=='undefined'){module.exports={posti,alta,VEDI};return}
+
+const doc=root.document,maiuscola=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* ---------- labirinto ---------- */
+let fino=0,spegne=null,chiaveL='';
+const FRECCE=['M12 4l7 9h-4.4v7H9.4v-7H5z','M12 20l-7-9h4.4V4h5.2v7H19z','M4 12l9-7v4.4h7v5.2h-7V19z','M20 12l-9 7v-4.4H4V9.4h7V5z'],POSTO=['1/2','3/2','2/1','2/3'];
+const lanterna='<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3v6M12 13h16l-3-4H15zM13 14l-2 24h18l-2-24zM10 39h20v4H10z" fill="#2a120a" stroke="#1a0b06" stroke-width="1.5"/><path d="M16 16h8l1.4 20H14.6z" fill="#e2542a"/><path d="M20 20c4 6 3.500 9 0 13-3.500-4-4-7 0-13z" fill="#ffd79a"/></svg>';
+function labirinto(box,v,h){
+ const {esc}=h,W=v.cols,H=v.rows,cx=p=>(p%W+.5)/W*100,cy=p=>(Math.floor(p/W)+.5)/H*100;
+ if(chiaveL!==v.partita||!box.firstChild){chiaveL=v.partita;fino=0;
+  let strade='';for(let p=0;p<W*H;p++)for(const [dx,dy] of [[1,0],[0,1]]){const x=p%W+dx,y=Math.floor(p/W)+dy;if(x>=W||y>=H)continue;const a=[(p%W+.5)*100,(Math.floor(p/W)+.5)*100],b=[(x+.5)*100,(y+.5)*100],s=((p*37+dx*13)%9-4)*2.2;
+   strade+=`<path d="M${a} Q${(a[0]+b[0])/2+dy*s} ${(a[1]+b[1])/2+dx*s} ${b}"/>`}
+  let punti='';for(let p=0;p<W*H;p++){const r=5+(p*29%5);punti+=`<circle cx="${(p%W+.5)*100}" cy="${(Math.floor(p/W)+.5)*100}" r="${r}"/>`;for(let k=0;k<5;k++)punti+=`<circle cx="${(p%W+.5)*100+((p*53+k*71)%74-37)}" cy="${(Math.floor(p/W)+.5)*100+((p*31+k*47)%70-35)}" r="${1.2+(k*p)%3*.5}" opacity=".5"/>`}
+  box.innerHTML=`<div class="sq-foglio"><div class="sq-pianta" style="--w:${W};--h:${H}"><svg class="sq-inchiostro" viewBox="0 0 ${W*100} ${H*100}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#3a2415" stroke-width="2.4" stroke-dasharray="3 9" stroke-linecap="round" opacity=".62">${strade}</g><path class="sq-traccia" fill="none"/><g fill="#2c190d">${punti}</g></svg>
+   ${[...'ABCDEFGHIJ'].slice(0,W).map((l,i)=>`<b class="sq-col" style="left:${(i+.5)/W*100}%">${l}</b>`).join('')}${Array.from({length:H},(_,i)=>`<b class="sq-riga" style="top:${(i+.5)/H*100}%">${i+1}</b>`).join('')}<div class="sq-cose"></div><i class="sq-segno"></i></div></div>
+   <aside class="sq-lato"><div class="sq-vita"></div><div class="sq-croce"></div><div class="sq-parla"></div></aside>`}
+ const via=v.traccia.concat(v.pos).map(p=>[(p%W+.5)*100,(Math.floor(p/W)+.5)*100]);
+ box.querySelector('.sq-traccia').setAttribute('d',via.length>1?'M'+via.join('L'):'');
+ /* da soli le lanterne si vedono un momento, dall'inizio o dopo «Riguarda» */
+ const ora=root.performance.now();if(v.coperti&&h.iniziato&&(!fino||v.sguardi>(box._sg||0))){box._sg=v.sguardi;fino=ora+VEDI;root.clearTimeout(spegne);spegne=root.setTimeout(()=>h.ridisegna(),VEDI+60)}
+ if(!v.sguardi)box._sg=0;
+ const accese=!v.coperti||ora<fino,tutte=v.soste.every(s=>s.presa),visti=new Set(v.visti.map(p=>p.p));
+ box.querySelector('.sq-cose').innerHTML=v.soste.map(s=>`<span class="sq-sosta${s.presa?' presa':''}" style="left:${cx(s.p)}%;top:${cy(s.p)}%"><i></i><em>${esc(s.nome)}</em></span>`).join('')
+  +`<span class="sq-porta${tutte?' aperta':''}" style="left:${cx(v.uscita)}%;top:${cy(v.uscita)}%"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M5 46V20a15 15 0 0 1 30 0v26z" fill="#1d0f08"/><path d="M10 46V21a10 10 0 0 1 20 0v25z" fill="${tutte?'#f0b65a':'#4a2c18'}"/></svg><em>${esc(v.parole.uscita)}</em></span>`
+  +(accese?v.pericoli:v.visti).concat(accese?v.visti.filter(p=>!v.pericoli.some(q=>q.p===p.p)):[]).map(p=>`<span class="sq-lanterna${visti.has(p.p)?' vista':''}" style="left:${cx(p.p)}%;top:${cy(p.p)}%" role="img" aria-label="${esc(p.casa)}: ${esc(v.parole.pericolo)}">${lanterna}</span>`).join('');
+ const s=box.querySelector('.sq-segno');s.style.left=cx(v.pos)+'%';s.style.top=cy(v.pos)+'%';
+ box.querySelector('.sq-vita').innerHTML=`<span>${esc(v.parole.respiro)}</span><div aria-label="${v.respiro} su ${v.respiroMax}">${Array.from({length:v.respiroMax},(_,i)=>`<i class="${i<v.respiro?'on':''}"></i>`).join('')}</div>`;
+ const fermo=v.coperti&&accese;
+ box.querySelector('.sq-croce').innerHTML=v.direzioni.map(d=>`<button type="button" data-sq="passo" data-v="${d.d}" style="grid-area:${POSTO[d.d]}" ${d.puo&&!v.fine&&!fermo?'':'disabled'} aria-label="${esc(d.nome)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${FRECCE[d.d]}"/></svg></button>`).join('')+`<small>${esc(v.eroi.length>1?v.parole.spingi:'')}</small>`;
+ box.querySelector('.sq-parla').innerHTML=tutte?`<p class="sq-forte">${esc(v.parole.vince)}.</p>`:v.coperti?(accese?`<p class="sq-forte">Tienile a mente.</p>`:`<button type="button" class="sq-filo" data-sq="riguarda" ${v.respiro<2?'disabled':''}>${esc(v.parole.riguarda)}</button>`):(v.grida||[]).slice(0,2).map(g=>`<p><b>${esc(g.nome)}</b> «${esc(g.testo)}»</p>`).join('');
+}
+function labirintoAccaduto(u,v,h){
+ if('male' in u){h.suona('eco',.7);h.trema(160);h.scossa('male')}
+ else if(u.k==='passo'){h.suona(u.sosta!==null&&u.sosta!==undefined?'segreto':'carta_posa',.5);if(u.sosta!==null&&u.sosta!==undefined)h.nota(392+v.soste.filter(s=>s.presa).length*98)}
+}
+
+/* ---------- candele ---------- */
+const cera=(v,accesa,storta)=>{const h=Math.round(alta(v)*2),y=208-h,g='c'+v+(accesa?'a':'s'); // 200 unità sopra la mensola
+ const orlo=`M4 ${y+7}C5 ${y+1} 9 ${y+3} 13 ${y}C17 ${y-3} 22 ${y+4} 25 ${y+1}C28 ${y-1} 30 ${y+3} 30 ${y+8}`;
+ return `<svg viewBox="-14 -12 62 226" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="${y}" x2="0" y2="208" gradientUnits="userSpaceOnUse">${accesa?'<stop offset="0" stop-color="#fffbe6"/><stop offset=".12" stop-color="#ffe3a0"/><stop offset=".38" stop-color="#e79a45"/><stop offset="1" stop-color="#6d3418"/>':storta?'<stop offset="0" stop-color="#5d5247"/><stop offset="1" stop-color="#29231e"/>':'<stop offset="0" stop-color="#d8cbb0"/><stop offset=".5" stop-color="#a3947b"/><stop offset="1" stop-color="#564b3d"/>'}</linearGradient><linearGradient id="${g}l"><stop offset="0" stop-opacity=".5"/><stop offset=".3" stop-opacity="0"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".6"/></linearGradient></defs>
+ <g ${storta?`transform="rotate(${v%2?13:-13} 17 208)"`:''}><path d="${orlo}V206H4Z" fill="url(#${g})"/><path d="${orlo}V206H4Z" fill="url(#${g}l)"/>
+ <path d="M6 ${y+6}q-1 ${Math.min(26,h*.4)} 1.500 ${Math.min(34,h*.5)}q3 2 3-3q-1-${Math.min(16,h*.3)} 1-${Math.min(24,h*.4)}zM24 ${y+5}q0 ${Math.min(14,h*.25)} 1.500 ${Math.min(20,h*.35)}q2.500 1 2-3l-.5-${Math.min(15,h*.25)}z" fill="${accesa?'#fff0c0':storta?'#6b6054':'#e6dbc3'}" opacity=".55"/></g></svg>`};
+let chiaveC='',giroC=-1,tenda=0;
+function candele(box,v,h){
+ const {esc}=h;if(chiaveC!==v.partita||!box.firstChild){chiaveC=v.partita;giroC=-1;box.innerHTML=`<div class="sq-nicchia"></div><div class="sq-mensola"><div class="sq-fila"></div></div><div class="sq-alto"><b></b><span></span></div><div class="sq-altri"></div><div class="sq-mano"></div>`}
+ if(!v.via)return;
+ if(giroC!==v.giroN){if(giroC>=0){box.classList.add('nuovo');root.clearTimeout(tenda);tenda=root.setTimeout(()=>box.classList.remove('nuovo'),2400)}giroC=v.giroN;box.querySelector('.sq-fila').innerHTML=''}
+ box.querySelector('.sq-alto b').textContent=`Giro ${v.giro} di ${v.giri}`;
+ box.querySelector('.sq-alto span').innerHTML=Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.errori?'on':''}"></i>`).join('');box.querySelector('.sq-alto span').setAttribute('aria-label',`Errori ${v.errori} su ${v.max}`);
+ const tutte=[...v.accese.map(a=>({...a,tipo:a.storta?'storta':'accesa'})),...v.mie.map((n,i)=>({v:n,mia:true,tipo:i?'attesa':'prossima'}))],fila=box.querySelector('.sq-fila'),largo=fila.clientWidth||700,x=posti(tutte,largo,Math.min(38,largo/Math.max(1,tutte.length)));
+ const tieni=new Set();tutte.forEach((c,i)=>{let e=fila.querySelector(`[data-c="${c.v}"]`);if(!e){e=doc.createElement('div');e.dataset.c=c.v;fila.append(e)}tieni.add(String(c.v));
+  if(e.dataset.t!==c.tipo){e.dataset.t=c.tipo;e.className='sq-candela '+c.tipo+(c.mia?' mia':'');e.innerHTML=cera(c.v,c.tipo==='accesa',c.tipo==='storta')+`<b>${c.v}</b>`+(c.nome&&!c.mia?`<em>${esc(c.nome)}</em>`:'')}
+  e.style.left=x[i]+'px'});
+ for(const e of [...fila.children])if(!tieni.has(e.dataset.c))e.remove();
+ box.style.setProperty('--luce',Math.min(1,v.accese.filter(a=>!a.storta).length/6));
+ box.querySelector('.sq-altri').innerHTML=v.altri.map(a=>`<span><em>${esc(a.nome)}</em>${Array.from({length:a.n},()=>'<i></i>').join('')||'<small>finite</small>'}</span>`).join('');
+ const m=v.mie[0],t=m?`<button type="button" class="gi-b" data-sq="accendi" data-v="${m}" ${v.fine?'disabled':''}>${esc(v.parole.tocca)} ${m}</button>`:`<p>${esc(v.parole.finite)}</p>`,mano=box.querySelector('.sq-mano');if(mano.dataset.h!==t){mano.dataset.h=t;mano.innerHTML=t}
+}
+function candeleAccaduto(u,v,h){
+ if(u.k==='accendi'||u.k==='batti'&&u.v){if(u.storte){h.suona('eco',.7);h.trema(160);h.scossa('male')}else{h.suona('lanterna',.55);h.nota(220*Math.pow(2,u.v/60))}}
+ if(u.giroNuovo)h.suona('campana',.4);
+}
+function tocco(b,v,h){const k=b.dataset.sq;h.trema(12);
+ if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
+ if(k==='accendi'){b.disabled=true;return h.manda({k,v:+b.dataset.v})}
+ h.manda({k})}
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto}}};
+})(typeof window!=='undefined'?window:globalThis);

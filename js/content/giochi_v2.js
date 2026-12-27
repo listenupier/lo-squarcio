@@ -85,8 +85,8 @@ const GIOCHI={
   parole:{tocca:'Accendi la',mie:'Le tue candele',finite:'Le tue sono accese. Aspetta gli altri.',altri:'In mano agli altri',nessuna:'Guardate le vostre candele.'},
   sbaglio:'Una candela più bassa era ancora spenta. Si piega da sola, e i Noruuni abbassano gli occhi.',
   fine:{
-   bene:{segno:'c13_silenzio_imparato',xp:30,titolo:'Tutte accese',testo:'L\'ultima fiamma sale dritta. I Noruuni non applaudono: si spostano di mezzo passo, tutti insieme, e tra loro si apre un corridoio che prima non c\'era. Il più anziano vi tocca il petto con due dita. Non la bocca: il petto.'},
-   male:{segno:'c13_candele_storte',eco:1,titolo:'Il buio torna indietro',testo:'La cera si piega e le fiamme si spengono una dopo l\'altra, dall\'ultima alla prima. Nessuno vi rimprovera. Vi lasciano passare lo stesso, come si lascia passare chi non ha capito dove si trova.'}},
+   bene:{segno:'c13_silenzio_imparato',xp:30,titolo:'Tutte accese',testo:'L\'ultima luce sale fino in cima alla cera. I Noruuni non applaudono: si spostano di mezzo passo, tutti insieme, e tra loro si apre un corridoio che prima non c\'era. Il più anziano vi tocca il petto con due dita. Non la bocca: il petto.'},
+   male:{segno:'c13_candele_storte',eco:1,titolo:'Il buio torna indietro',testo:'La cera si piega e le luci si spengono una dopo l\'altra, dall\'ultima alla prima. Nessuno vi rimprovera. Vi lasciano passare lo stesso, come si lascia passare chi non ha capito dove si trova.'}},
   poi:{
    testi:[{scena:'c13_cella',req:{segno:'c13_silenzio_imparato'},testo:'Quando entrate, i due Noruuni portano due dita al petto. Vi fanno posto accanto alla sedia.'},
     {scena:'c13_cella',req:{segno:'c13_candele_storte'},testo:'I due Noruuni non si voltano nemmeno. Per loro siete rumore.'}],

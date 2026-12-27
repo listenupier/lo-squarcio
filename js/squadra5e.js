@@ -52,7 +52,7 @@ const LABIRINTO={
  vista(G,g,m,pid,S){
   const L=pianta(G,g.id,S.c.seme),ids=m.map(p=>p.id),n=ids.length,i=Math.max(0,ids.indexOf(pid)),nomi=[...m.map(p=>p.nome),...G.nomi].slice(0,L.soste.length);
   const punto=p=>({p,x:p%L.cols,y:Math.floor(p/L.cols),casa:casa(L,p)});
-  return{cols:L.cols,rows:L.rows,aspetto:G.aspetto,pos:g.pos===null?L.via:g.pos,via:L.via,uscita:L.uscita,soste:L.soste.map((p,j)=>({...punto(p),nome:nomi[j],presa:g.prese.includes(p)})),
+  return{cols:L.cols,rows:L.rows,aspetto:G.aspetto,pos:g.pos===null?L.via:g.pos,uscita:L.uscita,soste:L.soste.map((p,j)=>({...punto(p),nome:nomi[j],presa:g.prese.includes(p)})),
    pericoli:L.pericoli.filter((p,j)=>n<2||j%n===i).map(punto),visti:g.visti.map(punto),coperti:n<2,sguardi:g.sguardi||0,traccia:g.traccia,direzioni:mieDirezioni(i,n).map(d=>({d,nome:DIR[d].nome,puo:passo(L,g.pos===null?L.via:g.pos,d)>=0})),
    respiro:g.respiro,respiroMax:3,sbaglio:G.sbaglio,parole:G.parole};
  },
