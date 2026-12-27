@@ -74,23 +74,37 @@ function disegna(){
 function gente(){
  const g=$('.lg-gente'),n=v.eroi.length;
  v.eroi.forEach((p,i)=>{let f=g.querySelector(`[data-k="${root.CSS.escape(p.id)}"]`);const d=v.figure[p.id]||{};
-  if(!f){f=doc.createElement('div');f.className='lg-fig';f.dataset.k=p.id;f.innerHTML=`<img alt="" draggable="false" src="${esc(d.fronte)}">`;const a=attesa(i,n);posa(f,a,d.alto);g.append(f)}});
+  if(!f){f=doc.createElement('div');f.className='lg-fig';f.dataset.k=p.id;f.innerHTML=`<img alt="" draggable="false" src="${esc(d.fronte)}">`;const L=quadro(),q=L?root.SQ_PASSI.posti(L.pav,L.gruppo,n,.65)[i]:null,a=q?{x:q[0],y:q[1]}:attesa(i,n);posa(f,a,d.alto);g.append(f)}});
 }
-function posa(f,a,alto){const dietro=a.y<parseFloat(f.style.top||100);f.style.left=a.x+'%';f.style.top=a.y+'%';f.style.zIndex=Math.round(a.y);f.style.setProperty('--h',(alto||1.24)*26*grandezza(a.y));f.classList.toggle('spalle',dietro&&!!f._mosso);f._mosso=1}
+/* il pavimento del disegno (js/content/quadri_v2.js): grandezza giusta a ogni passo e strada che aggira gli ingombri */
+const quadro=()=>{const n=(String(v&&v.fondo).match(/([^/]+)\.webp/)||[])[1],q=root.SQ_QUADRI&&root.SQ_QUADRI.QUADRI[n];if(!q)return null;return quadro.n===n?quadro.L:(quadro.n=n,quadro.L={...q,pav:root.SQ_PASSI.pavimento(q)})};
+const altezza=(alto,y)=>{const L=quadro();return L?L.pav.alta(y)*(alto||1.24)/1.24:(alto||1.24)*26*grandezza(y)};
+function posa(f,a,alto,cammino){
+ const da=[parseFloat(f.style.left),parseFloat(f.style.top)],L=quadro(),stato=p=>({left:p[0]+'%',top:p[1]+'%',height:altezza(alto,p[1])+'cqh'});
+ const via=L&&cammino&&!isNaN(da[0])?L.pav.percorso(da,[a.x,a.y]):null,lunga=via?L.pav.lunga(via):0;
+ Object.assign(f.style,stato([a.x,a.y]));f.style.zIndex=Math.round(a.y);
+ const gira=(dx,dz)=>{f.classList.toggle('verso-sinistra',dx<-.1);dorso(f,dz>Math.abs(dx)*.55)};
+ if(!via||lunga<.1||ridotto()||!f.animate)return 0;
+ const ms=Math.max(500,Math.min(2600,lunga/1.9*1000)),n=24,passi=Array.from({length:n+1},(_,i)=>L.pav.aMetri(via,lunga*i/n));
+ f.animate(passi.map(q=>({...stato(q.p),zIndex:Math.round(q.p[1])})),{duration:ms,easing:'linear'});
+ passi.forEach((q,i)=>i<n&&root.setTimeout(()=>gira(q.dx,q.dz),ms*i/n));
+ return ms;
+}
+const dorso=(f,si)=>{const d=v&&v.figure[f.dataset.k],im=f.querySelector('img');if(!d)return;const src=si&&d.retro?d.retro:d.fronte;if(im.getAttribute('src')!==src)im.src=src};
 function cammina(u){
  const f=$(`.lg-fig[data-k="${root.CSS.escape(u.pid)}"]`),p=u.k==='sigilli'?v.cassa:v.punti.find(q=>q.id===u.punto);
  if(!f)return;let a=p&&p.piede;
  if(!a&&u.punto){/* un punto che questo telefono non vede: l'eroe sparisce dietro il pilastro di destra */a={x:88,y:82}}
  if(a){const accanto=[...el.querySelectorAll('.lg-fig')].filter(o=>o!==f&&Math.abs(parseFloat(o.style.left)-a.x)<4&&Math.abs(parseFloat(o.style.top)-a.y)<5).length;
-  f.classList.add('passo');posa(f,{x:a.x-accanto*4.5,y:a.y+accanto},(v.figure[u.pid]||{}).alto);root.setTimeout(()=>f.classList.remove('passo'),1100)}
+  f.classList.add('passo');const ms=posa(f,{x:a.x-accanto*4.5,y:a.y+accanto},(v.figure[u.pid]||{}).alto,true)||1000;root.setTimeout(()=>{f.classList.remove('passo');dorso(f,p&&p.y<a.y-8)},ms)}
 }
 function accaduto(u){
- cammina(u);
- const mio=u.pid===v.io;
+ const mio=u.pid===v.io,tira=mio&&u.tiro;if(!tira)cammina(u);
  const dopo=()=>{ // il dado si guarda fino in fondo
   if(!v||v.ultimo.n!==u.n)return void(attende=0);
   if(mio&&(doc.querySelector('#ov.on')||doc.querySelector('.es4-velo')))return void(attende=root.setTimeout(dopo,120));
-  attende=0;if(u.rumore>0){suona(v.rumore>=v.max*.6?'ringhio':'caduta',.7);scossa('trema')}
+  attende=0;if(tira)cammina(u); // chi ha tirato si vede andare quando il dado si è posato
+  if(u.rumore>0){suona(v.rumore>=v.max*.6?'ringhio':'caduta',.7);scossa('trema')}
   if(u.k==='sigilli'){premuti=[];if(u.ok){suona('vittoria',.6);scossa('aperta')}else{suona('eco',.8);scossa('errore')}}
   else if(u.k==='cerca'&&u.ok)suona(v.punti.find(p=>p.id===u.punto)?.indizio?'pagina':'oggetto',.7);
   if(mio)carta=u.k==='sigilli'?{k:'cassa'}:u.k==='guardia'?null:{k:'punto',id:u.punto,appena:true};

@@ -17,23 +17,29 @@ body.con-luogo #app{visibility:hidden}
 @keyframes lg-dondola{from{rotate:-1.6deg}to{rotate:1.6deg}}
 
 #luogo .lg-gente{position:absolute;inset:0;z-index:50}
-#luogo .lg-fig{position:absolute;height:calc(var(--h)*1cqh);transform:translate(-50%,-100%);transition:left 1s cubic-bezier(.45,.05,.4,1),top 1s cubic-bezier(.45,.05,.4,1),height 1s cubic-bezier(.45,.05,.4,1)}
-#luogo .lg-fig img{height:100%;display:block;filter:contrast(1.15) saturate(1.1) drop-shadow(0 .5cqh .4cqh rgba(0,0,0,.7))}
+#luogo .lg-fig{position:absolute;transform:translate(-50%,-97%)}
+#luogo .lg-fig::before{content:"";position:absolute;left:2%;right:2%;bottom:0;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.95),transparent)}
+#luogo .lg-fig.verso-sinistra{scale:-1 1}
+#luogo .lg-fig img{position:relative;height:100%;display:block;filter:contrast(1.15) saturate(1.1) drop-shadow(0 .5cqh .4cqh rgba(0,0,0,.7))}
 #luogo .lg-fig.passo img{animation:lg-passo .44s ease-in-out infinite}
 @keyframes lg-passo{0%,100%{transform:rotate(-1.4deg)}50%{transform:translateY(-2.5%) rotate(1.4deg)}}
 
 /* punti: 48 px da toccare, si vedono solo alla luce; quelli già visti restano appena accesi */
 #luogo .lg-punti{position:absolute;inset:0;z-index:110}
 #luogo .lg-p{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;background:none;color:#f6e7c2;cursor:pointer;opacity:0;transition:opacity .35s}
-#luogo .lg-p i{position:absolute;inset:15px;border-radius:50%;border:2px solid currentColor;background:radial-gradient(circle,#ffe9b4 0 28%,transparent 32%);box-shadow:0 0 14px 3px rgba(255,205,120,.6);animation:lg-batte 1.9s ease-in-out infinite}
-@keyframes lg-batte{50%{transform:scale(1.22)}}
-#luogo .lg-p span{position:absolute;left:50%;top:46px;transform:translateX(-50%);white-space:nowrap;font:italic 500 15px/1.2 "Playfair Display","Noto Serif",Georgia,serif;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 2px #000;opacity:0;transition:opacity .3s}
+/* un riflesso di luce, come nelle scene della storia: niente cerchi */
+#luogo .lg-p i,#luogo .lg-p i::before,#luogo .lg-p i::after{position:absolute;left:50%;top:50%;content:"";transform:translate(-50%,-50%)}
+#luogo .lg-p i{width:34px;height:34px;background:radial-gradient(closest-side,rgba(255,244,214,.95) 0,rgba(255,220,150,.45) 18%,transparent 64%);animation:lg-batte 3s ease-in-out infinite}
+#luogo .lg-p i::before{width:50px;height:2px;background:radial-gradient(closest-side,#fff6de,transparent)}
+#luogo .lg-p i::after{width:2px;height:50px;background:radial-gradient(closest-side,#fff6de,transparent)}
+@keyframes lg-batte{0%,100%{opacity:.5;scale:.75}45%{opacity:1;scale:1}}
+#luogo .lg-p span{position:absolute;left:50%;top:46px;transform:translateX(-50%);white-space:nowrap;font:italic 400 18px/1.2 "Playfair Display","Noto Serif",Georgia,serif;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 2px #000;opacity:0;transition:opacity .3s}
 #luogo .lg-p.visto{opacity:.34}
 #luogo .lg-p.luce,#luogo .lg-p:focus-visible{opacity:1}
 #luogo .lg-p.luce span,#luogo .lg-p:focus-visible span{opacity:1}
-#luogo .lg-p.fatto i{background:none;box-shadow:none;animation:none;border-style:dotted;opacity:.7}
-#luogo .lg-p.cassa i{inset:11px;border-color:#e0948a;background:radial-gradient(circle,#e0948a 0 26%,transparent 30%);box-shadow:0 0 16px 4px rgba(200,60,50,.55)}
-#luogo .lg-p.segreto i{border-radius:3px;rotate:45deg}
+#luogo .lg-p.fatto i{animation:none;opacity:.4;scale:.6}
+#luogo .lg-p.cassa:not(.fatto) i{width:52px;height:52px;background:radial-gradient(closest-side,rgba(255,214,190,.95) 0,rgba(214,74,58,.5) 20%,transparent 66%)}
+#luogo .lg-p.segreto i{rotate:45deg}
 #luogo:not(.via) .lg-punti{display:none}
 
 /* bordo: rumore, gruppo, aiuto */
@@ -48,7 +54,7 @@ body.con-luogo #app{visibility:hidden}
 #luogo .lg-gruppo span.io b{color:#f6e7c2;border-bottom:2px solid #b3262b}
 #luogo .lg-gruppo b{font-weight:500}
 #luogo .lg-gruppo i{display:block;font-style:normal;letter-spacing:2px;color:#e8b65c;font-size:12px;line-height:1.5}
-#luogo .lg-aiuto{position:absolute;z-index:119;left:44%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:31vw;margin:0;text-align:center;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
+#luogo .lg-aiuto{position:absolute;z-index:119;left:51%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:31vw;margin:0;text-align:center;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
 #luogo:not(.via) .lg-aiuto,#luogo:not(.via) .lg-via,#luogo:not(.via) .lg-guardia,#luogo:not(.via) .lg-gruppo,#luogo:not(.via) .lg-rumore{opacity:0}
 #luogo .lg-via{position:absolute;z-index:120;right:max(18px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;padding:8px 20px;border:1px solid rgba(228,218,194,.45);background:rgba(12,10,9,.82);color:#e4dac2;font:italic 400 17px/1.2 "Playfair Display","Noto Serif",Georgia,serif;cursor:pointer}
 #luogo .lg-via.pronto{background:#7d1a20;border-color:#b3262b;color:#fff3dc}
