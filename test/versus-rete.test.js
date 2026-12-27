@@ -100,6 +100,7 @@ test('rete: nessun telefono riceve mai le carte in mano agli altri né i mazzi',
     assert.equal(V.io, dev);
     assert.equal(V.rngS, undefined);
     assert.equal(typeof V.mazzi.soglie, 'number');
+    if (V.legge === 'occhi') continue; // la Legge che scopre le mani
     for (const g of V.giocatori) if (g.id !== dev) assert.equal(g.mano.length, 0, `${dev} vede la mano di ${g.id}`);
   }
   assert.ok(viste > 50, 'viste ricevute ' + viste);

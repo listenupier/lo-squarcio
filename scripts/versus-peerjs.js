@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   }
   await H.waitForTimeout(1000);
   console.log('fine?', await H.evaluate(() => window.SQ_VSUI.APP.V.fase), await C1.evaluate(() => window.SQ_VSUI.APP.V.fase), await C2.evaluate(() => window.SQ_VSUI.APP.V.fase), 'secondi', (Date.now() - t0) / 1000);
-  console.log('privacy', await C1.evaluate(() => window.SQ_VSUI.APP.V.giocatori.filter(g => g.id !== window.SQ_VSUI.APP.V.io).every(g => g.mano.length === 0)));
+  console.log('privacy', await C1.evaluate(() => window.SQ_VSUI.APP.V.giocatori.filter(g => g.id !== window.SQ_VSUI.APP.V.io).every(g => g.mano.length === 0 || window.SQ_VSUI.APP.V.legge === 'occhi')));
   console.log('errori', errs.slice(0, 5)); await b.close();
 })();
 

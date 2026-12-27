@@ -21,7 +21,7 @@ require('fs').mkdirSync('/tmp/vs', { recursive: true });
   await H.screenshot({ path: '/tmp/vs/2-gioco-host.png' });
   await C.screenshot({ path: '/tmp/vs/3-gioco-client.png' });
   // privacy: il client non vede la mano dell'host
-  const priv = await C.evaluate(() => window.SQ_VSUI.APP.V.giocatori.filter(g => g.id !== window.SQ_VSUI.APP.V.io).every(g => g.mano.length === 0));
+  const priv = await C.evaluate(() => window.SQ_VSUI.APP.V.giocatori.filter(g => g.id !== window.SQ_VSUI.APP.V.io).every(g => g.mano.length === 0 || window.SQ_VSUI.APP.V.legge === 'occhi'));
   console.log('privacy client ok', priv);
   // il bot pensa in tempo reale: si parte dallo strato 9 (in fretta fino in fondo); con --intera dall'inizio, anche 5 minuti
   if (!process.argv.includes('--intera')) await H.evaluate(() => { for (const g of window.SQ_VSUI.APP.sess.S.giocatori) g.strato = 9; });
