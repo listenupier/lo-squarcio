@@ -20,7 +20,7 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinta per chi ce l'ha, miniatura per gli altri: ognuno per conto suo
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20261225f';
+  const VERSIONE = '20261227m';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -35,9 +35,10 @@
     pip: { file: 'pip', alto: 0.93, guarda: 1, fronte: { lati: 0.447, piede: 0.555 }, retro: { lati: 0.437, piede: 0.492 } },
     lyra: { file: 'lyra', alto: 1.3, guarda: 1, fronte: { lati: 0.347, piede: 0.473 }, retro: { lati: 0.35, piede: 0.397 } },
     vesper: { file: 'vesper', alto: 1.3, guarda: 1, fronte: { lati: 0.4, piede: 0.52 }, retro: { lati: 0.398, piede: 0.477 } },
-    harkul: { file: 'harkul', alto: 1.18, guarda: 1, fronte: { lati: 0.378, piede: 0.476 }, retro: { lati: 0.388, piede: 0.455 } },
-    veyrn: { file: 'veyrn', alto: 0.88, guarda: 1, fronte: { lati: 0.533, piede: 0.478 }, retro: { lati: 0.527, piede: 0.466 } },
-    sodd: { file: 'sodd', alto: 1.22, guarda: 1, fronte: { lati: 0.567, piede: 0.563 }, retro: { lati: 0.576, piede: 0.49 } }
+    /* provvisori (Pietro, 27 dic: «devono essere mostri»): topo di sentina, medusa e bestia da soma, ritagliati dai dipinti con scripts/asset/ritaglia.py; di spalle si usa la stessa figura */
+    harkul: { file: 'harkul', alto: 0.98, guarda: 1, fronte: { lati: 0.908, piede: 0.505 }, retro: { lati: 0.908, piede: 0.505 } },
+    veyrn: { file: 'veyrn', alto: 1.4, guarda: 1, fronte: { lati: 0.479, piede: 0.488 }, retro: { lati: 0.479, piede: 0.488 } },
+    sodd: { file: 'sodd', alto: 1.45, guarda: 1, fronte: { lati: 0.73, piede: 0.468 }, retro: { lati: 0.73, piede: 0.468 } }
   };
   const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra', 'tiefling|warlock': 'vesper' };
   Object.assign(DIPINTE, ASSET.figure);
