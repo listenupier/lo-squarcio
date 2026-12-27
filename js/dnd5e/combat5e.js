@@ -188,7 +188,7 @@
       emetti(s, eventi, { tipo: 'rivelato', id: att.id, testo: `${att.nome} esce dall'ombra.` });
     }
     const base = {
-      tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, tot: r.tot,
+      tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, dist: G.distanza(att, bers), tot: r.tot,
       tiro: { dado: 'd20', valore: r.tiro, dadi: r.dadi, mod: r.mod, totale: r.tot, contro: r.ca, vantaggio: r.vantaggio,
         esito: r.crit ? 'critico' : r.colpito ? 'successo' : r.fumble ? 'fallimento critico' : 'fallimento' },
       colpito: r.colpito, crit: r.crit, danni: r.danni, motivi: r.motivi
@@ -349,7 +349,7 @@
   function infliggi(s, att, bers, quantita, tipo, eventi, rng, testo) {
     const d = DN.applicaDanno(bers, quantita, tipo, {});
     impara(s, att, bers, tipo, eventi);
-    emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, testo: `${testo}${d.inflitti !== quantita ? `: ne arrivano ${d.inflitti}, per le sue difese o debolezze` : ''}.` });
+    emetti(s, eventi, { tipo: 'danno', da: att.id, a: bers.id, inflitti: d.inflitti, tipoDanno: tipo, testo: `${testo}${d.inflitti !== quantita ? `: ne arrivano ${d.inflitti}, per le sue difese o debolezze` : ''}.` });
     MC.ferito(s, att, bers, d.inflitti);
     dopoDanno(s, bers, d, eventi, rng);
     RP.abbattuto(s, att, bers, eventi, { emetti });
@@ -388,6 +388,7 @@
     const passi = G.percorso(raggiunte, dest);
     const tirati = trascinati(s, c).slice(0, 1);
     let prev = { x: c.x, y: c.y };
+    const partenza = [c.x, c.y], via = []; // la strada davvero fatta: la mappa la fa vedere casella per casella
     let costoPrev = 0;
     for (const p of passi) {
       if (!s.turno.disimpegno) {
@@ -410,6 +411,7 @@
       costoPrev = costo;
       c.x = p.x;
       c.y = p.y;
+      via.push([p.x, p.y]);
       for (const t of tirati) {
         // il trascinato segue solo se la casella lasciata è libera e gli è accanto; altrimenti la presa salta
         const altri = lista(s).some((o) => o !== t && o !== c && o.stato !== 'morto' && o.x === prev.x && o.y === prev.y);
@@ -432,7 +434,7 @@
       if (c.stato !== 'attivo') break;
     }
     if (costoPrev > 0) {
-      emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, testo: `${c.nome} si muove.` });
+      emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, da: partenza, via, testo: `${c.nome} si muove.` });
     }
     spostaSeSovrapposto(s, c);
     verificaPrese(s, eventi);
@@ -524,9 +526,10 @@
       CO.aggiungi(bers, 'afferrato', { fonte: c.id, dati: { cd } });
       emetti(s, eventi, { ...base, testo: `${c.nome} afferra ${bers.nome}.` });
     } else if (destSpinta) {
+      const partenza = [bers.x, bers.y];
       bers.x = destSpinta.x;
       bers.y = destSpinta.y;
-      emetti(s, eventi, { ...base, testo: `${c.nome} spinge indietro ${bers.nome}.` });
+      emetti(s, eventi, { ...base, spinto: { da: partenza, via: [[bers.x, bers.y]] }, testo: `${c.nome} spinge indietro ${bers.nome}.` });
       verificaPrese(s, eventi);
     } else {
       CO.aggiungi(bers, 'prono');

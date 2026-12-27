@@ -3,6 +3,7 @@
    Uso: node scripts/registra-scontro.js <cartella del gioco> <uscita.mp4> [secondi=20] [strato=0] [pc|tel] [seme=1]
    QUERY='&eroe=3d' aggiunge parametri all'indirizzo.
    Con SCENA=mosse mette in fila attacco, colpo subito, parata, schivata, critico e cura: gli eventi sono recitati, gesti e numeri sono quelli del gioco.
+   Con SCENA=prove: camminata attorno agli ostacoli, scatto, spinta, sparizione, ogni arma che vola e ogni elemento, magie ad area.
    Con SCENA=giro il primo eroe gira attorno a un nemico: si vede come si volta da ogni lato.
    Con TRATTO='5,10' registra solo quei secondi: più tratti insieme, poi uniti con ffmpeg, fanno prima.
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
@@ -14,7 +15,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
-const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',MOSSE=GIRO||process.env.SCENA==='mosse';
+const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='mosse';
 const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?844:1280,H=TEL?390:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
@@ -40,6 +41,8 @@ function orologio(seme){
   window.setTimeout=(f,ms=0,...a)=>{timer.set(++n,{t:T+Math.max(0,+ms||0),f,a});return n};
   window.setInterval=(f,ms=0,...a)=>{timer.set(++n,{t:T+Math.max(1,+ms||0),f,a,ogni:Math.max(1,+ms||0)});return n};
   window.clearTimeout=window.clearInterval=i=>{timer.delete(i)};
+  /* i fotogrammi che non si registrano avanzano senza disegnare: con TRATTO ogni pezzo parte subito */
+  for(const P of [window.WebGLRenderingContext,window.WebGL2RenderingContext])if(P)for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const f=P.prototype[k];if(f)P.prototype[k]=function(...a){if(!window.__salta)return f.apply(this,a)}}
   window.__passo=dt=>{T+=dt;
     for(const [i,x] of [...timer].sort((a,b)=>a[1].t-b[1].t))if(x.t<=T&&timer.has(i)){if(x.ogni)x.t=T+x.ogni;else timer.delete(i);if(typeof x.f==='function')try{x.f(...x.a)}catch(e){console.error(e)}}
     const l=raf;raf=[];for(const x of l)try{x[1](T)}catch(e){console.error(e)}
@@ -66,15 +69,28 @@ function recita(voce){
   if(!window.__pronta){window.__pronta=1;const posti={pg:[4,4],n:[5,4],amico:[1,4],n2:[2,4]};for(const k in posti){const q=window.__demo.scontro.creature[id[k]];[q.x,q.y]=posti[k];q.hp=q.hpMax=20}
     const d=document.createElement('div');d.id='didascalia';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;font:italic 600 26px "Playfair Display",serif;color:#efe4cc;text-shadow:0 2px 8px #000,0 0 3px #000';document.body.appendChild(d);
     const st=document.createElement('style');st.textContent='.sv4-tit{visibility:hidden}';document.head.appendChild(st);window.__demo.eventi=[]}
-  if(voce[3]){const q=window.__demo.scontro.creature;[q[id.n].x,q[id.n].y]=[4,4];[q[id.pg].x,q[id.pg].y]=voce[3]}
+  if(voce[3]&&!Array.isArray(voce[3])){for(const k in voce[3]){const q=window.__demo.scontro.creature[id[k]];[q.x,q.y]=voce[3][k];q.hp=q.hpMax}}
+  else if(voce[3]){const q=window.__demo.scontro.creature;[q[id.n].x,q[id.n].y]=[4,4];[q[id.pg].x,q[id.pg].y]=voce[3]}
   document.getElementById('didascalia').textContent=voce[1];
-  const E=window.__demo.eventi;for(const e of voce[2]||[])E.push({id:(E.length?E[E.length-1].id:0)+1,inflitti:0,crit:false,...e,a:id[e.a],...(e.da?{da:id[e.da]}:{}),...(e.su?{su:id[e.su]}:{})});
+  const E=window.__demo.eventi;for(const e of voce[2]||[])E.push({id:(E.length?E[E.length-1].id:0)+1,inflitti:0,crit:false,...e,a:id[e.a],...(typeof e.da==='string'?{da:id[e.da]}:{}),...(e.su?{su:id[e.su]}:{})});
   window.__render();
 }
 const VOCI=GIRO?[[0,'',[]],...[[3,4],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3],[3,3]].map((c,i)=>[.1+i*.8,'',[],c])]:[[0,'',[]],[.8,'Attacco',[{tipo:'colpo',da:'pg',a:'n',inflitti:7,colpito:true,stileVfx:'lama'}]],[3.2,'Colpo subito',[{tipo:'colpo',da:'n',a:'pg',inflitti:4,colpito:true,stileVfx:'lama'}]],
   [5.6,'Parata',[{tipo:'mancato',colpito:false,da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[8,'Colpo a vuoto',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'vuoto',stileVfx:'lama'}]],
   [10.4,'Schivata',[{tipo:'gesto',a:'amico',gesto:'schivata'}]],[12,'Schivata',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'schivata',stileVfx:'lama'}]],
   [14.4,'Colpo critico',[{tipo:'colpo',da:'pg',a:'n',inflitti:15,crit:true,colpito:true,stileVfx:'lama'}]],[17,'Cura',[{tipo:'cura',a:'pg',inflitti:6,colpito:true,stileVfx:'cura'}]],[19.2,'',[]]];
+/* ogni riga: secondo, didascalia, eventi, posti. Il passo porta la strada vera, come la manda il motore */
+const colpo=(da,a,colpo4,altro={})=>({tipo:'colpo',da,a,inflitti:6,colpito:true,stileVfx:'lama',colpo4,...altro}),vola=(cosa,elem,dist=4)=>({come:'volo',cosa,dist,...(elem?{elem}:{})});
+const passo=(a,da,via,modo='piedi')=>({tipo:'passo',a,da,via,modo});
+const VOCI_PROVE=[[0,'',[],{pg:[1,2],amico:[0,3],n:[5,4],n2:[6,1]}],
+  [.6,'Camminata',[passo('pg',[1,2],[[1,3],[2,4],[3,4],[4,4]])],{pg:[4,4]}],
+  [3,'Mazzata',[colpo('pg','n',{come:'mischia',segno:'botta',dist:1})]],[4.6,'Taglio',[colpo('n','pg',{come:'mischia',segno:'taglio',dist:1})]],[6.2,'Stoccata',[colpo('pg','n',{come:'mischia',segno:'punta',dist:1})]],[7.8,'Morso',[colpo('n','pg',{come:'mischia',segno:'morso',dist:1})]],
+  [9.4,'Spinta',[{tipo:'gesto',a:'pg',su:'n',manovra:'spintone'},passo('n',[5,4],[[6,4]],'spinta')],{n:[6,4]}],
+  [11,'Freccia',[colpo('amico','n',vola('freccia',null,6))]],[12.6,'Giavellotto',[colpo('amico','n',vola('asta',null,6))]],[14.4,'Pugnale tirato',[colpo('amico','n',vola('lama',null,6))]],[16,'Giavellotto a vuoto',[{...colpo('amico','n',vola('asta',null,6)),tipo:'mancato',colpito:false,difesa:'vuoto'}]],
+  [17.8,'Dardo di fuoco',[colpo('amico','n',vola('globo','fuoco',6))]],[19.6,'Raggio di gelo',[colpo('amico','n',vola('raggio','freddo',6))]],[21.2,'Necrotico',[colpo('amico','n',vola('globo','necrotico',6))]],[22.8,'Fiamma sacra',[colpo('amico','n',vola('dallalto','radioso',6))]],
+  [24.4,'Palla di fuoco',[{tipo:'gesto',a:'amico',magia:'palla_fuoco',su:'amico',zona:{area:'sfera',cella:[5,3]}},{...colpo('amico','n',{come:'addosso',elem:'fuoco',dist:6})},{...colpo('amico','n2',{come:'addosso',elem:'fuoco',dist:6})}]],
+  [26.8,'Passo velato',[passo('amico',[0,3],[[2,5]],'lampo')],{amico:[2,5]}],[28.4,'Scatto',[{tipo:'gesto',a:'amico',gesto:'scatto'},passo('amico',[2,5],[[1,4],[1,3],[1,2],[1,1],[1,0]])],{amico:[1,0]}],[30.4,'',[]]];
+if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
@@ -88,7 +104,11 @@ const VOCI=GIRO?[[0,'',[]],...[[3,4],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3],[3,3]].
   if(MOSSE){await p.evaluate(recita,VOCI[0]);for(let i=0;i<120;i++)await passo()} // il primo attacco vero finisce fuori campo
   if(process.env.FOTO){ /* con SCENA=mosse: solo questi istanti, in secondi */ for(let i=0,k=process.env.FOTO.split(',').map(s=>Math.round(+s*FPS));i<=Math.max(...k);i++){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);await passo();if(k.includes(i))await p.screenshot({path:uscita+'-'+(i/FPS).toFixed(2)+'.png'})}console.log([...new Set(errori)]);process.exit()}
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scontro-')),tot=Math.round(+secondi*FPS),[DA,FINO]=(process.env.TRATTO||`0,${secondi}`).split(',').map(x=>Math.round(+x*FPS));let attesa=20;
+  const saltaA=(PROVE||MOSSE)?DA-FPS*2:0; // nelle scene recitate, fino a due secondi prima del pezzo si avanza a passi lunghi
   for(let i=0;i<tot;i++){
+    if(i<saltaA&&i%6){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);continue}
+    if(i<saltaA){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);await p.evaluate(dt=>window.__passo(dt),DT*6);continue}
+    if(i===Math.max(0,saltaA)||i===DA)await p.evaluate(s=>{window.__salta=s},i<DA);
     if(HOME){if(i===Math.round(1.5*FPS))await p.evaluate(()=>document.querySelector('[data-u^="rapida:"]').click())}
     else if(MOSSE){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v)}
     else if(--attesa<=0){const m=await p.evaluate(mossa);if(m)console.log((i/FPS).toFixed(1)+'s',m);attesa=m==='sceglie'?18:m==='muovi'?30:m==='attacca'?24:m?20:4}

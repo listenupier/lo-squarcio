@@ -67,6 +67,7 @@
     return { scala: 1 + 0.3 * Math.abs(Math.sin(3 * Math.PI * u)), opacita: 0.95 * (1 - u * u) };
   }
   /* ---------- movimento casella per casella e colpo subito ---------- */
+  const VOLTA_MS = 190;        // quanto ci mette una figura a voltarsi
   const PASSO_MS = 110;        // un passo di pedina
   const PERCORSO_MAX_MS = 880; // un percorso lungo accelera, non dura all'infinito
   const SALTO = 0.07;          // altezza del passo (in caselle)
@@ -74,12 +75,12 @@
   const DIREZIONI = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
   /* percorso su griglia a 8 direzioni che evita i muri (celle === 1) senza tagliare gli spigoli; partenza esclusa */
-  function percorsoGriglia(mappa, da, a) {
+  function percorsoGriglia(mappa, da, a, presenti = null) {
     if (!da || !a || (da.x === a.x && da.y === a.y)) return [];
     const cols = (mappa && mappa.cols) || 0;
     const rows = (mappa && mappa.rows) || 0;
     const celle = (mappa && mappa.celle) || [];
-    const muro = (x, y) => x < 0 || y < 0 || x >= cols || y >= rows || Boolean(celle[y] && celle[y][x] === 1);
+    const muro = (x, y) => x < 0 || y < 0 || x >= cols || y >= rows || Boolean(celle[y] && celle[y][x] > 0) || Boolean(presenti && !(x === a.x && y === a.y) && presenti.has(x + ',' + y));
     const k = (x, y) => x + ',' + y;
     const prima = new Map([[k(da.x, da.y), null]]);
     const coda = [[da.x, da.y]];
@@ -99,6 +100,7 @@
       for (let c = [a.x, a.y]; c && !(c[0] === da.x && c[1] === da.y); c = prima.get(k(c[0], c[1]))) out.unshift({ x: c[0], y: c[1] });
       return out;
     }
+    if (presenti) return percorsoGriglia(mappa, da, a); // chiuso da altre figure: si passa in mezzo
     // irraggiungibile secondo la mappa (es. spinta): passi in linea d'aria
     const out = [];
     let x = da.x, y = da.y;
@@ -329,6 +331,9 @@
       evidenziaCelle() { renderPending = true; },
       posizioneSchermo() { return null; },
       gesto() { return 0; },
+      strada() {},
+      corpoSchermo() { return null; },
+      cellaSchermo() { return null; },
       evidenziaPedina() { renderPending = true; return false; },
       toggleVista() {
         vista = vista === 'iso' ? 'topdown' : 'iso';
@@ -563,6 +568,7 @@
       giro: 0,
       pietra: null,
       morenti: [],
+      vie: new Map(), // pedina -> { via, modo, dopo }: la prossima mossa come l'ha fatta il motore
       segni: [],
       scie: [],
       stretta: null,
@@ -720,8 +726,9 @@
       if (d) {
         f.rotation.set(0, g, 0);
         const otto = d.otto ? S.latoOtto(entry.rotta || 0, g) : null; // fotografata da 8 lati: si volta davvero, niente specchio
-        const verso = d.otto ? d.guarda : entry.verso;
-        const spalle = !d.otto && Boolean(entry.spalle);
+        // una figura dipinta non si specchia di colpo: si stringe come chi ruota su se stesso, a metà giro cambia lato e si riapre
+        const verso = d.otto ? d.guarda : entry.versoVisto === undefined ? entry.verso : entry.versoVisto;
+        const spalle = !d.otto && Boolean(entry.versoVisto === undefined ? entry.spalle : entry.spalleViste);
         if (f.userData.otto !== otto || f.userData.verso !== verso || f.userData.spalle !== spalle || f.userData.ingrandita !== state.ingrandita) {
           f.userData.otto = otto;
           f.userData.verso = verso;
@@ -746,6 +753,8 @@
           davanti.material.userData.lato.value = q.specchiata ? -1 : 1; // il filo di luce resta a destra anche se la figura si gira
         }
         piegaDipinta(f, posa);
+        const vela = entry.vela === undefined ? 1 : entry.vela;
+        if (f.userData.vela !== vela) { f.userData.vela = vela; [1, 0.4, 0.62].forEach((o, i) => { f.children[i].material.opacity = o * vela; }); }
       } else {
         const eroe = f.userData.eroe;
         f.rotation.set(0, 0, posa.inclina - posa.dir * posa.piega * 0.7);
@@ -784,9 +793,9 @@
       const p = f.children[0].geometry.attributes.position, o = f.children[2].geometry.attributes.position, nx = FITTA[0] + 1;
       for (let i = 0; i < p.count; i++) {
         const [X, Y0] = piega(x + ((i % nx) / FITTA[0]) * largo, alto + (Math.floor(i / nx) / FITTA[1]) * (basso - alto), alto, largo, posa, posa.dir);
-        const Y = Y0 + posa.y;
-        p.setXYZ(i, X, Y, 0);
-        o.setXYZ(i, X + O.x * Y, 0, O.z * Y);
+        const Y = Y0 + posa.y, S = X * (posa.largo === undefined ? 1 : posa.largo);
+        p.setXYZ(i, S, Y, 0);
+        o.setXYZ(i, S + O.x * Y, 0, O.z * Y);
       }
       p.needsUpdate = o.needsUpdate = true;
     }
@@ -850,7 +859,7 @@
         if (dist < vicino) { vicino = dist; meta = t; }
       }
       entry.poi = null;
-      if (!meta) return;
+      if (!meta || (entry.moto && entry.moto.andatura === 'spinta')) return;
       const fermo = { verso: entry.verso, spalle: false, guarda: entry.guarda };
       gira(fermo, meta.x - tok.x, meta.y - tok.y);
       if (entry.moto) entry.poi = fermo; else Object.assign(entry, fermo);
@@ -1008,9 +1017,10 @@
         vivo = true;
       }
       if (terra || entry.giu > 0) { const g = entry.giu * entry.giu; p.inclina += -p.dir * 1.38 * g; p.y += 0.1 * g; if (terra) { entry.posa = p; return vivo; } }
-      if (entry.moto) {
-        const m = entry.moto, n = m.punti.length - 1;
-        unisci(G.cammina(clamp01((now - m.start) / m.ms) * n, entry.andatura));
+      if (entry.moto && now >= entry.moto.start) {
+        const m = entry.moto, u = clamp01((now - m.start) / m.ms), s = G.andamento(u, m.rampa), corre = Math.min(1, Math.min(u, 1 - u) / m.rampa); // il busto si sporge mentre prende velocità, si raddrizza quando frena
+        if (!m.lampo) { const q = G.cammina((m.passi * s) / 2, m.andatura); q.piega *= corre; if (u > 1 - m.rampa && m.andatura !== 'spinta') q.piega -= 0.05 * Math.sin(Math.PI * (1 - u) / m.rampa); unisci(q, m.andatura === 'spinta' ? m.indietro : undefined); }
+        else { const via = u < 0.5 ? 1 - u * 2 : u * 2 - 1; entry.vela = via; p.largo = 0.25 + 0.75 * via; p.alto *= 1 + 0.35 * (1 - via); p.y += 0.12 * (1 - via); }
       } else {
         unisci(G.respiro(now, seme));
         if (entry.andatura === 'schivata') { const q = G.guardia(now, seme), a = S4().assi(state.giro); unisci(q); p.x += a.dx * q.lato; p.z += a.dz * q.lato; }
@@ -1022,14 +1032,29 @@
         if (t <= 0) return true;
         const q = G.gesto(g.nome, t);
         unisci(q, versoSchermo(entry, g.dx, g.dz));
-        p.x += g.dx * q.avanti - g.dz * q.lato;
-        p.z += g.dz * q.avanti + g.dx * q.lato;
+        p.x += g.dx * q.avanti * g.forza - g.dz * q.lato;
+        p.z += g.dz * q.avanti * g.forza + g.dx * q.lato;
         return true;
       });
+      // a terra ma vivo: si tiene basso su un ginocchio finché non si rialza
+      const basso = (entry.token.condizioni || []).includes('a terra') ? 1 : 0;
+      if ((entry.chino || 0) !== basso) { entry.chino = (entry.chino || 0) + Math.sign(basso - (entry.chino || 0)) * 0.08; if (Math.abs(basso - entry.chino) < 0.09) entry.chino = basso; vivo = true; }
+      if (entry.chino) { p.alto *= 1 - 0.3 * entry.chino; p.piega += 0.2 * entry.chino; p.inclina -= p.dir * 0.16 * entry.chino; }
+      // chi entra in vista a scontro cominciato esce dal buio, non compare di colpo
+      if (entry.vela < 1 && !(entry.moto && entry.moto.lampo)) { entry.vela = Math.min(1, entry.vela + 0.06); vivo = true; }
+      // ci si volta: mezzo giro per stringersi, mezzo per riaprirsi
+      if (entry.versoVisto === undefined) { entry.versoVisto = entry.verso; entry.spalleViste = Boolean(entry.spalle); }
+      if (!entry.volta && (entry.versoVisto !== entry.verso || entry.spalleViste !== Boolean(entry.spalle))) entry.volta = { start: now, girato: false };
+      if (entry.volta) {
+        const u = (now - entry.volta.start) / VOLTA_MS;
+        if (u >= 0.5 && !entry.volta.girato) { entry.volta.girato = true; entry.versoVisto = entry.verso; entry.spalleViste = Boolean(entry.spalle); }
+        if (u >= 1) entry.volta = null; else p.largo = (p.largo === undefined ? 1 : p.largo) * Math.max(0.12, Math.abs(Math.cos(Math.PI * clamp01(u))));
+        vivo = true;
+      }
       const chi = entry.figura && entry.figura.userData;
       if (chi && (chi.eroe || (chi.dipinta && chi.dipinta.otto))) {
         const m = entry.moto, g = entry.gesti.find((q) => now > q.inizio);
-        if (chi.eroe) p.mosse = root.SQ_EROE3D.mosse(now, m ? clamp01((now - m.start) / m.ms) * (m.punti.length - 1) : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
+        if (chi.eroe) p.mosse = root.SQ_EROE3D.mosse(now, m ? G.andamento((now - m.start) / m.ms, m.rampa) * m.lungo : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
         // da fermo resta un po' voltato verso chi guarda, così si vede il viso; quando cammina o colpisce va dritto dove deve
         const meta = m || g ? rottaVera(entry) : rottaDaFermo(entry);
         if (entry.rotta === undefined) entry.rotta = meta;
@@ -1053,9 +1078,9 @@
       }
       return meglio;
     }
-    function fai(entry, nome, d, quando) {
+    function fai(entry, nome, d, quando, forza = 1) {
       entry.gesti = (entry.gesti || []).filter((g) => g.nome !== nome);
-      entry.gesti.push({ nome, inizio: quando, dx: d.dx, dz: d.dz });
+      entry.gesti.push({ nome, inizio: quando, dx: d.dx, dz: d.dz, forza });
     }
     /* fa vedere un evento dello scontro (js/ui.js). Torna tra quanti ms arriva il colpo, per sangue e numeri. */
     function mostraGesto(ev) {
@@ -1070,12 +1095,19 @@
         let d = { dx: -(su.verso || 1) * S4().assi(state.giro).dx, dz: -(su.verso || 1) * S4().assi(state.giro).dz };
         if (chi) {
           d = verso(chi, su);
-          const nome = ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : ev.crit ? 'colpaccio' : 'affondo';
-          const parte = chi.moto ? Math.max(0, chi.moto.start + chi.moto.ms - ora) : 0; // prima arriva, poi colpisce
-          chi.poi = null;
-          gira(chi, d.dx, d.dz);
-          fai(chi, nome, d, ora + parte);
-          attesa = parte + G.GESTI[nome].colpo * G.GESTI[nome].ms;
+          const C = root.SQ_COLPI4, c4 = C && ev.colpo4;
+          const parte = Math.max(0, ...[chi, su].map((e) => (e.moto ? e.moto.start + e.moto.ms - ora : 0))); // prima si arriva, poi si colpisce
+          if (c4 && c4.come === 'addosso') attesa = Math.max(0, (chi.arrivo || 0) - ora); // il gesto è già stato fatto: qui il danno arriva
+          else {
+            const nome = (c4 && C.gesto(c4, ev.crit)) || (ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : ev.crit ? 'colpaccio' : 'affondo');
+            // chi è in diagonale o ha un'arma lunga deve entrare di più, o il colpo cade a vuoto a metà casella
+            const vicino = c4 ? c4.come === 'mischia' : d.lontano < 2.4;
+            chi.poi = null;
+            const volta = () => { gira(chi, d.dx, d.dz); requestRender(); };
+            if (parte > 0) setTimeout(() => { if (!state.disposed) volta(); }, parte); else volta();
+            fai(chi, nome, d, ora + parte, vicino ? Math.max(0.9, Math.min(1.9, 1 + (d.lontano - 1) * 0.9)) : 1);
+            attesa = parte + G.GESTI[nome].colpo * G.GESTI[nome].ms + (c4 ? C.voloMs(c4) : 0); // chi riceve reagisce quando la freccia arriva, non quando parte
+          }
         }
         if (ev.tipo === 'colpo') {
           fai(su, 'contraccolpo', d, ora + attesa);
@@ -1093,6 +1125,16 @@
       }
       if (ev.tipo === 'cura') { if (su && !RID) { fai(su, 'potere', { dx: 0, dz: 0 }, ora); segna(su, 'fiato', false, true); } return 0; }
       if (ev.tipo !== 'gesto' || !su) return 0;
+      if (ev.manovra) { // spinta o presa: tutte e due le mani; se resiste, chi la subisce si pianta
+        const lui = state.tokenEntries.get(ev.su);
+        if (!lui || RID) return 0;
+        const d = verso(su, lui);
+        gira(su, d.dx, d.dz);
+        fai(su, 'spintone', d, ora);
+        if (ev.manovra === 'resiste') fai(lui, 'parata', d, ora + 90);
+        requestRender();
+        return G.GESTI.spintone.colpo * G.GESTI.spintone.ms;
+      }
       const v = ev.potere ? G.POTERI[ev.potere] : ev.magia ? { gesto: 'magia', segno: 'cerchio' } : G.mossa(ev.gesto);
       if (!v) return 0;
       const altro = ev.su && ev.su !== ev.a ? state.tokenEntries.get(ev.su) : null;
@@ -1100,9 +1142,15 @@
       const d = nem ? verso(su, nem) : { dx: su.verso || 1, dz: 0 };
       if (v.andatura === 'schivata' || (v.andatura && su.token.turno)) su.andatura = v.andatura;
       if (!RID) fai(su, v.gesto, d, ora);
+      let arrivo = 0;
+      if (!RID && (ev.colpo4 || ev.zona)) { // la magia parte da qui e cade più tardi: il danno aspetta
+        arrivo = G.GESTI[v.gesto].colpo * G.GESTI[v.gesto].ms + (ev.colpo4 ? root.SQ_COLPI4.voloMs(ev.colpo4) : ev.zona.area === 'sfera' || ev.zona.area === 'muro' ? 360 : 0);
+        su.arrivo = ora + arrivo + (ev.zona ? 220 : 0);
+        gira(su, d.dx, d.dz);
+      }
       segna(v.sulBersaglio && altro ? altro : su, v.segno, v.rosso, v.colonna, v.andatura === 'schivata');
       requestRender();
-      return 0;
+      return arrivo;
     }
     /* segno a terra (e, per i poteri di luce, una colonna che scende): si allarga, gira e svanisce */
     const segniTex = {};
@@ -1144,7 +1192,7 @@
     /* segni, scie e ripresa a ogni fotogramma; vero se c'è ancora qualcosa da finire */
     function muoviScena(now) {
       let vivo = false;
-      for (const e of state.tokenEntries.values()) if (!RID && ((e.moto && e.andatura === 'scatto') || (e.gesti || []).some((g) => g.nome === 'scarto' && now > g.inizio && now < g.inizio + 260))) lasciaScia(e, now);
+      for (const e of state.tokenEntries.values()) if (!RID && ((e.moto && now >= e.moto.start && ['scatto', 'spinta'].includes(e.moto.andatura)) || (e.gesti || []).some((g) => g.nome === 'scarto' && now > g.inizio && now < g.inizio + 260))) lasciaScia(e, now);
       state.scie = state.scie.filter((s) => {
         const t = (now - s.start) / 340;
         if (t >= 1) { tokenGroup.remove(s.m); s.m.geometry.dispose(); s.m.material.map = null; s.m.material.dispose(); return false; }
@@ -1197,12 +1245,15 @@
         if (entry.moto) {
           const m = entry.moto;
           const t = m.ms > 0 ? (now - m.start) / m.ms : 1;
-          const p = puntoLungoPercorso(m.punti, t);
+          const p = m.strada ? G4().sullaStrada(m.strada, m.lampo ? (t < 0.5 ? 0 : m.lungo) : G4().andamento(t, m.rampa) * m.lungo) : puntoLungoPercorso(m.punti, t);
           entry.root.position.x = p.x;
           entry.root.position.z = p.z;
           entry.root.position.y = state.v4 ? 0 : p.y;
+          // a ogni curva si guarda dove si va; chi arretra o viene spinto no
+          if (m.strada && !m.lampo && t >= 0 && t < 1 && !['disimpegno', 'spinta'].includes(m.andatura)) gira(entry, Math.abs(p.dx) < 0.3 ? 0 : p.dx, Math.abs(p.dz) < 0.3 ? 0 : p.dz);
           if (t >= 1) {
             entry.moto = null;
+            entry.vela = 1;
             if (entry.poi) { Object.assign(entry, entry.poi); entry.poi = null; } // arrivato: si volta verso l'avversario
             entry.root.position.y = 0;
             if (entry.token && entry.token.turno && !RID) entry.rimbalzoDa = now;
@@ -1242,15 +1293,16 @@
       state.morenti = state.morenti.filter((m) => {
         const t = (now - m.start) / MORTE_MS;
         if (t >= 1) { buttaPedina(m.entry); return false; }
-        const cade = Math.min(1, Math.max(0, (t - 0.14) / 0.36));
-        const resta = 1 - Math.min(1, Math.max(0, (t - 0.55) / 0.45));
+        const via = m.entry.celato;
+        const cade = via ? 0 : Math.min(1, Math.max(0, (t - 0.14) / 0.36));
+        const resta = via ? Math.max(0, 1 - t * 2.6) : 1 - Math.min(1, Math.max(0, (t - 0.55) / 0.45));
         const f = m.entry.figura;
         if (f && !RID && m.asse) f.quaternion.setFromAxisAngle(m.asse, 1.4 * cade * cade).multiply(m.da); // cade di fianco, attorno ai piedi
         m.entry.root.traverse((o) => { if (o.material && o.material.opacity !== undefined) {
           if (o.userData.pieno === undefined) { o.userData.pieno = o.material.opacity; o.material.transparent = true; }
           o.material.opacity = o.userData.pieno * resta;
         } });
-        if (f && t < 0.14) f.children[0].material.color.setRGB(1.6, 0.35, 0.35);
+        if (f && t < 0.14 && !via) f.children[0].material.color.setRGB(1.6, 0.35, 0.35);
         else if (f) f.children[0].material.color.copy(m.tinta).multiplyScalar(1 - 0.45 * cade);
         active = true;
         return true;
@@ -1874,7 +1926,8 @@
       p.hpFill.material.color.setHex(p.nemico ? S4().COLORI.rossoVivo : S4().COLORI.osso);
     }
 
-    function aggiornaPedine(tokens = []) {
+    function aggiornaPedine(tokens = [], { celati = [] } = {}) {
+      const giaInCampo = state.tokenEntries.size > 0 && !state.mappaNuova;
       state.tokens = Array.isArray(tokens) ? tokens : [];
       if (!state.mappa) return;
       const cols = state.mappa.cols || 10;
@@ -2011,7 +2064,8 @@
             targetZ: wp.z,
             token: tok,
             figura: null,
-            verso: tok.tipo === 'mostro' ? -1 : 1
+            verso: tok.tipo === 'mostro' ? -1 : 1,
+            vela: giaInCampo && state.v4 && !RID ? 0 : 1
           };
           state.tokenEntries.set(tok.id, entry);
         }
@@ -2021,15 +2075,27 @@
         const prima = entry.token;
         if (prima && (prima.x !== tok.x || prima.y !== tok.y)) {
           // parte da dov'è adesso (anche a metà di un passo precedente) e segue le caselle fino all'arrivo
-          const passi = percorsoGriglia(state.mappa, { x: prima.x, y: prima.y }, { x: tok.x, y: tok.y });
-          const ms = state.v4 && !RID ? G4().durata(passi.length, entry.andatura) : durataPercorso(passi.length, RID);
+          const via = state.vie.get(tok.id), fine = via && via.via[via.via.length - 1];
+          state.vie.delete(tok.id);
+          const presenti = new Set(tokens.filter((t) => t.id !== tok.id && t.hp > 0).map((t) => t.x + ',' + t.y));
+          // la strada è quella del motore, la stessa mostrata nell'anteprima; senza, se ne cerca una che non passi addosso a nessuno
+          const passi = fine && fine[0] === tok.x && fine[1] === tok.y ? via.via.map(([x, y]) => ({ x, y })) : percorsoGriglia(state.mappa, { x: prima.x, y: prima.y }, { x: tok.x, y: tok.y }, presenti);
           const punti = [{ x: entry.root.position.x, z: entry.root.position.z }]
             .concat(passi.map((c) => gridToWorld(c.x, c.y, cols, rows, TILE_SIZE)));
-          entry.moto = ms > 0 ? { punti, start: ora, ms } : null;
+          if (state.v4 && !RID) {
+            const G = G4(), modo = via && via.modo, andatura = modo === 'spinta' ? 'spinta' : entry.andatura === 'schivata' ? 'passo' : entry.andatura || 'passo';
+            const strada = G.strada(punti), lungo = strada[strada.length - 1].d;
+            const ms = modo === 'lampo' ? 520 : G.durata(lungo, andatura);
+            const [a, b] = [strada[0], strada[strada.length - 1]];
+            entry.moto = lungo > 0 ? { strada, lungo, punti, ms, andatura, lampo: modo === 'lampo', start: ora + ((via && via.dopo) || 0), passi: G.quantiPassi(lungo, andatura), rampa: Math.max(0.1, Math.min(0.5, andatura === 'spinta' ? 0.5 : 0.55 / Math.max(1, lungo))), indietro: versoSchermo(entry, b.x - a.x, b.z - a.z) < 0 ? 1 : -1 } : null;
+            if (modo === 'lampo') { segna(entry, 'cerchio'); entry.sf = 0; }
+            // chi si allontana fuori dal quadro non cammina nel vuoto: la vista lo segue
+            const r = renderer.domElement.getBoundingClientRect();
+            if (entry.moto && r.width && fuoriQuadro(puntoSchermo(gridToWorld(tok.x, tok.y, cols, rows, TILE_SIZE), 0.6), r)) state.centra = { daX: state.panX, daZ: state.panZ, aX: wp.x, aZ: wp.z, start: ora, ms: Math.max(CENTRA_MS, ms) };
+          } else { const ms = durataPercorso(passi.length, RID); entry.moto = ms > 0 ? { punti, start: ora, ms } : null; }
           // si gira verso dove va, a sinistra o a destra dello schermo
           const lato = (tok.x - prima.x) - (state.vista === 'iso' ? tok.y - prima.y : 0);
-          if (state.v4 && entry.andatura === 'disimpegno') { /* arretra senza dare le spalle */ }
-          else if (state.v4) gira(entry, tok.x - prima.x, tok.y - prima.y);
+          if (state.v4) { /* ci si volta strada facendo, curva per curva (stepAnimations) */ }
           else if (lato) entry.verso = Math.sign(lato);
         }
         if (state.v4) guardaAvversario(entry, tok);
@@ -2082,6 +2148,7 @@
           state.tokenEntries.delete(id);
           if (state.mappaNuova || !entry.figura) { buttaPedina(entry); continue; }
           const f = entry.figura;
+          entry.celato = celati.includes(id); // è vivo, ma nessuno lo vede più: svanisce nel buio, non cade
           if (entry.ombraVera) entry.ombraVera.visible = false;
           if (f.userData.dipinta) f.children[2].visible = false;
           f.children[1].visible = false;
@@ -2100,6 +2167,22 @@
 
     // dove sta la pedina sullo schermo (px, sopra la testa del segnalino): per i numeri di danno
     const vTmp = new THREE.Vector3();
+    /* un punto del campo sullo schermo: w = posizione a terra, quota = altezza in caselle */
+    function puntoSchermo(w, quota) {
+      camera.updateMatrixWorld();
+      vTmp.set(w.x, quota, w.z).project(camera);
+      return proiettaSuSchermo(vTmp, renderer.domElement.getBoundingClientRect());
+    }
+    /* petto o mano di chi è in campo, e quanto è grande lì una casella rispetto a 80 px: chi è in fondo ha colpi più piccoli */
+    function corpoSchermo(id, quota = 0.62) {
+      const e = state.tokenEntries.get(id);
+      if (!e || state.disposed) return null;
+      const p = e.root.position, S = state.v4 ? S4().assi(state.giro) : { dx: 1, dz: 0 }, q = (e.posa && e.posa.x) || 0, r = (e.posa && e.posa.z) || 0;
+      const w = { x: p.x + q + S.dx * (e.sf || 0), z: p.z + r + S.dz * (e.sf || 0) }, alto = (e.figura && e.figura.userData.altezza) || 1.1;
+      const c = puntoSchermo(w, alto * quota), l = puntoSchermo({ x: w.x + S.dx, z: w.z + S.dz }, alto * quota);
+      return c && l ? { ...c, k: Math.hypot(l.x - c.x, l.y - c.y) / 80 } : null;
+    }
+    const cellaSchermo = (x, y, quota = 0) => (state.mappa && !state.disposed ? puntoSchermo(gridToWorld(x, y, state.mappa.cols, state.mappa.rows, TILE_SIZE), quota) : null);
     function posizioneSchermo(idPedina) {
       const entry = state.tokenEntries.get(idPedina);
       if (!entry || state.disposed) return null;
@@ -2477,6 +2560,9 @@
       evidenziaCelle,
       posizioneSchermo,
       gesto: mostraGesto,
+      strada: (id, via) => { state.vie.set(id, via); }, // le caselle vere della prossima mossa di questa pedina
+      corpoSchermo,
+      cellaSchermo,
       evidenziaPedina,
       toggleVista,
       getVista() { return state.vista; },
