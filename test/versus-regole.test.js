@@ -511,7 +511,7 @@ test('personaggio: si sceglie solo l\'aspetto; la Vocazione arriva a caso e si c
 
 test('mostri: tutti dipinti, con una regola propria che cambia la forza', () => {
   const nel = [...new Set(K.mazzoSoglie().map(K.idDi))].map((x) => K.CARTE[x]).filter((c) => c.tipo === 'creatura');
-  assert.ok(nel.length >= 20); for (const c of nel) assert.ok(/^m_/.test(c.img) || K.DIPINTI.includes(c.img), c.id + ': niente figure a china nel mazzo');
+  assert.ok(nel.length >= 17); for (const c of nel) assert.ok(/^m_/.test(c.img) || K.DIPINTI.includes(c.img), c.id + ': niente figure a china nel mazzo');
   const S = tavolo(), a = g(S, 'd0'), sfida = (id) => { S.scontro = null; S.finestra = null; S.turno = { chi: 'd0', fase: 'scelta', n: 1 }; a.san = 20; a.mano.push(id + '#1'); assert.equal(R.applica(S, { type: 'sfida', uid: id + '#1' }, { dev: 'd0', ora: 0 }), null); return R.forzaCreature(S) - K.carta(id).forza; };
   a.equip = ['ascia_dei_pontieri#1', 'corazza_annerita#1'];
   assert.equal(sfida('strisciante'), -4, 'teme le asce'); assert.equal(sfida('bestia_da_cava'), 4, 'oggetto ingombrante'); assert.equal(sfida('carro_affamato'), 2, 'due oggetti');

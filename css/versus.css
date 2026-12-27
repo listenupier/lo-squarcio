@@ -523,7 +523,7 @@ input:focus{outline:none}
  .sc-nota{font-size:.82rem;line-height:1.2}
  .st h2,.le h2{font-size:3rem}.le>p,.st p{font-size:1rem}.de h2{font-size:2.1rem}
  .te-legge{padding-left:.7rem}.te-legge b{font-size:.92rem}.te-legge s{width:.7rem}
- .sc:has(.punta) figcaption b{visibility:hidden}.ti.perso::after{box-shadow:inset 0 0 5rem .8rem rgba(150,20,16,.75)}
+ .sc:has(.punta) figcaption b{visibility:hidden}.sc:has(.punta) .sc-reg{display:none}.ti.perso::after{box-shadow:inset 0 0 5rem .8rem rgba(150,20,16,.75)}
  .punta{padding:.15rem .6rem;font-size:.95rem}.punta small{font-size:.8rem}.punta+.punta{margin-left:-.8rem}
  .ma-deb{min-height:2.3rem;font-size:.95rem}
  .ri{gap:2rem}.ri h2{font-size:2.6rem}

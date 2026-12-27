@@ -55,7 +55,8 @@
   }
   // I nemici della campagna: entrano nel mazzo solo quando la loro figura è dipinta ed è un mostro (Pietro, 27 dic).
   // Quando arriva un disegno nuovo basta aggiungere qui il nome del file: forza e regole ci sono già.
-  const DIPINTI = ['nemico_02_ombrell', 'nemico_02_dovren', 'nemico_03_pellun'];
+  // Ombrell, Dovren e Pellun sono dipinti ma sembrano oggetti (balla, bilancia, ceppo): aspettano la versione mostro.
+  const DIPINTI = [];
   const CREATURE = Object.values(NEM.NEMICI).filter((n) => n.ruolo !== 'boss' && !(n.strato === 11 && n.ruolo === 'capo')).map(creatura);
   /* I mostri della Sfida: ognuno ha la sua regola. Generi: bestia, morto, ferro, nebbia, radice (alcuni oggetti valgono di più contro un genere). */
   const GENERI = { bestia: 'bestie', morto: 'morti', ferro: 'cose di ferro', nebbia: 'cose di nebbia', radice: 'cose di radice' };
