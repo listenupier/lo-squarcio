@@ -15,3 +15,14 @@ Chiesto da Pietro: nei primi capitoli scene e personaggi «non li vedi nemmeno»
 - Ricaricare la pagina non fa ripartire l'azione.
 - Immagine propria di una scena: `art/scena_<id>.webp`. Finché manca vale la riserva. `node scripts/scene-senza-immagine.js` dice quali mancano e quali sono ripetute.
 - I mezzi busti in `art/storia/` sono ritagli dei ritratti del 14 dicembre: provvisori.
+
+## Aggiornamento 27 dic 2026: i personaggi stanno dentro il luogo
+
+Sostituisce le parti sopra su `posti`, coordinate `{x, z}`, `grande` e `sulPalco`.
+
+- Ogni disegno di fondo ha un «quadro» in `js/content/quadri_v2.js`: orizzonte, altezza di una persona a una certa quota, contorno del pavimento, ingombri, posto del gruppo e del personaggio, entrata, uscita, luci, pezzi in primo piano che coprono chi passa dietro. Le coordinate sono centesimi del disegno.
+- `js/passi.js` (puro) ne ricava i metri veri: grandezza con la distanza, passo costante sul pavimento, strade che aggirano muri e mobili, ombre opposte alla luce, luce del posto.
+- Un disegno senza quadro usa `VICINO`: figure in primo piano, piedi fuori dall'inquadratura. Nessuno galleggia.
+- Disegno nuovo: `python3 scripts/quadro-griglia.py uscita.jpg nome` stampa la griglia al 10%; si leggono i punti, si aggiunge il quadro e `test/teatro.test.js` controlla pavimento, posti da 1 a 8 e strade.
+- Le cantine (`js/luogo.js`) usano lo stesso pavimento. I punti da toccare sono un riflesso di luce, senza cerchi.
+- Limite: le figure sono disegni fermi, quindi camminando non muovono le gambe. Servono i film o i disegni di passo.

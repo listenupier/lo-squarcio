@@ -26,31 +26,59 @@ test('la regia parla di scene, scelte, azioni e disegni che esistono', () => {
   for (const f of Object.values(R.FIGURE)) assert.ok(fs.existsSync(path.join(__dirname, '../art', f.file + '.webp')), f.file);
 });
 
-test('da uno a otto eroi stanno a sinistra, ognuno al suo posto', () => {
-  for (let n = 1; n <= 8; n++) {
-    const p = T.posti(n); assert.equal(p.length, n);
-    assert.ok(p.every((a) => a.x >= 5 && a.x <= 50), JSON.stringify(p));
-    assert.equal(new Set(p.map((a) => a.x + '|' + a.z)).size, n);
+const Q = require('../js/content/quadri_v2.js'), P5 = require('../js/passi.js');
+const DISEGNI = [...Object.keys(Q.QUADRI), 'un_disegno_senza_quadro'];
+const eroi = (n) => Array.from({ length: n }, (_, i) => ({ k: 'e' + i, metri: 1.2 + (i % 4) * 0.2 }));
+const alPosto = (L, n) => { const E = eroi(n), p = T.postiEroi(L, E); return E.map((e) => ({ ...e, p: p[e.k] })); };
+
+test('ogni quadro misura un disegno che esiste, e i suoi posti stanno sul pavimento', () => {
+  for (const [nome, q] of Object.entries(Q.QUADRI)) {
+    assert.ok(fs.existsSync(path.join(__dirname, '../art', nome + '.webp')), nome);
+    const pav = P5.pavimento(q);
+    assert.ok(q.pav.every((p) => p[1] > q.o), nome + ': pavimento sopra l\'orizzonte');
+    assert.ok(pav.dentro(q.gruppo), nome + ': gruppo fuori dal pavimento');
+  }
+});
+
+test('chi è più lontano è più piccolo, e a ogni metro si va e si torna senza errore', () => {
+  for (const d of DISEGNI) {
+    const pav = T.luogoDi('x', d).pav; assert.ok(pav.alta(95) > pav.alta(80), d);
+    const p = [40, 90], q = pav.disegno(pav.mondo(p)); assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6, d);
+  }
+});
+
+test('da uno a otto eroi in ogni luogo: tutti sul pavimento, nessuno sopra un altro', () => {
+  for (const d of DISEGNI) for (let n = 1; n <= 8; n++) {
+    const L = T.luogoDi('x', d), E = alPosto(L, n);
+    E.forEach((e, i) => { assert.ok(L.pav.dentro(e.p), `${d} in ${n}: ${e.p}`); E.slice(0, i).forEach((a) => assert.ok(L.pav.metri(a.p, e.p) > 0.2, `${d} in ${n}: ${a.k} e ${e.k} insieme`)); });
+  }
+});
+
+test('le strade non attraversano muri né mobili: fuori si va solo all\'inizio o alla fine, da una porta', () => {
+  for (const d of DISEGNI) for (const a of T.ATTI) for (const ok of [true, false]) {
+    const L = T.luogoDi('x', d);
+    for (const p of T.copione(a, ok, L, alPosto(L, 4), 'e0').filter((x) => x.via)) {
+      const v = p.via; assert.ok(v.length > 1);
+      v.slice(1, -1).forEach((q) => assert.ok(L.pav.dentro(q), `${d} ${a}: ${q}`));
+      for (let i = 1; i < v.length; i++) if (L.pav.dentro(v[i - 1]) && L.pav.dentro(v[i])) for (let t = 0.1; t < 1; t += 0.1) {
+        const q = [v[i - 1][0] + (v[i][0] - v[i - 1][0]) * t, v[i - 1][1] + (v[i][1] - v[i - 1][1]) * t];
+        assert.ok(L.pav.dentro(q) || L.pav.metri(q, L.pav.vicino(q)) < 0.5, `${d} ${a}: ${q}`);
+      }
+    }
   }
 });
 
 test('riuscita e fallimento si vedono diversi e l\'azione finisce sempre', () => {
-  const L = { npc: { x: 70, z: 0.2 }, punto: { x: 58, z: 0.5 } };
-  for (const a of T.ATTI) {
-    const si = T.copione(a, true, L), no = T.copione(a, false, L);
+  for (const d of DISEGNI) for (const n of [1, 4, 8]) for (const a of T.ATTI) {
+    const L = T.luogoDi('x', d), E = alPosto(L, n), si = T.copione(a, true, L, E, 'e0'), no = T.copione(a, false, L, E, 'e0');
     assert.notDeepEqual(si, no, a); assert.ok(si.length);
-    for (const P of [si, no]) assert.ok(T.durata(P, 8) > 1000 && T.durata(P, 8) < 9000, a + ' ' + T.durata(P, 8));
+    for (const P of [si, no]) assert.ok(T.durata(P) > 800 && T.durata(P) < 9000, `${d} ${a} in ${n}: ${T.durata(P)}`);
   }
 });
 
-test('chi passa dietro resta più lontano del personaggio e, se riesce, esce dall\'altra parte', () => {
-  const L = { npc: { x: 70, z: 0.2 }, punto: { x: 58, z: 0.5 } }, m = T.copione('dietro', true, L).filter((p) => p.a);
-  assert.ok(m.every((p) => p.a.z > L.npc.z)); assert.ok(m.at(-1).a.x > 100);
-  assert.ok(T.copione('dietro', false, L).filter((p) => p.a).at(-1).a.x < L.npc.x);
-});
-
-test('un punto del disegno segue il fondo quando il palco è stretto', () => {
-  assert.equal(T.sulPalco(50, 470, 390), 50);
-  assert.ok(T.sulPalco(60, 470, 390) > 60);
-  assert.equal(T.sulPalco(60, 844, 390), 60);
+test('chi passa dietro la guardia passa più in fondo di lei e, se riesce, esce; se no resta', () => {
+  const L = T.luogoDi('c01_lampade', 'scena_c01_lampade'), E = alPosto(L, 3), npc = L.pav.vicino(L.npc);
+  const m = T.copione('dietro', true, L, E, 'e0').filter((p) => p.via);
+  assert.ok(m.some((p) => p.via.at(-1)[1] < npc[1] - 0.5)); assert.equal(m.filter((p) => p.svanisce).length, 3);
+  assert.ok(!T.copione('dietro', false, L, E, 'e0').some((p) => p.svanisce));
 });
