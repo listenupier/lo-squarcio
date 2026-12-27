@@ -70,3 +70,5 @@ test('nomi: ripetere o tacere costa la voce; turni degli altri, doppi tocchi, us
  let g=0;while(C.gioco(S)&&g++<60){avanti(2000);const gia=q().scelte.find(v=>q().detti.includes(v));fa(S,q().chi,{k:'dici',v:gia!==undefined?gia:buono(),da:q().turno})}
  assert.equal(S.c.giochi.c15_rito,'male');assert.ok(S.c.segni.c15_nomi_persi);
 }));
+test('il nome di Ysolde tenuto dall\'acqua torna nei capitoli 22 e 24',()=>{const CO=require('../js/content/conseguenze_v2.js');
+ for(const id of ['c22_archivio','c24_scontro_mente']){const sc=C.scena(tavolo(2,id)),t=s=>CO.testoScena(sc,r=>r.segno===s);assert.notEqual(t('c15_ysolde_tenuta'),t('nessuno'),id)}});
