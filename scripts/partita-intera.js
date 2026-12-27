@@ -1,0 +1,122 @@
+/* La campagna intera giocata nel browser da tre telefoni collegati, dalla creazione dell'eroe al finale, a tocchi: gli stessi pulsanti che premono le persone.
+   Uso: NODE_PATH=$(npm root -g) node scripts/partita-intera.js [cap=N] [da=N] [seme=N] [veloce=N] [minuti=N] [peer]
+   cap: si ferma dopo quel capitolo (24). da: comincia da quel capitolo, con eroi cresciuti a quel livello. veloce: quante volte più svelto dell'orologio (6).
+   In uno scontro ognuno tocca il nemico o la casella, come sulla mappa; i dadi sono veri, quindi si può perdere e riprovare.
+   Esce con 1 se una pagina dà errore, se i tre telefoni non vedono la stessa partita o se tutto resta fermo. Foto in /tmp/partita. */
+'use strict';
+const MANI = require('./mani-giochi.js'), { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(n + '=')); return a ? +a.slice(n.length + 1) : d; };
+const FINE = arg('cap', 24), DA = arg('da', 1), VELOCE = arg('veloce', 6), MINUTI = arg('minuti', 30), VERA = process.argv.includes('peer');
+const R = path.join(__dirname, '..'), FOTO = '/tmp/partita', T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
+fs.mkdirSync(FOTO, { recursive: true });
+
+/* il tempo del gioco corre: timer, orologio e fotogrammi vanno tutti alla stessa velocità */
+const CORRI = (k) => {
+  const D = Date.now.bind(Date), P = performance.now.bind(performance), d0 = D(), p0 = P(), st = window.setTimeout.bind(window), si = window.setInterval.bind(window), raf = window.requestAnimationFrame.bind(window);
+  Date.now = () => Math.round(d0 + (D() - d0) * k); performance.now = () => p0 + (P() - p0) * k;
+  window.setTimeout = (f, t, ...a) => st(f, (t || 0) / k, ...a); window.setInterval = (f, t, ...a) => si(f, Math.max(4, (t || 0) / k), ...a); window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
+  window.__vero = si;
+};
+
+/* Una persona davanti al suo telefono: ogni volta guarda che cosa c'è sullo schermo e tocca la cosa sensata. */
+const PERSONA = (seme) => {
+  const X = window.__x, C = window.SQ_C, L5 = window.SQ_LIVE5E, vede = (e) => e && !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+  const $ = (s) => [...document.querySelectorAll(s)].find(vede), tocca = (s) => { const e = typeof s === 'string' ? $(s) : s; if (!e) return false; e.click(); return true; };
+  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0 }), gia = {};
+  const dado = (n, t) => { let h = seme; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % n; };
+  let ultimo = 0, turnoMio = '';
+  const mossa = () => {
+    const S = X.APP.S; if (!S?.c) return; const c = S.c, io = S.membri.find((i) => S.pgs[i]?.owner === X.DEV), p = S.pgs[io];
+    if (tocca('[data-u=prologo_via]')) return;
+    const ov = document.querySelector('#ov.on'); if (ov) { if (!tocca('#ov .ov-avanti')) ov.click(); return; }
+    if (tocca('[data-u^="aiuto_ok"]')) return;
+    if (X.APP.tab !== 'gioco') return void tocca('[data-u="tab:gioco"]');
+    if (c.fase === 'epilogo') return;
+    if (S.combat5e) return scontro(S, io);
+    if (c.fase === 'citta') { if (!c.pronti?.[io]) cresci(p) || tocca(`[data-a*='"pronto"']`); return; }
+    if (C.gioco(S) || document.querySelector('#squadra [data-g=avanti]')) { const k = 'g' + c.scena; if (!gia[k]) { gia[k] = 1; conta.giochi++; } tocca('#squadra [data-g=avanti]'); return; } // le mosse le fa MANI
+    if (C.luogo(S)) return luogo(S, io);
+    if (c.fase === 'scena' && c.esito) { tocca(`[data-a*='"avanti"']`); return; }
+    if (c.fase === 'scena') { if (io in c.voti) return; const l = C.scelte(S, C.scena(S)), o = l[dado(l.length, c.scena)], b = $(`.scelta-fascia[data-a*='"v":${o.i}}']`); if (tocca(b)) conta.voti++; return; }
+    tocca(`[data-a*='"voto"']`) || tocca(`[data-a*='"avanti"']`);
+  };
+  /* al campo si prende quello che viene offerto: strada, magie nuove, notte */
+  const cresci = (p) => { for (const s of ['[data-u^="strada:"]', '[data-u^="crescita:"]', '[data-u^="impara:"]', '[data-u^="notte:"]']) { const b = $(s), k = b && b.dataset.u + ':' + X.APP.S.c.cap; if (b && !gia[k]) { gia[k] = 1; b.click(); return true; } } return false; };
+  const luogo = (S, io) => {
+    const k = 'l' + S.c.scena; if (!gia[k]) { gia[k] = 1; conta.luoghi++; }
+    const L = (r) => [...document.querySelectorAll('[data-l]')].filter(vede).find((b) => b.dataset.l.startsWith(r));
+    if (tocca(L('comincia')) || tocca(L('dillo'))) return;
+    const calma = L('calma'); if (calma && !gia[k + calma.dataset.l]) { gia[k + calma.dataset.l] = 1; return void calma.click(); }
+    if (tocca(L('vota'))) return;
+    const n = Object.keys(gia).filter((x) => x.startsWith(k + 'calma')).length, pt = [...document.querySelectorAll('.lg-p:not(.fatto):not(.cassa)')].find((e) => !gia[k + 'p' + e.dataset.p]);
+    if (pt && n < 3) { gia[k + 'p' + pt.dataset.p] = 1; return void pt.click(); }
+    if (tocca(L('chiudi')) && !gia[k + 'via']) return; gia[k + 'via'] = 1; tocca('.lg-via');
+  };
+  const scontro = (S, io) => {
+    const v = L5.vista(S, X.DEV), st = S.combat5e, k = 's' + S.c.scena + S.c.cap + (S.c.ritorno?.volte || 0); if (!gia[k]) { gia[k] = 1; conta.scontri++; if (S.c.ritorno?.volte) conta.sconfitte++; }
+    if (!v || !v.tuoTurno) return; const s = st.scontro, me = s.creature[io] || Object.values(s.creature).find((q) => q.id === io), g = s.round + ':' + s.turno?.id + ':' + s.indice;
+    if (g !== turnoMio) { turnoMio = g; conta.turni++; gia.mosse = 0; }
+    if (gia.mosse++ > 14) return void tocca('[data-u="s5e:fine"]');
+    const G = window.SQ_GRIGLIA5E, nem = Object.values(s.creature).filter((o) => o.lato === 'mostri' && o.stato === 'attivo').sort((a, b) => G.distanza(a, me) - G.distanza(b, me)), at = v.celleAttacco || [], mv = v.celleMovimento || [];
+    const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
+    if (bersaglio) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
+    const d = nem[0] && G.distanza(nem[0], me), casella = nem[0] && mv.map((q) => ({ x: q.x, y: q.y, d: G.distanza(q, nem[0]) })).sort((a, b) => a.d - b.d)[0];
+    if (casella && casella.d < d && (s.turno.azione || s.turno.attacchiRimasti > 0)) { conta.passi++; return su(gia.cas = casella); }
+    tocca('[data-u="s5e:fine"]');
+  };
+  window.__mani = window.__vero(() => { try { mossa(); } catch (e) { (window.__guai = window.__guai || {})[e.message] = e.stack; } }, 90 + seme * 7);
+};
+
+const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURIComponent(q.url.split('?')[0])), (e, b) => {
+  if (e) { r.writeHead(404); return r.end(); }
+  if (/js\/ui\.js/.test(q.url)) b = b.toString().replace('/* ---------- avvio ---------- */', 'window.__x={APP,DEV,entra,cambiato,manda,render,toccaMappa:(q)=>{manda({type:"s5e",k:"tocca",x:q.x,y:q.y});render()}};');
+  r.writeHead(200, { 'content-type': T[q.url.split('?')[0].split('.').pop()] || 'application/octet-stream' }); r.end(b);
+}));
+process.on('unhandledRejection', (e) => { console.log('KO  passo saltato:', e.message.slice(0, 500)); process.exit(1); });
+srv.listen(0, async () => {
+  const b = await chromium.launch(), U = `http://localhost:${srv.address().port}/index.html?campagna=v2${VERA ? '' : '&locale'}`, errori = new Map(), t0 = Date.now();
+  const uno = VERA ? null : await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const apri = async (i, x = '') => { const p = await (uno || await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => errori.set(`telefono ${i + 1}: ${e.message}`, e.stack)); await p.addInitScript(CORRI, VELOCE); await p.goto(`${U}&slot=t${i}${x}`); await p.waitForFunction(() => window.__x); return p; };
+  const tel = [], premi = (p, q) => p.locator(q).first().click({ timeout: 15000 });
+  const foto = (p, n) => p.screenshot({ path: `${FOTO}/${n}.jpg`, type: 'jpeg', quality: 70 }).catch(() => {});
+  /* 1. ognuno crea il suo eroe, passo per passo; il primo apre il tavolo, gli altri entrano dal link d'invito */
+  let codice = '';
+  for (const i of [0, 1, 2]) {
+    const p = await apri(i, codice && '&t=' + codice); tel.push(p);
+    if (i && !VERA) await p.evaluate((c) => window.__x.entra(c), codice); // sulla rete vera il link d'invito fa entrare da solo; nella prova locale quella porta non c'è
+    if (i) await p.waitForFunction(() => window.__x.APP.S, null, { timeout: 25000 });
+    await foto(p, `entra-${i + 1}`);
+    if (!await p.locator('.c5-via').first().isVisible().catch(() => false)) await premi(p, i ? '[data-u=nuovo_pg],[data-u="tab:scheda"]' : '[data-u=nuovo_pg]');
+    await p.waitForTimeout(400);
+    for (let k = 0; k < 4; k++) { const c = p.locator('.c5-link', { hasText: 'A caso' }).first(); if (await c.isVisible().catch(() => false)) await c.click(); await premi(p, '.c5-via'); await p.waitForTimeout(150); }
+    await p.fill('#pn', ['Ada', 'Bruno', 'Ciro'][i]); await foto(p, `crea-${i + 1}`);
+    await premi(p, i ? '.c5-via' : '.c5-amici'); await p.waitForFunction((n) => window.__x.APP.S?.membri.length === n, i + 1, { timeout: 15000 });
+    codice = codice || await p.evaluate(() => window.__x.APP.code);
+  }
+  console.log('tavolo', codice, await tel[0].evaluate(() => { const S = window.__x.APP.S; return S.membri.map((i) => `${S.pgs[i].nome} (${S.pgs[i].razza}, ${S.pgs[i].classe})`).join(', '); }));
+  /* 2. tutti giocano finché non finisce */
+  await Promise.all(tel.map((p, i) => p.evaluate(PERSONA, i))); await Promise.all(tel.map((p) => p.evaluate(MANI)));
+  const STATO = () => { const S = window.__x.APP.S, c = S.c, q = S.combat5e; return { cap: c.cap + 1, fase: c.fase, scena: c.scena, esito: !!c.esito, s5: q ? q.scontro.round + '/' + q.scontro.indice : '', rev: S.rev, titolo: S.c.finale || null, voti: Object.keys(c.voti).length, pronti: Object.keys(c.pronti || {}).length, conta: window.__conta, tab: window.__x.APP.tab, guai: window.__guai, viste: c.percorso?.length, vita: S.membri.map((i) => S.pgs[i].hp).join('/'), livello: S.pgs[S.membri[0]]?.livello }; };
+  let prima = '', fermo = Date.now(), cap = 0, visto = '', ko = 0, fine = null;
+  while (Date.now() - t0 < MINUTI * 60000) {
+    await new Promise((r) => setTimeout(r, 500));
+    const s = await Promise.all(tel.map((p) => p.evaluate(STATO))), k = JSON.stringify([s[0].cap, s[0].fase, s[0].scena, s[0].esito, s[0].s5, s[0].voti, s[0].pronti, s[0].conta]);
+    if (process.env.PARLA && s[0].scena !== visto) { visto = s[0].scena; console.log('  ', Math.round((Date.now() - t0) / 1000) + 's', visto, s[0].fase, s[0].vita); }
+    if (s[0].cap !== cap) { cap = s[0].cap; console.log(`capitolo ${cap}  ${Math.round((Date.now() - t0) / 1000)}s  livello ${s[0].livello}  vita ${s[0].vita}  ${JSON.stringify(s[0].conta)}`); await Promise.all(tel.map((p, i) => foto(p, `cap-${String(cap).padStart(2, '0')}-${i + 1}`))); }
+    if (s[0].fase === 'epilogo' || cap > FINE) { fine = s; break; }
+    if (k !== prima) { prima = k; fermo = Date.now(); }
+    else if (Date.now() - fermo > 25000) {
+      ko++; console.log('KO  tutto fermo', JSON.stringify(s));
+      for (const [i, p] of tel.entries()) { await foto(p, `fermo-${i + 1}`); console.log(`   telefono ${i + 1}:`, await p.evaluate(() => [...document.querySelectorAll('button')].filter((e) => !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map((e) => (e.dataset.a || e.dataset.u || e.dataset.l || e.dataset.g || e.className) + '=' + e.textContent.trim().slice(0, 24)).slice(0, 14).join(' | '))); }
+      break;
+    }
+  }
+  await new Promise((r) => setTimeout(r, 1500));
+  const u = await Promise.all(tel.map((p) => p.evaluate(STATO))); await Promise.all(tel.map((p, i) => foto(p, `fine-${i + 1}`)));
+  if (new Set(u.map((x) => [x.cap, x.fase, x.scena, x.titolo].join())).size > 1) { ko++; console.log('KO  i telefoni non vedono la stessa partita', JSON.stringify(u)); }
+  if (!fine && !ko) { ko++; console.log(`KO  ${MINUTI} minuti non bastano`, JSON.stringify(u[0])); }
+  for (const x of u) for (const [m, st] of Object.entries(x.guai || {})) { ko++; console.log('KO  mano:', m, String(st).slice(0, 300)); }
+  for (const [e, s] of errori) { ko++; console.log('KO ', e, String(s).slice(0, 400)); }
+  console.log(`${ko ? 'KO ' : 'ok '} capitolo ${u[0].cap}, ${u[0].fase}${u[0].titolo ? ', finale ' + u[0].titolo : ''}, ${Math.round((Date.now() - t0) / 1000)}s`, JSON.stringify(u.map((x) => x.conta)));
+  await b.close(); srv.close(); process.exitCode = ko ? 1 : 0;
+});
