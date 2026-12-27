@@ -180,7 +180,7 @@ function frame(ora){
  for(const r of rings){r.t+=passo;const u=r.t/r.T,e=1-Math.pow(1-u,3);cx.strokeStyle=r.col+(1-u)+')';cx.lineWidth=r.larg*(1-u)+.5;cx.beginPath();cx.ellipse(r.x,r.y,r.R*e,r.R*e*.55,0,0,Math.PI*2);cx.stroke()}
  rings=rings.filter(r=>r.t<r.T);
  /* particelle */
- for(const p of parts){p.t+=passo;p.vx*=.97;p.vy=p.vy*.97+p.g;p.x+=p.vx;p.y+=p.vy;const u=p.t/p.T,a=1-u;
+ for(const p of parts){p.t+=passo;p.vx*=.97;p.vy=p.vy*.97+p.g;p.x+=p.vx;p.y+=p.vy;const u=Math.min(1,p.t/p.T),a=1-u; /* fotogramma in ritardo: senza limite il raggio va sotto zero e gli effetti si fermano */
   if(p.tipo==='sc'||p.tipo==='mo'){cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.strokeStyle=p.col;cx.lineWidth=p.s;cx.lineCap='round';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);cx.stroke()}
   else if(p.tipo==='br'){cx.globalCompositeOperation='source-over';cx.globalAlpha=a;cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,p.s*(.4+.6*a),0,Math.PI*2);cx.fill()}
   else if(p.tipo==='sg'){cx.save();cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,a*2);cx.fillStyle=p.col;cx.translate(p.x,p.y);cx.rotate(p.rot+p.t*.2);cx.beginPath();cx.moveTo(p.s,0);cx.lineTo(-p.s*.5,-p.s*.35);cx.lineTo(-p.s*.6,p.s*.3);cx.closePath();cx.fill();cx.restore()}
