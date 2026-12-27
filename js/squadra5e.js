@@ -590,5 +590,5 @@ const LETTERE={
 };
 
 const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI,specchi:SPECCHI,conchiglie:CONCHIGLIE,lettere:LETTERE},lettereDi,vociDi,diChi,NOTE,archivio,raggio,stradaLuce,filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
-if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
+if(typeof module!=='undefined'){module.exports=API;require('./squadra5e-terza.js')}else root.SQ_SQUADRA5E=API; // la terza serie si aggiunge da sé ai TIPI
 })(typeof globalThis!=='undefined'?globalThis:this);

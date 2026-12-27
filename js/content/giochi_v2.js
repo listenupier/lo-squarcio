@@ -76,6 +76,52 @@ const GIOCHI={
     {scena:'c05_biblioteca',req:{segno:'c04_strada_vista'},testo:'Le tazze sul tavolo sono già tante quanti siete voi. Qualcuno vi ha contati per strada.'}],
    pesi:[{scene:['c04_nome'],se:{segno:'c04_strada_a_mente'},vita:.88,testo:'Sapete da che parte pende.'}]}
  },
+ c05_biblioteca:{
+  tipo:'addosso',titolo:'Quello che avete addosso',
+  testo:'Maelis versa il tè e intanto vi guarda: le maniche, le scarpe, le mani. «Raccontatemi di voi», dice. «Ho tutta la sera.» Sorride solo con la bocca. Le bugie, qui, le legge sui vestiti.',
+  regola:'Maelis fa una domanda a uno di voi. Tre risposte su quattro le smentisce qualcosa che ha addosso, e quello lo vedono solo gli altri. Diteglielo sottovoce, poi risponda.',
+  regolaSolo:'Prima di ogni domanda ti vedi per qualche secondo nella teiera. Ricorda che cosa hai addosso: tre risposte su quattro lo smentiscono.',
+  comincia:'Sedetevi',
+  domande:[
+   {chiede:'«Avete dormito, stanotte?»',risposte:[{t:'In un letto, come si deve.',no:'fieno nei capelli'},{t:'Per terra, accanto al fuoco.',no:'il mantello zuppo'},{t:'Io no. Ho fatto la guardia.',no:'gli occhi gonfi di sonno'},{t:'In barca, dondolando.',no:'polvere di strada fino alle ginocchia'}]},
+   {chiede:'«Quelle mani. Che mestiere fate?»',risposte:[{t:'Scrivo lettere per chi non sa farlo.',no:'i calli della corda sulle dita'},{t:'Faccio il pane.',no:'odore di pece sulle mani'},{t:'Cucio.',no:'un bottone appeso a un filo, da giorni'},{t:'Suono il liuto.',no:'le unghie spezzate'}]},
+   {chiede:'«Avete incontrato qualcuno, venendo qui?»',risposte:[{t:'Nessuno. Strada vuota.',no:'un capello bianco, lungo, sulla spalla'},{t:'Una pattuglia. Ha controllato le carte.',no:'le carte ancora chiuse col nastro'},{t:'Un cane. Mi è saltato addosso.',no:'i pantaloni puliti, senza un pelo'},{t:'Un mercante. Ho comprato una mela.',no:'la borsa ancora cucita'}]},
+   {chiede:'«E avete già mangiato, cari?»',risposte:[{t:'Niente, da ieri.',no:'l\'odore del vino sul fiato'},{t:'Vino, soltanto.',no:'la borraccia del vino ancora piena'},{t:'Pane, camminando.',no:'una pagnotta intera che spunta dalla tasca'},{t:'Una zuppa, seduti.',no:'il cucchiaio pulito, avvolto nel panno'}]},
+   {chiede:'«Voi non portate lumite, vero?»',risposte:[{t:'Mai toccata.',no:'polvere grigia che luccica sulle dita'},{t:'Una scheggia, in tasca.',no:'le tasche rovesciate'},{t:'L\'ho venduta ieri.',no:'il borsellino vuoto'},{t:'L\'ho bruciata per strada.',no:'la lampada nuova, con lo stoppino bianco'}]},
+   {chiede:'«Chi vi manda?»',risposte:[{t:'Nessuno. Siamo curiosi.',no:'una lettera d\'incarico infilata in cintura'},{t:'Nessuno. Ci siamo persi.',no:'una mappa che spunta dallo stivale'},{t:'Il Concilio.',no:'i polsi segnati dai ceppi del Concilio'},{t:'Il mestiere. Vendiamo stoffe.',no:'la bisaccia vuota'}]},
+   {chiede:'«Da quanto siete in viaggio?»',risposte:[{t:'Da stamattina.',no:'tre toppe diverse sullo stesso gomito'},{t:'Da una settimana, a piedi.',no:'le suole nuove'},{t:'Da tre giorni, a cavallo.',no:'gli speroni ancora incartati'},{t:'Da ieri, su un carro.',no:'fango fino alle ginocchia'}]}],
+  parole:{domanda:'Domanda',tocca:'Maelis lo chiede a te',ascolta:'Chiedi agli altri che cosa hai addosso, poi rispondi.',vedi:'Addosso ha',vediUno:'Addosso hai',chiede:'Maelis lo chiede a',dillo:'Diglielo, senza farti sentire da lei.',creduto:'Maelis annuisce e versa.',scoperto:'Maelis posa la teiera.',pazienza:'Quanto vi crede ancora',teiera:'Guardati nella teiera'},
+  sbaglio:'Maelis non dice niente. Guarda il punto preciso, a lungo, e poi vi riempie la tazza fino all\'orlo.',
+  fine:{
+   bene:{segno:'c05_maelis_convinta',xp:45,titolo:'Un\'altra tazza',testo:'Maelis si appoggia allo schienale. «Che bella compagnia», dice, e per la prima volta sembra crederci. Si alza da sola a prendere il libro. Lascia le chiavi sul tavolo, accanto allo zucchero.'},
+   male:{segno:'c05_maelis_sospetta',eco:1,titolo:'Il tè è freddo',testo:'«Mentite male», dice Maelis. «È una cosa bella, alla vostra età.» Fa un cenno verso gli alberi. Qualcuno, là fuori, chiude un cancello.'}},
+  poi:{
+   testi:[{scena:'c05_tazza',req:{segno:'c05_maelis_convinta'},testo:'Le chiavi sono ancora accanto allo zucchero. Lei non le guarda.'},
+    {scena:'c05_tazza',req:{segno:'c05_maelis_sospetta'},testo:'Mentre parla, una donna alta passa tra gli alberi e controlla i lucchetti, uno per uno.'},
+    {scena:'c05_alba',req:{segno:'c05_chiavi_prese'},testo:'Prima di lasciarvi la mano dice, a voce più bassa: «E le chiavi tenetele. Aprono anche altro.»'}],
+   scelte:[{scena:'c05_tazza',t:'Prendete le chiavi e fatevi accompagnare da lei',req:{segno:'c05_maelis_convinta'},prova:null,
+    ok:{testo:'«Vi mostro io la strada», dice Maelis, e prende sottobraccio uno di voi. Gli alberi gonfi si voltano appena, al passaggio. Con lei accanto nessun frutto si apre. Se si è accorta delle chiavi, non lo dice.',xp:90,segno:'c05_chiavi_prese',vai:'c05_prigione'}}],
+   pesi:[{scene:['c05_tazza'],se:{segno:'c05_maelis_convinta'},vita:.9,testo:'Gli alberi non sanno se siete ospiti.'}]}
+ },
+ c06_tela:{
+  tipo:'trama',titolo:'I fili si sono presi',
+  testo:'Da vicino la tela è un groviglio. I fili si accavallano, e dove si toccano i nomi si confondono: ne leggete uno e sentite la voce di un altro. L\'acqua è ferma. Se la muovete troppo, qualcuno si accorge.',
+  regola:'Spostate i nodi finché nessun filo ne incrocia un altro. Ognuno muove solo i suoi, quelli chiari: ditevi dove metterli. Ogni spostamento muove l\'acqua.',
+  regolaSolo:'Sposta i nodi finché nessun filo ne incrocia un altro. Ogni spostamento muove l\'acqua.',
+  comincia:'Mettete le mani nell\'acqua',
+  parole:{incroci:'Incroci',acqua:'L\'acqua è ferma ancora per',mosse:'mosse',mossa:'mossa',come:'Trascina i nodi chiari, o toccane uno e poi il posto.'},
+  sbaglio:'L\'acqua si increspa fino ai muri, e qualcuno, più in alto, smette di ridere.',
+  fine:{
+   bene:{segno:'c06_tela_sciolta',xp:45,titolo:'Ogni nome al suo filo',testo:'L\'ultimo filo si stende e la tela smette di ronzare. Adesso i nomi si leggono uno alla volta. Il vostro è lì, tra due che non conoscete, dritto e intero. La presenza sopra l\'acqua respira più piano, come chi è stato pettinato.'},
+   male:{segno:'c06_tela_strappata',eco:1,titolo:'Un filo cede',testo:'L\'acqua si alza da un lato solo. Un filo si spezza, piano, e per un secondo nessuno di voi ricorda che giorno è. In alto la risata è finita. Adesso ascolta.'}},
+  poi:{
+   testi:[{scena:'c06_risveglio',req:{segno:'c06_tela_sciolta'},testo:'Ma il vostro, di nome, lo avete visto scritto. Quello c\'è.'},
+    {scena:'c06_risveglio',req:{segno:'c06_tela_strappata'},testo:'Sulle dita avete il segno di un filo, sottile, rosso. Non fa male.'},
+    {scena:'c06_giorno',req:{segno:'c06_risaliti'},testo:'Avete tutti la stessa riga rossa nel palmo, da un lato all\'altro, come chi ha tirato una fune tutta la notte.'}],
+   scelte:[{scena:'c06_tela',t:'Seguite il vostro filo fin dove esce dall\'acqua',req:{segno:'c06_tela_sciolta'},prova:null,
+    ok:{testo:'Sciolto dagli altri, il filo sale dritto come una fune di Ilwen. Lo risalite a mani alterne. L\'uomo dei rami vi cerca in basso, dove i fili erano annodati, e taglia l\'acqua.',xp:90,segno:'c06_risaliti',vai:'c06_risveglio'}}],
+   pesi:[{scene:['c06_tela'],se:{segno:'c06_tela_sciolta'},vita:.9,testo:'Isvar non trova nodi a cui aggrapparsi.'}]}
+ },
  c07_archivio:{
   tipo:'specchi',titolo:'La luce segue chi legge',
   testo:'Un filo di luce entra da una crepa e rimbalza sulle schegge. Dove si posa, un nome si accende. Da qualche parte ci sono i due della Maestra. Ilwen vi ferma la mano. «Piano», dice. «Alcuni di questi dormono. Se li leggete, si svegliano.»',
@@ -96,6 +142,34 @@ const GIOCHI={
     ok:{testo:'La luce resta ferma dove l\'avete messa. Qualcosa di lungo scivola giù dai ripiani e le si raccoglie intorno, come un gatto a una stufa. Voi passate dall\'altra parte, una mano sulla spalla di chi sta davanti. Nessuno di quelli che dormono si gira.',xp:60,segno:'c07_nomi_letti',vai:'c07_arco'}}],
    pesi:[{scene:['c07_archivio'],se:{segno:'c07_maestra_letta'},vita:.88,testo:'Sapete dove sta la luce. Lui la segue, e voi lo aspettate al buio.'}]}
  },
+ c09_guarigione:{
+  tipo:'volto',titolo:'Che faccia aveva',
+  testo:'Sul bronzo liscio si può disegnare. Aldous stacca un carbone da una lanterna e lo dà a uno di voi. «Un pezzo per uno ce l\'avete ancora», dice. «Per poco. Ditelo a chi disegna, prima che vada via.»',
+  regola:'Chi ha il carbone non ricorda niente: vede quattro disegni e deve scegliere. Gli altri vedono il tratto giusto e lo descrivono a parole. A ogni tratto il carbone cambia mano.',
+  regolaSolo:'Vedrai il volto intero per qualche secondo. Poi lo disegni a memoria, un tratto alla volta.',
+  comincia:'Prendete il carbone',
+  tratti:{viso:'il viso',capelli:'i capelli',ciglia:'le sopracciglia',occhi:'gli occhi',naso:'il naso',bocca:'la bocca',segno:'un segno',collo:'che cosa aveva al collo'},
+  dicono:{viso:['Era lungo, un ovale stretto','Era tondo, tutto guance','Aveva la mascella larga, quadrata','Finiva a punta, sul mento'],
+   capelli:['Ricci, corti, dappertutto','Lunghi e lisci, con la riga in mezzo','Raccolti in cima alla testa','Una frangia dritta sulla fronte'],
+   ciglia:['Folte e dritte','Sottili, ad arco','Cadevano verso fuori, tristi','Si toccavano, in mezzo'],
+   occhi:['Grandi e rotondi','Due fessure','Con le palpebre pesanti, mezzi chiusi','Uno aperto e uno chiuso'],
+   naso:['Lungo e dritto','Largo, con le narici grandi','Piccolo, all\'insù','Storto, come rotto'],
+   bocca:['Larga, che rideva','Una riga sottile','Piccola e piena','Tirata su da una parte sola'],
+   segno:['Un neo sotto un occhio','Una cicatrice su una guancia','Le lentiggini','Un taglio sul mento'],
+   collo:['Un colletto alto, abbottonato','Uno scialle incrociato','Una medaglia, su una catenina','Un fazzoletto annodato']},
+  parole:{tratto:'Tratto',tocca:'Il carbone ce l\'hai tu: chiedi com\'era',vedi:'Era così. Descrivilo a',disegna:'Disegna',macchie:'Quante macchie regge il bronzo',guarda:'Guardalo bene. Tra poco non c\'è più.',solo:'Com\'era',scegli:'Scegli il disegno'},
+  sbaglio:'Il carbone sbava. Per un attimo quel pezzo non lo ricorda più nessuno.',
+  fine:{
+   bene:{segno:'c09_volto_disegnato',xp:45,titolo:'Eccolo',testo:'Vi allontanate di un passo tutti insieme. Dal bronzo vi guarda qualcuno. Il nome non torna, quello è cenere. Ma uno di voi ride, senza motivo, e dice: «Cantava male.» E gli altri dicono: «Malissimo.»'},
+   male:{segno:'c09_volto_macchiato',eco:1,titolo:'Troppo nero',testo:'Una mano passa sul bronzo per correggere e porta via anche il resto. Rimane una macchia con due occhi, forse. Aldous rimette il carbone nella lanterna, e lo guarda bruciare.'}},
+  poi:{
+   testi:[{scena:'c09_sera',req:{segno:'c09_volto_disegnato'},testo:'Sulla campana del primo campanile, stasera, c\'è una faccia. Due fedeli si sono fermati a guardarla, e non l\'hanno raschiata via.'},
+    {scena:'c09_sera',req:{segno:'c09_volto_macchiato'},testo:'Avete ancora il nero sotto le unghie. Con l\'acqua di Ymrath non viene via.'},
+    {scena:'c10_piazza',req:{segno:'c09_volto_inciso'},testo:'Da lontano arriva una campana sola, un po\' stonata. È quella che avete inciso. Qualcuno, laggiù, la sta suonando.'}],
+   scelte:[{scena:'c09_guarigione',t:'Incidete il disegno nel bronzo, perché resti',req:{segno:'c09_volto_disegnato'},prova:null,
+    ok:{testo:'Con la punta di un coltello, a turno, seguite il carbone. Il bronzo canta appena, ogni volta che la lama gira. Quando avete finito date un colpo con le nocche. La campana suona, e per un attimo sapete di chi parla.',xp:80,eco:-1,segno:'c09_volto_inciso',vai:'c09_sera'}}],
+   pesi:[]}
+ },
  c10_piazza:{
   tipo:'stella',titolo:'Quattro strofe',
   testo:'La catasta è dall\'altra parte della folla. Finché cantano, gli Ymrathi tengono gli occhi chiusi. Tra un verso e l\'altro tacciono, e si voltano a guardare chi è rimasto in piedi accanto a loro. Il sacerdote prende fiato un attimo prima.',
@@ -113,6 +187,25 @@ const GIOCHI={
    scelte:[{scena:'c10_scelta',t:'Tagliategli i nodi da dietro, prima che la torcia arrivi',req:{segno:'c10_sotto_catasta'},prova:null,
     ok:{testo:'Il nodo è vecchio e cede al secondo colpo. L\'uomo non si muove finché la torcia non tocca il legno. Poi si lascia cadere all\'indietro, addosso a voi. La catasta brucia lo stesso, con il palo vuoto in mezzo, e per tutta la quarta strofa gli Ymrathi cantano a occhi chiusi.',xp:140,segno:'c10_condannato_salvo',vai:'c10_gola'}}],
    pesi:[{scene:['c10_scelta'],se:{segno:'c10_sotto_catasta'},vita:.9,testo:'I Ghel guardano la folla. Voi siete già davanti.'}]}
+ },
+ c11_cacciata:{
+  tipo:'stigma',titolo:'Quale mano',
+  testo:'«L\'acqua di Selvane segna tutti», dice il più anziano. «Domani va via. Lo Stigma vecchio no.» Vi guardate le mani: squame scure, le stesse per tutti. Quasi. «Trovatelo voi», dice. «Se lo troviamo noi, è peggio.»',
+  regola:'Ognuno vede solo le proprie mani. Descrivetele a voce, senza mostrare il telefono: una non è uguale alle altre. Toccate tutti la stessa mano per indicarla. Poi il segno si sposta.',
+  regolaSolo:'Sei mani, ma ne puoi guardare una alla volta. Una non è uguale alle altre: trovala, poi indicala. Il segno si sposta tre volte.',
+  comincia:'Guardatevi le mani',
+  parole:{trovati:'Trovato',di:'di',tue:'Le tue mani',tua:'La tua mano',indica:'Qual è diversa?',insieme:'Dovete toccare tutti la stessa.',giusta:'È quella. Il segno si sposta.',sbagliata:'Non era quella. Era',pietre:'Quante pietre restano in mano agli anziani',indicaSolo:'È questa',scopri:'Tocca una mano per guardarla'},
+  sbaglio:'Una pietra vi passa accanto alla testa, bassa, precisa. Non volevano colpirvi. Questa volta.',
+  fine:{
+   bene:{segno:'c11_mano_trovata',xp:45,titolo:'Si ferma',testo:'Il segno smette di spostarsi. Si allarga un poco sotto la pelle, come chi si siede. L\'anziano posa la sua pietra sul binario, con cura, e gli altri dopo di lui. «Adesso sapete dov\'è», dice. «È già molto.»'},
+   male:{segno:'c11_mano_sbagliata',eco:1,titolo:'Hanno contato loro',testo:'«Basta», dice l\'anziano. Vi prende le mani una per una e le volta verso la lampada. Quando trova quella giusta non lo dice. La lascia andare in fretta, e si pulisce le dita sulla camicia.'}},
+  poi:{
+   testi:[{scena:'c11_notte',req:{segno:'c11_mano_trovata'},testo:'Il segno non si è più mosso. Ogni tanto, a turno, gli date un\'occhiata.'},
+    {scena:'c11_notte',req:{segno:'c11_mano_sbagliata'},testo:'Nessuno si toglie i guanti, neanche per mangiare.'},
+    {scena:'c12_voci',req:{segno:'c11_usciti_insieme'},testo:'In tasca avete ancora la pietra dell\'anziano, con il pesce. Qui sotto è diventata calda.'}],
+   scelte:[{scena:'c11_cacciata',t:'Mettetevi intorno a chi ce l\'ha e uscite così',req:{segno:'c11_mano_trovata'},prova:null,
+    ok:{testo:'Chi ha il segno cammina in mezzo, gli altri intorno, spalla contro spalla. La fila degli anziani si apre senza una parola. L\'ultimo vi mette in mano la sua pietra: è tiepida, e ci ha inciso sopra un pesce.',xp:90,eco:-1,segno:'c11_usciti_insieme',vai:'c11_notte'}}],
+   pesi:[]}
  },
  c12_voci:{
   tipo:'conchiglie',titolo:'Due volte la stessa voce',
