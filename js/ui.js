@@ -787,7 +787,7 @@ async function rispostaMaster(m){
 }
 /* ---------- teatro della storia (js/teatro.js): che cosa si vede accanto al testo ---------- */
 /* la figura dipinta di un eroe, la stessa dello scontro */
-function figuraDi(p){const d=window.SQ_SCENA4?.dipinta({razza:p.razza,classe:p.classe,genere:p.genere},true),f='scontro/'+(d?d.file:'generici/umano-'+(p.genere==='f'?'donna':'uomo')+'-leggero');return {alto:d?d.alto:1.24,fronte:f+'-fronte',retro:f+'-retro'}}
+function figuraDi(p){const d=window.SQ_SCENA4?.dipinta({razza:p.razza,classe:p.classe,genere:p.genere},true),f='scontro/'+(d?d.file:'generici/umano-'+(p.genere==='f'?'donna':'uomo')+'-leggero');return {alto:d?d.alto:1.24,metri:Math.round((d?d.alto:1.24)/1.24*175)/100,fronte:f+'-fronte',retro:f+'-retro'}}
 function vistaTeatro(){
  const T=window.SQ_TEATRO,s=S(),c=s?.c;
  if(!T||!V2||!T.acceso()||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!c||c.fase!=='scena'||s.combat||s.combat5e||C.luogo(s)||vistaGioco())return null;
@@ -795,7 +795,7 @@ function vistaTeatro(){
  const img=IMG.scena(sc)||'sfondo_'+String((s.strato??0)+1).padStart(2,'0'),reg=window.SQ_TEATRO_V2,riga=reg.SCENE[sc.id]||{};
  const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
  const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,npc=nome&&reg.FIGURE[nome]?{...reg.FIGURE[nome],nome}:null,e=c.esito;
- return {scena:sc.id,suolo:riga.suolo,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
+ return {scena:sc.id,disegno:img,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
   battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:riga.guarda||((sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):''),
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
 }
@@ -815,7 +815,7 @@ function vistaLuogo(){
  const miei=s.membri.filter(id=>s.pgs[id]?.owner===DEV),v=C.vistaLuogo(s,miei);if(!v)return null;
  const p=mio(),m=SQ.attivi(s),art=f=>'art/'+f+'.webp';
  return {...v,partita:s.c.seme+':'+s.giorno,io:p&&p.stato==='ok'?p.id:null,fondo:IMG.url(IMG.scena(C.SCENE[v.id])),minaccia:{...v.minaccia,fig:art(v.minaccia.fig)},voti:m.filter(x=>x.id in s.c.voti).length,votato:!!(p&&p.id in s.c.voti),
-  figure:Object.fromEntries(m.map(x=>{const f=figuraDi(x);return[x.id,{alto:f.alto,fronte:art(f.fronte)}]})),
+  figure:Object.fromEntries(m.map(x=>{const f=figuraDi(x);return[x.id,{alto:f.alto,fronte:art(f.fronte),retro:art(f.retro)}]})),
   punti:v.punti.map(q=>({...q,calma:{...q.calma,nome:D5.ABILITA[q.calma.abilita].nome,prob:p&&p.stats?C.probabilitaLuogo(p,q.calma):0}}))};
 }
 const mandaLuogo=x=>{const p=mio();if(p)manda(x.voto?{type:'voto',pid:p.id,v:C.scelte(S(),C.scena(S()))[0].i}:{type:'luogo',pid:p.id,...x})};
