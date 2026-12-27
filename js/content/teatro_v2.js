@@ -9,10 +9,10 @@
      Quando arriva la figura dipinta si cambia il file e si toglie la parola. */
   const FIGURE = {
     'Caldrith Venn': { file: 'storia/caldrith', parla: 'storia/caldrith-parla', intera: true, metri: 1.82 },
-    'Ysolde Marrenth': { file: 'storia/ysolde', alto: 62, provvisoria: true },
-    'Aldous Marr': { file: 'storia/aldous', alto: 66, provvisoria: true },
+    'Ysolde Marrenth': { file: 'storia/ysolde', parla: 'storia/ysolde-parla', intera: true, metri: 1.45 },
+    'Aldous Marr': { file: 'storia/aldous', parla: 'storia/aldous-parla', intera: true, metri: 1.8 },
     'Aldric Vael': { file: 'storia/aldric', alto: 70, provvisoria: true },
-    'Ilwen Marr': { file: 'storia/ilwen', alto: 68, provvisoria: true },
+    'Ilwen Marr': { file: 'storia/ilwen', parla: 'storia/ilwen-parla', intera: true, metri: 1.68 },
     'Maelis Ornavane': { file: 'storia/maelis', alto: 68, provvisoria: true },
     'Nello scolo': { file: 'scontro/harkul-fronte', intera: true, metri: 1.85, buio: true },
     'Ysmera Tolle': { file: 'storia/ysmera', alto: 68, provvisoria: true }
@@ -30,10 +30,10 @@
     c01_travi: { chi: null, atti: { 0: 'fila', 1: 'esamina', 2: 'aspetta' } },
     c01_cassa: { chi: null, punto: [50, 49], atti: { 0: 'esamina', 1: 'esamina', 2: 'colpisce' } },
     c01_risalita: { chi: null, npc: [67, 52], punto: [32, 64], atti: { 0: 'parla', 1: 'va', 2: 'esamina' } },
-    c02_cella: { chi: 'Ysolde Marrenth', atti: { 0: 'avvicina', 1: 'aspetta', 2: 'esamina' } },
+    c02_cella: { chi: 'Ysolde Marrenth', punto: [48, 93], atti: { 0: 'avvicina', 1: 'aspetta', 2: 'esamina' } },
     c02_ferri: { chi: 'Ysolde Marrenth', atti: { 0: 'parla', 1: 'esamina', 2: 'colpisce', 3: 'nasconde' } },
-    c02_diario: { chi: 'Ysolde Marrenth', atti: { 0: 'esamina', 1: 'lascia', 2: 'parla' } },
-    c02_ultime: { chi: 'Ysolde Marrenth', atti: { 0: 'esamina', 1: 'parla', 2: 'lascia' } },
+    c02_diario: { chi: 'Ysolde Marrenth', punto: [42, 57], atti: { 0: 'esamina', 1: 'lascia', 2: 'parla' } },
+    c02_ultime: { chi: 'Ysolde Marrenth', npc: [31, 93], punto: [60, 84], atti: { 0: 'esamina', 1: 'parla', 2: 'lascia' } },
     c02_tenda: { chi: null, atti: { 0: 'nasconde', 1: 'colpisce', 2: 'avvicina' } },
     c02_uscita: { chi: null, npc: [66, 78], punto: [66, 48], atti: { 0: 'parla', 1: 'davanti', 2: 'fugge' } },
     c03_porto: { chi: 'Aldric Vael', atti: { 0: 'avvicina', 1: 'parla', 2: 'lascia' } },
