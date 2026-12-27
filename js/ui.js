@@ -1256,7 +1256,7 @@ function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!pedine)return pedine;
  return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];let img='',aspetto=null; // aspetto = chi disegnare come miniatura (js/pedine3d.js)
   if(p.tipo!=='mostro'&&c&&c.alleato){img=c.img;aspetto={alleato:String(p.id).replace(/^alleato_/,'')}}
-  else if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id);if(sch){img=chiavePg(sch);aspetto={razza:sch.razza,classe:sch.classe,genere:sch.genere,veste:sch.veste}}}
+  else if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id);if(sch){img=chiavePg(sch);aspetto={razza:sch.razza,classe:sch.classe,genere:sch.genere,veste:sch.veste};const a=(sch.armi||[])[0];if(a)aspetto.arma={id:a,grado:(sch.potenz||{})[a]||0,tempra:(sch.tempre||{})[a]||''}}}
   else{const n=c&&NV?.scheda(c.tipoMostro);if(n){img=n.img;aspetto={nemico:n.id,strato:n.strato}}}
   return{...p,...(aspetto?{aspetto}:{}),...(img&&IM?.files?.[img]?{imgUrl:IM.url(img)}:{})}})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.

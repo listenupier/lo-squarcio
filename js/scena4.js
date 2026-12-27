@@ -79,7 +79,7 @@
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !acceso(strato, search)) return null;
     const q = new URLSearchParams(search || ''), f = q.get('figure');
-    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d', otto: f !== 'modelli' && q.get('eroe') === '8lati' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
+    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d', corpo3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === 'vero', otto: f !== 'modelli' && q.get('eroe') === '8lati' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
   }
   const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper', ecomante: 'maren' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */
@@ -270,21 +270,21 @@
       Object.assign(sh.uniforms, { uAssi: assiUniform(o.giro), uVivo: { value: o.vivo }, uLato: mat.userData.lato || (mat.userData.lato = { value: 1 }) }, o.viva && o.viva.uniformi);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;' + (o.modello ? 'attribute vec3 liscia;' : ''))
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiede=(modelMatrix*vec4(0.,0.,0.,1.)).xz;vPosto=(modelMatrix*vec4(position,1.)).xyz;vQuota=vPosto.y;vNorma=mat3(modelMatrix)*vec3(' + (o.modello ? 'liscia' : 'normal') + ');');
+        .replace(o.ossa ? '#include <skinning_vertex>' : '#include <begin_vertex>', (o.ossa ? '#include <skinning_vertex>' : '#include <begin_vertex>') + '\nvPiede=(modelMatrix*vec4(0.,0.,0.,1.)).xz;vPosto=(modelMatrix*vec4(' + (o.ossa ? 'transformed' : 'position') + ',1.)).xyz;vQuota=vPosto.y;vNorma=mat3(modelMatrix)*' + (o.ossa ? 'mat3(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*' : '') + 'vec3(' + (o.modello ? 'liscia' : 'normal') + ');');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vPiede;varying float vQuota;varying vec3 vNorma;varying vec3 vPosto;uniform float uLato;' + GLSL + (o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA : ''))
         .replace('#include <output_fragment>', `
           float l=chiaroreV(outgoingLight);
           float quanta=mix(.92,1.25,clamp((fascio(vPiede)-.42)/.7,0.,1.))*mix(.5,1.,smoothstep(-.02,.42,vQuota));
           ${o.eroe ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
-          outgoingLight=pow(outgoingLight,vec3(1.55))*2.1*(.8+.4*max(0.,dot(nN,dL)));l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
+          outgoingLight=${o.ossa ? 'pow(outgoingLight,vec3(1.3))*2.5*(.62+.7*max(0.,dot(nN,dL)))' : 'pow(outgoingLight,vec3(1.55))*2.1*(.8+.4*max(0.,dot(nN,dL)))'};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
           outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),3.)*max(0.,dot(nN,dL))*vec3(.3,.28,.23);` : o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
           l=pow(l,.8)*(.5+1.*max(0.,dot(nN,dL)));outgoingLight=mix(rampa(l*1.05),outgoingLight,.2);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=pow(outgoingLight,vec3(2.1))*${ESPOSIZIONE};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
           float filo=diffuseColor.a*(1.-texture2D(map,vUv+vec2(uLato*.014,.009)).a);outgoingLight+=filo*vec3(.26,.24,.2)*smoothstep(.15,.7,vQuota);`}
           outgoingLight*=quanta*(1.+rumore(gl_FragCoord.xy)*.09);${o.viva && !o.eroe ? (o.modello ? root.SQ_LUCE4.LUCE_MODELLO : root.SQ_LUCE4.LUCE_FIGURA) : ''}
           #include <output_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'figura4' + (o.eroe ? 'E' : o.modello ? 'M' : 'D') + (o.viva ? 'V' : '');
+    mat.customProgramCacheKey = () => 'figura4' + (o.ossa ? 'O' : o.eroe ? 'E' : o.modello ? 'M' : 'D') + (o.viva ? 'V' : '');
     return mat;
   }
 
