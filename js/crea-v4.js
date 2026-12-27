@@ -36,7 +36,6 @@ ${d.cambiato ? '<button type="button" class="c5-link" data-u="consigliato">Rimet
   }
   function nome(d) {
     return `<label class="c5-nome"><span>Come ti chiami?</span><input id="pn" maxlength="30" placeholder="Scrivi un nome" autocomplete="off" value="${e(d.nome)}"></label>
-<div class="c5-gettoni">${d.nomi.map((n) => tasto('nome5e:' + n, n === d.nome, `<span>${e(n)}</span>`, 'c5-gettone')).join('')}</div>
 <dl class="c5-riepilogo">${d.riepilogo.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
   }
   const CORPO = [stirpe, mestiere, passato, doti, nome];

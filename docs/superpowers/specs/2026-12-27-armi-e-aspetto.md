@@ -23,9 +23,9 @@ Richiesta di Pietro: «molti più tipi di armi» e potenziamenti che cambiano l'
 - +3 Viva: cristalli di lumite che crescono dall'arma; la sagoma cambia.
 - Tempra: colore e particelle sopra la figura, in CSS.
 
-## Stato al 27 dicembre 2026, 15:55 UTC (fermo su richiesta del coordinatore)
-Ramo `claude/project-thread-ks28l5`, già unito a dnd5e-merge delle 15:52. Non è su dnd5e-merge.
+## Stato al 27 dicembre 2026, sera (finito, su dnd5e-merge)
 - Fatto: 32 armi con tratto, arma in mano (motore, negozio, scontro), scudo giù con le due mani, armi lanciate, figure, aspetti +1/+2/+3 (`scripts/oggetti3d/potenzia.py`), alone della tempra, prove in `test/armi5e.test.js`.
 - Il bastone dà +1 CA da vicino (non «spinge» come scritto sopra): spinge solo l'alabarda, all'ultimo colpo del turno, e la balestra pesante.
 - Difficoltà, prima e dopo, da 39 a 260 campagne per gruppo: capi persi 5% da soli, 4% in 2, 2% in 4, 1% in 8. Nessuna differenza misurabile.
-- Manca: guardare le schermate (negozio, «Le tue cose», scheda, scontro). Con `demo=combat` i comandi `.sv4` non compaiono: trovare la demo giusta. Accordo sul formato 3D delle armi con «Sistema animazioni e spostamenti» (i modelli sono in `cuoci_oggetti.py`, Blender: si possono esportare in GLB). Avvisare i disegni che `cuoci_oggetti.py` è libero.
+- Schermate guardate in emulazione, telefono 844x390 e PC 1440x810: negozio, «Le tue cose», scheda, scontro (`?locale&demo=scontro5e&strato=0&seed=7&giocatori=3`). Non provato su telefoni veri.
+- Manca: la figura dell'eroe sulla mappa non cambia arma (attende i personaggi 3D; i modelli sono in `scripts/oggetti3d/cuoci_oggetti.py`, Blender, esportabili in GLB). Disegni dipinti: al loro arrivo rilanciare `potenzia.py <id>`.

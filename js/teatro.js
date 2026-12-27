@@ -177,7 +177,7 @@
 
   /* ---------- figure nel luogo ---------- */
   function figuraHtml(f) {
-    const im = (l, c) => `<img class="te-im ${c}" src="${esc(url(l))}" alt="" draggable="false">`, tutte = (c) => im(f.fronte, 'te-fr') + (f.retro ? im(f.retro, 'te-re') : '');
+    const im = (l, c) => `<img class="te-im ${c}" src="${esc(url(l))}" alt="" draggable="false">`, tutte = (c) => im(f.fronte, 'te-fr') + (f.retro ? im(f.retro, 'te-re') : '') + (f.parla ? im(f.parla, 'te-pa') : '');
     if (f.busto) return `<div class="te-fig te-npc te-busto${f.buio ? ' te-scuro' : ''}" style="--alto:${f.alto}"><div class="te-corpo">${tutte()}</div></div>`;
     return `<div class="te-fig ${f.npc ? 'te-npc' : 'te-eroe'}${f.provvisoria ? ' te-sagoma' : f.buio ? ' te-scuro' : ''}" data-k="${esc(f.k)}"><i class="te-piedi"></i><div class="te-stesa">${tutte()}</div><div class="te-corpo"><div class="te-giro">${tutte()}</div></div>${f.nome && !f.npc ? `<span class="te-nome">${esc(f.nome)}<i style="--v:${f.vita}"></i></span>` : ''}</div>`;
   }
@@ -333,6 +333,9 @@
   function esegui(passo) {
     if (passo.via) { const f = figure.get(passo.chi); if (f) avvia(f, passo.via, passo.ms, passo); return; }
     const el = passo.chi === 'palco' ? palco : passo.chi === 'npc' ? $('.te-npc') : (figure.get(passo.chi) || {}).el; if (!el) return;
+    /* chi risponde guarda chi gli si è avvicinato, da qualunque lato sia arrivato (le figure dei personaggi nascono girate a sinistra) */
+    const lui = figure.get('npc'), chi = figure.get(vista.esito && attoreOra);
+    if (lui && chi && !chi.via_ && passo.chi === 'npc') { guarda(lui, { gira: chi.p[0] > lui.p[0] }); posa(lui); }
     const c = 'fx-' + passo.fx; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); dopo(passo.ms, () => el.classList.remove(c));
   }
   function recita() {
@@ -340,14 +343,15 @@
     if (!eroi.length) return;
     ferma(); // chi stava ancora entrando è al suo posto
     eroi.forEach((x) => { x.p = figure.get(x.k).p; });
-    copioneOra = copione(e.atto, e.ok, L, eroi, eroi.some((x) => x.k === e.chi) ? e.chi : eroi[0].k);
+    attoreOra = eroi.some((x) => x.k === e.chi) ? e.chi : eroi[0].k;
+    copioneOra = copione(e.atto, e.ok, L, eroi, attoreOra);
     palco.classList.add('te-cinema'); doc.body.classList.add('te-recita'); didascalia(e.scelta); muovi();
     /* il palco si allarga prima, l'azione parte appena c'è spazio */
     const via = 520;
     copioneOra.forEach((p) => dopo(via + p.t, () => esegui(p)));
     dopo(via + durata(copioneOra) + 500, chiudi);
   }
-  let copioneOra = [];
+  let copioneOra = [], attoreOra = '';
   /* si salta alla fine: ognuno resta dove l'azione lo ha portato, chi è uscito è uscito */
   function chiudi() {
     ferma();
