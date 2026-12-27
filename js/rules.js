@@ -126,7 +126,8 @@ function pulisciPg(pg,dev){
   if(pg.morte&&typeof pg.morte==='object')p.morte={successi:clamp(+pg.morte.successi||0,0,3),fallimenti:clamp(+pg.morte.fallimenti||0,0,3)};
   if(Number.isFinite(+pg.dadiVitaDisp))p.dadiVitaDisp=clamp(+pg.dadiVitaDisp,0,20);
   if(Array.isArray(pg.equip))p.equip=pg.equip.map(String).slice(0,30);
-  return onesto(p);
+  if(pg.dote)p.dote=1;
+  onesto(p);R5x().completaDote(p);return p;
  }
  const p=SQ.nuovoPg({id:pg.id.slice(0,20),owner:dev,nome:pg.nome,razza:pg.razza,gilda:pg.gilda,genere:pg.genere,ritratto:pg.ritratto});
  p.xp=clamp(+pg.xp||0,0,2000);p.lumite=clamp(+pg.lumite||0,0,99999);p.cicatrice=clamp(+pg.cicatrice||0,0,9);p.eco=clamp(+pg.eco||0,p.cicatrice,9);
@@ -135,6 +136,9 @@ function pulisciPg(pg,dev){
  if(pg.alloc&&typeof pg.alloc==='object'){p.alloc={};['FOR','AGI','MEN'].forEach(k=>{const v=clamp(+pg.alloc[k]||0,0,3);if(v)p.alloc[k]=v})}
  p.hp=clamp(+pg.hp||1,1,SQ.hpMax(p));if(pg.stato==='morto')return null;return p;
 }
+
+/* partita riaperta: chi era nato con meno armi o magie della sua classe le riceve adesso, e lo legge nel registro */
+SQ.completaDoti=S=>{if(!S||S.combat||S.combat5e)return;const D=D5x();Object.values(S.pgs||{}).forEach(p=>{if(!is5ePg(p)||p.stato==='morto')return;const n=R5x().completaDote(p).map(k=>(D.ARMI[k]||D.INCANTESIMI[k]).nome);if(n.length)log(S,`riceve quello che gli mancava dall'inizio: ${n.join(', ')}.`,'crit',p.nome)})};
 
 /* ---------- campagna ---------- */
 SQ.nuovaCampagna=nome=>({v:2,nome:String(nome||'Campagna').slice(0,40),t:Date.now(),fama:0,stratoMax:-1,fatte:{},missione:'',pgs:{},membri:[],
