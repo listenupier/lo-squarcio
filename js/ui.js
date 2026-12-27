@@ -805,7 +805,7 @@ function vistaTeatro(){
  const img=IMG.scena(sc)||'sfondo_'+String((s.strato??0)+1).padStart(2,'0'),reg=window.SQ_TEATRO_V2,riga=reg.SCENE[sc.id]||{};
  const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
  const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,fig=nome&&reg.FIGURE[nome],npc=fig&&(!fig.provvisoria||fig.intera)?{...fig,nome}:null,e=c.esito;
- return {scena:sc.id,disegno:img,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
+ return {scena:sc.id,io:mio()?.id||null,miei:s.membri.filter(id=>s.pgs[id]?.owner===DEV),passi:c.passi?.scena===sc.id?c.passi.p:{},disegno:img,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
   battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:riga.guarda||((sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):''),
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
 }
@@ -829,6 +829,8 @@ function vistaLuogo(){
   punti:v.punti.map(q=>({...q,calma:{...q.calma,nome:D5.ABILITA[q.calma.abilita].nome,prob:p&&p.stats?C.probabilitaLuogo(p,q.calma):0}}))};
 }
 const mandaLuogo=x=>{const p=mio();if(p)manda(x.voto?{type:'voto',pid:p.id,v:C.scelte(S(),C.scena(S()))[0].i}:{type:'luogo',pid:p.id,...x})};
+/* un eroe che cammina nella scena: si salva e si dice agli altri senza ridisegnare la pagina di chi ospita */
+const mandaPasso=(pid,x,y)=>{const a={type:'passo',pid,x,y};if(!host())return NET.manda(a);if(!C.applica(APP.S,a,{dev:DEV,master:false})){salvaAuto();NET.diffondiPer(perChi)}};
 /* quello che un personaggio risponde, scritto o dal Master, si vede dire a lui */
 let ultimaVoce=null;
 function voceTeatro(){
@@ -1457,7 +1459,7 @@ function render(){
  scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
  NG?.dopo(s&&APP.mode!=='home'&&p?p:null,id=>D5?.ARMI?.[id]?.nome||D5?.ARMATURE?.[id]?.nome||OGGETTI[id]?.n||'');
  animaRender();
- window.SQ_TEATRO?.aggiorna(vistaTeatro());voceTeatro();window.SQ_LUOGO?.aggiorna(vistaLuogo(),mandaLuogo);window.SQ_GIOCHI?.aggiorna(vistaGioco(),mandaGioco);
+ window.SQ_TEATRO?.aggiorna(vistaTeatro(),mandaPasso);voceTeatro();window.SQ_LUOGO?.aggiorna(vistaLuogo(),mandaLuogo);window.SQ_GIOCHI?.aggiorna(vistaGioco(),mandaGioco);
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}

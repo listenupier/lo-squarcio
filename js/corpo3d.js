@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20270116a';
+  const VERSIONE = '20270108a';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -345,18 +345,64 @@
       const p = j.meshes[nodo.mesh].primitives[0];
       parti[nome] = { pos: leggi_(p.attributes.POSITION), nor: leggi_(p.attributes.NORMAL), uv: leggi_(p.attributes.TEXCOORD_0), ind: leggi_(p.indices) };
     }
-    const im = j.images && j.images[0], w = im && j.bufferViews[im.bufferView];
-    return { parti, presa2, foto: w ? { mime: im.mimeType, dati: b.slice(base + (w.byteOffset || 0), base + (w.byteOffset || 0) + w.byteLength) } : null };
+    const pezzo = (i) => { const im = j.images[i], w = j.bufferViews[im.bufferView], o = base + (w.byteOffset || 0); return { mime: im.mimeType, dati: b.slice(o, o + w.byteLength) }; };
+    const m = (j.materials && j.materials[0]) || {}, fisico = m.pbrMetallicRoughness || {}, foto = {};
+    const da = (t) => { const x = j.textures[t.index], w = x.extensions && x.extensions.EXT_texture_webp; return pezzo(w ? w.source : x.source); };
+    for (const [nome, t] of [['colore', fisico.baseColorTexture], ['rilievo', m.normalTexture], ['orm', fisico.metallicRoughnessTexture], ['luce', m.emissiveTexture]]) if (t) foto[nome] = da(t);
+    return { parti, presa2, foto };
   }
+  /* le armi rifatte hanno un modello intero per grado, con metallo e rilievo veri (scripts/oggetti3d/ascia_viva.py); le altre hanno i gradi che si sommano e solo il colore */
+  const RIFATTE = new Set(['ascia_battaglia']);
+  const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
   const armi = {}, armiAttese = {};
-  function caricaArma(id) {
-    if (armiAttese[id]) return armiAttese[id];
-    armiAttese[id] = root.fetch('art/armi3d/' + id + '.glb?v=' + VERSIONE).then((r) => { if (!r.ok) throw new Error('arma 3D non trovata: ' + id); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => {
-      const a = leggiArma(b), i = new Image(), u = URL.createObjectURL(new Blob([a.foto.dati], { type: a.foto.mime }));
-      i.onload = () => { URL.revokeObjectURL(u); a.immagine = i; ok(armi[id] = a); }; i.onerror = no; i.src = u;
-    }));
-    armiAttese[id].catch(() => {});
-    return armiAttese[id];
+  function caricaArma(id, grado = 0) {
+    const f = fileArma(id, grado);
+    if (armiAttese[f]) return armiAttese[f];
+    armiAttese[f] = root.fetch('art/armi3d/' + f + '.glb?v=' + VERSIONE).then((r) => { if (!r.ok) throw new Error('arma 3D non trovata: ' + f); return r.arrayBuffer(); }).then(async (b) => {
+      const a = leggiArma(b);
+      a.file = f; a.immagini = {};
+      await Promise.all(Object.entries(a.foto).map(([nome, x]) => new Promise((ok, no) => {
+        const i = new Image(), u = URL.createObjectURL(new Blob([x.dati], { type: x.mime }));
+        i.onload = () => { URL.revokeObjectURL(u); a.immagini[nome] = i; ok(); }; i.onerror = no; i.src = u;
+      })));
+      a.immagine = a.immagini.colore; a.foto = null;
+      return (armi[f] = a);
+    });
+    armiAttese[f].catch(() => { delete armiAttese[f]; });
+    return armiAttese[f];
+  }
+  /* che cosa si riflette nel ferro: buio, un fuoco caldo da un lato, luce fredda di taglio dall'altro, una fessura chiara in alto */
+  const ambienti = new WeakMap();
+  function ambiente(THREE, renderer) {
+    if (ambienti.has(renderer)) return ambienti.get(renderer);
+    const sc = new THREE.Scene(), roba = [], pan = (x, y, z, l, h, r, g, b) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); roba.push(m);
+    };
+    sc.background = new THREE.Color(0.05, 0.05, 0.06);
+pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 2, 6, 2.5, 2.4, 2.4, 2.5); pan(5, 1, 6, 3, 5, 1.5, 1.45, 1.4); pan(0, -6, 0, 14, 14, 0.14, 0.10, 0.07);
+    const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(sc, 0.03).texture;
+    p.dispose(); roba.forEach((m) => { m.geometry.dispose(); m.material.dispose(); });
+    ambienti.set(renderer, t);
+    return t;
+  }
+  /* o.hdr: il passaggio finale del tabellone fa già curva e gamma. Senza, le fa il materiale da solo */
+  function materialeArma(THREE, renderer, a, tempra, foto, o = {}) {
+    const f = (nome, colori) => { const im = a.immagini[nome]; if (!im) return null; const t = foto('arma3d/' + a.file + '/' + nome, im, false); if (colori && t.encoding !== THREE.sRGBEncoding) { t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; } return t; };
+    const orm = f('orm'), tinta = LUMITE[tempra] || LUMITE.nuda, luce = f('luce', true);
+    const m = new THREE.MeshStandardMaterial({ map: f('colore', true), normalMap: f('rilievo'), roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, envMap: ambiente(THREE, renderer), envMapIntensity: 1.15, transparent: true });
+    if (luce) { m.emissiveMap = luce; m.emissive.setRGB(...tinta); m.emissiveIntensity = 1.9; }
+    m.normalScale.set(1, -1); // immagini glTF: la riga 0 sta in alto
+    m.onBeforeCompile = (sh) => {
+      if (luce && tempra !== 'nuda') { // la pietra stessa prende il colore della tempra: dov'è lo dice la trasparenza della mappa di luce
+        const k = Math.max(...tinta);
+        sh.uniforms.uTinta = { value: new THREE.Vector3(...tinta.map((v) => v / k)) };
+        sh.fragmentShader = 'uniform vec3 uTinta;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat pietra=texture2D(emissiveMap,vUv).a;diffuseColor.rgb=mix(diffuseColor.rgb,uTinta*max(diffuseColor.r,diffuseColor.g)*.8,pietra);');
+      }
+      if (!o.hdr) sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>', 'outgoingLight=clamp((outgoingLight*(2.51*outgoingLight+.03))/(outgoingLight*(2.43*outgoingLight+.59)+.14),0.,1.);outgoingLight=pow(outgoingLight,vec3(1./2.2));\n#include <output_fragment>');
+    };
+    m.customProgramCacheKey = () => 'arma3d' + (luce ? (tempra === 'nuda' ? 'L' : 'T') : '') + (o.hdr ? 'H' : '');
+    return m;
   }
   /* i gradi si sommano: +2 accende grado1 e grado2 */
   function geometriaArma(THREE, a, nomi) {
@@ -388,6 +434,8 @@
   const GESTI = { contraccolpo: 'preso', preso3d: 'preso', disimpegno: 'preso', scarto: 'preso', parata: 'para', magia: 'para', potere: 'para', furia: 'para', tiro: 'colpo' };
   /* lumite dei gradi +2 e +3: il colore lo decide la tempra */
   const TEMPRE = { nuda: 0xffb45a, brace: 0xff6a24, sete: 0xd8283a, filo: 0xdfe8f2, fiele: 0x9ccc4e };
+  /* luce della lumite nelle armi rifatte, in lineare */
+  const LUMITE = { nuda: [1, 0.30, 0.045], brace: [1, 0.10, 0.015], sete: [0.80, 0.02, 0.035], filo: [0.42, 0.62, 0.85], fiele: [0.26, 0.60, 0.07] };
   const ARMI = new Set(['ascia_battaglia', 'ascia_bipenne', 'spada_lunga', 'spadone']);
   /* l'arma che il personaggio porta davvero; finché il suo modello manca, l'ascia del disegno */
   const armaDi = (a) => ({ id: a && ARMI.has(a.id) ? a.id : 'ascia_battaglia', grado: Math.max(0, Math.min(3, (a && a.grado) || 0)), tempra: (a && a.tempra) || 'nuda' });
@@ -422,7 +470,7 @@
     return p;
   }
 
-  const API = { TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
+  const API = { TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_CORPO3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

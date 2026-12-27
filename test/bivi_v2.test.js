@@ -136,3 +136,12 @@ test('nessuna scena piatta: tra le scelte di una scena almeno due portano a cose
  /* un richiamo sta sempre in una scena successiva a quella della scelta */
  const cap=x=>+x.slice(1,3);for(const t of CONS.TESTI)if(t.req&&/^c\d/.test(t.req.segno||''))assert.ok(cap(t.req.segno)<=cap(t.scena),t.scena+' '+t.req.segno);
 });
+
+test('camminare nella scena: solo il proprio eroe, si ricorda dov\'è, si dimentica cambiando scena',()=>{
+ const S=tavolo(),passo=(a,dev)=>C.applica(S,{type:'passo',...a},{dev});inScena(S,'c02_cella',2);
+ assert.ok(!passo({pid:'p0',x:40.26,y:88},'d0'));assert.deepEqual(S.c.passi,{scena:'c02_cella',p:{p0:[40.3,88]}});
+ assert.ok(passo({pid:'p0',x:50,y:90},'d1'),'l\'eroe di un altro non si muove');assert.ok(passo({pid:'p1',x:'a',y:90},'d1'));assert.ok(passo({pid:'p1',x:NaN,y:90},'d1'));
+ passo({pid:'p1',x:9e9,y:90},'d1');assert.deepEqual(S.c.passi.p.p1,[140,90]);
+ S.c.scena='c02_uscita';passo({pid:'p1',x:60,y:90},'d1');assert.deepEqual(S.c.passi,{scena:'c02_uscita',p:{p1:[60,90]}});
+ S.c.fase='citta';assert.ok(passo({pid:'p0',x:50,y:90},'d0'));
+});

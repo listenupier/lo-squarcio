@@ -43,11 +43,19 @@ test('nel colpo l\'ascia cala veloce, il colpo arriva quando lo dice il gesto, e
   const a = {}, fine = C.mossa({ now: 5000, seme: 1, gesto: { nome: 'colpo3d', ms: 1499, t: 0.999, avanti: 0, dMax: 0.5 } }, a), r = C.mossa({ now: 5000, seme: 1 }, {});
   assert.ok(lontano(fine.manoD.a, r.manoD.a) < 0.05);
 });
+test('le armi rifatte hanno un modello intero per grado, con metallo e rilievo', () => {
+  for (const id of C.RIFATTE) for (let g = 0; g < 4; g++) {
+    const a = C.leggiArma(buf('art/armi3d/' + C.fileArma(id, g) + '.glb'));
+    assert.deepEqual(Object.keys(a.parti), ['arma']);
+    assert.deepEqual(Object.keys(a.foto), g > 1 ? ['colore', 'rilievo', 'orm', 'luce'] : ['colore', 'rilievo', 'orm']);
+  }
+  assert.equal(C.fileArma('spadone', 2), 'spadone');
+});
 test('le armi 3D si leggono e i gradi si sommano', () => {
-  for (const id of ['ascia_battaglia', 'ascia_bipenne', 'spada_lunga', 'spadone']) {
+  for (const id of ['ascia_bipenne', 'spada_lunga', 'spadone']) {
     const a = C.leggiArma(buf('art/armi3d/' + id + '.glb'));
     assert.deepEqual(Object.keys(a.parti).sort(), ['arma', 'grado1', 'grado2', 'grado3']);
-    assert.ok(a.foto.dati.byteLength > 1000);
+    assert.ok(a.foto.colore.dati.byteLength > 1000);
     assert.equal(Boolean(a.presa2), id === 'ascia_bipenne' || id === 'spadone');
   }
   assert.equal(C.armaDi({ id: 'inesistente', grado: 9 }).id, 'ascia_battaglia');
