@@ -4,9 +4,12 @@
 const MAP=root.SQ_SUONI||{};
 let ctx=null,master=null,on=true,buf={},carica={},bed=null;
 try{on=localStorage.getItem('sq_audio')!=='0'}catch(e){}
-/* due volumi separati, 0-100, ricordati su questo telefono: effetti (dadi, colpi, carte) e ambiente (il fondo di ogni luogo) */
-const LIV={effetti:100,ambiente:100};
+/* tre volumi separati, 0-100, ricordati su questo telefono: effetti (dadi, colpi, carte), ambiente (il fondo di ogni luogo) e musica.
+   Nella stessa stanza due telefoni con la stessa musica sfasata sono un fracasso: finché nessuno tocca il volume suona solo chi ospita (musicaBase, da js/ui.js) */
+const LIV={effetti:100,ambiente:100,musica:-1};let musicaBase=70;
+const liv=k=>LIV[k]<0?musicaBase:LIV[k];
 try{Object.assign(LIV,JSON.parse(localStorage.getItem('sq_volumi')||'{}'))}catch(e){}
+if(!(LIV.musica>=0&&LIV.musica<=100))LIV.musica=-1;
 for(const k of['effetti','ambiente'])LIV[k]=Math.max(0,Math.min(100,Number.isFinite(+LIV[k])?+LIV[k]:100));
 let bus={},fondo=null;
 /* al tavolo suona un altro telefono: qui restano solo i suoni di chi tocca e l'avviso del proprio turno */
@@ -17,7 +20,7 @@ const VUOTO={critico:.8,a_terra:1.6};let coperti=0;
 function avvia(){
  if(ctx&&ctx.state==='closed')ctx=null;
  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);
-  for(const k in LIV){bus[k]=ctx.createGain();bus[k].gain.value=LIV[k]/100;bus[k].connect(master)}
+  for(const k in LIV){bus[k]=ctx.createGain();bus[k].gain.value=liv(k)/100;bus[k].connect(master)}
   fondo=ctx.createGain();fondo.gain.value=1;fondo.connect(bus.ambiente)}catch(e){return null}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}catch(e){}
@@ -32,7 +35,7 @@ function riprendi(){const c=ctx;if(!c||!c.resume)return;let p;try{p=c.resume()}c
  Promise.resolve(p).catch(()=>{}).then(()=>{if(ctx===c)bloccato=c.state!=='running'});
  setTimeout(()=>{if(ctx===c&&c.state!=='running'&&!nascosto())bloccato=true},700)}
 const nascosto=()=>typeof document!=='undefined'&&document.visibilityState==='hidden';
-function rifai(){const k=bed&&bed.key,c=ctx;bed=null;ctx=null;bloccato=false;carica={};try{c.close()}catch(e){}
+function rifai(){const k=bed&&bed.key,c=ctx;bed=null;brano=null;ctx=null;bloccato=false;carica={};try{c.close()}catch(e){}
  if(avvia()&&k)ambiente(k)}
 function visibile(){if(!ctx||!on)return;if(nascosto()){try{ctx.suspend()}catch(e){}}else riprendi()}
 if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('visibilitychange',visibile);root.addEventListener?.('pageshow',visibile);root.addEventListener?.('focus',visibile)}
@@ -42,7 +45,7 @@ function prendi(url){
  if(!carica[url])carica[url]=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ko)=>ctx.decodeAudioData(a,ok,ko))).then(b=>buf[url]=b).catch(()=>null);
  return carica[url];
 }
-function precarica(){Object.entries(MAP).forEach(([k,v])=>{if(k.startsWith('_')||(MAP._beds||[]).includes(k)||k.startsWith('amb'))return;(Array.isArray(v)?v:[v]).forEach(u=>prendi(u))})}
+function precarica(){Object.entries(MAP).forEach(([k,v])=>{if(k.startsWith('_')||(MAP._beds||[]).includes(k)||k.startsWith('amb')||k.startsWith('mus'))return;(Array.isArray(v)?v:[v]).forEach(u=>prendi(u))})}
 function suona(b,vol=1,quando=0,rate=1){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(bus.effetti);s.start(ctx.currentTime+quando);return s}
 /* ripieghi sintetizzati */
 function rumore(dur,f0,f1,vol=.3,t0=0,q=1){const t=ctx.currentTime+t0,n=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -96,12 +99,32 @@ function ambiente(key){
   const giro=MAP._giri?.[key];if(giro){s.loopStart=.1;s.loopEnd=.1+giro}s.start();g.gain.linearRampToValueAtTime(.35,ctx.currentTime+3);mio.s=s;mio.g=g});
 }
 function ferma(){if(!bed||!ctx)return;const b=bed;bed=null;if(b.g){const t=ctx.currentTime;b.g.gain.cancelScheduledValues(t);b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+1.5);setTimeout(()=>{try{b.s.stop()}catch(e){}},1700)}}
+/* Musica: non è un ciclo. Un brano suona una volta, poi restano il luogo e il silenzio; ricomincia dopo due o tre minuti se il gruppo è ancora lì.
+   ui.js dice a ogni schermata quale brano spetta al momento ('' negli scontri): quando cambia, quello di prima sfuma. */
+const SILENZIO=[120,200],pausa={};let brano=null,sveglia=0,voluta='';
+function taci(sec=2.5){clearTimeout(sveglia);const b=brano;brano=null;if(!b||!b.s||!ctx)return;const t=ctx.currentTime;pausa[b.key]=Date.now()+1e3*SILENZIO[0];
+ b.g.gain.cancelScheduledValues(t);b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+sec);setTimeout(()=>{try{b.s.stop()}catch(e){}},sec*1000+200)}
+function musica(key){
+ voluta=key||'';
+ if(!on||zitto||!key||!liv('musica'))return void(brano&&taci());
+ if(brano&&brano.key===key)return;if(!ctx)return;taci();
+ const mio=brano={key};sveglia=setTimeout(()=>attacca(mio),Math.max(2500,(pausa[key]||0)-Date.now()));
+}
+function attacca(mio){
+ const u=file(mio.key);if(brano!==mio||!u||!ctx)return;
+ prendi(u).then(b=>{
+  delete buf[u];delete carica[u]; // decodificato pesa una dozzina di MB: non si tiene
+  if(brano!==mio||!b||!ctx)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=.55;s.connect(g).connect(bus.musica);mio.s=s;mio.g=g;
+  s.onended=()=>{if(brano!==mio)return;mio.s=null;const q=1e3*(SILENZIO[0]+Math.random()*(SILENZIO[1]-SILENZIO[0]));pausa[mio.key]=Date.now()+q;if(mio.key!=='mus_fine'&&mio.key!=='mus_tema')sveglia=setTimeout(()=>attacca(mio),q)};
+  s.start()});
+}
 root.SQ_SFX={
- get on(){return on},set on(v){on=v;if(!v)ferma();else avvia();try{localStorage.setItem('sq_audio',v?'1':'0')}catch(e){}},
- sblocca:()=>{if(!on)return;if(ctx&&bloccato)rifai();else avvia()},
- volume:k=>LIV[k],
+ musica,set musicaBase(v){if(v===musicaBase)return;musicaBase=v;if(bus.musica)bus.musica.gain.value=liv('musica')/100},
+ get on(){return on},set on(v){on=v;if(!v){ferma();taci(.3)}else avvia();try{localStorage.setItem('sq_audio',v?'1':'0')}catch(e){}},
+ sblocca:()=>{if(!on)return;if(ctx&&bloccato)rifai();else avvia();if(!brano&&voluta)musica(voluta)},
+ volume:k=>liv(k),
  volumi(k,v){if(!(k in LIV))return;LIV[k]=Math.max(0,Math.min(100,Math.round(+v)||0));if(bus[k]&&ctx)bus[k].gain.setTargetAtTime?bus[k].gain.setTargetAtTime(LIV[k]/100,ctx.currentTime,.03):bus[k].gain.value=LIV[k]/100;try{localStorage.setItem('sq_volumi',JSON.stringify(LIV))}catch(e){}},
- get zitto(){return zitto},set zitto(v){zitto=!!v;if(zitto)ferma()},play,ambiente,ferma,
+ get zitto(){return zitto},set zitto(v){zitto=!!v;if(zitto){ferma();taci()}},play,ambiente,ferma,
  /* una nota pulita: i segni della cassa (js/luogo.js) */
  nota(f){if(on&&LIV.effetti&&avvia()){tono(f,1.5,'sine',.16);tono(f*2.01,1,'sine',.035)}},
  dado:()=>{play('dado_lancio');play('dado_ferma',1,.9)},carta:()=>play('carta_gira'),colpo:()=>play('colpo_lama'),manca:()=>play('mancato'),vittoria:()=>play('vittoria'),sconfitta:()=>play('sconfitta'),eco:()=>play('eco'),turno:()=>play('pronto',.7),strato:()=>{play('pagina');play('corda',.8,.3)}
