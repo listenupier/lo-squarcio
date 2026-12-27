@@ -542,10 +542,10 @@ C.gioco=S=>{const id=scenaGioco(S);return id&&!(S.c.giochi||{})[id]&&!Object.key
 C.vistaGioco=(S,pid)=>{const id=C.gioco(S)||(S&&S.c&&S.c.gioco?.fine&&S.c.gioco.fine!=='saltato'&&scenaGioco(S)===S.c.gioco.id?S.c.gioco.id:null);return id?GI.vista(S,id,presenti(S),pid):null};
 function azioneGioco(S,p,a){
  const c=S.c,id=C.gioco(S);if(!id)return a.k==='batti'?'nulla':'Qui non c\'è niente da fare';
- const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v});
+ const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v,da:a.da});
  if(r.errore)return r.errore;if(r.nulla)return a.k==='batti'?'nulla':undefined;
  c.gioco=r.g;const G=GI.def(id);
- if(r.effetto){applicaEffetti(S,r.effetto,p);_.log(S,G.sbaglio,'fail',p.nome)}
+ if(r.effetto&&p){applicaEffetti(S,r.effetto,p);_.log(S,G.sbaglio,'fail',p.nome)}
  if(!r.g.fine)return;
  c.giochi=c.giochi||{};c.giochi[id]=r.g.fine;const f=G.fine[r.g.fine];if(!f)return;
  const{titolo,testo,...eff}=f;c.gioco.res=applicaEffetti(S,{...eff,tutti:1},C.lettore(S));_.log(S,`${testo} ${c.gioco.res?'('+c.gioco.res+')':''}`,r.g.fine==='bene'?'crit':'fail','');

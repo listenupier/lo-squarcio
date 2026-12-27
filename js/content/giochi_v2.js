@@ -57,6 +57,41 @@ const GIOCHI={
     {scena:'c03_notte',req:{segno:'c03_nave_salva'},testo:'Questa volta, quando dice «protezione», guarda verso il porto, dove la nave è ancora al suo gancio.'}],
    scelte:[{scena:'c03_notte',t:'Ricordategli chi ha salvato la nave',req:{segno:'c03_nave_salva'},prova:null,
     ok:{testo:'Aldric fa per parlare, poi ci ripensa. Strappa un foglio dal registro e lo brucia alla candela. «Il conto era quello», dice. «Siamo pari. Non fateci l\'abitudine.»',xp:15,segno:'c03_conto_pari',vai:'fine_capitolo'}}]}
+ },
+ c04_mappa:{
+  tipo:'labirinto',aspetto:'carta',cols:7,rows:4,soste:3,pericoli:10,titolo:'La mappa senza linee',
+  testo:'Ysmera non può disegnare la strada: i Ceneri frugano le tasche. Deve restarvi in testa. «Tre punti portano il vostro nome. Passate da quelli, poi alla porta. Dove c\'è una lanterna, c\'è uno di loro.»',
+  regola:'Ogni telefono vede lanterne diverse, e spinge il segno solo da certe parti. Parlatevi: «B2 no, passa sotto».',
+  regolaSolo:'Le lanterne si vedono per poco. Tienile a mente, poi muovi il segno.',
+  comincia:'Guardate la carta',
+  nomi:['Ilwen','Aldous','Ysmera'],
+  parole:{pericolo:'una lanterna dei Ceneri',uscita:'La porta',respiro:'Quanto manca prima che vi notino',sai:'Le lanterne che vedi tu',spingi:'Tu spingi',riguarda:'Riguarda le lanterne',vince:'Ora alla porta'},
+  ultimo:'Se guardate ancora, vi vedono',
+  sbaglio:'Una lanterna si volta verso di voi. Il dito di Ysmera torna indietro.',
+  fine:{
+   bene:{segno:'c04_strada_a_mente',xp:25,titolo:'La strada è vostra',testo:'Ysmera volta il foglio. È bianco. «Adesso ce l\'avete voi, e a voi nessuno può frugarla.» Lascia scoperto un angolo: «Un\'ultima cosa. Quei due piatti sulla dogana pendono sempre a sinistra.»'},
+   male:{segno:'c04_strada_vista',eco:1,titolo:'Vi hanno contati',testo:'In fondo al portico una lanterna si ferma, si alza, e resta alzata il tempo di contarvi. Ysmera ripiega il foglio di colpo. «La strada la sapete. Adesso la sanno anche loro.»'}},
+  poi:{
+   testi:[{scena:'c05_biblioteca',req:{segno:'c04_strada_a_mente'},testo:'Siete arrivati per la strada che avevate in testa, e nessuna lanterna vi ha seguiti. Maelis guarda la porta alle vostre spalle, e per un momento perde il filo.'},
+    {scena:'c05_biblioteca',req:{segno:'c04_strada_vista'},testo:'Le tazze sul tavolo sono già tante quanti siete voi. Qualcuno vi ha contati per strada.'}],
+   pesi:[{scene:['c04_nome'],se:{segno:'c04_strada_a_mente'},vita:.88,testo:'Sapete da che parte pende.'}]}
+ },
+ c13_ingresso:{
+  tipo:'candele',titolo:'Le candele di Noruun',
+  testo:'Prima di lasciarvi passare, i Noruuni vi mettono in mano delle candele. Vanno accese dalla più bassa alla più alta, tutte, anche quelle degli altri. Nessuno vi spiega come si fa a sapere quando tocca a voi. È quella, la prova.',
+  regola:'Qui non si parla. Neanche voi, al tavolo: niente numeri, niente gesti. Guardatevi, e aspettate il momento giusto.',
+  regolaSolo:'Un Noruuno accende con te, e non ti dirà che candele ha. Più la tua è alta, più devi aspettare.',
+  comincia:'Fate silenzio',ospite:'Il Noruuno',
+  parole:{tocca:'Accendi la',mie:'Le tue candele',finite:'Le tue sono accese. Aspetta gli altri.',altri:'In mano agli altri',nessuna:'Guardate le vostre candele.'},
+  sbaglio:'Una candela più bassa era ancora spenta. Si piega da sola, e i Noruuni abbassano gli occhi.',
+  fine:{
+   bene:{segno:'c13_silenzio_imparato',xp:30,titolo:'Tutte accese',testo:'L\'ultima fiamma sale dritta. I Noruuni non applaudono: si spostano di mezzo passo, tutti insieme, e tra loro si apre un corridoio che prima non c\'era. Il più anziano vi tocca il petto con due dita. Non la bocca: il petto.'},
+   male:{segno:'c13_candele_storte',eco:1,titolo:'Il buio torna indietro',testo:'La cera si piega e le fiamme si spengono una dopo l\'altra, dall\'ultima alla prima. Nessuno vi rimprovera. Vi lasciano passare lo stesso, come si lascia passare chi non ha capito dove si trova.'}},
+  poi:{
+   testi:[{scena:'c13_cella',req:{segno:'c13_silenzio_imparato'},testo:'Quando entrate, i due Noruuni portano due dita al petto. Vi fanno posto accanto alla sedia.'},
+    {scena:'c13_cella',req:{segno:'c13_candele_storte'},testo:'I due Noruuni non si voltano nemmeno. Per loro siete rumore.'}],
+   scelte:[{scena:'c13_scena',t:'Posate due dita sul petto, e aspettate',req:{segno:'c13_silenzio_imparato'},prova:null,
+    ok:{testo:'Il Noruuno con l\'ago vi guarda le mani. Poi guarda le sue. Posa l\'ago sul bracciolo, scioglie le caviglie dell\'uomo ed esce senza voltarsi. Nessuno ha detto una parola. Il testimone beve per primo.',xp:35,eco:-1,segno:'c13_testimone_liberato',vai:'c13_testimone'}}]}
  }
 };
 const segni=()=>Object.values(GIOCHI).flatMap(g=>Object.values(g.fine).map(f=>f.segno)).filter(Boolean);
