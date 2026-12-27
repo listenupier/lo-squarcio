@@ -23,3 +23,4 @@ Licenze: codice Kimodo Apache-2.0, pesi NVIDIA Open Model License (uso commercia
 - Un corpo con altre misure porta `chi.ossa` (stessi nomi di `OSSA`) e `chi.gambe` (lunghezza della gamba divisa per quella di Borin): tutte le mosse valgono senza rifarle.
 - Armi con `presa2`: la sinistra va sul manico; se non ci arriva, è l'arma ad avvicinarsi.
 - Prova: `SCENA=cade` in `scripts/registra-scontro.js`.
+- I colpi delle altre armi sono chiavi a mano in `js/colpi3d.js`: le riprese Kimodo di spada, arco e magia (s1, b1, g1) muovevano troppo poco le mani. Quale colpo usa ogni arma lo dice `js/ricetta3d.js` (`FAMIGLIE`), che descrive anche corpo, abito e mani dei personaggi creati.
