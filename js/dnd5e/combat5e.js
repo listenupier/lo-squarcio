@@ -3,6 +3,7 @@
   'use strict';
 
   const isNode = typeof module !== 'undefined';
+  const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const DN = isNode ? require('./danno5e.js') : root.SQ_DANNO5E;
@@ -91,6 +92,8 @@
   // il turno appena cominciato di una creatura. Velocità: movimento doppio e un attacco in più con l'azione
   function turnoDi(c) {
     const t = nuovoTurno(c);
+    const meno = Math.min(t.movimento, SP.passiInMeno(c));
+    if (meno) { t.movimento -= meno; t.movimentoTot -= meno; }
     return CO.ha(c, 'velocizzato') ? { ...t, movimento: t.movimento * 2, movimentoTot: t.movimento * 2, attaccoVeloce: true } : t;
   }
   // lo scontro come lo vede un eroe del gruppo prima della sua prima mossa: solo da guardare, non cambia niente
@@ -196,6 +199,8 @@
     const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : tipoEv === 'preparato' ? 'Azione preparata: ' : '';
     if (!r.colpito) {
       emetti(s, eventi, { ...base, difesa: difesaDi(bers, r), testo: `${pre}${att.nome} manca ${bers.nome}: ${perche(bers, r)}` });
+      const graffio = r.fumble ? 0 : SP.striscio(att, attacco);
+      if (graffio) infliggi(s, att, bers, graffio, r.tipoDanno, eventi, rng, `${attacco.nome} lo prende di striscio: ${graffio} ${graffio === 1 ? 'danno' : 'danni'}`);
       return r;
     }
     const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
@@ -208,7 +213,7 @@
     RP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
     SP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
     RP.abbattuto(s, att, bers, eventi, { emetti });
-    SP.abbattuto(s, att, bers, eventi, { emetti });
+    SP.abbattuto(s, att, bers, eventi, { emetti }, attacco);
     return r;
   }
 
@@ -389,6 +394,7 @@
     const tirati = trascinati(s, c).slice(0, 1);
     let prev = { x: c.x, y: c.y };
     let costoPrev = 0;
+    c.passi = (c.passi || 0) + passi.length;
     for (const p of passi) {
       if (!s.turno.disimpegno) {
         for (const e of lista(s)) {
@@ -575,19 +581,22 @@
     }
   }
 
+  // un'arma da mischia fatta per essere lanciata: se il nemico è lontano, vola
+  const lanciata = (a, dist) => (a && a.tipo === 'mischia' && a.gittata && dist > (a.portata || 1) ? { ...a, tipo: 'distanza' } : a);
+
   function attacca(s, c, mossa, eventi, rng) {
     const bers = s.creature[mossa.bersaglio];
     // forzato: solo la follia (furia) fa colpire un alleato
     const furia = mossa.forzato && CO.trova(c, 'follia').some((x) => x.dati && x.dati.effetto === 'furia');
     if (!bers || bers.id === c.id || (bers.lato === c.lato && !furia) || (bers.stato !== 'attivo' && bers.stato !== 'privo_di_sensi')) return ko('bersaglio_non_valido');
-    const attacco = (c.attacchi || []).find((a) => a.id === mossa.attacco) || (c.attacchi || [])[0];
+    const attacco = lanciata((c.attacchi || []).find((a) => a.id === mossa.attacco) || (c.attacchi || [])[0], G.distanza(c, bers));
     if (!attacco) return ko('nessun_attacco');
     if (mossa.bonus) {
       // Combattere con due armi: azione bonus con un'altra arma leggera, senza modificatore positivo al danno
       if (!s.turno.bonus) return ko('nessuna_azione_bonus');
       if (!s.turno.leggeraUsata) return ko('serve_attacco_leggero');
       if (!attacco.leggera || attacco.id === s.turno.leggeraUsata) return ko('serve_altra_arma_leggera');
-      const secondaria = { ...attacco, danno: [attacco.danno[0], attacco.danno[1], Math.min(0, attacco.danno[2] || 0)] };
+      const secondaria = SP.seconda(c, attacco) ? attacco : { ...attacco, danno: [attacco.danno[0], attacco.danno[1], Math.min(0, attacco.danno[2] || 0)] };
       const r = colpisci(s, c, bers, secondaria, eventi, rng, 'attacco');
       if (r.errore) return ko(r.errore);
       s.turno.bonus = false;
@@ -608,6 +617,8 @@
     c.reazione = true;
     c.schivata = false;
     c.preparato = null;
+    c.passi = 0;
+    c.scudoGiu = false;
     CO.scadenze(lista(s), 'inizio', c.id);
     PV.nuovoTurno(lista(s).filter((x) => !(s.sospesi && s.sospesi[x.id]))); // chi ha il turno a metà non ricomincia
     s.turno = turnoDi(c);
@@ -615,6 +626,7 @@
     RP.inizioTurno(s, c, eventi, { emetti });
     SP.inizioTurno(s, c, eventi, { emetti });
     inizioTurnoBoss(s, c, eventi, rng);
+    SP.sanguina(s, c, eventi, rng, { infliggi });
     cercaNascosti(s, c, eventi);
   }
 
@@ -805,6 +817,14 @@
         return muovi(s, c, mossa.a || {}, eventi, rng);
       case 'attacca':
         return attacca(s, c, mossa, eventi, rng);
+      // l'arma in mano è la prima: cambiarla non costa niente
+      case 'impugna': {
+        const a = (c.attacchi || []).find((x) => x.id === mossa.attacco && (x.speciale || D5.ARMI[x.id]));
+        if (!a) return ko('nessun_attacco');
+        c.attacchi = [a, ...c.attacchi.filter((x) => x !== a)];
+        emetti(s, eventi, { tipo: 'impugna', id: c.id, testo: `${c.nome} impugna: ${a.nome}.` });
+        return ok(eventi);
+      }
       case 'incantesimo':
         return MG.lancia(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'potere':
@@ -928,7 +948,7 @@
     return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
   }
 
-  const SQ_COMBAT5E = { infliggi, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, passiTotali, controllaFine };
+  const SQ_COMBAT5E = { infliggi, lanciata, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, passiTotali, controllaFine };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;

@@ -419,6 +419,9 @@
       if (!p) continue;
       p.hp = Math.max(0, Math.min(p.hpMax, c.hp));
       if (c.slot) p.slot = { ...c.slot };
+      // l'arma scelta nello scontro resta in mano anche dopo
+      const mano = (c.attacchi || []).map((a) => a.id).find((id) => (p.armi || []).includes(id));
+      if (mano) p.armi = [mano, ...p.armi.filter((x) => x !== mano)];
       if (Number.isFinite(c.san)) p.san = c.san;
       if (Array.isArray(c.follieIndefinite)) p.follieIndefinite = [...c.follieIndefinite];
       if (c.tenaciaUsata) p.tenaciaUsata = true; // orco: torna con il riposo lungo (rules.js, slotRipristina)
