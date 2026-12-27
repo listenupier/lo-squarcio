@@ -3,7 +3,7 @@
 Uso: python ascia_viva.py [grado ...]    (numpy, scipy, pillow: niente Blender)
 La testa è una sagoma con uno spessore: rilievo, metallo, incisioni e lumite sono calcolati sullo stesso foglio, quindi stanno DENTRO il ferro e non appoggiati sopra.
 Metri; origine nella presa della mano destra; +Y verso la testa dell'arma, +Z verso il filo. Un nodo `arma`, un materiale PBR con quattro immagini WebP da 1024 px:
-colore, rilievo, occlusione+ruvidezza+metallo, luce della lumite (in grigio: la tinta è emissiveFactor, così la tempra la cambia)."""
+colore, rilievo, occlusione+ruvidezza+metallo, luce della lumite (in grigio: la tinta la dà la tempra; la trasparenza dice dove c'è la pietra)."""
 import io, json, os, struct, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -129,7 +129,7 @@ def testa(g, rng):
     for z in (-.026, .026): a = np.hypot(MX, MZ - z); k = 1 - liscio(.0052, .0058, a); D += k * .0022 * np.sqrt(np.clip(1 - (a / .0058) ** 2, 0, 1)); col = mischia(col * (1 - .5 * np.exp(-((a - .0062) / .0009) ** 2))[..., None], (BRONZO if g else FERRO * 1.5), k); ruv = mischia(ruv, .33, k)
     # consumo: gli spigoli in rilievo si lucidano, le fessure tengono lo sporco
     H = T + D; cur = H - sfoca(H, 2.2); alto = np.clip(cur / .00035, 0, 1) * (1 - vivo) * met; basso = np.clip(-cur / .0004, 0, 1); col = mischia(col, np.maximum(col * 1.5, ACCIAIO * .8 if g < 2 else ACCIAIO * .55), alto * .5); occ = 1 - .72 * basso * (1 - np.clip(luce * 2, 0, 1)); col = col * (1 - .35 * basso * (1 - np.clip(luce * 2, 0, 1)) * met)[..., None]
-    return dict(H=H, T=T, col=col, met=met, ruv=ruv, luce=luce, occ=occ, m=m, q=q, fc=fc, bw=bw, d=d, df=df)
+    pietra = np.maximum(vivo, liscio(.05, .3, luce)); return dict(pietra=pietra, H=H, T=T, col=col, met=met, ruv=ruv, luce=luce, occ=occ, m=m, q=q, fc=fc, bw=bw, d=d, df=df)
 
 # ---------- manico: foglio (altezza, giro) ----------
 W0, W1 = 896 * SS, N; WM = W1 - W0; Z_A, Z_B = -.452, .262
@@ -164,7 +164,7 @@ def manico(g, rng):
         b = np.exp(-((Zm - .1275) / .0016) ** 2); luce = np.maximum(luce, b * .8 * (1 if g == 3 else .7)); k = liscio(.3, .6, b); col = mischia(col, np.float32([.34, .13, .03]), k); met *= 1 - k
     cur = D - nd.gaussian_filter(D, 5, mode=('nearest', 'wrap')); basso = np.clip(-cur / .0004, 0, 1); alto = np.clip(cur / .0004, 0, 1); col = mischia(col, col * 1.7 + .01, alto * .5); col = col * (1 - .55 * basso * (luce < .1))[..., None]; occ = 1 - .75 * basso
     ny = -np.gradient(D, axis=0) / mz * -1; nx = -np.gradient(np.concatenate([D[:, -4:], D, D[:, :4]], 1), axis=1)[:, 4:-4] / mt
-    return dict(col=col, met=met, ruv=ruv, luce=luce, occ=occ, nx=nx, ny=ny)
+    return dict(pietra=liscio(.05, .3, luce), col=col, met=met, ruv=ruv, luce=luce, occ=occ, nx=nx, ny=ny)
 
 # ---------- cristalli veri dietro la testa (solo +3): crescono da dentro il collare ----------
 CRI = (0, 1024 - 250, 100, 250)   # riquadro sul foglio, in un angolo vuoto della testa
@@ -221,14 +221,15 @@ def fai(g):
     hz, hx = np.gradient(t['H'] * PX); n = np.stack([-hx, hz, np.ones_like(hx)], -1)
     F = lambda a, b: np.concatenate([a[vicino[0], vicino[1]], np.zeros((N, W0 - LT) + a.shape[2:], np.float32) + (b[:, :1]), b], 1).astype(np.float32)
     col, met, ruv, luce, occ = (F(t[k], h[k]) for k in ('col', 'met', 'ruv', 'luce', 'occ')); nn = F(n, np.stack([h['nx'], h['ny'], np.ones_like(h['nx'])], -1))
+    pietra = F(t['pietra'], h['pietra'])
     if g == 3:
         x0, y0, w, a = (k * SS for k in CRI); v = 1 - np.arange(a, dtype=np.float32)[:, None] / a; f = np.floor(np.arange(w) / w * 6); lato = np.abs(np.arange(w) / w * 6 - f - .5) * 2; q = rumore(rng, (a, w), (90, 60), 4); s = (slice(y0, y0 + a), slice(x0, x0 + w)); tono = np.array([.7, 1.05, .8, 1.15, .75, 1.])[f.astype(int)][None]; spigolo = liscio(.80, .98, lato)[None]
-        col[s] = np.float32([.24, .088, .018]) * ((.35 + .9 * v ** 1.5) * tono ** 2.2 * (.5 + q))[..., None] + np.float32([.42, .25, .10]) * (spigolo * np.ones_like(v) * .7)[..., None]; met[s] = 0; ruv[s] = .08 + .12 * q; occ[s] = 1; luce[s] = .80 * np.exp(-v / .16) + .012 + .10 * liscio(.55, .85, q) * tono ** 2 + .10 * spigolo * (1 - v); nn[s] = (0, 0, 1)
+        col[s] = np.float32([.24, .088, .018]) * ((.35 + .9 * v ** 1.5) * tono ** 2.2 * (.5 + q))[..., None] + np.float32([.42, .25, .10]) * (spigolo * np.ones_like(v) * .7)[..., None]; met[s] = 0; ruv[s] = .08 + .12 * q; occ[s] = 1; luce[s] = .80 * np.exp(-v / .16) + .012 + .10 * liscio(.55, .85, q) * tono ** 2 + .10 * spigolo * (1 - v); nn[s] = (0, 0, 1); pietra[s] = 1
     nn /= np.linalg.norm(nn, axis=-1, keepdims=True); nn = giu(nn); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
-    foto = {'colore': srgb(giu(col)), 'rilievo': nn * .5 + .5, 'orm': np.concatenate([giu(occ), np.clip(giu(ruv), .05, 1), np.clip(giu(met), 0, 1)], -1), 'luce': np.repeat(srgb(giu(luce)), 3, -1)}
+    foto = {'colore': srgb(giu(col)), 'rilievo': nn * .5 + .5, 'orm': np.concatenate([giu(occ), np.clip(giu(ruv), .05, 1), np.clip(giu(met), 0, 1)], -1), 'luce': np.concatenate([np.repeat(srgb(giu(luce)), 3, -1), giu(np.clip(pietra, 0, 1))], -1)}
     if g < 2: del foto['luce']
     byte = {}
-    for k, a in foto.items(): b = io.BytesIO(); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(b, 'WEBP', quality={'colore': 84, 'rilievo': 86, 'orm': 78, 'luce': 80}[k], method=6); byte[k] = b.getvalue()
+    for k, a in foto.items(): b = io.BytesIO(); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(b, 'WEBP', quality={'colore': 84, 'rilievo': 86, 'orm': 78, 'luce': 80}[k], method=6, exact=True); byte[k] = b.getvalue()
     scrivi(g, forme(g, t), byte)
 
 def scrivi(g, f, foto):

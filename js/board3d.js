@@ -944,7 +944,7 @@
       const arma = K.armaDi(aspetto.arma), chiave = ['corpo3d', chi, arma.id, arma.grado, arma.tempra].join('/');
       if (entry.chiaveFigura === chiave) return true;
       entry.chiaveFigura = chiave;
-      Promise.all([K.carica(chi), K.caricaArma(arma.id)]).then(([dati, ferro]) => {
+      Promise.all([K.carica(chi), K.caricaArma(arma.id, arma.grado)]).then(([dati, ferro]) => {
         if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
         const foto = (nome, img, giu) => {
           if (!materiali.has(nome)) { const t = new THREE.Texture(img); t.flipY = giu; t.anisotropy = 4; t.needsUpdate = true; materiali.set(nome, t); }
@@ -958,9 +958,9 @@
         const nero = () => new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
         const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true) }, ossa: true }), ossa);
         const dietro = K.pelle(THREE, geo, scuro(), ossa), ombra = K.pelle(THREE, geo, nero(), ossa);
-        const nomiArma = ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
-        const pezzi = [new THREE.Mesh(gArma, vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
-        if (arma.grado > 1) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
+        const rifatta = K.RIFATTE.has(arma.id), nomiArma = rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
+        const pezzi = [new THREE.Mesh(gArma, rifatta ? K.materialeArma(THREE, renderer, ferro, arma.tempra, foto, { hdr: state.hdr }) : vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
+        if (arma.grado > 1 && !rifatta) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
         corpo.renderOrder = 6; dietro.renderOrder = 5;
         const g = new THREE.Group(), ombraArma = new THREE.Mesh(gArma, nero());
         g.add(corpo, dietro, ...pezzi);
