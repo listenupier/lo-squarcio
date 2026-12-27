@@ -10,7 +10,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Campagna di 24 capitoli dall'inizio a un finale | PARZIALE | simulata intera e aperta scena per scena nel browser; mai giocata intera da persone |
 | Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche, difficoltà misurata; animazioni in rifacimento (altro thread) |
 | Scelte che si ritrovano più avanti | PARZIALE | richiami e pesi presenti; in molte scene le scelte libere vanno allo stesso seguito |
-| Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | capitoli 1, 2, 3, 4, 13, 15, 21 in gioco, provati nel browser da 1 a 8 con compagni finti; mancano gli altri 17; divertimento mai provato con persone |
+| Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | capitoli 1, 2, 3, 4, 13, 15, 21, 24 in gioco, provati nel browser da 1 a 8 con compagni finti; mancano gli altri 16; divertimento mai provato con persone |
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
 | Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa non cambia arma finché non ci sono i personaggi 3D |
 | Scontri con personaggi 3D animati | APERTO | prova con un eroe in corso (thread «Sistema animazioni e spostamenti») |
@@ -24,8 +24,8 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 
 ## In corso
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.
-Fatti: `c04_mappa` labirinto, `c13_ingresso` candele, `c15_rito` nomi, `c21_ritmo` ritmo.
-Prossimi: c24_scontro_mente (riconoscere le proprie scelte), c10_piazza e c16_chiusa (manovra con altre leve), c22_archivio (indizi divisi).
+Fatti: `c04_mappa` labirinto, `c13_ingresso` candele, `c15_rito` nomi, `c21_ritmo` ritmo, `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
+Prossimi: c10_piazza e c16_chiusa (manovra con altre leve), c22_archivio (indizi divisi).
 
 ## Prossima ipotesi da verificare
 Un gruppo che gioca il labirinto parla del percorso, non dei pulsanti.
