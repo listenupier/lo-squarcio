@@ -53,3 +53,20 @@ test('candele: doppio tocco, candela non propria, chi esce, orologio fermo',()=>
  const T=tavolo(1,'c13_ingresso',5);fa(T,0,{k:'pronto'});avanti(3600000);batti(T);assert.equal(T.c.gioco.accese.length,0);assert.equal(T.c.gioco.errori,0);
 }));
 test('le candele giuste aprono una strada nella scena dopo',()=>{const S=tavolo(2,'c13_scena');const n=C.scelte(S,C.scena(S)).length;S.c.segni.c13_silenzio_imparato=1;assert.equal(C.scelte(S,C.scena(S)).length,n+1)});
+
+test('nomi: ricordandosi si vince da 1 a 8, e c\'è sempre almeno un nome buono',()=>orologio(avanti=>{
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c15_rito',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));let g=0;
+  while(C.gioco(S)&&g++<200){avanti(2000);const q=S.c.gioco;assert.equal(q.scelte.length,4);assert.equal(new Set(q.scelte).size,4);assert.ok(q.scelte.some(v=>!q.detti.includes(v)));if(q.detti.length>1)assert.ok(q.scelte.some(v=>q.detti.includes(v)),'qualcuno già detto');
+   for(const id of Object.keys(S.pgs))assert.equal(C.vistaGioco(S,id).scelte.length,id===q.chi?4:0,'li vede solo chi recita');
+   const m=mossa(S);if(m){const {pid,...a}=m;assert.ok(!fa(S,pid,a))}}
+  assert.equal(S.c.giochi.c15_rito,'bene','in '+n);assert.equal(S.c.gioco.respiro,S.c.gioco.max)}
+}));
+test('nomi: ripetere o tacere costa la voce; turni degli altri, doppi tocchi, uscite e orologio fermo no',()=>orologio(avanti=>{
+ const S=tavolo(3,'c15_rito',4);for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});const q=()=>S.c.gioco,buono=()=>q().scelte.find(v=>!q().detti.includes(v));avanti(3000);
+ const t=q().turno,chi=q().chi,v=buono();assert.ok(fa(S,chi==='p1'?2:1,{k:'dici',v,da:t}));assert.ok(!fa(S,chi,{k:'dici',v,da:t}));assert.equal(q().detti.length,1);fa(S,chi,{k:'dici',v,da:t});assert.equal(q().detti.length,1);assert.equal(q().respiro,3);assert.notEqual(q().chi,chi);
+ avanti(3600000);batti(S);assert.equal(q().respiro,3,'orologio fermo');
+ avanti(13000);batti(S);assert.equal(q().respiro,2,'silenzio');
+ const via=q().chi;S.assenti={[via]:Date.now()};batti(S);assert.notEqual(q().chi,via);assert.equal(q().respiro,2);
+ let g=0;while(C.gioco(S)&&g++<60){avanti(2000);const gia=q().scelte.find(v=>q().detti.includes(v));fa(S,q().chi,{k:'dici',v:gia!==undefined?gia:buono(),da:q().turno})}
+ assert.equal(S.c.giochi.c15_rito,'male');assert.ok(S.c.segni.c15_nomi_persi);
+}));
