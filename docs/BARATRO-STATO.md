@@ -24,8 +24,8 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 
 ## In corso
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.
-Fatti: `c04_mappa` labirinto, `c13_ingresso` candele, `c15_rito` nomi, `c16_chiusa` corde (la vedetta vede Tuul, chi è sotto le corde), `c21_ritmo` ritmo, `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
-Prossimi: c10_piazza, c22_archivio (indizi divisi).
+Fatti: `c04_mappa` labirinto, `c10_piazza` stella (si cammina finché la folla canta, uno solo vede arrivare il silenzio), `c13_ingresso` candele, `c15_rito` nomi, `c16_chiusa` corde (la vedetta vede Tuul, chi è sotto le corde), `c21_ritmo` ritmo, `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
+Prossimi: c22_archivio (indizi divisi).
 
 ## Prossima ipotesi da verificare
 Un gruppo che gioca il labirinto parla del percorso, non dei pulsanti.

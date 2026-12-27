@@ -3,7 +3,7 @@
    Con «peer» usa la rete vera (server pubblico 0.peerjs.com); senza, il canale di prova fra schede. */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c13_ingresso,c15_rito,c16_chiusa,c21_ritmo,c24_scontro_mente').split(',');
+const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c10_piazza,c13_ingresso,c15_rito,c16_chiusa,c21_ritmo,c24_scontro_mente').split(',');
 const R = path.join(__dirname, '..'), T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2' };
 const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURIComponent(q.url.split('?')[0])), (e, b) => {
   if (e) { r.writeHead(404); return r.end(); }
@@ -36,6 +36,13 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURICompon
         for (const [b, pid] of Object.entries(g.parti)) { const k = g.prova + ':' + b; if (pid === io && !fatti[k] && t >= (4 + +b) * q.passo + 40) { fatti[k] = 1; document.querySelector('.sq-batti').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } }
         return;
       }
+      if (g?.tipo === 'stella') {
+        if (!g.via) return; const c = document.querySelector('#squadra .gi-campo'), b = c.querySelector('.sq-passi'); if (visto[0] !== g.prova) visto = [g.prova, performance.now()];
+        /* chi non vede il sacerdote si ferma mezzo secondo dopo: il tempo di sentire «Fermi!» */
+        const t = performance.now() - visto[1], q = window.SQ_SQUADRA5E.tempi(g.piano).find((k) => t < k.b - (g.vede === io ? 1000 : 500)), giu = !!q && t >= q.a && c.classList.contains('canta');
+        if (giu !== !!fatti.giu) { fatti.giu = giu; b.dispatchEvent(new PointerEvent(giu ? 'pointerdown' : 'pointerup', { bubbles: true, cancelable: true, pointerId: 1 })); }
+        return;
+      }
       if (g?.tipo === 'registro') { if (g.via && g.voti[io] === undefined) premi(`[data-sq=voto][data-v="${+g.righe[g.qui].vero}"]`); return; }
       const m = GI.compagno(S, id, C.presenti(S), null, Date.now());
       if (m && m.pid === io && Date.now() - (fatti.t || 0) > 350) { fatti.t = Date.now(); premi(`[data-sq=${m.k}]` + (m.v === undefined ? '' : `[data-v="${m.v}"]`)); }
@@ -46,7 +53,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURICompon
     const t = Date.now();
     await tel[0].evaluate((id) => { const x = window.__x, S = x.APP.S, c = S.c; c.fase = 'scena'; S.fase = 'mappa'; c.scena = id; c.gioco = null; c.esito = null; c.voti = {}; S.strato = window.SQ_C.CAP.find((q) => q.id === window.SQ_C.SCENE[id].cap)?.strato || 0; x.cambiato(); }, id);
     await Promise.all(tel.map(gioca));
-    const fine = await Promise.all(tel.map((p) => p.waitForFunction((id) => window.__x.APP.S?.c.giochi?.[id] && document.querySelector('#squadra [data-g=avanti]') && window.__x.APP.S.c.giochi[id], id, { timeout: id === 'c13_ingresso' ? 130000 : 75000 }).then((h) => h.jsonValue(), () => 'fermo')));
+    const fine = await Promise.all(tel.map((p) => p.waitForFunction((id) => window.__x.APP.S?.c.giochi?.[id] && document.querySelector('#squadra [data-g=avanti]') && window.__x.APP.S.c.giochi[id], id, { timeout: /c13_ingresso|c10_piazza/.test(id) ? 130000 : 75000 }).then((h) => h.jsonValue(), () => 'fermo')));
     const g = await tel[0].evaluate(() => { const g = window.__x.APP.S.c.gioco || {}; return { errori: g.errori, respiro: g.respiro, qui: window.__x.APP.S.c.scena, fase: window.__x.APP.S.c.fase }; });
     const ok = fine.every((f) => f === 'bene'); if (!ok) ko++;
     console.log(`${ok ? 'ok ' : 'KO '} ${id}: ${fine.join(', ')} in ${Math.round((Date.now() - t) / 1000)}s ${JSON.stringify(g)}`);

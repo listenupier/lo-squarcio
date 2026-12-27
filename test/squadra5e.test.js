@@ -134,3 +134,26 @@ test('corde: chi vede Tuul non vede i fili, chi è sotto non vede Tuul, e la ret
  g().va=g().chi.p0;g().lato=g().va?-1:1;const vede=g().vede,altro=vede==='p0'?'p2':'p0';g().va=g().chi[altro];g().lato=g().va===6?-1:1;fa(S,altro,{k:'posto',v:g().chi[altro],da:1});fa(S,vede,{k:'ora',da:1});assert.equal(g().visti,1);
 });
 test('corde: tenerle per un filo apre una via senza dado e senza scontro',()=>{const S=tavolo(2,'c16_chiusa'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c16_corde_tagliate=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/Fate cenno/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro);assert.equal(o.ok.segno,'c16_adepti_liberi')});
+
+/* cammina(S,ids,perde): ogni telefono manda i suoi tratti alla fine di ogni verso, avendo perso «perde» millisecondi per fermarsi */
+const strofe=(S,avanti,perde,colto=()=>false)=>{let giri=0;while(C.gioco(S)&&S.c.gioco&&!S.c.gioco.fine&&giri++<8){const g=S.c.gioco,p=g.prova,da=g.da;let t=0;
+ for(const [k,q] of Q.tempi(g.piano).entries()){avanti(q.b+2200-t);t=q.b+2200;for(const m of C.presenti(S)){if(S.c.gioco.fine)return;assert.ok(!fa(S,m.id,{k:'tratto',v:k,scarto:Math.max(0,q.b-q.a-perde),posto:colto(m.id,k)?1:0,da:p}))}}
+ if(S.c.gioco.fine)return;avanti(da+Q.lunga(g.piano)+1300-Date.now());batti(S)}};
+test('stella: con la voce si arriva alla catasta, camminando il minimo sicuro no, da uno a otto',()=>orologio(avanti=>{
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c10_piazza',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));const vedono=new Set([S.c.gioco.vede]);assert.equal(Object.keys(S.pgs).filter(id=>C.vistaGioco(S,id).vedo).length,1,'uno solo vede');
+  strofe(S,avanti,900);assert.equal(S.c.giochi.c10_piazza,'bene','in '+n);assert.ok(S.c.segni.c10_sotto_catasta);assert.ok(vedono.size)}
+ const T=tavolo(2,'c10_piazza');for(let i=0;i<2;i++)fa(T,i,{k:'pronto'});strofe(T,avanti,3000);assert.equal(T.c.giochi.c10_piazza,'male','chi va troppo piano resta in mezzo');
+ const U=tavolo(3,'c10_piazza');for(let i=0;i<3;i++)fa(U,i,{k:'pronto'});strofe(U,avanti,500,()=>true);assert.equal(U.c.giochi.c10_piazza,'male','visti tre volte');
+ for(let s=1;s<300;s++){const r=Q.caso('m'+s),g=Q.TIPI.stella.nuovo(),m=[{id:'a'}];const o=Q.TIPI.stella.agisci({},g,{k:'pronto',pid:'a',m,ora:0,rng:r}).g;assert.equal(o.mazzo.filter(Boolean).length,4);assert.ok(o.piano.every(d=>d>=1000&&d<=5200))}
+}));
+test('stella: la rete che ripete, i valori storti, chi esce e chi ospita addormentato',()=>orologio(avanti=>{
+ const S=tavolo(3,'c10_piazza',3);for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});const g=()=>S.c.gioco,q=g().prova;avanti(9000);
+ for(const a of [{v:-1,scarto:0},{v:3,scarto:0},{v:0},{v:0,scarto:NaN},{v:'0',scarto:1}])assert.ok(fa(S,0,{k:'tratto',da:q,...a}));
+ fa(S,0,{k:'tratto',v:0,scarto:1e9,posto:0,da:q});assert.equal(g().passi.p0,Math.min(g().piano[0],Q.META),'non si cammina più del canto');const p=g().passi.p0;fa(S,0,{k:'tratto',v:0,scarto:900,posto:0,da:q});assert.equal(g().passi.p0,p);
+ fa(S,1,{k:'tratto',v:0,scarto:900,posto:1,da:q});fa(S,2,{k:'tratto',v:0,scarto:900,posto:1,da:q});assert.equal(g().colti,1,'due nello stesso silenzio contano uno');
+ fa(S,0,{k:'tratto',v:1,scarto:900,posto:0,da:q+5});assert.ok(!('p0:1' in g().fatti));
+ S.assenti={[g().vede]:Date.now()};batti(S);assert.ok(!S.assenti[g().vede]);
+ avanti(60000);batti(S);assert.equal(g().strofa,0);assert.equal(g().prova,q+1,'la strofa ricomincia, senza colpa');
+}));
+test('stella, schermo: ogni istante della strofa è canto, silenzio o attesa',()=>{const {versoA}=require('../js/squadra.js'),t=Q.tempi([1000,4000,4000]);assert.equal(versoA(0,t,2300).fase,'attesa');assert.deepEqual(versoA(3500,t,2300),{k:0,fase:'canto',manca:500});assert.deepEqual(versoA(4100,t,2300),{k:0,fase:'silenzio',da:100});assert.equal(versoA(6300,t,2300).k,1);assert.equal(versoA(99999,t,2300).fase,'fine')});
+test('in prima fila si taglia il nodo senza dado e senza scontro',()=>{const S=tavolo(2,'c10_scelta'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c10_sotto_catasta=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/Tagliategli i nodi/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro);assert.equal(o.ok.segno,'c10_condannato_salvo')});

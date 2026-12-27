@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale) e corde (gli adepti di Tuul).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale), corde (gli adepti di Tuul) e stella (la folla di Ymrath).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -17,8 +17,10 @@ function colpoVicino(t,v,fatti){
  const l=v.battute.filter(b=>b.mia&&b.colpo===null&&!fatti.has(b.b)).map(b=>({b:b.b,s:Math.round(t-RITARDO-(v.attacco+b.b)*v.passo)})).sort((a,b)=>Math.abs(a.s)-Math.abs(b.s))[0];
  return l&&Math.abs(l.s)<v.passo*.95?l:null;
 }
+/* dove siamo nella strofa: canto, silenzio o attesa, e in quale verso */
+function versoA(t,tempi,silenzio){for(let k=0;k<tempi.length;k++){if(t<tempi[k].a)return{k,fase:'attesa',da:t-tempi[k].a};if(t<tempi[k].b)return{k,fase:'canto',manca:tempi[k].b-t};if(t<tempi[k].b+silenzio)return{k,fase:'silenzio',da:t-tempi[k].b}}return{k:tempi.length,fase:'fine'}}
 const alta=v=>16+v*.84; // percento dello spazio sopra la mensola
-if(typeof module!=='undefined'){module.exports={colpoVicino,posti,alta,VEDI};return}
+if(typeof module!=='undefined'){module.exports={versoA,colpoVicino,posti,alta,VEDI};return}
 
 const doc=root.document,maiuscola=t=>t.charAt(0).toUpperCase()+t.slice(1);
 /* ---------- labirinto ---------- */
@@ -197,7 +199,47 @@ function cordeAccaduto(u,v,h){
  if(u.va===undefined)return;
  if(u.visti){h.suona('eco',.7);h.trema(160);h.scossa('male')}else{h.suona('tocca',.6);if(u.tagli)h.nota(175+v.battuta*14)}
 }
-function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo')return;h.trema(12);
+/* ---------- stella ---------- */
+let chiaveF='',provaF=-1,inizioF=0,giraF=0,primaF=0,premutoF=false,camminoF=0,trattoF=-1,mandatiF=new Set(),fermatiF=false,notaF=0,vF=null,hF=null;
+const testa=(x,y,s,i)=>`<g class="sq-testa" style="--r:${(i*37%11)/10}s" transform="translate(${x} ${y}) scale(${s})"><path d="M0-46C-17-46-22-30-20-15C-46-6-56 22-60 90L-64 220H64L60 90C56 22 46-6 20-15C22-30 17-46 0-46Z"/><path class="sq-orlo" d="M-20-15C-22-30-17-46 0-46C17-46 22-30 20-15"/><g class="sq-occhi"><path d="M-13-38C-15-22-9-12 0-11C9-12 15-22 13-38C8-43-8-43-13-38Z" fill="#120d0a"/><ellipse cx="-5.500" cy="-27" rx="2.600" ry="1.700" fill="#ffdca0"/><ellipse cx="5.500" cy="-27" rx="2.600" ry="1.700" fill="#ffdca0"/></g></g>`;
+const fila=(n,y,s,salto)=>Array.from({length:n},(_,i)=>testa((i+.5+(salto?.5:0)-(salto?.25:0))*1000/n+(i*53%17-8),y+(i*31%13-6),s*(1+(i*7%5-2)*.035),i+n)).join('');
+const catasta='<svg viewBox="0 0 300 260" aria-hidden="true"><defs><linearGradient id="sq-legna" x1="0" x2="1"><stop offset="0" stop-color="#2b1a10"/><stop offset=".6" stop-color="#7a4a24"/><stop offset="1" stop-color="#c98440"/></linearGradient></defs><path d="M146 14h10v200h-10z" fill="#3a2517"/><path d="M140 74C126 80 122 104 134 122L144 116C138 104 138 94 144 88ZM162 74C176 80 180 104 168 122L158 116C164 104 164 94 158 88Z" fill="#6e5644"/><path d="M151 70C139 70 134 76 136 90L141 124C139 136 139 150 141 172H150L151 134L153 172H161C163 150 163 136 161 124L166 90C168 76 163 70 151 70Z" fill="#9a7c62"/><path d="M141 122H161L164 150L156 146L151 153L145 146L139 151Z" fill="#4a3626"/><path d="M151 70C139 70 134 76 136 90L141 124C139 136 139 150 141 172H146C145 140 146 96 151 70Z" fill="#2a1c14" opacity=".55"/><path d="M147 46C140 47 137 55 140 63C142 70 149 74 154 70C160 65 161 55 157 50C154 46 151 45 147 46Z" fill="#8d705a"/><path d="M146 44C137 46 135 56 139 65C141 58 146 54 158 55C159 47 153 42 146 44Z" fill="#1d1410"/><path d="M135 92q16 7 32 0M138 110q13 6 26 0" stroke="#d8bd8c" stroke-width="3" fill="none"/><g fill="none" stroke="url(#sq-legna)" stroke-width="13" stroke-linecap="round"><path d="M42 246L176 158M82 250L206 166M258 246L122 158M218 250L98 170M20 252H280M56 236H244M80 218H222M100 200H202M116 182H186"/></g></svg>';
+const prete='<svg viewBox="0 0 110 200" aria-hidden="true"><path d="M52 14C36 14 32 30 35 46C18 58 14 100 9 200H92C88 100 84 58 68 46C71 30 67 14 52 14Z" fill="#1a1413"/><path d="M68 46C71 30 67 14 52 14M92 200C88 100 84 58 68 46" fill="none" stroke="#ff9c48" stroke-width="3"/><g class="sq-torcia"><path d="M70 74L92 40" stroke="#1a1413" stroke-width="12" stroke-linecap="round"/><path d="M90 62L97 18" stroke="#6b4a2c" stroke-width="5" stroke-linecap="round"/><path d="M97-14C108 0 109 14 97 22C85 14 87 2 97-14Z" fill="#ffb056"/><path d="M97 0C102 7 102 14 97 19C92 14 92 8 97 0Z" fill="#fff0c4"/></g></svg>';
+function stella(box,v,h){
+ const {esc}=h;vF=v;hF=h;
+ if(chiaveF!==v.partita||!box.firstChild){chiaveF=v.partita;provaF=-1;
+  box.innerHTML=`<div class="sq-piazza"><div class="sq-meta"><i class="sq-bagliore"></i>${catasta}<div class="sq-prete">${prete}</div></div><svg class="sq-folla" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#2c211b">${fila(13,112,.72,0)}</g><g fill="#1c1512">${fila(9,186,1.12,1)}</g><g fill="#0c0908">${fila(6,286,1.7,0)}</g></svg></div>
+   <div class="sq-alto"><b></b><span></span></div><div class="sq-cammini"></div><div class="sq-stato" role="status"></div><button type="button" class="sq-passi" data-sq="passi"></button>`;
+  const b=box.querySelector('.sq-passi'),su=()=>{premutoF=false;b.classList.remove('giu')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}premutoF=true;b.classList.add('giu')});
+  for(const e of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,su);b.addEventListener('contextmenu',e=>e.preventDefault())}
+ if(!v.via){premutoF=false;return}const $=s=>box.querySelector(s);
+ $('.sq-alto b').textContent=`${v.parole.strofa} ${v.strofa} di ${v.strofe}`;
+ const s=$('.sq-alto span');s.innerHTML=Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.colti?'on':''}"></i>`).join('');s.setAttribute('aria-label',`${v.parole.sguardi}: ${v.max-v.colti}`);
+ if(provaF!==v.prova){provaF=v.prova;inizioF=root.performance.now();trattoF=-1;camminoF=0;mandatiF=new Set();fermatiF=false}
+ $('.sq-cammini').innerHTML=v.eroi.length<2?'':v.passi.map(p=>`<span class="${p.q>=1?'arrivato':''}"><b>${esc(p.id===v.io?'Tu':p.nome)}</b><i><u style="transform:scaleX(${Math.min(1,p.q).toFixed(3)})"></u></i></span>`).join('');
+ box.classList.toggle('vedo',v.vedo);
+ if(!giraF&&!v.fine){primaF=root.performance.now();giraF=root.requestAnimationFrame(giroF)}
+}
+function giroF(){
+ giraF=0;const v=vF,h=hF,box=doc.querySelector('#squadra .gi-campo');if(!v||!v.via||v.fine||v.tipo!=='stella'||!box||!box.querySelector('.sq-piazza')||doc.querySelector('#squadra[hidden]')){premutoF=false;return}
+ const ora=root.performance.now(),dt=Math.min(100,ora-primaF),t=ora-inizioF,q=versoA(t,v.tempi,v.silenzio),solo=v.eroi.length<2,arrivato=v.mio>=v.meta,$=s=>box.querySelector(s);primaF=ora;
+ if(q.k!==trattoF){trattoF=q.k;camminoF=0;fermatiF=false}
+ const muove=premutoF&&q.fase==='canto'&&!arrivato;if(muove)camminoF+=dt;
+ if(q.fase==='silenzio'&&!mandatiF.has(q.k)){
+  if(premutoF&&!arrivato&&q.da>v.lento&&q.da<v.silenzio-200){mandatiF.add(q.k);fermatiF=true;h.trema(140);h.manda({k:'tratto',v:q.k,scarto:Math.round(camminoF),posto:1,da:v.prova})}
+  else if(q.da>=v.silenzio-200){mandatiF.add(q.k);h.manda({k:'tratto',v:q.k,scarto:Math.round(camminoF),posto:0,da:v.prova})}}
+ const fatto=v.fatti[q.k]!==null&&v.fatti[q.k]!==undefined||mandatiF.has(q.k)&&q.fase==='silenzio'&&fermatiF,passi=Math.min(1,(v.mio+(fatto?0:camminoF))/v.meta);
+ box.style.setProperty('--vicino',passi.toFixed(4));box.classList.toggle('canta',q.fase==='canto');box.classList.toggle('tace',q.fase==='silenzio');box.classList.toggle('muove',muove);
+ const fiato=v.vedo&&q.fase==='canto'&&q.manca<=v.avviso;if(fiato&&!box.classList.contains('fiato'))h.trema(60);box.classList.toggle('fiato',fiato);
+ const stato=fiato?`<strong>${h.esc(solo?v.parole.fiatoSolo:v.parole.fiato)}</strong>`:q.fase==='silenzio'?`<strong class="${fermatiF?'male':''}">${h.esc(fermatiF?v.parole.visto:v.parole.silenzio)}</strong>`:q.fase==='canto'?`<em>${h.esc(v.parole.canto)}</em>`:`<em>${h.esc(v.vedo?v.parole.vedi:`${h.nome(v.vede)} ${v.parole.vede}`)}</em>`;
+ const e=$('.sq-stato');if(e._h!==stato){e._h=stato;e.innerHTML=stato}
+ const b=$('.sq-passi'),scritta=arrivato?v.parole.arrivato:v.parole.cammina;if(b.textContent!==scritta){b.textContent=scritta;b.disabled=arrivato}
+ if(q.fase==='canto'&&ora-notaF>560){notaF=ora;h.nota([110,131,98,123][Math.floor(t/560)%4])}
+ giraF=root.requestAnimationFrame(giroF);
+}
+function stellaAccaduto(u,v,h){if(u.colto){h.suona('eco',.7);h.scossa('male');if(u.pid!==v.io)h.trema(90)}else if(u.strofa!==undefined)h.suona('campana',.4)}
+function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo'||k==='passi')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
  if(k==='dici'){for(const x of b.parentNode.children)x.disabled=true;b.classList.add('detto');return h.manda({k,v:+b.dataset.v,da:v.turno})}
@@ -205,7 +247,11 @@ function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo')return;h.trema(12);
  if(k==='posto'){h.suona('gettone',.35);return h.manda({k,v:+b.dataset.v,da:v.battuta})}
  if(k==='ora'){b.disabled=true;return h.manda({k,da:v.battuta})}
  h.manda({k})}
+/* da tastiera, nella folla: si cammina finché spazio o Invio restano giù; se la finestra perde il dito, ci si ferma */
+const inFolla=()=>vF&&vF.tipo==='stella'&&vF.via&&!vF.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=stella]:not(.coperto)');
+for(const ev of ['keydown','keyup'])doc.addEventListener(ev,e=>{if((e.key===' '||e.key==='Enter')&&inFolla()&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!e.target.closest?.('[data-g]')){e.preventDefault();premutoF=ev==='keydown'}});
+root.addEventListener('blur',()=>{premutoF=false});
 /* da tastiera: spazio o Invio al momento giusto */
 doc.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&vR&&vR.tipo==='ritmo'&&vR.via&&!vR.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=ritmo]:not(.coperto)')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();colpisci()}});
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto}}};
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto},stella:{disegna:stella,accaduto:stellaAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);

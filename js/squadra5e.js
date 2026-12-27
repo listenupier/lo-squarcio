@@ -5,6 +5,7 @@
    «ritmo»: ognuno batte solo i suoi battiti, mentre il polso si sente sempre meno.
    «registro»: frasi sulla storia di questo tavolo, vere o cambiate; si risponde tutti insieme.
    «corde»: uno tiene la testa fuori e vede il guardiano, gli altri sott'acqua vedono le corde; il via lo dà chi vede.
+   «stella»: si cammina finché la folla canta e ci si ferma quando tace; uno solo vede arrivare il silenzio.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -313,6 +314,58 @@ const CORDE={
   const chi=ids.length<2?ids[0]:g.vede;return chi!==salvo&&giu.every(id=>id in g.scelte)?{pid:chi,k:'ora',da:g.battuta}:null}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE},guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- stella ---------- */
+/* Finché cantano si cammina, tenendo premuto; quando tacciono si voltano tutti. Uno solo, a turno, vede il sacerdote prendere fiato un attimo prima, e lo dice.
+   Ogni telefono misura da sé quanto ha camminato e se si è fermato in tempo (gli orologi non sono uguali) e lo manda; qui si tiene il conto. */
+const STROFE=4,TRATTI=3,AVVIO=3000,SILENZIO=2300,AVVISO=1300,LENTO=320,META=22000,INDIETRO=1500,SGUARDI=3;
+/* quattro versi corti e otto lunghi, mischiati: contare i secondi non basta, serve la voce di chi vede */
+const mazzo=rng=>mescola([...Array(STROFE*TRATTI).keys()].map(i=>i<4),rng),strofa=(corti,rng)=>corti.map(c=>c?1000+Math.floor(rng()*900):3400+Math.floor(rng()*1800));
+/* inizio e fine di ogni pezzo di canto, dal principio della strofa */
+const tempi=piano=>{let t=AVVIO;return piano.map(d=>{const r={a:t,b:t+d};t+=d+SILENZIO;return r})};
+const lunga=piano=>AVVIO+piano.reduce((s,d)=>s+d+SILENZIO,0);
+const STELLA={
+ nuovo:()=>({via:false,pronti:{},strofa:0,prova:0,mazzo:[],piano:[],da:0,fatti:{},passi:{},colti:0,vede:null}),
+ agisci(G,g,x){
+  const ids=x.m.map(p=>p.id),apri=()=>{g.piano=strofa(g.mazzo.slice(g.strofa*TRATTI,(g.strofa+1)*TRATTI),x.rng);g.fatti={};g.da=x.ora;g.prova++;g.vede=ids[g.strofa%ids.length]};
+  const arrivati=()=>ids.every(id=>(g.passi[id]||0)>=META);
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti pronti'};
+   g.via=true;g.mazzo=mazzo(x.rng);for(const id of ids)g.passi[id]=0;apri();return{g,segna:{via:true}}}
+  if(!ids.length)return{nulla:true};
+  /* chi arriva a metà parte da dov'è l'ultimo; se chi vedeva è uscito, vede un altro */
+  for(const id of ids)if(!(id in g.passi))g.passi[id]=Math.min(...Object.values(g.passi));
+  if(!ids.includes(g.vede)){g.vede=ids[g.strofa%ids.length];if(x.k==='batti')return{g,segna:{cambio:true}}}
+  if(x.k==='batti'){
+   if(arrivati()){g.fine='bene';return{g,segna:{strofa:g.strofa}}}
+   const fine=g.da+lunga(g.piano)+1200;
+   if(x.ora>fine+6000||g.da>x.ora+4000){apri();return{g,segna:{ripresa:true}}} // chi ospita si era fermato: la strofa ricomincia
+   if(x.ora<=fine)return{nulla:true};
+   const era=g.strofa;if(g.strofa+1>=STROFE)g.fine='male';else{g.strofa++;apri()}
+   return{g,segna:{strofa:era}};
+  }
+  if(x.k!=='tratto')return{errore:'Azione non disponibile'};
+  if(x.da!==g.prova)return{nulla:true};
+  if(!Number.isInteger(x.v)||x.v<0||x.v>=g.piano.length||typeof x.scarto!=='number'||!Number.isFinite(x.scarto))return{errore:'Azione non disponibile'};
+  const k=x.pid+':'+x.v;if(k in g.fatti)return{nulla:true};
+  const colto=x.posto===1,passi=Math.max(0,Math.min(g.piano[x.v],Math.round(x.scarto)));g.fatti[k]=colto?0:1;
+  g.passi[x.pid]=Math.max(0,Math.min(META,(g.passi[x.pid]||0)+passi-(colto?INDIETRO:0)));
+  /* si voltano una volta sola: due colti nello stesso silenzio contano come uno */
+  if(colto){const prima=Object.entries(g.fatti).filter(([q,v])=>!v&&q.endsWith(':'+x.v)).length===1;if(prima)g.colti++;if(g.colti>=SGUARDI)g.fine='male';return{g,segna:{pid:x.pid,colto:true},...(prima?{effetto:{eco:1}}:{})}}
+  if(arrivati())g.fine='bene';
+  return{g,segna:{pid:x.pid,passi}};
+ },
+ vista(G,g,m,pid){
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:m.filter(p=>g.pronti[p.id]).length,strofa:g.strofa+1,strofe:STROFE,prova:g.prova,tempi:tempi(g.piano),silenzio:SILENZIO,avviso:AVVISO,lento:LENTO,meta:META,
+   vedo:g.via&&g.vede===pid,vede:g.vede,mio:g.passi[pid]||0,fatti:g.piano.map((_,k)=>g.fatti[pid+':'+k]??null),passi:m.map(p=>({id:p.id,nome:p.nome,q:(g.passi[p.id]||0)/META})),colti:g.colti,max:SGUARDI,sbaglio:G.sbaglio,parole:G.parole};
+ },
+ dette:()=>[],
+ /* i compagni finti si fermano in tempo, ma non camminano fino all'ultimo */
+ compagno(G,g,m,salvo,S,ora){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const t=tempi(g.piano);
+  for(let k=0;k<t.length;k++)if(ora>=g.da+t[k].b)for(const p of m)if(p.id!==salvo&&!((p.id+':'+k) in g.fatti))return{pid:p.id,k:'tratto',v:k,scarto:(t[k].b-t[k].a)*.8,posto:0,da:g.prova};
+  return null}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA},tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,7 +1,7 @@
 /* Giochi di squadra, seconda serie (js/squadra.js): la mappa di Ysmera e le candele di Noruun */
 #squadra .gi-campo{position:absolute;inset:0;z-index:18;display:none}
-#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo,#squadra[data-tipo=registro] .gi-campo,#squadra[data-tipo=corde] .gi-campo{display:block}
-#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro,#squadra[data-tipo=registro] .gi-quadro,#squadra[data-tipo=corde] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
+#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo,#squadra[data-tipo=registro] .gi-campo,#squadra[data-tipo=corde] .gi-campo,#squadra[data-tipo=stella] .gi-campo{display:block}
+#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro,#squadra[data-tipo=registro] .gi-quadro,#squadra[data-tipo=corde] .gi-quadro,#squadra[data-tipo=stella] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
 #squadra .gi-campo svg{display:block}
 
 /* ---- la carta: un foglio sul legno, la luce viene da sinistra in alto ---- */
@@ -189,9 +189,37 @@
 #squadra .sq-via p{margin:0;font-size:16px;line-height:1.25;color:#e9e2cf;text-shadow:0 1px 3px #000}#squadra .sq-via p b{color:#ffca6e;font-weight:500}
 #squadra .sq-via button{min-width:170px;min-height:50px;flex:none}#squadra .sq-via button:disabled{opacity:.4}
 @media (min-height:561px){#squadra[data-tipo=corde]{--pelo:44vh;--fondo:120px}#squadra .sq-sopra{top:120px;height:calc(var(--pelo) - 120px)}#squadra .sq-via{height:76px;bottom:26px}#squadra .sq-via p{font-size:21px}#squadra .sq-via button{min-height:68px;min-width:240px}#squadra .sq-posto svg{width:96px;height:calc(100% - 68px)}#squadra .sq-anello,#squadra .sq-posto>b{bottom:54px}#squadra .sq-chi{height:50px}#squadra .sq-posto>b{font-size:36px}#squadra .sq-chi em,#squadra .sq-posto>small{font-size:19px}#squadra .sq-sguardo em{font-size:26px}}
+/* ---- la folla di Ymrath: la catasta si avvicina mentre si cammina ---- */
+#squadra[data-tipo=stella] .gi-velo{background:linear-gradient(rgba(64,58,54,.55),rgba(120,84,50,.4) 46%,rgba(12,8,6,.86))}
+#squadra .sq-piazza{position:absolute;inset:0;overflow:hidden}
+#squadra .sq-meta{position:absolute;left:50%;bottom:30%;height:52%;aspect-ratio:1.154;transform-origin:50% 88%;transform:translateX(-50%) scale(calc(.72 + .5*var(--vicino,0)))}
+#squadra .sq-meta>svg{height:100%;filter:drop-shadow(0 0 12px rgba(0,0,0,.7))}
+#squadra .sq-bagliore{position:absolute;inset:-50% -60% -30%;background:radial-gradient(closest-side at 72% 46%,rgba(255,160,70,.42),rgba(255,130,50,.12) 55%,transparent)}
+#squadra .sq-prete{position:absolute;right:-26%;bottom:-3%;height:86%;aspect-ratio:.55;transition:transform .5s cubic-bezier(.3,1.2,.5,1);transform-origin:50% 100%}
+#squadra .sq-prete svg{height:100%;overflow:visible}#squadra .sq-torcia{transition:transform .5s cubic-bezier(.3,1.3,.5,1);transform-origin:70px 74px}
+#squadra .gi-campo:not(.vedo) .sq-prete{opacity:.28;filter:blur(4px)}
+#squadra .fiato .sq-prete{transform:scale(1.08,1.12)}#squadra .fiato .sq-torcia{transform:rotate(-38deg) scale(1.35)}
+#squadra .sq-folla{position:absolute;left:0;bottom:0;width:100%;height:66%;transform:scale(calc(1 + .22*var(--vicino,0)));transform-origin:50% 100%;overflow:visible}
+#squadra .sq-orlo{fill:none;stroke:rgba(255,168,90,.5);stroke-width:2.500}
+#squadra .sq-occhi{opacity:0;transition:opacity .16s}#squadra .tace .sq-occhi{opacity:1}
+#squadra .canta .sq-testa path:first-child,#squadra .canta .sq-orlo{animation:sq-dondola 1.7s ease-in-out infinite alternate;animation-delay:calc(-1*var(--r))}
+@keyframes sq-dondola{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+#squadra .muove .sq-piazza{animation:sq-passo .62s ease-in-out infinite}
+@keyframes sq-passo{50%{transform:translateY(5px)}}
+#squadra .sq-piazza::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 90% at 50% 40%,transparent 40%,rgba(4,6,14,.86));opacity:0;transition:opacity .18s}#squadra .tace .sq-piazza::after{opacity:1}
+#squadra .sq-stato{position:absolute;left:262px;right:100px;top:58px;text-align:center;pointer-events:none;text-shadow:0 1px 5px #000,0 0 12px #000}
+#squadra .sq-stato em{font:italic 400 19px/1.2 "Playfair Display",Georgia,serif;color:#e8dcc0}
+#squadra .sq-stato strong{display:inline-block;font:400 29px/1.15 "Playfair Display",Georgia,serif;color:#fff1cc}#squadra .fiato .sq-stato strong{color:#ffc060}#squadra .sq-stato strong.male{color:#ff9c88}
+#squadra .sq-cammini{position:absolute;left:max(24px,env(safe-area-inset-left));top:104px;display:grid;gap:3px;padding:6px 10px 6px 0}
+#squadra .sq-cammini span{display:grid;grid-template-columns:66px 70px;align-items:center;gap:8px;font-size:14px;line-height:1.25;color:#e2d8c2;text-shadow:0 1px 3px #000,0 0 6px #000}
+#squadra .sq-cammini b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#squadra .sq-cammini i{height:5px;background:rgba(0,0,0,.6);overflow:hidden}#squadra .sq-cammini u{display:block;height:100%;background:#e0b064;transform-origin:0 0;transition:transform .5s}#squadra .sq-cammini .arrivato{color:#ffca6e}
+#squadra .sq-passi{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,62vw);height:72px;border:0;font:italic 400 23px/1 "Playfair Display",Georgia,serif;color:#fff1d2;background:linear-gradient(#8a5a2c,#472610);box-shadow:inset 0 1px 0 rgba(255,226,170,.45),0 6px 18px #000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#squadra .sq-passi.giu{background:linear-gradient(#5d3916,#8a5626);box-shadow:inset 0 4px 14px rgba(0,0,0,.6);color:#ffdf9c}#squadra .tace .sq-passi{filter:grayscale(.8) brightness(.6)}#squadra .sq-passi:disabled{background:rgba(20,14,10,.8);color:#ffca6e}
+@media (min-height:561px){#squadra .sq-stato{top:100px;left:24px;right:24px}#squadra .sq-stato em{font-size:26px}#squadra .sq-stato strong{font-size:50px}#squadra .sq-cammini{top:150px}#squadra .sq-cammini span{font-size:18px;grid-template-columns:90px 110px}#squadra .sq-passi{height:92px;bottom:34px;font-size:30px}}
 #squadra.coperto .gi-campo{visibility:hidden}
 @media (min-height:561px){#squadra .sq-foglio{top:84px;right:calc(max(20px,env(safe-area-inset-right)) + 300px)}#squadra .sq-lato{top:150px;width:280px;justify-content:center;gap:34px}#squadra .sq-parla{width:290px;min-height:90px}#squadra .sq-parla p{font-size:17px}#squadra .sq-vita{font-size:16px}#squadra .sq-croce{grid-template:repeat(3,72px)/repeat(3,80px)}#squadra .sq-cose em{font-size:18px}#squadra .sq-alto{top:84px}#squadra .sq-altri{top:120px}#squadra .sq-altri span{font-size:17px}}
 @media (min-height:561px){#squadra .sq-libro{top:20vh;bottom:32vh;width:min(900px,70vw)}#squadra .sq-prima{margin-bottom:26px}#squadra .sq-prima p,#squadra .sq-prima small{font-size:18px}#squadra .sq-voti{bottom:22vh;font-size:18px}#squadra .sq-risposte{bottom:10vh;width:min(900px,70vw)}#squadra .sq-risposte button{min-height:76px;font-size:26px}
 #squadra .sq-arco{top:150px;left:14vw;right:14vw;bottom:190px}#squadra .sq-conta{top:92px}#squadra .sq-conta strong{font-size:58px}#squadra .sq-batti{left:26vw;right:26vw;bottom:44px;height:100px}#squadra .sq-osso em{font-size:18px;height:24px}
 #squadra .mio .sq-turno{top:27vh}#squadra .mio .sq-eco{top:13vh}#squadra .sq-nomi{bottom:16vh}#squadra .sq-nomi button{min-height:84px;font-size:32px}#squadra .sq-parla-n{bottom:9vh;font-size:18px}#squadra .sq-turno{bottom:9vh}}
-@media (prefers-reduced-motion:reduce){#squadra .sq-tuul{transition:none}#squadra .sq-sguardo.nuovo{animation:none}#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-frase.scrive{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}
+@media (prefers-reduced-motion:reduce){#squadra .canta .sq-testa path:first-child,#squadra .canta .sq-orlo,#squadra .muove .sq-piazza{animation:none}#squadra .sq-tuul{transition:none}#squadra .sq-sguardo.nuovo{animation:none}#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-frase.scrive{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}
