@@ -1,0 +1,55 @@
+/* Giochi di squadra, seconda serie (js/squadra5e.js): il labirinto diviso e le candele in silenzio */
+const test=require('node:test'),assert=require('node:assert/strict');
+require('../scripts/controlla-contenuti.js').carica();
+const C=require('../js/campagna.js'),R5=require('../js/dnd5e/rules5e.js'),GI=require('../js/giochi5e.js'),Q=require('../js/squadra5e.js'),CT=require('../js/content/giochi_v2.js');
+const ARC=['muro','corda','ombra','scintilla','segnato'];
+function tavolo(n,scena,seme=7){const S=C.nuova('Giochi');for(let i=0;i<n;i++){const p=R5.creaDaArchetipo(ARC[i%5],{id:'p'+i,owner:'d'+i,nome:'P'+i});p.v5e=true;p.genere='m';p.gilda='cavatore';p.lumite=0;p.zaino=[];C.applica(S,{type:'unisci',pg:p},{dev:'d'+i})}
+ S.c.seme=seme;S.fase='mappa';S.c.fase='scena';S.c.scena=scena;return S}
+const fa=(S,i,a)=>C.applica(S,{type:'gioco',pid:typeof i==='number'?'p'+i:i,...a},{dev:typeof i==='number'?'d'+i:S.pgs[i].owner});
+const batti=S=>C.applica(S,{type:'gioco',k:'batti'},{dev:'host'});
+const orologio=f=>{const v=Date.now;let t=1e12;Date.now=()=>t;try{return f(ms=>{t+=ms})}finally{Date.now=v}};
+const mossa=S=>GI.compagno(S,C.gioco(S),C.presenti(S),null,Date.now());
+
+test('labirinto: la strada esiste sempre, i pericoli sono tutti divisi e in gruppo nessuno li vede tutti',()=>{
+ const G=CT.GIOCHI.c04_mappa;
+ for(let s=1;s<=300;s++){const L=Q.pianta(G,'c04_mappa',s),d=Q.distanze(L,L.via,new Set(L.pericoli));
+  assert.equal(L.pericoli.length,G.pericoli);assert.equal(L.soste.length,3);for(const p of [L.uscita,...L.soste])assert.ok(p in d,'seme '+s);
+  assert.equal(new Set([L.via,L.uscita,...L.soste,...L.pericoli]).size,5+G.pericoli)}
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c04_mappa',n),v=Object.keys(S.pgs).map(id=>C.vistaGioco(S,id)),tutti=v.flatMap(x=>x.pericoli.map(p=>p.p));
+  assert.equal(new Set(tutti).size,G.pericoli);assert.equal(tutti.length,G.pericoli,'ognuno visto da uno solo');assert.ok(v.every(x=>x.pericoli.length));
+  assert.deepEqual([...new Set(v.flatMap(x=>x.direzioni.map(d=>d.d)))].sort(),[0,1,2,3]);if(n>1)assert.ok(v.every(x=>x.pericoli.length<G.pericoli&&x.direzioni.length<4&&!x.coperti))}
+});
+test('labirinto: parlandosi si vince da 1 a 8; tre lanterne e si perde',()=>{
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c04_mappa',n+20);let g=0;while(C.gioco(S)&&g++<90){const {pid,...a}=mossa(S);assert.ok(!fa(S,pid,a))}
+  assert.equal(S.c.giochi.c04_mappa,'bene','in '+n);assert.ok(S.c.segni.c04_strada_a_mente)}
+ const S=tavolo(1,'c04_mappa'),L=Q.pianta(CT.GIOCHI.c04_mappa,'c04_mappa',7),san=S.pgs.p0.san;
+ /* fino a una casa accanto a una lanterna, poi ci si va contro */
+ const d=Q.distanze(L,L.via,new Set(L.pericoli)),vicina=Object.keys(d).map(Number).filter(p=>[0,1,2,3].some(k=>L.pericoli.includes(Q.passo(L,p,k)))).sort((a,b)=>d[a]-d[b])[0];
+ const verso=Q.distanze(L,vicina,new Set(L.pericoli));let pos=L.via;while(pos!==vicina){const k=[0,1,2,3].find(k=>{const z=Q.passo(L,pos,k);return z>=0&&verso[z]===verso[pos]-1});assert.ok(!fa(S,0,{k:'passo',v:k,da:pos}));pos=Q.passo(L,pos,k)}
+ const k=[0,1,2,3].find(k=>L.pericoli.includes(Q.passo(L,pos,k)));for(let i=0;i<3;i++)fa(S,0,{k:'passo',v:k,da:pos});
+ assert.equal(S.c.giochi.c04_mappa,'male');assert.ok(S.pgs.p0.san<san);
+});
+test('labirinto: non si spinge per gli altri, una mossa ripetuta non vale due volte, da soli riguardare costa',()=>{
+ const S=tavolo(2,'c04_mappa'),L=Q.pianta(CT.GIOCHI.c04_mappa,'c04_mappa',7);assert.ok(fa(S,1,{k:'passo',v:0,da:L.via}));for(const v of [-1,4,'0',null,.5])assert.ok(fa(S,0,{k:'passo',v,da:L.via}));assert.ok(fa(S,0,{k:'riguarda'}));
+ const T=tavolo(4,'c04_mappa'),{pid,...a}=mossa(T);assert.ok(!fa(T,pid,a));const p=T.c.gioco.pos,n=T.c.gioco.n;fa(T,pid,a);assert.equal(T.c.gioco.pos,p);assert.equal(T.c.gioco.n,n);
+ const U=tavolo(1,'c04_mappa');fa(U,0,{k:'riguarda'});assert.equal(U.c.gioco.respiro,2);fa(U,0,{k:'riguarda'});assert.ok(fa(U,0,{k:'riguarda'}));assert.equal(U.c.gioco.respiro,1);assert.ok(!U.c.gioco.fine);
+});
+test('candele: chi aspetta il momento giusto vince da 1 a 8, e nessuno vede le candele degli altri',()=>orologio(avanti=>{
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c13_ingresso',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));assert.ok(S.c.gioco.via);
+  const v=C.vistaGioco(S,'p0');assert.ok(v.altri.length);assert.ok(v.altri.every(a=>!('mani' in a)&&Object.keys(a).sort().join()==='n,nome'));
+  let g=0;while(C.gioco(S)&&g++<6000){avanti(100);const m=mossa(S);if(m){const {pid,...a}=m;fa(S,pid,a)}else batti(S)}
+  assert.equal(S.c.giochi.c13_ingresso,'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+}));
+test('candele: accendere troppo presto piega quelle più basse; chi preme sempre subito perde',()=>orologio(avanti=>{
+ const S=tavolo(3,'c13_ingresso',3);for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});let g=0;
+ while(C.gioco(S)&&g++<100){avanti(3500);const alta=Object.entries(S.c.gioco.mani).filter(([,l])=>l.length).sort((a,b)=>b[1][0]-a[1][0])[0];const e=S.c.gioco.errori;fa(S,alta[0],{k:'accendi',v:alta[1][0]});assert.ok(S.c.gioco.errori<=e+1,'uno sbaglio alla volta')}
+ assert.equal(S.c.giochi.c13_ingresso,'male');assert.ok(S.c.segni.c13_candele_storte);
+}));
+test('candele: doppio tocco, candela non propria, chi esce, orologio fermo',()=>orologio(avanti=>{
+ const S=tavolo(2,'c13_ingresso',5);assert.ok(fa(S,0,{k:'accendi',v:1}));fa(S,0,{k:'pronto'});assert.ok(!S.c.gioco.via);fa(S,1,{k:'pronto'});avanti(4000);
+ const h=S.c.gioco.mani;assert.ok(fa(S,0,{k:'accendi',v:h.p0[1]}),'prima la più bassa');const n=S.c.gioco.n;fa(S,0,{k:'accendi',v:h.p1[0]});assert.equal(S.c.gioco.n,n);
+ const v=h.p0[0];fa(S,0,{k:'accendi',v});const dopo=JSON.stringify(S.c.gioco);fa(S,0,{k:'accendi',v});assert.equal(JSON.stringify(S.c.gioco),dopo);
+ S.assenti={p1:Date.now()};batti(S);let g=0;while(C.gioco(S)&&g++<20){avanti(4000);const m=S.c.gioco.mani.p0;if(m&&m.length)fa(S,0,{k:'accendi',v:m[0]});else batti(S)}assert.ok(S.c.gioco.fine);
+ const T=tavolo(1,'c13_ingresso',5);fa(T,0,{k:'pronto'});avanti(3600000);batti(T);assert.equal(T.c.gioco.accese.length,0);assert.equal(T.c.gioco.errori,0);
+}));
+test('le candele giuste aprono una strada nella scena dopo',()=>{const S=tavolo(2,'c13_scena');const n=C.scelte(S,C.scena(S)).length;S.c.segni.c13_silenzio_imparato=1;assert.equal(C.scelte(S,C.scena(S)).length,n+1)});

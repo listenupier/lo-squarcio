@@ -12,6 +12,9 @@ require('fs').mkdirSync('/tmp/vs', { recursive: true });
   await H.waitForFunction(() => window.SQ_VSUI.APP.V.giocatori.length === 2);
   await H.click('[data-a=inizia]');
   await C.waitForFunction(() => window.SQ_VSUI.APP.V && window.SQ_VSUI.APP.V.fase === 'gioco');
+  // 0) la mano iniziale distribuita, ci si veste e si parte quando tutti sono pronti
+  for (const p of [H, C]) { await p.waitForSelector('.da-c'); await p.waitForTimeout(400); await p.keyboard.press('Escape'); if (await p.$('.pen[data-a=meglio]')) await p.click('.pen[data-a=meglio]'); await p.click('[data-a=pronto]'); }
+  await C.waitForFunction(() => !window.SQ_VSUI.APP.V.prep);
   const REFRESH = () => { const S = window.SQ_VSUI.APP.sess.S, V = window.SQ_VS.vistaPer(S, S.host, Date.now()); V.ricevutaIl = Date.now(); window.SQ_VSUI.APP.V = V; window.SQ_VSUI.render(); };
   const chiudiOv = async (p) => { await p.waitForTimeout(250); await p.evaluate(() => document.getElementById('ov').classList.remove('on')); };
   // 1) scontro con patto, tutto a tocchi

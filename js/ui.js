@@ -1781,7 +1781,9 @@ if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
  if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;S0.c.voti=C.SCENE[k].luogo||C.SCENE[k].gioco&&!Q.has('scelte')?{}:{d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
   /* nei giochi di squadra i compagni finti sono pronti quando lo sei tu, muovono le loro leve dopo un po' e «gridano» gli ordini per le tue */
-  if(Q.has('segui')&&C.SCENE[k].gioco){APP.gridaDemo=true;const visti={};setInterval(()=>{const g=S0.c.gioco;if(C.gioco(S0)!==k||!g||g.tipo!=='manovra')return;const fa=(id,a)=>{C.applica(S0,{type:'gioco',pid:id,...a},{dev:S0.pgs[id].owner});cambiato()};
+  if(Q.has('segui')&&C.SCENE[k].gioco){APP.gridaDemo=true;const visti={};let mossoAlle=0;setInterval(()=>{const g=S0.c.gioco;if(C.gioco(S0)!==k)return;
+    if(SQ_SQUADRA5E.TIPI[SQ_GIOCHI5E.def(k).tipo]){if(!g?.via&&!document.querySelector('#squadra:not(.coperto)')&&!g?.pronti?.d0||Date.now()<mossoAlle+(g?.tipo==='candele'?0:1900))return;const m=SQ_GIOCHI5E.compagno(S0,k,C.presenti(S0),'d0',Date.now());if(m){const {pid,...a}=m;mossoAlle=Date.now();C.applica(S0,{type:'gioco',pid,...a},{dev:S0.pgs[pid].owner});cambiato()}return}
+    if(!g||g.tipo!=='manovra')return;const fa=(id,a)=>{C.applica(S0,{type:'gioco',pid:id,...a},{dev:S0.pgs[id].owner});cambiato()};
     if(!g.via){const id=S0.membri.find(i=>i!=='d0'&&!g.pronti[i]);if(g.pronti.d0&&id)fa(id,{k:'pronto'});return}
     for(const [p,o] of Object.entries(g.ordini)){const l=g.leve[o.c];if(l.pid==='d0')continue;visti[o.n]=visti[o.n]||Date.now()+(p==='d0'?1800:4200)+o.attesa;if(Date.now()>visti[o.n])return fa(l.pid,{k:'leva',leva:o.c,v:o.v})}},300)}
   /* nei luoghi i compagni finti frugano da soli, uno ogni tanto, dopo la tua prima mossa, e dicono quello che trovano */

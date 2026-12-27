@@ -14,10 +14,10 @@ if(typeof module!=='undefined'){module.exports=PURO;return}
 const doc=root.document,esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const suona=(n,v)=>{try{root.SQ_SFX.play(n,v)}catch(e){}},nota=f=>{try{root.SQ_SFX.nota(f)}catch(e){}},trema=ms=>{try{root.navigator.vibrate?.(ms)}catch(e){}};
 let el=null,v=null,manda=()=>{},chiave='',ultimoN=0,iniziato=false,ordine={n:-1,visto:0},orologio=0,tiene=null,avviso=null,leveK='',scena={};
-const letti=new Set(),$=s=>el.querySelector(s);
+const letti=new Set(),lette=new Set(),$=s=>el.querySelector(s);
 function crea(){
  el=doc.createElement('section');el.id='squadra';el.setAttribute('aria-label','Gioco di squadra');
- el.innerHTML=`<div class="gi-quadro"><img class="gi-fondo" alt="" draggable="false"><div class="gi-arco"><div class="gi-scafo"><img alt="" draggable="false"><i></i><i></i><i></i></div></div><div class="gi-posti"></div></div><div class="gi-velo"></div><div class="gi-rosso"></div>
+ el.innerHTML=`<div class="gi-quadro"><img class="gi-fondo" alt="" draggable="false"><div class="gi-arco"><div class="gi-scafo"><img alt="" draggable="false"><i></i><i></i><i></i></div></div><div class="gi-posti"></div></div><div class="gi-velo"></div><div class="gi-campo"></div><div class="gi-rosso"></div>
  <div class="gi-stato"></div><div class="gi-ordine" role="status"></div><div class="gi-grida"></div><div class="gi-leve"></div><aside class="gi-lato"></aside><button type="button" class="gi-salta" data-g="salta"></button><div class="gi-carta" role="dialog"></div>`;
  el.addEventListener('click',tocco);
  el.addEventListener('pointerdown',e=>{const b=e.target.closest('.gi-ferro');if(b&&!b.disabled)prendi(b,e)});
@@ -32,9 +32,10 @@ function tocco(e){
  if(!v)return;
  const f=e.target.closest('.gi-ferro');if(f){if(e.detail===0&&!f.disabled)apri(f.dataset.posto);return} // da tastiera basta Invio
  const l=e.target.closest('[data-leva]');if(l){suona('gettone',.45);trema(12);const c=l.closest('.gi-leva');c.style.setProperty('--v',l.dataset.v);return manda({k:'leva',leva:l.dataset.leva,v:+l.dataset.v})}
+ const q=e.target.closest('[data-sq]');if(q&&!q.disabled)return root.SQ_SQUADRA.tocco(q,v,aiuti());
  const b=e.target.closest('[data-g]');if(!b||b.disabled)return;
  if(b.dataset.g==='salta')return manda({k:'salta'});
- if(b.dataset.g==='comincia'){iniziato=true;suona('corda',.6);if(v.tipo==='manovra')return manda({k:'pronto'});return disegna()}
+ if(b.dataset.g==='comincia'){iniziato=true;lette.add(v.partita);suona('corda',.6);if('via' in v)return manda({k:'pronto'});return disegna()}
  if(b.dataset.g==='avanti'){letti.add(v.partita);return manda()}
 }
 function scossa(c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);root.setTimeout(()=>el&&el.classList.remove(c),900)}
@@ -69,22 +70,25 @@ function batti(){
  const i=o.querySelector('i');if(i)i.style.transform=`scaleX(${q.toFixed(3)})`;
 }
 /* ---------- comune ---------- */
+/* gli altri tipi (js/squadra.js) disegnano nel loro campo e usano queste */
+const altro=()=>root.SQ_SQUADRA&&root.SQ_SQUADRA.tipi[v.tipo],aiuti=()=>({esc,manda,suona,nota,trema,scossa,iniziato,ridisegna:()=>{if(v)disegna()}});
 function carta(){
  const c=$('.gi-carta');let h='';
  /* prima si guarda la nave arrivare o cadere, poi si legge */
- if(v.finale&&v.tipo==='manovra'&&!scena.fatta){if(!scena.t){scena.t=1;root.setTimeout(()=>{scena.fatta=true;if(v)carta()},v.fine==='bene'?1900:2600)}}
+ if(v.finale&&v.tipo!=='ferri'&&!scena.fatta){if(!scena.t){scena.t=1;root.setTimeout(()=>{scena.fatta=true;if(v)carta()},v.tipo!=='manovra'?1500:v.fine==='bene'?1900:2600)}}
  else if(v.finale)h=`<h2>${esc(v.finale.titolo)}</h2><p>${esc(v.finale.testo)}</p>${v.finale.res?`<p class="gi-res">${esc(v.finale.res)}</p>`:''}<button type="button" class="gi-b" data-g="avanti">Avanti</button>`;
- else if(v.tipo==='manovra'?!v.via:!iniziato)h=`<h2>${esc(v.titolo)}</h2><p>${esc(v.testo)}</p><p class="gi-regola">${esc(v.regola)}</p><button type="button" class="gi-b" data-g="comincia" ${v.pronto?'disabled':''}>${v.pronto?`Aspetti gli altri · ${v.pronti}/${v.eroi.length}`:esc(v.comincia)}</button>`;
+ else if('via' in v?!v.via:!iniziato)h=`<h2>${esc(v.titolo)}</h2><p>${esc(v.testo)}</p><p class="gi-regola">${esc(v.regola)}</p><button type="button" class="gi-b" data-g="comincia" ${v.pronto?'disabled':''}>${v.pronto?`Aspetti gli altri · ${v.pronti}/${v.eroi.length}`:esc(v.comincia)}</button>`;
  if(c.innerHTML!==h&&c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}c.classList.toggle('on',!!h);el.classList.toggle('coperto',!!h);
 }
 function disegna(){
  if(!v)return;el.dataset.tipo=v.tipo;el.dataset.comefinita=v.fine||'';
  const b=$('.gi-salta');b.hidden=!!v.fine;b.textContent=v.saltato?`Vuoi saltare · ${v.salta}/${v.eroi.length}`:v.salta?`Salta · ${v.salta}/${v.eroi.length}`:'Salta';b.setAttribute('aria-pressed',v.saltato);
- if(v.tipo==='ferri')disegnaFerri();else if(v.via)disegnaManovra();
+ if(altro())altro().disegna($('.gi-campo'),v,aiuti());else if(v.tipo==='ferri')disegnaFerri();else if(v.via)disegnaManovra();
  carta();
 }
 function accaduto(u){
- if(u.k==='apri'){avviso=u.ok?`${nomeDi(u.pid)} apre: ${v.posti.find(p=>p.id===u.posto).nome}.`:`${nomeDi(u.pid)} sbaglia. ${v.sbaglio}`;
+ if(altro())altro().accaduto(u,v,aiuti());
+ else if(u.k==='apri'){avviso=u.ok?`${nomeDi(u.pid)} apre: ${v.posti.find(p=>p.id===u.posto).nome}.`:`${nomeDi(u.pid)} sbaglia. ${v.sbaglio}`;
   if(u.ok){nota([262,330,392,494,587][v.aperti.length-1]||587);suona('oggetto',.6)}else{suona('eco',.7);trema(180);scossa('male')}}
  else if(u.scaduti){suona('caduta',.7);trema(120);scossa('male')}
  else if(u.fatti&&u.fatti.length){nota(440+v.fatti*14);if(u.fatti.includes(v.io))scossa('bene')}
@@ -94,7 +98,7 @@ function accaduto(u){
 function aggiorna(nuova,f){
  if(!nuova){if(el&&!el.hidden){el.hidden=true;molla();root.clearInterval(orologio);orologio=0;doc.body.classList.remove('con-gioco')}v=null;return}
  if(!el)crea();manda=f;v=nuova;el.hidden=false;doc.body.classList.add('con-gioco');if(!orologio)orologio=root.setInterval(batti,100);
- if(v.partita!==chiave){chiave=v.partita;ultimoN=v.ultimo?v.ultimo.n:0;iniziato=!!v.ultimo;ordine={n:-1,visto:0};avviso=null;leveK='';scena={fatta:!!v.fine};$('.gi-posti').dataset.k='';$('.gi-posti').innerHTML='';for(const s of ['.gi-stato','.gi-ordine','.gi-leve','.gi-grida','.gi-lato'])$(s).innerHTML='';
+ if(v.partita!==chiave){chiave=v.partita;ultimoN=v.ultimo?v.ultimo.n:0;iniziato=lette.has(v.partita);ordine={n:-1,visto:0};avviso=null;leveK='';scena={fatta:!!v.fine};$('.gi-posti').dataset.k='';$('.gi-posti').innerHTML='';for(const s of ['.gi-stato','.gi-ordine','.gi-leve','.gi-grida','.gi-lato','.gi-campo'])$(s).innerHTML='';
   $('.gi-fondo').src=v.fondo;if(v.nave)$('.gi-scafo img').src=v.nave}
  if(v.ultimo&&v.ultimo.n!==ultimoN){ultimoN=v.ultimo.n;accaduto(v.ultimo)}
  disegna();
