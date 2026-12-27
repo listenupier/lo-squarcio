@@ -215,7 +215,7 @@ function presenze(){
 function apriLobby(code,peer){
  APP.mode='host';APP.code=code;APP.avanti=null;mostraAvanti();LS.set('sq_hostcode',code);LS.del('sq_join');apertoT=Date.now();quiVisti.clear();
  if(APP.S&&SQ_PARTITE.risveglia(APP.S,C)==='scena')toast('Il gioco è stato aggiornato: riprendete dalla sosta del capitolo');
- if(APP.S){APP.S.ospite=DEV;APP.S.assenti={};sync();ARCH.salva(APP.S,{code,ruolo:'ospita'});ultimaCopia(APP.S)} /* sync: su un telefono nuovo il mio eroe si riconosce subito */
+ if(APP.S){SQ.completaDoti(APP.S);APP.S.ospite=DEV;APP.S.assenti={};sync();ARCH.salva(APP.S,{code,ruolo:'ospita'});ultimaCopia(APP.S)} /* sync: su un telefono nuovo il mio eroe si riconosce subito */
  NET.host(code,DEV,(m,dev,risp)=>{
   if(m.type==='ciao'){quiVisti.add(dev);if(presenze())cambiato();else risp(perChi(dev));SQ_APP.ospite?.(m.ver);return}
   if(m.type==='avanti'){const x=APP.S;if(m.id&&m.id===x?.idPartita&&m.rev>(x.rev||0)&&!(APP.avanti?.rev>=m.rev)){APP.avanti={dev,rev:+m.rev,cap:+m.cap||0,dove:String(m.dove||'').slice(0,30),nome:Object.values(x.pgs).find(p=>p.owner===dev)?.nome||'un altro telefono'};mostraAvanti()}return}
@@ -536,6 +536,7 @@ function vScontro5e(){
  return h;
 }
 function tocca5e(cell){
+ if(liberaPassi5e())return render(); /* il tocco era su figure ancora ferme alla mossa prima: prima arrivano tutti, poi si sceglie */
  /* chi è già caduto ma aspetta il suo dado non è una casella libera: non ci si cammina e non lo si colpisce di nuovo */
  if(pedine5ePrima.some(p=>p.cade&&p.x===cell.x&&p.y===cell.y)&&window.SQ_DADO3D?.sospesi?.().length){toast('Aspetta: il dado sta ancora rotolando.');return}
  if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca',.25);manda({type:'s5e',k:'tocca',x:cell.x,y:cell.y});return render()}if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
@@ -1217,24 +1218,63 @@ function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEM
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
    Si chiama prima di aggiornare le pedine, così anche chi è appena caduto ha ancora la sua posizione. */
 let ev5eVisto=0,ev5eDi=null,suoni5eAttesa=[];
+/* Le mosse aspettano il loro turno: se un nemico si è mosso dopo un colpo, parte quando quel dado è stato raccontato.
+   Prima tutti i nemici scivolavano insieme mentre rotolava ancora il primo dado. Un passo è sempre legato a un dado in fila: quando la fila finisce, nessuno resta indietro. */
+let passi5e=[];
+const inFila5e=()=>new Set((window.SQ_DADO3D?.sospesi?.()||[]).map(e=>e.id));
+function conPassi5e(pedine){
+ if(!passi5e.length)return pedine;
+ const fila=inFila5e(),entra=Date.now()<cadutiFino,qui=new Map(pedine.map(p=>[p.id,p]));let dopo=0;
+ /* in ordine: il primo che deve ancora aspettare ferma anche quelli dietro */
+ while(passi5e.length&&!(passi5e[0].dopo!=null&&(fila.has(passi5e[0].dopo)||(entra&&passi5e[0].nuovo)))){
+  const e=passi5e.shift(),altri=passi5e.filter(x=>x.a===e.a);
+  if(!qui.has(e.a))continue;
+  if(altri.length&&altri[0].dopo===e.dopo){altri[0].da=e.da;altri[0].via=e.via.concat(altri[0].via);continue} /* due mosse di fila: un cammino solo */
+  b3dCtrl?.strada?.(e.a,{via:e.via,modo:e.modo,dopo});dopo+=Math.min(900,(window.SQ_GESTI4?.durata(e.via.length)||0)*.6)}
+ if(!passi5e.length)return pedine;
+ const da={};for(const e of passi5e)if(!da[e.a])da[e.a]=e.da;
+ const vere=new Set(pedine.filter(p=>!da[p.id]).map(p=>p.x+','+p.y));
+ return pedine.map(p=>da[p.id]&&!vere.has(da[p.id].join())?{...p,x:da[p.id][0],y:da[p.id][1]}:p)}
+/* chi tocca la mappa non vuole aspettare: le mosse rimaste si fanno subito */
+const liberaPassi5e=()=>{if(!passi5e.length)return false;for(const e of passi5e)e.dopo=null;return true};
 function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_VFX,sul3d=Boolean(V&&b3dCtrl&&b3dCtrl.posizioneSchermo);
  const di=APP.scontro5e||'live:'+(scontro5eAttivo()?.mappa?.id||''),ult=v.eventi.length?v.eventi[v.eventi.length-1].id:0;
  /* scontro nuovo: si mostra dall'inizio (anche i mostri che attaccano per primi); solo a pagina appena aperta su uno scontro live già oltre il primo round il passato non si rigioca */
- if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e&&(scontro5eAttivo()?.round||1)>1;ev5eDi=di;suoni5eAttesa=[];ev5eVisto=appena?ult:0;if(appena)return}
+ if(di!==ev5eDi||ult<ev5eVisto){const appena=ev5eDi===null&&!APP.scontro5e&&(scontro5eAttivo()?.round||1)>1;ev5eDi=di;suoni5eAttesa=[];passi5e=[];ev5eVisto=appena?ult:0;if(appena)return}
  const nuovi=[],posPrima={};
  for(const e of v.eventi){if(e.id<=ev5eVisto)continue;nuovi.push(e);if(sul3d&&e.a!=null&&!posPrima[e.a]){const p=b3dCtrl.posizioneSchermo(e.a);if(p)posPrima[e.a]=p}}
  /* prima il corpo, poi sangue e numeri: gesto() dice tra quanto arriva il colpo (mappa v4, js/gesti4.js) */
- const lanciaVfx=(e,d=0)=>{if(e.tipo==='suono'){SFX.play(e.suono);return}const attesa=b3dCtrl?.gesto?.(e)||0;if(attesa)setTimeout(()=>disegnaVfx(e,d),attesa);else disegnaVfx(e,d)};
- const disegnaVfx=(e,d=0)=>{
+ const C4=window.SQ_COLPI4,fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const lanciaVfx=(e,d=0)=>{if(e.tipo==='suono'){SFX.play(e.suono);return}const attesa=b3dCtrl?.gesto?.(e)||0,c=e.colpo4,vivo=C4&&V&&!fermo&&b3dCtrl?.corpoSchermo&&(c||e.zona);
+  /* il segno parte prima dell'impatto (la freccia vola, la lama cala), numero e sangue arrivano con lui */
+  if(vivo&&e.zona&&['sfera','muro'].includes(e.zona.area)&&attesa>360)setTimeout(()=>{const da=b3dCtrl.corpoSchermo(e.a,.74),a=b3dCtrl.cellaSchermo(e.zona.cella[0],e.zona.cella[1],.3);C4.lancia(C4.ZONE[e.magia],da,a,da?.k||1,360)},attesa-360);
+  if(vivo)setTimeout(()=>mostraColpo(e),Math.max(0,attesa-C4.anticipo(c)));
+  if(e.tipo==='gesto')return;
+  if(attesa)setTimeout(()=>disegnaVfx(e,d,vivo),attesa);else disegnaVfx(e,d,vivo)};
+ const mostraColpo=e=>{
+  const c=e.colpo4,chi=e.da??(e.tipo==='gesto'?e.a:null),su=e.tipo==='gesto'?e.su:e.a;
+  if(e.zona){const z=zonaColpo(e);if(z)C4.zona(C4.ZONE[e.magia],z.centro,z.caselle,z.centro.k);return}
+  const a=b3dCtrl.corpoSchermo(su)||posPrima[su];if(!a)return;
+  const esito=e.tipo==='mancato'?(e.difesa==='parata'?'parata':'mancato'):'colpo';
+  if(e.tipo==='colpo'&&!(e.inflitti>0))return;
+  C4.mostra(c,{da:chi!=null&&chi!==su?b3dCtrl.corpoSchermo(chi,c?.come==='volo'?.74:.62):null,a,k:a.k||1,esito,crit:e.crit})};
+ /* caselle di una magia ad area, con le stesse regole del motore (js/dnd5e/magia5e.js, creatureInArea) */
+ const zonaColpo=e=>{const s=scontro5eAttivo(),G=window.SQ_GRIGLIA5E,m=s?.mappa,io=s?.creature?.[e.a];if(!m||!io||!G||!C4.ZONE[e.magia])return null;
+  const [cx,cy]=e.zona.cella,ar=e.zona.area,io2={x:io.x,y:io.y},cella={x:cx,y:cy},caselle=[];
+  for(let y=0;y<m.rows;y++)for(let x=0;x<m.cols;x++){const o={x,y},r=Math.hypot(x-cx,y-cy);if(!G.libera(m,x,y))continue;
+   if(ar==='sfera'?r<=4:ar==='muro'?r<=1.5:ar==='aura'?G.distanza(o,io2)<=3&&!(x===io.x&&y===io.y):G.inCono(io2,cella,o,3,ar==='cono'?.7:.35)){const p=b3dCtrl.cellaSchermo(x,y,.05);if(p)caselle.push(p)}}
+  const c=ar==='sfera'||ar==='muro'?b3dCtrl.cellaSchermo(cx,cy,.05):b3dCtrl.corpoSchermo(e.a,.05);if(!c)return null;
+  return {centro:{...c,k:b3dCtrl.corpoSchermo(e.a)?.k||1},caselle}};
+ const disegnaVfx=(e,d=0,vivo=false)=>{
   if(e.tipo==='colpo'&&e.crit&&e.inflitti>0)SFX.play('critico');
   if(!V)return;
   const p=(b3dCtrl?.posizioneSchermo?.(e.a))||posPrima[e.a];
   if(!p)return;
   const osso=document.documentElement.dataset.mappa==='v4',ox=d?(d%2?26:-26):0,oy=-d*8-(osso?16:0);
   const daDove=()=>e.da!=null&&e.da!==e.a?b3dCtrl?.posizioneSchermo?.(e.da):null,nemico=scontro5eAttivo()?.creature?.[e.a]?.lato!=='pg';
-  if(e.tipo==='colpo'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti,da:daDove(),osso});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit,osso,nemico,chi:nemico?'':scontro5eAttivo()?.creature?.[e.a]?.nome})}
+  if(e.tipo==='colpo'&&e.inflitti>0){if(!vivo)V.colpoSuPunto?.(p.x,p.y,e.stileVfx||'lama',{crit:e.crit,dn:e.inflitti,da:daDove(),osso});V.numeroFluttuante(p.x+ox,p.y+oy,-e.inflitti,{crit:e.crit,osso,nemico,chi:nemico?'':scontro5eAttivo()?.creature?.[e.a]?.nome})}
   else if(e.tipo==='cura'&&e.inflitti>0){V.colpoSuPunto?.(p.x,p.y,'cura',{osso});V.numeroFluttuante(p.x+ox,p.y+oy,e.inflitti,{tipo:'cura',osso})}
-  else if(e.tipo==='mancato'){const para=e.difesa==='parata';V.colpoSuPunto?.(p.x,p.y,para?'parata':'mancato',{da:daDove(),osso});V.numeroFluttuante(p.x+ox,p.y+oy,0,{tipo:'mancato',difesa:e.difesa,osso})}
+  else if(e.tipo==='mancato'){const para=e.difesa==='parata';if(!vivo)V.colpoSuPunto?.(p.x,p.y,para?'parata':'mancato',{da:daDove(),osso});V.numeroFluttuante(p.x+ox,p.y+oy,0,{tipo:'mancato',difesa:e.difesa,osso})}
   else if(e.tipo==='parola')V.numeroFluttuante(p.x,p.y-26,e.parola,{tipo:'parola'});
  };
  /* eventi senza tiro (es. cura) partono subito; attacchi/tiri scattano quando atterra il d20 in #tiro5e */
@@ -1246,9 +1286,11 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  const suoniDi=orig=>{const ora=suoni5eAttesa.filter(e=>e.dopo===orig.id);suoni5eAttesa=suoni5eAttesa.filter(e=>e.dopo!==orig.id);ora.forEach((e,i)=>setTimeout(()=>lanciaVfx(e),500+i*400))};
  /* il dado è sparito dalla fila senza cadere (tavolo chiuso, turno saltato): resta solo l'ultimo suono */
  const persi=suoni5eAttesa.filter(e=>!inFila.has(e.dopo));if(persi.length){suoni5eAttesa=suoni5eAttesa.filter(e=>inFila.has(e.dopo));lanciaVfx(persi[persi.length-1])}
- for(const e of nuovi){if(e.tipo==='parola'&&tiriSet.has(e.dopo))continue;if(e.tipo==='suono'&&inFila.has(e.dopo)){suoni5eAttesa.push(e);continue}if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
+ /* danno senza tiro (una magia dopo il tiro salvezza): aspetta quel dado, prima il numero usciva mentre ancora rotolava */
+ const danniDi=orig=>nuovi.filter(e=>e.tipo==='colpo'&&!e.tiro&&e.dopo===orig.id).forEach((e,i)=>setTimeout(()=>lanciaVfx(e,i),i*180));
+ for(const e of nuovi){if(e.tipo==='passo'){passi5e.push({...e,dopo:inFila.has(e.dopo)?e.dopo:null,nuovo:tiriSet.has(e.dopo)});continue}if((e.tipo==='parola'||e.tipo==='colpo'&&!e.tiro)&&tiriSet.has(e.dopo))continue;if(e.tipo==='suono'&&inFila.has(e.dopo)){suoni5eAttesa.push(e);continue}if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
  /* dopo il ridisegno: se si apre la carta dell'incontro, i dadi la aspettano */
- if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,lato:id=>scontro5eAttivo()?.creature?.[id]?.lato||'pg',suono:(k,vol)=>SFX.play(k,vol),onAtterra:(m,orig)=>{lanciaVfx(orig,0);paroleDi(orig);suoniDi(orig)},
+ if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,lato:id=>scontro5eAttivo()?.creature?.[id]?.lato||'pg',suono:(k,vol,orig)=>{if(orig?.colpo4&&C4&&V&&!fermo)return;SFX.play(k,vol)},onAtterra:(m,orig)=>{lanciaVfx(orig,0);danniDi(orig);paroleDi(orig);suoniDi(orig)},
   folla:Object.values(scontro5eAttivo().creature).filter(c=>c.lato==='pg'&&!c.alleato).length>=5,
   /* i tiri dei mostri, degli alleati e degli altri giocatori scorrono da soli: si tocca solo per i propri */
   automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
@@ -1269,7 +1311,7 @@ function conCaduti5e(pedine,tiri,eventi){
  for(const k of ['.arena-log-mini','.sv4-log','.sv4-tiro','.sv4-nem-riga','.sv4-nemico']){const e=document.querySelector(k);if(!e)continue;if(tiene&&log5ePrima[k]!=null)e.innerHTML=log5ePrima[k];else log5ePrima[k]=e.innerHTML}
  clearTimeout(cadutiT);
  /* si ridisegna appena un tiro è raccontato, senza aspettare tutta la fila */
- if(tiene){const eraEntra=entra(),firma=sospesi().join();const libera=()=>{const ora=sospesi();if(entra()||(ora.length&&!eraEntra&&ora.join()===firma)){cadutiT=setTimeout(libera,120);return}if(!ora.length)log5ePrima=null;if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,eraEntra?320:120)}
+ if(tiene){const quali=()=>(D?.sospesi?.()||[]).map(e=>e.id).join(),eraEntra=entra(),firma=quali();const libera=()=>{const ora=sospesi();if(entra()||(ora.length&&!eraEntra&&quali()===firma)){cadutiT=setTimeout(libera,120);return}if(!ora.length)log5ePrima=null;if(scontro5eAttivo())render()};cadutiT=setTimeout(libera,eraEntra?320:120)}
  return pedine5ePrima}
 function montaBoard3D(){
  const el=$('#board3d-tut')||$('#board3d-combat')||$('#board3d-s5e');
@@ -1287,7 +1329,7 @@ function montaBoard3D(){
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
   if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0)}
-  b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);b3dCtrl.aggiornaPedine(pedineConRitratto5e(conCaduti5e(v.pedine,tiri5e,v.eventi)));b3dCtrl.evidenziaCelle(v.celleMovimento,v.celleAttacco,{selezione:v.selezione,pericolo:v.pericolo,oggetti:v.oggetti,meta:v.meta});
+  b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);const inPiedi=conPassi5e(conCaduti5e(v.pedine,tiri5e,v.eventi)),indietro=passi5e.length>0;b3dCtrl.aggiornaPedine(pedineConRitratto5e(inPiedi),{celati:Object.values(sc.creature||{}).filter(c=>c.stato==='attivo').map(c=>c.id)});b3dCtrl.evidenziaCelle(indietro?[]:v.celleMovimento,indietro?[]:v.celleAttacco,{selezione:v.selezione,pericolo:v.pericolo,oggetti:v.oggetti,meta:v.meta});
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
   if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}

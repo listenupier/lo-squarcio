@@ -30,13 +30,45 @@
     return { respiro: 0.013 * f, piega: 0.012 * Math.sin((ms / 5200) * TAU + seme * 1.7) };
   };
 
-  /* u = caselle percorse: in ogni casella un passo destro e uno sinistro */
+  /* ms: tempo di una casella; passi: quanti passi ci stanno. u di cammina() = un passo destro e uno sinistro */
   const ANDATURE = {
-    passo: { ms: 230, tetto: 1500, piega: 0.05, alto: 1, salto: 0.035 },
-    scatto: { ms: 125, tetto: 950, piega: 0.2, alto: 0.97, salto: 0.07 },
-    disimpegno: { ms: 210, tetto: 1400, piega: -0.07, alto: 0.93, salto: 0.03 }
+    passo: { ms: 300, tetto: 2300, passi: 1.35, piega: 0.06, alto: 1, salto: 0.04 },
+    scatto: { ms: 170, tetto: 1400, passi: 1.05, piega: 0.2, alto: 0.97, salto: 0.08 },
+    disimpegno: { ms: 260, tetto: 1800, passi: 1.5, piega: -0.07, alto: 0.93, salto: 0.03 },
+    spinta: { ms: 210, tetto: 420, passi: 0, piega: -0.16, alto: 0.93, salto: 0 }
   };
-  const durata = (caselle, andatura) => { const a = ANDATURE[andatura] || ANDATURE.passo; return Math.min(caselle * a.ms, a.tetto); };
+  const durata = (caselle, andatura) => { const a = ANDATURE[andatura] || ANDATURE.passo; return caselle > 0 ? Math.min(caselle * a.ms + (a.passi ? 140 : 0), a.tetto) : 0; };
+
+  /* La strada a terra: dai centri delle caselle a una linea che curva, senza spigoli. Restituisce i punti con la distanza percorsa.
+     Si passa sempre a meno di mezza casella dal centro: chi gira attorno a una cassa non ci entra dentro. */
+  function strada(punti) {
+    const p = punti.filter((q, i) => !i || Math.hypot(q.x - punti[i - 1].x, q.z - punti[i - 1].z) > 1e-6);
+    const out = [{ x: p[0].x, z: p[0].z, d: 0 }];
+    const metti = (x, z) => { const u = out[out.length - 1], l = Math.hypot(x - u.x, z - u.z); if (l > 1e-6) out.push({ x, z, d: u.d + l }); };
+    for (let i = 1; i < p.length - 1; i++) {
+      const a = { x: (p[i - 1].x + p[i].x) / 2, z: (p[i - 1].z + p[i].z) / 2 }, b = { x: (p[i].x + p[i + 1].x) / 2, z: (p[i].z + p[i + 1].z) / 2 };
+      for (let k = 0; k <= 8; k++) { const t = k / 8, r = 1 - t; metti(r * r * a.x + 2 * r * t * p[i].x + t * t * b.x, r * r * a.z + 2 * r * t * p[i].z + t * t * b.z); }
+    }
+    metti(p[p.length - 1].x, p[p.length - 1].z);
+    return out;
+  }
+  /* parte piano, va, si ferma piano: t e risultato da 0 a 1; r = quanta parte del tempo serve per prendere velocità */
+  function andamento(t, r = 0.2) {
+    const u = fra(t, 0, 1);
+    if (u < r) return (u * u) / (2 * r * (1 - r));
+    if (u > 1 - r) return 1 - ((1 - u) * (1 - u)) / (2 * r * (1 - r));
+    return (u - r / 2) / (1 - r);
+  }
+  /* dove si è dopo d caselle di strada, e in che direzione si va */
+  function sullaStrada(s, d) {
+    if (s.length < 2) return { x: s[0].x, z: s[0].z, dx: 0, dz: 0 };
+    let i = 1;
+    while (i < s.length - 1 && s[i].d < d) i++;
+    const a = s[i - 1], b = s[i], l = b.d - a.d, f = fra((d - a.d) / l, 0, 1);
+    return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, dx: (b.x - a.x) / l, dz: (b.z - a.z) / l };
+  }
+  /* numero intero di passi: si parte e si arriva con i due piedi a terra */
+  const quantiPassi = (caselle, andatura) => { const a = ANDATURE[andatura] || ANDATURE.passo; return a.passi ? Math.max(1, Math.round(caselle * a.passi)) : 0; };
   function cammina(u, andatura) {
     const a = ANDATURE[andatura] || ANDATURE.passo, f = Math.sin(u * TAU);
     return { passo: f, y: a.salto * Math.abs(f), piega: a.piega, inclina: 0.035 * f, alto: a.alto };
@@ -47,6 +79,14 @@
     affondo: { ms: 640, colpo: 0.4, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.26, -0.13], [0.4, 0.46], [0.56, 0.4], [1, 0]]), piega: chiavi(t, [[0, 0], [0.26, -0.17], [0.4, 0.24], [0.56, 0.18], [1, 0]]), alto: chiavi(t, [[0, 1], [0.26, 0.93], [0.4, 1.03], [1, 1]]), passo: chiavi(t, [[0.2, 0], [0.36, 0.9], [0.5, 0], [1, 0]]) }) },
     /* il critico: carica più a lungo, entra più a fondo e resta piantato nel colpo */
     colpaccio: { ms: 1000, colpo: 0.46, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.62], [0.68, 0.56], [1, 0]]), piega: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.36], [0.68, 0.3], [1, 0]]), alto: chiavi(t, [[0, 1], [0.22, 0.9], [0.36, 1.1], [0.46, 0.97], [1, 1]]), y: chiavi(t, [[0.22, 0], [0.38, 0.2], [0.46, 0], [1, 0]]), passo: chiavi(t, [[0.26, 0], [0.4, 1], [0.5, 0], [1, 0]]) }) },
+    /* di punta: raccolta breve, tutto il corpo dietro la lama, rientro svelto */
+    stoccata: { ms: 560, colpo: 0.42, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.27, -0.12], [0.42, 0.52], [0.54, 0.46], [1, 0]]), piega: chiavi(t, [[0, 0], [0.27, -0.08], [0.42, 0.3], [0.54, 0.24], [1, 0]]), alto: chiavi(t, [[0, 1], [0.27, 0.9], [0.42, 0.95], [1, 1]]), passo: chiavi(t, [[0.22, 0], [0.38, 1], [0.52, 0.2], [1, 0]]) }) },
+    /* mazza, ascia, martello: si alza tutto indietro, poi cala con il peso e resta giù un attimo */
+    calata: { ms: 820, colpo: 0.5, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.34, -0.16], [0.5, 0.4], [0.68, 0.36], [1, 0]]), piega: chiavi(t, [[0, 0], [0.34, -0.26], [0.5, 0.36], [0.68, 0.32], [1, 0]]), alto: chiavi(t, [[0, 1], [0.34, 1.1], [0.5, 0.9], [0.68, 0.92], [1, 1]]), y: chiavi(t, [[0.16, 0], [0.36, 0.07], [0.5, 0], [1, 0]]), passo: chiavi(t, [[0.28, 0], [0.44, 0.9], [0.52, 0], [1, 0]]) }) },
+    /* giavellotto, lancia, pugnale tirato: carica indietro, un passo avanti e tutto il corpo segue il braccio */
+    lancio: { ms: 780, colpo: 0.5, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.34, -0.2], [0.5, 0.26], [0.66, 0.3], [1, 0]]), piega: chiavi(t, [[0, 0], [0.34, -0.3], [0.5, 0.2], [0.64, 0.32], [1, 0]]), alto: chiavi(t, [[0, 1], [0.34, 1.03], [0.5, 1.02], [0.66, 0.94], [1, 1]]), passo: chiavi(t, [[0.26, 0], [0.42, 1], [0.54, 0], [1, 0]]) }) },
+    /* tutte e due le mani contro il petto dell'altro */
+    spintone: { ms: 620, colpo: 0.4, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.24, -0.1], [0.4, 0.42], [0.62, 0.4], [1, 0]]), piega: chiavi(t, [[0, 0], [0.24, -0.1], [0.4, 0.28], [0.62, 0.3], [1, 0]]), alto: chiavi(t, [[0, 1], [0.24, 0.88], [0.4, 0.96], [1, 1]]), passo: chiavi(t, [[0.2, 0], [0.34, 1], [0.48, 0], [1, 0]]) }) },
     /* tende, tiene, lascia andare: il rinculo è all'indietro */
     tiro: { ms: 620, colpo: 0.5, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.44, -0.05], [0.54, -0.15], [1, 0]]), piega: chiavi(t, [[0, 0], [0.44, -0.12], [0.54, 0.05], [1, 0]]), alto: chiavi(t, [[0, 1], [0.44, 1.03], [0.6, 0.97], [1, 1]]) }) },
     /* si solleva con la magia, poi la scaglia */
@@ -179,7 +219,7 @@
     return c;
   }
 
-  const API = { FERMA, somma, chiavi, respiro, cammina, durata, ANDATURE, GESTI, gesto, guardia, piegaPunto, POTERI, mossa, telaSegno, telaColonna };
+  const API = { strada, andamento, sullaStrada, quantiPassi, FERMA, somma, chiavi, respiro, cammina, durata, ANDATURE, GESTI, gesto, guardia, piegaPunto, POTERI, mossa, telaSegno, telaColonna };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_GESTI4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
