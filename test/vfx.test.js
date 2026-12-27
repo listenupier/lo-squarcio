@@ -13,7 +13,7 @@ const carica = (ridotto = false, conDom = false) => {
     innerHeight: 800,
     devicePixelRatio: 1,
     addEventListener() {},
-    requestAnimationFrame() { return 1; },
+    requestAnimationFrame(f) { ctx.prossimo = f; return 1; },
     setTimeout() { return 1; }
   };
   if (conDom) {
@@ -23,7 +23,7 @@ const carica = (ridotto = false, conDom = false) => {
       getContext: () => ({
         setTransform() {}, clearRect() {}, save() {}, restore() {}, translate() {}, scale() {},
         beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {},
-        ellipse() {}, arc() {}, fillRect() {}, strokeText() {}, fillText() {},
+        ellipse() {}, arc(x, y, r) { if (r < 0) throw new RangeError('raggio negativo'); }, fillRect() {}, strokeText() {}, fillText() {},
         createRadialGradient: () => ({ addColorStop() {} })
       })
     };
@@ -35,6 +35,7 @@ const carica = (ridotto = false, conDom = false) => {
     };
   }
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/vfx.js'), 'utf8'), ctx);
+  ctx.SQ_VFX.fotogramma = (ora) => { const f = ctx.prossimo; ctx.prossimo = null; f?.(ora); return !!ctx.prossimo; };
   return ctx.SQ_VFX;
 };
 
@@ -109,4 +110,12 @@ test('mappa v4: danno, cura, critico e colpo a vuoto si leggono diversi', () => 
   assert.equal(V.stileNumero(4, { ...o, tipo: 'cura' }).testo, '+4');
   const c = V.stileNumero(12, { ...o, crit: true }), n = V.stileNumero(12, o);
   assert.ok(c.px > n.px && c.ms > n.ms && c.sopra);
+});
+
+test('un fotogramma che arriva in ritardo non ferma gli effetti per il resto dello scontro', () => {
+  const V = carica(false, true);
+  assert.equal(V.aggiungi({ T: 1e6, disegna() {} }), true);
+  for (let i = 0; i < 20; i++) V.pezzi.brace(10, 10, '#fff');
+  assert.equal(V.fotogramma(1000), true);
+  assert.equal(V.fotogramma(6000), true, 'dopo cinque secondi di pausa il disegno continua');
 });
