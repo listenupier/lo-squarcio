@@ -615,6 +615,10 @@ C.applica=(S,a,ctx)=>{
   c.voti[p.id]=a.v;if(!c.votoT)c.votoT=Date.now();if(tuttiVotato(S))return risolvi(S);return}
  case 'gioco':{if(a.k==='batti')return azioneGioco(S,null,a);if(!mio||p.stato!=='ok')return 'Non puoi farlo adesso';return azioneGioco(S,p,a)}
  case 'luogo':{if(!mio||p.stato!=='ok')return 'Non puoi farlo adesso';return azioneLuogo(S,p,a)}
+ /* storia: un eroe cammina fino a un punto del luogo (js/teatro.js). Vale solo finché si resta in quella scena */
+ case 'passo':{if(!mio||['morto','caduto'].includes(p.stato))return 'Non puoi farlo adesso';if(c.fase!=='scena'||!c.scena||S.combat||S.combat5e)return 'Non siete in una scena';
+  const q=[a.x,a.y].map(n=>typeof n==='number'&&isFinite(n)?Math.round(Math.max(-20,Math.min(140,n))*10)/10:null);if(q.includes(null))return 'Punto non valido';
+  if(!c.passi||c.passi.scena!==c.scena)c.passi={scena:c.scena,p:{}};c.passi.p[p.id]=q;return}
  case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'Niente da fare';const e=c.esito;
   if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0,da:e.da||null,alleato:e.alleato||null};return avviaScontro(S)}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}

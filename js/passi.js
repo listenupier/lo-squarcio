@@ -87,11 +87,11 @@
         const l = metri(P[i - 1], P[i]);
         if (d <= l || i === P.length - 1) {
           const A = mondo(P[i - 1]), B = mondo(P[i]), t = l ? Math.min(1, d / l) : 1;
-          return { p: t >= 1 ? P[i] : disegno([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]), dx: B[0] - A[0], dz: B[1] - A[1] };
+          return { p: t >= 1 ? P[i] : disegno([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]), dx: B[0] - A[0], dz: B[1] - A[1], sx: P[i][0] - P[i - 1][0] };
         }
         d -= l;
       }
-      return { p: P[P.length - 1], dx: 0, dz: 0 };
+      return { p: P[P.length - 1], dx: 0, dz: 0, sx: 0 };
     }
     /* il punto a (destra, più in fondo) metri da p, riportato sul pavimento */
     const accanto = (p, destra, fondo) => { const A = mondo(p); return vicino(disegno([A[0] + destra, A[1] + fondo])); };
