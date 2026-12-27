@@ -1475,7 +1475,11 @@ function render(){
  const zitto=!!altoparlante();if(SFX.zitto!==zitto)SFX.zitto=zitto;
  suonaVisione();
  const lotta=fondoScontro();if(lotta)SFX.ambiente(lotta);else if(s&&s.c&&['scena','gioco'].includes(s.c.fase))SFX.ambiente('amb_'+s.strato);else if(s&&s.c?.fase==='citta')SFX.ambiente('amb_citta');else SFX.ferma();
+ SFX.musicaBase=APP.mode==='client'?0:70;SFX.musica(lotta?'':branoDi(s));
 }
+/* il brano che spetta al momento: tema prima di partire e nella prima scena, il fuoco del campo, tre profondità, il finale */
+function branoDi(s){const c=s?.c;if(!c||c.fase==='lobby')return 'mus_tema';if(c.fase==='epilogo')return 'mus_fine';if(c.fase==='citta')return 'mus_campo';
+ if(!['scena','gioco'].includes(c.fase))return '';if(!c.cap&&!s.strato&&(c.percorso?.length||0)<2)return 'mus_tema';return ['mus_alto','mus_mezzo','mus_fondo'][Math.min(2,Math.floor((s.strato||0)/4))]}
 /* Sul telefono l'esito della prova nasce sotto la storia e la scena nuova restava a metà pagina: a ogni passo si va dove c'è da leggere.
    Prima si lascia finire il dado, così l'esito non si legge in anticipo. */
 let passoVisto='',vistaT;
@@ -1582,7 +1586,7 @@ function pannelloSuoni(apri){
  el=document.createElement('div');el.id='suoni';el.setAttribute('role','dialog');el.setAttribute('aria-label','Suoni');
  el.innerHTML=`<div class="su-box"><div class="su-testa"><b>Suoni</b><button type="button" data-su="chiudi" aria-label="Chiudi">Chiudi</button></div>
  <button type="button" class="su-scelta su-val" data-su="acceso" aria-pressed="${SFX.on}" aria-label="${SFX.on?'Spegni i suoni su questo telefono':'Riaccendi i suoni su questo telefono'}"><span>Suoni su questo telefono</span><i>${SFX.on?'accesi':'spenti'}</i></button>
- ${riga('effetti','Dadi e colpi')}${riga('ambiente','Ambiente')}
+ ${riga('effetti','Dadi e colpi')}${riga('ambiente','Ambiente')}${riga('musica','Musica')}
  ${tavolo?`<p>${altro?`Al tavolo suona il telefono di ${esc(nomeTelefono(altro))}. Qui senti solo i tuoi tocchi e il tuo turno.`:solo?'Al tavolo suona solo questo telefono.':'Siete nella stessa stanza? Fate suonare un telefono solo.'}</p>
  <button type="button" class="su-scelta" data-su="${altro||solo?'tutti':'solo'}">${altro||solo?'Fate suonare tutti i telefoni':'Suona solo questo telefono'}</button>`:''}</div>`;
  document.body.appendChild(el);

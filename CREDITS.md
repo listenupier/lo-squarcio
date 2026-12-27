@@ -305,5 +305,6 @@ Le licenze sono quelle dichiarate nei pacchetti da cui vengono i file (`sonic-pi
 | Legno tagliato | Sheyvan, freesound.org/s/476113 | CC0 | corrente |
 | Porta di vetro | SkeetMasterFunk69, freesound.org/s/235546 | CC0 | lanterna |
 | Taiko, contrabbasso, archi in tremolo, cori (FluidR3 GM) | Copyright © 2000-2002, 2008 Frank Wen | MIT | scontro, scontro_capo |
+| Musica: violoncello, viola, contrabbasso, archi, coro, corno, organo, campane, arpa, chitarra (FluidR3 GM); brani originali scritti in scripts/suoni/musica.py | Copyright © 2000-2002, 2008 Frank Wen | MIT | mus_tema, mus_campo, mus_alto, mus_mezzo, mus_fondo, mus_fine |
 
 Solo codice, senza registrazioni: amb_10, scala.

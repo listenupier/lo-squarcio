@@ -12,7 +12,7 @@ function finto({ostinato}={}){
   resume(){if(!ostinato||nati.length>1)this.state='running';return Promise.resolve()}suspend(){this.state='suspended'}close(){this.state='closed'}}
  const document={visibilityState:'visible',addEventListener:(k,f)=>{asc[k]=f}};
  const g={AudioContext:AC,document,navigator:{},localStorage:{getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)}},SQ_SUONI:{amb_1:'a.mp3',dado_lancio:'d.mp3',tocca:'t.mp3'},
-  fetch:()=>Promise.resolve({ok:true,arrayBuffer:()=>({})}),setTimeout:(f)=>0,setImmediate,Promise,Math,console,addEventListener(){}};
+  fetch:()=>Promise.resolve({ok:true,arrayBuffer:()=>({})}),setTimeout:(f)=>0,clearTimeout(){},setImmediate,Promise,Math,console,addEventListener(){}};
  g.window=g;vm.createContext(g);vm.runInContext(testo,g);return{g,S:g.SQ_SFX,nati,asc,mem,document};
 }
 const pronto=async f=>{f.S.sblocca();for(let k=0;k<8;k++)await giro();f.nati[0].suonati.length=0};
@@ -66,4 +66,23 @@ test('gli eventi dello scontro diventano suoni, dopo il dado che li ha causati',
  assert.equal(senti({tipo:'corrente'})[0].suono,'corrente');assert.equal(senti({tipo:'tratto',id:'a',parola:'ti sentono'})[0].suono,'rumore');assert.equal(senti({tipo:'tratto',id:'a',parola:'lanterna'})[0].suono,'lanterna');
  assert.equal(senti({tipo:'fine',esito:'vittoria'}).length,0);assert.equal(senti({tipo:'fine',esito:'vittoria',obiettivo:true})[0].suono,'obiettivo');
  const x=senti([{tipo:'attacco',da:'m',a:'a',colpito:true,inflitti:9,tiro:{d:20}},{tipo:'cade',id:'a'}])[0];assert.equal(x.suono,'a_terra');assert.equal(d.eventi.find(e=>e.id===x.dopo).tipo,'colpo');
+});
+
+/* ---------- musica (27 dic) ---------- */
+const conMusica=async()=>{const f=finto(),attese=[];f.g.setTimeout=(fn,ms)=>{attese.push({fn,ms});return attese.length};f.g.clearTimeout=i=>{if(attese[i-1])attese[i-1].fn=()=>{}};
+ Object.assign(f.g.SQ_SUONI,{mus_alto:'a1.mp3',mus_mezzo:'m.mp3',mus_fine:'f.mp3'});await pronto(f);attese.length=0;
+ return{...f,attese,passa:async()=>{const v=attese.splice(0);v.forEach(x=>x.fn());for(let k=0;k<6;k++)await giro();return v.map(x=>x.ms)}}};
+test('un brano suona una volta sola, poi c\'è silenzio per almeno due minuti',async()=>{
+ const f=await conMusica(),c=f.nati[0];f.S.musica('mus_alto');f.S.musica('mus_alto');await f.passa();assert.equal(c.suonati.length,1,'due schermate uguali non fanno due brani');assert.ok(!c.suonati[0].loop);
+ f.S.musica('mus_alto');await f.passa();assert.equal(c.suonati.length,1);
+ c.suonati[0].onended();assert.ok(f.attese[0].ms>=120000);await f.passa();assert.equal(c.suonati.length,2);
+});
+test('nello scontro la musica tace e dopo non riparte subito; il finale non si ripete',async()=>{
+ const f=await conMusica(),c=f.nati[0];f.S.musica('mus_alto');await f.passa();f.S.musica('');await f.passa();f.S.musica('mus_alto');assert.ok(f.attese.at(-1).ms>100000);
+ f.S.musica('mus_fine');f.attese.splice(0,f.attese.length-1);await f.passa();const n=c.suonati.length;c.suonati.at(-1).onended();assert.equal(f.attese.length,0);assert.equal(n,2);
+});
+test('finché nessuno tocca il volume la musica viene da un telefono solo, chi ospita',async()=>{
+ const f=await conMusica();f.S.musicaBase=0;f.S.musica('mus_alto');await f.passa();assert.equal(f.nati[0].suonati.length,0);assert.equal(f.S.volume('musica'),0);
+ f.S.volumi('musica',40);f.S.musicaBase=70;assert.equal(f.S.volume('musica'),40);f.S.musicaBase=0;f.S.musica('mus_alto');await f.passa();assert.equal(f.nati[0].suonati.length,1);
+ f.S.zitto=true;f.S.musica('mus_mezzo');await f.passa();assert.equal(f.nati[0].suonati.length,1);
 });
