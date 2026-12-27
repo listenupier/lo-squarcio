@@ -6,3 +6,11 @@ Un solo posto dove si cresce. Dalla scheda: «L'albero dei potenziamenti», tre 
 - **Schermata**: `js/albero-v4.js`, `css/albero-v4.css`. Prova: `?locale&demo=albero&classe=guerriero&livello=9&pagina=armi&fai=strada.boia,nodo.spazzata`.
 - **Fatto**: guerriero e mago (mago da solo, scontri persi 6,2% prima e 3,7% dopo, 12 campagne). **Da fare**: le altre 10. Ranger, druido e bardo da soli perdono contro i capi il 20-30% (misura del thread sugli eroi pronti): a loro servono nodi forti.
 - **Difficoltà** (campagna intera simulata, scontri persi, prima 24 e dopo 8 campagne): 1 giocatore 7,6% e 7,4%; in 2 5,6% e 3,0%; in 4 1,6% e 1,4%. Il freno ai capi si ritara quando tutte le classi hanno i nodi.
+
+## Aggiornamento del 27 dicembre 2026 (dopo il parere di Pietro)
+- **Una regola per i livelli.** Ogni riga dell'albero è un livello: rami di classe a 1, 3 e 6; strada a 3, 6 e 10, come i suoi passi gratuiti. Costo uguale per tutta la riga: 1, 1, 2, 3 punti. I numeri stanno solo in `RIGHE` (`js/dnd5e/nodi5e.js`).
+- **Tutte e 13 le classi**: 18 nodi ciascuna, 234 in tutto, in `js/dnd5e/nodi5e.js`. Un pulsante nuovo per classe, con gesto (`gesti4.js`) e icona (`scripts/icone/simboli.json`).
+- **Pagina «Classi»** (`js/albero-v4.js`, azione `classi` in rules.js, conti in `js/dnd5e/classi5e.js`): due posti, si prova un piano e si vede come si diventa prima di confermare. Gratis, solo al campo o ad Aldrenn. Se cambiano le classi, le caratteristiche si riordinano (somma sempre 75, 13 dove serve) e i punti tornano; se si spostano solo livelli non cambia altro. Ciò che non si sa più usare va in `p.deposito` e torna.
+- La vecchia scelta «Prossimo livello» resta, in quella pagina, solo per chi ha due classi.
+- **Difficoltà** (scontri persi, un giocatore, 40 campagne per classe, punti solo in caratteristiche e poi metà nei nodi): guerriero 7,0 e 8,2%; barbaro 8,2 e 9,8; ladro 5,3 e 4,0; ranger 6,7 e 5,0; chierico 2,9 e 2,7; paladino 7,2 e 6,6; mago 5,0 e 4,6; stregone 6,6 e 6,9; warlock 6,1 e 6,9; druido 5,5 e 1,9; monaco 5,2 e 4,7. In 2, 4 e 8 giocatori 2,8, 1,3 e 0,7%: `FRENO` non toccato.
+- Bardo ed Ecomante da soli perdevano il 23 e 21%: quasi tutto contro Nyarlathotep, immune ai danni psichici. Tolta l'immunità: 8,6 e 4,2% (24 campagne).
