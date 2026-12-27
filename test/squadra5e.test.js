@@ -92,3 +92,23 @@ test('ritmo: fuori tempo o in silenzio il conto cede; i battiti degli altri, i d
 test('il conto tenuto salva Ilwen senza tirare un dado',()=>{const S=tavolo(2,'c21_ossa'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c21_conto_tenuto=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=(l.find(x=>/un numero a testa/.test((x.o||x).t))||{});assert.ok(!(o.o||o).prova);assert.equal((o.o||o).ok.segno,'c21_ilwen_salvata')});
 test('ritmo, schermo: il dito va al battito più vicino dei miei, e un tocco lontano non conta',()=>{const {colpoVicino}=require('../js/squadra.js'),v={attacco:4,passo:800,battute:[0,1,2,3,4,5,6,7].map(b=>({b,mia:b===1||b===5,colpo:null}))};
  assert.deepEqual(colpoVicino(4040,v,new Set()),{b:1,s:0});assert.deepEqual(colpoVicino(7340,v,new Set()),{b:5,s:100});assert.equal(colpoVicino(1000,v,new Set()),null);assert.equal(colpoVicino(4040,v,new Set([1])),null)});
+
+test('registro: le righe parlano di questo tavolo, tre vere e tre no, e i segni usati esistono',()=>{
+ const G=CT.GIOCHI.c24_scontro_mente,tutti=JSON.stringify(Object.values(C.SCENE).map(s=>s.scelte))+JSON.stringify(CT.segni());
+ for(const q of G.righe){assert.ok(q.fa!==q.fb&&q.fa.length<=110&&q.fb.length<=110,q.fa);assert.equal(!q.a,!q.b);for(const x of [q.a,q.b].filter(Boolean))assert.ok(tutti.includes('"'+x+'"'),x)}
+ const vissute=G.righe.filter(q=>q.a);
+ for(let s=1;s<=200;s++){const segni={};vissute.forEach((q,i)=>{const c=(s*7+i*13)%4;if(c===0||c===3)segni[q.a]=1;if(c===1||c===3)segni[q.b]=1});
+  const l=Q.scegliRighe(G,segni,s);assert.equal(l.length,6);assert.equal(l.filter(r=>r.vero).length,3);assert.equal(new Set(l.map(r=>r.i)).size,6);
+  for(const r of l){const q=G.righe[r.i];if(!q.a){assert.equal(r.f==='fa',r.vero);continue}assert.notEqual(!!segni[q.a],!!segni[q.b]);assert.equal(!!segni[r.f==='fa'?q.a:q.b],r.vero)}}
+ assert.equal(Q.scegliRighe(G,{},1).length,6,'anche senza storia');
+});
+test('registro: vale solo se il tavolo è d\'accordo; tre righe sbagliate e la storia la tiene lui',()=>{
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c24_scontro_mente',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));let g=0;while(C.gioco(S)&&g++<90){const {pid,...a}=mossa(S);assert.ok(!fa(S,pid,a))}assert.equal(S.c.giochi.c24_scontro_mente,'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+ const S=tavolo(3,'c24_scontro_mente');for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});const q=()=>S.c.gioco;
+ fa(S,0,{k:'voto',v:1,da:0});fa(S,1,{k:'voto',v:1,da:0});fa(S,2,{k:'voto',v:0,da:0});assert.equal(q().qui,0,'non d\'accordo');batti(S);assert.equal(q().qui,0);
+ const v=C.vistaGioco(S,'p0');assert.ok(!('vero' in v)&&!JSON.stringify(v).includes('"vero":true'),'la risposta non si vede');
+ fa(S,2,{k:'voto',v:1,da:0});assert.equal(q().qui,1);fa(S,2,{k:'voto',v:1,da:0});assert.deepEqual(q().voti,{},'la rete ripete: niente');
+ for(const v of [2,-1,null,'1'])assert.ok(fa(S,0,{k:'voto',v,da:1}));
+ fa(S,0,{k:'voto',v:1,da:1});fa(S,1,{k:'voto',v:1,da:1});S.assenti={p2:Date.now()};batti(S);assert.equal(q().qui,2,'chi esce non blocca');
+ const T=tavolo(1,'c24_scontro_mente');fa(T,0,{k:'pronto'});for(let i=0;i<3;i++)fa(T,0,{k:'voto',v:+!T.c.gioco.righe[i].vero,da:i});assert.equal(T.c.giochi.c24_scontro_mente,'male');assert.ok(T.c.segni.c24_memoria_incrinata);
+});

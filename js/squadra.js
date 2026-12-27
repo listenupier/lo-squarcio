@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) e ritmo (la soglia di Dhurgaal).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) e registro (il capo finale).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -145,12 +145,31 @@ function colpisci(){
  hR.manda({k:'colpo',v:x.b,scarto:x.s,da:v.prova});
 }
 function ritmoAccaduto(u,v,h){if(u.persi){h.suona('eco',.7);h.trema(160);h.scossa('male')}else if(u.giro!==undefined)h.suona('campana',.35);else if(u.ok&&u.pid!==v.io)h.nota(196+u.b*24)}
+
+/* ---------- registro ---------- */
+let chiaveG='',rigaG=-1;
+function registro(box,v,h){
+ const {esc}=h;if(chiaveG!==v.partita||!box.firstChild){chiaveG=v.partita;rigaG=-1;
+  box.innerHTML='<div class="sq-libro"><div class="sq-prima"></div><p class="sq-frase"></p></div><div class="sq-alto"><b></b><span></span></div><div class="sq-voti" role="status"></div><div class="sq-risposte"></div>'}
+ if(!v.via)return;const $=s=>box.querySelector(s);
+ $('.sq-alto b').textContent=`Riga ${Math.min(v.qui+1,v.righe)} di ${v.righe}`;
+ const s=$('.sq-alto span');s.innerHTML=Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.errori?'on':''}"></i>`).join('');s.setAttribute('aria-label',`${v.parole.memoria}: ${v.max-v.errori} su ${v.max}`);
+ if(rigaG!==v.qui){rigaG=v.qui;const l=v.letta;
+  $('.sq-prima').innerHTML=l?`<p class="${l.vero?'vera':'falsa'}"><span>${esc(l.testo)}</span></p><small class="${l.giusto?'':'male'}">${esc(l.vero?v.parole.eraVera:v.parole.eraFalsa)}</small>`:'';
+  const p=$('.sq-frase');p.textContent=v.riga;p.classList.remove('scrive');void p.offsetWidth;p.classList.add('scrive');
+  $('.sq-risposte').innerHTML=v.fine?'':`<button type="button" data-sq="voto" data-v="1">${esc(v.parole.vero)}</button><button type="button" data-sq="voto" data-v="0">${esc(v.parole.falso)}</button>`}
+ box.querySelectorAll('.sq-risposte button').forEach(b=>b.setAttribute('aria-pressed',v.mio===+b.dataset.v));
+ const detti=v.voti.filter(p=>p.v!==null),diversi=new Set(detti.map(p=>p.v)).size>1;
+ $('.sq-voti').innerHTML=v.voti.length<2?'':v.voti.map(p=>`<span class="${p.v===null?'':p.v?'si':'no'}"><b>${esc(p.id===v.io?'Tu':p.nome)}</b>${p.v===null?'':p.v?'vera':'cambiata'}</span>`).join('')+(diversi?`<em>${esc(v.parole.discordi)}</em>`:'');
+}
+function registroAccaduto(u,v,h){if(u.letta===undefined)return;h.suona('pagina',.6);if(u.giusto)h.nota(247+v.qui*22);else{h.suona('eco',.7);h.trema(160);h.scossa('male')}}
 function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
  if(k==='dici'){for(const x of b.parentNode.children)x.disabled=true;b.classList.add('detto');return h.manda({k,v:+b.dataset.v,da:v.turno})}
+ if(k==='voto'){h.suona('gettone',.4);return h.manda({k,v:+b.dataset.v,da:v.qui})}
  h.manda({k})}
 /* da tastiera: spazio o Invio al momento giusto */
 doc.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&vR&&vR.tipo==='ritmo'&&vR.via&&!vR.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=ritmo]:not(.coperto)')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();colpisci()}});
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto}}};
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);

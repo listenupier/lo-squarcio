@@ -1,7 +1,7 @@
 /* Giochi di squadra, seconda serie (js/squadra.js): la mappa di Ysmera e le candele di Noruun */
 #squadra .gi-campo{position:absolute;inset:0;z-index:18;display:none}
-#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo{display:block}
-#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
+#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo,#squadra[data-tipo=registro] .gi-campo{display:block}
+#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro,#squadra[data-tipo=registro] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
 #squadra .gi-campo svg{display:block}
 
 /* ---- la carta: un foglio sul legno, la luce viene da sinistra in alto ---- */
@@ -132,8 +132,31 @@
 #squadra .sq-conta small{font:italic 400 20px/1 "Playfair Display",Georgia,serif;color:#e4dac2}
 #squadra .sq-batti{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));height:76px;border:0;font:italic 400 28px/1 "Playfair Display",Georgia,serif;color:#fff1cc;background:linear-gradient(#8f2a1c,#5c1612 60%,#35100c);box-shadow:inset 0 1px 0 rgba(255,200,150,.45),0 6px 20px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none}
 #squadra .sq-batti:active{filter:brightness(1.45)}
+
+/* ---- il registro: una pagina sola, illuminata dal basso ---- */
+#squadra[data-tipo=registro] .gi-velo{background:radial-gradient(70% 80% at 50% 40%,rgba(60,34,70,.32),transparent 70%),linear-gradient(rgba(6,5,8,.78),rgba(6,5,8,.9))}
+#squadra .sq-libro{position:absolute;left:50%;transform:translateX(-50%) rotate(-.3deg);top:96px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px);width:min(680px,calc(100vw - 48px));padding:14px 40px 12px 52px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(40,20,8,.75),rgba(70,40,18,.12) 5%,transparent 12%),radial-gradient(90% 130% at 60% 16%,#dfcba2,#c3a878 52%,#7d6240);box-shadow:0 16px 40px #000,inset 0 0 34px rgba(60,32,10,.5),4px 3px 0 #a58c62,7px 5px 0 #6f5836}
+#squadra .sq-libro::before{content:"";position:absolute;inset:0;background:url(../art/materiali/rough_linen-c.webp) 0 0/260px;mix-blend-mode:multiply;opacity:.35;pointer-events:none}
+#squadra .sq-libro>*{position:relative}
+#squadra .sq-frase{margin:0;font:italic 400 clamp(22px,2.9vw,36px)/1.28 "Playfair Display",Georgia,serif;color:#23110a;text-wrap:balance}
+#squadra .sq-frase.scrive{animation:sq-scrive 1.1s ease-out}
+@keyframes sq-scrive{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+#squadra .sq-prima{display:flex;align-items:baseline;gap:12px;margin-bottom:9px}
+#squadra .sq-prima p{margin:0;min-width:0;font:italic 400 14.5px/1.25 "Noto Serif",Georgia,serif;color:#38200f}
+#squadra .sq-prima .falsa span{text-decoration:line-through;text-decoration-color:#8a1f1a;text-decoration-thickness:2px}
+#squadra .sq-prima small{flex:none;font-size:14.5px;color:#234a2c;font-weight:600}#squadra .sq-prima small.male{color:#8a1410}
+#squadra .sq-voti{position:absolute;left:24px;right:24px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px);min-height:26px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 16px;font-size:14.5px;color:#a79c86;text-shadow:0 1px 3px #000}
+#squadra .sq-voti b{font-weight:500;margin-right:5px;color:#d8cfb9}
+#squadra .sq-voti .si{color:#a9d3a0}#squadra .sq-voti .no{color:#ec9c8c}
+#squadra .sq-voti em{color:#ffca6e}
+#squadra .sq-risposte{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(680px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#squadra .sq-risposte button{min-height:58px;border:0;font:400 21px/1.1 "Playfair Display",Georgia,serif;color:#f6ecd2;background:linear-gradient(#3c4a3a,#1c251c);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 14px #000;transition:opacity .25s}
+#squadra .sq-risposte button+button{background:linear-gradient(#6a2620,#35100d)}
+#squadra .sq-risposte button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffca6e,0 5px 14px #000;color:#ffe9b8}
+#squadra .sq-risposte button:active{transform:translateY(2px)}
 #squadra.coperto .gi-campo{visibility:hidden}
 @media (min-height:561px){#squadra .sq-foglio{top:84px;right:calc(max(20px,env(safe-area-inset-right)) + 300px)}#squadra .sq-lato{top:150px;width:280px;justify-content:center;gap:34px}#squadra .sq-parla{width:290px;min-height:90px}#squadra .sq-parla p{font-size:17px}#squadra .sq-vita{font-size:16px}#squadra .sq-croce{grid-template:repeat(3,72px)/repeat(3,80px)}#squadra .sq-cose em{font-size:18px}#squadra .sq-alto{top:84px}#squadra .sq-altri{top:120px}#squadra .sq-altri span{font-size:17px}}
-@media (min-height:561px){#squadra .sq-arco{top:150px;left:14vw;right:14vw;bottom:190px}#squadra .sq-conta{top:92px}#squadra .sq-conta strong{font-size:58px}#squadra .sq-batti{left:26vw;right:26vw;bottom:44px;height:100px}#squadra .sq-osso em{font-size:18px;height:24px}
+@media (min-height:561px){#squadra .sq-libro{top:20vh;bottom:32vh;width:min(900px,70vw)}#squadra .sq-prima{margin-bottom:26px}#squadra .sq-prima p,#squadra .sq-prima small{font-size:18px}#squadra .sq-voti{bottom:22vh;font-size:18px}#squadra .sq-risposte{bottom:10vh;width:min(900px,70vw)}#squadra .sq-risposte button{min-height:76px;font-size:26px}
+#squadra .sq-arco{top:150px;left:14vw;right:14vw;bottom:190px}#squadra .sq-conta{top:92px}#squadra .sq-conta strong{font-size:58px}#squadra .sq-batti{left:26vw;right:26vw;bottom:44px;height:100px}#squadra .sq-osso em{font-size:18px;height:24px}
 #squadra .mio .sq-turno{top:27vh}#squadra .mio .sq-eco{top:13vh}#squadra .sq-nomi{bottom:16vh}#squadra .sq-nomi button{min-height:84px;font-size:32px}#squadra .sq-parla-n{bottom:9vh;font-size:18px}#squadra .sq-turno{bottom:9vh}}
-@media (prefers-reduced-motion:reduce){#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}
+@media (prefers-reduced-motion:reduce){#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-frase.scrive{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}
