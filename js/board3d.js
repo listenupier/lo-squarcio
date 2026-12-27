@@ -1113,6 +1113,7 @@
           fai(su, 'contraccolpo', d, ora + attesa);
           su.colpitoDa = ora + attesa;
           su.colpitoVisto = ora + attesa;
+          su.colpoVerso = d; // se muore, cade dalla parte opposta a chi l'ha colpito
           const p = posto(su);
           state.stretta = { x: p.x, z: p.z, start: ora + attesa - 120, forza: ev.crit ? 0.15 : 0.05, scossa: ev.crit ? 0.07 : 0.018 };
         } else if (ev.difesa === 'parata') {
@@ -1275,7 +1276,7 @@
           ox = state.v4 ? 0 : s.dx; // in v4 il corpo ha già il suo contraccolpo
           const pelle = entry.figura ? entry.figura.children[0].material : entry.standee.material;
           const chiaro = entry.figura ? entry.figura.children[0].userData.chiaro || CHIAREZZA : 1;
-          pelle.color.setRGB(chiaro, chiaro * (1 - 0.65 * s.lampo), chiaro * (1 - 0.65 * s.lampo));
+          pelle.color.setRGB(chiaro, chiaro * (1 - 0.5 * s.lampo), chiaro * (1 - 0.5 * s.lampo));
           if (t >= 1) { entry.colpitoDa = 0; pelle.color.setRGB(chiaro, chiaro, chiaro); } else active = true;
         }
         if (ox) entry.root.position.x += ox;
@@ -1291,18 +1292,19 @@
 
       // chi muore: un colpo, poi cade di fianco e svanisce
       state.morenti = state.morenti.filter((m) => {
-        const t = (now - m.start) / MORTE_MS;
+        const t = Math.max(0, now - Math.max(m.start, m.entry.celato ? 0 : m.entry.colpitoDa || 0)) / MORTE_MS; // non muore prima che l'arma arrivi
+        const cv = m.entry.colpoVerso, ds = state.v4 && cv ? S4().assi(state.giro) : null, lato = ds && cv.dx * ds.dx + cv.dz * ds.dz > 0 ? -1 : 1;
         if (t >= 1) { buttaPedina(m.entry); return false; }
         const via = m.entry.celato;
         const cade = via ? 0 : Math.min(1, Math.max(0, (t - 0.14) / 0.36));
         const resta = via ? Math.max(0, 1 - t * 2.6) : 1 - Math.min(1, Math.max(0, (t - 0.55) / 0.45));
         const f = m.entry.figura;
-        if (f && !RID && m.asse) f.quaternion.setFromAxisAngle(m.asse, 1.4 * cade * cade).multiply(m.da); // cade di fianco, attorno ai piedi
+        if (f && !RID && m.asse) f.quaternion.setFromAxisAngle(m.asse, lato * 1.4 * cade * cade).multiply(m.da); // cade di fianco, attorno ai piedi
         m.entry.root.traverse((o) => { if (o.material && o.material.opacity !== undefined) {
           if (o.userData.pieno === undefined) { o.userData.pieno = o.material.opacity; o.material.transparent = true; }
           o.material.opacity = o.userData.pieno * resta;
         } });
-        if (f && t < 0.14 && !via) f.children[0].material.color.setRGB(1.6, 0.35, 0.35);
+        if (f && t > 0 && t < 0.14 && !via) { const c = 0.5 * (1 - t / 0.14); f.children[0].material.color.copy(m.tinta); f.children[0].material.color.g *= 1 - c; f.children[0].material.color.b *= 1 - c; }
         else if (f) f.children[0].material.color.copy(m.tinta).multiplyScalar(1 - 0.45 * cade);
         active = true;
         return true;

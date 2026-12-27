@@ -10,7 +10,7 @@ from PIL import Image
 ORIGINE = '309dbe9'
 PREFISSI = ('sfondo_', 'cap_', 'scena_', 'nemico_', 'storia/', 'm_l_appello', 'm_caigo_che_cammina')
 MARGINE = .07
-DIPINTI = {'scena_c01_sala', 'scena_c03_porto', 'nemico_01_harkul', 'nemico_01_sodd', 'nemico_01_veyrn'}  # già sostituiti: non tornare indietro
+DIPINTI = {'scena_c01_cantine', 'scena_c01_sala', 'scena_c03_porto', 'nemico_01_harkul', 'nemico_01_sodd', 'nemico_01_veyrn'}  # già sostituiti: non tornare indietro
 
 def git(*a): return subprocess.run(('git', *a), check=True, capture_output=True).stdout
 
