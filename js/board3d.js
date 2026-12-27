@@ -954,7 +954,8 @@
         const geo = tieni('corpo3d/' + chi, () => K.geometria(THREE, dati, false)), ossa = K.ossatura(THREE);
         const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa });
         const scuro = () => new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth });
-        const nero = () => new THREE.MeshBasicMaterial({ color: 0x050403, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+        // tante parti si sovrappongono: col minimo il pavimento si scurisce una volta sola
+        const nero = () => new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
         const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true) }, ossa: true }), ossa);
         const dietro = K.pelle(THREE, geo, scuro(), ossa), ombra = K.pelle(THREE, geo, nero(), ossa);
         const nomiArma = ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
@@ -1114,7 +1115,7 @@
         if (chi.corpo) {
           const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
           const avanti = g ? G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms).avanti * g.forza : 0;
-          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, dMax: 0.62 * g.forza / s } }, chi.corpo.memoria);
+          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, dMax: 0.4 * g.forza / s } }, chi.corpo.memoria);
           if (g && g.nome === 'colpo3d') p.y = 0;
         }
         // da fermo resta un po' voltato verso chi guarda, così si vede il viso; quando cammina o colpisce va dritto dove deve

@@ -1,4 +1,4 @@
-import sys,glob,numpy as np,cv2;sys.path.insert(0,'/tmp/k')
+import sys,glob,numpy as np,cv2;sys.path.insert(0,'.')
 from soma import *
 E=[(i,p) for i,p in enumerate(par) if p>=0]
 def foglio(ds,out,n=14,passo=None):

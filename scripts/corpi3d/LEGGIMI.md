@@ -1,0 +1,18 @@
+# Corpi 3D veri (per ora solo Borin, `?eroe=vero`)
+
+Nel gioco: `js/corpo3d.js` (scheletro, mosse, pelle, armi), `js/mosse3d.js` (movimenti registrati, GENERATO), `art/scontro/borin-corpo.bin` e `.webp`, armi in `art/armi3d/`. Nel tabellone: `vestiCorpo` in `js/board3d.js`.
+
+Come nasce un corpo:
+1. TRELLIS.2 dà la forma dal disegno (GLB).
+2. `pelle.py`: ritrova la vista dei disegni approvati (fronte e retro) e li proietta sul modello.
+3. `corpo.py`: toglie l'arma del disegno, chiude i buchi, assegna le ossa. `pesi.jpg` fa vedere le zone: avambracci e mani devono avere un colore loro.
+4. `esporta.py`: scrive i file del gioco.
+
+Come nasce una mossa:
+1. Kimodo SOMA 1.1 (kimodo.cpp, solo sul computer di lavoro, non nel gioco) con le frasi di `frasi/`: quattro prove per frase, 20 passi, si tiene la migliore (`foglio.py`).
+2. `cuoci.py` la porta sulle proporzioni del nano; `giro.py` chiude ad anello corsa e attesa; `scrivi_mosse.py` scrive `js/mosse3d.js`.
+3. Tempi, impatto, passi e ampiezza si decidono in `colpoVero` di `js/corpo3d.js`: la registrazione da sola è credibile ma molle.
+
+Modelli e registrazioni di lavoro stanno in `/mnt/project-files/baratro/borin-3d-prova/lavoro/`: i percorsi negli script vanno adattati.
+Prova: `SCENA=ascia ZOOM=8 QUERY='&eroe=vero' node scripts/registra-scontro.js <demo> uscita.mp4 5`.
+Licenze: codice Kimodo Apache-2.0, pesi NVIDIA Open Model License (uso commerciale permesso), codificatore Llama 3. Nessuna libreria nuova nel gioco.

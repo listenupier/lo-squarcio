@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20270103f';
+  const VERSIONE = '20270103g';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -14,7 +14,7 @@
     cosciaS: ['bacino', [0.078, -0.19, 0.01]], gambaS: ['cosciaS', [0.078, -0.335, 0.03]], piedeS: ['gambaS', [0.075, -0.445, -0.02]]
   };
   const NOMI = Object.keys(OSSA), DOVE = Object.fromEntries(NOMI.map((n, i) => [n, i]));
-  const CHI = { borin: { file: 'art/scontro/borin-corpo', alto: 1, metri: 1.45, presa: { D: [-0.225, -0.155, 0.045] }, arma: { D: [[0.128, -0.258, 0.583], [0, -0.92, -0.4]] } } };
+  const CHI = { borin: { file: 'art/scontro/borin-corpo', alto: 1, metri: 1.12, presa: { D: [-0.225, -0.155, 0.045] }, arma: { D: [[0.128, -0.258, 0.583], [0, -0.92, -0.4]] } } };
   { const a = CHI.borin.arma.D[0], l = Math.hypot(...a); a.forEach((v, i) => { a[i] = v / l; }); }
 
   /* ---------- conti con i quaternioni, senza three: così si provano anche fuori dal browser ---------- */
@@ -55,6 +55,14 @@
     const u = per(d, 1 / l), k = (a * a + l * l - b * b) / (2 * l), g = uno(meno(polo, per(u, punto(polo, u))));
     return { centro: piu(S, piu(per(u, k), per(g, Math.sqrt(Math.max(0, a * a - k * k))))), fine: piu(S, d) };
   }
+  /* la testa dell'arma si ferma al pavimento, non ci entra */
+  const TERRA = -0.42, LUNGA = 0.52;
+  function sopra(a, mano) {
+    const y = Math.max(-0.98, (TERRA - mano) / LUNGA);
+    if (a[1] >= y) return a;
+    const k = Math.sqrt(1 - y * y) / (Math.hypot(a[0], a[2]) || 1);
+    return [a[0] * k, y, a[2] * k];
+  }
   function scheletro(posa, chi) {
     const R = {}, P = {}, X = [1, 0, 0];
     const metti = (n, q) => { const p = OSSA[n][0]; R[n] = p ? molt(R[p], q) : q; P[n] = p ? piu(P[p], gira(R[p], meno(rip(n), rip(p)))) : piu(rip(n), posa.alza || [0, 0, 0]); };
@@ -71,7 +79,7 @@
       let r3 = r2;
       const im = chi && chi.arma && chi.arma[L];
       if (im && m.arma) { // l'arma punta dove deve e il filo guarda dove colpisce
-        const a0 = im[0], f0 = uno(meno(im[1], per(a0, punto(im[1], a0)))), a1 = uno(gira(q, m.arma)), f = gira(q, m.filo || [0, -1, 0]), f1 = uno(meno(f, per(a1, punto(f, a1))));
+        const a0 = im[0], f0 = uno(meno(im[1], per(a0, punto(im[1], a0)))), a1 = sopra(uno(gira(q, m.arma)), g.fine[1]), f = gira(q, m.filo || [0, -1, 0]), f1 = uno(meno(f, per(a1, punto(f, a1))));
         const r = daA(a0, a1), fr = gira(r, f0), ang = Math.atan2(punto(croce(fr, f1), a1), punto(fr, f1));
         r3 = molt(asse(a1[0], a1[1], a1[2], ang), r);
       }
@@ -192,6 +200,21 @@
     P.piedeD = B.piedeD; P.piedeS = B.piedeS;
     return P;
   }
+  /* attesa in guardia: il respiro e lo spostarsi del peso sono registrati; la testa ogni tanto si guarda intorno */
+  function attesa(ms, seme = 0) {
+    const n = quanti('attesa'), t = ms / 1000 + seme * 1.7, P = registrata('attesa', (t * 24) % n), g = Math.sin(t * TAU / 11.3 + 1);
+    P.piedeD.a[0] -= 0.022; P.piedeS.a[0] += 0.022; // gambe larghe, da nano
+    P.testa[1] += 10 * g * Math.abs(g);
+    return P;
+  }
+  /* corsa registrata, allungata quanto serve perché il piede a terra arretri come il corpo avanza */
+  function corri(c, passo) {
+    const n = quanti('passo'), k = passo / M3.passo.strada, P = registrata('passo', (((c % 1) + 1) % 1) * n);
+    for (const L of 'DS') { const f = P['piede' + L]; f.a[2] *= k; f.a[1] = f.a[1] * 1.15; }
+    P.alza[1] = P.alza[1] * 1.2 - 0.012 * (k - 1); P.alza[2] = 0;
+    P.busto[0] += 4;
+    return P;
+  }
   /* quanto avanza il corpo durante il colpo, 0..1 */
   const avanza = (ms) => curva([[0, 0], [170, -0.06], [380, -0.10], [470, 0.42], [560, 1], [700, 1.02], [1020, 0.96], [1400, 0], [1500, 0]], ms);
   /* preso: la testa e il petto vanno indietro nel verso del colpo, poi si riprende */
@@ -303,16 +326,18 @@
   /* stato: { now, seme, moto:{fatta, lunga} in altezze del modello o null, gesto:{nome, ms, avanti, dMax} o null }
      m = memoria di questa pedina: serve alle parti che arrivano in ritardo (manto, testa con la barba) */
   function mossa(st, m) {
-    let p = riposo(st.now, st.seme);
+    let p = attesa(st.now, st.seme);
     const dt = fra((st.now - (m.ora === undefined ? st.now : m.ora)) / 1000, 0, 0.05); m.ora = st.now;
     m.corre = fra((m.corre || 0) + (st.moto ? 1 : -1) * dt / 0.13);
     if (st.moto) { const n = Math.max(1, Math.round(st.moto.lunga / 0.80)); m.ciclo = st.moto.fatta / st.moto.lunga * n; m.passo = st.moto.lunga / n; }
-    if (m.corre > 0) p = unisci(p, cammina(m.ciclo || 0, m.passo || 0.8, 1), dolce(m.corre));
+    if (m.corre > 0) p = unisci(p, corri(m.ciclo || 0, m.passo || 0.8), dolce(m.corre));
     const g = st.gesto;
     if (g) {
       const tipo = GESTI[g.nome] || 'colpo', q = tipo === 'colpo' ? colpoVero(g.nome === 'colpo3d' ? g.ms : g.t * COLPO.ms, g.avanti || 0, g.dMax || 0) : tipo === 'preso' ? preso(g.t, g.forza) : para(g.t), ms = g.t * (g.nome === 'colpo3d' ? COLPO.ms : 800);
       p = unisci(p, q, dolce(Math.min(1, ms / 90, (g.nome === 'colpo3d' ? COLPO.ms - ms : 800 - ms) / 130)));
     }
+    // la mappa si guarda dall'alto: il mento sta più su che in un corpo vero, così il viso si vede
+    p.testa = [(p.testa || [0, 0, 0])[0] - 17 - 9 * (1 - (m.corre || 0)) * (g ? 0 : 1), ...(p.testa || [0, 0, 0]).slice(1)];
     // manto: un peso appeso alle spalle, tirato da come si muove il petto
     const petto = (p.busto || [0, 0, 0])[0] + (p.bacino || [0, 0, 0])[0], volta = (p.busto || [0, 0, 0])[1] + (p.bacino || [0, 0, 0])[1];
     const meta = [-petto * 0.75 + (m.corre || 0) * 9, -volta * 0.35, 0];
@@ -322,7 +347,7 @@
     return p;
   }
 
-  const API = { TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, registrata, quanti, avanza, preso, para, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
+  const API = { TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_CORPO3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

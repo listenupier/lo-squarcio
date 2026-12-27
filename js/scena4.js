@@ -277,8 +277,8 @@
           float l=chiaroreV(outgoingLight);
           float quanta=mix(.92,1.25,clamp((fascio(vPiede)-.42)/.7,0.,1.))*mix(.5,1.,smoothstep(-.02,.42,vQuota));
           ${o.eroe ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
-          outgoingLight=${o.ossa ? 'pow(outgoingLight,vec3(1.3))*2.5*(.62+.7*max(0.,dot(nN,dL)))' : 'pow(outgoingLight,vec3(1.55))*2.1*(.8+.4*max(0.,dot(nN,dL)))'};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
-          outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),3.)*max(0.,dot(nN,dL))*vec3(.3,.28,.23);` : o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
+          outgoingLight=${o.ossa ? 'pow(outgoingLight,vec3(1.34))*vec3(4.5,3.72,2.95)*(.75+.45*max(0.,dot(nN,dL)))' : 'pow(outgoingLight,vec3(1.55))*2.1*(.8+.4*max(0.,dot(nN,dL)))'};${o.ossa ? 'outgoingLight/=1.+.42*outgoingLight;' : ''}l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
+          outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),3.)*max(0.,dot(nN,dL))*vec3(.3,.28,.23)*${o.ossa ? '.3' : '1.'};` : o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
           l=pow(l,.8)*(.5+1.*max(0.,dot(nN,dL)));outgoingLight=mix(rampa(l*1.05),outgoingLight,.2);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=pow(outgoingLight,vec3(2.1))*${ESPOSIZIONE};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
           float filo=diffuseColor.a*(1.-texture2D(map,vUv+vec2(uLato*.014,.009)).a);outgoingLight+=filo*vec3(.26,.24,.2)*smoothstep(.15,.7,vQuota);`}
           outgoingLight*=quanta*(1.+rumore(gl_FragCoord.xy)*.09);${o.viva && !o.eroe ? (o.modello ? root.SQ_LUCE4.LUCE_MODELLO : root.SQ_LUCE4.LUCE_FIGURA) : ''}

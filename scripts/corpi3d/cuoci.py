@@ -1,5 +1,5 @@
 """Kimodo (SOMA, 30 fps) -> pose di js/corpo3d.js. Uso: cuoci.py cartella inizio fine"""
-import sys,json,numpy as np;sys.path.insert(0,'/tmp/k')
+import sys,json,numpy as np;sys.path.insert(0,'.')
 from soma import *
 from scipy.ndimage import gaussian_filter1d as gf
 inv=lambda q:q*np.array([-1,-1,-1,1.])

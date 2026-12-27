@@ -1,5 +1,5 @@
 import numpy as np,re,sys
-s=open('/tmp/k/kimodo.cpp/src/skeleton.hpp').read()
+s=open('kimodo.cpp/src/skeleton.hpp').read()
 def blk(n): return s[s.index(n):].split('=',1)[1] if 0 else s[s.index(n+'{'):] 
 names=re.findall(r'"([A-Za-z0-9]+)"',blk('soma30_names').split('};')[0])
 par=list(map(int,blk('soma30_parents').split('{',1)[1].split('}')[0].split(',')))
