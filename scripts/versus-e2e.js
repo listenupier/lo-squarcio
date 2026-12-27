@@ -23,6 +23,8 @@ require('fs').mkdirSync('/tmp/vs', { recursive: true });
   // privacy: il client non vede la mano dell'host
   const priv = await C.evaluate(() => window.SQ_VSUI.APP.V.giocatori.filter(g => g.id !== window.SQ_VSUI.APP.V.io).every(g => g.mano.length === 0));
   console.log('privacy client ok', priv);
+  // il bot pensa in tempo reale: si parte dallo strato 9 (in fretta fino in fondo); con --intera dall'inizio, anche 5 minuti
+  if (!process.argv.includes('--intera')) await H.evaluate(() => { for (const g of window.SQ_VSUI.APP.sess.S.giocatori) g.strato = 9; });
   // gioco: i due umani mossi dal bot sulla loro vista, attraverso la UI di rete
   let shotScontro = false, shotTurno = false;
   for (let i = 0; i < 4000; i++) {
