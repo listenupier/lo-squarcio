@@ -187,6 +187,29 @@ const GIOCHI={
     ok:{testo:'Undici corde si spezzano nello stesso momento, e fanno un rumore solo. Nessuno scappa. Si alzano, vanno da Tuul e gli passano la canapa intorno ai polsi, un giro a testa. Lui continua a contare. Arriva a undici, ricomincia, e nessuno gli risponde.',xp:520,eco:-1,segno:'c16_adepti_liberi',vai:'c16_rivelazione'}}],
    pesi:[{scene:['c16_chiusa'],se:{segno:'c16_corde_tagliate'},vita:.88,testo:'Tuul conta gli adepti, e il conto non gli torna.'}]}
  },
+ c18_iscrizione:{
+  tipo:'lettere',titolo:'Una lettera a testa',
+  testo:'Sotto l\'iscrizione l\'osso è inciso fitto. Quattro nomi sono consumati fino alla riga, e lì sotto qualcosa pulsa, rosso, tra una vertebra e l\'altra. «Quelli non tengono più», dice Ysmera. Stacca un chiodo dal pilastro e ve lo dà. «Li conoscete. Riscriveteli.»',
+  regola:'Uno di voi legge chi era. Le lettere del nome sono divise fra i telefoni, con qualcuna di troppo. Trovate il nome, poi incidetelo in ordine, una lettera alla volta.',
+  regolaSolo:'Leggi chi era, trova il nome e incidilo in ordine, una lettera alla volta.',
+  comincia:'Prendete il chiodo',
+  nomi:[
+   {nome:'Ysolde',chi:'Vi aspettava legata a una sedia di ferro.'},{nome:'Ilwen',chi:'Cordaia. Conta i respiri degli altri.'},{nome:'Aldous',chi:'Ha cinquantadue anni, e una figlia che conta.'},
+   {nome:'Ysmera',chi:'Vi ha mostrato una mappa senza linee.'},{nome:'Aldric',chi:'Ali pallide, e una piuma bruciata sul cappello.'},{nome:'Maelis',chi:'Vi ha parlato come a figli attesi, con un libro mastro in mano.'},
+   {nome:'Caldrith',chi:'Cappotto blu, guanti sottili. Vi ha pagati prima che scendeste.'},{nome:'Dolgrim',chi:'Un carrello che nessuno spinge.'},{nome:'Noruun',chi:'La città dove si parla con le mani.'},
+   {nome:'Dolmor',chi:'Dove la roccia è calda come una fronte con la febbre.'},{nome:'Haldrim',chi:'Il posto da cui siete partiti.'},{nome:'Corvenne',chi:'Il posto dove portava la mappa di Ysmera.'}],
+  parole:{legge:'legge chi era',tu:'Leggi agli altri chi era',nome:'Nome',tue:'Le tue lettere',nessuna:'Non hai più lettere per questo nome',osso:'Quanti sbagli regge ancora l\'osso'},
+  sbaglio:'Il chiodo scivola e l\'osso si scheggia. Da sotto sale un fiato caldo, dolce.',
+  fine:{
+   bene:{segno:'c18_nomi_riscritti',xp:45,titolo:'Tengono',testo:'All\'ultima lettera il rosso si spegne, un tratto per volta, come una fila di finestre. Il gradino sotto i vostri piedi diventa freddo. Ysmera passa il pollice sui quattro nomi. «Scritti bene», dice. Lo dice come si dice di un punto di sutura.'},
+   male:{segno:'c18_osso_scheggiato',eco:1,titolo:'L\'osso si apre',testo:'La crepa corre da un nome all\'altro e li unisce tutti. Il rosso si allarga. La scala dà un colpo solo, dal basso, come chi si gira nel sonno e urta il muro.'}},
+  poi:{
+   testi:[{scena:'c18_discesa',req:{segno:'c18_nomi_riscritti'},testo:'Il respiro è lento e regolare. Quattro nomi in più, e si sente la differenza.'},
+    {scena:'c18_discesa',req:{segno:'c18_osso_scheggiato'},testo:'Il respiro non è regolare. Si ferma, riprende, si ferma. Qualcosa lo disturba, e siete voi.'}],
+   scelte:[{scena:'c18_iscrizione',t:'Rileggete i quattro nomi scendendo, uno per rampa',req:{segno:'c18_nomi_riscritti'},prova:null,
+    ok:{testo:'Uno per rampa, a mezza voce. A ogni nome Zhurak, dalle costole più alte, sposta un piede verso di voi e poi lo ritira. All\'ultimo gradino è ancora lassù, seduto, con la testa inclinata. Ascolta se ne avete altri.',xp:90,segno:'c18_iscrizione_letta',vai:'c18_discesa'}}],
+   pesi:[{scene:['c18_iscrizione'],se:{segno:'c18_nomi_riscritti'},vita:.88,testo:'Le vertebre sotto Zhurak sono fredde, adesso. Si muove più piano.'}]}
+ },
  c21_ritmo:{
   tipo:'ritmo',titolo:'Il conto',
   testo:'La cenere si alza e si abbassa. È un conto, e qualcuno deve portarlo avanti. Ilwen vi prende il polso, uno per uno, e a ognuno lascia un numero. «Quando non si sente più», dice, «lo tenete voi.»',

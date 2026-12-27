@@ -211,3 +211,18 @@ test('conchiglie: si posa una a testa, si può riprendere, la rete non sbaglia p
  for(let k=0;k<2;k++){fa(S,0,{k:'posa',v:3,da:g().giro});fa(S,1,{k:'posa',v:4,da:g().giro})}assert.equal(S.c.giochi.c12_voci,'male');
 });
 test('riunite le voci si ascolta il respiro senza dado e senza scontro',()=>{const S=tavolo(2,'c12_voci'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c12_voci_riunite=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/senza rispondere/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro)});
+
+test('lettere: il nome si può sempre comporre, le lettere sono divise e chi legge è uno solo, da uno a otto',()=>{
+ const G=CT.GIOCHI.c18_iscrizione;for(const q of G.nomi){assert.ok(/^[A-Z][a-z]{4,7}$/.test(q.nome));assert.ok(!q.chi.includes(q.nome)&&q.chi.length<=80)}
+ for(let s=1;s<=100;s++)for(let n=1;n<=8;n++)for(const q of Q.lettereDi(G,'c18_iscrizione',s,n)){assert.ok(q.tasca.length>=Math.max(n,q.lettere.length+2));const l=q.tasca.slice();for(const c of q.lettere){assert.ok(l.includes(c));l.splice(l.indexOf(c),1)}for(const c of l)assert.ok(!q.lettere.includes(c),'quelle di troppo non sono nel nome')}
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c18_iscrizione',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));const v=Object.keys(S.pgs).map(id=>C.vistaGioco(S,id));assert.ok(v.every(x=>x.mie.length));assert.equal(v.filter(x=>x.chi).length,1);
+  let g=0;while(C.gioco(S)&&g++<60){const {pid,...a}=mossa(S);assert.ok(!fa(S,pid,a))}assert.equal(S.c.giochi.c18_iscrizione,'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+});
+test('lettere: chi sbaglia sciupa l\'osso ma il nome va avanti; doppi tocchi e lettere altrui non contano; chi esce lascia le sue',()=>{
+ const S=tavolo(3,'c18_iscrizione',6),g=()=>S.c.gioco,G=CT.GIOCHI.c18_iscrizione;for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});const q=()=>Q.lettereDi(G,'c18_iscrizione',6,3)[g().qui],falsa=()=>q().tasca.findIndex((c,j)=>c!==q().lettere[g().messe]&&!g().usate.includes(j));
+ for(const v of [-1,99,'0',null])assert.ok(fa(S,0,{k:'lettera',v,da:0}));const f=falsa();assert.ok(fa(S,(f+1)%3,{k:'lettera',v:f,da:0}),'non è sua');
+ fa(S,f%3,{k:'lettera',v:f,da:0});assert.equal(g().errori,1);assert.equal(g().messe,1);assert.ok(!g().usate.includes(f),'la sbagliata torna in tasca');fa(S,f%3,{k:'lettera',v:f,da:0});assert.equal(g().errori,1);
+ S.assenti={p2:Date.now()};const v=['p0','p1'].map(id=>C.vistaGioco(S,id));assert.equal(v.flatMap(x=>x.mie).length,q().tasca.length-1,'le lettere di chi esce passano agli altri');S.assenti={};
+ while(!g().fine){const f=falsa();fa(S,f%3,{k:'lettera',v:f,da:g().giro})}assert.equal(S.c.giochi.c18_iscrizione,'male');assert.equal(g().errori,4);
+});
+test('riscritti i nomi si scende senza dado e senza scontro',()=>{const S=tavolo(2,'c18_iscrizione'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c18_nomi_riscritti=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/uno per rampa/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro)});
