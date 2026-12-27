@@ -7,13 +7,14 @@ const B = require('../js/versus/bot-versus.js');
 
 function tavolo(n = 3, seme = 7) {
   const S = R.nuova({ seme, host: 'd0' });
-  for (let i = 0; i < n; i++) assert.equal(R.applica(S, { type: 'unisciti', nome: 'G' + i, vocazione: 'predone' }, { dev: 'd' + i }), null);
+  for (let i = 0; i < n; i++) assert.equal(R.applica(S, { type: 'unisciti', nome: 'G' + i }, { dev: 'd' + i }), null);
   assert.equal(R.applica(S, { type: 'inizia' }, { dev: 'd0' }), null);
   for (let i = 0; i < n; i++) assert.equal(R.applica(S, { type: 'pronto' }, { dev: 'd' + i }), null);
   // ordine fisso per i test
   S.ordine = S.giocatori.map((g) => g.id); S.turno = { chi: 'd0', fase: 'soglia', stigmaPreso: false, n: 1 };
   // niente Leggi, debiti e scommesse: hanno le loro prove
-  S.legge = null; for (const g of S.giocatori) { g.lumite = 0; g.debito = null; }
+  S.legge = null; for (const g of S.giocatori) { g.lumite = 0; g.debito = null; g.vocazione = 'predone'; }
+  S.agguato = null;
   for (const g of S.giocatori) { S.scarti.soglie.push(...g.mano.filter((u) => K.carta(u).mazzo === 'soglie')); S.scarti.reliquiari.push(...g.mano.filter((u) => K.carta(u).mazzo === 'reliquiari')); g.mano = []; }
   return S;
 }
@@ -177,7 +178,7 @@ test('creatura troppo forte: si può sfidare lo stesso e cercare aiuto', () => {
 
 test('inizio: 4 Soglie e 4 Reliquiari a caso a testa, ci si veste insieme, poi parte il primo turno', () => {
   const S = R.nuova({ seme: 5, host: 'd0' });
-  for (let i = 0; i < 3; i++) R.applica(S, { type: 'unisciti', nome: 'G' + i, vocazione: 'sorte' }, { dev: 'd' + i });
+  for (let i = 0; i < 3; i++) R.applica(S, { type: 'unisciti', nome: 'G' + i }, { dev: 'd' + i });
   assert.equal(R.applica(S, { type: 'inizia' }, { dev: 'd0', ora: 0 }), null);
   for (const x of S.giocatori) { assert.equal(x.mano.length, 8); assert.equal(x.mano.filter((u) => K.carta(u).mazzo === 'soglie').length, 4); assert.ok(K.VOCAZIONI[x.vocazione]); }
   assert.equal(new Set(S.giocatori.map((x) => x.vocazione)).size, 3, 'vocazioni diverse');
@@ -187,7 +188,7 @@ test('inizio: 4 Soglie e 4 Reliquiari a caso a testa, ci si veste insieme, poi p
   R.applica(S, { type: 'pronto' }, { dev: 'd0', ora: 2 }); R.applica(S, { type: 'pronto' }, { dev: 'd1', ora: 2 });
   assert.ok(S.prep);
   assert.equal(R.applica(S, { type: 'tick' }, { ora: K.PREP_MS }), null, 'chi dorme non ferma il tavolo');
-  assert.equal(S.prep, null); assert.equal(R.applica(S, { type: 'varca' }, { dev: S.turno.chi, ora: K.PREP_MS }), null);
+  assert.equal(S.prep, null); S.agguato = null; assert.equal(R.applica(S, { type: 'varca' }, { dev: S.turno.chi, ora: K.PREP_MS }), null);
 });
 
 test('scambio: oggetto contro oggetto, contro lumite o in regalo; mai durante uno scontro', () => {
@@ -244,7 +245,7 @@ test('Sanità a 0: Perduto per un giro, salta il turno, torna con 10 Sanità e u
   assert.equal(g(S, 'd1').stigmi.length, 1);
 });
 
-test('Caldrith Venn: si vende per lumite e si comprano strati, mai oltre l\'11', () => {
+test('Caldrith Venn: si vende per lumite e si compra uno strato per turno, sempre più caro, mai oltre il nono', () => {
   const S = tavolo();
   inCima(S, 'soglie', 'furia_del_pozzo#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
   const me = g(S, 'd0'); me.mano.push('ancora_del_martire#1', 'falce_di_corvenne#1');
@@ -253,8 +254,12 @@ test('Caldrith Venn: si vende per lumite e si comprano strati, mai oltre l\'11',
   assert.equal(me.lumite, 1400);
   assert.equal(R.applica(S, { type: 'compra_strato' }, { dev: 'd0' }), null);
   assert.equal(me.strato, 2); assert.equal(me.lumite, 400);
-  me.strato = 11; me.lumite = 5000;
-  assert.match(R.applica(S, { type: 'compra_strato' }, { dev: 'd0' }), /Guardiano/);
+  me.lumite = 5000;
+  assert.match(R.applica(S, { type: 'compra_strato' }, { dev: 'd0' }), /per turno/);
+  S.turno.comprato = false; assert.equal(R.costoStrato(S, me), K.COSTO_STRATO + K.RINCARO);
+  assert.equal(R.applica(S, { type: 'compra_strato' }, { dev: 'd0' }), null); assert.equal(me.lumite, 5000 - K.COSTO_STRATO - K.RINCARO);
+  S.turno.comprato = false; me.strato = K.VENN_FONDO;
+  assert.match(R.applica(S, { type: 'compra_strato' }, { dev: 'd0' }), /si conquistano/);
 });
 
 test('equipaggiamento: due mani al massimo, uno per testa e corpo, un solo oggetto ingombrante', () => {
@@ -398,7 +403,7 @@ test('Legge e crepe: una Legge vale da subito, ogni crepa la cambia, alla settim
   R.applica(S, { type: 'sussurro', uid: 'eco_dei_morti#1', a: 'd1' }, { dev: 'd0', ora: 0 });
   assert.equal(S.crepe, 1); assert.notEqual(S.legge, 'marea'); assert.ok(K.LEGGI.some((l) => l.id === S.legge));
   assert.ok(R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 }), 'allo strato 1 no');
-  S.crepe = K.CREPE_MAX; S.legge = null;
+  S.crepe = K.CREPE_MAX; S.legge = null; for (const x of S.giocatori) x.lumite = 0; // la Legge uscita a caso può aver dato lumite da scommettere
   assert.equal(R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 }), null, 'il fondo è salito');
   S.scontro.bonusEroe = 60; R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1 });
   assert.equal(S.fase, 'fine'); assert.equal(S.vincitore, 'd0');
@@ -455,4 +460,108 @@ test('spettro: chi è Perduto entra nella creatura, una volta per scontro', () =
   inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
   const c = R.forzaCreature(S); assert.equal(R.applica(S, { type: 'possiedi' }, { dev: 'd1', ora: 0 }), null);
   assert.equal(R.forzaCreature(S), c + 3); assert.ok(R.applica(S, { type: 'possiedi' }, { dev: 'd1', ora: 0 })); assert.ok(R.applica(S, { type: 'possiedi' }, { dev: 'd2', ora: 0 }));
+});
+
+/* ---------- 27 dic: intervenire prima della mossa, personaggio dalle carte, mostri con regole proprie, eventi ---------- */
+// porta il tavolo all'inizio del turno di d1, con le carte date in mano a d0 e d2
+function agguato(mani) {
+  const S = tavolo(); S.turno = { chi: 'd0', fase: 'pegno', stigmaPreso: false, n: 1 };
+  for (const id in mani) g(S, id).mano = mani[id].slice();
+  assert.equal(R.applica(S, { type: 'fine' }, { dev: 'd0', ora: 1000 }), null); assert.equal(S.turno.chi, 'd1');
+  return S;
+}
+
+test('agguato: prima della mossa gli altri hanno qualche secondo; chi non ha carte adatte non fa aspettare', () => {
+  assert.equal(agguato({}).agguato, null, 'nessuno può intervenire: si gioca subito');
+  assert.equal(agguato({ d1: ['ombra_lunga#1'] }).agguato, null, 'le carte di chi muove non contano');
+  const S = agguato({ d0: ['furia_del_pozzo#1'], d2: ['ombra_lunga#1', 'olio_di_balena#1'] });
+  assert.match(R.applica(S, { type: 'varca' }, { dev: 'd1', ora: 1100 }), /intervenire/);
+  assert.deepEqual(R.vistaPer(S, 'd1', 1000).agguato.inAttesa, ['d0', 'd2']);
+  assert.equal(R.vistaPer(S, 'd0', 1000).agguato.restaMs, K.AGGUATO_MS);
+  assert.match(R.applica(S, { type: 'sussurro', uid: 'ombra_lunga#1', a: 'd0' }, { dev: 'd2', ora: 1200 }), /solo chi sta per muovere/);
+  assert.equal(R.applica(S, { type: 'gioca', uid: 'furia_del_pozzo#1' }, { dev: 'd0', ora: 8000 }), null); assert.equal(g(S, 'd1').malus, 5);
+  assert.ok(S.agguato.scade >= 13000, 'a chi resta rimangono almeno 5 secondi');
+  assert.ok(R.applica(S, { type: 'gioca', uid: 'olio_di_balena#1' }, { dev: 'd1', ora: 8000 }), 'chi muove non gioca su di sé');
+  assert.equal(R.applica(S, { type: 'gioca', uid: 'olio_di_balena#1', lato: 'eroe' }, { dev: 'd2', ora: 8100 }), null);
+  assert.equal(g(S, 'd1').malus, 2, 'l\'aiuto si somma alla trappola'); assert.equal(S.agguato, null, 'tutti hanno agito');
+  inCima(S, 'soglie', 'harkul#1'); assert.equal(R.applica(S, { type: 'varca' }, { dev: 'd1', ora: 8200 }), null);
+  assert.equal(R.forzaEroe(S), R.forzaPropria(g(S, 'd1')) - 2); assert.deepEqual(S.scontro.contro, ['d0'], 'la trappola conta per il debito «rovina»');
+});
+
+test('agguato: scade da solo, si può lasciar fare, e chi impazzisce per un Sussurro perde il turno', () => {
+  const S = agguato({ d0: ['furia_del_pozzo#1'] });
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: 5000 }), 'nulla'); assert.equal(R.applica(S, { type: 'tick' }, { ora: 1000 + K.AGGUATO_MS }), null); assert.equal(S.agguato, null);
+  const T = agguato({ d0: ['furia_del_pozzo#1'] }); assert.equal(R.applica(T, { type: 'passo' }, { dev: 'd0', ora: 1500 }), null); assert.equal(T.agguato, null);
+  const U = agguato({ d0: ['voce_nel_pozzo#1'] }); g(U, 'd1').san = 3;
+  assert.equal(R.applica(U, { type: 'sussurro', uid: 'voce_nel_pozzo#1', a: 'd1' }, { dev: 'd0', ora: 1500 }), null);
+  assert.ok(g(U, 'd1').perduto); assert.equal(U.turno.chi, 'd2'); assert.equal(U.scontro, null);
+});
+
+test('personaggio: si sceglie solo l\'aspetto; la Vocazione arriva a caso e si cambia con una carta', () => {
+  const S = R.nuova({ seme: 3, host: 'd0' });
+  R.applica(S, { type: 'unisciti', nome: 'Ada', aspetto: 'nano-donna-corazzato', vocazione: 'predone' }, { dev: 'd0' });
+  R.applica(S, { type: 'unisciti', nome: 'Bo', aspetto: '"><img>' }, { dev: 'd1' });
+  assert.equal(g(S, 'd0').aspetto, 'nano-donna-corazzato'); assert.equal(g(S, 'd0').vocazione, null, 'la Vocazione chiesta non conta');
+  assert.ok(K.ASPETTI.includes(g(S, 'd1').aspetto), 'un aspetto inventato diventa uno vero');
+  R.applica(S, { type: 'inizia' }, { dev: 'd0', ora: 0 }); assert.ok(K.VOCAZIONI[g(S, 'd0').vocazione]);
+  const altra = Object.keys(K.VOCAZIONI).find((v) => v !== g(S, 'd0').vocazione), uid = 'voc_' + altra + '#1';
+  g(S, 'd0').mano = [uid]; assert.equal(R.applica(S, { type: 'usa', uid }, { dev: 'd0', ora: 1 }), null, 'anche mentre ci si prepara');
+  assert.equal(g(S, 'd0').vocazione, altra); assert.ok(!g(S, 'd0').mano.length);
+});
+
+test('mostri: tutti dipinti, con una regola propria che cambia la forza', () => {
+  const nel = [...new Set(K.mazzoSoglie().map(K.idDi))].map((x) => K.CARTE[x]).filter((c) => c.tipo === 'creatura');
+  assert.ok(nel.length >= 17); for (const c of nel) assert.ok(/^m_/.test(c.img) || K.DIPINTI.includes(c.img), c.id + ': niente figure a china nel mazzo');
+  const S = tavolo(), a = g(S, 'd0'), sfida = (id) => { S.scontro = null; S.finestra = null; S.turno = { chi: 'd0', fase: 'scelta', n: 1 }; a.san = 20; a.mano.push(id + '#1'); assert.equal(R.applica(S, { type: 'sfida', uid: id + '#1' }, { dev: 'd0', ora: 0 }), null); return R.forzaCreature(S) - K.carta(id).forza; };
+  a.equip = ['ascia_dei_pontieri#1', 'corazza_annerita#1'];
+  assert.equal(sfida('strisciante'), -4, 'teme le asce'); assert.equal(sfida('bestia_da_cava'), 4, 'oggetto ingombrante'); assert.equal(sfida('carro_affamato'), 2, 'due oggetti');
+  a.lumite = 500; assert.equal(sfida('orecchiuto'), 3); S.crepe = 3; assert.equal(sfida('ossario_strisciante'), 3);
+  const f = R.forzaPropria(a); sfida('medusa_di_nebbia'); assert.equal(R.forzaEroe(S), f - 3, 'le armi non contano');
+  a.equip = ['mazzafrusto_del_becchino#1']; sfida('annegato'); assert.equal(R.forzaEroe(S), R.forzaPropria(a) + 3, 'vale di più contro i morti');
+  sfida('battaglio_vivo'); assert.match(R.applica(S, { type: 'chiedi_aiuto', a: 'd1', premio: 1 }, { dev: 'd0', ora: 0 }), /nessuno può aiutarti/);
+});
+
+test('la gemella raddoppia forza e premio; il dado limato fa almeno 4', () => {
+  const S = tavolo(), a = g(S, 'd0'); a.mano = ['dado_limato#1']; g(S, 'd1').mano = ['gemella#1'];
+  inCima(S, 'soglie', 'ratto_di_sentina#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  assert.equal(R.applica(S, { type: 'gioca', uid: 'gemella#1' }, { dev: 'd1', ora: 0 }), null); assert.equal(R.forzaCreature(S), 4);
+  assert.equal(R.applica(S, { type: 'gioca', uid: 'dado_limato#1' }, { dev: 'd0', ora: 0 }), null);
+  S.scontro.bonusEroe = 50; R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 0 });
+  assert.ok(S.tiro.dadoEroe >= 4); assert.equal(a.strato, 3); assert.equal(a.mano.length, 2);
+});
+
+test('eventi: dietro la Soglia accadono subito a tutto il tavolo, e nessuna carta si perde', () => {
+  for (const c of K.EVENTI) {
+    const S = tavolo(4); g(S, 'd2').strato = 5; g(S, 'd3').lumite = 900; g(S, 'd1').mano = ['furia_del_pozzo#1'];
+    S.mazzi.soglie = S.mazzi.soglie.filter((u) => u !== 'furia_del_pozzo#1' && K.idDi(u) !== c.id); S.scarti.soglie = S.scarti.soglie.filter((u) => u !== 'furia_del_pozzo#1' && K.idDi(u) !== c.id);
+    inCima(S, 'soglie', c.id + '#1'); assert.equal(R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 }), null, c.id);
+    assert.ok(S.scarti.soglie.includes(c.id + '#1')); assert.equal(S.turno.fase, 'scelta');
+    if (c.ev === 'frana') assert.equal(g(S, 'd2').strato, 4);
+    if (c.ev === 'corda') assert.equal(g(S, 'd0').strato, 2);
+    if (c.ev === 'mani') { assert.deepEqual(g(S, 'd2').mano, ['furia_del_pozzo#1']); assert.equal(g(S, 'd1').mano.length, 0); }
+    if (c.ev === 'gabella') { assert.equal(g(S, 'd3').lumite, 450); assert.equal(g(S, 'd0').lumite, 150); }
+    const tutte = S.giocatori.flatMap((x) => x.mano.concat(x.equip)).concat(S.mazzi.soglie, S.mazzi.reliquiari, S.scarti.soglie, S.scarti.reliquiari); assert.equal(new Set(tutte).size, tutte.length, c.id + ': carte doppie');
+  }
+});
+
+test('nuovi Sussurri: disarma, dona, cambia Vocazione, dimezza, libera la bestia', () => {
+  const S = tavolo(), a = g(S, 'd0'), b = g(S, 'd1'); S.turno.fase = 'scelta'; b.strato = 4; g(S, 'd2').strato = 3;
+  const lancia = (id) => { a.mano = [id + '#1']; assert.equal(R.applica(S, { type: 'sussurro', uid: id + '#1', a: 'd1' }, { dev: 'd0', ora: 0 }), null, id); };
+  b.equip = ['stocco_sottile#1', 'maglia_di_catena#1']; lancia('mani_di_vetro'); assert.deepEqual(b.equip, ['maglia_di_catena#1']); assert.deepEqual(b.mano, ['stocco_sottile#1']);
+  lancia('tasche_bucate'); assert.deepEqual(a.mano, ['stocco_sottile#1'], 'va a chi è più indietro');
+  b.vocazione = 'esule'; lancia('volto_sbagliato'); assert.notEqual(b.vocazione, 'esule');
+  b.lumite = 701; lancia('sete_di_lumite'); assert.equal(b.lumite, 351);
+  b.bestia = 'ratto_di_sentina#1'; lancia('catena_spezzata'); assert.equal(b.bestia, null); const san = b.san; lancia('catena_spezzata'); assert.equal(b.san, san - 4);
+});
+
+test('ogni carta del mazzo ha la sua figura su disco', () => {
+  const fs = require('node:fs'), F = require('../js/versus/figure-versus.js');
+  for (const id of new Set([...K.mazzoSoglie(), ...K.mazzoReliquiari()].map(K.idDi))) for (const m of F.arte(K.CARTE[id]).matchAll(/src="([^"?]+)/g)) assert.ok(fs.existsSync(require('node:path').join(__dirname, '..', m[1])), id + ': ' + m[1]);
+});
+
+test('trappole sommate: mai oltre il tetto, e nessuna partita resta bloccata', () => {
+  const S = tavolo(), b = g(S, 'd1'); S.turno.fase = 'scelta';
+  for (let i = 1; i <= 2; i++) for (const id of ['fiato_corto', 'ombra_lunga']) { g(S, 'd0').mano = [id + '#' + i]; R.applica(S, { type: 'sussurro', uid: id + '#' + i, a: 'd1' }, { dev: 'd0', ora: 0 }); }
+  assert.equal(b.malus, K.CARICO_MAX);
+  assert.ok(B.partita(3, 39 * 7919).finita, 'questa partita si bloccava');
 });

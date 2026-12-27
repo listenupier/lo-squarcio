@@ -32,3 +32,11 @@ test('senza sanità e senza poteri le sezioni spariscono', () => {
   assert.ok(!h.includes('Sanità'));
   assert.ok(!h.includes('sk4-poteri'));
 });
+
+test('dalla scheda si cambia l\'arma in mano: bottone solo sulle armi che si possono prendere', () => {
+  const base = { nome: 'X', chi: '', livello: 1, hp: 1, hpMax: 1, ca: 10 }, prendi = { type: 'impugna5e', pid: 'a', id: 'stocco' };
+  const h = SK.vista({ ...base, oggetti: [{ nome: 'Pugnale', mano: true }, { nome: 'Stocco', mano: false, prendi }, { nome: 'Cuoio' }] });
+  assert.equal((h.match(/<button[^>]*sk4-ogg/g) || []).length, 1);
+  assert.match(h, /&quot;impugna5e&quot;/); assert.match(h, /Tocca per impugnare/);
+  assert.doesNotMatch(SK.vista({ ...base, oggetti: [{ nome: 'Stocco', mano: false }] }), /<button/);
+});

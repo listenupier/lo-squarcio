@@ -207,7 +207,7 @@ test('rete: se cade chi è di turno, dopo un po\' gioca il Baratro al posto suo;
 test('rete: chi è collegato ma fermo da due minuti nel suo turno non blocca gli altri', async () => {
   const T = await tavolo(2, 8);
   T.H.azione({ type: 'inizia' }); T.client[0].C.manda({ type: 'pronto' }); T.H.azione({ type: 'pronto' }); await T.rete.svuota();
-  const S = T.H.S; S.turno = { chi: 'd1', fase: 'soglia', stigmaPreso: false, n: 1 }; T.H.tick();
+  const S = T.H.S; S.turno = { chi: 'd1', fase: 'soglia', stigmaPreso: false, n: 1 }; S.agguato = null; T.H.tick();
   T.avanza(110000); T.H.tick(); assert.ok(!S.giocatori[1].assente);
   T.avanza(11000); T.H.tick(); assert.equal(S.giocatori[1].assente, 'fermo');
   T.client[0].C.manda({ type: 'fruga' }); await T.rete.svuota(); assert.equal(S.giocatori[1].assente, false, 'basta che si muova');

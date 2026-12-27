@@ -256,7 +256,7 @@ async function capoPensa(){
  try{
   const piano=await AIGM.chiediMossa({apiKey:getGeminiKey(),provider:cfg.provider,modello:cfg.modello,endpoint:cfg.endpoint,scelte,recenti:st.log.slice(-4),
    capo:{nome:m.nome,vita:perc(m),mossa:window.SQ_MOSSE5E?.di(m)?.testo||''},
-   eroi:scelte.attacco.map(id=>s.creature[id]).map(c=>({id:c.id,nome:c.nome,classe:D5.CLASSI[c.classe]?.nome||c.classe,vita:perc(c),distanza:G5.distanza(c,m),danni:(s.merito||{})[c.id]||0}))});
+   eroi:scelte.attacco.map(id=>s.creature[id]).map(c=>({id:c.id,nome:c.nome,classe:D5.nomeClasse(c.classe,S()?.pgs?.[c.id]?.genere),vita:perc(c),distanza:G5.distanza(c,m),danni:(s.merito||{})[c.id]||0}))});
   const ora=APP.S?.combat5e,x=ora?.seed===st.seed&&!ora.scontro.finito&&ora.scontro.creature[m.id];
   if(piano&&x&&IA5.comanda(x)&&(x.turni||0)===giro){x.piano=piano;salvaAuto()}
  }catch(e){console.error('capo',e)}
@@ -352,7 +352,7 @@ function vHome(){
  const entra=NET.LOCALE?'':`<div class="mat"><div class="tit">Entra al tavolo di un amico</div><div class="home-flat"><label for="jc" style="color:var(--mut);margin-top:0">Il codice sul telefono di chi ha aperto la partita</label><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7QX" value="${esc(pre)}" style="font:800 30px 'Cinzel',Georgia,serif;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:var(--carta)"><button class="bt ${pre?'sang':''} full mt" data-u="entra">${ico('u_avanti','')}Siediti</button></div></div>`;
  const riprendi=haSalv?`<div class="mat"><div class="tit">La vostra discesa</div><div class="home-flat">${vPartite()}${HA_CONTO?`<button class="bt leg full" data-u="conto">${entrato()?'Il tuo account':'Accedi'}</button>`:''}${bk.length?`<details data-k="bk" ${APP.aperti.has('bk')?'open':''}><summary style="color:var(--mut)">Copie di sicurezza</summary>${bk.map((b,i)=>`<button class="bt leg full mt" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}</details>`:''}</div></div>`:'';
  const eroi=(D5?.ARCHETIPI||[]).filter(a=>EROI_RAPIDI[a.id]);
- const subito=R5&&eroi.length?`<div class="mat"><div class="tit">${haSalv?'Una nuova discesa':'Scendi subito'}</div><p class="sm" style="margin:0 0 10px;color:var(--mut)">Scegli chi sei e la storia comincia. Gli amici possono unirsi anche dopo, con il codice nella Lobby.</p><div class="eroi-rapidi">${eroi.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];return `<button type="button" class="eroe-r" data-u="rapida:${a.id}"><span class="eroe-img">${ritratto({razza:a.razza,classe:a.classe,nome:n,genere:g,background:bg})}</span><b>${esc(n)}</b><span class="xs">${esc(D5.RAZZE[a.razza]?.nome||a.razza)} · ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</span><span class="xs mut">${esc(d)}</span></button>`}).join('')}</div></div>`:'';
+ const subito=R5&&eroi.length?`<div class="mat"><div class="tit">${haSalv?'Una nuova discesa':'Scendi subito'}</div><p class="sm" style="margin:0 0 10px;color:var(--mut)">Scegli chi sei e la storia comincia. Gli amici possono unirsi anche dopo, con il codice nella Lobby.</p><div class="eroi-rapidi">${eroi.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];return `<button type="button" class="eroe-r" data-u="rapida:${a.id}"><span class="eroe-img">${ritratto({razza:a.razza,classe:a.classe,nome:n,genere:g,background:bg})}</span><b>${esc(n)}</b><span class="xs">${esc(D5.nomeRazza(a.razza,g))} · ${esc(D5.nomeClasse(a.classe,g))}</span><span class="xs mut">${esc(d)}</span></button>`}).join('')}</div></div>`:'';
  const apri=`<div class="mat"><div class="tit">Apri una partita con gli amici</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Il tuo telefono tiene la partita per tutti: tienilo acceso con il gioco aperto. Giochi anche tu. Prima crea il tuo ${PGN} in <b>Scheda</b>.</p>
  <label for="tn" style="color:var(--mut)">Nome della compagnia</label><input id="tn" maxlength="40" placeholder="${V2?'La compagnia del giovedì':'I condannati del giovedì'}" style="color:var(--carta)"><button class="bt ${haSalv?'leg':''} full mt" data-u="nuova">Apri la lobby</button>
  <details data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary style="color:var(--mut)">Carica un salvataggio</summary><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" style="color:var(--carta)"></textarea><button class="bt leg full mt" data-u="importa">Carica e apri</button></details></div></div>`;
@@ -377,7 +377,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora,eroi}){
  const conArte=eroi.filter(a=>HOME_FRASI[EROI_RAPIDI[a.id]?.[0]]);
  const scelti=conArte.length?conArte:eroi;
  const volti=R5?scelti.map(a=>{const [n,d,g,bg]=EROI_RAPIDI[a.id];const img=HOME_FRASI[n]?`<img src="${HOME_ART}${n.toLowerCase()}.webp" alt="" width="540" height="720" decoding="async">`:ritratto({razza:a.razza,classe:a.classe,nome:n,genere:g,background:bg});
-  return `<button type="button" class="hv-eroe" data-u="rapida:${a.id}" aria-label="Scendi da solo con ${esc(n)}"><span class="hv-volto">${img}</span><strong>${esc(n)}</strong><small>${esc(D5.RAZZE[a.razza]?.nome||a.razza)}, ${esc(D5.CLASSI[a.classe]?.nome||a.classe)}</small><i>${esc(HOME_FRASI[n]||d)}</i></button>`}).join(''):'';
+  return `<button type="button" class="hv-eroe" data-u="rapida:${a.id}" aria-label="Scendi da solo con ${esc(n)}"><span class="hv-volto">${img}</span><strong>${esc(n)}</strong><small>${esc(D5.nomeRazza(a.razza,g))}, ${esc(D5.nomeClasse(a.classe,g))}</small><i>${esc(HOME_FRASI[n]||d)}</i></button>`}).join(''):'';
  const riprendi=vPartite();
  const copie=haSalv&&bk.length?`<p class="hv-sotto">Copie di sicurezza</p>${bk.map((b,i)=>`<button type="button" class="hv-riga" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}`:'';
  const entra=NET.LOCALE?'':`<details class="hv-entra" data-k="tt_entra" ${pre||APP.aperti.has('tt_entra')?'open':''}><summary>Hai un codice? Entra al tavolo</summary><div class="hv-form"><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Codice, es. K7QX" aria-label="Codice del tavolo" value="${esc(pre)}"><button type="button" class="hv-pennellata" data-u="entra">Siediti</button></div></details>`;
@@ -1015,26 +1015,26 @@ function contaStoria(k,v){
  return V2&&n?`Nella storia apre ${n===1?'una risposta che gli altri non hanno':n+' risposte che gli altri non hanno'}${m?` e ${m} scene solo tue`:''}.`:'';
 }
 function datiCrea(){
- const N=nuovoV4(),R=D5.RAZZE[N.razza],K=D5.CLASSI[N.classe],d=dotazioneNuova(N),o=CZ.opzioni(N.classe),sc=N.scelte,PV=window.SQ_PRIVILEGI5E,INC=D5.INCANTESIMI;
+ const N=nuovoV4(),R=D5.RAZZE[N.razza],K=D5.CLASSI[N.classe],Rn=D5.nomeRazza(N.razza,N.genere),Kn=D5.nomeClasse(N.classe,N.genere),d=dotazioneNuova(N),o=CZ.opzioni(N.classe),sc=N.scelte,PV=window.SQ_PRIVILEGI5E,INC=D5.INCANTESIMI;
  const pg=R5.creaEroe({razza:N.razza,classe:N.classe,dotazione:d}),chi={razza:N.razza,classe:N.classe,genere:N.genere,veste:N.veste};
  const noteMagie=sc.incantesimi||d.incantesimi,noteComp=sc.competenze||d.abilita,armi=o.armi[sc.armi]?sc.armi:0;
  const poteri=[...PV.diPg({classe:N.classe,livello:1}),...PV.passiviDi({classe:N.classe,livello:1})].map(x=>({nome:x.nome,desc:x.desc}));
  if(d.incantesimi.length)poteri.push({nome:'Magie',desc:D5.DOTAZIONE[N.classe].incantesimi.map(i=>INC[i].nome).join(', ')+'.'});
  const max=Math.max(...Object.values(d.stats)),pri=K.statPri,dadi=a=>window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(a.danno[0],a.danno[1]):a.danno[0]+'d'+a.danno[1];
- return {passo:N.passo,razza:{id:N.razza,nome:R.nome,tratti:R.tratti,storia:contaStoria('razza',N.razza)},classe:{id:N.classe,nome:K.nome,ruolo:(RUOLO5[N.classe]||'').replace(/^./,x=>x.toLowerCase()),poteri,storia:contaStoria('classe',N.classe)},genere:N.genere,veste:N.veste,nome:N.nome,
-  razze:Object.values(D5.RAZZE).map(r=>({id:r.id,nome:r.nome,volto:voltoDipinto({razza:r.id,classe:N.classe,genere:N.genere,veste:N.veste??CZ.VESTI[N.classe][0]})})),
-  classi:Object.values(D5.CLASSI).map(c=>({id:c.id,nome:c.nome,ruolo:RUOLO5[c.id]||'',icona:`art/icone/${ICONA_CLASSE[c.id]||'poteri/campione'}.svg`})),
+ return {passo:N.passo,razza:{id:N.razza,nome:Rn,tratti:R.tratti,storia:contaStoria('razza',N.razza)},classe:{id:N.classe,nome:Kn,ruolo:(RUOLO5[N.classe]||'').replace(/^./,x=>x.toLowerCase()),poteri,storia:contaStoria('classe',N.classe)},genere:N.genere,veste:N.veste,nome:N.nome,
+  razze:Object.values(D5.RAZZE).map(r=>({id:r.id,nome:D5.nomeRazza(r.id,N.genere),volto:voltoDipinto({razza:r.id,classe:N.classe,genere:N.genere,veste:N.veste??CZ.VESTI[N.classe][0]})})),
+  classi:Object.values(D5.CLASSI).map(c=>({id:c.id,nome:D5.nomeClasse(c.id,N.genere),ruolo:RUOLO5[c.id]||'',icona:`art/icone/${ICONA_CLASSE[c.id]||'poteri/campione'}.svg`})),
   vesti:o.vesti.map(v=>({id:v,nome:CZ.NOMI_VESTI[v]})),
   origini:D5.BACKGROUND,origine:{...(D5.BACKGROUND.find(b=>b.id===N.background)||D5.BACKGROUND[0]),storia:contaStoria('bg',N.background)},paure:D5.SEMI_PAURA,paura:D5.SEMI_PAURA.find(b=>b.id===N.semePaura)||D5.SEMI_PAURA[0],
-  stat:CZ.STAT.map(id=>({id,v:d.stats[id],pri:id===pri})),presa:N.presa,avviso:d.stats[pri]<max?`Per ${/^[AEIOU]/.test(K.nome)?"l'"+K.nome.toLowerCase():'il '+K.nome.toLowerCase()} conta soprattutto ${glN(pri)}: con un numero più basso manchi più spesso.`:'',
+  stat:CZ.STAT.map(id=>({id,v:d.stats[id],pri:id===pri})),presa:N.presa,avviso:d.stats[pri]<max?`Con la tua classe conta soprattutto ${glN(pri)}: con un numero più basso manchi più spesso.`:'',
   armi:o.armi.map(a=>({nome:a.nome,nota:a.nota,fig:NG?.immagine(a.armi[0]),danno:'danni '+dadi(D5.ARMI[a.armi[0]])+(a.scudo?', con scudo':'')})),arma:armi,
   magie:o.magie.map(g=>({livello:g.livello,quante:g.quante,voci:g.lista.map(i=>({id:i,nome:INC[i].nome,on:noteMagie.includes(i),icona:/src="([^"]+)"/.exec(window.SQ_SCONTRO_V4?.iconaPotere?.('inc:'+i,INC[i].nome)||'')?.[1]}))})),
   competenze:{quante:o.competenze.quante,voci:o.competenze.lista.map(i=>({id:i,nome:D5.ABILITA[i].nome,on:noteComp.includes(i)}))},
   cambiato:Object.keys(sc).length>0,voce:N.voce,
   numeri:[['Vita',pg.hpMax],['Difesa',pg.ca],['Sanità',pg.sanMax]],figura:figuraGrande(chi),
-  riepilogo:[['Razza',`${R.nome}, ${N.genere==='f'?'donna':'uomo'}`],['Classe',K.nome],['Passato',(D5.BACKGROUND.find(b=>b.id===N.background)||{}).nome],['Paura',(D5.SEMI_PAURA.find(b=>b.id===N.semePaura)||{}).nome],['Arma',o.armi[armi].nome],...(d.incantesimi.length?[['Magie',d.incantesimi.map(i=>INC[i].nome).join(', ')]]:[])],
+  riepilogo:[['Razza',`${Rn}, ${N.genere==='f'?'donna':'uomo'}`],['Classe',Kn],['Passato',(D5.BACKGROUND.find(b=>b.id===N.background)||{}).nome],['Paura',(D5.SEMI_PAURA.find(b=>b.id===N.semePaura)||{}).nome],['Arma',o.armi[armi].nome],...(d.incantesimi.length?[['Magie',d.incantesimi.map(i=>INC[i].nome).join(', ')]]:[])],
   alTavolo:!!S()&&APP.mode!=='home',annulla:Object.keys(APP.miei).length>0,
-  pronti:D5.ARCHETIPI.filter(a=>EROI_RAPIDI[a.id]).map(a=>{const n=EROI_RAPIDI[a.id];return {id:a.id,nome:D5.RAZZE[a.razza].nome,chi:D5.CLASSI[a.classe].nome,volto:voltoDipinto({razza:a.razza,classe:a.classe,genere:n[2]})}}),
+  pronti:D5.ARCHETIPI.filter(a=>EROI_RAPIDI[a.id]).map(a=>{const n=EROI_RAPIDI[a.id];return {id:a.id,nome:D5.nomeRazza(a.razza,n[2]),chi:D5.nomeClasse(a.classe,n[2]),volto:voltoDipinto({razza:a.razza,classe:a.classe,genere:n[2]})}}),
   scena:`<div class="c4-palco"><img class="c4-fondo" src="${CREA_ART}fondo.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""></div>`};
 }
 /* una scelta della creazione; cambiare classe rimette armi, magie e numeri consigliati */
@@ -1080,9 +1080,9 @@ function vAlbero(p,s,al){
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 /* dati della scheda v4 di un personaggio 5e: usati dalla scheda e dallo scontro (zaino, scheda dell'alleato) */
 function datiSchedaV4(p){
- const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.RAZZE[p.razza]?.nome||p.razza,hpTot=p.hpMax||R5.hpMax(p);
+ const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.nomeRazza(p.razza,p.genere),hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
- const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.RAZZE[p.razza].nome,desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
+ const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.nomeRazza(p.razza,p.genere),desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map((x,i)=>({mano:i===0,id:x.id,nome:x.nome+((p.potenz||{})[x.id]?' +'+p.potenz[x.id]:''),fig:NG?.immagine(x.id,'',(p.potenz||{})[x.id],window.SQ_ALBERO5E?.tempraDi(p,x.id)),ico:'attacca',tratto:x.tratto,nota:(i?'':'in mano, ')+'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome+((p.potenz||{}).armatura?' +'+p.potenz.armatura:''),fig:NG?.immagine(p.armatura),ico:'armatura'}]:[];if(p.scudo)arm.push({nome:'Scudo',fig:NG?.immagine('scudo'),ico:'armatura'});
  const volto=imgVolto(p,1)||ritratto(p,'');
@@ -1094,7 +1094,8 @@ function vSchedaV4(p,s,al,citta,lista){
  if(al&&!s.combat&&!s.combat5e)sotto+=`<button class="sk4-link" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
  if(lista.length>1)sotto+=`<div class="sk4-altri"><h2>I tuoi personaggi</h2><div>${lista.map(x=>`<button type="button" class="sk4-altro" data-u="usa:${esc(x.id)}" aria-pressed="${x.id===p.id}">${esc(x.nome)}</button>`).join('')}</div></div>`;
  if(!APP.creaNuovo)sotto+=`<button class="sk4-link" data-u="nuovo_pg">Aggiungi un altro personaggio</button>`;
- return SQ_SCHEDA_V4.vista({...datiSchedaV4(p),scelte:scelteLivello(p,s,al),sotto});
+ const d=datiSchedaV4(p);if(al&&!s.combat&&!s.combat5e)d.oggetti.forEach(o=>{if(o.mano===false)o.prendi={type:'impugna5e',pid:p.id,id:o.id}});
+ return SQ_SCHEDA_V4.vista({...d,scelte:scelteLivello(p,s,al),sotto});
 }
 /* scontro v4: zaino del proprio personaggio e scheda di chi è di turno */
 function zainoScontroV4(sc,v){const id=v?.tuoTurno?v.turnoId:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],primo:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}
@@ -1105,7 +1106,7 @@ function vScheda(){
  const p0=mio()||APP.miei[APP.mio]||lista[0],p=p0&&(s?.pgs[p0.id]||p0);
 if(p&&APP.albero&&APP.albero.pid===p.id&&is5e(p)&&D5&&R5&&window.SQ_ALBERO){try{return vAlbero(p,s,!!(s&&s.membri.includes(p.id)))}catch(e){console.error('albero',e);APP.albero=null}}
 if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(p)&&D5&&R5;
-  const razzaNm=e5?(D5.RAZZE[p.razza]?.nome||p.razza):(RAZZE[p.razza]?.n||p.razza);
+  const razzaNm=e5?D5.nomeRazza(p.razza,p.genere):(RAZZE[p.razza]?.n||p.razza);
   const classeObj=e5?D5.CLASSI[p.classe]:null;
   const bgNm=e5?((D5.BACKGROUND||[]).find(b=>b.id===p.background)||{}).nome:'';
   const gildaNm=e5?(classeObj?`${SQ.nomeClassi(p)} · ${bgNm||classeObj.gilda}`:p.classe):(GILDE[p.gilda]?.n||p.gilda);

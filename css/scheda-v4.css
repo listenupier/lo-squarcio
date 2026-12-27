@@ -26,6 +26,9 @@
 .sk4-riga img,.sk4-ogg img,.sk4-pot img{width:28px;height:28px;flex:none}
 .sk4-oggetti{list-style:none;margin:.2em 0 0;padding:0;display:flex;flex-direction:column;gap:.55em}
 .sk4-ogg{display:flex;align-items:center;gap:.7em;font-style:italic;font-size:clamp(13px,16*var(--su),17px)}
+button.sk4-ogg{width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+button.sk4-ogg:hover .sk4-prendi,button.sk4-ogg:focus-visible .sk4-prendi{text-decoration:underline}
+.sk4-ogg .sk4-prendi{color:#e0705f}
 .sk4-ogg small{display:block;font-style:normal;font-size:.78em;color:var(--hv-osso-3,#a89c80);letter-spacing:.02em}
 .sk4-poteri h2{margin:0 0 .4em;font:400 clamp(11px,13*var(--su),14px)/1 var(--hv-f,'Noto Serif',serif);letter-spacing:.14em;text-transform:uppercase;color:var(--hv-osso-2,#cbbfa3)}
 .sk4-poteri ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6em}
