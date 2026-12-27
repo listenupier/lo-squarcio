@@ -4,15 +4,17 @@
 (function (root) {
   'use strict';
   /* nome nel dialogo -> figura in art/storia (mezzo busto: alto = altezza in centesimi del palco; intera: metri = statura, sta nel luogo con gli altri) */
+  /* provvisoria: il disegno è ancora quello vecchio a china. Accanto agli eroi dipinti stona (Pietro, 27 dic): di chi è intero si vede solo la sagoma in controluce, i mezzi busti non si mostrano.
+     Quando arriva la figura dipinta si cambia il file e si toglie la parola. */
   const FIGURE = {
-    'Caldrith Venn': { file: 'storia/caldrith', intera: true, metri: 1.82 },
-    'Ysolde Marrenth': { file: 'storia/ysolde', alto: 62 },
-    'Aldous Marr': { file: 'storia/aldous', alto: 66 },
-    'Aldric Vael': { file: 'storia/aldric', alto: 70 },
-    'Ilwen Marr': { file: 'storia/ilwen', alto: 68 },
-    'Maelis Ornavane': { file: 'storia/maelis', alto: 68 },
+    'Caldrith Venn': { file: 'storia/caldrith', intera: true, metri: 1.82, provvisoria: true },
+    'Ysolde Marrenth': { file: 'storia/ysolde', alto: 62, provvisoria: true },
+    'Aldous Marr': { file: 'storia/aldous', alto: 66, provvisoria: true },
+    'Aldric Vael': { file: 'storia/aldric', alto: 70, provvisoria: true },
+    'Ilwen Marr': { file: 'storia/ilwen', alto: 68, provvisoria: true },
+    'Maelis Ornavane': { file: 'storia/maelis', alto: 68, provvisoria: true },
     'Nello scolo': { file: 'scontro/harkul-fronte', intera: true, metri: 1.85, buio: true },
-    'Ysmera Tolle': { file: 'storia/ysmera', alto: 68 }
+    'Ysmera Tolle': { file: 'storia/ysmera', alto: 68, provvisoria: true }
   };
   /* chi: personaggio in scena (null = nessuno, è già dipinto nel fondo); npc: dove poggia i piedi, se non è il posto del quadro;
      punto: la cosa che si tocca; guarda: che cosa si legge toccandola, se la prima frase d'ambiente parla di una cosa che nel disegno non si vede;
