@@ -182,7 +182,7 @@
         { nome: 'Il buio si piega', testo: 'Le ombre si chiudono come una mano.', tipo: 'danno', stat: 'DES', cd: 16, danno: [3, 6, 0], tipoDanno: 'psichico' }
       ],
       resistenzeLeggendarie: 3, azioniLeggendarie: 3,
-      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: ['psichico'], vulnerabilita: [],
+      resistenze: ['contundente', 'perforante', 'tagliente'], immunita: [], vulnerabilita: [],
       scurovisione: 24, elite: true, v2: true, img: 'm_l_appello' }
   };
   Object.assign(NEMICI, BOSS);

@@ -6,8 +6,8 @@ const { chromium } = require('playwright');
   const H = await mk(), C1 = await mk(), C2 = await mk();
   await H.goto('http://localhost:8765/versus.html'); await H.fill('#nome', 'Ada'); await H.click('[data-a=apri]');
   await H.waitForSelector('.codice'); const cod = (await H.textContent('.codice')).trim();
-  await H.waitForFunction(() => /Tavolo aperto/.test(document.getElementById('stato').textContent), null, { timeout: 20000 });
-  console.log('host', await H.textContent('#stato'), cod);
+  await H.waitForFunction(() => /Tavolo aperto/.test(window.SQ_VSUI.APP.statoTxt || ''), null, { timeout: 20000 });
+  console.log('host', await H.evaluate(() => window.SQ_VSUI.APP.statoTxt), cod);
   for (const [p, n] of [[C1, 'Bruno'], [C2, 'Ciro']]) { await p.goto('http://localhost:8765/versus.html?t=' + cod); await p.fill('#nome', n); await p.click('[data-a=entra]'); }
   await H.waitForFunction(() => window.SQ_VSUI.APP.V.giocatori.length === 3, null, { timeout: 30000 });
   console.log('3 al tavolo via PeerJS vero'); await H.click('[data-a=inizia]');

@@ -11,6 +11,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
+  const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
 
   const MASSIMO = 5, SANITA_PER_VOCE = 3, SANITA_MINIMA = 10, GITTATA = 12;
   const livE = (c) => R5.forza(c, 'ecomante');
@@ -18,7 +19,8 @@
   const sag = (c) => R5.mod((c.stats && c.stats.SAG) || 10);
   const dadi = (lv) => 1 + (lv >= 5) + (lv >= 11);
   const cd = (c) => 8 + R5.pb(c.livello || 1) + sag(c);
-  const daStrada = (c, fa) => { const x = STR.di(c); return x ? x.tre.fx.filter((f) => f.fa === fa).reduce((t, f) => t + f.n, 0) : 0; };
+  // Voci in più e sconto sulla Sanità: dalla strada e dai nodi dell'albero
+  const inPiu = (c, fa) => { const x = STR.di(c); return AL.daNodi(c, fa) + (x ? x.tre.fx.filter((f) => f.fa === fa).reduce((t, f) => t + f.n, 0) : 0); };
 
   const POTERI = [
     { id: 'eco_nota', nome: 'Voce nota', lv: 1, costo: 'bonus', usi: null, voci: 1, bersaglio: 'nemico_lontano', breve: 'lo distrae',
@@ -36,7 +38,7 @@
     { lv: 1, nome: 'Orecchio dei morti', desc: 'Senti le voci sotto metà Sanità invece che sotto il 30%, e quando parlano di una scelta ti dicono il vero.' }
   ];
 
-  const inizio = (c) => Math.min(MASSIMO, 1 + (livE(c) >= 5) + daStrada(c, 'voci'));
+  const inizio = (c) => Math.min(MASSIMO, 1 + (livE(c) >= 5) + inPiu(c, 'voci'));
   // chi entra nello scontro: Voci e Sussurro (l'attacco viene prima delle armi)
   function applica(c) {
     if (!e(c)) return c;
@@ -49,7 +51,7 @@
 
   // quanto costa adesso un potere: { voci, san, ok }
   function prezzo(c, p) {
-    const n = Math.min(c.voci || 0, p.voci), san = (p.voci - n) * (SANITA_PER_VOCE - daStrada(c, 'sconto'));
+    const n = Math.min(c.voci || 0, p.voci), san = (p.voci - n) * (SANITA_PER_VOCE - inPiu(c, 'sconto'));
     return { voci: n, san, ok: san === 0 || (Number.isFinite(c.san) && c.san - san >= SANITA_MINIMA) };
   }
   const nVoci = (n) => `${n} ${n === 1 ? 'Voce' : 'Voci'}`;
