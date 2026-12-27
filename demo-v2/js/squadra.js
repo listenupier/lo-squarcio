@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) e registro (il capo finale).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale) e corde (gli adepti di Tuul).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -163,13 +163,49 @@ function registro(box,v,h){
  $('.sq-voti').innerHTML=v.voti.length<2?'':v.voti.map(p=>`<span class="${p.v===null?'':p.v?'si':'no'}"><b>${esc(p.id===v.io?'Tu':p.nome)}</b>${p.v===null?'':p.v?'vera':'cambiata'}</span>`).join('')+(diversi?`<em>${esc(v.parole.discordi)}</em>`:'');
 }
 function registroAccaduto(u,v,h){if(u.letta===undefined)return;h.suona('pagina',.6);if(u.giusto)h.nota(247+v.qui*22);else{h.suona('eco',.7);h.trema(160);h.scossa('male')}}
+/* ---------- corde ---------- */
+let chiaveK='',battutaK=-1;
+const COLX=p=>(p+.5)/7*100;
+const adepto=i=>{const k=(i*37%7-3)*1.3;return`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M${50+k} 8C${34+k} 8 ${30+k} 24 ${31+k} 37C18 45 12 62 9 100H91C88 62 82 45 ${69+k} 37C${70+k} 24 ${66+k} 8 ${50+k} 8Z" fill="url(#sq-veste)"/><path d="M${50+k} 17C${41+k} 17 ${39+k} 28 ${41+k} 36C${44+k} 44 ${56+k} 44 ${59+k} 36C${61+k} 28 ${59+k} 17 ${50+k} 17Z" fill="#0b0a0b"/><ellipse cx="${50+k}" cy="37" rx="${2+i%2}" ry="${2+i%3}" fill="#3d2119" stroke="#7d6a58" stroke-width="1.2"/><path d="M30 60C36 72 42 77 50 78C58 77 64 72 70 60" stroke="#17120f" stroke-width="3" fill="none"/><path d="M42 74h16v9H42z" fill="#a68a5e"/><path d="M42 77h16M42 80h16" stroke="#4d3a20" stroke-width="1.2"/></svg>`};
+const tuul='<svg viewBox="0 0 120 200" aria-hidden="true"><path d="M58 4C42 5 38 22 41 38C22 50 18 92 12 200H104C99 92 95 50 76 38C79 20 74 3 58 4Z" fill="#050405"/><path d="M58 4C42 5 38 22 41 38C22 50 18 92 12 200" fill="none" stroke="#b9854e" stroke-width="2" opacity=".75"/><path d="M80 62C94 58 103 48 108 34" stroke="#050405" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M107 40L117 4" stroke="#c9a877" stroke-width="3" stroke-linecap="round"/></svg>';
+/* una corda dal pelo dell'acqua all'anello: tanti fili quanti ne restano */
+const corda=f=>`<svg viewBox="0 0 60 120" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:f},(_,i)=>{const x=30+(i-(f-1)/2)*9;return`<path d="M30 0C${x-7} 26 ${x+9} 52 ${x} 74S30 104 30 112" fill="none" stroke="#1d130a" stroke-width="8"/><path d="M30 0C${x-7} 26 ${x+9} 52 ${x} 74S30 104 30 112" fill="none" stroke="#c9a872" stroke-width="5"/><path d="M30 0C${x-7} 26 ${x+9} 52 ${x} 74S30 104 30 112" fill="none" stroke="#6f5330" stroke-width="5" stroke-dasharray="2 5"/>`}).join('')}</svg>`;
+function corde(box,v,h){
+ const {esc}=h;if(chiaveK!==v.partita||!box.firstChild){chiaveK=v.partita;battutaK=-1;
+  box.innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sq-veste" x1="0" x2="1"><stop offset="0" stop-color="#5d4c40"/><stop offset=".4" stop-color="#3a302b"/><stop offset="1" stop-color="#151213"/></linearGradient></defs></svg>
+   <div class="sq-sopra">${Array.from({length:7},(_,i)=>`<div class="sq-adepto" style="left:${COLX(i)}%;height:${[82,74,86,78,72,84,76][i]}%">${adepto(i)}</div>`).join('')}<div class="sq-sguardo"></div><div class="sq-tuul">${tuul}</div></div>
+   <div class="sq-sotto"></div><div class="sq-alto"><b></b><span></span></div><div class="sq-esito" role="status"></div><div class="sq-via"></div>`}
+ if(!v.via)return;const $=s=>box.querySelector(s),solo=v.vedo&&v.nuoto;
+ box.classList.toggle('fuori',v.vedo);box.classList.toggle('giu',v.nuoto&&!solo);
+ $('.sq-alto b').textContent=`Giro ${Math.min(v.battuta+1,v.battute)} di ${v.battute}`;
+ const s=$('.sq-alto span');s.innerHTML=Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.visti?'on':''}"></i>`).join('');s.setAttribute('aria-label',`${v.parole.visti}: ${v.max-v.visti}`);
+ const nuova=battutaK!==v.battuta;battutaK=v.battuta;
+ $('.sq-tuul').style.left=COLX(v.sta)+'%';
+ const g=$('.sq-sguardo');g.hidden=!v.guarda.length;if(v.guarda.length){const a=Math.min(...v.guarda);g.style.left=a/7*100+'%';g.style.width=v.guarda.length/7*100+'%';const t=`<em>${esc(v.parole.guarda)}</em>`;if(g.innerHTML!==t)g.innerHTML=t;if(nuova){g.classList.remove('nuovo');void g.offsetWidth;g.classList.add('nuovo')}}
+ const sotto=v.corde.map(c=>{const chi=v.chi.filter(q=>q.p===c.p),mio=v.mio===c.p;
+  const dentro=`${c.fili===null?(c.libera?'':'<i class="sq-buio"></i>'):corda(c.fili)}<i class="sq-anello"></i><b>${c.p+1}</b>${c.libera?`<small>${esc(v.parole.libera)}</small>`:''}<span class="sq-chi">${chi.map(q=>`<em class="${q.pronto?'pronto':''}">${esc(q.id===v.io?(v.eroi.length>1?'Tu':''):q.nome)}</em>`).join('')}</span>`;
+  const dice=`Posto ${c.p+1}${c.libera?', '+v.parole.libera:c.fili?`, fili ${c.fili}`:''}`;
+  return v.nuoto?`<button type="button" class="sq-posto${mio?' mio':''}${v.mio===null&&v.sono===c.p?' sono':''}" data-sq="posto" data-v="${c.p}" aria-pressed="${mio}" aria-label="${esc(dice)}" ${c.puo?'':'disabled'}>${dentro}</button>`:`<div class="sq-posto" aria-label="${esc(dice)}">${dentro}</div>`}).join('');
+ const z=$('.sq-sotto');if(z._h!==sotto){z._h=sotto;z.innerHTML=sotto}
+ if(nuova){const l=v.letta,e=$('.sq-esito');if(!l)e.innerHTML='';else{const n=l.scoperti.map(id=>id===v.io?'te':h.nome(id));e.innerHTML=`<p class="${n.length?'male':''}">${n.length?`${esc(v.parole.visto)} ${esc(n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])}.`:esc(v.parole.nessuno)}</p>`}}
+ const mancano=v.chi.filter(q=>!q.pronto).map(q=>q.nome);
+ const via=v.vedo?`<p>${esc(solo?v.parole.solo:v.tutti?v.parole.vedetta:mancano.length<v.chi.length?`${v.parole.mancano}: ${mancano.join(', ')}`:v.parole.vedetta)}</p><button type="button" class="gi-b" data-sq="ora" ${v.tutti&&!v.fine?'':'disabled'}>${esc(v.parole.ora)}</button>`
+  :`<p>${v.mio===null?esc(v.parole.scegli):`${esc(v.parole.aspetta)} <b>${esc(h.nome(v.vede))}</b>`}</p>${(v.grida||[]).slice(0,1).map(q=>`<p class="sq-voce"><b>${esc(q.nome)}</b> «${esc(q.testo)}»</p>`).join('')}`;
+ const w=$('.sq-via');if(w._h!==via){w._h=via;w.innerHTML=via}
+}
+function cordeAccaduto(u,v,h){
+ if(u.va===undefined)return;
+ if(u.visti){h.suona('eco',.7);h.trema(160);h.scossa('male')}else{h.suona('tocca',.6);if(u.tagli)h.nota(175+v.battuta*14)}
+}
 function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
  if(k==='dici'){for(const x of b.parentNode.children)x.disabled=true;b.classList.add('detto');return h.manda({k,v:+b.dataset.v,da:v.turno})}
  if(k==='voto'){h.suona('gettone',.4);return h.manda({k,v:+b.dataset.v,da:v.qui})}
+ if(k==='posto'){h.suona('gettone',.35);return h.manda({k,v:+b.dataset.v,da:v.battuta})}
+ if(k==='ora'){b.disabled=true;return h.manda({k,da:v.battuta})}
  h.manda({k})}
 /* da tastiera: spazio o Invio al momento giusto */
 doc.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&vR&&vR.tipo==='ritmo'&&vR.via&&!vR.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=ritmo]:not(.coperto)')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();colpisci()}});
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto}}};
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);

@@ -4,6 +4,7 @@
    «nomi»: a turno si dice un nome non ancora detto; il tavolo è l'unica memoria.
    «ritmo»: ognuno batte solo i suoi battiti, mentre il polso si sente sempre meno.
    «registro»: frasi sulla storia di questo tavolo, vere o cambiate; si risponde tutti insieme.
+   «corde»: uno tiene la testa fuori e vede il guardiano, gli altri sott'acqua vedono le corde; il via lo dà chi vede.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -250,6 +251,68 @@ const REGISTRO={
   const p=m.find(p=>p.id!==salvo&&g.voti[p.id]!==v);return p?{pid:p.id,k:'voto',v,da:g.qui}:null}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO},scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- corde ---------- */
+/* Tutti sott'acqua tranne uno, che tiene fuori la testa e vede dove si volta il guardiano. Chi è sotto vede solo le corde: quanti fili restano.
+   Ci si sceglie il posto parlando, poi chi è di vedetta dà il via: il guardiano si ferma, guarda due posti, gli altri tagliano un filo a testa.
+   A ogni battuta la vedetta cambia: bisogna respirare. */
+const CORDE_N=7,BRACCIATE=2;
+const misura=n=>{const t=n<=1?1:n-1;return{fili:[0,8,12,14,16,17,18,19][t],battute:[0,14,10,9,8,7,7,6][t],max:n<=4?3:4}};
+const sotto=(g,ids)=>ids.length<2?ids:ids.filter(id=>id!==g.vede);
+const guardati=g=>[g.va,g.va+g.lato].filter(p=>p>=0&&p<CORDE_N);
+/* dove si ferma la prossima volta: non lontano da dov'è, e guarda sempre due posti */
+function volta(g,rng){const l=[...Array(CORDE_N).keys()].filter(p=>p!==g.sta&&Math.abs(p-g.sta)<=3);g.va=l[Math.floor(rng()*l.length)];g.lato=g.va===0?1:g.va===CORDE_N-1?-1:rng()<.5?-1:1}
+const CORDE={
+ nuovo:()=>({via:false,pronti:{},sta:3,va:3,lato:1,corde:[],chi:{},scelte:{},vede:null,battuta:0,battute:0,visti:0,max:3,letta:null}),
+ agisci(G,g,x){
+  const ids=x.m.map(p=>p.id),entra=()=>ids.forEach((id,i)=>{if(!(id in g.chi))g.chi[id]=(i*2+1)%CORDE_N});
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti nell\'acqua'};
+   const q=misura(ids.length);g.via=true;g.battute=q.battute;g.max=q.max;g.corde=Array(CORDE_N).fill(1);
+   for(let k=q.fili-CORDE_N;k>0;k--){const l=g.corde.map((_,i)=>i).filter(i=>g.corde[i]<4);g.corde[l[Math.floor(x.rng()*l.length)]]++}
+   entra();g.vede=ids.length>1?ids[0]:null;volta(g,x.rng);return{g,segna:{via:true}}}
+  if(!ids.length)return{nulla:true};
+  /* la vedetta è uscita, o è rimasto uno solo: il posto passa, senza colpa */
+  if(ids.length<2?g.vede!==null:!ids.includes(g.vede)){entra();g.vede=ids.length<2?null:ids[g.battuta%ids.length];delete g.scelte[g.vede];if(x.k==='batti')return{g,segna:{cambio:true}}}
+  entra();
+  if(x.k==='batti')return{nulla:true};
+  if(x.da!==g.battuta)return{nulla:true}; // il dito, o la rete, arriva su una battuta già passata
+  const giu=sotto(g,ids);
+  if(x.k==='posto'){
+   if(!giu.includes(x.pid))return{errore:'Tu tieni la testa fuori: dite agli altri dove guarda'};
+   if(!Number.isInteger(x.v)||x.v<0||x.v>=CORDE_N)return{errore:'Posto non valido'};
+   if(Math.abs(x.v-g.chi[x.pid])>BRACCIATE)return{errore:'Troppo lontano: due posti per volta'};
+   if(g.scelte[x.pid]===x.v)return{nulla:true};g.scelte[x.pid]=x.v;return{g};
+  }
+  if(x.k!=='ora')return{errore:'Azione non disponibile'};
+  if(ids.length>1&&x.pid!==g.vede)return{errore:'Il via lo dà chi vede fuori'};
+  if(!giu.every(id=>id in g.scelte))return{errore:'Qualcuno non ha ancora scelto dove andare'};
+  const male=guardati(g),scoperti=[],tagli=[];
+  for(const id of giu){const p=g.chi[id]=g.scelte[id];if(male.includes(p))scoperti.push(id);else if(g.corde[p]>0){g.corde[p]--;tagli.push(p)}}
+  /* una voce che si alza per il tavolo intero: tre teste viste insieme contano come una */
+  if(scoperti.length)g.visti++;
+  g.letta={va:g.va,lato:g.lato,scoperti,tagli};g.sta=g.va;g.scelte={};g.battuta++;
+  if(g.corde.every(f=>!f))g.fine='bene';else if(g.visti>=g.max||g.battuta>=g.battute)g.fine='male';
+  else{volta(g,x.rng);if(ids.length>1)g.vede=ids[(ids.indexOf(g.vede)+1)%ids.length]}
+  return{g,segna:{va:g.sta,visti:scoperti.length,tagli:tagli.length},...(scoperti.length?{effetto:{eco:1}}:{})};
+ },
+ vista(G,g,m,pid){
+  const ids=m.map(p=>p.id),n=ids.length,q=misura(n),vedo=g.via&&!g.fine&&(n<2||g.vede===pid),giu=sotto(g,ids),nuoto=g.via&&giu.includes(pid);
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:ids.filter(p=>g.pronti[p]).length,battuta:g.battuta,battute:g.via?g.battute:q.battute,visti:g.visti,max:g.via?g.max:q.max,sta:g.sta,vedo,nuoto,vede:g.vede,
+   guarda:vedo?guardati(g):[],mio:g.scelte[pid]??null,sono:g.chi[pid]??null,
+   /* chi ha la testa fuori non vede le corde, e chi è sotto non vede il guardiano */
+   corde:g.corde.map((f,p)=>({p,fili:nuoto||g.fine?f:null,libera:!f,puo:nuoto&&!g.fine&&Math.abs(p-g.chi[pid])<=BRACCIATE})),
+   chi:giu.map(id=>({id,nome:(m.find(p=>p.id===id)||{}).nome,p:g.scelte[id]??g.chi[id],pronto:id in g.scelte})),tutti:g.via&&giu.every(id=>id in g.scelte),letta:g.letta,sbaglio:G.sbaglio,parole:G.parole};
+ },
+ /* la vedetta finta dice dove guarda; con chi gioca di vedetta, gli altri ascoltano */
+ dette(G,g,m,pid){if(!g.via||g.fine||m.length<2||g.vede===pid)return[];const v=m.find(p=>p.id===g.vede);return v?[{nome:v.nome,testo:'Guarda '+guardati(g).sort().map(p=>p+1).join(' e ')}]:[]},
+ compagno(G,g,m,salvo){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const ids=m.map(p=>p.id),giu=sotto(g,ids),male=guardati(g),resta=g.corde.slice();for(const id of giu)if(id in g.scelte&&!male.includes(g.scelte[id]))resta[g.scelte[id]]--;
+  const io=giu.find(id=>id!==salvo&&!(id in g.scelte));
+  if(io){const qui=g.chi[io],vicina=p=>Math.min(99,...resta.map((f,i)=>f>0?Math.abs(i-p):99));
+   const v=[...Array(CORDE_N).keys()].filter(p=>Math.abs(p-qui)<=BRACCIATE&&!male.includes(p)).sort((a,b)=>(resta[b]>0)-(resta[a]>0)||(resta[a]>0?resta[b]-resta[a]:vicina(a)-vicina(b)))[0];return{pid:io,k:'posto',v,da:g.battuta}}
+  const chi=ids.length<2?ids[0]:g.vede;return chi!==salvo&&giu.every(id=>id in g.scelte)?{pid:chi,k:'ora',da:g.battuta}:null}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE},guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

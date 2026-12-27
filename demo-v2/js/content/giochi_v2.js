@@ -113,6 +113,24 @@ const GIOCHI={
    scelte:[{scena:'c15_uscita',t:'Chiedete che l\'acqua tenga anche il nome di Ysolde',req:{segno:'c15_nomi_tenuti'},prova:null,
     ok:{testo:'Il sacerdote ci pensa a lungo. Poi vi fa cenno. Lo dite insieme, una volta sola: Ysolde Marrenth. Il nome scende di un palmo, si ferma, e si accende. «Adesso c\'è qualcuno che lo tiene», dice. «Bruciare un registro non basterà più.»',xp:30,eco:-1,segno:'c15_ysolde_tenuta',vai:'fine_capitolo'}}]}
  },
+ c16_chiusa:{
+  tipo:'corde',titolo:'Undici adepti, sette corde',
+  testo:'Tuul cammina tra gli adepti e tiene il tempo. Non guarda mai due volte dalla stessa parte. Le corde scendono nell\'acqua e finiscono in sette anelli di ferro. Lì sotto si arriva solo trattenendo il fiato, e uno di voi deve restare con la testa fuori.',
+  regola:'Chi ha la testa fuori vede dove guarderà Tuul, ma non le corde. Chi è sotto vede le corde, ma non Tuul. Parlatevi, scegliete un posto a testa, poi chi è fuori dà il via.',
+  regolaSolo:'Scegli una corda e taglia un filo per volta. Dove guarda Tuul, non farti trovare.',
+  comincia:'Entrate in acqua',
+  parole:{vedetta:'Hai la testa fuori. Di\' agli altri dove guarda Tuul.',solo:'Scegli dove tagliare, lontano da dove guarda.',scegli:'Sei sott\'acqua. Scegli dove tagliare.',aspetta:'Aspetta il via di',mancano:'Non hanno ancora scelto',ora:'Adesso',libera:'libera',visti:'Quante volte può ancora vedervi',conta:'Giri di Tuul',guarda:'Tuul guarda qui',nessuno:'Tuul ha guardato altrove.',visto:'Tuul ha visto'},
+  sbaglio:'La bacchetta si ferma a mezz\'aria. Tuul guarda l\'acqua, e conta di nuovo le teste.',
+  fine:{
+   bene:{segno:'c16_corde_tagliate',xp:50,titolo:'Un filo per corda',testo:'A ogni corda ne avete lasciato uno solo, il più sottile. Gli adepti l\'hanno sentito cedere e non hanno mosso le mani. Continuano a recitare, con la stessa voce. Però adesso vi guardano, tutti e undici, e aspettano.'},
+   male:{segno:'c16_corde_viste',eco:1,titolo:'Un nome in più',testo:'Tuul si china e infila un braccio nell\'acqua fino alla spalla. Tira su un capo di corda tagliato, lo guarda, lo riannoda. Poi aggiunge un posto alla conta. «Dodici», dice, dalla vostra parte.'}},
+  poi:{
+   testi:[{scena:'c16_rivelazione',req:{segno:'c16_corde_tagliate'},testo:'Avete ancora la canapa sotto le unghie. Da sotto le assi le voci non tengono più lo stesso tempo.'},
+    {scena:'c16_rivelazione',req:{segno:'c16_corde_viste'},testo:'Quando salite, Maelis non alza la testa. «Dodici», dice. Il numero era arrivato prima di voi.'}],
+   scelte:[{scena:'c16_chiusa',t:'Fate cenno agli adepti: adesso',req:{segno:'c16_corde_tagliate'},prova:null,
+    ok:{testo:'Undici corde si spezzano nello stesso momento, e fanno un rumore solo. Nessuno scappa. Si alzano, vanno da Tuul e gli passano la canapa intorno ai polsi, un giro a testa. Lui continua a contare. Arriva a undici, ricomincia, e nessuno gli risponde.',xp:520,eco:-1,segno:'c16_adepti_liberi',vai:'c16_rivelazione'}}],
+   pesi:[{scene:['c16_chiusa'],se:{segno:'c16_corde_tagliate'},vita:.88,testo:'Tuul conta gli adepti, e il conto non gli torna.'}]}
+ },
  c21_ritmo:{
   tipo:'ritmo',titolo:'Il conto',
   testo:'La cenere si alza e si abbassa. È un conto, e qualcuno deve portarlo avanti. Ilwen vi prende il polso, uno per uno, e a ognuno lascia un numero. «Quando non si sente più», dice, «lo tenete voi.»',
@@ -159,6 +177,7 @@ const GIOCHI={
    {fa:'Aldous è il padre di Ilwen.',fb:'Aldous era il maestro di Ilwen.'},
    {a:'c15_nomi_tenuti',b:'c15_nomi_persi',fa:'I nomi nell\'acqua, a Thessalor. Li avete detti tutti senza ripeterne uno.',fb:'I nomi nell\'acqua, a Thessalor. Vi è mancata la voce prima della fine.'},
    {a:'c16_adepti_liberi',b:'c16_adepti_taciuti',fa:'Gli adepti legati sotto le assi. Avete tagliato le corde.',fb:'Gli adepti legati sotto le assi. Siete rimasti sott\'acqua finché non hanno finito.'},
+   {a:'c16_corde_tagliate',b:'c16_corde_viste',fa:'Tuul e la sua conta. Sott\'acqua non vi ha trovati.',fb:'Tuul e la sua conta. Vi ha visti nell\'acqua, e ha detto dodici.'},
    {a:'c18_vene_chiuse',b:'c18_vene_aperte',fa:'Le vene sotto il Cancello. Le avete chiuse.',fb:'Le vene sotto il Cancello. Ne avete raccolto la lumite, e le avete lasciate aperte.'},
    {a:'c19_debito_pagato',b:'c19_debito_rifiutato',fa:'Vael vi ha chiesto di aprire il Cancello. Lo avete aperto.',fb:'Vael vi ha chiesto di aprire il Cancello. Gli siete rimasti davanti.'},
    {a:'c20_offerta_accettata',b:'c20_offerta_rifiutata',fa:'Nella mia bottega avete preso la penna.',fb:'Nella mia bottega avete rifiutato l\'offerta.'},
