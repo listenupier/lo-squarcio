@@ -139,7 +139,7 @@
   /* opts.dotazione: le scelte fatte alla creazione, già controllate da js/dnd5e/creazione5e.js */
   function creaEroe(opts = {}) {
     const classe = D5.CLASSI[opts.classe] ? opts.classe : 'guerriero', d = opts.dotazione || D5.DOTAZIONE[classe];
-    return creaPg({ ...opts, classe, stats: d.stats, competenze: d.abilita, armi: d.armi, armatura: d.armatura, scudo: d.scudo, incantesimi: d.incantesimi, equip: [] });
+    return Object.assign(creaPg({ ...opts, classe, stats: d.stats, competenze: d.abilita, armi: d.armi, armatura: d.armatura, scudo: d.scudo, incantesimi: d.incantesimi, equip: [] }), { dote: 1 });
   }
 
   function creaDaArchetipo(archetipoId, opts = {}) {
@@ -157,6 +157,26 @@
     const somma = Object.values((pg && pg.stats) || {}).reduce((t, v) => t + v, 0);
     const manca = D5.SOMMA_PARTENZA - (somma - (pg.puntiFatti || 0) - 2 * (pg.asiFatti || 0));
     return manca > 0 && manca <= 3 ? manca : 0;
+  }
+
+  /* Le schede nate prima della dotazione comune (26 dic 2026) ricevono, una volta sola, le armi e le magie di partenza che mancavano.
+     dote = già fatto: senza questo segno un'arma venduta tornerebbe a ogni partita. Dà soltanto, non toglie niente. */
+  function completaDote(pg) {
+    const d = pg && pg.v5e && D5.DOTAZIONE[pg.classe];
+    if (!d || pg.dote) return [];
+    pg.dote = 1;
+    const nuove = [], medio = (a) => a.danno[0] * (a.danno[1] + 1) / 2, agile = (a) => a.stat === 'DES';
+    pg.armi = pg.armi || []; pg.incantesimi = pg.incantesimi || [];
+    for (const id of d.armi) {
+      const k = D5.ARMI[id];
+      if (pg.armi.length >= 4 || pg.armi.some((x) => D5.ARMI[x] && D5.ARMI[x].tipo === k.tipo && agile(D5.ARMI[x]) === agile(k) && medio(D5.ARMI[x]) >= medio(k))) continue;
+      // nello scontro si usa la prima arma da mischia: quella giusta va davanti, a meno che l'altra sia già stata potenziata
+      const curata = pg.armi.some((x) => (pg.potenz && pg.potenz[x]) || (pg.tempre && pg.tempre[x]));
+      if (k.tipo === 'mischia' && !curata) pg.armi.unshift(id); else pg.armi.push(id);
+      nuove.push(id);
+    }
+    for (const id of d.incantesimi) if (pg.incantesimi.length - (pg.magieFatte || 0) < d.incantesimi.length && !pg.incantesimi.includes(id)) { pg.incantesimi.push(id); nuove.push(id); }
+    return nuove;
   }
 
   function tiraD20(opts = {}) {
@@ -492,6 +512,7 @@
     creaEroe,
     creaDaArchetipo,
     puntiArretrati,
+    completaDote,
     classiDi,
     livClasse,
     forza,

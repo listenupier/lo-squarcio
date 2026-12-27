@@ -9,6 +9,7 @@ const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_D
 const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const SP5=()=>typeof module!=='undefined'?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
+const CL5=()=>typeof module!=='undefined'?require('./dnd5e/classi5e.js'):root.SQ_CLASSI5E;
 const AL5=()=>typeof module!=='undefined'?require('./dnd5e/albero5e.js'):root.SQ_ALBERO5E;
 const nomeArma=id=>SP5()?.def(id)?.n||D5x().ARMI[id]?.nome||D5x().ARMATURE[id]?.nome||id;
 const armaMia=(p,id)=>(p.armi||[]).includes(id)||(p.speciali||{}).arma===id;
@@ -110,6 +111,7 @@ function pulisciPg(pg,dev){
   if(pg.magieFatte)p.magieFatte=clamp(+pg.magieFatte||0,0,19);
   if(pg.puntiFatti)p.puntiFatti=clamp(+pg.puntiFatti||0,0,40);
   if(Array.isArray(pg.nodi)&&pg.nodi.length)p.nodi=pg.nodi.map(String).slice(0,60);
+  {const d=CL5().pulisciDeposito(pg.deposito);if(d)p.deposito=d}
   {const t=AL5().pulisciTempre(pg.tempre);if(Object.keys(t).length)p.tempre=t}
   if(pg.speciali&&SP5()){const q=SP5().pulisci(pg.speciali);if(Object.keys(q).length){p.speciali=q;p.zaino=p.zaino.filter(i=>!Object.values(q).includes(i))}}
   if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,60).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
@@ -127,7 +129,8 @@ function pulisciPg(pg,dev){
   if(pg.morte&&typeof pg.morte==='object')p.morte={successi:clamp(+pg.morte.successi||0,0,3),fallimenti:clamp(+pg.morte.fallimenti||0,0,3)};
   if(Number.isFinite(+pg.dadiVitaDisp))p.dadiVitaDisp=clamp(+pg.dadiVitaDisp,0,20);
   if(Array.isArray(pg.equip))p.equip=pg.equip.map(String).slice(0,30);
-  return onesto(p);
+  if(pg.dote)p.dote=1;
+  onesto(p);R5x().completaDote(p);return p;
  }
  const p=SQ.nuovoPg({id:pg.id.slice(0,20),owner:dev,nome:pg.nome,razza:pg.razza,gilda:pg.gilda,genere:pg.genere,ritratto:pg.ritratto});
  p.xp=clamp(+pg.xp||0,0,2000);p.lumite=clamp(+pg.lumite||0,0,99999);p.cicatrice=clamp(+pg.cicatrice||0,0,9);p.eco=clamp(+pg.eco||0,p.cicatrice,9);
@@ -136,6 +139,9 @@ function pulisciPg(pg,dev){
  if(pg.alloc&&typeof pg.alloc==='object'){p.alloc={};['FOR','AGI','MEN'].forEach(k=>{const v=clamp(+pg.alloc[k]||0,0,3);if(v)p.alloc[k]=v})}
  p.hp=clamp(+pg.hp||1,1,SQ.hpMax(p));if(pg.stato==='morto')return null;return p;
 }
+
+/* partita riaperta: chi era nato con meno armi o magie della sua classe le riceve adesso, e lo legge nel registro */
+SQ.completaDoti=S=>{if(!S||S.combat||S.combat5e)return;const D=D5x();Object.values(S.pgs||{}).forEach(p=>{if(!is5ePg(p)||p.stato==='morto')return;const n=R5x().completaDote(p).map(k=>(D.ARMI[k]||D.INCANTESIMI[k]).nome);if(n.length)log(S,`riceve quello che gli mancava dall'inizio: ${n.join(', ')}.`,'crit',p.nome)})};
 
 /* ---------- campagna ---------- */
 SQ.nuovaCampagna=nome=>({v:2,nome:String(nome||'Campagna').slice(0,40),t:Date.now(),fama:0,stratoMax:-1,fatte:{},missione:'',pgs:{},membri:[],
@@ -594,6 +600,11 @@ SQ.applica=(S,a,ctx)=>{
   const c=SQ.classiPossibili(p).find(x=>x.id===a.classe);if(!c)return 'Al massimo due classi';if(!c.ok)return c.motivo;
   if((p.prossima||p.classe)===c.id)return 'Cresce già così';if(c.id===p.classe)delete p.prossima;else p.prossima=c.id;
   log(S,`dal prossimo livello cresce come ${D5x().CLASSI[c.id].nome}.`,'',p.nome);return}
+ /* cambiare classe, o dividere i livelli tra due (js/dnd5e/classi5e.js): gratis, solo al campo o ad Aldrenn */
+ case 'classi':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';if(S.fase!=='citta')return 'Si cambia classe solo al campo o ad Aldrenn';
+  const e=CL5().cambia(p,{prima:a.prima,seconda:a.seconda||null,n:a.seconda?Math.floor(+a.n)||0:0});if(e)return e;
+  if(p.nodi){p.nodi=AL5().pulisci(p,puntiAvuti(p)-puntiInCaratteristiche(p));if(!p.nodi.length)delete p.nodi}
+  p.ca=R5x().calcolaCA(p);SQ.slotRipristina(p,1);log(S,`cambia mestiere: ora è ${SQ.nomeClassi(p)}.`,'crit',p.nome);return}
  /* la strada della classe (dal livello 3): si sceglie quando si vuole, si cambia solo al campo */
  case 'strada':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   const x=STR5().def(a.strada);if(!x||!R5x().livClasse(p,x.classe))return 'Strada non valida';if(R5x().livClasse(p,x.classe)<STR5().DAL)return `Si sceglie dal livello ${STR5().DAL}`;

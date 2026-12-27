@@ -32,9 +32,38 @@ test('ogni nodo è completo, scritto per chi non conosce D&D, e i poteri nuovi h
     assert.equal([x.fx, x.potere, x.mod].filter(Boolean).length, 1, x.id);
     assert.ok(!/\d+d\d+/.test(x.t), x.id + ': i dadi si scrivono per esteso');
     if (x.dopo) assert.ok(AL.def(x.dopo).liv <= x.liv, x.id);
-    if (x.strada) assert.ok(x.liv > STR.DAL, x.id);
+    if (x.strada) assert.ok(x.liv >= STR.DAL, x.id);
     if (x.potere) assert.ok(G4.POTERI['nodo_' + x.id], x.id + ': manca il gesto');
   }
+});
+
+test('una regola sola: ogni classe ha quattro rami e due strade, e la riga decide livello e costo', () => {
+  assert.deepEqual(Object.keys(AL.NODI).sort(), Object.keys(D5.CLASSI).sort());
+  for (const [k, a] of Object.entries(AL.NODI)) {
+    assert.equal(a.rami.length, 4, k);
+    for (const r of a.rami) assert.deepEqual(r.nodi.map((x) => [x.liv, x.c]), [[1, 1], [3, 1], [6, 2]], k + r.nome);
+    assert.deepEqual(Object.keys(a.strade).sort(), STR.perClasse(k).map((s) => s.id).sort(), k);
+    for (const l of Object.values(a.strade)) assert.deepEqual(l.map((x) => [x.liv, x.c]), [[3, 1], [6, 2], [10, 3]], k);
+  }
+  assert.equal(Object.keys(AL.TUTTI).length, 13 * 18, 'nessun id ripetuto');
+});
+
+test('un nodo che migliora un potere arriva quando quel potere c\'è già', () => {
+  for (const x of Object.values(AL.TUTTI)) if (x.mod) assert.ok(PV.diPg(CR.daPg(con(x.id, x.liv), { x: 1, y: 1 })).some((p) => p.id === x.mod.potere), x.id);
+});
+
+test('i pulsanti nuovi di ogni classe funzionano in uno scontro', () => {
+  for (const x of Object.values(AL.TUTTI)) if (x.potere) {
+    const a = CR.daPg(con(x.id), { x: 4, y: 4 }), m = nemico(5, 4), s = scontro(a, m);
+    const r = CB.azione(s, { tipo: 'potere', id: 'nodo_' + x.id, bersaglio: 'm1' }, { rng: () => 0.02 });
+    assert.ok(r.ok, x.id + r.errore); assert.ok(m.hp < 200, x.id);
+    for (const e of r.eventi) if (e.testo) assert.ok(!/undefined|NaN|null/.test(e.testo), e.testo);
+  }
+});
+
+test('Voci e sconto dell\'Ecomante salgono con i nodi', () => {
+  const voci = (nodi) => CR.daPg({ ...scheda('ecomante', 6), nodi }, { x: 1, y: 1 }).voci;
+  assert.equal(voci(fino('folla')) - voci([]), 2);
 });
 
 test('ogni nodo cambia davvero la creatura che entra nello scontro', () => {
@@ -48,7 +77,7 @@ test('ogni nodo cambia davvero la creatura che entra nello scontro', () => {
 test('un nodo chiede livello, nodo sopra, strada e punti; al campo si ricomincia', () => {
   const { S, p, fai } = tavolo(scheda('guerriero', 1));
   assert.equal(fai({ type: 'nodo', nodo: 'falciata' }), 'Prima serve Spazzata');
-  assert.equal(fai({ type: 'nodo', nodo: 'fiato_lungo' }), 'Serve il livello 2');
+  assert.equal(fai({ type: 'nodo', nodo: 'slancio' }), 'Prima serve Primo colpo');
   assert.equal(fai({ type: 'nodo', nodo: 'spalla_a_spalla' }), 'Serve la strada Muraglia');
   assert.equal(fai({ type: 'nodo', nodo: '__proto__' }), 'Nodo non valido');
   assert.equal(fai({ type: 'nodo', nodo: 'spazzata' }), null);
@@ -63,7 +92,7 @@ test('cambiando strada i suoi nodi tornano punti', () => {
   const { p, fai } = tavolo(scheda('guerriero', 8, { strada: 'muraglia', xp: D5.XP_LIVELLI[7] }));
   const n = SQ.puntiPendenti(p);
   for (const id of ['spazzata', 'spalla_a_spalla', 'muro_largo']) assert.equal(fai({ type: 'nodo', nodo: id }), null, id);
-  assert.equal(SQ.puntiPendenti(p), n - 3);
+  assert.equal(SQ.puntiPendenti(p), n - 4);
   assert.equal(fai({ type: 'strada', strada: 'boia' }), null);
   assert.deepEqual(p.nodi, ['spazzata']); assert.equal(SQ.puntiPendenti(p), n - 1);
 });

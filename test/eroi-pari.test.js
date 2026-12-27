@@ -75,3 +75,25 @@ test('la schermata di creazione passa dalla stessa strada degli eroi pronti', ()
   assert.match(crea.slice(0, 700), /R5\.creaEroe\(/);
   assert.doesNotMatch(crea.slice(0, 700), /creaPg\(/);
 });
+
+const vecchio = (classe, extra) => Object.assign(R5.creaPg({ id: 'p', owner: 'd', nome: 'Vecchio', razza: 'umano', classe, stats: VECCHIO, ...extra }), { v5e: true });
+
+test('una partita già iniziata riceve una volta sola le armi e le magie che mancavano', () => {
+  const S = siede(R5.creaEroe({ id: 'q', owner: 'd', razza: 'umano', classe: 'mago' }));
+  S.pgs.p = vecchio('ladro', { armi: ['spada_corta'] }); S.membri.push('p');
+  SQ.completaDoti(S);
+  assert.deepEqual(S.pgs.p.armi, ['stocco', 'spada_corta', 'arco_corto']);
+  S.pgs.p.armi = ['spada_corta']; // vende lo stocco e l'arco: non tornano, nemmeno risedendosi
+  SQ.completaDoti(S); assert.deepEqual(S.pgs.p.armi, ['spada_corta']);
+  assert.deepEqual(siede(JSON.parse(JSON.stringify(S.pgs.p))).pgs.p.armi, ['spada_corta']);
+  assert.deepEqual(S.pgs.q.incantesimi, D5.DOTAZIONE.mago.incantesimi);
+});
+
+test('il recupero non dà doppioni, non supera la dotazione e lascia davanti un\'arma già potenziata', () => {
+  const g = vecchio('guerriero', { armi: ['spada_lunga'] }); R5.completaDote(g); assert.deepEqual(g.armi, ['spada_lunga']);
+  const w = vecchio('warlock', { armi: ['mazza'] }); w.potenz = { mazza: 1 }; R5.completaDote(w); assert.deepEqual(w.armi, ['mazza', 'pugnale']);
+  const m = vecchio('mago', { armi: ['bastone'], incantesimi: ['dardo_fuoco', 'raggio_gelo', 'dardo_incantato', 'mani_brucianti', 'onda_tonante'] });
+  assert.deepEqual(R5.completaDote(m), []);
+  const c = vecchio('chierico', { armi: ['mazza'], incantesimi: ['cura_ferite', 'benedizione', 'fiamma_sacra', 'ristorare_inferiore'] }); c.magieFatte = 1;
+  assert.deepEqual(R5.completaDote(c), ['luce', 'parola_guaritrice']);
+});

@@ -34,7 +34,30 @@ test('camminata: si alza un piede alla volta', () => {
 });
 test('andature: lo scatto è più rapido del passo, i percorsi lunghi hanno un tetto', () => {
   assert.ok(G.durata(4, 'scatto') < G.durata(4));
-  assert.ok(G.durata(40) <= 1500);
+  assert.ok(G.durata(40) <= 2400);
+  assert.equal(G.durata(0), 0);
+});
+test('strada: curva senza spigoli, passa vicino ai centri e finisce esattamente sull\'arrivo', () => {
+  const s = G.strada([{ x: 0, z: 0 }, { x: 1, z: 0 }, { x: 2, z: 0 }, { x: 2, z: 1 }, { x: 2, z: 2 }]);
+  assert.deepEqual([s[0].x, s[0].z], [0, 0]);
+  assert.deepEqual([s[s.length - 1].x, s[s.length - 1].z], [2, 2]);
+  const L = s[s.length - 1].d;
+  assert.ok(Math.min(...s.map((p) => Math.hypot(p.x - 2, p.z))) < 0.4);
+  let prima = null;
+  for (let d = 0.01; d < L; d += L / 200) {
+    const p = G.sullaStrada(s, d), a = Math.atan2(p.dz, p.dx);
+    if (prima !== null) assert.ok(Math.abs(a - prima) < 0.45, 'svolta di colpo');
+    prima = a;
+  }
+});
+test('andamento: parte e si ferma piano, non torna mai indietro, i passi sono interi', () => {
+  assert.equal(G.andamento(0), 0);
+  assert.ok(Math.abs(G.andamento(1) - 1) < 1e-9);
+  let p = 0;
+  for (let t = 0.01; t <= 1; t += 0.01) { const v = G.andamento(t); assert.ok(v >= p && v - p < 0.02); p = v; }
+  assert.ok(G.andamento(0.05) < 0.02);
+  for (const c of [1, 2.4, 6]) assert.ok(Number.isInteger(G.quantiPassi(c)));
+  assert.ok(Math.abs(G.cammina(G.quantiPassi(3) / 2).passo) < 1e-9, 'arriva con i piedi a terra');
 });
 test('ogni potere di classe ha il suo effetto', () => {
   const ids = new Set(Object.values(PV.PRIVILEGI || PV.POTERI || {}).flat().map((p) => p.id).filter(Boolean));

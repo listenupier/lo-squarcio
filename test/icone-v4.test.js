@@ -41,7 +41,7 @@ test('ogni potere e magia ha il suo simbolo, sul disco e diverso dagli altri', (
   const PV = require('../js/dnd5e/privilegi5e.js'), ST = require('../js/dnd5e/strade5e.js'), D5 = require('../js/dnd5e/data5e.js'), AL = require('../js/dnd5e/albero5e.js');
   const voci = [...Object.values(PV.POTERI).flat().map((p) => ['pot:' + p.id, p.nome]),
     ...Object.keys(ST.STRADE).map((k) => ['pot:str_' + k, ST.STRADE[k].sei.nome]),
-    ...Object.values(D5.INCANTESIMI).map((i) => ['mag:' + i.id, i.nome]), ['pot:nodo_spazzata', 'Spazzata'], ['pot:nodo_respinta', 'Respinta']];
+    ...Object.values(D5.INCANTESIMI).map((i) => ['mag:' + i.id, i.nome]), ...Object.values(AL.TUTTI).filter((x) => x.potere).map((x) => ['pot:nodo_' + x.id, x.n])];
   assert.ok(AL && voci.length > 80, String(voci.length));
   const visti = new Map();
   for (const [k, nome] of voci) {
