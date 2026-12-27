@@ -794,7 +794,7 @@ function vistaTeatro(){
  const sc=C.scena(s);if(!sc)return null;
  const img=IMG.scena(sc)||'sfondo_'+String((s.strato??0)+1).padStart(2,'0'),reg=window.SQ_TEATRO_V2,riga=reg.SCENE[sc.id]||{};
  const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
- const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,npc=nome&&reg.FIGURE[nome]?{...reg.FIGURE[nome],nome}:null,e=c.esito;
+ const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,fig=nome&&reg.FIGURE[nome],npc=fig&&(!fig.provvisoria||fig.intera)?{...fig,nome}:null,e=c.esito;
  return {scena:sc.id,disegno:img,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
   battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:riga.guarda||((sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):''),
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
@@ -1029,13 +1029,7 @@ function magieNuove(p,s,al){const mg=SQ.magiePendenti(p);return mg>0&&al&&!s.com
 function vAlbero(p,s,al){
  const A=APP.albero,puoi=!!(al&&!s.combat&&!s.combat5e),neg=window.SQ_NEGOZIO,mg=al?SQ.magiePendenti(p):0,punti=al?SQ.puntiPendenti(p):0;
  const figura=x=>x.tipo==='magia'?(window.SQ_SCONTRO_V4?.iconaPotere?.('inc:'+x.id,x.nome)||ico('c_eco','')):neg?.immagine?neg.immagine(x.dis||x.id,'al4-img'):ico(x.tipo==='arma'?(window.SQ_ICO?.['o_'+x.id]?'o_'+x.id:'c_danno'):'c_difesa','');
- return SQ_ALBERO.vista({esci:A.da?'Negozio':'Scheda',p,punti,puoi,campo:!s||s.fase==='citta'||!al,fucina:(s?.sede||{}).fucina||0,pagina:A.pagina,sel:A.sel,tempra:A.tempra,nuovo:A.nuovo,avviso:{albero:punti>0||(al&&STRADE?.pendente(p)),corpo:0,armi:mg>0},volto:datiSchedaV4(p).volto,figura,lumite:neg?.borsa?neg.borsa(p.lumite||0):'',magieNuove:magieNuove(p,s,al),crescita:crescitaBox(p,s,al)})}
-/* multiclasse: a chi vanno i prossimi livelli. Chiuso di suo, perché chi non lo cerca non deve sceglierlo */
-function crescitaBox(p,s,al){
- if(!al||!is5e(p)||s.combat||s.combat5e)return '';const ora=p.prossima||p.classe,nome=k=>esc(D5.CLASSI[k]?.nome||k),V=SQ.classiPossibili(p);
- const tasto=c=>`<button class="bt ${c.id===ora?'sang':'leg'} magia" data-u="crescita:${esc(p.id)}:${c.id}" aria-pressed="${c.id===ora}" ${c.ok&&c.id!==ora?'':'disabled'}><b>${nome(c.id)}</b><span class="xs">${c.id===ora?'i prossimi livelli vanno qui':c.ok?esc(RUOLO5[c.id]||''):esc(c.motivo.replace(/\b(FOR|DES|COS|INT|SAG|CAR)\b/g,x=>glN(x)))}</span></button>`;
- return `<details class="al4-seconda" data-k="crescita" ${APP.aperti.has('crescita')?'open':''}><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i poteri di tutte e due, ma arrivano sempre un po\' dopo rispetto a chi ne ha una sola. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
-}
+ return SQ_ALBERO.vista({esci:A.da?'Negozio':'Scheda',p,punti,puoi,campo:!s||s.fase==='citta'||!al,fucina:(s?.sede||{}).fucina||0,pagina:A.pagina,sel:A.sel,tempra:A.tempra,nuovo:A.nuovo,avviso:{albero:punti>0||(al&&STRADE?.pendente(p)),corpo:0,armi:mg>0},volto:datiSchedaV4(p).volto,figura,lumite:neg?.borsa?neg.borsa(p.lumite||0):'',magieNuove:magieNuove(p,s,al),piano:A.piano,posto:A.posto,ruoli:RUOLO5,puntiDi:SQ.puntiPendenti})}
 /* scheda v4 (tavola di stile di Pietro): testa, caratteristiche, vita e sanità, equipaggiamento, poteri; zaino e altro sotto */
 /* dati della scheda v4 di un personaggio 5e: usati dalla scheda e dallo scontro (zaino, scheda dell'alleato) */
 function datiSchedaV4(p){
@@ -1593,8 +1587,10 @@ document.addEventListener('click',e=>{
   case 'impara':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'impara',pid,inc:id})}
   case 'albero':{const [pid,pagina]=v.split(':');if(APP.miei[pid]){APP.mio=pid;LS.set('sq_mio',pid)}APP.albero={pid,pagina:pagina||'albero',sel:'',da:APP.inNegozio?APP.tab:null};APP.tab='scheda';SFX.play('pagina');scrollTo(0,0);return render()}
   case 'albero_via':{if(APP.albero?.da)APP.tab=APP.albero.da;APP.albero=null;scrollTo(0,0);return render()}
-  case 'albero_p':{if(!APP.albero)return;Object.assign(APP.albero,{pagina:v,sel:'',tempra:null,nuovo:null});SFX.play('pagina',.6);return render()}
+  case 'albero_p':{if(!APP.albero)return;Object.assign(APP.albero,{pagina:v,sel:'',tempra:null,nuovo:null,piano:null,posto:null});SFX.play('pagina',.6);return render()}
   case 'albero_s':{if(!APP.albero)return;Object.assign(APP.albero,{sel:APP.albero.sel===v?'':v,tempra:null,nuovo:null});SFX.play('tocca',.3);return render()}
+  /* pagina Classi: si prova un piano (due posti e i livelli divisi), si conferma con l'azione «classi» */
+  case 'albero_c':{const A=APP.albero,p=A&&(S()?.pgs[A.pid]||APP.miei[A.pid]);if(!p)return;const [k,x]=v.split(':'),q=A.piano||SQ_CLASSI5E.pianoDi(p);if(k==='posto')A.posto=x;else if(k==='n')A.piano={...q,n:+x};else{A.posto=k;A.piano={...q,[k]:x||null,...(k==='seconda'&&!q.seconda&&x?{n:Math.max(1,Math.floor((p.livello||1)/2))}:{})}}SFX.play('tocca',.3);return render()}
   case 'albero_t':{if(!APP.albero)return;APP.albero.tempra=v;APP.albero.nuovo=null;SFX.play('tocca',.3);return render()}
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}
