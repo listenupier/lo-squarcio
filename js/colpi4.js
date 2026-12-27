@@ -267,8 +267,12 @@
       taglio(g, t) { // un arco dalla spalla al fianco
         const u = fra(t / 130, 0, 1), f = t > 110 ? 1 - (t - 110) / 190 : 1, testa = -2 + 2.9 * (1 - Math.pow(1 - u, 2)), coda = Math.max(-2, testa - 2.3 * Math.max(0.35, f));
         g.translate(a.x - Math.cos(ang) * 26 * G, a.y - Math.sin(ang) * 26 * G - (via ? 14 * k : 0)); g.scale(verso, 1); g.rotate(verso * Math.sin(ang) * 0.35);
-        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * f * forza; mezzaluna(g, 47 * G, 27 * G, coda, testa, ombra);
-        g.globalCompositeOperation = 'source-over'; g.globalAlpha = f * forza; mezzaluna(g, 48 * G, 13 * G, coda + 0.12, testa, osso);
+        // la lama lascia un velo che si spegne verso la coda; il filo acceso è solo sul bordo esterno, vicino alla punta
+        const velo = (r0, r1, tono, forte) => { const c = g.createRadialGradient(0, 0, r0, 0, 0, r1); c.addColorStop(0, tinta(tono, 0)); c.addColorStop(0.72, tinta(tono, forte)); c.addColorStop(1, tinta(tono, 0)); return c; };
+        g.globalCompositeOperation = 'lighter';
+        for (const [q, forte] of [[1, 0.16], [0.66, 0.22], [0.36, 0.34]]) { g.globalAlpha = f * forza; mezzaluna(g, 45 * G, 34 * G, testa - (testa - coda) * q, testa, velo(16 * G, 60 * G, ombra, forte)); }
+        g.globalAlpha = f * forza; mezzaluna(g, 50 * G, 7 * G, testa - (testa - coda) * 0.7, testa, velo(42 * G, 55 * G, osso, 0.9));
+        g.globalAlpha = f * f * forza; mezzaluna(g, 51 * G, 3 * G, testa - (testa - coda) * 0.38, testa, '#fffdf6');
       },
       punta(g, t) { // una stoccata dritta: sottile, attraversa
         const u = fra(t / 90, 0, 1), f = t > 100 ? 1 - (t - 100) / 200 : 1, L = 92 * G;
