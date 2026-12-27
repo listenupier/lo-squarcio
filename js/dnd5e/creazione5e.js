@@ -63,27 +63,14 @@
     };
   }
 
-  /* nomi da suggerire: uomo, donna */
-  const NOMI = {
-    umano: [['Aldric', 'Bertran', 'Corin', 'Edran', 'Garen', 'Osric', 'Tobren', 'Wulf'], ['Alys', 'Brenna', 'Edda', 'Ilse', 'Mirren', 'Rowena', 'Sela', 'Ysane']],
-    nano: [['Brokk', 'Dorn', 'Farin', 'Hargrim', 'Kelden', 'Orik', 'Skarn', 'Thrain'], ['Bryn', 'Dagna', 'Gerda', 'Hild', 'Kara', 'Sigrun', 'Thora', 'Vigdis']],
-    elfo: [['Aelir', 'Caladh', 'Erevan', 'Faelon', 'Ilphas', 'Naerion', 'Saelen', 'Thalor'], ['Aeris', 'Celanil', 'Elowen', 'Ithil', 'Naelis', 'Sariel', 'Thessa', 'Yllia']],
-    halfling: [['Bram', 'Corrie', 'Dodo', 'Finnic', 'Milo', 'Perrin', 'Tam', 'Wilcom'], ['Bell', 'Cora', 'Daisy', 'Lilla', 'Nella', 'Posy', 'Rosie', 'Tilla']],
-    tiefling: [['Azrel', 'Cassian', 'Damakos', 'Malrik', 'Nero', 'Sorren', 'Vael', 'Zeth'], ['Amara', 'Belith', 'Kallista', 'Lilit', 'Nyssa', 'Orianne', 'Ravel', 'Zaria']],
-    orco: [['Dench', 'Grom', 'Karg', 'Morgash', 'Ront', 'Shurn', 'Thokk', 'Urzog'], ['Baggra', 'Emen', 'Ghorza', 'Kansif', 'Myev', 'Sutha', 'Vola', 'Yevra']],
-    gnomo: [['Alvin', 'Boddy', 'Dimble', 'Fonkin', 'Gimble', 'Namfo', 'Rundar', 'Zook'], ['Bimpna', 'Caramy', 'Duvamil', 'Ellywick', 'Lorilla', 'Nissa', 'Roywyn', 'Wayla']],
-    dragonide: [['Arjhan', 'Balasar', 'Donaar', 'Ghesh', 'Kriv', 'Medrash', 'Rhogar', 'Tarhun'], ['Akra', 'Biri', 'Farideh', 'Harann', 'Kava', 'Mishann', 'Sora', 'Thava']],
-    mezzelfo: [['Adran', 'Corvan', 'Devin', 'Halric', 'Joren', 'Loran', 'Quill', 'Taren'], ['Arwin', 'Dara', 'Eliane', 'Kyra', 'Lia', 'Maelin', 'Sylva', 'Tessaly']]
-  };
-  const nomi = (razza, genere) => (NOMI[razza] || NOMI.umano)[genere === 'f' ? 1 : 0];
 
   function aCaso(rng = Math.random) {
     const uno = (l) => l[Math.floor(rng() * l.length)];
     const razza = uno(Object.keys(D5.RAZZE)), classe = uno(Object.keys(D5.CLASSI)), genere = uno(['m', 'f']);
-    return { razza, classe, genere, veste: uno(VESTI[classe]), background: uno(D5.BACKGROUND).id, semePaura: uno(D5.SEMI_PAURA).id, nome: uno(nomi(razza, genere)) };
+    return { razza, classe, genere, veste: uno(VESTI[classe]), background: uno(D5.BACKGROUND).id, semePaura: uno(D5.SEMI_PAURA).id };
   }
 
-  const SQ_CREAZIONE5E = { opzioni, dotazione, scambia, alterna, aCaso, nomi, VESTI, NOMI_VESTI, STAT };
+  const SQ_CREAZIONE5E = { opzioni, dotazione, scambia, alterna, aCaso, VESTI, NOMI_VESTI, STAT };
   if (isNode) module.exports = SQ_CREAZIONE5E;
   else root.SQ_CREAZIONE5E = SQ_CREAZIONE5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

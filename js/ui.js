@@ -1028,11 +1028,11 @@ function datiCrea(){
   armi:o.armi.map(a=>({nome:a.nome,nota:a.nota,fig:NG?.immagine(a.armi[0]),danno:'danni '+dadi(D5.ARMI[a.armi[0]])+(a.scudo?', con scudo':'')})),arma:armi,
   magie:o.magie.map(g=>({livello:g.livello,quante:g.quante,voci:g.lista.map(i=>({id:i,nome:INC[i].nome,on:noteMagie.includes(i),icona:/src="([^"]+)"/.exec(window.SQ_SCONTRO_V4?.iconaPotere?.('inc:'+i,INC[i].nome)||'')?.[1]}))})),
   competenze:{quante:o.competenze.quante,voci:o.competenze.lista.map(i=>({id:i,nome:D5.ABILITA[i].nome,on:noteComp.includes(i)}))},
-  cambiato:Object.keys(sc).length>0,voce:N.voce,nomi:CZ.nomi(N.razza,N.genere),
+  cambiato:Object.keys(sc).length>0,voce:N.voce,
   numeri:[['Vita',pg.hpMax],['Difesa',pg.ca],['Sanità',pg.sanMax]],figura:figuraGrande(chi),
   riepilogo:[['Razza',`${R.nome}, ${N.genere==='f'?'donna':'uomo'}`],['Classe',K.nome],['Passato',(D5.BACKGROUND.find(b=>b.id===N.background)||{}).nome],['Paura',(D5.SEMI_PAURA.find(b=>b.id===N.semePaura)||{}).nome],['Arma',o.armi[armi].nome],...(d.incantesimi.length?[['Magie',d.incantesimi.map(i=>INC[i].nome).join(', ')]]:[])],
   alTavolo:!!S()&&APP.mode!=='home',annulla:Object.keys(APP.miei).length>0,
-  pronti:D5.ARCHETIPI.filter(a=>EROI_RAPIDI[a.id]).map(a=>{const n=EROI_RAPIDI[a.id];return {id:a.id,nome:n[0],chi:`${D5.RAZZE[a.razza].nome}, ${D5.CLASSI[a.classe].nome}`,volto:voltoDipinto({razza:a.razza,classe:a.classe,genere:n[2]})}}),
+  pronti:D5.ARCHETIPI.filter(a=>EROI_RAPIDI[a.id]).map(a=>{const n=EROI_RAPIDI[a.id];return {id:a.id,nome:D5.RAZZE[a.razza].nome,chi:D5.CLASSI[a.classe].nome,volto:voltoDipinto({razza:a.razza,classe:a.classe,genere:n[2]})}}),
   scena:`<div class="c4-palco"><img class="c4-fondo" src="${CREA_ART}fondo.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""></div>`};
 }
 /* una scelta della creazione; cambiare classe rimette armi, magie e numeri consigliati */
@@ -1040,26 +1040,24 @@ function scegliNuovo(k,v){
  const N=nuovoV4(),sc=N.scelte,o=CZ.opzioni(N.classe),d=dotazioneNuova(N);N.voce=null;
  if(k!=='scambia')N.presa=null;
  if(k==='passo5e'){N.passo=Math.max(0,Math.min(4,+v||0));return}
- if(k==='acaso'){Object.assign(N,CZ.aCaso(),{archetipo:null,scelte:{}});return}
- if(k==='nome5e'){N.nome=v;return}
+ if(k==='acaso'){Object.assign(N,CZ.aCaso(),{archetipo:null,scelte:{}});return} /* il nome no: quello lo scrive sempre chi gioca */
  if(k==='bg'){N.background=v;return}
  if(k==='seme'){N.semePaura=v;return}
- if(k==='pronto'){const a=D5.ARCHETIPI.find(x=>x.id===v),n=EROI_RAPIDI[v];if(a&&n)Object.assign(N,{archetipo:v,razza:a.razza,classe:a.classe,genere:n[2],background:n[3],semePaura:a.semePaura,nome:n[0],veste:null,scelte:{},passo:4});return}
+ if(k==='pronto'){const a=D5.ARCHETIPI.find(x=>x.id===v),n=EROI_RAPIDI[v];if(a&&n)Object.assign(N,{archetipo:v,razza:a.razza,classe:a.classe,genere:n[2],background:n[3],semePaura:a.semePaura,veste:null,scelte:{},passo:4});return}
  if(k==='consigliato'){N.scelte={};return}
  if(k==='arma5e'){sc.armi=+v;N.voce={nome:o.armi[+v]?.nome||'',desc:o.armi[+v]?.nota||''};return}
  if(k==='magia5e'){const g=o.magie.find(x=>x.lista.includes(v));if(!g)return;const ora=sc.incantesimi||d.incantesimi;sc.incantesimi=o.magie.flatMap(x=>{const mie=ora.filter(i=>x.lista.includes(i));return x===g?CZ.alterna(mie,v,x.quante):mie});N.voce={nome:D5.INCANTESIMI[v].nome,desc:D5.INCANTESIMI[v].desc};return}
  if(k==='comp5e'){sc.competenze=CZ.alterna(sc.competenze||d.abilita,v,o.competenze.quante);const a=D5.ABILITA[v];N.voce={nome:a.nome,desc:`Nelle prove di ${a.nome} (${glN(a.stat)}) aggiungi il tuo bonus di competenza.`};return}
  if(k==='scambia'){if(!N.presa)N.presa=v;else{if(N.presa!==v)sc.stats=CZ.scambia(d.stats,N.presa,v);N.presa=null}return}
  /* da qui cambia chi sei: si smette di essere l'eroe pronto da cui si era partiti */
- if(N.archetipo){N.archetipo=null;if(Object.values(EROI_RAPIDI).some(x=>x[0]===N.nome))N.nome=''}
+ N.archetipo=null;
  if(k==='genere')N.genere=v==='f'?'f':'m';
  if(k==='razza5e'&&D5.RAZZE[v])N.razza=v;
  if(k==='classe5e'&&D5.CLASSI[v]&&v!==N.classe){N.classe=v;N.scelte={};N.veste=null}
  if(k==='veste')N.veste=+v;
  if(!CZ.VESTI[N.classe].includes(N.veste))N.veste=CZ.VESTI[N.classe][0];
- if(N.nome&&(k==='genere'||k==='razza5e')&&!CZ.nomi(N.razza,N.genere).includes(N.nome)&&Object.keys(D5.RAZZE).some(r=>['m','f'].some(g=>CZ.nomi(r,g).includes(N.nome))))N.nome='' /* un nome suggerito per un'altra stirpe non resta */;
 }
-const SCELTE_NUOVO=['passo5e','acaso','nome5e','bg','seme','pronto','consigliato','arma5e','magia5e','comp5e','scambia','genere','razza5e','classe5e','veste'];
+const SCELTE_NUOVO=['passo5e','acaso','bg','seme','pronto','consigliato','arma5e','magia5e','comp5e','scambia','genere','razza5e','classe5e','veste'];
 const inCreaV4=()=>document.documentElement.dataset.ui==='aaa'&&!!(CZ&&D5&&R5&&window.SQ_CREA_V4)&&APP.tab==='scheda';
 const vCreaV4=()=>SQ_CREA_V4.vista(datiCrea());
 /* apre una partita nuova con questo eroe: da solo si comincia subito, con gli amici si aspetta nella Lobby */

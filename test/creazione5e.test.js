@@ -78,7 +78,7 @@ test('a caso: combinazione sempre valida e mai la figura di un eroe pronto', () 
     assert.ok(D5.RAZZE[x.razza] && D5.CLASSI[x.classe] && ['m', 'f'].includes(x.genere) && CZ.VESTI[x.classe].includes(x.veste));
     assert.ok(D5.BACKGROUND.some((b) => b.id === x.background) && D5.SEMI_PAURA.some((b) => b.id === x.semePaura));
     assert.match(S4.dipinta(x, false).file, /^generici\//);
-    assert.ok(CZ.nomi(x.razza, x.genere).includes(x.nome));
+    assert.equal('nome' in x, false); // il nome lo scrive chi gioca (Pietro, 27 dic)
   }
 });
 
