@@ -756,7 +756,7 @@
         const vela = entry.vela === undefined ? 1 : entry.vela;
         if (f.userData.vela !== vela) { f.userData.vela = vela; [1, 0.4, 0.62].forEach((o, i) => { f.children[i].material.opacity = o * vela; }); }
       } else {
-        const eroe = f.userData.eroe;
+        const eroe = f.userData.eroe, corpo = f.userData.corpo;
         f.rotation.set(0, 0, posa.inclina - posa.dir * posa.piega * 0.7);
         f.scale.set(SCALA_ISO, SCALA_ISO * posa.alto, SCALA_ISO);
         f.position.y += posa.y;
@@ -767,6 +767,15 @@
           f.children.forEach((m) => { m.rotation.y = entry.rotta || 0; });
           root.SQ_EROE3D.piega(eroe.dati, posa.mosse || [['riposo', 0, 1]], a.position.array, a.normal.array, eroe.ossa);
           a.position.needsUpdate = a.normal.needsUpdate = true;
+        } else if (corpo) {
+          const K = root.SQ_CORPO3D, s = corpo.scala * (state.ingrandita || 1), ro = entry.rotta || 0;
+          f.scale.setScalar(s);
+          f.rotation.set(0, ro, posa.inclina, 'ZYX');
+          f.position.y += 0.5 * s; // il modello ha il centro a metà altezza
+          const sk = K.scheletro(posa.corpo || K.riposo(0), corpo.chi);
+          K.matrici(sk, corpo.ossa.boneMatrices);
+          corpo.ossa.update();
+          corpo.pezzi.forEach((m) => K.matriceArma(sk, corpo.chi, 'D', 1 / corpo.chi.metri, m.matrix.elements));
         } else f.children.forEach((m) => { m.rotation.y = g + entry.verso * 0.5; });
         if (entry.ombraVera) {
           const a = S.assi(g);
@@ -778,7 +787,7 @@
           entry.ombraVera.matrix.copy(schiaccia).multiply(f.matrix).multiply(f.children[0].matrix);
         }
       }
-      const alto = f.userData.altezza * (d ? 1 : f.userData.eroe ? state.ingrandita || 1 : SCALA_ISO);
+      const alto = f.userData.altezza * (d ? 1 : f.userData.eroe || f.userData.corpo ? state.ingrandita || 1 : SCALA_ISO);
       entry.standee.position.y = alto * 0.5;
       const y = (alto * 0.5) * S.COS + 0.13;
       entry.hpBg.position.y = y;
@@ -866,10 +875,11 @@
     }
 
     function togliFigura(entry) {
-      if (entry.ombraVera) { entry.root.remove(entry.ombraVera); entry.ombraVera.material.dispose(); entry.ombraVera = null; }
+      if (entry.ombraVera) { entry.root.remove(entry.ombraVera); entry.ombraVera.traverse((m) => { if (m.material) m.material.dispose(); }); entry.ombraVera = null; }
       if (!entry.figura) return;
       if (entry.figura.userData.dipinta) entry.figura.children.forEach((m) => m.geometry.dispose());
       if (entry.figura.userData.eroe) entry.figura.userData.eroe.geo.dispose();
+      if (entry.figura.userData.corpo) entry.figura.userData.corpo.ossa.dispose();
       entry.root.remove(entry.figura);
       entry.figura.children.forEach((m) => m.material.dispose());
       entry.figura = null;
@@ -880,6 +890,7 @@
     const materiali = new Map();
     const senza3d = new Set(); // personaggi il cui modello non si è caricato
     function vestiPedina(entry, aspetto) {
+      if (state.v4 && state.v4.corpo3d && vestiCorpo(entry, aspetto)) return;
       if (state.v4 && state.v4.eroe3d && vestiEroe(entry, aspetto)) return;
       if (state.v4 && state.v4.figure !== 'modelli' && vestiDipinta(entry, aspetto)) return;
       vestiModello(entry, aspetto);
@@ -924,6 +935,52 @@
         entry.standee.children[0].visible = false;
         requestRender();
       }, () => { if (entry.chiaveFigura === chiave) { senza3d.add(chi); entry.chiaveFigura = ''; vestiPedina(entry, aspetto); } });
+      return true;
+    }
+    /* corpo 3D vero (js/corpo3d.js): pelle, sagoma dietro gli ostacoli e ombra usano le stesse ossa; l'arma in mano è un modello a parte */
+    function vestiCorpo(entry, aspetto) {
+      const K = root.SQ_CORPO3D, d = S4().dipinta(aspetto, false), chi = d && d.file;
+      if (!K || !chi || !K.CHI[chi] || senza3d.has('corpo/' + chi)) return false;
+      const arma = K.armaDi(aspetto.arma), chiave = ['corpo3d', chi, arma.id, arma.grado, arma.tempra].join('/');
+      if (entry.chiaveFigura === chiave) return true;
+      entry.chiaveFigura = chiave;
+      Promise.all([K.carica(chi), K.caricaArma(arma.id)]).then(([dati, ferro]) => {
+        if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
+        const foto = (nome, img, giu) => {
+          if (!materiali.has(nome)) { const t = new THREE.Texture(img); t.flipY = giu; t.anisotropy = 4; t.needsUpdate = true; materiali.set(nome, t); }
+          return materiali.get(nome);
+        };
+        const tieni = (nome, fa) => { if (!geometrie.has(nome)) geometrie.set(nome, fa()); return geometrie.get(nome); };
+        const geo = tieni('corpo3d/' + chi, () => K.geometria(THREE, dati, false)), ossa = K.ossatura(THREE);
+        const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa });
+        const scuro = () => new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth });
+        // tante parti si sovrappongono: col minimo il pavimento si scurisce una volta sola
+        const nero = () => new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+        const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true) }, ossa: true }), ossa);
+        const dietro = K.pelle(THREE, geo, scuro(), ossa), ombra = K.pelle(THREE, geo, nero(), ossa);
+        const nomiArma = ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
+        const pezzi = [new THREE.Mesh(gArma, vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
+        if (arma.grado > 1) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
+        corpo.renderOrder = 6; dietro.renderOrder = 5;
+        const g = new THREE.Group(), ombraArma = new THREE.Mesh(gArma, nero());
+        g.add(corpo, dietro, ...pezzi);
+        g.userData.corpo = { chi: K.CHI[chi], ossa, pezzi: [...pezzi, ombraArma], scala: d.alto * 1.07, memoria: {} };
+        g.userData.altezza = d.alto * 1.2;
+        [...pezzi, ombraArma].forEach((m) => { m.matrixAutoUpdate = false; m.renderOrder = 6; });
+        g.traverse((m) => { m.frustumCulled = false; });
+        togliFigura(entry);
+        entry.figura = g;
+        entry.root.add(g);
+        const o = new THREE.Group();
+        o.add(ombra, ombraArma);
+        o.matrixAutoUpdate = false;
+        o.children.forEach((m) => { m.renderOrder = 3; m.frustumCulled = false; });
+        entry.ombraVera = o;
+        entry.root.add(o);
+        entry.standee.material.visible = false;
+        entry.standee.children[0].visible = false;
+        requestRender();
+      }).catch(() => { if (entry.chiaveFigura === chiave) { senza3d.add('corpo/' + chi); entry.chiaveFigura = ''; vestiPedina(entry, aspetto); } });
       return true;
     }
     function vestiModello(entry, aspetto) {
@@ -1052,9 +1109,15 @@
         vivo = true;
       }
       const chi = entry.figura && entry.figura.userData;
-      if (chi && (chi.eroe || (chi.dipinta && chi.dipinta.otto))) {
+      if (chi && (chi.eroe || chi.corpo || (chi.dipinta && chi.dipinta.otto))) {
         const m = entry.moto, g = entry.gesti.find((q) => now > q.inizio);
         if (chi.eroe) p.mosse = root.SQ_EROE3D.mosse(now, m ? G.andamento((now - m.start) / m.ms, m.rampa) * m.lungo : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
+        if (chi.corpo) {
+          const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
+          const avanti = g ? G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms).avanti * g.forza : 0;
+          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, dMax: 0.4 * g.forza / s } }, chi.corpo.memoria);
+          if (g && g.nome === 'colpo3d') p.y = 0;
+        }
         // da fermo resta un po' voltato verso chi guarda, così si vede il viso; quando cammina o colpisce va dritto dove deve
         const meta = m || g ? rottaVera(entry) : rottaDaFermo(entry);
         if (entry.rotta === undefined) entry.rotta = meta;
@@ -1099,7 +1162,8 @@
           const parte = Math.max(0, ...[chi, su].map((e) => (e.moto ? e.moto.start + e.moto.ms - ora : 0))); // prima si arriva, poi si colpisce
           if (c4 && c4.come === 'addosso') attesa = Math.max(0, (chi.arrivo || 0) - ora); // il gesto è già stato fatto: qui il danno arriva
           else {
-            const nome = (c4 && C.gesto(c4, ev.crit)) || (ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : ev.crit ? 'colpaccio' : 'affondo');
+            const suoCorpo = chi.figura && chi.figura.userData.corpo && (c4 ? c4.come === 'mischia' : ev.stileVfx !== 'arcano' && ev.stileVfx !== 'arco' && d.lontano <= 2.4);
+            const nome = (suoCorpo && 'colpo3d') || (c4 && C.gesto(c4, ev.crit)) || (ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : ev.crit ? 'colpaccio' : 'affondo');
             // chi è in diagonale o ha un'arma lunga deve entrare di più, o il colpo cade a vuoto a metà casella
             const vicino = c4 ? c4.come === 'mischia' : d.lontano < 2.4;
             chi.poi = null;

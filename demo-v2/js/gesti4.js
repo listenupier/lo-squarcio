@@ -79,6 +79,8 @@
     affondo: { ms: 640, colpo: 0.4, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.26, -0.13], [0.4, 0.46], [0.56, 0.4], [1, 0]]), piega: chiavi(t, [[0, 0], [0.26, -0.17], [0.4, 0.24], [0.56, 0.18], [1, 0]]), alto: chiavi(t, [[0, 1], [0.26, 0.93], [0.4, 1.03], [1, 1]]), passo: chiavi(t, [[0.2, 0], [0.36, 0.9], [0.5, 0], [1, 0]]) }) },
     /* il critico: carica più a lungo, entra più a fondo e resta piantato nel colpo */
     colpaccio: { ms: 1000, colpo: 0.46, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.62], [0.68, 0.56], [1, 0]]), piega: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.36], [0.68, 0.3], [1, 0]]), alto: chiavi(t, [[0, 1], [0.22, 0.9], [0.36, 1.1], [0.46, 0.97], [1, 1]]), y: chiavi(t, [[0.22, 0], [0.38, 0.2], [0.46, 0], [1, 0]]), passo: chiavi(t, [[0.26, 0], [0.4, 1], [0.5, 0], [1, 0]]) }) },
+    /* il colpo d'ascia dei corpi 3D veri: qui solo quanto avanza il corpo, il resto lo fa js/corpo3d.js */
+    colpo3d: { ms: 1500, colpo: 560 / 1500, posa: (t) => ({ avanti: 0.4 * chiavi(t * 1500, [[0, 0], [170, -0.05], [380, -0.08], [470, 0.45], [560, 1], [1020, 0.98], [1400, 0], [1500, 0]]) }) },
     /* di punta: raccolta breve, tutto il corpo dietro la lama, rientro svelto */
     stoccata: { ms: 560, colpo: 0.42, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.27, -0.12], [0.42, 0.52], [0.54, 0.46], [1, 0]]), piega: chiavi(t, [[0, 0], [0.27, -0.08], [0.42, 0.3], [0.54, 0.24], [1, 0]]), alto: chiavi(t, [[0, 1], [0.27, 0.9], [0.42, 0.95], [1, 1]]), passo: chiavi(t, [[0.22, 0], [0.38, 1], [0.52, 0.2], [1, 0]]) }) },
     /* mazza, ascia, martello: si alza tutto indietro, poi cala con il peso e resta giù un attimo */
