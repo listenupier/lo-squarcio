@@ -20,7 +20,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | 1-8 giocatori su telefoni e reti diverse | PARZIALE | solo simulati; telefoni veri: serve Pietro |
 | Stile dipinto uguale ovunque | ESTERNO | 91 disegni a china in attesa di ChatGPT |
 | Suono riconoscibile per luogo | PARZIALE | ambienti ed effetti montati; mai ascoltati su altoparlante di telefono; musica assente |
-| Bersagli da 48 punti a 844×390 | APERTO | portati a 44 il 24 dic; il mandato chiede 48: da misurare |
+| Bersagli da 48 punti a 844×390 | FATTO | 73 schermate misurate, `css/dito.css`; eccezione: facce dell'ordine di turno |
 | Master IA con chiave vera | PARZIALE | provato solo con risposte finte |
 
 ## Piano di tutto ciò che manca (ordine)
