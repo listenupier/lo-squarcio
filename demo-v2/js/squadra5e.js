@@ -8,6 +8,7 @@
    «stella»: si cammina finché la folla canta e ci si ferma quando tace; uno solo vede arrivare il silenzio.
    «indizi»: una fila da ricostruire; ogni telefono ha indizi diversi, e si incide solo se sono tutti d'accordo.
    «specchi»: un raggio da portare su due nomi voltando schegge, ognuno le sue; chi dorme lo sa un telefono solo.
+   «conchiglie»: ogni voce è rotta in due, in mano a due persone; si riconoscono a orecchio.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -497,6 +498,59 @@ const SPECCHI={
   if(g.fine)return null;const L=archivio(G,g.id,S.c.seme),s=stradaLuce(L,g.versi,g.presi);if(!s||!s.length)return null;const p=m[s[0]%m.length];return p.id===salvo?null:{pid:p.id,k:'volta',v:s[0],da:g.giro}}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI,specchi:SPECCHI},archivio,raggio,stradaLuce,filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- conchiglie ---------- */
+/* Ogni voce è rotta in due conchiglie, sempre in mano a due persone diverse. Le proprie si riascoltano quanto si vuole; quella posata sull'altare la sentono tutti, una volta.
+   Le voci si somigliano a due a due: cambia una nota sola. */
+const NOTE=[196,233.1,261.6,293.7,349.2,392,466.2],SILLABE=5,coppieDi=n=>Math.max(5,n),stonate=n=>n<=5?3:4;
+const nastri={};
+function vociDi(id,seme,quante){
+ const k=id+':'+seme+':'+quante;if(nastri[k])return nastri[k];const r=caso('voci:'+k),l=[],c=m=>m.join();
+ while(l.length<quante){
+  let m;if(l.length%2){m=l[l.length-1].slice();const i=1+Math.floor(r()*(SILLABE-1));let v;do v=Math.floor(r()*NOTE.length);while(Math.abs(v-m[i])<2);m[i]=v}
+  else m=Array.from({length:SILLABE},()=>Math.floor(r()*NOTE.length));
+  if(new Set(m).size<3||m.some((v,i)=>i&&v===m[i-1])||l.some(q=>c(q)===c(m))){if(l.length%2&&r()<.1)l.pop();continue}
+  l.push(m)}
+ return nastri[k]=mescola(l,r);
+}
+/* conchiglie 2k e 2k+1: la stessa voce. Date in giro una a testa, le due metà non toccano mai alla stessa persona */
+const diChi=(s,ids)=>ids[s%ids.length];
+const CONCHIGLIE={
+ nuovo:()=>({via:false,pronti:{},coppie:0,zitte:[],altare:null,giro:0,errori:0,max:0,esito:null}),
+ agisci(G,g,x){
+  const ids=x.m.map(p=>p.id);
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti pronti'};g.via=true;g.coppie=coppieDi(ids.length);g.max=stonate(ids.length);return{g,segna:{via:true}}}
+  if(x.k==='batti')return{nulla:true};
+  if(x.da!==g.giro)return{nulla:true};
+  if(x.k==='riprendi'){if(!g.altare||g.altare.pid!==x.pid)return{nulla:true};g.altare=null;g.giro++;return{g,segna:{pid:x.pid,ripresa:true}}}
+  if(x.k!=='posa')return{errore:'Azione non disponibile'};
+  if(!Number.isInteger(x.v)||x.v<0||x.v>=g.coppie*2)return{errore:'Conchiglia non valida'};
+  if(g.zitte.includes(x.v)||g.altare&&g.altare.s===x.v)return{nulla:true};
+  if(diChi(x.v,ids)!==x.pid)return{errore:'Quella conchiglia ce l\'ha qualcun altro'};
+  g.giro++;
+  if(!g.altare||g.altare.pid===x.pid&&ids.length>1){g.altare={s:x.v,pid:x.pid};return{g,segna:{pid:x.pid,posa:x.v}}}
+  const prima=g.altare,uguali=prima.s>>1===x.v>>1;g.altare=null;g.esito={uguali,a:prima.pid,b:x.pid};
+  if(uguali){g.zitte.push(prima.s,x.v);if(g.zitte.length>=g.coppie*2)g.fine='bene';return{g,segna:{pid:x.pid,posa:x.v,uguali:true}}}
+  g.errori++;if(g.errori>=g.max)g.fine='male';return{g,segna:{pid:x.pid,posa:x.v,uguali:false},effetto:{eco:1}};
+ },
+ vista(G,g,m,pid,S){
+  const ids=m.map(p=>p.id),n=Math.max(1,ids.length),coppie=g.via?g.coppie:coppieDi(n),voci=vociDi(g.id,S.c.seme,coppie),nome=id=>(m.find(p=>p.id===id)||{}).nome||'',tutte=[...Array(coppie*2).keys()];
+  /* l'ordine in mano non deve dire quale va con quale */
+  const mano=mescola(tutte.filter(s=>ids.length&&diChi(s,ids)===pid),caso('mano:'+S.c.seme+pid));
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:ids.filter(p=>g.pronti[p]).length,giro:g.giro,mie:mano.map(s=>({s,voce:voci[s>>1],zitta:g.zitte.includes(s),posata:!!g.altare&&g.altare.s===s})),
+   altare:g.altare?{s:g.altare.s,nome:nome(g.altare.pid),mia:g.altare.pid===pid,voce:voci[g.altare.s>>1]}:null,altri:m.filter(p=>p.id!==pid).map(p=>({nome:p.nome,n:tutte.filter(s=>diChi(s,ids)===p.id&&!g.zitte.includes(s)).length})),
+   fatte:g.zitte.length/2,coppie,errori:g.errori,max:g.via?g.max:stonate(n),sbaglio:G.sbaglio,parole:G.parole};
+ },
+ dette:()=>[],
+ /* i compagni finti hanno buon orecchio: rispondono a quella sull'altare, e intanto si trovano fra loro */
+ compagno(G,g,m,salvo){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const ids=m.map(p=>p.id);
+  if(g.altare){const v=g.altare.s^1,pid=diChi(v,ids);return pid===salvo?null:{pid,k:'posa',v,da:g.giro}}
+  const libere=[...Array(g.coppie).keys()].filter(c=>!g.zitte.includes(c*2)),c=libere.find(c=>diChi(c*2,ids)!==salvo&&diChi(c*2+1,ids)!==salvo);
+  if(c!==undefined)return{pid:diChi(c*2,ids),k:'posa',v:c*2,da:g.giro};
+  return null}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI,specchi:SPECCHI,conchiglie:CONCHIGLIE},vociDi,diChi,NOTE,archivio,raggio,stradaLuce,filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

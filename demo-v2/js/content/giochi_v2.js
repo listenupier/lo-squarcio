@@ -114,6 +114,24 @@ const GIOCHI={
     ok:{testo:'Il nodo è vecchio e cede al secondo colpo. L\'uomo non si muove finché la torcia non tocca il legno. Poi si lascia cadere all\'indietro, addosso a voi. La catasta brucia lo stesso, con il palo vuoto in mezzo, e per tutta la quarta strofa gli Ymrathi cantano a occhi chiusi.',xp:140,segno:'c10_condannato_salvo',vai:'c10_gola'}}],
    pesi:[{scene:['c10_scelta'],se:{segno:'c10_sotto_catasta'},vita:.9,testo:'I Ghel guardano la folla. Voi siete già davanti.'}]}
  },
+ c12_voci:{
+  tipo:'conchiglie',titolo:'Due volte la stessa voce',
+  testo:'Dietro l\'altare c\'è una nicchia piena di conchiglie più piccole. Dentro ognuna c\'è una voce, e la stessa voce è in un\'altra conchiglia, uguale nota per nota. «Se le mettete vicine tacciono», dice la donna Selvana. «Se sbagliate, chiamano.»',
+  regola:'Toccate le vostre conchiglie per ascoltarle. Trovate chi ha la stessa voce: canticchiatela, descrivetela. Poi posatele sull\'altare, una a testa.',
+  regolaSolo:'Tocca le conchiglie per ascoltarle. Posa sull\'altare, una dopo l\'altra, le due con la stessa voce.',
+  comincia:'Prendete le conchiglie',
+  parole:{posa:'Posa sull\'altare',riprendi:'Riprendi',tocca:'Tocca una conchiglia e ascolta',chi:'Chi ha la stessa voce?',altrui:'ha posato una voce. È uguale a una delle tue?',tua:'La tua è sull\'altare. Chi ha la stessa voce?',secondaSolo:'Adesso quella uguale',tace:'Tacciono.',chiama:'Non era la stessa. Sotto, qualcosa ha sentito.',vicine:'Quanto manca prima che vi senta',mute:'Voci riunite',finite:'Le tue tacciono. Ascolta con gli altri.'},
+  sbaglio:'Le due voci si toccano e non combaciano. Il suono scende sotto il pavimento, e qualcosa, sotto, si volta.',
+  fine:{
+   bene:{segno:'c12_voci_riunite',xp:40,titolo:'Tutte zitte',testo:'L\'ultima coppia tace, e il silenzio che resta non è la quiete di prima. È più piccolo, e onesto. Adesso si sente quello che le voci coprivano: un respiro solo, enorme, che parte da sotto l\'altare e finisce molto lontano.'},
+   male:{segno:'c12_voci_chiamano',eco:1,titolo:'Chiamano',testo:'Le conchiglie rimaste cominciano tutte insieme. Non chiamano voi. Chiamano sotto. L\'acqua del pozzo, che non bagnava, vi lascia un anello scuro intorno alle caviglie.'}},
+  poi:{
+   testi:[{scena:'c12_scelta',req:{segno:'c12_voci_riunite'},testo:'La donna guarda la nicchia, e le conchiglie zitte. Per un attimo il sorriso le scivola. «Non lo aveva mai fatto nessuno», dice.'},
+    {scena:'c12_scelta',req:{segno:'c12_voci_chiamano'},testo:'Avete ancora in testa una di quelle voci. Uno di voi la sta canticchiando, e non se ne accorge.'}],
+   scelte:[{scena:'c12_voci',t:'Restate in ascolto del respiro, senza rispondere',req:{segno:'c12_voci_riunite'},prova:null,
+    ok:{testo:'Contate il respiro come lo conterebbe Ilwen. Dentro ci sono tutti i nomi, uno sull\'altro, e dicono la stessa cosa: «Siamo nel corpo». Poi il respiro riprende il suo passo. Non vi ha sentiti. Non c\'era più nessuno a chiamarlo.',xp:90,segno:'c12_voci_ascoltate',vai:'c12_scelta'}}],
+   pesi:[{scene:['c12_voci'],se:{segno:'c12_voci_riunite'},vita:.88,testo:'Le voci tacciono. Aurgon vi cerca a orecchio, e non trova niente.'}]}
+ },
  c13_ingresso:{
   tipo:'candele',titolo:'Le candele di Noruun',
   testo:'Prima di lasciarvi passare, i Noruuni vi mettono in mano delle candele. Vanno accese dalla più bassa alla più alta, tutte, anche quelle degli altri. Nessuno vi spiega come si fa a sapere quando tocca a voi. È quella, la prova.',
