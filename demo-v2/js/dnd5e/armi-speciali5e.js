@@ -229,7 +229,16 @@
   /* ---- Effetti ---- */
   // vale per una scheda (p.speciali) e per una creatura dello scontro (c.speciali: elenco di id, c.adatte: quelle giuste per lui)
   // strade, nodi dell'albero e tempre (strade5e.js, albero5e.js) usano gli stessi mattoni: voce() trova sia gli oggetti sia loro
-  const voce = (id) => def(id) || AL.voce(id);
+  // e così il tratto di ogni arma comune (D5.ARMI): «tratto:spadone»
+  const TRATTI = {};
+  for (const a of Object.values(D5.ARMI)) TRATTI[`tratto:${a.id}`] = { n: a.tratto.n, posto: 'tratto', arma: a.id, per: {}, fx: a.tratto.fx, aff: [], t: a.tratto.t };
+  const voce = (id) => def(id) || (Object.prototype.hasOwnProperty.call(TRATTI, id) ? TRATTI[id] : AL.voce(id));
+  // l'arma in mano: la prima dell'elenco (il Sussurro e gli artigli non sono armi)
+  const inMano = (c) => (c.attacchi || []).find((a) => a.speciale || D5.ARMI[a.id]) || null;
+  // creatura5e carica questo file: si chiede solo quando serve
+  const attacchiPerAzione = (c) => (isNode ? require('./creatura5e.js') : root.SQ_CREATURA5E).attacchiPerAzione(c);
+  const trattoDi = (a) => { const t = a && TRATTI[`tratto:${a.base || a.id}`]; return t ? { n: t.n, t: t.t } : null; };
+  const conArma = (v, a) => Boolean(a) && (v.arma === a.id || (v.posto === 'tratto' && v.arma === a.base));
   function effetti(x) {
     if (Array.isArray(x.speciali)) return x.speciali.flatMap((id) => [...voce(id).fx, ...((x.adatte || []).includes(id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
     return [...portate(x), ...AL.effetti(x)].flatMap((id) => [...voce(id).fx, ...(adatto(x, id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
@@ -239,8 +248,14 @@
   const somma = (x, fa) => di(x, fa).reduce((t, e) => t + e.n, 0);
   const cresce = (c, e) => e.n + grado(c.livello);
   // l'effetto riguarda questo attacco? arma = quella speciale, magia = magie, corpo = da vicino con o senza arma
-  const riguarda = (e, attacco) => (e.per === 'tutto' ? true : e.per === 'magia' ? Boolean(attacco.magia)
-    : e.per === 'corpo' ? attacco.tipo === 'mischia' && !attacco.magia : !def(e.id) ? !attacco.magia && (!voce(e.id).arma || voce(e.id).arma === attacco.id) : attacco.speciale === e.id);
+  function riguarda(e, attacco, chi) {
+    const v = voce(e.id);
+    if (v.posto === 'tratto') return e.per === 'magia' ? Boolean(attacco.magia && chi && conArma(v, inMano(chi))) : !attacco.magia && conArma(v, attacco);
+    if (e.per === 'tutto') return true;
+    if (e.per === 'magia') return Boolean(attacco.magia);
+    if (e.per === 'corpo') return attacco.tipo === 'mischia' && !attacco.magia;
+    return def(e.id) ? attacco.speciale === e.id : !attacco.magia && (!v.arma || v.arma === attacco.id);
+  }
 
   // CA della scheda (rules5e.calcolaCA)
   function armaturaDi(pg) {
@@ -262,13 +277,15 @@
       id, speciale: id, base: s.base, nome: s.n, tipo: a.tipo === 'distanza' ? 'distanza' : 'mischia',
       bonus: mod + (saUsare(pg, id) ? R5.pb(pg.livello || 1) : 0) + su + n('colpire'),
       danno: [a.danno[0], a.danno[1], mod + su], tipoDanno: AL.tipoTempra(pg, id) || (tipo ? tipo.tipo : a.dannoTipo),
-      portata: fx.some((e) => e.fa === 'portata') ? 2 : 1, gittata: a.gittata ? [...a.gittata] : null, leggera: prop.includes('leggera')
+      portata: fx.some((e) => e.fa === 'portata') || prop.includes('portata') ? 2 : 1, gittata: a.gittata ? [...a.gittata] : null, leggera: prop.includes('leggera'), dueMani: prop.includes('due_mani')
     };
   }
 
   // scheda del PG → creatura dello scontro (la CA è già nella scheda)
   function applica(c, pg) {
-    const ids = [...portate(pg), ...AL.effetti(pg)];
+    const mia = pg.speciali && def(pg.speciali.arma);
+    const armi = [...new Set([...(mia ? [mia.base] : []), ...(pg.armi || [])])].filter((a) => D5.ARMI[a]);
+    const ids = [...portate(pg), ...AL.effetti(pg), ...armi.map((a) => `tratto:${a}`)];
     if (!ids.length) return c;
     c.speciali = ids;
     c.adatte = ids.filter((id) => adatto(pg, id));
@@ -296,6 +313,8 @@
     offeso: (a, b) => ((a.usiSpeciali || {}).offeso || []).includes(b.id),
     capo: (a, b) => b.ruolo === 'capo' || b.ruolo === 'boss',
     grande: (a, b) => eGrande(b),
+    rincorsa: (a) => (a.passi || 0) >= 3,
+    fermo: (a) => !a.passi,
     compagno: (a, b, creature) => vicini(creature, b, a.lato).some((o) => o.id !== a.id)
   };
 
@@ -307,18 +326,24 @@
   const svantaggio = (att, bers) => (di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
   const critico = (att, attacco) => di(att, 'critico').filter((e) => riguarda(e, attacco)).length;
   // compagni protetti da chi sta accanto, e chi si copre le spalle
-  const caInPiu = (bers, creature) => {
+  const caInPiu = (bers, creature, attacco) => {
     if (bers.lato !== 'pg') return 0;
     const amici = vicini(creature, bers, bers.lato);
-    return amici.reduce((t, o) => t + somma(o, 'guardia'), 0) + (amici.length ? somma(bers, 'spalla') : 0);
+    return amici.reduce((t, o) => t + somma(o, 'guardia'), 0) + (amici.length ? somma(bers, 'spalla') : 0) + (CO.ha(bers, 'in_guardia') ? 1 : 0) + (attacco && attacco.tipo === 'mischia' ? di(bers, 'para').filter((e) => conArma(voce(e.id), inMano(bers))).reduce((t, e) => t + e.n, 0) : 0) - (bers.scudoGiu ? 2 : 0);
   };
+
+  // +2 contro chi è ben protetto: si guarda la sua Classe Armatura scritta
+  const fora = (att, bers, attacco) => (bers.ca >= 15 ? di(att, 'fora').filter((e) => riguarda(e, attacco)).reduce((t, e) => t + e.n, 0) : 0);
+  // un colpo mancato che ferisce lo stesso: quanto il bonus della caratteristica
+  const striscio = (att, attacco) => (di(att, 'striscio').some((e) => riguarda(e, attacco)) ? Math.max(1, attacco.danno[2] || 0) : 0);
+  const seconda = (att, attacco) => di(att, 'seconda').some((e) => riguarda(e, attacco));
 
   function danniExtra(att, bers, attacco, { crit, rng, creature }) {
     const out = { danni: 0, note: [] };
     if (!att.speciali) return out;
     const per = {};
     for (const e of effetti(att)) {
-      if (!['dado', 'danno'].includes(e.fa) || !riguarda(e, attacco)) continue;
+      if (!['dado', 'danno'].includes(e.fa) || !riguarda(e, attacco, att)) continue;
       if (e.fa === 'danno') per[e.id] = (per[e.id] || 0) + cresce(att, e);
       else if (QUANDO[e.se](att, bers, creature, e)) per[e.id] = (per[e.id] || 0) + R5.tiraDadi([grado(att.livello), e.f, 0], { crit, rng }).tot;
     }
@@ -339,6 +364,9 @@
     return voce(e.id).n;
   }
   function dopoTiro(att, bers, attacco) {
+    if (attacco.dueMani && att.conScudo) att.scudoGiu = true;
+    CO.togli(att, 'fiaccato');
+    CO.togli(bers, 'incalzato', att.id);
     const segna = (c, k, id) => { const u = usi(c); if (!(u[k] || []).includes(id)) u[k] = [...(u[k] || []), id]; };
     if (di(att, 'vantaggio').some((e) => riguarda(e, attacco))) segna(att, 'visti', bers.id);
     if (di(bers, 'sfugge').length) segna(bers, 'cercato', att.id);
@@ -383,6 +411,48 @@
     }
   }
 
+  /* i tratti delle armi comuni, dopo un colpo a segno su un nemico ancora in piedi */
+  const immobile = (b) => eGrande(b) || b.ruolo === 'capo' || b.ruolo === 'boss';
+  // una casella via da chi colpisce (o verso di lui), se è libera
+  function sposta(s, att, bers, verso) {
+    const dx = Math.sign(bers.x - att.x) * verso, dy = Math.sign(bers.y - att.y) * verso, q = { x: bers.x + dx, y: bers.y + dy };
+    if (!G.libera(s.mappa, q.x, q.y) || Object.values(s.creature).some((o) => o !== bers && o.stato !== 'morto' && o.x === q.x && o.y === q.y)) return false;
+    bers.x = q.x;
+    bers.y = q.y;
+    return true;
+  }
+  function tratto(s, att, bers, attacco, mia, eventi, rng, H, parola) {
+    const e = (fa) => { const x = mia(fa); return x && voce(x.id).posto === 'tratto' ? x : null; }, volta = (k) => una(att, 't', 'tratto:' + k);
+    // chi colpisce più volte non se lo allontana prima di aver finito
+    const finito = !s.turno || (s.turno.attacchiRimasti > 0 ? s.turno.attacchiRimasti <= 1 : attacchiPerAzione(att) <= 1);
+    if (e('spinge') && (finito || attacco.tipo === 'distanza') && !immobile(bers) && libera(att, 't', 'tratto:spinge') && sposta(s, att, bers, 1)) { volta('spinge'); parola('indietro', `${attacco.nome} ricaccia indietro ${bers.nome}.`); }
+    if (e('tira') && !immobile(bers) && G.distanza(att, bers) > 1 && libera(att, 't', 'tratto:tira') && sposta(s, att, bers, -1)) { volta('tira'); parola('trascinato', `${attacco.nome} trascina ${bers.nome} più vicino.`); }
+    if (e('fiacca') && !CO.ha(bers, 'fiaccato')) { CO.aggiungi(bers, 'fiaccato', { fonte: att.id, scade: { quando: 'fine', di: bers.id } }); parola('intontito', `${bers.nome} è intontito: il prossimo attacco lo fa con svantaggio.`); }
+    if (e('incalza')) CO.aggiungi(bers, 'incalzato', { fonte: att.id, dati: { turni: 2 } });
+    if (e('in_guardia') && !CO.ha(att, 'in_guardia')) CO.aggiungi(att, 'in_guardia', { fonte: att.id, scade: { quando: 'inizio', di: att.id } });
+    const lento = e('rallenta');
+    if (lento && (lento.n < 9 || (!immobile(bers) && volta('inchioda')))) {
+      CO.aggiungi(bers, 'rallentato', { fonte: att.id, scade: { quando: 'fine', di: bers.id }, dati: { n: lento.n } });
+      parola(lento.n < 9 ? 'rallentato' : 'inchiodato', lento.n < 9 ? `${bers.nome} è rallentato: ${lento.n} passi in meno nel suo turno.` : `${bers.nome} è inchiodato: nel suo turno non si muove.`);
+    }
+    const sangue = e('sanguina');
+    if (sangue && !CO.ha(bers, 'sanguina')) { CO.aggiungi(bers, 'sanguina', { fonte: att.id, dati: { n: cresce(att, sangue) } }); parola('sanguina', `${bers.nome} sanguina.`); }
+    const amm = e('ammacca');
+    if (amm && (bers.ammaccato || 0) < amm.n && volta('ammacca')) { bers.ammaccato = (bers.ammaccato || 0) + 1; bers.ca -= 1; parola('armatura −1', `L'armatura di ${bers.nome} si ammacca: Classe Armatura ${bers.ca}.`); }
+    if (e('atterra_ts') && !CO.ha(bers, 'prono') && volta('atterra')) {
+      const cd = 8 + (attacco.bonus || 0) - (AL.grado(att, attacco.id) || 0), ts = CO.tiroSalvezza(bers, 'FOR', cd, { rng, contro: 'prono' });
+      if (!ts.ok) { CO.aggiungi(bers, 'prono'); parola('a terra', `${attacco.nome} getta a terra ${bers.nome}.`); }
+    }
+  }
+  // all'inizio del turno di chi sanguina (combat5e.avviaTurno)
+  function sanguina(s, c, eventi, rng, H) {
+    for (const x of CO.trova(c, 'sanguina')) {
+      CO.togli(c, 'sanguina', x.fonte);
+      if (c.stato === 'attivo' && s.creature[x.fonte]) H.infliggi(s, s.creature[x.fonte], c, x.dati.n, 'tagliente', eventi, rng, `${c.nome} sanguina: ${x.dati.n} danni`);
+    }
+  }
+  const passiInMeno = (c) => CO.trova(c, 'rallentato').reduce((t, x) => t + x.dati.n, 0);
+
   // dopo un colpo con tiro (combat5e.colpisci)
   function dopoColpo(s, att, bers, attacco, r, d, eventi, rng, H) {
     if (d.inflitti <= 0) return;
@@ -396,13 +466,15 @@
     }
     if (!att.speciali) return;
     dopoDanno(s, att, bers, attacco, d.inflitti, eventi, H);
-    const mia = (fa) => di(att, fa).find((e) => AL.voce(e.id) || attacco.speciale === e.id);
+    const mia = (fa) => di(att, fa).find((e) => riguarda(e, attacco));
     const parola = (p, testo) => H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: p, testo });
     if (bers.stato === 'attivo') {
       const paura = () => {
         CO.aggiungi(bers, 'spaventato', { fonte: att.id, scade: { quando: 'fine', di: bers.id } });
         parola('ha paura', `${bers.nome} ha paura: nel suo turno attacca con svantaggio.`);
       };
+      tratto(s, att, bers, attacco, mia, eventi, rng, H, parola);
+      if (bers.stato !== 'attivo') return;
       if (mia('atterra') && !CO.ha(bers, 'prono') && una(att, 'u', 'atterra')) {
         CO.aggiungi(bers, 'prono');
         parola('a terra', `${attacco.nome} getta a terra ${bers.nome}.`);
@@ -428,7 +500,7 @@
   }
 
   // un nemico abbattuto (colpo o magia)
-  function abbattuto(s, att, bers, eventi, H) {
+  function abbattuto(s, att, bers, eventi, H, attacco) {
     if (!att || !att.speciali || att.lato !== 'pg' || bers.lato === 'pg' || bers.stato !== 'morto') return;
     if (di(att, 'scorza').length && att.stato === 'attivo') {
       const q = 2 + (att.livello || 1);
@@ -437,10 +509,10 @@
         H.emetti(s, eventi, { tipo: 'buff', id: att.id, testo: `${att.nome} prende ${q} di Vita temporanea da ciò che cade.` });
       }
     }
-    if (!di(att, 'ancora').length || s.ordine[s.idx] !== att.id || s.turno.ancora) return;
+    if (!di(att, 'ancora').some((e) => voce(e.id).posto !== 'tratto' || (attacco && riguarda(e, attacco))) || s.ordine[s.idx] !== att.id || s.turno.ancora) return;
     if (!Object.values(s.creature).some((c) => c.lato !== 'pg' && c.stato === 'attivo') || !una(att, 'u', 'ancora')) return;
     s.turno.ancora = true; // l'azione torna quando quella in corso è spesa (combat5e.js, azione)
-    H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'ancora', testo: `Il ceppo è spezzato, e ${att.nome} può agire ancora.` });
+    H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'ancora', testo: `${bers.nome} è caduto, e ${att.nome} può agire ancora.` });
   }
   function inizioTurno(s, c, eventi, H) {
     if (!c.speciali) return;
@@ -459,7 +531,7 @@
   const sanita = (c, n) => (di(c, 'sanita').length ? Math.ceil(n * 2 / 3) : n);
 
   const SQ_SPECIALI5E = { SPECIALI, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
-    applica, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
+    applica, inMano, trattoDi, fora, striscio, seconda, sanguina, passiInMeno, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
   if (isNode) module.exports = SQ_SPECIALI5E;
   else root.SQ_SPECIALI5E = SQ_SPECIALI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

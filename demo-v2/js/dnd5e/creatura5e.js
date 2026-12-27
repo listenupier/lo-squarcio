@@ -47,7 +47,8 @@
       portata: prop.includes('portata') ? 2 : 1,
       gittata: arma.gittata ? [...arma.gittata] : null,
       leggera: prop.includes('leggera'),
-      accurata: prop.includes('accurata')
+      accurata: prop.includes('accurata'),
+      dueMani: prop.includes('due_mani')
     };
   }
 
@@ -89,9 +90,11 @@
       ...(pg.strada ? { strada: pg.strada } : {}),
       ...(pg.nodi && pg.nodi.length ? { nodi: [...pg.nodi] } : {}),
       ...(pg.potenz ? { potenz: { ...pg.potenz } } : {}),
+      ...(pg.tempre ? { tempre: { ...pg.tempre } } : {}),
       competenze: [...(pg.competenze || [])],
       ...(pg.tsCompetenti ? { tsCompetenti: [...pg.tsCompetenti] } : {}),
       attacchi,
+      ...(pg.scudo || (pg.speciali && pg.speciali.scudo) ? { conScudo: true } : {}),
       poteri: PV.usiIniziali(pg),
       incantesimi: [...(pg.incantesimi || [])],
       slotMax: MG.slotDi(pg),
