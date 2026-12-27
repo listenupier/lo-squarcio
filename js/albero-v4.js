@@ -1,4 +1,4 @@
-/* L'albero dei potenziamenti: la schermata. Tre pagine: Albero (nodi della classe e della strada), Corpo (caratteristiche), Armi e magie (fucina).
+/* L'albero dei potenziamenti: la schermata. Quattro pagine: Albero (nodi della classe e della strada), Corpo (caratteristiche), Armi e magie (fucina), Classi.
    Si tocca un sigillo, si legge che cosa cambia (prima e dopo, contato dal motore), si prende.
    Solo HTML e conti: le regole stanno in js/dnd5e/albero5e.js, le azioni in rules.js, i tocchi in ui.js («albero:…»). */
 (function (root) {
@@ -7,7 +7,7 @@
   const usa = (file, nome) => (isNode ? require(file) : root[nome]);
   const AL = usa('./dnd5e/albero5e.js', 'SQ_ALBERO5E'), STR = usa('./dnd5e/strade5e.js', 'SQ_STRADE5E'), D5 = usa('./dnd5e/data5e.js', 'SQ_DND5E');
   const R5 = usa('./dnd5e/rules5e.js', 'SQ_RULES5E'), CR = usa('./dnd5e/creatura5e.js', 'SQ_CREATURA5E'), MG = usa('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
-  const PV = usa('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E'), SP = usa('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E');
+  const PV = usa('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E'), SP = usa('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E'), CL = usa('./dnd5e/classi5e.js', 'SQ_CLASSI5E');
 
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CAR = { FOR: ['Forza', 'Colpi in mischia più forti e precisi.'], DES: ['Destrezza', 'Archi, lame leggere, difesa e chi agisce prima.'], COS: ['Costituzione', 'Più Vita, a ogni livello.'],
@@ -64,7 +64,7 @@
   /* ---- Che cosa c'è nel riquadro del sigillo toccato ---- */
   const tasto = (a, testo, no) => `<button type="button" class="al4-prendi" data-a="${e(JSON.stringify(a))}" ${no ? 'disabled' : ''}>${e(testo)}</button>`;
   const nPunti = (n) => `${n} ${n === 1 ? 'punto' : 'punti'}`;
-  const LIBERO = { albero: 'Tocca un sigillo per vedere che cosa cambia.', corpo: 'Tocca una caratteristica per vedere che cosa cambia.', armi: 'Tocca un oggetto o una magia per potenziarli.' };
+  const LIBERO = { albero: 'Tocca un sigillo per vedere che cosa cambia.', corpo: 'Tocca una caratteristica per vedere che cosa cambia.', armi: 'Tocca un oggetto o una magia per potenziarli.', classi: '' };
 
   function dettaglioNodo(d, id) {
     const x = AL.def(id), p = d.p, preso = AL.presi(p).includes(id), no = AL.manca(p, id);
@@ -120,33 +120,71 @@
 
   /* ---- Pagine ---- */
   const ramo = (dal, al, on) => `<svg class="al4-ramo${on ? ' on' : ''}" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 0C${dal} 30 ${al} 65 20 100"/></svg>`;
-  function sigillo(d, { k, nome, ico, stato, c, sotto, quadro }) {
-    return `<button type="button" class="al4-sig ${stato}${quadro ? ' quadro' : ''}${d.nuovo === k ? ' nuovo' : ''}" data-u="albero_s:${k}" aria-pressed="${d.sel === k}"><i>${segno(ico)}${stato === 'preso' || !c ? '' : `<b>${c}</b>`}</i><span>${e(nome)}</span><small>${e(sotto || '')}</small></button>`;
+  function sigillo(d, { k, nome, ico, stato, sotto, quadro }) {
+    return `<button type="button" class="al4-sig ${stato}${quadro ? ' quadro' : ''}${d.nuovo === k ? ' nuovo' : ''}" data-u="albero_s:${k}" aria-pressed="${d.sel === k}"><i>${segno(ico)}</i><span>${e(nome)}</span>${sotto ? `<small>${e(sotto)}</small>` : ''}</button>`;
   }
-  function nodo(d, x, i) {
-    const p = d.p, preso = AL.presi(p).includes(x.id), no = preso ? '' : AL.manca(p, x.id), stato = preso ? 'preso' : no ? 'chiuso' : d.punti >= x.c ? 'aperto' : 'attesa';
-    return ramo(i % 2 ? 4 : 34, i % 2 ? 32 : 8, preso) + sigillo(d, { k: 'n.' + x.id, nome: x.n, ico: x.ico, stato, c: x.c, sotto: /livello/.test(no) || (no && R5.forza(p, x.classe) < x.liv) ? `livello ${x.liv}` : '' });
+  const nodo = (d, x) => {
+    const preso = AL.presi(d.p).includes(x.id), stato = preso ? 'preso' : AL.manca(d.p, x.id) ? 'chiuso' : d.punti >= x.c ? 'aperto' : 'attesa';
+    return sigillo(d, { k: 'n.' + x.id, nome: x.n, ico: x.ico, stato });
+  };
+  /* Una riga è un livello: a sinistra quando si apre e quanto costa, poi i nodi. Il ramo che scende da sopra è acceso se il nodo è preso. */
+  function riga(liv, vale, celle, prima) {
+    const aperta = vale >= liv;
+    return `<div class="al4-riga${aperta ? ' aperta' : ''}"><div class="al4-liv"><small>livello</small><b>${liv}</b><small>${nPunti(AL.RIGHE.costo[liv])}</small></div>${celle.map((c, i) => `<div class="al4-cella${c.spenta ? ' spenta' : ''}">${prima ? '' : ramo(i % 2 ? 4 : 34, i % 2 ? 32 : 8, c.on)}${c.h}</div>`).join('')}</div>`;
   }
-  // i rami partono tutti dal tronco: una sola figura larga quanto la fila
-  function radici(n, accesi) {
-    const w = 100 / n;
-    return `<svg class="al4-radici" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const x = w * (i + 0.5); return `<path class="${accesi[i] ? 'on' : ''}" d="M50 0C50 22 ${x} 12 ${x} 40"/>`; }).join('')}</svg>`;
+  function rami(d, k, vale) {
+    const l = AL.NODI[k].rami, ha = (x) => AL.presi(d.p).includes(x.id);
+    return `<div class="al4-mestiere"><div class="al4-riga al4-capi"><span></span>${l.map((r) => `<h4>${e(r.nome)}</h4>`).join('')}</div>${AL.RIGHE.classe.map((liv, i) => riga(liv, vale, l.map((r) => ({ on: ha(r.nodi[i]), h: nodo(d, r.nodi[i]) })), !i)).join('')}</div>`;
   }
-  function stradaCol(d, s) {
-    const p = d.p, mia = STR.di(p) === s, f = R5.forza(p, s.classe), scelta = STR.di(p), liv = R5.livClasse(p, s.classe);
-    const suoi = ((AL.NODI[s.classe] || {}).strade || {})[s.id] || [];
-    const auto = (l, k, nome, ico) => ({ liv: l, h: (i) => ramo(i % 2 ? 4 : 34, i % 2 ? 32 : 8, mia && f >= l) + sigillo(d, { k: `s.${s.id}.${k}`, nome, ico, stato: mia && f >= l ? 'preso' : 'chiuso', sotto: f >= l ? '' : `livello ${l}`, quadro: 1 }) });
-    const passi = [auto(3, 'tre', 'Primo passo', 'strada'), auto(6, 'sei', s.sei.nome, 'stella'), auto(10, 'dieci', 'Fino in fondo', 'corona'), ...suoi.map((x) => ({ liv: x.liv, h: (i) => nodo(d, x, i) }))].sort((a, b) => a.liv - b.liv);
-    return `<div class="al4-col al4-strada${mia ? ' mia' : scelta && scelta.classe === s.classe ? ' altra' : ''}"><button type="button" class="al4-via" data-u="albero_s:s.${s.id}" aria-pressed="${d.sel === 's.' + s.id}"><b>${e(s.nome)}</b><small>${mia ? 'la tua strada' : liv < STR.DAL ? 'dal livello 3' : scelta ? e(s.breve) : 'da scegliere'}</small></button>${passi.map((x, i) => x.h(i)).join('')}</div>`;
+  function strade(d, k, vale) {
+    const p = d.p, vie = STR.perClasse(k), mia = STR.di(p), liv = R5.livClasse(p, k), qui = mia && mia.classe === k;
+    const PASSI = [['tre', 'Primo passo', 'strada'], ['sei', '', 'stella'], ['dieci', 'Fino in fondo', 'corona']];
+    const titolo = qui ? 'La tua strada' : mia ? 'Strade' : liv < STR.DAL ? `Al livello ${STR.DAL} scegli una strada` : 'Scegli una strada';
+    return `<div class="al4-strade"><h4 class="al4-bivio">${titolo}<small>${qui ? 'il quadrato è gratis, il cerchio costa punti' : mia ? `segui già ${e(mia.nome)}: se ne può avere una` : 'è una specialità: una sola, e al campo si cambia'}</small></h4>
+<div class="al4-riga al4-capi"><span></span>${vie.map((s) => `<button type="button" class="al4-via${mia === s ? ' mia' : ''}" data-u="albero_s:s.${s.id}" aria-pressed="${d.sel === 's.' + s.id}"><b>${e(s.nome)}</b><small>${mia === s ? 'presa' : e(s.breve)}</small></button>`).join('')}</div>
+${AL.RIGHE.strada.map((l, i) => riga(l, vale, vie.flatMap((s) => { const [passo, nome, ico] = PASSI[i], on = mia === s && vale >= l, x = AL.NODI[k].strade[s.id][i], spenta = Boolean(mia && mia !== s);
+    return [{ on, spenta, h: sigillo(d, { k: `s.${s.id}.${passo}`, nome: nome || s.sei.nome, ico, stato: on ? 'preso' : 'chiuso', quadro: 1 }) }, { on: AL.presi(p).includes(x.id), spenta, h: nodo(d, x) }]; }), !i)).join('')}</div>`;
   }
   function paginaAlbero(d) {
-    const p = d.p;
-    return R5.classiDi(p).map(([k, l]) => {
-      const rami = (AL.NODI[k] || { rami: [] }).rami, vie = STR.perClasse(k);
-      return `<div class="al4-classe"><h3>${e(D5.CLASSI[k].nome)}<small>livello ${l}</small></h3><div class="al4-chioma">
-${rami.length ? `<div class="al4-mestiere">${radici(rami.length, rami.map((r) => AL.presi(p).includes(r.nodi[0].id)))}<div class="al4-rami" style="--n:${rami.length}">${rami.map((r) => `<div class="al4-col"><h4>${e(r.nome)}</h4>${r.nodi.map((x, i) => (i ? nodo(d, x, i) : nodo(d, x, i).replace(/^<svg[\s\S]*?<\/svg>/, ''))).join('')}</div>`).join('')}</div></div>` : ''}
-<div class="al4-strade"><div class="al4-rami" style="--n:2">${vie.map((s) => stradaCol(d, s)).join('')}</div></div></div></div>`;
-    }).join('') + `<div class="al4-fondo">${AL.presi(p).length && d.campo && d.puoi ? `<button type="button" class="al4-link" data-a="${e(JSON.stringify({ type: 'nodi_via', pid: p.id }))}">Riprendi i ${nPunti(AL.costo(p))} dei nodi e ricomincia</button>` : ''}${d.crescita || ''}</div>`;
+    const p = d.p, tutte = R5.classiDi(p);
+    return '<p class="al4-regola">Ogni riga si apre a un livello. Dentro un ramo si scende un passo alla volta.</p>' + tutte.map(([k, l]) => {
+      const vale = R5.forza(p, k);
+      return `<div class="al4-classe">${tutte.length > 1 ? `<h3>${e(D5.CLASSI[k].nome)}<small>livello ${l}${vale !== l ? `, qui vale ${vale}` : ''}</small></h3>` : ''}<div class="al4-chioma">${rami(d, k, vale)}${strade(d, k, vale)}</div></div>`;
+    }).join('') + (AL.presi(p).length && d.campo && d.puoi ? `<div class="al4-fondo"><button type="button" class="al4-link" data-a="${e(JSON.stringify({ type: 'nodi_via', pid: p.id }))}">Riprendi i ${nPunti(AL.costo(p))} dei nodi e ricomincia</button></div>` : '');
+  }
+
+  /* ---- Classi: due posti, si riempiono toccando un mestiere, e il riquadro dice come diventi prima di cambiare davvero ---- */
+  const nomeC = (k) => D5.CLASSI[k].nome;
+  const pianoDi = (d) => { const ora = CL.pianoDi(d.p), l = d.p.livello || 1, q = d.piano || ora; return q.seconda && l > 1 ? { ...q, n: Math.max(1, Math.min(l - 1, q.n || Math.floor(l / 2))) } : { prima: q.prima, seconda: null, n: 0 }; };
+  const nomePiano = (q, l) => (q.seconda ? `${nomeC(q.prima)} ${l - q.n} e ${nomeC(q.seconda)} ${q.n}` : nomeC(q.prima));
+  function paginaClassi(d) {
+    const l = d.p.livello || 1, q = pianoDi(d), posto = l > 1 && d.posto === 'seconda' ? 'seconda' : 'prima';
+    const slot = (k, tit, c, n) => `<button type="button" class="al4-posto${posto === k ? ' ora' : ''}" data-u="albero_c:posto:${k}" aria-pressed="${posto === k}" ${k === 'seconda' && l < 2 ? 'disabled' : ''}><small>${tit}</small><b>${c ? e(nomeC(c)) : l < 2 ? 'dal livello 2' : 'nessuna'}</b>${c ? `<span>livello ${n}</span>` : l < 2 ? '' : '<span>facoltativa</span>'}</button>`;
+    const conta = q.seconda ? `<div class="al4-bilancia" role="group" aria-label="Livelli della seconda classe"><button type="button" data-u="albero_c:n:${q.n - 1}" ${q.n <= 1 ? 'disabled' : ''} aria-label="Un livello alla prima">‹</button><span>sposta un livello</span><button type="button" data-u="albero_c:n:${q.n + 1}" ${q.n >= l - 1 ? 'disabled' : ''} aria-label="Un livello alla seconda">›</button></div>` : '';
+    const tessera = (k) => `<li><button type="button" class="al4-tess" data-u="albero_c:${posto}:${k}" aria-pressed="${q[posto] === k}" ${q[posto === 'prima' ? 'seconda' : 'prima'] === k ? 'disabled' : ''}><b>${e(nomeC(k))}</b><small>${e((d.ruoli || {})[k] || '')}</small></button></li>`;
+    return `<p class="al4-regola">Una classe sola arriva prima ai poteri più forti. Con due hai i poteri di tutte e due, ma un po' più tardi.</p>
+<div class="al4-posti">${slot('prima', 'La tua classe', q.prima, l - q.n)}${conta || '<i class="al4-piu" aria-hidden="true">+</i>'}${slot('seconda', 'Seconda classe', q.seconda, q.n)}</div>
+<h3>${posto === 'prima' ? 'Scegli la tua classe' : 'Scegli la seconda classe'}</h3><ul class="al4-tessere">${posto === 'seconda' ? `<li><button type="button" class="al4-tess" data-u="albero_c:seconda:" aria-pressed="${!q.seconda}"><b>Nessuna</b><small>Una classe sola, tutta tua</small></button></li>` : ''}${Object.keys(D5.CLASSI).map(tessera).join('')}</ul>`;
+  }
+  const poteriDi = (p) => new Map([...PV.diPg(p).filter((x) => !x.strada).map((x) => [x.nome, x.breve || '']), ...PV.passiviDi(p).map((x) => [x.nome, ''])]);
+  function dettaglioClassi(d) {
+    const p = d.p, l = p.livello || 1, ora = CL.pianoDi(p), q = pianoDi(d), testa = { ico: segno('strada'), sopra: CL.stesso(ora, q) ? 'Adesso sei' : 'Diventeresti', nome: nomePiano(q, l), righe: [] };
+    if (CL.stesso(ora, q)) return { ...testa, testo: [d.campo ? 'Tocca un\'altra classe per vedere come diventeresti. Non cambia niente finché non confermi.' : 'Si cambia classe solo al campo o ad Aldrenn.'],
+      extra: q.seconda && d.puoi ? prossimo(p, q) : '', azione: '' };
+    const nuovo = JSON.parse(JSON.stringify(p)), no = CL.cambia(nuovo, q);
+    if (no) return { ...testa, testo: [no], azione: '' };
+    if (nuovo.nodi) nuovo.nodi = AL.pulisci(nuovo);
+    const prima = poteriDi(p), dopo = poteriDi(nuovo), su = [...dopo].filter(([k]) => !prima.has(k)), via = [...prima.keys()].filter((k) => !dopo.has(k)), nuove = !CL.uguali(ora, q);
+    const righe = [['Vita', p.hpMax, nuovo.hpMax], ['Classe Armatura', p.ca, nuovo.ca], ...(d.puntiDi ? [['Punti da spendere', d.punti, d.puntiDi(nuovo)]] : [])].filter(([, a, b]) => a !== b);
+    const maghi = (x) => R5.classiDi(x).map(([k]) => k).filter((k) => D5.CLASSI[k].incantatore), magie = (a, b) => maghi(a).filter((k) => !maghi(b).includes(k)).map((k) => `Le magie da ${nomeC(k)}`);
+    const elenco = (tit, l2) => (l2.length ? `<h4>${tit}</h4><ul class="al4-el">${l2.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
+    const extra = elenco('Guadagni', su.map(([k, b]) => `<b>${e(k)}</b>${b ? ` <small>${e(b)}</small>` : ''}`).concat(magie(nuovo, p).map((x) => `<b>${x}</b>`))) + elenco('Lasci', via.concat(magie(p, nuovo)).map(e));
+    const testo = nuove ? ['Le caratteristiche si riordinano per il mestiere nuovo e tutti i punti tornano da spendere. Quello che non sai più usare resta da parte, e torna se cambi idea.'] : ['Sposti solo i livelli: caratteristiche e magie restano.'];
+    return { ...testa, testo, righe, extra, azione: !d.campo ? '<p class="al4-no">Si cambia al campo o ad Aldrenn</p>' : d.puoi ? tasto({ type: 'classi', pid: p.id, prima: q.prima, seconda: q.seconda, n: q.n }, `Diventa ${nomePiano(q, l)}`) : '' };
+  }
+  function prossimo(p, q) {
+    const ora = p.prossima || p.classe;
+    return `<h4>Il prossimo livello va a</h4><div class="al4-scelta">${[q.prima, q.seconda].map((k) => `<button type="button" data-u="crescita:${e(p.id)}:${k}" aria-pressed="${k === ora}" ${k === ora ? 'disabled' : ''}>${e(nomeC(k))}</button>`).join('')}</div>`;
   }
   function paginaCorpo(d) {
     const p = d.p, pri = (D5.CLASSI[p.classe] || {}).statPri;
@@ -158,8 +196,9 @@ ${rami.length ? `<div class="al4-mestiere">${radici(rami.length, rami.map((r) =>
     return (d.magieNuove || '') + lista('Armi', tutti.filter((x) => x.tipo === 'arma')) + lista('Armatura', tutti.filter((x) => x.tipo === 'armatura')) + lista('Magie', tutti.filter((x) => x.tipo === 'magia'));
   }
 
-  const PAGINE = { albero: ['Albero', paginaAlbero], corpo: ['Corpo', paginaCorpo], armi: ['Armi e magie', paginaArmi] };
+  const PAGINE = { albero: ['Albero', paginaAlbero], corpo: ['Corpo', paginaCorpo], armi: ['Armi e magie', paginaArmi], classi: ['Classi', paginaClassi] };
   function dettaglio(d) {
+    if (d.pagina === 'classi') return dettaglioClassi(d);
     const s = String(d.sel || ''), r = s.slice(2);
     if (s[0] === 'n' && AL.def(r)) return dettaglioNodo(d, r);
     if (s[0] === 's' && STR.def(r.split('.')[0])) return dettaglioStrada(d, ...r.split('.'));
@@ -167,12 +206,12 @@ ${rami.length ? `<div class="al4-mestiere">${radici(rami.length, rami.map((r) =>
     if (s[0] === 'p') return dettaglioPezzo(d, r);
     return null;
   }
-  /* d: {p scheda, punti, puoi (seduto e fuori dallo scontro), campo, fucina, pagina, sel, tempra, nuovo, avviso {albero, armi}, volto, figura(x), crescita, magieNuove, lumite} */
+  /* d: {p scheda, punti, puoi (seduto e fuori dallo scontro), campo, fucina, pagina, sel, tempra, nuovo, avviso {albero, armi}, volto, figura(x), magieNuove, lumite, piano {prima, seconda, n} e posto ('prima'|'seconda') della pagina Classi, ruoli {classe: frase}, puntiDi(p)} */
   function vista(d) {
     const p = d.p, pag = PAGINE[d.pagina] ? d.pagina : 'albero', x = dettaglio(d);
-    const riquadro = x ? `<aside class="al4-det aperto" aria-live="polite"><button type="button" class="al4-x" data-u="albero_s:" aria-label="Chiudi">×</button><header><span class="al4-dico">${x.ico}</span><div><small>${e(x.sopra)}</small><h2>${e(x.nome)}</h2></div></header>${x.testo.map((t) => `<p>${e(t)}</p>`).join('')}${x.righe.length ? `<dl class="al4-cfr">${x.righe.slice(0, 7).map(([k, a, b]) => [k.startsWith(x.pezzo + ': ') ? k.slice(x.pezzo.length + 2).replace(/^./, (l) => l.toUpperCase()) : k, a, b]).map(([k, a, b]) => `<div><dt>${e(k)}</dt><dd><s>${e(a)}</s><b>${e(b)}</b></dd></div>`).join('')}</dl>` : ''}${x.azione}${x.tempre || ''}</aside>` : `<aside class="al4-det"><p class="al4-vuoto">${LIBERO[pag]}</p></aside>`;
+    const riquadro = x ? `<aside class="al4-det aperto" aria-live="polite">${pag === 'classi' ? '' : '<button type="button" class="al4-x" data-u="albero_s:" aria-label="Chiudi">×</button>'}<header><span class="al4-dico">${x.ico}</span><div><small>${e(x.sopra)}</small><h2>${e(x.nome)}</h2></div></header>${x.testo.map((t) => `<p>${e(t)}</p>`).join('')}${x.righe.length ? `<dl class="al4-cfr">${x.righe.slice(0, 7).map(([k, a, b]) => [x.pezzo && k.startsWith(x.pezzo + ': ') ? k.slice(x.pezzo.length + 2).replace(/^./, (l) => l.toUpperCase()) : k, a, b]).map(([k, a, b]) => `<div><dt>${e(k)}</dt><dd><s>${e(a)}</s><b>${e(b)}</b></dd></div>`).join('')}</dl>` : ''}${x.extra || ''}${x.azione}${x.tempre || ''}</aside>` : `<aside class="al4-det"><p class="al4-vuoto">${LIBERO[pag]}</p></aside>`;
     return `<section class="al4 p-${pag}${x ? ' con-det' : ''}" aria-label="Albero dei potenziamenti">
-<header class="al4-testa"><button type="button" class="al4-esci" data-u="albero_via">${e(d.esci || 'Scheda')}</button><div class="al4-chi">${d.volto ? `<span class="al4-volto">${d.volto}</span>` : ''}<div><h1>${e(p.nome)}</h1><small>livello ${e(p.livello || 1)}</small></div></div>
+<header class="al4-testa"><button type="button" class="al4-esci" data-u="albero_via">${e(d.esci || 'Scheda')}</button><div class="al4-chi">${d.volto ? `<span class="al4-volto">${d.volto}</span>` : ''}<div><h1>${e(p.nome)}</h1><small>${e(nomePiano(CL.pianoDi(p), p.livello || 1))}, livello ${e(p.livello || 1)}</small></div></div>
 <p class="al4-punti${d.punti ? ' ne-ha' : ''}"><b>${d.punti}</b><span>${d.punti === 1 ? 'punto' : 'punti'}</span></p><p class="al4-lum">${d.lumite || `<b>${e(p.lumite || 0)}</b><span>lumite</span>`}</p></header>
 <nav class="al4-nav" aria-label="Pagine">${Object.entries(PAGINE).map(([k, [n]]) => `<button type="button" data-u="albero_p:${k}" ${k === pag ? 'aria-current="page"' : ''}>${n}${(d.avviso || {})[k] ? '<i class="dot"></i>' : ''}</button>`).join('')}</nav>
 <div class="al4-corpo-pag">${PAGINE[pag][1](d)}</div>${riquadro}</section>`;

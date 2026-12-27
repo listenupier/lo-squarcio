@@ -1,6 +1,6 @@
 /* Baratro D&D 5e — L'albero dei potenziamenti: un solo posto per crescere.
    Punti (dai livelli): caratteristiche e nodi della classe o della strada. Lumite (dagli scontri): armi, armature e magie, da +1 a +3, e la tempra.
-   Sta sulla scheda: pg.nodi [id], pg.potenz {id: 1-3}, pg.tempre {arma: id}. I nodi delle altre classi si aggiungono in NODI e basta.
+   Sta sulla scheda: pg.nodi [id], pg.potenz {id: 1-3}, pg.tempre {arma: id}. I nodi di ogni classe stanno in nodi5e.js.
    Un nodo fa una di tre cose, tutte con mattoni che lo scontro conosce già:
      fx     effetto sempre attivo (armi-speciali5e.js)
      potere un pulsante nuovo (stessa forma dei poteri di strade5e.js)
@@ -14,69 +14,7 @@
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
 
   const dado = (f, se, per) => ({ fa: 'dado', f, se, per: per || 'arma' });
-
-  /* rami: titolo e nodi dall'alto in basso; ogni nodo chiede quello sopra. liv = livelli nella classe, c = punti.
-     strade: tre nodi per strada, che si aprono solo a chi l'ha presa. */
-  const NODI = {
-    guerriero: {
-      rami: [
-        { nome: 'Fiato', nodi: [
-          { id: 'fiato_lungo', n: 'Fiato lungo', liv: 2, c: 1, ico: 'cuore', t: 'Recupera fiato ti ridà anche Vita pari al tuo livello.', mod: { potere: 'recupera_fiato', piu: [{ f: 'cura', chi: 'me', n: 0, x: 1 }] } },
-          { id: 'testa_alta', n: 'Testa alta', liv: 5, c: 1, ico: 'testa', t: 'Recupera fiato ti toglie anche paura e veleno.', mod: { potere: 'recupera_fiato', piu: [{ f: 'togli', cond: ['spaventato', 'avvelenato'] }] } },
-          { id: 'fiato_per_tutti', n: 'Fiato per tutti', liv: 9, c: 2, ico: 'gruppo', t: 'Quando recuperi fiato, tu e i compagni entro 2 caselle prendete Vita temporanea pari a 4 + il tuo livello.', mod: { potere: 'recupera_fiato', piu: [{ f: 'scorza', chi: 2, x: 1 }] } }] },
-        { nome: 'Impeto', nodi: [
-          { id: 'slancio', n: 'Slancio', liv: 2, c: 1, ico: 'passo', t: 'Con Azione impetuosa ti muovi anche di 3 caselle in più, e chi lasci non può colpirti.', mod: { potere: 'impeto', piu: [{ f: 'passi', n: 3 }] } },
-          { id: 'primo_colpo', n: 'Primo colpo', liv: 6, c: 2, ico: 'lama', t: 'Il primo colpo a segno di ogni tuo turno fa danni in più.', cresce: 4, fx: [dado(4, 'primo')] },
-          { id: 'non_e_finita', n: 'Non è finita', liv: 10, c: 3, ico: 'doppio', t: 'Azione impetuosa si usa due volte a scontro.', mod: { potere: 'impeto', usi: 1 } }] },
-        { nome: 'Manovre', nodi: [
-          { id: 'spazzata', n: 'Spazzata', liv: 1, c: 1, ico: 'giro', t: 'Pulsante nuovo: con un\'azione ferisci tutti i nemici accanto a te.',
-            potere: { nome: 'Spazzata', breve: 'ferisce tutti i vicini', desc: 'Azione: ogni nemico accanto a te subisce 2 dadi da 8, metà se resiste con la Destrezza.', costo: 'azione', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'DES', dadi: [2, 8], tipo: 'tagliente' }] } },
-          { id: 'falciata', n: 'Falciata', liv: 4, c: 1, ico: 'terra', t: 'La Spazzata fa un dado da 8 in più e getta a terra chi non resiste.', mod: { potere: 'nodo_spazzata', dadi: 1, cond: 'prono' } },
-          { id: 'da_capo', n: 'Da capo', liv: 8, c: 2, ico: 'clessidra', t: 'La Spazzata si usa due volte a scontro.', mod: { potere: 'nodo_spazzata', usi: 1 } }] },
-        { nome: 'Guardia', nodi: [
-          { id: 'occhi_aperti', n: 'Occhi aperti', liv: 1, c: 1, ico: 'occhio', t: 'All\'inizio dello scontro agisci quasi sempre tra i primi (+4 all\'iniziativa).', fx: [{ fa: 'iniziativa', n: 4 }] },
-          { id: 'guardia_alta', n: 'Guardia alta', liv: 5, c: 2, ico: 'scudo', t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
-          { id: 'ultimo_in_piedi', n: 'Ultimo in piedi', liv: 9, c: 3, ico: 'corona', t: 'La prima volta che cadresti in ogni scontro resti in piedi con 1 di Vita.', fx: [{ fa: 'regge' }] }] }],
-      strade: {
-        muraglia: [
-          { id: 'spalla_a_spalla', n: 'Spalla a spalla', liv: 4, c: 1, ico: 'gruppo', t: '+1 alla tua Classe Armatura quando hai un compagno accanto.', fx: [{ fa: 'spalla', n: 1 }] },
-          { id: 'muro_largo', n: 'Muro largo', liv: 7, c: 1, ico: 'scudo', t: 'Dietro di me arriva a 5 caselle e si usa due volte a scontro.', mod: { potere: 'str_muraglia', usi: 1, raggio: 3 } },
-          { id: 'pietra_viva', n: 'Pietra viva', liv: 10, c: 2, ico: 'cuore', t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] }],
-        boia: [
-          { id: 'odore_di_sangue', n: 'Odore di sangue', liv: 4, c: 1, ico: 'goccia', t: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] },
-          { id: 'nessun_appello', n: 'Nessun appello', liv: 7, c: 1, ico: 'lama', t: 'Sentenza si usa due volte a scontro.', mod: { potere: 'str_boia', usi: 1 } },
-          { id: 'il_prossimo', n: 'Il prossimo', liv: 10, c: 2, ico: 'doppio', t: 'Una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.', fx: [{ fa: 'ancora' }] }] }
-    },
-    mago: {
-      rami: [
-        { nome: 'Cariche', nodi: [
-          { id: 'seconda_lettura', n: 'Seconda lettura', liv: 2, c: 1, ico: 'doppio', t: 'Recupero arcano si usa due volte a scontro.', mod: { potere: 'recupero_arcano', usi: 1 } },
-          { id: 'pagina_gratis', n: 'Pagina gratis', liv: 5, c: 2, ico: 'libro', t: 'La prima magia con una carica che lanci in ogni scontro non la consuma.', fx: [{ fa: 'gratis' }] },
-          { id: 'mente_salda', n: 'Mente salda', liv: 9, c: 2, ico: 'scudo', t: 'Quando usi Recupero arcano prendi anche Vita temporanea pari a 4 + il tuo livello.', mod: { potere: 'recupero_arcano', piu: [{ f: 'scorza', chi: 'me', x: 1 }] } }] },
-        { nome: 'Parola', nodi: [
-          { id: 'voce_ferma', n: 'Voce ferma', liv: 1, c: 1, ico: 'fuoco', t: 'Le tue magie fanno 1 danno in più, che cresce ai livelli 5 e 11.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
-          { id: 'parola_esatta', n: 'Parola esatta', liv: 5, c: 2, ico: 'mira', t: 'Le tue magie colpiscono meglio e resisterti è più difficile: +1 a entrambi.', fx: [{ fa: 'magia_cd', n: 1 }, { fa: 'magia_colpire', n: 1 }] },
-          { id: 'prima_parola', n: 'Prima parola', liv: 9, c: 3, ico: 'stella', t: 'La prima magia che ferisce in ogni tuo turno fa danni in più.', cresce: 6, fx: [dado(6, 'primo', 'magia')] }] },
-        { nome: 'Spinta', nodi: [
-          { id: 'respinta', n: 'Respinta', liv: 1, c: 1, ico: 'giro', t: 'Pulsante nuovo: se ti stanno addosso li ferisci tutti e li butti a terra.',
-            potere: { nome: 'Respinta', breve: 'butta a terra i vicini', desc: 'Azione bonus: ogni nemico accanto a te subisce 1 dado da 8 e cade a terra; se resiste con la Forza subisce metà e resta in piedi.', costo: 'bonus', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'FOR', dadi: [1, 8], tipo: 'forza', cond: 'prono' }] } },
-          { id: 'largo', n: 'Fate largo', liv: 4, c: 1, ico: 'passo', t: 'Con Respinta ti muovi anche di 3 caselle in più, e chi lasci non può colpirti.', mod: { potere: 'nodo_respinta', piu: [{ f: 'passi', n: 3 }] } },
-          { id: 'ancora_largo', n: 'Ancora largo', liv: 8, c: 2, ico: 'clessidra', t: 'Respinta si usa due volte a scontro.', mod: { potere: 'nodo_respinta', usi: 1 } }] },
-        { nome: 'Mente', nodi: [
-          { id: 'gia_letto', n: 'Già letto', liv: 1, c: 1, ico: 'occhio', t: 'All\'inizio dello scontro agisci quasi sempre tra i primi (+4 all\'iniziativa).', fx: [{ fa: 'iniziativa', n: 4 }] },
-          { id: 'mente_chiusa', n: 'Mente chiusa', liv: 5, c: 1, ico: 'testa', t: 'Perdi un terzo di Sanità in meno.', fx: [{ fa: 'sanita' }] },
-          { id: 'nota_a_margine', n: 'Nota a margine', liv: 9, c: 3, ico: 'corona', t: 'La prima volta che cadresti in ogni scontro resti in piedi con 1 di Vita.', fx: [{ fa: 'regge' }] }] }],
-      strade: {
-        scriba_scudi: [
-          { id: 'inchiostro_vivo', n: 'Inchiostro vivo', liv: 4, c: 1, ico: 'cuore', t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] },
-          { id: 'altra_pagina', n: 'Altra pagina', liv: 7, c: 1, ico: 'libro', t: 'Pagina bianca si usa due volte a scontro.', mod: { potere: 'str_scriba_scudi', usi: 1 } },
-          { id: 'scudo_di_carta', n: 'Scudo di carta', liv: 10, c: 2, ico: 'gruppo', t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] }],
-        scriba_roghi: [
-          { id: 'brucia_ancora', n: 'Brucia ancora', liv: 4, c: 1, ico: 'fuoco', t: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] },
-          { id: 'rogo_largo', n: 'Rogo largo', liv: 7, c: 1, ico: 'giro', t: 'Pagina che brucia fa un dado da 8 in più e brucia anche una casella più in là, tutt\'intorno.', mod: { potere: 'str_scriba_roghi', dadi: 1, raggio: 1 } },
-          { id: 'due_roghi', n: 'Due roghi', liv: 10, c: 2, ico: 'doppio', t: 'Pagina che brucia si usa due volte a scontro.', mod: { potere: 'str_scriba_roghi', usi: 1 } }] }
-    }
-  };
+  const { NODI, RIGHE } = isNode ? require('./nodi5e.js') : root.SQ_NODI5E;
 
   // elenco piatto: ogni nodo sa classe, ramo, strada e chi gli sta sopra
   const TUTTI = {};
@@ -182,10 +120,12 @@
       return q;
     });
   }
+  // quanto danno i soli nodi per un effetto contato altrove (le Voci dell'Ecomante)
+  const daNodi = (p, fa) => presi(p).flatMap((id) => TUTTI[id].fx || []).filter((f) => f.fa === fa).reduce((t, f) => t + f.n, 0);
   const passivi = (p) => presi(p).map((id) => TUTTI[id]).filter((x) => !x.potere).map((x) => ({ lv: x.liv, nome: x.n, desc: x.t }));
 
-  const SQ_ALBERO5E = { NODI, TUTTI, def, presi, costo, manca, pulisci, MAX, COSTI, LIVELLI, TEMPRA, TEMPRE, fermo, prezzo, magie, magiaForte, grado, perGrado, forzaMagia,
-    tempraDi, tipoTempra, pulisciTempre, voce, effetti, poteri, passivi };
+  const SQ_ALBERO5E = { NODI, RIGHE, TUTTI, def, presi, costo, manca, pulisci, MAX, COSTI, LIVELLI, TEMPRA, TEMPRE, fermo, prezzo, magie, magiaForte, grado, perGrado, forzaMagia,
+    tempraDi, tipoTempra, pulisciTempre, voce, effetti, daNodi, poteri, passivi };
   if (isNode) module.exports = SQ_ALBERO5E;
   else root.SQ_ALBERO5E = SQ_ALBERO5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

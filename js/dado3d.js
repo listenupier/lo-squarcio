@@ -360,7 +360,7 @@ const svelaEsito=(c,m,orig,o)=>{
     Il colpo sulla mappa (gesto, sangue, numero) parte quando l'esito si scosta: insieme, il velo li copriva e non si vedeva chi perdeva Vita.
     Nei tiri che scorrono in fretta il velo non c'è: basta la riga in basso, e il colpo si vede subito. */
  const mio=attivo&&attivo.el===c?attivo:null;let detto=false,velato=false;
- const racconta=()=>{if(detto)return;detto=true;if(mio&&mio.zitto)return;if(velato)D3.nascondi(); /* il dado letto si toglie da sopra le figure */if(mio)mio.colpoDa=Date.now();if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6)}catch(x){}if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){console.error('colpo sulla mappa',x)}};
+ const racconta=()=>{if(detto)return;detto=true;if(mio&&mio.zitto)return;if(velato)D3.nascondi(); /* il dado letto si toglie da sopra le figure */if(mio)mio.colpoDa=Date.now();if(o.suono)try{o.suono(m.esito.cls==='ko'||m.esito.cls==='fumble'?'mancato':'colpo_lama',.6,orig)}catch(x){}if(o.onAtterra)try{o.onAtterra(m,orig)}catch(x){console.error('colpo sulla mappa',x)}};
  let velo=false;
  if(root.SQ_ESITO_V4&&!(mio&&mio.svelto))try{velo=root.SQ_ESITO_V4.mostra(root.SQ_ESITO_V4.daModello(m),{ms:VELO_MS,fine:racconta})}catch(x){console.error('esito v4',x)}
  if(velo&&mio){velato=true;mio.racconta=racconta;mio.colpoT=setTimeout(racconta,VELO_MS)}else racconta();
