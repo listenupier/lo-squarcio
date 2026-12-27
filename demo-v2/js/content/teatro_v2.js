@@ -14,7 +14,7 @@
     'Aldric Vael': { file: 'storia/aldric', alto: 70, provvisoria: true },
     'Ilwen Marr': { file: 'storia/ilwen', parla: 'storia/ilwen-parla', intera: true, metri: 1.68 },
     'Maelis Ornavane': { file: 'storia/maelis', alto: 68, provvisoria: true },
-    'Nello scolo': { file: 'scontro/harkul-fronte', intera: true, metri: 1.85, buio: true },
+    'Nello scolo': { file: 'scontro/sodd-fronte', intera: true, metri: 1.9, buio: true },
     'Ysmera Tolle': { file: 'storia/ysmera', alto: 68, provvisoria: true }
   };
   /* chi: personaggio in scena (null = nessuno, è già dipinto nel fondo); npc: dove poggia i piedi, se non è il posto del quadro;

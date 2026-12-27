@@ -36,6 +36,17 @@
     }
     const sc = S.scontro;
     const gioc = R.giocabili(S, id);
+    // Prima della mossa altrui: maledice chi è avanti, tende trappole se può permetterselo, aiuta chi è indietro
+    if (S.agguato) {
+      if (S.turno.chi === id || S.agguato.passati.includes(id) || !gioc.length) return null;
+      const t = S.giocatori.find((x) => x.id === S.turno.chi), davanti = t.strato >= g.strato, molto = t.strato >= Math.max(...S.giocatori.map((x) => x.strato)) && t.strato >= g.strato + (car === 'sciacallo' ? 0 : 2);
+      const sus = gioc.find((x) => x.azione === 'sussurro'); if (sus && davanti) return { type: 'sussurro', uid: sus.uid, a: t.id };
+      const pot = gioc.filter((x) => carta(x.uid).tipo === 'potenziamento' && carta(x.uid).bonus > 0).sort((a, b) => carta(a.uid).bonus - carta(b.uid).bonus);
+      if (pot.length > 1 && molto) return { type: 'gioca', uid: pot[0].uid };
+      const mon = gioc.filter((x) => carta(x.uid).tipo === 'monouso');
+      if (car === 'mercante' && mon.length > 1 && t.strato <= g.strato - 2) return { type: 'gioca', uid: mon[0].uid, lato: 'eroe' };
+      return { type: 'passo' };
+    }
     // Finestra di scontro
     if (sc && S.finestra) {
       if (S.finestra.passati.includes(id)) return null;
@@ -53,10 +64,11 @@
         const sangue = gioc.find((x) => carta(x.uid).costoSan);
         if (sangue && fe <= fc && fe + 5 > fc && g.san > 6) return { type: 'gioca', uid: sangue.uid, lato: 'eroe' };
         const guardiano = sc.creature.some((c) => carta(c.uid).guardiano);
-        if (fe <= fc + 3 && !sc.alleato && !sc.patto && !guardiano && !sc.chiesto && (sc.richieste || 0) < 2) {
+        if (fe <= fc + 3 && !sc.alleato && !sc.patto && !guardiano && !sc.creature.some((c) => carta(c.uid).senzaAiuto) && !sc.chiesto && (sc.richieste || 0) < 2) {
           const cand = S.giocatori.filter((x) => x.id !== id && !x.perduto && x.strato < 10).sort((a, b) => R.forzaPropria(b) - R.forzaPropria(a))[0];
           if (cand) { sc.chiesto = true; return { type: 'chiedi_aiuto', a: cand.id, premio: Math.max(1, Math.min(2, Math.floor(sc.creature.length))) }; }
         }
+        const limato = gioc.find((x) => carta(x.uid).dadoMin); if (limato && fe <= fc + 2 && fe > fc - 5) return { type: 'gioca', uid: limato.uid };
         const fuga = gioc.find((x) => carta(x.uid).fugaCerta);
         if (fe <= fc && fuga && !sc.fugaCerta.includes(id)) return { type: 'gioca', uid: fuga.uid };
         return { type: 'passo' };
@@ -84,7 +96,7 @@
       const cap = gioc.find((x) => carta(x.uid).tipo === 'cappio');
       if (cap && fe > fc && eroe.strato >= g.strato - CH.distacco && (car !== 'mercante' || eroe.strato >= 8)) return { type: 'gioca', uid: cap.uid };
       if (fe > fc + CH.affossa && (puntato || eroe.strato >= g.strato - CH.distacco)) {
-        const pot = gioc.find((x) => carta(x.uid).tipo === 'potenziamento' && carta(x.uid).bonus > 0);
+        const pot = gioc.find((x) => carta(x.uid).tipo === 'potenziamento' && (carta(x.uid).bonus > 0 || (carta(x.uid).doppia && !sc.creature[0].doppia)));
         if (pot) return { type: 'gioca', uid: pot.uid, i: 0 };
         const mon = gioc.find((x) => carta(x.uid).tipo === 'monouso' && carta(x.uid).bonus);
         if (mon && eroe.strato >= (car === 'sciacallo' ? 4 : 7)) return { type: 'gioca', uid: mon.uid, lato: 'creature' };
@@ -107,7 +119,7 @@
       if (x.azione === 'usa' && (c.tipo !== 'monouso' || g.san <= K.SAN_MAX - c.cura)) return { type: 'usa', uid: x.uid };
       if (x.azione === 'furto') { const t = S.giocatori.filter((y) => y.id !== id && y.mano.length).sort((a, b) => (b.strato - a.strato) || (b.mano.length - a.mano.length))[0]; if (t) return { type: 'furto', uid: x.uid, a: t.id }; }
     }
-    if (g.lumite >= (R.leggeDi(S).costoStrato || K.COSTO_STRATO) && g.strato < 11) return { type: 'compra_strato' };
+    if (!S.turno.comprato && g.lumite >= R.costoStrato(S, g) && g.strato < K.VENN_FONDO) return { type: 'compra_strato' };
     // Sussurri sul leader
     const sus = gioc.find((x) => x.azione === 'sussurro');
     if (sus) { const altri = S.giocatori.filter((x) => x.id !== id && !x.perduto).sort((a, b) => b.strato - a.strato); if (altri[0] && altri[0].strato >= g.strato) return { type: 'sussurro', uid: sus.uid, a: altri[0].id }; }
@@ -115,8 +127,8 @@
       const mia = R.forzaPropria(g) - (g.malus || 0);
       const G = R.guardianoDi(S), rischio = G.perdita === 'precipita' ? 3 : 1;
       if ((g.strato >= 11 || R.fondoSale(S)) && mia + R.daLegge(S, g) + R.sigilloDi(S) * (g.sigilli || 0) >= G.forza + R.extraGuardiano(S) + rischio) return { type: 'guardiano' };
-      const cr = g.mano.filter((u) => carta(u).tipo === 'creatura').sort((a, b) => carta(a).forza - carta(b).forza)[0];
-      if (cr && carta(cr).forza + (R.leggeDi(S).forzaCreature || 0) <= mia - 2 && g.san > 6) return { type: 'sfida', uid: cr };
+      const cr = g.mano.filter((u) => carta(u).tipo === 'creatura').sort((a, b) => R.forzaCarta(S, g, a) - R.forzaCarta(S, g, b))[0];
+      if (cr && R.forzaCarta(S, g, cr) <= R.forzaDaSolo(S, g, cr) - 2 && g.san > 6) return { type: 'sfida', uid: cr };
       return { type: 'fruga' };
     }
     if (f === 'pegno') {
@@ -135,7 +147,7 @@
   // Gioca una partita intera tra bot. Restituisce statistiche.
   function partita(n, seme, maxPassi, caratteri) {
     const S = R.nuova({ seme, host: 'b0' });
-    for (let i = 0; i < n; i++) R.applica(S, { type: 'unisciti', nome: 'Bot ' + i, vocazione: Object.keys(K.VOCAZIONI)[(i + seme) % 6], bot: true, carattere: caratteri ? caratteri[i % caratteri.length] : ORDINE_CARATTERI[i % 3] }, { dev: 'b' + i });
+    for (let i = 0; i < n; i++) R.applica(S, { type: 'unisciti', nome: 'Bot ' + i, bot: true, carattere: caratteri ? caratteri[i % caratteri.length] : ORDINE_CARATTERI[i % 3] }, { dev: 'b' + i });
     R.applica(S, { type: 'inizia' }, { dev: 'b0' });
     let ora = 0, passi = 0, scontri = 0, ultimoScontro = 0, perduti = 0, tradimenti = 0;
     const MAX = maxPassi || 20000;
@@ -146,7 +158,7 @@
         const a = azione(S, g.id); if (!a) continue;
         const e = R.applica(S, a, { dev: g.id, ora });
         if (e && a.type !== 'passo') { // azione rifiutata: per sicurezza il bot passa o chiude
-          const alt = S.finestra ? { type: 'passo' } : { type: 'fine' };
+          const alt = S.finestra || S.agguato ? { type: 'passo' } : { type: 'fine' };
           if (R.applica(S, alt, { dev: g.id, ora })) continue;
         }
         fatto = true; break;
