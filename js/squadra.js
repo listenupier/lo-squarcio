@@ -65,6 +65,8 @@ function candele(box,v,h){
  const tieni=new Set();tutte.forEach((c,i)=>{let e=fila.querySelector(`[data-c="${c.v}"]`);if(!e){e=doc.createElement('div');e.dataset.c=c.v;fila.append(e)}tieni.add(String(c.v));
   if(e.dataset.t!==c.tipo){e.dataset.t=c.tipo;e.className='sq-candela '+c.tipo+(c.mia?' mia':'');e.innerHTML=cera(c.v,c.tipo==='accesa',c.tipo==='storta')+`<b>${c.v}</b>`+(c.nome&&!c.mia?`<em>${esc(c.nome)}</em>`:'')}
   e.style.left=x[i]+'px'});
+ /* nomi di candele vicine: uno sì e uno più in basso, così non si toccano */
+ let xp=-99,giu=false;for(const [c,q] of tutte.map((c,i)=>[c,x[i]]).filter(([c])=>c.nome&&!c.mia).sort((a,b)=>a[1]-b[1])){giu=q-xp<64&&!giu;xp=q;fila.querySelector(`[data-c="${c.v}"]`).classList.toggle('giu',giu)}
  for(const e of [...fila.children])if(!tieni.has(e.dataset.c))e.remove();
  box.style.setProperty('--luce',Math.min(1,v.accese.filter(a=>!a.storta).length/6));
  box.querySelector('.sq-altri').innerHTML=v.altri.map(a=>`<span><em>${esc(a.nome)}</em>${Array.from({length:a.n},()=>'<i></i>').join('')||'<small>finite</small>'}</span>`).join('');
@@ -76,7 +78,7 @@ function candeleAccaduto(u,v,h){
 }
 function tocco(b,v,h){const k=b.dataset.sq;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
- if(k==='accendi'){b.disabled=true;return h.manda({k,v:+b.dataset.v})}
+ if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
  h.manda({k})}
 root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);
