@@ -1,6 +1,7 @@
 /* Il Baratro — giochi di squadra, seconda serie: le regole, senza schermo e senza rete.
    «labirinto»: una pedina sola su una pianta di punti; ognuno vede pericoli diversi e può spingerla solo in certe direzioni.
    «candele»: ognuno ha candele di altezza diversa; si accendono dalla più bassa alla più alta, senza dirsi niente.
+   «nomi»: a turno si dice un nome non ancora detto; il tavolo è l'unica memoria.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -117,6 +118,54 @@ const CANDELE={
   return l&&ora>=g.da+(l.v-g.alta)*PASSO?l:null}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE},caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- nomi ---------- */
+/* A turno si dice un nome che nessuno ha ancora detto. Chi recita ne vede quattro sul suo telefono; la memoria di quelli già detti
+   ce l'ha solo il tavolo. I nomi stanno a coppie che si somigliano: nomi[2k] e nomi[2k+1]. */
+const TEMPO=11000,TOLLERA=900,SOSTA=6000;
+const quantiNomi=n=>n<=1?10:n<=3?12:n<=5?15:16,voci=n=>n<=4?3:4;
+function scegliNomi(G,g,rng){
+ const tot=G.nomi.length,detti=g.detti,muti=[...Array(tot).keys()].filter(i=>!detti.includes(i)),gemello=i=>i^1;
+ /* l'ultimo detto si vede ancora a galla: non conta come ricordo */
+ const vecchi=mescola(detti.length>2?detti.slice(0,-1):detti,rng).slice(0,Math.min(3,Math.floor((detti.length+1)/2)));
+ /* il nome buono somiglia, se si può, a uno già detto: è lì che ci si confonde */
+ const simili=muti.filter(i=>detti.includes(gemello(i))),buoni=[...mescola(simili,rng),...mescola(muti.filter(i=>!simili.includes(i)),rng)].slice(0,4-vecchi.length);
+ g.scelte=mescola([...vecchi,...buoni],rng);
+}
+const NOMI={
+ nuovo:()=>({via:false,pronti:{},detti:[],chi:null,scelte:[],turno:0,da:0,respiro:0,max:0,meta:0,ultimoNome:null}),
+ agisci(G,g,x){
+  const ids=x.m.map(p=>p.id);
+  const tocca=(dopo,attesa)=>{const i=ids.indexOf(dopo);g.chi=ids[(i+1)%ids.length];g.turno++;g.da=x.ora+(attesa||0);scegliNomi(G,g,x.rng)};
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti nell\'acqua'};
+   g.via=true;g.meta=quantiNomi(ids.length);g.respiro=g.max=voci(ids.length);tocca(ids[ids.length-1],2500);return{g,segna:{via:true}}}
+  if(!ids.length)return{nulla:true};
+  if(!ids.includes(g.chi)){tocca(null);return{g,segna:{cambio:true}}} // chi recitava è uscito: tocca a un altro, senza colpa
+  if(x.k==='batti'){
+   const fine=g.da+TEMPO+TOLLERA;if(x.ora<=fine&&g.da<=x.ora+4000)return{nulla:true};
+   if(x.ora>fine+SOSTA||g.da>x.ora+4000){g.da=x.ora;return{g}} // chi ospita si era fermato: il respiro ricomincia
+   const pid=g.chi;g.respiro--;if(g.respiro<=0)g.fine='male';else tocca(pid);return{g,segna:{pid,muto:true}};
+  }
+  if(x.k!=='dici')return{errore:'Azione non disponibile'};
+  if(x.da!==g.turno)return{nulla:true}; // il dito, o la rete, arriva su un turno già passato
+  if(x.pid!==g.chi)return{errore:'Adesso recita qualcun altro'};
+  if(!g.scelte.includes(x.v))return{errore:'Non è uno dei tuoi nomi'};
+  if(g.detti.includes(x.v)){g.respiro--;if(g.respiro<=0)g.fine='male';else tocca(x.pid,900);return{g,segna:{pid:x.pid,male:x.v},effetto:{eco:1}}}
+  g.detti.push(x.v);if(g.detti.length>=g.meta)g.fine='bene';else tocca(x.pid,900);
+  return{g,segna:{pid:x.pid,v:x.v}};
+ },
+ vista(G,g,m,pid){
+  const ids=m.map(p=>p.id),n=ids.length,i=ids.indexOf(g.chi),mio=g.chi===pid,u=g.ultimo;
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:ids.filter(p=>g.pronti[p]).length,turno:g.turno,chi:g.chi,mio,dopo:n>1&&i>=0?ids[(i+1)%n]:null,
+   scelte:g.via&&mio&&!g.fine?g.scelte.map(v=>({v,nome:G.nomi[v]})):[],detto:u&&(u.v!==undefined||u.male!==undefined)?{n:u.n,pid:u.pid,nome:G.nomi[u.v!==undefined?u.v:u.male],male:u.male!==undefined}:null,
+   fatti:g.detti.length,meta:g.via?g.meta:quantiNomi(n),respiro:g.via?g.respiro:voci(n),respiroMax:g.via?g.max:voci(n),dura:TEMPO,sbaglio:G.sbaglio,parole:G.parole};
+ },
+ /* i compagni finti si ricordano tutto, e lo dicono */
+ dette(G,g,m,pid){if(!g.via||g.chi!==pid)return[];const altri=m.filter(p=>p.id!==pid);return altri.length?g.scelte.filter(v=>g.detti.includes(v)).slice(0,1).map((v,i)=>({nome:altri[(g.turno+i)%altri.length].nome,testo:`${G.nomi[v]} è già stato detto`})):[]},
+ compagno(G,g,m,salvo,S,ora){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine||g.chi===salvo||ora<g.da+1600)return null;const v=g.scelte.find(v=>!g.detti.includes(v));return{pid:g.chi,k:'dici',v,da:g.turno}}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI},quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

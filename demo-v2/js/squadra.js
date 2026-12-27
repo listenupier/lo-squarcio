@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera) e candele (Noruun).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) e nomi (il rito di Thessalor).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -76,9 +76,36 @@ function candeleAccaduto(u,v,h){
  if(u.k==='accendi'||u.k==='batti'&&u.v){if(u.storte){h.suona('eco',.7);h.trema(160);h.scossa('male')}else{h.suona('lanterna',.55);h.nota(220*Math.pow(2,u.v/60))}}
  if(u.giroNuovo)h.suona('campana',.4);
 }
+
+/* ---------- nomi ---------- */
+let chiaveN='',turnoN=-1,vistoN=0,dettoN=0,conta=null;
+/* le luci dei nomi tenuti: una fila che scende verso il fondo */
+function luce(i,n){const q=n<2?0:i/(n-1);return{x:14+72*q,y:20+46*Math.sin(q*Math.PI*.5),s:1-.5*q}}
+function nomi(box,v,h){
+ const {esc}=h;if(chiaveN!==v.partita||!box.firstChild){chiaveN=v.partita;turnoN=-1;dettoN=v.detto?v.detto.n:0;
+  box.innerHTML='<div class="sq-acqua"><i class="sq-riflesso"></i><div class="sq-luci"></div><div class="sq-onde"></div></div><div class="sq-eco" aria-live="polite"></div><div class="sq-alto"><b></b><span></span></div><div class="sq-turno"></div><div class="sq-nomi"></div>'}
+ if(!v.via)return;
+ box.style.setProperty('--sale',v.respiroMax-v.respiro);
+ box.querySelector('.sq-alto b').textContent=`${v.fatti} di ${v.meta}`;
+ const s=box.querySelector('.sq-alto span');s.innerHTML=Array.from({length:v.respiroMax},(_,i)=>`<i class="${i<v.respiro?'on':''}"></i>`).join('');s.setAttribute('aria-label',`${v.parole.voce}: ${v.respiro} su ${v.respiroMax}`);
+ const luci=box.querySelector('.sq-luci');if(luci.children.length!==v.fatti){luci.innerHTML=Array.from({length:v.fatti},(_,i)=>{const l=luce(i,v.meta);return`<i style="left:${l.x}%;top:${l.y}%;--s:${l.s.toFixed(2)}"${i===v.fatti-1?' class="nuova"':''}></i>`}).join('')}
+ /* il nome appena detto sta a galla un momento, poi affonda: ricordarselo è affare vostro */
+ if(v.detto&&v.detto.n!==dettoN){dettoN=v.detto.n;const e=box.querySelector('.sq-eco');e.innerHTML=`<p class="${v.detto.male?'male':''}"><strong>${esc(v.detto.nome)}</strong>${v.detto.male?`<em>${esc(v.parole.male)}</em>`:v.eroi.length>1?`<em>${esc(h.nome(v.detto.pid))}</em>`:''}</p>`;const o=box.querySelector('.sq-onde');o.innerHTML='<i></i><i></i><i></i>'}
+ if(turnoN!==v.turno){turnoN=v.turno;vistoN=root.performance.now();
+  box.querySelector('.sq-turno').innerHTML=(v.mio?`<p>${esc(v.parole.tuo)}</p>`:`<p><b>${esc(h.nome(v.chi))}</b> ${esc(v.parole.altrui)}</p>`)+'<span class="sq-fiato"><i></i></span>'+(v.dopo&&!v.mio?`<small>${esc(v.parole.dopo)} ${v.dopo===v.io?'tu':esc(h.nome(v.dopo))}</small>`:'');
+  box.querySelector('.sq-nomi').innerHTML=v.scelte.map(c=>`<button type="button" data-sq="dici" data-v="${c.v}">${esc(c.nome)}</button>`).join('');
+  box.classList.toggle('mio',v.mio);if(v.mio)h.trema(40)}
+ box.querySelector('.sq-parla-n')?.remove();if(v.grida&&v.grida.length&&v.mio){const g=v.grida[0];box.querySelector('.sq-nomi').insertAdjacentHTML('afterend',`<p class="sq-parla-n"><b>${esc(g.nome)}</b> «${esc(g.testo)}»</p>`)}
+ if(!conta)conta=root.setInterval(()=>{const i=box.isConnected&&box.querySelector('.sq-fiato i');if(!i){root.clearInterval(conta);conta=null;return}const q=Math.max(0,1-(root.performance.now()-vistoN)/v.dura);i.style.transform=`scaleX(${q.toFixed(3)})`;i.parentNode.classList.toggle('presto',q<.3)},100);
+}
+function nomiAccaduto(u,v,h){
+ if('male' in u||u.muto){h.suona('eco',.7);h.trema(160);h.scossa('male')}
+ else if(u.v!==undefined){h.suona('tocca',.5);h.nota(196*Math.pow(2,v.fatti/12))}
+}
 function tocco(b,v,h){const k=b.dataset.sq;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
+ if(k==='dici'){for(const x of b.parentNode.children)x.disabled=true;b.classList.add('detto');return h.manda({k,v:+b.dataset.v,da:v.turno})}
  h.manda({k})}
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto}}};
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);

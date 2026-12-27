@@ -92,6 +92,26 @@ const GIOCHI={
     {scena:'c13_cella',req:{segno:'c13_candele_storte'},testo:'I due Noruuni non si voltano nemmeno. Per loro siete rumore.'}],
    scelte:[{scena:'c13_scena',t:'Posate due dita sul petto, e aspettate',req:{segno:'c13_silenzio_imparato'},prova:null,
     ok:{testo:'Il Noruuno con l\'ago vi guarda le mani. Poi guarda le sue. Posa l\'ago sul bracciolo, scioglie le caviglie dell\'uomo ed esce senza voltarsi. Nessuno ha detto una parola. Il testimone beve per primo.',xp:35,eco:-1,segno:'c13_testimone_liberato',vai:'c13_testimone'}}]}
+ },
+ c15_rito:{
+  tipo:'nomi',titolo:'Un nome per respiro',
+  testo:'L\'acqua vi arriva alle ginocchia. Il sacerdote dice il primo nome, e aspetta. Poi tocca a voi: uno per ciascuno, a turno, finché la marea è piena. L\'acqua tiene quelli che ha già sentito. A sentirli due volte si offende.',
+  regola:'Quando tocca a te, scegli un nome che nessuno ha ancora detto e dillo ad alta voce. Gli altri possono fermarti: nessuno, da solo, se li ricorda tutti.',
+  regolaSolo:'Scegli ogni volta un nome che non hai ancora detto. Dilli ad alta voce: aiuta.',
+  comincia:'Entrate nell\'acqua',
+  nomi:['Oreval','Orevan','Maruth','Maruk','Selka','Selda','Dorrin','Dorran','Ismer','Isner','Vaela','Vaelo','Tessun','Tessur','Brannoc','Brannar','Halven','Halvor','Ninne','Nirre','Kelan','Kelar','Edda','Ebba','Lorn','Lorne','Pherul','Pherun'],
+  parole:{tuo:'Tocca a te. Quale non è ancora stato detto?',altrui:'recita. Ascolta, e ricordatelo.',voce:'Voce',male:'già detto',muto:'Nessun nome. L\'acqua sale di un dito.',dopo:'Poi'},
+  sbaglio:'L\'acqua quel nome lo aveva già. Si alza di un dito, e a chi ha parlato manca la voce.',
+  fine:{
+   bene:{segno:'c15_nomi_tenuti',xp:30,titolo:'La marea è piena',testo:'L\'ultimo nome non affonda. Resta a galla accanto agli altri, in ordine, e per un momento li vedete tutti: una fila di luci basse che va verso il fondo. Il sacerdote chiude gli occhi. «Li avete tenuti», dice. Non lo diceva da anni.'},
+   male:{segno:'c15_nomi_persi',eco:1,titolo:'L\'acqua ne ha avuto abbastanza',testo:'Aprite la bocca e non esce niente. L\'acqua vi arriva al petto, poi scende da sola. «Succede», dice il sacerdote, e finisce lui la fila, a bassa voce. Uno dei nomi che dice è il vostro.'}},
+  poi:{
+   testi:[{scena:'c15_sigillo',req:{segno:'c15_nomi_tenuti'},testo:'I nomi che avete detto vi vengono dietro, nell\'acqua del cunicolo. Una fila di luci basse, in ordine.'},
+    {scena:'c15_sigillo',req:{segno:'c15_nomi_persi'},testo:'Il sacerdote parla piano e scandisce, come si fa con chi ha perso la voce.'},
+    {scena:'c22_archivio',req:{segno:'c15_ysolde_tenuta'},testo:'Sul terzo registro, quello vuoto, la pietra è umida in un punto solo. Se ci posate la mano, sentite l\'acqua di Thessalor, e sotto un nome che il Concilio aveva bruciato.'},
+    {scena:'c24_scontro_mente',req:{segno:'c15_ysolde_tenuta'},testo:'Arrivato a Ysolde Marrenth, si ferma. Cerca la riga e non la trova. «Questa», dice, «la tiene qualcun altro.»'}],
+   scelte:[{scena:'c15_uscita',t:'Chiedete che l\'acqua tenga anche il nome di Ysolde',req:{segno:'c15_nomi_tenuti'},prova:null,
+    ok:{testo:'Il sacerdote ci pensa a lungo. Poi vi fa cenno. Lo dite insieme, una volta sola: Ysolde Marrenth. Il nome scende di un palmo, si ferma, e si accende. «Adesso c\'è qualcuno che lo tiene», dice. «Bruciare un registro non basterà più.»',xp:30,eco:-1,segno:'c15_ysolde_tenuta',vai:'fine_capitolo'}}]}
  }
 };
 const segni=()=>Object.values(GIOCHI).flatMap(g=>Object.values(g.fine).map(f=>f.segno)).filter(Boolean);
