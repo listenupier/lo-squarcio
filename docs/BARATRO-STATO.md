@@ -14,7 +14,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
 | Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa non cambia arma finché non ci sono i personaggi 3D |
 | Scontri con personaggi 3D animati | PARZIALE | Borin in prova con `?eroe=vero`; Pietro (27 dic) vuole i personaggi CREATI (uomo/donna, classe, vestiti, arma in mano), non i preimpostati |
-| Luoghi in cui si cammina toccando un punto, con profondità credibile | APERTO | chiesto da Pietro il 27 dic («alla Machinarium»); thread «Aggiungi immagini interattive alla storia» |
+| Luoghi in cui si cammina toccando un punto, con profondità credibile | PARZIALE | primi luoghi pronti il 27 dic sera, provati con tre schede collegate; mancano altri fondali e il parere di Pietro; thread «Aggiungi immagini interattive alla storia» |
 | Sfida tra amici stile Munchkin | PARZIALE | mano iniziale casuale e regole nuove online dal 27 dic; mai giocata su telefoni veri |
 | Interrompere, riprendere, rientrare da un altro telefono | PARZIALE | telefoni simulati; primo accesso vero con account mai fatto |
 | 1-8 giocatori su telefoni e reti diverse | PARZIALE | solo simulati; telefoni veri: serve Pietro |
@@ -28,7 +28,7 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 1. Personaggi creati in 3D nello scontro: corpo, sesso, classe, vestiti, arma che cambia («Sistema animazioni e spostamenti»; armi con «Aggiungi armi e potenziamenti visibili»).
 2. Luoghi in cui si cammina toccando («Aggiungi immagini interattive alla storia»).
 3. Luce dello scontro («Rendi spettacolare la luce del gioco»).
-4. Giochi di squadra nei capitoli 5, 6, 8, 9, 11, 14, 17, 19, 20, 23 (direzione).
+4. Giochi di squadra nei capitoli 8, 14, 17, 19, 20, 23 (direzione).
 5. Scelte libere che portano a seguiti diversi: misurare quante scene convergono ancora e correggere (direzione).
 6. Bersagli da 48 punti a 844×390 su tutte le schermate (direzione).
 7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione).
@@ -37,8 +37,9 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 
 ## In corso
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.
-Fatti: `c04_mappa` labirinto, `c07_archivio` specchi (il raggio e le schegge), `c10_piazza` stella (si cammina finché la folla canta, uno solo vede arrivare il silenzio), `c12_voci` conchiglie (voci uguali da riconoscere a orecchio), `c13_ingresso` candele, `c15_rito` nomi, `c16_chiusa` corde (la vedetta vede Tuul, chi è sotto le corde), `c18_iscrizione` lettere (uno legge chi era, le lettere sono divise), `c21_ritmo` ritmo, `c22_archivio` indizi (fila di sei servi, ognuno ha righe diverse), `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
-Prossimi: i capitoli ancora senza gioco (5, 6, 8, 9, 11, 14, 17, 19, 20, 23).
+Terza serie in `js/squadra5e-terza.js`, `js/squadra-terza.js`, `css/squadra-terza.css`.
+Fatti: `c04_mappa` labirinto, `c05_biblioteca` addosso (i segni che ti smentiscono li vedono gli altri), `c06_tela` trama (fili da sciogliere), `c09_guarigione` volto (chi disegna non ha visto), `c11_cacciata` stigma (una mano diversa, da trovare a voce), `c07_archivio` specchi (il raggio e le schegge), `c10_piazza` stella (si cammina finché la folla canta, uno solo vede arrivare il silenzio), `c12_voci` conchiglie (voci uguali da riconoscere a orecchio), `c13_ingresso` candele, `c15_rito` nomi, `c16_chiusa` corde (la vedetta vede Tuul, chi è sotto le corde), `c18_iscrizione` lettere (uno legge chi era, le lettere sono divise), `c21_ritmo` ritmo, `c22_archivio` indizi (fila di sei servi, ognuno ha righe diverse), `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
+Prossimi: i capitoli ancora senza gioco (8, 14, 17, 19, 20, 23).
 
 ## Prossima ipotesi da verificare
 Un gruppo che gioca il labirinto parla del percorso, non dei pulsanti.

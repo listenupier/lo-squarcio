@@ -97,7 +97,8 @@ const GIOCHI={
    male:{segno:'c05_maelis_sospetta',eco:1,titolo:'Il tè è freddo',testo:'«Mentite male», dice Maelis. «È una cosa bella, alla vostra età.» Fa un cenno verso gli alberi. Qualcuno, là fuori, chiude un cancello.'}},
   poi:{
    testi:[{scena:'c05_tazza',req:{segno:'c05_maelis_convinta'},testo:'Le chiavi sono ancora accanto allo zucchero. Lei non le guarda.'},
-    {scena:'c05_tazza',req:{segno:'c05_maelis_sospetta'},testo:'Mentre parla, una donna alta passa tra gli alberi e controlla i lucchetti, uno per uno.'}],
+    {scena:'c05_tazza',req:{segno:'c05_maelis_sospetta'},testo:'Mentre parla, una donna alta passa tra gli alberi e controlla i lucchetti, uno per uno.'},
+    {scena:'c05_alba',req:{segno:'c05_chiavi_prese'},testo:'Prima di lasciarvi la mano dice, a voce più bassa: «E le chiavi tenetele. Aprono anche altro.»'}],
    scelte:[{scena:'c05_tazza',t:'Prendete le chiavi e fatevi accompagnare da lei',req:{segno:'c05_maelis_convinta'},prova:null,
     ok:{testo:'«Vi mostro io la strada», dice Maelis, e prende sottobraccio uno di voi. Gli alberi gonfi si voltano appena, al passaggio. Con lei accanto nessun frutto si apre. Se si è accorta delle chiavi, non lo dice.',xp:90,segno:'c05_chiavi_prese',vai:'c05_prigione'}}],
    pesi:[{scene:['c05_tazza'],se:{segno:'c05_maelis_convinta'},vita:.9,testo:'Gli alberi non sanno se siete ospiti.'}]}
@@ -115,7 +116,8 @@ const GIOCHI={
    male:{segno:'c06_tela_strappata',eco:1,titolo:'Un filo cede',testo:'L\'acqua si alza da un lato solo. Un filo si spezza, piano, e per un secondo nessuno di voi ricorda che giorno è. In alto la risata è finita. Adesso ascolta.'}},
   poi:{
    testi:[{scena:'c06_risveglio',req:{segno:'c06_tela_sciolta'},testo:'Ma il vostro, di nome, lo avete visto scritto. Quello c\'è.'},
-    {scena:'c06_risveglio',req:{segno:'c06_tela_strappata'},testo:'Sulle dita avete il segno di un filo, sottile, rosso. Non fa male.'}],
+    {scena:'c06_risveglio',req:{segno:'c06_tela_strappata'},testo:'Sulle dita avete il segno di un filo, sottile, rosso. Non fa male.'},
+    {scena:'c06_giorno',req:{segno:'c06_risaliti'},testo:'Avete tutti la stessa riga rossa nel palmo, da un lato all\'altro, come chi ha tirato una fune tutta la notte.'}],
    scelte:[{scena:'c06_tela',t:'Seguite il vostro filo fin dove esce dall\'acqua',req:{segno:'c06_tela_sciolta'},prova:null,
     ok:{testo:'Sciolto dagli altri, il filo sale dritto come una fune di Ilwen. Lo risalite a mani alterne. L\'uomo dei rami vi cerca in basso, dove i fili erano annodati, e taglia l\'acqua.',xp:90,segno:'c06_risaliti',vai:'c06_risveglio'}}],
    pesi:[{scene:['c06_tela'],se:{segno:'c06_tela_sciolta'},vita:.9,testo:'Isvar non trova nodi a cui aggrapparsi.'}]}
@@ -162,7 +164,8 @@ const GIOCHI={
    male:{segno:'c09_volto_macchiato',eco:1,titolo:'Troppo nero',testo:'Una mano passa sul bronzo per correggere e porta via anche il resto. Rimane una macchia con due occhi, forse. Aldous rimette il carbone nella lanterna, e lo guarda bruciare.'}},
   poi:{
    testi:[{scena:'c09_sera',req:{segno:'c09_volto_disegnato'},testo:'Sulla campana del primo campanile, stasera, c\'è una faccia. Due fedeli si sono fermati a guardarla, e non l\'hanno raschiata via.'},
-    {scena:'c09_sera',req:{segno:'c09_volto_macchiato'},testo:'Avete ancora il nero sotto le unghie. Con l\'acqua di Ymrath non viene via.'}],
+    {scena:'c09_sera',req:{segno:'c09_volto_macchiato'},testo:'Avete ancora il nero sotto le unghie. Con l\'acqua di Ymrath non viene via.'},
+    {scena:'c10_piazza',req:{segno:'c09_volto_inciso'},testo:'Da lontano arriva una campana sola, un po\' stonata. È quella che avete inciso. Qualcuno, laggiù, la sta suonando.'}],
    scelte:[{scena:'c09_guarigione',t:'Incidete il disegno nel bronzo, perché resti',req:{segno:'c09_volto_disegnato'},prova:null,
     ok:{testo:'Con la punta di un coltello, a turno, seguite il carbone. Il bronzo canta appena, ogni volta che la lama gira. Quando avete finito date un colpo con le nocche. La campana suona, e per un attimo sapete di chi parla.',xp:80,eco:-1,segno:'c09_volto_inciso',vai:'c09_sera'}}],
    pesi:[]}
@@ -198,7 +201,8 @@ const GIOCHI={
    male:{segno:'c11_mano_sbagliata',eco:1,titolo:'Hanno contato loro',testo:'«Basta», dice l\'anziano. Vi prende le mani una per una e le volta verso la lampada. Quando trova quella giusta non lo dice. La lascia andare in fretta, e si pulisce le dita sulla camicia.'}},
   poi:{
    testi:[{scena:'c11_notte',req:{segno:'c11_mano_trovata'},testo:'Il segno non si è più mosso. Ogni tanto, a turno, gli date un\'occhiata.'},
-    {scena:'c11_notte',req:{segno:'c11_mano_sbagliata'},testo:'Nessuno si toglie i guanti, neanche per mangiare.'}],
+    {scena:'c11_notte',req:{segno:'c11_mano_sbagliata'},testo:'Nessuno si toglie i guanti, neanche per mangiare.'},
+    {scena:'c12_voci',req:{segno:'c11_usciti_insieme'},testo:'In tasca avete ancora la pietra dell\'anziano, con il pesce. Qui sotto è diventata calda.'}],
    scelte:[{scena:'c11_cacciata',t:'Mettetevi intorno a chi ce l\'ha e uscite così',req:{segno:'c11_mano_trovata'},prova:null,
     ok:{testo:'Chi ha il segno cammina in mezzo, gli altri intorno, spalla contro spalla. La fila degli anziani si apre senza una parola. L\'ultimo vi mette in mano la sua pietra: è tiepida, e ci ha inciso sopra un pesce.',xp:90,eco:-1,segno:'c11_usciti_insieme',vai:'c11_notte'}}],
    pesi:[]}
