@@ -3,7 +3,7 @@
    Con «peer» usa la rete vera (server pubblico 0.peerjs.com); senza, il canale di prova fra schede. */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c13_ingresso,c15_rito,c21_ritmo,c24_scontro_mente').split(',');
+const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c13_ingresso,c15_rito,c16_chiusa,c21_ritmo,c24_scontro_mente').split(',');
 const R = path.join(__dirname, '..'), T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2' };
 const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURIComponent(q.url.split('?')[0])), (e, b) => {
   if (e) { r.writeHead(404); return r.end(); }
@@ -38,7 +38,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURICompon
       }
       if (g?.tipo === 'registro') { if (g.via && g.voti[io] === undefined) premi(`[data-sq=voto][data-v="${+g.righe[g.qui].vero}"]`); return; }
       const m = GI.compagno(S, id, C.presenti(S), null, Date.now());
-      if (m && m.pid === io && Date.now() - (fatti.t || 0) > 350) { fatti.t = Date.now(); premi(`[data-sq=${m.k}][data-v="${m.v}"]`); }
+      if (m && m.pid === io && Date.now() - (fatti.t || 0) > 350) { fatti.t = Date.now(); premi(`[data-sq=${m.k}]` + (m.v === undefined ? '' : `[data-v="${m.v}"]`)); }
     }, 25);
   });
   let ko = 0;

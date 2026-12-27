@@ -112,3 +112,25 @@ test('registro: vale solo se il tavolo è d\'accordo; tre righe sbagliate e la s
  fa(S,0,{k:'voto',v:1,da:1});fa(S,1,{k:'voto',v:1,da:1});S.assenti={p2:Date.now()};batti(S);assert.equal(q().qui,2,'chi esce non blocca');
  const T=tavolo(1,'c24_scontro_mente');fa(T,0,{k:'pronto'});for(let i=0;i<3;i++)fa(T,0,{k:'voto',v:+!T.c.gioco.righe[i].vero,da:i});assert.equal(T.c.giochi.c24_scontro_mente,'male');assert.ok(T.c.segni.c24_memoria_incrinata);
 });
+
+test('corde: parlando si vince quasi sempre, tagliando a caso quasi mai, da uno a otto',()=>{
+ const T=Q.TIPI.corde,G=CT.GIOCHI.c16_chiusa;
+ for(let n=1;n<=8;n++)for(const parlano of [true,false]){let vinte=0;const N=200;
+  for(let k=0;k<N;k++){const r=Q.caso(n+':'+k),m=Array.from({length:n},(_,i)=>({id:'p'+i,nome:'P'+i}));let g=T.nuovo(),giri=0;
+   while(!g.fine&&giri++<900){const a=T.compagno(G,g,m,null);if(!parlano&&a.k==='posto'){const l=[...Array(7).keys()].filter(p=>Math.abs(p-g.chi[a.pid])<=2),u=l.filter(p=>g.corde[p]>0),z=u.length?u:l;a.v=z[Math.floor(r()*z.length)]}
+    const o=T.agisci(G,g,{...a,m,rng:r,ora:0});assert.ok(!o.errore,o.errore);if(o.g)g=o.g}
+   if(g.fine==='bene')vinte++}
+  if(parlano)assert.ok(vinte/N>=.88,`in ${n}: ${vinte/N}`);else assert.ok(vinte/N<=.45,`a caso in ${n}: ${vinte/N}`)}
+});
+test('corde: chi vede Tuul non vede i fili, chi è sotto non vede Tuul, e la rete non fa danni',()=>{
+ const S=tavolo(3,'c16_chiusa',5);for(let i=0;i<3;i++)assert.ok(!fa(S,i,{k:'pronto'}));const g=()=>S.c.gioco,v=i=>C.vistaGioco(S,'p'+i);
+ assert.equal(g().vede,'p0');assert.equal(v(0).guarda.length,2);assert.ok(v(0).corde.every(c=>c.fili===null));for(const i of [1,2]){assert.deepEqual(v(i).guarda,[]);assert.ok(v(i).corde.every(c=>c.fili>=1))}
+ assert.ok(fa(S,0,{k:'posto',v:3,da:0}),'la vedetta non taglia');assert.ok(fa(S,1,{k:'ora',da:0}));assert.ok(fa(S,0,{k:'ora',da:0}),'mancano le scelte');
+ for(const x of [-1,7,'2',null])assert.ok(fa(S,1,{k:'posto',v:x,da:0}));assert.ok(fa(S,1,{k:'posto',v:g().chi.p1+3,da:0}),'troppo lontano');
+ g().va=0;g().lato=1;const prima=g().corde.slice(),a=g().chi.p1,b=g().chi.p2;fa(S,1,{k:'posto',v:Math.max(2,a),da:0});fa(S,2,{k:'posto',v:b,da:0});assert.ok(!fa(S,0,{k:'ora',da:0}));
+ assert.equal(g().battuta,1);assert.equal(g().visti,0);assert.equal(prima.reduce((x,y)=>x+y)-g().corde.reduce((x,y)=>x+y),2);assert.equal(g().vede,'p1');
+ fa(S,0,{k:'ora',da:0});assert.equal(g().battuta,1,'la rete ripete: niente');
+ S.assenti={p1:Date.now()};batti(S);assert.ok(['p0','p2'].includes(g().vede),'se la vedetta esce, un altro prende il posto');
+ g().va=g().chi.p0;g().lato=g().va?-1:1;const vede=g().vede,altro=vede==='p0'?'p2':'p0';g().va=g().chi[altro];g().lato=g().va===6?-1:1;fa(S,altro,{k:'posto',v:g().chi[altro],da:1});fa(S,vede,{k:'ora',da:1});assert.equal(g().visti,1);
+});
+test('corde: tenerle per un filo apre una via senza dado e senza scontro',()=>{const S=tavolo(2,'c16_chiusa'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c16_corde_tagliate=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/Fate cenno/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro);assert.equal(o.ok.segno,'c16_adepti_liberi')});
