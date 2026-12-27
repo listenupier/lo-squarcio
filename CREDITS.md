@@ -132,7 +132,6 @@ Icone utilizzate (222):
 - magnifying-glass
 - manacles
 - mantrap
-- missile-swarm
 - musical-notes
 - next-button
 - night-sleep
@@ -196,6 +195,7 @@ Icone utilizzate (222):
 - standing-potion
 - stone-block
 - stone-bust
+- striking-diamonds
 - sun
 - sun-radiations
 - sword-brandish
