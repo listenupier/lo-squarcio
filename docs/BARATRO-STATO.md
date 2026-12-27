@@ -1,5 +1,5 @@
 # Il Baratro: stato e registro dei requisiti
-Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 27 dicembre 2026, 17:40.
+Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 27 dicembre 2026, 22:00.
 Fonti che cambiano il mandato: fino a 8 giocatori (Pietro, 23 dic); la demo `demo-v2` si pubblica senza chiedere (Pietro, 27 dic); `main` solo con ok.
 
 ## Registro
@@ -13,7 +13,8 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | capitoli 1, 2, 3, 4, 13, 15, 21, 24 in gioco, provati nel browser da 1 a 8 con compagni finti; mancano gli altri 16; divertimento mai provato con persone |
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
 | Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa non cambia arma finché non ci sono i personaggi 3D |
-| Scontri con personaggi 3D animati | APERTO | prova con un eroe in corso (thread «Sistema animazioni e spostamenti») |
+| Scontri con personaggi 3D animati | PARZIALE | Borin in prova con `?eroe=vero`; Pietro (27 dic) vuole i personaggi CREATI (uomo/donna, classe, vestiti, arma in mano), non i preimpostati |
+| Luoghi in cui si cammina toccando un punto, con profondità credibile | APERTO | chiesto da Pietro il 27 dic («alla Machinarium»); thread «Aggiungi immagini interattive alla storia» |
 | Sfida tra amici stile Munchkin | PARZIALE | mano iniziale casuale e regole nuove online dal 27 dic; mai giocata su telefoni veri |
 | Interrompere, riprendere, rientrare da un altro telefono | PARZIALE | telefoni simulati; primo accesso vero con account mai fatto |
 | 1-8 giocatori su telefoni e reti diverse | PARZIALE | solo simulati; telefoni veri: serve Pietro |
@@ -21,6 +22,18 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Suono riconoscibile per luogo | PARZIALE | ambienti ed effetti montati; mai ascoltati su altoparlante di telefono; musica assente |
 | Bersagli da 48 punti a 844×390 | APERTO | portati a 44 il 24 dic; il mandato chiede 48: da misurare |
 | Master IA con chiave vera | PARZIALE | provato solo con risposte finte |
+
+## Piano di tutto ciò che manca (ordine)
+Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anche senza ChatGPT.
+1. Personaggi creati in 3D nello scontro: corpo, sesso, classe, vestiti, arma che cambia («Sistema animazioni e spostamenti»; armi con «Aggiungi armi e potenziamenti visibili»).
+2. Luoghi in cui si cammina toccando («Aggiungi immagini interattive alla storia»).
+3. Luce dello scontro («Rendi spettacolare la luce del gioco»).
+4. Giochi di squadra nei capitoli 5, 6, 8, 9, 11, 14, 17, 19, 20, 23 (direzione).
+5. Scelte libere che portano a seguiti diversi: misurare quante scene convergono ancora e correggere (direzione).
+6. Bersagli da 48 punti a 844×390 su tutte le schermate (direzione).
+7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione).
+8. Musica: assente. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
+9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.
 
 ## In corso
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.
