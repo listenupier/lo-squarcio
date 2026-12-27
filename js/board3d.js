@@ -1142,7 +1142,7 @@
         if (chi.corpo) {
           const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
           const avanti = g ? G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms).avanti * g.forza : 0;
-          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
+          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), gambe: chi.corpo.chi.gambe, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
           if (g) p.y = 0;
           p.inclina = 0; // si china con le ossa
         }

@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20270103h';
+  const VERSIONE = '20270116a';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -47,7 +47,7 @@
 
   /* ---------- scheletro: dalla posa alle matrici ----------
      posa: { alza:[x,y,z], bacino|busto|testa|manto: [gradi x,y,z], manoD|manoS: {a:[x,y,z] dal centro della spalla, arma:[verso], filo:[verso]}, piedeD|piedeS: {a:[x,y,z] spostamento, punta: gradi} } */
-  const rip = (n) => OSSA[n][1];
+  /* chi ha misure sue porta le sue ossa (chi.ossa, stessi nomi); chi.gambe = quanto sono lunghe le gambe rispetto a quelle di Borin, su cui sono scritte le mosse */
   function due(S, meta, a, b, polo) { // dove sta il gomito o il ginocchio
     let d = meno(meta, S), l = lungo(d);
     const max = (a + b) * 0.998, min = Math.abs(a - b) * 1.03 + 1e-4;
@@ -69,9 +69,9 @@
     return [a[0] * k, y, a[2] * k];
   }
   function scheletro(posa, chi, gia) {
-    const R = {}, P = {}, X = [1, 0, 0];
+    const R = {}, P = {}, X = [1, 0, 0], O = (chi && chi.ossa) || OSSA, rip = (n) => O[n][1], kk = (chi && chi.gambe) || 1;
     let im2 = null; // com'è messa l'arma nella destra
-    const metti = (n, q) => { const p = OSSA[n][0]; R[n] = p ? molt(R[p], q) : q; P[n] = p ? piu(P[p], gira(R[p], meno(rip(n), rip(p)))) : piu(rip(n), posa.alza || [0, 0, 0]); };
+    const metti = (n, q) => { const p = O[n][0]; R[n] = p ? molt(R[p], q) : q; P[n] = p ? piu(P[p], gira(R[p], meno(rip(n), rip(p)))) : piu(rip(n), per(posa.alza || [0, 0, 0], kk)); };
     for (const n of ['bacino', 'busto', 'testa', 'manto']) metti(n, posa[n] && posa[n].length === 4 ? posa[n] : gradi(...(posa[n] || [0, 0, 0])));
     for (const L of 'DS') {
       const s = L === 'D' ? -1 : 1, br = 'braccio' + L, av = 'avamb' + L, ma = 'mano' + L, co = 'coscia' + L, ga = 'gamba' + L, pi = 'piede' + L;
@@ -105,17 +105,18 @@
       }
       R[br] = r1; P[br] = S; R[av] = r2; P[av] = g.centro; R[ma] = r3; P[ma] = g.fine;
       // gamba: il piede sta dove è piantato, il ginocchio va avanti
-      const p = posa[pi] || {}, H = piu(P.bacino, gira(R.bacino, meno(rip(co), rip('bacino')))), piede = piu(rip(pi), p.a || [0, 0, 0]), lc = lungo(meno(rip(ga), rip(co))), lg = lungo(meno(rip(pi), rip(ga)));
+      const p = posa[pi] || {}, H = piu(P.bacino, gira(R.bacino, meno(rip(co), rip('bacino')))), piede = piu(rip(pi), per(p.a || [0, 0, 0], kk)), lc = lungo(meno(rip(ga), rip(co))), lg = lungo(meno(rip(pi), rip(ga)));
       const volto = asse(0, 1, 0, (p.fuori || 0) * GR), k = due(H, piede, lc, lg, gira(volto, [s * 0.12, 0, 1]));
       // la rotula resta davanti: prima l'asse della gamba, poi la rotazione attorno a esso viene dalla differenza più corta
       R[co] = molt(daA(uno(gira(volto, meno(rip(ga), rip(co)))), uno(meno(k.centro, H))), volto); P[co] = H;
       R[ga] = molt(daA(uno(gira(R[co], meno(rip(pi), rip(ga)))), uno(meno(k.fine, k.centro))), R[co]); P[ga] = k.centro;
       R[pi] = molt(volto, asse(X[0], 0, 0, (p.punta || 0) * GR)); P[pi] = k.fine;
     }
-    return { R, P };
+    return { R, P, O };
   }
   /* matrici per la pelle, in colonna come le vuole la scheda grafica */
   function matrici(sk, fuori) {
+    const rip = (n) => (sk.O || OSSA)[n][1];
     NOMI.forEach((n, i) => {
       const [x, y, z, w] = sk.R[n], o = i * 16, p = rip(n), t = meno(sk.P[n], gira(sk.R[n], p));
       fuori[o] = 1 - 2 * (y * y + z * z); fuori[o + 1] = 2 * (x * y + z * w); fuori[o + 2] = 2 * (x * z - y * w); fuori[o + 3] = 0;
@@ -369,7 +370,7 @@
   }
   /* dove sta l'arma nella mano: 16 numeri in colonna, da mettere nella matrice dell'oggetto */
   function matriceArma(sk, chi, L, scala, fuori) {
-    const im = chi.arma[L], a = im[0], f = uno(meno(im[1], per(a, punto(im[1], a)))), x = croce(a, f), m = 'mano' + L, q = sk.R[m];
+    const im = chi.arma[L], a = im[0], f = uno(meno(im[1], per(a, punto(im[1], a)))), x = croce(a, f), m = 'mano' + L, q = sk.R[m], rip = (n) => (sk.O || OSSA)[n][1];
     const X = gira(q, per(x, scala)), Y = gira(q, per(a, scala)), Z = gira(q, per(f, scala)), t = piu(sk.P[m], gira(q, meno(chi.presa[L], rip(m))));
     [...X, 0, ...Y, 0, ...Z, 0, ...t, 1].forEach((v, i) => { fuori[i] = v; });
     return fuori;
@@ -395,9 +396,10 @@
      m = memoria di questa pedina: serve alle parti che arrivano in ritardo (manto, testa con la barba) */
   function mossa(st, m) {
     let p = attesa(st.now, st.seme);
+    const kk = st.gambe || 1; // le strade sono in altezze del modello, le mosse in gambe di Borin
     const dt = fra((st.now - (m.ora === undefined ? st.now : m.ora)) / 1000, 0, 0.05); m.ora = st.now;
     m.corre = fra((m.corre || 0) + (st.moto ? 1 : -1) * dt / 0.13);
-    if (st.moto) { const n = Math.max(1, Math.round(st.moto.lunga / 0.80)); m.ciclo = st.moto.fatta / st.moto.lunga * n; m.passo = st.moto.lunga / n; }
+    if (st.moto) { const n = Math.max(1, Math.round(st.moto.lunga / kk / 0.80)); m.ciclo = st.moto.fatta / st.moto.lunga * n; m.passo = st.moto.lunga / kk / n; }
     if (m.corre > 0) p = unisci(p, corri(m.ciclo || 0, m.passo || 0.8), dolce(m.corre));
     if (st.due) { // arma a due mani: tenuta di traverso davanti al corpo, tutte e due le mani sul manico
       const z = p.manoD.a[1] + 0.95, D = { ...p.manoD, a: [0.02, -0.50 + z * 0.15, 0.62], arma: [-0.50, 0.66, 0.56], filo: [0, -0.5, 0.86], gomito: [-0.8, -0.5, -0.3] };
@@ -406,7 +408,7 @@
     if (st.chino) p = unisci(p, chino(), dolce(st.chino) * (1 - dolce(m.corre)));
     const g = st.gesto;
     if (g) {
-      const tipo = GESTI[g.nome] || 'colpo', q = tipo === 'colpo' ? colpoVero(g.nome === 'colpo3d' ? g.ms : g.t * COLPO.ms, g.avanti || 0, g.dMax || 0) : tipo === 'preso' ? preso(g.t * 900, 1, g.avanti || 0, g.dMax || 0) : para(g.t, g.nome !== 'parata'), ms = g.t * (g.nome === 'colpo3d' ? COLPO.ms : 900);
+      const tipo = GESTI[g.nome] || 'colpo', q = tipo === 'colpo' ? colpoVero(g.nome === 'colpo3d' ? g.ms : g.t * COLPO.ms, (g.avanti || 0) / kk, (g.dMax || 0) / kk) : tipo === 'preso' ? preso(g.t * 900, 1, (g.avanti || 0) / kk, (g.dMax || 0) / kk) : para(g.t, g.nome !== 'parata'), ms = g.t * (g.nome === 'colpo3d' ? COLPO.ms : 900);
       p = unisci(p, q, dolce(Math.min(1, ms / (tipo === 'preso' ? 45 : 90), (g.nome === 'colpo3d' ? COLPO.ms - ms : 900 - ms) / 130)));
     }
     // la mappa si guarda dall'alto: il mento sta più su che in un corpo vero, così il viso si vede

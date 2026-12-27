@@ -70,3 +70,14 @@ test('con un arma a due mani la sinistra sta davvero sul manico', () => {
     assert.ok(lontano(q, [s[12], s[13], s[14]]) < 0.03);
   }
 });
+test('le stesse mosse valgono per un corpo con altre misure: ossa intere, piedi a terra', () => {
+  const alto = { bacino: 0.03, busto: 0.1, testa: 0.36, manto: 0.3, braccio: 0.3, avamb: 0.12, mano: -0.02, coscia: 0.01, gamba: -0.24, piede: -0.455 }, lato = { braccio: 0.1, avamb: 0.16, mano: 0.2, coscia: 0.055, gamba: 0.055, piede: 0.055 };
+  const ossa = Object.fromEntries(C.NOMI.map((n) => { const k = n.replace(/[DS]$/, ''); return [n, [C.OSSA[n][0], [(lato[k] || 0) * (n.endsWith('D') ? -1 : 1), alto[k], 0]]]; }));
+  const lui = { ...chi, ossa, gambe: 1.82 };
+  for (const p of [C.attesa(0), C.colpoVero(560, 0.1, 0.2), C.preso(200, 1, 0.1, 0.14), C.para(0.3), C.caduta(3000), C.corri(0.3, 0.8)]) {
+    const { P } = C.scheletro(p, lui);
+    for (const n of C.NOMI) if (ossa[n][0]) assert.ok(Math.abs(lontano(P[n], P[ossa[n][0]]) - lontano(ossa[n][1], ossa[ossa[n][0]][1])) < 0.02, n);
+    for (const n of C.NOMI) assert.ok(P[n][1] > -0.55, n + ' sotto il pavimento');
+  }
+  assert.ok(C.scheletro(C.caduta(3000), lui).P.testa[1] < -0.2, 'a terra è steso');
+});
