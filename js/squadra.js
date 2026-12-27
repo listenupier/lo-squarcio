@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale), corde (gli adepti di Tuul), stella (la folla di Ymrath), indizi (il fregio di Dhurgaal), specchi (l'archivio di Dolmor) e conchiglie (il tempio di Selvane).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale), corde (gli adepti di Tuul), stella (la folla di Ymrath), indizi (il fregio di Dhurgaal), specchi (l'archivio di Dolmor), conchiglie (il tempio di Selvane) e lettere (il Cancello d'Ossa).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -330,6 +330,26 @@ function conchiglieAccaduto(u,v,h){
  if(u.uguali){h.suona('segreto',.5)}else{h.suona('eco',.7);h.trema(160);h.scossa('male')}
  if(d)d.innerHTML=`<strong class="${u.uguali?'':'male'}">${h.esc(u.uguali?v.parole.tace:v.parole.chiama)}</strong>`;
 }
+/* ---------- lettere ---------- */
+let chiaveT='';
+/* la vena: una crepa rossa che si chiude da sinistra mentre il nome si scrive */
+const VENA='M0 30C60 12 92 46 150 28S240 8 300 32S392 48 450 24S540 14 600 34S700 44 760 26S820 24 840 30';
+function lettere(box,v,h){
+ const {esc}=h,solo=v.eroi.length<2;if(chiaveT!==v.partita||!box.firstChild){chiaveT=v.partita;
+  box.innerHTML=`<div class="sq-alto"><b></b><span></span></div><div class="sq-osso-l"><p class="sq-fatti"></p><div class="sq-incisa"></div><svg class="sq-vena" viewBox="0 0 840 60" preserveAspectRatio="none" aria-hidden="true"><path class="buio" d="${VENA}"/><path class="viva" d="${VENA}" pathLength="100"/></svg></div><p class="sq-chi-era" role="status"></p><div class="sq-tasca"></div>`}
+ if(!v.via)return;const $=s=>box.querySelector(s),metti=(e,t)=>{if(e._h!==t){e._h=t;e.innerHTML=t}};
+ $('.sq-alto b').textContent=`${v.parole.nome} ${v.qui+1} di ${v.nomi}`;
+ metti($('.sq-alto span'),Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.errori?'on':''}"></i>`).join(''));$('.sq-alto span').setAttribute('aria-label',`${v.parole.osso}: ${v.max-v.errori}`);
+ metti($('.sq-fatti'),v.fatti.map(n=>`<span>${esc(n)}</span>`).join(''));
+ metti($('.sq-incisa'),v.posti.map(p=>`<i class="${p.c?'messa':''}${p.ora?' ora':''}${p.scalfita?' scalfita':''}">${esc(p.c)}</i>`).join(''));
+ const q=v.posti.filter(p=>p.c).length/v.posti.length;$('.sq-vena .viva').style.strokeDashoffset=-100*q;
+ metti($('.sq-chi-era'),v.chi?`${solo?'':`<small>${esc(v.parole.tu)}</small>`}«${esc(v.chi)}»`:v.grida&&v.grida.length?`<small>${esc(v.grida[0].nome)}</small>«${esc(v.grida[0].testo)}»`:`<b>${esc(v.legge)}</b> ${esc(v.parole.legge)}`);
+ metti($('.sq-tasca'),v.mie.length?v.mie.map(l=>`<button type="button" data-sq="lettera" data-v="${l.v}">${esc(l.c)}</button>`).join(''):`<p>${esc(v.parole.nessuna)}</p>`);
+}
+function lettereAccaduto(u,v,h){
+ if(u.lettera===undefined)return;if(!u.ok){h.suona('eco',.7);h.trema(160);h.scossa('male')}else{h.suona('tocca',.6);h.nota(220+v.posti.filter(p=>p.c).length*28)}
+ if(u.finito){h.suona('segreto',.5);const e=doc.querySelector('#squadra .sq-osso-l');if(e){e.classList.remove('chiusa');void e.offsetWidth;e.classList.add('chiusa')}}
+}
 function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo'||k==='passi')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
@@ -342,6 +362,7 @@ function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo'||k==='passi')return;h.
  if(k==='ascolta'){sceltaQ=+b.dataset.v;const box=b.closest('.gi-campo'),c=v.mie.find(c=>c.s===sceltaQ);h.ridisegna();return canta(box,h,c.voce,'m'+c.s)}
  if(k==='posa'&&v.tipo==='conchiglie'){const n=sceltaQ;b.disabled=true;return h.manda({k,v:n,da:v.giro})}
  if(k==='riprendi')return h.manda({k,da:v.giro});
+ if(k==='lettera'){b.disabled=true;root.setTimeout(()=>{b.disabled=false},900);return h.manda({k,v:+b.dataset.v,da:v.giro})}
  if(k==='ora'){b.disabled=true;return h.manda({k,da:v.battuta})}
  h.manda({k})}
 /* da tastiera, nella folla: si cammina finché spazio o Invio restano giù; se la finestra perde il dito, ci si ferma */
@@ -350,5 +371,5 @@ for(const ev of ['keydown','keyup'])doc.addEventListener(ev,e=>{if((e.key===' '|
 root.addEventListener('blur',()=>{premutoF=false});
 /* da tastiera: spazio o Invio al momento giusto */
 doc.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&vR&&vR.tipo==='ritmo'&&vR.via&&!vR.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=ritmo]:not(.coperto)')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();colpisci()}});
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto},stella:{disegna:stella,accaduto:stellaAccaduto},indizi:{disegna:indizi,accaduto:indiziAccaduto},specchi:{disegna:specchi,accaduto:specchiAccaduto},conchiglie:{disegna:conchiglie,accaduto:conchiglieAccaduto}}};
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto},stella:{disegna:stella,accaduto:stellaAccaduto},indizi:{disegna:indizi,accaduto:indiziAccaduto},specchi:{disegna:specchi,accaduto:specchiAccaduto},conchiglie:{disegna:conchiglie,accaduto:conchiglieAccaduto},lettere:{disegna:lettere,accaduto:lettereAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);

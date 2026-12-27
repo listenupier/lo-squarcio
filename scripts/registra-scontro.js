@@ -6,6 +6,7 @@
    Con SCENA=prove: camminata attorno agli ostacoli, scatto, spinta, sparizione, ogni arma che vola e ogni elemento, magie ad area.
    Con SCENA=giro il primo eroe gira attorno a un nemico: si vede come si volta da ogni lato.
    Con SCENA=ascia: due caselle di corsa e un colpo in mischia, per confrontare due versioni della stessa mossa.
+   Con SCENA=cade: colpo subito, parata, colpo che manda a terra, poi si rialza.
    ZOOM=6 avvicina la mappa con sei scatti di rotella.
    Con TRATTO='5,10' registra solo quei secondi: più tratti insieme, poi uniti con ffmpeg, fanno prima.
    ARMA='ascia_battaglia,3,brace' mette quell'arma, grado e tempra in mano ai corpi 3D (con QUERY='&eroe=vero').
@@ -18,7 +19,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
-const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='ascia'||process.env.SCENA==='mosse';
+const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='ascia'||process.env.SCENA==='cade'||process.env.SCENA==='mosse';
 const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?844:1280,H=TEL?390:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
@@ -74,6 +75,7 @@ function recita(voce){
     const st=document.createElement('style');st.textContent='.sv4-tit{visibility:hidden}';document.head.appendChild(st);window.__demo.eventi=[]}
   if(voce[3]&&!Array.isArray(voce[3])){for(const k in voce[3]){const q=window.__demo.scontro.creature[id[k]];[q.x,q.y]=voce[3][k];q.hp=q.hpMax}}
   else if(voce[3]){const q=window.__demo.scontro.creature;[q[id.n].x,q[id.n].y]=[4,4];[q[id.pg].x,q[id.pg].y]=voce[3]}
+  if(voce[4])for(const k in voce[4])window.__demo.scontro.creature[id[k]].hp=voce[4][k];
   document.getElementById('didascalia').textContent=voce[1];
   const E=window.__demo.eventi;for(const e of voce[2]||[])E.push({id:(E.length?E[E.length-1].id:0)+1,inflitti:0,crit:false,...e,a:id[e.a],...(typeof e.da==='string'?{da:id[e.da]}:{}),...(e.su?{su:id[e.su]}:{})});
   window.__render();
@@ -93,6 +95,7 @@ const VOCI_PROVE=[[0,'',[],{pg:[1,2],amico:[0,3],n:[5,4],n2:[6,1]}],
   [17.8,'Dardo di fuoco',[colpo('amico','n',vola('globo','fuoco',6))]],[19.6,'Raggio di gelo',[colpo('amico','n',vola('raggio','freddo',6))]],[21.2,'Necrotico',[colpo('amico','n',vola('globo','necrotico',6))]],[22.8,'Fiamma sacra',[colpo('amico','n',vola('dallalto','radioso',6))]],
   [24.4,'Palla di fuoco',[{tipo:'gesto',a:'amico',magia:'palla_fuoco',su:'amico',zona:{area:'sfera',cella:[5,3]}},{...colpo('amico','n',{come:'addosso',elem:'fuoco',dist:6})},{...colpo('amico','n2',{come:'addosso',elem:'fuoco',dist:6})}]],
   [26.8,'Passo velato',[passo('amico',[0,3],[[2,5]],'lampo')],{amico:[2,5]}],[28.4,'Scatto',[{tipo:'gesto',a:'amico',gesto:'scatto'},passo('amico',[2,5],[[1,4],[1,3],[1,2],[1,1],[1,0]])],{amico:[1,0]}],[30.4,'',[]]];
+if(process.env.SCENA==='cade'){const t={come:'mischia',segno:'taglio',dist:1};VOCI.splice(0,VOCI.length,[0,'',[],{pg:[3,4],amico:[0,1],n:[4,4],n2:[6,0]}],[.4,'Colpo subito',[colpo('n','pg',t)]],[2.2,'Parata',[{tipo:'mancato',colpito:false,da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[3.8,'A terra',[colpo('n','pg',t)],null,{pg:0}],[6.4,'Si rialza',[],null,{pg:12}],[9.6,'',[]])}
 if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));

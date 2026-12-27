@@ -84,9 +84,9 @@ def testa(g, rng):
     gy, gx = np.gradient(sfoca(df, 3)); lungo = MX * 0; ang = np.arctan2(MZ + .01, MX + .10); mola = rumore(rng, (N, 64), (3, 9000), 2)[np.clip(((ang + 1.6) / 3.2 * N * 1.0).astype(int), 0, N - 1), 20]
     if g == 0:
         C = rng.random((900, 2)) * [LT, N]; dd, _ = cKDTree(C).query(np.stack([np.arange(LT * N) % LT, np.arange(LT * N) // LT], 1)[:, :].reshape(N, LT, 2)[::4, ::4].reshape(-1, 2)); colpi = np.asarray(Image.fromarray(dd.reshape(N // 4, -1).astype(np.float32)).resize((LT, N), Image.BICUBIC))
-        D += piatto * np.clip(colpi / 34, 0, 1) ** 2 * .00075 - piatto * liscio(.62, .8, n2) * .00022
-        ruggine = liscio(.50, .78, n1 * .65 + n2 * .35 + .25 * (1 - liscio(0, .012, d)) * 0 + .10 * (1 - liscio(.0305, .040, np.abs(MX))) - .35 * smusso)
-        col = mischia(mischia(np.broadcast_to(FERRO * 1.25, forma + (3,)), ACCIAIO * .75, .5 * n2), RUGGINE, ruggine * .85); met = 1 - .9 * ruggine; ruv = .46 + .2 * n2 + .28 * ruggine
+        D += piatto * np.clip(colpi / 34, 0, 1) ** 2 * .00034 - piatto * liscio(.62, .8, n2) * .00010
+        ruggine = liscio(.58, .90, n1 * .65 + n2 * .35 + .25 * (1 - liscio(0, .012, d)) * 0 + .10 * (1 - liscio(.0305, .040, np.abs(MX))) - .35 * smusso)
+        col = mischia(mischia(np.broadcast_to(FERRO * 1.45, forma + (3,)), ACCIAIO * .75, .5 * n2), RUGGINE, ruggine * .75); met = 1 - .75 * ruggine; ruv = .46 + .2 * n2 + .28 * ruggine
         col = mischia(col, ACCIAIO * (.80 + .25 * mola[..., None]), smusso * (1 - .5 * ruggine)); ruv = mischia(ruv, .30 + .16 * mola + .1 * n1, smusso)
         col *= (.86 + .28 * grana)[..., None]
         for _ in range(46):  # graffi

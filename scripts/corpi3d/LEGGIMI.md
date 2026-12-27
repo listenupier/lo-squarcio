@@ -16,3 +16,10 @@ Come nasce una mossa:
 Modelli e registrazioni di lavoro stanno in `/mnt/project-files/baratro/borin-3d-prova/lavoro/`: i percorsi negli script vanno adattati.
 Prova: `SCENA=ascia ZOOM=8 QUERY='&eroe=vero' node scripts/registra-scontro.js <demo> uscita.mp4 5`.
 Licenze: codice Kimodo Apache-2.0, pesi NVIDIA Open Model License (uso commerciale permesso), codificatore Llama 3. Nessuna libreria nuova nel gioco.
+
+## Aggiunte del 27 dicembre, sera
+- Mosse nuove: `preso` (h1_11), `cade` (m1_11), `rialza` (u1_11, tenuta nel verso della registrazione e senza strada). La parata di Kimodo (p1) era ferma: è rimasta a mano. Le frasi sono in `frasi/`.
+- Mescolare due pose stese per gradi fa passare il corpo da in piedi: il bacino si fonde come quaternione (vedi `rialzata`).
+- Un corpo con altre misure porta `chi.ossa` (stessi nomi di `OSSA`) e `chi.gambe` (lunghezza della gamba divisa per quella di Borin): tutte le mosse valgono senza rifarle.
+- Armi con `presa2`: la sinistra va sul manico; se non ci arriva, è l'arma ad avvicinarsi.
+- Prova: `SCENA=cade` in `scripts/registra-scontro.js`.
