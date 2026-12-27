@@ -1,4 +1,4 @@
-/* I GLB delle armi per i personaggi 3D: il lettore del gioco capisce solo questo formato (vedi scripts/oggetti3d/armi_glb.py). */
+/* I GLB delle armi per i personaggi 3D: il lettore del gioco capisce solo questo formato (vedi scripts/oggetti3d/armi_glb.py e, per le armi rifatte, ascia_viva.py). */
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const D5 = require('../js/dnd5e/data5e.js');
 const DIR = path.join(__dirname, '..', 'art', 'armi3d');
@@ -16,11 +16,12 @@ function leggi(f) {
 
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.glb'))) {
   test('arma 3D ' + f, () => {
-    const id = f.slice(0, -4), { g, acc, peso } = leggi(path.join(DIR, f)), nodi = g.nodes.map((n) => n.name);
+    const rifatta = /_[0-3]\.glb$/.test(f), id = f.slice(0, rifatta ? -6 : -4), { g, acc, peso } = leggi(path.join(DIR, f)), nodi = g.nodes.map((n) => n.name);
     assert.ok(D5.ARMI[id], 'arma sconosciuta: ' + id);
-    assert.ok(!g.extensionsUsed && g.images.length === 1 && g.materials.length === 1);
-    assert.ok(peso < 260 * 1024, 'pesa ' + peso);
-    for (const n of ['arma', 'grado1', 'grado2', 'grado3']) assert.ok(nodi.includes(n), 'manca ' + n);
+    assert.equal(g.materials.length, 1);
+    if (!rifatta) assert.ok(!g.extensionsUsed && g.images.length === 1);
+    assert.ok(peso < (rifatta ? 420 : 260) * 1024, 'pesa ' + peso);
+    for (const n of rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3']) assert.ok(nodi.includes(n), 'manca ' + n);
     assert.equal(nodi.includes('presa2'), D5.ARMI[id].proprieta.includes('due_mani'), 'presa2 solo per le armi a due mani');
     let tri = 0;
     for (const m of g.meshes) {
@@ -33,6 +34,6 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.glb'))) {
       }
       assert.equal(storti, 0, m.name + ': facce girate al contrario');
     }
-    assert.ok(tri <= 1500, tri + ' triangoli');
+    assert.ok(tri <= (rifatta ? 6000 : 1500), tri + ' triangoli');
   });
 }

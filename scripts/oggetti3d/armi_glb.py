@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Armi leggere per i personaggi 3D: art/armi3d/<id>.glb, ricavate dai modelli di cuoci_oggetti.py.
 Uso: python armi_glb.py [id ...]    (serve `pip install bpy pillow numpy`, Python 3.13)
+VECCHIO MODO: l'ascia da battaglia è già rifatta con ascia_viva.py; le altre tre restano così finché non sono rifatte.
 Formato: metri; origine nella presa della mano destra; asse +Y verso la testa dell'arma, filo verso +Z. Nodi: `arma` sempre acceso,
 `grado1`, `grado2`, `grado3` da accendere tutti fino al grado dell'arma (+2 = grado1 e grado2); `presa2` vuoto, dove va la mano sinistra (solo due mani).
 Un materiale, una texture PNG di solo colore a 512 px, nessuna estensione glTF, al massimo 1500 triangoli in tutto."""
@@ -51,8 +52,6 @@ def ascia_lucida(F, *a, **k):
 def g1_bipenne(F):
     for s in (-1, 1): ascia_lucida(F, s, .27, .190, .051, .168, .0235)
     F['fasciatura'](-.60, -.30, .0255, F['ROSSO'](), .019, .0055); F['fasciatura'](-.1, .05, .0255, F['ROSSO'](), .019, .0055)
-def g1_battaglia(F):
-    ascia_lucida(F, 1, .20, .159, .037, .085, .0195, .087); F['fasciatura'](-.38, -.12, .0222, F['ROSSO'](), .017, .005)
 def g1_spada(F, lama, za, zb, r):
     F['lama'](lama, pulito(F), .35); F['fasciatura'](za, zb, r, F['ROSSO'](), .013, .004)
 def g1_lunga(F): g1_spada(F, [(.004, .0295, .0088), (.5, .0245, .0072), (.76, .0182, .006), (.852, .001, .002)], -.21, -.02, .0205)
@@ -63,8 +62,6 @@ ARMI = {
     schegge=[(.03, .33, .15, .016, 24), (.045, .31, .10, .013, 46), (-.03, .33, .12, .014, -28), (-.045, .21, .10, .012, -140), (.035, .21, .13, .014, 146)]),
  'spada_lunga': dict(presa=-.075, g1=g1_lunga, segni=[(0, z, .040) for z in (.10, .21, .32, .43)], schegge=[(.02, .02, .11, .011, 28), (-.02, .02, .13, .012, -24), (.035, .01, .07, .009, 52), (-.035, .01, .07, .009, -50)]),
  'spadone': dict(presa=-.085, presa2=-.32, g1=g1_spadone, segni=[(0, z, .066) for z in (.26, .40, .54, .68)], schegge=[(.03, .05, .15, .014, 30), (-.03, .05, .17, .015, -26), (.05, .03, .10, .011, 58), (-.05, .03, .09, .011, -56)]),
- 'ascia_battaglia': dict(presa=-.25, g1=g1_battaglia, segni=[(.075, .20, .040), (.120, .235, .040), (.120, .155, .040)],
-    schegge=[(.0, .245, .13, .013, -6), (.018, .24, .09, .011, 24), (-.02, .235, .09, .011, -34), (-.05, .20, .08, .011, -80), (.02, .16, .08, .010, 150)]),
 }
 SEGNI = [[((.5, 0), (.5, 1.7)), ((.5, .3), (1, .8)), ((.5, 1.0), (0, .6))], [((.2, 0), (.2, 1.7)), ((.2, .2), (.9, .85)), ((.9, .85), (.2, 1.3))], [((0, 0), (1, 1.7)), ((1, .3), (.35, .95))]]
 
