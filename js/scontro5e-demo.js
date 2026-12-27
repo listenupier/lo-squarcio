@@ -750,7 +750,7 @@
   function armiDi(s, c) {
     if (!c || c.lato !== 'pg' || c.stato !== 'attivo' || s.finito) return [];
     const mano = SP.inMano(c);
-    return (c.attacchi || []).filter((a) => a.speciale || D5I.ARMI[a.id]).map((a) => ({ id: a.id, base: a.base || a.id, nome: a.nome, grado: a.speciale ? 0 : ALB.grado(c, a.id), tempra: a.speciale ? '' : ALB.tempraDi(c, a.id) || '', mano: a === mano, tratto: SP.trattoDi(a) }));
+    return (c.attacchi || []).filter((a) => a.speciale || D5I.ARMI[a.id]).map((a) => ({ id: a.id, base: a.base || a.id, nome: a.nome, grado: a.speciale ? 0 : ALB.grado(c, a.id), tempra: a.speciale ? '' : ALB.tempraDi(c, a.id) || '', mano: a === mano, lontano: !!(a.gittata && a.tipo === 'distanza'), tratto: SP.trattoDi(a) }));
   }
 
   function vista(demo) {

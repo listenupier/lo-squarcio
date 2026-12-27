@@ -150,7 +150,7 @@
   }
 
   /* le armi: quella in mano si vede coi suoi potenziamenti, le altre si prendono senza spendere niente */
-  const figArma = (a) => { const N = root.SQ_NEGOZIO; return N ? N.immagine(a.base && root.SQ_IMG && !root.SQ_IMG.ha('o_' + a.id) ? a.base : a.id, 'sv4-arma', a.grado, a.tempra) : icona('attacca'); };
+  const figArma = (a) => { const N = root.SQ_NEGOZIO; /* subito, non in ritardo: il pannello si apre e si tocca in un attimo */ return N ? N.immagine(a.base && root.SQ_IMG && !root.SQ_IMG.ha('o_' + a.id) ? a.base : a.id, 'sv4-arma', a.grado, a.tempra).replace(' loading="lazy"', '') : icona('attacca'); };
   const nomeArma = (a) => e(a.nome) + (a.grado ? ` +${a.grado}` : '');
   function pannelloArmi(v) {
     return (v.armi || []).map((a) => `<button type="button" class="sv4-voce sv4-pot sv4-armi" data-u="s5e:arm:${e(a.id)}" aria-pressed="${!!a.mano}">${figArma(a)}<span class="sv4-et">${nomeArma(a)}<small>${a.mano ? 'in mano' : a.tratto ? e(a.tratto.n) : ''}</small></span></button>`).join('');
@@ -178,7 +178,7 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     const mano = (v.armi || []).find((a) => a.mano);
     const inVista = div.prioritarie.length > 0 && div.prioritarie.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
-${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? '' : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
+${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
