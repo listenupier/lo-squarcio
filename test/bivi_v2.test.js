@@ -122,14 +122,14 @@ test('le scelte piccole pesano: più cause si sommano, entro i limiti, con al ma
 });
 test('quasi tutti i segni tornano: le scelte senza seguito sono l\'eccezione',()=>{
  const CONS=require('../js/content/conseguenze_v2.js');
- const letti=JSON.stringify([CONS.TESTI.concat(require('../js/content/luoghi_v2.js').poi('testi')).map(t=>t.req),B.REGOLE,B.PESI,A.scene.flatMap(s=>s.scelte.map(o=>o.req)),A.finali]);
+ const letti=JSON.stringify([CONS.TESTI.concat(require('../js/content/luoghi_v2.js').poi('testi')).map(t=>t.req),B.REGOLE,B.PESI,A.scene.flatMap(s=>s.scelte.concat(s.seguiti||[]).map(o=>o.req)),A.finali]);
  const tutti=[...new Set(A.scene.filter(s=>/^c(0[6-9]|1|2[0-3])/.test(s.id)).flatMap(s=>s.scelte.flatMap(o=>[o.ok,o.ko].filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]))).filter(Boolean))];
  const persi=tutti.filter(g=>!letti.includes('"'+g+'"'));
  assert.ok(persi.length<=12,persi.join(' '));
 });
 test('nessuna scena piatta: tra le scelte di una scena almeno due portano a cose diverse, subito o dopo',()=>{
  const CONS=require('../js/content/conseguenze_v2.js');
- const letti=JSON.stringify([CONS.TESTI.concat(require('../js/content/luoghi_v2.js').poi('testi')).map(t=>t.req),B.REGOLE,B.PESI,A.scene.flatMap(s=>s.scelte.map(o=>o.req)),A.finali]);
+ const letti=JSON.stringify([CONS.TESTI.concat(require('../js/content/luoghi_v2.js').poi('testi')).map(t=>t.req),B.REGOLE,B.PESI,A.scene.flatMap(s=>s.scelte.concat(s.seguiti||[]).map(o=>o.req)),A.finali]);
  const k=e=>JSON.stringify([e.vai,e.scontro,e.variante,e.hp||0,e.lumite||0,[e.segno,...(e.segni||[])].filter(g=>letti.includes('"'+g+'"'))]);
  const piatte=A.scene.filter(s=>/^c\d/.test(s.id)&&new Set(s.scelte.flatMap(o=>[o.ok,o.ko].filter(Boolean).map(k))).size<2).map(s=>s.id);
  assert.equal(piatte.filter(x=>!['c24_scontro_mente','c24_nome','c24_fine'].includes(x)).join(),'');

@@ -9,7 +9,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 |---|---|---|
 | Campagna di 24 capitoli dall'inizio a un finale | PARZIALE | simulata intera e aperta scena per scena nel browser; mai giocata intera da persone |
 | Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche, difficoltà misurata; animazioni in rifacimento (altro thread) |
-| Scelte che si ritrovano più avanti | PARZIALE | richiami e pesi presenti; in molte scene le scelte libere vanno allo stesso seguito |
+| Scelte che si ritrovano più avanti | FATTO, da provare con persone | «Che gente siete» (`js/content/indole_v2.js`): il tavolo che chiede, agisce, tace o ha cura viene riconosciuto in 8 scene, apre 8 scelte sue, compare in Diario ed epilogo; 40 scelte piccole tornano in una scena dopo. Restano circa 200 scelte senza traccia, spesso accanto a una che ce l'ha |
 | Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | in gioco in tutti i 24 capitoli, un tipo diverso ogni volta; provate da 1 a 8 con compagni finti e da tre telefoni simulati collegati; divertimento e difficoltà mai provati con persone |
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
 | Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa non cambia arma finché non ci sono i personaggi 3D |
@@ -29,7 +29,7 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 2. Luoghi in cui si cammina toccando («Aggiungi immagini interattive alla storia»).
 3. Luce dello scontro («Rendi spettacolare la luce del gioco»).
 4. FATTO: giochi di squadra nei capitoli 8, 14, 17, 19, 20, 23 (`js/squadra5e-quarta.js`, `js/squadra-quarta.js`).
-5. Scelte libere che portano a seguiti diversi: misurare quante scene convergono ancora e correggere (direzione).
+5. FATTO (27 dic): conseguenze riconoscibili delle scelte. Prova: `test/indole_v2.test.js`; a vista `&indole=cura`. Chi sceglie a caso resta senza etichetta nell'85-93% dei casi.
 6. Bersagli da 48 punti a 844×390 su tutte le schermate (direzione).
 7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione).
 8. Musica: assente. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.

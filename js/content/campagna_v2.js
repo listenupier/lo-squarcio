@@ -76,6 +76,8 @@ function adatta(V,NV,RITMO){
  if(VIE)scene=VIE.conVie(scene);
  const IDE=node?require('./identita_v2.js'):root.SQ_IDENTITA_V2;
  if(IDE)scene=IDE.conIdentita(scene);
+ const IND=node?require('./indole_v2.js'):root.SQ_INDOLE_V2;
+ if(IND)scene=IND.conIndole(scene);
  const CAPI=node?require('./capi_v2.js'):root.SQ_CAPI_V2;
  if(CAPI)scene=CAPI.conCapi(scene);
  const PROVE=node?require('./prove_v2.js'):root.SQ_PROVE_V2;
