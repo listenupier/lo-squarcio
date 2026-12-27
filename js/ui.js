@@ -814,7 +814,7 @@ function vistaGioco(){
  const s=S();if(!window.SQ_GIOCHI||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!s||!s.c||s.combat||s.combat5e||document.getElementById('prologo'))return null;
  const p=mio(),v=p&&p.stato==='ok'?C.vistaGioco(s,p.id):null;if(!v||!v.io)return null;
  const G=SQ_GIOCHI5E.def(v.id),art=f=>'art/'+f+'.webp';v.partita=v.id+'|'+s.c.seme;if(v.fine&&SQ_GIOCHI.letto(v.partita))return null;
- return {...v,fondo:G.fondo?art(G.fondo):IMG.url(IMG.scena(C.SCENE[v.id])),nave:G.nave?art(G.nave):'',grida:APP.gridaDemo?SQ_GIOCHI5E.dette(s,v.id,C.presenti(s),p.id):null};
+ return {...v,fondo:G.fondo?art(G.fondo):IMG.url(IMG.scena(C.SCENE[v.id])||'sfondo_'+String((s.strato??0)+1).padStart(2,'0')),figure:v.tipo==='schiera'?Object.fromEntries(C.presenti(s).map(x=>{const f=figuraDi(x);return[x.id,{alto:f.alto,retro:art(f.retro)}]})):null,nave:G.nave?art(G.nave):'',grida:APP.gridaDemo?SQ_GIOCHI5E.dette(s,v.id,C.presenti(s),p.id):null};
 }
 const mandaGioco=x=>{if(!x)return render();const p=mio();if(p)manda({type:'gioco',pid:p.id,...x})};
 /* il tempo degli ordini lo tiene il telefono che ospita */
@@ -824,7 +824,7 @@ function vistaLuogo(){
  const s=S();if(!window.SQ_LUOGO||APP.mode==='home'||APP.tab!=='gioco'||APP.scontro5e||APP.tutorial||!s||!s.c||s.combat||s.combat5e||document.getElementById('prologo'))return null;
  const miei=s.membri.filter(id=>s.pgs[id]?.owner===DEV),v=C.vistaLuogo(s,miei);if(!v)return null;
  const p=mio(),m=SQ.attivi(s),art=f=>'art/'+f+'.webp';
- return {...v,partita:s.c.seme+':'+s.giorno,io:p&&p.stato==='ok'?p.id:null,fondo:IMG.url(IMG.scena(C.SCENE[v.id])),minaccia:{...v.minaccia,fig:art(v.minaccia.fig)},voti:m.filter(x=>x.id in s.c.voti).length,votato:!!(p&&p.id in s.c.voti),
+ return {...v,partita:s.c.seme+':'+s.giorno,io:p&&p.stato==='ok'?p.id:null,fondo:IMG.url(IMG.scena(C.SCENE[v.id])||'sfondo_'+String((s.strato??0)+1).padStart(2,'0')),minaccia:{...v.minaccia,fig:art(v.minaccia.fig)},voti:m.filter(x=>x.id in s.c.voti).length,votato:!!(p&&p.id in s.c.voti),
   figure:Object.fromEntries(m.map(x=>{const f=figuraDi(x);return[x.id,{alto:f.alto,fronte:art(f.fronte),retro:art(f.retro)}]})),
   punti:v.punti.map(q=>({...q,calma:{...q.calma,nome:D5.ABILITA[q.calma.abilita].nome,prob:p&&p.stats?C.probabilitaLuogo(p,q.calma):0}}))};
 }
@@ -1784,7 +1784,7 @@ if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
   /* nei giochi di squadra i compagni finti sono pronti quando lo sei tu, muovono le loro leve dopo un po' e «gridano» gli ordini per le tue */
   if(Q.has('segui')&&C.SCENE[k].gioco){APP.gridaDemo=true;const visti={};let mossoAlle=0;setInterval(()=>{const g=S0.c.gioco;if(C.gioco(S0)!==k)return;
-    if(SQ_SQUADRA5E.TIPI[SQ_GIOCHI5E.def(k).tipo]){if(!g?.via&&!document.querySelector('#squadra:not(.coperto)')&&!g?.pronti?.d0||Date.now()<mossoAlle+({candele:0,ritmo:0,stella:0,registro:300}[g?.tipo]??1900))return;const m=SQ_GIOCHI5E.compagno(S0,k,C.presenti(S0),'d0',Date.now());if(m){const {pid,...a}=m;mossoAlle=Date.now();C.applica(S0,{type:'gioco',pid,...a},{dev:S0.pgs[pid].owner});cambiato()}return}
+    if(SQ_SQUADRA5E.TIPI[SQ_GIOCHI5E.def(k).tipo]){if(!g?.via&&!document.querySelector('#squadra:not(.coperto)')&&!g?.pronti?.d0||Date.now()<mossoAlle+({candele:0,ritmo:0,stella:0,registro:300,richiamo:700,schiera:600}[g?.tipo]??1900))return;const m=SQ_GIOCHI5E.compagno(S0,k,C.presenti(S0),'d0',Date.now());if(m){const {pid,...a}=m;mossoAlle=Date.now();C.applica(S0,{type:'gioco',pid,...a},{dev:S0.pgs[pid].owner});cambiato()}return}
     if(!g||g.tipo!=='manovra')return;const fa=(id,a)=>{C.applica(S0,{type:'gioco',pid:id,...a},{dev:S0.pgs[id].owner});cambiato()};
     if(!g.via){const id=S0.membri.find(i=>i!=='d0'&&!g.pronti[i]);if(g.pronti.d0&&id)fa(id,{k:'pronto'});return}
     for(const [p,o] of Object.entries(g.ordini)){const l=g.leve[o.c];if(l.pid==='d0')continue;visti[o.n]=visti[o.n]||Date.now()+(p==='d0'?1800:4200)+o.attesa;if(Date.now()>visti[o.n])return fa(l.pid,{k:'leva',leva:o.c,v:o.v})}},300)}

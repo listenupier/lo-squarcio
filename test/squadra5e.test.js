@@ -267,3 +267,58 @@ test('volto: chi disegna non sa qual è, gli altri sì; il carbone gira e i trat
 test('chi riesce nei giochi nuovi trova una scelta in più, senza dado e senza scontro',()=>{
  for(const [scena,segno,t] of [['c05_tazza','c05_maelis_convinta',/chiavi/],['c06_tela','c06_tela_sciolta',/vostro filo/],['c09_guarigione','c09_volto_disegnato',/nel bronzo/],['c11_cacciata','c11_mano_trovata',/intorno/]]){const S=tavolo(2,scena),n=C.scelte(S,C.scena(S)).length;S.c.segni[segno]=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1,scena);const o=l.map(x=>x.o||x).find(x=>t.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro,scena)}
 });
+
+/* quarta serie (js/squadra5e-quarta.js) */
+const T4=require('../js/squadra5e-quarta.js');
+/* gioca con un orologio finto: chi ospita batte ogni quarto di secondo, i compagni agiscono a ogni battito */
+const conTempo=(S,scena,avanza,secondi=400,gioca=()=>mossa(S))=>{for(let t=0;t<secondi*4&&C.gioco(S);t++){batti(S);if(!C.gioco(S))break;const m=gioca(t);if(m){const {pid,...a}=m;fa(S,pid,a)}avanza(250)}return S.c.giochi?.[scena]};
+test('richiamo: a ogni giro c\'è chi va creduto e chi no, e la risposta la sa sempre chi ha chiamato; si vince da uno a otto',()=>{
+ const G=CT.GIOCHI.c08_corpo;assert.equal(new Set(G.richiami).size,G.richiami.length);
+ for(let n=2;n<=8;n++)for(let s=1;s<=60;s++){const q=T4.chiamateDi(G,'c08_corpo',s,s%3,Array(n).fill('x'));assert.ok(q.per.some(c=>c.vero)&&q.per.some(c=>!c.vero));q.per.forEach((c,i)=>{assert.notEqual(c.da,i);const f=q.fatte.find(f=>f.da===c.da&&f.a===i);assert.equal(!!f&&f.parola===c.parola,c.vero,'chi ha chiamato lo sa')})}
+ for(let s=1;s<=100;s++){const q=T4.chiamateDi(G,'c08_corpo',s,s%5,['x']),c=q.per[0];assert.equal(q.prima.find(p=>p.nome===c.nome).parola===c.parola,c.vero)}
+ orologio(avanza=>{for(let n=1;n<=8;n++){const S=avvia(n,'c08_corpo',n);const v=viste(S);assert.ok(v.every(x=>x.voce&&x.voce.vero===undefined));assert.equal(conTempo(S,'c08_corpo',avanza),'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+  /* chi non risponde ha taciuto; chi risponde sempre perde */
+  const S=avvia(4,'c08_corpo',3);assert.equal(conTempo(S,'c08_corpo',avanza,200,()=>{const p=C.presenti(S).find(p=>!(p.id in S.c.gioco.risposte));return p&&{pid:p.id,k:'rispondi',v:1,da:S.c.gioco.giro}}),'male');
+  const Z=avvia(3,'c08_corpo',3);assert.ok(conTempo(Z,'c08_corpo',avanza,200,()=>null),'il tempo chiude da sé')})
+});
+test('schiera: dandosi il cambio la fila tiene, da uno a otto; tutti in piedi o tutti seduti no',()=>{
+ orologio(avanza=>{for(let n=1;n<=8;n++)for(let s=1;s<=6;s++){const S=avvia(n,'c14_ceneri',s);let t=0;assert.equal(conTempo(S,'c14_ceneri',avanza,90,()=>t++%4?null:mossa(S)),'bene',n+' seme '+s)}
+  for(let n=2;n<=8;n++){const S=avvia(n,'c14_ceneri',2),k=T4.persone(n);assert.equal(conTempo(S,'c14_ceneri',avanza,90,t=>({pid:'p'+t%k%n,k:'alza',v:t%k})),'male','tutti in piedi, '+n);
+   const Z=avvia(n,'c14_ceneri',2);assert.equal(conTempo(Z,'c14_ceneri',avanza,90,t=>({pid:'p'+t%k%n,k:'siedi',v:t%k})),'male')}
+  const S=avvia(3,'c14_ceneri',4);avanza(3000);const f=S.c.gioco.fissa,v=viste(S);v.forEach((x,i)=>assert.equal(x.fila[f].fissato,i!==f,'chi è fissato non lo sa'));assert.ok(fa(S,0,{k:'siedi',v:1}));for(const q of [-1,9,'0',null])assert.ok(fa(S,0,{k:'alza',v:q}));
+  /* chi ospita si addormenta un minuto: nessuno cade per questo */
+  avanza(60000);batti(S);assert.ok(C.gioco(S));assert.ok(S.c.gioco.fila.every(p=>p.f>60))})
+});
+test('bilico: una soluzione esatta c\'è sempre, ognuno sa solo i suoi pesi, tre prove',()=>{
+ for(let k=5;k<=8;k++)for(let s=1;s<=60;s++){const L=T4.bilicoDi('c17_pianura',s,k);assert.equal(T4.pende(L.posti,L.pesi),0);assert.equal(new Set(L.posti).size,k)}
+ for(let n=1;n<=8;n++){const S=avvia(n,'c17_pianura',n),v=viste(S);assert.ok(v.every(x=>x.pesi.every(p=>(p.kg!==null)===p.mio)&&x.pesi.some(p=>p.mio)));assert.equal(fino(S).c17_pianura,'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+ const S=avvia(2,'c17_pianura',5),g=()=>S.c.gioco;assert.ok(fa(S,0,{k:'metti',v:1,posto:0}));for(const p of [-2,10,'1'])assert.ok(fa(S,0,{k:'metti',v:0,posto:p}));assert.ok(fa(S,0,{k:'passa',da:0}),'non sono saliti tutti');
+ fa(S,0,{k:'metti',v:0,posto:0});assert.ok(fa(S,1,{k:'metti',v:1,posto:0}),'occupato da un altro');fa(S,0,{k:'metti',v:2,posto:0});assert.deepEqual(g().dove.slice(0,3),[null,null,0],'la propria roba si scambia');
+ for(let v=0;v<5;v++)fa(S,v%2,{k:'metti',v,posto:v});for(let i=0;i<3;i++){fa(S,0,{k:'passa',da:i});assert.equal(g().giro,i);fa(S,1,{k:'passa',da:i})}assert.equal(S.c.giochi.c17_pianura,'male','tutti da una parte');
+});
+test('tasselli: le pietre riempiono la crepa esatta, non si sovrappongono, togliere costa',()=>{
+ for(let k=5;k<=8;k++)for(let s=1;s<=60;s++){const L=T4.crepaDi('c19_incrinatura',s,k),l=L.pietre.flatMap((p,v)=>T4.copre(L,v,p.giusta.p,p.giusta.q));assert.deepEqual(l.sort((a,b)=>a-b),L.celle);assert.ok(L.pietre.every(p=>p.forma.length>=3&&p.forma.length<=5))}
+ for(let n=1;n<=8;n++){const S=avvia(n,'c19_incrinatura',n);assert.ok(viste(S).every(x=>x.pietre.some(p=>p.mia)));assert.equal(fino(S).c19_incrinatura,'bene','in '+n)}
+ const S=avvia(3,'c19_incrinatura',4),g=()=>S.c.gioco,L=T4.crepaDi('c19_incrinatura',4,5),m=v=>({k:'posa',v,posto:L.pietre[v].giusta.p,leva:L.pietre[v].giusta.q,da:g().giro});
+ assert.ok(fa(S,1,m(0)));assert.ok(!fa(S,0,m(0)));const primo=m(0);fa(S,0,{...primo,da:0});assert.equal(g().giro,1);assert.ok(fa(S,0,{...m(3),posto:primo.posto}),'non ci sta');
+ for(let i=0;i<5;i++){fa(S,0,{k:'leva',v:0,da:g().giro});if(g().fine)break;fa(S,0,m(0))}assert.equal(S.c.giochi.c19_incrinatura,'male');
+});
+test('tazze: insieme si vede ogni scambio, da soli nessuno; si alza solo a mani ferme e solo chi tocca',()=>{
+ orologio(avanza=>{for(let n=1;n<=8;n++){const S=avvia(n,'c20_offerta',n),v=viste(S);assert.ok(v.every(x=>x.scambi.some(Boolean)));if(n>1)assert.ok(v.every(x=>x.scambi.some(q=>!q)));v[0].scambi.forEach((_,j)=>assert.equal(v.filter(x=>x.scambi[j]).length,1));
+  assert.ok(v.every(x=>x.dove===undefined));assert.equal(conTempo(S,'c20_offerta',avanza),'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+  const S=avvia(2,'c20_offerta',3);assert.ok(fa(S,0,{k:'alza',v:0,da:0}),'troppo presto');avanza(40000);assert.ok(fa(S,1,{k:'alza',v:0,da:0}));const L=T4.giocoTazze('c20_offerta',3,0,0,2);fa(S,0,{k:'alza',v:(L.dove+1)%3,da:0});assert.equal(S.c.gioco.errori,1);fa(S,0,{k:'alza',v:0,da:0});assert.equal(S.c.gioco.giro,1)})
+});
+test('cerchi: giocando bene si vince sempre, a caso quasi mai; una mossa sola per volta',()=>{
+ for(const l of T4.PARTITE)assert.notEqual(T4.xor(l),0,'chi comincia può vincere');
+ let vinte=0;for(let s=1;s<=60;s++){const n=1+s%8,S=avvia(n,'c23_trono',s);assert.equal(fino(S).c23_trono,'bene');assert.equal(S.c.gioco.errori,0);
+  const Z=avvia(n,'c23_trono',s),r=Q.caso('caso'+s);let k=0;while(C.gioco(Z)&&k++<60){const g=Z.c.gioco,c=g.cerchi.map((q,i)=>[q,i]).filter(q=>q[0]),[q,i]=c[Math.floor(r()*c.length)];fa(Z,g.mossa%n,{k:'prendi',v:i,posto:T4.bit(g.restano[i],1+Math.floor(r()*q)),da:g.giro})}if(Z.c.giochi.c23_trono==='bene')vinte++}
+ assert.ok(vinte<42,'a caso vince '+vinte+' su 60');
+ const S=avvia(2,'c23_trono',5);assert.ok(fa(S,1,{k:'prendi',v:0,posto:1,da:0}));for(const p of [0,2,64,-1,'1',null])assert.ok(fa(S,0,{k:'prendi',v:0,posto:p,da:0}));fa(S,0,{k:'prendi',v:2,posto:1,da:0});const c=S.c.gioco.cerchi.slice();fa(S,0,{k:'prendi',v:2,posto:1,da:0});assert.deepEqual(S.c.gioco.cerchi,c);
+});
+test('chi riesce nei giochi dell\'ultima serie trova una scelta in più, senza dado e senza scontro',()=>{
+ for(const [scena,segno,t] of [['c08_corpo','c08_voci_distinte',/corno passa/],['c14_ceneri','c14_fila_tenuta',/fermi/],['c17_pianura','c17_lastra_passata',/lastra/],['c19_incrinatura','c19_crepa_chiusa',/lettere/],['c20_offerta','c20_righe_piccole',/riga più piccola/],['c23_trono','c23_gioco_vinto',/nome vinto/]]){const S=tavolo(2,scena),n=C.scelte(S,C.scena(S)).length;S.c.segni[segno]=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1,scena);const o=l.map(x=>x.o||x).find(x=>t.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro,scena)}
+});
+test('ogni capitolo dal primo all\'ultimo ha almeno una cosa da fare insieme che non è voto, dado o scontro',()=>{
+ const con=new Set([...Object.keys(CT.GIOCHI),...Object.keys(require('../js/content/luoghi_v2.js').LUOGHI)].map(k=>k.slice(0,3)));for(const c of C.CAP)assert.ok(con.has(c.id.slice(0,3)),c.id);
+ const tipi=Object.values(CT.GIOCHI).map(g=>g.tipo);assert.equal(new Set(tipi).size,tipi.length,'nessun tipo ripetuto');
+});

@@ -10,7 +10,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Campagna di 24 capitoli dall'inizio a un finale | PARZIALE | simulata intera e aperta scena per scena nel browser; mai giocata intera da persone |
 | Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche, difficoltà misurata; animazioni in rifacimento (altro thread) |
 | Scelte che si ritrovano più avanti | PARZIALE | richiami e pesi presenti; in molte scene le scelte libere vanno allo stesso seguito |
-| Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | capitoli 1, 2, 3, 4, 13, 15, 21, 24 in gioco, provati nel browser da 1 a 8 con compagni finti; mancano gli altri 16; divertimento mai provato con persone |
+| Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | in gioco in tutti i 24 capitoli, un tipo diverso ogni volta; provate da 1 a 8 con compagni finti e da tre telefoni simulati collegati; divertimento e difficoltà mai provati con persone |
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
 | Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa non cambia arma finché non ci sono i personaggi 3D |
 | Scontri con personaggi 3D animati | PARZIALE | Borin in prova con `?eroe=vero`; Pietro (27 dic) vuole i personaggi CREATI (uomo/donna, classe, vestiti, arma in mano), non i preimpostati |
@@ -28,7 +28,7 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 1. Personaggi creati in 3D nello scontro: corpo, sesso, classe, vestiti, arma che cambia («Sistema animazioni e spostamenti»; armi con «Aggiungi armi e potenziamenti visibili»).
 2. Luoghi in cui si cammina toccando («Aggiungi immagini interattive alla storia»).
 3. Luce dello scontro («Rendi spettacolare la luce del gioco»).
-4. Giochi di squadra nei capitoli 8, 14, 17, 19, 20, 23 (direzione).
+4. FATTO: giochi di squadra nei capitoli 8, 14, 17, 19, 20, 23 (`js/squadra5e-quarta.js`, `js/squadra-quarta.js`).
 5. Scelte libere che portano a seguiti diversi: misurare quante scene convergono ancora e correggere (direzione).
 6. Bersagli da 48 punti a 844×390 su tutte le schermate (direzione).
 7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione).
@@ -39,7 +39,7 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.
 Terza serie in `js/squadra5e-terza.js`, `js/squadra-terza.js`, `css/squadra-terza.css`.
 Fatti: `c04_mappa` labirinto, `c05_biblioteca` addosso (i segni che ti smentiscono li vedono gli altri), `c06_tela` trama (fili da sciogliere), `c09_guarigione` volto (chi disegna non ha visto), `c11_cacciata` stigma (una mano diversa, da trovare a voce), `c07_archivio` specchi (il raggio e le schegge), `c10_piazza` stella (si cammina finché la folla canta, uno solo vede arrivare il silenzio), `c12_voci` conchiglie (voci uguali da riconoscere a orecchio), `c13_ingresso` candele, `c15_rito` nomi, `c16_chiusa` corde (la vedetta vede Tuul, chi è sotto le corde), `c18_iscrizione` lettere (uno legge chi era, le lettere sono divise), `c21_ritmo` ritmo, `c22_archivio` indizi (fila di sei servi, ognuno ha righe diverse), `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
-Prossimi: i capitoli ancora senza gioco (8, 14, 17, 19, 20, 23).
+Nessun capitolo è più senza gioco.
 
 ## Prossima ipotesi da verificare
 Un gruppo che gioca il labirinto parla del percorso, non dei pulsanti.

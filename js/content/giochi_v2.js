@@ -142,6 +142,26 @@ const GIOCHI={
     ok:{testo:'La luce resta ferma dove l\'avete messa. Qualcosa di lungo scivola giù dai ripiani e le si raccoglie intorno, come un gatto a una stufa. Voi passate dall\'altra parte, una mano sulla spalla di chi sta davanti. Nessuno di quelli che dormono si gira.',xp:60,segno:'c07_nomi_letti',vai:'c07_arco'}}],
    pesi:[{scene:['c07_archivio'],se:{segno:'c07_maestra_letta'},vita:.88,testo:'Sapete dove sta la luce. Lui la segue, e voi lo aspettate al buio.'}]}
  },
+ c08_corpo:{
+  tipo:'richiamo',titolo:'Chi ti ha chiamato',
+  testo:'Un corno, lontano. Poi la nebbia entra nella nicchia e non vi vedete più le mani. Qualcuno, là dentro, vi chiama per nome. Ha la voce di uno di voi. «Rispondete solo se siete sicuri», dice Ilwen. O forse non è lei.',
+  regola:'Una voce ti chiama e dice una parola. Chiedi a quel compagno se ti ha chiamato davvero, e che cosa ha detto: la nebbia sbaglia una delle due cose. Poi rispondi, o taci.',
+  regolaSolo:'Prima leggi che parola dirà ogni compagno. Poi la nebbia ti chiama: rispondi solo se la voce e la parola vanno insieme.',
+  comincia:'Tenetevi vicini',
+  compagni:['Ilwen','Aldous','Ysmera'],
+  richiami:['fune','sale','ponte','cenere','pane','chiave','neve','lampada','ferro','vento','anello','porta'],
+  parole:{giro:'Voce',sente:'La voce di',dice:'dice',rispondi:'Rispondi',taci:'Taci',tu:'Tu hai chiamato',nessuno:'Tu non hai chiamato nessuno',con:'dicendo',aspetti:'Aspetti gli altri',risposto:'Hai risposto',taciuto:'Hai taciuto',nebbia:'Quanto resta fuori la nebbia',bene:'Siete ancora tutti qui.',male:'La nebbia si è presa qualcosa di',prima:'Ricordati le parole',attesa:'La nebbia si richiude'},
+  sbaglio:'Una mano fredda prende la tua, stringe, e poi si accorge che non sei chi cercava.',
+  fine:{
+   bene:{segno:'c08_voci_distinte',xp:45,titolo:'Siete tutti qui',testo:'Il corno suona ancora, ma da più lontano. La nebbia prova un ultimo nome, lo sbaglia, e si ritira sotto la porta. Vi contate toccandovi le spalle. Il numero è giusto.'},
+   male:{segno:'c08_voci_confuse',eco:1,titolo:'Avete risposto in troppi',testo:'Nella nebbia adesso ci sono le vostre voci, tutte, che si chiamano tra loro. Continuano anche quando state zitti. Il corno suona, vicino, contento.'}},
+  poi:{
+   testi:[{scena:'c08_decisione',req:{segno:'c08_voci_distinte'},testo:'Prima di parlare, adesso, vi guardate in faccia. È un\'abitudine nuova.'},
+    {scena:'c08_decisione',req:{segno:'c08_voci_confuse'},testo:'Fuori, a tratti, qualcuno ripete quello che dite. Con la vostra voce, un attimo dopo.'}],
+   scelte:[{scena:'c08_corpo',t:'Spegnete la lampada e restate zitti finché il corno passa',req:{segno:'c08_voci_distinte'},prova:null,
+    ok:{testo:'Al buio, spalla contro spalla. Mirak arriva sulla soglia e chiama. Usa le voci giuste e le parole sbagliate. Nessuno si muove. Dopo un po\' si sente solo l\'acqua, e il corno che va a cercare qualcun altro.',xp:90,vai:'c08_decisione'}}],
+   pesi:[{scene:['c08_corpo'],se:{segno:'c08_voci_distinte'},vita:.9,testo:'Mirak chiama. Voi sapete già come sbaglia.'}]}
+ },
  c09_guarigione:{
   tipo:'volto',titolo:'Che faccia aveva',
   testo:'Sul bronzo liscio si può disegnare. Aldous stacca un carbone da una lanterna e lo dà a uno di voi. «Un pezzo per uno ce l\'avete ancora», dice. «Per poco. Ditelo a chi disegna, prima che vada via.»',
@@ -242,6 +262,24 @@ const GIOCHI={
    scelte:[{scena:'c13_scena',t:'Posate due dita sul petto, e aspettate',req:{segno:'c13_silenzio_imparato'},prova:null,
     ok:{testo:'Il Noruuno con l\'ago vi guarda le mani. Poi guarda le sue. Posa l\'ago sul bracciolo, scioglie le caviglie dell\'uomo ed esce senza voltarsi. Nessuno ha detto una parola. Il testimone beve per primo.',xp:35,eco:-1,segno:'c13_testimone_liberato',vai:'c13_testimone'}}]}
  },
+ c14_ceneri:{
+  tipo:'schiera',titolo:'Nessuno si siede',
+  testo:'Non hanno fretta. Il Cenere con il bordo spezzato alza la lanterna e aspetta che la fila si apra da sola. Dietro di voi il testimone respira piano. Dovete solo restare in piedi. È la cosa più pesante che vi abbiano chiesto.',
+  regola:'Tenete in piedi abbastanza persone, e datevi il cambio: chi sta in piedi si stanca, chi siede riprende fiato. Chi crolla lascia un buco. Chi il Cenere sta fissando si stanca il doppio, e non se ne accorge: diteglielo.',
+  regolaSolo:'Tenete in piedi almeno due persone, e fatele cambiare: chi sta in piedi si stanca, chi siede riprende fiato. Chi crolla lascia un buco. Chi il Cenere fissa si stanca il doppio.',
+  comincia:'Alzatevi',
+  parole:{servono:'In piedi',di:'ne servono',alza:'Alzati',siedi:'Siediti',alzaLui:'In piedi',siediLui:'Seduto',giu:'Riprende fiato',fissato:'Il Cenere lo fissa',fissatoSolo:'Il Cenere lo fissa',varco:'Il passo del Cenere',tieni:'La fila tiene',apre:'La fila si apre'},
+  sbaglio:'Uno spazio, largo una spalla. Al Cenere basta.',
+  fine:{
+   bene:{segno:'c14_fila_tenuta',xp:45,titolo:'La lanterna si abbassa',testo:'Il Cenere guarda la fila un\'ultima volta, da una parte all\'altra, come si legge una riga. Poi fa mezzo passo indietro. Nessuno di voi si siede finché non lo ha fatto anche il testimone.'},
+   male:{segno:'c14_fila_aperta',eco:1,titolo:'Passa',testo:'Non spinge. Cammina, e dove cammina non c\'è più nessuno. Si ferma davanti al testimone e gli sistema il colletto, con due dita. Poi si volta verso di voi e aspetta di sentire che cosa dite.'}},
+  poi:{
+   testi:[{scena:'c14_uscita',req:{segno:'c14_fila_tenuta'},testo:'Le gambe vi fanno male. Nessuno lo dice.'},
+    {scena:'c14_uscita',req:{segno:'c14_fila_aperta'},testo:'Continuate a vedere quelle due dita sul colletto.'}],
+   scelte:[{scena:'c14_ceneri',t:'Restate fermi, finché sono loro ad andarsene',req:{segno:'c14_fila_tenuta'},prova:null,
+    ok:{testo:'Passa un tempo che nessuno conta, neanche Ilwen. Poi la fila dei Ceneri si gira, tutta insieme, e la luce della lanterna se ne va lungo il muro. Dalle nicchie escono le mani dei Noruuni, una alla volta, e vi tirano dentro.',xp:120,eco:-1,vai:'c14_nicchie'}}],
+   pesi:[]}
+ },
  c15_rito:{
   tipo:'nomi',titolo:'Un nome per respiro',
   testo:'L\'acqua vi arriva alle ginocchia. Il sacerdote dice il primo nome, e aspetta. Poi tocca a voi: uno per ciascuno, a turno, finché la marea è piena. L\'acqua tiene quelli che ha già sentito. A sentirli due volte si offende.',
@@ -280,6 +318,25 @@ const GIOCHI={
     ok:{testo:'Undici corde si spezzano nello stesso momento, e fanno un rumore solo. Nessuno scappa. Si alzano, vanno da Tuul e gli passano la canapa intorno ai polsi, un giro a testa. Lui continua a contare. Arriva a undici, ricomincia, e nessuno gli risponde.',xp:520,eco:-1,segno:'c16_adepti_liberi',vai:'c16_rivelazione'}}],
    pesi:[{scene:['c16_chiusa'],se:{segno:'c16_corde_tagliate'},vita:.88,testo:'Tuul conta gli adepti, e il conto non gli torna.'}]}
  },
+ c17_pianura:{
+  tipo:'bilico',titolo:'Una catena sola',
+  testo:'Il ballatoio finisce, e dall\'altra parte ne comincia uno uguale. In mezzo c\'è una lastra di ferro appesa a una catena sola, nel punto esatto dove la catena la prende. Ysmera la tocca con la canna. La lastra ci pensa, poi pende. «Ci si sale tutti», dice. «O nessuno.»',
+  regola:'Ognuno conosce solo il suo peso, e quello delle cose che porta: ditelo. Conta il peso per la distanza dalla catena. Le due parti devono pareggiarsi, poi si passa tutti insieme.',
+  regolaSolo:'Mettiti sulla lastra con quello che porti. Conta il peso per la distanza dalla catena: le due parti devono pareggiarsi.',
+  comincia:'Salite sulla lastra',
+  carichi:['Lo zaino','La fune','Il forziere','La lampada'],
+  parole:{peso:'peso',scegli:'Tocca un peso chiaro, poi il suo posto',passa:'Muovetevi insieme',passaSolo:'Muoviti',aspetta:'Aspettate',lato1:'a sinistra',lato2:'a destra',molto:'La lastra si inclina di colpo',poco:'La lastra si inclina appena',catena:'Catena',togli:'Scendi'},
+  sbaglio:'La lastra pende, il ferro urla, e tutto Xhorneth si ferma ad ascoltare.',
+  fine:{
+   bene:{segno:'c17_lastra_passata',xp:45,titolo:'Dritta',testo:'La lastra resta dritta come un tavolo. La attraversate in fila, un passo tutti insieme, poi un altro. Dall\'altra parte Ysmera vi aspetta già. Nessuno ha visto come ci è arrivata.'},
+   male:{segno:'c17_lastra_caduta',eco:1,titolo:'Un anello si apre',testo:'Saltate. L\'ultimo lo tirate su per il collo della giacca. La lastra cade per molto tempo, e batte su ogni piano di celle, e a ogni piano qualcuno risponde battendo anche lui.'}},
+  poi:{
+   testi:[{scena:'c17_accampamento',req:{segno:'c17_lastra_passata'},testo:'Da qui si vede la lastra, sospesa nel buio. Non dondola neanche.'},
+    {scena:'c17_accampamento',req:{segno:'c17_lastra_caduta'},testo:'In basso qualcuno sta ancora battendo sul ferro. Un colpo, una pausa, un colpo.'}],
+   scelte:[{scena:'c17_pianura',t:'Tirate la lastra dalla vostra parte, perché nessuno vi segua',req:{segno:'c17_lastra_passata'},prova:null,
+    ok:{testo:'La catena scorre senza un rumore. Zhurak arriva sul bordo opposto, conta le chiavi, conta voi, e poi il vuoto in mezzo. Ricomincia da capo. Stanotte dormirete con un lato coperto.',xp:80,eco:-1,vai:'c17_accampamento'}}],
+   pesi:[{scene:['c17_accampamento'],se:{segno:'c17_lastra_passata'},vita:.92,testo:'Nessuno ha sentito passare la lastra. Vorgul si sveglia tardi.'}]}
+ },
  c18_iscrizione:{
   tipo:'lettere',titolo:'Una lettera a testa',
   testo:'Sotto l\'iscrizione l\'osso è inciso fitto. Quattro nomi sono consumati fino alla riga, e lì sotto qualcosa pulsa, rosso, tra una vertebra e l\'altra. «Quelli non tengono più», dice Ysmera. Stacca un chiodo dal pilastro e ve lo dà. «Li conoscete. Riscriveteli.»',
@@ -302,6 +359,43 @@ const GIOCHI={
    scelte:[{scena:'c18_iscrizione',t:'Rileggete i quattro nomi scendendo, uno per rampa',req:{segno:'c18_nomi_riscritti'},prova:null,
     ok:{testo:'Uno per rampa, a mezza voce. A ogni nome Zhurak, dalle costole più alte, sposta un piede verso di voi e poi lo ritira. All\'ultimo gradino è ancora lassù, seduto, con la testa inclinata. Ascolta se ne avete altri.',xp:90,segno:'c18_iscrizione_letta',vai:'c18_discesa'}}],
    pesi:[{scene:['c18_iscrizione'],se:{segno:'c18_nomi_riscritti'},vita:.88,testo:'Le vertebre sotto Zhurak sono fredde, adesso. Si muove più piano.'}]}
+ },
+
+ c19_incrinatura:{
+  tipo:'tasselli',titolo:'Le pietre delle soglie',
+  testo:'Aldous non ce la fa da solo. Ilwen torna con le braccia piene: pietre di soglia, quelle con i nomi cancellati. «Non le aspetta più nessuno», dice. Ne avvicina una al bordo. La crepa si ferma, come chi sente un odore conosciuto.',
+  regola:'Riempite la crepa con le pietre, senza lasciare buchi. Ognuno ha le sue: guardatele tutte insieme e decidete dove vanno, prima di posarle. Ogni pietra tolta allarga il bordo.',
+  regolaSolo:'Riempi la crepa con le pietre, senza lasciare buchi. Guardale tutte, prima di posarle: ogni pietra tolta allarga il bordo.',
+  comincia:'Prendete le pietre',
+  parole:{posate:'Pietre',di:'di',gira:'Gira',togli:'Togli',bordo:'Quante volte potete ancora togliere una pietra',scegli:'Tocca una tua pietra, girala, poi trascinala o tocca la crepa.',finite:'Le tue pietre sono al loro posto. Aiuta gli altri.',altri:'Le altre'},
+  sbaglio:'La pietra viene via con un pezzo di bordo attaccato. Da sotto sale aria calda.',
+  fine:{
+   bene:{segno:'c19_crepa_chiusa',xp:60,titolo:'Tiene',testo:'L\'ultima pietra entra con un rumore di porta. Il fumo si assottiglia, e poi non c\'è. Sulle soglie, dove i nomi erano cancellati, adesso si legge qualche lettera. Aldous ci appoggia l\'orecchio. «Dormono», dice.'},
+   male:{segno:'c19_crepa_larga',eco:1,titolo:'Si allarga',testo:'Il bordo si sbriciola, e le pietre vanno giù tutte insieme, senza rumore. Ilwen le conta mentre cadono. Arriva a undici e smette, perché dal basso qualcuno conta con lei.'}},
+  poi:{
+   testi:[{scena:'c19_vael',req:{segno:'c19_crepa_chiusa'},testo:'Il suo cavallo mette uno zoccolo su una delle vostre pietre, si ferma, e la scavalca con cura.'},
+    {scena:'c19_vael',req:{segno:'c19_crepa_larga'},testo:'La crepa, dietro di lui, è più larga di stamattina. Lui la guarda come si guarda una porta aperta.'}],
+   scelte:[{scena:'c19_incrinatura',t:'Leggete ad alta voce le lettere che sono tornate',req:{segno:'c19_crepa_chiusa'},prova:null,
+    ok:{testo:'Sono pezzi di nomi: una O, due lettere che potrebbero essere un cognome. Le leggete tutte. Oroc arriva con il suo timbro, ascolta fino in fondo, e non trova niente da tassare. Se ne va in punta di piedi, con tutti i piedi che ha.',xp:130,eco:-1,segno:'c19_cancello_chiuso',vai:'m3_voce'}}],
+   pesi:[{scene:['c19_incrinatura'],se:{segno:'c19_crepa_chiusa'},vita:.9,testo:'La crepa è chiusa. Oroc non ha da dove tirare il fiato.'}]}
+ },
+ c20_offerta:{
+  tipo:'tazze',titolo:'Tre tazze',
+  testo:'«Prima di parlare di prezzi, un gioco», dice Venn. Capovolge le tazze sul banco e sotto una fa scivolare una moneta di lumite. «Se la trovate, vi leggo anche le righe piccole.» Comincia a spostarle. Ha più mani di prima, o sono solo più veloci.',
+  regola:'Le maniche di Venn coprono quasi tutto: ognuno vede solo qualche scambio. Quando ne vedi uno, dillo subito ad alta voce, e seguite tutti la moneta a mente. Alla fine uno solo alza la tazza.',
+  regolaSolo:'Segui la tazza con la moneta. Quando le mani di Venn si fermano, alzala.',
+  comincia:'Guardategli le mani',
+  parole:{mano:'Trovata',di:'di',guarda:'La moneta è qui',segui:'Dillo ad alta voce',segui0:'Ascolta gli altri',tocca:'Alza tu la tazza',altri:'alza la tazza. Diteglielo.',giusta:'La moneta è vostra.',vuota:'Vuota. Venn sospira.',pazienza:'Quanto gioca ancora con voi',con:'con'},
+  sbaglio:'Sotto non c\'è niente. Neanche il segno di una moneta. «Peccato», dice Venn, e sembra dispiaciuto davvero.',
+  fine:{
+   bene:{segno:'c20_righe_piccole',xp:60,titolo:'Le righe piccole',testo:'Tre monete, in fila sul banco. Venn le guarda, poi guarda voi. Per la prima volta il sorriso arriva in ritardo. Volta il contratto e ci posa sopra la lente. «Un patto è un patto», dice. «Leggete pure.»'},
+   male:{segno:'c20_monete_perse',eco:1,titolo:'Il banco vince',testo:'Le tazze tornano dritte, una dopo l\'altra, e in ognuna c\'è già il tè. Venn fa sparire la moneta nella manica. «Le righe piccole le scoprirete strada facendo», dice. «Come tutti.»'}},
+  poi:{
+   testi:[{scena:'c20_prezzo',req:{segno:'c20_righe_piccole'},testo:'Sul fondo del foglio, dove c\'era la lente, l\'inchiostro è ancora più grande del resto.'},
+    {scena:'c20_prezzo',req:{segno:'c20_monete_perse'},testo:'Le tazze sono tre. Nessuno di voi riesce a guardarle senza contarle.'}],
+   scelte:[{scena:'c20_offerta',t:'Leggete ad alta voce la riga più piccola',req:{segno:'c20_righe_piccole'},prova:null,
+    ok:{testo:'«La parte che offre conserva una copia del nome.» Silenzio. Nel retro qualcuno smette di scrivere: Lisaeu posa la penna, si pulisce le mani nel grembiule, e per oggi ha finito. Venn riprende la lente. «Nessuno la legge mai», dice.',xp:140,segno:'c20_venn_smascherato',vai:'c20_prezzo'}}],
+   pesi:[{scene:['c20_offerta'],se:{segno:'c20_righe_piccole'},vita:.9,testo:'Lisaeu ha copiato una riga sbagliata. L\'avete letta voi, giusta.'}]}
  },
  c21_ritmo:{
   tipo:'ritmo',titolo:'Il conto',
@@ -340,6 +434,26 @@ const GIOCHI={
    scelte:[{scena:'c22_archivio',t:'Leggete i cinque nomi, e per il sesto fate silenzio',req:{segno:'c22_fila_ricomposta'},prova:null,
     ok:{testo:'Cinque nomi, uno alla volta. Al sesto tacete, tutti insieme, per il tempo che ci vorrebbe a dirlo. Il silenzio resta nella sala anche dopo. Poi, dalle vasche d\'argento, si sente l\'acqua che si muove.',xp:120,eco:-1,segno:'c22_servi_capiti',vai:'c22_coppa'}}],
    pesi:[{scene:['c22_archivio','c22_coppa'],se:{segno:'c22_fila_ricomposta'},vita:.9,testo:'Vhaalor chiama i servi. Cinque si voltano verso di voi, invece.'}]}
+ },
+ c23_trono:{
+  tipo:'cerchi',titolo:'Il dio ha voglia di giocare',
+  testo:'«Restate un momento», dice il dio-rospo. «Non viene mai nessuno.» Con un dito grande come una colonna libera tre cerchi di nomi dal mucchio e li spinge verso di voi. «Uno alla volta. Chi prende l\'ultimo, lo custodisce lui.»',
+  regola:'A turno, voi e lui, togliete da un cerchio solo quanti nomi volete. Vince chi prende l\'ultimo nome. Prima di toccare, parlatene: ogni volta tocca a uno diverso di voi.',
+  regolaSolo:'A turno, tu e lui, togliete da un cerchio solo quanti nomi volete. Vince chi prende l\'ultimo nome.',
+  comincia:'Sedetevi per terra',
+  nomi:['Orsk','Veth','Ummar','Ishel','Dorran','Nibu','Sarre','Tolm','Quen','Hadda','Ilvane','Brond'],
+  consigli:['Ysmera, a bassa voce: «Quando restano due cerchi, lasciateglieli uguali. Poi rifate quello che fa lui.»','Ysmera: «Uno, due e tre. Se gli lasciate un cerchio da uno, uno da due e uno da tre, ha già perso.»'],
+  parole:{tocca:'Tocca a te: scegli i nomi, tutti dallo stesso cerchio',altri:'allunga la mano. Diteglielo.',lui:'Il dio-rospo ne prende',dal:'dal',cerchio:['primo cerchio','secondo cerchio','terzo cerchio'],inizia:'Cominciate voi.',persa:'L\'ultimo lo prende lui. «Ancora», dice.',prendi:'Prendi',sonno:'Partite',nome:'nome',nomi:'nomi'},
+  sbaglio:'Una lingua lunga e lenta raccoglie l\'ultimo nome dal pavimento. Per un attimo non ricordi il tuo.',
+  fine:{
+   bene:{segno:'c23_gioco_vinto',xp:70,titolo:'L\'ultimo è vostro',testo:'Il dio-rospo resta con il dito sospeso sul pavimento vuoto. Poi ride, e dalla volta cade polvere. «Tienilo bene», dice. È un nome corto, tiepido, di qualcuno che non conoscete. Pesa quanto un uccello.'},
+   male:{segno:'c23_gioco_perso',eco:1,titolo:'Li tiene lui',testo:'Tre volte l\'ultimo nome sparisce tra le sue labbra, senza rumore. «Non siete bravi», dice il dio-rospo, gentile. «Ma siete rimasti.» Chiude un occhio, e l\'altro resta su di voi.'}},
+  poi:{
+   testi:[{scena:'c23_dopo',req:{segno:'c23_gioco_vinto'},testo:'Il nome che avete vinto è ancora caldo. Nella sala vuota è l\'unico rimasto, e lo portate voi.'},
+    {scena:'c23_dopo',req:{segno:'c23_gioco_perso'},testo:'Dove c\'erano i tre cerchi del gioco il pavimento è più liscio.'}],
+   scelte:[{scena:'c23_trono',t:'Posate il nome vinto in mezzo ai cerchi e chiedete di passare',req:{segno:'c23_gioco_vinto'},prova:null,
+    ok:{testo:'Valkor alza il libro, cerca il nome, e lo trova già scritto. Per una volta il conto torna. Il dio-rospo tira indietro una zampa quel tanto che basta. «Chi custodisce può passare», dice. «È sempre stata l\'unica regola.»',xp:220,eco:-1,vai:'c23_cerchi'}}],
+   pesi:[{scene:['c23_trono'],se:{segno:'c23_gioco_vinto'},vita:.9,testo:'Valkor cerca il vostro nome, e trova quello che avete vinto.'}]}
  },
  c24_scontro_mente:{
   tipo:'registro',titolo:'Il registro',

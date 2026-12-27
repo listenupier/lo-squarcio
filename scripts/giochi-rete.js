@@ -1,9 +1,9 @@
-/* I giochi di squadra della seconda e della terza serie (js/squadra.js, js/squadra-terza.js) giocati da tre telefoni collegati, a tocchi veri, uno per scena.
+/* I giochi di squadra dalla seconda serie in poi (js/squadra.js, js/squadra-terza.js, js/squadra-quarta.js) giocati da tre telefoni collegati, a tocchi veri, uno per scena.
    Uso: NODE_PATH=$(npm root -g) node scripts/giochi-rete.js [peer] [scena,scena]
    Con «peer» usa la rete vera (server pubblico 0.peerjs.com); senza, il canale di prova fra schede. */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c05_biblioteca,c06_tela,c07_archivio,c09_guarigione,c10_piazza,c11_cacciata,c12_voci,c13_ingresso,c15_rito,c16_chiusa,c18_iscrizione,c21_ritmo,c22_archivio,c24_scontro_mente').split(',');
+const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c05_biblioteca,c06_tela,c07_archivio,c08_corpo,c09_guarigione,c10_piazza,c11_cacciata,c12_voci,c13_ingresso,c14_ceneri,c15_rito,c16_chiusa,c17_pianura,c18_iscrizione,c19_incrinatura,c20_offerta,c21_ritmo,c22_archivio,c23_trono,c24_scontro_mente').split(',');
 const R = path.join(__dirname, '..'), T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2' };
 const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURIComponent(q.url.split('?')[0])), (e, b) => {
   if (e) { r.writeHead(404); return r.end(); }
@@ -60,6 +60,18 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURICompon
         const tira = (tipo, x, y) => (tipo === 'pointerdown' ? n : q).dispatchEvent(new PointerEvent(tipo, { bubbles: true, cancelable: true, pointerId: 1, clientX: x, clientY: y })), X = r.left + (m.posto % 1001) / 1000 * r.width, Y = r.top + Math.floor(m.posto / 1001) / 1000 * r.height;
         tira('pointerdown', a.left + a.width / 2, a.top + a.height / 2); tira('pointermove', X, Y); tira('pointerup', X, Y); return;
       }
+      if (g?.tipo === 'bilico' || g?.tipo === 'tasselli' || g?.tipo === 'cerchi') {
+        const m = g.via && GI.compagno(S, id, C.presenti(S), null, Date.now()); if (!m || m.pid !== io || Date.now() - (fatti.t || 0) < 400) return; fatti.t = Date.now();
+        if (m.k === 'passa') return void premi('[data-sq=passa]');
+        if (m.k === 'metti') { premi(`[data-sq=prendi][data-v="${m.v}"]`); return void premi(`[data-sq=metti][data-p="${m.posto}"]`); }
+        if (m.k === 'prendi') { for (let i = 0; i < 12; i++) if (m.posto >> i & 1) premi(`[data-sq=scegli][data-c="${m.v}"][data-v="${i}"][aria-pressed=false]`); return void premi('[data-sq=prendi]'); }
+        /* la pietra: si sceglie, si gira quanto serve, si tocca la crepa dove deve stare */
+        const tocca = (e, x, y) => { const r = e.getBoundingClientRect(); for (const t of ['pointerdown', 'pointerup']) e.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, clientX: x ?? r.left + r.width / 2, clientY: y ?? r.top + r.height / 2 })); };
+        const b = document.querySelector(`#squadra [data-pietra="${m.v}"]`), k = g.via && 'g' + m.v; if (!b) return; if (b.getAttribute('aria-pressed') !== 'true') return tocca(b);
+        if ((fatti[k] || 0) < m.leva) { fatti[k] = (fatti[k] || 0) + 1; return void premi('[data-sq=gira]'); }
+        const L = window.SQ_SQUADRA5E_QUARTA.crepaDi(id, S.c.seme, g.messe.length), l = window.SQ_SQUADRA5E_QUARTA.copre(L, m.v, m.posto, m.leva), c = document.querySelector('#squadra .q4-crepa'), r = c.getBoundingClientRect(), med = (f) => { const q = l.map(f); return (Math.min(...q) + Math.max(...q) + 1) / 2; };
+        return tocca(c, r.left + med((p) => p % 13) / 13 * r.width, r.top + med((p) => Math.floor(p / 13)) / 4 * r.height);
+      }
       if (g?.tipo === 'registro') { if (g.via && g.voti[io] === undefined) premi(`[data-sq=voto][data-v="${+g.righe[g.qui].vero}"]`); return; }
       const m = GI.compagno(S, id, C.presenti(S), null, Date.now());
       if (m && m.pid === io && Date.now() - (fatti.t || 0) > 350) { fatti.t = Date.now(); premi(`[data-sq=${m.k}]` + (m.v === undefined ? '' : `[data-v="${m.v}"]`)); }
@@ -70,7 +82,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURICompon
     const t = Date.now();
     await tel[0].evaluate((id) => { const x = window.__x, S = x.APP.S, c = S.c; c.fase = 'scena'; S.fase = 'mappa'; c.scena = id; c.gioco = null; c.esito = null; c.voti = {}; S.strato = window.SQ_C.CAP.find((q) => q.id === window.SQ_C.SCENE[id].cap)?.strato || 0; x.cambiato(); }, id);
     await Promise.all(tel.map(gioca));
-    const fine = await Promise.all(tel.map((p) => p.waitForFunction((id) => window.__x.APP.S?.c.giochi?.[id] && document.querySelector('#squadra [data-g=avanti]') && window.__x.APP.S.c.giochi[id], id, { timeout: /c13_ingresso|c10_piazza/.test(id) ? 130000 : 75000 }).then((h) => h.jsonValue(), () => 'fermo')));
+    const fine = await Promise.all(tel.map((p) => p.waitForFunction((id) => window.__x.APP.S?.c.giochi?.[id] && document.querySelector('#squadra [data-g=avanti]') && window.__x.APP.S.c.giochi[id], id, { timeout: /c13_ingresso|c10_piazza|c08|c14|c20/.test(id) ? 130000 : 75000 }).then((h) => h.jsonValue(), () => 'fermo')));
     const g = await tel[0].evaluate(() => { const g = window.__x.APP.S.c.gioco || {}; return { errori: g.errori, respiro: g.respiro, qui: window.__x.APP.S.c.scena, fase: window.__x.APP.S.c.fase }; });
     const ok = fine.every((f) => f === 'bene'); if (!ok) ko++;
     console.log(`${ok ? 'ok ' : 'KO '} ${id}: ${fine.join(', ')} in ${Math.round((Date.now() - t) / 1000)}s ${JSON.stringify(g)}`);
