@@ -350,7 +350,7 @@ function lettereAccaduto(u,v,h){
  if(u.lettera===undefined)return;if(!u.ok){h.suona('eco',.7);h.trema(160);h.scossa('male')}else{h.suona('tocca',.6);h.nota(220+v.posti.filter(p=>p.c).length*28)}
  if(u.finito){h.suona('segreto',.5);const e=doc.querySelector('#squadra .sq-osso-l');if(e){e.classList.remove('chiusa');void e.offsetWidth;e.classList.add('chiusa')}}
 }
-function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo'||k==='passi')return;h.trema(12);
+function tocco(b,v,h){const k=b.dataset.sq,suo=root.SQ_SQUADRA.tipi[v.tipo].tocco;if(suo)return suo(b,v,h);if(k==='colpo'||k==='passi')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
  if(k==='dici'){for(const x of b.parentNode.children)x.disabled=true;b.classList.add('detto');return h.manda({k,v:+b.dataset.v,da:v.turno})}

@@ -226,3 +226,44 @@ test('lettere: chi sbaglia sciupa l\'osso ma il nome va avanti; doppi tocchi e l
  while(!g().fine){const f=falsa();fa(S,f%3,{k:'lettera',v:f,da:g().giro})}assert.equal(S.c.giochi.c18_iscrizione,'male');assert.equal(g().errori,4);
 });
 test('riscritti i nomi si scende senza dado e senza scontro',()=>{const S=tavolo(2,'c18_iscrizione'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c18_nomi_riscritti=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/uno per rampa/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro)});
+
+/* terza serie (js/squadra5e-terza.js) */
+const T3=require('../js/squadra5e-terza.js');
+const viste=S=>Object.keys(S.pgs).map(id=>C.vistaGioco(S,id));
+const avvia=(n,scena,seme)=>{const S=tavolo(n,scena,seme);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));assert.ok(S.c.gioco.via);return S};
+const fino=(S,max=80)=>{let g=0;while(C.gioco(S)&&g++<max){const {pid,...a}=mossa(S);assert.ok(!fa(S,pid,a))}return S.c.giochi};
+test('addosso: tre risposte su quattro sono smentite, chi risponde non vede i suoi segni, gli altri sì',()=>{
+ const G=CT.GIOCHI.c05_biblioteca;for(const d of G.domande){assert.equal(d.risposte.length,4);assert.equal(new Set(d.risposte.map(r=>r.no)).size,4);assert.ok(d.risposte.every(r=>r.t.length<=42&&r.no.length<=48),d.chiede)}
+ for(let n=1;n<=8;n++){const S=avvia(n,'c05_biblioteca',n),v=viste(S),q=v.filter(x=>x.tocca);assert.equal(q.length,1);assert.equal(q[0].risposte.length,4);
+  if(n>1){assert.equal(q[0].segni.length,0,'non sa che cosa ha addosso');const altri=v.filter(x=>!x.tocca);assert.ok(altri.every(x=>x.segni.length&&!x.risposte.length));assert.equal(new Set(altri.flatMap(x=>x.segni)).size,3)}
+  assert.equal(fino(S).c05_biblioteca,'bene','in '+n);assert.equal(S.c.gioco.qui,Math.max(4,Math.min(6,n)));if(n<=6&&n>=4)assert.equal(S.c.gioco.qui,n,'una a testa')}
+});
+test('addosso: risponde solo chi è interrogato, una volta sola; due bugie smentite e Maelis chiude',()=>{
+ const S=avvia(3,'c05_biblioteca',4),G=CT.GIOCHI.c05_biblioteca,falsa=()=>(T3.domandeDi(G,'c05_biblioteca',4)[S.c.gioco.qui].buona+1)%4;
+ for(const v of [-1,4,'0',null])assert.ok(fa(S,0,{k:'rispondi',v,da:0}));assert.ok(fa(S,1,{k:'rispondi',v:0,da:0}));
+ fa(S,0,{k:'rispondi',v:falsa(),da:0});assert.equal(S.c.gioco.errori,1);fa(S,0,{k:'rispondi',v:0,da:0});assert.equal(S.c.gioco.giro,1,'la rete ripete: niente');fa(S,1,{k:'rispondi',v:falsa(),da:1});assert.equal(S.c.giochi.c05_biblioteca,'male');
+});
+test('trama: si parte aggrovigliati, una soluzione esiste sempre, i nodi sono divisi; si vince da uno a otto',()=>{
+ for(let n=1;n<=8;n++)for(let s=1;s<=40;s++){const k=T3.nodiN(n),L=T3.tramaDi('c06_tela',s,k);assert.equal(T3.incroci(L.sciolta,L.fili).length,0);assert.ok(T3.incroci(L.via,L.fili).length>=k);for(let v=0;v<k;v++)assert.ok(L.fili.filter(f=>f.includes(v)).length>=2);assert.ok(L.sciolta.flat().every(q=>q>=50&&q<=950))}
+ for(let n=1;n<=8;n++){const S=avvia(n,'c06_tela',n),v=viste(S);assert.ok(v.every(x=>x.nodi.some(q=>q.mio)));assert.equal(v.flatMap(x=>x.nodi.filter(q=>q.mio)).length,T3.nodiN(n));assert.equal(fino(S).c06_tela,'bene','in '+n);assert.ok(S.c.gioco.restano>=T3.nodiN(n),'avanzano mosse per chi sbaglia')}
+});
+test('trama: ognuno i suoi nodi, la rete non sposta due volte, finite le mosse l\'acqua si alza',()=>{
+ const S=avvia(2,'c06_tela',3),g=()=>S.c.gioco;assert.ok(fa(S,1,{k:'sposta',v:0,posto:500500,da:0}));for(const p of [-1,1.5,null,1001*1001])assert.ok(fa(S,0,{k:'sposta',v:0,posto:p,da:0}));
+ fa(S,0,{k:'sposta',v:0,posto:200*1001+300,da:0});assert.deepEqual(g().pos[0],[300,200]);const r=g().restano;fa(S,0,{k:'sposta',v:0,posto:400*1001+300,da:0});assert.equal(g().restano,r);fa(S,0,{k:'sposta',v:0,posto:0,da:1});assert.deepEqual(g().pos[0],[30,50],'non si esce dall\'acqua');
+ let k=0;while(!g().fine&&k++<60)fa(S,0,{k:'sposta',v:0,posto:(k%2?300:301)*1001+30,da:g().passi[0]});assert.equal(S.c.giochi.c06_tela,'male');
+});
+test('stigma: una mano sola è diversa, ognuno vede solo le sue, serve l\'accordo di tutti',()=>{
+ for(let s=1;s<=200;s++)for(const k of [5,6,8]){const L=T3.maniDi('x',s,s%4,s%3,k),c=L.mani.map(q=>q.join());assert.equal(c.filter(q=>q===c[L.diversa]).length,1);assert.equal(new Set(c).size,2);assert.equal(L.mani[0].length,10)}
+ for(let n=1;n<=8;n++){const S=avvia(n,'c11_cacciata',n),v=viste(S);assert.ok(v.every(x=>x.mani.every(m=>!!m.squame===m.mia)&&x.mani.some(m=>m.mia)));if(n>1)assert.ok(v[0].mani.length>=5);assert.equal(fino(S).c11_cacciata,'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+ const S=avvia(3,'c11_cacciata',5),g=()=>S.c.gioco,falsa=()=>(T3.maniDi('c11_cacciata',5,g().giro,g().giusti,g().mani).diversa+1)%6;let f=falsa();fa(S,0,{k:'indica',v:f,da:0});fa(S,1,{k:'indica',v:f,da:0});assert.equal(g().giro,0,'manca uno');fa(S,2,{k:'indica',v:f,da:0});assert.equal(g().errori,1);assert.deepEqual(g().voti,{});
+ fa(S,0,{k:'indica',v:0,da:0});assert.deepEqual(g().voti,{},'pensata per il giro prima');f=falsa();for(let i=0;i<3;i++)fa(S,i,{k:'indica',v:f,da:1});assert.equal(S.c.giochi.c11_cacciata,'male');
+});
+test('volto: chi disegna non sa qual è, gli altri sì; il carbone gira e i tratti hanno tutti la loro descrizione',()=>{
+ const G=CT.GIOCHI.c09_guarigione;for(const t of T3.TRATTI_V){assert.ok(G.tratti[t]);assert.equal(new Set(G.dicono[t]).size,4)}
+ for(let n=1;n<=8;n++){const S=avvia(n,'c09_guarigione',n),v=viste(S);assert.equal(v.filter(x=>x.tocca).length,1);if(n>1){assert.equal(v.find(x=>x.tocca).vedo,null);assert.equal(v.find(x=>x.tocca).intero,null);assert.ok(v.filter(x=>!x.tocca).every(x=>x.vedo!==null&&!x.scelte.length))}
+  assert.equal(fino(S).c09_guarigione,'bene','in '+n);assert.equal(S.c.gioco.messi.length,8)}
+ const S=avvia(2,'c09_guarigione',9),g=()=>S.c.gioco,L=T3.voltoDi('c09_guarigione',9);assert.ok(fa(S,1,{k:'traccia',v:0,da:0}));fa(S,0,{k:'traccia',v:(L[0].giusto+1)%4,da:0});assert.deepEqual(g().messi[0],{v:L[0].giusto,macchia:true});fa(S,0,{k:'traccia',v:0,da:0});assert.equal(g().giro,1);fa(S,1,{k:'traccia',v:(L[1].giusto+1)%4,da:1});assert.equal(S.c.giochi.c09_guarigione,'male');
+});
+test('chi riesce nei giochi nuovi trova una scelta in più, senza dado e senza scontro',()=>{
+ for(const [scena,segno,t] of [['c05_tazza','c05_maelis_convinta',/chiavi/],['c06_tela','c06_tela_sciolta',/vostro filo/],['c09_guarigione','c09_volto_disegnato',/nel bronzo/],['c11_cacciata','c11_mano_trovata',/intorno/]]){const S=tavolo(2,scena),n=C.scelte(S,C.scena(S)).length;S.c.segni[segno]=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1,scena);const o=l.map(x=>x.o||x).find(x=>t.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro,scena)}
+});

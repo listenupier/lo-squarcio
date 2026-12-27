@@ -26,3 +26,13 @@ Sostituisce le parti sopra su `posti`, coordinate `{x, z}`, `grande` e `sulPalco
 - Disegno nuovo: `python3 scripts/quadro-griglia.py uscita.jpg nome` stampa la griglia al 10%; si leggono i punti, si aggiunge il quadro e `test/teatro.test.js` controlla pavimento, posti da 1 a 8 e strade.
 - Le cantine (`js/luogo.js`) usano lo stesso pavimento. I punti da toccare sono un riflesso di luce, senza cerchi.
 - Limite: le figure sono disegni fermi, quindi camminando non muovono le gambe. Servono i film o i disegni di passo.
+
+## Camminare nel luogo (27 dic 2026)
+Chiesto da Pietro: «tocchi in un punto e cammina fino a quel punto, tipo Machinarium», solo sul pavimento e con la grandezza che cambia con la profondità.
+- Tocco sul pavimento: il proprio eroe ci va aggirando gli ingombri (`verso`, `cammina` in `js/teatro.js`). Tocco su un muro: va nel punto di pavimento più vicino (`libero`), mai addosso a un altro. Oltre 6 metri corre.
+- Tocco sul riflesso di luce o su un personaggio: prima ci va, poi compare il testo o la battuta. Conta il corpo, non il riquadro del disegno (`sotto`).
+- Rete: azione `{type:'passo',pid,x,y}` in `js/campagna.js`, salvata in `S.c.passi = {scena, p}` e ignorata quando la scena cambia. Chi ospita non ridisegna la pagina (`mandaPasso`).
+- «Esplora» porta il luogo a tutto schermo; una scelta decisa o una scena nuova riporta alla storia.
+- `orlo` nel quadro: quanto bordo di carta si taglia. Lì non si cammina.
+- Senza pavimento (non si cammina): sfondo_04, sfondo_05, sfondo_citta, cap_03, c01_cassa, c02_ferri, c03_porto.
+- Le gambe non si muovono: le figure sono disegni fermi.
