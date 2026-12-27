@@ -76,6 +76,24 @@ const GIOCHI={
     {scena:'c05_biblioteca',req:{segno:'c04_strada_vista'},testo:'Le tazze sul tavolo sono già tante quanti siete voi. Qualcuno vi ha contati per strada.'}],
    pesi:[{scene:['c04_nome'],se:{segno:'c04_strada_a_mente'},vita:.88,testo:'Sapete da che parte pende.'}]}
  },
+ c10_piazza:{
+  tipo:'stella',titolo:'Quattro strofe',
+  testo:'La catasta è dall\'altra parte della folla. Finché cantano, gli Ymrathi tengono gli occhi chiusi. Tra un verso e l\'altro tacciono, e si voltano a guardare chi è rimasto in piedi accanto a loro. Il sacerdote prende fiato un attimo prima.',
+  regola:'Tenete premuto per camminare finché cantano. Quando tacciono, fermi tutti. A turno uno solo vede il sacerdote prendere fiato: gridi «Fermi!» agli altri.',
+  regolaSolo:'Tieni premuto per camminare finché cantano. Quando il sacerdote prende fiato, fermati.',
+  comincia:'Entrate nella folla',
+  parole:{cammina:'Tieni premuto e cammina',arrivato:'Sei sotto la catasta',canto:'Cantano',silenzio:'Silenzio',fiato:'Prende fiato! Di\' «Fermi!»',fiatoSolo:'Prende fiato! Fermati',vedi:'Tu vedi il sacerdote',vede:'vede il sacerdote',visto:'Ti hanno visto',sguardi:'Quante volte possono ancora vedervi',strofa:'Strofa'},
+  sbaglio:'Il canto non riprende subito. Cento teste, voltate dalla stessa parte.',
+  fine:{
+   bene:{segno:'c10_sotto_catasta',xp:35,titolo:'In prima fila',testo:'La legna vi arriva al petto e sa di pece. Nessuno si è voltato. Da qui vedete i polsi dell\'uomo, il nodo, e che le dita si muovono ancora. Lui abbassa gli occhi, vi conta, e torna a guardare davanti a sé.'},
+   male:{segno:'c10_visti_folla',eco:1,titolo:'Si voltano tutti',testo:'Nessuno vi tocca. Vi fanno spazio, ed è peggio: adesso intorno a voi c\'è un cerchio vuoto, largo quanto quello intorno alla catasta. Il canto riprende da dove si era fermato.'}},
+  poi:{
+   testi:[{scena:'c10_scelta',req:{segno:'c10_sotto_catasta'},testo:'Siete così vicini che sentite il calore della torcia sulla faccia.'},
+    {scena:'c10_scelta',req:{segno:'c10_visti_folla'},testo:'Il cerchio vuoto intorno a voi non si è richiuso. Qualunque cosa facciate, la vedranno tutti.'}],
+   scelte:[{scena:'c10_scelta',t:'Tagliategli i nodi da dietro, prima che la torcia arrivi',req:{segno:'c10_sotto_catasta'},prova:null,
+    ok:{testo:'Il nodo è vecchio e cede al secondo colpo. L\'uomo non si muove finché la torcia non tocca il legno. Poi si lascia cadere all\'indietro, addosso a voi. La catasta brucia lo stesso, con il palo vuoto in mezzo, e per tutta la quarta strofa gli Ymrathi cantano a occhi chiusi.',xp:140,segno:'c10_condannato_salvo',vai:'c10_gola'}}],
+   pesi:[{scene:['c10_scelta'],se:{segno:'c10_sotto_catasta'},vita:.9,testo:'I Ghel guardano la folla. Voi siete già davanti.'}]}
+ },
  c13_ingresso:{
   tipo:'candele',titolo:'Le candele di Noruun',
   testo:'Prima di lasciarvi passare, i Noruuni vi mettono in mano delle candele. Vanno accese dalla più bassa alla più alta, tutte, anche quelle degli altri. Nessuno vi spiega come si fa a sapere quando tocca a voi. È quella, la prova.',
