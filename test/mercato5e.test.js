@@ -45,7 +45,7 @@ test('in città il PG 5e compra dal mercato con l\'azione compra5e; in scena no'
   C.carica({ SQ_STORIA1: { capitoli: [{ id: 'c01', strato: 0, titolo: 'Prova', apertura: 's1', stanze: 0, chiave: [] }],
     scene: [{ id: 's1', titolo: 'Scena', testo: 'x', scelte: [{ t: 'Via', ok: { testo: 'ok' } }] }] } });
   const S = C.nuova('Prova');
-  const p = R5.creaPg({ id: 'p0', nome: 'Bran', razza: 'umano', classe: 'guerriero', stats: { FOR: 15, DES: 12, COS: 14, INT: 8, SAG: 10, CAR: 10 }, competenze: [] });
+  const p = R5.creaPg({ id: 'p0', nome: 'Bran', razza: 'umano', classe: 'guerriero', stats: { FOR: 15, DES: 12, COS: 14, INT: 8, SAG: 10, CAR: 10 }, competenze: [], armi: ['spada_lunga'] });
   Object.assign(p, { v5e: true, owner: 'd0', genere: 'm', gilda: 'cavatore', lumite: 100, zaino: [] });
   C.applica(S, { type: 'unisci', pg: p }, { dev: 'd0' });
   const q = S.pgs.p0;
