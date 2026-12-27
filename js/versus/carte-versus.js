@@ -10,6 +10,7 @@
   const SAN_MAX = 20; // Sanità del Versus: scala corta, leggibile su telefono
   const SAN_RITORNO = 10; // il Perduto torna a metà Sanità
   const MANO_MAX = 5;
+  const CARICO_MAX = 10; // quanto può pesare al massimo, in tutto, ciò che gli altri mettono sul prossimo scontro di qualcuno
   const VENN_FONDO = 9; // Venn non vende oltre questo strato: gli ultimi si conquistano
   const RINCARO = 500; // ogni strato comprato rende più caro il prossimo, per chi compra; e se ne compra uno solo per turno (Pietro, 27 dic)
   const COSTO_STRATO = 1000; // lumite da Caldrith Venn per scendere di uno strato (mai fino al fondo)
@@ -274,7 +275,7 @@
   /* ---------- Composizione dei mazzi (copie per carta) ---------- */
   const SOGLIE = [
     // Poco più di metà creature: il resto è interazione (Sussurri, potenziamenti, richiami, tradimenti)
-    ...MOSTRI.concat(CREATURE.filter((c) => DIPINTI.includes(c.img))).map((c) => [c.id, c.strato <= 6 ? 3 : 2]),
+    ...MOSTRI.concat(CREATURE.filter((c) => DIPINTI.includes(c.img))).map((c) => [c.id, c.strato <= 6 ? 4 : 3]),
     ...SUSSURRI.map((c) => [c.id, 2]),
     ...EVENTI.map((c) => [c.id, ['mani_scambiate', 'nomi_confusi', 'notte_lunga', 'conto_aperto'].includes(c.id) ? 1 : 2]),
     ['furia_del_pozzo', 3], ['antico_ridesto', 2], ['nebbia_complice', 3], ['carne_debole', 2], ['cieca_di_rabbia', 2], ['incoronata', 2], ['gemella', 2], ['mezza_addormentata', 2],
@@ -311,7 +312,7 @@
   function componi(lista) { const out = []; for (const [id, n] of lista) for (let i = 1; i <= n; i++) out.push(id + '#' + i); return out; }
 
   const SQ_VSCARTE = {
-    RINCARO, VENN_FONDO, MOSTRI, EVENTI, GENERI, DIPINTI,
+    RINCARO, VENN_FONDO, CARICO_MAX, MOSTRI, EVENTI, GENERI, DIPINTI,
     STRATI, SAN_MAX, SAN_RITORNO, MANO_MAX, COSTO_STRATO, FINESTRA_MS, EROE_MS, RISPOSTA_MS, SCOMMESSE_MS, AGGUATO_MS, PATTO_MS, SCAMBIO_MS, PREP_MS, STIGMI, STIGMI_CASUALI, STIGMI_MAX, VOCAZIONI,
     STIRPI, ABITI, ASPETTI, LEGGI, DEBITI, CREPE_MAX, POSTA, LUMITE_INIZIO, bonusBestia,
     CARTE, GUARDIANO, GUARDIANI, CREATURE, SUSSURRI, POTENZIAMENTI, EQUIP, MONOUSO,

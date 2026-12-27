@@ -176,6 +176,8 @@
     const oggetti = g.equip.slice().sort((a, b) => carta(b).bonus - carta(a).bonus); g.equip = [];
     oggetti.forEach((uid, i) => { if (!altri.length) return scarta(S, uid); const r = altri[i % altri.length]; r.mano.push(uid); log(S, `${r.nome} prende ${carta(uid).nome}.`); });
   }
+  // Trappole e aiuti si sommano fino a un tetto: chi non combatte da un po' non deve restare inchiodato
+  const carica = (g, n) => { g.malus = Math.max(-K.CARICO_MAX, Math.min(K.CARICO_MAX, (g.malus || 0) + n)); };
   function applicaEffetto(S, g, ef, perche) {
     switch (ef.tipo) {
       case 'san': return perdiSan(S, g, ef.n, perche);
@@ -183,7 +185,7 @@
       case 'oggetto': return perdiOggetti(S, g, ef.n || 1);
       case 'stigma': return daiStigma(S, g);
       case 'spoglia': return spoglia(S, g);
-      case 'malus': g.malus = (g.malus || 0) + ef.n; return log(S, `${g.nome} avrà -${ef.n} al prossimo scontro.`, 'ko');
+      case 'malus': carica(g, ef.n); return log(S, `${g.nome} avrà -${ef.n} al prossimo scontro.`, 'ko');
       case 'lumite': { const tolti = Math.min(g.lumite, ef.n); g.lumite -= tolti; return log(S, `${g.nome} perde ${tolti} lumite.`, 'ko'); }
       case 'disarma': { const armi = g.equip.filter((u) => ['mano', 'due_mani'].includes(carta(u).slot)); g.equip = g.equip.filter((u) => !armi.includes(u)); g.mano.push(...armi); return log(S, armi.length ? `A ${g.nome} cadono le armi: ${armi.map((u) => carta(u).nome).join(' e ')}.` : `${g.nome} non impugnava niente.`, 'ko'); }
       case 'dona': { const t = S.giocatori.filter((x) => x.id !== g.id).sort((a, b) => a.strato - b.strato)[0], u = g.mano.slice().sort((a, b) => K.pregio(b) - K.pregio(a))[0]; if (!t || !u) return; togliDaMano(g, u); t.mano.push(u); return log(S, `Una carta di ${g.nome} scivola nella mano di ${t.nome}.`, 'ko'); }
@@ -667,7 +669,7 @@
     const g = gioc(S, ctx.dev), c = carta(a.uid), t = gioc(S, S.turno.chi);
     if (!g || !giocabili(S, g.id).some((x) => x.uid === a.uid && x.azione === 'gioca')) return 'Ora non puoi giocarla';
     const aiuto = c.tipo === 'potenziamento' ? -c.bonus : a.lato === 'creature' ? -c.bonus : c.bonus;
-    t.malus = (t.malus || 0) - aiuto; togliDaMano(g, a.uid); scarta(S, a.uid); mostra(S, g, a.uid, t.id);
+    carica(t, -aiuto); togliDaMano(g, a.uid); scarta(S, a.uid); mostra(S, g, a.uid, t.id);
     if (aiuto < 0) (S.turno.contro = S.turno.contro || []).push(g.id);
     log(S, `${g.nome} gioca ${c.nome} prima della mossa: ${t.nome} avrà ${aiuto > 0 ? '+' : ''}${aiuto} al prossimo scontro.`, aiuto > 0 ? 'patto' : 'ko');
     agito(S, g, ctx.ora); return null;

@@ -403,7 +403,7 @@ test('Legge e crepe: una Legge vale da subito, ogni crepa la cambia, alla settim
   R.applica(S, { type: 'sussurro', uid: 'eco_dei_morti#1', a: 'd1' }, { dev: 'd0', ora: 0 });
   assert.equal(S.crepe, 1); assert.notEqual(S.legge, 'marea'); assert.ok(K.LEGGI.some((l) => l.id === S.legge));
   assert.ok(R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 }), 'allo strato 1 no');
-  S.crepe = K.CREPE_MAX; S.legge = null;
+  S.crepe = K.CREPE_MAX; S.legge = null; for (const x of S.giocatori) x.lumite = 0; // la Legge uscita a caso può aver dato lumite da scommettere
   assert.equal(R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 }), null, 'il fondo è salito');
   S.scontro.bonusEroe = 60; R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1 });
   assert.equal(S.fase, 'fine'); assert.equal(S.vincitore, 'd0');
@@ -557,4 +557,11 @@ test('nuovi Sussurri: disarma, dona, cambia Vocazione, dimezza, libera la bestia
 test('ogni carta del mazzo ha la sua figura su disco', () => {
   const fs = require('node:fs'), F = require('../js/versus/figure-versus.js');
   for (const id of new Set([...K.mazzoSoglie(), ...K.mazzoReliquiari()].map(K.idDi))) for (const m of F.arte(K.CARTE[id]).matchAll(/src="([^"?]+)/g)) assert.ok(fs.existsSync(require('node:path').join(__dirname, '..', m[1])), id + ': ' + m[1]);
+});
+
+test('trappole sommate: mai oltre il tetto, e nessuna partita resta bloccata', () => {
+  const S = tavolo(), b = g(S, 'd1'); S.turno.fase = 'scelta';
+  for (let i = 1; i <= 2; i++) for (const id of ['fiato_corto', 'ombra_lunga']) { g(S, 'd0').mano = [id + '#' + i]; R.applica(S, { type: 'sussurro', uid: id + '#' + i, a: 'd1' }, { dev: 'd0', ora: 0 }); }
+  assert.equal(b.malus, K.CARICO_MAX);
+  assert.ok(B.partita(3, 39 * 7919).finita, 'questa partita si bloccava');
 });
