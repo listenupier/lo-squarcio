@@ -25,7 +25,7 @@
     c01_lampade: { chi: null, npc: [56, 77.5], punto: [30, 71], atti: { 0: 'davanti', 1: 'parla', 2: 'aspetta' } },
     c01_scale: { chi: null, npc: [63, 92], punto: [58, 62], atti: { 0: 'parla', 1: 'esamina', 2: 'davanti', 3: 'fila' } },
     c01_scolo: { chi: 'Nello scolo', atti: { 0: 'dietro', 1: 'colpisce', 2: 'colpisce' } },
-    c01_cantine: { chi: null, npc: [72, 74], punto: [72, 52], atti: { 0: 'avvicina', 1: 'esamina', 2: 'parla' } },
+    c01_cantine: { chi: null, npc: [72, 74], punto: [70.6, 47], atti: { 0: 'avvicina', 1: 'esamina', 2: 'parla' } },
     c01_travi: { chi: null, atti: { 0: 'fila', 1: 'esamina', 2: 'aspetta' } },
     c01_cassa: { chi: null, punto: [50, 49], atti: { 0: 'esamina', 1: 'esamina', 2: 'colpisce' } },
     c01_risalita: { chi: null, npc: [67, 52], punto: [32, 64], atti: { 0: 'parla', 1: 'va', 2: 'esamina' } },
