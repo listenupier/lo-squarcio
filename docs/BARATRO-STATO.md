@@ -18,8 +18,8 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Sfida tra amici stile Munchkin | PARZIALE | mano iniziale casuale e regole nuove online dal 27 dic; mai giocata su telefoni veri |
 | Interrompere, riprendere, rientrare da un altro telefono | PARZIALE | telefoni simulati; primo accesso vero con account mai fatto |
 | 1-8 giocatori su telefoni e reti diverse | PARZIALE | solo simulati; telefoni veri: serve Pietro |
-| Stile dipinto uguale ovunque | ESTERNO | 91 disegni a china in attesa di ChatGPT |
-| Suono riconoscibile per luogo | PARZIALE | ambienti ed effetti montati; mai ascoltati su altoparlante di telefono; musica assente |
+| Stile dipinto uguale ovunque | ESTERNO | Pietro (27 dic): i nemici devono essere mostri realistici. 16 su 48 hanno un mostro dipinto provvisorio, ritagliato con `scripts/asset/ritaglia.py`; 26 sono ancora a china; il resto aspetta ChatGPT |
+| Suono riconoscibile per luogo | PARZIALE | ambienti ed effetti montati; sei brani di musica originale dal 27 dic (`scripts/suoni/musica.py`); mai ascoltati a orecchio né su altoparlante di telefono |
 | Bersagli da 48 punti a 844×390 | FATTO | 73 schermate misurate, `css/dito.css`; eccezione: facce dell'ordine di turno |
 | Master IA con chiave vera | PARZIALE | provato solo con risposte finte |
 
@@ -31,8 +31,8 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 4. FATTO: giochi di squadra nei capitoli 8, 14, 17, 19, 20, 23 (`js/squadra5e-quarta.js`, `js/squadra-quarta.js`).
 5. FATTO (27 dic): conseguenze riconoscibili delle scelte. Prova: `test/indole_v2.test.js`; a vista `&indole=cura`. Chi sceglie a caso resta senza etichetta nell'85-93% dei casi.
 6. FATTO (27 dic): bersagli da 48 punti su telefono, 73 schermate misurate (`DITO=1 node scripts/prova-schermate.js tel`, foglio `css/dito.css`). Eccezione voluta: le facce dell'ordine di turno, 38 punti, perché la stessa persona si tocca sul campo.
-7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione).
-8. Musica: assente. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
+7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione): `scripts/partita-intera.js`; `da=N` riprende dal capitolo N.
+8. FATTO (27 dic): musica, `musica()` in `js/sfx.js`, brano scelto da `branoDi` in `js/ui.js`; aspetta l'orecchio di Pietro. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
 9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.
 
 ## In corso

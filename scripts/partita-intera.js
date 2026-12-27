@@ -1,4 +1,5 @@
 /* La campagna intera giocata nel browser da tre telefoni collegati, dalla creazione dell'eroe al finale, a tocchi: gli stessi pulsanti che premono le persone.
+   Con da=N riprende dalla copia che una partita di prima ha lasciato all'inizio del capitolo N.
    Uso: NODE_PATH=$(npm root -g) node scripts/partita-intera.js [cap=N] [da=N] [seme=N] [veloce=N] [minuti=N] [peer]
    cap: si ferma dopo quel capitolo (24). da: comincia da quel capitolo, con eroi cresciuti a quel livello. veloce: quante volte più svelto dell'orologio (6).
    In uno scontro ognuno tocca il nemico o la casella, come sulla mappa; i dadi sono veri, quindi si può perdere e riprovare.
@@ -94,6 +95,13 @@ srv.listen(0, async () => {
     codice = codice || await p.evaluate(() => window.__x.APP.code);
   }
   console.log('tavolo', codice, await tel[0].evaluate(() => { const S = window.__x.APP.S; return S.membri.map((i) => `${S.pgs[i].nome} (${S.pgs[i].razza}, ${S.pgs[i].classe})`).join(', '); }));
+  /* ogni capitolo lascia una copia della partita: da=N la riprende, con gli eroi di allora in mano ai tre telefoni di adesso */
+  if (DA > 1) {
+    const vecchia = JSON.parse(fs.readFileSync(`${FOTO}/cap-${String(DA).padStart(2, '0')}.json`)), dev = await Promise.all(tel.map((p) => p.evaluate(() => window.__x.DEV)));
+    vecchia.membri.forEach((id, i) => { vecchia.pgs[id].owner = dev[i]; }); delete vecchia.assenti;
+    await tel[0].evaluate((S) => { const x = window.__x; S.codice = x.APP.S.codice; S.rev = x.APP.S.rev + 1; x.APP.S = S; x.cambiato(); }, vecchia);
+    await Promise.all(tel.map((p, i) => p.evaluate(async ([id, cap]) => { const A = window.__x.APP; for (let k = 0; k < 200 && A.S.c.cap !== cap; k++) await new Promise((r) => window.setTimeout(r, 100)); A.miei = { [id]: A.S.pgs[id] }; A.mio = id; A.tab = 'gioco'; window.__x.render(); }, [vecchia.membri[i], vecchia.c.cap])));
+  }
   /* 2. tutti giocano finché non finisce */
   await Promise.all(tel.map((p, i) => p.evaluate(PERSONA, i))); await Promise.all(tel.map((p) => p.evaluate(MANI)));
   const STATO = () => { const S = window.__x.APP.S, c = S.c, q = S.combat5e; return { cap: c.cap + 1, fase: c.fase, scena: c.scena, esito: !!c.esito, s5: q ? q.scontro.round + '/' + q.scontro.indice : '', rev: S.rev, titolo: S.c.finale || null, voti: Object.keys(c.voti).length, pronti: Object.keys(c.pronti || {}).length, conta: window.__conta, tab: window.__x.APP.tab, guai: window.__guai, viste: c.percorso?.length, vita: S.membri.map((i) => S.pgs[i].hp).join('/'), livello: S.pgs[S.membri[0]]?.livello }; };
@@ -102,7 +110,7 @@ srv.listen(0, async () => {
     await new Promise((r) => setTimeout(r, 500));
     const s = await Promise.all(tel.map((p) => p.evaluate(STATO))), k = JSON.stringify([s[0].cap, s[0].fase, s[0].scena, s[0].esito, s[0].s5, s[0].voti, s[0].pronti, s[0].conta]);
     if (process.env.PARLA && s[0].scena !== visto) { visto = s[0].scena; console.log('  ', Math.round((Date.now() - t0) / 1000) + 's', visto, s[0].fase, s[0].vita); }
-    if (s[0].cap !== cap) { cap = s[0].cap; console.log(`capitolo ${cap}  ${Math.round((Date.now() - t0) / 1000)}s  livello ${s[0].livello}  vita ${s[0].vita}  ${JSON.stringify(s[0].conta)}`); await Promise.all(tel.map((p, i) => foto(p, `cap-${String(cap).padStart(2, '0')}-${i + 1}`))); }
+    if (s[0].cap !== cap) { cap = s[0].cap; fs.writeFileSync(`${FOTO}/cap-${String(cap).padStart(2, '0')}.json`, await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S))); console.log(`capitolo ${cap}  ${Math.round((Date.now() - t0) / 1000)}s  livello ${s[0].livello}  vita ${s[0].vita}  ${JSON.stringify(s[0].conta)}`); await Promise.all(tel.map((p, i) => foto(p, `cap-${String(cap).padStart(2, '0')}-${i + 1}`))); }
     if (s[0].fase === 'epilogo' || cap > FINE) { fine = s; break; }
     if (k !== prima) { prima = k; fermo = Date.now(); }
     else if (Date.now() - fermo > 60000) {

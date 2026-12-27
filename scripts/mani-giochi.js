@@ -4,7 +4,7 @@
 module.exports = () => {
   let visto = [-1, 0]; const fatti = {}, C = window.SQ_C, GI = window.SQ_GIOCHI5E;
   clearInterval(window.__g); window.__g = setInterval(() => {
-    const S = window.__x.APP.S, io = window.__x.APP.mio, id = S && C.gioco(S), g = S?.c.gioco, premi = (s) => { const e = document.querySelector('#squadra ' + s); if (e && !e.disabled && e.offsetParent) { e.click(); return true; } };
+    const S = window.__x.APP.S, io = window.__x.APP.mio, id = S && C.gioco(S), g = S?.c.gioco?.id === id ? S.c.gioco : null, premi = (s) => { const e = document.querySelector('#squadra ' + s); if (e && !e.disabled && e.offsetParent) { e.click(); return true; } };
     window.__x.APP.tab = 'gioco'; if (premi('[data-g=comincia]') || !id || g?.fine) return; // nel labirinto lo stato nasce con la prima mossa
     if (g?.tipo === 'ferri' || GI.def(id).tipo === 'ferri') { // le serrature in ordine; al posto del dito tenuto premuto, Invio
       if (S.membri[0] !== io || Date.now() - (fatti.t || 0) < 900) return; fatti.t = Date.now(); const o = GI.enigma(id, S.c.seme).ordine.find((x) => !(g?.aperti || []).includes(x)); return void premi(`.gi-ferro[data-posto="${o}"]`);
