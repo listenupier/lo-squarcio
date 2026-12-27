@@ -36,3 +36,26 @@ test('icone scaricate pulite: niente script né metadati', () => {
     }
   }
 });
+
+test('ogni potere e magia ha il suo simbolo, sul disco e diverso dagli altri', () => {
+  const PV = require('../js/dnd5e/privilegi5e.js'), ST = require('../js/dnd5e/strade5e.js'), D5 = require('../js/dnd5e/data5e.js'), AL = require('../js/dnd5e/albero5e.js');
+  const voci = [...Object.values(PV.POTERI).flat().map((p) => ['pot:' + p.id, p.nome]),
+    ...Object.keys(ST.STRADE).map((k) => ['pot:str_' + k, ST.STRADE[k].sei.nome]),
+    ...Object.values(D5.INCANTESIMI).map((i) => ['mag:' + i.id, i.nome]), ['pot:nodo_spazzata', 'Spazzata'], ['pot:nodo_respinta', 'Respinta']];
+  assert.ok(AL && voci.length > 80, String(voci.length));
+  const visti = new Map();
+  for (const [k, nome] of voci) {
+    const src = /src="([^"]+)"/.exec(SV.iconaPotere(k, nome))[1];
+    assert.match(src, /art\/icone\//, `${k} (${nome}) usa il simbolo generico`);
+    const s = fs.readFileSync(path.join(__dirname, '..', src), 'utf8');
+    assert.ok(!visti.has(s), `${nome} ha lo stesso simbolo di ${visti.get(s)}`);
+    visti.set(s, nome);
+  }
+});
+
+test('ogni reperto ha il suo simbolo', () => {
+  const ctx = {}; require('vm').createContext(ctx);
+  require('vm').runInContext(fs.readFileSync(path.join(__dirname, '../js/icons.js'), 'utf8'), ctx);
+  const RP = require('../js/dnd5e/reperti5e.js');
+  for (const id of [...Object.keys(RP.REPERTI), ...Object.keys(RP.DUBBI)]) assert.ok(ctx.SQ_ICO['o_' + id], id);
+});

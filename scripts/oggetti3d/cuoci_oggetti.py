@@ -2,7 +2,7 @@
 """Figure degli oggetti del negozio (armi, armature, pozioni): modellate qui e fotografate con Cycles, fondo trasparente.
 Uso: python cuoci_oggetti.py [--bozza] [--in <cartella modelli>] [--out <cartella>] [id ...]    (serve `pip install bpy pillow numpy`, Python 3.13)
 Scrive o_<id>.png a 640 px; comprimi.py li porta in art/o_<id>.webp a 512 px.
-Cinque oggetti (pugnale, mazza, stocco, martello, scudo) sono modelli CC0 di Poly Haven, scaricati qui: vedi CREDITS.md.
+Quattro oggetti (pugnale, mazza, stocco, scudo) sono modelli CC0 di Poly Haven, scaricati qui: vedi CREDITS.md.
 Sono PROVVISORI: un disegno con lo stesso nome consegnato da ChatGPT prende il posto della figura."""
 import bpy, json, math, os, sys, urllib.request, hashlib
 import numpy as np
@@ -166,10 +166,10 @@ def spada_lunga():
     lama([(0, .028, .0075), (.5, .023, .006), (.76, .017, .005), (.85, .001, .002)], ACCIAIO(), .6, tacche=.05)
     guardia(-.005, .125, FERRO(), .022); tornio([(.012, -.215), (.017, -.13), (.0135, -.02)], CUOIO_S()); fasciatura(-.21, -.02, lambda z: .0135 + .0035 * np.sin((z + .21) / .19 * np.pi), CUOIO()); pomo(-.243, .028, FERRO())
 def spadone():
-    lama([(0, .024, .010), (.13, .024, .010), (.14, .036, .009), (.8, .030, .007), (1.1, .021, .005), (1.2, .001, .002)], ACCIAIO(), .5, tacche=.07)
+    lama([(0, .034, .012), (.15, .034, .012), (.165, .064, .011), (.75, .056, .009), (.95, .044, .006), (1.08, .001, .002)], ACCIAIO(), .5, tacche=.07)
     for s in (-1, 1):  # denti sopra la guardia
-        lama([(0, .012, .005), (.03, .010, .004), (.055, .001, .001)], ACCIAIO()).matrix_world = Matrix.Translation((s * .02, 0, .145)) @ Matrix.Rotation(s * 1.05, 4, 'Y')
-    guardia(-.006, .185, FERRO(), .04, .013); tornio([(.014, -.40), (.021, -.25), (.016, -.02)], CUOIO_S()); fasciatura(-.39, -.02, lambda z: .015 + .005 * np.sin((z + .39) / .37 * np.pi), CUOIO(), .02); tornio([(.022, -.215), (.0235, -.205), (.022, -.195)], FERRO()); pomo(-.435, .034, FERRO())
+        lama([(0, .022, .007), (.05, .018, .006), (.10, .001, .001)], ACCIAIO()).matrix_world = Matrix.Translation((s * .03, 0, .13)) @ Matrix.Rotation(s * 1.05, 4, 'Y')
+    guardia(-.006, .235, FERRO(), .05, .018); tornio([(.014, -.40), (.021, -.25), (.016, -.02)], CUOIO_S()); fasciatura(-.39, -.02, lambda z: .015 + .005 * np.sin((z + .39) / .37 * np.pi), CUOIO(), .02); tornio([(.022, -.215), (.0235, -.205), (.022, -.195)], FERRO()); pomo(-.435, .034, FERRO())
 def asta(z0, z1, r, mat=None, onda=.02): z = np.linspace(z0, z1, 60); tornio([(r * (1 + .10 * math.sin(k * 9) * onda * 10), k) for k in z], mat or LEGNO(), lati=20, onda=onda)
 def bastone():
     asta(-.8, .8, .019, onda=.035)
@@ -178,17 +178,19 @@ def bastone():
         for k in (.655, .60): tornio([(.022, s * k - .008), (.027, s * k - .005), (.027, s * k + .005), (.022, s * k + .008)], FERRO())
     fasciatura(-.17, .17, .0215, CUOIO(), .017, .005)
 def lancia():
-    asta(-1., .62, .0145); tornio([(.0155, .52), (.020, .53), (.017, .66), (.010, .74)], FERRO())
-    lama([(.70, .010, .008), (.76, .034, .0085), (.82, .036, .008), (.98, .001, .002)], ACCIAIO(), 0, tacche=.05)
-    fasciatura(.40, .52, .018, ROSSO(), .012, .006); fasciatura(-.25, .05, .016, CUOIO(), .017, .0045); tornio([(.003, -1.07), (.013, -1.), (.018, -.96), (.0165, -.92)], FERRO())
+    asta(-1., .62, .0195); tornio([(.0205, .52), (.026, .53), (.022, .66), (.013, .74)], FERRO())
+    lama([(.70, .013, .010), (.77, .058, .011), (.83, .060, .010), (1.04, .001, .002)], ACCIAIO(), 0, tacche=.05)
+    fasciatura(.40, .52, .023, ROSSO(), .012, .007); fasciatura(-.25, .05, .021, CUOIO(), .017, .0055); tornio([(.003, -1.07), (.017, -1.), (.023, -.96), (.0215, -.92)], FERRO())
     for i in range(7):  # nappa
         a = i * .9; tubo([(.016 * math.cos(a), .016 * math.sin(a), .42), (.045 * math.cos(a), .03 * math.sin(a), .36), (.05 * math.cos(a) + .01, .03 * math.sin(a), .28 - .02 * (i % 3))], [.007, .006, .003], ROSSO(), 8)
 def giavellotto():
-    for dx, g, dz in ((-.10, -.10, -.02), (.0, .0, .06), (.10, .10, -.02)):
-        prima = set(bpy.data.objects); asta(-.62, .52, .0105); tornio([(.011, .40), (.0145, .41), (.0125, .56), (.006, .62)], FERRO()); lama([(.58, .007, .006), (.63, .019, .006), (.67, .018, .006), (.80, .001, .001)], ACCIAIO(), 0)
-        fasciatura(-.05, .10, .012, CUOIO(), .013, .0035); M = Matrix.Translation((dx, .03 * dx, dz)) @ Matrix.Rotation(g, 4, 'Y')
-        for o in set(bpy.data.objects) - prima: o.matrix_world = M @ o.matrix_world
-    fasciatura(-.36, -.31, .075, CORDA(), .012, .007)
+    # uno solo, pesante: asta corta e grossa, collo di ferro lungo, punta a piramide. Tre aste sottili sembravano dardi
+    asta(-.62, .30, .0225, onda=.03); tornio([(.024, .16), (.031, .18), (.036, .24), (.031, .30), (.020, .34), (.0125, .37), (.0105, .62), (.013, .64)], FERRO(), lati=24)
+    lama([(.62, .013, .013), (.655, .030, .017), (.70, .027, .015), (.84, .001, .001)], ACCIAIO(), 0)
+    for z in (.185, .275): tornio([(.034, z - .008), (.039, z - .004), (.039, z + .004), (.034, z + .008)], OTTONE())
+    fasciatura(-.22, .04, .026, CUOIO(), .018, .0062); fasciatura(-.27, -.235, .026, ROSSO(), .012, .007); fasciatura(.055, .09, .026, ROSSO(), .012, .007)
+    tubo([(.028, -.01, -.20), (.085, -.02, -.15), (.10, -.02, -.07), (.075, -.02, .0), (.028, -.01, .03)], .0065, CUOIO_S(), 8)  # laccio da lancio
+    tornio([(.004, -.70), (.017, -.66), (.026, -.62), (.0255, -.56)], FERRO())
 def arco(H, fondo, ricurvo, r):
     k = np.linspace(-1, 1, 81); x = fondo * (1 - k * k) - ricurvo * np.clip(np.abs(k) - .72, 0, 1) ** 1.6 * 9; z = k * H
     rr = r * (1 - .62 * np.abs(k) ** 1.7); tubo(np.stack([x, 0 * x, z], 1), rr, LEGNO(), 12, piatto=.72)
@@ -199,8 +201,8 @@ def freccia(z, x0, x1):
     tornio([(.0042, x0), (.0042, x1)], LEGNO_X(), 'x', 10, (0, .022, z)); q = lama([(0, .004, .004), (.012, .012, .004), (.055, .0005, .0005)], ACCIAIO()); q.matrix_world = Matrix.Translation((x1 - .005, .022, z)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
     for a in (0, 2.1, 4.2):
         c, s = math.cos(a), math.sin(a); v = [(x0 + .012, .022 + .004 * s, z + .004 * c), (x0 + .09, .022 + .004 * s, z + .004 * c), (x0 + .07, .022 + .019 * s, z + .019 * c), (x0 + .0, .022 + .019 * s, z + .019 * c)]; maglia('penna', v, [(0, 1, 2, 3)], LINO(), False)
-def arco_corto(): arco(.52, .15, .05, .017); freccia(-.03, -.34, .30)
-def arco_lungo(): arco(.92, .17, .0, .0185); freccia(.0, -.42, .38)
+def arco_corto(): arco(.46, .17, .12, .021); freccia(-.03, -.34, .30)
+def arco_lungo(): arco(1., .20, .0, .026); freccia(.0, -.46, .42)
 def balestra(gr):
     L = .40 * gr; w = .019 * gr
     P = []
@@ -222,6 +224,13 @@ def balestra(gr):
         for s in (-1, 1): tubo([(-L * .72, s * .012, .05), (xn, s * .012, .035)], .004, CORDA(), 8)
 def balestra_leggera(): balestra(1.)
 def balestra_pesante(): balestra(1.22)
+def martello_guerra():
+    asta(-.46, .30, .0185, onda=.03); tornio([(.030, .165), (.034, .17), (.034, .315), (.030, .325)], FERRO())
+    scatola((.02, -.042, .195), (.135, .042, .285), FERRO(), .010); scatola((.128, -.052, .183), (.165, .052, .297), ACCIAIO(), .008)
+    lama([(0, .034, .026), (.06, .026, .020), (.19, .001, .002)], ACCIAIO()).matrix_world = Matrix.Translation((-.02, 0, .245)) @ Matrix.Rotation(-1.72, 4, 'Y')
+    lama([(.32, .017, .013), (.36, .016, .012), (.44, .001, .002)], ACCIAIO())
+    for x in (-1, 1): scatola((-.008, x * .0165 - .004, .0), (.008, x * .0165 + .004, .17), FERRO(), .002)
+    fasciatura(-.42, -.16, .021, CUOIO(), .018, .0055); tornio([(.0, -.49), (.022, -.485), (.027, -.46), (.021, -.44)], FERRO())
 def ascia_battaglia():
     asta(-.42, .30, .0155, onda=.03); scure(ACCIAIO(), 1, .20, .155, .036, .082, .017, .085)
     tornio([(.024, .155), (.0255, .16), (.0255, .245), (.024, .25)], FERRO()); scure(FERRO(), -1, .20, .045, .034, .026, .016)
@@ -391,7 +400,7 @@ def corda_benedetta():
     tubo([(.13, -.02, .02), (.19, -.08, .012), (.16, -.16, .012), (.07, -.20, .012)], .0125, CORDA(), 10); t = np.linspace(0, 2 * np.pi, 30)[:-1]; tubo(np.stack([.045 + .024 * np.cos(t), -.205 + .024 * np.sin(t), 0 * t + .014], 1), .005, ACCIAIO(), 8, True)
 
 # ---------- modelli CC0 di Poly Haven ----------
-POLY = {'pugnale': 'ornate_medieval_dagger', 'mazza': 'ornate_medieval_mace', 'stocco': 'antique_estoc', 'martello_guerra': 'ornate_war_hammer', 'scudo': 'kite_shield'}
+POLY = {'pugnale': 'ornate_medieval_dagger', 'mazza': 'ornate_medieval_mace', 'stocco': 'antique_estoc', 'scudo': 'kite_shield'}
 def prendi(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'model-fetch/1.0'}), timeout=90).read()
 def poly(nome):
     base = os.path.join(MODELLI, nome); f = json.loads(prendi('https://api.polyhaven.com/files/' + nome))['gltf']['2k']['gltf']; capo = os.path.join(base, nome + '.gltf')
@@ -415,6 +424,7 @@ def poly(nome):
 # ---------- scena ----------
 # id: (costruttore, tipo di ripresa, rotazione sul piano in gradi[, giro attorno all'asse lungo])
 ARMI = {'spada_corta': 38, 'spada_lunga': 38, 'spadone': 38, 'bastone': 38, 'lancia': 38, 'giavellotto': 38, 'arco_corto': 22, 'arco_lungo': 22, 'ascia_battaglia': 30, 'ascia_bipenne': 30, 'pugnale': 38, 'mazza': 38, 'stocco': 38, 'martello_guerra': 34}
+SCUDO_GIRO = 14
 CAPOVOLTI = set(opz('--capovolti', 'pugnale,stocco').split(','))
 ARMATURE = ['armatura_cuoio', 'cuoio_borchiato', 'giaco_maglia', 'corazza_scaglie', 'corazza_piastre', 'mezza_piastra', 'cotta_maglia', 'corazza_strisce', 'armatura_piastre']
 POZIONI = ['bende', 'tonico', 'elisir', 'incenso', 'sale_nero', 'fiala_aria', 'fiala_esplosiva', 'veleno_ragno', 'corda_benedetta']
@@ -427,7 +437,7 @@ def cuoci(id_):
     poly(POLY[id_]) if id_ in POLY else globals()[id_]()
     if id_ in ARMI: M = Matrix.Rotation(math.radians(ARMI[id_]), 4, 'Y') @ Matrix.Rotation(math.radians(-24), 4, 'Z') @ (Matrix.Rotation(math.pi, 4, 'Y') if id_ in CAPOVOLTI else Matrix.Identity(4)); alza = 0
     elif 'balestra' in id_: M = Matrix.Rotation(math.radians(-28), 4, 'Y') @ Matrix.Rotation(math.radians(62), 4, 'X') @ Matrix.Rotation(math.radians(10), 4, 'Z'); alza = 0
-    elif id_ == 'scudo': M = Matrix.Rotation(math.radians(8), 4, 'Y') @ Matrix.Rotation(math.radians(-26), 4, 'Z') @ (Matrix.Rotation(math.pi, 4, 'Y') if id_ in CAPOVOLTI else Matrix.Identity(4)); alza = 0
+    elif id_ == 'scudo': M = Matrix.Rotation(math.radians(6), 4, 'Y') @ Matrix.Rotation(math.radians(SCUDO_GIRO), 4, 'Z') @ (Matrix.Rotation(math.pi, 4, 'Y') if id_ in CAPOVOLTI else Matrix.Identity(4)); alza = 0
     elif id_ in ARMATURE: M = Matrix.Rotation(math.radians(-24), 4, 'Z'); alza = 6
     else: M = Matrix.Rotation(math.radians(-18), 4, 'Z'); alza = 24
     bpy.context.view_layer.update()
