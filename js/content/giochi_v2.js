@@ -76,6 +76,62 @@ const GIOCHI={
     {scena:'c05_biblioteca',req:{segno:'c04_strada_vista'},testo:'Le tazze sul tavolo sono già tante quanti siete voi. Qualcuno vi ha contati per strada.'}],
    pesi:[{scene:['c04_nome'],se:{segno:'c04_strada_a_mente'},vita:.88,testo:'Sapete da che parte pende.'}]}
  },
+ c07_archivio:{
+  tipo:'specchi',titolo:'La luce segue chi legge',
+  testo:'Un filo di luce entra da una crepa e rimbalza sulle schegge. Dove si posa, un nome si accende. Da qualche parte ci sono i due della Maestra. Ilwen vi ferma la mano. «Piano», dice. «Alcuni di questi dormono. Se li leggete, si svegliano.»',
+  regola:'Portate la luce prima su un nome della Maestra, poi sull\'altro. Ognuno volta solo le sue schegge. Chi dorme lo sa un telefono solo: ditevelo prima di voltare.',
+  regolaSolo:'Volta le schegge e porta la luce sui due nomi della Maestra. Non farla passare su chi dorme.',
+  comincia:'Voltate le schegge',
+  mete:['Ysolde','Marrenth'],
+  nomi:['Orvath','Bessa','Corin','Halda','Ruvo','Nehme','Tamsin','Olk','Perrin','Sava','Edda','Morren','Ghist','Lio','Varda','Quill','Anselm','Dova','Irke','Fenn','Tessaly','Brann','Osk'],
+  parole:{dorme:'dorme',legge:'da leggere',letto:'letto',tua:'Le tue schegge brillano',svegli:'Quanti ancora potete svegliarne',luce:'La luce è su'},
+  sbaglio:'Un nome si accende e prende fiato. La scheggia vi torna indietro nella mano, tiepida.',
+  fine:{
+   bene:{segno:'c07_maestra_letta',xp:35,titolo:'Ysolde Marrenth',testo:'Il secondo nome si accende, e il primo gli risponde dall\'altra parte della sala. Per un momento c\'è luce solo lì, tra i due. Ilwen legge senza muovere le labbra. Poi conta le schegge spente intorno. «Li ha messi a dormire lei», dice. «A uno a uno.»'},
+   male:{segno:'c07_nomi_svegli',eco:1,titolo:'Troppi svegli',testo:'Tre nomi accesi, e poi quelli accanto, e quelli sotto. La luce corre lungo i ripiani senza più bisogno di voi. Nessuna voce. Solo il rumore di molta gente che si gira nel letto.'}},
+  poi:{
+   testi:[{scena:'c07_arco',req:{segno:'c07_maestra_letta'},testo:'Riconoscete la mano. È la stessa che ha inciso i ripiani, ma qui aveva fretta.'},
+    {scena:'c07_arco',req:{segno:'c07_nomi_svegli'},testo:'Dietro di voi l\'archivio è ancora acceso. La luce arriva fin qui, e si muove come se qualcuno la portasse.'}],
+   scelte:[{scena:'c07_archivio',t:'Lasciate la luce tra i suoi due nomi, e passate al buio',req:{segno:'c07_maestra_letta'},prova:null,
+    ok:{testo:'La luce resta ferma dove l\'avete messa. Qualcosa di lungo scivola giù dai ripiani e le si raccoglie intorno, come un gatto a una stufa. Voi passate dall\'altra parte, una mano sulla spalla di chi sta davanti. Nessuno di quelli che dormono si gira.',xp:60,segno:'c07_nomi_letti',vai:'c07_arco'}}],
+   pesi:[{scene:['c07_archivio'],se:{segno:'c07_maestra_letta'},vita:.88,testo:'Sapete dove sta la luce. Lui la segue, e voi lo aspettate al buio.'}]}
+ },
+ c10_piazza:{
+  tipo:'stella',titolo:'Quattro strofe',
+  testo:'La catasta è dall\'altra parte della folla. Finché cantano, gli Ymrathi tengono gli occhi chiusi. Tra un verso e l\'altro tacciono, e si voltano a guardare chi è rimasto in piedi accanto a loro. Il sacerdote prende fiato un attimo prima.',
+  regola:'Tenete premuto per camminare finché cantano. Quando tacciono, fermi tutti. A turno uno solo vede il sacerdote prendere fiato: gridi «Fermi!» agli altri.',
+  regolaSolo:'Tieni premuto per camminare finché cantano. Quando il sacerdote prende fiato, fermati.',
+  comincia:'Entrate nella folla',
+  parole:{cammina:'Tieni premuto e cammina',arrivato:'Sei sotto la catasta',canto:'Cantano',silenzio:'Silenzio',fiato:'Prende fiato! Di\' «Fermi!»',fiatoSolo:'Prende fiato! Fermati',vedi:'Tu vedi il sacerdote',vede:'vede il sacerdote',visto:'Ti hanno visto',sguardi:'Quante volte possono ancora vedervi',strofa:'Strofa'},
+  sbaglio:'Il canto non riprende subito. Cento teste, voltate dalla stessa parte.',
+  fine:{
+   bene:{segno:'c10_sotto_catasta',xp:35,titolo:'In prima fila',testo:'La legna vi arriva al petto e sa di pece. Nessuno si è voltato. Da qui vedete i polsi dell\'uomo, il nodo, e che le dita si muovono ancora. Lui abbassa gli occhi, vi conta, e torna a guardare davanti a sé.'},
+   male:{segno:'c10_visti_folla',eco:1,titolo:'Si voltano tutti',testo:'Nessuno vi tocca. Vi fanno spazio, ed è peggio: adesso intorno a voi c\'è un cerchio vuoto, largo quanto quello intorno alla catasta. Il canto riprende da dove si era fermato.'}},
+  poi:{
+   testi:[{scena:'c10_scelta',req:{segno:'c10_sotto_catasta'},testo:'Siete così vicini che sentite il calore della torcia sulla faccia.'},
+    {scena:'c10_scelta',req:{segno:'c10_visti_folla'},testo:'Il cerchio vuoto intorno a voi non si è richiuso. Qualunque cosa facciate, la vedranno tutti.'}],
+   scelte:[{scena:'c10_scelta',t:'Tagliategli i nodi da dietro, prima che la torcia arrivi',req:{segno:'c10_sotto_catasta'},prova:null,
+    ok:{testo:'Il nodo è vecchio e cede al secondo colpo. L\'uomo non si muove finché la torcia non tocca il legno. Poi si lascia cadere all\'indietro, addosso a voi. La catasta brucia lo stesso, con il palo vuoto in mezzo, e per tutta la quarta strofa gli Ymrathi cantano a occhi chiusi.',xp:140,segno:'c10_condannato_salvo',vai:'c10_gola'}}],
+   pesi:[{scene:['c10_scelta'],se:{segno:'c10_sotto_catasta'},vita:.9,testo:'I Ghel guardano la folla. Voi siete già davanti.'}]}
+ },
+ c12_voci:{
+  tipo:'conchiglie',titolo:'Due volte la stessa voce',
+  testo:'Dietro l\'altare c\'è una nicchia piena di conchiglie più piccole. Dentro ognuna c\'è una voce, e la stessa voce è in un\'altra conchiglia, uguale nota per nota. «Se le mettete vicine tacciono», dice la donna Selvana. «Se sbagliate, chiamano.»',
+  regola:'Toccate le vostre conchiglie per ascoltarle. Trovate chi ha la stessa voce: canticchiatela, descrivetela. Poi posatele sull\'altare, una a testa.',
+  regolaSolo:'Tocca le conchiglie per ascoltarle. Posa sull\'altare, una dopo l\'altra, le due con la stessa voce.',
+  comincia:'Prendete le conchiglie',
+  parole:{posa:'Posa sull\'altare',riprendi:'Riprendi',tocca:'Tocca una conchiglia e ascolta',chi:'Chi ha la stessa voce?',altrui:'ha posato una voce. È uguale a una delle tue?',tua:'La tua è sull\'altare. Chi ha la stessa voce?',secondaSolo:'Adesso quella uguale',tace:'Tacciono.',chiama:'Non era la stessa. Sotto, qualcosa ha sentito.',vicine:'Quanto manca prima che vi senta',mute:'Voci riunite',finite:'Le tue tacciono. Ascolta con gli altri.'},
+  sbaglio:'Le due voci si toccano e non combaciano. Il suono scende sotto il pavimento, e qualcosa, sotto, si volta.',
+  fine:{
+   bene:{segno:'c12_voci_riunite',xp:40,titolo:'Tutte zitte',testo:'L\'ultima coppia tace, e il silenzio che resta non è la quiete di prima. È più piccolo, e onesto. Adesso si sente quello che le voci coprivano: un respiro solo, enorme, che parte da sotto l\'altare e finisce molto lontano.'},
+   male:{segno:'c12_voci_chiamano',eco:1,titolo:'Chiamano',testo:'Le conchiglie rimaste cominciano tutte insieme. Non chiamano voi. Chiamano sotto. L\'acqua del pozzo, che non bagnava, vi lascia un anello scuro intorno alle caviglie.'}},
+  poi:{
+   testi:[{scena:'c12_scelta',req:{segno:'c12_voci_riunite'},testo:'La donna guarda la nicchia, e le conchiglie zitte. Per un attimo il sorriso le scivola. «Non lo aveva mai fatto nessuno», dice.'},
+    {scena:'c12_scelta',req:{segno:'c12_voci_chiamano'},testo:'Avete ancora in testa una di quelle voci. Uno di voi la sta canticchiando, e non se ne accorge.'}],
+   scelte:[{scena:'c12_voci',t:'Restate in ascolto del respiro, senza rispondere',req:{segno:'c12_voci_riunite'},prova:null,
+    ok:{testo:'Contate il respiro come lo conterebbe Ilwen. Dentro ci sono tutti i nomi, uno sull\'altro, e dicono la stessa cosa: «Siamo nel corpo». Poi il respiro riprende il suo passo. Non vi ha sentiti. Non c\'era più nessuno a chiamarlo.',xp:90,segno:'c12_voci_ascoltate',vai:'c12_scelta'}}],
+   pesi:[{scene:['c12_voci'],se:{segno:'c12_voci_riunite'},vita:.88,testo:'Le voci tacciono. Aurgon vi cerca a orecchio, e non trova niente.'}]}
+ },
  c13_ingresso:{
   tipo:'candele',titolo:'Le candele di Noruun',
   testo:'Prima di lasciarvi passare, i Noruuni vi mettono in mano delle candele. Vanno accese dalla più bassa alla più alta, tutte, anche quelle degli altri. Nessuno vi spiega come si fa a sapere quando tocca a voi. È quella, la prova.',
@@ -92,6 +148,129 @@ const GIOCHI={
     {scena:'c13_cella',req:{segno:'c13_candele_storte'},testo:'I due Noruuni non si voltano nemmeno. Per loro siete rumore.'}],
    scelte:[{scena:'c13_scena',t:'Posate due dita sul petto, e aspettate',req:{segno:'c13_silenzio_imparato'},prova:null,
     ok:{testo:'Il Noruuno con l\'ago vi guarda le mani. Poi guarda le sue. Posa l\'ago sul bracciolo, scioglie le caviglie dell\'uomo ed esce senza voltarsi. Nessuno ha detto una parola. Il testimone beve per primo.',xp:35,eco:-1,segno:'c13_testimone_liberato',vai:'c13_testimone'}}]}
+ },
+ c15_rito:{
+  tipo:'nomi',titolo:'Un nome per respiro',
+  testo:'L\'acqua vi arriva alle ginocchia. Il sacerdote dice il primo nome, e aspetta. Poi tocca a voi: uno per ciascuno, a turno, finché la marea è piena. L\'acqua tiene quelli che ha già sentito. A sentirli due volte si offende.',
+  regola:'Quando tocca a te, scegli un nome che nessuno ha ancora detto e dillo ad alta voce. Gli altri possono fermarti: nessuno, da solo, se li ricorda tutti.',
+  regolaSolo:'Scegli ogni volta un nome che non hai ancora detto. Dilli ad alta voce: aiuta.',
+  comincia:'Entrate nell\'acqua',
+  nomi:['Oreval','Orevan','Maruth','Maruk','Selka','Selda','Dorrin','Dorran','Ismer','Isner','Vaela','Vaelo','Tessun','Tessur','Brannoc','Brannar','Halven','Halvor','Ninne','Nirre','Kelan','Kelar','Edda','Ebba','Lorn','Lorne','Pherul','Pherun'],
+  parole:{tuo:'Tocca a te. Quale non è ancora stato detto?',altrui:'recita. Ascolta, e ricordatelo.',voce:'Voce',male:'già detto',muto:'Nessun nome. L\'acqua sale di un dito.',dopo:'Poi'},
+  sbaglio:'L\'acqua quel nome lo aveva già. Si alza di un dito, e a chi ha parlato manca la voce.',
+  fine:{
+   bene:{segno:'c15_nomi_tenuti',xp:30,titolo:'La marea è piena',testo:'L\'ultimo nome non affonda. Resta a galla accanto agli altri, in ordine, e per un momento li vedete tutti: una fila di luci basse che va verso il fondo. Il sacerdote chiude gli occhi. «Li avete tenuti», dice. Non lo diceva da anni.'},
+   male:{segno:'c15_nomi_persi',eco:1,titolo:'L\'acqua ne ha avuto abbastanza',testo:'Aprite la bocca e non esce niente. L\'acqua vi arriva al petto, poi scende da sola. «Succede», dice il sacerdote, e finisce lui la fila, a bassa voce. Uno dei nomi che dice è il vostro.'}},
+  poi:{
+   testi:[{scena:'c15_sigillo',req:{segno:'c15_nomi_tenuti'},testo:'I nomi che avete detto vi vengono dietro, nell\'acqua del cunicolo. Una fila di luci basse, in ordine.'},
+    {scena:'c15_sigillo',req:{segno:'c15_nomi_persi'},testo:'Il sacerdote parla piano e scandisce, come si fa con chi ha perso la voce.'},
+    {scena:'c22_archivio',req:{segno:'c15_ysolde_tenuta'},testo:'Sul terzo registro, quello vuoto, la pietra è umida in un punto solo. Se ci posate la mano, sentite l\'acqua di Thessalor, e sotto un nome che il Concilio aveva bruciato.'},
+    {scena:'c24_scontro_mente',req:{segno:'c15_ysolde_tenuta'},testo:'Arrivato a Ysolde Marrenth, si ferma. Cerca la riga e non la trova. «Questa», dice, «la tiene qualcun altro.»'}],
+   scelte:[{scena:'c15_uscita',t:'Chiedete che l\'acqua tenga anche il nome di Ysolde',req:{segno:'c15_nomi_tenuti'},prova:null,
+    ok:{testo:'Il sacerdote ci pensa a lungo. Poi vi fa cenno. Lo dite insieme, una volta sola: Ysolde Marrenth. Il nome scende di un palmo, si ferma, e si accende. «Adesso c\'è qualcuno che lo tiene», dice. «Bruciare un registro non basterà più.»',xp:30,eco:-1,segno:'c15_ysolde_tenuta',vai:'fine_capitolo'}}]}
+ },
+ c16_chiusa:{
+  tipo:'corde',titolo:'Undici adepti, sette corde',
+  testo:'Tuul cammina tra gli adepti e tiene il tempo. Non guarda mai due volte dalla stessa parte. Le corde scendono nell\'acqua e finiscono in sette anelli di ferro. Lì sotto si arriva solo trattenendo il fiato, e uno di voi deve restare con la testa fuori.',
+  regola:'Chi ha la testa fuori vede dove guarderà Tuul, ma non le corde. Chi è sotto vede le corde, ma non Tuul. Parlatevi, scegliete un posto a testa, poi chi è fuori dà il via.',
+  regolaSolo:'Scegli una corda e taglia un filo per volta. Dove guarda Tuul, non farti trovare.',
+  comincia:'Entrate in acqua',
+  parole:{vedetta:'Hai la testa fuori. Di\' agli altri dove guarda Tuul.',solo:'Scegli dove tagliare, lontano da dove guarda.',scegli:'Sei sott\'acqua. Scegli dove tagliare.',aspetta:'Aspetta il via di',mancano:'Non hanno ancora scelto',ora:'Adesso',libera:'libera',visti:'Quante volte può ancora vedervi',conta:'Giri di Tuul',guarda:'Tuul guarda qui',nessuno:'Tuul ha guardato altrove.',visto:'Tuul ha visto'},
+  sbaglio:'La bacchetta si ferma a mezz\'aria. Tuul guarda l\'acqua, e conta di nuovo le teste.',
+  fine:{
+   bene:{segno:'c16_corde_tagliate',xp:50,titolo:'Un filo per corda',testo:'A ogni corda ne avete lasciato uno solo, il più sottile. Gli adepti l\'hanno sentito cedere e non hanno mosso le mani. Continuano a recitare, con la stessa voce. Però adesso vi guardano, tutti e undici, e aspettano.'},
+   male:{segno:'c16_corde_viste',eco:1,titolo:'Un nome in più',testo:'Tuul si china e infila un braccio nell\'acqua fino alla spalla. Tira su un capo di corda tagliato, lo guarda, lo riannoda. Poi aggiunge un posto alla conta. «Dodici», dice, dalla vostra parte.'}},
+  poi:{
+   testi:[{scena:'c16_rivelazione',req:{segno:'c16_corde_tagliate'},testo:'Avete ancora la canapa sotto le unghie. Da sotto le assi le voci non tengono più lo stesso tempo.'},
+    {scena:'c16_rivelazione',req:{segno:'c16_corde_viste'},testo:'Quando salite, Maelis non alza la testa. «Dodici», dice. Il numero era arrivato prima di voi.'}],
+   scelte:[{scena:'c16_chiusa',t:'Fate cenno agli adepti: adesso',req:{segno:'c16_corde_tagliate'},prova:null,
+    ok:{testo:'Undici corde si spezzano nello stesso momento, e fanno un rumore solo. Nessuno scappa. Si alzano, vanno da Tuul e gli passano la canapa intorno ai polsi, un giro a testa. Lui continua a contare. Arriva a undici, ricomincia, e nessuno gli risponde.',xp:520,eco:-1,segno:'c16_adepti_liberi',vai:'c16_rivelazione'}}],
+   pesi:[{scene:['c16_chiusa'],se:{segno:'c16_corde_tagliate'},vita:.88,testo:'Tuul conta gli adepti, e il conto non gli torna.'}]}
+ },
+ c21_ritmo:{
+  tipo:'ritmo',titolo:'Il conto',
+  testo:'La cenere si alza e si abbassa. È un conto, e qualcuno deve portarlo avanti. Ilwen vi prende il polso, uno per uno, e a ognuno lascia un numero. «Quando non si sente più», dice, «lo tenete voi.»',
+  regola:'Ascoltate i primi quattro battiti, poi ognuno batte solo sul suo. Il polso si spegne sempre prima: contate insieme, ad alta voce.',
+  regolaSolo:'Ascolta i primi quattro battiti, poi batti solo sui tuoi. Il polso si spegne sempre prima: conta ad alta voce.',
+  comincia:'Tenete il conto',
+  parole:{ascolta:'Ascoltate',conta:'Contate',batti:'Batti',crepe:'Quanto regge il conto'},
+  sbaglio:'Un numero salta. L\'arco scricchiola da una parte sola.',
+  fine:{
+   bene:{segno:'c21_conto_tenuto',xp:45,titolo:'Il conto torna',testo:'Adesso il ritmo siete voi. La cenere vi viene dietro, con mezzo battito di ritardo, come un animale che ha deciso di fidarsi. Ilwen toglie le mani dal petto. Non tremano più. «Ecco», dice. «Così.»'},
+   male:{segno:'c21_conto_perso',eco:1,titolo:'Saltate un numero',testo:'Uno di voi batte dove non c\'era niente, e per un secondo intero la cenere resta su. Poi ricade tutta insieme. Ilwen conta da sola, piano, finché il ritmo riprende. Ha le unghie bianche.'}},
+  poi:{
+   testi:[{scena:'c21_cancello',req:{segno:'c21_conto_tenuto'},testo:'State ancora contando, tutti, senza accorgervene. L\'arco si apre sul vostro tempo, non sul suo.'},
+    {scena:'c21_cancello',req:{segno:'c21_conto_perso'},testo:'L\'arco si apre a scatti, un battito sì e uno no. Ilwen li conta anche per voi.'}],
+   scelte:[{scena:'c21_ossa',t:'Prendete il conto al posto suo, un numero a testa',req:{segno:'c21_conto_tenuto'},prova:null,
+    ok:{testo:'Lei dice uno. Due lo dite voi. Al tre Ilwen tace, e il conto va avanti lo stesso, da una bocca all\'altra, come l\'avete imparato fuori. Le mani le si aprono da sole. A trecento le ossa si chiudono, e dentro non c\'è rimasto nessuno.',xp:180,eco:1,segno:'c21_ilwen_salvata',scontro:['ymrik'],vai:'c21_dopo'}}],
+   pesi:[{scene:['c21_ritmo'],se:{segno:'c21_conto_tenuto'},vita:.88,testo:'Gaul striscia fuori tempo. Voi no.'}]}
+ },
+ c22_archivio:{
+  tipo:'indizi',titolo:'Il nome che manca',
+  testo:'Sotto il registro vuoto c\'è un fregio: sei servi in fila, ognuno con quello che portava ai padroni. I volti sono consumati. Accanto sono incisi cinque nomi, e qualche riga su chi stava dove. Aldous conta le figure, poi i nomi. «Ne manca uno», dice. «Hanno tolto solo lui.»',
+  regola:'Ognuno ha righe diverse sul suo telefono: leggetele ad alta voce. Mettete i nomi al loro posto, e lasciate senza nome il posto giusto. Si incide quando siete tutti d\'accordo.',
+  regolaSolo:'Leggi le righe, metti i nomi al loro posto e lascia senza nome il posto giusto.',
+  comincia:'Guardate il fregio',
+  nomi:['Orsk','Veth','Ummar','Ishel','Dorran','Nibu','Sarre','Tolm','Quen','Hadda'],
+  cose:[{id:'coppa',nome:'la coppa'},{id:'chiave',nome:'la chiave'},{id:'lanterna',nome:'la lanterna'},{id:'pane',nome:'il pane'},{id:'fune',nome:'la fune'},{id:'campana',nome:'la campana'}],
+  parole:{nessuno:'senza nome',righe:'Le tue righe',scegli:'Tocca un nome, poi il suo posto',incidi:'Incidete',incidiSolo:'Incidi',aspetta:'Aspettate',reggono:'Nell\'ultima prova, al posto giusto erano',prove:'Quante prove restano prima che la pietra ceda'},
+  sbaglio:'La pietra si sbriciola sotto lo scalpello. In fondo alla sala qualcuno sospira, con pazienza.',
+  fine:{
+   bene:{segno:'c22_fila_ricomposta',xp:60,titolo:'Sei',testo:'L\'ultima lettera entra nella pietra, e il fregio cambia peso. Adesso sono cinque servi con un nome e uno senza. Guardate in basso, sotto la sesta figura: ha lo scalpello in mano. La frase della parete l\'ha scritta lui.'},
+   male:{segno:'c22_fila_persa',eco:1,titolo:'La pietra cede',testo:'Il fregio si stacca dal muro e va in polvere, dolce, sulla lingua di tutti. Restano sei paia di piedi. Aldous raccoglie un frammento con mezza mano sopra e non sa dove metterlo.'}},
+  poi:{
+   testi:[{scena:'c22_sera',req:{segno:'c22_fila_ricomposta'},testo:'Aldous ripete sottovoce cinque nomi. Dopo il quinto fa una pausa, lunga quanto un nome. Poi ricomincia.'},
+    {scena:'c22_sera',req:{segno:'c22_fila_persa'},testo:'Avete ancora la polvere del fregio nelle pieghe dei vestiti. Aldous la spazzola via piano, dentro una mano, e non la butta.'}],
+   scelte:[{scena:'c22_archivio',t:'Leggete i cinque nomi, e per il sesto fate silenzio',req:{segno:'c22_fila_ricomposta'},prova:null,
+    ok:{testo:'Cinque nomi, uno alla volta. Al sesto tacete, tutti insieme, per il tempo che ci vorrebbe a dirlo. Il silenzio resta nella sala anche dopo. Poi, dalle vasche d\'argento, si sente l\'acqua che si muove.',xp:120,eco:-1,segno:'c22_servi_capiti',vai:'c22_coppa'}}],
+   pesi:[{scene:['c22_archivio','c22_coppa'],se:{segno:'c22_fila_ricomposta'},vita:.9,testo:'Vhaalor chiama i servi. Cinque si voltano verso di voi, invece.'}]}
+ },
+ c24_scontro_mente:{
+  tipo:'registro',titolo:'Il registro',
+  testo:'Nyarlathotep si siede sul pavimento d\'ombra e apre un libro. «La vostra storia», dice. «L\'ho copiata io. Vi leggo qualche riga.» Sorride. «Qualcuna l\'ho migliorata.»',
+  regola:'Dite se la riga è vera o se l\'ha cambiata lui. La risposta vale solo quando siete tutti d\'accordo. Parlatene: ognuno ricorda un pezzo.',
+  regolaSolo:'Di\' se la riga è vera o se l\'ha cambiata lui.',
+  comincia:'Ascoltatelo',
+  righe:[
+   {a:'c01_cassa_aperta',b:'c01_cassa_sigillata',fa:'Haldrim. La cassa l\'avete aperta, e ci avete guardato dentro.',fb:'Haldrim. La cassa l\'avete richiusa com\'era.'},
+   {fa:'Prima ancora di scendere, qualcuno vi aveva già pagati.',fb:'Siete scesi per conto vostro. Nessuno vi aveva pagati.'},
+   {a:'c02_sedia_aperta',b:'c02_sedia_forzata',fa:'La sedia di ferro. Le serrature le avete aperte una per una, nell\'ordine giusto.',fb:'La sedia di ferro. L\'ordine non l\'avete trovato, e i ferri li avete forzati.'},
+   {fa:'La Maestra era legata a una sedia di ferro.',fb:'La Maestra era chiusa in un pozzo.'},
+   {a:'c03_nave_salva',b:'c03_nave_persa',fa:'Vessarak. La nave appesa l\'avete tirata su, con la gente sopra.',fb:'Vessarak. La nave appesa vi è caduta.'},
+   {a:'c03_aldric_mano',b:'c03_aldric_rifiutato',fa:'Ad Aldric avete stretto la mano.',fb:'Aldric vi ha offerto protezione, e gli avete detto di no.'},
+   {a:'c03_lumite_bruciata',b:'c03_lumite_intatta',fa:'Vi hanno dato un frammento di lumite, per il freddo. L\'avete bruciato.',fb:'Vi hanno dato un frammento di lumite, per il freddo. L\'avete lasciato intero.'},
+   {fa:'Ilwen contava. Contava sempre.',fb:'Ilwen cantava. Cantava sempre.'},
+   {a:'c04_piazza_parlato',b:'c04_piazza_taciuta',fa:'La piazza di Vessarak, l\'uomo al palo. Uno di voi si è fatto avanti.',fb:'La piazza di Vessarak, l\'uomo al palo. Siete rimasti zitti con gli altri.'},
+   {a:'c04_nome_dato',b:'c04_nome_negato',fa:'Ysmera voleva un nome da bruciare. Glielo avete dato.',fb:'Ysmera voleva un nome da bruciare. Glielo avete negato.'},
+   {a:'c05_prigioniero_ceduto',b:'c05_prigioniero_salvato',fa:'Il cantiniere nella gabbia. Lo avete consegnato.',fb:'Il cantiniere nella gabbia. Vi siete rifiutati di venderlo.'},
+   {a:'c06_subito',b:'c06_riposo',fa:'Dopo il sogno siete partiti subito, senza un giorno di riposo.',fb:'Dopo il sogno vi siete fermati un giorno intero a riposare.'},
+   {a:'c07_nomi_letti',b:'c07_nomi_ignorati',fa:'L\'archivio di Dolmor. I nomi sulla roccia li avete letti.',fb:'L\'archivio di Dolmor. Non avete toccato niente, e non avete letto.'},
+   {a:'c09_ferita_curata',b:'c09_nome_tenuto',fa:'La ferita, sulle passerelle di Ymrath. L\'avete pagata con un nome.',fb:'La ferita, sulle passerelle di Ymrath. Ve la siete curata da soli.'},
+   {a:'c10_condannato_salvo',b:'c10_condannato_bruciato',fa:'L\'uomo sulla catasta. Lo avete tolto dal fuoco.',fb:'L\'uomo sulla catasta. È bruciato, e voi eravate lì.'},
+   {a:'c11_stigma_mostrato',b:'c11_stigma_nascosto',fa:'A Selvane avete mostrato lo Stigma a testa alta.',fb:'A Selvane lo Stigma lo avete rimesso sotto il guanto.'},
+   {a:'c13_testimone_liberato',b:'c13_testimone_lasciato',fa:'Noruun, l\'uomo sulla sedia, gli aghi. Li avete fermati.',fb:'Noruun, l\'uomo sulla sedia, gli aghi. Avete lasciato che continuassero.'},
+   {a:'c14_giurato',b:'c14_prima_scendere',fa:'Usciti dalle catacombe, avete giurato di fermare il Concilio.',fb:'Usciti dalle catacombe, avete detto che prima andava finita la discesa.'},
+   {fa:'Aldous è il padre di Ilwen.',fb:'Aldous era il maestro di Ilwen.'},
+   {a:'c15_nomi_tenuti',b:'c15_nomi_persi',fa:'I nomi nell\'acqua, a Thessalor. Li avete detti tutti senza ripeterne uno.',fb:'I nomi nell\'acqua, a Thessalor. Vi è mancata la voce prima della fine.'},
+   {a:'c16_adepti_liberi',b:'c16_adepti_taciuti',fa:'Gli adepti legati sotto le assi. Avete tagliato le corde.',fb:'Gli adepti legati sotto le assi. Siete rimasti sott\'acqua finché non hanno finito.'},
+   {a:'c16_corde_tagliate',b:'c16_corde_viste',fa:'Tuul e la sua conta. Sott\'acqua non vi ha trovati.',fb:'Tuul e la sua conta. Vi ha visti nell\'acqua, e ha detto dodici.'},
+   {a:'c18_vene_chiuse',b:'c18_vene_aperte',fa:'Le vene sotto il Cancello. Le avete chiuse.',fb:'Le vene sotto il Cancello. Ne avete raccolto la lumite, e le avete lasciate aperte.'},
+   {a:'c19_debito_pagato',b:'c19_debito_rifiutato',fa:'Vael vi ha chiesto di aprire il Cancello. Lo avete aperto.',fb:'Vael vi ha chiesto di aprire il Cancello. Gli siete rimasti davanti.'},
+   {a:'c20_offerta_accettata',b:'c20_offerta_rifiutata',fa:'Nella mia bottega avete preso la penna.',fb:'Nella mia bottega avete rifiutato l\'offerta.'},
+   {fa:'Il Cancello è fatto di ossa.',fb:'Il Cancello è fatto di ferro.'},
+   {a:'c22_servo_con_voi',b:'c22_servi_comandati',fa:'I servi dai mille occhi vi hanno dato una coppa. Ci avete messo la vostra acqua.',fb:'I servi dai mille occhi vi hanno dato una coppa. Avete risposto con un ordine.'},
+   {fa:'Il mio cappotto era blu.',fb:'Il mio cappotto era rosso.'}],
+  parole:{vero:'È andata così',falso:'L\'ha cambiata lui',discordi:'Non siete d\'accordo. Parlatene.',aspetta:'Aspetti gli altri',eraVera:'Era vera.',eraFalsa:'L\'aveva cambiata lui.',memoria:'Quanto vi resta della vostra storia'},
+  sbaglio:'Lui segna la riga con l\'unghia. Adesso la ricordate come l\'ha scritta.',
+  fine:{
+   bene:{segno:'c24_memoria_tenuta',xp:120,titolo:'La vostra versione',testo:'Lui volta pagina, e la pagina dopo è bianca. La guarda a lungo. «Non è possibile», dice, e per la prima volta la voce è una sola. Il libro pesa meno, nelle sue mani. Il resto lo state tenendo voi.'},
+   male:{segno:'c24_memoria_incrinata',eco:2,titolo:'La sua versione',testo:'Le righe si chiudono una sull\'altra. Adesso qualcuno di voi ricorda una cosa che non ha fatto, e ne è sicuro. «Ecco», dice lui, e chiude il libro con due dita. «Molto meglio.»'}},
+  poi:{
+   testi:[{scena:'c24_nome',req:{segno:'c24_memoria_tenuta'},testo:'Il libro è a terra, aperto. Le righe sono scritte con la vostra calligrafia.'},
+    {scena:'c24_nome',req:{segno:'c24_memoria_incrinata'},testo:'Vi guardate, e per un momento ognuno controlla di sapere il nome degli altri.'}],
+   scelte:[{scena:'c24_scontro_mente',t:'Leggetegli voi la riga dopo',req:{segno:'c24_memoria_tenuta'},prova:null,
+    ok:{testo:'Gli togliete il libro di mano. La riga dopo non c\'è, e la dite lo stesso: che cosa farete adesso, uno per uno. Lui cerca la pagina dove l\'ha scritto. Non l\'ha scritto.',xp:150,eco:1,segno:'c24_venn_sconfitto',scontro:['nyarlathotep'],vai:'c24_nome'}}],
+   pesi:[{scene:['c24_scontro_mente'],se:{segno:'c24_memoria_tenuta'},vita:.9,testo:'Il registro lo tenete voi. Lui deve inventare.'}]}
  }
 };
 const segni=()=>Object.values(GIOCHI).flatMap(g=>Object.values(g.fine).map(f=>f.segno)).filter(Boolean);

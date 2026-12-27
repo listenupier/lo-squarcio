@@ -12,6 +12,8 @@ function tavolo(n = 3, seme = 7) {
   for (let i = 0; i < n; i++) assert.equal(R.applica(S, { type: 'pronto' }, { dev: 'd' + i }), null);
   // ordine fisso per i test
   S.ordine = S.giocatori.map((g) => g.id); S.turno = { chi: 'd0', fase: 'soglia', stigmaPreso: false, n: 1 };
+  // niente Leggi, debiti e scommesse: hanno le loro prove
+  S.legge = null; for (const g of S.giocatori) { g.lumite = 0; g.debito = null; }
   for (const g of S.giocatori) { S.scarti.soglie.push(...g.mano.filter((u) => K.carta(u).mazzo === 'soglie')); S.scarti.reliquiari.push(...g.mano.filter((u) => K.carta(u).mazzo === 'reliquiari')); g.mano = []; }
   return S;
 }
@@ -309,7 +311,7 @@ test('allo strato 11 ogni creatura uccisa spezza un sigillo: +2 contro il Guardi
   assert.equal(g(S, 'd0').sigilli, 1);
   R.applica(S, { type: 'fine' }, { dev: 'd0' }); S.turno = { chi: 'd0', fase: 'scelta', n: 9 };
   R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 2 });
-  assert.equal(R.forzaEroe(S), R.forzaPropria(g(S, 'd0')) + R.SIGILLO);
+  assert.equal(R.forzaEroe(S), R.forzaPropria(g(S, 'd0')) + R.sigilloDi(S));
 });
 
 test('una creatura troppo forte (6+ sopra la tua forza) non si combatte: resta in mano', () => {
@@ -387,4 +389,70 @@ test('bot con caratteri: tutte le partite finiscono e ogni carattere vince qualc
   const vinti = {};
   for (let s = 1; s <= 60; s++) { const r = B.partita(3, s); assert.ok(r.finita); const w = r.S.giocatori.find((x) => x.id === r.S.vincitore); vinti[w.carattere] = (vinti[w.carattere] || 0) + 1; }
   for (const c of B.ORDINE_CARATTERI) assert.ok(vinti[c] >= 5, c + ' vince troppo poco');
+});
+
+/* ---------- Leggi, crepe, debiti, bestie, scommesse, spettri ---------- */
+test('Legge e crepe: una Legge vale da subito, ogni crepa la cambia, alla settima il fondo sale', () => {
+  const S = tavolo(); S.legge = 'marea';
+  g(S, 'd1').san = 1; g(S, 'd0').mano.push('eco_dei_morti#1'); S.turno.fase = 'scelta';
+  R.applica(S, { type: 'sussurro', uid: 'eco_dei_morti#1', a: 'd1' }, { dev: 'd0', ora: 0 });
+  assert.equal(S.crepe, 1); assert.notEqual(S.legge, 'marea'); assert.ok(K.LEGGI.some((l) => l.id === S.legge));
+  assert.ok(R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 }), 'allo strato 1 no');
+  S.crepe = K.CREPE_MAX; S.legge = null;
+  assert.equal(R.applica(S, { type: 'guardiano' }, { dev: 'd0', ora: 0 }), null, 'il fondo è salito');
+  S.scontro.bonusEroe = 60; R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1 });
+  assert.equal(S.fase, 'fine'); assert.equal(S.vincitore, 'd0');
+});
+
+test('Leggi: ognuna fa quello che dice', () => {
+  const S = tavolo(); g(S, 'd1').strato = 5; g(S, 'd2').strato = 5; inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  const e = R.forzaEroe(S), c = R.forzaCreature(S);
+  S.legge = 'ultimi'; assert.equal(R.forzaEroe(S), e + 4);
+  S.legge = 'fame'; assert.equal(R.forzaCreature(S), c + 3);
+  S.legge = 'silenzio'; g(S, 'd1').mano.push('eco_dei_morti#1'); assert.equal(R.giocabili(S, 'd1').length, 0);
+  S.legge = 'occhi'; assert.equal(R.vistaPer(S, 'd0', 0).giocatori[1].mano.length, 1);
+  S.legge = 'corde'; assert.equal(R.vistaPer(S, 'd0', 0).giocatori[1].mano.length, 0);
+  R.applica(S, { type: 'chiedi_aiuto', a: 'd1', premio: 0 }, { dev: 'd0', ora: 0 }); R.applica(S, { type: 'rispondi_patto', si: true }, { dev: 'd1', ora: 0 });
+  S.scontro.bonusEroe = 60; R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1 }); R.applica(S, { type: 'passo' }, { dev: 'd1', ora: 1 });
+  assert.equal(g(S, 'd1').strato, 6);
+  S.legge = 'svendita'; g(S, 'd0').lumite = 600; assert.equal(R.applica(S, { type: 'compra_strato' }, { dev: 'd0', ora: 1 }), null);
+});
+
+test('debito: solo chi ce l\'ha lo vede; pagato vale uno strato, un Reliquiario e un debito nuovo', () => {
+  const S = tavolo(), a = g(S, 'd0'); a.debito = { id: 'lingua', fatti: 1 }; S.turno.fase = 'scelta';
+  assert.equal(R.vistaPer(S, 'd1', 0).giocatori[0].debito, undefined); assert.equal(R.vistaPer(S, 'd0', 0).giocatori[0].debito.id, 'lingua');
+  a.mano.push('eco_dei_morti#1'); R.applica(S, { type: 'sussurro', uid: 'eco_dei_morti#1', a: 'd1' }, { dev: 'd0', ora: 0 });
+  assert.equal(a.strato, 2); assert.equal(a.mano.length, 1); assert.notEqual(a.debito.id, 'lingua'); assert.equal(S.pagato.chi, 'd0');
+});
+
+test('bestia: la preda si incatena, dà forza, e col dado a 1 si rivolta', () => {
+  const S = tavolo(), a = g(S, 'd0');
+  inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 }); S.scontro.bonusEroe = 60; R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1 });
+  const f = R.forzaPropria(a); assert.equal(R.applica(S, { type: 'incatena' }, { dev: 'd0', ora: 1 }), null);
+  assert.equal(R.forzaPropria(a), f + K.bonusBestia('harkul#1')); assert.ok(R.applica(S, { type: 'incatena' }, { dev: 'd0', ora: 1 }));
+  let rivolta = false;
+  for (let i = 0; i < 60 && !rivolta; i++) {
+    S.turno = { chi: 'd0', fase: 'scelta', n: 9 + i }; a.bestia = 'harkul#1'; a.perduto = false; a.san = 20; S.scarti.soglie = S.scarti.soglie.filter((u) => u !== 'harkul#1');
+    a.mano = ['sodd#1']; R.applica(S, { type: 'sfida', uid: 'sodd#1' }, { dev: 'd0', ora: 0 }); S.scontro.bonusEroe = 30; R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1 });
+    if (S.tiro.dadoEroe === 1) { rivolta = true; assert.equal(a.bestia, null); assert.equal(S.tiro.bestia, 'harkul#1'); } else assert.equal(a.bestia, 'harkul#1');
+  }
+  assert.ok(rivolta);
+});
+
+test('scommesse: si punta su uno scontro altrui; chi indovina incassa di più se era improbabile', () => {
+  const S = tavolo(); g(S, 'd1').lumite = 100; g(S, 'd2').lumite = 100;
+  inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  assert.ok(R.applica(S, { type: 'scommetti', su: 'eroe' }, { dev: 'd0', ora: 0 }), 'chi combatte no');
+  S.scontro.bonusEroe = 60; const bassa = R.quota(S, 'eroe'), alta = R.quota(S, 'creature'); assert.ok(alta > bassa);
+  R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 0 }); assert.equal(S.finestra.scade, K.SCOMMESSE_MS, 'poca attesa se resta solo da puntare');
+  assert.equal(R.applica(S, { type: 'scommetti', su: 'eroe' }, { dev: 'd1', ora: 0 }), null); assert.ok(S.scontro);
+  assert.equal(R.applica(S, { type: 'scommetti', su: 'creature' }, { dev: 'd2', ora: 0 }), null);
+  assert.equal(S.scontro, null); assert.equal(g(S, 'd1').lumite, bassa); assert.equal(g(S, 'd2').lumite, 0);
+});
+
+test('spettro: chi è Perduto entra nella creatura, una volta per scontro', () => {
+  const S = tavolo(); g(S, 'd1').perduto = true; g(S, 'd1').san = 0;
+  inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  const c = R.forzaCreature(S); assert.equal(R.applica(S, { type: 'possiedi' }, { dev: 'd1', ora: 0 }), null);
+  assert.equal(R.forzaCreature(S), c + 3); assert.ok(R.applica(S, { type: 'possiedi' }, { dev: 'd1', ora: 0 })); assert.ok(R.applica(S, { type: 'possiedi' }, { dev: 'd2', ora: 0 }));
 });

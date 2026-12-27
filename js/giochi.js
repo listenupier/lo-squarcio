@@ -71,7 +71,7 @@ function batti(){
 }
 /* ---------- comune ---------- */
 /* gli altri tipi (js/squadra.js) disegnano nel loro campo e usano queste */
-const altro=()=>root.SQ_SQUADRA&&root.SQ_SQUADRA.tipi[v.tipo],aiuti=()=>({esc,manda,suona,nota,trema,scossa,iniziato,ridisegna:()=>{if(v)disegna()}});
+const altro=()=>root.SQ_SQUADRA&&root.SQ_SQUADRA.tipi[v.tipo],aiuti=()=>({esc,nome:nomeDi,manda,suona,nota,trema,scossa,iniziato,ridisegna:()=>{if(v)disegna()}});
 function carta(){
  const c=$('.gi-carta');let h='';
  /* prima si guarda la nave arrivare o cadere, poi si legge */

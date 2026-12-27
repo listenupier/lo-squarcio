@@ -1,7 +1,7 @@
 /* Giochi di squadra, seconda serie (js/squadra.js): la mappa di Ysmera e le candele di Noruun */
 #squadra .gi-campo{position:absolute;inset:0;z-index:18;display:none}
-#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo{display:block}
-#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
+#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo,#squadra[data-tipo=registro] .gi-campo,#squadra[data-tipo=corde] .gi-campo,#squadra[data-tipo=stella] .gi-campo,#squadra[data-tipo=indizi] .gi-campo,#squadra[data-tipo=specchi] .gi-campo,#squadra[data-tipo=conchiglie] .gi-campo{display:block}
+#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro,#squadra[data-tipo=registro] .gi-quadro,#squadra[data-tipo=corde] .gi-quadro,#squadra[data-tipo=stella] .gi-quadro,#squadra[data-tipo=indizi] .gi-quadro,#squadra[data-tipo=specchi] .gi-quadro,#squadra[data-tipo=conchiglie] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
 #squadra .gi-campo svg{display:block}
 
 /* ---- la carta: un foglio sul legno, la luce viene da sinistra in alto ---- */
@@ -73,6 +73,217 @@
 #squadra .sq-mano{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
 #squadra .sq-mano .gi-b{min-height:54px;padding:10px 30px;font-size:21px}
 #squadra .sq-mano p{margin:0 0 14px;font:italic 400 17px/1.3 "Noto Serif",Georgia,serif;color:#e4dac2;text-shadow:0 1px 3px #000}
+
+/* ---- i nomi nell'acqua: la luce sta sotto, sono i nomi già detti ---- */
+#squadra[data-tipo=nomi] .gi-velo{background:linear-gradient(rgba(5,9,12,.72),rgba(6,14,18,.5) 45%,rgba(3,8,11,.9))}
+#squadra .sq-acqua{position:absolute;left:0;right:0;bottom:0;height:calc(52% + var(--sale,0)*5%);overflow:hidden;background:linear-gradient(rgba(92,134,138,.5),rgba(22,58,66,.78) 3%,rgba(9,30,38,.93) 38%,#03090d);box-shadow:0 -1px 0 rgba(190,226,222,.45),0 -26px 50px rgba(20,60,66,.35);transition:height 1.2s cubic-bezier(.3,0,.2,1)}
+#squadra .sq-riflesso{position:absolute;inset:0;background:repeating-radial-gradient(120% 26% at 30% -6%,rgba(200,236,230,.1) 0 1px,transparent 2px 13px),repeating-radial-gradient(140% 30% at 78% -10%,rgba(200,236,230,.07) 0 1px,transparent 2px 17px);-webkit-mask:linear-gradient(#000,transparent 70%);mask:linear-gradient(#000,transparent 70%);animation:sq-culla 7s ease-in-out infinite alternate}
+@keyframes sq-culla{from{transform:translateX(-1.5%)}to{transform:translateX(1.5%) translateY(3px)}}
+#squadra .sq-luci i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;transform:scale(var(--s));background:#fff3cf;box-shadow:0 0 10px 4px rgba(255,206,122,.75),0 0 34px 14px rgba(226,150,62,.32)}
+#squadra .sq-luci i.nuova{animation:sq-affonda 1.8s ease-out}
+@keyframes sq-affonda{from{opacity:0;transform:translateY(-70px) scale(1.8)}}
+#squadra .sq-luci{transition:opacity .6s}@media (max-height:560px){#squadra .mio .sq-luci{opacity:0}}
+#squadra .sq-onde i{position:absolute;left:50%;top:0;width:240px;height:44px;margin:-22px -120px;border:1.5px solid rgba(206,238,232,.6);border-radius:50%;opacity:0;animation:sq-onda 2.4s ease-out}
+#squadra .sq-onde i:nth-child(2){animation-delay:.3s}#squadra .sq-onde i:nth-child(3){animation-delay:.65s}
+@keyframes sq-onda{from{opacity:.9;transform:scale(.15)}to{opacity:0;transform:scale(3.2)}}
+#squadra .sq-eco{position:absolute;left:0;right:0;bottom:calc(52% + var(--sale,0)*5%);display:grid;place-items:center;pointer-events:none}
+#squadra .sq-eco p{margin:0;text-align:center;animation:sq-dice 3.4s ease-in both}
+#squadra .sq-eco strong{display:block;font:400 clamp(34px,5.4vw,64px)/1 "Playfair Display",Georgia,serif;color:#fff1cc;text-shadow:0 0 22px rgba(255,196,104,.6),0 2px 4px #000}
+#squadra .sq-eco em{display:block;font:italic 400 16px/1.4 "Noto Serif",Georgia,serif;color:#cfdedb;text-shadow:0 1px 3px #000}
+#squadra .sq-eco .male strong{color:#e79a8e;text-decoration:line-through;text-shadow:0 2px 4px #000}#squadra .sq-eco .male em{color:#e79a8e}
+@keyframes sq-dice{0%{opacity:0;transform:translateY(-14px)}10%,58%{opacity:1;transform:none}100%{opacity:0;transform:translateY(90px) scale(.8)}}
+#squadra .mio .sq-eco{bottom:auto;top:62px}#squadra .mio .sq-eco strong{font-size:clamp(26px,3.6vw,44px)}#squadra .mio .sq-eco p{animation-name:sq-svanisce}
+@keyframes sq-svanisce{0%,60%{opacity:1}100%{opacity:0}}
+#squadra .sq-turno{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;text-shadow:0 1px 4px #000}
+#squadra .mio .sq-turno{bottom:auto;top:128px}
+#squadra .sq-turno p{margin:0;font:italic 400 clamp(19px,2.4vw,28px)/1.25 "Playfair Display",Georgia,serif;color:#f4e8cb}
+#squadra .sq-turno b{color:#ffca6e;font-weight:400}
+#squadra .sq-turno small{display:block;margin-top:5px;font-size:14.5px;color:#cfdedb}
+#squadra .sq-fiato{display:block;width:min(420px,56vw);height:4px;margin:9px auto 0;background:rgba(255,255,255,.14)}
+#squadra .sq-fiato i{display:block;height:100%;background:#d9c9a2;transform-origin:50% 50%}
+#squadra .sq-fiato.presto i{background:#e2574c}
+#squadra .sq-nomi{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 26px);width:min(660px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+#squadra .sq-nomi button{min-height:62px;border:0;padding:6px 12px;font:400 25px/1.1 "Playfair Display",Georgia,serif;color:#f6ecd2;background:linear-gradient(rgba(52,92,98,.92),rgba(17,44,52,.95));box-shadow:inset 0 1px 0 rgba(214,240,234,.5),inset 0 -10px 18px rgba(0,8,12,.5),0 6px 16px rgba(0,0,0,.55);transition:transform .3s,opacity .3s}
+#squadra .sq-nomi button:active{transform:translateY(2px)}
+#squadra .sq-nomi button:disabled{opacity:.35}#squadra .sq-nomi button.detto{opacity:1;color:#ffe2a8}
+#squadra .sq-parla-n{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;line-height:1.3;color:#f4e8cb;text-shadow:0 1px 3px #000}
+#squadra .sq-parla-n b{color:#ffca6e;font-weight:500}
+
+/* ---- il conto: l'arco di ossa, e sotto la cenere che batte ---- */
+#squadra[data-tipo=ritmo] .gi-velo{background:radial-gradient(90% 70% at 50% 100%,rgba(70,34,16,.55),transparent 70%),linear-gradient(rgba(8,7,7,.8),rgba(10,8,7,.62) 50%,rgba(6,5,4,.92))}
+#squadra .sq-brace{position:absolute;left:0;right:0;bottom:0;height:78%;background:radial-gradient(58% 74% at 50% 100%,rgba(255,122,40,.62),rgba(190,60,20,.26) 45%,transparent 74%);opacity:.12;transform-origin:50% 100%}
+#squadra .sq-brace.polso{animation:sq-polso .62s ease-out}
+@keyframes sq-polso{0%{opacity:.12}14%{opacity:1;transform:scaleY(1.07)}100%{opacity:.12;transform:none}}
+#squadra .sq-arco{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));top:88px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);display:grid;grid-template:minmax(0,1fr)/repeat(8,1fr)}
+#squadra .sq-osso{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+#squadra .sq-osso svg{flex:1 1 0;height:0;min-height:0;width:auto;max-width:100%;filter:brightness(.5) saturate(.7);transition:filter .5s}
+#squadra .sq-osso b{font:400 22px/1.1 "Playfair Display",Georgia,serif;color:#cfc4ab;text-shadow:0 1px 3px #000}
+#squadra .sq-osso em{height:18px;font:italic 400 14.5px/18px "Noto Serif",Georgia,serif;color:#cfc4ab;text-shadow:0 1px 3px #000;white-space:nowrap}
+#squadra .sq-osso.vuota svg{filter:brightness(.26) saturate(.3)}#squadra .sq-osso.vuota b{opacity:.45}
+#squadra .sq-osso.mia svg{filter:brightness(.95) sepia(.35) saturate(1.5)}
+#squadra .sq-osso.mia b{font-size:30px;line-height:.9;color:#ffca6e}#squadra .sq-osso.mia em{color:#ffca6e}
+#squadra .sq-osso.bene svg{filter:brightness(1.12) sepia(.55) saturate(2.4) drop-shadow(0 0 12px rgba(255,170,70,.85));transition:none}
+#squadra .sq-osso.male svg{filter:brightness(.42) sepia(1) hue-rotate(-38deg) saturate(3);transform:rotate(3deg) translateY(4px);transition:none}
+#squadra .sq-osso .crepa{opacity:0}#squadra .sq-osso.male .crepa{opacity:1}
+#squadra .sq-osso.ora b{animation:sq-numero .5s ease-out}
+@keyframes sq-numero{0%{transform:scale(1.7);color:#fff}100%{transform:none}}
+#squadra .sq-conta{position:absolute;left:0;right:0;top:56px;display:flex;justify-content:center;align-items:baseline;gap:14px;text-shadow:0 1px 5px #000;pointer-events:none}
+#squadra .sq-conta strong{font:400 40px/1 "Playfair Display",Georgia,serif;color:#fff1cc}
+#squadra .sq-conta small{font:italic 400 20px/1 "Playfair Display",Georgia,serif;color:#e4dac2}
+#squadra .sq-batti{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));height:76px;border:0;font:italic 400 28px/1 "Playfair Display",Georgia,serif;color:#fff1cc;background:linear-gradient(#8f2a1c,#5c1612 60%,#35100c);box-shadow:inset 0 1px 0 rgba(255,200,150,.45),0 6px 20px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none}
+#squadra .sq-batti:active{filter:brightness(1.45)}
+
+/* ---- il registro: una pagina sola, illuminata dal basso ---- */
+#squadra[data-tipo=registro] .gi-velo{background:radial-gradient(70% 80% at 50% 40%,rgba(60,34,70,.32),transparent 70%),linear-gradient(rgba(6,5,8,.78),rgba(6,5,8,.9))}
+#squadra .sq-libro{position:absolute;left:50%;transform:translateX(-50%) rotate(-.3deg);top:96px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px);width:min(680px,calc(100vw - 48px));padding:14px 40px 12px 52px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(40,20,8,.75),rgba(70,40,18,.12) 5%,transparent 12%),radial-gradient(90% 130% at 60% 16%,#dfcba2,#c3a878 52%,#7d6240);box-shadow:0 16px 40px #000,inset 0 0 34px rgba(60,32,10,.5),4px 3px 0 #a58c62,7px 5px 0 #6f5836}
+#squadra .sq-libro::before{content:"";position:absolute;inset:0;background:url(../art/materiali/rough_linen-c.webp) 0 0/260px;mix-blend-mode:multiply;opacity:.35;pointer-events:none}
+#squadra .sq-libro>*{position:relative}
+#squadra .sq-frase{margin:0;font:italic 400 clamp(22px,2.9vw,36px)/1.28 "Playfair Display",Georgia,serif;color:#23110a;text-wrap:balance}
+#squadra .sq-frase.scrive{animation:sq-scrive 1.1s ease-out}
+@keyframes sq-scrive{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+#squadra .sq-prima{display:flex;align-items:baseline;gap:12px;margin-bottom:9px}
+#squadra .sq-prima p{margin:0;min-width:0;font:italic 400 14.5px/1.25 "Noto Serif",Georgia,serif;color:#38200f}
+#squadra .sq-prima .falsa span{text-decoration:line-through;text-decoration-color:#8a1f1a;text-decoration-thickness:2px}
+#squadra .sq-prima small{flex:none;font-size:14.5px;color:#234a2c;font-weight:600}#squadra .sq-prima small.male{color:#8a1410}
+#squadra .sq-voti{position:absolute;left:24px;right:24px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px);min-height:26px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 16px;font-size:14.5px;color:#a79c86;text-shadow:0 1px 3px #000}
+#squadra .sq-voti b{font-weight:500;margin-right:5px;color:#d8cfb9}
+#squadra .sq-voti .si{color:#a9d3a0}#squadra .sq-voti .no{color:#ec9c8c}
+#squadra .sq-voti em{color:#ffca6e}
+#squadra .sq-risposte{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(680px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#squadra .sq-risposte button{min-height:58px;border:0;font:400 21px/1.1 "Playfair Display",Georgia,serif;color:#f6ecd2;background:linear-gradient(#3c4a3a,#1c251c);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 14px #000;transition:opacity .25s}
+#squadra .sq-risposte button+button{background:linear-gradient(#6a2620,#35100d)}
+#squadra .sq-risposte button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffca6e,0 5px 14px #000;color:#ffe9b8}
+#squadra .sq-risposte button:active{transform:translateY(2px)}
+/* ---- le corde: sopra il pelo dell'acqua chi fa la vedetta, sotto chi taglia ---- */
+#squadra[data-tipo=corde]{--pelo:178px;--fondo:calc(max(12px,env(safe-area-inset-bottom)) + 62px)}
+#squadra[data-tipo=corde] .gi-velo{background:linear-gradient(rgba(16,10,6,.5),rgba(20,12,7,.72) calc(var(--pelo) - 1px),#5f9191 var(--pelo),#123033 calc(var(--pelo) + 7px),#0a1c20 62%,#04090b)}
+#squadra .sq-sopra,#squadra .sq-sotto{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right))}
+#squadra .sq-sopra{top:52px;height:calc(var(--pelo) - 52px)}
+#squadra .sq-adepto{position:absolute;bottom:0;width:13%;height:82%;transform:translateX(-50%)}
+#squadra .sq-adepto svg{width:100%;height:100%}
+#squadra .sq-tuul{position:absolute;bottom:0;height:118%;aspect-ratio:.6;transform:translateX(-14%);transition:left .9s cubic-bezier(.4,0,.3,1);filter:drop-shadow(0 0 10px rgba(255,170,80,.35))}
+#squadra .sq-tuul svg{height:100%}
+#squadra .sq-sguardo{position:absolute;top:0;bottom:-40px;z-index:1}
+#squadra .sq-sguardo::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,180,84,.08),rgba(255,176,80,.5) 74%,rgba(160,120,60,.2));clip-path:polygon(16% 0,84% 0,100% 100%,0 100%)}
+#squadra .sq-sguardo em{position:absolute;left:0;right:0;bottom:5px;z-index:2;text-align:center;font:italic 400 17px/1.1 "Playfair Display",Georgia,serif;color:#fff0cf;text-shadow:0 1px 4px #000,0 0 8px #000}
+#squadra .sq-sguardo.nuovo{animation:sq-scrive .8s ease-out}
+#squadra .giu .sq-sopra{filter:blur(5px) brightness(.45)}#squadra .giu .sq-tuul{opacity:0}
+#squadra .sq-sotto{top:var(--pelo);bottom:var(--fondo);display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#squadra .sq-posto{position:relative;min-width:0;padding:0;border:0;background:none;color:#dfe9e4}
+#squadra .sq-posto svg{position:absolute;left:50%;top:0;width:56px;height:calc(100% - 48px);transform:translateX(-50%)}
+#squadra .sq-anello{position:absolute;left:50%;bottom:34px;width:24px;height:24px;margin-left:-12px;border:4px solid #2c2a28;border-top-color:#77706a;border-radius:50%}
+#squadra .sq-posto>b{position:absolute;left:8px;bottom:34px;font:400 24px/1 "Playfair Display",Georgia,serif;text-shadow:0 1px 4px #000}
+#squadra .sq-posto>small{position:absolute;left:0;right:0;top:34%;font:italic 400 15px/1 "Noto Serif",Georgia,serif;color:#a9cdbd}
+#squadra .sq-buio{position:absolute;left:50%;top:0;height:46%;width:9px;margin-left:-4px;background:linear-gradient(#a68a5e,transparent)}
+#squadra .sq-chi{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 7px;height:32px;align-content:flex-start}
+#squadra .sq-chi em{font:500 14px/1.12 "Noto Serif",Georgia,serif;color:#a3b5b0;text-shadow:0 1px 3px #000}#squadra .sq-chi em.pronto{color:#ffca6e}
+#squadra button.sq-posto:not(:disabled){background:linear-gradient(transparent,rgba(120,190,186,.2))}
+#squadra button.sq-posto:disabled{opacity:.42}
+#squadra button.sq-posto.sono{background:linear-gradient(transparent,rgba(160,220,214,.36))}
+#squadra button.sq-posto.mio{background:linear-gradient(rgba(255,202,110,.05),rgba(255,190,96,.42));box-shadow:inset 0 -3px 0 #ffca6e}
+#squadra .sq-esito{position:absolute;left:0;right:0;top:calc(var(--pelo) + 8px);text-align:center;pointer-events:none;z-index:2}
+#squadra .sq-esito p{display:inline-block;margin:0;padding:3px 14px;background:rgba(4,12,14,.72);font:italic 400 16px/1.3 "Noto Serif",Georgia,serif;color:#cfe3dc;animation:sq-passa 3.4s forwards}
+#squadra .sq-esito p.male{color:#ffb3a4}
+@keyframes sq-passa{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+#squadra .sq-via{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));height:50px;display:flex;align-items:center;justify-content:center;gap:20px}
+#squadra .sq-via p{margin:0;font-size:16px;line-height:1.25;color:#e9e2cf;text-shadow:0 1px 3px #000}#squadra .sq-via p b{color:#ffca6e;font-weight:500}
+#squadra .sq-via button{min-width:170px;min-height:50px;flex:none}#squadra .sq-via button:disabled{opacity:.4}
+@media (min-height:561px){#squadra[data-tipo=corde]{--pelo:44vh;--fondo:120px}#squadra .sq-sopra{top:120px;height:calc(var(--pelo) - 120px)}#squadra .sq-via{height:76px;bottom:26px}#squadra .sq-via p{font-size:21px}#squadra .sq-via button{min-height:68px;min-width:240px}#squadra .sq-posto svg{width:96px;height:calc(100% - 68px)}#squadra .sq-anello,#squadra .sq-posto>b{bottom:54px}#squadra .sq-chi{height:50px}#squadra .sq-posto>b{font-size:36px}#squadra .sq-chi em,#squadra .sq-posto>small{font-size:19px}#squadra .sq-sguardo em{font-size:26px}}
+/* ---- la folla di Ymrath: la catasta si avvicina mentre si cammina ---- */
+#squadra[data-tipo=stella] .gi-velo{background:linear-gradient(rgba(64,58,54,.55),rgba(120,84,50,.4) 46%,rgba(12,8,6,.86))}
+#squadra .sq-piazza{position:absolute;inset:0;overflow:hidden}
+#squadra .sq-meta{position:absolute;left:50%;bottom:30%;height:52%;aspect-ratio:1.154;transform-origin:50% 88%;transform:translateX(-50%) scale(calc(.72 + .5*var(--vicino,0)))}
+#squadra .sq-meta>svg{height:100%;filter:drop-shadow(0 0 12px rgba(0,0,0,.7))}
+#squadra .sq-bagliore{position:absolute;inset:-50% -60% -30%;background:radial-gradient(closest-side at 72% 46%,rgba(255,160,70,.42),rgba(255,130,50,.12) 55%,transparent)}
+#squadra .sq-prete{position:absolute;right:-26%;bottom:-3%;height:86%;aspect-ratio:.55;transition:transform .5s cubic-bezier(.3,1.2,.5,1);transform-origin:50% 100%}
+#squadra .sq-prete svg{height:100%;overflow:visible}#squadra .sq-torcia{transition:transform .5s cubic-bezier(.3,1.3,.5,1);transform-origin:70px 74px}
+#squadra .gi-campo:not(.vedo) .sq-prete{opacity:.28;filter:blur(4px)}
+#squadra .fiato .sq-prete{transform:scale(1.08,1.12)}#squadra .fiato .sq-torcia{transform:rotate(-38deg) scale(1.35)}
+#squadra .sq-folla{position:absolute;left:0;bottom:0;width:100%;height:66%;transform:scale(calc(1 + .22*var(--vicino,0)));transform-origin:50% 100%;overflow:visible}
+#squadra .sq-orlo{fill:none;stroke:rgba(255,168,90,.5);stroke-width:2.500}
+#squadra .sq-occhi{opacity:0;transition:opacity .16s}#squadra .tace .sq-occhi{opacity:1}
+#squadra .canta .sq-testa path:first-child,#squadra .canta .sq-orlo{animation:sq-dondola 1.7s ease-in-out infinite alternate;animation-delay:calc(-1*var(--r))}
+@keyframes sq-dondola{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+#squadra .muove .sq-piazza{animation:sq-passo .62s ease-in-out infinite}
+@keyframes sq-passo{50%{transform:translateY(5px)}}
+#squadra .sq-piazza::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 90% at 50% 40%,transparent 40%,rgba(4,6,14,.86));opacity:0;transition:opacity .18s}#squadra .tace .sq-piazza::after{opacity:1}
+#squadra .sq-stato{position:absolute;left:262px;right:100px;top:58px;text-align:center;pointer-events:none;text-shadow:0 1px 5px #000,0 0 12px #000}
+#squadra .sq-stato em{font:italic 400 19px/1.2 "Playfair Display",Georgia,serif;color:#e8dcc0}
+#squadra .sq-stato strong{display:inline-block;font:400 29px/1.15 "Playfair Display",Georgia,serif;color:#fff1cc}#squadra .fiato .sq-stato strong{color:#ffc060}#squadra .sq-stato strong.male{color:#ff9c88}
+#squadra .sq-cammini{position:absolute;left:max(24px,env(safe-area-inset-left));top:104px;display:grid;gap:3px;padding:6px 10px 6px 0}
+#squadra .sq-cammini span{display:grid;grid-template-columns:66px 70px;align-items:center;gap:8px;font-size:14px;line-height:1.25;color:#e2d8c2;text-shadow:0 1px 3px #000,0 0 6px #000}
+#squadra .sq-cammini b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#squadra .sq-cammini i{height:5px;background:rgba(0,0,0,.6);overflow:hidden}#squadra .sq-cammini u{display:block;height:100%;background:#e0b064;transform-origin:0 0;transition:transform .5s}#squadra .sq-cammini .arrivato{color:#ffca6e}
+#squadra .sq-passi{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,62vw);height:72px;border:0;font:italic 400 23px/1 "Playfair Display",Georgia,serif;color:#fff1d2;background:linear-gradient(#8a5a2c,#472610);box-shadow:inset 0 1px 0 rgba(255,226,170,.45),0 6px 18px #000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#squadra .sq-passi.giu{background:linear-gradient(#5d3916,#8a5626);box-shadow:inset 0 4px 14px rgba(0,0,0,.6);color:#ffdf9c}#squadra .tace .sq-passi{filter:grayscale(.8) brightness(.6)}#squadra .sq-passi:disabled{background:rgba(20,14,10,.8);color:#ffca6e}
+@media (min-height:561px){#squadra .sq-stato{top:100px;left:24px;right:24px}#squadra .sq-stato em{font-size:26px}#squadra .sq-stato strong{font-size:50px}#squadra .sq-cammini{top:150px}#squadra .sq-cammini span{font-size:18px;grid-template-columns:90px 110px}#squadra .sq-passi{height:92px;bottom:34px;font-size:30px}}
+/* ---- il fregio dei sei servi ---- */
+#squadra[data-tipo=indizi]{--lato:270px;--dx:max(24px,env(safe-area-inset-right));--sx:max(20px,env(safe-area-inset-left))}
+#squadra[data-tipo=indizi] .gi-velo{background:radial-gradient(70% 90% at 30% 20%,rgba(214,180,120,.2),transparent 70%),linear-gradient(rgba(20,16,12,.5),rgba(8,6,5,.86))}
+#squadra .sq-fregio{position:absolute;left:var(--sx);right:calc(var(--dx) + var(--lato) + 18px);top:98px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 8px 0;background:linear-gradient(135deg,rgba(255,232,190,.3),transparent 40%,rgba(0,0,0,.5)),url(../art/materiali/rock_face-c.webp) 0 0/340px;box-shadow:0 12px 30px #000,inset 0 2px 0 rgba(255,236,200,.4),inset 0 -5px 12px rgba(0,0,0,.6)}
+#squadra .sq-fregio button{position:relative;min-width:0;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:stretch}
+#squadra .sq-fregio svg{flex:1;min-height:0;width:100%}
+#squadra .sq-fregio b{flex:none;height:34px;margin:0 3px 8px;display:grid;place-items:center;font:400 17px/1 "Playfair Display",Georgia,serif;color:#fbe6bb;background:rgba(14,10,7,.82);box-shadow:inset 0 2px 5px #000;text-shadow:0 1px 2px #000;white-space:nowrap}
+#squadra .sq-fregio .vuoto b{font-style:italic;font-size:14px;color:#b9ac94}
+#squadra .sq-fregio .pieno svg{filter:brightness(1.18)}
+#squadra .sq-fregio .scelto b{box-shadow:inset 0 0 0 2px #ffca6e;color:#ffca6e}
+#squadra .sq-mucchio{position:absolute;left:var(--sx);right:calc(var(--dx) + var(--lato) + 18px);bottom:max(10px,env(safe-area-inset-bottom));height:50px;display:flex;gap:6px}
+#squadra .sq-mucchio button{flex:1 1 0;min-width:0;max-width:120px;height:50px;padding:0 2px;border:0;font:400 18px/1 "Playfair Display",Georgia,serif;color:#23160c;background:linear-gradient(#e2cda0,#a98a5a);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px #000}
+#squadra .sq-mucchio .vuoto{font-style:italic;font-size:14.5px;background:linear-gradient(#93897a,#554c41);color:#fbf1dc}
+#squadra .sq-mucchio button[aria-pressed=true]{box-shadow:0 0 0 3px #ffca6e,0 4px 14px #000;transform:translateY(-4px)}
+#squadra .sq-righe{position:absolute;right:var(--dx);top:98px;width:var(--lato);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);overflow-y:auto;overscroll-behavior:contain}
+#squadra .sq-righe h4{margin:0 0 4px;font:italic 400 17px/1.2 "Playfair Display",Georgia,serif;color:#ffca6e}
+#squadra .sq-righe p{margin:0 0 5px;font-size:14.5px;line-height:1.27;color:#f3e9d2;text-shadow:0 1px 3px #000}#squadra .sq-righe .altrui{color:#c9bda4}#squadra .sq-righe .altrui b{font-weight:500;color:#e8c98a}
+#squadra .sq-incidi{position:absolute;right:var(--dx);width:var(--lato);bottom:max(10px,env(safe-area-inset-bottom));min-height:50px;display:flex;align-items:center;gap:12px}
+#squadra .sq-incidi button{flex:none;min-height:50px;min-width:130px}#squadra .sq-incidi p{margin:0;font-size:14.5px;line-height:1.25;color:#e9e2cf}
+@media (min-height:561px){#squadra[data-tipo=indizi]{--lato:380px;--dx:max(48px,calc(50vw - 660px));--sx:var(--dx)}#squadra .sq-fregio{top:max(150px,calc(100vh - 610px));bottom:150px}#squadra .sq-fregio b{height:52px;font-size:25px}#squadra .sq-fregio .vuoto b{font-size:19px}#squadra .sq-mucchio{bottom:50px;height:70px}#squadra .sq-mucchio button{height:70px;max-width:170px;font-size:25px}#squadra .sq-mucchio .vuoto{font-size:19px}#squadra .sq-righe{top:max(150px,calc(100vh - 610px));bottom:150px}#squadra .sq-righe h4{font-size:24px;margin-bottom:12px}#squadra .sq-righe p{font-size:19px;margin-bottom:13px}#squadra .sq-incidi{bottom:50px}#squadra .sq-incidi button{min-height:70px;min-width:180px}#squadra .sq-incidi p{font-size:18px}}
+/* ---- l'archivio di Dolmor: un raggio, le schegge, i nomi tutt'intorno ---- */
+#squadra[data-tipo=specchi] .gi-velo{background:linear-gradient(rgba(10,12,16,.55),rgba(8,9,12,.72)),url(../art/materiali/rock_face-c.webp) 0 0/420px;background-blend-mode:multiply}
+#squadra .sq-parete{position:absolute;left:calc(max(20px,env(safe-area-inset-left)) + 84px);right:calc(max(20px,env(safe-area-inset-right)) + 84px);top:124px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 34px);background:radial-gradient(90% 120% at 50% 40%,rgba(120,140,160,.12),rgba(0,0,0,.45));box-shadow:0 0 0 1px rgba(200,214,226,.22),inset 0 0 50px #000}
+#squadra .sq-detti{position:absolute;left:350px;right:100px;top:56px;height:36px;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 12px;font-size:13.5px;line-height:1.3;color:#e2ddd0;text-shadow:0 1px 3px #000}#squadra .sq-detti b{font-weight:500;color:#e8c98a}
+#squadra .sq-raggio{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#squadra .sq-raggio path{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#squadra .sq-raggio .alone{stroke:rgba(255,196,110,.34);stroke-width:15}#squadra .sq-raggio .filo{stroke:#fff0c8;stroke-width:3.500}
+#squadra .sq-raggio .nuovo{animation:sq-luce .45s ease-out}@keyframes sq-luce{from{opacity:.1}}
+#squadra .sq-crepa{position:absolute;left:-14px;width:18px;height:46px;margin-top:-23px;background:radial-gradient(closest-side,#fff6da,#ffbf62 45%,transparent)}
+#squadra .sq-ripiani span{position:absolute;display:flex;flex-direction:column;align-items:center;font:400 15px/1.1 "Playfair Display",Georgia,serif;color:#a4a9ae;text-shadow:0 1px 3px #000;white-space:nowrap}
+#squadra .sq-ripiani small{font:italic 400 12.5px/1 "Noto Serif",Georgia,serif}
+#squadra .sq-ripiani .su{bottom:calc(100% + 6px);transform:translateX(-50%)}#squadra .sq-ripiani .giu{top:calc(100% + 5px);transform:translateX(-50%)}
+#squadra .sq-ripiani .sx{right:calc(100% + 9px);transform:translateY(-50%);align-items:flex-end}#squadra .sq-ripiani .dx{left:calc(100% + 9px);transform:translateY(-50%);align-items:flex-start}
+#squadra .sq-ripiani .meta{color:#ffd58a;font-size:17px}#squadra .sq-ripiani .preso{color:#fff3cf;text-shadow:0 0 10px #ffb64a,0 1px 3px #000}
+#squadra .sq-ripiani .dorme{color:#ff9a86}
+#squadra .sq-ripiani .luce{color:#fff6dc;text-shadow:0 0 9px #ffb64a,0 1px 3px #000}
+#squadra .sq-schegge button{position:absolute;width:calc(100%/var(--w));height:calc(100%/var(--h));padding:0;border:0;background:none;display:grid;place-items:center}
+#squadra .sq-schegge svg{width:min(100%,54px);height:min(100%,54px);transition:transform .28s cubic-bezier(.3,1.3,.5,1);filter:brightness(.5)}
+#squadra .sq-schegge .girata svg{transform:rotate(90deg)}
+#squadra .sq-schegge .luce svg{filter:brightness(.85) drop-shadow(0 0 5px rgba(255,190,100,.6))}
+#squadra .sq-schegge .mia{background:radial-gradient(closest-side,rgba(130,206,226,.34),transparent)}#squadra .sq-schegge .mia svg{filter:brightness(1.1) drop-shadow(0 0 7px rgba(140,222,244,.9))}
+#squadra .sq-schegge em{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:500 13px/1 "Noto Serif",Georgia,serif;color:#c3c9cd;text-shadow:0 1px 2px #000,0 0 5px #000}
+#squadra .sq-schegge button:active svg{filter:brightness(1.4)}
+@media (min-height:561px){#squadra .sq-parete{left:max(170px,calc(50vw - 560px));right:max(170px,calc(50vw - 560px));top:190px;bottom:90px}#squadra .sq-schegge svg{width:104px;height:104px}#squadra .sq-ripiani span{font-size:21px}#squadra .sq-ripiani .meta{font-size:25px}#squadra .sq-ripiani small{font-size:16px}#squadra .sq-schegge em{font-size:17px}#squadra .sq-detti{font-size:18px;top:84px;height:52px}}
+/* ---- le conchiglie di Selvane: l'altare in mezzo, le proprie davanti ---- */
+#squadra[data-tipo=conchiglie] .gi-velo{background:radial-gradient(46% 52% at 50% 44%,rgba(120,190,206,.3),transparent 75%),linear-gradient(rgba(6,16,22,.6),rgba(3,8,12,.9))}
+#squadra .sq-altare{position:absolute;left:50%;top:92px;width:250px;height:126px;transform:translateX(-50%)}
+#squadra .sq-pietra{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(190,226,232,.4),transparent 14%,rgba(0,0,0,.7)),url(../art/materiali/rock_face-c.webp) 0 0/260px;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
+#squadra .sq-posata{position:absolute;left:50%;bottom:26px;width:100px;height:92px;transform:translateX(-50%);animation:sq-posa .35s ease-out}@keyframes sq-posa{from{transform:translate(-50%,-26px);opacity:0}}
+#squadra .sq-posata svg,#squadra .sq-mie svg{width:100%;height:100%;filter:drop-shadow(0 5px 8px #000)}
+#squadra .sq-voce-n{position:absolute;inset:0;opacity:0;transition:opacity .2s;background:radial-gradient(closest-side,rgba(4,14,20,.72),transparent)}#squadra .sq-voce-n.canta{opacity:1}
+#squadra .sq-voce-n i{position:absolute;width:13px;height:13px;margin:0 0 -6px -6px;border-radius:50%;opacity:0;background:#d6f4fa;box-shadow:0 0 10px 3px rgba(130,222,240,.8)}#squadra .sq-voce-n i.on{opacity:1;animation:sq-goccia .5s ease-out}
+@keyframes sq-goccia{from{transform:scale(2.4);opacity:.2}}
+#squadra .sq-dice{position:absolute;left:24px;right:24px;top:222px;margin:0;text-align:center;font:italic 400 18px/1.25 "Playfair Display",Georgia,serif;color:#e3eef0;text-shadow:0 1px 4px #000}#squadra .sq-dice strong{font-weight:400;color:#c4f0d6}#squadra .sq-dice strong.male{color:#ffab98}
+#squadra .sq-intorno{position:absolute;left:max(24px,env(safe-area-inset-left));top:104px;display:grid;gap:1px;font-size:14px;line-height:1.3;color:#a8bcc2;text-shadow:0 1px 3px #000}#squadra .sq-intorno b{display:inline-block;min-width:66px;font-weight:500;color:#dbe6e8}
+#squadra .sq-mie{position:absolute;left:max(24px,env(safe-area-inset-left));right:calc(max(24px,env(safe-area-inset-right)) + 200px);bottom:max(10px,env(safe-area-inset-bottom));height:118px;display:flex;justify-content:center;gap:8px}
+#squadra .sq-mie button{position:relative;flex:0 1 116px;min-width:0;padding:4px 4px 26px;border:0;background:none}
+#squadra .sq-mie b{position:absolute;left:0;right:0;bottom:4px;font:400 17px/1 "Playfair Display",Georgia,serif;color:#a9bcc4}
+#squadra .sq-mie .scelta{background:radial-gradient(closest-side,rgba(126,210,232,.45),transparent)}#squadra .sq-mie .scelta b{color:#fff}
+#squadra .sq-mie .zitta{opacity:.25}#squadra .sq-mie .posata svg{opacity:.15}
+#squadra .sq-posa{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 32px);width:186px}#squadra .sq-posa button{width:100%;min-height:56px;padding:0 8px;font-size:18px}#squadra .sq-posa button:disabled{opacity:.4}
+/* da soli le conchiglie sono dieci: due file */
+#squadra .sq-mie:has(button:nth-child(7)){height:132px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#squadra .sq-mie:has(button:nth-child(7)) button{height:64px;padding:2px 0 2px 26px}#squadra .sq-mie:has(button:nth-child(7)) b{right:auto;left:4px;bottom:22px}
+@media (min-height:561px){#squadra .sq-altare{top:150px;width:460px;height:270px}#squadra .sq-pietra{height:80px}#squadra .sq-posata{width:210px;height:192px;bottom:56px}#squadra .sq-voce-n i{width:20px;height:20px}#squadra .sq-dice{top:450px;font-size:27px}#squadra .sq-intorno{top:170px;font-size:19px}#squadra .sq-intorno b{min-width:100px}#squadra .sq-mie{height:210px;bottom:50px;right:320px}#squadra .sq-mie button{flex-basis:200px}#squadra .sq-mie b{font-size:24px}#squadra .sq-posa{width:270px;bottom:110px}#squadra .sq-posa button{min-height:76px;font-size:25px}#squadra .sq-mie:has(button:nth-child(7)){height:240px}#squadra .sq-mie:has(button:nth-child(7)) button{height:116px}#squadra .sq-mie:has(button:nth-child(7)) b{bottom:44px}}
 #squadra.coperto .gi-campo{visibility:hidden}
 @media (min-height:561px){#squadra .sq-foglio{top:84px;right:calc(max(20px,env(safe-area-inset-right)) + 300px)}#squadra .sq-lato{top:150px;width:280px;justify-content:center;gap:34px}#squadra .sq-parla{width:290px;min-height:90px}#squadra .sq-parla p{font-size:17px}#squadra .sq-vita{font-size:16px}#squadra .sq-croce{grid-template:repeat(3,72px)/repeat(3,80px)}#squadra .sq-cose em{font-size:18px}#squadra .sq-alto{top:84px}#squadra .sq-altri{top:120px}#squadra .sq-altri span{font-size:17px}}
-@media (prefers-reduced-motion:reduce){#squadra .sq-segno,#squadra .sq-candela{transition:none}}
+@media (min-height:561px){#squadra .sq-libro{top:20vh;bottom:32vh;width:min(900px,70vw)}#squadra .sq-prima{margin-bottom:26px}#squadra .sq-prima p,#squadra .sq-prima small{font-size:18px}#squadra .sq-voti{bottom:22vh;font-size:18px}#squadra .sq-risposte{bottom:10vh;width:min(900px,70vw)}#squadra .sq-risposte button{min-height:76px;font-size:26px}
+#squadra .sq-arco{top:150px;left:14vw;right:14vw;bottom:190px}#squadra .sq-conta{top:92px}#squadra .sq-conta strong{font-size:58px}#squadra .sq-batti{left:26vw;right:26vw;bottom:44px;height:100px}#squadra .sq-osso em{font-size:18px;height:24px}
+#squadra .mio .sq-turno{top:27vh}#squadra .mio .sq-eco{top:13vh}#squadra .sq-nomi{bottom:16vh}#squadra .sq-nomi button{min-height:84px;font-size:32px}#squadra .sq-parla-n{bottom:9vh;font-size:18px}#squadra .sq-turno{bottom:9vh}}
+@media (prefers-reduced-motion:reduce){#squadra .sq-posata,#squadra .sq-voce-n i.on{animation:none}#squadra .sq-schegge svg{transition:none}#squadra .sq-raggio .nuovo{animation:none}#squadra .canta .sq-testa path:first-child,#squadra .canta .sq-orlo,#squadra .muove .sq-piazza{animation:none}#squadra .sq-tuul{transition:none}#squadra .sq-sguardo.nuovo{animation:none}#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-frase.scrive{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}

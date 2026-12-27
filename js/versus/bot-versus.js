@@ -68,6 +68,13 @@
         if (vf && vuole) return { type: 'gioca', uid: vf.uid };
         return { type: 'passo' };
       }
+      if (R.puoPossedere(S, id)) return { type: 'possiedi' };
+      if (R.puoScommettere(S, id) && g.lumite >= 200) {
+        const pe = R.probEroe(S), sabota = gioc.some((x) => (carta(x.uid).bonus || 0) > 0);
+        if (sabota && car !== 'mercante' && pe > .5) return { type: 'scommetti', su: 'creature' };
+        if (pe > .25 && pe < .75) return { type: 'scommetti', su: pe >= .5 ? 'eroe' : 'creature' };
+      }
+      const puntato = sc.scommesse[id] && sc.scommesse[id].su === 'creature';
       // Rivale: affossa chi è vicino al fondo se sta vincendo
       const eroe = S.giocatori.find((x) => x.id === sc.eroe);
       // Lusinga: lo sciacallo ruba i patti altrui (per tradirli), il mercante quelli generosi
@@ -76,7 +83,7 @@
       // Cappio: taglia l'alleato di chi sta per vincere
       const cap = gioc.find((x) => carta(x.uid).tipo === 'cappio');
       if (cap && fe > fc && eroe.strato >= g.strato - CH.distacco && (car !== 'mercante' || eroe.strato >= 8)) return { type: 'gioca', uid: cap.uid };
-      if (fe > fc + CH.affossa && eroe.strato >= g.strato - CH.distacco) {
+      if (fe > fc + CH.affossa && (puntato || eroe.strato >= g.strato - CH.distacco)) {
         const pot = gioc.find((x) => carta(x.uid).tipo === 'potenziamento' && carta(x.uid).bonus > 0);
         if (pot) return { type: 'gioca', uid: pot.uid, i: 0 };
         const mon = gioc.find((x) => carta(x.uid).tipo === 'monouso' && carta(x.uid).bonus);
@@ -100,19 +107,20 @@
       if (x.azione === 'usa' && (c.tipo !== 'monouso' || g.san <= K.SAN_MAX - c.cura)) return { type: 'usa', uid: x.uid };
       if (x.azione === 'furto') { const t = S.giocatori.filter((y) => y.id !== id && y.mano.length).sort((a, b) => (b.strato - a.strato) || (b.mano.length - a.mano.length))[0]; if (t) return { type: 'furto', uid: x.uid, a: t.id }; }
     }
-    if (g.lumite >= K.COSTO_STRATO && g.strato < 11) return { type: 'compra_strato' };
+    if (g.lumite >= (R.leggeDi(S).costoStrato || K.COSTO_STRATO) && g.strato < 11) return { type: 'compra_strato' };
     // Sussurri sul leader
     const sus = gioc.find((x) => x.azione === 'sussurro');
     if (sus) { const altri = S.giocatori.filter((x) => x.id !== id && !x.perduto).sort((a, b) => b.strato - a.strato); if (altri[0] && altri[0].strato >= g.strato) return { type: 'sussurro', uid: sus.uid, a: altri[0].id }; }
     if (f === 'scelta') {
       const mia = R.forzaPropria(g) - (g.malus || 0);
       const G = R.guardianoDi(S), rischio = G.perdita === 'precipita' ? 3 : 1;
-      if (g.strato >= 11 && mia + R.sigilloDi(S) * (g.sigilli || 0) >= G.forza + R.extraGuardiano(S) + rischio) return { type: 'guardiano' };
+      if ((g.strato >= 11 || R.fondoSale(S)) && mia + R.daLegge(S, g) + R.sigilloDi(S) * (g.sigilli || 0) >= G.forza + R.extraGuardiano(S) + rischio) return { type: 'guardiano' };
       const cr = g.mano.filter((u) => carta(u).tipo === 'creatura').sort((a, b) => carta(a).forza - carta(b).forza)[0];
-      if (cr && carta(cr).forza <= mia - 2 && g.san > 6) return { type: 'sfida', uid: cr };
+      if (cr && carta(cr).forza + (R.leggeDi(S).forzaCreature || 0) <= mia - 2 && g.san > 6) return { type: 'sfida', uid: cr };
       return { type: 'fruga' };
     }
     if (f === 'pegno') {
+      if (S.turno.preda && K.bonusBestia(S.turno.preda) > K.bonusBestia(g.bestia)) return { type: 'incatena' };
       if (!S.turno.stigmaPreso && g.stigmi.length === 0 && g.san > 12 && g.strato >= 4) return { type: 'abbraccia_stigma' };
       if (g.mano.length > K.MANO_MAX) {
         const val = (u) => K.pregio(u) * (car === 'sciacallo' && ['potenziamento', 'richiamo', 'voltafaccia', 'cappio', 'lusinga', 'sussurro'].includes(carta(u).tipo) && (carta(u).bonus || 1) > 0 ? 2 : 1);

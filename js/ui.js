@@ -1782,7 +1782,7 @@ if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
   /* nei giochi di squadra i compagni finti sono pronti quando lo sei tu, muovono le loro leve dopo un po' e «gridano» gli ordini per le tue */
   if(Q.has('segui')&&C.SCENE[k].gioco){APP.gridaDemo=true;const visti={};let mossoAlle=0;setInterval(()=>{const g=S0.c.gioco;if(C.gioco(S0)!==k)return;
-    if(SQ_SQUADRA5E.TIPI[SQ_GIOCHI5E.def(k).tipo]){if(!g?.via&&!document.querySelector('#squadra:not(.coperto)')&&!g?.pronti?.d0||Date.now()<mossoAlle+(g?.tipo==='candele'?0:1900))return;const m=SQ_GIOCHI5E.compagno(S0,k,C.presenti(S0),'d0',Date.now());if(m){const {pid,...a}=m;mossoAlle=Date.now();C.applica(S0,{type:'gioco',pid,...a},{dev:S0.pgs[pid].owner});cambiato()}return}
+    if(SQ_SQUADRA5E.TIPI[SQ_GIOCHI5E.def(k).tipo]){if(!g?.via&&!document.querySelector('#squadra:not(.coperto)')&&!g?.pronti?.d0||Date.now()<mossoAlle+({candele:0,ritmo:0,stella:0,registro:300}[g?.tipo]??1900))return;const m=SQ_GIOCHI5E.compagno(S0,k,C.presenti(S0),'d0',Date.now());if(m){const {pid,...a}=m;mossoAlle=Date.now();C.applica(S0,{type:'gioco',pid,...a},{dev:S0.pgs[pid].owner});cambiato()}return}
     if(!g||g.tipo!=='manovra')return;const fa=(id,a)=>{C.applica(S0,{type:'gioco',pid:id,...a},{dev:S0.pgs[id].owner});cambiato()};
     if(!g.via){const id=S0.membri.find(i=>i!=='d0'&&!g.pronti[i]);if(g.pronti.d0&&id)fa(id,{k:'pronto'});return}
     for(const [p,o] of Object.entries(g.ordini)){const l=g.leve[o.c];if(l.pid==='d0')continue;visti[o.n]=visti[o.n]||Date.now()+(p==='d0'?1800:4200)+o.attesa;if(Date.now()>visti[o.n])return fa(l.pid,{k:'leva',leva:o.c,v:o.v})}},300)}
