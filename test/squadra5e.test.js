@@ -195,3 +195,19 @@ test('specchi: ognuno le sue schegge, chi si sveglia resta segnato, la rete non 
  assert.equal(S.c.giochi.c07_archivio,'male');
 });
 test('con la luce tra i due nomi si passa senza dado e senza scontro',()=>{const S=tavolo(2,'c07_archivio'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c07_maestra_letta=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/passate al buio/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro)});
+
+test('conchiglie: le due metà stanno sempre in mano a persone diverse, le voci sono tutte diverse, si finisce da uno a otto',()=>{
+ for(let s=1;s<=200;s++){const l=Q.vociDi('c12_voci',s,8);assert.equal(new Set(l.map(x=>x.join())).size,8);assert.ok(l.every(m=>m.length===5&&m.every(v=>v in Q.NOTE)))}
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c12_voci',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));const v=Object.keys(S.pgs).map(id=>C.vistaGioco(S,id));
+  assert.ok(v.every(x=>x.mie.length>=2));assert.equal(v.flatMap(x=>x.mie).length,Math.max(5,n)*2);if(n>1)assert.ok(v.every(x=>new Set(x.mie.map(c=>c.voce.join())).size===x.mie.length),'mai due uguali in mano');
+  let g=0;while(C.gioco(S)&&g++<60){const {pid,...a}=mossa(S);assert.ok(!fa(S,pid,a))}assert.equal(S.c.giochi.c12_voci,'bene','in '+n);assert.equal(S.c.gioco.errori,0)}
+});
+test('conchiglie: si posa una a testa, si può riprendere, la rete non sbaglia per voi',()=>{
+ const S=tavolo(3,'c12_voci',2),g=()=>S.c.gioco;for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});
+ for(const v of [-1,10,'0',null])assert.ok(fa(S,0,{k:'posa',v,da:0}));assert.ok(fa(S,0,{k:'posa',v:1,da:0}),'non è sua');
+ fa(S,0,{k:'posa',v:0,da:0});assert.equal(g().altare.s,0);fa(S,0,{k:'posa',v:0,da:0});assert.equal(g().giro,1);fa(S,0,{k:'posa',v:3,da:1});assert.equal(g().altare.s,3,'cambia la sua');fa(S,1,{k:'riprendi',da:2});assert.ok(g().altare);fa(S,0,{k:'riprendi',da:2});assert.equal(g().altare,null);
+ fa(S,0,{k:'posa',v:0,da:3});fa(S,2,{k:'posa',v:2,da:3});assert.equal(g().errori,0,'pensata prima: niente');fa(S,2,{k:'posa',v:2,da:4});assert.equal(g().errori,1);assert.equal(g().altare,null);
+ fa(S,0,{k:'posa',v:0,da:5});fa(S,1,{k:'posa',v:1,da:6});assert.deepEqual(g().zitte,[0,1]);
+ for(let k=0;k<2;k++){fa(S,0,{k:'posa',v:3,da:g().giro});fa(S,1,{k:'posa',v:4,da:g().giro})}assert.equal(S.c.giochi.c12_voci,'male');
+});
+test('riunite le voci si ascolta il respiro senza dado e senza scontro',()=>{const S=tavolo(2,'c12_voci'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c12_voci_riunite=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/senza rispondere/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro)});

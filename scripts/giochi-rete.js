@@ -3,7 +3,7 @@
    Con «peer» usa la rete vera (server pubblico 0.peerjs.com); senza, il canale di prova fra schede. */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c07_archivio,c10_piazza,c13_ingresso,c15_rito,c16_chiusa,c21_ritmo,c22_archivio,c24_scontro_mente').split(',');
+const VERA = process.argv.includes('peer'), scene = (process.argv.slice(2).find((a) => /^c\d/.test(a)) || 'c04_mappa,c07_archivio,c10_piazza,c12_voci,c13_ingresso,c15_rito,c16_chiusa,c21_ritmo,c22_archivio,c24_scontro_mente').split(',');
 const R = path.join(__dirname, '..'), T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2' };
 const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURIComponent(q.url.split('?')[0])), (e, b) => {
   if (e) { r.writeHead(404); return r.end(); }
@@ -48,6 +48,10 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURICompon
         if (!g.via || Date.now() - (fatti.t || 0) < 300) return; fatti.t = Date.now(); const L = window.SQ_SQUADRA5E.filaDi(GI.def(id), id, S.c.seme), mio = C.presenti(S).findIndex((p) => p.id === io), v = L.dove.findIndex((p, v) => g.fila[p] !== v && v % 3 === mio);
         if (v >= 0) { if (premi(`[data-sq=nome][data-v="${v}"][aria-pressed=false]`) || g.fila.includes(v)) premi(`[data-sq=posto-fila][data-p="${L.dove[v]}"]`); } else if (L.dove.every((p, v) => g.fila[p] === v)) premi('[data-sq=incidi]');
         return;
+      }
+      if (g?.tipo === 'conchiglie') {
+        const m = g.via && GI.compagno(S, id, C.presenti(S), null, Date.now()); if (!m || m.pid !== io || Date.now() - (fatti.t || 0) < 350) return; fatti.t = Date.now();
+        premi(`[data-sq=ascolta][data-v="${m.v}"]`); premi('[data-sq=posa]'); return;
       }
       if (g?.tipo === 'registro') { if (g.via && g.voti[io] === undefined) premi(`[data-sq=voto][data-v="${+g.righe[g.qui].vero}"]`); return; }
       const m = GI.compagno(S, id, C.presenti(S), null, Date.now());
