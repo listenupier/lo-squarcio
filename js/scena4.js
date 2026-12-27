@@ -211,7 +211,8 @@
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
           outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
-          outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);
+          outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);${o.viva ? 'outgoingLight+=vLume*uCalda*vec3(1.9,1.5,1.2);' : ''} // i vetri accesi superano il bianco: il passaggio finale li fa brillare
+
           // lontano si perde nella nebbia, il primo piano affonda nel nero
           outgoingLight=mix(outgoingLight,mix(${rgb(0x090807)},${rgb(0x4a4741)},dietro),via*mix(.96,.72,dietro));
           outgoingLight*=1.+rumore(gl_FragCoord.xy)*.09${o.viva ? '*uGrana' : ''};
@@ -235,9 +236,9 @@
   function vesteLiquido(THREE, l, o) {
     return new THREE.ShaderMaterial({
       transparent: Boolean(o.sfuma || l.nebbia), depthWrite: !l.nebbia,
-      uniforms: { uTempo: o.tempo, uAssi: assiUniform(o.giro), uVivo: { value: 1 }, uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uFondo: { value: l.fondo }, uChiaro: { value: l.chiaro }, uLento: { value: l.lento } },
+      uniforms: { uTempo: o.tempo, uAssi: assiUniform(o.giro), uVivo: { value: 1 }, uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uFondo: { value: l.fondo }, uChiaro: { value: l.chiaro }, uLento: { value: l.lento }, uQuotaA: { value: o.quota ?? l.quota }, ...(o.viva && o.viva.uniformi) },
       vertexShader: 'attribute float riva;varying float vRiva;varying vec2 vP;void main(){vRiva=riva;vec4 m=modelMatrix*vec4(position,1.);vP=m.xz;gl_Position=projectionMatrix*viewMatrix*m;}',
-      fragmentShader: `varying float vRiva;varying vec2 vP;uniform float uTempo;uniform float uLento;uniform sampler2D uBuio;uniform vec2 uMisura;uniform vec3 uFondo;uniform vec3 uChiaro;${GLSL}
+      fragmentShader: `varying float vRiva;varying vec2 vP;uniform float uTempo;uniform float uLento;uniform sampler2D uBuio;uniform vec2 uMisura;uniform vec3 uFondo;uniform vec3 uChiaro;uniform float uQuotaA;${GLSL}${o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA : ''}
         float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
         float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
         void main(){
@@ -256,7 +257,8 @@
           float riga=smoothstep(.03,.09,mosso)*(1.-smoothstep(.11,.2,mosso));
           float eco=smoothstep(.3,.36,mosso)*(1.-smoothstep(.38,.46,mosso))*.35;
           vec3 c=uFondo*(1.+1.4*n(q*.9))+uChiaro*(onda*.8+riga*1.1+eco+.12)*luce;`}
-          c*=1.+rumore(gl_FragCoord.xy)*.09;
+          ${o.viva && !l.brace && !l.nebbia ? root.SQ_LUCE4.LUCE_ACQUA : o.viva && l.brace ? 'c=esciF(ariaF(lineare(c)*2.6,vec3(vP.x,0.,vP.y)));' : ''}
+          c*=1.+rumore(gl_FragCoord.xy)*${o.viva ? '.02' : '.09'};
           ${o.sfuma || l.nebbia ? 'vec2 qF=max(abs(vP)-uMisura*.5,0.);float alfa=1.-smoothstep(2.4,4.5,length(qF));' : ''}
           gl_FragColor=vec4(c,${l.nebbia ? 'alfa*smoothstep(0.,.55,vRiva)*(.55+.4*f)' : o.sfuma ? 'alfa' : '1.'});
           #include <encodings_fragment>
@@ -281,7 +283,7 @@
           outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),3.)*max(0.,dot(nN,dL))*vec3(.3,.28,.23)*${o.ossa ? '.3' : '1.'};` : o.modello ? `vec3 nN=normalize(vNorma+1e-5);vec3 dL=normalize(vec3(uAssi.x*6.-uAssi.z*1.5,9.,uAssi.y*6.-uAssi.w*1.5));
           l=pow(l,.8)*(.5+1.*max(0.,dot(nN,dL)));outgoingLight=mix(rampa(l*1.05),outgoingLight,.2);outgoingLight+=pow(1.-abs(dot(nN,normalize(cameraPosition-vPosto))),2.5)*max(0.,dot(nN,dL))*vec3(.5,.46,.38);` : `outgoingLight=pow(outgoingLight,vec3(2.1))*${ESPOSIZIONE};l=chiaroreV(outgoingLight);outgoingLight=mix(l*vec3(1.04,1.,.92),outgoingLight,uVivo)+.008;
           float filo=diffuseColor.a*(1.-texture2D(map,vUv+vec2(uLato*.014,.009)).a);outgoingLight+=filo*vec3(.26,.24,.2)*smoothstep(.15,.7,vQuota);`}
-          outgoingLight*=quanta*(1.+rumore(gl_FragCoord.xy)*.09);${o.viva && !o.eroe ? (o.modello ? root.SQ_LUCE4.LUCE_MODELLO : root.SQ_LUCE4.LUCE_FIGURA) : ''}
+          outgoingLight*=quanta*(1.+rumore(gl_FragCoord.xy)*.09);${o.viva && (!o.eroe || o.ossa) ? (o.ossa ? root.SQ_LUCE4.LUCE_CORPO : o.modello ? root.SQ_LUCE4.LUCE_MODELLO : root.SQ_LUCE4.LUCE_FIGURA) : ''}
           #include <output_fragment>`);
     };
     mat.customProgramCacheKey = () => 'figura4' + (o.ossa ? 'O' : o.eroe ? 'E' : o.modello ? 'M' : 'D') + (o.viva ? 'V' : '');

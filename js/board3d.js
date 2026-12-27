@@ -952,7 +952,7 @@
         };
         const tieni = (nome, fa) => { if (!geometrie.has(nome)) geometrie.set(nome, fa()); return geometrie.get(nome); };
         const geo = tieni('corpo3d/' + chi, () => K.geometria(THREE, dati, false)), ossa = K.ossatura(THREE);
-        const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa });
+        const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa, viva: o.ossa ? viva : null });
         const scuro = () => new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth });
         // tante parti si sovrappongono: col minimo il pavimento si scurisce una volta sola
         const nero = () => new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
@@ -1561,7 +1561,7 @@
     function vestiLuogo(luogo, stratoIdx, mappa) {
       const { cols, rows } = mappa, sp = luogo.forma.specchio;
       if (luogo.acqua) {
-        const acqua = new THREE.Mesh(root.SQ_TERRA4.geometriaSpecchio(THREE, null, 0, luogo.acqua), S4().vesteLiquido(THREE, S4().liquido(sp.tipo), { tempo: tempoLiquido, buio: state.buio, cols, rows, giro: state.giro, sfuma: true }));
+        const acqua = new THREE.Mesh(root.SQ_TERRA4.geometriaSpecchio(THREE, null, 0, luogo.acqua), S4().vesteLiquido(THREE, S4().liquido(sp.tipo), { tempo: tempoLiquido, buio: state.buio, cols, rows, giro: state.giro, sfuma: true, viva, quota: sp.quota }));
         acqua.renderOrder = -1;
         mapGroup.add(acqua);
       }
@@ -1736,7 +1736,7 @@
         if (luogo) vestiLuogo(luogo, stratoIdx, mappa);
         const l = state.v4 && S4().liquido(amb.pericolo);
         if (l && celle.some((r) => r.includes(2))) {
-          const acqua = new THREE.Mesh(root.SQ_TERRA4.geometriaSpecchio(THREE, mappa, l.quota), S4().vesteLiquido(THREE, l, { tempo: tempoLiquido, buio: state.buio, cols, rows, giro: state.giro }));
+          const acqua = new THREE.Mesh(root.SQ_TERRA4.geometriaSpecchio(THREE, mappa, l.quota), S4().vesteLiquido(THREE, l, { tempo: tempoLiquido, buio: state.buio, cols, rows, giro: state.giro, viva }));
           acqua.renderOrder = -2;
           mapGroup.add(acqua);
         }
@@ -1749,7 +1749,7 @@
       for (let x = 1; x < cols; x++) gridPoints.push(new THREE.Vector3(x - halfW, 0.01, -halfH), new THREE.Vector3(x - halfW, 0.01, halfH));
       for (let y = 1; y < rows; y++) gridPoints.push(new THREE.Vector3(-halfW, 0.01, y - halfH), new THREE.Vector3(halfW, 0.01, y - halfH));
       const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const grid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0xb9b3aa, transparent: true, opacity: viva ? 0.55 : state.v4 ? 0.3 : 0.2, depthWrite: false }));
+      const grid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0xb9b3aa, transparent: true, opacity: viva ? 0.2 : state.v4 ? 0.3 : 0.2, depthWrite: false }));
       grid.renderOrder = -1;
       mapGroup.add(grid);
 
@@ -1826,7 +1826,7 @@
       requestRender();
     }
 
-    const opacitaCella = () => (state.v4 ? 0.2 : OPACITA_CELLA);
+    const opacitaCella = () => (viva ? 0.07 : state.v4 ? 0.2 : OPACITA_CELLA); // con la luce viva basta un velo: di più spegnerebbe buio e ombre
     function evidenziaCelle(celleMovimento = [], celleAttacco = [], opz = {}) {
       if (!state.mappa) return;
       const attivo = state.tokens.find((t) => t.turno);
