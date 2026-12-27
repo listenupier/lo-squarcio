@@ -81,3 +81,24 @@ test('ogni cosa in vendita ha la sua figura, registrata e su disco', () => {
   const ids = [...Object.keys(D5.ARMI), ...Object.keys(D5.ARMATURE), ...SQ.pozioni5e({ fama: 0 }).map((x) => x.id)];
   for (const id of ids) { assert.ok(fs.existsSync(path.join(__dirname, `../art/o_${id}.webp`)), 'manca o_' + id); assert.match(src, new RegExp(`\\b${id}\\b`), 'non registrata ' + id); }
 });
+
+test('ogni arma ha i tre aspetti da potenziata, fatti dal disegno che c\'è adesso', () => {
+  const reg = require('../scripts/oggetti3d/potenziate.json'), crypto = require('node:crypto');
+  const IMG = {}; new Function('window', fs.readFileSync(path.join(__dirname, '../js/img.js'), 'utf8') + ';').call(IMG, IMG);
+  for (const id of Object.keys(D5.ARMI)) {
+    const f = path.join(__dirname, `../art/o_${id}.webp`);
+    assert.equal(crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex'), reg[id], `${id} ha un disegno nuovo: rilanciare scripts/oggetti3d/potenzia.py ${id}`);
+    for (const g of [1, 2, 3]) { assert.ok(fs.existsSync(path.join(__dirname, `../art/o_${id}_${g}.webp`)), `${id} +${g}`); assert.ok(IMG.SQ_IMG.ha(`o_${id}_${g}`), `${id} +${g} non registrata`); }
+  }
+});
+
+test('l\'arma potenziata si vede diversa nel negozio, la tempra la colora, e si sceglie quella da tenere in mano', () => {
+  const IMG = {}; new Function('window', fs.readFileSync(path.join(__dirname, '../js/img.js'), 'utf8') + ';').call(IMG, IMG); globalThis.SQ_IMG = IMG.SQ_IMG;
+  try {
+    assert.match(N.immagine('spadone', '', 2), /o_spadone_2\.webp/); assert.match(N.immagine('spadone'), /o_spadone\.webp/);
+    assert.match(N.immagine('spadone', '', 3, 'brace'), /tp-brace.*o_spadone_3/);
+    const p = eroe('muro', { armi: ['spada_lunga', 'spadone'], potenz: { spadone: 3 } });
+    const h = N.vista({ p, S: { fama: 0 }, campo: false, tab: 'mie', scelta: 'arma:spadone', SQ, OGGETTI: SQ_DATA.OGGETTI });
+    assert.match(h, /in mano/); assert.match(h, /impugna5e/); assert.match(h, /ng-gradi/); assert.match(h, /Anche di striscio/);
+  } finally { delete globalThis.SQ_IMG; }
+});

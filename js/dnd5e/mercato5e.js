@@ -16,6 +16,7 @@
   /* al mercante del campo tutto costa di più: la merce è scesa con lui */
   const RICARICO_CAMPO = 1.5;
 
+  const costoArma = (a) => a.prezzo || PREZZO_ARMA[a.cat] || 30;
   const prezzo = (base, campo) => Math.round(base * (campo ? RICARICO_CAMPO : 1));
 
   const R5 = () => (isNode ? require('./rules5e.js') : root.SQ_RULES5E);
@@ -48,7 +49,7 @@
       voci.push({
         k: 'arma:' + a.id, tipo: 'arma', id: a.id, nome: a.nome,
         desc: `${a.danno[0]}d${a.danno[1]} ${a.dannoTipo}${a.tipo === 'distanza' ? ' · a distanza' : ''}`,
-        prezzo: prezzo(PREZZO_ARMA[a.cat] || 30, campo),
+        prezzo: prezzo(costoArma(a), campo),
         motivo: giaTua ? "Ce l'hai già" : armi.length >= MAX_ARMI ? `Porti già ${MAX_ARMI} armi` : ''
       });
     }
@@ -67,7 +68,7 @@
   /* la merce che questa classe non sa usare: si vede, ma non si compra */
   function altrui(p, opz = {}) {
     const D = D5(), campo = Boolean(opz.campo);
-    return Object.values(D.ARMI).filter((a) => !saUsareArma(p, a)).map((a) => ({ k: 'arma:' + a.id, tipo: 'arma', id: a.id, nome: a.nome, prezzo: prezzo(PREZZO_ARMA[a.cat] || 30, campo) }))
+    return Object.values(D.ARMI).filter((a) => !saUsareArma(p, a)).map((a) => ({ k: 'arma:' + a.id, tipo: 'arma', id: a.id, nome: a.nome, prezzo: prezzo(costoArma(a), campo) }))
       .concat(Object.values(D.ARMATURE).filter((a) => !saUsareArmatura(p, a)).map((a) => {
         const t = a.tipo === 'scudo' ? 'scudo' : 'armatura';
         return { k: t + ':' + a.id, tipo: t, id: a.id, nome: a.nome, prezzo: prezzo(PREZZO_ARMATURA[a.id] || 60, campo) };
@@ -77,7 +78,21 @@
   /* quanto dà il mercante per un'arma usata: metà del prezzo di città, ovunque */
   function valore(k) {
     const a = D5().ARMI[String(k).replace(/^arma:/, '')];
-    return a ? Math.floor((PREZZO_ARMA[a.cat] || 30) / 2) : 0;
+    return a ? Math.floor(costoArma(a) / 2) : 0;
+  }
+
+  /* l'arma in mano è la prima dell'elenco: è quella che si usa per prima nello scontro */
+  function tieni(p, id) {
+    if (!(p.armi || []).includes(id)) return "Non ce l'hai";
+    p.armi = [id, ...p.armi.filter((x) => x !== id)];
+    return null;
+  }
+  /* un'arma nuova va subito in mano se fa più danni di quella che si tiene, e dello stesso genere (da vicino o da lontano) */
+  function vaInMano(p, id) {
+    const D = D5(), CR = isNode ? require('./creatura5e.js') : root.SQ_CREATURA5E, ora = p.armi[0];
+    if (!p.stats || !D.ARMI[ora] || D.ARMI[ora].tipo !== D.ARMI[id].tipo) return false;
+    const media = (x) => { const [n, f, b] = CR.attaccoDaArma(p, x).danno; return n * (f + 1) / 2 + b; };
+    return media(id) > media(ora);
   }
 
   /* vende un'arma (così si libera uno dei 4 posti). Torna null se riuscito, altrimenti il motivo. */
@@ -100,7 +115,10 @@
     if (v.motivo) return v.motivo;
     if ((p.lumite || 0) < v.prezzo) return 'Lumite insufficiente';
     p.lumite -= v.prezzo;
-    if (v.tipo === 'arma') p.armi = [...(p.armi || []), v.id];
+    if (v.tipo === 'arma') {
+      p.armi = [...(p.armi || []), v.id];
+      if (vaInMano(p, v.id)) tieni(p, v.id);
+    }
     else if (v.tipo === 'scudo') p.scudo = true;
     else {
       p.armatura = v.id;
@@ -123,7 +141,7 @@
     return meglio;
   }
 
-  const SQ_MERCATO5E = { catalogo, altrui, compra, vendi, valore, consiglio, saUsareArma, saUsareArmatura, MAX_ARMI, RICARICO_CAMPO };
+  const SQ_MERCATO5E = { catalogo, altrui, compra, vendi, tieni, valore, consiglio, saUsareArma, saUsareArmatura, MAX_ARMI, RICARICO_CAMPO };
   if (isNode) module.exports = SQ_MERCATO5E;
   else root.SQ_MERCATO5E = SQ_MERCATO5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

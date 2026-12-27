@@ -11,9 +11,15 @@
   const e = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const az = (a, testo, cls, off) => `<button type="button" class="ng-bt ${cls || ''}" data-a='${e(JSON.stringify(a))}'${off ? ' disabled' : ''}>${testo}</button>`;
 
-  /* figura di un oggetto: il disegno se c'è (art/o_<id>.webp), altrimenti l'icona di riserva di ui.js */
-  function immagine(id, cls) {
-    const IMG = root.SQ_IMG, c = 'ng-fig ' + (cls || '');
+  const SP = () => (node ? require('./dnd5e/armi-speciali5e.js') : root.SQ_SPECIALI5E);
+  /* figura di un oggetto: il disegno se c'è (art/o_<id>.webp), altrimenti l'icona di riserva di ui.js.
+     grado 1-3: l'arma potenziata ha il suo disegno (o_<id>_<grado>); tempra: un alone del suo colore */
+  function immagine(id, cls, grado, tempra) {
+    const IMG = root.SQ_IMG, c = 'ng-fig ' + (cls || '') + (tempra ? ' tp-' + e(tempra) : ''), spec = SP() && SP().def(id);
+    if (IMG && IMG.ha && grado) {
+      const di = (x) => (IMG.ha(`o_${x}_${grado}`) ? `o_${x}_${grado}` : ''), f = di(id) || (spec && !IMG.ha('o_' + id) && di(spec.base));
+      if (f) return `<img class="${c}" src="${e(IMG.url(f))}" alt="" loading="lazy" decoding="async">`;
+    }
     if (IMG && IMG.ha && IMG.ha('o_' + id)) return `<img class="${c}" src="${e(IMG.url('o_' + id))}" alt="" loading="lazy" decoding="async">`;
     return `<span class="${c} ng-ris">${SQ_NEGOZIO.riserva ? SQ_NEGOZIO.riserva('o_' + id, '') : ''}</span>`;
   }
@@ -55,7 +61,7 @@
       });
     }
     if (tab === 'mie') {
-      const armi = (p.armi || []).filter((id) => D5().ARMI[id]).map((id) => ({ k: 'arma:' + id, id, tipo: 'arma', nome: D5().ARMI[id].nome + piu(p, id), riga: 'Danni ' + tratto(danni(p, id)), stato: 'mia', vale: (p.armi || []).length > 1 ? M.valore('arma:' + id) : 0 }));
+      const armi = (p.armi || []).filter((id) => D5().ARMI[id]).map((id, i) => ({ k: 'arma:' + id, id, tipo: 'arma', mano: i === 0, g: (p.potenz || {})[id] || 0, tm: tempraDi(p, id), nome: D5().ARMI[id].nome + piu(p, id), riga: 'Danni ' + tratto(danni(p, id)), stato: 'mia', vale: (p.armi || []).length > 1 ? M.valore('arma:' + id) : 0 }));
       const arm = p.armatura && D5().ARMATURE[p.armatura] ? [{ k: 'armatura:' + p.armatura, id: p.armatura, tipo: 'armatura', nome: D5().ARMATURE[p.armatura].nome + piu(p, 'armatura'), riga: 'La indossi', stato: 'mia', vale: 0 }] : [];
       const scudo = p.scudo ? [{ k: 'scudo:scudo', id: 'scudo', tipo: 'scudo', nome: 'Scudo', riga: 'Lo porti al braccio', stato: 'mia', vale: 0 }] : [];
       const visti = {}; (p.zaino || []).forEach((id) => { visti[id] = (visti[id] || 0) + 1; });
@@ -69,13 +75,14 @@
     const o = (a, b) => (a.stato === 'tuo') - (b.stato === 'tuo') || a.prezzo - b.prezzo;
     return mia.sort(o).concat(altri.sort(o));
   }
+  const tempraDi = (p, id) => { const A = node ? require('./dnd5e/albero5e.js') : root.SQ_ALBERO5E; return (A && A.tempraDi(p, id)) || ''; };
   const piu = (p, k) => ((p.potenz || {})[k] ? ' +' + p.potenz[k] : '');
   const tratto = (d) => (d ? (d.min === d.max ? String(d.min) : `${d.min}–${d.max}`) : '');
 
   function carta(v, scelta, p) {
     const poco = v.stato === '' && (p.lumite || 0) < v.prezzo;
     const sotto = v.stato === 'arrivo' ? `<span class="ng-tra">Arriva ${arrivo(v.tra)}</span>` : v.stato === 'tuo' ? '<span class="ng-tua">Ce l\'hai già</span>' : v.stato === 'mia' ? (v.vale ? `<span class="ng-pr">vale ${moneta}${v.vale}</span>` : '') : v.stato === 'altrui' ? '' : `<span class="ng-pr${poco ? ' poco' : ''}">${moneta}${v.prezzo}</span>`;
-    return `<button type="button" class="ng-carta ng-${v.stato || 'vende'}" data-u="negozio:${e(v.k)}" aria-pressed="${scelta === v.k}">${immagine(v.id)}${v.ne ? `<i class="ng-ne">${v.ne}</i>` : ''}<span class="ng-nm">${e(v.nome)}</span><span class="ng-ri">${e(v.riga)}</span>${sotto}</button>`;
+    return `<button type="button" class="ng-carta ng-${v.stato || 'vende'}" data-u="negozio:${e(v.k)}" aria-pressed="${scelta === v.k}">${immagine(v.id, '', v.g, v.tm)}${v.mano ? '<i class="ng-mano">in mano</i>' : ''}${v.ne ? `<i class="ng-ne">${v.ne}</i>` : ''}<span class="ng-nm">${e(v.nome)}</span><span class="ng-ri">${e(v.riga)}</span>${sotto}</button>`;
   }
 
   /* barra di confronto: quello che hai (osso) e quello che stai guardando (rosso) */
@@ -85,16 +92,25 @@
     return `<div class="ng-conf"><div><span>${e(nomeB)}</span><i style="--q:${q(b)}%" class="ng-new"></i><b>${b}</b></div><div><span>${e(nomeA)}</span><i style="--q:${q(a)}%"></i><b>${a}</b></div>${d ? `<p class="${d > 0 ? 'su' : 'giu'}">${d > 0 ? 'Meglio di ' + d : 'Peggio di ' + -d}</p>` : '<p>Uguale a quello che hai</p>'}</div>`;
   }
 
+  /* come cambia l'arma potenziandola: i quattro aspetti in fila, quello di adesso in evidenza */
+  const ASPETTI = ['Com’è', 'Rifinita', 'Incisa', 'Viva'];
+  function gradi(id, g) {
+    return `<ol class="ng-gradi" aria-label="Come cambia potenziandola">${ASPETTI.map((n, i) => `<li${i === (g || 0) ? ' class="ora" aria-current="true"' : i > (g || 0) ? ' class="poi"' : ''}>${immagine(id, '', i)}<span>${i ? `+${i} ` : ''}${n}</span></li>`).join('')}</ol>`;
+  }
+
   function dettaglio(c, v) {
-    const { p, campo } = c; let righe = [], conf = '', fai = '';
+    const { p, campo } = c; let righe = [], conf = '', fai = '', tratti = '';
     if (v.tipo === 'arma') {
       const a = D5().ARMI[v.id], pr = a.proprieta || [], d = danni(p, v.id), lon = daLontano(v.id), m = v.stato === 'altrui' ? null : migliore(p, lon, v.id);
-      righe.push(lon || pr.includes('lancio') ? `${lon ? 'Colpisce da lontano' : 'Da vicino, o lanciata'}, fino a ${a.gittata[0]} caselle.` : 'Colpisce chi hai accanto.');
+      if (v.stato !== 'arrivo') tratti = `<div class="ng-tratto"><b>${e(a.tratto.n)}</b><p>${e(a.tratto.t)}</p></div>`;
+      if (v.stato === 'mia') tratti += gradi(v.id, v.g);
+      righe.push(lon || pr.includes('lancio') ? `${lon ? 'Colpisce da lontano' : 'Da vicino, o lanciata'}, fino a ${a.gittata[0]} caselle.` : pr.includes('portata') ? 'Colpisce fino a 2 caselle.' : 'Colpisce chi hai accanto.');
       if (v.stato !== 'altrui') {
         const usa = pr.includes('accurata') ? 'Forza o Destrezza, la più alta' : a.stat === 'DES' ? 'Destrezza' : 'Forza';
         righe.push(`Danni da ${d.min} a ${d.max}, di solito ${d.media}. Conta la tua ${usa}.`);
       }
       if (pr.includes('leggera')) righe.push('Leggera: con due armi leggere dai un colpo in più.');
+      if (pr.includes('due_mani') && !lon) righe.push(p.scudo ? 'A due mani: quando attacchi abbassi lo scudo fino al tuo turno dopo.' : 'Si usa a due mani.');
       if (m && v.stato !== 'mia') conf = '<h3>Danni, di solito</h3>' + confronto(m.nome, m.media, a.nome, d.media, Math.max(14, m.media, d.media));
     } else if (v.tipo === 'armatura' || v.tipo === 'scudo') {
       const a = D5().ARMATURE[v.id], ora = R5().calcolaCA(p);
@@ -113,13 +129,14 @@
     else if (v.stato === 'altrui') fai = `<p class="ng-no">${e(R5().mestiere(p) && D5().CLASSI[p.classe] ? D5().CLASSI[p.classe].nome : 'La tua classe')}: non sa usarla. Costa ${moneta}${v.prezzo}.</p>`;
     else if (v.stato === 'tuo') fai = '<p class="ng-no">Ce l\'hai già.</p>';
     else {
+      const mano = v.tipo === 'arma' && !v.mano ? az({ type: 'impugna5e', pid: p.id, id: v.id }, 'Tieni in mano', 'ng-si') : v.mano ? '<p class="ng-no">La tieni in mano: nello scontro usi questa per prima.</p>' : '';
       const usa = v.usa ? az({ type: 'usa', pid: p.id, item: v.id }, 'Usa ora', 'ng-si') : '';
-      const vendi = v.vale ? az(v.tipo === 'arma' ? { type: 'vendi5e', pid: p.id, k: v.k } : { type: 'vendi', pid: p.id, item: v.id }, `Vendi ${moneta}${v.vale}`, usa ? '' : 'ng-si') : '';
+      const vendi = v.vale ? az(v.tipo === 'arma' ? { type: 'vendi5e', pid: p.id, k: v.k } : { type: 'vendi', pid: p.id, item: v.id }, `Vendi ${moneta}${v.vale}`, usa || v.tipo === 'arma' ? '' : 'ng-si') : '';
       const perde = v.tipo === 'arma' && piu(p, v.id) ? '<p class="ng-poi">Venduta, perdi anche il potenziamento.</p>' : '';
       const migliora = root.SQ_ALBERO && v.tipo !== 'zaino' && v.tipo !== 'scudo' ? `<button type="button" class="ng-bt" data-u="albero:${e(p.id)}:armi">Potenzia</button>` : '';
-      fai = usa + vendi + migliora + perde + (!vendi && v.tipo === 'arma' ? '<p class="ng-no">È la tua ultima arma: non si vende.</p>' : '');
+      fai = mano + usa + vendi + migliora + perde + (!vendi && v.tipo === 'arma' ? '<p class="ng-no">È la tua ultima arma: non si vende.</p>' : '');
     }
-    return `<div class="ng-det" data-k="${e(v.k)}"><div class="ng-grande${v.stato === 'arrivo' ? ' ng-buio' : ''}">${immagine(v.id)}</div><div class="ng-testo"><h2>${e(v.nome)}</h2>${righe.filter(Boolean).map((t) => `<p>${e(t)}</p>`).join('')}${conf}</div><div class="ng-fai">${fai}</div></div>`;
+    return `<div class="ng-det" data-k="${e(v.k)}"><div class="ng-grande${v.stato === 'arrivo' ? ' ng-buio' : ''}">${immagine(v.id, '', v.g, v.tm)}</div><div class="ng-testo"><h2>${e(v.nome)}</h2>${tratti}${righe.filter(Boolean).map((t) => `<p>${e(t)}</p>`).join('')}${conf}</div><div class="ng-fai">${fai}</div></div>`;
   }
 
   /* appena entrati si guarda la cosa più utile che ci si può permettere, non la prima della fila */
@@ -189,7 +206,7 @@
     d.addEventListener('click', () => d.remove()); doc.body.append(d); root.setTimeout(() => d.remove(), 1900);
   }
 
-  const SQ_NEGOZIO = { immagine, borsa, danni, difesaCon, voci, vista, porta, prima, dopo, riserva: null };
+  const SQ_NEGOZIO = { immagine, gradi, borsa, danni, difesaCon, voci, vista, porta, prima, dopo, riserva: null };
   if (node) module.exports = SQ_NEGOZIO;
   else root.SQ_NEGOZIO = SQ_NEGOZIO;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

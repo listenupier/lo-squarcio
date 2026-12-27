@@ -43,6 +43,7 @@
     if (ha(att, 'accecato')) sv('sei accecato');
     if (ha(att, 'avvelenato')) sv('sei avvelenato');
     if (ha(att, 'spaventato')) sv('hai paura');
+    if (ha(att, 'fiaccato')) sv('è intontito dal colpo');
     if (ha(att, 'prono')) sv('sei a terra');
     if (ha(att, 'trattenuto')) sv('sei trattenuto');
     if (CO.trova(att, 'afferrato').some((x) => x.fonte !== bers.id)) sv('sei afferrato');
@@ -57,6 +58,7 @@
     if (att.furia) va('è infuriato');
     if (ha(att, 'incitato')) va('è incitato dal capo');
     // condizioni del bersaglio
+    if (CO.trova(bers, 'incalzato').some((x) => x.fonte === att.id)) va('lo stai incalzando');
     if (ha(bers, 'sbilanciato')) va('ha perso l\'equilibrio');
     if (ha(bers, 'invisibile')) sv('non vedi il bersaglio');
     if (ha(bers, 'accecato')) va('il bersaglio non vede');
@@ -91,14 +93,14 @@
       sfinimento: att.sfinimento || 0,
       fortunato: RZ.fortunato(att),
       // Benedizione: +1d4 al tiro per colpire
-      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng),
+      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng) + SP.fora(att, bers, attacco),
       rng: opts.rng
     });
     let crit = esito.crit || esito.scelto >= PV.criticoDa(att) - RP.somma(att, 'critico') - SP.critico(att, attacco);
     const netto = fonti.vantaggio && !fonti.svantaggio ? 'vantaggio' : fonti.svantaggio && !fonti.vantaggio ? 'svantaggio' : null;
     let extra = { danni: 0, note: [], segni: [] };
     // Velocità +2, Scudo +5 alla Classe Armatura
-    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0) + SP.caInPiu(bers, opts.creature);
+    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0) + SP.caInPiu(bers, opts.creature, attacco);
     const colpito = crit || (!esito.fumble && esito.tot >= caEffettiva);
     if (colpito && (CO.ha(bers, 'privo_di_sensi') || CO.ha(bers, 'paralizzato')) && G.distanza(att, bers) <= 1) {
       crit = true;

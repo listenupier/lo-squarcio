@@ -21,6 +21,7 @@
   const OB = req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
+  const ALB = req('./dnd5e/albero5e.js', 'SQ_ALBERO5E');
   const C4 = req('./colpi4.js', 'SQ_COLPI4');
 
   // Azioni che chiedono un bersaglio: il pulsante sceglie la modalità, poi si tocca il nemico (anteprima, poi conferma)
@@ -71,7 +72,8 @@
     follia: 'folle', prono: 'a terra', afferrato: 'afferrato', invisibile: 'nascosto', aiuto: 'distratto', trattenuto: 'trattenuto',
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', silenziato: 'senza voce', scudo_magico: 'scudo',
-    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato'
+    ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato',
+    fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -238,7 +240,7 @@
         const { visibilita } = visibilitaPg(demo);
         const nemici = tutte().filter((o) => o.lato !== 'pg' && o.stato === 'attivo' && mostrato(demo, visibilita, o))
           .sort((a, b) => (O && O.tipo === 'interrompi' ? (b.id === O.chi) - (a.id === O.chi) : 0) || ST.farebbePagare(a) - ST.farebbePagare(b) || a.hp - b.hp || G.distanza(a, c) - G.distanza(b, c));
-        const mossa = nemici.map((o) => conCosa(c, o)).find(Boolean);
+        const mossa = nemici.map((o) => conCosa(c, o)).find(Boolean) || nemici.map((o) => { const a = lancio(s, c, o); return a && { tipo: 'attacca', bersaglio: o.id, attacco: a.id }; }).find(Boolean);
         if (mossa) { if (fai(mossa)) continue; break; }
         if (mosso || (corre && arrivato(c)) || !CB.passiDisponibili(s, c)) break;
         mosso = true;
@@ -304,7 +306,7 @@
     const f = DN.fontiVantaggio(att, bers, attacco, { creature });
     const cop = mappa ? G.copertura(mappa, creature, att, bers) : { livello: 0, bonusCa: 0 };
     if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} alla Classe Armatura)`);
-    const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) + SP.caInPiu(bers, creature) - attacco.bonus;
+    const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) + SP.caInPiu(bers, creature, attacco) - attacco.bonus - SP.fora(att, bers, attacco);
     const p = Math.min(0.95, Math.max(0.05, (21 - serve) / 20));
     let out = p;
     if (f.vantaggio && !f.svantaggio) out = 1 - (1 - p) ** 2;
@@ -313,18 +315,32 @@
   }
 
   // Seconda arma leggera come azione bonus, se l'azione Attacco ha già usato un'arma leggera
+  // si può tirare da qui con quest'arma da lontano
+  const aTiro = (a, d, mappa, att, bers) => a.tipo === 'distanza' && a.gittata && d <= a.gittata[1] && !(mappa && G.copertura(mappa, [], att, bers).livello === 3);
+
   function attaccoSecondaArma(s, att, bers) {
     if (!s.turno.bonus || !s.turno.leggeraUsata) return null;
     const d = G.distanza(att, bers);
-    return (att.attacchi || []).find((a) => a.leggera && a.id !== s.turno.leggeraUsata && a.tipo === 'mischia' && d <= (a.portata || 1)) || null;
+    return (att.attacchi || []).find((a) => a.leggera && a.id !== s.turno.leggeraUsata && (a.tipo === 'mischia' ? d <= (a.portata || 1) : aTiro(a, d, s.mappa, att, bers))) || null;
   }
 
+  // prima l'arma che si tiene in mano, se arriva; da vicino un arco cede il posto a una lama, se c'è
   function attaccoUtile(att, bers, mappa) {
-    const d = G.distanza(att, bers);
+    const d = G.distanza(att, bers), mano = SP.inMano(att);
+    if (mano && mano.tipo === 'mischia' && d <= (mano.portata || 1)) return mano;
+    if (mano && (d > 1 || SP.tiroPulito(att, mano)) && aTiro(mano, d, mappa, att, bers)) return mano;
     const mis = (att.attacchi || []).find((a) => a.vicino && d <= 1) || (att.attacchi || []).find((a) => a.tipo === 'mischia' && d <= (a.portata || 1));
     if (mis) return mis;
     if (mappa && G.copertura(mappa, [], att, bers).livello === 3) return null;
     return (att.attacchi || []).find((a) => a.tipo === 'distanza' && a.gittata && d <= a.gittata[1]) || null;
+  }
+
+  // lanciare l'arma che si ha in mano: solo a chi non si riesce a raggiungere in questo turno
+  function lancio(s, att, bers) {
+    const a = SP.inMano(att), d = G.distanza(att, bers);
+    if (!a || a.tipo !== 'mischia' || !a.gittata || d > a.gittata[0] || G.copertura(s.mappa, [], att, bers).livello === 3) return null;
+    const celle = [...G.raggiungibili(s.mappa, Object.values(s.creature), att, CB.passiDisponibili(s, att)).keys()].map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; });
+    return celle.some((p) => !ST.preso(s, att, p) && G.distanza(p, bers) <= (a.portata || 1)) ? null : CB.lanciata(a, d);
   }
 
   function visibilitaPg(demo) {
@@ -582,7 +598,7 @@
 
     if (bers && bers.lato !== c.lato) {
       const seconda = s.turno.attacchiRimasti <= 0 && !s.turno.azione ? attaccoSecondaArma(s, c, bers) : null;
-      const attacco = seconda || attaccoUtile(c, bers, s.mappa);
+      const attacco = seconda || attaccoUtile(c, bers, s.mappa) || lancio(s, c, bers);
       const tr = seconda ? null : trucchettoMigliore(s, c, bers, attacco);
       if (tr) {
         demo.modo = 'inc:' + tr.id;
@@ -626,6 +642,14 @@
       const c = CB.attivo(demo.scontro);
       if (!c || c.lato !== 'pg' || c.stato !== 'attivo') return { demo, messaggio: demo.messaggio = ERRORI.non_puo_agire };
       return provaOggetto(demo, c, tipo.slice(4), rng, (messaggio) => { demo.messaggio = messaggio; return { demo, messaggio }; });
+    }
+    if (tipo.startsWith('arm:')) {
+      demo.modo = null;
+      const r = CB.azione(demo.scontro, { tipo: 'impugna', attacco: tipo.slice(4) }, { rng });
+      aggiungiLog(demo, r.eventi);
+      const a = r.ok ? SP.inMano(CB.attivo(demo.scontro)) : null;
+      demo.messaggio = a ? `In mano: ${a.nome}. ${(SP.trattoDi(a) || {}).t || ''}` : ERRORI[r.errore] || 'Non si può.';
+      return { demo, messaggio: demo.messaggio };
     }
     if (tipo.startsWith('inc:')) {
       const sp = D5I.INCANTESIMI[tipo.slice(4)];
@@ -722,6 +746,13 @@
     return out;
   }
 
+  // le armi di chi è di turno: la prima è quella in mano
+  function armiDi(s, c) {
+    if (!c || c.lato !== 'pg' || c.stato !== 'attivo' || s.finito) return [];
+    const mano = SP.inMano(c);
+    return (c.attacchi || []).filter((a) => a.speciale || D5I.ARMI[a.id]).map((a) => ({ id: a.id, base: a.base || a.id, nome: a.nome, grado: a.speciale ? 0 : ALB.grado(c, a.id), tempra: a.speciale ? '' : ALB.tempraDi(c, a.id) || '', mano: a === mano, tratto: SP.trattoDi(a) }));
+  }
+
   function vista(demo) {
     const s = demo.scontro;
     const tutte = lista(demo);
@@ -771,7 +802,7 @@
       } else if (demo.modo) {
         celleAttacco = nemici.filter((c) => G.distanza(c, att) <= 1).map((c) => ({ x: c.x, y: c.y }));
       } else if (puoAttaccare) {
-        celleAttacco = nemici.filter((c) => attaccoUtile(att, c, s.mappa) || trucchettoMigliore(s, att, c, null)).map((c) => ({ x: c.x, y: c.y }));
+        celleAttacco = nemici.filter((c) => attaccoUtile(att, c, s.mappa) || lancio(s, att, c) || trucchettoMigliore(s, att, c, null)).map((c) => ({ x: c.x, y: c.y }));
       } else {
         celleAttacco = nemici.filter((c) => attaccoSecondaArma(s, att, c)).map((c) => ({ x: c.x, y: c.y }));
       }
@@ -796,6 +827,7 @@
       tuoTurno: !s.finito && att && att.lato === 'pg',
       risorse: s.turno ? { movimento: att ? CB.passiDisponibili(s, att) : 0, movimentoTot: att ? CB.passiTotali(s, att) : null, azione: s.turno.azione, attacchiRimasti: s.turno.attacchiRimasti, bonus: s.turno.bonus } : null,
       azioni: azioniDisponibili(s, att),
+      armi: armiDi(s, att),
       modo: demo.modo || null,
       selezione: demo.selezione ? { x: demo.selezione.x, y: demo.selezione.y, tipo: demo.selezione.tipo } : null,
       pg: tutte.filter((c) => c.lato === 'pg').map((c) => ({ id: c.id, nome: c.nome, hp: c.hp, hpMax: c.hpMax, stato: c.stato, condizioni: condizioniDi(c), san: c.san, sanMax: c.sanMax })),

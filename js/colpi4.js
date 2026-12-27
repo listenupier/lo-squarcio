@@ -19,7 +19,8 @@
   };
   const FISICI = { tagliente: 'taglio', perforante: 'punta', contundente: 'botta' };
   /* armi che volano: ognuna ha la sua forma. Il pugnale e la lancia volano solo se il bersaglio non è accanto */
-  const VOLA = { arco_corto: 'freccia', arco_lungo: 'freccia', balestra_leggera: 'dardo', balestra_pesante: 'dardo', giavellotto: 'asta', lancia: 'asta', pugnale: 'lama' };
+  const VOLA = { arco_corto: 'freccia', arco_lungo: 'freccia', balestra_leggera: 'dardo', balestra_pesante: 'dardo', giavellotto: 'asta', lancia: 'asta', pugnale: 'lama',
+    arco_composito: 'freccia', balestra_mano: 'dardo', tridente: 'asta', ascia_lancio: 'lama', fionda: 'scheggia' };
   /* magie che non sono un globo del loro elemento */
   const MAGIE = { raggio_gelo: 'raggio', disintegrazione: 'raggio', fiamma_sacra: 'dallalto', arma_spirituale: 'dallalto', beffa_crudele: 'onde', tocco_gelido: 'onde', blocca_persone: 'onde', sonno: 'onde', silenzio: 'onde' };
   /* celle al secondo: una freccia è un lampo, un giavellotto si segue con gli occhi */

@@ -1,16 +1,14 @@
 /* Il Baratro — giochi di squadra: le regole, senza schermo e senza rete.
    «ferri»: cinque serrature da aprire in ordine; ogni telefono ha indizi suoi e vede le serrature in un modo solo (segno o metallo).
    «manovra»: ogni telefono legge ordini che valgono per le leve di un altro, a tempo.
-   Contenuti in js/content/giochi_v2.js, schermo in js/giochi.js, collegamento in js/campagna.js. */
+   Gli altri tipi stanno in js/squadra5e.js. Contenuti in js/content/giochi_v2.js, schermo in js/giochi.js, collegamento in js/campagna.js. */
 (function(root){
 'use strict';
 const node=typeof module!=='undefined';
 const CONT=node?require('./content/giochi_v2.js'):root.SQ_GIOCHI_V2;
 const RESPIRO=3,VIA=3500,RETE=700,FERMO=6000;
 const def=id=>Object.hasOwn(CONT.GIOCHI,id)?CONT.GIOCHI[id]:null;
-const caso=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
- return()=>{h=(h+0x6D2B79F5)|0;let x=Math.imul(h^(h>>>15),1|h);x=(x+Math.imul(x^(x>>>7),61|x))^x;return((x^(x>>>14))>>>0)/4294967296}};
-const mescola=(l,r)=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+const SQU=node?require('./squadra5e.js'):root.SQ_SQUADRA5E,{caso,mescola,TIPI}=SQU;
 const permuta=l=>l.length<2?[l]:l.flatMap((x,i)=>permuta([...l.slice(0,i),...l.slice(i+1)]).map(p=>[x,...p]));
 
 /* ---------- ferri ---------- */
@@ -60,7 +58,7 @@ function nuovoOrdine(G,g,pid,ora,rng,ritardo){
 
 /* ---------- comune ---------- */
 function stato(S,id){const g=S.c.gioco,G=def(id);if(g&&g.id===id)return g;
- return{id,tipo:G.tipo,n:0,salta:{},ultimo:null,fine:null,...(G.tipo==='ferri'?{aperti:[],respiro:RESPIRO}:{via:false,pronti:{},leve:{},ordini:{},chi:[],fatti:0,presa:0})}}
+ return{id,tipo:G.tipo,n:0,salta:{},ultimo:null,fine:null,...(TIPI[G.tipo]?TIPI[G.tipo].nuovo(G):G.tipo==='ferri'?{aperti:[],respiro:RESPIRO}:{via:false,pronti:{},leve:{},ordini:{},chi:[],fatti:0,presa:0})}}
 /* x = {pid,k,m:[chi è al tavolo],ora,rng,posto,leva,v}. Ritorna {errore} | {nulla} | {g,effetto?} : chi chiama salva g; g.fine dice com'è andata */
 function agisci(S,id,x){
  const G=def(id);if(!G)return{errore:'Qui non c\'è niente da fare'};
@@ -69,6 +67,7 @@ function agisci(S,id,x){
  if(x.k!=='batti'&&!ids.includes(x.pid))return{errore:'Non puoi farlo adesso'};
  if(x.k==='salta'){if(g.salta[x.pid])delete g.salta[x.pid];else g.salta[x.pid]=1;
   if(ids.filter(i=>g.salta[i]).length*2>ids.length)g.fine='saltato';return{g}}
+ if(TIPI[G.tipo]){const r=TIPI[G.tipo].agisci(G,g,x,S);if(r.segna)segna(r.segna);return r.g?{g:r.g,effetto:r.effetto||null}:r}
  if(G.tipo==='ferri'){
   if(x.k==='batti')return{nulla:true};
   if(x.k!=='apri')return{errore:'Azione non disponibile'};
@@ -107,6 +106,7 @@ function vista(S,id,m,pid){
  const G=def(id),g=stato(S,id),ids=m.map(p=>p.id),i=ids.indexOf(pid),n=ids.length;
  const v={id,tipo:G.tipo,titolo:G.titolo,testo:G.testo,regola:n>1?G.regola:G.regolaSolo,comincia:G.comincia,io:i>=0?pid:null,ultimo:g.ultimo,fine:g.fine,finale:g.fine&&G.fine[g.fine]?{titolo:G.fine[g.fine].titolo,testo:G.fine[g.fine].testo,res:g.res||''}:null,
   salta:ids.filter(p=>g.salta[p]).length,saltato:!!g.salta[pid],eroi:m.map(p=>({id:p.id,nome:p.nome}))};
+ if(TIPI[G.tipo])return{...v,...TIPI[G.tipo].vista(G,g,m,pid,S)};
  if(G.tipo==='ferri'){
   const E=enigma(id,S.c.seme),solo=n<2,segni=solo||vedeSegni(Math.max(0,i)),metalli=solo||!segni,miei=E.indizi.slice(0,quanti(E,n)).filter((_,j)=>solo||j%n===i);
   return{...v,vedo:solo?'tutto':segni?'segni':'metalli',respiro:g.respiro,respiroMax:RESPIRO,aperti:g.aperti,sbaglio:G.sbaglio,
@@ -121,12 +121,15 @@ function vista(S,id,m,pid){
 /* Solo per la demo con i compagni finti: quello che direbbero a voce a chi gioca */
 function dette(S,id,m,pid){
  const G=def(id),ids=m.map(p=>p.id),i=ids.indexOf(pid),g=stato(S,id),nome=p=>S.pgs[p].nome;if(ids.length<2)return[];
+ if(TIPI[G.tipo])return TIPI[G.tipo].dette(G,g,m,pid,S);
  if(G.tipo==='manovra')return Object.entries(g.ordini).filter(([p,o])=>p!==pid&&g.leve[o.c].pid===pid).map(([p,o])=>({nome:nome(p),testo:G.comandi.find(q=>q.id===o.c).t.replace('{v}',G.comandi.find(q=>q.id===o.c).v[o.v])}));
  const E=enigma(id,S.c.seme),segni=vedeSegni(i),l=E.indizi.slice(0,quanti(E,ids.length)),altro=ids.find((_,j)=>vedeSegni(j)!==segni);
  const out=l.map((c,j)=>[ids[j%ids.length],c]).filter(([p])=>p!==pid).map(([p,c])=>({nome:nome(p),testo:frase(G,E,c,segni?'segno':'metallo')}));
  for(const p of new Set(l.filter((_,j)=>j%ids.length===i).flatMap(c=>[c.a,c.b]).filter(Boolean)))out.push({nome:nome(altro),testo:`${(t=>t.charAt(0).toUpperCase()+t.slice(1))(segni?G.metalli[E.ferri[p].metallo]:G.segni[E.ferri[p].segno])} sta qui: ${G.posti.find(q=>q.id===p).nome}.`});
  return out;
 }
-const API={dette,def,enigma,VERO,permuta,quanti,leveDi,meta,presaMax,dura,stato,agisci,vista,RESPIRO,VIA,RETE};
+/* la prossima mossa di chi non è «salvo»: compagni finti della demo e prove automatiche */
+const compagno=(S,id,m,salvo,ora)=>{const G=def(id),t=G&&TIPI[G.tipo];return t?t.compagno(G,stato(S,id),m,salvo,S,ora):null};
+const API={compagno,dette,def,enigma,VERO,permuta,quanti,leveDi,meta,presaMax,dura,stato,agisci,vista,RESPIRO,VIA,RETE};
 if(node)module.exports=API;else root.SQ_GIOCHI5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

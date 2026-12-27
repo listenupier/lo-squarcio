@@ -149,6 +149,12 @@
     return `${restano}${puo ? (p ? ' e l\'azione.' : ': ti resta l\'azione.') : '. Azione usata.'}`;
   }
 
+  /* le armi: quella in mano si vede coi suoi potenziamenti, le altre si prendono senza spendere niente */
+  const figArma = (a) => { const N = root.SQ_NEGOZIO; return N ? N.immagine(a.base && root.SQ_IMG && !root.SQ_IMG.ha('o_' + a.id) ? a.base : a.id, 'sv4-arma', a.grado, a.tempra) : icona('attacca'); };
+  const nomeArma = (a) => e(a.nome) + (a.grado ? ` +${a.grado}` : '');
+  function pannelloArmi(v) {
+    return (v.armi || []).map((a) => `<button type="button" class="sv4-voce sv4-pot sv4-armi" data-u="s5e:arm:${e(a.id)}" aria-pressed="${!!a.mano}">${figArma(a)}<span class="sv4-et">${nomeArma(a)}<small>${a.mano ? 'in mano' : a.tratto ? e(a.tratto.n) : ''}</small></span></button>`).join('');
+  }
   function azioni(v, div, pan, ctx) {
     const r = v.risorse || {};
     if (ctx.ultimo) return '<div class="sv4-lista"><p class="sv4-nota">Il dado sta ancora rotolando.</p></div>';
@@ -162,16 +168,18 @@
 ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s5e_pannello:alleato" aria-pressed="${pan === 'alleato'}"><img class="sv4-ico" src="art/icone/menu/scheda.svg" alt="" width="24" height="24"><span class="sv4-et">Scheda <small>di ${e(v.turnoDi)}</small></span></button>` : ''}${ctx.attesa || ''}${zaino}</div>`;
     }
     const fine = `<button type="button" class="sv4-fine${finito(v) ? ' sv4-ora' : ''}" data-u="s5e:fine">Fine turno</button>`;
-    if (pan === 'poteri' || pan === 'altro') {
-      const titolo = pan === 'poteri' ? 'Poteri' : 'Altro';
+    if (pan === 'poteri' || pan === 'altro' || pan === 'armi') {
+      const titolo = { poteri: 'Poteri', altro: 'Altro', armi: 'Le tue armi' }[pan];
       return `<div class="sv4-pan-h"><b>${titolo}</b><button type="button" class="sv4-x" data-u="s5e_pannello:${pan}" aria-label="Chiudi">×</button></div>
-<div class="sv4-lista">${pan === 'poteri' ? pannelloPoteri(div, v) : pannelloAltro(div, v)}<button type="button" class="sv4-voce sv4-indietro" data-u="s5e_pannello:${pan}"><span>Indietro</span></button></div>${fine}`;
+<div class="sv4-lista">${pan === 'poteri' ? pannelloPoteri(div, v) : pan === 'armi' ? pannelloArmi(v) : pannelloAltro(div, v)}<button type="button" class="sv4-voce sv4-indietro" data-u="s5e_pannello:${pan}"><span>Indietro</span></button></div>${fine}`;
     }
     const puoColpire = (r.azione || r.attacchiRimasti > 0) && (v.celleAttacco || []).length > 0;
     const premuto = (k) => `aria-pressed="${v.modo === k}"`;
+    const mano = (v.armi || []).find((a) => a.mano);
     const inVista = div.prioritarie.length > 0 && div.prioritarie.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
 ${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? '' : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
+${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
 ${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}

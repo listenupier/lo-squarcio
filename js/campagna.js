@@ -542,10 +542,10 @@ C.gioco=S=>{const id=scenaGioco(S);return id&&!(S.c.giochi||{})[id]&&!Object.key
 C.vistaGioco=(S,pid)=>{const id=C.gioco(S)||(S&&S.c&&S.c.gioco?.fine&&S.c.gioco.fine!=='saltato'&&scenaGioco(S)===S.c.gioco.id?S.c.gioco.id:null);return id?GI.vista(S,id,presenti(S),pid):null};
 function azioneGioco(S,p,a){
  const c=S.c,id=C.gioco(S);if(!id)return a.k==='batti'?'nulla':'Qui non c\'è niente da fare';
- const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v});
+ const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v,da:a.da});
  if(r.errore)return r.errore;if(r.nulla)return a.k==='batti'?'nulla':undefined;
  c.gioco=r.g;const G=GI.def(id);
- if(r.effetto){applicaEffetti(S,r.effetto,p);_.log(S,G.sbaglio,'fail',p.nome)}
+ if(r.effetto&&p){applicaEffetti(S,r.effetto,p);_.log(S,G.sbaglio,'fail',p.nome)}
  if(!r.g.fine)return;
  c.giochi=c.giochi||{};c.giochi[id]=r.g.fine;const f=G.fine[r.g.fine];if(!f)return;
  const{titolo,testo,...eff}=f;c.gioco.res=applicaEffetti(S,{...eff,tutti:1},C.lettore(S));_.log(S,`${testo} ${c.gioco.res?'('+c.gioco.res+')':''}`,r.g.fine==='bene'?'crit':'fail','');
@@ -622,6 +622,7 @@ C.applica=(S,a,ctx)=>{
  case 'compra5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si compra in città o al campo';if(!p.v5e)return 'Solo per i personaggi 5e';
   const campo=C.cap(S,c.cap)?.sosta==='campo',e=MC5().compra(p,a.k,{campo});if(e)return e;
   const v=MC5().catalogo(p,{campo}).find(x=>x.k===a.k);_.log(S,`compra ${v?v.nome:'equipaggiamento'}.`,'',p.nome);return}
+ case 'impugna5e':{if(!mio)return 'Non tuo';if(S.combat5e)return 'Nello scontro si cambia arma dai comandi';const e=MC5().tieni(p,a.id);return e||undefined}
  case 'vendi5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si vende in città o al campo';const e=MC5().vendi(p,a.k);if(e)return e;
   _.log(S,`vende ${D5().ARMI[a.k.slice(5)].nome}: ${MC5().valore(a.k)} lumite.`,'',p.nome);return}
  case 'notte':{if(!mio)return 'Non tuo';const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E,r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
