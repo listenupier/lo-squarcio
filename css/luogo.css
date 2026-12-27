@@ -54,7 +54,7 @@ body.con-luogo #app{visibility:hidden}
 #luogo .lg-gruppo span.io b{color:#f6e7c2;border-bottom:2px solid #b3262b}
 #luogo .lg-gruppo b{font-weight:500}
 #luogo .lg-gruppo i{display:block;font-style:normal;letter-spacing:2px;color:#e8b65c;font-size:12px;line-height:1.5}
-#luogo .lg-aiuto{position:absolute;z-index:119;left:44%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:31vw;margin:0;text-align:center;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
+#luogo .lg-aiuto{position:absolute;z-index:119;left:51%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:31vw;margin:0;text-align:center;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
 #luogo:not(.via) .lg-aiuto,#luogo:not(.via) .lg-via,#luogo:not(.via) .lg-guardia,#luogo:not(.via) .lg-gruppo,#luogo:not(.via) .lg-rumore{opacity:0}
 #luogo .lg-via{position:absolute;z-index:120;right:max(18px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;padding:8px 20px;border:1px solid rgba(228,218,194,.45);background:rgba(12,10,9,.82);color:#e4dac2;font:italic 400 17px/1.2 "Playfair Display","Noto Serif",Georgia,serif;cursor:pointer}
 #luogo .lg-via.pronto{background:#7d1a20;border-color:#b3262b;color:#fff3dc}
