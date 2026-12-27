@@ -2,6 +2,7 @@
 #teatro{position:fixed;left:0;top:0;width:56vw;height:100dvh;z-index:12;overflow:hidden;background:#0b0a09;transition:width .5s cubic-bezier(.2,.8,.2,1);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #teatro[hidden]{display:none}
 #teatro.te-cinema{width:100vw;z-index:30;cursor:pointer}
+#teatro.te-esplora{width:100vw;z-index:30}
 #teatro .te-camera{position:absolute;inset:0}
 /* .te-mondo è il disegno intero: figure e punti sono in centesimi del disegno, la camera (js/teatro.js) lo sposta */
 #teatro .te-mondo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -99,6 +100,16 @@
 #teatro .te-punto:focus-visible{outline:1px solid #e4dac2}
 #teatro.te-cinema .te-punto{display:none}
 
+/* dove si sta andando: un filo di luce sul pavimento */
+#teatro .te-meta{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,236,196,.75),rgba(255,220,160,.22) 55%,transparent);animation:te-meta .9s ease-out forwards}
+@keyframes te-meta{0%{opacity:0;scale:.3}25%{opacity:1;scale:1}100%{opacity:0;scale:1.15}}
+/* il luogo a tutto schermo */
+#teatro .te-apri{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:140;min-height:44px;padding:0 14px;border:0;background:none;cursor:pointer;font:italic 400 17px/1.2 "Playfair Display","Noto Serif",Georgia,serif;color:#f6eeda;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 3px #000}
+#teatro .te-apri:focus-visible{outline:1px solid #e4dac2}
+#teatro.te-cinema .te-apri,#teatro.te-vicino .te-apri{display:none}
+#teatro.te-esplora .te-luce{background:linear-gradient(180deg,rgba(11,10,9,.5),transparent 14%,transparent 86%,rgba(11,10,9,.5))}
+#teatro.te-esplora .te-apri{bottom:auto;top:max(8px,env(safe-area-inset-top))}
+
 /* parole */
 #teatro .te-dida{position:absolute;left:0;right:0;bottom:0;z-index:130;padding:34px 7% max(14px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(8,7,6,.94) 34%);opacity:0;pointer-events:none;transition:opacity .25s;color:#e4dac2;font-family:"Noto Serif",Georgia,serif}
 #teatro .te-dida.on{opacity:1}
@@ -130,7 +141,7 @@ body.te-recita header.top,body.te-recita nav.tabs,body.te-recita #audio{opacity:
 /* finestra stretta e alta: palco sopra, testo sotto */
 @media (max-width:820px) and (orientation:portrait){
  #teatro{width:100vw;height:44dvh}
- #teatro.te-cinema{height:100dvh}
+ #teatro.te-cinema,#teatro.te-esplora{height:100dvh}
  #teatro .te-luce{background:linear-gradient(180deg,rgba(11,10,9,.62),transparent 24%,transparent 62%,#0b0a09)}
  body.con-teatro main.wrap{margin:calc(44dvh - 40px) 0 0!important;width:100%!important}
  body.con-teatro::before{display:none!important}
