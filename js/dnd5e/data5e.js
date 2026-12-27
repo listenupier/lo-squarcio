@@ -564,7 +564,16 @@ const STRATI_LUCE=[
 
 const XP_LIVELLI=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 
+/* Razza e classe seguono il genere scelto; chi qui non c'è (halfling, tiefling, dragonide, ranger, warlock, ecomante) non cambia. */
+const FEMMINILI={
+ umano:'Umana',nano:'Nana',elfo:'Elfa',orco:'Orchessa',gnomo:'Gnoma',mezzelfo:'Mezzelfa',
+ guerriero:'Guerriera',barbaro:'Barbara',ladro:'Ladra',chierico:'Chierica',paladino:'Paladina',mago:'Maga',stregone:'Stregona',bardo:'Barda',druido:'Druida',monaco:'Monaca'
+};
+const nomeRazza=(id,genere)=>(genere==='f'&&FEMMINILI[id])||RAZZE[id]?.nome||id;
+const nomeClasse=(id,genere)=>(genere==='f'&&FEMMINILI[id])||CLASSI[id]?.nome||id;
+
 const SQ_DND5E={
+ nomeRazza,nomeClasse,
  RAZZE,CLASSI,ABILITA,CONDIZIONI,EFFETTI_MAGICI,ARMI,ARMATURE,INCANTESIMI,
  DOTAZIONE,SOMMA_PARTENZA,ARCHETIPI,BACKGROUND,ECO_FOLLIA_BREVE,ECO_FOLLIA_LUNGA,SEMI_PAURA,STRATI_LUCE,XP_LIVELLI
 };

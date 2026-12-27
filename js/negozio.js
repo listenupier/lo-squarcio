@@ -126,7 +126,7 @@
       fai = v.stato === 'pieno' ? `<p class="ng-no">Porti già ${MC().MAX_ARMI} armi. Vendine una in «Le tue cose».</p>`
         : `${az(chiedi, `Compra ${moneta}${v.prezzo}`, 'ng-si', poi < 0)}<p class="ng-poi">${poi < 0 ? `Ti mancano <b>${-poi}</b> lumite.` : `Ti restano <b>${poi}</b> lumite.`}</p>`;
     } else if (v.stato === 'arrivo') fai = `<p class="ng-no">Il mercante non ce l'ha ancora: arriva ${arrivo(v.tra)}. Costerà ${moneta}${v.prezzo}.</p>`;
-    else if (v.stato === 'altrui') fai = `<p class="ng-no">${e(R5().mestiere(p) && D5().CLASSI[p.classe] ? D5().CLASSI[p.classe].nome : 'La tua classe')}: non sa usarla. Costa ${moneta}${v.prezzo}.</p>`;
+    else if (v.stato === 'altrui') fai = `<p class="ng-no">${e(R5().mestiere(p) && D5().CLASSI[p.classe] ? D5().nomeClasse(p.classe, p.genere) : 'La tua classe')}: non sa usarla. Costa ${moneta}${v.prezzo}.</p>`;
     else if (v.stato === 'tuo') fai = '<p class="ng-no">Ce l\'hai già.</p>';
     else {
       const mano = v.tipo === 'arma' && !v.mano ? az({ type: 'impugna5e', pid: p.id, id: v.id }, 'Tieni in mano', 'ng-si') : v.mano ? '<p class="ng-no">La tieni in mano: nello scontro usi questa per prima.</p>' : '';

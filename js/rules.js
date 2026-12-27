@@ -237,7 +237,7 @@ function cresci(p,l2){
  }
  p.livello=l2;return p.classi?`Ora è ${SQ.nomeClassi(p)}`:'';
 }
-SQ.nomeClassi=p=>{const c=R5x().classiDi(p),n=k=>D5x().CLASSI[k]?.nome||k;return c.length>1?c.map(([k,l])=>`${n(k)} ${l}`).join(' e '):n(p.classe)};
+SQ.nomeClassi=p=>{const c=R5x().classiDi(p),n=k=>D5x().nomeClasse(k,p.genere);return c.length>1?c.map(([k,l])=>`${n(k)} ${l}`).join(' e '):n(p.classe)};
 /* le classi in cui può crescere: la sua, la seconda già presa, o una nuova se ha 13 dove serve */
 SQ.classiPossibili=p=>{const mie=R5x().classiDi(p).map(([k])=>k);return Object.keys(D5x().CLASSI).filter(k=>mie.length<2||mie.includes(k)).map(k=>{const r=mie.includes(k)?{ok:true}:PR5().puoMulticlasse(p,k);return{id:k,mia:mie.includes(k),ok:r.ok,motivo:r.motivo||''}})};
 function daiXp(S,p,n){if(!p||p.stato==='morto')return;
