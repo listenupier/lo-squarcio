@@ -23,8 +23,10 @@ const srv = http.createServer((q, r) => {
       await p.goto(base + s.id);
       await p.waitForTimeout(200);
       const testo = (await p.evaluate(() => document.body.innerText)).toLowerCase();
+      /* dove prima si gioca (luoghi da frugare, giochi di squadra) le scelte vengono dopo: basta che il gioco ci sia */
+      const gioca = await p.evaluate(() => /con-(gioco|luogo)/.test(document.body.className));
       const ultima = s.scelte.filter((o) => !o.req && !o.identita).pop();
-      if (err.length || (ultima && !testo.includes(ultima.t.toLowerCase()))) rotte.push(`${s.id}: ${err[0] || 'manca la scelta «' + ultima.t + '»'}`);
+      if (err.length || (!gioca && ultima && !testo.includes(ultima.t.toLowerCase()))) rotte.push(`${s.id}: ${err[0] || 'manca la scelta «' + ultima.t + '»'}`);
     }
   }));
   await b.close(); srv.close();
