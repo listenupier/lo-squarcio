@@ -9,8 +9,9 @@
    «indizi»: una fila da ricostruire; ogni telefono ha indizi diversi, e si incide solo se sono tutti d'accordo.
    «specchi»: un raggio da portare su due nomi voltando schegge, ognuno le sue; chi dorme lo sa un telefono solo.
    «conchiglie»: ogni voce è rotta in due, in mano a due persone; si riconoscono a orecchio.
+   «lettere»: uno legge chi era, gli altri hanno le lettere del nome; si incide una lettera a testa.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
-   Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
+   Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?} (nello stato id, tipo, n, salta, ultimo e fine sono della cornice), vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
 'use strict';
 const caso=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
@@ -551,6 +552,43 @@ const CONCHIGLIE={
   return null}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI,specchi:SPECCHI,conchiglie:CONCHIGLIE},vociDi,diChi,NOTE,archivio,raggio,stradaLuce,filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- lettere ---------- */
+/* Quattro nomi consumati da riscrivere. Uno solo legge chi era; le lettere sono in tasca a tutti, con qualcuna di troppo. Si incide dalla prima all'ultima:
+   chi sbaglia lettera sciupa l'osso, e quella giusta si scopre da sé, così nessun nome resta a metà. */
+const NOMI_DA=4,TROPPE='AEIORSTLNDMC',scalfiti=n=>n<=5?4:5;
+function lettereDi(G,id,seme,n){
+ const r=caso('lettere:'+id+':'+seme),nomi=mescola(G.nomi,r).slice(0,NOMI_DA);
+ return nomi.map(q=>{const l=[...q.nome.toUpperCase()],fuori=mescola([...TROPPE].filter(c=>!l.includes(c)),r);return{...q,lettere:l,tasca:mescola([...l,...fuori.slice(0,Math.max(2,n-l.length))],caso(id+seme+q.nome+n))}});
+}
+const LETTERE={
+ nuovo:()=>({via:false,pronti:{},quanti:0,qui:0,messe:0,usate:[],giro:0,errori:0,max:0,corrette:[]}),
+ agisci(G,g,x,S){
+  const ids=x.m.map(p=>p.id);
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti pronti'};g.via=true;g.quanti=ids.length;g.max=scalfiti(ids.length);return{g,segna:{via:true}}}
+  if(x.k==='batti')return{nulla:true};
+  if(x.k!=='lettera')return{errore:'Azione non disponibile'};
+  if(x.da!==g.giro)return{nulla:true}; // due insieme, o la rete che ripete: vale la prima
+  const q=lettereDi(G,g.id,S.c.seme,g.quanti)[g.qui];
+  if(!Number.isInteger(x.v)||x.v<0||x.v>=q.tasca.length||g.usate.includes(x.v))return{errore:'Lettera non valida'};
+  if(ids[x.v%ids.length]!==x.pid)return{errore:'Quella lettera ce l\'ha qualcun altro'};
+  const giusta=q.lettere[g.messe],ok=q.tasca[x.v]===giusta,quale=ok?x.v:q.tasca.findIndex((c,j)=>c===giusta&&!g.usate.includes(j));
+  g.usate.push(quale);if(!ok){g.errori++;g.corrette.push(g.messe)}g.messe++;g.giro++;
+  let finito=null;if(g.messe>=q.lettere.length){finito=q.nome;g.qui++;g.messe=0;g.usate=[];g.corrette=[]}
+  if(g.errori>=g.max)g.fine='male';else if(g.qui>=NOMI_DA)g.fine='bene';
+  return{g,segna:{pid:x.pid,lettera:giusta,ok,finito},...(ok?{}:{effetto:{eco:1}})};
+ },
+ vista(G,g,m,pid,S){
+  const ids=m.map(p=>p.id),n=Math.max(1,ids.length),tutti=lettereDi(G,g.id,S.c.seme,g.via?g.quanti:n),i=Math.min(g.qui,NOMI_DA-1),q=tutti[i],finita=g.qui>=NOMI_DA,messe=finita?q.lettere.length:g.messe,legge=ids[i%n];
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:ids.filter(p=>g.pronti[p]).length,giro:g.giro,qui:i,nomi:NOMI_DA,fatti:tutti.slice(0,g.qui).map(q=>q.nome),
+   posti:q.lettere.map((c,j)=>({c:j<messe?c:'',scalfita:g.corrette.includes(j),ora:j===messe})),mie:q.tasca.map((c,v)=>({v,c})).filter(({v})=>ids[v%n]===pid&&!g.usate.includes(v)),
+   chi:legge===pid?q.chi:null,legge:(m.find(p=>p.id===legge)||{}).nome||'',errori:g.errori,max:g.via?g.max:scalfiti(n),sbaglio:G.sbaglio,parole:G.parole};
+ },
+ dette(G,g,m,pid,S){if(!g.via||g.fine||!m.length)return[];const p=m[g.qui%m.length];return p.id===pid?[]:[{nome:p.nome,testo:lettereDi(G,g.id,S.c.seme,g.quanti)[g.qui].chi}]},
+ compagno(G,g,m,salvo,S){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const q=lettereDi(G,g.id,S.c.seme,g.quanti)[g.qui],v=q.tasca.findIndex((c,j)=>c===q.lettere[g.messe]&&!g.usate.includes(j)&&m[j%m.length].id!==salvo);return v<0?null:{pid:m[v%m.length].id,k:'lettera',v,da:g.giro}}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI,specchi:SPECCHI,conchiglie:CONCHIGLIE,lettere:LETTERE},lettereDi,vociDi,diChi,NOTE,archivio,raggio,stradaLuce,filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
