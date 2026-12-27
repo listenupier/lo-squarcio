@@ -92,7 +92,7 @@ test('rete: nessun telefono riceve mai le carte in mano agli altri né i mazzi',
       if (c.dev === 'd0') T.H.azione(a); else c.C.manda(a);
       await T.rete.svuota(); mosso = true; break;
     }
-    if (!mosso) { T.avanza(13000); T.H.tick(); await T.rete.svuota(); }
+    if (!mosso) { T.avanza(61000); T.H.tick(); await T.rete.svuota(); }
   }
   let viste = 0;
   for (const dev in T.ricevute) for (const V of T.ricevute[dev]) {
@@ -120,7 +120,7 @@ test('rete: una partita intera a 4 telefoni arriva alla vittoria passando solo d
       await T.rete.svuota();
       if (T.H.S.seq !== prima) { mosso = true; break; }
     }
-    if (!mosso) { T.avanza(13000); T.H.tick(); await T.rete.svuota(); }
+    if (!mosso) { T.avanza(61000); T.H.tick(); await T.rete.svuota(); }
   }
   assert.equal(T.H.S.fase, 'fine', 'passi ' + passi);
   for (const dev of ['d0', 'd1', 'd2', 'd3']) { const V = ultima(T, dev); assert.equal(V.fase, 'fine'); assert.equal(V.vincitore, T.H.S.vincitore); }
@@ -159,7 +159,8 @@ test('rete: i bot aggiunti dall\'host giocano da soli sul telefono dell\'host', 
   T.H.azione({ type: 'inizia' }); await T.rete.svuota();
   for (let i = 0; i < 400 && T.H.S.fase === 'gioco'; i++) {
     const chi = T.H.S.turno.chi, umano = !T.H.S.giocatori.find((g) => g.id === chi).bot;
-    if (umano && !T.H.S.finestra) {
+    if (T.H.S.prep) { T.H.azione({ type: 'pronto' }); T.client[0].C.manda({ type: 'pronto' }); }
+    else if (umano && !T.H.S.finestra) {
       const V = ultima(T, chi), a = T.host.SQ_VSBOT.azione(V, chi);
       if (a) { if (chi === 'd0') T.H.azione(a); else T.client[0].C.manda(a); }
     } else if (T.H.S.finestra) {
@@ -185,4 +186,28 @@ test('rete locale (?locale, più schede): ogni scheda riceve solo il suo messagg
   assert.deepEqual(presi.b.map((m) => m.per), ['b', 'b']);
   assert.equal(presi.campagna.length, 0);
   for (const x of [h, a, b, campagna]) x.SQ_NET.chiudi();
+});
+
+test('rete: se cade chi è di turno, dopo un po\' gioca il Baratro al posto suo; quando torna riprende lui', async () => {
+  const T = await tavolo(3, 6);
+  T.H.azione({ type: 'inizia' }); for (const c of T.client) c.C.manda({ type: 'pronto' }); T.H.azione({ type: 'pronto' }); await T.rete.svuota();
+  const S = T.H.S, c = T.client[0]; S.turno = { chi: c.dev, fase: 'soglia', stigmaPreso: false, n: 1 };
+  T.H.tick(); T.avanza(19000); T.H.tick(); assert.equal(S.turno.chi, c.dev);
+  c.C.chiudi(); await T.rete.svuota();
+  T.H.tick(); T.avanza(21000); T.H.tick(); await T.rete.svuota();
+  assert.equal(S.giocatori.find((g) => g.id === c.dev).assente, 'via');
+  for (let i = 0; i < 60 && S.turno.chi === c.dev; i++) { T.avanza(1500); if (S.finestra) { T.H.azione({ type: 'passo' }); T.client[1].C.manda({ type: 'passo' }); await T.rete.svuota(); } T.H.tick(); }
+  assert.notEqual(S.turno.chi, c.dev, 'il tavolo va avanti');
+  const nuovo = telefono(T.rete, 'G1bis');
+  nuovo.SQ_VSSESS.entra({ net: nuovo.SQ_NET, codice: 'ABCD', dev: c.dev, nome: 'G1', onVista() {} }); await T.rete.svuota();
+  T.H.tick(); assert.equal(S.giocatori.find((g) => g.id === c.dev).assente, false);
+});
+
+test('rete: chi è collegato ma fermo da due minuti nel suo turno non blocca gli altri', async () => {
+  const T = await tavolo(2, 8);
+  T.H.azione({ type: 'inizia' }); T.client[0].C.manda({ type: 'pronto' }); T.H.azione({ type: 'pronto' }); await T.rete.svuota();
+  const S = T.H.S; S.turno = { chi: 'd1', fase: 'soglia', stigmaPreso: false, n: 1 }; T.H.tick();
+  T.avanza(110000); T.H.tick(); assert.ok(!S.giocatori[1].assente);
+  T.avanza(11000); T.H.tick(); assert.equal(S.giocatori[1].assente, 'fermo');
+  T.client[0].C.manda({ type: 'fruga' }); await T.rete.svuota(); assert.equal(S.giocatori[1].assente, false, 'basta che si muova');
 });

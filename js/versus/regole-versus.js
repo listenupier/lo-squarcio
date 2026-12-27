@@ -29,7 +29,7 @@
   const scarta = (S, uid) => { const c = carta(uid); if (c && !c.guardiano) S.scarti[c.mazzo].push(uid); };
   const togliDaMano = (g, uid) => { const i = g.mano.indexOf(uid); if (i < 0) return false; g.mano.splice(i, 1); return true; };
   const inScontro = (S, id) => !!(S.scontro && (S.scontro.eroe === id || S.scontro.alleato === id));
-  const mioTurno = (S, id) => S.fase === 'gioco' && S.turno && S.turno.chi === id;
+  const mioTurno = (S, id) => S.fase === 'gioco' && !S.prep && S.turno && S.turno.chi === id;
   const rel = (n) => `${n} ${n === 1 ? 'Reliquiario' : 'Reliquiari'}`;
   const leader = (S) => Math.max(...S.giocatori.map((g) => g.strato));
 
@@ -47,7 +47,7 @@
     if (sc.creature.some((c) => carta(c.uid).guardiano)) f += sigilloDi(S) * (e.sigilli || 0);
     return f;
   }
-  const TROPPO_FORTE = 6; // una creatura così più forte di te non si combatte da soli: resta in mano
+  const TROPPO_FORTE = 6; // una creatura così più forte di te non ti salta addosso: va in mano, e puoi sfidarla lo stesso cercando aiuto
   const SIGILLO = 2; // valore predefinito: ogni creatura uccisa allo strato 11 indebolisce il Guardiano per te
   const guardianoDi = (S) => carta(S.guardiano) || K.GUARDIANO;
   const sigilloDi = (S) => guardianoDi(S).sigillo || SIGILLO;
@@ -143,9 +143,17 @@
   }
 
   /* ---------- scontro ---------- */
-  function apriFinestra(S, ora) { S.finestra = { scade: ora + K.FINESTRA_MS, passati: [] }; }
+  // Il dado aspetta l'eroe: finché non dice «Combatti» ha tempo per leggere, cercare aiuto, giocare carte.
+  // Da quel momento gli altri hanno i 12 secondi per intervenire; se cambia qualcosa, la parola torna all'eroe.
+  function dai(S, ora, ms) { S.finestra.scade = ora + ms; S.finestra.tot = ms; }
+  function apriFinestra(S, ora) { S.finestra = { scade: 0, tot: 0, passati: [] }; dai(S, ora, K.EROE_MS); }
+  function riapriFinestra(S, ora) {
+    const aEroe = !S.finestra.passati.includes(S.scontro.eroe), resta = S.finestra.scade - ora;
+    S.finestra.passati = [];
+    if (!aEroe || resta < K.RISPOSTA_MS) dai(S, ora, K.RISPOSTA_MS);
+  }
   function iniziaScontro(S, eroeId, uid, ora, bonus) {
-    const e = gioc(S, eroeId);
+    const e = gioc(S, eroeId); S.scambio = null;
     S.scontro = { eroe: eroeId, creature: [{ uid, bonus: bonus || 0 }], alleato: null, patto: null, traditore: null, bonusEroe: 0, bonusCreature: 0, fugaCerta: [], n: ++S.scontriN };
     const c = carta(uid);
     log(S, `${e.nome} affronta ${c.nome} (forza ${c.forza + (bonus || 0)}).`, 'scontro');
@@ -173,8 +181,15 @@
   function forseChiudiFinestra(S, ora) {
     if (!S.finestra || !S.scontro) return;
     const attesa = inAttesa(S);
+    const patto = !S.scontro.alleato && S.scontro.patto;
+    // un patto senza risposta decade, e l'eroe può ancora scegliere
+    if (patto && attesa.length && ora >= patto.scade && !S.finestra.passati.includes(S.scontro.eroe)) {
+      log(S, `${nomeDi(S, patto.a)} non risponde al patto.`); S.scontro.patto = null; S.seq++;
+      if (S.finestra.scade - ora < K.RISPOSTA_MS) dai(S, ora, K.RISPOSTA_MS);
+      return;
+    }
     if (attesa.length && ora < S.finestra.scade) return;
-    if (S.scontro.patto && !S.scontro.alleato) { log(S, `${nomeDi(S, S.scontro.patto.a)} non risponde al patto.`); S.scontro.patto = null; }
+    if (patto) { log(S, `${nomeDi(S, S.scontro.patto.a)} non risponde al patto.`); S.scontro.patto = null; }
     S.finestra = null; risolvi(S);
   }
   function risolvi(S) {
@@ -292,16 +307,17 @@
 
   /* ---------- azioni ---------- */
   const AZ = {};
+  const giocatoreNuovo = (g) => ({ id: g.id, nome: g.nome, vocazione: g.sorte ? 'sorte' : g.vocazione, sorte: !!g.sorte, carattere: g.carattere, strato: 1, san: K.SAN_MAX, stigmi: [], perduto: false, lumite: 0, mano: [], equip: [], malus: 0, bot: !!g.bot });
   // Lobby
   AZ.unisciti = (S, a, ctx) => {
     if (S.fase !== 'lobby') return gioc(S, ctx.dev) ? null : 'La partita è già iniziata';
     const nome = String(a.nome || '').trim().slice(0, 18); if (!nome) return 'Scrivi un nome';
-    const vocazione = VOCAZIONI[a.vocazione] ? a.vocazione : 'predone';
+    const vocazione = VOCAZIONI[a.vocazione] || a.vocazione === 'sorte' ? a.vocazione : 'predone';
     const g = gioc(S, ctx.dev);
-    if (g) { g.nome = nome; g.vocazione = vocazione; return null; }
+    if (g) { g.nome = nome; g.vocazione = vocazione; g.sorte = vocazione === 'sorte'; return null; }
     if (S.giocatori.length >= 6) return 'Il tavolo è pieno (massimo 6)';
     const carattere = a.bot && ['sciacallo', 'mercante', 'cauto'].includes(a.carattere) ? a.carattere : undefined;
-    S.giocatori.push({ id: ctx.dev, nome, vocazione, carattere, strato: 1, san: K.SAN_MAX, stigmi: [], perduto: false, lumite: 0, mano: [], equip: [], malus: 0, bot: !!a.bot });
+    S.giocatori.push(giocatoreNuovo({ id: ctx.dev, nome, vocazione, sorte: vocazione === 'sorte', carattere, bot: !!a.bot }));
     log(S, `${nome} si unisce al tavolo.`); return null;
   };
   AZ.lascia = (S, a, ctx) => { if (S.fase !== 'lobby') return 'Si esce solo prima di iniziare'; S.giocatori = S.giocatori.filter((g) => g.id !== (a.id && ctx.dev === S.host ? a.id : ctx.dev)); return null; };
@@ -315,12 +331,35 @@
     S.ordine = mescola(S, S.giocatori.map((g) => g.id));
     // Tavoli grandi: si parte dallo strato 2, così la partita resta nei 30 minuti
     if (S.giocatori.length >= 5) for (const g of S.giocatori) g.strato = 2;
+    // La Vocazione si può scegliere o lasciare alla sorte: in quel caso è una carta come le altre, senza doppioni finché si può
+    for (const g of S.giocatori.filter((x) => x.vocazione === 'sorte')) {
+      const tutte = Object.keys(VOCAZIONI), libere = tutte.filter((v) => !S.giocatori.some((x) => x.vocazione === v)), da = libere.length ? libere : tutte;
+      g.vocazione = da[Math.floor(rnd(S) * da.length)];
+    }
     S.fase = 'gioco'; S.turno = { chi: S.ordine[0], fase: 'soglia', stigmaPreso: false, n: 1 };
     const G = K.GUARDIANI[Math.floor(rnd(S) * K.GUARDIANI.length)]; S.guardiano = G.id;
     log(S, 'La corsa al fondo comincia. Il primo che abbatte il Guardiano dello strato 11 scende nel Baratro e vince.', 'turno');
     log(S, `Sul fondo attende ${G.nome}, ${G.titolo}. ${G.regola}`, 'guardiano');
-    inizioTurno(S, gioc(S, S.turno.chi));
+    // Prima del primo turno tutti guardano le carte ricevute e si vestono insieme
+    S.prep = { scade: ctx.ora + K.PREP_MS, pronti: [] };
     return null;
+  };
+  function comincia(S) { S.prep = null; inizioTurno(S, gioc(S, S.turno.chi)); }
+  AZ.eccomi = (S, a, ctx) => (gioc(S, ctx.dev) ? null : 'Non sei al tavolo'); // chi si era assentato torna a giocare
+  AZ.pronto = (S, a, ctx) => {
+    if (!S.prep) return 'La corsa è già cominciata';
+    if (!gioc(S, ctx.dev)) return 'Non sei al tavolo';
+    if (!S.prep.pronti.includes(ctx.dev)) S.prep.pronti.push(ctx.dev);
+    if (S.giocatori.every((g) => S.prep.pronti.includes(g.id))) comincia(S);
+    return null;
+  };
+  // Stesso tavolo, stessa gente, mazzi nuovi: nessuno deve rientrare con il codice
+  AZ.rivincita = (S, a, ctx) => {
+    if (S.fase !== 'fine') return 'La partita non è finita';
+    if (ctx.dev !== S.host) return 'Solo chi ha aperto il tavolo può ricominciare';
+    Object.assign(S, { fase: 'lobby', ordine: [], turno: null, prep: null, scambio: null, scontro: null, finestra: null, tiro: null, rivelata: null, vincitore: null, guardiano: null, guardianoCresce: 0, log: [] });
+    S.giocatori = S.giocatori.map((g) => giocatoreNuovo(g));
+    log(S, 'Il tavolo si rimette in ordine: si ricomincia.'); return null;
   };
   // Turno
   AZ.varca = (S, a, ctx) => {
@@ -330,7 +369,7 @@
     S.rivelata = { n: ++S.rivelataN, uid, chi: g.id };
     log(S, `${g.nome} varca la Soglia: ${c.nome}.`, 'soglia');
     S.turno.fase = 'scelta';
-    if (c.tipo === 'creatura' && c.forza - forzaPropria(g) >= TROPPO_FORTE) { g.mano.push(uid); log(S, `${c.nome} è troppo forte per salire fin qui: resta nella mano di ${g.nome}.`, 'soglia'); }
+    if (c.tipo === 'creatura' && c.forza - forzaPropria(g) >= TROPPO_FORTE) { g.mano.push(uid); log(S, `${c.nome} è troppo forte per ${g.nome} da solo: resta nella sua mano, se non decide di sfidarla lo stesso.`, 'soglia'); }
     else if (c.tipo === 'creatura') iniziaScontro(S, g.id, uid, ctx.ora);
     else if (c.tipo === 'sussurro') { colpisciSussurro(S, g, uid); scarta(S, uid); if (g.perduto) S.turno.fase = 'pegno'; }
     else g.mano.push(uid);
@@ -417,7 +456,7 @@
     if (!giocabili(S, g.id).some((x) => x.uid === a.uid)) return 'Ora non puoi sussurrare';
     togliDaMano(g, a.uid); colpisciSussurro(S, t, a.uid, g.id); scarta(S, a.uid);
     if (stigmiDi(g).some((s) => s.sussurroPesca)) pescaIn(S, g, 'soglie', 1);
-    if (S.finestra) { S.finestra.passati = []; S.finestra.scade = ctx.ora + K.FINESTRA_MS; }
+    if (S.finestra) riapriFinestra(S, ctx.ora);
     return null;
   };
   AZ.furto = (S, a, ctx) => {
@@ -447,7 +486,7 @@
       const al = nomeDi(S, sc.alleato); sc.alleato = null; sc.patto = null;
       log(S, `${g.nome} recide la corda: ${al} precipita fuori dallo scontro e il patto salta!`, 'tradimento');
     } else if (c.tipo === 'lusinga') {
-      const prima = nomeDi(S, sc.patto.a); sc.patto.a = g.id;
+      const prima = nomeDi(S, sc.patto.a); sc.patto.a = g.id; sc.patto.scade = ctx.ora + K.PATTO_MS;
       log(S, `${g.nome} si fa avanti al posto di ${prima}: ora il patto di ${nomeDi(S, sc.eroe)} è per lui.`, 'patto');
     } else if (c.tipo === 'monouso' && c.costoSan) {
       sc.bonusEroe += sc.eroe === g.id || sc.alleato === g.id ? c.bonus : 0; log(S, `${g.nome} usa ${c.nome}: +${c.bonus} alla sua parte.`, 'ok'); perdiSan(S, g, c.costoSan, c.nome);
@@ -456,13 +495,13 @@
       else { const lato = a.lato === 'creature' ? 'creature' : 'eroe'; if (lato === 'eroe') sc.bonusEroe += c.bonus; else sc.bonusCreature += c.bonus; log(S, `${g.nome} usa ${c.nome}: +${c.bonus} ${lato === 'eroe' ? 'a ' + nomeDi(S, sc.eroe) : 'alle creature'}.`, lato === 'eroe' ? 'ok' : 'ko'); }
     }
     togliDaMano(g, a.uid); scarta(S, a.uid);
-    if (S.scontro && S.finestra) { S.finestra.passati = []; S.finestra.scade = ctx.ora + K.FINESTRA_MS; }
+    if (S.scontro && S.finestra) riapriFinestra(S, ctx.ora);
     return null;
   };
   AZ.passo = (S, a, ctx) => {
     if (!S.finestra) return 'Nessuna finestra aperta';
     if (!gioc(S, ctx.dev)) return 'Non sei al tavolo';
-    if (!S.finestra.passati.includes(ctx.dev)) S.finestra.passati.push(ctx.dev);
+    if (!S.finestra.passati.includes(ctx.dev)) { S.finestra.passati.push(ctx.dev); if (ctx.dev === S.scontro.eroe) dai(S, ctx.ora, K.FINESTRA_MS); }
     if (S.scontro?.patto?.a === ctx.dev && !S.scontro.alleato) { log(S, `${nomeDi(S, ctx.dev)} rifiuta il patto.`); S.scontro.patto = null; }
     forseChiudiFinestra(S, ctx.ora); return null;
   };
@@ -473,7 +512,8 @@
     if (sc.creature.some((c) => carta(c.uid).guardiano)) return 'Contro il Guardiano si scende da soli';
     const t = gioc(S, a.a); if (!t || t.id === ctx.dev || t.perduto) return 'Scegli un alleato valido';
     const premio = Math.max(0, Math.min(5, a.premio | 0));
-    sc.richieste = (sc.richieste || 0) + 1; sc.patto = { a: t.id, premio }; S.finestra.passati = S.finestra.passati.filter((x) => x !== t.id); S.finestra.scade = ctx.ora + K.FINESTRA_MS;
+    sc.richieste = (sc.richieste || 0) + 1; sc.patto = { a: t.id, premio, scade: ctx.ora + K.PATTO_MS };
+    S.finestra.passati = S.finestra.passati.filter((x) => x !== t.id && x !== ctx.dev); if (S.finestra.scade - ctx.ora < K.RISPOSTA_MS) dai(S, ctx.ora, K.RISPOSTA_MS);
     log(S, `${nomeDi(S, ctx.dev)} offre un patto a ${t.nome}: ${rel(premio)} del bottino.`, 'patto'); return null;
   };
   AZ.rispondi_patto = (S, a, ctx) => {
@@ -484,15 +524,46 @@
       sc.alleato = g.id; log(S, `${g.nome} accetta il patto e scende accanto a ${nomeDi(S, sc.eroe)}.`, 'patto');
       const orr = Math.floor(orroreSu(g, sc.creature.reduce((s, c) => s + carta(c.uid).orrore, 0)) / 2); perdiSan(S, g, orr, 'orrore');
     }
-    if (S.finestra) { S.finestra.passati = []; S.finestra.scade = ctx.ora + K.FINESTRA_MS; }
+    if (S.finestra) riapriFinestra(S, ctx.ora);
     return null;
   };
-  AZ.tick = (S, a, ctx) => { if (!S.finestra) return 'nulla'; const prima = S.finestra; forseChiudiFinestra(S, ctx.ora); return S.finestra === prima ? 'nulla' : null; };
+  AZ.tick = (S, a, ctx) => {
+    if (S.prep) { if (ctx.ora < S.prep.scade) return 'nulla'; comincia(S); return null; }
+    if (S.scambio && ctx.ora >= S.scambio.scade) { log(S, `${nomeDi(S, S.scambio.a)} non risponde allo scambio.`); S.scambio = null; return null; }
+    if (!S.finestra) return 'nulla';
+    const prima = S.finestra, patto = S.scontro.patto; forseChiudiFinestra(S, ctx.ora);
+    return S.finestra === prima && (!S.scontro || S.scontro.patto === patto) ? 'nulla' : null;
+  };
+  // Scambi: un oggetto contro lumite, contro un oggetto che l'altro indossa, o in regalo. Solo fuori dagli scontri.
+  const barattabile = (uid) => ['equip', 'monouso'].includes(carta(uid)?.tipo);
+  const possiede = (g, uid) => g.mano.includes(uid) || g.equip.includes(uid);
+  function cedi(da, a, uid) { if (!togliDaMano(da, uid)) da.equip.splice(da.equip.indexOf(uid), 1); a.mano.push(uid); }
+  AZ.offri = (S, a, ctx) => {
+    const g = gioc(S, ctx.dev), t = gioc(S, a.a);
+    if (!g || S.fase !== 'gioco' || S.prep || S.scontro) return 'Si scambia solo fuori dagli scontri';
+    if (S.scambio) return 'C\'è già uno scambio in corso';
+    if (g.perduto) return 'Sei Perduto: nessuno tratta con te';
+    if (!t || t.id === g.id || t.perduto) return 'Scegli con chi scambiare';
+    if (!possiede(g, a.uid) || !barattabile(a.uid)) return 'Questa carta non si scambia';
+    if (a.vuole && !t.equip.includes(a.vuole)) return `${t.nome} non indossa quell'oggetto`;
+    const lumite = a.vuole ? 0 : Math.max(0, Math.min(1000, Math.floor(+a.lumite || 0)));
+    if (lumite > t.lumite) return `${t.nome} non ha ${lumite} lumite`;
+    S.scambio = { da: g.id, a: t.id, uid: a.uid, vuole: a.vuole || null, lumite, scade: ctx.ora + K.SCAMBIO_MS };
+    log(S, `${g.nome} offre ${carta(a.uid).nome} a ${t.nome}${a.vuole ? ' per ' + carta(a.vuole).nome : lumite ? ` per ${lumite} lumite` : ' in regalo'}.`, 'patto'); return null;
+  };
+  AZ.rispondi_scambio = (S, a, ctx) => {
+    const x = S.scambio; if (!x || (x.a !== ctx.dev && !(x.da === ctx.dev && !a.si))) return 'Nessuno scambio per te';
+    const da = gioc(S, x.da), t = gioc(S, x.a); S.scambio = null;
+    if (!a.si) { log(S, x.a === ctx.dev ? `${t.nome} rifiuta lo scambio.` : `${da.nome} ritira l'offerta.`); return null; }
+    if (!possiede(da, x.uid) || (x.vuole && !t.equip.includes(x.vuole)) || t.lumite < x.lumite) { log(S, 'Lo scambio salta: qualcuno non ha più quello che prometteva.'); return null; }
+    cedi(da, t, x.uid); if (x.vuole) cedi(t, da, x.vuole); t.lumite -= x.lumite; da.lumite += x.lumite;
+    log(S, `${da.nome} e ${t.nome} si stringono la mano: scambio fatto.`, 'patto'); return null;
+  };
 
   function applica(S, a, ctx) {
     ctx = ctx || {};
     if (!a || !AZ[a.type]) return 'Azione sconosciuta';
-    if (S.fase === 'fine' && a.type !== 'tick') return 'La partita è finita';
+    if (S.fase === 'fine' && a.type !== 'tick' && a.type !== 'rivincita') return 'La partita è finita';
     const e = AZ[a.type](S, a, { dev: ctx.dev, ora: ctx.ora || 0 });
     if (!e) {
       S.seq++; if (S.finestra) forseChiudiFinestra(S, ctx.ora || 0);
@@ -509,7 +580,7 @@
       v: 'vs1', fase: 'lobby', host: opz.host || null, codice: opz.codice || null,
       rngS: (opz.seme >>> 0) || (Date.now() >>> 0), seq: 0, logN: 0, tiroN: 0, rivelataN: 0, scontriN: 0,
       giocatori: [], ordine: [], turno: null, mazzi: { soglie: [], reliquiari: [] }, scarti: { soglie: [], reliquiari: [] },
-      scontro: null, finestra: null, tiro: null, rivelata: null, log: [], vincitore: null
+      prep: null, scambio: null, scontro: null, finestra: null, tiro: null, rivelata: null, log: [], vincitore: null
     };
   }
 
@@ -523,6 +594,7 @@
     V.io = dev;
     V.giocabili = gioc(S, dev) ? giocabili(S, dev) : [];
     if (S.finestra) { V.finestra.restaMs = Math.max(0, S.finestra.scade - (ora || 0)); delete V.finestra.scade; V.finestra.inAttesa = inAttesa(S); }
+    if (S.prep) { V.prep.restaMs = Math.max(0, S.prep.scade - (ora || 0)); delete V.prep.scade; }
     if (S.scontro) V.scontro.forze = { eroe: forzaEroe(S), creature: forzaCreature(S) };
     V.forze = {}; for (const g of S.giocatori) V.forze[g.id] = forzaPropria(g);
     return V;

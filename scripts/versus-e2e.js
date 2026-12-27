@@ -40,6 +40,9 @@ require('fs').mkdirSync('/tmp/vs', { recursive: true });
   console.log('fase finale', await H.evaluate(() => window.SQ_VSUI.APP.V.fase), await C.evaluate(() => window.SQ_VSUI.APP.V.fase));
   await H.evaluate(()=>document.getElementById('ov').classList.remove('on'));
   await H.screenshot({ path: '/tmp/vs/5-fine.png' });
+  // rivincita: stesso tavolo, nessuno deve rientrare con il codice
+  await H.click('[data-a=rivincita]'); await C.waitForFunction(() => window.SQ_VSUI.APP.V.fase === 'lobby', null, { timeout: 5000 });
+  await H.click('[data-a=inizia]'); await C.waitForFunction(() => window.SQ_VSUI.APP.V.prep, null, { timeout: 5000 }); console.log('rivincita ok');
   console.log('errori', errs.slice(0, 10));
   await b.close();
 })();

@@ -7,11 +7,16 @@
   const R = root.SQ_VS, B = root.SQ_VSBOT;
   const RETE = { prefisso: 'squarcio-vs-', canale: 'sqvs-' };
   const BOT_PAUSA = 1400; // ms tra due mosse dei bot, per lasciare il tempo di leggere
+  const ASSENTE_MS = 20000, FERMO_MS = 120000;
 
   function ospita(o) {
     const net = o.net, ora = o.ora || (() => Date.now());
     let S = o.stato && o.stato.v === 'vs1' ? o.stato : R.nuova({ host: o.dev, codice: o.codice, seme: o.seme });
     S.host = o.dev; S.codice = o.codice;
+    // Tavolo ripreso: i tempi scaduti a schermo spento ripartono, nessuno scontro si tira da solo
+    if (S.finestra) S.finestra.scade = ora() + (S.finestra.tot || 30000);
+    if (S.scontro && S.scontro.patto && S.scontro.patto.scade) S.scontro.patto.scade = ora() + 20000;
+    if (S.prep) S.prep.scade = ora() + 60000;
     if (!S.giocatori.some((g) => g.id === o.dev)) R.applica(S, { type: 'unisciti', nome: o.nome, vocazione: o.vocazione }, { dev: o.dev, ora: ora() });
     let ultimoBot = 0, timer = null, botN = 0;
     const vista = (dev) => R.vistaPer(S, dev, ora());
@@ -22,9 +27,28 @@
     }
     function applica(a, dev) {
       const e = R.applica(S, a, { dev, ora: ora() });
-      if (!e) cambiato();
+      mossa = ora(); const g = S.giocatori.find((x) => x.id === dev), torna = g && g.assente; if (torna) g.assente = false;
+      if (!e || torna) cambiato();
       return e;
     }
+    /* Chi manca non ferma il tavolo: se tocca a qualcuno che ha perso il collegamento (20 secondi) o che non si muove
+       da due minuti nel suo turno, gioca il Baratro al posto suo finché non torna. Con un solo umano si aspetta sempre. */
+    let mossa = ora(); const viaDal = new Map();
+    function siAspetta() { return S.fase !== 'gioco' ? [] : S.prep ? S.giocatori.filter((g) => !S.prep.pronti.includes(g.id)).map((g) => g.id) : S.finestra ? R.inAttesa(S) : [S.turno.chi]; }
+    function assenti() {
+      const umani = S.giocatori.filter((g) => !g.bot); if (S.fase !== 'gioco' || umani.length < 2) return false;
+      const chi = siAspetta(), k = S.turno.n + ':' + !!S.prep + ':' + !!S.finestra; let nuovo = false;
+      if (k !== fermoSu) { fermoSu = k; mossa = ora(); }
+      for (const g of umani) {
+        const qui = g.id === o.dev || !net.presente || net.presente(g.id);
+        if (qui) viaDal.delete(g.id); else if (!viaDal.has(g.id)) viaDal.set(g.id, ora());
+        const perso = !qui && ora() - viaDal.get(g.id) >= ASSENTE_MS, fermo = !S.prep && !S.finestra && chi.includes(g.id) && ora() - mossa >= FERMO_MS;
+        if (!g.assente && chi.includes(g.id) && (perso || fermo)) { g.assente = perso ? 'via' : 'fermo'; nuovo = true; }
+        else if (g.assente === 'via' && qui) { g.assente = false; nuovo = true; }
+      }
+      return nuovo;
+    }
+    let fermoSu = '';
     net.config(RETE);
     net.host(o.codice, o.dev, (m, dev, risp) => {
       if (!m) return;
@@ -33,13 +57,14 @@
     }, o.onStato || (() => {}));
     // Battito: chiude le finestre scadute e muove i bot
     function tick() {
-      if (S.finestra) { const e = R.applica(S, { type: 'tick' }, { ora: ora() }); if (!e) cambiato(); }
+      if (S.finestra || S.prep || S.scambio) { const e = R.applica(S, { type: 'tick' }, { ora: ora() }); if (!e) cambiato(); }
+      if (assenti()) cambiato();
       if (S.fase === 'gioco' && B && ora() - ultimoBot >= BOT_PAUSA) {
         for (const g of S.giocatori) {
-          if (!g.bot) continue;
+          if (!g.bot && !g.assente) continue;
           const a = B.azione(S, g.id); if (!a) continue;
           let e = R.applica(S, a, { dev: g.id, ora: ora() });
-          if (e) e = R.applica(S, S.finestra ? { type: 'passo' } : { type: 'fine' }, { dev: g.id, ora: ora() });
+          if (e) e = R.applica(S, S.prep ? { type: 'pronto' } : S.finestra ? { type: 'passo' } : { type: 'fine' }, { dev: g.id, ora: ora() });
           if (!e) { ultimoBot = ora(); cambiato(); break; }
         }
       }

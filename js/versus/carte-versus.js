@@ -11,7 +11,12 @@
   const SAN_RITORNO = 10; // il Perduto torna a metà Sanità
   const MANO_MAX = 5;
   const COSTO_STRATO = 1000; // lumite da Caldrith Venn per scendere di uno strato (mai fino al fondo)
-  const FINESTRA_MS = 12000; // finestra per intervenire (scelta di Pietro)
+  const FINESTRA_MS = 12000; // finestra per intervenire (scelta di Pietro): parte quando chi combatte dice «Combatti»
+  const EROE_MS = 60000;     // tempo di chi combatte per leggere, giocare carte e cercare aiuto
+  const RISPOSTA_MS = 30000; // tempo che gli resta almeno dopo ogni carta giocata da altri
+  const PATTO_MS = 20000;    // risposta a un patto
+  const SCAMBIO_MS = 30000;  // risposta a uno scambio
+  const PREP_MS = 90000;     // prima del primo turno: guardare le carte e vestirsi
 
   /* ---------- Creature ---------- */
   const BONUS_RUOLO = { gregario: 0, artigliere: 1, bruto: 2, capo: 0 };
@@ -181,7 +186,7 @@
   function componi(lista) { const out = []; for (const [id, n] of lista) for (let i = 1; i <= n; i++) out.push(id + '#' + i); return out; }
 
   const SQ_VSCARTE = {
-    STRATI, SAN_MAX, SAN_RITORNO, MANO_MAX, COSTO_STRATO, FINESTRA_MS, STIGMI, STIGMI_CASUALI, STIGMI_MAX, VOCAZIONI,
+    STRATI, SAN_MAX, SAN_RITORNO, MANO_MAX, COSTO_STRATO, FINESTRA_MS, EROE_MS, RISPOSTA_MS, PATTO_MS, SCAMBIO_MS, PREP_MS, STIGMI, STIGMI_CASUALI, STIGMI_MAX, VOCAZIONI,
     CARTE, GUARDIANO, GUARDIANI, CREATURE, SUSSURRI, POTENZIAMENTI, EQUIP, MONOUSO,
     carta, idDi, testoFerita, pregio, mazzoSoglie: () => componi(SOGLIE), mazzoReliquiari: () => componi(RELIQUIARI)
   };

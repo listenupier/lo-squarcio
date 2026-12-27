@@ -52,7 +52,7 @@ img{display:block}
 input::placeholder{color:var(--osso3);opacity:1;text-transform:none}
 input:focus{outline:none}
 .pr-nome:focus-within{border-color:var(--osso)}
-.vocs{display:grid;grid-template-columns:repeat(6,1fr);gap:.55rem;width:100%;margin-top:1.4rem}
+.vocs{display:grid;grid-template-columns:repeat(7,1fr);gap:.55rem;width:100%;margin-top:1.4rem}
 .voc{position:relative;aspect-ratio:3/4;overflow:hidden;background:#0d0b0a;transition:transform .3s var(--esce)}
 .voc img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;filter:brightness(.62) saturate(.7);transition:filter .3s}
 .voc::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:5px;background:var(--pen-on) center/100% 100%;transform:scaleX(0);transition:transform .3s var(--esce)}
@@ -296,6 +296,24 @@ input:focus{outline:none}
 .ri-t p:first-child{font-style:italic;color:var(--rosso2)}
 .ri h2{font-size:3.4rem;margin:.2rem 0 .6rem}
 .ri-d{color:var(--osso2);font-size:1.15rem}
+.voc .dorso,.lo-sorte .dorso{display:block;width:100%;height:100%;opacity:.75;transition:opacity .3s}.voc[aria-checked=true] .dorso{opacity:1}
+/* la mano iniziale distribuita */
+.da{text-align:center;width:min(94vw,82rem)}
+.da h2{font-size:2.8rem;animation:appare .5s both}
+.da>p{max-width:40em;margin:0 auto;color:var(--osso2);animation:appare .5s 3.2s both}
+.da-carte{display:flex;justify-content:center;gap:.6rem;margin:1.6rem 0 1.4rem}
+.da-c{flex:0 1 8rem;min-width:0;aspect-ratio:3/4;perspective:50rem;animation:pesca .45s calc(var(--i)*.07s) var(--esce) backwards}
+.da-c>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:gira-su .55s calc(.9s + var(--i)*.26s) cubic-bezier(.5,0,.2,1) both}
+.da-c span{backface-visibility:hidden}
+.da-retro,.da-fronte{position:absolute;inset:0}
+.da-retro{transform:rotateY(180deg)}.da-retro .dorso{width:100%;height:100%}
+.da-fronte>img,.da-fronte .ar{position:absolute;inset:0;width:100%;height:100%}
+.da-fronte>img{object-fit:cover;object-position:50% 15%;filter:brightness(1.15)}
+.da-fronte b{position:absolute;inset:auto 0 0;padding:1.4rem .2rem .4rem;font:400 .95rem/1.08 var(--t);background:linear-gradient(transparent,rgba(11,10,9,.94) 50%);text-wrap:balance}
+.da-voc{margin-left:1.2rem}
+@keyframes gira-su{from{transform:rotateY(180deg)}to{transform:none}}
+.fo-chi+p{margin-top:1.1rem}
+.sc-nota{font-size:.92rem;font-style:italic;color:var(--osso2)}
 @keyframes gira{from{transform:translateX(12rem) rotateY(180deg) scale(.7)}to{transform:none}}
 /* nuovo strato */
 .st{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -382,7 +400,7 @@ input:focus{outline:none}
  .pr-tag{font-size:.93rem;margin-top:.2rem}
  .pr-nome{margin-top:.3rem}
  .pr-nome input{font-size:1.25rem}
- .vocs{margin-top:.7rem;grid-template-columns:repeat(6,minmax(0,4.7rem))}
+ .vocs{margin-top:.7rem;grid-template-columns:repeat(7,minmax(0,4.2rem))}
  .voc-t{margin-top:.45rem;font-size:.93rem;min-height:0}.voc-t b{display:inline;font-size:1.05rem;margin-right:.3em}
  .pr-az{margin:.5rem 0 0;gap:0 1.4rem;width:100%}
  .pr-entra{gap:.7rem}
@@ -447,13 +465,15 @@ input:focus{outline:none}
  .ti-n{font-size:2rem}.ti-esito{font-size:2rem;margin-top:.2rem}.ti-fughe{margin-top:.3rem}.ti-fuga canvas{width:3.4rem;height:3.4rem}
  .d6{--l:3.6rem}.cubo>i{padding:.48rem;border-radius:.6rem}.cubo b{width:.64rem;height:.64rem}
  #mom-s .ti-c{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 1.2rem;transform:scale(.8);width:118%}
+ .da h2{font-size:1.9rem}.da-carte{gap:.35rem;margin:.7rem 0 .6rem}.da-fronte b{font-size:.78rem;padding:1rem .1rem .25rem}.da-voc{margin-left:.6rem}.da>p{font-size:.95rem}
+ .sc-nota{font-size:.82rem;line-height:1.2}
  .ri{gap:2rem}.ri h2{font-size:2.6rem}
  .st h2{font-size:3.8rem}
 }
 /* iPhone con le barre di Safari aperte: resta poco più di 330 px */
 @media (max-height:350px){
  .pr h1{font-size:2.1rem}
- .vocs{grid-template-columns:repeat(6,minmax(0,3.9rem));margin-top:.5rem}
+ .vocs{grid-template-columns:repeat(7,minmax(0,3.5rem));margin-top:.5rem}
  .pr-home .pr-tag{font-size:.88rem;line-height:1.3}
  .lo-qr{width:5.6rem}
  .lo-posti{grid-template-columns:repeat(6,minmax(0,4.2rem));margin:.4rem 0 .3rem}

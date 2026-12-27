@@ -9,6 +9,7 @@ function tavolo(n = 3, seme = 7) {
   const S = R.nuova({ seme, host: 'd0' });
   for (let i = 0; i < n; i++) assert.equal(R.applica(S, { type: 'unisciti', nome: 'G' + i, vocazione: 'predone' }, { dev: 'd' + i }), null);
   assert.equal(R.applica(S, { type: 'inizia' }, { dev: 'd0' }), null);
+  for (let i = 0; i < n; i++) assert.equal(R.applica(S, { type: 'pronto' }, { dev: 'd' + i }), null);
   // ordine fisso per i test
   S.ordine = S.giocatori.map((g) => g.id); S.turno = { chi: 'd0', fase: 'soglia', stigmaPreso: false, n: 1 };
   for (const g of S.giocatori) { S.scarti.soglie.push(...g.mano.filter((u) => K.carta(u).mazzo === 'soglie')); S.scarti.reliquiari.push(...g.mano.filter((u) => K.carta(u).mazzo === 'reliquiari')); g.mano = []; }
@@ -45,7 +46,7 @@ test('varcare una creatura apre lo scontro e la finestra; l\'Orrore toglie Sanit
   inCima(S, 'soglie', 'harkul#1');
   assert.equal(R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 1000 }), null);
   assert.ok(S.scontro && S.finestra);
-  assert.equal(S.finestra.scade, 1000 + K.FINESTRA_MS);
+  assert.equal(S.finestra.scade, 1000 + K.EROE_MS);
   assert.equal(g(S, 'd0').san, K.SAN_MAX - K.carta('harkul#1').orrore);
   assert.deepEqual(R.inAttesa(S), ['d0'], 'chi non ha carte giocabili passa da solo');
 });
@@ -129,20 +130,91 @@ test('Voltafaccia: l\'alleato passa con le creature, riceve lo Stigma Spergiuro 
   assert.equal(S.tiro.fughe.length, 1, 'il traditore non fugge');
 });
 
-test('finestra: una carta giocata la riapre per 12 secondi; scaduta si tira da sola', () => {
+test('finestra: il dado aspetta «Combatti»; poi 12 secondi per gli altri, e ogni carta ridà la parola all\'eroe', () => {
   const S = tavolo();
   g(S, 'd2').mano.push('furia_del_pozzo#1');
   inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
   assert.deepEqual(R.inAttesa(S).sort(), ['d0', 'd2']);
-  assert.equal(R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 1000 }), null);
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: 20000 }), 'nulla', 'dopo 20 secondi chi combatte sta ancora scegliendo');
+  assert.equal(R.applica(S, { type: 'passo' }, { dev: 'd0', ora: 21000 }), null);
   assert.ok(S.scontro, 'd2 può ancora intervenire');
-  assert.equal(R.applica(S, { type: 'gioca', uid: 'furia_del_pozzo#1', i: 0 }, { dev: 'd2', ora: 3000 }), null);
+  assert.equal(S.finestra.scade, 21000 + K.FINESTRA_MS);
+  assert.equal(R.applica(S, { type: 'gioca', uid: 'furia_del_pozzo#1', i: 0 }, { dev: 'd2', ora: 23000 }), null);
   assert.equal(S.scontro.creature[0].bonus, 5);
-  assert.equal(S.finestra.scade, 3000 + K.FINESTRA_MS);
   assert.deepEqual(S.finestra.passati, [], 'tutti possono rispondere di nuovo');
-  assert.equal(R.applica(S, { type: 'tick' }, { ora: 5000 }), 'nulla');
-  assert.equal(R.applica(S, { type: 'tick' }, { ora: 3000 + K.FINESTRA_MS }), null);
+  assert.equal(S.finestra.scade, 23000 + K.RISPOSTA_MS);
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: 40000 }), 'nulla');
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: 23000 + K.RISPOSTA_MS }), null, 'chi non risponde combatte comunque');
   assert.equal(S.scontro, null); assert.ok(S.tiro);
+});
+
+test('finestra: una carta giocata subito non accorcia il tempo dell\'eroe', () => {
+  const S = tavolo();
+  g(S, 'd2').mano.push('furia_del_pozzo#1');
+  inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  R.applica(S, { type: 'gioca', uid: 'furia_del_pozzo#1', i: 0 }, { dev: 'd2', ora: 2000 });
+  assert.equal(S.finestra.scade, K.EROE_MS);
+});
+
+test('patto senza risposta: decade dopo 20 secondi e l\'eroe può chiedere a un altro', () => {
+  const S = tavolo();
+  inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  R.applica(S, { type: 'chiedi_aiuto', a: 'd1', premio: 1 }, { dev: 'd0', ora: 50000 });
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: 65000 }), 'nulla');
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: 70000 }), null);
+  assert.equal(S.scontro.patto, null); assert.equal(S.tiro, null);
+  assert.equal(R.applica(S, { type: 'chiedi_aiuto', a: 'd2', premio: 1 }, { dev: 'd0', ora: 75000 }), null);
+});
+
+test('creatura troppo forte: si può sfidare lo stesso e cercare aiuto', () => {
+  const S = tavolo();
+  inCima(S, 'soglie', 'kordath#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  assert.equal(R.applica(S, { type: 'sfida', uid: 'kordath#1' }, { dev: 'd0', ora: 0 }), null);
+  assert.equal(R.applica(S, { type: 'chiedi_aiuto', a: 'd1', premio: 2 }, { dev: 'd0', ora: 0 }), null);
+});
+
+test('inizio: 4 Soglie e 4 Reliquiari a caso a testa, ci si veste insieme, poi parte il primo turno', () => {
+  const S = R.nuova({ seme: 5, host: 'd0' });
+  for (let i = 0; i < 3; i++) R.applica(S, { type: 'unisciti', nome: 'G' + i, vocazione: 'sorte' }, { dev: 'd' + i });
+  assert.equal(R.applica(S, { type: 'inizia' }, { dev: 'd0', ora: 0 }), null);
+  for (const x of S.giocatori) { assert.equal(x.mano.length, 8); assert.equal(x.mano.filter((u) => K.carta(u).mazzo === 'soglie').length, 4); assert.ok(K.VOCAZIONI[x.vocazione]); }
+  assert.equal(new Set(S.giocatori.map((x) => x.vocazione)).size, 3, 'vocazioni diverse');
+  assert.ok(R.applica(S, { type: 'varca' }, { dev: S.turno.chi, ora: 1 }), 'non si varca prima che tutti siano pronti');
+  const chi = S.giocatori.find((x) => x.mano.some((u) => K.carta(u).tipo === 'equip')), eq = chi.mano.find((u) => K.carta(u).tipo === 'equip');
+  assert.equal(R.applica(S, { type: 'equipaggia', uid: eq }, { dev: chi.id, ora: 1 }), null);
+  R.applica(S, { type: 'pronto' }, { dev: 'd0', ora: 2 }); R.applica(S, { type: 'pronto' }, { dev: 'd1', ora: 2 });
+  assert.ok(S.prep);
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: K.PREP_MS }), null, 'chi dorme non ferma il tavolo');
+  assert.equal(S.prep, null); assert.equal(R.applica(S, { type: 'varca' }, { dev: S.turno.chi, ora: K.PREP_MS }), null);
+});
+
+test('scambio: oggetto contro oggetto, contro lumite o in regalo; mai durante uno scontro', () => {
+  const S = tavolo(), a = g(S, 'd0'), b = g(S, 'd1');
+  const [x, y] = K.mazzoReliquiari().filter((u) => K.carta(u).tipo === 'equip');
+  for (const m of ['mazzi', 'scarti']) S[m].reliquiari = S[m].reliquiari.filter((u) => u !== x && u !== y);
+  a.mano.push(x); b.equip.push(y);
+  assert.ok(R.applica(S, { type: 'offri', a: 'd1', uid: y }, { dev: 'd0', ora: 0 }), 'solo roba tua');
+  assert.equal(R.applica(S, { type: 'offri', a: 'd1', uid: x, vuole: y }, { dev: 'd0', ora: 0 }), null);
+  assert.ok(R.applica(S, { type: 'rispondi_scambio', si: true }, { dev: 'd2', ora: 0 }), 'risponde solo chi riceve');
+  assert.equal(R.applica(S, { type: 'rispondi_scambio', si: true }, { dev: 'd1', ora: 0 }), null);
+  assert.ok(a.mano.includes(y) && b.mano.includes(x) && !b.equip.includes(y));
+  assert.match(R.applica(S, { type: 'offri', a: 'd1', uid: y, lumite: 200 }, { dev: 'd0', ora: 0 }), /non ha 200/);
+  b.lumite = 200; R.applica(S, { type: 'offri', a: 'd1', uid: y, lumite: 200 }, { dev: 'd0', ora: 0 });
+  R.applica(S, { type: 'rispondi_scambio', si: true }, { dev: 'd1', ora: 0 });
+  assert.equal(a.lumite, 200); assert.equal(b.lumite, 0);
+  R.applica(S, { type: 'offri', a: 'd0', uid: y }, { dev: 'd1', ora: 0 });
+  assert.equal(R.applica(S, { type: 'tick' }, { ora: K.SCAMBIO_MS }), null); assert.equal(S.scambio, null);
+  inCima(S, 'soglie', 'harkul#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
+  assert.ok(R.applica(S, { type: 'offri', a: 'd0', uid: y }, { dev: 'd1', ora: 0 }));
+});
+
+test('rivincita: stesso tavolo, tutto da capo', () => {
+  const { S } = B.partita(3, 4);
+  assert.ok(R.applica(S, { type: 'rivincita' }, { dev: 'b1' }));
+  assert.equal(R.applica(S, { type: 'rivincita' }, { dev: 'b0' }), null);
+  assert.equal(S.fase, 'lobby'); assert.equal(S.giocatori.length, 3);
+  assert.equal(R.applica(S, { type: 'inizia' }, { dev: 'b0', ora: 0 }), null);
+  assert.ok(S.giocatori.every((x) => x.mano.length === 8 && !x.equip.length && x.strato === 1));
 });
 
 test('Sussurri: colpiscono il bersaglio; il Sigillo antico li annulla da solo', () => {
