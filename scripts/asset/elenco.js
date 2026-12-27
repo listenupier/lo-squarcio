@@ -10,6 +10,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..', '..'), da = (f) => require(path.join(R, 'js', f));
 const due = (n) => String(n).padStart(2, '0');
 const RICETTE = require('./strati.json');
+/* disegni grandi dei nemici già dipinti, montati a mano e non da importa.py */
+const RITRATTI_DIPINTI = ['nemico_01_harkul', 'nemico_01_sodd', 'nemico_01_veyrn', 'nemico_01_gruvar', 'nemico_02_sivane', 'nemico_02_ombrell', 'nemico_02_dovren', 'nemico_02_marchak', 'nemico_03_pellun', 'nemico_03_sarvik'];
 /* misure massime in caselle (larghezza, profondità, altezza) e triangoli: le stesse di cuoci_v4.py */
 const USI = {
   blocco: { misure: [0.95, 0.95, 1.1], tri: 1200, titolo: 'Coperture da una casella (dietro si ripara una persona)' },
@@ -41,7 +43,7 @@ function immaginiNote() {
 /* ogni voce: { id, gruppo, tipo: strato|figura|immagine|oggetto|icona, stato: fatto|vecchio|manca, ... } */
 function elenco() {
   const S = da('scena4.js'), A4 = da('asset4.js'), V4 = da('scontro-v4.js'), { scene, nemici } = campagna(), note = immaginiNote(), out = [];
-  const nuove = new Set(A4.immagini);
+  const nuove = new Set([...A4.immagini, ...RITRATTI_DIPINTI]);
   const imm = (id, gruppo, tipo = 'immagine') => out.push({ id, gruppo, tipo, stato: nuove.has(id) ? 'fatto' : note[id] ? 'vecchio' : 'manca' });
   for (let s = 0; s < 12; s++) out.push({ id: S.nomeStrato(s), gruppo: 'Kit degli strati', tipo: 'strato', strato: s, nome: s < 2 ? ['Haldrim', 'Vessarak'][s] : RICETTE[s].nome, stato: S.STRATI.includes(s) ? 'fatto' : 'manca' });
   const figura = (id, alto, gruppo) => out.push({ id, gruppo, tipo: 'figura', alto, stato: S.DIPINTE[id] ? 'fatto' : 'manca' });
