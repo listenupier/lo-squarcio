@@ -3,6 +3,7 @@
    «candele»: ognuno ha candele di altezza diversa; si accendono dalla più bassa alla più alta, senza dirsi niente.
    «nomi»: a turno si dice un nome non ancora detto; il tavolo è l'unica memoria.
    «ritmo»: ognuno batte solo i suoi battiti, mentre il polso si sente sempre meno.
+   «registro»: frasi sulla storia di questo tavolo, vere o cambiate; si risponde tutti insieme.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -213,6 +214,42 @@ const RITMO={
   return b===undefined?null:{pid:g.parti[b],k:'colpo',v:b,scarto:0,da:g.prova}}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO},GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- registro ---------- */
+/* Lui legge righe sulla vostra storia, e alcune le ha cambiate. Vale la risposta solo quando il tavolo dice la stessa cosa: prima se ne parla.
+   G.righe: {a,b,fa,fb} = due segni che si escludono e le due frasi; si usa se il tavolo ne ha lasciato uno solo. Senza a e b: fa è vera per tutti. */
+const RIGHE=6,SBAGLI=3;
+function scegliRighe(G,segni,seme){
+ const r=caso('registro:'+seme),buone=G.righe.map((q,i)=>({q,i})).filter(({q})=>!q.a||!!segni[q.a]!==!!segni[q.b]),vissute=mescola(buone.filter(x=>x.q.a),r).slice(0,RIGHE-1),fisse=mescola(buone.filter(x=>!x.q.a),r);
+ const scelte=[...vissute,...fisse].slice(0,RIGHE).sort((x,y)=>x.i-y.i),vere=mescola(scelte.map((_,k)=>k%2===0),r);
+ return scelte.map(({q,i},k)=>{const primo=q.a?!!segni[q.a]:true;return{i,f:primo===vere[k]?'fa':'fb',vero:vere[k]}});
+}
+const REGISTRO={
+ nuovo:()=>({via:false,pronti:{},righe:[],qui:0,voti:{},errori:0,letta:null}),
+ agisci(G,g,x,S){
+  const ids=x.m.map(p=>p.id);
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti pronti'};
+   g.via=true;g.righe=scegliRighe(G,S.c.segni||{},S.c.seme);return{g,segna:{via:true}}}
+  if(x.k==='voto'){if(x.da!==g.qui)return{nulla:true};if(x.v!==0&&x.v!==1)return{errore:'Risposta non valida'};if(g.voti[x.pid]===x.v)return{nulla:true};g.voti[x.pid]=x.v}
+  else if(x.k!=='batti')return{errore:'Azione non disponibile'};
+  /* anche al battito: se chi non era d'accordo se n'è andato, gli altri non restano fermi */
+  if(!ids.length||!ids.every(i=>i in g.voti)||new Set(ids.map(i=>g.voti[i])).size>1)return x.k==='voto'?{g}:{nulla:true};
+  const riga=g.righe[g.qui],giusto=(g.voti[ids[0]]===1)===riga.vero;g.letta={...riga,giusto};if(!giusto)g.errori++;
+  g.voti={};g.qui++;if(g.errori>=SBAGLI)g.fine='male';else if(g.qui>=g.righe.length)g.fine='bene';
+  return{g,segna:{letta:g.qui,giusto}};
+ },
+ vista(G,g,m,pid){
+  const testo=q=>q&&G.righe[q.i][q.f],n=g.righe.length||RIGHE;
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:m.filter(p=>g.pronti[p.id]).length,qui:g.qui,righe:n,riga:g.via&&!g.fine?testo(g.righe[g.qui]):'',mio:g.voti[pid]??null,
+   voti:m.map(p=>({id:p.id,nome:p.nome,v:g.voti[p.id]??null})),letta:g.letta?{testo:testo(g.letta),vero:g.letta.vero,giusto:g.letta.giusto}:null,errori:g.errori,max:SBAGLI,sbaglio:G.sbaglio,parole:G.parole};
+ },
+ dette:()=>[],
+ /* i compagni finti: da soli ricordano tutto; con chi gioca, gli danno ragione */
+ compagno(G,g,m,salvo){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const v=salvo&&m.some(p=>p.id===salvo)?g.voti[salvo]:+g.righe[g.qui].vero;if(v===undefined)return null;
+  const p=m.find(p=>p.id!==salvo&&g.voti[p.id]!==v);return p?{pid:p.id,k:'voto',v,da:g.qui}:null}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO},scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

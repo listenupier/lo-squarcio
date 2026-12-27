@@ -130,6 +130,52 @@ const GIOCHI={
    scelte:[{scena:'c21_ossa',t:'Prendete il conto al posto suo, un numero a testa',req:{segno:'c21_conto_tenuto'},prova:null,
     ok:{testo:'Lei dice uno. Due lo dite voi. Al tre Ilwen tace, e il conto va avanti lo stesso, da una bocca all\'altra, come l\'avete imparato fuori. Le mani le si aprono da sole. A trecento le ossa si chiudono, e dentro non c\'è rimasto nessuno.',xp:180,eco:1,segno:'c21_ilwen_salvata',scontro:['ymrik'],vai:'c21_dopo'}}],
    pesi:[{scene:['c21_ritmo'],se:{segno:'c21_conto_tenuto'},vita:.88,testo:'Gaul striscia fuori tempo. Voi no.'}]}
+ },
+ c24_scontro_mente:{
+  tipo:'registro',titolo:'Il registro',
+  testo:'Nyarlathotep si siede sul pavimento d\'ombra e apre un libro. «La vostra storia», dice. «L\'ho copiata io. Vi leggo qualche riga.» Sorride. «Qualcuna l\'ho migliorata.»',
+  regola:'Dite se la riga è vera o se l\'ha cambiata lui. La risposta vale solo quando siete tutti d\'accordo. Parlatene: ognuno ricorda un pezzo.',
+  regolaSolo:'Di\' se la riga è vera o se l\'ha cambiata lui.',
+  comincia:'Ascoltatelo',
+  righe:[
+   {a:'c01_cassa_aperta',b:'c01_cassa_sigillata',fa:'Haldrim. La cassa l\'avete aperta, e ci avete guardato dentro.',fb:'Haldrim. La cassa l\'avete richiusa com\'era.'},
+   {fa:'Prima ancora di scendere, qualcuno vi aveva già pagati.',fb:'Siete scesi per conto vostro. Nessuno vi aveva pagati.'},
+   {a:'c02_sedia_aperta',b:'c02_sedia_forzata',fa:'La sedia di ferro. Le serrature le avete aperte una per una, nell\'ordine giusto.',fb:'La sedia di ferro. L\'ordine non l\'avete trovato, e i ferri li avete forzati.'},
+   {fa:'La Maestra era legata a una sedia di ferro.',fb:'La Maestra era chiusa in un pozzo.'},
+   {a:'c03_nave_salva',b:'c03_nave_persa',fa:'Vessarak. La nave appesa l\'avete tirata su, con la gente sopra.',fb:'Vessarak. La nave appesa vi è caduta.'},
+   {a:'c03_aldric_mano',b:'c03_aldric_rifiutato',fa:'Ad Aldric avete stretto la mano.',fb:'Aldric vi ha offerto protezione, e gli avete detto di no.'},
+   {a:'c03_lumite_bruciata',b:'c03_lumite_intatta',fa:'Vi hanno dato un frammento di lumite, per il freddo. L\'avete bruciato.',fb:'Vi hanno dato un frammento di lumite, per il freddo. L\'avete lasciato intero.'},
+   {fa:'Ilwen contava. Contava sempre.',fb:'Ilwen cantava. Cantava sempre.'},
+   {a:'c04_piazza_parlato',b:'c04_piazza_taciuta',fa:'La piazza di Vessarak, l\'uomo al palo. Uno di voi si è fatto avanti.',fb:'La piazza di Vessarak, l\'uomo al palo. Siete rimasti zitti con gli altri.'},
+   {a:'c04_nome_dato',b:'c04_nome_negato',fa:'Ysmera voleva un nome da bruciare. Glielo avete dato.',fb:'Ysmera voleva un nome da bruciare. Glielo avete negato.'},
+   {a:'c05_prigioniero_ceduto',b:'c05_prigioniero_salvato',fa:'Il cantiniere nella gabbia. Lo avete consegnato.',fb:'Il cantiniere nella gabbia. Vi siete rifiutati di venderlo.'},
+   {a:'c06_subito',b:'c06_riposo',fa:'Dopo il sogno siete partiti subito, senza un giorno di riposo.',fb:'Dopo il sogno vi siete fermati un giorno intero a riposare.'},
+   {a:'c07_nomi_letti',b:'c07_nomi_ignorati',fa:'L\'archivio di Dolmor. I nomi sulla roccia li avete letti.',fb:'L\'archivio di Dolmor. Non avete toccato niente, e non avete letto.'},
+   {a:'c09_ferita_curata',b:'c09_nome_tenuto',fa:'La ferita, sulle passerelle di Ymrath. L\'avete pagata con un nome.',fb:'La ferita, sulle passerelle di Ymrath. Ve la siete curata da soli.'},
+   {a:'c10_condannato_salvo',b:'c10_condannato_bruciato',fa:'L\'uomo sulla catasta. Lo avete tolto dal fuoco.',fb:'L\'uomo sulla catasta. È bruciato, e voi eravate lì.'},
+   {a:'c11_stigma_mostrato',b:'c11_stigma_nascosto',fa:'A Selvane avete mostrato lo Stigma a testa alta.',fb:'A Selvane lo Stigma lo avete rimesso sotto il guanto.'},
+   {a:'c13_testimone_liberato',b:'c13_testimone_lasciato',fa:'Noruun, l\'uomo sulla sedia, gli aghi. Li avete fermati.',fb:'Noruun, l\'uomo sulla sedia, gli aghi. Avete lasciato che continuassero.'},
+   {a:'c14_giurato',b:'c14_prima_scendere',fa:'Usciti dalle catacombe, avete giurato di fermare il Concilio.',fb:'Usciti dalle catacombe, avete detto che prima andava finita la discesa.'},
+   {fa:'Aldous è il padre di Ilwen.',fb:'Aldous era il maestro di Ilwen.'},
+   {a:'c15_nomi_tenuti',b:'c15_nomi_persi',fa:'I nomi nell\'acqua, a Thessalor. Li avete detti tutti senza ripeterne uno.',fb:'I nomi nell\'acqua, a Thessalor. Vi è mancata la voce prima della fine.'},
+   {a:'c16_adepti_liberi',b:'c16_adepti_taciuti',fa:'Gli adepti legati sotto le assi. Avete tagliato le corde.',fb:'Gli adepti legati sotto le assi. Siete rimasti sott\'acqua finché non hanno finito.'},
+   {a:'c18_vene_chiuse',b:'c18_vene_aperte',fa:'Le vene sotto il Cancello. Le avete chiuse.',fb:'Le vene sotto il Cancello. Ne avete raccolto la lumite, e le avete lasciate aperte.'},
+   {a:'c19_debito_pagato',b:'c19_debito_rifiutato',fa:'Vael vi ha chiesto di aprire il Cancello. Lo avete aperto.',fb:'Vael vi ha chiesto di aprire il Cancello. Gli siete rimasti davanti.'},
+   {a:'c20_offerta_accettata',b:'c20_offerta_rifiutata',fa:'Nella mia bottega avete preso la penna.',fb:'Nella mia bottega avete rifiutato l\'offerta.'},
+   {fa:'Il Cancello è fatto di ossa.',fb:'Il Cancello è fatto di ferro.'},
+   {a:'c22_servo_con_voi',b:'c22_servi_comandati',fa:'I servi dai mille occhi vi hanno dato una coppa. Ci avete messo la vostra acqua.',fb:'I servi dai mille occhi vi hanno dato una coppa. Avete risposto con un ordine.'},
+   {fa:'Il mio cappotto era blu.',fb:'Il mio cappotto era rosso.'}],
+  parole:{vero:'È andata così',falso:'L\'ha cambiata lui',discordi:'Non siete d\'accordo. Parlatene.',aspetta:'Aspetti gli altri',eraVera:'Era vera.',eraFalsa:'L\'aveva cambiata lui.',memoria:'Quanto vi resta della vostra storia'},
+  sbaglio:'Lui segna la riga con l\'unghia. Adesso la ricordate come l\'ha scritta.',
+  fine:{
+   bene:{segno:'c24_memoria_tenuta',xp:120,titolo:'La vostra versione',testo:'Lui volta pagina, e la pagina dopo è bianca. La guarda a lungo. «Non è possibile», dice, e per la prima volta la voce è una sola. Il libro pesa meno, nelle sue mani. Il resto lo state tenendo voi.'},
+   male:{segno:'c24_memoria_incrinata',eco:2,titolo:'La sua versione',testo:'Le righe si chiudono una sull\'altra. Adesso qualcuno di voi ricorda una cosa che non ha fatto, e ne è sicuro. «Ecco», dice lui, e chiude il libro con due dita. «Molto meglio.»'}},
+  poi:{
+   testi:[{scena:'c24_nome',req:{segno:'c24_memoria_tenuta'},testo:'Il libro è a terra, aperto. Le righe sono scritte con la vostra calligrafia.'},
+    {scena:'c24_nome',req:{segno:'c24_memoria_incrinata'},testo:'Vi guardate, e per un momento ognuno controlla di sapere il nome degli altri.'}],
+   scelte:[{scena:'c24_scontro_mente',t:'Leggetegli voi la riga dopo',req:{segno:'c24_memoria_tenuta'},prova:null,
+    ok:{testo:'Gli togliete il libro di mano. La riga dopo non c\'è, e la dite lo stesso: che cosa farete adesso, uno per uno. Lui cerca la pagina dove l\'ha scritto. Non l\'ha scritto.',xp:150,eco:1,segno:'c24_venn_sconfitto',scontro:['nyarlathotep'],vai:'c24_nome'}}],
+   pesi:[{scene:['c24_scontro_mente'],se:{segno:'c24_memoria_tenuta'},vita:.9,testo:'Il registro lo tenete voi. Lui deve inventare.'}]}
  }
 };
 const segni=()=>Object.values(GIOCHI).flatMap(g=>Object.values(g.fine).map(f=>f.segno)).filter(Boolean);
