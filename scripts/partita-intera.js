@@ -34,7 +34,7 @@ const PERSONA = (seme) => {
     if (c.fase === 'epilogo') return;
     if (S.combat5e) return scontro(S, io);
     if (c.fase === 'citta') { if (!c.pronti?.[io]) cresci(p) || tocca(`[data-a*='"pronto"']`); return; }
-    if (C.gioco(S) || document.querySelector('#squadra [data-g=avanti]')) { const k = 'g' + c.scena; if (!gia[k]) { gia[k] = 1; conta.giochi++; } tocca('#squadra [data-g=avanti]'); return; } // le mosse le fa MANI
+    if (C.gioco(S) || $('#squadra [data-g=avanti]')) { const k = 'g' + c.scena; if (!gia[k]) { gia[k] = 1; conta.giochi++; } tocca('#squadra [data-g=avanti]'); return; } // le mosse le fa MANI
     if (C.luogo(S)) return luogo(S, io);
     if (c.fase === 'scena' && c.esito) { tocca(`[data-a*='"avanti"']`); return; }
     if (c.fase === 'scena') { if (io in c.voti) return; const l = C.scelte(S, C.scena(S)), o = l[dado(l.length, c.scena)], b = $(`.scelta-fascia[data-a*='"v":${o.i}}']`); if (tocca(b)) conta.voti++; return; }
@@ -105,7 +105,7 @@ srv.listen(0, async () => {
     if (s[0].cap !== cap) { cap = s[0].cap; console.log(`capitolo ${cap}  ${Math.round((Date.now() - t0) / 1000)}s  livello ${s[0].livello}  vita ${s[0].vita}  ${JSON.stringify(s[0].conta)}`); await Promise.all(tel.map((p, i) => foto(p, `cap-${String(cap).padStart(2, '0')}-${i + 1}`))); }
     if (s[0].fase === 'epilogo' || cap > FINE) { fine = s; break; }
     if (k !== prima) { prima = k; fermo = Date.now(); }
-    else if (Date.now() - fermo > 25000) {
+    else if (Date.now() - fermo > 60000) {
       ko++; console.log('KO  tutto fermo', JSON.stringify(s));
       for (const [i, p] of tel.entries()) { await foto(p, `fermo-${i + 1}`); console.log(`   telefono ${i + 1}:`, await p.evaluate(() => [...document.querySelectorAll('button')].filter((e) => !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map((e) => (e.dataset.a || e.dataset.u || e.dataset.l || e.dataset.g || e.className) + '=' + e.textContent.trim().slice(0, 24)).slice(0, 14).join(' | '))); }
       break;

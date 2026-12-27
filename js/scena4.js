@@ -20,7 +20,7 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinta per chi ce l'ha, miniatura per gli altri: ognuno per conto suo
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20261227m';
+  const VERSIONE = '20261227n';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -38,7 +38,21 @@
     /* provvisori (Pietro, 27 dic: «devono essere mostri»): topo di sentina, medusa e bestia da soma, ritagliati dai dipinti con scripts/asset/ritaglia.py; di spalle si usa la stessa figura */
     harkul: { file: 'harkul', alto: 0.98, guarda: 1, fronte: { lati: 0.908, piede: 0.505 }, retro: { lati: 0.908, piede: 0.505 } },
     veyrn: { file: 'veyrn', alto: 1.4, guarda: 1, fronte: { lati: 0.479, piede: 0.488 }, retro: { lati: 0.479, piede: 0.488 } },
-    sodd: { file: 'sodd', alto: 1.45, guarda: 1, fronte: { lati: 0.73, piede: 0.468 }, retro: { lati: 0.73, piede: 0.468 } }
+    sodd: { file: 'sodd', alto: 1.45, guarda: 1, fronte: { lati: 0.73, piede: 0.468 }, retro: { lati: 0.73, piede: 0.468 } },
+    /* dal terzo strato in giù: i mostri dipinti per la Sfida che somigliano al nemico */
+    aelwyn: { file: 'aelwyn', alto: 1.55, guarda: 1, fronte: { lati: 0.664, piede: 0.4 }, retro: { lati: 0.664, piede: 0.4 } },
+    lurr: { file: 'lurr', alto: 1.6, guarda: 1, fronte: { lati: 0.695, piede: 0.479 }, retro: { lati: 0.695, piede: 0.479 } },
+    nuvren: { file: 'nuvren', alto: 1.5, guarda: 1, fronte: { lati: 0.92, piede: 0.6 }, retro: { lati: 0.92, piede: 0.6 } },
+    kordath: { file: 'kordath', alto: 1.9, guarda: 1, fronte: { lati: 0.689, piede: 0.49 }, retro: { lati: 0.689, piede: 0.49 } },
+    dolgrim: { file: 'dolgrim', alto: 1.4, guarda: 1, fronte: { lati: 0.92, piede: 0.54 }, retro: { lati: 0.92, piede: 0.54 } },
+    bardel: { file: 'bardel', alto: 1.45, guarda: 1, fronte: { lati: 0.521, piede: 0.6 }, retro: { lati: 0.521, piede: 0.6 } },
+    nereth: { file: 'nereth', alto: 1.5, guarda: 1, fronte: { lati: 0.66, piede: 0.45 }, retro: { lati: 0.66, piede: 0.45 } },
+    tuul: { file: 'tuul', alto: 1.15, guarda: 1, fronte: { lati: 0.713, piede: 0.418 }, retro: { lati: 0.713, piede: 0.418 } },
+    zhurak: { file: 'zhurak', alto: 1.55, guarda: 1, fronte: { lati: 0.789, piede: 0.45 }, retro: { lati: 0.789, piede: 0.45 } },
+    veth: { file: 'veth', alto: 1.2, guarda: 1, fronte: { lati: 0.746, piede: 0.4 }, retro: { lati: 0.746, piede: 0.4 } },
+    oroc: { file: 'oroc', alto: 1.35, guarda: 1, fronte: { lati: 0.783, piede: 0.4 }, retro: { lati: 0.783, piede: 0.4 } },
+    gaul: { file: 'gaul', alto: 1.4, guarda: 1, fronte: { lati: 0.848, piede: 0.449 }, retro: { lati: 0.848, piede: 0.449 } },
+    tsu: { file: 'tsu', alto: 1.5, guarda: 1, fronte: { lati: 0.863, piede: 0.4 }, retro: { lati: 0.863, piede: 0.4 } }
   };
   const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra', 'tiefling|warlock': 'vesper' };
   Object.assign(DIPINTE, ASSET.figure);

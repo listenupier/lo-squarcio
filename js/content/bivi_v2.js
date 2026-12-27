@@ -10,7 +10,7 @@ const STRETTO={tipo:'stretto',nemiciInMeno:1,cols:8,rows:5,testo:'Il passaggio �
 const OFFERTA={vita:.75,testo:'Hanno appena cantato fino a perdere la voce: sono stanchi.'};
 const SCENE=[
  {id:'c01_scolo',cap:'c01',titolo:'Lo scolo',vis:'lanterna',
-  testo:'La grata cede senza rumore. Lo scolo scende accanto alle scale, basso, con un dito d\'acqua tiepida. Dalle fessure vedete la rampa: un uomo in giacca da cantiniere conta i gradini, e nessuna lanterna riesce a dargli un\'ombra. Più avanti, nell\'acqua, qualcosa di magro raschia un nome dalla pietra. Non vi ha ancora sentito.',
+  testo:'La grata cede senza rumore. Lo scolo scende accanto alle scale, basso, con un dito d\'acqua tiepida. Dalle fessure vedete la rampa: un uomo in giacca da cantiniere conta i gradini, e nessuna lanterna riesce a dargli un\'ombra. Più avanti, nell\'acqua, qualcosa di grosso raschia un nome dalla pietra. Non vi ha ancora sentito.',
   scelte:[
    {t:'Passate alle sue spalle in silenzio',prova:{stat:'AGI',cd:12},
     ok:{testo:'Un passo alla volta. Raschia, e non si volta. Siete già sotto, e nessuno vi ha contati.',xp:35,segno:'c01_uomo_senza_ombra',vai:'c01_cantine'},

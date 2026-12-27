@@ -6,6 +6,12 @@ module.exports = () => {
   clearInterval(window.__g); window.__g = setInterval(() => {
     const S = window.__x.APP.S, io = window.__x.APP.mio, id = S && C.gioco(S), g = S?.c.gioco, premi = (s) => { const e = document.querySelector('#squadra ' + s); if (e && !e.disabled && e.offsetParent) { e.click(); return true; } };
     window.__x.APP.tab = 'gioco'; if (premi('[data-g=comincia]') || !id || g?.fine) return; // nel labirinto lo stato nasce con la prima mossa
+    if (g?.tipo === 'ferri' || GI.def(id).tipo === 'ferri') { // le serrature in ordine; al posto del dito tenuto premuto, Invio
+      if (S.membri[0] !== io || Date.now() - (fatti.t || 0) < 900) return; fatti.t = Date.now(); const o = GI.enigma(id, S.c.seme).ordine.find((x) => !(g?.aperti || []).includes(x)); return void premi(`.gi-ferro[data-posto="${o}"]`);
+    }
+    if (g?.tipo === 'manovra') { // l'ordine letto da un altro telefono, a voce: arriva un attimo dopo
+      if (!g.via || Date.now() - (fatti.t || 0) < 700) return; const o = Object.values(g.ordini).find((q) => g.leve[q.c]?.pid === io && Date.now() > q.da + 1200); if (o) { fatti.t = Date.now(); premi(`[data-leva="${o.c}"][data-v="${o.v}"]`); } return;
+    }
     if (g?.tipo === 'ritmo') {
       if (!g.via) return; if (visto[0] !== g.prova) visto = [g.prova, performance.now()];
       const q = window.SQ_SQUADRA5E.GIRI[g.giro], t = performance.now() - visto[1] - 1600;
