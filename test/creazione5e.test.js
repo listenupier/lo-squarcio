@@ -105,3 +105,11 @@ test('la paura scelta torna nelle visioni, e ogni paura ha le sue', () => {
     assert.ok(VIS.LUOGO.some((t) => viste.has(t)), s.id);
   }
 });
+
+test('razza e classe seguono il genere scelto', () => {
+  const D = require('../js/dnd5e/data5e.js'), SQ = require('../js/rules.js');
+  assert.equal(D.nomeRazza('elfo', 'f') + ', ' + D.nomeClasse('bardo', 'f'), 'Elfa, Barda');
+  assert.equal(D.nomeRazza('elfo', 'm') + ', ' + D.nomeClasse('bardo'), 'Elfo, Bardo');
+  assert.equal(D.nomeClasse('ranger', 'f'), 'Ranger');
+  assert.equal(SQ.nomeClassi({ classe: 'guerriero', classi: { guerriero: 2, mago: 2 }, livello: 4, genere: 'f' }), 'Guerriera 2 e Maga 2');
+});
