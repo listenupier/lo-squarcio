@@ -960,7 +960,7 @@
         const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true) }, ossa: true }), ossa);
         const dietro = K.pelle(THREE, geo, scuro(), ossa), ombra = K.pelle(THREE, geo, nero(), ossa);
         const rifatta = K.RIFATTE.has(arma.id), nomiArma = rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
-        const pezzi = [new THREE.Mesh(gArma, rifatta ? K.materialeArma(THREE, renderer, ferro, arma.tempra, foto, { hdr: state.hdr }) : vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
+        const pezzi = [new THREE.Mesh(gArma, rifatta ? ((m) => (viva ? viva.vesteFisica(m) : m))(K.materialeArma(THREE, renderer, ferro, arma.tempra, foto, { hdr: Boolean(viva) })) : vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
         if (arma.grado > 1 && !rifatta) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
         corpo.renderOrder = 6; dietro.renderOrder = 5;
         const g = new THREE.Group(), ombraArma = new THREE.Mesh(gArma, nero());
@@ -1678,7 +1678,7 @@
       const L = S4().LUCE;
       dirLight.position.set(a.dx * L.destra - a.vx * L.fondo, L.alto, a.dz * L.destra - a.vz * L.fondo);
       const scena = S4().scena(stratoIdx);
-      html.style.setProperty('--velo', viva ? 'rgba(6,9,14,.66)' : 'transparent'); // lo sfondo dipinto è chiaro: di notte deve sparire
+      html.style.setProperty('--velo', viva ? 'rgba(6,9,14,.82)' : 'transparent'); // lo sfondo dipinto è chiaro: di notte deve sparire
       html.style.setProperty('--fondale', `url("${S4().fondale(stratoIdx)}")`);
       if (!state.pietra || state.pietra.strato !== stratoIdx) {
         const grigia = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); // grigio finché arriva la pietra dipinta

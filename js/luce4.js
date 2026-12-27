@@ -28,12 +28,12 @@
     figure: 1.0,             // quanto la luce prende sulle figure rispetto al suolo
     schiarita: 0.24,         // luce di riempimento davanti alle figure: anche al buio volti e vesti si leggono
     ombra: 0.03,            // luce fredda che resta dove non arriva niente
-    aria: 0.006,            // chiarore che le lampade lasciano nella nebbia
+    aria: 0.0016,           // chiarore che le lampade lasciano nella nebbia
     specchi: 1.0,            // riflessi di quello che sta attorno
     foschia: 0.5,            // quanto il fondo si schiarisce e perde colore
     rilievo: 0.055,          // crepe e bordi nella luce radente
     angoli: 0.8,             // buio dove gli arredi toccano terra
-    alone: 1.25,              // bagliore di ciò che supera il bianco
+    alone: 1.6,               // bagliore di ciò che supera il bianco
     saturazione: 1.06,
     nitidezza: 0.5,          // contorni più netti nel passaggio finale (0 = spenta)
     grana: 0.03,             // grana da pellicola, data dopo la nitidezza perché non la esageri
@@ -43,17 +43,17 @@
      forza in lumi; fredda = penombra; aria = foschia; bagnato = quanto il suolo è umido e specchia */
   const LUOGHI = [
     { nome: 'porto di Haldrim di notte: luna nella nebbia, lanterne del molo', chiave: [0.42, 0.62, 1], forza: 4.4, calda: [1, 0.47, 0.15], lumi: 1, fredda: [0.45, 0.68, 1], aria: 1, bagnato: 1 },
-    { nome: 'banchi, luce di candele', chiave: [1, 0.62, 0.3], forza: 0.8, calda: [1, 0.55, 0.22], lumi: 0.9, fredda: [0.6, 0.7, 1], aria: 0.8, bagnato: 0.35 },
-    { nome: 'bosco, chiarore tra i rami', chiave: [0.8, 0.95, 0.62], forza: 0.85, calda: [1, 0.6, 0.25], lumi: 0.9, fredda: [0.45, 0.78, 0.8], aria: 1.1, bagnato: 0.8 },
-    { nome: 'orlo nella nebbia, sole velato', chiave: [1, 0.86, 0.68], forza: 1.1, calda: [1, 0.6, 0.28], lumi: 0.8, fredda: [0.66, 0.82, 1], aria: 1.6, bagnato: 0.4 },
-    { nome: 'tetti sommersi, lampare', chiave: [0.4, 0.8, 0.92], forza: 0.7, calda: [1, 0.56, 0.2], lumi: 1, fredda: [0.4, 0.78, 0.95], aria: 1.3, bagnato: 1 },
-    { nome: 'miniera, fuochi di galleria', chiave: [1, 0.5, 0.2], forza: 0.8, calda: [1, 0.5, 0.18], lumi: 1, fredda: [0.55, 0.66, 0.95], aria: 0.8, bagnato: 0.5 },
-    { nome: 'casa dei silenziosi, ceri dietro i veli', chiave: [1, 0.7, 0.45], forza: 0.8, calda: [1, 0.6, 0.3], lumi: 0.8, fredda: [0.68, 0.62, 1], aria: 1.1, bagnato: 0 },
-    { nome: 'grotta, funghi accesi', chiave: [0.4, 0.95, 0.72], forza: 0.75, calda: [0.45, 1, 0.68], lumi: 0.9, fredda: [0.32, 0.6, 0.92], aria: 1.3, bagnato: 1 },
-    { nome: 'carcere, bracieri', chiave: [1, 0.4, 0.16], forza: 0.8, calda: [1, 0.42, 0.14], lumi: 1, fredda: [0.62, 0.62, 0.9], aria: 0.8, bagnato: 0.5 },
-    { nome: 'archivio, lucerne', chiave: [1, 0.66, 0.34], forza: 0.8, calda: [1, 0.58, 0.24], lumi: 0.9, fredda: [0.6, 0.7, 0.95], aria: 0.9, bagnato: 0 },
-    { nome: 'ossario, cielo malato', chiave: [0.92, 0.86, 0.48], forza: 0.95, calda: [1, 0.62, 0.26], lumi: 0.8, fredda: [0.55, 0.78, 0.66], aria: 1.2, bagnato: 0.2 },
-    { nome: 'fondo, brace', chiave: [1, 0.34, 0.18], forza: 0.9, calda: [1, 0.36, 0.14], lumi: 1, fredda: [0.7, 0.5, 0.78], aria: 1, bagnato: 0.4 }
+    { nome: 'banchi: luna dalle grate alte, luce di candele', chiave: [0.5, 0.62, 1], forza: 2.6, calda: [1, 0.55, 0.22], lumi: 0.9, fredda: [0.6, 0.7, 1], aria: 0.8, bagnato: 0.35 },
+    { nome: 'bosco, chiarore tra i rami', chiave: [0.62, 1, 0.74], forza: 3.2, calda: [1, 0.6, 0.25], lumi: 0.9, fredda: [0.45, 0.78, 0.8], aria: 1.1, bagnato: 0.8 },
+    { nome: 'orlo nella nebbia, sole velato', chiave: [1, 0.88, 0.7], forza: 3.4, calda: [1, 0.6, 0.28], lumi: 0.8, fredda: [0.66, 0.82, 1], aria: 1.6, bagnato: 0.4 },
+    { nome: 'tetti sommersi, lampare', chiave: [0.34, 0.82, 0.95], forza: 3.0, calda: [1, 0.56, 0.2], lumi: 1, fredda: [0.4, 0.78, 0.95], aria: 1.3, bagnato: 1 },
+    { nome: 'miniera: aria fredda dal pozzo, fuochi di galleria', chiave: [0.5, 0.66, 1], forza: 2.6, calda: [1, 0.5, 0.18], lumi: 1, fredda: [0.55, 0.66, 0.95], aria: 0.8, bagnato: 0.5 },
+    { nome: 'casa dei silenziosi, ceri dietro i veli', chiave: [0.74, 0.62, 1], forza: 2.8, calda: [1, 0.6, 0.3], lumi: 0.8, fredda: [0.68, 0.62, 1], aria: 1.1, bagnato: 0 },
+    { nome: 'grotta, funghi accesi', chiave: [0.3, 0.9, 0.8], forza: 3.0, calda: [0.45, 1, 0.68], lumi: 0.9, fredda: [0.32, 0.6, 0.92], aria: 1.3, bagnato: 1 },
+    { nome: 'carcere: lama fredda dalle sbarre, bracieri', chiave: [0.55, 0.68, 1], forza: 2.6, calda: [1, 0.42, 0.14], lumi: 1, fredda: [0.62, 0.62, 0.9], aria: 0.8, bagnato: 0.5 },
+    { nome: 'archivio: finestre alte, lucerne', chiave: [0.62, 0.74, 1], forza: 2.8, calda: [1, 0.58, 0.24], lumi: 0.9, fredda: [0.6, 0.7, 0.95], aria: 0.9, bagnato: 0 },
+    { nome: 'ossario, cielo malato', chiave: [0.86, 0.92, 0.48], forza: 3.2, calda: [1, 0.62, 0.26], lumi: 0.8, fredda: [0.55, 0.78, 0.66], aria: 1.2, bagnato: 0.2 },
+    { nome: 'fondo, brace', chiave: [1, 0.26, 0.16], forza: 2.6, calda: [1, 0.36, 0.14], lumi: 1, fredda: [0.7, 0.5, 0.78], aria: 1, bagnato: 0.4 }
   ];
   const n = (x) => (Number.isInteger(x) ? x + '.' : String(x));
   const attiva = (search, strato) => new URLSearchParams(search || '').get('luce') !== 'spenta' && STRATI.includes(strato | 0);
@@ -113,7 +113,7 @@
     ${CURVA}
     vec3 lineare(vec3 c){return pow(max(c,0.),vec3(2.2));}
     vec3 esciF(vec3 x){x*=${n(GRAFICA.esposizione)};return uHdr>.5?pow(min(max(x,0.),vec3(30.)),vec3(1./2.2)):pow(curvaF(max(x,0.)),vec3(1./2.2));}
-    vec3 coloreF(int i,float f){return i==0?uChiave:i==${FUOCHI - 1}?uLampo:uCalda*mix(vec3(1.,.62,.36),vec3(1.,1.12,1.25),smoothstep(.02,1.6,f));}
+    vec3 coloreF(int i,float f){return i==0?uChiave:i==${FUOCHI - 1}?uLampo:uCalda*mix(vec3(1.,.80,.62),vec3(1.,1.12,1.25),smoothstep(.02,1.6,f));}
     // le figure stanno alla stessa distanza dalla lampada con tutto il corpo: vicino la luce non cresce all'infinito
     float morbidaF(float c){return c/(1.+c*.8);}
     // sulle figure la fiamma scalda ma lascia riconoscere i colori veri
@@ -241,7 +241,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       ${pavimento ? `// la fiamma si specchia nelle pozze
       if(i>0&&velo>.02){vec3 v=f.xyz-vMondo;float largo=mix(.05,.012,bagnato);vec3 q=v-rif*max(dot(v,rif),0.);q.y*=.4;float k=dot(q,q)+largo;luce+=tinta*f.w*velo*passa*(.03+.35*bagnato)*(.10+.9*pow(1.-nv,4.))*largo/(k*k);}` : ''}
     }
-    luce*=mix(.35,1.,chiaro)*mix(1.,.8,smoothstep(.0,1.6,fuori));
+    luce*=mix(.35,1.,chiaro)*mix(1.,.8,smoothstep(.0,1.6,fuori))*mix(.35,1.,smoothstep(-.6,-.05,vMondo.y));
     outgoingLight=esciF(ariaF(luce,vMondo));
     outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05*uGrana;
     }`;
@@ -275,15 +275,15 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     {vec3 nM=normalize(vNorma+1e-5),vistaM=normalize(cameraPosition-vPosto);if(dot(nM,vistaM)<0.)nM=-nM;float filo=pow(1.-max(dot(nM,vistaM),0.),3.);vec3 base=lineare(texture2D(map,vUv).rgb);
     ${corpo ? `// il chiaroscuro del disegno dà il rilievo di pelliccia, pieghe e barba
     float h0=chiaroreV(texture2D(map,vUv).rgb);vec3 pX=dFdx(vPosto),pY=dFdy(vPosto),r1=cross(pY,nM),r2=cross(nM,pX);float det=dot(pX,r1);
-    nM=normalize(abs(det)*nM-sign(det)*(dFdx(h0)*r1+dFdy(h0)*r2)*.010);base=pow(mix(vec3(chiaroreV(base)),max(base,0.),1.2),vec3(1.25))*2.4+.002;` : 'base=mix(chiaroreV(base)*vec3(1.05,1.,.92),base,.6)*.85+.012;'}
+    nM=normalize(abs(det)*nM-sign(det)*(dFdx(h0)*r1+dFdy(h0)*r2)*.010);base=pow(mix(vec3(chiaroreV(base)),max(base,0.),1.2),vec3(1.25))*1.55+.002;` : 'base=mix(chiaroreV(base)*vec3(1.05,1.,.92),base,.6)*.85+.012;'}
     float alto=smoothstep(-.02,.5,vQuota);vec4 cotte=texture2D(uOmbre,areaF(vPiede));
     vec3 luce=base*(uFredda*.30*(.6+.4*nM.y)+mix(uFredda,vec3(1.,.86,.7),.6)*${n(GRAFICA.schiarita)}*2.2*max(dot(nM,vistaM),0.));
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
       float c=i==0?chiaveF(vPosto,f):morbidaF(caloF(vPosto,f.xyz,f.w));if(c<.004)continue;c*=mix(.35,1.,cottaF(cotte,i));
       vec3 dir=normalize(f.xyz-vPosto),t=tintaF(i,c)*c*${n(GRAFICA.figure)};float nl=dot(nM,dir);
-      luce+=base*t*smoothstep(-.15,1.,nl)*1.7+min(lucidoF(nM,vistaM,dir,.7,vec3(.035)),vec3(1.))*t*.6;
+      luce+=base*t*smoothstep(-.1,1.,nl)*1.25+min(lucidoF(nM,vistaM,dir,.7,vec3(.035)),vec3(1.))*t*.6;
       luce+=t*(.02+base*1.3)*filo*smoothstep(-.2,.7,nl)*2.2;}
-    luce/=1.+.42*chiaroreV(luce);luce*=mix(.25,1.,alto);
+    luce/=1.+.8*chiaroreV(luce);luce*=mix(.25,1.,alto);
     outgoingLight=esciF(ariaF(luce,vPosto));outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05*uGrana;}`;
   const LUCE_MODELLO = LUCE_VOLUME(false), LUCE_CORPO = LUCE_VOLUME(true);
   /* materiali fisici di three (armi con rilievo, ruvidezza e metallo): si usano i loro valori, ma le luci sono quelle della scena.
@@ -309,7 +309,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     float fr=.03+.97*pow(1.-max(dot(N,vistaA),0.),5.);
     vec3 luce=lineare(uFondo)*2.*(.5+vRiva)+attornoF(R,.12)*(fr*2.6+.05);
     // la luna si rompe in scaglie
-    vec3 H=normalize(normalize(uFuochi[0].xyz)+vistaA);luce+=uChiave*uFuochi[0].w*pow(max(dot(N,H),0.),190.)*2.2;
+    vec3 H=normalize(normalize(uFuochi[0].xyz)+vistaA);luce+=uChiave*uFuochi[0].w*pow(max(dot(N,H),0.),420.)*1.3*(.35+.65*nF(q*vec2(.5,1.1)+ta*.1));
     for(int i=1;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;vec3 v=f.xyz-p,t=coloreF(i,.4)*f.w;
       float s=dot(v,R);vec3 k=v-R*s;luce+=t*step(0.,s)*(fr+.05)*.22/(dot(k,k)+.03)+t*lineare(uChiaro)*.03/(dot(v,v)+.5)*smoothstep(15.,1.,dot(v,v));}
     // schiuma dove tocca la pietra
@@ -587,7 +587,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     const mOmbre = passata({ tQ: { value: null }, uA: uniformi.uArea, uL: { value: Array.from({ length: LAMPADE }, () => new THREE.Vector4()) } }, `${quotaG}uniform vec4 uL[${LAMPADE}];
       float una(vec2 p,vec4 l){if(l.w<=0.)return 1.;float s=0.,caso=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
         for(int k=0;k<7;k++){float a=float(k)*.8976;vec3 m=l.xyz+(k==6?vec3(0.):vec3(cos(a)*.11,0.,sin(a)*.11));float ch=0.,lungo=distance(p,m.xz);
-          for(int i=0;i<22;i++){float t=(float(i)+caso)/22.;vec2 v=mix(p,m.xz,t);if(distance(v,l.xz)<.40||t*lungo<.04)continue;ch=max(ch,smoothstep(.0,.10,q(v)-mix(.02,m.y,t))*smoothstep(0.,.35,distance(v,l.xz)-.36));}
+          for(int i=0;i<22;i++){float t=(float(i)+caso)/22.;vec2 v=mix(p,m.xz,t);if(distance(v,l.xz)<.5||t*lungo<.04)continue;ch=max(ch,smoothstep(.0,.10,q(v)-mix(.02,m.y,t))*smoothstep(0.,.6,distance(v,l.xz)-.45));}
           s+=1.-ch;}
         return s/7.;}
       void main(){vec2 p=vU/uA.zw+uA.xy;gl_FragColor=vec4(una(p,uL[0]),una(p,uL[1]),una(p,uL[2]),una(p,uL[3]));}`);
@@ -622,14 +622,16 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     };
     /* MeshStandardMaterial con le lampade, l'aria e i colori della scena. assi: valore di uAssi */
     V.vesteFisica = (mat) => {
+      const suo = mat.onBeforeCompile, chiave = mat.customProgramCacheKey(); // quello che il materiale faceva già resta
       mat.envMap = V.ambiente();
-      mat.onBeforeCompile = (sh) => {
+      mat.onBeforeCompile = (sh, r) => {
+        suo.call(mat, sh, r);
         const a = V.assi;
         Object.assign(sh.uniforms, uniformi, { uAssi: { value: [a.dx, a.dz, a.vx, a.vz] } });
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPosto;').replace('#include <project_vertex>', '#include <project_vertex>\nvPosto=(modelMatrix*vec4(transformed,1.)).xyz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPosto;uniform vec4 uAssi;' + GLSL + FISICA).replace('#include <output_fragment>', LUCE_FISICA + '\n#include <output_fragment>');
       };
-      mat.customProgramCacheKey = () => 'fisica4';
+      mat.customProgramCacheKey = () => 'fisica4' + chiave;
       return mat;
     };
     let tele = null;

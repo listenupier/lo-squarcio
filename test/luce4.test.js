@@ -65,3 +65,20 @@ test('le miniature prendono la luce del luogo e la grana si spegne quando la met
   }
   assert.match(L.GLSL, /uniform float uGrana;/);
 });
+
+test('HDR: gli shader non schiacciano la luce, la curva arriva una volta sola e lascia stare i colori normali', () => {
+  for (const s of [L.LUCE_SCENA(true, null), L.LUCE_SCENA(false, null), L.LUCE_FIGURA, L.LUCE_MODELLO, L.LUCE_CORPO, L.LUCE_FISICA, L.LUCE_ACQUA]) {
+    assert.match(s, /esciF\(ariaF\(/);
+    assert.ok(!s.includes('curvaF') && !s.includes('undefined') && !s.includes('NaN'));
+  }
+  assert.match(L.FISICA, /if\(m<\.7\)return x/);
+});
+
+test('ogni strato ha luce del luogo, lumi e umidità; i lumi sono tanti quanti i canali delle ombre cotte', () => {
+  for (const l of L.LUOGHI) {
+    assert.ok(l.chiave.length === 3 && l.chiave.every((v) => v > 0 && v <= 1), l.nome);
+    assert.ok(l.forza > 0 && l.lumi > 0 && l.bagnato >= 0 && l.bagnato <= 1, l.nome);
+  }
+  assert.equal(L.LAMPADE, 4);
+  assert.equal(L.FUOCHI, L.LAMPADE + 2);
+});

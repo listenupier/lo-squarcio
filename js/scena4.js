@@ -211,7 +211,7 @@
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
           outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
-          outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);${o.viva ? 'outgoingLight=mix(outgoingLight,sqrt(uCalda)*vec3(2.6,1.95,1.05),vLume);' : ''} // i vetri accesi superano il bianco: il passaggio finale li fa brillare
+          outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);${o.viva ? 'outgoingLight=mix(outgoingLight,sqrt(uCalda)*(uHdr>.5?vec3(2.6,1.95,1.05):vec3(1.,1.06,.75)),vLume);' : ''} // i vetri accesi superano il bianco: il passaggio finale li fa brillare
 
           // lontano si perde nella nebbia, il primo piano affonda nel nero
           outgoingLight=mix(outgoingLight,mix(${rgb(0x090807)},${o.viva ? 'sqrt(uFredda)*vec3(.05,.052,.06)' : rgb(0x4a4741)},dietro),via*mix(.96,.72,dietro));
@@ -257,7 +257,7 @@
           float riga=smoothstep(.03,.09,mosso)*(1.-smoothstep(.11,.2,mosso));
           float eco=smoothstep(.3,.36,mosso)*(1.-smoothstep(.38,.46,mosso))*.35;
           vec3 c=uFondo*(1.+1.4*n(q*.9))+uChiaro*(onda*.8+riga*1.1+eco+.12)*luce;`}
-          ${o.viva && !l.brace && !l.nebbia ? root.SQ_LUCE4.LUCE_ACQUA : o.viva && l.brace ? 'c=esciF(ariaF(lineare(c)*2.6,vec3(vP.x,0.,vP.y)));' : ''}
+          ${o.viva && !l.brace && !l.nebbia ? root.SQ_LUCE4.LUCE_ACQUA : o.viva && l.brace ? 'c=lineare(c)*2.4;c.gb+=c.r*vec2(.20,.012)*smoothstep(.1,1.6,c.r);c=esciF(ariaF(c,vec3(vP.x,0.,vP.y)));' : ''}
           c*=1.+rumore(gl_FragCoord.xy)*${o.viva ? '.02' : '.09'};
           ${o.sfuma || l.nebbia ? 'vec2 qF=max(abs(vP)-uMisura*.5,0.);float alfa=1.-smoothstep(2.4,4.5,length(qF));' : ''}
           gl_FragColor=vec4(c,${l.nebbia ? 'alfa*smoothstep(0.,.55,vRiva)*(.55+.4*f)' : o.sfuma ? 'alfa' : '1.'});

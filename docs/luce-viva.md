@@ -18,46 +18,26 @@ Tutti i valori stanno in `GRAFICA`, in cima a `js/luce4.js` (è il «GRAPHICS_CO
 
 Strati 1 e 2: la materia di ogni pezzo si riconosce dalla tinta della texture (`riconosci`). Strati 3-12, con gli arredi vecchi: dal nome del modello (`daNome`), con in più osso, carne e verde; un modello ha una materia sola.
 
-## Le 12 tecniche
+## Come funziona dal 27 dicembre (HDR)
 
-| Tecnica | Dove | Stato |
-|---|---|---|
-| 1 Variazione a tre scale | `js/luce4.js`, `LUCE_SCENA` | fatta |
-| 2 Rilievo | `LUCE_SCENA`: due letture della pietra; sugli arredi dalla texture | fatta |
-| 3 Ruvidità variabile | `LUCE_SCENA`, `ruvido` | fatta |
-| 4 Metallo | `LUCE_SCENA`, `ferro`; la ruggine e la polvere lo spengono | fatta |
-| 5 Luce attraverso la pelle | `LUCE_FIGURA`, `pelle` | solo pelle: qui non ci sono foglie o cera |
-| 6 Curva da pellicola | `FISICA`, `pellicola` (ACES) | fatta |
-| 7 Riflessi dell'ambiente | `FISICA`, `attornoF` | ambiente calcolato, non una foto a 360 gradi |
-| 8 Luce motivata e ombre | `chiaveF`, `V.muovi`; ombre della scena e sagome a terra, stessa direzione; `passaF` per i lumi vicini | fatta |
-| 9 Aria e distanza | `FISICA`, `ariaF` | fatta |
-| 10 Alone selettivo | `mFuoco` | fatta |
-| 11 Angoli bui e contatto | `LUCE_SCENA`, `ao`, più l'ombra già cotta nella texture | fatta senza SSAO, che sui telefoni pesa |
-| 12 Correzione colore | `mFine` | fatta |
+Pietro (27 dic): la luce era piatta. Prima ogni pezzo della scena veniva schiacciato subito tra 0 e 1; ora:
+
+1. **HDR vero.** Gli shader scrivono anche valori oltre il bianco (`esciF`), la tela intermedia li conserva, e la curva da pellicola (`curvaF`) arriva una volta sola, alla fine, dopo il bagliore. Sotto 0,7 la curva non tocca niente: scritte, anelli e caselle restano del loro colore. Dove il passaggio finale è spento (resa 3 e 4) la curva si applica nello shader.
+2. **Due luci che si contrastano.** Una luce del luogo di taglio, da dietro a destra (`chiave`, spesso fredda), e i lumi caldi che si vedono (`calda`). Il resto è buio (`ombra`). Ogni strato ha i suoi colori in `LUOGHI`.
+3. **I lumi illuminano davvero.** Fino a 4 per campo, calano col quadrato della distanza. Le ombre degli arredi davanti a ogni lume sono calcolate una volta per mappa (`cuoci`) e poi costano una lettura sola; anche il buio negli angoli è cotto così. Chi si muove fa ombra davanti ai lumi (`corpiF`).
+4. **Ombre delle figure.** La luce del luogo ha un'ombra morbida e vera della sagoma, passi e arma compresi (`ombreVive`): toglie solo quella luce, quindi accanto a una lanterna si riempie di caldo.
+5. **Acqua, pozze, brace.** L'acqua riflette cielo, luna e lanterne; il suolo umido (`bagnato`) specchia i lumi; la brace supera il bianco e brilla.
+6. **Lampo.** Un colpo o una magia illumina suolo e figure per un attimo, col colore del suo elemento (`V.lampo`).
+7. **Corpi 3D** (`LUCE_CORPO`): normali vere, rilievo ricavato dal disegno, luce di taglio. **Armi con materiali fisici**: `V.vesteFisica(materiale)`, che conserva quello che il materiale faceva già, e `V.ambiente()` per i riflessi.
+
+Con la luce viva il velo sulle caselle raggiungibili è molto più leggero: era lui, in parte, a schiarire tutto.
 
 Usura: sporco nelle conche e vicino a terra, spigoli più chiari, polvere in alto, pozze umide. Le impronte sono solo una ruvidità diversa sulla pietra calpestata.
 File toccati: `js/luce4.js` (nuovo), `js/scena4.js`, `js/board3d.js`, `js/arredi3d.js`, `index.html`, `test/luce4.test.js`.
 
 ## Valori
 
-- `esposizione`: 0.9
-- `chiave`: 0.8
-- `lampioni`: 0.6
-- `fuoco`: 3
-- `figure`: 3.7
-- `pietraFredda`: 0.42
-- `specchi`: 1
-- `foschia`: 0.5
-- `rilievo`: 0.055
-- `bagnato`: 1
-- `angoli`: 0.55
-- `alone`: 0.85
-- `saturazione`: 1.03
-- `vignetta`: 0.32
-
-- `nitidezza`: 0.55
-- `grana`: 0.035
-- `schiarita`: 0.75
+Stanno solo in `GRAFICA` e `LUOGHI`, in cima a `js/luce4.js`, con una riga di spiegazione ciascuno.
 
 ## Nitidezza, nemici e caricamento (26 dicembre 2026)
 
@@ -73,8 +53,7 @@ Misure del 26 dicembre su scheda integrata Intel UHD, schermo 844×390 a densit�
 
 ## Costo
 
-Misurato solo con una scheda grafica simulata, quindi valgono i rapporti e non i tempi. Un fotogramma intero costa circa 1,2 volte quello di oggi
-(la prima versione, con la torcia, circa 3 volte). Il passaggio finale (alone, sfocatura, colore) pesa circa un dodicesimo.
+Misurato solo con una scheda grafica simulata (27 dic, telefono 844×390, densità 2), quindi valgono i rapporti e non i tempi: rispetto alla luce del 26 dicembre, resa 1 e resa 3 costano uguale, resa 2 circa il 12% in più.
 Il gioco scende di gradino da solo quando il dispositivo rallenta. I 60 fotogrammi al secondo NON sono verificati su un telefono vero.
 
 ## Materiali fotografici
