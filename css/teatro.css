@@ -37,6 +37,8 @@
 #teatro .te-busto .te-corpo .te-im{filter:brightness(1.06) drop-shadow(-6px 4px 14px rgba(0,0,0,.75))}
 /* chi ancora non si distingue: solo la sagoma */
 #teatro .te-npc.te-scuro:not(.te-busto) .te-corpo .te-im{filter:brightness(.34) contrast(1.2) drop-shadow(0 0 5px rgba(255,170,90,.35))}
+/* figura ancora a china: sagoma nera col filo di luce del posto, così non si mischiano due stili */
+#teatro .te-npc.te-sagoma .te-corpo .te-im{filter:brightness(.035) drop-shadow(0 0 1px rgba(190,196,204,.5)) drop-shadow(1px 0 7px rgba(170,182,198,.28))}
 #teatro .te-fig:not(.te-passo) .te-corpo{animation:te-fiato 4.2s ease-in-out infinite alternate}
 #teatro .te-eroe:nth-child(2n) .te-corpo{animation-delay:-1.7s}#teatro .te-eroe:nth-child(3n) .te-corpo{animation-delay:-3.1s}
 @keyframes te-fiato{to{transform:scale(1.004,1.012)}}
