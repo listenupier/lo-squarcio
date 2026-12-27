@@ -211,10 +211,10 @@
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
           outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
-          outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);${o.viva ? 'outgoingLight+=vLume*uCalda*vec3(1.9,1.5,1.2);' : ''} // i vetri accesi superano il bianco: il passaggio finale li fa brillare
+          outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);${o.viva ? 'outgoingLight=mix(outgoingLight,sqrt(uCalda)*vec3(2.6,1.95,1.05),vLume);' : ''} // i vetri accesi superano il bianco: il passaggio finale li fa brillare
 
           // lontano si perde nella nebbia, il primo piano affonda nel nero
-          outgoingLight=mix(outgoingLight,mix(${rgb(0x090807)},${rgb(0x4a4741)},dietro),via*mix(.96,.72,dietro));
+          outgoingLight=mix(outgoingLight,mix(${rgb(0x090807)},${o.viva ? 'sqrt(uFredda)*vec3(.05,.052,.06)' : rgb(0x4a4741)},dietro),via*mix(.96,.72,dietro));
           outgoingLight*=1.+rumore(gl_FragCoord.xy)*.09${o.viva ? '*uGrana' : ''};
           ${o.pavimento ? 'diffuseColor.a*=1.-smoothstep(2.4,4.6,fuori);' : ''}
           #include <output_fragment>`);

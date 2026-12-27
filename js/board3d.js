@@ -754,7 +754,7 @@
         }
         piegaDipinta(f, posa);
         const vela = entry.vela === undefined ? 1 : entry.vela;
-        if (f.userData.vela !== vela) { f.userData.vela = vela; [1, 0.4, 0.62].forEach((o, i) => { f.children[i].material.opacity = o * vela; }); }
+        if (f.userData.vela !== vela) { f.userData.vela = vela; [1, 0.4, viva ? 1 : 0.62].forEach((o, i) => { f.children[i].material.opacity = o * vela; }); }
       } else {
         const eroe = f.userData.eroe, corpo = f.userData.corpo;
         f.rotation.set(0, 0, posa.inclina - posa.dir * posa.piega * 0.7);
@@ -839,6 +839,7 @@
         dietro.renderOrder = 5;
         const terra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, ...FITTA), new THREE.MeshBasicMaterial({ map: ombra, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }));
         terra.renderOrder = 3;
+        if (viva) terra.layers.set(root.SQ_LUCE4.OMBRE);
         const g = new THREE.Group();
         g.add(davanti, dietro, terra);
         Object.assign(g.userData, { dipinta: d, fronte, retro, immagini });
@@ -955,7 +956,7 @@
         const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa, viva: o.ossa ? viva : null });
         const scuro = () => new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth });
         // tante parti si sovrappongono: col minimo il pavimento si scurisce una volta sola
-        const nero = () => new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+        const nero = () => (viva ? new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }));
         const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true) }, ossa: true }), ossa);
         const dietro = K.pelle(THREE, geo, scuro(), ossa), ombra = K.pelle(THREE, geo, nero(), ossa);
         const nomiArma = ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
@@ -974,7 +975,7 @@
         const o = new THREE.Group();
         o.add(ombra, ombraArma);
         o.matrixAutoUpdate = false;
-        o.children.forEach((m) => { m.renderOrder = 3; m.frustumCulled = false; });
+        o.children.forEach((m) => { m.renderOrder = 3; m.frustumCulled = false; if (viva) m.layers.set(root.SQ_LUCE4.OMBRE); });
         entry.ombraVera = o;
         entry.root.add(o);
         entry.standee.material.visible = false;
@@ -1209,6 +1210,10 @@
           su.colpitoVisto = ora + attesa;
           su.colpoVerso = d; // se muore, cade dalla parte opposta a chi l'ha colpito
           const p = posto(su);
+          if (viva) { // il colpo illumina la scena: la magia del suo colore, il ferro con una scintilla
+            const e = root.SQ_COLPI4 && root.SQ_COLPI4.ELEMENTI[ev.colpo4 && ev.colpo4.elem], q = Math.hypot(d.dx, d.dz) || 1;
+            viva.lampo(p.x - (d.dx / q) * 0.45, 0.8, p.z - (d.dz / q) * 0.45, e ? new THREE.Color(e.medio).toArray().map((x) => Math.pow(x, 2.2)) : [1, 0.62, 0.3], e ? 11 : ev.crit ? 7 : 3, e ? 620 : ev.crit ? 380 : 220, ora + attesa);
+          }
           state.stretta = { x: p.x, z: p.z, start: ora + attesa - 120, forza: ev.crit ? 0.15 : 0.05, scossa: ev.crit ? 0.07 : 0.018 };
         } else if (ev.difesa === 'parata') {
           fai(su, 'parata', d, ora + attesa - 170); // l'urto (a 0.24 del gesto) cade insieme al colpo
@@ -1416,7 +1421,7 @@
         for (const c of state.onda.celle) {
           const t = (now - state.onda.start - c.ritardo) / ENTRATA_MS;
           const e = entrataCella(t);
-          c.mesh.material.opacity = opacitaCella() * e.opacita;
+          c.mesh.material.opacity = opacitaCella(c.mesh.material.map) * e.opacita;
           c.mesh.scale.set(e.scala, e.scala, 1);
           if (t < 1) fatte = false;
         }
@@ -1504,7 +1509,7 @@
     function renderLoop(now) {
       state.rafId = 0;
       if (state.disposed) return;
-      const keepGoing = stepAnimations(now || performance.now()) || Boolean(contatore);
+      const keepGoing = stepAnimations(now || performance.now()) || Boolean(contatore) || Boolean(viva && viva.lampeggia(now || performance.now()));
       billboardTokens();
       const ora = now || performance.now();
       if (!RID) tempoLiquido.value = (ora / 1000) % 3600;
@@ -1673,6 +1678,7 @@
       const L = S4().LUCE;
       dirLight.position.set(a.dx * L.destra - a.vx * L.fondo, L.alto, a.dz * L.destra - a.vz * L.fondo);
       const scena = S4().scena(stratoIdx);
+      html.style.setProperty('--velo', viva ? 'rgba(6,9,14,.66)' : 'transparent'); // lo sfondo dipinto è chiaro: di notte deve sparire
       html.style.setProperty('--fondale', `url("${S4().fondale(stratoIdx)}")`);
       if (!state.pietra || state.pietra.strato !== stratoIdx) {
         const grigia = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); // grigio finché arriva la pietra dipinta
@@ -1862,7 +1868,7 @@
       requestRender();
     }
 
-    const opacitaCella = () => (viva ? 0.07 : state.v4 ? 0.2 : OPACITA_CELLA); // con la luce viva basta un velo: di più spegnerebbe buio e ombre
+    const opacitaCella = (mirino) => (viva ? (mirino ? 0.55 : 0.035) : state.v4 ? 0.2 : OPACITA_CELLA); // con la luce viva basta un velo: di più spegnerebbe buio e ombre
     function evidenziaCelle(celleMovimento = [], celleAttacco = [], opz = {}) {
       if (!state.mappa) return;
       const attivo = state.tokens.find((t) => t.turno);
@@ -1887,7 +1893,7 @@
             color,
             map,
             transparent: true,
-            opacity: RID ? opacitaCella() : 0,
+            opacity: RID ? opacitaCella(map) : 0,
             blending: state.v4 && !map ? THREE.AdditiveBlending : THREE.NormalBlending, // schiarisce uguale al buio e nel fascio di luce
             depthWrite: false
           });
