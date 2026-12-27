@@ -964,7 +964,7 @@
         corpo.renderOrder = 6; dietro.renderOrder = 5;
         const g = new THREE.Group(), ombraArma = new THREE.Mesh(gArma, nero());
         g.add(corpo, dietro, ...pezzi);
-        g.userData.corpo = { chi: { ...K.CHI[chi], presa2: ferro.presa2 }, ossa, pezzi: [...pezzi, ombraArma], scala: d.alto * 1.07, memoria: {} };
+        g.userData.corpo = { chi: { ...K.CHI[chi], presa2: ferro.presa2 }, ossa, pezzi: [...pezzi, ombraArma], scala: d.alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
         g.userData.altezza = d.alto * 1.2;
         [...pezzi, ombraArma].forEach((m) => { m.matrixAutoUpdate = false; m.renderOrder = 6; });
         g.traverse((m) => { m.frustumCulled = false; });
@@ -1141,8 +1141,8 @@
         if (chi.eroe) p.mosse = root.SQ_EROE3D.mosse(now, m ? G.andamento((now - m.start) / m.ms, m.rampa) * m.lungo : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
         if (chi.corpo) {
           const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
-          const avanti = g ? G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms).avanti * g.forza : 0;
-          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), gambe: chi.corpo.chi.gambe, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
+          const mossa = g && G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms), avanti = g ? mossa.avanti * g.forza : 0;
+          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
           if (g) p.y = 0;
           p.inclina = 0; // si china con le ossa
         }
@@ -1192,8 +1192,9 @@
           const parte = Math.max(0, ...[chi, su].map((e) => (e.moto ? e.moto.start + e.moto.ms - ora : 0))); // prima si arriva, poi si colpisce
           if (c4 && c4.come === 'addosso') attesa = Math.max(0, (chi.arrivo || 0) - ora); // il gesto è già stato fatto: qui il danno arriva
           else {
-            const suoCorpo = chi.figura && chi.figura.userData.corpo && (c4 ? c4.come === 'mischia' : ev.stileVfx !== 'arcano' && ev.stileVfx !== 'arco' && d.lontano <= 2.4);
-            const nome = (suoCorpo && 'colpo3d') || (c4 && C.gesto(c4, ev.crit)) || (ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : ev.crit ? 'colpaccio' : 'affondo');
+            const comune = (c4 && C.gesto(c4, ev.crit)) || (ev.stileVfx === 'arcano' ? 'magia' : ev.stileVfx === 'arco' || d.lontano > 2.4 ? 'tiro' : ev.crit ? 'colpaccio' : 'affondo');
+            // i corpi 3D hanno gesti loro; in mischia quale colpo sia lo decide l'arma in mano (js/ricetta3d.js)
+            const nome = chi.figura && chi.figura.userData.corpo ? { magia: 'magia3d', tiro: 'tiro3d' }[comune] || 'colpo3d' : comune;
             // chi è in diagonale o ha un'arma lunga deve entrare di più, o il colpo cade a vuoto a metà casella
             const vicino = c4 ? c4.come === 'mischia' : d.lontano < 2.4;
             chi.poi = null;

@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path');
 const C = require('../js/corpo3d.js'), G = require('../js/gesti4.js');
+const K3 = require('../js/colpi3d.js');
 const qui = (f) => path.join(__dirname, '..', f), buf = (f) => { const b = fs.readFileSync(qui(f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const lontano = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const mass = (a) => a.reduce((x, y) => Math.max(x, y), 0);
@@ -88,4 +89,16 @@ test('le stesse mosse valgono per un corpo con altre misure: ossa intere, piedi 
     for (const n of C.NOMI) assert.ok(P[n][1] > -0.55, n + ' sotto il pavimento');
   }
   assert.ok(C.scheletro(C.caduta(3000), lui).P.testa[1] < -0.2, 'a terra è steso');
+});
+test('ogni colpo tiene le ossa intere e i piedi a terra, e finisce nella guardia da cui è partito', () => {
+  for (const nome of ['taglio', 'affondo', 'ampio', 'arco', 'magia']) {
+    const due = nome === 'ampio', fine = K3[nome].ms || C.COLPO.ms;
+    for (let t = 0; t <= fine; t += 20) {
+      const { P } = C.scheletro(C.colpoDi(nome, t, 0, 0.3, due), chi);
+      for (const n of C.NOMI) { const [padre, q] = C.OSSA[n]; assert.ok(P[n].every(Number.isFinite) && P[n][1] > -0.5, nome + n + t); if (padre) assert.ok(Math.abs(lontano(P[n], P[padre]) - lontano(q, C.OSSA[padre][1])) < 0.012, nome + ' ' + n + ' ' + t); }
+    }
+    const a = C.scheletro(C.colpoDi(nome, 0, 0, 0.3, due), chi).P, z = C.scheletro(C.colpoDi(nome, fine, 0, 0.3, due), chi).P;
+    assert.ok(lontano(a.manoD, z.manoD) < 0.01, nome);
+  }
+  for (const t of [0, 100, 250, 500, 760]) { const { P } = C.scheletro(C.schiva(t, 0.1, 0.2), chi); assert.ok(P.testa.every(Number.isFinite)); }
 });

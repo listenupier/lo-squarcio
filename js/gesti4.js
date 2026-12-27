@@ -81,6 +81,9 @@
     colpaccio: { ms: 1000, colpo: 0.46, posa: (t) => ({ avanti: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.62], [0.68, 0.56], [1, 0]]), piega: chiavi(t, [[0, 0], [0.34, -0.26], [0.46, 0.36], [0.68, 0.3], [1, 0]]), alto: chiavi(t, [[0, 1], [0.22, 0.9], [0.36, 1.1], [0.46, 0.97], [1, 1]]), y: chiavi(t, [[0.22, 0], [0.38, 0.2], [0.46, 0], [1, 0]]), passo: chiavi(t, [[0.26, 0], [0.4, 1], [0.5, 0], [1, 0]]) }) },
     /* il colpo d'ascia dei corpi 3D veri: qui solo quanto avanza il corpo, il resto lo fa js/corpo3d.js */
     colpo3d: { ms: 1500, colpo: 560 / 1500, posa: (t) => ({ avanti: 0.4 * chiavi(t * 1500, [[0, 0], [170, -0.05], [380, -0.08], [470, 0.45], [560, 1], [1020, 0.98], [1400, 0], [1500, 0]]) }) },
+    /* tiro e magia dei corpi 3D: da fermi, più lunghi perché si vedano caricare; le pose sono in js/colpi3d.js */
+    tiro3d: { ms: 1300, colpo: 0.5, posa: () => ({}) },
+    magia3d: { ms: 1100, colpo: 0.5, posa: () => ({}) },
     /* i corpi 3D veri quando vengono colpiti: arretrano di un passo, tengono, tornano (i piedi li mette js/corpo3d.js) */
     preso3d: { ms: 900, posa: (t) => ({ avanti: chiavi(t * 900, [[0, 0], [60, 0.13], [170, 0.24], [260, 0.25], [590, 0.23], [800, 0], [900, 0]]) }) },
     /* di punta: raccolta breve, tutto il corpo dietro la lama, rientro svelto */
