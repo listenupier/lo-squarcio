@@ -1,7 +1,7 @@
 /* Giochi di squadra, seconda serie (js/squadra.js): la mappa di Ysmera e le candele di Noruun */
 #squadra .gi-campo{position:absolute;inset:0;z-index:18;display:none}
-#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo{display:block}
-#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
+#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo{display:block}
+#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
 #squadra .gi-campo svg{display:block}
 
 /* ---- la carta: un foglio sul legno, la luce viene da sinistra in alto ---- */
@@ -108,7 +108,32 @@
 #squadra .sq-nomi button:disabled{opacity:.35}#squadra .sq-nomi button.detto{opacity:1;color:#ffe2a8}
 #squadra .sq-parla-n{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;line-height:1.3;color:#f4e8cb;text-shadow:0 1px 3px #000}
 #squadra .sq-parla-n b{color:#ffca6e;font-weight:500}
+
+/* ---- il conto: l'arco di ossa, e sotto la cenere che batte ---- */
+#squadra[data-tipo=ritmo] .gi-velo{background:radial-gradient(90% 70% at 50% 100%,rgba(70,34,16,.55),transparent 70%),linear-gradient(rgba(8,7,7,.8),rgba(10,8,7,.62) 50%,rgba(6,5,4,.92))}
+#squadra .sq-brace{position:absolute;left:0;right:0;bottom:0;height:78%;background:radial-gradient(58% 74% at 50% 100%,rgba(255,122,40,.62),rgba(190,60,20,.26) 45%,transparent 74%);opacity:.12;transform-origin:50% 100%}
+#squadra .sq-brace.polso{animation:sq-polso .62s ease-out}
+@keyframes sq-polso{0%{opacity:.12}14%{opacity:1;transform:scaleY(1.07)}100%{opacity:.12;transform:none}}
+#squadra .sq-arco{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));top:88px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);display:grid;grid-template:minmax(0,1fr)/repeat(8,1fr)}
+#squadra .sq-osso{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+#squadra .sq-osso svg{flex:1 1 0;height:0;min-height:0;width:auto;max-width:100%;filter:brightness(.5) saturate(.7);transition:filter .5s}
+#squadra .sq-osso b{font:400 22px/1.1 "Playfair Display",Georgia,serif;color:#cfc4ab;text-shadow:0 1px 3px #000}
+#squadra .sq-osso em{height:18px;font:italic 400 14.5px/18px "Noto Serif",Georgia,serif;color:#cfc4ab;text-shadow:0 1px 3px #000;white-space:nowrap}
+#squadra .sq-osso.vuota svg{filter:brightness(.26) saturate(.3)}#squadra .sq-osso.vuota b{opacity:.45}
+#squadra .sq-osso.mia svg{filter:brightness(.95) sepia(.35) saturate(1.5)}
+#squadra .sq-osso.mia b{font-size:30px;line-height:.9;color:#ffca6e}#squadra .sq-osso.mia em{color:#ffca6e}
+#squadra .sq-osso.bene svg{filter:brightness(1.12) sepia(.55) saturate(2.4) drop-shadow(0 0 12px rgba(255,170,70,.85));transition:none}
+#squadra .sq-osso.male svg{filter:brightness(.42) sepia(1) hue-rotate(-38deg) saturate(3);transform:rotate(3deg) translateY(4px);transition:none}
+#squadra .sq-osso .crepa{opacity:0}#squadra .sq-osso.male .crepa{opacity:1}
+#squadra .sq-osso.ora b{animation:sq-numero .5s ease-out}
+@keyframes sq-numero{0%{transform:scale(1.7);color:#fff}100%{transform:none}}
+#squadra .sq-conta{position:absolute;left:0;right:0;top:56px;display:flex;justify-content:center;align-items:baseline;gap:14px;text-shadow:0 1px 5px #000;pointer-events:none}
+#squadra .sq-conta strong{font:400 40px/1 "Playfair Display",Georgia,serif;color:#fff1cc}
+#squadra .sq-conta small{font:italic 400 20px/1 "Playfair Display",Georgia,serif;color:#e4dac2}
+#squadra .sq-batti{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));height:76px;border:0;font:italic 400 28px/1 "Playfair Display",Georgia,serif;color:#fff1cc;background:linear-gradient(#8f2a1c,#5c1612 60%,#35100c);box-shadow:inset 0 1px 0 rgba(255,200,150,.45),0 6px 20px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none}
+#squadra .sq-batti:active{filter:brightness(1.45)}
 #squadra.coperto .gi-campo{visibility:hidden}
 @media (min-height:561px){#squadra .sq-foglio{top:84px;right:calc(max(20px,env(safe-area-inset-right)) + 300px)}#squadra .sq-lato{top:150px;width:280px;justify-content:center;gap:34px}#squadra .sq-parla{width:290px;min-height:90px}#squadra .sq-parla p{font-size:17px}#squadra .sq-vita{font-size:16px}#squadra .sq-croce{grid-template:repeat(3,72px)/repeat(3,80px)}#squadra .sq-cose em{font-size:18px}#squadra .sq-alto{top:84px}#squadra .sq-altri{top:120px}#squadra .sq-altri span{font-size:17px}}
-@media (min-height:561px){#squadra .mio .sq-turno{top:27vh}#squadra .mio .sq-eco{top:13vh}#squadra .sq-nomi{bottom:16vh}#squadra .sq-nomi button{min-height:84px;font-size:32px}#squadra .sq-parla-n{bottom:9vh;font-size:18px}#squadra .sq-turno{bottom:9vh}}
+@media (min-height:561px){#squadra .sq-arco{top:150px;left:14vw;right:14vw;bottom:190px}#squadra .sq-conta{top:92px}#squadra .sq-conta strong{font-size:58px}#squadra .sq-batti{left:26vw;right:26vw;bottom:44px;height:100px}#squadra .sq-osso em{font-size:18px;height:24px}
+#squadra .mio .sq-turno{top:27vh}#squadra .mio .sq-eco{top:13vh}#squadra .sq-nomi{bottom:16vh}#squadra .sq-nomi button{min-height:84px;font-size:32px}#squadra .sq-parla-n{bottom:9vh;font-size:18px}#squadra .sq-turno{bottom:9vh}}
 @media (prefers-reduced-motion:reduce){#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}

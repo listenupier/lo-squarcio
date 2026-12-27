@@ -72,3 +72,23 @@ test('nomi: ripetere o tacere costa la voce; turni degli altri, doppi tocchi, us
 }));
 test('il nome di Ysolde tenuto dall\'acqua torna nei capitoli 22 e 24',()=>{const CO=require('../js/content/conseguenze_v2.js');
  for(const id of ['c22_archivio','c24_scontro_mente']){const sc=C.scena(tavolo(2,id)),t=s=>CO.testoScena(sc,r=>r.segno===s);assert.notEqual(t('c15_ysolde_tenuta'),t('nessuno'),id)}});
+
+const colpisci=(S,f)=>{for(const [b,pid] of Object.entries(S.c.gioco.parti))if(!(b in S.c.gioco.colpi))f(+b,pid)};
+test('ritmo: a tempo si vince da 1 a 8, tutti hanno almeno un battito, e il polso si spegne sempre prima',()=>orologio(avanti=>{
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c21_ritmo',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));let g=0;
+  while(C.gioco(S)&&g++<900){avanti(100);const q=S.c.gioco;assert.equal(new Set(Object.values(q.parti)).size,n);const m=mossa(S);if(m){const {pid,...a}=m;assert.ok(!fa(S,pid,a))}else batti(S)}
+  assert.equal(S.c.giochi.c21_ritmo,'bene','in '+n);assert.equal(S.c.gioco.errori,0);assert.ok(g>300&&g<600,'tra 30 e 60 secondi: '+g/10)}
+ for(let i=1;i<Q.GIRI.length;i++)assert.ok(Q.GIRI[i].udibili<Q.GIRI[i-1].udibili&&Q.GIRI[i].passo<Q.GIRI[i-1].passo);
+}));
+test('ritmo: fuori tempo o in silenzio il conto cede; i battiti degli altri, i doppi colpi e l\'orologio fermo non contano',()=>orologio(avanti=>{
+ const S=tavolo(3,'c21_ritmo',4);for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});const q=()=>S.c.gioco,da=()=>q().prova;
+ const [b,pid]=Object.entries(q().parti)[0],altro=Object.keys(S.pgs).find(p=>p!==pid);assert.ok(fa(S,altro,{k:'colpo',v:+b,scarto:0,da:da()}));
+ for(const scarto of [undefined,'0',NaN,Infinity])assert.ok(fa(S,pid,{k:'colpo',v:+b,scarto,da:da()}));
+ assert.ok(!fa(S,pid,{k:'colpo',v:+b,scarto:Q.TIENE+1,da:da()}));fa(S,pid,{k:'colpo',v:+b,scarto:0,da:da()});assert.equal(q().colpi[b],0,'il primo colpo vale');
+ avanti(3600000);batti(S);assert.equal(q().errori,0,'orologio fermo');assert.deepEqual(q().colpi,{});
+ avanti(15000);batti(S);assert.equal(q().errori,3);avanti(15000);batti(S);assert.equal(S.c.giochi.c21_ritmo,'male');assert.ok(S.c.segni.c21_conto_perso);
+ const T=tavolo(2,'c21_ritmo',4);for(let i=0;i<2;i++)fa(T,i,{k:'pronto'});T.assenti={p1:Date.now()};colpisci(T,(b,pid)=>{if(pid==='p0')fa(T,pid,{k:'colpo',v:b,scarto:0,da:T.c.gioco.prova})});avanti(15000);batti(T);assert.equal(T.c.gioco.errori,0,'chi esce non fa sbagliare gli altri');
+}));
+test('il conto tenuto salva Ilwen senza tirare un dado',()=>{const S=tavolo(2,'c21_ossa'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c21_conto_tenuto=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=(l.find(x=>/un numero a testa/.test((x.o||x).t))||{});assert.ok(!(o.o||o).prova);assert.equal((o.o||o).ok.segno,'c21_ilwen_salvata')});
+test('ritmo, schermo: il dito va al battito più vicino dei miei, e un tocco lontano non conta',()=>{const {colpoVicino}=require('../js/squadra.js'),v={attacco:4,passo:800,battute:[0,1,2,3,4,5,6,7].map(b=>({b,mia:b===1||b===5,colpo:null}))};
+ assert.deepEqual(colpoVicino(4040,v,new Set()),{b:1,s:0});assert.deepEqual(colpoVicino(7340,v,new Set()),{b:5,s:100});assert.equal(colpoVicino(1000,v,new Set()),null);assert.equal(colpoVicino(4040,v,new Set([1])),null)});

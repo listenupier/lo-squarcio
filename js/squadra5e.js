@@ -2,6 +2,7 @@
    «labirinto»: una pedina sola su una pianta di punti; ognuno vede pericoli diversi e può spingerla solo in certe direzioni.
    «candele»: ognuno ha candele di altezza diversa; si accendono dalla più bassa alla più alta, senza dirsi niente.
    «nomi»: a turno si dice un nome non ancora detto; il tavolo è l'unica memoria.
+   «ritmo»: ognuno batte solo i suoi battiti, mentre il polso si sente sempre meno.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -166,6 +167,52 @@ const NOMI={
   if(g.fine||g.chi===salvo||ora<g.da+1600)return null;const v=g.scelte.find(v=>!g.detti.includes(v));return{pid:g.chi,k:'dici',v,da:g.turno}}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI},quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- ritmo ---------- */
+/* Un giro = quattro battiti che sentono tutti, poi otto in cui ognuno batte solo i suoi. Il polso si sente sempre meno: resta il conto a voce.
+   Ogni telefono misura da sé di quanto è fuori tempo (gli orologi non sono uguali) e lo manda: qui si decide se va bene. */
+const GIRI=[{passo:820,udibili:8},{passo:760,udibili:4},{passo:700,udibili:2},{passo:640,udibili:0}],BATTUTE=8,ATTACCO=4,PRIMA=1600,CODA=2600,TIENE=230;
+const crepe=n=>n<=2?3:n<=5?4:5;
+/* da soli tre colpi, in due due a testa, da tre in su uno a testa; in otto ognuno ha il suo */
+function dividi(ids,rng){const quanti=ids.length<=1?3:ids.length===2?4:ids.length,posti=mescola([...Array(BATTUTE).keys()],rng).slice(0,quanti).sort((a,b)=>a-b),chi=mescola(ids,rng);
+ return Object.fromEntries(posti.map((p,i)=>[p,chi[i%chi.length]]))}
+const durata=G=>PRIMA+(ATTACCO+BATTUTE)*G.passo+CODA;
+const RITMO={
+ nuovo:()=>({via:false,pronti:{},giro:0,parti:{},colpi:{},da:0,errori:0,max:0,chi:[]}),
+ agisci(G,g,x){
+  const ids=x.m.map(p=>p.id),apri=()=>{g.parti=dividi(ids,x.rng);g.colpi={};g.chi=ids;g.da=x.ora;g.prova=(g.prova||0)+1};
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti pronti'};
+   g.via=true;g.max=crepe(ids.length);apri();return{g,segna:{via:true}}}
+  if(!ids.length)return{nulla:true};
+  const miei=Object.entries(g.parti).filter(([,p])=>ids.includes(p)),chiudi=()=>{
+   const persi=miei.filter(([b])=>g.colpi[b]!==1).length;g.errori=Math.min(g.max,g.errori+persi);const era=g.giro;
+   if(g.errori>=g.max)g.fine='male';else if(g.giro+1>=GIRI.length)g.fine='bene';else{g.giro++;apri()}
+   return{g,segna:{giro:era,persi}}};
+  if(x.k==='batti'){
+   const fine=g.da+durata(GIRI[g.giro]);
+   if(x.ora>fine+6000||g.da>x.ora+4000){apri();return{g,segna:{ripresa:true}}} // chi ospita si era fermato: si rifà il giro, senza colpa
+   /* finito il giro, o hanno già battuto tutti e l'ultimo colpo si è visto */
+   return x.ora>fine||miei.every(([b])=>b in g.colpi)&&x.ora>g.da+PRIMA+(ATTACCO+BATTUTE)*GIRI[g.giro].passo+500?chiudi():{nulla:true};
+  }
+  if(x.k!=='colpo')return{errore:'Azione non disponibile'};
+  if(x.da!==g.prova)return{nulla:true};
+  if(!Number.isInteger(x.v)||g.parti[x.v]!==x.pid)return{errore:'Quel battito non è tuo'};
+  if(x.v in g.colpi)return{nulla:true};
+  if(typeof x.scarto!=='number'||!Number.isFinite(x.scarto))return{errore:'Azione non disponibile'};
+  const ok=Math.abs(x.scarto)<=TIENE;g.colpi[x.v]=ok?1:0;return{g,segna:{pid:x.pid,b:x.v,ok}};
+ },
+ vista(G,g,m,pid){
+  const n=m.length,q=GIRI[g.giro],nome=id=>(m.find(p=>p.id===id)||{}).nome||'';
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:m.filter(p=>g.pronti[p.id]).length,giro:g.giro+1,giri:GIRI.length,prova:g.prova||0,passo:q.passo,udibili:q.udibili,attacco:ATTACCO,prima:PRIMA,tiene:TIENE,
+   battute:Array.from({length:BATTUTE},(_,b)=>({b,chi:nome(g.parti[b]),mia:g.parti[b]===pid,colpo:b in g.colpi?g.colpi[b]:null})),errori:g.errori,max:g.via?g.max:crepe(n),sbaglio:G.sbaglio,parole:G.parole};
+ },
+ dette:()=>[],
+ /* i compagni finti battono a tempo */
+ compagno(G,g,m,salvo,S,ora){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const q=GIRI[g.giro],b=Object.keys(g.parti).map(Number).find(b=>g.parti[b]!==salvo&&!(b in g.colpi)&&ora>=g.da+PRIMA+(ATTACCO+b)*q.passo);
+  return b===undefined?null:{pid:g.parti[b],k:'colpo',v:b,scarto:0,da:g.prova}}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO},GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

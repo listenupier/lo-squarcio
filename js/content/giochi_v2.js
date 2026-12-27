@@ -112,6 +112,24 @@ const GIOCHI={
     {scena:'c24_scontro_mente',req:{segno:'c15_ysolde_tenuta'},testo:'Arrivato a Ysolde Marrenth, si ferma. Cerca la riga e non la trova. «Questa», dice, «la tiene qualcun altro.»'}],
    scelte:[{scena:'c15_uscita',t:'Chiedete che l\'acqua tenga anche il nome di Ysolde',req:{segno:'c15_nomi_tenuti'},prova:null,
     ok:{testo:'Il sacerdote ci pensa a lungo. Poi vi fa cenno. Lo dite insieme, una volta sola: Ysolde Marrenth. Il nome scende di un palmo, si ferma, e si accende. «Adesso c\'è qualcuno che lo tiene», dice. «Bruciare un registro non basterà più.»',xp:30,eco:-1,segno:'c15_ysolde_tenuta',vai:'fine_capitolo'}}]}
+ },
+ c21_ritmo:{
+  tipo:'ritmo',titolo:'Il conto',
+  testo:'La cenere si alza e si abbassa. È un conto, e qualcuno deve portarlo avanti. Ilwen vi prende il polso, uno per uno, e a ognuno lascia un numero. «Quando non si sente più», dice, «lo tenete voi.»',
+  regola:'Ascoltate i primi quattro battiti, poi ognuno batte solo sul suo. Il polso si spegne sempre prima: contate insieme, ad alta voce.',
+  regolaSolo:'Ascolta i primi quattro battiti, poi batti solo sui tuoi. Il polso si spegne sempre prima: conta ad alta voce.',
+  comincia:'Tenete il conto',
+  parole:{ascolta:'Ascoltate',conta:'Contate',batti:'Batti',crepe:'Quanto regge il conto'},
+  sbaglio:'Un numero salta. L\'arco scricchiola da una parte sola.',
+  fine:{
+   bene:{segno:'c21_conto_tenuto',xp:45,titolo:'Il conto torna',testo:'Adesso il ritmo siete voi. La cenere vi viene dietro, con mezzo battito di ritardo, come un animale che ha deciso di fidarsi. Ilwen toglie le mani dal petto. Non tremano più. «Ecco», dice. «Così.»'},
+   male:{segno:'c21_conto_perso',eco:1,titolo:'Saltate un numero',testo:'Uno di voi batte dove non c\'era niente, e per un secondo intero la cenere resta su. Poi ricade tutta insieme. Ilwen conta da sola, piano, finché il ritmo riprende. Ha le unghie bianche.'}},
+  poi:{
+   testi:[{scena:'c21_cancello',req:{segno:'c21_conto_tenuto'},testo:'State ancora contando, tutti, senza accorgervene. L\'arco si apre sul vostro tempo, non sul suo.'},
+    {scena:'c21_cancello',req:{segno:'c21_conto_perso'},testo:'L\'arco si apre a scatti, un battito sì e uno no. Ilwen li conta anche per voi.'}],
+   scelte:[{scena:'c21_ossa',t:'Prendete il conto al posto suo, un numero a testa',req:{segno:'c21_conto_tenuto'},prova:null,
+    ok:{testo:'Lei dice uno. Due lo dite voi. Al tre Ilwen tace, e il conto va avanti lo stesso, da una bocca all\'altra, come l\'avete imparato fuori. Le mani le si aprono da sole. A trecento le ossa si chiudono, e dentro non c\'è rimasto nessuno.',xp:180,eco:1,segno:'c21_ilwen_salvata',scontro:['ymrik'],vai:'c21_dopo'}}],
+   pesi:[{scene:['c21_ritmo'],se:{segno:'c21_conto_tenuto'},vita:.88,testo:'Gaul striscia fuori tempo. Voi no.'}]}
  }
 };
 const segni=()=>Object.values(GIOCHI).flatMap(g=>Object.values(g.fine).map(f=>f.segno)).filter(Boolean);

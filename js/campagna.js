@@ -542,7 +542,7 @@ C.gioco=S=>{const id=scenaGioco(S);return id&&!(S.c.giochi||{})[id]&&!Object.key
 C.vistaGioco=(S,pid)=>{const id=C.gioco(S)||(S&&S.c&&S.c.gioco?.fine&&S.c.gioco.fine!=='saltato'&&scenaGioco(S)===S.c.gioco.id?S.c.gioco.id:null);return id?GI.vista(S,id,presenti(S),pid):null};
 function azioneGioco(S,p,a){
  const c=S.c,id=C.gioco(S);if(!id)return a.k==='batti'?'nulla':'Qui non c\'è niente da fare';
- const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v,da:a.da});
+ const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v,da:a.da,scarto:a.scarto});
  if(r.errore)return r.errore;if(r.nulla)return a.k==='batti'?'nulla':undefined;
  c.gioco=r.g;const G=GI.def(id);
  if(r.effetto&&p){applicaEffetti(S,r.effetto,p);_.log(S,G.sbaglio,'fail',p.nome)}

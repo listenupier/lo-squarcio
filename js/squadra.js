@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) e nomi (il rito di Thessalor).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) e ritmo (la soglia di Dhurgaal).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -11,8 +11,14 @@ function posti(l,largo,min){
  if(o.length&&o[o.length-1].x>largo){o[o.length-1].x=largo;for(let k=o.length-2;k>=0;k--)o[k].x=Math.min(o[k].x,o[k+1].x-min)}
  const r=[];for(const c of o)r[c.i]=c.x;return r;
 }
+/* ritmo: quale dei miei battiti voleva colpire questo dito, e di quanto è fuori tempo. t = millisecondi dal primo battito d'attacco */
+const RITARDO=40; // il suono esce sempre un poco dopo
+function colpoVicino(t,v,fatti){
+ const l=v.battute.filter(b=>b.mia&&b.colpo===null&&!fatti.has(b.b)).map(b=>({b:b.b,s:Math.round(t-RITARDO-(v.attacco+b.b)*v.passo)})).sort((a,b)=>Math.abs(a.s)-Math.abs(b.s))[0];
+ return l&&Math.abs(l.s)<v.passo*.95?l:null;
+}
 const alta=v=>16+v*.84; // percento dello spazio sopra la mensola
-if(typeof module!=='undefined'){module.exports={posti,alta,VEDI};return}
+if(typeof module!=='undefined'){module.exports={colpoVicino,posti,alta,VEDI};return}
 
 const doc=root.document,maiuscola=t=>t.charAt(0).toUpperCase()+t.slice(1);
 /* ---------- labirinto ---------- */
@@ -102,10 +108,49 @@ function nomiAccaduto(u,v,h){
  if('male' in u||u.muto){h.suona('eco',.7);h.trema(160);h.scossa('male')}
  else if(u.v!==undefined){h.suona('tocca',.5);h.nota(196*Math.pow(2,v.fatti/12))}
 }
-function tocco(b,v,h){const k=b.dataset.sq;h.trema(12);
+
+/* ---------- ritmo ---------- */
+let chiaveR='',provaR=-1,inizioR=0,giraR=0,battutoR=-1,fattiR=new Set(),vR=null,hR=null;
+/* una costola dell'arco: più alta al centro, piegata verso il mezzo */
+const costola=i=>{const q=(i-3.5)/3.5,h=150-58*q*q,k=-q*30,y=200-h;return`<svg viewBox="0 0 80 206" aria-hidden="true"><path d="M31 204C${27-k*.5} ${200-h*.45} ${28+k*.4} ${y+26} ${36+k} ${y+5}C${40+k} ${y-3} ${49+k} ${y} ${47+k} ${y+9}C${43+k*.5} ${y+34} ${43-k*.35} ${200-h*.42} 49 204Z" fill="url(#sq-osso)" stroke="#120d09" stroke-width="2"/><path class="crepa" d="M${30-k*.1} ${200-h*.5}l9 5-4 6 10 5-3 6" fill="none" stroke="#1a0503" stroke-width="3.500"/></svg>`};
+function ritmo(box,v,h){
+ const {esc}=h;vR=v;hR=h;
+ if(chiaveR!==v.partita||!box.firstChild){chiaveR=v.partita;provaR=-1;
+  box.innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sq-osso" x1="0" x2="1"><stop offset="0" stop-color="#6e604c"/><stop offset=".32" stop-color="#dccdae"/><stop offset=".62" stop-color="#a4937a"/><stop offset="1" stop-color="#41372b"/></linearGradient></defs></svg><div class="sq-brace"></div><div class="sq-arco">${Array.from({length:8},(_,i)=>`<div class="sq-osso">${costola(i)}<b>${i+1}</b><em></em></div>`).join('')}</div><div class="sq-alto"><b></b><span></span></div><div class="sq-conta" aria-live="off"><strong></strong><small></small></div><button type="button" class="sq-batti" data-sq="colpo">${esc(v.parole.batti)}</button>`;
+  /* si conta il momento in cui il dito tocca, non quello in cui si alza */
+  box.querySelector('.sq-batti').addEventListener('pointerdown',e=>{e.preventDefault();colpisci()})}
+ if(!v.via)return;
+ box.querySelector('.sq-alto b').textContent=`Giro ${v.giro} di ${v.giri}`;
+ const s=box.querySelector('.sq-alto span');s.innerHTML=Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.errori?'on':''}"></i>`).join('');s.setAttribute('aria-label',`${v.parole.crepe}: ${v.max-v.errori} su ${v.max}`);
+ if(provaR!==v.prova){provaR=v.prova;inizioR=root.performance.now()+v.prima;battutoR=-1;fattiR=new Set();const c=box.querySelector('.sq-conta');c.children[0].textContent='';c.children[1].textContent=v.parole.ascolta}
+ [...box.querySelectorAll('.sq-osso')].forEach((o,i)=>{const b=v.battute[i];o.classList.toggle('mia',b.mia);o.classList.toggle('vuota',!b.chi);if(!fattiR.has(i)||b.colpo===0){o.classList.toggle('bene',b.colpo===1);o.classList.toggle('male',b.colpo===0)}const e=o.querySelector('em'),t=b.mia?(v.eroi.length>1?'tu':''):b.chi;if(e.textContent!==t)e.textContent=t});
+ if(!giraR&&!v.fine)giraR=root.requestAnimationFrame(giroR);
+}
+/* il polso: finché si sente batte lo schermo, poi restano solo le ossa di chi colpisce */
+function giroR(){
+ giraR=0;const v=vR,box=doc.querySelector('#squadra .gi-campo');if(!v||!v.via||v.fine||v.tipo!=='ritmo'||!box||!box.querySelector('.sq-arco')||doc.querySelector('#squadra[hidden]'))return;
+ const k=Math.floor((root.performance.now()-inizioR)/v.passo);
+ if(k>battutoR&&k>=0){battutoR=k;const c=box.querySelector('.sq-conta'),b=k-v.attacco;
+  if(b<0||b<v.udibili){const f=box.querySelector('.sq-brace');f.classList.remove('polso');void f.offsetWidth;f.classList.add('polso');hR.suona('tocca',.6);hR.nota(b<0?98:123);hR.trema(18)}
+  if(b<0){c.children[0].textContent=k+1;c.children[1].textContent=v.parole.ascolta}
+  else if(b<v.battute.length){c.children[0].textContent=b<v.udibili?b+1:'';c.children[1].textContent=v.parole.conta}
+  else c.children[0].textContent=c.children[1].textContent='';
+  if(b>=0&&b<v.udibili){const o=box.querySelectorAll('.sq-osso')[b];o.classList.remove('ora');void o.offsetWidth;o.classList.add('ora')}}
+ giraR=root.requestAnimationFrame(giroR);
+}
+function colpisci(){
+ const v=vR;if(!v||!v.via||v.fine)return;const x=colpoVicino(root.performance.now()-inizioR,v,fattiR);if(!x)return;fattiR.add(x.b);
+ const ok=Math.abs(x.s)<=v.tiene,o=doc.querySelectorAll('#squadra .sq-osso')[x.b];o.classList.add(ok?'bene':'male');hR.trema(ok?25:120);if(ok)hR.nota(196+x.b*24);else hR.suona('errore',.5);
+ const c=doc.querySelector('#squadra .sq-conta small');if(c)c.textContent=ok?'':x.s<0?'Presto':'Tardi';
+ hR.manda({k:'colpo',v:x.b,scarto:x.s,da:v.prova});
+}
+function ritmoAccaduto(u,v,h){if(u.persi){h.suona('eco',.7);h.trema(160);h.scossa('male')}else if(u.giro!==undefined)h.suona('campana',.35);else if(u.ok&&u.pid!==v.io)h.nota(196+u.b*24)}
+function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
  if(k==='dici'){for(const x of b.parentNode.children)x.disabled=true;b.classList.add('detto');return h.manda({k,v:+b.dataset.v,da:v.turno})}
  h.manda({k})}
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto}}};
+/* da tastiera: spazio o Invio al momento giusto */
+doc.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&vR&&vR.tipo==='ritmo'&&vR.via&&!vR.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=ritmo]:not(.coperto)')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();colpisci()}});
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);
