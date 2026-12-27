@@ -10,7 +10,7 @@
   /* disegni senza pavimento (primi piani, mare, dirupi): il gruppo guarda la scena da vicino, con i piedi fuori dal quadro */
   const VICINO = { vicino: true, o: 40, u: [126, 74], pav: [[-4, 116], [78, 116], [78, 138], [-4, 138]], gruppo: [38, 124], npc: [66, 122], entrata: [-16, 130], avanti: [52, 108], luci: [], base: 0.82 };
   const QUADRI = {
-    scena_c01_sala: { o: 23.5, u: [59, 41], pav: [[9, 67], [22, 60], [66, 60], [92, 66], [92, 99], [9, 99]], gruppo: [37, 81], npc: [62, 67], entrata: [2, 90], avanti: [2, 88],
+    scena_c01_sala: { o: 23.5, u: [59, 41], pav: [[9, 67], [22, 60], [66, 60], [92, 66], [92, 99], [9, 99]], gruppo: [35.5, 81], npc: [60, 68], entrata: [2, 90], avanti: [2, 88],
       luci: [[80, 66, 2.6, 0.6, 0]], base: 0.62, davanti: [[100, [[0, 0], [7.9, 0], [7.9, 100], [0, 100]]]], fuoco: 48 },
     scena_c01_anticipo: { o: 45, u: [76, 36], pav: [[34, 66], [47, 64], [60, 74], [60, 99], [6, 99], [24, 82]], gruppo: [31, 86], npc: [62, 91], entrata: [18, 106], avanti: [37, 62],
       luci: [[78, 88, 2.5, 0.4, 1], [30, 73, 3, 0.4, 1]], base: 0.66, fuoco: 48, davanti: [[92, [[66, 63], [69, 61], [71, 64], [71, 69], [74, 68], [72, 82], [73, 91], [60, 92], [58, 89], [61, 84], [62, 74], [64, 69]]]] },

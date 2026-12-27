@@ -20,6 +20,20 @@
     if (S.fase !== 'gioco') return null;
     const g = S.giocatori.find((x) => x.id === id); if (!g) return null;
     const car = g.carattere || 'cauto', CH = CARATTERI[car] || CARATTERI.cauto;
+    // Prima del primo turno: indossa il meglio, poi pronto
+    if (S.prep) {
+      if (S.prep.pronti.includes(id)) return null;
+      for (const uid of g.mano) {
+        const c = carta(uid); if (c.tipo !== 'equip') continue;
+        if (c.bonus > R.puoEquipaggiare(g, uid).daTogliere.reduce((s, u) => s + carta(u).bonus, 0)) return { type: 'equipaggia', uid };
+      }
+      return { type: 'pronto' };
+    }
+    // Scambio: accetta se non ci perde
+    if (S.scambio && S.scambio.a === id) {
+      const x = S.scambio, c = carta(x.uid);
+      return { type: 'rispondi_scambio', si: x.vuole ? c.bonus > carta(x.vuole).bonus || (car === 'mercante' && c.valore > carta(x.vuole).valore) : x.lumite <= (c.valore || 0) * (car === 'mercante' ? 1 : .75) };
+    }
     const sc = S.scontro;
     const gioc = R.giocabili(S, id);
     // Finestra di scontro

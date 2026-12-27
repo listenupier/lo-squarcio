@@ -33,6 +33,15 @@
     'Ricordi di essere già morto in questa stanza. Ricordi anche chi guardava.',
     'Il silenzio finisce una frase che non avevi sentito cominciare: «…quindi tocca a te».'
   ];
+  /* la paura scelta alla creazione: torna qui, metà delle volte */
+  const PAURE = {
+    buio_assoluto: ['La tua lanterna è accesa. La vedi accesa. Intorno a te è buio lo stesso.', 'Il buio davanti a te ha preso fiato.', 'Qualcuno spegne le luci una alla volta, venendo da questa parte.'],
+    spazi_stretti: ['Il soffitto si è abbassato di un dito mentre parlavate. Nessuno china la testa.', 'Allarghi le braccia e tocchi tutte e due le pareti. Prima non ci arrivavi.', 'La roccia ti si appoggia alla schiena, con garbo, come una mano.'],
+    campane: ['Una campana suona sotto i tuoi piedi. Ha contato fino al tuo numero.', 'Il metallo che porti addosso vibra piano. Risponde a qualcosa.', 'Dopo l\'ultimo rintocco qualcuno dice «presente», con la tua voce.'],
+    sangue: ['Ti sanguinano le unghie. Le guardi meglio: sono pulite, ma il pavimento no.', 'C\'è un dito per terra. Conti i tuoi due volte.', 'La macchia sul muro si allarga quando non la guardi.'],
+    acqua_nera: ['Hai le scarpe piene d\'acqua. Qui è asciutto.', 'Sotto la pietra senti nuotare. Ti segue.', 'In una pozza larga un palmo c\'è una mano aperta, molto in fondo.'],
+    tradimento: ['Qualcuno ha appena detto il tuo nome sottovoce. Ora tacciono tutti.', 'Il nodo della tua corda è stato rifatto. Non da te.', 'Si sono guardati tra loro. Tu eri voltato, ma lo sai.']
+  };
   const COMPAGNO = [
     '{c} muove le labbra in ritardo rispetto alla voce.',
     '{c} non proietta ombra. Un attimo dopo sì, ma è la tua.',
@@ -76,7 +85,8 @@
       return { tipo, vera, testo: scegli(INDIZI[tipo], r).replace('{o}', o.t) };
     }
     if (compagni.length && k < 0.78) return { tipo: 'compagno', vera: false, testo: scegli(COMPAGNO, r).replace('{c}', scegli(compagni, r)) };
-    return { tipo: 'luogo', vera: false, testo: scegli(LUOGO, r) };
+    const mie = PAURE[pg.semePaura];
+    return { tipo: 'luogo', vera: false, testo: scegli(mie && r() < 0.5 ? mie : LUOGO, r) };
   }
 
   // Nello scontro: un sussurro ogni due giri, mai informazioni sul campo
@@ -112,7 +122,7 @@
     return v ? `<aside class="visione${v.vera ? ' vera' : ''}" role="note"><span class="visione-chi">${occhio(v.vera)}${chi ? `Solo ${pulisci(chi)} lo vede` : breve ? '' : 'Solo tu lo vedi'}</span><span class="visione-t">${pulisci(v.testo)}</span></aside>` : '';
   }
 
-  const SQ_VISIONI = { SOGLIA, LUOGO, COMPAGNO, LOTTA, INDIZI, VERO, quota, attiva, scena, lotta, notte, html };
+  const SQ_VISIONI = { SOGLIA, LUOGO, PAURE, COMPAGNO, LOTTA, INDIZI, VERO, quota, attiva, scena, lotta, notte, html };
   if (typeof module !== 'undefined') module.exports = SQ_VISIONI;
   else root.SQ_VISIONI = SQ_VISIONI;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -15,7 +15,7 @@ body.con-gioco #app{visibility:hidden}
 #squadra button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 #squadra button:focus-visible{outline:2px solid #e8b65c;outline-offset:3px}
 #squadra h2,#squadra h3,#squadra h4{font-family:var(--serif)!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;color:#f4e8cb!important;margin:0}
-#squadra .gi-salta{position:absolute;z-index:70;right:max(16px,env(safe-area-inset-right));top:58px;min-height:44px;padding:6px 14px;border:0;background:none;color:#c9bfa9;font:italic 400 15px/1.2 var(--serif);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(228,218,194,.35)}
+#squadra .gi-salta{position:absolute;z-index:70;right:max(16px,env(safe-area-inset-right));top:58px;min-height:48px;padding:6px 14px;border:0;background:none;color:#c9bfa9;font:italic 400 15px/1.2 var(--serif);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(228,218,194,.35)}
 
 /* carta d'inizio e di fine */
 #squadra .gi-carta{position:absolute;z-index:65;inset:0;display:none;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px max(9vw,env(safe-area-inset-left)) 20px;background:linear-gradient(90deg,rgba(7,6,6,.93) 38%,rgba(7,6,6,.5) 64%,transparent 82%);overflow:auto}

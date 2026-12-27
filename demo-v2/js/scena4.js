@@ -63,11 +63,12 @@
   const VESTE = { guerriero: 0, barbaro: 0, paladino: 0, chierico: 0, ladro: 1, ranger: 1, monaco: 1, bardo: 1, mago: 2, stregone: 2, warlock: 2, druido: 2, ecomante: 2 };
   for (const c of Object.keys(VESTE)) if (DIPINTE[c]) EROI['umano|' + c] = c; // classe con un personaggio suo, come l'ecomante
   /* una razza o una classe nuova non tocca questo file: basta che l'importatore abbia montato <razza>-<uomo|donna>-<equipaggiamento o classe> */
+  const suoAbito = (a) => [0, 1, 2].includes(a.veste); // scelto alla creazione (js/dnd5e/creazione5e.js)
   function generico(a) {
     const nome = `generici/${a.razza === 'orco' ? 'mezzorco' : a.razza}-${a.genere === 'f' ? 'donna' : 'uomo'}-`, vesti = ['corazzato', 'leggero', 'incantatore'];
-    const nuova = DIPINTE[nome + a.classe] || DIPINTE[nome + vesti[VESTE[a.classe]]];
+    const nuova = DIPINTE[nome + a.classe] || DIPINTE[nome + vesti[suoAbito(a) ? a.veste : VESTE[a.classe]]];
     if (nuova) return nuova;
-    const g = GENERICI[a.razza], v = VESTE[a.classe];
+    const g = GENERICI[a.razza], v = suoAbito(a) ? a.veste : VESTE[a.classe];
     if (!g || v === undefined) return null;
     const f = a.genere === 'f', [lf, pf, lr, pr] = g[(f ? 3 : 0) + v];
     const file = nome + vesti[v];
@@ -86,7 +87,8 @@
     if (!aspetto) return null;
     if (aspetto.nemico) return DIPINTE[String(aspetto.nemico).toLowerCase()] || null;
     if (aspetto.alleato) return DIPINTE['alleato-' + aspetto.alleato] || null;
-    const noto = EROI[aspetto.razza + '|' + aspetto.classe], suo = noto && (!aspetto.genere || (aspetto.genere === 'f') === DONNE.has(noto));
+    /* chi è stato creato da chi gioca ha un abito suo e non prende mai la figura di un eroe pronto */
+    const noto = !suoAbito(aspetto) && EROI[aspetto.razza + '|' + aspetto.classe], suo = noto && (!aspetto.genere || (aspetto.genere === 'f') === DONNE.has(noto));
     return (suo && DIPINTE[noto]) || generico(aspetto) || (prestito && DIPINTE[PRESTITO[aspetto.classe]]) || null;
   }
   /* la stessa figura dipinta, ma con i suoi 8 lati; chi non è stato fotografato resta com'è */

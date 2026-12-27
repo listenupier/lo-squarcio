@@ -17,6 +17,9 @@ body.con-luogo #app{visibility:hidden}
 @keyframes lg-dondola{from{rotate:-1.6deg}to{rotate:1.6deg}}
 
 #luogo .lg-gente{position:absolute;inset:0;z-index:50}
+/* prima di alzare la lanterna si legge: le figure non stanno sotto il testo */
+#luogo .lg-gente{transition:opacity .8s}
+#luogo:not(.via) .lg-gente{opacity:0}
 #luogo .lg-fig{position:absolute;transform:translate(-50%,-97%)}
 #luogo .lg-fig::before{content:"";position:absolute;left:2%;right:2%;bottom:0;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.95),transparent)}
 #luogo .lg-fig.verso-sinistra{scale:-1 1}
