@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale), corde (gli adepti di Tuul), stella (la folla di Ymrath) e indizi (il fregio di Dhurgaal).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale), corde (gli adepti di Tuul), stella (la folla di Ymrath), indizi (il fregio di Dhurgaal) e specchi (l'archivio di Dolmor).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -274,6 +274,30 @@ function toccoFila(b,v,h){
  if(sceltoD===null||sceltoD===qui){sceltoD=sceltoD===qui?null:qui;h.suona('tocca',.3);return h.ridisegna()}
  const n=sceltoD;sceltoD=null;h.manda({k:'metti',v:n,posto:p});h.ridisegna();
 }
+/* ---------- specchi ---------- */
+let chiaveS='';
+const scheggia='<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 70L14 58L58 12L71 7L67 21L22 65Z" fill="url(#sq-lumite)"/><path d="M14 58L58 12L62 17L18 62Z" fill="#fff" opacity=".5"/><path d="M8 70L14 58L18 62L22 65ZM58 12L71 7L67 21L62 17Z" fill="#2b2f36" opacity=".55"/></svg>';
+function specchi(box,v,h){
+ const {esc}=h,W=v.cols,H=v.rows;if(chiaveS!==v.partita||!box.firstChild){chiaveS=v.partita;
+  box.innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sq-lumite" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#59636f"/><stop offset=".45" stop-color="#d7e0e6"/><stop offset=".6" stop-color="#8f9ba6"/><stop offset="1" stop-color="#eef6f8"/></linearGradient></defs></svg><div class="sq-alto"><b></b><span></span></div><p class="sq-detti"></p><div class="sq-parete" style="--w:${W};--h:${H}"><svg class="sq-raggio" viewBox="0 0 ${W*100} ${H*100}" preserveAspectRatio="none" aria-hidden="true"><path class="alone"/><path class="filo"/></svg><i class="sq-crepa"></i><div class="sq-ripiani"></div><div class="sq-schegge"></div></div>`}
+ const $=s=>box.querySelector(s),metti=(e,t)=>{if(e._h!==t){e._h=t;e.innerHTML=t}};
+ const qui=v.ripiani.find(r=>r.p===v.esce);
+ $('.sq-alto b').textContent=`${v.parole.luce} ${qui?qui.nome:'…'}`;
+ metti($('.sq-alto span'),Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.svegli?'on':''}"></i>`).join(''));$('.sq-alto span').setAttribute('aria-label',`${v.parole.svegli}: ${v.max-v.svegli}`);
+ metti($('.sq-detti'),(v.grida||[]).map(q=>`<span><b>${esc(q.nome)}</b> «${esc(q.testo)}»</span>`).join(' '));
+ /* il raggio: entra ed esce fino al bordo della parete */
+ const d='M'+v.punti.map(([x,y])=>`${Math.max(0,Math.min(W,x+.5))*100} ${Math.max(0,Math.min(H,y+.5))*100}`).join('L');for(const p of box.querySelectorAll('.sq-raggio path'))if(p.getAttribute('d')!==d){p.setAttribute('d',d);p.classList.remove('nuovo');void p.getBoundingClientRect();p.classList.add('nuovo')}
+ $('.sq-crepa').style.top=(v.sorgente+.5)/H*100+'%';
+ metti($('.sq-ripiani'),v.ripiani.map(r=>{const p=r.p,su=p<W,dx=!su&&p<W+H,giu=!su&&!dx&&p<2*W+H,k=su?p:dx?p-W:giu?p-W-H:p-2*W-H,lato=su?'su':dx?'dx':giu?'giu':'sx';
+  return`<span class="${lato}${r.meta?' meta':''}${r.preso?' preso':''}${r.dorme?' dorme':''}${p===v.esce?' luce':''}" style="${su||giu?`left:${(k+.5)/W*100}%`:`top:${(k+.5)/H*100}%`}">${esc(r.nome)}${r.dorme?`<small>${esc(v.parole.dorme)}</small>`:r.meta?`<small>${esc(r.preso?v.parole.letto:v.parole.legge)}</small>`:''}</span>`}).join(''));
+ const z=$('.sq-schegge');if(z.children.length!==v.schegge.length)z.innerHTML=v.schegge.map(c=>`<button type="button" data-sq="volta" data-v="${c.v}" style="left:${c.x/W*100}%;top:${c.y/H*100}%">${scheggia}<em></em></button>`).join('');
+ v.schegge.forEach((c,i)=>{const b=z.children[i];b.className=(c.mia?'mia':'altrui')+(c.luce?' luce':'')+(c.verso?' girata':'');b.disabled=!c.mia||!!v.fine||!v.via;b.setAttribute('aria-label',`Scheggia ${c.v+1}${c.mia?'':', '+c.di}`);b.lastChild.textContent=c.mia?'':c.di});
+}
+function specchiAccaduto(u,v,h){
+ if(u.sveglia!==undefined){h.suona('eco',.7);h.trema(160);h.scossa('male')}
+ else if(u.nome!==undefined&&u.nome!==null){h.suona('segreto',.6);h.nota(494)}
+ else if(u.volta!==undefined){h.suona('tocca',.5);h.nota(330+u.volta*22)}
+}
 function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo'||k==='passi')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
@@ -282,6 +306,7 @@ function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo'||k==='passi')return;h.
  if(k==='posto'){h.suona('gettone',.35);return h.manda({k,v:+b.dataset.v,da:v.battuta})}
  if(k==='nome'||k==='posto-fila')return toccoFila(b,v,h);
  if(k==='incidi'){b.disabled=true;return h.manda({k,da:v.giro})}
+ if(k==='volta')return h.manda({k,v:+b.dataset.v,da:v.giro});
  if(k==='ora'){b.disabled=true;return h.manda({k,da:v.battuta})}
  h.manda({k})}
 /* da tastiera, nella folla: si cammina finché spazio o Invio restano giù; se la finestra perde il dito, ci si ferma */
@@ -290,5 +315,5 @@ for(const ev of ['keydown','keyup'])doc.addEventListener(ev,e=>{if((e.key===' '|
 root.addEventListener('blur',()=>{premutoF=false});
 /* da tastiera: spazio o Invio al momento giusto */
 doc.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&vR&&vR.tipo==='ritmo'&&vR.via&&!vR.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=ritmo]:not(.coperto)')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();colpisci()}});
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto},stella:{disegna:stella,accaduto:stellaAccaduto},indizi:{disegna:indizi,accaduto:indiziAccaduto}}};
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto},stella:{disegna:stella,accaduto:stellaAccaduto},indizi:{disegna:indizi,accaduto:indiziAccaduto},specchi:{disegna:specchi,accaduto:specchiAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);

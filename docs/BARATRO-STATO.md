@@ -24,7 +24,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 
 ## In corso
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.
-Fatti: `c04_mappa` labirinto, `c10_piazza` stella (si cammina finché la folla canta, uno solo vede arrivare il silenzio), `c13_ingresso` candele, `c15_rito` nomi, `c16_chiusa` corde (la vedetta vede Tuul, chi è sotto le corde), `c21_ritmo` ritmo, `c22_archivio` indizi (fila di sei servi, ognuno ha righe diverse), `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
+Fatti: `c04_mappa` labirinto, `c07_archivio` specchi (il raggio e le schegge), `c10_piazza` stella (si cammina finché la folla canta, uno solo vede arrivare il silenzio), `c13_ingresso` candele, `c15_rito` nomi, `c16_chiusa` corde (la vedetta vede Tuul, chi è sotto le corde), `c21_ritmo` ritmo, `c22_archivio` indizi (fila di sei servi, ognuno ha righe diverse), `c24_scontro_mente` registro (righe in `G.righe`: aggiungerne una quando nasce una scelta con due segni che si escludono).
 Prossimi: i capitoli ancora senza gioco (5-9, 11, 12, 14, 17-20, 23).
 
 ## Prossima ipotesi da verificare

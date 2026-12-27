@@ -177,3 +177,21 @@ test('indizi: si scambia, si incide solo d\'accordo, e chi sposta un nome riapre
  for(const i of [0,1])fa(S,i,{k:'incidi',da:g().giro});assert.equal(S.c.giochi.c22_archivio,'male');assert.ok(S.c.segni.c22_fila_persa);
 });
 test('la fila ricomposta porta alla coppa senza dado',()=>{const S=tavolo(2,'c22_archivio'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c22_fila_ricomposta=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/fate silenzio/.test(x.t));assert.ok(o&&!o.prova);assert.equal(o.ok.vai,'c22_coppa')});
+
+test('specchi: la luce esce sempre su un ripiano, la strada esiste, e chi va dritto sveglia qualcuno',()=>{
+ const G=CT.GIOCHI.c07_archivio;
+ for(let s=1;s<=60;s++){const L=Q.archivio(G,'c07_archivio',s),l=Q.stradaLuce(L,L.versi,[]);assert.ok(l.length>=6&&l.length<=11);let c=L.versi;const presi=new Set();
+  for(const i of l){c^=1<<i;assert.ok(!L.dormono.includes(L.esce[c]));if(L.mete.includes(L.esce[c]))presi.add(L.esce[c])}assert.equal(presi.size,2);
+  assert.equal(new Set(L.nomi).size,24,'nomi tutti diversi, e la crepa senza');for(let c=0;c<256;c++)assert.ok(L.nomi[L.esce[c]],'mai fuori dalla crepa')}
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c07_archivio',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));const v=Object.keys(S.pgs).map(id=>C.vistaGioco(S,id));
+  assert.deepEqual(v.flatMap(x=>x.schegge.filter(c=>c.mia).map(c=>c.v)).sort(),[0,1,2,3,4,5,6,7]);assert.equal(new Set(v.flatMap(x=>x.ripiani.filter(r=>r.dorme).map(r=>r.p))).size,5);if(n>1)assert.ok(v.every(x=>x.ripiani.filter(r=>r.dorme).length<5));
+  let g=0;while(C.gioco(S)&&g++<40){const {pid,...a}=mossa(S);assert.ok(!fa(S,pid,a))}assert.equal(S.c.giochi.c07_archivio,'bene','in '+n);assert.equal(S.c.gioco.svegli,0)}
+});
+test('specchi: ognuno le sue schegge, chi si sveglia resta segnato, la rete non volta due volte',()=>{
+ const S=tavolo(2,'c07_archivio',3),g=()=>S.c.gioco;for(let i=0;i<2;i++)fa(S,i,{k:'pronto'});const L=Q.archivio(CT.GIOCHI.c07_archivio,'c07_archivio',3);
+ assert.ok(fa(S,0,{k:'volta',v:1,da:0}));for(const v of [-1,8,'0',null])assert.ok(fa(S,0,{k:'volta',v,da:0}));
+ const era=g().versi,j=[0,2,4,6].find(i=>!L.dormono.includes(L.esce[era^1<<i]));if(j!==undefined){fa(S,0,{k:'volta',v:j,da:0});assert.equal(g().versi,era^1<<j);fa(S,0,{k:'volta',v:j,da:0});assert.equal(g().versi,era^1<<j,'ripetuta: niente')}
+ for(let k=0;k<3;k++){const [c,i]=[...Array(256).keys()].flatMap(c=>[...Array(8).keys()].map(i=>[c,i])).find(([c,i])=>L.dormono.includes(L.esce[c^1<<i])&&!L.dormono.includes(L.esce[c]));g().versi=c;fa(S,i%2,{k:'volta',v:i,da:g().giro});assert.equal(g().versi,c,'la scheggia torna com\'era');assert.equal(g().svegli,k+1);if(!g().fine)assert.ok(C.vistaGioco(S,'p0').ripiani.find(r=>r.p===L.esce[c^1<<i]).dorme)}
+ assert.equal(S.c.giochi.c07_archivio,'male');
+});
+test('con la luce tra i due nomi si passa senza dado e senza scontro',()=>{const S=tavolo(2,'c07_archivio'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c07_maestra_letta=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/passate al buio/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro)});

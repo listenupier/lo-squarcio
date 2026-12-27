@@ -7,6 +7,7 @@
    «corde»: uno tiene la testa fuori e vede il guardiano, gli altri sott'acqua vedono le corde; il via lo dà chi vede.
    «stella»: si cammina finché la folla canta e ci si ferma quando tace; uno solo vede arrivare il silenzio.
    «indizi»: una fila da ricostruire; ogni telefono ha indizi diversi, e si incide solo se sono tutti d'accordo.
+   «specchi»: un raggio da portare su due nomi voltando schegge, ognuno le sue; chi dorme lo sa un telefono solo.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -435,6 +436,67 @@ const INDIZI={
   const p=altri.find(p=>!g.si[p.id]);return p?{pid:p.id,k:'incidi',da:g.giro}:null}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI},filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- specchi ---------- */
+/* Un raggio entra di lato e rimbalza sulle schegge; ogni scheggia ha due versi e la volta solo chi ce l'ha. Il raggio esce sempre su un ripiano, e ogni ripiano ha un nome:
+   due sono da illuminare, alcuni dormono e non vanno toccati, e chi dorme lo sa un telefono solo. Ripiani contati in tondo: sopra, destra, sotto, sinistra. */
+const SPE={cols:8,rows:4,schegge:8,dormono:5},RIPIANI=2*(SPE.cols+SPE.rows),SVEGLI=3;
+/* dove va il raggio: celle attraversate e ripiano d'uscita. versi = un bit per scheggia: 0 «/», 1 «\\» */
+function raggio(L,versi){
+ if(!L.dove){L.dove=Array(L.cols*L.rows).fill(-1);L.schegge.forEach((c,i)=>{L.dove[c]=i})}
+ let x=-1,y=L.via,dx=1,dy=0;const punti=[[x,y]],toccate=[];
+ for(;;){x+=dx;y+=dy;if(x<0||y<0||x>=L.cols||y>=L.rows)break;const i=L.dove[y*L.cols+x];if(i<0)continue;punti.push([x,y]);toccate.push(i);if(versi>>i&1)[dx,dy]=[dy,dx];else[dx,dy]=[-dy,-dx]}
+ punti.push([x,y]);return{punti,toccate,esce:y<0?x:x>=L.cols?L.cols+y:y>=L.rows?L.cols+L.rows+x:2*L.cols+L.rows+y};
+}
+/* la strada più corta che illumina quel che manca senza svegliare nessuno: l'elenco delle schegge da voltare */
+function stradaLuce(L,versi,presi,liberi){
+ const pieno=(1<<L.mete.length)-1,m0=L.mete.reduce((s,p,i)=>s|(presi.includes(p)?1<<i:0),0),chiave=(c,m)=>c*4+m,da={[chiave(versi,m0)]:null},coda=[[versi,m0]];
+ while(coda.length){const [c,m]=coda.shift();if(m===pieno){const l=[];for(let q=chiave(c,m);da[q];q=da[q][0])l.unshift(da[q][1]);return l}
+  for(let i=0;i<L.schegge.length;i++){const d=c^(1<<i),e=L.esce[d];if(!liberi&&L.dormono.includes(e))continue;const t=L.mete.indexOf(e),w=t<0?m:m|1<<t,q=chiave(d,w);if(q in da)continue;da[q]=[chiave(c,m),i];coda.push([d,w])}}
+ return null;
+}
+const archivi={};
+function archivio(G,id,seme){
+ const k=id+':'+seme;if(archivi[k])return archivi[k];const r=caso('luce:'+k),N=SPE.cols*SPE.rows;
+ for(;;){
+  const L={cols:SPE.cols,rows:SPE.rows,via:Math.floor(r()*SPE.rows),schegge:mescola([...Array(N).keys()],r).slice(0,SPE.schegge)},tutti=1<<SPE.schegge;L.esce=Array.from({length:tutti},(_,c)=>raggio(L,c).esce);
+  const escono=mescola([...new Set(L.esce)],r);if(escono.length<SPE.dormono+4)continue;
+  L.versi=Math.floor(r()*tutti);const altri=escono.filter(e=>e!==L.esce[L.versi]);L.mete=altri.slice(0,2);L.dormono=altri.slice(2,2+SPE.dormono);
+  const s=stradaLuce(L,L.versi,[]);if(!s||s.length<6||s.length>11||new Set(s).size<4)continue;
+  /* chi va dritto senza chiedere ne sveglia almeno uno */
+  let c=L.versi;if(!stradaLuce(L,L.versi,[],true).some(i=>{c^=1<<i;return L.dormono.includes(L.esce[c])}))continue;
+  const via=2*L.cols+L.rows+L.via,nomi=mescola(G.nomi,r);let j=0;L.nomi=Array.from({length:RIPIANI},(_,p)=>p===via?'':L.mete.includes(p)?G.mete[L.mete.indexOf(p)]:nomi[j++]);
+  return archivi[k]=L;
+ }
+}
+const SPECCHI={
+ nuovo:()=>({via:false,pronti:{},versi:null,giro:0,presi:[],visti:[],svegli:0}),
+ agisci(G,g,x,S){
+  const ids=x.m.map(p=>p.id),L=archivio(G,g.id,S.c.seme);
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti pronti'};g.via=true;g.versi=L.versi;return{g,segna:{via:true}}}
+  if(x.k==='batti')return{nulla:true};
+  if(x.k!=='volta')return{errore:'Azione non disponibile'};
+  if(!Number.isInteger(x.v)||x.v<0||x.v>=L.schegge.length)return{errore:'Scheggia non valida'};
+  if(x.v%ids.length!==ids.indexOf(x.pid))return{errore:'Quella scheggia la tiene qualcun altro'};
+  if(x.da!==g.giro)return{nulla:true}; // pensata per una luce che non c'è più: due dita insieme, o la rete che ripete
+  const versi=g.versi^(1<<x.v),e=L.esce[versi];g.giro++;
+  /* chi si sveglia si ricorda: la scheggia torna com'era, ma adesso quel ripiano lo vedono tutti */
+  if(L.dormono.includes(e)){if(!g.visti.includes(e))g.visti.push(e);g.svegli++;if(g.svegli>=SVEGLI)g.fine='male';return{g,segna:{pid:x.pid,sveglia:e,volta:x.v},effetto:{eco:1}}}
+  g.versi=versi;let nuovo=null;if(L.mete.includes(e)&&!g.presi.includes(e)){g.presi.push(e);nuovo=e}if(g.presi.length===L.mete.length)g.fine='bene';
+  return{g,segna:{pid:x.pid,volta:x.v,nome:nuovo}};
+ },
+ vista(G,g,m,pid,S){
+  const L=archivio(G,g.id,S.c.seme),ids=m.map(p=>p.id),n=Math.max(1,ids.length),i=ids.indexOf(pid),versi=g.versi??L.versi,q=raggio(L,versi);
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:ids.filter(p=>g.pronti[p]).length,cols:L.cols,rows:L.rows,sorgente:L.via,giro:g.giro,punti:q.punti,esce:q.esce,
+   schegge:L.schegge.map((c,j)=>({v:j,x:c%L.cols,y:Math.floor(c/L.cols),verso:versi>>j&1,mia:j%n===i,di:(m[j%n]||{}).nome||'',luce:q.toccate.includes(j)})),
+   ripiani:L.nomi.map((nome,p)=>({p,nome,meta:L.mete.includes(p),preso:g.presi.includes(p),dorme:g.visti.includes(p)||(n<2||L.dormono.indexOf(p)%n===i)&&L.dormono.includes(p)})).filter(r=>r.nome),
+   svegli:g.svegli,max:SVEGLI,sbaglio:G.sbaglio,parole:G.parole};
+ },
+ dette(G,g,m,pid,S){if(!g.via||g.fine)return[];const L=archivio(G,g.id,S.c.seme),n=m.length;return L.dormono.map((p,j)=>[p,m[j%n]]).filter(([p,c])=>c.id!==pid&&!g.visti.includes(p)).map(([p,c])=>({nome:c.nome,testo:`${L.nomi[p]} dorme`}))},
+ compagno(G,g,m,salvo,S){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const L=archivio(G,g.id,S.c.seme),s=stradaLuce(L,g.versi,g.presi);if(!s||!s.length)return null;const p=m[s[0]%m.length];return p.id===salvo?null:{pid:p.id,k:'volta',v:s[0],da:g.giro}}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI,specchi:SPECCHI},archivio,raggio,stradaLuce,filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
