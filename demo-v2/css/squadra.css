@@ -1,7 +1,7 @@
 /* Giochi di squadra, seconda serie (js/squadra.js): la mappa di Ysmera e le candele di Noruun */
 #squadra .gi-campo{position:absolute;inset:0;z-index:18;display:none}
-#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo,#squadra[data-tipo=registro] .gi-campo,#squadra[data-tipo=corde] .gi-campo,#squadra[data-tipo=stella] .gi-campo,#squadra[data-tipo=indizi] .gi-campo{display:block}
-#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro,#squadra[data-tipo=registro] .gi-quadro,#squadra[data-tipo=corde] .gi-quadro,#squadra[data-tipo=stella] .gi-quadro,#squadra[data-tipo=indizi] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
+#squadra[data-tipo=labirinto] .gi-campo,#squadra[data-tipo=candele] .gi-campo,#squadra[data-tipo=nomi] .gi-campo,#squadra[data-tipo=ritmo] .gi-campo,#squadra[data-tipo=registro] .gi-campo,#squadra[data-tipo=corde] .gi-campo,#squadra[data-tipo=stella] .gi-campo,#squadra[data-tipo=indizi] .gi-campo,#squadra[data-tipo=specchi] .gi-campo{display:block}
+#squadra[data-tipo=labirinto] .gi-quadro,#squadra[data-tipo=candele] .gi-quadro,#squadra[data-tipo=nomi] .gi-quadro,#squadra[data-tipo=ritmo] .gi-quadro,#squadra[data-tipo=registro] .gi-quadro,#squadra[data-tipo=corde] .gi-quadro,#squadra[data-tipo=stella] .gi-quadro,#squadra[data-tipo=indizi] .gi-quadro,#squadra[data-tipo=specchi] .gi-quadro{inset:-4%;aspect-ratio:auto;filter:brightness(.42) saturate(.8) blur(5px)}
 #squadra .gi-campo svg{display:block}
 
 /* ---- la carta: un foglio sul legno, la luce viene da sinistra in alto ---- */
@@ -237,9 +237,33 @@
 #squadra .sq-incidi{position:absolute;right:var(--dx);width:var(--lato);bottom:max(10px,env(safe-area-inset-bottom));min-height:50px;display:flex;align-items:center;gap:12px}
 #squadra .sq-incidi button{flex:none;min-height:50px;min-width:130px}#squadra .sq-incidi p{margin:0;font-size:14.5px;line-height:1.25;color:#e9e2cf}
 @media (min-height:561px){#squadra[data-tipo=indizi]{--lato:380px;--dx:max(48px,calc(50vw - 660px));--sx:var(--dx)}#squadra .sq-fregio{top:max(150px,calc(100vh - 610px));bottom:150px}#squadra .sq-fregio b{height:52px;font-size:25px}#squadra .sq-fregio .vuoto b{font-size:19px}#squadra .sq-mucchio{bottom:50px;height:70px}#squadra .sq-mucchio button{height:70px;max-width:170px;font-size:25px}#squadra .sq-mucchio .vuoto{font-size:19px}#squadra .sq-righe{top:max(150px,calc(100vh - 610px));bottom:150px}#squadra .sq-righe h4{font-size:24px;margin-bottom:12px}#squadra .sq-righe p{font-size:19px;margin-bottom:13px}#squadra .sq-incidi{bottom:50px}#squadra .sq-incidi button{min-height:70px;min-width:180px}#squadra .sq-incidi p{font-size:18px}}
+/* ---- l'archivio di Dolmor: un raggio, le schegge, i nomi tutt'intorno ---- */
+#squadra[data-tipo=specchi] .gi-velo{background:linear-gradient(rgba(10,12,16,.55),rgba(8,9,12,.72)),url(../art/materiali/rock_face-c.webp) 0 0/420px;background-blend-mode:multiply}
+#squadra .sq-parete{position:absolute;left:calc(max(20px,env(safe-area-inset-left)) + 84px);right:calc(max(20px,env(safe-area-inset-right)) + 84px);top:124px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 34px);background:radial-gradient(90% 120% at 50% 40%,rgba(120,140,160,.12),rgba(0,0,0,.45));box-shadow:0 0 0 1px rgba(200,214,226,.22),inset 0 0 50px #000}
+#squadra .sq-detti{position:absolute;left:350px;right:100px;top:56px;height:36px;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 12px;font-size:13.5px;line-height:1.3;color:#e2ddd0;text-shadow:0 1px 3px #000}#squadra .sq-detti b{font-weight:500;color:#e8c98a}
+#squadra .sq-raggio{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#squadra .sq-raggio path{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#squadra .sq-raggio .alone{stroke:rgba(255,196,110,.34);stroke-width:15}#squadra .sq-raggio .filo{stroke:#fff0c8;stroke-width:3.500}
+#squadra .sq-raggio .nuovo{animation:sq-luce .45s ease-out}@keyframes sq-luce{from{opacity:.1}}
+#squadra .sq-crepa{position:absolute;left:-14px;width:18px;height:46px;margin-top:-23px;background:radial-gradient(closest-side,#fff6da,#ffbf62 45%,transparent)}
+#squadra .sq-ripiani span{position:absolute;display:flex;flex-direction:column;align-items:center;font:400 15px/1.1 "Playfair Display",Georgia,serif;color:#a4a9ae;text-shadow:0 1px 3px #000;white-space:nowrap}
+#squadra .sq-ripiani small{font:italic 400 12.5px/1 "Noto Serif",Georgia,serif}
+#squadra .sq-ripiani .su{bottom:calc(100% + 6px);transform:translateX(-50%)}#squadra .sq-ripiani .giu{top:calc(100% + 5px);transform:translateX(-50%)}
+#squadra .sq-ripiani .sx{right:calc(100% + 9px);transform:translateY(-50%);align-items:flex-end}#squadra .sq-ripiani .dx{left:calc(100% + 9px);transform:translateY(-50%);align-items:flex-start}
+#squadra .sq-ripiani .meta{color:#ffd58a;font-size:17px}#squadra .sq-ripiani .preso{color:#fff3cf;text-shadow:0 0 10px #ffb64a,0 1px 3px #000}
+#squadra .sq-ripiani .dorme{color:#ff9a86}
+#squadra .sq-ripiani .luce{color:#fff6dc;text-shadow:0 0 9px #ffb64a,0 1px 3px #000}
+#squadra .sq-schegge button{position:absolute;width:calc(100%/var(--w));height:calc(100%/var(--h));padding:0;border:0;background:none;display:grid;place-items:center}
+#squadra .sq-schegge svg{width:min(100%,54px);height:min(100%,54px);transition:transform .28s cubic-bezier(.3,1.3,.5,1);filter:brightness(.5)}
+#squadra .sq-schegge .girata svg{transform:rotate(90deg)}
+#squadra .sq-schegge .luce svg{filter:brightness(.85) drop-shadow(0 0 5px rgba(255,190,100,.6))}
+#squadra .sq-schegge .mia{background:radial-gradient(closest-side,rgba(130,206,226,.34),transparent)}#squadra .sq-schegge .mia svg{filter:brightness(1.1) drop-shadow(0 0 7px rgba(140,222,244,.9))}
+#squadra .sq-schegge em{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:500 13px/1 "Noto Serif",Georgia,serif;color:#c3c9cd;text-shadow:0 1px 2px #000,0 0 5px #000}
+#squadra .sq-schegge button:active svg{filter:brightness(1.4)}
+@media (min-height:561px){#squadra .sq-parete{left:max(170px,calc(50vw - 560px));right:max(170px,calc(50vw - 560px));top:190px;bottom:90px}#squadra .sq-schegge svg{width:104px;height:104px}#squadra .sq-ripiani span{font-size:21px}#squadra .sq-ripiani .meta{font-size:25px}#squadra .sq-ripiani small{font-size:16px}#squadra .sq-schegge em{font-size:17px}#squadra .sq-detti{font-size:18px;top:84px;height:52px}}
 #squadra.coperto .gi-campo{visibility:hidden}
 @media (min-height:561px){#squadra .sq-foglio{top:84px;right:calc(max(20px,env(safe-area-inset-right)) + 300px)}#squadra .sq-lato{top:150px;width:280px;justify-content:center;gap:34px}#squadra .sq-parla{width:290px;min-height:90px}#squadra .sq-parla p{font-size:17px}#squadra .sq-vita{font-size:16px}#squadra .sq-croce{grid-template:repeat(3,72px)/repeat(3,80px)}#squadra .sq-cose em{font-size:18px}#squadra .sq-alto{top:84px}#squadra .sq-altri{top:120px}#squadra .sq-altri span{font-size:17px}}
 @media (min-height:561px){#squadra .sq-libro{top:20vh;bottom:32vh;width:min(900px,70vw)}#squadra .sq-prima{margin-bottom:26px}#squadra .sq-prima p,#squadra .sq-prima small{font-size:18px}#squadra .sq-voti{bottom:22vh;font-size:18px}#squadra .sq-risposte{bottom:10vh;width:min(900px,70vw)}#squadra .sq-risposte button{min-height:76px;font-size:26px}
 #squadra .sq-arco{top:150px;left:14vw;right:14vw;bottom:190px}#squadra .sq-conta{top:92px}#squadra .sq-conta strong{font-size:58px}#squadra .sq-batti{left:26vw;right:26vw;bottom:44px;height:100px}#squadra .sq-osso em{font-size:18px;height:24px}
 #squadra .mio .sq-turno{top:27vh}#squadra .mio .sq-eco{top:13vh}#squadra .sq-nomi{bottom:16vh}#squadra .sq-nomi button{min-height:84px;font-size:32px}#squadra .sq-parla-n{bottom:9vh;font-size:18px}#squadra .sq-turno{bottom:9vh}}
-@media (prefers-reduced-motion:reduce){#squadra .canta .sq-testa path:first-child,#squadra .canta .sq-orlo,#squadra .muove .sq-piazza{animation:none}#squadra .sq-tuul{transition:none}#squadra .sq-sguardo.nuovo{animation:none}#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-frase.scrive{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}
+@media (prefers-reduced-motion:reduce){#squadra .sq-schegge svg{transition:none}#squadra .sq-raggio .nuovo{animation:none}#squadra .canta .sq-testa path:first-child,#squadra .canta .sq-orlo,#squadra .muove .sq-piazza{animation:none}#squadra .sq-tuul{transition:none}#squadra .sq-sguardo.nuovo{animation:none}#squadra .sq-riflesso,#squadra .sq-onde i{animation:none}#squadra .sq-frase.scrive{animation:none}#squadra .sq-segno,#squadra .sq-candela{transition:none}}

@@ -76,6 +76,26 @@ const GIOCHI={
     {scena:'c05_biblioteca',req:{segno:'c04_strada_vista'},testo:'Le tazze sul tavolo sono già tante quanti siete voi. Qualcuno vi ha contati per strada.'}],
    pesi:[{scene:['c04_nome'],se:{segno:'c04_strada_a_mente'},vita:.88,testo:'Sapete da che parte pende.'}]}
  },
+ c07_archivio:{
+  tipo:'specchi',titolo:'La luce segue chi legge',
+  testo:'Un filo di luce entra da una crepa e rimbalza sulle schegge. Dove si posa, un nome si accende. Da qualche parte ci sono i due della Maestra. Ilwen vi ferma la mano. «Piano», dice. «Alcuni di questi dormono. Se li leggete, si svegliano.»',
+  regola:'Portate la luce prima su un nome della Maestra, poi sull\'altro. Ognuno volta solo le sue schegge. Chi dorme lo sa un telefono solo: ditevelo prima di voltare.',
+  regolaSolo:'Volta le schegge e porta la luce sui due nomi della Maestra. Non farla passare su chi dorme.',
+  comincia:'Voltate le schegge',
+  mete:['Ysolde','Marrenth'],
+  nomi:['Orvath','Bessa','Corin','Halda','Ruvo','Nehme','Tamsin','Olk','Perrin','Sava','Edda','Morren','Ghist','Lio','Varda','Quill','Anselm','Dova','Irke','Fenn','Tessaly','Brann','Osk'],
+  parole:{dorme:'dorme',legge:'da leggere',letto:'letto',tua:'Le tue schegge brillano',svegli:'Quanti ancora potete svegliarne',luce:'La luce è su'},
+  sbaglio:'Un nome si accende e prende fiato. La scheggia vi torna indietro nella mano, tiepida.',
+  fine:{
+   bene:{segno:'c07_maestra_letta',xp:35,titolo:'Ysolde Marrenth',testo:'Il secondo nome si accende, e il primo gli risponde dall\'altra parte della sala. Per un momento c\'è luce solo lì, tra i due. Ilwen legge senza muovere le labbra. Poi conta le schegge spente intorno. «Li ha messi a dormire lei», dice. «A uno a uno.»'},
+   male:{segno:'c07_nomi_svegli',eco:1,titolo:'Troppi svegli',testo:'Tre nomi accesi, e poi quelli accanto, e quelli sotto. La luce corre lungo i ripiani senza più bisogno di voi. Nessuna voce. Solo il rumore di molta gente che si gira nel letto.'}},
+  poi:{
+   testi:[{scena:'c07_arco',req:{segno:'c07_maestra_letta'},testo:'Riconoscete la mano. È la stessa che ha inciso i ripiani, ma qui aveva fretta.'},
+    {scena:'c07_arco',req:{segno:'c07_nomi_svegli'},testo:'Dietro di voi l\'archivio è ancora acceso. La luce arriva fin qui, e si muove come se qualcuno la portasse.'}],
+   scelte:[{scena:'c07_archivio',t:'Lasciate la luce tra i suoi due nomi, e passate al buio',req:{segno:'c07_maestra_letta'},prova:null,
+    ok:{testo:'La luce resta ferma dove l\'avete messa. Qualcosa di lungo scivola giù dai ripiani e le si raccoglie intorno, come un gatto a una stufa. Voi passate dall\'altra parte, una mano sulla spalla di chi sta davanti. Nessuno di quelli che dormono si gira.',xp:60,segno:'c07_nomi_letti',vai:'c07_arco'}}],
+   pesi:[{scene:['c07_archivio'],se:{segno:'c07_maestra_letta'},vita:.88,testo:'Sapete dove sta la luce. Lui la segue, e voi lo aspettate al buio.'}]}
+ },
  c10_piazza:{
   tipo:'stella',titolo:'Quattro strofe',
   testo:'La catasta è dall\'altra parte della folla. Finché cantano, gli Ymrathi tengono gli occhi chiusi. Tra un verso e l\'altro tacciono, e si voltano a guardare chi è rimasto in piedi accanto a loro. Il sacerdote prende fiato un attimo prima.',
