@@ -1,0 +1,1 @@
+A person standing in a combat stance is hit hard in the chest, staggers one step backward, then recovers balance and returns to the combat stance.

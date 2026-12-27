@@ -7,11 +7,12 @@ def euler(q): # YXZ: gradi(x,y,z)
     x,y,z,w=np.moveaxis(q,-1,0);sx=np.clip(2*(w*x-y*z),-1,1)
     return np.degrees(np.stack([np.arcsin(sx),np.unwrap(np.arctan2(2*(x*z+w*y),1-2*(x*x+y*y))),np.unwrap(np.arctan2(2*(x*y+w*z),1-2*(x*x+z*z)))],-1))
 un=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-9)
-def cuoci(d,a=0,b=None,liscia=.7):
+def cuoci(d,a=0,b=None,liscia=.7,gira=True,fermo=False): # gira=False: tiene il verso della registrazione; fermo=True: toglie la strada del bacino
     G,P=carica(d);G,P=G[a:b],P[a:b];F=len(P);g=lambda n:G[:,J[n]];p=lambda n:P[:,J[n]]
     # il verso medio dei piedi all'inizio diventa "avanti"
-    v=qr(g('Hips')[:3],np.array([0,0,1.])).mean(0);yaw=-np.arctan2(v[0],v[2]);q0=np.array([0,np.sin(yaw/2),0,np.cos(yaw/2)])
+    v=qr(g('Hips')[:3],np.array([0,0,1.])).mean(0);yaw=-np.arctan2(v[0],v[2]) if gira else 0;q0=np.array([0,np.sin(yaw/2),0,np.cos(yaw/2)])
     G=qm(np.broadcast_to(q0,G.shape),G);o=P[0,0]*[1,0,1];P=qr(np.broadcast_to(q0,P.shape[:-1]+(4,)),P-o)
+    if fermo: P=P-gf(P[:,:1],3,axis=0)*[1,0,1]
     kk=.255/.853;gr=min(P[:,J['LeftFoot'],1].min(),P[:,J['RightFoot'],1].min());R={}
     pet=g('Chest');R['bacino']=euler(g('Hips'));R['busto']=euler(qm(inv(g('Hips')),pet));R['testa']=euler(qm(inv(pet),g('Head')))
     alt=.853+gr;R['alza']=np.stack([p('Hips')[:,0]*kk,(p('Hips')[:,1]-alt-.08)*kk,p('Hips')[:,2]*kk],-1)
