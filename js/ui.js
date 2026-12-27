@@ -215,7 +215,7 @@ function presenze(){
 function apriLobby(code,peer){
  APP.mode='host';APP.code=code;APP.avanti=null;mostraAvanti();LS.set('sq_hostcode',code);LS.del('sq_join');apertoT=Date.now();quiVisti.clear();
  if(APP.S&&SQ_PARTITE.risveglia(APP.S,C)==='scena')toast('Il gioco è stato aggiornato: riprendete dalla sosta del capitolo');
- if(APP.S){APP.S.ospite=DEV;APP.S.assenti={};sync();ARCH.salva(APP.S,{code,ruolo:'ospita'});ultimaCopia(APP.S)} /* sync: su un telefono nuovo il mio eroe si riconosce subito */
+ if(APP.S){SQ.completaDoti(APP.S);APP.S.ospite=DEV;APP.S.assenti={};sync();ARCH.salva(APP.S,{code,ruolo:'ospita'});ultimaCopia(APP.S)} /* sync: su un telefono nuovo il mio eroe si riconosce subito */
  NET.host(code,DEV,(m,dev,risp)=>{
   if(m.type==='ciao'){quiVisti.add(dev);if(presenze())cambiato();else risp(perChi(dev));SQ_APP.ospite?.(m.ver);return}
   if(m.type==='avanti'){const x=APP.S;if(m.id&&m.id===x?.idPartita&&m.rev>(x.rev||0)&&!(APP.avanti?.rev>=m.rev)){APP.avanti={dev,rev:+m.rev,cap:+m.cap||0,dove:String(m.dove||'').slice(0,30),nome:Object.values(x.pgs).find(p=>p.owner===dev)?.nome||'un altro telefono'};mostraAvanti()}return}
