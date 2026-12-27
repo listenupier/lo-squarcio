@@ -242,7 +242,7 @@
     const gratis = sp.livello > 0 && SP.gratis(c);
     if (sp.livello > 0 && !gratis) c.slot[liv] -= 1;
     if (sp.concentrazione) rompiConcentrazione(s, c);
-    emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id,
+    emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id, su: principale ? principale.id : null, cella: cella ? [cella.x, cella.y] : null, da: [c.x, c.y],
       testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(senza spendere la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}.` });
     // danni in più delle armi speciali sulle magie senza tiro per colpire
     const magico = { id: sp.id, magia: true, tipo: 'distanza' };
@@ -336,9 +336,10 @@
       emetti(s, eventi, { tipo: 'condizione', id: principale.id, testo: `Attorno a ${principale.nome} non c'è più nessun suono.` });
       ST.interrompi(s, principale, eventi, H);
     } else if (sp.tipo === 'utilita' && mod === 'cella') {
+      const partenza = [c.x, c.y];
       c.x = cella.x;
       c.y = cella.y;
-      emetti(s, eventi, { tipo: 'teletrasporto', id: c.id, x: c.x, y: c.y, testo: `${c.nome} svanisce e ricompare poco lontano.` });
+      emetti(s, eventi, { tipo: 'teletrasporto', id: c.id, x: c.x, y: c.y, da: partenza, testo: `${c.nome} svanisce e ricompare poco lontano.` });
     } else if (sp.id === 'dissolvi_magie') {
       // toglie le condizioni messe da creature dell'altro lato (magie, urla, fango della tana)
       const prima = (principale.condizioni || []).length;

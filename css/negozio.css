@@ -195,3 +195,18 @@ body:has(.ng) header.top .in{max-width:none;padding-left:22px}
  .ng-porta .ng-invito b{font-size:20px}
  .ng-porta .ng-entra{grid-column:1/-1;justify-self:start}
 }
+
+/* armi potenziate: la tempra è un alone del suo colore sulla figura, ovunque si veda l'arma */
+:root .ng-fig.tp-brace{filter:drop-shadow(0 0 3px #ffb066) drop-shadow(0 0 11px rgba(244,96,28,.85))}
+:root .ng-fig.tp-sete{filter:drop-shadow(0 0 3px #e2473a) drop-shadow(0 0 11px rgba(160,14,18,.95))}
+:root .ng-fig.tp-filo{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(214,226,238,.75))}
+:root .ng-fig.tp-fiele{filter:drop-shadow(0 0 3px #b9c46a) drop-shadow(0 0 11px rgba(112,134,40,.95))}
+.ng-mano{position:absolute;left:0;top:8px;font-style:normal!important;padding:2px 7px;background:#7d1916;color:#f3ead4;font:600 12px/1.3 var(--s4-u,sans-serif);font-style:normal}
+.ng-tratto{margin:0 0 8px;padding-left:10px;border-left:2px solid #a3211c}
+.ng-tratto b{display:block;color:#f3ead4}
+.ng-tratto p{margin:2px 0 0}
+.ng-gradi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 10px;padding:0;list-style:none;text-align:center}
+.ng-gradi li{padding:4px 2px 5px;color:#a89b82;font-size:12px;line-height:1.2;border-bottom:2px solid transparent}
+.ng-gradi .ng-fig{display:block;width:100%;height:clamp(46px,8vh,74px);object-fit:contain;filter:none}
+.ng-gradi .poi .ng-fig{opacity:.62}
+.ng-gradi .ora{color:#f3ead4;border-color:#a3211c}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure degli oggetti del negozio (armi, armature, pozioni): modellate qui e fotografate con Cycles, fondo trasparente.
+"""Figure degli oggetti del negozio (armi, armature, pozioni) e della Sfida tra amici: modellate qui e fotografate con Cycles, fondo trasparente.
 Uso: python cuoci_oggetti.py [--bozza] [--in <cartella modelli>] [--out <cartella>] [id ...]    (serve `pip install bpy pillow numpy`, Python 3.13)
 Scrive o_<id>.png a 640 px; comprimi.py li porta in art/o_<id>.webp a 512 px.
 Quattro oggetti (pugnale, mazza, stocco, scudo) sono modelli CC0 di Poly Haven, scaricati qui: vedi CREDITS.md.
@@ -246,9 +246,9 @@ def ascia_bipenne():
     fasciatura(-.60, -.30, .021, CUOIO(), .019, .0055); fasciatura(-.1, .05, .021, CUOIO(), .019, .0055); tornio([(.0, -.71), (.02, -.70), (.028, -.67), (.022, -.64)], FERRO())
 
 # --- le 16 armi del 27 dicembre 2026
-OSSO = lambda: materiale('osso', (.36, .31, .22), 0., .5, (.12, .08, .05), .6, 9, .2, grana=120)
-LUMITE = lambda: materiale('lumite', (.62, .54, .38), 0., .2, (.30, .24, .15), .5, 9, .15, luce=.22)
-def falce(curva, larga, mat, spesso=.007, dentro=1):
+OSSO_A = lambda: materiale('osso', (.36, .31, .22), 0., .5, (.12, .08, .05), .6, 9, .2, grana=120)
+LUMITE_A = lambda: materiale('lumite', (.62, .54, .38), 0., .2, (.30, .24, .15), .5, 9, .15, luce=.22)
+def lama_curva(curva, larga, mat, spesso=.007, dentro=1):
     """lama ricurva nel piano x-z: curva = punti del dorso, larga = quanto sporge il filo (dentro=1 a sinistra della corsa)"""
     p = np.array(curva, float); t = np.linspace(0, 1, 70); q = np.linspace(0, 1, len(p)); c = np.stack([np.interp(t, q, p[:, k]) for k in (0, 1)], 1)
     for _ in range(14): c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4
@@ -266,7 +266,7 @@ def punta(da, verso, lungo, r, mat):
 def manico(z0, z1, r=.014, col=None): tornio([(r * .9, z0), (r * 1.25, (z0 + z1) / 2), (r, z1)], CUOIO_S()); fasciatura(z0 + .005, z1, lambda z: r * (1 + .22 * np.sin((z - z0) / (z1 - z0) * np.pi)), col or CUOIO())
 def falcetto():
     tornio([(.012, -.20), (.0175, -.17), (.0135, -.09), (.017, -.02), (.013, .0)], LEGNO()); tornio([(.016, -.02), (.0175, -.015), (.0175, .012), (.012, .02)], FERRO()); fasciatura(-.15, -.06, .0165, CUOIO(), .012, .004)
-    falce([(-.008, .0), (-.004, .06), (.045, .125), (.13, .16), (.215, .135), (.265, .06), (.268, .0)], [.018, .036, .046, .046, .038, .022, .002], ACCIAIO(), .006, -1)
+    lama_curva([(-.008, .0), (-.004, .06), (.045, .125), (.13, .16), (.215, .135), (.265, .06), (.268, .0)], [.018, .036, .046, .046, .038, .022, .002], ACCIAIO(), .006, -1)
 def randello():
     z = np.linspace(-.44, .42, 60); k = (z + .44) / .86; r = .017 + .040 * np.clip((k - .32) / .55, 0, 1) ** 1.3; r[-3:] *= (.93, .78, .45); tornio(list(zip(r, z)), LEGNO(), lati=30, onda=.05)
     for a in (.14, .33): i = np.argmin(abs(z - a)); q = r[i]; tornio([(q * 1.0, a - .024), (q * 1.12, a - .02), (q * 1.15, a + .02), (q * 1.04, a + .024)], FERRO(), lati=30)
@@ -299,16 +299,16 @@ def guanto(s, dx, dz, giro):
     M = Matrix.Translation((dx, 0, dz)) @ Matrix.Rotation(giro, 4, 'Y')
     for o in set(bpy.data.objects) - prima: o.matrix_world = M @ o.matrix_world
 def guanti_ferrati(): guanto(1, -.085, -.02, -.20); guanto(-1, .10, .035, .26)
-def cristallo(z, h, r, mat, x=0, y=0, piega=0., giro=0.):
+def scheggia(z, h, r, mat, x=0, y=0, piega=0., giro=0.):
     o = tornio([(r * .55, 0), (r, h * .30), (r * .82, h * .66), (.0005, h)], mat, lati=6, liscio=False); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(giro, 4, 'Z') @ Matrix.Rotation(piega, 4, 'Y'); return o
 def scettro():
     asta(-.40, .22, .0135, onda=.02); fasciatura(-.30, -.10, .0155, ROSSO(), .015, .0045); tornio([(.0, -.45), (.014, -.44), (.021, -.42), (.016, -.40), (.018, -.385), (.0145, -.37)], OTTONE())
     for z in (-.07, .06): tornio([(.0155, z - .012), (.020, z - .006), (.020, z + .006), (.0155, z + .012)], OTTONE())
     tornio([(.0145, .17), (.022, .185), (.018, .205), (.032, .235), (.034, .25), (.02, .258)], OTTONE())
     for i in range(5): g = 2 * np.pi * i / 5 + .3; k = np.linspace(0, 1, 14); r = .028 + .030 * np.sin(k * np.pi * .86); tubo(np.stack([r * math.cos(g), r * math.sin(g), .24 + .145 * k], 1), .0068 * (1 - .6 * k), OTTONE(), 8)
-    cristallo(.245, .20, .034, LUMITE()); cristallo(.25, .11, .018, LUMITE(), .018, -.012, .32, .4); cristallo(.25, .10, .017, LUMITE(), -.018, -.012, -.36, -.3)
+    scheggia(.245, .20, .034, LUMITE_A()); scheggia(.25, .11, .018, LUMITE_A(), .018, -.012, .32, .4); scheggia(.25, .10, .017, LUMITE_A(), -.018, -.012, -.36, -.3)
 def scimitarra():
-    falce([(-.018, .0), (-.022, .12), (-.012, .26), (.022, .40), (.085, .53), (.165, .615)], [.034, .034, .038, .048, .040, .003], ACCIAIO(), .0065, -1)
+    lama_curva([(-.018, .0), (-.022, .12), (-.012, .26), (.022, .40), (.085, .53), (.165, .615)], [.034, .034, .038, .048, .040, .003], ACCIAIO(), .0065, -1)
     guardia(-.004, .070, OTTONE(), .02, .0095); q = manico(-.125, -.018, .0125); tubo([(0, 0, -.12), (.006, 0, -.145), (.028, 0, -.165), (.045, 0, -.158)], [.014, .017, .015, .008], OTTONE(), 14)
     tubo([(.064, 0, .012), (.072, 0, -.05), (.060, 0, -.12), (.036, 0, -.155)], .0048, OTTONE(), 10)
 def mazzafrusto():
@@ -333,12 +333,12 @@ def tridente():
         tornio([(.0115, z0), (.0085, z1 - .10)], FERRO(), sposta=(x, 0, 0)); o = lama([(0, .008, .007), (.014, .024, .008), (.10, .0008, .001)], ACCIAIO()); o.matrix_world = Matrix.Translation((x, 0, z1 - .105))
 def alabarda():
     asta(-.42, .50, .0185); scure(ACCIAIO(), 1, .43, .175, .048, .135, .015, .035, .012); tornio([(.022, .34), (.027, .35), (.027, .53), (.021, .55)], FERRO()); lama([(.53, .016, .012), (.57, .024, .010), (.60, .020, .009), (.88, .001, .001)], ACCIAIO(), 0)
-    falce([(-.015, .47), (-.07, .468), (-.125, .43), (-.145, .365)], [.045, .040, .026, .002], ACCIAIO(), .009, 1)
+    lama_curva([(-.015, .47), (-.07, .468), (-.125, .43), (-.145, .365)], [.045, .040, .026, .002], ACCIAIO(), .009, 1)
     for x in (-1, 1): scatola((-.007, x * .017 - .003, .12), (.007, x * .017 + .003, .36), FERRO(), .002)
     fasciatura(-.28, -.04, .0205, CUOIO(), .019, .0055); tornio([(.003, -.48), (.016, -.43), (.022, -.40), (.020, -.36)], FERRO())
 def falce_guerra():
     asta(-.48, .42, .0185); tornio([(.0205, .28), (.027, .29), (.027, .43), (.018, .46)], FERRO()); fasciatura(.19, .27, .021, ROSSO(), .013, .0062); fasciatura(-.30, -.02, .0205, CUOIO(), .019, .0055); tornio([(.003, -.54), (.016, -.49), (.022, -.46), (.020, -.42)], FERRO())
-    falce([(-.024, .40), (-.034, .52), (-.022, .66), (.026, .80), (.115, .915), (.225, .965)], [.050, .066, .076, .074, .054, .003], ACCIAIO(), .008, -1); punta((-.03, 0, .50), (-1, 0, .25), .085, .011, FERRO())
+    lama_curva([(-.024, .40), (-.034, .52), (-.022, .66), (.026, .80), (.115, .915), (.225, .965)], [.050, .066, .076, .074, .054, .003], ACCIAIO(), .008, -1); punta((-.03, 0, .50), (-1, 0, .25), .085, .011, FERRO())
 def picca():
     asta(-.66, .80, .0165); tornio([(.018, .70), (.023, .71), (.020, .82), (.013, .90)], FERRO()); lama([(.86, .013, .012), (.90, .038, .016), (.95, .033, .015), (1.20, .001, .001)], ACCIAIO(), 0)
     for s in (-1, 1): punta((s * .014, 0, .80), (s, 0, .35), .12, .016, FERRO()); scatola((-.006, s * .0165 - .003, .42), (.006, s * .0165 + .003, .72), FERRO(), .002)
@@ -352,7 +352,7 @@ def maglio():
 def balestra_mano(): balestra(1., True)
 def arco_composito():
     k = np.linspace(-1, 1, 121); a = np.abs(k); x = .235 * (1 - a ** 2.1) - .55 * np.clip(a - .70, 0, 1) ** 1.5 * 1.9 - .055 * np.exp(-(k / .16) ** 2); x[a > .93] += (a[a > .93] - .93) * 1.7; z = k * .60 * (1 - .06 * a); r = .024 * (1 - .50 * a ** 1.6)
-    tubo(np.stack([x, 0 * x, z], 1), r, LEGNO(), 14, piatto=.62); d = np.stack([x - r * .42, 0 * x, z], 1); tubo(d[(a > .10) & (k > 0)], (r * .78)[(a > .10) & (k > 0)], OSSO(), 12, piatto=.6); tubo(d[(a > .10) & (k < 0)], (r * .78)[(a > .10) & (k < 0)], OSSO(), 12, piatto=.6)
+    tubo(np.stack([x, 0 * x, z], 1), r, LEGNO(), 14, piatto=.62); d = np.stack([x - r * .42, 0 * x, z], 1); tubo(d[(a > .10) & (k > 0)], (r * .78)[(a > .10) & (k > 0)], OSSO_A(), 12, piatto=.6); tubo(d[(a > .10) & (k < 0)], (r * .78)[(a > .10) & (k < 0)], OSSO_A(), 12, piatto=.6)
     for h in (.14, .34, .56, .74, -.14, -.34, -.56, -.74): i = int((h + 1) * 60); q = fasciatura(-.016, .016, r[i] * 1.12, ROSSO() if abs(h) in (.34, .74) else CORDA(), .006, .0032); q.matrix_world = Matrix.Translation((x[i], 0, z[i])) @ Matrix.Rotation(math.atan2(x[i + 1] - x[i - 1], z[i + 1] - z[i - 1]), 4, 'Y')
     q = fasciatura(-.055, .055, .029, CUOIO(), .012, .005); q.matrix_world = Matrix.Translation((x[60], 0, 0)); tubo([(x[60], 0, h) for h in np.linspace(-.055, .055, 8)], .0275, CUOIO_S())
     for s, i in ((1, -4), (-1, 3)): tornio([(.0, -.012), (.011, -.006), (.011, .006), (.0, .012)], OTTONE(), sposta=(x[i], 0, z[i]))
@@ -516,6 +516,222 @@ def corda_benedetta():
     for g0 in (.6, 2.8, 5.0): c = np.array([.13 * math.cos(g0), .13 * math.sin(g0)]); t = np.linspace(0, 2 * np.pi, 30)[:-1]; n = c / np.linalg.norm(c); P = [(c[0] + n[0] * .024 * math.cos(q), c[1] + n[1] * .024 * math.cos(q), .078 + .092 * math.sin(q)) for q in t]; tubo(P, .007, ROSSO(), 8, True)
     tubo([(.13, -.02, .02), (.19, -.08, .012), (.16, -.16, .012), (.07, -.20, .012)], .0125, CORDA(), 10); t = np.linspace(0, 2 * np.pi, 30)[:-1]; tubo(np.stack([.045 + .024 * np.cos(t), -.205 + .024 * np.sin(t), 0 * t + .014], 1), .005, ACCIAIO(), 8, True)
 
+# ---------- oggetti della Sfida tra amici (la Corsa al Fondo) ----------
+OSSO = lambda: materiale('osso', (.42, .37, .28), 0., .55, (.10, .065, .038), .7, 9, .25, grana=90)
+PIETRA = lambda: materiale('pietra', (.105, .10, .095), 0., .85, (.03, .028, .026), .7, 6, .7, grana=45)
+LUMITE = lambda: materiale('lumite', (.62, .52, .36), 0., .22, (.30, .22, .13), .7, 9, .15, luce=.32)
+VETRO = lambda: materiale('vetro', (.55, .58, .52), 0., .06, (.3, .3, .26), .15, rilievo=.02, vetro=.95)
+CERCHIO = lambda n=48: np.linspace(0, 2 * np.pi, n, endpoint=False)
+def morbido(u, xs, ys, w=.05): return np.mean([np.interp(u + d, xs, ys) for d in np.linspace(-w, w, 9)], 0)
+def curva(punti, n=60):
+    p = np.array(punti, float); t = np.linspace(0, 1, len(p)); u = np.linspace(0, 1, n); q = np.stack([morbido(u, t, p[:, i], .5 / len(p)) for i in range(3)], 1); q[0], q[-1] = p[0], p[-1]; return q
+def ad_anello(R, r, mat, M=None, k=1., n=48):
+    """anello sul piano orizzontale; k schiaccia l'asse y"""
+    t = CERCHIO(n); o = tubo(np.stack([R * np.cos(t), R * k * np.sin(t), 0 * t], 1), r, mat, 10, True)
+    if M is not None: o.matrix_world = M
+    return o
+DRITTO = lambda x=0, y=0, z=0: Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+def ellissoide(c, s, mat, n=24):
+    v, f = griglia(np.array([[(c[0] + s[0] * math.sin(a) * math.cos(b), c[1] + s[1] * math.sin(a) * math.sin(b), c[2] + s[2] * math.cos(a)) for b in CERCHIO(n * 2)] for a in np.linspace(.001, math.pi - .001, n)])); return maglia('elli', v, f, mat)
+def cristallo(p, l, r, gira, mat):
+    o = tornio([(.001, -l * .5), (r * .8, -l * .3), (r, l * .15), (.001, l * .5)], mat, lati=6, liscio=False); o.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(gira[0], 4, 'X') @ Matrix.Rotation(gira[1], 4, 'Y'); return o
+def catena(punti, R, r, mat):
+    p = np.array(punti, float)
+    for i in range(len(p) - 1):
+        d = Vector(p[i + 1] - p[i]); c = Vector((p[i] + p[i + 1]) / 2); t = CERCHIO(20)
+        o = tubo(np.stack([R * .62 * np.cos(t), 0 * t, (d.length * .62) * np.sin(t)], 1), r, mat, 8, True); o.matrix_world = Matrix.Translation(c) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation((i % 2) * math.pi / 2, 4, 'Z')
+def lanterna():
+    tornio([(.001, 0), (.125, 0), (.13, .012), (.115, .03), (.10, .04), (.10, .055), (.001, .055)], FERRO()); tornio([(.082, .055), (.09, .10), (.09, .27), (.078, .31)], VETRO())
+    for a in CERCHIO(4) + .5: tubo([(.104 * math.cos(a), .104 * math.sin(a), .04), (.108 * math.cos(a), .108 * math.sin(a), .18), (.098 * math.cos(a), .098 * math.sin(a), .33)], .0065, FERRO(), 8)
+    for z in (.12, .25): ad_anello(.108, .005, FERRO(), Matrix.Translation((0, 0, z)))
+    tornio([(.118, .315), (.124, .325), (.10, .35), (.055, .40), (.045, .42), (.052, .435), (.03, .455), (.001, .46)], FERRO())
+    for q in ((0, 0, .15, .15, .030, .05, .1), (.035, -.01, .115, .10, .020, .2, .5), (-.034, .01, .11, .09, .019, -.1, -.5)): cristallo(q[:3], q[3], q[4], q[5:], LUMITE())
+    tubo([(.075 * math.cos(a), 0, .47 + .085 * math.sin(a)) for a in np.linspace(-.35, math.pi + .35, 30)], .006, FERRO(), 8)
+def gancio():
+    asta(-.42, -.06, .021, onda=.04); fasciatura(-.36, -.16, .0235, CUOIO(), .017, .006); tornio([(.022, -.10), (.030, -.09), (.029, .0), (.018, .03)], FERRO()); tornio([(.001, -.46), (.027, -.445), (.030, -.42), (.023, -.40)], FERRO())
+    a = np.linspace(math.pi, -.75, 60); P = [(0, 0, z) for z in np.linspace(.0, .27, 14)] + [(.13 + .13 * math.cos(q), 0, .28 + .15 * math.sin(q)) for q in a]; r = np.interp(np.linspace(0, 1, len(P)), [0, .7, .9, 1], [.0165, .0155, .010, .0008]); tubo(P, r, ACCIAIO(), 14)
+def falce():
+    asta(-.46, .0, .019, onda=.05); fasciatura(-.40, -.20, .0215, CUOIO(), .017, .0055); tornio([(.021, -.06), (.028, -.05), (.027, .02), (.018, .035)], FERRO()); tornio([(.001, -.50), (.025, -.485), (.027, -.46), (.021, -.44)], FERRO())
+    n = 70; P = []
+    for i in range(n):  # mezzaluna: filo dentro, dorso spesso fuori
+        k = i / (n - 1); q = math.pi * .96 - k * 3.45; c = np.array([.215 + .235 * math.cos(q), .06 + .235 * math.sin(q)]); d = np.array([math.cos(q), math.sin(q)]); L = .048 * min(1, k * 6 + .35) * (1 - k ** 3) + .0006; s = .0075 * (1 - k ** 4) + .0004
+        P.append([(c[0] + d[0] * L * u, s * w, c[1] + d[1] * L * u) for u, w in ((-1, 0), (-.2, .7), (.7, 1), (1, .8), (1, -.8), (.7, -1), (-.2, -.7))])
+    v, f = griglia(np.array(P), True, True); maglia('falce', v, f, ACCIAIO(), False); tubo([(0, 0, .0), (-.004, 0, .05), (-.016, 0, .10), (-.012, 0, .15)], [.014, .013, .010, .003], ACCIAIO(), 12)
+def telo(f, nu, nv, mat, spesso=.006):
+    P = np.array([[f(u, v) for v in np.linspace(0, 1, nv)] for u in np.linspace(0, 1, nu)]); v, q = griglia(P, False); o = maglia('telo', v, q, mat); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = spesso; return o
+def mantello():
+    M = materiale('mantello', (.050, .055, .058), 0., .95, (.018, .018, .019), .7, 6, .3, grana=240)
+    def corpo(u, v):
+        a = -math.pi / 2 + .20 + .42 * u + v * (2 * math.pi - .40 - .84 * u); z = .62 * (1 - u); r = .105 + .13 * u ** .55 + .03 * u
+        r *= 1 + (.02 + .11 * u) * math.sin(a * 9 + 1.2 * math.sin(a * 2)) + .03 * u * math.sin(a * 23); return (r * 1.12 * math.cos(a), r * .8 * math.sin(a), z + .012 * math.sin(a * 5) * u - .02 * u * math.sin(a * 13))
+    telo(corpo, 70, 420, M)
+    def cappa(u, v):  # cappuccio: arco attorno a un volto che non c'è
+        a = (v - .5) * 2 * 2.5; p = u ** .8; R = .118 * math.sqrt(max(0, 1 - (p * .98) ** 2.4)) + .004; k = 1 + .05 * math.sin(a * 5 + u * 6)
+        return (R * 1.0 * k * math.sin(a), -.10 + .24 * p, .735 + R * 1.28 * k * math.cos(a) - .03 * p)
+    telo(cappa, 40, 120, M); ellissoide((0, .02, .70), (.098, .085, .115), NERO())
+    tubo([(.125 * math.cos(a), .098 * math.sin(a), .625 + .008 * math.sin(a * 3)) for a in CERCHIO(60)], .017, M, 10, True)
+    for s in (-1, 1): tornio([(.001, -.008), (.021, -.006), (.023, 0), (.013, .007), (.001, .009)], OTTONE(), 'y', 24, (s * .042, -.108, .612))
+    catena([(-.03 + .06 * k, -.118, .605 - .03 * math.sin(k * math.pi)) for k in np.linspace(0, 1, 7)], .007, .0022, OTTONE())
+def elmo_palombaro():
+    ellissoide((0, 0, .30), (.17, .17, .185), OTTONE(), 40); tornio([(.13, .10), (.155, .115), (.16, .13), (.15, .15), (.135, .165)], OTTONE(), lati=72)
+    def piastra(u, v): a = v * 2 * math.pi; r = .15 + .10 * u; return (r * 1.12 * math.cos(a), r * .86 * math.sin(a), .115 - .13 * u ** 1.7 - .035 * u * abs(math.sin(a)))
+    telo(piastra, 24, 90, OTTONE(), .009); tubo([piastra(1, v) for v in np.linspace(0, 1, 90)[:-1]], .010, OTTONE(), 10, True)
+    pos = [piastra(.80, v) for v in np.linspace(0, 1, 13)[:-1]]; semina([(x, y, z + .006) for x, y, z in pos], [np.eye(3)] * 12, bottone(.014, .012), FERRO())
+    def oblo(M, r, grata):
+        for q, w in ((r, .017), (r * 1.22, .011)): ad_anello(q, w, OTTONE(), M @ Matrix.Translation((0, 0, .0 if q == r else -.012)))
+        o = tornio([(.001, .012), (r * .7, .008), (r, -.004)], materiale('vetro_scuro', (.012, .016, .016), 0., .08, quanto=.2, rilievo=.02)); o.matrix_world = M
+        for a in CERCHIO(8): b = maglia('vite', *bottone(.0085, .008), FERRO()); b.matrix_world = M @ Matrix.Translation((r * 1.2 * math.cos(a), r * 1.2 * math.sin(a), -.002))
+        if grata:
+            for k in (-.4, .0, .4): l = r * math.sqrt(1 - k * k); tubo([(k * r, -l, .016), (k * r, 0, .024), (k * r, l, .016)], .0045, FERRO(), 8).matrix_world = M; tubo([(-l, k * r, .016), (0, k * r, .024), (l, k * r, .016)], .0045, FERRO(), 8).matrix_world = M
+    guarda = lambda a, r: Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation((0, -r, .305)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+    oblo(guarda(0, .165), .078, False); oblo(guarda(1.35, .158), .056, True); oblo(guarda(-1.35, .158), .056, True)
+    tornio([(.03, .47), (.036, .478), (.03, .49), (.022, .50), (.001, .505)], OTTONE()); tubo([(.03, .13, .42), (.05, .20, .43), (.09, .24, .38), (.10, .25, .30)], .019, CUOIO_S(), 14)
+def cappuccio():
+    S = materiale('sacco', (.155, .125, .088), 0., .97, (.045, .032, .022), .75, 6, .5, grana=200)
+    P = []
+    for u in np.linspace(0, 1, 60):
+        z = .40 * (1 - u); r = morbido(u, [0, .06, .2, .45, .62, .74, .80, 1], [.02, .075, .125, .142, .128, .098, .102, .19], .04) * (1 if u > .05 else math.sqrt((u + .004) / .054)); q = []
+        for a in CERCHIO(160): g = max(0, u - .62) / .38; k = 1 + (.010 + .10 * g) * math.sin(a * 11 + u * 5) + .018 * math.sin(a * 5 + u * 17); q.append((r * k * .92 * math.cos(a), r * k * 1.0 * math.sin(a) - .012 * math.sin(u * 3), z + .012 * g * math.sin(a * 7)))
+        P.append(q)
+    v, f = griglia(np.array(P), True, True); maglia('sacco', v, f, S); P = np.array(P)
+    def su(a, z, fuori=.003):  # punto sulla faccia
+        u = 1 - z / .40; i = int(round(u * 59)); j = int(round((a % (2 * math.pi)) / (2 * math.pi) * 160)) % 160; p = P[i, j]; n = np.array([p[0], p[1], 0]); n /= np.linalg.norm(n); return p + n * fuori
+    A = -math.pi / 2; F_ = materiale('filo', (.035, .012, .010), 0., .9, quanto=.3, rilievo=.2)
+    def cucita(pa, l=.017):
+        for i, (a, z) in enumerate(pa): s = .4 if i % 2 else -.4; tubo([su(a - l * 5 * math.cos(s) * .8, z - l * .8 + s * .008, .002), su(a, z, .008), su(a + l * 5 * math.cos(s) * .8, z + l * .8 + s * .008, .002)], .0032, F_, 8)
+    for s in (-1, 1):
+        ps = [su(A + s * .40 + k * .30, .255 + .012 * k * s, .0015) for k in np.linspace(-1, 1, 24)]; tubo(ps, [.011 * math.sqrt(max(.02, 1 - k * k)) for k in np.linspace(-1, 1, 24)], NERO(), 10)
+        for k in np.linspace(-.75, .75, 5): a = A + s * .40 + k * .30; tubo([su(a - .03, .236, .002), su(a, .255, .013), su(a + .03, .274, .002)], .0034, F_, 8)
+    bocca = [(A + k * .42, .175 + .010 * math.cos(k * 3)) for k in np.linspace(-1, 1, 30)]; tubo([su(a, z, .001) for a, z in bocca], .006, NERO(), 8); cucita(bocca[2::4]); 
+    dorso = [(A + .10 * math.sin(z * 30) * .4, z) for z in np.linspace(.295, .385, 7)]; tubo([su(a, z, .001) for a, z in dorso], .004, NERO(), 8); cucita(dorso, .013)
+    t = CERCHIO(80); tubo(np.stack([.098 * np.cos(t), .104 * np.sin(t) , .098 + .004 * np.sin(3 * t)], 1), .0085, CORDA(), 10, True); tubo([(.0, -.112, .098), (.02, -.135, .06), (.012, -.15, .015)], .0075, CORDA(), 10); tubo([(.0, -.112, .098), (-.025, -.13, .07), (-.035, -.15, .035)], .0075, CORDA(), 10)
+def maschera():
+    S = materiale('sale_b', (.50, .47, .42), 0., .8, (.20, .16, .12), .65, 6, .6, grana=70); n, m = 190, 260; V = []; f = []
+    def y(x, z):
+        q = (x / .135) ** 2 + (z / .20) ** 2; b = -.115 * math.sqrt(max(0, 1 - q)) - .042 * math.exp(-(x / .020) ** 2) * math.exp(-((z + .005) / .055) ** 2) * (1 + .4 * (-z > 0)) - .014 * math.exp(-((z - .065) / .018) ** 2) * math.exp(-((abs(x) - .055) / .04) ** 2)
+        b += .022 * math.exp(-(((abs(x) - .056) / .034) ** 2 + ((z - .030) / .022) ** 2)) - .012 * math.exp(-((x / .045) ** 2 + ((z + .098) / .012) ** 2)) - .010 * math.exp(-((x / .036) ** 2 + ((z + .122) / .011) ** 2)) - .012 * math.exp(-(((abs(x) - .075) / .03) ** 2 + ((z + .025) / .03) ** 2)); return b
+    for i in range(n):
+        for j in range(m):
+            r = i / (n - 1); a = j / m * 2 * math.pi; x, z = .134 * r * math.cos(a) * (1 - .12 * (math.sin(a) < 0) * r * abs(math.sin(a))), .199 * r * math.sin(a); V.append((x, y(x, z), z))
+    for i in range(n - 1):
+        for j in range(m):
+            k = (j + 1) % m; q = (i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j); c = np.mean([V[w] for w in q], 0)
+            if ((abs(c[0]) - .056) / .030) ** 2 + ((c[2] - .030 - .10 * (abs(c[0]) - .056)) / .0125) ** 2 < 1 or (abs(c[0]) < .034 and abs(c[2] + .110) < .0035): continue
+            f.append(q)
+    o = maglia('maschera', V, f, S); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .007; s.offset = 1
+    ellissoide((0, .01, 0), (.115, .05, .175), NERO())
+    for cr in ([(.03, .19), (.045, .15), (.032, .12), (.05, .09), (.058, .055)], [(-.118, -.02), (-.09, -.045), (-.095, -.075), (-.06, -.10)], [(.045, .15), (.07, .14), (.085, .115)]): tubo([(x, y(x, z) + .0005, z) for x, z in cr], [.0032] * (len(cr) - 1) + [.001], NERO(), 6)
+    cubo = (np.array([[(i >> k & 1) * 2 - 1 for k in range(3)] for i in range(8)], float), [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); pos, basi = [], []
+    for _ in range(260):  # croste di sale sul bordo
+        a = rng.random() * 6.283; r = 1 - rng.random() ** 2 * .22; x, z = .130 * r * math.cos(a), .195 * r * math.sin(a); pos.append((x, y(x, z), z)); basi.append(np.array(Matrix.Rotation(rng.random() * 6, 3, 'Z') @ Matrix.Rotation(rng.random() * 6, 3, 'X')) * (.0015 + .004 * rng.random() ** 3))
+    semina(pos, basi, cubo, S, False)
+    for s in (-1, 1): tubo(curva([(s * .126, -.005, .03), (s * .150, .03, .015), (s * .158, .04, -.07), (s * .140, .03, -.15), (s * .152, .02, -.21)]), .0048, CUOIO_S(), 8)
+def amuleto():
+    catena([(.17 * math.sin(a) * (1 - .18 * math.cos(a)), .0, .22 - .27 * math.cos(a) * 1.0) for a in np.linspace(.16, 2 * math.pi - .16, 46)], .011, .0036, FERRO())
+    M = DRITTO(0, 0, -.17); o = tornio([(.001, -.012), (.085, -.012), (.092, -.004), (.092, .006), (.084, .012), (.078, .006), (.001, .006)], OTTONE(), lati=72); o.matrix_world = M; ad_anello(.062, .0025, OTTONE(), M @ Matrix.Translation((0, 0, .007)))
+    ad_anello(.018, .006, OTTONE(), DRITTO(0, 0, -.063))
+    for q in ([(-.030, -.035), (-.030, .035), (.0, .0), (.030, .035), (.030, -.035)], [(-.042, .0), (.042, .0)], [(.0, -.044), (.0, .012)]): tubo([(x, -.0085, z - .17) for x, z in q for _ in (0, 1)][1:-1] if len(q) > 2 else [(x, -.0085, z - .17) for x, z in q], .0036, NERO(), 8)
+    for a in CERCHIO(5) + .3: cristallo((.075 * math.cos(a), -.011, -.17 + .075 * math.sin(a)), .010, .005, (1.57, 0), materiale('granato', (.30, .02, .015), 0., .12, quanto=.2, vetro=.2))
+def dente():
+    k = np.linspace(0, 1, 60); P = np.stack([.16 * np.sin(k * 1.5) - .02, 0 * k, .22 - .50 * k + .05 * np.sin(k * 3)], 1); tubo(P, .058 * (1 - k ** 1.6) ** .8 + .0006, OSSO(), 28, piatto=.85)
+    ellissoide((-.022, 0, .23), (.060, .052, .035), OSSO()); tubo([(-.02, 0, .26), (-.022, 0, .258)], .02, NERO(), 12)
+    for z, m in ((.10, CUOIO()), (.13, CUOIO()), (.16, ROSSO())): fasciatura(-.013, .013, lambda q: .062, m, .009, .0055).matrix_world = Matrix.Translation((.16 * math.sin((.24 - z) * 3) * 1.0 - .012, 0, z)) @ Matrix.Rotation(-.40, 4, 'Y')
+    tubo(curva([(-.05, -.02, .15), (-.13, -.03, .27), (-.12, 0, .42), (.0, .02, .50), (.12, 0, .42), (.13, -.03, .27), (.05, -.03, .15)]), .0065, CUOIO_S(), 8)
+def rosario():
+    n = 24; t = np.linspace(.17, 2 * math.pi - .17, n); T = lambda a: Vector((.21 * math.sin(a), .0, .06 - .235 * math.cos(a)))
+    tubo([T(a) for a in np.linspace(.1, 2 * math.pi - .1, 80)], .005, CUOIO_S(), 8)
+    def vertebra(M, k):
+        for o in (tornio([(.007, -.017), (.021, -.017), (.023, -.011), (.017, 0), (.023, .011), (.021, .017), (.007, .017)], OSSO(), lati=20), *[tubo([(0, 0, 0), (.028 * math.cos(a), .028 * math.sin(a), -.002), (.043 * math.cos(a), .043 * math.sin(a), -.010)], [.009, .007, .0025], OSSO(), 8) for a in (0, 2.2, 4.1)]): o.matrix_world = M @ Matrix.Scale(k, 4)
+    for i, a in enumerate(t): d = (T(a + .01) - T(a - .01)); vertebra(Matrix.Translation(T(a)) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(.4 + i * .25, 4, 'Z'), .78 + .16 * math.sin(i / n * math.pi))
+    for i in range(3): vertebra(Matrix.Translation((0, -.005, -.205 - .043 * i)) @ Matrix.Rotation(math.pi / 2 * i + .5, 4, 'Z'), 1.05 - .10 * i)
+    tubo([(0, 0, -.18), (0, 0, -.33)], .005, CUOIO_S(), 8); lama([(-.47, .001, .001), (-.43, .017, .009), (-.36, .022, .012), (-.33, .010, .009)], OSSO(), 0)
+def stivali():
+    for s in (-1, 1):
+        M = Matrix.Translation((s * .105, .03 * s, 0)) @ Matrix.Rotation(-.35 + .12 * s, 4, 'Z')
+        P = [(0, .035, .44), (0, .036, .36), (0, .030, .25), (0, .026, .15), (0, .012, .085), (0, -.035, .060), (0, -.09, .050), (0, -.145, .042), (0, -.185, .034), (0, -.205, .026)]; r = [.082, .077, .068, .058, .066, .066, .058, .054, .040, .006]
+        q = np.linspace(0, 9, 60); P2 = np.stack([np.interp(q, range(10), [p[i] for p in P]) for i in range(3)], 1); r2 = np.interp(q, range(10), r); 
+        for _ in range(3): P2[1:-1] = (P2[:-2] + 2 * P2[1:-1] + P2[2:]) / 4; r2[1:-1] = (r2[:-2] + 2 * r2[1:-1] + r2[2:]) / 4
+        r2 = r2 * (1 + .018 * np.sin(q * 6.5) * (q > 2) * (q < 5)); O = [tubo(P2, r2, CUOIO(), 28)]
+        O.append(ellissoide((0, .035, .441), (.072, .072, .006), NERO())); O.append(tubo([(.082 * math.cos(a), .035 + .082 * math.sin(a), .435) for a in CERCHIO(40)], .012, CUOIO_S(), 10, True))
+        S = [(.062 * math.cos(a) * (1 + .10 * (math.sin(a) < 0)), -.065 + .15 * math.sin(a)) for a in CERCHIO(48)]; v, f = griglia(np.array([[(x, y, z) for x, y in S] for z in (-.012, .010)]), True, True); O.append(maglia('suola', v, f, CUOIO_S(), False, .003)); O.append(scatola((-.05, .015, -.034), (.05, .085, -.010), LEGNO_X()))
+        for z, y in ((.20, .028), (.33, .034), (.105, .02)): R = np.interp(z, [.085, .15, .25, .36], [.070, .060, .070, .079]); O.append(tubo([(R * math.cos(a), y + R * math.sin(a), z + .012 * math.sin(a)) for a in CERCHIO(40)], .0095, CUOIO_S(), 8, True)); b = ad_anello(.017, .004, OTTONE()); O.append(b); b.matrix_world = DRITTO(0, y - R - .008, z - .012)
+        for o in O: o.matrix_world = M @ o.matrix_world
+def ferri_ghiaccio():
+    for s in (-1, 1):
+        M = Matrix.Translation((s * .115, .05 * s, 0)) @ Matrix.Rotation(-.30 + .15 * s, 4, 'Z') @ Matrix.Rotation(-.16, 4, 'X'); g = lambda a: (.058 * math.cos(a) * (1 + .22 * (math.sin(a) < 0)), .175 * math.sin(a)); O = [tubo([(*g(a), 0) for a in CERCHIO(60)], .013, FERRO(), 10, True)]
+        for y in (-.09, .0, .10): w = .058 * math.sqrt(1 - (y / .175) ** 2) * (1.22 if y < 0 else 1); O.append(tubo([(-w, y, 0), (w, y, 0)], .011, FERRO(), 8))
+        for a in CERCHIO(10) + .15: x, y = g(a); O.append(tubo([(x, y, .004), (x * 1.05, y * 1.02, -.04), (x * 1.08, y * 1.04, -.085)], [.016, .011, .0008], ACCIAIO(), 8))
+        for x in (-.03, .03): O.append(tubo([(x, -.19, .004), (x, -.225, -.012), (x * 1.1, -.262, -.05)], [.012, .009, .0008], ACCIAIO(), 8))
+        for y, h in ((-.075, .075), (.075, .10)):
+            w = .07; O.append(tubo([(w * math.cos(a), y, .0 + h * math.sin(a)) for a in np.linspace(0, math.pi, 24)], [.012] * 24, CUOIO(), 10, piatto=.3)); b = ad_anello(.018, .004, OTTONE()); b.matrix_world = Matrix.Translation((.03, y, h * .93)) @ Matrix.Rotation(.4, 4, 'Y'); O.append(b)
+        O.append(tubo([(.07, .075, .02), (.10, .10, .03), (.115, .09, -.03), (.10, .05, -.075)], .008, CUOIO(), 8, piatto=.4))
+        for o in O: o.matrix_world = M @ o.matrix_world
+def ancora():
+    tornio([(.018, -.34), (.026, -.30), (.021, .0), (.017, .30), (.022, .32), (.022, .37), (.012, .39)], FERRO()); a = np.linspace(-1.12, 1.12, 60)
+    tubo(np.stack([.27 * np.sin(a), 0 * a, -.05 - .30 * np.cos(a)], 1), .030 * (1 - .55 * np.abs(a / 1.12) ** 1.5), FERRO(), 16)
+    for s in (-1, 1): o = lama([(-.075, .001, .003), (-.03, .062, .009), (.035, .045, .009), (.115, .001, .002)], FERRO(), 0); o.matrix_world = Matrix.Translation((s * .238, 0, -.175)) @ Matrix.Rotation(-s * .50, 4, 'Y')
+    x = np.linspace(-.20, .20, 30); tubo(np.stack([x, 0 * x, .27 + 0 * x], 1), .021 - .035 * np.abs(x) ** 1.6, LEGNO_X(), 14)
+    for s in (-.05, .05): tornio([(.021, -.007), (.026, -.004), (.026, .004), (.021, .007)], FERRO(), 'x', 20, (s, 0, .27))
+    ad_anello(.050, .0085, FERRO(), DRITTO(0, 0, .415)); catena([(.045 + .035 * i, -.02 - .004 * i, .43 - .075 * i + .010 * i * i * .4) for i in range(6)], .020, .0065, FERRO())
+def tamburo():
+    tornio([(.17, 0), (.178, .008), (.182, .12), (.178, .232), (.17, .24)], LEGNO(), lati=80); tornio([(.001, .249), (.14, .247), (.176, .240), (.184, .228), (.185, .205), (.181, .200)], materiale('pelle', (.30, .23, .155), 0., .62, (.11, .06, .035), .7, 5, .25, grana=120), lati=80)
+    for z, m in ((.208, CORDA()), (.018, CORDA()), (.118, ROSSO())): ad_anello(.187, .0085, m, Matrix.Translation((0, 0, z)))
+    n = 14
+    for i in range(n): a, b = i / n * 6.283, (i + .5) / n * 6.283; c = (i + 1) / n * 6.283; tubo([(.191 * math.cos(q), .191 * math.sin(q), z) for q, z in ((a, .205), ((a + b) / 2, .11), (b, .02), ((b + c) / 2, .11), (c, .205))], .0045, LINO(), 8)
+    for i in range(5): a = -1.9 + i * .28; tubo([(.05 * math.cos(a * 2) - .02, .05 * math.sin(a * 2), .2515), (.06 * math.cos(a * 2 + .5), .055 * math.sin(a * 2 + .5), .2515)], .0028, NERO(), 6)
+    ad_anello(.075, .003, NERO(), Matrix.Translation((0, 0, .2495)))
+    for x, g, l in ((-.02, .5, .36), (.03, -.35, .34)):
+        d = Vector((math.cos(g), math.sin(g), .10)); p = Vector((x, -.03, .285)); tubo([p - d * l * .5, p + d * l * .5], .0085, OSSO(), 10); e = p - d * l * .5; ellissoide(e, (.021, .021, .021), OSSO() if x > 0 else CUOIO())
+def pergamena():
+    C = materiale('carta', (.36, .29, .19), 0., .9, (.14, .085, .045), .75, 5, .3, grana=130); I = materiale('inchiostro', (.018, .012, .010), 0., .7, quanto=.2, rilievo=.05); R_ = np.random.default_rng(5); strappo = np.cumsum(R_.normal(0, .006, 200)); strappo -= np.linspace(strappo[0], strappo[-1], 200)
+    alt = lambda y: .010 + .020 * math.cos(y * 7) ** 2
+    def pezzo(lato, M):
+        fine = lambda v: lato * .012 + strappo[int(v * 199)] * 1.6
+        o1 = telo(lambda u, v: (lato * .155 * (1 - u) + fine(v) * u if False else fine(v) + (lato * .165 - fine(v)) * u, -.21 + .42 * v, alt(-.21 + .42 * v) + .010 * u), 30, 160, C, .0025); O = [o1]
+        for e in (-1, 1):  # estremi arrotolati
+            y0 = e * .215; g = np.linspace(0, 11, 90); r = .030 - .0018 * g; P = np.array([[(x, y0 + e * (.0 + rr * math.sin(q)), alt(y0) + .030 - rr * math.cos(q)) for q, rr in zip(g, r)] for x in np.linspace(lato * .02, lato * .165, 12)]); v, f = griglia(P, False); O.append(maglia('rotolo', v, f, C))
+        for i in range(9):
+            y = .15 - i * .036; x0, x1 = sorted((lato * .030, lato * (.145 - .03 * R_.random()))); x = np.linspace(x0, x1, 150); O.append(tubo(np.stack([x, y + .0032 * np.sin(x * 330 + i) * np.sin(x * 97 + i * 3), alt(y) + .0045 + .010 * (np.abs(x) / .165)], 1), .0021 * (.4 + np.abs(np.sin(x * 190 + i * 2))), I, 5))
+        for o in O: o.matrix_world = M
+    pezzo(-1, Matrix.Translation((-.022, .012, 0)) @ Matrix.Rotation(.10, 4, 'Z')); pezzo(1, Matrix.Translation((.026, -.02, 0)) @ Matrix.Rotation(-.13, 4, 'Z'))
+    tornio([(.001, 0), (.030, 0), (.033, .005), (.027, .011), (.020, .009), (.001, .009)], ROSSO(), sposta=(.115, -.165, .045), onda=.05)
+def sigillo():
+    M = Matrix.Rotation(-.12, 4, 'X') @ DRITTO(); O = [tornio([(.001, -.022), (.185, -.022), (.20, -.010), (.20, .010), (.187, .022), (.172, .022), (.165, .012), (.001, .012)], PIETRA(), lati=60, onda=.012)]
+    for r in (.128, .060): O.append(ad_anello(r, .0065, PIETRA(), Matrix.Translation((0, 0, .014))))
+    for i in range(7):
+        a = i / 7 * 6.283 + .2; k = np.linspace(0, 1, 14); O.append(tubo(np.stack([(.06 + .068 * k) * np.cos(a + .55 * k), (.06 + .068 * k) * np.sin(a + .55 * k), .014 + 0 * k], 1), .0055, PIETRA(), 8)); b = a + .75; O.append(tubo([(.142 * math.cos(b), .142 * math.sin(b), .013), (.158 * math.cos(b + .06), .158 * math.sin(b + .06), .013)], .0045, PIETRA(), 8))
+    R_ = materiale('brace_s', (.55, .035, .018), 0., .5, (.18, .01, .006), .6, 20, .1, luce=.9); O.append(tubo([(.040 * math.cos(q) * .95, .024 * math.sin(q) * abs(math.sin(q)) ** .6, .013) for q in CERCHIO(60)], .0042, R_, 8, True)); O.append(tubo([(0, -.018, .013), (0, 0, .013), (0, .018, .013)], [.001, .0065, .001], R_, 8))
+    for q in ([(.19, .05), (.14, .07), (.11, .045), (.07, .06)], [(-.12, -.155), (-.095, -.11), (-.105, -.08), (-.065, -.045)]): O.append(tubo([(x, y, .0125) for x, y in q], [.0045, .004, .003, .001], NERO(), 6))
+    for o in O: o.matrix_world = M @ o.matrix_world
+def borsa():
+    P = []
+    for u in np.linspace(0, 1, 70):
+        z = .33 * u; r = morbido(u, [0, .03, .15, .38, .60, .70, .76, .88, 1], [.05, .10, .150, .165, .115, .055, .052, .085, .098]); g = math.exp(-((u - .72) / .22) ** 2); P.append([(r * (1 + .11 * g * math.sin(a * 13) + .025 * math.sin(a * 3 + u * 6)) * math.cos(a), r * (1 + .11 * g * math.sin(a * 13) + .02 * math.sin(a * 4)) * .9 * math.sin(a), z + (.012 * math.sin(a * 6.5) if u > .9 else 0)) for a in CERCHIO(180)])
+    v, f = griglia(np.array(P)); maglia('borsa', v, f, CUOIO()); tornio([(.001, .30), (.085, .305)], NERO())
+    for z in (.232, .243): ad_anello(.060, .0065, CORDA(), Matrix.Translation((0, 0, z)), .9)
+    tubo([(.0, -.058, .238), (.04, -.10, .20), (.06, -.15, .12), (.055, -.168, .06)], .006, CORDA(), 8); tubo([(.0, -.058, .238), (-.03, -.10, .19), (-.045, -.15, .13)], .006, CORDA(), 8)
+    for i, (x, y, z, l, r, a, b) in enumerate(((.0, .0, .335, .10, .026, .1, .2), (.045, -.02, .32, .08, .021, .2, .7), (-.045, -.01, .325, .085, .022, -.1, -.6), (.01, -.045, .315, .07, .019, .6, .1), (.15, -.12, .018, .09, .023, 1.5, .5), (-.12, -.16, .015, .075, .019, 1.5, 1.2), (.09, -.19, .012, .055, .015, 1.5, -.3))): cristallo((x, y, z), l, r, (a, b), LUMITE())
+def scrigno():
+    L, W, H = .21, .13, .145
+    for i in range(4): z = i * H / 4; scatola((-L, -W, z + .001), (L, W, z + H / 4 - .001), LEGNO_X(), .003)
+    n = 8  # coperchio a doghe
+    for i in range(n): a, b = i / n * math.pi + .006, (i + 1) / n * math.pi - .006; v = [(x, -r * W * math.cos(q), H + .006 + r * .085 * math.sin(q)) for x in (-L, L) for q, r in ((a, 1), (b, 1), (b, .82), (a, .82))]; maglia('doga', v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], LEGNO_X(), False, .003)
+    for x in (-L, L): v = [(x * k, -W * .84 * math.cos(q), H + .005 + .072 * math.sin(q)) for k in (.985, .95) for q in np.linspace(0, math.pi, 20)]; maglia('testa', v, [tuple(range(20)), tuple(range(39, 19, -1))], LEGNO(), False)
+    for x in (-.175, 0, .175):
+        w = .017; giro = [(-W - .005, -.001), (-W - .005, H + .004)] + [(-(W + .005) * math.cos(q), H + .006 + .091 * math.sin(q)) for q in np.linspace(.05, math.pi - .05, 26)] + [(W + .005, H), (W + .005, 0)]; v, f = griglia(np.array([[(x + s * w, y, z) for y, z in giro] for s in (-1, 1)]), False); o = maglia('banda', v, f, FERRO(), False); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .007; s.offset = 0
+        pos = [(x, -W - .009, z) for z in (.02, .075, .125)] + [(x, -(W + .009) * math.cos(q), H + .006 + .095 * math.sin(q)) for q in (.35, .85, 1.35)]; semina(pos, [np.array(Matrix.Rotation(math.pi / 2 - (0 if i < 3 else (.35, .85, 1.35)[i - 3]), 3, 'X')) for i in range(6)], bottone(.0065, .005), FERRO())
+    for x in (-1, 1):
+        for y in (-1, 1): scatola((x * L - .016, y * W - .012, -.012), (x * L + .016, y * W + .012, .022), FERRO(), .003)
+    scatola((-.032, -W - .020, H - .055), (.032, -W - .004, H + .022), OTTONE(), .004); tornio([(.001, -.001), (.009, -.001), (.009, .002), (.001, .002)], NERO(), 'y', 16, (0, -W - .021, H - .012)); scatola((-.003, -W - .0225, H - .036), (.003, -W - .019, H - .014), NERO(), 0)
+    for i in range(34):  # balani e alghe: è stato in fondo al mare
+        x, z = L * (1.7 * rng.random() - .3), H * rng.random() ** 1.6; r = .006 + .009 * rng.random(); 
+        if abs(x) < .045 or x > L * .98: continue
+        o = tornio([(r, 0), (r * .85, r * .7), (r * .5, r * 1.1), (r * .38, r * .9), (.001, r * .5)], OSSO(), lati=12, onda=.08); o.matrix_world = Matrix.Translation((x, -W - .001, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+    ALGA = materiale('alga', (.022, .034, .016), 0., .5, (.01, .014, .008), .6, 9, .3)
+    for i in range(7): x = -.19 + i * .022; l = .06 + .09 * rng.random(); tubo([(x, -W * .75, H + .066), (x + .004, -W - .008, H + .02), (x - .006, -W - .014, H - l * .5), (x + .007, -W - .012, H - l)], [.008, .007, .006, .001], ALGA, 8, piatto=.35)
+# id: (giro sul piano, altezza della ripresa), in gradi
+CORSA = {'lanterna': (-18, 14), 'mantello': (-20, 8), 'elmo_palombaro': (-24, 12), 'cappuccio': (-18, 8), 'maschera': (-22, 4), 'amuleto': (-14, 4), 'dente': (-20, 4), 'rosario': (-14, 4), 'stivali': (-14, 20), 'ferri_ghiaccio': (-16, 44), 'tamburo': (-18, 26), 'pergamena': (-10, 58), 'sigillo': (-20, 8), 'borsa': (-12, 20), 'scrigno': (-30, 22)}
+
 # ---------- modelli CC0 di Poly Haven ----------
 POLY = {'pugnale': 'ornate_medieval_dagger', 'mazza': 'ornate_medieval_mace', 'stocco': 'antique_estoc', 'scudo': 'kite_shield'}
 def prendi(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'model-fetch/1.0'}), timeout=90).read()
@@ -541,12 +757,12 @@ def poly(nome):
 # ---------- scena ----------
 # id: (costruttore, tipo di ripresa, rotazione sul piano in gradi[, giro attorno all'asse lungo])
 ARMI = {'spada_corta': 38, 'spada_lunga': 38, 'spadone': 38, 'bastone': 38, 'lancia': 38, 'giavellotto': 38, 'arco_corto': 22, 'arco_lungo': 22, 'ascia_battaglia': 30, 'ascia_bipenne': 30, 'pugnale': 38, 'mazza': 38, 'stocco': 38, 'martello_guerra': 34,
-        'falcetto': 24, 'randello': 38, 'fionda': 16, 'ascia_lancio': 30, 'guanti_ferrati': 8, 'scettro': 36, 'scimitarra': 30, 'mazzafrusto': 26, 'frusta': 0, 'tridente': 38, 'alabarda': 34, 'falce_guerra': 30, 'picca': 40, 'maglio': 34, 'arco_composito': 22}
+        'falcetto': 24, 'randello': 38, 'fionda': 16, 'ascia_lancio': 30, 'guanti_ferrati': 8, 'scettro': 36, 'scimitarra': 30, 'mazzafrusto': 26, 'frusta': 0, 'tridente': 38, 'alabarda': 34, 'falce_guerra': 30, 'picca': 40, 'maglio': 34, 'arco_composito': 22, 'gancio': 30, 'falce': 30, 'ancora': 14}
 SCUDO_GIRO = 14
 CAPOVOLTI = set(opz('--capovolti', '').split(','))
 ARMATURE = ['armatura_cuoio', 'cuoio_borchiato', 'giaco_maglia', 'corazza_scaglie', 'corazza_piastre', 'mezza_piastra', 'cotta_maglia', 'corazza_strisce', 'armatura_piastre']
 POZIONI = ['bende', 'tonico', 'elisir', 'incenso', 'sale_nero', 'fiala_aria', 'fiala_esplosiva', 'veleno_ragno', 'corda_benedetta']
-TUTTI = list(ARMI) + ['balestra_leggera', 'balestra_pesante', 'balestra_mano', 'scudo'] + ARMATURE + POZIONI
+TUTTI = list(ARMI) + ['balestra_leggera', 'balestra_pesante', 'balestra_mano', 'scudo'] + ARMATURE + POZIONI + list(CORSA)
 
 def cuoci(id_):
     global rng; rng = np.random.default_rng(7)
@@ -559,6 +775,7 @@ def cuoci(id_):
     elif 'balestra' in id_: M = Matrix.Rotation(math.radians(-28), 4, 'Y') @ Matrix.Rotation(math.radians(62), 4, 'X') @ Matrix.Rotation(math.radians(10), 4, 'Z'); alza = 0
     elif id_ == 'scudo': M = Matrix.Rotation(math.radians(6), 4, 'Y') @ Matrix.Rotation(math.radians(SCUDO_GIRO), 4, 'Z') @ (Matrix.Rotation(math.pi, 4, 'Y') if id_ in CAPOVOLTI else Matrix.Identity(4)); alza = 0
     elif id_ in ARMATURE: M = Matrix.Rotation(math.radians(-24), 4, 'Z'); alza = 6
+    elif id_ in CORSA: M = Matrix.Rotation(math.radians(CORSA[id_][0]), 4, 'Z'); alza = CORSA[id_][1]
     else: M = Matrix.Rotation(math.radians(-18), 4, 'Z'); alza = 24
     bpy.context.view_layer.update()
     for o in [o for o in sc.objects if o.parent is None]: o.matrix_world = M @ o.matrix_world

@@ -6,7 +6,7 @@ Icone: game-icons.net, di Lorc, Delapouite e altri autori, licenza CC BY 3.0 (ht
 
 Le icone sono usate senza modifiche ai tracciati originali, solo ricolorate (tramite il pacchetto Iconify `@iconify-json/game-icons`). Poiché i nomi delle icone di game-icons.net sono univoci e i dati del pacchetto non riportano l'autore di ciascuna icona, gli autori sono ringraziati collettivamente come richiesto dal sito; l'autore di ogni icona è consultabile su https://game-icons.net/ cercando il nome.
 
-Icone utilizzate (222):
+Icone utilizzate (231):
 
 - abacus
 - acid
@@ -86,6 +86,7 @@ Icone utilizzate (222):
 - firewall
 - fish-scales
 - frozen-body
+- g-clef
 - gardening-shears
 - gas-mask
 - gavel
@@ -124,6 +125,7 @@ Icone utilizzate (222):
 - laurel-crown
 - leather-armor
 - leather-vest
+- lightning-arc
 - lungs
 - magic-palm
 - magic-portal
@@ -150,6 +152,7 @@ Icone utilizzate (222):
 - poison-gas
 - prayer
 - punch-blast
+- quiver
 - raise-zombie
 - ring
 - ringing-bell
@@ -186,9 +189,11 @@ Icone utilizzate (222):
 - sleepy
 - smoke-bomb
 - sonic-boom
+- sonic-shout
 - sound-off
 - sound-on
 - sparkles
+- spectre
 - spell-book
 - spinning-sword
 - stairs
@@ -197,7 +202,9 @@ Icone utilizzate (222):
 - stone-bust
 - striking-diamonds
 - sun
+- sun-priest
 - sun-radiations
+- sunbeams
 - sword-brandish
 - sword-slice
 - sword-wound
@@ -209,6 +216,7 @@ Icone utilizzate (222):
 - tentacle-strike
 - terror
 - third-eye
+- thorny-vine
 - tied-scroll
 - tombstone
 - tooth
@@ -218,6 +226,7 @@ Icone utilizzate (222):
 - voodoo-doll
 - vote
 - warlock-eye
+- wave-crest
 - wax-seal
 - weight
 - weight-lifting-up
@@ -264,7 +273,7 @@ Arredi della mappa e pedine sono modelli originali del progetto, generati con Bl
 
 ## Figure degli oggetti (negozio e scheda)
 
-`art/o_<id>.webp`: figure provvisorie fatte con `scripts/oggetti3d/cuoci_oggetti.py` (Blender via Python). Quasi tutte da forme originali del progetto. Quattro vengono da modelli Poly Haven (https://polyhaven.com), licenza CC0 1.0: pugnale (`ornate_medieval_dagger`), mazza (`ornate_medieval_mace`), stocco (`antique_estoc`), scudo (`kite_shield`).
+`art/o_<id>.webp`: figure provvisorie fatte con `scripts/oggetti3d/cuoci_oggetti.py` (Blender via Python). Quasi tutte da forme originali del progetto. Quattro vengono da modelli Poly Haven (https://polyhaven.com), licenza CC0 1.0: pugnale (`ornate_medieval_dagger`), mazza (`ornate_medieval_mace`), stocco (`antique_estoc`), scudo (`kite_shield`). Con lo stesso metodo, tutte da forme originali, i 18 oggetti della Sfida tra amici (`lanterna`, `gancio`, `falce`, `mantello`, `elmo_palombaro`, `cappuccio`, `maschera`, `amuleto`, `dente`, `rosario`, `stivali`, `ferri_ghiaccio`, `ancora`, `tamburo`, `pergamena`, `sigillo`, `borsa`, `scrigno`).
 
 ## Suoni
 

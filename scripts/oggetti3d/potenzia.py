@@ -3,7 +3,7 @@
 +1 Rifinita: metallo pulito e filo lucido, impugnatura rifasciata di rosso. +2 Incisa: segni di lumite accesi. +3 Viva: la lumite cresce fuori dall'arma, la sagoma cambia.
 Parte dal disegno che c'è, provvisorio o dipinto: quando arriva un disegno nuovo di un'arma basta rilanciarlo su quell'arma.
 Uso: potenzia.py [id ...]    (serve pillow, numpy, scipy)"""
-import math, os, sys
+import hashlib, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
@@ -107,4 +107,7 @@ def fai(id_):
     luci = np.clip(s * (1 - ka) + ka * .035, 0, 1); r3, a3 = componi(c3, al3, luci, .95, 2.3); salva(r3, a3, via(3))
 
 for i in sys.argv[1:] or ARMI: fai(i)
+# da quale disegno vengono: test/negozio.test.js avvisa se un'arma ha un disegno nuovo e gli aspetti potenziati sono rimasti vecchi
+REG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'potenziate.json'); reg = json.load(open(REG)) if os.path.exists(REG) else {}
+reg.update({i: hashlib.sha1(open(os.path.join(ART, f'o_{i}.webp'), 'rb').read()).hexdigest() for i in sys.argv[1:] or ARMI}); json.dump(dict(sorted(reg.items())), open(REG, 'w'), indent=1)
 print('peso KB', sum(os.path.getsize(os.path.join(ART, f'o_{i}_{g}.webp')) for i in (sys.argv[1:] or ARMI) for g in (1, 2, 3)) // 1024)

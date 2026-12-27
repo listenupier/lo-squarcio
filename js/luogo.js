@@ -74,7 +74,7 @@ function disegna(){
 function gente(){
  const g=$('.lg-gente'),n=v.eroi.length;
  v.eroi.forEach((p,i)=>{let f=g.querySelector(`[data-k="${root.CSS.escape(p.id)}"]`);const d=v.figure[p.id]||{};
-  if(!f){f=doc.createElement('div');f.className='lg-fig';f.dataset.k=p.id;f.innerHTML=`<img alt="" draggable="false" src="${esc(d.fronte)}">`;const L=quadro(),q=L?root.SQ_PASSI.posti(L.pav,L.gruppo,n,.8)[i]:null,a=q?{x:q[0],y:q[1]}:attesa(i,n);posa(f,a,d.alto);g.append(f)}});
+  if(!f){f=doc.createElement('div');f.className='lg-fig';f.dataset.k=p.id;f.innerHTML=`<img alt="" draggable="false" src="${esc(d.fronte)}">`;const L=quadro(),q=L?root.SQ_PASSI.posti(L.pav,L.gruppo,n,.65)[i]:null,a=q?{x:q[0],y:q[1]}:attesa(i,n);posa(f,a,d.alto);g.append(f)}});
 }
 /* il pavimento del disegno (js/content/quadri_v2.js): grandezza giusta a ogni passo e strada che aggira gli ingombri */
 const quadro=()=>{const n=(String(v&&v.fondo).match(/([^/]+)\.webp/)||[])[1],q=root.SQ_QUADRI&&root.SQ_QUADRI.QUADRI[n];if(!q)return null;return quadro.n===n?quadro.L:(quadro.n=n,quadro.L={...q,pav:root.SQ_PASSI.pavimento(q)})};

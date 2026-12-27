@@ -22,6 +22,7 @@
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
   const ALB = req('./dnd5e/albero5e.js', 'SQ_ALBERO5E');
+  const C4 = req('./colpi4.js', 'SQ_COLPI4');
 
   // Azioni che chiedono un bersaglio: il pulsante sceglie la modalità, poi si tocca il nemico (anteprima, poi conferma)
   const MODI = {
@@ -91,24 +92,49 @@
     if (e.distanza || e.gittata || (arma && arma.tipo === 'distanza')) return 'arco';
     return 'lama';
   };
+  // che cosa si vede partire e arrivare (js/colpi4.js): arma, magia o attacco del nemico, e da quanto lontano
+  function colpoDa(e, s) {
+    if (!C4) return null;
+    const chi = s && s.creature && s.creature[e.da], spec = e.attacco && SP.def(e.attacco);
+    const arma = spec ? spec.base : e.attacco, D = D5I || {};
+    return C4.aspetto({
+      tipoDanno: e.tipoDanno, dist: e.dist || 1, addosso: e.tipo === 'danno',
+      attacco: chi && (chi.attacchi || []).find((a) => a.id === e.attacco),
+      arma: D.ARMI && D.ARMI[arma] ? arma : null, magia: e.tipo === 'incantesimo' ? (D.INCANTESIMI || {})[e.attacco] : null
+    });
+  }
+  // la mossa sulla mappa: da dove, per quali caselle, e in che modo (a piedi, spinto, sparito e ricomparso)
+  function passoDa(e) {
+    if (e.tipo === 'muovi' && e.da && e.via && e.via.length) return { tipo: 'passo', a: e.id, da: e.da, via: e.via, modo: 'piedi' };
+    if (e.tipo === 'spingi' && e.spinto) return { tipo: 'passo', a: e.a, da: e.spinto.da, via: e.spinto.via, modo: 'spinta', chi: e.da };
+    if (e.tipo === 'teletrasporto' && e.da) return { tipo: 'passo', a: e.id, da: e.da, via: [[e.x, e.y]], modo: 'lampo' };
+    return null;
+  }
   // Eventi strutturati per la grafica (numeri di danno, tiri): id progressivo, solo i tipi che servono
-  function evStrutturato(e) {
+  function evStrutturato(e, s) {
     if (['attacco', 'opportunita', 'preparato', 'incantesimo'].includes(e.tipo) && typeof e.colpito === 'boolean') {
       return { tipo: e.colpito ? 'colpo' : 'mancato', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: Boolean(e.crit), colpito: e.colpito,
-        tiro: e.tiro, dadiDanno: e.dadiDanno || [], tipoDanno: e.tipoDanno || null, stileVfx: stileVfxDa(e), ...(e.colpito ? {} : { difesa: e.difesa || 'vuoto' }) };
+        tiro: e.tiro, dadiDanno: e.dadiDanno || [], tipoDanno: e.tipoDanno || null, stileVfx: stileVfxDa(e), colpo4: colpoDa(e, s), ...(e.colpito ? {} : { difesa: e.difesa || 'vuoto' }) };
     }
     if (e.tipo === 'salvezza' && e.tiro) return { tipo: 'salvezza', a: e.id, inflitti: 0, crit: false, colpito: !e.ok, tiro: e.tiro, stileVfx: 'arcano' };
-    if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true, stileVfx: stileVfxDa(e) };
+    if (e.tipo === 'danno') return { tipo: 'colpo', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: false, colpito: true, stileVfx: stileVfxDa(e), colpo4: colpoDa(e, s) };
     if (e.tipo === 'cura') return { tipo: 'cura', a: e.id, inflitti: e.cura || 0, crit: false, colpito: true, stileVfx: 'cura' };
     // gesti da far vedere sulla mappa: mosse, poteri di classe, chi lancia una magia
     if (e.tipo === 'scatto' || e.tipo === 'disimpegno' || e.tipo === 'schivata') return { tipo: 'gesto', a: e.id, gesto: e.tipo };
     if (e.tipo === 'buff' && e.potere) return { tipo: 'gesto', a: e.id, potere: e.potere, su: e.su || e.id };
-    if (e.tipo === 'incantesimo' && e.spell) return { tipo: 'gesto', a: e.id, magia: e.spell };
+    if (e.tipo === 'incantesimo' && e.spell) {
+      const sp = (D5I && D5I.INCANTESIMI[e.spell]) || {};
+      // le magie con tiro per colpire partono dopo il dado; le altre si vedono subito, dove cadono
+      return { tipo: 'gesto', a: e.id, magia: e.spell, su: e.su || e.id, ...(e.su && ['ts', 'automatico'].includes(sp.tipo) ? { colpo4: C4 && C4.aspetto({ magia: sp, dist: distanzaDi(s, e.id, e.su) }) } : {}),
+        ...(sp.area ? { zona: { area: sp.area, cella: e.cella || e.da } } : {}) };
+    }
+    if (e.tipo === 'spingi' || e.tipo === 'afferra') return { tipo: 'gesto', a: e.da, su: e.a, manovra: e.riuscito ? 'spintone' : 'resiste' };
     if (e.tipo === 'morte') return { tipo: 'morte', a: e.id, inflitti: 0, crit: false, colpito: true };
     if (e.parola) return { tipo: 'parola', a: e.id, parola: e.parola, inflitti: 0, crit: false, colpito: true };
     if (e.tipo === 'turno') return { tipo: 'turno', a: e.id, inflitti: 0, crit: false, colpito: true };
     return null;
   }
+  const distanzaDi = (s, a, b) => (s && s.creature[a] && s.creature[b] ? Math.max(1, G.distanza(s.creature[a], s.creature[b])) : 1);
   // quello che si sente e non viene da un colpo (js/suoni.js): il nome del suono, o niente
   const SUONO_PAROLA = { 'si prepara': 'annuncio', 'punto debole': 'punto_debole', 'ti sentono': 'rumore', lanterna: 'lanterna' };
   function suonoDi(e, s) {
@@ -124,16 +150,16 @@
     for (const e of eventi || []) {
       if (e.testo) demo.log.push(e.testo);
       const suono = suonoDi(e, demo.scontro);
-      for (const x of [evStrutturato(e), suono && { tipo: 'suono', suono, a: e.id }]) {
+      for (const x of [evStrutturato(e, demo.scontro), passoDa(e), suono && { tipo: 'suono', suono, a: e.id }]) {
         if (!x) continue;
         const ult = demo.eventi.length ? demo.eventi[demo.eventi.length - 1].id : 0;
         // una parola («si rialza», «avvelenato») o un suono aspettano il dado che li ha causati: «dopo» è quel tiro
-        const tiro = (x.tipo === 'parola' || x.tipo === 'suono') && [...demo.eventi].reverse().find((y) => y.tiro);
+        const tiro = (x.tipo === 'parola' || x.tipo === 'suono' || x.tipo === 'passo' || (x.tipo === 'colpo' && !x.tiro)) && [...demo.eventi].reverse().find((y) => y.tiro);
         demo.eventi.push({ id: ult + 1, ...x, ...(tiro ? { dopo: tiro.id } : {}) });
       }
     }
     if (demo.log.length > MAX_LOG) demo.log.splice(0, demo.log.length - MAX_LOG);
-    if (demo.eventi.length > 40) demo.eventi.splice(0, demo.eventi.length - 40);
+    if (demo.eventi.length > 60) demo.eventi.splice(0, demo.eventi.length - 60);
   }
 
   function celleLibere(mappa, preferite, n, occupate) {

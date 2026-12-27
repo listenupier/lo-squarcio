@@ -457,3 +457,8 @@
 .qg-cod{display:block;margin-top:12px;font:400 clamp(40px,12vh,84px)/1 var(--hv-t,Georgia,serif);letter-spacing:.06em;color:#e4dac2}
 .qg-t .row{gap:10px;margin-top:16px}.qg-t .bt{min-height:48px;margin:0}
 @media (orientation:portrait){.qg-c{flex-direction:column}.qg-lastra{width:min(82vw,56vh)}.qg-t{text-align:center}.qg-t .row{justify-content:center}}
+
+/* l'arma in mano tra i comandi, e il pannello per cambiarla */
+:root[data-ui=aaa] .sv4 .sv4-voce .sv4-arma{width:44px;height:44px;flex:none;object-fit:contain;margin:-4px 0}
+:root[data-ui=aaa] .sv4 .sv4-voce.sv4-armi{align-items:center;padding-block:6px!important}
+:root[data-ui=aaa] .sv4 .sv4-voce.sv4-armi .sv4-arma{width:56px;height:56px}
