@@ -795,7 +795,7 @@ function vistaTeatro(){
  const sc=C.scena(s);if(!sc)return null;
  const img=IMG.scena(sc)||'sfondo_'+String((s.strato??0)+1).padStart(2,'0'),reg=window.SQ_TEATRO_V2,riga=reg.SCENE[sc.id]||{};
  const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
- const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,npc=nome&&reg.FIGURE[nome]?{...reg.FIGURE[nome],nome}:null,e=c.esito;
+ const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,fig=nome&&reg.FIGURE[nome],npc=fig&&(!fig.provvisoria||fig.intera)?{...fig,nome}:null,e=c.esito;
  return {scena:sc.id,disegno:img,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
   battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:riga.guarda||((sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):''),
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};

@@ -10,12 +10,13 @@ from PIL import Image
 ORIGINE = '309dbe9'
 PREFISSI = ('sfondo_', 'cap_', 'scena_', 'nemico_', 'storia/', 'm_l_appello', 'm_caigo_che_cammina')
 MARGINE = .07
+DIPINTI = {'scena_c01_sala', 'scena_c03_porto', 'nemico_01_harkul', 'nemico_01_sodd', 'nemico_01_veyrn'}  # già sostituiti: non tornare indietro
 
 def git(*a): return subprocess.run(('git', *a), check=True, capture_output=True).stdout
 
 def nomi():
     tutti = [r[4:-5] for r in git('ls-tree', '-r', '--name-only', ORIGINE, 'art/').decode().split() if r.endswith('.webp')]
-    return [n for n in tutti if n.startswith(PREFISSI)]
+    return [n for n in tutti if n.startswith(PREFISSI) and n not in DIPINTI]
 
 def margini(rgb):
     """quanta carta chiara c'è attorno al disegno: sopra, sotto, sinistra, destra; 0 se il disegno arriva al bordo"""
