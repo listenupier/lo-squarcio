@@ -25,9 +25,15 @@ const ST={
  lobby4:[demo('scena','&giocatori=4&scelte'),async p=>{await ck(p,'[data-u="tab:tavolo"]');await w(p,1200)}],
  'lobby8':[demo('scena','&giocatori=8&scelte'),async p=>{await ck(p,'[data-u="tab:tavolo"]');await w(p,1200)}],
  'lobby8-altro':[demo('scena','&giocatori=8&scelte'),async p=>{await ck(p,'[data-u="tab:tavolo"]');await w(p,900);await p.evaluate(()=>{document.querySelector('.lv4-altro').open=true;document.querySelector('.lv4').scrollTop=9999});await w(p,300)}],
- crea:['',async p=>{await ck(p,'[data-u="tab:scheda"]');await w(p,900)}],
- 'crea-razza':['',async p=>{await ck(p,'[data-u="tab:scheda"]');await w(p,600);await ck(p,'[data-k=c4_razza] summary');await w(p,600)}],
- 'crea-car':['',async p=>{await ck(p,'[data-u="tab:scheda"]');await w(p,600);await ck(p,'[data-k=c4_car] summary');await w(p,600)}],
+ crea:['',async p=>{await passo(p,0)}],
+ 'crea-2':['',async p=>{await passo(p,1)}],
+ 'crea-3':['',async p=>{await passo(p,2)}],
+ 'crea-4':['',async p=>{await passo(p,3)}],
+ 'crea-4giu':['',async p=>{await passo(p,3);await ck(p,'[data-u="magia5e:scudo"]');await giu(p,'.c5-corpo');await w(p,300)}],
+ 'crea-5':['',async p=>{await passo(p,4);await ck(p,'[data-u^="nome5e:"]');await w(p,300)}],
+ 'crea-pronti':['',async p=>{await passo(p,0);await p.evaluate(()=>{document.querySelector('.c5-pronti').open=true});await giu(p,'.c5-corpo');await w(p,300)}],
+ 'home-pronti':['',async p=>{await p.evaluate(()=>{document.querySelector('.hv-pronti').open=true});await w(p,400)}],
+ 'home-mio':['',async p=>{await passo(p,4);await ck(p,'[data-u^="nome5e:"]');await p.evaluate(()=>{const N=__A.nuovo;__A.miei.x=Object.assign(SQ_RULES5E.creaEroe({id:'x',owner:__D,nome:N.nome,razza:N.razza,classe:N.classe}),{v5e:true,genere:N.genere,veste:N.veste});__A.tab='gioco';__r()});await w(p,900)}],
  scena3:[demo('scena'),null], scena8:[demo('scena','&giocatori=8'),null],
  'scena-giu':[demo('scena'),async p=>{await giu(p)}],
  'scena-c02':[demo('scena','&id=c02_sedia'),null],
@@ -67,7 +73,6 @@ const ST={
  scontro8:[demo('scontro5e','&strato=2&seed=7&giocatori=8'),async p=>w(p,5000)],
  scontroMio:[demo('scena'),async p=>{await lotta(p);}],
  tutorial:['',async p=>{await ck(p,'[data-u=tutorial]');await w(p,4000)}],
- 'crea-giu':['',async p=>{await ck(p,'[data-u="tab:scheda"]');await w(p,600);await ck(p,'[data-k=c4_origine] summary');await w(p,300);await p.evaluate(()=>{scrollTo(0,250);const c=document.querySelector('.c4');c.scrollTop=250});await w(p,400)}],
  'on-home':['ONLINE',null],
  'on-conto':['ONLINE',async p=>{await ck(p,'[data-u=conto]');await w(p,600)}],
  'on-codice':['ONLINE',async p=>{await p.evaluate(()=>{document.querySelector('.hv-entra').open=true});await w(p,300)}],
@@ -81,6 +86,7 @@ const ST={
  campoCap:[demo('negozio','&fuori&lumite=1180&cap=6'),async p=>{await S(p,"(S)=>{S.flash={k:'capitolo',t:Date.now(),tit:'Capitolo 7',sub:'Il debito che cammina da solo',strato:2}}")}],
  versus:['VERSUS',null],
 };
+async function passo(p,n){await ck(p,'[data-u=nuovo_pg]');await p.evaluate(n=>{Object.assign(__A.nuovo,{passo:n,razza:'elfo',genere:'f',classe:'mago',veste:2,scelte:{}});__r()},n);await w(p,900)}
 async function vie(p){await p.evaluate(()=>{document.querySelector('#ov').click()});await w(p,1500)}
 async function lotta(p){await p.evaluate(()=>{const S=__A.S,C=__C;window.__e=[];const k=Object.keys(C.SCENE).find(k=>C.SCENE[k].scelte?.some(o=>JSON.stringify(o).includes('scontro')));S.c.scena=k;S.c.voti={};S.c.esito=null;const i=C.SCENE[k].scelte.findIndex(o=>JSON.stringify(o).includes('scontro'));for(const id of S.membri)C.applica(S,{type:'voto',pid:id,v:i},{dev:S.pgs[id].owner});C.applica(S,{type:'avanti',pid:'d0'},{dev:__D});__r()});await w(p,7000);}
 const AUDIT=()=>{const W=innerWidth,H=innerHeight,out=[];const vis=e=>{if(!e.checkVisibility())return false;for(let x=e;x&&x!==document;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none'||+c.opacity<.15)return false}return true};

@@ -113,6 +113,7 @@ function pulisciPg(pg,dev){
   {const t=AL5().pulisciTempre(pg.tempre);if(Object.keys(t).length)p.tempre=t}
   if(pg.speciali&&SP5()){const q=SP5().pulisci(pg.speciali);if(Object.keys(q).length){p.speciali=q;p.zaino=p.zaino.filter(i=>!Object.values(q).includes(i))}}
   if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,60).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
+  if([0,1,2].includes(pg.veste))p.veste=pg.veste;
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
   if(pg.segreto&&/^[a-z]{2,20}$/.test(pg.segreto.id||''))p.segreto=pg.segreto.detto?{id:pg.segreto.id,detto:1}:{id:pg.segreto.id};
   if(pg.capiti&&typeof pg.capiti==='object')p.capiti=Object.fromEntries(Object.keys(pg.capiti).filter(k=>OGGETTI[k]&&[1,2].includes(pg.capiti[k])).slice(0,12).map(k=>[k,pg.capiti[k]]));

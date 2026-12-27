@@ -136,8 +136,9 @@
   }
 
   // Personaggio di livello iniziale con la dotazione della sua classe: la stessa strada per chi è creato a mano e per gli eroi pronti
+  /* opts.dotazione: le scelte fatte alla creazione, già controllate da js/dnd5e/creazione5e.js */
   function creaEroe(opts = {}) {
-    const classe = D5.CLASSI[opts.classe] ? opts.classe : 'guerriero', d = D5.DOTAZIONE[classe];
+    const classe = D5.CLASSI[opts.classe] ? opts.classe : 'guerriero', d = opts.dotazione || D5.DOTAZIONE[classe];
     return creaPg({ ...opts, classe, stats: d.stats, competenze: d.abilita, armi: d.armi, armatura: d.armatura, scudo: d.scudo, incantesimi: d.incantesimi, equip: [] });
   }
 
