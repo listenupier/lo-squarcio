@@ -107,7 +107,9 @@ const GIOCHI={
    male:{segno:'c15_nomi_persi',eco:1,titolo:'L\'acqua ne ha avuto abbastanza',testo:'Aprite la bocca e non esce niente. L\'acqua vi arriva al petto, poi scende da sola. «Succede», dice il sacerdote, e finisce lui la fila, a bassa voce. Uno dei nomi che dice è il vostro.'}},
   poi:{
    testi:[{scena:'c15_sigillo',req:{segno:'c15_nomi_tenuti'},testo:'I nomi che avete detto vi vengono dietro, nell\'acqua del cunicolo. Una fila di luci basse, in ordine.'},
-    {scena:'c15_sigillo',req:{segno:'c15_nomi_persi'},testo:'Il sacerdote parla piano e scandisce, come si fa con chi ha perso la voce.'}],
+    {scena:'c15_sigillo',req:{segno:'c15_nomi_persi'},testo:'Il sacerdote parla piano e scandisce, come si fa con chi ha perso la voce.'},
+    {scena:'c22_archivio',req:{segno:'c15_ysolde_tenuta'},testo:'Sul terzo registro, quello vuoto, la pietra è umida in un punto solo. Se ci posate la mano, sentite l\'acqua di Thessalor, e sotto un nome che il Concilio aveva bruciato.'},
+    {scena:'c24_scontro_mente',req:{segno:'c15_ysolde_tenuta'},testo:'Arrivato a Ysolde Marrenth, si ferma. Cerca la riga e non la trova. «Questa», dice, «la tiene qualcun altro.»'}],
    scelte:[{scena:'c15_uscita',t:'Chiedete che l\'acqua tenga anche il nome di Ysolde',req:{segno:'c15_nomi_tenuti'},prova:null,
     ok:{testo:'Il sacerdote ci pensa a lungo. Poi vi fa cenno. Lo dite insieme, una volta sola: Ysolde Marrenth. Il nome scende di un palmo, si ferma, e si accende. «Adesso c\'è qualcuno che lo tiene», dice. «Bruciare un registro non basterà più.»',xp:30,eco:-1,segno:'c15_ysolde_tenuta',vai:'fine_capitolo'}}]}
  }
