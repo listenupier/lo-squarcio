@@ -16,9 +16,10 @@
   };
   /* chi: personaggio in scena (null = nessuno, è già dipinto nel fondo); npc: dove sta; punto: che cosa si tocca;
      disegno: le misure di npc e punto sono prese sul fondo dipinto (il personaggio è già lì); suolo: quanto sale il pavimento;
+     guarda: che cosa si legge toccando il punto, se la prima frase d'ambiente parla di una cosa che nel disegno non si vede;
      atti: per indice della scelta scritta nel copione, quando il verbo non basta */
   const SCENE = {
-    c01_sala: { chi: 'Caldrith Venn', punto: { x: 50, z: 0.3 } },
+    c01_sala: { chi: 'Caldrith Venn', disegno: true, punto: { x: 42, z: 2 }, guarda: 'Le monete uscite dalla borsa sono tutte uguali. Nessuna ha un graffio.' },
     c01_anticipo: { chi: null, disegno: true, npc: { x: 66, z: 0.25 }, punto: { x: 79, z: 2.4 }, atti: { 0: 'parla', 1: 'esamina', 2: 'va' } },
     c01_lampade: { chi: null, disegno: true, npc: { x: 58, z: 0.4 }, punto: { x: 36, z: 0.7 }, atti: { 0: 'davanti', 1: 'parla', 2: 'aspetta' } },
     c01_scale: { chi: null, npc: { x: 70, z: 0.4 }, punto: { x: 60, z: 0.6 }, atti: { 0: 'parla', 1: 'esamina', 2: 'davanti', 3: 'fila' } },

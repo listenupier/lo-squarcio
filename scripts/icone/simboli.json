@@ -1,0 +1,37 @@
+{
+  "incantesimi": {
+    "luce": "sun", "dardo-di-fuoco": "fire-ray", "deflagrazione-occulta": "warlock-eye", "fiamma-sacra": "candle-flame", "mano-magica": "magic-palm",
+    "raggio-di-gelo": "ice-spear", "beffa-crudele": "imp-laugh", "tocco-gelido": "skeletal-hand", "guida": "compass", "stabilizzare": "heart-beats",
+    "cura-ferite": "healing", "parola-guaritrice": "shouting", "benedizione": "prayer", "scudo": "magic-shield", "dardo-incantato": "striking-diamonds",
+    "sonno": "night-sleep", "mani-brucianti": "fire-spell-cast", "onda-tonante": "sonic-boom", "sortilegio": "voodoo-doll", "marchio-del-cacciatore": "human-target",
+    "armatura-di-agathys": "ice-shield", "individuazione-del-magico": "third-eye", "passo-velato": "teleport", "ristorare-inferiore": "health-potion",
+    "blocca-persone": "handcuffed", "raggio-rovente": "fire-tail", "invisibilita": "domino-mask", "arma-spirituale": "winged-sword", "silenzio": "silenced",
+    "calmare-emozioni": "peace-dove", "palla-di-fuoco": "burning-meteor", "controincantesimo": "bolt-shield", "rinascita": "heart-wings",
+    "spiriti-guardiani": "ghost", "dissolvi-magie": "breaking-chain", "velocita": "wingfoot", "porta-dimensionale": "magic-portal",
+    "muro-di-fuoco": "firewall", "ristorare-superiore": "holy-grail", "cura-ferite-di-massa": "health-increase", "disintegrazione": "disintegrate"
+  },
+  "poteri": {
+    "recupera-fiato": "lungs", "azione-impetuosa": "sword-brandish", "ira": "screaming", "mira-ferma": "on-target", "sfuggi": "exit-door", "scatto-rapido": "running-ninja",
+    "raffica-di-colpi": "punch-blast", "punizione-divina": "zeus-sword", "imposizione-delle-mani": "glowing-hands", "preda": "paw-print", "preghiera-di-vita": "ankh",
+    "recupero-arcano": "spell-book", "stregoneria-innata": "magic-swirl", "voce-del-patto": "daemon-skull", "ispirazione": "musical-notes", "forma-selvatica": "wolf-head",
+    "campione": "laurel-crown", "attacco-extra": "crossed-swords", "attacco-furtivo": "backstab", "patto-feroce": "tentacle-strike",
+    "eco-nota": "human-ear", "eco-presta": "candle-light", "eco-falso": "duality-mask", "eco-coro": "triple-skulls",
+    "nodo-spazzata": "spinning-sword", "nodo-respinta": "shield-bash",
+    "str-muraglia": "shield-echoes", "str-boia": "executioner-hood", "str-frana": "falling-rocks", "str-ceppo": "stone-block", "str-senza-volto": "hooded-figure", "str-fiele": "poison-gas",
+    "str-pietra": "high-punch", "str-mille-mani": "whirlwind", "str-custodia": "templar-shield", "str-castigo": "gavel", "str-branco": "wolf-howl", "str-lungo-tiro": "arrow-cluster",
+    "str-mano-viva": "raise-zombie", "str-cenere": "sun-radiations", "str-scriba-scudi": "tied-scroll", "str-scriba-roghi": "burning-book", "str-sangue-caldo": "bleeding-heart", "str-vena-storta": "rolling-dices",
+    "str-patto-sete": "fangs", "str-patto-coro": "terror", "str-canto-guerra": "hunting-horn", "str-canto-funebre": "harp", "str-custode-nomi": "tombstone", "str-bocca-vuota": "lamprey-mouth",
+    "str-radice": "plant-roots", "str-artiglio": "sharp-lips"
+  },
+  "condizioni": {
+    "accecato": "blindfold", "affascinato": "charm", "afferrato": "grab", "assordato": "hearing-disabled", "avvelenato": "poison-bottle", "incapacitato": "cancel", "invisibile": "domino-mask",
+    "paralizzato": "frozen-body", "pietrificato": "stone-bust", "privo_di_sensi": "sleepy", "prono": "falling", "spaventato": "terror", "stordito": "knocked-out-stars", "trattenuto": "manacles"
+  },
+  "menu": { "zaino": "knapsack" },
+  "reperti": {
+    "r_catena": "crossed-chains", "r_sigillo": "wax-seal", "r_cesoie": "gardening-shears", "r_corno": "hunting-horn", "r_battaglio": "ringing-bell", "r_lampada": "old-lantern", "r_maschera": "ceremonial-mask",
+    "r_elmo": "diving-helmet", "r_anello": "ring", "r_abaco": "abacus", "r_corona": "crown", "r_nome": "scroll-unfurled",
+    "r_indice": "bookmarklet", "r_fischietto": "whistle", "r_ferri": "scalpel", "r_sonno": "dream-catcher", "r_branchia": "fish-scales", "r_dado": "dice-twenty-faces-twenty",
+    "x_guanto": "gloves", "x_fibbia": "belt-buckles", "x_campanello": "bell-shield", "x_dente": "tooth", "x_scarpe": "boots", "x_occhio": "eyeball"
+  }
+}

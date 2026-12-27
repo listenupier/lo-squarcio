@@ -91,7 +91,7 @@ const host=()=>APP.mode==='host';
 /* ---------- disegni e icone ---------- */
 /* disegno di riserva delle armi speciali finché manca la loro immagine: per tipo d'arma di partenza */
 const ICO_SPECIALI={spada_lunga:'o_spada_lunga',spadone:'o_spada_lunga',spada_corta:'o_pugnale',stocco:'o_spada_lunga',pugnale:'o_pugnale',ascia_bipenne:'o_ascia',ascia_battaglia:'o_ascia',mazza:'o_verga',martello_guerra:'o_verga',bastone:'o_bastone',arco_lungo:'o_arco_corto',balestra_leggera:'o_balestra',lancia:'o_falce',giavellotto:'o_falce',scudo:'o_piastre',armatura_piastre:'o_piastre',cuoio_borchiato:'o_cuoio',veste:'o_abiti_cerati'};
-const ico=(k,cls='ic')=>{if(k.startsWith('o_')&&window.SQ_IMG?.ha?.(k))return `<img class="${cls} ico-dip" src="${SQ_IMG.url(k)}" alt="" loading="lazy">`;if(IC[k])return IC[k](cls);if(k.startsWith('o_')){const id=k.slice(2),o=OGGETTI[id],b=o?.base?'o_'+o.base:null;if(b&&IC[b])return IC[b](cls);const t=o?.tipo==='speciale'?ICO_SPECIALI[window.SQ_SPECIALI5E?.def(id)?.base]||'o_campanella':{arma:'o_spada_lunga',armatura:'o_cuoio',reliquia:'o_amuleto',consumo:'o_tonico'}[o?.tipo];if(t&&IC[t])return IC[t](cls)}const m=/^(g|a)_([a-z]+)(_\d)?$/.exec(k),f=m&&GILDE[m[2]]?.fam;return f&&IC[m[1]+'_'+f+(m[3]||'')]?IC[m[1]+'_'+f+(m[3]||'')](cls):''};
+const ico=(k,cls='ic')=>{if(k.startsWith('o_')&&window.SQ_IMG?.ha?.(k))return `<img class="${cls} ico-dip" src="${SQ_IMG.url(k)}" alt="" loading="lazy">`;if(IC[k])return IC[k](cls);if(k.startsWith('o_')){const id=k.slice(2),o=OGGETTI[id],b=o?.base?'o_'+o.base:null;if(b&&IC[b])return IC[b](cls);const sp=o?.tipo==='speciale'&&'o_'+window.SQ_SPECIALI5E?.def(id)?.base;if(sp&&window.SQ_IMG?.ha?.(sp))return `<img class="${cls} ico-dip" src="${SQ_IMG.url(sp)}" alt="" loading="lazy">`;const t=o?.tipo==='speciale'?ICO_SPECIALI[window.SQ_SPECIALI5E?.def(id)?.base]||'o_campanella':{arma:'o_spada_lunga',armatura:'o_cuoio',reliquia:'o_amuleto',consumo:'o_tonico'}[o?.tipo];if(t&&IC[t])return IC[t](cls)}const m=/^(g|a)_([a-z]+)(_\d)?$/.exec(k),f=m&&GILDE[m[2]]?.fam;return f&&IC[m[1]+'_'+f+(m[3]||'')]?IC[m[1]+'_'+f+(m[3]||'')](cls):''};
 if(window.SQ_NEGOZIO)window.SQ_NEGOZIO.riserva=ico;
 const icoIn=(k,x,y,s,col)=>IC[k]?IC[k]('').replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" height="${s}" style="color:${col}" `):'';
 const IMG=window.SQ_IMG;
@@ -796,7 +796,7 @@ function vistaTeatro(){
  const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
  const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,npc=nome&&reg.FIGURE[nome]?{...reg.FIGURE[nome],nome}:null,e=c.esito;
  return {scena:sc.id,suolo:riga.suolo,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
-  battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:(sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):'',
+  battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:riga.guarda||((sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):''),
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
 }
 /* gioco di squadra (js/giochi.js): prende tutto lo schermo finché non finisce e chi guarda non tocca «Avanti» */
