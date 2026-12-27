@@ -165,6 +165,12 @@
     // poteri dell'albero (js/dnd5e/albero5e.js)
     nodo_respinta: { gesto: 'magia', segno: 'raggi', rosso: true },
     nodo_spazzata: { gesto: 'furia', segno: 'raggi', rosso: true },
+    ...Object.fromEntries(['urlo', 'nome_gridato'].map((k) => ['nodo_' + k, { gesto: 'furia', segno: 'onde', rosso: true }])),
+    ...Object.fromEntries(['luce_che_respinge', 'cerchio_di_luce'].map((k) => ['nodo_' + k, { gesto: 'potere', segno: 'croce', colonna: true }])),
+    ...Object.fromEntries(['manciata', 'freccia_in_canna'].map((k) => ['nodo_' + k, { gesto: 'tiro', segno: 'mira', rosso: true, sulBersaglio: true }])),
+    ...Object.fromEntries(['scarica', 'catene', 'rovi'].map((k) => ['nodo_' + k, { gesto: 'magia', segno: 'schegge', rosso: true, sulBersaglio: true }])),
+    nodo_nota_rotta: { gesto: 'magia', segno: 'onde', rosso: true, sulBersaglio: true },
+    nodo_onda: { gesto: 'furia', segno: 'onde' },
     str_ceppo: { gesto: 'potere', segno: 'fiato' },
     str_senza_volto: { gesto: 'disimpegno', segno: 'fuga' },
     str_branco: { gesto: 'tiro', segno: 'mira' },
