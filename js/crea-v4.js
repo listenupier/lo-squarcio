@@ -17,6 +17,7 @@
   }
   function mestiere(d) {
     return `<div class="c5-classi" role="group" aria-label="Classe">${d.classi.map((c) => tasto('classe5e:' + c.id, c.id === d.classe.id, `<img src="${e(c.icona)}" alt=""><span><b>${e(c.nome)}</b><small>${e(c.ruolo)}</small></span>`, 'c5-classe')).join('')}</div>
+<p class="c5-nota">Non è per sempre: al campo puoi cambiarla, e dal livello 2 averne due.</p>
 ${d.vesti.length > 1 ? `<h3>Abito <small>solo aspetto</small></h3><div class="c5-due">${d.vesti.map((v) => tasto('veste:' + v.id, v.id === d.veste, e(v.nome), 'c5-pillola')).join('')}</div>` : ''}`;
   }
   function passato(d) {
