@@ -157,3 +157,23 @@ test('stella: la rete che ripete, i valori storti, chi esce e chi ospita addorme
 }));
 test('stella, schermo: ogni istante della strofa è canto, silenzio o attesa',()=>{const {versoA}=require('../js/squadra.js'),t=Q.tempi([1000,4000,4000]);assert.equal(versoA(0,t,2300).fase,'attesa');assert.deepEqual(versoA(3500,t,2300),{k:0,fase:'canto',manca:500});assert.deepEqual(versoA(4100,t,2300),{k:0,fase:'silenzio',da:100});assert.equal(versoA(6300,t,2300).k,1);assert.equal(versoA(99999,t,2300).fase,'fine')});
 test('in prima fila si taglia il nodo senza dado e senza scontro',()=>{const S=tavolo(2,'c10_scelta'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c10_sotto_catasta=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/Tagliategli i nodi/.test(x.t));assert.ok(o&&!o.prova&&!o.ok.scontro);assert.equal(o.ok.segno,'c10_condannato_salvo')});
+
+test('indizi: la fila è sempre una sola, nessuna riga è di troppo, e in gruppo nessuno le ha tutte',()=>{
+ const G=CT.GIOCHI.c22_archivio;
+ for(let s=1;s<=300;s++){const L=Q.filaDi(G,'c22_archivio',s),buone=l=>Q.ORDINI.filter(o=>l.every(q=>q.vale(o)));assert.deepEqual(buone(L.regole),[L.dove]);assert.ok(L.servono>=5&&L.servono<=6);assert.equal(L.indizi.length,8);assert.equal(new Set(L.indizi).size,8);
+  for(const q of L.regole)assert.ok(buone(L.regole.filter(x=>x!==q)).length>1,'riga di troppo')}
+ for(let n=1;n<=8;n++){const S=tavolo(n,'c22_archivio',n);for(let i=0;i<n;i++)assert.ok(!fa(S,i,{k:'pronto'}));const v=Object.keys(S.pgs).map(id=>C.vistaGioco(S,id)),L=Q.filaDi(G,'c22_archivio',n);
+  assert.ok(v.every(x=>x.miei.length));assert.deepEqual(new Set(v.flatMap(x=>x.miei)),new Set(L.indizi.slice(0,Math.max(L.servono,n))));if(n>1)assert.ok(v.every(x=>x.miei.length<L.servono));assert.ok(!JSON.stringify(v).includes('"dove"'));
+  let g=0;while(C.gioco(S)&&g++<60){const {pid,...a}=mossa(S);assert.ok(!fa(S,pid,a))}assert.equal(S.c.giochi.c22_archivio,'bene','in '+n);assert.ok(S.c.segni.c22_fila_ricomposta)}
+});
+test('indizi: si scambia, si incide solo d\'accordo, e chi sposta un nome riapre la discussione',()=>{
+ const S=tavolo(3,'c22_archivio',4),g=()=>S.c.gioco;for(let i=0;i<3;i++)fa(S,i,{k:'pronto'});
+ for(const a of [{v:6,posto:0},{v:-1,posto:0},{v:0,posto:6},{v:'0',posto:0},{v:0}])assert.ok(fa(S,0,{k:'metti',...a}));assert.ok(fa(S,0,{k:'incidi',da:0}),'fila non piena');
+ const L=Q.filaDi(CT.GIOCHI.c22_archivio,'c22_archivio',4);L.dove.forEach((p,v)=>fa(S,v%3,{k:'metti',v,posto:p}));
+ const [a,b]=[L.dove[0],L.dove[1]];fa(S,1,{k:'metti',v:0,posto:b});assert.equal(g().fila[a],1,'si scambiano');assert.equal(g().fila[b],0);const giro=g().giro;fa(S,2,{k:'metti',v:0,posto:b});assert.equal(g().giro,giro,'la rete ripete: niente');
+ fa(S,0,{k:'incidi',da:giro});fa(S,1,{k:'incidi',da:giro});assert.equal(g().errori,0);fa(S,2,{k:'metti',v:2,posto:a});assert.deepEqual(g().si,{},'spostato un nome, si ridiscute');fa(S,2,{k:'incidi',da:giro});assert.deepEqual(g().si,{},'un sì vecchio non vale');
+ fa(S,2,{k:'metti',v:1,posto:a});for(let i=0;i<3;i++)fa(S,i,{k:'incidi',da:g().giro});assert.equal(g().errori,1);assert.equal(g().reggono,4);
+ const q=g().giro;fa(S,0,{k:'incidi',da:q});fa(S,1,{k:'incidi',da:q});S.assenti={p2:Date.now()};batti(S);assert.equal(g().errori,2,'chi esce non blocca');
+ for(const i of [0,1])fa(S,i,{k:'incidi',da:g().giro});assert.equal(S.c.giochi.c22_archivio,'male');assert.ok(S.c.segni.c22_fila_persa);
+});
+test('la fila ricomposta porta alla coppa senza dado',()=>{const S=tavolo(2,'c22_archivio'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c22_fila_ricomposta=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=l.map(x=>x.o||x).find(x=>/fate silenzio/.test(x.t));assert.ok(o&&!o.prova);assert.equal(o.ok.vai,'c22_coppa')});

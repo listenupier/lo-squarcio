@@ -167,6 +167,26 @@ const GIOCHI={
     ok:{testo:'Lei dice uno. Due lo dite voi. Al tre Ilwen tace, e il conto va avanti lo stesso, da una bocca all\'altra, come l\'avete imparato fuori. Le mani le si aprono da sole. A trecento le ossa si chiudono, e dentro non c\'è rimasto nessuno.',xp:180,eco:1,segno:'c21_ilwen_salvata',scontro:['ymrik'],vai:'c21_dopo'}}],
    pesi:[{scene:['c21_ritmo'],se:{segno:'c21_conto_tenuto'},vita:.88,testo:'Gaul striscia fuori tempo. Voi no.'}]}
  },
+ c22_archivio:{
+  tipo:'indizi',titolo:'Il nome che manca',
+  testo:'Sotto il registro vuoto c\'è un fregio: sei servi in fila, ognuno con quello che portava ai padroni. I volti sono consumati. Accanto sono incisi cinque nomi, e qualche riga su chi stava dove. Aldous conta le figure, poi i nomi. «Ne manca uno», dice. «Hanno tolto solo lui.»',
+  regola:'Ognuno ha righe diverse sul suo telefono: leggetele ad alta voce. Mettete i nomi al loro posto, e lasciate senza nome il posto giusto. Si incide quando siete tutti d\'accordo.',
+  regolaSolo:'Leggi le righe, metti i nomi al loro posto e lascia senza nome il posto giusto.',
+  comincia:'Guardate il fregio',
+  nomi:['Orsk','Veth','Ummar','Ishel','Dorran','Nibu','Sarre','Tolm','Quen','Hadda'],
+  cose:[{id:'coppa',nome:'la coppa'},{id:'chiave',nome:'la chiave'},{id:'lanterna',nome:'la lanterna'},{id:'pane',nome:'il pane'},{id:'fune',nome:'la fune'},{id:'campana',nome:'la campana'}],
+  parole:{nessuno:'senza nome',righe:'Le tue righe',scegli:'Tocca un nome, poi il suo posto',incidi:'Incidete',incidiSolo:'Incidi',aspetta:'Aspettate',reggono:'Nell\'ultima prova, al posto giusto erano',prove:'Quante prove restano prima che la pietra ceda'},
+  sbaglio:'La pietra si sbriciola sotto lo scalpello. In fondo alla sala qualcuno sospira, con pazienza.',
+  fine:{
+   bene:{segno:'c22_fila_ricomposta',xp:60,titolo:'Sei',testo:'L\'ultima lettera entra nella pietra, e il fregio cambia peso. Adesso sono cinque servi con un nome e uno senza. Guardate in basso, sotto la sesta figura: ha lo scalpello in mano. La frase della parete l\'ha scritta lui.'},
+   male:{segno:'c22_fila_persa',eco:1,titolo:'La pietra cede',testo:'Il fregio si stacca dal muro e va in polvere, dolce, sulla lingua di tutti. Restano sei paia di piedi. Aldous raccoglie un frammento con mezza mano sopra e non sa dove metterlo.'}},
+  poi:{
+   testi:[{scena:'c22_sera',req:{segno:'c22_fila_ricomposta'},testo:'Aldous ripete sottovoce cinque nomi. Dopo il quinto fa una pausa, lunga quanto un nome. Poi ricomincia.'},
+    {scena:'c22_sera',req:{segno:'c22_fila_persa'},testo:'Avete ancora la polvere del fregio nelle pieghe dei vestiti. Aldous la spazzola via piano, dentro una mano, e non la butta.'}],
+   scelte:[{scena:'c22_archivio',t:'Leggete i cinque nomi, e per il sesto fate silenzio',req:{segno:'c22_fila_ricomposta'},prova:null,
+    ok:{testo:'Cinque nomi, uno alla volta. Al sesto tacete, tutti insieme, per il tempo che ci vorrebbe a dirlo. Il silenzio resta nella sala anche dopo. Poi, dalle vasche d\'argento, si sente l\'acqua che si muove.',xp:120,eco:-1,segno:'c22_servi_capiti',vai:'c22_coppa'}}],
+   pesi:[{scene:['c22_archivio','c22_coppa'],se:{segno:'c22_fila_ricomposta'},vita:.9,testo:'Vhaalor chiama i servi. Cinque si voltano verso di voi, invece.'}]}
+ },
  c24_scontro_mente:{
   tipo:'registro',titolo:'Il registro',
   testo:'Nyarlathotep si siede sul pavimento d\'ombra e apre un libro. «La vostra storia», dice. «L\'ho copiata io. Vi leggo qualche riga.» Sorride. «Qualcuna l\'ho migliorata.»',

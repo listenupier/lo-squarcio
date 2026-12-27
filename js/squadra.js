@@ -1,4 +1,4 @@
-/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale), corde (gli adepti di Tuul) e stella (la folla di Ymrath).
+/* Il Baratro — giochi di squadra, seconda serie: lo schermo. Labirinto (la mappa di Ysmera), candele (Noruun) nomi (il rito di Thessalor) , ritmo (la soglia di Dhurgaal) registro (il capo finale), corde (gli adepti di Tuul), stella (la folla di Ymrath) e indizi (il fregio di Dhurgaal).
    Li chiama js/giochi.js, che tiene la cornice comune: carta d'inizio e di fine, «Salta», scosse, suoni.
    Ogni tipo: disegna(campo,v,h) e accaduto(u,v,h). h = {esc,manda,suona,nota,trema,scossa,nome}. Regole in js/squadra5e.js. */
 (function(root){
@@ -239,12 +239,49 @@ function giroF(){
  giraF=root.requestAnimationFrame(giroF);
 }
 function stellaAccaduto(u,v,h){if(u.colto){h.suona('eco',.7);h.scossa('male');if(u.pid!==v.io)h.trema(90)}else if(u.strofa!==undefined)h.suona('campana',.4)}
+/* ---------- indizi ---------- */
+let chiaveD='',sceltoD=null;
+/* le cose scolpite in mano alle figure: tre tratti di scalpello, luce da sinistra in alto */
+const COSE={
+ coppa:'M38 92h24c0 13-5 18-9 20v8h7v5H40v-5h7v-8c-4-2-9-7-9-20z',
+ chiave:'M50 86a9 9 0 1 0 .1 0zM50 91a4 4 0 1 1-.1 0zM47 103h6v22h9v-5h-4v-4h4v-4h-9',
+ lanterna:'M47 84h6v5h7l3 6v24l-3 6H40l-3-6V95l3-6h7zM43 97v20h14V97z',
+ pane:'M34 112c0-14 8-20 16-20s16 6 16 20c0 7-32 7-32 0zM42 99l5 10M50 97l4 11M58 99l3 8',
+ fune:'M50 86c-11 0-18 4-18 9s7 9 18 9 18-4 18-9-7-9-18-9zM50 91c-7 0-11 2-11 4s4 4 11 4 11-2 11-4-4-4-11-4zM32 100c2 5 9 8 18 8s16-3 18-8v6c-2 5-9 8-18 8s-16-3-18-8zM32 110c2 5 9 8 18 8s16-3 18-8v6c-1 3-4 5-8 6l7 5-4 4-9-8h-4c-9 0-16-3-18-7z',
+ campana:'M50 84c3 0 4 2 4 4 7 2 9 9 9 17l4 10H33l4-10c0-8 2-15 9-17 0-2 1-4 4-4zM46 117h8l-4 7z'};
+const servo=(cosa,i)=>{const k=[0,-2,2,1,-1,0][i],corpo=`M${50+k} 14C${38+k} 14 ${35+k} 26 ${37+k} 36C${38+k} 43 ${41+k} 47 ${44+k} 50C30 54 22 66 21 86L17 176H83L79 86C78 66 70 54 ${56+k} 50C${59+k} 47 ${62+k} 43 ${63+k} 36C${65+k} 26 ${62+k} 14 ${50+k} 14Z`;
+ return `<svg viewBox="0 0 100 176" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="${corpo}" fill="#17120e" transform="translate(3 3)" opacity=".7"/><path d="${corpo}" fill="url(#sq-pietra)"/><path d="${corpo}" fill="none" stroke="#e6d3ae" stroke-width="1.2" opacity=".45" transform="translate(-1 -1)"/><path d="M${41+k} 25l17-3M${40+k} 30l20-2M${41+k} 35l17-1M${43+k} 40l12 0" stroke="#2c231b" stroke-width="2" fill="none" opacity=".65"/><path d="M24 84C28 100 34 106 42 107M76 84C72 100 66 106 58 107" stroke="#2c231b" stroke-width="3" fill="none"/><path d="M34 132L30 174M50 134V174M66 132L70 174" stroke="#2c231b" stroke-width="2" opacity=".55"/><circle cx="50" cy="106" r="25" fill="#231b15" opacity=".82"/><path d="${COSE[cosa]}" fill="#e9c98c" stroke="#5a3d1c" stroke-width="1.5" fill-rule="evenodd" stroke-linejoin="round"/></svg>`};
+function indizi(box,v,h){
+ const {esc}=h,solo=v.eroi.length<2;if(chiaveD!==v.partita||!box.firstChild){chiaveD=v.partita;sceltoD=null;
+  box.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sq-pietra" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#b8a78c"/><stop offset=".45" stop-color="#7d6e5b"/><stop offset="1" stop-color="#3d352c"/></linearGradient></defs></svg><div class="sq-alto"><b></b><span></span></div><div class="sq-fregio"></div><div class="sq-mucchio"></div><aside class="sq-righe"></aside><div class="sq-incidi"></div>'}
+ if(!v.via)return;const $=s=>box.querySelector(s),metti=(e,t)=>{if(e._h!==t){e._h=t;e.innerHTML=t}};
+ $('.sq-alto b').textContent=v.reggono===null?v.parole.scegli:`${v.parole.reggono} ${v.reggono||'zero'}`;
+ metti($('.sq-alto span'),Array.from({length:v.max},(_,i)=>`<i class="${i<v.max-v.errori?'on':''}"></i>`).join(''));$('.sq-alto span').setAttribute('aria-label',`${v.parole.prove}: ${v.max-v.errori}`);
+ metti($('.sq-fregio'),v.posti.map(p=>`<button type="button" data-sq="posto-fila" data-p="${p.p}" class="${p.v===null?'':'pieno'}${p.vuoto?' vuoto':''}${p.v!==null&&p.v===sceltoD?' scelto':''}" aria-label="Posto ${p.p+1}, ${esc(p.cosa.nome)}${p.nome?': '+esc(p.nome):''}">${servo(p.cosa.id,p.p)}<b>${esc(p.nome)}</b></button>`).join(''));
+ metti($('.sq-mucchio'),v.mucchio.map(q=>`<button type="button" data-sq="nome" data-v="${q.v}" aria-pressed="${q.v===sceltoD}" class="${q.vuoto?'vuoto':''}">${esc(q.nome)}</button>`).join(''));
+ metti($('.sq-righe'),`${solo?'':`<h4>${esc(v.parole.righe)}</h4>`}${v.miei.map(t=>`<p>${esc(t)}</p>`).join('')}${(v.grida||[]).map(q=>`<p class="altrui"><b>${esc(q.nome)}</b> ${esc(q.testo)}</p>`).join('')}`);
+ const chiSi=v.si&&v.mancano.length;
+ metti($('.sq-incidi'),v.fine||!v.piena?'':chiSi?`<p>${esc(v.parole.aspetta)} ${esc(v.mancano.join(', '))}</p>`:`<button type="button" class="gi-b" data-sq="incidi">${esc(solo?v.parole.incidiSolo:v.parole.incidi)}</button>${v.mancano.length<v.eroi.length?`<p>${esc(v.parole.aspetta)} ${esc(v.mancano.map(n=>n===h.nome(v.io)?'te':n).join(', '))}</p>`:''}`);
+}
+function indiziAccaduto(u,v,h){
+ if(u.metti!==undefined){h.suona('gettone',.4);if(sceltoD===u.metti)sceltoD=null}
+ else if(u.incisa){sceltoD=null;if(u.giusta){h.suona('segreto',.6);h.nota(392)}else{h.suona('eco',.7);h.trema(160);h.scossa('male')}}
+}
+/* si tocca un nome, poi un posto; toccando un posto pieno si prende in mano il nome che c'è */
+function toccoFila(b,v,h){
+ if(b.dataset.sq==='nome'){const n=+b.dataset.v;sceltoD=sceltoD===n?null:n;h.suona('tocca',.3);return h.ridisegna()}
+ const p=+b.dataset.p,qui=v.posti[p].v;
+ if(sceltoD===null||sceltoD===qui){sceltoD=sceltoD===qui?null:qui;h.suona('tocca',.3);return h.ridisegna()}
+ const n=sceltoD;sceltoD=null;h.manda({k:'metti',v:n,posto:p});h.ridisegna();
+}
 function tocco(b,v,h){const k=b.dataset.sq;if(k==='colpo'||k==='passi')return;h.trema(12);
  if(k==='passo')return h.manda({k,v:+b.dataset.v,da:v.pos});
  if(k==='accendi'){b.disabled=true;root.setTimeout(()=>{if(v&&!v.fine)b.disabled=false},900);return h.manda({k,v:+b.dataset.v})} // se le regole dicono di no, il bottone torna
  if(k==='dici'){for(const x of b.parentNode.children)x.disabled=true;b.classList.add('detto');return h.manda({k,v:+b.dataset.v,da:v.turno})}
  if(k==='voto'){h.suona('gettone',.4);return h.manda({k,v:+b.dataset.v,da:v.qui})}
  if(k==='posto'){h.suona('gettone',.35);return h.manda({k,v:+b.dataset.v,da:v.battuta})}
+ if(k==='nome'||k==='posto-fila')return toccoFila(b,v,h);
+ if(k==='incidi'){b.disabled=true;return h.manda({k,da:v.giro})}
  if(k==='ora'){b.disabled=true;return h.manda({k,da:v.battuta})}
  h.manda({k})}
 /* da tastiera, nella folla: si cammina finché spazio o Invio restano giù; se la finestra perde il dito, ci si ferma */
@@ -253,5 +290,5 @@ for(const ev of ['keydown','keyup'])doc.addEventListener(ev,e=>{if((e.key===' '|
 root.addEventListener('blur',()=>{premutoF=false});
 /* da tastiera: spazio o Invio al momento giusto */
 doc.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&vR&&vR.tipo==='ritmo'&&vR.via&&!vR.fine&&doc.querySelector('#squadra:not([hidden])[data-tipo=ritmo]:not(.coperto)')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();colpisci()}});
-root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto},stella:{disegna:stella,accaduto:stellaAccaduto}}};
+root.SQ_SQUADRA={posti,alta,tocco,tipi:{labirinto:{disegna:labirinto,accaduto:labirintoAccaduto},candele:{disegna:candele,accaduto:candeleAccaduto},nomi:{disegna:nomi,accaduto:nomiAccaduto},ritmo:{disegna:ritmo,accaduto:ritmoAccaduto},registro:{disegna:registro,accaduto:registroAccaduto},corde:{disegna:corde,accaduto:cordeAccaduto},stella:{disegna:stella,accaduto:stellaAccaduto},indizi:{disegna:indizi,accaduto:indiziAccaduto}}};
 })(typeof window!=='undefined'?window:globalThis);

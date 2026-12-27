@@ -6,6 +6,7 @@
    «registro»: frasi sulla storia di questo tavolo, vere o cambiate; si risponde tutti insieme.
    «corde»: uno tiene la testa fuori e vede il guardiano, gli altri sott'acqua vedono le corde; il via lo dà chi vede.
    «stella»: si cammina finché la folla canta e ci si ferma quando tace; uno solo vede arrivare il silenzio.
+   «indizi»: una fila da ricostruire; ogni telefono ha indizi diversi, e si incide solo se sono tutti d'accordo.
    js/giochi5e.js li chiama attraverso TIPI; contenuti in js/content/giochi_v2.js, schermo in js/squadra.js.
    Ogni tipo: nuovo() stato di partenza, agisci(G,g,x,S) -> {errore}|{nulla}|{g,segna?,effetto?}, vista(), dette() e compagno() per la demo e le prove. */
 (function(root){
@@ -366,6 +367,74 @@ const STELLA={
   return null}
 };
 
-const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA},tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
+/* ---------- indizi ---------- */
+/* Sei posti in fila, cinque nomi e un posto senza nome. Ogni telefono ha indizi suoi: da soli non bastano a nessuno, insieme lasciano una fila sola.
+   Il tavolo è uno: chiunque sposta, e si incide solo quando sono tutti d'accordo sulla stessa fila. */
+const FILA=6,PROVE=3,NESSUNO=FILA-1;
+const permuta=n=>n?permuta(n-1).flatMap(p=>Array.from({length:n},(_,i)=>[...p.slice(0,i),n-1,...p.slice(i)])):[[]];
+/* un indizio: vale(dove) con dove[nome]=posto. Le parole nascono qui, così non possono dire altro da quello che la regola controlla */
+function indizi(G,nomi,cose){
+ const l=[],n=i=>i===NESSUNO?'chi non ha nome':nomi[i],N=i=>i===NESSUNO?'Chi non ha nome':nomi[i],tutti=[...Array(FILA).keys()];
+ for(const a of tutti){
+  l.push({tipo:'capo',testo:`${N(a)} stava a un capo della fila.`,vale:d=>d[a]===0||d[a]===FILA-1},{tipo:'mezzo',testo:`${N(a)} aveva qualcuno da tutte e due le parti.`,vale:d=>d[a]>0&&d[a]<FILA-1});
+  for(const b of tutti)if(a!==b){
+   l.push({tipo:'subito',testo:`${N(a)} stava subito a sinistra di ${n(b)}.`,vale:d=>d[b]-d[a]===1},{tipo:'prima',testo:`${N(a)} stava più a sinistra di ${n(b)}.`,vale:d=>d[a]<d[b]});
+   if(a<b)l.push({tipo:'lontani',testo:`${N(a)} e ${n(b)} non stavano vicini.`,vale:d=>Math.abs(d[a]-d[b])>1},{tipo:'uno',testo:`Tra ${n(a)} e ${n(b)} c'era una persona sola.`,vale:d=>Math.abs(d[a]-d[b])===2})}
+  for(const p of tutti){
+   l.push({tipo:'accanto',testo:`${N(a)} stava accanto a chi portava ${G.cose[cose[p]].nome}.`,vale:d=>Math.abs(d[a]-p)===1});
+   for(const q of tutti)if(p<q)l.push({tipo:'nega',testo:`${N(a)} non portava né ${G.cose[cose[p]].nome} né ${G.cose[cose[q]].nome}.`,vale:d=>d[a]!==p&&d[a]!==q},{tipo:'oppure',testo:`${N(a)} portava ${G.cose[cose[p]].nome} o ${G.cose[cose[q]].nome}.`,vale:d=>d[a]===p||d[a]===q})}}
+ return l;
+}
+const file={},ORDINI=permuta(FILA);
+/* La fila di questa partita e i suoi indizi: i primi `servono` bastano e nessuno di loro è di troppo; quelli dopo aiutano, e ci sono perché in otto ognuno abbia il suo. */
+function filaDi(G,id,seme){
+ const k=id+':'+seme;if(file[k])return file[k];const r=caso('fila:'+k),nomi=mescola(G.nomi,r).slice(0,FILA-1),cose=mescola([...Array(FILA).keys()],r),dove=mescola([...Array(FILA).keys()],r),veri=indizi(G,nomi,cose).filter(q=>q.vale(dove));
+ for(;;){
+  const scelti=[],tipi={};let restano=ORDINI;
+  for(const q of mescola(veri,r)){if(restano.length===1)break;if((tipi[q.tipo]||0)>=2)continue;const dopo=restano.filter(q.vale);if(dopo.length===restano.length||dopo.length<restano.length*.12)continue;tipi[q.tipo]=(tipi[q.tipo]||0)+1;scelti.push(q);restano=dopo}
+  if(restano.length>1)continue;
+  for(const q of scelti.slice())if(ORDINI.filter(o=>scelti.every(s=>s===q||s.vale(o))).length===1)scelti.splice(scelti.indexOf(q),1);
+  if(scelti.length<5||scelti.length>6)continue;
+  const aiuti=mescola(veri.filter(q=>!scelti.includes(q)&&['lontani','nega','prima','mezzo'].includes(q.tipo)),r).slice(0,8-scelti.length);
+  return file[k]={nomi,cose,dove,servono:scelti.length,indizi:[...scelti,...aiuti].map(q=>q.testo),regole:scelti};
+ }
+}
+const mieiIndizi=(L,i,n)=>L.indizi.slice(0,Math.max(L.servono,n)).filter((_,j)=>j%n===i);
+const INDIZI={
+ nuovo:()=>({via:false,pronti:{},fila:Array(FILA).fill(null),giro:0,si:{},errori:0,reggono:null}),
+ agisci(G,g,x,S){
+  const ids=x.m.map(p=>p.id),L=filaDi(G,g.id,S.c.seme);
+  if(x.k==='pronto'){if(g.via)return{nulla:true};g.pronti[x.pid]=1}
+  if(!g.via){if(!ids.length||!ids.every(i=>g.pronti[i]))return x.k==='pronto'?{g}:x.k==='batti'?{nulla:true}:{errore:'Aspettate che siano tutti pronti'};g.via=true;return{g,segna:{via:true}}}
+  if(x.k==='metti'){
+   if(!Number.isInteger(x.v)||x.v<0||x.v>=FILA||!Number.isInteger(x.posto)||x.posto<0||x.posto>=FILA)return{errore:'Posto non valido'};
+   const da=g.fila.indexOf(x.v);if(da===x.posto)return{nulla:true};
+   /* se il posto è preso, i due si scambiano; se il nome veniva dal mucchio, l'altro ci torna */
+   const era=g.fila[x.posto];g.fila[x.posto]=x.v;if(da>=0)g.fila[da]=era;g.si={};g.giro++;return{g,segna:{pid:x.pid,metti:x.v}};
+  }
+  if(x.k==='incidi'){if(x.da!==g.giro)return{nulla:true};if(g.fila.includes(null))return{errore:'Manca ancora qualcuno nella fila'};if(g.si[x.pid])return{nulla:true};g.si[x.pid]=1}
+  else if(x.k!=='batti')return{errore:'Azione non disponibile'};
+  /* anche al battito: se chi doveva dire sì se n'è andato, gli altri non restano fermi */
+  if(!ids.length||!ids.every(i=>g.si[i]))return x.k==='incidi'?{g}:{nulla:true};
+  g.reggono=g.fila.filter((v,p)=>L.dove[v]===p).length;g.si={};g.giro++;const giusta=g.reggono===FILA;
+  if(giusta)g.fine='bene';else if(++g.errori>=PROVE)g.fine='male';
+  return{g,segna:{incisa:true,giusta,reggono:g.reggono},...(giusta?{}:{effetto:{eco:1}})};
+ },
+ vista(G,g,m,pid,S){
+  const L=filaDi(G,g.id,S.c.seme),ids=m.map(p=>p.id),i=Math.max(0,ids.indexOf(pid)),n=Math.max(1,ids.length),nome=v=>v===NESSUNO?G.parole.nessuno:L.nomi[v];
+  return{via:g.via,pronto:!!g.pronti[pid],pronti:ids.filter(p=>g.pronti[p]).length,giro:g.giro,posti:g.fila.map((v,p)=>({p,v,nome:v===null?'':nome(v),vuoto:v===NESSUNO,cosa:G.cose[L.cose[p]]})),
+   mucchio:[...Array(FILA).keys()].filter(v=>!g.fila.includes(v)).map(v=>({v,nome:nome(v),vuoto:v===NESSUNO})),miei:mieiIndizi(L,i,n),piena:!g.fila.includes(null),si:!!g.si[pid],mancano:m.filter(p=>!g.si[p.id]).map(p=>p.nome),
+   reggono:g.reggono,errori:g.errori,max:PROVE,sbaglio:G.sbaglio,parole:G.parole};
+ },
+ /* i compagni finti leggono ad alta voce tutto quello che hanno */
+ dette(G,g,m,pid,S){if(!g.via||g.fine)return[];const L=filaDi(G,g.id,S.c.seme),n=m.length;return m.flatMap((p,i)=>p.id===pid?[]:mieiIndizi(L,i,n).map(testo=>({nome:p.nome,testo})))},
+ compagno(G,g,m,salvo,S){if(!g.via)return m.filter(p=>p.id!==salvo&&!g.pronti[p.id]).map(p=>({pid:p.id,k:'pronto'}))[0]||null;
+  if(g.fine)return null;const altri=m.filter(p=>p.id!==salvo);
+  if(salvo&&m.some(p=>p.id===salvo)){const p=g.si[salvo]&&altri.find(p=>!g.si[p.id]);return p?{pid:p.id,k:'incidi',da:g.giro}:null}
+  const L=filaDi(G,g.id,S.c.seme),v=L.dove.findIndex((p,v)=>g.fila[p]!==v);if(v>=0)return{pid:altri[v%altri.length].id,k:'metti',v,posto:L.dove[v]};
+  const p=altri.find(p=>!g.si[p.id]);return p?{pid:p.id,k:'incidi',da:g.giro}:null}
+};
+
+const API={TIPI:{labirinto:LABIRINTO,candele:CANDELE,nomi:NOMI,ritmo:RITMO,registro:REGISTRO,corde:CORDE,stella:STELLA,indizi:INDIZI},filaDi,ORDINI,tempi,lunga,META,STROFE,guardati,misura,CORDE_N,scegliRighe,RIGHE,GIRI,TIENE,quantiNomi,TEMPO,TOLLERA,caso,mescola,pianta,passo,distanze,mieDirezioni,giriDi,DIR,OSPITE,PASSO,PAUSA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_SQUADRA5E=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
