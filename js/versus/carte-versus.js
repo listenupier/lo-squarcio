@@ -14,6 +14,7 @@
   const FINESTRA_MS = 12000; // finestra per intervenire (scelta di Pietro): parte quando chi combatte dice «Combatti»
   const EROE_MS = 60000;     // tempo di chi combatte per leggere, giocare carte e cercare aiuto
   const RISPOSTA_MS = 30000; // tempo che gli resta almeno dopo ogni carta giocata da altri
+  const SCOMMESSE_MS = 6000; // se resta solo chi può scommettere
   const PATTO_MS = 20000;    // risposta a un patto
   const SCAMBIO_MS = 30000;  // risposta a uno scambio
   const PREP_MS = 90000;     // prima del primo turno: guardare le carte e vestirsi
@@ -151,6 +152,34 @@
     predone: { id: 'predone', nome: 'Il Predone Drakan', testo: 'Da Caldrith Venn vende a valore pieno anche le carte in eccesso.', pegnoPieno: true }
   };
 
+  /* ---------- Le Leggi del Baratro: ne vale sempre una, per tutti. Ogni crepa la cambia ---------- */
+  const LEGGI = [
+    { id: 'marea', nome: 'Marea nera', testo: 'Chi perde uno scontro perde 2 Sanità in più. Chi vince pesca un Reliquiario in più.', fugaSan: 2, premio: 1 },
+    { id: 'fame', nome: 'Il pozzo ha fame', testo: 'Le creature hanno +3. Ma chi vince scende di uno strato in più.', forzaCreature: 3, strati: 1 },
+    { id: 'corde', nome: 'Corde gemelle', testo: 'Chi aiuta e vince scende anche lui di uno strato.', alleatoScende: true },
+    { id: 'svendita', nome: 'Venn svende', testo: 'Uno strato costa 600 lumite invece di 1000.', costoStrato: 600 },
+    { id: 'silenzio', nome: 'Silenzio di pietra', testo: 'Nessuno può giocare Sussurri.', muto: true },
+    { id: 'occhi', nome: 'Occhi nel buio', testo: 'Le mani sono scoperte: tutti vedono le carte di tutti.', scoperte: true },
+    { id: 'ultimi', nome: 'Gli ultimi per primi', testo: 'Chi è più in alto di tutti ha +4 in scontro.', ultimo: 4 },
+    { id: 'pioggia', nome: 'Pioggia di lumite', testo: 'Tutti ricevono 200 lumite, e le scommesse pagano il doppio.', dono: 200, scommesse: 2 }
+  ];
+  const CREPE_MAX = 7; // alla settima il fondo sale: il Guardiano si sfida da qualunque strato
+  const POSTA = 100;   // quanto si punta su uno scontro altrui
+  const LUMITE_INIZIO = 300;
+
+  /* ---------- I debiti: a testa uno, segreto. Chi lo paga scende di uno strato e pesca ---------- */
+  const DEBITI = [
+    { id: 'mano_amica', nome: 'La mano amica', ev: 'aiuto', n: 2, testo: 'Aiuta qualcuno a vincere 2 scontri.' },
+    { id: 'lama', nome: 'La lama nascosta', ev: 'inganno', n: 1, testo: 'Gioca un inganno: Voltafaccia, Cappio reciso o Lusinga.' },
+    { id: 'rovina', nome: 'La rovina altrui', ev: 'rovina', n: 1, testo: 'Rinforza una creatura in uno scontro altrui, e fai perdere chi combatte.' },
+    { id: 'azzardo', nome: 'L\'azzardo', ev: 'scommessa', n: 3, testo: 'Vinci 3 scommesse.' },
+    { id: 'solitario', nome: 'La corda sola', ev: 'solo', n: 3, testo: 'Vinci 3 scontri senza aiuto.' },
+    { id: 'corona', nome: 'La corona spezzata', ev: 'signore', n: 1, testo: 'Abbatti un Signore di strato.' },
+    { id: 'lingua', nome: 'La lingua nera', ev: 'sussurro', n: 2, testo: 'Gioca 2 Sussurri sui rivali.' },
+    { id: 'catena', nome: 'La catena corta', ev: 'bestia', n: 2, testo: 'Vinci 2 scontri con una bestia al guinzaglio.' },
+    { id: 'preda', nome: 'La preda', ev: 'fuga', n: 2, testo: 'Fuggi sano e salvo 2 volte.' }
+  ];
+
   /* ---------- Composizione dei mazzi (copie per carta) ---------- */
   const SOGLIE = [
     // Poco più di metà creature: il resto è interazione (Sussurri, potenziamenti, richiami, tradimenti)
@@ -164,6 +193,9 @@
     ...MONOUSO.map((c) => [c.id, 2]),
     ['borsa_di_lumite', 3], ['scrigno_del_naufrago', 2], ['scorciatoia', 2], ['mano_lesta', 2]
   ];
+
+  /* una creatura battuta si può incatenare: morde per te, finché il tuo dado non fa 1 */
+  const bonusBestia = (uid) => { const c = carta(uid); return c && c.tipo === 'creatura' && c.ruolo !== 'capo' && !c.guardiano ? Math.max(1, Math.min(4, Math.round(c.forza / 4))) : 0; };
 
   const CARTE = {};
   const INGANNI = [
@@ -186,7 +218,8 @@
   function componi(lista) { const out = []; for (const [id, n] of lista) for (let i = 1; i <= n; i++) out.push(id + '#' + i); return out; }
 
   const SQ_VSCARTE = {
-    STRATI, SAN_MAX, SAN_RITORNO, MANO_MAX, COSTO_STRATO, FINESTRA_MS, EROE_MS, RISPOSTA_MS, PATTO_MS, SCAMBIO_MS, PREP_MS, STIGMI, STIGMI_CASUALI, STIGMI_MAX, VOCAZIONI,
+    STRATI, SAN_MAX, SAN_RITORNO, MANO_MAX, COSTO_STRATO, FINESTRA_MS, EROE_MS, RISPOSTA_MS, SCOMMESSE_MS, PATTO_MS, SCAMBIO_MS, PREP_MS, STIGMI, STIGMI_CASUALI, STIGMI_MAX, VOCAZIONI,
+    LEGGI, DEBITI, CREPE_MAX, POSTA, LUMITE_INIZIO, bonusBestia,
     CARTE, GUARDIANO, GUARDIANI, CREATURE, SUSSURRI, POTENZIAMENTI, EQUIP, MONOUSO,
     carta, idDi, testoFerita, pregio, mazzoSoglie: () => componi(SOGLIE), mazzoReliquiari: () => componi(RELIQUIARI)
   };

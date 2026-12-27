@@ -91,8 +91,12 @@
     if (V.tiro && V.tiro.n !== APP.tiroVisto) { APP.tiroVisto = V.tiro.n; mostraTiro(V.tiro, prima && prima.scontro); }
     const ioP = prima && prima.fase === 'gioco' && prima.giocatori.find((g) => g.id === V.io), ioO = io();
     if (ioP && ioO && ioP.strato !== ioO.strato && V.fase === 'gioco') mostraStrato(ioO.strato, ioO.strato > ioP.strato);
-    if (V.prep && prima && !prima.prep && ioO) mostraMano(ioO);
+    if (V.prep && prima && !prima.prep && ioO) { APP.leggeVista = V.leggeN; mostraMano(ioO); mostraLegge(V); }
+    if (!prima) { APP.leggeVista = V.leggeN; APP.pagatoVisto = V.pagato ? V.pagato.n : 0; APP.giocataVista = V.giocata ? V.giocata.n : 0; }
+    if (V.giocata && V.giocata.n !== APP.giocataVista) { APP.giocataVista = V.giocata.n; setTimeout(() => lancia(V.giocata), 60); }
     if (V.scambio && V.scambio.a === V.io && !(prima && prima.scambio)) { vibra([40, 40, 40]); suona('gettone', .7); }
+    if (V.fase === 'gioco' && V.leggeN !== APP.leggeVista) { APP.leggeVista = V.leggeN; mostraLegge(V); }
+    if (V.pagato && V.pagato.n !== APP.pagatoVisto) { APP.pagatoVisto = V.pagato.n; mostraDebito(V.pagato); }
     const mio = V.fase === 'gioco' && !V.prep && V.turno && V.turno.chi === V.io;
     if (mio && (!prima || !prima.turno || prima.prep || prima.turno.chi !== V.io)) { vibra([80, 60, 80]); suona('pronto', .7); }
     // Finestra: se posso intervenire, avviso (una volta per finestra)
@@ -116,7 +120,7 @@
   const coda = []; let ora = null, oraT = null;
   function momento(m) {
     coda.push(m);
-    while (coda.length > 2) { const i = coda.findIndex((x) => !x.mio); if (i < 0) break; coda.splice(i, 1); }
+    while (coda.length > 3) { const i = coda.findIndex((x) => !x.mio); if (i < 0) break; coda.splice(i, 1); }
     if (!ora) prossimo();
   }
   function chiudiMomento() { clearTimeout(oraT); ora = null; document.querySelectorAll('.mom').forEach((e) => { e.classList.remove('on'); e.innerHTML = ''; }); }
@@ -132,12 +136,13 @@
     const V = APP.V, tu = t.eroe === V.io, mio = tu || !!(sc && (sc.alleato === V.io)) || (t.fughe || []).some((f) => f.id === V.io);
     const e = gioc(t.eroe), cr = sc && K.carta(sc.creature[0].uid), chi = tu ? 'Tu' : corto(t.eroe);
     const fughe = (t.fughe || []).map((f) => `<div class="ti-fuga">${f.certa || !D3 ? '' : D3.html(f.dado)}<p>${esc(f.id === V.io ? 'Fuggi' : corto(f.id) + ' fugge')}: ${f.certa ? 'sparisce nel fumo d\'ambra' : `${f.tot} su ${f.cd}`}<b class="${f.ok ? 'su' : 'giu'}">${f.ok ? 'Salvo' : 'Preso'}</b></p></div>`).join('');
+    const puntate = (t.scommesse || []).length ? `<p class="ti-punt">${t.scommesse.map((x) => `${esc(x.id === V.io ? 'Tu' : corto(x.id))} <b class="${x.preso ? 'su' : 'giu'}">${x.preso ? '+' + x.vince : '−' + K.POSTA}</b>`).join('')}</p>` : '';
     momento({
       mio, ms: fughe ? 6200 : 4000,
       html: `<div class="ti ${t.vinto ? 'vinto' : 'perso'}">
         ${e ? `<img class="ti-volto" src="${esc(volto(e))}" alt="">` : ''}${cr && cr.img ? `<img class="ti-volto ti-cr" src="${esc(imgUrl(cr.img))}" alt="">` : ''}
         <div class="ti-c"><div class="ti-dadi"><div>${F.d6(t.dadoEroe)}<p>${esc(chi)}</p><b class="ti-n">${t.forzaEroe}</b></div><i>contro</i><div>${F.d6(t.dadoCreature, 'c')}<p>${esc(cr ? cr.nome : 'Creature')}</p><b class="ti-n">${t.forzaCreature}</b></div></div>
-        <p class="ti-esito">${t.vinto ? 'Vittoria' : 'Sconfitta'}</p>${fughe ? `<div class="ti-fughe">${fughe}</div>` : ''}</div></div>`,
+        ${t.vinto ? '<svg class="ti-taglio" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M96 6C74 30 40 62 4 95 44 68 78 38 96 6Z"/><path d="M88 30C70 50 48 72 22 92 52 76 76 54 88 30Z"/></svg>' : ''}<p class="ti-esito">${t.vinto ? 'Vittoria' : 'Sconfitta'}</p>${t.bestia ? `<p class="ti-bestia">${esc(K.carta(t.bestia).nome)} spezza la catena e si rivolta!</p>` : ''}${puntate}${fughe ? `<div class="ti-fughe">${fughe}</div>` : ''}</div></div>`,
       fatto(el) {
         if (D3) el.querySelectorAll('canvas.d3').forEach((cv) => setTimeout(() => D3.anima(cv, 1300), 1500));
         const v = mio ? 1 : .55; suona('dado_lancio', .8 * v); setTimeout(() => { suona('dado_ferma', .9 * v); suona(t.vinto ? 'colpo_lama' : 'colpo_duro', .7 * v); }, 1050);
@@ -164,8 +169,33 @@
       fatto() { for (let i = 0; i <= n; i++) setTimeout(() => ora && suona('carta_gira', .5), 900 + i * 260); }
     });
   }
+  /* si scende appesi alla corda: il pozzo scorre dietro il mio volto */
   function mostraStrato(n, giu) {
-    momento({ mio: true, ms: 1900, html: `<div class="st ${giu ? 'giu' : 'su'}"><img src="${esc(fondo(n))}" alt=""><p>${giu ? 'Scendi allo strato' : 'Risali allo strato'} ${n}</p><h2>${esc(K.STRATI[n - 1])}</h2></div>` });
+    momento({ mio: true, ms: 2300, html: `<div class="st ${giu ? 'giu' : 'su'}"><div class="st-pozzo"><img src="art/home/verticale.webp" alt=""></div><img class="st-fondo" src="${esc(fondo(n))}" alt=""><span class="st-corda"><img src="${esc(volto(io()))}" alt=""></span><div><p>${giu ? 'Scendi allo strato' : 'Risali allo strato'} ${n}</p><h2>${esc(K.STRATI[n - 1])}</h2></div></div>`, fatto() { suona(giu ? 'livello' : 'fuga', .6); } });
+  }
+  const CREPA = '<svg class="crepa" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M0 96 38 88 61 104 96 82 128 97 152 78 190 101 214 86 247 108 281 90 312 103 347 84 372 98 400 90"/><path pathLength="1" d="M96 82 88 52 104 30 97 0M190 101 182 134 199 158 188 200M281 90 296 58 284 34 301 0M247 108 262 141 251 166 270 200M38 88 27 128 41 160 30 200M347 84 361 50 352 22 366 0"/></svg>';
+  function mostraLegge(V) {
+    const l = R.leggeDi(V), sale = V.crepe === K.CREPE_MAX; if (!l.id) return;
+    momento({
+      mio: true, ms: 4200,
+      html: `<div class="le">${V.crepe ? CREPA : ''}<p>${V.crepe ? esc(V.crepaPer.replace(/ \(bot\)/g, '')) + (sale ? '. È la settima crepa' : `. Crepa ${Math.min(V.crepe, K.CREPE_MAX)} di ${K.CREPE_MAX}`) : 'Una Legge vale per tutti, finché non si apre una crepa'}</p><h2>${sale ? 'Il fondo sale' : esc(l.nome)}</h2><p class="le-t">${sale ? `${esc(guard().nome)} si sfida da qualunque strato. E intanto: ${esc(l.testo)}` : esc(l.testo)}</p></div>`,
+      fatto(el) { if (V.crepe) { suona('colpo_duro', .9); vibra([60, 30, 140]); el.firstElementChild.classList.add('trema'); } else suona('campana', .6); }
+    });
+  }
+  function mostraDebito(x) {
+    const q = K.DEBITI.find((k) => k.id === x.id), g = gioc(x.chi), mio = x.chi === APP.V.io;
+    momento({ mio, ms: 3400, html: `<div class="de"><img src="${esc(volto(g))}" alt=""><div><p>${mio ? 'Debito pagato. Ne hai già un altro' : esc(corto(x.chi)) + ' aveva un debito segreto'}</p><h2>${esc(q.nome)}</h2><p class="le-t">${esc(q.testo)}</p></div></div>`, fatto() { suona('gettone', .8); } });
+  }
+  /* una carta giocata parte da chi la gioca e colpisce il bersaglio: tutti vedono chi è stato */
+  function lancia(x) {
+    const V = APP.V, c = K.carta(x.uid), sc = $('#z-scena'), da = document.querySelector(`#z-riv [data-v="rivale:${CSS.escape(x.chi)}"]`); if (!c || !sc || !da || !da.animate) return;
+    const su = gioc(x.su) && document.querySelector(`#z-riv [data-v="rivale:${CSS.escape(x.su)}"]`), A = da.getBoundingClientRect(), Z = (su || sc).getBoundingClientRect();
+    const e = document.createElement('div'); e.className = 'volo'; e.innerHTML = `${F.arte(c)}<b>${esc(c.nome)}${c.bonus ? ` ${c.bonus > 0 ? '+' : ''}${c.bonus}` : ''}</b><i>${esc(x.chi === V.io ? 'Tu' : corto(x.chi))}</i>`; document.body.appendChild(e);
+    const w = e.offsetWidth, h = e.offsetHeight, x0 = A.left + 20, y0 = A.top - h / 3, cx = innerWidth * .5 - w / 2, cy = Math.max(6, innerHeight * .36 - h / 2);
+    const x1 = su ? Z.left + 10 : Z.left + Z.width * (x.su === 'eroe' ? .16 : .78) - w / 2, y1 = Z.top + Z.height * (su ? 0 : .3) - h / 4;
+    suona('carta_gira', .7);
+    e.animate([{ transform: `translate(${x0}px,${y0}px) scale(.3) rotate(-14deg)`, opacity: 0 }, { transform: `translate(${cx}px,${cy}px) scale(1) rotate(-3deg)`, opacity: 1, offset: .24, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translate(${cx}px,${cy}px) scale(1.02) rotate(-2deg)`, opacity: 1, offset: .7, easing: 'cubic-bezier(.7,0,.9,.4)' }, { transform: `translate(${x1}px,${y1}px) scale(.35) rotate(10deg)`, opacity: .9, offset: .93 }, { transform: `translate(${x1}px,${y1}px) scale(.3)`, opacity: 0 }], { duration: 1900 }).onfinish = () => e.remove();
+    setTimeout(() => { suona('colpo_duro', .5); const t = su || sc; t.classList.remove('trema'); void t.offsetWidth; t.classList.add('trema'); }, 1740); setTimeout(() => e.remove(), 2500);
   }
 
   /* ---------- prima del gioco ---------- */
@@ -178,7 +208,7 @@
       <div class="pr-col">
       <a class="via pr-torna" href="index.html${NET.LOCALE ? '?locale' : ''}">Il Baratro</a>
       <h1>La Corsa al Fondo</h1>
-      <p class="pr-tag">Caldrith Venn ha promesso un desiderio a chi tocca per primo il fondo. Gli altri sono rivali.</p>
+      <p class="pr-tag">Gioco di carte, tutti contro tutti, da 2 a 6 amici, un telefono a testa. Vince chi tocca per primo il fondo: compra aiuti, scommetti sui rivali, tradiscili.</p>
       <label class="pr-nome"><span>Il tuo nome</span><input id="nome" maxlength="18" autocomplete="off" value="${esc(LS.get('nome') || '')}" placeholder="Come ti chiamano"></label>
       <div class="vocs" role="radiogroup" aria-label="Vocazione">${[SORTE].concat(Object.values(K.VOCAZIONI)).map((x) => `<button type="button" class="voc" role="radio" aria-checked="${x.id === v.id}" aria-label="${esc(x.nome)}" data-a="voc" data-v="${x.id}">${x.id === 'sorte' ? F.DORSO : `<img src="${F.voltoDi(x.id, 0)}" alt="">`}</button>`).join('')}</div>
       <p class="voc-t"><b>${esc(v.nome)}</b> ${esc(v.testo)}</p>
@@ -217,9 +247,9 @@
 
   function vTesta() {
     const V = APP.V, me = io(), sc = V.scontro, mio = V.turno.chi === V.io;
-    const chi = V.prep ? 'La corsa sta per cominciare' : sc && sc.patto && sc.patto.a === V.io && !sc.alleato ? 'Ti offrono un patto' : mio ? 'Tocca a <i>te</i>' : `Tocca a <i>${esc(corto(V.turno.chi))}</i>`;
+    const chi = V.prep ? 'Preparati' : sc && sc.patto && sc.patto.a === V.io && !sc.alleato ? 'Ti offrono un patto' : mio ? 'Tocca a <i>te</i>' : `Tocca a <i>${esc(corto(V.turno.chi))}</i>`;
     const t = (v, n) => `<button type="button" data-a="foglio" data-v="${v}"${APP.foglio && APP.foglio.t === v ? ' aria-current="true"' : ''}>${n}</button>`;
-    return `<p class="te-lum" title="La tua lumite">${F.LUMITE}${me.lumite}</p><h1>${chi}</h1><nav>${t('diario', 'Diario')}${t('regole', 'Regole')}${t('tavolo', 'Tavolo' + (APP.statoOk === false ? '<s></s>' : ''))}<button type="button" class="te-suono${SFX && SFX.on ? '' : ' no'}" data-a="suono" aria-label="Suono" aria-pressed="${!!(SFX && SFX.on)}">♪</button></nav>`;
+    return `<p class="te-lum" title="La tua lumite">${F.LUMITE}${me.lumite}</p><h1>${chi}</h1>${V.legge ? `<button type="button" class="te-legge" data-a="foglio" data-v="legge" aria-label="Legge in vigore: ${esc(R.leggeDi(V).nome)}. Crepe ${V.crepe} di ${K.CREPE_MAX}"><b>${esc(R.leggeDi(V).nome)}</b><span>${Array.from({ length: K.CREPE_MAX }, (_, i) => `<s${i < V.crepe ? ' class="rotta"' : ''}></s>`).join('')}</span></button>` : ''}<nav>${t('diario', 'Diario')}${t('regole', 'Regole')}${t('tavolo', 'Tavolo' + (APP.statoOk === false ? '<s></s>' : ''))}<button type="button" class="te-suono${SFX && SFX.on ? '' : ' no'}" data-a="suono" aria-label="Suono" aria-pressed="${!!(SFX && SFX.on)}">♪</button></nav>`;
   }
   function vRivali() {
     const V = APP.V, sc = V.scontro;
@@ -253,24 +283,26 @@
     const passato = fin && fin.passati.includes(V.io), attesa = fin ? fin.inAttesa.filter((x) => !fin.passati.includes(x)) : [];
     const fe = sc.forze.eroe, fc = sc.forze.creature, pv = probVittoria(fe, fc), eroeG = gioc(sc.eroe);
     const pf = probFuga(Math.max(...sc.creature.map((c) => K.carta(c.uid).cd)), eroeG ? R.modFuga(eroeG) : 0);
+    const punta = V.puoScommettere ? ['eroe', 'creature'].map((x) => `<button type="button" class="punta" data-a="scommetti" data-v="${x}"><span>${x === 'eroe' ? 'Punta su ' + esc(corto(sc.eroe)) : 'Punta contro'}</span><small>${F.LUMITE}${K.POSTA}, rende ${V.quote[x]}</small></button>`).join('') : '', bot = Object.entries(sc.scommesse || {});
     let az = '';
     if (sc.patto && sc.patto.a === V.io && !sc.alleato) az = `<p class="sc-patto"><b>${esc(corto(sc.eroe))}</b> ti promette <b>${quanti(sc.patto.premio, 'Reliquiario', 'Reliquiari')}</b> se scendi al suo fianco con la tua forza (${V.forze[V.io]}).</p><div class="az">${pen('patto_si', 'Accetta')}${via('patto_no', 'Rifiuta')}</div>`;
     else if (eroe && !passato) az = `<div class="az">${puoChiedere() ? (pv < 40 ? pen('foglio', 'Chiedi aiuto', 'aiuto') + via('passo', 'Combatti') : pen('passo', 'Combatti') + via('foglio', 'Chiedi aiuto', 'aiuto')) : pen('passo', 'Combatti') + (sc.patto && !sc.alleato ? `<p>${esc(corto(sc.patto.a))} ci pensa…</p>` : '')}</div><p class="sc-nota">Il dado aspetta te. Poi 12 secondi per gli altri.</p>`;
-    else if (fin && !passato && fin.inAttesa.includes(V.io)) az = `<div class="az">${pen('passo', alleato ? 'Pronto' : 'Lascia fare')}<p>${V.giocabili.length ? 'Oppure gioca una carta illuminata.' : ''}</p></div>`;
+    else if (fin && !passato && fin.inAttesa.includes(V.io)) az = `<div class="az">${pen('passo', alleato ? 'Pronto' : 'Lascia fare')}${V.puoPossedere ? via('possiedi', `Entra nella creatura <small>+${R.forzaSpettro(io())}</small>`) : ''}${punta || (V.puoPossedere || !V.giocabili.length ? '' : '<p>o gioca una carta</p>')}</div>`;
     else if (fin) az = `<p class="sc-attesa">${attesa.length ? 'Può ancora intervenire: ' + attesa.map((x) => esc(corto(x))).join(', ') : 'Si tira.'}</p>`;
     const chi = esc(eroe ? 'Tu' : corto(sc.eroe)) + (sc.alleato && !sc.traditore ? ' e ' + esc(alleato ? 'tu' : corto(sc.alleato)) : '');
     return `<div class="sc sc-${sc.creature.length}"><div class="sc-cr">${sc.creature.map((c) => { const k = K.carta(c.uid); return `<figure>${F.arte(k)}<figcaption><b>${esc(k.nome)}</b>${c.bonus ? `<em class="${c.bonus > 0 ? 'giu' : 'su'}">${c.bonus > 0 ? '+' : ''}${c.bonus}</em>` : ''}<span>Se ti prende: ${esc(K.testoFerita(k.ferita))}</span></figcaption></figure>`; }).join('')}</div>
       <div class="sc-t"><div class="sc-f"><div><p>${chi}</p><b>${fe}</b></div><i>contro</i><div><p>${sc.traditore ? 'Creature e ' + esc(corto(sc.traditore)) : sc.creature.length > 1 ? 'Creature' : esc(K.carta(sc.creature[0].uid).nome)}</p><b class="giu">${fc}</b></div></div>
-      <p class="sc-p"><b class="${pv >= 50 ? 'su' : pv < 30 ? 'giu' : ''}">${pv}%</b> di vincere. Se va male, fuga al ${pf}%.</p>${az}</div>
+      <p class="sc-p"><b class="${pv >= 50 ? 'su' : pv < 30 ? 'giu' : ''}">${pv}%</b> di vincere. Se va male, fuga al ${pf}%.</p>${az}${bot.length ? `<p class="sc-nota sc-punt">${bot.map(([id, x]) => `${esc(id === V.io ? 'Tu' : corto(id))} ${x.su === 'eroe' ? 'per ' + esc(sc.eroe === V.io ? 'te' : corto(sc.eroe)) : 'contro'}`).join(', ')}</p>` : ''}</div>
       ${fin ? '<div class="miccia"><i id="timer"></i></div>' : ''}</div>`;
   }
   const cronaca = (n) => { const L = APP.V.log.filter((l) => l.tono !== 'turno').slice(-n); return L.length ? `<ul class="cronaca">${L.map((l) => `<li>${riga(l)}</li>`).join('')}</ul>` : ''; };
   const mazzo = (a) => `<${a ? 'button type="button" data-a="varca" aria-label="Varca la Soglia"' : 'div'} class="mazzo">${F.DORSO}${F.DORSO}${F.DORSO}</${a ? 'button' : 'div'}>`;
   function vPrep() {
     const V = APP.V, me = io(), v = K.VOCAZIONI[me.vocazione], mg = meglio(), pronto = V.prep.pronti.includes(V.io);
+    const deb = me.debito && K.DEBITI.find((x) => x.id === me.debito.id);
     const manca = V.giocatori.filter((g) => !V.prep.pronti.includes(g.id) && g.id !== V.io), og = me.mano.filter((u) => K.carta(u)?.tipo === 'equip').length;
-    return `<div class="tu"><div class="tu-t"><h2>${esc(v.nome)}</h2><p>${esc(v.testo)} ${pronto ? '' : og ? `Hai ${quanti(og, 'oggetto', 'oggetti')} da indossare. Creature, Sussurri e inganni tienili per gli altri.` : 'Guarda che cosa hai in mano. Creature, Sussurri e inganni tienili per gli altri.'}</p>
-      <div class="az">${pronto ? `<p>${manca.length ? 'Si aspetta ' + manca.map((g) => esc(corto(g.id))).join(', ') + '.' : 'Si parte.'}</p>` : (mg.guadagno > 0 ? pen('meglio', `Indossa il meglio, +${mg.guadagno}`) + via('pronto', 'Sono pronto') : pen('pronto', 'Sono pronto'))}</div></div><img class="tu-volto" src="${esc(volto(me))}" alt=""><div class="miccia"><i id="timer"></i></div></div>`;
+    return `<div class="tu"><div class="tu-t"><h2>${esc(v.nome)}</h2><p>${esc(v.testo)} ${pronto ? '' : og ? `Hai ${quanti(og, 'oggetto', 'oggetti')} da indossare; il resto è per gli altri.` : 'Quello che hai in mano è per gli altri.'}</p>
+      ${deb ? `<p class="sc-nota">Debito segreto con Caldrith Venn: ${esc(deb.testo)}</p>` : ''}<div class="az">${pronto ? `<p>${manca.length ? 'Si aspetta ' + manca.map((g) => esc(corto(g.id))).join(', ') + '.' : 'Si parte.'}</p>` : (mg.guadagno > 0 ? pen('meglio', `Indossa il meglio, +${mg.guadagno}`) + via('pronto', 'Sono pronto') : pen('pronto', 'Sono pronto'))}</div></div><img class="tu-volto" src="${esc(volto(me))}" alt=""><div class="miccia"><i id="timer"></i></div></div>`;
   }
   const nomeOg = (u) => esc(K.carta(u).nome) + (K.carta(u).bonus ? ` <small>+${K.carta(u).bonus}</small>` : '');
   /* un'offerta per me copre la scena: rispondere viene prima del resto */
@@ -290,17 +322,17 @@
     if (t.fase === 'soglia') return `<div class="tu"><div class="tu-t"><h2>${esc(K.STRATI[me.strato - 1])}</h2><p>Dietro la Soglia può esserci una creatura, un Sussurro o un colpo di fortuna. Prima puoi indossare quello che hai in mano.</p><div class="az">${pen('varca', 'Varca la Soglia')}</div></div>${mazzo(true)}</div>`;
     const venn = via('foglio', 'Caldrith Venn', 'venn');
     if (t.fase === 'scelta') {
-      const cr = V.giocabili.filter((x) => x.azione === 'sfida').map((x) => ({ uid: x.uid, c: K.carta(x.uid) })).map((x) => ({ ...x, p: probVittoria(daSolo(me), x.c.forza) })).sort((a, b) => b.p - a.p || b.c.strati - a.c.strati).slice(0, 2);
-      const G = guard(), fondoOk = me.strato >= 11;
+      const cr = V.giocabili.filter((x) => x.azione === 'sfida').map((x) => ({ uid: x.uid, c: K.carta(x.uid) })).map((x) => ({ ...x, p: probVittoria(daSolo(me) + R.daLegge(V, me), x.c.forza + (R.leggeDi(V).forzaCreature || 0)) })).sort((a, b) => b.p - a.p || b.c.strati - a.c.strati).slice(0, 2);
+      const G = guard(), pg = probVittoria(daSolo(me) + R.daLegge(V, me) + R.sigilloDi(V) * (me.sigilli || 0), guard().forza + R.extraGuardiano(V) + (R.leggeDi(V).forzaCreature || 0)), fondoOk = me.strato >= 11 || (R.fondoSale(V) && pg > 0);
       // appena scoperta e troppo forte: è in mano, ma si può sfidare lo stesso e cercare aiuto
       const ru = V.rivelata && V.rivelata.chi === V.io && V.rivelata.uid, grossa = ru && V.giocabili.some((x) => x.uid === ru && x.azione === 'sfida') && K.carta(ru).forza - R.forzaPropria(me) >= 6 && K.carta(ru);
       if (grossa && !fondoOk) return `<div class="tu"><div class="tu-t"><h2>Troppo forte per te</h2><p>${esc(grossa.nome)} ha forza ${grossa.forza}, tu ${daSolo(me)}. Tienila per un rivale, o sfidala e cerca aiuto: vale ${quanti(grossa.strati, 'strato', 'strati')} e ${quanti(grossa.premio, 'Reliquiario', 'Reliquiari')}.</p>
         <div class="az">${pen('sfida', 'Sfidala e cerca aiuto', ru)}${via('fruga', 'Lasciala e fruga')}${cr.filter((x) => x.uid !== ru && x.p >= 30).slice(0, 1).map((x) => via('sfida', `Sfida ${esc(x.c.nome)} <small>${x.p}%</small>`, x.uid)).join('')}</div></div><figure class="tu-carta">${F.arte(grossa)}<figcaption>${esc(grossa.nome)}</figcaption></figure></div>`;
       return `<div class="tu"><div class="tu-t"><h2>Nessuno ti sbarra la strada</h2><p>${fondoOk ? `${esc(G.nome)} ha forza ${G.forza + R.extraGuardiano(V)}. Tu arrivi con ${daSolo(me) + R.sigilloDi(V) * (me.sigilli || 0)}, da solo.` : cr.length ? 'Puoi cercare guai con una creatura che hai in mano, o frugare e pescare una Soglia coperta.' : 'Fruga nell\'ombra: peschi una Soglia coperta.'}</p>
-        <div class="az">${fondoOk ? pen('guardiano', 'Sfida il Guardiano') + via('fruga', 'Fruga nell\'ombra') : pen('fruga', 'Fruga nell\'ombra')}${cr.map((x) => via('sfida', `Sfida ${esc(x.c.nome)} <small>${x.p}%</small>`, x.uid)).join('')}${venn}</div></div>${mazzo(false)}</div>`;
+        <div class="az">${fondoOk ? (pg >= 40 ? pen('guardiano', `Sfida ${esc(G.nome)}, ${pg}%`) + via('fruga', 'Fruga nell\'ombra') : pen('fruga', 'Fruga nell\'ombra') + via('guardiano', `Sfida ${esc(G.nome)} <small>${pg}%</small>`)) : pen('fruga', 'Fruga nell\'ombra')}${cr.map((x) => via('sfida', `Sfida ${esc(x.c.nome)} <small>${x.p}%</small>`, x.uid)).join('')}${venn}</div></div>${mazzo(false)}</div>`;
     }
-    const troppe = me.mano.length - K.MANO_MAX;
-    return `<div class="tu"><div class="tu-t"><h2>${troppe > 0 ? `${quanti(troppe, 'carta', 'carte')} di troppo` : 'Il buio aspetta'}</h2>${troppe > 0 ? `<p>Ne tieni ${K.MANO_MAX}. Tocca quelle da lasciare a Caldrith Venn, che le paga in lumite, oppure indossa o vendi.</p><div class="az">${pen('pegno', APP.pegno.size ? `Lascia ${quanti(APP.pegno.size, 'carta', 'carte')}` : 'Lascia le carte', null, APP.pegno.size < troppe)}${via('pegno_auto', 'Scegli le meno preziose')}${venn}</div>` : `${cronaca(2)}<div class="az">${pen('fine', 'Fine turno')}${venn}</div>`}</div></div>`;
+    const troppe = me.mano.length - K.MANO_MAX, pr = t.preda && K.carta(t.preda), leg = pr ? via('incatena', `Incatena ${esc(pr.nome)} <small>+${K.bonusBestia(t.preda)}${me.bestia ? ', lascia ' + esc(K.carta(me.bestia).nome) : ''}</small>`) : '';
+    return `<div class="tu"><div class="tu-t"><h2>${troppe > 0 ? `${quanti(troppe, 'carta', 'carte')} di troppo` : 'Il buio aspetta'}</h2>${troppe > 0 ? `<p>Ne tieni ${K.MANO_MAX}. Tocca quelle da lasciare a Caldrith Venn, che le paga in lumite, oppure indossa o vendi.</p><div class="az">${pen('pegno', APP.pegno.size ? `Lascia ${quanti(APP.pegno.size, 'carta', 'carte')}` : 'Lascia le carte', null, APP.pegno.size < troppe)}${via('pegno_auto', 'Scegli le meno preziose')}${leg || venn}</div>` : `${cronaca(2)}<div class="az">${pen('fine', 'Fine turno')}${leg}${venn}</div>${pr ? '<p class="sc-nota">Al guinzaglio combatte per te, finché il tuo dado non fa 1: allora ti si rivolta contro.</p>' : ''}`}</div></div>`;
   }
 
   /* ---------- la mano ---------- */
@@ -328,13 +360,14 @@
   function vMano() {
     const V = APP.V, me = io(), puo = new Set(V.giocabili.map((x) => x.uid).concat(!V.scontro && (V.prep || V.turno.chi === V.io) ? me.mano.filter((u) => K.carta(u)?.tipo === 'equip') : [])), indosso = APP.scheda === 'indosso', lascia = scarto();
     const mg = V.scontro || (V.prep && !V.prep.pronti.includes(V.io)) ? [] : meglio();
-    const ord = indosso ? me.equip : me.mano.slice().sort((a, b) => puo.has(b) - puo.has(a));
+    const ord = indosso ? me.equip.concat(me.bestia || []) : me.mano.slice().sort((a, b) => puo.has(b) - puo.has(a));
     const carta = (u) => {
       const c = K.carta(u), sel = APP.pegno.has(u);
-      return `<button type="button" class="carta t-${c.tipo}${!indosso && (puo.has(u) || lascia) ? ' puo' : ''}${sel ? ' via-a-venn' : ''}" data-a="carta" data-v="${esc(u)}"${lascia && !indosso ? ` aria-pressed="${sel}"` : ''}>${F.arte(c)}<span class="ca-n">${esc(c.nome)}</span>${cifra(c) !== '' ? `<b>${cifra(c)}</b>` : ''}</button>`;
+      return `<button type="button" class="carta t-${c.tipo}${!indosso && (puo.has(u) || lascia) ? ' puo' : ''}${sel ? ' via-a-venn' : ''}" data-a="carta" data-v="${esc(u)}"${lascia && !indosso ? ` aria-pressed="${sel}"` : ''}>${F.arte(c)}<span class="ca-n">${esc(c.nome)}</span>${cifra(c) !== '' ? `<b>${u === me.bestia ? '+' + K.bonusBestia(u) : cifra(c)}</b>` : ''}</button>`;
     };
     const tab = (v, n, q) => `<button type="button" role="tab" data-a="scheda" data-v="${v}" aria-selected="${APP.scheda === v}">${n} <small>${q}</small></button>`;
-    return `<div class="ma-testa"><div role="tablist">${tab('mano', 'Mano', me.mano.length)}${tab('indosso', 'Addosso', me.equip.length)}</div>${mg.guadagno > 0 ? via('meglio', `Indossa il meglio <small>+${mg.guadagno}</small>`) : ''}</div>
+    const deb = me.debito && K.DEBITI.find((x) => x.id === me.debito.id);
+    return `<div class="ma-testa"><div role="tablist">${tab('mano', 'Mano', me.mano.length)}${tab('indosso', 'Addosso', me.equip.length + (me.bestia ? 1 : 0))}${deb ? `<button type="button" class="ma-deb" data-a="foglio" data-v="legge">Debito <small>${me.debito.fatti}/${deb.n}</small></button>` : ''}</div>${mg.guadagno > 0 ? via('meglio', `Indossa il meglio <small>+${mg.guadagno}</small>`) : ''}</div>
       <div class="mano" style="--n:${ord.length}">${ord.length ? ord.map(carta).join('') : `<p>${indosso ? 'Non indossi niente.' : 'Nessuna carta in mano.'}</p>`}</div>`;
   }
   const puoOffrire = (uid) => { const V = APP.V; return !V.scontro && !V.prep && !V.scambio && !io().perduto && ['equip', 'monouso'].includes(K.carta(uid)?.tipo) && candidati().length > 0; };
@@ -342,6 +375,7 @@
     const V = APP.V, me = io(), g = V.giocabili.filter((x) => x.uid === uid), c = K.carta(uid), sc = V.scontro;
     const out = [], altri = V.giocatori.filter((x) => x.id !== V.io);
     const fuori = !sc && !V.prep && V.turno?.chi === V.io && V.turno.fase !== 'soglia' && !me.perduto;
+    if (uid === me.bestia) return out;
     if (me.equip.includes(uid)) {
       if (!sc || (sc.eroe !== V.io && sc.alleato !== V.io)) out.push(via('togli', 'Toglila', uid));
       if (fuori) out.push(via('vendi', `Vendi ${F.LUMITE}${c.valore}`, uid));
@@ -372,7 +406,7 @@
   function fCarta(uid) {
     const V = APP.V, c = K.carta(uid), az = azioniCarta(uid);
     const dati = c.tipo === 'creatura' ? [['Forza', c.forza], ['Orrore', c.orrore], ['Per fuggire', c.cd], ['Premio', quanti(c.premio, 'Reliquiario', 'Reliquiari')]] : [];
-    const perche = az.length ? '' : c.tipo === 'creatura' ? 'La sfidi nel tuo turno, dopo aver varcato la Soglia. Con un Richiamo dal buio la mandi addosso a un rivale.' : c.tipo === 'voltafaccia' ? 'Serve mentre stai aiutando qualcuno.' : V.scontro ? 'Ora non serve.' : 'Aspetta il momento giusto: uno scontro, o il tuo turno.';
+    const perche = az.length ? '' : uid === io().bestia ? `Al guinzaglio: +${K.bonusBestia(uid)} alla tua forza. Se in uno scontro il tuo dado fa 1, si rivolta.` : c.tipo === 'creatura' ? 'La sfidi nel tuo turno, dopo aver varcato la Soglia. Con un Richiamo dal buio la mandi addosso a un rivale.' : c.tipo === 'voltafaccia' ? 'Serve mentre stai aiutando qualcuno.' : V.scontro ? 'Ora non serve.' : 'Aspetta il momento giusto: uno scontro, o il tuo turno.';
     return `<div class="fo-carta"><div class="fo-fig t-${c.tipo}">${F.arte(c)}</div><div><p class="fo-tipo">${esc(tipoDi(c))}</p><h2>${esc(c.nome)}</h2><p>${esc(c.testo)}</p>${dati.length ? `<dl>${dati.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="fo-ferita">Se ti prende: ${esc(K.testoFerita(c.ferita))}.</p>` : ''}${perche ? `<p class="fo-nota">${perche}</p>` : ''}<div class="az">${az.join('')}</div></div></div>`;
   }
   const CARATTERI = { sciacallo: 'Bot sciacallo: ostacola chi è avanti e tradisce.', mercante: 'Bot mercante: aiuta chi paga.', cauto: 'Bot cauto: gioca per sé.' };
@@ -381,6 +415,7 @@
     return `<div class="fo-carta"><div class="fo-fig fo-volto"><img src="${esc(volto(g))}" alt=""></div><div><p class="fo-tipo">Strato ${g.strato}, ${esc(K.STRATI[g.strato - 1])}</p><h2>${esc(corto(id))}</h2><p><b>${esc(v.nome)}.</b> ${esc(v.testo)}${g.carattere ? '<br>' + CARATTERI[g.carattere] : ''}</p>
       <dl><div><dt>Forza</dt><dd>${V.forze[id]}</dd></div><div><dt>Sanità</dt><dd>${g.san}/${K.SAN_MAX}</dd></div><div><dt>Carte</dt><dd>${g.nMano}</dd></div><div><dt>Lumite</dt><dd>${g.lumite}</dd></div></dl>
       ${g.equip.length ? `<ul class="fo-eq">${g.equip.map((u) => { const c = K.carta(u); return `<li>${F.arte(c)}<span>${esc(c.nome)}</span><b>+${c.bonus}</b></li>`; }).join('')}</ul>` : '<p class="fo-nota">Non indossa niente.</p>'}
+      ${g.bestia ? `<p class="fo-ferita">Al guinzaglio: <b>${esc(K.carta(g.bestia).nome)}</b>, +${K.bonusBestia(g.bestia)}.</p>` : ''}${id !== V.io && g.mano.length ? `<p class="fo-ferita"><b>Occhi nel buio, in mano ha:</b> ${g.mano.map((u) => esc(K.carta(u).nome)).join(', ')}.</p>` : ''}
       ${g.stigmi.map((s) => `<p class="fo-ferita"><b>${esc(K.STIGMI[s]?.nome)}.</b> ${esc(K.STIGMI[s]?.testo)}</p>`).join('')}</div></div>`;
   }
   function fAiuto() {
@@ -396,10 +431,16 @@
       <p>Che cosa vuoi in cambio da ${esc(corto(t.id))}?</p><div class="az">${t.equip.map((u) => via('offri', nomeOg(u), uid + '|' + t.id + '|' + u)).join('')}${prezzi.map((n) => via('offri', F.LUMITE + n, uid + '|' + t.id + '||' + n)).join('')}${via('offri', 'Niente, è un regalo', uid + '|' + t.id)}</div>`;
   }
   function fVenn() {
-    const me = io(), t = APP.V.turno, si = !t.stigmaPreso && me.stigmi.filter((s) => s !== 'spergiuro').length < K.STIGMI_MAX;
+    const me = io(), t = APP.V.turno, costo = R.leggeDi(APP.V).costoStrato || K.COSTO_STRATO, si = !t.stigmaPreso && me.stigmi.filter((s) => s !== 'spergiuro').length < K.STIGMI_MAX;
     return `<h2>Caldrith Venn</h2><p>«Tutto ha un prezzo. Il tuo lo conosco già.» Per vendergli qualcosa, tocca un oggetto in mano o addosso.</p>
-      <div class="fo-venn"><div><h3>Una corda più lunga</h3><p>Scendi di uno strato, mai fino al fondo.</p>${pen('compra', `Paga ${F.LUMITE}${K.COSTO_STRATO}`, null, me.lumite < K.COSTO_STRATO || me.strato >= 11)}<p class="fo-nota">${me.strato >= 11 ? 'Il fondo non si compra.' : `Ne hai ${me.lumite}.`}</p></div>
+      <div class="fo-venn"><div><h3>Una corda più lunga</h3><p>Scendi di uno strato, mai fino al fondo.</p>${pen('compra', `Paga ${F.LUMITE}${costo}`, null, me.lumite < costo || me.strato >= 11)}<p class="fo-nota">${me.strato >= 11 ? 'Il fondo non si compra.' : `Ne hai ${me.lumite}.`}</p></div>
       <div><h3>Uno Stigma</h3><p>Due Reliquiari subito. Il segno resta per sempre: un potere e un difetto.</p>${pen('stigma', 'Lascialo entrare', null, !si)}${si ? '' : `<p class="fo-nota">${t.stigmaPreso ? 'Uno per turno.' : 'Non hai più pelle libera.'}</p>`}</div></div>`;
+  }
+  function fLegge() {
+    const V = APP.V, l = R.leggeDi(V), me = io(), q = me.debito && K.DEBITI.find((x) => x.id === me.debito.id), G = guard();
+    return `<h2>${esc(l.nome)}</h2><p>${esc(l.testo)}</p><p class="fo-nota">Vale per tutti. Cambia a ogni crepa: quando qualcuno si perde o muore, quando cade un Signore, quando il Guardiano respinge qualcuno.</p>
+      <div class="fo-venn"><div><h3>Crepe: ${Math.min(V.crepe, K.CREPE_MAX)} di ${K.CREPE_MAX}</h3><p>${R.fondoSale(V) ? 'Il fondo è salito' : 'Alla settima il fondo sale'}: ${esc(G.nome)} si sfida da qualunque strato. ${esc(G.regola)}</p></div>
+      ${q ? `<div><h3>Il tuo debito segreto</h3><p><b>${esc(q.nome)}.</b> ${esc(q.testo)} Sei a ${me.debito.fatti} su ${q.n}.</p><p class="fo-nota">Nessun altro lo vede. Pagato, scendi di uno strato (due se sei ultimo) e peschi un Reliquiario.</p></div>` : ''}</div>`;
   }
   const fDiario = () => `<h2>Diario della corsa</h2><ul class="fo-log">${APP.V.log.slice().reverse().map((l) => `<li class="l-${esc(l.tono)}">${riga(l)}</li>`).join('')}</ul>`;
   function fTavolo() {
@@ -412,10 +453,14 @@
     ['Lo scontro', 'La tua forza è strato, oggetti e Stigmi, più un dado da 6. La creatura fa lo stesso, e i pareggi sono suoi. Se vinci scendi di uno strato (due per i Signori) e peschi Reliquiari. Se perdi tiri un d20 per fuggire: se non basta, ti prende.'],
     ['La miccia', 'Chi combatte ha un minuto per leggere, giocare carte e cercare aiuto. Quando dice Combatti, gli altri hanno 12 secondi per metterci le mani: rinforzare la creatura, sussurrare, tagliare corde. A ogni carta la parola torna a chi combatte. Chi non ha carte utili passa da solo.'],
     ['Patti e tradimenti', 'Chi combatte può promettere parte del bottino a un rivale perché lo aiuti. Chi ha Voltafaccia tradisce a metà scontro e passa con le creature: riceve lo Stigma Spergiuro, e lo vedono tutti.'],
+    ['Leggi e crepe', 'C\'è sempre una Legge del Baratro che vale per tutti: è scritta in alto. Quando qualcuno si perde o muore, cade un Signore o il Guardiano respinge chi lo sfida, si apre una crepa e la Legge cambia. Alla settima crepa il fondo sale: il Guardiano si sfida da qualunque strato.'],
+    ['Il debito segreto', 'Caldrith Venn ha dato a ognuno un debito che solo lui vede. Chi lo paga scende di uno strato, due se è ultimo, pesca un Reliquiario e ne riceve un altro. Se un rivale fa qualcosa di strano, forse sta pagando.'],
+    ['Le scommesse', 'Quando combatte un altro puoi puntare 100 lumite su di lui o contro. Più è improbabile, più torna. Nessuno ti vieta di aiutare la tua scommessa con una carta.'],
+    ['La bestia al guinzaglio', 'Vinto uno scontro puoi incatenare la creatura, una sola alla volta: aggiunge forza. Se in uno scontro il tuo dado fa 1, spezza la catena e si rivolta contro di te.'],
     ['Scambi', 'Fuori dagli scontri puoi offrire un oggetto a un rivale: contro uno che indossa, contro lumite o in regalo. Tocca la carta e scegli a chi.'],
     ['Chi si assenta', 'Se chi deve giocare perde il collegamento, o sta fermo due minuti nel suo turno, il Baratro gioca per lui finché non torna. Le sue carte restano sue.'],
     ['Inganni', 'Cappio reciso taglia fuori l\'alleato. Lusinga ti fa prendere il posto di chi ha ricevuto un patto. Mano lesta ruba una carta a caso. Sangue per sangue dà +5 e costa 3 Sanità.'],
-    ['Sanità', 'Ogni creatura toglie Sanità, e anche fuggire costa. A 0 sei Perduto: salti il turno e per un giro giochi per il Baratro, affossando gli altri. Poi torni con 10 Sanità e uno Stigma.'],
+    ['Sanità', 'Ogni creatura toglie Sanità, e anche fuggire costa. A 0 sei Perduto: salti il turno e fino ad allora puoi entrare nelle creature che gli altri combattono, e strappi carte a chi vince. Poi torni con 10 Sanità e uno Stigma.'],
     ['Caldrith Venn', 'Nel tuo turno compra gli oggetti a lumite. Con 1000 lumite scendi di uno strato, ma il fondo non si compra. Una sola Scorciatoia per turno.'],
     ['I bot', 'Lo Sciacallo ostacola chi è avanti e accetta patti per tradirli. Il Mercante aiuta chi paga. Il Cauto gioca per sé.']
   ];
@@ -427,8 +472,9 @@
     const V = APP.V, f = APP.foglio, el = $('#foglio'), gioco = V && V.fase === 'gioco' && io();
     let h = '';
     if (f) {
-      const mieCarte = gioco ? io().mano.concat(io().equip) : [];
+      const mieCarte = gioco ? io().mano.concat(io().equip, io().bestia || []) : [];
       if (f.t === 'regole') h = fRegole();
+      else if (f.t === 'legge' && gioco && V.legge) h = fLegge();
       else if (f.t === 'diario' && V) h = fDiario();
       else if (f.t === 'tavolo' && V) h = fTavolo();
       else if (f.t === 'carta' && mieCarte.includes(f.id)) h = fCarta(f.id);
@@ -512,6 +558,9 @@
       case 'bot': { const r = APP.sess.aggiungiBot(); if (r) toast(r); return; }
       case 'togli_bot': return APP.sess.togliBot(v);
       case 'inizia': return manda({ type: 'inizia' });
+      case 'scommetti': return manda({ type: 'scommetti', su: v });
+      case 'possiedi': return manda({ type: 'possiedi' });
+      case 'incatena': return manda({ type: 'incatena' });
       case 'pronto': return manda({ type: 'pronto' });
       case 'eccomi': return manda({ type: 'eccomi' });
       case 'rivincita': return manda({ type: 'rivincita' });
