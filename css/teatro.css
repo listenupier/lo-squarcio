@@ -23,8 +23,12 @@
 #teatro .te-gira .te-giro{transform:scaleX(-1)}
 #teatro .te-im{height:100%;width:auto;max-width:none;display:block}
 #teatro .te-corpo .te-im{filter:brightness(calc(var(--lume,.8)*.98)) contrast(1.3) sepia(var(--caldo,0)) saturate(1.25) drop-shadow(0 0 1.5px rgba(0,0,0,.9));transition:filter .3s}
-#teatro .te-npc:not(.te-busto) .te-corpo .te-im{filter:brightness(calc(var(--lume,.8)*.98)) contrast(1.1) sepia(var(--caldo,0)) saturate(.62) drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
 #teatro .te-re{display:none}
+#teatro .te-giro{position:relative}
+#teatro .te-pa{position:absolute;left:0;top:0;opacity:0}
+#teatro.te-parla .te-npc .te-pa,#teatro .fx-annuisce .te-pa{animation:te-bocca .9s step-end infinite}
+#teatro .te-stesa .te-pa{display:none}
+@keyframes te-bocca{0%{opacity:1}28%{opacity:0}42%{opacity:1}74%{opacity:0}}
 #teatro .te-spalle .te-re{display:block}
 #teatro .te-spalle .te-fr:not(:only-child){display:none}
 /* ombra: la sagoma stesa sul pavimento, e il buio sotto i piedi */
