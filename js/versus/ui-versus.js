@@ -172,9 +172,9 @@
       <p class="voc-t"><b>${esc(v.nome)}</b> ${esc(v.testo)}</p>
       <div class="pr-az">
         ${pre ? '' : `<div class="pr-apri">${riprende ? pen('riprendi', 'Riprendi il tavolo ' + esc(cod)) + via('apri', 'Aprine uno nuovo') : pen('apri', 'Apri un tavolo')}</div>`}
-        <div class="pr-entra"><label for="jc">${pre ? 'Ti hanno invitato al tavolo' : 'Hai un codice?'}</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(pre)}" placeholder="K7QX">${pre ? pen('entra', 'Siediti') + via('apri', 'Apri un tavolo tuo') : via('entra', 'Siediti')}</div>
+        <div class="pr-entra${pre ? ' pr-invito' : ''}"><label for="jc">${pre ? 'Ti hanno invitato al tavolo' : 'Hai un codice?'}</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(pre)}" placeholder="Codice">${pre ? pen('entra', 'Siediti') + via('apri', 'Apri un tavolo tuo') : via('entra', 'Siediti')}</div>
       </div>
-      ${via('foglio', 'Come si gioca', 'regole')}</div></div>`;
+      <button type="button" class="via pr-regole" data-a="foglio" data-v="regole">Come si gioca</button></div></div>`;
   }
   const linkTavolo = () => location.origin + location.pathname + '?t=' + APP.codice + (NET.LOCALE ? '&locale' : '');
   function vLobby() {
@@ -182,7 +182,7 @@
     const posti = Array.from({ length: Math.max(0, Math.min(6, Math.max(n + 1, 3)) - n) });
     return `<div class="pr pr-lobby"><div class="pr-scena"><img class="pr-fondo" src="art/lobby/scena.webp" alt=""></div><div class="pr-col">
       <div class="lo-testa"><div><h1>Al tavolo</h1><p>Codice della sfida</p><button type="button" class="codice" data-a="copia" title="Copia l'invito">${esc(APP.codice)}</button></div><button type="button" class="lo-qr" data-a="foglio" data-v="tavolo" aria-label="Ingrandisci il codice QR">${window.SQ_QR4 ? window.SQ_QR4.disegna(linkTavolo()) : ''}</button></div>
-      <ul class="lo-posti">${V.giocatori.map((g) => `<li class="${g.id === V.io ? 'mio' : ''}"><img src="${esc(volto(g))}" alt=""><b>${esc(g.nome.replace(/ \(bot\)$/, ''))}</b><i>${g.bot ? 'Bot' : g.id === V.host ? 'Ospita' : 'Seduto'}</i>${host && g.bot ? `<button type="button" class="lo-via" data-a="togli_bot" data-v="${esc(g.id)}" aria-label="Togli ${esc(g.nome)}">×</button>` : ''}</li>`).join('')}${posti.map(() => `<li class="libero">${host ? '<button type="button" data-a="bot"><span></span><b>Posto libero</b><i>Metti un bot</i></button>' : '<span></span><b>Posto libero</b>'}</li>`).join('')}</ul>
+      <ul class="lo-posti">${V.giocatori.map((g) => `<li class="${g.id === V.io ? 'mio' : ''}"><img src="${esc(volto(g))}" alt=""><b>${esc(g.nome.replace(/ \(bot\)$/, ''))}</b><i>${g.bot ? 'Bot' : g.id === V.host ? 'Ospita' : 'Seduto'}</i>${host && g.bot ? `<button type="button" class="lo-via" data-a="togli_bot" data-v="${esc(g.id)}" aria-label="Togli ${esc(g.nome)}">×</button>` : ''}</li>`).join('')}${posti.map(() => `<li class="libero">${host ? '<button type="button" data-a="bot"><span></span><b>Libero</b><i>Metti un bot</i></button>' : '<span></span><b>Libero</b>'}</li>`).join('')}</ul>
       ${host ? `${pen('inizia', 'Comincia la corsa', null, n < 2)}<p class="pr-nota">${n < 2 ? 'Servono almeno due cercatori.' : `${n} su 6 al tavolo. Tieni acceso questo schermo: la partita vive qui.`}</p>` : '<p class="pr-nota">Si parte quando chi tiene il tavolo dà il via.</p>'}
       <div class="lo-piede">${via('foglio', 'Come si gioca', 'regole')}${via('esci', 'Lascia il tavolo')}</div></div></div>`;
   }
@@ -221,7 +221,7 @@
   /* pozzo: gli elementi restano gli stessi, così la corda scorre quando qualcuno scende */
   function pozzo() {
     const V = APP.V, z = $('#z-pozzo .pz-corde'), n = V.ordine.length;
-    if (z._chi !== V.ordine.join()) { z._chi = V.ordine.join(); z.innerHTML = V.ordine.map((id, i) => `<span class="corda${id === V.io ? ' mia' : ''}" data-id="${esc(id)}" style="--c:${(i + .5) / n}"><img src="${esc(volto(gioc(id)))}" alt=""></span>`).join(''); void z.offsetHeight; }
+    if (z._chi !== V.ordine.join()) { z._chi = V.ordine.join(); z.innerHTML = V.ordine.map((id, i) => `<span class="corda${id === V.io ? ' mia' : ''}" data-id="${esc(id)}" style="--c:${n > 1 ? i / (n - 1) : .5}"><img src="${esc(volto(gioc(id)))}" alt=""></span>`).join(''); void z.offsetHeight; }
     for (const e of z.children) { const g = gioc(e.dataset.id); e.style.setProperty('--s', g.strato); e.title = `${g.nome}: strato ${g.strato}, ${K.STRATI[g.strato - 1]}`; e.classList.toggle('turno', V.turno.chi === g.id); }
     const mio = io().strato; document.querySelectorAll('.pz-tacche li').forEach((l) => l.classList.toggle('qui', +l.dataset.s === mio));
   }

@@ -264,7 +264,7 @@ Arredi della mappa e pedine sono modelli originali del progetto, generati con Bl
 
 ## Figure degli oggetti (negozio e scheda)
 
-`art/o_<id>.webp`: figure provvisorie fatte con `scripts/oggetti3d/cuoci_oggetti.py` (Blender via Python). Quasi tutte da forme originali del progetto. Quattro vengono da modelli Poly Haven (https://polyhaven.com), licenza CC0 1.0: pugnale (`ornate_medieval_dagger`), mazza (`ornate_medieval_mace`), stocco (`antique_estoc`), scudo (`kite_shield`).
+`art/o_<id>.webp`: figure provvisorie fatte con `scripts/oggetti3d/cuoci_oggetti.py` (Blender via Python). Quasi tutte da forme originali del progetto. Quattro vengono da modelli Poly Haven (https://polyhaven.com), licenza CC0 1.0: pugnale (`ornate_medieval_dagger`), mazza (`ornate_medieval_mace`), stocco (`antique_estoc`), scudo (`kite_shield`). Con lo stesso metodo, tutte da forme originali, i 18 oggetti della Sfida tra amici (`lanterna`, `gancio`, `falce`, `mantello`, `elmo_palombaro`, `cappuccio`, `maschera`, `amuleto`, `dente`, `rosario`, `stivali`, `ferri_ghiaccio`, `ancora`, `tamburo`, `pergamena`, `sigillo`, `borsa`, `scrigno`).
 
 ## Suoni
 

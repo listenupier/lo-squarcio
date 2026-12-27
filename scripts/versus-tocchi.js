@@ -1,7 +1,8 @@
 /* Prova del Versus a tocchi veri: patto tra due schede, Sussurro, Pegno, passaggio di turno. Uso come scripts/versus-e2e.js. */
 const { chromium } = require('playwright');
+require('fs').mkdirSync('/tmp/vs', { recursive: true });
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 844, height: 390 } });
   const errs = []; const H = await ctx.newPage(), C = await ctx.newPage();
   for (const [p,n] of [[H,'host'],[C,'client']]) { p.on('pageerror', e => errs.push(n+': '+e.message)); }
   await H.goto('http://localhost:8765/versus.html?locale'); await H.fill('#nome', 'Ada'); await H.click('[data-a=apri]');
@@ -17,12 +18,12 @@ const { chromium } = require('playwright');
   await H.evaluate(() => { const S = window.SQ_VSUI.APP.sess.S; S.turno.chi = S.host; S.turno.fase = 'soglia'; S.mazzi.soglie.push('sodd#2'); for (const g of S.giocatori) g.mano = g.mano.filter(u => !/^(cappio|lusinga|sangue|furia|antico|nebbia|carne|richiamo|voltafaccia|olio|polvere|fiala|sale|fumo|eco_|voce|corda|ruggine|mani|segno|ombra|debito)/.test(u)); });
   await H.evaluate(REFRESH);
   await H.click('[data-a=varca]'); await chiudiOv(H);
-  await H.waitForSelector('.scontro');
-  await H.evaluate(() => { const d = document.querySelector('.scontro details'); if (d) d.open = true; }); await H.selectOption('#aiuto-a', { index: 0 }); await H.selectOption('#aiuto-p', '2'); await H.click('[data-a=aiuto]');
-  await C.waitForSelector('[data-a=patto_si]', { timeout: 4000 }); await C.screenshot({ path: '/tmp/vs/7-patto-client.png', fullPage: true });
+  await H.waitForSelector('.sc');
+  await H.click('[data-a=foglio][data-v=aiuto]'); await H.click('[data-a=aiuto_a]'); await H.click('[data-a=premio][data-v="1"]'); await H.screenshot({ path: '/tmp/vs/6b-aiuto.png' }); await H.click('[data-a=aiuto]');
+  await C.waitForSelector('[data-a=patto_si]', { timeout: 4000 }); await C.screenshot({ path: '/tmp/vs/7-patto-client.png' });
   await C.click('[data-a=patto_si]');
   await H.waitForFunction(() => !!window.SQ_VSUI.APP.V.scontro?.alleato);
-  await H.screenshot({ path: '/tmp/vs/8-scontro-alleato.png', fullPage: true });
+  await H.screenshot({ path: '/tmp/vs/8-scontro-alleato.png' });
   await H.click('[data-a=passo]'); await C.click('[data-a=passo]');
   await H.waitForFunction(() => !window.SQ_VSUI.APP.V.scontro);
   const log1 = await H.evaluate(() => window.SQ_VSUI.APP.sess.S.log.slice(-8).map(l => l.txt));
@@ -33,17 +34,17 @@ const { chromium } = require('playwright');
   await H.evaluate(REFRESH);
   const fase = await H.evaluate(() => window.SQ_VSUI.APP.V.turno.fase); console.log('fase', fase);
   // sussurro su Bruno dalla mano
-  await H.click('.carta[data-v="eco_dei_morti#1"]'); await H.screenshot({ path: '/tmp/vs/10-sussurro.png', fullPage: true });
+  await H.click('.carta[data-v="eco_dei_morti#1"]'); await H.screenshot({ path: '/tmp/vs/10-sussurro.png' });
   await H.click('[data-a=sussurro]:has-text("Su Bruno")');
   await C.waitForFunction(() => window.SQ_VSUI.APP.V.giocatori.find(g => g.id === window.SQ_VSUI.APP.V.io).san < 20);
   const troppe = await H.evaluate(() => window.SQ_VSUI.APP.V.giocatori.find(g => g.id === window.SQ_VSUI.APP.V.io).mano.length - 5);
   console.log('carte in eccesso', troppe);
   await H.click('[data-a=pegno_auto]');
-  await H.screenshot({ path: '/tmp/vs/11-pegno.png', fullPage: true });
+  await H.screenshot({ path: '/tmp/vs/11-pegno.png' });
   await H.click('[data-a=pegno]'); await H.click('[data-a=fine]');
   await C.waitForFunction(() => window.SQ_VSUI.APP.V.turno.chi === window.SQ_VSUI.APP.V.io);
   console.log('turno passato a Bruno: ok');
-  await C.screenshot({ path: '/tmp/vs/12-turno-client.png', fullPage: true });
+  await C.screenshot({ path: '/tmp/vs/12-turno-client.png' });
   console.log('errori', errs);
   await b.close();
 })();

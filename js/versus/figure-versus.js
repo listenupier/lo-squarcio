@@ -18,10 +18,10 @@
   };
   /* Sussurri e inganni non sono cose: segno d'osso, dalle icone del gioco (art/icone) */
   const SEGNI = {
-    eco_dei_morti: 'incantesimi/spiriti-guardiani', voce_nel_pozzo: 'incantesimi/sortilegio', corda_spezzata: 'incantesimi/controincantesimo', ruggine_lumite: 'incantesimi/disintegrazione',
-    mani_vuote: 'incantesimi/tocco-gelido', segno_sul_collo: 'incantesimi/marchio-del-cacciatore', ombra_lunga: 'incantesimi/passo-velato', debito_venn: 'poteri/patto-feroce',
-    furia_del_pozzo: 'poteri/ira', antico_ridesto: 'incantesimi/individuazione-del-magico', nebbia_complice: 'incantesimi/invisibilita', carne_debole: 'condizioni/afferrato',
-    richiamo_dal_buio: 'poteri/forma-selvatica', voltafaccia: 'poteri/attacco-furtivo', cappio_reciso: 'incantesimi/dissolvi-magie', lusinga: 'incantesimi/calmare-emozioni', mano_lesta: 'incantesimi/mano-magica'
+    eco_dei_morti: 'condizioni/spaventato', voce_nel_pozzo: 'poteri/str-bocca-vuota', corda_spezzata: 'poteri/patto-feroce', ruggine_lumite: 'incantesimi/disintegrazione',
+    mani_vuote: 'incantesimi/tocco-gelido', segno_sul_collo: 'incantesimi/sortilegio', ombra_lunga: 'poteri/str-senza-volto', debito_venn: 'incantesimi/marchio-del-cacciatore',
+    furia_del_pozzo: 'poteri/ira', antico_ridesto: 'incantesimi/individuazione-del-magico', nebbia_complice: 'incantesimi/passo-velato', carne_debole: 'condizioni/afferrato',
+    richiamo_dal_buio: 'poteri/forma-selvatica', voltafaccia: 'poteri/attacco-furtivo', cappio_reciso: 'incantesimi/dissolvi-magie', lusinga: 'incantesimi/invisibilita', mano_lesta: 'incantesimi/mano-magica'
   };
   function arte(c) {
     if (c.img) return `<span class="ar ar-cr"><img src="${esc(url(c.img))}" alt="" draggable="false"></span>`;

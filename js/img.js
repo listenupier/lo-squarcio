@@ -46,7 +46,7 @@ const IMG={
  }
 };
 /* figure degli oggetti del negozio: art/o_<id>.webp (scripts/oggetti3d) */
-for(const n of 'pugnale bastone mazza lancia giavellotto arco_corto balestra_leggera spada_corta stocco spada_lunga ascia_battaglia martello_guerra spadone ascia_bipenne arco_lungo balestra_pesante armatura_cuoio cuoio_borchiato giaco_maglia corazza_scaglie corazza_piastre mezza_piastra cotta_maglia corazza_strisce armatura_piastre scudo bende tonico elisir incenso sale_nero fiala_aria fiala_esplosiva veleno_ragno corda_benedetta'.split(' '))IMG.files['o_'+n]=1;
+for(const n of 'lanterna gancio falce mantello elmo_palombaro cappuccio maschera amuleto dente rosario stivali ferri_ghiaccio ancora tamburo pergamena sigillo borsa scrigno pugnale bastone mazza lancia giavellotto arco_corto balestra_leggera spada_corta stocco spada_lunga ascia_battaglia martello_guerra spadone ascia_bipenne arco_lungo balestra_pesante armatura_cuoio cuoio_borchiato giaco_maglia corazza_scaglie corazza_piastre mezza_piastra cotta_maglia corazza_strisce armatura_piastre scudo bende tonico elisir incenso sale_nero fiala_aria fiala_esplosiva veleno_ragno corda_benedetta'.split(' '))IMG.files['o_'+n]=1;
 /* immagini montate da scripts/asset/importa.py */
 for(const n of (root.SQ_ASSET4&&root.SQ_ASSET4.immagini)||[])IMG.files[n]=1;
 root.SQ_IMG=IMG;
