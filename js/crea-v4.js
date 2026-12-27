@@ -17,6 +17,7 @@
   }
   function mestiere(d) {
     return `<div class="c5-classi" role="group" aria-label="Classe">${d.classi.map((c) => tasto('classe5e:' + c.id, c.id === d.classe.id, `<img src="${e(c.icona)}" alt=""><span><b>${e(c.nome)}</b><small>${e(c.ruolo)}</small></span>`, 'c5-classe')).join('')}</div>
+<p class="c5-nota">Non è per sempre: al campo puoi cambiarla, e dal livello 2 averne due.</p>
 ${d.vesti.length > 1 ? `<h3>Abito <small>solo aspetto</small></h3><div class="c5-due">${d.vesti.map((v) => tasto('veste:' + v.id, v.id === d.veste, e(v.nome), 'c5-pillola')).join('')}</div>` : ''}`;
   }
   function passato(d) {
@@ -35,7 +36,6 @@ ${d.cambiato ? '<button type="button" class="c5-link" data-u="consigliato">Rimet
   }
   function nome(d) {
     return `<label class="c5-nome"><span>Come ti chiami?</span><input id="pn" maxlength="30" placeholder="Scrivi un nome" autocomplete="off" value="${e(d.nome)}"></label>
-<div class="c5-gettoni">${d.nomi.map((n) => tasto('nome5e:' + n, n === d.nome, `<span>${e(n)}</span>`, 'c5-gettone')).join('')}</div>
 <dl class="c5-riepilogo">${d.riepilogo.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
   }
   const CORPO = [stirpe, mestiere, passato, doti, nome];

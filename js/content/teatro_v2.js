@@ -4,10 +4,11 @@
 (function (root) {
   'use strict';
   /* nome nel dialogo -> figura in art/storia (mezzo busto: alto = altezza in centesimi del palco; intera: metri = statura, sta nel luogo con gli altri) */
-  /* provvisoria: il disegno è ancora quello vecchio a china. Accanto agli eroi dipinti stona (Pietro, 27 dic): di chi è intero si vede solo la sagoma in controluce, i mezzi busti non si mostrano.
+  /* parla: stesso corpo con la bocca aperta e una mano mossa, si alterna a file mentre dice la battuta.
+     provvisoria: il disegno è ancora quello vecchio a china. Accanto agli eroi dipinti stona (Pietro, 27 dic): di chi è intero si vede solo la sagoma in controluce, i mezzi busti non si mostrano.
      Quando arriva la figura dipinta si cambia il file e si toglie la parola. */
   const FIGURE = {
-    'Caldrith Venn': { file: 'storia/caldrith', intera: true, metri: 1.82, provvisoria: true },
+    'Caldrith Venn': { file: 'storia/caldrith', parla: 'storia/caldrith-parla', intera: true, metri: 1.82 },
     'Ysolde Marrenth': { file: 'storia/ysolde', alto: 62, provvisoria: true },
     'Aldous Marr': { file: 'storia/aldous', alto: 66, provvisoria: true },
     'Aldric Vael': { file: 'storia/aldric', alto: 70, provvisoria: true },

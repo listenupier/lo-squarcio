@@ -23,7 +23,7 @@ test('la regia parla di scene, scelte, azioni e disegni che esistono', () => {
     if (r.chi) assert.ok(R.FIGURE[r.chi], id + ': figura inesistente ' + r.chi);
     for (const [i, a] of Object.entries(r.atti || {})) { assert.ok(s.scelte[i], `${id}: scelta ${i}`); assert.ok(T.ATTI.includes(a), id + ': ' + a); }
   }
-  for (const f of Object.values(R.FIGURE)) assert.ok(fs.existsSync(path.join(__dirname, '../art', f.file + '.webp')), f.file);
+  for (const f of Object.values(R.FIGURE)) for (const file of [f.file, f.parla].filter(Boolean)) assert.ok(fs.existsSync(path.join(__dirname, '../art', file + '.webp')), file);
 });
 
 const Q = require('../js/content/quadri_v2.js'), P5 = require('../js/passi.js');
