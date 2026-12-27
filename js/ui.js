@@ -1094,7 +1094,8 @@ function vSchedaV4(p,s,al,citta,lista){
  if(al&&!s.combat&&!s.combat5e)sotto+=`<button class="sk4-link" data-u="lascia:${esc(p.id)}">Alzati dal tavolo</button>`;
  if(lista.length>1)sotto+=`<div class="sk4-altri"><h2>I tuoi personaggi</h2><div>${lista.map(x=>`<button type="button" class="sk4-altro" data-u="usa:${esc(x.id)}" aria-pressed="${x.id===p.id}">${esc(x.nome)}</button>`).join('')}</div></div>`;
  if(!APP.creaNuovo)sotto+=`<button class="sk4-link" data-u="nuovo_pg">Aggiungi un altro personaggio</button>`;
- return SQ_SCHEDA_V4.vista({...datiSchedaV4(p),scelte:scelteLivello(p,s,al),sotto});
+ const d=datiSchedaV4(p);if(al&&!s.combat&&!s.combat5e)d.oggetti.forEach(o=>{if(o.mano===false)o.prendi={type:'impugna5e',pid:p.id,id:o.id}});
+ return SQ_SCHEDA_V4.vista({...d,scelte:scelteLivello(p,s,al),sotto});
 }
 /* scontro v4: zaino del proprio personaggio e scheda di chi è di turno */
 function zainoScontroV4(sc,v){const id=v?.tuoTurno?v.turnoId:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],primo:zainoBox(p,false,false)})}catch(e){console.error('zaino v4',e);return ''}}

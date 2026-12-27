@@ -18,7 +18,11 @@
   function vista(d) {
     const st = d.stats || {};
     const car = CAR.map(([k, n]) => `<li><span>${n}</span><b>${e(st[k] ?? 10)}</b></li>`).join('');
-    const ogg = (d.oggetti || []).map((o) => `<li class="sk4-ogg">${o.fig || `<img src="${ICO}${o.ico || 'attacca'}.svg" alt="" width="24" height="24">`}<span>${e(o.nome)}${o.nota ? `<small>${e(o.nota)}</small>` : ''}</span></li>`).join('');
+    // prendi = l'azione che mette in mano quell'arma: c'è solo fuori dallo scontro, sulle armi che non si tengono già
+    const ogg = (d.oggetti || []).map((o) => {
+      const dentro = `${o.fig || `<img src="${ICO}${o.ico || 'attacca'}.svg" alt="" width="24" height="24">`}<span>${e(o.nome)}${o.nota ? `<small>${e(o.nota)}</small>` : ''}${o.prendi ? '<small class="sk4-prendi">Tocca per impugnare</small>' : ''}</span>`;
+      return o.prendi ? `<li><button type="button" class="sk4-ogg" data-a="${e(JSON.stringify(o.prendi))}">${dentro}</button></li>` : `<li class="sk4-ogg${o.mano ? ' sk4-mano' : ''}">${dentro}</li>`;
+    }).join('');
     const poteri = (d.poteri || []).map((p) => `<li class="sk4-pot"><img src="${ICO}poteri.svg" alt="" width="24" height="24"><span><b>${e(p.nome)}</b>${p.sub ? `<small>${e(p.sub)}</small>` : ''}</span>${p.desc ? `<p>${e(p.desc)}</p>` : ''}</li>`).join('');
     return `<section class="sk4" aria-labelledby="sk4-nome">
 <div class="sk4-sfondo" aria-hidden="true"><span class="sk4-volto">${d.volto || ''}</span></div>
