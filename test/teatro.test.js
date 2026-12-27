@@ -82,3 +82,22 @@ test('chi passa dietro la guardia passa più in fondo di lei e, se riesce, esce;
   assert.ok(m.some((p) => p.via.at(-1)[1] < npc[1] - 0.5)); assert.equal(m.filter((p) => p.svanisce).length, 3);
   assert.ok(!T.copione('dietro', false, L, E, 'e0').some((p) => p.svanisce));
 });
+
+/* ---------- toccare un punto per camminarci ---------- */
+test('chi cammina si ferma sul pavimento, mai sui muri né addosso a un altro', () => {
+  for (const nome of Object.keys(Q.QUADRI)) {
+    const L = T.luogoDi('x', nome), altri = Object.values(T.postiEroi(L, eroiDiProva(4)));
+    for (let x = 0; x <= 100; x += 10) for (let y = 0; y <= 100; y += 10) {
+      const q = T.libero(L, [x, y], altri); assert.ok(L.pav.dentro(q), `${nome}: toccando ${x},${y} si finisce fuori, in ${q}`);
+      const via = L.pav.percorso(altri[0], q);
+      for (let d = 0, m = L.pav.lunga(via); d < m; d += 0.2) { const p = L.pav.aMetri(via, d).p; assert.ok(L.pav.dentro(p) || Math.hypot(...L.pav.vicino(p).map((n, i) => n - p[i])) < 1.6, `${nome}: verso ${x},${y} si passa in ${p}`); }
+    }
+    const libera = T.libero(L, altri[0], altri); assert.ok(Math.min(...altri.map((o) => L.pav.metri(o, libera))) > 0.25, nome + ': due eroi nello stesso punto');
+  }
+});
+const eroiDiProva = (n) => Array.from({ length: n }, (_, i) => ({ k: 'p' + i, metri: 1.75 }));
+
+test('sotto il dito conta il corpo di chi è più vicino, non il riquadro del disegno', () => {
+  const L = T.luogoDi('x', 'sfondo_07'), f = [{ k: 'a', p: [45, 86], metri: 1.75 }, { k: 'b', p: [46, 94], metri: 1.75 }];
+  assert.equal(T.sotto(L, [45.5, 80], f).k, 'b'); assert.equal(T.sotto(L, [60, 80], f), null); assert.equal(T.sotto(L, [45, 99], f), null);
+});
