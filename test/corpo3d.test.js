@@ -1,0 +1,55 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs'), path = require('path');
+const C = require('../js/corpo3d.js'), G = require('../js/gesti4.js');
+const qui = (f) => path.join(__dirname, '..', f), buf = (f) => { const b = fs.readFileSync(qui(f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+const lontano = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const mass = (a) => a.reduce((x, y) => Math.max(x, y), 0);
+const chi = C.CHI.borin;
+
+test('Borin: file coerente e leggero', () => {
+  const b = buf(chi.file + '.bin'), d = C.leggi(b);
+  assert.ok(b.byteLength + fs.statSync(qui(chi.file + '.webp')).size < 1.6e6);
+  assert.ok(d.v < 65536 && mass(d.ind) < d.v && d.corpo < d.i);
+  assert.ok(mass(d.quali) < C.NOMI.length);
+  for (let v = 0; v < d.v; v++) assert.equal(d.pesi[v * 4] + d.pesi[v * 4 + 1] + d.pesi[v * 4 + 2] + d.pesi[v * 4 + 3], 255);
+});
+test('le ossa non si allungano mai, in nessuna mossa', () => {
+  const pose = [C.riposo(0), C.riposo(2500)];
+  for (let i = 0; i < 20; i++) pose.push(C.cammina(i / 20, 0.8), C.preso(i / 20), C.para(i / 20), C.colpoVero(i * 75, C.avanza(i * 75) * 0.5, 0.5));
+  for (const p of pose) {
+    const { P, R } = C.scheletro(p, chi);
+    for (const n of C.NOMI) {
+      const [padre, q] = C.OSSA[n];
+      assert.ok(R[n].every(Number.isFinite), n);
+      if (padre) assert.ok(Math.abs(lontano(P[n], P[padre]) - lontano(q, C.OSSA[padre][1])) < 0.012, n);
+    }
+  }
+});
+test('camminando il piede a terra non scivola: arretra quanto il corpo avanza', () => {
+  const passo = 0.8, t0 = 0.05, t1 = 0.2, z = (c) => C.scheletro(C.cammina(c, passo), chi).P.piedeD[2];
+  const S = Math.min(0.3, passo * 0.42);
+  assert.ok(Math.abs((z(t0) - z(t1)) - S * (t1 - t0) / 0.42) < 0.01);
+});
+test('nel colpo l\'ascia cala veloce, il colpo arriva quando lo dice il gesto, e alla fine si torna in posa', () => {
+  assert.equal(Math.round(G.GESTI.colpo3d.colpo * G.GESTI.colpo3d.ms), C.COLPO.impatto);
+  assert.equal(G.GESTI.colpo3d.ms, C.COLPO.ms);
+  const testa = (ms) => { const m = new Array(16); C.matriceArma(C.scheletro(C.colpoVero(ms, 0, 0), chi), chi, 'D', 1 / chi.metri, m); return [m[12] + m[4] * 0.5, m[13] + m[5] * 0.5, m[14] + m[6] * 0.5]; };
+  const v = (a, b) => lontano(testa(a), testa(b)) / (b - a);
+  assert.ok(testa(430)[1] > 0.35, 'in alto a fine carica');
+  assert.ok(testa(700)[1] < -0.1, 'in basso dopo il colpo');
+  assert.ok(v(500, 550) > 4 * v(150, 300) || v(500, 550) > 0.006);
+  assert.ok(v(580, 620) < v(500, 550) / 4, 'fermo sul bersaglio');
+  const a = {}, fine = C.mossa({ now: 5000, seme: 1, gesto: { nome: 'colpo3d', ms: 1499, t: 0.999, avanti: 0, dMax: 0.5 } }, a), r = C.mossa({ now: 5000, seme: 1 }, {});
+  assert.ok(lontano(fine.manoD.a, r.manoD.a) < 0.05);
+});
+test('le armi 3D si leggono e i gradi si sommano', () => {
+  for (const id of ['ascia_battaglia', 'ascia_bipenne', 'spada_lunga', 'spadone']) {
+    const a = C.leggiArma(buf('art/armi3d/' + id + '.glb'));
+    assert.deepEqual(Object.keys(a.parti).sort(), ['arma', 'grado1', 'grado2', 'grado3']);
+    assert.ok(a.foto.dati.byteLength > 1000);
+    assert.equal(Boolean(a.presa2), id === 'ascia_bipenne' || id === 'spadone');
+  }
+  assert.equal(C.armaDi({ id: 'inesistente', grado: 9 }).id, 'ascia_battaglia');
+  assert.equal(C.armaDi({ id: 'spadone', grado: 9 }).grado, 3);
+});

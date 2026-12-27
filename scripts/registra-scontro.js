@@ -5,6 +5,8 @@
    Con SCENA=mosse mette in fila attacco, colpo subito, parata, schivata, critico e cura: gli eventi sono recitati, gesti e numeri sono quelli del gioco.
    Con SCENA=prove: camminata attorno agli ostacoli, scatto, spinta, sparizione, ogni arma che vola e ogni elemento, magie ad area.
    Con SCENA=giro il primo eroe gira attorno a un nemico: si vede come si volta da ogni lato.
+   Con SCENA=ascia: due caselle di corsa e un colpo in mischia, per confrontare due versioni della stessa mossa.
+   ZOOM=6 avvicina la mappa con sei scatti di rotella.
    Con TRATTO='5,10' registra solo quei secondi: più tratti insieme, poi uniti con ffmpeg, fanno prima.
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
    La cartella è quella fatta da scripts/demo-pages.sh. Serve Playwright con Chromium, e ffmpeg.
@@ -15,7 +17,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
-const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='mosse';
+const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='ascia'||process.env.SCENA==='mosse';
 const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?844:1280,H=TEL?390:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
@@ -75,7 +77,7 @@ function recita(voce){
   const E=window.__demo.eventi;for(const e of voce[2]||[])E.push({id:(E.length?E[E.length-1].id:0)+1,inflitti:0,crit:false,...e,a:id[e.a],...(typeof e.da==='string'?{da:id[e.da]}:{}),...(e.su?{su:id[e.su]}:{})});
   window.__render();
 }
-const VOCI=GIRO?[[0,'',[]],...[[3,4],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3],[3,3]].map((c,i)=>[.1+i*.8,'',[],c])]:[[0,'',[]],[.8,'Attacco',[{tipo:'colpo',da:'pg',a:'n',inflitti:7,colpito:true,stileVfx:'lama'}]],[3.2,'Colpo subito',[{tipo:'colpo',da:'n',a:'pg',inflitti:4,colpito:true,stileVfx:'lama'}]],
+const VOCI=process.env.SCENA==='ascia'?[[0,'',[],{pg:[1,4],amico:[0,1],n:[4,4],n2:[6,0]}],[.8,'',[{tipo:'passo',a:'pg',da:[1,4],via:[[2,4],[3,4]],modo:'piedi'}],{pg:[3,4]}],[2.4,'',[{tipo:'colpo',da:'pg',a:'n',inflitti:9,colpito:true,stileVfx:'lama',colpo4:{come:'mischia',segno:'taglio',dist:1}}]],[6,'',[]]]:GIRO?[[0,'',[]],...[[3,4],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3],[3,3]].map((c,i)=>[.1+i*.8,'',[],c])]:[[0,'',[]],[.8,'Attacco',[{tipo:'colpo',da:'pg',a:'n',inflitti:7,colpito:true,stileVfx:'lama'}]],[3.2,'Colpo subito',[{tipo:'colpo',da:'n',a:'pg',inflitti:4,colpito:true,stileVfx:'lama'}]],
   [5.6,'Parata',[{tipo:'mancato',colpito:false,da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[8,'Colpo a vuoto',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'vuoto',stileVfx:'lama'}]],
   [10.4,'Schivata',[{tipo:'gesto',a:'amico',gesto:'schivata'}]],[12,'Schivata',[{tipo:'mancato',colpito:false,da:'n2',a:'amico',difesa:'schivata',stileVfx:'lama'}]],
   [14.4,'Colpo critico',[{tipo:'colpo',da:'pg',a:'n',inflitti:15,crit:true,colpito:true,stileVfx:'lama'}]],[17,'Cura',[{tipo:'cura',a:'pg',inflitti:6,colpito:true,stileVfx:'cura'}]],[19.2,'',[]]];
@@ -94,7 +96,7 @@ if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
-  const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:TEL?2:1,isMobile:TEL,hasTouch:TEL,reducedMotion:'no-preference'});
+  const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:+process.env.DENSITA||(TEL?2:1),isMobile:TEL,hasTouch:TEL,reducedMotion:'no-preference'});
   const p=await c.newPage();const errori=[];p.on('pageerror',e=>errori.push(e.message));p.on('console',m=>m.type()==='error'&&errori.push(m.text()));
   await p.addInitScript(orologio,+seme);
   await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3${process.env.QUERY||''}`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
@@ -102,6 +104,8 @@ if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
   for(let i=0;i<60;i++){await passo();await dorme(60)} // immagini e modelli si caricano nel tempo vero
   await p.evaluate(()=>document.querySelector('#ov.on')?.click());for(let i=0;i<15;i++)await passo();
   if(MOSSE){await p.evaluate(recita,VOCI[0]);for(let i=0;i<120;i++)await passo()} // il primo attacco vero finisce fuori campo
+  if(process.env.SCENA==='ascia')await p.evaluate(()=>{const e=[...document.querySelectorAll('*')].reverse().find(x=>/^\s*Puoi fare/.test(x.textContent)&&x.className);const st=document.createElement('style');st.textContent=e?'.'+String(e.className).trim().split(/\s+/)[0]+'{visibility:hidden!important}':'';document.head.appendChild(st)}); // il suggerimento coprirebbe la scena
+  if(process.env.ZOOM)await p.evaluate(z=>{for(const c of document.querySelectorAll('canvas'))for(let i=0;i<z;i++)c.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,bubbles:true,cancelable:true,clientX:640,clientY:330}))},+process.env.ZOOM); // la rotella, come un giocatore che si avvicina
   if(process.env.FOTO){ /* con SCENA=mosse: solo questi istanti, in secondi */ for(let i=0,k=process.env.FOTO.split(',').map(s=>Math.round(+s*FPS));i<=Math.max(...k);i++){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);await passo();if(k.includes(i))await p.screenshot({path:uscita+'-'+(i/FPS).toFixed(2)+'.png'})}console.log([...new Set(errori)]);process.exit()}
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scontro-')),tot=Math.round(+secondi*FPS),[DA,FINO]=(process.env.TRATTO||`0,${secondi}`).split(',').map(x=>Math.round(+x*FPS));let attesa=20;
   const saltaA=(PROVE||MOSSE)?DA-FPS*2:0; // nelle scene recitate, fino a due secondi prima del pezzo si avanza a passi lunghi
