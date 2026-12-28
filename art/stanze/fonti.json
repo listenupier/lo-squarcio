@@ -1,0 +1,28 @@
+{
+ "licenza": "CC0 1.0",
+ "fonte": "https://polyhaven.com",
+ "nota": "alleggeriti con scripts/stanze3d",
+ "pezzi": {
+  "scaffale": "https://polyhaven.com/a/wooden_bookshelf_worn",
+  "libri": "https://polyhaven.com/a/book_encyclopedia_set_01",
+  "sacco": "https://polyhaven.com/a/cement_bag",
+  "forziere": "https://polyhaven.com/a/treasure_chest",
+  "armadio": "https://polyhaven.com/a/GothicCabinet_01",
+  "specchio": "https://polyhaven.com/a/ornate_mirror_01",
+  "tavolo": "https://polyhaven.com/a/WoodenTable_01",
+  "botte": "https://polyhaven.com/a/wine_barrel_01",
+  "cassa": "https://polyhaven.com/a/wooden_crate_01",
+  "cassetta": "https://polyhaven.com/a/wooden_crate_02",
+  "scranno": "https://polyhaven.com/a/WoodenChair_01",
+  "sgabello": "https://polyhaven.com/a/wooden_stool_01",
+  "candela": "https://polyhaven.com/a/wooden_candlestick",
+  "lanterna": "https://polyhaven.com/a/wooden_lantern_01",
+  "secchio": "https://polyhaven.com/a/wooden_bucket_01",
+  "tinozza": "https://polyhaven.com/a/wooden_bucket_02",
+  "pentola": "https://polyhaven.com/a/brass_pot_01",
+  "cancello": "https://polyhaven.com/a/large_iron_gate",
+  "sasso": "https://polyhaven.com/a/rock_09",
+  "massi": "https://polyhaven.com/a/namaqualand_boulder_02",
+  "ratto": "https://polyhaven.com/a/street_rat"
+ }
+}

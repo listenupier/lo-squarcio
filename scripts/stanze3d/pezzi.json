@@ -1,0 +1,26 @@
+{
+  "lato": 2048,
+  "pezzi": {
+    "scaffale": { "da": "wooden_bookshelf_worn", "alto": 0.98, "tri": 700, "slot": 512, "materia": 0 },
+    "libri": { "da": "book_encyclopedia_set_01", "largo": 0.6, "tri": 560, "slot": 512, "materia": 1 },
+    "sacco": { "da": "cement_bag", "largo": 0.52, "tri": 420, "slot": 512, "materia": 1, "foto": "hessian_230" },
+    "forziere": { "da": "treasure_chest", "largo": 0.84, "tri": 2600, "slot": 512, "materia": 0 },
+    "armadio": { "da": "GothicCabinet_01", "alto": 1, "tri": 2400, "slot": 512, "materia": 0 },
+    "specchio": { "da": "ornate_mirror_01", "alto": 1, "tri": 1500, "slot": 512, "materia": 3 },
+    "tavolo": { "da": "WoodenTable_01", "largo": 0.92, "tri": 700, "slot": 512, "materia": 0 },
+    "botte": { "da": "wine_barrel_01", "alto": 0.74, "tri": 1400, "slot": 512, "materia": 0 },
+    "cassa": { "da": "wooden_crate_01", "largo": 0.78, "tri": 1000, "slot": 512, "materia": 0 },
+    "cassetta": { "da": "wooden_crate_02", "largo": 0.5, "tri": 800, "slot": 256, "materia": 0 },
+    "scranno": { "da": "WoodenChair_01", "alto": 1.1, "tri": 2600, "slot": 256, "materia": 0 },
+    "sgabello": { "da": "wooden_stool_01", "alto": 0.32, "tri": 700, "slot": 256, "materia": 0 },
+    "candela": { "da": "wooden_candlestick", "alto": 0.24, "tri": 420, "slot": 256, "materia": 0 },
+    "lanterna": { "da": "wooden_lantern_01", "alto": 0.42, "tri": 1100, "slot": 256, "materia": 0 },
+    "secchio": { "da": "wooden_bucket_01", "alto": 0.4, "tri": 900, "slot": 256, "materia": 0 },
+    "tinozza": { "da": "wooden_bucket_02", "largo": 0.5, "tri": 800, "slot": 256, "materia": 0 },
+    "pentola": { "da": "brass_pot_01", "largo": 0.3, "tri": 500, "slot": 256, "materia": 3 },
+    "cancello": { "da": "large_iron_gate", "largo": 1.7, "basso": 0.8, "tri": 3000, "slot": 256, "materia": 3 },
+    "sasso": { "da": "rock_09", "largo": 0.62, "tri": 500, "slot": 256, "materia": 2 },
+    "massi": { "da": "namaqualand_boulder_02", "largo": 0.9, "tri": 1300, "slot": 256, "materia": 2 },
+    "ratto": { "da": "street_rat", "largo": 0.34, "tri": 700, "slot": 128, "materia": 1 }
+  }
+}

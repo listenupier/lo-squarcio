@@ -44,3 +44,7 @@ Lavorazione: rimpicciolite a 512×512, portate ai toni del gioco, pendenza, ruvi
 | Icone game-icons.net | elenco e autori in `CREDITS.md` | CC BY 3.0 |
 | Suoni (`sfx/`) | tabella con autori e indirizzi in `CREDITS.md` | CC0, MIT, originali |
 | Caratteri (`fonts/`): Alegreya Sans, Cinzel, Cormorant Garamond, Dela Gothic One, Grenze Gotisch, IM Fell English, Noto Serif, Playfair Display, Shippori Mincho B1, Zen Kaku Gothic New | Google Fonts | SIL OFL 1.1, letta dentro ogni file |
+
+## Arredi delle stanze (modelli)
+
+Ventuno modelli di [Poly Haven](https://polyhaven.com/license), CC0 1.0, alleggeriti con `scripts/stanze3d`. Indirizzo di ognuno: `art/stanze/fonti.json`.

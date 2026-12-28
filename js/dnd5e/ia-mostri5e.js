@@ -7,6 +7,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+  const ES = isNode ? require('./esplora5e.js') : root.SQ_ESPLORA5E;
 
   const SR = isNode ? require('./strati5e.js') : root.SQ_STRATI5E;
 
@@ -187,6 +188,16 @@
           eventi.push(...CB.azione(s, { tipo: 'fine' }, { rng }).eventi);
           return eventi;
         }
+      }
+      // nei luoghi a stanze non attaccano sempre: a volte si avvicinano e basta, spengono una lampada, vanno a una porta
+      const umore = s.esplora ? ES.umore(s, m, rng) : 'attacca';
+      if (umore !== 'attacca') {
+        const chi = umore === 'sfonda' ? ES.portaDi(s, m) : umore === 'avvicina' ? lista(s).filter((o) => o.lato === 'pg' && o.stato === 'attivo').sort((a, b) => G.distanza(a, m) - G.distanza(b, m))[0] : null;
+        const q = chi && G.distanza(m, chi) > 1 ? passoVerso(s, m, chi, G.raggiungibili(s.mappa, lista(s), m, CB.passiDisponibili(s, m))) : null;
+        if (q) eventi.push(...CB.azione(s, { tipo: 'muovi', a: { x: q.x, y: q.y } }, { rng }).eventi);
+        if (m.stato === 'attivo' && !s.finito) eventi.push(...CB.azione(s, { tipo: 'umore' }, { rng }).eventi);
+        if (!s.finito && CB.attivo(s) === m) eventi.push(...CB.azione(s, { tipo: 'fine' }, { rng }).eventi);
+        return eventi;
       }
       arretra(s, m, eventi, rng);
       const bers = m.stato === 'attivo' && !s.finito ? scegliBersaglio(s, m) : null;

@@ -4,12 +4,13 @@
 (function (root) {
   'use strict';
   const ALTO = 0.62;          // muri più bassi delle figure: dall'alto non coprono la fila dietro
+  const SPESSO = 0.56;       // i muri fra due stanze: più sottili della casella, così il pavimento arriva fino al muro e la soglia unisce
   const FUORI = 0.3;          // spessore del muro che gira attorno al luogo
   const LUOGHI = () => (typeof module !== 'undefined' ? require('./content/esplora_v2.js') : root.SQ_ESPLORA_V2).LUOGHI;
 
   /* campioni della tela, 4 per riga: [colore, grana, venature] */
-  const TINTE = ['#8a857c', '#6d6860', '#5a4632', '#3f3125', '#47484c', '#9a8b6c', '#b8a988', '#1d3136', '#7a3b2c', '#2a2420', '#c9bfa6', '#746a58'];
-  const [PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA] = TINTE.map((_, i) => i);
+  const TINTE = ['#8a857c', '#6d6860', '#5a4632', '#3f3125', '#47484c', '#9a8b6c', '#b8a988', '#1d3136', '#7a3b2c', '#2a2420', '#c9bfa6', '#746a58', '#100f12'];
+  const [PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, CIMA] = TINTE.map((_, i) => i);
   const LATO = 4;
   function dado(testo) {
     let h = 2166136261;
@@ -116,10 +117,19 @@
     botola(c, x, z) { c.blocco(x, 0, z, 0.86, 0.035, 0.86, FERRO, 0, 0.01); for (const k of [-0.27, 0, 0.27]) c.blocco(x + k, 0.03, z, 0.24, 0.025, 0.74, LEGNO, 0, 0.01); c.blocco(x + 0.27, 0.055, z + 0.2, 0.12, 0.03, 0.05, FERRO, 0, 0.01); }
   };
 
+  /* quando ci sono i modelli veri (js/arredi-stanze.js) di queste forme restano solo le parti che i modelli non hanno: persone, tela, pietra */
+  const RESTI = {
+    sedia(c, x, z) { c.blocco(x, 0.4, z + 0.02, 0.26, 0.34, 0.2, NERO, 0, 0.09); c.blocco(x, 0.71, z, 0.18, 0.2, 0.18, OSSO, 0, 0.07); c.blocco(x, 0.86, z - 0.03, 0.2, 0.07, 0.17, CARTA, 0, 0.03); c.blocco(x, 0.36, z + 0.14, 0.26, 0.12, 0.24, NERO, 0, 0.05); c.blocco(x, 0.02, z + 0.24, 0.24, 0.36, 0.1, NERO, 0, 0.04); },
+    copista(c, x, z) { c.blocco(x, 0.16, z - 0.2, 0.42, 0.4, 0.3, CUOIO, 0, 0.12); c.blocco(x, 0.55, z - 0.14, 0.22, 0.23, 0.22, OSSO, 0, 0.09); c.blocco(x, 0.71, z - 0.18, 0.25, 0.1, 0.22, NERO, 0, 0.05); },
+    grata(c, x, z, r, l) { const w = l * 0.98; c.blocco(x, 0.004, z, w, 0.012, 0.8, NERO, 0, 0); for (const k of [-w / 2 + 0.07, w / 2 - 0.07]) c.blocco(x + k, 0, z, 0.16, 0.5, 0.98, PIETRA2); c.blocco(x, 0.5, z - 0.38, w, 0.16, 0.2, PIETRA); },
+    vasca: FORME.vasca, lavandaia: FORME.lavandaia
+  };
+  const VERI = () => { const V = typeof module !== 'undefined' ? null : root.SQ_ARREDI_STANZE; return V && V.pronti() ? V : null; };
+
   const camera = (stanze, x, y) => (stanze[y] || [])[x];
   const eStanza = (k) => /[a-z]/.test(k || '');
   /* firma: quando cambia, la mappa va ridisegnata (una porta aperta, una stanza scoperta) */
-  const firma = (l) => (l ? l.scoperte.join('') + '|' + l.porte.map((p) => (p.aperta ? 1 : p.vista ? 2 : 0)).join('') + '|' + (l.coperte || []).join() : '');
+  const firma = (l) => (l ? l.scoperte.join('') + '|' + l.porte.map((p) => (p.aperta ? 1 : p.vista ? 2 : 0)).join('') + '|' + (l.coperte || []).join() + '|' + (l.buie || []).join('') + '|' + (l.tolte || []).join('') + '|' + (l.fuochi || []).map((f) => f.x + ',' + f.y).join(' ') : '');
   const nota = (l, stanze, x, y) => {
     const k = camera(stanze, x, y);
     if (eStanza(k)) return l.scoperte.includes(k);
@@ -132,7 +142,17 @@
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], tolte = new Set();
     for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta, L.botola].filter(Boolean)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
     const libera = (x, y) => eStanza(camera(mappa.stanze, x, y)) && l.scoperte.includes(camera(mappa.stanze, x, y)) && !tolte.has(x + ',' + y);
-    return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
+    return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) && !(v === 1 && VERI()) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
+  }
+
+  /* di che cosa è fatto il muro in una casella: un braccio verso ogni vicino che è muro o porta. Misure dal centro della casella */
+  const eMuro = (k) => k === '#' || /\d/.test(k || '');
+  function pezziMuro(stanze, x, y) {
+    const v = (a, b) => (camera(stanze, x + a, y + b) === undefined ? true : eMuro(camera(stanze, x + a, y + b))), o = v(-1, 0), e = v(1, 0), n = v(0, -1), s = v(0, 1), m = SPESSO / 2, out = [];
+    const da = o ? -0.5 : -m, a = e ? 0.5 : m, su = n ? -0.5 : -m, giu = s ? 0.5 : m;
+    if (o || e || !(n || s)) out.push({ x: (da + a) / 2, z: 0, l: a - da, p: SPESSO });
+    if (n || s) { if (o || e) { if (n) out.push({ x: 0, z: (-0.5 - m) / 2, l: SPESSO, p: 0.5 - m }); if (s) out.push({ x: 0, z: (0.5 + m) / 2, l: SPESSO, p: 0.5 - m }); } else out.push({ x: 0, z: (su + giu) / 2, l: SPESSO, p: giu - su }); }
+    return out;
   }
 
   /* una lanterna per stanza, appesa al muro di fondo e lontana dalle cose. Luce vera solo alle ultime scoperte: di più il telefono non regge */
@@ -151,19 +171,16 @@
     return { cols: Math.max(8, c - a), rows: Math.max(6, d - b + 0.7), x: (a + c - mappa.cols) / 2, z: (b + d - 0.7 - mappa.rows) / 2 }; // un po' di posto in fondo per le teste
   }
 
-  function costruisci(mappa, l) {
+  function costruisci(mappa, l, veri = VERI()) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], c = cantiere(), r = dado(mappa.id), { cols, rows, stanze } = mappa;
     const X = (x) => x - (cols - 1) / 2, Z = (y) => y - (rows - 1) / 2;
     // muri: un corpo per casella e le pietre di testa, una diversa dall'altra
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const sale = [r(), r(), r(), r(), r()];
       if (camera(stanze, x, y) !== '#' || !nota(l, stanze, x, y)) continue;
-      c.blocco(X(x), 0, Z(y), 1, ALTO - 0.1, 1, PIETRA2, 0, 0);
-      const t = 0.35 + sale[0] * 0.3, lungo = sale[1] < 0.5;
-      for (const [q, da, a] of [[2, -0.5, -0.5 + t], [3, -0.5 + t, 0.5]]) {
-        const m = (da + a) / 2, w = a - da - 0.025, h = 0.09 + sale[q] * 0.06;
-        if (lungo) c.blocco(X(x) + m, ALTO - 0.1, Z(y), w, h, 0.975, sale[q] < 0.7 ? PIETRA : PIETRA2, 0, 0.035);
-        else c.blocco(X(x), ALTO - 0.1, Z(y) + m, 0.975, h, w, sale[q] < 0.7 ? PIETRA : PIETRA2, 0, 0.035);
+      for (const [i, q] of pezziMuro(stanze, x, y).entries()) {
+        c.blocco(X(x) + q.x, 0, Z(y) + q.z, q.l, ALTO - 0.1, q.p, PIETRA2, 0, 0);
+        c.blocco(X(x) + q.x, ALTO - 0.1, Z(y) + q.z, q.l + (q.l > q.p ? -0.02 : 0.05), 0.1 + sale[i % 5] * 0.05, q.p + (q.p > q.l ? -0.02 : 0.05), CIMA, 0, 0.035);
       }
     }
     // il muro attorno: basso dalla parte di chi guarda
@@ -186,18 +203,19 @@
       const q = o.celle || [o];
       if (!nota(l, stanze, q[0].x, q[0].y)) return;
       const x = q.reduce((t, k) => t + X(k.x), 0) / q.length, z = q.reduce((t, k) => t + Z(k.y), 0) / q.length;
-      (FORME[forma] || FORME.cassa)(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
+      const disegna = veri && veri.RICETTE[forma] ? RESTI[forma] : FORME[forma] || FORME.cassa;
+      if (disegna) disegna(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
     };
     for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), L.meta].filter(Boolean)) metti(p, p.forma || p.id);
     for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
     metti(L.botola, 'botola');
-    for (const k of l.scoperte.slice(-LUMI)) {
+    for (const k of l.scoperte.filter((z) => !(l.tolte || []).includes(z)).slice(-LUMI)) {
       const q = lanterna(mappa, L, k);
       if (!q) continue;
-      const x = X(q.x), z = Z(q.y) - 0.5;
+      const x = X(q.x), z = Z(q.y) - 0.5 - (q.y ? (1 - SPESSO) / 2 : 0);
       c.blocco(x, 0.3, z + 0.05, 0.1, 0.24, 0.08, FERRO, 0, 0.01); c.blocco(x, 0.5, z + 0.14, 0.05, 0.05, 0.22, FERRO, 0, 0.01);
       c.blocco(x, 0.5, z + 0.2, 0.2, 0.05, 0.2, FERRO, 0, 0.02);
-      c.acceso = 255; c.blocco(x, 0.55, z + 0.2, 0.13, 0.17, 0.13, CARTA, 0, 0.03); c.acceso = 0;
+      c.acceso = (l.buie || []).includes(k) ? 0 : 255; c.blocco(x, 0.55, z + 0.2, 0.13, 0.17, 0.13, CARTA, 0, 0.03); c.acceso = 0;
       c.blocco(x, 0.72, z + 0.2, 0.19, 0.05, 0.19, FERRO, 0, 0.03);
     }
     return c;
@@ -232,6 +250,163 @@
     return m;
   }
 
+  /* ---- I pavimenti: una tela sola per tutto il luogo, stesa sopra la pietra. Grigio medio = lascia com'è, più chiaro schiarisce, più scuro scurisce,
+     così luce, ombre e buio restano quelli della scena. Una stanza ha «suolo» in js/content/esplora_v2.js ---- */
+  const SUOLI = {
+    paglia: { base: '#8391a6', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 26; k++) { const x = r() * w, y = r() * h, a = r() * 6.3, d = u * (0.1 + r() * 0.2), v = Math.pow(Math.abs(x / w - 0.5) + Math.abs(y / h - 0.5), 1.4); if (r() > v) continue; riga(g, x, y, x + Math.cos(a) * d, y + Math.sin(a) * d, `rgba(255,214,120,${0.5 + r() * 0.5})`, u * 0.035); } } },
+    mattoni: { base: '#b0705a', segna(g, r, w, h, u) {
+      const a = u / 4, b = u / 2;
+      for (let y = 0, i = 0; y < h; y += a, i++) for (let x = -(i % 2) * b / 2; x < w; x += b) { g.fillStyle = r() < 0.5 ? `rgba(40,14,8,${r() * 0.35})` : `rgba(255,190,150,${r() * 0.2})`; g.fillRect(x, y, b, a); g.strokeStyle = 'rgba(20,10,8,.75)'; g.lineWidth = u * 0.03; g.strokeRect(x, y, b, a); }
+      // lo scolo in mezzo: è lì che gocciolano i ganci
+      g.fillStyle = 'rgba(14,10,10,.8)'; g.fillRect(0, h / 2 - u * 0.09, w, u * 0.18); g.fillStyle = 'rgba(150,20,16,.4)'; for (let k = 0; k < w / u * 3; k++) { const q = u * (0.06 + r() * 0.2); macchia(g, r() * w, h / 2 + (r() - 0.5) * u * 0.7, q); } } },
+    terra: { base: '#a58a4e', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 40; k++) { g.fillStyle = r() < 0.55 ? `rgba(40,26,10,${r() * 0.35})` : `rgba(255,226,160,${r() * 0.28})`; macchia(g, r() * w, r() * h, u * (0.03 + r() * 0.13)); } for (const k of [0.3, 0.38]) riga(g, 0, h * (k + 0.3), w, h * k, 'rgba(30,18,8,.55)', u * 0.06); } },
+    tappeto: { base: '#8a5a38', segna(g, r, w, h, u) {
+      for (let y = 0; y < h; y += u / 4) { g.fillStyle = `rgba(${r() < 0.5 ? '30,12,4' : '255,196,130'},${r() * 0.24})`; g.fillRect(0, y, w, u / 4); riga(g, 0, y, w, y, 'rgba(18,8,4,.8)', u * 0.025); for (let x = r() * u * 2; x < w; x += u * (1.4 + r())) riga(g, x, y, x, y + u / 4, 'rgba(18,8,4,.8)', u * 0.025); }
+      const m = u * 1.12; g.fillStyle = '#a3182c'; g.fillRect(m, m * 1.35, w - m * 2, h - m * 2.4); for (const [k, c] of [[0.1, '#e8b85a'], [0.2, '#5a0c18']]) { g.strokeStyle = c; g.lineWidth = u * 0.05; g.strokeRect(m + u * k, m * 1.35 + u * k, w - m * 2 - u * k * 2, h - m * 2.4 - u * k * 2); } } },
+    piastrelle: { base: '#8fc0ac', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) for (let x = 0; x < w; x += a) { g.fillStyle = (Math.round(x / a) + Math.round(y / a)) % 2 ? 'rgba(20,60,58,.5)' : `rgba(240,255,246,${0.1 + r() * 0.3})`; g.fillRect(x, y, a, a); g.strokeStyle = 'rgba(10,30,30,.6)'; g.lineWidth = u * 0.02; g.strokeRect(x, y, a, a); } for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(16,58,72,.45)'; macchia(g, r() * w, r() * h, u * (0.3 + r() * 0.5)); } } },
+    melma: { base: '#4c6250', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 9; k++) { g.fillStyle = r() < 0.6 ? `rgba(6,12,8,${0.2 + r() * 0.5})` : `rgba(150,190,96,${r() * 0.34})`; macchia(g, r() * w, r() * h, u * (0.1 + r() * 0.42)); } for (let k = 0; k < 9; k++) { let x = r() * w, y = 0; for (let i = 0; i < 9; i++) { const X = x + (r() - 0.5) * u * 0.4, Y = y + h / 9 * (0.6 + r() * 0.8); riga(g, x, y, X, Y, 'rgba(120,10,10,.55)', u * (0.05 + r() * 0.05)); x = X; y = Y; } } } }
+  };
+  function riga(g, x, y, X, Y, c, s) { g.strokeStyle = c; g.lineWidth = s; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); }
+  function macchia(g, x, y, q) { g.beginPath(); g.ellipse(x, y, q, q * 0.7, x, 0, 6.3); g.fill(); }
+  /* da dove a dove va ogni stanza scoperta */
+  function misure(mappa, k) {
+    let a = 99, b = 99, c = 0, d = 0;
+    for (let y = 0; y < mappa.rows; y++) for (let x = 0; x < mappa.cols; x++) if (camera(mappa.stanze, x, y) === k) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x + 1); d = Math.max(d, y + 1); }
+    return { x: a, y: b, l: c - a, h: d - b };
+  }
+  /* di chi è un quarto di casella di muro o di porta: della stanza che ha accanto. '' = di una stanza che non avete ancora visto */
+  function padrone(stanze, l, x, y, sx, sy) {
+    const letti = [camera(stanze, x + sx, y), camera(stanze, x, y + sy), camera(stanze, x + sx, y + sy)].filter(eStanza);
+    return letti.find((k) => l.scoperte.includes(k)) && !(letti[0] && !l.scoperte.includes(letti[0])) ? letti.find((k) => l.scoperte.includes(k)) : letti.length ? '' : null;
+  }
+  function dipingiSuoli(g, mappa, l, u) {
+    const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], { stanze, cols, rows } = mappa, muri = [];
+    g.fillStyle = '#000'; g.fillRect(0, 0, cols * u, rows * u);
+    g.fillStyle = '#1d1d22'; g.fillRect(0, rows * u, cols * u, u); // ultima riga: la cima dei muri, scura, così si staccano le stanze
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (camera(stanze, x, y) === '#' && nota(l, stanze, x, y)) for (const q of pezziMuro(stanze, x, y)) muri.push([(x + 0.5 + q.x - q.l / 2) * u, (y + 0.5 + q.z - q.p / 2) * u, q.l * u, q.p * u]);
+    for (const k of l.scoperte) {
+      const S = SUOLI[(L.stanze[k] || {}).suolo] || SUOLI.paglia, m = misure(mappa, k), X = m.x - 0.5, Y = m.y - 0.5, w = (m.l + 1) * u, h = (m.h + 1) * u;
+      g.save(); g.translate(X * u, Y * u); g.beginPath();
+      for (let y = m.y - 1; y <= m.y + m.h; y++) for (let x = m.x - 1; x <= m.x + m.l; x++) {
+        const c = camera(stanze, x, y);
+        if (c === k) g.rect((x - X) * u, (y - Y) * u, u, u);
+        else if (eMuro(c)) for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (padrone(stanze, l, x, y, sx, sy) === k) g.rect((x - X + (sx > 0 ? 0.5 : 0)) * u, (y - Y + (sy > 0 ? 0.5 : 0)) * u, u / 2, u / 2);
+      }
+      g.clip(); g.fillStyle = S.base; g.fillRect(0, 0, w, h); S.segna(g, dado(mappa.id + k), w, h, u);
+      // ombra ai piedi dei muri: quelli interni e quello che gira attorno al luogo
+      g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = u * 0.36; g.fillStyle = '#000';
+      for (const q of muri) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
+      for (const q of [[-u, -u, (cols + 2) * u, u], [-u, rows * u, (cols + 2) * u, u], [-u, 0, u, rows * u], [cols * u, 0, u, rows * u]]) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
+      g.shadowBlur = 0; g.shadowColor = 'transparent';
+      if ((l.buie || []).includes(k)) { g.fillStyle = 'rgba(6,8,16,.74)'; g.fillRect(0, 0, w, h); }
+      g.restore();
+    }
+    // le soglie: una lastra consumata che tiene insieme i due pavimenti. Da chiusa si vede solo la metà vostra
+    for (const p of l.porte) if (p.vista) {
+      g.save(); g.translate((p.x + 0.5) * u, (p.y + 0.5) * u); if (!p.coricata) g.rotate(Math.PI / 2);
+      g.fillStyle = p.aperta ? '#a39a88' : '#4c4842'; g.fillRect(-u * 0.4, -u * 0.24, u * 0.8, u * 0.48);
+      g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = u * 0.03; g.strokeRect(-u * 0.4, -u * 0.24, u * 0.8, u * 0.48); riga(g, -u * 0.12, -u * 0.24, -u * 0.05, u * 0.24, 'rgba(0,0,0,.5)', u * 0.025);
+      g.fillStyle = 'rgba(255,250,235,.22)'; macchia(g, 0, 0, u * 0.2); g.restore();
+    }
+  }
+  function suoli(THREE, mappa, l, u) {
+    const { cols, rows, stanze } = mappa, c = root.document.createElement('canvas'), pos = [], uv = [], ind = [], righe = rows + 1;
+    c.width = cols * u; c.height = righe * u;
+    dipingiSuoli(c.getContext('2d'), mappa, l, u);
+    const piano = (x, y, w, p, h, cima) => { const v = pos.length / 3; for (const [a, b] of [[0, 1], [1, 1], [1, 0], [0, 0]]) { pos.push(x + a * w - cols / 2, h, y + b * p - rows / 2); uv.push(cima ? 0.5 : (x + a * w) / cols, 1 - (cima ? rows + 0.5 : y + b * p) / righe); } ind.push(v, v + 1, v + 2, v, v + 2, v + 3); };
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      if (!nota(l, stanze, x, y)) continue;
+      piano(x, y, 1, 1, 0.012);
+      if (camera(stanze, x, y) === '#') for (const q of pezziMuro(stanze, x, y)) piano(x + 0.5 + q.x - q.l / 2, y + 0.5 + q.z - q.p / 2, q.l, q.p, ALTO + 0.06, true);
+    }
+    const g = new THREE.BufferGeometry(), tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor }));
+    m.frustumCulled = false; m.renderOrder = -1.5;
+    return m;
+  }
+
+  /* ---- I segni: un gettone sopra ogni cosa che si può toccare, e il nome sopra ogni stanza scoperta ---- */
+  const GLIFI = {
+    porta: 'M8 27V6h13v21M4 27h24M17.5 17v2', sbarrata: 'M8 27V6h13v21M4 27h24M5 11l20 5M5 21l20-5', punto: 'M14 5a8.5 8.5 0 1 0 .01 0M20.5 20.5L27 27', persona: 'M5 6h22v15H15l-6 6v-6H5zM11 13.5h.1M16 13.5h.1M21 13.5h.1',
+    paura: 'M3 16C9 7 23 7 29 16 23 25 9 25 3 16zM16 12a4 4 0 1 0 .01 0', scelta: 'M16 28V17M16 17L7 7M16 17l9-10M7 14V7h7M25 14V7h-7', meta: 'M16 4v17M9 14l7 8 7-8M6 28h20', botola: 'M16 27V10M9 17l7-8 7 8M6 5h20', lanterna: 'M11 11h10v14H11zM9 25h14M11 11l5-5 5 5M16 6V3M16 21v-5', fuoco: 'M16 4c1 6 8 8 8 15a8 8 0 0 1-16 0c0-4 3-5 4-9 3 2 4 4 4 6 1-3 1-7 0-12z', acqua: 'M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z'
+  };
+  const TINTA_SEGNO = { porta: '#f4ecd0', sbarrata: '#f4ecd0', punto: '#f0bd62', scelta: '#f0bd62', persona: '#9fdca0', paura: '#8fc2f2', meta: '#ffffff', botola: '#ff5a50', lanterna: '#ffd27a', fuoco: '#ff8a3c', acqua: '#7fd0e6' };
+  /* che segno va su ogni cosa: tipo, posto, forte (in evidenza) */
+  function gettoni(l) {
+    const mezzo = (q) => ({ x: q.reduce((t, k) => t + k.x, 0) / q.length, y: q.reduce((t, k) => t + k.y, 0) / q.length });
+    const out = l.cose.filter((o) => GLIFI[o.tipo]).map((o) => ({ id: o.id, tipo: o.tipo, forte: Boolean(o.segnato), ...mezzo(o.celle) }));
+    for (const p of l.paure || []) out.push({ id: 'paura' + p.id, tipo: 'paura', forte: false, x: p.x, y: p.y });
+    for (const p of l.porte) if (p.vista && !p.aperta) out.push({ id: 'porta' + p.id, tipo: p.sbarrata ? 'sbarrata' : 'porta', forte: Boolean(p.segnata), x: p.x, y: p.y });
+    if (l.botola && l.botola.acceso) out.push({ id: 'botola', tipo: 'botola', forte: true, x: l.botola.x, y: l.botola.y });
+    return out;
+  }
+  const alzata = { porta: 1.08, sbarrata: 1.08, punto: 1.05, scelta: 0.8, persona: 1.45, paura: 1.5, meta: 1.05, botola: 0.6 };
+  function figurina(THREE, w, h, disegna) {
+    const c = root.document.createElement('canvas'); c.width = w; c.height = h; disegna(c.getContext('2d'));
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 2;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+    return s;
+  }
+  function gettone(THREE, o) {
+    const s = figurina(THREE, 128, 128, (g) => {
+      g.translate(64, 64);
+      const tinta = TINTA_SEGNO[o.tipo];
+      g.beginPath(); g.arc(0, 0, 52, 0, 6.3); g.fillStyle = o.forte ? tinta : 'rgba(10,9,10,.92)'; g.fill(); g.lineWidth = 6; g.strokeStyle = tinta; g.stroke();
+      g.strokeStyle = o.forte ? '#120d0a' : tinta; g.lineWidth = 2.9; g.lineCap = g.lineJoin = 'round'; g.scale(2.15, 2.15); g.translate(-16, -16.5); g.stroke(new root.Path2D(GLIFI[o.tipo]));
+    });
+    const q = o.forte ? 0.74 : 0.6;
+    s.scale.set(q, q, 1); s.renderOrder = 6;
+    s.position.y = alzata[o.tipo] || 1;
+    return s;
+  }
+  /* il nome sta sul muro di fondo, nel tratto più lungo senza porte: così non copre nessuno */
+  function posaNome(mappa, k) {
+    const m = misure(mappa, k); let meglio = { l: 0 }, da = m.x;
+    for (let x = m.x; x <= m.x + m.l; x++) if (x === m.x + m.l || /\d/.test(camera(mappa.stanze, x, m.y - 1) || '')) { if (x - da > meglio.l) meglio = { l: x - da, x: da }; da = x + 1; }
+    return { x: meglio.x + meglio.l / 2, y: m.y, l: meglio.l };
+  }
+  function nomi(THREE, mappa, l) {
+    const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')];
+    return l.scoperte.map((k) => {
+      const testo = (L.stanze[k] || {}).nome || '', p = posaNome(mappa, k), alto = 72, font = `600 48px "Playfair Display", Georgia, serif`;
+      const misura = root.document.createElement('canvas').getContext('2d'); misura.font = font;
+      const w = Math.ceil(misura.measureText(testo).width) + 36, s = figurina(THREE, w, alto, (g) => { g.fillStyle = 'rgba(8,7,8,.82)'; g.fillRect(0, 0, w, alto); g.font = font; g.textBaseline = 'middle'; g.fillStyle = '#f3ead2'; g.fillText(testo, 18, alto / 2 + 2); });
+      const h = Math.min(0.46, ((p.l + 0.9) * alto) / w);
+      s.scale.set((h * w) / alto, h, 1); s.renderOrder = 5;
+      s.position.set(p.x - mappa.cols / 2, ALTO + 0.42, p.y - mappa.rows / 2 - 0.45);
+      return s;
+    });
+  }
+
+  /* il fuoco: tre lingue per casella e un alone per terra. Restano ferme: a riposo la mappa non si ridisegna di continuo */
+  let lingua = null;
+  function fuochi(THREE, mappa, l) {
+    const g = new THREE.Group();
+    for (const f of l.fuochi || []) {
+      const r = dado('fuoco' + f.x + ',' + f.y), x = f.x - (mappa.cols - 1) / 2, z = f.y - (mappa.rows - 1) / 2;
+      const alone = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: macchiaDiLuce(THREE), color: 0xff6a1c, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+      alone.rotation.x = -Math.PI / 2; alone.position.set(x, 0.03, z); g.add(alone);
+      for (const [dx, dz, h] of [[-0.24, -0.12, 0.8], [0.22, -0.05, 0.95], [0, 0.2, 0.7]]) {
+        const s = figurina(THREE, 64, 96, (c) => fiamma(c, r)), q = h * (0.85 + r() * 0.35);
+        s.material.depthTest = true; s.material.blending = THREE.AdditiveBlending;
+        s.scale.set(q * 0.72, q, 1); s.position.set(x + dx, q / 2, z + dz); s.renderOrder = 3; g.add(s);
+      }
+    }
+    return g;
+  }
+  function macchiaDiLuce(THREE) {
+    if (!lingua) { lingua = root.document.createElement('canvas'); lingua.width = lingua.height = 64; const c = lingua.getContext('2d'), s = c.createRadialGradient(32, 32, 2, 32, 32, 32); s.addColorStop(0, '#fff'); s.addColorStop(0.35, '#888'); s.addColorStop(1, '#000'); c.fillStyle = s; c.fillRect(0, 0, 64, 64); }
+    return new THREE.CanvasTexture(lingua);
+  }
+  function fiamma(c, r) {
+    for (const [w, h, col] of [[26, 88, 'rgba(255,70,10,.75)'], [18, 64, 'rgba(255,150,30,.85)'], [7, 30, 'rgba(255,214,130,.8)']]) {
+      const p = 32 + (r() - 0.5) * 14, y = 94;
+      c.fillStyle = col; c.beginPath(); c.moveTo(32 - w, y - w * 0.6); c.quadraticCurveTo(32 - w, y - h * 0.5, p, y - h); c.quadraticCurveTo(32 + w * 0.6, y - h * 0.55, 32 + w, y - w * 0.6); c.quadraticCurveTo(32 + w * 0.7, y, 32, y); c.quadraticCurveTo(32 - w * 0.7, y, 32 - w, y - w * 0.6); c.fill();
+    }
+  }
+
   /* il nero che se ne va: solo sulle caselle scoperte adesso */
   function velo(THREE, mappa, prima, dopo) {
     const { cols, rows, stanze } = mappa, pos = [], ind = [];
@@ -258,7 +433,7 @@
     return out.filter((o) => o.id !== 'botola' || o.forte);
   }
 
-  const SQ_ESPLORA3D = { velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
+  const SQ_ESPLORA3D = { RESTI, TINTA_SEGNO, fuochi, SUOLI, GLIFI, dipingiSuoli, suoli, gettoni, gettone, nomi, posaNome, misure, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
   if (typeof module !== 'undefined') module.exports = SQ_ESPLORA3D;
   else root.SQ_ESPLORA3D = SQ_ESPLORA3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
