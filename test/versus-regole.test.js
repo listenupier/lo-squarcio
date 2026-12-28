@@ -565,3 +565,14 @@ test('trappole sommate: mai oltre il tetto, e nessuna partita resta bloccata', (
   assert.equal(b.malus, K.CARICO_MAX);
   assert.ok(B.partita(3, 39 * 7919).finita, 'questa partita si bloccava');
 });
+
+test('aspetto: tutte le razze del gioco, con gli stessi nomi, un volto per ogni combinazione e nessun effetto sulle regole', () => {
+  const D = require('../js/dnd5e/data5e.js'), fs = require('node:fs'), path = require('node:path');
+  const mie = Object.keys(K.STIRPI), figura = (id) => (id === 'orco' ? 'mezzorco' : id);
+  assert.deepEqual(mie.slice().sort(), Object.keys(D.RAZZE).map(figura).sort(), 'una razza nuova del gioco va anche qui');
+  for (const id of Object.keys(D.RAZZE)) assert.deepEqual(K.STIRPI[figura(id)], [D.nomeRazza(id, 'm'), D.nomeRazza(id, 'f')]);
+  assert.equal(K.ASPETTI.length, mie.length * 6);
+  for (const a of K.ASPETTI) assert.ok(fs.existsSync(path.join(__dirname, '../art/volti', a + '.webp')), a);
+  const partita = (asp) => { const S = R.nuova({ seme: 9, host: 'd0' }); ['d0', 'd1'].forEach((d) => R.applica(S, { type: 'unisciti', nome: d, aspetto: asp }, { dev: d })); R.applica(S, { type: 'inizia' }, { dev: 'd0', ora: 0 }); return [R.forzaDi ? R.forzaDi(S, 'd0') : 0, ...S.giocatori.map((x) => [x.mano, x.vocazione, x.strato, x.san, x.lumite])]; };
+  assert.deepEqual(partita('tabaxi-donna-leggero'), partita('nano-uomo-corazzato'), 'solo aspetto');
+});
