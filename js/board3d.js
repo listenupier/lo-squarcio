@@ -973,7 +973,7 @@
       const chi = noto || (cosa && P.nome(cosa));
       if (!K || !chi || senza3d.has('corpo/' + chi)) return false;
       const misure = mostro || noto ? null : root.SQ_RICETTA3D.ricetta(aspetto).corpo, alto = mostro ? mostro.alto : noto ? d.alto : misure.alto, largo = (misure && misure.largo) || 1;
-      const arma = K.armaDi(aspetto.arma), Z = root.SQ_SCUDO3D, sin = Z && root.SQ_RICETTA3D ? (root.SQ_RICETTA3D.ricetta(aspetto) || { mani: {} }).mani.sinistra : null, scudo = sin && sin.id === 'scudo' ? Z.forma(aspetto.classe) : '';
+      const arma = K.armaDi(aspetto.arma), Z = root.SQ_SCUDO3D, sin = Z && root.SQ_RICETTA3D ? (root.SQ_RICETTA3D.ricetta(aspetto) || { mani: {} }).mani.sinistra : null, scudo = sin && sin.id === 'scudo' ? Z.forma(aspetto.classe, aspetto.armatura) : '';
       const T = root.SQ_TENUTA3D, tiene = mostro || !T ? '' : T.tenuta(K.baseDi(arma.id)), conArco = tiene === 'arco';
       const altra = conArco ? null : sin && !scudo && K.armaDi(sin).id === sin.id ? K.armaDi(sin) : null; // la seconda arma si vede solo quando ha il suo modello
       const chiave = ['corpo3d', chi, alto, largo, arma.id, arma.grado, arma.tempra, scudo, altra ? altra.id + altra.grado + altra.tempra : ''].join('/');

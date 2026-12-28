@@ -83,3 +83,4 @@ Le carte di questi tre usano i disegni di ChatGPT, quindi il 3D deve somigliare 
 ## Armature addosso (`armature.py`)
 Pezzi `piastre_*`, `cuoio_*` e i mantelli `*_arm` (più staccati dalla schiena): `esporta.py <pezzi>`, poi `comprimi.mjs`. Quale armatura del gioco usa quali pezzi: `ARMATURE` in `js/persona3d.js`.
 Trappole: busto e giubba NON si alleggeriscono (tetto in `SNELLI` sopra i loro triangoli), altrimenti la cucitura sulla schiena si strappa; sotto l'armatura la cotta tiene solo collo e maniche (`corta`); il nano con la barba lunga è il più pesante, 31.400 triangoli su 32.000.
+Le altre sette stanno in `corazze.py` (sagoma e colore diversi per ognuna, per riconoscerle dall'alto); `corazze.maniche()` rifà le due stoffe delle maniche. Figure del negozio: `foto_armature.js`, dagli stessi pezzi. Scudi: `scudi.py` e `forma()` in `js/scudo3d.js`, quattro forme secondo il peso dell'armatura.
