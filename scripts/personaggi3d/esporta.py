@@ -6,6 +6,8 @@ from scipy.spatial import cKDTree
 import umano as U, corpi as C, pezzi as Z
 import immagini as I
 import nostri as X
+import drago
+X.NOSTRI['testa_drago'] = (drago.testa, 1024)
 from snellisci import snellisci
 
 FUORI = os.environ.get('FUORI', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/persona3d/'))
@@ -82,6 +84,7 @@ def un_pezzo(n):
     if n != 'corpo':
         c = np.zeros(13380, bool)
         if n in COPRONO: c = coperto if n in SNELLI else coperti(p, r, PZ['corpo']['F']); c[[i for i in p['togli'] if i < 13380]] = True
+        if n == 'testa_drago': c[list(p['togli'])] = True
         if n == 'saio': L = [U.OSSA16.index(x) for x in ('cosciaD', 'cosciaS', 'gambaD', 'gambaS', 'bacino')]; c |= (U.pesi16()[:13380][:, L].sum(1) > .7) & (r[:13380, 1] > U.giunto(r, 'foot.L')[1] + 1.1) # la veste arriva alle caviglie
         if n in ('calzoni', 'stivali'): # fra calzoni e stivali non deve affacciarsi la pelle
             L = [U.OSSA16.index(x) for x in (('cosciaD', 'cosciaS', 'gambaD', 'gambaS') if n == 'calzoni' else ('piedeD', 'piedeS', 'gambaD', 'gambaS'))]; y = r[:13380, 1]; c |= (U.pesi16()[:13380][:, L].sum(1) > .6) & ((y > U.giunto(r, 'lowerleg01.L')[1] - 2.2) & (y < U.giunto(r, 'upperleg01.L')[1] - .4) if n == 'calzoni' else y < U.giunto(r, 'lowerleg01.L')[1] - 1.6)

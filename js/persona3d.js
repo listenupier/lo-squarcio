@@ -145,15 +145,15 @@
   /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
   function veste(a, ric, seme = 0) {
     if (!ric || !TESTE[a.razza]) return null;
-    const donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
-    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], pezzi = [{ nome: 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
-    if (a.razza !== 'dragonide') metti(donna ? 'ciglia' : 'ciglia_folte');
-    const b = ric.abito.base, bruno = '#8a7058', su = ha('cappuccio') && b !== 'corazza', dorso = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia'].some(ha), // capelli lunghi e mantello si bucano a vicenda
+    const drago = a.razza === 'dragonide', scaglia = drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
+    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], pezzi = drago ? [] : [{ nome: 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
+    if (drago) metti('testa_drago', scaglia); else metti(donna ? 'ciglia' : 'ciglia_folte');
+    const b = ric.abito.base, bruno = '#8a7058', su = ha('cappuccio') && b !== 'corazza' && !drago, dorso = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia'].some(ha), // capelli lunghi e mantello si bucano a vicenda
       liberi = dorso ? T[s].filter((c) => !/treccia|lunghi/.test(c)) : T[s], chioma = scegli(liberi.length ? liberi : ['capelli_coda'], 1);
     if (chioma && !su) metti(chioma, crini);
     if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); metti('barba_corta', crini); metti('baffi', crini); }
     else if (!donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
-    if (tratti.includes('corna')) metti('corna_toro'); else if (a.razza === 'dragonide') metti('corna_curve');
+    if (tratti.includes('corna')) metti('corna_toro'); 
     const ferro = '#b9b6b0', cotta = () => metti('maglia', '#cfcac4'), gambe = () => { metti('calzoni', b === 'corazza' ? '#a89c94' : '#b8a898'); metti('stivali', bruno); };
     if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); if (['mago', 'warlock', 'ecomante'].includes(a.classe)) metti('cintura'); }
     else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); metti('tracolla'); metti('fusciacca', '#6a5442'); }
@@ -168,8 +168,8 @@
     if (ha('mantello_lungo')) metti('mantello_lungo', telo); else if (ha('mantello_corto') || ha('mantellina')) metti('mantello_corto', telo);
     if (ha('faretra')) metti('faretra');
     if (['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
-    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia')) || (ha('cappuccio_basso') && !ha('faretra'))) metti('cappuccio_giu', tinta);
-    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: { elfo: '#e2d2c6', dragonide: scegli(['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'], 2) }[a.razza] }, pezzi };
+    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra'))) metti('cappuccio_giu', tinta);
+    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: { elfo: '#e2d2c6', dragonide: scaglia }[a.razza] }, pezzi };
   }
 
   /* un numero dal nome: gli stessi capelli e la stessa barba a ogni scontro, su tutti i telefoni */
