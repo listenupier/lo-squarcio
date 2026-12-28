@@ -1087,6 +1087,8 @@
       return Math.abs(q) < 2.2 ? state.giro + Math.max(-0.85, Math.min(0.85, q)) : meta;
     }
     /* somma respiro, passi, guardia e gesti in corso in entry.posa; vero se c'è un gesto da finire */
+    // un mostro muore a modo suo (js/mostri3d.js), gli altri cadono all'indietro
+    const cadeCorpo = (c, ms) => (c.mostro ? root.SQ_MOSTRI3D.caduta(ms, c.chi, c.mostro) : root.SQ_CORPO3D.caduta(ms, c.memoria));
     function atteggia(entry, now) {
       const G = G4();
       // movimento ridotto (impostazione del telefono): ferma, ma completa; senza x e z la figura finiva fuori dal mondo
@@ -1094,7 +1096,7 @@
         const dir = entry.verso || 1, steso = entry.token.hp <= 0;
         entry.rotta = rottaDaFermo(entry);
         const corpo = entry.figura && entry.figura.userData.corpo;
-        entry.posa = { ...G.FERMA, x: 0, z: 0, dir, ...(corpo ? { corpo: steso ? root.SQ_CORPO3D.caduta(1e6) : root.SQ_CORPO3D.riposo(0) } : steso ? { inclina: -dir * 1.38, y: 0.1 } : {}) };
+        entry.posa = { ...G.FERMA, x: 0, z: 0, dir, ...(corpo ? { corpo: steso ? cadeCorpo(corpo, 1e6) : corpo.mostro ? corpo.mostro.fa.attesa(0, 0, corpo.chi) : root.SQ_CORPO3D.riposo(0) } : steso ? { inclina: -dir * 1.38, y: 0.1 } : {}) };
         return false;
       }
       const p = { ...G.FERMA, x: 0, z: 0, dir: entry.verso || 1 };
@@ -1122,13 +1124,13 @@
           entry.gesti = [];
           const cv = entry.cade.verso, meta = cv ? Math.atan2(-cv.dx, -cv.dz) : entry.rotta === undefined ? rottaDaFermo(entry) : entry.rotta;
           entry.rotta = entry.rotta === undefined || ms > 700 ? meta : entry.rotta + Math.atan2(Math.sin(meta - entry.rotta), Math.cos(meta - entry.rotta)) * 0.25;
-          p.corpo = vero.caduta(ms, entry.figura.userData.corpo.memoria);
+          p.corpo = cadeCorpo(entry.figura.userData.corpo, ms);
           entry.posa = p;
           return vivo || ms < vero.CADUTA.ms + 200;
         }
         if (terra) vivo = true;
         if (entry.rialza) {
-          if (su < vero.RIALZA.ms) { p.corpo = vero.rialzata(su, now, seme); entry.posa = p; return true; }
+          if (su < vero.RIALZA.ms) { { const q = entry.figura.userData.corpo; p.corpo = q.mostro ? root.SQ_MOSTRI3D.rialzata(su, now, seme, q.chi, q.mostro) : vero.rialzata(su, now, seme); } entry.posa = p; return true; }
           entry.rialza = 0;
         }
       }
@@ -1179,7 +1181,7 @@
         if (chi.corpo) {
           const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
           const mossa = g && G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms), avanti = g ? mossa.avanti * g.forza : 0;
-          p.corpo = (chi.corpo.mostro ? root.SQ_MOSTRI3D : root.SQ_CORPO3D).mossa({ now, chi: chi.corpo.chi, seme, su: inPiu() * 57.3 * 0.55, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), sinistra: chi.corpo.sinistra, gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
+          p.corpo = (chi.corpo.mostro ? root.SQ_MOSTRI3D : root.SQ_CORPO3D).mossa({ now, mostro: chi.corpo.mostro, chi: chi.corpo.chi, seme, su: inPiu() * 57.3 * 0.55, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), sinistra: chi.corpo.sinistra, gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
           if (g) p.y = 0;
           p.inclina = 0; // si china con le ossa
         }
@@ -1439,7 +1441,7 @@
           const e = m.entry;
           if (!via && !RID) {
             if (!e.cade) e.cade = { da: Math.max(m.start, e.colpitoDa || 0), verso: e.colpoVerso };
-            if (now >= e.cade.da) { if (e.cade.verso) e.rotta = Math.atan2(-e.cade.verso.dx, -e.cade.verso.dz); e.posa = { ...e.posa, x: 0, z: 0, y: 0, inclina: 0, corpo: vero.caduta(now - e.cade.da, f.userData.corpo.memoria) }; posaFigura4(e); }
+            if (now >= e.cade.da) { if (e.cade.verso) e.rotta = Math.atan2(-e.cade.verso.dx, -e.cade.verso.dz); e.posa = { ...e.posa, x: 0, z: 0, y: 0, inclina: 0, corpo: cadeCorpo(f.userData.corpo, now - e.cade.da) }; posaFigura4(e); }
           }
         } else if (f && !RID && m.asse) f.quaternion.setFromAxisAngle(m.asse, lato * 1.4 * cade * cade).multiply(m.da); // cade di fianco, attorno ai piedi
         m.entry.root.traverse((o) => { if (o.material && o.material.opacity !== undefined) {

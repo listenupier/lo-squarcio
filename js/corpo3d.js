@@ -106,7 +106,7 @@
       R[br] = r1; P[br] = S; R[av] = r2; P[av] = g.centro; R[ma] = r3; P[ma] = g.fine;
       // gamba: il piede sta dove è piantato, il ginocchio va avanti
       const p = posa[pi] || {}, H = piu(P.bacino, gira(R.bacino, meno(rip(co), rip('bacino')))), piede = piu(rip(pi), per(p.a || [0, 0, 0], kk)), lc = lungo(meno(rip(ga), rip(co))), lg = lungo(meno(rip(pi), rip(ga)));
-      const volto = asse(0, 1, 0, (p.fuori || 0) * GR), k = due(H, piede, lc, lg, gira(volto, [s * 0.12, 0, 1]));
+      const volto = asse(0, 1, 0, (p.fuori || 0) * GR), k = due(H, piede, lc, lg, p.ginocchio || gira(volto, [s * 0.12, 0, 1]));
       // la rotula resta davanti: prima l'asse della gamba, poi la rotazione attorno a esso viene dalla differenza più corta
       R[co] = molt(daA(uno(gira(volto, meno(rip(ga), rip(co)))), uno(meno(k.centro, H))), volto); P[co] = H;
       R[ga] = molt(daA(uno(gira(R[co], meno(rip(pi), rip(ga)))), uno(meno(k.fine, k.centro))), R[co]); P[ga] = k.centro;
