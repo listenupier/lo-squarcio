@@ -118,8 +118,8 @@
     let p = attesa(st.now, st.seme);
     if (st.moto) m.fatta = st.moto.fatta;
     if (g) {
-      const colpito = /preso|contraccolpo|disimpegno/.test(g.nome), tutto = colpito ? 900 : 1500, ms = g.nome === 'colpo3d' ? g.ms : g.t * tutto, d = g.avanti || 0; // le spire restano nella loro casella: si allunga solo il collo
-      const q = colpito ? urto(C().curva([[0, 0], [55, 1], [200, 0.55], [330, -0.12], [480, 0.10], [900, 0]], ms), 0, st.now, st.seme) : colpo(ms / 1500);
+      const { colpito, forza, ms, tutto } = C().gestoMostro(g), d = g.avanti || 0; // le spire restano nella loro casella: si allunga solo il collo
+      const q = colpito ? urto(C().curva([[0, 0], [55, 1], [200, 0.55], [330, -0.12], [480, 0.10], [900, 0]], ms) * forza, 0, st.now, st.seme) : colpo(ms / 1500);
       if (!colpito) q.p = q.p.map((v) => [v[0], v[1], v[2] - d]);
       p = unisci(p, q, dolce(Math.min(1, ms / (colpito ? 40 : 90), (tutto - ms) / 130)));
     }
@@ -128,7 +128,7 @@
   }
   const fa = { mossa, base: attesa, attesa: (ms, seme, chi) => piega(attesa(ms, seme), chi), corri: (c, passo, chi) => piega(corri(c * passo), chi), colpo: (u, chi) => piega(colpo(u), chi), urto: (w, d, ora, seme, chi) => piega(urto(w, d, ora, seme), chi), caduta: (t, chi) => piega(caduta(t), chi),
     rialzata: (ms, ora, seme, chi) => piega(unisci(caduta(1e6), attesa(ora, seme), dolce(ms / 1100)), chi), falcata: 0.72 };
-  const VEYRN = { cosa: { corpo: 'veyrn', base: 'veyrn', pelle: { file: 'veyrn' }, pezzi: [] }, alto: 1.42, fa };
+  const VEYRN = { cosa: { corpo: 'veyrn', base: 'veyrn', pelle: { file: 'veyrn' }, pezzi: [] }, alto: 1.42, petto: 'v27', fa };
   const API = { VEYRN, OSSA, LEMBI, LUNGO };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_SERPE3D = API;

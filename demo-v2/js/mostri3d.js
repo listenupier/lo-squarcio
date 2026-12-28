@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const K = () => root.SQ_CORPO3D || (typeof require === 'function' ? require('./corpo3d.js') : null);
-  const MOSTRI = { harkul: { cosa: { corpo: 'harkul_m', pelle: { file: 'harkul' }, pezzi: [{ nome: 'harkul_testa' }, { nome: 'harkul_gancio' }, { nome: 'harkul_artigli' }] }, alto: 1.5 },
+  const MOSTRI = { harkul: { cosa: { corpo: 'harkul_m', pelle: { file: 'harkul' }, pezzi: [{ nome: 'harkul_testa' }, { nome: 'harkul_gancio' }, { nome: 'harkul_artigli' }] }, alto: 1.72 },
     sodd: { cosa: { corpo: 'sodd_m', pelle: { file: 'sodd' }, pezzi: [{ nome: 'sodd_testa' }, { nome: 'sodd_sacche', tinta: '#86706a' }] }, alto: 1.62 },
     gruvar: { cosa: { corpo: 'gruvar_m', pelle: { file: 'gruvar' }, pezzi: [{ nome: 'gruvar_testa' }, { nome: 'gruvar_catene' }, { nome: 'gruvar_cinta' }, { nome: 'spallacci', tinta: '#7d5f4e' }] }, alto: 2.0 } };
   const meno = (a, b) => a.map((v, i) => v - b[i]), per = (a, k) => a.map((v) => v * k), piu = (a, b) => a.map((v, i) => v + b[i]);
@@ -19,46 +19,49 @@
     return p;
   }
   /* accovacciato su quattro arti: il respiro gonfia la schiena, la testa scatta come quella di un uccello */
+  /* gomiti e ginocchia più in alto della schiena, come un ragno: da lontano non deve sembrare un uomo accovacciato */
+  const GOMITO = { D: [-0.55, 0.95, -0.35], S: [0.55, 0.95, -0.35] }, GINOCCHIO = { D: [-0.95, 0.85, 0.35], S: [0.95, 0.85, 0.35] };
   function base(ms, seme, giu = 0) {
     const t = ms / 1000 + seme * 1.7, r = Math.sin(t * 2.1), scatto = Math.round(Math.sin(t * 0.9) * 1.4 + Math.sin(t * 2.3) * 0.6), v = scatto * 11;
-    return { alza: [0.012 * Math.sin(t * 0.8), -0.155 - 0.02 * giu + 0.004 * r, -0.10], bacino: [44, 5, 0], busto: [24 - 3 * r, -7, 3], testa: [-50 + 2 * r, v, scatto * 4], manto: [0, 0, 0],
-      manoD: { a: [-0.42, -0.55, 0.52], gomito: [-0.9, 0.55, -0.2] }, manoS: { a: [0.2, -0.8, 0.4], gomito: [0.95, 0.45, -0.3] },
-      piedeD: { a: [-0.10, 0, -0.16], fuori: -28 }, piedeS: { a: [0.10, 0, 0.02], fuori: 26 } };
+    return { alza: [0.012 * Math.sin(t * 0.8), -0.13 - 0.02 * giu + 0.004 * r, -0.14], bacino: [62, 5, 0], busto: [16 - 3 * r, -7, 3], testa: [-62 + 2 * r, v, scatto * 4], manto: [0, 0, 0],
+      manoD: { a: [-0.42, -0.55, 0.52], gomito: GOMITO.D }, manoS: { a: [0.2, -0.8, 0.4], gomito: GOMITO.S },
+      piedeD: { a: [-0.17, 0, -0.14], fuori: -48, ginocchio: GINOCCHIO.D }, piedeS: { a: [0.17, 0, 0.02], fuori: 46, ginocchio: GINOCCHIO.S } };
   }
   const SUOLO = -0.475;
-  function attesa(ms, seme, chi) { const p = base(ms, seme), t = ms / 1000 + seme; return poggia(p, chi, { S: [[0.24, SUOLO, 0.34]], D: [[-0.30, -0.20 + 0.012 * Math.sin(t * 2.1), 0.36]] }); }
+  function attesa(ms, seme, chi) { const p = base(ms, seme), t = ms / 1000 + seme; return poggia(p, chi, { S: [[0.29, SUOLO, 0.29]], D: [[-0.34, -0.27 + 0.012 * Math.sin(t * 2.1), 0.32]] }); }
   /* corsa a balzi: mani e piedi a turno. c = cicli, passo = strada di un ciclo */
   function corri(c, passo, chi) {
     const f = ((c % 1) + 1) % 1, g = Math.sin(f * 2 * Math.PI), h = Math.cos(f * 2 * Math.PI), p = base(0, 0), S = Math.min(0.34, passo * 0.42);
     const zampa = (u) => { const k = ((u % 1) + 1) % 1; return k < 0.45 ? [0, S * (0.5 - k / 0.45)] : [0.13 * Math.sin((k - 0.45) / 0.55 * Math.PI), S * (-0.5 + dolce((k - 0.45) / 0.55))]; };
     const D = zampa(f + 0.5), L = zampa(f + 0.62), ms = zampa(f), md = zampa(f + 0.10);
-    p.alza = [0, -0.13 + 0.035 * g, -0.08]; p.bacino = [46 + 13 * h, 0, 0]; p.busto = [20 - 16 * h, 0, 0]; p.testa = [-50 + 4 * h, 0, 0];
-    p.piedeD = { a: [-0.05, D[0], D[1] - 0.05], fuori: -10, punta: D[0] * 160 }; p.piedeS = { a: [0.05, L[0], L[1] - 0.05], fuori: 10, punta: L[0] * 160 };
-    return poggia(p, chi, { S: [[0.17, SUOLO + ms[0], 0.30 + ms[1]]], D: [[-0.19, SUOLO + 0.10 + md[0], 0.32 + md[1]]] });
+    p.alza = [0, -0.13 + 0.035 * g, -0.10]; p.bacino = [62 + 10 * h, 0, 0]; p.busto = [14 - 13 * h, 0, 0]; p.testa = [-62 + 4 * h, 0, 0];
+    p.piedeD = { a: [-0.13, D[0], D[1] - 0.05], fuori: -34, punta: D[0] * 160, ginocchio: GINOCCHIO.D }; p.piedeS = { a: [0.13, L[0], L[1] - 0.05], fuori: 34, punta: L[0] * 160, ginocchio: GINOCCHIO.S };
+    return poggia(p, chi, { S: [[0.30, SUOLO + ms[0], 0.36 + ms[1]]], D: [[-0.32, SUOLO + 0.10 + md[0], 0.38 + md[1]]] });
   }
   /* il gancio: si carica alto dietro la spalla, resta appeso un istante, cala e strappa verso di se'. u 0..1, l'urto a 0,37 */
   const COLPO = { ms: 1400, impatto: 0.37 };
   function colpo(u, chi) {
     const C = K().curva, c = (k) => C(k, u), p = base(0, 0);
-    p.alza = c([[0, [0, -0.155, -0.10]], [0.22, [-0.02, -0.03, -0.16]], [0.30, [-0.02, -0.02, -0.12]], [0.37, [0.03, -0.17, 0.05]], [0.48, [0.03, -0.18, 0.04]], [0.66, [0, -0.17, -0.12]], [1, [0, -0.155, -0.10]]]);
-    p.bacino = c([[0, [44, 5, 0]], [0.22, [10, -26, 0]], [0.30, [12, -22, 0]], [0.37, [52, 22, 0]], [0.50, [54, 26, 0]], [0.70, [40, 0, 0]], [1, [44, 5, 0]]]);
-    p.busto = c([[0, [24, -7, 3]], [0.22, [-8, -30, 8]], [0.30, [-10, -26, 8]], [0.37, [32, 26, -8]], [0.50, [36, 30, -8]], [0.70, [16, -14, 0]], [1, [24, -7, 3]]]);
-    p.testa = c([[0, [-50, 0, 0]], [0.22, [-8, 30, 0]], [0.37, [-60, -20, 0]], [0.70, [-44, 6, 0]], [1, [-50, 0, 0]]]);
-    const m = c([[0, [-0.30, -0.20, 0.36]], [0.12, [-0.44, 0.10, 0.10]], [0.22, [-0.40, 0.66, -0.16]], [0.30, [-0.36, 0.70, -0.12]], [0.37, [-0.10, -0.12, 0.72]], [0.44, [-0.06, -0.24, 0.68]], [0.60, [-0.20, -0.22, 0.30]], [1, [-0.30, -0.20, 0.36]]]);
-    const s = c([[0, [0.24, SUOLO, 0.34]], [0.10, [0.28, SUOLO + 0.10, 0.30]], [0.24, [0.42, 0.02, 0.30]], [0.37, [0.34, SUOLO, 0.32]], [1, [0.24, SUOLO, 0.34]]]);
+    p.alza = c([[0, [0, -0.13, -0.14]], [0.22, [-0.02, -0.03, -0.16]], [0.30, [-0.02, -0.02, -0.12]], [0.37, [0.03, -0.17, 0.05]], [0.48, [0.03, -0.18, 0.04]], [0.66, [0, -0.17, -0.12]], [1, [0, -0.13, -0.14]]]);
+    p.bacino = c([[0, [62, 5, 0]], [0.22, [10, -26, 0]], [0.30, [12, -22, 0]], [0.37, [52, 22, 0]], [0.50, [54, 26, 0]], [0.70, [40, 0, 0]], [1, [62, 5, 0]]]);
+    p.busto = c([[0, [16, -7, 3]], [0.22, [-8, -30, 8]], [0.30, [-10, -26, 8]], [0.37, [32, 26, -8]], [0.50, [36, 30, -8]], [0.70, [16, -14, 0]], [1, [16, -7, 3]]]);
+    p.testa = c([[0, [-62, 0, 0]], [0.22, [-8, 30, 0]], [0.37, [-60, -20, 0]], [0.70, [-44, 6, 0]], [1, [-62, 0, 0]]]);
+    const m = c([[0, [-0.34, -0.27, 0.32]], [0.12, [-0.44, 0.10, 0.10]], [0.22, [-0.40, 0.66, -0.16]], [0.30, [-0.36, 0.70, -0.12]], [0.37, [-0.10, -0.12, 0.72]], [0.44, [-0.06, -0.24, 0.68]], [0.60, [-0.20, -0.22, 0.30]], [1, [-0.34, -0.27, 0.32]]]);
+    const s = c([[0, [0.29, SUOLO, 0.29]], [0.10, [0.28, SUOLO + 0.10, 0.30]], [0.24, [0.42, 0.02, 0.30]], [0.37, [0.40, SUOLO, 0.38]], [1, [0.29, SUOLO, 0.29]]]);
+    p.manoD.gomito = c([[0, GOMITO.D], [0.12, [-0.95, 0.5, -0.25]], [0.30, [-0.95, 0.3, -0.2]], [0.60, [-0.9, 0.55, -0.25]], [1, GOMITO.D]]);
     return poggia(p, chi, { D: [m], S: [s] });
   }
   /* morte di Harkul: il colpo lo solleva, gli arti cedono tutti insieme, il petto batte a terra e il gancio cade per ultimo; poi un solo sussulto */
   function caduta(t, chi) {
     const ms = fra(t, 0, 1500), c = (k) => K().curva(k, ms), g = c([[0, 0], [130, 0], [430, 1], [520, 0.94], [600, 1]]), sus = c([[0, 0], [1080, 0], [1150, 1], [1240, 0.2], [1300, 0.5], [1420, 0]]), p = base(0, 0);
-    p.alza = c([[0, [0, -0.155, -0.10]], [110, [0, -0.08, -0.16]], [270, [0.01, -0.06, -0.12]], [430, [0.02, -0.237, -0.08]], [520, [0.02, -0.215, -0.08]], [600, [0.02, -0.237, -0.08]]]);
-    p.bacino = c([[0, [44, 5, 0]], [110, [22, 14, 0]], [430, [80, 14, 10]], [600, [82, 16, 12]]]);
-    p.busto = c([[0, [24, -7, 3]], [110, [-6, 14, 6]], [430, [10, 14, 6]], [560, [2, 18, 8]]]); p.busto = piu(p.busto, [-3 * sus, 0, 0]);
-    p.testa = c([[0, [-50, 0, 0]], [80, [-78, 26, 10]], [400, [-40, 20, 10]], [470, [-6, 48, 24]], [560, [-16, 50, 26]], [640, [-8, 52, 26]]]);
-    p.piedeD = { a: c([[0, [-0.10, 0, -0.16]], [430, [-0.20, 0.02, -0.26]]]), fuori: -28 - 40 * g, punta: 50 * g, ginocchio: [-0.35 - g, 0.7 * g, 1 - 0.6 * g] }; p.piedeS = { a: c([[0, [0.10, 0, 0.02]], [430, [0.17, 0.05, -0.04]]]), fuori: 26 + 44 * g, punta: 40 * g, ginocchio: [0.35 + g, 0.7 * g, 1 - 0.6 * g] };
+    p.alza = c([[0, [0, -0.13, -0.14]], [110, [0, -0.08, -0.16]], [270, [0.01, -0.06, -0.12]], [430, [0.02, -0.237, -0.08]], [520, [0.02, -0.215, -0.08]], [600, [0.02, -0.237, -0.08]]]);
+    p.bacino = c([[0, [62, 5, 0]], [110, [22, 14, 0]], [430, [80, 14, 10]], [600, [82, 16, 12]]]);
+    p.busto = c([[0, [16, -7, 3]], [110, [-6, 14, 6]], [430, [10, 14, 6]], [560, [2, 18, 8]]]); p.busto = piu(p.busto, [-3 * sus, 0, 0]);
+    p.testa = c([[0, [-62, 0, 0]], [80, [-78, 26, 10]], [400, [-40, 20, 10]], [470, [-6, 48, 24]], [560, [-16, 50, 26]], [640, [-8, 52, 26]]]);
+    p.piedeD = { a: c([[0, [-0.17, 0, -0.14]], [430, [-0.20, 0.02, -0.26]]]), fuori: -48 - 20 * g, punta: 50 * g, ginocchio: [-0.35 - g, 0.7 * g, 1 - 0.6 * g] }; p.piedeS = { a: c([[0, [0.17, 0, 0.02]], [430, [0.17, 0.05, -0.04]]]), fuori: 46 + 24 * g, punta: 40 * g, ginocchio: [0.35 + g, 0.7 * g, 1 - 0.6 * g] };
     return poggia(p, chi, {
-      S: [c([[0, [0.24, SUOLO, 0.34]], [110, [0.26, SUOLO + 0.08, 0.30]], [430, [0.46, SUOLO, 0.34]]])],
-      D: [piu(c([[0, [-0.30, -0.20, 0.36]], [140, [-0.46, 0.16, 0.20]], [430, [-0.42, -0.10, 0.40]], [640, [-0.36, SUOLO + 0.02, 0.52]], [700, [-0.36, SUOLO + 0.05, 0.52]], [760, [-0.36, SUOLO + 0.02, 0.52]]]), [0, 0.05 * sus, 0])]
+      S: [c([[0, [0.29, SUOLO, 0.29]], [110, [0.26, SUOLO + 0.08, 0.30]], [430, [0.46, SUOLO, 0.34]]])],
+      D: [piu(c([[0, [-0.34, -0.27, 0.32]], [140, [-0.46, 0.16, 0.20]], [430, [-0.42, -0.10, 0.40]], [640, [-0.36, SUOLO + 0.02, 0.52]], [700, [-0.36, SUOLO + 0.05, 0.52]], [760, [-0.36, SUOLO + 0.02, 0.52]]]), [0, 0.05 * sus, 0])]
     });
   }
   /* il colpo ricevuto lo ribalta indietro: la testa parte per prima, le zampe tengono. w = quanto, d = di quanto la pedina e' spinta */
@@ -66,7 +69,7 @@
     const b = base(ora, seme);
     b.alza = piu(b.alza, [0.02 * w, 0.05 * w, -0.10 * w]); b.bacino = piu(b.bacino, [-20 * w, 12 * w, 0]); b.busto = piu(b.busto, [-22 * w, 20 * w, 8 * w]); b.testa = piu(b.testa, [-14 * w, 34 * w, 12 * w]);
     for (const L of 'DS') b['piede' + L] = { ...b['piede' + L], a: piu(b['piede' + L].a, [0, 0, d]) };
-    return poggia(b, chi, { S: [[0.24 + 0.05 * w, SUOLO + 0.10 * w, 0.34]], D: [[-0.34 - 0.08 * w, -0.16 + 0.12 * w, 0.30]] });
+    return poggia(b, chi, { S: [[0.29 + 0.05 * w, SUOLO + 0.10 * w, 0.29]], D: [[-0.34 - 0.08 * w, -0.25 + 0.12 * w, 0.32]] });
   }
   MOSTRI.harkul.fa = { base, attesa, corri, colpo, urto, caduta, falcata: 0.95 };
 
@@ -170,9 +173,9 @@
     if (st.moto) { const n = Math.max(1, Math.round(st.moto.lunga / kk / F.falcata)); m.ciclo = st.moto.fatta / st.moto.lunga * n; m.passo = st.moto.lunga / kk / n; }
     if (m.corre > 0) p = C.unisci(p, F.corri(m.ciclo || 0, m.passo || 0.9, chi), dolce(m.corre));
     if (g) {
-      const d = (g.avanti || 0) / kk, colpito = /preso|contraccolpo|disimpegno/.test(g.nome), tutto = colpito ? 900 : 1500, ms = g.nome === 'colpo3d' ? g.ms : g.t * tutto;
+      const d = (g.avanti || 0) / kk, { colpito, forza, ms, tutto } = C.gestoMostro(g);
       let q;
-      if (colpito) q = F.urto(C.curva([[0, 0], [60, 1], [200, 0.7], [420, 0.25], [900, 0]], ms), d, st.now, st.seme, chi);
+      if (colpito) q = F.urto(C.curva([[0, 0], [60, 1], [200, 0.7], [420, 0.25], [900, 0]], ms) * forza, d, st.now, st.seme, chi);
       else {
         q = F.colpo(ms / 1500, chi); const f = C.colpo(ms, d, (g.dMax || 0) / kk), b = F.base(0, 0), resta = -d; // le braccia sono lunghe: il corpo resta nella sua casella
         q.alza = piu(q.alza, [0, 0, resta]);
@@ -187,6 +190,8 @@
   function rialzata(ms, ora, seme, chi, mostro) { const F = (mostro || MOSTRI.harkul).fa; if (F.rialzata) return F.rialzata(ms, ora, seme, chi); return K().unisci(F.caduta(1e6, chi), F.attesa(ora, seme, chi), dolce(ms / 1100)); }
   const V = root.SQ_SERPE3D || (typeof require === 'function' ? require('./serpe3d.js') : null);
   if (V) MOSTRI.veyrn = V.VEYRN;
+  const B = root.SQ_BESTIE3D || (typeof require === 'function' ? require('./bestie3d.js') : null);
+  if (B) Object.assign(MOSTRI, B.BESTIE);
   const API = { mossa, MOSTRI, poggia, attesa, corri, colpo, COLPO, caduta: cade, rialzata };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_MOSTRI3D = API;
