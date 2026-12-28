@@ -27,7 +27,7 @@ Fonte: regolamento ufficiale della seconda edizione (rules reference), solo mecc
 | I risultati «quasi» diventano successi con un indizio | Mancato di 5 o meno: 1 indizio. Di più: 2 indizi. Gli indizi sono di tutto il gruppo |
 | Al buio niente indizi | Uguale, finché qualcuno fa luce nella stanza |
 | Chi ci mette troppo perde | Allarme massimo, annunciato: il gruppo viene cacciato fuori e lo scontro è perso |
-| Fuoco che si allarga | Non adesso: in un luogo pieno d'acqua non c'entra; servirà in un altro capitolo |
+| Fuoco che si allarga | Fatto nel terzo passo (`2026-12-28-baratro-fuoco-luce-design.md`) |
 
 Critiche ricorrenti da evitare: mostri tutti uguali, tempi morti, seconda partita identica. Per questo i segnali e i pezzi si pescano a sorte.
 

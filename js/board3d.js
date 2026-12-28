@@ -1946,7 +1946,7 @@
       if (viva) viva.materie(mesh.geometry, tela.image, true);
       mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
       mesh.frustumCulled = false;
-      mapGroup.add(mesh, E3().coperchi(THREE, mappa, l));
+      mapGroup.add(mesh, E3().coperchi(THREE, mappa, l), E3().suoli(THREE, mappa, l, isMobile ? 48 : 72), E3().fuochi(THREE, mappa, l), ...E3().nomi(THREE, mappa, l));
       return [mesh];
     }
     /* si apre una porta: la mappa si ridisegna e il nero sopra la stanza nuova si dissolve */
@@ -2044,6 +2044,7 @@
         if (o.forte) riempi(o.celle, o.colore, 0.16, cols, rows);
         disegnaConfine(o.celle, cols, rows, { colore: o.colore, opacita: o.forte ? 0.95 : 0.6, spesso: o.forte ? 0.07 : 0.045, tratteggio: !o.forte });
       }
+      for (const o of aStanze() ? E3().gettoni(state.luogo) : []) { const s = E3().gettone(THREE, o), wp = gridToWorld(o.x, o.y, cols, rows, TILE_SIZE); s.position.x = wp.x; s.position.z = wp.z; highlightGroup.add(s); }
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
       else disegnaConfine(celleMovimento, cols, rows);

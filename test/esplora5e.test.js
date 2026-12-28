@@ -269,7 +269,7 @@ test('i cartelli delle fasi: uno per cambio, i mostri prima degli eroi, il luogo
   const V4 = require('../js/scontro-v4.js'), v = (round, nemici, detto = null) => ({ round, nemici, luogo: { detto } }), nomi = (l) => l.map((c) => c.fase).join();
   assert.equal(nomi(V4.cartelli(null, v(1, 0), 'eroi')), '');
   assert.equal(nomi(V4.cartelli('1:eroi', v(1, 0), 'eroi')), '');
-  assert.equal(nomi(V4.cartelli('1:eroi', v(2, 0), 'eroi')), 'eroi');
+  assert.equal(nomi(V4.cartelli('1:eroi', v(2, 0), 'eroi')), 'mostri,eroi');
   assert.equal(nomi(V4.cartelli('1:eroi', v(2, 2), 'eroi')), 'mostri,eroi');
   assert.equal(nomi(V4.cartelli('1:eroi', v(2, 2), 'mostri')), 'mostri');
   const c = V4.cartelli('2:mostri', v(2, 2, { giro: 2, testo: 'Buio.' }), 'eroi');
