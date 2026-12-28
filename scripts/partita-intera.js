@@ -67,6 +67,7 @@ const PERSONA = (seme) => {
       gia.donoAmico = Object.values(s.creature).some((o) => o.lato === 'pg' && o.id !== io && o.x === q.x && o.y === q.y); return X.toccaMappa({ x: q.x, y: q.y });
     }
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
+    if (s.esplora && tocca('[data-u^="s5e:pie:"]')) { conta.pieni = (conta.pieni || 0) + 1; return; } // il colpo pieno si sceglie subito
     if (s.esplora && gia.ind !== g && tocca('[data-u="s5e:ind:"]')) { gia.ind = g; conta.indizi++; return; } // un indizio del gruppo salva la prova appena mancata
     if (bersaglio) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare

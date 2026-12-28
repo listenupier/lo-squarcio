@@ -11,6 +11,7 @@
   const G = req('./dnd5e/griglia5e.js', 'SQ_GRIGLIA5E');
   const DN = req('./dnd5e/danno5e.js', 'SQ_DANNO5E');
   const CB = req('./dnd5e/combat5e.js', 'SQ_COMBAT5E');
+  const GU = isNode ? require('./dnd5e/guardia5e.js') : root.SQ_GUARDIA5E;
   const IA = req('./dnd5e/ia-mostri5e.js', 'SQ_IAMOSTRI5E');
   const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
   const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
@@ -119,7 +120,7 @@
   }
   // Eventi strutturati per la grafica (numeri di danno, tiri): id progressivo, solo i tipi che servono
   function evStrutturato(e, s) {
-    if (['attacco', 'opportunita', 'preparato', 'incantesimo'].includes(e.tipo) && typeof e.colpito === 'boolean') {
+    if (['attacco', 'opportunita', 'preparato', 'risposta', 'incantesimo'].includes(e.tipo) && typeof e.colpito === 'boolean') {
       return { tipo: e.colpito ? 'colpo' : 'mancato', a: e.a, da: e.da, inflitti: e.inflitti || 0, crit: Boolean(e.crit), colpito: e.colpito,
         tiro: e.tiro, dadiDanno: e.dadiDanno || [], tipoDanno: e.tipoDanno || null, stileVfx: stileVfxDa(e), colpo4: colpoDa(e, s), ...(e.colpito ? {} : { difesa: e.difesa || 'vuoto' }) };
     }
@@ -222,11 +223,17 @@
   function giocaAssente(demo, rng) {
     const s = demo.scontro, c = CB.attivo(s);
     if (s.finito || !c || c.lato !== 'pg' || c.alleato) return;
-    const fai = (m) => { const r = CB.azione(s, m, { rng }); aggiungiLog(demo, r.eventi); return r.ok; };
+    const fai = (m) => {
+      const r = CB.azione(s, m, { rng }); aggiungiLog(demo, r.eventi);
+      const p = r.ok && !s.finito && CB.attivo(s) === c && GU.consiglia(s, c); // un colpo pieno non si spreca
+      if (p) aggiungiLog(demo, CB.azione(s, { tipo: 'pieno', id: p }, { rng }).eventi);
+      return r.ok;
+    };
     const mio = () => !s.finito && CB.attivo(s) === c && c.stato === 'attivo';
     const tutte = () => Object.values(s.creature);
     const vie = () => { const r = G.raggiungibili(s.mappa, tutte(), c, CB.passiDisponibili(s, c)); return { r, celle: [...r].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; }).filter((q) => !ST.preso(s, c, q)) }; };
     if (mio() && !CO.incapacitato(c)) {
+      if (!c.guardia && c.ca >= 16 && GU.guardie(s, c).some((g) => g.id === 'contrattacca')) fai({ tipo: 'guardia', id: 'contrattacca' });
       if (CO.ha(c, 'prono')) fai({ tipo: 'rialzati' });
       if (ST.preso(s, c)) { const q = vie().celle.sort((a, b) => a.costo - b.costo)[0]; if (q) fai({ tipo: 'muovi', a: { x: q.x, y: q.y } }); }
       const aTerra = tutte().find((o) => o.lato === 'pg' && ['privo_di_sensi', 'stabilizzato'].includes(o.stato));
@@ -741,6 +748,13 @@
       demo.messaggio = r.ok ? r.eventi.filter((e) => e.testo && e.tipo !== 'capito').slice(tipo.startsWith('por:') ? 1 : 0).map((e) => e.testo).slice(0, 2).join(' ') : ERRORI[r.errore] || 'Non si può.';
       return { demo, messaggio: demo.messaggio };
     }
+    if (/^(gua|pie):/.test(tipo)) {
+      demo.modo = null;
+      const [k, id] = tipo.split(':'), r = CB.azione(demo.scontro, { tipo: k === 'gua' ? 'guardia' : 'pieno', id }, { rng });
+      aggiungiLog(demo, r.eventi);
+      demo.messaggio = r.ok ? (r.eventi.find((e) => e.testo) || {}).testo || '' : ERRORI[r.errore] || 'Non si può.';
+      return { demo, messaggio: demo.messaggio };
+    }
     if (tipo.startsWith('ges:')) {
       demo.modo = null;
       const [, gesto, id] = tipo.split(':'), r = GESTI_NOMI[gesto] ? CB.azione(demo.scontro, { tipo: gesto, id }, { rng }) : { ok: false, eventi: [] };
@@ -871,6 +885,10 @@
       if (sal) out.unshift({ k: 'ind:', n: sal.costo > 1 ? `Spendi ${sal.costo} indizi` : 'Spendi un indizio', ok: true, luogo: true, d: sal.cosa });
       for (const p of s.esplora.porte.filter((q) => !q.aperta && ES.accanto(c, [q]))) out.unshift({ k: 'por:' + p.id, n: 'Apri la porta', ok: !s.turno.porta, luogo: true, d: 'non costa l\'azione', desc: ES.dietro(s, p) });
     }
+    // un pulsante solo: dice la guardia che hai, toccarlo passa alla prossima
+    const gu = GU.guardie(s, c), ora = gu.findIndex((g) => g.scelta);
+    if (gu.length > 1) out.unshift({ k: 'gua:' + gu[(ora + 1) % gu.length].id, n: gu[Math.max(0, ora)].n, ok: true, luogo: true, d: `${gu[Math.max(0, ora)].d}. Tocca per cambiare`, desc: gu.map((g) => `${g.n}: ${g.d}.`).join(' ') });
+    for (const g of GU.effetti(s, c).reverse()) out.unshift({ k: 'pie:' + g.id, n: g.n, ok: true, luogo: true, d: g.d, desc: `Colpo pieno su ${g.chi}.` });
     if (SR.lanterna(s) === c) for (const a of Object.values(s.creature).filter((o) => SR.puoPassare(s, c, o)).sort((p, q) => G.distanza(p, c) - G.distanza(q, c)).slice(0, 4)) out.push({ k: 'lan:' + a.id, n: `Lanterna a ${a.nome}`, ok: s.turno.bonus, bonus: true });
     if (s.regola === 'rumore') out.unshift({ k: 'chiama', n: 'Fatti sentire', ok: s.turno.bonus && SR.sentito(s) !== c, potere: true, bonus: true, d: 'i nemici cercano te' });
     if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });

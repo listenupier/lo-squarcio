@@ -19,7 +19,7 @@
   const INSIEME = (n) => (n >= 6 ? 3 : n >= 3 ? 2 : 1); // quanti salgono dalla botola ogni volta
   const ARRIVI = (n) => 2 * INSIEME(n);                 // e in tutto lo scontro
   // vita e danno in più dei nemici in un luogo a stanze, per numero di eroi (tarato con le simulazioni)
-  const PESO = [null, { vita: 1, danno: 1.1 }, { vita: 1.4, danno: 1.8 }, { vita: 1.8, danno: 2.3 }, { vita: 2.2, danno: 2.9 }, { vita: 2.3, danno: 3.2 }];
+  const PESO = [null, { vita: 1, danno: 1.1 }, { vita: 1.5, danno: 2 }, { vita: 1.9, danno: 2.6 }, { vita: 2.4, danno: 3.2 }, { vita: 2.5, danno: 3.5 }];
   const FORZA = (n) => PESO[Math.min(PESO.length - 1, Math.max(1, n))];
   const VICINI = 3;        // entro quante caselle un compagno basta a non essere soli
   const CD_SFUGGI = 11;    // Destrezza, per fare altro con un mostro addosso
