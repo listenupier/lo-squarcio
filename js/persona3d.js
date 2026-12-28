@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20281231a', CASA = 'art/persona3d/';
+  const VERSIONE = '20281232c', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -177,7 +177,10 @@
     dragonide: { m: [''], f: [''], crini: ['nero'] },
     goliath: { m: [''], f: ['', 'capelli_coda'], crini: ['nero', 'cenere'] },
     aasimar: { m: ['capelli_lisci', 'capelli_indietro'], f: ['capelli_coda', 'capelli_lunghi', 'capelli_treccia'], crini: ['cenere', 'argento'] },
-    duergar: { m: ['', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['cenere', 'nero'] }
+    duergar: { m: ['', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['cenere', 'nero'] },
+    goblin: { m: ['', '', 'capelli_indietro'], f: ['capelli_coda'], crini: ['nero'] },
+    hobgoblin: { m: ['capelli_coda', 'capelli_indietro'], f: ['capelli_coda', 'capelli_treccia'], crini: ['nero'] },
+    changeling: { m: ['capelli_corti', 'capelli_indietro'], f: ['capelli_corti', 'capelli_lisci'], crini: ['argento', 'cenere'] }
   };
   /* teste intere prese dai volti dipinti (scripts/personaggi3d/teste.py): viso, capelli e occhi in un pezzo solo, al posto della testa del corpo.
      In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */
@@ -198,10 +201,15 @@
     return { cappuccio, dorso: cappuccio || DORSO.some(ha), elmo: Boolean(ELMI[arm]) && !drago };
   }
   const nuovi = () => API.volti || /[?&]volti=nuovi/.test(root.location ? root.location.search : ''), RITRATTI = { umano_m: 'testa_umano_m', elfo_f: 'testa_elfo_f' };
+  /* figure intere fatte con l'IA dal nostro dipinto (scripts/modelli-ai): corpo, abito e volto in un pezzo solo.
+     In prova: si vedono con ?interi=nuovi, solo l'umano guerriero */
+  const interi = () => API.interi || /[?&]interi=nuovi/.test(root.location ? root.location.search : ''), INTERI = { umano_m_guerriero: 'intero_umano_m_guerriero' };
   /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
   const chiara = (t, k) => '#' + [1, 3, 5].map((i) => { const v = parseInt(String(t || '#888888').slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
   function veste(a, ric, seme = 0) {
     if (!ric || !TESTE[a.razza]) return null;
+    const intero = interi() && INTERI[a.razza + '_' + (ric.corpo.donna ? 'f' : 'm') + '_' + a.classe];
+    if (intero) return { corpo: intero, base: intero, pelle: { file: intero }, pezzi: [] };
     const drago = a.razza === 'dragonide', look = a.look, scaglia = drago && look ? AS().tintaPelle('dragonide', look.pelle) : drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, stoffa = look ? AS().tintaStoffa(look.stoffa) : '', tinta = stoffa || TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
     const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[look ? look.crini : scegli(T.crini, 0)], ritratto = !look && nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
     if (drago) metti('testa_drago', scaglia); // le sopracciglia sono dipinte sulla pelle (scripts/personaggi3d/volto.py)

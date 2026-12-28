@@ -2,7 +2,7 @@
    Una tela sola che passa da una schermata all'altra. Si gira trascinando. Dove il 3D non c'è resta la figura dipinta. */
 (function (root) {
   'use strict';
-  const FERMO_MS = 1000 / 30, VISTE = { figura: { y: 0.04, alto: 1.12 }, viso: { y: 0.37, alto: 0.4 } };
+  const SGUARDO = -14, FERMO_MS = 1000 / 30, VISTE = { figura: { y: 0.04, alto: 1.12 }, viso: { y: 0.37, alto: 0.4 } };
   let V = null, guasto = false;
 
   function crea() {
@@ -48,7 +48,9 @@
     const largo = V.vista === 'viso' ? 0 : Math.max(0, 0.62 * 1.34 / V.cam.aspect - V.alto), d = (V.alto + largo) / 2 / Math.tan(10 * Math.PI / 180);
     V.cam.position.set(0, V.y + d * 0.07, d); V.cam.lookAt(0, V.y, 0);
     V.giro.rotation.y = V.angolo;
-    K.matrici(K.scheletro(K.attesa(root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ora), c.chi), c.ossa.boneMatrices); c.ossa.update();
+    const posa = K.attesa(root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ora);
+    if (posa.testa && posa.testa.length === 3) posa.testa[0] += SGUARDO; // in guardia si guarda la lama, qui si guarda chi sceglie
+    K.matrici(K.scheletro(posa, c.chi), c.ossa.boneMatrices); c.ossa.update();
     V.r.render(V.scena, V.cam);
   }
 

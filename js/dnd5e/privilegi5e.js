@@ -9,6 +9,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const SG = isNode ? require('./segni5e.js') : root.SQ_SEGNI5E;
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
   const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
   const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
@@ -135,6 +136,8 @@
     if (p.id === 'punizione' && CO.ha(c, 'punizione')) return 'gia_attivo';
     if (p.id === 'ira' && CO.ha(c, 'ira')) return 'gia_attivo';
     if (p.id === 'farsi_grande' && CO.ha(c, 'cresciuto')) return 'gia_attivo';
+    if (p.id === 'sgusciare' && s.turno.disimpegno) return 'gia_attivo';
+    if (p.id === 'faccia_rubata' && CO.ha(c, 'invisibile')) return 'gia_attivo';
     if (p.id === 'recupero_arcano' && slotDaRidare(c, livP(c, p)) === null) return 'cariche_piene';
     if (p.strada) return p.id === 'str_vena_storta' && slotDaRidare(c) === null ? 'cariche_piene' : STR.motivoNo(s, c, p);
     return null;
@@ -155,7 +158,7 @@
 
   // chi può essere scelto come bersaglio di un potere
   function valido(s, c, p, t) {
-    if (!t || t.stato === 'morto') return false;
+    if (!t || t.stato === 'morto' || (p.fai && !p.fai.every((f) => SG.puo(s, c, f, t)))) return false;
     if (p.bersaglio === 'alleato') return t.lato === c.lato && (!p.dono || t.stato === 'attivo') && G.distanza(c, t) <= (p.id === 'mani' ? 1 : p.raggio || GITTATA_GRIDO);
     if (t.lato === c.lato || t.stato !== 'attivo') return false;
     if (p.bersaglio === 'nemico') return G.distanza(c, t) <= 1;
@@ -184,6 +187,8 @@
     if (no) return H.ko(no);
     const t = p.bersaglio ? s.creature[mossa.bersaglio] : null;
     if (p.bersaglio && !valido(s, c, p, t)) return H.ko(p.bersaglio === 'nemico' ? 'fuori_portata' : 'bersaglio_non_valido');
+    const sotto = p.id === 'ordine_secco' ? RZ.agliOrdini(s, c, t) : null;
+    if (p.id === 'ordine_secco' && !sotto) return H.ko('nessuno_a_portata');
     if (p.usi) { const r = rimasti(c, p); c.poteri[p.id] = r - 1; }
     if (p.costo === 'bonus') s.turno.bonus = false;
     if (p.costo === 'azione') { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
@@ -256,11 +261,15 @@
         CO.aggiungi(t, 'prono');
         // stesso evento di chi spinge a mano: la mappa lo fa vedere allo stesso modo
         H.emetti(s, eventi, { tipo: 'spingi', da: c.id, a: t.id, cd, tiro: ts.tiro, tot: ts.tot, riuscito: true, ...(mosso ? { spinto: { da, via: [[t.x, t.y]] } } : {}), testo: `${c.nome} carica di spalla: ${t.nome} ${mosso ? 'finisce indietro e ' : ''}cade a terra (${ts.tot} contro ${cd}).` });
-        if (mosso) H.verificaPrese(s, eventi);
+        if (mosso) { H.calpesta(s, t, [[t.x, t.y]], eventi, rng); H.scatta(s, t, { x: da[0], y: da[1] }, t, eventi, rng, H); H.verificaPrese(s, eventi); }
         break;
       }
       case 'tocco_chiaro': di1(`${c.nome} posa una mano ${t.id === c.id ? 'sulla propria ferita' : `su ${t.nome}`}: sotto le dita la pelle si fa chiara.`, { su: t.id }); cura(s, t, R5.tiraDadi([pb, 4, 0], { rng }).tot, eventi, H); break;
       case 'farsi_grande': segna(c, 'cresciuto'); di1(`${c.nome} cresce di una testa, e l'armatura con lui.`); break;
+      case 'sgusciare': s.turno.disimpegno = true; di1(`${c.nome} passa fra le gambe e le lame: nessuno riesce a colpirlo mentre se ne va.`); break;
+      case 'ordine_secco': di1(`${c.nome} grida un ordine a ${sotto.o.nome}: ${t.nome}, adesso.`, { su: t.id }); sotto.o.reazione = false; H.colpisci(s, sotto.o, t, sotto.a, eventi, rng, 'attacco'); break;
+      // come chi è nascosto (combat5e.js): il primo attacco lo rivela; nessuna Percezione arriva a 99
+      case 'faccia_rubata': CO.aggiungi(c, 'invisibile', { fonte: 'nascondersi', scade: { quando: 'inizio', di: c.id }, dati: { furtivita: 99, faccia: true } }); di1(`${c.nome} cambia faccia, e per i nemici è uno di loro.`); break;
       default: if (p.dono) { DO.usa(s, c, p, t, eventi, rng, H); break; } if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
     if (p.piu && p.piu.length && !s.finito) STR.passi(s, c, p, p.piu, t, eventi, rng, H, cura);
@@ -296,6 +305,7 @@
     if (furtivoPossibile(att, bers, attacco, netto, creature)) { piu(tira(dadiFurtivo(R5.livClasse(att, 'ladro')), 6), 'Attacco furtivo'); out.segni.push('furtivo'); }
     if (CO.ha(att, 'ira') && attacco.tipo === 'mischia' && !attacco.magia) piu(lv('barbaro') >= 9 ? 3 : 2, 'Ira');
     if (CO.ha(att, 'cresciuto') && !attacco.magia) piu(tira(1, 4), 'Farsi grande');
+    if (att.razza === 'goblin' && !att.colpoBasso && !attacco.magia) { piu(tira(1, 6), 'Colpo basso'); out.segni.push('colpo_basso'); }
     if (CO.ha(att, 'punizione') && attacco.tipo === 'mischia' && !attacco.magia) { piu(tira(lv('paladino') >= 9 ? 3 : 2, 8), 'Punizione divina'); out.segni.push('punizione'); }
     const debole = DO.colpoDebole(att, bers, { crit, rng });
     if (debole) { piu(debole, 'Punto debole'); out.segni.push('punto_debole'); }
@@ -309,7 +319,7 @@
     CO.togli(att, 'dado_in_piu');
     if (bers && (r.segni || []).includes('punto_debole')) CO.togli(bers, 'punto_debole');
     CO.togli(att, 'ispirato');
-    for (const k of r.segni || []) { if (k === 'furtivo') att.furtivoUsato = true; else CO.togli(att, k); }
+    for (const k of r.segni || []) { if (k === 'furtivo') att.furtivoUsato = true; else if (k === 'colpo_basso') att.colpoBasso = true; else CO.togli(att, k); }
   }
   const dimezza = (bers, tipo) => CO.ha(bers, 'ira') && FISICI.includes(tipo);
   function nuovoTurno(creature) { for (const c of creature) if (c.furtivoUsato) c.furtivoUsato = false; }

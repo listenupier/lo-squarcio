@@ -68,6 +68,15 @@ def corpo(donna, muscoli=.5, massa=.5, alto=.5, vecchio=0., popoli=None, dettagl
     return P
 
 
+def punte(P, fuori, su, dietro):
+    """orecchie a punta che sporgono di lato, piu' di quanto arrivino le forme di MakeHuman: la meta' alta dell'orecchio si allunga verso (fuori, su, dietro)"""
+    P = P.copy()
+    for l, v in (('l', 1), ('r', -1)):
+        i, d = forma(f'ears/{l}-ear-shape-pointed'); t = np.clip(np.linalg.norm(d, axis=1) / np.linalg.norm(d, axis=1).max(), 0, 1) # quanto ogni punto segue la punta: la pelle della testa resta ferma
+        P[i] += (t ** .8)[:, None] * np.array([v * fuori, su, -dietro])
+    return P
+
+
 def osso16(n):
     L = {'.L': 'S', '.R': 'D'}.get(n[-2:], ''); b = n[:-2] if L else n
     if b in ('root', 'pelvis', 'spine05'): return 'bacino'

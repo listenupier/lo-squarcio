@@ -22,3 +22,10 @@ Richiesta di Pietro: albero e incantesimi più vari, attacchi meno piatti. Il d2
 - **Terza strada** per tre classi, 9 nodi (243 in tutto): Argine (guerriero, spinge), Filo teso (ladro, lacci), Scriba dei luoghi (mago, fuoco). Le altre 10 classi ne hanno ancora due.
 - Guardia e colpo pieno restano per tutti solo nei luoghi a stanze; con i nodi «Mai scoperto» e «Mano pesante» valgono in ogni scontro.
 - **Difficoltà** (scontri persi, da soli, 40 campagne per strada): Argine 7,7% (Muraglia 7,7, Boia 7,2); Filo teso 4,6 (4,7 e 4,6); Scriba dei luoghi 4,3 (3,7 e 4,0). In 2, 4, 8 con le strade nuove 3,2, 0,8, 0,3%. Il giocatore finto non gira nelle stanze (quel capitolo torna uno scontro comune) e non usa Pietre in Piedi.
+
+### Secondo passo, 28 dicembre sera: barbaro, ranger, warlock
+- Terza strada, ognuna con un'azione che le altre due della classe non hanno. **Crepa** (barbaro): Balzo sopra gli ostacoli, pavimento spaccato che rallenta. **Corda corta** (ranger): tira i nemici e ne lega due, chi ferisce uno ferisce anche l'altro, capi compresi. **Patto della soglia** (warlock): soglie che rimandano indietro, Scambio di posto con un nemico o un compagno. 252 nodi. Restano con due strade: chierico, paladino, stregone, ecomante, bardo, druido, monaco.
+- La corda sta sui nemici (`c.corda = {con, fino, di}`), non sulla mappa; la ferita che passa non rimbalza. Crepa e soglia sono segni come gli altri.
+- Il potere di Argine si chiama Travolgi: Spallata è l'abilità dei Goliath, che ora passa anche lei sui segni.
+- Le quattro magie sono state guardate a schermo nelle stanze del capitolo 2: si vedono, il fuoco si allarga, la luce schiarisce.
+- **Difficoltà** (da soli, 40 campagne): Crepa 8,6% (Ceppo 8,1, Frana 8,9); Corda corta 4,9 (5,2 e 4,5); Patto della soglia 5,5 (4,8 e 4,8). In 2, 4, 8 con le strade nuove 3,7, 1,3, 0%. Il giocatore finto usa poco Legati insieme e Scambio.

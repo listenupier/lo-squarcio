@@ -104,7 +104,7 @@
     const netto = fonti.vantaggio && !fonti.svantaggio ? 'vantaggio' : fonti.svantaggio && !fonti.vantaggio ? 'svantaggio' : null;
     let extra = { danni: 0, note: [], segni: [] };
     // Velocità +2, Scudo +5 alla Classe Armatura
-    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0) + DO.difesa(bers) + SP.caInPiu(bers, opts.creature, attacco);
+    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0) + DO.difesa(bers) + RZ.difesa(bers, opts.creature) + SP.caInPiu(bers, opts.creature, attacco);
     const colpito = crit || (!esito.fumble && esito.tot >= caEffettiva);
     if (colpito && (CO.ha(bers, 'privo_di_sensi') || CO.ha(bers, 'paralizzato')) && G.distanza(att, bers) <= 1) {
       crit = true;

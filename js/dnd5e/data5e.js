@@ -99,6 +99,30 @@ const RAZZE={
    {id:'farsi_grande',nome:'Farsi grande',desc:'Una volta a scontro, azione bonus: cresci di una testa, e ogni colpo con le armi fa 1 dado da 4 in più.'},
    {id:'mente_dura',nome:'Mente Dura',desc:'Due dadi contro la paura.'}
   ]
+ },
+ goblin:{
+  id:'goblin',nome:'Goblin',ruoloOrlo:'Chi Passa Sotto le Porte',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'sgusciare',nome:'Sgusciare',desc:'Azione bonus, tutte le volte che vuoi: te ne vai da chi ti è accanto senza farti colpire.'},
+   {id:'colpo_basso',nome:'Colpo Basso',desc:'Il primo colpo che metti a segno in ogni scontro fa 1 dado da 6 in più.'}
+  ]
+ },
+ hobgoblin:{
+  id:'hobgoblin',nome:'Hobgoblin',ruoloOrlo:'Gente di Leva',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'ordine_secco',nome:'Ordine secco',desc:'Due volte a scontro, azione bonus: indichi un nemico, e un compagno che lo ha a portata lo colpisce subito.'},
+   {id:'fianco_a_fianco',nome:'Fianco a Fianco',desc:'Con un compagno accanto hai 1 di Difesa in più.'}
+  ]
+ },
+ changeling:{
+  id:'changeling',nome:'Changeling',ruoloOrlo:'Chi non Ha una Faccia Sua',vel:6,scurovisione:0,bonusHpLivello:0,
+  skinDefault:'sordinati',
+  tratti:[
+   {id:'faccia_rubata',nome:'Faccia rubata',desc:'Una volta a scontro, azione bonus: per un giro i nemici non ti attaccano. Se colpisci hai vantaggio, ma ti riconoscono.'},
+   {id:'mille_voci',nome:'Mille Voci',desc:'Competenza in Inganno e Persuasione.'}
+  ]
  }
 };
 

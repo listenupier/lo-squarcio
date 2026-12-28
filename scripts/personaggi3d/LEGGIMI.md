@@ -16,7 +16,7 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
     python3 esporta.py saio corpi pelli # solo quello che serve
     python3 prova.py foglio.jpg         # i 18 corpi in grigio
 
-    python3 corpi_soli.py goliath       # solo corpi e pelli di un popolo, senza i pacchetti degli abiti
+    python3 corpi_soli.py goliath       # solo corpi e pelli di un popolo, senza i pacchetti degli abiti In `razze.py` la voce `punte` (fuori, su, dietro) allunga le orecchie a punta oltre le forme di MakeHuman (goblin, hobgoblin).
 
 - `razze.py`: com'è fatto ogni popolo (proporzioni, orecchie, mento…). `corpi.py`: corpo finito, ossa, punto della presa, muso del dragonide.
 - `pezzi.py`: elenco dei pezzi. Per aggiungerne uno: una riga qui, l'eventuale colore in `immagini.py`, e chi lo indossa in `veste()` di `js/persona3d.js`.

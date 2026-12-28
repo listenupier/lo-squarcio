@@ -25,7 +25,7 @@ const nemico = (x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(NV.sc
 const scontro = (...creature) => { let i = 0; return CB.creaScontro({ mappa: mappa(), creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
 const potere = (s, strada, bersaglio, tiro = 0.5) => CB.azione(s, { tipo: 'potere', id: 'str_' + strada, bersaglio }, { rng: () => tiro });
 
-const TRE = ['guerriero', 'ladro', 'mago']; // la terza strada lavora con i segni per terra (test/segni5e.test.js)
+const TRE = ['guerriero', 'ladro', 'mago', 'barbaro', 'ranger', 'warlock']; // la terza strada lavora con i segni per terra (test/segni5e.test.js)
 test('due strade per ogni classe, tre per chi ha quella dei segni, complete, con testi per chi non conosce D&D e un\'animazione per ogni potere', () => {
   for (const cl of Object.keys(D5.CLASSI)) assert.equal(STR.perClasse(cl).length, TRE.includes(cl) ? 3 : 2, cl);
   for (const x of Object.values(STR.STRADE)) {
