@@ -561,10 +561,23 @@ function vScontro5e(){
  </div></div>`;
  return h;
 }
+/* rompicapo delle stanze (js/enigmi.js): lo apre chi si mette al lavoro, sul suo telefono; le mosse le fa chi ospita */
+function apriEnigma5e(id){const v=vista5();if(v?.tuoTurno)APP.enigma={id,chi:v.turnoId,visto:false,da:Date.now()}}
+function enigma5e(){
+ const EN=window.SQ_ENIGMI,a=APP.enigma,v=a&&vista5();if(!EN)return;
+ const chiudi=()=>{APP.enigma=null;if(EN.aperto())EN.mostra(null)};
+ if(!a){if(EN.aperto())EN.mostra(null);return}
+ const i=v&&APP.tab==='gioco'&&window.SQ_ESPLORA5E.enigmaDi(scontro5eAttivo(),scontro5eAttivo()?.creature?.[a.chi],a.id);
+ if(!i&&a.visto||!v||v.esito||(!i?.e.fatto&&(!v.tuoTurno||v.turnoId!==a.chi))||!a.visto&&!(i&&(i.passi||i.e.fatto))&&Date.now()-a.da>4000)return chiudi();
+ if(!a.visto&&!(i&&(i.passi||i.e.fatto)))return; /* un mostro addosso può far perdere il gesto: finché non si comincia davvero non si apre niente */
+ a.visto=true;
+ const manda5=(k)=>{if(live5())manda({type:'s5e',k:'bottone',tipo:k});else if(S5D&&APP.scontro5e)S5D.bottone(APP.scontro5e,k);render()};
+ EN.mostra({chiave:(scontro5eAttivo().mappa.id||'')+a.id,...i,premio:i.e.fatto?i.vinto:i.premio},{mossa:m=>manda5(`enm:${a.id}:${JSON.stringify(m)}`),indizio:()=>manda5('enc:'+a.id),gesto:()=>manda5('eni:'+a.id),lascia:()=>{chiudi();render()}})}
 function tocca5e(cell){
  if(liberaPassi5e())return render(); /* il tocco era su figure ancora ferme alla mossa prima: prima arrivano tutti, poi si sceglie */
  /* chi è già caduto ma aspetta il suo dado non è una casella libera: non ci si cammina e non lo si colpisce di nuovo */
  if(pedine5ePrima.some(p=>p.cade&&p.x===cell.x&&p.y===cell.y)&&window.SQ_DADO3D?.sospesi?.().length){toast('Aspetta: il dado sta ancora rotolando.');return}
+ {const v=vista5(),q=v?.selezione,o=q?.tipo==='luogo'&&q.x===cell.x&&q.y===cell.y&&v.luogo?.cose.find(o=>o.tipo==='enigma'&&o.celle.some(k=>k.x===cell.x&&k.y===cell.y));if(o)apriEnigma5e(o.id)}
  if(live5()){if(!vista5()?.tuoTurno)return;SFX.play('tocca',.25);manda({type:'s5e',k:'tocca',x:cell.x,y:cell.y});return render()}if(!APP.scontro5e||!S5D)return;S5D.tocca(APP.scontro5e,{x:cell.x,y:cell.y});SFX.play('tocca',.25);render()}
 /* i posti da riprendere: prima chi si è staccato, poi chi risulta collegato (serve un secondo tocco) */
 function chiSei(s){
@@ -1492,7 +1505,7 @@ function render(){
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
  $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suoni e volume':'Suoni e volume, ora spenti');
- montaBoard3D();
+ montaBoard3D();enigma5e();
  /* finito lo scontro, o aperti Scheda, Diario e Tavolo, i dadi ancora in coda non devono rotolarci sopra. I tiri fatti nel frattempo si leggono in Cronaca */
  if(APP.tab!=='gioco'){const v5=vista5(),u=v5?.eventi?.length?v5.eventi[v5.eventi.length-1].id:0;if(u&&ev5eDi)ev5eVisto=u;window.SQ_ESITO_V4?.togli()}
  if((!vista5()||APP.tab!=='gioco')&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
@@ -1700,7 +1713,7 @@ document.addEventListener('click',e=>{
   case 'tutorial':{if(S5D){avviaLezione();scrollTo(0,0);return render()}if(!TUT)return;APP.tutorial=TUT.avviaTutorial(mio()||APP.miei[APP.mio]||null);APP.tab='gioco';return render()}
   case 'tut_step':{if(!TUT||!APP.tutorial)return;APP.tutorial=TUT.avanzaStep(APP.tutorial,v);return render()}
   case 'tut_esci':{APP.tutorial=null;return render()}
-  case 's5e':{APP.s5ePannello=v!=='fine'&&['poteri','altro'].includes(APP.s5ePannello)?APP.s5ePannello:null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e':{if(v.startsWith('eni:'))apriEnigma5e(v.slice(4));APP.s5ePannello=v!=='fine'&&['poteri','altro'].includes(APP.s5ePannello)?APP.s5ePannello:null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
   case 's5e_attacca':{const q=vista5()?.celleAttacco?.[0];if(q)tocca5e(q);return}
   case 's5e_suono':return pannelloSuoni(true);
   case 's5e_conferma':{const q=vista5()?.selezione;if(q)tocca5e(q);return}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Il Baratro: rompicapo</title>
+<!-- Banco di prova dei rompicapo, fuori dalla partita. enigmi.html?tipo=anelli&liv=2&seme=7 ne apre uno; &passi=4 mette il limite di mosse -->
+<link rel="stylesheet" href="css/enigmi.css?v=d9791d4421">
+<style>
+@font-face{font-family:"Noto Serif";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/noto-serif-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Serif";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/noto-serif-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/playfair-display-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/playfair-display-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/playfair-display-latin-600-normal.woff2) format("woff2")}
+body{margin:0;min-height:100dvh;background:#0b0907;color:#e4dac2;font-family:"Noto Serif",Georgia,serif}
+main{box-sizing:border-box;max-width:980px;margin:auto;padding:22px max(20px,env(safe-area-inset-left)) 40px}
+h1{font:400 30px/1.2 "Playfair Display",Georgia,serif;color:#f4e8cb;margin:0 0 6px}
+main p{margin:0 0 16px;color:#c9bda4;line-height:1.45}
+.liv{display:flex;gap:8px;margin-bottom:18px}
+.liv button,.tipi button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.liv button{min-height:48px;padding:0 20px;background:none;border:1px solid #4a4031}
+.liv button[aria-pressed=true]{background:#741a1f;border-color:#b3262b;color:#fff3dc}
+.tipi{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tipi button{min-height:76px;padding:12px 16px;text-align:left;background:#17120e;border:0;border-left:3px solid #8a6a39}
+.tipi button:hover{background:#211a13}
+.tipi b{display:block;font:400 19px/1.2 "Playfair Display",Georgia,serif;color:#f4e8cb;margin-bottom:3px}
+.tipi span{font-size:14px;color:#c9bda4;line-height:1.35}
+button:focus-visible{outline:2px solid #e8b65c;outline-offset:3px}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>Rompicapo</h1>
+<p>Ogni volta che ne apri uno è diverso. Qui le mosse non hanno limite: in partita le dà la caratteristica dell'eroe.</p>
+<div class="liv" role="group" aria-label="Difficoltà"></div>
+<div class="tipi"></div>
+</main>
+<script>window.SQ_VERSIONE={"v":"20261228174135","codice":"b6db6d6ba3"};</script>
+<script src="lib/three.min.js?v=8a5f724990"></script>
+<script src="js/suoni.js?v=bfff982b7c"></script>
+<script src="js/sfx.js?v=76ee6db737"></script>
+<script src="js/dnd5e/enigmi5e.js?v=b0dcdc4863"></script>
+<script src="js/content/enigmi_v2.js?v=058920ae49"></script>
+<script src="js/enigmi3d.js?v=119f2f60bc"></script>
+<script src="js/enigmi.js?v=20d542c1bb"></script>
+<script>
+(function(){
+'use strict';
+const Q=new URLSearchParams(location.search),E=SQ_ENIGMI5E,T=SQ_ENIGMI_V2.TIPI;let liv=Number(Q.get('liv'))||1;
+const L=document.querySelector('.liv'),G=document.querySelector('.tipi');
+function pagina(){
+ L.innerHTML=['Facile','Medio','Difficile'].map((n,i)=>`<button type="button" data-liv="${i+1}" aria-pressed="${liv===i+1}">${n}</button>`).join('');
+ G.innerHTML=E.NOMI.map(t=>`<button type="button" data-tipo="${t}"><b>${T[t].nome}</b><span>${T[t].regola}</span></button>`).join('');
+}
+function gioca(tipo,seme){
+ const e=E.crea(tipo,seme,liv);let passi=Q.has('passi')?Number(Q.get('passi')):null,indizi=2;const max=passi;
+ const f={mossa(m){const r=E.muovi(e,m);if(passi!==null&&r.ok)passi-=r.costo;disegna()},indizio(){indizi--;passi+=E.INDIZIO;disegna()},lascia(){SQ_ENIGMI.mostra(null)}};
+ const disegna=()=>SQ_ENIGMI.mostra({chiave:'prova',e,passi,passiMax:max,indizi,puoIndizio:passi!==null&&indizi>0,premio:passi===null?`Risolto in ${e.mosse} mosse.`:''},f);
+ window.__e=e;window.__f=f;disegna();
+}
+L.addEventListener('click',ev=>{const b=ev.target.closest('[data-liv]');if(b){liv=Number(b.dataset.liv);pagina()}});
+G.addEventListener('click',ev=>{const b=ev.target.closest('[data-tipo]');if(b)gioca(b.dataset.tipo,Math.random().toString(36).slice(2))});
+pagina();if(T[Q.get('tipo')])gioca(Q.get('tipo'),Q.get('seme')||'1');
+})();
+</script>
+</body>
+</html>
