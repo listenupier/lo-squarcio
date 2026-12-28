@@ -979,7 +979,7 @@
           return materiali.get(nome);
         };
         const tieni = (nome, fa) => { if (!geometrie.has(nome)) geometrie.set(nome, fa()); return geometrie.get(nome); };
-        const geo = tieni('corpo3d/' + chi, () => (cosa ? P.geometria(THREE, dati) : K.geometria(THREE, dati, false))), ossa = K.ossatura(THREE);
+        const geo = tieni('corpo3d/' + chi, () => (cosa ? P.geometria(THREE, dati) : K.geometria(THREE, dati, false))), ossa = K.ossatura(THREE, dati.chi && dati.chi.nomi);
         const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa, viva: o.ossa ? viva : null });
         const scuro = () => new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth });
         // tante parti si sovrappongono: col minimo il pavimento si scurisce una volta sola

@@ -69,6 +69,7 @@
     return [a[0] * k, y, a[2] * k];
   }
   function scheletro(posa, chi, gia) {
+    if (chi && chi.nomi) return posa.sk || { R: Object.fromEntries(chi.nomi.map((n) => [n, [0, 0, 0, 1]])), P: Object.fromEntries(chi.nomi.map((n) => [n, chi.ossa[n][1]])), O: chi.ossa, N: chi.nomi }; // chi non è fatto come un uomo porta il suo scheletro già piegato (js/serpe3d.js)
     const R = {}, P = {}, X = [1, 0, 0], O = (chi && chi.ossa) || OSSA, rip = (n) => O[n][1], kk = (chi && chi.gambe) || 1;
     let im2 = null; // com'è messa l'arma nella destra
     const metti = (n, q) => { const p = O[n][0]; R[n] = p ? molt(R[p], q) : q; P[n] = p ? piu(P[p], gira(R[p], meno(rip(n), rip(p)))) : piu(rip(n), per(posa.alza || [0, 0, 0], kk)); };
@@ -117,7 +118,7 @@
   /* matrici per la pelle, in colonna come le vuole la scheda grafica */
   function matrici(sk, fuori) {
     const rip = (n) => (sk.O || OSSA)[n][1];
-    NOMI.forEach((n, i) => {
+    (sk.N || NOMI).forEach((n, i) => {
       const [x, y, z, w] = sk.R[n], o = i * 16, p = rip(n), t = meno(sk.P[n], gira(sk.R[n], p));
       fuori[o] = 1 - 2 * (y * y + z * z); fuori[o + 1] = 2 * (x * y + z * w); fuori[o + 2] = 2 * (x * z - y * w); fuori[o + 3] = 0;
       fuori[o + 4] = 2 * (x * y - z * w); fuori[o + 5] = 1 - 2 * (x * x + z * z); fuori[o + 6] = 2 * (y * z + x * w); fuori[o + 7] = 0;
@@ -461,8 +462,8 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   }
 
   /* uno scheletro three guidato dalle nostre matrici: le ossa non stanno nella scena */
-  function ossatura(THREE) {
-    const s = new THREE.Skeleton(NOMI.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; }), NOMI.map(() => new THREE.Matrix4()));
+  function ossatura(THREE, nomi = NOMI) {
+    const s = new THREE.Skeleton(nomi.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; }), nomi.map(() => new THREE.Matrix4()));
     s.update = function () { if (this.boneTexture) this.boneTexture.needsUpdate = true; };
     return s;
   }

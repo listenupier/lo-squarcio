@@ -163,6 +163,7 @@
   MOSTRI.gruvar.fa = gruvar;
 
   function mossa(st, m) {
+    if (st.mostro && st.mostro.fa.mossa) return st.mostro.fa.mossa(st, m);
     const C = K(), chi = st.chi, F = (st.mostro || MOSTRI.harkul).fa, kk = chi.gambe || 1, dt = fra((st.now - (m.ora === undefined ? st.now : m.ora)) / 1000, 0, 0.05), g = st.gesto; m.ora = st.now;
     m.corre = fra((m.corre || 0) + (st.moto ? 1 : -1) * dt / 0.14);
     let p = F.attesa(st.now, st.seme, chi);
@@ -183,7 +184,9 @@
   }
   /* morte e risveglio di qualunque mostro: chi = le misure del suo corpo, mostro = la sua voce in MOSTRI */
   const cade = (ms, chi, mostro) => (mostro || MOSTRI.harkul).fa.caduta(Math.min(ms, 1500), chi);
-  function rialzata(ms, ora, seme, chi, mostro) { const F = (mostro || MOSTRI.harkul).fa; return K().unisci(F.caduta(1e6, chi), F.attesa(ora, seme, chi), dolce(ms / 1100)); }
+  function rialzata(ms, ora, seme, chi, mostro) { const F = (mostro || MOSTRI.harkul).fa; if (F.rialzata) return F.rialzata(ms, ora, seme, chi); return K().unisci(F.caduta(1e6, chi), F.attesa(ora, seme, chi), dolce(ms / 1100)); }
+  const V = root.SQ_SERPE3D || (typeof require === 'function' ? require('./serpe3d.js') : null);
+  if (V) MOSTRI.veyrn = V.VEYRN;
   const API = { mossa, MOSTRI, poggia, attesa, corri, colpo, COLPO, caduta: cade, rialzata };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_MOSTRI3D = API;
