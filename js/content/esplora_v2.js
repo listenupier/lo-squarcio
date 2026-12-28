@@ -75,7 +75,8 @@ const LUOGHI={
    {a:10,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola si solleva ancora.'},
    {a:13,fa:'buio',prima:'le lampade si spengono',testo:'Il buio torna, e stavolta conta fino a tre.'},
    {a:16,fa:'assalto',prima:'si aprono tutte le porte',testo:'Le porte si aprono tutte insieme, da sole.'},
-   {a:24,fa:'perso',prima:'il condotto si svuota, e per voi è finita',testo:'Dal condotto salgono tutti insieme. Vi trovate sulla scala senza ricordare chi ha gridato di correre.'}],
+   {a:23,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola non fa più in tempo a richiudersi.'},
+   {a:36,fa:'perso',prima:'il condotto si svuota, e per voi è finita',testo:'Dal condotto salgono tutti insieme. Vi trovate sulla scala senza ricordare chi ha gridato di correre.'}],
   /* tra un allarme e l'altro il luogo prepara qualcosa di piccolo: si annuncia un giro prima (prima), succede a fine giro. da = in quanti bisogna essere */
   segnali:[
    {id:'ganci',fa:'ganci',stanza:'c',danno:[1,4,1],cd:12,prima:'i ganci falciano il corridoio',testo:'I ganci del corridoio partono tutti insieme.'},

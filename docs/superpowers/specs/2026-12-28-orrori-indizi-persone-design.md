@@ -34,7 +34,7 @@ Critiche ricorrenti da evitare: mostri tutti uguali, tempi morti, seconda partit
 Nomi a schermo (Pietro, 28 dic): i danni sono **Sangue** e abbassano la Vita; gli orrori sono **Paura** e abbassano l'**Eco** (prima Sanità).
 
 ## Numeri
-- Orrore: tiro di Saggezza contro 10 + peso (1-3). Se fallisce perde l'8, 12 o 16% della Sanità massima; se manca di 5 o più, anche un trauma.
+- Paura: tiro di Saggezza contro 12 + peso (1-3). Se fallisce perde il 16, 22 o 28% dell'Eco massimo; se manca di 5 o più, anche un trauma. «Abbassa gli occhi» dà due dadi, non annulla la prova.
 - Crollo della mente: quando la Sanità scende al 30% (la soglia delle visioni), o al 20% del massimo sotto quella con cui si è entrati, se si era già in basso. Risale al 50%.
 - Ferita: colpo critico o almeno il 35% della Vita massima in una volta.
 - Curarsi: gesto, allarme +1, toglie una ferita o un trauma a sé o a chi è accanto.
@@ -43,3 +43,11 @@ Nomi a schermo (Pietro, 28 dic): i danni sono **Sangue** e abbassano la Vita; gl
 
 ## Dove sta
 `js/dnd5e/ferite5e.js` (regole), `js/content/ferite_v2.js` (nomi, testi, scopi), `js/content/esplora_v2.js` (persone, orrori, eventi del luogo), agganci in `esplora5e.js`, `combat5e.js` (dopoDanno, passi, tiri), `scontro5e-live.js` (nemici nascosti, scopo solo a chi è suo, ritorno in partita).
+
+## Com'è finita (28 dicembre, sera)
+- Nomi a schermo decisi da Pietro: Sangue (era danni) abbassa la Vita, Paura (era orrore) abbassa l'Eco (era Sanità). In questo documento i nomi vecchi restano dove si parla del gioco da tavolo.
+- Ferita con un colpo dal 30% della Vita in su. Forza dei mostri per numero di eroi: `PESO` in `esplora5e.js`.
+- Si perde ad allarme 36 (in tre o più circa 31), con un ultimo arrivo a 23. A 24 un gruppo distratto perdeva al 14° giro con tutti vivi.
+- Misure, livello 1, giocatori automatici attenti: vinto 97-100%, 8-10 giri in gruppo e 13 da soli, 35-64% dei giri senza mostri in campo; gravemente feriti 3-12%, folli 0-3%. Chi ignora paura e indizi impazzisce nel 5-13% dei casi.
+- Partita simulata al browser: in tre telefoni capitolo 2 vinto al primo tentativo; in otto vinto al quarto, con giocatori finti che si ammassano. Mai provato con persone o telefoni veri.
+- Secondo crollo: fuori fino a fine capitolo (`esce` in `ferite5e.js`); Pietro deve ancora scegliere se invece resta un ultimo giro per tutti.

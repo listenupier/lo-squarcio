@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const isNode = typeof module !== 'undefined';
-  const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+  const CO = () => (isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E); // si carica dopo questo file
   const T = () => (isNode ? require('../content/ferite_v2.js') : root.SQ_FERITE_V2);
 
   const MASSIMO = 2;           // ferite e, a parte, traumi: oltre non se ne aggiungono, così chi è ridotto male può ancora giocare
@@ -89,7 +89,7 @@
   }
   // tiro contro un orrore. peso 1-3. Torna { ok, persa }
   function orrore(s, c, peso, cosa, eventi, rng, H, opts = {}) {
-    const serve = cd(c, peso), t = CO.tiroSalvezza(c, 'SAG', serve, { rng, sanita: true, vantaggio: opts.vantaggio });
+    const serve = cd(c, peso), t = CO().tiroSalvezza(c, 'SAG', serve, { rng, sanita: true, vantaggio: opts.vantaggio });
     if (t.ok) { H.emetti(s, eventi, { tipo: 'orrore', id: c.id, parola: 'regge', testo: `${c.nome} guarda ${cosa} e regge (${t.tot} contro ${serve}).` }); return { ok: true, persa: 0 }; }
     const q = costa(c, peso), c0 = Boolean(c.crolli && c.crolli.mente);
     H.emetti(s, eventi, { tipo: 'orrore', id: c.id, persa: q, parola: `−${q} Eco`, testo: `${c.nome} guarda ${cosa}: ${t.tot}, serviva ${serve}. Perde ${q} di Eco.` });

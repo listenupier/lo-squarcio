@@ -490,9 +490,15 @@
     return `Allarme ${e.allarme}: ${v.prima} ${tra <= 1 ? 'a fine giro' : `tra ${tra} giri`}`;
   }
   const incombe = (s) => { const v = prossimo(s); return Boolean(v && v.a - s.esplora.allarme <= 1); };
+  /* una partita salvata prima che ci fossero indizi e paura: si completa da sola, con l'obiettivo già noto */
+  function completa(e) {
+    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], annuncio: null, usciti: [] };
+    for (const k in base) if (e[k] === undefined) e[k] = base[k];
+    return e;
+  }
   function vista(s) {
     if (!s.esplora) return null;
-    const e = s.esplora, L = luogo(s), v = prossimo(s), b = L.botola;
+    const e = completa(s.esplora), L = luogo(s), v = prossimo(s), b = L.botola;
     return { nome: L.nome, scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, buie: e.buie.slice(), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
       porte: e.porte.map((p) => ({ id: p.id, x: p.x, y: p.y, coricata: p.coricata, aperta: p.aperta, sbarrata: Boolean(p.sbarrata), vista: visibilePorta(s, p) })),
       cose: cose(s).map((o) => ({ id: o.id, tipo: o.tipo, celle: o.celle, segnato: Boolean(o.segnato || (o.tipo === 'meta' && o.pronta)) })),

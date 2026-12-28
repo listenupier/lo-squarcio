@@ -103,13 +103,13 @@ test('la grata chiude lo scontro anche con nemici in piedi', () => {
 test('il luogo reagisce a fine giro: annuncia, manda qualcuno, e alla fine apre tutto', () => {
   const s = partita(1, 3).combat5e.scontro, visti = [];
   assert.match(ES.allarme(s), /qualcuno sale/);
-  for (let i = 0; i < 120 && !s.finito; i++) {
+  for (let i = 0; i < 200 && !s.finito; i++) {
     const c = CB.attivo(s);
     if (c.lato === 'pg') { c.hp = c.hpMax; c.stato = 'attivo'; c.san = 50; }
     visti.push(...CB.azione(s, { tipo: 'fine' }, { rng: dado(0.5) }).eventi.filter((x) => x.tipo === 'luogo' && !x.piccolo).map((x) => x.fa));
     if (visti.length === 1) assert.ok(mostri(s).length >= 1, 'il primo è salito');
   }
-  assert.deepEqual(visti, ['arrivo', 'buio', 'arrivo', 'buio', 'assalto', 'perso']);
+  assert.deepEqual(visti, ['arrivo', 'buio', 'arrivo', 'buio', 'assalto', 'arrivo', 'perso']);
   assert.equal(Object.values(s.esplora.nascosti).flat().length, 0);
 });
 
@@ -283,4 +283,13 @@ test('l\'abilità speciale torna a ogni giro anche nei luoghi a stanze, e non sp
   assert.equal(s.turno.azione, true); assert.equal(s.turno.gesto, true);
   CB.azione(s, { tipo: 'fine' });
   assert.equal(usa(), true);
+});
+
+test('una partita salvata a metà con la versione di prima si riprende: niente schermo rotto, obiettivo già noto', () => {
+  const s = partita(3).combat5e.scontro, e = s.esplora;
+  for (const k of ['ritmo', 'indizi', 'capito', 'parlato', 'coperte', 'buie', 'annuncio', 'usciti', 'avvisi']) delete e[k];
+  const v = ES.vista(s);
+  assert.equal(v.indizi, 0); assert.equal(e.capito, true);
+  for (let i = 0; i < 40 && !s.esito; i++) CB.azione(s, { tipo: 'fine' });
+  assert.ok(s.round > 5 && ES.vista(s));
 });
