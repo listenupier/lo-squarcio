@@ -1,10 +1,10 @@
-/* Home v4: la discesa nel baratro prima di aprire la lobby o di scendere con un eroe,
+/* Home v4: la discesa nel baratro prima di aprire la lobby o di scendere con il proprio personaggio,
    e il parallasse leggero del ponte sul PC. Con movimento ridotto l'azione parte subito. */
 (function (root) {
   'use strict';
   const DURATA = 2450;
   const CURVA = 'cubic-bezier(.45,0,.45,1)';
-  const AZIONI = '.hv [data-u="nuova"], .hv [data-u^="rapida:"], .hv [data-u^="partita:"], .hv [data-u^="parti:"], .c4 [data-u^="crea"]';
+  const AZIONI = '.hv [data-u="nuova"], .hv [data-u^="partita:"], .hv [data-u^="parti:"], .c4 [data-u^="crea"]';
   const PARALLASSE = { fondo: 6, ponte: 18 };
 
   const ridotto = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;

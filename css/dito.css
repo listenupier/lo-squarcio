@@ -23,6 +23,5 @@
   :root body .hv .hv-piede{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:4px}
   :root body .hv .hv-piede>details{min-width:0}
   :root body .hv .hv-piede :is(summary,.hv-link,.hv-scossa){min-height:48px!important;width:100%;margin:0;padding-inline:2px!important;justify-content:center;text-align:center;line-height:1.15;border-top:0!important;border-bottom:1px solid var(--hv-linea)!important}
-  :root body .hv .hv-pronti>summary{margin-block:-6px}
  }
 }

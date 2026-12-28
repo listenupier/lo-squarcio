@@ -126,7 +126,7 @@ if(process.env.MOSTRO)await p.addInitScript(v=>{window.__mostro=v},process.env.M
     if(i<saltaA&&i%6){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);continue}
     if(i<saltaA){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);await p.evaluate(dt=>window.__passo(dt),DT*6);continue}
     if(i===Math.max(0,saltaA)||i===DA)await p.evaluate(s=>{window.__salta=s},i<DA);
-    if(HOME){if(i===Math.round(1.5*FPS))await p.evaluate(()=>document.querySelector('[data-u^="rapida:"]').click())}
+    if(HOME){if(i===Math.round(1.5*FPS))await require('./crea-personaggio.js')(p)}
     else if(MOSSE){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v)}
     else if(--attesa<=0){const m=await p.evaluate(mossa);if(m)console.log((i/FPS).toFixed(1)+'s',m);attesa=m==='sceglie'?18:m==='muovi'?30:m==='attacca'?24:m?20:4}
     if(await p.evaluate(()=>{const e=document.querySelector('#tiro5e .tiro-avanti'),v=Boolean(e&&!e.disabled&&e.offsetParent),n=v&&!window.__letto;window.__letto=v;return n}))attesa=36; // il tempo di leggere il risultato

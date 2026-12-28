@@ -10,8 +10,8 @@
   const VICINO = 2, OCCHIO = 8, PASSI = 2, RIPARO = 2;
 
   // forza che cresce poco: dado del colpo in più e Vita temporanea
-  const dado = (l) => (l >= 9 ? 8 : l >= 5 ? 6 : 4);
-  const tempra = (l) => 2 + Math.floor((l || 1) / 2);
+  const dado = (l) => (l >= 9 ? 6 : 4);
+  const tempra = (l) => 2 + Math.floor((l || 1) / 3);
 
   const DONI = [
     { id: 'dono_dado', nome: 'Un dado in più', icona: 'ispirazione', breve: 'il prossimo tiro usa due dadi',
@@ -22,7 +22,7 @@
       desc: 'Tu o un compagno vicino: 2 passi in più, subito se è il suo turno, altrimenti nel prossimo.' },
     { id: 'dono_fiato', nome: 'Stringere i denti', icona: 'recupera-fiato', breve: 'Vita temporanea',
       desc: 'Tu o un compagno vicino: qualche punto di Vita temporanea, che si perde prima di quella vera. Cresce con il livello.' },
-    { id: 'dono_voce', nome: 'Voce calma', icona: 'imposizione-delle-mani', breve: 'ridà Sanità, toglie la paura', aScontro: 3,
+    { id: 'dono_voce', nome: 'Voce calma', icona: 'preghiera-di-vita', breve: 'ridà Sanità, toglie la paura', aScontro: 3,
       desc: 'Tu o un compagno vicino: la paura passa e torna un po\' di Sanità, 1 dado da 4. Al massimo tre volte a scontro.' },
     { id: 'dono_debole', nome: 'Punto debole', icona: 'preda', breve: 'il prossimo colpo fa più male', nemico: true,
       desc: 'Indichi un nemico che vedi entro 8 caselle: il prossimo colpo che lo prende, di chiunque, fa 1 dado in più di danni.' }

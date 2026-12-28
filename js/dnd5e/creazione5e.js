@@ -5,6 +5,7 @@
   'use strict';
   const isNode = typeof module !== 'undefined' && module.exports;
   const D5 = isNode ? require('./data5e.js') : root.SQ_DND5E;
+  const DO = isNode ? require('./doni5e.js') : root.SQ_DONI5E;
   const MG = () => (isNode ? require('./magia5e.js') : root.SQ_MAGIA5E);
   const STAT = ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'];
 
@@ -67,7 +68,7 @@
   function aCaso(rng = Math.random) {
     const uno = (l) => l[Math.floor(rng() * l.length)];
     const razza = uno(Object.keys(D5.RAZZE)), classe = uno(Object.keys(D5.CLASSI)), genere = uno(['m', 'f']);
-    return { razza, classe, genere, veste: uno(VESTI[classe]), background: uno(D5.BACKGROUND).id, semePaura: uno(D5.SEMI_PAURA).id };
+    return { razza, classe, genere, veste: uno(VESTI[classe]), background: uno(D5.BACKGROUND).id, semePaura: uno(D5.SEMI_PAURA).id, dono: uno(DO.DONI).id };
   }
 
   const SQ_CREAZIONE5E = { opzioni, dotazione, scambia, alterna, aCaso, VESTI, NOMI_VESTI, STAT };

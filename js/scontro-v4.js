@@ -104,6 +104,8 @@
   function iconaPotere(k, nome) {
     const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca' }[String(k || '').split(':')[0]];
     if (dove) return `<img class="sv4-ico" src="art/icone/menu/${dove}.svg" alt="" width="24" height="24">`;
+    const dono = (root.SQ_DONI5E || (typeof require === 'function' ? require('./dnd5e/doni5e.js') : null))?.def(String(k || '').slice(4));
+    if (dono) return `<img class="sv4-ico" src="${ICO_POT}${dono.icona}.svg" alt="" width="24" height="24">`;
     const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');
     const inc = slug(nome);
     /* alcuni poteri hanno un id corto nel motore (impeto, mani, raffica): vale il nome mostrato */

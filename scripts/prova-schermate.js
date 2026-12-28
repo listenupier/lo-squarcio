@@ -8,6 +8,7 @@ const misure=(process.argv[2]||'saf').split(','),filtro=process.argv[3]&&new Reg
 const srv=http.createServer((q,r)=>{const f=path.normalize(path.join(R,decodeURIComponent(q.url.split('?')[0])));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}
  if(f.endsWith('js/ui.js')){b=b.toString().replace('/* ---------- avvio ---------- */','window.__A=APP;window.__r=render;window.__C=C;window.__D=DEV;window.SQ_CONTO=window.SQ_CONTO;');}
  r.writeHead(200,{'content-type':T[path.extname(f).slice(1)]||'application/octet-stream'});r.end(b)})});
+const creaPg=require('./crea-personaggio.js');
 const demo=(d,x='')=>`demo=${d}${x}`;
 const ck=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)throw Error('manca '+s);e.click()},s);
 const w=(p,ms)=>p.waitForTimeout(ms);
@@ -19,8 +20,8 @@ const ST={
  'home-codice':['',async p=>{await p.evaluate(()=>{document.querySelector('.hv-entra')?.setAttribute('open','');document.querySelector('.hv-carica').open=true})}],
  'home-suoni':['',async p=>{await ck(p,'#audio');await w(p,400)}],
  'home-giu':['',async p=>{await giu(p)}],
- 'home-salvata':['',async p=>{await ck(p,'[data-u="rapida:muro"]');await w(p,1500);await p.evaluate(()=>{__A.mode='home';__A.tab='gioco';__r();document.querySelector('#prologo')?.remove()});await w(p,800)}],
- prologo:['',async p=>{await ck(p,'[data-u="rapida:muro"]');await w(p,3500)}],
+ 'home-salvata':['',async p=>{await creaPg(p);await w(p,1500);await p.evaluate(()=>{__A.mode='home';__A.tab='gioco';__r();document.querySelector('#prologo')?.remove()});await w(p,800)}],
+ prologo:['',async p=>{await creaPg(p);await w(p,3500)}],
  lobby1:['',async p=>{await p.evaluate(()=>{document.querySelector('#tn').value='La compagnia del giovedì'});await ck(p,'[data-u=nuova]');await w(p,1500);await ck(p,'[data-u="tab:tavolo"]');await w(p,1000)}],
  lobby4:[demo('scena','&giocatori=4&scelte'),async p=>{await ck(p,'[data-u="tab:tavolo"]');await w(p,1200)}],
  'lobby8':[demo('scena','&giocatori=8&scelte'),async p=>{await ck(p,'[data-u="tab:tavolo"]');await w(p,1200)}],
@@ -29,11 +30,10 @@ const ST={
  'crea-2':['',async p=>{await passo(p,1)}],
  'crea-3':['',async p=>{await passo(p,2)}],
  'crea-4':['',async p=>{await passo(p,3)}],
- 'crea-4giu':['',async p=>{await passo(p,3);await ck(p,'[data-u="magia5e:scudo"]');await giu(p,'.c5-corpo');await w(p,300)}],
- 'crea-5':['',async p=>{await passo(p,4);await p.fill('#pn','Prova');await w(p,300)}],
- 'crea-pronti':['',async p=>{await passo(p,0);await p.evaluate(()=>{document.querySelector('.c5-pronti').open=true});await giu(p,'.c5-corpo');await w(p,300)}],
- 'home-pronti':['',async p=>{await p.evaluate(()=>{document.querySelector('.hv-pronti').open=true});await w(p,400)}],
- 'home-mio':['',async p=>{await passo(p,4);await p.fill('#pn','Prova');await p.evaluate(()=>{const N=__A.nuovo;__A.miei.x=Object.assign(SQ_RULES5E.creaEroe({id:'x',owner:__D,nome:N.nome,razza:N.razza,classe:N.classe}),{v5e:true,genere:N.genere,veste:N.veste});__A.tab='gioco';__r()});await w(p,900)}],
+ 'crea-5giu':['',async p=>{await passo(p,4);await ck(p,'[data-u="magia5e:scudo"]');await giu(p,'.c5-corpo');await w(p,300)}],
+ 'crea-5':['',async p=>{await passo(p,4)}],
+ 'crea-6':['',async p=>{await passo(p,5);await p.fill('#pn','Prova');await w(p,300)}],
+ 'home-mio':['',async p=>{await passo(p,5);await p.fill('#pn','Prova');await p.evaluate(()=>{const N=__A.nuovo;__A.miei.x=Object.assign(SQ_RULES5E.creaEroe({id:'x',owner:__D,nome:N.nome,razza:N.razza,classe:N.classe}),{v5e:true,genere:N.genere,veste:N.veste});__A.tab='gioco';__r()});await w(p,900)}],
  scena3:[demo('scena'),null], scena8:[demo('scena','&giocatori=8'),null],
  'scena-giu':[demo('scena'),async p=>{await giu(p)}],
  'scena-c02':[demo('scena','&id=c02_sedia'),null],
