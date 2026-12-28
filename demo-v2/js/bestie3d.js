@@ -115,7 +115,7 @@
       const c = c_(t), k = c([[0, 0], [170, 1], [340, 0.85], [760, 0]]), g = c([[0, 0], [340, 0], [800, 1], [900, 0.86], [1050, 1]]), tr = Math.sin(t / 34) * k;
       return { alza: [0, 0.02 + 0.13 * k - 0.02 * g, -0.05 * k - 0.03 * g], r: { bacino: [-12 * k, 0, 5 * tr], petto: [-3 * (1 - g) - 8 * k, 0, 0], labbro: [-24 * (1 - g) - 34 * k - 8 * g, 0, 6 * g], gola: [0, 0, 0], ...ali(0.2, 6 * (1 - g), 34 * k), ...coda(2 + 0.6 * g, 10 + 10 * g, 3 * (1 - g) + 8 * k) } };
     }
-    return { cosa: { corpo: 'ombrell', base: 'ombrell', pelle: { file: 'ombrell' }, pezzi: [] }, alto: 1.62, petto: 'petto', fa: fabbrica({ arti: {}, attesa, corri, colpo, urto, caduta, falcata: 1.0 }) };
+    return { cosa: { corpo: 'ombrell', base: 'ombrell', pelle: { file: 'ombrell' }, pezzi: [] }, alto: 1.62, basso: true, petto: 'petto', fa: fabbrica({ arti: {}, attesa, corri, colpo, urto, caduta, falcata: 1.0 }) };
   })();
 
   /* ---------- Sivane: trampoliere di cera. Mostra le lastre, le alza, le spinge in avanti e la sentenza parte ---------- */
