@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20280115a', CASA = 'art/persona3d/';
+  const VERSIONE = '20280116a', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -198,7 +198,7 @@
     if (manto && arm) metti(manto + '_arm', telo, manto); else if (manto) metti(manto, telo);
     if (ha('faretra')) metti('faretra');
     if (!arm && ['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
-    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia') && !ha('collo_alto')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra') && !elmo)) metti('cappuccio_giu', tinta);
+    if (su) metti('cappuccio', tinta); else if (((b === 'tunica' && !ha('pelliccia') && !ha('collo_alto')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra') && !elmo)) && !(arm && tratti.includes('barba_lunga'))) metti('cappuccio_giu', tinta);
     return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: { elfo: '#e2d2c6', dragonide: scaglia }[a.razza] }, pezzi };
   }
 

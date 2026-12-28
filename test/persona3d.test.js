@@ -33,7 +33,8 @@ test('gli abiti seguono ogni corpo: niente punte, piedi a terra, pesi giusti', (
     for (const u of g.uv) assert.ok(u >= 0 && u <= 1);
   }
 });
-test('le armature si vedono addosso a ogni corpo, stanno nel conto dei triangoli e non si sovrappongono agli abiti', () => {
+test('le armature si vedono addosso a ogni corpo, stanno nel conto dei triangoli e non si sovrappongono agli abiti', async () => {
+  await P.pronto3d();
   let n = 0;
   for (const [armatura, segno] of [['armatura_piastre', 'piastre_busto'], ['cuoio_borchiato', 'cuoio_busto']]) for (const volti of [false, true]) {
     if (volti) P.volti = true;
