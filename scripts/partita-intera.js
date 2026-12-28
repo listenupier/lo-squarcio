@@ -23,7 +23,7 @@ const CORRI = ([k, inizio]) => { // tutti dallo stesso istante: chi apre dopo no
 const PERSONA = (seme) => {
   const X = window.__x, C = window.SQ_C, L5 = window.SQ_LIVE5E, vede = (e) => e && !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
   const $ = (s) => [...document.querySelectorAll(s)].find(vede), tocca = (s) => { const e = typeof s === 'string' ? $(s) : s; if (!e) return false; e.click(); return true; };
-  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0, porte: 0, cose: 0, gesti: 0 }), gia = {};
+  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0, porte: 0, cose: 0, gesti: 0, doni: 0, doniAmici: 0 }), gia = {};
   const dado = (n, t) => { let h = seme; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % n; };
   let ultimo = 0, turnoMio = '';
   const mossa = () => {
@@ -59,6 +59,13 @@ const PERSONA = (seme) => {
     if (g !== turnoMio) { turnoMio = g; conta.turni++; gia.mosse = 0; }
     if (gia.mosse++ > 14) return void tocca('[data-u="s5e:fine"]');
     const G = window.SQ_GRIGLIA5E, nem = Object.values(s.creature).filter((o) => o.lato === 'mostri' && o.stato === 'attivo').sort((a, b) => G.distanza(a, me) - G.distanza(b, me)), at = v.celleAttacco || [], mv = v.celleMovimento || [];
+    // l'abilità speciale, una volta a turno: prima il pulsante, poi un compagno (o il nemico); da soli, su di sé
+    if (!s.esplora && gia.dono !== g) { gia.dono = g; gia.donoSu = tocca('.sv4-dono button:not(.no)') ? 1 : 0; if (gia.donoSu) return; }
+    if (me.donoGiro === s.round) { if (gia.donoSu) { gia.donoSu = 0; conta.doni++; if (gia.donoAmico) conta.doniAmici++; } } // si conta quello che il gioco ha accettato, non il tocco
+    else if (gia.donoSu && gia.donoSu++ < 12) { // il primo tocco sceglie, il secondo conferma
+      const q = at.find((o) => o.x !== me.x || o.y !== me.y) || at[0]; if (!q) return;
+      gia.donoAmico = Object.values(s.creature).some((o) => o.lato === 'pg' && o.id !== io && o.x === q.x && o.y === q.y); return X.toccaMappa({ x: q.x, y: q.y });
+    }
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
     // i gesti dei luoghi a stanze: uno a caso fra quelli proposti (sbarra la porta solo chi è malconcio, se no chiude fuori i compagni), una volta per turno, come farebbe chi li prova
     const ges = s.turno.gesto && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter((e) => vede(e) && (!/sbarra/.test(e.dataset.u) || me.hp < me.hpMax / 2)); gia['ges' + g] = 1;

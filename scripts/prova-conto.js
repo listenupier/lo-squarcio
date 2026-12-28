@@ -39,6 +39,13 @@ const GIORNO = 864e5;
   const sulCloud = (p) => attendi(p, () => { const S = window.__S; return S && S.nube === true; });
   const tavolo = (p) => attendi(p, () => /Tavolo [A-Z0-9]{4}/.test(document.querySelector('#stato').textContent));
   const collegato = (p) => attendi(p, () => /Collegato al tavolo/.test(document.querySelector('#stato').textContent));
+  // un ospite: prima entra al tavolo, poi crea il suo personaggio e si siede
+  const siediti = async (p, codice, nome) => {
+    await p.evaluate((c) => { document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, codice); await collegato(p);
+    if (!await p.$('[data-u="nuovo_pg"], [data-u="passo5e:5"]')) await p.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click());
+    await p.waitForSelector('[data-u="nuovo_pg"], [data-u="passo5e:5"]', { state: 'attached' });
+    await p.evaluate((nome) => { document.querySelector('[data-u="nuovo_pg"]')?.click(); document.querySelector('[data-u="passo5e:5"]').click(); document.querySelector('#pn').value = nome; document.querySelector('[data-u="crea"]').click(); }, nome);
+  };
   const S = (p) => p.evaluate(() => { const s = window.__S; return s && { nome: s.nome, cap: s.c.cap, rev: s.rev, id: s.idPartita, eroi: s.membri.map((i) => s.pgs[i].nome), san: s.membri.map((i) => s.pgs[i].san), owner: s.membri.map((i) => s.pgs[i].owner) }; });
 
   /* prima sera: Pietro ospita, Luca si siede */
@@ -51,9 +58,7 @@ const GIORNO = 864e5;
   await creaPg(pietro); dici('Pietro apre il tavolo', await tavolo(pietro));
   const codice = await mem(pietro, 'sq_hostcode');
   const luca = await telefono('luca'); await accedi(luca, 'luca@prova.it', true);
-  await luca.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click()); await luca.waitForSelector('#pn', { state: 'attached' });
-  await luca.evaluate(() => { document.querySelector('[data-u="passo5e:5"]')?.click(); document.querySelector('#pn').value = 'Lyra'; document.querySelector('[data-u="crea"]').click(); });
-  await luca.evaluate((c) => { document.querySelector('[data-u="tab:gioco"]').click(); document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, codice);
+  await siediti(luca, codice, 'Lyra');
   dici('Luca entra al tavolo', await collegato(luca));
   await luca.waitForSelector('[data-u^="unisci:"]', { state: 'attached', timeout: 15000 }).then(() => tocca(luca, '[data-u^="unisci:"]'), () => {});
   dici('due eroi al tavolo', await attendi(pietro, () => window.__S.membri.length === 2));
@@ -121,9 +126,7 @@ const GIORNO = 864e5;
   dici('secondo telefono, accesso a metà di un\'altra partita: stessa partita e stesso eroe', s3?.id === s2.id && s3.eroi[0] === s2.eroi[0], JSON.stringify(s3));
   /* un ospite entra nel suo account, già usato altrove, a metà partita */
   const cod = await mem(sola2, 'sq_hostcode'), osp = await telefono('ospite');
-  await osp.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click()); await osp.waitForSelector('#pn', { state: 'attached' });
-  await osp.evaluate(() => { document.querySelector('[data-u="passo5e:5"]')?.click(); document.querySelector('#pn').value = 'Ivo'; document.querySelector('[data-u="crea"]').click(); });
-  await osp.evaluate((c) => { document.querySelector('[data-u="tab:gioco"]').click(); document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, cod);
+  await siediti(osp, cod, 'Ivo');
   await collegato(osp); await osp.waitForSelector('[data-u^="unisci:"]', { state: 'attached', timeout: 15000 }).then(() => tocca(osp, '[data-u^="unisci:"]'), () => {});
   await attendi(sola2, () => window.__S.membri.length === 2);
   await nelGioco(osp, 'luca@prova.it'); await osp.waitForTimeout(4000); await collegato(osp); await osp.waitForTimeout(1500);
