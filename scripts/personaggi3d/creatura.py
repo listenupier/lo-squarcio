@@ -177,3 +177,18 @@ def penna(b, v, n, L_, W, q, dentro, curva=.12, colonne=3):
     """una penna: foglio a punta, due facce. b = attacco, v = verso, n = lato di fuori"""
     v = uno(v); n = np.array(n, float); n = uno(n - v * (n @ v)); t = np.cross(v, n); b = np.array(b, float)
     P = np.array([[b + v * L_ * u - n * curva * L_ * u * u + t * W * e * (.55 + 1.3 * u - 1.75 * u ** 3) + n * W * .25 * (1 - abs(e)) for e in np.linspace(-1, 1, colonne)] for u in (0, .35, .72, 1.)]); return [faccia(P, q, n, dentro), faccia(P - n * .0025, q, -n, dentro)]
+
+
+def testa_morta(c, C_, k, testa='testa', mandibola='mandibola', q=2, osso=1, nero=(3, (0, 0, .4, .4)), brace=(3, (.6, .05, .95, .4)), fame=1., su_=(0, 1, 0), denti=9):
+    """testa di cadavere che guarda +z: cranio, orbite fonde, naso caduto, guance vuote, bocca stretta e aperta. C_ = in mezzo agli occhi, k = scala (1 = alta .19)"""
+    C_ = np.array(C_, float); X = lambda P: [C_ + np.array(p, float) * k for p in P]; r = lambda *v: [a * k for a in v]
+    c.metti(palla(X([(0, .018, -.040)])[0], r(.060, .066, .074), q, 16), testa)
+    c.metti(tubo(X([(0, .048, -.004), (0, .028, .001), (0, -.002, .004), (0, -.028, .007), (0, -.054, .010), (0, -.072, .010), (0, -.080, .008)]), r(.02, .048, .051, .050, .037, .029, .01), r(.012, .031, .032, .036, .034, .030, .01), n=24, passi=30, q=q, dorso=(0, 0, 1), forma=lambda P, S, A, D: D + (P - D) * (1 + .16 * np.exp(-((S - .25) / .06) ** 2) * np.exp(-(A / .9) ** 2) - .34 * fame * np.exp(-((np.abs(A) - .60) / .32) ** 2) * np.exp(-((S - .43) / .09) ** 2) + .14 * np.exp(-((np.abs(A) - .95) / .25) ** 2) * np.exp(-((S - .60) / .06) ** 2) - .30 * fame * np.exp(-((np.abs(A) - 1.2) / .40) ** 2) * np.exp(-((S - .82) / .10) ** 2))[..., None]), testa)
+    for s in (-1, 1):
+        c.metti(palla(X([(s * .0235, .000, .0185)])[0], r(.0195, .0185, .0105), nero[0], 10, nero[1]), testa); c.metti(palla(X([(s * .0225, -.002, .0275)])[0], r(.0030, .0030, .0030), brace[0], 6, brace[1]), testa); c.metti(palla(X([(s * .0058, -.034, .0400)])[0], r(.0058, .0125, .0060), nero[0], 7, nero[1]), testa)
+        c.metti(tubo(X([(s * .048, -.022, -.030), (s * .047, -.072, -.020), (s * .037, -.118, .006), (s * .020, -.132, .032), (0, -.134, .039)]), r(.012, .015, .016, .016, .016), n=8, passi=14, q=q), mandibola)
+        c.metti(tubo(X([(s * .042, -.030, .012), (s * .036, -.062, .016), (s * .034, -.095, .012), (s * .032, -.122, .012)]), r(.010, .0075, .0075, .010), n=6, passi=9, q=q), [testa, mandibola], 6) # le guance tirate chiudono la bocca ai lati
+    c.metti(palla(X([(0, -.092, .006)])[0], r(.031, .034, .024), nero[0], 9, nero[1]), testa); c.metti(palla(X([(0, -.140, .030)])[0], r(.022, .016, .018), q, 9), mandibola)
+    for i in range(denti):
+        x = (i / (denti - 1) - .5) * .050; z = .042 - 16 * x * x
+        c.metti(spina(X([(x, -.066, z - .004), (x, -.092 - .004 * (i % 3 == 1), z)]), r(.0044, .0026), q=osso, n=5, passi=3), testa); c.metti(spina(X([(x * .9, -.124, z - .008), (x * .9, -.104 + .003 * (i % 2), z - .004)]), r(.0040, .0024), q=osso, n=5, passi=3), mandibola)

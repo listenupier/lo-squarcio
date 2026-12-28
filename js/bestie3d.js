@@ -1065,7 +1065,116 @@
     return { cosa: { corpo: 'kyrmund', base: 'kyrmund', pelle: { file: 'kyrmund' }, pezzi: [] }, alto: 1.95, petto: 'petto', fa: fabbrica({ arti, attesa, corri, colpo, urto, caduta, falcata: 1.0 }) };
   })();
 
-  const API = { BESTIE: { marchak, ombrell, sivane, dovren, isvar, pellun, moroth, sarvik, dolven, lurr, aelwyn, mirak, nuvren, ghel, isaule, kordath, dolgrim, vesk, tilmar, aurgon, bardel, yune, karth, menulor, nereth, tuul, vask, emmerac, zhurak, ael, vorgul, ithrenn, veth, oroc, lisaeu, kyrmund }, piega, unisci, fabbrica };
+  /* ---------- Gaul: mucchio di resti che striscia. Sei braccia di sei morti: si inarca, si butta addosso e ammucchia le mani ---------- */
+  const gaul = (() => {
+    const CH = ['0D', '0S', '1D', '1S', '2D', '2S'], arti = Object.fromEntries(CH.map((k) => [k, [`a${k}`, `b${k}`, `m${k}`]])), SUOLO = { y: -0.44, ossa: /^coda/ };
+    const POSTO = { '0D': [-0.330, -0.44, 0.400], '0S': [0.265, -0.44, 0.450], '1D': [-0.500, -0.44, 0.070], '1S': [0.480, -0.44, 0.110], '2D': [-0.400, -0.44, -0.360], '2S': [0.420, -0.44, -0.330] };
+    const mani = (f) => Object.fromEntries(CH.map((k, i) => { const v = f(k, i) || {}; return [k, { m: piu(POSTO[k], v.m || [0, 0, 0]), polo: [k[1] === 'D' ? -0.5 : 0.5, 1, 0], punta: v.punta || [0, 0, 0], loc: 0 }]; }));
+    function attesa(ms, seme) { // ogni pezzo respira per conto suo; una mano alla volta tasta il pavimento
+      const t = ms / 1000 + seme * 2.1, r = Math.sin(t * 1.3), q = Math.sin(t * 0.7);
+      return { suolo: SUOLO, alza: [0.006 * q, 0.008 * r, 0], r: { bacino: [0, 2 * q, 1.5 * r], petto: [-2 * r, 3 * Math.sin(t * 0.7 - 0.8), -2 * q], testa: [5 + 4 * Math.sin(t * 0.9), 9 * Math.sin(t * 0.5), 6 * q], mandibola: [6 + 6 * Math.max(0, Math.sin(t * 2.3)), 0, 0], capoD: [8 * Math.sin(t * 0.8 + 1), 14 * Math.sin(t * 0.6 + 2), 8 * q], capoS: [7 * Math.sin(t * 0.7), 18 * Math.sin(t * 0.47), 9 * Math.sin(t * 0.9)], coda0: [0, 5 * q, 0], coda1: [0, 8 * Math.sin(t * 0.7 - 0.9), 0] },
+        arti: mani((k, i) => { const h = Math.max(0, Math.sin(t * 0.8 - i * G6)) ** 8; return { m: [0, 0.045 * h, 0.02 * h], punta: [-10 * h, 0, 0] }; }) };
+    }
+    const G6 = Math.PI * 2 / 6;
+    function corri(c, passo) { // le braccia davanti si aggrappano e tirano, il resto segue a onda
+      const f = ((c % 1) + 1) % 1, S = Math.min(0.30, passo * 0.5), w = f * 2 * Math.PI, F = { '0D': f, '0S': f + 0.5, '1D': f + 0.62, '1S': f + 0.12, '2D': f + 0.24, '2S': f + 0.74 };
+      return { suolo: SUOLO, alza: [0.014 * Math.sin(w), 0.016 * Math.cos(2 * w), 0], r: { bacino: [2 * Math.cos(2 * w), 5 * Math.sin(w), 5 * Math.sin(w)], petto: [-3 * Math.cos(2 * w), 7 * Math.sin(w - 0.6), -6 * Math.sin(w)], testa: [4 + 6 * Math.cos(2 * w), -10 * Math.sin(w), 6 * Math.sin(w)], mandibola: [12 + 8 * Math.cos(2 * w), 0, 0], capoD: [10 * Math.sin(2 * w), 0, 12 * Math.sin(w)], capoS: [10 * Math.cos(2 * w), 0, 12 * Math.sin(w + 1)], coda0: [0, -8 * Math.sin(w - 1), 0], coda1: [0, -12 * Math.sin(w - 1.8), 0], coda2: [0, -12 * Math.sin(w - 2.5), 0] },
+        arti: mani((k) => { const z = zampa(F[k], S, 0.085, 0.6); return { m: [0, z[0], z[1]], punta: [z[0] > 0.01 ? -14 : 0, 0, 0] }; }) };
+    }
+    function colpo(u) { // si inarca sulle quattro braccia dietro, le due davanti aperte in alto; a 0,37 cade addosso, poi le mani tirano a se' tre volte
+      const c = c_(u), a = c([[0, 0], [0.23, 1], [0.30, 1.05], [0.37, 0], [1, 0]]), v = c([[0, 0], [0.30, 0], [0.37, 1], [0.64, 0.9], [0.90, 0], [1, 0]]), tr = c([[0, 0], [0.40, 0], [0.45, 1], [0.50, 0.2], [0.55, 1], [0.60, 0.2], [0.66, 0.8], [0.76, 0], [1, 0]]);
+      return { suolo: SUOLO, alza: [0, 0.10 * a - 0.02 * v, -0.10 * a + 0.13 * v - 0.03 * tr], r: { bacino: [-24 * a + 7 * v, 0, 0], petto: [-20 * a + 9 * v, 0, 4 * tr], testa: [26 * a - 10 * v, 0, -9 * tr], mandibola: [30 * a + 12 * v - 10 * tr, 0, 0], capoD: [-14 * a + 18 * v, 0, 14 * a], capoS: [-14 * a + 18 * v, 0, -14 * a], coda0: [15 * a, 0, 0], coda1: [9 * a, 0, 0] },
+        arti: mani((k, i) => (k[0] === '0' ? { m: [(k === '0D' ? -1 : 1) * (0.05 * a - 0.10 * v), 0.52 * a + 0.09 * v - 0.05 * tr, -0.16 * a + 0.24 * v - 0.07 * tr], punta: [-55 * a + 22 * v + 12 * tr, 0, 0] } : k[0] === '1' ? { m: [(k === '1D' ? 1 : -1) * 0.07 * v, 0.05 * tr * (i % 2 ? 1 : 0.4), 0.14 * v - 0.03 * tr], punta: [0, 0, 0] } : {})) };
+    }
+    function urto(w, ora, seme) { const b = attesa(ora, seme), r = b.r; b.alza = piu(b.alza, [0, -0.045 * w, -0.05 * w]); r.petto = piu(r.petto, [-12 * w, 9 * w, 8 * w]); r.testa = piu(r.testa, [-14 * w, 16 * w, 18 * w]); r.mandibola = piu(r.mandibola, [22 * w, 0, 0]); r.capoD = piu(r.capoD, [-26 * w, 0, 22 * w]); r.capoS = piu(r.capoS, [-26 * w, 0, -24 * w]); return b; }
+    function caduta(t) { // le braccia cedono due per volta e il mucchio si disfa: le teste rotolano di lato, le mani si aprono
+      const c = c_(t), g = c([[0, 0], [130, -0.15], [520, 0.75], [900, 1], [1500, 1]]), e = (i) => dolce((t - 220 - i * 110) / 380), z = c([[0, 0], [600, 0], [820, 1], [900, 0.9], [980, 1], [1500, 1]]), tr = Math.sin(t / 30) * c([[0, 0], [120, 1], [500, 0.7], [800, 0]]);
+      return { suolo: { y: -0.445, ossa: /^(coda)/ }, alza: [0.01 * tr, -0.170 * g, 0], r: { bacino: [2 * g, 0, 7 * g + tr], petto: [9 * g, -8 * g, -10 * g], testa: [14 * g, 22 * g, 40 * z], mandibola: [26 * g, 0, 0], capoD: [10 * g, 0, 62 * z], capoS: [12 * g, 0, -58 * z], coda0: [0, 8 * g, 0], coda1: [0, 14 * g, 0] },
+        arti: mani((k, i) => { const l = k[1] === 'D' ? -1 : 1, q = e((i * 5) % 6); return { m: [l * 0.05 * q, -0.015 * q, (k[0] === '0' ? 0.05 : -0.03) * q], punta: [0, l * 30 * q, 0] }; }) };
+    }
+    return { cosa: { corpo: 'gaul', base: 'gaul', pelle: { file: 'gaul' }, pezzi: [] }, alto: 1.45, petto: 'petto', basso: true, fa: fabbrica({ arti, attesa, corri, colpo, urto, caduta, falcata: 0.50 }) };
+  })();
+
+  /* ---------- Ymrik: tartaruga col trono vuoto sul guscio. Ritira il collo, poi il collo scatta e la testa da morto morde ---------- */
+  const ymrik = (() => {
+    const arti = { aD: ['saD', 'gaD', 'zaD'], aS: ['saS', 'gaS', 'zaS'], pD: ['spD', 'gpD', 'zpD'], pS: ['spS', 'gpS', 'zpS'] }, POSTO = { aD: [-0.265, -0.44, 0.270], aS: [0.265, -0.44, 0.270], pD: [-0.260, -0.44, -0.290], pS: [0.260, -0.44, -0.290] };
+    const zampe = (f) => Object.fromEntries(Object.keys(arti).map((k) => { const v = f(k) || {}, l = k[1] === 'D' ? -1 : 1; return [k, { m: piu(POSTO[k], v.m || [0, 0, 0]), polo: [l, 0.5, k[0] === 'a' ? 0.5 : -0.5], punta: v.punta || [0, 0, 0], loc: 0 }]; }));
+    const collo = (x, y = 0, z = 0) => ({ collo0: [x * 0.8, y * 0.4, z * 0.3], collo1: [x, y * 0.6, z * 0.5], collo2: [x * 0.7, y * 0.6, z] });
+    function attesa(ms, seme) { // la pietra non si muove, il collo si': dondola piano e la bocca mastica a vuoto
+      const t = ms / 1000 + seme * 2.4, r = Math.sin(t * 0.8), q = Math.sin(t * 0.5);
+      return { alza: [0, 0.004 * r, 0], r: { bacino: [0.6 * r, 0, 0.8 * q], ...collo(4 * r, 14 * q, 7 * Math.sin(t * 0.6)), testa: [-5 * r, 14 * Math.sin(t * 0.5 - 0.8), 9 * Math.sin(t * 0.37)], mandibola: [5 + 9 * Math.max(0, Math.sin(t * 1.7)) ** 2, 0, 0], coda: [0, 9 * Math.sin(t * 0.9), 0] }, arti: zampe(() => null) };
+    }
+    function corri(c, passo) { // una zampa alla volta, pesante; il trono oscilla, la testa resta indietro e poi arriva
+      const f = ((c % 1) + 1) % 1, S = Math.min(0.26, passo * 0.6), w = f * 2 * Math.PI, F = { aD: f, pS: f + 0.25, aS: f + 0.5, pD: f + 0.75 };
+      return { alza: [0.016 * Math.sin(w), 0.010 * Math.cos(4 * w), 0], r: { bacino: [1.5 * Math.cos(2 * w), 2 * Math.sin(w), 4 * Math.sin(w)], ...collo(5 + 7 * Math.cos(2 * w), -10 * Math.sin(w), -5 * Math.sin(w)), testa: [-6 - 7 * Math.cos(2 * w), 8 * Math.sin(w), 0], mandibola: [9, 0, 0], coda: [0, 16 * Math.sin(w), 0] },
+        arti: zampe((k) => { const z = zampa(F[k], S, 0.075, 0.7); return { m: [0, z[0], z[1]], punta: [z[0] > 0.01 ? 12 : 0, 0, 0] }; }) };
+    }
+    function colpo(u) { // si pianta, il collo si piega a S sopra il sedile; a 0,37 scatta dritto e morde, poi strattona e rientra
+      const c = c_(u), a = c([[0, 0], [0.24, 1], [0.305, 1.06], [0.37, 0], [1, 0]]), v = c([[0, 0], [0.305, 0], [0.37, 1], [0.60, 0.92], [0.88, 0], [1, 0]]), st = c([[0, 0], [0.40, 0], [0.45, 1], [0.50, -0.8], [0.55, 0.6], [0.62, 0], [1, 0]]), m = c([[0, 0], [0.24, 0.8], [0.34, 1.2], [0.37, 0], [0.62, 0], [0.70, 0.4], [1, 0]]);
+      return { alza: [0, -0.02 * a + 0.01 * v, -0.06 * a + 0.12 * v], r: { bacino: [-5 * a + 4 * v, 0, 1.5 * st], collo0: [-26 * a + 14 * v, 5 * st, 0], collo1: [-34 * a + 54 * v, 6 * st, 0], collo2: [28 * a + 4 * v, 4 * st, 4 * st], testa: [30 * a - 66 * v, 6 * st, 20 * st], mandibola: [40 * m + 6 * v, 0, 0], coda: [-14 * a, 0, 0] }, arti: zampe((k) => (k[0] === 'a' ? { m: [0, 0, 0.03 * v] } : null)) };
+    }
+    function urto(w, ora, seme) { const b = attesa(ora, seme), r = b.r; b.alza = piu(b.alza, [0, -0.02 * w, -0.04 * w]); r.bacino = piu(r.bacino, [-3 * w, 2 * w, 3 * w]); r.collo0 = piu(r.collo0, [-14 * w, 8 * w, 0]); r.collo1 = piu(r.collo1, [-16 * w, 10 * w, 8 * w]); r.testa = piu(r.testa, [-12 * w, 18 * w, 20 * w]); r.mandibola = piu(r.mandibola, [26 * w, 0, 0]); return b; }
+    function caduta(t) { // le zampe cedono e la pietra batte a terra; il collo resta su un istante, poi si stende davanti
+      const c = c_(t), g = c([[0, 0], [160, 0.05], [420, 1], [480, 0.88], [560, 1], [1500, 1]]), n = c([[0, 0], [300, -0.35], [620, 0], [980, 1], [1040, 0.93], [1120, 1], [1500, 1]]), i = c([[0, 0], [420, 1], [1500, 1]]);
+      return { suolo: { y: -0.44, ossa: /^(collo|testa|mandibola)/ }, alza: [0, -0.135 * g, 0], r: { bacino: [3 * i, 0, -6 * i], collo0: [16 * n, 6 * n, 0], collo1: [44 * n, 10 * n, 0], collo2: [30 * n, 10 * n, 8 * n], testa: [-46 * n, 8 * n, 52 * n], mandibola: [24 * Math.abs(n), 0, 0], coda: [-10 * g, 12 * g, 0] }, arti: zampe((k) => { const l = k[1] === 'D' ? -1 : 1; return { m: [l * 0.075 * g, 0, (k[0] === 'a' ? 0.05 : -0.04) * g], punta: [0, l * 14 * g, 0] }; }) };
+    }
+    return { cosa: { corpo: 'ymrik', base: 'ymrik', pelle: { file: 'ymrik' }, pezzi: [] }, alto: 1.60, petto: 'collo1', basso: true, fa: fabbrica({ arti, attesa, corri, colpo, urto, caduta, falcata: 0.42 }) };
+  })();
+
+  /* ---------- Seloth: squalo di terra. L'ancora in fondo alla coda gli passa sopra la testa, si pianta davanti e morde ---------- */
+  const seloth = (() => {
+    const arti = { aD: ['saD', 'gaD', 'zaD'], aS: ['saS', 'gaS', 'zaS'], pD: ['spD', 'gpD', 'zpD'], pS: ['spS', 'gpS', 'zpS'] }, POSTO = { aD: [-0.325, -0.44, 0.205], aS: [0.325, -0.44, 0.205], pD: [-0.235, -0.44, -0.110], pS: [0.235, -0.44, -0.110] };
+    const pinne = (f) => Object.fromEntries(Object.keys(arti).map((k) => { const v = f(k) || {}, l = k[1] === 'D' ? -1 : 1; return [k, { m: piu(POSTO[k], v.m || [0, 0, 0]), polo: [l * 0.6, 1, -0.3], punta: v.punta || [0, 0, 0], loc: 0 }]; }));
+    const coda = (x, y, z = 0) => ({ coda0: [x[0], y[0], 0], coda1: [x[1], y[1], z * 0.3], coda2: [x[2], y[2], z * 0.6], coda3: [x[3], y[3], z] });
+    function attesa(ms, seme) { // il muso annusa rasoterra, l'ancora dondola in alto e apre la bocca per conto suo
+      const t = ms / 1000 + seme * 1.9, r = Math.sin(t * 1.4), q = Math.sin(t * 0.7), o = (d) => Math.sin(t * 0.9 - d);
+      return { alza: [0, 0.007 * r, 0], r: { bacino: [0, 2 * q, 1.5 * q], petto: [-1.5 * r, 3 * Math.sin(t * 0.7 + 0.6), 0], testa: [3 + 3 * Math.sin(t * 1.1), 10 * Math.sin(t * 0.6), 0], mandibola: [5 + 5 * r, 0, 0], ...coda([2 * r, 3 * r, 4 * r, 4 * r], [6 * o(0), 8 * o(0.5), 9 * o(1), 9 * o(1.5)], 6 * o(1.2)), ancora: [6 * r, 16 * Math.sin(t * 0.55), 0], morso: [14 + 14 * Math.max(0, Math.sin(t * 1.9)), 0, 0] }, arti: pinne(() => null) };
+    }
+    function corri(c, passo) { // nuota sul pavimento: il corpo serpeggia, le pinne remano in diagonale
+      const f = ((c % 1) + 1) % 1, S = Math.min(0.30, passo * 0.5), w = f * 2 * Math.PI, F = { aD: f, pS: f + 0.10, aS: f + 0.5, pD: f + 0.60 }, o = (d) => Math.sin(w - d);
+      return { alza: [0.020 * Math.sin(w), 0.010 * Math.cos(2 * w), 0], r: { bacino: [0, 10 * o(0.6), 5 * o(0)], petto: [0, -8 * o(0), -4 * o(0)], testa: [2 + 3 * Math.cos(2 * w), -13 * o(-0.5), 0], mandibola: [16 + 6 * Math.cos(2 * w), 0, 0], ...coda([-6, -8, -6, -4], [13 * o(1.4), 15 * o(2.0), 16 * o(2.6), 16 * o(3.2)], 12 * o(2.8)), ancora: [6, 10 * o(3.6), 0], morso: [16, 0, 0] },
+        arti: pinne((k) => { const z = zampa(F[k], S, 0.080, 0.58), l = k[1] === 'D' ? -1 : 1; return { m: [l * z[0] * 0.4, z[0], z[1]], punta: [z[0] > 0.01 ? -16 : 0, 0, l * z[0] * 120] }; }) };
+    }
+    function colpo(u) { // si appiattisce, la coda si tende indietro e apre le marre; a 0,37 l'ancora e' piantata davanti al muso, morde, poi si strappa via
+      const c = c_(u), a = c([[0, 0], [0.22, 1], [0.285, 1.06], [0.36, 0], [1, 0]]), v = c([[0, 0], [0.285, 0], [0.37, 1], [0.62, 0.97], [0.90, 0], [1, 0]]), m = c([[0, 0], [0.22, 1], [0.38, 1.2], [0.42, -0.3], [0.60, -0.3], [0.68, 0.5], [1, 0]]), st = c([[0, 0], [0.42, 0], [0.47, 1], [0.52, -0.7], [0.58, 0.5], [0.64, 0], [1, 0]]);
+      return { alza: [0, -0.030 * a + 0.045 * v, -0.09 * a + 0.12 * v], r: { bacino: [-3 * a + 20 * v, 0, 2 * st], petto: [5 * a - 9 * v, 0, 0], testa: [-9 * a - 6 * v, 0, 0], mandibola: [12 * a + 22 * v, 0, 0], ...coda([-14 * a + 92 * v, -20 * a - 8 * v, -22 * a - 14 * v, -18 * a - 22 * v], [3 * st, 4 * st, 5 * st, 6 * st], 0), ancora: [-10 * a - 4 * v, 0, 10 * st], morso: [30 * m + 4, 0, 0] }, s: { coda1: [0, 0.021 * v, -0.084 * v], coda2: [0, 0.049 * v, -0.063 * v], coda3: [0, 0.07 * v, -0.028 * v], ancora: [0, 0.067 * v, 0.014 * v] }, arti: pinne((k) => (k[0] === 'a' ? { m: [(k === 'aD' ? -1 : 1) * 0.03 * (a + v), 0, 0.03 * v] } : null)) };
+    }
+    function urto(w, ora, seme) { const b = attesa(ora, seme), r = b.r; b.alza = piu(b.alza, [0, -0.02 * w, -0.06 * w]); r.petto = piu(r.petto, [-5 * w, 9 * w, 6 * w]); r.testa = piu(r.testa, [-14 * w, 16 * w, 8 * w]); r.mandibola = piu(r.mandibola, [26 * w, 0, 0]); for (const k of ['coda1', 'coda2', 'coda3']) r[k] = piu(r[k], [-9 * w, 12 * w, 0]); return b; }
+    function caduta(t) { // l'ancora pesa troppo: la coda crolla di lato, il corpo si gira sul fianco e boccheggia due volte
+      const c = c_(t), g = c([[0, 0], [140, -0.12], [560, 1], [630, 0.93], [710, 1], [1500, 1]]), i = c([[0, 0], [260, 0], [820, 1], [900, 0.92], [990, 1], [1500, 1]]), b = c([[0, 0.3], [300, 1], [700, 0.4], [880, 1], [1100, 0.4], [1280, 0.8], [1500, 0.5]]);
+      return { suolo: { y: -0.44, ossa: /^(coda|ancora)/ }, alza: [0.05 * i, -0.110 * g, 0], r: { bacino: [0, 6 * g, -38 * i], petto: [4 * g, 5 * g, -14 * i], testa: [6 * g, 12 * i, -8 * i], mandibola: [30 * b, 0, 0], ...coda([-22 * g, -30 * g, -32 * g, -26 * g], [10 * i, 14 * i, 16 * i, 12 * i], 0), ancora: [-20 * g, 0, 18 * i], morso: [30 * i, 0, 0] }, arti: pinne((k) => { const l = k[1] === 'D' ? -1 : 1; return { m: [l * 0.05 * g, 0, -0.03 * g], punta: [0, l * 24 * g, 0] }; }) };
+    }
+    return { cosa: { corpo: 'seloth', base: 'seloth', pelle: { file: 'seloth' }, pezzi: [] }, alto: 1.55, petto: 'petto', basso: true, fa: fabbrica({ arti, attesa, corri, colpo, urto, caduta, falcata: 0.56 }) };
+  })();
+
+  /* ---------- Vhaalor: re cadavere, troppo grande per stare dritto. Trascina le mani; le alza tutte e due e le cala insieme ---------- */
+  const vhaalor = (() => {
+    const arti = { bD: ['omeroD', 'gomitoD', 'polsoD'], bS: ['omeroS', 'gomitoS', 'polsoS'], gD: ['cosciaD', 'ginocchioD', 'piedeD'], gS: ['cosciaS', 'ginocchioS', 'piedeS'] }, POSTO = { bD: [-0.315, -0.40, 0.070], bS: [0.315, -0.40, 0.070], gD: [-0.105, -0.44, -0.045], gS: [0.105, -0.44, -0.045] }, SUOLO = { y: -0.44, ossa: /^manto2/ };
+    const membra = (f) => Object.fromEntries(Object.keys(arti).map((k) => { const v = f(k) || {}, l = k[1] === 'D' ? -1 : 1; return [k, { m: piu(POSTO[k], v.m || [0, 0, 0]), polo: k[0] === 'b' ? [l, 0.2, -0.7] : [l * 0.3, 0, 1], punta: v.punta || [0, 0, 0], loc: v.loc || 0 }]; }));
+    function attesa(ms, seme) { // un respiro lento che non serve a niente; la testa cerca, una mano raschia
+      const t = ms / 1000 + seme * 2.2, r = Math.sin(t * 0.9), q = Math.sin(t * 0.45), g = Math.max(0, Math.sin(t * 0.6)) ** 6;
+      return { suolo: SUOLO, alza: [0.008 * q, 0.006 * r, 0], r: { bacino: [0, 2 * q, 1.5 * q], ventre: [-1.5 * r, 0, -1 * q], petto: [-2 * r, 3 * q, 0], collo: [3 * r, 6 * Math.sin(t * 0.45 - 0.6), 0], testa: [-3 * r, 12 * Math.sin(t * 0.4 - 1), 5 * Math.sin(t * 0.33)], mandibola: [4 + 6 * Math.max(0, Math.sin(t * 1.1)), 0, 0], manto0: [0, 0, 1.5 * q], manto1: [2 * r, 0, 2 * q], manto2: [2 * r, 0, 0] }, arti: membra((k) => (k === 'bS' ? { m: [-0.02 * g, 0.015 * g, -0.07 * g], punta: [8 * g, 0, 0] } : null)) };
+    }
+    function corri(c, passo) { // passi corti e pesanti; le mani restano indietro sul pavimento e poi vengono strappate avanti
+      const f = ((c % 1) + 1) % 1, S = Math.min(0.30, passo * 0.5), w = f * 2 * Math.PI, h = Math.cos(2 * w), g = Math.sin(w), F = { gD: f, gS: f + 0.5, bD: f + 0.42, bS: f + 0.92 };
+      return { suolo: SUOLO, alza: [0.026 * g, 0.018 * h, 0.02], r: { bacino: [5, 7 * Math.cos(w), 6 * g], ventre: [4 - 2 * h, 0, -5 * g], petto: [6 - 3 * h, -10 * Math.cos(w), -6 * g], collo: [-3 + 3 * h, 3 * Math.cos(w), 0], testa: [-9 + 4 * h, 4 * Math.cos(w), 6 * g], mandibola: [12 + 5 * h, 0, 0], manto0: [6, 0, -3 * g], manto1: [10 + 4 * h, 0, -5 * g], manto2: [6 + 4 * h, 0, -6 * g] },
+        arti: membra((k) => { const b = k[0] === 'b', z = zampa(F[k], b ? S * 1.25 : S, b ? 0.055 : 0.075, b ? 0.66 : 0.6); return { m: [0, z[0], z[1] - (b ? 0.05 : 0)], punta: [b ? z[0] * 350 : (z[0] > 0.01 ? 16 : 0), 0, 0] }; }) };
+    }
+    function colpo(u) { // stacca le mani da terra, si drizza per la prima volta: e' enorme. A 0,37 le mani calano, il pavimento le rimanda, ricadono
+      const c = c_(u), a = c([[0, 0], [0.25, 1], [0.295, 1.05], [0.365, 0], [1, 0]]), v = c([[0, 0], [0.295, 0], [0.37, 1], [0.66, 0.92], [0.90, 0], [1, 0]]), b = c([[0, 0], [0.37, 0], [0.42, 1], [0.48, 0], [0.53, 0.5], [0.58, 0], [1, 0]]), gr = c([[0, 0], [0.25, 0.8], [0.37, 1], [0.60, 0.7], [0.80, 0], [1, 0]]);
+      return { suolo: SUOLO, alza: [0, 0.045 * a - 0.070 * v + 0.014 * b, -0.07 * a + 0.11 * v], r: { bacino: [-8 * a + 10 * v, 0, 0], ventre: [-12 * a + 12 * v, 0, 0], petto: [-14 * a + 15 * v - 3 * b, 0, 0], collo: [-6 * a - 6 * v, 0, 0], testa: [16 * a - 22 * v + 5 * b, 0, 0], mandibola: [34 * gr, 0, 0], manto0: [14 * a - 8 * v, 0, 0], manto1: [10 * a - 12 * v, 0, 0], manto2: [6 * a, 0, 0] },
+        arti: membra((k) => { const l = k[1] === 'D' ? -1 : 1; return k[0] === 'b' ? { m: [l * (-0.02 * a - 0.12 * v), 0.90 * a + 0.050 * b + 0.01 * v, -0.10 * a + 0.36 * v], punta: [-95 * a + 12 * b, 0, 0] } : { m: [l * 0.03 * v, 0, (k === 'gD' ? 0.10 : -0.04) * v], punta: [0, 0, 0] }; }) };
+    }
+    function urto(w, ora, seme) { const b = attesa(ora, seme), r = b.r; b.alza = piu(b.alza, [0, -0.015 * w, -0.05 * w]); r.ventre = piu(r.ventre, [-5 * w, 4 * w, 0]); r.petto = piu(r.petto, [-8 * w, 9 * w, 5 * w]); r.collo = piu(r.collo, [-8 * w, 6 * w, 0]); r.testa = piu(r.testa, [-14 * w, 14 * w, 14 * w]); r.mandibola = piu(r.mandibola, [28 * w, 0, 0]); r.manto1 = piu(r.manto1, [12 * w, 0, 0]); return b; }
+    function caduta(t) { // in ginocchio, resta sulle mani un istante, poi le braccia si aprono e il petto batte a terra; la testa per ultima
+      const c = c_(t), k = c([[0, 0], [90, -0.08], [400, 1], [1500, 1]]), g = c([[0, 0], [480, 0], [860, 1], [930, 0.94], [1010, 1], [1500, 1]]), h = c([[0, 0], [480, -0.5], [900, 0], [1080, 1], [1500, 1]]);
+      return { suolo: { y: -0.445, ossa: /^(manto|testa|mandibola)/ }, alza: [0, -0.150 * k - 0.095 * g, 0.03 * k + 0.05 * g], r: { bacino: [12 * k + 48 * g, 0, 4 * g], ventre: [6 * k + 14 * g, 0, 0], petto: [8 * k + 14 * g, 0, 4 * g], collo: [6 * k - 44 * g, 0, 0], testa: [-6 * k - 44 * g + 6 * h, 14 * h, 20 * h], mandibola: [22 * k, 0, 0], manto0: [-10 * k - 6 * g, 0, 0], manto1: [-14 * k - 16 * g, 0, 0], manto2: [-10 * k - 20 * g, 0, 0] },
+        arti: membra((q) => { const l = q[1] === 'D' ? -1 : 1; return q[0] === 'b' ? { m: [l * 0.14 * g, -0.015 * g, 0.10 * k + 0.24 * g], punta: [0, l * 34 * g, 0] } : { m: [l * 0.05 * k, 0.015 * k, -0.17 * k - 0.10 * g], punta: [52 * k + 20 * g, 0, 0] }; }) };
+    }
+    return { cosa: { corpo: 'vhaalor', base: 'vhaalor', pelle: { file: 'vhaalor' }, pezzi: [] }, alto: 1.95, petto: 'petto', fa: fabbrica({ arti, attesa, corri, colpo, urto, caduta, falcata: 0.50 }) };
+  })();
+
+  const API = { BESTIE: { marchak, ombrell, sivane, dovren, isvar, pellun, moroth, sarvik, dolven, lurr, aelwyn, mirak, nuvren, ghel, isaule, kordath, dolgrim, vesk, tilmar, aurgon, bardel, yune, karth, menulor, nereth, tuul, vask, emmerac, zhurak, ael, vorgul, ithrenn, veth, oroc, lisaeu, kyrmund, gaul, ymrik, seloth, vhaalor }, piega, unisci, fabbrica };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_BESTIE3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
