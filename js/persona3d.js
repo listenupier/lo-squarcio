@@ -1,0 +1,164 @@
+/* Il Baratro — il corpo 3D dei personaggi creati: un corpo per razza e genere, e i pezzi che gli si mettono addosso (abiti, capelli, barba, corna).
+   Ogni punto di un abito è legato a tre punti del corpo: lo stesso file veste il nano e l'elfa. I file nascono da scripts/personaggi3d (dati CC0).
+   Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
+(function (root) {
+  'use strict';
+  const VERSIONE = '20271228a', CASA = 'art/persona3d/';
+
+  function testa(b) {
+    const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
+    let o = 4 + n;
+    const prendi = (Tipo, q) => { const v = new Tipo(b.slice(o, o + q * Tipo.BYTES_PER_ELEMENT)); o += q * Tipo.BYTES_PER_ELEMENT; return v; };
+    return { t, prendi };
+  }
+  function leggiPezzo(b) {
+    const { t, prendi } = testa(b);
+    return { ...t, rif: prendi(Uint16Array, t.p * 3), num: prendi(Int16Array, t.p * 6), di: prendi(Uint16Array, t.n), uv: prendi(Uint16Array, t.n * 2), tri: prendi(Uint16Array, t.t * 3), sotto: prendi(Uint16Array, t.s), ossa: prendi(Uint8Array, t.p * 4), pesi: prendi(Uint8Array, t.p * 4) };
+  }
+  function leggiCorpo(b) { const { t, prendi } = testa(b); return { ...t, pos: prendi(Int16Array, t.v * 3) }; }
+
+  /* i punti di un pezzo addosso a quel corpo, in altezze del modello */
+  function indossa(p, corpo) {
+    const B = corpo.pos, K = 1 / 30000, fuori = new Float32Array(p.p * 3), s = p.scala.map((q, i) => (q ? Math.abs(B[q[0] * 3 + i] - B[q[1] * 3 + i]) * K / q[2] : 1));
+    for (let v = 0; v < p.p; v++) for (let i = 0; i < 3; i++) {
+      let x = p.num[v * 6 + 3 + i] / 4000 * s[i];
+      for (let k = 0; k < 3; k++) x += B[p.rif[v * 3 + k] * 3 + i] * K * p.num[v * 6 + k] / 4000;
+      fuori[v * 3 + i] = x;
+    }
+    return fuori;
+  }
+  /* luce morbida anche dove l'immagine è tagliata: le normali si sommano sui punti dell'abito, non su quelli divisi */
+  function normali(p, pos) {
+    const n = new Float32Array(p.p * 3), T = p.tri, D = p.di;
+    for (let i = 0; i < T.length; i += 3) {
+      const a = D[T[i]] * 3, b = D[T[i + 1]] * 3, c = D[T[i + 2]] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      for (const q of [a, b, c]) { n[q] += x; n[q + 1] += y; n[q + 2] += z; }
+    }
+    for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+    return n;
+  }
+  /* le immagini dei pezzi in un foglio solo: dalle più grandi, a scaffali. Torna [x, y, lato] per ognuna e la misura del foglio */
+  function disponi(lati) {
+    const area = lati.reduce((s, l) => s + l * l, 0);
+    for (const [W, H] of [[1024, 1024], [2048, 1024], [2048, 2048], [4096, 2048], [4096, 4096]]) {
+      if (area > W * H) continue;
+      const posti = [], ordine = lati.map((l, i) => i).sort((a, b) => lati[b] - lati[a] || a - b);
+      let x = 0, y = 0, alto = 0, entra = true;
+      for (const i of ordine) {
+        const l = lati[i];
+        if (x + l > W) { x = 0; y += alto; alto = 0; }
+        if (y + l > H) { entra = false; break; }
+        posti[i] = [x, y, l]; x += l; alto = Math.max(alto, l);
+      }
+      if (entra) return { W, H, posti };
+    }
+    throw new Error('troppe immagini per un personaggio');
+  }
+  /* strati = [{ pezzo, nascondi:false }]: il primo è il corpo. Quello che sta sotto un abito non si disegna */
+  function monta(corpo, strati) {
+    const via = new Set();
+    strati.forEach((s) => s.pezzo.sotto.forEach((v) => via.add(v)));
+    const foglio = disponi(strati.map((s) => s.pezzo.lato)), parti = strati.map((s, i) => {
+      const p = s.pezzo, pos = indossa(p, corpo), nor = normali(p, pos);
+      let tri = p.tri;
+      if (!i && via.size) { const t = []; for (let k = 0; k < tri.length; k += 3) if (!(via.has(p.di[tri[k]]) && via.has(p.di[tri[k + 1]]) && via.has(p.di[tri[k + 2]]))) t.push(tri[k], tri[k + 1], tri[k + 2]); tri = t; }
+      return { p, pos, nor, tri, posto: foglio.posti[i] };
+    });
+    const n = parti.reduce((s, q) => s + q.p.n, 0), nt = parti.reduce((s, q) => s + q.tri.length, 0);
+    const g = { pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), uv: new Float32Array(n * 2), ossa: new Uint8Array(n * 4), pesi: new Uint8Array(n * 4), ind: n > 65535 ? new Uint32Array(nt) : new Uint16Array(nt), foglio };
+    let v = 0, t = 0;
+    for (const { p, pos, nor, tri, posto } of parti) {
+      const [px, py, l] = posto;
+      for (let i = 0; i < p.n; i++) {
+        const a = p.di[i], o = v + i;
+        for (let k = 0; k < 3; k++) { g.pos[o * 3 + k] = pos[a * 3 + k]; g.nor[o * 3 + k] = nor[a * 3 + k]; }
+        for (let k = 0; k < 4; k++) { g.ossa[o * 4 + k] = p.ossa[a * 4 + k]; g.pesi[o * 4 + k] = p.pesi[a * 4 + k]; }
+        g.uv[o * 2] = (px + 1 + p.uv[i * 2] / 65535 * (l - 2)) / foglio.W; g.uv[o * 2 + 1] = 1 - (py + 1 + p.uv[i * 2 + 1] / 65535 * (l - 2)) / foglio.H;
+      }
+      for (let i = 0; i < tri.length; i++) g.ind[t + i] = tri[i] + v;
+      v += p.n; t += tri.length;
+    }
+    return g;
+  }
+  /* tinta = colore che moltiplica l'immagine (la trasparenza resta) */
+  function dipingi(foglio, strati) {
+    const c = root.document.createElement('canvas'); c.width = foglio.W; c.height = foglio.H;
+    const k = c.getContext('2d');
+    // sotto le immagini piene il fondo è opaco: la luce di contorno (js/scena4.js) cerca i bordi trasparenti e non deve trovarli sulla stoffa
+    k.fillStyle = '#2a2622'; k.fillRect(0, 0, c.width, c.height);
+    strati.forEach((s, i) => {
+      const [x, y, l] = foglio.posti[i];
+      if (s.pelo) k.clearRect(x, y, l, l);
+      if (!s.tinta) { k.drawImage(s.immagine, x, y, l, l); return; }
+      const a = root.document.createElement('canvas'); a.width = a.height = l;
+      const q = a.getContext('2d');
+      q.drawImage(s.immagine, 0, 0, l, l); q.globalCompositeOperation = 'multiply'; q.fillStyle = s.tinta; q.fillRect(0, 0, l, l); q.globalCompositeOperation = 'destination-in'; q.drawImage(s.immagine, 0, 0, l, l);
+      k.drawImage(a, x, y);
+    });
+    return c;
+  }
+  function geometria(THREE, g) {
+    const o = new THREE.BufferGeometry();
+    o.setAttribute('position', new THREE.BufferAttribute(g.pos, 3)); o.setAttribute('normal', new THREE.BufferAttribute(g.nor, 3)); o.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
+    o.setAttribute('skinIndex', new THREE.BufferAttribute(g.ossa, 4)); o.setAttribute('skinWeight', new THREE.BufferAttribute(g.pesi, 4, true)); o.setIndex(new THREE.BufferAttribute(g.ind, 1));
+    return o;
+  }
+
+  /* ---------- come si veste ognuno: dalla ricetta (js/ricetta3d.js) ai pezzi che esistono davvero ---------- */
+  const TINTE = { ferro: '#8d9098', sangue_secco: '#7d4a40', avorio: '#cdc3ae', cera: '#ac9b7c', nero_fumo: '#5c5a5e', muschio: '#74775f', ocra: '#a3875a', vino: '#7c4d55', notte: '#59637b', brace: '#96604a', viola_spento: '#6c6076', corteccia: '#7a6751', piombo: '#747d86' };
+  const CRINI = { nero: '#4a4340', bruno: '#7a5a41', castano: '#94694a', rame: '#b0683c', biondo: '#c8a878', cenere: '#b9b4ab' };
+  const TESTE = {
+    umano: { m: ['capelli_corti', 'capelli_indietro', 'capelli_lisci'], f: ['capelli_coda', 'capelli_caschetto', 'capelli_treccia', 'capelli_lunghi'], crini: ['bruno', 'nero', 'castano', 'rame'] },
+    mezzelfo: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_coda', 'capelli_treccia'], crini: ['castano', 'nero', 'biondo'] },
+    elfo: { m: ['capelli_coda', 'capelli_indietro'], f: ['capelli_coda', 'capelli_treccia'], crini: ['cenere', 'nero', 'biondo'] },
+    nano: { m: ['capelli_indietro', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['rame', 'bruno', 'cenere'] },
+    halfling: { m: ['capelli_corti', 'capelli_ricci'], f: ['capelli_ricci', 'capelli_caschetto'], crini: ['castano', 'bruno', 'rame'] },
+    gnomo: { m: ['capelli_corti'], f: ['capelli_caschetto', 'capelli_treccia'], crini: ['cenere', 'rame', 'castano'] },
+    orco: { m: ['', 'capelli_coda'], f: ['capelli_coda', 'capelli_treccia'], crini: ['nero'] },
+    tiefling: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_lunghi', 'capelli_coda'], crini: ['nero', 'bruno'] },
+    dragonide: { m: [''], f: [''], crini: ['nero'] }
+  };
+  /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
+  function veste(a, ric, seme = 0) {
+    if (!ric || !TESTE[a.razza]) return null;
+    const donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
+    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], pezzi = [{ nome: 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
+    if (a.razza !== 'dragonide') metti(donna ? 'ciglia' : 'ciglia_folte');
+    const b = ric.abito.base, bruno = '#8a7058', su = ha('cappuccio') && b !== 'corazza', chioma = scegli(T[s], 1);
+    if (chioma && !su) metti(chioma, crini);
+    if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); metti('barba_corta', crini); metti('baffi', crini); }
+    else if (!donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
+    if (tratti.includes('corna')) metti('corna_toro'); else if (a.razza === 'dragonide') metti('corna_curve');
+    if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); }
+    else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); }
+    else {
+      if (b === 'corazza') metti('maglia'); else if (a.classe === 'monaco') metti('camicia', tinta); else metti('maglia', a.classe === 'bardo' ? '#c98a8a' : '#d8cfc4', 'farsetto');
+      metti('calzoni', b === 'corazza' ? '#a89c94' : '#b8a898'); metti('stivali', bruno);
+      if (a.classe !== 'monaco') metti('guanti', bruno);
+    }
+    if (su) metti('cappuccio', tinta); else if (b === 'tunica' || ha('cappuccio_basso')) metti('cappuccio_giu', tinta);
+    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s }, pezzi };
+  }
+
+  /* un numero dal nome: gli stessi capelli e la stessa barba a ogni scontro, su tutti i telefoni */
+  const seme = (nome) => { let h = 7; for (const c of String(nome || '')) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
+  const nome = (cosa) => [cosa.corpo, cosa.pelle.file, ...cosa.pezzi.map((p) => p.nome + (p.immagine ? '~' + p.immagine : '') + (p.tinta || ''))].join('+');
+
+  const attese = new Map();
+  const una = (f, fa) => { if (!attese.has(f)) { const p = fa(CASA + f + '?v=' + VERSIONE); p.catch(() => attese.delete(f)); attese.set(f, p); } return attese.get(f); };
+  const numeri = (f, leggi) => una(f, (u) => root.fetch(u).then((r) => { if (!r.ok) throw new Error('manca ' + f); return r.arrayBuffer(); }).then(leggi));
+  const foto = (f) => una(f, (u) => new Promise((ok, no) => { const i = new root.Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('manca ' + f)); i.src = u; }));
+  /* che cosa = { corpo:'elfo_f', pelle:{file,tinta}, pezzi:[{nome, tinta}] } */
+  async function carica(cosa) {
+    const [corpo, base, pelle, ...resto] = await Promise.all([numeri('corpi/' + cosa.corpo + '.bin', leggiCorpo), numeri('pezzi/corpo.bin', leggiPezzo), foto('pelle/' + cosa.pelle.file + '.webp'),
+      ...cosa.pezzi.map((p) => Promise.all([numeri('pezzi/' + p.nome + '.bin', leggiPezzo), foto('pezzi/' + (p.immagine || p.nome) + '.webp')]))]);
+    const strati = [{ pezzo: base, immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia)/.test(cosa.pezzi[i].nome) }))];
+    const g = monta(corpo, strati);
+    return { ...g, immagine: dipingi(g.foglio, strati), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri } };
+  }
+
+  const API = { leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, geometria, veste, seme, nome, carica };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.SQ_PERSONA3D = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

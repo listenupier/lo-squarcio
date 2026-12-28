@@ -1,0 +1,27 @@
+# I corpi 3D dei personaggi creati
+
+Un corpo solo che cambia forma, e pezzi (abiti, capelli, barbe, corna) che si adattano da soli a ogni corpo. In gioco li monta `js/persona3d.js`, li muove `js/corpo3d.js`.
+
+## Da dove vengono i dati
+Tutto CC0 (nessun obbligo, uso libero), comunità MakeHuman:
+- corpo, forme, ossa e pesi: `makehuman/data` del deposito ufficiale su GitHub (`3dobjs/base.obj`, `targets/`, `rigs/`);
+- pelli, capelli, abiti: pacchetti `*_cc0.zip` da `https://files.makehumancommunity.org/asset_packs/` (makehuman_system_assets, suits02, bodyparts01, bodyparts05, shoes01, shirts01, gloves01, hats02).
+Il programma MakeHuman è AGPL: qui non c'è una riga del suo codice, i file si leggono da capo.
+Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo di un sito di sfondi, quindi non si usa.
+
+## Come si rifanno
+`MH_DATI` = cartella `data/`, `MH_PACCHI` = cartella dei pacchetti aperti. Un zip aperto è roba di altri: python con `-I` se si lavora dentro quelle cartelle.
+
+    python3 esporta.py                  # tutto (circa 25 secondi)
+    python3 esporta.py saio corpi pelli # solo quello che serve
+    python3 prova.py foglio.jpg         # i 18 corpi in grigio
+
+- `razze.py`: com'è fatto ogni popolo (proporzioni, orecchie, mento…). `corpi.py`: corpo finito, ossa, punto della presa, muso del dragonide.
+- `pezzi.py`: elenco dei pezzi. Per aggiungerne uno: una riga qui, l'eventuale colore in `immagini.py`, e chi lo indossa in `veste()` di `js/persona3d.js`.
+- `immagini.py`: colori spenti, squame, ferro, cuoio trapuntato. Stoffe e capelli escono grigi: la tinta la mette il gioco.
+- `snellisci.py`: toglie triangoli senza spostare punti. Un personaggio intero sta tra 16 e 28 mila.
+
+## Trappole
+- I legami fra abito e corpo con numeri enormi (triangoli quasi piatti) sparano punte lontano: `lega()` li rifà sui tre punti di pelle più vicini.
+- Sotto un'immagine senza trasparenza il fondo del foglio deve essere opaco, altrimenti la luce di contorno accende le cuciture.
+- La figura è accesa solo con `?eroe=vero`.
