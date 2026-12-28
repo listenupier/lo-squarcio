@@ -15,7 +15,7 @@ fs.mkdirSync(FOTO, { recursive: true });
 const CORRI = (k) => {
   const D = Date.now.bind(Date), P = performance.now.bind(performance), d0 = D(), p0 = P(), st = window.setTimeout.bind(window), si = window.setInterval.bind(window), raf = window.requestAnimationFrame.bind(window);
   Date.now = () => Math.round(d0 + (D() - d0) * k); performance.now = () => p0 + (P() - p0) * k;
-  window.setTimeout = (f, t, ...a) => st(f, (t || 0) / k, ...a); window.setInterval = (f, t, ...a) => si(f, Math.max(4, (t || 0) / k), ...a); window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
+  window.setTimeout = (f, t, ...a) => st(f, (t || 0) / k, ...a); window.setInterval = (f, t, ...a) => si(f, Math.max(4, (t || 0) / k), ...a); window.requestAnimationFrame = (f) => st(() => raf(() => f(performance.now())), 120); // otto disegni al secondo: tre schermi nello stesso computer, e qui contano le regole
   window.__vero = si;
 };
 
