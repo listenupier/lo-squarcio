@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20271228a', CASA = 'art/persona3d/';
+  const VERSIONE = '20271228b', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -113,7 +113,7 @@
     mezzelfo: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_coda', 'capelli_treccia'], crini: ['castano', 'nero', 'biondo'] },
     elfo: { m: ['capelli_coda', 'capelli_indietro'], f: ['capelli_coda', 'capelli_treccia'], crini: ['cenere', 'nero', 'biondo'] },
     nano: { m: ['capelli_indietro', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['rame', 'bruno', 'cenere'] },
-    halfling: { m: ['capelli_corti', 'capelli_ricci'], f: ['capelli_ricci', 'capelli_caschetto'], crini: ['castano', 'bruno', 'rame'] },
+    halfling: { m: ['capelli_corti', 'capelli_ricci'], f: ['capelli_treccia', 'capelli_coda'], crini: ['castano', 'bruno', 'rame'] },
     gnomo: { m: ['capelli_corti'], f: ['capelli_caschetto', 'capelli_treccia'], crini: ['cenere', 'rame', 'castano'] },
     orco: { m: ['', 'capelli_coda'], f: ['capelli_coda', 'capelli_treccia'], crini: ['nero'] },
     tiefling: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_lunghi', 'capelli_coda'], crini: ['nero', 'bruno'] },

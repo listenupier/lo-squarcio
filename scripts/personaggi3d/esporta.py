@@ -50,12 +50,25 @@ def lega(p, B):
 
 
 # quanti triangoli tenere: sulla mappa un personaggio e' alto poche dita
-SNELLI = dict(corpo=11000, saio=6500, cappuccio=3000, cappuccio_giu=2600, stivali=2600, guanti=2200, maglia=4200, camicia=2600, calzoni=1500, scarpe=900, capelli_caschetto=5000, corna_toro=700, corna_curve=700)
+SNELLI = dict(corpo=11000, saio=6500, cappuccio=3000, cappuccio_giu=2600, stivali=2600, guanti=2200, maglia=4200, camicia=2600, calzoni=1100, scarpe=900, capelli_caschetto=5000, corna_toro=700, corna_curve=700)
 COPRONO = ('maglia', 'calzoni', 'stivali', 'stivali_risvolto', 'scarpe', 'saio', 'guanti', 'camicia', 'corpetto')
+
+
+def taglia(p, fuori, B):
+    """toglie la stoffa che sta sotto un altro pezzo sempre portato insieme (calzoni negli stivali, maniche nei guanti): se restasse, bucherebbe"""
+    P, S = punti(p, B), punti(fuori, B); a = Z.triangoli(fuori); T = a[0][a[2]]; g = np.random.default_rng(2); r = g.dirichlet([1, 1, 1], (len(T), 3)); S = np.concatenate([S] + [(S[T] * r[:, k][:, :, None]).sum(1) for k in range(3)])
+    c = cKDTree(S).query(P)[0] < .28
+    for _ in range(2): # resta un orlo che entra nell'altro pezzo
+        orlo = {q[0] for f in p['F'] if not all(c[q[0]] for q in f) for q in f}; c[list(orlo)] = False
+    p['F'] = [f for f in p['F'] if not all(c[q[0]] for q in f)]
+
+
+SOTTO = dict(calzoni='stivali', maglia='guanti')
 
 
 def un_pezzo(n):
     p = PZ[n]; r = U.corpo(False, .7, .5); rilegati = lega(p, r) if n != 'corpo' else 0
+    if SOTTO.get(n): f = Z.leggi(Z.PEZZI[SOTTO[n]][0]); lega(f, r); taglia(p, f, r)
     a, uv, T = Z.triangoli(p); prima = len(T)
     if n in SNELLI:
         P = punti(p, r) if n != 'corpo' else r[:13380]; conto = None
