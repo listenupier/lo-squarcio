@@ -16,6 +16,7 @@
   const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
   const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
   const PV = req('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E');
+  const DO = req('./dnd5e/doni5e.js', 'SQ_DONI5E');
   const ST = req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
   const SR = req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
@@ -52,6 +53,7 @@
     serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
     potere_finito: 'L\'hai già usato: torna al prossimo scontro.',
+    dono_usato: 'L\'hai già usata in questo giro: torna al prossimo.',
     mancano_voci: 'Non hai abbastanza Voci, e di Sanità te ne resta troppo poca.',
     hai_ancora_azione: 'Usa prima l\'azione che hai.',
     sei_illeso: 'Non sei ferito.',
@@ -77,7 +79,8 @@
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', silenziato: 'senza voce', scudo_magico: 'scudo',
     ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato',
-    fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina'
+    fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina',
+    dado_in_piu: 'due dadi', riparato: 'riparato', slancio: 'passi in più', punto_debole: 'punto debole'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -336,7 +339,7 @@
     const f = DN.fontiVantaggio(att, bers, attacco, { creature });
     const cop = mappa ? G.copertura(mappa, creature, att, bers) : { livello: 0, bonusCa: 0 };
     if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} alla Classe Armatura)`);
-    const serve = bers.ca + (cop.livello < 3 ? cop.bonusCa : 0) + SP.caInPiu(bers, creature, attacco) - attacco.bonus - SP.fora(att, bers, attacco);
+    const serve = bers.ca + DO.difesa(bers) + (cop.livello < 3 ? cop.bonusCa : 0) + SP.caInPiu(bers, creature, attacco) - attacco.bonus - SP.fora(att, bers, attacco);
     const p = Math.min(0.95, Math.max(0.05, (21 - serve) / 20));
     let out = p;
     if (f.vantaggio && !f.svantaggio) out = 1 - (1 - p) ** 2;
@@ -831,7 +834,7 @@
     // trucchetti per primi (la mossa di ogni turno), poi i poteri, poi le magie con cariche
     const poteri = [];
     const conCariche = [];
-    for (const p of PV.elenco(s, c)) poteri.push({ k: 'pot:' + p.id, n: p.nome, ok: p.ok, potere: true, d: p.breve, desc: p.desc, resto: p.rimasti, prezzo: p.prezzo, bonus: p.costo === 'bonus' });
+    for (const p of PV.elenco(s, c)) poteri.push({ k: 'pot:' + p.id, n: p.nome, ok: p.ok, potere: true, dono: p.dono, d: p.breve, desc: p.desc, resto: p.rimasti, prezzo: p.prezzo, bonus: p.costo === 'bonus' });
     for (const e of MG.elenco(s, c)) {
       if (e.motivo === 'presto') continue;
       const sp = D5I.INCANTESIMI[e.id];

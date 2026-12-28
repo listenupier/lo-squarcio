@@ -13,6 +13,7 @@
   const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
   const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+  const DO = isNode ? require('./doni5e.js') : root.SQ_DONI5E;
 
   const FISICI = ['contundente', 'perforante', 'tagliente'];
   const GITTATA_GRIDO = 12;
@@ -97,7 +98,9 @@
   // poteri della classe, poi quello della strada (strade5e.js) e quello della razza (razze5e.js)
   const di = (classe, livello, razza, strada) => (POTERI[classe] || []).concat(STR.poteri(classe, livello || 1, strada), RZ.poteri(razza)).filter((p) => (livello || 1) >= p.lv);
   // i poteri di una creatura: con due classi ognuna dà i suoi, ai suoi livelli (p.liv)
-  function diPg(c) {
+  // per prima l'abilità speciale scelta alla creazione (doni5e.js), che è di chi gioca e non della classe
+  const diPg = (c) => DO.poteri(c).concat(diClasse(c));
+  function diClasse(c) {
     const cl = R5.classiDi(c);
     if (cl.length < 2) return AL.poteri(c, di(c.classe, c.livello, c.razza, c.strada));
     const suoi = cl.flatMap(([k]) => { const l = R5.forza(c, k); return (POTERI[k] || []).filter((p) => l >= p.lv).map((p) => ({ ...p, liv: l })); });
@@ -120,6 +123,7 @@
   }
 
   function motivoNo(s, c, p) {
+    if (p.dono && DO.motivoNo(s, c)) return DO.motivoNo(s, c);
     if (p.usi && rimasti(c, p) <= 0) return 'potere_finito';
     if (p.costo === 'bonus' && !s.turno.bonus) return 'nessuna_azione_bonus';
     if (p.costo === 'azione' && !s.turno.azione) return 'nessuna_azione';
@@ -138,7 +142,7 @@
   function elenco(s, c) {
     return diPg(c).map((p) => {
       const motivo = motivoNo(s, c, p);
-      return { id: p.id, nome: p.nome, breve: p.breve, desc: p.desc, costo: p.costo, bersaglio: p.bersaglio || 'nessuno', rimasti: rimasti(c, p), ...(p.voci ? { prezzo: EC.etichetta(c, p) } : {}), ok: !motivo, motivo };
+      return { id: p.id, nome: p.nome, breve: p.breve, desc: p.desc, costo: p.costo, dono: Boolean(p.dono), bersaglio: p.bersaglio || 'nessuno', rimasti: rimasti(c, p), ...(p.voci ? { prezzo: EC.etichetta(c, p) } : {}), ok: !motivo, motivo };
     });
   }
 
@@ -151,7 +155,7 @@
   // chi può essere scelto come bersaglio di un potere
   function valido(s, c, p, t) {
     if (!t || t.stato === 'morto') return false;
-    if (p.bersaglio === 'alleato') return t.lato === c.lato && G.distanza(c, t) <= (p.id === 'mani' ? 1 : GITTATA_GRIDO);
+    if (p.bersaglio === 'alleato') return t.lato === c.lato && (!p.dono || t.stato === 'attivo') && G.distanza(c, t) <= (p.id === 'mani' ? 1 : p.raggio || GITTATA_GRIDO);
     if (t.lato === c.lato || t.stato !== 'attivo') return false;
     if (p.bersaglio === 'nemico') return G.distanza(c, t) <= 1;
     return G.distanza(c, t) <= (p.raggio || GITTATA_GRIDO) && G.copertura(s.mappa, [], c, t).livello < 3;
@@ -242,7 +246,7 @@
       }
       case 'scatto_furioso': passiInPiu(s, c); c.hpTemp = Math.max(c.hpTemp || 0, pb); di1(`${c.nome} abbassa la testa e carica.`); break;
       case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
-      default: if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
+      default: if (p.dono) { DO.usa(s, c, p, t, eventi, rng, H); break; } if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
     if (p.piu && p.piu.length && !s.finito) STR.passi(s, c, p, p.piu, t, eventi, rng, H, cura);
     H.controllaFine(s, eventi);
@@ -254,6 +258,7 @@
   function vantaggi(att, bers, attacco) {
     const out = [];
     if (CO.ha(att, 'mira')) out.push('hai preso la mira');
+    if (CO.ha(att, 'dado_in_piu')) out.push('un dado in più');
     if (attacco.magia && CO.ha(att, 'innata')) out.push('stregoneria innata');
     return out;
   }
@@ -276,13 +281,17 @@
     if (furtivoPossibile(att, bers, attacco, netto, creature)) { piu(tira(dadiFurtivo(R5.livClasse(att, 'ladro')), 6), 'Attacco furtivo'); out.segni.push('furtivo'); }
     if (CO.ha(att, 'ira') && attacco.tipo === 'mischia' && !attacco.magia) piu(lv('barbaro') >= 9 ? 3 : 2, 'Ira');
     if (CO.ha(att, 'punizione') && attacco.tipo === 'mischia' && !attacco.magia) { piu(tira(lv('paladino') >= 9 ? 3 : 2, 8), 'Punizione divina'); out.segni.push('punizione'); }
+    const debole = DO.colpoDebole(att, bers, { crit, rng });
+    if (debole) { piu(debole, 'Punto debole'); out.segni.push('punto_debole'); }
     if (attacco.id === 'deflagrazione_occulta' && lv('warlock') >= 2) piu(Math.max(0, m(att, 'CAR')), 'Patto');
     return out;
   }
   // dopo il tiro: si consumano mira, ispirazione, punizione e furtivo
-  function dopoAttacco(att, r) {
+  function dopoAttacco(att, r, bers) {
     if (att.lato !== 'pg') return;
     CO.togli(att, 'mira');
+    CO.togli(att, 'dado_in_piu');
+    if (bers && (r.segni || []).includes('punto_debole')) CO.togli(bers, 'punto_debole');
     CO.togli(att, 'ispirato');
     for (const k of r.segni || []) { if (k === 'furtivo') att.furtivoUsato = true; else CO.togli(att, k); }
   }

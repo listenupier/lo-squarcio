@@ -279,3 +279,12 @@ test('i cartelli delle fasi: uno per cambio, i mostri prima degli eroi, il luogo
   const c = V4.cartelli('2:mostri', v(2, 2, { giro: 2, testo: 'Buio.' }), 'eroi');
   assert.equal(nomi(c), 'eroi'); assert.equal(c[0].testo, 'Buio.');
 });
+
+test('l\'abilità speciale torna a ogni giro anche nei luoghi a stanze, e non spende né azione né gesto', () => {
+  const s = partita(1).combat5e.scontro, c = CB.attivo(s), usa = () => CB.azione(s, { tipo: 'potere', id: 'dono_riparo', bersaglio: c.id }).ok;
+  c.dono = 'dono_riparo';
+  assert.equal(usa(), true); assert.equal(usa(), false, 'una volta a giro');
+  assert.equal(s.turno.azione, true); assert.equal(s.turno.gesto, true);
+  CB.azione(s, { tipo: 'fine' });
+  assert.equal(usa(), true);
+});

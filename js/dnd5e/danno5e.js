@@ -8,6 +8,7 @@
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+  const DO = isNode ? require('./doni5e.js') : root.SQ_DONI5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
@@ -100,7 +101,7 @@
     const netto = fonti.vantaggio && !fonti.svantaggio ? 'vantaggio' : fonti.svantaggio && !fonti.vantaggio ? 'svantaggio' : null;
     let extra = { danni: 0, note: [], segni: [] };
     // Velocità +2, Scudo +5 alla Classe Armatura
-    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0) + SP.caInPiu(bers, opts.creature, attacco);
+    const caEffettiva = bers.ca + cop.bonusCa + (CO.ha(bers, 'velocizzato') ? 2 : 0) + (CO.ha(bers, 'scudo_magico') ? 5 : 0) + DO.difesa(bers) + SP.caInPiu(bers, opts.creature, attacco);
     const colpito = crit || (!esito.fumble && esito.tot >= caEffettiva);
     if (colpito && (CO.ha(bers, 'privo_di_sensi') || CO.ha(bers, 'paralizzato')) && G.distanza(att, bers) <= 1) {
       crit = true;

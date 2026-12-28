@@ -6,8 +6,8 @@ test('la discesa dura circa due secondi e mezzo', () => {
   assert.strictEqual(DURATA, 2450);
 });
 
-test('la discesa parte da lobby, eroe e ripresa della partita', () => {
-  for (const u of ['"nuova"', '"rapida:', '"partita:']) assert.ok(AZIONI.includes(u), u);
+test('la discesa parte da lobby, personaggio e ripresa della partita', () => {
+  for (const u of ['"nuova"', '"parti:', '"partita:']) assert.ok(AZIONI.includes(u), u);
 });
 
 test('sul telefono lo sfondo fa solo zoom, sul PC anche si sposta', () => {
@@ -24,7 +24,7 @@ test('i comandi spariscono nel primo quinto della discesa', () => {
 
 test('a discesa finita testata e schede tornano visibili anche se la home non c\'è più', () => {
   let annullate = 0, premuti = 0;
-  const el = { isConnected: true, dataset: { u: 'rapida:corda' }, click() { premuti++; this.isConnected = false; } };
+  const el = { isConnected: true, dataset: { u: 'parti:x1' }, click() { premuti++; this.isConnected = false; } };
   concludi({ querySelector: () => null }, el, { annulla: () => annullate++ });
   assert.equal(premuti, 1);
   assert.equal(annullate, 1);
@@ -32,17 +32,9 @@ test('a discesa finita testata e schede tornano visibili anche se la home non c\
 
 test('se la home si ridisegna durante la discesa si preme il pulsante nuovo', () => {
   let vecchio = 0, nuovo = 0;
-  const el = { isConnected: false, dataset: { u: 'rapida:corda' }, click() { vecchio++; } };
-  const altro = { isConnected: true, dataset: { u: 'rapida:corda' }, click() { nuovo++; } };
-  concludi({ querySelector: (s) => (s.split(', ').includes('.hv [data-u="rapida:corda"]') ? altro : null) }, el, { annulla() {} });
+  const el = { isConnected: false, dataset: { u: 'parti:x1' }, click() { vecchio++; } };
+  const altro = { isConnected: true, dataset: { u: 'parti:x1' }, click() { nuovo++; } };
+  concludi({ querySelector: (s) => (s.split(', ').includes('.hv [data-u="parti:x1"]') ? altro : null) }, el, { annulla() {} });
   assert.equal(vecchio, 0);
   assert.equal(nuovo, 1);
-});
-
-test('i volti della home si ritagliano, non si stirano', () => {
-  const css = require('fs').readFileSync(require('path').join(__dirname, '../css/home-v2.css'), 'utf8');
-  const regola = css.match(/\.hv-volto img[^{]*\{([^}]*)\}/);
-  assert.ok(regola, 'manca la regola dei volti');
-  assert.match(regola[1], /object-fit:cover/);
-  assert.doesNotMatch(css, /object-fit:fill[^}]*hv-volto/);
 });

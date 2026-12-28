@@ -29,8 +29,8 @@ const U = 'http://127.0.0.1:8802/';
   dici('Chrome lo considera installabile', !veri.length, veri.map((x) => x.errorId).join());
   const v1 = await ver(A);
 
-  dir = null; const t0 = Date.now(); await A.reload(); await A.waitForSelector('.hv-eroe');
-  dici('senza rete la home si apre', await A.evaluate(() => [...document.querySelectorAll('.hv-volto img,.hv-logo img')].every((i) => i.complete && i.naturalWidth)), (Date.now() - t0) + ' ms');
+  dir = null; const t0 = Date.now(); await A.reload(); await A.waitForSelector('.hv-fig');
+  dici('senza rete la home si apre', await A.evaluate(() => [...document.querySelectorAll('.hv-fig,.hv-logo img')].every((i) => i.complete && i.naturalWidth)), (Date.now() - t0) + ' ms');
 
   /* chi gioca a lungo: tavolo aperto con la versione 1 */
   dir = V1; const C = await tel(); await C.goto(U); await pronto(C);

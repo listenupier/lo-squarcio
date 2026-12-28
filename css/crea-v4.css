@@ -46,7 +46,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .c5-razza:hover img,.c5-razza[aria-pressed=true] img{transform:scale(1.05)}
 .c5-razza span{position:absolute;inset:auto 0 0;padding:1.3em .3em .25em;background:linear-gradient(transparent,rgba(8,7,6,.94) 62%);text-align:center}
 .c5-razza[aria-pressed=true] span{background:linear-gradient(transparent,rgba(88,22,22,.96) 62%)}
-.c5-classi{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+:is(.c5-classi,.c5-doni){display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .c5-classe{display:flex;align-items:center;gap:.7em;min-height:56px;padding:.35em .6em;text-align:left}
 .c5-classe:last-child:nth-child(odd){grid-column:1/-1}
 .c5-classe img{width:2.3em;height:2.3em;flex:none}
@@ -86,13 +86,6 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .c5-riepilogo div{display:flex;gap:1em;padding:.35em 0;border-bottom:1px solid rgba(228,218,194,.16)}
 .c5-riepilogo dt{flex:0 0 6em;color:var(--hv-osso-3);font-style:italic}
 .c5-riepilogo dd{margin:0}
-.c5-pronti{margin-top:.8em}
-:root[data-ui=aaa] .c5 .c5-pronti>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none;font:italic 400 .92em var(--hv-f)!important;color:var(--hv-osso-2)!important;background:none!important;border:0!important;padding:0!important;text-transform:none!important;letter-spacing:0!important}
-:root[data-ui=aaa] .c5 .c5-pronti>summary:is(::before,::after),.c5-pronti>summary::-webkit-details-marker{display:none!important}
-.c5-pronti>div{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.c5-pronti button{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0 0 .3em;line-height:1.15}
-.c5-pronti img{width:100%;height:4.6em;object-fit:cover;object-position:50% 20%}
-.c5-pronti b{font-weight:400}
 
 @media (prefers-reduced-motion:no-preference){
  .c5-fig:not(.fermo){animation:c5-entra .5s cubic-bezier(.2,.7,.2,1) both}
@@ -113,8 +106,9 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
  .c5-corpo[data-passo="0"]{display:grid;grid-template-columns:74px 1fr;gap:0 6px;align-content:start;padding-bottom:8px}
  .c5-corpo[data-passo="0"] .c5-due{flex-direction:column;margin:0}
  .c5-corpo[data-passo="0"] .c5-pillola{padding:0}
- .c5-pronti{grid-column:1/-1;margin-top:.2em}
- .c5-classi{grid-template-columns:repeat(3,1fr);gap:5px}
+ :is(.c5-classi,.c5-doni){grid-template-columns:repeat(3,1fr);gap:5px}
+ .c5-doni .c5-classe{line-height:1.15;gap:.5em}
+ .c5-doni .c5-classe img{width:1.9em;height:1.9em}
  .c5-classe{min-height:44px;padding:.2em .5em}
  .c5-classe small{display:none}
  .c5-classe:last-child:nth-child(odd){grid-column:auto}
@@ -147,20 +141,13 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .hv-fig.via{opacity:0}
 .hv .hv-crea{flex:none;position:relative;z-index:2;margin-top:-2.6vh;min-width:min(24em,90%);min-height:clamp(46px,7vh,76px);font-size:1.4em}
 .hv-altro{background:none;border:0;min-height:44px;font-style:italic!important;color:var(--hv-osso-2);cursor:pointer;text-decoration:underline 1px rgba(228,218,194,.35);text-underline-offset:5px}
-.hv-pronti{width:100%;margin-top:.3em}
-:root[data-ui=aaa] .hv .hv-pronti>summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-size:.86em!important;font-style:italic;color:var(--hv-osso-2)!important}
 /* un solo pulsante rosso per schermata: aprire la lobby resta, ma non grida */
 .hv .hv-apri>.hv-form .hv-pennellata{background:rgba(228,218,194,.07);border:1px solid rgba(228,218,194,.5)}
 .hv .hv-apri>.hv-form .hv-pennellata:is(:hover,:focus-visible){background:rgba(228,218,194,.16)}
-/* aperti i pronti, le figure si fanno piccole: tutto resta in un'altezza di schermo */
-.hv-main:has(.hv-pronti[open]) .hv-figure{display:none}
-.hv-main:has(.hv-pronti[open]) .hv-crea{margin-top:0}
 @media (orientation:landscape) and (max-height:560px){
  .hv-figure{--hf:min(54vh,calc(100vh - 176px))}
  .breve .hv-figure{display:none}
  .hv .hv-crea{margin-top:-18px;min-height:44px}
- .hv-pronti{margin-top:0}
  .breve .hv-crea{margin-top:8px!important}
  .hv-chi .hv-cue{display:none}
- :root[data-ui=aaa] .hv .hv-pronti>summary{min-height:36px}
 }

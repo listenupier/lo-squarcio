@@ -9,6 +9,7 @@ const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_D
 const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const SP5=()=>typeof module!=='undefined'?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
+const DO5=()=>typeof module!=='undefined'?require('./dnd5e/doni5e.js'):root.SQ_DONI5E;
 const CL5=()=>typeof module!=='undefined'?require('./dnd5e/classi5e.js'):root.SQ_CLASSI5E;
 const AL5=()=>typeof module!=='undefined'?require('./dnd5e/albero5e.js'):root.SQ_ALBERO5E;
 const nomeArma=id=>SP5()?.def(id)?.n||D5x().ARMI[id]?.nome||D5x().ARMATURE[id]?.nome||id;
@@ -116,6 +117,7 @@ function pulisciPg(pg,dev){
   if(pg.speciali&&SP5()){const q=SP5().pulisci(pg.speciali);if(Object.keys(q).length){p.speciali=q;p.zaino=p.zaino.filter(i=>!Object.values(q).includes(i))}}
   if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,60).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
   if([0,1,2].includes(pg.veste))p.veste=pg.veste;
+  if(DO5()?.def(pg.dono))p.dono=pg.dono;
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
   if(pg.segreto&&/^[a-z]{2,20}$/.test(pg.segreto.id||''))p.segreto=pg.segreto.detto?{id:pg.segreto.id,detto:1}:{id:pg.segreto.id};
   if(pg.capiti&&typeof pg.capiti==='object')p.capiti=Object.fromEntries(Object.keys(pg.capiti).filter(k=>OGGETTI[k]&&[1,2].includes(pg.capiti[k])).slice(0,12).map(k=>[k,pg.capiti[k]]));
@@ -606,6 +608,10 @@ SQ.applica=(S,a,ctx)=>{
   const e=CL5().cambia(p,{prima:a.prima,seconda:a.seconda||null,n:a.seconda?Math.floor(+a.n)||0:0});if(e)return e;
   if(p.nodi){p.nodi=AL5().pulisci(p,puntiAvuti(p)-puntiInCaratteristiche(p));if(!p.nodi.length)delete p.nodi}
   p.ca=R5x().calcolaCA(p);SQ.slotRipristina(p,1);log(S,`cambia mestiere: ora è ${SQ.nomeClassi(p)}.`,'crit',p.nome);return}
+ /* l'abilità speciale (js/dnd5e/doni5e.js): si sceglie alla creazione; chi è nato prima la sceglie dalla Scheda, e al campo si cambia */
+ case 'dono':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
+  const d=DO5().def(a.dono);if(!d)return 'Abilità non valida';if(p.dono===d.id)return 'È già la tua';if(p.dono&&S.fase!=='citta')return 'Si cambia solo al campo';
+  p.dono=d.id;log(S,`ha un'abilità speciale: ${d.nome}.`,'crit',p.nome);return}
  /* la strada della classe (dal livello 3): si sceglie quando si vuole, si cambia solo al campo */
  case 'strada':{if(!mio)return 'Non tuo';if(!is5ePg(p))return 'Solo per i personaggi 5e';if(S.combat||S.combat5e)return 'Non durante il combattimento';
   const x=STR5().def(a.strada);if(!x||!R5x().livClasse(p,x.classe))return 'Strada non valida';if(R5x().livClasse(p,x.classe)<STR5().DAL)return `Si sceglie dal livello ${STR5().DAL}`;

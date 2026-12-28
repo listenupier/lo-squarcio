@@ -13,4 +13,11 @@ RAZZE = {
     'tiefling': dict(metri=1.80, massa=.44, muscoli=.68, det={**ORECCHIE(1.), 'cheek/x-cheek-bones-incr': .8, 'chin/chin-triangle': .5, 'eyebrows/eyebrows-angle-up': .7, 'nose/nose-scale-horiz-decr': .3}),
     'dragonide': dict(metri=1.96, massa=.62, muscoli=.95, det={'neck/neck-scale-horiz-incr': 1., 'neck/neck-scale-depth-incr': .8, 'torso/torso-vshape-incr': .5}, lungo=dict(busto=1.02, mano=1.10, piede=1.12, testa=1.02), grosso=dict(busto=1.08, braccio=1.10, avamb=1.10, coscia=1.06, gamba=1.04)),
 }
+# sguardo da chi scende nel Baratro: palpebre basse, sopracciglia tirate giu', guance asciutte. Il viso di partenza e' quello stupito e liscio di un manichino
+_E = 'expression/units/caucasian/'
+for _n, (_giu, _occhi, _scavo) in dict(umano=(.55, .30, .5), mezzelfo=(.40, .22, .4), elfo=(.35, .25, .5), nano=(.75, .30, .1), halfling=(.40, .15, 0), gnomo=(.45, .15, .2), orco=(.95, .35, .2), tiefling=(.65, .32, .6)).items():
+    for _l in ('left', 'right'): RAZZE[_n]['det'].update({f'{_E}eyebrows-{_l}-down': _giu, f'{_E}eye-{_l}-slit': _occhi})
+    RAZZE[_n]['det'].update({'cheek/x-cheek-volume-decr': _scavo, 'mouth/mouth-angles-down': .25})
+# teste un poco piu' grandi del vero: dall'alto e da lontano il viso si deve trovare subito
+for _n, _k in dict(umano=1.08, mezzelfo=1.08, elfo=1.08, tiefling=1.08, orco=1.05).items(): RAZZE[_n]['lungo'] = {**RAZZE[_n].get('lungo', {}), 'testa': _k}
 DONNA = dict(metri=.95, massa=-.04, muscoli=-.12)

@@ -21,7 +21,10 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 - `immagini.py`: colori spenti, squame, ferro, cuoio trapuntato. Stoffe e capelli escono grigi: la tinta la mette il gioco.
 - `snellisci.py`: toglie triangoli senza spostare punti. Un personaggio intero sta tra 16 e 28 mila.
 
+- `volto.py`: il viso dipinto sulla pelle (ombre, sopracciglia, barba rasata, attaccatura). Lo sguardo duro sta in `razze.py`.
+
 ## Trappole
+- Il viso non si alleggerisce (`intatti` in `snellisci.py`): togliendo triangoli i due lati venivano diversi, bocca e naso storti. Lo controlla una prova.
 - I legami fra abito e corpo con numeri enormi (triangoli quasi piatti) sparano punte lontano: `lega()` li rifà sui tre punti di pelle più vicini.
 - Sotto un'immagine senza trasparenza il fondo del foglio deve essere opaco, altrimenti la luce di contorno accende le cuciture.
 - La figura è accesa solo con `?eroe=vero`.

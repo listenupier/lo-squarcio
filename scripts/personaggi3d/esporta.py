@@ -54,7 +54,7 @@ def lega(p, B):
 
 
 # quanti triangoli tenere: sulla mappa un personaggio e' alto poche dita
-SNELLI = dict(corpo=11000, saio=6500, cappuccio=3000, cappuccio_giu=2600, stivali=2600, guanti=2200, maglia=4200, camicia=2600, calzoni=1100, scarpe=900, capelli_caschetto=5000, corna_toro=700)
+SNELLI = dict(corpo=10550, saio=6500, cappuccio=3000, cappuccio_giu=2600, stivali=2600, guanti=2200, maglia=3400, camicia=2600, calzoni=1100, scarpe=900, capelli_caschetto=5000, corna_toro=700, pettorale=1700)
 COPRONO = ('maglia', 'calzoni', 'stivali', 'stivali_risvolto', 'scarpe', 'saio', 'guanti', 'camicia', 'corpetto')
 
 
@@ -67,18 +67,29 @@ def taglia(p, fuori, B):
     p['F'] = [f for f in p['F'] if not all(c[q[0]] for q in f)]
 
 
+def corna(p, B, quanto):
+    """corna piu' corte: si accorciano verso la radice e si legano rigide a tre punti della testa (a grandezza naturale erano larghe tre teste)"""
+    P = punti(p, B); s = np.array([abs(B[p['S'][a][0]][k] - B[p['S'][a][1]][k]) / p['S'][a][2] if a in p['S'] else 1 for k, a in enumerate('xyz')]); d, i = cKDTree(B[:13380]).query(P)
+    for q in (P[:, 0] > 0, P[:, 0] <= 0):
+        r = P[q][d[q] < np.quantile(d[q], .12)].mean(0); t = cKDTree(B[:13380]).query(r, k=3)[1]; p['R'][q] = t; p['W'][q] = 1 / 3; p['O'][q] = (r + (P[q] - r) * quanto - B[t].mean(0)) / s
+
+
 SOTTO = dict(calzoni='stivali', maglia='guanti')
 
 
 def un_pezzo(n):
     p = PZ[n]; r = U.corpo(False, .7, .5); rilegati = lega(p, r) if n != 'corpo' and n not in X.NOSTRI else 0
+    if n == 'corna_toro': corna(p, r, (.50, .58, .58))
     if SOTTO.get(n): f = Z.leggi(Z.PEZZI[SOTTO[n]][0]); lega(f, r); taglia(p, f, r)
     a, uv, T = Z.triangoli(p); prima = len(T)
     if p.get('pesi') is not None: q, w = quattro(p['pesi'] + 1e-9)
     if n in SNELLI:
         P = punti(p, r) if n != 'corpo' else r[:13380]; conto = None
         if n == 'corpo': conto = 1 + 7 * U.pesi16()[:13380, 2] * (P[:, 2] > U.giunto(r, 'head')[2]) + 3 * U.pesi16()[:13380, 2] + 1.5 * U.pesi16()[:13380][:, [6, 9]].sum(1) # viso, orecchie e mani si guardano da vicino
-        T = snellisci(P, a, T, SNELLI[n], conto); tenuti = np.unique(T); m = np.full(len(a), -1); m[tenuti] = np.arange(len(tenuti)); a, uv, T = a[tenuti], uv[tenuti], m[T]
+        intatti = None
+        if n == 'corpo': # il viso resta com'e': tolti dei triangoli, un lato veniva diverso dall'altro.
+            intatti = (P[:, 1] > 7.15) & (P[:, 1] < 8.75) & (P[:, 2] > 1.02) & (np.abs(P[:, 0]) < .62)
+        T = snellisci(P, a, T, SNELLI[n], conto, intatti); tenuti = np.unique(T); m = np.full(len(a), -1); m[tenuti] = np.arange(len(tenuti)); a, uv, T = a[tenuti], uv[tenuti], m[T]
         if n != 'corpo': # via anche i punti rimasti senza triangoli
             pt = np.unique(a); m = np.full(len(p['R']), -1); m[pt] = np.arange(len(pt)); a = m[a]; tutto = {k: p[k] for k in 'RWO'}; coperto = coperti(p, r, PZ['corpo']['F']) if n in COPRONO else None; p.update({k: v[pt] for k, v in tutto.items()})
     if p.get('pesi') is None: q, w = quattro((U.pesi16()[p['R']] * p['W'][:, :, None]).sum(1).clip(0) + 1e-9); sotto = np.zeros(0, int)
@@ -87,6 +98,7 @@ def un_pezzo(n):
         if n in COPRONO: c = coperto if n in SNELLI else coperti(p, r, PZ['corpo']['F']); c[[i for i in p['togli'] if i < 13380]] = True
         if n == 'testa_drago' or p.get('pesi') is not None and p['togli']: c[list(p['togli'])] = True
         if n == 'saio': L = [U.OSSA16.index(x) for x in ('cosciaD', 'cosciaS', 'gambaD', 'gambaS', 'bacino')]; c |= (U.pesi16()[:13380][:, L].sum(1) > .7) & (r[:13380, 1] > U.giunto(r, 'foot.L')[1] + 1.1) # la veste arriva alle caviglie
+        if n == 'camicia': W_ = U.pesi16()[:13380]; o = U.OSSA16.index; c |= (W_[:, [o('braccioD'), o('braccioS')]].sum(1) > .35) | (W_[:, o('busto')] > .6) & (r[:13380, 1] < U.giunto(r, 'neck01')[1] - .45) # ascelle e spalle non bucano la tela
         if n in ('calzoni', 'stivali'): # fra calzoni e stivali non deve affacciarsi la pelle
             L = [U.OSSA16.index(x) for x in (('cosciaD', 'cosciaS', 'gambaD', 'gambaS') if n == 'calzoni' else ('piedeD', 'piedeS', 'gambaD', 'gambaS'))]; y = r[:13380, 1]; c |= (U.pesi16()[:13380][:, L].sum(1) > .6) & ((y > U.giunto(r, 'lowerleg01.L')[1] - 2.2) & (y < U.giunto(r, 'upperleg01.L')[1] - .4) if n == 'calzoni' else y < U.giunto(r, 'lowerleg01.L')[1] - 1.6)
         sotto = np.where(c)[0]; I.pezzo(n, p['foto'], Z.PEZZI[n][1], FUORI) if p.get('quadro') is None else I.salva(I.Image.fromarray(p['quadro']).resize((X.NOSTRI[n][1],) * 2, I.Image.LANCZOS), f'{FUORI}pezzi/{n}.webp')

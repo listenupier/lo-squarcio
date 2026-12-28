@@ -16,10 +16,10 @@
   const PRONTI = 100;      // iniziativa in più agli eroi: agiscono sempre prima, tutti insieme
   const MENO_CD = 5;       // dopo una ricerca andata male si sa dove guardare
   const RUMORE_FRETTA = 2, RUMORE_ERRORE = 1;
-  const INSIEME = (n) => (n >= 5 ? 3 : n >= 2 ? 2 : 1); // quanti salgono dalla botola ogni volta
+  const INSIEME = (n) => (n >= 5 ? 3 : n >= 3 ? 2 : 1); // quanti salgono dalla botola ogni volta
   const ARRIVI = (n) => 2 * INSIEME(n);                 // e in tutto lo scontro
   // vita e danno in più dei nemici in un luogo a stanze, per numero di eroi (tarato con le simulazioni)
-  const PESO = [null, { vita: 1, danno: 1 }, { vita: 1.4, danno: 1.3 }, { vita: 1.7, danno: 1.6 }, { vita: 2, danno: 1.8 }, { vita: 2.4, danno: 2.4 }];
+  const PESO = [null, { vita: 1, danno: 1 }, { vita: 1.4, danno: 1.3 }, { vita: 1.6, danno: 1.4 }, { vita: 1.8, danno: 1.6 }, { vita: 2, danno: 1.8 }];
   const FORZA = (n) => PESO[Math.min(PESO.length - 1, Math.max(1, n))];
   const VICINI = 3;        // entro quante caselle un compagno basta a non essere soli
   const CD_BUIO = 12;
