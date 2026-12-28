@@ -5,6 +5,7 @@ from PIL import Image
 from scipy.spatial import cKDTree
 import umano as U, corpi as C, pezzi as Z
 import immagini as I
+import nostri as X
 from snellisci import snellisci
 
 FUORI = os.environ.get('FUORI', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/persona3d/'))
@@ -57,7 +58,7 @@ COPRONO = ('maglia', 'calzoni', 'stivali', 'stivali_risvolto', 'scarpe', 'saio',
 def taglia(p, fuori, B):
     """toglie la stoffa che sta sotto un altro pezzo sempre portato insieme (calzoni negli stivali, maniche nei guanti): se restasse, bucherebbe"""
     P, S = punti(p, B), punti(fuori, B); a = Z.triangoli(fuori); T = a[0][a[2]]; g = np.random.default_rng(2); r = g.dirichlet([1, 1, 1], (len(T), 3)); S = np.concatenate([S] + [(S[T] * r[:, k][:, :, None]).sum(1) for k in range(3)])
-    c = cKDTree(S).query(P)[0] < .28
+    c = cKDTree(S).query(P)[0] < .38
     for _ in range(2): # resta un orlo che entra nell'altro pezzo
         orlo = {q[0] for f in p['F'] if not all(c[q[0]] for q in f) for q in f}; c[list(orlo)] = False
     p['F'] = [f for f in p['F'] if not all(c[q[0]] for q in f)]
@@ -67,23 +68,27 @@ SOTTO = dict(calzoni='stivali', maglia='guanti')
 
 
 def un_pezzo(n):
-    p = PZ[n]; r = U.corpo(False, .7, .5); rilegati = lega(p, r) if n != 'corpo' else 0
+    p = PZ[n]; r = U.corpo(False, .7, .5); rilegati = lega(p, r) if n != 'corpo' and n not in X.NOSTRI else 0
     if SOTTO.get(n): f = Z.leggi(Z.PEZZI[SOTTO[n]][0]); lega(f, r); taglia(p, f, r)
     a, uv, T = Z.triangoli(p); prima = len(T)
+    if p.get('pesi') is not None: q, w = quattro(p['pesi'] + 1e-9)
     if n in SNELLI:
         P = punti(p, r) if n != 'corpo' else r[:13380]; conto = None
         if n == 'corpo': conto = 1 + 7 * U.pesi16()[:13380, 2] * (P[:, 2] > U.giunto(r, 'head')[2]) + 3 * U.pesi16()[:13380, 2] + 1.5 * U.pesi16()[:13380][:, [6, 9]].sum(1) # viso, orecchie e mani si guardano da vicino
         T = snellisci(P, a, T, SNELLI[n], conto); tenuti = np.unique(T); m = np.full(len(a), -1); m[tenuti] = np.arange(len(tenuti)); a, uv, T = a[tenuti], uv[tenuti], m[T]
         if n != 'corpo': # via anche i punti rimasti senza triangoli
             pt = np.unique(a); m = np.full(len(p['R']), -1); m[pt] = np.arange(len(pt)); a = m[a]; tutto = {k: p[k] for k in 'RWO'}; coperto = coperti(p, r, PZ['corpo']['F']) if n in COPRONO else None; p.update({k: v[pt] for k, v in tutto.items()})
-    q, w = quattro((U.pesi16()[p['R']] * p['W'][:, :, None]).sum(1).clip(0) + 1e-9); sotto = np.zeros(0, int)
+    if p.get('pesi') is None: q, w = quattro((U.pesi16()[p['R']] * p['W'][:, :, None]).sum(1).clip(0) + 1e-9); sotto = np.zeros(0, int)
     if n != 'corpo':
         c = np.zeros(13380, bool)
         if n in COPRONO: c = coperto if n in SNELLI else coperti(p, r, PZ['corpo']['F']); c[[i for i in p['togli'] if i < 13380]] = True
-        sotto = np.where(c)[0]; I.pezzo(n, p['foto'], Z.PEZZI[n][1], FUORI)
+        if n == 'saio': L = [U.OSSA16.index(x) for x in ('cosciaD', 'cosciaS', 'gambaD', 'gambaS', 'bacino')]; c |= (U.pesi16()[:13380][:, L].sum(1) > .7) & (r[:13380, 1] > U.giunto(r, 'foot.L')[1] + 1.1) # la veste arriva alle caviglie
+        if n in ('calzoni', 'stivali'): # fra calzoni e stivali non deve affacciarsi la pelle
+            L = [U.OSSA16.index(x) for x in (('cosciaD', 'cosciaS', 'gambaD', 'gambaS') if n == 'calzoni' else ('piedeD', 'piedeS', 'gambaD', 'gambaS'))]; y = r[:13380, 1]; c |= (U.pesi16()[:13380][:, L].sum(1) > .6) & ((y > U.giunto(r, 'lowerleg01.L')[1] - 2.2) & (y < U.giunto(r, 'upperleg01.L')[1] - .4) if n == 'calzoni' else y < U.giunto(r, 'lowerleg01.L')[1] - 1.6)
+        sotto = np.where(c)[0]; I.pezzo(n, p['foto'], Z.PEZZI[n][1], FUORI) if p.get('quadro') is None else I.salva(I.Image.fromarray(p['quadro']).resize((X.NOSTRI[n][1],) * 2, I.Image.LANCZOS), f'{FUORI}pezzi/{n}.webp')
     k = np.round(np.c_[p['W'], p['O']] * 4000); assert np.abs(k).max() < 32767, (n, np.abs(k).max())
     scala = [[int(nuovo[p['S'][x][0]]), int(nuovo[p['S'][x][1]]), p['S'][x][2]] if x in p['S'] else None for x in 'xyz']
-    scrivi(f'pezzi/{n}.bin', dict(n=len(a), p=len(p['R']), t=len(T), s=len(sotto), scala=scala, lato=Z.PEZZI[n][1] if n in Z.PEZZI else 1024),
+    scrivi(f'pezzi/{n}.bin', dict(n=len(a), p=len(p['R']), t=len(T), s=len(sotto), scala=scala, lato=(Z.PEZZI.get(n) or X.NOSTRI.get(n) or (0, 1024))[1]),
            [nuovo[p['R']].astype('<u2'), k.astype('<i2'), a.astype('<u2'), np.round(np.c_[uv[:, 0], 1 - uv[:, 1]].clip(0, 1) * 65535).astype('<u2'), T.astype('<u2'), np.array(sotto, '<u2'), q, w])
     return f"{n:18} triangoli {prima} -> {len(T)} rilegati {rilegati:4} copre {len(sotto):5} {os.path.getsize(FUORI + f'pezzi/{n}.bin') // 1024} KB"
 
@@ -95,7 +100,7 @@ def un_corpo(zs):
 # tutti i punti del corpo (0..13379) piu' quelli d'aiuto: l'elenco non cambia se si aggiunge un pezzo, cosi' i file vecchi restano buoni
 usati = np.r_[np.arange(13380), np.arange(14598, 14742), np.arange(15328, 19150)]; nuovo = np.full(19158, 65535); nuovo[usati] = np.arange(len(usati))
 if __name__ == '__main__': # python3 esporta.py [pezzi e corpi da rifare; niente = tutto]
-    solo = sys.argv[1:]; PZ = {'corpo': Z.corpo(), **{n: Z.leggi(f) for n, (f, _) in Z.PEZZI.items() if not solo or n in solo}}
+    solo = sys.argv[1:]; PZ = {'corpo': Z.corpo(), **{n: Z.leggi(f) for n, (f, _) in Z.PEZZI.items() if not solo or n in solo}, **{n: f() for n, (f, _) in X.NOSTRI.items() if not solo or n in solo}}
     from multiprocessing import get_context
     with get_context('fork').Pool(4) as pool:
         for r in pool.imap_unordered(un_pezzo, sorted([n for n in PZ if not solo or n in solo], key=lambda n: -SNELLI.get(n, 0))): print(r)

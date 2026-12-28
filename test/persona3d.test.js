@@ -46,3 +46,9 @@ test('le immagini di un personaggio stanno in un foglio solo, senza sovrapporsi'
   assert.ok(f.W <= 2048 && f.H <= 2048);
   f.posti.forEach(([x, y, l], i) => f.posti.forEach(([a, b, m], j) => assert.ok(i === j || x + l <= a || a + m <= x || y + l <= b || b + m <= y)));
 });
+test('per ombra e sagoma bastano pochi triangoli, e la figura resta grande uguale', () => {
+  const a = { razza: 'nano', genere: 'f', classe: 'paladino' }, c = P.veste(a, R.ricetta(a), 1), g = P.monta(corpo(c.corpo), [pezzo('corpo'), ...c.pezzi.map((p) => pezzo(p.nome))].map((pz) => ({ pezzo: pz }))), l = P.leggero(g);
+  assert.ok(l.length < g.ind.length * 0.45, 'ne restano ' + l.length / g.ind.length);
+  const alto = (ind) => { let s = -9, b = 9; for (const i of ind) { s = Math.max(s, g.pos[i * 3 + 1]); b = Math.min(b, g.pos[i * 3 + 1]); } return s - b; };
+  assert.ok(Math.abs(alto(l) - alto(g.ind)) < 0.04);
+});

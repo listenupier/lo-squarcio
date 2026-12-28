@@ -14,9 +14,9 @@ DONNA_M = 'middleage_caucasian_female/middleage_lightskinned_female_diffuse.png'
 # file, quanto colore tenere, colore verso cui tirare, quanto, luminosita'
 PELLI = {
     'umano_m': (LISCIO, .86, (150, 112, 88), .18, .88), 'umano_f': (DONNA, .86, (165, 124, 100), .15, .92),
-    'elfo_m': (LISCIO, .55, (190, 178, 166), .30, .98), 'elfo_f': (DONNA, .55, (196, 182, 170), .30, 1.0),
+    'elfo_m': (LISCIO, .55, (190, 178, 166), .30, .88), 'elfo_f': (DONNA, .55, (196, 178, 164), .30, .90),
     'nano_m': (MEZZO, 1., (165, 100, 74), .25, .86), 'nano_f': (DONNA_M, .95, (172, 110, 84), .20, .90),
-    'orco_m': (MEZZO, .30, (96, 104, 84), .55, .50), 'orco_f': (DONNA_M, .30, (104, 110, 90), .52, .54),
+    'orco_m': (MEZZO, .30, (100, 108, 88), .55, .60), 'orco_f': (DONNA_M, .30, (108, 114, 94), .52, .64),
     'tiefling_m': (LISCIO, .55, (124, 74, 70), .45, .70), 'tiefling_f': (DONNA, .55, (132, 80, 78), .45, .74),
     'dragonide_m': (MEZZO, .20, (104, 84, 52), .70, .62), 'dragonide_f': (DONNA_M, .20, (96, 92, 70), .70, .66),
 }
