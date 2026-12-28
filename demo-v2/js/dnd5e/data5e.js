@@ -75,6 +75,30 @@ const RAZZE={
    {id:'versatilita_abilita',nome:'Versatilità Sociale',desc:'Conosci 2 competenze in più.'},
    {id:'intesa',nome:'Intesa',desc:'Due volte a scontro, azione bonus: indichi il punto debole di un nemico e il prossimo attacco contro di lui, tuo o di un compagno, ha vantaggio.'}
   ]
+ },
+ goliath:{
+  id:'goliath',nome:'Goliath',ruoloOrlo:'Gente delle Alture',vel:7,scurovisione:0,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'spallata',nome:'Spallata',desc:'Due volte a scontro, azione bonus: chi ti è accanto resiste con la Forza, o finisce indietro e a terra.'},
+   {id:'passo_lungo',nome:'Passo Lungo',desc:'Una casella di movimento in più.'}
+  ]
+ },
+ aasimar:{
+  id:'aasimar',nome:'Aasimar',ruoloOrlo:'Chi Porta un Lume Dentro',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'sordinati',
+  tratti:[
+   {id:'tocco_chiaro',nome:'Tocco chiaro',desc:'Una volta a scontro, azione bonus: 2 dadi da 4 di Vita a te o a chi è accanto, anche se è caduto.'},
+   {id:'res_necrotica',nome:'Sangue Chiaro',desc:'I danni necrotici ti fanno metà male.'}
+  ]
+ },
+ duergar:{
+  id:'duergar',nome:'Duergar',ruoloOrlo:'Nano delle Gallerie Cieche',vel:6,scurovisione:36,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'farsi_grande',nome:'Farsi grande',desc:'Una volta a scontro, azione bonus: cresci di una testa, e ogni colpo con le armi fa 1 dado da 4 in più.'},
+   {id:'mente_dura',nome:'Mente Dura',desc:'Due dadi contro la paura.'}
+  ]
  }
 };
 
@@ -417,14 +441,16 @@ const ARMI={
 
 const ARMATURE={
  armatura_cuoio:{id:'armatura_cuoio',nome:'Armatura di cuoio',caBase:11,maxDes:null,tipo:'leggera'},
- cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera'},
+ cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera',
+  tratto:{pregio:'Sei più svelto: un passo in più nel tuo turno.',difetto:'Con due nemici o più accanto, i fianchi restano scoperti: −1 alla Classe Armatura.',fx:[{fa:'vel',n:1},{fa:'accerchiato'}]}},
  giaco_maglia:{id:'giaco_maglia',nome:'Giaco di maglia',caBase:13,maxDes:2,tipo:'media'},
  corazza_scaglie:{id:'corazza_scaglie',nome:'Corazza a scaglie',caBase:14,maxDes:2,tipo:'media'},
  corazza_piastre:{id:'corazza_piastre',nome:'Corazza di piastre',caBase:14,maxDes:2,tipo:'media'},
  mezza_piastra:{id:'mezza_piastra',nome:'Mezza piastra',caBase:15,maxDes:2,tipo:'media'},
  cotta_maglia:{id:'cotta_maglia',nome:'Cotta di maglia',caBase:16,maxDes:0,tipo:'pesante'},
  corazza_strisce:{id:'corazza_strisce',nome:'Corazza a strisce',caBase:17,maxDes:0,tipo:'pesante'},
- armatura_piastre:{id:'armatura_piastre',nome:'Armatura a piastre',caBase:18,maxDes:0,tipo:'pesante'},
+ armatura_piastre:{id:'armatura_piastre',nome:'Armatura a piastre',caBase:18,maxDes:0,tipo:'pesante',
+  tratto:{pregio:'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.',difetto:'Pesa: un passo in meno, e −2 per decidere chi comincia.',fx:[{fa:'dimezza'},{fa:'vel',n:-1},{fa:'iniziativa',n:-2}]}},
  scudo:{id:'scudo',nome:'Scudo',caBase:2,maxDes:null,tipo:'scudo'}
 };
 
@@ -472,6 +498,12 @@ const INCANTESIMI={
  spiriti_guardiani:{id:'spiriti_guardiani',nome:'Spiriti Guardiani',livello:3,scuola:'Evocazione',tempo:'azione',gittata:3,concentrazione:true,classi:['chierico'],tipo:'ts',ts:'SAG',danno:[3,8],dannoTipo:'radioso',area:'aura',desc:'Aura entro 3 m: 3 dadi da 8 di danni radiosi o necrotici e velocità dimezzata.'},
  dissolvi_magie:{id:'dissolvi_magie',nome:'Dissolvi Magie',livello:3,scuola:'Abiurazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone','warlock','chierico','paladino','bardo','druido'],tipo:'utilita',desc:'Termina effetti magici e maledizioni sul bersaglio.'},
  velocita:{id:'velocita',nome:'Velocità',livello:3,scuola:'Trasmutazione',tempo:'azione',gittata:6,concentrazione:true,classi:['mago','stregone'],tipo:'buff',condizione:'velocizzato',desc:'Velocità raddoppiata, +2 alla Classe Armatura, Vantaggio ai tiri di Destrezza per resistere e 1 azione in più.'},
+
+ // Magie che agiscono sul luogo (segni5e.js): restano per terra, e alcune chiedono anche Vita o Eco
+ cenere_viva:{id:'cenere_viva',nome:'Cenere Viva',livello:1,scuola:'Invocazione',tempo:'azione',gittata:8,concentrazione:false,classi:['mago','stregone','warlock'],tipo:'luogo',danno:[2,6],dannoTipo:'fuoco',desc:'Cinque caselle prendono fuoco per 3 giri: 2 dadi da 6 a chi c\'è sopra, metà se resiste con la Destrezza. Poi brucia chi ci passa o ci resta, anche i tuoi. Nei luoghi a stanze il fuoco si allarga.'},
+ luce_che_ricorda:{id:'luce_che_ricorda',nome:'Luce che Ricorda',livello:1,scuola:'Divinazione',tempo:'azione',gittata:8,concentrazione:false,classi:['chierico','bardo','mago','paladino'],tipo:'luogo',paga:{eco:3},desc:'Costa anche 3 di Eco. Un quadrato di luce per 2 giri: chi colpisce un nemico lì dentro ha vantaggio. Nei luoghi a stanze riaccende il buio e mostra un punto dove cercare.'},
+ terra_che_beve:{id:'terra_che_beve',nome:'Terra che Beve',livello:1,scuola:'Necromanzia',tempo:'azione',gittata:6,concentrazione:false,classi:['warlock','druido','stregone'],tipo:'luogo',paga:{vita:3},desc:'Costa anche 3 di Vita. Un quadrato di terra per 3 giri: i passi costano il doppio, e metà del Sangue che i nemici perdono lì dentro ti cura, fino al tuo livello + 3 a giro.'},
+ pietre_in_piedi:{id:'pietre_in_piedi',nome:'Pietre in Piedi',livello:2,scuola:'Evocazione',tempo:'azione',gittata:8,concentrazione:false,classi:['druido','mago','chierico','ranger'],tipo:'luogo',desc:'Tre pietre salgono dal pavimento, di traverso davanti a te, per 2 giri: non si passa e non si vede attraverso. Se le chiami su una porta aperta, la chiudono.'},
 
  // Livelli 4-6
  porta_dimensionale:{id:'porta_dimensionale',nome:'Porta Dimensionale',livello:4,scuola:'Evocazione',tempo:'azione',gittata:100,concentrazione:false,classi:['mago','stregone','warlock','bardo'],tipo:'utilita',desc:'Teletrasporta te e un alleato adiacente in un punto noto o visibile.'},

@@ -11,7 +11,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 /* la figura: piedi sul pavimento della sala, altezza vera della sua stirpe */
 .c5-scena{position:absolute;left:var(--pan);right:0;top:0;bottom:0;pointer-events:none}
 .c5-luce{position:absolute;left:50%;bottom:4%;width:62vh;height:84vh;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(226,203,160,.3),rgba(226,203,160,.1) 55%,transparent)}
-.c5-fig{position:absolute;left:44%;bottom:7vh;height:calc(80vh*var(--alto,1));width:auto;max-width:none;transform:translateX(-50%);filter:brightness(1.5) contrast(1.04) drop-shadow(0 14px 12px rgba(0,0,0,.65))}
+.c5-fig{position:absolute;left:44%;bottom:7vh;height:min(87vh,calc(80vh*var(--alto,1)));width:auto;max-width:none;transform:translateX(-50%);filter:brightness(1.5) contrast(1.04) drop-shadow(0 14px 12px rgba(0,0,0,.65))}
 .c5-fig.chiara{filter:brightness(1.08) drop-shadow(0 14px 12px rgba(0,0,0,.65))} /* i cinque pronti sono dipinti più chiari */
 .c5-scena::before{content:"";position:absolute;left:44%;bottom:5vh;width:38vh;height:6vh;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
 .c5-targa{position:absolute;right:max(2.5vw,env(safe-area-inset-right));bottom:7vh;text-align:right;text-shadow:0 1px 3px #000,0 0 14px #000}
@@ -40,7 +40,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .c5-corpo button[aria-pressed=true]{border-color:#b13a3a;background:rgba(78,22,22,.78)}
 .c5-due{display:flex;gap:6px;margin-bottom:8px}
 .c5-pillola{flex:1;min-height:44px}
-.c5-razze{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.c5-razze{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .c5-razza{position:relative;display:block;padding:0;height:clamp(92px,17vh,190px);overflow:hidden}
 .c5-razza img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;filter:brightness(1.12);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .c5-razza:hover img,.c5-razza[aria-pressed=true] img{transform:scale(1.05)}
@@ -100,12 +100,12 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
  .c5-passi button{min-height:40px;font-size:1.08em}
  .c5-due{margin-bottom:6px}
  .c5-pillola{min-height:40px}
- .c5-razze{grid-template-columns:repeat(5,1fr)}
+ .c5-razze{grid-template-columns:repeat(6,1fr);gap:5px}
  .c5-razza{height:clamp(56px,calc(50vh - 106px),92px)}
- .c5-razza span{padding-inline:0;font-size:.84em;letter-spacing:-.01em}
+ .c5-razza span{padding-inline:0;font-size:.76em;letter-spacing:-.01em}
  .c5-corpo[data-passo="0"]{display:grid;grid-template-columns:74px 1fr;gap:0 6px;align-content:start;padding-bottom:8px}
- .c5-corpo[data-passo="0"] .c5-due{flex-direction:column;margin:0}
- .c5-corpo[data-passo="0"] .c5-pillola{padding:0}
+ .c5-corpo[data-passo="0"] .c5-due{flex-direction:column;margin:0;position:sticky;top:0;align-self:start} /* l'elenco scorre, uomo e donna restano a portata */
+ .c5-corpo[data-passo="0"] .c5-pillola{padding:0;flex:none;height:calc((clamp(56px,calc(50vh - 106px),92px)*2 - 1px)/2)}
  :is(.c5-classi,.c5-doni){grid-template-columns:repeat(3,1fr);gap:5px}
  .c5-doni .c5-classe{line-height:1.15;gap:.5em}
  .c5-doni .c5-classe img{width:1.9em;height:1.9em}
@@ -113,11 +113,12 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
  .c5-classe small{display:none}
  .c5-classe:last-child:nth-child(odd){grid-column:auto}
  .c5-spiega{max-height:80px;font-size:.93em}
+ .c5-corpo[data-passo="0"]~.c5-spiega .c5-storia{display:none} /* uguale per tutte le razze: qui serve lo spazio */
  .c5-piede{gap:.9em}
  .c5 .c5-via{min-height:42px;min-width:8.6em}
  .c5-link{min-height:40px}
  .c5-amici{min-height:42px}
- .c5-fig{height:calc(78vh*var(--alto,1));bottom:6vh;left:40%}
+ .c5-fig{height:min(83vh,calc(78vh*var(--alto,1)));bottom:6vh;left:40%}
  .c5-scena::before{left:40%}
  .c5-targa{bottom:max(5vh,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
  .c5-targa ul{gap:.8em;margin-top:.3em}
@@ -129,7 +130,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 @media (orientation:landscape) and (max-width:740px){
  .c5{--pan:59vw}
  .c5-corpo[data-passo="0"]{grid-template-columns:60px 1fr}
- .c5-razze{gap:4px}
+ .c5-razze{grid-template-columns:repeat(5,1fr);gap:4px}
  .c5-razza span{font-size:.74em}
 }
 

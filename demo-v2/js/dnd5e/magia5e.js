@@ -13,6 +13,7 @@
 
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
   const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
+  const SG = isNode ? require('./segni5e.js') : root.SQ_SEGNI5E;
   const STAT_INC = { mago: 'INT', stregone: 'CAR', bardo: 'CAR', warlock: 'CAR', paladino: 'CAR', chierico: 'SAG', druido: 'SAG', ranger: 'SAG' };
   // Slot per livello d'incantatore pieno (indice = livello - 1; valori = slot di livello 1, 2, 3...)
   const PIENO = [[2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
@@ -72,7 +73,7 @@
     if (sp.tipo === 'cura') return true;
     if (sp.tipo === 'buff') return Boolean(sp.pfTemp || sp.condizione);
     if (sp.tipo === 'debuff') return Boolean(sp.dannoExtra);
-    if (sp.id === 'silenzio') return true;
+    if (sp.id === 'silenzio' || sp.tipo === 'luogo') return true;
     if (sp.tipo === 'utilita') return Boolean(UTILITA[sp.id]);
     return false;
   }
@@ -88,6 +89,7 @@
   const mortoVicino = (s, c) => Object.values(s.creature).some((o) => o.lato === c.lato && o.stato === 'morto' && G.distanza(o, c) <= 1);
 
   function bersaglioDi(sp) {
+    if (sp.tipo === 'luogo') return 'cella';
     if (sp.tipo === 'ts') return sp.area && ['cono', 'cubo', 'aura'].includes(sp.area) ? (sp.area === 'aura' ? 'nessuno' : 'cella') : sp.area ? 'cella' : 'nemico';
     if (sp.tipo === 'cura' && sp.tutti) return 'nessuno';
     if (sp.tipo === 'buff' && (sp.gittata === 0 || sp.bersagli)) return 'nessuno';
@@ -114,6 +116,7 @@
       if (!lanciabile(sp)) motivo = 'presto';
       else if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) motivo = 'azione';
       else if (slotLibero(c, sp.livello) === null) motivo = 'slot';
+      else if (!puoPagare(c, sp)) motivo = 'prezzo';
       else if (id === 'mano_magica' && !oggettoPerMano(s, c, sp)) motivo = 'oggetto';
       else if (id === 'silenzio' && !Object.values(s.creature).some((o) => daZittire(o) && G.distanza(o, c) <= sp.gittata)) motivo = 'voce';
       else if (id === 'rinascita' && !mortoVicino(s, c)) motivo = 'caduto';
@@ -122,6 +125,9 @@
     }
     return out;
   }
+
+  /* alcune magie chiedono anche Vita o Eco (paga: {vita} o {eco}): mai l'ultimo punto, e chi non ha l'Eco sulla scheda non può */
+  const puoPagare = (c, sp) => !sp.paga || (sp.paga.vita ? c.hp > sp.paga.vita : (c.san || 0) > sp.paga.eco);
 
   const scalaCantrip = (c) => { const l = c.livello || 1; return 1 + (l >= 5) + (l >= 11) + (l >= 17); };
 
@@ -185,11 +191,12 @@
     const mod = bersaglioDi(sp);
     const bers = Object.values(s.creature).find((o) => o.x === cella.x && o.y === cella.y && o.stato !== 'morto');
     let bersagli = [];
-    if (mod === 'cella') bersagli = creatureInArea(s, c, sp, cella);
+    if (sp.tipo === 'luogo') bersagli = SG.dentro(s, SG.valide(s, c, id, cella.x, cella.y));
+    else if (mod === 'cella') bersagli = creatureInArea(s, c, sp, cella);
     else if (mod === 'nessuno') bersagli = sp.tipo === 'ts' ? creatureInArea(s, c, sp, c) : [c];
     else if (bers) bersagli = [bers];
     const dm = sp.danno ? (() => { const [n, d, b] = dadiDanno(c, sp); return Math.round(n * (d + 1) / 2 + b); })() : null;
-    return { sp, bersagli, cd: sp.tipo === 'ts' ? cdIncantesimi(c, sp) : null, dannoMedio: dm,
+    return { sp, bersagli, cd: sp.tipo === 'ts' || (sp.tipo === 'luogo' && sp.danno) ? cdIncantesimi(c, sp) : null, dannoMedio: dm,
       attacco: sp.tipo === 'attacco' ? bonusAttacco(c, sp) : null };
   }
 
@@ -201,6 +208,7 @@
     if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) return ko(sp.tempo === 'bonus' ? 'nessuna_azione_bonus' : 'nessuna_azione');
     const liv = slotLibero(c, sp.livello, mossa.livelloSlot);
     if (liv === null) return ko('niente_slot');
+    if (!puoPagare(c, sp)) return ko('prezzo_troppo_alto');
     if (sp.id === 'mano_magica') {
       const o = oggettoPerMano(s, c, sp);
       return o ? ST.usa(s, c, { id: o.id, mano: true }, eventi, rng, H) : ko('nessun_oggetto');
@@ -209,7 +217,7 @@
     const mod = bersaglioDi(sp);
     const tutte = Object.values(s.creature);
     let principale = null;
-    let cella = null;
+    let cella = null, segni = null;
     if (mod === 'nemico' || mod === 'alleato') {
       principale = s.creature[mossa.bersaglio];
       if (!principale || (principale.stato === 'morto') !== (sp.id === 'rinascita')) return ko('bersaglio_non_valido');
@@ -224,6 +232,11 @@
       if (!Number.isFinite(cella.x) || !Number.isFinite(cella.y)) return ko('bersaglio_non_valido');
       const gc = ['cono', 'cubo'].includes(sp.area) ? 99 : sp.gittata;
       if (G.distanza(c, cella) > gc) return ko('fuori_gittata');
+      if (sp.tipo === 'luogo') {
+        if (coperto(s, c, cella)) return ko('copertura_totale');
+        segni = SG.valide(s, c, sp.id, cella.x, cella.y);
+        if (!segni.length) return ko('niente_posto');
+      }
       if (sp.tipo === 'utilita') {
         // teletrasporto: solo su una casella libera e non occupata
         const occupata = tutte.some((o) => o !== c && o.stato !== 'morto' && o.x === cella.x && o.y === cella.y);
@@ -241,14 +254,18 @@
     else { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
     const gratis = sp.livello > 0 && SP.gratis(c);
     if (sp.livello > 0 && !gratis) c.slot[liv] -= 1;
+    if (sp.paga && sp.paga.vita) c.hp -= sp.paga.vita;
+    if (sp.paga && sp.paga.eco) c.san -= sp.paga.eco;
     if (sp.concentrazione) rompiConcentrazione(s, c);
     emetti(s, eventi, { tipo: 'incantesimo', id: c.id, spell: sp.id, su: principale ? principale.id : null, cella: cella ? [cella.x, cella.y] : null, da: [c.x, c.y],
-      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(senza spendere la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}.` });
+      testo: `${c.nome} lancia ${sp.nome}${sp.livello > 0 ? ` ${gratis ? '(senza spendere la carica)' : `(usa una carica magica di livello ${liv})`}` : ''}${sp.paga ? `, e ci mette ${sp.paga.vita ? `${sp.paga.vita} di Vita` : `${sp.paga.eco} di Eco`}` : ''}.` });
     // danni in più delle armi speciali sulle magie senza tiro per colpire
     const magico = { id: sp.id, magia: true, tipo: 'distanza' };
     const extra = (t) => SP.danniExtra(c, t, magico, { rng, creature: tutte }).danni;
 
-    if (sp.tipo === 'attacco') {
+    if (sp.tipo === 'luogo') {
+      SG.lancia(s, c, sp, cella, segni, sp.danno ? { danno: dadiDanno(c, sp), cd: cdIncantesimi(c, sp) } : null, eventi, rng, H);
+    } else if (sp.tipo === 'attacco') {
       const raggi = sp.scalaRaggi ? scalaCantrip(c) : (sp.raggi || 1);
       const att = {
         id: sp.id, nome: sp.nome, tipo: sp.gittata <= 1 ? 'mischia' : 'distanza', bonus: bonusAttacco(c, sp),
@@ -260,6 +277,7 @@
       const q = R5.tiraDadi([n, d, b], { rng }).tot + extra(principale);
       const e = infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza bisogno di tiri: ${nDanni(q)}`);
       SP.dopoDanno(s, c, principale, magico, e.inflitti, eventi, H);
+      SG.dopoMagia(s, c, principale, eventi, H);
     } else if (sp.tipo === 'ts') {
       const bersagli = mod === 'nemico' ? [principale] : creatureInArea(s, c, sp, mod === 'nessuno' ? c : cella)
         .filter((o) => o.stato === 'attivo' && (sp.id === 'fiamma_sacra' || !coperto(s, c, o) || o.id === c.id));
@@ -283,7 +301,10 @@
           emetti(s, eventi, { tipo: 'condizione', id: t.id, testo: `${t.nome} è ${sp.condizione.replace(/_/g, ' ')}.` });
         }
       }
-      if (ferito) SP.dopoDanno(s, c, ferito, magico, 1, eventi, H);
+      if (ferito) {
+        SP.dopoDanno(s, c, ferito, magico, 1, eventi, H);
+        SG.dopoMagia(s, c, ferito, eventi, H);
+      }
     } else if (sp.id === 'rinascita') {
       Object.assign(principale, { stato: 'attivo', hp: 1, morte: { successi: 0, fallimenti: 0 } });
       CO.aggiungi(principale, 'prono');

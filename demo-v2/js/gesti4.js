@@ -140,6 +140,9 @@
   const POTERI = {
     soffio: { gesto: 'magia', segno: 'raggi', sulBersaglio: true },
     scatto_furioso: { gesto: 'furia', segno: 'raggi', andatura: 'scatto' },
+    spallata: { gesto: 'furia', segno: 'raggi', andatura: 'scatto', sulBersaglio: true },
+    tocco_chiaro: { gesto: 'magia', segno: 'cerchio', sulBersaglio: true },
+    farsi_grande: { gesto: 'potere', segno: 'raggi' },
     intesa: { gesto: 'tiro', segno: 'mira', sulBersaglio: true },
     recupera_fiato: { gesto: 'potere', segno: 'fiato' },
     impeto: { gesto: 'furia', segno: 'raggi' },
@@ -183,6 +186,10 @@
     str_branco: { gesto: 'tiro', segno: 'mira' },
     str_lungo_tiro: { gesto: 'tiro', segno: 'mira', rosso: true, sulBersaglio: true },
     str_vena_storta: { gesto: 'magia', segno: 'cerchio' },
+    str_argine: { gesto: 'furia', segno: 'raggi' },
+    str_filo_teso: { gesto: 'furia', segno: 'schegge', rosso: true },
+    str_scriba_luoghi: { gesto: 'magia', segno: 'cerchio', rosso: true },
+    nodo_ai_suoi_piedi: { gesto: 'tiro', segno: 'mira', rosso: true, sulBersaglio: true },
     str_canto_guerra: { gesto: 'potere', segno: 'onde' }
   };
   const mossa = (nome) => ({ scatto: { gesto: 'scatto', segno: 'raggi', andatura: 'scatto' }, disimpegno: { gesto: 'disimpegno', segno: 'fuga', andatura: 'disimpegno' }, schivata: { gesto: 'schivata', segno: 'scudo', andatura: 'schivata' } }[nome] || null);

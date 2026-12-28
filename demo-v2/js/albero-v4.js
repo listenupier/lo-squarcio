@@ -140,7 +140,7 @@
     const p = d.p, vie = STR.perClasse(k), mia = STR.di(p), liv = R5.livClasse(p, k), qui = mia && mia.classe === k;
     const PASSI = [['tre', 'Primo passo', 'strada'], ['sei', '', 'stella'], ['dieci', 'Fino in fondo', 'corona']];
     const titolo = qui ? 'La tua strada' : mia ? 'Strade' : liv < STR.DAL ? `Al livello ${STR.DAL} scegli una strada` : 'Scegli una strada';
-    return `<div class="al4-strade"><h4 class="al4-bivio">${titolo}<small>${qui ? 'il quadrato è gratis, il cerchio costa punti' : mia ? `segui già ${e(mia.nome)}: se ne può avere una` : 'è una specialità: una sola, e al campo si cambia'}</small></h4>
+    return `<div class="al4-strade${vie.length > 2 ? ' tre' : ''}"><h4 class="al4-bivio">${titolo}<small>${qui ? 'il quadrato è gratis, il cerchio costa punti' : mia ? `segui già ${e(mia.nome)}: se ne può avere una` : 'è una specialità: una sola, e al campo si cambia'}</small></h4>
 <div class="al4-riga al4-capi"><span></span>${vie.map((s) => `<button type="button" class="al4-via${mia === s ? ' mia' : ''}" data-u="albero_s:s.${s.id}" aria-pressed="${d.sel === 's.' + s.id}"><b>${e(s.nome)}</b><small>${mia === s ? 'presa' : e(s.breve)}</small></button>`).join('')}</div>
 ${AL.RIGHE.strada.map((l, i) => riga(l, vale, vie.flatMap((s) => { const [passo, nome, ico] = PASSI[i], on = mia === s && vale >= l, x = AL.NODI[k].strade[s.id][i], spenta = Boolean(mia && mia !== s);
     return [{ on, spenta, h: sigillo(d, { k: `s.${s.id}.${passo}`, nome: nome || s.sei.nome, ico, stato: on ? 'preso' : 'chiuso', quadro: 1 }) }, { on: AL.presi(p).includes(x.id), spenta, h: nodo(d, x) }]; }), !i)).join('')}</div>`;
