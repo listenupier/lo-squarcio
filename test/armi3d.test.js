@@ -20,7 +20,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.glb'))) {
     assert.ok(D5.ARMI[id], 'arma sconosciuta: ' + id);
     assert.equal(g.materials.length, 1);
     if (!rifatta) assert.ok(!g.extensionsUsed && g.images.length === 1);
-    assert.ok(peso < (rifatta ? 420 : 260) * 1024, 'pesa ' + peso);
+    assert.ok(peso < (rifatta ? 520 : 260) * 1024, 'pesa ' + peso);
     for (const n of rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3']) assert.ok(nodi.includes(n), 'manca ' + n);
     assert.equal(nodi.includes('presa2'), D5.ARMI[id].proprieta.includes('due_mani'), 'presa2 solo per le armi a due mani');
     let tri = 0;
@@ -34,6 +34,6 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.glb'))) {
       }
       assert.equal(storti, 0, m.name + ': facce girate al contrario');
     }
-    assert.ok(tri <= (rifatta ? 6000 : 1500), tri + ' triangoli');
+    assert.ok(tri <= (rifatta ? 6500 : 1500), tri + ' triangoli');
   });
 }

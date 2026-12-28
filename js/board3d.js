@@ -984,7 +984,7 @@
         if (cosa) corpo.material.color.setScalar(1.6); // le stoffe dei personaggi creati sono più scure della pelle dipinta di Borin
         const geoLieve = cosa ? tieni('corpo3dlieve/' + chi, () => P.geometriaLeggera(THREE, geo, dati)) : geo, dietro = K.pelle(THREE, geoLieve, scuro(), ossa), ombra = K.pelle(THREE, geoLieve, nero(), ossa);
         const inMano = (arma, ferro) => {
-          const rifatta = K.RIFATTE.has(arma.id), nomiArma = rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
+          const rifatta = K.RIFATTE.has(arma.id), nomiArma = rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => { const q = K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)); return K.DI_PIATTO[arma.id] ? q.rotateY(K.DI_PIATTO[arma.id]) : q; });
           const pezzi = [new THREE.Mesh(gArma, rifatta ? ((m) => (viva ? viva.vesteFisica(m) : m))(K.materialeArma(THREE, renderer, ferro, arma.tempra, foto, { hdr: Boolean(viva) })) : vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
           if (arma.grado > 1 && !rifatta) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
           return { pezzi, ombra: new THREE.Mesh(gArma, nero()) };
