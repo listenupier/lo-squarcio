@@ -221,16 +221,20 @@ function apriLobby(code,peer){
   if(m.type==='avanti'){const x=APP.S;if(m.id&&m.id===x?.idPartita&&m.rev>(x.rev||0)&&!(APP.avanti?.rev>=m.rev)){APP.avanti={dev,rev:+m.rev,cap:+m.cap||0,dove:String(m.dove||'').slice(0,30),nome:Object.values(x.pgs).find(p=>p.owner===dev)?.nome||'un altro telefono'};mostraAvanti()}return}
   if(m.type==='copia')return prendiCopia(m,dev);
   if(m.type==='ai_richiesta'){rispostaMaster(m).then(r=>risp(r));return}
-  const e=C.applica(APP.S,m,{dev,master:false});if(e)risp({type:'errore',e});else cambiato()},stato,{peer,occupato:()=>rientra(code)});
+  const e=C.applica(APP.S,m,{dev,master:false});if(e==='nulla')return;if(e)risp({type:'errore',e});else cambiato()},stato,{peer,occupato:()=>rientra(code)});
  clearInterval(tick);tick=setInterval(()=>{if(!APP.S)return;const visto=presenze();if(!C.applica(APP.S,{type:'tick'},{dev:'host'})||visto)cambiato()},2000);
  render();
 }
-function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);const o0=LS.get('sq_ospite')?.S;let detto=false;
- NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){SQ_APP.tavolo?.(m.ver);APP.S=m.S;if(m.ora)APP.scarto=Date.now()-m.ora;
+function entra(code){APP.mode='client';APP.code=code;APP.S=null;LS.set('sq_join',code);const o0=LS.get('sq_ospite')?.S;let detto=false,ultimo=null,coda=false;
+ const riceviStato=m=>{SQ_APP.tavolo?.(m.ver);APP.S=m.S;if(m.ora)APP.scarto=Date.now()-m.ora;
   /* questo telefono ha una copia più avanti di quella al tavolo: lo dice a chi ospita */
   if(!detto){detto=true;const mia=[o0,LS.get('sq_lobby'),ARCH.apri(m.S.idPartita)?.S].filter(x=>piuAvanti(x,m.S)).sort((a,b)=>b.rev-a.rev)[0];APP.piuAvanti=mia||null;
    if(mia){mettiDaParte(SQ_SEGRETI.riapri(JSON.parse(JSON.stringify(mia))));NET.manda({type:'avanti',id:mia.idPartita,rev:mia.rev,cap:mia.c.cap,dove:passoDi(mia)})}}
-  LS.set('sq_ospite',{code,S:m.S});if(!piuAvanti(APP.piuAvanti,m.S)){ARCH.salva(m.S,{code,ruolo:'ospite'});CONTO?.salva(m.S,{code,ruolo:'ospite'})}sync();render()}
+  LS.set('sq_ospite',{code,S:m.S});if(!piuAvanti(APP.piuAvanti,m.S)){ARCH.salva(m.S,{code,ruolo:'ospite'});CONTO?.salva(m.S,{code,ruolo:'ospite'})}sync();render()};
+ NET.client(code,DEV,m=>{if(m?.type==='stato'&&m.S){
+   /* in tanti arrivano molti stati di fila: un telefono lento salta quelli superati e disegna l'ultimo. Nello scontro no: ogni stato porta il suo colpo. */
+   if(!APP.S||APP.S.combat5e||m.S.combat5e){ultimo=null;return riceviStato(m)}
+   ultimo=m;if(!coda){coda=true;setTimeout(()=>{coda=false;const x=ultimo;ultimo=null;if(x&&APP.mode==='client'&&APP.code===code)riceviStato(x)},0)}}
   else if(m?.type==='dammi'){if(APP.piuAvanti)NET.manda({type:'copia',S:APP.piuAvanti})}
   else if(m?.type==='passa'){toast('Il tavolo passa a questo telefono');ricevi()}else if(m?.type==='passaggio')toast('Il tavolo passa a un altro telefono: rientri da solo');
   else if(m?.type==='errore'){SFX.play('errore');toast(m.e);render()}else if(m?.type==='ai_out'){APP.aiRisposta=m.ris;APP.aiLoading=false;render()}},stato);render()}
@@ -265,7 +269,7 @@ async function capoPensa(){
 const perChi=d=>({type:'stato',ver:window.SQ_VERSIONE,ora:Date.now(),S:SQ_SEGRETI.perTelefono(APP.S,d)});
 function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondiPer(perChi);
  if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
-function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
+function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});if(e==='nulla')return;if(e){SFX.play('errore');toast(e);return render()}cambiato()}else NET.manda(a)}
 /* se esce chi ospita, il tavolo resta agli altri */
 function esci(){
  CONTO?.invia().then(()=>CONTO.sincronizza()).then(()=>{if(APP.mode==='home')render()});
