@@ -16,7 +16,7 @@ const SG = require('../js/dnd5e/segni5e.js');
 const DEMO = require('../js/scontro5e-demo.js');
 
 const mappa = () => ({ cols: 12, rows: 9, celle: Array.from({ length: 9 }, () => Array(12).fill(0)) });
-const ARMI = { mago: ['bastone'], ladro: ['stocco'], guerriero: ['mazza'], barbaro: ['mazza'], ranger: ['arco_lungo'], warlock: ['pugnale'] };
+const ARMI = { mago: ['bastone'], ladro: ['stocco'], guerriero: ['mazza'], barbaro: ['mazza'], ranger: ['arco_lungo'], warlock: ['pugnale'], chierico: ['mazza'], stregone: ['pugnale'], bardo: ['stocco'] };
 const eroe = (classe, livello, x, y, extra = {}, id = 'a') => CR.daPg(Object.assign(R5.creaPg({ id, nome: id, razza: 'nano', classe, livello, stats: { FOR: 16, DES: 16, COS: 14, INT: 16, SAG: 14, CAR: 16 }, armi: ARMI[classe], incantesimi: extra.incantesimi || [] }), extra), { x, y });
 const nemico = (x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(NV.scheda('sodd'), { x, y }, uid), { tratto: null, hp: 200, hpMax: 200, ca: 5, taglia: 'media' }, extra);
 const scontro = (...creature) => { let i = 0; return CB.creaScontro({ mappa: mappa(), creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
@@ -226,4 +226,41 @@ test('Patto della soglia: chi ci entra torna da dove era partito; lo Scambio met
   assert.ok(r.eventi.some((e) => e.tipo === 'muovi' && e.x === 4));
   m.ruolo = 'capo'; while (CB.attivo(s) !== a) fai(s, { tipo: 'fine' });
   a.poteri.str_patto_soglia = 1; a.x = 5; a.y = 6; assert.equal(fai(s, { tipo: 'potere', id: 'str_patto_soglia', bersaglio: 'm1' }).errore, 'bersaglio_non_valido');
+});
+
+test('Rintocco: chi viene curato sta su terra sacra, la campana cura i suoi e ferisce i nemici per tre giri', () => {
+  const a = eroe('chierico', 10, 4, 4, { strada: 'rintocco', nodi: ['terra_larga', 'bronzo_pesante'], ...inc('cura_ferite') }), b = eroe('ladro', 5, 4, 5, {}, 'b'), m = nemico(7, 4), s = scontro(a, m, b);
+  b.hp = 5;
+  let r = fai(s, { tipo: 'incantesimo', id: 'cura_ferite', bersaglio: 'b' }); assert.ok(r.ok, r.errore); pulito(r);
+  assert.equal(SG.tutti(s).filter((q) => q.t === 'sacro').length, 5); assert.ok(SG.svantaggio(s.mappa, m, b)); assert.ok(SG.svantaggio(s.mappa, m, a)); assert.equal(SG.svantaggio(s.mappa, a, m), null);
+  r = fai(s, { tipo: 'potere', id: 'str_rintocco' }); assert.ok(r.ok, r.errore); pulito(r); assert.ok(SG.qui(s.mappa, 'campana', 4, 4));
+  m.condizioni.push({ id: 'trattenuto' }, { id: 'stordito' }); a.hp = 5; b.hp = 5;
+  for (let i = 1; i <= 3; i++) { const h = m.hp; passa(s); assert.ok(m.hp < h, 'giro ' + i); assert.ok(a.hp >= 5 + 7 * i, 'cura al giro ' + i); }
+  assert.ok(CO.ha(m, 'spaventato')); assert.equal(SG.tutti(s).filter((q) => q.t === 'campana').length, 0);
+  const h = m.hp; passa(s); assert.equal(m.hp, h);
+});
+
+test('Miccia: una carica per turno, fino a tre; esplodono insieme anche da lontano; chi cade carico le passa', () => {
+  const a = eroe('stregone', 10, 1, 1, { strada: 'miccia', nodi: ['conduce', 'calamita'], ...inc('dardo_fuoco') }), g = eroe('guerriero', 5, 5, 4, {}, 'g'), m = nemico(6, 4), z = nemico(8, 4, 'm2'), s = scontro(a, m, z, g);
+  assert.equal(fai(s, { tipo: 'potere', id: 'str_miccia' }).errore, 'niente_cariche');
+  const spara = () => { s.turno.azione = true; const r = fai(s, { tipo: 'incantesimo', id: 'dardo_fuoco', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r); };
+  spara(); spara(); assert.equal(m.cariche.n, 1);
+  for (let i = 0; i < 4; i++) { s.turno.carica = false; spara(); } assert.equal(m.cariche.n, 3); assert.equal(SG.vista(s).filter((q) => q.t === 'fulmine')[0].n, 3); assert.doesNotThrow(() => JSON.stringify(s));
+  const h = [m.hp, z.hp, g.hp], r = fai(s, { tipo: 'potere', id: 'str_miccia' }); assert.ok(r.ok, r.errore); pulito(r);
+  assert.ok(m.hp < h[0] && z.hp < h[1], 'la Calamita ha tirato vicino il secondo'); assert.equal(z.x, 7); assert.equal(g.hp, h[2], 'i compagni no'); assert.ok(!m.cariche);
+  m.cariche = { n: 2, di: 'a' }; while (CB.attivo(s) !== g) fai(s, { tipo: 'fine' });
+  g.x = m.x - 1; g.y = m.y; const zh = z.hp; fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: 'mazza' }); assert.ok(z.hp < zh, 'la scintilla salta');
+  m.hp = 1; s.turno.azione = true; s.turno.attacchiRimasti = 0; fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: 'mazza' });
+  assert.equal(m.stato, 'morto'); assert.equal(z.cariche.n, 2);
+});
+
+test('Canto storto: la nota toglie la reazione e fa barcollare; chi balla cammina e colpisce i suoi; i capi no', () => {
+  const a = eroe('bardo', 10, 1, 4, { strada: 'canto_storto', nodi: ['barcolla', 'quadriglia'] }), m = nemico(2, 4), z = nemico(6, 4, 'm2'), y = nemico(6, 5, 'm3'), s = scontro(a, m, z, y);
+  let r = fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: 'stocco' }); assert.ok(r.ok, r.errore); pulito(r);
+  assert.equal(m.reazione, false); assert.equal(m.x, 3);
+  assert.equal(CB.azione(s, { tipo: 'potere', id: 'str_canto_storto', bersaglio: 'a' }, { rng: () => 0.5 }).errore, 'bersaglio_non_valido');
+  // primo tiro basso (non resiste), poi colpi alti
+  let i = 0; const h = [z.hp, y.hp]; r = CB.azione(s, { tipo: 'potere', id: 'str_canto_storto', bersaglio: 'm1' }, { rng: () => (i++ ? 0.8 : 0.02) }); assert.ok(r.ok, r.errore); pulito(r);
+  assert.ok(m.x > 3, 'si è mosso'); assert.ok(z.hp < h[0] || y.hp < h[1]); assert.ok(CO.ha(a, 'mira'));
+  a.poteri.str_canto_storto = 1; s.turno.bonus = true; m.ruolo = 'capo'; assert.equal(fai(s, { tipo: 'potere', id: 'str_canto_storto', bersaglio: 'm1' }).errore, 'bersaglio_non_valido');
 });

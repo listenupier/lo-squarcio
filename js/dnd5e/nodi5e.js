@@ -219,7 +219,11 @@
         cenere: [
           ['cenere_addosso', 'Cenere addosso', 'cuore', T.scorza, si('scorza')],
           ['secondo_giudizio', 'Secondo giudizio', 'clessidra', T.due('Giudizio'), usi('str_cenere')],
-          ['giudizio_universale', 'Per tutti', 'fuoco', ...largo('str_cenere', 'Giudizio')]] }
+          ['giudizio_universale', 'Per tutti', 'fuoco', ...largo('str_cenere', 'Giudizio')]],
+        rintocco: [
+          ['terra_larga', 'Fin dove arriva la voce', 'terra', 'La terra sacra copre anche le quattro caselle attorno.', si('sacro_largo')],
+          ['bronzo_pesante', 'Bronzo pesante', 'giro', 'La campana si sente da 3 caselle invece di 2.', si('campana_larga')],
+          ['due_campane', 'Due campane', 'clessidra', T.due('Campana'), usi('str_rintocco')]] }
     },
 
     paladino: {
@@ -310,6 +314,10 @@
           ['non_mi_bruci', 'Non mi bruci', 'fuoco', 'Fuoco, freddo e fulmine ti tolgono metà Sangue.', resiste('fuoco', 'freddo', 'fulmine')],
           ['bolle_ancora', 'Bolle ancora', 'clessidra', T.due('Il sangue bolle'), usi('str_sangue_caldo')],
           ['trabocca', 'Trabocca', 'giro', ...largo('str_sangue_caldo', 'Il sangue bolle')]],
+        miccia: [
+          ['conduce', 'Conduce', 'doppio', 'Una volta per turno, quando qualcuno colpisce con un\'arma un nemico carico, una scintilla salta su un altro nemico vicino: 1 dado da 6.', si('conduce')],
+          ['calamita', 'Calamita', 'stella', 'Un attimo prima di esplodere, chi è carico attira di una casella i nemici a 2 caselle da lui.', si('calamita')],
+          ['ancora_adesso', 'Adesso, ancora', 'clessidra', T.due('Adesso'), usi('str_miccia')]],
         vena_storta: [
           ['per_un_pelo', 'Per un pelo', 'scudo', T.ca, uno('ca')],
           ['due_dadi', 'Due dadi rubati', 'clessidra', T.due('Dado rubato'), usi('str_vena_storta')],
@@ -378,7 +386,11 @@
         canto_funebre: [
           ['ne_canto_uno', 'Ne canto uno', 'goccia', T.scorza, si('scorza')],
           ['secondo_lamento', 'Secondo lamento', 'clessidra', T.due('Lamento'), usi('str_canto_funebre')],
-          ['per_tutti_voi', 'Per tutti voi', 'giro', ...largo('str_canto_funebre', 'Lamento')]] }
+          ['per_tutti_voi', 'Per tutti voi', 'giro', ...largo('str_canto_funebre', 'Lamento')]],
+        canto_storto: [
+          ['barcolla', 'Barcolla', 'passo', 'Il primo nemico che ferisci in ogni tuo turno finisce anche una casella più lontano da te, pure nel fuoco o in un laccio. I capi no.', si('barcolla')],
+          ['quadriglia', 'Quadriglia', 'doppio', 'Chi balla colpisce due dei suoi, se li ha a portata.', si('bis')],
+          ['non_smettere', 'Non smettere', 'clessidra', T.due('Balla'), usi('str_canto_storto')]] }
     },
 
     druido: {

@@ -86,4 +86,4 @@ Trappole: busto e giubba NON si alleggeriscono (tetto in `SNELLI` sopra i loro t
 Le altre sette stanno in `corazze.py` (sagoma e colore diversi per ognuna, per riconoscerle dall'alto); `corazze.maniche()` rifà le due stoffe delle maniche. Figure del negozio: `foto_armature.js`, dagli stessi pezzi. Scudi: `scudi.py` e `forma()` in `js/scudo3d.js`, quattro forme secondo il peso dell'armatura.
 
 ## Teste di bestia e pezzi di razza (28 dic)
-`bestie.py` fa le forme (testa dell'uomo lucertola, coda, zanne del bugbear, dischi del ferrato); `pezzi_soli.py <nomi>` riscrive solo quelle, `corpi_soli.py <razze>` solo corpi e pelli. Le razze con il muso stanno in `MUSI` di `js/dnd5e/aspetto5e.js` e in `MUSO` di `js/persona3d.js`: niente elmo, capelli, barba.
+`bestie.py` fa le forme (teste di uomo lucertola, coboldo, kenku e tabaxi, code, zanne del bugbear, dischi del ferrato); `pezzi_soli.py <nomi>` riscrive solo quelle, `corpi_soli.py <razze>` solo corpi e pelli. Le razze con il muso stanno in `MUSI` di `js/dnd5e/aspetto5e.js` e in `MUSO` di `js/persona3d.js`: niente elmo, capelli, barba.
