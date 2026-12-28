@@ -96,3 +96,14 @@ def guscio(punti, rx, ry, a0, a1, q=1, n=11, passi=30, dorso=(0, 1, 0), alza=.01
 def corteccia(base, seme, L=512):
     """legno vecchio: solchi lunghi nel verso del ramo (x), larghi e pochi"""
     c, n = macchie(base, seme, .16, .06); y, x = np.mgrid[0:L, 0:L].astype('f4') / L; k = np.abs(np.sin((y * 9 + .35 * n[0] + .10 * n[1]) * np.pi)) ** .6; c = N.rilievo(cv2.GaussianBlur((.55 * k + .05 * n[2]).astype('f4'), (0, 0), 1.4), c * (.45 + .6 * k)[..., None], 1.1); return c, n
+
+
+def corda(punti, r, q=1, passi=None, lati=7, giri=26, dentro=(0, 0, 1, 1), chiusa=False):
+    """fune a tre trefoli: il giro si vede nella forma, non solo nel disegno"""
+    p = np.array(punti, float); return tubo(p, r, n=lati, passi=passi or 6 * len(p), q=q, dorso=(.1, .2, 1), dentro=dentro, forma=lambda P, S, A, C: C + (P - C) * (1 + .20 * np.cos(3 * A + giri * S * 3))[..., None])
+
+
+def ciuffi(c, punti, versi, lungo, largo, ossa, g, q=0, dentro=(0, 0, 1, 1), piega=.35, netto=6.):
+    """pelo bagnato: lamelle a punta, a due facce. punti = attacchi, versi = dove cadono"""
+    for p, v in zip(punti, versi):
+        v = uno(v + g.normal(size=3) * .18); l = lungo * (.6 + .8 * g.random()); f = uno(np.cross(v, g.normal(size=3))) * largo * (.7 + .6 * g.random()); n = np.cross(v, uno(f)); P = np.array([[p + v * l * t + n * piega * l * t * t + f * (1 - t) ** .7 * e for e in (-1, 1)] for t in (0, .55, 1.)]); c.metti(foglio(P, q, dentro), ossa, netto); c.metti(foglio(P - n * .0015, q, dentro, True), ossa, netto)
