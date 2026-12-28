@@ -22,12 +22,12 @@ const LUOGHI={
   mistero:'Scoprite che cosa sale da qui sotto',
   capito:'Salgono dal condotto, e la grata che lo chiudeva non ha più i perni. Trovateli e richiudetela.',
   stanze:{
-   a:{nome:'La cella',dietro:''},
-   c:{nome:'Il corridoio dei ganci',dietro:'Catene che oscillano piano. Non c\'è vento.',entra:'Il corridoio è basso. I ganci dondolano come se qualcuno fosse appena passato.'},
-   d:{nome:'Il deposito dei sacchi',dietro:'Tela che striscia sulla pietra.',entra:'I sacchi sono impilati fino al soffitto. Uno respira, ed è troppo piccolo per essere un sacco.'},
-   e:{nome:'La stanza dei registri',dietro:'Odore di inchiostro e di cenere bagnata.',entra:'Scaffali di registri, tutti con la stessa scrittura. L\'inchiostro dell\'ultima pagina è ancora lucido.'},
-   g:{nome:'Il lavatoio',dietro:'Una goccia. Poi un\'altra, più vicina.',entra:'La vasca di pietra è piena fino all\'orlo di acqua scura. Il pavimento è in pendenza verso lo scolo.'},
-   f:{nome:'Il condotto',dietro:'Qualcosa di pesante sale un gradino alla volta.',entra:'In fondo si apre il condotto. La grata che lo chiudeva pende da un lato: ecco da dove salgono.'}},
+   a:{nome:'La cella',suolo:'paglia',dietro:''},
+   c:{nome:'Il corridoio dei ganci',suolo:'mattoni',dietro:'Catene che oscillano piano. Non c\'è vento.',entra:'Il corridoio è basso. I ganci dondolano come se qualcuno fosse appena passato.'},
+   d:{nome:'Il deposito dei sacchi',suolo:'terra',dietro:'Tela che striscia sulla pietra.',entra:'I sacchi sono impilati fino al soffitto. Uno respira, ed è troppo piccolo per essere un sacco.'},
+   e:{nome:'La stanza dei registri',suolo:'tappeto',dietro:'Odore di inchiostro e di cenere bagnata.',entra:'Scaffali di registri, tutti con la stessa scrittura. L\'inchiostro dell\'ultima pagina è ancora lucido.'},
+   g:{nome:'Il lavatoio',suolo:'piastrelle',dietro:'Una goccia. Poi un\'altra, più vicina.',entra:'La vasca di pietra è piena fino all\'orlo di acqua scura. Il pavimento è in pendenza verso lo scolo.'},
+   f:{nome:'Il condotto',suolo:'melma',dietro:'Qualcosa di pesante sale un gradino alla volta.',entra:'In fondo si apre il condotto. La grata che lo chiudeva pende da un lato: ecco da dove salgono.'}},
   /* dove aspettano i nemici, nell'ordine in cui si aggiungono */
   tane:['d','f','f','e','f','g','f'],
   botola:{x:8,y:4,nome:'la botola del corridoio'},
@@ -77,12 +77,25 @@ const LUOGHI={
    {a:16,fa:'assalto',prima:'si aprono tutte le porte',testo:'Le porte si aprono tutte insieme, da sole.'},
    {a:23,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola non fa più in tempo a richiudersi.'},
    {a:36,fa:'perso',prima:'il condotto si svuota, e per voi è finita',testo:'Dal condotto salgono tutti insieme. Vi trovate sulla scala senza ricordare chi ha gridato di correre.'}],
+  /* dove si riempie un secchio */
+  acqua:[{x:7,y:8}],
+  /* quando tocca al Baratro, un mostro può fare altro che attaccare. peso: quanto spesso (attaccare vale 5) */
+  umori:[
+   {id:'attacca',peso:5},
+   {id:'avvicina',peso:2,parola:'si avvicina',testo:'{m} si avvicina e si ferma. Aspetta che alziate gli occhi.'},
+   {id:'fissa',peso:1,parola:'vi guarda',testo:'{m} non si muove. Vi guarda, uno alla volta.'},
+   {id:'sfonda',peso:1,parola:'la porta',testo:'{m} non cerca voi: va alla porta.'},
+   {id:'spegne',peso:1,parola:'buio',testo:'{m} chiude la mano sulla lampada. Si sente friggere, poi non si vede più niente.'},
+   {id:'chiama',peso:1,parola:'allarme +1',testo:'{m} batte tre volte sul muro. Da sotto rispondono.'},
+   {id:'beve',peso:2,parola:'si richiude',testo:'{m} si infila le dita nel taglio e lo richiude.'}],
   /* tra un allarme e l'altro il luogo prepara qualcosa di piccolo: si annuncia un giro prima (prima), succede a fine giro. da = in quanti bisogna essere */
   segnali:[
    {id:'ganci',fa:'ganci',stanza:'c',danno:[1,4,1],cd:12,prima:'i ganci falciano il corridoio',testo:'I ganci del corridoio partono tutti insieme.'},
    {id:'acqua',fa:'paura',stanza:'g',peso:1,cosa:'il volto sotto l\'acqua',prima:'qualcosa sale a galla nel lavatoio',testo:'L\'acqua della vasca si alza, piano, nella forma di un viso.'},
    {id:'riga',fa:'riga',stanza:'e',peso:1,cosa:'la riga che si scrive da sola',prima:'sui registri compare una riga nuova: chi è lì la legge',testo:'Sui registri la penna si muove da sola.'},
    {id:'voce',fa:'voce',peso:1,da:2,cosa:'la voce che lo chiama',prima:'una voce chiama chi è solo',testo:'Una voce chiama per nome chi è rimasto solo.'},
+   {id:'olio',fa:'fuoco',stanza:'d',prima:'una lampada sta per cadere sui sacchi',testo:'La lampada si stacca. I sacchi prendono fuoco come se aspettassero.'},
+   {id:'carta',fa:'fuoco',stanza:'e',prima:'nella stanza dei registri si sente odore di bruciato',testo:'Un registro si accende da solo, dalla riga che parla di voi.'},
    {id:'colpo',fa:'chiude',prima:'una porta sta per chiudersi',testo:'Una porta sbatte, senza vento.'},
    {id:'niente',fa:'niente',prima:'tutto tace',testo:'Per un momento non si muove niente. Contate i respiri: ce n\'è uno in più.'}],
   vinto:'La grata scende di colpo e i perni tengono. Sotto, qualcosa spinge una volta sola. Poi se ne va.'}

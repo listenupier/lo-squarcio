@@ -1946,8 +1946,27 @@
       if (viva) viva.materie(mesh.geometry, tela.image, true);
       mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
       mesh.frustumCulled = false;
-      mapGroup.add(mesh, E3().coperchi(THREE, mappa, l));
-      return [mesh];
+      mapGroup.add(mesh, E3().coperchi(THREE, mappa, l), E3().suoli(THREE, mappa, l, isMobile ? 48 : 72), E3().fuochi(THREE, mappa, l), ...E3().nomi(THREE, mappa, l, () => (root.innerHeight < 560 ? 0.26 : 0.94)));
+      const cose = viva && mettiCoseVere(mappa, l);
+      return cose ? [mesh, cose] : [mesh];
+    }
+    /* i modelli veri delle cose: finché non sono arrivati restano i blocchi, poi la mappa si ridisegna una volta sola */
+    function mettiCoseVere(mappa, l) {
+      const V = root.SQ_ARREDI_STANZE;
+      if (!V) return null;
+      if (!V.pronti()) {
+        V.carica(isMobile).then(() => { if (state.luogo) arrivato(); }, () => {}); // senza pacchetto restano i blocchi: si gioca lo stesso
+        return null;
+      }
+      const { cols, rows } = mappa, dati = V.pronti(), foglio = new THREE.CanvasTexture(dati.foglio);
+      foglio.anisotropy = 4;
+      const cose = V.elenco(state.mappa, root.SQ_ESPLORA_V2.LUOGHI[mappa.id.replace(/^luogo-/, '')], l);
+      if (!cose.length) return null;
+      const mesh = new THREE.Mesh(V.geometria(THREE, dati, cose), S4().vesteScena(new THREE.MeshLambertMaterial({ map: foglio, transparent: true, side: THREE.DoubleSide }), { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva, vero: true }));
+      mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
+      mesh.frustumCulled = false;
+      mapGroup.add(mesh);
+      return mesh;
     }
     /* si apre una porta: la mappa si ridisegna e il nero sopra la stanza nuova si dissolve */
     function aggiornaLuogo(l) {
@@ -2044,6 +2063,7 @@
         if (o.forte) riempi(o.celle, o.colore, 0.16, cols, rows);
         disegnaConfine(o.celle, cols, rows, { colore: o.colore, opacita: o.forte ? 0.95 : 0.6, spesso: o.forte ? 0.07 : 0.045, tratteggio: !o.forte });
       }
+      for (const o of aStanze() ? E3().gettoni(state.luogo) : []) { const s = E3().gettone(THREE, o), wp = gridToWorld(o.x, o.y, cols, rows, TILE_SIZE); s.position.x = wp.x; s.position.z = wp.z; highlightGroup.add(s); }
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
       else disegnaConfine(celleMovimento, cols, rows);

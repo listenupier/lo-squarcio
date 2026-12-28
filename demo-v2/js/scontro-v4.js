@@ -102,8 +102,16 @@
   for (const i of ASSET.icone) { const [dove, n] = i.split('/'); if (dove === 'poteri') POTERI.add(n); if (dove === 'incantesimi') INCANTESIMI.add(n); }
   const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const OCCHIO = '<i class="sv4-ico sv4-occhio" aria-hidden="true"></i>';
+  /* lo stesso segno che la cosa ha sulla mappa: si legge una volta e vale per tutt'e due */
+  function segnoDi(k) {
+    const E3 = root.SQ_ESPLORA3D || (typeof require === 'function' ? require('./esplora3d.js') : null), [a, b] = String(k || '').split(':');
+    const t = { por: 'porta', esa: 'punto', fre: 'punto', sce: 'scelta', dom: 'persona' }[a] || (a === 'ges' && { origlia: 'porta', sbarra: 'sbarrata', assisti: 'lanterna', stacca: 'lanterna', appicca: 'fuoco', secchio: 'acqua', spegni: 'acqua' }[b]);
+    return t && E3 ? `<svg class="sv4-ico" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="color:${E3.TINTA_SEGNO[t]}"><path d="${E3.GLIFI[t]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '';
+  }
   function iconaPotere(k, nome) {
     if (/^(ind:|ges:(occhi|copri|respira))/.test(k || '')) return OCCHIO;
+    const segno = segnoDi(k);
+    if (segno) return segno;
     const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca', dom: 'scheda', ind: 'cerca', ges: /sbarra|origlia/.test(k) ? 'porta' : 'cerca' }[String(k || '').split(':')[0]];
     if (dove) return `<img class="sv4-ico" src="art/icone/menu/${dove}.svg" alt="" width="24" height="24">`;
     const dono = (root.SQ_DONI5E || (typeof require === 'function' ? require('./dnd5e/doni5e.js') : null))?.def(String(k || '').slice(4));
@@ -240,19 +248,20 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
   /* ctx: { titolo, ultimo (l'ultimo dado rotola: niente esito), div, pan, sc, messaggio (html), consiglio (html), fine (html), scossa, suono, esci } */
   /* una riga sotto il titolo: obiettivo diverso dal solito e regola dello strato */
   const avviso4 = (v) => [v.obiettivo !== 'Abbatteteli tutti' && v.obiettivo, v.regola].filter(Boolean).join(' · ');
-  /* luoghi a stanze: il giro ha tre tempi, e si vede sempre a quale siete */
-  const FASI = [['eroi', 'Eroi'], ['mostri', 'Mostri'], ['luogo', 'Il luogo']];
+  /* luoghi a stanze: il giro ha due tempi, prima voi e poi il Baratro (che non sempre fa qualcosa), e si vede sempre a quale siete */
+  const FASI = [['eroi', 'Eroi'], ['mostri', 'Il Baratro']];
   const strisciaFasi = (ora) => `<p class="sv4-fasi">${FASI.map(([k, n]) => (k === ora ? `<b aria-current="step">${n}</b>` : `<span>${n}</span>`)).join('')}</p>`;
   /* i cartelli da aprire al cambio di fase, in ordine. «prima» e chiaveFase dicono a che punto era l'ultima schermata.
      Se i mostri si sono solo mossi non c'è un dado che li annunci: il loro cartello passa comunque, prima di quello degli eroi */
   const chiaveFase = (v, fase) => `${v.round}:${fase}`;
   function cartelli(prima, v, fase) {
     if (!v || !v.luogo || v.esito || !prima || prima === chiaveFase(v, fase)) return [];
-    const [giro, era] = prima.split(':'), mostri = { fase: 'mostri', sopra: '', titolo: 'Fase dei mostri', testo: '' };
-    if (fase === 'mostri') return [mostri];
-    const d = v.luogo.detto && v.luogo.detto.giro === v.round ? v.luogo.detto.testo : '';
-    const eroi = { fase: 'eroi', sopra: `Giro ${v.round}`, titolo: 'Fase degli eroi', testo: d };
-    return era !== 'mostri' && Number(giro) !== v.round && v.nemici > 0 ? [mostri, eroi] : [eroi];
+    const [giro, era] = prima.split(':'), d = v.luogo.detto && v.luogo.detto.giro === v.round ? v.luogo.detto.testo : '';
+    const baratro = (testo) => ({ fase: 'mostri', sopra: '', titolo: 'Il Baratro', testo }), eroi = (testo) => ({ fase: 'eroi', sopra: `Giro ${v.round}`, titolo: 'Tocca agli eroi', testo });
+    if (fase === 'mostri') return [baratro('')];
+    // se c'è stato un dado il Baratro si è già annunciato: quello che è successo dopo lo dice il cartello degli eroi
+    if (era === 'mostri' || Number(giro) === v.round) return [eroi(d)];
+    return [baratro(d || (v.nemici > 0 ? '' : 'Non si muove niente.')), eroi('')];
   }
   function vista(v, ctx) {
     const r = v.risorse || {};

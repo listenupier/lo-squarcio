@@ -199,7 +199,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     colore=mix(colore,mC*(.92+.16*grana)*(1.+.5*metallo*(1.-ruggine)),ha);ruvido=mix(ruvido,mix(mR.b,.42,metallo*(1.-ruggine)*.7),ha);
     nR=normalize(mix(nR,fotoN(mR.xy,mU,mV,nB,1.),ha*.7));}`;
   /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight. foto: null o { due } */
-  const LUCE_SCENA = (pavimento, foto) => `
+  const LUCE_SCENA = (pavimento, foto, vero) => `
     {vec3 nB=normalize(vNorma+1e-5),vista=normalize(OCCHIO-vMondo),nR=nB,colore;float ruvido,ferro=0.,ao=1.;
     vec2 qG=nP3(nB,vMondo);float macchia=strati(qG),grana=nF(qG*41.)*.6+nF(qG*97.)*.4;
     ${pavimento ? `
@@ -247,6 +247,9 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     ferro=metallo*(1.-ruggine);
     ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+osso*(.62+.2*grana)+carne*(.34+.3*grana)+verde*.82+metallo*mix(.30+.2*grana,.85,ruggine);
     ${foto ? FOTO_ARREDI : ''}
+    ${vero ? `// modelli con la loro foto: colore e disegno restano i loro, qui si aggiungono solo rilievo, ruvidezza e metallo
+    colore=min(lineare(diffuseColor.rgb)*2.1+.012,vec3(.62))*(.9+.2*grana);ao=1.;ferro=metallo*.55;ruvido=mix(ruvido,.62,metallo*.6);
+    nR=normalize(abs(det)*nB-sign(det)*(dFdx(lume0)*r1+dFdy(lume0)*r2)*.022);` : ''}
     float spigolo=smoothstep(.25,1.1,length(fwidth(nB)))*(1.-corda);
     colore=mix(colore,colore*1.7+.015,spigolo*.45);ruvido=mix(ruvido,ruvido*.75,spigolo*metallo);
     colore*=mix(1.,.45,smoothstep(.30,.0,vMondo.y)*(.5+.5*macchia));                          // sporco vicino a terra
@@ -257,6 +260,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     float ombra=${n(GRAFICA.ombra)}*mix(.6,1.,chiaro);
     vec3 luce=opaco*uFredda*ombra*(.45+.55*nR.y)*ao*3.;
     vec3 rif=reflect(-vista,nR);float nv=max(dot(nR,vista),0.);
+    ${vero ? `luce+=opaco*mix(uFredda,vec3(1.,.86,.7),.7)*${n(GRAFICA.schiarita)}*3.2*nv*mix(.5,1.,chiaro); // la luce viene da dietro: senza questo il lato verso chi guarda sarebbe nero` : ''}
         vec4 cotte=texture2D(uOmbre,areaF(vMondo.xz${pavimento ? '' : '+nB.xz*.22'}));
     // quanta luce del luogo passa davvero: la mappa delle ombre, ripulita dalla luce piatta
     float sole=smoothstep(.12,.8,chiaroreV(reflectedLight.directDiffuse)/max(chiaroreV(diffuseColor.rgb)*max(dot(nB,normalize(uFuochi[0].xyz)),.08),.002));${pavimento ? '\n    sole*=mix(1.,texture2D(uVive,areaF(vMondo.xz)).r,dritto); // chi sta in piedi toglie solo la luce del luogo: accanto a una lanterna la sua ombra si riempie' : ''}
