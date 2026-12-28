@@ -197,7 +197,7 @@
   function figuraHtml(f) {
     const im = (l, c) => `<img class="te-im ${c}" src="${esc(url(l))}" alt="" draggable="false">`, tutte = (c) => im(f.fronte, 'te-fr') + (f.retro ? im(f.retro, 'te-re') : '') + (f.parla ? im(f.parla, 'te-pa') : '');
     if (f.busto) return `<div class="te-fig te-npc te-busto${f.buio ? ' te-scuro' : ''}" style="--alto:${f.alto}"><div class="te-corpo">${tutte()}</div></div>`;
-    return `<div class="te-fig ${f.npc ? 'te-npc' : 'te-eroe'}${f.provvisoria ? ' te-sagoma' : f.buio ? ' te-scuro' : ''}" data-k="${esc(f.k)}"><i class="te-piedi"></i><div class="te-stesa">${tutte()}</div><div class="te-corpo"><div class="te-giro">${tutte()}</div></div>${f.nome && !f.npc ? `<span class="te-nome">${esc(f.nome)}<i style="--v:${f.vita}"></i></span>` : ''}</div>`;
+    return `<div class="te-fig ${f.npc ? 'te-npc' : 'te-eroe'}${f.provvisoria ? ' te-sagoma' : f.buio ? ' te-scuro' : ''}" data-k="${esc(f.k)}"${f.colore ? ` style="--colore:${f.colore}"` : ''}><i class="te-piedi"></i><div class="te-stesa">${tutte()}</div><div class="te-corpo"><div class="te-giro">${tutte()}</div></div>${f.nome && !f.npc ? `<span class="te-nome">${esc(f.nome)}<i style="--v:${f.vita}"></i></span>` : ''}</div>`;
   }
   /* mette la figura dove dicono i suoi piedi: grandezza, luce e ombra vengono dal posto */
   function posa(f) {

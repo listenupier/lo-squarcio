@@ -831,7 +831,7 @@ function vistaTeatro(){
  const eroi=s.membri.map(id=>s.pgs[id]).filter(p=>p&&p.stato!=='morto'&&p.stato!=='caduto').map(p=>({k:p.id,nome:p.nome,vita:Math.max(0,Math.min(1,p.hp/(SQ.hpMax(p)||1))).toFixed(2),...figuraDi(p)}));
  const voce=(sc.dialogo||[])[0],nome=riga.chi===undefined?voce?.nome:riga.chi,fig=nome&&reg.FIGURE[nome],npc=fig&&(!fig.provvisoria||fig.intera)?{...fig,nome}:null,e=c.esito;
  return {scena:sc.id,io:mio()?.id||null,miei:s.membri.filter(id=>s.pgs[id]?.owner===DEV),passi:c.passi?.scena===sc.id?c.passi.p:{},disegno:img,fondo:IMG.url(img),bordo:/^(sfondo|cap)_/.test(img),eroi,npc,
-  battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:null,ambiente:riga.guarda||((sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):''),
+  battuta:voce?{nome:voce.nome,testo:'«'+C.testo(s,voce.battuta)+'»'}:riga.dice?{nome,testo:'«'+riga.dice+'»'}:null,ambiente:riga.guarda||((sc.ambiente||[])[0]?C.testo(s,sc.ambiente[0]):''),
   esito:e?{scelta:e.scelta,ok:!!e.ok,chi:eroi.find(x=>x.nome===e.chi)?.k||C.lettore(s)?.id,atto:T.attoScelta(sc.id,sc.scelte,e.scelta)}:null};
 }
 /* gioco di squadra (js/giochi.js): prende tutto lo schermo finché non finisce e chi guarda non tocca «Avanti» */
