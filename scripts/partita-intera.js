@@ -23,7 +23,7 @@ const CORRI = ([k, inizio]) => { // tutti dallo stesso istante: chi apre dopo no
 const PERSONA = (seme) => {
   const X = window.__x, C = window.SQ_C, L5 = window.SQ_LIVE5E, vede = (e) => e && !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
   const $ = (s) => [...document.querySelectorAll(s)].find(vede), tocca = (s) => { const e = typeof s === 'string' ? $(s) : s; if (!e) return false; e.click(); return true; };
-  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0, porte: 0, cose: 0, doni: 0, doniAmici: 0 }), gia = {};
+  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0, porte: 0, cose: 0, gesti: 0, doni: 0, doniAmici: 0 }), gia = {};
   const dado = (n, t) => { let h = seme; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % n; };
   let ultimo = 0, turnoMio = '';
   const mossa = () => {
@@ -67,6 +67,9 @@ const PERSONA = (seme) => {
       gia.donoAmico = Object.values(s.creature).some((o) => o.lato === 'pg' && o.id !== io && o.x === q.x && o.y === q.y); return X.toccaMappa({ x: q.x, y: q.y });
     }
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
+    // i gesti dei luoghi a stanze: uno a caso fra quelli proposti (sbarra la porta solo chi è malconcio, se no chiude fuori i compagni), una volta per turno, come farebbe chi li prova
+    const ges = s.turno.gesto && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter((e) => vede(e) && (!/sbarra/.test(e.dataset.u) || me.hp < me.hpMax / 2)); gia['ges' + g] = 1;
+    if (ges && ges.length) { conta.gesti++; return void ges[dado(ges.length, g)].click(); }
     if (bersaglio) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
     if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {
@@ -104,7 +107,7 @@ srv.listen(0, async () => {
     await foto(p, `entra-${i + 1}`);
     if (!await p.locator('.c5-via').first().isVisible().catch(() => false)) await premi(p, i ? '[data-u=nuovo_pg],[data-u="tab:scheda"]' : '[data-u=nuovo_pg]');
     await p.waitForTimeout(400);
-    while (!await p.locator('#pn').isVisible().catch(() => false)) { const c = p.locator('.c5-link', { hasText: 'A caso' }).first(); if (await c.isVisible().catch(() => false)) await c.click(); await premi(p, '.c5-via'); await p.waitForTimeout(150); }
+    for (let k = 0; k < 8 && !await p.locator('#pn').isVisible().catch(() => false); k++) { const c = p.locator('.c5-link', { hasText: 'A caso' }).first(); if (await c.isVisible().catch(() => false)) await c.click(); await premi(p, '.c5-via'); await p.waitForTimeout(150); }
     await p.fill('#pn', ['Ada', 'Bruno', 'Ciro', 'Dora', 'Elio', 'Fosca', 'Gino', 'Ida'][i]); await foto(p, `crea-${i + 1}`);
     await premi(p, i ? '.c5-via' : '.c5-amici'); await p.waitForFunction((n) => window.__x.APP.S?.membri.length === n, i + 1, { timeout: 15000 });
     codice = codice || await p.evaluate(() => window.__x.APP.code);

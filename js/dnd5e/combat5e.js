@@ -102,7 +102,8 @@
   // lo scontro come lo vede un eroe del gruppo prima della sua prima mossa: solo da guardare, non cambia niente
   function conAttivo(s, id) {
     if (attivo(s).id === id || !blocco(s).includes(id)) return s;
-    return { ...s, ordine: ordineCon(s, id), turno: (s.sospesi && s.sospesi[id]) || turnoDi(s.creature[id]) };
+    const nuovo = () => { const t = turnoDi(s.creature[id]); return s.esplora ? { ...t, gesto: true } : t; };
+    return { ...s, ordine: ordineCon(s, id), turno: (s.sospesi && s.sospesi[id]) || nuovo() };
   }
   function passaA(s, id, opts = {}) {
     if (attivo(s).id === id) return ok();
@@ -628,6 +629,7 @@
     CO.scadenze(lista(s), 'inizio', c.id);
     PV.nuovoTurno(lista(s).filter((x) => !(s.sospesi && s.sospesi[x.id]))); // chi ha il turno a metà non ricomincia
     s.turno = turnoDi(c);
+    if (s.esplora && eroe(c)) s.turno.gesto = true;
     emetti(s, eventi, { tipo: 'turno', id: c.id, round: s.round });
     RP.inizioTurno(s, c, eventi, { emetti });
     SP.inizioTurno(s, c, eventi, { emetti });
@@ -781,6 +783,7 @@
         continue;
       }
       if (c.stato !== 'attivo') continue;
+      if (c.colto) { CO.scadenze(lista(s), 'inizio', c.id); CO.tickTurni(c); emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'colto di sorpresa', testo: `${c.nome} non ha ancora capito che cosa succede.` }); continue; }
       entraInTurno(s, eventi, rng);
       return;
     }
@@ -811,7 +814,17 @@
     return r;
   }
 
+  /* luoghi a stanze: ogni eroe ha anche un gesto, una seconda azione che non può essere un attacco. Si spende prima dell'azione */
   function eseguiAzione(s, mossa, opts = {}) {
+    const t = s.turno, prima = t && s.esplora && t.gesto && ES.GESTI.has(mossa.tipo) ? { azione: t.azione, attacchiRimasti: t.attacchiRimasti } : null;
+    if (!prima) return esegui(s, mossa, opts);
+    t.azione = true;
+    const r = esegui(s, mossa, opts);
+    if (r.ok && !t.azione) t.gesto = false;
+    Object.assign(t, prima);
+    return r;
+  }
+  function esegui(s, mossa, opts = {}) {
     const rng = opts.rng || Math.random;
     if (s.finito) return ko('scontro_finito');
     const c = attivo(s);
@@ -843,6 +856,11 @@
         return ES.apri(s, c, mossa, eventi, rng, { emetti, ok, ko });
       case 'esamina':
         return ES.esamina(s, c, mossa, eventi, rng, { emetti, vinci: vinciSe, ok, ko });
+      case 'origlia':
+      case 'sbarra':
+      case 'assisti':
+      case 'respira':
+        return ES.gesto(s, c, mossa, eventi, rng, { emetti, ok, ko });
       case 'annuncia':
         return ST.annuncia(s, c, eventi, { emetti, ok, ko });
       case 'colpo_annunciato':

@@ -29,7 +29,7 @@ const U = 'http://127.0.0.1:8802/';
   dici('Chrome lo considera installabile', !veri.length, veri.map((x) => x.errorId).join());
   const v1 = await ver(A);
 
-  dir = null; const t0 = Date.now(); await A.reload(); await A.waitForSelector('.hv-fig');
+  dir = null; const t0 = Date.now(); await A.reload(); await A.waitForSelector('.hv-fig'); await A.waitForTimeout(1500);
   dici('senza rete la home si apre', await A.evaluate(() => [...document.querySelectorAll('.hv-fig,.hv-logo img')].every((i) => i.complete && i.naturalWidth)), (Date.now() - t0) + ' ms');
 
   /* chi gioca a lungo: tavolo aperto con la versione 1 */
@@ -43,7 +43,7 @@ const U = 'http://127.0.0.1:8802/';
   dir = V2; byte = 0; await D.reload(); dici('poi la versione giusta arriva da sola all\'apertura', await passata(D), Math.round(byte / 1024) + ' KB scaricati');
 
   dici('chi è a metà partita non viene toccato', await ver(A) === v1);
-  const B = await tel(); await B.goto(U + '?t=' + codice); await B.click('[data-u="entra"]');
+  const B = await tel(); await B.goto(U + '?t=' + codice); // il link d'invito fa entrare da solo
   dici('chi ospita vede l\'avviso quando arriva un telefono più nuovo', await attendi(A, () => /versione più nuova/.test(document.querySelector('#agg')?.textContent || '')));
   await A.screenshot({ path: '/tmp/avviso.png' });
   await A.click('#agg .bt');
