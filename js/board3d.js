@@ -16,6 +16,7 @@
   /* fluidità: si misura l'intervallo tra un fotogramma e l'altro mentre qualcosa si muove (comprende la scheda grafica,
      che il solo tempo di disegno non vede) e, se è lento, la resa scende di un gradino alla volta */
   const LENTO_MS = 26;       // sotto i 38 fotogrammi al secondo circa
+  const PESANTE_MS = 42; // sotto circa 24 fotogrammi al secondo anche alla resa minima: via i corpi 3D
   const CAMPIONE = 14;       // fotogrammi per ogni misura
   const LIVELLI = [
     { densita: 2, ombre: true, luci: 3, lumi: true, contorno: true },
@@ -248,7 +249,9 @@
       campioni = [];
       if (mediana <= LENTO_MS) return false;
       if (!primaMisura) primaMisura = mediana;
-      if (r.livello < ultimo) { r.livello += 1; r.piatte = r.livello === ultimo; salta = 4; return true; } // piatte: qui i corpi 3D pesano troppo, si torna alle figure dipinte
+      if (r.livello < ultimo) { r.livello += 1; salta = 4; return true; }
+      // resa minima e ancora a scatti: pesano i corpi 3D, si torna alle figure piatte. Un telefono fermo a 30 al secondo (risparmio energetico) li tiene
+      if (!r.piatte && mediana > PESANTE_MS) { r.piatte = true; salta = 4; return true; }
       r.fermo = true;
       if (inizio < ultimo && mediana > primaMisura * 0.85) { r.livello = inizio; r.piatte = false; return true; }
       return false;

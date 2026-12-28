@@ -292,3 +292,10 @@ test('creaRegolatore: su un telefono molto lento bastano poche animazioni brevi 
   }
   assert.ok(r.livello >= 1);
 });
+
+test('creaRegolatore: un telefono fermo a 30 al secondo non perde mai i corpi 3D, nemmeno per un attimo', () => {
+  const r = SQ_BOARD3D.creaRegolatore();
+  let sparite = 0;
+  for (let i = 0; i < 600; i++) { r.misura(33.4); if (r.piatte) sparite += 1; }
+  assert.equal(sparite, 0); assert.equal(r.livello, 0); assert.equal(r.fermo, true);
+});

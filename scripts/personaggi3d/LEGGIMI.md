@@ -48,4 +48,4 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 
 ## In quali strati il 3D è acceso
 - `VERI` in `js/scena4.js` elenca gli strati col 3D di norma (0 e 1, cioè il primo e il secondo). Spegnere tutto: `VERI = []`. Solo una partita: `?eroe=dipinto`.
-- Uno strato entra in `VERI` solo quando tutti i suoi nemici hanno il modello: lo controlla `test/scena4.test.js`. Se manca un modello, o il telefono è lento anche alla resa minima, tornano tutti dipinti insieme (`tutti3d` in `js/board3d.js`).
+- Uno strato entra in `VERI` solo quando tutti i suoi nemici hanno il modello: lo controlla `test/scena4.test.js`. Se manca un modello, o il telefono resta sotto i 24 fotogrammi al secondo anche alla resa minima, tornano tutti alle figure piatte insieme (`tutti3d` in `js/board3d.js`).
