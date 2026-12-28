@@ -5,7 +5,8 @@ const CASA = path.join(__dirname, '../art/persona3d/'), apri = (f, leggi) => { c
 for (const [nome, mostro] of Object.entries(M.MOSTRI)) {
   const { cosa, alto } = mostro;
   const corpo = apri('corpi/' + cosa.corpo + '.bin', P.leggiCorpo), NOMI = corpo.nomi || K.NOMI, petto = mostro.petto || 'busto';
-  test(nome + ': ha tutti i file e si monta', () => {
+  test(nome + ': ha tutti i file e si monta', async () => {
+    await P.pronto3d(); // i pezzi stretti vogliono il decodificatore pronto
     assert.ok(alto > 0.5 && fs.existsSync(CASA + 'pelle/' + cosa.pelle.file + '.webp'));
     for (const p of cosa.pezzi) assert.ok(fs.existsSync(CASA + 'pezzi/' + p.nome + '.webp'));
     const g = P.monta(corpo, [cosa.base || 'corpo', ...cosa.pezzi.map((p) => p.nome)].map((n) => ({ pezzo: apri('pezzi/' + n + '.bin', P.leggiPezzo) })));
