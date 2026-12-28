@@ -55,8 +55,21 @@
     return Object.assign(C, { blocco, pos, nor, uv, ind, lume });
   }
 
+  const ENIGMI = (L) => (L.enigmi || []).filter((q) => q.forma); // quelli senza forma stanno su una porta
   /* ---- Le cose ----  c = cantiere, (x,z) centro, r = dado, l = quante caselle prende in larghezza */
   const FORME = {
+    /* i rompicapo: lo scolo con il suo canale di pietra, il banco con la cassetta di ferro */
+    scolo(c, x, z) {
+      c.blocco(x, 0, z, 0.96, 0.16, 0.96, PIETRA2); for (const k of [-0.36, 0.36]) c.blocco(x + k, 0.16, z, 0.2, 0.2, 0.94, PIETRA);
+      c.blocco(x, 0.16, z - 0.38, 0.52, 0.34, 0.18, PIETRA); c.blocco(x, 0.16, z + 0.05, 0.5, 0.05, 0.66, ACQUA, 0, 0);
+      for (const k of [-0.16, 0, 0.16]) c.blocco(x + k, 0.24, z + 0.2, 0.05, 0.05, 0.42, FERRO, 0, 0.01);
+      c.blocco(x, 0.42, z - 0.28, 0.2, 0.2, 0.1, FERRO, 0, 0.04);
+    },
+    banco(c, x, z) {
+      for (const k of [-0.34, 0.34]) c.blocco(x + k, 0, z, 0.14, 0.42, 0.6, LEGNO2); c.blocco(x, 0.42, z, 0.94, 0.08, 0.72, LEGNO);
+      c.blocco(x, 0.5, z - 0.06, 0.5, 0.26, 0.38, FERRO, 0, 0.04); for (const k of [-0.13, 0, 0.13]) c.blocco(x + k, 0.56, z + 0.13, 0.09, 0.13, 0.06, CARTA, 0, 0.03);
+      c.blocco(x + 0.34, 0.5, z + 0.18, 0.18, 0.04, 0.24, CARTA, 0.3, 0.01);
+    },
     sacchi(c, x, z, r) {
       for (const [a, b, h, t] of [[-0.2, -0.18, 0, TELA], [0.2, -0.2, 0, STOFFA], [0, 0.2, 0, TELA], [-0.05, -0.08, 0.28, STOFFA]]) { c.blocco(x + a, h, z + b, 0.42, 0.28, 0.36, t, (r() - 0.5) * 0.7, 0.11); c.blocco(x + a, h + 0.27, z + b, 0.1, 0.08, 0.1, CUOIO, r(), 0.03); }
     },
@@ -140,7 +153,7 @@
   /* la mappa come la deve vedere chi mette casse e lampioni: 3 = qui non mettere niente */
   function perArredi(mappa, l) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], tolte = new Set();
-    for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta, L.botola].filter(Boolean)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
+    for (const p of [...L.punti, ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), ...(L.paure || []), L.meta, L.botola].filter(Boolean)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
     const libera = (x, y) => eStanza(camera(mappa.stanze, x, y)) && l.scoperte.includes(camera(mappa.stanze, x, y)) && !tolte.has(x + ',' + y);
     return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) && !(v === 1 && VERI()) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
   }
@@ -161,7 +174,7 @@
     const { cols, rows, stanze, celle } = mappa, qui = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (camera(stanze, x, y) === k) qui.push({ x, y });
     const alta = Math.min(...qui.map((q) => q.y)), mx = qui.reduce((t, q) => t + q.x, 0) / qui.length;
-    const cose = new Set([...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta].filter(Boolean).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
+    const cose = new Set([...L.punti, ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), ...(L.paure || []), L.meta].filter(Boolean).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
     return qui.filter((q) => q.y === alta && !celle[q.y][q.x] && !cose.has(q.x + ',' + q.y) && !/\d/.test(camera(stanze, q.x, q.y - 1) || '')).sort((a, b) => Math.abs(a.x - mx) - Math.abs(b.x - mx))[0] || null;
   }
   /* la parte di mappa da inquadrare: le stanze scoperte coi loro muri. Cresce man mano che si aprono le porte */
@@ -196,6 +209,7 @@
       if (p.aperta) { const [a, b] = su(-0.36, 0.42); c.blocco(a, 0, b, 0.07, ALTO, 0.8, LEGNO, gira); continue; }
       for (const k of [-0.27, 0, 0.27]) { const [a, b] = su(k, 0); c.blocco(a, 0, b, 0.26, ALTO, 0.14, LEGNO, gira, 0.02); }
       for (const h of [0.12, 0.42]) { const [a, b] = su(0, 0); c.blocco(a, h, b, 0.8, 0.07, 0.19, FERRO, gira, 0.01); }
+      if (p.serrata) { for (const lato of [-0.13, 0.13]) { const [m, q] = su(0, lato); c.blocco(m, 0.24, q, 0.4, 0.36, 0.08, FERRO, gira, 0.03); const [w, y] = su(0, lato * 1.4); c.blocco(w, 0.36, y, 0.16, 0.12, 0.08, CARTA, gira, 0.03); } }
       if (p.sbarrata) for (const h of [0.26, 0.6]) { const [m, q] = su(0, 0.13); c.blocco(m, h, q, 1.02, 0.12, 0.1, LEGNO2, gira, 0.03); }
       const [a, b] = su(0.27, 0); c.blocco(a, 0.28, b, 0.08, 0.08, 0.26, FERRO, gira, 0.02);
     }
@@ -206,7 +220,7 @@
       const disegna = veri && veri.RICETTE[forma] ? RESTI[forma] : FORME[forma] || FORME.cassa;
       if (disegna) disegna(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
     };
-    for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), L.meta].filter(Boolean)) metti(p, p.forma || p.id);
+    for (const p of [...L.punti, ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), L.meta].filter(Boolean)) metti(p, p.forma || p.id);
     for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
     metti(L.botola, 'botola');
     for (const k of l.scoperte.filter((z) => !(l.tolte || []).includes(z)).slice(-LUMI)) {
@@ -329,20 +343,21 @@
 
   /* ---- I segni: un gettone sopra ogni cosa che si può toccare, e il nome sopra ogni stanza scoperta ---- */
   const GLIFI = {
+    enigma: 'M6 12h7a3.6 3.6 0 1 1 6 0h7v7a3.6 3.6 0 1 0 0 6v3H6z',
     porta: 'M8 27V6h13v21M4 27h24M17.5 17v2', sbarrata: 'M8 27V6h13v21M4 27h24M5 11l20 5M5 21l20-5', punto: 'M14 5a8.5 8.5 0 1 0 .01 0M20.5 20.5L27 27', persona: 'M5 6h22v15H15l-6 6v-6H5zM11 13.5h.1M16 13.5h.1M21 13.5h.1',
     paura: 'M3 16C9 7 23 7 29 16 23 25 9 25 3 16zM16 12a4 4 0 1 0 .01 0', scelta: 'M16 28V17M16 17L7 7M16 17l9-10M7 14V7h7M25 14V7h-7', meta: 'M16 4v17M9 14l7 8 7-8M6 28h20', botola: 'M16 27V10M9 17l7-8 7 8M6 5h20', lanterna: 'M11 11h10v14H11zM9 25h14M11 11l5-5 5 5M16 6V3M16 21v-5', fuoco: 'M16 4c1 6 8 8 8 15a8 8 0 0 1-16 0c0-4 3-5 4-9 3 2 4 4 4 6 1-3 1-7 0-12z', acqua: 'M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z'
   };
-  const TINTA_SEGNO = { porta: '#f4ecd0', sbarrata: '#f4ecd0', punto: '#f0bd62', scelta: '#f0bd62', persona: '#9fdca0', paura: '#8fc2f2', meta: '#ffffff', botola: '#ff5a50', lanterna: '#ffd27a', fuoco: '#ff8a3c', acqua: '#7fd0e6' };
+  const TINTA_SEGNO = { enigma: '#c9a2f5', porta: '#f4ecd0', sbarrata: '#f4ecd0', punto: '#f0bd62', scelta: '#f0bd62', persona: '#9fdca0', paura: '#8fc2f2', meta: '#ffffff', botola: '#ff5a50', lanterna: '#ffd27a', fuoco: '#ff8a3c', acqua: '#7fd0e6' };
   /* che segno va su ogni cosa: tipo, posto, forte (in evidenza) */
   function gettoni(l) {
     const mezzo = (q) => ({ x: q.reduce((t, k) => t + k.x, 0) / q.length, y: q.reduce((t, k) => t + k.y, 0) / q.length });
     const out = l.cose.filter((o) => GLIFI[o.tipo]).map((o) => ({ id: o.id, tipo: o.tipo, forte: Boolean(o.segnato), ...mezzo(o.celle) }));
     for (const p of l.paure || []) out.push({ id: 'paura' + p.id, tipo: 'paura', forte: false, x: p.x, y: p.y });
-    for (const p of l.porte) if (p.vista && !p.aperta) out.push({ id: 'porta' + p.id, tipo: p.sbarrata ? 'sbarrata' : 'porta', forte: Boolean(p.segnata), x: p.x, y: p.y });
+    for (const p of l.porte) if (p.vista && !p.aperta && !p.serrata) out.push({ id: 'porta' + p.id, tipo: p.sbarrata ? 'sbarrata' : 'porta', forte: Boolean(p.segnata), x: p.x, y: p.y });
     if (l.botola && l.botola.acceso) out.push({ id: 'botola', tipo: 'botola', forte: true, x: l.botola.x, y: l.botola.y });
     return out;
   }
-  const alzata = { porta: 1.08, sbarrata: 1.08, punto: 1.05, scelta: 0.8, persona: 1.45, paura: 1.5, meta: 1.05, botola: 0.6 };
+  const alzata = { enigma: 1.08, porta: 1.08, sbarrata: 1.08, punto: 1.05, scelta: 0.8, persona: 1.45, paura: 1.5, meta: 1.05, botola: 0.6 };
   function figurina(THREE, w, h, disegna) {
     const c = root.document.createElement('canvas'); c.width = w; c.height = h; disegna(c.getContext('2d'));
     const t = new THREE.CanvasTexture(c); t.anisotropy = 2;
@@ -435,9 +450,9 @@
   }
   /* che cosa si può toccare: ottone le cose, osso le porte chiuse, azzurro ciò che fa paura, rosso la botola quando sta per aprirsi */
   function segnali(l) {
-    const out = l.cose.map((o) => ({ id: o.id, celle: o.celle, colore: 0xe6b35c, forte: o.segnato }));
+    const out = l.cose.map((o) => ({ id: o.id, celle: o.celle, colore: o.tipo === 'enigma' ? 0xc9a2f5 : 0xe6b35c, forte: o.segnato }));
     for (const p of l.paure || []) out.push({ id: 'paura' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0x7fb2e6, forte: true });
-    for (const p of l.porte) if (p.vista && !p.aperta) out.push({ id: 'porta' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0xe9e2c8, forte: false });
+    for (const p of l.porte) if (p.vista && !p.aperta && !p.serrata) out.push({ id: 'porta' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0xe9e2c8, forte: false });
     if (l.botola) out.push({ id: 'botola', celle: [{ x: l.botola.x, y: l.botola.y }], colore: 0xff4a4a, forte: l.botola.acceso });
     return out.filter((o) => o.id !== 'botola' || o.forte);
   }

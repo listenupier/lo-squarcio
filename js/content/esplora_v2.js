@@ -7,7 +7,7 @@ const LUOGHI={
  cantina_ferri:{
   nome:'Sotto la cella',
   pianta:[
-   'DdDD#eEEeE#fFFf',
+   'DdDD#EEEeE#fFFf',
    'dddd#eeeee#ffff',
    'dddd#eeeee1fffF',
    '#2####3####ffff',
@@ -16,7 +16,7 @@ const LUOGHI={
    '##4####5###ffff',
    'aaaaa#gggG#ffff',
    'aaaaA#gGgg6ffff',
-   'aAaaa#ggGG#Ffff'],
+   'aAaaa#GgGG#Ffff'],
   partenza:'a',
   /* all'inizio c'è solo la domanda; l'obiettivo vero arriva parlando, trovando un pezzo o vedendo la meta */
   mistero:'Scoprite che cosa sale da qui sotto',
@@ -66,6 +66,12 @@ const LUOGHI={
    {id:'uomo',forma:'uomo',x:2,y:0,nome:'Il sacco che respira',testo:'Dentro c\'è un uomo vivo, cucito fino al collo.',vie:[
     {n:'Tagliate la cucitura',d:'sa qualcosa, ma tossisce: allarme +1',allarme:1,fa:'indica',segno:'c02_sacco_aperto',testo:'Tossisce così forte che i ganci del corridoio rispondono. Poi indica: «Uno lo hanno nascosto lì.» E sparisce su per la scala.'},
     {n:'Richiudete il sacco',d:'nessun rumore, ma perdi 4 di Eco',san:4,segno:'c02_sacco_chiuso',testo:'Lui capisce prima di voi. Smette di respirare forte, per farvi un favore.'}]}],
+  /* rompicapo (regole js/dnd5e/enigmi5e.js, testi js/content/enigmi_v2.js). Ogni partita ne pesca uno per posto da «tipi». Un gesto dà alcune mosse, e il lavoro resta.
+     Non sono mai obbligatori: con «porta» tengono chiusa una porta, ma alla meta si deve arrivare anche da un'altra strada */
+  enigmi:[
+   {id:'scolo',forma:'scolo',x:6,y:9,nome:'Lo scolo del lavatoio',tipi:['tubi','ampolle'],ab:'percezione',liv:1,premio:{indizi:2,allarme:-2},dice:'2 indizi, allarme −2',vinto:'L\'acqua scura se ne va tutta insieme. Il rumore copre i vostri passi, e sul fondo restano due cose da leggere. Due indizi in più, e l\'allarme scende di 2.'},
+   {id:'banco',forma:'banco',x:5,y:0,nome:'Il banco dell\'archivista',tipi:['combinazione','scrigno','bilancia','mosaico','lampade'],ab:'storia',liv:1,premio:{indizi:2},dice:'2 indizi',vinto:'Il cassetto si apre da solo. Dentro ci sono due pagine strappate dal registro, e parlano di qui sotto. Due indizi in più.'},
+   {id:'chiusa',porta:'1',x:10,y:2,nome:'La porta senza maniglia',tipi:['catenaccio','ingranaggi','anelli'],ab:'rapidita_mano',liv:1,premio:{apre:true},dice:'apre la via breve per il condotto',vinto:'La serratura cede con un rumore piccolo. La porta si apre sul condotto.'}],
   /* come è andata: il primo che vale lascia il suo segno */
   andata:[{sotto:6,segno:'c02_in_silenzio'},{sopra:10,segno:'c02_tutti_svegli'}],
   /* il luogo reagisce quando l'allarme arriva a «a» */

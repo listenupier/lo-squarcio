@@ -27,6 +27,7 @@
   const tempoTurno = (n) => (n >= 5 ? 60000 : TEMPO_TURNO);
   // eroi che giocano insieme: si pensa nello stesso momento, quindi bastano 20 secondi in più a testa
   const PER_COMPAGNO = 20000;
+  const TEMPO_ENIGMA = 45000; // quanto resta almeno, sul turno, dopo ogni mossa a un rompicapo
   const TEMPO_LENTO = 30000; // chi ha già lasciato scadere un turno senza fare niente
   const RIENTRO = 10000, RITMO_ASSENTE = 1500; // chi si stacca: tempo per rientrare, poi ritmo delle mosse automatiche
   const INSIEME_DA = 5;
@@ -344,6 +345,7 @@
     } else if (a.k === 'bottone') {
       if (typeof a.tipo !== 'string') return 'Azione non valida';
       DEMO().bottone(demo, a.tipo, { rng });
+      if (/^en[icm]:/.test(a.tipo)) st.turnoT = Math.max(st.turnoT || 0, Date.now() - Math.max(0, limite(S) - TEMPO_ENIGMA)); // chi lavora a un rompicapo ha sempre un po' di tempo per finire le mosse
     } else return 'Azione sconosciuta';
     salvaDemo(st, dev, demo);
     // dopo una mossa che passa il turno, gli altri giocatori vedono ripartire l'orologio
