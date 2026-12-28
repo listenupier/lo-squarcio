@@ -118,6 +118,19 @@
     }
     return new g.ind.constructor(ind);
   }
+  /* cicatrici e pitture sul viso. Sull'immagine della pelle il viso è coricato: la fronte a sinistra, il mento a destra; occhi a (0,83; 0,48) e (0,83; 0,55) */
+  const SEGNI = {
+    cicatrice: [['rgba(84,30,28,.75)', 0.0085, [[0.785, 0.562], [0.83, 0.553], [0.872, 0.572], [0.905, 0.566]]], ['rgba(226,176,160,.7)', 0.003, [[0.785, 0.562], [0.83, 0.553], [0.872, 0.572], [0.905, 0.566]]]],
+    graffi: [0, 1, 2].map((i) => ['rgba(96,28,26,.8)', 0.0055, [[0.848 + i * 0.004, 0.425 + i * 0.022], [0.885 + i * 0.004, 0.44 + i * 0.02], [0.925 - i * 0.006, 0.448 + i * 0.018]]]),
+    nera: [['rgba(20,18,20,.82)', 0.034, [[0.83, 0.425], [0.826, 0.48], [0.832, 0.515], [0.826, 0.55], [0.83, 0.607]]]],
+    rossa: [[0.468, 0.02], [0.515, 0.013], [0.562, 0.02]].map(([y, l]) => ['rgba(128,26,22,.8)', l, y === 0.515 ? [[0.9, y], [0.96, y]] : [[0.775, y], [0.83, y], [0.915, y]]])
+  };
+  function segna(k, segno, x, y, l) {
+    if (!SEGNI[segno]) return;
+    k.save(); k.lineCap = 'round'; k.lineJoin = 'round';
+    for (const [colore, largo, punti] of SEGNI[segno]) { k.strokeStyle = colore; k.lineWidth = largo * l; k.beginPath(); punti.forEach(([a, b], i) => k[i ? 'lineTo' : 'moveTo'](x + a * l, y + b * l)); k.stroke(); }
+    k.restore();
+  }
   /* tinta = colore che moltiplica l'immagine (la trasparenza resta) */
   function dipingi(foglio, strati, scala = 1) {
     const c = root.document.createElement('canvas'); c.width = foglio.W * scala; c.height = foglio.H * scala;
@@ -127,11 +140,11 @@
     strati.forEach((s, i) => {
       const [x, y, l] = foglio.posti[i];
       if (s.pelo) k.clearRect(x, y, l, l);
-      if (!s.tinta) { k.drawImage(s.immagine, x, y, l, l); return; }
+      if (!s.tinta) { k.drawImage(s.immagine, x, y, l, l); segna(k, s.segno, x, y, l); return; }
       const a = root.document.createElement('canvas'); a.width = a.height = l;
       const q = a.getContext('2d');
       q.drawImage(s.immagine, 0, 0, l, l); q.globalCompositeOperation = 'multiply'; q.fillStyle = s.tinta; q.fillRect(0, 0, l, l); q.globalCompositeOperation = 'destination-in'; q.drawImage(s.immagine, 0, 0, l, l);
-      k.drawImage(a, x, y);
+      k.drawImage(a, x, y); segna(k, s.segno, x, y, l);
     });
     return c;
   }
@@ -168,19 +181,28 @@
   };
   /* teste intere prese dai volti dipinti (scripts/personaggi3d/teste.py): viso, capelli e occhi in un pezzo solo, al posto della testa del corpo.
      In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */
-  const nuovi = () => API.volti || /[?&]volti=nuovi/.test(root.location ? root.location.search : ''), RITRATTI = { umano_m: 'testa_umano_m', elfo_f: 'testa_elfo_f' };
-  /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
+  const AS = () => (typeof module !== 'undefined' && module.exports ? require('./dnd5e/aspetto5e.js') : root.SQ_ASPETTO5E);
   /* le armature che si vedono addosso (scripts/personaggi3d/armature.py); con le altre resta l'abito della classe */
   const ARMATURE = { armatura_piastre: 'piastre', piastre_concilio: 'piastre', cuoio_borchiato: 'cuoio', corteccia_corvenne: 'cuoio' };
+  /* che cosa nasconde l'abito: il cappuccio alzato copre i capelli; ciò che sta sulle spalle si buca con quelli lunghi */
+  const DORSO = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia', 'collo_alto'];
+  function copre(a, ric) {
+    const ha = (p) => ric.abito.pezzi.includes(p), arm = ARMATURE[a.armatura], drago = a.razza === 'dragonide', cappuccio = ha('cappuccio') && arm !== 'piastre' && (arm === 'cuoio' || ric.abito.base !== 'corazza') && !drago;
+    return { cappuccio, dorso: cappuccio || DORSO.some(ha), elmo: arm === 'piastre' && !drago };
+  }
+  const nuovi = () => API.volti || /[?&]volti=nuovi/.test(root.location ? root.location.search : ''), RITRATTI = { umano_m: 'testa_umano_m', elfo_f: 'testa_elfo_f' };
+  /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
   function veste(a, ric, seme = 0) {
     if (!ric || !TESTE[a.razza]) return null;
-    const drago = a.razza === 'dragonide', scaglia = drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
-    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], ritratto = nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
+    const drago = a.razza === 'dragonide', look = a.look, scaglia = drago && look ? AS().tintaPelle('dragonide', look.pelle) : drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, stoffa = look ? AS().tintaStoffa(look.stoffa) : '', tinta = stoffa || TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
+    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[look ? look.crini : scegli(T.crini, 0)], ritratto = !look && nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
     if (drago) metti('testa_drago', scaglia); // le sopracciglia sono dipinte sulla pelle (scripts/personaggi3d/volto.py)
-    const arm = ARMATURE[a.armatura], elmo = arm === 'piastre' && !drago, b = arm === 'piastre' ? 'corazza' : arm || ric.abito.base, bruno = '#a3988f', su = ha('cappuccio') && !elmo && b !== 'corazza' && !drago, dorso = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia', 'collo_alto'].some(ha), // capelli lunghi e mantello si bucano a vicenda
-      liberi = dorso ? T[s].filter((c) => !/treccia|lunghi/.test(c)) : T[s], chioma = scegli(liberi.length ? liberi : ['capelli_coda'], 1);
+    const arm = ARMATURE[a.armatura], elmo = arm === 'piastre' && !drago, b = arm === 'piastre' ? 'corazza' : arm || ric.abito.base, bruno = '#a3988f', sotto = copre(a, ric), su = sotto.cappuccio && !(look && look.cappuccio === false), dorso = look ? sotto.dorso : DORSO.some(ha), // capelli lunghi e mantello si bucano a vicenda
+      liberi = dorso ? T[s].filter((c) => !/treccia|lunghi/.test(c)) : T[s], scelta = look && (dorso && /treccia|lunghi/.test(look.capelli) ? 'coda' : look.capelli), chioma = drago ? '' : look ? (scelta === 'rasati' ? '' : 'capelli_' + scelta) : scegli(liberi.length ? liberi : ['capelli_coda'], 1);
     if (chioma && !su && !ritratto && !elmo) metti(chioma, crini);
-    if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); if (!elmo) metti('barba_corta', crini); metti('baffi', crini); }
+    const barba = look ? (donna || drago ? 'nessuna' : look.barba) : '', lunga = barba === 'lunga' || (!look && tratti.includes('barba_lunga'));
+    if (lunga) { metti('barba_lunga', crini); if (!elmo) metti('barba_corta', crini); metti('baffi', crini); }
+    else if (look) { if (barba === 'corta' && !elmo) metti('barba_corta', crini); if (barba === 'corta' || barba === 'baffi') metti('baffi', crini); }
     else if (!ritratto && !elmo && !donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
     if (tratti.includes('corna')) metti('corna_toro', '#8a7a6c'); 
     const ferro = '#b9b6b0', cotta = () => metti('maglia', '#cfcac4'), gambe = () => { metti('calzoni', b === 'corazza' ? '#b9bac4' : '#c2c0ca'); metti('stivali', bruno); };
@@ -189,25 +211,25 @@
     else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); metti('tracolla'); metti('fusciacca', '#6a5442'); }
     else if (a.classe === 'monaco') { metti('camicia', tinta); gambe(); metti('fusciacca', '#7a3b34'); }
     else if (b === 'corazza') { cotta(); gambe(); metti('guanti', bruno); }
-    else { metti('maglia', a.classe === 'bardo' ? '#b08482' : '#d8cfc4', 'farsetto'); gambe(); metti('guanti', bruno); }
+    else { metti('maglia', stoffa && ['bardo', 'ladro', 'druido'].includes(a.classe) ? stoffa : a.classe === 'bardo' ? '#b08482' : '#d8cfc4', 'farsetto'); gambe(); metti('guanti', bruno); }
     // il ferro va sopra la cotta; chi ha scelto cuoio o tunica non lo porta
     if (arm === 'piastre') { const acciaio = { paladino: '#d6d0c2', chierico: '#cfc8b8', barbaro: '#a39c94' }[a.classe] || '#bfc1c6'; for (const p of ['piastre_busto', 'piastre_spalle', 'piastre_cosce']) metti(p, acciaio); for (const p of ['schinieri', 'bracciali']) metti(p, '#a2a3a8'); if (elmo) metti('piastre_elmo', acciaio); }
     else if (arm === 'cuoio') { const pelle2 = a.armatura === 'corteccia_corvenne' ? '#a5b08a' : { ladro: '#a8a09c', ranger: '#b9b495', bardo: '#d09c8c', warlock: '#9c8fa6', druido: '#b4b08c' }[a.classe] || '#d8c4ac'; for (const p of ['cuoio_busto', 'cuoio_spalle', 'cuoio_bracci']) metti(p, pelle2); }
     else if (b === 'corazza') { if (ha('spallacci') || a.classe === 'guerriero') metti('spallacci', ferro); if (a.classe === 'guerriero') { metti('pettorale', ferro); metti('bracciali', ferro); } if (a.classe === 'paladino') { metti('schinieri', '#c9c2b2'); metti('bracciali', '#c9c2b2'); } }
     if (!arm && (ha('tabarro') || ha('stola'))) { if (b !== 'tunica') metti(ha('mantello_lungo') ? 'tabarro_davanti' : 'tabarro', tinta); }
     if (ha('pelliccia') && arm !== 'piastre') metti('pelliccia', a.classe === 'druido' ? '#8a7a62' : '#8c7f74');
-    const telo = { guerriero: '#6f3d3a', paladino: '#4a5a72', ranger: '#7d8262', bardo: '#8a4a58', ecomante: '#66707a' }[a.classe];
+    const telo = stoffa || { guerriero: '#6f3d3a', paladino: '#4a5a72', ranger: '#7d8262', bardo: '#8a4a58', ecomante: '#66707a' }[a.classe];
     const manto = ha('mantello_lungo') ? 'mantello_lungo' : ha('mantello_corto') || ha('mantellina') ? 'mantello_corto' : '';
     if (manto && arm) metti(manto + '_arm', telo, manto); else if (manto) metti(manto, telo);
     if (ha('faretra')) metti('faretra');
     if (!arm && ['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
-    if (su) metti('cappuccio', tinta); else if (((b === 'tunica' && !ha('pelliccia') && !ha('collo_alto')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra') && !elmo)) && !(arm && tratti.includes('barba_lunga'))) metti('cappuccio_giu', tinta);
-    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: { elfo: '#e2d2c6', dragonide: scaglia }[a.razza] }, pezzi };
+    if (su) metti('cappuccio', tinta); else if (((b === 'tunica' && !ha('pelliccia') && !ha('collo_alto')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra') && !elmo) || (sotto.cappuccio && !su)) && !(arm && lunga)) metti('cappuccio_giu', tinta);
+    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: drago ? scaglia : look ? AS().tintaPelle(a.razza, look.pelle) || undefined : { elfo: '#e2d2c6' }[a.razza] }, ...(look && !drago && look.segno !== 'nessuno' ? { segno: look.segno } : {}), pezzi };
   }
 
   /* un numero dal nome: gli stessi capelli e la stessa barba a ogni scontro, su tutti i telefoni */
   const seme = (nome) => { let h = 7; for (const c of String(nome || '')) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
-  const nome = (cosa) => [cosa.corpo, cosa.pelle.file + (cosa.pelle.tinta || ''), ...cosa.pezzi.map((p) => p.nome + (p.immagine ? '~' + p.immagine : '') + (p.tinta || ''))].join('+');
+  const nome = (cosa) => [cosa.corpo + (cosa.segno ? '!' + cosa.segno : ''), cosa.pelle.file + (cosa.pelle.tinta || ''), ...cosa.pezzi.map((p) => p.nome + (p.immagine ? '~' + p.immagine : '') + (p.tinta || ''))].join('+');
 
   const attese = new Map();
   const una = (f, fa) => { if (!attese.has(f)) { const p = fa(CASA + f + '?v=' + VERSIONE); p.catch(() => attese.delete(f)); attese.set(f, p); } return attese.get(f); };
@@ -219,12 +241,12 @@
   async function carica(cosa) {
     const [corpo, base, pelle, ...resto] = await Promise.all([numeri('corpi/' + cosa.corpo + '.bin', leggiCorpo), numeri('pezzi/' + (cosa.base || 'corpo') + '.bin', leggiPezzo), foto('pelle/' + cosa.pelle.file + '.webp'),
       ...cosa.pezzi.map((p) => Promise.all([numeri('pezzi/' + p.nome + '.bin', leggiPezzo), foto('pezzi/' + (p.immagine || p.nome) + '.webp')]))]);
-    const strati = [{ pezzo: cosa.pezzi.some((p) => /^testa_/.test(p.nome)) ? { ...base, lato: 512 } : base, /* con una testa sua, del corpo si vedono solo collo e mani */ immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, testa: /^testa_/.test(cosa.pezzi[i].nome), corta: cosa.pezzi[i].corta, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia|catene|stola_brace)/.test(cosa.pezzi[i].nome) }))];
+    const strati = [{ pezzo: cosa.pezzi.some((p) => /^testa_/.test(p.nome)) ? { ...base, lato: 512 } : base, /* con una testa sua, del corpo si vedono solo collo e mani */ immagine: pelle, tinta: cosa.pelle.tinta, segno: cosa.segno }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, testa: /^testa_/.test(cosa.pezzi[i].nome), corta: cosa.pezzi[i].corta, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia|catene|stola_brace)/.test(cosa.pezzi[i].nome) }))];
     const g = monta(corpo, strati);
     return { ...g, immagine: dipingi(g.foglio, strati, piccolo() ? 0.5 : 1), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri, nomi: corpo.nomi } };
   }
 
-  const API = { pronto3d, PASSO_PUNTO, PASSO_DIVISO, leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, leggero, geometria, geometriaLeggera, veste, seme, nome, carica };
+  const API = { pronto3d, PASSO_PUNTO, PASSO_DIVISO, leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, leggero, geometria, geometriaLeggera, TESTE, copre, veste, seme, nome, carica };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_PERSONA3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -20,6 +20,16 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .c5-targa ul{list-style:none;margin:.7em 0 0;padding:0;display:flex;justify-content:flex-end;gap:1.1em;font-size:.82em;color:var(--hv-osso-2)}
 .c5-targa li b{display:block;font-weight:400;font-size:1.7em;line-height:1.1;color:var(--hv-osso)}
 
+/* lo specchio 3D prende il posto della figura dipinta appena il corpo è pronto */
+.c5-specchio{position:absolute;left:0;right:0;top:0;bottom:0;opacity:0;transition:opacity .3s;pointer-events:auto}
+.c5-tela{display:block;touch-action:pan-y;cursor:grab}
+.c5-tela:active{cursor:grabbing}
+.c5-scena.viva .c5-specchio{opacity:1}
+.c5-scena.vicina .c5-tela{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
+.c5-scena.viva .c5-fig{visibility:hidden}
+.c5-zoom{position:absolute;right:max(2.5vw,env(safe-area-inset-right));top:max(12vh,64px);min-height:44px;padding:0 1em;background:rgba(14,12,10,.7);border:1px solid rgba(228,218,194,.4);pointer-events:auto;visibility:hidden}
+.viva .c5-zoom{visibility:visible}
+
 /* pannello */
 .c5-pan{position:absolute;left:max(4.6vw,env(safe-area-inset-left));top:max(5vh,40px);bottom:4vh;width:calc(var(--pan) - 4.6vw);display:flex;flex-direction:column;gap:clamp(6px,1.3vh,14px)}
 .c5-passi{display:flex;gap:.2em;border-bottom:1px solid var(--hv-linea)}
@@ -93,6 +103,16 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 }
 @keyframes c5-entra{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.985)}}
 
+/* aspetto: a sinistra che cosa, a destra le scelte */
+.c5-riga{display:grid;grid-template-columns:8.2em 1fr;gap:0 .8em;align-items:center;padding:.4em 0;border-bottom:1px solid rgba(228,218,194,.12)}
+:root[data-ui=aaa] #app .c5 .c5-riga h3{margin:0!important;font-size:1em!important}
+.c5-riga h3 small{display:block;margin:0}
+.c5-colori{display:flex;flex-wrap:wrap;gap:4px}
+.c5-colori .c5-colore[aria-pressed]{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.c5-colore::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(228,218,194,.35);transition:box-shadow .15s}
+.c5-colore.suo::before{background:conic-gradient(#8d9098,#7c4d55,#74775f,#59637b,#8d9098)}
+.c5-colore[aria-pressed=true]::before{box-shadow:0 0 0 3px #0b0a09,0 0 0 5px var(--hv-osso)}
+
 /* telefono in orizzontale */
 @media (orientation:landscape) and (max-height:560px){
  .c5{--pan:56vw}
@@ -124,6 +144,13 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
  .c5-targa ul{gap:.8em;margin-top:.3em}
  .c5-targa li b{font-size:1.35em}
  .c5-num{min-height:54px}
+ .c5-riga{grid-template-columns:5.4em 1fr;gap:0 .5em;padding:.2em 0}
+ .c5-gettone{min-height:40px;padding:0 .6em}
+ .c5-riga .c5-gettoni{gap:4px}
+ .c5-colori{gap:0}
+ .c5-colori .c5-colore[aria-pressed]{width:41px;height:40px}
+ .c5-colore::before{width:28px;height:28px}
+ .c5-zoom{top:auto;bottom:max(5vh,env(safe-area-inset-bottom));right:auto;left:8px;min-height:40px}
 }
 
 /* telefoni corti (667 punti): i nomi delle razze ci devono stare interi */

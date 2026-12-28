@@ -9,6 +9,7 @@ const D5x=()=>typeof module!=='undefined'?require('./dnd5e/data5e.js'):root.SQ_D
 const MG5=()=>typeof module!=='undefined'?require('./dnd5e/magia5e.js'):root.SQ_MAGIA5E;
 const R5x=()=>typeof module!=='undefined'?require('./dnd5e/rules5e.js'):root.SQ_RULES5E;
 const SP5=()=>typeof module!=='undefined'?require('./dnd5e/armi-speciali5e.js'):root.SQ_SPECIALI5E;
+const AS5=()=>typeof module!=='undefined'?require('./dnd5e/aspetto5e.js'):root.SQ_ASPETTO5E;
 const DO5=()=>typeof module!=='undefined'?require('./dnd5e/doni5e.js'):root.SQ_DONI5E;
 const CL5=()=>typeof module!=='undefined'?require('./dnd5e/classi5e.js'):root.SQ_CLASSI5E;
 const AL5=()=>typeof module!=='undefined'?require('./dnd5e/albero5e.js'):root.SQ_ALBERO5E;
@@ -117,6 +118,7 @@ function pulisciPg(pg,dev){
   if(pg.speciali&&SP5()){const q=SP5().pulisci(pg.speciali);if(Object.keys(q).length){p.speciali=q;p.zaino=p.zaino.filter(i=>!Object.values(q).includes(i))}}
   if(pg.potenz&&typeof pg.potenz==='object'){p.potenz={};Object.keys(pg.potenz).slice(0,60).forEach(k=>{const n=clamp(+pg.potenz[k]||0,0,3);if(n)p.potenz[k]=n})}
   if([0,1,2].includes(pg.veste))p.veste=pg.veste;
+  {const l=AS5()?.pulisci(pg.look,p.razza);if(l)p.look=l}
   if(DO5()?.def(pg.dono))p.dono=pg.dono;
   if(typeof pg.background==='string'&&/^[a-z_]{2,20}$/.test(pg.background))p.background=pg.background;
   if(pg.segreto&&/^[a-z]{2,20}$/.test(pg.segreto.id||''))p.segreto=pg.segreto.detto?{id:pg.segreto.id,detto:1}:{id:pg.segreto.id};

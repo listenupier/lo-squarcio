@@ -1,9 +1,9 @@
-/* Creazione del personaggio in sei passi (css/crea-v4.css). Solo HTML: i dati li prepara datiCrea() in ui.js,
+/* Creazione del personaggio in sette passi (css/crea-v4.css). Solo HTML: i dati li prepara datiCrea() in ui.js,
    le regole stanno in js/dnd5e/creazione5e.js. A destra la figura intera, che cambia a ogni scelta. */
 (function (root) {
   'use strict';
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PASSI = ['Razza', 'Classe', 'Passato', 'Abilità', 'Doti', 'Nome'];
+  const PASSI = ['Razza', 'Classe', 'Aspetto', 'Passato', 'Abilità', 'Doti', 'Nome'];
   const NOMI_STAT = { FOR: 'Forza', DES: 'Destrezza', COS: 'Costituzione', INT: 'Intelligenza', SAG: 'Saggezza', CAR: 'Carisma' };
   const A_COSA = { FOR: 'colpi pesanti, spinte, corde', DES: 'archi e lame leggere, schivare', COS: 'quanta Vita hai', INT: 'magia da libro, indagare', SAG: 'fede, istinto, e quanto Eco hai', CAR: 'parlare, patti, magia di sangue' };
 
@@ -16,8 +16,25 @@
   }
   function mestiere(d) {
     return `<div class="c5-classi" role="group" aria-label="Classe">${d.classi.map((c) => tasto('classe5e:' + c.id, c.id === d.classe.id, `<img src="${e(c.icona)}" alt=""><span><b>${e(c.nome)}</b><small>${e(c.ruolo)}</small></span>`, 'c5-classe')).join('')}</div>
-<p class="c5-nota">Non è per sempre: al campo puoi cambiarla, e dal livello 2 averne due.</p>
-${d.vesti.length > 1 ? `<h3>Abito <small>solo aspetto</small></h3><div class="c5-due">${d.vesti.map((v) => tasto('veste:' + v.id, v.id === d.veste, e(v.nome), 'c5-pillola')).join('')}</div>` : ''}`;
+<p class="c5-nota">Non è per sempre: al campo puoi cambiarla, e dal livello 2 averne due.</p>`;
+  }
+  /* solo ciò che poi si vede sul corpo 3D (js/dnd5e/aspetto5e.js): a destra c'è lo specchio dal vivo (js/specchio3d.js) */
+  function aspetto(d) {
+    const L = d.look, o = d.aspetto, riga = (tit, dentro, nota = '') => `<div class="c5-riga"><h3>${tit}${nota ? ` <small>${nota}</small>` : ''}</h3>${dentro}</div>`;
+    const colori = (campo, voci) => `<div class="c5-colori" role="group" aria-label="${campo}">${voci.map((v) => `<button type="button" class="c5-colore${v.colore ? '' : ' suo'}" data-u="look:${campo}.${e(v.id)}" aria-pressed="${String(v.id) === String(L[campo])}" aria-label="${e(v.nome)}" title="${e(v.nome)}"${v.colore ? ` style="--c:${e(v.colore)}"` : ''}></button>`).join('')}</div>`;
+    const parole = (campo, voci) => `<div class="c5-gettoni" role="group" aria-label="${campo}">${voci.map((v) => tasto(`look:${campo}.${v.id}`, String(v.id) === String(L[campo]), e(v.nome), 'c5-gettone')).join('')}</div>`;
+    return [
+      riga('Pelle', colori('pelle', o.pelli)),
+      o.cappuccio ? riga('Cappuccio', parole('cappuccio', [{ id: true, nome: 'Alzato' }, { id: false, nome: 'Abbassato' }]), 'alzato copre i capelli') : '',
+      o.capelli.length ? riga('Capelli', parole('capelli', o.capelli)) : '',
+      o.crini.length ? riga(o.capelli.length ? 'Colore' : 'Colore della barba', colori('crini', o.crini)) : '',
+      o.barbe.length ? riga('Barba', parole('barba', o.barbe)) : '',
+      o.segni.length ? riga('Segni sul viso', parole('segno', o.segni)) : '',
+      d.vesti.length > 1 ? riga('Abito', `<div class="c5-gettoni" role="group" aria-label="Abito">${d.vesti.map((v) => tasto('veste:' + v.id, v.id === d.veste, e(v.nome), 'c5-gettone')).join('')}</div>`, 'non cambia la Difesa') : '',
+      riga('Colore degli abiti', colori('stoffa', o.stoffe)),
+      riga('Statura', parole('alto', [{ id: -1, nome: 'Bassa' }, { id: 0, nome: 'Media' }, { id: 1, nome: 'Alta' }])),
+      riga('Corporatura', parole('largo', [{ id: -1, nome: 'Asciutta' }, { id: 0, nome: 'Media' }, { id: 1, nome: 'Robusta' }]))
+    ].join('');
   }
   function passato(d) {
     return `<h3>Chi eri</h3><div class="c5-lista" role="group" aria-label="Chi eri">${d.origini.map((b) => tasto('bg:' + b.id, b.id === d.origine.id, `<b>${e(b.nome)}</b><small>${e(b.desc)}</small>`, 'c5-voce')).join('')}</div>
@@ -42,14 +59,14 @@ ${d.cambiato ? '<button type="button" class="c5-link" data-u="consigliato">Rimet
     return `<label class="c5-nome"><span>Come ti chiami?</span><input id="pn" maxlength="30" placeholder="Scrivi un nome" autocomplete="off" value="${e(d.nome)}"></label>
 <dl class="c5-riepilogo">${d.riepilogo.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
   }
-  const CORPO = [stirpe, mestiere, passato, abilita, doti, nome];
+  const CORPO = [stirpe, mestiere, aspetto, passato, abilita, doti, nome];
 
   function nota(d) {
     if (d.passo === 0) return spiega(d.razza.nome, d.razza.tratti.map((t) => `<em>${e(t.nome)}.</em> ${e(t.desc)}`).join(' '), d.razza.storia);
     if (d.passo === 1) return spiega(`${d.classe.nome}: ${d.classe.ruolo}`, d.classe.poteri.map((t) => `<em>${e(t.nome)}.</em> ${e(t.desc)}`).join(' '), d.classe.storia);
-    if (d.passo === 2) return spiega(d.origine.nome, e(d.origine.desc), d.origine.storia);
-    if (d.passo === 3) return spiega(d.dono.nome, e(d.dono.desc));
-    if (d.passo === 4) return d.presa ? spiega(NOMI_STAT[d.presa], `Serve per: ${e(A_COSA[d.presa])}. Tocca un altro numero per scambiarli.`) : d.voce ? spiega(d.voce.nome, e(d.voce.desc)) : '';
+    if (d.passo === 3) return spiega(d.origine.nome, e(d.origine.desc), d.origine.storia);
+    if (d.passo === 4) return spiega(d.dono.nome, e(d.dono.desc));
+    if (d.passo === 5) return d.presa ? spiega(NOMI_STAT[d.presa], `Serve per: ${e(A_COSA[d.presa])}. Tocca un altro numero per scambiarli.`) : d.voce ? spiega(d.voce.nome, e(d.voce.desc)) : '';
     return '';
   }
 
@@ -67,7 +84,7 @@ ${d.cambiato ? '<button type="button" class="c5-link" data-u="consigliato">Rimet
   function vista(d) {
     return `<div class="c4 c5" data-passo="${d.passo}">
 <div class="hv-sfondo c4-sfondo" aria-hidden="true">${d.scena}</div>
-<div class="c5-scena"><div class="c5-luce" aria-hidden="true"></div><img class="c5-fig${/figure\//.test(d.figura.src) ? "" : " chiara"}" src="${e(d.figura.src)}" alt="${e(`${d.razza.nome}, ${d.classe.nome}`)}" style="--alto:${d.figura.alto}">
+<div class="c5-scena"><div class="c5-luce" aria-hidden="true"></div><img class="c5-fig${/figure\//.test(d.figura.src) ? "" : " chiara"}" src="${e(d.figura.src)}" alt="${e(`${d.razza.nome}, ${d.classe.nome}`)}" style="--alto:${d.figura.alto}">${d.passo >= 2 ? '<div class="c5-specchio"></div>' : ''}${d.passo === 2 ? `<button type="button" class="c5-zoom" data-u="vicino">${d.vicino ? 'Figura intera' : 'Guarda il viso'}</button>` : ''}
  <div class="c5-targa"><b>${e(d.nome || d.razza.nome)}</b><span>${e(d.nome ? `${d.razza.nome}, ${d.classe.nome}` : d.classe.nome)}</span><ul>${d.numeri.map(([k, v]) => `<li><b>${e(v)}</b>${e(k)}</li>`).join('')}</ul></div></div>
 <section class="c5-pan" aria-label="Crea il personaggio">
  <nav class="c5-passi" aria-label="Passi">${PASSI.map((p, i) => `<button type="button" data-u="passo5e:${i}" ${i === d.passo ? 'aria-current="step"' : ''}>${p}</button>`).join('')}</nav>
