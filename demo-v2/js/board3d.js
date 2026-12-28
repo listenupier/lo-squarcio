@@ -791,8 +791,10 @@
           const sk = K.scheletro(posa.corpo || K.riposo(0), corpo.chi);
           K.matrici(sk, corpo.ossa.boneMatrices);
           corpo.ossa.update();
-          corpo.pezzi.forEach((m) => K.matriceArma(sk, corpo.chi, 'D', 1 / corpo.chi.metri, m.matrix.elements));
+          const vuota = Boolean(posa.corpo && posa.corpo.vuota > 0.5); // l'arma lanciata è in volo: la mano resta vuota
+          corpo.pezzi.forEach((m) => { m.visible = !vuota; K.matriceArma(sk, corpo.chi, 'D', 1 / corpo.chi.metri, m.matrix.elements); });
           corpo.manca.forEach((m) => (corpo.sinistra === 'scudo' ? root.SQ_SCUDO3D.matrice(sk, corpo.chi, m.matrix.elements) : K.matriceArma(sk, corpo.chi, 'S', 1 / corpo.chi.metri, m.matrix.elements)));
+          if (corpo.corda) tendiCorda(corpo, sk, posa.corpo || {});
         } else f.children.forEach((m) => { m.rotation.y = g + entry.verso * 0.5; });
         if (entry.ombraVera) {
           const a = S.assi(g);
@@ -897,7 +899,7 @@
       if (!entry.figura) return;
       if (entry.figura.userData.dipinta) entry.figura.children.forEach((m) => m.geometry.dispose());
       if (entry.figura.userData.eroe) entry.figura.userData.eroe.geo.dispose();
-      if (entry.figura.userData.corpo) entry.figura.userData.corpo.ossa.dispose();
+      if (entry.figura.userData.corpo) { const c = entry.figura.userData.corpo; c.ossa.dispose(); if (c.corda) { c.corda.geo.dispose(); c.corda.dardo.geometry.dispose(); } }
       entry.root.remove(entry.figura);
       entry.figura.children.forEach((m) => m.material.dispose());
       entry.figura = null;
@@ -965,18 +967,19 @@
       if (!K || !chi || senza3d.has('corpo/' + chi)) return false;
       const alto = mostro ? mostro.alto : noto ? d.alto : root.SQ_RICETTA3D.ricetta(aspetto).corpo.alto;
       const arma = K.armaDi(aspetto.arma), Z = root.SQ_SCUDO3D, sin = Z && root.SQ_RICETTA3D ? (root.SQ_RICETTA3D.ricetta(aspetto) || { mani: {} }).mani.sinistra : null, scudo = sin && sin.id === 'scudo' ? Z.forma(aspetto.classe) : '';
-      const altra = sin && !scudo && K.armaDi(sin).id === sin.id ? K.armaDi(sin) : null; // la seconda arma si vede solo quando ha il suo modello
+      const T = root.SQ_TENUTA3D, tiene = mostro || !T ? '' : T.tenuta(arma.id), conArco = tiene === 'arco';
+      const altra = conArco ? null : sin && !scudo && K.armaDi(sin).id === sin.id ? K.armaDi(sin) : null; // la seconda arma si vede solo quando ha il suo modello
       const chiave = ['corpo3d', chi, arma.id, arma.grado, arma.tempra, scudo, altra ? altra.id + altra.grado + altra.tempra : ''].join('/');
       if (entry.chiaveFigura === chiave) return true;
       entry.chiaveFigura = chiave;
-      Promise.all([cosa ? P.carica(cosa) : K.carica(chi), mostro ? null : K.caricaArma(arma.id, arma.grado), scudo ? Z.carica(scudo) : altra ? K.caricaArma(altra.id, altra.grado) : null]).then(([dati, ferro, ferro2]) => {
+      Promise.all([cosa ? P.carica(cosa) : K.carica(chi), mostro ? null : K.caricaArma(arma.id, arma.grado), scudo && !conArco ? Z.carica(scudo) : altra ? K.caricaArma(altra.id, altra.grado) : null]).then(([dati, ferro, ferro2]) => {
         if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
         const foto = (nome, img, giu) => {
           if (!materiali.has(nome)) { const t = new THREE.Texture(img); t.flipY = giu; t.anisotropy = 4; t.needsUpdate = true; materiali.set(nome, t); }
           return materiali.get(nome);
         };
         const tieni = (nome, fa) => { if (!geometrie.has(nome)) geometrie.set(nome, fa()); return geometrie.get(nome); };
-        const geo = tieni('corpo3d/' + chi, () => (cosa ? P.geometria(THREE, dati) : K.geometria(THREE, dati, false))), ossa = K.ossatura(THREE);
+        const geo = tieni('corpo3d/' + chi, () => (cosa ? P.geometria(THREE, dati) : K.geometria(THREE, dati, false))), ossa = K.ossatura(THREE, dati.chi && dati.chi.nomi);
         const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa, viva: o.ossa ? viva : null });
         const scuro = () => new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth });
         // tante parti si sovrappongono: col minimo il pavimento si scurisce una volta sola
@@ -984,24 +987,33 @@
         const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true), alphaTest: cosa ? 0.42 : 0 }, ossa: true }), ossa);
         if (cosa) corpo.material.color.setScalar(1.6); // le stoffe dei personaggi creati sono più scure della pelle dipinta di Borin
         const geoLieve = cosa ? tieni('corpo3dlieve/' + chi, () => P.geometriaLeggera(THREE, geo, dati)) : geo, dietro = K.pelle(THREE, geoLieve, scuro(), ossa), ombra = K.pelle(THREE, geoLieve, nero(), ossa);
+        const codaDi = (a) => { let y = 0; for (const n in a.parti) for (let i = 1, q = a.parti[n].pos; i < q.length; i += 3) y = Math.min(y, q[i]); return y; }; // quanto sporge sotto la mano, in metri
         const inMano = (arma, ferro) => {
           const rifatta = K.RIFATTE.has(arma.id), nomiArma = rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => { const q = K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)); return K.DI_PIATTO[arma.id] ? q.rotateY(K.DI_PIATTO[arma.id]) : q; });
           const pezzi = [new THREE.Mesh(gArma, rifatta ? ((m) => (viva ? viva.vesteFisica(m) : m))(K.materialeArma(THREE, renderer, ferro, arma.tempra, foto, { hdr: Boolean(viva) })) : vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
           if (arma.grado > 1 && !rifatta) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
           return { pezzi, ombra: new THREE.Mesh(gArma, nero()) };
         };
-        const { pezzi, ombra: ombraArma } = mostro ? { pezzi: [], ombra: null } : inMano(arma, ferro);
+        const { pezzi, ombra: ombraArma } = mostro || conArco ? { pezzi: [], ombra: null } : inMano(arma, ferro);
         // la sinistra: lo scudo legato all'avambraccio, o la seconda arma leggera
-        let manca = null;
-        if (scudo) {
+        let manca = null, corda = null;
+        if (conArco) { // l'arco sta nella sinistra; ogni pedina ha la sua corda, che segue la destra, e una freccia
+          manca = inMano(arma, ferro);
+          const gA = manca.pezzi[0].geometry.clone(), [fp, fc] = T.freccia(), gF = new THREE.BufferGeometry();
+          for (const m of [...manca.pezzi.slice(0, 1), manca.ombra]) m.geometry = gA;
+          gF.setAttribute('position', new THREE.BufferAttribute(fp, 3)); gF.setAttribute('color', new THREE.BufferAttribute(fc, 3)); gF.computeVertexNormals();
+          const punti = T.corda(gA.attributes.position.array, arma.id), dardo = new THREE.Mesh(gF, vesti({ mat: { vertexColors: true } }));
+          dardo.visible = false; dardo.matrixAutoUpdate = false; dardo.renderOrder = 6;
+          corda = { geo: gA, ferma: gA.attributes.position.array.slice(), punti, dardo, prima: 0 };
+        } else if (scudo) {
           const gS = tieni('scudo3d/' + scudo, () => { const d = Z.geometria(scudo), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(d.nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(d.uv, 2)); g.setIndex(new THREE.BufferAttribute(d.ind, 1)); return g; });
           manca = { pezzi: [new THREE.Mesh(gS, vesti({ mat: { map: foto('scudo3d/' + scudo, ferro2.immagine, false) } }))], ombra: new THREE.Mesh(gS, nero()) };
         } else if (altra) manca = inMano(altra, ferro2);
-        const roba = manca ? [...manca.pezzi, manca.ombra] : [], ombre = mostro ? [] : manca ? [ombraArma, manca.ombra] : [ombraArma];
+        const roba = manca ? [...manca.pezzi, manca.ombra] : [], ombre = [ombraArma, manca && manca.ombra].filter(Boolean);
         corpo.renderOrder = 6; dietro.renderOrder = 5;
         const g = new THREE.Group();
-        g.add(corpo, dietro, ...pezzi, ...(manca ? manca.pezzi : []));
-        g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro ? ferro.presa2 : null }, mostro, ossa, pezzi: ombraArma ? [...pezzi, ombraArma] : [], manca: roba, sinistra: manca ? (scudo ? 'scudo' : 'lama') : null, scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
+        g.add(corpo, dietro, ...pezzi, ...(manca ? manca.pezzi : []), ...(corda ? [corda.dardo] : []));
+        g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro && !conArco ? ferro.presa2 : null, scorre: tiene === 'asta' ? T.scorre(-codaDi(ferro), dati.chi ? dati.chi.metri : K.CHI[chi].metri) : 0 }, mostro, corda, tenuta: tiene, ossa, pezzi: ombraArma ? [...pezzi, ombraArma] : [], manca: roba, sinistra: manca ? (conArco ? 'arco' : scudo ? 'scudo' : 'lama') : null, scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
         g.userData.altezza = alto * 1.2;
         [...pezzi, ...(ombraArma ? [ombraArma] : []), ...roba].forEach((m) => { m.matrixAutoUpdate = false; m.renderOrder = 6; });
         g.traverse((m) => { m.frustumCulled = false; });
@@ -1087,6 +1099,19 @@
       return Math.abs(q) < 2.2 ? state.giro + Math.max(-0.85, Math.min(0.85, q)) : meta;
     }
     /* somma respiro, passi, guardia e gesti in corso in entry.posa; vero se c'è un gesto da finire */
+    /* la corda dell'arco segue la destra mentre tira; la freccia va dalla corda all'impugnatura */
+    function tendiCorda(corpo, sk, p) {
+      const T = root.SQ_TENUTA3D, K = root.SQ_CORPO3D, c = corpo.corda, s = 1 / corpo.chi.metri, M = corpo.manca[0].matrix, tesa = p.tesa || 0, inMano = p.incocca > 0.5;
+      const mano = K.matriceArma(sk, corpo.chi, 'D', s, []), H = new THREE.Vector3(mano[12], mano[13], mano[14]), A = new THREE.Vector3().setFromMatrixPosition(M);
+      if (tesa > 0 || c.prima > 0) {
+        const z = c.punti.length ? c.ferma[c.punti.reduce((a, b) => (b[1] > a[1] ? b : a))[0] + 2] : 0, q = H.clone().applyMatrix4(M.clone().invert());
+        T.tendi(c.geo.attributes.position.array, c.ferma, c.punti, [q.x * tesa, q.y * tesa, (q.z - z) * tesa]); c.geo.attributes.position.needsUpdate = true;
+      }
+      c.prima = tesa; c.dardo.visible = inMano;
+      if (inMano) T.matriceFreccia([H.x, H.y, H.z], [A.x, A.y, A.z], s, c.dardo.matrix.elements);
+    }
+    // un mostro muore a modo suo (js/mostri3d.js), gli altri cadono all'indietro
+    const cadeCorpo = (c, ms) => (c.mostro ? root.SQ_MOSTRI3D.caduta(ms, c.chi, c.mostro) : root.SQ_CORPO3D.caduta(ms, c.memoria));
     function atteggia(entry, now) {
       const G = G4();
       // movimento ridotto (impostazione del telefono): ferma, ma completa; senza x e z la figura finiva fuori dal mondo
@@ -1094,7 +1119,7 @@
         const dir = entry.verso || 1, steso = entry.token.hp <= 0;
         entry.rotta = rottaDaFermo(entry);
         const corpo = entry.figura && entry.figura.userData.corpo;
-        entry.posa = { ...G.FERMA, x: 0, z: 0, dir, ...(corpo ? { corpo: steso ? root.SQ_CORPO3D.caduta(1e6) : root.SQ_CORPO3D.riposo(0) } : steso ? { inclina: -dir * 1.38, y: 0.1 } : {}) };
+        entry.posa = { ...G.FERMA, x: 0, z: 0, dir, ...(corpo ? { corpo: steso ? cadeCorpo(corpo, 1e6) : corpo.mostro ? corpo.mostro.fa.attesa(0, 0, corpo.chi) : root.SQ_CORPO3D.riposo(0) } : steso ? { inclina: -dir * 1.38, y: 0.1 } : {}) };
         return false;
       }
       const p = { ...G.FERMA, x: 0, z: 0, dir: entry.verso || 1 };
@@ -1122,13 +1147,13 @@
           entry.gesti = [];
           const cv = entry.cade.verso, meta = cv ? Math.atan2(-cv.dx, -cv.dz) : entry.rotta === undefined ? rottaDaFermo(entry) : entry.rotta;
           entry.rotta = entry.rotta === undefined || ms > 700 ? meta : entry.rotta + Math.atan2(Math.sin(meta - entry.rotta), Math.cos(meta - entry.rotta)) * 0.25;
-          p.corpo = vero.caduta(ms, entry.figura.userData.corpo.memoria);
+          p.corpo = cadeCorpo(entry.figura.userData.corpo, ms);
           entry.posa = p;
           return vivo || ms < vero.CADUTA.ms + 200;
         }
         if (terra) vivo = true;
         if (entry.rialza) {
-          if (su < vero.RIALZA.ms) { p.corpo = vero.rialzata(su, now, seme); entry.posa = p; return true; }
+          if (su < vero.RIALZA.ms) { { const q = entry.figura.userData.corpo; p.corpo = q.mostro ? root.SQ_MOSTRI3D.rialzata(su, now, seme, q.chi, q.mostro) : vero.rialzata(su, now, seme); } entry.posa = p; return true; }
           entry.rialza = 0;
         }
       }
@@ -1179,7 +1204,7 @@
         if (chi.corpo) {
           const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
           const mossa = g && G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms), avanti = g ? mossa.avanti * g.forza : 0;
-          p.corpo = (chi.corpo.mostro ? root.SQ_MOSTRI3D : root.SQ_CORPO3D).mossa({ now, chi: chi.corpo.chi, seme, su: inPiu() * 57.3 * 0.55, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), sinistra: chi.corpo.sinistra, gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
+          p.corpo = (chi.corpo.mostro ? root.SQ_MOSTRI3D : root.SQ_CORPO3D).mossa({ now, mostro: chi.corpo.mostro, chi: chi.corpo.chi, seme, su: inPiu() * 57.3 * 0.55, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), tenuta: chi.corpo.tenuta, sinistra: chi.corpo.sinistra, gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
           if (g) p.y = 0;
           p.inclina = 0; // si china con le ossa
         }
@@ -1439,7 +1464,7 @@
           const e = m.entry;
           if (!via && !RID) {
             if (!e.cade) e.cade = { da: Math.max(m.start, e.colpitoDa || 0), verso: e.colpoVerso };
-            if (now >= e.cade.da) { if (e.cade.verso) e.rotta = Math.atan2(-e.cade.verso.dx, -e.cade.verso.dz); e.posa = { ...e.posa, x: 0, z: 0, y: 0, inclina: 0, corpo: vero.caduta(now - e.cade.da, f.userData.corpo.memoria) }; posaFigura4(e); }
+            if (now >= e.cade.da) { if (e.cade.verso) e.rotta = Math.atan2(-e.cade.verso.dx, -e.cade.verso.dz); e.posa = { ...e.posa, x: 0, z: 0, y: 0, inclina: 0, corpo: cadeCorpo(f.userData.corpo, now - e.cade.da) }; posaFigura4(e); }
           }
         } else if (f && !RID && m.asse) f.quaternion.setFromAxisAngle(m.asse, lato * 1.4 * cade * cade).multiply(m.da); // cade di fianco, attorno ai piedi
         m.entry.root.traverse((o) => { if (o.material && o.material.opacity !== undefined) {
