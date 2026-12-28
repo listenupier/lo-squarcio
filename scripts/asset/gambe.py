@@ -49,6 +49,12 @@ NUOVE = {
  'bugbear-uomo': [(.36,.855),(.39,.885),(.37,.82),(.313,.855),(.28,.94),(.28,.82),(.193,.661,.513,.934,.036),(.164,.673,.34,.83,.03)],
  'lucertola-donna': [(.22,.79),(.26,.875),(.231,.77),(.246,.78),(.20,.917),(.1875,.76),(.115,.604,.2875,.854,.024),None],
  'lucertola-uomo': [(.267,.76),(.3125,.89),(.267,.75),(.30,.777),(.245,.93),(.27,.75),(.115,.61,.34,.885,.026),(.10,.58,.225,.74,.022)],
+ 'coboldo-donna': [(.25,.80),(.245,.91),(.23,.76),(.277,.83),(.19,.945),(.197,.80),(.13,.67,.297,.867,.03),None],
+ 'coboldo-uomo': [(.257,.77),(.30,.91),(.253,.77),(.253,.81),(.222,.92),(.25,.78),(.13,.66,.345,.853,.032),(.137,.66,.261,.805,.028)],
+ 'kenku-donna': [(.25,.736),(.27,.887),(.232,.736),(.28,.747),(.178,.94),(.19,.736),(.16,.61,.344,.833,.024),None],
+ 'kenku-uomo': [(.322,.73),(.318,.878),(.292,.72),(.305,.75),(.24,.92),(.275,.73),(.193,.62,.419,.852,.028),(.103,.61,.221,.80,.024)],
+ 'tabaxi-donna': [(.23,.70),(.23,.8875),(.16,.69),(.23,.727),(.14,.935),(.198,.727),(.142,.613,.318,.84,.022),(.057,.623,.166,.797,.018)],
+ 'tabaxi-uomo': [(.299,.71),(.32,.883),(.223,.69),(.25,.73),(.218,.92),(.229,.71),(.18,.637,.382,.864,.023),(.081,.628,.195,.807,.022)],
  'goliath-donna': [(.24,.76),(.235,.92),(.225,.78),(.265,.80),(.145,.93),(.17,.80),(.092,.625,.288,.872,.026),None],
  'goliath-uomo': [(.265,.78),(.28,.91),(.235,.76),(.28,.78),(.235,.86),(.245,.78),(.12,.625,.352,.874,.028),(.077,.65,.185,.826,.024)]}
 for n, (*m, spada, pugnale) in NUOVE.items():
@@ -72,8 +78,26 @@ CODE = {
  'uomo-leggero-retro': [(0.147,0.66,0.055),(0.12,0.746,0.051),(0.107,0.83,0.046),(0.126,0.89,0.042),(0.195,0.975,0.018)]}
 CODE = {f'generici/lucertola-{n}': p for n, p in CODE.items()}
 
+# la coda del tabaxi passa davanti a una gamba: si stacca come un'arma
+for n, l, p in (('donna-corazzato', .027, [(.166,.613),(.157,.708),(.174,.783),(.204,.85)]), ('donna-incantatore', .022, [(.132,.69),(.155,.783),(.18,.868)]), ('donna-leggero', .025, [(.153,.613),(.142,.708),(.125,.783),(.096,.85)]),
+                ('uomo-corazzato', .027, [(.174,.628),(.176,.713),(.195,.788),(.23,.854)]), ('uomo-incantatore', .025, [(.183,.694),(.193,.788),(.212,.864)]), ('uomo-leggero', .027, [(.17,.628),(.17,.73),(.183,.798),(.204,.854)])):
+    ARMI.setdefault(f'generici/tabaxi-{n}-retro', []).extend((*a, *b, l) for a, b in zip(p, p[1:]))
+
 # dove la ricerca da sola sbaglia piede, la cucitura è segnata a mano: [y, x]
 A_MANO = {
+ 'generici/coboldo-donna-corazzato-retro': [(0.83, 0.277), (1, 0.277)],
+ 'generici/coboldo-uomo-corazzato-retro': [(0.81, 0.253), (1, 0.253)],
+ 'generici/coboldo-uomo-incantatore-retro': [(0.92, 0.222), (1, 0.222)],
+ 'generici/coboldo-donna-leggero-retro': [(0.8, 0.197), (1, 0.197)],
+ 'generici/coboldo-uomo-leggero-retro': [(0.78, 0.25), (1, 0.25)],
+ 'generici/kenku-donna-corazzato-retro': [(0.747, 0.28), (1, 0.28)],
+ 'generici/kenku-donna-leggero-retro': [(0.736, 0.19), (1, 0.19)],
+ 'generici/tabaxi-donna-corazzato-retro': [(0.727, 0.23), (1, 0.23)],
+ 'generici/tabaxi-donna-leggero-retro': [(0.727, 0.198), (1, 0.198)],
+ 'generici/tabaxi-uomo-corazzato-retro': [(0.73, 0.25), (1, 0.25)],
+ 'generici/tabaxi-uomo-leggero-retro': [(0.71, 0.229), (1, 0.229)],
+ 'generici/tabaxi-donna-incantatore-retro': [(0.935, 0.14), (1, 0.14)],
+ 'generici/coboldo-donna-incantatore-fronte': [(.91, .243), (.95, .25), (1, .27)],
  'generici/ferrato-donna-corazzato-retro': [(0.77, 0.217),(1, 0.214)],
  'generici/ferrato-donna-leggero-retro': [(0.71, 0.166),(1, 0.162)],
  'generici/bugbear-donna-leggero-fronte': [(0.86, 0.32),(0.9, 0.32),(0.95, 0.335),(1, 0.345)],

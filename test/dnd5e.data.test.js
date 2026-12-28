@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const D5 = require('../js/dnd5e/data5e.js');
 
-test('data5e espone 18 razze, 13 classi mappate su emblemi art/ e 5 archetipi', () => {
-  assert.equal(Object.keys(D5.RAZZE).length, 18);
+test('data5e espone 21 razze, 13 classi mappate su emblemi art/ e 5 archetipi', () => {
+  assert.equal(Object.keys(D5.RAZZE).length, 21);
   assert.equal(Object.keys(D5.CLASSI).length, 13);
   assert.equal(D5.ARCHETIPI.length, 5);
   assert.equal(Object.keys(D5.CONDIZIONI).length, 14);
@@ -88,5 +88,5 @@ test('export browser IIFE popola globalThis.SQ_DND5E quando module non è defini
   const sandbox = { globalThis: {} };
   vm.runInNewContext(code, sandbox);
   assert.ok(sandbox.globalThis.SQ_DND5E);
-  assert.equal(Object.keys(sandbox.globalThis.SQ_DND5E.RAZZE).length, 18);
+  assert.equal(Object.keys(sandbox.globalThis.SQ_DND5E.RAZZE).length, 21);
 });

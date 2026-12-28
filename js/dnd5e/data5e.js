@@ -147,6 +147,30 @@ const RAZZE={
    {id:'morso',nome:'Morso',desc:'Due volte a scontro, azione bonus: mordi chi ti è accanto. Se lo prendi, guadagni Vita temporanea.'},
    {id:'scaglie_spesse',nome:'Scaglie Spesse',desc:'Anche senza armatura la tua Difesa parte da 13, più la Destrezza.'}
   ]
+ },
+ coboldo:{
+  id:'coboldo',nome:'Coboldo',ruoloOrlo:'Chi Scava Sotto Casa Tua',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'urlo_del_branco',nome:'Urlo del branco',desc:'Una volta a scontro, azione bonus: per un giro tutti attaccano con vantaggio i nemici entro 2 caselle da te.'},
+   {id:'in_branco',nome:'In Branco',desc:'+1 per colpire un nemico che ha accanto un tuo compagno.'}
+  ]
+ },
+ kenku:{
+  id:'kenku',nome:'Kenku',ruoloOrlo:'Chi Parla con le Voci degli Altri',vel:6,scurovisione:0,bonusHpLivello:0,
+  skinDefault:'calatini',
+  tratti:[
+   {id:'voce_rubata',nome:'Voce rubata',desc:'Due volte a scontro, azione bonus: un nemico entro 8 caselle resiste con la Saggezza, o per un giro attacca con svantaggio.'},
+   {id:'dita_leste',nome:'Dita Leste',desc:'Competenza in Furtività e Inganno.'}
+  ]
+ },
+ tabaxi:{
+  id:'tabaxi',nome:'Tabaxi',ruoloOrlo:'Chi Arriva Senza Rumore',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'calatini',
+  tratti:[
+   {id:'agguato',nome:'Agguato',desc:'Due volte a scontro, azione bonus: salti accanto a un nemico entro 4 caselle, e il tuo prossimo attacco ha vantaggio.'},
+   {id:'sempre_in_piedi',nome:'Sempre in Piedi',desc:'Rialzarti non ti costa passi. Competenza in Acrobazia.'}
+  ]
  }
 };
 

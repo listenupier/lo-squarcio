@@ -10,7 +10,7 @@
   const MENTALI = ['INT', 'SAG', 'CAR'];
 
   const RESISTE = { nano: 'veleno', tiefling: 'fuoco', dragonide: 'freddo', aasimar: 'necrotico', ferrato: 'veleno' };
-  const PICCOLE = ['halfling', 'gnomo', 'goblin'];
+  const PICCOLE = ['halfling', 'gnomo', 'goblin', 'coboldo'];
   // contro quali condizioni si tirano due dadi
   const CONTRO = { nano: 'avvelenato', halfling: 'spaventato', duergar: 'spaventato' };
 
@@ -39,7 +39,13 @@
     bugbear: [{ id: 'tirare_a_se', nome: 'Tirare a sé', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', raggio: 3, breve: 'trascini un nemico davanti a te',
       desc: 'Azione bonus: un nemico entro 3 caselle resiste con la Forza, o te lo trascini accanto. Serve a toglierlo di dosso a un compagno.' }],
     lucertola: [{ id: 'morso', nome: 'Morso', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico', breve: 'mordi e riprendi fiato',
-      desc: 'Azione bonus: un morso da 1 dado da 6 più la Forza o la Destrezza. Se va a segno guadagni Vita temporanea.' }]
+      desc: 'Azione bonus: un morso da 1 dado da 6 più la Forza o la Destrezza. Se va a segno guadagni Vita temporanea.' }],
+    coboldo: [{ id: 'urlo_del_branco', nome: 'Urlo del branco', lv: 1, costo: 'bonus', usi: () => 1, breve: 'tutti colpiscono meglio i vicini',
+      desc: 'Azione bonus: un urlo acuto. Fino al tuo prossimo turno, tu e i compagni avete vantaggio contro i nemici che adesso sono entro 2 caselle da te.' }],
+    kenku: [{ id: 'voce_rubata', nome: 'Voce rubata', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', raggio: 8, breve: 'lo distrai con una voce amica',
+      desc: 'Azione bonus: chiami un nemico entro 8 caselle con la voce di uno dei suoi. Se non resiste con la Saggezza, fino al tuo prossimo turno attacca con svantaggio.' }],
+    tabaxi: [{ id: 'agguato', nome: 'Agguato', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', raggio: 4, breve: 'gli salti accanto',
+      desc: 'Azione bonus: salti accanto a un nemico entro 4 caselle, sopra quello che c\'è in mezzo. Nessuno ti colpisce mentre salti, e il tuo prossimo attacco ha vantaggio.' }]
   };
   const poteri = (razza) => POTERI[razza] || [];
 
@@ -50,6 +56,8 @@
     const altre = [...(c.abilitaScelta || []), 'percezione', 'persuasione', 'intuizione'].filter((a) => D5.ABILITA[a]);
     if (razza === 'elfo' && !out.includes('percezione')) out.push('percezione');
     if (razza === 'changeling') for (const a of ['inganno', 'persuasione']) if (!out.includes(a)) out.push(a);
+    if (razza === 'kenku') for (const a of ['furtivita', 'inganno']) if (!out.includes(a)) out.push(a);
+    if (razza === 'tabaxi' && !out.includes('acrobazia')) out.push('acrobazia');
     let n = { umano: 1, mezzelfo: 2 }[razza] || 0;
     for (const a of altre) if (n > 0 && !out.includes(a)) { out.push(a); n -= 1; }
     return out;
@@ -74,6 +82,8 @@
   const iniziativa = (c) => (c.razza === 'umano' ? pb(c.livello) : 0);
   // Hobgoblin: la fila tiene. creature = tutte quelle dello scontro
   const difesa = (c, creature) => (c.razza === 'hobgoblin' && (creature || []).some((o) => o.id !== c.id && o.lato === c.lato && o.stato === 'attivo' && Math.max(Math.abs(o.x - c.x), Math.abs(o.y - c.y)) <= 1) ? 1 : 0);
+  // Coboldo: in branco si colpisce meglio. creature = tutte quelle dello scontro
+  const colpire = (att, bers, creature) => (att.razza === 'coboldo' && (creature || []).some((o) => o.id !== att.id && o.lato === att.lato && o.stato === 'attivo' && Math.max(Math.abs(o.x - bers.x), Math.abs(o.y - bers.y)) <= 1) ? 1 : 0);
   // Hobgoblin: chi può colpire al suo ordine. Fra quelli a portata va chi ha più probabilità di far male
   const agliOrdini = (s, c, t) => Object.values(s.creature).filter((o) => o.id !== c.id && o.lato === c.lato && o.stato === 'attivo' && o.reazione !== false)
     .map((o) => ({ o, a: (o.attacchi || []).find((a) => a.tipo === 'mischia' && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (a.portata || 1)) }))
@@ -101,7 +111,7 @@
   }
   const dadiSoffio = (l) => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 
-  const SQ_RAZZE5E = { POTERI, poteri, competenze, applica, braccia, iniziativa, difesa, agliOrdini, fortunato, vantaggioTs, ispirazione, regge, dadiSoffio, pb };
+  const SQ_RAZZE5E = { POTERI, poteri, competenze, applica, braccia, iniziativa, difesa, colpire, agliOrdini, fortunato, vantaggioTs, ispirazione, regge, dadiSoffio, pb };
   if (isNode) module.exports = SQ_RAZZE5E;
   else root.SQ_RAZZE5E = SQ_RAZZE5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

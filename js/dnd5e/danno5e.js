@@ -47,6 +47,7 @@
     if (ha(att, 'avvelenato')) sv('sei avvelenato');
     if (ha(att, 'spaventato')) sv('hai paura');
     if (ha(att, 'fiaccato')) sv('è intontito dal colpo');
+    if (ha(att, 'ingannato')) sv('cerca una voce che non c\'è');
     if (ha(att, 'prono')) sv('sei a terra');
     if (ha(att, 'trattenuto')) sv('sei trattenuto');
     if (CO.trova(att, 'afferrato').some((x) => x.fonte !== bers.id)) sv('sei afferrato');
@@ -65,6 +66,7 @@
     if (CO.trova(bers, 'incalzato').some((x) => x.fonte === att.id)) va('lo stai incalzando');
     if (ha(bers, 'sbilanciato')) va('ha perso l\'equilibrio');
     if (ha(bers, 'invisibile')) sv('non vedi il bersaglio');
+    if (ha(bers, 'frastornato')) va('non sa dove guardare');
     if (ha(bers, 'accecato')) va('il bersaglio non vede');
     if (ha(bers, 'trattenuto')) va('il bersaglio è trattenuto');
     if (INERMI.some((id) => ha(bers, id))) va(bers.stato === 'privo_di_sensi' ? 'bersaglio a terra privo di sensi' : 'bersaglio inerme');
@@ -97,7 +99,7 @@
       sfinimento: att.sfinimento || 0,
       fortunato: RZ.fortunato(att),
       // Benedizione: +1d4 al tiro per colpire
-      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng) + SP.fora(att, bers, attacco) - FE.colpire(att),
+      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng) + SP.fora(att, bers, attacco) + RZ.colpire(att, bers, opts.creature) - FE.colpire(att),
       rng: opts.rng
     });
     let crit = esito.crit || esito.scelto >= PV.criticoDa(att) - RP.somma(att, 'critico') - SP.critico(att, attacco);

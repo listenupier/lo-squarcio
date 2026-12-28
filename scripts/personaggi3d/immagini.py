@@ -27,6 +27,8 @@ PELLI = {
     'changeling_m': (LISCIO, .14, (182, 180, 184), .62, .66), 'changeling_f': (DONNA, .14, (186, 183, 188), .62, .68),
     'ferrato_m': (LISCIO, .0, (112, 109, 104), 1., .60), 'ferrato_f': (DONNA, .0, (118, 115, 110), 1., .63),
     'bugbear_m': (MEZZO, .34, (146, 110, 90), .60, .50), 'bugbear_f': (DONNA_M, .34, (150, 114, 94), .58, .54),
+    'kenku_m': (MEZZO, .06, (80, 77, 76), .70, .34), 'kenku_f': (DONNA_M, .06, (82, 79, 78), .70, .36),
+    'tabaxi_m': (MEZZO, .22, (136, 116, 96), .66, .62), 'tabaxi_f': (DONNA_M, .22, (140, 120, 100), .66, .64),
     'dragonide_m': (MEZZO, .20, (108, 94, 66), .70, .82), 'dragonide_f': (DONNA_M, .20, (108, 94, 66), .70, .84),
 }
 
@@ -134,12 +136,28 @@ def pelo(a, lato):
     return np.clip(a * (1 - k) * 1.12 + k * a * (.60 + .11 * f[..., None]) * np.array([.92, .88, .86], 'f4'), 0, 255)
 
 
+def tigrato(a, lato):
+    """pelo raso con le righe scure di traverso su braccia, gambe e schiena; petto piu' chiaro"""
+    P = np.nan_to_num(posizioni(lato), nan=99.); X, Y, Z = np.moveaxis(P, 2, 0); f = cv2.blur(rumore(lato, 256, 11, 2), (2, 7)); f = f / f.std(); o = rumore(lato, 14, 5, 3)
+    lungo = np.where(np.abs(X) > 2.2, np.abs(X) * 1.1, Y); r = np.sin(lungo * 7.2 + o * 1.5 + np.abs(X) * 1.2); r = np.clip((r - .35) / .4, 0, 1) * np.clip(.75 - Z * .55, .15, 1); chiaro = np.clip(Z - .3, 0, 1) * (np.abs(X) < 1.3) * (Y > 1)
+    return np.clip(a * (.92 + .10 * f)[..., None] * (1 - .52 * r)[..., None] * (1 + .22 * chiaro)[..., None], 0, 255)
+
+
+def piumaggio(a, lato):
+    """penne corte a scaglie, piu' fitte in alto; mani e avambracci restano pelle scura e rugosa"""
+    P = np.nan_to_num(posizioni(lato), nan=99.); X, Y, Z = np.moveaxis(P, 2, 0); g = np.arctan2(Z, X + 1e-6); riga = Y * 3.4; n = np.floor(riga); q = riga - n; s = np.abs(((g * 3.2 + X * 1.4 + (n % 2) * .5) % 1) - .5) * 2
+    orlo = np.clip(1 - np.abs(q - .18 - .55 * s ** 2) / .16, 0, 1); dentro = np.abs(X) < 3.4; f = rumore(lato, 200, 4, 3)
+    return np.clip(a * (.95 + .08 * f - dentro * (.42 * orlo - .10 * q))[..., None], 0, 255)
+
+
 def pelle(n, FUORI, lato=1024):
     f, sat, verso, quanto, lum = PELLI[n]; a = np.array(Image.open(SISTEMA + f).convert('RGB').resize((lato, lato), Image.LANCZOS)).astype('f4')
     g = luce(a)[..., None]; a = g + (a - g) * sat; v = np.array(verso, 'f4'); a = a * (1 - quanto) + quanto * v * (g / g.mean()); a *= lum
     if n.startswith('ferrato'): a = lamiera(a, lato)
-    if not n.startswith('dragonide'): a = volto.dipingi(a * 1.14, n, rumore) # la mappa e' buia: il viso deve staccare
+    if not n.startswith(('dragonide', 'kenku', 'tabaxi')): a = volto.dipingi(a * 1.14, n, rumore) # la mappa e' buia: il viso deve staccare
     if n[:3] in ('orc', 'tie', 'dra', 'gol', 'due', 'gob', 'hob', 'bug'): a *= (1 + .07 * rumore(lato, 12, 9))[..., None]
     if n.startswith('dragonide'): a = scaglie(a * 1.35, lato)
     if n.startswith('bugbear'): a = pelo(a, lato)
+    if n.startswith('tabaxi'): a = tigrato(a, lato)
+    if n.startswith('kenku'): a = piumaggio(a, lato)
     salva(np.uint8(np.clip(curva(a, 1.12, 110), 0, 255)), f'{FUORI}pelle/{n}.webp', 86)

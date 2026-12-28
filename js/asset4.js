@@ -3,7 +3,7 @@
 (function (root) {
   const D =
 {
- "versione": "20261228220722",
+ "versione": "20261228222613",
  "figure": {
   "generici/aasimar-donna-corazzato": {
    "file": "generici/aasimar-donna-corazzato",
@@ -705,6 +705,240 @@
    "retro": {
     "lati": 0.579,
     "piede": 0.55
+   }
+  },
+  "generici/coboldo-donna-corazzato": {
+   "file": "generici/coboldo-donna-corazzato",
+   "alto": 0.91,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.523,
+    "piede": 0.487
+   },
+   "retro": {
+    "lati": 0.634,
+    "piede": 0.532
+   }
+  },
+  "generici/coboldo-donna-incantatore": {
+   "file": "generici/coboldo-donna-incantatore",
+   "alto": 0.91,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.547,
+    "piede": 0.42
+   },
+   "retro": {
+    "lati": 0.535,
+    "piede": 0.394
+   }
+  },
+  "generici/coboldo-donna-leggero": {
+   "file": "generici/coboldo-donna-leggero",
+   "alto": 0.91,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.531,
+    "piede": 0.471
+   },
+   "retro": {
+    "lati": 0.498,
+    "piede": 0.498
+   }
+  },
+  "generici/coboldo-uomo-corazzato": {
+   "file": "generici/coboldo-uomo-corazzato",
+   "alto": 0.94,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.598,
+    "piede": 0.468
+   },
+   "retro": {
+    "lati": 0.656,
+    "piede": 0.487
+   }
+  },
+  "generici/coboldo-uomo-incantatore": {
+   "file": "generici/coboldo-uomo-incantatore",
+   "alto": 0.94,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.642,
+    "piede": 0.439
+   },
+   "retro": {
+    "lati": 0.652,
+    "piede": 0.442
+   }
+  },
+  "generici/coboldo-uomo-leggero": {
+   "file": "generici/coboldo-uomo-leggero",
+   "alto": 0.94,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.583,
+    "piede": 0.481
+   },
+   "retro": {
+    "lati": 0.607,
+    "piede": 0.523
+   }
+  },
+  "generici/kenku-donna-corazzato": {
+   "file": "generici/kenku-donna-corazzato",
+   "alto": 1.13,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.536,
+    "piede": 0.52
+   },
+   "retro": {
+    "lati": 0.643,
+    "piede": 0.531
+   }
+  },
+  "generici/kenku-donna-incantatore": {
+   "file": "generici/kenku-donna-incantatore",
+   "alto": 1.13,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.558,
+    "piede": 0.492
+   },
+   "retro": {
+    "lati": 0.511,
+    "piede": 0.447
+   }
+  },
+  "generici/kenku-donna-leggero": {
+   "file": "generici/kenku-donna-leggero",
+   "alto": 1.13,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.513,
+    "piede": 0.494
+   },
+   "retro": {
+    "lati": 0.508,
+    "piede": 0.484
+   }
+  },
+  "generici/kenku-uomo-corazzato": {
+   "file": "generici/kenku-uomo-corazzato",
+   "alto": 1.16,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.615,
+    "piede": 0.575
+   },
+   "retro": {
+    "lati": 0.703,
+    "piede": 0.511
+   }
+  },
+  "generici/kenku-uomo-incantatore": {
+   "file": "generici/kenku-uomo-incantatore",
+   "alto": 1.16,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.613,
+    "piede": 0.534
+   },
+   "retro": {
+    "lati": 0.617,
+    "piede": 0.479
+   }
+  },
+  "generici/kenku-uomo-leggero": {
+   "file": "generici/kenku-uomo-leggero",
+   "alto": 1.16,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.586,
+    "piede": 0.535
+   },
+   "retro": {
+    "lati": 0.616,
+    "piede": 0.534
+   }
+  },
+  "generici/tabaxi-donna-corazzato": {
+   "file": "generici/tabaxi-donna-corazzato",
+   "alto": 1.22,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.481,
+    "piede": 0.507
+   },
+   "retro": {
+    "lati": 0.556,
+    "piede": 0.492
+   }
+  },
+  "generici/tabaxi-donna-incantatore": {
+   "file": "generici/tabaxi-donna-incantatore",
+   "alto": 1.22,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.496,
+    "piede": 0.444
+   },
+   "retro": {
+    "lati": 0.48,
+    "piede": 0.41
+   }
+  },
+  "generici/tabaxi-donna-leggero": {
+   "file": "generici/tabaxi-donna-leggero",
+   "alto": 1.22,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.417,
+    "piede": 0.43
+   },
+   "retro": {
+    "lati": 0.484,
+    "piede": 0.496
+   }
+  },
+  "generici/tabaxi-uomo-corazzato": {
+   "file": "generici/tabaxi-uomo-corazzato",
+   "alto": 1.26,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.561,
+    "piede": 0.553
+   },
+   "retro": {
+    "lati": 0.618,
+    "piede": 0.485
+   }
+  },
+  "generici/tabaxi-uomo-incantatore": {
+   "file": "generici/tabaxi-uomo-incantatore",
+   "alto": 1.26,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.602,
+    "piede": 0.53
+   },
+   "retro": {
+    "lati": 0.599,
+    "piede": 0.435
+   }
+  },
+  "generici/tabaxi-uomo-leggero": {
+   "file": "generici/tabaxi-uomo-leggero",
+   "alto": 1.26,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.517,
+    "piede": 0.496
+   },
+   "retro": {
+    "lati": 0.535,
+    "piede": 0.504
    }
   }
  },

@@ -158,7 +158,7 @@ test('duergar: si fa grande fino alla fine dello scontro, e la paura lo prende m
 });
 
 test('ogni razza ha qualcosa che si usa al tavolo, e il testo del potere dice le stesse cose della scheda', () => {
-  for (const r of ['goliath', 'aasimar', 'duergar', 'goblin', 'hobgoblin', 'changeling', 'ferrato', 'bugbear', 'lucertola']) {
+  for (const r of ['goliath', 'aasimar', 'duergar', 'goblin', 'hobgoblin', 'changeling', 'ferrato', 'bugbear', 'lucertola', 'coboldo', 'kenku', 'tabaxi']) {
     assert.equal(RZ.poteri(r).length, 1, r);
     const t = D5.RAZZE[r].tratti.find((x) => x.id === RZ.poteri(r)[0].id);
     assert.ok(t && t.nome === RZ.poteri(r)[0].nome, r);
@@ -250,4 +250,48 @@ test('uomo lucertola: scaglie al posto dell\'armatura, e un morso che ridà fiat
   const k = eroe('lucertola'), t = scontro([k, nemico(5, 4)]);
   CB.azione(t, { tipo: 'potere', id: 'morso', bersaglio: 'm1' }, { rng: () => 0.01 });
   assert.equal(k.hpTemp || 0, 0, 'a vuoto non ridà niente');
+});
+
+test('coboldo: +1 per colpire in branco, e un urlo che scopre i nemici vicini per un giro', () => {
+  const c = eroe('coboldo'), b = eroe('umano', 6, 4, { id: 'b' }), n = nemico(5, 4), z = nemico(10, 4, 'm2'), s = scontro([c, b, n, z]);
+  assert.equal(c.taglia, 'piccola');
+  assert.deepEqual([RZ.colpire(c, n, [c, b, n]), RZ.colpire(c, n, [c, n]), RZ.colpire(b, n, [c, b, n])], [1, 0, 0]);
+  const senza = DN.tiraAttacco(c, n, c.attacchi[0], { rng: () => 0.5 }).tot, con = DN.tiraAttacco(c, n, c.attacchi[0], { rng: () => 0.5, creature: [c, b, n] }).tot;
+  assert.equal(con, senza + 1);
+  assert.ok(CB.azione(s, { tipo: 'potere', id: 'urlo_del_branco' }).ok);
+  assert.deepEqual([CO.ha(n, 'frastornato'), CO.ha(z, 'frastornato')], [true, false]);
+  const r = CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.5 });
+  assert.equal(r.eventi.find((e) => e.tipo === 'attacco').tiro.dadi.length, 2);
+  const t = scontro([eroe('coboldo'), nemico(9, 4)]);
+  assert.equal(CB.azione(t, { tipo: 'potere', id: 'urlo_del_branco' }).errore, 'nessuno_vicino');
+});
+
+test('kenku: la voce rubata fa attaccare male un nemico fino al suo prossimo turno', () => {
+  const k = eroe('kenku'), n = nemico(7, 4), s = scontro([k, n]);
+  assert.ok(['furtivita', 'inganno'].every((a) => RZ.competenze('kenku', 'guerriero', []).includes(a)));
+  assert.ok(CB.azione(s, { tipo: 'potere', id: 'voce_rubata', bersaglio: 'm1' }, { rng: () => 0 }).ok);
+  assert.ok(CO.ha(n, 'ingannato'));
+  assert.equal(DN.fontiVantaggio(n, k, n.attacchi[0], {}).svantaggio, true);
+  CB.azione(s, { tipo: 'fine' }, { rng: () => 0.5 });
+  IA.giocaTurno(s, { rng: () => 0.5 });
+  assert.equal(CO.ha(n, 'ingannato'), false);
+  const m = nemico(7, 4), t = scontro([eroe('kenku'), m]);
+  CB.azione(t, { tipo: 'potere', id: 'voce_rubata', bersaglio: 'm1' }, { rng: () => 0.99 });
+  assert.equal(CO.ha(m, 'ingannato'), false);
+});
+
+test('tabaxi: salta accanto al nemico con un dado in più, e si rialza gratis', () => {
+  const c = eroe('tabaxi'), n = nemico(8, 4), s = scontro([c, n]), passi = s.turno.movimento;
+  const r = CB.azione(s, { tipo: 'potere', id: 'agguato', bersaglio: 'm1' }, { rng: () => 0.5 });
+  assert.ok(r.ok, r.errore);
+  assert.equal(G.distanza(c, n), 1);
+  assert.deepEqual([s.turno.movimento, s.turno.azione, c.poteri.agguato], [passi, true, 1]);
+  const a = CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.5 });
+  assert.equal(a.eventi.find((e) => e.tipo === 'attacco').tiro.dadi.length, 2);
+  CO.aggiungi(c, 'prono'); s.turno.movimento = 0;
+  assert.ok(CB.azione(s, { tipo: 'rialzati' }).ok);
+  assert.equal(CO.ha(c, 'prono'), false);
+  const p = eroe('tabaxi'), t = scontro([p, nemico(7, 4)]);
+  CO.aggiungi(p, 'afferrato', { fonte: 'x' });
+  assert.equal(CB.azione(t, { tipo: 'potere', id: 'agguato', bersaglio: 'm1' }).errore, 'velocita_zero');
 });

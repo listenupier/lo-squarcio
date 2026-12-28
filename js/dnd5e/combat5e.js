@@ -987,7 +987,7 @@
         return ok(eventi);
       case 'rialzati': {
         if (!CO.ha(c, 'prono')) return ko('non_sei_a_terra');
-        const costo = Math.ceil(c.vel / 2);
+        const costo = c.razza === 'tabaxi' ? 0 : Math.ceil(c.vel / 2);
         if (CO.velocita(c) === 0 || s.turno.movimento < costo) return ko('movimento_insufficiente');
         s.turno.movimento -= costo;
         CO.togli(c, 'prono');

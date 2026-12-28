@@ -385,7 +385,7 @@
   const vista = (s) => tutti(s).map((q) => ({ t: q.t, x: q.x, y: q.y, giri: q.fino - s.round + 1 }))
     .concat(lista(s).filter((o) => o.stato === 'attivo' && o.corda).flatMap((o) => legatiA(s, o).filter((z) => o.id < z.id).map((z) => ({ t: 'corda', x: o.x, y: o.y, a: [z.x, z.y], giri: o.corda.fino - s.round + 1 }))));
 
-  const SQ_SEGNI5E = { MAGIE, alSicuro, metti, togli, brucia, calpesta, scatta, lascia, spingi, dopoColpo, ferma, beve, dopoMagia, vantaggio, fineGiro, forma, valide, dentro, lancia, vuoto, puo, tende, potere, vista, tutti, qui, ha };
+  const SQ_SEGNI5E = { atterra, MAGIE, alSicuro, metti, togli, brucia, calpesta, scatta, lascia, spingi, dopoColpo, ferma, beve, dopoMagia, vantaggio, fineGiro, forma, valide, dentro, lancia, vuoto, puo, tende, potere, vista, tutti, qui, ha };
   if (isNode) module.exports = SQ_SEGNI5E;
   else root.SQ_SEGNI5E = SQ_SEGNI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
