@@ -240,7 +240,9 @@
   const CARTE_VOCAZIONE = Object.values(VOCAZIONI).map((v) => ({ id: 'voc_' + v.id, voc: v.id, nome: v.nome, tipo: 'vocazione', mazzo: 'soglie', valore: 0, testo: `Giocala: diventa la tua Vocazione. ${v.testo}` }));
 
   /* ---------- L'aspetto: si crea, ma non cambia le regole ---------- */
-  const STIRPI = { umano: ['Umano', 'Umana'], elfo: ['Elfo', 'Elfa'], mezzelfo: ['Mezzelfo', 'Mezzelfa'], nano: ['Nano', 'Nana'], gnomo: ['Gnomo', 'Gnoma'], halfling: ['Halfling', 'Halfling'], mezzorco: ['Mezzorco', 'Mezzorca'], tiefling: ['Tiefling', 'Tiefling'], dragonide: ['Dragonide', 'Dragonide'] };
+  const STIRPI = { umano: ['Umano', 'Umana'], elfo: ['Elfo', 'Elfa'], mezzelfo: ['Mezzelfo', 'Mezzelfa'], nano: ['Nano', 'Nana'], gnomo: ['Gnomo', 'Gnoma'], halfling: ['Halfling', 'Halfling'], mezzorco: ['Orco', 'Orchessa'], tiefling: ['Tiefling', 'Tiefling'], dragonide: ['Dragonide', 'Dragonide'],
+    goliath: ['Goliath', 'Goliath'], aasimar: ['Aasimar', 'Aasimar'], duergar: ['Duergar', 'Duergar'], goblin: ['Goblin', 'Goblin'], hobgoblin: ['Hobgoblin', 'Hobgoblin'], changeling: ['Changeling', 'Changeling'],
+    ferrato: ['Ferrato', 'Ferrata'], bugbear: ['Bugbear', 'Bugbear'], lucertola: ['Uomo lucertola', 'Donna lucertola'], coboldo: ['Coboldo', 'Coboldo'], kenku: ['Kenku', 'Kenku'], tabaxi: ['Tabaxi', 'Tabaxi'] };
   const ABITI = { leggero: 'Abiti da viaggio', corazzato: 'Corazza', incantatore: 'Vesti da studioso' };
   const ASPETTI = Object.keys(STIRPI).flatMap((s) => ['uomo', 'donna'].flatMap((g) => Object.keys(ABITI).map((a) => `${s}-${g}-${a}`)));
 

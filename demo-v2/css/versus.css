@@ -411,6 +411,11 @@ input:focus{outline:none}
 .fo-chi b{display:block;margin-top:.5rem;font:400 1.15rem var(--t)}.fo-chi i{font-size:.86rem;color:var(--osso2)}
 .fo-chi [aria-pressed=true] img{filter:brightness(1.2)}
 .fo-chi [aria-pressed=true]::after{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:5px;background:var(--pen-on) center/100% 100%}
+/* le ventuno stirpi: sette per fila */
+.fo-in .fo-stirpi{grid-template-columns:repeat(7,minmax(0,1fr));gap:.9rem .6rem;align-items:start}
+.fo-stirpi b{font-size:1rem;line-height:1.1;margin-top:.45rem}
+.fo-stirpi [aria-pressed=false] img{filter:brightness(.92)}
+.f-stirpe{width:min(60rem,86vw)}
 .fo-conta{display:flex;align-items:center;gap:.5rem}
 .fo-conta button{width:44px;height:44px;border:1px solid var(--linea);font-size:1.5rem;line-height:1}
 .fo-conta button[disabled]{opacity:.35}

@@ -26,6 +26,9 @@
     ferrato: [['Ferro', '#74726e', ''], ['Bronzo', '#84694a', '#ecc290'], ['Brunito', '#44444a', '#8c8c98'], ['Verderame', '#5a7466', '#b4dcc4']],
     bugbear: [['Bruno', '#5a4438', ''], ['Rossiccio', '#6e4632', '#f0b498'], ['Grigio', '#5c5a5a', '#c8ccd8'], ['Nero', '#38302c', '#949090']],
     lucertola: [['Palude', '#74785c', '#a8ac8c'], ['Verde', '#647a54', '#8cac78'], ['Sabbia', '#9c8a66', '#d4c094'], ['Fango', '#5c5148', '#86786c']],
+    coboldo: [['Ruggine', '#8a5a44', '#c08468'], ['Fango', '#6e6250', '#a29480'], ['Verde', '#5e6e4c', '#8ca474'], ['Ardesia', '#565a62', '#808692']],
+    kenku: [['Corvo', '#34343a', ''], ['Bruno', '#54443a', '#ffd8b8'], ['Cenere', '#74747a', '#ffffff'], ['Blu notte', '#303a50', '#a8bcf0']],
+    tabaxi: [['Tigrato', '#6e6254', ''], ['Fulvo', '#96683e', '#ffcc98'], ['Grigio', '#6c6c70', '#d4dcec'], ['Nero', '#38342f', '#8a8480']],
     dragonide: [['Verde', '#7d9a6d', '#9fc08c'], ['Rossa', '#a56c5c', '#d08a74'], ['Azzurra', '#748da4', '#93b0cc'], ['Bronzo', '#ab8b54', '#d8b06c'], ['Nera', '#54545a', '#74747c']]
   };
   const MISURE = { alto: { '-1': 0.94, 0: 1, 1: 1.06 }, largo: { '-1': 0.92, 0: 1, 1: 1.1 } };
@@ -42,7 +45,7 @@
   }
 
   /* chi ha una testa di bestia: niente capelli, barba o segni sul viso */
-  const MUSI = ['dragonide', 'lucertola'];
+  const MUSI = ['dragonide', 'lucertola', 'coboldo', 'kenku', 'tabaxi'];
   /* un aspetto credibile per quella razza, da cui partire */
   function aCaso(razza, genere, rng = Math.random) {
     const uno = (l) => l[Math.floor(rng() * l.length)], T = P().TESTE[razza], uomo = genere !== 'f', nano = ['nano', 'duergar', 'bugbear'].includes(razza), ferro = razza === 'ferrato';

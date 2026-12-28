@@ -38,6 +38,23 @@
       for (const r of [54, 42]) { c.beginPath(); c.arc(64, 64, r, 0, 6.283); c.stroke(); }
       for (let i = 0; i < 8; i++) { const a = i * 0.785; c.beginPath(); c.moveTo(64 + Math.cos(a) * 12, 64 + Math.sin(a) * 12); c.lineTo(64 + Math.cos(a) * (i % 2 ? 26 : 40), 64 + Math.sin(a) * (i % 2 ? 26 : 40)); c.stroke(); }
     },
+    // il pavimento inciso d'oro da cui sale il confine (i fasci di luce sono in 3D)
+    confine(c) {
+      const s = c.createRadialGradient(64, 64, 4, 64, 64, 72); s.addColorStop(0, 'rgba(255,214,120,.75)'); s.addColorStop(1, 'rgba(255,170,60,.12)');
+      c.fillStyle = s; c.fillRect(0, 0, N, N); c.strokeStyle = 'rgba(255,240,196,.95)'; c.lineWidth = 4;
+      for (const g of [50, 30]) { c.beginPath(); c.moveTo(64, 64 - g); c.lineTo(64 + g, 64); c.lineTo(64, 64 + g); c.lineTo(64 - g, 64); c.closePath(); c.stroke(); }
+    },
+    // tralci spinosi buttati alla rinfusa, più fitti al centro
+    rovo(c, r) {
+      const s = c.createRadialGradient(64, 64, 10, 64, 64, 70); s.addColorStop(0, 'rgba(10,14,8,.8)'); s.addColorStop(1, 'rgba(10,14,8,.15)');
+      c.fillStyle = s; c.fillRect(0, 0, N, N); c.lineCap = 'round';
+      for (let i = 0; i < 13; i++) {
+        const a = r() * 6.283, x = 64 - Math.cos(a) * 58, y = 64 - Math.sin(a) * 58, b = a + (r() - 0.5) * 1.3, piega = (r() - 0.5) * 70, v = 38 + r() * 34, P = [];
+        for (let k = 0; k <= 14; k++) { const u = k / 14, w = Math.sin(u * 3.14) * piega; P.push([x + Math.cos(b) * u * 112 - Math.sin(b) * w, y + Math.sin(b) * u * 112 + Math.cos(b) * w]); }
+        for (const [l, col] of [[8, 'rgba(6,8,4,.85)'], [4, `rgb(${v * 1.5},${v * 1.45},${v * 0.7})`]]) { c.strokeStyle = col; c.lineWidth = l; c.beginPath(); for (const q of P) c.lineTo(...q); c.stroke(); }
+        c.strokeStyle = 'rgba(214,200,150,.95)'; c.lineWidth = 2; for (let k = 1; k < 14; k += 2) { const d = b + (k % 4 === 1 ? 1.3 : -1.3); c.beginPath(); c.moveTo(...P[k]); c.lineTo(P[k][0] + Math.cos(d) * 9, P[k][1] + Math.sin(d) * 9); c.stroke(); }
+      }
+    },
     luce(c) {
       const s = c.createRadialGradient(64, 64, 4, 64, 64, 90); s.addColorStop(0, 'rgba(255,226,160,.42)'); s.addColorStop(1, 'rgba(255,196,104,.22)');
       c.fillStyle = s; c.fillRect(0, 0, N, N);
@@ -111,7 +128,30 @@
     return g;
   }
 
-  const chiave = (segni) => (segni || []).map((q) => q.t.slice(0, 2) + q.x + ',' + q.y + (q.a ? '>' + q.a : '') + (q.n || '')).join(' ');
+  // un germoglio: foglie basse e un bocciolo chiaro
+  function germoglio(THREE) {
+    const g = new THREE.Group(), verde = new THREE.MeshStandardMaterial({ color: 0x3f5a22, roughness: 0.85 }), palla = new THREE.SphereGeometry(0.16, 10, 6);
+    const pezzo = (x, y, z, sx, sy, sz, ry, rz, mat) => { const m = new THREE.Mesh(palla, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(0, ry, rz); m.castShadow = true; g.add(m); };
+    for (let i = 0; i < 6; i++) { const a = i * 1.047, l = 0.2 + (i % 2) * 0.07; pezzo(Math.cos(a) * l, 0.11, Math.sin(a) * l, 1.35, 0.22, 0.6, -a, 0.45, verde); }
+    pezzo(0, 0.24, 0, 0.3, 1.6, 0.3, 0, 0, verde);
+    pezzo(0, 0.52, 0, 0.6, 0.95, 0.6, 0, 0, new THREE.MeshStandardMaterial({ color: 0xd9c98a, emissive: 0x6a5a20, roughness: 0.6 }));
+    return g;
+  }
+  // il confine: fasci di luce che salgono dal pavimento, più forti in basso
+  function fasci(THREE, r) {
+    if (!TELE.fascio) { const q = root.document.createElement('canvas'); q.width = 8; q.height = N; const c = q.getContext('2d'), s = c.createLinearGradient(0, 0, 0, N); s.addColorStop(0, 'rgba(255,200,100,0)'); s.addColorStop(1, 'rgba(255,214,130,.8)'); c.fillStyle = s; c.fillRect(0, 0, 8, N); TELE.fascio = q; }
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(TELE.fascio), transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    for (let i = 0; i < 5; i++) { const h = 0.7 + r() * 0.6, m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, h, 6, 1, true), mat); m.position.set((i % 2 ? 0.26 : -0.26) * (i === 4 ? 0 : 1), h / 2, (i < 2 ? -0.28 : 0.28) * (i === 4 ? 0 : 1)); g.add(m); }
+    return g;
+  }
+  // il conto: una clessidra viola sopra la testa di chi pagherà
+  function clessidra(THREE) {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xc79bff, toneMapped: false, depthTest: false, transparent: true });
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.22, 4), mat); m.position.set(0, 1.78 + s * 0.1, 0.1); if (s > 0) m.rotation.x = Math.PI; m.renderOrder = 9; g.add(m); }
+    return g;
+  }
+
+  const chiave = (segni) => (segni || []).map((q) => q.t.slice(0, 3) + q.x + ',' + q.y + (q.a ? '>' + q.a : '') + (q.n || '')).join(' ');
   /* un gruppo con tutti i segni; i fuochi sono gli stessi dei luoghi a stanze (esplora3d.js) */
   function gruppo(THREE, mappa, segni) {
     const g = new THREE.Group(), E3 = root.SQ_ESPLORA3D, posto = (q) => [q.x - (mappa.cols - 1) / 2, q.y - (mappa.rows - 1) / 2];
@@ -120,6 +160,7 @@
     for (const q of segni) {
       const [x, z] = posto(q), k = (q.x * 7 + q.y * 13) % 4;
       if (q.t === 'pietra') { const m = pietra(THREE, caso(q.x * 31 + q.y * 17 + 3)); m.position.x = x; m.position.z = z; g.add(m); }
+      if (q.t === 'seme' || q.t === 'conto') { const m = q.t === 'seme' ? germoglio(THREE) : clessidra(THREE); m.position.x = x; m.position.z = z; g.add(m); continue; }
       if (q.t === 'campana' || q.t === 'fulmine') { const c = q.t === 'campana', m = c ? campana(THREE) : fulmini(THREE, q.n); if (c) m.scale.setScalar(1.25); m.position.x = x; m.position.z = z - (c ? 0.3 : 0); g.add(m); continue; }
       if (q.t === 'corda') { // tesa tra i due nemici legati, all'altezza della vita
         const [x2, z2] = posto({ x: q.a[0], y: q.a[1] }), l = Math.hypot(x2 - x, z2 - z) || 0.01;
@@ -130,8 +171,9 @@
         }
         continue;
       }
+      if (q.t === 'confine') { const m = fasci(THREE, caso(q.x * 31 + q.y * 17)); m.position.x = x; m.position.z = z; g.add(m); }
       if (!DISEGNI[q.t]) continue;
-      const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tela(q.t, q.t === 'sete' || q.t === 'crepa' ? k : 0)), transparent: true, depthWrite: false, toneMapped: false, blending: q.t === 'luce' ? THREE.AdditiveBlending : THREE.NormalBlending });
+      const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tela(q.t, ['sete', 'crepa', 'rovo'].includes(q.t) ? k : 0)), transparent: true, depthWrite: false, toneMapped: false, blending: q.t === 'luce' ? THREE.AdditiveBlending : THREE.NormalBlending });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(q.t === 'laccio' ? 0.86 : 1, q.t === 'laccio' ? 0.86 : 1), mat);
       m.rotation.x = -Math.PI / 2; m.position.set(x, 0.018, z);
       g.add(m);

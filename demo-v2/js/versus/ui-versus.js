@@ -209,9 +209,9 @@
   function vHome() {
     const salv = LS.get('tavolo'), cod = LS.get('host');
     const pre = (Q.get('t') || '').toUpperCase(), riprende = salv && salv.v === 'vs1' && cod && salv.fase !== 'fine';
-    const mio = aspetto(), [st, ge, ab] = mio.split('-'), pezzo = (k, t, x) => `<button type="button" class="as-t" data-a="aspetto" data-v="${k}" aria-label="${t}: ${esc(x)}. Tocca per cambiare"><small>${t}</small><b>${esc(x)}</b></button>`;
+    const mio = aspetto(), [st, ge, ab] = mio.split('-'), pezzo = (k, t, x) => `<button type="button" class="as-t" ${k === 'stirpe' ? 'data-a="foglio" data-v="stirpe"' : `data-a="aspetto" data-v="${k}"`} aria-label="${t}: ${esc(x)}. Tocca per cambiare"><small>${t}</small><b>${esc(x)}</b></button>`;
     // il volto dopo è già pronto quando si tocca
-    for (const x of [`${Object.keys(K.STIRPI)[(Object.keys(K.STIRPI).indexOf(st) + 1) % 9]}-${ge}-${ab}`, `${st}-${ge === 'donna' ? 'uomo' : 'donna'}-${ab}`, `${st}-${ge}-${Object.keys(K.ABITI)[(Object.keys(K.ABITI).indexOf(ab) + 1) % 3]}`]) new Image().src = `art/volti/${x}.webp`;
+    for (const x of [`${st}-${ge === 'donna' ? 'uomo' : 'donna'}-${ab}`, `${st}-${ge}-${Object.keys(K.ABITI)[(Object.keys(K.ABITI).indexOf(ab) + 1) % 3]}`]) new Image().src = `art/volti/${x}.webp`;
     return `<div class="pr pr-home"><div class="pr-scena"><img class="pr-fondo" src="art/home/voragine.webp" alt="">${APPESI.map(([k, n, x, y], i) => `<span class="appeso" style="--x:${x}%;--y:${y}%;--i:${i}"><img src="${F.voltoDi(k, n)}" alt=""></span>`).join('')}</div>
       <div class="pr-col">
       <a class="via pr-torna" href="index.html${NET.LOCALE ? '?locale' : ''}">Il Baratro</a>
@@ -225,6 +225,11 @@
         <div class="pr-entra${pre ? ' pr-invito' : ''}"><label for="jc">${pre ? 'Ti hanno invitato al tavolo' : 'Hai un codice?'}</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(pre)}" placeholder="Codice">${pre ? pen('entra', 'Siediti') + via('apri', 'Apri un tavolo tuo') : via('entra', 'Siediti')}</div>
       </div>
       <button type="button" class="via pr-regole" data-a="foglio" data-v="regole">Come si gioca</button></div></div>`;
+  }
+  /* le stirpi sono troppe per girarle una alla volta: si aprono tutte insieme, con il volto già del corpo e dell'abito scelti */
+  function fStirpe() {
+    const [st, ge, ab] = aspetto().split('-');
+    return `<h2>La tua stirpe</h2><p>Cambia solo il volto, non la forza.</p><div class="fo-chi fo-stirpi">${Object.entries(K.STIRPI).map(([k, n]) => `<button type="button" data-a="aspetto" data-v="stirpe:${k}" aria-pressed="${k === st}"><img src="art/volti/${k}-${ge}-${ab}.webp" alt=""><b>${esc(n[ge === 'donna' ? 1 : 0])}</b></button>`).join('')}</div>`;
   }
   const linkTavolo = () => location.origin + location.pathname + '?t=' + APP.codice + (NET.LOCALE ? '&locale' : '');
   function vLobby() {
@@ -489,7 +494,7 @@
   ];
   const fRegole = () => `<h2>Come si gioca</h2><div class="fo-reg">${REGOLE.map(([t, x]) => `<section><h3>${t}</h3><p>${x}</p></section>`).join('')}</div>`;
 
-  function apriFoglio(v) { const [t, ...r] = v.split(':'); APP.foglio = { t, id: r.join(':') }; suona('tocca', .4); render(); $('#foglio .fo-x')?.focus({ preventScroll: true }); }
+  function apriFoglio(v) { const [t, ...r] = v.split(':'); APP.foglio = { t, id: r.join(':') }; suona('tocca', .4); render(); $('#foglio .fo-x')?.focus({ preventScroll: true }); if (t === 'stirpe') $('#foglio [aria-pressed=true]')?.scrollIntoView({ block: 'center' }); }
   function chiudiFoglio() { APP.foglio = null; render(); }
   function foglio() {
     const V = APP.V, f = APP.foglio, el = $('#foglio'), gioco = V && V.fase === 'gioco' && io();
@@ -497,6 +502,7 @@
     if (f) {
       const mieCarte = gioco ? io().mano.concat(io().equip, io().bestia || []) : [];
       if (f.t === 'regole') h = fRegole();
+      else if (f.t === 'stirpe' && APP.mode === 'home') h = fStirpe();
       else if (f.t === 'legge' && gioco && V.legge) h = fLegge();
       else if (f.t === 'diario' && V) h = fDiario();
       else if (f.t === 'tavolo' && V) h = fTavolo();
@@ -572,9 +578,9 @@
     switch (a) {
       case 'aspetto': {
         const [st, ge, ab] = aspetto().split('-'), gira = (l, x) => l[(l.indexOf(x) + 1) % l.length];
-        LS.set('aspetto', v === 'caso' ? aCaso() : v === 'stirpe' ? `${gira(Object.keys(K.STIRPI), st)}-${ge}-${ab}` : v === 'corpo' ? `${st}-${ge === 'donna' ? 'uomo' : 'donna'}-${ab}` : `${st}-${ge}-${gira(Object.keys(K.ABITI), ab)}`);
+        LS.set('aspetto', v === 'caso' ? aCaso() : v.startsWith('stirpe:') ? `${v.slice(7)}-${ge}-${ab}` : v === 'corpo' ? `${st}-${ge === 'donna' ? 'uomo' : 'donna'}-${ab}` : `${st}-${ge}-${gira(Object.keys(K.ABITI), ab)}`);
       }
-        LS.set('nome', ($('#nome')?.value || '').trim()); suona('tocca', .4); return render();
+        APP.foglio = null; LS.set('nome', ($('#nome')?.value || '').trim()); suona('tocca', .4); return render();
       case 'apri': return apri(codice());
       case 'riprendi': return apri(LS.get('host') || codice(), LS.get('tavolo'));
       case 'entra': { const c = (document.getElementById('jc')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 4) return toast('Il codice ha 4 caratteri'); return entra(c); }
