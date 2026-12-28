@@ -360,11 +360,15 @@
   const svantaggio = (att, bers) => (CO.trova(att, 'incatenato').some((x) => x.fonte !== bers.id) ? 'è incatenato a un altro' : di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
   const critico = (att, attacco) => di(att, 'critico').filter((e) => riguarda(e, attacco)).length;
   // compagni protetti da chi sta accanto, e chi si copre le spalle
+  // pregi e difetti delle armature: contro quali colpi si è più, o meno, protetti
+  const diTipo = (t) => (b, a) => Boolean(a) && a.tipoDanno === t;
+  const CA_SE = { lontano: (b, a) => Boolean(a) && a.tipo === 'distanza', tagliente: diTipo('tagliente'), perforante: diTipo('perforante'), contundente: diTipo('contundente'), uno: (b, a, creature) => vicini(creature, b, 'mostri').length === 1 };
   const caInPiu = (bers, creature, attacco) => {
     if (bers.lato !== 'pg') return 0;
     const amici = vicini(creature, bers, bers.lato);
     return amici.reduce((t, o) => t + somma(o, 'guardia'), 0) + (amici.length ? somma(bers, 'spalla') : 0) + (CO.ha(bers, 'in_guardia') ? 1 : 0) + (attacco && attacco.tipo === 'mischia' ? di(bers, 'para').filter((e) => conArma(voce(e.id), inMano(bers))).reduce((t, e) => t + e.n, 0) : 0) - (bers.scudoGiu ? 2 : 0)
       + di(bers, 'chiusa').filter((e) => (inMano(bers) || {}).speciale === e.id).reduce((t, e) => t + e.n, 0)
+      + di(bers, 'ca_se').filter((e) => CA_SE[e.se](bers, attacco, creature)).reduce((t, e) => t + e.n, 0)
       - (di(bers, 'accerchiato').length && vicini(creature, bers, 'mostri').length >= 2 ? 1 : 0);
   };
 

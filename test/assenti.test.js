@@ -40,7 +40,7 @@ test('il turno di chi si è staccato lo gioca il gioco dopo dieci secondi, non d
   via(S, +id.slice(1), 3000); st.turnoT = Date.now() - 5000;
   tick(S); assert.equal(k(), prima, 'prima gli si lascia il tempo di rientrare');
   via(S, +id.slice(1), 11000); tick(S);
-  assert.notEqual(k(), prima); assert.ok(st.scontro.log.length > 1);
+  assert.notEqual(k(), prima); assert.ok(st.scontro.log.some((r) => String(r.testo || r).includes(S.pgs[id].nome)), 'nel turno ha fatto qualcosa');
 });
 
 test('con tutti staccati tranne uno lo scontro arriva sempre in fondo, da 2 a 8 eroi', () => {

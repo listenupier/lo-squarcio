@@ -5,7 +5,7 @@ globalThis.SQ_CORPO3D = K; const S = require('../js/scudo3d.js'); globalThis.SQ_
 const chi = (n) => { const b = fs.readFileSync(path.join(__dirname, '../art/persona3d/corpi/' + n + '.bin')); return P.leggiCorpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const nomi = Object.keys(R.RAZZE).flatMap((r) => [r + '_m', r + '_f']);
 
-test('ogni classe ha uno scudo con la sua immagine', () => { for (const c of Object.keys(R.CLASSI)) assert.ok(fs.existsSync(path.join(__dirname, '../art/persona3d/scudi/' + S.forma(c) + '.webp'))); });
+test('ogni classe ha uno scudo con la sua immagine', () => { for (const c of Object.keys(R.CLASSI)) for (const a of [undefined, 'armatura_cuoio', 'giaco_maglia', 'corazza_strisce']) assert.ok(fs.existsSync(path.join(__dirname, '../art/persona3d/scudi/' + S.forma(c, a) + '.webp'))); });
 test('la forma è chiusa e sta nell\'immagine', () => {
   for (const f of ['tondo', 'goccia']) {
     const g = S.geometria(f), n = g.pos.length / 3, lati = new Map();

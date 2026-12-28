@@ -166,3 +166,12 @@ test('il mercante vende le armi che cambiano forma dal terzo capitolo, una sola 
  S.c.fase='citta';S.fase='citta';const compra=()=>C.applica(S,{type:'compra5e',pid:'a',k:'speciale:ultima_consegna'},{dev:'d0'});S.pgs.a.lumite=999;
  S.c.cap=1;assert.ok(compra());S.c.cap=2;assert.ok(!compra());assert.equal(S.pgs.a.speciali.arma,'ultima_consegna');assert.ok(S.pgs.a.lumite<999);assert.ok(compra());assert.ok(!C.specialiInVendita(S).includes('ultima_consegna'));
 });
+test('ogni armatura ha un pregio e un difetto che contano: contro quali colpi, con quanti nemici accanto, con chi',()=>{
+ for(const a of Object.values(D5.ARMATURE))if(a.tipo!=='scudo')assert.ok(a.tratto&&a.tratto.pregio&&a.tratto.difetto&&a.tratto.fx.length,a.id);
+ const ca=(arm,colpo,...altri)=>{const s=scontro(eroe(pg('guerriero','umano',[],{armatura:arm}),5,5),...altri);const io=Object.values(s.creature).find(c=>c.lato==='pg'&&c.id!=='b');return SP.caInPiu(io,Object.values(s.creature),{tipo:'mischia',tipoDanno:'contundente',...colpo})};
+ const uno=nemico(6,5),due=nemico(4,5,'m2'),amico=Object.assign(eroe(pg('ranger','umano'),5,6),{id:'b',nome:'Bo'}),t=(x)=>({tipoDanno:x});
+ assert.equal(ca('giaco_maglia',t('tagliente'),uno),1);assert.equal(ca('giaco_maglia',t('perforante'),uno),-1);assert.equal(ca('giaco_maglia',{},uno),0);
+ assert.equal(ca('corazza_scaglie',t('perforante'),uno),1);assert.equal(ca('corazza_strisce',{},uno),1);assert.equal(ca('armatura_cuoio',{tipo:'distanza'},uno),-1);
+ assert.equal(ca('corazza_piastre',{},uno),1);assert.equal(ca('corazza_piastre',{},uno,due),-1);
+ assert.equal(ca('mezza_piastra',{},uno),0);assert.equal(ca('mezza_piastra',{},uno,amico),1);
+});
