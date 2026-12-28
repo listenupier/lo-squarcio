@@ -966,7 +966,7 @@
         const nero = () => (viva ? new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }));
         const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true), alphaTest: cosa ? 0.42 : 0 }, ossa: true }), ossa);
         if (cosa) corpo.material.color.setScalar(1.6); // le stoffe dei personaggi creati sono più scure della pelle dipinta di Borin
-        const dietro = K.pelle(THREE, geo, scuro(), ossa), ombra = K.pelle(THREE, geo, nero(), ossa);
+        const geoLieve = cosa ? tieni('corpo3dlieve/' + chi, () => P.geometriaLeggera(THREE, geo, dati)) : geo, dietro = K.pelle(THREE, geoLieve, scuro(), ossa), ombra = K.pelle(THREE, geoLieve, nero(), ossa);
         const inMano = (arma, ferro) => {
           const rifatta = K.RIFATTE.has(arma.id), nomiArma = rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)));
           const pezzi = [new THREE.Mesh(gArma, rifatta ? ((m) => (viva ? viva.vesteFisica(m) : m))(K.materialeArma(THREE, renderer, ferro, arma.tempra, foto, { hdr: Boolean(viva) })) : vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];

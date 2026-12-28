@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20271228d', CASA = 'art/persona3d/';
+  const VERSIONE = '20271228e', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -81,12 +81,28 @@
     }
     return g;
   }
+  /* gli stessi punti con molti triangoli in meno: basta per l'ombra a terra e per la sagoma dietro gli ostacoli. I punti vicini mossi dallo stesso osso diventano uno */
+  function leggero(g, passo = 0.03) {
+    const capo = new Map(), n = g.pos.length / 3, chi = new Uint32Array(n), ind = [], visti = new Set();
+    for (let i = 0; i < n; i++) {
+      const k = Math.round(g.pos[i * 3] / passo) + '|' + Math.round(g.pos[i * 3 + 1] / passo) + '|' + Math.round(g.pos[i * 3 + 2] / passo) + '|' + g.ossa[i * 4];
+      if (!capo.has(k)) capo.set(k, i);
+      chi[i] = capo.get(k);
+    }
+    for (let t = 0; t < g.ind.length; t += 3) {
+      const a = chi[g.ind[t]], b = chi[g.ind[t + 1]], c = chi[g.ind[t + 2]];
+      if (a === b || b === c || a === c) continue;
+      const k = [a, b, c].sort((x, y) => x - y).join();
+      if (!visti.has(k)) { visti.add(k); ind.push(a, b, c); }
+    }
+    return new g.ind.constructor(ind);
+  }
   /* tinta = colore che moltiplica l'immagine (la trasparenza resta) */
-  function dipingi(foglio, strati) {
-    const c = root.document.createElement('canvas'); c.width = foglio.W; c.height = foglio.H;
-    const k = c.getContext('2d');
+  function dipingi(foglio, strati, scala = 1) {
+    const c = root.document.createElement('canvas'); c.width = foglio.W * scala; c.height = foglio.H * scala;
+    const k = c.getContext('2d'); k.scale(scala, scala);
     // sotto le immagini piene il fondo è opaco: la luce di contorno (js/scena4.js) cerca i bordi trasparenti e non deve trovarli sulla stoffa
-    k.fillStyle = '#2a2622'; k.fillRect(0, 0, c.width, c.height);
+    k.fillStyle = '#2a2622'; k.fillRect(0, 0, foglio.W, foglio.H);
     strati.forEach((s, i) => {
       const [x, y, l] = foglio.posti[i];
       if (s.pelo) k.clearRect(x, y, l, l);
@@ -102,6 +118,13 @@
     const o = new THREE.BufferGeometry();
     o.setAttribute('position', new THREE.BufferAttribute(g.pos, 3)); o.setAttribute('normal', new THREE.BufferAttribute(g.nor, 3)); o.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
     o.setAttribute('skinIndex', new THREE.BufferAttribute(g.ossa, 4)); o.setAttribute('skinWeight', new THREE.BufferAttribute(g.pesi, 4, true)); o.setIndex(new THREE.BufferAttribute(g.ind, 1));
+    return o;
+  }
+  /* stessi dati sulla scheda grafica, altro elenco di triangoli */
+  function geometriaLeggera(THREE, geo, g) {
+    const o = new THREE.BufferGeometry();
+    for (const k in geo.attributes) o.setAttribute(k, geo.attributes[k]);
+    o.setIndex(new THREE.BufferAttribute(leggero(g), 1));
     return o;
   }
 
@@ -157,16 +180,18 @@
   const una = (f, fa) => { if (!attese.has(f)) { const p = fa(CASA + f + '?v=' + VERSIONE); p.catch(() => attese.delete(f)); attese.set(f, p); } return attese.get(f); };
   const numeri = (f, leggi) => una(f, (u) => root.fetch(u).then((r) => { if (!r.ok) throw new Error('manca ' + f); return r.arrayBuffer(); }).then(leggi));
   const foto = (f) => una(f, (u) => new Promise((ok, no) => { const i = new root.Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('manca ' + f)); i.src = u; }));
+  /* sui telefoni la figura è alta poche centinaia di punti: mezza misura occupa un quarto della memoria */
+  const piccolo = () => Boolean(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
   /* che cosa = { corpo:'elfo_f', pelle:{file,tinta}, pezzi:[{nome, tinta}] } */
   async function carica(cosa) {
     const [corpo, base, pelle, ...resto] = await Promise.all([numeri('corpi/' + cosa.corpo + '.bin', leggiCorpo), numeri('pezzi/corpo.bin', leggiPezzo), foto('pelle/' + cosa.pelle.file + '.webp'),
       ...cosa.pezzi.map((p) => Promise.all([numeri('pezzi/' + p.nome + '.bin', leggiPezzo), foto('pezzi/' + (p.immagine || p.nome) + '.webp')]))]);
     const strati = [{ pezzo: base, immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia)/.test(cosa.pezzi[i].nome) }))];
     const g = monta(corpo, strati);
-    return { ...g, immagine: dipingi(g.foglio, strati), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri } };
+    return { ...g, immagine: dipingi(g.foglio, strati, piccolo() ? 0.5 : 1), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri } };
   }
 
-  const API = { leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, geometria, veste, seme, nome, carica };
+  const API = { leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, leggero, geometria, geometriaLeggera, veste, seme, nome, carica };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_PERSONA3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
