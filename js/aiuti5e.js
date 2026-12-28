@@ -4,7 +4,12 @@
   'use strict';
 
   const AIUTI = [
-    { id: 'benvenuto', quando: (v) => v.tuoTurno,
+    // luoghi a stanze: all'inizio non c'è nessuno da colpire, si aprono porte e si cerca
+    { id: 'stanze', quando: (v) => v.tuoTurno && Boolean(v.luogo),
+      titolo: 'Che cosa c\'è di là?', testo: 'Tocca una porta chiusa o una cosa cerchiata d\'oro, poi di nuovo per andarci accanto. Aprire una porta non costa l\'azione. L\'allarme sale a ogni giro.' },
+    { id: 'frugare', quando: (v) => v.tuoTurno && Boolean(v.luogo) && (v.azioni || []).some((a) => /^fre:/.test(a.k || '') && a.ok),
+      titolo: 'Con calma o in fretta', testo: 'Con calma si tira un dado: se va male, l\'allarme sale di 1. In fretta si trova di sicuro, ma l\'allarme sale di 2.' },
+    { id: 'benvenuto', quando: (v) => v.tuoTurno && (!v.luogo || v.nemici > 0),
       titolo: 'Tocca a te', testo: 'Tocca una casella chiara per vedere il percorso, poi toccala di nuovo per muoverti. Tocca un nemico per vedere la probabilità di colpirlo, poi di nuovo per attaccare.' },
     { id: 'nemici_rossi', quando: (v) => v.tuoTurno && (v.celleAttacco || []).length > 0,
       titolo: 'Casella rossa', testo: 'I nemici che puoi colpire adesso sono segnati in rosso. Ogni turno hai movimento, un\'azione e (a volte) un\'azione bonus.' },
