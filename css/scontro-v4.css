@@ -46,6 +46,7 @@
 /* vince sulla regola della vecchia mappa che lo metteva in fila (finiva dietro il gruppo, pulsanti irraggiungibili) */
 :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{position:absolute!important;margin:0!important}
 .sv4-mappa .arena-ai .bt-mini{flex:none}
+@media (min-height:561px){:root[data-ui=aaa] .sv4:has(.sv4-ob) .sv4-mappa.arena-mappa:not(:has(.arena-msg)) .arena-ai.arena-ai{top:auto;bottom:8px}} /* le stanze si aprono in alto: il consiglio sta sotto */
 :root[data-ui=aaa] .sv4 .arena-msg .bt{min-height:44px;padding:0 18px!important;background:url(../art/home/scelto.svg) center/100% 100% no-repeat!important;border:0!important;font:italic 400 15px var(--sv-t)!important;letter-spacing:0!important;text-transform:none!important;color:var(--sv-osso)!important;clip-path:none!important}
 /* nemico a destra della mappa (PC) */
 .sv4-nemico{grid-area:nemico;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;text-align:center;font-size:clamp(14px,1.3vw,21px)}
@@ -133,6 +134,7 @@
  /* consigli e lezione anche sul telefono: una striscia sotto il titolo, sopra il muro di fondo */
  :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:46px!important;left:calc(max(10px,env(safe-area-inset-left)) + 64px);right:6px;bottom:auto!important;transform:none!important;width:auto;max-width:none!important;padding:3px 6px 3px 10px!important;gap:6px;font-size:12px;line-height:1.25}
  :root[data-ui=aaa] .sv4 .sv4-mappa.arena-mappa .arena-ai.arena-ai{display:block!important}
+ :root[data-ui=aaa] .sv4:has(.sv4-ob) .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:96px!important} /* l'obiettivo resta leggibile */
  :root[data-ui=aaa] .sv4 .sv4-mappa .arena-ai.arena-ai b{display:inline;margin:0 4px 0 0}
  .sv4-mappa .arena-ai .bt-mini{float:right;margin:0 0 0 6px}
  .sv4-mappa .arena-ai .bt-mini{min-height:36px;padding:2px 9px!important;font-size:11px!important}
