@@ -121,3 +121,13 @@ def facce(u, v, base, punta, vena, n, lati=6):
     """la pelle di un cristallo: ogni faccia un tono suo, spigoli chiari, luce che cresce verso la punta. u = 0 base, 1 punta; v = 0..1 sulle facce"""
     k = np.clip((v * lati).astype(int), 0, lati - 1); w = v * lati - k; t = np.array([1.12, .66, .92, .50, .80, .60])[k % 6]; c = np.array(base, 'f4') * (1 - u ** 1.3)[..., None] + np.array(punta, 'f4') * (u ** 1.3)[..., None]
     s = np.exp(-(np.minimum(w, 1 - w) / .07) ** 2); r = np.exp(-((u - .35 - .45 * w - .12 * n) / .035) ** 2); return c * (t * (1 + .05 * n))[..., None] + np.array(vena, 'f4') * (s * .40 + r * .45)[..., None]
+
+
+def faccia(P, q, fuori, dentro=(0, 0, 1, 1)):
+    """foglio girato da solo verso fuori (un verso, o un punto per ogni casella)"""
+    n = np.cross(P[1:, :-1] - P[:-1, :-1], P[:-1, 1:] - P[:-1, :-1]); return foglio(P, q, dentro, bool((n * fuori).sum() < 0))
+
+
+def tornio(profilo, q=0, lati=32, dentro=(0, 0, 1, 1), centro=(0, 0, 0)):
+    """giro attorno a z: profilo = (raggio, z) percorso con il pieno a sinistra (da dietro in avanti per l'esterno)"""
+    a = np.linspace(0, G, lati + 1); P = np.array([[(np.sin(t) * r, np.cos(t) * r, z) for t in a] for r, z in profilo]) + np.array(centro, float); return foglio(P, q, dentro)
