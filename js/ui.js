@@ -1302,12 +1302,13 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  /* prima il corpo, poi sangue e numeri: gesto() dice tra quanto arriva il colpo (mappa v4, js/gesti4.js) */
  const C4=window.SQ_COLPI4,fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const lanciaVfx=(e,d=0)=>{if(e.tipo==='suono'){SFX.play(e.suono);return}const attesa=b3dCtrl?.gesto?.(e)||0,c=e.colpo4,vivo=C4&&V&&!fermo&&b3dCtrl?.corpoSchermo&&(c||e.zona);
+  /* lo scontro può chiudersi mentre un effetto è in attesa: allora la mappa non c'è più e l'effetto si lascia perdere */
   /* il segno parte prima dell'impatto (la freccia vola, la lama cala), numero e sangue arrivano con lui */
-  if(vivo&&e.zona&&['sfera','muro'].includes(e.zona.area)&&attesa>360)setTimeout(()=>{const da=b3dCtrl.corpoSchermo(e.a,.74),a=b3dCtrl.cellaSchermo(e.zona.cella[0],e.zona.cella[1],.3);C4.lancia(C4.ZONE[e.magia],da,a,da?.k||1,360)},attesa-360);
+  if(vivo&&e.zona&&['sfera','muro'].includes(e.zona.area)&&attesa>360)setTimeout(()=>{if(!b3dCtrl?.corpoSchermo)return;const da=b3dCtrl.corpoSchermo(e.a,.74),a=b3dCtrl.cellaSchermo(e.zona.cella[0],e.zona.cella[1],.3);C4.lancia(C4.ZONE[e.magia],da,a,da?.k||1,360)},attesa-360);
   if(vivo)setTimeout(()=>mostraColpo(e),Math.max(0,attesa-C4.anticipo(c)));
   if(e.tipo==='gesto')return;
   if(attesa)setTimeout(()=>disegnaVfx(e,d,vivo),attesa);else disegnaVfx(e,d,vivo)};
- const mostraColpo=e=>{
+ const mostraColpo=e=>{if(!b3dCtrl?.corpoSchermo)return;
   const c=e.colpo4,chi=e.da??(e.tipo==='gesto'?e.a:null),su=e.tipo==='gesto'?e.su:e.a;
   if(e.zona){const z=zonaColpo(e);if(z)C4.zona(C4.ZONE[e.magia],z.centro,z.caselle,z.centro.k);return}
   const a=b3dCtrl.corpoSchermo(su)||posPrima[su];if(!a)return;
