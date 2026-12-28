@@ -2,18 +2,23 @@
    Le immagini vengono da scripts/personaggi3d/scudi.py. Le regole non cambiano: qui si vede soltanto. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20271228a', RAGGIO = 0.33, GOCCIA = new Set(['paladino', 'chierico']);
-  const forma = (classe) => (GOCCIA.has(classe) ? 'goccia' : 'tondo');
+  const VERSIONE = '20281231a', RAGGIO = 0.33, GOCCIA = new Set(['paladino', 'chierico']);
+  /* lo scudo segue il peso dell'armatura: piccolo di ferro con le leggere, alto e squadrato con le pesanti; paladini e chierici tengono quello col segno */
+  const LEGGERE = new Set(['armatura_cuoio', 'cuoio_borchiato', 'corteccia_corvenne']), PESANTI = new Set(['cotta_maglia', 'corazza_strisce', 'armatura_piastre', 'piastre_concilio']);
+  const forma = (classe, armatura) => (GOCCIA.has(classe) ? 'goccia' : PESANTI.has(armatura) ? 'torre' : LEGGERE.has(armatura) ? 'brocchiero' : 'tondo');
   function bordo(f, a) { // a = 0 in alto; lo stesso conto sta in scudi.py
     if (f === 'tondo') return 0.97;
+    if (f === 'brocchiero') return 0.66;
     const c = Math.cos(a), s = Math.abs(Math.sin(a));
+    if (f === 'torre') return Math.min(0.97 / Math.max(Math.abs(c), 1e-3), 0.62 / Math.max(s, 1e-3), 1.06);
     return c > 0 ? Math.min(0.80 / Math.max(c, 1e-3), 0.74 / Math.max(s, 1e-3), 0.92) : 0.74 + 0.23 * Math.pow(-c, 2.2);
   }
+  const BOCCIA = { tondo: 0.2, brocchiero: 0.3, torre: 0.2 };
   /* raggio 1, faccia verso +z, alto verso +y; davanti e dietro sono due gusci, l'orlo li unisce */
   function geometria(f) {
     const G = 40, A = 7, pos = [], nor = [], uv = [], ind = [], gonfio = (r) => 0.24 * (1 - r * r);
     for (const lato of [1, -1]) for (let i = 0; i <= A; i++) for (let j = 0; j <= G; j++) {
-      const a = j / G * Math.PI * 2, q = i / A, r = q * bordo(f, a), x = Math.sin(a) * r, y = Math.cos(a) * r, boccia = lato > 0 && r < 0.2 && f === 'tondo' ? 0.10 * Math.sqrt(1 - (r / 0.2) ** 2) : 0;
+      const a = j / G * Math.PI * 2, q = i / A, r = q * bordo(f, a), x = Math.sin(a) * r, y = Math.cos(a) * r, boccia = lato > 0 && BOCCIA[f] && r < BOCCIA[f] ? BOCCIA[f] / 2 * Math.sqrt(1 - (r / BOCCIA[f]) ** 2) : 0;
       pos.push(x, y, gonfio(q) + boccia - (lato > 0 ? 0 : 0.055));
       const n = [0.48 * x, 0.48 * y, 1], l = Math.hypot(...n) * lato; nor.push(n[0] / l, n[1] / l, n[2] / l);
       uv.push((x + 1) / 4 + (lato > 0 ? 0 : 0.5), (1 - y) / 2);

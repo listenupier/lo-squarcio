@@ -209,9 +209,10 @@
     const aiuti = CO.trova(bers, 'aiuto').filter((x) => x.fonte !== att.id && x.dati && x.dati.lato === att.lato);
     if (aiuti.length) CO.togli(bers, 'aiuto', aiuti[0].fonte);
     // chi attacca da nascosto si rivela
-    if (CO.trova(att, 'invisibile').some((x) => x.fonte === 'nascondersi')) {
+    const coperto = CO.trova(att, 'invisibile').find((x) => x.fonte === 'nascondersi');
+    if (coperto) {
       CO.togli(att, 'invisibile', 'nascondersi');
-      emetti(s, eventi, { tipo: 'rivelato', id: att.id, testo: `${att.nome} esce dall'ombra.` });
+      emetti(s, eventi, { tipo: 'rivelato', id: att.id, testo: coperto.dati && coperto.dati.faccia ? `I nemici riconoscono ${att.nome}.` : `${att.nome} esce dall'ombra.` });
     }
     const base = {
       tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, dist: G.distanza(att, bers), tot: r.tot,

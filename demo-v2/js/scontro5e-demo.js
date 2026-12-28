@@ -19,6 +19,7 @@
   const MG = req('./dnd5e/magia5e.js', 'SQ_MAGIA5E');
   const PV = req('./dnd5e/privilegi5e.js', 'SQ_PRIVILEGI5E');
   const DO = req('./dnd5e/doni5e.js', 'SQ_DONI5E');
+  const RZ = req('./dnd5e/razze5e.js', 'SQ_RAZZE5E');
   const ST = req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
   const SR = req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
@@ -66,6 +67,7 @@
     serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
     potere_finito: 'L\'hai già usato: torna al prossimo scontro.',
+    nessuno_a_portata: 'Nessun compagno lo ha a portata della sua arma.',
     dono_usato: 'L\'hai già usata in questo giro: torna al prossimo.',
     mancano_voci: 'Non hai abbastanza Voci, e di Eco te ne resta troppo poca.',
     hai_ancora_azione: 'Usa prima l\'azione che hai.',
@@ -368,7 +370,7 @@
     const f = DN.fontiVantaggio(att, bers, attacco, { creature });
     const cop = mappa ? G.copertura(mappa, creature, att, bers) : { livello: 0, bonusCa: 0 };
     if (cop.livello && cop.livello < 3) f.motivi = f.motivi.concat(`copertura ${cop.nome} (+${cop.bonusCa} alla Classe Armatura)`);
-    const serve = bers.ca + DO.difesa(bers) + (cop.livello < 3 ? cop.bonusCa : 0) + SP.caInPiu(bers, creature, attacco) - attacco.bonus - SP.fora(att, bers, attacco);
+    const serve = bers.ca + DO.difesa(bers) + RZ.difesa(bers, creature) + (cop.livello < 3 ? cop.bonusCa : 0) + SP.caInPiu(bers, creature, attacco) - attacco.bonus - SP.fora(att, bers, attacco);
     const p = Math.min(0.95, Math.max(0.05, (21 - serve) / 20));
     let out = p;
     if (f.vantaggio && !f.svantaggio) out = 1 - (1 - p) ** 2;

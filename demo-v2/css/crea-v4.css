@@ -122,7 +122,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
  .c5-pillola{min-height:40px}
  .c5-razze{grid-template-columns:repeat(6,1fr);gap:5px}
  .c5-razza{height:clamp(56px,calc(50vh - 106px),92px)}
- .c5-razza span{padding-inline:0;font-size:.76em;letter-spacing:-.01em}
+ .c5-razza span{padding-inline:0;font-size:.7em;letter-spacing:-.02em}
  .c5-corpo[data-passo="0"]{display:grid;grid-template-columns:74px 1fr;gap:0 6px;align-content:start;padding-bottom:8px}
  .c5-corpo[data-passo="0"] .c5-due{flex-direction:column;margin:0;position:sticky;top:0;align-self:start} /* l'elenco scorre, uomo e donna restano a portata */
  .c5-corpo[data-passo="0"] .c5-pillola{padding:0;flex:none;height:calc((clamp(56px,calc(50vh - 106px),92px)*2 - 1px)/2)}

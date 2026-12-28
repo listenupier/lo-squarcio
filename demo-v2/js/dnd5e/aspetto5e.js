@@ -20,6 +20,9 @@
     umano: UMANE, mezzelfo: UMANE, halfling: UMANE, nano: UMANE, gnomo: UMANE, aasimar: UMANE, elfo: ELFICHE, goliath: GRIGIE, duergar: GRIGIE,
     orco: [['Grigia', '#666a5e', ''], ['Verde', '#5f6950', '#c9d2ac'], ['Terra', '#75604c', '#f0c8a0'], ['Scura', '#45473f', '#a4a49c']],
     tiefling: [['Cenere', '#7d6a6c', ''], ['Rossa', '#8a4742', '#f09a90'], ['Azzurra', '#58658a', '#9cb4f0'], ['Scura', '#4a3d42', '#94828a']],
+    goblin: [['Fango', '#74734e', ''], ['Verde', '#66704a', '#d0dcae'], ['Ocra', '#8c7448', '#f4d298'], ['Scura', '#4e4a3a', '#a29e94']],
+    hobgoblin: [['Ruggine', '#8c5644', ''], ['Rossa', '#8e4a40', '#f4aca0'], ['Ocra', '#8c6c48', '#f2dcaa'], ['Scura', '#553e38', '#968a88']],
+    changeling: [['Cenere', '#b2b0b4', ''], ['Chiara', '#c8a894', '#f6d8c4'], ['Ambrata', '#94714f', '#c8a07c'], ['Scura', '#54443c', '#766660']],
     dragonide: [['Verde', '#7d9a6d', '#9fc08c'], ['Rossa', '#a56c5c', '#d08a74'], ['Azzurra', '#748da4', '#93b0cc'], ['Bronzo', '#ab8b54', '#d8b06c'], ['Nera', '#54545a', '#74747c']]
   };
   const MISURE = { alto: { '-1': 0.94, 0: 1, 1: 1.06 }, largo: { '-1': 0.92, 0: 1, 1: 1.1 } };
