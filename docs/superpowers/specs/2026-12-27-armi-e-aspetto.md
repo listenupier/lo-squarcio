@@ -33,5 +33,7 @@ Richiesta di Pietro: «molti più tipi di armi» e potenziamenti che cambiano l'
 ## Armi rifatte una famiglia alla volta (28 dic 2026)
 - Fatte: ascia da battaglia (`ascia_viva.py`) e le sei lame, pugnale, spada corta, scimitarra, stocco, spada lunga, spadone (`spade_vive.py`). Un modello per grado in `art/armi3d/<id>_<grado>.glb`.
 - Le figure `art/o_<id>*.webp` di queste armi sono fotografie dei modelli: `NODE_PATH=$(npm root -g) node scripts/oggetti3d/foto_armi.js <id>`. Non usare `potenzia.py` su di loro.
+- 28 dic, seconda famiglia: bastone, scettro, mazza, randello, martello da guerra, maglio, lancia, giavellotto, picca, tridente, tre archi, tre balestre (`aste_vive.py`). Archi: origine nell'impugnatura, che va nella mano sinistra; +Z è dove parte la freccia. Balestre: +Y verso il bersaglio, sgancio sotto (+Z). Le figure di prima sono nel commit 28fcac2.
+- Mancano: ascia bipenne, ascia da lancio, alabarda, falce da guerra, falcetto, mazzafrusto, frusta, guanti ferrati, fionda.
 - Un'arma nuova va aggiunta a `RIFATTE` in `js/corpo3d.js` e in `potenzia.py`; se è una lama a due fili anche a `DI_PIATTO`, così dall'alto si vede il piatto.
 - La versione di prima sta nel commit 9fe802a (`git checkout 9fe802a -- art/o_spada_lunga.webp ...`).
