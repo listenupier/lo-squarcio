@@ -959,16 +959,17 @@
     function vestiCorpo(entry, aspetto) {
       const K = root.SQ_CORPO3D, d = S4().dipinta(aspetto, false), noto = K && d && K.CHI[d.file] && d.file, P = root.SQ_PERSONA3D;
       // chi non ha un corpo suo lo riceve dalla scheda: razza, genere, classe e abito (js/persona3d.js)
-      const cosa = !noto && P && !aspetto.nemico && !aspetto.alleato && root.SQ_RICETTA3D ? P.veste(aspetto, root.SQ_RICETTA3D.ricetta(aspetto), P.seme(entry.token.nome || entry.token.id)) : null;
+      const M = root.SQ_MOSTRI3D, mostro = (M && P && state.v4.mostri3d && M.MOSTRI[aspetto.nemico]) || null; // prova: i mostri veri si vedono con ?mostri=vero
+      const cosa = mostro ? mostro.cosa : !noto && P && !aspetto.nemico && !aspetto.alleato && root.SQ_RICETTA3D ? P.veste(aspetto, root.SQ_RICETTA3D.ricetta(aspetto), P.seme(entry.token.nome || entry.token.id)) : null;
       const chi = noto || (cosa && P.nome(cosa));
       if (!K || !chi || senza3d.has('corpo/' + chi)) return false;
-      const alto = noto ? d.alto : root.SQ_RICETTA3D.ricetta(aspetto).corpo.alto;
+      const alto = mostro ? mostro.alto : noto ? d.alto : root.SQ_RICETTA3D.ricetta(aspetto).corpo.alto;
       const arma = K.armaDi(aspetto.arma), Z = root.SQ_SCUDO3D, sin = Z && root.SQ_RICETTA3D ? (root.SQ_RICETTA3D.ricetta(aspetto) || { mani: {} }).mani.sinistra : null, scudo = sin && sin.id === 'scudo' ? Z.forma(aspetto.classe) : '';
       const altra = sin && !scudo && K.armaDi(sin).id === sin.id ? K.armaDi(sin) : null; // la seconda arma si vede solo quando ha il suo modello
       const chiave = ['corpo3d', chi, arma.id, arma.grado, arma.tempra, scudo, altra ? altra.id + altra.grado + altra.tempra : ''].join('/');
       if (entry.chiaveFigura === chiave) return true;
       entry.chiaveFigura = chiave;
-      Promise.all([cosa ? P.carica(cosa) : K.carica(chi), K.caricaArma(arma.id, arma.grado), scudo ? Z.carica(scudo) : altra ? K.caricaArma(altra.id, altra.grado) : null]).then(([dati, ferro, ferro2]) => {
+      Promise.all([cosa ? P.carica(cosa) : K.carica(chi), mostro ? null : K.caricaArma(arma.id, arma.grado), scudo ? Z.carica(scudo) : altra ? K.caricaArma(altra.id, altra.grado) : null]).then(([dati, ferro, ferro2]) => {
         if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
         const foto = (nome, img, giu) => {
           if (!materiali.has(nome)) { const t = new THREE.Texture(img); t.flipY = giu; t.anisotropy = 4; t.needsUpdate = true; materiali.set(nome, t); }
@@ -989,20 +990,20 @@
           if (arma.grado > 1 && !rifatta) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
           return { pezzi, ombra: new THREE.Mesh(gArma, nero()) };
         };
-        const { pezzi, ombra: ombraArma } = inMano(arma, ferro);
+        const { pezzi, ombra: ombraArma } = mostro ? { pezzi: [], ombra: null } : inMano(arma, ferro);
         // la sinistra: lo scudo legato all'avambraccio, o la seconda arma leggera
         let manca = null;
         if (scudo) {
           const gS = tieni('scudo3d/' + scudo, () => { const d = Z.geometria(scudo), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(d.nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(d.uv, 2)); g.setIndex(new THREE.BufferAttribute(d.ind, 1)); return g; });
           manca = { pezzi: [new THREE.Mesh(gS, vesti({ mat: { map: foto('scudo3d/' + scudo, ferro2.immagine, false) } }))], ombra: new THREE.Mesh(gS, nero()) };
         } else if (altra) manca = inMano(altra, ferro2);
-        const roba = manca ? [...manca.pezzi, manca.ombra] : [], ombre = manca ? [ombraArma, manca.ombra] : [ombraArma];
+        const roba = manca ? [...manca.pezzi, manca.ombra] : [], ombre = mostro ? [] : manca ? [ombraArma, manca.ombra] : [ombraArma];
         corpo.renderOrder = 6; dietro.renderOrder = 5;
         const g = new THREE.Group();
         g.add(corpo, dietro, ...pezzi, ...(manca ? manca.pezzi : []));
-        g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro.presa2 }, ossa, pezzi: [...pezzi, ombraArma], manca: roba, sinistra: manca ? (scudo ? 'scudo' : 'lama') : null, scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
+        g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro ? ferro.presa2 : null }, mostro, ossa, pezzi: ombraArma ? [...pezzi, ombraArma] : [], manca: roba, sinistra: manca ? (scudo ? 'scudo' : 'lama') : null, scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
         g.userData.altezza = alto * 1.2;
-        [...pezzi, ombraArma, ...roba].forEach((m) => { m.matrixAutoUpdate = false; m.renderOrder = 6; });
+        [...pezzi, ...(ombraArma ? [ombraArma] : []), ...roba].forEach((m) => { m.matrixAutoUpdate = false; m.renderOrder = 6; });
         g.traverse((m) => { m.frustumCulled = false; });
         togliFigura(entry);
         entry.figura = g;
@@ -1178,7 +1179,7 @@
         if (chi.corpo) {
           const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
           const mossa = g && G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms), avanti = g ? mossa.avanti * g.forza : 0;
-          p.corpo = root.SQ_CORPO3D.mossa({ now, seme, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), sinistra: chi.corpo.sinistra, gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
+          p.corpo = (chi.corpo.mostro ? root.SQ_MOSTRI3D : root.SQ_CORPO3D).mossa({ now, chi: chi.corpo.chi, seme, su: inPiu() * 57.3 * 0.55, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), sinistra: chi.corpo.sinistra, gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
           if (g) p.y = 0;
           p.inclina = 0; // si china con le ossa
         }

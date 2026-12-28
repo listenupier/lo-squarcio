@@ -472,7 +472,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   /* l'arma che il personaggio porta davvero; finché il suo modello manca, l'ascia del disegno */
   const armaDi = (a) => ({ id: a && ARMI.has(a.id) ? a.id : 'ascia_battaglia', grado: Math.max(0, Math.min(3, (a && a.grado) || 0)), tempra: (a && a.tempra) || 'nuda' });
 
-  /* stato: { now, seme, moto:{fatta, lunga} in altezze del modello o null, gesto:{nome, ms, avanti, dMax} o null }
+  /* stato: { now, seme, su: gradi in più per la testa quando la telecamera guarda più dall'alto, moto:{fatta, lunga} in altezze del modello o null, gesto:{nome, ms, avanti, dMax} o null }
      m = memoria di questa pedina: serve alle parti che arrivano in ritardo (manto, testa con la barba) */
   function mossa(st, m) {
     let p = attesa(st.now, st.seme);
@@ -494,7 +494,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     }
     if (st.sinistra && root.SQ_SCUDO3D) p = root.SQ_SCUDO3D.tieni(p, st.sinistra, fa, g ? g.t : 0, m.corre);
     // la mappa si guarda dall'alto: il mento sta più su che in un corpo vero, così il viso si vede
-    p.testa = [(p.testa || [0, 0, 0])[0] - 17 - 9 * (1 - (m.corre || 0)) * (g ? 0 : 1), ...(p.testa || [0, 0, 0]).slice(1)];
+    p.testa = [(p.testa || [0, 0, 0])[0] - 17 - 9 * (1 - (m.corre || 0)) * (g ? 0 : 1) - (st.su || 0), ...(p.testa || [0, 0, 0]).slice(1)];
     // manto: un peso appeso alle spalle, tirato da come si muove il petto
     const petto = (p.busto || [0, 0, 0])[0] + (p.bacino || [0, 0, 0])[0], volta = (p.busto || [0, 0, 0])[1] + (p.bacino || [0, 0, 0])[1];
     const meta = [-petto * 0.75 + (m.corre || 0) * 9, -volta * 0.35, 0];
