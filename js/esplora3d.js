@@ -116,6 +116,15 @@
     botola(c, x, z) { c.blocco(x, 0, z, 0.86, 0.035, 0.86, FERRO, 0, 0.01); for (const k of [-0.27, 0, 0.27]) c.blocco(x + k, 0.03, z, 0.24, 0.025, 0.74, LEGNO, 0, 0.01); c.blocco(x + 0.27, 0.055, z + 0.2, 0.12, 0.03, 0.05, FERRO, 0, 0.01); }
   };
 
+  /* quando ci sono i modelli veri (js/arredi-stanze.js) di queste forme restano solo le parti che i modelli non hanno: persone, tela, pietra */
+  const RESTI = {
+    sedia(c, x, z) { c.blocco(x, 0.4, z + 0.02, 0.26, 0.34, 0.2, NERO, 0, 0.09); c.blocco(x, 0.71, z, 0.18, 0.2, 0.18, OSSO, 0, 0.07); c.blocco(x, 0.86, z - 0.03, 0.2, 0.07, 0.17, CARTA, 0, 0.03); c.blocco(x, 0.36, z + 0.14, 0.26, 0.12, 0.24, NERO, 0, 0.05); c.blocco(x, 0.02, z + 0.24, 0.24, 0.36, 0.1, NERO, 0, 0.04); },
+    copista(c, x, z) { c.blocco(x, 0.16, z - 0.2, 0.42, 0.4, 0.3, CUOIO, 0, 0.12); c.blocco(x, 0.55, z - 0.14, 0.22, 0.23, 0.22, OSSO, 0, 0.09); c.blocco(x, 0.71, z - 0.18, 0.25, 0.1, 0.22, NERO, 0, 0.05); },
+    grata(c, x, z, r, l) { const w = l * 0.98; c.blocco(x, 0.004, z, w, 0.012, 0.8, NERO, 0, 0); for (const k of [-w / 2 + 0.07, w / 2 - 0.07]) c.blocco(x + k, 0, z, 0.16, 0.5, 0.98, PIETRA2); c.blocco(x, 0.5, z - 0.38, w, 0.16, 0.2, PIETRA); },
+    vasca: FORME.vasca, lavandaia: FORME.lavandaia
+  };
+  const VERI = () => { const V = typeof module !== 'undefined' ? null : root.SQ_ARREDI_STANZE; return V && V.pronti() ? V : null; };
+
   const camera = (stanze, x, y) => (stanze[y] || [])[x];
   const eStanza = (k) => /[a-z]/.test(k || '');
   /* firma: quando cambia, la mappa va ridisegnata (una porta aperta, una stanza scoperta) */
@@ -132,7 +141,7 @@
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], tolte = new Set();
     for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta, L.botola].filter(Boolean)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
     const libera = (x, y) => eStanza(camera(mappa.stanze, x, y)) && l.scoperte.includes(camera(mappa.stanze, x, y)) && !tolte.has(x + ',' + y);
-    return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
+    return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) && !(v === 1 && VERI()) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
   }
 
   /* una lanterna per stanza, appesa al muro di fondo e lontana dalle cose. Luce vera solo alle ultime scoperte: di più il telefono non regge */
@@ -151,7 +160,7 @@
     return { cols: Math.max(8, c - a), rows: Math.max(6, d - b + 0.7), x: (a + c - mappa.cols) / 2, z: (b + d - 0.7 - mappa.rows) / 2 }; // un po' di posto in fondo per le teste
   }
 
-  function costruisci(mappa, l) {
+  function costruisci(mappa, l, veri = VERI()) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], c = cantiere(), r = dado(mappa.id), { cols, rows, stanze } = mappa;
     const X = (x) => x - (cols - 1) / 2, Z = (y) => y - (rows - 1) / 2;
     // muri: un corpo per casella e le pietre di testa, una diversa dall'altra
@@ -186,7 +195,8 @@
       const q = o.celle || [o];
       if (!nota(l, stanze, q[0].x, q[0].y)) return;
       const x = q.reduce((t, k) => t + X(k.x), 0) / q.length, z = q.reduce((t, k) => t + Z(k.y), 0) / q.length;
-      (FORME[forma] || FORME.cassa)(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
+      const disegna = veri && veri.RICETTE[forma] ? RESTI[forma] : FORME[forma] || FORME.cassa;
+      if (disegna) disegna(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
     };
     for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), L.meta].filter(Boolean)) metti(p, p.forma || p.id);
     for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
@@ -258,7 +268,7 @@
     return out.filter((o) => o.id !== 'botola' || o.forte);
   }
 
-  const SQ_ESPLORA3D = { velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
+  const SQ_ESPLORA3D = { RESTI, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
   if (typeof module !== 'undefined') module.exports = SQ_ESPLORA3D;
   else root.SQ_ESPLORA3D = SQ_ESPLORA3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

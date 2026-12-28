@@ -1947,7 +1947,26 @@
       mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
       mesh.frustumCulled = false;
       mapGroup.add(mesh, E3().coperchi(THREE, mappa, l));
-      return [mesh];
+      const cose = viva && mettiCoseVere(mappa, l);
+      return cose ? [mesh, cose] : [mesh];
+    }
+    /* i modelli veri delle cose: finché non sono arrivati restano i blocchi, poi la mappa si ridisegna una volta sola */
+    function mettiCoseVere(mappa, l) {
+      const V = root.SQ_ARREDI_STANZE;
+      if (!V) return null;
+      if (!V.pronti()) {
+V.carica(isMobile).then(() => { if (state.luogo) arrivato(); }, () => {}); // senza pacchetto restano i blocchi: si gioca lo stesso
+        return null;
+      }
+      const { cols, rows } = mappa, dati = V.pronti(), foglio = new THREE.CanvasTexture(dati.foglio);
+      foglio.anisotropy = 4;
+      const cose = V.elenco(state.mappa, root.SQ_ESPLORA_V2.LUOGHI[mappa.id.replace(/^luogo-/, '')], l);
+      if (!cose.length) return null;
+      const mesh = new THREE.Mesh(V.geometria(THREE, dati, cose), S4().vesteScena(new THREE.MeshLambertMaterial({ map: foglio, transparent: true, side: THREE.DoubleSide }), { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva, vero: true }));
+      mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
+      mesh.frustumCulled = false;
+      mapGroup.add(mesh);
+      return mesh;
     }
     /* si apre una porta: la mappa si ridisegna e il nero sopra la stanza nuova si dissolve */
     function aggiornaLuogo(l) {

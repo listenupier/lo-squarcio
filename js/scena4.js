@@ -231,7 +231,8 @@
   const nomeFondale = (s) => nomeStrato(s) + '-fondale' + (scena(s).prestito ? '-provvisorio' : '');
   const fondale = (s) => new URL(indirizzo(nomeFondale(s)), document.baseURI).href;
 
-  /* pavimento e arredi: la tinta del vecchio atlante sparisce, resta il chiaroscuro, con sopra la pietra dipinta */
+  /* vero: modelli con la loro foto (js/arredi-stanze.js), che tengono i loro colori.
+     pavimento e arredi: la tinta del vecchio atlante sparisce, resta il chiaroscuro, con sopra la pietra dipinta */
   function vesteScena(mat, o) {
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uLastre: { value: o.pietra.lastre }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } }, o.viva && o.viva.uniformi);
@@ -265,7 +266,7 @@
             : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
-          outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
+          outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto, o.vero) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
           outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);${o.viva ? 'outgoingLight=mix(outgoingLight,sqrt(uCalda)*(uHdr>.5?vec3(2.6,1.95,1.05):vec3(1.,1.06,.75)),vLume);' : ''} // i vetri accesi superano il bianco: il passaggio finale li fa brillare
 
           // lontano si perde nella nebbia, il primo piano affonda nel nero
@@ -274,7 +275,7 @@
           ${o.pavimento ? 'diffuseColor.a*=1.-smoothstep(2.4,4.6,fuori);' : ''}
           #include <output_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : 'A') + (o.viva ? 'V' + (o.viva.foto ? 'F' + (o.viva.foto.due ? 2 : '') + (o.viva.foto.pezze || '') + (o.viva.foto.segno || '') : '') : '');
+    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : o.vero ? 'M' : 'A') + (o.viva ? 'V' + (o.viva.foto ? 'F' + (o.viva.foto.due ? 2 : '') + (o.viva.foto.pezze || '') + (o.viva.foto.segno || '') : '') : '');
     return mat;
   }
 
