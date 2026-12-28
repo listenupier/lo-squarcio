@@ -52,3 +52,12 @@ test('per ombra e sagoma bastano pochi triangoli, e la figura resta grande ugual
   const alto = (ind) => { let s = -9, b = 9; for (const i of ind) { s = Math.max(s, g.pos[i * 3 + 1]); b = Math.min(b, g.pos[i * 3 + 1]); } return s - b; };
   assert.ok(Math.abs(alto(l) - alto(g.ind)) < 0.04);
 });
+
+test('il viso ha gli stessi punti a destra e a sinistra: se si taglia, bocca e naso vengono storti', () => {
+  const p = pezzo('corpo');
+  for (const nome of ['umano_m', 'elfo_f', 'nano_m', 'orco_m']) {
+    const c = corpo(nome), pos = P.indossa(p, c), usati = new Set([...p.tri].map((i) => p.di[i])), viso = [...usati].filter((v) => pos[v * 3 + 1] > 0.385 && pos[v * 3 + 1] < 0.42 && pos[v * 3 + 2] > 0.055 && Math.abs(pos[v * 3]) < 0.025);
+    assert.ok(viso.length > 200, nome + ' punti del viso ' + viso.length);
+    for (const v of viso) assert.ok([...usati].some((w) => Math.hypot(pos[v * 3] + pos[w * 3], pos[v * 3 + 1] - pos[w * 3 + 1], pos[v * 3 + 2] - pos[w * 3 + 2]) < 0.004), nome + ' manca lo specchio di ' + v);
+  }
+});

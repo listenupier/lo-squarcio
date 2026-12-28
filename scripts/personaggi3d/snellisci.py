@@ -4,10 +4,11 @@ import heapq
 import numpy as np
 
 
-def snellisci(P, di, T, meta, conto=None):
-    """P punti dell'abito, di = punto dell'abito di ogni punto diviso, T triangoli sui punti divisi; conto = quanto pesa l'errore in ogni punto. Torna i triangoli rimasti"""
+def snellisci(P, di, T, meta, conto=None, intatti=None):
+    """P punti dell'abito, di = punto dell'abito di ogni punto diviso, T triangoli sui punti divisi; conto = quanto pesa l'errore in ogni punto, intatti = punti da lasciare (il viso: tagliato, veniva storto). Torna i triangoli rimasti"""
     n = len(di); X = P[di]; conto = np.ones(len(P)) if conto is None else conto
     copie = np.bincount(di, minlength=len(P)); fermo = copie[di] > 1
+    if intatti is not None: fermo |= intatti[di] # qui non si tocca niente
     e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); u, q = np.unique(e, axis=0, return_counts=True); fermo[u[q != 2].ravel()] = True
     N = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); area = np.linalg.norm(N, axis=1); N = N / (area[:, None] + 1e-12); d = -(N * X[T[:, 0]]).sum(1); pl = np.c_[N, d]; K = np.einsum('ni,nj->nij', pl, pl) * area[:, None, None]
     Q = np.zeros((n, 4, 4))
