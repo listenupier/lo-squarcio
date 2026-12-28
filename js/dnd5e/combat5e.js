@@ -883,7 +883,7 @@
       case 'incantesimo':
         return MG.lancia(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'potere':
-        return PV.usa(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, consumaAttacco, controllaFine, ok, ko });
+        return PV.usa(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, consumaAttacco, controllaFine, verificaPrese, ok, ko });
       case 'oggetto':
         return ST.usa(s, c, mossa, eventi, rng, { emetti, infliggi, controllaFine, ok, ko });
       case 'apri':

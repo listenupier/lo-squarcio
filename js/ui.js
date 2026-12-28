@@ -1053,6 +1053,8 @@ function nuovoV4(){
 }
 const dotazioneNuova=N=>CZ.dotazione(N.classe,N.scelte);
 /* figura intera, più grande di quella dello scontro */
+/* la razza scelta (anche con «A caso») si deve vedere nell'elenco che scorre */
+function vediRazza(n){const q=n.querySelector('.c5-razza[aria-pressed=true]');if(!q)return;const a=n.getBoundingClientRect(),b=q.getBoundingClientRect();if(b.bottom>a.bottom-8)n.scrollTop+=b.bottom-a.bottom+24;else if(b.top<a.top)n.scrollTop-=a.top-b.top+4}
 function figuraGrande(p){const d=window.SQ_SCENA4?.dipinta(p,true),f=d?.file||'generici/umano-uomo-leggero';return {src:f.startsWith('generici/')?CREA_ART+'figure/'+f.slice(9)+'.webp':'art/scontro/'+f+'-fronte.webp',alto:Math.round((d?.alto||1.24)/1.34*1000)/1000}}
 /* quanto conta nella storia chi scegli di essere */
 function contaStoria(k,v){
@@ -1202,7 +1204,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
  <div class="sec">Genere</div><div class="pick g2"><button class="carta" data-u="genere:m" aria-pressed="${N.genere!=='f'}"><b>Uomo</b></button><button class="carta" data-u="genere:f" aria-pressed="${N.genere==='f'}"><b>Donna</b></button></div>`;
  if(D5&&R5){
   h+=`<div class="sec">Background</div><div class="pick">${(D5.BACKGROUND||[]).map(b=>`<button class="carta" data-u="bg:${b.id}" aria-pressed="${N.background===b.id}"><b>${esc(b.nome)}</b><span class="xs">${esc(b.posizione)} · ${esc(b.desc)}</span></button>`).join('')}</div>`;
-  h+=`<div class="sec">Razza (9)</div><div class="pick">${Object.entries(D5.RAZZE).map(([k,r])=>`<button class="carta" data-u="razza5e:${k}" aria-pressed="${N.razza===k}">${razzaThumb(k,N.genere)}<b>${esc(r.nome)}</b><span class="xs">${r.vel} caselle a turno${r.scurovisione?', vede al buio':''}</span></button>`).join('')}</div>`;
+  h+=`<div class="sec">Razza</div><div class="pick">${Object.entries(D5.RAZZE).map(([k,r])=>`<button class="carta" data-u="razza5e:${k}" aria-pressed="${N.razza===k}">${razzaThumb(k,N.genere)}<b>${esc(r.nome)}</b><span class="xs">${r.vel} caselle a turno${r.scurovisione?', vede al buio':''}</span></button>`).join('')}</div>`;
   h+=`<div class="sec">Classe (${Object.keys(D5.CLASSI).length})</div><div class="pick">${Object.entries(D5.CLASSI).map(([k,cl])=>`<button class="carta" data-u="classe5e:${k}" aria-pressed="${N.classe===k}">${emb5e(cl)}<b>${esc(cl.nome)}</b><span class="xs">${esc(RUOLO5[k]||cl.gilda)}</span></button>`).join('')}</div>`;
   h+=`<div class="sec">Seme di Paura</div><div class="pick">${D5.SEMI_PAURA.map(sp=>`<button class="carta" data-u="seme:${sp.id}" aria-pressed="${N.semePaura===sp.id}"><b>${esc(sp.nome)}</b><span class="xs">${esc(sp.desc)}</span></button>`).join('')}</div>`;
   h+=`<div class="sec">Abilità speciale</div><div class="pick">${DO.DONI.map(x=>`<button class="carta" data-u="dono:${x.id}" aria-pressed="${N.dono===x.id}"><b>${esc(x.nome)}</b><span class="xs">${esc(x.desc)}</span></button>`).join('')}</div>`;
@@ -1468,7 +1470,7 @@ function scriviApp(html){
  const app=$('#app'),vecchio=app.querySelector(':scope>.board3d-wrap'),alb=app.querySelector('.al4-corpo-pag'),y=alb&&alb.scrollTop,pg=alb&&alb.parentElement.className.match(/p-\w+/)?.[0];
  if(alb){app.innerHTML=html;const n=app.querySelector('.al4.'+pg+' .al4-corpo-pag');if(n){n.scrollTop=y;n.parentElement.classList.add('fermo')}return}
  const c5=app.querySelector('.c5-corpo');
- if(c5){const y5=c5.scrollTop,p5=c5.dataset.passo,f5=app.querySelector('.c5-fig')?.getAttribute('src');app.innerHTML=html;const n=app.querySelector('.c5-corpo');if(n){if(n.dataset.passo===p5){n.scrollTop=y5;n.classList.add('fermo')}if(app.querySelector('.c5-fig').getAttribute('src')===f5)app.querySelector('.c5-fig').classList.add('fermo')}return}
+ if(c5){const y5=c5.scrollTop,p5=c5.dataset.passo,f5=app.querySelector('.c5-fig')?.getAttribute('src');app.innerHTML=html;const n=app.querySelector('.c5-corpo');if(n){if(n.dataset.passo===p5){n.scrollTop=y5;n.classList.add('fermo')}vediRazza(n);if(app.querySelector('.c5-fig').getAttribute('src')===f5)app.querySelector('.c5-fig').classList.add('fermo')}return}
  if(!vecchio||!vecchio.querySelector('#board3d-s5e canvas')){app.innerHTML=html;return}
  const t=document.createElement('template');t.innerHTML=html;const nuovo=t.content.querySelector(':scope>.board3d-wrap');
  if(!nuovo||!nuovo.querySelector('#board3d-s5e')){app.innerHTML=html;return}

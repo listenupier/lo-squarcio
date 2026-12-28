@@ -106,7 +106,7 @@ test('ogni eroe dipinto ha le gambe per camminare, davanti e di schiena', () => 
   const G = require('../js/gambe.js'), radice = path.join(__dirname, '..');
   const eroi = [['', '^(borin|lyra|maren|pip|vesper)-(fronte|retro)\\.webp$'], ['generici/', '-(fronte|retro)\\.webp$']]
     .flatMap(([d, re]) => fs.readdirSync(path.join(radice, 'art/scontro', d)).filter((f) => new RegExp(re).test(f)).map((f) => d + f.replace('.webp', '')));
-  assert.equal(eroi.length, 118);
+  assert.equal(eroi.length, 10 + Object.keys(require('../js/dnd5e/data5e.js').RAZZE).length * 12);
   for (const n of eroi) {
     const m = G.FIGURE[n]; assert.ok(m, n + ': manca in passi_figure.js'); assert.ok(fs.existsSync(path.join(radice, 'art/passi', n + '.webp')), n + ': manca art/passi');
     assert.equal(m.s.length, 32, n); assert.ok(m.ys > 0.5 && m.ys < 1 && m.s.every((x) => x > 0 && x < 1), n + ': misure fuori dal disegno');

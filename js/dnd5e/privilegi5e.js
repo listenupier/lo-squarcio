@@ -134,6 +134,7 @@
     if (p.id === 'mira_ferma' && (s.turno.movimento < c.vel || CO.ha(c, 'mira'))) return 'ti_sei_mosso';
     if (p.id === 'punizione' && CO.ha(c, 'punizione')) return 'gia_attivo';
     if (p.id === 'ira' && CO.ha(c, 'ira')) return 'gia_attivo';
+    if (p.id === 'farsi_grande' && CO.ha(c, 'cresciuto')) return 'gia_attivo';
     if (p.id === 'recupero_arcano' && slotDaRidare(c, livP(c, p)) === null) return 'cariche_piene';
     if (p.strada) return p.id === 'str_vena_storta' && slotDaRidare(c) === null ? 'cariche_piene' : STR.motivoNo(s, c, p);
     return null;
@@ -246,6 +247,20 @@
       }
       case 'scatto_furioso': passiInPiu(s, c); c.hpTemp = Math.max(c.hpTemp || 0, pb); di1(`${c.nome} abbassa la testa e carica.`); break;
       case 'intesa': CO.aggiungi(t, 'aiuto', { fonte: `intesa:${c.id}`, scade: { quando: 'inizio', di: c.id }, dati: { lato: c.lato } }); di1(`${c.nome} indica il punto debole di ${t.nome}: il prossimo attacco ha vantaggio.`, { su: t.id }); break;
+      case 'spallata': {
+        const cd = 8 + pb + m(c, 'FOR'), ts = CO.tiroSalvezza(t, 'FOR', cd, { rng });
+        if (ts.ok) { di1(`${c.nome} carica di spalla, ma ${t.nome} regge (${ts.tot} contro ${cd}).`, { su: t.id }); break; }
+        const da = [t.x, t.y], via = { x: t.x + Math.sign(t.x - c.x), y: t.y + Math.sign(t.y - c.y) };
+        const mosso = !(t.immobile || t.vel === 0) && G.libera(s.mappa, via.x, via.y) && !Object.values(s.creature).some((o) => o !== t && o.stato !== 'morto' && o.x === via.x && o.y === via.y);
+        if (mosso) { t.x = via.x; t.y = via.y; }
+        CO.aggiungi(t, 'prono');
+        // stesso evento di chi spinge a mano: la mappa lo fa vedere allo stesso modo
+        H.emetti(s, eventi, { tipo: 'spingi', da: c.id, a: t.id, cd, tiro: ts.tiro, tot: ts.tot, riuscito: true, ...(mosso ? { spinto: { da, via: [[t.x, t.y]] } } : {}), testo: `${c.nome} carica di spalla: ${t.nome} ${mosso ? 'finisce indietro e ' : ''}cade a terra (${ts.tot} contro ${cd}).` });
+        if (mosso) H.verificaPrese(s, eventi);
+        break;
+      }
+      case 'tocco_chiaro': di1(`${c.nome} posa una mano ${t.id === c.id ? 'sulla propria ferita' : `su ${t.nome}`}: sotto le dita la pelle si fa chiara.`, { su: t.id }); cura(s, t, R5.tiraDadi([pb, 4, 0], { rng }).tot, eventi, H); break;
+      case 'farsi_grande': segna(c, 'cresciuto'); di1(`${c.nome} cresce di una testa, e l'armatura con lui.`); break;
       default: if (p.dono) { DO.usa(s, c, p, t, eventi, rng, H); break; } if (p.voci) { EC.usa(s, c, p, t, eventi, rng, H, cura); break; } if (!p.strada) return H.ko('potere_sconosciuto'); STR.usa(s, c, p, t, eventi, rng, H, cura);
     }
     if (p.piu && p.piu.length && !s.finito) STR.passi(s, c, p, p.piu, t, eventi, rng, H, cura);
@@ -280,6 +295,7 @@
     const piu = (q, nota) => { out.danni += q; out.note.push(`${nota} +${q}`); };
     if (furtivoPossibile(att, bers, attacco, netto, creature)) { piu(tira(dadiFurtivo(R5.livClasse(att, 'ladro')), 6), 'Attacco furtivo'); out.segni.push('furtivo'); }
     if (CO.ha(att, 'ira') && attacco.tipo === 'mischia' && !attacco.magia) piu(lv('barbaro') >= 9 ? 3 : 2, 'Ira');
+    if (CO.ha(att, 'cresciuto') && !attacco.magia) piu(tira(1, 4), 'Farsi grande');
     if (CO.ha(att, 'punizione') && attacco.tipo === 'mischia' && !attacco.magia) { piu(tira(lv('paladino') >= 9 ? 3 : 2, 8), 'Punizione divina'); out.segni.push('punizione'); }
     const debole = DO.colpoDebole(att, bers, { crit, rng });
     if (debole) { piu(debole, 'Punto debole'); out.segni.push('punto_debole'); }

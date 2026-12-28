@@ -69,7 +69,7 @@
     return { scala: 1 + 0.3 * Math.abs(Math.sin(3 * Math.PI * u)), opacita: 0.95 * (1 - u * u) };
   }
   /* ---------- movimento casella per casella e colpo subito ---------- */
-  const VOLTA_MS = 190;        // quanto ci mette una figura a voltarsi
+  const CRESCE = 0.28, VOLTA_MS = 190;        // quanto ci mette una figura a voltarsi
   const PASSO_MS = 110;        // un passo di pedina
   const PERCORSO_MAX_MS = 880; // un percorso lungo accelera, non dura all'infinito
   const SALTO = 0.07;          // altezza del passo (in caselle)
@@ -787,7 +787,7 @@
           root.SQ_EROE3D.piega(eroe.dati, posa.mosse || [['riposo', 0, 1]], a.position.array, a.normal.array, eroe.ossa);
           a.position.needsUpdate = a.normal.needsUpdate = true;
         } else if (corpo) {
-          const K = root.SQ_CORPO3D, s = corpo.scala * (state.ingrandita || 1), ro = entry.rotta || 0;
+          const K = root.SQ_CORPO3D, s = corpo.scala * (state.ingrandita || 1) * (1 + CRESCE * (entry.cresce || 0)), ro = entry.rotta || 0;
           f.scale.setScalar(s);
           f.rotation.set(0, ro, posa.inclina, 'ZYX');
           f.position.y += 0.5 * s; // il modello ha il centro a metà altezza
@@ -1195,6 +1195,10 @@
       const basso = (entry.token.condizioni || []).includes('a terra') ? 1 : 0;
       if ((entry.chino || 0) !== basso) { entry.chino = (entry.chino || 0) + Math.sign(basso - (entry.chino || 0)) * 0.08; if (Math.abs(basso - entry.chino) < 0.09) entry.chino = basso; vivo = true; }
       if (entry.chino) { p.alto *= 1 - 0.3 * entry.chino; p.piega += 0.2 * entry.chino; p.inclina -= p.dir * 0.16 * entry.chino; }
+      // il duergar che si è fatto grande cresce davvero, un poco per fotogramma
+      const grande = (entry.token.condizioni || []).includes('cresciuto') ? 1 : 0;
+      if ((entry.cresce || 0) !== grande) { entry.cresce = (entry.cresce || 0) + Math.sign(grande - (entry.cresce || 0)) * 0.05; if (Math.abs(grande - entry.cresce) < 0.06) entry.cresce = grande; vivo = true; }
+      if (entry.cresce && !vero) { p.alto *= 1 + CRESCE * entry.cresce; p.largo = (p.largo === undefined ? 1 : p.largo) * (1 + CRESCE * entry.cresce); }
       // chi entra in vista a scontro cominciato esce dal buio, non compare di colpo
       if (entry.vela < 1 && !(entry.moto && entry.moto.lampo)) { entry.vela = Math.min(1, entry.vela + 0.06); vivo = true; }
       // ci si volta: mezzo giro per stringersi, mezzo per riaprirsi
@@ -1211,7 +1215,7 @@
         const m = entry.moto, g = entry.gesti.find((q) => now > q.inizio);
         if (chi.eroe) p.mosse = root.SQ_EROE3D.mosse(now, m ? G.andamento((now - m.start) / m.ms, m.rampa) * m.lungo : null, g && { nome: g.nome, t: (now - g.inizio) / G.GESTI[g.nome].ms });
         if (chi.corpo) {
-          const s = chi.corpo.scala * (state.ingrandita || 1), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
+          const s = chi.corpo.scala * (state.ingrandita || 1) * (1 + CRESCE * (entry.cresce || 0)), fatta = m ? (m.lampo ? 0 : G.andamento(clamp01((now - m.start) / m.ms), m.rampa) * m.lungo) : 0;
           const mossa = g && G.gesto(g.nome, (now - g.inizio) / G.GESTI[g.nome].ms), avanti = g ? mossa.avanti * g.forza : 0;
           p.corpo = (chi.corpo.mostro ? root.SQ_MOSTRI3D : root.SQ_CORPO3D).mossa({ now, mostro: chi.corpo.mostro, chi: chi.corpo.chi, seme, su: inPiu() * 57.3 * 0.55, chino: entry.chino || 0, due: Boolean(chi.corpo.chi.presa2), tenuta: chi.corpo.tenuta, sinistra: chi.corpo.sinistra, gambe: chi.corpo.chi.gambe, arma: chi.corpo.mossa, moto: m && !m.lampo && now >= m.start ? { fatta: fatta / s, lunga: m.lungo / s } : null, gesto: g && { nome: g.nome, ms: now - g.inizio, t: (now - g.inizio) / G.GESTI[g.nome].ms, avanti: avanti / s, lato: g && mossa.lato / s, dMax: (g.nome === 'preso3d' ? 0.25 : 0.4) * g.forza / s } }, chi.corpo.memoria);
           if (g) p.y = 0;

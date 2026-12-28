@@ -9,10 +9,10 @@
   const pb = (l) => 2 + Math.floor(((l || 1) - 1) / 4);
   const MENTALI = ['INT', 'SAG', 'CAR'];
 
-  const RESISTE = { nano: 'veleno', tiefling: 'fuoco', dragonide: 'freddo' };
+  const RESISTE = { nano: 'veleno', tiefling: 'fuoco', dragonide: 'freddo', aasimar: 'necrotico' };
   const PICCOLE = ['halfling', 'gnomo'];
   // contro quali condizioni si tirano due dadi
-  const CONTRO = { nano: 'avvelenato', halfling: 'spaventato' };
+  const CONTRO = { nano: 'avvelenato', halfling: 'spaventato', duergar: 'spaventato' };
 
   // Poteri di razza: stessa forma di quelli di classe (privilegi5e.js, POTERI). costo 'attacco' = prende il posto di un attacco
   const POTERI = {
@@ -21,7 +21,13 @@
     orco: [{ id: 'scatto_furioso', nome: 'Scatto furioso', lv: 1, costo: 'bonus', usi: pb, breve: 'passi in più e un po\' di Vita',
       desc: 'Azione bonus: Scatto, e guadagni qualche punto di Vita temporanea.' }],
     mezzelfo: [{ id: 'intesa', nome: 'Intesa', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', breve: 'il prossimo attacco ha vantaggio',
-      desc: 'Azione bonus: indichi un punto debole. Il prossimo attacco contro quel nemico, tuo o di un compagno, ha vantaggio.' }]
+      desc: 'Azione bonus: indichi un punto debole. Il prossimo attacco contro quel nemico, tuo o di un compagno, ha vantaggio.' }],
+    goliath: [{ id: 'spallata', nome: 'Spallata', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico', breve: 'lo ricacci e cade a terra',
+      desc: 'Azione bonus: un nemico accanto resiste con la Forza, o finisce una casella più in là e a terra. Chi ha un muro dietro cade e basta.' }],
+    aasimar: [{ id: 'tocco_chiaro', nome: 'Tocco chiaro', lv: 1, costo: 'bonus', usi: () => 1, bersaglio: 'alleato', raggio: 1, breve: 'ridà Vita a chi è accanto',
+      desc: 'Azione bonus: tu o un compagno accanto recuperate 2 dadi da 4 di Vita (uno in più ai livelli 5, 9, 13 e 17). Rialza anche chi è caduto.' }],
+    duergar: [{ id: 'farsi_grande', nome: 'Farsi grande', lv: 1, costo: 'bonus', usi: () => 1, breve: '1 dado da 4 in più a ogni colpo',
+      desc: 'Azione bonus: cresci di una testa fino alla fine dello scontro. Ogni tuo colpo con le armi fa 1 dado da 4 di danni in più.' }]
   };
   const poteri = (razza) => POTERI[razza] || [];
 
@@ -42,6 +48,7 @@
     if (!c.razza) return c;
     if (PICCOLE.includes(c.razza)) c.taglia = 'piccola';
     if (c.razza === 'elfo') { c.vel = Math.max(c.vel, 7); c.passoLieve = true; }
+    if (c.razza === 'goliath') c.vel = Math.max(c.vel, 7);
     if (c.razza === 'halfling') c.agile = true;
     if (RESISTE[c.razza] && !c.resistenze.includes(RESISTE[c.razza])) c.resistenze.push(RESISTE[c.razza]);
     if (c.razza === 'tiefling' && !c.incantesimi.includes('dardo_fuoco')) c.incantesimi.push('dardo_fuoco');

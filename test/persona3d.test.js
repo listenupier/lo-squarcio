@@ -14,7 +14,7 @@ test('ogni personaggio che si può creare ha corpo, pelle e abiti', () => {
     for (const p of c.pezzi) assert.ok(fs.existsSync(CASA + 'pezzi/' + p.nome + '.bin') && fs.existsSync(CASA + 'pezzi/' + (p.immagine || p.nome) + '.webp'), dove + p.nome);
     assert.equal(new Set(c.pezzi.map((p) => p.nome)).size, c.pezzi.length); n++;
   } });
-  assert.equal(n, 9 * 2 * 13 * 3 * 4);
+  assert.equal(n, Object.keys(R.RAZZE).length * 2 * 13 * 3 * 4);
 });
 test('chi non è una scheda completa resta alla figura dipinta', () => { assert.equal(P.veste({ razza: 'coboldo', classe: 'mago' }, R.ricetta({ razza: 'coboldo', classe: 'mago' })), null); });
 test('stesso nome, stesso aspetto; un cambio d\'abito cambia il corpo', () => {
@@ -49,7 +49,7 @@ test('le armature si vedono addosso a ogni corpo, stanno nel conto dei triangoli
       });
     } finally { delete P.volti; }
   }
-  assert.equal(n, 2 * 2 * 9 * 2 * 13);
+  assert.equal(n, 2 * 2 * Object.keys(R.RAZZE).length * 2 * 13);
 });
 test('le mosse valgono per ogni corpo: ossa complete e mani che arrivano dove devono', () => {
   for (const razza of Object.keys(R.RAZZE)) for (const s of 'mf') {

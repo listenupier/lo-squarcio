@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const D5 = require('../js/dnd5e/data5e.js');
 
-test('data5e espone 9 razze classiche, 13 classi mappate su emblemi art/ e 5 archetipi', () => {
-  assert.equal(Object.keys(D5.RAZZE).length, 9);
+test('data5e espone 12 razze, 13 classi mappate su emblemi art/ e 5 archetipi', () => {
+  assert.equal(Object.keys(D5.RAZZE).length, 12);
   assert.equal(Object.keys(D5.CLASSI).length, 13);
   assert.equal(D5.ARCHETIPI.length, 5);
   assert.equal(Object.keys(D5.CONDIZIONI).length, 14);
@@ -54,8 +54,8 @@ test('riferimenti incrociati di abilità, armi, armature, incantesimi e archetip
     assert.ok(Array.isArray(c.privilegi) && c.privilegi.length >= 5, `privilegi mancanti in ${c.id}`);
   }
   for (const r of Object.values(D5.RAZZE)) {
-    assert.equal(r.vel, r.id === 'elfo' ? 7 : 6);
-    assert.ok(r.scurovisione === 0 || r.scurovisione === 18);
+    assert.equal(r.vel, ['elfo', 'goliath'].includes(r.id) ? 7 : 6);
+    assert.ok([0, 18, 36].includes(r.scurovisione));
     assert.ok(r.bonusHpLivello === 0 || r.bonusHpLivello === 1);
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'art', `pg_${r.skinDefault}.webp`)), `skin mancante: ${r.skinDefault}`);
   }
@@ -88,5 +88,5 @@ test('export browser IIFE popola globalThis.SQ_DND5E quando module non è defini
   const sandbox = { globalThis: {} };
   vm.runInNewContext(code, sandbox);
   assert.ok(sandbox.globalThis.SQ_DND5E);
-  assert.equal(Object.keys(sandbox.globalThis.SQ_DND5E.RAZZE).length, 9);
+  assert.equal(Object.keys(sandbox.globalThis.SQ_DND5E.RAZZE).length, 12);
 });
