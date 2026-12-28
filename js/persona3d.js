@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20280119a', CASA = 'art/persona3d/';
+  const VERSIONE = '20281232b', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -177,7 +177,10 @@
     dragonide: { m: [''], f: [''], crini: ['nero'] },
     goliath: { m: [''], f: ['', 'capelli_coda'], crini: ['nero', 'cenere'] },
     aasimar: { m: ['capelli_lisci', 'capelli_indietro'], f: ['capelli_coda', 'capelli_lunghi', 'capelli_treccia'], crini: ['cenere', 'argento'] },
-    duergar: { m: ['', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['cenere', 'nero'] }
+    duergar: { m: ['', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['cenere', 'nero'] },
+    goblin: { m: ['', '', 'capelli_indietro'], f: ['capelli_coda'], crini: ['nero'] },
+    hobgoblin: { m: ['capelli_coda', 'capelli_indietro'], f: ['capelli_coda', 'capelli_treccia'], crini: ['nero'] },
+    changeling: { m: ['capelli_corti', 'capelli_indietro'], f: ['capelli_corti', 'capelli_lisci'], crini: ['argento', 'cenere'] }
   };
   /* teste intere prese dai volti dipinti (scripts/personaggi3d/teste.py): viso, capelli e occhi in un pezzo solo, al posto della testa del corpo.
      In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */

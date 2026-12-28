@@ -21,7 +21,10 @@
     dragonide: { alto: 1.34, gambe: 0.48, spalle: 0.85, massa: 0.6, muscoli: 0.8, testa: 0.6, tratti: ['muso', 'scaglie', 'coda'] },
     goliath: { alto: 1.55, gambe: 0.55, spalle: 1, massa: 0.6, muscoli: 1, testa: 0.4, tratti: ['calvo', 'pelle_grigia'] },
     aasimar: { alto: 1.28, gambe: 0.55, spalle: 0.45, massa: 0.35, muscoli: 0.5, testa: 0.48, tratti: ['pelle_chiara'] },
-    duergar: { alto: 1.04, gambe: 0.14, spalle: 0.8, massa: 0.55, muscoli: 0.8, testa: 0.8, tratti: ['barba_lunga', 'pelle_grigia'] }
+    duergar: { alto: 1.04, gambe: 0.14, spalle: 0.8, massa: 0.55, muscoli: 0.8, testa: 0.8, tratti: ['barba_lunga', 'pelle_grigia'] },
+    goblin: { alto: 0.96, gambe: 0.2, spalle: 0.45, massa: 0.4, muscoli: 0.45, testa: 0.9, tratti: ['naso_grande', 'orecchie_lunghe'] },
+    hobgoblin: { alto: 1.28, gambe: 0.5, spalle: 0.7, massa: 0.5, muscoli: 0.75, testa: 0.5, tratti: ['orecchie_lunghe'] },
+    changeling: { alto: 1.24, gambe: 0.52, spalle: 0.42, massa: 0.32, muscoli: 0.42, testa: 0.5, tratti: ['pelle_chiara'] }
   };
   /* le differenze tra uomo e donna si sommano alla razza; la barba è solo degli uomini */
   const DONNA = { alto: 0.97, spalle: -0.14, massa: -0.04, muscoli: -0.12 };

@@ -3,7 +3,7 @@
 (function (root) {
   const D =
 {
- "versione": "20261228172638",
+ "versione": "20261228180442",
  "figure": {
   "generici/aasimar-donna-corazzato": {
    "file": "generici/aasimar-donna-corazzato",
@@ -237,6 +237,240 @@
    "retro": {
     "lati": 0.54,
     "piede": 0.531
+   }
+  },
+  "generici/changeling-donna-corazzato": {
+   "file": "generici/changeling-donna-corazzato",
+   "alto": 1.2,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.499,
+    "piede": 0.564
+   },
+   "retro": {
+    "lati": 0.503,
+    "piede": 0.525
+   }
+  },
+  "generici/changeling-donna-incantatore": {
+   "file": "generici/changeling-donna-incantatore",
+   "alto": 1.2,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.461,
+    "piede": 0.438
+   },
+   "retro": {
+    "lati": 0.427,
+    "piede": 0.377
+   }
+  },
+  "generici/changeling-donna-leggero": {
+   "file": "generici/changeling-donna-leggero",
+   "alto": 1.2,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.462,
+    "piede": 0.472
+   },
+   "retro": {
+    "lati": 0.392,
+    "piede": 0.532
+   }
+  },
+  "generici/changeling-uomo-corazzato": {
+   "file": "generici/changeling-uomo-corazzato",
+   "alto": 1.24,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.518,
+    "piede": 0.551
+   },
+   "retro": {
+    "lati": 0.539,
+    "piede": 0.547
+   }
+  },
+  "generici/changeling-uomo-incantatore": {
+   "file": "generici/changeling-uomo-incantatore",
+   "alto": 1.24,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.508,
+    "piede": 0.491
+   },
+   "retro": {
+    "lati": 0.502,
+    "piede": 0.477
+   }
+  },
+  "generici/changeling-uomo-leggero": {
+   "file": "generici/changeling-uomo-leggero",
+   "alto": 1.24,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.507,
+    "piede": 0.463
+   },
+   "retro": {
+    "lati": 0.473,
+    "piede": 0.524
+   }
+  },
+  "generici/goblin-donna-corazzato": {
+   "file": "generici/goblin-donna-corazzato",
+   "alto": 0.93,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.578,
+    "piede": 0.526
+   },
+   "retro": {
+    "lati": 0.565,
+    "piede": 0.539
+   }
+  },
+  "generici/goblin-donna-incantatore": {
+   "file": "generici/goblin-donna-incantatore",
+   "alto": 0.93,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.613,
+    "piede": 0.453
+   },
+   "retro": {
+    "lati": 0.584,
+    "piede": 0.435
+   }
+  },
+  "generici/goblin-donna-leggero": {
+   "file": "generici/goblin-donna-leggero",
+   "alto": 0.93,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.586,
+    "piede": 0.497
+   },
+   "retro": {
+    "lati": 0.568,
+    "piede": 0.49
+   }
+  },
+  "generici/goblin-uomo-corazzato": {
+   "file": "generici/goblin-uomo-corazzato",
+   "alto": 0.96,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.644,
+    "piede": 0.517
+   },
+   "retro": {
+    "lati": 0.686,
+    "piede": 0.511
+   }
+  },
+  "generici/goblin-uomo-incantatore": {
+   "file": "generici/goblin-uomo-incantatore",
+   "alto": 0.96,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.666,
+    "piede": 0.462
+   },
+   "retro": {
+    "lati": 0.652,
+    "piede": 0.456
+   }
+  },
+  "generici/goblin-uomo-leggero": {
+   "file": "generici/goblin-uomo-leggero",
+   "alto": 0.96,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.514,
+    "piede": 0.55
+   },
+   "retro": {
+    "lati": 0.526,
+    "piede": 0.546
+   }
+  },
+  "generici/hobgoblin-donna-corazzato": {
+   "file": "generici/hobgoblin-donna-corazzato",
+   "alto": 1.24,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.491,
+    "piede": 0.489
+   },
+   "retro": {
+    "lati": 0.603,
+    "piede": 0.461
+   }
+  },
+  "generici/hobgoblin-donna-incantatore": {
+   "file": "generici/hobgoblin-donna-incantatore",
+   "alto": 1.24,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.485,
+    "piede": 0.467
+   },
+   "retro": {
+    "lati": 0.536,
+    "piede": 0.405
+   }
+  },
+  "generici/hobgoblin-donna-leggero": {
+   "file": "generici/hobgoblin-donna-leggero",
+   "alto": 1.24,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.47,
+    "piede": 0.468
+   },
+   "retro": {
+    "lati": 0.486,
+    "piede": 0.441
+   }
+  },
+  "generici/hobgoblin-uomo-corazzato": {
+   "file": "generici/hobgoblin-uomo-corazzato",
+   "alto": 1.28,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.527,
+    "piede": 0.515
+   },
+   "retro": {
+    "lati": 0.64,
+    "piede": 0.494
+   }
+  },
+  "generici/hobgoblin-uomo-incantatore": {
+   "file": "generici/hobgoblin-uomo-incantatore",
+   "alto": 1.28,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.548,
+    "piede": 0.481
+   },
+   "retro": {
+    "lati": 0.581,
+    "piede": 0.459
+   }
+  },
+  "generici/hobgoblin-uomo-leggero": {
+   "file": "generici/hobgoblin-uomo-leggero",
+   "alto": 1.28,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.541,
+    "piede": 0.472
+   },
+   "retro": {
+    "lati": 0.572,
+    "piede": 0.511
    }
   }
  },
