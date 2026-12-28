@@ -49,8 +49,8 @@ const LUOGHI={
   andata:[{sotto:6,segno:'c02_in_silenzio'},{sopra:10,segno:'c02_tutti_svegli'}],
   /* il luogo reagisce quando l'allarme arriva a «a» */
   eventi:[
-   {a:3,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola del corridoio si solleva e qualcuno sale.'},
-   {a:5,fa:'buio',prima:'le lampade si spengono',testo:'Le lampade si spengono tutte insieme, poi tornano. Chi era lontano dagli altri ha sentito una mano.'},
+   {a:4,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola del corridoio si solleva e qualcuno sale.'},
+   {a:6,fa:'buio',prima:'le lampade si spengono',testo:'Le lampade si spengono tutte insieme, poi tornano. Chi era lontano dagli altri ha sentito una mano.'},
    {a:8,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola si solleva ancora.'},
    {a:11,fa:'buio',prima:'le lampade si spengono',testo:'Il buio torna, e stavolta conta fino a tre.'},
    {a:14,fa:'assalto',prima:'si aprono tutte le porte',testo:'Le porte si aprono tutte insieme, da sole.'}],

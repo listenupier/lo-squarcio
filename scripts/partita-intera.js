@@ -60,8 +60,8 @@ const PERSONA = (seme) => {
     if (gia.mosse++ > 14) return void tocca('[data-u="s5e:fine"]');
     const G = window.SQ_GRIGLIA5E, nem = Object.values(s.creature).filter((o) => o.lato === 'mostri' && o.stato === 'attivo').sort((a, b) => G.distanza(a, me) - G.distanza(b, me)), at = v.celleAttacco || [], mv = v.celleMovimento || [];
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
-    // i gesti dei luoghi a stanze: uno a caso fra quelli proposti, una volta per turno, come farebbe chi li prova
-    const ges = s.turno.gesto && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter(vede); gia['ges' + g] = 1;
+    // i gesti dei luoghi a stanze: uno a caso fra quelli proposti (sbarra la porta solo chi è malconcio, se no chiude fuori i compagni), una volta per turno, come farebbe chi li prova
+    const ges = s.turno.gesto && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter((e) => vede(e) && (!/sbarra/.test(e.dataset.u) || me.hp < me.hpMax / 2)); gia['ges' + g] = 1;
     if (ges && ges.length) { conta.gesti++; return void ges[dado(ges.length, g)].click(); }
     if (bersaglio) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
@@ -100,7 +100,7 @@ srv.listen(0, async () => {
     await foto(p, `entra-${i + 1}`);
     if (!await p.locator('.c5-via').first().isVisible().catch(() => false)) await premi(p, i ? '[data-u=nuovo_pg],[data-u="tab:scheda"]' : '[data-u=nuovo_pg]');
     await p.waitForTimeout(400);
-    for (let k = 0; k < 4; k++) { const c = p.locator('.c5-link', { hasText: 'A caso' }).first(); if (await c.isVisible().catch(() => false)) await c.click(); await premi(p, '.c5-via'); await p.waitForTimeout(150); }
+    for (let k = 0; k < 8 && !await p.locator('#pn').isVisible().catch(() => false); k++) { const c = p.locator('.c5-link', { hasText: 'A caso' }).first(); if (await c.isVisible().catch(() => false)) await c.click(); await premi(p, '.c5-via'); await p.waitForTimeout(150); }
     await p.fill('#pn', ['Ada', 'Bruno', 'Ciro', 'Dora', 'Elio', 'Fosca', 'Gino', 'Ida'][i]); await foto(p, `crea-${i + 1}`);
     await premi(p, i ? '.c5-via' : '.c5-amici'); await p.waitForFunction((n) => window.__x.APP.S?.membri.length === n, i + 1, { timeout: 15000 });
     codice = codice || await p.evaluate(() => window.__x.APP.code);
