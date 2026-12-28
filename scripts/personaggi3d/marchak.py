@@ -46,7 +46,7 @@ def quadri():
     g = np.random.default_rng(6); from scipy.spatial import cKDTree; s = g.uniform(0, 1, (420, 2)); s = np.r_[s, s + [1, 0], s - [1, 0], s + [0, 1], s - [0, 1]]; d, i = cKDTree(s).query(np.c_[(x + .010 * n[1]).ravel(), (y + .010 * n[2]).ravel()], k=2); k = ((d[:, 1] - d[:, 0]) * 60).reshape(L, L); cr = np.clip(1 - k, 0, 1)
     h = cv2.GaussianBlur(np.clip(k, 0, 1).astype('f4'), (0, 0), 1.6); c = N.rilievo(h, c * (.8 + .35 * g.random(len(s))[i[:, 0] % 420].reshape(L, L))[..., None], 1.4); vivo = np.clip(n[0] * .9 + .1, 0, 1); c = mescola(c, (84, 36, 32), np.clip(n[1] * .6 + n[0] * .3 - .5, 0, 1) * .6); c = mescola(c, (170, 44, 14), cr ** 1.8 * vivo * .8); c = mescola(c, (232, 104, 40), cr ** 6 * vivo * .7)
     f = I.ferro_nudo(L).astype('f4'); f = f.mean(2, keepdims=True) * np.array([.44, .43, .45]); m, q = macchie((1, 1, 1), 421, .16, .12); f = N.rilievo(cv2.GaussianBlur((.5 + .12 * q[1] + .10 * q[2]).astype('f4'), (0, 0), 1), f * m, 1.6); f = mescola(f, (92, 48, 30), np.clip(q[0] * .5 + q[1] * .4 - .35, 0, 1) * .75); bordo = np.clip((x - .86) * 7, 0, 1); f = f + bordo[..., None] * 34 # ghisa, consumata sull'orlo
-    r = mescola(np.ones((L, L, 3), 'f4') * np.array([40, 16, 15]), (118, 22, 12), np.clip(.55 + .35 * n[1], 0, 1)); r = np.where((x > .6)[..., None], np.array([214, 62, 20]) * (1 + .12 * n[1] + .08 * n[2])[..., None], r) # muso rosso cupo, segno piu' caldo
+    r = mescola(np.ones((L, L, 3), 'f4') * np.array([40, 16, 15]), (70, 24, 14), np.clip(.55 + .35 * n[1], 0, 1)); r = np.where((x > .6)[..., None], np.array([186, 92, 40]) * (1 + .12 * n[1] + .08 * n[2])[..., None], r) # muso rosso cupo, segno piu' caldo
     return [c, f, osso(431, (128, 112, 88)), r]
 
 

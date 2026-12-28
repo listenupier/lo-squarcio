@@ -36,3 +36,11 @@ test('veyrn: ossa sempre alla stessa distanza, nessuna sotto il pavimento, i pes
   }
   assert.ok(K.scheletro({}, corpo).P.v27[2] > 3.6, 'senza posa resta dritto e non si rompe');
 });
+
+test('il gesto di un mostro: chi schiva non attacca, e la magia parte a metà del gesto, sull\'urto della mossa', () => {
+  const G = require('../js/corpo3d.js').gestoMostro;
+  for (const nome of ['preso3d', 'contraccolpo', 'scarto', 'parata']) assert.equal(G({ nome, t: 0.3 }).colpito, true, nome);
+  assert.ok(G({ nome: 'scarto', t: 0.3 }).forza < 1);
+  for (const nome of ['magia3d', 'tiro3d']) { assert.equal(G({ nome, t: 0.5 }).colpito, false); assert.ok(Math.abs(G({ nome, t: 0.5 }).ms / 1500 - 0.37) < 1e-9); assert.ok(Math.abs(G({ nome, t: 1 }).ms - 1500) < 1e-6); }
+  assert.equal(G({ nome: 'colpo3d', ms: 555, t: 0.1 }).ms, 555);
+});

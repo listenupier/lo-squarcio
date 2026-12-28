@@ -39,3 +39,13 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 
 ## Veyrn, un mostro che non è un uomo deformato
 `python3 veyrn.py` (due secondi) fa da solo forma, pelle e ossa: non usa il corpo di MakeHuman. Le ossa sono una catena di 28 dalla coda alla testa più 4 per i lembi della bocca; i nomi stanno in `nomi` dentro `corpi/veyrn.bin`, e `cosa.base` in `js/serpe3d.js` dice quale pezzo fa da corpo. Lo muove `js/serpe3d.js`: ogni posa è la strada del corpo, le lunghezze si rimettono giuste a partire dalla testa. Lo stesso modo va bene per altri mostri senza braccia e gambe. `LUNGO`, `CATENA` e `LEMBI` devono essere uguali nei due file.
+
+## Mostri con lo scheletro loro (secondo strato)
+- `creatura.py` è la cassetta degli attrezzi: `tubo`, `piastra`, `foglio`, `spina`, `palla` e la classe `Creatura` (ossa con nomi scelti da noi, pesi secondo la distanza dall'osso). Un file per mostro: `marchak.py`, `ombrell.py`, `sivane.py`, `dovren.py`; ognuno si lancia da solo e scrive corpo, pezzi e pelle in circa 2 secondi.
+- Le mosse stanno in `js/bestie3d.js`: `attesa`, `corri`, `colpo` (urto sempre a 0,37), `urto`, `caduta`. Gli arti cercano da soli il punto dato (`arti`), il resto sono gradi per osso (`r`).
+- La pelle va disegnata con poco rilievo e poche righe: dall'alto e con la luce delle lanterne le pieghe fitte diventano alghe o legno. Guardarla sulla mappa, non solo sul banco.
+- Dopo ogni modifica a `.bin` o `.webp`: cambiare `VERSIONE` in `js/persona3d.js`.
+
+## In quali strati il 3D è acceso
+- `VERI` in `js/scena4.js` elenca gli strati col 3D di norma (0 e 1, cioè il primo e il secondo). Spegnere tutto: `VERI = []`. Solo una partita: `?eroe=dipinto`.
+- Uno strato entra in `VERI` solo quando tutti i suoi nemici hanno il modello: lo controlla `test/scena4.test.js`. Se manca un modello, o il telefono è lento anche alla resa minima, tornano tutti dipinti insieme (`tutti3d` in `js/board3d.js`).

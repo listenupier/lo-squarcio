@@ -470,6 +470,13 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   const pelle = (THREE, geo, mat, s) => { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = 'detached'; m.bind(s, new THREE.Matrix4()); m.frustumCulled = false; return m; };
 
   /* quale mossa del corpo per ogni gesto dello scontro (js/gesti4.js); quelle che mancano usano il colpo */
+  /* per i mostri: che gesto è e a che punto (ms della mossa). Magie e tiri partono a metà del gesto (js/gesti4.js): lì deve cadere l'urto della mossa, a 0,37 */
+  function gestoMostro(g) {
+    if (/preso|contraccolpo|disimpegno/.test(g.nome)) return { colpito: true, forza: 1, ms: g.t * 900, tutto: 900 };
+    if (/scarto|parata/.test(g.nome)) return { colpito: true, forza: 0.55, ms: g.t * 760, tutto: 760 };
+    if (/magia|tiro/.test(g.nome)) return { colpito: false, forza: 1, ms: 1500 * (g.t < 0.5 ? g.t * 0.74 : 0.37 + (g.t - 0.5) * 1.26), tutto: 1500 };
+    return { colpito: false, forza: 1, ms: g.nome === 'colpo3d' ? g.ms : g.t * 1500, tutto: 1500 };
+  }
   const GESTI = { contraccolpo: 'preso', preso3d: 'preso', disimpegno: 'preso', scarto: 'schiva', parata: 'para', magia: 'magia', magia3d: 'magia', potere: 'magia', furia: 'para', tiro: 'arco', tiro3d: 'arco' };
   /* lumite dei gradi +2 e +3: il colore lo decide la tempra */
   const TEMPRE = { nuda: 0xffb45a, brace: 0xff6a24, sete: 0xd8283a, filo: 0xdfe8f2, fiele: 0x9ccc4e };
@@ -514,7 +521,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     return p;
   }
 
-  const API = { DI_PIATTO, TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
+  const API = { gestoMostro, DI_PIATTO, TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_CORPO3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

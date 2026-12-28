@@ -58,15 +58,15 @@ def corpo():
 
 def tela(base, seme, L=512):
     """tela di sacco marcia: trama fine e piatta, poche pieghe larghe e morbide, colature d'umido, muffa"""
-    c, n = macchie(base, seme, .22, .06); y, x = np.mgrid[0:L, 0:L].astype('f4') / L; trama = .5 * np.sin(x * G * 85) + .5 * np.sin(y * G * 85 + n[1]); f = .5 + .5 * np.sin((y * 4 + .35 * n[0] + .12 * n[1]) * G); h = .10 * trama + .55 * f
-    c = N.rilievo(cv2.GaussianBlur(h.astype('f4'), (0, 0), .8), c * (.78 + .26 * f)[..., None], .9); c = mescola(c, (34, 29, 25), np.clip(n[0] * .8 + n[1] * .5 - .15, 0, 1) * .85); c = mescola(c, (50, 34, 46), np.clip(-n[0] * .7 + n[1] * .4 - .35, 0, 1) * .75)
+    c, n = macchie(base, seme, .22, .06); y, x = np.mgrid[0:L, 0:L].astype('f4') / L; trama = .5 * np.sin(x * G * 85) + .5 * np.sin(y * G * 85 + n[1]); f = .5 + .5 * np.sin((y * 3 + .10 * n[0]) * G); h = .035 * trama + .30 * f + .05 * n[1]
+    c = N.rilievo(cv2.GaussianBlur(h.astype('f4'), (0, 0), 1.2), c * (.84 + .16 * f)[..., None], .9); c = mescola(c, (48, 41, 34), np.clip(n[0] * .8 + n[1] * .3 - .15, 0, 1) * .75); c = mescola(c, (50, 34, 46), np.clip(-n[0] * .7 + n[1] * .4 - .35, 0, 1) * .75)
     cuciture = np.clip(1 - np.abs(((y * 3 + .03 * n[1]) % 1) - .5) * 90, 0, 1) * (np.sin(x * G * 40) > -.2); return mescola(c, (22, 18, 16), cuciture * .8), n
 
 
 def quadri():
-    L = 512; a, n = tela((96, 84, 48), 501); y, x = np.mgrid[0:L, 0:L].astype('f4') / L
+    L = 512; a, n = tela((112, 102, 70), 501); y, x = np.mgrid[0:L, 0:L].astype('f4') / L
     v, q = macchie((38, 19, 34), 511, .28, .10); f = .5 + .5 * np.sin((x * 8 + .6 * q[0] + .3 * np.sin(y * 9)) * G); v = N.rilievo(cv2.GaussianBlur(f.astype('f4'), (0, 0), 2), v * (.6 + .6 * f)[..., None], 1.6); v = mescola(v, (74, 32, 44), np.clip(q[1] * .7 - .3, 0, 1) * .7)
-    s, _ = tela((78, 68, 42), 521); o = osso(531, (186, 170, 120)); o[:, L // 2:] = macchie((132, 122, 58), 532, .2, .1)[0][:, L // 2:]; return [a, v, s, o]
+    s, _ = tela((88, 80, 58), 521); o = osso(531, (186, 170, 120)); o[:, L // 2:] = macchie((116, 106, 66), 532, .2, .1)[0][:, L // 2:]; return [a, v, s, o]
 
 
 if __name__ == '__main__': corpo().scrivi('ombrell', quadri(), 1.7)

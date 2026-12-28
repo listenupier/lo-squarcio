@@ -118,8 +118,8 @@
     let p = attesa(st.now, st.seme);
     if (st.moto) m.fatta = st.moto.fatta;
     if (g) {
-      const colpito = /preso|contraccolpo|disimpegno/.test(g.nome), tutto = colpito ? 900 : 1500, ms = g.nome === 'colpo3d' ? g.ms : g.t * tutto, d = g.avanti || 0; // le spire restano nella loro casella: si allunga solo il collo
-      const q = colpito ? urto(C().curva([[0, 0], [55, 1], [200, 0.55], [330, -0.12], [480, 0.10], [900, 0]], ms), 0, st.now, st.seme) : colpo(ms / 1500);
+      const { colpito, forza, ms, tutto } = C().gestoMostro(g), d = g.avanti || 0; // le spire restano nella loro casella: si allunga solo il collo
+      const q = colpito ? urto(C().curva([[0, 0], [55, 1], [200, 0.55], [330, -0.12], [480, 0.10], [900, 0]], ms) * forza, 0, st.now, st.seme) : colpo(ms / 1500);
       if (!colpito) q.p = q.p.map((v) => [v[0], v[1], v[2] - d]);
       p = unisci(p, q, dolce(Math.min(1, ms / (colpito ? 40 : 90), (tutto - ms) / 130)));
     }

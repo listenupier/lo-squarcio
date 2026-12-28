@@ -173,9 +173,9 @@
     if (st.moto) { const n = Math.max(1, Math.round(st.moto.lunga / kk / F.falcata)); m.ciclo = st.moto.fatta / st.moto.lunga * n; m.passo = st.moto.lunga / kk / n; }
     if (m.corre > 0) p = C.unisci(p, F.corri(m.ciclo || 0, m.passo || 0.9, chi), dolce(m.corre));
     if (g) {
-      const d = (g.avanti || 0) / kk, colpito = /preso|contraccolpo|disimpegno/.test(g.nome), tutto = colpito ? 900 : 1500, ms = g.nome === 'colpo3d' ? g.ms : g.t * tutto;
+      const d = (g.avanti || 0) / kk, { colpito, forza, ms, tutto } = C.gestoMostro(g);
       let q;
-      if (colpito) q = F.urto(C.curva([[0, 0], [60, 1], [200, 0.7], [420, 0.25], [900, 0]], ms), d, st.now, st.seme, chi);
+      if (colpito) q = F.urto(C.curva([[0, 0], [60, 1], [200, 0.7], [420, 0.25], [900, 0]], ms) * forza, d, st.now, st.seme, chi);
       else {
         q = F.colpo(ms / 1500, chi); const f = C.colpo(ms, d, (g.dMax || 0) / kk), b = F.base(0, 0), resta = -d; // le braccia sono lunghe: il corpo resta nella sua casella
         q.alza = piu(q.alza, [0, 0, resta]);

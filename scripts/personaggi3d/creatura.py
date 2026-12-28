@@ -20,7 +20,7 @@ def riquadro(uv, q, dentro=(0, 0, 1, 1)):
 def tubo(punti, rx, ry=None, n=16, passi=None, q=0, dorso=(0, 1, 0), forma=None, dentro=(0, 0, 1, 1), squadro=2.):
     """carne attorno a una curva: rx largo, ry alto (numeri per ogni punto). forma(P, s, a) sposta i punti; a = 0 sul dorso. Torna (P, uv, F)"""
     punti = np.array(punti, float); t = np.linspace(0, 1, len(punti)); passi = passi or 4 * len(punti); s = np.linspace(0, 1, passi); C = Pc(t, punti)(s); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-12
-    X = Pc(t, np.broadcast_to(rx, len(punti)))(s); Y = Pc(t, np.broadcast_to(rx if ry is None else ry, len(punti)))(s); a = np.linspace(-np.pi, np.pi, n, endpoint=False); P = np.zeros((passi, n, 3)); d = np.array(dorso, float)
+    X = Pc(t, np.broadcast_to(rx, len(punti)))(s); Y = Pc(t, np.broadcast_to(rx if ry is None else ry, len(punti)))(s); a = np.linspace(-np.pi, np.pi, n, endpoint=False); P = np.zeros((passi, n, 3)); d = np.array(dorso, float); su = np.array((0, 0, 1.) if abs(T[0][1]) > .7 else (0, 1., 0)); su = uno(su - T[0] * (su @ T[0]))
     for i in range(passi):
         u = d - T[i] * (d @ T[i])
         if np.linalg.norm(u) > .15: su = uno(u)
