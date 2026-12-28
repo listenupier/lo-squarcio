@@ -1,87 +1,102 @@
-"""Sodd: massa gobba che cammina sulle nocche. La schiena e' un grappolo di sacche giallastre cucite con lo spago; la testa,
-   piccola e senza occhi, ha una bocca che si apre in verticale. Pezzi per mostri.py, misure in decimetri sul corpo di riferimento"""
-import cv2
+"""Sodd: scimmione peloso senza occhi che cammina sulle nocche. Sulla schiena porta un grappolo di sacche gialle legate con le funi; la bocca si apre
+   in verticale. Forma e colori dal disegno approvato (disegni/sodd_*). python3 sodd.py"""
 import numpy as np
-from scipy.spatial import cKDTree
-import umano as U, immagini as I, nostri as N, drago as D
-from immagini import rumore
+from creatura import *
+from tessuto import ritaglio, cuci
+from harkul import striscia
 
-V, O16, L = N.PELLE, N.O16, 1024
-uno = lambda v: v / np.linalg.norm(v)
-
-
-def carne(lato=1024):
-    """fuliggine con chiazze di zolfo; piu' chiara su nocche e petto"""
-    a = np.array(I.Image.open(I.SISTEMA + I.MEZZO).convert('RGB').resize((lato, lato), I.Image.LANCZOS)).astype('f4'); g = I.luce(a)[..., None]; d = g - cv2.GaussianBlur(g[..., 0], (0, 0), 18)[..., None]; p = np.nan_to_num(I.posizioni(lato))
-    n1, n2, n3 = rumore(lato, 8, 61), rumore(lato, 36, 62), rumore(lato, 120, 63, 3); col = np.array([74, 68, 62], 'f4') * (1 + .16 * n2 + .08 * n3)[..., None] + d * 2.6
-    z = np.clip(n1 * .9 + n2 * .4 - .45, 0, 1)[..., None] * .70; col = col * (1 - z) + z * np.array([136, 108, 66]) * (1 + .16 * n3[..., None])
-    alto = np.clip((p[..., 1] - 3.) / 3.5, 0, 1) * np.clip((-p[..., 2] + .4) / 1., 0, 1); col = col * (1 - .55 * alto[..., None]) + .55 * alto[..., None] * np.array([132, 104, 68]) # verso le sacche la pelle ingiallisce
-    ven = np.exp(-(rumore(lato, 11, 64, 3) / .05) ** 2)[..., None] * .35; col = col * (1 - ven) + ven * np.array([40, 34, 36])
-    return np.uint8(np.clip(col, 0, 255))
+BR = {'D': ((-.215, .060, .130), (-.315, -.150, .150), (-.285, -.360, .270)), 'S': ((.215, .060, .130), (.315, -.150, .150), (.285, -.360, .270))}
+GA = {'D': ((-.130, -.150, -.215), (-.205, -.270, -.100), (-.205, -.435, -.225)), 'S': ((.130, -.150, -.215), (.205, -.270, -.100), (.205, -.435, -.225))}
+SACCA, PRESA, PELLE = (.02, .52, .98, .98), (.02, .02, .48, .48), (.52, .02, .98, .48) # nel riquadro 1
+STOFFA, FUNE, ROSSO = (.02, .52, .98, .98), (.02, .02, .48, .48), (.52, .02, .98, .48) # nel riquadro 2
+DENTE, BOCCA, BUIO = (.02, .55, .48, .98), (.52, .55, .98, .98), (0, 0, .4, .4) # nel riquadro 3
+#        centro                raggi              verso della cima  osso   mano?
+SACCHE = [((-.105, .245, -.060), (.135, .125, .135), 'sacA', True), ((.095, .285, -.050), (.125, .120, .130), 'sacB', False), ((-.010, .330, .055), (.105, .095, .100), 'sacB', False), ((.170, .195, .050), (.085, .085, .085), 'sacB', False),
+          ((-.165, .180, .070), (.075, .075, .075), 'sacA', False), ((-.115, .075, -.225), (.115, .130, .105), 'sacC', False), ((.110, .085, -.225), (.110, .120, .100), 'sacC', False), ((.005, .205, -.205), (.095, .090, .085), 'sacC', False)]
 
 
-def pelle_sacca():
-    """zolfo sporco, vene livide, base scura; due cuciture grosse con lo spago (u = 0,25 e 0,75). Sotto: spago, denti, buio come in drago.zona"""
-    H = int(.6 * L); y, x = np.mgrid[0:H, 0:L].astype('f4'); v = 1 - y / H; n1, n2, n3 = (rumore(L, k, q, 4)[:H] for k, q in ((6, 51), (28, 52), (110, 53)))
-    col = np.array([152, 120, 90], 'f4') * (1 + .12 * n1 + .10 * n2 + .05 * n3)[..., None]; r = np.clip(n1 * .7 + n2 * .5 - .3, 0, 1)[..., None] * .55; col = col * (1 - r) + r * np.array([112, 66, 56])
-    ven = np.exp(-(rumore(L, 10, 54, 3)[:H] / .05) ** 2)[..., None] * .50; col = col * (1 - ven) + ven * np.array([92, 58, 66]); giu = np.clip((.66 - v + .12 * n2 + .08 * n1) / .50, 0, 1)[..., None] ** 1.2; col = col * (1 - .86 * giu) + .86 * giu * np.array([46, 37, 31])
-    ru = np.abs(np.sin(x / L * 2 * np.pi * 9 + 2.5 * n1)) ** 5 * (np.clip(.62 - v, 0, .40) + np.clip(v - .84, 0, .16)) * 2.; h = .55 - .5 * ru + .10 * n2 + .05 * n3; spago = np.zeros((H, L), 'f4')
-    for c in (.25, .75):
-        q = (x / L - c) * L + 7 * np.sin(v * 21 + c * 9); h -= .55 * np.exp(-(q / 7) ** 2); col *= (1 - .55 * np.exp(-(q / 11) ** 2))[..., None]; b = np.abs(((v * 13 + c) % 1) - .5) * 2; cr = (np.abs(((v * 13 + c + q / 70) % 1) - .5) < .13) & (np.abs(q) < 30); spago = np.maximum(spago, cr.astype('f4')); buco = np.exp(-((np.abs(q) - 31) / 6) ** 2) * (np.abs(((v * 13 + c + np.sign(q) * .44) % 1) - .5) < .16); col *= (1 - .7 * buco)[..., None]
-    s = cv2.GaussianBlur(spago, (0, 0), 1.2); h = h + .5 * s; col = col * (1 - s[..., None]) + s[..., None] * np.array([150, 126, 90]) * (.8 + .25 * np.sin((x + y) * 1.1))[..., None]; im = np.zeros((L, L, 3), 'f4'); im[:H] = N.rilievo(cv2.GaussianBlur(h.astype('f4'), (0, 0), 1.2), col, .9)
-    q = D.immagine().astype('f4'); im[H:] = q[H:]; im[int(.62 * L):int(.80 * L), 512:int(.63 * L)] *= np.array([.86, .78, .56]); k = slice(int(.82 * L), L); yy = np.arange(L - int(.82 * L)); im[k] = (np.array([122, 100, 68], 'f4'))[None, None] * (.75 + .35 * np.sin(np.arange(L)[None] * .35 + yy[:, None] * .5))[..., None]
-    return np.uint8(np.clip(im, 0, 255))
+def sfera(C, r, n):
+    """palla con l'immagine stesa per il largo attorno, cosi' le macchie non si stirano"""
+    P, w, F = palla(C, r, 0, n); u = (w[:, 0] - .008) / .484; v = (w[:, 1] - .508) / .484; return P, riquadro(np.stack([v, u], -1), 1, SACCA), F
 
 
-def mano(a, b):
-    """altezza di una mano aperta che preme da dentro, nel piano (a, b)"""
-    h = np.exp(-(np.hypot(a / .52, (b + .30) / .55)) ** 4) * .85
-    for x0, x1, y1 in ((-.40, -.62, .92), (-.14, -.20, 1.22), (.12, .20, 1.24), (.36, .58, 1.02), (-.42, -1.02, .18)):
-        p, q = np.array([x0, .05 if x0 != -.42 else -.45]), np.array([x1, y1]); d = q - p; t = np.clip(((a - p[0]) * d[0] + (b - p[1]) * d[1]) / (d @ d), 0, 1); h = np.maximum(h, np.exp(-(np.hypot(a - p[0] - t * d[0], b - p[1] - t * d[1]) / .15) ** 2) * (.80 + .20 * t))
-    return h
+def corpo():
+    ossa = {'bacino': (None, (0, -.130, -.215)), 'petto': ('bacino', (0, .030, .020)), 'testa': ('petto', (0, .085, .200)), 'labD': ('testa', (-.040, .040, .300)), 'labS': ('testa', (.040, .040, .300)), 'sacA': ('petto', (-.09, .140, -.02)), 'sacB': ('petto', (.09, .150, -.01)), 'sacC': ('petto', (0, .06, -.14)), 'stracci': ('petto', (0, .05, .02))}
+    for l in 'DS': ossa.update({'omero' + l: ('petto', BR[l][0]), 'gomito' + l: ('omero' + l, BR[l][1]), 'mano' + l: ('gomito' + l, BR[l][2]), 'anca' + l: ('bacino', GA[l][0]), 'gin' + l: ('anca' + l, GA[l][1]), 'piede' + l: ('gin' + l, GA[l][2])})
+    f = dict(testa=(0, .04, .36), labD=(-.05, .0, .42), labS=(.05, .0, .42), sacA=(-.1, .26, -.05), sacB=(.07, .30, 0), sacC=(0, .1, -.24), stracci=(0, -.2, .02))
+    for l, s in (('D', -1), ('S', 1)): f.update({'mano' + l: (s * .27, -.46, .31), 'piede' + l: (s * .21, -.47, -.12)})
+    c = Creatura(ossa, f); g = np.random.default_rng(2201)
+    molle = lambda P, S, A, C: C + (P - C) * (1 + .045 * np.sin(4 * A + 6 * S) + .03 * np.sin(9 * A - 8 * S))[..., None]
+    tronco = [(0, -.140, -.330), (0, -.130, -.290), (0, -.090, -.190), (0, -.030, -.070), (0, .010, .050), (0, .020, .140), (0, .025, .200), (0, .025, .225)]; RX, RY = [.04, .140, .180, .200, .225, .215, .150, .04], [.04, .120, .155, .170, .185, .170, .120, .03]
+    c.metti(tubo(tronco, RX, RY, n=24, passi=34, q=0, forma=molle), ['bacino', 'petto'], 5)
+    # testa: un muso di pelle grinzosa che esce dal pelo e finisce in una fessura verticale piena di denti
+    ru = lambda P, S, A, C: C + (P - C) * (1 + .040 * np.sin(S * 62 + 1.2 * np.cos(2 * A)) * (S > .25) * (S < .93) + .03 * np.sin(5 * A))[..., None]
+    muso = [(0, .110, .130), (0, .105, .190), (0, .085, .260), (0, .050, .325), (0, .010, .375), (0, -.012, .398), (0, -.018, .404)]
+    p = tubo(muso, [.10, .118, .106, .080, .064, .056, .042], [.10, .125, .124, .122, .125, .122, .108], n=26, passi=40, q=1, dentro=PELLE, forma=ru); P = p[0]; t = np.clip((P[:, 2] - .285) / .06, 0, 1); Q = {'testa': 1 - t, 'labD': t * np.clip(.5 - P[:, 0] / .05, 0, 1), 'labS': t * np.clip(.5 + P[:, 0] / .05, 0, 1)}; c.metti(p, Q)
+    cen, asse = np.array([0, -.018, .404]), uno([0, -.32, 1]); su = uno([0, 1, .32])
+    c.metti(palla(cen - asse * .040, (.038, .100, .040), 3, 14, BUIO), 'testa')
+    for s, o in ((-1, 'labD'), (1, 'labS')): # labbro carnoso e denti: ogni meta' ha il suo osso, cosi' la bocca si apre di lato
+        an = np.linspace(.20, np.pi - .10, 13); arco = lambda k, h=0.: [cen + np.array([s * np.sin(a) * .043 * k, 0, 0]) + su * np.cos(a) * .110 * k + asse * h for a in an]
+        c.metti(tubo(arco(1.06, .000), [.010] + [.017] * 11 + [.010], n=8, passi=26, q=3, dentro=BOCCA, dorso=asse), o); c.metti(tubo(arco(.98, -.030), [.010] + [.018] * 11 + [.010], n=7, passi=20, q=3, dentro=BOCCA, dorso=asse), o)
+        for j, a in enumerate(np.linspace(.22, np.pi - .22, 9)):
+            b = cen + np.array([s * np.sin(a) * .043, 0, 0]) + su * np.cos(a) * .110; d = uno(np.array([-s * np.sin(a), 0, 0]) * .9 - su * np.cos(a) * 1.1 + asse * .5); l_ = .032 + .016 * g.random(); c.metti(spina([b - d * .008, b + d * l_ * .5, b + d * l_ - asse * .006], [.0092, .0070, .001], q=3, n=6, passi=5, dentro=DENTE), o)
+    # arti: braccia enormi, avambraccio e mani nudi; nocche a terra
+    musc = lambda P, S, A, C: C + (P - C) * (1 + .06 * np.sin(3 * A + 6 * S) + .03 * np.sin(8 * A - 7 * S))[..., None]
+    for l, s in (('D', -1), ('S', 1)):
+        A, E, W = (np.array(v) for v in BR[l]); o = ['petto', 'omero' + l, 'gomito' + l, 'mano' + l]
+        c.metti(tubo([A * [.5, 1, 1] + [0, .02, 0], A, (A + E) / 2, E, E * .85 + W * .15], [.110, .132, .105, .088, .07], n=16, passi=22, q=0, dorso=(0, 0, 1), forma=musc), o, 6)
+        c.metti(tubo([E * 1.0 - (W - E) * .12, E, E * .6 + W * .4, E * .2 + W * .8, W, W + [0, -.030, .012]], [.060, .080, .076, .060, .056, .050], n=16, passi=26, q=1, dentro=PELLE, dorso=(0, 0, 1), forma=musc), o[1:], 6)
+        c.metti(palla(W + [0, -.040, .022], (.066, .050, .056), 1, 12, PELLE), 'mano' + l)
+        for k in range(4): # dita ripiegate: la nocca davanti tocca terra
+            x = (k - 1.5) * .034; b = W + [x, -.040, .050]; h = .010 * abs(k - 1.4); c.metti(tubo([b, b + [x * .12, .004, .042 - h], b + [x * .15, -.036, .062 - h], b + [x * .10, -.072, .040 - h], b + [x * .05, -.074, .004]], [.024, .026, .023, .020, .014], n=9, passi=16, q=1, dentro=PELLE, dorso=(0, 1, 1)), 'mano' + l)
+        b = W + [-s * .058, -.026, .020]; c.metti(tubo([b, b + [-s * .026, -.018, .030], b + [-s * .014, -.050, .050]], [.024, .021, .013], n=8, passi=10, q=1, dentro=PELLE), 'mano' + l)
+        A, K, H = (np.array(v) for v in GA[l]); o = ['bacino', 'anca' + l, 'gin' + l, 'piede' + l]
+        c.metti(tubo([A * [.5, 1, 1], A, (A + K) / 2, K, K * .7 + H * .3], [.095, .118, .104, .084, .07], n=14, passi=18, q=0, dorso=(0, 0, 1), forma=musc), o, 6); c.metti(tubo([K, K * .6 + H * .4, H + [0, .02, 0], H + [0, -.025, .010]], [.066, .066, .052, .046], n=13, passi=16, q=1, dentro=PELLE, dorso=(0, 0, 1), forma=musc), o[2:], 6)
+        c.metti(tubo([H + [0, -.020, -.030], H + [0, -.018, .010], H + [s * .008, -.030, .070], H + [s * .012, -.042, .110]], [.034, .050, .060, .050], [.030, .038, .030, .018], n=12, passi=14, q=1, dentro=PELLE), 'piede' + l)
+        for k in range(5): x = (k - 2) * .023; r = .015 + .006 * (k == (0 if s > 0 else 4)); c.metti(palla(H + [s * .012 + x, -.046, .124 - .006 * abs(k - 1)], (r, .015, .026), 1, 7, PELLE), 'piede' + l)
+    # sacche: otri gonfi che pendono un po', stretti dalle funi
+    for i, (C, r, o, m) in enumerate(SACCHE):
+        C = np.array(C); r = np.array(r); p = sfera(C, r, 18 if r[0] > .1 else 13); P = p[0]; d = (P - C) / r; f = g.uniform(0, 6, 3); P[:] = C + (P - C) * (1 + .05 * np.sin(3 * d[:, 0] + 2 * d[:, 1] + f[0]) + .035 * np.sin(5 * d[:, 2] + f[1]) - .035 * np.exp(-(d[:, 0] * .8 + d[:, 2] * .6) ** 2 / .008))[:, None]
+        P[:, 1] -= .05 * r[1] * (d[:, 0] ** 2); c.metti(p, o)
+        if m: # il palmo che preme da dentro: un'altra calotta con l'ombra della mano, sul fianco destro
+            a, b = np.meshgrid(np.linspace(-.85, .85, 13), np.linspace(-.85, .85, 13), indexing='ij'); n = np.stack([-np.cos(a) * np.cos(b), np.sin(b), np.sin(a) * np.cos(b)], -1); P = C + n * r * 1.045; c.metti(faccia(P, 1, (-1, 0, 0), PRESA), o)
+        for v in (((.1, 1, .35), (.9, .2, .5)) if m else ((.25, .1, 1), (1, .15, -.2))): # due giri di fune per sacca
+            v = uno(np.array(v) + g.normal(size=3) * .16); a = uno(np.cross(v, [.2, 1, .1])); b = np.cross(v, a); q = [C + (a * np.cos(t) + b * np.sin(t)) * r * 1.03 for t in np.linspace(0, G, 12)]; c.metti(corda(q, .0105, 2, 24, 5, 20, FUNE), o)
+    giro = lambda u, h: [np.array([np.sin(a) * (np.interp(u, np.linspace(0, 1, 8), RX) + h), np.interp(u, np.linspace(0, 1, 8), [v[1] for v in tronco]) + np.cos(a) * (np.interp(u, np.linspace(0, 1, 8), RY) + h), np.interp(u, np.linspace(0, 1, 8), [v[2] for v in tronco])]) for a in np.linspace(0, G, 15)]
+    for u in (.30, .52): c.metti(corda(giro(u, .030), .012, 2, 40, 5, 40, FUNE), 'petto' if u > .4 else ['bacino', 'petto'])
+    # stoffe strappate: grezze e rosse, dai fianchi e di dietro
+    for k in range(16):
+        s = (-1) ** k; z = -.24 + .024 * k; y = .13 - .25 * abs(z - .05); rosso = k % 5 in (1, 2) and k % 3; X = np.interp(z, [v[2] for v in tronco], RX) + .055
+        striscia(c, (s * X, y, z), (s * .30, -1, g.uniform(-.15, .15)), g.uniform(.075, .13) * (.7 if rosso else 1), g.uniform(.17, .33), ['stracci', 'petto', 'bacino'] if z > -.1 else ['bacino', 'petto'], g, dentro=ROSSO if rosso else STOFFA, fuori=(s, .15, 0), righe=5)
+    for k in range(5): striscia(c, ((k - 2) * .072 + g.uniform(-.02, .02), -.020 - .012 * abs(k - 2), -.345 - .004 * (k % 2)), ((k - 2) * .08, -1, -.2), (.12, .06, .14, .07, .10)[k], (.15, .24, .12, .27, .18)[k], 'bacino', g, dentro=ROSSO if k == 1 else STOFFA, fuori=(0, .1, -1), righe=5)
+    # pelo: ciocche a punta, a strati, che cadono verso il basso e indietro
+    def pelo(b, n, v, lungo, largo, ossa):
+        n = uno(n); v = np.array(v, float) + g.normal(size=3) * .22; v = uno(v - n * (v @ n) * .8); f = uno(np.cross(v, n)); L_ = lungo * g.uniform(.65, 1.3); w = largo * g.uniform(.7, 1.2); k = g.uniform(-.3, .3)
+        P = np.array([[b - n * .010 + v * L_ * t + n * (.030 * np.sin(np.pi * min(t * 1.1, 1)) + .010) + f * (w * (1 - t) ** .8 * e + k * L_ * t * t) for e in (-1, 1)] for t in (0, .5, 1.)]); u0 = g.uniform(.02, .70); v0 = g.uniform(.02, .74); c.metti(faccia(P, 0, n, (u0, v0, u0 + .28, v0 + .24)), ossa, 6)
+    def manto(asse_, raggi, quanti, lungo, largo, ossa, s0=0., s1=1., via=lambda n, b: False):
+        asse_ = np.array(asse_, float); T = np.linspace(0, 1, len(asse_)); C_ = Pc(T, asse_); r_ = Pc(T, np.array(raggi, float)); k = 0
+        while k < quanti:
+            t = g.uniform(s0, s1); d = uno(C_(min(t + .02, 1)) - C_(max(t - .02, 0))); n = g.normal(size=3); n = uno(n - d * (n @ d)); b = C_(t) + n * r_(t) * .98; k += 1
+            if via(n, b): continue
+            pelo(b, n, np.array([0, -1, -.25]) * .9 + d * .8, lungo, largo, ossa)
+    manto(tronco, np.minimum(RX, RY) * np.array(1.06), 460, .105, .024, ['bacino', 'petto'], .06, .93, lambda n, b: n[1] > .55 and b[2] < .10)
+    for l, s in (('D', -1), ('S', 1)):
+        A, E, W = (np.array(v) for v in BR[l]); manto([A * [.6, 1, 1], A, (A + E) / 2, E, E * .6 + W * .4], [.112, .134, .108, .092, .084], 300, .100, .022, ['petto', 'omero' + l, 'gomito' + l], .05, .98)
+        A, K, H = (np.array(v) for v in GA[l]); manto([A, (A + K) / 2, K, K * .7 + H * .3], [.118, .106, .086, .074], 130, .085, .021, ['bacino', 'anca' + l, 'gin' + l], .0, .98)
+    for k in range(230): # cappuccio di pelo attorno al muso
+        a = g.uniform(-np.pi, np.pi); z = g.uniform(.10, .235); n = np.array([np.sin(a), np.cos(a), .15]); b = np.array([0, .100 - (z - .19) * .25, z]) + n * [.114, .124, .1]; pelo(b, n, [np.sin(a) * .5, -.9 + .5 * np.cos(a), .35 if z > .2 else -.1], .085, .020, 'testa' if z > .17 else ['petto', 'testa'])
+    return c
 
 
-def sacca(c, su, r, lunga=1.2, seme=0, righe=13, colonne=20, preme=None, nodo=False):
-    """otre di pelle: base stretta nella schiena, pancia gonfia, a volte la cima strozzata dallo spago"""
-    g = np.random.default_rng(seme); su = uno(np.array(su, float)); a = uno(np.cross(su, [.3, .2, 1.])); b = np.cross(su, a); t = np.linspace(0, 1, righe); T = np.linspace(0, 2 * np.pi, colonne, endpoint=False) + g.uniform(0, 6)
-    e = np.pi * (.16 + .84 * t); rr = np.sin(e) ** .80 * (1 + .10 * np.sin(e * 2)); hh = -np.cos(e) * lunga
-    if nodo: k = np.clip((t - .80) / .2, 0, 1); rr = np.where(k > 0, np.maximum(rr, .15 + .16 * np.sin(k * np.pi * 1.1 - .6)), rr); hh = hh + .28 * k
-    f = g.uniform(0, 6, 3); P = np.zeros((righe, colonne, 3))
-    for i in range(righe): w = r * rr[i] * (1 + .11 * np.sin(2 * T + f[0] + 2 * t[i]) + .06 * np.sin(3 * T + f[1] - 2 * t[i]) + .02 * np.sin(7 * T + f[2]) * (1 - t[i])); w *= 1 - .07 * np.exp(-(np.cos(T - T[0]) / .16) ** 2); P[i] = c + su * hh[i] * r + (np.cos(T)[:, None] * a + np.sin(T)[:, None] * b) * w[:, None]
-    q = np.clip(((P - c) @ su) / (r * lunga) * .5 + .5, 0, 1); P[..., 1] -= r * .34 * q ** 2 * (1 - abs(su[1])) ** .5; gi = np.clip(-(P[..., 1] - c[1]) / r, 0, 1); P = c + (P - c) * (1 + .20 * gi * q)[..., None] # il peso le fa pendere
-    P[-1] = P[-1].mean(0) if not nodo else P[-1]
-    if preme: # la mano spinge verso 'dove', con le dita verso 'dita'
-        dove, dita, forza = preme; n = uno(np.array(dove, float)); y = uno(np.array(dita, float) - n * (n @ np.array(dita, float))); x = np.cross(y, n); q = P - c; m = mano(q @ x, q @ y) * ((q @ n) > .2 * r); m2 = np.exp(-(np.hypot(q @ x, q @ y) / 1.35) ** 4) * ((q @ n) > 0); P = P + n * (m * forza + m2 * forza * .35)[..., None]
-    return D.anelli(P, 'pelle')
+def quadri():
+    L = 512; H = L // 2; r = lambda n, z, p=.75: ritaglio('sodd_' + n, z, 0, p); n = [rumore(L, k, 2210 + i, 4) for i, k in enumerate((5, 18, 60))]; Y, X = np.mgrid[0:H, 0:H].astype('f4') / H
+    p = cuci(np.rot90(r('pelo', 1.7)).copy(), L, 100, 34, 1); p = p * (1 + .16 * n[0] + .08 * n[1])[..., None] * np.array([.70, .66, .64]) # il pelo corre lungo x, come le ciocche
+    q = np.zeros((L, L, 3), 'f4'); q[:H] = cuci(r('sacca', 1.7, .5), L, 110, 40, 2)[:H] * np.array([.88, .86, .80]); q[H:] = cuci(r('pelle', 1.5), L, 80, 28, 3)[H:] * .86; vene = np.exp(-(rumore(L, 9, 2231, 3) / .045) ** 2); q[:H] = mescola(q[:H], (118, 58, 34), vene[:H] * .45)
+    m = q[:H, H:].copy(); a, b = (Y - .58) * 2.7, (X - .5) * 2.7; h = np.exp(-(np.hypot(a / .34, b / .34)) ** 4) # ombra di mano: palmo e cinque dita
+    for x0, x1, y1, w in ((-.24, -.42, -.78, .085), (-.08, -.12, -.98, .09), (.10, .14, -.96, .09), (.25, .40, -.74, .08), (.24, .72, -.12, .095)): p0 = np.array([-.10, x0]); d = np.array([y1, x1]) - p0; t = np.clip(((a - p0[0]) * d[0] + (b - p0[1]) * d[1]) / (d @ d), 0, 1); h = np.maximum(h, np.exp(-(np.hypot(a - p0[0] - t * d[0], b - p0[1] - t * d[1]) / w) ** 4))
+    q[H:, :H] = mescola(m, (58, 32, 18), h * .80)
+    s = np.zeros((L, L, 3), 'f4'); s[:H] = cuci(r('stoffa', 1.6), L, 76, 26, 4)[:H]; s[H:, H:] = cuci(r('rosso', 1.8), L, 70, 24, 5)[H:, H:] * .95; s[H:, :H] = np.array([112, 90, 68]) * (.80 + .30 * np.sin((X * 26 + Y * 5) * G) * .6 + .10 * n[2][H:, :H])[..., None]
+    e = np.zeros((L, L, 3), 'f4') + (16, 7, 8); e[:H, :H] = (np.array([150, 116, 78]) * (.7 + .5 * X[..., None])) * (1 + .08 * n[1][:H, :H, None]); e[:H, H:] = np.array([134, 74, 70]) * (1 + .20 * n[1][:H, H:, None]); return [p, q, s, e]
 
 
-def sacche():
-    M = U.pesi16()[:13380]; pz, R, W, O, Q = [], [], [], [], []; tr = np.where((M[:, O16['busto']] + M[:, O16['bacino']] + M[:, O16['manto']] > .8) & (N.N_PELLE[:, 2] < -.2))[0]; k3 = cKDTree(V[tr])
-
-    def metti(p, base, molle):
-        P = p[0]; t = tr[k3.query(base, k=24)[1]]; t = t[[0, 9, 20]]; pz.append(p); R.append(np.tile(t, (len(P), 1))); W.append(np.tile([1 / 3] * 3, (len(P), 1))); O.append(P - V[t].mean(0)); q = np.zeros(16); q[O16['manto']] = molle; q[O16['busto']] = 1 - molle; q = M[t].mean(0) * .5 + q * .5 if base[1] < 2.6 else q; Q.append(np.tile(q, (len(P), 1)))
-    for c, su, r, l, molle, x in (
-        ((.25, 6.2, -1.45), (.05, .75, -.75), 2.05, 1.05, .45, {}), ((1.75, 6.2, -.95), (.75, .75, -.25), 1.50, 1.1, .30, dict(righe=44, colonne=64, preme=((.55, .72, .42), (.75, .2, -.6), .46))),
-        ((-1.75, 5.9, -1.0), (-.8, .6, -.35), 1.50, 1.2, .30, dict(nodo=True)), ((-.95, 6.75, -1.35), (-.25, .75, -.5), 1.05, 1.05, .50, {}), ((1.45, 4.0, -1.25), (.6, .1, -.8), 1.55, 1.05, .25, {}), ((-1.05, 3.7, -1.35), (-.35, .05, -.95), 1.75, 1.0, .25, {}),
-        ((.55, 2.3, -1.15), (.2, -.1, -1.), 1.35, .95, .10, dict(nodo=True)), ((1.35, 7.1, -1.15), (.45, .8, -.4), .70, 1.2, .5, dict(nodo=True)), ((-2.75, 6.2, -.35), (-.9, .5, 0), .85, 1.1, .1, {}), ((.05, 4.6, -1.7), (.1, .2, -1.), 1.0, 1.1, .3, {}), ((-1.9, 4.9, -.9), (-1., .1, -.4), .95, 1.1, .2, {}), ((-.25, .75, -.75), (-.1, -.35, -.9), 1.30, .9, 0, {})):
-        c = np.array(c, float); metti(sacca(c, su, r, l, seme=int(abs(c[0]) * 100 + c[1] * 7), **x), c, molle)
-        if x.get('nodo'): s = uno(np.array(su, float)); o = c + s * r * (l * .84 + .10); a = uno(np.cross(s, [.3, .2, 1])); b = np.cross(s, a); metti(D.corno([o + (a * np.cos(k) + b * np.sin(k)) * r * .27 + s * .02 * k for k in np.linspace(0, 6.4, 12)], [.055] * 12, 5, 18, 'piastre'), c, molle)
-    P, UV, F = N.unisci(pz); return dict(R=np.concatenate(R), W=np.concatenate(W), O=np.concatenate(O), S=N.S, togli=set(), UV=UV, F=F, foto=None, pesi=np.concatenate(Q), quadro=pelle_sacca())
-
-
-def testa(rigido):
-    """due guance senza occhi strette attorno a una bocca verticale: denti sui due lati, gola nera"""
-    pz = []; g = np.random.default_rng(5)
-    for s in (1, -1):
-        z = np.linspace(-.7, 1.62, 18); q = (z + .7) / 2.32; apre = .10 + .30 * np.clip((z - .1) / 1.5, 0, 1) ** 1.2; largo = .62 * np.sin(np.pi * (.12 + .80 * q)) ** .6; alto = 1.05 * np.sin(np.pi * (.16 + .74 * q)) ** .55; su, giu = 7.72 + alto * .92, 7.72 - alto
-
-        def onde(P, T): return P + (P - P.mean(1, keepdims=True)) * (.05 * np.sin(P[:, :, 2:3] * 9 + 3 * np.sin(T)[None, :, None]) + .04 * np.sin(3 * T)[None, :, None])
-        P = D.loft(z, largo * .62, su, giu, 22, 2.3, onde); P[..., 0] += s * (np.r_[apre[0], apre, apre[-1]] + np.r_[largo[0], largo, largo[-1]] * .50)[:, None]; pz.append(D.anelli(P, 'pelle'))
-        for i, t in enumerate(np.linspace(-1.0, .92, 12)): # denti lungo il bordo, dal mento alla fronte
-            zz = 1.52 - .55 * t * t; b = np.array([s * (.13 + .30 * np.clip((zz - .1) / 1.5, 0, 1)), 7.70 + t * .86, zz]); l = g.uniform(.24, .50) * (1.2 - .5 * abs(t)); d = uno(np.array([-s * .75, g.normal(0, .15) - .12 * t, .55])); pz.append(D.corno([b - d * .10 + [s * .12, 0, -.05], b + d * l * .5, b + d * l], [.085, .062, .005], 6, 4, 'denti'))
-        for t in np.linspace(-.7, .7, 7): b = np.array([s * .26, 7.70 + t * .9, .85]); d = uno(np.array([-s * .8, 0, .3])); l = g.uniform(.16, .30); pz.append(D.corno([b, b + d * l * .5, b + d * l], [.06, .045, .005], 5, 4, 'denti'))
-    z = np.linspace(-.3, 1.18, 6); pz.append(D.anelli(D.loft(z, z * 0 + .36, z * 0 + 8.45, z * 0 + 6.95, 12), 'buio'))
-    y = np.linspace(6.2, 8.0, 8); T = np.linspace(0, 2 * np.pi, 24, endpoint=False) + np.pi; r = np.interp(y, [6.2, 6.8, 7.4, 8.0], [1.35, 1.15, .92, .55]); P = np.array([[[np.sin(t) * r[i] * 1.15, y[i], -.25 - np.cos(t) * r[i] * .85] for t in T] for i in range(8)]); p, uv, F = D.anelli(P, 'pelle'); uv[:, 1] = .40 + (uv[:, 1] - .40) * .3; pz.append((p, uv, F))
-    M = U.pesi16()[:13380]; te = M[:, O16['testa']]; im = pelle_sacca().astype('f4'); H = int(.6 * L); n = rumore(L, 12, 71)[:H]; im[:H] = im[:H] * np.array([.84, .74, .76]) * (1 + .18 * n[..., None]) + 14
-    z = rigido(pz, te > .95, [[-.75, 8.5, .3], [.75, 8.5, .3], [0, 9.3, .4]], dict(testa=1), np.uint8(np.clip(im, 0, 255)), np.where((V[:, 1] > 7.05) & (np.abs(V[:, 0]) < 1.2) & (te > .02))[0].tolist())
-    P = N.unisci(pz)[0]; b = np.clip((7.3 - P[:, 1]) / .8, 0, 1) * (P[:, 2] < .7); z['pesi'][:, O16['testa']] = 1 - b; z['pesi'][:, O16['busto']] = b; return z
+if __name__ == '__main__': corpo().scrivi('sodd', quadri(), 2.4)
