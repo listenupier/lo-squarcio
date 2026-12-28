@@ -1386,12 +1386,14 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  const persi=suoni5eAttesa.filter(e=>!inFila.has(e.dopo));if(persi.length){suoni5eAttesa=suoni5eAttesa.filter(e=>inFila.has(e.dopo));lanciaVfx(persi[persi.length-1])}
  /* danno senza tiro (una magia dopo il tiro salvezza): aspetta quel dado, prima il numero usciva mentre ancora rotolava */
  const danniDi=orig=>nuovi.filter(e=>e.tipo==='colpo'&&!e.tiro&&e.dopo===orig.id).forEach((e,i)=>setTimeout(()=>lanciaVfx(e,i),i*180));
+ /* il danno senza dado è già uscito col tiro che l'ha causato (danniDi): il suo cartellino non lo ripete e scorre da solo */
+ const giaVisto=e=>e.tipo==='colpo'&&!e.tiro&&nuovi.some(x=>x.tiro&&x.id===e.dopo);
  for(const e of nuovi){if(e.tipo==='passo'){passi5e.push({...e,dopo:inFila.has(e.dopo)?e.dopo:null,nuovo:tiriSet.has(e.dopo)});continue}if((e.tipo==='parola'||e.tipo==='colpo'&&!e.tiro)&&tiriSet.has(e.dopo))continue;if(e.tipo==='suono'&&inFila.has(e.dopo)){suoni5eAttesa.push(e);continue}if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
  /* dopo il ridisegno: se si apre la carta dell'incontro, i dadi la aspettano */
- if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,lato:id=>scontro5eAttivo()?.creature?.[id]?.lato||'pg',suono:(k,vol,orig)=>{if(orig?.colpo4&&C4&&V&&!fermo)return;SFX.play(k,vol)},onAtterra:(m,orig)=>{lanciaVfx(orig,0);danniDi(orig);paroleDi(orig);suoniDi(orig)},
+ if(nuovi.length)queueMicrotask(()=>{if(!scontro5eAttivo())return;try{window.SQ_DADO3D?.mostraTiri?.(nuovi,{nome:id=>scontro5eAttivo()?.creature?.[id]?.nome,lato:id=>scontro5eAttivo()?.creature?.[id]?.lato||'pg',suono:(k,vol,orig)=>{if(orig?.colpo4&&C4&&V&&!fermo)return;SFX.play(k,vol)},onAtterra:(m,orig)=>{if(!giaVisto(orig))lanciaVfx(orig,0);danniDi(orig);paroleDi(orig);suoniDi(orig)},
   folla:Object.values(scontro5eAttivo().creature).filter(c=>c.lato==='pg'&&!c.alleato).length>=5,
   /* i tiri dei mostri, degli alleati e degli altri giocatori scorrono da soli: si tocca solo per i propri */
-  automatico:orig=>{const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
+  automatico:orig=>{if(giaVisto(orig))return true;const c=scontro5eAttivo()?.creature?.[orig.da];return Boolean(c&&(c.lato!=='pg'||c.alleato||(live5()&&S()?.pgs?.[orig.da]&&S().pgs[orig.da].owner!==DEV)))}})}catch(x){}});
  ev5eVisto=ult;return tiriSet.size}
 /* Finché il dado rotola non si racconta l'esito: chi cade resta sulla mappa, la Vita resta quella di prima e le «Ultime azioni» aspettano.
    Chi cade resta sulla mappa finché il dado che l'ha abbattuto non si è fermato: se sparisce prima, il tiro è già raccontato. */

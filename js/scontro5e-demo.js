@@ -134,6 +134,7 @@
   function passoDa(e) {
     if (e.tipo === 'muovi' && e.da && e.via && e.via.length) return { tipo: 'passo', a: e.id, da: e.da, via: e.via, modo: 'piedi' };
     if (e.tipo === 'spingi' && e.spinto) return { tipo: 'passo', a: e.a, da: e.spinto.da, via: e.spinto.via, modo: 'spinta', chi: e.da };
+    if (e.tipo === 'sbalzo') return { tipo: 'passo', a: e.a, da: e.da, via: e.via, modo: 'spinta', chi: e.chi };
     if (e.tipo === 'teletrasporto' && e.da) return { tipo: 'passo', a: e.id, da: e.da, via: [[e.x, e.y]], modo: 'lampo' };
     return null;
   }

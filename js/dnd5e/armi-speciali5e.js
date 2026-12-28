@@ -479,7 +479,7 @@
       const mossi = [];
       for (const o of Object.values(s.creature).filter((x) => x.lato !== 'pg' && x.id !== bers.id && x.stato === 'attivo' && !immobile(x) && G.distanza(x, bers) <= voci.n).sort((a, b) => G.distanza(a, bers) - G.distanza(b, bers) || (a.id < b.id ? -1 : 1))) {
         let k = 0;
-        while (k < 2 && G.distanza(o, bers) > 1 && sposta(s, bers, o, -1)) k++;
+        while (k < 2 && G.distanza(o, bers) > 1 && sposta(s, bers, o, -1, eventi)) k++;
         if (k) mossi.push(o.nome);
       }
       if (mossi.length) H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: 'chiama', testo: `${bers.nome} chiama con la voce di ${att.nome}: ${mossi.join(', ')} ${mossi.length === 1 ? 'si avvicina' : 'si avvicinano'}.` });
@@ -504,9 +504,13 @@
   /* i tratti delle armi comuni, dopo un colpo a segno su un nemico ancora in piedi */
   const immobile = (b) => eGrande(b) || b.ruolo === 'capo' || b.ruolo === 'boss';
   // una casella via da chi colpisce (o verso di lui), se è libera
-  function sposta(s, att, bers, verso) {
+  function sposta(s, att, bers, verso, eventi) {
     const dx = Math.sign(bers.x - att.x) * verso, dy = Math.sign(bers.y - att.y) * verso, q = { x: bers.x + dx, y: bers.y + dy };
     if (!G.libera(s.mappa, q.x, q.y) || Object.values(s.creature).some((o) => o !== bers && o.stato !== 'morto' && o.x === q.x && o.y === q.y)) return false;
+    // la mappa lo fa vedere quando il dado è caduto (passoDa in scontro5e-demo.js): più caselle di fila sono una spinta sola
+    const ult = eventi[eventi.length - 1];
+    if (ult && ult.tipo === 'sbalzo' && ult.a === bers.id) ult.via.push([q.x, q.y]);
+    else eventi.push({ tipo: 'sbalzo', a: bers.id, chi: att.id, da: [bers.x, bers.y], via: [[q.x, q.y]] });
     bers.x = q.x;
     bers.y = q.y;
     return true;
@@ -515,8 +519,8 @@
     const e = (fa) => { const x = mia(fa); return x && voce(x.id).posto === 'tratto' ? x : null; }, volta = (k) => una(att, 't', 'tratto:' + k);
     // chi colpisce più volte non se lo allontana prima di aver finito
     const finito = !s.turno || (s.turno.attacchiRimasti > 0 ? s.turno.attacchiRimasti <= 1 : attacchiPerAzione(att) <= 1);
-    if (e('spinge') && (finito || attacco.tipo === 'distanza') && !immobile(bers) && libera(att, 't', 'tratto:spinge') && sposta(s, att, bers, 1)) { volta('spinge'); parola('indietro', `${attacco.nome} ricaccia indietro ${bers.nome}.`); }
-    if (e('tira') && !immobile(bers) && G.distanza(att, bers) > 1 && libera(att, 't', 'tratto:tira') && sposta(s, att, bers, -1)) { volta('tira'); parola('trascinato', `${attacco.nome} trascina ${bers.nome} più vicino.`); }
+    if (e('spinge') && (finito || attacco.tipo === 'distanza') && !immobile(bers) && libera(att, 't', 'tratto:spinge') && sposta(s, att, bers, 1, eventi)) { volta('spinge'); parola('indietro', `${attacco.nome} ricaccia indietro ${bers.nome}.`); }
+    if (e('tira') && !immobile(bers) && G.distanza(att, bers) > 1 && libera(att, 't', 'tratto:tira') && sposta(s, att, bers, -1, eventi)) { volta('tira'); parola('trascinato', `${attacco.nome} trascina ${bers.nome} più vicino.`); }
     if (e('fiacca') && !CO.ha(bers, 'fiaccato')) { CO.aggiungi(bers, 'fiaccato', { fonte: att.id, scade: { quando: 'fine', di: bers.id } }); parola('intontito', `${bers.nome} è intontito: il prossimo attacco lo fa con svantaggio.`); }
     if (e('incalza')) CO.aggiungi(bers, 'incalzato', { fonte: att.id, dati: { turni: 2 } });
     if (e('in_guardia') && !CO.ha(att, 'in_guardia')) CO.aggiungi(att, 'in_guardia', { fonte: att.id, scade: { quando: 'inizio', di: att.id } });
@@ -593,7 +597,7 @@
     if (d.inflitti <= 0) return;
     if (bers.speciali) {
       const legato = di(bers, 'patto').length && att.lato !== bers.lato && s.creature[(bers.usiSpeciali || {}).legato];
-      if (legato && legato.stato === 'attivo' && una(bers, 't', 'patto')) H.infliggi(s, bers, legato, d.inflitti, 'necrotico', eventi, rng, `Il patto pareggia: ${legato.nome} perde quanto ${bers.nome}, ${d.inflitti} Sangue`);
+      if (legato && legato.stato === 'attivo' && una(bers, 't', 'patto')) { H.emetti(s, eventi, { tipo: 'tratto', id: legato.id, parola: 'patto' }); H.infliggi(s, bers, legato, d.inflitti, 'necrotico', eventi, rng, `Il patto pareggia: ${legato.nome} perde quanto ${bers.nome}, ${d.inflitti} Sangue`); }
       if (di(bers, 'dado').some((e) => e.se === 'offeso')) { const u = usi(bers); u.offeso = [...new Set([...(u.offeso || []), att.id])]; }
       const rit = di(bers, 'ritorsione')[0];
       if (rit && attacco.tipo === 'mischia' && !attacco.magia && att.stato === 'attivo') {
@@ -611,9 +615,10 @@
       const chi = Object.values(s.creature).filter((o) => o.id !== att.id && o.lato === att.lato && o.stato === 'attivo' && !CO.ha(o, 'benedetto') && G.distanza(o, att) <= mia('suona').n).sort((a, b) => G.distanza(a, att) - G.distanza(b, att) || (a.id < b.id ? -1 : 1)).slice(0, 2);
       for (const o of chi) CO.aggiungi(o, 'benedetto', { fonte: att.id, scade: { quando: 'inizio', di: att.id } });
       if (chi.length) H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'suona', testo: `Le corde di ${att.nome} suonano: ${chi.map((o) => o.nome).join(' e ')} ${chi.length === 1 ? 'ha' : 'hanno'} 1 dado da 4 in più per colpire e resistere.` });
+      chi.forEach((o) => H.emetti(s, eventi, { tipo: 'tratto', id: o.id, parola: 'benedetto' }));
     }
     if (mia('onda') && (att.passi || 0) >= 3 && una(att, 't', 'onda')) {
-      const via = Object.values(s.creature).filter((o) => o.lato !== att.lato && o.stato === 'attivo' && !immobile(o) && G.distanza(o, att) <= 1).filter((o) => sposta(s, att, o, 1));
+      const via = Object.values(s.creature).filter((o) => o.lato !== att.lato && o.stato === 'attivo' && !immobile(o) && G.distanza(o, att) <= 1).filter((o) => sposta(s, att, o, 1, eventi));
       if (via.length) H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'gong', testo: `Il colpo di ${att.nome} rimbomba: ${via.map((o) => o.nome).join(', ')} ${via.length === 1 ? 'indietreggia' : 'indietreggiano'}.` });
     }
     if (mia('segna') && bers.stato === 'attivo' && usi(att).segnato !== bers.id) { usi(att).segnato = bers.id; parola('segnato', `${bers.nome} è in debito con ${att.nome}.`); }
@@ -634,12 +639,12 @@
       if (bers.stato !== 'attivo') return;
       if (mia('aggancia') && !immobile(bers) && G.distanza(att, bers) > 1 && una(att, 't', 'aggancia')) {
         let mosso = false;
-        while (G.distanza(att, bers) > 1 && sposta(s, att, bers, -1)) mosso = true;
+        while (G.distanza(att, bers) > 1 && sposta(s, att, bers, -1, eventi)) mosso = true;
         if (mosso) parola('trascinato', `Le catene riportano la lama a ${att.nome}, e con la lama ${bers.nome}.`);
       }
       if (n && !immobile(bers)) {
         let k = 0;
-        while (k < n && sposta(s, att, bers, 1)) k++;
+        while (k < n && sposta(s, att, bers, 1, eventi)) k++;
         if (k < n && !CO.ha(bers, 'prono')) CO.aggiungi(bers, 'prono');
         parola(k < n ? 'a terra' : 'scagliato', `La molla scatta: ${bers.nome} vola indietro${k < n ? ', sbatte e cade a terra' : ` di ${k} ${k === 1 ? 'casella' : 'caselle'}`}.`);
       }
@@ -695,11 +700,13 @@
     if (!c.speciali) return;
     usi(c).t = {};
     const rad = di(c, 'radici').find((e) => (inMano(c) || {}).speciale === e.id);
+    const presi = [];
     if (rad && c.stato === 'attivo') for (const o of Object.values(s.creature)) {
       if (o.stato !== 'attivo' || G.distanza(o, c) > 2) continue;
       if (o.lato === c.lato) cura(s, o, cresce(c, rad), eventi, H, `Le radici di ${c.nome} nutrono ${o.nome}`);
-      else if (!CO.trova(o, 'rallentato').some((x) => x.fonte === 'radici')) CO.aggiungi(o, 'rallentato', { fonte: 'radici', scade: { quando: 'fine', di: o.id }, dati: { n: 2 } });
+      else if (!CO.trova(o, 'rallentato').some((x) => x.fonte === 'radici')) { CO.aggiungi(o, 'rallentato', { fonte: 'radici', scade: { quando: 'fine', di: o.id }, dati: { n: 2 } }); presi.push(o); }
     }
+    presi.forEach((o, i) => H.emetti(s, eventi, { tipo: 'tratto', id: o.id, parola: 'rallentato', ...(i ? {} : { testo: `Le radici di ${c.nome} trattengono ${presi.map((x) => x.nome).join(', ')}: 2 passi in meno.` }) }));
     const r = di(c, 'ricresce');
     if (r.length && c.stato === 'attivo' && c.hp <= c.hpMax / 2) cura(s, c, r.reduce((t, e) => t + cresce(c, e), 0), eventi, H, `${voce(r[0].id).n} ricresce su ${c.nome}`);
   }

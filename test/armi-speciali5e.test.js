@@ -171,7 +171,7 @@ test('Voce di Ilvane: fasciata cura il compagno, slegata intontisce i nemici vic
 const amico=(x,y,id='b',cl='ranger')=>Object.assign(eroe(pg(cl,'umano'),x,y),{id,nome:'Bo'}),magia=(s,b='m1')=>{s.turno.azione=true;const c=CB.attivo(s),id=c.classe==='warlock'?'deflagrazione_occulta':'dardo_fuoco',r=CB.azione(s,{tipo:'incantesimo',id,bersaglio:b},{rng:()=>.8});assert.ok(r.ok,r.errore);return r};
 test('Lingua di Bronzo: parlante raduna i nemici attorno a chi è ferito dal Sussurro; i capi no',()=>{
  const s=scontro(eroe(pg('ecomante','umano',['lingua_bronzo']),1,2),nemico(5,2),nemico(8,2,'m2'),nemico(5,5,'m3',{ruolo:'capo'}),nemico(11,2,'m4'));muta(s);
- const r=CB.azione(s,{tipo:'attacca',attacco:'sussurro',bersaglio:'m1'},{rng:()=>.8});assert.ok(r.ok,r.errore);assert.equal(s.creature.m2.x,6);assert.equal(s.creature.m3.y,5);assert.equal(s.creature.m4.x,11);
+ const r=CB.azione(s,{tipo:'attacca',attacco:'sussurro',bersaglio:'m1'},{rng:()=>.8});assert.ok(r.ok,r.errore);assert.equal(s.creature.m2.x,6);const i=r.eventi.findIndex(e=>e.tipo==='sbalzo');assert.deepEqual(r.eventi[i],{tipo:'sbalzo',a:'m2',chi:'m1',da:[8,2],via:[[7,2],[6,2]]},'la mappa lo vede muoversi');assert.ok(r.eventi.findIndex(e=>e.tipo==='attacco')<i,'dopo il dado');assert.equal(s.creature.m3.y,5);assert.equal(s.creature.m4.x,11);
 });
 test('Mano Tesa: il nemico legato perde quanto perde chi lo ha legato, una volta per giro',()=>{
  const forte={attacchi:[{id:'x',nome:'x',tipo:'mischia',bonus:50,danno:[0,1,12],tipoDanno:'tagliente',portata:1,gittata:null}]};
