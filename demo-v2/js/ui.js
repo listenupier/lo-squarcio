@@ -1610,6 +1610,10 @@ document.addEventListener('click',e=>{const sm=e.target.closest('summary');const
 document.addEventListener('input',e=>{if(e.target.id!=='pn'||!APP.nuovo.v4)return;APP.nuovo.nome=e.target.value;
  /* il nome compare accanto alla figura mentre lo si scrive, senza ridisegnare: la tastiera resta aperta */
  const [b,riga]=document.querySelectorAll('.c5-targa>b,.c5-targa>span'),d=riga&&datiCrea();if(d){b.textContent=d.nome||d.razza.nome;riga.textContent=d.nome?d.razza.nome+', '+d.classe.nome:d.classe.nome}});
+/* senza rete una figura mai vista non arriva: al suo posto una delle tre scaricate con il gioco (BASE in scripts/app-installabile.py) */
+const RISERVA_VETRINA=['elfo-donna-incantatore','umano-uomo-corazzato','nano-donna-leggero'];
+document.addEventListener('error',e=>{const i=e.target.matches?.('.hv-fig')?[...document.querySelectorAll('.hv-fig')].indexOf(e.target):-1;if(i<0||e.target.dataset.riserva)return;
+ e.target.dataset.riserva='1';e.target.src=CREA_ART+'figure/'+RISERVA_VETRINA[i]+'.webp'},true);
 /* home: ogni tanto una delle tre figure cambia */
 setInterval(()=>{const l=document.querySelectorAll('.hv-fig');if(l.length!==3||!APP.vetrina||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const mia=$('.hv-crea')?.dataset.u?.startsWith('parti:'),q=APP.giroVetrina=((APP.giroVetrina??-1)+1)%3;if(q===1&&mia)return;const x=CZ.aCaso(),altre=APP.vetrina.filter((_,i)=>i!==q);if(altre.some(y=>y.razza===x.razza))return;
