@@ -276,7 +276,7 @@
       const [n, d, b] = dadiDanno(c, sp);
       const q = R5.tiraDadi([n, d, b], { rng }).tot + extra(principale);
       const e = infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza bisogno di tiri: ${nDanni(q)}`);
-      SP.dopoDanno(s, c, principale, magico, e.inflitti, eventi, H);
+      SP.dopoDanno(s, c, principale, magico, e.inflitti, eventi, { ...H, rng });
       SG.dopoMagia(s, c, principale, eventi, H, rng);
     } else if (sp.tipo === 'ts') {
       const bersagli = mod === 'nemico' ? [principale] : creatureInArea(s, c, sp, mod === 'nessuno' ? c : cella)
@@ -302,7 +302,7 @@
         }
       }
       if (ferito) {
-        SP.dopoDanno(s, c, ferito, magico, 1, eventi, H);
+        SP.dopoDanno(s, c, ferito, magico, 1, eventi, { ...H, rng });
         SG.dopoMagia(s, c, ferito, eventi, H, rng);
       }
     } else if (sp.id === 'rinascita') {
