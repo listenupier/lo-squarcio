@@ -23,7 +23,7 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinta per chi ce l'ha, miniatura per gli altri: ognuno per conto suo
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20280111a';
+  const VERSIONE = '20280112a';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -49,12 +49,12 @@
     dovren: { file: 'dovren', alto: 2.62, guarda: 1, fronte: { lati: 0.916, piede: 0.5 }, retro: { lati: 0.869, piede: 0.5 } },
     isvar: { file: 'isvar', alto: 2.15, guarda: 1, fronte: { lati: 0.574, piede: 0.5 }, retro: { lati: 0.521, piede: 0.5 } },
     pellun: { file: 'pellun', alto: 2.02, guarda: 1, fronte: { lati: 0.643, piede: 0.5 }, retro: { lati: 0.73, piede: 0.5 } },
-    moroth: { file: 'moroth', alto: 1.38, guarda: 1, fronte: { lati: 1.066, piede: 0.5 }, retro: { lati: 1.084, piede: 0.5 } },
+    moroth: { file: 'moroth', alto: 1.34, guarda: 1, fronte: { lati: 1.246, piede: 0.5 }, retro: { lati: 1.082, piede: 0.5 } },
     sarvik: { file: 'sarvik', alto: 2.79, guarda: 1, fronte: { lati: 0.682, piede: 0.5 }, retro: { lati: 0.695, piede: 0.5 } },
     dolven: { file: 'dolven', alto: 1.77, guarda: 1, fronte: { lati: 0.787, piede: 0.5 }, retro: { lati: 0.766, piede: 0.5 } },
     lurr: { file: 'lurr', alto: 1.85, guarda: 1, fronte: { lati: 0.93, piede: 0.5 }, retro: { lati: 0.785, piede: 0.5 } },
     aelwyn: { file: 'aelwyn', alto: 2.08, guarda: 1, fronte: { lati: 0.645, piede: 0.5 }, retro: { lati: 0.619, piede: 0.5 } },
-    mirak: { file: 'mirak', alto: 2.33, guarda: 1, fronte: { lati: 0.881, piede: 0.5 }, retro: { lati: 0.754, piede: 0.5 } },
+    mirak: { file: 'mirak', alto: 2.11, guarda: 1, fronte: { lati: 0.801, piede: 0.5 }, retro: { lati: 0.744, piede: 0.5 } },
     nuvren: { file: 'nuvren', alto: 1.88, guarda: 1, fronte: { lati: 0.816, piede: 0.5 }, retro: { lati: 0.957, piede: 0.5 } },
     ghel: { file: 'ghel', alto: 1.84, guarda: 1, fronte: { lati: 0.564, piede: 0.5 }, retro: { lati: 0.562, piede: 0.5 } },
     isaule: { file: 'isaule', alto: 2.3, guarda: 1, fronte: { lati: 0.791, piede: 0.5 }, retro: { lati: 0.705, piede: 0.5 } },
@@ -75,7 +75,7 @@
     kyrmund: { file: 'kyrmund', alto: 2.34, guarda: 1, fronte: { lati: 0.723, piede: 0.5 }, retro: { lati: 0.639, piede: 0.5 } },
     /* provvisori (Pietro, 27 dic: «devono essere mostri»): topo di sentina, medusa e bestia da soma, ritagliati dai dipinti con scripts/asset/ritaglia.py; di spalle si usa la stessa figura */
     /* dal terzo strato in giù: i mostri dipinti per la Sfida che somigliano al nemico */
-    bardel: { file: 'bardel', alto: 2.14, guarda: 1, fronte: { lati: 0.338, piede: 0.5 }, retro: { lati: 0.34, piede: 0.5 } },
+    bardel: { file: 'bardel', alto: 2.14, guarda: 1, fronte: { lati: 0.332, piede: 0.5 }, retro: { lati: 0.338, piede: 0.5 } },
     nereth: { file: 'nereth', alto: 1.71, guarda: 1, fronte: { lati: 1.137, piede: 0.5 }, retro: { lati: 0.852, piede: 0.5 } },
     tuul: { file: 'tuul', alto: 1.19, guarda: 1, fronte: { lati: 0.762, piede: 0.5 }, retro: { lati: 0.877, piede: 0.5 } },
     zhurak: { file: 'zhurak', alto: 1.37, guarda: 1, fronte: { lati: 1.014, piede: 0.5 }, retro: { lati: 1.078, piede: 0.5 } },
