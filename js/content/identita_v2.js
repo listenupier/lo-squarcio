@@ -79,7 +79,10 @@ a('c16_scena',{razza:'tiefling'},1,'{eroe} guarda l\'ombra, non il mercante','Ch
 a('c19_incrinatura',{razza:'orco'},0,'{eroe} tira i due bordi insieme','Anni di casse alla Calata, e nessuna pesava così. {eroe} pianta i piedi e chiude le braccia. La crepa cede di tre dita. Aldous, accanto, dice solo: «Ah. Ecco come si fa».',{xp:45,hp:-2}),
 a('c01_scale',{razza:'gnomo'},1,'{eroe} mette mano alla gru','Un perno, una molla, uno sputo. La gru gira su sé stessa e il carico passa tra voi e l\'uomo senza ombra. Lui fa un passo indietro. È il primo che gli vedete fare di sua volontà.',{xp:20}),
 a('c10_scelta',{razza:'dragonide'},0,'{eroe} respira sulla torcia','Il fuoco riconosce il fuoco, e obbedisce al più vecchio. La torcia si piega, si spegne, fuma. Nel silenzio qualcuno perde la strofa. Avete il tempo di tagliare le corde, e non molto di più.',{xp:40,eco:1}),
-a('c15_sacerdoti',{razza:'mezzelfo'},0,'{eroe} dice due verità diverse','A lui una, ai suoi un\'altra, e nessuna delle due è falsa. Metà della vita di {eroe} è stata questa. Il sacerdote porge l\'anello d\'osso e si congratula con la persona sbagliata.',{xp:35})
+a('c15_sacerdoti',{razza:'mezzelfo'},0,'{eroe} dice due verità diverse','A lui una, ai suoi un\'altra, e nessuna delle due è falsa. Metà della vita di {eroe} è stata questa. Il sacerdote porge l\'anello d\'osso e si congratula con la persona sbagliata.',{xp:35}),
+a('m3_voce',{razza:'goliath'},0,'{eroe} appoggia la spalla al muro','Non lo colpisce. Ci si appoggia, come ci si appoggia a una bestia per farla spostare. Le pietre ci pensano un poco, poi scendono una a una, senza rumore. Dentro, nessuno vi ha sentito arrivare.',{xp:45}),
+a('c08_lampade',{razza:'aasimar'},1,'{eroe} posa la mano sul vetro','La scheggia smette di tremare. Sotto il palmo di {eroe} la luce si fa chiara e ferma, e il nome si legge da solo. Poi si spegne, piano, come chi finalmente può dormire. Ne restano sei.',{xp:35,eco:-2}),
+a('c17_alba',{razza:'duergar'},2,'{eroe} spegne la lanterna','Al buio la roccia si legge meglio. {eroe} segue la linea con due dita e conta le giunture sottovoce, come si faceva nelle gallerie senza lume. «Qui sotto è vuoto», dice. Ysmera aveva appena aperto bocca per dirlo.',{xp:40})
 ];
 /* Aggiunge le scelte (e le frasi che tornano) alle scene già pronte: dopo i bivi, prima delle abilità. */
 function conIdentita(scene){

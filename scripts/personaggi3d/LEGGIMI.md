@@ -16,6 +16,8 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
     python3 esporta.py saio corpi pelli # solo quello che serve
     python3 prova.py foglio.jpg         # i 18 corpi in grigio
 
+    python3 corpi_soli.py goliath       # solo corpi e pelli di un popolo, senza i pacchetti degli abiti
+
 - `razze.py`: com'è fatto ogni popolo (proporzioni, orecchie, mento…). `corpi.py`: corpo finito, ossa, punto della presa, muso del dragonide.
 - `pezzi.py`: elenco dei pezzi. Per aggiungerne uno: una riga qui, l'eventuale colore in `immagini.py`, e chi lo indossa in `veste()` di `js/persona3d.js`.
 - `immagini.py`: colori spenti, squame, ferro, cuoio trapuntato. Stoffe e capelli escono grigi: la tinta la mette il gioco.
@@ -77,3 +79,7 @@ Le carte di questi tre usano i disegni di ChatGPT, quindi il 3D deve somigliare 
 `node scripts/personaggi3d/comprimi.mjs art/persona3d/pezzi/mirak.bin` stringe un pezzo senza perdite; `--prima file.bin > x` lo ridà com'era. Per ora solo Mirak. Il gioco legge tutti e due i tipi.
 - Chi rifà un pezzo lo riscrive largo: va stretto di nuovo, poi si alza `VERSIONE` in `js/persona3d.js`.
 - `teste.py` legge `corpo.bin` da sé e conosce solo il tipo largo: quello non va stretto.
+
+## Armature addosso (`armature.py`)
+Pezzi `piastre_*`, `cuoio_*` e i mantelli `*_arm` (più staccati dalla schiena): `esporta.py <pezzi>`, poi `comprimi.mjs`. Quale armatura del gioco usa quali pezzi: `ARMATURE` in `js/persona3d.js`.
+Trappole: busto e giubba NON si alleggeriscono (tetto in `SNELLI` sopra i loro triangoli), altrimenti la cucitura sulla schiena si strappa; sotto l'armatura la cotta tiene solo collo e maniche (`corta`); il nano con la barba lunga è il più pesante, 31.400 triangoli su 32.000.

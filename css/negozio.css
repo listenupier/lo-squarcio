@@ -203,6 +203,9 @@ body:has(.ng) header.top .in{max-width:none;padding-left:22px}
 :root .ng-fig.tp-fiele{filter:drop-shadow(0 0 3px #b9c46a) drop-shadow(0 0 11px rgba(112,134,40,.95))}
 .ng-mano{position:absolute;left:0;top:8px;font-style:normal!important;padding:2px 7px;background:#7d1916;color:#f3ead4;font:600 12px/1.3 var(--s4-u,sans-serif);font-style:normal}
 .ng-tratto{margin:0 0 8px;padding-left:10px;border-left:2px solid #a3211c}
+.ng-difetto{border-left-color:#6f6655}
+.ng-unica::before{content:"Pezzo unico";position:absolute;left:0;top:6px;padding:1px 9px 2px;background:#a3231d;color:#f3ead4;font:italic 400 13px/1.4 "Noto Serif",Georgia,serif;z-index:1}
+.ng-unica.ng-mia::before{content:none}
 .ng-tratto b{display:block;color:#f3ead4}
 .ng-tratto p{margin:2px 0 0}
 .ng-gradi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 10px;padding:0;list-style:none;text-align:center}

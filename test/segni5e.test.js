@@ -159,3 +159,24 @@ test('scontri interi con i mostri che giocano da soli: nessun errore e la mappa 
     assert.equal(s.mappa.celle.flat().reduce((t, x) => t + x, 0), 0);
   }
 });
+
+test('nel luogo a stanze: fuoco vero, luce sul buio e sui punti da cercare, pietre che poi ricadono', () => {
+  const L5 = require('../js/scontro5e-live.js'), RV = require('../js/content/ritmo_v2.js');
+  const p = R5.creaDaArchetipo('scintilla', { id: 'p0', livello: 5 });
+  Object.assign(p, { v5e: true, stato: 'ok', owner: 'd0', incantesimi: ['cenere_viva', 'luce_che_ricorda', 'pietre_in_piedi'] });
+  const S = { strato: 0, membri: ['p0'], pgs: { p0: p }, log: [] };
+  L5.avvia(S, [['sodd']], 'evento', { seed: 5, variante: RV.OBIETTIVI.c02 });
+  const s = S.combat5e.scontro, c = Object.values(s.creature).find((x) => x.lato === 'pg'), k = s.mappa.stanze[c.y][c.x];
+  s.idx = s.ordine.indexOf(c.id);
+  const lancia = (id) => {
+    s.turno.azione = true;
+    for (let y = 0; y < s.mappa.rows; y++) for (let x = 0; x < s.mappa.cols; x++) if (s.mappa.stanze[y][x] === k && G.distanza(c, { x, y }) === 3) { const r = fai(s, { tipo: 'incantesimo', id, x, y }); if (r.ok) { pulito(r); return true; } }
+    return false;
+  };
+  s.esplora.buie = [k];
+  assert.ok(lancia('luce_che_ricorda')); assert.ok(!s.esplora.buie.includes(k));
+  const muri = s.mappa.celle.flat().filter(Boolean).length;
+  assert.ok(lancia('pietre_in_piedi')); assert.ok(s.mappa.celle.flat().filter(Boolean).length > muri);
+  SG.togli(s, (q) => q.t === 'pietra'); assert.equal(s.mappa.celle.flat().filter(Boolean).length, muri);
+  assert.ok(lancia('cenere_viva')); assert.ok(s.esplora.fuochi.length > 0); assert.equal(SG.tutti(s).filter((q) => q.t === 'brace').length, 0);
+});

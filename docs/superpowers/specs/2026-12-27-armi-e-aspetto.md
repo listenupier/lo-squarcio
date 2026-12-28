@@ -37,3 +37,8 @@ Richiesta di Pietro: «molti più tipi di armi» e potenziamenti che cambiano l'
 - 28 dic, ultime nove (stesso `aste_vive.py`): ascia bipenne, ascia da lancio, alabarda, falce da guerra, falcetto, mazzafrusto, frusta, guanti ferrati, fionda. Tutte e 32 le armi hanno quattro modelli. I guanti sono un pugno di ferro che copre la mano destra; il vecchio `ascia_bipenne.glb` con i pezzi per grado resta nel repo, non più usato dal gioco.
 - Un'arma nuova va aggiunta a `RIFATTE` in `js/corpo3d.js` e in `potenzia.py`; se è una lama a due fili anche a `DI_PIATTO`, così dall'alto si vede il piatto.
 - La versione di prima sta nel commit 9fe802a (`git checkout 9fe802a -- art/o_spada_lunga.webp ...`).
+
+## Armi che cambiano forma e armature con un difetto (28 dic)
+- `forme` e `mossa` in `js/dnd5e/armi-speciali5e.js`: Ultima Consegna, Vena Aperta, Ceppo Spezzato. Si cambia una volta per turno, gratis (`tipo:'forma'`). `PRONTE` elenca quelle con modello 3D: solo queste si trovano (dal capitolo 2) e si comprano (dal capitolo 3).
+- Modelli: `scripts/oggetti3d/armi_mutanti.py`, un GLB per forma e grado (`<id>[_b]_<grado>.glb`), figure con `foto_armi.js`. Un'arma nuova va in `UNICHE` (js/corpo3d.js), in `PRONTE` e in js/img.js.
+- Armature con pregio e difetto: `tratto` in data5e.js, per ora armatura a piastre e cuoio borchiato.

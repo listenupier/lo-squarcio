@@ -75,6 +75,30 @@ const RAZZE={
    {id:'versatilita_abilita',nome:'Versatilità Sociale',desc:'Conosci 2 competenze in più.'},
    {id:'intesa',nome:'Intesa',desc:'Due volte a scontro, azione bonus: indichi il punto debole di un nemico e il prossimo attacco contro di lui, tuo o di un compagno, ha vantaggio.'}
   ]
+ },
+ goliath:{
+  id:'goliath',nome:'Goliath',ruoloOrlo:'Gente delle Alture',vel:7,scurovisione:0,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'spallata',nome:'Spallata',desc:'Due volte a scontro, azione bonus: chi ti è accanto resiste con la Forza, o finisce indietro e a terra.'},
+   {id:'passo_lungo',nome:'Passo Lungo',desc:'Una casella di movimento in più.'}
+  ]
+ },
+ aasimar:{
+  id:'aasimar',nome:'Aasimar',ruoloOrlo:'Chi Porta un Lume Dentro',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'sordinati',
+  tratti:[
+   {id:'tocco_chiaro',nome:'Tocco chiaro',desc:'Una volta a scontro, azione bonus: 2 dadi da 4 di Vita a te o a chi è accanto, anche se è caduto.'},
+   {id:'res_necrotica',nome:'Sangue Chiaro',desc:'I danni necrotici ti fanno metà male.'}
+  ]
+ },
+ duergar:{
+  id:'duergar',nome:'Duergar',ruoloOrlo:'Nano delle Gallerie Cieche',vel:6,scurovisione:36,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'farsi_grande',nome:'Farsi grande',desc:'Una volta a scontro, azione bonus: cresci di una testa, e ogni colpo con le armi fa 1 dado da 4 in più.'},
+   {id:'mente_dura',nome:'Mente Dura',desc:'Due dadi contro la paura.'}
+  ]
  }
 };
 
@@ -417,14 +441,16 @@ const ARMI={
 
 const ARMATURE={
  armatura_cuoio:{id:'armatura_cuoio',nome:'Armatura di cuoio',caBase:11,maxDes:null,tipo:'leggera'},
- cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera'},
+ cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera',
+  tratto:{pregio:'Sei più svelto: un passo in più nel tuo turno.',difetto:'Con due nemici o più accanto, i fianchi restano scoperti: −1 alla Classe Armatura.',fx:[{fa:'vel',n:1},{fa:'accerchiato'}]}},
  giaco_maglia:{id:'giaco_maglia',nome:'Giaco di maglia',caBase:13,maxDes:2,tipo:'media'},
  corazza_scaglie:{id:'corazza_scaglie',nome:'Corazza a scaglie',caBase:14,maxDes:2,tipo:'media'},
  corazza_piastre:{id:'corazza_piastre',nome:'Corazza di piastre',caBase:14,maxDes:2,tipo:'media'},
  mezza_piastra:{id:'mezza_piastra',nome:'Mezza piastra',caBase:15,maxDes:2,tipo:'media'},
  cotta_maglia:{id:'cotta_maglia',nome:'Cotta di maglia',caBase:16,maxDes:0,tipo:'pesante'},
  corazza_strisce:{id:'corazza_strisce',nome:'Corazza a strisce',caBase:17,maxDes:0,tipo:'pesante'},
- armatura_piastre:{id:'armatura_piastre',nome:'Armatura a piastre',caBase:18,maxDes:0,tipo:'pesante'},
+ armatura_piastre:{id:'armatura_piastre',nome:'Armatura a piastre',caBase:18,maxDes:0,tipo:'pesante',
+  tratto:{pregio:'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.',difetto:'Pesa: un passo in meno, e −2 per decidere chi comincia.',fx:[{fa:'dimezza'},{fa:'vel',n:-1},{fa:'iniziativa',n:-2}]}},
  scudo:{id:'scudo',nome:'Scudo',caBase:2,maxDes:null,tipo:'scudo'}
 };
 

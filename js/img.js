@@ -49,6 +49,8 @@ const IMG={
 for(const n of 'lanterna gancio falce mantello elmo_palombaro cappuccio maschera amuleto dente rosario stivali ferri_ghiaccio ancora tamburo pergamena sigillo borsa scrigno pugnale bastone mazza lancia giavellotto arco_corto balestra_leggera spada_corta stocco spada_lunga ascia_battaglia martello_guerra spadone ascia_bipenne arco_lungo balestra_pesante falcetto randello fionda ascia_lancio guanti_ferrati scettro scimitarra mazzafrusto frusta tridente alabarda falce_guerra picca maglio balestra_mano arco_composito armatura_cuoio cuoio_borchiato giaco_maglia corazza_scaglie corazza_piastre mezza_piastra cotta_maglia corazza_strisce armatura_piastre scudo bende tonico elisir incenso sale_nero fiala_aria fiala_esplosiva veleno_ragno corda_benedetta'.split(' '))IMG.files['o_'+n]=1;
 /* le armi potenziate cambiano figura: o_<id>_1, _2, _3 (scripts/oggetti3d/potenzia.py) */
 for(const n of 'pugnale bastone mazza lancia giavellotto arco_corto balestra_leggera spada_corta stocco spada_lunga ascia_battaglia martello_guerra spadone ascia_bipenne arco_lungo balestra_pesante falcetto randello fionda ascia_lancio guanti_ferrati scettro scimitarra mazzafrusto frusta tridente alabarda falce_guerra picca maglio balestra_mano arco_composito'.split(' '))for(const g of [1,2,3])IMG.files['o_'+n+'_'+g]=1;
+/* le armi che cambiano forma (scripts/oggetti3d/armi_mutanti.py): _b è la seconda forma */
+for(const n of ['ultima_consegna','mazza_di_ceppi','vena_aperta'])for(const f of ['','_b'])for(const g of ['','_1','_2','_3'])IMG.files['o_'+n+f+g]=1;
 /* immagini montate da scripts/asset/importa.py */
 for(const n of (root.SQ_ASSET4&&root.SQ_ASSET4.immagini)||[])IMG.files[n]=1;
 root.SQ_IMG=IMG;

@@ -2,7 +2,7 @@
 import numpy as np
 import umano as U
 from razze import RAZZE, DONNA
-STATURA = dict(umano=1.24, nano=1.05, elfo=1.3, halfling=.93, tiefling=1.28, orco=1.34, gnomo=.9, dragonide=1.34, mezzelfo=1.27)
+STATURA = dict(umano=1.24, nano=1.05, elfo=1.3, halfling=.93, tiefling=1.28, orco=1.34, gnomo=.9, dragonide=1.34, mezzelfo=1.27, goliath=1.55, aasimar=1.28, duergar=1.04)
 GAMBE_BORIN = .255
 
 
