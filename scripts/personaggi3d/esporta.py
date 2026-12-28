@@ -7,7 +7,8 @@ import umano as U, corpi as C, pezzi as Z
 import immagini as I
 import nostri as X
 import drago
-X.NOSTRI['testa_drago'] = (drago.testa, 1024)
+import tuniche
+X.NOSTRI.update(tuniche.PEZZI, testa_drago=(drago.testa, 1024))
 from snellisci import snellisci
 
 FUORI = os.environ.get('FUORI', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/persona3d/'))
@@ -53,7 +54,7 @@ def lega(p, B):
 
 
 # quanti triangoli tenere: sulla mappa un personaggio e' alto poche dita
-SNELLI = dict(corpo=11000, saio=6500, cappuccio=3000, cappuccio_giu=2600, stivali=2600, guanti=2200, maglia=4200, camicia=2600, calzoni=1100, scarpe=900, capelli_caschetto=5000, corna_toro=700, corna_curve=700)
+SNELLI = dict(corpo=11000, saio=6500, cappuccio=3000, cappuccio_giu=2600, stivali=2600, guanti=2200, maglia=4200, camicia=2600, calzoni=1100, scarpe=900, capelli_caschetto=5000, corna_toro=700)
 COPRONO = ('maglia', 'calzoni', 'stivali', 'stivali_risvolto', 'scarpe', 'saio', 'guanti', 'camicia', 'corpetto')
 
 

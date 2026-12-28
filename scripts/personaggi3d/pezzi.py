@@ -10,7 +10,7 @@ PEZZI = {
     'occhi': ('low-poly', 128), 'ciglia': ('eyebrow001', 256), 'ciglia_folte': ('eyebrow012', 256),
     'capelli_corti': ('short02', 512), 'capelli_lisci': ('short04', 512), 'capelli_indietro': ('short01', 512), 'capelli_lunghi': ('long01', 512), 'capelli_treccia': ('braid01', 512), 'capelli_coda': ('ponytail01', 512), 'capelli_caschetto': ('bob01', 512), 'capelli_ricci': ('afro01', 512),
     'barba_lunga': ('rehmanpolanski_beard_viking', 512), 'barba_corta': ('grinsegold_beard_sigmund', 512), 'baffi': ('rehmanpolanski_moustache_viking', 512),
-    'corna_toro': ('culturalibre_minotaur_horns', 256), 'corna_curve': ('freezychan_lucoa_quetzalcoatl_horns', 256),
+    'corna_toro': ('culturalibre_minotaur_horns', 256),
     'maglia': ('rehmanpolanski_viking_tunic', 1024), 'calzoni': ('rehmanpolanski_viking_pants', 512), 'stivali': ('rehmanpolanski_viking_boots', 512), 
     'scarpe': ('toigo_ankle_boots_male', 256),
     'saio': ('donitz_monk_robe', 1024), 'cappuccio': ('donitz_monk_robe_hood', 512), 'cappuccio_giu': ('donitz_monk_robe_hood_off', 512),

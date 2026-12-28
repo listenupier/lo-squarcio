@@ -31,3 +31,5 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 - `scudi.py`: due immagini (tondo; goccia per paladino e chierico). Forma, posto sull'avambraccio e guardia sono in `js/scudo3d.js`.
 - Capelli lunghi e mantello si bucano a vicenda: `veste()` non li mette insieme. Sotto il mantello lungo il tabarro ha solo il davanti.
 - Lo scudo si gira col polso perche' guardi sempre avanti: non e' fissato rigido all'osso, altrimenti in parata guarda il soffitto.
+- `drago.py`: la testa del dragonide, un pezzo solo al posto di quella umana (sezioni lungo il muso, corna, cresta, denti, occhi), rigida: tutti i punti legati agli stessi tre.
+- `tuniche.py`: cosa sta sopra la tunica (stola con le rune, crepe accese, collo alto, catene, talismani, campanelle). Una striscia sul davanti va legata alla sua gamba, mai all'altra: se no a ogni passo si strappa.
