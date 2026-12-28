@@ -1,14 +1,14 @@
-/* La campagna intera giocata nel browser da tre telefoni collegati, dalla creazione dell'eroe al finale, a tocchi: gli stessi pulsanti che premono le persone.
+/* La campagna intera giocata nel browser da tre telefoni collegati (o quanti ne dice tel=N, fino a otto), dalla creazione dell'eroe al finale, a tocchi: gli stessi pulsanti che premono le persone.
    Con da=N riprende dalla copia che una partita di prima ha lasciato all'inizio del capitolo N.
-   Uso: NODE_PATH=$(npm root -g) node scripts/partita-intera.js [cap=N] [da=N] [seme=N] [veloce=N] [minuti=N] [peer]
+   Uso: NODE_PATH=$(npm root -g) node scripts/partita-intera.js [cap=N] [da=N] [seme=N] [veloce=N] [minuti=N] [tel=N] [peer]
    cap: si ferma dopo quel capitolo (24). da: comincia da quel capitolo, con eroi cresciuti a quel livello. veloce: quante volte più svelto dell'orologio (6).
    In uno scontro ognuno tocca il nemico o la casella, come sulla mappa; i dadi sono veri, quindi si può perdere e riprovare.
-   Esce con 1 se una pagina dà errore, se i tre telefoni non vedono la stessa partita o se tutto resta fermo. Foto in /tmp/partita. */
+   Esce con 1 se una pagina dà errore, se i telefoni non vedono la stessa partita o se tutto resta fermo. Foto in /tmp/partita (/tmp/partita-N se i telefoni non sono tre). */
 'use strict';
 const MANI = require('./mani-giochi.js'), { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(n + '=')); return a ? +a.slice(n.length + 1) : d; };
-const FINE = arg('cap', 24), DA = arg('da', 1), VELOCE = arg('veloce', 6), MINUTI = arg('minuti', 30), VERA = process.argv.includes('peer');
-const R = path.join(__dirname, '..'), FOTO = '/tmp/partita', T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
+const FINE = arg('cap', 24), DA = arg('da', 1), VELOCE = arg('veloce', 6), MINUTI = arg('minuti', 30), TEL = Math.min(8, arg('tel', 3)), VERA = process.argv.includes('peer');
+const R = path.join(__dirname, '..'), FOTO = TEL === 3 ? '/tmp/partita' : '/tmp/partita-' + TEL, T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
 fs.mkdirSync(FOTO, { recursive: true });
 
 /* il tempo del gioco corre: timer, orologio e fotogrammi vanno tutti alla stessa velocità */
@@ -82,7 +82,7 @@ srv.listen(0, async () => {
   const foto = (p, n) => p.screenshot({ path: `${FOTO}/${n}.jpg`, type: 'jpeg', quality: 70 }).catch(() => {});
   /* 1. ognuno crea il suo eroe, passo per passo; il primo apre il tavolo, gli altri entrano dal link d'invito */
   let codice = '';
-  for (const i of [0, 1, 2]) {
+  for (let i = 0; i < TEL; i++) {
     const p = await apri(i, codice && '&t=' + codice); tel.push(p);
     if (i && !VERA) await p.evaluate((c) => window.__x.entra(c), codice); // sulla rete vera il link d'invito fa entrare da solo; nella prova locale quella porta non c'è
     if (i) await p.waitForFunction(() => window.__x.APP.S, null, { timeout: 25000 });
@@ -90,12 +90,12 @@ srv.listen(0, async () => {
     if (!await p.locator('.c5-via').first().isVisible().catch(() => false)) await premi(p, i ? '[data-u=nuovo_pg],[data-u="tab:scheda"]' : '[data-u=nuovo_pg]');
     await p.waitForTimeout(400);
     for (let k = 0; k < 4; k++) { const c = p.locator('.c5-link', { hasText: 'A caso' }).first(); if (await c.isVisible().catch(() => false)) await c.click(); await premi(p, '.c5-via'); await p.waitForTimeout(150); }
-    await p.fill('#pn', ['Ada', 'Bruno', 'Ciro'][i]); await foto(p, `crea-${i + 1}`);
+    await p.fill('#pn', ['Ada', 'Bruno', 'Ciro', 'Dora', 'Elio', 'Fosca', 'Gino', 'Ida'][i]); await foto(p, `crea-${i + 1}`);
     await premi(p, i ? '.c5-via' : '.c5-amici'); await p.waitForFunction((n) => window.__x.APP.S?.membri.length === n, i + 1, { timeout: 15000 });
     codice = codice || await p.evaluate(() => window.__x.APP.code);
   }
   console.log('tavolo', codice, await tel[0].evaluate(() => { const S = window.__x.APP.S; return S.membri.map((i) => `${S.pgs[i].nome} (${S.pgs[i].razza}, ${S.pgs[i].classe})`).join(', '); }));
-  /* ogni capitolo lascia una copia della partita: da=N la riprende, con gli eroi di allora in mano ai tre telefoni di adesso */
+  /* ogni capitolo lascia una copia della partita: da=N la riprende, con gli eroi di allora in mano ai telefoni di adesso (devono essere altrettanti) */
   if (DA > 1) {
     const vecchia = JSON.parse(fs.readFileSync(`${FOTO}/cap-${String(DA).padStart(2, '0')}.json`)), dev = await Promise.all(tel.map((p) => p.evaluate(() => window.__x.DEV)));
     vecchia.membri.forEach((id, i) => { vecchia.pgs[id].owner = dev[i]; }); delete vecchia.assenti;
