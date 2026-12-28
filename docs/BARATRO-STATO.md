@@ -19,7 +19,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Sfida tra amici stile Munchkin | PARZIALE | mano iniziale casuale e regole nuove online dal 27 dic; mai giocata su telefoni veri |
 | Interrompere, riprendere, rientrare da un altro telefono | PARZIALE | telefoni simulati; primo accesso vero con account mai fatto |
 | 1-8 giocatori su telefoni e reti diverse | PARZIALE | capitolo 1 in otto con PeerJS vero (28 dic), ma tutti sullo stesso computer; telefoni e reti diverse: serve Pietro |
-| Stile dipinto uguale ovunque | ESTERNO | Pietro (27 dic): i nemici devono essere mostri realistici. 16 su 48 hanno un mostro dipinto provvisorio, ritagliato con `scripts/asset/ritaglia.py`; 26 sono ancora a china; il resto aspetta ChatGPT |
+| Stile dipinto uguale ovunque | ESTERNO | Pietro (27 dic): i nemici devono essere mostri realistici. strati 1-4: carta e figura ricavate dal mostro 3D (`scripts/personaggi3d/carte.js`); negli strati 5-12 undici mostri dipinti provvisori, gli altri a china finché non arriva il loro 3D; il resto aspetta ChatGPT |
 | Suono riconoscibile per luogo | PARZIALE | ambienti ed effetti montati; sei brani di musica originale dal 27 dic (`scripts/suoni/musica.py`); mai ascoltati a orecchio né su altoparlante di telefono |
 | Bersagli da 48 punti a 844×390 | FATTO | 73 schermate misurate, `css/dito.css`; eccezione: facce dell'ordine di turno |
 | Master IA con chiave vera | PARZIALE | provato solo con risposte finte |
