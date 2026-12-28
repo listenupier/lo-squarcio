@@ -4,7 +4,7 @@ globalThis.SQ_CORPO3D = require('../js/corpo3d.js'); const K = globalThis.SQ_COR
 const CASA = path.join(__dirname, '../art/persona3d/'), apri = (f, leggi) => { const b = fs.readFileSync(CASA + f); return leggi(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 for (const [nome, mostro] of Object.entries(M.MOSTRI)) {
   const { cosa, alto } = mostro;
-  const corpo = apri('corpi/' + cosa.corpo + '.bin', P.leggiCorpo), NOMI = corpo.nomi || K.NOMI, petto = corpo.nomi ? 'v27' : 'busto';
+  const corpo = apri('corpi/' + cosa.corpo + '.bin', P.leggiCorpo), NOMI = corpo.nomi || K.NOMI, petto = mostro.petto || 'busto';
   test(nome + ': ha tutti i file e si monta', () => {
     assert.ok(alto > 0.5 && fs.existsSync(CASA + 'pelle/' + cosa.pelle.file + '.webp'));
     for (const p of cosa.pezzi) assert.ok(fs.existsSync(CASA + 'pezzi/' + p.nome + '.webp'));

@@ -128,7 +128,7 @@
   }
   const fa = { mossa, base: attesa, attesa: (ms, seme, chi) => piega(attesa(ms, seme), chi), corri: (c, passo, chi) => piega(corri(c * passo), chi), colpo: (u, chi) => piega(colpo(u), chi), urto: (w, d, ora, seme, chi) => piega(urto(w, d, ora, seme), chi), caduta: (t, chi) => piega(caduta(t), chi),
     rialzata: (ms, ora, seme, chi) => piega(unisci(caduta(1e6), attesa(ora, seme), dolce(ms / 1100)), chi), falcata: 0.72 };
-  const VEYRN = { cosa: { corpo: 'veyrn', base: 'veyrn', pelle: { file: 'veyrn' }, pezzi: [] }, alto: 1.42, fa };
+  const VEYRN = { cosa: { corpo: 'veyrn', base: 'veyrn', pelle: { file: 'veyrn' }, pezzi: [] }, alto: 1.42, petto: 'v27', fa };
   const API = { VEYRN, OSSA, LEMBI, LUNGO };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_SERPE3D = API;

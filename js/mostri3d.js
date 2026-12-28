@@ -190,6 +190,8 @@
   function rialzata(ms, ora, seme, chi, mostro) { const F = (mostro || MOSTRI.harkul).fa; if (F.rialzata) return F.rialzata(ms, ora, seme, chi); return K().unisci(F.caduta(1e6, chi), F.attesa(ora, seme, chi), dolce(ms / 1100)); }
   const V = root.SQ_SERPE3D || (typeof require === 'function' ? require('./serpe3d.js') : null);
   if (V) MOSTRI.veyrn = V.VEYRN;
+  const B = root.SQ_BESTIE3D || (typeof require === 'function' ? require('./bestie3d.js') : null);
+  if (B) Object.assign(MOSTRI, B.BESTIE);
   const API = { mossa, MOSTRI, poggia, attesa, corri, colpo, COLPO, caduta: cade, rialzata };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_MOSTRI3D = API;

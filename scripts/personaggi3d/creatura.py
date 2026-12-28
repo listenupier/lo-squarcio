@@ -1,0 +1,86 @@
+"""Cassetta degli attrezzi per i mostri che non hanno niente di umano: tubi, piastre, spine, ossa con nomi scelti da noi. Li muove js/bestie3d.js.
+   Misure in altezze del modello, terra a y = -0,5, davanti +z, la sua destra e' -x. L'immagine e' divisa in quattro riquadri (0 e 1 sopra, 2 e 3 sotto)."""
+import cv2
+import numpy as np
+from scipy.interpolate import PchipInterpolator as Pc
+import immagini as I, nostri as N, esporta as E
+from immagini import rumore
+
+G = 2 * np.pi
+uno = lambda v: np.array(v, float) / (np.linalg.norm(v) + 1e-12)
+linea = lambda k, v: Pc(np.array(k, float), np.array(v, float))
+
+
+def riquadro(uv, q, dentro=(0, 0, 1, 1)):
+    """uv 0..1 nel riquadro q; v = 1 in alto. dentro = la parte del riquadro da usare"""
+    x0, y0, x1, y1 = dentro; u = x0 + (x1 - x0) * uv[..., 0]; v = y0 + (y1 - y0) * uv[..., 1]; m = .008
+    return np.stack([(q % 2) * .5 + m + u * (.5 - 2 * m), (.5 if q < 2 else 0) + m + v * (.5 - 2 * m)], -1)
+
+
+def tubo(punti, rx, ry=None, n=16, passi=None, q=0, dorso=(0, 1, 0), forma=None, dentro=(0, 0, 1, 1), squadro=2.):
+    """carne attorno a una curva: rx largo, ry alto (numeri per ogni punto). forma(P, s, a) sposta i punti; a = 0 sul dorso. Torna (P, uv, F)"""
+    punti = np.array(punti, float); t = np.linspace(0, 1, len(punti)); passi = passi or 4 * len(punti); s = np.linspace(0, 1, passi); C = Pc(t, punti)(s); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-12
+    X = Pc(t, np.broadcast_to(rx, len(punti)))(s); Y = Pc(t, np.broadcast_to(rx if ry is None else ry, len(punti)))(s); a = np.linspace(-np.pi, np.pi, n, endpoint=False); P = np.zeros((passi, n, 3)); d = np.array(dorso, float)
+    for i in range(passi):
+        u = d - T[i] * (d @ T[i])
+        if np.linalg.norm(u) > .15: su = uno(u)
+        else: su = uno(su - T[i] * (su @ T[i]))
+        f = np.cross(su, T[i]); c, k = np.cos(a), np.sin(a); e = 2 / squadro; P[i] = C[i] + np.outer(np.sign(k) * np.abs(k) ** e * X[i], f) + np.outer(np.sign(c) * np.abs(c) ** e * Y[i], su)
+        d = d if np.linalg.norm(u) > .15 else su
+    if forma: S, A = np.meshgrid(s, a, indexing='ij'); P = forma(P, S, A, C[:, None])
+    uv = np.stack(np.meshgrid(s, np.arange(n) / n, indexing='ij'), -1); p, w, F = N.griglia(P, uv, True); w[w[:, 1] >= 1, 1] = 1; return p, riquadro(w, q, dentro), F
+
+
+def foglio(P, q=0, dentro=(0, 0, 1, 1), gira=False):
+    """griglia aperta di punti"""
+    n, m = P.shape[:2]; uv = np.stack(np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij'), -1).reshape(-1, 2); k = lambda i, j: i * m + j
+    return P.reshape(-1, 3), riquadro(uv, q, dentro), [[(k(*c),) * 2 for c in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))][::-1 if gira else 1] for i in range(n - 1) for j in range(m - 1)]
+
+
+def piastra(P, spesso, q=1, dentro=(0, 0, 1, 1)):
+    """un foglio con lo spessore: faccia, rovescio e bordo. P dev'essere ordinato con la faccia in fuori (righe x colonne)"""
+    u = np.gradient(P, axis=0); v = np.gradient(P, axis=1); n = np.cross(u, v); n /= np.linalg.norm(n, axis=2)[..., None] + 1e-12; B = P - n * spesso; o = [foglio(P, q, dentro), foglio(B, q, dentro, True)]
+    for a, b, g in ((P[0], B[0], True), (P[-1], B[-1], False), (P[:, 0], B[:, 0], False), (P[:, -1], B[:, -1], True)): o.append(foglio(np.stack([a, b], 0), q, dentro, not g))
+    return N.unisci(o)
+
+
+def spina(punti, raggi, q=2, n=6, passi=6, dentro=(0, 0, 1, 1)): return tubo(punti, raggi, n=n, passi=passi, q=q, dentro=dentro)
+
+
+def palla(c, r, q=0, n=12, dentro=(0, 0, 1, 1)):
+    r = np.broadcast_to(r, 3); a = np.linspace(0, np.pi, n // 2 + 2); b = np.linspace(-np.pi, np.pi, n, endpoint=False); P = np.array([[[np.sin(x) * np.sin(y) * r[0], np.cos(x) * r[1], np.sin(x) * np.cos(y) * r[2]] for y in b] for x in a]) + np.array(c, float)
+    p, w, F = N.griglia(P, np.stack(np.meshgrid(np.linspace(0, 1, len(a)), np.arange(n) / n, indexing='ij'), -1), True); return p, riquadro(w, q, dentro), F
+
+
+class Creatura:
+    """ossa = {nome: (padre, punto)}; metti(pezzo, ossa) lega ogni punto alle ossa date, sfumando con la distanza dal segmento osso-figlio"""
+    def __init__(s, ossa, fine=None): s.ossa = {k: (p, np.array(v, float)) for k, (p, v) in ossa.items()}; s.nomi = list(ossa); s.fine = {k: np.array(v, float) for k, v in (fine or {}).items()}; s.pz, s.Q = [], []
+    def tratto(s, n):
+        a = s.ossa[n][1]
+        if n in s.fine: return a, s.fine[n]
+        f = [v for p, v in s.ossa.values() if p == n]; return a, (np.mean(f, 0) if f else a)
+    def metti(s, p, ossa, netto=5.):
+        P = p[0]; Q = np.zeros((len(P), len(s.nomi)))
+        if isinstance(ossa, str): Q[:, s.nomi.index(ossa)] = 1
+        elif isinstance(ossa, dict):
+            for k, w in ossa.items(): Q[:, s.nomi.index(k)] = w
+        else:
+            for k in ossa: a, b = s.tratto(k); d = b - a; t = np.clip(((P - a) @ d) / (d @ d + 1e-9), 0, 1); Q[:, s.nomi.index(k)] = 1 / (np.linalg.norm(P - a - t[:, None] * d, axis=1) + .012) ** netto
+        s.pz.append(p); s.Q.append(Q / Q.sum(1, keepdims=True))
+    def due(s, fa, ossa, netto=5.):
+        """lo stesso pezzo a destra e a sinistra: fa(s) con s = -1 (destra) o 1; i nomi in ossa prendono D o S"""
+        for k, l in ((-1, 'D'), (1, 'S')): s.metti(fa(k), [o.replace('*', l) for o in ossa] if not isinstance(ossa, str) else ossa.replace('*', l), netto)
+    def scrivi(s, nome, quadri, metri):
+        P, UV, F = N.unisci(s.pz); M = np.concatenate(s.Q); _, primo, capo = np.unique(np.round(np.c_[P * 20000, M * 200]), axis=0, return_index=True, return_inverse=True); capo = capo.ravel(); P, M = P[primo], M[primo]; F = [[(int(capo[i]), j) for i, j in q] for q in F]
+        a, uv, T = E.Z.triangoli(dict(UV=UV, F=F, R=np.zeros((len(P), 3), int), W=np.zeros((len(P), 3)), O=P, S={})); X = P[a]; T = T[np.linalg.norm(np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]), axis=1) > 1e-9]; q, w = E.quattro(M + 1e-9); k = np.round(np.c_[np.zeros((len(P), 3)), P] * 4000)
+        E.scrivi(f'pezzi/{nome}.bin', dict(n=len(a), p=len(P), t=len(T), s=0, scala=[None] * 3, lato=1024), [np.zeros((len(P), 3), '<u2'), k.astype('<i2'), a.astype('<u2'), np.round(np.c_[uv[:, 0], 1 - uv[:, 1]].clip(0, 1) * 65535).astype('<u2'), T.astype('<u2'), np.zeros(0, '<u2'), q, w])
+        E.scrivi(f'corpi/{nome}.bin', dict(v=1, nomi=s.nomi, ossa={n: [p, [round(float(x), 5) for x in v]] for n, (p, v) in s.ossa.items()}, gambe=1, metri=metri), [np.zeros(3, '<i2')])
+        im = np.zeros((1024, 1024, 3), 'f4')
+        for i, z in enumerate(quadri): im[(i // 2) * 512:(i // 2 + 1) * 512, (i % 2) * 512:(i % 2 + 1) * 512] = z
+        I.salva(np.uint8(np.clip(im, 0, 255)), f'{E.FUORI}pelle/{nome}.webp', 87); print(nome, 'triangoli', len(T), 'punti', len(a), 'alto', P[:, 1].min().round(3), P[:, 1].max().round(3))
+
+
+def macchie(base, seme, forte=.16, fine=.09, L=512): n = [rumore(L, c, seme + i, 4) for i, c in enumerate((6, 24, 90))]; return np.array(base, 'f4') * (1 + forte * n[0] + forte * .8 * n[1] + fine * n[2])[..., None], n
+def osso(seme=5, base=(150, 134, 104)):
+    c, n = macchie(base, seme); y = np.linspace(0, 1, 512)[None, :, None]; return c * (.55 + .55 * y)
+def mescola(a, b, k): k = np.clip(k, 0, 1)[..., None]; return a * (1 - k) + np.array(b, 'f4') * k
