@@ -69,7 +69,7 @@ test('la scheda tiene l\'abilità, una inventata si scarta, e si cambia solo al 
 test('nella storia non ci sono eroi pronti: si parte dalla creazione, con una delle sei abilità', () => {
   const fs = require('fs'), path = require('path'), leggi = (f) => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
   const ui = leggi('ui.js'), D = require('../js/dnd5e/doni5e.js');
-  for (const x of ['rapida:', 'pronto:', 'EROI_RAPIDI', 'modo:archetipo']) assert.ok(!ui.includes(x), x);
+  for (const x of ['rapida:', 'data-u="pronto', 'Eroi pronti', 'EROI_RAPIDI', 'modo:archetipo']) assert.ok(!ui.includes(x), x);
   assert.ok(!leggi('crea-v4.js').includes('pronti'));
   assert.ok(D.def(require('../js/dnd5e/creazione5e.js').aCaso(() => 0.5).dono));
   for (const d of D.DONI) assert.ok(fs.existsSync(path.join(__dirname, `../art/icone/poteri/${d.icona}.svg`)), d.icona);
