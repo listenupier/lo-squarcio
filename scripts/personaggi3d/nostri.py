@@ -33,7 +33,8 @@ def _stoffa_addosso():
     return cKDTree(np.concatenate(o))
 
 
-ABITI = _stoffa_addosso()
+try: ABITI = _stoffa_addosso()
+except FileNotFoundError: ABITI = None # senza i pacchetti degli abiti si rifanno solo teste, code e zanne (pezzi_soli.py)
 
 
 def sopra(P, n, aria=.07, vicino=.24):

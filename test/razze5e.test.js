@@ -158,7 +158,7 @@ test('duergar: si fa grande fino alla fine dello scontro, e la paura lo prende m
 });
 
 test('ogni razza ha qualcosa che si usa al tavolo, e il testo del potere dice le stesse cose della scheda', () => {
-  for (const r of ['goliath', 'aasimar', 'duergar', 'goblin', 'hobgoblin', 'changeling']) {
+  for (const r of ['goliath', 'aasimar', 'duergar', 'goblin', 'hobgoblin', 'changeling', 'ferrato', 'bugbear', 'lucertola']) {
     assert.equal(RZ.poteri(r).length, 1, r);
     const t = D5.RAZZE[r].tratti.find((x) => x.id === RZ.poteri(r)[0].id);
     assert.ok(t && t.nome === RZ.poteri(r)[0].nome, r);
@@ -211,4 +211,43 @@ test('changeling: con la faccia rubata nessuno lo sceglie finché non attacca o 
   assert.ok(!(ev.eventi || ev).some((e) => e.tipo === 'attacco' && e.a === 'a'), 'nessuno lo attacca');
   assert.equal(CB.attivo(t).id, 'a');
   assert.equal(CO.ha(d, 'invisibile'), false);
+});
+
+test('ferrato: 1 di Difesa in più e metà danni dal veleno; serrato incassa metà dai colpi ma non si muove', () => {
+  const f = eroe('ferrato', 4, 4, { hp: 50, hpMax: 50 }), n = nemico(5, 4), s = scontro([f, n]);
+  assert.equal(R5.calcolaCA(scheda('ferrato')), R5.calcolaCA(scheda('umano')) + 1);
+  assert.equal(DN.applicaDanno(f, 10, 'veleno').inflitti, 5);
+  assert.ok(CB.azione(s, { tipo: 'potere', id: 'serrarsi' }).ok);
+  assert.deepEqual([DN.applicaDanno(f, 10, 'tagliente').inflitti, DN.applicaDanno(f, 10, 'fuoco').inflitti], [5, 10]);
+  assert.equal(CB.azione(s, { tipo: 'muovi', x: 3, y: 4 }).errore, 'velocita_zero');
+  CB.azione(s, { tipo: 'fine' }, { rng: () => 0.01 });
+  IA.giocaTurno(s, { rng: () => 0.01 });
+  assert.equal(CO.ha(f, 'serrato'), false);
+});
+
+test('bugbear: colpisce a 2 caselle con ogni arma da mischia, e tira a sé un nemico lontano', () => {
+  const b = eroe('bugbear'), n = nemico(6, 4), s = scontro([b, n]);
+  assert.ok(b.attacchi.filter((a) => a.tipo === 'mischia').every((a) => a.portata >= 2));
+  assert.ok(CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.9 }).ok);
+  const c = eroe('bugbear'), m = nemico(7, 4), t = scontro([c, m]);
+  const r = CB.azione(t, { tipo: 'potere', id: 'tirare_a_se', bersaglio: 'm1' }, { rng: () => 0 });
+  assert.ok(r.ok, r.errore);
+  assert.deepEqual([m.x, m.y, t.turno.azione, c.poteri.tirare_a_se], [5, 4, true, 1]);
+  assert.ok(r.eventi.some((e) => e.tipo === 'spingi' && e.spinto.via.length === 2));
+  const d = eroe('bugbear'), u = scontro([d, nemico(7, 4)]);
+  CB.azione(u, { tipo: 'potere', id: 'tirare_a_se', bersaglio: 'm1' }, { rng: () => 0.99 });
+  assert.equal(u.creature.m1.x, 7, 'chi resiste non si muove');
+});
+
+test('uomo lucertola: scaglie al posto dell\'armatura, e un morso che ridà fiato', () => {
+  const nudo = (r) => R5.calcolaCA({ ...scheda(r), armatura: null, scudo: false });
+  assert.equal(nudo('lucertola'), 13 + R5.mod(scheda('lucertola').stats.DES));
+  const l = eroe('lucertola'), n = nemico(5, 4), s = scontro([l, n]);
+  const r = CB.azione(s, { tipo: 'potere', id: 'morso', bersaglio: 'm1' }, { rng: () => 0.9 });
+  assert.ok(r.ok, r.errore);
+  assert.ok(n.hp < 200 && l.hpTemp > 0);
+  assert.deepEqual([s.turno.azione, s.turno.bonus], [true, false]);
+  const k = eroe('lucertola'), t = scontro([k, nemico(5, 4)]);
+  CB.azione(t, { tipo: 'potere', id: 'morso', bersaglio: 'm1' }, { rng: () => 0.01 });
+  assert.equal(k.hpTemp || 0, 0, 'a vuoto non ridà niente');
 });
