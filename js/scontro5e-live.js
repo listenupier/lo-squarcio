@@ -18,6 +18,7 @@
   const SR = () => req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = () => req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const MC = () => req('./dnd5e/mosse-capi5e.js', 'SQ_MOSSE5E');
+  const ES = () => req('./dnd5e/esplora5e.js', 'SQ_ESPLORA5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
   const TEMPO_TURNO = 90000;
@@ -107,13 +108,17 @@
     // variante dello scontro breve (js/content/ritmo_v2.js): terreno stretto, obiettivo «resisti», un nemico in meno
     const va = opts.variante || null;
     const mis = misuraMappa(attivi.length, (va && va.cols) || 12, (va && va.rows) || 9);
-    const mappa = MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), ...mis });
+    const luogo = va && va.tipo === 'esplora' ? va.luogo : null;
+    const mappa = luogo ? ES().mappaDi(luogo, S.strato) : MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), ...mis });
     const occupate = new Set();
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
     const tutti = listaNemici(S, lista, attivi, rng, origine);
     const meno = va ? (va.nemiciInMeno || 0) + (attivi.length === 1 ? va.menoDaSolo || 0 : 0) : 0;
     const nem = meno ? tutti.slice(0, Math.max(1, tutti.length - meno)) : tutti;
-    const postiM = D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
+    // scontri a stanze: i nemici aspettano dietro le porte, e in fondo alla lista c'è chi salirà dalla botola
+    const esplora = luogo ? ES().stato(luogo, mappa, attivi.length, rng) : null, inAttesa = nem.length;
+    if (luogo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < (attivi.length >= 5 ? 4 : attivi.length > 1 ? 2 : 1); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
+    const postiM = luogo ? nem.map((_, i) => { if (i >= inAttesa) return { x: -1, y: -1 }; const st = ES().tana(luogo, i), q = ES().posto({ ...esplora }, mappa, st, rng); (esplora.nascosti[st] = esplora.nascosti[st] || []).push({ id: `m${i + 1}`, ...q }); return q; }) : D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
     const creature = attivi.map((p, i) => {
       const c = CR().daPg(p, postiPg[i]);
@@ -139,8 +144,10 @@
       const uguali = nem.filter((x) => x.id === n.id).length;
       c.nome = uguali > 1 ? `${scheda.nome} ${nem.slice(0, i + 1).filter((x) => x.id === n.id).length}` : scheda.nome;
       c.tipoMostro = n.id;
-      creature.push(c);
-      totaleXp += xpPerGs(scheda.cr);
+      if (!luogo) creature.push(c);
+      else if (i >= inAttesa) esplora.arrivi.push(c);
+      else { const l = Object.values(esplora.nascosti).find((x) => x.some((o) => o.id === c.id)); l[l.findIndex((o) => o.id === c.id)] = c; }
+      if (i < inAttesa) totaleXp += xpPerGs(scheda.cr);
       st.nemici.push({ id: n.id, elite: n.elite });
     });
     // alleato di una scelta passata (js/content/bivi_v2.js): sta dalla parte del gruppo, lo muove il gioco
@@ -156,12 +163,14 @@
       const vita = Math.round((8 + 4 * l) * (1 + attivi.length * 0.2));
       if (posto) creature.push(Object.assign(CR().daMostro({ id: 'protetto', nome: va.protetto.nome, ca: 13 + Math.floor(l / 5), hp: vita, vel: 5, stats: { FOR: 10, DES: 12, COS: 14, INT: 10, SAG: 12, CAR: 10 }, cr: 0.25, attacchi: [] }, posto, 'protetto'), { lato: 'pg', alleato: true, protetto: true, img: va.protetto.img || null, tipoMostro: null }));
     }
+    if (luogo) for (const c of creature) c.sveglio = ES().PRONTI + (c.sveglio || 0);
     st.scontro = CB().creaScontro({ mappa, creature, rng });
-    st.scontro.insieme = attivi.length >= INSIEME_DA;
+    if (luogo) st.scontro.esplora = esplora;
+    st.scontro.insieme = attivi.length >= INSIEME_DA || !!luogo; // in un luogo a stanze tutto il gruppo si muove insieme, in qualunque numero
     OB().imposta(st.scontro, va);
     SR().imposta(st.scontro);
     BE().incontra(S, st.scontro);
-    st.log.push("Lo scontro comincia. Tira l'iniziativa.");
+    st.log.push(luogo ? 'La porta è chiusa. Per ora non c\'è nessuno.' : "Lo scontro comincia. Tira l'iniziativa.");
     if (va && va.testo) st.log.push(va.testo);
     if (al && al.entra) st.log.push(al.entra);
     S.combat5e = st;
@@ -176,6 +185,10 @@
   // I tratti di chi avete davanti, uno per tipo di nemico: si leggono sulla carta che apre lo scontro
   function trattiInCampo(st) {
     const NV = NV2(), visti = new Set();
+    // in un luogo a stanze non si dice chi c'è dietro le porte: si spiega come ci si muove
+    if (st.scontro.esplora) return [{ chi: 'Porte', nome: 'Una a turno', testo: 'Aprirne una non costa l\'azione. Toccatela: si sente che cosa c\'è dietro.' },
+      { chi: 'Cose', nome: 'Da esaminare', testo: 'Con calma può andare male. In fretta riesce sempre, ma fa rumore.' },
+      { chi: 'Allarme', nome: 'Sale a ogni giro', testo: 'Il prossimo guaio è scritto in alto. Restate vicini quando si spengono le lampade.' }];
     return [SR().carta(st.scontro)].filter(Boolean).concat(st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))
       .slice(0, 3).map((n) => { const t = MC().di(n) || NV.TRATTI[n.tratto]; return { chi: n.nome, nome: t.nome, testo: t.testo }; }))
       .concat(Object.values(st.scontro.creature).some((c) => c.ruolo === 'capo' && c.azioniLeggendarieMax) ? [{ chi: 'Il capo', nome: 'Colpi rapidi', testo: 'Siete in tanti: colpisce anche fuori dal suo turno chi gli resta vicino.' }] : [])
@@ -464,7 +477,7 @@
       v.celleAttacco = [];
       v.azioni = [];
     }
-    v.nemici = st.nemici.length;
+    v.nemici = s.esplora ? v.pedine.filter((p) => p.tipo === 'mostro').length : st.nemici.length;
     return v;
   }
 

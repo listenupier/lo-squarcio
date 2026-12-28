@@ -29,3 +29,9 @@ Richiesta di Pietro: «molti più tipi di armi» e potenziamenti che cambiano l'
 - Difficoltà, prima e dopo, da 39 a 260 campagne per gruppo: capi persi 5% da soli, 4% in 2, 2% in 4, 1% in 8. Nessuna differenza misurabile.
 - Schermate guardate in emulazione, telefono 844x390 e PC 1440x810: negozio, «Le tue cose», scheda, scontro (`?locale&demo=scontro5e&strato=0&seed=7&giocatori=3`). Non provato su telefoni veri.
 - Manca: la figura dell'eroe sulla mappa non cambia arma (attende i personaggi 3D; i modelli sono in `scripts/oggetti3d/cuoci_oggetti.py`, Blender, esportabili in GLB). Disegni dipinti: al loro arrivo rilanciare `potenzia.py <id>`.
+
+## Armi rifatte una famiglia alla volta (28 dic 2026)
+- Fatte: ascia da battaglia (`ascia_viva.py`) e le sei lame, pugnale, spada corta, scimitarra, stocco, spada lunga, spadone (`spade_vive.py`). Un modello per grado in `art/armi3d/<id>_<grado>.glb`.
+- Le figure `art/o_<id>*.webp` di queste armi sono fotografie dei modelli: `NODE_PATH=$(npm root -g) node scripts/oggetti3d/foto_armi.js <id>`. Non usare `potenzia.py` su di loro.
+- Un'arma nuova va aggiunta a `RIFATTE` in `js/corpo3d.js` e in `potenzia.py`; se è una lama a due fili anche a `DI_PIATTO`, così dall'alto si vede il piatto.
+- La versione di prima sta nel commit 9fe802a (`git checkout 9fe802a -- art/o_spada_lunga.webp ...`).

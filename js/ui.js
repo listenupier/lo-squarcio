@@ -1384,7 +1384,7 @@ function montaBoard3D(){
  }
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
-  if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0)}
+  if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0,v.luogo)}else b3dCtrl.aggiornaLuogo?.(v.luogo);
   b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);const inPiedi=conPassi5e(conCaduti5e(v.pedine,tiri5e,v.eventi)),indietro=passi5e.length>0;b3dCtrl.aggiornaPedine(pedineConRitratto5e(inPiedi),{celati:Object.values(sc.creature||{}).filter(c=>c.stato==='attivo').map(c=>c.id)});b3dCtrl.evidenziaCelle(indietro?[]:v.celleMovimento,indietro?[]:v.celleAttacco,{selezione:v.selezione,pericolo:v.pericolo,oggetti:v.oggetti,meta:v.meta});
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
@@ -1796,6 +1796,8 @@ if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
  /* ?demo=negozio[&lumite=180][&cap=3][&classe=muro|corda|ombra|scintilla|segnato]: il campo e il suo mercante */
  if(Q.get('demo')==='negozio'&&V2&&R5){const p=S0.pgs.d0,a=Q.get('classe');if(a){Object.assign(p,R5.creaDaArchetipo(a,{id:'d0',owner:DEV,nome:p.nome}),{v5e:true,zaino:[]})}p.lumite=+Q.get('lumite')||180;S0.c.cap=Math.max(0,(+Q.get('cap')||1)-1);S0.fama=S0.c.cap*2;p.zaino.push('tonico','bende','bende');APP.inNegozio=!Q.has('fuori')}
  if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;/* &indole=chiede|agisce|tace|cura: un tavolo che sceglie sempre così */if(Q.get('indole'))S0.c.indole={[Q.get('indole')]:9};S0.c.voti=C.SCENE[k].luogo||C.SCENE[k].gioco&&!Q.has('scelte')?{}:{d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
+  /* &lotta=N: tutti scelgono la risposta N e si va dritti allo scontro, con ogni eroe in mano a questo telefono */
+  if(Q.has('lotta')){for(const id of S0.membri){S0.pgs[id].owner=DEV;S0.pgs[id].livello=+Q.get('livello')||2;APP.miei[id]=S0.pgs[id]}for(const id of S0.membri)C.applica(S0,{type:'voto',pid:id,v:+Q.get('lotta')||0},{dev:DEV});C.applica(S0,{type:'avanti',pid:'d0'},{dev:DEV})}
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */
   /* nei giochi di squadra i compagni finti sono pronti quando lo sei tu, muovono le loro leve dopo un po' e «gridano» gli ordini per le tue */
   if(Q.has('segui')&&C.SCENE[k].gioco){APP.gridaDemo=true;const visti={};let mossoAlle=0;setInterval(()=>{const g=S0.c.gioco;if(C.gioco(S0)!==k)return;

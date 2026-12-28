@@ -7,6 +7,7 @@
   const isNode = typeof module !== 'undefined';
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
 
+  const ES = () => (isNode ? require('./esplora5e.js') : root.SQ_ESPLORA5E); // scontri a stanze: l'obiettivo sta lì
   const lista = (s) => Object.values(s.creature);
   const eroi = (s) => lista(s).filter((c) => c.lato === 'pg' && !c.alleato);
   const nemici = (s) => lista(s).filter((c) => c.lato !== 'pg');
@@ -72,6 +73,7 @@
 
   /* chi si ritira lascia poco; chi ha centrato l'obiettivo impara tutto. Chi l'ha fallito impara la metà. */
   function quotaXp(s, abbattuti, tutti) {
+    if (s.esplora) return 1; // chi chiude la meta ha fatto tutto quello che c'era da fare
     const o = s.obiettivo, f = tutti ? abbattuti / tutti : 1;
     if (o && o.perso) return o.tipo === 'proteggi' ? 0.6 : 1;
     if (f >= 1) return 1;
@@ -82,6 +84,7 @@
   const conta = (n) => (n === 1 ? 'ultimo giro' : `${n} giri`);
   /* una riga sola, sempre visibile durante lo scontro */
   function testo(s) {
+    if (s && s.esplora) return ES().testo(s);
     const o = s && s.obiettivo, r = s ? s.round : 1;
     if (!o || o.perso) return 'Abbatteteli tutti';
     if (o.tipo === 'resisti') return r > o.giri ? 'Non mollano: feritene uno' : r === o.giri ? 'Ultimo giro: resistete' : `Resistete ${giriRimasti(o, r)} giri`;

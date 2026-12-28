@@ -1,0 +1,193 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const ES = require('../js/dnd5e/esplora5e.js');
+const { LUOGHI } = require('../js/content/esplora_v2.js');
+const CB = require('../js/dnd5e/combat5e.js');
+const G = require('../js/dnd5e/griglia5e.js');
+const L5 = require('../js/scontro5e-live.js');
+const DEMO = require('../js/scontro5e-demo.js');
+const R5 = require('../js/dnd5e/rules5e.js');
+const RV = require('../js/content/ritmo_v2.js');
+
+const TIPI = ['muro', 'ombra', 'corda', 'scintilla', 'segnato', 'muro', 'ombra', 'corda'];
+function partita(n, seed = 7) {
+  const S = { strato: 0, membri: [], pgs: {}, log: [] };
+  for (let i = 0; i < n; i++) {
+    const p = R5.creaDaArchetipo(TIPI[i], { id: 'p' + i, livello: 1 });
+    Object.assign(p, { v5e: true, stato: 'ok', owner: 'd' + i, nome: p.nome + i });
+    S.membri.push(p.id); S.pgs[p.id] = p;
+  }
+  L5.avvia(S, [['sodd']], 'evento', { seed, variante: RV.OBIETTIVI.c02 });
+  return S;
+}
+const mostri = (s) => Object.values(s.creature).filter((c) => c.lato !== 'pg');
+const eroe = (s, x, y) => { const c = CB.attivo(s); c.x = x; c.y = y; return c; };
+const dado = (v) => () => v;
+
+test('ogni luogo è disegnato bene: righe pari, porte fra due stanze, punti su un posto occupato, tutto raggiungibile', () => {
+  for (const [id, L] of Object.entries(LUOGHI)) {
+    const m = ES.mappaDi(id), larga = L.pianta[0].length;
+    assert.ok(L.pianta.every((r) => r.length === larga), id);
+    const porte = ES.porteDi(m);
+    assert.equal(new Set(porte.map((p) => p.id)).size, porte.length);
+    for (const p of porte) assert.equal(new Set(p.tra).size, 2, `${id}: porta ${p.id}`);
+    for (const p of [...L.punti, ...(L.guida ? [L.guida] : [])]) for (const q of p.celle || [p]) assert.match(L.pianta[q.y][q.x], /[A-Z]/, `${id}: ${p.id}`);
+    for (const q of L.meta.celle) assert.match(L.pianta[q.y][q.x], /[A-Z]/);
+    for (const k of new Set(m.stanze.flat().filter((x) => /[a-z]/.test(x)))) assert.ok(L.stanze[k], `${id}: stanza ${k}`);
+    assert.equal(m.celle[L.botola.y][L.botola.x], 0);
+    assert.ok(m.spawnPg.length >= 8, 'ci stanno otto eroi');
+    for (const p of porte) m.celle[p.y][p.x] = 0;
+    const da = { id: 'x', ...m.spawnPg[0], lato: 'pg' }, vie = G.raggiungibili(m, [], da, 999);
+    m.celle.forEach((r, y) => r.forEach((v, x) => { if (v === 0 && (x !== da.x || y !== da.y)) assert.ok(vie.has(`${x},${y}`), `${id}: ${x},${y} non si raggiunge`); }));
+    for (const p of L.punti) assert.ok(ES.accanto && [...vie.keys()].some((k) => { const [x, y] = k.split(',').map(Number); return ES.accanto({ x, y }, p.celle || [p]); }), `${id}: ${p.id}`);
+  }
+});
+
+test('si comincia in una stanza sola: nessun nemico in campo, ma lo scontro non finisce', () => {
+  for (const n of [1, 3, 8]) {
+    const s = partita(n).combat5e.scontro;
+    assert.equal(mostri(s).length, 0);
+    assert.deepEqual(s.esplora.scoperte, ['a']);
+    assert.ok(Object.values(s.esplora.nascosti).flat().length >= 2);
+    assert.equal(CB.blocco(s).length, n, 'tutti gli eroi insieme');
+    assert.equal(CB.controllaFine(s, []), false);
+  }
+});
+
+test('la porta chiusa ferma passi e vista; aperta scopre la stanza e chi c\'è dentro, che agisce dopo gli eroi', () => {
+  const S = partita(2), s = S.combat5e.scontro, c = eroe(s, 2, 7);
+  assert.equal(G.raggiungibili(s.mappa, [], c, 99).has('2,5'), false);
+  assert.equal(CB.azione(s, { tipo: 'apri', id: '4' }).ok, true);
+  assert.ok(s.esplora.scoperte.includes('c'));
+  assert.equal(G.raggiungibili(s.mappa, [], c, 99).has('2,5'), true);
+  assert.equal(s.turno.azione, true, 'aprire non costa l\'azione');
+  eroe(s, 1, 4);
+  assert.equal(CB.azione(s, { tipo: 'apri', id: '2' }).errore, 'porta_usata');
+  s.turno.porta = false;
+  assert.equal(CB.azione(s, { tipo: 'apri', id: '2' }).ok, true);
+  assert.equal(mostri(s).length, 1);
+  assert.equal(s.ordine.indexOf(mostri(s)[0].id), s.ordine.length - 1);
+});
+
+test('esaminare: con calma si può sbagliare ma non ci si blocca, in fretta riesce e fa rumore', () => {
+  const s = partita(1).combat5e.scontro, e = s.esplora;
+  for (const p of e.porte.filter((q) => ['4', '2'].includes(q.id))) { p.aperta = true; s.mappa.celle[p.y][p.x] = 0; }
+  e.scoperte.push('c', 'd'); e.nascosti = { f: e.nascosti.f || [] };
+  const p = e.punti.find((q) => q.id === 'sacchi'), a0 = e.allarme;
+  p.pieno = true;
+  eroe(s, 1, 1);
+  const cd0 = ES.cose(s).find((o) => o.id === 'sacchi').cd;
+  assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi' }, { rng: dado(0.01) }).ok, true);
+  assert.equal(p.fatto, false); assert.equal(e.allarme, a0 + 1);
+  assert.equal(ES.cose(s).find((o) => o.id === 'sacchi').cd, cd0 - 5);
+  assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi' }).errore, 'nessuna_azione');
+  s.turno.azione = true;
+  assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi', fretta: true }, { rng: dado(0.01) }).ok, true);
+  assert.equal(p.fatto, true); assert.equal(e.trovati, 1); assert.equal(e.allarme, a0 + 3);
+});
+
+test('la guida segna i punti pieni, la grata chiude lo scontro anche con nemici in piedi', () => {
+  const s = partita(2).combat5e.scontro, e = s.esplora;
+  eroe(s, 3, 8);
+  CB.azione(s, { tipo: 'esamina', id: 'maestra' });
+  assert.equal(e.punti.filter((p) => p.segnato).length, e.serve);
+  assert.ok(e.punti.every((p) => !p.segnato || p.pieno));
+  e.scoperte.push('f'); eroe(s, 12, 1);
+  s.turno.azione = true;
+  assert.equal(CB.azione(s, { tipo: 'esamina', id: 'grata' }).errore, 'manca_pezzo');
+  e.trovati = e.serve;
+  for (let i = 0; i < e.serve; i++) { s.turno.azione = true; assert.equal(CB.azione(s, { tipo: 'esamina', id: 'grata' }).ok, true); }
+  assert.equal(s.esito, 'vittoria');
+});
+
+test('il luogo reagisce a fine giro: annuncia, manda qualcuno, e alla fine apre tutto', () => {
+  const s = partita(1, 3).combat5e.scontro, visti = [];
+  assert.match(ES.allarme(s), /qualcuno sale/);
+  for (let i = 0; i < 40 && !s.finito; i++) {
+    const c = CB.attivo(s);
+    if (c.lato === 'pg') { c.hp = c.hpMax; c.stato = 'attivo'; c.san = 50; }
+    visti.push(...CB.azione(s, { tipo: 'fine' }, { rng: dado(0.5) }).eventi.filter((x) => x.tipo === 'luogo').map((x) => x.fa));
+    if (visti.length === 1) assert.ok(mostri(s).length >= 1, 'il primo è salito');
+  }
+  assert.deepEqual(visti, ['arrivo', 'buio', 'arrivo', 'buio', 'assalto']);
+  assert.ok(s.esplora.porte.every((p) => p.aperta));
+  assert.equal(Object.values(s.esplora.nascosti).flat().length, 0);
+});
+
+test('sulla mappa le stanze chiuse sono buie e dei nemici nascosti la vista non dice niente', () => {
+  const S = partita(3), v = L5.vista(S, 'd0'), s = S.combat5e.scontro;
+  assert.equal(v.visibilita[2 * 15 + 6], 0);
+  assert.ok(v.visibilita[8 * 15 + 2] > 0);
+  assert.equal(v.pedine.filter((p) => p.tipo === 'mostro').length, 0);
+  assert.equal(v.nemici, 0);
+  assert.equal(v.tuoTurno, true);
+  assert.match(v.obiettivo, /Trovate i perni: 0 di 2/);
+  assert.deepEqual(v.luogo.porte.filter((p) => p.vista).map((p) => p.id), ['4']);
+  assert.equal(s.insieme, true);
+});
+
+test('due tocchi: da lontano ci si avvicina, da accanto la porta dice che cosa si sente e poi si apre', () => {
+  const S = partita(1), st = S.combat5e, s = st.scontro;
+  eroe(s, 0, 7);
+  const tocca = (x, y) => { assert.equal(L5.applica(S, { k: 'tocca', x, y }, { dev: 'd0' }), null); return st.msg.d0; };
+  assert.match(tocca(2, 6), /porta è chiusa.*Catene.*accanto/);
+  tocca(2, 6);
+  assert.ok(ES.accanto(CB.attivo(s), [{ x: 2, y: 6 }]));
+  assert.match(tocca(2, 6), /Tocca di nuovo per aprirla/);
+  tocca(2, 6);
+  assert.ok(s.esplora.scoperte.includes('c'));
+  assert.ok(L5.vista(S, 'd0').azioni.some((a) => a.k === 'esa:maestra') === ES.accanto(CB.attivo(s), [{ x: 4, y: 8 }]));
+});
+
+test('giocato da solo dal gioco si arriva in fondo da uno a otto eroi, anche ripreso da un salvataggio', () => {
+  for (const n of [1, 2, 4, 8]) for (const seed of [1, 2, 3]) {
+    const S = partita(n, seed), rng = L5.rngDi(S.combat5e);
+    for (let i = 0; i < 900 && !S.combat5e.scontro.finito; i++) {
+      if (i === 20) { S.combat5e = JSON.parse(JSON.stringify(S.combat5e)); L5.pronto(S); }
+      const st = S.combat5e, demo = { scontro: st.scontro, log: st.log, eventi: st.eventi, selezione: null, modo: null };
+      DEMO.giocaAssente(demo, rng);
+    }
+    assert.ok(S.combat5e.scontro.finito, `${n} eroi, seme ${seed}`);
+    assert.ok(S.combat5e.scontro.round <= 25, `${n} eroi: ${S.combat5e.scontro.round} giri`);
+  }
+});
+
+test('una scelta sulla mappa costa, si fa una volta sola, e lascia un segno che torna nel racconto', () => {
+  const testi = require('../js/content/conseguenze_v2.js').TESTI;
+  for (const x of require('../js/content/esplora_v2.js').segni()) assert.ok(testi.some((t) => t.req.segno === x), x + ' non torna da nessuna parte');
+  for (const via of [0, 1]) {
+    const s = partita(2).combat5e.scontro, e = s.esplora;
+    e.scoperte.push('c', 'd'); e.nascosti = { f: e.nascosti.f || [] };
+    const c = eroe(s, 2, 1), a0 = e.allarme, san = c.san;
+    assert.equal(CB.azione(s, { tipo: 'esamina', id: 'uomo' }).errore, 'scegli');
+    assert.equal(CB.azione(s, { tipo: 'esamina', id: 'uomo', via }).ok, true);
+    assert.equal(e.allarme - a0, via ? 0 : 1); assert.equal(san - c.san, via ? 2 : 0);
+    assert.ok(!ES.cose(s).some((o) => o.id === 'uomo'));
+    assert.deepEqual(ES.segni(s), [via ? 'c02_sacco_chiuso' : 'c02_sacco_aperto', 'c02_in_silenzio']);
+  }
+});
+
+test('un telefono cade a metà e la partita si riapre da una copia: il luogo si finisce lo stesso', () => {
+  const L5 = require('../js/scontro5e-live.js'), R5 = require('../js/dnd5e/rules5e.js'), DEMO = require('../js/scontro5e-demo.js'), CB = require('../js/dnd5e/combat5e.js');
+  const va = require('../js/content/ritmo_v2.js').OBIETTIVI.c02;
+  let S = { strato: 0, membri: [], pgs: {}, log: [], assenti: {} };
+  ['muro', 'ombra', 'corda'].forEach((a, i) => { const p = Object.assign(R5.creaDaArchetipo(a, { id: 'p' + i, livello: 2 }), { v5e: true, stato: 'ok', owner: 'd' + i }); S.membri.push(p.id); S.pgs[p.id] = p; });
+  L5.avvia(S, [['sodd']], 'evento', { seed: 5, variante: va });
+  let ora = 1e6, mossePresenti = 0, mosseAssente = 0;
+  for (let i = 0; i < 4000 && !S.combat5e.scontro.finito; i++) {
+    ora += 5000;
+    if (i === 6) S.assenti = { p1: ora - 60000 }; // il telefono di p1 si spegne
+    if (i % 7 === 0) S = JSON.parse(JSON.stringify(S)); // chi ospita chiude e riapre
+    const st = S.combat5e, liberi = CB.blocco(st.scontro).filter((id) => !S.assenti[id]);
+    if (liberi.length) {
+      const rng = L5.rngDi(st), d = { scontro: st.scontro, log: st.log, eventi: st.eventi, selezione: null, modo: null };
+      if (liberi[0] !== CB.attivo(st.scontro).id) CB.passaA(st.scontro, liberi[0], { rng });
+      DEMO.giocaAssente(d, rng);
+      if (!st.scontro.finito && CB.attivo(st.scontro).lato !== 'pg') DEMO.giocaMostri(d, rng);
+      mossePresenti++;
+    } else { const prima = JSON.stringify(st.scontro); L5.tick(S, ora); if (JSON.stringify(S.combat5e.scontro) !== prima) mosseAssente++; }
+  }
+  assert.ok(S.combat5e.scontro.finito, 'non finisce');
+  assert.ok(mossePresenti > 3 && mosseAssente > 0, mossePresenti + ' ' + mosseAssente);
+});

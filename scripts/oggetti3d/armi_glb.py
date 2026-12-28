@@ -160,4 +160,4 @@ def scrivi(id_, d, pezzi, png):
     dati = struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(bin_)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(bin_), 0x004E4942) + bytes(bin_)
     assert sum(tri.values()) <= 1500, (id_, tri); os.makedirs(FUORI, exist_ok=True); open(os.path.join(FUORI, id_ + '.glb'), 'wb').write(dati); print('FATTO', id_, sum(tri.values()), tri, len(dati) // 1024, 'KB')
 
-for i in CHIESTE or ARMI: fai(i)
+for i in CHIESTE or ('ascia_bipenne',): fai(i)   # spada lunga e spadone sono rifatti in spade_vive.py

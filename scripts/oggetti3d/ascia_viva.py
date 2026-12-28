@@ -228,12 +228,15 @@ def fai(g):
     nn /= np.linalg.norm(nn, axis=-1, keepdims=True); nn = giu(nn); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
     foto = {'colore': srgb(giu(col)), 'rilievo': nn * .5 + .5, 'orm': np.concatenate([giu(occ), np.clip(giu(ruv), .05, 1), np.clip(giu(met), 0, 1)], -1), 'luce': np.concatenate([np.repeat(srgb(giu(luce)), 3, -1), giu(np.clip(pietra, 0, 1))], -1)}
     if g < 2: del foto['luce']
-    byte = {}
-    for k, a in foto.items(): b = io.BytesIO(); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(b, 'WEBP', quality={'colore': 84, 'rilievo': 86, 'orm': 78, 'luce': 80}[k], method=6, exact=True); byte[k] = b.getvalue()
-    scrivi(g, forme(g, t), byte)
+    scrivi(g, forme(g, t), comprimi(foto))
 
-def scrivi(g, f, foto):
-    P, NO, UV, I = f; gira = lambda v: v[:, [1, 2, 0]]; P = gira(P) - np.float32([0, PRESA, 0]); NO = gira(NO); B = bytearray(); V = []; A = []
+def comprimi(foto, q={'colore': 84, 'rilievo': 86, 'orm': 78, 'luce': 80}):
+    byte = {}
+    for k, a in foto.items(): b = io.BytesIO(); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(b, 'WEBP', quality=q[k], method=6, exact=True); byte[k] = b.getvalue()
+    return byte
+
+def scrivi(g, f, foto, nome='ascia_battaglia', presa=PRESA, presa2=None, da='ascia_viva.py'):
+    P, NO, UV, I = f; gira = lambda v: v[:, [1, 2, 0]]; P = gira(P) - np.float32([0, presa, 0]); NO = gira(NO); B = bytearray(); V = []; A = []
     def vista(b, scopo=None):
         while len(B) % 4: B.append(0)
         V.append({'buffer': 0, 'byteOffset': len(B), 'byteLength': len(b), **({'target': scopo} if scopo else {})}); B.extend(b); return len(V) - 1
@@ -241,10 +244,12 @@ def scrivi(g, f, foto):
     at = {'POSITION': acc(P.astype(np.float32), 'VEC3', 5126, 34962, min=P.min(0).tolist(), max=P.max(0).tolist()), 'NORMAL': acc(NO.astype(np.float32), 'VEC3', 5126, 34962), 'TEXCOORD_0': acc(UV.astype(np.float32), 'VEC2', 5126, 34962)}; ind = acc(I.astype(np.uint16), 'SCALAR', 5123, 34963)
     nomi = list(foto); tx = lambda k: {'index': nomi.index(k)}; m = {'name': 'arma', 'pbrMetallicRoughness': {'baseColorTexture': tx('colore'), 'metallicRoughnessTexture': tx('orm'), 'metallicFactor': 1, 'roughnessFactor': 1}, 'normalTexture': tx('rilievo'), 'occlusionTexture': tx('orm')}
     if 'luce' in foto: m.update(emissiveTexture=tx('luce'), emissiveFactor=[1, .40, .07])
-    G = {'asset': {'version': '2.0', 'generator': 'ascia_viva.py'}, 'extensionsUsed': ['EXT_texture_webp'], 'extensionsRequired': ['EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'arma', 'mesh': 0}], 'meshes': [{'name': 'arma', 'primitives': [{'attributes': at, 'indices': ind, 'material': 0}]}], 'materials': [m],
+    G = {'asset': {'version': '2.0', 'generator': da}, 'extensionsUsed': ['EXT_texture_webp'], 'extensionsRequired': ['EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'arma', 'mesh': 0}], 'meshes': [{'name': 'arma', 'primitives': [{'attributes': at, 'indices': ind, 'material': 0}]}], 'materials': [m],
          'images': [{'name': k, 'mimeType': 'image/webp', 'bufferView': vista(foto[k])} for k in nomi], 'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(len(nomi))], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}], 'accessors': A, 'bufferViews': V}
+    if presa2 is not None: G['nodes'][0]['children'] = [1]; G['nodes'].append({'name': 'presa2', 'translation': [0, round(presa2 - presa, 4), 0]})
     while len(B) % 4: B.append(0)
     G['buffers'] = [{'byteLength': len(B)}]; j = json.dumps(G, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); dati = struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(B)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(B), 0x004E4942) + bytes(B)
-    os.makedirs(FUORI, exist_ok=True); open(os.path.join(FUORI, f'ascia_battaglia_{g}.glb'), 'wb').write(dati); print('FATTO', g, len(I) // 3, 'triangoli', len(dati) // 1024, 'KB', {k: len(v) // 1024 for k, v in foto.items()})
+    os.makedirs(FUORI, exist_ok=True); open(os.path.join(FUORI, f'{nome}_{g}.glb'), 'wb').write(dati); print('FATTO', nome, g, len(I) // 3, 'triangoli', len(dati) // 1024, 'KB', {k: len(v) // 1024 for k, v in foto.items()})
 
-for g in map(int, sys.argv[1:] or (0, 1, 2, 3)): fai(g)
+if __name__ == '__main__':
+    for g in map(int, sys.argv[1:] or (0, 1, 2, 3)): fai(g)

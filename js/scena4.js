@@ -123,13 +123,13 @@
   const assi = (g) => ({ dx: Math.cos(g), dz: -Math.sin(g), vx: Math.sin(g), vz: Math.cos(g) });
   /* margini: quanta parte del riquadro è coperta dai comandi, da 0 a 1; campo: apertura della telecamera in gradi (0 = piatta).
      Con la prospettiva la prima fila è più larga di quella in fondo: lo zoom deve farci stare anche lei */
-  function zoomAdatto(aspetto, frustum, cols, rows, g, margini, campo = 0) {
+  function zoomAdatto(aspetto, frustum, cols, rows, g, margini, campo = 0, inclina = INCLINAZIONE) {
     const m = margini || { sopra: 0, sotto: 0, sinistra: 0, destra: 0 };
     const largo = g ? rows : cols, fondo = g ? cols : rows;
     let z = 1, piu = 1;
     for (let i = 0; i < (campo ? 4 : 1); i++) {
-      z = Math.max(0.3, Math.min(2.4, (frustum * aspetto * (1 - m.sinistra - m.destra)) / (largo * piu + 0.7), (frustum * (1 - m.sopra - m.sotto)) / (fondo * SIN + 1.5)));
-      if (campo) piu = 1 / (1 - (fondo / 2) * COS / distanza(frustum / z / 2, campo));
+      z = Math.max(0.3, Math.min(2.4, (frustum * aspetto * (1 - m.sinistra - m.destra)) / (largo * piu + 0.7), (frustum * (1 - m.sopra - m.sotto)) / (fondo * Math.sin(inclina) + 1.5)));
+      if (campo) piu = 1 / (1 - (fondo / 2) * Math.cos(inclina) / distanza(frustum / z / 2, campo));
     }
     return z;
   }

@@ -106,8 +106,10 @@ def fai(id_):
     q = np.asarray(cresce(al, z, seme), np.float32) / 255; ka = q[..., 3]; ombra = np.clip(sfoca(ka, 3) * .8, 0, 1)[..., None]; c3 = c2 * (1 - .55 * ombra); al3 = ka + al * (1 - ka); c3 = (q[..., :3] * ka[..., None] + c3 * (al * (1 - ka))[..., None]) / np.maximum(al3, 1e-3)[..., None]
     luci = np.clip(s * (1 - ka) + ka * .035, 0, 1); r3, a3 = componi(c3, al3, luci, .95, 2.3); salva(r3, a3, via(3))
 
-for i in sys.argv[1:] or ARMI: fai(i)
+# le armi rifatte in 3D hanno figure fotografate dal modello (foto_armi.js): qui si toccano solo se chieste per nome
+RIFATTE = {'ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone'}; CHIESTE = sys.argv[1:] or [i for i in ARMI if i not in RIFATTE]
+for i in CHIESTE: fai(i)
 # da quale disegno vengono: test/negozio.test.js avvisa se un'arma ha un disegno nuovo e gli aspetti potenziati sono rimasti vecchi
 REG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'potenziate.json'); reg = json.load(open(REG)) if os.path.exists(REG) else {}
-reg.update({i: hashlib.sha1(open(os.path.join(ART, f'o_{i}.webp'), 'rb').read()).hexdigest() for i in sys.argv[1:] or ARMI}); json.dump(dict(sorted(reg.items())), open(REG, 'w'), indent=1)
-print('peso KB', sum(os.path.getsize(os.path.join(ART, f'o_{i}_{g}.webp')) for i in (sys.argv[1:] or ARMI) for g in (1, 2, 3)) // 1024)
+reg.update({i: hashlib.sha1(open(os.path.join(ART, f'o_{i}.webp'), 'rb').read()).hexdigest() for i in CHIESTE}); json.dump(dict(sorted(reg.items())), open(REG, 'w'), indent=1)
+print('peso KB', sum(os.path.getsize(os.path.join(ART, f'o_{i}_{g}.webp')) for i in (CHIESTE) for g in (1, 2, 3)) // 1024)

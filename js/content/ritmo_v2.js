@@ -19,7 +19,10 @@ const VARIANTI_BREVI=[
 const raggiungi=(meta,testo)=>({tipo:'raggiungi',meta,nemiciInMeno:0,menoDaSolo:1,cols:14,rows:6,testo});
 const proteggi=(nome,img,testo)=>({tipo:'proteggi',giri:4,protetto:{nome,img},nemiciInMeno:0,menoDaSolo:1,cols:9,rows:6,testo});
 const interrompi=(rito,testo)=>({tipo:'interrompi',giri:4,rito,nemiciInMeno:0,cols:10,rows:6,testo});
+/* luogo a stanze: porte, cose da esaminare, allarme (js/content/esplora_v2.js) */
+const esplora=(luogo,testo)=>({tipo:'esplora',luogo,nemiciInMeno:0,testo});
 const OBIETTIVI={
+ c02:esplora('cantina_ferri','Qualcuno sale dal condotto. La grata che lo chiude ha perso i perni: trovateli, e chiudetela.'),
  c03:proteggi('Ilwen Marr','pg_umano_chirurgo_f','Ilwen non smette di cucire. Tenete lontano da lei quella cosa per quattro giri.'),
  c04:interrompi('riempia la tavoletta','Una Sivane non combatte: scrive i vostri nomi. Abbattete lei e le altre si fermano.'),
  c05:raggiungi('il cancello','Il cancello è in fondo. Devono arrivarci due di voi su tre.'),
