@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20270129a';
+  const VERSIONE = '20280102a';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -380,9 +380,10 @@
     return { parti, presa2, foto };
   }
   /* le armi rifatte hanno un modello intero per grado, con metallo e rilievo veri (scripts/oggetti3d/ascia_viva.py); le altre hanno i gradi che si sommano e solo il colore */
-  const RIFATTE = new Set(['ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone']);
+  const RIFATTE = new Set(['ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone',
+    'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante']);
   /* lame a due fili: in mano stanno un po' girate, così dall'alto si vede il piatto e non il taglio */
-  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45 };
+  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7 };
   const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
   const armi = {}, armiAttese = {};
   function caricaArma(id, grado = 0) {

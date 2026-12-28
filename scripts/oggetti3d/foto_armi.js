@@ -7,14 +7,15 @@ const R = path.join(__dirname, '..', '..'), IDS = process.argv.slice(2);
 
 /* gira nella pagina: torna le quattro figure in WebP */
 async function scatta(id) {
-  const CORTE = { spadone: 0.78, stocco: 0.76, spada_lunga: 0.86, scimitarra: 0.92 }; // in un quadratino un'arma lunga diventa un filo: nella figura si accorcia un po'
+  const CORTE = { spadone: 0.78, stocco: 0.76, spada_lunga: 0.86, scimitarra: 0.92, bastone: 0.6, lancia: 0.5, giavellotto: 0.62, picca: 0.44, tridente: 0.56, maglio: 0.8, arco_lungo: 0.8 }; // in un quadratino un'arma lunga diventa un filo: nella figura si accorcia un po'
+  const GIRO = { balestra_mano: -0.42, balestra_leggera: -0.42, balestra_pesante: -0.42 }; // le balestre si guardano dall'alto, non di fianco
   const K = window.SQ_CORPO3D, T = window.THREE, S = 1536, F = 512, tele = (n) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
   const r = window.__r || (window.__r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })); r.setSize(S, S, false); r.setClearColor(0, 0);
   const testi = window.__t || (window.__t = {}), foto = (n, i, g) => { if (!testi[n]) { const t = new T.Texture(i); t.flipY = g; t.anisotropy = 8; t.needsUpdate = true; testi[n] = t; } return testi[n]; };
   const pose = [], box = new T.Box3();
   for (let g = 0; g < 4; g++) {
     const a = await K.caricaArma(id, g), m = new T.Mesh(K.geometriaArma(T, a, ['arma']), K.materialeArma(T, r, a, 'nuda', foto, {}));
-    m.material.envMapIntensity = 1.25; m.rotation.set(0, Math.PI / 2 - 0.34, 0); m.scale.y = CORTE[id] || 1;
+    m.material.envMapIntensity = 1.25; m.rotation.set(0, id in GIRO ? Math.PI + GIRO[id] : Math.PI / 2 - 0.34, 0); m.scale.y = CORTE[id] || 1;
     const o = new T.Group(); o.add(m); o.rotation.z = -Math.PI / 4; o.updateMatrixWorld(true); box.union(new T.Box3().setFromObject(o, true)); pose.push({ o, m });
   }
   const c = box.getCenter(new T.Vector3()), d = box.getSize(new T.Vector3()), l = Math.max(d.x, d.y) * 1.05 / 2, cam = new T.OrthographicCamera(-l, l, l, -l, 0.1, 20); cam.position.set(c.x, c.y, 6);

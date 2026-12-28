@@ -107,7 +107,7 @@ def fai(id_):
     luci = np.clip(s * (1 - ka) + ka * .035, 0, 1); r3, a3 = componi(c3, al3, luci, .95, 2.3); salva(r3, a3, via(3))
 
 # le armi rifatte in 3D hanno figure fotografate dal modello (foto_armi.js): qui si toccano solo se chieste per nome
-RIFATTE = {'ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone'}; CHIESTE = sys.argv[1:] or [i for i in ARMI if i not in RIFATTE]
+RIFATTE = {'ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone', 'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante'}; CHIESTE = sys.argv[1:] or [i for i in ARMI if i not in RIFATTE]
 for i in CHIESTE: fai(i)
 # da quale disegno vengono: test/negozio.test.js avvisa se un'arma ha un disegno nuovo e gli aspetti potenziati sono rimasti vecchi
 REG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'potenziate.json'); reg = json.load(open(REG)) if os.path.exists(REG) else {}
