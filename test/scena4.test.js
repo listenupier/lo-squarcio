@@ -13,7 +13,7 @@ test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   assert.equal(S.scelta('', 'classica', 9), null);
   assert.deepEqual(S.scelta('', 'aaa', 0), { seTutti: true, figure: 'auto', eroe3d: false, corpo3d: true, mostri3d: true, otto: false });
   for (const q of ['?eroe=dipinto', '?figure=dipinte']) assert.equal(S.scelta(q, 'aaa', 0).corpo3d || S.scelta(q, 'aaa', 0).mostri3d, false); // come si spegne
-  assert.equal(S.scelta('', 'aaa', 7).corpo3d, true); assert.equal(S.scelta('', 'aaa', 8).corpo3d, false);
+  assert.equal(S.scelta('', 'aaa', 8).corpo3d, true); assert.equal(S.scelta('', 'aaa', 9).corpo3d, false);
   const N = require('../js/dnd5e/nemici-v2.js'), M = require('../js/mostri3d.js'); for (const s of S.VERI) for (const e of N.ELENCO.filter((e) => e[0] === s)) assert.ok(M.MOSTRI[N.slug(e[1])], e[1] + ' non ha il modello');
   assert.equal(S.scelta('?eroe=vero', 'aaa', 0).corpo3d, true);
   assert.equal(S.scelta('?eroe=8lati', 'aaa', 0).otto, true);

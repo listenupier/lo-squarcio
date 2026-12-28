@@ -131,3 +131,22 @@ def faccia(P, q, fuori, dentro=(0, 0, 1, 1)):
 def tornio(profilo, q=0, lati=32, dentro=(0, 0, 1, 1), centro=(0, 0, 0)):
     """giro attorno a z: profilo = (raggio, z) percorso con il pieno a sinistra (da dietro in avanti per l'esterno)"""
     a = np.linspace(0, G, lati + 1); P = np.array([[(np.sin(t) * r, np.cos(t) * r, z) for t in a] for r, z in profilo]) + np.array(centro, float); return foglio(P, q, dentro)
+
+
+def maglia(C, d, n, lungo, largo, r, q=1, passi=13, lati=5, dentro=(0, 0, 1, 1)):
+    """un anello di catena: lungo d, largo n. Con lungo = largo e' un cerchio di ferro"""
+    d = uno(d); n = np.array(n, float); n = uno(n - d * (n @ d)); a = np.linspace(0, G, 13); k = .78; f = lambda v: np.sign(v) * np.abs(v) ** (1 if lungo == largo else k)
+    return tubo([np.array(C, float) + d * f(np.cos(x)) * (lungo / 2 - r) + n * f(np.sin(x)) * (largo / 2 - r) for x in a], r, n=lati, passi=passi, q=q, dorso=np.cross(d, n), dentro=dentro)
+
+
+def catena(punti, lungo, largo, r, q=1, lato=(1, 0, 0), dentro=(0, 0, 1, 1), passi=13, lati=5):
+    """anelli alternati lungo una curva: [(pezzo, quanto e' lontano dall'inizio 0..1)]"""
+    punti = np.array(punti, float); C = Pc(np.linspace(0, 1, len(punti)), punti); s = np.linspace(0, 1, 300); L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C(s), axis=0), axis=1))]; m = max(1, round((L_[-1] - 2 * r) / (lungo - 2.3 * r))); out = []; n = np.array(lato, float)
+    for i in range(m):
+        t = float(np.interp((i + .5) / m * L_[-1], L_, s)); d = uno(C(min(1, t + .01)) - C(max(0, t - .01))); n = uno(n - d * (n @ d)); out.append((maglia(C(t), d, n if i % 2 else np.cross(d, n), lungo, largo, r, q, passi, lati, dentro), t))
+    return out
+
+
+def ferro(seme, base=(74, 62, 54), ruggine=(92, 54, 34), chiaro=(112, 106, 98)):
+    """ferro vecchio: bruno, con la ruggine a chiazze larghe e pochi graffi chiari"""
+    c, n = macchie(base, seme, .11, .05); c = mescola(c, ruggine, np.clip(n[0] * .9 + n[1] * .5 - .1, 0, 1) * .7); c = mescola(c, (40, 35, 33), np.clip(-n[0] * .8, 0, 1) * .5); return mescola(c, chiaro, np.clip(n[1] * .8 - .62, 0, 1) * .6)
