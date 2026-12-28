@@ -23,7 +23,7 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinta per chi ce l'ha, miniatura per gli altri: ognuno per conto suo
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20280114c';
+  const VERSIONE = '20280114d';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -39,10 +39,10 @@
     lyra: { file: 'lyra', alto: 1.3, guarda: 1, fronte: { lati: 0.347, piede: 0.473 }, retro: { lati: 0.35, piede: 0.397 } },
     vesper: { file: 'vesper', alto: 1.3, guarda: 1, fronte: { lati: 0.4, piede: 0.52 }, retro: { lati: 0.398, piede: 0.477 } },
     /* strati 1-4: fotografie dei mostri 3D, per i telefoni che non li reggono. GENERATE da scripts/personaggi3d/carte.js e carte.py */
-    harkul: { file: 'harkul', alto: 1.15, guarda: 1, fronte: { lati: 1.662, piede: 0.5 }, retro: { lati: 1.701, piede: 0.5 } },
-    sodd: { file: 'sodd', alto: 1.49, guarda: 1, fronte: { lati: 0.746, piede: 0.5 }, retro: { lati: 0.879, piede: 0.5 } },
+    harkul: { file: 'harkul', alto: 1.56, guarda: 1, fronte: { lati: 1.109, piede: 0.5 }, retro: { lati: 1.115, piede: 0.5 } },
+    sodd: { file: 'sodd', alto: 1.79, guarda: 1, fronte: { lati: 0.852, piede: 0.5 }, retro: { lati: 0.898, piede: 0.5 } },
     gruvar: { file: 'gruvar', alto: 2.29, guarda: 1, fronte: { lati: 0.838, piede: 0.5 }, retro: { lati: 0.938, piede: 0.5 } },
-    veyrn: { file: 'veyrn', alto: 1.64, guarda: 1, fronte: { lati: 0.846, piede: 0.5 }, retro: { lati: 0.732, piede: 0.5 } },
+    veyrn: { file: 'veyrn', alto: 1.88, guarda: 1, fronte: { lati: 0.799, piede: 0.5 }, retro: { lati: 0.684, piede: 0.5 } },
     marchak: { file: 'marchak', alto: 1.37, guarda: 1, fronte: { lati: 0.961, piede: 0.5 }, retro: { lati: 0.961, piede: 0.5 } },
     ombrell: { file: 'ombrell', alto: 1.03, guarda: 1, fronte: { lati: 1.986, piede: 0.5 }, retro: { lati: 1.732, piede: 0.5 } },
     sivane: { file: 'sivane', alto: 2.39, guarda: 1, fronte: { lati: 0.582, piede: 0.5 }, retro: { lati: 0.551, piede: 0.5 } },

@@ -1,6 +1,6 @@
-/* Veyrn, il serpente di muscoli: lo scheletro è una catena di ossa dalla coda alla testa, più quattro per i lembi della bocca.
+/* Veyrn, il serpente col fiore al posto della testa: lo scheletro è una catena di ossa dalla coda alla testa, più quattro per i lembi della bocca.
    Una posa è la strada che fa il corpo (un punto per osso), dove guarda la testa e quanto sono aperti i lembi.
-   Forma e pelle nascono da scripts/personaggi3d/veyrn.py. PROVA: si vede solo con ?mostri=vero (insieme a ?eroe=vero). */
+   Forma e pelle nascono da scripts/personaggi3d/veyrn.py. */
 (function (root) {
   'use strict';
   const C = () => root.SQ_CORPO3D || (typeof require === 'function' ? require('./corpo3d.js') : null);
@@ -71,8 +71,9 @@
     for (let k = 0; k <= 60; k++) { const u = k / 60, a = fine - GIRI * G * (1 - u), su = dolce((u - 0.34) / 0.42), r = (0.375 - 0.03 * u - 0.115 * su) * (1 - 0.08 * stringe); s.push([Math.sin(a) * r, TERRA + 0.03 + 0.07 * dolce(u / 0.25) + 0.155 * su, Math.cos(a) * r - 0.02]); }
     const f = s[60], g = s[57]; return s.slice(0, 60).concat(curva([g, f, ...collo]).slice(10));
   }
-  const RITTO = [[-0.06, -0.12, -0.20], [-0.10, 0.03, -0.15], [-0.02, 0.18, -0.11], [0.02, 0.32, -0.04], [0.01, 0.38, 0.08]];
-  const bocca = (a, t = 0, s = 0) => [0, 1, 2, 3].map((k) => a + s * Math.sin(t * 1.7 + k * 1.9));
+  const RITTO = [[-0.06, -0.12, -0.20], [-0.10, 0.03, -0.15], [-0.02, 0.21, -0.13], [0.02, 0.38, -0.07], [0.01, 0.46, 0.05]];
+  /* a = quanto è aperto il fiore: sotto 24 i petali si stringono sulla preda, sopra si rovesciano */
+  const bocca = (a, t = 0, s = 0) => [0, 1, 2, 3].map((k) => (a < 24 ? 8 - (24 - a) * 3.4 : 8 + (a - 24) * 0.62) + s * Math.sin(t * 1.7 + k * 1.9));
   function attesa(ms, seme) { // la testa disegna piano un otto nell'aria, i lembi tremano
     const t = ms / 1000 + seme * 1.6, x = 0.045 * Math.sin(t * 0.9), z = 0.025 * Math.sin(t * 1.8), r = Math.sin(t * 1.6);
     return posa(spire(RITTO.map((p, i) => { const k = (i / 4) ** 1.5; return [p[0] + x * k, p[1] + 0.008 * r * k, p[2] + z * k]; }), 0.3 + 0.3 * r), [0.5 * x + 0.10 * Math.sin(t * 0.55), -0.10 + 0.04 * r, 1], bocca(24, t, 7));
@@ -101,13 +102,13 @@
   /* il collo scatta indietro come una frusta, i lembi si spalancano */
   function urto(w, d, ora, seme) {
     const A = attesa(ora, seme), n = OSSA;
-    return { p: A.p.map((q, i) => { const k = fra((i - n * 0.6) / (n * 0.4)) ** 1.6 * w; return [q[0] + 0.16 * k, q[1] - 0.05 * k, q[2] - 0.30 * k]; }), guarda: mista(A.guarda, [0.45, 0.55, 0.8], 0.8 * w), apre: A.apre.map((a, k) => a + w * (46 + 12 * (k % 2))) };
+    return { p: A.p.map((q, i) => { const k = fra((i - n * 0.6) / (n * 0.4)) ** 1.6 * w; return [q[0] + 0.16 * k, q[1] - 0.05 * k, q[2] - 0.30 * k]; }), guarda: mista(A.guarda, [0.45, 0.55, 0.8], 0.8 * w), apre: A.apre.map((a, k) => a + w * (30 + 10 * (k % 2))) };
   }
   /* si irrigidisce ritto, le spire si allentano, poi cade di lato lungo disteso; due sussulti, i lembi si afflosciano */
   const TERRA_STRADA = (() => { const s = []; for (let k = 0; k <= 80; k++) { const u = k / 80, a = -2.6 + 4.9 * u, r = 0.44 - 0.12 * u; s.push([Math.sin(a) * r - 0.05, TERRA, Math.cos(a) * r - 0.12]); } return s.concat(curva([s[78], s[80], [0.10, -0.40, -0.26], [-0.06, -0.37, -0.14], [-0.02, -0.28, 0.06], [0.14, -0.21, 0.24], [0.27, -0.32, 0.46], [0.25, -0.41, 0.64]]).slice(11)); })();
   function caduta(ms) {
     const t = fra(ms, 0, 1500), c = (k) => C().curva(k, t), su = c([[0, 0], [170, 1], [420, 0.9], [700, 0]]), sus = c([[0, 0], [960, 0], [1040, 1], [1130, 0], [1210, 0.5], [1300, 0]]);
-    const dritto = posa(spire(RITTO.map((p, i) => [p[0] + 0.05 * su * i / 4, p[1] + 0.07 * su * i / 4, p[2] - 0.16 * su * (i / 4) ** 2]), -su), [0.2 * su, -0.10 + 0.9 * su, 1], bocca(24 + 60 * su)), a = TERRA_STRADA, steso = posa(a, [0.1, -0.05, 1], bocca(0).map((_, k) => [78, 8, 12, 50][k]));
+    const dritto = posa(spire(RITTO.map((p, i) => [p[0] + 0.05 * su * i / 4, p[1] + 0.07 * su * i / 4, p[2] - 0.16 * su * (i / 4) ** 2]), -su), [0.2 * su, -0.10 + 0.9 * su, 1], bocca(24 + 60 * su)), a = TERRA_STRADA, steso = posa(a, [0.1, -0.05, 1], [0, 1, 2, 3].map((k) => [46, -34, -20, 26][k]));
     const p = dritto.p.map((q, i) => { const k = i / (OSSA - 1), v = fra((t - 330 - 60 * (1 - k)) / 560), g = v * v * (2.2 - 1.2 * v); const r = mista(q, steso.p[i], fra(g)); r[1] += 0.10 * Math.sin(Math.PI * fra(g)) * k * k + 0.05 * sus * k ** 4; return r; }), g = dolce((t - 420) / 460);
     return { p, guarda: mista(dritto.guarda, steso.guarda, g), apre: mista(dritto.apre, steso.apre, g).map((x) => x + 12 * sus) };
   }

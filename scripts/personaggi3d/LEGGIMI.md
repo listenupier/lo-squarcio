@@ -38,10 +38,10 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 - `tuniche.py`: cosa sta sopra la tunica (stola con le rune, crepe accese, collo alto, catene, talismani, campanelle). Una striscia sul davanti va legata alla sua gamba, mai all'altra: se no a ogni passo si strappa.
 
 ## Mostri
-`python3 mostri.py harkul` rifà corpo, pelle e pezzi del mostro di prova (testa, gancio, artigli modellati in codice). Quali pezzi porta e come si muove: `js/mostri3d.js`. Si vede solo con `?eroe=vero&mostri=vero`. Un mostro nuovo: una voce in `MOSTRI` di `mostri.py` e una in `js/mostri3d.js`; se non sta a quattro zampe servono pose sue.
+`python3 mostri.py gruvar` rifà Gruvar, l'unico mostro ancora ricavato dal corpo di MakeHuman (`js/mostri3d.js`). Tutti gli altri hanno lo scheletro loro.
 
 ## Veyrn, un mostro che non è un uomo deformato
-`python3 veyrn.py` (due secondi) fa da solo forma, pelle e ossa: non usa il corpo di MakeHuman. Le ossa sono una catena di 28 dalla coda alla testa più 4 per i lembi della bocca; i nomi stanno in `nomi` dentro `corpi/veyrn.bin`, e `cosa.base` in `js/serpe3d.js` dice quale pezzo fa da corpo. Lo muove `js/serpe3d.js`: ogni posa è la strada del corpo, le lunghezze si rimettono giuste a partire dalla testa. Lo stesso modo va bene per altri mostri senza braccia e gambe. `LUNGO`, `CATENA` e `LEMBI` devono essere uguali nei due file.
+`python3 veyrn.py` (due secondi) fa da solo forma, pelle e ossa: non usa il corpo di MakeHuman. Le ossa sono una catena di 28 dalla coda alla testa più 4 per i petali del fiore che ha per testa; i nomi stanno in `nomi` dentro `corpi/veyrn.bin`, e `cosa.base` in `js/serpe3d.js` dice quale pezzo fa da corpo. Lo muove `js/serpe3d.js`: ogni posa è la strada del corpo, le lunghezze si rimettono giuste a partire dalla testa. Lo stesso modo va bene per altri mostri senza braccia e gambe. `LUNGO`, `CATENA` e `LEMBI` devono essere uguali nei due file.
 
 ## Mostri con lo scheletro loro (dal secondo strato in poi)
 - `creatura.py` è la cassetta degli attrezzi: `tubo`, `piastra`, `foglio`, `spina`, `palla` e la classe `Creatura` (ossa con nomi scelti da noi, pesi secondo la distanza dall'osso). Un file per mostro: `marchak.py`, `ombrell.py`, `sivane.py`, `dovren.py`, `isvar.py`, `pellun.py`, `moroth.py`, `sarvik.py`; ognuno si lancia da solo e scrive corpo, pezzi e pelle in circa 2 secondi.
@@ -65,3 +65,10 @@ Dopo ogni mostro nuovo o ritoccato: `NODE_PATH=$(npm root -g) node scripts/perso
 - `Vista` accetta anche una vista di fronte o dell'altro lato: serve ancora unire più viste in `immagine()`.
 - Capelli: la stessa pelle della testa rialzata, piena; al bordo rientra, quindi l'attaccatura è quella dipinta e non seghetta. Mai lamine trasparenti.
 - Il collo non si muove: l'orlo resta sul corpo e lì il colore torna a quello del corpo. I pochi triangoli del collo che sparirebbero con la testa vecchia li ridisegna il pezzo.
+
+## Mostri rifatti dal disegno (Harkul, Sodd, Veyrn, 28 dic)
+Le carte di questi tre usano i disegni di ChatGPT, quindi il 3D deve somigliare a quelli. `harkul.py` e `sodd.py` (con `creatura.py`, mosse in `js/bestie3d.js`) e `veyrn.py`.
+- Le pelli vengono dal disegno: `disegni/<nome>_<materia>.webp` sono ritagli piccoli (50-100 punti) presi dove la superficie è pulita; `tessuto.py` li cuce in una superficie grande (`ritaglio`, `cuci`). Vale per ogni mostro che avrà un disegno approvato: è il modo più rapido per avere gli stessi colori.
+- Mai specchiare i ritagli: vengono fuori spine di pesce. Un ritaglio con pieghe grandi si ripete a vista: meglio uno quasi piatto.
+- Una palla vuole l'immagine stesa attorno (`sfera` in `sodd.py`), se no le macchie si stirano e sembra una zucca.
+- Pelo: ciocche a due colonne (3 triangoli l'una), circa 1500 per Sodd.
