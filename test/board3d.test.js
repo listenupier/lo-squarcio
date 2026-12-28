@@ -269,6 +269,15 @@ test('creaRegolatore: se abbassare non serve (telefono bloccato a 30) torna alla
   assert.equal(r.fermo, true);
 });
 
+test('creaRegolatore: se nemmeno la resa minima basta lascia i corpi 3D; se non erano loro il peso, li rimette', () => {
+  const r = SQ_BOARD3D.creaRegolatore();
+  for (let i = 0; i < 400; i++) r.misura(r.piatte ? 20 : 70);
+  assert.equal(r.piatte, true); assert.equal(r.livello, 3);
+  const b = SQ_BOARD3D.creaRegolatore();
+  for (let i = 0; i < 400; i++) b.misura(33.3);
+  assert.equal(Boolean(b.piatte), false);
+});
+
 test('creaRegolatore: qualche fotogramma lungo isolato non abbassa la resa', () => {
   const r = SQ_BOARD3D.creaRegolatore();
   for (let i = 0; i < 200; i++) r.misura(i % 5 === 0 ? 90 : 16.7);
