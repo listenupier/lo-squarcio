@@ -190,6 +190,11 @@
     str_filo_teso: { gesto: 'furia', segno: 'schegge', rosso: true },
     str_scriba_luoghi: { gesto: 'magia', segno: 'cerchio', rosso: true },
     nodo_ai_suoi_piedi: { gesto: 'tiro', segno: 'mira', rosso: true, sulBersaglio: true },
+    str_crepa: { gesto: 'furia', segno: 'cerchio' },
+    str_corda_corta: { gesto: 'tiro', segno: 'mira', rosso: true, sulBersaglio: true },
+    str_patto_soglia: { gesto: 'magia', segno: 'cerchio', rosso: true, sulBersaglio: true },
+    nodo_strattone: { gesto: 'furia', segno: 'schegge', rosso: true },
+    nodo_porta_fuori: { gesto: 'magia', segno: 'cerchio', sulBersaglio: true },
     str_canto_guerra: { gesto: 'potere', segno: 'onde' }
   };
   const mossa = (nome) => ({ scatto: { gesto: 'scatto', segno: 'raggi', andatura: 'scatto' }, disimpegno: { gesto: 'disimpegno', segno: 'fuga', andatura: 'disimpegno' }, schivata: { gesto: 'schivata', segno: 'scudo', andatura: 'schivata' } }[nome] || null);

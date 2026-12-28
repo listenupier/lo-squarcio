@@ -9,6 +9,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const SG = isNode ? require('./segni5e.js') : root.SQ_SEGNI5E;
   const STR = isNode ? require('./strade5e.js') : root.SQ_STRADE5E;
   const AL = isNode ? require('./albero5e.js') : root.SQ_ALBERO5E;
   const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
@@ -155,7 +156,7 @@
 
   // chi può essere scelto come bersaglio di un potere
   function valido(s, c, p, t) {
-    if (!t || t.stato === 'morto') return false;
+    if (!t || t.stato === 'morto' || (p.fai && !p.fai.every((f) => SG.puo(s, c, f, t)))) return false;
     if (p.bersaglio === 'alleato') return t.lato === c.lato && (!p.dono || t.stato === 'attivo') && G.distanza(c, t) <= (p.id === 'mani' ? 1 : p.raggio || GITTATA_GRIDO);
     if (t.lato === c.lato || t.stato !== 'attivo') return false;
     if (p.bersaglio === 'nemico') return G.distanza(c, t) <= 1;
@@ -256,7 +257,7 @@
         CO.aggiungi(t, 'prono');
         // stesso evento di chi spinge a mano: la mappa lo fa vedere allo stesso modo
         H.emetti(s, eventi, { tipo: 'spingi', da: c.id, a: t.id, cd, tiro: ts.tiro, tot: ts.tot, riuscito: true, ...(mosso ? { spinto: { da, via: [[t.x, t.y]] } } : {}), testo: `${c.nome} carica di spalla: ${t.nome} ${mosso ? 'finisce indietro e ' : ''}cade a terra (${ts.tot} contro ${cd}).` });
-        if (mosso) H.verificaPrese(s, eventi);
+        if (mosso) { H.calpesta(s, t, [[t.x, t.y]], eventi, rng); H.scatta(s, t, { x: da[0], y: da[1] }, t, eventi, rng, H); H.verificaPrese(s, eventi); }
         break;
       }
       case 'tocco_chiaro': di1(`${c.nome} posa una mano ${t.id === c.id ? 'sulla propria ferita' : `su ${t.nome}`}: sotto le dita la pelle si fa chiara.`, { su: t.id }); cura(s, t, R5.tiraDadi([pb, 4, 0], { rng }).tot, eventi, H); break;
