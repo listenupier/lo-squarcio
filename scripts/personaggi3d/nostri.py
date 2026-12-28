@@ -198,10 +198,10 @@ def pelliccia():
     return lega(p, uv, F, M[:, O16['busto']] > .5, None, np.dstack([im, al]))
 
 
-def tabarro():
+def tabarro(parti=((0, 1), (1, -1))):
     """stoffa davanti e dietro, stretta in vita, aperta sui fianchi: la porta chi ha un giuramento"""
     pz, pesi = [], []; vita = J['busto'][1] - .05; su = J['testa'][1] - .62; giu = J['gambaS'][1] + .15; M = U.pesi16()[:13380]; tronco = np.where(M[:, [O16['busto'], O16['bacino']]].sum(1) > .85)[0]
-    for v, s in ((0, 1), (1, -1)):
+    for v, s in parti:
         R, C = 20, 11; P = np.zeros((R, C, 3)); W = np.zeros((R, C, 2)); q = np.zeros((R, C, 16)); lato = tronco[(N_PELLE[tronco, 2] * s > .15)]; alb = cKDTree(PELLE[lato][:, :2])
         for i in range(R):
             r = i / (R - 1); y = su + (giu - su) * r; largo = np.interp(y, [giu, vita - .4, vita, su - .6, su], [1.30, 1.12, 1.0, 1.05, .82])
@@ -231,7 +231,7 @@ def cuoio(lato=256, seme=11): return np.uint8(np.clip((88 + 12 * rumore(lato, 14
 
 
 def faretra():
-    c = np.array([0, J['busto'][1] + 1.0, -2.05]); u = np.array([-.42, .90, -.04]); u /= np.linalg.norm(u); a, b = c - u * 1.5, c + u * 1.35; g = np.random.default_rng(2); pz = [tubo(a, b, .30, .40, 12, (0, 0, .5, 1)), tubo(b - u * .02, b - u * .25, .40, .02, 12, (.76, .02, .98, .2)), tubo(b - u * .16, b + u * .03, .425, .435, 12, (.52, .0, .74, .25)), tubo(a + u * .5, a + u * .7, .335, .345, 12, (.52, .0, .74, .25)), tubo(a, a - u * .06, .30, .05, 12, (.52, 0, .74, .2))]
+    c = np.array([0, J['busto'][1] + 1.0, -2.62]); u = np.array([-.42, .90, -.04]); u /= np.linalg.norm(u); a, b = c - u * 1.5, c + u * 1.35; g = np.random.default_rng(2); pz = [tubo(a, b, .30, .40, 12, (0, 0, .5, 1)), tubo(b - u * .02, b - u * .25, .40, .02, 12, (.76, .02, .98, .2)), tubo(b - u * .16, b + u * .03, .425, .435, 12, (.52, .0, .74, .25)), tubo(a + u * .5, a + u * .7, .335, .345, 12, (.52, .0, .74, .25)), tubo(a, a - u * .06, .30, .05, 12, (.52, 0, .74, .2))]
     for k in range(7): o = np.r_[g.uniform(-.2, .2, 2), 0]; f = b + np.array([o[0], 0, o[1]]) - u * .2; e = f + u * g.uniform(.75, .95) + np.r_[g.uniform(-.06, .06, 2), 0]; pz.append(tubo(f, e, .022, .022, 4, (.52, .3, .6, .5))); pz.append(tubo(e - u * .36, e - u * .04, .10, .07, 3, (.65, .55, .98, .95)))
     # tracolla sul petto
     M = U.pesi16()[:13380]; busto = np.where(M[:, O16['busto']] > .6)[0]; im = cuoio(); im[:64, 133:190] = np.uint8(cuoio(256, 5)[:64, 133:190] * .55); im[60:180, 133:155] = [150, 122, 84]; q = np.uint8(np.clip(150 + 26 * rumore(256, 60, 8, 2), 0, 255)); im[10:115, 166:254] = (q[10:115, 166:254, None] * np.array([.9, .86, .8])).astype('u1'); im[200:, 194:] = 20
@@ -285,5 +285,5 @@ def fusciacca():
 NOSTRI = {
     'fusciacca': (fusciacca, 256),
     'pettorale': (pettorale, 512), 'spallacci': (spallacci, 512), 'schinieri': (lambda: fascia('gamba', .02, .74, .30, piastra(256, [((0, .08), (1, .08), .03), ((0, .92), (1, .92), .03), ((0, .2), (1, .2), .02)], [(x, .86, .015) for x in (.3, .4, .6, .7)], .5), -.05), 256), 'bracciali': (lambda: fascia('avamb', .28, .86, .26, piastra(256, [((0, .07), (1, .07), .03), ((0, .93), (1, .93), .03), ((0, .5), (1, .5), .02)], [(x, .8, .015) for x in np.linspace(.1, .9, 7)], .5)), 256),
-    'mantello_lungo': (lambda: mantello(J['piedeS'][1] + .75, 'l'), 512), 'mantello_corto': (lambda: mantello(J['cosciaS'][1] - 1.2, 'c'), 512), 'pelliccia': (pelliccia, 512), 'tabarro': (tabarro, 512), 'faretra': (faretra, 256), 'tracolla': (tracolla, 128), 'cintura': (cintura, 256),
+    'mantello_lungo': (lambda: mantello(J['piedeS'][1] + .75, 'l'), 512), 'mantello_corto': (lambda: mantello(J['cosciaS'][1] - 1.2, 'c'), 512), 'pelliccia': (pelliccia, 512), 'tabarro': (tabarro, 512), 'tabarro_davanti': (lambda: tabarro(((0, 1),)), 512),  'faretra': (faretra, 256), 'tracolla': (tracolla, 128), 'cintura': (cintura, 256),
 }

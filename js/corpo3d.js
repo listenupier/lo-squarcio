@@ -480,12 +480,15 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     if (st.due) p = conDue(p);
     if (st.chino) p = unisci(p, chino(), dolce(st.chino) * (1 - dolce(m.corre)));
     const g = st.gesto;
+    let fa = '';
     if (g) {
       const tipo = GESTI[g.nome] || 'colpo', d = (g.avanti || 0) / kk, dMax = (g.dMax || 0) / kk, fam = K3[st.arma] && !K3[st.arma].ms ? st.arma : null;
       const tutto = tipo === 'colpo' ? COLPO.ms : K3[tipo] ? K3[tipo].ms : tipo === 'schiva' ? 760 : 900, ms = tipo === 'colpo' && g.nome === 'colpo3d' ? g.ms : g.t * tutto;
       const q = tipo === 'colpo' ? (fam ? colpoDi(fam, ms, d, dMax, st.due) : colpoVero(ms, d, dMax)) : K3[tipo] ? colpoDi(tipo, ms, 0, 0, st.due) : tipo === 'preso' ? preso(ms, 1, d, dMax) : tipo === 'schiva' ? schiva(ms, (g.lato || 0) / kk, 0.5 * (g.dMax || 0) / 0.4 / kk) : para(g.t, g.nome !== 'parata');
       p = unisci(p, q, dolce(Math.min(1, ms / (tipo === 'preso' ? 45 : 90), (tutto - ms) / 130)));
+      fa = tipo;
     }
+    if (st.sinistra && root.SQ_SCUDO3D) p = root.SQ_SCUDO3D.tieni(p, st.sinistra, fa, g ? g.t : 0, m.corre);
     // la mappa si guarda dall'alto: il mento sta più su che in un corpo vero, così il viso si vede
     p.testa = [(p.testa || [0, 0, 0])[0] - 17 - 9 * (1 - (m.corre || 0)) * (g ? 0 : 1), ...(p.testa || [0, 0, 0]).slice(1)];
     // manto: un peso appeso alle spalle, tirato da come si muove il petto
