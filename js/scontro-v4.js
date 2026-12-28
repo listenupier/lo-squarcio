@@ -183,8 +183,8 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     const mano = (v.armi || []).find((a) => a.mano);
     const inVista = div.prioritarie.length > 0 && div.prioritarie.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
-${luogo.length ? pannelloPoteri({ prioritarie: luogo }, v) : ''}
-${luogo.length && !puoColpire ? '' : voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
+${luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : ''}
+${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
@@ -192,7 +192,7 @@ ${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schi
 ${inVista ? `<span class="sv4-tel-pot">${pannelloPoteri(div, v)}</span>` : div.prioritarie.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : ''}
 ${div.manovre.length ? voce('s5e_pannello:altro', { k: 'altro', t: 'Altro' }, true) : ''}
 ${zaino}
-</div>${div.prioritarie.length ? `<div class="sv4-pc-pot"><b>Poteri</b>${pannelloPoteri(div, v)}</div>` : ''}${fine}`;
+</div>${luogo.length || div.prioritarie.length ? `<div class="sv4-pc-pot"><b>${luogo.length ? 'Qui' : 'Poteri'}</b>${pannelloPoteri({ prioritarie: luogo.concat(div.prioritarie) }, v)}</div>` : ''}${fine}`;
   }
 
   function menu(ctx) {

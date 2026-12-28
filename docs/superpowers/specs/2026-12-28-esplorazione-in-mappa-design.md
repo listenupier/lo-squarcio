@@ -17,7 +17,7 @@ Richiesta di Pietro (28 dic 2026): più giocabilità sulla mappa, «più stanze 
 - I nemici delle stanze chiuse stanno in `s.esplora.nascosti`, fuori da `s.creature`: nessuna regola li vede. Entrano, in coda ai turni, quando la stanza si scopre.
 - Una prova fallita non blocca mai: allarme +1 e la volta dopo la difficoltà scende di 5.
 - I perni sono sempre nei punti; la Maestra (se le si chiede) dice in quali stanze.
-- A 15 di allarme si apre tutto e i nemici sono in campo: la partita non può durare all'infinito.
+- A 16 di allarme (12 da tre giocatori in su) si apre tutto e i nemici sono in campo: la partita non può durare all'infinito.
 - Le partite salvate a metà di uno scontro vecchio restano com'erano.
 
 ## Codice

@@ -593,7 +593,11 @@
     const inPiu = () => (aStanze() ? E3().INCLINA : 0);
     const inclina = () => S4().INCLINAZIONE + inPiu();
     /* che cosa inquadrare: di solito tutta la mappa, nei luoghi a stanze solo la parte scoperta */
-    const inquadrato = () => (aStanze() ? E3().quadro(state.mappa, state.luogo) : { cols: (state.mappa && state.mappa.cols) || 10, rows: (state.mappa && state.mappa.rows) || 10, x: 0, z: 0 });
+    const telefonoSdraiato = () => (root.innerHeight || 720) < 520;
+    const TITOLO = 2; // sul telefono titolo e allarme coprono due file: si deve poter portare la prima fila sotto di loro
+    const sottoIlTitolo = (q) => (telefonoSdraiato() ? { ...q, rows: q.rows + TITOLO, z: q.z - TITOLO / 2 } : q);
+    const mira = (x, z) => ({ aX: x, aZ: aStanze() ? sottoIlTitolo({ z, rows: 0 }).z : z });
+    const inquadrato = () => (aStanze() ? sottoIlTitolo(E3().quadro(state.mappa, state.luogo)) : { cols: (state.mappa && state.mappa.cols) || 10, rows: (state.mappa && state.mappa.rows) || 10, x: 0, z: 0 });
 
     // Zoom che fa entrare tutta la mappa nel riquadro (anche in verticale sul telefono)
     function zoomAdatto() {
@@ -608,7 +612,7 @@
         const q = inquadrato();
         let z = S4().zoomAdatto(asp, frustumSize, q.cols, q.rows, state.giro, state.margini, CAMPO, inclina());
         // un luogo a stanze tutto scoperto non sta su un telefono: le caselle restano grandi quanto un dito e la vista segue chi tocca
-        if (aStanze() && h < 520) z = Math.max(z, Math.min(CASELLA_DITO, h * 0.16) * frustumSize / h);
+        if (aStanze() && telefonoSdraiato()) z = Math.max(z, Math.min(CASELLA_DITO, h * 0.16) * frustumSize / h);
         state.ingrandita = (h * z) / frustumSize < 62 ? 1.14 : 1; // caselle piccole (telefono): figure un po' più grandi
         return z;
       }
@@ -1905,7 +1909,7 @@
       const velo = RID ? null : E3().velo(THREE, state.mappa, prima, l);
       // la vista si allarga fino a comprendere la stanza nuova
       const chi = state.turnoId && state.tokenEntries.get(state.turnoId), q = inquadrato();
-      state.centra = { daX: state.panX, daZ: state.panZ, aX: chi ? chi.targetX : q.x, aZ: chi ? chi.targetZ : q.z, daZoom: state.zoom, aZoom: state.zoomManuale ? 0 : zoomAdatto(), start: performance.now(), ms: RID ? 0 : 700 };
+      state.centra = { daX: state.panX, daZ: state.panZ, ...mira(chi ? chi.targetX : q.x, chi ? chi.targetZ : q.z), daZoom: state.zoom, aZoom: state.zoomManuale ? 0 : zoomAdatto(), start: performance.now(), ms: RID ? 0 : 700 };
       if (velo) { mapGroup.add(velo); state.svelo = { velo, start: performance.now() }; }
       requestRender();
     }
@@ -2262,7 +2266,7 @@
             if (modo === 'lampo') { segna(entry, 'cerchio'); entry.sf = 0; }
             // chi si allontana fuori dal quadro non cammina nel vuoto: la vista lo segue
             const r = renderer.domElement.getBoundingClientRect();
-            if (entry.moto && r.width && fuoriQuadro(puntoSchermo(gridToWorld(tok.x, tok.y, cols, rows, TILE_SIZE), 0.6), r)) state.centra = { daX: state.panX, daZ: state.panZ, aX: wp.x, aZ: wp.z, start: ora, ms: Math.max(CENTRA_MS, ms) };
+            if (entry.moto && r.width && (aStanze() || fuoriQuadro(puntoSchermo(gridToWorld(tok.x, tok.y, cols, rows, TILE_SIZE), 0.6), r))) state.centra = { daX: state.panX, daZ: state.panZ, ...mira(wp.x, wp.z), start: ora, ms: Math.max(CENTRA_MS, ms) };
           } else { const ms = durataPercorso(passi.length, RID); entry.moto = ms > 0 ? { punti, start: ora, ms } : null; }
           // si gira verso dove va, a sinistra o a destra dello schermo
           const lato = (tok.x - prima.x) - (state.vista === 'iso' ? tok.y - prima.y : 0);
@@ -2307,7 +2311,7 @@
         const e = state.tokenEntries.get(idTurno);
         const rect = renderer.domElement.getBoundingClientRect();
         if (e && rect.width && (aStanze() || fuoriQuadro(posizioneSchermo(idTurno), rect))) {
-          state.centra = { daX: state.panX, daZ: state.panZ, aX: e.targetX, aZ: e.targetZ, start: performance.now(), ms: RID ? 0 : CENTRA_MS };
+          state.centra = { daX: state.panX, daZ: state.panZ, ...mira(e.targetX, e.targetZ), start: performance.now(), ms: RID ? 0 : CENTRA_MS };
         }
       }
       state.turnoId = idTurno;
