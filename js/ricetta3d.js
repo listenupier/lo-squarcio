@@ -17,7 +17,10 @@
     gnomo: { alto: 0.9, gambe: 0.22, spalle: 0.35, massa: 0.4, muscoli: 0.25, testa: 0.9, tratti: ['naso_grande', 'orecchie_corte'] },
     orco: { alto: 1.34, gambe: 0.45, spalle: 0.95, massa: 0.65, muscoli: 0.95, testa: 0.5, tratti: ['zanne', 'pelle_grigia'] },
     tiefling: { alto: 1.28, gambe: 0.56, spalle: 0.48, massa: 0.35, muscoli: 0.5, testa: 0.48, tratti: ['corna', 'coda', 'pelle_cenere'] },
-    dragonide: { alto: 1.34, gambe: 0.48, spalle: 0.85, massa: 0.6, muscoli: 0.8, testa: 0.6, tratti: ['muso', 'scaglie', 'coda'] }
+    dragonide: { alto: 1.34, gambe: 0.48, spalle: 0.85, massa: 0.6, muscoli: 0.8, testa: 0.6, tratti: ['muso', 'scaglie', 'coda'] },
+    goliath: { alto: 1.55, gambe: 0.55, spalle: 1, massa: 0.6, muscoli: 1, testa: 0.4, tratti: ['calvo', 'pelle_grigia'] },
+    aasimar: { alto: 1.28, gambe: 0.55, spalle: 0.45, massa: 0.35, muscoli: 0.5, testa: 0.48, tratti: ['pelle_chiara'] },
+    duergar: { alto: 1.04, gambe: 0.14, spalle: 0.8, massa: 0.55, muscoli: 0.8, testa: 0.8, tratti: ['barba_lunga', 'pelle_grigia'] }
   };
   /* le differenze tra uomo e donna si sommano alla razza; la barba è solo degli uomini */
   const DONNA = { alto: 0.97, spalle: -0.14, massa: -0.04, muscoli: -0.12 };

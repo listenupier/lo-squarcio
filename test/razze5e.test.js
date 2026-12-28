@@ -20,7 +20,7 @@ const scontro = (creature, m = mappa()) => { let i = 0; return CB.creaScontro({ 
 const sequenza = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
 
 test('resistenze: nano al veleno, tiefling al fuoco, dragonide al freddo, metà danni', () => {
-  for (const [r, t] of [['nano', 'veleno'], ['tiefling', 'fuoco'], ['dragonide', 'freddo']]) {
+  for (const [r, t] of [['nano', 'veleno'], ['tiefling', 'fuoco'], ['dragonide', 'freddo'], ['aasimar', 'necrotico']]) {
     const c = eroe(r, 4, 4, { hp: 50, hpMax: 50 });
     assert.equal(DN.applicaDanno(c, 10, t).inflitti, 5, r);
     assert.equal(DN.applicaDanno(c, 10, 'tagliente').inflitti, 10);
@@ -115,4 +115,51 @@ test('competenze in più: elfo Percezione, umano una, mezzelfo due, mai doppie',
   assert.equal(n('umano').length, 2);
   assert.equal(n('mezzelfo').length, 3);
   for (const r of Object.keys(D5.RAZZE)) assert.equal(new Set(n(r)).size, n(r).length);
+});
+
+test('goliath: passo lungo, e la spallata ricaccia indietro e butta a terra chi non regge', () => {
+  assert.equal(eroe('goliath').vel, 7);
+  const g = eroe('goliath'), n = nemico(5, 4), s = scontro([g, n]);
+  const r = CB.azione(s, { tipo: 'potere', id: 'spallata', bersaglio: 'm1' }, { rng: () => 0 });
+  assert.ok(r.ok, r.errore);
+  assert.deepEqual([n.x, n.y, CO.ha(n, 'prono')], [6, 4, true]);
+  assert.deepEqual([s.turno.azione, s.turno.bonus, g.poteri.spallata], [true, false, 1]);
+  assert.ok(r.eventi.some((e) => e.spinto), 'la mappa sa da dove a dove');
+  // chi resiste resta dov'è; col muro alle spalle cade ma non si sposta
+  const h = eroe('goliath'), m2 = nemico(5, 4), t = scontro([h, m2]);
+  assert.ok(CB.azione(t, { tipo: 'potere', id: 'spallata', bersaglio: 'm1' }, { rng: () => 0.99 }).ok);
+  assert.deepEqual([m2.x, CO.ha(m2, 'prono')], [5, false]);
+  const k = eroe('goliath', 10, 4), m3 = nemico(11, 4), u = scontro([k, m3]);
+  assert.ok(CB.azione(u, { tipo: 'potere', id: 'spallata', bersaglio: 'm1' }, { rng: () => 0 }).ok);
+  assert.deepEqual([m3.x, CO.ha(m3, 'prono')], [11, true]);
+});
+
+test('aasimar: il tocco rialza un compagno caduto, una volta a scontro, senza spendere l\'azione', () => {
+  const a = eroe('aasimar'), b = eroe('umano', 5, 4, { id: 'b', nome: 'Bice', hp: 0, stato: 'privo_di_sensi', morte: { successi: 0, fallimenti: 1 } }), s = scontro([a, b, nemico(9, 4)]);
+  assert.ok(CB.azione(s, { tipo: 'potere', id: 'tocco_chiaro', bersaglio: 'b' }, { rng: () => 0.5 }).ok);
+  assert.deepEqual([b.hp, b.stato, s.turno.azione, s.turno.bonus], [6, 'attivo', true, false]);
+  s.turno.bonus = true;
+  assert.equal(CB.azione(s, { tipo: 'potere', id: 'tocco_chiaro', bersaglio: 'b' }, { rng: () => 0.5 }).errore, 'potere_finito');
+  const lontano = eroe('umano', 7, 4, { id: 'b', hp: 3 }), t = scontro([eroe('aasimar'), lontano, nemico(9, 4)]);
+  assert.ok(!CB.azione(t, { tipo: 'potere', id: 'tocco_chiaro', bersaglio: 'b' }, { rng: () => 0.5 }).ok, 'solo chi è accanto');
+});
+
+test('duergar: si fa grande fino alla fine dello scontro, e la paura lo prende meno', () => {
+  const d = eroe('duergar'), n = nemico(5, 4), s = scontro([d, n]);
+  assert.equal(CO.tiroSalvezza(d, 'SAG', 5, { rng: () => 0.6, contro: 'spaventato' }).dadi.length, 2);
+  const colpo = () => { const prima = n.hp; s.turno.azione = true; s.turno.attacchiRimasti = 0; CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.9 }); return prima - n.hp; };
+  const senza = colpo();
+  assert.ok(CB.azione(s, { tipo: 'potere', id: 'farsi_grande' }).ok);
+  assert.equal(colpo() - senza, 4);
+  assert.ok(DEMO.condizioniDi ? DEMO.condizioniDi(d).includes('cresciuto') : CO.ha(d, 'cresciuto'));
+  s.turno.bonus = true;
+  assert.ok(!CB.azione(s, { tipo: 'potere', id: 'farsi_grande' }).ok, 'una volta sola');
+});
+
+test('ogni razza ha qualcosa che si usa al tavolo, e il testo del potere dice le stesse cose della scheda', () => {
+  for (const r of ['goliath', 'aasimar', 'duergar']) {
+    assert.equal(RZ.poteri(r).length, 1, r);
+    const t = D5.RAZZE[r].tratti.find((x) => x.id === RZ.poteri(r)[0].id);
+    assert.ok(t && t.nome === RZ.poteri(r)[0].nome, r);
+  }
 });

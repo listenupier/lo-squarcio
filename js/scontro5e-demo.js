@@ -86,7 +86,7 @@
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', silenziato: 'senza voce', scudo_magico: 'scudo',
     ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato',
     fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina',
-    dado_in_piu: 'due dadi', riparato: 'riparato', slancio: 'passi in più', punto_debole: 'punto debole'
+    dado_in_piu: 'due dadi', riparato: 'riparato', slancio: 'passi in più', punto_debole: 'punto debole', cresciuto: 'cresciuto'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);

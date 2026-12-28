@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20280115a', CASA = 'art/persona3d/';
+  const VERSIONE = '20280117a', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -145,7 +145,7 @@
 
   /* ---------- come si veste ognuno: dalla ricetta (js/ricetta3d.js) ai pezzi che esistono davvero ---------- */
   const TINTE = { ferro: '#8d9098', sangue_secco: '#7d4a40', avorio: '#cdc3ae', cera: '#ac9b7c', nero_fumo: '#5c5a5e', muschio: '#74775f', ocra: '#786a58', vino: '#7c4d55', notte: '#59637b', brace: '#96604a', viola_spento: '#6c6076', corteccia: '#7a6751', piombo: '#747d86' };
-  const CRINI = { nero: '#4a4340', bruno: '#7a5a41', castano: '#94694a', rame: '#b0683c', biondo: '#c8a878', cenere: '#b9b4ab' };
+  const CRINI = { nero: '#4a4340', bruno: '#7a5a41', castano: '#94694a', rame: '#b0683c', biondo: '#c8a878', cenere: '#b9b4ab', argento: '#d6d3ce' };
   const TESTE = {
     umano: { m: ['capelli_corti', 'capelli_indietro', 'capelli_lisci'], f: ['capelli_coda', 'capelli_caschetto', 'capelli_treccia', 'capelli_lunghi'], crini: ['bruno', 'nero', 'castano', 'rame'] },
     mezzelfo: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_coda', 'capelli_treccia'], crini: ['castano', 'nero', 'biondo'] },
@@ -155,7 +155,10 @@
     gnomo: { m: ['capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['cenere', 'rame', 'castano'] },
     orco: { m: ['', 'capelli_coda'], f: ['capelli_coda', 'capelli_treccia'], crini: ['nero'] },
     tiefling: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_lunghi', 'capelli_coda'], crini: ['nero', 'bruno'] },
-    dragonide: { m: [''], f: [''], crini: ['nero'] }
+    dragonide: { m: [''], f: [''], crini: ['nero'] },
+    goliath: { m: [''], f: ['', 'capelli_coda'], crini: ['nero', 'cenere'] },
+    aasimar: { m: ['capelli_lisci', 'capelli_indietro'], f: ['capelli_coda', 'capelli_lunghi', 'capelli_treccia'], crini: ['cenere', 'argento'] },
+    duergar: { m: ['', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['cenere', 'nero'] }
   };
   /* teste intere prese dai volti dipinti (scripts/personaggi3d/teste.py): viso, capelli e occhi in un pezzo solo, al posto della testa del corpo.
      In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */

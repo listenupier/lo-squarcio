@@ -140,6 +140,9 @@
   const POTERI = {
     soffio: { gesto: 'magia', segno: 'raggi', sulBersaglio: true },
     scatto_furioso: { gesto: 'furia', segno: 'raggi', andatura: 'scatto' },
+    spallata: { gesto: 'furia', segno: 'raggi', andatura: 'scatto', sulBersaglio: true },
+    tocco_chiaro: { gesto: 'magia', segno: 'cerchio', sulBersaglio: true },
+    farsi_grande: { gesto: 'potere', segno: 'raggi' },
     intesa: { gesto: 'tiro', segno: 'mira', sulBersaglio: true },
     recupera_fiato: { gesto: 'potere', segno: 'fiato' },
     impeto: { gesto: 'furia', segno: 'raggi' },

@@ -15,7 +15,7 @@ CARTELLE_ICONE = {'incantesimi': 'incantesimi', 'poteri': 'poteri', 'condizioni'
 AMBIGUE = {'luce', 'scudo'}       # nomi usati anche per altri disegni: valgono solo dentro la cartella giusta
 # razze e classi non ancora nel gioco: i disegni si montano, ma non si vedono finché qualcuno non aggiunge la razza o la classe
 NUOVA = re.compile(r'([a-z]{3,})-(uomo|donna)-([a-z]{3,})')
-STATURE = {'goliath': 1.42, 'goblin': .94, 'ferrato': 1.32, 'changeling': 1.24}      # altezza sullo schermo in caselle; le altre 1,24
+STATURE = {'goliath': 1.55, 'aasimar': 1.28, 'duergar': 1.04, 'coboldo': .88, 'goblin': .96, 'kenku': 1.17, 'changeling': 1.24, 'hobgoblin': 1.28, 'lucertola': 1.3, 'tabaxi': 1.29, 'ferrato': 1.4, 'bugbear': 1.5}      # altezza sullo schermo in caselle; le altre 1,24
 MASSIMO = 1_500_000_000           # byte, una volta aperto lo zip
 
 

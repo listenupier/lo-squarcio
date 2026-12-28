@@ -14,7 +14,7 @@ test('ogni personaggio che si può creare ha corpo, pelle e abiti', () => {
     for (const p of c.pezzi) assert.ok(fs.existsSync(CASA + 'pezzi/' + p.nome + '.bin') && fs.existsSync(CASA + 'pezzi/' + (p.immagine || p.nome) + '.webp'), dove + p.nome);
     assert.equal(new Set(c.pezzi.map((p) => p.nome)).size, c.pezzi.length); n++;
   } });
-  assert.equal(n, 9 * 2 * 13 * 3 * 4);
+  assert.equal(n, Object.keys(R.RAZZE).length * 2 * 13 * 3 * 4);
 });
 test('chi non è una scheda completa resta alla figura dipinta', () => { assert.equal(P.veste({ razza: 'coboldo', classe: 'mago' }, R.ricetta({ razza: 'coboldo', classe: 'mago' })), null); });
 test('stesso nome, stesso aspetto; un cambio d\'abito cambia il corpo', () => {
