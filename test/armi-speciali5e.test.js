@@ -67,7 +67,7 @@ test('vantaggio al primo attacco, tiro pulito, scudo dei compagni',()=>{
  const v=(p,b,cre)=>DN.fontiVantaggio(p,b,p.attacchi[0],{creature:cre});
  const a=eroe(pg('ranger','elfo',['ramo_esilio'])),m=nemico(6,2);assert.ok(v(a,m,[a,m]).vantaggio);SP.dopoTiro(a,m,a.attacchi[0]);assert.ok(!v(a,m,[a,m]).vantaggio);
  const b=eroe(pg('ranger','umano',['lunga_attesa'])),q=nemico(3,2,'m2');assert.ok(!v(b,m,[b,m,q]).svantaggio);
- const pal=eroe(pg('paladino','umano',['giuramento_brond'])),al=Object.assign(eroe(pg('mago','umano'),2,3),{id:'b'});assert.equal(SP.caInPiu(al,[pal,al]),1);assert.equal(SP.caInPiu(pal,[pal,al]),0);
+ const pal=eroe(pg('paladino','umano',['giuramento_brond'])),al=Object.assign(eroe(pg('mago','umano'),2,3),{id:'b'});assert.equal(SP.caInPiu(al,[pal,al]),1);assert.equal(SP.caInPiu(pal,[pal,al]),0);pal.forma=1;assert.equal(SP.caInPiu(pal,[pal,al]),1);
  const t=eroe(pg('mago','umano',['manto_cancellati']));assert.ok(DN.fontiVantaggio(q,t,q.attacchi[0],{creature:[t,q]}).svantaggio);
 });
 test('protezioni: Il Primo Gettato, Piastre, Prima Scaglia, Corona di Campane',()=>{
@@ -116,7 +116,7 @@ const giocaCampagna=gruppo=>{
 };
 test('di norma si trovano solo le armi che hanno il loro modello, tutte, e solo in mano a chi le sa usare',()=>{
  assert.equal(C.armiAccese,false);assert.deepEqual(giocaCampagna([['guerriero','nano']]).trovate.sort(),[...SP.PRONTE].sort());
- assert.deepEqual(giocaCampagna([['ladro','elfo']]).trovate.sort(),['lunga_attesa','mazza_di_ceppi','vena_aperta','voce_ilvane'].filter(id=>SP.saUsare({classe:'ladro',razza:'elfo'},id)));
+ assert.deepEqual(giocaCampagna([['ladro','elfo']]).trovate.sort(),[...SP.PRONTE].sort().filter(id=>SP.saUsare({classe:'ladro',razza:'elfo'},id)));
 });
 test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
  C.armiAccese=true;
@@ -166,6 +166,20 @@ test('Voce di Ilvane: fasciata cura il compagno, slegata intontisce i nemici vic
  const fai=()=>scontro(eroe(pg('chierico','umano',['voce_ilvane'])),nemico(3,2),nemico(3,3,'m2'),nemico(7,7,'m3'),Object.assign(eroe(pg('mago','umano'),2,3),{id:'b',nome:'Bo',hp:5})),int=(s,id)=>s.creature[id].condizioni.some(x=>x.id==='fiaccato');
  const c=fai();colpo(c);assert.ok(c.creature.b.hp>5);assert.ok(!int(c,'m2'));
  const s=fai();muta(s);colpo(s);assert.equal(s.creature.b.hp,5);assert.ok(int(s,'m1')&&int(s,'m2')&&!int(s,'m3'));
+});
+test('Debito Breve: chi è ferito resta segnato; riscuotendo si ricompare accanto a lui, con vantaggio una volta sola',()=>{
+ const s=scontro(eroe(pg('ladro','umano',['debito_breve'])),nemico(3,2)),a=s.creature.a,m=s.creature.m1,v=()=>DN.fontiVantaggio(a,m,a.attacchi[0],{creature:Object.values(s.creature)}).vantaggio;
+ colpo(s);a.x=9;a.y=6;assert.ok(!v());const r=muta(s);assert.ok(Math.max(Math.abs(a.x-m.x),Math.abs(a.y-m.y))===1);assert.ok(r.eventi.some(e=>e.tipo==='teletrasporto'));assert.ok(v());colpo(s);assert.ok(!v());
+ const n=scontro(eroe(pg('ladro','umano',['debito_breve'])),nemico(6,2));muta(n);assert.equal(n.creature.a.x,2,'senza debito non si va da nessuna parte');
+});
+test('Giuramento di Brond: a scudo prende metà del colpo diretto al compagno accanto, una volta per giro',()=>{
+ const forte={attacchi:[{id:'x',nome:'x',tipo:'mischia',bonus:50,danno:[0,1,20],tipoDanno:'tagliente',portata:1,gittata:null}]};
+ const fai=apri=>{const p=eroe(pg('paladino','umano',['giuramento_brond']),4,2),s=scontro(nemico(3,2,'m1',forte),p,Object.assign(eroe(pg('mago','umano'),3,3),{id:'b',nome:'Bo'}));p.forma=apri;colpo(s,'b');return s};
+ const c=fai(0),s=fai(1);assert.equal(perso(c,'b'),20);assert.equal(perso(s,'b'),10);assert.equal(perso(s,'a'),10);colpo(s,'b');assert.equal(perso(s,'b'),30);
+});
+test('Registro Bruciato: aperto incendia chi sta accanto al bersaglio, compagni compresi, mai chi lancia',()=>{
+ const fai=apri=>{const s=scontro(eroe(pg('mago','umano',['registro_bruciato']),2,2),nemico(3,2),nemico(4,2,'m2'),nemico(7,2,'m3'),Object.assign(eroe(pg('ranger','umano'),3,3),{id:'b',nome:'Bo'}));if(apri)muta(s);const r=CB.azione(s,{tipo:'incantesimo',id:'dardo_fuoco',bersaglio:'m1'},{rng:()=>.8});assert.ok(r.ok,r.errore);return s};
+ const c=fai(0),s=fai(1);assert.ok(perso(c)>0&&!perso(c,'m2'));assert.equal(perso(s,'m2'),3);assert.equal(perso(s,'b'),3);assert.equal(perso(s,'m3'),0);assert.equal(perso(s,'a'),0);
 });
 test('Vena Aperta: aperta fa più Sangue e beve Vita una volta per turno, mai l\'ultima',()=>{
  const da=(hp,apri)=>{const s=scontro(eroe(pg('mago','umano',['vena_aperta']),2,2,{hp}),nemico(3,2));if(apri)muta(s);colpo(s);return s};

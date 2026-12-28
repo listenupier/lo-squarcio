@@ -147,8 +147,71 @@ def campana(F, g, slegata):
     for i, (s, l) in enumerate(((1, .30), (-1, .36))): t = np.linspace(0, 1, 11); F.tubo(np.stack([s * (.085 * k + .10 * t ** .7), .02 * np.sin(t * 7 + i), z + .12 - l * t ** 1.4], 1), .0130 * (1 - .4 * t), .0040, 'presa', 7)
     for i in range(5 + g * 2): a = i * 2 * np.pi / (5 + g * 2) + .2; F.cristallo((np.cos(a) * .104 * k, np.sin(a) * .104 * k, bordo - .012), (np.cos(a), np.sin(a), 1.1), .045 + .015 * g, .0115 + .001 * g, F.rng)
 
+# ---------- Debito Breve: un ago con trentuno tacche sul manico ----------
+def debito(F, g, riscosso):
+    r = .0145; F.asta(-.085, .055, r); F.presa(-.075, .045, r * 1.06); F.tornito([(-.128, 0), (-.124, .011), (-.108, .023), (-.092, .021), (-.082, r)]); z = .066
+    for i in range(5): F.anello(-.060 + i * .022, r * 1.26, .0045)      # le tacche contate a cinque a cinque
+    F.tubo([(-.074, 0, z + .012), (-.070, 0, z + .010), (-.030, 0, z), (0, 0, z), (.030, 0, z), (.070, 0, z + .010), (.074, 0, z + .012)], .0100 * np.array([.4, 1.2, .9, 1.3, .9, 1.2, .4]), .0110 * np.array([.4, 1.2, .9, 1.4, .9, 1.2, .4]), 'ferro', 10)
+    def ago(ang, lungo, largo, x0=0.): b = len(F.P); F.punta(0, lungo, largo, .0085, .55); F.gira(b, ang, 1); F.P[b:] = (np.array(F.P[b:]) + [x0, 0, z + .006]).tolist()
+    ago(0, .40, .0290 if not riscosso else .0250)
+    if not riscosso:   # i due aghi di lato stanno chiusi contro la lama
+        for s in (1, -1): F.rombo([(s * .020, 0, z + .01), (s * .030, 0, z + .05), (s * .027, 0, z + .13), (s * .016, 0, z + .19)], np.array([.004, .008, .006, .0005]), .0055, 'ferro')
+        for s in (1, -1): F.cristallo((0, s * .012, z), (0, s, 0), .014 + .004 * g, .013, F.rng)
+    else:   # si aprono a ventaglio; dal pomo pende la catena con le monete dei debitori
+        for s in (1, -1): ago(s * .52, .290, .0205, s * .020); ago(s * 1.02, .185, .0165, s * .032)
+        for s, a in ((1, .26), (-1, .26), (1, .78), (-1, .78)): F.cristallo((s * .020, 0, z + .020), (s * np.sin(a), 0, np.cos(a)), .070 + .022 * g, .0115 + .001 * g, F.rng)
+        t = np.linspace(0, 1, 9); P = np.stack([-.012 - .20 * t, .012 * np.sin(t * 7), -.130 - .055 * np.sin(t * np.pi * .8) - .03 * t], 1); F.catena(P, .0160, .0052)
+        for i in (3, 5, 8): c = P[i] + [0, 0, -.034]; q = np.linspace(0, 2 * np.pi, 13); F.tubo(np.stack([c[0] + .017 * np.cos(q), 0 * q + c[1], c[2] + .017 * np.sin(q)], 1), .0095, .0040, 'barra', 7)
+    if g == 3: F.ciuffo(z + .012, .020, .045, 4, 1.2, .0085)
+
+# ---------- Giuramento di Brond: un martello la cui testa si apre a scudo ----------
+def piastra_scudo(F, c, r0, r1, a, mezzo, g, spesso=.014):
+    k = np.linspace(-1, 1, 11); an = a + k * mezzo; R = r1 * np.cos(mezzo) / np.cos(k * mezzo) * (1 + .13 * np.maximum(0, 1 - np.abs(k) / .30)); d = np.stack([np.cos(an), np.sin(an)], 1); c = np.array(c); grado, F.g = F.g, min(max(F.g, 1), 2)
+    F.piastra(c + d * R[:, None], c + d * r0, spesso, .9, 1.3); F.g = grado; F.tubo([(c[0] + v * np.cos(a), 0, c[1] + v * np.sin(a)) for v in (r0 * .6, r0, r1 * .82, r1 * .90)], .011 * np.array([.8, 1, .8, .3]), .021 * np.array([.8, 1, .8, .3]), 'barra', 8)
+def brond(F, g, scudo):
+    r = .0170; z = .44; F.asta(-.20, z - .06, r); F.presa(-.15, .11, r * 1.05); T.calcio(F, -.20, r); F.anello(.20, r * 1.5, .013); F.anello(.30, r * 1.5, .013)
+    F.tornito([(z - .115, r), (z - .10, r * 1.6), (z - .075, r * 1.7), (z - .06, r * 1.4)])
+    if not scudo:   # blocchi di piastre serrate una sull'altra, più larghi verso la bocca
+        xs = np.array([-.1255, -.125, -.118, -.085, -.080, .055, .062, .100, .108, .150, .158, .1585]); h = np.array([0, .048, .056, .056, .044, .044, .054, .060, .074, .078, .070, 0]) * (1 + .05 * g); F.tubo(np.stack([xs, 0 * xs, z + 0 * xs], 1), h, h * .88, 'testa', 16, quadro=.34)
+        for a in np.arange(4) * np.pi / 2 + np.pi / 4:   # le piastre dello scudo, piegate lungo la testa
+            u, v = np.cos(a), np.sin(a); F.tubo([(-.095, v * .050, z + u * .056), (-.020, v * .046, z + u * .052), (.050, v * .048, z + u * .054), (.125, v * .066, z + u * .076)], .0130, .0100, 'barra', 7)
+        F.tubo([(x, 0, z) for x in (-.034, -.033, .010, .011)], np.array([.045, .053, .053, .045]) * (1 + .05 * g), np.array([.040, .047, .047, .040]) * (1 + .05 * g), 'ferro', 16, quadro=.38)
+        for s in (1, -1): F.cristallo((.0, s * .042, z), (0, s, 0), .020 + .010 * g, .020 + .002 * g, F.rng)
+        for a in np.arange(3 + 2 * g) * 2.4 if g else (): F.cristallo((.150, np.cos(a) * .040, z + np.sin(a) * .045), (1, np.cos(a) * .4, np.sin(a) * .4), .034 + .012 * g, .0135, F.rng)
+        F.punta(z + .055, (.05, .07, .09, .10)[g], .0145, .011, .9); return
+    c = (0, z + .03); n = 6
+    for i in range(n): piastra_scudo(F, c, .062, .285 + .010 * g, np.pi / 2 + (i + .0) * 2 * np.pi / n, .505, g)
+    b = len(F.P); F.tornito([(-.030, 0), (-.028, .040), (-.018, .070), (0, .078), (.018, .070), (.036, .046), (.050, .022), (.056, 0)], 'ferro', 18); F.gira(b, -np.pi / 2, 0); F.P[b:] = (np.array(F.P[b:]) + [0, 0, c[1]]).tolist()
+    q = np.linspace(0, 2 * np.pi, 31); F.tubo(np.stack([.150 * np.cos(q), 0 * q, c[1] + .150 * np.sin(q)], 1), .0085, .0215, 'barra', 7)
+    for i in range(n): a = np.pi / 2 + (i + .5) * 2 * np.pi / n; F.cristallo((.115 * np.cos(a), 0, c[1] + .115 * np.sin(a)), (np.cos(a), 0, np.sin(a)), .095 + .024 * g, .0155 + .001 * g, F.rng)
+    for s in (1, -1): F.cristallo((0, s * .040, c[1]), (0, s, .001), .026 + .008 * g, .022, F.rng)
+
+# ---------- Registro Bruciato: un bastone con quello che resta di un libro ----------
+def lastra(F, c, asse, largo, alto, spesso, nome):
+    """una copertina o un mazzo di pagine: c = metà del dorso, asse = verso cui si allarga (piano xz... o xy), alta lungo z"""
+    b = len(F.P); w = largo / 2; F.tubo([(w, 0, -alto / 2 - .001), (w, 0, -alto / 2), (w, 0, 0), (w, 0, alto / 2), (w, 0, alto / 2 + .001)], w * np.array([0, 1, 1, 1, 0]), spesso * np.array([0, 1, 1, 1, 0]), nome, 16, quadro=.30); F.gira(b, np.arctan2(asse[1], asse[0]), 2); F.P[b:] = (np.array(F.P[b:]) + c).tolist()
+def registro(F, g, aperto):
+    r = .0190; F.asta(-.66, .50, r, lambda t: 1 + .06 * np.sin(t * 12)); F.presa(-.11, .11, r * 1.08); F.tornito([(-.735, 0), (-.73, .009), (-.70, .019), (-.655, .0245), (-.648, .020)]); F.anello(.44, .029, .016); z = .72; A = .34
+    for s in (1, -1): F.tubo([(0, 0, .46), (s * .030, 0, .49), (s * .046, 0, .535), (s * .040, 0, .56)], .0100, .0100, 'ferro', 8)      # la forcella che regge il dorso
+    F.tubo([(0, 0, k) for k in (z - A / 2 - .03, z - A / 2 - .02, z, z + A / 2 + .02, z + A / 2 + .03)], .021 * np.array([.4, 1, 1, 1, .4]), .021 * np.array([.4, 1, 1, 1, .4]), 'ferro', 10)
+    if not aperto:   # chiuso con le cinghie
+        for y in (.036, -.036): lastra(F, (-.012, y, z), (1, 0), .255, A, .0100, 'ferro')
+        lastra(F, (0, 0, z), (1, 0), .222, A - .03, .029, 'corda')
+        for k in (-.085, .085): F.tubo([(-.030, 0, z + k - .012), (-.030, 0, z + k + .012)], .001, .001, 'barra', 4); b = len(F.P); q = np.array([(-.026, 0), (-.018, .049), (.10, .051), (.225, .047), (.238, 0), (.225, -.047), (.10, -.051), (-.018, -.049), (-.026, 0)]); F.tubo(np.stack([q[:, 0], q[:, 1], 0 * q[:, 0] + z + k], 1), .0050, .0135, 'presa', 7)
+        F.tubo([(.232, 0, z - .030), (.246, 0, z - .028), (.250, 0, z), (.246, 0, z + .028), (.232, 0, z + .030)], .010, .018, 'barra', 8)
+        for i in range(1 + 2 * g): a = (i - g) * .085; F.cristallo((.205, 0, z + a * .9), (1, .1 * (-1) ** i, .5), .045 + .014 * g, .0125, F.rng)
+        return
+    for s in (1, -1): lastra(F, (s * .012, 0, z), (s, -.30), .290, A, .0100, 'ferro')      # spalancato: si legge da davanti e da dietro
+    for s in (1, -1):
+        for i, a in enumerate((.42, .60, .84)): lastra(F, (s * .010, -.006, z + .010 * i - .01), (s * np.cos(a), -np.sin(a)), .250 - .035 * i, A - .05 - .03 * i, .0032, 'corda')
+        for k in (-.105, .105): F.tubo([(s * .285, -.070, z + k), (s * .275, -.085, z + k - .05), (s * .300, -.080, z + k - .12)], .0085, .0035, 'presa', 6)      # le cinghie saltate
+    for i in range(7 + 2 * g): x = (i / (6 + 2 * g) - .5) * 2; F.cristallo((x * .185, -.045 - .03 * abs(x), z + A / 2 - .075 - .02 * (i % 2)), (x * .45, -.05, 1), (.150 + .026 * g) * (1.25 - .55 * abs(x)) + .03 * (i % 2), .0190 + .0015 * g, F.rng)      # il fuoco che non smette
+    for x, k, q in ((-.24, .5, .27), (.10, -.4, .36), (.30, .7, .24), (-.08, -.8, .42)):      # le pagine che volano via
+        b = len(F.P); lastra(F, (-.030, 0, 0), (1, 0), .060, .085, .0016, 'corda'); F.gira(b, k, 1); F.P[b:] = (np.array(F.P[b:]) + [x, -.05, z + q]).tolist()
+
 FORME = {'ultima_consegna': (consegna, dict(asta=.23, lama=(.047, .17))), 'mazza_di_ceppi': (ceppo, dict(asta=.62)), 'vena_aperta': (vena, dict(asta=.82)),
-         'argano': (argano, dict(asta=1.1, lama=(.12, .50), presa2=-.30)), 'lunga_attesa': (attesa, dict(asta=1.65, lama=(.03, .26), presa2=0.)), 'voce_ilvane': (campana, dict(asta=.42))}
+         'argano': (argano, dict(asta=1.1, lama=(.12, .50), presa2=-.30)), 'lunga_attesa': (attesa, dict(asta=1.65, lama=(.03, .26), presa2=0.)), 'voce_ilvane': (campana, dict(asta=.42)),
+         'debito_breve': (debito, dict(asta=.16, lama=(.030, .40))), 'giuramento_brond': (brond, dict(asta=.62, lama=(.14, .30))), 'registro_bruciato': (registro, dict(asta=1.38))}
 for n, (f, d) in FORME.items():
     for i, coda in enumerate(('', '_b')): T.ARMI[n + coda] = dict(d, fa=(lambda f, i: lambda F, g: f(F, g, bool(i)))(f, i))
 

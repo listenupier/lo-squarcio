@@ -47,3 +47,4 @@ Richiesta di Pietro: «molti più tipi di armi» e potenziamenti che cambiano l'
 - Tutte le armature hanno `tratto` (un pregio e un difetto) in `js/dnd5e/data5e.js`; `ca_se` cambia la Classe Armatura secondo il colpo o i nemici accanto.
 - Argano (`avvolge`, `scarica`): i giri stanno in `usiSpeciali.giri`, al massimo tre. Lunga Attesa (`agguato`, `fermo`): la freccia parte in `muovi` di combat5e.js e usa la reazione; chi aspetta non cammina e non scatta. Voce di Ilvane (`rintocca`).
 - Simulatore: con `CREATI=1` serve `node -r eroi-creati.js simC.js`, altrimenti giocano i cinque eroi pronti (ora si ferma con un errore). `CLS=<classe>` sceglie la classe del primo eroe.
+- Debito Breve (`segna`, `riscuote`): il segnato sta in `usiSpeciali.segnato`, il salto avviene in `dopoForma`. Giuramento di Brond (`intercede`): metà del colpo passa a chi tiene lo scudo aperto. Registro Bruciato (`vampata`): danno fisso, brucia anche i compagni.
