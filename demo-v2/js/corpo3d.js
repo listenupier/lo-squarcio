@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20270117a';
+  const VERSIONE = '20270129a';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -380,7 +380,9 @@
     return { parti, presa2, foto };
   }
   /* le armi rifatte hanno un modello intero per grado, con metallo e rilievo veri (scripts/oggetti3d/ascia_viva.py); le altre hanno i gradi che si sommano e solo il colore */
-  const RIFATTE = new Set(['ascia_battaglia']);
+  const RIFATTE = new Set(['ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone']);
+  /* lame a due fili: in mano stanno un po' girate, così dall'alto si vede il piatto e non il taglio */
+  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45 };
   const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
   const armi = {}, armiAttese = {};
   function caricaArma(id, grado = 0) {
@@ -422,6 +424,8 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     if (luce) { m.emissiveMap = luce; m.emissive.setRGB(...tinta); m.emissiveIntensity = 1.9; }
     m.normalScale.set(1, -1); // immagini glTF: la riga 0 sta in alto
     m.onBeforeCompile = (sh) => {
+      // sulla mappa l'arma è grande pochi pixel: dove il rilievo cambia da un pixel all'altro il metallo si fa più opaco, altrimenti friggono puntini
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nvec3 salto=max(abs(dFdx(normal)),abs(dFdy(normal)));material.roughness=min(1.,material.roughness+.7*max(max(salto.x,salto.y),salto.z));');
       if (luce && tempra !== 'nuda') { // la pietra stessa prende il colore della tempra: dov'è lo dice la trasparenza della mappa di luce
         const k = Math.max(...tinta);
         sh.uniforms.uTinta = { value: new THREE.Vector3(...tinta.map((v) => v / k)) };
@@ -464,7 +468,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   const TEMPRE = { nuda: 0xffb45a, brace: 0xff6a24, sete: 0xd8283a, filo: 0xdfe8f2, fiele: 0x9ccc4e };
   /* luce della lumite nelle armi rifatte, in lineare */
   const LUMITE = { nuda: [1, 0.30, 0.045], brace: [1, 0.10, 0.015], sete: [0.80, 0.02, 0.035], filo: [0.42, 0.62, 0.85], fiele: [0.26, 0.60, 0.07] };
-  const ARMI = new Set(['ascia_battaglia', 'ascia_bipenne', 'spada_lunga', 'spadone']);
+  const ARMI = new Set([...RIFATTE, 'ascia_bipenne']);
   /* l'arma che il personaggio porta davvero; finché il suo modello manca, l'ascia del disegno */
   const armaDi = (a) => ({ id: a && ARMI.has(a.id) ? a.id : 'ascia_battaglia', grado: Math.max(0, Math.min(3, (a && a.grado) || 0)), tempra: (a && a.tempra) || 'nuda' });
 
@@ -480,12 +484,15 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     if (st.due) p = conDue(p);
     if (st.chino) p = unisci(p, chino(), dolce(st.chino) * (1 - dolce(m.corre)));
     const g = st.gesto;
+    let fa = '';
     if (g) {
       const tipo = GESTI[g.nome] || 'colpo', d = (g.avanti || 0) / kk, dMax = (g.dMax || 0) / kk, fam = K3[st.arma] && !K3[st.arma].ms ? st.arma : null;
       const tutto = tipo === 'colpo' ? COLPO.ms : K3[tipo] ? K3[tipo].ms : tipo === 'schiva' ? 760 : 900, ms = tipo === 'colpo' && g.nome === 'colpo3d' ? g.ms : g.t * tutto;
       const q = tipo === 'colpo' ? (fam ? colpoDi(fam, ms, d, dMax, st.due) : colpoVero(ms, d, dMax)) : K3[tipo] ? colpoDi(tipo, ms, 0, 0, st.due) : tipo === 'preso' ? preso(ms, 1, d, dMax) : tipo === 'schiva' ? schiva(ms, (g.lato || 0) / kk, 0.5 * (g.dMax || 0) / 0.4 / kk) : para(g.t, g.nome !== 'parata');
       p = unisci(p, q, dolce(Math.min(1, ms / (tipo === 'preso' ? 45 : 90), (tutto - ms) / 130)));
+      fa = tipo;
     }
+    if (st.sinistra && root.SQ_SCUDO3D) p = root.SQ_SCUDO3D.tieni(p, st.sinistra, fa, g ? g.t : 0, m.corre);
     // la mappa si guarda dall'alto: il mento sta più su che in un corpo vero, così il viso si vede
     p.testa = [(p.testa || [0, 0, 0])[0] - 17 - 9 * (1 - (m.corre || 0)) * (g ? 0 : 1), ...(p.testa || [0, 0, 0]).slice(1)];
     // manto: un peso appeso alle spalle, tirato da come si muove il petto
@@ -497,7 +504,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     return p;
   }
 
-  const API = { TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
+  const API = { DI_PIATTO, TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_CORPO3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

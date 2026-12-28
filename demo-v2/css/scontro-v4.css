@@ -276,6 +276,7 @@
  :root[data-ui=aaa] .sv4 .sv4-voce .sv4-ico{width:24px;height:24px}
  :root[data-ui=aaa] .sv4 .sv4-et small{font-size:10px}
  :root[data-ui=aaa] .sv4 .sv4-tel-pot .sv4-et small{display:none}
+ :root[data-ui=aaa] .sv4 .sv4-qui .sv4-et small{display:block} /* il prezzo di una scelta si legge sempre */
  :root[data-ui=aaa] .sv4 .sv4-voce[aria-pressed=true]::before{inset:3px -4px}
  .sv4-foglio{width:min(400px,60vw)}
 }

@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20271228b', CASA = 'art/persona3d/';
+  const VERSIONE = '20271228g', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -81,12 +81,28 @@
     }
     return g;
   }
+  /* gli stessi punti con molti triangoli in meno: basta per l'ombra a terra e per la sagoma dietro gli ostacoli. I punti vicini mossi dallo stesso osso diventano uno */
+  function leggero(g, passo = 0.03) {
+    const capo = new Map(), n = g.pos.length / 3, chi = new Uint32Array(n), ind = [], visti = new Set();
+    for (let i = 0; i < n; i++) {
+      const k = Math.round(g.pos[i * 3] / passo) + '|' + Math.round(g.pos[i * 3 + 1] / passo) + '|' + Math.round(g.pos[i * 3 + 2] / passo) + '|' + g.ossa[i * 4];
+      if (!capo.has(k)) capo.set(k, i);
+      chi[i] = capo.get(k);
+    }
+    for (let t = 0; t < g.ind.length; t += 3) {
+      const a = chi[g.ind[t]], b = chi[g.ind[t + 1]], c = chi[g.ind[t + 2]];
+      if (a === b || b === c || a === c) continue;
+      const k = [a, b, c].sort((x, y) => x - y).join();
+      if (!visti.has(k)) { visti.add(k); ind.push(a, b, c); }
+    }
+    return new g.ind.constructor(ind);
+  }
   /* tinta = colore che moltiplica l'immagine (la trasparenza resta) */
-  function dipingi(foglio, strati) {
-    const c = root.document.createElement('canvas'); c.width = foglio.W; c.height = foglio.H;
-    const k = c.getContext('2d');
+  function dipingi(foglio, strati, scala = 1) {
+    const c = root.document.createElement('canvas'); c.width = foglio.W * scala; c.height = foglio.H * scala;
+    const k = c.getContext('2d'); k.scale(scala, scala);
     // sotto le immagini piene il fondo è opaco: la luce di contorno (js/scena4.js) cerca i bordi trasparenti e non deve trovarli sulla stoffa
-    k.fillStyle = '#2a2622'; k.fillRect(0, 0, c.width, c.height);
+    k.fillStyle = '#2a2622'; k.fillRect(0, 0, foglio.W, foglio.H);
     strati.forEach((s, i) => {
       const [x, y, l] = foglio.posti[i];
       if (s.pelo) k.clearRect(x, y, l, l);
@@ -104,6 +120,13 @@
     o.setAttribute('skinIndex', new THREE.BufferAttribute(g.ossa, 4)); o.setAttribute('skinWeight', new THREE.BufferAttribute(g.pesi, 4, true)); o.setIndex(new THREE.BufferAttribute(g.ind, 1));
     return o;
   }
+  /* stessi dati sulla scheda grafica, altro elenco di triangoli */
+  function geometriaLeggera(THREE, geo, g) {
+    const o = new THREE.BufferGeometry();
+    for (const k in geo.attributes) o.setAttribute(k, geo.attributes[k]);
+    o.setIndex(new THREE.BufferAttribute(leggero(g), 1));
+    return o;
+  }
 
   /* ---------- come si veste ognuno: dalla ricetta (js/ricetta3d.js) ai pezzi che esistono davvero ---------- */
   const TINTE = { ferro: '#8d9098', sangue_secco: '#7d4a40', avorio: '#cdc3ae', cera: '#ac9b7c', nero_fumo: '#5c5a5e', muschio: '#74775f', ocra: '#a3875a', vino: '#7c4d55', notte: '#59637b', brace: '#96604a', viola_spento: '#6c6076', corteccia: '#7a6751', piombo: '#747d86' };
@@ -114,7 +137,7 @@
     elfo: { m: ['capelli_coda', 'capelli_indietro'], f: ['capelli_coda', 'capelli_treccia'], crini: ['cenere', 'nero', 'biondo'] },
     nano: { m: ['capelli_indietro', 'capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['rame', 'bruno', 'cenere'] },
     halfling: { m: ['capelli_corti', 'capelli_ricci'], f: ['capelli_treccia', 'capelli_coda'], crini: ['castano', 'bruno', 'rame'] },
-    gnomo: { m: ['capelli_corti'], f: ['capelli_caschetto', 'capelli_treccia'], crini: ['cenere', 'rame', 'castano'] },
+    gnomo: { m: ['capelli_corti'], f: ['capelli_treccia', 'capelli_coda'], crini: ['cenere', 'rame', 'castano'] },
     orco: { m: ['', 'capelli_coda'], f: ['capelli_coda', 'capelli_treccia'], crini: ['nero'] },
     tiefling: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_lunghi', 'capelli_coda'], crini: ['nero', 'bruno'] },
     dragonide: { m: [''], f: [''], crini: ['nero'] }
@@ -122,50 +145,53 @@
   /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
   function veste(a, ric, seme = 0) {
     if (!ric || !TESTE[a.razza]) return null;
-    const donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
-    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], pezzi = [{ nome: 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
-    if (a.razza !== 'dragonide') metti(donna ? 'ciglia' : 'ciglia_folte');
-    const b = ric.abito.base, bruno = '#8a7058', su = ha('cappuccio') && b !== 'corazza', chioma = scegli(T[s], 1);
+    const drago = a.razza === 'dragonide', scaglia = drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
+    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], pezzi = drago ? [] : [{ nome: 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
+    if (drago) metti('testa_drago', scaglia); else metti(donna ? 'ciglia' : 'ciglia_folte');
+    const b = ric.abito.base, bruno = '#8a7058', su = ha('cappuccio') && b !== 'corazza' && !drago, dorso = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia', 'collo_alto'].some(ha), // capelli lunghi e mantello si bucano a vicenda
+      liberi = dorso ? T[s].filter((c) => !/treccia|lunghi/.test(c)) : T[s], chioma = scegli(liberi.length ? liberi : ['capelli_coda'], 1);
     if (chioma && !su) metti(chioma, crini);
     if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); metti('barba_corta', crini); metti('baffi', crini); }
     else if (!donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
-    if (tratti.includes('corna')) metti('corna_toro'); else if (a.razza === 'dragonide') metti('corna_curve');
+    if (tratti.includes('corna')) metti('corna_toro'); 
     const ferro = '#b9b6b0', cotta = () => metti('maglia', '#cfcac4'), gambe = () => { metti('calzoni', b === 'corazza' ? '#a89c94' : '#b8a898'); metti('stivali', bruno); };
-    if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); if (['mago', 'warlock', 'ecomante'].includes(a.classe)) metti('cintura'); }
-    else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); metti('tracolla'); }
+    if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); if (a.classe === 'mago') metti('cintura'); const sopra = { mago: ['stola_rune'], stregone: ['stola_brace', 'collo_alto'], warlock: ['catene'], druido: ['talismani'], ecomante: ['campanelle'] }[a.classe] || []; for (const p of sopra) metti(p, p === 'stola_rune' ? '#e6dcc4' : undefined); }
+    else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); metti('tracolla'); metti('fusciacca', '#6a5442'); }
     else if (a.classe === 'monaco') { metti('camicia', tinta); gambe(); metti('fusciacca', '#7a3b34'); }
     else if (b === 'corazza') { cotta(); gambe(); metti('guanti', bruno); }
     else { metti('maglia', a.classe === 'bardo' ? '#c98a8a' : '#d8cfc4', 'farsetto'); gambe(); metti('guanti', bruno); }
     // il ferro va sopra la cotta; chi ha scelto cuoio o tunica non lo porta
     if (b === 'corazza') { if (ha('spallacci') || a.classe === 'guerriero') metti('spallacci', ferro); if (a.classe === 'guerriero') { metti('pettorale', ferro); metti('bracciali', ferro); } if (a.classe === 'paladino') { metti('schinieri', '#c9c2b2'); metti('bracciali', '#c9c2b2'); } }
-    if (ha('tabarro') || ha('stola')) { if (b !== 'tunica') metti('tabarro', tinta); }
+    if (ha('tabarro') || ha('stola')) { if (b !== 'tunica') metti(ha('mantello_lungo') ? 'tabarro_davanti' : 'tabarro', tinta); }
     if (ha('pelliccia')) metti('pelliccia', a.classe === 'druido' ? '#8a7a62' : '#8c7f74');
-    const telo = { guerriero: '#6f3d3a', paladino: '#e0d6c2', ranger: '#7d8262', bardo: '#8a4a58', ecomante: '#66707a' }[a.classe];
+    const telo = { guerriero: '#6f3d3a', paladino: '#4a5a72', ranger: '#7d8262', bardo: '#8a4a58', ecomante: '#66707a' }[a.classe];
     if (ha('mantello_lungo')) metti('mantello_lungo', telo); else if (ha('mantello_corto') || ha('mantellina')) metti('mantello_corto', telo);
     if (ha('faretra')) metti('faretra');
     if (['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
-    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia')) || ha('cappuccio_basso')) metti('cappuccio_giu', tinta);
-    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s }, pezzi };
+    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia') && !ha('collo_alto')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra'))) metti('cappuccio_giu', tinta);
+    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: { elfo: '#e2d2c6', dragonide: scaglia }[a.razza] }, pezzi };
   }
 
   /* un numero dal nome: gli stessi capelli e la stessa barba a ogni scontro, su tutti i telefoni */
   const seme = (nome) => { let h = 7; for (const c of String(nome || '')) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
-  const nome = (cosa) => [cosa.corpo, cosa.pelle.file, ...cosa.pezzi.map((p) => p.nome + (p.immagine ? '~' + p.immagine : '') + (p.tinta || ''))].join('+');
+  const nome = (cosa) => [cosa.corpo, cosa.pelle.file + (cosa.pelle.tinta || ''), ...cosa.pezzi.map((p) => p.nome + (p.immagine ? '~' + p.immagine : '') + (p.tinta || ''))].join('+');
 
   const attese = new Map();
   const una = (f, fa) => { if (!attese.has(f)) { const p = fa(CASA + f + '?v=' + VERSIONE); p.catch(() => attese.delete(f)); attese.set(f, p); } return attese.get(f); };
   const numeri = (f, leggi) => una(f, (u) => root.fetch(u).then((r) => { if (!r.ok) throw new Error('manca ' + f); return r.arrayBuffer(); }).then(leggi));
   const foto = (f) => una(f, (u) => new Promise((ok, no) => { const i = new root.Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('manca ' + f)); i.src = u; }));
+  /* sui telefoni la figura è alta poche centinaia di punti: mezza misura occupa un quarto della memoria */
+  const piccolo = () => Boolean(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
   /* che cosa = { corpo:'elfo_f', pelle:{file,tinta}, pezzi:[{nome, tinta}] } */
   async function carica(cosa) {
     const [corpo, base, pelle, ...resto] = await Promise.all([numeri('corpi/' + cosa.corpo + '.bin', leggiCorpo), numeri('pezzi/corpo.bin', leggiPezzo), foto('pelle/' + cosa.pelle.file + '.webp'),
       ...cosa.pezzi.map((p) => Promise.all([numeri('pezzi/' + p.nome + '.bin', leggiPezzo), foto('pezzi/' + (p.immagine || p.nome) + '.webp')]))]);
-    const strati = [{ pezzo: base, immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia)/.test(cosa.pezzi[i].nome) }))];
+    const strati = [{ pezzo: base, immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia|catene|stola_brace)/.test(cosa.pezzi[i].nome) }))];
     const g = monta(corpo, strati);
-    return { ...g, immagine: dipingi(g.foglio, strati), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri } };
+    return { ...g, immagine: dipingi(g.foglio, strati, piccolo() ? 0.5 : 1), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri } };
   }
 
-  const API = { leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, geometria, veste, seme, nome, carica };
+  const API = { leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, leggero, geometria, geometriaLeggera, veste, seme, nome, carica };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_PERSONA3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

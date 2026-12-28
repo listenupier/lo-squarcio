@@ -318,9 +318,10 @@ function iniziaCombattimento(S,lista,origine,variante){
   const st=L5().avvia(S,lista,origine,{attivi:att5,seed:Math.floor(SQ.rng()*1e9),variante});
   S.fase='combattimento';
   const nomi=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg').map(c=>c.nome);
-  log(S,`Combattimento tattico! ${nomi.join(', ')}.`,'mst','');
+  const luogo=st.scontro.esplora?(typeof module!=='undefined'?require('./content/esplora_v2.js'):root.SQ_ESPLORA_V2).LUOGHI[st.scontro.esplora.luogo]:null;
+  log(S,luogo?`${luogo.nome}. Le porte sono chiuse.`:`Combattimento tattico! ${nomi.join(', ')}.`,'mst','');
   const gruppi={};nomi.forEach(n=>{const k=n.replace(/ \d+$/,'');gruppi[k]=(gruppi[k]||0)+1});
-  flash(S,{k:'carta',tit:Object.entries(gruppi).slice(0,3).map(([k,n])=>n>1?`${k} ×${n}`:k).join(' · '),sub:nomi.length>1?`${nomi.length} nemici`:'',img:{mostro:st.nemici[0]&&st.nemici[0].id},tipo:origine,
+  flash(S,{k:'carta',tit:luogo?luogo.nome:Object.entries(gruppi).slice(0,3).map(([k,n])=>n>1?`${k} ×${n}`:k).join(' · '),sub:nomi.length>1?`${nomi.length} nemici`:'',img:luogo?null:{mostro:st.nemici[0]&&st.nemici[0].id},tipo:origine,
    nota:(variante&&variante.testo)||'',tratti:L5().trattiInCampo?L5().trattiInCampo(st):[]});
   if(L5().finito(S))fine5e(S);
   return;
@@ -699,11 +700,12 @@ function fine5e(S){
  const st=S.combat5e;if(!st)return;
  const vinto=st.scontro.esito==='vittoria';
  L5().riportaNeiPg(S);Object.values(S.pgs).forEach(p=>{if(is5ePg(p))ecoDaSan(p)});
+ if(vinto&&st.scontro.esplora&&S.c&&S.c.segni){const E5=typeof module!=='undefined'?require('./dnd5e/esplora5e.js'):root.SQ_ESPLORA5E;E5.segni(st.scontro).forEach(x=>S.c.segni[x]=1)}
  S.combat5e=null;
  /* «resistete»: chi si ritira non lascia bottino, e l'esperienza dipende da quanti ne avete abbattuti */
- const mostri=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg'),vivi=mostri.filter(c=>c.stato==='attivo').length,ritirati=vinto&&vivi>0;
- const O5=typeof module!=='undefined'?require('./dnd5e/obiettivi5e.js'):root.SQ_OBIETTIVI5E,quotaXp=O5.quotaXp(st.scontro,mostri.length-vivi,mostri.length),presi=ritirati?st.nemici.filter((n,i)=>st.scontro.creature['m'+(i+1)]?.stato!=='attivo'):st.nemici;
- if(ritirati)log(S,vivi===mostri.length?'È finita senza abbatterne nessuno: si ritirano con tutto quello che portavano.':`È finita: ${vivi===1?'uno si ritira':vivi+' si ritirano'} nel buio.`,'mst','');
+ const mostri=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg'),vivi=mostri.filter(c=>c.stato==='attivo').length,ritirati=vinto&&(vivi>0||!!st.scontro.esplora);
+ const O5=typeof module!=='undefined'?require('./dnd5e/obiettivi5e.js'):root.SQ_OBIETTIVI5E,quotaXp=O5.quotaXp(st.scontro,mostri.length-vivi,mostri.length),presi=ritirati?st.nemici.filter((n,i)=>{const c=st.scontro.creature['m'+(i+1)];return st.scontro.esplora?c&&c.stato!=='attivo':c?.stato!=='attivo'}):st.nemici;
+ if(ritirati&&!st.scontro.esplora)log(S,vivi===mostri.length?'È finita senza abbatterne nessuno: si ritirano con tutto quello che portavano.':`È finita: ${vivi===1?'uno si ritira':vivi+' si ritirano'} nel buio.`,'mst','');
  if(vinto){S.combat={nemici:presi.map(n=>({id:n.id,elite:!!n.elite,hp:0,max:1})),fiuto:0,merito:{...(st.scontro.merito||{})},origine:st.origine,xp5e:Math.round(st.xp5e*quotaXp),ordine:[],idx:0,round:1,guardia:{},copre:{},colpiR:{},legame:{}};vittoria(S)}
  else sconfitta(S);
 }

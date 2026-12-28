@@ -28,6 +28,7 @@ C.carica=(src)=>{
    (Array.isArray(e.segni)?e.segni:[]).forEach(s=>C.SEGNI[s]=1);
    if(typeof e.togliSegno==='string')C.SEGNI[e.togliSegno]=1;});}));
  if(LUC)LUC.segni().forEach(s=>C.SEGNI[s]=1);
+ const ESV=node?require('./content/esplora_v2.js'):root.SQ_ESPLORA_V2;if(ESV)ESV.segni().forEach(s=>C.SEGNI[s]=1);
  const V=src.SQ_VAULT||null;
  C.VAULT={capitoli:(V&&V.capitoli)||[],scene:{},finali:(V&&V.finali)||[],eventi:(V&&V.eventi)||[],segni:(V&&V.segni)||[],personaggi:(V&&V.personaggi)||[],strati:(V&&V.strati)||[]};
  (V&&V.scene||[]).forEach(sc=>{C.VAULT.scene[sc.id]=sc});

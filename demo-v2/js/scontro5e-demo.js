@@ -19,6 +19,7 @@
   const ST = req('./dnd5e/stanza5e.js', 'SQ_STANZA5E');
   const SR = req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
+  const ES = req('./dnd5e/esplora5e.js', 'SQ_ESPLORA5E');
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
   const ALB = req('./dnd5e/albero5e.js', 'SQ_ALBERO5E');
@@ -65,7 +66,10 @@
     oggetto_usato: 'È già stato usato.',
     nessun_oggetto: 'Nessun oggetto da usare entro 6 caselle.',
     niente_da_zittire: 'Serve contro chi prepara colpi: un capo, o chi ha un attacco speciale.',
-    oggetto_lontano: 'Devi starci accanto per usarlo.'
+    oggetto_lontano: 'Devi starci accanto per usarlo.',
+    porta_usata: 'Una porta per turno: la prossima la apri dopo.',
+    scegli: 'Scegliete che cosa fare.',
+    manca_pezzo: 'Manca ancora qualcosa: cercate nelle altre stanze.'
   };
   const SP = req('./dnd5e/armi-speciali5e.js', 'SQ_SPECIALI5E');
   const NOMI_CONDIZIONE = {
@@ -228,6 +232,7 @@
         if (cura) fai({ tipo: 'incantesimo', id: cura.id, bersaglio: aTerra.id, x: aTerra.x, y: aTerra.y });
       }
       const O = s.obiettivo && !s.obiettivo.perso ? s.obiettivo : null;
+      if (mio() && s.esplora) esploraDaSolo(demo, c, fai, mio, rng);
       const corre = O && O.tipo === 'raggiungi', arrivato = (q) => O.celle.some((z) => z.x === q.x && z.y === q.y);
       if (mio() && corre && !arrivato(c)) {
         const lontano = (q) => Math.min(...O.celle.map((z) => G.distanza(z, q)));
@@ -254,6 +259,26 @@
       if (mio() && s.turno.azione) fai({ tipo: 'schivata' });
     }
     if (!s.finito && CB.attivo(s) === c) bottone(demo, 'fine', { rng });
+  }
+
+  /* L'eroe che gioca da solo in un luogo a stanze: fa quello che ha accanto, poi va verso la meta più vicina.
+     Con un nemico in campo pensa prima a quello, a meno che non sia già accanto alla grata. */
+  function esploraDaSolo(demo, c, fai, mio) {
+    const s = demo.scontro, pericolo = () => lista(demo).some((o) => o.lato !== 'pg' && o.stato === 'attivo');
+    for (let k = 0; k < 6 && mio(); k++) {
+      const meta = ES.cose(s).find((o) => o.tipo === 'meta' && o.pronta && ES.accanto(c, o.celle));
+      if (meta && s.turno.azione) { if (fai({ tipo: 'esamina', id: meta.id })) continue; return; }
+      if (pericolo()) return;
+      const passi = CB.passiDisponibili(s, c), raggiunte = G.raggiungibili(s.mappa, lista(demo), c, passi);
+      let fatto = false;
+      for (const gruppo of ES.mete(s)) {
+        const qui = gruppo.find((o) => ES.accanto(c, o.celle) && (o.tipo === 'porta' ? !s.turno.porta : s.turno.azione));
+        if (qui) { fatto = fai(qui.tipo === 'porta' ? { tipo: 'apri', id: qui.id } : { tipo: 'esamina', id: qui.id, ...(qui.tipo === 'scelta' ? { via: 0 } : {}) }); break; }
+        const verso = gruppo.filter((o) => !ES.accanto(c, o.celle)).map((o) => vicinoA(s, c, o.celle, raggiunte)).filter(Boolean).sort((a, b) => a.quanto - b.quanto)[0];
+        if (verso) { fatto = fai({ tipo: 'muovi', a: { x: verso.x, y: verso.y } }); break; }
+      }
+      if (!fatto) return;
+    }
   }
 
   const ORDINE_ARCHETIPI = ['muro', 'ombra', 'corda', 'scintilla', 'segnato'];
@@ -347,7 +372,10 @@
     const s = demo.scontro;
     const luci = lista(demo).filter((c) => c.lato === 'pg' && c.stato === 'attivo')
       .map((c) => ({ x: c.x, y: c.y, raggioChiara: c.luce ? 5 : 2, raggioPenombra: Math.max(c.luce ? 9 : 4, c.scurovisione || 0) }));
-    return { luci, visibilita: MAP.calcolaVisibilita(s.mappa, luci) };
+    const visibilita = MAP.calcolaVisibilita(s.mappa, luci);
+    // scontri a stanze: una stanza scoperta la vedono tutti, una chiusa nessuno
+    if (s.esplora) for (let y = 0; y < s.mappa.rows; y++) for (let x = 0; x < s.mappa.cols; x++) { const i = y * s.mappa.cols + x; visibilita[i] = ES.scoperta(s, x, y) ? Math.max(1, visibilita[i]) : 0; }
+    return { luci, visibilita };
   }
 
   function opportunitaLungo(demo, c, percorso) {
@@ -530,6 +558,53 @@
     return fine(`${bers.nome} è lontano. Con ${demo.messaggio.replace(/ Tocca di nuovo per muoverti\.$/, '')} Tocca di nuovo per avvicinarti, poi colpiscilo.`);
   }
 
+  /* ---- Scontri a stanze: porte, punti da esaminare, meta (js/dnd5e/esplora5e.js) ----
+     Primo tocco: che cosa si sa e che cosa costa. Secondo: si fa. Da lontano il secondo tocco porta lì accanto. */
+  const perCento = (p) => `${Math.round(p * 100)}%`;
+  function dilloCosa(s, c, o) {
+    if (o.tipo === 'punto') return `${o.nome}: ${D5I.ABILITA[o.ab].nome}, ${perCento(ES.probabile(c, o))} di riuscire con calma. In fretta è sicuro, ma l'allarme sale di 2.`;
+    if (o.tipo === 'scelta') return `${o.nome}. ${o.testo}`;
+    if (o.tipo === 'guida') return `${o.nome} ${o.breve}. Chiederglielo costa l'azione.`;
+    return o.pronta ? `${o.nome}: ${o.breve}. Costa l'azione.` : o.senza;
+  }
+  function toccaLuogo(demo, c, cella, rng, fine) {
+    const s = demo.scontro, qui = (celle) => celle.some((q) => q.x === cella.x && q.y === cella.y);
+    const porta = s.esplora.porte.find((p) => !p.aperta && ES.visibilePorta(s, p) && qui([p])), cosa = !porta && ES.cose(s).find((o) => qui(o.celle));
+    if (!porta && !cosa) return ES.scoperta(s, cella.x, cella.y) ? null : fine('Lì non siete ancora entrati.');
+    const celle = porta ? [porta] : cosa.celle, dice = porta ? `La porta è chiusa. ${ES.dietro(s, porta)}` : dilloCosa(s, c, cosa);
+    if (ES.accanto(c, celle)) {
+      const conferma = stessaSelezione(demo.selezione, cella, 'luogo');
+      if (conferma) {
+        demo.selezione = null;
+        const r = CB.azione(s, porta ? { tipo: 'apri', id: porta.id } : { tipo: 'esamina', id: cosa.id }, { rng });
+        aggiungiLog(demo, r.eventi);
+        return fine(r.ok ? r.eventi.filter((e) => e.testo).slice(porta ? 1 : 0).map((e) => e.testo).slice(0, 2).join(' ') : ERRORI[r.errore] || 'Non si può.');
+      }
+      if (porta ? s.turno.porta : !s.turno.azione) { demo.selezione = null; return fine(porta ? ERRORI.porta_usata : ERRORI.nessuna_azione); }
+      if (cosa && cosa.tipo === 'meta' && !cosa.pronta) { demo.selezione = null; return fine(dice); }
+      if (cosa && cosa.tipo === 'scelta') { demo.selezione = null; return fine(`${dice} Scegliete fra i comandi.`); }
+      demo.selezione = { x: cella.x, y: cella.y, tipo: 'luogo' };
+      return fine(`${dice} Tocca di nuovo per ${porta ? 'aprirla' : cosa.tipo === 'punto' ? 'esaminare' : 'farlo'}.`);
+    }
+    const passi = CB.passiDisponibili(s, c), sel = demo.selezione, raggiunte = G.raggiungibili(s.mappa, lista(demo), c, passi);
+    if (sel && sel.tipo === 'muovi' && sel.perLuogo === G.chiave(cella.x, cella.y)) return versoCella(demo, c, { x: sel.x, y: sel.y }, raggiunte, rng, fine);
+    const q = vicinoA(s, c, celle, raggiunte);
+    demo.selezione = null;
+    if (!q) return fine(passi ? `${dice} Da qui non ci arrivi.` : `${dice} Hai finito i passi di questo turno.`);
+    versoCella(demo, c, q, raggiunte, rng, fine);
+    demo.selezione.perLuogo = G.chiave(cella.x, cella.y);
+    return fine(`${dice} Tocca di nuovo per ${ES.accanto(q, celle) ? 'andarci accanto' : 'avvicinarti: ci arrivi al prossimo turno'}.`);
+  }
+  /* la casella da raggiungere adesso per finire accanto a un posto, anche in più turni; null se non c'è strada */
+  function vicinoA(s, c, celle, raggiunte) {
+    const tutte = G.raggiungibili(s.mappa, Object.values(s.creature), c, s.mappa.cols * s.mappa.rows * 2);
+    const meta = [...tutte].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; }).filter((q) => ES.accanto(q, celle)).sort((a, b) => a.costo - b.costo || a.y - b.y || a.x - b.x)[0];
+    if (!meta) return null;
+    const via = G.percorso(tutte, meta);
+    for (let i = via.length - 1; i >= 0; i--) if (raggiunte.has(G.chiave(via[i].x, via[i].y))) return { ...via[i], quanto: meta.costo };
+    return null;
+  }
+
   function tocca(demo, cella, opts = {}) {
     const rng = opts.rng || Math.random;
     const s = demo.scontro;
@@ -547,6 +622,7 @@
     const { visibilita } = visibilitaPg(demo);
     const visto = (o) => mostrato(demo, visibilita, o);
     const nella = (celle) => celle.some((q) => q.x === cella.x && q.y === cella.y);
+    if (s.esplora && !demo.modo) { const r = toccaLuogo(demo, c, cella, rng, fine); if (r) return r; }
     const ogg = (s.oggetti || []).find((o) => !o.usato && (nella(o.celle) || (demo.modo === 'ogg:' + o.id && nella(o.zona))));
     if (ogg) return provaOggetto(demo, c, ogg.id, rng, fine);
     if (demo.modo && demo.modo.startsWith('ogg:')) demo.modo = null;
@@ -642,6 +718,13 @@
       const c = CB.attivo(demo.scontro);
       if (!c || c.lato !== 'pg' || c.stato !== 'attivo') return { demo, messaggio: demo.messaggio = ERRORI.non_puo_agire };
       return provaOggetto(demo, c, tipo.slice(4), rng, (messaggio) => { demo.messaggio = messaggio; return { demo, messaggio }; });
+    }
+    if (/^(por|esa|fre|sce):/.test(tipo)) {
+      demo.modo = null;
+      const [cosa, id, via] = tipo.split(':'), r = CB.azione(demo.scontro, cosa === 'por' ? { tipo: 'apri', id } : { tipo: 'esamina', id, fretta: cosa === 'fre', ...(via ? { via: Number(via) } : {}) }, { rng });
+      aggiungiLog(demo, r.eventi);
+      demo.messaggio = r.ok ? r.eventi.filter((e) => e.testo).slice(tipo.startsWith('por:') ? 1 : 0).map((e) => e.testo).slice(0, 2).join(' ') : ERRORI[r.errore] || 'Non si può.';
+      return { demo, messaggio: demo.messaggio };
     }
     if (tipo.startsWith('arm:')) {
       demo.modo = null;
@@ -739,6 +822,15 @@
     }
     out.push(...poteri, ...conCariche);
     for (const o of ST.elenco(s, c).filter((x) => x.vicino)) out.unshift({ k: 'ogg:' + o.id, n: o.nome, ok: o.ok, oggetto: true, bonus: o.bonus, d: o.bersagli.length ? `ora colpisce ${o.bersagli.length === 1 ? o.bersagli[0].nome : o.bersagli.length}` : 'ora non colpisce nessuno', desc: o.breve });
+    if (s.esplora) {
+      for (const o of ES.cose(s).filter((x) => ES.accanto(c, x.celle)).reverse()) {
+        const si = az && (o.tipo !== 'meta' || o.pronta);
+        if (o.tipo === 'punto') out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: `con calma: ${perCento(ES.probabile(c, o))}` }, { k: 'fre:' + o.id, n: 'Rovista in fretta', ok: si, luogo: true, d: 'sicuro, ma allarme +2' });
+        else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: az, luogo: true, d: v.d })));
+        else out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: o.breve });
+      }
+      for (const p of s.esplora.porte.filter((q) => !q.aperta && ES.accanto(c, [q]))) out.unshift({ k: 'por:' + p.id, n: 'Apri la porta', ok: !s.turno.porta, luogo: true, d: 'non costa l\'azione', desc: ES.dietro(s, p) });
+    }
     if (SR.lanterna(s) === c) for (const a of Object.values(s.creature).filter((o) => SR.puoPassare(s, c, o)).sort((p, q) => G.distanza(p, c) - G.distanza(q, c)).slice(0, 4)) out.push({ k: 'lan:' + a.id, n: `Lanterna a ${a.nome}`, ok: s.turno.bonus, bonus: true });
     if (s.regola === 'rumore') out.unshift({ k: 'chiama', n: 'Fatti sentire', ok: s.turno.bonus && SR.sentito(s) !== c, potere: true, bonus: true, d: 'i nemici cercano te' });
     if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
@@ -815,7 +907,8 @@
       pericolo: s.finito ? [] : ST.pericolo(s),
       avviso: s.finito ? '' : ST.avviso(s),
       obiettivo: OB.testo(s),
-      regola: SR.testo(s),
+      regola: s.esplora ? ES.allarme(s) : SR.testo(s),
+      luogo: ES.vista(s),
       meta: OB.segni(s),
       oggetti: s.finito ? [] : (s.oggetti || []).filter((o) => !o.usato).map((o) => ({ id: o.id, celle: o.celle, zona: o.zona, scelto: demo.modo === 'ogg:' + o.id })),
       luci,
