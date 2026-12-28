@@ -170,10 +170,10 @@ class Forma:
         for a in T:
             v = np.cross(P[a[1]] - P[a[0]], P[a[2]] - P[a[0]])
             if np.linalg.norm(v) < 1e-12: continue
-            m = N[list(a)]; a = a if v @ m.sum(0) > 0 else (a[0], a[2], a[1]); k = int(np.argmax(np.abs(N[list(a)] @ v))); s.I += [b + a[k], b + a[(k + 1) % 3], b + a[(k + 2) % 3]]   # per primo il vertice che guarda più dritto
+            m = N[list(a)]; a = a if v @ m.sum(0) > 0 else (a[0], a[2], a[1]); w = np.cross(P[a[1]] - P[a[0]], P[a[2]] - P[a[0]]); k = int(np.argmax(N[list(a)] @ w)); s.I += [b + a[k], b + a[(k + 1) % 3], b + a[(k + 2) % 3]]   # per primo il vertice che guarda più dritto
     def tubo(s, linea, ra, rb, nome, K=12, v=(0, 1), quadro=1., giri=1):
         """sezione a ellisse lungo una linea nel piano xz (o nello spazio): ra nel piano, rb lungo lo spessore"""
-        c = np.asarray(linea, float); n = len(c); ra = np.broadcast_to(ra, n); rb = np.broadcast_to(rb, n); t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); y = np.array([1., 0, 0]) if np.abs(t[:, 1]).mean() > .9 else np.array([0, 1., 0]); e2 = y - t * (t @ y)[:, None]; e2 /= np.linalg.norm(e2, axis=1, keepdims=True); e1 = np.cross(t, e2); a = np.linspace(0, 2 * np.pi, K + 1); ca, sa = (np.sign(k) * np.abs(k) ** quadro for k in (np.cos(a), np.sin(a)))
+        c = np.asarray(linea, float); n = len(c); ra = np.broadcast_to(ra, n); rb = np.broadcast_to(rb, n); t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); y = np.eye(3)[1 if np.abs(t[:, 1]).max() < .995 else 2 * int(np.abs(t[:, 0]).max() > np.abs(t[:, 2]).max())]; e2 = y - t * (t @ y)[:, None]; e2 /= np.linalg.norm(e2, axis=1, keepdims=True); e1 = np.cross(t, e2); a = np.linspace(0, 2 * np.pi, K + 1); ca, sa = (np.sign(k) * np.abs(k) ** quadro for k in (np.cos(a), np.sin(a)))
         P = c[:, None] + e1[:, None] * (ra[:, None] * ca)[..., None] + e2[:, None] * (rb[:, None] * sa)[..., None]; q = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); q = v[0] + (v[1] - v[0]) * q / q[-1]; x0, y0, w, h = FOGLI[nome]
         s.griglia(P, np.stack(np.broadcast_arrays((x0 + 2 + np.linspace(0, giri, K + 1)[None] * (w - 4)) / L, (y0 + 2 + (1 - q[:, None]) * (h - 4)) / L), -1))
     def cristallo(s, o, asse, l, r, rng, k=6):

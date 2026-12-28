@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bastoni, mazze, martelli, lance, archi e balestre nei quattro aspetti: art/armi3d/<id>_<grado>.glb
+"""Tutte le armi che non sono spade: bastoni, mazze, martelli, lance, archi, balestre, asce, falci, catene e guanti, nei quattro aspetti: art/armi3d/<id>_<grado>.glb
 Uso: python aste_vive.py [id[:grado] ...]    (numpy, scipy, pillow: niente Blender). Stesso formato di ascia_viva.py e spade_vive.py, da cui vengono gli attrezzi.
 Ogni arma è montata con pochi pezzi: tubi (aste, teste, anelli), lame a rombo (punte, alette) e cristalli. I materiali stanno su un foglio solo, rifatto per ogni arma alle sue misure.
 Metri; origine nella mano destra; z lungo l'asta verso la testa, x verso dove si colpisce, y lo spessore.
@@ -28,8 +28,8 @@ def legno(g):
     return f
 def corda(g):
     def f(s, U, Z, nuvole):
-        t = .5 + .5 * np.sin((U * 3 + Z / .010) * 2 * np.pi); s['met'][:] = 0; s['ruv'][:] = .7; s['D'] += t * .0006; s['col'][:] = np.float32([(.30, .24, .16), (.42, .36, .26), (.30, .27, .24), (.34, .13, .03)][g]) * (.45 + .6 * t)[..., None]
-        if g == 3: s['luce'][:] = .35 + .3 * t
+        t = .5 + .5 * np.sin((U * 3 + Z / .010) * 2 * np.pi); s['met'][:] = 0; s['ruv'][:] = .7; s['D'] += t * .0006; s['col'][:] = np.float32([(.30, .24, .16), (.42, .36, .26), (.30, .27, .24), (.20, .070, .014)][g]) * (.45 + .6 * t)[..., None]
+        if g == 3: s['luce'][:] = .05 + .50 * t ** 5
     return f
 def strati(s, g, X, Z, nuvole):
     """acciaio a strati, uguale a quello delle spade"""
@@ -49,7 +49,7 @@ def lama(g, larga, lungo, rng):
     def f(s, U, Z, nuvole):
         e = 1 - np.abs((U * 4) % 2 - 1); e = np.where((U * 4) % 2 < 1, (U * 4) % 1, 1 - (U * 4) % 1); X = e * larga; n1, n2 = strati(s, g, X, Z, nuvole); m = 1 - liscio(.26, .30, e); mola = nuvole(.0012, .2, 2)
         s['col'][:] = mischia(s['col'], np.float32([(.45, .44, .42), (.93, .92, .90), (.60, .60, .61), (.60, .60, .61)][g]) * (.80 + .25 * mola[..., None]), m * (.8 if g == 0 else 1)); s['ruv'][:] = mischia(s['ruv'], .28 + .12 * mola, m); k = np.exp(-((e - .28) / .03) ** 2); s['D'] -= k * .0005 - m * .0003
-        q = Z / lungo; incidi(s, g, np.abs(e - .74 - .10 * np.sin(Z / larga * 2.4)) * larga, liscio(.06, .10, q) * liscio(.92, .80, q), n2)
+        q = Z / lungo; fine = min(1, .045 / larga); onda = np.sin(Z / lungo * 2 * np.pi * max(1, round(lungo / larga * .4))); incidi(s, g, np.minimum(np.abs(e - .60 - .10 * onda), np.abs(e - .60 + .10 * onda) if larga > .09 else 9) * larga * fine if larga > .09 else np.abs(e - .74 - .10 * np.sin(Z / larga * 2.4)) * larga * fine, liscio(.06, .10, q) * liscio(.92, .80, q), n2)
         if g == 3:   # la pietra ha preso il filo
             nc = 170; semi = np.stack([rng.uniform(0, 4, nc), rng.uniform(0, lungo, nc)], 1); sc = np.array([larga, .55]); P = np.stack([(U * 4)[::2, ::2].ravel(), Z[::2, ::2].ravel()], 1); di, qi = cKDTree(semi * sc).query(P * sc, k=2); fm = U[::2, ::2].shape; su = lambda a, modo=Image.BILINEAR: np.asarray(Image.fromarray(a.reshape(fm).astype(np.float32)).resize(U.shape[::-1], modo)); u = semi[:, 0] % 2; es = np.where(u < 1, u, 2 - u); caso = rng.random(nc)
             vivo = su((es < .26 + .40 * semi[:, 1] / lungo + .15 * caso)[qi[:, 0]], Image.NEAREST); vivo = np.maximum(vivo, 1. * (e < .10)); tono = su(caso[qi[:, 0]], Image.NEAREST); costa = 1 - liscio(.0002, .0010, su(di[:, 1] - di[:, 0])); piano = su(((P - semi[qi[:, 0]]) * sc * rng.normal(0, .45, (nc, 2))[qi[:, 0]]).sum(1)); dietro = nd.distance_transform_edt(vivo > .5) * lungo / U.shape[0]
@@ -88,6 +88,23 @@ class Arma(Forma):
         if s.g == 3:
             for q, i0 in ((a, 3), (b, 4)): q[i0:-1:2] *= 1.24; q[i0 + 1:-1:2] *= .86
         s.rombo(np.stack([x + piega * t ** 2, 0 * t, z + lungo * t], 1), (a, b), np.maximum(spesso * (1 - .75 * t), .0004))
+    def piastra(s, filo, dorso, spesso, radice=.7, svaso=1.):
+        """lama larga (scure, falce): due facce fra la curva del filo e quella del dorso, nel piano xz. A 0 tacche, a +3 denti di pietra"""
+        f, d = np.array(filo, float), np.array(dorso, float); n = len(f); q = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(f, axis=0), axis=1))]); q /= q[-1]; v = f - d
+        if s.g == 0: f[n // 3] -= v[n // 3] * .09; f[2 * n // 3] -= v[2 * n // 3] * .06
+        if s.g == 3: f[2:-1:2] += v[2:-1:2] * .16; f[1:-1:2] -= v[1:-1:2] * .07
+        e = np.array([0, .14, .28, .52, .74, 1]); alto = np.array([.0004, .26 * spesso, .50 * spesso, .82 * spesso, spesso, radice * spesso + .0003]); x0, y0, w, h = V.FOGLI['lama']; XZ = f[:, None] + (d - f)[:, None] * np.stack([e, 1 - (1 - e) ** svaso], -1)[None]   # svaso: i fianchi della scure rientrano
+        for lato in (1, -1):
+            P = np.stack([XZ[..., 0], np.broadcast_to(lato * alto, XZ.shape[:2]), XZ[..., 1]], -1); N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-12); N = np.where(N[..., 1:2] * lato < 0, -N, N)
+            U = np.stack(np.broadcast_arrays((x0 + 2 + (e[None] / 4 + (0 if lato > 0 else .5)) * (w - 4)) / L, (y0 + 2 + (1 - q[:, None]) * (h - 4)) / L), -1); k = len(e); s.dato(P.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2), [t for i in range(n - 1) for j in range(k - 1) for t in ((i * k + j, (i + 1) * k + j, i * k + j + 1), (i * k + j + 1, (i + 1) * k + j, (i + 1) * k + j + 1))])
+    def scure(s, z, lungo, alto, x0=.016, spesso=.011, lato=1, giu=1.25):
+        """lama da scure: stretta all'asta, si apre verso il filo; giu allunga la barba in basso"""
+        t = np.linspace(-1, 1, 19); m = np.where(t < 0, giu, 1); k = lungo * (1 + .05 * s.g); s.piastra(np.stack([lato * (x0 + k * (1 - .30 * t ** 2)), z + alto * t * m * .5], 1), np.stack([lato * (x0 + 0 * t), z + alto * .20 * t], 1), spesso, .9, 1.9)
+    def sfera(s, c, r, nome='ferro', K=14): t = np.linspace(-np.pi / 2, np.pi / 2, 9); s.tubo([(c[0], c[1], c[2] + r * np.sin(k)) for k in t], r * np.maximum(np.cos(t), 0) * (np.abs(t) < 1.57), r * np.maximum(np.cos(t), 0) * (np.abs(t) < 1.57), nome, K)
+    def catena(s, punti, r=.0135, grosso=.0036):
+        """anelli ovali infilati uno nell'altro lungo i punti"""
+        for i, (a, b) in enumerate(zip(punti[:-1], punti[1:])):
+            a, b = np.array(a, float), np.array(b, float); d = (b - a); l = np.linalg.norm(d); d /= l; e = np.array([0, 1., 0]) if i % 2 else np.cross(d, [0, 1., 0]); q = np.linspace(0, 2 * np.pi, 11); s.tubo((a + b) / 2 + np.outer(np.cos(q), d) * l * .66 + np.outer(np.sin(q), e) * r * .72, grosso, grosso, 'barra' if s.g else 'ferro', 6)
     def gira(s, dal, ang, asse=2, c=(0, 0, 0)):
         """ruota i vertici aggiunti da `dal` in poi attorno a un asse (0 x, 1 y, 2 z)"""
         k, q = np.cos(ang), np.sin(ang); i, j = [(1, 2), (2, 0), (0, 1)][asse]; M = np.eye(3); M[i, i] = M[j, j] = k; M[i, j] = -q; M[j, i] = q; c = np.array(c, float); s.P[dal:] = ((np.array(s.P[dal:]) - c) @ M.T + c).tolist(); s.N[dal:] = (np.array(s.N[dal:]) @ M.T).tolist()
@@ -146,6 +163,7 @@ def lancia(F, g, a=-.72, b=.92, largo=.044, lungo=.255, r=.0165, picca=False, co
         for s in (1, -1): t = np.linspace(0, 1, 6); F.rombo(np.stack([s * (.012 + t * (.052 + .012 * g)), 0 * t, z - .012 + t ** 1.8 * (.030 + .014 * g)], 1), .0115 * (1 - t) + .0004, .0075 * (1 - t) + .0004)
     if g == 0 or g == 1: F.tubo([(0, 0, b - .16), (0, 0, b - .15), (0, 0, b - .10), (0, 0, b - .09)], *[r * np.array([.95, 1.25, 1.35, .95])] * 2, 'presa', 12)
     if g >= 2: F.artigli(b - .10, r * 1.05, .085, 4, .0050, 1.5)
+    if g == 2: [F.cristallo((d * r * .9, 0, b - .055 + collo * .1), (d, 0, .9), .070, .0115, F.rng) for d in (1, -1)]; [F.cristallo((0, d * r, b - .05), (0, d, 0), .012, .010, F.rng) for d in (1, -1)]
     if g == 3: F.ciuffo(b - .02, r, .095, 5, 1.5, .0095); F.ciuffo(b - .09, r, .055, 4, -1.4, .0075); F.cristallo((0, 0, a - .06), (.02, 0, -1), .07, .011, F.rng)
 def tridente(F, g):
     lancia_ = (-.70, .78); a, b = lancia_; r = .0168; F.asta(a, b, r); F.presa(-.12, .12, r * 1.05); F.tornito([(a - .09, 0), (a - .055, .009), (a - .005, .0205), (a + .03, .019), (a + .035, r)]); F.tornito([(b - .06, r * 1.05), (b - .05, r * 1.45), (b + .01, r * 1.5), (b + .035, r * 1.05), (b + .05, r * .6)]); F.anello(b - .062, r * 1.6, .012); W = .078 + .006 * g; t = np.linspace(-1, 1, 15)
@@ -160,7 +178,8 @@ def arco(F, g, h, fondo, r=.0150, riflesso=0., placche=False):
         for q in ((.36, .66) if g or placche else (.5,)): i = int(np.argmin(np.abs(t - s * q))); d = linea[i + 1] - linea[i - 1]; d /= np.linalg.norm(d); w = r * m[i]; F.tubo([linea[i] + d * k for k in (-.014, -.012, 0, .012, .014)], w * np.array([.80, 1.0, 1.05, 1.0, .80]), w * np.array([1.25, 1.52, 1.58, 1.52, 1.25]), 'barra', 10)
         i = -1 if s == 1 else 0; d = (linea[-1] - linea[-3]) * [1, 1, s] if s == 1 else (linea[0] - linea[2]); d = d / np.linalg.norm(d); p = linea[i]; F.tubo([p - d * .030, p - d * .026, p, p + d * .022 + [.006, 0, 0], p + d * .036 + [.016, 0, 0]], r * np.array([.50, .72, .66, .46, .02]), r * np.array([.60, .82, .72, .46, .02]), 'ferro' if g == 0 else 'barra', 9)
         if g >= 2:   # lama di guardia sul dorso del flettente, poi pietra
-            for q in (.24, .50) if g == 3 else (.24,): i = int(np.argmin(np.abs(t - s * q))); F.cristallo(linea[i] - [r * .35, 0, 0], (1, 0, s * .9), .056 if g == 2 else .088, .0125 if g == 2 else .0155, F.rng)
+            for q in (.24, .50): i = int(np.argmin(np.abs(t - s * q))); F.cristallo(linea[i] - [r * .35, 0, 0], (1, 0, s * .9), .058 if g == 2 else .088, .0125 if g == 2 else .0155, F.rng)
+        if g == 2 and s == 1: [F.cristallo((.012, d * r * 1.0, 0), (0, d, 0), .013, .013, F.rng) for d in (1, -1)]
         if g == 3: F.cristallo(p, (.55, 0, s * 1.), .085, .0105, F.rng); i = int(np.argmin(np.abs(t - s * .78))); F.cristallo(linea[i] - [r * .3, 0, 0], (1, 0, s * 1.2), .062, .0115, F.rng)
     e = linea[[0, -1]]; F.tubo([e[0] + [.004, 0, .010], e[0] * .5 + e[1] * .5 + [0, 0, e[0][2] * .5], (e[0] + e[1]) / 2, e[0] * .5 + e[1] * .5 + [0, 0, e[1][2] * .5], e[1] + [.004, 0, -.010]], .0026, .0026, 'corda', 6); c = (e[0] + e[1]) / 2; F.tubo([c + [0, 0, k] for k in (-.03, -.028, .028, .03)], .0040, .0040, 'presa', 7)
 def balestra(F, g, k=1., pesante=False, mano=False):
@@ -188,6 +207,61 @@ def balestra(F, g, k=1., pesante=False, mano=False):
         F.cristallo((0, y0 * .8, a + (b - a) * .30), (0, 1, .001), .022, .013, F.rng)
     if g == 3: [F.cristallo((d * W, 0, z0 - f), (d * 1, 0, .35), .060 * k ** .5, .0095, F.rng) for d in (1, -1)]; [F.cristallo((d * s * .8, -.004, b - .01), (d * .5, 0, 1), .070 * k ** .5, .0100, F.rng) for d in (1, -1)]
     F.gira(0, np.pi / 2)   # l'arco va di traverso, lo sgancio in basso (x)
+def testa_asta(F, z, r, k=1.):
+    """il ferro che abbraccia l'asta dove si innestano le lame"""
+    F.tornito([(z - .070 * k, r * 1.05), (z - .055 * k, r * 1.42), (z - .035 * k, r * 1.5), (z + .035 * k, r * 1.5), (z + .055 * k, r * 1.38), (z + .068 * k, r * .9), (z + .070 * k, 0)]); [F.anello(z + q * .052 * k, r * 1.62, .010) for q in (1, -1)]
+    for s in (1, -1): F.cristallo((0, s * r * 1.2, z), (0, s, 0), .014 * (1.3 if F.g == 3 else 1), .013, F.rng) if F.g > 1 else F.tubo([(0, s * r * 1.35, z), (0, s * r * 1.75, z), (0, s * r * 1.85, z)], *[np.array([.012, .010, 0])] * 2, 'barra', 9)
+def calcio(F, a, r): F.tornito([(a - .060, 0), (a - .052, r * .7), (a - .028, r * 1.5), (a - .004, r * 1.45), (a + .012, r)]); F.g == 3 and F.cristallo((0, 0, a - .045), (.02, 0, -1), .055, .013, F.rng)
+def ascia_bipenne(F, g):
+    r = .0175; a, z = -.44, .60; F.asta(a, z, r); F.presa(-.40, .10, r * 1.05); calcio(F, a, r); testa_asta(F, z, r, 1.25); [F.scure(z, .150, .270, .018, .0125, d, 1.12) for d in (1, -1)]; F.punta(z + .080, (.075, .100, .120, .130)[g], .0145, .010, .8)
+    if g == 3: F.ciuffo(z - .085, r * 1.1, .070, 5, -1.1, .0095); [F.cristallo((d * .040, 0, z + s * .040), (d * .55, 0, s), .085, .0115, F.rng) for d in (1, -1) for s in (1, -1)]
+def ascia_lancio(F, g):
+    r = .0150; F.asta(-.17, .27, r, lambda t: 1.05 - .10 * np.sin(t * np.pi)); F.presa(-.14, .08, r * 1.05); calcio(F, -.17, r); testa_asta(F, .27, r, .9); F.scure(.262, .120, .165, .014, .010, 1, 1.45); b = len(F.P); F.punta(0, .075, .0135, .010, .9, piega=-.012); F.gira(b, -np.pi / 2, 1); F.P[b:] = (np.array(F.P[b:]) + [-.014, 0, .27]).tolist()
+    if g == 3: F.ciuffo(.20, r * 1.1, .055, 5, -1.1, .0085); F.cristallo((0, 0, .325), (.1, 0, 1), .070, .0125, F.rng)
+def alabarda(F, g):
+    r = .0175; a, z = -.74, .92; F.asta(a, z, r); F.presa(-.12, .12, r * 1.05); F.presa(-.52, -.34, r * 1.05); calcio(F, a, r); testa_asta(F, z, r, 1.2); F.scure(z - .01, .150, .240, .018, .0115, 1, 1.35); F.punta(z + .075, .30, .026, .012, .45); t = np.linspace(0, 1, 9); F.rombo(np.stack([-.016 - .115 * t, 0 * t, z + .012 - .070 * t ** 2.2], 1), .022 * (1 - t) ** .8 + .0004, .010 * (1 - t) + .0004)
+    if g == 3: F.ciuffo(z - .080, r * 1.1, .075, 5, -1.1, .0095); F.ciuffo(z + .075, r * .8, .080, 4, 1.6, .0085)
+def falce_guerra(F, g):
+    r = .0175; a, z = -.74, .74; F.asta(a, z, r); F.presa(-.12, .12, r * 1.05); F.presa(-.50, -.32, r * 1.05); calcio(F, a, r); testa_asta(F, z, r, 1.1); t = np.linspace(0, 1, 23); c = np.stack([-.012 + .150 * t ** 2.3, z + .055 + .47 * t], 1); w = (.030 + .030 * np.sin(np.clip(t / .75, 0, 1) * np.pi / 2)) * np.clip((1 - t) / .30, 0, 1) ** .7 * (1 + .06 * g) + .0004; F.piastra(c + np.stack([w * .95, -w * .35], 1), c - np.stack([w * .55, -w * .20], 1), .0085, .15)
+    b = len(F.P); F.punta(0, .070, .0125, .009, .8, piega=.02); F.gira(b, -np.pi / 2.6, 1); F.P[b:] = (np.array(F.P[b:]) + [-.012, 0, z + .085]).tolist()
+    if g == 3: F.ciuffo(z + .055, r, .085, 6, 1.1, .010); F.ciuffo(z - .075, r * 1.1, .060, 4, -1.2, .0085)
+def falcetto(F, g):
+    r = .0165; F.asta(-.10, .10, r); F.presa(-.085, .085, r * 1.05); calcio(F, -.10, r); F.tornito([(.085, r), (.095, r * 1.4), (.125, r * 1.35), (.150, r * .85), (.155, 0)]); F.anello(.098, r * 1.6, .010); t = np.linspace(0, 1, 25); a = np.pi * (1.02 - 1.18 * t); R = .150; c = np.stack([R * .92 + R * np.cos(a), .185 + R * 1.05 * np.sin(a)], 1); n = np.stack([np.cos(a), np.sin(a)], 1); w = np.interp(t, [0, .10, .45, .8, 1], [.010, .018, .031, .021, .0004])[:, None] * (1 + .08 * g); F.piastra(c - n * w, c + n * w, .0080, .15); F.tubo([(-.004, 0, .12), (-.008, 0, .150), (-.011, 0, .180), (-.0105, 0, .20)], [.012, .012, .011, .0], [.011, .011, .009, .0], 'ferro', 9)
+    if g >= 2: F.cristallo((-.006, .008, .165), (0, 1, 0), .012, .011, F.rng); F.cristallo((-.006, -.008, .165), (0, -1, 0), .012, .011, F.rng)
+    if g == 3:
+        for i in (6, 10, 14, 18): F.cristallo((c[i][0] + n[i][0] * w[i][0] * .7, 0, c[i][1] + n[i][1] * w[i][0] * .7), (n[i][0] + .3 * n[i][1], 0, n[i][1] - .3 * n[i][0]), .055, .0105, F.rng)
+def mazzafrusto(F, g):
+    r = .0165; F.asta(-.17, .27, r); F.presa(-.14, .10, r * 1.05); calcio(F, -.17, r); F.tornito([(.25, r), (.26, r * 1.4), (.30, r * 1.35), (.325, r * .8), (.33, 0)]); F.anello(.262, r * 1.6, .011); t = np.linspace(0, 1, 7); p = np.stack([.125 * t ** 1.4, 0 * t, .330 + .165 * np.sin(t * np.pi * .60)], 1); F.catena(p, .0165, .0046); R = .058 * (1, 1.04, 1.08, 1.05)[g]; c = p[-1] + np.array([.030, 0, -R * .95]); F.sfera(c, R); N = 18; i = np.arange(N) + .5; f = np.arccos(1 - 2 * i / N); q = np.pi * (1 + 5 ** .5) * i
+    for d in np.stack([np.cos(q) * np.sin(f), np.sin(q) * np.sin(f), np.cos(f)], 1):
+        if g >= 2 and (g == 3 or d[2] > -2 and abs(d[1]) < .55): F.cristallo(c + d * R * .85, d, .052 if g == 2 else .075, .0125 if g == 2 else .0165, F.rng)
+        else: F.tubo([c + d * R * .92, c + d * R * 1.10, c + d * (R * 1.0 + (.030, .040, .042)[min(g, 2)])], *[np.array([.0135, .0105, .0004])] * 2, 'barra', 7)
+    if g == 3: F.ciuffo(.30, r, .055, 5, .9, .0085)
+def frusta(F, g):
+    r = .0165; F.asta(-.12, .10, r); F.presa(-.10, .09, r * 1.05); calcio(F, -.12, r); F.tornito([(.09, r), (.10, r * 1.4), (.125, r * 1.3), (.15, r * .75), (.155, r * .6)]); t = np.linspace(0, 1, 110); a = np.pi * (1 - 4.6 * t); R = .132 * (1 - .44 * t); x = .118 - .118 * np.exp(-t * 60); w = np.interp(t, [0, .5, 1], [.0135, .0115, .0045]); P = np.stack([.125 + R * np.cos(a), .020 * np.sin(t * 4.6 * np.pi) + .012 * (t - .5), .245 + R * np.sin(a)], 1); P[0] = (0, 0, .150); P[1] = (0, 0, .185); F.tubo(P, w, w, 'corda' if g == 3 else 'presa', 7, v=(0, 1))
+    for i in (12, 34, 58, 82): k = P[i] - P[i - 1]; k /= np.linalg.norm(k); F.tubo([P[i] + k * o for o in (-.009, -.008, 0, .008, .009)], *[w[i] * np.array([.9, 1.45, 1.6, 1.45, .9])] * 2, 'barra', 8); g >= 2 and F.cristallo(P[i], (P[i] - [.125, 0, .245]) * [1, 0, 1], .040 if g == 2 else .070, .0105 if g == 2 else .0135, F.rng)
+    k = P[-1] - P[-3]; k /= np.linalg.norm(k); F.cristallo(P[-1] - k * .006, k, .055 if g == 2 else .085, .010 if g == 2 else .013, F.rng) if g >= 2 else F.tubo([P[-1] - k * .006, P[-1] + k * .012, P[-1] + k * .050], *[np.array([.007, .0085, .0004])] * 2, 'barra', 7)
+def guanti_ferrati(F, g):
+    """un pugno di ferro chiuso attorno alla presa: l'avambraccio viene da -x, le nocche guardano +x, il dorso della mano destra sta a -y"""
+    q = np.array([-.235, -.232, -.20, -.15, -.10, -.072, -.068]); F.tubo([(x, 0, 0) for x in q], np.array([.052, .060, .057, .048, .041, .039, .034]), np.array([.045, .052, .049, .041, .034, .032, .028]), 'ferro', 16); [F.tubo([(x - .006, 0, 0), (x - .004, 0, 0), (x + .004, 0, 0), (x + .006, 0, 0)], k * np.array([.94, 1.06, 1.06, .94]), k * .86 * np.array([.94, 1.06, 1.06, .94]), 'barra', 16) for x, k in ((-.228, .059), (-.118, .0435))]
+    for i, x in enumerate((-.066, -.040, -.014)): F.tubo([(x, -.004, 0), (x + .002, -.004, 0), (x + .026, -.004, 0), (x + .031, -.004, 0)], .046 * np.array([.90, 1.04, 1.0, .90]), .034 * np.array([.90, 1.04, 1.0, .90]), 'ferro', 16, quadro=.55)
+    for z in (.034, .0115, -.0115, -.034):
+        F.tubo([(.010, -.020, z), (.030, -.024, z), (.048, -.016, z), (.056, .002, z), (.050, .020, z), (.032, .030, z), (.014, .030, z)], .0125 * np.array([.8, 1.05, 1.1, 1.0, 1.05, 1.0, .5]), .0118 * np.array([.8, 1.05, 1.1, 1.0, 1.05, 1.0, .5]), 'ferro', 9); F.tubo([(.034, -.027, z), (.050, -.024, z), (.055, -.0235, z)], *[np.array([.0125, .0120, .006])] * 2, 'barra', 8)
+        if g < 2: F.tubo([(.050, -.016, z), (.060, -.018, z), (.072 + .016 * g, -.020, z)], *[np.array([.0095, .0085, .0004])] * 2, 'barra', 7)
+        else: F.cristallo((.046, -.014, z), (1, -.15, z * 5), .050 if g == 2 else .085, .0110 if g == 2 else .0135, F.rng)
+    F.tubo([(-.030, .018, .040), (-.010, .030, .046), (.014, .038, .040), (.034, .040, .026), (.040, .040, .020)], .0130 * np.array([.8, 1.05, 1.0, .9, .4]), .0125 * np.array([.8, 1.05, 1.0, .9, .4]), 'ferro', 9)
+    if g >= 2: F.cristallo((-.014, -.034, 0), (0, -1, 0), .014 if g == 2 else .022, .019, F.rng)
+    if g == 3: [F.cristallo((-.150 - .035 * i, d * .010, s * .044), (-.75, d * .2, s), .080 - .012 * i, .0125, F.rng) for i in range(2) for s, d in ((1, 1), (-1, -1))]; [F.cristallo((-.165 - .04 * i, -.036, 0), (-.8, -1, 0), .060, .0125, F.rng) for i in range(2)]
+def fionda(F, g):
+    t = np.linspace(0, 1, 15); w = .0052
+    for s in (1, -1): F.tubo(np.stack([s * (.006 + .050 * np.sin(t * np.pi * .62) ** 1.3), 0 * t, .030 + .37 * t], 1), w, w, 'corda', 7); x = .006 + .050 * np.sin(np.pi * .62) ** 1.3; F.tubo([(s * x, 0, .385), (s * x, 0, .387), (s * x, 0, .408), (s * x, 0, .410)], *[np.array([.006, .0098, .0098, .006])] * 2, 'barra', 8)
+    q = np.linspace(0, 2 * np.pi, 17); F.tubo(np.stack([.019 * np.cos(q), 0 * q, -.024 + .024 * np.sin(q)], 1), .0050, .0050, 'presa', 7); F.tornito([(-.006, .006), (0, .0125), (.022, .0135), (.040, .0115), (.046, .006)], 'presa', 10); F.anello(.020, .0155, .009)
+    # la tasca di cuoio, aperta sui lati, con il colpo dentro
+    a = np.linspace(-1, 1, 15); F.rombo(np.stack([.056 * np.sin(a * np.pi / 2), 0 * a, .400 + .068 * np.cos(a * np.pi / 2)], 1), .0050, .036 * (1 - .75 * a ** 4) + .001, 'presa'); c = np.array([0, 0, .412]); R = .037
+    if g < 2: F.sfera(c, R, 'ferro'); [F.tubo([c + np.array(d) * R * .93, c + np.array(d) * R * 1.12, c + np.array(d) * R * 1.45], *[np.array([.011, .0085, .0004])] * 2, 'barra', 7) for d in ((0, 0, -1), (.8, 0, -.6), (-.8, 0, -.6), (0, 1, 0), (0, -1, 0), (.55, .7, -.45), (-.55, -.7, -.45), (.55, -.7, -.45), (-.55, .7, -.45))] if g else None
+    else:
+        F.sfera(c, R * .72, 'pietra', 9); n = 11 if g == 2 else 15; i = np.arange(n) + .5; f = np.arccos(1 - 1.55 * i / n); q = np.pi * (1 + 5 ** .5) * i
+        for d in np.stack([np.cos(q) * np.sin(f), np.sin(q) * np.sin(f), -np.cos(f)], 1): F.cristallo(c + d * R * .45, d, .040 if g == 2 else .062, .0145, F.rng)
+    if g == 3: [F.cristallo((s * .054, 0, .395), (s, 0, -.5), .050, .0095, F.rng) for s in (1, -1)]
 Arma.rombi = lambda s, n: 4 * 2 * (15 if s.g in (0, 3) else 9)   # quanti vertici ha aggiunto l'ultima punta
 
 # asta, testa e lama in metri: servono a dare alle trame la grandezza giusta
@@ -197,6 +271,8 @@ ARMI = {
  'lancia': dict(fa=lancia, asta=1.64, lama=(.045, .255)), 'giavellotto': dict(fa=lambda F, g: lancia(F, g, -.50, .42, .027, .125, .0145, collo=.24), asta=.92, lama=(.028, .125)), 'picca': dict(fa=lambda F, g: lancia(F, g, -.80, 1.18, .025, .40, .0180, True), asta=2.0, lama=(.026, .40), presa2=-.42), 'tridente': dict(fa=tridente, asta=1.48, lama=(.022, .24)),
  'arco_corto': dict(fa=lambda F, g: arco(F, g, .52, .20, .0150, .035), asta=1.1, presa2=0.), 'arco_lungo': dict(fa=lambda F, g: arco(F, g, .80, .20, .0160), asta=1.65, presa2=0.), 'arco_composito': dict(fa=lambda F, g: arco(F, g, .60, .25, .0170, .11, True), asta=1.25, presa2=0.),
  'balestra_mano': dict(fa=lambda F, g: balestra(F, g, 1.0, mano=True), asta=.36, lama=(.011, .05)), 'balestra_leggera': dict(fa=lambda F, g: balestra(F, g, 1.0), asta=.76, lama=(.011, .05), presa2=.20), 'balestra_pesante': dict(fa=lambda F, g: balestra(F, g, 1.18, True), asta=.9, lama=(.011, .05), presa2=.22),
+ 'ascia_bipenne': dict(fa=ascia_bipenne, asta=1.04, lama=(.15, .29), presa2=-.30), 'ascia_lancio': dict(fa=ascia_lancio, asta=.44, lama=(.12, .20)), 'alabarda': dict(fa=alabarda, asta=1.66, lama=(.10, .28), presa2=-.42), 'falce_guerra': dict(fa=falce_guerra, asta=1.48, lama=(.085, .50), presa2=-.40),
+ 'falcetto': dict(fa=falcetto, asta=.20, lama=(.06, .50)), 'mazzafrusto': dict(fa=mazzafrusto, asta=.44), 'frusta': dict(fa=frusta, asta=.22), 'guanti_ferrati': dict(fa=guanti_ferrati, asta=.2), 'fionda': dict(fa=fionda, asta=.2, lama=(.04, .15)),
 }
 
 def fai(nome, g):
