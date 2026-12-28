@@ -11,6 +11,7 @@
   const FUOCHI = LAMPADE + 2; // 0 la luce del luogo, poi le lampade, per ultimo il lampo di un colpo o di una magia
   const CORPI = 12;          // figure che fanno ombra
   const OMBRE = 5;           // strato di three per le sagome d'ombra: la telecamera del gioco non le vede
+  const BASSO = 0.5;         // un lume posato a terra illumina come se stesse qui: raso al suolo ogni ciuffo d'erba farebbe lame d'ombra
   const ALTO = 4;            // quota massima scritta nella mappa delle altezze, in caselle
   const MARGINE = 4;         // caselle attorno al campo coperte dalla mappa delle altezze
   /* un gradino per ogni livello di resa di js/board3d.js: si spegne prima la sfocatura, poi l'alone, poi le ombre del fuoco */
@@ -83,6 +84,8 @@
     float nF(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hF(i),hF(i+vec2(1.,0.)),f.x),mix(hF(i+vec2(0.,1.)),hF(i+vec2(1.,1.)),f.x),f.y);}`;
   /* da mettere in cima agli shader di pavimento, arredi, figure e acqua */
   const GLSL = `
+    // dove sta chi guarda. three.js 149 lascia cameraPosition a zero nei MeshLambertMaterial: riflessi e nebbia nascerebbero dal centro del campo
+    #define OCCHIO (-(viewMatrix[3].xyz*mat3(viewMatrix)))
     uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform sampler2D uOmbre;uniform sampler2D uChiuso;uniform sampler2D uVive;uniform vec4 uArea;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;uniform vec3 uChiave;uniform vec3 uCalda;uniform vec3 uFredda;uniform vec3 uLampo;uniform float uAria;uniform float uBagna;uniform float uPortata;uniform float uVecchi;uniform float uGrana;uniform float uHdr;
     ${RUMORE}
     vec2 areaF(vec2 p){return (p-uArea.xy)*uArea.zw;}
@@ -119,7 +122,7 @@
     // sulle figure la fiamma scalda ma lascia riconoscere i colori veri
     vec3 tintaF(int i,float f){vec3 c=coloreF(i,f);return mix(c,vec3(max(c.r,max(c.g,c.b)))*vec3(1.,.93,.84),i==0?.35:.22);}
     // nebbia accesa attorno alle lampade: la somma esatta della luce lungo lo sguardo, dalla telecamera al punto p
-    vec3 nebbiaF(vec3 p){vec3 d=normalize(p-cameraPosition),t=vec3(0.);
+    vec3 nebbiaF(vec3 p){vec3 d=normalize(p-OCCHIO),t=vec3(0.);
       for(int i=1;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;vec3 v=p-f.xyz;float oltre=dot(v,d);v-=d*oltre;float l2=dot(v,v),s=exp(-l2*3.)/sqrt(l2+.03);if(s<.01)continue;
         vec2 dove=(f.xyz+v).xz;float fumo=uFine>1.5?.55+.9*nF(dove*1.3+vec2(uTempoF*.10,uTempoF*.06))*nF(dove*2.9-uTempoF*.08)*2.:1.;
         t+=coloreF(i,.25)*f.w*s*smoothstep(-.3,.9,oltre)*3.14*fumo;}
@@ -142,7 +145,31 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     // da pendenza e assi della superficie alla direzione vera in cui guarda quel punto
     vec3 fotoN(vec2 p,vec3 U,vec3 V,vec3 N,float forza){p=(p*2.-1.)*forza;return normalize(U*p.x+V*p.y+N*sqrt(max(.05,1.-dot(p,p))));}`;
   /* suolo e pareti: scrive pelle, colore, ruvido, nR come farebbe la pietra calcolata */
-  const FOTO_SUOLO = ({ due, pezze }) => `
+  /* quello che la foto non ha e il luogo sì. Usa dritto, vMondo, colore, nR, mR; feltro e griglia vogliono i riquadri (pezze) */
+  const SEGNI = {
+    // scacchiera di marmo consumata, una lastra per casella: fughe sporche, vene sottili, macchie d'umido
+    marmo: `vec2 cM=vMondo.xz+uMisura*.5,iM=floor(cM),oM=.5-abs(fract(cM)-.5);float sM=fract(sin(dot(iM,vec2(12.98,78.23)))*43758.5),scuroM=mod(iM.x+iM.y,2.),bM=min(oM.x,oM.y);
+    vec2 wM=vMondo.xz*(sM<.5?vec2(1.,-1.):vec2(1.))+sM*17.;wM+=1.1*vec2(nF(wM*1.4),nF(wM*1.4+9.));float vM=smoothstep(.022,.0,abs(nF(wM*vec2(.7,2.1))-.5))+.6*smoothstep(.014,.0,abs(nF(wM*vec2(2.6,1.1)+5.)-.47)),liso=smoothstep(.3,.75,nF(vMondo.xz*.9+27.)*.75+nF(vMondo.xz*4.)*.25);
+    vec3 pM=mix(vec3(.19,.182,.168),vec3(.052,.050,.054),scuroM)*(.8+.35*sM);pM=mix(pM,scuroM>.5?vec3(.15,.145,.135):vec3(.085,.08,.08),clamp(vM,0.,1.)*.65);
+    pM=mix(pM,colore*mix(.8,.42,scuroM),liso*.5)*mix(.35,1.,smoothstep(.008,.03,bM+.012*nF(vMondo.xz*9.)));colore=mix(colore,pM,dritto);
+    nR=normalize(nR+vec3((fract(sM*7.)-.5),0.,(fract(sM*13.)-.5))*.10*dritto);`,
+    // grate di ferro: piattine fitte e traversi tondi, sotto c'è il vuoto
+    griglia: `vec2 gG=vMondo.xz*vec2(9.,3.),gF=abs(fract(gG)-.5);float bordoG=smoothstep(.07,.09,min(oZ.x,oZ.y)),sbarra=max(smoothstep(.27,.33,gF.x),smoothstep(.40,.43,gF.y)),buco=dritto*step(.5,sorte)*bordoG*(1.-sbarra);
+    float spondaG=dritto*step(.5,sorte)*bordoG*sbarra;nR=normalize(nR+vec3((fract(gG.x)-.5)*-1.6*smoothstep(.27,.40,gF.x),0.,0.)*spondaG*(1.-smoothstep(.40,.43,gF.y)));colore=mix(colore,colore*1.25,spondaG)*mix(1.,.03,buco);
+    // teste dei bulloni agli angoli di ogni lamiera
+    vec2 bG=oZ-.11;float bul=length(bG),bullone=dritto*smoothstep(.034,.026,bul);nR=normalize(nR+vec3(bG.x,0.,bG.y)*bullone*14.);colore*=1.-.6*dritto*smoothstep(.052,.036,bul)*(1.-bullone);`,
+    // strati di feltro cuciti: ogni pezza di un colore spento, punti di filo lungo il bordo, pieghe larghe
+    feltro: `float tF=fract(sorte*5.7);vec3 tintaP=tF<.28?vec3(1.25,.62,.52):tF<.52?vec3(1.15,.98,.66):tF<.76?vec3(.78,.76,.86):vec3(1.12,1.02,.92);
+    colore=mix(colore,chiaroreV(colore)*tintaP*mix(.72,1.15,smoothstep(.25,.75,nF(vMondo.xz*1.4+sorte*30.))),dritto);
+    float dF=min(oZ.x,oZ.y),lungoF=oZ.x<oZ.y?vMondo.z:vMondo.x,filoF=dritto*smoothstep(.013,.007,abs(dF-.055))*smoothstep(.30,.38,abs(fract(lungoF*8.)-.5)+.12);
+    colore=mix(colore*mix(.55,1.,smoothstep(.0,.05,dF)),vec3(.30,.26,.19),filoF*.8);
+    vec2 pF=vMondo.xz*1.7+sorte*9.;float gF0=nF(pF),gFx=nF(pF+vec2(.12,0.))-gF0,gFz=nF(pF+vec2(0.,.12))-gF0;nR=normalize(nR-vec3(gFx,0.,gFz)*2.6*dritto);`,
+    // polvere chiara di cristallo nelle conche, e i solchi corti e obliqui dei picconi
+    polvere: `vec2 qS=vMondo.xz*vec2(2.1,5.2)+vec2(vMondo.z*1.3,0.);vec2 iS=floor(qS),fS=fract(qS)-.5;float cS=fract(sin(dot(iS,vec2(41.3,289.1)))*4375.5),solco=dritto*step(.45,cS)*smoothstep(.42,.25,abs(fS.x))*smoothstep(.20,.02,abs(fS.y+(cS-.7)*.5));
+    nR=normalize(nR+vec3(0.,0.,sign(fS.y+(cS-.7)*.5)*solco*.9));colore*=1.-.35*solco;
+    float cade=dritto*smoothstep(.40,.72,nF(vMondo.xz*.8+13.)*.6+nF(vMondo.xz*3.7)*.2+(1.-mR.a)*.3);colore=mix(colore,vec3(.235,.232,.245)*(.8+.4*grana),cade*.75);`
+  };
+  const FOTO_SUOLO = ({ due, pezze, segno }) => `
     float dritto=step(.5,nB.y);vec3 mU=dritto>.5?vec3(uAssi.x,0.,uAssi.y):nP.x>nP.z?vec3(0.,0.,1.):vec3(1.,0.,0.),mV=dritto>.5?vec3(-uAssi.z,0.,-uAssi.w):vec3(0.,1.,0.);
     vec2 qM=vec2(dot(vMondo,mU),-dot(vMondo,mV));float piano=dritto>.5?0.:2.;vec2 qA=qM/(dritto>.5?uMatS.x:2.6);
     vec4 mR=texture(uMatR,vec3(qA,piano));colore=fotoC(qA,piano);
@@ -155,6 +182,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     // foglie, conchiglie e spigoli chiarissimi si abbassano: il suolo resta ricco ma non ruba l'occhio alle figure
     float acceso=chiaroreV(colore);colore*=mix(1.,.13/max(acceso,.13),.7);
     pelle=mR.a;nR=fotoN(mR.xy,mU,mV,nB,1.15);
+    ${SEGNI[segno] || ''}
     float conca=smoothstep(.45,.08,pelle),orma=smoothstep(.5,.75,nF(vMondo.xz*.42+11.));
     colore*=mix(1.,vTinta,.3+.7*uMatS.z)*mix(.74,1.2,smoothstep(.2,.8,nF(vMondo.xz*.29+31.)))*mix(1.,.6,conca);
     // vene di lumite color osso: linee sottili che girano nella roccia, più larghe dove la pietra è incavata
@@ -172,7 +200,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     nR=normalize(mix(nR,fotoN(mR.xy,mU,mV,nB,1.),ha*.7));}`;
   /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight. foto: null o { due } */
   const LUCE_SCENA = (pavimento, foto) => `
-    {vec3 nB=normalize(vNorma+1e-5),vista=normalize(cameraPosition-vMondo),nR=nB,colore;float ruvido,ferro=0.,ao=1.;
+    {vec3 nB=normalize(vNorma+1e-5),vista=normalize(OCCHIO-vMondo),nR=nB,colore;float ruvido,ferro=0.,ao=1.;
     vec2 qG=nP3(nB,vMondo);float macchia=strati(qG),grana=nF(qG*41.)*.6+nF(qG*97.)*.4;
     ${pavimento ? `
     ${foto ? FOTO_SUOLO(foto) : `
@@ -202,13 +230,16 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     ao=clamp(lume0/rif0,.05,1.15);float fine=texture2D(uPietra,qP/3.1).r;
     // rilievo: venature e trefoli stanno già nella texture, qui prendono spessore
     vec3 pX=dFdx(vMondo),pY=dFdy(vMondo),r1=cross(pY,nB),r2=cross(nB,pX);float det=dot(pX,r1),alt=lume0*2.2+fine*.5*(sasso+.4*metallo);
-    nR=normalize(abs(det)*nB-sign(det)*(dFdx(alt)*r1+dFdy(alt)*r2)*(.010*legno+.012*corda+.022*sasso+.006*metallo));
+    // carne: pieghe che girano attorno e grinze fitte; osso: solchi per il lungo. Il rilievo è tutto qui
+    vec2 qC=qG+.35*vec2(nF(qG*2.3),nF(qG*2.3+7.));float piega=abs(nF(qC*vec2(3.1,8.))-.5)*2.,grinza=abs(nF(qC*vec2(19.,11.))-.5)*2.,solco=abs(nF(vec2(qG.x*17.,qG.y*2.6))-.5)*2.;
+    alt+=carne*(sqrt(piega)*2.6+grinza*.8)+osso*sqrt(solco)*1.3;
+    nR=normalize(abs(det)*nB-sign(det)*(dFdx(alt)*r1+dFdy(alt)*r2)*(.010*legno+.012*corda+.022*sasso+.006*metallo+.018*carne+.011*osso));
     float ruggine=smoothstep(.42,.66,macchia+.25*(grana-.5)),vena=nF(vec2(qG.x*3.,qG.y*46.))*.5+nF(vec2(qG.x*38.,qG.y*4.))*.5;
     colore=legno*mix(vec3(.105,.070,.044),vec3(.205,.148,.098),smoothstep(.25,.75,macchia))*(.72+.55*vena)
       +corda*mix(vec3(.270,.200,.120),vec3(.390,.310,.200),macchia)
       +sasso*mix(vec3(.120,.113,.105),vec3(.230,.218,.200),macchia)*(.45+fine*1.35)
-      +osso*mix(vec3(.300,.250,.175),vec3(.480,.430,.340),macchia)*(.8+.3*vena)
-      +carne*mix(vec3(.110,.030,.030),vec3(.240,.085,.075),macchia)
+      +osso*mix(vec3(.205,.160,.105),vec3(.400,.350,.265),macchia)*(.5+.5*smoothstep(0.,.35,solco))*(.8+.3*vena)
+      +carne*mix(mix(vec3(.070,.026,.022),vec3(.165,.070,.056),macchia),vec3(.225,.140,.110),smoothstep(.5,.85,piega)*.45)*(.35+.65*smoothstep(0.,.3,piega))
       +verde*mix(vec3(.050,.062,.026),vec3(.110,.120,.055),macchia)
       +metallo*mix(vec3(.460,.450,.435),vec3(.090,.036,.016),ruggine*.8);
     // gli accenti già dipinti (sigilli, stoffe rosse, lamiere) restano del loro colore
@@ -272,12 +303,12 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     outgoingLight=esciF(ariaF(luce,qui));outgoingLight*=1.+rumore(gl_FragCoord.xy)*.05*uGrana;}`;
   /* corpi veri: miniature dei nemici senza figura dipinta e personaggi 3D animati (corpo). Volumi veri, stessa luce del suolo */
   const LUCE_VOLUME = (corpo) => `
-    {vec3 nM=normalize(vNorma+1e-5),vistaM=normalize(cameraPosition-vPosto);if(dot(nM,vistaM)<0.)nM=-nM;float filo=pow(1.-max(dot(nM,vistaM),0.),3.);vec3 base=lineare(texture2D(map,vUv).rgb);
+    {vec3 nM=normalize(vNorma+1e-5),vistaM=normalize(OCCHIO-vPosto);if(dot(nM,vistaM)<0.)nM=-nM;float filo=pow(1.-max(dot(nM,vistaM),0.),3.);vec3 base=lineare(texture2D(map,vUv).rgb);
     ${corpo ? `// il chiaroscuro del disegno dà il rilievo di pelliccia, pieghe e barba
     float h0=chiaroreV(texture2D(map,vUv).rgb);vec3 pX=dFdx(vPosto),pY=dFdy(vPosto),r1=cross(pY,nM),r2=cross(nM,pX);float det=dot(pX,r1);
     nM=normalize(abs(det)*nM-sign(det)*(dFdx(h0)*r1+dFdy(h0)*r2)*.010);base=pow(mix(vec3(chiaroreV(base)),max(base,0.),1.2),vec3(1.25))*1.55+.002;` : 'base=mix(chiaroreV(base)*vec3(1.05,1.,.92),base,.6)*.85+.012;'}
     float alto=smoothstep(-.02,.5,vQuota);vec4 cotte=texture2D(uOmbre,areaF(vPiede));
-    vec3 luce=base*(uFredda*.30*(.6+.4*nM.y)+mix(uFredda,vec3(1.,.86,.7),.6)*${n(GRAFICA.schiarita)}*2.2*max(dot(nM,vistaM),0.));
+    vec3 luce=base*(uFredda*.30*(.6+.4*nM.y)+mix(uFredda,vec3(1.,.86,.7),.6)*${n(GRAFICA.schiarita)}*3.8*max(dot(nM,vistaM),0.));
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
       float c=i==0?chiaveF(vPosto,f):morbidaF(caloF(vPosto,f.xyz,f.w));if(c<.004)continue;c*=mix(.35,1.,cottaF(cotte,i));
       vec3 dir=normalize(f.xyz-vPosto),t=tintaF(i,c)*c*${n(GRAFICA.figure)};float nl=dot(nM,dir);
@@ -289,7 +320,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
   /* materiali fisici di three (armi con rilievo, ruvidezza e metallo): si usano i loro valori, ma le luci sono quelle della scena.
      Il colore che emettono può superare 1 e allora brilla */
   const LUCE_FISICA = `
-    {vec3 nM=normalize((vec4(normal,0.)*viewMatrix).xyz),vistaM=normalize(cameraPosition-vPosto),base=diffuseColor.rgb;float ruv=clamp(roughnessFactor,.12,1.),met=metalnessFactor;
+    {vec3 nM=normalize((vec4(normal,0.)*viewMatrix).xyz),vistaM=normalize(OCCHIO-vPosto),base=diffuseColor.rgb;float ruv=clamp(roughnessFactor,.12,1.),met=metalnessFactor;
     vec3 f0=mix(vec3(.04),base,met),opaco=base*(1.-met);
     vec3 luce=opaco*uFredda*.30+reflectedLight.indirectSpecular+totalEmissiveRadiance;
     #ifndef USE_ENVMAP
@@ -302,7 +333,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     outgoingLight=esciF(ariaF(luce,vPosto));}`;
   /* acqua e sangue: onde vere nelle normali, cielo e luna riflessi, e le lanterne che si allungano in scie tremanti */
   const LUCE_ACQUA = `
-    {vec3 p=vec3(vP.x,uQuotaA,vP.y),vistaA=normalize(cameraPosition-p);vec2 q=vec2(dot(vP,uAssi.xy),dot(vP,uAssi.zw))+40.;float ta=uTempo*uLento;
+    {vec3 p=vec3(vP.x,uQuotaA,vP.y),vistaA=normalize(OCCHIO-p);vec2 q=vec2(dot(vP,uAssi.xy),dot(vP,uAssi.zw))+40.;float ta=uTempo*uLento;
     #define ONDA(k) (nF((k)*vec2(1.1,2.6)+vec2(ta*.22,ta*.30))*.6+nF((k)*vec2(2.7,6.1)+vec2(-ta*.35,ta*.25))*.3+nF((k)*vec2(7.,13.)+vec2(ta*.5,-ta*.4))*.1)
     float e=.05,h0=ONDA(q);vec2 pend=vec2(ONDA(q+vec2(e,0.))-h0,ONDA(q+vec2(0.,e))-h0)/e*.17;
     vec3 N=normalize(vec3(-(uAssi.x*pend.x+uAssi.z*pend.y),1.,-(uAssi.y*pend.x+uAssi.w*pend.y))),R=reflect(-vistaA,N);R.y=abs(R.y);
@@ -478,6 +509,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     V.materie = (geo, atlante, nuovi) => {
       const pezzi = nuovi ? null : geo.userData.pezzi;
       uniformi.uVecchi.value = pezzi ? 1 : 0;
+      if (geo.attributes.materia) return; // arredi ricchi: ogni faccia sa già di che cosa è fatta
       if (pezzi) {
         const m = new Float32Array(geo.attributes.position.count);
         for (const p of pezzi) m.fill(daNome(p.n), p.da, p.da + p.v);
@@ -533,7 +565,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       uniformi.uPortata.value = lungo * 1.45;
       for (let i = 1; i <= LAMPADE; i++) {
         const l = lampade[i - 1], vivo = fermo ? 1 : tremolio(t * 0.8, i + 2);
-        if (l) { f[i].set(l.x, l.y, l.z, GRAFICA.lampioni * V.dove.lumi * vivo); aloni[i - 1].material.uniforms.uF.value = 0.9 * vivo; } else f[i].set(0, -9, 0, 0);
+        if (l) { f[i].set(l.x, Math.max(l.y, BASSO), l.z, GRAFICA.lampioni * V.dove.lumi * vivo); aloni[i - 1].material.uniforms.uF.value = 0.9 * vivo; } else f[i].set(0, -9, 0, 0);
       }
       const L = f[FUOCHI - 1], eta = lampo ? (ora - lampo.da) / lampo.ms : 1;
       if (lampo && eta < 1 && !fermo) L.set(lampo.x, lampo.y, lampo.z, eta < 0 ? 0 : lampo.forza * Math.min(1, eta * 12) * (1 - eta) * (1 - eta)); else { L.set(0, -9, 0, 0); if (eta >= 1) lampo = null; }
@@ -586,9 +618,9 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     // ombre degli arredi davanti a ogni lampada: 7 punti della fiamma per 22 passi, così il bordo si allarga con la distanza
     const mOmbre = passata({ tQ: { value: null }, uA: uniformi.uArea, uL: { value: Array.from({ length: LAMPADE }, () => new THREE.Vector4()) } }, `${quotaG}uniform vec4 uL[${LAMPADE}];
       float una(vec2 p,vec4 l){if(l.w<=0.)return 1.;float s=0.,caso=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-        for(int k=0;k<7;k++){float a=float(k)*.8976;vec3 m=l.xyz+(k==6?vec3(0.):vec3(cos(a)*.11,0.,sin(a)*.11));float ch=0.,lungo=distance(p,m.xz);
+        for(int k=0;k<7;k++){float a=float(k)*.8976;vec3 m=l.xyz+(k==6?vec3(0.):vec3(cos(a)*.2,0.,sin(a)*.2));m.y+=.12;float ch=0.,lungo=distance(p,m.xz);
           for(int i=0;i<22;i++){float t=(float(i)+caso)/22.;vec2 v=mix(p,m.xz,t);if(distance(v,l.xz)<.5||t*lungo<.04)continue;ch=max(ch,smoothstep(.0,.10,q(v)-mix(.02,m.y,t))*smoothstep(0.,.6,distance(v,l.xz)-.45));}
-          s+=1.-ch;}
+          s+=1.-ch*mix(1.,.3,smoothstep(.9,2.8,lungo));} // lontano il rimbalzo riempie: niente lame di luce tra due casse
         return s/7.;}
       void main(){vec2 p=vU/uA.zw+uA.xy;gl_FragColor=vec4(una(p,uL[0]),una(p,uL[1]),una(p,uL[2]),una(p,uL[3]));}`);
     // buio di contatto: quanta parte del cielo è coperta dagli arredi vicini
@@ -599,7 +631,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       const o = { type: THREE.UnsignedByteType, depthBuffer: false };
       if (!cotte) { cotte = new THREE.WebGLRenderTarget(640, 640, o); chiusi = new THREE.WebGLRenderTarget(512, 512, o); }
       mOmbre.uniforms.tQ.value = mChiuso.uniforms.tQ.value = quote.texture;
-      for (let i = 0; i < LAMPADE; i++) { const l = lampade[i]; mOmbre.uniforms.uL.value[i].set(l ? l.x : 0, l ? l.y : 0, l ? l.z : 0, l ? 1 : 0); }
+      for (let i = 0; i < LAMPADE; i++) { const l = lampade[i]; mOmbre.uniforms.uL.value[i].set(l ? l.x : 0, l ? Math.max(l.y, BASSO) : 0, l ? l.z : 0, l ? 1 : 0); }
       const prima = renderer.getRenderTarget();
       stendi(mOmbre, cotte); stendi(mChiuso, chiusi);
       renderer.setRenderTarget(prima);

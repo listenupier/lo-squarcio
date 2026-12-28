@@ -1633,7 +1633,7 @@
       }
       return out;
     }
-    const veste = () => (state.v4 && !S4().scena(state.stratoV4).prestito ? 'v4' : ''); // strato non ancora disegnato: arredi di sempre, vestiti di pietra
+    const veste = () => (state.v4 ? S4().veste(state.stratoV4, Boolean(viva)) : ''); // strato non ancora disegnato: arredi ricchi se ci sono, o quelli di sempre vestiti di pietra
     /* verso chi guarda; dall'alto le figure sono già sdraiate e svaniscono soltanto */
     function asseCaduta() {
       if (state.v4) { const a = S4().assi(state.giro); return new THREE.Vector3(a.vx, 0, a.vz); }

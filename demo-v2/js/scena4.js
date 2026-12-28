@@ -14,6 +14,9 @@
   /* strato non ancora disegnato, acceso lo stesso nello stile v4 (Pietro, 24 dic; ?strati=pronti li lascia com'erano): pietra di uno strato già fatto,
      il suo vecchio sfondo in grigio e i suoi vecchi arredi, che vesteScena spoglia del colore */
   const inPrestito = (s) => ({ prestito: true, lastre: SCENE[s % 2].lastre, da: s % 2 });
+  /* strati in prestito con gli arredi ricchi di scripts/arredi3d (cuoci.py --ricco, art/arredi/strato_NNr.js): si vedono con la luce viva */
+  const RICCHI = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const veste = (s, viva) => (!scena(s).prestito ? 'v4' : viva && RICCHI.includes(s | 0) ? 'r' : '');
   const scena = (s) => SCENE[s | 0] || inPrestito(s | 0);
   const acceso = (strato, search) => STRATI.includes(strato | 0) || new URLSearchParams(search || '').get('strati') !== 'pronti';
   const nomeStrato = (s) => 'strato-' + String((s | 0) + 1).padStart(2, '0');
@@ -234,7 +237,7 @@
           ${o.pavimento ? 'diffuseColor.a*=1.-smoothstep(2.4,4.6,fuori);' : ''}
           #include <output_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : 'A') + (o.viva ? 'V' + (o.viva.foto ? 'F' + (o.viva.foto.due ? 2 : '') + (o.viva.foto.pezze || '') : '') : '');
+    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : 'A') + (o.viva ? 'V' + (o.viva.foto ? 'F' + (o.viva.foto.due ? 2 : '') + (o.viva.foto.pezze || '') + (o.viva.foto.segno || '') : '') : '');
     return mat;
   }
 
@@ -338,7 +341,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, OTTO, conOtto, latoOtto, tagliaOtto, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
+  const API = { SCENE, STRATI, RICCHI, veste, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, OTTO, conOtto, latoOtto, tagliaOtto, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

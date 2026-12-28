@@ -78,32 +78,6 @@
    }
   }
  },
- "dirty_carpet": {
-  "titolo": "Dirty Carpet",
-  "pagina": "https://polyhaven.com/a/dirty_carpet",
-  "autori": [
-   "Rohit Seervi"
-  ],
-  "licenza": "CC0 1.0",
-  "originali": {
-   "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_diff_1k.jpg",
-    "md5": "97c0a4b94e5660c117cc511b240aa3b3"
-   },
-   "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_nor_gl_1k.jpg",
-    "md5": "f6835454628831b0d8feceba6202e7a1"
-   },
-   "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_rough_1k.jpg",
-    "md5": "c2862c2725bddaa3ad6bbf5eb0ccb9d8"
-   },
-   "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_disp_1k.jpg",
-    "md5": "4d4ea1aebe2aa8616c8d70aa52658f68"
-   }
-  }
- },
  "hessian_230": {
   "titolo": "Hessian 230",
   "pagina": "https://polyhaven.com/a/hessian_230",
@@ -157,33 +131,6 @@
    }
   }
  },
- "metal_grate_rusty": {
-  "titolo": "Metal Grate Rusty",
-  "pagina": "https://polyhaven.com/a/metal_grate_rusty",
-  "autori": [
-   "Dimitrios Savva",
-   "Rob Tuytel"
-  ],
-  "licenza": "CC0 1.0",
-  "originali": {
-   "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_diff_1k.jpg",
-    "md5": "96ca939eb6dd637959ee64d1a03bb2ab"
-   },
-   "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_nor_gl_1k.jpg",
-    "md5": "54183a92d9fa896d15042a7b30ba5e7f"
-   },
-   "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_rough_1k.jpg",
-    "md5": "5e0e02466a962b25f5b40de7297442d9"
-   },
-   "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_disp_1k.jpg",
-    "md5": "78a3649540788ee0dd09641c88d7fa25"
-   }
-  }
- },
  "metal_plate_02": {
   "titolo": "Metal Plate 02",
   "pagina": "https://polyhaven.com/a/metal_plate_02",
@@ -233,34 +180,6 @@
    "Displacement": {
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/monastery_stone_floor/monastery_stone_floor_disp_1k.jpg",
     "md5": "7d1584a58edf3527d8f5056f7af53fd8"
-   }
-  }
- },
- "moon_dusted_03": {
-  "titolo": "Moon Dusted 03",
-  "pagina": "https://polyhaven.com/a/moon_dusted_03",
-  "autori": [
-   "Greg Zaal",
-   "Jenelle van Heerden",
-   "Rico Cilliers"
-  ],
-  "licenza": "CC0 1.0",
-  "originali": {
-   "Diffuse": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_diff_1k.jpg",
-    "md5": "ab17ed057bf8d2c7b8cf4d68ae1e6756"
-   },
-   "nor_gl": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_nor_gl_1k.jpg",
-    "md5": "e0cba43e68c59449d0e6e415653692c7"
-   },
-   "Rough": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_rough_1k.jpg",
-    "md5": "8595d543a1db84c5fa62754295e196f9"
-   },
-   "Displacement": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_dusted_03/moon_dusted_03_disp_1k.jpg",
-    "md5": "8d6e08e46031035c71494d1e8e134b35"
    }
   }
  },

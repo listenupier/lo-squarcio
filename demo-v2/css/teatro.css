@@ -118,6 +118,8 @@
 /* parole */
 #teatro .te-dida{position:absolute;left:0;right:0;bottom:0;z-index:130;padding:34px 7% max(14px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(8,7,6,.94) 34%);opacity:0;pointer-events:none;transition:opacity .25s;color:#e4dac2;font-family:"Noto Serif",Georgia,serif}
 #teatro .te-dida.on{opacity:1}
+/* in basso a destra c'è «Esplora»: la frase non ci finisce sotto */
+#teatro:not(.te-esplora):not(.te-cinema):not(.te-vicino) .te-dida{padding-right:104px}
 #teatro .te-dida b{display:block;font:italic 400 15px/1.2 "Playfair Display","Noto Serif",Georgia,serif;color:#e0948a;margin-bottom:3px}
 #teatro .te-dida p{margin:0;font-size:clamp(16px,1.35vw,22px);line-height:1.4}
 #teatro .te-resto{opacity:0}
