@@ -31,3 +31,21 @@ Chiesto da Pietro il 28 dicembre: porte e cose segnalate meglio, stanze con un n
 
 ## Che cosa non si prende
 Altre sei caratteristiche, livelli di successo su 100 e una terza barra di tensione: il motore è già D&D 5e, e un secondo sistema sopra non si legge su un telefono.
+
+## Combattimento meno piatto (scelto da Pietro sulla scheda: «d20, con scelte nuove»)
+Solo nei luoghi a stanze, finché Pietro non lo prova. Codice: `js/dnd5e/guardia5e.js`.
+- **Guardia**: gratis, si sceglie nel proprio turno e resta. Usa la reazione, una volta a giro, e nessuno deve rispondere mentre tocca ai mostri (in otto si aspetterebbe troppo). Schiva: tiro di Destrezza contro 8 + bonus del mostro, metà Sangue. Rispondi: se il mostro manca da vicino, un colpo. Fai da scudo: metà del colpo di chi è accanto va a te.
+- **Colpo pieno**: chi supera di 5 la difesa, o fa critico, sceglie: spinge di due caselle (anche nel fuoco), butta a terra, sbilancia (il mostro attacca con svantaggio). Una volta per turno.
+- I mostri dei gruppi da due in su hanno circa il 10% di Vita e danno in più, per pareggiare.
+
+## Dalle espansioni e dagli altri giochi: che cosa ha senso prendere
+| Idea | Parere |
+|---|---|
+| Più impazzisci, più diventi forte | Sì, la prossima: ogni trauma dà anche un vantaggio. Si appoggia su Eco e traumi che ci sono già |
+| Schivare o contrattaccare | Fatto (guardia) |
+| Esiti a gradi | Fatto per i colpi (colpo pieno); da estendere a porte e ricerche |
+| Manovre fisiche | Fatte (spingere, atterrare, afferrare) |
+| Elisir con il rovescio nascosto | Sì, insieme agli oggetti da trovare |
+| Acqua che sale, vincoli, macerie, squarci | Sì, uno per strato, non tutti insieme |
+| Mostri che resistono alle lame o alla magia | In parte c'è già (difese e debolezze che si imparano colpendo) |
+| Stress, Fortuna, sei caratteristiche nuove, tiri su 100 | No: doppioni di Eco, indizi e d20 |
