@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 import pezzi as Z
 import umano as U
+import volto
 
 SISTEMA = Z.PACCHI + 'makehuman_system_assets/skins/'
 LISCIO = 'young_caucasian_male2/young_lightskinned_male_diffuse2.png'
@@ -15,7 +16,7 @@ DONNA_M = 'middleage_caucasian_female/middleage_lightskinned_female_diffuse.png'
 PELLI = {
     'umano_m': (LISCIO, .86, (150, 112, 88), .18, .88), 'umano_f': (DONNA, .86, (165, 124, 100), .15, .92),
     'elfo_m': (LISCIO, .55, (190, 178, 166), .30, .88), 'elfo_f': (DONNA, .55, (196, 178, 164), .30, .90),
-    'nano_m': (MEZZO, 1., (165, 100, 74), .25, .86), 'nano_f': (DONNA_M, .95, (172, 110, 84), .20, .90),
+    'nano_m': (MEZZO, .85, (158, 112, 90), .30, .86), 'nano_f': (DONNA_M, .82, (168, 122, 98), .25, .90),
     'orco_m': (MEZZO, .30, (100, 108, 88), .55, .60), 'orco_f': (DONNA_M, .30, (108, 114, 94), .52, .64),
     'tiefling_m': (LISCIO, .55, (124, 74, 70), .45, .70), 'tiefling_f': (DONNA, .55, (132, 80, 78), .45, .74),
     'dragonide_m': (MEZZO, .20, (108, 94, 66), .70, .82), 'dragonide_f': (DONNA_M, .20, (108, 94, 66), .70, .84),
@@ -47,8 +48,8 @@ def pezzo(n, foto, lato, FUORI):
         rgb, m = tunica(rgb); g = luce(rgb)[..., None]; ferro = np.clip((g - 25) * 1.35 + 40, 0, 255) * np.array([1.0, .98, .95], 'f4')
         cuoio = cv2.resize(np.array(Image.open(Z.leggi(Z.PEZZI['calzoni'][0])['foto']).convert('RGB')), (2048, 2048))
         # il farsetto di cuoio: stessa forma, trapuntato a rombi al posto della maglia
-        y, x = np.mgrid[0:2048, 0:2048].astype('f4'); u, v = (x + y) / 62, (x - y) / 62; r = np.minimum(np.abs(u - np.round(u)), np.abs(v - np.round(v))); romb = np.clip(r * 5.5, .28, 1) * (.82 + .5 * r)
-        c = cuoio.astype('f4') * 1.5 * romb[..., None]; resto = rgb.astype('f4') * 1.25 + 8
+        y, x = np.mgrid[0:2048, 0:2048].astype('f4'); u, v = (x + y) / 44, (x - y) / 44; r = np.minimum(np.abs(u - np.round(u)), np.abs(v - np.round(v))); romb = np.clip(r * 5.5, .28, 1) * (.82 + .5 * r)
+        c = cuoio.astype('f4'); c = luce(c)[..., None] * .55 + c * .45; c = c * 1.75 * (.55 + .45 * romb[..., None]); resto = rgb.astype('f4') * 1.25 + 8
         salva(Image.fromarray(np.uint8(np.clip(resto * (1 - m) + c * m, 0, 255))).resize((lato, lato), Image.LANCZOS), f'{FUORI}pezzi/farsetto.webp')
         rgb = np.uint8(np.clip(rgb * (1 - m) * 1.15 + ferro * m, 0, 255))
     elif n.startswith('ciglia'):
@@ -111,6 +112,7 @@ def scaglie(a, lato):
 def pelle(n, FUORI, lato=1024):
     f, sat, verso, quanto, lum = PELLI[n]; a = np.array(Image.open(SISTEMA + f).convert('RGB').resize((lato, lato), Image.LANCZOS)).astype('f4')
     g = luce(a)[..., None]; a = g + (a - g) * sat; v = np.array(verso, 'f4'); a = a * (1 - quanto) + quanto * v * (g / g.mean()); a *= lum
+    if not n.startswith('dragonide'): a = volto.dipingi(a * 1.14, n, rumore) # la mappa e' buia: il viso deve staccare
     if n[:3] in ('orc', 'tie', 'dra'): a *= (1 + .07 * rumore(lato, 12, 9))[..., None]
     if n.startswith('dragonide'): a = scaglie(a * 1.35, lato)
     salva(np.uint8(np.clip(curva(a, 1.12, 110), 0, 255)), f'{FUORI}pelle/{n}.webp', 86)
