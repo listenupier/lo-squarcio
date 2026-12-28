@@ -1,0 +1,22 @@
+/* L'epilogo (js/ui.js, vEpilogo): si legge dall'alto in basso come una pagina, senza riquadri. */
+.ep-corpo{max-width:64ch;margin:0 auto;padding:18px 14px 8px}
+.ep-corpo .ep-fine{font-size:clamp(20px,2.7vw,26px);line-height:1.5;margin:0 0 14px;text-wrap:pretty}
+.ep-corpo .ep-perdita{color:var(--ink-2,#b9ab95);margin:0}
+.ep-corpo .ep-perdita b{font-weight:500;font-style:italic;color:#ea7d84;margin-right:.35em}
+.ep-corpo h2{font-family:var(--f-display,serif);font-weight:500;font-size:24px;letter-spacing:.01em;margin:44px 0 14px}
+.ep-fili,.ep-eroi{list-style:none;margin:0;padding:0}
+.ep-fili li{padding:13px 0;border-top:1px solid rgba(214,190,150,.16);font-size:18px;line-height:1.5;text-wrap:pretty}
+.ep-indole{font-size:18px;line-height:1.5;font-style:italic;margin:0 0 14px}
+.ep-eroi li{display:flex;gap:16px;align-items:center;padding:12px 0;border-top:1px solid rgba(214,190,150,.16)}
+.ep-eroi li>:first-child:not(div){flex:0 0 64px;width:64px;height:64px;border-radius:50%;overflow:hidden}
+.ep-eroi li>:first-child:not(div) :is(img,svg){width:100%;height:100%;object-fit:cover}
+.ep-eroi b{font-family:var(--f-display,serif);font-weight:500;font-size:20px}
+.ep-eroi p{margin:2px 0 0;font-size:17px;line-height:1.45}
+.ep-numeri{display:flex;flex-wrap:wrap;gap:10px 28px;margin:34px 0 26px;color:var(--ink-2,#b9ab95)}
+.ep-numeri b{font-family:var(--f-display,serif);font-weight:500;font-size:28px;color:var(--carta,#efe6d6);margin-right:.2em}
+:root .ep-manda{min-height:48px;padding-inline:36px!important}
+.ep-diario{max-width:64ch;margin:26px auto;padding:0 14px}
+.ep-diario summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-style:italic}
+/* il gigante e i due che lo guardano, nel dipinto, stanno in basso */
+:root .ep-testa{height:68dvh!important;max-height:none!important;min-height:240px}
+:root .ep-testa :is(img,.bg-slot){height:100%!important;max-height:none!important;object-position:50% 88%!important}
