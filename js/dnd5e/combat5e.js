@@ -240,7 +240,7 @@
     RP.abbattuto(s, att, bers, eventi, { emetti });
     SP.abbattuto(s, att, bers, eventi, { emetti }, attacco);
     GU.segna(s, att, bers, r, tipoEv);
-    if (attacco.magia) SG.dopoMagia(s, att, bers, eventi, conSegni);
+    if (attacco.magia) SG.dopoMagia(s, att, bers, eventi, conSegni, rng);
     else if (tipoEv === 'attacco') SG.dopoColpo(s, att, bers, attacco, eventi, rng, conSegni);
     return r;
   }

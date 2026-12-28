@@ -29,3 +29,8 @@ Richiesta di Pietro: albero e incantesimi più vari, attacchi meno piatti. Il d2
 - Il potere di Argine si chiama Travolgi: Spallata è l'abilità dei Goliath, che ora passa anche lei sui segni.
 - Le quattro magie sono state guardate a schermo nelle stanze del capitolo 2: si vedono, il fuoco si allarga, la luce schiarisce.
 - **Difficoltà** (da soli, 40 campagne): Crepa 8,6% (Ceppo 8,1, Frana 8,9); Corda corta 4,9 (5,2 e 4,5); Patto della soglia 5,5 (4,8 e 4,8). In 2, 4, 8 con le strade nuove 3,7, 1,3, 0%. Il giocatore finto usa poco Legati insieme e Scambio.
+
+### Terzo passo, 28 dicembre notte: chierico, stregone, bardo
+- **Rintocco** (chierico): la prima cura di ogni turno lascia terra sacra (chi attacca lì sopra ha svantaggio); la Campana resta 3 giri, a ogni fine giro cura i vicini e ferisce i nemici. **Miccia** (stregone): le magie lasciano cariche, fino a 3 per nemico, e «Adesso» le fa esplodere tutte insieme. **Canto storto** (bardo): il nemico ferito perde la reazione; «Balla» lo fa camminare e colpire i suoi, capi esclusi. 261 nodi. Restano con due strade: paladino, ecomante, druido, monaco.
+- Le cariche stanno sui nemici (`c.cariche = {n, di}`), campana e terra sacra sono segni.
+- **Difficoltà** (da soli, 40 campagne): Rintocco 1,8% (Mano viva 1,7, Cenere 1,9); Miccia 4,4 (Sangue caldo 5,1, Vena storta 5,6); Canto storto 8,1 (Canto di guerra 7,9, Canto funebre 8,1). In due 0,9%. Il giocatore finto usa poco Balla.
