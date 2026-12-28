@@ -21,6 +21,7 @@
   const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
   const OB = isNode ? require('./obiettivi5e.js') : root.SQ_OBIETTIVI5E;
+  const ES = isNode ? require('./esplora5e.js') : root.SQ_ESPLORA5E;
 
   const lista = (s) => Object.values(s.creature);
   const ok = (eventi = []) => ({ ok: true, eventi });
@@ -144,7 +145,7 @@
   function controllaFine(s, eventi) {
     if (s.finito) return true;
     const tutte = lista(s);
-    const mostriVivi = tutte.some((c) => c.lato !== 'pg' && c.stato === 'attivo');
+    const mostriVivi = tutte.some((c) => c.lato !== 'pg' && c.stato === 'attivo') || ES.ancora(s); // dietro le porte chiuse c'è ancora qualcuno
     const pgAttivi = tutte.some((c) => c.lato === 'pg' && !c.alleato && c.stato === 'attivo'); // un alleato da solo non salva la compagnia
     if (!mostriVivi || !pgAttivi) {
       s.finito = true;
@@ -749,6 +750,8 @@
         if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'corrente', testo }));
         azioneTana(s, eventi, rng);
         if (s.finito) return;
+        ES.fineGiro(s, eventi, rng, { emetti }); // scontri a stanze: il luogo reagisce
+        if (controllaFine(s, eventi)) return;
       }
       const c = attivo(s);
       // gli effetti legati al turno di chi viene saltato scadono comunque
@@ -834,6 +837,10 @@
         return PV.usa(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, consumaAttacco, controllaFine, ok, ko });
       case 'oggetto':
         return ST.usa(s, c, mossa, eventi, rng, { emetti, infliggi, controllaFine, ok, ko });
+      case 'apri':
+        return ES.apri(s, c, mossa, eventi, rng, { emetti, ok, ko });
+      case 'esamina':
+        return ES.esamina(s, c, mossa, eventi, rng, { emetti, vinci: vinciSe, ok, ko });
       case 'annuncia':
         return ST.annuncia(s, c, eventi, { emetti, ok, ko });
       case 'colpo_annunciato':

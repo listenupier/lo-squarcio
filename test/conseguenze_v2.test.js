@@ -4,7 +4,7 @@ const NV=require('../js/dnd5e/nemici-v2.js'),K=require('../js/content/conseguenz
 const D5=require('../js/dnd5e/data5e.js');
 const camp=adatta(V,NV),scena=Object.fromEntries(camp.scene.map(s=>[s.id,s]));
 const segniDi=sc=>sc.scelte.flatMap(o=>[o.ok,o.ko]).filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]).filter(Boolean);
-const creabili=new Set(camp.scene.flatMap(segniDi));
+const creabili=new Set([...camp.scene.flatMap(segniDi),...require('../js/content/esplora_v2.js').segni()]);
 
 test('ogni conseguenza punta a una scena vera e a segni che il gioco crea davvero',()=>{
  for(const t of K.TESTI){assert.ok(scena[t.scena],t.scena);

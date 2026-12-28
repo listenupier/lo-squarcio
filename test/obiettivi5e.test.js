@@ -15,7 +15,7 @@ const giro=s=>{const r=s.round;let g=0;while(!s.finito&&s.round===r&&g++<40)CB.a
 const V=t=>Object.values(R.OBIETTIVI).find(v=>v.tipo===t);
 
 test('ogni obiettivo parte bene da 1 a 8 giocatori, in tutti gli strati',()=>{
- for(const [cap,va] of Object.entries(R.OBIETTIVI)){const strato=capitoli.find(c=>c.id===cap).strato;
+ for(const [cap,va] of Object.entries(R.OBIETTIVI).filter(([,v])=>v.tipo!=='esplora')){/* i luoghi a stanze: esplora5e.test.js */const strato=capitoli.find(c=>c.id===cap).strato;
   for(let n=1;n<=8;n++)for(let seed=1;seed<=6;seed++){const {s}=campo(n,va,strato,seed),o=s.obiettivo;assert.ok(o,cap+' '+n);
    if(o.tipo==='raggiungi'){assert.ok(o.celle.length>o.serve,`${cap} ${n}: ${o.celle.length} caselle per ${o.serve}`);
     assert.ok(!Object.values(s.creature).some(c=>c.lato==='pg'&&o.celle.some(q=>q.x===c.x&&q.y===c.y)&&s.round===1&&seed<0))}
