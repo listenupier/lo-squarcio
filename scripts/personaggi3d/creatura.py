@@ -107,3 +107,17 @@ def ciuffi(c, punti, versi, lungo, largo, ossa, g, q=0, dentro=(0, 0, 1, 1), pie
     """pelo bagnato: lamelle a punta, a due facce. punti = attacchi, versi = dove cadono"""
     for p, v in zip(punti, versi):
         v = uno(v + g.normal(size=3) * .18); l = lungo * (.6 + .8 * g.random()); f = uno(np.cross(v, g.normal(size=3))) * largo * (.7 + .6 * g.random()); n = np.cross(v, uno(f)); P = np.array([[p + v * l * t + n * piega * l * t * t + f * (1 - t) ** .7 * e for e in (-1, 1)] for t in (0, .55, 1.)]); c.metti(foglio(P, q, dentro), ossa, netto); c.metti(foglio(P - n * .0015, q, dentro, True), ossa, netto)
+
+
+def cristallo(base, verso, lungo, r, q=3, dentro=(0, 0, 1, 1), lati=6, storto=0.):
+    """prisma a sei facce con la punta a scalpello; ogni faccia ha i suoi punti, cosi' gli spigoli restano vivi. nell'immagine x va dalla base alla punta e ogni faccia usa la sua fascia (vedi facce)"""
+    x0, y0, x1, y1 = dentro; v = uno(verso); a = uno(np.cross(v, [.31, .2, 1.] if abs(v[2]) < .9 else [1, .1, 0])); b = np.cross(v, a); o = np.array(base, float); an = lambda i: G * i / lati + storto; e = lambda i: a * np.cos(an(i)) + b * np.sin(an(i)); cima = o + v * lungo + a * r * .25; pz = []
+    for i in range(lati):
+        h = lungo * (.68 + .10 * np.cos(an(i) * 2 + storto * 5)); k = lungo * (.68 + .10 * np.cos(an(i + 1) * 2 + storto * 5)); P = np.array([[o + e(i) * r * .86, o + e(i + 1) * r * .86], [o + e(i) * r + v * h, o + e(i + 1) * r + v * k], [cima, cima + b * 1e-4]]); n = np.cross(P[1, 0] - P[0, 0], P[0, 1] - P[0, 0]); pz.append(foglio(P, q, (x0, y0 + (y1 - y0) * i / lati, x1, y0 + (y1 - y0) * (i + 1) / lati), bool(n @ (e(i) + e(i + 1)) < 0)))
+    return N.unisci(pz)
+
+
+def facce(u, v, base, punta, vena, n, lati=6):
+    """la pelle di un cristallo: ogni faccia un tono suo, spigoli chiari, luce che cresce verso la punta. u = 0 base, 1 punta; v = 0..1 sulle facce"""
+    k = np.clip((v * lati).astype(int), 0, lati - 1); w = v * lati - k; t = np.array([1.12, .66, .92, .50, .80, .60])[k % 6]; c = np.array(base, 'f4') * (1 - u ** 1.3)[..., None] + np.array(punta, 'f4') * (u ** 1.3)[..., None]
+    s = np.exp(-(np.minimum(w, 1 - w) / .07) ** 2); r = np.exp(-((u - .35 - .45 * w - .12 * n) / .035) ** 2); return c * (t * (1 + .05 * n))[..., None] + np.array(vena, 'f4') * (s * .40 + r * .45)[..., None]

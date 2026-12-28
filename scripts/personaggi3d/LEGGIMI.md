@@ -49,7 +49,7 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 - Dopo ogni modifica a `.bin` o `.webp`: cambiare `VERSIONE` in `js/persona3d.js`.
 
 ## In quali strati il 3D è acceso
-- `VERI` in `js/scena4.js` elenca gli strati col 3D di norma (da 0 a 4: i primi cinque). Spegnere tutto: `VERI = []`. Solo una partita: `?eroe=dipinto`.
+- `VERI` in `js/scena4.js` elenca gli strati col 3D di norma (da 0 a 5: i primi sei). Spegnere tutto: `VERI = []`. Solo una partita: `?eroe=dipinto`.
 - Uno strato entra in `VERI` solo quando tutti i suoi nemici hanno il modello: lo controlla `test/scena4.test.js`. Se manca un modello, o il telefono resta sotto i 24 fotogrammi al secondo anche alla resa minima, tornano tutti alle figure piatte insieme (`tutti3d` in `js/board3d.js`).
 
 ## Carte e figure piatte dei mostri

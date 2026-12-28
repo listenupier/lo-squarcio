@@ -8,8 +8,8 @@ def pieno(im): # ritaglia sul bordo vero della figura
     return im.crop(Image.fromarray(((np.asarray(im)[..., 3] > 40) * 255).astype('uint8')).getbbox())
 def smorza(im): # accanto agli eroi dipinti, che sono quasi grigi, i colori del 3D stonano
     a = np.asarray(im, np.float32).copy(); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = (g + (a[..., :3] - g) * .65) * .74; return Image.fromarray(a.astype('uint8'), 'RGBA')
-def scuro(im): # la luce della foto sbianca le pelli: si scuriscono i toni di mezzo, le luci restano
-    a = np.asarray(im, np.float32).copy(); a[..., :3] = (a[..., :3] / 255) ** 1.75 * 235; return Image.fromarray(a.astype('uint8'), 'RGBA')
+def scuro(im): # la luce della foto sbianca le pelli: si scuriscono i toni di mezzo, le luci restano. chi e' gia' scuro resta com'e'
+    a = np.asarray(im, np.float32).copy(); k = np.clip((np.median(a[a[..., 3] > 200][:, :3].mean(1)) - 45) / 60, 0, 1); a[..., :3] = (a[..., :3] / 255) ** (1 + .75 * k) * (255 - 20 * k); return Image.fromarray(a.astype('uint8'), 'RGBA')
 def carta(nome, dove):
     s = dove.split('_')[1]; f = scuro(pieno(Image.open(f'{D}/{nome}-carta.png').convert('RGBA')))
     b = Image.open(f'art/sfondo_{s}.webp').convert('RGB'); k = max(L / b.width, H / b.height) * 1.12; b = b.resize((round(b.width * k), round(b.height * k)), Image.LANCZOS)
