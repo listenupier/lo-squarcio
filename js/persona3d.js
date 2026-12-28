@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20280113b', CASA = 'art/persona3d/';
+  const VERSIONE = '20280114a', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -57,12 +57,14 @@
   }
   /* strati = [{ pezzo, nascondi:false }]: il primo è il corpo. Quello che sta sotto un abito non si disegna */
   function monta(corpo, strati) {
-    const via = new Set();
-    strati.forEach((s) => s.pezzo.sotto.forEach((v) => via.add(v)));
+    // la testa sua conta da sola: un triangolo del collo mezzo sotto la testa e mezzo sotto la maglia si deve vedere, o fra le due resta un buco
+    const abiti = new Set(), capo = new Set();
+    strati.forEach((s) => s.pezzo.sotto.forEach((v) => (s.testa ? capo : abiti).add(v)));
+    const tutti = (via, a, b, c) => via.has(a) && via.has(b) && via.has(c);
     const foglio = disponi(strati.map((s) => s.pezzo.lato)), parti = strati.map((s, i) => {
       const p = s.pezzo, pos = indossa(p, corpo), nor = normali(p, pos);
       let tri = p.tri;
-      if (!i && via.size) { const t = []; for (let k = 0; k < tri.length; k += 3) if (!(via.has(p.di[tri[k]]) && via.has(p.di[tri[k + 1]]) && via.has(p.di[tri[k + 2]]))) t.push(tri[k], tri[k + 1], tri[k + 2]); tri = t; }
+      if (!i && abiti.size + capo.size) { const t = []; for (let k = 0; k < tri.length; k += 3) { const v = [p.di[tri[k]], p.di[tri[k + 1]], p.di[tri[k + 2]]]; if (!tutti(abiti, ...v) && !tutti(capo, ...v)) t.push(tri[k], tri[k + 1], tri[k + 2]); } tri = t; }
       return { p, pos, nor, tri, posto: foglio.posti[i] };
     });
     const n = parti.reduce((s, q) => s + q.p.n, 0), nt = parti.reduce((s, q) => s + q.tri.length, 0);
@@ -142,17 +144,20 @@
     tiefling: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_lunghi', 'capelli_coda'], crini: ['nero', 'bruno'] },
     dragonide: { m: [''], f: [''], crini: ['nero'] }
   };
+  /* teste intere prese dai volti dipinti (scripts/personaggi3d/teste.py): viso, capelli e occhi in un pezzo solo, al posto della testa del corpo.
+     In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */
+  const nuovi = () => API.volti || /[?&]volti=nuovi/.test(root.location ? root.location.search : ''), RITRATTI = { umano_m: 'testa_umano_m', elfo_f: 'testa_elfo_f' };
   /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
   function veste(a, ric, seme = 0) {
     if (!ric || !TESTE[a.razza]) return null;
     const drago = a.razza === 'dragonide', scaglia = drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
-    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], pezzi = drago ? [] : [{ nome: 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
+    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], ritratto = nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
     if (drago) metti('testa_drago', scaglia); // le sopracciglia sono dipinte sulla pelle (scripts/personaggi3d/volto.py)
     const b = ric.abito.base, bruno = '#a3988f', su = ha('cappuccio') && b !== 'corazza' && !drago, dorso = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia', 'collo_alto'].some(ha), // capelli lunghi e mantello si bucano a vicenda
       liberi = dorso ? T[s].filter((c) => !/treccia|lunghi/.test(c)) : T[s], chioma = scegli(liberi.length ? liberi : ['capelli_coda'], 1);
-    if (chioma && !su) metti(chioma, crini);
+    if (chioma && !su && !ritratto) metti(chioma, crini);
     if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); metti('barba_corta', crini); metti('baffi', crini); }
-    else if (!donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
+    else if (!ritratto && !donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
     if (tratti.includes('corna')) metti('corna_toro', '#8a7a6c'); 
     const ferro = '#b9b6b0', cotta = () => metti('maglia', '#cfcac4'), gambe = () => { metti('calzoni', b === 'corazza' ? '#b9bac4' : '#c2c0ca'); metti('stivali', bruno); };
     if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); if (a.classe === 'mago') metti('cintura'); const sopra = { mago: ['stola_rune'], stregone: ['stola_brace', 'collo_alto'], warlock: ['catene'], druido: ['talismani'], ecomante: ['campanelle'] }[a.classe] || []; for (const p of sopra) metti(p, p === 'stola_rune' ? '#e6dcc4' : undefined); }
@@ -186,7 +191,7 @@
   async function carica(cosa) {
     const [corpo, base, pelle, ...resto] = await Promise.all([numeri('corpi/' + cosa.corpo + '.bin', leggiCorpo), numeri('pezzi/' + (cosa.base || 'corpo') + '.bin', leggiPezzo), foto('pelle/' + cosa.pelle.file + '.webp'),
       ...cosa.pezzi.map((p) => Promise.all([numeri('pezzi/' + p.nome + '.bin', leggiPezzo), foto('pezzi/' + (p.immagine || p.nome) + '.webp')]))]);
-    const strati = [{ pezzo: base, immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia|catene|stola_brace)/.test(cosa.pezzi[i].nome) }))];
+    const strati = [{ pezzo: cosa.pezzi.some((p) => /^testa_/.test(p.nome)) ? { ...base, lato: 512 } : base, /* con una testa sua, del corpo si vedono solo collo e mani */ immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, testa: /^testa_/.test(cosa.pezzi[i].nome), tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia|catene|stola_brace)/.test(cosa.pezzi[i].nome) }))];
     const g = monta(corpo, strati);
     return { ...g, immagine: dipingi(g.foglio, strati, piccolo() ? 0.5 : 1), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri, nomi: corpo.nomi } };
   }
