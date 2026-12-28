@@ -66,6 +66,8 @@
       ca = armatura.caBase;
     }
 
+    if (pg.razza === 'lucertola') ca = Math.max(ca, 13 + desMod); // le scaglie valgono quanto un'armatura leggera
+    if (pg.razza === 'ferrato') ca += 1;
     if (armatura && pg.potenz) ca += pg.potenz[speciale ? speciale.id : 'armatura'] || 0;
     if (scudo) ca += 2;
     if (D5.caSpeciale) ca += D5.caSpeciale(pg);

@@ -91,7 +91,7 @@
     ramo_esilio: { n: 'Ramo d\'Esilio', posto: 'arma', base: 'arco_lungo', rar: 3, per: { razza: ['elfo'] },
       fx: [dado(4, 'primo')], aff: [{ fa: 'vantaggio', se: 'nuovo' }],
       t: `Le spine restano dentro: il primo colpo di ogni tuo turno fa ${d(4)} di Sangue in più.`, ta: 'il tuo primo attacco contro ogni nemico ha vantaggio.' },
-    chiodo_storto: { n: 'Chiodo Storto', posto: 'arma', base: 'spada_corta', rar: 3, per: { razza: ['halfling', 'goblin'] },
+    chiodo_storto: { n: 'Chiodo Storto', posto: 'arma', base: 'spada_corta', rar: 3, per: { razza: ['halfling', 'goblin', 'bugbear'] },
       fx: [dado(4, 'grande')], aff: [{ fa: 'ritira', ogni: 'turno' }],
       t: `${d(4)} di Sangue in più a capi e nemici grandi.`, ta: 'la fortuna è storta dalla tua parte: una volta per turno, un attacco sbagliato si ritira da solo.' },
     cenere_casa: { n: 'Cenere di Casa', posto: 'arma', base: 'spadone', rar: 3, per: { razza: ['tiefling'] },
@@ -102,10 +102,10 @@
       forme: [{ n: 'Avvolta', t: `Il primo colpo del turno fa ${d(4)} di Sangue in più.`, fx: [dado(4, 'primo')] },
         { n: 'Sciolta', t: 'Il primo colpo del turno incatena il nemico a te: nel suo turno non si muove, e se attacca un altro ha svantaggio. Anche tu smetti di muoverti. I capi e i giganti spezzano la catena.', fx: [{ fa: 'incatena' }] }],
       t: 'Cambia forma: avvolta picchia più forte; sciolta incatena il nemico a te. Lui non si muove e attacca male gli altri, ma ti fermi anche tu.', ta: 'una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.' },
-    ingranaggio_quieto: { n: 'Ingranaggio Quieto', posto: 'arma', base: 'balestra_leggera', rar: 3, per: { razza: ['gnomo'] },
+    ingranaggio_quieto: { n: 'Ingranaggio Quieto', posto: 'arma', base: 'balestra_leggera', rar: 3, per: { razza: ['gnomo', 'ferrato'] },
       fx: [{ fa: 'tiro_pulito' }], aff: [{ fa: 'rimbalzo', n: 2 }],
       t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: 'il dardo rimbalza: ferisce anche un altro nemico accanto al bersaglio.' },
-    prima_scaglia: { n: 'Prima Scaglia', posto: 'scudo', base: 'scudo', rar: 3, per: { razza: ['dragonide'] },
+    prima_scaglia: { n: 'Prima Scaglia', posto: 'scudo', base: 'scudo', rar: 3, per: { razza: ['dragonide', 'lucertola'] },
       fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'ritorsione', n: 2, tipo: 'fuoco' }],
       t: 'Uno scudo che dà +3 alla Classe Armatura invece di +2.', ta: 'la scaglia si scalda: chi ti ferisce da vicino subisce danni da fuoco.' },
     due_sponde: { n: 'Due Sponde', posto: 'arma', base: 'stocco', rar: 3, per: { razza: ['mezzelfo', 'aasimar', 'changeling'] },
@@ -318,7 +318,7 @@
     if (!f || !una(c, 't', 'forma')) return null;
     c.forma = 1 - f.i;
     const lunga = f.poi.fx.find((e) => e.fa === 'portata');
-    inMano(c).portata = lunga ? lunga.n : (D5.ARMI[def(f.id).base].proprieta || []).includes('portata') ? 2 : 1;
+    inMano(c).portata = lunga ? lunga.n : (D5.ARMI[def(f.id).base].proprieta || []).includes('portata') || c.razza === 'bugbear' ? 2 : 1;
     return f;
   }
 

@@ -23,6 +23,9 @@
     goblin: [['Fango', '#74734e', ''], ['Verde', '#66704a', '#d0dcae'], ['Ocra', '#8c7448', '#f4d298'], ['Scura', '#4e4a3a', '#a29e94']],
     hobgoblin: [['Ruggine', '#8c5644', ''], ['Rossa', '#8e4a40', '#f4aca0'], ['Ocra', '#8c6c48', '#f2dcaa'], ['Scura', '#553e38', '#968a88']],
     changeling: [['Cenere', '#b2b0b4', ''], ['Chiara', '#c8a894', '#f6d8c4'], ['Ambrata', '#94714f', '#c8a07c'], ['Scura', '#54443c', '#766660']],
+    ferrato: [['Ferro', '#74726e', ''], ['Bronzo', '#84694a', '#ecc290'], ['Brunito', '#44444a', '#8c8c98'], ['Verderame', '#5a7466', '#b4dcc4']],
+    bugbear: [['Bruno', '#5a4438', ''], ['Rossiccio', '#6e4632', '#f0b498'], ['Grigio', '#5c5a5a', '#c8ccd8'], ['Nero', '#38302c', '#949090']],
+    lucertola: [['Palude', '#74785c', '#a8ac8c'], ['Verde', '#647a54', '#8cac78'], ['Sabbia', '#9c8a66', '#d4c094'], ['Fango', '#5c5148', '#86786c']],
     dragonide: [['Verde', '#7d9a6d', '#9fc08c'], ['Rossa', '#a56c5c', '#d08a74'], ['Azzurra', '#748da4', '#93b0cc'], ['Bronzo', '#ab8b54', '#d8b06c'], ['Nera', '#54545a', '#74747c']]
   };
   const MISURE = { alto: { '-1': 0.94, 0: 1, 1: 1.06 }, largo: { '-1': 0.92, 0: 1, 1: 1.1 } };
@@ -38,30 +41,32 @@
     return { capelli: uno(CAPELLI, q.capelli), crini: uno(CRINI, q.crini), barba: uno(BARBE, q.barba), pelle: Number.isInteger(q.pelle) && (PELLI[razza] || UMANE)[q.pelle] ? q.pelle : 0, stoffa: uno(STOFFE, q.stoffa), segno: uno(SEGNI, q.segno), alto: passo(q.alto), largo: passo(q.largo), cappuccio: q.cappuccio !== false };
   }
 
+  /* chi ha una testa di bestia: niente capelli, barba o segni sul viso */
+  const MUSI = ['dragonide', 'lucertola'];
   /* un aspetto credibile per quella razza, da cui partire */
   function aCaso(razza, genere, rng = Math.random) {
-    const uno = (l) => l[Math.floor(rng() * l.length)], T = P().TESTE[razza], uomo = genere !== 'f', nano = razza === 'nano' || razza === 'duergar';
+    const uno = (l) => l[Math.floor(rng() * l.length)], T = P().TESTE[razza], uomo = genere !== 'f', nano = ['nano', 'duergar', 'bugbear'].includes(razza), ferro = razza === 'ferrato';
     return pulisci({
-      capelli: uno(T[uomo ? 'm' : 'f']).replace('capelli_', '') || 'rasati', crini: uno(T.crini), barba: !uomo ? 'nessuna' : nano ? 'lunga' : uno(['nessuna', 'nessuna', 'corta', 'baffi']),
+      capelli: uno(T[uomo ? 'm' : 'f']).replace('capelli_', '') || 'rasati', crini: uno(T.crini), barba: !uomo ? 'nessuna' : nano ? 'lunga' : ferro ? 'nessuna' : uno(['nessuna', 'nessuna', 'corta', 'baffi']),
       pelle: Math.floor(rng() * (PELLI[razza] || UMANE).length), stoffa: 'classe', segno: rng() < 0.25 ? uno(['cicatrice', 'graffi']) : 'nessuno', alto: 0, largo: 0
     }, razza);
   }
 
   /* che cosa si può scegliere davvero per quel corpo e quell'abito. copre = SQ_PERSONA3D.copre(…): cappuccio alzato, mantello sulle spalle */
   function opzioni(a, copre) {
-    const drago = a.razza === 'dragonide', su = copre.cappuccio && !(a.look && a.look.cappuccio === false);
+    const drago = MUSI.includes(a.razza), su = copre.cappuccio && !(a.look && a.look.cappuccio === false);
     return {
       pelli: (PELLI[a.razza] || UMANE).map(([nome, colore], id) => ({ id, nome, colore })),
       cappuccio: copre.cappuccio, coperti: su,
       capelli: drago || su ? [] : CAPELLI.filter(([id]) => !(copre.dorso && /treccia|lunghi/.test(id))).map(([id, nome]) => ({ id, nome })),
       crini: drago || (su && a.genere === 'f') ? [] : CRINI.map(([id, nome, colore]) => ({ id, nome, colore })),
-      barbe: drago || a.genere === 'f' ? [] : BARBE.map(([id, nome]) => ({ id, nome })),
+      barbe: drago || a.razza === 'ferrato' || a.genere === 'f' ? [] : BARBE.map(([id, nome]) => ({ id, nome })),
       segni: drago ? [] : SEGNI.map(([id, nome]) => ({ id, nome })),
       stoffe: STOFFE.map(([id, nome, colore]) => ({ id, nome, colore }))
     };
   }
 
-  const SQ_ASPETTO5E = { CAPELLI, CRINI, BARBE, SEGNI, STOFFE, PELLI, MISURE, MASSIMO, pulisci, aCaso, opzioni, tintaPelle: (razza, i) => pelleDi(razza, i)[2], tintaStoffa: (id) => (trova(STOFFE, id) || [])[2] || '' };
+  const SQ_ASPETTO5E = { MUSI, CAPELLI, CRINI, BARBE, SEGNI, STOFFE, PELLI, MISURE, MASSIMO, pulisci, aCaso, opzioni, tintaPelle: (razza, i) => pelleDi(razza, i)[2], tintaStoffa: (id) => (trova(STOFFE, id) || [])[2] || '' };
   if (isNode) module.exports = SQ_ASPETTO5E;
   else root.SQ_ASPETTO5E = SQ_ASPETTO5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

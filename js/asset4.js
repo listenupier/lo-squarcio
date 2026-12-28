@@ -3,7 +3,7 @@
 (function (root) {
   const D =
 {
- "versione": "20261228180442",
+ "versione": "20261228220722",
  "figure": {
   "generici/aasimar-donna-corazzato": {
    "file": "generici/aasimar-donna-corazzato",
@@ -471,6 +471,240 @@
    "retro": {
     "lati": 0.572,
     "piede": 0.511
+   }
+  },
+  "generici/bugbear-donna-corazzato": {
+   "file": "generici/bugbear-donna-corazzato",
+   "alto": 1.46,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.705,
+    "piede": 0.493
+   },
+   "retro": {
+    "lati": 0.738,
+    "piede": 0.464
+   }
+  },
+  "generici/bugbear-donna-incantatore": {
+   "file": "generici/bugbear-donna-incantatore",
+   "alto": 1.46,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.69,
+    "piede": 0.379
+   },
+   "retro": {
+    "lati": 0.671,
+    "piede": 0.389
+   }
+  },
+  "generici/bugbear-donna-leggero": {
+   "file": "generici/bugbear-donna-leggero",
+   "alto": 1.46,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.681,
+    "piede": 0.462
+   },
+   "retro": {
+    "lati": 0.686,
+    "piede": 0.488
+   }
+  },
+  "generici/bugbear-uomo-corazzato": {
+   "file": "generici/bugbear-uomo-corazzato",
+   "alto": 1.5,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.701,
+    "piede": 0.509
+   },
+   "retro": {
+    "lati": 0.79,
+    "piede": 0.462
+   }
+  },
+  "generici/bugbear-uomo-incantatore": {
+   "file": "generici/bugbear-uomo-incantatore",
+   "alto": 1.5,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.781,
+    "piede": 0.466
+   },
+   "retro": {
+    "lati": 0.76,
+    "piede": 0.448
+   }
+  },
+  "generici/bugbear-uomo-leggero": {
+   "file": "generici/bugbear-uomo-leggero",
+   "alto": 1.5,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.732,
+    "piede": 0.475
+   },
+   "retro": {
+    "lati": 0.656,
+    "piede": 0.476
+   }
+  },
+  "generici/ferrato-donna-corazzato": {
+   "file": "generici/ferrato-donna-corazzato",
+   "alto": 1.36,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.445,
+    "piede": 0.517
+   },
+   "retro": {
+    "lati": 0.475,
+    "piede": 0.549
+   }
+  },
+  "generici/ferrato-donna-incantatore": {
+   "file": "generici/ferrato-donna-incantatore",
+   "alto": 1.36,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.451,
+    "piede": 0.429
+   },
+   "retro": {
+    "lati": 0.46,
+    "piede": 0.434
+   }
+  },
+  "generici/ferrato-donna-leggero": {
+   "file": "generici/ferrato-donna-leggero",
+   "alto": 1.36,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.417,
+    "piede": 0.529
+   },
+   "retro": {
+    "lati": 0.387,
+    "piede": 0.532
+   }
+  },
+  "generici/ferrato-uomo-corazzato": {
+   "file": "generici/ferrato-uomo-corazzato",
+   "alto": 1.4,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.508,
+    "piede": 0.523
+   },
+   "retro": {
+    "lati": 0.58,
+    "piede": 0.528
+   }
+  },
+  "generici/ferrato-uomo-incantatore": {
+   "file": "generici/ferrato-uomo-incantatore",
+   "alto": 1.4,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.565,
+    "piede": 0.488
+   },
+   "retro": {
+    "lati": 0.564,
+    "piede": 0.478
+   }
+  },
+  "generici/ferrato-uomo-leggero": {
+   "file": "generici/ferrato-uomo-leggero",
+   "alto": 1.4,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.457,
+    "piede": 0.526
+   },
+   "retro": {
+    "lati": 0.462,
+    "piede": 0.549
+   }
+  },
+  "generici/lucertola-donna-corazzato": {
+   "file": "generici/lucertola-donna-corazzato",
+   "alto": 1.26,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.516,
+    "piede": 0.47
+   },
+   "retro": {
+    "lati": 0.565,
+    "piede": 0.512
+   }
+  },
+  "generici/lucertola-donna-incantatore": {
+   "file": "generici/lucertola-donna-incantatore",
+   "alto": 1.26,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.539,
+    "piede": 0.432
+   },
+   "retro": {
+    "lati": 0.481,
+    "piede": 0.458
+   }
+  },
+  "generici/lucertola-donna-leggero": {
+   "file": "generici/lucertola-donna-leggero",
+   "alto": 1.26,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.508,
+    "piede": 0.499
+   },
+   "retro": {
+    "lati": 0.47,
+    "piede": 0.53
+   }
+  },
+  "generici/lucertola-uomo-corazzato": {
+   "file": "generici/lucertola-uomo-corazzato",
+   "alto": 1.3,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.586,
+    "piede": 0.48
+   },
+   "retro": {
+    "lati": 0.682,
+    "piede": 0.511
+   }
+  },
+  "generici/lucertola-uomo-incantatore": {
+   "file": "generici/lucertola-uomo-incantatore",
+   "alto": 1.3,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.641,
+    "piede": 0.491
+   },
+   "retro": {
+    "lati": 0.607,
+    "piede": 0.504
+   }
+  },
+  "generici/lucertola-uomo-leggero": {
+   "file": "generici/lucertola-uomo-leggero",
+   "alto": 1.3,
+   "guarda": 1,
+   "fronte": {
+    "lati": 0.582,
+    "piede": 0.491
+   },
+   "retro": {
+    "lati": 0.579,
+    "piede": 0.55
    }
   }
  },

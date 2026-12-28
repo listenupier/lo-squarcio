@@ -25,6 +25,8 @@ PELLI = {
     'goblin_m': (MEZZO, .30, (108, 110, 78), .68, .60), 'goblin_f': (DONNA_M, .30, (116, 117, 84), .66, .63),
     'hobgoblin_m': (MEZZO, .40, (142, 76, 56), .64, .62), 'hobgoblin_f': (DONNA_M, .40, (148, 82, 62), .62, .66),
     'changeling_m': (LISCIO, .14, (182, 180, 184), .62, .66), 'changeling_f': (DONNA, .14, (186, 183, 188), .62, .68),
+    'ferrato_m': (LISCIO, .0, (112, 109, 104), 1., .60), 'ferrato_f': (DONNA, .0, (118, 115, 110), 1., .63),
+    'bugbear_m': (MEZZO, .34, (146, 110, 90), .60, .50), 'bugbear_f': (DONNA_M, .34, (150, 114, 94), .58, .54),
     'dragonide_m': (MEZZO, .20, (108, 94, 66), .70, .82), 'dragonide_f': (DONNA_M, .20, (108, 94, 66), .70, .84),
 }
 
@@ -115,10 +117,29 @@ def scaglie(a, lato):
     return np.clip(a * k[..., None], 0, 255)
 
 
+def lamiera(a, lato):
+    """corpo di ferro: metallo battuto, le giunture fra una lastra e l'altra, i chiodi in fila"""
+    X, Y, Z = [np.nan_to_num(q, nan=99.) for q in np.moveaxis(posizioni(lato), 2, 0)]; x = np.abs(X); g = luce(a)[..., None]; f = ferro_nudo(lato, 5).astype('f4'); a = f * (.45 + .55 * np.clip(g / 88, .4, 1.5))
+    viso, linee = (Y > 6.9) & (Y < 20), np.full((lato, lato), 9., 'f4')
+    def riga(d, dove=True): nonlocal linee; linee = np.where(dove, np.minimum(linee, np.abs(d)), linee)
+    riga(X, viso & ((Y > 8.62) | (Z < .4))); riga(Y - 8.62 - .10 * np.cos(x * 3), viso); riga(x - .60 + .10 * (Y - 8), viso & (Y < 8.62) & (Z > .5)); riga(Y - 7.95 + (x - .2) * .55, viso & (x > .22) & (x < .60) & (Z > .9)); riga(x - .24 - (7.6 - Y) * .06, viso & (Y < 7.52) & (Z > .8)); riga(Y - 7.02, viso)
+    riga(Y - 6.55, ~viso); riga(X, ~viso & (x < 1.2)); riga(Y - 4.2, ~viso & (x < 2)); riga(np.sin(x * 2.6) * .4, ~viso & (x > 2.6) & (Y > 2.))
+    solco = np.exp(-(linee / .016) ** 2); orlo = np.exp(-((linee - .042) / .018) ** 2); chiodi = np.exp(-((linee - .085) / .02) ** 2) * (np.sin((X + Y * 1.3 + Z) * 38) > .72)
+    return np.clip(a * (1 - .82 * solco + .32 * orlo + .55 * chiodi)[..., None], 0, 255)
+
+
+def pelo(a, lato):
+    """pelo corto e ispido dappertutto, tranne che al centro del viso e sul palmo"""
+    P = np.nan_to_num(posizioni(lato), nan=99.); X, Y, Z = np.moveaxis(P, 2, 0); f = rumore(lato, 256, 11, 2); f = cv2.blur(f, (2, 9)); f = f / f.std(); viso = np.exp(-((np.abs(X) / .56) ** 4) - ((Y - 8.0) / .62) ** 4) * (Z > .7); k = cv2.GaussianBlur((1 - viso).astype('f4'), (0, 0), 6)[..., None]
+    return np.clip(a * (1 - k) * 1.12 + k * a * (.60 + .11 * f[..., None]) * np.array([.92, .88, .86], 'f4'), 0, 255)
+
+
 def pelle(n, FUORI, lato=1024):
     f, sat, verso, quanto, lum = PELLI[n]; a = np.array(Image.open(SISTEMA + f).convert('RGB').resize((lato, lato), Image.LANCZOS)).astype('f4')
     g = luce(a)[..., None]; a = g + (a - g) * sat; v = np.array(verso, 'f4'); a = a * (1 - quanto) + quanto * v * (g / g.mean()); a *= lum
+    if n.startswith('ferrato'): a = lamiera(a, lato)
     if not n.startswith('dragonide'): a = volto.dipingi(a * 1.14, n, rumore) # la mappa e' buia: il viso deve staccare
-    if n[:3] in ('orc', 'tie', 'dra', 'gol', 'due', 'gob', 'hob'): a *= (1 + .07 * rumore(lato, 12, 9))[..., None]
+    if n[:3] in ('orc', 'tie', 'dra', 'gol', 'due', 'gob', 'hob', 'bug'): a *= (1 + .07 * rumore(lato, 12, 9))[..., None]
     if n.startswith('dragonide'): a = scaglie(a * 1.35, lato)
+    if n.startswith('bugbear'): a = pelo(a, lato)
     salva(np.uint8(np.clip(curva(a, 1.12, 110), 0, 255)), f'{FUORI}pelle/{n}.webp', 86)

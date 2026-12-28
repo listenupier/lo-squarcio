@@ -11,7 +11,8 @@ import tuniche
 import teste
 import armature
 import corazze
-X.NOSTRI.update(tuniche.PEZZI, **teste.PEZZI, **armature.PEZZI, **corazze.PEZZI, testa_drago=(drago.testa, 1024))
+import bestie
+X.NOSTRI.update(tuniche.PEZZI, **teste.PEZZI, **armature.PEZZI, **corazze.PEZZI, **bestie.PEZZI, testa_drago=(drago.testa, 1024))
 from snellisci import snellisci
 
 FUORI = os.environ.get('FUORI', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/persona3d/'))

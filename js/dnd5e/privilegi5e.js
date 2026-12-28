@@ -233,6 +233,7 @@
         c.hpTemp = Math.max(c.hpTemp || 0, 4 + 3 * lv);
         const mod = m(c, 'SAG');
         c.attacchi = [{ id: 'artigli', nome: 'Artigli', tipo: 'mischia', bonus: mod + pb, danno: [lv >= 5 ? 2 : 1, 8, mod], tipoDanno: 'tagliente', portata: 1, gittata: null, leggera: false }].concat((c.attacchi || []).filter((a) => a.id !== 'artigli'));
+        RZ.braccia(c);
         segna(c, 'forma');
         di1(`${c.nome} cambia pelle: ${vita(c.hpTemp)} temporanea e artigli.`);
         break;
@@ -266,6 +267,26 @@
       }
       case 'tocco_chiaro': di1(`${c.nome} posa una mano ${t.id === c.id ? 'sulla propria ferita' : `su ${t.nome}`}: sotto le dita la pelle si fa chiara.`, { su: t.id }); cura(s, t, R5.tiraDadi([pb, 4, 0], { rng }).tot, eventi, H); break;
       case 'farsi_grande': segna(c, 'cresciuto'); di1(`${c.nome} cresce di una testa, e l'armatura con lui.`); break;
+      case 'serrarsi': CO.aggiungi(c, 'serrato', { fonte: c.id, scade: { quando: 'inizio', di: c.id } }); di1(`${c.nome} pianta i piedi e chiude ogni giuntura.`); break;
+      case 'tirare_a_se': {
+        const cd = 8 + pb + m(c, 'FOR'), ts = CO.tiroSalvezza(t, 'FOR', cd, { rng }), da = [t.x, t.y], via = [];
+        const libera = (x, y) => G.libera(s.mappa, x, y) && !Object.values(s.creature).some((o) => o !== t && o.stato !== 'morto' && o.x === x && o.y === y);
+        if (!ts.ok && !(t.immobile || t.vel === 0)) while (G.distanza(c, t) > 1) {
+          const x = t.x + Math.sign(c.x - t.x), y = t.y + Math.sign(c.y - t.y);
+          if (!libera(x, y)) break;
+          t.x = x; t.y = y; via.push([x, y]);
+        }
+        if (!via.length) { di1(`${c.nome} allunga un braccio, ma ${t.nome} ${ts.ok ? `si divincola (${ts.tot} contro ${cd})` : 'non si sposta'}.`, { su: t.id }); break; }
+        H.emetti(s, eventi, { tipo: 'spingi', da: c.id, a: t.id, cd, tiro: ts.tiro, tot: ts.tot, riuscito: true, spinto: { da, via }, testo: `${c.nome} allunga un braccio e si trascina davanti ${t.nome} (${ts.tot} contro ${cd}).` });
+        H.verificaPrese(s, eventi);
+        break;
+      }
+      case 'morso': {
+        const forte = Math.max(m(c, 'FOR'), m(c, 'DES')), prima = t.hp + (t.hpTemp || 0);
+        H.colpisci(s, c, t, { id: 'morso', nome: 'Morso', tipo: 'mischia', bonus: forte + pb, danno: [1, 6, forte], tipoDanno: 'perforante', portata: 1, gittata: null }, eventi, rng, 'attacco');
+        if (t.hp + (t.hpTemp || 0) < prima && c.stato === 'attivo') { c.hpTemp = Math.max(c.hpTemp || 0, 2 + pb); di1(`${c.nome} riprende fiato: ${vita(c.hpTemp)} temporanea.`); }
+        break;
+      }
       case 'sgusciare': s.turno.disimpegno = true; di1(`${c.nome} passa fra le gambe e le lame: nessuno riesce a colpirlo mentre se ne va.`); break;
       case 'ordine_secco': di1(`${c.nome} grida un ordine a ${sotto.o.nome}: ${t.nome}, adesso.`, { su: t.id }); sotto.o.reazione = false; H.colpisci(s, sotto.o, t, sotto.a, eventi, rng, 'attacco'); break;
       // come chi è nascosto (combat5e.js): il primo attacco lo rivela; nessuna Percezione arriva a 99
@@ -321,7 +342,7 @@
     CO.togli(att, 'ispirato');
     for (const k of r.segni || []) { if (k === 'furtivo') att.furtivoUsato = true; else if (k === 'colpo_basso') att.colpoBasso = true; else CO.togli(att, k); }
   }
-  const dimezza = (bers, tipo) => CO.ha(bers, 'ira') && FISICI.includes(tipo);
+  const dimezza = (bers, tipo) => (CO.ha(bers, 'ira') || CO.ha(bers, 'serrato')) && FISICI.includes(tipo);
   function nuovoTurno(creature) { for (const c of creature) if (c.furtivoUsato) c.furtivoUsato = false; }
 
   const SQ_PRIVILEGI5E = { POTERI, PASSIVI, passivi, passiviDi, di, diPg, livP, trova: trovaP, usiIniziali, elenco, valido, usa, vantaggi, criticoDa, bonusColpire, danniExtra, dopoAttacco, dimezza, nuovoTurno, passiInPiu, dadiFurtivo };
