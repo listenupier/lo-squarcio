@@ -88,6 +88,7 @@
       classe: pg.classe,
       ...(pg.classi ? { classi: { ...pg.classi } } : {}),
       ...(pg.strada ? { strada: pg.strada } : {}),
+      ...(pg.dono ? { dono: pg.dono } : {}),
       ...(pg.nodi && pg.nodi.length ? { nodi: [...pg.nodi] } : {}),
       ...(pg.potenz ? { potenz: { ...pg.potenz } } : {}),
       ...(pg.tempre ? { tempre: { ...pg.tempre } } : {}),
