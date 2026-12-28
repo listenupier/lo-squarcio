@@ -127,3 +127,9 @@ test('ogni telefono dichiara la sua versione al tavolo', () => {
   const ui = fs.readFileSync(path.join(ROOT, 'js/ui.js'), 'utf8'), net = fs.readFileSync(path.join(ROOT, 'js/net.js'), 'utf8');
   assert.match(ui, /type:'stato',ver:window\.SQ_VERSIONE/); assert.equal(net.match(/type:'ciao',ver:root\.SQ_VERSIONE/g).length, 2);
 });
+
+test('home senza rete: le tre figure di riserva esistono e si scaricano con la base', () => {
+  const nomi = fs.readFileSync(path.join(ROOT, 'js/ui.js'), 'utf8').match(/RISERVA_VETRINA=\[(.*?)\]/)[1].match(/[a-z-]+/g), regola = fs.readFileSync(SCRIPT, 'utf8').match(/BASE = re\.compile\(r'(.*)'\)/)[1];
+  assert.equal(nomi.length, 3);
+  for (const n of nomi) { const f = `art/crea/figure/${n}.webp`; assert.ok(fs.existsSync(path.join(ROOT, f)), f); assert.match(f, new RegExp(regola)); }
+});
