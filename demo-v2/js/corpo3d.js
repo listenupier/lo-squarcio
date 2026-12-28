@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20290102b';
+  const VERSIONE = '20290103c';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -389,11 +389,11 @@
     'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante',
     'ascia_bipenne', 'ascia_lancio', 'alabarda', 'falce_guerra', 'falcetto', 'mazzafrusto', 'frusta', 'guanti_ferrati', 'fionda']);
   /* i pezzi unici che cambiano forma (scripts/oggetti3d/armi_mutanti.py): due modelli, uno per forma, e l'arma comune di cui hanno la presa */
-  const UNICHE = { ultima_consegna: 'spada_lunga', mazza_di_ceppi: 'mazza', vena_aperta: 'bastone', argano: 'ascia_bipenne', lunga_attesa: 'arco_lungo', voce_ilvane: 'mazza' };
+  const UNICHE = { ultima_consegna: 'spada_lunga', mazza_di_ceppi: 'mazza', vena_aperta: 'bastone', argano: 'ascia_bipenne', lunga_attesa: 'arco_lungo', voce_ilvane: 'mazza', debito_breve: 'pugnale', giuramento_brond: 'martello_guerra', registro_bruciato: 'bastone' };
   for (const id in UNICHE) { RIFATTE.add(id); RIFATTE.add(id + '_b'); }
   const baseDi = (id) => UNICHE[String(id).replace(/_b$/, '')] || id;
   /* lame a due fili: in mano stanno un po' girate, così dall'alto si vede il piatto e non il taglio */
-  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7, ultima_consegna: 0.7, ultima_consegna_b: 0.7, mazza_di_ceppi_b: 0.7 };
+  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7, ultima_consegna: 0.7, ultima_consegna_b: 0.7, debito_breve: 0.7, debito_breve_b: 0.7, giuramento_brond_b: 0.7, mazza_di_ceppi_b: 0.7 };
   const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
   const armi = {}, armiAttese = {};
   function caricaArma(id, grado = 0) {

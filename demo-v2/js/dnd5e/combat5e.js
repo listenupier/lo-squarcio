@@ -228,7 +228,7 @@
       GU.risponde(s, att, bers, eventi, rng, colpisci, conSegni);
       return r;
     }
-    const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, GU.para(s, att, bers, attacco, r, r.danni, eventi, rng, conSegni), eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
+    const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, SP.intercede(s, att, bers, GU.para(s, att, bers, attacco, r, r.danni, eventi, rng, conSegni), r.tipoDanno, eventi, rng, { infliggi }), eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
     impara(s, att, bers, r.tipoDanno, eventi);
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} Sangue${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
@@ -913,6 +913,8 @@
         const f = SP.cambiaForma(c);
         if (!f) return ko('forma_usata');
         emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: f.poi.n.toLowerCase(), testo: `${c.nome} cambia forma a ${SP.inMano(c).nome}: ${f.poi.n.toLowerCase()}.` });
+        SP.dopoForma(s, c, eventi, { emetti });
+        verificaPrese(s, eventi);
         return ok(eventi);
       }
       case 'incantesimo':

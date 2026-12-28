@@ -1054,7 +1054,9 @@ function nuovoV4(){
 const dotazioneNuova=N=>CZ.dotazione(N.classe,N.scelte);
 /* figura intera, più grande di quella dello scontro */
 /* la razza scelta (anche con «A caso») si deve vedere nell'elenco che scorre */
-function vediRazza(n){const q=n.querySelector('.c5-razza[aria-pressed=true]');if(!q)return;const a=n.getBoundingClientRect(),b=q.getBoundingClientRect();if(b.bottom>a.bottom-8)n.scrollTop+=b.bottom-a.bottom+24;else if(b.top<a.top)n.scrollTop-=a.top-b.top+4}
+function vediRazza(n,prima){const e=n.querySelector('.c5-razze'),q=n.querySelector('.c5-razza[aria-pressed=true]');if(!q)return;const a=n.getBoundingClientRect(),b=q.getBoundingClientRect();if(b.bottom>a.bottom-8)n.scrollTop+=b.bottom-a.bottom+24;else if(b.top<a.top)n.scrollTop-=a.top-b.top+4;
+ // sul telefono le file scorrono di lato: si resta dov'era il dito, e la scelta sta tutta dentro
+ const bordo=()=>e.classList.toggle('fine',e.scrollLeft+e.clientWidth>=e.scrollWidth-2);e.scrollLeft=prima||0;const x=q.offsetLeft-e.offsetLeft,l=q.offsetWidth;if(x<e.scrollLeft)e.scrollLeft=x-l*.5;else if(x+l>e.scrollLeft+e.clientWidth-26)e.scrollLeft=x+l*1.5-e.clientWidth;e.addEventListener('scroll',bordo,{passive:true});bordo()}
 /* dal passo Aspetto in poi, al posto della figura dipinta c'è il corpo 3D con le scelte fatte */
 function specchio(){const q=document.querySelector('.c5-specchio'),N=APP.nuovo;if(q)window.SQ_SPECCHIO3D?.mostra(q,{razza:N.razza,classe:N.classe,genere:N.genere,veste:N.veste,look:AS.pulisci(N.look,N.razza)},N.passo===2&&N.vicino?'viso':'figura')}
 function figuraGrande(p){const d=window.SQ_SCENA4?.dipinta(p,true),f=d?.file||'generici/umano-uomo-leggero';return {src:f.startsWith('generici/')?CREA_ART+'figure/'+f.slice(9)+'.webp':'art/scontro/'+f+'-fronte.webp',alto:Math.round((d?.alto||1.24)/1.34*1000)/1000}}
@@ -1477,7 +1479,7 @@ function scriviApp(html){
  const app=$('#app'),vecchio=app.querySelector(':scope>.board3d-wrap'),alb=app.querySelector('.al4-corpo-pag'),y=alb&&alb.scrollTop,pg=alb&&alb.parentElement.className.match(/p-\w+/)?.[0];
  if(alb){app.innerHTML=html;const n=app.querySelector('.al4.'+pg+' .al4-corpo-pag');if(n){n.scrollTop=y;n.parentElement.classList.add('fermo')}return}
  const c5=app.querySelector('.c5-corpo');
- if(c5){const y5=c5.scrollTop,p5=c5.dataset.passo,f5=app.querySelector('.c5-fig')?.getAttribute('src');app.innerHTML=html;const n=app.querySelector('.c5-corpo');if(n){if(n.dataset.passo===p5){n.scrollTop=y5;n.classList.add('fermo')}vediRazza(n);if(app.querySelector('.c5-fig').getAttribute('src')===f5)app.querySelector('.c5-fig').classList.add('fermo')}specchio();return}
+ if(c5){const y5=c5.scrollTop,x5=c5.querySelector('.c5-razze')?.scrollLeft,p5=c5.dataset.passo,f5=app.querySelector('.c5-fig')?.getAttribute('src');app.innerHTML=html;const n=app.querySelector('.c5-corpo');if(n){if(n.dataset.passo===p5){n.scrollTop=y5;n.classList.add('fermo')}vediRazza(n,x5);if(app.querySelector('.c5-fig').getAttribute('src')===f5)app.querySelector('.c5-fig').classList.add('fermo')}specchio();return}
  if(!vecchio||!vecchio.querySelector('#board3d-s5e canvas')){app.innerHTML=html;return}
  const t=document.createElement('template');t.innerHTML=html;const nuovo=t.content.querySelector(':scope>.board3d-wrap');
  if(!nuovo||!nuovo.querySelector('#board3d-s5e')){app.innerHTML=html;return}
