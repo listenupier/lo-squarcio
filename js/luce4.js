@@ -230,13 +230,16 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     ao=clamp(lume0/rif0,.05,1.15);float fine=texture2D(uPietra,qP/3.1).r;
     // rilievo: venature e trefoli stanno già nella texture, qui prendono spessore
     vec3 pX=dFdx(vMondo),pY=dFdy(vMondo),r1=cross(pY,nB),r2=cross(nB,pX);float det=dot(pX,r1),alt=lume0*2.2+fine*.5*(sasso+.4*metallo);
-    nR=normalize(abs(det)*nB-sign(det)*(dFdx(alt)*r1+dFdy(alt)*r2)*(.010*legno+.012*corda+.022*sasso+.006*metallo));
+    // carne: pieghe che girano attorno e grinze fitte; osso: solchi per il lungo. Il rilievo è tutto qui
+    vec2 qC=qG+.35*vec2(nF(qG*2.3),nF(qG*2.3+7.));float piega=abs(nF(qC*vec2(3.1,8.))-.5)*2.,grinza=abs(nF(qC*vec2(19.,11.))-.5)*2.,solco=abs(nF(vec2(qG.x*17.,qG.y*2.6))-.5)*2.;
+    alt+=carne*(sqrt(piega)*2.6+grinza*.8)+osso*sqrt(solco)*1.3;
+    nR=normalize(abs(det)*nB-sign(det)*(dFdx(alt)*r1+dFdy(alt)*r2)*(.010*legno+.012*corda+.022*sasso+.006*metallo+.018*carne+.011*osso));
     float ruggine=smoothstep(.42,.66,macchia+.25*(grana-.5)),vena=nF(vec2(qG.x*3.,qG.y*46.))*.5+nF(vec2(qG.x*38.,qG.y*4.))*.5;
     colore=legno*mix(vec3(.105,.070,.044),vec3(.205,.148,.098),smoothstep(.25,.75,macchia))*(.72+.55*vena)
       +corda*mix(vec3(.270,.200,.120),vec3(.390,.310,.200),macchia)
       +sasso*mix(vec3(.120,.113,.105),vec3(.230,.218,.200),macchia)*(.45+fine*1.35)
-      +osso*mix(vec3(.300,.250,.175),vec3(.480,.430,.340),macchia)*(.8+.3*vena)
-      +carne*mix(vec3(.110,.030,.030),vec3(.240,.085,.075),macchia)
+      +osso*mix(vec3(.205,.160,.105),vec3(.400,.350,.265),macchia)*(.5+.5*smoothstep(0.,.35,solco))*(.8+.3*vena)
+      +carne*mix(mix(vec3(.070,.026,.022),vec3(.165,.070,.056),macchia),vec3(.225,.140,.110),smoothstep(.5,.85,piega)*.45)*(.35+.65*smoothstep(0.,.3,piega))
       +verde*mix(vec3(.050,.062,.026),vec3(.110,.120,.055),macchia)
       +metallo*mix(vec3(.460,.450,.435),vec3(.090,.036,.016),ruggine*.8);
     // gli accenti già dipinti (sigilli, stoffe rosse, lamiere) restano del loro colore

@@ -69,3 +69,12 @@ Con gli stessi parametri ogni strato ha anche dintorni suoi: molo sull'acqua, ce
 Seguono le voci «ambiente» di `scripts/asset/strati.json`. Una riga di `FORME` per strato: il profilo del terreno, il liquido attorno e quel che ci cresce o giace.
 Il campo resta piano e le caselle non cambiano: nessuna regola del gioco dipende da questo file.
 Costo con scheda grafica simulata: come la luce viva da sola, entro l'errore di misura.
+
+### Oggetti e pavimenti propri, strati 3-12 (28 dicembre 2026)
+
+- Gli strati ancora senza disegni usano gli arredi ricchi: `art/arredi/strato_NNr.js`, fatti con `cuoci.py <strato> --ricco` (`scripts/arredi3d/ricco.py`). Stessi pezzi, stesse caselle, ma assi e conci separati, spigoli consumati, superfici mosse. Se `RICCHI` in `js/scena4.js` non elenca lo strato si torna agli arredi di prima; senza luce viva pure.
+- Ogni vertice dice di che cosa è fatto (legno, tela, pietra, ferro, osso, carne, verde): la luce non deve più indovinarlo dal colore. Carne e osso hanno pieghe e solchi calcolati.
+- `segno` in `SUOLI` (`js/materiali4.js`) aggiunge alla foto quello che le manca: `marmo` a scacchi, `griglia` di ferro con il vuoto sotto, `feltro` cucito, `polvere`. I disegni stanno in `SEGNI` (`js/luce4.js`).
+- Trappola: three r149 lascia `cameraPosition` a zero nei materiali Lambert. I riflessi puntavano al centro del campo invece che a chi guarda. Negli shader usare sempre `OCCHIO`; c'è una prova che lo controlla.
+- Le lanterne basse illuminano come se la fiamma stesse almeno a mezza casella (`BASSO`): più in basso facevano strisce rasoterra.
+- Peso: circa 0,7-1,1 MB a strato, se ne scarica uno per volta. Mai provato su un telefono vero.

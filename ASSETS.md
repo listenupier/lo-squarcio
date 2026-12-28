@@ -15,13 +15,10 @@ Lavorazione: rimpicciolite a 512×512, portate ai toni del gioco, pendenza, ruvi
 | [Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) | Rob Tuytel | CC0 1.0 | `aerial_beach_01-c.webp`, `aerial_beach_01-r.webp` | suolo di Thessalor |
 | [Bark Willow](https://polyhaven.com/a/bark_willow) | Dario Barresi, Dimitrios Savva | CC0 1.0 | `bark_willow-c.webp`, `bark_willow-r.webp` | suolo di Il Baratro |
 | [Broken Wall](https://polyhaven.com/a/broken_wall) | Rob Tuytel | CC0 1.0 | `broken_wall-c.webp`, `broken_wall-r.webp` | muri e oggetti di pietra |
-| [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) | Rohit Seervi | CC0 1.0 | `dirty_carpet-c.webp`, `dirty_carpet-r.webp` | suolo di Noruun |
 | [Hessian 230](https://polyhaven.com/a/hessian_230) | Rico Cilliers, colormass | CC0 1.0 | `hessian_230-c.webp`, `hessian_230-r.webp` | corda e tela |
 | [Marble 01](https://polyhaven.com/a/marble_01) | Rob Tuytel | CC0 1.0 | `marble_01-c.webp`, `marble_01-r.webp` | suolo di Aumeril |
-| [Metal Grate Rusty](https://polyhaven.com/a/metal_grate_rusty) | Dimitrios Savva, Rob Tuytel | CC0 1.0 | `metal_grate_rusty-c.webp`, `metal_grate_rusty-r.webp` | suolo di Xhorneth |
 | [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | CC0 1.0 | `metal_plate_02-c.webp`, `metal_plate_02-r.webp` | suolo di Xhorneth; ferro |
 | [Monastery Stone Floor](https://polyhaven.com/a/monastery_stone_floor) | Amal Kumar | CC0 1.0 | `monastery_stone_floor-c.webp`, `monastery_stone_floor-r.webp` | suolo di Vessarak |
-| [Moon Dusted 03](https://polyhaven.com/a/moon_dusted_03) | Greg Zaal, Jenelle van Heerden, Rico Cilliers | CC0 1.0 | `moon_dusted_03-c.webp`, `moon_dusted_03-r.webp` | suolo di Selvane |
 | [Mud Cracked Dry 03](https://polyhaven.com/a/mud_cracked_dry_03) | Dario Barresi, Dimitrios Savva | CC0 1.0 | `mud_cracked_dry_03-c.webp`, `mud_cracked_dry_03-r.webp` | suolo di Dhurgaal |
 | [Mud Forest](https://polyhaven.com/a/mud_forest) | eye-candy.xyz | CC0 1.0 | `mud_forest-c.webp`, `mud_forest-r.webp` | suolo di Corvenne |
 | [Rock 04](https://polyhaven.com/a/rock_04) | Rob Tuytel | CC0 1.0 | `rock_04-c.webp`, `rock_04-r.webp` | suolo di Selvane |

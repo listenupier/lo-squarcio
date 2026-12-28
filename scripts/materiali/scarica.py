@@ -17,9 +17,9 @@ QUI = Path(__file__).resolve().parents[2] / 'art' / 'materiali'
 # nome: (chiarezza media in lineare, saturazione, tinta[, chiarezza delle fughe: 1 = come nella foto])
 MATERIALI = {
     'roof_slates_02': (.095, .35, (.92, 1, 1.03), .5), 'weathered_planks': (.075, .6, (1, 1, .98)),
-    'moon_dusted_03': (.230, .3, (1, .99, .96)), 'rough_linen': (.170, .25, (1, .97, 1.02)),
-    'dirty_carpet': (.120, .25, (1.05, .97, 1.02)), 'aerial_beach_01': (.050, .3, (.95, 1, 1.02), .6),
-    'metal_grate_rusty': (.095, .4, (1, .97, .95), .35), 'bark_willow': (.085, .5, (1, .93, .9), .5),
+    'rough_linen': (.170, .25, (1, .97, 1.02)),
+    'aerial_beach_01': (.050, .3, (.95, 1, 1.02), .6),
+    'bark_willow': (.085, .5, (1, .93, .9), .5),
     'rock_tile_floor': (.120, .4, (1, .98, .95), .5), 'monastery_stone_floor': (.115, .45, (1, .98, .95), .7),
     'mud_forest': (.070, .3, (1, .97, .92)), 'roots': (.090, .45, (1, .95, .88)),
     'rocky_trail': (.150, .45, (.97, 1, 1.02)), 'rock_ground': (.115, .5, (.98, 1, 1.03)), 'rock_04': (.110, .3, (.95, .98, 1.06)), 'marble_01': (.200, .4, (1, .98, .95)),

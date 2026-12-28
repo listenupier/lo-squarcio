@@ -18,6 +18,11 @@ Le regole del gioco non cambiano: le caselle piene le decide sempre `js/mapgen.j
 
 I file escono già stretti con meshoptimizer: ci pensa `comprimi.mjs`, chiamato da solo (serve `node`). `node scripts/arredi3d/comprimi.mjs --dati file.js` ridà i dati com'erano.
 
+## Arredi ricchi (`--ricco`)
+`cuoci.py <strato> --ricco` scrive `art/arredi/strato_NNr.js`: gli stessi pezzi con assi, conci, smussi e superfici mosse (`ricco.py`), sotto un tetto di triangoli per tipo di pezzo (`TETTO`).
+L'atlante tiene solo ombre strette, usura e venature: colore e materia li mettono le foto in `js/luce4.js`. Circa 2 minuti a strato su 4 core, se non gira altro.
+Un pezzo nuovo va aggiunto a `strati.py`/`strati_b.py` e rifatto in tutte e due le versioni: una prova controlla che i pezzi siano gli stessi.
+
 ## Colori e stile
 La texture ha solo forme, tre gradini d'ombra, trattini e filo di china. La tinta di ogni strato (scuro, medio, bagliore) e lo spessore
 del contorno stanno in `js/stile3d.js`: per cambiare palette basta quel file, senza rigenerare nulla.
