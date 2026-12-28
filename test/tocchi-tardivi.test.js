@@ -55,6 +55,14 @@ test('due «avanti» insieme: il secondo non fa niente e non dà errore', () => 
   for (const i of [0, 1, 2]) manda(S, i, { type: 'voto', da: 'c01_anticipo', v: 0 });
   assert.ok(!manda(S, 0, { type: 'avanti' }));
   const dove = S.c.scena;
-  assert.ok(!manda(S, 1, { type: 'avanti' }));
+  assert.equal(manda(S, 1, { type: 'avanti' }), 'nulla'); // chi ospita non rimanda niente
   assert.equal(S.c.scena, dove);
+});
+
+test('se il copione va avanti durante un controllo a vuoto, gli altri telefoni lo devono sapere', () => {
+  const S = tavolo('c01_anticipo');
+  assert.equal(C.applica(S, { type: 'tick' }, { dev: 'host' }), 'nulla');
+  S.fase = 'citta';
+  assert.equal(C.applica(S, { type: 'tick' }, { dev: 'host' }), null);
+  assert.equal(S.c.fase, 'citta');
 });

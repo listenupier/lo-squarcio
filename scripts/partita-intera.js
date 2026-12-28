@@ -82,7 +82,8 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(R, decodeURICompon
 }));
 process.on('unhandledRejection', (e) => { console.log('KO  passo saltato:', e.message.slice(0, 500)); process.exit(1); });
 srv.listen(0, async () => {
-  const b = await chromium.launch(), U = `http://localhost:${srv.address().port}/index.html?campagna=v2${VERA ? '' : '&locale'}`, errori = new Map(), t0 = Date.now();
+  /* oltre tre telefoni la mappa 3D resta spenta: otto disegnate insieme finiscono la memoria del computer, e qui contano le regole */
+  const b = await chromium.launch(TEL > 3 ? { args: ['--disable-3d-apis'] } : {}), U = `http://localhost:${srv.address().port}/index.html?campagna=v2${VERA ? '' : '&locale'}`, errori = new Map(), t0 = Date.now();
   const uno = VERA ? null : await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
   const apri = async (i, x = '') => { const p = await (uno || await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => errori.set(`telefono ${i + 1}: ${e.message}`, e.stack)); await p.addInitScript(CORRI, VELOCE); await p.goto(`${U}&slot=t${i}${x}`); await p.waitForFunction(() => window.__x); return p; };
   const tel = [], premi = (p, q) => p.locator(q).first().click({ timeout: 15000 });

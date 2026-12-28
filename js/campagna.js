@@ -548,7 +548,7 @@ C.vistaGioco=(S,pid)=>{const id=C.gioco(S)||(S&&S.c&&S.c.gioco?.fine&&S.c.gioco.
 function azioneGioco(S,p,a){
  const c=S.c,id=C.gioco(S);if(!id)return a.k==='batti'?'nulla':'Qui non c\'è niente da fare';
  const r=GI.agisci(S,id,{pid:p&&p.id,k:a.k,m:presenti(S),ora:Date.now(),rng:SQ.rng,posto:a.posto,leva:a.leva,v:a.v,da:a.da,scarto:a.scarto});
- if(r.errore)return r.errore;if(r.nulla)return a.k==='batti'?'nulla':undefined;
+ if(r.errore)return r.errore;if(r.nulla)return 'nulla'; // niente è cambiato: chi ospita non rimanda la partita a tutti
  c.gioco=r.g;const G=GI.def(id);
  if(r.effetto&&p){applicaEffetti(S,r.effetto,p);_.log(S,G.sbaglio,'fail',p.nome)}
  if(!r.g.fine)return;
@@ -627,7 +627,7 @@ C.applica=(S,a,ctx)=>{
   const q=[a.x,a.y].map(n=>typeof n==='number'&&isFinite(n)?Math.round(Math.max(-20,Math.min(140,n))*10)/10:null);if(q.includes(null))return 'Punto non valido';
   if(!c.passi||c.passi.scena!==c.scena)c.passi={scena:c.scena,p:{}};c.passi.p[p.id]=q;return}
  /* due persone premono «avanti» insieme: la seconda trova già fatto, e non è un errore */
- case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return;const e=c.esito;
+ case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'nulla';const e=c.esito;
   if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0,da:e.da||null,alleato:e.alleato||null};return avviaScontro(S)}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}
@@ -664,6 +664,7 @@ C.applica=(S,a,ctx)=>{
  default:return 'Azione non disponibile';
  }})();
  // dopo un combattimento nato da una scena si riprende il copione; dopo una sconfitta si riprova lo scontro (c.ritorno)
+ const prima=[c.fase,c.scena,c.cap,c.dopo].join('|');
  if(!S.combat&&!S.combat5e){
   if(c.onoreCaduta){c.fase='epilogo';c.scena=null;c.esito=null;c.dopo=null;c.ritorno=null;c.voti={}} // Onore: la disfatta chiude, il copione non riprende
   else if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
@@ -671,7 +672,8 @@ C.applica=(S,a,ctx)=>{
    if(vinto&&S.flash&&S.flash!==vinto)S.flash.vinto=vinto.sub} // il titolo della scena dopo non cancella la vittoria
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);
  }
- return r||null;
+ /* 'nulla' vuol dire che gli altri telefoni non hanno niente da sapere: non vale se qui sopra il copione è andato avanti */
+ return r==='nulla'&&prima!==[c.fase,c.scena,c.cap,c.dopo].join('|')?null:r||null;
 };
 C._bonusProva=(p,ab)=>bonus5e(D5(),p,ab,null);
 C.finaliDisponibili=S=>C.FINALI.filter(f=>C.requisito(S,f.req));
