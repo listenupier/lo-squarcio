@@ -428,7 +428,7 @@
     let costoPrev = 0, fermo = false;
     c.passi = (c.passi || 0) + passi.length;
     for (const p of passi) {
-      if (!s.turno.disimpegno) {
+      if (!s.turno.disimpegno && !SP.silenzioso(c)) {
         for (const e of lista(s)) {
           if (e.lato === c.lato || e.stato !== 'attivo' || !e.reazione || CO.incapacitato(e)) continue;
           if (tirati.includes(e) || CO.ha(c, 'invisibile')) continue;

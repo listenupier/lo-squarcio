@@ -115,8 +115,9 @@ const giocaCampagna=gruppo=>{
   assert.equal(S.c.fase,'epilogo');return {S,trovate};
 };
 test('di norma si trovano solo le armi che hanno il loro modello, tutte, e solo in mano a chi le sa usare',()=>{
- assert.equal(C.armiAccese,false);assert.deepEqual(giocaCampagna([['guerriero','nano']]).trovate.sort(),[...SP.PRONTE].sort());
- assert.deepEqual(giocaCampagna([['ladro','elfo']]).trovate.sort(),[...SP.PRONTE].sort().filter(id=>SP.saUsare({classe:'ladro',razza:'elfo'},id)));
+ assert.equal(C.armiAccese,false);
+ for(const [cl,rz,mia] of [['guerriero','nano','ultima_consegna'],['ladro','elfo','debito_breve'],['druido','umano','innesto']]){const t=giocaCampagna([[cl,rz]]).trovate,sa=SP.PRONTE.filter(id=>SP.saUsare({classe:cl,razza:rz},id));
+  assert.equal(t[0],mia,'la propria per prima');assert.equal(new Set(t).size,t.length);assert.ok(t.every(id=>sa.includes(id)));assert.ok(t.length>=Math.min(sa.length,12),cl+' '+t.length)}
 });
 test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
  C.armiAccese=true;
@@ -166,6 +167,28 @@ test('Voce di Ilvane: fasciata cura il compagno, slegata intontisce i nemici vic
  const fai=()=>scontro(eroe(pg('chierico','umano',['voce_ilvane'])),nemico(3,2),nemico(3,3,'m2'),nemico(7,7,'m3'),Object.assign(eroe(pg('mago','umano'),2,3),{id:'b',nome:'Bo',hp:5})),int=(s,id)=>s.creature[id].condizioni.some(x=>x.id==='fiaccato');
  const c=fai();colpo(c);assert.ok(c.creature.b.hp>5);assert.ok(!int(c,'m2'));
  const s=fai();muta(s);colpo(s);assert.equal(s.creature.b.hp,5);assert.ok(int(s,'m1')&&int(s,'m2')&&!int(s,'m3'));
+});
+const amico=(x,y,id='b',cl='ranger')=>Object.assign(eroe(pg(cl,'umano'),x,y),{id,nome:'Bo'}),magia=(s,b='m1')=>{s.turno.azione=true;const c=CB.attivo(s),id=c.classe==='warlock'?'deflagrazione_occulta':'dardo_fuoco',r=CB.azione(s,{tipo:'incantesimo',id,bersaglio:b},{rng:()=>.8});assert.ok(r.ok,r.errore);return r};
+test('Lingua di Bronzo: parlante raduna i nemici attorno a chi è ferito dal Sussurro; i capi no',()=>{
+ const s=scontro(eroe(pg('ecomante','umano',['lingua_bronzo']),1,2),nemico(5,2),nemico(8,2,'m2'),nemico(5,5,'m3',{ruolo:'capo'}),nemico(11,2,'m4'));muta(s);
+ const r=CB.azione(s,{tipo:'attacca',attacco:'sussurro',bersaglio:'m1'},{rng:()=>.8});assert.ok(r.ok,r.errore);assert.equal(s.creature.m2.x,6);assert.equal(s.creature.m3.y,5);assert.equal(s.creature.m4.x,11);
+});
+test('Mano Tesa: il nemico legato perde quanto perde chi lo ha legato, una volta per giro',()=>{
+ const forte={attacchi:[{id:'x',nome:'x',tipo:'mischia',bonus:50,danno:[0,1,12],tipoDanno:'tagliente',portata:1,gittata:null}]};
+ const p=eroe(pg('warlock','umano',['mano_tesa']));p.forma=1;p.usiSpeciali={u:{},t:{},legato:'m2'};const s=scontro(nemico(3,2,'m1',forte),p,nemico(8,6,'m2',{resistenze:[],immunita:[],vulnerabilita:[]}));colpo(s,'a');assert.equal(perso(s,'m2'),12);colpo(s,'a');assert.equal(perso(s,'m2'),12);
+ const l=scontro(eroe(pg('warlock','umano',['mano_tesa'])),nemico(5,2));muta(l);magia(l);assert.equal(l.creature.a.usiSpeciali.legato,'m1');
+});
+test('Innesto: con le radici non si cammina, i vicini guariscono e i nemici rallentano',()=>{
+ const p=eroe(pg('druido','umano',['innesto']),2,2,{hp:50}),s=scontro(p,amico(3,3),nemico(4,2),nemico(9,6,'m2'));s.creature.b.hp=20;p.forma=1;assert.equal(CB.passiDisponibili(s,p),0);SP.inizioTurno(s,p,[],{emetti(){}});
+ assert.ok(p.hp>50&&s.creature.b.hp>20);assert.equal(SP.passiInMeno(s.creature.m1),2);assert.equal(SP.passiInMeno(s.creature.m2),0);
+});
+test('Passo Fasciato: fasciato non prende colpi allontanandosi; sciolto, dopo tre passi, sbalza i nemici accanto',()=>{
+ const via=f=>{const p=eroe(pg('monaco','umano',['passo_fasciato']));p.forma=f;const s=scontro(p,nemico(3,2));CB.azione(s,{tipo:'muovi',a:{x:2,y:5}},{rng:()=>.9});return p.hp};assert.equal(via(0),60);assert.ok(via(1)<60);
+ const p=eroe(pg('monaco','umano',['passo_fasciato'])),s=scontro(p,nemico(3,2),nemico(3,3,'m2'));p.forma=1;colpo(s);assert.equal(s.creature.m1.x,3,'senza corsa niente');s.creature.a.usiSpeciali={u:{},t:{}};s.creature.a.passi=3;colpo(s);assert.equal(s.creature.m1.x,4);assert.equal(s.creature.m2.x,4);
+});
+test('Corda Muta: smorzata nasconde a chi è ferito, tesa dà forza a due compagni',()=>{
+ const s=scontro(eroe(pg('bardo','umano',['corda_muta'])),nemico(3,2),nemico(3,3,'m2'),amico(2,3),amico(1,2,'c'),amico(1,1,'d')),a=s.creature.a,sv=id=>DN.fontiVantaggio(s.creature[id],a,s.creature[id].attacchi[0],{creature:Object.values(s.creature)}).svantaggio;
+ colpo(s);assert.ok(sv('m1'));assert.ok(!sv('m2'));muta(s);assert.ok(!sv('m1'));s.creature.a.usiSpeciali.t={};colpo(s);assert.equal(['b','c','d'].filter(i=>s.creature[i].condizioni.some(x=>x.id==='benedetto')).length,2);
 });
 test('Debito Breve: chi è ferito resta segnato; riscuotendo si ricompare accanto a lui, con vantaggio una volta sola',()=>{
  const s=scontro(eroe(pg('ladro','umano',['debito_breve'])),nemico(3,2)),a=s.creature.a,m=s.creature.m1,v=()=>DN.fontiVantaggio(a,m,a.attacchi[0],{creature:Object.values(s.creature)}).vantaggio;

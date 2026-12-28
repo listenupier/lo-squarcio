@@ -48,3 +48,11 @@ Richiesta di Pietro: «molti più tipi di armi» e potenziamenti che cambiano l'
 - Argano (`avvolge`, `scarica`): i giri stanno in `usiSpeciali.giri`, al massimo tre. Lunga Attesa (`agguato`, `fermo`): la freccia parte in `muovi` di combat5e.js e usa la reazione; chi aspetta non cammina e non scatta. Voce di Ilvane (`rintocca`).
 - Simulatore: con `CREATI=1` serve `node -r eroi-creati.js simC.js`, altrimenti giocano i cinque eroi pronti (ora si ferma con un errore). `CLS=<classe>` sceglie la classe del primo eroe.
 - Debito Breve (`segna`, `riscuote`): il segnato sta in `usiSpeciali.segnato`, il salto avviene in `dopoForma`. Giuramento di Brond (`intercede`): metà del colpo passa a chi tiene lo scudo aperto. Registro Bruciato (`vampata`): danno fisso, brucia anche i compagni.
+
+## Le ultime cinque armi di classe (28 dic, notte)
+- Lingua di Bronzo (ecomante): Muta rinforza magie e Sussurro; Parlante attira di 2 caselle i nemici entro 3 dal ferito.
+- Mano Tesa (warlock): Tesa dà Vita temporanea a chi abbatte; Stretta lega un nemico, che una volta per giro perde quanto perdi tu (−1 alla Classe Armatura).
+- Innesto (druido): Ramo cura sotto metà Vita; Radici ti ferma, cura chi sta entro 2 e toglie 2 passi ai nemici.
+- Passo Fasciato (monaco): Fasciato, nessun attacco di opportunità; Sciolto, dopo 3 passi il colpo fa un dado da 8 in più e sbalza i vicini.
+- Corda Muta (bardo): Smorzata, chi ferisci ti attacca con svantaggio; Tesa, il colpo dà un dado da 4 a due compagni.
+- Capi e giganti non si spostano mai. Da soli non si trovano più tutte: sono 14, un ritrovamento ogni due capitoli.
