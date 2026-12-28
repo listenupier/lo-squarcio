@@ -66,20 +66,30 @@
         { n: 'Aperta', t: 'La prima magia o il primo colpo del turno beve un po\' della tua Vita e fa molto più Sangue. Non può ucciderti.', fx: [{ fa: 'danno', n: 1, per: 'magia' }, dado(10, 'pagato', 'tutto'), { fa: 'paga', per: 'tutto' }] }],
       t: `Cambia forma: chiusa rinforza le magie; aperta beve la tua Vita, e la prima magia o il primo colpo del turno fa ${d(10)} di Sangue in più.`, ta: `la prima magia di ogni tuo turno fa ${d(6)} di Sangue in più, e i critici magici arrivano con un numero in meno sul dado.` },
     lingua_bronzo: { n: 'Lingua di Bronzo', posto: 'arma', base: 'pugnale', rar: 2, per: { classe: ['ecomante'] },
-      fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [dado(6, 'primo', 'tutto')],
-      t: 'Le tue magie, e il Sussurro dell\'Ecomante, fanno un po\' di Sangue in più.', ta: `il primo attacco di ogni tuo turno, Sussurro compreso, fa ${d(6)} di Sangue in più.` },
+      fx: [], aff: [dado(6, 'primo', 'tutto')], mossa: ['Falla parlare', 'Falla tacere'],
+      forme: [{ n: 'Muta', t: 'Le tue magie, e il Sussurro dell\'Ecomante, fanno un po\' di Sangue in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+        { n: 'Parlante', t: 'Una volta per turno, chi ferisci con una magia o col Sussurro chiama gli altri con la tua voce: i nemici entro 3 caselle da lui gli si avvicinano di 2. I capi e i giganti non ci cascano.', fx: [{ fa: 'richiamo', per: 'magia', n: 3 }] }],
+      t: 'Cambia forma: muta rinforza magie e Sussurro; parlante raduna i nemici attorno a chi hai ferito.', ta: `il primo attacco di ogni tuo turno, Sussurro compreso, fa ${d(6)} di Sangue in più.` },
     mano_tesa: { n: 'Mano Tesa', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['warlock'] },
-      fx: [{ fa: 'scorza' }], aff: [{ fa: 'magia_colpire', n: 1 }, dado(6, 'primo', 'magia')],
-      t: 'Quando abbatti un nemico la mano si chiude su di te: Vita temporanea pari a 2 + il tuo livello.', ta: `+1 per colpire con le magie, e la prima di ogni tuo turno fa ${d(6)} di Sangue in più.` },
+      fx: [], aff: [{ fa: 'magia_colpire', n: 1 }, dado(6, 'primo', 'magia')], mossa: ['Stringi il patto', 'Riapri la mano'],
+      forme: [{ n: 'Tesa', t: 'Quando abbatti un nemico la mano si chiude su di te: Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] },
+        { n: 'Stretta', t: 'Chi ferisci con una magia è legato a te. Una volta per giro, quando un nemico ti ferisce, il legato perde altrettanta Vita. Hai −1 alla Classe Armatura.', fx: [{ fa: 'patto', per: 'magia' }, { fa: 'chiusa', n: -1 }] }],
+      t: 'Cambia forma: tesa ti protegge quando abbatti qualcuno; stretta lega un nemico, che soffre quando feriscono te.', ta: `+1 per colpire con le magie, e la prima di ogni tuo turno fa ${d(6)} di Sangue in più.` },
     innesto: { n: 'Innesto', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['druido'] },
-      fx: [{ fa: 'ricresce', n: 1 }], aff: [{ fa: 'danno', n: 1, per: 'tutto' }, { fa: 'cura_piu', n: 3 }],
-      t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', ta: 'magie, artigli e colpi fanno un po\' di Sangue in più, e le tue cure ridanno più Vita.' },
+      fx: [], aff: [{ fa: 'danno', n: 1, per: 'tutto' }, { fa: 'cura_piu', n: 3 }], mossa: ['Metti radici', 'Sradicati'],
+      forme: [{ n: 'Ramo', t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] },
+        { n: 'Radici', t: 'Non ti muovi. All\'inizio del tuo turno, entro 2 caselle da te: tu e i compagni feriti recuperate un po\' di Vita, e i nemici hanno 2 passi in meno nel loro turno.', fx: [{ fa: 'radici', n: 1 }, { fa: 'fermo' }] }],
+      t: 'Cambia forma: ramo cura te quando stai male; radici ti ferma, ma cura chi ti sta vicino e rallenta i nemici.', ta: 'magie, artigli e colpi fanno un po\' di Sangue in più, e le tue cure ridanno più Vita.' },
     passo_fasciato: { n: 'Passo Fasciato', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['monaco'] },
-      fx: [{ fa: 'vel', n: 1 }], aff: [{ fa: 'vel', n: 1 }, { fa: 'danno', n: 1, per: 'corpo' }],
-      t: 'Ti muovi di una casella in più.', ta: 'un\'altra casella in più, e ogni tuo colpo da vicino fa un po\' di Sangue in più, anche quelli a mani nude.' },
+      fx: [{ fa: 'vel', n: 1 }], aff: [{ fa: 'vel', n: 1 }, { fa: 'danno', n: 1, per: 'corpo' }], mossa: ['Sciogli le fasce', 'Rimetti le fasce'],
+      forme: [{ n: 'Fasciato', t: 'Nessuno ti sente passare: quando ti allontani dai nemici non possono colpirti.', fx: [{ fa: 'silenzio' }] },
+        { n: 'Sciolto', t: `Se in questo turno hai fatto almeno 3 passi, il primo colpo da vicino, anche a mani nude, fa ${d(8)} di Sangue in più e allontana di una casella tutti i nemici accanto a te. I capi e i giganti restano dove sono.`, fx: [dado(8, 'slancio', 'corpo'), { fa: 'onda', per: 'corpo' }] }],
+      t: 'Una casella in più. Cambia forma: fasciato passi accanto ai nemici senza rischi; sciolto, dopo una corsa, il colpo li sbalza via.', ta: 'un\'altra casella in più, e ogni tuo colpo da vicino fa un po\' di Sangue in più, anche quelli a mani nude.' },
     corda_muta: { n: 'Corda Muta', posto: 'arma', base: 'stocco', rar: 2, per: { classe: ['bardo'] },
-      fx: [{ fa: 'paura_critico' }], aff: [{ fa: 'apre' }, { fa: 'magia_cd', n: 1 }],
-      t: 'Chi subisce un tuo critico ha paura: nel suo turno attacca con svantaggio.', ta: 'una volta per turno chi ferisci resta scoperto (il prossimo compagno lo attacca con vantaggio), e alle tue magie si resiste peggio.' },
+      fx: [{ fa: 'paura_critico' }], aff: [{ fa: 'apre' }, { fa: 'magia_cd', n: 1 }], mossa: ['Tendi le corde', 'Smorza le corde'],
+      forme: [{ n: 'Smorzata', t: 'L\'ultimo nemico che hai ferito con lo stocco non ti sente più: ti attacca con svantaggio.', fx: [{ fa: 'smorza' }] },
+        { n: 'Tesa', t: 'Una volta per turno, il colpo a segno suona: fino a due compagni entro 4 caselle aggiungono 1 dado da 4 per colpire e per resistere, fino al tuo prossimo turno.', fx: [{ fa: 'suona', n: 4 }] }],
+      t: 'Un critico spaventa. Cambia forma: smorzata ti nasconde a chi ferisci; tesa dà forza a due compagni vicini a ogni tuo colpo.', ta: 'una volta per turno chi ferisci resta scoperto (il prossimo compagno lo attacca con vantaggio), e alle tue magie si resiste peggio.' },
 
     /* ---- Di razza ---- */
     lama_senza_nome: { n: 'Lama senza Nome', posto: 'arma', base: 'spada_lunga', rar: 3, per: { razza: ['umano'] },
@@ -353,6 +363,7 @@
     pagato: (a) => a.hp > costoVena(a) && libera(a, 't', 'paga'),
     giri: (a) => giri(a) > 0,
     primo: (a, b, x, e) => libera(a, 't', 'primo:' + e.id),
+    slancio: (a, b, x, e) => (a.passi || 0) >= 3 && libera(a, 't', 'primo:' + e.id),
     rabbia: (a) => a.hp <= a.hpMax / 2,
     illeso: (a, b) => b.hp >= b.hpMax,
     ferito: (a, b) => b.hp <= b.hpMax / 2,
@@ -374,7 +385,7 @@
     const e = di(att, 'vantaggio').find((x) => riguarda(x, attacco) && !((att.usiSpeciali || {}).visti || []).includes(bers.id));
     return e ? `${voce(e.id).n}: primo attacco` : riscuote(att, attacco) && usi(att).segnato === bers.id ? 'riscuoti il debito' : null;
   };
-  const svantaggio = (att, bers) => (CO.trova(att, 'incatenato').some((x) => x.fonte !== bers.id) ? 'è incatenato a un altro' : di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
+  const svantaggio = (att, bers) => (CO.trova(att, 'incatenato').some((x) => x.fonte !== bers.id) ? 'è incatenato a un altro' : di(bers, 'smorza').some((e) => (inMano(bers) || {}).speciale === e.id) && usi(bers).smorzato === att.id ? 'non ti sente' : di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
   const critico = (att, attacco) => di(att, 'critico').filter((e) => riguarda(e, attacco)).length;
   // compagni protetti da chi sta accanto, e chi si copre le spalle
   // pregi e difetti delle armature: contro quali colpi si è più, o meno, protetti
@@ -409,7 +420,7 @@
   }
   // il «primo colpo del turno» è speso quando va a segno (per le magie: quando fanno danni)
   function speso(att, attacco) {
-    for (const e of di(att, 'dado')) if (e.se === 'primo' && riguarda(e, attacco)) una(att, 't', 'primo:' + e.id);
+    for (const e of di(att, 'dado')) if ((e.se === 'primo' || (e.se === 'slancio' && (att.passi || 0) >= 3)) && riguarda(e, attacco)) una(att, 't', 'primo:' + e.id);
   }
 
   // un attacco sbagliato che si ritira: torna il nome dell'arma, o null
@@ -460,6 +471,18 @@
     if (di(att, 'paga').some((x) => riguarda(x, attacco)) && att.hp > costoVena(att) && una(att, 't', 'paga')) {
       att.hp -= costoVena(att);
       H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: `−${costoVena(att)} Vita`, testo: `Vena Aperta beve ${costoVena(att)} di Vita da ${att.nome}.` });
+    }
+    const legame = di(att, 'patto').find((x) => riguarda(x, attacco));
+    if (legame && bers.stato === 'attivo' && usi(att).legato !== bers.id) { usi(att).legato = bers.id; H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: 'legato', testo: `La mano si stringe: ${bers.nome} è legato a ${att.nome}.` }); }
+    const voci = di(att, 'richiamo').find((x) => riguarda(x, attacco));
+    if (voci && una(att, 't', 'richiamo')) {
+      const mossi = [];
+      for (const o of Object.values(s.creature).filter((x) => x.lato !== 'pg' && x.id !== bers.id && x.stato === 'attivo' && !immobile(x) && G.distanza(x, bers) <= voci.n).sort((a, b) => G.distanza(a, bers) - G.distanza(b, bers) || (a.id < b.id ? -1 : 1))) {
+        let k = 0;
+        while (k < 2 && G.distanza(o, bers) > 1 && sposta(s, bers, o, -1)) k++;
+        if (k) mossi.push(o.nome);
+      }
+      if (mossi.length) H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: 'chiama', testo: `${bers.nome} chiama con la voce di ${att.nome}: ${mossi.join(', ')} ${mossi.length === 1 ? 'si avvicina' : 'si avvicinano'}.` });
     }
     const v = di(att, 'vampata').find((x) => riguarda(x, attacco));
     if (v && H.infliggi && una(att, 't', 'vampata')) {
@@ -552,6 +575,8 @@
   }
   // Lunga Attesa: chi la tiene pronta non cammina
   const ferma = (c) => di(c, 'fermo').some((e) => (inMano(c) || {}).speciale === e.id);
+  // Passo Fasciato: ci si allontana senza che nessuno colpisca
+  const silenzioso = (c) => di(c, 'silenzio').some((e) => (inMano(c) || {}).speciale === e.id);
   // chi: { arma, f } se questa creatura aspetta con l'arco pronto, e null se no
   const inAttesa = (c) => { const e = di(c, 'agguato')[0], a = inMano(c); return e && a && a.speciale === e.id ? { arma: a, e } : null; };
   // la freccia non sbaglia. Vero se chi camminava si ferma
@@ -567,6 +592,8 @@
   function dopoColpo(s, att, bers, attacco, r, d, eventi, rng, H) {
     if (d.inflitti <= 0) return;
     if (bers.speciali) {
+      const legato = di(bers, 'patto').length && att.lato !== bers.lato && s.creature[(bers.usiSpeciali || {}).legato];
+      if (legato && legato.stato === 'attivo' && una(bers, 't', 'patto')) H.infliggi(s, bers, legato, d.inflitti, 'necrotico', eventi, rng, `Il patto pareggia: ${legato.nome} perde quanto ${bers.nome}, ${d.inflitti} Sangue`);
       if (di(bers, 'dado').some((e) => e.se === 'offeso')) { const u = usi(bers); u.offeso = [...new Set([...(u.offeso || []), att.id])]; }
       const rit = di(bers, 'ritorsione')[0];
       if (rit && attacco.tipo === 'mischia' && !attacco.magia && att.stato === 'attivo') {
@@ -579,6 +606,16 @@
     dopoDanno(s, att, bers, attacco, d.inflitti, eventi, { ...H, rng });
     const mia = (fa) => di(att, fa).find((e) => riguarda(e, attacco));
     const parola = (p, testo) => H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: p, testo });
+    if (mia('smorza')) usi(att).smorzato = bers.id;
+    if (mia('suona') && una(att, 't', 'suona')) {
+      const chi = Object.values(s.creature).filter((o) => o.id !== att.id && o.lato === att.lato && o.stato === 'attivo' && !CO.ha(o, 'benedetto') && G.distanza(o, att) <= mia('suona').n).sort((a, b) => G.distanza(a, att) - G.distanza(b, att) || (a.id < b.id ? -1 : 1)).slice(0, 2);
+      for (const o of chi) CO.aggiungi(o, 'benedetto', { fonte: att.id, scade: { quando: 'inizio', di: att.id } });
+      if (chi.length) H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'suona', testo: `Le corde di ${att.nome} suonano: ${chi.map((o) => o.nome).join(' e ')} ${chi.length === 1 ? 'ha' : 'hanno'} 1 dado da 4 in più per colpire e resistere.` });
+    }
+    if (mia('onda') && (att.passi || 0) >= 3 && una(att, 't', 'onda')) {
+      const via = Object.values(s.creature).filter((o) => o.lato !== att.lato && o.stato === 'attivo' && !immobile(o) && G.distanza(o, att) <= 1).filter((o) => sposta(s, att, o, 1));
+      if (via.length) H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'gong', testo: `Il colpo di ${att.nome} rimbomba: ${via.map((o) => o.nome).join(', ')} ${via.length === 1 ? 'indietreggia' : 'indietreggiano'}.` });
+    }
     if (mia('segna') && bers.stato === 'attivo' && usi(att).segnato !== bers.id) { usi(att).segnato = bers.id; parola('segnato', `${bers.nome} è in debito con ${att.nome}.`); }
     if (mia('avvolge')) avvolge(s, att, true, eventi, H);
     const n = mia('scarica') ? giri(att) : 0;
@@ -657,6 +694,12 @@
   function inizioTurno(s, c, eventi, H) {
     if (!c.speciali) return;
     usi(c).t = {};
+    const rad = di(c, 'radici').find((e) => (inMano(c) || {}).speciale === e.id);
+    if (rad && c.stato === 'attivo') for (const o of Object.values(s.creature)) {
+      if (o.stato !== 'attivo' || G.distanza(o, c) > 2) continue;
+      if (o.lato === c.lato) cura(s, o, cresce(c, rad), eventi, H, `Le radici di ${c.nome} nutrono ${o.nome}`);
+      else if (!CO.trova(o, 'rallentato').some((x) => x.fonte === 'radici')) CO.aggiungi(o, 'rallentato', { fonte: 'radici', scade: { quando: 'fine', di: o.id }, dati: { n: 2 } });
+    }
     const r = di(c, 'ricresce');
     if (r.length && c.stato === 'attivo' && c.hp <= c.hpMax / 2) cura(s, c, r.reduce((t, e) => t + cresce(c, e), 0), eventi, H, `${voce(r[0].id).n} ricresce su ${c.nome}`);
   }
@@ -671,7 +714,7 @@
   const sanita = (c, n) => (di(c, 'sanita').length ? Math.ceil(n * 2 / 3) : n);
 
   const SQ_SPECIALI5E = { di, SPECIALI, PRONTE, forma, cambiaForma, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
-    applica, inMano, trattoDi, fora, striscio, seconda, sanguina, passiInMeno, giri, ferma, inAttesa, agguato, dopoForma, intercede, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
+    applica, inMano, trattoDi, fora, striscio, seconda, sanguina, passiInMeno, giri, ferma, inAttesa, silenzioso, agguato, dopoForma, intercede, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
   if (isNode) module.exports = SQ_SPECIALI5E;
   else root.SQ_SPECIALI5E = SQ_SPECIALI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
