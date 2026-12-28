@@ -159,6 +159,7 @@
       if (p.aperta) { const [a, b] = su(-0.36, 0.42); c.blocco(a, 0, b, 0.07, ALTO, 0.8, LEGNO, gira); continue; }
       for (const k of [-0.27, 0, 0.27]) { const [a, b] = su(k, 0); c.blocco(a, 0, b, 0.26, ALTO, 0.14, LEGNO, gira, 0.02); }
       for (const h of [0.12, 0.42]) { const [a, b] = su(0, 0); c.blocco(a, h, b, 0.8, 0.07, 0.19, FERRO, gira, 0.01); }
+      if (p.sbarrata) for (const h of [0.26, 0.6]) { const [m, q] = su(0, 0.13); c.blocco(m, h, q, 1.02, 0.12, 0.1, LEGNO2, gira, 0.03); }
       const [a, b] = su(0.27, 0); c.blocco(a, 0.28, b, 0.08, 0.08, 0.26, FERRO, gira, 0.02);
     }
     const metti = (o, forma) => {

@@ -23,7 +23,7 @@ const CORRI = ([k, inizio]) => { // tutti dallo stesso istante: chi apre dopo no
 const PERSONA = (seme) => {
   const X = window.__x, C = window.SQ_C, L5 = window.SQ_LIVE5E, vede = (e) => e && !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
   const $ = (s) => [...document.querySelectorAll(s)].find(vede), tocca = (s) => { const e = typeof s === 'string' ? $(s) : s; if (!e) return false; e.click(); return true; };
-  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0, porte: 0, cose: 0 }), gia = {};
+  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0, porte: 0, cose: 0, gesti: 0 }), gia = {};
   const dado = (n, t) => { let h = seme; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % n; };
   let ultimo = 0, turnoMio = '';
   const mossa = () => {
@@ -60,6 +60,9 @@ const PERSONA = (seme) => {
     if (gia.mosse++ > 14) return void tocca('[data-u="s5e:fine"]');
     const G = window.SQ_GRIGLIA5E, nem = Object.values(s.creature).filter((o) => o.lato === 'mostri' && o.stato === 'attivo').sort((a, b) => G.distanza(a, me) - G.distanza(b, me)), at = v.celleAttacco || [], mv = v.celleMovimento || [];
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
+    // i gesti dei luoghi a stanze: uno a caso fra quelli proposti, una volta per turno, come farebbe chi li prova
+    const ges = s.turno.gesto && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter(vede); gia['ges' + g] = 1;
+    if (ges && ges.length) { conta.gesti++; return void ges[dado(ges.length, g)].click(); }
     if (bersaglio) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
     if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {

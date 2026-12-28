@@ -81,6 +81,8 @@ test('esaminare: con calma si può sbagliare ma non ci si blocca, in fretta ries
   assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi' }, { rng: dado(0.01) }).ok, true);
   assert.equal(p.fatto, false); assert.equal(e.allarme, a0 + 1);
   assert.equal(ES.cose(s).find((o) => o.id === 'sacchi').cd, cd0 - 5);
+  assert.equal(s.turno.gesto, false); assert.equal(s.turno.azione, true, 'prima si spende il gesto');
+  s.turno.azione = false;
   assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi' }).errore, 'nessuna_azione');
   s.turno.azione = true;
   assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi', fretta: true }, { rng: dado(0.01) }).ok, true);
@@ -122,7 +124,7 @@ test('sulla mappa le stanze chiuse sono buie e dei nemici nascosti la vista non 
   assert.equal(v.pedine.filter((p) => p.tipo === 'mostro').length, 0);
   assert.equal(v.nemici, 0);
   assert.equal(v.tuoTurno, true);
-  assert.match(v.obiettivo, /Trovate i perni: 0 di 2/);
+  assert.match(v.obiettivo, /Trovate i perni: 0 di 3/);
   assert.deepEqual(v.luogo.porte.filter((p) => p.vista).map((p) => p.id), ['4']);
   assert.equal(s.insieme, true);
 });
@@ -190,4 +192,90 @@ test('un telefono cade a metà e la partita si riapre da una copia: il luogo si 
   }
   assert.ok(S.combat5e.scontro.finito, 'non finisce');
   assert.ok(mossePresenti > 3 && mosseAssente > 0, mossePresenti + ' ' + mosseAssente);
+});
+
+/* apre una porta del luogo senza passare dalle mosse */
+const spalancata = (s, id, stanze) => { const p = s.esplora.porte.find((q) => q.id === id); p.aperta = true; s.mappa.celle[p.y][p.x] = 0; s.esplora.scoperte.push(...stanze); return p; };
+const sodd = (s, id, x, y) => { const m = Object.values(s.esplora.nascosti).flat()[0]; s.creature[id] = { ...m, id, x, y }; s.ordine.push(id); return s.creature[id]; };
+
+test('ogni eroe ha un\'azione e un gesto: il gesto non può colpire e non si spende due volte', () => {
+  const s = partita(3).combat5e.scontro, c = eroe(s, 2, 8);
+  assert.equal(s.turno.gesto, true);
+  assert.equal(CB.azione(s, { tipo: 'scatto' }).ok, true);
+  assert.equal(s.turno.gesto, false); assert.equal(s.turno.azione, true);
+  assert.equal(CB.azione(s, { tipo: 'schivata' }).ok, true);
+  assert.equal(s.turno.azione, false);
+  assert.equal(CB.azione(s, { tipo: 'scatto' }).errore, 'nessuna_azione');
+  const altro = CB.blocco(s).find((id) => id !== c.id);
+  assert.equal(CB.conAttivo(s, altro).turno.gesto, true, 'anche a chi gioca dopo');
+  assert.equal(new Set(['attacca', 'incantesimo', 'potere', 'schivata']).has([...ES.GESTI][0]), false);
+  for (const no of ['attacca', 'incantesimo', 'potere', 'schivata', 'disimpegno', 'nascondi']) assert.equal(ES.GESTI.has(no), false, no);
+});
+
+test('origliare dice quanti sono, e chi viene sentito prima salta la sua prima fase', () => {
+  const s = partita(1).combat5e.scontro, e = s.esplora;
+  const p = e.porte.find((q) => q.tra.includes('a') && q.tra.some((k) => k !== 'a')), k = p.tra.find((x) => x !== 'a');
+  if (!(e.nascosti[k] || []).length) { const da = Object.keys(e.nascosti).find((x) => e.nascosti[x].length); e.nascosti[k] = e.nascosti[da]; e.nascosti[da] = []; }
+  const quanti = e.nascosti[k].length;
+  eroe(s, p.x, p.y + 1);
+  const r = CB.azione(s, { tipo: 'origlia', id: p.id });
+  assert.equal(r.ok, true); assert.match(r.eventi.at(-1).testo, quanti > 1 ? new RegExp(`Sono in ${quanti}`) : /C'è qualcuno/);
+  assert.equal(CB.azione(s, { tipo: 'origlia', id: p.id }).ok, false, 'una volta basta');
+  CB.azione(s, { tipo: 'apri', id: p.id });
+  assert.ok(mostri(s).length && mostri(s).every((m) => m.colto));
+  const f = CB.azione(s, { tipo: 'fine' });
+  assert.equal(CB.attivo(s).lato, 'pg', 'tocca di nuovo agli eroi');
+  assert.equal(s.round, 2); assert.ok(f.eventi.some((x) => x.parola === 'colto di sorpresa'));
+  assert.ok(mostri(s).every((m) => !m.colto), 'vale un giro solo');
+});
+
+test('la porta sbarrata ferma i mostri, regge due giri, poi cede e non si chiude più', () => {
+  const s = partita(1).combat5e.scontro, e = s.esplora;
+  const p0 = e.porte.find((q) => q.tra.includes('a')), k = p0.tra.find((x) => x !== 'a'), p = spalancata(s, p0.id, [k]);
+  eroe(s, p.x, p.y + 1);
+  assert.equal(ES.gesti(s, CB.attivo(s)).some((g) => g.tipo === 'sbarra'), false, 'senza pericolo non si propone');
+  const m = sodd(s, 'm1', p.x, p.y);
+  assert.equal(CB.azione(s, { tipo: 'sbarra', id: p.id }).ok, false, 'c\'è uno sulla soglia');
+  Object.assign(m, { y: p.y - 1 });
+  assert.equal(CB.azione(s, { tipo: 'sbarra', id: p.id }).ok, true);
+  assert.equal(s.mappa.celle[p.y][p.x], 1);
+  const D = { scontro: s, log: [], eventi: [], selezione: null, modo: null };
+  const giro = () => { CB.azione(s, { tipo: 'fine' }); if (CB.attivo(s).lato !== 'pg') DEMO.giocaMostri(D, dado(0.5)); };
+  giro(); assert.equal(p.aperta, false); assert.equal(p.sbarrata, 1);
+  giro(); assert.equal(p.aperta, true); assert.equal(p.rotta, true);
+  assert.equal(ES.gesti(s, CB.attivo(s)).some((g) => g.tipo === 'sbarra'), false);
+});
+
+test('fare luce e il dado in più danno due dadi a chi cerca, una volta sola', () => {
+  const s = partita(2).combat5e.scontro, e = s.esplora, a = CB.attivo(s), b = s.creature[CB.blocco(s).find((id) => id !== a.id)];
+  e.scoperte.push('c', 'd'); a.x = 2; a.y = 1; b.x = 1; b.y = 1;
+  const o = ES.cose(s).find((q) => q.id === 'sacchi'), liscio = ES.probabile(b, o, s), k = s.mappa.stanze[1][1];
+  assert.equal(CB.azione(s, { tipo: 'assisti', id: k }).ok, true);
+  assert.equal(ES.probabile(a, o, s), ES.probabile(a, o), 'non a sé stessi');
+  assert.ok(ES.probabile(b, o, s) > liscio);
+  const t = CB.conAttivo(s, b.id), dadi = [0.01, 0.95]; let i = 0;
+  const r = CB.azione(t, { tipo: 'esamina', id: 'sacchi' }, { rng: () => dadi[i++ % 2] });
+  assert.equal(r.ok, true, r.errore);
+  assert.equal(t.esplora.punti.find((q) => q.id === 'sacchi').fatto, true, 'vale il dado migliore');
+  assert.equal((t.esplora.aiuti || {})[k], undefined);
+});
+
+test('riprendere fiato: solo se manca Sanità, senza nemici nella stanza, una volta', () => {
+  const s = partita(1).combat5e.scontro, c = eroe(s, 2, 8);
+  assert.equal(CB.azione(s, { tipo: 'respira' }).ok, false);
+  c.san = c.sanMax - 2;
+  assert.equal(CB.azione(s, { tipo: 'respira' }).ok, true);
+  assert.equal(c.san, c.sanMax); c.san -= 2;
+  assert.equal(CB.azione(s, { tipo: 'respira' }).ok, false);
+});
+
+test('i cartelli delle fasi: uno per cambio, i mostri prima degli eroi, il luogo parla con gli eroi', () => {
+  const V4 = require('../js/scontro-v4.js'), v = (round, nemici, detto = null) => ({ round, nemici, luogo: { detto } }), nomi = (l) => l.map((c) => c.fase).join();
+  assert.equal(nomi(V4.cartelli(null, v(1, 0), 'eroi')), '');
+  assert.equal(nomi(V4.cartelli('1:eroi', v(1, 0), 'eroi')), '');
+  assert.equal(nomi(V4.cartelli('1:eroi', v(2, 0), 'eroi')), 'eroi');
+  assert.equal(nomi(V4.cartelli('1:eroi', v(2, 2), 'eroi')), 'mostri,eroi');
+  assert.equal(nomi(V4.cartelli('1:eroi', v(2, 2), 'mostri')), 'mostri');
+  const c = V4.cartelli('2:mostri', v(2, 2, { giro: 2, testo: 'Buio.' }), 'eroi');
+  assert.equal(nomi(c), 'eroi'); assert.equal(c[0].testo, 'Buio.');
 });

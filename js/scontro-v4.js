@@ -102,7 +102,7 @@
   for (const i of ASSET.icone) { const [dove, n] = i.split('/'); if (dove === 'poteri') POTERI.add(n); if (dove === 'incantesimi') INCANTESIMI.add(n); }
   const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function iconaPotere(k, nome) {
-    const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca' }[String(k || '').split(':')[0]];
+    const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca', ges: /sbarra|origlia/.test(k) ? 'porta' : 'cerca' }[String(k || '').split(':')[0]];
     if (dove) return `<img class="sv4-ico" src="art/icone/menu/${dove}.svg" alt="" width="24" height="24">`;
     const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');
     const inc = slug(nome);
@@ -129,7 +129,7 @@
   }
 
   /* turno senza più niente da fare: né passi né azione né un potere pronto */
-  const finito = (v) => { const r = v.risorse || {}; return Boolean(v.tuoTurno && !v.esito && !r.azione && !(r.attacchiRimasti > 0) && !(r.movimento > 0) && !(v.azioni || []).some((a) => a.ok)); };
+  const finito = (v) => { const r = v.risorse || {}; return Boolean(v.tuoTurno && !v.esito && !r.azione && !r.gesto && !(r.attacchiRimasti > 0) && !(r.movimento > 0) && !(v.azioni || []).some((a) => a.ok)); };
 
   /* i passi: quanti ne restano su quanti, con un segno per ciascuno finché ci stanno */
   function passi(r) {
@@ -145,6 +145,10 @@
     if (!v.tuoTurno || v.esito || !r) return '';
     if (finito(v)) return 'Hai usato tutto: tocca «Fine turno».';
     const p = r.movimento || 0, puo = r.azione || r.attacchiRimasti > 0;
+    if (r.gesto !== undefined) {
+      const ho = [p ? (p === 1 ? '1 passo' : `${p} passi`) : '', puo ? 'l\'azione' : '', r.gesto ? 'il gesto (cercare, origliare, correre: non colpire)' : ''].filter(Boolean);
+      return p === r.movimentoTot && r.azione && r.gesto && v.round > 1 ? '' : `Ti restano: ${ho.join(', ')}.`;
+    }
     if (p === r.movimentoTot && r.azione && v.round === 1) return `Puoi fare ${p === 1 ? '1 passo' : p + ' passi'} (una casella l'uno, anche in diagonale) e un'azione, nell'ordine che vuoi.`;
     if (p === r.movimentoTot && r.azione) return '';
     const restano = p ? (p === 1 ? 'Ti resta 1 passo' : `Ti restano ${p} passi`) : 'Passi finiti';
@@ -186,7 +190,7 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
 ${luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : ''}
 ${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
-${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
+${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione || r.gesto, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
 ${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}
 ${inVista ? `<span class="sv4-tel-pot">${pannelloPoteri(div, v)}</span>` : div.prioritarie.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : ''}
@@ -224,6 +228,20 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
   /* ctx: { titolo, ultimo (l'ultimo dado rotola: niente esito), div, pan, sc, messaggio (html), consiglio (html), fine (html), scossa, suono, esci } */
   /* una riga sotto il titolo: obiettivo diverso dal solito e regola dello strato */
   const avviso4 = (v) => [v.obiettivo !== 'Abbatteteli tutti' && v.obiettivo, v.regola].filter(Boolean).join(' · ');
+  /* luoghi a stanze: il giro ha tre tempi, e si vede sempre a quale siete */
+  const FASI = [['eroi', 'Eroi'], ['mostri', 'Mostri'], ['luogo', 'Il luogo']];
+  const strisciaFasi = (ora) => `<p class="sv4-fasi">${FASI.map(([k, n]) => (k === ora ? `<b aria-current="step">${n}</b>` : `<span>${n}</span>`)).join('')}</p>`;
+  /* i cartelli da aprire al cambio di fase, in ordine. «prima» e chiaveFase dicono a che punto era l'ultima schermata.
+     Se i mostri si sono solo mossi non c'è un dado che li annunci: il loro cartello passa comunque, prima di quello degli eroi */
+  const chiaveFase = (v, fase) => `${v.round}:${fase}`;
+  function cartelli(prima, v, fase) {
+    if (!v || !v.luogo || v.esito || !prima || prima === chiaveFase(v, fase)) return [];
+    const [giro, era] = prima.split(':'), mostri = { fase: 'mostri', sopra: '', titolo: 'Fase dei mostri', testo: '' };
+    if (fase === 'mostri') return [mostri];
+    const d = v.luogo.detto && v.luogo.detto.giro === v.round ? v.luogo.detto.testo : '';
+    const eroi = { fase: 'eroi', sopra: `Giro ${v.round}`, titolo: 'Fase degli eroi', testo: d };
+    return era !== 'mostri' && Number(giro) !== v.round && v.nemici > 0 ? [mostri, eroi] : [eroi];
+  }
   function vista(v, ctx) {
     const r = v.risorse || {};
     const nem = nemicoInVista(v, ctx.sc);
@@ -234,8 +252,8 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     return `<div class="arena5e sv4${ctx.piana ? ' sv4-piana' : ''}${pan ? ' sv4-con-' + pan : ''}">
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}${v.borsa || ''}</span>
- <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
- ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span></div>` : '<div class="sv4-ris"></div>'}
+ <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${v.luogo && !v.esito ? strisciaFasi(ctx.fase || 'eroi') : ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
+ ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span>${r.gesto === undefined ? '' : `<span class="${r.gesto ? '' : 'speso'}">Gesto</span>`}</div>` : '<div class="sv4-ris"></div>'}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>
 </header>
 <aside class="sv4-gruppo"><div id="fascia5e-slot"></div></aside>
@@ -255,7 +273,7 @@ ${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan ==
 </div>`;
   }
 
-  const SQ_SCONTRO_V4 = { vista, ordine, prossimiEroi, titolo, nemicoInVista, ultimoTiro, guida, finito, cheFa, iconaPotere, ICONE, SPIEGA };
+  const SQ_SCONTRO_V4 = { vista, ordine, prossimiEroi, titolo, cartelli, chiaveFase, nemicoInVista, ultimoTiro, guida, finito, cheFa, iconaPotere, ICONE, SPIEGA };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_SCONTRO_V4;
   else root.SQ_SCONTRO_V4 = SQ_SCONTRO_V4;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

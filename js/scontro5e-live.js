@@ -117,7 +117,7 @@
     const nem = meno ? tutti.slice(0, Math.max(1, tutti.length - meno)) : tutti;
     // scontri a stanze: i nemici aspettano dietro le porte, e in fondo alla lista c'è chi salirà dalla botola
     const esplora = luogo ? ES().stato(luogo, mappa, attivi.length, rng) : null, inAttesa = nem.length;
-    if (luogo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < (attivi.length >= 5 ? 4 : attivi.length > 1 ? 2 : 1); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
+    if (luogo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < ES().ARRIVI(attivi.length); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
     const postiM = luogo ? nem.map((_, i) => { if (i >= inAttesa) return { x: -1, y: -1 }; const st = ES().tana(luogo, i), q = ES().posto({ ...esplora }, mappa, st, rng); (esplora.nascosti[st] = esplora.nascosti[st] || []).push({ id: `m${i + 1}`, ...q }); return q; }) : D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
     const creature = attivi.map((p, i) => {
@@ -137,6 +137,8 @@
       tp.vita *= pr.vita; tp.danno *= pr.danno;
       if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; if (k.rapidi) c.azioniLeggendarie = c.azioniLeggendarieMax = k.rapidi; }
       if (v2 && (v2.ruolo === 'capo' || v2.ruolo === 'boss')) { const f = freno(S.strato, n.id, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
+      // luoghi a stanze: pochi nemici in campo per volta, quindi ognuno deve pesare
+      if (luogo) { const f = ES().FORZA(attivi.length); tp.vita *= f.vita; tp.danno *= f.danno; }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -165,7 +167,7 @@
     }
     if (luogo) for (const c of creature) c.sveglio = ES().PRONTI + (c.sveglio || 0);
     st.scontro = CB().creaScontro({ mappa, creature, rng });
-    if (luogo) st.scontro.esplora = esplora;
+    if (luogo) { st.scontro.esplora = esplora; st.scontro.turno.gesto = true; }
     st.scontro.insieme = attivi.length >= INSIEME_DA || !!luogo; // in un luogo a stanze tutto il gruppo si muove insieme, in qualunque numero
     OB().imposta(st.scontro, va);
     SR().imposta(st.scontro);
