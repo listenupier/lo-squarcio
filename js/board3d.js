@@ -914,7 +914,9 @@
     const senza3d = new Set(); // personaggi il cui modello non si è caricato
     /* mai 3D e dipinto insieme: se in campo c'è un mostro o un alleato senza modello, restano tutti dipinti */
     const tutti3d = () => { const M = root.SQ_MOSTRI3D; return Boolean(M) && !regola.piatte && state.tokens.every((t) => !t.aspetto || (!t.aspetto.alleato && (t.tipo !== 'mostro' || M.MOSTRI[t.aspetto.nemico]))); };
+    const cerchioSopra = (entry, si) => { const r = entry.ring; if (!r || !state.v4) return; r.renderOrder = si ? 5.7 : 4; r.material.depthTest = !si; };
     function vestiPedina(entry, aspetto) {
+      cerchioSopra(entry, false);
       if (state.v4 && state.v4.corpo3d && (!state.v4.seTutti || tutti3d()) && vestiCorpo(entry, aspetto)) return;
       if (state.v4 && state.v4.eroe3d && vestiEroe(entry, aspetto)) return;
       if (state.v4 && state.v4.figure !== 'modelli' && vestiDipinta(entry, aspetto)) return;
@@ -975,7 +977,7 @@
       const T = root.SQ_TENUTA3D, tiene = mostro || !T ? '' : T.tenuta(arma.id), conArco = tiene === 'arco';
       const altra = conArco ? null : sin && !scudo && K.armaDi(sin).id === sin.id ? K.armaDi(sin) : null; // la seconda arma si vede solo quando ha il suo modello
       const chiave = ['corpo3d', chi, arma.id, arma.grado, arma.tempra, scudo, altra ? altra.id + altra.grado + altra.tempra : ''].join('/');
-      if (entry.chiaveFigura === chiave) return true;
+      if (entry.chiaveFigura === chiave) { cerchioSopra(entry, Boolean(mostro && mostro.basso)); return true; }
       entry.chiaveFigura = chiave;
       Promise.all([cosa ? P.carica(cosa) : K.carica(chi), mostro ? null : K.caricaArma(arma.id, arma.grado), scudo && !conArco ? Z.carica(scudo) : altra ? K.caricaArma(altra.id, altra.grado) : null]).then(([dati, ferro, ferro2]) => {
         if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
@@ -1015,7 +1017,9 @@
           manca = { pezzi: [new THREE.Mesh(gS, vesti({ mat: { map: foto('scudo3d/' + scudo, ferro2.immagine, false) } }))], ombra: new THREE.Mesh(gS, nero()) };
         } else if (altra) manca = inMano(altra, ferro2);
         const roba = manca ? [...manca.pezzi, manca.ombra] : [], ombre = [ombraArma, manca && manca.ombra].filter(Boolean);
-        corpo.renderOrder = 6; dietro.renderOrder = 5;
+        const steso = Boolean(mostro && mostro.basso); // chi è largo e basso coprirebbe il suo cerchio: glielo si disegna sopra, ma sempre dietro agli altri
+        corpo.renderOrder = steso ? 5.4 : 6; dietro.renderOrder = 5;
+        cerchioSopra(entry, steso);
         const g = new THREE.Group();
         g.add(corpo, dietro, ...pezzi, ...(manca ? manca.pezzi : []), ...(corda ? [corda.dardo] : []));
         g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro && !conArco ? ferro.presa2 : null, scorre: tiene === 'asta' ? T.scorre(-codaDi(ferro), dati.chi ? dati.chi.metri : K.CHI[chi].metri) : 0 }, mostro, corda, tenuta: tiene, ossa, pezzi: ombraArma ? [...pezzi, ombraArma] : [], manca: roba, sinistra: manca ? (conArco ? 'arco' : scudo ? 'scudo' : 'lama') : null, scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
