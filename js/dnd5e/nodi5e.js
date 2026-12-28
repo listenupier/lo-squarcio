@@ -115,7 +115,11 @@
         ceppo: [
           ['radici_rosse', 'Radici rosse', 'goccia', T.scorza, si('scorza')],
           ['doppia_pelle', 'Doppia pelle', 'scudo', T.due('Pelle spessa'), usi('str_ceppo')],
-          ['legno_vivo', 'Legno vivo', 'cuore', 'La Vita che recuperi a inizio turno, sotto metà, è di più.', uno('ricresce', 2)]] }
+          ['legno_vivo', 'Legno vivo', 'cuore', 'La Vita che recuperi a inizio turno, sotto metà, è di più.', uno('ricresce', 2)]],
+        crepa: [
+          ['pavimento_marcio', 'Pavimento marcio', 'terra', 'La crepa del tuo primo colpo si allarga alle quattro caselle attorno.', si('crepa_larga')],
+          ['a_gambe_all_aria', 'A gambe all\'aria', 'passo', 'Chi non resiste al Balzo cade anche a terra.', si('polvere')],
+          ['ancora_un_salto', 'Ancora un salto', 'clessidra', T.due('Balzo'), usi('str_crepa')]] }
     },
 
     ladro: {
@@ -180,7 +184,12 @@
         lungo_tiro: [
           ['prima_ferita', 'Prima ferita', 'mira', 'Togli più Sangue a chi non è ancora ferito.', dado(6, 'illeso')],
           ['due_piogge', 'Due piogge', 'clessidra', T.due('Pioggia di frecce'), usi('str_lungo_tiro')],
-          ['cielo_nero', 'Cielo nero', 'giro', ...largo('str_lungo_tiro', 'Pioggia di frecce')]] }
+          ['cielo_nero', 'Cielo nero', 'giro', ...largo('str_lungo_tiro', 'Pioggia di frecce')]],
+        corda_corta: [
+          ['tira_forte', 'Tira forte', 'passo', 'Il tuo primo tiro a segno tira il nemico di 2 caselle invece di una.', si('corda_lunga')],
+          ['strattone', 'Strattone', 'giro', 'Pulsante nuovo: tiri la corda e i nemici legati sbattono uno contro l\'altro.',
+            { potere: { breve: 'i legati sbattono insieme', desc: 'Azione bonus: i nemici che hai legato si trascinano uno verso l\'altro, fino a 4 caselle. Se si toccano subiscono 1 dado da 8 a testa.', costo: 'bonus', fai: [{ f: 'strattone' }] } }],
+          ['terzo_nodo', 'Il terzo nodo', 'gruppo', 'Legati insieme prende anche un terzo nemico.', si('tre_legati')]] }
     },
 
     chierico: {
@@ -334,7 +343,12 @@
         patto_coro: [
           ['abituato_alle_voci', 'Ci sono abituato', 'testa', T.sanita, si('sanita')],
           ['seconda_strofa', 'Seconda strofa', 'clessidra', T.due('Coro'), usi('str_patto_coro')],
-          ['cantano_tutti', 'Cantano tutti', 'giro', ...largo('str_patto_coro', 'Coro')]] }
+          ['cantano_tutti', 'Cantano tutti', 'giro', ...largo('str_patto_coro', 'Coro')]],
+        patto_soglia: [
+          ['soglia_fredda', 'Soglia fredda', 'goccia', 'Chi torna indietro da una tua soglia subisce 2 dadi da 6 necrotici.', si('soglia_fredda')],
+          ['porta_fuori', 'Ti porto fuori', 'gruppo', 'Pulsante nuovo: ti scambi di posto con un compagno in pericolo, e lo proteggi.',
+            { potere: { breve: 'scambiati con un compagno', desc: 'Azione bonus: tu e un compagno in piedi entro 8 caselle vi scambiate di posto. Poi prendete entrambi Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', bersaglio: 'alleato', raggio: 8, fai: [{ f: 'scambio' }] } }],
+          ['tre_porte', 'Tre porte', 'stella', 'Puoi tenere aperte tre soglie, e durano un giro in più.', si('tre_soglie')]] }
     },
 
     bardo: {

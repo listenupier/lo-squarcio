@@ -82,7 +82,73 @@ def vena(F, g, aperta):
     for i in range(6 + 2 * g): a = i * 2.4; z = .50 + .055 * (i % 5); F.cristallo((.020 * np.cos(a), .020 * np.sin(a), z), (np.cos(a), np.sin(a), .75), .085 + .014 * g, .0155, F.rng)
     for i in range(4 + g): a = i * 2 * np.pi / (4 + g) + .3; F.cristallo((.135 * np.cos(a), .100 * np.sin(a), .90 + .035 * (i % 2)), (np.cos(a) * .3, np.sin(a) * .3, 1), .060 + .01 * g, .0130, F.rng)   # le schegge che si staccano
 
-FORME = {'ultima_consegna': (consegna, dict(asta=.23, lama=(.047, .17))), 'mazza_di_ceppi': (ceppo, dict(asta=.62)), 'vena_aperta': (vena, dict(asta=.82))}
+# ---------- Argano: mezzo ingranaggio di sollevamento affilato sui denti, con il suo tamburo ----------
+def ingranaggio(F, c, R, a0, a1, denti, g, spesso=.013, dentro=.45):
+    """un pezzo di ruota dentata nel piano xz, centro c, da a0 a a1 (0 = verso +x, cresce verso +z)"""
+    n = denti * 4 + 1; q = np.arange(n); a = np.linspace(a0, a1, n); r = R * np.where(np.isin(q % 4, (1, 2)), 1.0, .80); r[[0, -1]] = R * .80; d = np.stack([np.cos(a), np.sin(a)], 1); c = np.array(c); piega = .05 * (np.isin(q % 4, (1, 2)))[:, None] * np.stack([-np.sin(a), np.cos(a)], 1) * R
+    grado, F.g = F.g, min(max(F.g, 1), 2); F.piastra(c + d * r[:, None] + piega, c + d * R * dentro, spesso, .8, 1.5); F.g = grado     # i denti ci sono già: niente tacche né scheggiature
+    b = np.linspace(a0, a1, 15); F.tubo(np.stack([c[0] + R * dentro * np.cos(b), 0 * b, c[1] + R * dentro * np.sin(b)], 1), .0125, .0185, 'barra', 8)
+    for k in np.linspace(a0 + .22, a1 - .22, 3): F.tubo([(c[0] + v * np.cos(k), 0, c[1] + v * np.sin(k)) for v in (.012, R * dentro)], .0115, .0125, 'ferro', 8)
+def argano(F, g, sganciato):
+    r = .0175; a, z = -.44, .60; F.asta(a, z + .06, r); F.presa(-.40, .10, r * 1.05); T.calcio(F, a, r); F.anello(.15, r * 1.6, .014); R = .185 + .010 * g
+    # il tamburo sta sotto la testa, di traverso all'asta come una boccola, con due flange e la manovella
+    F.tornito([(.255, r), (.262, .046), (.280, .046), (.284, .031), (.426, .031), (.430, .046), (.448, .046), (.455, r)], 'ferro', 14); giri = 4 if not sganciato else 1; q = np.linspace(0, 2 * np.pi * giri, giri * 9 + 1); F.catena(np.stack([.041 * np.cos(q), .041 * np.sin(q), .298 + (.118 if giri > 1 else .02) * q / q[-1]], 1), .0215, .0068)
+    for s in (1,): F.tubo([(0, .046 * s, .272), (0, .075 * s, .272), (-.030, .080 * s, .272), (-.070, .080 * s, .272)], .0075, .0075, 'barra', 7); F.tubo([(-.070, .078 * s, .272), (-.070, .125 * s, .272)], .0115, .0115, 'presa', 8)
+    F.tornito([(z - .10, r * 1.1), (z - .08, .034), (z + .075, .034), (z + .09, r * 1.2), (z + .10, 0)], 'ferro', 12); [F.tubo([(0, s * .026, z), (0, s * .046, z), (0, s * .050, z)], *[np.array([.026, .022, 0])] * 2, 'barra', 10) for s in (1, -1)]
+    if not sganciato:   # la ruota è chiusa sull'asta, la molla compressa dietro
+        ingranaggio(F, (.0, z - .01), R, -1.45, 1.45, 7, g)
+        for i in range(5): F.tubo(np.stack([-.045 - .015 * i + 0 * (k := np.linspace(0, 2 * np.pi, 11)), .034 * np.cos(k), z + .034 * np.sin(k)], 1), .0052, .0052, 'barra', 6)
+        F.tubo([(-.030, 0, z), (-.125, 0, z), (-.135, 0, z)], np.array([.012, .012, .03]), np.array([.012, .012, .03]), 'ferro', 9)
+        for k in (.9, 0., -.9)[:1 + g] if g else (): F.cristallo((np.cos(k) * R * .40, 0, z + np.sin(k) * R * .40), (np.cos(k), .0, np.sin(k)), .070 + .012 * g, .0150, F.rng)
+    else:   # la ruota è saltata in avanti sul braccio, dietro si è aperta la seconda metà, la catena vola
+        ingranaggio(F, (.085, z + .035), R * 1.12, -1.30, 1.55, 7, g); ingranaggio(F, (-.026, z + .01), R * .84, np.pi - .95, np.pi + 1.05, 4, g, .011)
+        for y in (1, -1): F.tubo([(-.03, y * .024, z - .02), (.09, y * .024, z + .035)], .012, .007, 'barra', 7)
+        k = np.linspace(0, 1, 15); F.catena(np.stack([-.045 - .30 * k ** .8, .02 * np.sin(k * 6), .30 - .34 * k ** 1.5 + .16 * np.sin(k * np.pi)], 1), .0250, .0080); c = np.array([-.352, 0, -.055]); k = np.linspace(-.6, 3.6, 14); F.tubo(np.stack([c[0] - .010 + .046 * np.cos(k), 0 * k, c[2] - .030 - .050 * np.sin(k)], 1), np.linspace(.0125, .002, 14), np.linspace(.0125, .002, 14), 'ferro', 8)
+        for k in ((.3,), (.9, -.5), (1.1, .3, -.6), (1.2, .55, -.1, -.75))[g]: F.cristallo((.085 + np.cos(k) * R * .46, 0, z + .035 + np.sin(k) * R * .46), (np.cos(k), 0, np.sin(k)), .085 + .016 * g, .0165, F.rng)
+    F.punta(z + .085, (.070, .090, .110, .120)[g], .0145, .010, .8)
+    if g == 3: F.ciuffo(z - .10, r * 1.6, .075, 5, -1.1, .010)
+
+# ---------- Lunga Attesa: un arco da guardia con la fune da discesa e le frecce sempre pronte ----------
+def freccia(F, a, d, lungo, g):
+    a = np.array(a, float); d = np.array(d, float) / np.linalg.norm(d); F.tubo([a, a + d * lungo], .0052, .0052, 'legno', 6); b = len(F.P); grado, F.g = F.g, max(1, min(F.g, 2)); F.punta(0, .085, .0185, .0085, .5); F.g = grado; F.gira(b, np.arctan2(d[0], d[2]), 1); F.P[b:] = (np.array(F.P[b:]) + a + d * (lungo - .006)).tolist()
+    e = np.cross(d, [0, 1., 0])
+    for v in (e, -e): b = len(F.P); F.rombo([a + d * .012 + v * .004, a + d * .030 + v * .014, a + d * .085 + v * .013, a + d * .105 + v * .003], np.array([.002, .010, .009, .001]), .0016, 'presa')
+def attesa(F, g, pronta):
+    h, fondo, r = .80, .20, .0160; T.arco(F, g, h, fondo); t = np.linspace(-1, 1, 81); a = np.abs(t); x = .012 - fondo * a ** 2.1; z = h * t * (1 - .06 * a); via = lambda q: np.array([np.interp(q, t, x), 0, np.interp(q, t, z)])
+    for s in (1, -1):   # la fune gira attorno ai flettenti
+        k = np.linspace(.13, .34, 46); c = np.stack([via(s * v) for v in k]); w = (k - .13) * 2 * np.pi * 30; F.tubo(c + np.stack([.0165 * np.cos(w), .0235 * np.sin(w), 0 * w], 1), .0052, .0052, 'corda', 5)
+        F.tubo([via(s * v) for v in (.70, .705, .74, .775, .78)], r * np.array([.7, 1.05, 1.1, 1.0, .6]), r * np.array([1.1, 1.6, 1.65, 1.5, .9]), 'ferro', 10)
+    if not pronta:   # le ali chiuse contro il legno, tre frecce legate al flettente di sotto
+        for s in (1, -1): k = np.linspace(.36, .68, 9); c = np.stack([via(s * v) for v in k]) + [.024, 0, 0]; F.rombo(c, np.array([.004, .014, .018, .020, .019, .017, .013, .008, .0006]) * (1 + .08 * g), .006)
+        for y in (-.024, .024): freccia(F, (.034, y, .30), (-.04, 0, -1), .52, g)
+        F.tubo([(.026, 0, z_) for z_ in (.10, .102, .118, .12)], .021, .040 * np.array([.8, 1, 1, .8]), 'presa', 10); F.tubo([(.018, 0, z_) for z_ in (-.12, -.118, -.102, -.10)], .021, .040 * np.array([.8, 1, 1, .8]), 'presa', 10); return
+    for s in (1, -1):   # le ali si aprono in avanti come una tagliola
+        k = np.linspace(0, 1, 13); p = via(s * .40); c = np.stack([p[0] + .015 + .26 * k ** .9, 0 * k, p[2] + s * (.075 * np.sin(k * np.pi * .80) - .055 * k)], 1); w = np.interp(k, [0, .12, .5, .85, 1], [.010, .026, .030, .020, .0006]) * (1 + .10 * g); F.rombo(c, w, .0085 * (1 - .7 * k)); F.tubo([via(s * v) for v in (.375, .38, .40, .42, .425)], r * np.array([.8, 1.3, 1.4, 1.3, .8]), r * np.array([1.2, 1.9, 2.0, 1.9, 1.2]), 'ferro', 10)
+        for i in (4, 7, 10): F.cristallo(c[i] - [0, 0, s * w[i] * .4], (.45, 0, -s), .040 + .014 * g, .0095 + .001 * g, F.rng)
+    freccia(F, (-.10, 0, .012), (1, 0, 0), .50, g); [freccia(F, (-.03, .010 * s, .020 + s * .035), (1, 0, s * .30), .40, g) for s in (1, -1)]
+    if g: [F.cristallo((.020, y, 0), (.8, y * 30, 0), .035 + .012 * g, .012, F.rng) for y in (.020, -.020)]
+
+# ---------- Voce di Ilvane: una campana senza campanile in cima a una mazza ----------
+def campana(F, g, slegata):
+    r = .0155; F.asta(-.17, .04, r); F.presa(-.12, .09, r * 1.08); F.tornito([(-.225, 0), (-.22, .012), (-.20, .027), (-.18, .025), (-.165, .016)]); F.tornito([(.08, .015), (.10, .0170), (.27, .0170), (.285, .026), (.305, .030), (.32, .022), (.33, .018)], K=12); F.anello(.10, .024, .013); F.anello(.20, .021, .010)
+    k = (1., 1.05, 1.10, 1.15)[g]; z = .33; prof = np.array([(0, .020), (.004, .046), (.018, .060), (.050, .067), (.105, .073), (.150, .086), (.180, .106), (.192, .112), (.200, .110)]) * [1, k]; F.tornito(prof + [z, 0], 'barra', 20)
+    for q, w in ((.030, .0665), (.122, .0800), (.178, .1080)): F.anello(z + q, w * k, .013, 'ferro')
+    for i in range(3): b = len(F.P); q = np.linspace(-.3, np.pi + .3, 9); F.tubo(np.stack([.030 + .021 * np.sin(q), 0 * q, z - .014 + .022 * np.cos(q)], 1), .0065, .0065, 'barra', 6); F.gira(b, i / 3 * 2 * np.pi)       # le orecchie da cui pendeva
+    bordo = z + .200
+    if not slegata:   # una fascia le chiude la bocca, due le girano attorno
+        F.tornito([(bordo - .012, .1135 * k), (bordo + .004, .1140 * k), (bordo + .020, .098 * k), (bordo + .030, .060 * k), (bordo + .033, 0)], 'presa', 20)
+        for i in range(2): b = len(F.P); c = np.array([(.070, .02), (.080, .10), (.092, .14), (.116, .178), (.119, .205), (.095, .224), (.0, .238), (-.095, .224), (-.119, .205), (-.116, .178), (-.092, .14), (-.080, .10), (-.070, .02)]) * [k, 1]; F.tubo(np.stack([c[:, 0], 0 * c[:, 0], z + c[:, 1]], 1), .0050, .0165, 'presa', 8); F.gira(b, i * np.pi / 2 + .4)
+        F.tubo([(0, 0, bordo + .036), (0, 0, bordo + .038), (0, 0, bordo + .052), (0, 0, bordo + .058)], *[np.array([.012, .026, .022, 0])] * 2, 'presa', 9)
+        for i in range(2 + 2 * g if g else 0): a = i * 2.4; F.cristallo((np.cos(a) * .070 * k, np.sin(a) * .070 * k, z + .05 + .02 * (i % 4)), (np.cos(a), np.sin(a), .6), .035 + .014 * g, .0105 + .001 * g, F.rng)
+        return
+    # la bocca è aperta: il battaglio ne esce sulla catena, le fasce pendono sciolte
+    b, ni = len(F.P), len(F.I); q = np.array([(bordo, .108), (bordo - .010, .098), (bordo - .035, .078), (bordo - .045, 0)]); F.tornito(q * [1, k], 'ferro', 20); F.N[b:] = (-np.array(F.N[b:])).tolist(); F.I[ni:] = [i for i in F.I[ni:][::-1]]   # si guarda da dentro
+    F.catena([(0, 0, bordo - .05), (.012, 0, bordo - .015), (.028, 0, bordo + .020), (.046, 0, bordo + .052)], .0150, .0050); c = np.array([.075, 0, bordo + .100]); F.sfera(c, .044 * k); [F.cristallo(c + np.array(d) * .030, d, .055 + .012 * g, .013 + .001 * g, F.rng) for d in ((1, 0, .2), (.5, 0, 1), (-.3, 0, 1), (.9, 0, -.7), (.3, 1, .4), (.3, -1, .4))[:3 + g]]
+    for i, (s, l) in enumerate(((1, .30), (-1, .36))): t = np.linspace(0, 1, 11); F.tubo(np.stack([s * (.085 * k + .10 * t ** .7), .02 * np.sin(t * 7 + i), z + .12 - l * t ** 1.4], 1), .0130 * (1 - .4 * t), .0040, 'presa', 7)
+    for i in range(5 + g * 2): a = i * 2 * np.pi / (5 + g * 2) + .2; F.cristallo((np.cos(a) * .104 * k, np.sin(a) * .104 * k, bordo - .012), (np.cos(a), np.sin(a), 1.1), .045 + .015 * g, .0115 + .001 * g, F.rng)
+
+FORME = {'ultima_consegna': (consegna, dict(asta=.23, lama=(.047, .17))), 'mazza_di_ceppi': (ceppo, dict(asta=.62)), 'vena_aperta': (vena, dict(asta=.82)),
+         'argano': (argano, dict(asta=1.1, lama=(.12, .50), presa2=-.30)), 'lunga_attesa': (attesa, dict(asta=1.65, lama=(.03, .26), presa2=0.)), 'voce_ilvane': (campana, dict(asta=.42))}
 for n, (f, d) in FORME.items():
     for i, coda in enumerate(('', '_b')): T.ARMI[n + coda] = dict(d, fa=(lambda f, i: lambda F, g: f(F, g, bool(i)))(f, i))
 

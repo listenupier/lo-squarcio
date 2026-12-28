@@ -3,6 +3,8 @@
  "arco_composito": "24860ec3120a6d370bdfa724ec19829346b7998a",
  "arco_corto": "44f1694ca112e478cbdac6394425cd4aa9527705",
  "arco_lungo": "40a5a634ffbaffa320b19cb4bd24ffbb6a51a725",
+ "argano": "da5814ba60168f0c0bf61b7a1656551fcc53b09c",
+ "argano_b": "658c0477391ab947fc9d996b24d8537195dbdae1",
  "ascia_battaglia": "cf8e76c7c37f7be26435236e00ab46d9f7c530bd",
  "ascia_bipenne": "adb8f46c85be882b4f9d0ec69803532b50bf0a96",
  "ascia_lancio": "5e9f26ac388aa380e0e30baf885122b0b2fbc60f",
@@ -17,6 +19,8 @@
  "giavellotto": "a1c71845d32fc07bb132ab288a008c02326572ce",
  "guanti_ferrati": "0c43ed6dae44a7779f47699f20a352fa60349593",
  "lancia": "630e9b69d5611db7d5a6a5f6a5046e5f064283c0",
+ "lunga_attesa": "1f48773d892f1103a26e84a73510e036bb26f540",
+ "lunga_attesa_b": "0d588aba4150a9c07f97a891b9b58e493751afb0",
  "maglio": "88548dae8ddf65c1d575338709ff5dc09692d7eb",
  "martello_guerra": "11e48f2b0a9bfd64df250b55aca3dcf905b7785c",
  "mazza": "657c5adc5102fc7b9f399bcd72d7644ee7d8bfe9",
@@ -36,5 +40,7 @@
  "ultima_consegna": "c064c1a3a46b8aa91c8ee9eed1511c0af073d621",
  "ultima_consegna_b": "657f7d872028d64fb3f709463e84fd83639b6e75",
  "vena_aperta": "b9e3040d3d8dba263d116d91cf3a8813c11e74c4",
- "vena_aperta_b": "d72bbd8e7bb802f05343a4bba9259f8f0ca2c17a"
+ "vena_aperta_b": "d72bbd8e7bb802f05343a4bba9259f8f0ca2c17a",
+ "voce_ilvane": "606719dddc079ae988ee762367b161e87aa1a646",
+ "voce_ilvane_b": "d187e1c7769a4df62514b98558980059a8cbaf41"
 }

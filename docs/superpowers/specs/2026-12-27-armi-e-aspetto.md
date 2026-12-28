@@ -42,3 +42,8 @@ Richiesta di Pietro: «molti più tipi di armi» e potenziamenti che cambiano l'
 - `forme` e `mossa` in `js/dnd5e/armi-speciali5e.js`: Ultima Consegna, Vena Aperta, Ceppo Spezzato. Si cambia una volta per turno, gratis (`tipo:'forma'`). `PRONTE` elenca quelle con modello 3D: solo queste si trovano (dal capitolo 2) e si comprano (dal capitolo 3).
 - Modelli: `scripts/oggetti3d/armi_mutanti.py`, un GLB per forma e grado (`<id>[_b]_<grado>.glb`), figure con `foto_armi.js`. Un'arma nuova va in `UNICHE` (js/corpo3d.js), in `PRONTE` e in js/img.js.
 - Armature con pregio e difetto: `tratto` in data5e.js, per ora armatura a piastre e cuoio borchiato.
+
+## Armature e altre tre armi uniche (28 dicembre, sera)
+- Tutte le armature hanno `tratto` (un pregio e un difetto) in `js/dnd5e/data5e.js`; `ca_se` cambia la Classe Armatura secondo il colpo o i nemici accanto.
+- Argano (`avvolge`, `scarica`): i giri stanno in `usiSpeciali.giri`, al massimo tre. Lunga Attesa (`agguato`, `fermo`): la freccia parte in `muovi` di combat5e.js e usa la reazione; chi aspetta non cammina e non scatta. Voce di Ilvane (`rintocca`).
+- Simulatore: con `CREATI=1` serve `node -r eroi-creati.js simC.js`, altrimenti giocano i cinque eroi pronti (ora si ferma con un errore). `CLS=<classe>` sceglie la classe del primo eroe.

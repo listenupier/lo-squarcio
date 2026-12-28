@@ -16,7 +16,7 @@ const SG = require('../js/dnd5e/segni5e.js');
 const DEMO = require('../js/scontro5e-demo.js');
 
 const mappa = () => ({ cols: 12, rows: 9, celle: Array.from({ length: 9 }, () => Array(12).fill(0)) });
-const ARMI = { mago: ['bastone'], ladro: ['stocco'], guerriero: ['mazza'], warlock: ['pugnale'] };
+const ARMI = { mago: ['bastone'], ladro: ['stocco'], guerriero: ['mazza'], barbaro: ['mazza'], ranger: ['arco_lungo'], warlock: ['pugnale'] };
 const eroe = (classe, livello, x, y, extra = {}, id = 'a') => CR.daPg(Object.assign(R5.creaPg({ id, nome: id, razza: 'nano', classe, livello, stats: { FOR: 16, DES: 16, COS: 14, INT: 16, SAG: 14, CAR: 16 }, armi: ARMI[classe], incantesimi: extra.incantesimi || [] }), extra), { x, y });
 const nemico = (x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(NV.scheda('sodd'), { x, y }, uid), { tratto: null, hp: 200, hpMax: 200, ca: 5, taglia: 'media' }, extra);
 const scontro = (...creature) => { let i = 0; return CB.creaScontro({ mappa: mappa(), creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
@@ -70,7 +70,7 @@ test('Terra che Beve: costa Vita, rallenta, e il Sangue dei nemici torna a chi l
   assert.equal(MG.elenco(s, a).find((x) => x.id === 'terra_che_beve').motivo, 'prezzo');
 });
 
-test('Argine: spinge, chi sbatte si fa male, la Spallata porta nel fuoco, i capi restano dove sono', () => {
+test('Argine: spinge, chi sbatte si fa male, Travolgi porta nel fuoco, i capi restano dove sono', () => {
   const a = eroe('guerriero', 6, 4, 4, { strada: 'argine' }), m = nemico(5, 4), s = scontro(a, m);
   let r = fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: 'mazza' });
   assert.ok(r.ok); pulito(r); assert.equal(m.x, 6);
@@ -179,4 +179,51 @@ test('nel luogo a stanze: fuoco vero, luce sul buio e sui punti da cercare, piet
   assert.ok(lancia('pietre_in_piedi')); assert.ok(s.mappa.celle.flat().filter(Boolean).length > muri);
   SG.togli(s, (q) => q.t === 'pietra'); assert.equal(s.mappa.celle.flat().filter(Boolean).length, muri);
   assert.ok(lancia('cenere_viva')); assert.ok(s.esplora.fuochi.length > 0); assert.equal(SG.tutti(s).filter((q) => q.t === 'brace').length, 0);
+});
+
+test('Crepa: il colpo spacca il pavimento, il Balzo scavalca, la crepa ferisce a fine giro', () => {
+  const a = eroe('barbaro', 10, 4, 4, { strada: 'crepa', nodi: ['pavimento_marcio', 'a_gambe_all_aria'] }), m = nemico(5, 4), z = nemico(9, 4, 'm2'), s = scontro(a, m, z);
+  fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: 'mazza' });
+  assert.equal(SG.tutti(s).filter((q) => q.t === 'crepa').length, 5); assert.ok(G.difficile(s.mappa, '5,4'));
+  const r = fai(s, { tipo: 'potere', id: 'str_crepa', bersaglio: 'm2' }, 0.02);
+  assert.ok(r.ok, r.errore); pulito(r); assert.equal(G.distanza(a, z), 1); assert.ok(z.hp < 200 && CO.ha(z, 'prono')); assert.ok(SG.qui(s.mappa, 'crepa', 9, 4));
+  const h = z.hp; z.condizioni.push({ id: 'trattenuto' }); passa(s); assert.ok(z.hp < h);
+  passa(s); passa(s); assert.ok(!G.difficile(s.mappa, '5,4'));
+});
+
+test('due segni che rallentano nella stessa casella: finito uno resta l\'altro', () => {
+  const a = eroe('mago', 3, 1, 1), s = scontro(a, nemico(9, 7));
+  SG.metti(s, 'crepa', [[5, 5]], a, 1); SG.metti(s, 'sete', [[5, 5]], a, 3);
+  SG.togli(s, (q) => q.t === 'crepa'); assert.ok(G.difficile(s.mappa, '5,5'));
+  SG.togli(s, () => true); assert.ok(!G.difficile(s.mappa, '5,5'));
+});
+
+test('Corda corta: tira, lega due nemici, la ferita passa una volta sola, lo Strattone li fa sbattere', () => {
+  const a = eroe('ranger', 10, 1, 4, { strada: 'corda_corta', nodi: ['tira_forte', 'strattone'] }), m = nemico(6, 4), z = nemico(9, 4, 'm2'), s = scontro(a, m, z);
+  const arco = a.attacchi.find((x) => x.tipo === 'distanza');
+  assert.ok(fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: arco.id }).ok); assert.equal(m.x, 4);
+  assert.equal(fai(s, { tipo: 'potere', id: 'nodo_strattone' }).errore, 'niente_corda');
+  let r = fai(s, { tipo: 'potere', id: 'str_corda_corta', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r);
+  assert.equal(SG.vista(s).filter((q) => q.t === 'corda').length, 1); assert.doesNotThrow(() => JSON.stringify(s));
+  const h = [m.hp, z.hp]; s.turno.azione = true; s.turno.attacchiRimasti = 0;
+  fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: arco.id });
+  assert.equal(h[1] - z.hp, Math.floor((h[0] - m.hp) / 2));
+  s.turno.bonus = true; r = fai(s, { tipo: 'potere', id: 'nodo_strattone' }); assert.ok(r.ok, r.errore); pulito(r); assert.equal(G.distanza(m, z), 1);
+  m.hp = 1; const zh = z.hp; s.turno.azione = true; s.turno.attacchiRimasti = 0;
+  fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: arco.id }); assert.equal(m.stato, 'morto'); assert.ok(z.hp < zh); assert.ok(CO.ha(z, 'trattenuto'));
+  assert.equal(SG.vista(s).filter((q) => q.t === 'corda').length, 0);
+});
+
+test('Patto della soglia: chi ci entra torna da dove era partito; lo Scambio mette il nemico nel fuoco, i capi no', () => {
+  const a = eroe('warlock', 10, 4, 4, { strada: 'patto_soglia', nodi: ['soglia_fredda', 'porta_fuori'] }), b = eroe('ladro', 5, 9, 7, {}, 'b'), m = nemico(7, 4), s = scontro(a, m, b);
+  assert.ok(fai(s, { tipo: 'muovi', a: { x: 3, y: 4 } }).ok); assert.ok(SG.qui(s.mappa, 'soglia', 4, 4));
+  SG.metti(s, 'brace', [[3, 4]], b, 3);
+  let r = fai(s, { tipo: 'potere', id: 'str_patto_soglia', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r);
+  assert.deepEqual([a.x, m.x], [7, 3]); assert.ok(m.hp < 200 && CO.ha(m, 'spaventato'));
+  s.turno.bonus = true; r = fai(s, { tipo: 'potere', id: 'nodo_porta_fuori', bersaglio: 'b' }); assert.ok(r.ok, r.errore); assert.deepEqual([a.x, a.y, b.x, b.y], [9, 7, 7, 4]); assert.ok(b.hpTemp > 0);
+  while (CB.attivo(s) !== m) fai(s, { tipo: 'fine' });
+  r = fai(s, { tipo: 'muovi', a: { x: 4, y: 4 } }, 0.02); assert.ok(r.ok, r.errore); pulito(r); assert.equal(m.x, 3, 'la soglia lo rimanda indietro'); assert.ok(!SG.qui(s.mappa, 'soglia', 4, 4));
+  assert.ok(r.eventi.some((e) => e.tipo === 'muovi' && e.x === 4));
+  m.ruolo = 'capo'; while (CB.attivo(s) !== a) fai(s, { tipo: 'fine' });
+  a.poteri.str_patto_soglia = 1; a.x = 5; a.y = 6; assert.equal(fai(s, { tipo: 'potere', id: 'str_patto_soglia', bersaglio: 'm1' }).errore, 'bersaglio_non_valido');
 });

@@ -98,3 +98,23 @@ test('teste prese dai dipinti: un pezzo solo al posto di viso, occhi e capelli, 
   } finally { delete P.volti; }
   assert.ok(P.veste({ razza: 'umano', genere: 'm', classe: 'guerriero' }, R.ricetta({ razza: 'umano', genere: 'm', classe: 'guerriero' }), 1).pezzi.some((p) => p.nome === 'occhi'), 'senza richiesta restano i volti di prima');
 });
+
+test('figure intere dal dipinto: spente di norma, un pezzo solo, leggere, con le ossa di tutte le mosse', () => {
+  const a = { razza: 'umano', genere: 'm', classe: 'guerriero' }, K = require('../js/corpo3d.js');
+  assert.ok(!P.veste(a, R.ricetta(a), 1).base, 'spenta senza richiesta');
+  P.interi = true;
+  try {
+    const c = P.veste(a, R.ricetta(a), 1), chi = corpo(c.corpo), p = pezzo(c.base), g = P.monta(chi, [{ pezzo: p }]);
+    assert.deepEqual(Object.keys(chi.ossa).sort(), K.NOMI.slice().sort());
+    assert.ok(p.t <= 20000 && p.n < 65536);
+    for (let i = 0; i < p.p; i++) assert.equal(p.pesi[i * 4] + p.pesi[i * 4 + 1] + p.pesi[i * 4 + 2] + p.pesi[i * 4 + 3], 255);
+    // mentre cammina nessun lato si allunga: niente strappi fra mano e gonna o fra mantello e gambe
+    const M = K.matrici(K.scheletro(K.cammina(0.12, 1), chi), new Float32Array(256)), q = new Float32Array(g.pos.length);
+    for (let i = 0; i < g.pos.length / 3; i++) for (let j = 0; j < 4; j++) { const w = g.pesi[i * 4 + j] / 255, o = g.ossa[i * 4 + j] * 16; for (let r = 0; r < 3; r++) q[i * 3 + r] += w * (M[o + r] * g.pos[i * 3] + M[o + 4 + r] * g.pos[i * 3 + 1] + M[o + 8 + r] * g.pos[i * 3 + 2] + M[o + 12 + r]); }
+    const lato = (v, x, y) => Math.hypot(v[x * 3] - v[y * 3], v[x * 3 + 1] - v[y * 3 + 1], v[x * 3 + 2] - v[y * 3 + 2]);
+    let tirati = 0;
+    for (let i = 0; i < g.ind.length; i++) { const x = g.ind[i], y = g.ind[i - i % 3 + (i + 1) % 3]; if (lato(q, x, y) - lato(g.pos, x, y) > 0.08) tirati++; }
+    assert.equal(tirati, 0);
+    assert.ok(P.veste({ ...a, razza: 'elfo' }, R.ricetta({ ...a, razza: 'elfo' }), 1).pezzi.length > 0, 'chi non ha la figura intera resta com’era');
+  } finally { delete P.interi; }
+});

@@ -16,6 +16,21 @@
         for (const [l, col] of [[7, 'rgba(12,0,2,.9)'], [2.6, 'rgba(255,64,54,.95)']]) { c.strokeStyle = col; c.lineWidth = l; c.beginPath(); c.moveTo(x, y); for (let k = 1; k < 5; k++) c.lineTo(x + Math.cos(a + Math.sin(k * 2 + i) * 0.5) * k * 17, y + Math.sin(a + Math.sin(k * 2 + i) * 0.5) * k * 17); c.stroke(); }
       }
     },
+    // lastre spaccate: scaglie di pietra smosse e il vuoto nero nelle fessure
+    crepa(c, r) {
+      c.fillStyle = 'rgba(8,6,5,.82)'; c.fillRect(0, 0, N, N);
+      for (let i = 0; i < 9; i++) {
+        const x = 20 + (i % 3) * 44 + (r() - 0.5) * 14, y = 20 + Math.floor(i / 3) * 44 + (r() - 0.5) * 14, g = 15 + r() * 8, v = 86 + r() * 60;
+        c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * 1.047 + r() * 0.7; c.lineTo(x + Math.cos(a) * g, y + Math.sin(a) * g); } c.closePath();
+        c.fillStyle = `rgb(${v},${v * 0.92},${v * 0.82})`; c.fill(); c.strokeStyle = 'rgba(232,220,196,.5)'; c.lineWidth = 2; c.stroke();
+      }
+    },
+    // un vortice che si apre nel pavimento
+    soglia(c) {
+      const s = c.createRadialGradient(64, 64, 4, 64, 64, 58); s.addColorStop(0, 'rgba(0,0,0,1)'); s.addColorStop(0.7, 'rgba(38,8,60,.95)'); s.addColorStop(1, 'rgba(150,80,220,0)');
+      c.fillStyle = s; c.fillRect(0, 0, N, N); c.lineCap = 'round';
+      for (let i = 0; i < 4; i++) { c.beginPath(); for (let k = 0; k < 26; k++) { const a = i * 1.571 + k * 0.13, g = 52 - k * 1.8; c.lineTo(64 + Math.cos(a) * g, 64 + Math.sin(a) * g); } c.strokeStyle = 'rgba(206,150,255,.95)'; c.lineWidth = 4; c.stroke(); }
+    },
     luce(c) {
       const s = c.createRadialGradient(64, 64, 4, 64, 64, 90); s.addColorStop(0, 'rgba(255,226,160,.42)'); s.addColorStop(1, 'rgba(255,196,104,.22)');
       c.fillStyle = s; c.fillRect(0, 0, N, N);
@@ -72,7 +87,7 @@
     return g;
   }
 
-  const chiave = (segni) => (segni || []).map((q) => q.t.slice(0, 2) + q.x + ',' + q.y).join(' ');
+  const chiave = (segni) => (segni || []).map((q) => q.t.slice(0, 2) + q.x + ',' + q.y + (q.a ? '>' + q.a : '')).join(' ');
   /* un gruppo con tutti i segni; i fuochi sono gli stessi dei luoghi a stanze (esplora3d.js) */
   function gruppo(THREE, mappa, segni) {
     const g = new THREE.Group(), E3 = root.SQ_ESPLORA3D, posto = (q) => [q.x - (mappa.cols - 1) / 2, q.y - (mappa.rows - 1) / 2];
@@ -81,8 +96,17 @@
     for (const q of segni) {
       const [x, z] = posto(q), k = (q.x * 7 + q.y * 13) % 4;
       if (q.t === 'pietra') { const m = pietra(THREE, caso(q.x * 31 + q.y * 17 + 3)); m.position.x = x; m.position.z = z; g.add(m); }
+      if (q.t === 'corda') { // tesa tra i due nemici legati, all'altezza della vita
+        const [x2, z2] = posto({ x: q.a[0], y: q.a[1] }), l = Math.hypot(x2 - x, z2 - z) || 0.01;
+        for (const [g2, colore] of [[0.055, 0x1a0c08], [0.032, 0xff5a3c]]) {
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(g2, g2, l, 6), new THREE.MeshBasicMaterial({ color: colore, toneMapped: false, transparent: true, depthTest: g2 > 0.05 }));
+          m.position.set((x + x2) / 2, 0.62, (z + z2) / 2); m.rotation.order = 'YXZ'; m.rotation.set(Math.PI / 2, Math.atan2(x2 - x, z2 - z), 0);
+          g.add(m);
+        }
+        continue;
+      }
       if (!DISEGNI[q.t]) continue;
-      const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tela(q.t, q.t === 'sete' ? k : 0)), transparent: true, depthWrite: false, toneMapped: false, blending: q.t === 'luce' ? THREE.AdditiveBlending : THREE.NormalBlending });
+      const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tela(q.t, q.t === 'sete' || q.t === 'crepa' ? k : 0)), transparent: true, depthWrite: false, toneMapped: false, blending: q.t === 'luce' ? THREE.AdditiveBlending : THREE.NormalBlending });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(q.t === 'laccio' ? 0.86 : 1, q.t === 'laccio' ? 0.86 : 1), mat);
       m.rotation.x = -Math.PI / 2; m.position.set(x, 0.018, z);
       g.add(m);

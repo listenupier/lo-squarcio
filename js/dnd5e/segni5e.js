@@ -5,6 +5,9 @@
      sete    si cammina al doppio del costo, e il Sangue perso dai nemici lì dentro diventa Vita di chi l'ha lanciata
      luce    chi colpisce un nemico lì dentro ha vantaggio
      laccio  il primo nemico che ci passa cade, se non resiste con la Destrezza; dati.sotto = chi ce l'ha già ai piedi (scatta se si muove)
+     crepa   si cammina al doppio del costo; con «Inghiotte» ferisce i nemici che ci finiscono il giro
+     soglia  il primo nemico che ci entra, se non resiste con la Saggezza, torna da dove era partito
+   Fuori dalla mappa c'è un solo segno: la corda tra due nemici, scritta su di loro (c.corda = {con, fino, di}): chi ferisce uno ferisce anche l'altro.
    Qui stanno anche le spinte: un nemico spinto passa sui segni come se ci camminasse, ed è così che due strade si combinano.
    Chi chiama: magia5e.js (tipo 'luogo'), strade5e.js (passi dei poteri), combat5e.js (passi, danni, fine giro), danno5e.js, guardia5e.js. */
 (function (root) {
@@ -17,6 +20,7 @@
   const BA = () => (isNode ? require('./baratro5e.js') : root.SQ_BARATRO5E); // si carica dopo
 
   const BRUCIA = [1, 6, 0], CADE = [1, 6, 0], SBATTE = [1, 6, 0];
+  const CORDA = 3, SOGLIE = 2, STRATTONE = 4; // giri della corda, soglie aperte insieme per ognuno, caselle dello strattone
   const LACCI = 3, STRAPPO = 2; // lacci a terra insieme per ognuno, caselle da cui lo strappo tira
   const CROCE = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
   const quadro = (r) => { const l = []; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) l.push([x, y]); return l; };
@@ -46,7 +50,7 @@
       }
       if (gia) { gia.fino = Math.max(gia.fino, fino); messi.push([x, y]); continue; }
       const q = { t, x, y, fino, di: di ? di.id : null, ...(dati ? { dati } : {}) };
-      if (t === 'sete') {
+      if (t === 'sete' || t === 'crepa') {
         if (!Array.isArray(m.difficile)) m.difficile = [...(m.difficile || [])];
         if (!m.difficile.includes(k)) { m.difficile.push(k); q.dati = { ...(q.dati || {}), ingombra: true }; }
       }
@@ -62,7 +66,12 @@
     for (const q of via) {
       // una porta richiusa mentre le pietre erano sulla soglia resta chiusa
       if (q.t === 'pietra' && !(s.esplora && s.esplora.porte.some((p) => p.x === q.x && p.y === q.y && !p.aperta))) m.celle[q.y][q.x] = 0;
-      if (q.t === 'sete' && q.dati && q.dati.ingombra) { const k = G.chiave(q.x, q.y); m.difficile = m.difficile.filter((z) => z !== k); }
+      if (q.dati && q.dati.ingombra) {
+        // se sotto c'è un altro segno che rallenta, la casella resta difficile finché dura quello
+        const altro = m.segni.find((z) => (z.t === 'sete' || z.t === 'crepa') && z.x === q.x && z.y === q.y), k = G.chiave(q.x, q.y);
+        if (altro) altro.dati = { ...(altro.dati || {}), ingombra: true };
+        else m.difficile = m.difficile.filter((z) => z !== k);
+      }
     }
     return via;
   }
@@ -77,12 +86,27 @@
     if (s.esplora || c.stato !== 'attivo' || !via.some(([x, y]) => qui(s.mappa, 'brace', x, y))) return;
     scottato(s, c, eventi, rng, H, `${c.nome} passa nel fuoco`);
   }
-  // un passo da «da» a «a»: il laccio scatta? Chi ci cade si ferma lì
-  function scatta(s, c, da, a, eventi, rng, H) {
+  // un passo da «da» a «a»: il laccio o la soglia scattano? Chi ci cade si ferma. «origine» = da dove si era mosso
+  function scatta(s, c, da, a, eventi, rng, H, origine) {
     if (c.lato === 'pg' || c.stato !== 'attivo' || !tutti(s).length) return false;
+    const porta = !capo(c) && qui(s.mappa, 'soglia', a.x, a.y);
+    if (porta && rimanda(s, c, porta, origine || [da.x, da.y], eventi, rng, H)) return true;
     const l = tutti(s).find((q) => q.t === 'laccio' && (q.dati && q.dati.sotto ? q.dati.sotto === c.id && q.x === da.x && q.y === da.y : q.x === a.x && q.y === a.y));
     if (!l) return false;
     return prende(s, c, l, eventi, rng, H);
+  }
+  function rimanda(s, c, q, [x, y], eventi, rng, H) {
+    const chi = s.creature[q.di] || c, cd = 8 + R5.pb(chi.livello || 1) + R5.mod((chi.stats && chi.stats.CAR) || 10), ts = CO.tiroSalvezza(c, 'SAG', cd, { rng });
+    togli(s, (z) => z === q);
+    if (ts.ok || occupata(s, x, y, c) || !G.libera(s.mappa, x, y)) {
+      H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'passa la soglia', testo: `${c.nome} attraversa la soglia di ${chi.nome} e non si perde (${ts.tot} contro ${cd}).` });
+      return false;
+    }
+    const da = [c.x, c.y];
+    c.x = x; c.y = y;
+    H.emetti(s, eventi, { tipo: 'spingi', da: chi.id, a: c.id, riuscito: true, spinto: { da, via: [[x, y]] }, testo: `${c.nome} entra nella soglia ed esce da dove era partito (${ts.tot} contro ${cd}).` });
+    if (ha(chi, 'soglia_fredda')) H.infliggi(s, chi, c, R5.tiraDadi([2, 6, 0], { rng }).tot, 'necrotico', eventi, rng, `La soglia morde ${c.nome}`);
+    return true;
   }
   function prende(s, c, l, eventi, rng, H) {
     const chi = s.creature[l.di] || c;
@@ -98,6 +122,15 @@
   }
   // quando si alza dalla casella di partenza, chi ha la strada dei lacci ne lascia uno
   function lascia(s, c, x, y, eventi, H) {
+    if (c.lato === 'pg' && c.stato === 'attivo' && ha(c, 'soglie') && s.turno && !s.turno.soglia && (c.x !== x || c.y !== y)) {
+      const max = SOGLIE + (ha(c, 'tre_soglie') ? 1 : 0);
+      if (metti(s, 'soglia', [[x, y]], c, 2 + (ha(c, 'tre_soglie') ? 1 : 0)).length) {
+        s.turno.soglia = true;
+        const mie = tutti(s).filter((q) => q.t === 'soglia' && q.di === c.id), troppe = mie.slice(0, Math.max(0, mie.length - max));
+        if (troppe.length) togli(s, (q) => troppe.includes(q));
+        H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'soglia', testo: `Dove stava ${c.nome} resta una soglia aperta.` });
+      }
+    }
     if (c.lato !== 'pg' || c.stato !== 'attivo' || !ha(c, 'lacci') || !s.turno || s.turno.laccio || (c.x === x && c.y === y)) return;
     if (!laccio(s, c, x, y)) return;
     s.turno.laccio = true;
@@ -111,9 +144,11 @@
   }
 
   /* ---- Spingere ---- */
+  // tirare m verso c è spingerlo dal lato opposto
+  const verso = (c, m) => ({ x: 2 * m.x - c.x, y: 2 * m.y - c.y });
   /* m va via da «da» di n caselle, e passa sui segni. Con la strada Argine chi sbatte contro un muro, una pietra o qualcuno si fa male.
      Restituisce le caselle fatte. I capi non si spostano e non sbattono. */
-  function spingi(s, c, m, n, eventi, rng, H, da = c) {
+  function spingi(s, c, m, n, eventi, rng, H, da = c, verbo = 'spinge via') {
     if (m.stato !== 'attivo' || capo(m) || G.TAGLIE.indexOf(m.taglia || 'media') > G.TAGLIE.indexOf(c.taglia || 'media') + 1) return 0;
     const dx = Math.sign(m.x - da.x), dy = Math.sign(m.y - da.y), partenza = [m.x, m.y], via = [];
     if (!dx && !dy) return 0;
@@ -123,7 +158,7 @@
       if (!G.libera(s.mappa, x, y) || occupata(s, x, y, m)) { sbatte = true; break; }
       const prima = { x: m.x, y: m.y };
       m.x = x; m.y = y; via.push([x, y]);
-      if (i === 0) H.emetti(s, eventi, { tipo: 'spingi', da: c.id, a: m.id, riuscito: true, spinto: { da: partenza, via }, testo: `${c.nome} spinge via ${m.nome}.` });
+      if (i === 0) H.emetti(s, eventi, { tipo: 'spingi', da: c.id, a: m.id, riuscito: true, spinto: { da: partenza, via }, testo: `${c.nome} ${verbo} ${m.nome}.` });
       preso = scatta(s, m, prima, m, eventi, rng, H);
     }
     if (via.length) H.calpesta(s, m, via, eventi, rng);
@@ -137,13 +172,43 @@
   }
   // il primo colpo in mischia a segno di ogni turno sposta chi lo prende
   function dopoColpo(s, att, bers, attacco, eventi, rng, H) {
-    if (att.lato !== 'pg' || attacco.tipo !== 'mischia' || attacco.magia || !s.turno || s.turno.spinto || !ha(att, 'sposta')) return;
+    if (att.lato !== 'pg' || attacco.magia || !s.turno || s.finito) return;
+    if (attacco.tipo === 'mischia' && !s.turno.crepa && bers.lato !== 'pg' && ha(att, 'crepa')) {
+      s.turno.crepa = true;
+      if (metti(s, 'crepa', (ha(att, 'crepa_larga') ? CROCE : [[0, 0]]).map(([a, b]) => [bers.x + a, bers.y + b]), att, 2).length) H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: 'il pavimento cede', testo: `Sotto ${bers.nome} il pavimento si spacca.` });
+    }
+    const lontano = G.distanza(att, bers);
+    if (attacco.tipo === 'distanza' && !s.turno.tirato && lontano > 1 && bers.stato === 'attivo' && ha(att, 'tira')) {
+      s.turno.tirato = true;
+      spingi(s, att, bers, Math.min(ha(att, 'corda_lunga') ? 2 : 1, lontano - 1), eventi, rng, H, verso(att, bers), 'tira a sé');
+      return;
+    }
+    if (attacco.tipo !== 'mischia' || s.turno.spinto || !ha(att, 'sposta')) return;
     if (bers.stato !== 'attivo' || G.distanza(att, bers) > 1 || s.finito) return;
     s.turno.spinto = true;
     spingi(s, att, bers, 1, eventi, rng, H);
   }
   // un colpo di opportunità di chi ha «Nessuno passa» ferma chi se ne andava
   const ferma = (e, r) => Boolean(r && r.colpito && ha(e, 'ferma'));
+
+  /* ---- La corda: due nemici legati si dividono le ferite ---- */
+  const legatiA = (s, m) => (m.corda && m.corda.fino >= s.round ? m.corda.con.map((id) => s.creature[id]).filter((o) => o && o.stato === 'attivo') : []);
+  const legatiDa = (s, c) => lista(s).filter((o) => o.stato === 'attivo' && o.corda && o.corda.di === c.id && legatiA(s, o).length);
+  const eco = new Set(); // la ferita che arriva dalla corda non rimbalza
+  function tende(s, m, d, eventi, rng, H) {
+    if (m.lato === 'pg' || !m.corda || eco.has(s)) return;
+    const altri = legatiA(s, m), c = s.creature[m.corda.di] || m, caduto = d.stato === 'morto';
+    eco.add(s);
+    try {
+      for (const o of altri) {
+        const q = Math.floor(d.inflitti / 2);
+        if (q > 0) H.infliggi(s, c, o, q, 'forza', eventi, rng, `La corda si tende e ferisce anche ${o.nome}`);
+        if (!caduto || o.stato !== 'attivo' || !ha(c, 'peso_morto')) continue;
+        if (!capo(o)) CO.aggiungi(o, 'trattenuto', { fonte: c.id, scade: { quando: 'fine', di: o.id } });
+        H.infliggi(s, c, o, R5.tiraDadi([2, 8, 0], { rng }).tot, 'contundente', eventi, rng, `${m.nome} cade e il suo peso trascina ${o.nome}`);
+      }
+    } finally { eco.delete(s); }
+  }
 
   /* ---- Danni ---- */
   // il Sangue di un nemico caduto nella terra che beve torna a chi l'ha lanciata, fino a livello + 3 a giro
@@ -170,6 +235,10 @@
   function fineGiro(s, eventi, rng, H) {
     if (!tutti(s).length) return;
     if (!s.esplora) for (const c of lista(s)) if (!s.finito && qui(s.mappa, 'brace', c.x, c.y)) scottato(s, c, eventi, rng, H, `Il fuoco è addosso a ${c.nome}`);
+    for (const c of lista(s)) {
+      const q = c.lato !== 'pg' && c.stato === 'attivo' && !s.finito && qui(s.mappa, 'crepa', c.x, c.y), chi = q && s.creature[q.di];
+      if (chi && ha(chi, 'inghiotte')) H.infliggi(s, chi, c, R5.tiraDadi([1, 8, 0], { rng }).tot, 'contundente', eventi, rng, `La crepa si chiude addosso a ${c.nome}`);
+    }
     const via = togli(s, (q) => q.fino < s.round);
     if (via.some((q) => q.t === 'pietra')) H.emetti(s, eventi, { tipo: 'segni', testo: 'Le pietre ricadono nel pavimento: di lì si passa di nuovo.' });
   }
@@ -224,7 +293,22 @@
   const vicinoAlFuoco = (s) => { const f = fuochi(s); return lista(s).filter((o) => o.lato !== 'pg' && o.stato === 'attivo' && f.some((q) => G.distanza(q, o) <= 1)); };
   const tirabili = (s, c) => { const l = tutti(s).filter((q) => q.t === 'laccio' && q.di === c.id), r = ha(c, 'tela') ? STRAPPO + 2 : STRAPPO;
     return lista(s).filter((o) => o.lato !== 'pg' && o.stato === 'attivo' && l.some((q) => G.distanza(q, o) <= r)); };
-  const vuoto = (s, c, f) => (f.f === 'richiama' && !vicinoAlFuoco(s).length) || (f.f === 'strappa' && !tirabili(s, c).length);
+  // dove si atterra saltando addosso a m: la casella libera accanto a lui più vicina, senza un muro di mezzo
+  function atterra(s, c, m) {
+    return quadro(1).map(([a, b]) => ({ x: m.x + a, y: m.y + b })).filter((q) => (q.x !== c.x || q.y !== c.y) && G.libera(s.mappa, q.x, q.y) && !occupata(s, q.x, q.y, c) && G.copertura(s.mappa, [], c, q).livello < 3)
+      .sort((p, q) => Number(brucia(s, p.x, p.y)) - Number(brucia(s, q.x, q.y)) || G.distanza(p, c) - G.distanza(q, c))[0] || null;
+  }
+  const vivi = (s) => lista(s).filter((o) => o.lato !== 'pg' && o.stato === 'attivo');
+  // perché un potere sui segni adesso non serve a niente
+  function vuoto(s, c, f) {
+    if (f.f === 'richiama') return vicinoAlFuoco(s).length ? null : 'niente_fuochi';
+    if (f.f === 'strappa') return tirabili(s, c).length ? null : 'niente_lacci';
+    if (f.f === 'lega') return vivi(s).length > 1 ? null : 'niente_coppia';
+    if (f.f === 'strattone') return legatiDa(s, c).length ? null : 'niente_corda';
+    return null;
+  }
+  // il bersaglio va bene per questo passo? (privilegi5e.js, valido)
+  const puo = (s, c, f, t) => (f.f === 'scambio' ? t !== c && !capo(t) && !CO.ha(c, 'afferrato') && t.stato === 'attivo' : f.f === 'balzo' ? Boolean(atterra(s, c, t)) : true);
 
   function potere(s, c, f, t, cd, dadi, eventi, rng, H) {
     if (f.f === 'richiama') {
@@ -249,6 +333,48 @@
         }
         if (m.stato === 'attivo') prende(s, m, l, eventi, rng, H);
       }
+    } else if (f.f === 'balzo') {
+      const q = atterra(s, c, t), da = [c.x, c.y];
+      if (!q) return;
+      c.x = q.x; c.y = q.y;
+      H.emetti(s, eventi, { tipo: 'muovi', id: c.id, x: q.x, y: q.y, da, via: [[q.x, q.y]], testo: `${c.nome} salta addosso a ${t.nome}.` });
+      H.calpesta(s, c, [[q.x, q.y]], eventi, rng);
+      const presi = vivi(s).filter((o) => G.distanza(o, c) <= 1), tiro = R5.tiraDadi(dadi, { rng }).tot;
+      metti(s, 'crepa', presi.map((o) => [o.x, o.y]), c, 2);
+      for (const o of presi) {
+        if (s.finito || c.stato !== 'attivo') break;
+        const ts = CO.tiroSalvezza(o, 'FOR', cd, { rng, contro: 'prono' }), n = ts.ok ? Math.floor(tiro / 2) : tiro;
+        if (!ts.ok && ha(c, 'polvere') && !CO.ha(o, 'prono')) CO.aggiungi(o, 'prono');
+        H.infliggi(s, c, o, n, 'contundente', eventi, rng, `Il pavimento salta sotto ${o.nome} (${ts.tot} contro ${cd}): ${n} Sangue`);
+      }
+    } else if (f.f === 'lega') {
+      const altri = vivi(s).filter((o) => o !== t).sort((a, b) => G.distanza(a, t) - G.distanza(b, t) || b.hp - a.hp).slice(0, ha(c, 'tre_legati') ? 2 : 1), l = [t, ...altri];
+      for (const o of vivi(s)) if (o.corda && (l.includes(o) || o.corda.di === c.id || o.corda.con.some((id) => l.some((z) => z.id === id)))) delete o.corda;
+      for (const o of l) o.corda = { con: l.filter((z) => z !== o).map((z) => z.id), fino: s.round + CORDA - 1, di: c.id };
+      H.emetti(s, eventi, { tipo: 'tratto', id: t.id, parola: 'legati', testo: `${c.nome} lega ${l.map((o) => o.nome).join(' a ')}: chi ferisce uno ferisce anche ${l.length > 2 ? 'gli altri' : 'l\'altro'}.` });
+    } else if (f.f === 'strattone') {
+      const l = legatiDa(s, c), perno = l.find(capo) || l[0];
+      for (const o of l) {
+        if (s.finito || o === perno || o.stato !== 'attivo') continue;
+        const lontano = G.distanza(o, perno);
+        if (lontano > 1) spingi(s, c, o, Math.min(STRATTONE, lontano - 1), eventi, rng, H, verso(perno, o), 'strattona');
+        if (G.distanza(o, perno) > 1) continue;
+        for (const z of [o, perno]) if (z.stato === 'attivo' && !s.finito) H.infliggi(s, c, z, R5.tiraDadi([1, 8, 0], { rng }).tot, 'contundente', eventi, rng, `${z.nome} sbatte contro l'altro`);
+      }
+    } else if (f.f === 'scambio') {
+      const qua = [c.x, c.y], la = [t.x, t.y];
+      [c.x, c.y] = la; [t.x, t.y] = qua;
+      H.emetti(s, eventi, { tipo: 'spingi', da: c.id, a: t.id, riuscito: true, spinto: { da: la, via: [qua] }, testo: `${c.nome} e ${t.nome} si scambiano di posto.` });
+      H.emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, da: qua, via: [la], testo: `${c.nome} è già dall'altra parte.` });
+      H.calpesta(s, c, [la], eventi, rng);
+      H.calpesta(s, t, [qua], eventi, rng);
+      if (t.lato === 'pg') { for (const o of [c, t]) if (o.stato === 'attivo') o.hpTemp = Math.max(o.hpTemp || 0, 4 + (c.livello || 1)); } else {
+        scatta(s, t, { x: la[0], y: la[1] }, t, eventi, rng, H);
+        if (ha(c, 'a_pezzi') && t.stato === 'attivo' && !s.finito) {
+          CO.aggiungi(t, 'spaventato', { fonte: c.id, scade: { quando: 'fine', di: t.id } });
+          H.infliggi(s, c, t, R5.tiraDadi([2, 8, 0], { rng }).tot, 'psichico', eventi, rng, `${t.nome} arriva dall'altra parte a pezzi`);
+        }
+      }
     } else if (f.f === 'ai_piedi') {
       laccio(s, c, t.x, t.y, t.id);
       H.emetti(s, eventi, { tipo: 'tratto', id: t.id, parola: 'laccio ai piedi', testo: `Se ${t.nome} si muove, il laccio scatta.` });
@@ -256,9 +382,10 @@
   }
 
   // per chi disegna: solo tipo, posto e quanti giri restano
-  const vista = (s) => tutti(s).map((q) => ({ t: q.t, x: q.x, y: q.y, giri: q.fino - s.round + 1 }));
+  const vista = (s) => tutti(s).map((q) => ({ t: q.t, x: q.x, y: q.y, giri: q.fino - s.round + 1 }))
+    .concat(lista(s).filter((o) => o.stato === 'attivo' && o.corda).flatMap((o) => legatiA(s, o).filter((z) => o.id < z.id).map((z) => ({ t: 'corda', x: o.x, y: o.y, a: [z.x, z.y], giri: o.corda.fino - s.round + 1 }))));
 
-  const SQ_SEGNI5E = { MAGIE, alSicuro, metti, togli, brucia, calpesta, scatta, lascia, spingi, dopoColpo, ferma, beve, dopoMagia, vantaggio, fineGiro, forma, valide, dentro, lancia, vuoto, potere, vista, tutti, qui, ha };
+  const SQ_SEGNI5E = { MAGIE, alSicuro, metti, togli, brucia, calpesta, scatta, lascia, spingi, dopoColpo, ferma, beve, dopoMagia, vantaggio, fineGiro, forma, valide, dentro, lancia, vuoto, puo, tende, potere, vista, tutti, qui, ha };
   if (isNode) module.exports = SQ_SEGNI5E;
   else root.SQ_SEGNI5E = SQ_SEGNI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
