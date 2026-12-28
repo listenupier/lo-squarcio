@@ -2,12 +2,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
 globalThis.SQ_DATA=require('../js/data.js');
 const C=require('../js/campagna.js'),V2=require('../js/content/campagna_v2.js'),NV=require('../js/dnd5e/nemici-v2.js'),E=require('../js/content/epilogo_v2.js'),F=require('../js/content/finali_v2.js'),P=require('../js/content/personali_v2.js');
-const gruppo=(segni,altro={},n=3)=>{const pgs={};for(let i=0;i<n;i++)pgs['p'+i]={id:'p'+i,nome:'Eroe'+i,stato:'ok',san:40,sanMax:60,background:['archivista','esule','morrel','predone','cacciatore','chirurgo'][i%6],...(altro.pg||{})};return{nome:'Prova',membri:Object.keys(pgs),pgs,bestiario:{},giorno:3,c:{segni,giochi:{},personali:[],eroi:{},...(altro.c||{})}}};
+const gruppo=(segni,altro={},n=3)=>{const pgs={};for(let i=0;i<n;i++)pgs['p'+i]={id:'p'+i,nome:'Eroe'+i,stato:'ok',san:40,sanMax:60,background:['archivista','esule','sangue','predone','cacciatore','chirurgo'][i%6],...(altro.pg||{})};return{nome:'Prova',membri:Object.keys(pgs),pgs,bestiario:{},giorno:3,c:{segni,giochi:{},personali:[],eroi:{},...(altro.c||{})}}};
 test('ogni segno letto dall\'epilogo esiste davvero nella storia',()=>{
  const ctx={};vm.createContext(ctx);for(const f of['vault_v2_storia','eventi','png','varie'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/content/'+f+'.js'),'utf8'),ctx);
  const testo=JSON.stringify(V2.adatta(ctx.SQ_VAULT_V2,NV).scene)+fs.readFileSync(path.join(__dirname,'../js/content/giochi_v2.js'),'utf8')+JSON.stringify(P);
  for(const f of E.FILI)for(const x of f.v)for(const s of x.se)assert.ok(testo.includes(s),s);
- for(const [bg,q] of Object.entries(E.PASSATI)){assert.ok(testo.includes('pers_'+q[0]+'_3'),bg);assert.ok(testo.includes('pers_'+q[0]+'_saldo'),bg)}
+ for(const [bg,q] of Object.entries(E.PASSATI)){assert.ok(P.some(p=>p.sfondo===bg&&p.id==='pers_'+q[0]+'_3'),bg);assert.ok(testo.includes('pers_'+q[0]+'_saldo'),bg)}
 });
 test('un filo dà una riga sola, e chi il finale perde non compare',()=>{
  const S=gruppo({c21_corda_divisa:1,c19_vael_con_voi:1,c10_uomo_lasciato:1,c10_condannato_salvo:1,c15_ysolde_tenuta:1});

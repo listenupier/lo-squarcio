@@ -7,7 +7,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 
 | Esperienza attesa | Stato | Prova / cosa manca |
 |---|---|---|
-| Campagna di 24 capitoli dall'inizio a un finale | PROVATO con telefoni simulati | 28 dic: tre telefoni, a tocchi, dalla creazione al finale 13, 53 scontri, nessun errore di pagina (`scripts/partita-intera.js`); in quattro riprese, perché il giocatore finto si fermava; mai giocata intera da persone |
+| Campagna di 24 capitoli dall'inizio a un finale | PROVATO con telefoni simulati | 28 dic: tre telefoni, a tocchi, dalla creazione al finale 13, 53 scontri, nessun errore di pagina (`scripts/partita-intera.js`); in tre riprese dalla stessa partita salvata; mai giocata intera da persone |
 | Finale che chiude la storia | FATTO, da leggere con Pietro | `js/content/epilogo_v2.js`: chi avete incontrato, una riga per eroe, numeri, racconto da mandare; 31 finali con testo breve |
 | Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche, difficoltà misurata; animazioni in rifacimento (altro thread) |
 | Scelte che si ritrovano più avanti | FATTO, da provare con persone | «Che gente siete» (`js/content/indole_v2.js`): il tavolo che chiede, agisce, tace o ha cura viene riconosciuto in 8 scene, apre 8 scelte sue, compare in Diario ed epilogo; 40 scelte piccole tornano in una scena dopo. Restano circa 200 scelte senza traccia, spesso accanto a una che ce l'ha |
