@@ -31,7 +31,7 @@ archivista:['arch','Con Velmar {n} non ha più righe da riempire. I cancellati h
 cacciatore:['cacc','Nessuno insegue più nessuno per conto di {n}.','{n} porta il fischietto d\'osso. Ogni tanto, da qualche parte, una muta alza la testa.'],
 chirurgo:['chir','Le mani di {n} sono ferme. L\'ultima visita non aveva un prezzo.','{n} lavora con i ferri del vecchio maestro. Li pulisce due volte, sempre.'],
 esule:['esul','La settima sedia non aspetta più {n}.','{n} ha un sonno che ha già visto tutto, e non si spaventa più.'],
-morrel:['sang','{n} ha lasciato la tavola della casa sommersa, e la sua gente non ha chiamato indietro nessuno.','{n} non sente più il freddo. È un dono di famiglia.'],
+sangue:['sang','{n} ha lasciato la tavola della casa sommersa, e la sua gente non ha chiamato indietro nessuno.','{n} non sente più il freddo. È un dono di famiglia.'],
 predone:['pred','Nella camera del tesoro non c\'è un cartellino con il nome di {n}.','{n} fa girare tra le dita il dado del fondatore. Il sette esce più spesso di quanto dovrebbe.'],
 };
 const STATI=[
