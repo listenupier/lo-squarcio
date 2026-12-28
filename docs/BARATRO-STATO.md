@@ -35,6 +35,10 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 7. FATTO (28 dic): campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione): `scripts/partita-intera.js`; `da=N` riprende dal capitolo N.
 8. FATTO (27 dic): musica, `musica()` in `js/sfx.js`, brano scelto da `branoDi` in `js/ui.js`; aspetta l'orecchio di Pietro. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
 9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.
+10. IN CORSO (Pietro, 28 dic): avvicinare gli scontri sulla mappa a Case della Follia (stanze coperte, punti da esaminare, minaccia che sale) e adattare anche la storia a quel ritmo. Prima un capitolo solo, il 2 (`c02_ferri`), nel thread «Rendi la mappa stile Case della Follia». Gli altri capitoli si decidono dopo che Pietro lo ha provato: la campagna non si riscrive adesso. Si prendono le dinamiche, mai testi, nomi o immagini di quel gioco.
+
+## Per dopo, senza lavorarci ora
+Gioco riusabile (Pietro, 28 dic: «non ora»): stesse dinamiche, storie diverse. Per non chiudere la strada, chi scrive regole nuove tiene i testi e le scene in `js/content` e le regole fuori.
 
 ## In corso
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.
