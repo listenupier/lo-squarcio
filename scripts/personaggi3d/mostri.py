@@ -15,7 +15,7 @@ MOSTRI = {
                    det={'armslegs/x-hand-fingers-length-incr': 1., 'armslegs/x-hand-fingers-diameter-incr': .5, 'neck/neck-scale-vert-incr': .8, 'torso/torso-vshape-incr': .7},
                    lungo=dict(braccio=1.42, avamb=1.52, mano=1.42, testa=1.16, busto=1.10, coscia=.98, gamba=1.0, piede=1.34), grosso=dict(braccio=1.12, avamb=1.24, coscia=.94, gamba=.92, bacino=.90, busto=1.10)),
     'sodd': dict(metri=2.4, massa=.95, muscoli=1., vecchio=.2, statura=1.62, pugni=1., det={'neck/neck-scale-horiz-incr': 1., 'torso/torso-vshape-incr': 1.},
-                 lungo=dict(braccio=1.44, avamb=1.50, mano=1.45, testa=.84, busto=1.0, coscia=.72, gamba=.70, piede=1.2), grosso=dict(braccio=1.42, avamb=1.62, coscia=1.10, gamba=1.10, bacino=1.10, busto=1.22)),
+                 lungo=dict(braccio=1.44, avamb=1.50, mano=1.45, testa=1.18, busto=1.0, coscia=.72, gamba=.70, piede=1.2), grosso=dict(braccio=1.42, avamb=1.62, coscia=1.10, gamba=1.10, bacino=1.10, busto=1.22)),
     'gruvar': dict(metri=3.0, massa=.80, muscoli=1., vecchio=.3, statura=2.0, pugni=.55, det={'neck/neck-scale-horiz-incr': 1., 'torso/torso-vshape-incr': 1.},
                    lungo=dict(braccioD=1.34, avambD=1.36, manoD=2.7, braccioS=1.12, avambS=1.12, manoS=1.25, testa=1.22, busto=1.06, coscia=.66, gamba=.64, piede=1.3), grosso=dict(braccioD=1.62, avambD=2.05, braccioS=1.22, avambS=1.25, coscia=1.16, gamba=1.18, bacino=1.12, busto=1.50)),
 }

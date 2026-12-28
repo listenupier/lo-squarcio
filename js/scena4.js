@@ -93,11 +93,14 @@
     return { file, alto: STATURA[a.razza] * (f ? 0.97 : 1), guarda: 1, fronte: { lati: lf, piede: pf }, retro: { lati: lr, piede: pr } };
   }
 
+  /* strati dove personaggi creati e nemici sono in 3D di norma: solo quelli con TUTTI i mostri fatti (js/mostri3d.js). Per spegnere: [] */
+  const VERI = [0];
   /* attiva? search: query dell'indirizzo; ui: data-ui di <html>. Puro, per i test. */
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !acceso(strato, search)) return null;
     const q = new URLSearchParams(search || ''), f = q.get('figure');
-    return { mostri3d: q.get('mostri') === 'vero', figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d', corpo3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === 'vero', otto: f !== 'modelli' && q.get('eroe') === '8lati' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
+    const vero = q.get('eroe') === 'vero', nuovo = !vero && !q.get('eroe') && !f && VERI.includes(strato || 0); // nuovo = 3D acceso di norma; si spegne con ?eroe=dipinto o svuotando VERI
+    return { seTutti: nuovo, mostri3d: nuovo || q.get('mostri') === 'vero', figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d', corpo3d: nuovo || (!['dipinte', 'modelli'].includes(f) && vero), otto: f !== 'modelli' && q.get('eroe') === '8lati' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
   }
   const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper', ecomante: 'maren' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */
@@ -341,7 +344,7 @@
     return c;
   }
 
-  const API = { SCENE, STRATI, RICCHI, veste, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, OTTO, conOtto, latoOtto, tagliaOtto, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
+  const API = { VERI, SCENE, STRATI, RICCHI, veste, scena, acceso, nomeFondale, nomeStrato, pietre, fondale, FIGURE_PREDEFINITE, INCLINAZIONE, SIN, COS, COLORI, LUCE, OMBRA, DIPINTE, OTTO, conOtto, latoOtto, tagliaOtto, GENERICI, STATURA, VESTE, EROI, PRESTITO, scelta, dipinta, orienta, giro, assi, zoomAdatto, distanza, sfalsa, angoli, immagine, vesteScena, liquido, vesteLiquido, vesteFigura, telaOmbra, telaMirino };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_SCENA4 = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

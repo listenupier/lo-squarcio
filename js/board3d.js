@@ -248,9 +248,9 @@
       campioni = [];
       if (mediana <= LENTO_MS) return false;
       if (!primaMisura) primaMisura = mediana;
-      if (r.livello < ultimo) { r.livello += 1; salta = 4; return true; }
+      if (r.livello < ultimo) { r.livello += 1; r.piatte = r.livello === ultimo; salta = 4; return true; } // piatte: qui i corpi 3D pesano troppo, si torna alle figure dipinte
       r.fermo = true;
-      if (inizio < ultimo && mediana > primaMisura * 0.85) { r.livello = inizio; return true; }
+      if (inizio < ultimo && mediana > primaMisura * 0.85) { r.livello = inizio; r.piatte = false; return true; }
       return false;
     };
     return r;
@@ -909,8 +909,10 @@
     const geometrie = new Map();
     const materiali = new Map();
     const senza3d = new Set(); // personaggi il cui modello non si è caricato
+    /* mai 3D e dipinto insieme: se in campo c'è un mostro o un alleato senza modello, restano tutti dipinti */
+    const tutti3d = () => { const M = root.SQ_MOSTRI3D; return Boolean(M) && !regola.piatte && state.tokens.every((t) => !t.aspetto || (!t.aspetto.alleato && (t.tipo !== 'mostro' || M.MOSTRI[t.aspetto.nemico]))); };
     function vestiPedina(entry, aspetto) {
-      if (state.v4 && state.v4.corpo3d && vestiCorpo(entry, aspetto)) return;
+      if (state.v4 && state.v4.corpo3d && (!state.v4.seTutti || tutti3d()) && vestiCorpo(entry, aspetto)) return;
       if (state.v4 && state.v4.eroe3d && vestiEroe(entry, aspetto)) return;
       if (state.v4 && state.v4.figure !== 'modelli' && vestiDipinta(entry, aspetto)) return;
       vestiModello(entry, aspetto);
@@ -1606,6 +1608,7 @@
     /* porta la scena al livello di resa scelto dal regolatore */
     function applicaLivello() {
       const l = LIVELLI[regola.livello];
+      if (state.v4 && state.v4.seTutti) for (const e of state.tokenEntries.values()) if (e.token && e.token.aspetto) vestiPedina(e, e.token.aspetto);
       if (viva) viva.livello(regola.livello);
       if (state.contorno) state.contorno.visible = l.contorno;
       renderer.setPixelRatio(densita());

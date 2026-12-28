@@ -11,7 +11,10 @@ test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   for (let s = 0; s < 12; s++) assert.equal(Boolean(S.scelta('?strati=pronti', 'aaa', s)), S.STRATI.includes(s)); // si riempie da solo man mano che arrivano i disegni
   assert.ok(S.scelta('?strati=pronti', 'aaa', 1));
   assert.equal(S.scelta('', 'classica', 9), null);
-  assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false, corpo3d: false, mostri3d: false, otto: false });
+  assert.deepEqual(S.scelta('', 'aaa', 0), { seTutti: true, figure: 'auto', eroe3d: false, corpo3d: true, mostri3d: true, otto: false });
+  for (const q of ['?eroe=dipinto', '?figure=dipinte']) assert.equal(S.scelta(q, 'aaa', 0).corpo3d || S.scelta(q, 'aaa', 0).mostri3d, false); // come si spegne
+  assert.equal(S.scelta('', 'aaa', 1).corpo3d, false);
+  const N = require('../js/dnd5e/nemici-v2.js'), M = require('../js/mostri3d.js'); for (const s of S.VERI) for (const e of N.ELENCO.filter((e) => e[0] === s)) assert.ok(M.MOSTRI[N.slug(e[1])], e[1] + ' non ha il modello');
   assert.equal(S.scelta('?eroe=vero', 'aaa', 0).corpo3d, true);
   assert.equal(S.scelta('?eroe=8lati', 'aaa', 0).otto, true);
   assert.equal(S.scelta('?figure=modelli&eroe=8lati', 'aaa', 0).otto, false);
