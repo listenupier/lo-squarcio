@@ -10,7 +10,7 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Campagna di 24 capitoli dall'inizio a un finale | PROVATO con telefoni simulati | 28 dic: tre telefoni, a tocchi, dalla creazione al finale 13, 53 scontri, nessun errore di pagina (`scripts/partita-intera.js`); in tre riprese dalla stessa partita salvata; mai giocata intera da persone |
 | Finale che chiude la storia | FATTO, da leggere con Pietro | `js/content/epilogo_v2.js`: chi avete incontrato, una riga per eroe, numeri, racconto da mandare; 31 finali con testo breve |
 | Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche, difficoltà misurata; animazioni in rifacimento (altro thread) |
-| Scelte che si ritrovano più avanti | FATTO, da provare con persone | «Che gente siete» (`js/content/indole_v2.js`): il tavolo che chiede, agisce, tace o ha cura viene riconosciuto in 8 scene, apre 8 scelte sue, compare in Diario ed epilogo; 40 scelte piccole tornano in una scena dopo. Restano circa 200 scelte senza traccia, spesso accanto a una che ce l'ha |
+| Scelte che si ritrovano più avanti | FATTO, da provare con persone | «Che gente siete» (`js/content/indole_v2.js`): il tavolo che chiede, agisce, tace o ha cura viene riconosciuto in 8 scene, apre 8 scelte sue, compare in Diario ed epilogo; 101 scelte piccole tornano in una scena dopo. Senza traccia restano soprattutto i passaggi obbligati («scendete», «avvicinatevi») e le vie che evitano uno scontro |
 | Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | in gioco in tutti i 24 capitoli, un tipo diverso ogni volta; provate da 1 a 8 con compagni finti e da tre telefoni simulati collegati; divertimento e difficoltà mai provati con persone |
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
 | Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa non cambia arma finché non ci sono i personaggi 3D |
@@ -35,6 +35,10 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 7. FATTO (28 dic): campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione): `scripts/partita-intera.js`; `da=N` riprende dal capitolo N.
 8. FATTO (27 dic): musica, `musica()` in `js/sfx.js`, brano scelto da `branoDi` in `js/ui.js`; aspetta l'orecchio di Pietro. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
 9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.
+10. IN CORSO (Pietro, 28 dic): avvicinare gli scontri sulla mappa a Case della Follia (stanze coperte, punti da esaminare, minaccia che sale) e adattare anche la storia a quel ritmo. Prima un capitolo solo, il 2 (`c02_ferri`), nel thread «Rendi la mappa stile Case della Follia». Gli altri capitoli si decidono dopo che Pietro lo ha provato: la campagna non si riscrive adesso. Si prendono le dinamiche, mai testi, nomi o immagini di quel gioco.
+
+## Per dopo, senza lavorarci ora
+Gioco riusabile (Pietro, 28 dic: «non ora»): stesse dinamiche, storie diverse. Per non chiudere la strada, chi scrive regole nuove tiene i testi e le scene in `js/content` e le regole fuori.
 
 ## In corso
 Giochi di squadra nei capitoli 4-24. Regole in `js/squadra5e.js`, prove in `test/squadra5e.test.js`, schermo in `js/squadra.js` e `css/squadra.css`.

@@ -1,0 +1,48 @@
+/* I corpi 3D dei personaggi creati: ogni combinazione di razza, genere, classe e abito deve avere tutti i suoi file, vestirsi senza strappi e pesare poco. */
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const P = require('../js/persona3d.js'), R = require('../js/ricetta3d.js'), K = require('../js/corpo3d.js');
+const CASA = path.join(__dirname, '../art/persona3d/'), memo = {};
+const apri = (f, leggi) => memo[f] || (memo[f] = leggi((b => b.buffer.slice(b.byteOffset, b.byteOffset + b.length))(fs.readFileSync(CASA + f))));
+const corpo = (n) => apri('corpi/' + n + '.bin', P.leggiCorpo), pezzo = (n) => apri('pezzi/' + n + '.bin', P.leggiPezzo);
+const tutti = (fa) => { for (const razza of Object.keys(R.RAZZE)) for (const genere of 'mf') for (const classe of Object.keys(R.CLASSI)) for (const veste of [0, 1, 2]) fa({ razza, genere, classe, veste }); };
+
+test('ogni personaggio che si può creare ha corpo, pelle e abiti', () => {
+  let n = 0;
+  tutti((a) => { for (let seme = 0; seme < 4; seme++) {
+    const c = P.veste(a, R.ricetta(a), seme), dove = JSON.stringify(a);
+    assert.ok(fs.existsSync(CASA + 'corpi/' + c.corpo + '.bin') && fs.existsSync(CASA + 'pelle/' + c.pelle.file + '.webp'), dove);
+    for (const p of c.pezzi) assert.ok(fs.existsSync(CASA + 'pezzi/' + p.nome + '.bin') && fs.existsSync(CASA + 'pezzi/' + (p.immagine || p.nome) + '.webp'), dove + p.nome);
+    assert.equal(new Set(c.pezzi.map((p) => p.nome)).size, c.pezzi.length); n++;
+  } });
+  assert.equal(n, 9 * 2 * 13 * 3 * 4);
+});
+test('chi non è una scheda completa resta alla figura dipinta', () => { assert.equal(P.veste({ razza: 'coboldo', classe: 'mago' }, R.ricetta({ razza: 'coboldo', classe: 'mago' })), null); });
+test('stesso nome, stesso aspetto; un cambio d\'abito cambia il corpo', () => {
+  const a = { razza: 'elfo', genere: 'f', classe: 'mago' }, v = (x, n) => P.nome(P.veste(x, R.ricetta(x), P.seme(n)));
+  assert.equal(v(a, 'Ilma'), v(a, 'Ilma')); assert.notEqual(v(a, 'Ilma'), v({ ...a, veste: 0 }, 'Ilma')); assert.notEqual(v(a, 'Ilma'), v({ ...a, genere: 'm' }, 'Ilma'));
+});
+test('gli abiti seguono ogni corpo: niente punte, piedi a terra, pesi giusti', () => {
+  for (const razza of Object.keys(R.RAZZE)) for (const genere of 'mf') for (const classe of ['guerriero', 'mago', 'barbaro', 'ladro', 'warlock']) {
+    const a = { razza, genere, classe }, c = P.veste(a, R.ricetta(a), 1), g = P.monta(corpo(c.corpo), [pezzo('corpo'), ...c.pezzi.map((p) => pezzo(p.nome))].map((pz) => ({ pezzo: pz }))), dove = razza + genere + classe;
+    let giu = 9, su = -9, lato = 0;
+    for (let i = 0; i < g.pos.length; i += 3) { giu = Math.min(giu, g.pos[i + 1]); su = Math.max(su, g.pos[i + 1]); lato = Math.max(lato, Math.abs(g.pos[i]), Math.abs(g.pos[i + 2])); }
+    assert.ok(giu > -0.56 && giu < -0.49, dove + ' piedi ' + giu); assert.ok(su > 0.48 && su < 0.75, dove + ' testa ' + su); assert.ok(lato < 0.62, dove + ' largo ' + lato);
+    assert.ok(g.ind.length / 3 < 32000, dove + ' triangoli ' + g.ind.length / 3);
+    for (const i of g.ind) assert.ok(i < g.pos.length / 3);
+    for (let i = 0; i < g.pesi.length; i += 4) assert.equal(g.pesi[i] + g.pesi[i + 1] + g.pesi[i + 2] + g.pesi[i + 3], 255);
+    for (const u of g.uv) assert.ok(u >= 0 && u <= 1);
+  }
+});
+test('le mosse valgono per ogni corpo: ossa complete e mani che arrivano dove devono', () => {
+  for (const razza of Object.keys(R.RAZZE)) for (const s of 'mf') {
+    const c = corpo(razza + '_' + s);
+    assert.deepEqual(Object.keys(c.ossa).sort(), [...K.NOMI].sort());
+    for (const posa of [K.attesa(0), K.colpoVero(560, 0, 0), K.caduta(1500), K.corri(0.3, 0.8)]) for (const x of K.matrici(K.scheletro(posa, c), new Float32Array(16 * 16))) assert.ok(Number.isFinite(x));
+    const sk = K.scheletro(K.attesa(0), c); assert.ok(Math.abs(sk.P.piedeD[1] - c.ossa.piedeD[1][1]) < 0.03, razza + s + ' il piede resta a terra');
+  }
+});
+test('le immagini di un personaggio stanno in un foglio solo, senza sovrapporsi', () => {
+  const f = P.disponi([1024, 128, 256, 512, 1024, 512, 512, 256]);
+  assert.ok(f.W <= 2048 && f.H <= 2048);
+  f.posti.forEach(([x, y, l], i) => f.posti.forEach(([a, b, m], j) => assert.ok(i === j || x + l <= a || a + m <= x || y + l <= b || b + m <= y)));
+});

@@ -940,24 +940,29 @@
     }
     /* corpo 3D vero (js/corpo3d.js): pelle, sagoma dietro gli ostacoli e ombra usano le stesse ossa; l'arma in mano è un modello a parte */
     function vestiCorpo(entry, aspetto) {
-      const K = root.SQ_CORPO3D, d = S4().dipinta(aspetto, false), chi = d && d.file;
-      if (!K || !chi || !K.CHI[chi] || senza3d.has('corpo/' + chi)) return false;
+      const K = root.SQ_CORPO3D, d = S4().dipinta(aspetto, false), noto = K && d && K.CHI[d.file] && d.file, P = root.SQ_PERSONA3D;
+      // chi non ha un corpo suo lo riceve dalla scheda: razza, genere, classe e abito (js/persona3d.js)
+      const cosa = !noto && P && !aspetto.nemico && !aspetto.alleato && root.SQ_RICETTA3D ? P.veste(aspetto, root.SQ_RICETTA3D.ricetta(aspetto), P.seme(entry.token.nome || entry.token.id)) : null;
+      const chi = noto || (cosa && P.nome(cosa));
+      if (!K || !chi || senza3d.has('corpo/' + chi)) return false;
+      const alto = noto ? d.alto : root.SQ_RICETTA3D.ricetta(aspetto).corpo.alto;
       const arma = K.armaDi(aspetto.arma), chiave = ['corpo3d', chi, arma.id, arma.grado, arma.tempra].join('/');
       if (entry.chiaveFigura === chiave) return true;
       entry.chiaveFigura = chiave;
-      Promise.all([K.carica(chi), K.caricaArma(arma.id, arma.grado)]).then(([dati, ferro]) => {
+      Promise.all([cosa ? P.carica(cosa) : K.carica(chi), K.caricaArma(arma.id, arma.grado)]).then(([dati, ferro]) => {
         if (state.disposed || entry.chiaveFigura !== chiave || !entry.root.parent) return;
         const foto = (nome, img, giu) => {
           if (!materiali.has(nome)) { const t = new THREE.Texture(img); t.flipY = giu; t.anisotropy = 4; t.needsUpdate = true; materiali.set(nome, t); }
           return materiali.get(nome);
         };
         const tieni = (nome, fa) => { if (!geometrie.has(nome)) geometrie.set(nome, fa()); return geometrie.get(nome); };
-        const geo = tieni('corpo3d/' + chi, () => K.geometria(THREE, dati, false)), ossa = K.ossatura(THREE);
+        const geo = tieni('corpo3d/' + chi, () => (cosa ? P.geometria(THREE, dati) : K.geometria(THREE, dati, false))), ossa = K.ossatura(THREE);
         const vesti = (o) => S4().vesteFigura(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, ...o.mat }), { giro: state.giro, vivo: 0.9, eroe: true, ossa: o.ossa, viva: o.ossa ? viva : null });
         const scuro = () => new THREE.MeshBasicMaterial({ color: 0x8a8681, transparent: true, opacity: 0.3, depthWrite: false, depthFunc: THREE.GreaterDepth });
         // tante parti si sovrappongono: col minimo il pavimento si scurisce una volta sola
         const nero = () => (viva ? new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ color: 0x3a2a1e, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }));
-        const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true) }, ossa: true }), ossa);
+        const corpo = K.pelle(THREE, geo, vesti({ mat: { map: foto('corpo3d/' + chi, dati.immagine, true), alphaTest: cosa ? 0.42 : 0 }, ossa: true }), ossa);
+        if (cosa) corpo.material.color.setScalar(1.25); // le stoffe dei personaggi creati sono più scure della pelle dipinta di Borin
         const dietro = K.pelle(THREE, geo, scuro(), ossa), ombra = K.pelle(THREE, geo, nero(), ossa);
         const rifatta = K.RIFATTE.has(arma.id), nomiArma = rifatta ? ['arma'] : ['arma', 'grado1', 'grado2', 'grado3'].slice(0, 1 + arma.grado), gArma = tieni('arma3d/' + arma.id + '/' + arma.grado, () => { const q = K.geometriaArma(THREE, ferro, nomiArma.slice(0, 2)); return K.DI_PIATTO[arma.id] ? q.rotateY(K.DI_PIATTO[arma.id]) : q; });
         const pezzi = [new THREE.Mesh(gArma, rifatta ? ((m) => (viva ? viva.vesteFisica(m) : m))(K.materialeArma(THREE, renderer, ferro, arma.tempra, foto, { hdr: Boolean(viva) })) : vesti({ mat: { map: foto('arma3d/' + arma.id, ferro.immagine, false) } }))];
@@ -965,8 +970,8 @@
         corpo.renderOrder = 6; dietro.renderOrder = 5;
         const g = new THREE.Group(), ombraArma = new THREE.Mesh(gArma, nero());
         g.add(corpo, dietro, ...pezzi);
-        g.userData.corpo = { chi: { ...K.CHI[chi], presa2: ferro.presa2 }, ossa, pezzi: [...pezzi, ombraArma], scala: d.alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
-        g.userData.altezza = d.alto * 1.2;
+        g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro.presa2 }, ossa, pezzi: [...pezzi, ombraArma], scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
+        g.userData.altezza = alto * 1.2;
         [...pezzi, ombraArma].forEach((m) => { m.matrixAutoUpdate = false; m.renderOrder = 6; });
         g.traverse((m) => { m.frustumCulled = false; });
         togliFigura(entry);

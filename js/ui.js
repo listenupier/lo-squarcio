@@ -837,7 +837,7 @@ function vistaLuogo(){
   figure:Object.fromEntries(m.map(x=>{const f=figuraDi(x);return[x.id,{alto:f.alto,fronte:art(f.fronte),retro:art(f.retro)}]})),
   punti:v.punti.map(q=>({...q,calma:{...q.calma,nome:D5.ABILITA[q.calma.abilita].nome,prob:p&&p.stats?C.probabilitaLuogo(p,q.calma):0}}))};
 }
-const mandaLuogo=x=>{const p=mio();if(p)manda(x.voto?{type:'voto',pid:p.id,v:C.scelte(S(),C.scena(S()))[0].i}:{type:'luogo',pid:p.id,...x})};
+const mandaLuogo=x=>{const p=mio();if(p)manda(x.voto?{type:'voto',pid:p.id,da:S().c.scena,v:C.scelte(S(),C.scena(S()))[0].i}:{type:'luogo',pid:p.id,...x})};
 /* un eroe che cammina nella scena: si salva e si dice agli altri senza ridisegnare la pagina di chi ospita */
 const mandaPasso=(pid,x,y)=>{const a={type:'passo',pid,x,y};if(!host())return NET.manda(a);if(!C.applica(APP.S,a,{dev:DEV,master:false})){salvaAuto();NET.diffondiPer(perChi)}};
 /* quello che un personaggio risponde, scritto o dal Master, si vede dire a lui */
@@ -882,7 +882,7 @@ function vScena(){
  const tutte=C.scelte(s,sc),opts=[...tutte.filter(o=>o.apre),...tutte.filter(o=>!o.apre)],m=SQ.attivi(s),qui=m.filter(x=>!C.assente(s,x.id)||x.id in c.voti),nv=qui.filter(x=>x.id in c.voti).length,puo=p&&p.stato==='ok';
  h+=`<div class="sec" style="margin-top:0!important">Le vostre scelte · ${nv}/${qui.length}</div>${aspettiamo(s,c.votoT?qui.filter(x=>!(x.id in c.voti)):[],p,c.votoT+C.TEMPO_VOTO,'Si decide comunque')}${C.spunto(s)?'<p class="xs" style="margin:0 0 6px;color:var(--ottone2)">La vostra idea vi aiuta: +2 alla prossima prova.</p>':''}<div class="scelte-lista">${opts.map(o=>{const chi=chiVota(o.i),mia=p&&c.voti[p.id]===o.i;
   const ds=`${o.prova?`${ico(SI[o.prova.stat],'')} ${o.prova.gruppo?'Prova di gruppo · ':''}${nomeProva(o.prova,o.t,sc,m)} ${o.prova.cd}+${(q=>q==null?'':` · <b class="prob">${q}%</b>`)(C.probabilita(s,o,p?.id))}${C.prezzo(o)?` · ${C.prezzo(o)}`:''}`:o.apre?`<b class="prob">Solo con ${esc(o.apre.nome)}</b> · ${esc(nomeIdentita(o.req))}`:o.req?.indole&&window.SQ_INDOLE_V2?`<b class="prob">${esc(SQ_INDOLE_V2.MODI[o.req.indole].scelta)}</b>`:'Nessuna prova'}${o.apre?'':o.req?.gilda?` · ${esc(GILDE[o.req.gilda].n)}`:o.req?.razza?` · ${esc(RAZZE[o.req.razza].n)}`:''}`;
-  const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,v:o.i}))}'`:'disabled';
+  const act=puo?`data-a='${esc(JSON.stringify({type:'voto',pid:p.id,da:s.c.scena,v:o.i}))}'`:'disabled';
   return `<button type="button" class="scelta-fascia entra${mia?' mia':''}" aria-pressed="${mia?'true':'false'}" ${act}><span class="nm">${esc(o.t)}</span><span class="tx">${ds}</span>${chi.length?`<span class="voti">${chi.map(get).join('')}</span>`:''}</button>`}).join('')}</div>`;
  if(p&&!puo)h+='<p class="suggerimento">Sei a terra: non puoi votare finché qualcuno non ti rimette in piedi.</p>';
  return st4('scena',h+aigmBox()+(p?'':entraBox())+`</div></div>`);
