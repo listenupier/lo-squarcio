@@ -51,15 +51,9 @@ test('le armi rifatte hanno un modello intero per grado, con metallo e rilievo',
     assert.equal(Boolean(a.presa2), require('../js/dnd5e/data5e.js').ARMI[id].proprieta.includes('due_mani'), id);
     assert.deepEqual(Object.keys(a.foto), g > 1 ? ['colore', 'rilievo', 'orm', 'luce'] : ['colore', 'rilievo', 'orm']);
   }
-  assert.equal(C.fileArma('ascia_bipenne', 2), 'ascia_bipenne');
 });
-test('le armi 3D si leggono e i gradi si sommano', () => {
-  for (const id of ['ascia_bipenne']) {
-    const a = C.leggiArma(buf('art/armi3d/' + id + '.glb'));
-    assert.deepEqual(Object.keys(a.parti).sort(), ['arma', 'grado1', 'grado2', 'grado3']);
-    assert.ok(a.foto.colore.dati.byteLength > 1000);
-    assert.ok(a.presa2);
-  }
+test('ogni arma del gioco ha il suo modello 3D', () => {
+  for (const id of Object.keys(require('../js/dnd5e/data5e.js').ARMI)) { assert.ok(C.RIFATTE.has(id), id); assert.equal(C.armaDi({ id }).id, id); assert.equal(C.fileArma(id, 2), id + '_2'); }
   assert.equal(C.armaDi({ id: 'inesistente', grado: 9 }).id, 'ascia_battaglia');
   assert.equal(C.armaDi({ id: 'spadone', grado: 9 }).grado, 3);
 });

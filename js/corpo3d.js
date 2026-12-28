@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20280102a';
+  const VERSIONE = '20280103a';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -69,6 +69,7 @@
     return [a[0] * k, y, a[2] * k];
   }
   function scheletro(posa, chi, gia) {
+    if (chi && chi.nomi) return posa.sk || { R: Object.fromEntries(chi.nomi.map((n) => [n, [0, 0, 0, 1]])), P: Object.fromEntries(chi.nomi.map((n) => [n, chi.ossa[n][1]])), O: chi.ossa, N: chi.nomi }; // chi non è fatto come un uomo porta il suo scheletro già piegato (js/serpe3d.js)
     const R = {}, P = {}, X = [1, 0, 0], O = (chi && chi.ossa) || OSSA, rip = (n) => O[n][1], kk = (chi && chi.gambe) || 1;
     let im2 = null; // com'è messa l'arma nella destra
     const metti = (n, q) => { const p = O[n][0]; R[n] = p ? molt(R[p], q) : q; P[n] = p ? piu(P[p], gira(R[p], meno(rip(n), rip(p)))) : piu(rip(n), per(posa.alza || [0, 0, 0], kk)); };
@@ -83,7 +84,7 @@
       const lungoAsta = posa.asta && posa.asta.w > 0.01, doppia = L === 'S' && im && im2 && !posa.lascia && (chi.presa2 || lungoAsta);
       let r3 = null, meta2 = null;
       if (doppia) { // posa.asta: dove mette la sinistra chi para col manico { d: metri dalla destra, w: quanto }
-        const w2 = chi.presa2 ? 1 : posa.asta.w, d2 = chi.presa2 && !lungoAsta ? chi.presa2[1] : chi.presa2 ? chi.presa2[1] * (1 - posa.asta.w) + posa.asta.d * posa.asta.w : posa.asta.d;
+        const w2 = chi.presa2 ? 1 : posa.asta.w, d2 = (chi.scorre || 0) + (chi.presa2 && !lungoAsta ? chi.presa2[1] : chi.presa2 ? chi.presa2[1] * (1 - posa.asta.w) + posa.asta.d * posa.asta.w : posa.asta.d);
         r3 = verso(im, im2.a, im2.f);
         meta2 = meno(piu(im2.centro, per(im2.a, d2 / chi.metri)), gira(r3, meno(chi.presa.S, rip(ma))));
         const manca = lungo(meno(meta2, S)) - (la + lb) * 0.985;
@@ -106,7 +107,7 @@
       R[br] = r1; P[br] = S; R[av] = r2; P[av] = g.centro; R[ma] = r3; P[ma] = g.fine;
       // gamba: il piede sta dove è piantato, il ginocchio va avanti
       const p = posa[pi] || {}, H = piu(P.bacino, gira(R.bacino, meno(rip(co), rip('bacino')))), piede = piu(rip(pi), per(p.a || [0, 0, 0], kk)), lc = lungo(meno(rip(ga), rip(co))), lg = lungo(meno(rip(pi), rip(ga)));
-      const volto = asse(0, 1, 0, (p.fuori || 0) * GR), k = due(H, piede, lc, lg, gira(volto, [s * 0.12, 0, 1]));
+      const volto = asse(0, 1, 0, (p.fuori || 0) * GR), k = due(H, piede, lc, lg, p.ginocchio || gira(volto, [s * 0.12, 0, 1]));
       // la rotula resta davanti: prima l'asse della gamba, poi la rotazione attorno a esso viene dalla differenza più corta
       R[co] = molt(daA(uno(gira(volto, meno(rip(ga), rip(co)))), uno(meno(k.centro, H))), volto); P[co] = H;
       R[ga] = molt(daA(uno(gira(R[co], meno(rip(pi), rip(ga)))), uno(meno(k.fine, k.centro))), R[co]); P[ga] = k.centro;
@@ -117,7 +118,7 @@
   /* matrici per la pelle, in colonna come le vuole la scheda grafica */
   function matrici(sk, fuori) {
     const rip = (n) => (sk.O || OSSA)[n][1];
-    NOMI.forEach((n, i) => {
+    (sk.N || NOMI).forEach((n, i) => {
       const [x, y, z, w] = sk.R[n], o = i * 16, p = rip(n), t = meno(sk.P[n], gira(sk.R[n], p));
       fuori[o] = 1 - 2 * (y * y + z * z); fuori[o + 1] = 2 * (x * y + z * w); fuori[o + 2] = 2 * (x * z - y * w); fuori[o + 3] = 0;
       fuori[o + 4] = 2 * (x * y - z * w); fuori[o + 5] = 1 - 2 * (x * x + z * z); fuori[o + 6] = 2 * (y * z + x * w); fuori[o + 7] = 0;
@@ -224,11 +225,15 @@
   /* gli altri colpi: chiavi in js/colpi3d.js; i passi sono quelli del colpo d'ascia, tiro e magia si fanno da fermi.
      due = arma a due mani: la guardia da cui si parte e a cui si torna è la sua */
   const K3 = root.SQ_COLPI3D || (typeof require === 'function' ? require('./colpi3d.js') : {});
+  const T3 = root.SQ_TENUTA3D || (typeof require === 'function' ? require('./tenuta3d.js') : null);
+  /* due: false, true (due mani) o il nome di una tenuta: 'arco', 'asta', 'balestra', 'pistola', 'fianco' */
+  const inGuardia = (p, due, corre) => (typeof due === 'string' && due ? T3.guardia(p, due, corre) : due ? conDue(p) : p);
   function colpoDi(nome, ms, d, dMax, due) {
     const T = K3[nome], I = T.ms ? T.ms / 2 : COLPO.impatto, F = T.ms ? 0 : COLPO.fermo, t = ms < I ? ms : ms < I + F ? I + (ms - I) * 0.10 : ms - F * 0.9;
-    const B = due ? conDue(attesa(0)) : attesa(0), P = {}, leggi_ = (k, g) => curva(k.map(([q, v]) => [q, v === 'G' ? g : v]), t);
+    const B = inGuardia(attesa(0), due), P = {}, leggi_ = (k, g) => curva(k.map(([q, v]) => [q, v === 'G' ? g : v]), t);
     for (const n of ['alza', 'bacino', 'busto', 'testa']) P[n] = leggi_(T[n], B[n]);
     for (const n of ['manoD', 'manoS']) { P[n] = { ...B[n] }; for (const k in T[n]) P[n][k] = leggi_(T[n][k], B[n][k]); }
+    for (const n of ['tesa', 'incocca', 'vuota']) if (T[n]) P[n] = curva(T[n], ms);
     if (T.ms) { // da fermo: il destro va indietro, il sinistro un po' avanti, e lì restano finché non è finita
       const w = dolce(ms / 220) * dolce((T.ms - ms) / 260), arco = nome === 'arco';
       P.piedeD = { ...B.piedeD, a: piu(B.piedeD.a, [-0.03 * w, 0, (arco ? -0.07 : -0.05) * w]), fuori: B.piedeD.fuori - (arco ? 45 : 15) * w };
@@ -381,7 +386,8 @@
   }
   /* le armi rifatte hanno un modello intero per grado, con metallo e rilievo veri (scripts/oggetti3d/ascia_viva.py); le altre hanno i gradi che si sommano e solo il colore */
   const RIFATTE = new Set(['ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone',
-    'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante']);
+    'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante',
+    'ascia_bipenne', 'ascia_lancio', 'alabarda', 'falce_guerra', 'falcetto', 'mazzafrusto', 'frusta', 'guanti_ferrati', 'fionda']);
   /* lame a due fili: in mano stanno un po' girate, così dall'alto si vede il piatto e non il taglio */
   const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7 };
   const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
@@ -449,15 +455,15 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   }
   /* dove sta l'arma nella mano: 16 numeri in colonna, da mettere nella matrice dell'oggetto */
   function matriceArma(sk, chi, L, scala, fuori) {
-    const im = chi.arma[L], a = im[0], f = uno(meno(im[1], per(a, punto(im[1], a)))), x = croce(a, f), m = 'mano' + L, q = sk.R[m], rip = (n) => (sk.O || OSSA)[n][1];
-    const X = gira(q, per(x, scala)), Y = gira(q, per(a, scala)), Z = gira(q, per(f, scala)), t = piu(sk.P[m], gira(q, meno(chi.presa[L], rip(m))));
+    const im = chi.arma[L], a = im[0], su = L === 'D' && chi.scorre ? per(a, chi.scorre * scala) : [0, 0, 0], f = uno(meno(im[1], per(a, punto(im[1], a)))), x = croce(a, f), m = 'mano' + L, q = sk.R[m], rip = (n) => (sk.O || OSSA)[n][1];
+    const X = gira(q, per(x, scala)), Y = gira(q, per(a, scala)), Z = gira(q, per(f, scala)), t = piu(sk.P[m], gira(q, piu(meno(chi.presa[L], rip(m)), su)));
     [...X, 0, ...Y, 0, ...Z, 0, ...t, 1].forEach((v, i) => { fuori[i] = v; });
     return fuori;
   }
 
   /* uno scheletro three guidato dalle nostre matrici: le ossa non stanno nella scena */
-  function ossatura(THREE) {
-    const s = new THREE.Skeleton(NOMI.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; }), NOMI.map(() => new THREE.Matrix4()));
+  function ossatura(THREE, nomi = NOMI) {
+    const s = new THREE.Skeleton(nomi.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; }), nomi.map(() => new THREE.Matrix4()));
     s.update = function () { if (this.boneTexture) this.boneTexture.needsUpdate = true; };
     return s;
   }
@@ -469,7 +475,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   const TEMPRE = { nuda: 0xffb45a, brace: 0xff6a24, sete: 0xd8283a, filo: 0xdfe8f2, fiele: 0x9ccc4e };
   /* luce della lumite nelle armi rifatte, in lineare */
   const LUMITE = { nuda: [1, 0.30, 0.045], brace: [1, 0.10, 0.015], sete: [0.80, 0.02, 0.035], filo: [0.42, 0.62, 0.85], fiele: [0.26, 0.60, 0.07] };
-  const ARMI = new Set([...RIFATTE, 'ascia_bipenne']);
+  const ARMI = new Set(RIFATTE);
   /* l'arma che il personaggio porta davvero; finché il suo modello manca, l'ascia del disegno */
   const armaDi = (a) => ({ id: a && ARMI.has(a.id) ? a.id : 'ascia_battaglia', grado: Math.max(0, Math.min(3, (a && a.grado) || 0)), tempra: (a && a.tempra) || 'nuda' });
 
@@ -482,18 +488,21 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     m.corre = fra((m.corre || 0) + (st.moto ? 1 : -1) * dt / 0.13);
     if (st.moto) { const n = Math.max(1, Math.round(st.moto.lunga / kk / 0.80)); m.ciclo = st.moto.fatta / st.moto.lunga * n; m.passo = st.moto.lunga / kk / n; }
     if (m.corre > 0) p = unisci(p, corri(m.ciclo || 0, m.passo || 0.8), dolce(m.corre));
-    if (st.due) p = conDue(p);
+    const tiene = st.tenuta || st.due;
+    p = inGuardia(p, tiene, dolce(m.corre));
     if (st.chino) p = unisci(p, chino(), dolce(st.chino) * (1 - dolce(m.corre)));
     const g = st.gesto;
     let fa = '';
     if (g) {
-      const tipo = GESTI[g.nome] || 'colpo', d = (g.avanti || 0) / kk, dMax = (g.dMax || 0) / kk, fam = K3[st.arma] && !K3[st.arma].ms ? st.arma : null;
+      const tipo = GESTI[g.nome] === 'arco' ? (st.arma ? T3.tiro(st.arma) : 'arco') : GESTI[g.nome] || 'colpo', d = (g.avanti || 0) / kk, dMax = (g.dMax || 0) / kk, fam = K3[st.arma] && !K3[st.arma].ms ? st.arma : null;
       const tutto = tipo === 'colpo' ? COLPO.ms : K3[tipo] ? K3[tipo].ms : tipo === 'schiva' ? 760 : 900, ms = tipo === 'colpo' && g.nome === 'colpo3d' ? g.ms : g.t * tutto;
-      const q = tipo === 'colpo' ? (fam ? colpoDi(fam, ms, d, dMax, st.due) : colpoVero(ms, d, dMax)) : K3[tipo] ? colpoDi(tipo, ms, 0, 0, st.due) : tipo === 'preso' ? preso(ms, 1, d, dMax) : tipo === 'schiva' ? schiva(ms, (g.lato || 0) / kk, 0.5 * (g.dMax || 0) / 0.4 / kk) : para(g.t, g.nome !== 'parata');
-      p = unisci(p, q, dolce(Math.min(1, ms / (tipo === 'preso' ? 45 : 90), (tutto - ms) / 130)));
+      const q = tipo === 'colpo' ? (fam ? colpoDi(fam, ms, d, dMax, tiene) : colpoVero(ms, d, dMax)) : K3[tipo] ? colpoDi(tipo, ms, 0, 0, tiene) : tipo === 'preso' ? preso(ms, 1, d, dMax) : tipo === 'schiva' ? schiva(ms, (g.lato || 0) / kk, 0.5 * (g.dMax || 0) / 0.4 / kk) : para(g.t, g.nome !== 'parata');
+      const largo = tiene === 'asta' && tipo === 'colpo' && !fam; // dall'asta in piedi all'ascia bassa la mano ha bisogno di più tempo
+      p = unisci(p, T3.completa(q, tiene), dolce(Math.min(1, ms / (tipo === 'preso' ? 45 : largo ? 240 : 90), (tutto - ms) / (largo ? 320 : 130))));
+      for (const n of ['tesa', 'incocca', 'vuota']) p[n] = q[n] || 0;
       fa = tipo;
     }
-    if (st.sinistra && root.SQ_SCUDO3D) p = root.SQ_SCUDO3D.tieni(p, st.sinistra, fa, g ? g.t : 0, m.corre);
+    if (st.sinistra && st.sinistra !== 'arco' && root.SQ_SCUDO3D) p = root.SQ_SCUDO3D.tieni(p, st.sinistra, fa, g ? g.t : 0, m.corre);
     // la mappa si guarda dall'alto: il mento sta più su che in un corpo vero, così il viso si vede
     p.testa = [(p.testa || [0, 0, 0])[0] - 17 - 9 * (1 - (m.corre || 0)) * (g ? 0 : 1) - (st.su || 0), ...(p.testa || [0, 0, 0]).slice(1)];
     // manto: un peso appeso alle spalle, tirato da come si muove il petto

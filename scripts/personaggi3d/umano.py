@@ -103,7 +103,7 @@ def proporzioni(P, lungo=None, grosso=None):
     fine = {'bacino': 'busto', 'busto': 'testa', 'braccio': 'avamb', 'avamb': 'mano', 'coscia': 'gamba', 'gamba': 'piede'}
     S = {}
     for n in OSSA16:
-        b = n if n in ('bacino', 'busto', 'testa', 'manto') else n[:-1]; L = '' if b == n else n[-1]; l, g = lungo.get(b, 1), grosso.get(b, 1)
+        b = n if n in ('bacino', 'busto', 'testa', 'manto') else n[:-1]; L = '' if b == n else n[-1]; l, g = lungo.get(n, lungo.get(b, 1)), grosso.get(n, grosso.get(b, 1)) # 'manoD' vale per la sola destra
         if b in fine:
             u = np.array([0, 1., 0]) if b in ('bacino', 'busto') else J[fine[b] + L] - J[n]; u = u / np.linalg.norm(u); S[n] = g * np.eye(3) + (l - g) * np.outer(u, u)
         else: S[n] = np.eye(3) * l

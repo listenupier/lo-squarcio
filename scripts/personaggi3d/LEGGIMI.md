@@ -36,3 +36,6 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 
 ## Mostri
 `python3 mostri.py harkul` rifà corpo, pelle e pezzi del mostro di prova (testa, gancio, artigli modellati in codice). Quali pezzi porta e come si muove: `js/mostri3d.js`. Si vede solo con `?eroe=vero&mostri=vero`. Un mostro nuovo: una voce in `MOSTRI` di `mostri.py` e una in `js/mostri3d.js`; se non sta a quattro zampe servono pose sue.
+
+## Veyrn, un mostro che non è un uomo deformato
+`python3 veyrn.py` (due secondi) fa da solo forma, pelle e ossa: non usa il corpo di MakeHuman. Le ossa sono una catena di 28 dalla coda alla testa più 4 per i lembi della bocca; i nomi stanno in `nomi` dentro `corpi/veyrn.bin`, e `cosa.base` in `js/serpe3d.js` dice quale pezzo fa da corpo. Lo muove `js/serpe3d.js`: ogni posa è la strada del corpo, le lunghezze si rimettono giuste a partire dalla testa. Lo stesso modo va bene per altri mostri senza braccia e gambe. `LUNGO`, `CATENA` e `LEMBI` devono essere uguali nei due file.

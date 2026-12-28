@@ -7,7 +7,7 @@ const R = path.join(__dirname, '..', '..'), IDS = process.argv.slice(2);
 
 /* gira nella pagina: torna le quattro figure in WebP */
 async function scatta(id) {
-  const CORTE = { spadone: 0.78, stocco: 0.76, spada_lunga: 0.86, scimitarra: 0.92, bastone: 0.6, lancia: 0.5, giavellotto: 0.62, picca: 0.44, tridente: 0.56, maglio: 0.8, arco_lungo: 0.8 }; // in un quadratino un'arma lunga diventa un filo: nella figura si accorcia un po'
+  const CORTE = { spadone: 0.78, stocco: 0.76, spada_lunga: 0.86, scimitarra: 0.92, bastone: 0.6, lancia: 0.5, giavellotto: 0.62, picca: 0.44, tridente: 0.56, maglio: 0.8, arco_lungo: 0.8, alabarda: 0.62, falce_guerra: 0.68, ascia_bipenne: 0.86 }; // in un quadratino un'arma lunga diventa un filo: nella figura si accorcia un po'
   const GIRO = { balestra_mano: -0.42, balestra_leggera: -0.42, balestra_pesante: -0.42 }; // le balestre si guardano dall'alto, non di fianco
   const K = window.SQ_CORPO3D, T = window.THREE, S = 1536, F = 512, tele = (n) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
   const r = window.__r || (window.__r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })); r.setSize(S, S, false); r.setClearColor(0, 0);
