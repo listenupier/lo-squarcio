@@ -1,7 +1,7 @@
 /* Il Baratro — rompicapo delle stanze: lo schermo. Sta fuori da #app come js/giochi.js e non tocca lo stato della partita.
      SQ_ENIGMI.mostra(v, f)   v = null lo chiude
-     v: { chiave, e, titolo?, testo?, passi (null = senza limite), passiMax, indizi, puoIndizio, guarda (nome di chi gioca, se non tocca a me), premio }
-     f: { mossa(m), indizio(), lascia() }
+     v: { chiave, e, titolo?, testo?, passi (null = senza limite), passiMax, indizi, puoIndizio, puoGesto (gli resta un gesto per altre mosse), guarda (nome di chi gioca, se non tocca a me), premio }
+     f: { mossa(m), indizio(), gesto(), lascia() }
    Regole js/dnd5e/enigmi5e.js, scena js/enigmi3d.js, testi js/content/enigmi_v2.js. */
 (function (root) {
   'use strict';
@@ -15,7 +15,7 @@
     if (v.guarda) return { ok: false, perche: `Adesso ci lavora ${v.guarda}.` };
     const r = E5.muovi(JSON.parse(JSON.stringify(v.e)), m);
     if (!r.ok) return { ok: false, perche: TX.NO[r.errore] || '' };
-    if (v.passi !== null && r.costo > v.passi) return { ok: false, perche: `Hai finito le mosse. Il rompicapo resta così: si riprende al prossimo turno${v.puoIndizio ? ', o con un indizio' : ''}.` };
+    if (v.passi !== null && r.costo > v.passi) return { ok: false, perche: `Hai finito le mosse. Il rompicapo resta così: si riprende ${v.puoGesto ? 'con un altro gesto' : 'al prossimo turno'}${v.puoIndizio ? ', o con un indizio' : ''}.` };
     return { ok: true, r };
   }
   if (node) { module.exports = { prova }; return; }
@@ -34,6 +34,7 @@
       if (!b || b.disabled) return;
       if (b.dataset.en === 'lascia') return f.lascia();
       if (b.dataset.en === 'indizio') return f.indizio();
+      if (b.dataset.en === 'gesto') return f.gesto();
       if (b.dataset.en === 'prova') return tocca({ c: scena.scelta() });
     });
     doc.body.append(el);
@@ -62,7 +63,7 @@
     $('.en-mosse').innerHTML = v.guarda ? `<b>${esc(v.guarda)}</b> ci sta lavorando` : v.passi === null ? `<b>${v.e.mosse}</b> ${v.e.mosse === 1 ? 'mossa fatta' : 'mosse fatte'}` : `<span class="en-tacche" aria-hidden="true">${Array.from({ length: Math.max(v.passiMax || 0, v.passi) }, (_, i) => `<i class="${i < v.passi ? 'on' : ''}"></i>`).join('')}</span>${finite ? 'Mosse finite' : `<b>${v.passi}</b> ${v.passi === 1 ? 'mossa' : 'mosse'}`}`;
     $('.en-prove').innerHTML = v.e.tipo !== 'combinazione' || !d.prove.length ? '' : `<p class="en-chiodi"><i class="g"></i> al posto giusto <i class="q"></i> altrove</p>${d.prove.slice(-4).map((p) => `<div class="en-prova" aria-label="${p.c.map((k) => root.SQ_ENIGMI3D.SEGNI[k]).join(', ')}: ${p.posto} al posto giusto, ${p.quasi} altrove">${p.c.map((k) => `<img alt="" src="${root.SQ_ENIGMI3D.segnoURL(k)}">`).join('')}<span>${'<i class="g"></i>'.repeat(p.posto)}${'<i class="q"></i>'.repeat(p.quasi)}${'<i></i>'.repeat(d.n - p.posto - p.quasi)}</span></div>`).join('')}`;
     el.classList.toggle('con-prove', v.e.tipo === 'combinazione' && d.prove.length > 0);
-    $('.en-tasti').innerHTML = `${v.e.tipo === 'combinazione' && !v.guarda && !finite ? '<button type="button" class="en-b en-forte" data-en="prova">Prova</button>' : ''}${v.puoIndizio && !v.guarda && !v.e.fatto ? `<button type="button" class="en-b" data-en="indizio">Un indizio: +${E5.INDIZIO} mosse</button>` : ''}<button type="button" class="en-b${finite ? ' en-forte' : ''}" data-en="lascia">${v.guarda ? 'Chiudi' : finite ? 'Torna alla stanza' : 'Lascia'}</button>`;
+    $('.en-tasti').innerHTML = `${v.e.tipo === 'combinazione' && !v.guarda && !finite ? '<button type="button" class="en-b en-forte" data-en="prova">Prova</button>' : ''}${v.puoIndizio && !v.guarda && !v.e.fatto ? `<button type="button" class="en-b" data-en="indizio">Un indizio: +${E5.INDIZIO} mosse</button>` : ''}${finite && v.puoGesto && !v.guarda ? '<button type="button" class="en-b en-forte" data-en="gesto">Un altro gesto</button>' : ''}<button type="button" class="en-b${finite && !v.puoGesto ? ' en-forte' : ''}" data-en="lascia">${v.guarda ? 'Chiudi' : finite ? 'Torna alla stanza' : 'Lascia'}</button>`;
     if (!v.e.fatto) { $('.en-carta').classList.remove('on'); el.classList.remove('finito'); }
   }
   function fine(subito) {
