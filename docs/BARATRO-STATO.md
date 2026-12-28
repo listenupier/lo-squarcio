@@ -7,7 +7,8 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 
 | Esperienza attesa | Stato | Prova / cosa manca |
 |---|---|---|
-| Campagna di 24 capitoli dall'inizio a un finale | PARZIALE | simulata intera e aperta scena per scena nel browser; mai giocata intera da persone |
+| Campagna di 24 capitoli dall'inizio a un finale | PROVATO con telefoni simulati | 28 dic: tre telefoni, a tocchi, dalla creazione al finale 13, 53 scontri, nessun errore di pagina (`scripts/partita-intera.js`); in quattro riprese, perché il giocatore finto si fermava; mai giocata intera da persone |
+| Finale che chiude la storia | FATTO, da leggere con Pietro | `js/content/epilogo_v2.js`: chi avete incontrato, una riga per eroe, numeri, racconto da mandare; 31 finali con testo breve |
 | Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche, difficoltà misurata; animazioni in rifacimento (altro thread) |
 | Scelte che si ritrovano più avanti | FATTO, da provare con persone | «Che gente siete» (`js/content/indole_v2.js`): il tavolo che chiede, agisce, tace o ha cura viene riconosciuto in 8 scene, apre 8 scelte sue, compare in Diario ed epilogo; 40 scelte piccole tornano in una scena dopo. Restano circa 200 scelte senza traccia, spesso accanto a una che ce l'ha |
 | Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | in gioco in tutti i 24 capitoli, un tipo diverso ogni volta; provate da 1 a 8 con compagni finti e da tre telefoni simulati collegati; divertimento e difficoltà mai provati con persone |
@@ -31,7 +32,7 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 4. FATTO: giochi di squadra nei capitoli 8, 14, 17, 19, 20, 23 (`js/squadra5e-quarta.js`, `js/squadra-quarta.js`).
 5. FATTO (27 dic): conseguenze riconoscibili delle scelte. Prova: `test/indole_v2.test.js`; a vista `&indole=cura`. Chi sceglie a caso resta senza etichetta nell'85-93% dei casi.
 6. FATTO (27 dic): bersagli da 48 punti su telefono, 73 schermate misurate (`DITO=1 node scripts/prova-schermate.js tel`, foglio `css/dito.css`). Eccezione voluta: le facce dell'ordine di turno, 38 punti, perché la stessa persona si tocca sul campo.
-7. Campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione): `scripts/partita-intera.js`; `da=N` riprende dal capitolo N.
+7. FATTO (28 dic): campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione): `scripts/partita-intera.js`; `da=N` riprende dal capitolo N.
 8. FATTO (27 dic): musica, `musica()` in `js/sfx.js`, brano scelto da `branoDi` in `js/ui.js`; aspetta l'orecchio di Pietro. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
 9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.
 

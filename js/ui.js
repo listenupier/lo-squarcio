@@ -612,12 +612,21 @@ if(is5e(p)&&window.SQ_ALBERO)h+=`<div class="sec">${campo?"L'incudine da campo":
  return st4(campo?'campo':'citta',h);
 }
 function vEpilogo(){
- const s=S();
- const fin=V2&&window.SQ_FINALI_V2?window.SQ_FINALI_V2.selezionaFinale(s):null;
- const tit=s.c&&s.c.onoreCaduta?'Caduti con l\'Onore':(fin?fin.titolo:'Fine');
+ const s=S(),onore=s.c&&s.c.onoreCaduta;
+ const fin=V2&&window.SQ_FINALI_V2&&!onore?window.SQ_FINALI_V2.selezionaFinale(s):null;
+ const tit=onore?'Caduti con l\'Onore':(fin?fin.titolo:'Fine');
  const sub=fin?`Finale ${fin.n} di 31${fin.nascosto?' · Nascosto':fin.gruppo==='cosmico'?' · Cosmico':''} · ${s.nome}`:s.nome;
- const corpo=s.c&&s.c.onoreCaduta?"Nessuna corda scende a prendervi. Il Registro di Aldrenn segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":(fin?fin.testo:"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite.");
- return st4('epilogo',`<div class="hero">${vignetta('coro',5,'',fin&&!(s.c&&s.c.onoreCaduta)&&IMG?.ha?.('finale_'+fin.id)?'finale_'+fin.id:undefined)}<div class="tx"><p>${esc(sub)}</p><h1>${esc(tit)}</h1></div></div><div class="carta storia"><div class="tx">${esc(corpo)}</div>${fin&&!(s.c&&s.c.onoreCaduta)&&C.indole(s)?`<p style="margin:10px 0 0">${esc(SQ_INDOLE_V2.MODI[C.indole(s)].fine)}</p>`:''}${fin&&fin.perdita&&!(s.c&&s.c.onoreCaduta)?`<p class="sm mut" style="margin:10px 0 0"><b>Perdita chiave:</b> ${esc(fin.perdita)}</p>`:''}</div><div class="sec">Chi è rimasto</div>${party()}<div class="sec">Diario</div><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul>`);
+ const corpo=onore?"Nessuna corda scende a prendervi. Il Registro di Aldrenn segna i vostri nomi in rosso, e la lumite li prende tutti, uno per uno. Avete giocato con l'Onore: la storia della compagnia finisce qui.":(fin?fin.testo:"La campagna è conclusa. Quello che avete scelto laggiù resta inciso nella lumite.");
+ const EP=V2&&window.SQ_EPILOGO_V2,e=EP?EP.epilogo(s,fin):{fili:[],eroi:[],numeri:[],senzaNome:''},indole=fin&&!e.senzaNome&&!['C','cosmico'].includes(fin.gruppo)&&C.indole(s)?SQ_INDOLE_V2.MODI[C.indole(s)].fine:'';
+ APP.racconto=EP?EP.racconto(s,fin,tit,corpo):'';
+ return st4('epilogo',`<div class="hero ep-testa">${vignetta('coro',5,'',fin&&IMG?.ha?.('finale_'+fin.id)?'finale_'+fin.id:V2&&IMG?.ha?.('m_l_appello')?'m_l_appello':undefined)}<div class="tx"><p>${esc(sub)}</p><h1>${esc(tit)}</h1></div></div>
+ <div class="ep-corpo"><p class="ep-fine">${esc(corpo)}</p>${fin?.perdita?`<p class="ep-perdita"><b>Avete perduto</b> ${esc(fin.perdita)}</p>`:''}
+ ${e.fili.length?`<h2>Quello che resta laggiù</h2><ul class="ep-fili">${e.fili.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+ <h2>Chi eravate</h2>${indole?`<p class="ep-indole">${esc(indole)}</p>`:''}${e.senzaNome?`<p class="ep-indole">${esc(e.senzaNome)}</p>`:''}
+ ${EP?`<ul class="ep-eroi">${e.eroi.map(x=>{const p=s.pgs[x.id];return `<li>${ritrattoPg5e(p.id)||''}<div><b>${esc(x.nome)}</b>${x.testo?`<p>${esc(x.testo)}</p>`:''}</div></li>`}).join('')}</ul>`:party()}
+ ${e.numeri.length?`<p class="ep-numeri">${e.numeri.map(([n,t])=>`<span><b>${n}</b> ${esc(t)}</span>`).join('')}</p>`:''}
+ ${APP.racconto?`<button type="button" class="bt sang ep-manda" data-u="racconto">Manda il racconto agli amici</button>`:''}</div>
+ <details class="ep-diario"><summary>Le ultime righe del diario</summary><ul class="log">${s.log.slice(0,20).map(li).join('')}</ul></details>`);
 }
 
 /* ---------- scena: carta della storia + mano di scelte ---------- */
@@ -1747,6 +1756,7 @@ document.addEventListener('click',e=>{
    return;
   }
   case 'crea':{const nome=($('#pn').value||'').trim();if(!nome){toast('Scrivi un nome');return $('#pn').focus()}APP.creaNuovo=false;let p;if(D5&&R5){const N=APP.nuovo;if(N.v4){p=R5.creaEroe({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura,dotazione:dotazioneNuova(N)});if(N.veste!=null)p.veste=N.veste;N.v4=false}else if(N.modo==='archetipo'&&N.archetipo){p=R5.creaDaArchetipo(N.archetipo,{id:rid(10),owner:DEV,nome,background:N.background})}else p=R5.creaEroe({id:rid(10),owner:DEV,nome,background:N.background,razza:N.razza,classe:N.classe,semePaura:N.semePaura});rifinisci5e(p,N)}else{p=SQ.nuovoPg({id:rid(10),owner:DEV,nome,razza:APP.nuovo.razza,gilda:APP.nuovo.gilda,genere:APP.nuovo.genere})}if(v==='solo'||v==='amici'){SFX.play('carta_posa');return partiCon(p,v==='amici')}APP.miei[p.id]=p;APP.mio=p.id;LS.set('sq_mio',p.id);salvaMiei();$('#pn').value='';SFX.play('carta_posa');toast(S()?`${nome} si siede al tavolo`:`${nome} ti aspetta nella scheda`);if(S()){const c=S().c;APP.tab=document.documentElement.dataset.ui==='aaa'&&c?.fase==='citta'&&!c.cap?'tavolo':'gioco';if(!mio())siediti5(p) /* appena creato si siede da solo: non si sceglie due volte */}return render()}
+  case 'racconto':{const t=APP.racconto||'',copia=()=>navigator.clipboard?.writeText(t).then(()=>toast('Copiato: incollalo dove vuoi'),()=>toast('Copia non riuscita'));if(navigator.share)navigator.share({text:t}).catch(e=>{if(e?.name!=='AbortError')copia()});else copia();return}
   case 'copialink':case 'copiasave':{const txt=k==='copialink'?linkTavolo():JSON.stringify(S());navigator.clipboard?.writeText(txt).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto per selezionare'));return}
  }
 });
