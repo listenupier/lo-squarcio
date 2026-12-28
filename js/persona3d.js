@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20280114d', CASA = 'art/persona3d/';
+  const VERSIONE = '20280115a', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -11,8 +11,21 @@
     const prendi = (Tipo, q) => { const v = new Tipo(b.slice(o, o + q * Tipo.BYTES_PER_ELEMENT)); o += q * Tipo.BYTES_PER_ELEMENT; return v; };
     return { t, prendi };
   }
+  /* pezzi stretti con meshoptimizer (scripts/personaggi3d/comprimi.mjs): vogliono prima `await pronto3d()`. Una riga per punto: rif, num, ossa, pesi; una per punto diviso: di, uv */
+  const PASSO_PUNTO = 28, PASSO_DIVISO = 8;
+  const meshopt = () => (typeof module !== 'undefined' && module.exports ? require('../lib/meshopt_decoder.js') : root.MeshoptDecoder);
+  const pronto3d = () => (meshopt() ? meshopt().ready : Promise.resolve());
+  function sciogli(t, prendi) {
+    const D = meshopt(), sotto = prendi(Uint16Array, t.s), punti = new Uint8Array(t.p * PASSO_PUNTO), divisi = new Uint8Array(t.n * PASSO_DIVISO), tri = new Uint16Array(t.t * 3);
+    D.decodeVertexBuffer(punti, t.p, PASSO_PUNTO, prendi(Uint8Array, t.cp));
+    D.decodeVertexBuffer(divisi, t.n, PASSO_DIVISO, prendi(Uint8Array, t.cd));
+    D.decodeIndexSequence(new Uint8Array(tri.buffer), t.t * 3, 2, prendi(Uint8Array, t.ct));
+    const colonna = (Tipo, righe, passo, da, q) => { const n = righe.length / passo, v = new Tipo(n * q), b = new Uint8Array(v.buffer), largo = q * Tipo.BYTES_PER_ELEMENT; for (let i = 0; i < n; i++) for (let k = 0; k < largo; k++) b[i * largo + k] = righe[i * passo + da + k]; return v; };
+    return { ...t, rif: colonna(Uint16Array, punti, PASSO_PUNTO, 0, 3), num: colonna(Int16Array, punti, PASSO_PUNTO, 6, 6), di: colonna(Uint16Array, divisi, PASSO_DIVISO, 0, 1), uv: colonna(Uint16Array, divisi, PASSO_DIVISO, 4, 2), tri, sotto, ossa: colonna(Uint8Array, punti, PASSO_PUNTO, 18, 4), pesi: colonna(Uint8Array, punti, PASSO_PUNTO, 22, 4) };
+  }
   function leggiPezzo(b) {
     const { t, prendi } = testa(b);
+    if (t.forma) return sciogli(t, prendi);
     return { ...t, rif: prendi(Uint16Array, t.p * 3), num: prendi(Int16Array, t.p * 6), di: prendi(Uint16Array, t.n), uv: prendi(Uint16Array, t.n * 2), tri: prendi(Uint16Array, t.t * 3), sotto: prendi(Uint16Array, t.s), ossa: prendi(Uint8Array, t.p * 4), pesi: prendi(Uint8Array, t.p * 4) };
   }
   function leggiCorpo(b) { const { t, prendi } = testa(b); return { ...t, pos: prendi(Int16Array, t.v * 3) }; }
@@ -183,7 +196,7 @@
 
   const attese = new Map();
   const una = (f, fa) => { if (!attese.has(f)) { const p = fa(CASA + f + '?v=' + VERSIONE); p.catch(() => attese.delete(f)); attese.set(f, p); } return attese.get(f); };
-  const numeri = (f, leggi) => una(f, (u) => root.fetch(u).then((r) => { if (!r.ok) throw new Error('manca ' + f); return r.arrayBuffer(); }).then(leggi));
+  const numeri = (f, leggi) => una(f, (u) => root.fetch(u).then((r) => { if (!r.ok) throw new Error('manca ' + f); return Promise.all([r.arrayBuffer(), pronto3d()]); }).then(([b]) => leggi(b)));
   const foto = (f) => una(f, (u) => new Promise((ok, no) => { const i = new root.Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('manca ' + f)); i.src = u; }));
   /* sui telefoni la figura è alta poche centinaia di punti: mezza misura occupa un quarto della memoria */
   const piccolo = () => Boolean(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
@@ -196,7 +209,7 @@
     return { ...g, immagine: dipingi(g.foglio, strati, piccolo() ? 0.5 : 1), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri, nomi: corpo.nomi } };
   }
 
-  const API = { leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, leggero, geometria, geometriaLeggera, veste, seme, nome, carica };
+  const API = { pronto3d, PASSO_PUNTO, PASSO_DIVISO, leggiPezzo, leggiCorpo, indossa, monta, disponi, dipingi, leggero, geometria, geometriaLeggera, veste, seme, nome, carica };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SQ_PERSONA3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -39,7 +39,7 @@
   function elenco(mappa, L, l) {
     const X = (x) => x - (mappa.cols - 1) / 2, Z = (y) => y - (mappa.rows - 1) / 2, out = [], prese = new Set();
     const note = (q) => E3().nota(l, mappa.stanze, q.x, q.y);
-    for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta, L.botola].filter(Boolean)) {
+    for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), ...(L.enigmi || []).filter((q) => q.forma), L.meta, L.botola].filter(Boolean)) {
       const q = p.celle || [p];
       for (const k of q) prese.add(k.x + ',' + k.y);
       if (!RICETTE[p.forma] || !note(q[0]) || (l.coperte || []).includes(p.id)) continue;

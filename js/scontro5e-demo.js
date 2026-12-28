@@ -22,6 +22,7 @@
   const SR = req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const ES = req('./dnd5e/esplora5e.js', 'SQ_ESPLORA5E');
+  const EN = req('./dnd5e/enigmi5e.js', 'SQ_ENIGMI5E');
   const NV2 = req('./dnd5e/nemici-v2.js', 'SQ_NEMICI5E');
   const D5I = req('./dnd5e/data5e.js', 'SQ_DND5E');
   const ALB = req('./dnd5e/albero5e.js', 'SQ_ALBERO5E');
@@ -36,6 +37,11 @@
   };
   const ERRORI = {
     nessuna_azione: 'Hai già usato l\'azione in questo turno.',
+    porta_serrata: 'Non ha maniglia: bisogna lavorare alla serratura.',
+    enigma_fermo: 'Hai finito le mosse: serve un altro gesto.',
+    enigma_mossa: 'Così non si può.',
+    indizio_al_buio: 'Al buio non si leggono gli indizi.',
+    niente_indizi: 'Non avete più indizi.',
     casella_occupata: 'Lì non puoi ricomparire: la casella è occupata.',
     non_puo_agire: 'Sei a terra: puoi solo finire il turno.',
     incapacitato: 'Non riesci ad agire.',
@@ -298,8 +304,12 @@
         const verso = gruppo.filter((o) => !ES.accanto(c, o.celle)).map((o) => vicinoA(s, c, o.celle, raggiunte)).filter(Boolean).sort((a, b) => a.quanto - b.quanto)[0];
         if (verso) { fatto = fai({ tipo: 'muovi', a: { x: verso.x, y: verso.y } }); break; }
       }
-      if (!fatto) return;
+      if (!fatto) break;
     }
+    // non resta altro da fare: se c'è un rompicapo a portata di mano, il gesto va lì
+    const o = mio() && (s.turno.azione || s.turno.gesto) && ES.cose(s).find((q) => q.tipo === 'enigma' && ES.accanto(c, q.celle));
+    if (!o || !fai({ tipo: 'enigma', id: o.id })) return;
+    for (let k = 0; k < 8 && mio(); k++) { const x = ES.enigmaDi(s, c, o.id), m = x && x.passi && !x.e.fatto && EN.prossima(x.e); if (!m || !fai({ tipo: 'enigma', id: o.id, m })) return; }
   }
 
   const ORDINE_ARCHETIPI = ['muro', 'ombra', 'corda', 'scintilla', 'segnato'];
@@ -586,11 +596,13 @@
     if (o.tipo === 'punto') return `${o.nome}: ${D5I.ABILITA[o.ab].nome}, ${perCento(ES.probabile(c, o, s))} di riuscire con calma. In fretta è sicuro, ma l'allarme sale di 2.`;
     if (o.tipo === 'scelta') return `${o.nome}. ${o.testo}`;
     if (o.tipo === 'persona') return `${o.nome}. ${o.chi}`;
+    if (o.tipo === 'enigma') return `${o.nome}. È un rompicapo: un gesto dà ${EN.passi(c, o.ab)} mosse, e il lavoro resta fatto. Premio: ${o.dice}.`;
     return o.pronta ? `${o.nome}: ${o.breve}. Costa un gesto.` : o.senza;
   }
+  const passiEnigma = (s, c, o) => (o && o.tipo === 'enigma' ? (ES.enigmaDi(s, c, o.id) || { passi: 0 }).passi : 0);
   function toccaLuogo(demo, c, cella, rng, fine) {
     const s = demo.scontro, qui = (celle) => celle.some((q) => q.x === cella.x && q.y === cella.y);
-    const porta = s.esplora.porte.find((p) => !p.aperta && ES.visibilePorta(s, p) && qui([p])), cosa = !porta && ES.cose(s).find((o) => qui(o.celle));
+    const porta = s.esplora.porte.find((p) => !p.aperta && !ES.serratura(s, p) && ES.visibilePorta(s, p) && qui([p])), cosa = !porta && ES.cose(s).find((o) => qui(o.celle));
     if (!porta && !cosa && ES.pauraIn(s, cella.x, cella.y)) return fine(`${ES.pauraIn(s, cella.x, cella.y).nome}. A fine giro fa paura a chi è entro 3 caselle. Da accanto, coprirla costa un gesto e vale per tutti.`);
     if (!porta && !cosa) return ES.scoperta(s, cella.x, cella.y) ? null : fine('Lì non siete ancora entrati.');
     const celle = porta ? [porta] : cosa.celle, dice = porta ? `La porta è chiusa. ${ES.dietro(s, porta)}` : dilloCosa(s, c, cosa);
@@ -598,15 +610,15 @@
       const conferma = stessaSelezione(demo.selezione, cella, 'luogo');
       if (conferma) {
         demo.selezione = null;
-        const r = CB.azione(s, porta ? { tipo: 'apri', id: porta.id } : { tipo: 'esamina', id: cosa.id }, { rng });
+        const r = CB.azione(s, porta ? { tipo: 'apri', id: porta.id } : { tipo: cosa.tipo === 'enigma' ? 'enigma' : 'esamina', id: cosa.id }, { rng });
         aggiungiLog(demo, r.eventi);
         return fine(r.ok ? r.eventi.filter((e) => e.testo).slice(porta ? 1 : 0).map((e) => e.testo).slice(0, 2).join(' ') : ERRORI[r.errore] || 'Non si può.');
       }
-      if (porta ? s.turno.porta : !s.turno.azione && !s.turno.gesto) { demo.selezione = null; return fine(porta ? ERRORI.porta_usata : ERRORI.nessuna_azione); }
+      if (porta ? s.turno.porta : !s.turno.azione && !s.turno.gesto && !passiEnigma(s, c, cosa)) { demo.selezione = null; return fine(porta ? ERRORI.porta_usata : ERRORI.nessuna_azione); }
       if (cosa && cosa.tipo === 'meta' && !cosa.pronta) { demo.selezione = null; return fine(dice); }
       if (cosa && (cosa.tipo === 'scelta' || cosa.tipo === 'persona')) { demo.selezione = null; return fine(`${dice} Scegliete fra i comandi.`); }
       demo.selezione = { x: cella.x, y: cella.y, tipo: 'luogo' };
-      return fine(`${dice} Tocca di nuovo per ${porta ? 'aprirla' : cosa.tipo === 'punto' ? 'esaminare' : 'farlo'}.`);
+      return fine(`${dice} Tocca di nuovo per ${porta ? 'aprirla' : cosa.tipo === 'punto' ? 'esaminare' : cosa.tipo === 'enigma' ? 'metterti al lavoro' : 'farlo'}.`);
     }
     const passi = CB.passiDisponibili(s, c), sel = demo.selezione, raggiunte = G.raggiungibili(s.mappa, lista(demo), c, passi);
     if (sel && sel.tipo === 'muovi' && sel.perLuogo === G.chiave(cella.x, cella.y)) return versoCella(demo, c, { x: sel.x, y: sel.y }, raggiunte, rng, fine);
@@ -755,6 +767,17 @@
       demo.messaggio = r.ok ? (r.eventi.find((e) => e.testo) || {}).testo || '' : ERRORI[r.errore] || 'Non si può.';
       return { demo, messaggio: demo.messaggio };
     }
+    // rompicapo: «eni» ci si mette al lavoro, «enc» si spende un indizio, «enm» è una mossa (il resto è la mossa in JSON)
+    if (/^en[icm]:/.test(tipo)) {
+      demo.modo = null;
+      const [cosa, id] = tipo.split(':');
+      let m = null;
+      if (cosa === 'enm') try { m = JSON.parse(tipo.slice(5 + id.length)); } catch (e) { /* mossa illeggibile */ }
+      const r = cosa === 'enm' && !(m && typeof m === 'object') ? { ok: false, errore: 'enigma_mossa', eventi: [] } : CB.azione(demo.scontro, { tipo: 'enigma', id, ...(m ? { m } : {}), ...(cosa === 'enc' ? { indizio: true } : {}) }, { rng });
+      aggiungiLog(demo, r.eventi || []);
+      demo.messaggio = r.ok ? (r.eventi || []).filter((e) => e.testo).map((e) => e.testo).slice(0, 2).join(' ') : ERRORI[r.errore] || 'Non si può.';
+      return { demo, messaggio: demo.messaggio };
+    }
     if (tipo.startsWith('ges:')) {
       demo.modo = null;
       const [, gesto, id] = tipo.split(':'), r = GESTI_NOMI[gesto] ? CB.azione(demo.scontro, { tipo: gesto, id }, { rng }) : { ok: false, eventi: [] };
@@ -877,13 +900,14 @@
       for (const o of ES.cose(s).filter((x) => ES.accanto(c, x.celle)).reverse()) {
         const si = puoGesto && (o.tipo !== 'meta' || o.pronta);
         if (o.tipo === 'punto') out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: `con calma: ${perCento(ES.probabile(c, o, s))}` }, { k: 'fre:' + o.id, n: 'Rovista in fretta', ok: si, luogo: true, d: 'sicuro, ma allarme +2' });
+        else if (o.tipo === 'enigma') { const n = passiEnigma(s, c, o); out.unshift({ k: 'eni:' + o.id, n: n ? 'Torna al rompicapo' : o.cominciato ? 'Riprendi il rompicapo' : 'Risolvi il rompicapo', ok: Boolean(n || puoGesto), luogo: true, d: `${n || EN.passi(c, o.ab)} mosse: ${o.dice}` }); }
         else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: puoGesto, luogo: true, d: v.d })));
         else if (o.tipo === 'persona') out.unshift(...o.domande.map((q) => ({ k: `dom:${o.id}:${q.i}`, n: q.n, ok: puoGesto, luogo: true, d: q.d })));
         else out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: o.breve });
       }
       const sal = ES.salvabile(s, c);
       if (sal) out.unshift({ k: 'ind:', n: sal.costo > 1 ? `Spendi ${sal.costo} indizi` : 'Spendi un indizio', ok: true, luogo: true, d: sal.cosa });
-      for (const p of s.esplora.porte.filter((q) => !q.aperta && ES.accanto(c, [q]))) out.unshift({ k: 'por:' + p.id, n: 'Apri la porta', ok: !s.turno.porta, luogo: true, d: 'non costa l\'azione', desc: ES.dietro(s, p) });
+      for (const p of s.esplora.porte.filter((q) => !q.aperta && !ES.serratura(s, q) && ES.accanto(c, [q]))) out.unshift({ k: 'por:' + p.id, n: 'Apri la porta', ok: !s.turno.porta, luogo: true, d: 'non costa l\'azione', desc: ES.dietro(s, p) });
     }
     // un pulsante solo: dice la guardia che hai, toccarlo passa alla prossima
     const gu = GU.guardie(s, c), ora = gu.findIndex((g) => g.scelta);

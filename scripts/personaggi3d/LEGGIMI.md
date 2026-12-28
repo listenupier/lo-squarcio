@@ -72,3 +72,8 @@ Le carte di questi tre usano i disegni di ChatGPT, quindi il 3D deve somigliare 
 - Mai specchiare i ritagli: vengono fuori spine di pesce. Un ritaglio con pieghe grandi si ripete a vista: meglio uno quasi piatto.
 - Una palla vuole l'immagine stesa attorno (`sfera` in `sodd.py`), se no le macchie si stirano e sembra una zucca.
 - Pelo: ciocche a due colonne (3 triangoli l'una), circa 1500 per Sodd.
+
+## Pezzi stretti con meshoptimizer
+`node scripts/personaggi3d/comprimi.mjs art/persona3d/pezzi/mirak.bin` stringe un pezzo senza perdite; `--prima file.bin > x` lo ridà com'era. Per ora solo Mirak. Il gioco legge tutti e due i tipi.
+- Chi rifà un pezzo lo riscrive largo: va stretto di nuovo, poi si alza `VERSIONE` in `js/persona3d.js`.
+- `teste.py` legge `corpo.bin` da sé e conosce solo il tipo largo: quello non va stretto.

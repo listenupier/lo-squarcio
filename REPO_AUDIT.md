@@ -7,7 +7,7 @@ Sicurezza delle affermazioni: [Certain] letto nel codice o alla fonte, [Likely] 
 Voti: 5 risolve un blocco di oggi, 4 miglioramento chiaro e importante, 3 utile non urgente, 2 forse più avanti, 1 marginale, 0 irrilevante, incompatibile o già coperto.
 Versioni e licenze lette il 28 dicembre 2026 da npm, PyPI, Hugging Face e dai file dei depositi. Dove non è stato possibile c'è scritto UNVERIFIED.
 
-**In breve.** Dei 28 candidati nessuno va aggiunto adesso. Il guadagno concreto viene da meshoptimizer, che è già nel gioco ma stringe solo gli arredi: esteso a personaggi e mostri dimezza la loro geometria da scaricare. Il rischio più grosso del progetto, la fluidità su un telefono vero, non lo risolve nessuno di questi strumenti: va misurato.
+**In breve.** Dei 28 candidati nessuno va aggiunto adesso. Il guadagno concreto viene da meshoptimizer, che è già nel gioco ma stringe solo gli arredi: esteso a personaggi e mostri toglie circa il 40% della loro geometria da scaricare. Il rischio più grosso del progetto, la fluidità su un telefono vero, non lo risolve nessuno di questi strumenti: va misurato.
 
 ---
 
@@ -46,7 +46,7 @@ JavaScript semplice, senza compilazione né `package.json`: circa 155 script car
 
 **Debolezze trovate**
 1. Fluidità mai provata su un telefono vero (`docs/luce-viva.md`, `docs/BARATRO-STATO.md`). È il buco più importante.
-2. La geometria di personaggi e mostri viaggia senza meshoptimizer: 100 pezzi, 31 MB grezzi, 13,4 MB compressi con gzip [Certain, misurato].
+2. La geometria di personaggi e mostri viaggia senza meshoptimizer: 100 pezzi, 31 MB grezzi, 11,5 MB compressi con gzip [Certain, misurato].
 3. Volti 3D bocciati dall'autore; Nyarlathotep non ha ancora un modello (`docs/BARATRO-STATO.md`).
 4. three.js fermo a 0.149, mentre oggi è 0.188. Gli shader ritoccati a mano rendono costoso l'aggiornamento.
 5. Documenti indietro: `CLAUDE.md` parla di 283 prove, `docs/BARATRO-STATO.md` di oltre 1500; `README.md` elenca solo due librerie.
@@ -57,7 +57,7 @@ Nota: questi stessi 10 erano già stati valutati il 25 dicembre (`DEPENDENCIES.m
 
 | Repo | Verdetto | Voto | Perché per il mio gioco | Sforzo | Rischio principale |
 |---|---|---|---|---|---|
-| meshoptimizer | ALREADY COVERED, da estendere | 3 | dimezza la geometria di personaggi e mostri da scaricare | S | non aumenta i fotogrammi al secondo |
+| meshoptimizer | ALREADY COVERED, da estendere | 3 | toglie il 40% della geometria di personaggi e mostri da scaricare | S | non aumenta i fotogrammi al secondo |
 | Material Maker | ADOPT LATER | 2 | texture su misura dove Poly Haven non basta | S | altro lavoro a mano, stile da tenere coerente |
 | Recast Navigation | SKIP | 1 | i percorsi ci sono già, su griglia e nelle scene | M | WebAssembly in più per niente |
 | Effekseer | SKIP | 1 | colpi e magie esistono già | L | secondo disegnatore dentro la stessa tela |
@@ -95,10 +95,10 @@ Prova fatta fuori dal progetto, con il compressore già presente nel repo, sui 1
 | | Tutti i 100 pezzi | Il più pesante (`mirak.bin`) |
 |---|---|---|
 | Come sono | 31,0 MB | 942 KB |
-| Con gzip, quello che già fa il sito | 13,4 MB | 381 KB |
-| meshoptimizer, poi gzip | **6,7 MB** | **211 KB** |
+| Con gzip, quello che già fa il sito | 11,5 MB | 333 KB |
+| meshoptimizer, poi gzip | **6,7 MB** | **210 KB** |
 
-- Metà dei byte, senza perdite. Controprova: triangoli e legami riletti identici in 100 pezzi su 100.
+- Il 42% dei byte in meno, senza perdite (corretto il 28 dicembre, sera: la prima stesura diceva «metà», perché misurava con un gzip più debole di quello del sito). Controprova: triangoli e legami riletti identici in 100 pezzi su 100.
 - Il giocatore non scarica tutti i 100 pezzi: solo quelli del suo scontro. Il vantaggio è un primo scontro che si apre prima su rete mobile.
 - Cosa **non** fa: non toglie triangoli né memoria delle immagini. Se il telefono scatta, scatterà ancora.
 - Sulle armi il guadagno sarebbe minimo: lì il peso sono le immagini (`falcetto_2.glb`, 238 KB, con gzip resta 208).
@@ -120,7 +120,9 @@ Prova fatta fuori dal progetto, con il compressore già presente nel repo, sui 1
 
 Non ce n'è un secondo né un terzo. Material Maker resta di riserva.
 
-## 7. Prova isolata per il numero 1 (non realizzata)
+## 7. Prova isolata per il numero 1 (realizzata il 28 dicembre, con l'ok di Pietro)
+
+**Esito: riuscita.** `mirak.bin` con gzip da 333 a 210 KB (-37%); numeri riletti identici; due fotogrammi dello stesso scontro identici punto per punto; lettura da 0,5 a 3 ms su PC; 1564 prove verdi. Gli altri 99 pezzi sono com'erano. Non provato su un telefono vero.
 
 - **Scopo**: far leggere al gioco un pezzo stretto, uguale all'originale, e misurare quanto si risparmia.
 - **File**: nuovo `scripts/personaggi3d/comprimi.mjs`; lettura in `js/persona3d.js` (`leggiPezzo`), che riconosce dal suo inizio se il file è stretto e altrimenti legge come oggi; un solo mostro, `art/persona3d/pezzi/mirak.bin`; una prova nuova in `test/`.
