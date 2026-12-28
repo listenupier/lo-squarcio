@@ -1,5 +1,5 @@
 # Il Baratro: stato e registro dei requisiti
-Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 27 dicembre 2026, 22:00.
+Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 28 dicembre 2026, 08:40.
 Fonti che cambiano il mandato: fino a 8 giocatori (Pietro, 23 dic); la demo `demo-v2` si pubblica senza chiedere (Pietro, 27 dic); `main` solo con ok.
 
 ## Registro
@@ -13,8 +13,8 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Scelte che si ritrovano più avanti | FATTO, da provare con persone | «Che gente siete» (`js/content/indole_v2.js`): il tavolo che chiede, agisce, tace o ha cura viene riconosciuto in 8 scene, apre 8 scelte sue, compare in Diario ed epilogo; 101 scelte piccole tornano in una scena dopo. Senza traccia restano soprattutto i passaggi obbligati («scendete», «avvicinatevi») e le vie che evitano uno scontro |
 | Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | in gioco in tutti i 24 capitoli, un tipo diverso ogni volta; provate da 1 a 8 con compagni finti e da tre telefoni simulati collegati; divertimento e difficoltà mai provati con persone |
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
-| Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa non cambia arma finché non ci sono i personaggi 3D |
-| Scontri con personaggi 3D animati | PARZIALE | Borin in prova con `?eroe=vero`; Pietro (27 dic) vuole i personaggi CREATI (uomo/donna, classe, vestiti, arma in mano), non i preimpostati |
+| Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa cambia arma solo nel primo strato, dove è in 3D |
+| Scontri con personaggi 3D animati | PARZIALE | dal 28 dic nel primo strato: personaggi creati con abiti e arma, quattro nemici; se il telefono rallenta tornano dipinti. Mancano gli altri strati e la prova su telefono vero (con otto eroi circa 600 mila triangoli contro 69 mila) |
 | Luoghi in cui si cammina toccando un punto, con profondità credibile | PARZIALE | primi luoghi pronti il 27 dic sera, provati con tre schede collegate; mancano altri fondali e il parere di Pietro; thread «Aggiungi immagini interattive alla storia» |
 | Sfida tra amici stile Munchkin | PARZIALE | mano iniziale casuale e regole nuove online dal 27 dic; mai giocata su telefoni veri |
 | Interrompere, riprendere, rientrare da un altro telefono | PARZIALE | telefoni simulati; primo accesso vero con account mai fatto |
@@ -35,7 +35,7 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 7. FATTO (28 dic): campagna intera giocata nel browser da tre telefoni simulati, dalla creazione al finale (direzione): `scripts/partita-intera.js`; `da=N` riprende dal capitolo N.
 8. FATTO (27 dic): musica, `musica()` in `js/sfx.js`, brano scelto da `branoDi` in `js/ui.js`; aspetta l'orecchio di Pietro. Master IA con chiave vera, telefoni veri, primo accesso con account: serve Pietro.
 9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.
-10. IN CORSO (Pietro, 28 dic): avvicinare gli scontri sulla mappa a Case della Follia (stanze coperte, punti da esaminare, minaccia che sale) e adattare anche la storia a quel ritmo. Prima un capitolo solo, il 2 (`c02_ferri`), nel thread «Rendi la mappa stile Case della Follia». Gli altri capitoli si decidono dopo che Pietro lo ha provato: la campagna non si riscrive adesso. Si prendono le dinamiche, mai testi, nomi o immagini di quel gioco.
+10. CAPITOLO 2 ONLINE, aspetta il parere di Pietro (28 dic): avvicinare gli scontri sulla mappa a Case della Follia (stanze coperte, punti da esaminare, minaccia che sale) e adattare anche la storia a quel ritmo. Prima un capitolo solo, il 2 (`c02_ferri`), nel thread «Rendi la mappa stile Case della Follia». Gli altri capitoli si decidono dopo che Pietro lo ha provato: la campagna non si riscrive adesso. Si prendono le dinamiche, mai testi, nomi o immagini di quel gioco.
 
 ## Per dopo, senza lavorarci ora
 Gioco riusabile (Pietro, 28 dic: «non ora»): stesse dinamiche, storie diverse. Per non chiudere la strada, chi scrive regole nuove tiene i testi e le scene in `js/content` e le regole fuori.
