@@ -9,6 +9,7 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
+  const SG = isNode ? require('./segni5e.js') : root.SQ_SEGNI5E;
 
   const DURA = 5, MASSIMO = 10, CD_SPEGNI = 12, LUCE = 3, TIRO = 4; // giri di vita di una fiamma, fiamme insieme, prova a mani nude, raggio di luce, lancio della lanterna
   const BRUCIA = [1, 4, 0], LANCIO = [1, 8, 1];
@@ -31,14 +32,14 @@
   }
   /* chi attraversa o si ferma su una casella che brucia: una volta sola per mossa */
   function calpesta(s, c, via, eventi, rng, H) {
-    if (!s.esplora || !(s.esplora.fuochi || []).length || c.stato !== 'attivo' || !via.some(([x, y]) => brucia(s, x, y))) return;
+    if (!s.esplora || !(s.esplora.fuochi || []).length || c.stato !== 'attivo' || SG.alSicuro(s, c) || !via.some(([x, y]) => brucia(s, x, y))) return;
     H.ferisci(s, c, R5.tiraDadi(BRUCIA, { rng }).tot, 'fuoco', eventi, rng, `${c.nome} passa nel fuoco`);
   }
   /* fine giro: il fuoco scotta chi c'è dentro, poi prende una casella accanto */
   function divampa(s, eventi, rng, H) {
     const e = s.esplora;
     if (!e.fuochi.length) return;
-    for (const c of lista(s)) if (c.stato === 'attivo' && brucia(s, c.x, c.y)) H.ferisci(s, c, R5.tiraDadi(BRUCIA, { rng }).tot, 'fuoco', eventi, rng, `Il fuoco è addosso a ${c.nome}`);
+    for (const c of lista(s)) if (c.stato === 'attivo' && brucia(s, c.x, c.y) && !SG.alSicuro(s, c)) H.ferisci(s, c, R5.tiraDadi(BRUCIA, { rng }).tot, 'fuoco', eventi, rng, `Il fuoco è addosso a ${c.nome}`);
     e.fuochi.forEach((f) => { f.eta += 1; });
     e.fuochi = e.fuochi.filter((f) => f.eta < DURA);
     const accanto = [];

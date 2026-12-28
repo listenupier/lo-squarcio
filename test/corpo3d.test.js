@@ -48,8 +48,8 @@ test('le armi rifatte hanno un modello intero per grado, con metallo e rilievo',
   for (const id of C.RIFATTE) for (let g = 0; g < 4; g++) {
     const a = C.leggiArma(buf('art/armi3d/' + C.fileArma(id, g) + '.glb'));
     assert.deepEqual(Object.keys(a.parti), ['arma']);
-    assert.equal(Boolean(a.presa2), require('../js/dnd5e/data5e.js').ARMI[id].proprieta.includes('due_mani'), id);
-    assert.deepEqual(Object.keys(a.foto), g > 1 ? ['colore', 'rilievo', 'orm', 'luce'] : ['colore', 'rilievo', 'orm']);
+    assert.equal(Boolean(a.presa2), require('../js/dnd5e/data5e.js').ARMI[C.baseDi(id)].proprieta.includes('due_mani'), id);
+    assert.deepEqual(Object.keys(a.foto), g > 1 || C.baseDi(id) !== id ? ['colore', 'rilievo', 'orm', 'luce'] : ['colore', 'rilievo', 'orm']);
   }
 });
 test('ogni arma del gioco ha il suo modello 3D', () => {

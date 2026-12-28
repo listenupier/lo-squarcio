@@ -13,6 +13,7 @@
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
+  const SG = isNode ? require('./segni5e.js') : root.SQ_SEGNI5E;
 
   const INERMI = ['paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
 
@@ -59,6 +60,7 @@
     if (att.tratto === 'branco' && (contesto.creature || []).some((c) => c.id !== att.id && c.lato === att.lato && c.stato === 'attivo' && G.distanza(c, bers) <= 1)) va('attaccano in branco');
     if (att.furia) va('è infuriato');
     if (ha(att, 'incitato')) va('è incitato dal capo');
+    if (contesto.mappa && SG.vantaggio(contesto.mappa, att, bers)) va(SG.vantaggio(contesto.mappa, att, bers));
     // condizioni del bersaglio
     if (CO.trova(bers, 'incalzato').some((x) => x.fonte === att.id)) va('lo stai incalzando');
     if (ha(bers, 'sbilanciato')) va('ha perso l\'equilibrio');

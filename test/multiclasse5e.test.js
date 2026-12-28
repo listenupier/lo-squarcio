@@ -82,7 +82,7 @@ test('la seconda classe insegna armi e armatura, ma non quella pesante', () => {
 
 test('la strada si apre al terzo livello di una delle due classi, e ne vale una sola', () => {
   const p = eroe({ guerriero: 2, mago: 3 });
-  assert.equal(STR.aperte(p).length, 2); assert.ok(STR.aperte(p).every((x) => x.classe === 'mago'));
+  assert.equal(STR.aperte(p).length, 3); assert.ok(STR.aperte(p).every((x) => x.classe === 'mago'));
   const S = tavolo({ ...p, xp: D5.XP_LIVELLI[4] });
   assert.equal(SQ.applica(S, { type: 'strada', pid: 'p0', strada: STR.perClasse('guerriero')[0].id }, { dev: 'd0' }), 'Si sceglie dal livello 3');
   assert.equal(SQ.applica(S, { type: 'strada', pid: 'p0', strada: STR.perClasse('mago')[0].id }, { dev: 'd0' }), null);

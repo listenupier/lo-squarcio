@@ -26,8 +26,10 @@
   const SPECIALI = {
     /* ---- Di classe ---- */
     ultima_consegna: { n: 'Ultima Consegna', posto: 'arma', base: 'spada_lunga', rar: 2, per: { classe: ['guerriero'] },
-      fx: [{ fa: 'portata' }], aff: [dado(6, 'primo')],
-      t: 'La lama spezzata si allunga sulle sue catene: colpisci anche a 2 caselle di distanza.', ta: `il primo colpo di ogni tuo turno fa ${d(6)} di Sangue in più.` },
+      fx: [], aff: [dado(6, 'primo')], mossa: ['Allunga la lama', 'Richiudi la lama'],
+      forme: [{ n: 'Raccolta', t: 'I cinque pezzi sono serrati: +1 alla Classe Armatura.', fx: [{ fa: 'chiusa', n: 1 }] },
+        { n: 'Distesa', t: 'Colpisci fino a 3 caselle, e il primo colpo del turno ti trascina il nemico addosso. −1 alla Classe Armatura.', fx: [{ fa: 'portata', n: 3 }, { fa: 'aggancia' }, { fa: 'chiusa', n: -1 }] }],
+      t: 'Cambia forma: raccolta ti copre (+1 alla Classe Armatura), distesa sulle catene colpisce a 3 caselle e trascina a te il nemico, ma ti scopre (−1).', ta: `il primo colpo di ogni tuo turno fa ${d(6)} di Sangue in più.` },
     argano: { n: 'Argano', posto: 'arma', base: 'ascia_bipenne', rar: 2, per: { classe: ['barbaro'] },
       fx: [{ fa: 'atterra' }], aff: [dado(6, 'rabbia')],
       t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `quando sei sotto metà Vita ogni colpo fa ${d(6)} di Sangue in più.` },
@@ -47,8 +49,10 @@
       fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [{ fa: 'magia_cd', n: 1 }, { fa: 'gratis' }],
       t: 'Le tue magie fanno un po\' di Sangue in più.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e la prima di ogni scontro non consuma la carica.' },
     vena_aperta: { n: 'Vena Aperta', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['stregone'] },
-      fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [{ fa: 'critico', per: 'magia' }, dado(6, 'primo', 'magia')],
-      t: 'Le tue magie fanno un po\' di Sangue in più.', ta: `la prima magia di ogni tuo turno fa ${d(6)} di Sangue in più, e i critici magici arrivano con un numero in meno sul dado.` },
+      fx: [], aff: [{ fa: 'critico', per: 'magia' }, dado(6, 'primo', 'magia')], mossa: ['Apri la vena', 'Chiudi la vena'],
+      forme: [{ n: 'Chiusa', t: 'Le tue magie fanno un po\' di Sangue in più, e non costa niente.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+        { n: 'Aperta', t: 'La prima magia o il primo colpo del turno beve un po\' della tua Vita e fa molto più Sangue. Non può ucciderti.', fx: [{ fa: 'danno', n: 1, per: 'magia' }, dado(10, 'pagato', 'tutto'), { fa: 'paga', per: 'tutto' }] }],
+      t: `Cambia forma: chiusa rinforza le magie; aperta beve la tua Vita, e la prima magia o il primo colpo del turno fa ${d(10)} di Sangue in più.`, ta: `la prima magia di ogni tuo turno fa ${d(6)} di Sangue in più, e i critici magici arrivano con un numero in meno sul dado.` },
     lingua_bronzo: { n: 'Lingua di Bronzo', posto: 'arma', base: 'pugnale', rar: 2, per: { classe: ['ecomante'] },
       fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [dado(6, 'primo', 'tutto')],
       t: 'Le tue magie, e il Sussurro dell\'Ecomante, fanno un po\' di Sangue in più.', ta: `il primo attacco di ogni tuo turno, Sussurro compreso, fa ${d(6)} di Sangue in più.` },
@@ -82,8 +86,10 @@
       fx: [{ fa: 'tipo', tipo: 'fuoco' }, dado(4, 'primo')], aff: [dado(4, 'primo'), { fa: 'resiste', tipi: ['fuoco'] }],
       t: `Brucia ancora: i danni sono da fuoco e il primo colpo di ogni turno fa ${d(4)} in più.`, ta: `quel dado raddoppia, e il fuoco ti fa metà male.` },
     mazza_di_ceppi: { n: 'Ceppo Spezzato', posto: 'arma', base: 'mazza', rar: 3, per: { razza: ['orco', 'goliath'] },
-      fx: [dado(4, 'primo')], aff: [{ fa: 'ancora' }],
-      t: `Il primo colpo di ogni tuo turno fa ${d(4)} di Sangue in più.`, ta: 'una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.' },
+      fx: [], aff: [{ fa: 'ancora' }], mossa: ['Sciogli le catene', 'Riavvolgi le catene'],
+      forme: [{ n: 'Avvolta', t: `Il primo colpo del turno fa ${d(4)} di Sangue in più.`, fx: [dado(4, 'primo')] },
+        { n: 'Sciolta', t: 'Il primo colpo del turno incatena il nemico a te: nel suo turno non si muove, e se attacca un altro ha svantaggio. Anche tu smetti di muoverti. I capi e i giganti spezzano la catena.', fx: [{ fa: 'incatena' }] }],
+      t: 'Cambia forma: avvolta picchia più forte; sciolta incatena il nemico a te. Lui non si muove e attacca male gli altri, ma ti fermi anche tu.', ta: 'una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.' },
     ingranaggio_quieto: { n: 'Ingranaggio Quieto', posto: 'arma', base: 'balestra_leggera', rar: 3, per: { razza: ['gnomo'] },
       fx: [{ fa: 'tiro_pulito' }], aff: [{ fa: 'rimbalzo', n: 2 }],
       t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: 'il dardo rimbalza: ferisce anche un altro nemico accanto al bersaglio.' },
@@ -150,6 +156,10 @@
   const VESTE = { id: 'veste', nome: 'Veste', caBase: 13, maxDes: null, tipo: 'veste' };
   const POSTI = ['arma', 'armatura', 'scudo', 'elmo'];
   const NOMI_POSTO = { arma: 'in mano', armatura: 'addosso', scudo: 'al braccio', elmo: 'in testa' };
+
+  /* armi che cambiano forma: nello scontro, una volta per turno, gratis. La forma scelta sta sulla creatura (c.forma: 0 o 1) e
+     porta i suoi effetti (forme[c.forma].fx) in aggiunta a fx. Sono le sole che si trovano e si comprano per ora: hanno il loro modello 3D. */
+  const PRONTE = Object.keys(SPECIALI).filter((id) => SPECIALI[id].forme);
 
   const def = (id) => (Object.prototype.hasOwnProperty.call(SPECIALI, id) ? SPECIALI[id] : null);
   const baseArmatura = (s) => (s.base === 'veste' ? VESTE : D5.ARMATURE[s.base]);
@@ -222,7 +232,7 @@
     const s = def(id), a = s.posto === 'arma' ? D5.ARMI[s.base] : null;
     const base = a ? `${a.nome}: ${a.danno[0]} ${a.danno[0] === 1 ? 'dado' : 'dadi'} da ${a.danno[1]}${a.tipo === 'distanza' ? ', a distanza' : ''}.` : '';
     const si = p && adatto(p, id);
-    return { base, tutti: s.t, chi: nomiAdatti(id), extra: s.ta, adatto: Boolean(si), cresce: [...s.fx, ...s.aff].some((e) => e.fa === 'dado'),
+    return { base, tutti: s.t, chi: nomiAdatti(id), extra: s.ta, adatto: Boolean(si), forme: s.forme || null, cresce: [...s.fx, ...(s.forme || []).flatMap((f) => f.fx), ...s.aff].some((e) => e.fa === 'dado'),
       nota: p && !saUsare(p, id) ? 'La tua classe non sa usarla.' : '' };
   }
 
@@ -230,7 +240,9 @@
   // vale per una scheda (p.speciali) e per una creatura dello scontro (c.speciali: elenco di id, c.adatte: quelle giuste per lui)
   // strade, nodi dell'albero e tempre (strade5e.js, albero5e.js) usano gli stessi mattoni: voce() trova sia gli oggetti sia loro
   // e così il tratto di ogni arma comune (D5.ARMI): «tratto:spadone»
+  // e il pregio e il difetto di alcune armature (D5.ARMATURE): «tratto:armatura_piastre»
   const TRATTI = {};
+  for (const a of Object.values(D5.ARMATURE)) if (a.tratto) TRATTI[`tratto:${a.id}`] = { n: a.nome, posto: 'armatura', per: {}, fx: a.tratto.fx, aff: [], t: a.tratto.pregio };
   for (const a of Object.values(D5.ARMI)) TRATTI[`tratto:${a.id}`] = { n: a.tratto.n, posto: 'tratto', arma: a.id, per: {}, fx: a.tratto.fx, aff: [], t: a.tratto.t };
   const voce = (id) => def(id) || (Object.prototype.hasOwnProperty.call(TRATTI, id) ? TRATTI[id] : AL.voce(id));
   // l'arma in mano: la prima dell'elenco (il Sussurro e gli artigli non sono armi)
@@ -239,8 +251,9 @@
   const attacchiPerAzione = (c) => (isNode ? require('./creatura5e.js') : root.SQ_CREATURA5E).attacchiPerAzione(c);
   const trattoDi = (a) => { const t = a && TRATTI[`tratto:${a.base || a.id}`]; return t ? { n: t.n, t: t.t } : null; };
   const conArma = (v, a) => Boolean(a) && (v.arma === a.id || (v.posto === 'tratto' && v.arma === a.base));
+  const diForma = (c, id) => { const s = def(id); return s && s.forme ? s.forme[c.forma ? 1 : 0].fx : []; };
   function effetti(x) {
-    if (Array.isArray(x.speciali)) return x.speciali.flatMap((id) => [...voce(id).fx, ...((x.adatte || []).includes(id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
+    if (Array.isArray(x.speciali)) return x.speciali.flatMap((id) => [...voce(id).fx, ...diForma(x, id), ...((x.adatte || []).includes(id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
     return [...portate(x), ...AL.effetti(x)].flatMap((id) => [...voce(id).fx, ...(adatto(x, id) ? def(id).aff : [])].map((e) => ({ ...e, id })));
   }
   const cresciuto = (x) => Boolean(x.speciali || x.strada || x.nodi || x.tempre);
@@ -281,11 +294,28 @@
     };
   }
 
+  // l'arma in mano, se cambia forma: com'è adesso, come diventa, e se in questo turno si può ancora
+  function forma(c) {
+    const a = inMano(c), s = a && def(a.speciale);
+    if (!s || !s.forme) return null;
+    const i = c.forma ? 1 : 0;
+    return { id: a.speciale, i, ora: s.forme[i], poi: s.forme[1 - i], mossa: s.mossa[i], puo: libera(c, 't', 'forma') };
+  }
+  function cambiaForma(c) {
+    const f = forma(c);
+    if (!f || !una(c, 't', 'forma')) return null;
+    c.forma = 1 - f.i;
+    const lunga = f.poi.fx.find((e) => e.fa === 'portata');
+    inMano(c).portata = lunga ? lunga.n : (D5.ARMI[def(f.id).base].proprieta || []).includes('portata') ? 2 : 1;
+    return f;
+  }
+
   // scheda del PG → creatura dello scontro (la CA è già nella scheda)
   function applica(c, pg) {
     const mia = pg.speciali && def(pg.speciali.arma);
     const armi = [...new Set([...(mia ? [mia.base] : []), ...(pg.armi || [])])].filter((a) => D5.ARMI[a]);
-    const ids = [...portate(pg), ...AL.effetti(pg), ...armi.map((a) => `tratto:${a}`)];
+    const ids = [...portate(pg), ...AL.effetti(pg), ...armi.map((a) => `tratto:${a}`),
+      ...(pg.armatura && TRATTI[`tratto:${pg.armatura}`] && !(pg.speciali && pg.speciali.armatura) ? [`tratto:${pg.armatura}`] : [])];
     if (!ids.length) return c;
     c.speciali = ids;
     c.adatte = ids.filter((id) => adatto(pg, id));
@@ -302,7 +332,11 @@
   const vicini = (creature, c, lato) => (creature || []).filter((o) => o.id !== c.id && o.lato === lato && o.stato === 'attivo' && G.distanza(o, c) <= 1);
   const eGrande = (b) => b.ruolo === 'capo' || b.ruolo === 'boss' || ['grande', 'enorme', 'mastodontica'].includes(b.taglia);
 
+  // quanta Vita beve la vena aperta; se non basta resta asciutta
+  const costoVena = (c) => 1 + 2 * grado(c.livello);
+
   const QUANDO = {
+    pagato: (a) => a.hp > costoVena(a) && libera(a, 't', 'paga'),
     primo: (a, b, x, e) => libera(a, 't', 'primo:' + e.id),
     rabbia: (a) => a.hp <= a.hpMax / 2,
     illeso: (a, b) => b.hp >= b.hpMax,
@@ -323,13 +357,15 @@
     const e = di(att, 'vantaggio').find((x) => riguarda(x, attacco) && !((att.usiSpeciali || {}).visti || []).includes(bers.id));
     return e ? `${voce(e.id).n}: primo attacco` : null;
   };
-  const svantaggio = (att, bers) => (di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
+  const svantaggio = (att, bers) => (CO.trova(att, 'incatenato').some((x) => x.fonte !== bers.id) ? 'è incatenato a un altro' : di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
   const critico = (att, attacco) => di(att, 'critico').filter((e) => riguarda(e, attacco)).length;
   // compagni protetti da chi sta accanto, e chi si copre le spalle
   const caInPiu = (bers, creature, attacco) => {
     if (bers.lato !== 'pg') return 0;
     const amici = vicini(creature, bers, bers.lato);
-    return amici.reduce((t, o) => t + somma(o, 'guardia'), 0) + (amici.length ? somma(bers, 'spalla') : 0) + (CO.ha(bers, 'in_guardia') ? 1 : 0) + (attacco && attacco.tipo === 'mischia' ? di(bers, 'para').filter((e) => conArma(voce(e.id), inMano(bers))).reduce((t, e) => t + e.n, 0) : 0) - (bers.scudoGiu ? 2 : 0);
+    return amici.reduce((t, o) => t + somma(o, 'guardia'), 0) + (amici.length ? somma(bers, 'spalla') : 0) + (CO.ha(bers, 'in_guardia') ? 1 : 0) + (attacco && attacco.tipo === 'mischia' ? di(bers, 'para').filter((e) => conArma(voce(e.id), inMano(bers))).reduce((t, e) => t + e.n, 0) : 0) - (bers.scudoGiu ? 2 : 0)
+      + di(bers, 'chiusa').filter((e) => (inMano(bers) || {}).speciale === e.id).reduce((t, e) => t + e.n, 0)
+      - (di(bers, 'accerchiato').length && vicini(creature, bers, 'mostri').length >= 2 ? 1 : 0);
   };
 
   // +2 contro chi è ben protetto: si guarda la sua Classe Armatura scritta
@@ -399,6 +435,10 @@
   function dopoDanno(s, att, bers, attacco, inflitti, eventi, H) {
     if (!att.speciali || inflitti <= 0) return;
     speso(att, attacco);
+    if (di(att, 'paga').some((x) => riguarda(x, attacco)) && att.hp > costoVena(att) && una(att, 't', 'paga')) {
+      att.hp -= costoVena(att);
+      H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: `−${costoVena(att)} Vita`, testo: `Vena Aperta beve ${costoVena(att)} di Vita da ${att.nome}.` });
+    }
     const e = di(att, 'cura_colpo').find((x) => riguarda(x, attacco) && libera(att, 't', 'cura:' + x.id));
     if (e) {
       const t = e.chi === 'me' ? att : Object.values(s.creature)
@@ -475,6 +515,20 @@
       };
       tratto(s, att, bers, attacco, mia, eventi, rng, H, parola);
       if (bers.stato !== 'attivo') return;
+      if (mia('aggancia') && !immobile(bers) && G.distanza(att, bers) > 1 && una(att, 't', 'aggancia')) {
+        let mosso = false;
+        while (G.distanza(att, bers) > 1 && sposta(s, att, bers, -1)) mosso = true;
+        if (mosso) parola('trascinato', `Le catene riportano la lama a ${att.nome}, e con la lama ${bers.nome}.`);
+      }
+      if (mia('incatena') && s.ordine[s.idx] === att.id && una(att, 't', 'incatena')) {
+        if (immobile(bers)) parola('catena spezzata', `${bers.nome} spezza la catena come niente.`);
+        else {
+          CO.aggiungi(bers, 'incatenato', { fonte: att.id, scade: { quando: 'inizio', di: att.id } });
+          CO.aggiungi(bers, 'rallentato', { fonte: 'ceppo', scade: { quando: 'fine', di: bers.id }, dati: { n: 99 } });
+          if (s.turno) s.turno.movimento = 0;
+          parola('incatenato', `${bers.nome} è incatenato a ${att.nome}: nessuno dei due si muove.`);
+        }
+      }
       if (mia('atterra') && !CO.ha(bers, 'prono') && una(att, 'u', 'atterra')) {
         CO.aggiungi(bers, 'prono');
         parola('a terra', `${attacco.nome} getta a terra ${bers.nome}.`);
@@ -530,7 +584,7 @@
   const iniziativa = (c) => somma(c, 'iniziativa');
   const sanita = (c, n) => (di(c, 'sanita').length ? Math.ceil(n * 2 / 3) : n);
 
-  const SQ_SPECIALI5E = { SPECIALI, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
+  const SQ_SPECIALI5E = { di, SPECIALI, PRONTE, forma, cambiaForma, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
     applica, inMano, trattoDi, fora, striscio, seconda, sanguina, passiInMeno, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
   if (isNode) module.exports = SQ_SPECIALI5E;
   else root.SQ_SPECIALI5E = SQ_SPECIALI5E;

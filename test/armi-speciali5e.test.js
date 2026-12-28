@@ -51,7 +51,7 @@ test('danni in più solo quando dice il testo',()=>{
  assert.ok(con('ladro','umano','debito_breve')[1]>con('ladro','umano','debito_breve',{},{hpMax:301})[1]-1);
  assert.ok(con('barbaro','umano','potatrice',{},{hp:100})[1]-200>con('barbaro','umano','potatrice')[1]);
  assert.ok(con('chierico','umano','stadera',{},{hp:300})[1]>con('chierico','umano','stadera',{hp:400,hpMax:400})[1]);
- const base=con('guerriero','umano','ultima_consegna')[0].creature.a;assert.equal(base.attacchi[0].portata,2);
+ const base=con('guerriero','umano','ultima_consegna')[0];assert.equal(base.creature.a.attacchi[0].portata,1);assert.ok(CB.azione(base,{tipo:'forma'}).ok);assert.equal(base.creature.a.attacchi[0].portata,3);
 });
 test('getta a terra, avvelena, spaventa, scopre il fianco, rimbalza, brucia',()=>{
  const c=(cl,rz,id,rng)=>{const s=scontro(eroe(pg(cl,rz,[id])),nemico(3,2),nemico(3,3,'m2'));colpo(s,'m1',rng);return s},ha=(s,k)=>s.creature.m1.condizioni.some(x=>x.id===k);
@@ -114,8 +114,9 @@ const giocaCampagna=gruppo=>{
   }
   assert.equal(S.c.fase,'epilogo');return {S,trovate};
 };
-test('spente di norma: finché mancano i disegni nella campagna non se ne trova nessuna',()=>{
- assert.equal(C.armiAccese,false);assert.equal(giocaCampagna([['guerriero','nano']]).trovate.length,0);
+test('di norma si trovano solo le armi che hanno il loro modello, tutte, e solo in mano a chi le sa usare',()=>{
+ assert.equal(C.armiAccese,false);assert.deepEqual(giocaCampagna([['guerriero','nano']]).trovate.sort(),[...SP.PRONTE].sort());
+ assert.deepEqual(giocaCampagna([['ladro','elfo']]).trovate.sort(),['mazza_di_ceppi','vena_aperta']);
 });
 test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
  C.armiAccese=true;
@@ -126,4 +127,42 @@ test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a
   const di=r=>trovate.filter(id=>SP.def(id).rar===r).length;assert.equal(di(2),gruppo.length,'di classe');assert.ok(di(3)>=gruppo.length-1,'di razza '+di(3));
   for(const p of Object.values(S.pgs))assert.ok(SP.portate(p).length>=1,p.classe);
  }
+});
+
+/* ---- armi che cambiano forma, armature con pregio e difetto ---- */
+const muta=s=>{s.turno.azione=true;const r=CB.azione(s,{tipo:'forma'});assert.ok(r.ok,r.errore);return r};
+test('cambiare forma è gratis, una volta per turno, e resta nello scontro salvato',()=>{
+ let s=scontro(eroe(pg('guerriero','umano',['ultima_consegna'])),nemico(3,2));muta(s);assert.ok(s.turno.azione);assert.ok(!CB.azione(s,{tipo:'forma'}).ok);
+ s=JSON.parse(JSON.stringify(s));assert.equal(SP.forma(s.creature.a).ora.n,'Distesa');
+ const n=scontro(eroe(pg('guerriero','umano')),nemico(3,2));assert.ok(!CB.azione(n,{tipo:'forma'}).ok,'un pugnale non cambia forma');
+});
+test('Ultima Consegna: raccolta copre, distesa scopre, arriva a 3 caselle e trascina',()=>{
+ const s=scontro(eroe(pg('guerriero','umano',['ultima_consegna'])),nemico(5,2)),a=s.creature.a,cre=Object.values(s.creature);
+ assert.equal(SP.caInPiu(a,cre),1);muta(s);assert.equal(SP.caInPiu(a,cre),-1);
+ colpo(s);assert.equal(s.creature.m1.x,3);
+ const g=scontro(eroe(pg('guerriero','umano',['ultima_consegna'])),nemico(5,2,'m1',{ruolo:'boss'}));muta(g);colpo(g);assert.equal(g.creature.m1.x,5,'un capo non si trascina');
+});
+test('Ceppo Spezzato sciolto: nemico ed eroe restano fermi, il nemico attacca male gli altri; i capi spezzano la catena',()=>{
+ const s=scontro(eroe(pg('chierico','umano',['mazza_di_ceppi'])),nemico(3,2),Object.assign(eroe(pg('mago','umano'),3,3),{id:'b'}));muta(s);colpo(s);
+ require('../js/dnd5e/condizioni5e.js').togli(s.creature.m1,'fiaccato'); // lo intontisce già ogni mazza
+ const m=s.creature.m1,cre=Object.values(s.creature),v=b=>DN.fontiVantaggio(m,b,m.attacchi[0],{creature:cre}).svantaggio;
+ assert.equal(s.turno.movimento,0);assert.ok(SP.passiInMeno(m)>=99);assert.ok(v(s.creature.b));assert.ok(!v(s.creature.a));
+ const g=scontro(eroe(pg('chierico','umano',['mazza_di_ceppi'])),nemico(3,2,'m1',{ruolo:'boss'}));muta(g);colpo(g);assert.ok(!g.creature.m1.condizioni.some(x=>x.id==='incatenato'));assert.ok(g.turno.movimento>0);
+});
+test('Vena Aperta: aperta fa più Sangue e beve Vita una volta per turno, mai l\'ultima',()=>{
+ const da=(hp,apri)=>{const s=scontro(eroe(pg('mago','umano',['vena_aperta']),2,2,{hp}),nemico(3,2));if(apri)muta(s);colpo(s);return s};
+ const c=da(60),o=da(60,1);assert.equal(c.creature.a.hp,60);assert.equal(o.creature.a.hp,57);assert.ok(perso(o)>perso(c));
+ colpo(o);assert.equal(o.creature.a.hp,57);const u=da(3,1);assert.equal(u.creature.a.hp,3);assert.equal(perso(u),perso(da(3)));
+});
+test('armature: piastre reggono il primo colpo ma pesano; il cuoio borchiato corre ma teme l\'accerchiamento',()=>{
+ const c=(cl,arm)=>eroe(pg(cl,'umano',[],{armatura:arm})),nudo=c('guerriero','cotta_maglia'),p=c('guerriero','armatura_piastre'),l=c('ladro','cuoio_borchiato');
+ assert.equal(p.vel,nudo.vel-1);assert.equal(SP.iniziativa(p),-2);assert.equal(l.vel,c('ladro','armatura_cuoio').vel+1);
+ const forte={attacchi:[{id:'x',nome:'x',tipo:'mischia',bonus:50,danno:[0,1,40],tipoDanno:'tagliente',portata:1,gittata:null}]},s=scontro(nemico(3,2,'m1',forte),p);colpo(s,'a');assert.equal(p.hp,40);colpo(s,'a');assert.equal(p.hp,0);
+ assert.equal(SP.caInPiu(l,[l,nemico(3,2)]),0);assert.equal(SP.caInPiu(l,[l,nemico(3,2),nemico(1,2,'m2')]),-1);
+ const q=pg('guerriero','umano',['piastre_concilio'],{armatura:'armatura_piastre'});assert.equal(eroe(q).vel,nudo.vel,'sotto un\'armatura con un nome quella comune non conta');
+});
+test('il mercante vende le armi che cambiano forma dal terzo capitolo, una sola volta per tavolo',()=>{
+ C.carica(ctx());const S=C.nuova('T'),p=pg('guerriero','umano');Object.assign(p,{v5e:true,owner:'d0',genere:'m',gilda:'cavatore',zaino:[],lumite:999});C.applica(S,{type:'unisci',pg:p},{dev:'d0'});
+ S.c.fase='citta';S.fase='citta';const compra=()=>C.applica(S,{type:'compra5e',pid:'a',k:'speciale:ultima_consegna'},{dev:'d0'});S.pgs.a.lumite=999;
+ S.c.cap=1;assert.ok(compra());S.c.cap=2;assert.ok(!compra());assert.equal(S.pgs.a.speciali.arma,'ultima_consegna');assert.ok(S.pgs.a.lumite<999);assert.ok(compra());assert.ok(!C.specialiInVendita(S).includes('ultima_consegna'));
 });

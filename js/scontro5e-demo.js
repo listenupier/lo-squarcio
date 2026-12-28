@@ -12,6 +12,7 @@
   const DN = req('./dnd5e/danno5e.js', 'SQ_DANNO5E');
   const CB = req('./dnd5e/combat5e.js', 'SQ_COMBAT5E');
   const GU = isNode ? require('./dnd5e/guardia5e.js') : root.SQ_GUARDIA5E;
+  const SG = isNode ? require('./dnd5e/segni5e.js') : root.SQ_SEGNI5E;
   const IA = req('./dnd5e/ia-mostri5e.js', 'SQ_IAMOSTRI5E');
   const CO = req('./dnd5e/condizioni5e.js', 'SQ_CONDIZIONI5E');
   const SA = req('./dnd5e/sanita5e.js', 'SQ_SANITA5E');
@@ -36,12 +37,17 @@
     aiuto: { nome: 'Aiuta', mossa: { tipo: 'aiuto' } }
   };
   const ERRORI = {
+    forma_usata: 'Hai già cambiato forma in questo turno.',
     nessuna_azione: 'Hai già usato l\'azione in questo turno.',
     porta_serrata: 'Non ha maniglia: bisogna lavorare alla serratura.',
     enigma_fermo: 'Hai finito le mosse: serve un altro gesto.',
     enigma_mossa: 'Così non si può.',
     indizio_al_buio: 'Al buio non si leggono gli indizi.',
     niente_indizi: 'Non avete più indizi.',
+    niente_posto: 'Lì non c\'è posto: scegli una casella libera.',
+    prezzo_troppo_alto: 'Ti costerebbe più di quello che hai.',
+    niente_fuochi: 'Nessun nemico è accanto a un fuoco.',
+    niente_lacci: 'Nessun nemico è abbastanza vicino a un tuo laccio.',
     casella_occupata: 'Lì non puoi ricomparire: la casella è occupata.',
     non_puo_agire: 'Sei a terra: puoi solo finire il turno.',
     incapacitato: 'Non riesci ad agire.',
@@ -86,7 +92,7 @@
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', silenziato: 'senza voce', scudo_magico: 'scudo',
     ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato',
-    fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina',
+    fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina', incatenato: 'incatenato',
     dado_in_piu: 'due dadi', riparato: 'riparato', slancio: 'passi in più', punto_debole: 'punto debole', cresciuto: 'cresciuto'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
@@ -237,7 +243,7 @@
     };
     const mio = () => !s.finito && CB.attivo(s) === c && c.stato === 'attivo';
     const tutte = () => Object.values(s.creature);
-    const vie = () => { const r = G.raggiungibili(s.mappa, tutte(), c, CB.passiDisponibili(s, c)); return { r, celle: [...r].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; }).filter((q) => !ST.preso(s, c, q)) }; };
+    const vie = () => { const r = G.raggiungibili(s.mappa, tutte(), c, CB.passiDisponibili(s, c)); return { r, celle: [...r].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; }).filter((q) => !ST.preso(s, c, q) && !SG.brucia(s, q.x, q.y)) }; };
     if (mio() && !CO.incapacitato(c)) {
       if (!c.guardia && c.ca >= 16 && GU.guardie(s, c).some((g) => g.id === 'contrattacca')) fai({ tipo: 'guardia', id: 'contrattacca' });
       if (CO.ha(c, 'prono')) fai({ tipo: 'rialzati' });
@@ -467,6 +473,13 @@
     if (sp.tipo === 'utilita' && mod === 'cella') {
       demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: null };
       return fine(`${sp.nome}: ricompari qui. Tocca di nuovo per lanciare.`);
+    }
+    if (sp.tipo === 'luogo') {
+      const celle = SG.valide(s, c, id, cella.x, cella.y), presi = SG.dentro(s, celle), amici = presi.filter((o) => o.lato === 'pg').map((o) => o.nome);
+      if (!celle.length) { demo.selezione = null; return fine(ERRORI.niente_posto); }
+      demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: null, celle: celle.map(([x, y]) => ({ x, y })) };
+      const sopra = presi.filter((o) => o.lato !== 'pg' && visto(o)).map((o) => o.nome).join(', ');
+      return fine(`${sp.nome}: ${celle.length} caselle${sopra ? `, con dentro ${sopra}` : ''}${id === 'cenere_viva' && amici.length ? `. Attenzione, brucia anche ${amici.join(', ')}` : ''}. Tocca di nuovo per lanciare.`);
     }
     const a = MG.anteprima(s, c, id, cella);
     const nomi = a.bersagli.map((o) => o.nome).join(', ') || 'nessuno';
@@ -793,6 +806,13 @@
       demo.messaggio = a ? `In mano: ${a.nome}. ${(SP.trattoDi(a) || {}).t || ''}` : ERRORI[r.errore] || 'Non si può.';
       return { demo, messaggio: demo.messaggio };
     }
+    if (tipo === 'forma') {
+      demo.modo = null;
+      const r = CB.azione(demo.scontro, { tipo: 'forma' }, { rng }), f = r.ok ? SP.forma(CB.attivo(demo.scontro)) : null;
+      aggiungiLog(demo, r.eventi);
+      demo.messaggio = f ? `${f.ora.n}. ${f.ora.t}` : ERRORI[r.errore] || 'Non si può.';
+      return { demo, messaggio: demo.messaggio };
+    }
     if (tipo.startsWith('inc:')) {
       const sp = D5I.INCANTESIMI[tipo.slice(4)];
       if (!sp) return { demo, messaggio: ERRORI.incantesimo_sconosciuto };
@@ -804,7 +824,7 @@
         return { demo, messaggio: demo.messaggio };
       }
       demo.modo = demo.modo === tipo ? null : tipo;
-      demo.messaggio = demo.modo ? `${sp.nome}: tocca il bersaglio.` : '';
+      demo.messaggio = demo.modo ? `${sp.nome}: ${sp.tipo === 'luogo' ? 'tocca dove, anche dove non c\'è nessuno' : 'tocca il bersaglio'}.` : '';
       return { demo, messaggio: demo.messaggio };
     }
     if (tipo.startsWith('lan:')) {
@@ -844,6 +864,7 @@
 
   // riga breve sotto il nome di una magia
   function breveInc(c, sp) {
+    if (sp.tipo === 'luogo') return `${sp.paga ? (sp.paga.vita ? `−${sp.paga.vita} Vita: ` : `−${sp.paga.eco} Eco: `) : ''}${SG.MAGIE[sp.id].breve}`;
     if (sp.danno) { const [n, d, b] = MG.dadiDanno(c, sp); return `${n * (sp.raggi || 1)}d${d}${b ? `+${b}` : ''} ${sp.dannoTipo || 'danni'}${sp.area ? ' · area' : ''}`; }
     if (sp.cura) return `cura ${sp.cura[0]}d${sp.cura[1]}${sp.tutti ? ' · tutti' : ''}`;
     if (sp.pfTemp) return `+${sp.pfTemp} Vita temporanea`;
@@ -924,7 +945,7 @@
   function armiDi(s, c) {
     if (!c || c.lato !== 'pg' || c.stato !== 'attivo' || s.finito) return [];
     const mano = SP.inMano(c);
-    return (c.attacchi || []).filter((a) => a.speciale || D5I.ARMI[a.id]).map((a) => ({ id: a.id, base: a.base || a.id, nome: a.nome, grado: a.speciale ? 0 : ALB.grado(c, a.id), tempra: a.speciale ? '' : ALB.tempraDi(c, a.id) || '', mano: a === mano, lontano: !!(a.gittata && a.tipo === 'distanza'), tratto: SP.trattoDi(a) }));
+    return (c.attacchi || []).filter((a) => a.speciale || D5I.ARMI[a.id]).map((a) => ({ id: a.id, base: a.base || a.id, nome: a.nome, grado: a.speciale && !SP.PRONTE.includes(a.speciale) ? 0 : ALB.grado(c, a.id), tempra: a.speciale ? '' : ALB.tempraDi(c, a.id) || '', mano: a === mano, lontano: !!(a.gittata && a.tipo === 'distanza'), tratto: SP.trattoDi(a), ...(a === mano && SP.forma(c) ? { forma: SP.forma(c) } : {}) }));
   }
 
   function vista(demo) {
@@ -955,6 +976,9 @@
       if (demo.modo && demo.modo.startsWith('ogg:')) {
         const o = ST.elenco(s, att).find((x) => 'ogg:' + x.id === demo.modo);
         celleAttacco = o ? o.bersagli.map((t) => ({ x: t.x, y: t.y })) : [];
+      } else if (sel && sel.celle) { // magia sul luogo: la forma che prenderebbe, e chi c'è dentro
+        celleMovimento = sel.celle;
+        celleAttacco = nemici.filter((o) => sel.celle.some((q) => q.x === o.x && q.y === o.y)).map((o) => ({ x: o.x, y: o.y }));
       } else if (sel && sel.tipo !== 'muovi') {
         celleAttacco = [{ x: sel.x, y: sel.y }];
       } else if (demo.modo && demo.modo.startsWith('pot:')) {
@@ -963,7 +987,12 @@
       } else if (demo.modo && demo.modo.startsWith('inc:')) {
         const sp = D5I.INCANTESIMI[demo.modo.slice(4)];
         const alleati = tutte.filter((o) => o.lato === 'pg' && (o.stato === 'morto') === (sp.id === 'rinascita'));
-        if (sp.tipo === 'utilita' && MG.bersaglioDi(sp) === 'cella') {
+        if (sp.tipo === 'luogo') {
+          // tutte le caselle a cui si arriva
+          celleMovimento = [];
+          for (let y = 0; y < s.mappa.rows; y++) for (let x = 0; x < s.mappa.cols; x++) if (G.distanza(att, { x, y }) <= sp.gittata && G.copertura(s.mappa, [], att, { x, y }).livello < 3 && SG.valide(s, att, sp.id, x, y).some(([a, b]) => a === x && b === y)) celleMovimento.push({ x, y });
+          celleAttacco = [];
+        } else if (sp.tipo === 'utilita' && MG.bersaglioDi(sp) === 'cella') {
           // teletrasporto: le caselle libere a portata al posto del movimento
           celleMovimento = [];
           for (let y = 0; y < s.mappa.rows; y++) for (let x = 0; x < s.mappa.cols; x++) {
@@ -987,6 +1016,8 @@
       celleAttacco,
       // zona del colpo annunciato, oggetti ancora da usare con la loro zona, caselle dove il passo costa doppio
       pericolo: s.finito ? [] : ST.pericolo(s),
+      // «prova»: le caselle che la magia scelta toccherebbe, prima di confermare
+      segni: SG.vista(s).concat(((demo.selezione && demo.selezione.celle) || []).map((q) => ({ t: 'prova', x: q.x, y: q.y }))),
       avviso: s.finito ? '' : ST.avviso(s),
       obiettivo: OB.testo(s),
       regola: s.esplora ? ES.allarme(s) : SR.testo(s),
