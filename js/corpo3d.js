@@ -83,7 +83,7 @@
       const lungoAsta = posa.asta && posa.asta.w > 0.01, doppia = L === 'S' && im && im2 && !posa.lascia && (chi.presa2 || lungoAsta);
       let r3 = null, meta2 = null;
       if (doppia) { // posa.asta: dove mette la sinistra chi para col manico { d: metri dalla destra, w: quanto }
-        const w2 = chi.presa2 ? 1 : posa.asta.w, d2 = chi.presa2 && !lungoAsta ? chi.presa2[1] : chi.presa2 ? chi.presa2[1] * (1 - posa.asta.w) + posa.asta.d * posa.asta.w : posa.asta.d;
+        const w2 = chi.presa2 ? 1 : posa.asta.w, d2 = (chi.scorre || 0) + (chi.presa2 && !lungoAsta ? chi.presa2[1] : chi.presa2 ? chi.presa2[1] * (1 - posa.asta.w) + posa.asta.d * posa.asta.w : posa.asta.d);
         r3 = verso(im, im2.a, im2.f);
         meta2 = meno(piu(im2.centro, per(im2.a, d2 / chi.metri)), gira(r3, meno(chi.presa.S, rip(ma))));
         const manca = lungo(meno(meta2, S)) - (la + lb) * 0.985;
@@ -224,11 +224,15 @@
   /* gli altri colpi: chiavi in js/colpi3d.js; i passi sono quelli del colpo d'ascia, tiro e magia si fanno da fermi.
      due = arma a due mani: la guardia da cui si parte e a cui si torna è la sua */
   const K3 = root.SQ_COLPI3D || (typeof require === 'function' ? require('./colpi3d.js') : {});
+  const T3 = root.SQ_TENUTA3D || (typeof require === 'function' ? require('./tenuta3d.js') : null);
+  /* due: false, true (due mani) o il nome di una tenuta: 'arco', 'asta', 'balestra', 'pistola', 'fianco' */
+  const inGuardia = (p, due, corre) => (typeof due === 'string' && due ? T3.guardia(p, due, corre) : due ? conDue(p) : p);
   function colpoDi(nome, ms, d, dMax, due) {
     const T = K3[nome], I = T.ms ? T.ms / 2 : COLPO.impatto, F = T.ms ? 0 : COLPO.fermo, t = ms < I ? ms : ms < I + F ? I + (ms - I) * 0.10 : ms - F * 0.9;
-    const B = due ? conDue(attesa(0)) : attesa(0), P = {}, leggi_ = (k, g) => curva(k.map(([q, v]) => [q, v === 'G' ? g : v]), t);
+    const B = inGuardia(attesa(0), due), P = {}, leggi_ = (k, g) => curva(k.map(([q, v]) => [q, v === 'G' ? g : v]), t);
     for (const n of ['alza', 'bacino', 'busto', 'testa']) P[n] = leggi_(T[n], B[n]);
     for (const n of ['manoD', 'manoS']) { P[n] = { ...B[n] }; for (const k in T[n]) P[n][k] = leggi_(T[n][k], B[n][k]); }
+    for (const n of ['tesa', 'incocca', 'vuota']) if (T[n]) P[n] = curva(T[n], ms);
     if (T.ms) { // da fermo: il destro va indietro, il sinistro un po' avanti, e lì restano finché non è finita
       const w = dolce(ms / 220) * dolce((T.ms - ms) / 260), arco = nome === 'arco';
       P.piedeD = { ...B.piedeD, a: piu(B.piedeD.a, [-0.03 * w, 0, (arco ? -0.07 : -0.05) * w]), fuori: B.piedeD.fuori - (arco ? 45 : 15) * w };
@@ -450,8 +454,8 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   }
   /* dove sta l'arma nella mano: 16 numeri in colonna, da mettere nella matrice dell'oggetto */
   function matriceArma(sk, chi, L, scala, fuori) {
-    const im = chi.arma[L], a = im[0], f = uno(meno(im[1], per(a, punto(im[1], a)))), x = croce(a, f), m = 'mano' + L, q = sk.R[m], rip = (n) => (sk.O || OSSA)[n][1];
-    const X = gira(q, per(x, scala)), Y = gira(q, per(a, scala)), Z = gira(q, per(f, scala)), t = piu(sk.P[m], gira(q, meno(chi.presa[L], rip(m))));
+    const im = chi.arma[L], a = im[0], su = L === 'D' && chi.scorre ? per(a, chi.scorre * scala) : [0, 0, 0], f = uno(meno(im[1], per(a, punto(im[1], a)))), x = croce(a, f), m = 'mano' + L, q = sk.R[m], rip = (n) => (sk.O || OSSA)[n][1];
+    const X = gira(q, per(x, scala)), Y = gira(q, per(a, scala)), Z = gira(q, per(f, scala)), t = piu(sk.P[m], gira(q, piu(meno(chi.presa[L], rip(m)), su)));
     [...X, 0, ...Y, 0, ...Z, 0, ...t, 1].forEach((v, i) => { fuori[i] = v; });
     return fuori;
   }
@@ -483,18 +487,21 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     m.corre = fra((m.corre || 0) + (st.moto ? 1 : -1) * dt / 0.13);
     if (st.moto) { const n = Math.max(1, Math.round(st.moto.lunga / kk / 0.80)); m.ciclo = st.moto.fatta / st.moto.lunga * n; m.passo = st.moto.lunga / kk / n; }
     if (m.corre > 0) p = unisci(p, corri(m.ciclo || 0, m.passo || 0.8), dolce(m.corre));
-    if (st.due) p = conDue(p);
+    const tiene = st.tenuta || st.due;
+    p = inGuardia(p, tiene, dolce(m.corre));
     if (st.chino) p = unisci(p, chino(), dolce(st.chino) * (1 - dolce(m.corre)));
     const g = st.gesto;
     let fa = '';
     if (g) {
-      const tipo = GESTI[g.nome] || 'colpo', d = (g.avanti || 0) / kk, dMax = (g.dMax || 0) / kk, fam = K3[st.arma] && !K3[st.arma].ms ? st.arma : null;
+      const tipo = GESTI[g.nome] === 'arco' ? (st.arma ? T3.tiro(st.arma) : 'arco') : GESTI[g.nome] || 'colpo', d = (g.avanti || 0) / kk, dMax = (g.dMax || 0) / kk, fam = K3[st.arma] && !K3[st.arma].ms ? st.arma : null;
       const tutto = tipo === 'colpo' ? COLPO.ms : K3[tipo] ? K3[tipo].ms : tipo === 'schiva' ? 760 : 900, ms = tipo === 'colpo' && g.nome === 'colpo3d' ? g.ms : g.t * tutto;
-      const q = tipo === 'colpo' ? (fam ? colpoDi(fam, ms, d, dMax, st.due) : colpoVero(ms, d, dMax)) : K3[tipo] ? colpoDi(tipo, ms, 0, 0, st.due) : tipo === 'preso' ? preso(ms, 1, d, dMax) : tipo === 'schiva' ? schiva(ms, (g.lato || 0) / kk, 0.5 * (g.dMax || 0) / 0.4 / kk) : para(g.t, g.nome !== 'parata');
-      p = unisci(p, q, dolce(Math.min(1, ms / (tipo === 'preso' ? 45 : 90), (tutto - ms) / 130)));
+      const q = tipo === 'colpo' ? (fam ? colpoDi(fam, ms, d, dMax, tiene) : colpoVero(ms, d, dMax)) : K3[tipo] ? colpoDi(tipo, ms, 0, 0, tiene) : tipo === 'preso' ? preso(ms, 1, d, dMax) : tipo === 'schiva' ? schiva(ms, (g.lato || 0) / kk, 0.5 * (g.dMax || 0) / 0.4 / kk) : para(g.t, g.nome !== 'parata');
+      const largo = tiene === 'asta' && tipo === 'colpo' && !fam; // dall'asta in piedi all'ascia bassa la mano ha bisogno di più tempo
+      p = unisci(p, T3.completa(q, tiene), dolce(Math.min(1, ms / (tipo === 'preso' ? 45 : largo ? 240 : 90), (tutto - ms) / (largo ? 320 : 130))));
+      for (const n of ['tesa', 'incocca', 'vuota']) p[n] = q[n] || 0;
       fa = tipo;
     }
-    if (st.sinistra && root.SQ_SCUDO3D) p = root.SQ_SCUDO3D.tieni(p, st.sinistra, fa, g ? g.t : 0, m.corre);
+    if (st.sinistra && st.sinistra !== 'arco' && root.SQ_SCUDO3D) p = root.SQ_SCUDO3D.tieni(p, st.sinistra, fa, g ? g.t : 0, m.corre);
     // la mappa si guarda dall'alto: il mento sta più su che in un corpo vero, così il viso si vede
     p.testa = [(p.testa || [0, 0, 0])[0] - 17 - 9 * (1 - (m.corre || 0)) * (g ? 0 : 1) - (st.su || 0), ...(p.testa || [0, 0, 0]).slice(1)];
     // manto: un peso appeso alle spalle, tirato da come si muove il petto

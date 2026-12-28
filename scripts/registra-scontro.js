@@ -10,7 +10,8 @@
    ZOOM=6 avvicina la mappa con sei scatti di rotella.
    Con TRATTO='5,10' registra solo quei secondi: più tratti insieme, poi uniti con ffmpeg, fanno prima.
    ARMA='ascia_battaglia,3,brace' mette quell'arma, grado e tempra in mano ai corpi 3D (con QUERY='&eroe=vero').
-   EROI='umano,m,guerriero;elfo,f,mago' cambia razza, genere e classe degli eroi in campo; quarto e quinto valore facoltativi: abito 0-2 e scudo; da tre a cinque eroi la mappa si allarga (corpi dei personaggi creati, con QUERY='&eroe=vero').
+   EROI='umano,m,guerriero;elfo,f,mago' cambia razza, genere e classe degli eroi in campo; facoltativi: abito 0-2, scudo e arma, es. 'elfo,f,ranger,,,arco_lungo'; da tre a cinque eroi la mappa si allarga (corpi dei personaggi creati, con QUERY='&eroe=vero').
+   Con SCENA=armi: uno tira da lontano, l'altro va, colpisce e poi lancia.
    Con SCENA=mostro: il nemico arriva, colpisce, incassa e muore.
    MOSTRO=harkul mette quella figura a tutti i nemici (con QUERY='&eroe=vero&mostri=vero').
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
@@ -22,7 +23,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
-const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='ascia'||process.env.SCENA==='cade'||process.env.SCENA==='mosse'||process.env.SCENA==='mostro';
+const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='ascia'||process.env.SCENA==='cade'||process.env.SCENA==='mosse'||process.env.SCENA==='mostro'||process.env.SCENA==='armi';
 const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?844:1280,H=TEL?390:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
@@ -99,6 +100,7 @@ const VOCI_PROVE=[[0,'',[],{pg:[1,2],amico:[0,3],n:[5,4],n2:[6,1]}],
   [24.4,'Palla di fuoco',[{tipo:'gesto',a:'amico',magia:'palla_fuoco',su:'amico',zona:{area:'sfera',cella:[5,3]}},{...colpo('amico','n',{come:'addosso',elem:'fuoco',dist:6})},{...colpo('amico','n2',{come:'addosso',elem:'fuoco',dist:6})}]],
   [26.8,'Passo velato',[passo('amico',[0,3],[[2,5]],'lampo')],{amico:[2,5]}],[28.4,'Scatto',[{tipo:'gesto',a:'amico',gesto:'scatto'},passo('amico',[2,5],[[1,4],[1,3],[1,2],[1,1],[1,0]])],{amico:[1,0]}],[30.4,'',[]]];
 if(process.env.SCENA==='cade'){const t={come:'mischia',segno:'taglio',dist:1};VOCI.splice(0,VOCI.length,[0,'',[],{pg:[3,4],amico:[0,1],n:[4,4],n2:[6,0]}],[.4,'Colpo subito',[colpo('n','pg',t)]],[2.2,'Parata',[{tipo:'mancato',colpito:false,da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[3.8,'A terra',[colpo('n','pg',t)],null,{pg:0}],[6.4,'Si rialza',[],null,{pg:12}],[9.6,'',[]])}
+if(process.env.SCENA==='armi')VOCI.splice(0,VOCI.length,[0,'',[],{pg:[3,4],amico:[1,2],n:[5,4],n2:[6,0]}],[.4,'',[colpo('amico','n',vola('freccia',null,5))]],[2.4,'',[passo('pg',[3,4],[[4,4]])],{pg:[4,4]}],[3.4,'',[colpo('pg','n',{come:'mischia',segno:'punta',dist:1})]],[5.4,'',[colpo('pg','n2',vola('asta',null,4))]],[7.2,'',[]]);
 if(process.env.SCENA==='mostro'){const t={come:'mischia',segno:'taglio',dist:1};VOCI.splice(0,VOCI.length,[0,'',[],{pg:[3,4],amico:[0,1],n:[6,3],n2:[1,0]}],[.3,'',[passo('n',[6,3],[[5,3],[4,4]])],{n:[4,4]}],[2.1,'',[colpo('n','pg',t)]],[4,'',[colpo('pg','n',t)]],[5.8,'',[colpo('pg','n',t)],null,{n:0}],[8.4,'',[]])}
 if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
 (async()=>{
@@ -108,14 +110,14 @@ if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
   const p=await c.newPage();const errori=[];p.on('pageerror',e=>errori.push(e.message));p.on('console',m=>m.type()==='error'&&errori.push(m.text()));
   await p.addInitScript(orologio,+seme);
 if(process.env.MOSTRO)await p.addInitScript(v=>{window.__mostro=v},process.env.MOSTRO);
-  if(process.env.EROI)await p.addInitScript(v=>{window.__eroi=v.split(';').map(x=>{const [razza,genere,classe,veste,mano]=x.split(',');return {razza,genere,classe,veste:veste?+veste:undefined,...(mano==='scudo'?{scudo:true}:{})}})},process.env.EROI);
+  if(process.env.EROI)await p.addInitScript(v=>{window.__eroi=v.split(';').map(x=>{const [razza,genere,classe,veste,mano,arma]=x.split(',');return {razza,genere,classe,veste:veste?+veste:undefined,...(mano==='scudo'?{scudo:true}:{}),...(arma?{arma:{id:arma,grado:1,tempra:'nuda'},armi:[{id:arma,grado:1,tempra:'nuda'}],scudo:mano==='scudo'}:{})}})},process.env.EROI);
   await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3${process.env.QUERY||''}`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
   if(process.env.ARMA)await p.evaluate(v=>{const [id,grado,tempra]=v.split(','),K=window.SQ_CORPO3D;K.armaDi=()=>({id,grado:+grado||0,tempra:tempra||'nuda'})},process.env.ARMA); // mette in mano ai corpi 3D un'arma scelta
   const dorme=ms=>new Promise(r=>setTimeout(r,ms)),passo=()=>p.evaluate(dt=>window.__passo(dt),DT);
   for(let i=0;i<60;i++){await p.evaluate(s=>{window.__salta=s},i%12!==11);await passo();await dorme(60)} // immagini e modelli si caricano nel tempo vero
   await p.evaluate(()=>document.querySelector('#ov.on')?.click());for(let i=0;i<15;i++)await passo();
   if(MOSSE){await p.evaluate(recita,VOCI[0]);await p.evaluate(()=>{window.__salta=true});for(let i=0;i<120;i++)await passo()} await p.evaluate(()=>{window.__salta=false}); // il primo attacco vero finisce fuori campo
-  if(/^(ascia|cade|mostro)$/.test(process.env.SCENA))await p.evaluate(()=>{const e=[...document.querySelectorAll('*')].reverse().find(x=>/^\s*Puoi fare/.test(x.textContent)&&x.className);const st=document.createElement('style');st.textContent=e?'.'+String(e.className).trim().split(/\s+/)[0]+'{visibility:hidden!important}':'';document.head.appendChild(st)}); // il suggerimento coprirebbe la scena
+  if(/^(ascia|cade|mostro|armi)$/.test(process.env.SCENA))await p.evaluate(()=>{const e=[...document.querySelectorAll('*')].reverse().find(x=>/^\s*Puoi fare/.test(x.textContent)&&x.className);const st=document.createElement('style');st.textContent=e?'.'+String(e.className).trim().split(/\s+/)[0]+'{visibility:hidden!important}':'';document.head.appendChild(st)}); // il suggerimento coprirebbe la scena
   if(process.env.ZOOM)await p.evaluate(z=>{for(const c of document.querySelectorAll('canvas'))for(let i=0;i<z;i++)c.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,bubbles:true,cancelable:true,clientX:640,clientY:330}))},+process.env.ZOOM); // la rotella, come un giocatore che si avvicina
   if(process.env.FOTO){ /* con SCENA=mosse: solo questi istanti, in secondi */ for(let i=0,k=process.env.FOTO.split(',').map(s=>Math.round(+s*FPS));i<=Math.max(...k);i++){await p.evaluate(s=>{window.__salta=s},!k.includes(i)&&!k.includes(i+1));const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);if(k.includes(i))await p.evaluate(()=>{window.__conta={}});await passo();if(k.includes(i)){console.log(i/FPS,JSON.stringify(await p.evaluate(()=>window.__conta)));await p.screenshot({path:uscita+'-'+(i/FPS).toFixed(2)+'.png'})}}console.log([...new Set(errori)]);process.exit()}
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scontro-')),tot=Math.round(+secondi*FPS),[DA,FINO]=(process.env.TRATTO||`0,${secondi}`).split(',').map(x=>Math.round(+x*FPS));let attesa=20;
