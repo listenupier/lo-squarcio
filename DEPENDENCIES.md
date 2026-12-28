@@ -6,7 +6,7 @@ Le versioni segnate qui sono state confrontate il 25 dicembre 2026 con il pacche
 | Libreria | Versione | A che serve | Licenza | Indirizzo | Come è collegata | Alternativa valutata |
 |---|---|---|---|---|---|---|
 | three.js | 0.149.0 | disegno 3D dello scontro | MIT | https://github.com/mrdoob/three.js | `lib/three.min.js`, usata da `js/board3d.js` | dalla r161 il file unico non esiste più: servirebbero i moduli |
-| meshoptimizer | 1.3.0 | geometria degli arredi più leggera da scaricare, senza perdite | MIT (`lib/meshoptimizer-LICENSE.md`) | https://github.com/zeux/meshoptimizer | nel gioco `lib/meshopt_decoder.js`, letto solo da `js/arredi3d.js`; per preparare i file `scripts/arredi3d/meshopt_encoder.mjs`, usato solo da `comprimi.mjs` | Draco: decodificatore molto più pesante |
+| meshoptimizer | 1.3.0 | geometria degli arredi più leggera da scaricare, senza perdite | MIT (`lib/meshoptimizer-LICENSE.md`) | https://github.com/zeux/meshoptimizer | nel gioco `lib/meshopt_decoder.js`, letto solo da `js/arredi3d.js` e `js/persona3d.js`; per preparare i file `scripts/arredi3d/meshopt_encoder.mjs`, usato solo da `comprimi.mjs` lì accanto e in `scripts/personaggi3d` | Draco: decodificatore molto più pesante |
 | dice-box-threejs | 0.0.12, con correzioni nostre (numeri 6 e 9) | dado fisico | MIT | https://github.com/3d-dice/dice-box-threejs | `lib/dice-box-threejs.umd.js`, usata da `js/dado3d.js` | dice-box con Babylon: più pesante |
 | cannon-es | 0.20 (dentro dice-box-threejs) | rimbalzi del dado | MIT | https://github.com/pmndrs/cannon-es | inclusa nel file sopra | |
 | PeerJS | 1.5.4 | telefoni collegati tra loro | MIT | https://github.com/peers/peerjs | `lib/peerjs.min.js` | |
