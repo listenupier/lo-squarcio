@@ -84,3 +84,15 @@ def macchie(base, seme, forte=.16, fine=.09, L=512): n = [rumore(L, c, seme + i,
 def osso(seme=5, base=(150, 134, 104)):
     c, n = macchie(base, seme); y = np.linspace(0, 1, 512)[None, :, None]; return c * (.55 + .55 * y)
 def mescola(a, b, k): k = np.clip(k, 0, 1)[..., None]; return a * (1 - k) + np.array(b, 'f4') * k
+
+
+def guscio(punti, rx, ry, a0, a1, q=1, n=11, passi=30, dorso=(0, 1, 0), alza=.012, spesso=.010, strappo=.12, seme=1, dentro=(0, 0, 1, 1)):
+    """una crosta su una parte di un tubo: da a0 a a1 (0 = dorso, + = verso la sua sinistra), con gli orli strappati"""
+    g = np.random.default_rng(seme); t = np.linspace(0, 1, len(punti)); s = np.linspace(0, 1, passi); C = Pc(t, np.array(punti, float))(s); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; X = Pc(t, np.broadcast_to(rx, len(punti)))(s); Y = Pc(t, np.broadcast_to(ry, len(punti)))(s); P = np.zeros((passi, n, 3)); e0, e1 = g.normal(size=passi) * strappo, g.normal(size=passi) * strappo
+    for i in range(passi): d = np.array(dorso, float); su = uno(d - T[i] * (d @ T[i])); f = np.cross(su, T[i]); a = np.linspace(a0 + e0[i], a1 + e1[i], n); k = alza * (1 + .5 * np.sin(5 * a + 17 * s[i])) + .006 * g.normal(size=n); P[i] = C[i] + np.outer(np.sin(a) * (X[i] + k), f) + np.outer(np.cos(a) * (Y[i] + k), su)
+    return piastra(P[::-1], spesso, q, dentro)
+
+
+def corteccia(base, seme, L=512):
+    """legno vecchio: solchi lunghi nel verso del ramo (x), larghi e pochi"""
+    c, n = macchie(base, seme, .16, .06); y, x = np.mgrid[0:L, 0:L].astype('f4') / L; k = np.abs(np.sin((y * 9 + .35 * n[0] + .10 * n[1]) * np.pi)) ** .6; c = N.rilievo(cv2.GaussianBlur((.55 * k + .05 * n[2]).astype('f4'), (0, 0), 1.4), c * (.45 + .6 * k)[..., None], 1.1); return c, n
