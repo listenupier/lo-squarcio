@@ -51,3 +51,6 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 ## In quali strati il 3D è acceso
 - `VERI` in `js/scena4.js` elenca gli strati col 3D di norma (da 0 a 4: i primi cinque). Spegnere tutto: `VERI = []`. Solo una partita: `?eroe=dipinto`.
 - Uno strato entra in `VERI` solo quando tutti i suoi nemici hanno il modello: lo controlla `test/scena4.test.js`. Se manca un modello, o il telefono resta sotto i 24 fotogrammi al secondo anche alla resa minima, tornano tutti alle figure piatte insieme (`tutti3d` in `js/board3d.js`).
+
+## Carte e figure piatte dei mostri
+Dopo ogni mostro nuovo o ritoccato: `NODE_PATH=$(npm root -g) node scripts/personaggi3d/carte.js /tmp/carte nome…`, poi `python3 scripts/personaggi3d/carte.py /tmp/carte`. Fanno `art/nemico_NN_nome.webp` (schede, ordine di turno) e `art/scontro/nome-fronte|retro.webp` (telefoni lenti); le righe stampate vanno in `DIPINTE` di `js/scena4.js` al posto di quelle vecchie, e si alza `VERSIONE`. Senza nomi le rifà tutte.

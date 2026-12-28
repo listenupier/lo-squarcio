@@ -128,9 +128,13 @@ srv.listen(0, async () => {
       break;
     }
   }
-  await new Promise((r) => setTimeout(r, 1500));
-  const u = await Promise.all(tel.map((p) => p.evaluate(STATO))); await Promise.all(tel.map((p, i) => foto(p, `fine-${i + 1}`)));
-  if (new Set(u.map((x) => [x.cap, x.fase, x.scena, x.titolo].join())).size > 1) { ko++; console.log('KO  i telefoni non vedono la stessa partita', JSON.stringify(u)); }
+  /* le mani si fermano e i telefoni indietro finiscono di leggere gli stati in coda: contano solo le partite che restano diverse */
+  await Promise.all(tel.map((p) => p.evaluate(() => clearInterval(window.__mani))));
+  const dove = (x) => [x.cap, x.fase, x.scena, x.titolo].join(), t1 = Date.now(); let u;
+  do { await new Promise((r) => setTimeout(r, 1500)); u = await Promise.all(tel.map((p) => p.evaluate(STATO))); } while (new Set(u.map(dove)).size > 1 && Date.now() - t1 < 25000);
+  if (process.env.PARLA) console.log(`   allineati in ${Date.now() - t1} ms, copie`, u.map((x) => x.rev).join(' '), 'stato di', await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S).length), 'caratteri');
+  await Promise.all(tel.map((p, i) => foto(p, `fine-${i + 1}`)));
+  if (new Set(u.map(dove)).size > 1) { ko++; console.log('KO  i telefoni non vedono la stessa partita', JSON.stringify(u)); }
   if (!fine && !ko) { ko++; console.log(`KO  ${MINUTI} minuti non bastano`, JSON.stringify(u[0])); }
   for (const x of u) for (const [m, st] of Object.entries(x.guai || {})) { ko++; console.log('KO  mano:', m, String(st).slice(0, 300)); }
   for (const [e, s] of errori) { ko++; console.log('KO ', e, String(s).slice(0, 400)); }
