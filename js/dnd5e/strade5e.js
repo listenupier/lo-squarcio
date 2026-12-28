@@ -1,4 +1,4 @@
-/* Baratro D&D 5e — Le strade: al livello 3 ogni classe sceglie una di due strade.
+/* Baratro D&D 5e — Le strade: al livello 3 ogni classe sceglie una strada (due per classe; guerriero, ladro e mago ne hanno tre).
    Livello 3 e 10: effetti sempre attivi, fatti con gli stessi mattoni delle armi speciali (armi-speciali5e.js, SPECIALI: fa, se, per).
    Livello 6: un potere con pulsante, una volta a scontro (privilegi5e.js lo mostra, qui c'è cosa fa).
    La scelta sta sulla scheda (pg.strada); si cambia solo al campo. */
@@ -11,11 +11,14 @@
   const G = isNode ? require('./griglia5e.js') : root.SQ_GRIGLIA5E;
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const SG = () => (isNode ? require('./segni5e.js') : root.SQ_SEGNI5E); // si carica dopo
+
   const DAL = 3, POTERE_DAL = 6, FINE_DAL = 10;
   const dado = (f, se, per) => ({ fa: 'dado', f, se, per: per || 'arma' });
 
   /* tre: effetto dal livello 3. sei: potere {nome, breve, desc, costo, bersaglio, raggio, fai:[…]}. dieci: effetto dal livello 10.
-     fai: scoppio {r, su:'me'|'bersaglio', ts, dadi, tipo, cond}, scorza {chi, x}, cura {chi, x, soloGiu}, mira {chi}, ispira, sparisci, slot, segna, drena, colpo {dadi, prono}. */
+     fai: scoppio {r, su:'me'|'bersaglio', ts, dadi, tipo, cond}, scorza {chi, x}, cura {chi, x, soloGiu}, mira {chi}, ispira, sparisci, slot, segna, drena, colpo {dadi, prono}.
+     Con i segni per terra (segni5e.js): spallata {n}, richiama {dadi}, strappa, ai_piedi. */
   const STRADE = {
     muraglia: { classe: 'guerriero', nome: 'Muraglia', breve: 'Tieni in piedi chi ti sta accanto.',
       tre: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] },
@@ -25,6 +28,11 @@
       tre: { t: 'Togli più Sangue a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] },
       sei: { nome: 'Sentenza', breve: 'un colpo, 3d8 in più', desc: 'Un attacco in mischia che, se va a segno, fa 3 dadi da 8 di Sangue in più.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [3, 8] }] },
       dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
+
+    argine: { classe: 'guerriero', nome: 'Argine', breve: 'Dove stanno, lo decidi tu.',
+      tre: { t: 'Il primo colpo in mischia a segno di ogni tuo turno spinge via il nemico di una casella. Se sbatte contro qualcosa subisce 1 dado da 6. I capi non si spostano.', fx: [{ fa: 'sposta' }] },
+      sei: { nome: 'Spallata', breve: 'colpisci e spingi di 3', desc: 'Un attacco in mischia che, se va a segno, spinge il nemico di 3 caselle, anche nel fuoco e nei lacci.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'spallata', n: 3 }] },
+      dieci: { t: 'Quando colpisci chi si allontana da te, resta fermo dov\'è.', fx: [{ fa: 'ferma' }] } },
 
     frana: { classe: 'barbaro', nome: 'Frana', breve: 'Butti a terra tutto quello che tocchi.',
       tre: { t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', fx: [{ fa: 'atterra' }] },
@@ -43,6 +51,11 @@
       tre: { t: 'Il primo colpo contro ogni nemico lo avvelena: nel suo turno attacca con svantaggio.', fx: [{ fa: 'avvelena' }] },
       sei: { nome: 'Fiala rotta', breve: 'nube di veleno', desc: 'Azione: lanci una fiala entro 6 caselle. Il bersaglio e chi gli sta accanto subiscono 3 dadi da 6 di veleno e, se non resistono con la Costituzione, restano avvelenati. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', raggio: 6, fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'COS', dadi: [3, 6], tipo: 'veleno', cond: 'avvelenato' }] },
       dieci: { t: 'Togli più Sangue a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] } },
+
+    filo_teso: { classe: 'ladro', nome: 'Filo teso', breve: 'Il pavimento lavora per te.',
+      tre: { t: 'La prima volta che ti muovi in ogni tuo turno lasci un laccio dov\'eri, fino a 3 insieme. Il nemico che ci passa resiste con la Destrezza, o cade e subisce 1 dado da 6, che cresce ai livelli 5 e 11.', fx: [{ fa: 'lacci' }] },
+      sei: { nome: 'Strappo', breve: 'trascina nei lacci', desc: 'Azione bonus: tiri tutti i fili. Ogni nemico entro 2 caselle da un tuo laccio ci finisce dentro, e il laccio scatta. I capi non si spostano, ma il filo li ferisce.', costo: 'bonus', fai: [{ f: 'strappa' }] },
+      dieci: { t: 'Chi cade in un tuo laccio resta legato fino alla fine del suo turno. I capi no.', fx: [{ fa: 'legato' }] } },
 
     pietra: { classe: 'monaco', nome: 'Passo di pietra', breve: 'Il corpo come un muro.',
       tre: { t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
@@ -84,6 +97,10 @@
       tre: { t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
       sei: { nome: 'Pagina bianca', breve: 'Vita temporanea a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }] },
       dieci: { t: 'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.', fx: [{ fa: 'dimezza' }] } },
+    scriba_luoghi: { classe: 'mago', nome: 'Scriba dei luoghi', breve: 'Scrivi per terra, non sui nemici.',
+      tre: { t: 'La prima magia che ferisce un nemico in ogni tuo turno lascia il fuoco sotto di lui, per 2 giri. Chi ci passa o ci resta si brucia, anche i compagni.', fx: [{ fa: 'scia' }] },
+      sei: { nome: 'Richiamo', breve: 'i fuochi si alzano tutti', desc: 'Azione bonus: ogni nemico dentro o accanto a un fuoco per terra subisce 3 dadi da 6, metà se resiste con la Destrezza. Poi i fuochi si spengono.', costo: 'bonus', fai: [{ f: 'richiama', dadi: [3, 6] }] },
+      dieci: { t: 'Il fuoco per terra non brucia più te né i tuoi compagni.', fx: [{ fa: 'mani_fredde' }] } },
     scriba_roghi: { classe: 'mago', nome: 'Scriba di roghi', breve: 'Ogni pagina finisce in fumo.',
       tre: { t: 'Le tue magie fanno un po\' di Sangue in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
       sei: { nome: 'Pagina che brucia', breve: 'fuoco come azione bonus', desc: 'Azione bonus: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 2 dadi da 8 da fuoco, metà se resistono con la Destrezza.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'DES', dadi: [2, 8], tipo: 'fuoco' }] },
@@ -168,6 +185,7 @@
   function motivoNo(s, c, p) {
     const vuoto = (f) => (f.f === 'scoppio' && f.su === 'me' && !Object.values(s.creature).some((o) => o.lato !== c.lato && o.stato === 'attivo' && G.distanza(o, c) <= f.r))
       || (f.f === 'cura' && !f.anche && !attornoA(s, c, f.chi).some((o) => (f.soloGiu ? o.stato === 'privo_di_sensi' : o.hp < o.hpMax)));
+    if (p.fai.some((f) => SG().vuoto(s, c, f))) return p.fai.some((f) => f.f === 'richiama') ? 'niente_fuochi' : 'niente_lacci';
     return p.fai.some(vuoto) ? 'nessun_bersaglio' : null;
   }
 
@@ -210,6 +228,12 @@
       else if (f.f === 'slot') {
         const max = Math.ceil(lv / 2), k = Object.keys(c.slotMax || {}).map(Number).filter((l) => l <= max && (c.slot[l] || 0) < c.slotMax[l]).sort((a, b) => b - a)[0];
         if (k) c.slot[k] = (c.slot[k] || 0) + 1;
+      } else if (['richiama', 'strappa', 'ai_piedi'].includes(f.f)) SG().potere(s, c, f, t, cd, f.dadi && piuDadi(c, f.dadi), eventi, rng, H);
+      else if (f.f === 'spallata') {
+        const a = c.attacchi.find((x) => x.tipo === 'mischia') || c.attacchi[0];
+        s.turno.spinto = true; // la spinta di Argine è questa
+        const r = H.colpisci(s, c, t, { ...a, nome: p.nome }, eventi, rng, 'attacco');
+        if (r && r.colpito && t.stato === 'attivo' && !s.finito) SG().spingi(s, c, t, f.n, eventi, rng, H);
       } else if (f.f === 'colpo') {
         const a = c.attacchi.find((x) => x.tipo === 'mischia') || c.attacchi[0], prima = t.hp + (t.hpTemp || 0);
         H.colpisci(s, c, t, { ...a, nome: p.nome }, eventi, rng, 'attacco');

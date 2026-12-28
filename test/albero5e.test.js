@@ -37,7 +37,7 @@ test('ogni nodo è completo, scritto per chi non conosce D&D, e i poteri nuovi h
   }
 });
 
-test('una regola sola: ogni classe ha quattro rami e due strade, e la riga decide livello e costo', () => {
+test('una regola sola: ogni classe ha quattro rami e le sue strade, e la riga decide livello e costo', () => {
   assert.deepEqual(Object.keys(AL.NODI).sort(), Object.keys(D5.CLASSI).sort());
   for (const [k, a] of Object.entries(AL.NODI)) {
     assert.equal(a.rami.length, 4, k);
@@ -45,7 +45,7 @@ test('una regola sola: ogni classe ha quattro rami e due strade, e la riga decid
     assert.deepEqual(Object.keys(a.strade).sort(), STR.perClasse(k).map((s) => s.id).sort(), k);
     for (const l of Object.values(a.strade)) assert.deepEqual(l.map((x) => [x.liv, x.c]), [[3, 1], [6, 2], [10, 3]], k);
   }
-  assert.equal(Object.keys(AL.TUTTI).length, 13 * 18, 'nessun id ripetuto');
+  assert.equal(Object.keys(AL.TUTTI).length, 13 * 18 + 3 * 3, 'nessun id ripetuto');
 });
 
 test('un nodo che migliora un potere arriva quando quel potere c\'è già', () => {
@@ -56,7 +56,7 @@ test('i pulsanti nuovi di ogni classe funzionano in uno scontro', () => {
   for (const x of Object.values(AL.TUTTI)) if (x.potere) {
     const a = CR.daPg(con(x.id), { x: 4, y: 4 }), m = nemico(5, 4), s = scontro(a, m);
     const r = CB.azione(s, { tipo: 'potere', id: 'nodo_' + x.id, bersaglio: 'm1' }, { rng: () => 0.02 });
-    assert.ok(r.ok, x.id + r.errore); assert.ok(m.hp < 200, x.id);
+    assert.ok(r.ok, x.id + r.errore); assert.ok(m.hp < 200 || (s.mappa.segni || []).length, x.id); // ferisce, o lascia un segno per terra
     for (const e of r.eventi) if (e.testo) assert.ok(!/undefined|NaN|null/.test(e.testo), e.testo);
   }
 });

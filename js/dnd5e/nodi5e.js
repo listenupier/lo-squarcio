@@ -81,7 +81,11 @@
         boia: [
           ['odore_di_sangue', 'Odore di sangue', 'goccia', T.scorza, si('scorza')],
           ['nessun_appello', 'Nessun appello', 'lama', T.due('Sentenza'), usi('str_boia')],
-          ['il_prossimo', 'Il prossimo', 'doppio', T.ancora, si('ancora')]] }
+          ['il_prossimo', 'Il prossimo', 'doppio', T.ancora, si('ancora')]],
+        argine: [
+          ['mano_pesante', 'Mano pesante', 'passo', 'Quando superi la difesa di 5 scegli che cosa fa il colpo: spingi via, butti a terra o sbilanci. Vale in ogni scontro. Nei luoghi a stanze, dove lo fanno tutti, spingi una casella più lontano.', si('pieno')],
+          ['contro_il_muro', 'Contro il muro', 'terra', 'Chi spingi e sbatte subisce un dado in più e cade a terra.', si('schianto')],
+          ['mai_scoperto', 'Mai scoperto', 'scudo', 'Tieni una guardia in ogni scontro, non solo nei luoghi a stanze: schivi, rispondi o fai da scudo. Quando riesce da vicino, chi ti ha attaccato finisce indietro di una casella.', si('guardia_sempre')]] }
     },
 
     barbaro: {
@@ -141,7 +145,12 @@
         fiele: [
           ['dose_grossa', 'Dose grossa', 'goccia', 'Togli più Sangue ai capi.', dado(6, 'capo')],
           ['due_fiale', 'Due fiale', 'clessidra', T.due('Fiala rotta'), usi('str_fiele')],
-          ['nube', 'Nube', 'veleno', ...largo('str_fiele', 'Fiala rotta')]] }
+          ['nube', 'Nube', 'veleno', ...largo('str_fiele', 'Fiala rotta')]],
+        filo_teso: [
+          ['ai_suoi_piedi', 'Ai suoi piedi', 'mira', 'Pulsante nuovo: lanci un laccio ai piedi di un nemico. Se si muove, o lo spingono, scatta.',
+            { potere: { breve: 'se si muove, scatta', desc: 'Azione bonus: metti un laccio ai piedi di un nemico entro 6 caselle. Quando si muove scatta.', costo: 'bonus', bersaglio: 'nemico_lontano', raggio: 6, fai: [{ f: 'ai_piedi' }] } }],
+          ['filo_unto', 'Filo unto', 'fuoco', 'Quando un tuo laccio scatta, lì resta il fuoco per 2 giri.', si('filo_unto')],
+          ['tela', 'Tela', 'stella', 'Lo Strappo tira da 4 caselle invece di 2, e puoi avere 5 lacci insieme.', si('tela')]] }
     },
 
     ranger: {
@@ -261,7 +270,11 @@
         scriba_roghi: [
           ['brucia_ancora', 'Brucia ancora', 'fuoco', T.scorza, si('scorza')],
           ['due_roghi', 'Due roghi', 'doppio', T.due('Pagina che brucia'), usi('str_scriba_roghi')],
-          ['rogo_largo', 'Rogo largo', 'giro', ...largo('str_scriba_roghi', 'Pagina che brucia')]] }
+          ['rogo_largo', 'Rogo largo', 'giro', ...largo('str_scriba_roghi', 'Pagina che brucia')]],
+        scriba_luoghi: [
+          ['inchiostro_lento', 'Inchiostro lento', 'clessidra', 'Tutto quello che lasci per terra dura un giro in più: fuochi, pietre, luce, terra che beve. Nei luoghi a stanze il fuoco fa di testa sua.', si('dura')],
+          ['riga_larga', 'Riga larga', 'giro', 'Le tue magie sul luogo prendono più caselle: il fuoco riempie il quadrato, il muro ha 5 pietre, luce e terra si allargano.', si('largo')],
+          ['non_si_cancella', 'Non si cancella', 'fuoco', 'Il Richiamo non spegne più i fuochi: ripartono da capo.', si('non_spegne')]] }
     },
 
     stregone: {

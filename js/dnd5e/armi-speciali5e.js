@@ -530,7 +530,7 @@
   const iniziativa = (c) => somma(c, 'iniziativa');
   const sanita = (c, n) => (di(c, 'sanita').length ? Math.ceil(n * 2 / 3) : n);
 
-  const SQ_SPECIALI5E = { SPECIALI, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
+  const SQ_SPECIALI5E = { di, SPECIALI, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
     applica, inMano, trattoDi, fora, striscio, seconda, sanguina, passiInMeno, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
   if (isNode) module.exports = SQ_SPECIALI5E;
   else root.SQ_SPECIALI5E = SQ_SPECIALI5E;

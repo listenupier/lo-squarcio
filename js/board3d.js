@@ -2009,7 +2009,7 @@
       const pericolo = (opz && opz.pericolo) || [], oggetti = (opz && opz.oggetti) || [], meta = (opz && opz.meta) || [], segnali = aStanze() ? E3().segnali(state.luogo) : [];
       const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '')
         + '|m' + meta.map((c) => c.x + ',' + c.y).join(' ') + '|p' + pericolo.map((c) => c.x + ',' + c.y).join(' ') + '|o' + oggetti.map((o) => o.id + (o.scelto ? '!' : '')).join(' ')
-        + '|l' + segnali.map((o) => o.id + (o.forte ? '!' : '')).join(' ');
+        + '|l' + segnali.map((o) => o.id + (o.forte ? '!' : '')).join(' ') + '|s' + (root.SQ_SEGNI4 ? root.SQ_SEGNI4.chiave(opz && opz.segni) : '');
       if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
       state.chiaveCelle = chiave;
       disposeGroup(highlightGroup);
@@ -2041,6 +2041,7 @@
         }
       };
 
+      if (opz && opz.segni && opz.segni.length && root.SQ_SEGNI4) highlightGroup.add(root.SQ_SEGNI4.gruppo(THREE, state.mappa, opz.segni));
       const percorso = Boolean(sel && sel.tipo === 'muovi');
       addCells(celleMovimento, state.v4 ? S4().COLORI.osso : percorso ? COLORI_MOVIMENTO.cellaPercorso : COLORI_MOVIMENTO.cella);
       addCells(celleAttacco, state.v4 ? S4().COLORI.rossoVivo : 0xe23a42, state.v4 ? mirinoTex() : bersaglioTex);
