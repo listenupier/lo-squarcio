@@ -881,6 +881,8 @@
         return ES.esamina(s, c, mossa, eventi, rng, { emetti, vinci: vinciSe, ok, ko });
       case 'parla':
         return ES.parla(s, c, mossa, eventi, rng, { emetti, ok, ko });
+      case 'enigma':
+        return ES.enigma(s, c, mossa, eventi, rng, { emetti, ok, ko });
       case 'indizio':
         return ES.indizio(s, c, mossa, eventi, rng, { emetti, ok, ko });
       case 'stacca':
