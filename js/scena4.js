@@ -23,7 +23,7 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinta per chi ce l'ha, miniatura per gli altri: ognuno per conto suo
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20280114a';
+  const VERSIONE = '20280114c';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -76,6 +76,10 @@
     ymrik: { file: 'ymrik', alto: 1.9, guarda: 1, fronte: { lati: 0.799, piede: 0.5 }, retro: { lati: 0.922, piede: 0.5 } },
     seloth: { file: 'seloth', alto: 1.5, guarda: 1, fronte: { lati: 0.902, piede: 0.5 }, retro: { lati: 1.318, piede: 0.5 } },
     vhaalor: { file: 'vhaalor', alto: 2.27, guarda: 1, fronte: { lati: 0.787, piede: 0.5 }, retro: { lati: 0.76, piede: 0.5 } },
+    illyr: { file: 'illyr', alto: 1.58, guarda: 1, fronte: { lati: 0.893, piede: 0.5 }, retro: { lati: 0.779, piede: 0.5 } },
+    valkor: { file: 'valkor', alto: 1.27, guarda: 1, fronte: { lati: 1.24, piede: 0.5 }, retro: { lati: 1.082, piede: 0.5 } },
+    yhuun: { file: 'yhuun', alto: 2.24, guarda: 1, fronte: { lati: 0.801, piede: 0.5 }, retro: { lati: 0.887, piede: 0.5 } },
+    tsathoggua: { file: 'tsathoggua', alto: 2.03, guarda: 1, fronte: { lati: 1.082, piede: 0.5 }, retro: { lati: 1.135, piede: 0.5 } },
     /* provvisori (Pietro, 27 dic: «devono essere mostri»): topo di sentina, medusa e bestia da soma, ritagliati dai dipinti con scripts/asset/ritaglia.py; di spalle si usa la stessa figura */
     /* dal terzo strato in giù: i mostri dipinti per la Sfida che somigliano al nemico */
     bardel: { file: 'bardel', alto: 2.14, guarda: 1, fronte: { lati: 0.332, piede: 0.5 }, retro: { lati: 0.338, piede: 0.5 } },
@@ -85,7 +89,7 @@
     veth: { file: 'veth', alto: 1.43, guarda: 1, fronte: { lati: 0.939, piede: 0.5 }, retro: { lati: 0.844, piede: 0.5 } },
     oroc: { file: 'oroc', alto: 1.81, guarda: 1, fronte: { lati: 0.793, piede: 0.5 }, retro: { lati: 0.645, piede: 0.5 } },
     gaul: { file: 'gaul', alto: 1.25, guarda: 1, fronte: { lati: 1.604, piede: 0.5 }, retro: { lati: 1.582, piede: 0.5 } },
-    tsu: { file: 'tsu', alto: 1.5, guarda: 1, fronte: { lati: 0.863, piede: 0.4 }, retro: { lati: 0.863, piede: 0.4 } }
+    tsu: { file: 'tsu', alto: 1.62, guarda: 1, fronte: { lati: 0.514, piede: 0.5 }, retro: { lati: 0.574, piede: 0.5 } },
   };
   const EROI = { 'nano|guerriero': 'borin', 'umano|chierico': 'maren', 'halfling|ladro': 'pip', 'elfo|mago': 'lyra', 'tiefling|warlock': 'vesper' };
   Object.assign(DIPINTE, ASSET.figure);
@@ -124,7 +128,7 @@
   }
 
   /* strati dove personaggi creati e nemici sono in 3D di norma: solo quelli con TUTTI i mostri fatti (js/mostri3d.js). Per spegnere: [] */
-  const VERI = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const VERI = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   /* attiva? search: query dell'indirizzo; ui: data-ui di <html>. Puro, per i test. */
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !acceso(strato, search)) return null;
