@@ -88,7 +88,7 @@
         CO.aggiungi(t, T.condizione, T.condizione === 'prono' ? {} : { fonte: c.id, scade: { quando: 'fine', di: t.id } });
         interrompi(s, t, eventi, H);
       }
-      H.infliggi(s, c, t, q, T.tipo, eventi, rng, debole ? `${T.debole}: ${q} danni` : `${t.nome} ${ts.ok ? 'si scansa in parte' : 'non si scansa'} (${ts.tot} contro ${cdOgg}): ${q} danni`);
+      H.infliggi(s, c, t, q, T.tipo, eventi, rng, debole ? `${T.debole}: ${q} Sangue` : `${t.nome} ${ts.ok ? 'si scansa in parte' : 'non si scansa'} (${ts.tot} contro ${cdOgg}): ${q} Sangue`);
       if (s.finito) break;
     }
     H.controllaFine(s, eventi);
@@ -195,7 +195,7 @@
     for (const t of presi) {
       const ts = CO.tiroSalvezza(t, stat, cd(m), { rng });
       const q = ts.ok ? Math.floor(danno / 2) : danno;
-      H.infliggi(s, m, t, q, att.tipoDanno, eventi, rng, `${t.nome} ${ts.ok ? 'si ripara in parte' : 'è preso in pieno'} (${ts.tot} contro ${cd(m)}): ${q} danni`);
+      H.infliggi(s, m, t, q, att.tipoDanno, eventi, rng, `${t.nome} ${ts.ok ? 'si ripara in parte' : 'è preso in pieno'} (${ts.tot} contro ${cd(m)}): ${q} Sangue`);
       if (s.finito) break;
       if (M && M.tira && !ts.ok && t.stato === 'attivo' && MC.trascina(s, m, t)) H.emetti(s, eventi, { tipo: 'tratto', id: t.id, parola: 'trascinato', testo: `${t.nome} si ritrova accanto a ${m.nome}.` });
     }

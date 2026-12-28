@@ -14,8 +14,8 @@
   // da: capo che lo lascia. r5: numeri fissi (ca, danno, vel, critico, resistenze) oppure «fa» = effetto nei ganci
   const REPERTI = {
     r_catena: { n: 'Catena di Gruvar', da: 'gruvar', r5: { fa: 'aggancia' }, t: 'Il primo colpo che metti a segno in ogni scontro getta a terra il nemico.' },
-    r_sigillo: { n: 'Sigillo di Dovren', da: 'dovren', r5: { fa: 'dazio' }, t: 'Il primo colpo che ricevi in ogni scontro fa metà danni.' },
-    r_cesoie: { n: 'Cesoie di Sarvik', da: 'sarvik', r5: { fa: 'pota' }, t: 'Fai 1 dado da 6 di danni in più a chi ha già perso metà della Vita.' },
+    r_sigillo: { n: 'Sigillo di Dovren', da: 'dovren', r5: { fa: 'dazio' }, t: 'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.' },
+    r_cesoie: { n: 'Cesoie di Sarvik', da: 'sarvik', r5: { fa: 'pota' }, t: 'Fai 1 dado da 6 di Sangue in più a chi ha già perso metà della Vita.' },
     r_corno: { n: 'Corno di Mirak', da: 'mirak', r5: { fa: 'adunata' }, t: 'Tutta la compagnia ha +4 all\'iniziativa.' },
     r_battaglio: { n: 'Battaglio di Kordath', da: 'kordath', r5: { critico: 1, fa: 'rintocco' }, t: 'Fai un critico con un numero in meno sul dado. Chi lo subisce ha paura: attacca con svantaggio.' },
     r_lampada: { n: 'Lampada di Aurgon', da: 'aurgon', r5: { fa: 'turno_doppio' }, t: 'Una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.' },
@@ -24,24 +24,24 @@
     r_anello: { n: 'Anello di Ithrenn', da: 'ithrenn', r5: { fa: 'cento_catene' }, t: 'Chi ti colpisce da vicino subisce danni: 2 + metà del tuo livello.' },
     r_abaco: { n: 'Abaco di Kyrmund', da: 'kyrmund', r5: { fa: 'riconta' }, t: 'Il primo attacco che sbagli in ogni scontro si ritira da solo.' },
     r_corona: { n: 'Corona di Vhaalor', da: 'vhaalor', r5: { fa: 'primo_gettato' }, t: 'Una volta a scontro, il colpo che ti farebbe cadere ti lascia con 1 di Vita.' },
-    r_nome: { n: 'Nome asciutto', da: 'tsathoggua', r5: { fa: 'contro_i_grandi' }, t: 'Fai 1 dado da 10 di danni in più ai capi e a ciò che sta in fondo.' },
+    r_nome: { n: 'Nome asciutto', da: 'tsathoggua', r5: { fa: 'contro_i_grandi' }, t: 'Fai 1 dado da 10 di Sangue in più ai capi e a ciò che sta in fondo.' },
     // dal passato dei personaggi (js/content/personali_v2.js)
     r_indice: { n: 'Indice di Velmar', r5: { fa: 'letto_prima' }, t: 'Il tuo primo attacco in ogni scontro ha vantaggio.' },
-    r_fischietto: { n: 'Fischietto di Ghorun', r5: { fa: 'muta' }, t: 'Fai +3 danni ai nemici che hanno accanto un tuo compagno.' },
+    r_fischietto: { n: 'Fischietto di Ghorun', r5: { fa: 'muta' }, t: 'Fai +3 Sangue ai nemici che hanno accanto un tuo compagno.' },
     r_ferri: { n: 'Ferri di Sethis', r5: { fa: 'sutura' }, t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi 2 + un terzo del tuo livello.' },
-    r_sonno: { n: 'Sonno di Iluen', r5: { fa: 'gia_visto' }, t: 'Negli scontri perdi metà della Sanità.' },
+    r_sonno: { n: 'Sonno di Iluen', r5: { fa: 'gia_visto' }, t: 'Negli scontri perdi metà dell\'Eco.' },
     r_branchia: { n: 'Branchia dei Morrel', r5: { resistenze: ['veleno', 'freddo', 'necrotico'] }, t: 'Freddo, veleno e danni necrotici ti fanno metà male.' },
     r_dado: { n: 'Dado di Drakan', r5: { critico: 1 }, fx: { lumite: 1 }, t: 'Fai un critico con un numero in meno sul dado, e trovi il 50% di lumite in più.' }
   };
   /* Sei oggetti con un difetto nascosto (dove si trovano: js/content/dubbi_v2.js). Il difetto vale subito, che lo si sappia o no.
      pg.capiti[id]: 1 = il difetto è noto, 2 = tolto a pagamento. difetto: numeri come r5, più iniziativa, vulnerabilita, sanita (perdite in più). */
   const DUBBI = {
-    x_guanto: { n: 'Guanto del boia', r5: { danno: 2 }, difetto: { ca: -1 }, bene: '+2 danni a ogni colpo.', male: 'La mano non torna mai in guardia: 1 in meno alla Classe Armatura.' },
+    x_guanto: { n: 'Guanto del boia', r5: { danno: 2 }, difetto: { ca: -1 }, bene: '+2 Sangue a ogni colpo.', male: 'La mano non torna mai in guardia: 1 in meno alla Classe Armatura.' },
     x_fibbia: { n: 'Fibbia di piombo', r5: { ca: 1 }, difetto: { vel: -1 }, bene: '+1 alla Classe Armatura.', male: 'Pesa più di quanto pesa: ti muovi di una casella in meno.' },
     x_campanello: { n: 'Campanello muto', r5: { resistenze: ['psichico', 'tuono'] }, difetto: { iniziativa: -4 }, bene: 'I danni psichici e da tuono ti fanno metà male.', male: 'Copre anche i passi di chi arriva: 4 in meno all\'iniziativa.' },
     x_dente: { n: 'Dente cavo', r5: { resistenze: ['veleno', 'acido'] }, difetto: { vulnerabilita: ['fuoco'] }, bene: 'Veleno e acido ti fanno metà male.', male: 'Quello che c\'è dentro prende fuoco: i danni da fuoco ti fanno il doppio.' },
     x_scarpe: { n: 'Scarpe di chi è scappato', r5: { vel: 1 }, difetto: { vulnerabilita: ['freddo'] }, bene: 'Ti muovi di una casella in più.', male: 'Sono ancora gelate, dentro: i danni da freddo ti fanno il doppio.' },
-    x_occhio: { n: 'Occhio di vetro', r5: { critico: 1 }, difetto: { sanita: 1 }, bene: 'Fai un critico con un numero in meno sul dado.', male: 'Guarda anche per conto suo: ogni volta che perdi Sanità, ne perdi 1 in più.' }
+    x_occhio: { n: 'Occhio di vetro', r5: { critico: 1 }, difetto: { sanita: 1 }, bene: 'Fai un critico con un numero in meno sul dado.', male: 'Guarda anche per conto suo: ogni volta che perdi Eco, ne perdi 1 in più.' }
   };
   if (D && D.OGGETTI) {
     for (const [id, r] of Object.entries(DUBBI)) D.OGGETTI[id] = { n: r.n, tipo: 'reliquia', fx: {}, r5: r.r5, rar: 3, cimelio: 1, t: r.bene };
@@ -139,7 +139,7 @@
   function dopoColpo(s, att, bers, attacco, r, d, eventi, rng, H) {
     if (ha(bers, 'cento_catene') && attacco.tipo === 'mischia' && att.stato === 'attivo' && d.inflitti > 0) {
       const q = 2 + Math.floor((bers.livello || 1) / 2);
-      H.infliggi(s, bers, att, q, 'contundente', eventi, rng, `L'Anello di ${bers.nome} si chiude su ${att.nome}: ${q} danni`);
+      H.infliggi(s, bers, att, q, 'contundente', eventi, rng, `L'Anello di ${bers.nome} si chiude su ${att.nome}: ${q} Sangue`);
     }
     if (bers.stato === 'attivo' && d.inflitti > 0) {
       if (libero(att, 'aggancia') && !CO.ha(bers, 'prono')) {

@@ -35,7 +35,7 @@ test('reperti: Corona, Sigillo e Anello proteggono chi li porta',()=>{
  s=prova(['r_sigillo'],60);assert.equal(s.creature.a.hp,40);
  s=prova(['r_anello'],60);assert.ok(s.creature.m1.hp<200);
 });
-test('reperti: danni in più e critico più facile; Sonno dimezza la Sanità persa',()=>{
+test('reperti: danni in più e critico più facile; Sonno dimezza l\'Eco persa',()=>{
  const tiro=(z,extra,rng)=>{const a=eroe('a',2,2,z),b=nemico('gruvar',3,2,'m1',extra);return DN.tiraAttacco(a,b,a.attacchi[0],{creature:[a,b],rng:rng||(()=>.6)})};
  assert.ok(tiro(['r_nome']).danni>tiro([]).danni);assert.ok(tiro(['r_cesoie'],{hp:50}).danni>tiro([],{hp:50}).danni);assert.equal(tiro(['r_cesoie']).danni,tiro([]).danni);
  assert.ok(tiro(['r_battaglio'],{},()=>.93).crit);assert.ok(!tiro([],{},()=>.93).crit);

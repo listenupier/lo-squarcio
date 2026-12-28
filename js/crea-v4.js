@@ -5,7 +5,7 @@
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PASSI = ['Razza', 'Classe', 'Passato', 'Abilità', 'Doti', 'Nome'];
   const NOMI_STAT = { FOR: 'Forza', DES: 'Destrezza', COS: 'Costituzione', INT: 'Intelligenza', SAG: 'Saggezza', CAR: 'Carisma' };
-  const A_COSA = { FOR: 'colpi pesanti, spinte, corde', DES: 'archi e lame leggere, schivare', COS: 'quanta Vita hai', INT: 'magia da libro, indagare', SAG: 'fede, istinto, e quanta Sanità hai', CAR: 'parlare, patti, magia di sangue' };
+  const A_COSA = { FOR: 'colpi pesanti, spinte, corde', DES: 'archi e lame leggere, schivare', COS: 'quanta Vita hai', INT: 'magia da libro, indagare', SAG: 'fede, istinto, e quanto Eco hai', CAR: 'parlare, patti, magia di sangue' };
 
   const tasto = (u, on, dentro, cls = '') => `<button type="button" class="${cls}" data-u="${e(u)}" aria-pressed="${!!on}">${dentro}</button>`;
   const spiega = (tit, testo, sotto = '') => `<aside class="c5-spiega"><b>${e(tit)}</b><p>${testo}</p>${sotto ? `<p class="c5-storia">${e(sotto)}</p>` : ''}</aside>`;

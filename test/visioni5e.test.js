@@ -10,7 +10,7 @@ const scelte = [
   { t: 'Pregate', ok: { testo: 'x', eco: 1 } }
 ];
 
-test('solo sotto il 30% di Sanità, e solo per chi è in piedi', () => {
+test('solo sotto il 30% di Eco, e solo per chi è in piedi', () => {
   assert.equal(V.attiva(pg('a', 18)), false);
   assert.equal(V.attiva(pg('a', 17)), true);
   assert.equal(V.attiva(pg('a', 17, { stato: 'recuperato' })), false);
@@ -78,7 +78,7 @@ test('notti storte: dallo strato 3, a turno, due da cinque giocatori in su, da s
   assert.deepEqual(JSON.parse(JSON.stringify(S.c.notti)), S.c.notti);
 });
 
-test('una sola vista non porta a zero chi ha più di 5 di Sanità', () => {
+test('una sola vista non porta a zero chi ha più di 5 di Eco', () => {
   const c = { id: 'a', nome: 'A', stats: { SAG: 10 }, san: 6, sanMax: 50, condizioni: [], tsCompetenti: [] };
   const r = SA.tiroSanita(c, { id: 'm', cr: 30 }, { rng: () => 0.01 });
   assert.equal(r.riuscito, false);

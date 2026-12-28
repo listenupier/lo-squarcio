@@ -32,7 +32,7 @@ test('ogni luogo è disegnato bene: righe pari, porte fra due stanze, punti su u
     const porte = ES.porteDi(m);
     assert.equal(new Set(porte.map((p) => p.id)).size, porte.length);
     for (const p of porte) assert.equal(new Set(p.tra).size, 2, `${id}: porta ${p.id}`);
-    for (const p of [...L.punti, ...(L.guida ? [L.guida] : [])]) for (const q of p.celle || [p]) assert.match(L.pianta[q.y][q.x], /[A-Z]/, `${id}: ${p.id}`);
+    for (const p of [...L.punti, ...(L.persone || [])]) for (const q of p.celle || [p]) assert.match(L.pianta[q.y][q.x], /[A-Z]/, `${id}: ${p.id}`);
     for (const q of L.meta.celle) assert.match(L.pianta[q.y][q.x], /[A-Z]/);
     for (const k of new Set(m.stanze.flat().filter((x) => /[a-z]/.test(x)))) assert.ok(L.stanze[k], `${id}: stanza ${k}`);
     assert.equal(m.celle[L.botola.y][L.botola.x], 0);
@@ -49,7 +49,7 @@ test('si comincia in una stanza sola: nessun nemico in campo, ma lo scontro non 
     const s = partita(n).combat5e.scontro;
     assert.equal(mostri(s).length, 0);
     assert.deepEqual(s.esplora.scoperte, ['a']);
-    assert.ok(Object.values(s.esplora.nascosti).flat().length >= 2);
+    assert.equal(Object.values(s.esplora.nascosti).flat().length, n >= 5 ? 2 : 1, 'quasi vuoto: gli altri arrivano dopo');
     assert.equal(CB.blocco(s).length, n, 'tutti gli eroi insieme');
     assert.equal(CB.controllaFine(s, []), false);
   }
@@ -65,6 +65,7 @@ test('la porta chiusa ferma passi e vista; aperta scopre la stanza e chi c\'è d
   eroe(s, 1, 4);
   assert.equal(CB.azione(s, { tipo: 'apri', id: '2' }).errore, 'porta_usata');
   s.turno.porta = false;
+  assert.equal(mostri(s).length, 0);
   assert.equal(CB.azione(s, { tipo: 'apri', id: '2' }).ok, true);
   assert.equal(mostri(s).length, 1);
   assert.equal(s.ordine.indexOf(mostri(s)[0].id), s.ordine.length - 1);
@@ -89,12 +90,8 @@ test('esaminare: con calma si può sbagliare ma non ci si blocca, in fretta ries
   assert.equal(p.fatto, true); assert.equal(e.trovati, 1); assert.equal(e.allarme, a0 + 3);
 });
 
-test('la guida segna i punti pieni, la grata chiude lo scontro anche con nemici in piedi', () => {
+test('la grata chiude lo scontro anche con nemici in piedi', () => {
   const s = partita(2).combat5e.scontro, e = s.esplora;
-  eroe(s, 3, 8);
-  CB.azione(s, { tipo: 'esamina', id: 'maestra' });
-  assert.equal(e.punti.filter((p) => p.segnato).length, e.serve);
-  assert.ok(e.punti.every((p) => !p.segnato || p.pieno));
   e.scoperte.push('f'); eroe(s, 12, 1);
   s.turno.azione = true;
   assert.equal(CB.azione(s, { tipo: 'esamina', id: 'grata' }).errore, 'manca_pezzo');
@@ -106,14 +103,13 @@ test('la guida segna i punti pieni, la grata chiude lo scontro anche con nemici 
 test('il luogo reagisce a fine giro: annuncia, manda qualcuno, e alla fine apre tutto', () => {
   const s = partita(1, 3).combat5e.scontro, visti = [];
   assert.match(ES.allarme(s), /qualcuno sale/);
-  for (let i = 0; i < 40 && !s.finito; i++) {
+  for (let i = 0; i < 200 && !s.finito; i++) {
     const c = CB.attivo(s);
     if (c.lato === 'pg') { c.hp = c.hpMax; c.stato = 'attivo'; c.san = 50; }
-    visti.push(...CB.azione(s, { tipo: 'fine' }, { rng: dado(0.5) }).eventi.filter((x) => x.tipo === 'luogo').map((x) => x.fa));
+    visti.push(...CB.azione(s, { tipo: 'fine' }, { rng: dado(0.5) }).eventi.filter((x) => x.tipo === 'luogo' && !x.piccolo).map((x) => x.fa));
     if (visti.length === 1) assert.ok(mostri(s).length >= 1, 'il primo è salito');
   }
-  assert.deepEqual(visti, ['arrivo', 'buio', 'arrivo', 'buio', 'assalto']);
-  assert.ok(s.esplora.porte.every((p) => p.aperta));
+  assert.deepEqual(visti, ['arrivo', 'buio', 'arrivo', 'buio', 'assalto', 'arrivo', 'perso']);
   assert.equal(Object.values(s.esplora.nascosti).flat().length, 0);
 });
 
@@ -124,7 +120,7 @@ test('sulla mappa le stanze chiuse sono buie e dei nemici nascosti la vista non 
   assert.equal(v.pedine.filter((p) => p.tipo === 'mostro').length, 0);
   assert.equal(v.nemici, 0);
   assert.equal(v.tuoTurno, true);
-  assert.match(v.obiettivo, /Trovate i perni: 0 di 3/);
+  assert.match(v.obiettivo, /Scoprite che cosa sale/);
   assert.deepEqual(v.luogo.porte.filter((p) => p.vista).map((p) => p.id), ['4']);
   assert.equal(s.insieme, true);
 });
@@ -139,7 +135,7 @@ test('due tocchi: da lontano ci si avvicina, da accanto la porta dice che cosa s
   assert.match(tocca(2, 6), /Tocca di nuovo per aprirla/);
   tocca(2, 6);
   assert.ok(s.esplora.scoperte.includes('c'));
-  assert.ok(L5.vista(S, 'd0').azioni.some((a) => a.k === 'esa:maestra') === ES.accanto(CB.attivo(s), [{ x: 4, y: 8 }]));
+  assert.ok(L5.vista(S, 'd0').azioni.some((a) => a.k === 'dom:maestra:0') === ES.accanto(CB.attivo(s), [{ x: 4, y: 8 }]));
 });
 
 test('giocato da solo dal gioco si arriva in fondo da uno a otto eroi, anche ripreso da un salvataggio', () => {
@@ -164,7 +160,7 @@ test('una scelta sulla mappa costa, si fa una volta sola, e lascia un segno che 
     const c = eroe(s, 2, 1), a0 = e.allarme, san = c.san;
     assert.equal(CB.azione(s, { tipo: 'esamina', id: 'uomo' }).errore, 'scegli');
     assert.equal(CB.azione(s, { tipo: 'esamina', id: 'uomo', via }).ok, true);
-    assert.equal(e.allarme - a0, via ? 0 : 1); assert.equal(san - c.san, via ? 2 : 0);
+    assert.equal(e.allarme - a0, via ? 0 : 1); assert.equal(san - c.san, via ? 4 : 0);
     assert.ok(!ES.cose(s).some((o) => o.id === 'uomo'));
     assert.deepEqual(ES.segni(s), [via ? 'c02_sacco_chiuso' : 'c02_sacco_aperto', 'c02_in_silenzio']);
   }
@@ -260,7 +256,7 @@ test('fare luce e il dado in più danno due dadi a chi cerca, una volta sola', (
   assert.equal((t.esplora.aiuti || {})[k], undefined);
 });
 
-test('riprendere fiato: solo se manca Sanità, senza nemici nella stanza, una volta', () => {
+test('riprendere fiato: solo se manca Eco, senza nemici nella stanza, una volta', () => {
   const s = partita(1).combat5e.scontro, c = eroe(s, 2, 8);
   assert.equal(CB.azione(s, { tipo: 'respira' }).ok, false);
   c.san = c.sanMax - 2;
@@ -287,4 +283,13 @@ test('l\'abilità speciale torna a ogni giro anche nei luoghi a stanze, e non sp
   assert.equal(s.turno.azione, true); assert.equal(s.turno.gesto, true);
   CB.azione(s, { tipo: 'fine' });
   assert.equal(usa(), true);
+});
+
+test('una partita salvata a metà con la versione di prima si riprende: niente schermo rotto, obiettivo già noto', () => {
+  const s = partita(3).combat5e.scontro, e = s.esplora;
+  for (const k of ['ritmo', 'indizi', 'capito', 'parlato', 'coperte', 'buie', 'annuncio', 'usciti', 'avvisi']) delete e[k];
+  const v = ES.vista(s);
+  assert.equal(v.indizi, 0); assert.equal(e.capito, true);
+  for (let i = 0; i < 40 && !s.esito; i++) CB.azione(s, { tipo: 'fine' });
+  assert.ok(s.round > 5 && ES.vista(s));
 });

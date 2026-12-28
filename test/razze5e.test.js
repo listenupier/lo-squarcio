@@ -48,7 +48,7 @@ test('halfling: un 1 sul dado si ritira, nello scontro e nelle prove della stori
   assert.equal(passa('umano'), false);
 });
 
-test('umano: il primo attacco mancato si ritira, una volta a scontro; il tiro di Sanità non la consuma', () => {
+test('umano: il primo attacco mancato si ritira, una volta a scontro; il tiro di Eco non la consuma', () => {
   const c = eroe('umano', 4, 4), s = scontro([c, nemico(5, 4)]);
   CO.tiroSalvezza(c, 'SAG', 30, { rng: () => 0.1, sanita: true });
   assert.ok(!c.ispirazioneUsata);

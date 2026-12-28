@@ -166,7 +166,7 @@ function turno(st, rng) {
 function partita(gruppo, strato, lista, origine, modo, seed) {
   const gr = gruppo.map((cl, i) => scheda(cl, i, strato, gruppo.length));
   if (modo) arma(gr, strato, modo);
-  // NOTTE=1: uno del gruppo (due da cinque in su) comincia dopo una notte storta, con la Sanità al 29% (js/visioni5e.js)
+  // NOTTE=1: uno del gruppo (due da cinque in su) comincia dopo una notte storta, con l'Eco al 29% (js/visioni5e.js)
   if (process.env.NOTTE && strato >= 2) for (let k = 0; k < (gr.length >= 5 ? 2 : 1); k++) { const p = gr[(seed + k) % gr.length]; p.san = Math.floor(p.sanMax * 0.29); }
   const S = { strato, membri: gr.map((p) => p.id), pgs: Object.fromEntries(gr.map((p) => [p.id, p])), smarriti: [] };
   const st = L5.avvia(S, lista, origine, { seed }), rng = dadi(seed * 31 + strato);

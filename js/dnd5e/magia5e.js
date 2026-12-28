@@ -20,7 +20,7 @@
     [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]];
   // nomi per esteso nei testi della cronaca (solo testo)
   const CON_CAR = { FOR: 'la Forza', DES: 'la Destrezza', COS: 'la Costituzione', INT: "l'Intelligenza", SAG: 'la Saggezza', CAR: 'il Carisma' };
-  const nDanni = (q) => `${q} ${q === 1 ? 'danno' : 'danni'}`;
+  const nDanni = (q) => `${q} Sangue`;
   const lvlSlotPatto = (l) => (l >= 9 ? 5 : Math.ceil(l / 2));
   const nSlotPatto = (l) => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 2 ? 2 : 1);
 

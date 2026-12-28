@@ -47,7 +47,7 @@
   function effetto(o) { // pozioni, senza dadi
     const f = o.fx || {}, r = [];
     if (f.cura) r.push(`Ridà da ${f.cura[0] + f.cura[2]} a ${f.cura[0] * f.cura[1] + f.cura[2]} di Vita`);
-    if (f.eco) r.push(`${r.length ? 'e' : 'Ridà'} ${3 * f.eco} di Sanità`);
+    if (f.eco) r.push(`${r.length ? 'e' : 'Ridà'} ${3 * f.eco} di Eco`);
     return r.join(' ') || o.t || '';
   }
 
@@ -61,7 +61,7 @@
       });
     }
     if (tab === 'mie') {
-      const armi = (p.armi || []).filter((id) => D5().ARMI[id]).map((id, i) => ({ k: 'arma:' + id, id, tipo: 'arma', mano: i === 0, g: (p.potenz || {})[id] || 0, tm: tempraDi(p, id), nome: D5().ARMI[id].nome + piu(p, id), riga: 'Danni ' + tratto(danni(p, id)), stato: 'mia', vale: (p.armi || []).length > 1 ? M.valore('arma:' + id) : 0 }));
+      const armi = (p.armi || []).filter((id) => D5().ARMI[id]).map((id, i) => ({ k: 'arma:' + id, id, tipo: 'arma', mano: i === 0, g: (p.potenz || {})[id] || 0, tm: tempraDi(p, id), nome: D5().ARMI[id].nome + piu(p, id), riga: 'Sangue ' + tratto(danni(p, id)), stato: 'mia', vale: (p.armi || []).length > 1 ? M.valore('arma:' + id) : 0 }));
       const arm = p.armatura && D5().ARMATURE[p.armatura] ? [{ k: 'armatura:' + p.armatura, id: p.armatura, tipo: 'armatura', nome: D5().ARMATURE[p.armatura].nome + piu(p, 'armatura'), riga: 'La indossi', stato: 'mia', vale: 0 }] : [];
       const scudo = p.scudo ? [{ k: 'scudo:scudo', id: 'scudo', tipo: 'scudo', nome: 'Scudo', riga: 'Lo porti al braccio', stato: 'mia', vale: 0 }] : [];
       const visti = {}; (p.zaino || []).forEach((id) => { visti[id] = (visti[id] || 0) + 1; });
@@ -69,7 +69,7 @@
       return armi.concat(arm, scudo, zaino);
     }
     const di = (v) => (tab === 'arma' ? v.tipo === 'arma' : v.tipo !== 'arma');
-    const riga = (v) => (v.tipo === 'arma' ? 'Danni ' + tratto(danni(p, v.id)) : 'Difesa ' + difesaCon(p, v));
+    const riga = (v) => (v.tipo === 'arma' ? 'Sangue ' + tratto(danni(p, v.id)) : 'Difesa ' + difesaCon(p, v));
     const mia = M.catalogo(p, { campo }).filter(di).map((v) => ({ ...v, riga: riga(v), stato: !v.motivo ? '' : /Porti già/.test(v.motivo) ? 'pieno' : 'tuo' }));
     const altri = M.altrui(p, { campo }).filter(di).map((v) => ({ ...v, riga: 'Non la sai usare', stato: 'altrui' }));
     const o = (a, b) => (a.stato === 'tuo') - (b.stato === 'tuo') || a.prezzo - b.prezzo;
@@ -107,11 +107,11 @@
       righe.push(lon || pr.includes('lancio') ? `${lon ? 'Colpisce da lontano' : 'Da vicino, o lanciata'}, fino a ${a.gittata[0]} caselle.` : pr.includes('portata') ? 'Colpisce fino a 2 caselle.' : 'Colpisce chi hai accanto.');
       if (v.stato !== 'altrui') {
         const usa = pr.includes('accurata') ? 'Forza o Destrezza, la più alta' : a.stat === 'DES' ? 'Destrezza' : 'Forza';
-        righe.push(`Danni da ${d.min} a ${d.max}, di solito ${d.media}. Conta la tua ${usa}.`);
+        righe.push(`Toglie Sangue: da ${d.min} a ${d.max}, di solito ${d.media}. Conta la tua ${usa}.`);
       }
       if (pr.includes('leggera')) righe.push('Leggera: con due armi leggere dai un colpo in più.');
       if (pr.includes('due_mani') && !lon) righe.push(p.scudo ? 'A due mani: quando attacchi abbassi lo scudo fino al tuo turno dopo.' : 'Si usa a due mani.');
-      if (m && v.stato !== 'mia') conf = '<h3>Danni, di solito</h3>' + confronto(m.nome, m.media, a.nome, d.media, Math.max(14, m.media, d.media));
+      if (m && v.stato !== 'mia') conf = '<h3>Sangue, di solito</h3>' + confronto(m.nome, m.media, a.nome, d.media, Math.max(14, m.media, d.media));
     } else if (v.tipo === 'armatura' || v.tipo === 'scudo') {
       const a = D5().ARMATURE[v.id], ora = R5().calcolaCA(p);
       righe.push(v.tipo === 'scudo' ? 'Si aggiunge all\'armatura che porti.' : { leggera: 'Leggera: la Destrezza ti aiuta a schivare.', media: 'Media: la Destrezza aiuta, ma solo un poco.', pesante: 'Pesante: protegge uguale anche chi è lento.' }[a.tipo] || '');

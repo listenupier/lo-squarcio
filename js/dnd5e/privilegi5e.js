@@ -30,7 +30,7 @@
     ],
     barbaro: [
       { id: 'ira', nome: 'Ira', lv: 1, costo: 'bonus', usi: () => 1, breve: 'metà danni, colpi più forti',
-        desc: 'Azione bonus: per tutto lo scontro i danni fisici ti fanno metà male e in mischia fai +2 danni (+3 dal livello 9).' }
+        desc: 'Azione bonus: per tutto lo scontro i danni fisici ti fanno metà male e in mischia fai +2 Sangue (+3 dal livello 9).' }
     ],
     ladro: [
       { id: 'mira_ferma', nome: 'Mira ferma', lv: 1, costo: 'bonus', usi: null, breve: 'vantaggio, ma resti fermo',
@@ -52,7 +52,7 @@
     ],
     ranger: [
       { id: 'preda', nome: 'Preda', lv: 1, costo: 'bonus', usi: (l) => (l >= 5 ? 3 : 2), bersaglio: 'nemico_lontano', breve: '+1d6 a ogni tuo colpo',
-        desc: 'Azione bonus: segni un nemico. Ogni tuo colpo gli fa 1 dado da 6 di danni in più.' }
+        desc: 'Azione bonus: segni un nemico. Ogni tuo colpo gli fa 1 dado da 6 di Sangue in più.' }
     ],
     chierico: [
       { id: 'incanala', nome: 'Preghiera di vita', lv: 2, costo: 'azione', usi: (l) => (l >= 6 ? 2 : 1), breve: 'cura tutti i vicini',
@@ -89,7 +89,7 @@
     ranger: [{ lv: 5, nome: 'Attacco extra', desc: 'Attacchi due volte con un\'azione.' }],
     paladino: [{ lv: 5, nome: 'Attacco extra', desc: 'Attacchi due volte con un\'azione.' }],
     monaco: [{ lv: 5, nome: 'Attacco extra', desc: 'Attacchi due volte con un\'azione.' }],
-    ladro: [{ lv: 1, nome: 'Attacco furtivo', desc: 'Una volta per turno, se hai vantaggio o un alleato è accanto al bersaglio: 1 dado da 6 di danni in più, uno in più ogni due livelli.' }],
+    ladro: [{ lv: 1, nome: 'Attacco furtivo', desc: 'Una volta per turno, se hai vantaggio o un alleato è accanto al bersaglio: 1 dado da 6 di Sangue in più, uno in più ogni due livelli.' }],
     warlock: [{ lv: 2, nome: 'Patto feroce', desc: 'Ogni raggio della Deflagrazione Occulta aggiunge il tuo Carisma ai danni.' }],
     ecomante: EC.PASSIVI
   };
@@ -239,7 +239,7 @@
         for (const o of presi) {
           const ts = CO.tiroSalvezza(o, 'DES', cd, { rng });
           const q = ts.ok ? Math.floor(danno / 2) : danno;
-          H.infliggi(s, c, o, q, 'freddo', eventi, rng, `${o.nome} ${ts.ok ? 'si ripara in parte' : 'gela'} (${ts.tot} contro ${cd}): ${q} danni`);
+          H.infliggi(s, c, o, q, 'freddo', eventi, rng, `${o.nome} ${ts.ok ? 'si ripara in parte' : 'gela'} (${ts.tot} contro ${cd}): ${q} Sangue`);
           if (s.finito) break;
         }
         break;

@@ -59,6 +59,6 @@ test('razza e classe inventate non fanno cadere il tavolo', () => {
   assert.ok(D5.RAZZE[t.razza] && D5.CLASSI[t.classe]); assert.ok(MG.slotsMassimi(t.classe, 1));
 });
 
-test('il registro dello scontro non dice quanta Sanità resta a un compagno', () => {
+test('il registro dello scontro non dice quanto Eco resta a un compagno', () => {
   assert.doesNotMatch(fs.readFileSync(__dirname + '/../js/dnd5e/sanita5e.js', 'utf8'), /ne restano \$\{p\.san\}/);
 });

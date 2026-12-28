@@ -75,7 +75,7 @@ const GIORNO = 864e5;
   await tocca(luca2, '[data-u^="partita:"]');
   dici('Luca riapre il tavolo senza Pietro', await tavolo(luca2));
   await luca2.waitForTimeout(3000); const mezzo = await S(luca2);
-  dici('stesso capitolo, stessi eroi, Sanità di tutti intatta', JSON.stringify([mezzo.cap, mezzo.eroi, mezzo.san, mezzo.id]) === JSON.stringify([prima.cap, prima.eroi, prima.san, prima.id]), JSON.stringify(mezzo));
+  dici('stesso capitolo, stessi eroi, Eco di tutti intatta', JSON.stringify([mezzo.cap, mezzo.eroi, mezzo.san, mezzo.id]) === JSON.stringify([prima.cap, prima.eroi, prima.san, prima.id]), JSON.stringify(mezzo));
   dici('Lyra è sua', mezzo.owner[1] === await mem(luca2, 'sq_dev'));
   await foto(luca2, '4-riaperta');
   // si gioca: un capitolo avanti, e Luca vota

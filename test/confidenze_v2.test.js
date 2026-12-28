@@ -31,7 +31,7 @@ test('chi tace legge il suo sussurro e nessun altro; raccontato, lo leggono tutt
  assert.deepEqual(K.sussurri(S,'c01_sala',b).map(x=>[x.mio,x.chi]),[[false,'P0']]);
  assert.ok(C.applica(S,{type:'racconta',pid:'p0'},{dev:'d0'}));
 });
-test('tacere pesa: un punto di Sanità a ogni capitolo, mai fino a zero',()=>{
+test('tacere pesa: un punto di Eco a ogni capitolo, mai fino a zero',()=>{
  const p={segreto:{id:'paga'},san:10};K.pesa(p);assert.equal(p.san,9);p.san=1;K.pesa(p);assert.equal(p.san,1);p.segreto.detto=1;p.san=9;K.pesa(p);assert.equal(p.san,9);
 });
 

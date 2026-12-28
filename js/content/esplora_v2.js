@@ -7,17 +7,20 @@ const LUOGHI={
  cantina_ferri:{
   nome:'Sotto la cella',
   pianta:[
-   'DdDD#eEEee#fFFf',
+   'DdDD#eEEeE#fFFf',
    'dddd#eeeee#ffff',
    'dddd#eeeee1fffF',
    '#2####3####ffff',
    'cccccccccc#ffff',
-   'cccCcccccc#Ffff',
+   'cccCcccccC#Ffff',
    '##4####5###ffff',
-   'aaaaa#gggg#ffff',
+   'aaaaa#gggG#ffff',
    'aaaaA#gGgg6ffff',
-   'aAaaa#ggGg#Ffff'],
+   'aAaaa#ggGG#Ffff'],
   partenza:'a',
+  /* all'inizio c'è solo la domanda; l'obiettivo vero arriva parlando, trovando un pezzo o vedendo la meta */
+  mistero:'Scoprite che cosa sale da qui sotto',
+  capito:'Salgono dal condotto, e la grata che lo chiudeva non ha più i perni. Trovateli e richiudetela.',
   stanze:{
    a:{nome:'La cella',dietro:''},
    c:{nome:'Il corridoio dei ganci',dietro:'Catene che oscillano piano. Non c\'è vento.',entra:'Il corridoio è basso. I ganci dondolano come se qualcuno fosse appena passato.'},
@@ -28,8 +31,26 @@ const LUOGHI={
   /* dove aspettano i nemici, nell'ordine in cui si aggiungono */
   tane:['d','f','f','e','f','g','f'],
   botola:{x:8,y:4,nome:'la botola del corridoio'},
-  guida:{id:'maestra',forma:'sedia',x:4,y:8,nome:'La Maestra',comando:'Chiedete alla Maestra',breve:'sa dove sono i perni',
-   testo:'Ysolde muove appena il mento. «Li hanno tolti loro, i perni. Li ho sentiti cadere.» Poi indica: {dove}.',finito:'Ysolde vi guarda le mani. «Li avete già tutti.»'},
+  quanti:(n)=>(n>=5?2:1), /* nemici già dentro quando si comincia: gli altri arrivano, uno alla volta e annunciati */
+  /* persone: ogni domanda costa un gesto e si fa una volta. dopo = numero della domanda che la sblocca.
+     fa: indica (segna un pezzo) | indizio (+1 indizio al gruppo) | calma (+Eco a chi chiede) | cura (+Vita a chi chiede). peso = chi ascolta affronta una paura; allarme = rumore */
+  persone:[
+   {id:'maestra',forma:'sedia',x:4,y:8,nome:'La Maestra',chi:'Ysolde, legata alla sedia. Ha gli occhi aperti.',domande:[
+    {n:'Dove sono i perni?',d:'segna un posto sulla mappa',fa:'indica',testo:'Ysolde muove appena il mento. «Li hanno tolti loro, i perni. Uno l\'ho sentito cadere.» Poi indica: {dove}.',finito:'Ysolde vi guarda le mani. «Li avete già tutti.»'},
+    {n:'Chi cammina qui sotto?',d:'+1 indizio',fa:'indizio',testo:'«Non guardateli in faccia quando finisce il giro. Quando si fermano, vi cercano gli occhi.»'},
+    {n:'Che cosa ti hanno fatto?',d:'+1 indizio, ma fa paura',dopo:1,fa:'indizio',peso:1,testo:'Ysolde lo racconta senza cambiare voce. A metà vi accorgete che sta contando.'}]},
+   {id:'copista',forma:'copista',x:9,y:0,nome:'Il copista',chi:'Un uomo piccolo sotto lo scaffale. Scrive su un registro senza guardare la mano.',domande:[
+    {n:'Che cosa scrivi?',d:'+1 indizio',fa:'indizio',testo:'«Quello che fate. Adesso state chiedendo.» Gira il registro verso di voi: è vero, e la riga dopo c\'è già.'},
+    {n:'Hai visto un perno?',d:'segna un posto, allarme +1',allarme:1,fa:'indica',testo:'Ride, troppo forte. «L\'ho messo in inventario.» Poi legge ad alta voce: {dove}.',finito:'«Risultano tutti consegnati a voi.»'},
+    {n:'Leggi la riga che parla di me',d:'+1 indizio, ma fa paura',dopo:0,fa:'indizio',peso:2,testo:'La legge. È la prima cosa che avete pensato stamattina.'}]},
+   {id:'lavandaia',forma:'lavandaia',x:9,y:9,nome:'La lavandaia',chi:'Una donna anziana strizza un panno asciutto.',domande:[
+    {n:'Stai bene?',d:'ti calma: +Eco',fa:'calma',testo:'«Meglio di te.» Ti prende le mani e le lava, un dito alla volta. L\'acqua è tiepida.'},
+    {n:'Fasciami, per favore',d:'+Vita a chi chiede',fa:'cura',testo:'Strappa il panno in tre strisce uguali. Stringe forte, senza chiedere scusa.'},
+    {n:'Di chi sono questi grembiuli?',d:'+1 indizio, ma fa paura',dopo:0,fa:'indizio',peso:1,testo:'«Di quelli che scendono.» Conta sulle dita, poi conta voi.'}]}],
+  /* paure ferme: a fine giro chi è entro 3 caselle nella stessa stanza le affronta. Coprirle costa un gesto e salva tutti */
+  paure:[
+   {id:'appeso',forma:'appeso',x:9,y:5,peso:1,nome:'Quello che è appeso',cosa:'quello che è appeso',gesto:'Voltalo verso il muro',copri:'gli gira la testa verso il muro. Adesso sembra solo un cappotto.'},
+   {id:'specchio',forma:'specchio',x:9,y:7,peso:2,nome:'Lo specchio sopra lo scolo',cosa:'lo specchio, che è in ritardo',gesto:'Copri lo specchio',copri:'gli butta sopra un grembiule. Sotto la stoffa, il riflesso ci mette un attimo a fermarsi.'}],
   meta:{id:'grata',forma:'grata',celle:[{x:12,y:0},{x:13,y:0}],nome:'La grata',comando:'Mettete un perno nella grata',messo:'{eroe} batte il perno al suo posto:',senza:'La grata non sta su: mancano i perni. Cercateli nelle altre stanze.'},
   pezzo:{uno:'perno',tutti:'perni',avete:'Avete i perni: portateli alla grata'},
   spia:{uno:'Nel condotto ne contate {n}.',zero:'Nel condotto non si muove niente.'},
@@ -44,16 +65,26 @@ const LUOGHI={
   scelte:[
    {id:'uomo',forma:'uomo',x:2,y:0,nome:'Il sacco che respira',testo:'Dentro c\'è un uomo vivo, cucito fino al collo.',vie:[
     {n:'Tagliate la cucitura',d:'sa qualcosa, ma tossisce: allarme +1',allarme:1,fa:'indica',segno:'c02_sacco_aperto',testo:'Tossisce così forte che i ganci del corridoio rispondono. Poi indica: «Uno lo hanno nascosto lì.» E sparisce su per la scala.'},
-    {n:'Richiudete il sacco',d:'nessun rumore, Sanità −2',san:2,segno:'c02_sacco_chiuso',testo:'Lui capisce prima di voi. Smette di respirare forte, per farvi un favore.'}]}],
+    {n:'Richiudete il sacco',d:'nessun rumore, ma perdi 4 di Eco',san:4,segno:'c02_sacco_chiuso',testo:'Lui capisce prima di voi. Smette di respirare forte, per farvi un favore.'}]}],
   /* come è andata: il primo che vale lascia il suo segno */
   andata:[{sotto:6,segno:'c02_in_silenzio'},{sopra:10,segno:'c02_tutti_svegli'}],
   /* il luogo reagisce quando l'allarme arriva a «a» */
   eventi:[
-   {a:4,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola del corridoio si solleva e qualcuno sale.'},
-   {a:6,fa:'buio',prima:'le lampade si spengono',testo:'Le lampade si spengono tutte insieme, poi tornano. Chi era lontano dagli altri ha sentito una mano.'},
-   {a:8,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola si solleva ancora.'},
-   {a:11,fa:'buio',prima:'le lampade si spengono',testo:'Il buio torna, e stavolta conta fino a tre.'},
-   {a:14,fa:'assalto',prima:'si aprono tutte le porte',testo:'Le porte si aprono tutte insieme, da sole.'}],
+   {a:5,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola del corridoio si solleva e qualcuno sale.'},
+   {a:7,fa:'buio',prima:'le lampade si spengono',testo:'Le lampade si spengono tutte insieme, poi tornano. Chi era lontano dagli altri ha sentito una mano.'},
+   {a:10,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola si solleva ancora.'},
+   {a:13,fa:'buio',prima:'le lampade si spengono',testo:'Il buio torna, e stavolta conta fino a tre.'},
+   {a:16,fa:'assalto',prima:'si aprono tutte le porte',testo:'Le porte si aprono tutte insieme, da sole.'},
+   {a:23,fa:'arrivo',prima:'qualcuno sale dalla botola',testo:'La botola non fa più in tempo a richiudersi.'},
+   {a:36,fa:'perso',prima:'il condotto si svuota, e per voi è finita',testo:'Dal condotto salgono tutti insieme. Vi trovate sulla scala senza ricordare chi ha gridato di correre.'}],
+  /* tra un allarme e l'altro il luogo prepara qualcosa di piccolo: si annuncia un giro prima (prima), succede a fine giro. da = in quanti bisogna essere */
+  segnali:[
+   {id:'ganci',fa:'ganci',stanza:'c',danno:[1,4,1],cd:12,prima:'i ganci falciano il corridoio',testo:'I ganci del corridoio partono tutti insieme.'},
+   {id:'acqua',fa:'paura',stanza:'g',peso:1,cosa:'il volto sotto l\'acqua',prima:'qualcosa sale a galla nel lavatoio',testo:'L\'acqua della vasca si alza, piano, nella forma di un viso.'},
+   {id:'riga',fa:'riga',stanza:'e',peso:1,cosa:'la riga che si scrive da sola',prima:'sui registri compare una riga nuova: chi è lì la legge',testo:'Sui registri la penna si muove da sola.'},
+   {id:'voce',fa:'voce',peso:1,da:2,cosa:'la voce che lo chiama',prima:'una voce chiama chi è solo',testo:'Una voce chiama per nome chi è rimasto solo.'},
+   {id:'colpo',fa:'chiude',prima:'una porta sta per chiudersi',testo:'Una porta sbatte, senza vento.'},
+   {id:'niente',fa:'niente',prima:'tutto tace',testo:'Per un momento non si muove niente. Contate i respiri: ce n\'è uno in più.'}],
   vinto:'La grata scende di colpo e i perni tengono. Sotto, qualcosa spinge una volta sola. Poi se ne va.'}
 };
 /* tutti i segni che un luogo può lasciare */

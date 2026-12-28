@@ -98,7 +98,7 @@ function pulisciPg(pg,dev){
    stato:'ok'
   };
   if(pg.genere==='f'||pg.genere==='m')p.genere=pg.genere;
-  /* Sanità (sostituisce l'Eco nel motore 5e): SAN 0-100, follie permanenti, stigmi, scelte di livello in sospeso */
+  /* Eco (sostituisce l'Eco nel motore 5e): SAN 0-100, follie permanenti, stigmi, scelte di livello in sospeso */
   p.sanMax=clamp(+pg.sanMax||Math.min(100,stats.SAG*5),1,100);
   p.san=clamp(Number.isFinite(+pg.san)?+pg.san:p.sanMax,0,p.sanMax);
   p.follieIndefinite=Array.isArray(pg.follieIndefinite)?pg.follieIndefinite.map(String).slice(0,10):[];
@@ -171,7 +171,7 @@ SQ.negozio=S=>Object.keys(OGGETTI).filter(i=>OGGETTI[i].prezzo&&!OGGETTI[i].unic
 SQ.pozioni5e=S=>{const ora=SQ.negozio(S),arm=(S.sede||{}).armeria||0;
  return Object.keys(OGGETTI).filter(i=>OGGETTI[i].tipo==='consumo'&&OGGETTI[i].prezzo&&!OGGETTI[i].unico&&utile5e(i)).map(id=>({id,tra:ora.includes(id)?0:Math.max(1,Math.ceil(((FAMA[OGGETTI[id].rar-arm]||{min:0}).min-(S.fama||0))/2))})).sort((a,b)=>a.tra-b.tra)};
 
-/* PG 5e: una sola Eco. Il contatore vero è la Sanità (SAN 0-sanMax); 1 punto Eco = 3 SAN. p.eco resta come valore derivato per barre e scheda. */
+/* PG 5e: una sola Eco. Il contatore vero è l'Eco (SAN 0-sanMax); 1 punto Eco = 3 SAN. p.eco resta come valore derivato per barre e scheda. */
 const is5ePg=p=>!!(p&&p.v5e&&p.stats);
 function ecoDaSan(p){const m=p.sanMax||50;p.eco=clamp(Math.round(10-10*(p.san==null?m:p.san)/m),0,9);return p.eco}
 /* Aumenti di caratteristica (5e): livelli 4, 8, 12, 16, 19; il guerriero anche 6 e 14, il ladro anche 10. Si SCELGONO (non automatici). */
@@ -187,13 +187,13 @@ const asiDi=p=>ASI_LIVELLI(R5x().classiDi(p).length<2?p.classe:'').filter(l=>l<=
 SQ.slotRipristina=(p,frac=1)=>{if(!is5ePg(p))return;if(frac>=1)delete p.tenaciaUsata;if(D5x().CLASSI[p.classe]?.incantatore==='patto')frac=1;const mx=MG5().slotDi(p),cur=p.slot||{};p.slot={};for(const l in mx)p.slot[l]=Math.min(mx[l],(frac>=1?0:(+cur[l]||0))+Math.ceil(mx[l]*frac))};
 SQ.sanSync=p=>is5ePg(p)?ecoDaSan(p):0;
 SQ.ecoPt=p=>is5ePg(p)?Math.max(0,Math.round(((p.sanMax||50)-(p.san==null?p.sanMax||50:p.san))/3)):Math.max(0,(p.eco||0)-(p.cicatrice||0));
-/* Stigmi: segni fisici permanenti del Baratro. Compaiono la prima volta che la Sanità scende sotto metà. */
+/* Stigmi: segni fisici permanenti del Baratro. Compaiono la prima volta che l'Eco scende sotto metà. */
 SQ.STIGMI=[
  {id:'branchie',nome:'Branchie del Giuramento',desc:'Fessure sul collo che si aprono quando trattieni il fiato.'},
  {id:'occhio',nome:'Occhio Calcificato',desc:'Un occhio diventa pietra lattiginosa, ma vede ciò che si muove nel buio.'},
  {id:'arto',nome:'Arto Protoplasmatico',desc:'Un braccio a volte si allunga e si piega dove non dovrebbe.'},
  {id:'laringe',nome:'Laringe Alterata',desc:'La voce ha un secondo tono, basso, che non è tuo.'}];
-SQ.testoMente=(p,n)=>is5ePg(p)?(n>0?'−':'+')+Math.abs(n)*3+' Sanità':(n>0?'+':'')+n+' Eco';
+SQ.testoMente=(p,n)=>is5ePg(p)?(n>0?'−':'+')+Math.abs(n)*3+' Eco':(n>0?'+':'')+n+' Eco';
 const SOGLIA_FOLLIA=20;
 function stigma(S,p){
  p.stigmi=Array.isArray(p.stigmi)?p.stigmi:[];if(p.stigmi.length)return;
@@ -211,7 +211,7 @@ function eco(S,p,n){
   const m=p.sanMax||50;p.san=clamp((p.san==null?m:p.san)-n*3,0,m);
   if(n>0&&p.san<m/2)stigma(S,p);
   if(n>0&&p.san>0&&p.san<SOGLIA_FOLLIA)folliaIndefinita(S,p);
-  if(p.san<=0&&p.stato!=='recuperato'){p.san=Math.max(5,Math.round(m*0.1));p.stato='recuperato';p.hp=Math.max(1,p.hp||0);log(S,'La mente si spezza. Viene riportato in superficie, svuotato, con pochissima Sanità.','fail',p.nome);togliDaOrdine(S,p.id)}
+  if(p.san<=0&&p.stato!=='recuperato'){p.san=Math.max(5,Math.round(m*0.1));p.stato='recuperato';p.hp=Math.max(1,p.hp||0);log(S,'La mente si spezza. Viene riportato in superficie, svuotato, con pochissimo Eco.','fail',p.nome);togliDaOrdine(S,p.id)}
   ecoDaSan(p);return;
  }
  p.eco=clamp((p.eco||0)+n,p.cicatrice||0,10);
@@ -415,7 +415,7 @@ function vittoria(S){
 function sconfitta(S){
  const vivi=nonMorti(S);vivi.filter(p=>p.stato!=='recuperato'&&p.stato!=='caduto').forEach(p=>{recupero(S,p);p.lumite=Math.floor((p.lumite||0)/2);
 });
- /* 5e: dopo una disfatta si riparte con almeno tre quarti della Sanità, anche chi aveva già la mente spezzata:
+ /* 5e: dopo una disfatta si riparte con almeno tre quarti dell'Eco, anche chi aveva già la mente spezzata:
     altrimenti si perde di nuovo alla prima scena e il capitolo diventa un muro (gli Stigmi restano) */
  vivi.filter(is5ePg).forEach(p=>{const mx=p.sanMax||50;p.san=Math.max(p.san==null?mx:p.san,Math.round(mx*.75));ecoDaSan(p)});
  S.disfatte=(S.disfatte||0)+1;if(S.c&&S.c.segni)S.c.segni['disfatta_'+Math.min(3,S.disfatte)]=true;
@@ -701,7 +701,7 @@ SQ.applica=(S,a,ctx)=>{
  }})();
  return err||null;
 };
-/* fine dello scontro tattico: riporta PF, Sanità e stati nei PG, poi premi e punizioni come nel vecchio combattimento */
+/* fine dello scontro tattico: riporta PF, Eco e stati nei PG, poi premi e punizioni come nel vecchio combattimento */
 function fine5e(S){
  const st=S.combat5e;if(!st)return;
  const vinto=st.scontro.esito==='vittoria';

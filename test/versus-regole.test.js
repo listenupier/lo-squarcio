@@ -1,4 +1,4 @@
-/* Versus «La Corsa al Fondo»: regole del motore (lobby, turno, scontro, patti, Sanità, vittoria, viste). */
+/* Versus «La Corsa al Fondo»: regole del motore (lobby, turno, scontro, patti, Eco, vittoria, viste). */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const K = require('../js/versus/carte-versus.js');
@@ -32,7 +32,7 @@ test('catalogo: mazzi pieni, creature dai nemici v2 con immagine, Guardiano fuor
   for (const u of [...so, ...re]) assert.ok(K.carta(u), u);
 });
 
-test('lobby: solo l\'host inizia, servono 2 giocatori, si parte con 4+4 carte e Sanità 20', () => {
+test('lobby: solo l\'host inizia, servono 2 giocatori, si parte con 4+4 carte e Eco 20', () => {
   const S = R.nuova({ seme: 1, host: 'd0' });
   R.applica(S, { type: 'unisciti', nome: 'Ada' }, { dev: 'd0' });
   assert.match(R.applica(S, { type: 'inizia' }, { dev: 'd0' }), /almeno 2/);
@@ -44,7 +44,7 @@ test('lobby: solo l\'host inizia, servono 2 giocatori, si parte con 4+4 carte e 
   assert.equal(R.applica(S, { type: 'unisciti', nome: 'Ada' }, { dev: 'd0' }), null, 'chi si ricollega non riceve errore');
 });
 
-test('varcare una creatura apre lo scontro e la finestra; l\'Orrore toglie Sanità', () => {
+test('varcare una creatura apre lo scontro e la finestra; l\'Orrore toglie Eco', () => {
   const S = tavolo();
   inCima(S, 'soglie', 'harkul#1');
   assert.equal(R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 1000 }), null);
@@ -233,7 +233,7 @@ test('Sussurri: colpiscono il bersaglio; il Sigillo antico li annulla da solo', 
   assert.match(R.applica(S, { type: 'sussurro', uid: 'eco_dei_morti#2', a: 'd0' }, { dev: 'd1' }), /Ora non puoi/, 'fuori dal tuo turno, senza finestra, no');
 });
 
-test('Sanità a 0: Perduto per un giro, salta il turno, torna con 10 Sanità e uno Stigma', () => {
+test('Eco a 0: Perduto per un giro, salta il turno, torna con 10 Eco e uno Stigma', () => {
   const S = tavolo();
   g(S, 'd1').san = 3; g(S, 'd0').mano.push('voce_nel_pozzo#1');
   inCima(S, 'soglie', 'furia_del_pozzo#1'); R.applica(S, { type: 'varca' }, { dev: 'd0', ora: 0 });
@@ -379,7 +379,7 @@ test('Lusinga: chi la gioca prende il posto di chi ha ricevuto il patto', () => 
   assert.equal(S.scontro.alleato, 'd2');
 });
 
-test('Mano lesta ruba una carta; Sangue per sangue dà +5 e costa 3 Sanità', () => {
+test('Mano lesta ruba una carta; Sangue per sangue dà +5 e costa 3 Eco', () => {
   const S = tavolo(); S.turno.fase = 'scelta';
   g(S, 'd0').mano.push('mano_lesta#1'); g(S, 'd1').mano.push('olio_di_balena#1');
   assert.equal(R.applica(S, { type: 'furto', uid: 'mano_lesta#1', a: 'd1' }, { dev: 'd0', ora: 0 }), null);

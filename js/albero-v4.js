@@ -44,11 +44,11 @@
     const q = { ...p, livello: p.livello || 1 };
     q.ca = R5.calcolaCA(q); q.hpMax = R5.hpMax(q);
     const c = CR.daPg(q, { x: 0, y: 0 }), m = new Map([['Vita', q.hpMax], ['Classe Armatura', q.ca], ['Passi a turno', c.vel], ['Iniziativa', fmt(R5.mod(q.stats.DES) + SP.iniziativa(c))]]);
-    for (const a of c.attacchi) { m.set(`${a.nome}: per colpire`, fmt(a.bonus)); m.set(`${a.nome}: danni`, fascia(a.danno)); if (a.tipoDanno) m.set(`${a.nome}: tipo`, a.tipoDanno); }
+    for (const a of c.attacchi) { m.set(`${a.nome}: per colpire`, fmt(a.bonus)); m.set(`${a.nome}: Sangue`, fascia(a.danno)); if (a.tipoDanno) m.set(`${a.nome}: tipo`, a.tipoDanno); }
     for (const sp of AL.magie(q)) {
       if (sp.tipo === 'attacco') m.set(`${sp.nome}: per colpire`, fmt(MG.bonusAttacco(c, sp)));
       if (sp.tipo === 'ts') m.set(`${sp.nome}: Difficoltà`, MG.cdIncantesimi(c, sp));
-      if (sp.danno) m.set(`${sp.nome}: danni`, fascia(MG.dadiDanno(c, sp)));
+      if (sp.danno) m.set(`${sp.nome}: Sangue`, fascia(MG.dadiDanno(c, sp)));
       if (sp.cura) m.set(`${sp.nome}: cura`, fascia([sp.cura[0], sp.cura[1], (sp.aggMod ? R5.mod(q.stats[MG.statInc(c)]) : 0) + SP.curaPiu(c) + AL.forzaMagia(c, sp)]));
       if (sp.pfTemp) m.set(`${sp.nome}: Vita temporanea`, sp.pfTemp + AL.forzaMagia(c, sp));
     }

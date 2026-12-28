@@ -20,10 +20,10 @@
     muraglia: { classe: 'guerriero', nome: 'Muraglia', breve: 'Tieni in piedi chi ti sta accanto.',
       tre: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] },
       sei: { nome: 'Dietro di me', breve: 'Vita temporanea ai vicini', desc: 'Azione bonus: tu e i compagni entro 2 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 2, x: 1 }] },
-      dieci: { t: 'Il primo colpo che ricevi in ogni scontro fa metà danni.', fx: [{ fa: 'dimezza' }] } },
+      dieci: { t: 'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.', fx: [{ fa: 'dimezza' }] } },
     boia: { classe: 'guerriero', nome: 'Boia', breve: 'Chi è già ferito non si rialza.',
-      tre: { t: 'Fai danni in più a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] },
-      sei: { nome: 'Sentenza', breve: 'un colpo, 3d8 in più', desc: 'Un attacco in mischia che, se va a segno, fa 3 dadi da 8 di danni in più.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [3, 8] }] },
+      tre: { t: 'Togli più Sangue a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] },
+      sei: { nome: 'Sentenza', breve: 'un colpo, 3d8 in più', desc: 'Un attacco in mischia che, se va a segno, fa 3 dadi da 8 di Sangue in più.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [3, 8] }] },
       dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
 
     frana: { classe: 'barbaro', nome: 'Frana', breve: 'Butti a terra tutto quello che tocchi.',
@@ -42,14 +42,14 @@
     fiele: { classe: 'ladro', nome: 'Fiele', breve: 'Basta un graffio, poi aspetti.',
       tre: { t: 'Il primo colpo contro ogni nemico lo avvelena: nel suo turno attacca con svantaggio.', fx: [{ fa: 'avvelena' }] },
       sei: { nome: 'Fiala rotta', breve: 'nube di veleno', desc: 'Azione: lanci una fiala entro 6 caselle. Il bersaglio e chi gli sta accanto subiscono 3 dadi da 6 di veleno e, se non resistono con la Costituzione, restano avvelenati. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', raggio: 6, fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'COS', dadi: [3, 6], tipo: 'veleno', cond: 'avvelenato' }] },
-      dieci: { t: 'Fai danni in più a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] } },
+      dieci: { t: 'Togli più Sangue a chi è sotto metà Vita.', fx: [dado(4, 'ferito')] } },
 
     pietra: { classe: 'monaco', nome: 'Passo di pietra', breve: 'Il corpo come un muro.',
       tre: { t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
       sei: { nome: 'Palmo fermo', breve: 'un colpo che getta a terra', desc: 'Un colpo in mischia che, se va a segno, fa 2 dadi da 8 in più e getta a terra.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [2, 8], prono: 1 }] },
-      dieci: { t: 'Il primo colpo che ricevi in ogni scontro fa metà danni.', fx: [{ fa: 'dimezza' }] } },
+      dieci: { t: 'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.', fx: [{ fa: 'dimezza' }] } },
     mille_mani: { classe: 'monaco', nome: 'Mille mani', breve: 'Sei ovunque, e colpisci ovunque.',
-      tre: { t: 'Ti muovi di una casella in più e il primo colpo di ogni turno fa danni in più.', fx: [{ fa: 'vel', n: 1 }, dado(4, 'primo', 'corpo')] },
+      tre: { t: 'Ti muovi di una casella in più e il primo colpo di ogni turno toglie più Sangue.', fx: [{ fa: 'vel', n: 1 }, dado(4, 'primo', 'corpo')] },
       sei: { nome: 'Turbine', breve: 'colpisci tutti i vicini', desc: 'Azione bonus: ogni nemico accanto a te subisce 2 dadi da 8, metà se resiste con la Destrezza.', costo: 'bonus', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'DES', dadi: [2, 8], tipo: 'contundente' }] },
       dieci: { t: 'Una volta per turno un attacco sbagliato si ritira da solo.', fx: [{ fa: 'ritira', ogni: 'turno', per: 'corpo' }] } },
 
@@ -58,12 +58,12 @@
       sei: { nome: 'Luce ferma', breve: 'Vita temporanea a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }] },
       dieci: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] } },
     castigo: { classe: 'paladino', nome: 'Voto di castigo', breve: 'Chi ti ha ferito paga.',
-      tre: { t: 'Fai danni in più a chi ti ha ferito in questo scontro.', fx: [dado(6, 'offeso')] },
-      sei: { nome: 'Condanna', breve: '+2d6 a ogni tuo colpo su di lui', desc: 'Azione bonus: condanni un nemico entro 12 caselle. Per tutto lo scontro ogni tuo colpo gli fa 2 dadi da 6 di danni in più.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'segna', dadi: [2, 6] }] },
+      tre: { t: 'Togli più Sangue a chi ti ha ferito in questo scontro.', fx: [dado(6, 'offeso')] },
+      sei: { nome: 'Condanna', breve: '+2d6 a ogni tuo colpo su di lui', desc: 'Azione bonus: condanni un nemico entro 12 caselle. Per tutto lo scontro ogni tuo colpo gli fa 2 dadi da 6 di Sangue in più.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'segna', dadi: [2, 6] }] },
       dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
 
     branco: { classe: 'ranger', nome: 'Branco', breve: 'Non cacci mai da solo.',
-      tre: { t: 'Fai danni in più ai nemici che hanno accanto un tuo compagno.', fx: [dado(4, 'compagno')] },
+      tre: { t: 'Togli più Sangue ai nemici che hanno accanto un tuo compagno.', fx: [dado(4, 'compagno')] },
       sei: { nome: 'Accerchiate', breve: 'vantaggio a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle avete vantaggio sul prossimo attacco.', costo: 'bonus', fai: [{ f: 'mira', chi: 6 }] },
       dieci: { t: 'Una volta per turno chi ferisci resta scoperto: il prossimo compagno che lo attacca ha vantaggio.', fx: [{ fa: 'apre' }] } },
     lungo_tiro: { classe: 'ranger', nome: 'Lungo tiro', breve: 'Il primo a colpire, da lontano.',
@@ -76,16 +76,16 @@
       sei: { nome: 'In piedi', breve: 'rialza tutti i caduti', desc: 'Azione bonus: ogni compagno a terra entro 6 caselle si rialza con Vita pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'cura', chi: 6, x: 1, soloGiu: 1 }] },
       dieci: { t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] } },
     cenere: { classe: 'chierico', nome: 'Parola di cenere', breve: 'La preghiera che brucia.',
-      tre: { t: 'Le tue magie fanno un po\' di danni in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+      tre: { t: 'Le tue magie fanno un po\' di Sangue in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
       sei: { nome: 'Giudizio', breve: 'luce su un\'area', desc: 'Azione: il bersaglio entro 12 caselle e i nemici fino a 2 caselle da lui subiscono 4 dadi da 8 radiosi, metà se resistono con la Destrezza.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 2, su: 'bersaglio', ts: 'DES', dadi: [4, 8], tipo: 'radioso' }] },
       dieci: { t: 'Alle tue magie si resiste peggio (+1 alla Difficoltà).', fx: [{ fa: 'magia_cd', n: 1 }] } },
 
     scriba_scudi: { classe: 'mago', nome: 'Scriba di scudi', breve: 'Hai scritto anche la tua difesa.',
       tre: { t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
       sei: { nome: 'Pagina bianca', breve: 'Vita temporanea a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }] },
-      dieci: { t: 'Il primo colpo che ricevi in ogni scontro fa metà danni.', fx: [{ fa: 'dimezza' }] } },
+      dieci: { t: 'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.', fx: [{ fa: 'dimezza' }] } },
     scriba_roghi: { classe: 'mago', nome: 'Scriba di roghi', breve: 'Ogni pagina finisce in fumo.',
-      tre: { t: 'Le tue magie fanno un po\' di danni in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+      tre: { t: 'Le tue magie fanno un po\' di Sangue in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
       sei: { nome: 'Pagina che brucia', breve: 'fuoco come azione bonus', desc: 'Azione bonus: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 2 dadi da 8 da fuoco, metà se resistono con la Destrezza.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'DES', dadi: [2, 8], tipo: 'fuoco' }] },
       dieci: { t: 'Fai un critico magico con un numero in meno sul dado.', fx: [{ fa: 'critico', per: 'magia' }] } },
 
@@ -96,11 +96,11 @@
     vena_storta: { classe: 'stregone', nome: 'Vena storta', breve: 'Il caso lavora per te. Quasi sempre.',
       tre: { t: 'Il primo attacco magico che sbagli in ogni scontro si ritira da solo.', fx: [{ fa: 'ritira', ogni: 'scontro', per: 'magia' }] },
       sei: { nome: 'Dado rubato', breve: 'ricarica una magia', desc: 'Azione bonus: recuperi la carica magica spesa più alta, fino a metà del tuo livello.', costo: 'bonus', fai: [{ f: 'slot' }] },
-      dieci: { t: 'La prima magia di ogni tuo turno fa danni in più.', fx: [dado(6, 'primo', 'magia')] } },
+      dieci: { t: 'La prima magia di ogni tuo turno toglie più Sangue.', fx: [dado(6, 'primo', 'magia')] } },
 
     patto_sete: { classe: 'warlock', nome: 'Patto della sete', breve: 'Quello che togli a loro resta a te.',
       tre: { t: 'Una volta per turno, quando ferisci un nemico, recuperi un po\' di Vita.', fx: [{ fa: 'cura_colpo', chi: 'me', per: 'tutto' }] },
-      sei: { nome: 'Bevi', breve: 'danni, e metà ti cura', desc: 'Azione: un nemico entro 12 caselle subisce 4 dadi da 8 necrotici, metà se resiste con la Costituzione. Recuperi metà dei danni.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'drena', ts: 'COS', dadi: [4, 8], tipo: 'necrotico' }] },
+      sei: { nome: 'Bevi', breve: 'toglie Sangue, e metà ti cura', desc: 'Azione: un nemico entro 12 caselle subisce 4 dadi da 8 necrotici, metà se resiste con la Costituzione. Recuperi metà dei danni.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'drena', ts: 'COS', dadi: [4, 8], tipo: 'necrotico' }] },
       dieci: { t: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.', fx: [{ fa: 'scorza' }] } },
     patto_coro: { classe: 'warlock', nome: 'Patto del coro', breve: 'Le voci parlano anche a loro.',
       tre: { t: 'Il primo nemico che colpisci in ogni scontro ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_primo' }] },
@@ -112,8 +112,8 @@
       sei: { nome: 'Tutti insieme', breve: 'ispiri tutti i vicini', desc: 'Azione bonus: tu e i compagni entro 6 caselle aggiungete 1 dado da 6 al prossimo tiro per colpire.', costo: 'bonus', fai: [{ f: 'ispira', chi: 6 }] },
       dieci: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] } },
     canto_funebre: { classe: 'bardo', nome: 'Canto funebre', breve: 'Lo canti prima, per risparmiare tempo.',
-      tre: { t: 'Le tue magie fanno un po\' di danni in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
-      sei: { nome: 'Lamento', breve: 'danni e paura in un\'area', desc: 'Azione: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 psichici e, se non resistono con la Saggezza, hanno paura. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
+      tre: { t: 'Le tue magie fanno un po\' di Sangue in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
+      sei: { nome: 'Lamento', breve: 'Sangue e terrore in un\'area', desc: 'Azione: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 psichici e, se non resistono con la Saggezza, hanno paura. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
       dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
 
     custode_nomi: { classe: 'ecomante', nome: 'Custode dei nomi', breve: 'I morti ti seguono perché li chiami per nome.',
@@ -121,17 +121,17 @@
       sei: { nome: 'Appello', breve: 'rialza chi è a terra', desc: 'Azione bonus: tu e i compagni in piedi entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello; quelli a terra si rialzano con altrettanta Vita.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }, { f: 'cura', chi: 6, x: 1, soloGiu: 1, anche: 1 }] },
       dieci: { t: 'La prima volta che cadresti in ogni scontro resti in piedi con 1 di Vita.', fx: [{ fa: 'regge' }] } },
     bocca_vuota: { classe: 'ecomante', nome: 'Bocca vuota', breve: 'Hai smesso di chiederti di chi sia la voce.',
-      tre: { t: 'Quando paghi con la Sanità, ogni Voce che manca ti costa 2 invece di 3.', fx: [{ fa: 'sconto', n: 1 }] },
-      sei: { nome: 'Urlo vuoto', breve: 'danni e paura in un\'area', desc: 'Azione bonus: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 di danni psichici e hanno paura. Chi resiste con la Saggezza subisce metà e non ha paura.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
-      dieci: { t: 'Fai danni in più a chi è sotto metà Vita, anche con il Sussurro.', fx: [dado(8, 'ferito', 'tutto')] } },
+      tre: { t: 'Quando paghi con l\'Eco, ogni Voce che manca ti costa 2 invece di 3.', fx: [{ fa: 'sconto', n: 1 }] },
+      sei: { nome: 'Urlo vuoto', breve: 'Sangue e terrore in un\'area', desc: 'Azione bonus: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 di danni psichici e hanno paura. Chi resiste con la Saggezza subisce metà e non ha paura.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
+      dieci: { t: 'Togli più Sangue a chi è sotto metà Vita, anche con il Sussurro.', fx: [dado(8, 'ferito', 'tutto')] } },
 
     radice: { classe: 'druido', nome: 'Radice', breve: 'Quello che tagliano ricresce.',
       tre: { t: 'Le tue cure ridanno più Vita.', fx: [{ fa: 'cura_piu', n: 3 }] },
       sei: { nome: 'Linfa', breve: 'cura tutti i vicini', desc: 'Azione bonus: tu e i compagni feriti entro 6 caselle recuperate Vita pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'cura', chi: 6, x: 1 }] },
       dieci: { t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', fx: [{ fa: 'ricresce', n: 1 }] } },
     artiglio: { classe: 'druido', nome: 'Artiglio', breve: 'La bestia non è una forma. Sei tu.',
-      tre: { t: 'Ti muovi di una casella in più e i tuoi colpi da vicino fanno un po\' di danni in più.', fx: [{ fa: 'vel', n: 1 }, { fa: 'danno', n: 1, per: 'corpo' }] },
-      sei: { nome: 'Morso', breve: 'un colpo, 3d8 in più', desc: 'Un attacco in mischia che, se va a segno, fa 3 dadi da 8 di danni in più e getta a terra.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [3, 8], prono: 1 }] },
+      tre: { t: 'Ti muovi di una casella in più e i tuoi colpi da vicino fanno un po\' di Sangue in più.', fx: [{ fa: 'vel', n: 1 }, { fa: 'danno', n: 1, per: 'corpo' }] },
+      sei: { nome: 'Morso', breve: 'un colpo, 3d8 in più', desc: 'Un attacco in mischia che, se va a segno, fa 3 dadi da 8 di Sangue in più e getta a terra.', costo: 'attacco', bersaglio: 'nemico', fai: [{ f: 'colpo', dadi: [3, 8], prono: 1 }] },
       dieci: { t: 'I tuoi colpi raggiungono anche un secondo nemico accanto al primo.', fx: [{ fa: 'rimbalzo', n: 1 }] } }
   };
   for (const [id, x] of Object.entries(STRADE)) x.id = id;
@@ -180,7 +180,7 @@
     const lv = c.livello || 1, cd = cdDi(c);
     const ferisci = (o, f, danno) => {
       const ts = CO.tiroSalvezza(o, f.ts, cd, { rng, ...(f.cond ? { contro: f.cond } : {}) }), q = ts.ok ? Math.floor(danno / 2) : danno;
-      const d = H.infliggi(s, c, o, q, f.tipo, eventi, rng, `${o.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${cd}): ${q} danni`);
+      const d = H.infliggi(s, c, o, q, f.tipo, eventi, rng, `${o.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${cd}): ${q} Sangue`);
       if (!ts.ok && f.cond && o.stato === 'attivo' && !(f.cond === 'avvelenato' && (o.immunita || []).includes('veleno'))) {
         CO.aggiungi(o, f.cond, f.cond === 'prono' ? {} : { fonte: c.id, scade: { quando: 'fine', di: o.id } });
         H.emetti(s, eventi, { tipo: 'tratto', id: o.id, parola: COSA[f.cond], testo: `${o.nome} ${COSA[f.cond]}.` });
@@ -215,7 +215,7 @@
         H.colpisci(s, c, t, { ...a, nome: p.nome }, eventi, rng, 'attacco');
         if (t.hp + (t.hpTemp || 0) < prima && t.stato === 'attivo' && !s.finito) {
           const q = R5.tiraDadi(piuDadi(c, f.dadi), { rng }).tot;
-          H.infliggi(s, c, t, q, a.tipoDanno, eventi, rng, `${p.nome}: ${q} danni in più`);
+          H.infliggi(s, c, t, q, a.tipoDanno, eventi, rng, `${p.nome}: ${q} Sangue in più`);
           if (f.prono && t.stato === 'attivo' && !CO.ha(t, 'prono')) { CO.aggiungi(t, 'prono'); H.emetti(s, eventi, { tipo: 'tratto', id: t.id, parola: 'a terra', testo: `${t.nome} finisce a terra.` }); }
         }
       }

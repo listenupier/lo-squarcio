@@ -1,4 +1,4 @@
-/* Campagna v2: la mente dei PG 5e è la Sanità (niente Eco a schermo); sotto metà compare uno Stigma, sotto 20 una follia indefinita. */
+/* Campagna v2: la mente dei PG 5e è l'Eco (niente Eco a schermo); sotto metà compare uno Stigma, sotto 20 una follia indefinita. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -16,7 +16,7 @@ function pg5(S) {
   return S.pgs.p0;
 }
 
-test('sotto metà Sanità compare uno Stigma, una volta sola, con nome dalla lista', () => {
+test('sotto metà Eco compare uno Stigma, una volta sola, con nome dalla lista', () => {
   const S = SQ.nuovaCampagna('T'), p = pg5(S);
   p.san = p.sanMax; p.stigmi = [];
   const perMeta = Math.ceil((p.sanMax / 2 + 1) / 3);
@@ -29,7 +29,7 @@ test('sotto metà Sanità compare uno Stigma, una volta sola, con nome dalla lis
   assert.ok(S.log.some((l) => /Stigma/.test(l.txt)));
 });
 
-test('sotto 20 di Sanità arriva una follia indefinita, una volta sola', () => {
+test('sotto 20 di Eco arriva una follia indefinita, una volta sola', () => {
   const S = SQ.nuovaCampagna('T'), p = pg5(S);
   p.san = 22; p.follieIndefinite = [];
   SQ._.eco(S, p, 1); // -3 → 19
@@ -39,10 +39,10 @@ test('sotto 20 di Sanità arriva una follia indefinita, una volta sola', () => {
   assert.equal(p.follieIndefinite.length, 1);
 });
 
-test('il riepilogo degli effetti parla di Sanità, non di Eco, per i PG 5e', () => {
+test('il riepilogo degli effetti parla di Eco, non di Eco, per i PG 5e', () => {
   const S = SQ.nuovaCampagna('T'), p = pg5(S);
-  assert.equal(SQ.testoMente(p, 2), '−6 Sanità');
-  assert.equal(SQ.testoMente(p, -1), '+3 Sanità');
+  assert.equal(SQ.testoMente(p, 2), '−6 Eco');
+  assert.equal(SQ.testoMente(p, -1), '+3 Eco');
   assert.equal(SQ.testoMente({ eco: 0 }, 2), '+2 Eco');
 });
 

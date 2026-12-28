@@ -75,7 +75,7 @@
     const n = typeof ev.tiro === 'object' ? (ev.tiro.tot != null ? ev.tiro.tot : ev.tiro.totale) : ev.tiro;
     if (n == null) return '';
     const chi = sc && sc.creature && sc.creature[ev.a] ? sc.creature[ev.a].nome : '';
-    const esito = ev.tipo === 'mancato' ? `mancato${chi ? ' ' + chi : ''}` : ev.inflitti ? `${chi ? chi + ' ' : ''}−${ev.inflitti} vita` : ev.colpito ? 'a segno' : 'resiste';
+    const esito = ev.tipo === 'mancato' ? `mancato${chi ? ' ' + chi : ''}` : ev.inflitti ? `${chi ? chi + ' ' : ''}−${ev.inflitti} Sangue` : ev.colpito ? 'a segno' : 'resiste';
     return `${n} · ${esito}`;
   }
 
@@ -101,8 +101,10 @@
   const ASSET = root.SQ_ASSET4 || (typeof require === 'function' ? require('./asset4.js') : { icone: [] });
   for (const i of ASSET.icone) { const [dove, n] = i.split('/'); if (dove === 'poteri') POTERI.add(n); if (dove === 'incantesimi') INCANTESIMI.add(n); }
   const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const OCCHIO = '<i class="sv4-ico sv4-occhio" aria-hidden="true"></i>';
   function iconaPotere(k, nome) {
-    const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca', ges: /sbarra|origlia/.test(k) ? 'porta' : 'cerca' }[String(k || '').split(':')[0]];
+    if (/^(ind:|ges:(occhi|copri|respira))/.test(k || '')) return OCCHIO;
+    const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca', dom: 'scheda', ind: 'cerca', ges: /sbarra|origlia/.test(k) ? 'porta' : 'cerca' }[String(k || '').split(':')[0]];
     if (dove) return `<img class="sv4-ico" src="art/icone/menu/${dove}.svg" alt="" width="24" height="24">`;
     const dono = (root.SQ_DONI5E || (typeof require === 'function' ? require('./dnd5e/doni5e.js') : null))?.def(String(k || '').slice(4));
     if (dono) return `<img class="sv4-ico" src="${ICO_POT}${dono.icona}.svg" alt="" width="24" height="24">`;
@@ -163,6 +165,9 @@
   function pannelloArmi(v) {
     return (v.armi || []).map((a) => `<button type="button" class="sv4-voce sv4-pot sv4-armi" data-u="s5e:arm:${e(a.id)}" aria-pressed="${!!a.mano}">${figArma(a)}<span class="sv4-et">${nomeArma(a)}<small>${a.mano ? 'in mano' : a.tratto ? e(a.tratto.n) : ''}</small></span></button>`).join('');
   }
+  function scopo(x) {
+    return `<p class="sv4-scopo-t">${e(x.testo)}</p>${x.onore ? '<p>Alla fine lo giudicano gli altri.</p>' : `<p>Fatto ${x.fatto} di ${x.serve}. Se ci riesci perdi un trauma.</p>`}<p>Non dirlo a nessuno. Potete vincere lo stesso.</p>`;
+  }
   function azioni(v, div, pan, ctx) {
     const r = v.risorse || {};
     if (ctx.ultimo) return '<div class="sv4-lista"><p class="sv4-nota">Il dado sta ancora rotolando.</p></div>';
@@ -192,6 +197,7 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     const altri = div.prioritarie.filter((a) => !a.dono);
     const inVista = altri.length > 0 && altri.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
+${v.scopo ? `<button type="button" class="sv4-voce sv4-scopo" data-u="s5e_pannello:scopo" aria-pressed="${pan === 'scopo'}">${OCCHIO}<span class="sv4-et">Il tuo scopo<small>segreto, tocca per leggere</small></span></button>` : ''}
 ${luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : ''}
 ${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
@@ -259,7 +265,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}${v.borsa || ''}</span>
  <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${v.luogo && !v.esito ? strisciaFasi(ctx.fase || 'eroi') : ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
- ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span>${r.gesto === undefined ? '' : `<span class="${r.gesto ? '' : 'speso'}">Gesto</span>`}</div>` : '<div class="sv4-ris"></div>'}
+ ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span>${r.gesto === undefined ? '' : `<span class="${r.gesto ? '' : 'speso'}">Gesto</span>`}${v.luogo && v.luogo.indizi ? `<span class="sv4-ind">${v.luogo.indizi === 1 ? '1 indizio' : v.luogo.indizi + ' indizi'}</span>` : ''}</div>` : '<div class="sv4-ris"></div>'}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>
 </header>
 <aside class="sv4-gruppo"><div id="fascia5e-slot"></div></aside>
@@ -275,11 +281,14 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
  <div class="sv4-nem-riga">${nemTxt}</div>
  ${!v.esito && v.tuoTurno && ctx.div.manovre.length ? `<div class="sv4-pc-altro"><b>Altro</b>${pannelloAltro(ctx.div, v)}${ctx.zaino ? `<button type="button" class="sv4-voce sv4-pc-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><span>Zaino</span></button>` : ''}</div>` : ''}
 </footer>
-${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan === 'zaino' && ctx.zaino ? foglio('zaino', 'Zaino', ctx.zaino) : ''}${pan === 'alleato' && ctx.alleato ? foglio('alleato', e(v.turnoDi || 'Alleato'), ctx.alleato) : ''}
+${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan === 'zaino' && ctx.zaino ? foglio('zaino', 'Zaino', ctx.zaino) : ''}${pan === 'scopo' && v.scopo ? foglio('scopo', `Lo scopo di ${e(v.scopo.nome)}`, scopo(v.scopo)) : ''}${pan === 'alleato' && ctx.alleato ? foglio('alleato', e(v.turnoDi || 'Alleato'), ctx.alleato) : ''}
 </div>`;
   }
 
-  const SQ_SCONTRO_V4 = { vista, ordine, prossimiEroi, titolo, cartelli, chiaveFase, nemicoInVista, ultimoTiro, guida, finito, cheFa, iconaPotere, ICONE, SPIEGA };
+  /* le cose grosse successe da poco (un crollo, l'obiettivo che si scopre): un cartello ciascuna, una volta sola */
+  const avvisiNuovi = (v, visto) => ((v && v.luogo && v.luogo.avvisi) || []).filter((a) => a.n > visto).map((a) => ({ fase: a.tipo, sopra: '', titolo: a.titolo, testo: a.testo }));
+
+  const SQ_SCONTRO_V4 = { avvisiNuovi, vista, ordine, prossimiEroi, titolo, cartelli, chiaveFase, nemicoInVista, ultimoTiro, guida, finito, cheFa, iconaPotere, ICONE, SPIEGA };
   if (typeof module !== 'undefined' && module.exports) module.exports = SQ_SCONTRO_V4;
   else root.SQ_SCONTRO_V4 = SQ_SCONTRO_V4;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

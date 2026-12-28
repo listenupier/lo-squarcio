@@ -738,10 +738,10 @@ nav.tabs .dot{background:var(--crimson-l);box-shadow:0 0 0 2px var(--bg-0),0 0 8
  .arena-ai{position:static;order:2;margin:6px 0 0}
  .carta-nemico5e{top:calc(62px + env(safe-area-inset-top));bottom:auto;transform-origin:50% 0;max-height:46vh}
 }
-/* scheda 5e: seconda barra = Sanità (osso), sotto quella della vita (cremisi) */
+/* scheda 5e: seconda barra = Eco (osso), sotto quella della vita (cremisi) */
 .bar.sanita{margin-top:5px;height:6px}
 .bar.sanita i{background:linear-gradient(90deg,#4a4a50,#cfc8bc)}
-/* medaglione della compagnia: il ritratto resta dentro il cerchio; sotto, la Sanità come barra d'osso */
+/* medaglione della compagnia: il ritratto resta dentro il cerchio; sotto, l'Eco come barra d'osso */
 .pedina .anello .pg-wrap{border-radius:50%}
 .pedina .anello .pg-slot{border-radius:50%;overflow:hidden}
 .pedina .anello .pg-slot>.art-img{border-radius:50%;object-position:50% 25%}

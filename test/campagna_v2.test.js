@@ -15,7 +15,7 @@ test('ogni vai porta a una scena esistente',()=>{
   assert.ok(!e.vai||['continua','fine_capitolo','fine_campagna'].includes(e.vai)||C.SCENE[e.vai],`${s.id} -> ${e.vai}`);
  for(const cap of C.CAP){for(const k of [cap.apertura,cap.chiusura,...(cap.chiave||[]).map(x=>x.scena)])assert.ok(C.SCENE[k],cap.id+' '+k)}
 });
-/* Atto I (C01-C08) deve scorrere senza blocchi. Negli atti II-III la Sanità può sterminare il gruppo a metà scena:
+/* Atto I (C01-C08) deve scorrere senza blocchi. Negli atti II-III l'Eco può sterminare il gruppo a metà scena:
    è bilanciamento ancora da fare, contato a parte (wipeTardi) e non fa fallire il test. */
 test('campagne simulate v2: atto I senza blocchi',()=>{
  const esiti={capitoli:0,finali:0,morti:0,blocchi:0,scene:new Set()};

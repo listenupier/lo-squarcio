@@ -1,4 +1,4 @@
-// La Sanità degli altri non arriva sui telefoni, ma chi prende il tavolo ritrova tutto
+// L'Eco degli altri non arriva sui telefoni, ma chi prende il tavolo ritrova tutto
 const test = require('node:test');
 const assert = require('node:assert/strict');
 globalThis.SQ_DATA = require('../js/data.js');
@@ -18,7 +18,7 @@ function tavolo() {
   return S;
 }
 
-test('ognuno riceve solo la sua Sanità, e lo stato vero non cambia', () => {
+test('ognuno riceve solo la suo Eco, e lo stato vero non cambia', () => {
   const S = tavolo(); L5.avvia(S, [[comuni(0)[0].id]], 'evento', { seed: 3 });
   const prima = JSON.stringify(S), C = SG.perTelefono(S, 'd1');
   assert.equal(JSON.stringify(S), prima);

@@ -18,6 +18,7 @@
   const SR = () => req('./dnd5e/strati5e.js', 'SQ_STRATI5E');
   const OB = () => req('./dnd5e/obiettivi5e.js', 'SQ_OBIETTIVI5E');
   const MC = () => req('./dnd5e/mosse-capi5e.js', 'SQ_MOSSE5E');
+  const FE = () => req('./dnd5e/ferite5e.js', 'SQ_FERITE5E');
   const ES = () => req('./dnd5e/esplora5e.js', 'SQ_ESPLORA5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
@@ -114,7 +115,8 @@
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
     const tutti = listaNemici(S, lista, attivi, rng, origine);
     const meno = va ? (va.nemiciInMeno || 0) + (attivi.length === 1 ? va.menoDaSolo || 0 : 0) : 0;
-    const nem = meno ? tutti.slice(0, Math.max(1, tutti.length - meno)) : tutti;
+    const nem = meno ? tutti.slice(0, Math.max(1, tutti.length - meno)) : tutti.slice(), xpPieni = luogo ? nem.slice() : null;
+    if (luogo) nem.length = Math.min(nem.length, ES().quanti(luogo, attivi.length)); // quasi vuoto: gli altri arrivano dopo, annunciati
     // scontri a stanze: i nemici aspettano dietro le porte, e in fondo alla lista c'è chi salirà dalla botola
     const esplora = luogo ? ES().stato(luogo, mappa, attivi.length, rng) : null, inAttesa = nem.length;
     if (luogo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < ES().ARRIVI(attivi.length); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
@@ -149,9 +151,10 @@
       if (!luogo) creature.push(c);
       else if (i >= inAttesa) esplora.arrivi.push(c);
       else { const l = Object.values(esplora.nascosti).find((x) => x.some((o) => o.id === c.id)); l[l.findIndex((o) => o.id === c.id)] = c; }
-      if (i < inAttesa) totaleXp += xpPerGs(scheda.cr);
+      if (!luogo && i < inAttesa) totaleXp += xpPerGs(scheda.cr);
       st.nemici.push({ id: n.id, elite: n.elite });
     });
+    if (luogo) totaleXp = xpPieni.reduce((t, n) => { const v = NV2().scheda(n.id); return t + (v ? xpPerGs(v.cr) : 0); }, 0); // l'esperienza resta quella dello scontro intero
     // alleato di una scelta passata (js/content/bivi_v2.js): sta dalla parte del gruppo, lo muove il gioco
     const al = va && va.alleato;
     if (al) {
@@ -439,10 +442,15 @@
       if (mano) p.armi = [mano, ...p.armi.filter((x) => x !== mano)];
       if (Number.isFinite(c.san)) p.san = c.san;
       if (Array.isArray(c.follieIndefinite)) p.follieIndefinite = [...c.follieIndefinite];
+      p.ferite = [...(c.ferite || [])];
+      if (Number.isFinite(c.san)) p.san = FE().sollievo(c);
       if (c.tenaciaUsata) p.tenaciaUsata = true; // orco: torna con il riposo lungo (rules.js, slotRipristina)
       p.condizioni = [];
-      if (c.stato === 'perduto') {
-        // SAN a 0: la mente si spezza. Il personaggio viene riportato in superficie in catatonia e riparte con poca Sanità.
+      if (c.fuori) { // fuori fino a fine capitolo: il campo lo rimette in piedi (campagna.js, iniziaCapitolo)
+        p.stato = 'recuperato';
+        p.hp = Math.max(1, p.hp);
+      } else if (c.stato === 'perduto') {
+        // SAN a 0: la mente si spezza. Il personaggio viene riportato in superficie in catatonia e riparte con poco Eco.
         p.stato = 'recuperato';
         p.hp = Math.max(1, p.hp);
         p.san = Math.max(5, Math.round((p.sanMax || 50) * 0.1));
@@ -471,6 +479,9 @@
     const mio = !!chi;
     // chi sta agendo nello stesso momento (vuoto se si gioca uno alla volta)
     v.insieme = s.insieme ? CB().blocco(s).map((id) => s.creature[id].nome) : [];
+    // lo scopo di chi è impazzito: solo sul suo telefono. Se un telefono tiene più eroi, solo quello di chi sta giocando
+    const miei = dev == null ? [] : Object.values(s.creature).filter((c) => c.scopo && S.pgs[c.id] && S.pgs[c.id].owner === dev), folle = miei.find((c) => att && c.id === att.id) || miei[0];
+    v.scopo = folle ? { nome: folle.nome, ...FE().scopo(folle) } : null;
     v.tuoTurno = mio;
     v.turnoDiMio = mio;
     v.turnoDiPg = !!pg && !st.scontro.finito;
