@@ -79,13 +79,13 @@
     ramo_esilio: { n: 'Ramo d\'Esilio', posto: 'arma', base: 'arco_lungo', rar: 3, per: { razza: ['elfo'] },
       fx: [dado(4, 'primo')], aff: [{ fa: 'vantaggio', se: 'nuovo' }],
       t: `Le spine restano dentro: il primo colpo di ogni tuo turno fa ${d(4)} di Sangue in più.`, ta: 'il tuo primo attacco contro ogni nemico ha vantaggio.' },
-    chiodo_storto: { n: 'Chiodo Storto', posto: 'arma', base: 'spada_corta', rar: 3, per: { razza: ['halfling'] },
+    chiodo_storto: { n: 'Chiodo Storto', posto: 'arma', base: 'spada_corta', rar: 3, per: { razza: ['halfling', 'goblin'] },
       fx: [dado(4, 'grande')], aff: [{ fa: 'ritira', ogni: 'turno' }],
       t: `${d(4)} di Sangue in più a capi e nemici grandi.`, ta: 'la fortuna è storta dalla tua parte: una volta per turno, un attacco sbagliato si ritira da solo.' },
     cenere_casa: { n: 'Cenere di Casa', posto: 'arma', base: 'spadone', rar: 3, per: { razza: ['tiefling'] },
       fx: [{ fa: 'tipo', tipo: 'fuoco' }, dado(4, 'primo')], aff: [dado(4, 'primo'), { fa: 'resiste', tipi: ['fuoco'] }],
       t: `Brucia ancora: i danni sono da fuoco e il primo colpo di ogni turno fa ${d(4)} in più.`, ta: `quel dado raddoppia, e il fuoco ti fa metà male.` },
-    mazza_di_ceppi: { n: 'Ceppo Spezzato', posto: 'arma', base: 'mazza', rar: 3, per: { razza: ['orco', 'goliath'] },
+    mazza_di_ceppi: { n: 'Ceppo Spezzato', posto: 'arma', base: 'mazza', rar: 3, per: { razza: ['orco', 'goliath', 'hobgoblin'] },
       fx: [], aff: [{ fa: 'ancora' }], mossa: ['Sciogli le catene', 'Riavvolgi le catene'],
       forme: [{ n: 'Avvolta', t: `Il primo colpo del turno fa ${d(4)} di Sangue in più.`, fx: [dado(4, 'primo')] },
         { n: 'Sciolta', t: 'Il primo colpo del turno incatena il nemico a te: nel suo turno non si muove, e se attacca un altro ha svantaggio. Anche tu smetti di muoverti. I capi e i giganti spezzano la catena.', fx: [{ fa: 'incatena' }] }],
@@ -96,7 +96,7 @@
     prima_scaglia: { n: 'Prima Scaglia', posto: 'scudo', base: 'scudo', rar: 3, per: { razza: ['dragonide'] },
       fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'ritorsione', n: 2, tipo: 'fuoco' }],
       t: 'Uno scudo che dà +3 alla Classe Armatura invece di +2.', ta: 'la scaglia si scalda: chi ti ferisce da vicino subisce danni da fuoco.' },
-    due_sponde: { n: 'Due Sponde', posto: 'arma', base: 'stocco', rar: 3, per: { razza: ['mezzelfo', 'aasimar'] },
+    due_sponde: { n: 'Due Sponde', posto: 'arma', base: 'stocco', rar: 3, per: { razza: ['mezzelfo', 'aasimar', 'changeling'] },
       fx: [dado(4, 'compagno')], aff: [{ fa: 'spalla', n: 2 }],
       t: `${d(4)} di Sangue in più ai nemici che hanno accanto un tuo compagno.`, ta: '+2 alla Classe Armatura quando hai un compagno accanto.' },
 
@@ -360,11 +360,15 @@
   const svantaggio = (att, bers) => (CO.trova(att, 'incatenato').some((x) => x.fonte !== bers.id) ? 'è incatenato a un altro' : di(bers, 'sfugge').length && !((bers.usiSpeciali || {}).cercato || []).includes(att.id) ? 'non ricorda dove sei' : null);
   const critico = (att, attacco) => di(att, 'critico').filter((e) => riguarda(e, attacco)).length;
   // compagni protetti da chi sta accanto, e chi si copre le spalle
+  // pregi e difetti delle armature: contro quali colpi si è più, o meno, protetti
+  const diTipo = (t) => (b, a) => Boolean(a) && a.tipoDanno === t;
+  const CA_SE = { lontano: (b, a) => Boolean(a) && a.tipo === 'distanza', tagliente: diTipo('tagliente'), perforante: diTipo('perforante'), contundente: diTipo('contundente'), uno: (b, a, creature) => vicini(creature, b, 'mostri').length === 1 };
   const caInPiu = (bers, creature, attacco) => {
     if (bers.lato !== 'pg') return 0;
     const amici = vicini(creature, bers, bers.lato);
     return amici.reduce((t, o) => t + somma(o, 'guardia'), 0) + (amici.length ? somma(bers, 'spalla') : 0) + (CO.ha(bers, 'in_guardia') ? 1 : 0) + (attacco && attacco.tipo === 'mischia' ? di(bers, 'para').filter((e) => conArma(voce(e.id), inMano(bers))).reduce((t, e) => t + e.n, 0) : 0) - (bers.scudoGiu ? 2 : 0)
       + di(bers, 'chiusa').filter((e) => (inMano(bers) || {}).speciale === e.id).reduce((t, e) => t + e.n, 0)
+      + di(bers, 'ca_se').filter((e) => CA_SE[e.se](bers, attacco, creature)).reduce((t, e) => t + e.n, 0)
       - (di(bers, 'accerchiato').length && vicini(creature, bers, 'mostri').length >= 2 ? 1 : 0);
   };
 

@@ -36,20 +36,20 @@ test('gli abiti seguono ogni corpo: niente punte, piedi a terra, pesi giusti', (
 test('le armature si vedono addosso a ogni corpo, stanno nel conto dei triangoli e non si sovrappongono agli abiti', async () => {
   await P.pronto3d();
   let n = 0;
-  for (const [armatura, segno] of [['armatura_piastre', 'piastre_busto'], ['cuoio_borchiato', 'cuoio_busto']]) for (const volti of [false, true]) {
+  for (const [armatura, segno, elmo] of [['armatura_piastre', 'piastre_busto', 1], ['cuoio_borchiato', 'cuoio_busto'], ['armatura_cuoio', 'conciato'], ['giaco_maglia', 'giaco'], ['corazza_scaglie', 'scaglie'], ['corazza_piastre', 'petto'], ['mezza_piastra', 'mezza_spalla', 1], ['cotta_maglia', 'cotta', 1], ['corazza_strisce', 'strisce', 1]]) for (const volti of [false, true]) {
     if (volti) P.volti = true;
     try {
       tutti((x) => {
         if (x.veste) return;
         const a = { ...x, armatura }, c = P.veste(a, R.ricetta(a), 1), nomi = c.pezzi.map((p) => p.nome), dove = JSON.stringify(a);
         assert.ok(nomi.includes(segno), dove); assert.ok(!nomi.some((p) => ['pettorale', 'spallacci', 'mantello_lungo', 'mantello_corto'].includes(p)), dove + nomi);
-        if (armatura === 'armatura_piastre') { assert.equal(nomi.includes('piastre_elmo'), a.razza !== 'dragonide', dove); if (a.razza !== 'dragonide') assert.ok(!nomi.some((p) => /^capelli|^cappuccio/.test(p)), dove + nomi); }
+        if (elmo) { assert.equal(nomi.some((p) => /_elmo$|^cotta_cappuccio$/.test(p)), a.razza !== 'dragonide', dove); if (a.razza !== 'dragonide') assert.ok(!nomi.some((p) => /^capelli|^cappuccio/.test(p)), dove + nomi); }
         const g = P.monta(corpo(c.corpo), [{ pezzo: pezzo('corpo') }, ...c.pezzi.map((p) => ({ ...p, pezzo: pezzo(p.nome) }))]);
         assert.ok(g.ind.length / 3 < 32000, dove + ' triangoli ' + g.ind.length / 3); n++;
       });
     } finally { delete P.volti; }
   }
-  assert.equal(n, 2 * 2 * Object.keys(R.RAZZE).length * 2 * 13);
+  assert.equal(n, 9 * 2 * Object.keys(R.RAZZE).length * 2 * 13);
 });
 test('le mosse valgono per ogni corpo: ossa complete e mani che arrivano dove devono', () => {
   for (const razza of Object.keys(R.RAZZE)) for (const s of 'mf') {

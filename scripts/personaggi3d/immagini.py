@@ -22,6 +22,9 @@ PELLI = {
     'goliath_m': (MEZZO, .22, (128, 131, 138), .60, .54), 'goliath_f': (DONNA_M, .22, (134, 137, 143), .60, .57),
     'aasimar_m': (LISCIO, .34, (190, 184, 184), .45, .68), 'aasimar_f': (DONNA, .34, (194, 186, 186), .45, .70),
     'duergar_m': (MEZZO, .16, (96, 97, 110), .66, .44), 'duergar_f': (DONNA_M, .16, (102, 102, 114), .66, .47),
+    'goblin_m': (MEZZO, .30, (108, 110, 78), .68, .60), 'goblin_f': (DONNA_M, .30, (116, 117, 84), .66, .63),
+    'hobgoblin_m': (MEZZO, .40, (142, 76, 56), .64, .62), 'hobgoblin_f': (DONNA_M, .40, (148, 82, 62), .62, .66),
+    'changeling_m': (LISCIO, .14, (182, 180, 184), .62, .66), 'changeling_f': (DONNA, .14, (186, 183, 188), .62, .68),
     'dragonide_m': (MEZZO, .20, (108, 94, 66), .70, .82), 'dragonide_f': (DONNA_M, .20, (108, 94, 66), .70, .84),
 }
 
@@ -116,6 +119,6 @@ def pelle(n, FUORI, lato=1024):
     f, sat, verso, quanto, lum = PELLI[n]; a = np.array(Image.open(SISTEMA + f).convert('RGB').resize((lato, lato), Image.LANCZOS)).astype('f4')
     g = luce(a)[..., None]; a = g + (a - g) * sat; v = np.array(verso, 'f4'); a = a * (1 - quanto) + quanto * v * (g / g.mean()); a *= lum
     if not n.startswith('dragonide'): a = volto.dipingi(a * 1.14, n, rumore) # la mappa e' buia: il viso deve staccare
-    if n[:3] in ('orc', 'tie', 'dra', 'gol', 'due'): a *= (1 + .07 * rumore(lato, 12, 9))[..., None]
+    if n[:3] in ('orc', 'tie', 'dra', 'gol', 'due', 'gob', 'hob'): a *= (1 + .07 * rumore(lato, 12, 9))[..., None]
     if n.startswith('dragonide'): a = scaglie(a * 1.35, lato)
     salva(np.uint8(np.clip(curva(a, 1.12, 110), 0, 255)), f'{FUORI}pelle/{n}.webp', 86)

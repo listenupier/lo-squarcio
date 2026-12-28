@@ -8,6 +8,7 @@ const D5 = require('../js/dnd5e/data5e.js');
 const R5 = require('../js/dnd5e/rules5e.js');
 const G = require('../js/dnd5e/griglia5e.js');
 const NV = require('../js/dnd5e/nemici-v2.js');
+const IA = require('../js/dnd5e/ia-mostri5e.js');
 const DEMO = require('../js/scontro5e-demo.js');
 const RZ = require('../js/dnd5e/razze5e.js');
 
@@ -157,9 +158,57 @@ test('duergar: si fa grande fino alla fine dello scontro, e la paura lo prende m
 });
 
 test('ogni razza ha qualcosa che si usa al tavolo, e il testo del potere dice le stesse cose della scheda', () => {
-  for (const r of ['goliath', 'aasimar', 'duergar']) {
+  for (const r of ['goliath', 'aasimar', 'duergar', 'goblin', 'hobgoblin', 'changeling']) {
     assert.equal(RZ.poteri(r).length, 1, r);
     const t = D5.RAZZE[r].tratti.find((x) => x.id === RZ.poteri(r)[0].id);
     assert.ok(t && t.nome === RZ.poteri(r)[0].nome, r);
   }
+});
+
+test('goblin: sguscia via senza farsi colpire quante volte vuole; il primo colpo a segno fa più male, una volta sola', () => {
+  const g = eroe('goblin'), n = nemico(5, 4), s = scontro([g, n]);
+  assert.equal(g.taglia, 'piccola');
+  assert.ok(CB.azione(s, { tipo: 'potere', id: 'sgusciare' }).ok);
+  assert.deepEqual([s.turno.disimpegno, s.turno.azione, s.turno.bonus], [true, true, false]);
+  assert.ok(CB.azione(s, { tipo: 'muovi', x: 2, y: 4 }, { rng: () => 0.9 }).eventi.every((e) => e.tipo !== 'opportunita'));
+  const h = eroe('goblin'), m = nemico(5, 4), t = scontro([h, m]);
+  const colpo = () => { const prima = m.hp; t.turno.azione = true; t.turno.attacchiRimasti = 0; CB.azione(t, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.9 }); return prima - m.hp; };
+  const primo = colpo();
+  assert.equal(primo - colpo(), 6);
+});
+
+test('hobgoblin: al suo ordine colpisce chi ha il nemico a portata; senza nessuno non si spende niente', () => {
+  const h = eroe('hobgoblin', 1, 1), b = eroe('umano', 6, 4, { id: 'b', nome: 'Bice' }), n = nemico(5, 4), s = scontro([h, b, n]);
+  b.reazione = true;
+  const r = CB.azione(s, { tipo: 'potere', id: 'ordine_secco', bersaglio: 'm1' }, { rng: () => 0.9 });
+  assert.ok(r.ok, r.errore);
+  assert.ok(n.hp < 200 && r.eventi.some((e) => e.tipo === 'attacco' && e.da === 'b' && e.a === 'm1'));
+  assert.deepEqual([b.reazione, h.poteri.ordine_secco, s.turno.azione, s.turno.bonus], [false, 1, true, false]);
+  const k = eroe('hobgoblin', 1, 1), lontano = eroe('umano', 1, 2, { id: 'b' }), t = scontro([k, lontano, nemico(5, 4)]);
+  assert.equal(CB.azione(t, { tipo: 'potere', id: 'ordine_secco', bersaglio: 'm1' }, { rng: () => 0.9 }).errore, 'nessuno_a_portata');
+  assert.equal(t.turno.bonus, true);
+});
+
+test('hobgoblin: con un compagno accanto ha 1 di Difesa in più', () => {
+  const h = eroe('hobgoblin'), b = eroe('umano', 4, 5, { id: 'b' });
+  assert.deepEqual([RZ.difesa(h, [h, b]), RZ.difesa(h, [h]), RZ.difesa(b, [h, b])], [1, 0, 0]);
+});
+
+test('changeling: con la faccia rubata nessuno lo sceglie finché non attacca o finché non torna il suo turno', () => {
+  const c = eroe('changeling'), b = eroe('umano', 8, 4, { id: 'b' }), n = nemico(5, 4), s = scontro([c, b, n]);
+  assert.ok(['inganno', 'persuasione'].every((a) => RZ.competenze('changeling', []).includes(a)));
+  assert.ok(CB.azione(s, { tipo: 'potere', id: 'faccia_rubata' }).ok);
+  assert.ok(CO.ha(c, 'invisibile'));
+  assert.equal(CB.azione(s, { tipo: 'potere', id: 'faccia_rubata' }).ok, false);
+  const r = CB.azione(s, { tipo: 'attacca', bersaglio: 'm1' }, { rng: () => 0.5 });
+  assert.equal(r.eventi.find((e) => e.tipo === 'attacco').tiro.dadi.length, 2);
+  assert.ok(r.eventi.some((e) => e.tipo === 'rivelato' && /riconoscono/.test(e.testo)));
+  assert.equal(CO.ha(c, 'invisibile'), false);
+  const d = eroe('changeling'), t = scontro([d, nemico(5, 4)]);
+  CB.azione(t, { tipo: 'potere', id: 'faccia_rubata' });
+  CB.azione(t, { tipo: 'fine' }, { rng: () => 0.5 });
+  const ev = IA.giocaTurno(t, { rng: () => 0.5 });
+  assert.ok(!(ev.eventi || ev).some((e) => e.tipo === 'attacco' && e.a === 'a'), 'nessuno lo attacca');
+  assert.equal(CB.attivo(t).id, 'a');
+  assert.equal(CO.ha(d, 'invisibile'), false);
 });

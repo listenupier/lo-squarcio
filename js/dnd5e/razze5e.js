@@ -10,7 +10,7 @@
   const MENTALI = ['INT', 'SAG', 'CAR'];
 
   const RESISTE = { nano: 'veleno', tiefling: 'fuoco', dragonide: 'freddo', aasimar: 'necrotico' };
-  const PICCOLE = ['halfling', 'gnomo'];
+  const PICCOLE = ['halfling', 'gnomo', 'goblin'];
   // contro quali condizioni si tirano due dadi
   const CONTRO = { nano: 'avvelenato', halfling: 'spaventato', duergar: 'spaventato' };
 
@@ -27,7 +27,13 @@
     aasimar: [{ id: 'tocco_chiaro', nome: 'Tocco chiaro', lv: 1, costo: 'bonus', usi: () => 1, bersaglio: 'alleato', raggio: 1, breve: 'ridà Vita a chi è accanto',
       desc: 'Azione bonus: tu o un compagno accanto recuperate 2 dadi da 4 di Vita (uno in più ai livelli 5, 9, 13 e 17). Rialza anche chi è caduto.' }],
     duergar: [{ id: 'farsi_grande', nome: 'Farsi grande', lv: 1, costo: 'bonus', usi: () => 1, breve: '1 dado da 4 in più a ogni colpo',
-      desc: 'Azione bonus: cresci di una testa fino alla fine dello scontro. Ogni tuo colpo con le armi fa 1 dado da 4 di danni in più.' }]
+      desc: 'Azione bonus: cresci di una testa fino alla fine dello scontro. Ogni tuo colpo con le armi fa 1 dado da 4 di danni in più.' }],
+    goblin: [{ id: 'sgusciare', nome: 'Sgusciare', lv: 1, costo: 'bonus', breve: 'te ne vai senza farti colpire',
+      desc: 'Azione bonus: per questo turno nessuno può colpirti mentre ti allontani. Si può fare a ogni turno.' }],
+    hobgoblin: [{ id: 'ordine_secco', nome: 'Ordine secco', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', breve: 'un compagno lo colpisce subito',
+      desc: 'Azione bonus: indichi un nemico. Il compagno che lo ha a portata della sua arma da mischia lo colpisce subito, e per questo giro non può reagire.' }],
+    changeling: [{ id: 'faccia_rubata', nome: 'Faccia rubata', lv: 1, costo: 'bonus', usi: () => 1, breve: 'per un giro ti credono dei loro',
+      desc: 'Azione bonus: prendi la faccia di un nemico. Fino al tuo prossimo turno non ti attaccano e il tuo primo attacco ha vantaggio, poi ti riconoscono.' }]
   };
   const poteri = (razza) => POTERI[razza] || [];
 
@@ -37,6 +43,7 @@
     const c = D5.CLASSI[classe] || {};
     const altre = [...(c.abilitaScelta || []), 'percezione', 'persuasione', 'intuizione'].filter((a) => D5.ABILITA[a]);
     if (razza === 'elfo' && !out.includes('percezione')) out.push('percezione');
+    if (razza === 'changeling') for (const a of ['inganno', 'persuasione']) if (!out.includes(a)) out.push(a);
     let n = { umano: 1, mezzelfo: 2 }[razza] || 0;
     for (const a of altre) if (n > 0 && !out.includes(a)) { out.push(a); n -= 1; }
     return out;
@@ -57,6 +64,12 @@
   }
 
   const iniziativa = (c) => (c.razza === 'umano' ? pb(c.livello) : 0);
+  // Hobgoblin: la fila tiene. creature = tutte quelle dello scontro
+  const difesa = (c, creature) => (c.razza === 'hobgoblin' && (creature || []).some((o) => o.id !== c.id && o.lato === c.lato && o.stato === 'attivo' && Math.max(Math.abs(o.x - c.x), Math.abs(o.y - c.y)) <= 1) ? 1 : 0);
+  // Hobgoblin: chi può colpire al suo ordine. Fra quelli a portata va chi ha più probabilità di far male
+  const agliOrdini = (s, c, t) => Object.values(s.creature).filter((o) => o.id !== c.id && o.lato === c.lato && o.stato === 'attivo' && o.reazione !== false)
+    .map((o) => ({ o, a: (o.attacchi || []).find((a) => a.tipo === 'mischia' && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (a.portata || 1)) }))
+    .filter((q) => q.a).sort((p, q) => q.a.bonus - p.a.bonus || (p.o.id < q.o.id ? -1 : 1))[0] || null;
   const fortunato = (c) => Boolean(c) && c.razza === 'halfling';
   // due dadi su questo tiro per resistere? contro = condizione da cui ci si difende
   const vantaggioTs = (c, stat, contro) => (c.razza === 'gnomo' && MENTALI.includes(stat)) || Boolean(contro && CONTRO[c.razza] === contro);
@@ -80,7 +93,7 @@
   }
   const dadiSoffio = (l) => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 
-  const SQ_RAZZE5E = { POTERI, poteri, competenze, applica, iniziativa, fortunato, vantaggioTs, ispirazione, regge, dadiSoffio, pb };
+  const SQ_RAZZE5E = { POTERI, poteri, competenze, applica, iniziativa, difesa, agliOrdini, fortunato, vantaggioTs, ispirazione, regge, dadiSoffio, pb };
   if (isNode) module.exports = SQ_RAZZE5E;
   else root.SQ_RAZZE5E = SQ_RAZZE5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -18,12 +18,18 @@ RAZZE = {
     'aasimar': dict(metri=1.80, massa=.42, muscoli=.68, det={'head/head-oval': .5, 'cheek/x-cheek-bones-incr': .5, 'nose/nose-scale-horiz-decr': .3, 'chin/chin-width-decr': .2}),
     'duergar': dict(metri=1.36, massa=.56, muscoli=1., det={'nose/nose-scale-vert-incr': .5, 'nose/nose-hump-incr': .4, 'forehead/forehead-trans-forward': .7, 'cheek/x-cheek-bones-incr': .9, 'chin/chin-width-incr': .3, 'neck/neck-scale-horiz-incr': .5},
                     lungo=dict(coscia=.68, gamba=.66, piede=1.02, busto=.90, braccio=.86, avamb=.88, mano=1.12, testa=1.22), grosso=dict(coscia=1.0, gamba=1.02, busto=1.04, bacino=1.0, braccio=1.06, avamb=1.10)),
+    # terzo gruppo (28 dic): Goblin, Hobgoblin, Changeling
+    'goblin': dict(punte=(1.15, -.30, .55), metri=1.24, massa=.50, muscoli=.70, vecchio=.55, det={'ears/x-ear-shape-pointed': 1.6, 'ears/x-ear-scale-vert-incr': .8, 'ears/x-ear-scale-incr': .4, 'ears/x-ear-rot-backward': .5, 'ears/x-ear-wing-incr': .8, 'nose/nose-scale-vert-incr': 1.1, 'nose/nose-scale-depth-incr': 1.5, 'nose/nose-hump-incr': 1.2, 'nose/nose-point-down': 1., 'nose/nose-volume-incr': .6, 'chin/chin-prominent-incr': .7, 'chin/chin-width-decr': .4, 'cheek/x-cheek-bones-incr': .8, 'mouth/mouth-scale-horiz-incr': .8, 'forehead/forehead-scale-vert-decr': .5},
+                   lungo=dict(coscia=.66, gamba=.68, piede=1.14, busto=.80, braccio=.88, avamb=.92, mano=1.18, testa=1.22), grosso=dict(coscia=.88, gamba=.90, busto=.92, bacino=.94, braccio=.92, avamb=1.0)),
+    'hobgoblin': dict(punte=(.38, -.05, .28), metri=1.80, massa=.54, muscoli=.92, vecchio=.25, det={**ORECCHIE(1.35), 'chin/chin-prominent-incr': .5, 'chin/chin-width-incr': .5, 'chin/chin-prognathism-incr': .4, 'forehead/forehead-trans-forward': .6, 'nose/nose-flaring-incr': .5, 'nose/nose-scale-horiz-incr': .5, 'nose/nose-hump-incr': .4, 'cheek/x-cheek-bones-incr': .8, 'neck/neck-scale-horiz-incr': .6, 'torso/torso-vshape-incr': .5},
+                      lungo=dict(busto=1.01, braccio=1.02, mano=1.06, testa=1.04), grosso=dict(busto=1.04, braccio=1.06, avamb=1.06)),
+    'changeling': dict(metri=1.76, massa=.40, muscoli=.60, det={'head/head-oval': .7, 'cheek/x-cheek-bones-incr': .5, 'nose/nose-scale-horiz-decr': .5, 'nose/nose-scale-depth-decr': .3, 'mouth/mouth-scale-horiz-decr': .3, 'chin/chin-width-decr': .3, 'eyes/x-eye-scale-incr': .3}),
 }
 # sguardo da chi scende nel Baratro: palpebre basse, sopracciglia tirate giu', guance asciutte. Il viso di partenza e' quello stupito e liscio di un manichino
 _E = 'expression/units/caucasian/'
-for _n, (_giu, _occhi, _scavo) in dict(umano=(.55, .30, .5), mezzelfo=(.40, .22, .4), elfo=(.35, .25, .5), nano=(.75, .30, .1), halfling=(.40, .15, 0), gnomo=(.45, .15, .2), orco=(.95, .35, .2), tiefling=(.65, .32, .6), goliath=(.80, .32, .5), aasimar=(.30, .22, .45), duergar=(.90, .36, .9)).items():
+for _n, (_giu, _occhi, _scavo) in dict(umano=(.55, .30, .5), mezzelfo=(.40, .22, .4), elfo=(.35, .25, .5), nano=(.75, .30, .1), halfling=(.40, .15, 0), gnomo=(.45, .15, .2), orco=(.95, .35, .2), tiefling=(.65, .32, .6), goliath=(.80, .32, .5), aasimar=(.30, .22, .45), duergar=(.90, .36, .9), goblin=(.85, .20, .7), hobgoblin=(.90, .34, .5), changeling=(.10, .16, .5)).items():
     for _l in ('left', 'right'): RAZZE[_n]['det'].update({f'{_E}eyebrows-{_l}-down': _giu, f'{_E}eye-{_l}-slit': _occhi})
     RAZZE[_n]['det'].update({'cheek/x-cheek-volume-decr': _scavo, 'mouth/mouth-angles-down': .25})
 # teste un poco piu' grandi del vero: dall'alto e da lontano il viso si deve trovare subito
-for _n, _k in dict(umano=1.08, mezzelfo=1.08, elfo=1.08, tiefling=1.08, orco=1.05, aasimar=1.08).items(): RAZZE[_n]['lungo'] = {**RAZZE[_n].get('lungo', {}), 'testa': _k}
+for _n, _k in dict(umano=1.08, mezzelfo=1.08, elfo=1.08, tiefling=1.08, orco=1.05, aasimar=1.08, changeling=1.08).items(): RAZZE[_n]['lungo'] = {**RAZZE[_n].get('lungo', {}), 'testa': _k}
 DONNA = dict(metri=.95, massa=-.04, muscoli=-.12)

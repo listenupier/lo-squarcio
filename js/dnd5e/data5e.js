@@ -99,6 +99,30 @@ const RAZZE={
    {id:'farsi_grande',nome:'Farsi grande',desc:'Una volta a scontro, azione bonus: cresci di una testa, e ogni colpo con le armi fa 1 dado da 4 in più.'},
    {id:'mente_dura',nome:'Mente Dura',desc:'Due dadi contro la paura.'}
   ]
+ },
+ goblin:{
+  id:'goblin',nome:'Goblin',ruoloOrlo:'Chi Passa Sotto le Porte',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'sgusciare',nome:'Sgusciare',desc:'Azione bonus, tutte le volte che vuoi: te ne vai da chi ti è accanto senza farti colpire.'},
+   {id:'colpo_basso',nome:'Colpo Basso',desc:'Il primo colpo che metti a segno in ogni scontro fa 1 dado da 6 in più.'}
+  ]
+ },
+ hobgoblin:{
+  id:'hobgoblin',nome:'Hobgoblin',ruoloOrlo:'Gente di Leva',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'ordine_secco',nome:'Ordine secco',desc:'Due volte a scontro, azione bonus: indichi un nemico, e un compagno che lo ha a portata lo colpisce subito.'},
+   {id:'fianco_a_fianco',nome:'Fianco a Fianco',desc:'Con un compagno accanto hai 1 di Difesa in più.'}
+  ]
+ },
+ changeling:{
+  id:'changeling',nome:'Changeling',ruoloOrlo:'Chi non Ha una Faccia Sua',vel:6,scurovisione:0,bonusHpLivello:0,
+  skinDefault:'sordinati',
+  tratti:[
+   {id:'faccia_rubata',nome:'Faccia rubata',desc:'Una volta a scontro, azione bonus: per un giro i nemici non ti attaccano. Se colpisci hai vantaggio, ma ti riconoscono.'},
+   {id:'mille_voci',nome:'Mille Voci',desc:'Competenza in Inganno e Persuasione.'}
+  ]
  }
 };
 
@@ -440,15 +464,22 @@ const ARMI={
 };
 
 const ARMATURE={
- armatura_cuoio:{id:'armatura_cuoio',nome:'Armatura di cuoio',caBase:11,maxDes:null,tipo:'leggera'},
+ armatura_cuoio:{id:'armatura_cuoio',nome:'Armatura di cuoio',caBase:11,maxDes:null,tipo:'leggera',
+  tratto:{pregio:'Non pesa niente: +2 per decidere chi comincia.',difetto:'Una freccia la passa: −1 alla Classe Armatura contro chi attacca da lontano.',fx:[{fa:'iniziativa',n:2},{fa:'ca_se',se:'lontano',n:-1}]}},
  cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera',
   tratto:{pregio:'Sei più svelto: un passo in più nel tuo turno.',difetto:'Con due nemici o più accanto, i fianchi restano scoperti: −1 alla Classe Armatura.',fx:[{fa:'vel',n:1},{fa:'accerchiato'}]}},
- giaco_maglia:{id:'giaco_maglia',nome:'Giaco di maglia',caBase:13,maxDes:2,tipo:'media'},
- corazza_scaglie:{id:'corazza_scaglie',nome:'Corazza a scaglie',caBase:14,maxDes:2,tipo:'media'},
- corazza_piastre:{id:'corazza_piastre',nome:'Corazza di piastre',caBase:14,maxDes:2,tipo:'media'},
- mezza_piastra:{id:'mezza_piastra',nome:'Mezza piastra',caBase:15,maxDes:2,tipo:'media'},
- cotta_maglia:{id:'cotta_maglia',nome:'Cotta di maglia',caBase:16,maxDes:0,tipo:'pesante'},
- corazza_strisce:{id:'corazza_strisce',nome:'Corazza a strisce',caBase:17,maxDes:0,tipo:'pesante'},
+ giaco_maglia:{id:'giaco_maglia',nome:'Giaco di maglia',caBase:13,maxDes:2,tipo:'media',
+  tratto:{pregio:'Le lame ci scivolano sopra: +1 alla Classe Armatura contro i tagli.',difetto:'Le punte entrano fra gli anelli: −1 alla Classe Armatura contro i colpi di punta.',fx:[{fa:'ca_se',se:'tagliente',n:1},{fa:'ca_se',se:'perforante',n:-1}]}},
+ corazza_scaglie:{id:'corazza_scaglie',nome:'Corazza a scaglie',caBase:14,maxDes:2,tipo:'media',
+  tratto:{pregio:'Le punte scivolano da una scaglia all\'altra: +1 alla Classe Armatura contro i colpi di punta.',difetto:'Tintinna a ogni passo: −2 per decidere chi comincia.',fx:[{fa:'ca_se',se:'perforante',n:1},{fa:'iniziativa',n:-2}]}},
+ corazza_piastre:{id:'corazza_piastre',nome:'Corazza di piastre',caBase:14,maxDes:2,tipo:'media',
+  tratto:{pregio:'Un nemico solo te lo trovi sempre davanti: +1 alla Classe Armatura finché ne hai accanto uno soltanto.',difetto:'Braccia e fianchi sono nudi: con due nemici o più accanto, −1 alla Classe Armatura.',fx:[{fa:'ca_se',se:'uno',n:1},{fa:'accerchiato'}]}},
+ mezza_piastra:{id:'mezza_piastra',nome:'Mezza piastra',caBase:15,maxDes:2,tipo:'media',
+  tratto:{pregio:'La spalla grande chiude la fila: +1 alla Classe Armatura con un compagno accanto.',difetto:'Pende tutta da una parte: un passo in meno.',fx:[{fa:'spalla',n:1},{fa:'vel',n:-1}]}},
+ cotta_maglia:{id:'cotta_maglia',nome:'Cotta di maglia',caBase:16,maxDes:0,tipo:'pesante',
+  tratto:{pregio:'Fai da muro: i compagni accanto a te hanno +1 alla Classe Armatura.',difetto:'Sono venti chili di ferro sulle spalle: −2 per decidere chi comincia.',fx:[{fa:'guardia',n:1},{fa:'iniziativa',n:-2}]}},
+ corazza_strisce:{id:'corazza_strisce',nome:'Corazza a strisce',caBase:17,maxDes:0,tipo:'pesante',
+  tratto:{pregio:'Le bande spezzano le botte: +1 alla Classe Armatura contro mazze, pugni e colpi pesanti.',difetto:'È rigida: un passo in meno.',fx:[{fa:'ca_se',se:'contundente',n:1},{fa:'vel',n:-1}]}},
  armatura_piastre:{id:'armatura_piastre',nome:'Armatura a piastre',caBase:18,maxDes:0,tipo:'pesante',
   tratto:{pregio:'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.',difetto:'Pesa: un passo in meno, e −2 per decidere chi comincia.',fx:[{fa:'dimezza'},{fa:'vel',n:-1},{fa:'iniziativa',n:-2}]}},
  scudo:{id:'scudo',nome:'Scudo',caBase:2,maxDes:null,tipo:'scudo'}
