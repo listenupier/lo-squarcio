@@ -23,6 +23,7 @@
   const ST = isNode ? require('./stanza5e.js') : root.SQ_STANZA5E;
   const MC = isNode ? require('./mosse-capi5e.js') : root.SQ_MOSSE5E;
   const OB = isNode ? require('./obiettivi5e.js') : root.SQ_OBIETTIVI5E;
+  const GU = isNode ? require('./guardia5e.js') : root.SQ_GUARDIA5E;
   const ES = isNode ? require('./esplora5e.js') : root.SQ_ESPLORA5E;
 
   const lista = (s) => Object.values(s.creature);
@@ -211,14 +212,15 @@
         esito: r.crit ? 'critico' : r.colpito ? 'successo' : r.fumble ? 'fallimento critico' : 'fallimento' },
       colpito: r.colpito, crit: r.crit, danni: r.danni, motivi: r.motivi
     };
-    const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : tipoEv === 'preparato' ? 'Azione preparata: ' : '';
+    const pre = tipoEv === 'opportunita' ? 'Attacco di opportunità: ' : tipoEv === 'preparato' ? 'Azione preparata: ' : tipoEv === 'risposta' ? 'Risposta: ' : '';
     if (!r.colpito) {
       emetti(s, eventi, { ...base, difesa: difesaDi(bers, r), testo: `${pre}${att.nome} manca ${bers.nome}: ${perche(bers, r)}` });
       const graffio = r.fumble ? 0 : SP.striscio(att, attacco);
       if (graffio) infliggi(s, att, bers, graffio, r.tipoDanno, eventi, rng, `${attacco.nome} lo prende di striscio: ${graffio} Sangue`);
+      GU.risponde(s, att, bers, eventi, rng, colpisci);
       return r;
     }
-    const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
+    const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, GU.para(s, att, bers, attacco, r, r.danni, eventi, rng, { emetti, infliggi }), eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
     impara(s, att, bers, r.tipoDanno, eventi);
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} Sangue${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
@@ -229,6 +231,7 @@
     SP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
     RP.abbattuto(s, att, bers, eventi, { emetti });
     SP.abbattuto(s, att, bers, eventi, { emetti }, attacco);
+    GU.segna(s, att, bers, r, tipoEv);
     return r;
   }
 
@@ -905,6 +908,13 @@
       case 'assisti':
       case 'respira':
         return ES.gesto(s, c, mossa, eventi, rng, { emetti, ferisci, ok, ko });
+      case 'guardia':
+        return GU.metti(s, c, mossa.id, eventi, { emetti, ok, ko });
+      case 'pieno': {
+        const r = GU.pieno(s, c, mossa.id, eventi, rng, { emetti, ok, ko, calpesta: (z, m, v, ev, g) => ES.calpesta(z, m, v, ev, g, { emetti, ferisci }) });
+        if (r.ok) { verificaPrese(s, eventi); controllaFine(s, eventi); }
+        return r;
+      }
       case 'umore':
         return ES.faUmore(s, c, eventi, rng, { emetti, ferisci, ok, ko });
       case 'annuncia':

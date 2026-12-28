@@ -15,7 +15,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
   const base = `http://127.0.0.1:${s.address().port}`, b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let male = 0;
   for (const tipo of tipi) {
-    const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: dito }), p = await c.newPage(), guai = [];
+    const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(process.env.FITTO) || 1, hasTouch: dito }), p = await c.newPage(), guai = [];
     p.on('pageerror', (e) => guai.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|404|AudioContext|Invalid keyframe|vibrate/i.test(m.text())) guai.push(m.text().slice(0, 200)); });
     const posto = GIOCO && LUOGHI.cantina_ferri.enigmi.find((q) => q.tipi.includes(tipo));
     if (GIOCO) {

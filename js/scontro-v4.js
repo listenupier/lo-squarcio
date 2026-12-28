@@ -110,6 +110,7 @@
   }
   function iconaPotere(k, nome) {
     if (/^(ind:|ges:(occhi|copri|respira))/.test(k || '')) return OCCHIO;
+    if (/^(gua|pie):/.test(k || '')) return `<svg class="sv4-ico" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="color:${k[0] === 'g' ? '#a9c6e8' : '#ff8f6a'}"><path d="${k[0] === 'g' ? 'M16 4l10 4v8c0 6-4 10-10 12C10 26 6 22 6 16V8z' : 'M16 3l3 9 9-3-6 7 6 7-9-3-3 9-3-9-9 3 6-7-6-7 9 3z'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
     const segno = segnoDi(k);
     if (segno) return segno;
     const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca', dom: 'scheda', ind: 'cerca', ges: /sbarra|origlia/.test(k) ? 'porta' : 'cerca' }[String(k || '').split(':')[0]];
@@ -141,7 +142,7 @@
   }
 
   /* turno senza più niente da fare: né passi né azione né un potere pronto */
-  const finito = (v) => { const r = v.risorse || {}; return Boolean(v.tuoTurno && !v.esito && !r.azione && !r.gesto && !(r.attacchiRimasti > 0) && !(r.movimento > 0) && !(v.azioni || []).some((a) => a.ok)); };
+  const finito = (v) => { const r = v.risorse || {}; return Boolean(v.tuoTurno && !v.esito && !r.azione && !r.gesto && !(r.attacchiRimasti > 0) && !(r.movimento > 0) && !(v.azioni || []).some((a) => a.ok && !/^gua:/.test(a.k || ''))); };
 
   /* i passi: quanti ne restano su quanti, con un segno per ciascuno finché ci stanno */
   function passi(r) {
@@ -155,11 +156,13 @@
   function guida(v) {
     const r = v.risorse;
     if (!v.tuoTurno || v.esito || !r) return '';
+    const pi = (v.azioni || []).find((x) => /^pie:/.test(x.k || ''));
+    if (pi) return `${pi.desc} Scegli che cosa gli fa.`;
     if (finito(v)) return 'Hai usato tutto: tocca «Fine turno».';
     const p = r.movimento || 0, puo = r.azione || r.attacchiRimasti > 0;
     if (r.gesto !== undefined) {
       const ho = [p ? (p === 1 ? '1 passo' : `${p} passi`) : '', puo ? 'l\'azione' : '', r.gesto ? 'il gesto (cercare, origliare, correre: non colpire)' : ''].filter(Boolean);
-      return p === r.movimentoTot && r.azione && r.gesto && v.round > 1 ? '' : `Ti restano: ${ho.join(', ')}.`;
+      return p === r.movimentoTot && r.azione && r.gesto && v.round > 1 ? '' : ho.length ? `Ti restano: ${ho.join(', ')}.` : 'Hai fatto tutto: fine turno.';
     }
     if (p === r.movimentoTot && r.azione && v.round === 1) return `Puoi fare ${p === 1 ? '1 passo' : p + ' passi'} (una casella l'uno, anche in diagonale) e un'azione, nell'ordine che vuoi.`;
     if (p === r.movimentoTot && r.azione) return '';
