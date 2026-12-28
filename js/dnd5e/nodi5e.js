@@ -81,7 +81,11 @@
         boia: [
           ['odore_di_sangue', 'Odore di sangue', 'goccia', T.scorza, si('scorza')],
           ['nessun_appello', 'Nessun appello', 'lama', T.due('Sentenza'), usi('str_boia')],
-          ['il_prossimo', 'Il prossimo', 'doppio', T.ancora, si('ancora')]] }
+          ['il_prossimo', 'Il prossimo', 'doppio', T.ancora, si('ancora')]],
+        argine: [
+          ['mano_pesante', 'Mano pesante', 'passo', 'Quando superi la difesa di 5 scegli che cosa fa il colpo: spingi via, butti a terra o sbilanci. Vale in ogni scontro. Nei luoghi a stanze, dove lo fanno tutti, spingi una casella più lontano.', si('pieno')],
+          ['contro_il_muro', 'Contro il muro', 'terra', 'Chi spingi e sbatte subisce un dado in più e cade a terra.', si('schianto')],
+          ['mai_scoperto', 'Mai scoperto', 'scudo', 'Tieni una guardia in ogni scontro, non solo nei luoghi a stanze: schivi, rispondi o fai da scudo. Quando riesce da vicino, chi ti ha attaccato finisce indietro di una casella.', si('guardia_sempre')]] }
     },
 
     barbaro: {
@@ -111,7 +115,11 @@
         ceppo: [
           ['radici_rosse', 'Radici rosse', 'goccia', T.scorza, si('scorza')],
           ['doppia_pelle', 'Doppia pelle', 'scudo', T.due('Pelle spessa'), usi('str_ceppo')],
-          ['legno_vivo', 'Legno vivo', 'cuore', 'La Vita che recuperi a inizio turno, sotto metà, è di più.', uno('ricresce', 2)]] }
+          ['legno_vivo', 'Legno vivo', 'cuore', 'La Vita che recuperi a inizio turno, sotto metà, è di più.', uno('ricresce', 2)]],
+        crepa: [
+          ['pavimento_marcio', 'Pavimento marcio', 'terra', 'La crepa del tuo primo colpo si allarga alle quattro caselle attorno.', si('crepa_larga')],
+          ['a_gambe_all_aria', 'A gambe all\'aria', 'passo', 'Chi non resiste al Balzo cade anche a terra.', si('polvere')],
+          ['ancora_un_salto', 'Ancora un salto', 'clessidra', T.due('Balzo'), usi('str_crepa')]] }
     },
 
     ladro: {
@@ -141,7 +149,12 @@
         fiele: [
           ['dose_grossa', 'Dose grossa', 'goccia', 'Togli più Sangue ai capi.', dado(6, 'capo')],
           ['due_fiale', 'Due fiale', 'clessidra', T.due('Fiala rotta'), usi('str_fiele')],
-          ['nube', 'Nube', 'veleno', ...largo('str_fiele', 'Fiala rotta')]] }
+          ['nube', 'Nube', 'veleno', ...largo('str_fiele', 'Fiala rotta')]],
+        filo_teso: [
+          ['ai_suoi_piedi', 'Ai suoi piedi', 'mira', 'Pulsante nuovo: lanci un laccio ai piedi di un nemico. Se si muove, o lo spingono, scatta.',
+            { potere: { breve: 'se si muove, scatta', desc: 'Azione bonus: metti un laccio ai piedi di un nemico entro 6 caselle. Quando si muove scatta.', costo: 'bonus', bersaglio: 'nemico_lontano', raggio: 6, fai: [{ f: 'ai_piedi' }] } }],
+          ['filo_unto', 'Filo unto', 'fuoco', 'Quando un tuo laccio scatta, lì resta il fuoco per 2 giri.', si('filo_unto')],
+          ['tela', 'Tela', 'stella', 'Lo Strappo tira da 4 caselle invece di 2, e puoi avere 5 lacci insieme.', si('tela')]] }
     },
 
     ranger: {
@@ -171,7 +184,12 @@
         lungo_tiro: [
           ['prima_ferita', 'Prima ferita', 'mira', 'Togli più Sangue a chi non è ancora ferito.', dado(6, 'illeso')],
           ['due_piogge', 'Due piogge', 'clessidra', T.due('Pioggia di frecce'), usi('str_lungo_tiro')],
-          ['cielo_nero', 'Cielo nero', 'giro', ...largo('str_lungo_tiro', 'Pioggia di frecce')]] }
+          ['cielo_nero', 'Cielo nero', 'giro', ...largo('str_lungo_tiro', 'Pioggia di frecce')]],
+        corda_corta: [
+          ['tira_forte', 'Tira forte', 'passo', 'Il tuo primo tiro a segno tira il nemico di 2 caselle invece di una.', si('corda_lunga')],
+          ['strattone', 'Strattone', 'giro', 'Pulsante nuovo: tiri la corda e i nemici legati sbattono uno contro l\'altro.',
+            { potere: { breve: 'i legati sbattono insieme', desc: 'Azione bonus: i nemici che hai legato si trascinano uno verso l\'altro, fino a 4 caselle. Se si toccano subiscono 1 dado da 8 a testa.', costo: 'bonus', fai: [{ f: 'strattone' }] } }],
+          ['terzo_nodo', 'Il terzo nodo', 'gruppo', 'Legati insieme prende anche un terzo nemico.', si('tre_legati')]] }
     },
 
     chierico: {
@@ -261,7 +279,11 @@
         scriba_roghi: [
           ['brucia_ancora', 'Brucia ancora', 'fuoco', T.scorza, si('scorza')],
           ['due_roghi', 'Due roghi', 'doppio', T.due('Pagina che brucia'), usi('str_scriba_roghi')],
-          ['rogo_largo', 'Rogo largo', 'giro', ...largo('str_scriba_roghi', 'Pagina che brucia')]] }
+          ['rogo_largo', 'Rogo largo', 'giro', ...largo('str_scriba_roghi', 'Pagina che brucia')]],
+        scriba_luoghi: [
+          ['inchiostro_lento', 'Inchiostro lento', 'clessidra', 'Tutto quello che lasci per terra dura un giro in più: fuochi, pietre, luce, terra che beve. Nei luoghi a stanze il fuoco fa di testa sua.', si('dura')],
+          ['riga_larga', 'Riga larga', 'giro', 'Le tue magie sul luogo prendono più caselle: il fuoco riempie il quadrato, il muro ha 5 pietre, luce e terra si allargano.', si('largo')],
+          ['non_si_cancella', 'Non si cancella', 'fuoco', 'Il Richiamo non spegne più i fuochi: ripartono da capo.', si('non_spegne')]] }
     },
 
     stregone: {
@@ -321,7 +343,12 @@
         patto_coro: [
           ['abituato_alle_voci', 'Ci sono abituato', 'testa', T.sanita, si('sanita')],
           ['seconda_strofa', 'Seconda strofa', 'clessidra', T.due('Coro'), usi('str_patto_coro')],
-          ['cantano_tutti', 'Cantano tutti', 'giro', ...largo('str_patto_coro', 'Coro')]] }
+          ['cantano_tutti', 'Cantano tutti', 'giro', ...largo('str_patto_coro', 'Coro')]],
+        patto_soglia: [
+          ['soglia_fredda', 'Soglia fredda', 'goccia', 'Chi torna indietro da una tua soglia subisce 2 dadi da 6 necrotici.', si('soglia_fredda')],
+          ['porta_fuori', 'Ti porto fuori', 'gruppo', 'Pulsante nuovo: ti scambi di posto con un compagno in pericolo, e lo proteggi.',
+            { potere: { breve: 'scambiati con un compagno', desc: 'Azione bonus: tu e un compagno in piedi entro 8 caselle vi scambiate di posto. Poi prendete entrambi Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', bersaglio: 'alleato', raggio: 8, fai: [{ f: 'scambio' }] } }],
+          ['tre_porte', 'Tre porte', 'stella', 'Puoi tenere aperte tre soglie, e durano un giro in più.', si('tre_soglie')]] }
     },
 
     bardo: {

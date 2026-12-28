@@ -31,6 +31,25 @@ for n, s in {'dragonide-uomo': (.09,.617,.19,.80,.022), 'elfo-donna': (.108,.65,
 ARMI.update({'generici/dragonide-donna-leggero-retro': [(.317,.625,.25,.80,.018)], 'generici/gnomo-donna-leggero-retro': [(.353,.81,.293,.89,.016)], 'generici/mezzorco-uomo-leggero-retro': [(.322,.56,.247,.697,.026)],
              'generici/umano-donna-leggero-retro': [(.34,.615,.28,.86,.016)], 'borin-fronte': [(.14,.67,.25,.76,.022), (.27,.77,.22,.90,.04), (.17,.85,.23,.89,.03)], 'borin-retro': [(.38,.62,.55,.74,.028), (.585,.72,.51,.89,.05), (.45,.85,.51,.89,.03)]})
 
+# dal 28 dicembre: razze nuove, a gruppi. (corazzato, incantatore, leggero) davanti e poi di schiena; la spada del corazzato e, se c'è, il pugnale del leggero
+NUOVE = {
+ 'aasimar-donna': [(.235,.80),(.225,.92),(.205,.74),(.225,.86),(.185,.94),(.165,.76),(.135,.63,.268,.854,.021),None],
+ 'aasimar-uomo': [(.255,.80),(.27,.90),(.22,.76),(.25,.80),(.225,.93),(.225,.80),(.12,.61,.27,.828,.022),(.09,.645,.214,.775,.022)],
+ 'duergar-donna': [(.30,.86),(.32,.92),(.295,.82),(.30,.84),(.23,.91),(.225,.82),(.13,.67,.292,.902,.036),None],
+ 'duergar-uomo': [(.335,.84),(.36,.92),(.32,.80),(.28,.80),(.23,.92),(.295,.78),(.148,.67,.322,.897,.038),(.125,.68,.288,.866,.034)],
+ 'changeling-donna': [(.285,.785),(.25,.92),(.21,.76),(.22,.84),(.22,.94),(.16,.80),(.17,.652,.303,.946,.02),None],
+ 'changeling-uomo': [(.285,.76),(.265,.90),(.212,.77),(.24,.79),(.205,.90),(.205,.75),(.17,.634,.327,.943,.02),(.084,.652,.16,.81,.02)],
+ 'goblin-donna': [(.30,.74),(.33,.91),(.28,.75),(.25,.82),(.31,.90),(.225,.79),(.157,.68,.31,.985,.04),None],
+ 'goblin-uomo': [(.325,.74),(.35,.90),(.275,.75),(.285,.81),(.35,.92),(.24,.75),(.147,.686,.356,.962,.042),(.132,.74,.272,.875,.034)],
+ 'hobgoblin-donna': [(.27,.75),(.225,.86),(.21,.75),(.235,.81),(.20,.90),(.177,.78),(.10,.647,.298,.96,.03),None],
+ 'hobgoblin-uomo': [(.275,.74),(.28,.84),(.255,.73),(.265,.80),(.24,.85),(.247,.77),(.118,.63,.34,.953,.034),(.065,.62,.178,.80,.024)],
+ 'goliath-donna': [(.24,.76),(.235,.92),(.225,.78),(.265,.80),(.145,.93),(.17,.80),(.092,.625,.288,.872,.026),None],
+ 'goliath-uomo': [(.265,.78),(.28,.91),(.235,.76),(.28,.78),(.235,.86),(.245,.78),(.12,.625,.352,.874,.028),(.077,.65,.185,.826,.024)]}
+for n, (*m, spada, pugnale) in NUOVE.items():
+    for (l, v), q in zip([(l, v) for l in ('fronte', 'retro') for v in ('corazzato', 'incantatore', 'leggero')], m): FIGURE[f'generici/{n}-{v}-{l}'] = q
+    ARMI[f'generici/{n}-corazzato-fronte'] = [spada]
+    if pugnale: ARMI[f'generici/{n}-leggero-fronte'] = [pugnale]
+
 # dove la ricerca da sola sbaglia piede, la cucitura è segnata a mano: [y, x]
 A_MANO = {
  'generici/gnomo-donna-leggero-fronte': [(.80,.265),(.86,.252),(.90,.255),(.93,.27),(.95,.285),(.965,.292),(.975,.30),(1,.31)],
@@ -38,6 +57,25 @@ A_MANO = {
  'generici/tiefling-donna-leggero-fronte': [(.78,.205),(.84,.193),(.90,.195),(.92,.203),(.945,.218),(.96,.23),(.98,.24),(1,.245)],
  'generici/umano-donna-leggero-fronte': [(.74,.22),(.80,.208),(.88,.205),(.92,.215),(.94,.228),(.96,.24),(.97,.255),(1,.26)],
  'generici/elfo-donna-corazzato-fronte': [(.86,.212),(.90,.217),(.93,.222),(.95,.235),(.965,.25),(.975,.262),(1,.265)],
+ 'generici/aasimar-donna-corazzato-fronte': [(.80,.235),(.86,.225),(.90,.222),(.93,.24),(.95,.262),(.97,.27),(1,.275)],
+ 'generici/aasimar-donna-leggero-fronte': [(.74,.21),(.82,.20),(.88,.20),(.91,.21),(.94,.235),(.97,.245),(1,.25)],
+ 'generici/aasimar-donna-leggero-retro': [(.76,.17),(.85,.17),(.92,.165),(.96,.17),(1,.175)],
+ 'generici/aasimar-uomo-corazzato-retro': [(.80,.25),(.88,.243),(.93,.237),(1,.24)],
+ 'generici/aasimar-uomo-incantatore-retro': [(.93,.215),(1,.225)],
+ 'generici/goliath-uomo-leggero-retro': [(.78,.25),(.86,.246),(.92,.24),(1,.245)],
+ 'generici/goblin-donna-leggero-fronte': [(.77, .272),(.908, .29),(.95, .316),(.98, .337),(1, .34)],
+ 'generici/goblin-donna-leggero-retro': [(.78, .222),(.86, .217),(.95, .215),(1, .22)],
+ 'generici/goblin-donna-incantatore-fronte': [(.92, .34),(.95, .343),(1, .35)],
+ 'generici/goblin-uomo-leggero-fronte': [(.77, .264),(.895, .278),(.948, .295),(.98, .316),(1, .32)],
+ 'generici/hobgoblin-donna-corazzato-fronte': [(.755, .255),(.89, .265),(.92, .275),(1, .27)],
+ 'generici/hobgoblin-uomo-leggero-fronte': [(.737, .255),(.894, .257),(.933, .276),(.97, .29),(1, .295)],
+ 'generici/changeling-donna-corazzato-fronte': [(.77, .277),(.893, .286),(.93, .3),(.964, .309),(1, .312)],
+ 'generici/changeling-donna-leggero-fronte': [(.75, .205),(.875, .205),(.92, .221),(.955, .248),(1, .255)],
+ 'generici/changeling-donna-leggero-retro': [(.795, .166),(.91, .171),(1, .175)],
+ 'generici/changeling-donna-corazzato-retro': [(.84, .22),(.93, .223),(1, .225)],
+ 'generici/changeling-uomo-leggero-retro': [(.74, .202),(.866, .205),(1, .205)],
+ 'generici/changeling-uomo-corazzato-retro': [(.79, .2375),(.9375, .243),(1, .243)],
+ 'generici/changeling-uomo-corazzato-fronte': [(.75, .277),(.884, .282),(.92, .295),(.955, .307),(1, .31)],
  'pip-fronte': [(.76,.235),(.80,.222),(.86,.218),(.89,.222),(.92,.242),(.945,.262),(.965,.277),(.98,.285),(1,.29)]}
 
 def segmenti(h, w, segs):

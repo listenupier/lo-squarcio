@@ -61,3 +61,4 @@ Schermata propria (`js/negozio.js`, `css/negozio.css`) al campo e ad Aldrenn, pe
 `NODE_PATH=$(npm root -g) node scripts/registra-scontro.js <cartella costruita con demo-pages.sh> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]` gioca da solo e registra un MP4 (nemici a metà vita, orologio simulato: non dice nulla sulla fluidità vera). A ogni schermata nuova: video e schermate in chat. Con `SCENA=home` davanti registra la home e la discesa (7,5 s bastano).
 
 - Albero dei potenziamenti (26 dic): `docs/superpowers/specs/2026-12-26-albero-potenziamenti.md`. Tutte e 13 le classi fatte (27 dic), righe a livelli 1, 3, 6, 10, pagina «Classi» per averne due e cambiarle al campo.
+- Segni per terra, quattro magie sul luogo e terza strada per guerriero, ladro, mago, barbaro, ranger e warlock (28 dic): stesso documento, ultima sezione. Prove in `test/segni5e.test.js`.

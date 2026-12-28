@@ -17,6 +17,7 @@
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
+  const SG = isNode ? require('./segni5e.js') : root.SQ_SEGNI5E;
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
   const BE = isNode ? require('../bestiario5e.js') : root.SQ_BESTIARIO5E;
   const SR = isNode ? require('./strati5e.js') : root.SQ_STRATI5E;
@@ -157,6 +158,12 @@
   function ferisci(s, bers, quantita, tipo, eventi, rng, testo) {
     return infliggi(s, { id: null, nome: 'Il luogo', lato: 'luogo' }, bers, quantita, tipo, eventi, rng, testo);
   }
+  // caselle attraversate, camminando o spinti: il fuoco del luogo e quello lasciato dalle magie
+  function calpesta(s, c, via, eventi, rng) {
+    ES.calpesta(s, c, via, eventi, rng, { emetti, ferisci });
+    SG.calpesta(s, c, via, eventi, rng, { emetti, ferisci });
+  }
+  const conSegni = { emetti, infliggi, ferisci, calpesta, scatta: SG.scatta };
   function controllaFine(s, eventi) {
     if (s.finito) return true;
     const tutte = lista(s);
@@ -202,9 +209,10 @@
     const aiuti = CO.trova(bers, 'aiuto').filter((x) => x.fonte !== att.id && x.dati && x.dati.lato === att.lato);
     if (aiuti.length) CO.togli(bers, 'aiuto', aiuti[0].fonte);
     // chi attacca da nascosto si rivela
-    if (CO.trova(att, 'invisibile').some((x) => x.fonte === 'nascondersi')) {
+    const coperto = CO.trova(att, 'invisibile').find((x) => x.fonte === 'nascondersi');
+    if (coperto) {
       CO.togli(att, 'invisibile', 'nascondersi');
-      emetti(s, eventi, { tipo: 'rivelato', id: att.id, testo: `${att.nome} esce dall'ombra.` });
+      emetti(s, eventi, { tipo: 'rivelato', id: att.id, testo: coperto.dati && coperto.dati.faccia ? `I nemici riconoscono ${att.nome}.` : `${att.nome} esce dall'ombra.` });
     }
     const base = {
       tipo: tipoEv, da: att.id, a: bers.id, attacco: attacco.id, dist: G.distanza(att, bers), tot: r.tot,
@@ -217,10 +225,10 @@
       emetti(s, eventi, { ...base, difesa: difesaDi(bers, r), testo: `${pre}${att.nome} manca ${bers.nome}: ${perche(bers, r)}` });
       const graffio = r.fumble ? 0 : SP.striscio(att, attacco);
       if (graffio) infliggi(s, att, bers, graffio, r.tipoDanno, eventi, rng, `${attacco.nome} lo prende di striscio: ${graffio} Sangue`);
-      GU.risponde(s, att, bers, eventi, rng, colpisci);
+      GU.risponde(s, att, bers, eventi, rng, colpisci, conSegni);
       return r;
     }
-    const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, GU.para(s, att, bers, attacco, r, r.danni, eventi, rng, { emetti, infliggi }), eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
+    const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, GU.para(s, att, bers, attacco, r, r.danni, eventi, rng, conSegni), eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
     impara(s, att, bers, r.tipoDanno, eventi);
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
       testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} Sangue${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
@@ -232,6 +240,8 @@
     RP.abbattuto(s, att, bers, eventi, { emetti });
     SP.abbattuto(s, att, bers, eventi, { emetti }, attacco);
     GU.segna(s, att, bers, r, tipoEv);
+    if (attacco.magia) SG.dopoMagia(s, att, bers, eventi, conSegni);
+    else if (tipoEv === 'attacco') SG.dopoColpo(s, att, bers, attacco, eventi, rng, conSegni);
     return r;
   }
 
@@ -343,6 +353,8 @@
 
   // Dopo un danno: morte, caduta, concentrazione, prese
   function dopoDanno(s, bers, d, eventi, rng, opts = {}) {
+    SG.beve(s, bers, d.inflitti, eventi, conSegni);
+    SG.tende(s, bers, d, eventi, rng, conSegni);
     if (trattiAlDanno(s, bers, d, eventi)) return;
     if (!RP.regge(s, bers, d, eventi, { emetti }) && !SP.regge(s, bers, d, eventi, { emetti })) RZ.regge(s, bers, d, eventi, { emetti });
     if (FE.danno(s, bers, d, Boolean(opts.crit), eventi, rng, { emetti })) d = { ...d, stato: bers.stato }; // luoghi a stanze: il primo crollo non mette fuori gioco
@@ -412,8 +424,8 @@
     const passi = G.percorso(raggiunte, dest);
     const tirati = trascinati(s, c).slice(0, 1);
     let prev = { x: c.x, y: c.y };
-    const partenza = [c.x, c.y], via = []; // la strada davvero fatta: la mappa la fa vedere casella per casella
-    let costoPrev = 0;
+    const dopo = [], partenza = [c.x, c.y], via = []; // la strada davvero fatta: la mappa la fa vedere casella per casella
+    let costoPrev = 0, fermo = false;
     c.passi = (c.passi || 0) + passi.length;
     for (const p of passi) {
       if (!s.turno.disimpegno) {
@@ -425,11 +437,16 @@
           const portata = att.portata || 1;
           if (G.distanza(e, prev) <= portata && G.distanza(e, p) > portata) {
             e.reazione = false;
-            colpisci(s, e, c, att, eventi, rng, 'opportunita');
+            const r = colpisci(s, e, c, att, eventi, rng, 'opportunita');
             if (c.stato !== 'attivo') break;
+            if (SG.ferma(e, r)) {
+              fermo = true;
+              emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'fermo lì', testo: `${e.nome} non lo lascia passare: ${c.nome} resta dov'è.` });
+              break;
+            }
           }
         }
-        if (c.stato !== 'attivo') break;
+        if (c.stato !== 'attivo' || fermo) break;
       }
       const costo = raggiunte.tutti.get(G.chiave(p.x, p.y)).costo;
       s.turno.movimento -= (costo - costoPrev) * molt;
@@ -455,13 +472,18 @@
         colpisci(s, e, c, a, eventi, rng, 'preparato');
         if (c.stato !== 'attivo') break;
       }
+      const inciampa = c.stato === 'attivo' && SG.scatta(s, c, prev, p, dopo, rng, conSegni, partenza);
       prev = p;
-      if (c.stato !== 'attivo') break;
+      if (c.stato !== 'attivo' || inciampa) break;
     }
+    if (fermo) s.turno.movimento = 0;
     if (costoPrev > 0) {
-      emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, da: partenza, via, testo: `${c.nome} si muove.` });
+      const [fx, fy] = via[via.length - 1]; // una soglia può averlo già riportato indietro
+      emetti(s, eventi, { tipo: 'muovi', id: c.id, x: fx, y: fy, da: partenza, via, testo: `${c.nome} si muove.` });
     }
-    if (via.length) ES.calpesta(s, c, via, eventi, rng, { emetti, ferisci });
+    eventi.push(...dopo); // il laccio scatta quando si è già visto arrivare chi ci cade
+    if (via.length) calpesta(s, c, via, eventi, rng);
+    SG.lascia(s, c, partenza[0], partenza[1], eventi, conSegni);
     spostaSeSovrapposto(s, c);
     verificaPrese(s, eventi);
     controllaFine(s, eventi);
@@ -556,6 +578,9 @@
       bers.x = destSpinta.x;
       bers.y = destSpinta.y;
       emetti(s, eventi, { ...base, spinto: { da: partenza, via: [[bers.x, bers.y]] }, testo: `${c.nome} spinge indietro ${bers.nome}.` });
+      SG.scatta(s, bers, { x: partenza[0], y: partenza[1] }, bers, eventi, rng, conSegni);
+      calpesta(s, bers, [[bers.x, bers.y]], eventi, rng);
+      controllaFine(s, eventi);
       verificaPrese(s, eventi);
     } else {
       CO.aggiungi(bers, 'prono');
@@ -770,6 +795,8 @@
         if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'corrente', testo }));
         azioneTana(s, eventi, rng);
         if (s.finito) return;
+        SG.fineGiro(s, eventi, rng, conSegni);
+        if (controllaFine(s, eventi)) return;
         ES.fineGiro(s, eventi, rng, { emetti, ferisci, perdi: perdiSe }); // scontri a stanze: il luogo reagisce
         if (controllaFine(s, eventi)) return;
       }
@@ -872,10 +899,18 @@
         emetti(s, eventi, { tipo: 'impugna', id: c.id, testo: `${c.nome} impugna: ${a.nome}.` });
         return ok(eventi);
       }
+      // un'arma che cambia forma (armi-speciali5e.js, forme): gratis, una volta per turno
+      case 'forma': {
+        if (!SP.forma(c)) return ko('nessun_attacco');
+        const f = SP.cambiaForma(c);
+        if (!f) return ko('forma_usata');
+        emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: f.poi.n.toLowerCase(), testo: `${c.nome} cambia forma a ${SP.inMano(c).nome}: ${f.poi.n.toLowerCase()}.` });
+        return ok(eventi);
+      }
       case 'incantesimo':
-        return MG.lancia(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
+        return MG.lancia(s, c, mossa, eventi, rng, { ...conSegni, emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'potere':
-        return PV.usa(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, consumaAttacco, controllaFine, ok, ko });
+        return PV.usa(s, c, mossa, eventi, rng, { ...conSegni, emetti, colpisci, infliggi, consumaAttacco, controllaFine, verificaPrese, ok, ko });
       case 'oggetto':
         return ST.usa(s, c, mossa, eventi, rng, { emetti, infliggi, controllaFine, ok, ko });
       case 'apri':
@@ -903,7 +938,7 @@
       case 'guardia':
         return GU.metti(s, c, mossa.id, eventi, { emetti, ok, ko });
       case 'pieno': {
-        const r = GU.pieno(s, c, mossa.id, eventi, rng, { emetti, ok, ko, calpesta: (z, m, v, ev, g) => ES.calpesta(z, m, v, ev, g, { emetti, ferisci }) });
+        const r = GU.pieno(s, c, mossa.id, eventi, rng, { ...conSegni, ok, ko });
         if (r.ok) { verificaPrese(s, eventi); controllaFine(s, eventi); }
         return r;
       }

@@ -120,6 +120,7 @@ function turno(st, rng) {
       intesa: dist <= 6, scatto_furioso: dist > 6 || c.hp < c.hpMax / 2, str_muraglia: dist <= 4, str_boia: dist <= 1, str_frana: accanto >= 2 || (accanto && v.ruolo), str_ceppo: dist <= 2, str_senza_volto: dist <= 6, str_fiele: folla >= 2 || v.ruolo, str_pietra: dist <= 1, str_mille_mani: accanto >= 1,
       str_custodia: dist <= 6, str_castigo: v.hp > 20, str_branco: dist <= 6, str_lungo_tiro: folla >= 2, str_mano_viva: true, str_cenere: folla >= 2, str_scriba_scudi: dist <= 8, str_scriba_roghi: true, str_sangue_caldo: vicini2 >= 2, str_vena_storta: true,
       str_patto_sete: c.hp < c.hpMax * 0.7, str_patto_coro: vicini2 >= 2, str_canto_guerra: dist <= 6, str_canto_funebre: folla >= 2, str_radice: c.hp < c.hpMax / 2 || vivi('pg').some((o) => o.hp < o.hpMax / 2), str_artiglio: dist <= 1,
+      spallata: dist <= 1, farsi_grande: dist <= 3, ordine_secco: true, faccia_rubata: dist <= 6, tocco_chiaro: c.hp < c.hpMax / 2,
       soffio: dist <= 3 && nem.filter((o) => G.distanza(o, c) <= 3).length >= (c.livello >= 5 ? 1 : 2) }[p.id]));
     if (pot) { const b = pot.id === 'eco_presta' ? aTerra.id : pot.bersaglio === 'alleato' ? c.id : pot.bersaglio === 'nemico' || pot.bersaglio === 'nemico_lontano' ? v.id : null; if (fai({ tipo: 'potere', id: pot.id, bersaglio: b })) continue; }
     const mag = MG.elenco(s, c).filter((x) => x.ok).map((x) => D5.INCANTESIMI[x.id]);

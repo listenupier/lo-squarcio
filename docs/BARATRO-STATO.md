@@ -37,6 +37,8 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 9. Disegni a china rimasti: ChatGPT o Flow, con il suo giudizio.
 10. CAPITOLO 2 ONLINE, dal 28 dic a fasi (eroi, mostri, il luogo), aspetta il parere di Pietro (28 dic): avvicinare gli scontri sulla mappa a Case della Follia (stanze coperte, punti da esaminare, minaccia che sale) e adattare anche la storia a quel ritmo. Prima un capitolo solo, il 2 (`c02_ferri`), nel thread «Rendi la mappa stile Case della Follia». Gli altri capitoli si decidono dopo che Pietro lo ha provato: la campagna non si riscrive adesso. Si prendono le dinamiche, mai testi, nomi o immagini di quel gioco.
 
+11. IN CORSO (Pietro, 28 dic: più razze, aspetto, armi strane, armature, incantesimi, albero). Online: Goliath, Aasimar, Duergar; passo «Aspetto» nella creazione; tre armi uniche; piastre e cuoio borchiato visibili; quattro magie sul luogo; terza strada per guerriero, ladro, mago. Mancano: nove razze (Goblin, Hobgoblin, Bugbear, Coboldo, Kenku, Uomo lucertola, Tabaxi, Changeling, Ferrati), le altre armature, 34 armi speciali, la terza strada per dieci classi, le razze nuove nella Sfida.
+
 ## Per dopo, senza lavorarci ora
 Gioco riusabile (Pietro, 28 dic: «non ora»): stesse dinamiche, storie diverse. Per non chiudere la strada, chi scrive regole nuove tiene i testi e le scene in `js/content` e le regole fuori.
 

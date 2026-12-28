@@ -28,7 +28,7 @@
 
   /* quanto fa un'arma in mano a questo eroe, a parole: minimo, massimo, di solito */
   function danni(p, id) {
-    const a = CR().attaccoDaArma(p, id); if (!a) return null;
+    const a = SP().def(id) ? SP().attaccoDaArma(p, id) : CR().attaccoDaArma(p, id); if (!a) return null;
     const [n, f, b] = a.danno;
     return { min: Math.max(0, n + b), max: Math.max(0, n * f + b), media: Math.max(0, Math.round(n * (f + 1) / 2 + b - 0.01)) };
   }
@@ -64,15 +64,18 @@
       const armi = (p.armi || []).filter((id) => D5().ARMI[id]).map((id, i) => ({ k: 'arma:' + id, id, tipo: 'arma', mano: i === 0, g: (p.potenz || {})[id] || 0, tm: tempraDi(p, id), nome: D5().ARMI[id].nome + piu(p, id), riga: 'Sangue ' + tratto(danni(p, id)), stato: 'mia', vale: (p.armi || []).length > 1 ? M.valore('arma:' + id) : 0 }));
       const arm = p.armatura && D5().ARMATURE[p.armatura] ? [{ k: 'armatura:' + p.armatura, id: p.armatura, tipo: 'armatura', nome: D5().ARMATURE[p.armatura].nome + piu(p, 'armatura'), riga: 'La indossi', stato: 'mia', vale: 0 }] : [];
       const scudo = p.scudo ? [{ k: 'scudo:scudo', id: 'scudo', tipo: 'scudo', nome: 'Scudo', riga: 'Lo porti al braccio', stato: 'mia', vale: 0 }] : [];
-      const visti = {}; (p.zaino || []).forEach((id) => { visti[id] = (visti[id] || 0) + 1; });
+      const spec = SP().portate(p).map((id) => [id, true]).concat((p.zaino || []).filter((id) => SP().def(id)).map((id) => [id, false]))
+        .map(([id, usa]) => ({ k: 'speciale:' + id, id, tipo: 'speciale', mano: usa && SP().def(id).posto === 'arma', inUso: usa, sa: SP().saUsare(p, id), g: (p.potenz || {})[id] || 0, nome: SP().def(id).n + piu(p, id), riga: usa ? 'La usi adesso' : 'Nello zaino', stato: 'mia', vale: 0 }));
+      if (spec.some((v) => v.mano)) armi.forEach((v) => { v.mano = false; });
+      const visti = {}; (p.zaino || []).filter((id) => !SP().def(id)).forEach((id) => { visti[id] = (visti[id] || 0) + 1; });
       const zaino = Object.keys(visti).filter((id) => OGGETTI[id]).map((id) => { const o = OGGETTI[id]; return { k: 'zaino:' + id, id, tipo: 'zaino', nome: o.n, riga: o.tipo === 'consumo' ? effetto(o) : 'Nello zaino', ne: visti[id], stato: 'mia', vale: o.prezzo ? Math.floor(o.prezzo / 2) : 0, usa: o.tipo === 'consumo' && !o.combat }; });
-      return armi.concat(arm, scudo, zaino);
+      return spec.concat(armi, arm, scudo, zaino);
     }
-    const di = (v) => (tab === 'arma' ? v.tipo === 'arma' : v.tipo !== 'arma');
-    const riga = (v) => (v.tipo === 'arma' ? 'Sangue ' + tratto(danni(p, v.id)) : 'Difesa ' + difesaCon(p, v));
-    const mia = M.catalogo(p, { campo }).filter(di).map((v) => ({ ...v, riga: riga(v), stato: !v.motivo ? '' : /Porti già/.test(v.motivo) ? 'pieno' : 'tuo' }));
+    const di = (v) => (tab === 'arma') === (v.tipo === 'arma' || v.tipo === 'speciale');
+    const riga = (v) => (v.tipo === 'speciale' ? 'Cambia forma' : v.tipo === 'arma' ? 'Sangue ' + tratto(danni(p, v.id)) : 'Difesa ' + difesaCon(p, v));
+    const mia = M.catalogo(p, { campo, speciali: c.speciali }).filter(di).map((v) => ({ ...v, unica: v.tipo === 'speciale', riga: riga(v), stato: !v.motivo ? '' : /Porti già/.test(v.motivo) ? 'pieno' : 'tuo' }));
     const altri = M.altrui(p, { campo }).filter(di).map((v) => ({ ...v, riga: 'Non la sai usare', stato: 'altrui' }));
-    const o = (a, b) => (a.stato === 'tuo') - (b.stato === 'tuo') || a.prezzo - b.prezzo;
+    const o = (a, b) => (b.unica ? 1 : 0) - (a.unica ? 1 : 0) || (a.stato === 'tuo') - (b.stato === 'tuo') || a.prezzo - b.prezzo;
     return mia.sort(o).concat(altri.sort(o));
   }
   const tempraDi = (p, id) => { const A = node ? require('./dnd5e/albero5e.js') : root.SQ_ALBERO5E; return (A && A.tempraDi(p, id)) || ''; };
@@ -82,7 +85,7 @@
   function carta(v, scelta, p) {
     const poco = v.stato === '' && (p.lumite || 0) < v.prezzo;
     const sotto = v.stato === 'arrivo' ? `<span class="ng-tra">Arriva ${arrivo(v.tra)}</span>` : v.stato === 'tuo' ? '<span class="ng-tua">Ce l\'hai già</span>' : v.stato === 'mia' ? (v.vale ? `<span class="ng-pr">vale ${moneta}${v.vale}</span>` : '') : v.stato === 'altrui' ? '' : `<span class="ng-pr${poco ? ' poco' : ''}">${moneta}${v.prezzo}</span>`;
-    return `<button type="button" class="ng-carta ng-${v.stato || 'vende'}" data-u="negozio:${e(v.k)}" aria-pressed="${scelta === v.k}">${immagine(v.id, '', v.g, v.tm)}${v.mano ? '<i class="ng-mano">in mano</i>' : ''}${v.ne ? `<i class="ng-ne">${v.ne}</i>` : ''}<span class="ng-nm">${e(v.nome)}</span><span class="ng-ri">${e(v.riga)}</span>${sotto}</button>`;
+    return `<button type="button" class="ng-carta ng-${v.stato || 'vende'}${v.tipo === 'speciale' ? ' ng-unica' : ''}" data-u="negozio:${e(v.k)}" aria-pressed="${scelta === v.k}">${immagine(v.id, '', v.g, v.tm)}${v.mano ? '<i class="ng-mano">in mano</i>' : ''}${v.ne ? `<i class="ng-ne">${v.ne}</i>` : ''}<span class="ng-nm">${e(v.nome)}</span><span class="ng-ri">${e(v.riga)}</span>${sotto}</button>`;
   }
 
   /* barra di confronto: quello che hai (osso) e quello che stai guardando (rosso) */
@@ -100,7 +103,12 @@
 
   function dettaglio(c, v) {
     const { p, campo } = c; let righe = [], conf = '', fai = '', tratti = '';
-    if (v.tipo === 'arma') {
+    if (v.tipo === 'speciale') {
+      const s = SP().def(v.id), x = SP().descrivi(v.id, p);
+      tratti = (s.forme || []).map((f) => `<div class="ng-tratto"><b>${e(f.n)}</b><p>${e(f.t)}</p></div>`).join('');
+      righe.push(s.forme ? 'Pezzo unico. Nello scontro cambi forma una volta per turno, senza spendere niente.' : s.t, s.posto === 'arma' ? `Come base è ${e(D5().ARMI[s.base].nome.toLowerCase())}: Sangue ${tratto(danni(p, v.id))}.` : '', `${x.adatto ? 'Per te vale anche' : 'In mano a ' + x.chi.join(', ')}: ${s.ta}`);
+      if (v.stato === 'mia' && s.forme) tratti += gradi(v.id, v.g);
+    } else if (v.tipo === 'arma') {
       const a = D5().ARMI[v.id], pr = a.proprieta || [], d = danni(p, v.id), lon = daLontano(v.id), m = v.stato === 'altrui' ? null : migliore(p, lon, v.id);
       if (v.stato !== 'arrivo') tratti = `<div class="ng-tratto"><b>${e(a.tratto.n)}</b><p>${e(a.tratto.t)}</p></div>`;
       if (v.stato === 'mia') tratti += gradi(v.id, v.g);
@@ -115,6 +123,7 @@
     } else if (v.tipo === 'armatura' || v.tipo === 'scudo') {
       const a = D5().ARMATURE[v.id], ora = R5().calcolaCA(p);
       righe.push(v.tipo === 'scudo' ? 'Si aggiunge all\'armatura che porti.' : { leggera: 'Leggera: la Destrezza ti aiuta a schivare.', media: 'Media: la Destrezza aiuta, ma solo un poco.', pesante: 'Pesante: protegge uguale anche chi è lento.' }[a.tipo] || '');
+      if (a.tratto) tratti = `<div class="ng-tratto"><b>Pregio</b><p>${e(a.tratto.pregio)}</p></div><div class="ng-tratto ng-difetto"><b>Difetto</b><p>${e(a.tratto.difetto)}</p></div>`;
       if (v.stato === '') {
         conf = '<h3>Difesa: più è alta, meno ti colpiscono</h3>' + confronto('Ora', ora, 'Con questa', difesaCon(p, v), 22);
         if (v.tipo === 'armatura' && p.armatura && D5().ARMATURE[p.armatura]) righe.push(`Quella che porti (${D5().ARMATURE[p.armatura].nome}${piu(p, 'armatura')}) la lasci al mercante.`);
@@ -129,12 +138,13 @@
     else if (v.stato === 'altrui') fai = `<p class="ng-no">${e(R5().mestiere(p) && D5().CLASSI[p.classe] ? D5().nomeClasse(p.classe, p.genere) : 'La tua classe')}: non sa usarla. Costa ${moneta}${v.prezzo}.</p>`;
     else if (v.stato === 'tuo') fai = '<p class="ng-no">Ce l\'hai già.</p>';
     else {
+      const cambia = v.tipo !== 'speciale' ? '' : v.inUso ? az({ type: 'riponi', pid: p.id, item: v.id }, 'Riponi') : v.sa ? az({ type: 'impugna', pid: p.id, item: v.id }, 'Usa questa', 'ng-si') : '<p class="ng-no">La tua classe non sa usarla.</p>';
       const mano = v.tipo === 'arma' && !v.mano ? az({ type: 'impugna5e', pid: p.id, id: v.id }, 'Tieni in mano', 'ng-si') : v.mano ? '<p class="ng-no">La tieni in mano: nello scontro usi questa per prima.</p>' : '';
       const usa = v.usa ? az({ type: 'usa', pid: p.id, item: v.id }, 'Usa ora', 'ng-si') : '';
       const vendi = v.vale ? az(v.tipo === 'arma' ? { type: 'vendi5e', pid: p.id, k: v.k } : { type: 'vendi', pid: p.id, item: v.id }, `Vendi ${moneta}${v.vale}`, usa || v.tipo === 'arma' ? '' : 'ng-si') : '';
       const perde = v.tipo === 'arma' && piu(p, v.id) ? '<p class="ng-poi">Venduta, perdi anche il potenziamento.</p>' : '';
-      const migliora = root.SQ_ALBERO && v.tipo !== 'zaino' && v.tipo !== 'scudo' ? `<button type="button" class="ng-bt" data-u="albero:${e(p.id)}:armi">Potenzia</button>` : '';
-      fai = mano + usa + vendi + migliora + perde + (!vendi && v.tipo === 'arma' ? '<p class="ng-no">È la tua ultima arma: non si vende.</p>' : '');
+      const migliora = root.SQ_ALBERO && v.tipo !== 'zaino' && v.tipo !== 'scudo' && (v.tipo !== 'speciale' || v.inUso) ? `<button type="button" class="ng-bt" data-u="albero:${e(p.id)}:armi">Potenzia</button>` : '';
+      fai = cambia + mano + usa + vendi + migliora + perde + (!vendi && v.tipo === 'arma' ? '<p class="ng-no">È la tua ultima arma: non si vende.</p>' : '');
     }
     return `<div class="ng-det" data-k="${e(v.k)}"><div class="ng-grande${v.stato === 'arrivo' ? ' ng-buio' : ''}">${immagine(v.id, '', v.g, v.tm)}</div><div class="ng-testo"><h2>${e(v.nome)}</h2>${tratti}${righe.filter(Boolean).map((t) => `<p>${e(t)}</p>`).join('')}${conf}</div><div class="ng-fai">${fai}</div></div>`;
   }
@@ -144,7 +154,7 @@
     const p = c.p, ora = R5().calcolaCA(p), utile = (v) => {
       if (v.stato !== '' || v.prezzo > (p.lumite || 0)) return 0;
       if (v.tipo === 'arma') { const m = migliore(p, daLontano(v.id)); return danni(p, v.id).media - (m ? m.media : 0); }
-      return v.tipo === 'pozione' ? 0 : difesaCon(p, v) - ora;
+      return v.tipo === 'pozione' || v.tipo === 'speciale' ? 0 : difesaCon(p, v) - ora;
     };
     return l.map((v) => [utile(v), v]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1])[0];
   }
@@ -178,7 +188,7 @@
   let scorsa = {}, avuto = null, visto = null;
   /* prima di ridisegnare: dove eravamo nel banco */
   function prima() { const b = root.document.querySelector('.ng-banco'); if (b) scorsa[b.dataset.tab] = b.scrollTop; }
-  const possiede = (p) => { const n = {}; (p.armi || []).forEach((x) => { n[x] = 1; }); if (p.armatura) n[p.armatura] = 1; if (p.scudo) n.scudo = 1; (p.zaino || []).forEach((x) => { n[x] = (n[x] || 0) + 1; }); return n; };
+  const possiede = (p) => { const n = {}; (p.armi || []).forEach((x) => { n[x] = 1; }); if (p.armatura) n[p.armatura] = 1; if (p.scudo) n.scudo = 1; Object.values(p.speciali || {}).concat(p.zaino || []).forEach((x) => { n[x] = (n[x] || 0) + 1; }); return n; };
   /* dopo: si torna lì, la lumite scorre verso il numero nuovo, l'oggetto appena preso si mostra */
   function dopo(p, nomi) {
     const doc = root.document, b = doc.querySelector('.ng-banco'); if (b) b.scrollTop = scorsa[b.dataset.tab] || 0; else scorsa = {};

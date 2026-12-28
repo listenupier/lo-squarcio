@@ -2,13 +2,14 @@
 import numpy as np
 import umano as U
 from razze import RAZZE, DONNA
-STATURA = dict(umano=1.24, nano=1.05, elfo=1.3, halfling=.93, tiefling=1.28, orco=1.34, gnomo=.9, dragonide=1.34, mezzelfo=1.27)
+STATURA = dict(umano=1.24, nano=1.05, elfo=1.3, halfling=.93, tiefling=1.28, orco=1.34, gnomo=.9, dragonide=1.34, mezzelfo=1.27, goliath=1.55, aasimar=1.28, duergar=1.04, goblin=.96, hobgoblin=1.28, changeling=1.24)
 GAMBE_BORIN = .255
 
 
 def fai(razza, sesso, r=None):
     r = r or RAZZE[razza]; f = sesso == 'f'; m = lambda k: r[k] + (DONNA[k] if f else 0)
     P = U.corpo(f, m('muscoli'), m('massa'), .5, r.get('vecchio', 0), r.get('popoli'), r['det'])
+    if 'punte' in r: P = U.punte(P, *r['punte'])
     P = U.proporzioni(P, r.get('lungo'), r.get('grosso'))
     P, presa = U.pugno(P, r.get('pugni', 1.))
     corpo = P[:13380]; giu, su = corpo[:, 1].min(), corpo[:, 1].max(); k = 1 / (su - giu); c = np.array([0, (su + giu) / 2, U.giunto(P, 'root')[2]])

@@ -12,6 +12,8 @@
    ARMA='ascia_battaglia,3,brace' mette quell'arma, grado e tempra in mano ai corpi 3D (con QUERY='&eroe=vero').
    EROI='umano,m,guerriero;elfo,f,mago' cambia razza, genere e classe degli eroi in campo; facoltativi: abito 0-2, scudo e arma, es. 'elfo,f,ranger,,,arco_lungo'; da tre a cinque eroi la mappa si allarga (corpi dei personaggi creati, con QUERY='&eroe=vero').
    Con SCENA=armi: uno tira da lontano, l'altro va, colpisce e poi lancia.
+   Con LOOK (uno per eroe, come EROI) si dà l'aspetto: LOOK='capelli=corti+crini=rame+pelle=2;stoffa=viola+largo=1'.
+   Con SCENA=razze: il primo eroe dà una spallata (goliath), il secondo si fa grande e colpisce (duergar). SCENA=razze2: l'ordine dell'hobgoblin e il goblin che sguscia via.
    Con SCENA=mostro: il nemico arriva, colpisce, incassa e muore.
    MOSTRO=harkul mette quella figura a tutti i nemici (con QUERY='&eroe=vero&mostri=vero').
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
@@ -23,7 +25,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const {chromium}=require('playwright');
 const [,,cartella,uscita,secondi='20',strato='0',schermo='pc',seme='1']=process.argv;
 if(!cartella||!uscita){console.error('Uso: node scripts/registra-scontro.js <cartella> <uscita.mp4> [secondi] [strato] [pc|tel] [seme]');process.exit(1)}
-const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='ascia'||process.env.SCENA==='cade'||process.env.SCENA==='mosse'||process.env.SCENA==='mostro'||process.env.SCENA==='armi';
+const HOME=process.env.SCENA==='home',GIRO=process.env.SCENA==='giro',PROVE=process.env.SCENA==='prove',MOSSE=GIRO||PROVE||process.env.SCENA==='ascia'||process.env.SCENA==='cade'||process.env.SCENA==='mosse'||process.env.SCENA==='mostro'||/^razze/.test(process.env.SCENA||'')||process.env.SCENA==='armi';
 const FPS=30,DT=1000/FPS,TEL=schermo==='tel',W=TEL?844:1280,H=TEL?390:720;
 const TIPI={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',ogg:'audio/ogg'};
 const radice=path.resolve(cartella);
@@ -80,6 +82,7 @@ function recita(voce){
   if(voce[3]&&!Array.isArray(voce[3])){for(const k in voce[3]){const q=window.__demo.scontro.creature[id[k]];[q.x,q.y]=voce[3][k];q.hp=q.hpMax}}
   else if(voce[3]){const q=window.__demo.scontro.creature;[q[id.n].x,q[id.n].y]=[4,4];[q[id.pg].x,q[id.pg].y]=voce[3]}
   if(voce[4])for(const k in voce[4])window.__demo.scontro.creature[id[k]].hp=voce[4][k];
+  if(voce[5])for(const k in voce[5])window.__demo.scontro.creature[id[k]].condizioni=[{id:voce[5][k]}];
   document.getElementById('didascalia').textContent=voce[1];
   const E=window.__demo.eventi;for(const e of voce[2]||[])E.push({id:(E.length?E[E.length-1].id:0)+1,inflitti:0,crit:false,...e,a:id[e.a],...(typeof e.da==='string'?{da:id[e.da]}:{}),...(e.su?{su:id[e.su]}:{})});
   window.__render();
@@ -102,6 +105,8 @@ const VOCI_PROVE=[[0,'',[],{pg:[1,2],amico:[0,3],n:[5,4],n2:[6,1]}],
 if(process.env.SCENA==='cade'){const t={come:'mischia',segno:'taglio',dist:1};VOCI.splice(0,VOCI.length,[0,'',[],{pg:[3,4],amico:[0,1],n:[4,4],n2:[6,0]}],[.4,'Colpo subito',[colpo('n','pg',t)]],[2.2,'Parata',[{tipo:'mancato',colpito:false,da:'n',a:'pg',difesa:'parata',stileVfx:'lama'}]],[3.8,'A terra',[colpo('n','pg',t)],null,{pg:0}],[6.4,'Si rialza',[],null,{pg:12}],[9.6,'',[]])}
 if(process.env.SCENA==='armi')VOCI.splice(0,VOCI.length,[0,'',[],{pg:[3,4],amico:[1,2],n:[5,4],n2:[6,0]}],[.4,'',[colpo('amico','n',vola('freccia',null,5))]],[2.4,'',[passo('pg',[3,4],[[4,4]])],{pg:[4,4]}],[3.4,'',[colpo('pg','n',{come:'mischia',segno:'punta',dist:1})]],[5.4,'',[colpo('pg','n2',vola('asta',null,4))]],[7.2,'',[]]);
 if(process.env.SCENA==='mostro'){const t={come:'mischia',segno:'taglio',dist:1};VOCI.splice(0,VOCI.length,[0,'',[],{pg:[3,4],amico:[0,1],n:[6,3],n2:[1,0]}],[.3,'',[passo('n',[6,3],[[5,3],[4,4]])],{n:[4,4]}],[2.1,'',[colpo('n','pg',t)]],[4,'',[colpo('pg','n',t)]],[5.8,'',[colpo('pg','n',t)],null,{n:0}],[8.4,'',[]])}
+if(process.env.SCENA==='razze'){const t={come:'mischia',segno:'taglio',dist:1};VOCI.splice(0,VOCI.length,[0,'',[],{pg:[1,1],amico:[3,4],n:[2,1],n2:[4,4]}],[.5,'Goliath: Spallata',[{tipo:'gesto',a:'pg',su:'n',manovra:'spintone'},passo('n',[2,1],[[3,1]],'spinta')],{n:[3,1]},null,{n:'prono'}],[3,'Duergar: Farsi grande',[{tipo:'gesto',a:'amico',potere:'farsi_grande',su:'amico'}],null,null,{amico:'cresciuto'}],[5.4,'Duergar: Farsi grande',[colpo('amico','n2',t,{inflitti:11})]],[8,'',[]])}
+if(process.env.SCENA==='razze2'){const t={come:'mischia',segno:'taglio',dist:1};VOCI.splice(0,VOCI.length,[0,'',[],{pg:[1,3],amico:[2,2],n:[3,2],n2:[4,4]}],[.6,'Hobgoblin: Ordine secco',[{tipo:'gesto',a:'pg',potere:'ordine_secco',su:'n'}]],[1.7,'Hobgoblin: Ordine secco',[colpo('amico','n',t,{inflitti:11})]],[4.2,'Goblin: Sgusciare',[{tipo:'gesto',a:'amico',potere:'sgusciare',su:'amico'},passo('amico',[2,2],[[1,1],[1,2]],'passo')],{amico:[1,2]}],[7,'',[]])}
 if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -110,7 +115,7 @@ if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
   const p=await c.newPage();const errori=[];p.on('pageerror',e=>errori.push(e.message));p.on('console',m=>m.type()==='error'&&errori.push(m.text()));
   await p.addInitScript(orologio,+seme);
 if(process.env.MOSTRO)await p.addInitScript(v=>{window.__mostro=v},process.env.MOSTRO);
-  if(process.env.EROI)await p.addInitScript(v=>{window.__eroi=v.split(';').map(x=>{const [razza,genere,classe,veste,mano,arma]=x.split(',');return {razza,genere,classe,veste:veste?+veste:undefined,...(mano==='scudo'?{scudo:true}:{}),...(arma?{arma:{id:arma,grado:1,tempra:'nuda'},armi:[{id:arma,grado:1,tempra:'nuda'}],scudo:mano==='scudo'}:{})}})},process.env.EROI);
+  if(process.env.EROI)await p.addInitScript(([v,L])=>{const look=(L||'').split(';').map(x=>x&&Object.fromEntries(x.split('+').map(y=>{const [k,q]=y.split('=');return [k,q==='false'?false:isNaN(q)?q:+q]})));window.__eroi=v.split(';').map((x,i)=>{const [razza,genere,classe,veste,mano,arma]=x.split(',');return {razza,genere,classe,veste:veste?+veste:undefined,...(look[i]?{look:window.SQ_ASPETTO5E?.pulisci(look[i],razza)||look[i]}:{}),...(mano==='scudo'?{scudo:true}:{}),...(arma?{arma:{id:arma,grado:1,tempra:'nuda'},armi:[{id:arma,grado:1,tempra:'nuda'}],scudo:mano==='scudo'}:{})}})},[process.env.EROI,process.env.LOOK]);
   await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3${process.env.QUERY||''}`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
   if(process.env.ARMA)await p.evaluate(v=>{const [id,grado,tempra]=v.split(','),K=window.SQ_CORPO3D;K.armaDi=()=>({id,grado:+grado||0,tempra:tempra||'nuda'})},process.env.ARMA); // mette in mano ai corpi 3D un'arma scelta
   const dorme=ms=>new Promise(r=>setTimeout(r,ms)),passo=()=>p.evaluate(dt=>window.__passo(dt),DT);

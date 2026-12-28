@@ -20,6 +20,8 @@
  "maglio": "88548dae8ddf65c1d575338709ff5dc09692d7eb",
  "martello_guerra": "11e48f2b0a9bfd64df250b55aca3dcf905b7785c",
  "mazza": "657c5adc5102fc7b9f399bcd72d7644ee7d8bfe9",
+ "mazza_di_ceppi": "fc8dd12a055f6107c5b3aff26869176f1b673a9c",
+ "mazza_di_ceppi_b": "b4387fe2908aa95378c26f33d37ff2e3ae20aefe",
  "mazzafrusto": "87f7cb3e3c98a976433fda56cb6a1da95f02ca6b",
  "picca": "e0225c5b52a26e091261a05a07c8300ee0c4bfe3",
  "pugnale": "ac7ac81198d65a20607089083f36bc96c79c7677",
@@ -30,5 +32,9 @@
  "spada_lunga": "2635a20a6e1e9c95c2a9cee96dade9c69e10689e",
  "spadone": "631b3f75c8f709321cde68d6244acd8e0a84988a",
  "stocco": "6234eb417d4dbd83dd9dbf8504c75ce617ce440b",
- "tridente": "cd584f1a33f06273f0b5435f2713e137797aaa7e"
+ "tridente": "cd584f1a33f06273f0b5435f2713e137797aaa7e",
+ "ultima_consegna": "c064c1a3a46b8aa91c8ee9eed1511c0af073d621",
+ "ultima_consegna_b": "657f7d872028d64fb3f709463e84fd83639b6e75",
+ "vena_aperta": "b9e3040d3d8dba263d116d91cf3a8813c11e74c4",
+ "vena_aperta_b": "d72bbd8e7bb802f05343a4bba9259f8f0ca2c17a"
 }

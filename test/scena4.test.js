@@ -65,14 +65,14 @@ test('eroi generici: ogni razza, genere e classe del gioco ha la sua figura, fro
   const D = require('../js/dnd5e/data5e.js'), visti = new Set();
   for (const razza of Object.keys(D.RAZZE)) for (const classe of Object.keys(D.CLASSI)) for (const genere of ['m', 'f']) {
     const d = S.dipinta({ razza, classe, genere });
-    assert.ok(d && d.alto > 0.8 && d.alto < 1.4, `${razza} ${classe} ${genere}`);
+    assert.ok(d && d.alto > 0.8 && d.alto < 1.6, `${razza} ${classe} ${genere}`);
     visti.add(d.file);
     for (const l of ['fronte', 'retro']) {
       assert.ok(d[l].lati > 0.3 && d[l].piede > 0.3 && d[l].piede < 0.7, d.file);
       assert.ok(fs.existsSync(path.join(__dirname, '../art/scontro', d.file + '-' + l + '.webp')), d.file + ' ' + l);
     }
   }
-  assert.ok(visti.size >= 54);
+  assert.ok(visti.size >= 72);
   assert.equal(S.dipinta({ alleato: 'nessuno' }), null);
   assert.equal(S.dipinta({ razza: 'nano', classe: 'guerriero', genere: 'm' }).file, 'borin');
   assert.equal(S.dipinta({ razza: 'nano', classe: 'guerriero', genere: 'f' }).file, 'generici/nano-donna-corazzato');

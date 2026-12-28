@@ -5,8 +5,8 @@ module.exports = async function creaPersonaggio(p, nome = 'Borin', scelte = ['ra
   await p.evaluate(([nome, scelte]) => {
     const tocca = (u) => { const b = document.querySelector(`[data-u="${u}"]`); if (!b) throw Error('manca ' + u); b.click(); };
     tocca('nuovo_pg');
-    for (const u of scelte) { const passo = { razza5e: 0, genere: 0, classe5e: 1, veste: 1, bg: 2, seme: 2, dono: 3 }[u.split(':')[0]]; if (passo != null) tocca('passo5e:' + passo); tocca(u); }
-    tocca('passo5e:5');
+    for (const u of scelte) { const passo = { razza5e: 0, genere: 0, classe5e: 1, veste: 2, look: 2, bg: 3, seme: 3, dono: 4 }[u.split(':')[0]]; if (passo != null) tocca('passo5e:' + passo); tocca(u); }
+    tocca('passo5e:6');
     document.querySelector('#pn').value = nome;
     (document.querySelector('[data-u="crea:solo"]') || document.querySelector('[data-u="crea"]')).click();
   }, [nome, scelte]);

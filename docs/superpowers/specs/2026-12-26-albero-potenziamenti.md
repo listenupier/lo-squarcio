@@ -14,3 +14,18 @@ Un solo posto dove si cresce. Dalla scheda: «L'albero dei potenziamenti», tre 
 - La vecchia scelta «Prossimo livello» resta, in quella pagina, solo per chi ha due classi.
 - **Difficoltà** (scontri persi, un giocatore, 40 campagne per classe, punti solo in caratteristiche e poi metà nei nodi): guerriero 7,0 e 8,2%; barbaro 8,2 e 9,8; ladro 5,3 e 4,0; ranger 6,7 e 5,0; chierico 2,9 e 2,7; paladino 7,2 e 6,6; mago 5,0 e 4,6; stregone 6,6 e 6,9; warlock 6,1 e 6,9; druido 5,5 e 1,9; monaco 5,2 e 4,7. In 2, 4 e 8 giocatori 2,8, 1,3 e 0,7%: `FRENO` non toccato.
 - Bardo ed Ecomante da soli perdevano il 23 e 21%: quasi tutto contro Nyarlathotep, immune ai danni psichici. Tolta l'immunità: 8,6 e 4,2% (24 campagne).
+
+## Aggiornamento del 28 dicembre 2026: segni per terra
+Richiesta di Pietro: albero e incantesimi più vari, attacchi meno piatti. Il d20 e le azioni non cambiano.
+- **Segni** (`js/dnd5e/segni5e.js`, disegno `js/segni4.js`): magie, strade e nodi lasciano qualcosa sulla mappa, in `mappa.segni`: fuoco, pietre, luce, terra che beve, lacci. Valgono in ogni scontro; nei luoghi a stanze il fuoco è quello vero di `baratro5e.js`, si allarga e fa luce. Chi viene spinto passa sui segni: è così che due giocatori combinano le strade (il guerriero spinge nel laccio del ladro o nel fuoco del mago).
+- **Quattro magie** (`tipo: 'luogo'` in `data5e.js`): Cenere Viva, Luce che Ricorda (costa anche Eco), Terra che Beve (costa anche Vita), Pietre in Piedi. Primo tocco: caselle colpite in rosso; secondo: lancia.
+- **Terza strada** per tre classi, 9 nodi (243 in tutto): Argine (guerriero, spinge), Filo teso (ladro, lacci), Scriba dei luoghi (mago, fuoco). Le altre 10 classi ne hanno ancora due.
+- Guardia e colpo pieno restano per tutti solo nei luoghi a stanze; con i nodi «Mai scoperto» e «Mano pesante» valgono in ogni scontro.
+- **Difficoltà** (scontri persi, da soli, 40 campagne per strada): Argine 7,7% (Muraglia 7,7, Boia 7,2); Filo teso 4,6 (4,7 e 4,6); Scriba dei luoghi 4,3 (3,7 e 4,0). In 2, 4, 8 con le strade nuove 3,2, 0,8, 0,3%. Il giocatore finto non gira nelle stanze (quel capitolo torna uno scontro comune) e non usa Pietre in Piedi.
+
+### Secondo passo, 28 dicembre sera: barbaro, ranger, warlock
+- Terza strada, ognuna con un'azione che le altre due della classe non hanno. **Crepa** (barbaro): Balzo sopra gli ostacoli, pavimento spaccato che rallenta. **Corda corta** (ranger): tira i nemici e ne lega due, chi ferisce uno ferisce anche l'altro, capi compresi. **Patto della soglia** (warlock): soglie che rimandano indietro, Scambio di posto con un nemico o un compagno. 252 nodi. Restano con due strade: chierico, paladino, stregone, ecomante, bardo, druido, monaco.
+- La corda sta sui nemici (`c.corda = {con, fino, di}`), non sulla mappa; la ferita che passa non rimbalza. Crepa e soglia sono segni come gli altri.
+- Il potere di Argine si chiama Travolgi: Spallata è l'abilità dei Goliath, che ora passa anche lei sui segni.
+- Le quattro magie sono state guardate a schermo nelle stanze del capitolo 2: si vedono, il fuoco si allarga, la luce schiarisce.
+- **Difficoltà** (da soli, 40 campagne): Crepa 8,6% (Ceppo 8,1, Frana 8,9); Corda corta 4,9 (5,2 e 4,5); Patto della soglia 5,5 (4,8 e 4,8). In 2, 4, 8 con le strade nuove 3,7, 1,3, 0%. Il giocatore finto usa poco Legati insieme e Scambio.

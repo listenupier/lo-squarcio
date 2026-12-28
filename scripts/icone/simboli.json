@@ -1,5 +1,6 @@
 {
   "incantesimi": {
+    "cenere-viva": "burning-embers", "luce-che-ricorda": "lantern-flame", "terra-che-beve": "quicksand", "pietre-in-piedi": "menhir",
     "luce": "sun", "dardo-di-fuoco": "fire-ray", "deflagrazione-occulta": "warlock-eye", "fiamma-sacra": "candle-flame", "mano-magica": "magic-palm",
     "raggio-di-gelo": "ice-spear", "beffa-crudele": "imp-laugh", "tocco-gelido": "skeletal-hand", "guida": "compass", "stabilizzare": "heart-beats",
     "cura-ferite": "healing", "parola-guaritrice": "shouting", "benedizione": "prayer", "scudo": "magic-shield", "dardo-incantato": "striking-diamonds",
@@ -11,6 +12,7 @@
     "muro-di-fuoco": "firewall", "ristorare-superiore": "holy-grail", "cura-ferite-di-massa": "health-increase", "disintegrazione": "disintegrate"
   },
   "poteri": {
+    "str-argine": "push", "str-crepa": "jump-across", "str-corda-corta": "linked-rings", "str-patto-soglia": "body-swapping", "nodo-strattone": "pull", "nodo-porta-fuori": "portal", "str-filo-teso": "tripwire", "str-scriba-luoghi": "fire-ring", "nodo-ai-suoi-piedi": "lasso",
     "recupera-fiato": "lungs", "azione-impetuosa": "sword-brandish", "ira": "screaming", "mira-ferma": "on-target", "sfuggi": "exit-door", "scatto-rapido": "running-ninja",
     "raffica-di-colpi": "punch-blast", "punizione-divina": "zeus-sword", "imposizione-delle-mani": "glowing-hands", "preda": "paw-print", "preghiera-di-vita": "ankh",
     "recupero-arcano": "spell-book", "stregoneria-innata": "magic-swirl", "voce-del-patto": "daemon-skull", "ispirazione": "musical-notes", "forma-selvatica": "wolf-head",

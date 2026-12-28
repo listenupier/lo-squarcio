@@ -19,3 +19,10 @@ Pietro: «non vogliamo questi personaggi preimpostati per la storia, ognuno si c
 - Chi è nato prima la sceglie dalla scheda; poi si cambia solo al campo (azione `dono`).
 - Misura (3 gruppi, 12 strati, nemici più forti del 40%, tutto il gruppo con la stessa abilità): senza si perde il 2-7%, con una qualsiasi l'1-8%. Le due difensive aiutano un po' di più a restare in piedi. Un simulatore non sa aiutare i compagni: è un confronto, non una previsione.
 - L'eroe di un giocatore assente non usa l'abilità.
+
+## 28 dicembre: il passo «Aspetto»
+- Sette passi: Razza, Classe, **Aspetto**, Passato, Abilità, Doti, Nome. L'abito si sceglie qui e non più con la classe.
+- `js/dnd5e/aspetto5e.js` (campo `look` della scheda): pelle, capelli, colore, barba, segni sul viso, colore degli abiti, statura, corporatura, cappuccio. Solo aspetto, nessuna regola. Chi non ha `look` resta com'era.
+- Si offre solo ciò che si vede (`opzioni`): niente capelli sotto il cappuccio, niente trecce sotto un mantello, niente barba e capelli al dragonide. Lo controlla `test/aspetto5e.test.js`.
+- `js/specchio3d.js`: il corpo 3D dal vivo al posto della figura dipinta, dal passo Aspetto in poi. Senza WebGL resta la figura dipinta.
+- Fuori: ritratti, figure della storia e scontro dipinto (strati lenti) sono uno per razza e non seguono queste scelte.

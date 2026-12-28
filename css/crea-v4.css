@@ -11,7 +11,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 /* la figura: piedi sul pavimento della sala, altezza vera della sua stirpe */
 .c5-scena{position:absolute;left:var(--pan);right:0;top:0;bottom:0;pointer-events:none}
 .c5-luce{position:absolute;left:50%;bottom:4%;width:62vh;height:84vh;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(226,203,160,.3),rgba(226,203,160,.1) 55%,transparent)}
-.c5-fig{position:absolute;left:44%;bottom:7vh;height:calc(80vh*var(--alto,1));width:auto;max-width:none;transform:translateX(-50%);filter:brightness(1.5) contrast(1.04) drop-shadow(0 14px 12px rgba(0,0,0,.65))}
+.c5-fig{position:absolute;left:44%;bottom:7vh;height:min(87vh,calc(80vh*var(--alto,1)));width:auto;max-width:none;transform:translateX(-50%);filter:brightness(1.5) contrast(1.04) drop-shadow(0 14px 12px rgba(0,0,0,.65))}
 .c5-fig.chiara{filter:brightness(1.08) drop-shadow(0 14px 12px rgba(0,0,0,.65))} /* i cinque pronti sono dipinti più chiari */
 .c5-scena::before{content:"";position:absolute;left:44%;bottom:5vh;width:38vh;height:6vh;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
 .c5-targa{position:absolute;right:max(2.5vw,env(safe-area-inset-right));bottom:7vh;text-align:right;text-shadow:0 1px 3px #000,0 0 14px #000}
@@ -19,6 +19,16 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .c5-targa>span{font-style:italic;color:var(--hv-osso-2)}
 .c5-targa ul{list-style:none;margin:.7em 0 0;padding:0;display:flex;justify-content:flex-end;gap:1.1em;font-size:.82em;color:var(--hv-osso-2)}
 .c5-targa li b{display:block;font-weight:400;font-size:1.7em;line-height:1.1;color:var(--hv-osso)}
+
+/* lo specchio 3D prende il posto della figura dipinta appena il corpo è pronto */
+.c5-specchio{position:absolute;left:0;right:0;top:0;bottom:0;opacity:0;transition:opacity .3s;pointer-events:auto}
+.c5-tela{display:block;touch-action:pan-y;cursor:grab}
+.c5-tela:active{cursor:grabbing}
+.c5-scena.viva .c5-specchio{opacity:1}
+.c5-scena.vicina .c5-tela{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
+.c5-scena.viva .c5-fig{visibility:hidden}
+.c5-zoom{position:absolute;right:max(2.5vw,env(safe-area-inset-right));top:max(12vh,64px);min-height:44px;padding:0 1em;background:rgba(14,12,10,.7);border:1px solid rgba(228,218,194,.4);pointer-events:auto;visibility:hidden}
+.viva .c5-zoom{visibility:visible}
 
 /* pannello */
 .c5-pan{position:absolute;left:max(4.6vw,env(safe-area-inset-left));top:max(5vh,40px);bottom:4vh;width:calc(var(--pan) - 4.6vw);display:flex;flex-direction:column;gap:clamp(6px,1.3vh,14px)}
@@ -40,7 +50,7 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 .c5-corpo button[aria-pressed=true]{border-color:#b13a3a;background:rgba(78,22,22,.78)}
 .c5-due{display:flex;gap:6px;margin-bottom:8px}
 .c5-pillola{flex:1;min-height:44px}
-.c5-razze{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.c5-razze{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .c5-razza{position:relative;display:block;padding:0;height:clamp(92px,17vh,190px);overflow:hidden}
 .c5-razza img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;filter:brightness(1.12);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .c5-razza:hover img,.c5-razza[aria-pressed=true] img{transform:scale(1.05)}
@@ -93,6 +103,16 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
 }
 @keyframes c5-entra{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.985)}}
 
+/* aspetto: a sinistra che cosa, a destra le scelte */
+.c5-riga{display:grid;grid-template-columns:8.2em 1fr;gap:0 .8em;align-items:center;padding:.4em 0;border-bottom:1px solid rgba(228,218,194,.12)}
+:root[data-ui=aaa] #app .c5 .c5-riga h3{margin:0!important;font-size:1em!important}
+.c5-riga h3 small{display:block;margin:0}
+.c5-colori{display:flex;flex-wrap:wrap;gap:4px}
+.c5-colori .c5-colore[aria-pressed]{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.c5-colore::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(228,218,194,.35);transition:box-shadow .15s}
+.c5-colore.suo::before{background:conic-gradient(#8d9098,#7c4d55,#74775f,#59637b,#8d9098)}
+.c5-colore[aria-pressed=true]::before{box-shadow:0 0 0 3px #0b0a09,0 0 0 5px var(--hv-osso)}
+
 /* telefono in orizzontale */
 @media (orientation:landscape) and (max-height:560px){
  .c5{--pan:56vw}
@@ -100,12 +120,12 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
  .c5-passi button{min-height:40px;font-size:1.08em}
  .c5-due{margin-bottom:6px}
  .c5-pillola{min-height:40px}
- .c5-razze{grid-template-columns:repeat(5,1fr)}
+ .c5-razze{grid-template-columns:repeat(6,1fr);gap:5px}
  .c5-razza{height:clamp(56px,calc(50vh - 106px),92px)}
- .c5-razza span{padding-inline:0;font-size:.84em;letter-spacing:-.01em}
+ .c5-razza span{padding-inline:0;font-size:.7em;letter-spacing:-.02em}
  .c5-corpo[data-passo="0"]{display:grid;grid-template-columns:74px 1fr;gap:0 6px;align-content:start;padding-bottom:8px}
- .c5-corpo[data-passo="0"] .c5-due{flex-direction:column;margin:0}
- .c5-corpo[data-passo="0"] .c5-pillola{padding:0}
+ .c5-corpo[data-passo="0"] .c5-due{flex-direction:column;margin:0;position:sticky;top:0;align-self:start} /* l'elenco scorre, uomo e donna restano a portata */
+ .c5-corpo[data-passo="0"] .c5-pillola{padding:0;flex:none;height:calc((clamp(56px,calc(50vh - 106px),92px)*2 - 1px)/2)}
  :is(.c5-classi,.c5-doni){grid-template-columns:repeat(3,1fr);gap:5px}
  .c5-doni .c5-classe{line-height:1.15;gap:.5em}
  .c5-doni .c5-classe img{width:1.9em;height:1.9em}
@@ -113,23 +133,31 @@ body:has(.c5) header.top :is(button,a){pointer-events:auto}
  .c5-classe small{display:none}
  .c5-classe:last-child:nth-child(odd){grid-column:auto}
  .c5-spiega{max-height:80px;font-size:.93em}
+ .c5-corpo[data-passo="0"]~.c5-spiega .c5-storia{display:none} /* uguale per tutte le razze: qui serve lo spazio */
  .c5-piede{gap:.9em}
  .c5 .c5-via{min-height:42px;min-width:8.6em}
  .c5-link{min-height:40px}
  .c5-amici{min-height:42px}
- .c5-fig{height:calc(78vh*var(--alto,1));bottom:6vh;left:40%}
+ .c5-fig{height:min(83vh,calc(78vh*var(--alto,1)));bottom:6vh;left:40%}
  .c5-scena::before{left:40%}
  .c5-targa{bottom:max(5vh,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
  .c5-targa ul{gap:.8em;margin-top:.3em}
  .c5-targa li b{font-size:1.35em}
  .c5-num{min-height:54px}
+ .c5-riga{grid-template-columns:5.4em 1fr;gap:0 .5em;padding:.2em 0}
+ .c5-gettone{min-height:40px;padding:0 .6em}
+ .c5-riga .c5-gettoni{gap:4px}
+ .c5-colori{gap:0}
+ .c5-colori .c5-colore[aria-pressed]{width:41px;height:40px}
+ .c5-colore::before{width:28px;height:28px}
+ .c5-zoom{top:auto;bottom:max(5vh,env(safe-area-inset-bottom));right:auto;left:8px;min-height:40px}
 }
 
 /* telefoni corti (667 punti): i nomi delle razze ci devono stare interi */
 @media (orientation:landscape) and (max-width:740px){
  .c5{--pan:59vw}
  .c5-corpo[data-passo="0"]{grid-template-columns:60px 1fr}
- .c5-razze{gap:4px}
+ .c5-razze{grid-template-columns:repeat(5,1fr);gap:4px}
  .c5-razza span{font-size:.74em}
 }
 

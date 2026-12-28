@@ -42,9 +42,9 @@ const GIORNO = 864e5;
   // un ospite: prima entra al tavolo, poi crea il suo personaggio e si siede
   const siediti = async (p, codice, nome) => {
     await p.evaluate((c) => { document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, codice); await collegato(p);
-    if (!await p.$('[data-u="nuovo_pg"], [data-u="passo5e:5"]')) await p.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click());
-    await p.waitForSelector('[data-u="nuovo_pg"], [data-u="passo5e:5"]', { state: 'attached' });
-    await p.evaluate((nome) => { document.querySelector('[data-u="nuovo_pg"]')?.click(); document.querySelector('[data-u="passo5e:5"]').click(); document.querySelector('#pn').value = nome; document.querySelector('[data-u="crea"]').click(); }, nome);
+    if (!await p.$('[data-u="nuovo_pg"], [data-u="passo5e:6"]')) await p.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click());
+    await p.waitForSelector('[data-u="nuovo_pg"], [data-u="passo5e:6"]', { state: 'attached' });
+    await p.evaluate((nome) => { document.querySelector('[data-u="nuovo_pg"]')?.click(); document.querySelector('[data-u="passo5e:6"]').click(); document.querySelector('#pn').value = nome; document.querySelector('[data-u="crea"]').click(); }, nome);
   };
   const S = (p) => p.evaluate(() => { const s = window.__S; return s && { nome: s.nome, cap: s.c.cap, rev: s.rev, id: s.idPartita, eroi: s.membri.map((i) => s.pgs[i].nome), san: s.membri.map((i) => s.pgs[i].san), owner: s.membri.map((i) => s.pgs[i].owner) }; });
 

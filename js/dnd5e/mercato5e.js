@@ -12,6 +12,9 @@
     armatura_cuoio: 20, cuoio_borchiato: 45, giaco_maglia: 50, corazza_scaglie: 70, corazza_piastre: 80,
     mezza_piastra: 150, cotta_maglia: 90, corazza_strisce: 200, armatura_piastre: 320, scudo: 25
   };
+  /* le armi che cambiano forma (armi-speciali5e.js, PRONTE): pezzi unici, il mercante ne ha solo se nessuno del tavolo l'ha già trovata */
+  const PREZZO_SPECIALE = 160;
+  const SP = () => (isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E);
   const PESO_TIPO = { nessuna: 0, leggera: 1, media: 2, pesante: 3 };
   /* al mercante del campo tutto costa di più: la merce è scesa con lui */
   const RICARICO_CAMPO = 1.5;
@@ -61,6 +64,11 @@
         desc: descArmatura(a), prezzo: prezzo(PREZZO_ARMATURA[a.id] || 60, campo),
         motivo: indossata ? 'La indossi già' : ''
       });
+    }
+    for (const id of opz.speciali || []) {
+      const s = SP().def(id);
+      if (!s || !SP().saUsare(p, id)) continue;
+      voci.push({ k: 'speciale:' + id, tipo: 'speciale', id, nome: s.n, desc: s.t, prezzo: prezzo(PREZZO_SPECIALE, campo), motivo: SP().possiede(p, id) ? "Ce l'hai già" : '' });
     }
     return voci;
   }
@@ -119,6 +127,7 @@
       p.armi = [...(p.armi || []), v.id];
       if (vaInMano(p, v.id)) tieni(p, v.id);
     }
+    else if (v.tipo === 'speciale') SP().trovata(p, v.id);
     else if (v.tipo === 'scudo') p.scudo = true;
     else {
       p.armatura = v.id;
@@ -132,7 +141,7 @@
     const R5 = isNode ? require('./rules5e.js') : root.SQ_RULES5E, ora = R5.calcolaCA(p);
     let meglio = null;
     for (const v of catalogo(p, opz)) {
-      if (v.tipo === 'arma' || v.motivo || v.prezzo > (p.lumite || 0)) continue;
+      if (v.tipo === 'arma' || v.tipo === 'speciale' || v.motivo || v.prezzo > (p.lumite || 0)) continue;
       const prova = JSON.parse(JSON.stringify(p));
       if (compra(prova, v.k, opz)) continue;
       const piu = R5.calcolaCA(prova) - ora;

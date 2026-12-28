@@ -11,6 +11,7 @@ const NV = require('../js/dnd5e/nemici-v2.js');
 const PV = require('../js/dnd5e/privilegi5e.js');
 const STR = require('../js/dnd5e/strade5e.js');
 const DEMO = require('../js/scontro5e-demo.js');
+const SG = require('../js/dnd5e/segni5e.js');
 const G4 = require('../js/gesti4.js');
 const SQ = require('../js/rules.js');
 
@@ -24,8 +25,9 @@ const nemico = (x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(NV.sc
 const scontro = (...creature) => { let i = 0; return CB.creaScontro({ mappa: mappa(), creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
 const potere = (s, strada, bersaglio, tiro = 0.5) => CB.azione(s, { tipo: 'potere', id: 'str_' + strada, bersaglio }, { rng: () => tiro });
 
-test('due strade per ogni classe, complete, con testi per chi non conosce D&D e un\'animazione per ogni potere', () => {
-  for (const cl of Object.keys(D5.CLASSI)) assert.equal(STR.perClasse(cl).length, 2, cl);
+const TRE = ['guerriero', 'ladro', 'mago', 'barbaro', 'ranger', 'warlock']; // la terza strada lavora con i segni per terra (test/segni5e.test.js)
+test('due strade per ogni classe, tre per chi ha quella dei segni, complete, con testi per chi non conosce D&D e un\'animazione per ogni potere', () => {
+  for (const cl of Object.keys(D5.CLASSI)) assert.equal(STR.perClasse(cl).length, TRE.includes(cl) ? 3 : 2, cl);
   for (const x of Object.values(STR.STRADE)) {
     assert.ok(x.nome && x.breve && x.tre.t && x.sei.desc && x.dieci.t);
     assert.ok(!/\b\d+d\d+\b/.test(x.tre.t + x.sei.desc + x.dieci.t), x.id + ': i dadi si scrivono per esteso');
@@ -41,10 +43,12 @@ test('ogni strada: niente prima del 3, effetto al 3, potere al 6, secondo effett
   }
 });
 
-test('tutti i 24 poteri si usano una volta, costano il giusto e lasciano lo stato salvabile', () => {
+test('tutti i poteri delle strade si usano una volta, costano il giusto e lasciano lo stato salvabile', () => {
   for (const x of Object.values(STR.STRADE)) {
     const a = eroe(x.id, 6, 4, 4, { hp: 20 }), b = amico(3, 4, { hp: 0, stato: 'privo_di_sensi' }), m = nemico(5, 4), s = scontro(a, b, m, nemico(5, 5, 'm2'));
     for (const k in a.slot) a.slot[k] = 0;
+    if (x.id === 'scriba_luoghi') SG.metti(s, 'brace', [[5, 4]], a, 2);
+    if (x.id === 'filo_teso') SG.metti(s, 'laccio', [[6, 4]], a, 9);
     const el = PV.elenco(s, a).find((p) => p.id === 'str_' + x.id);
     assert.ok(el && el.ok, x.id + ' ' + (el && el.motivo));
     const r = potere(s, x.id, 'm1');

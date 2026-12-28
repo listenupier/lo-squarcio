@@ -4,6 +4,7 @@
 (function (root) {
   'use strict';
   const nodo = typeof module !== 'undefined' && module.exports;
+  const AS = () => (nodo ? require('./dnd5e/aspetto5e.js') : root.SQ_ASPETTO5E);
   const D5 = () => (nodo ? require('./dnd5e/data5e.js') : root.SQ_DND5E);
 
   /* corpo: alto = caselle (come STATURA in js/scena4.js); il resto va da 0 a 1, 0,5 = un umano medio.
@@ -17,7 +18,13 @@
     gnomo: { alto: 0.9, gambe: 0.22, spalle: 0.35, massa: 0.4, muscoli: 0.25, testa: 0.9, tratti: ['naso_grande', 'orecchie_corte'] },
     orco: { alto: 1.34, gambe: 0.45, spalle: 0.95, massa: 0.65, muscoli: 0.95, testa: 0.5, tratti: ['zanne', 'pelle_grigia'] },
     tiefling: { alto: 1.28, gambe: 0.56, spalle: 0.48, massa: 0.35, muscoli: 0.5, testa: 0.48, tratti: ['corna', 'coda', 'pelle_cenere'] },
-    dragonide: { alto: 1.34, gambe: 0.48, spalle: 0.85, massa: 0.6, muscoli: 0.8, testa: 0.6, tratti: ['muso', 'scaglie', 'coda'] }
+    dragonide: { alto: 1.34, gambe: 0.48, spalle: 0.85, massa: 0.6, muscoli: 0.8, testa: 0.6, tratti: ['muso', 'scaglie', 'coda'] },
+    goliath: { alto: 1.55, gambe: 0.55, spalle: 1, massa: 0.6, muscoli: 1, testa: 0.4, tratti: ['calvo', 'pelle_grigia'] },
+    aasimar: { alto: 1.28, gambe: 0.55, spalle: 0.45, massa: 0.35, muscoli: 0.5, testa: 0.48, tratti: ['pelle_chiara'] },
+    duergar: { alto: 1.04, gambe: 0.14, spalle: 0.8, massa: 0.55, muscoli: 0.8, testa: 0.8, tratti: ['barba_lunga', 'pelle_grigia'] },
+    goblin: { alto: 0.96, gambe: 0.2, spalle: 0.45, massa: 0.4, muscoli: 0.45, testa: 0.9, tratti: ['naso_grande', 'orecchie_lunghe'] },
+    hobgoblin: { alto: 1.28, gambe: 0.5, spalle: 0.7, massa: 0.5, muscoli: 0.75, testa: 0.5, tratti: ['orecchie_lunghe'] },
+    changeling: { alto: 1.24, gambe: 0.52, spalle: 0.42, massa: 0.32, muscoli: 0.42, testa: 0.5, tratti: ['pelle_chiara'] }
   };
   /* le differenze tra uomo e donna si sommano alla razza; la barba è solo degli uomini */
   const DONNA = { alto: 0.97, spalle: -0.14, massa: -0.04, muscoli: -0.12 };
@@ -81,6 +88,10 @@
     const donna = a.genere === 'f', veste = [0, 1, 2].includes(a.veste) ? a.veste : VESTE[a.classe];
     const corpo = { razza: a.razza, donna, ...r, tratti: r.tratti.filter((t) => !(donna && t.startsWith('barba'))) };
     if (donna) { corpo.alto = tondo(corpo.alto * DONNA.alto); for (const k of ['spalle', 'massa', 'muscoli']) corpo[k] = tondo(fra(corpo[k] + DONNA[k])); }
+    // statura e corporatura scelte alla creazione
+    const M = a.look && AS() ? AS().MISURE : null;
+    corpo.largo = M ? M.largo[a.look.largo] || 1 : 1;
+    if (M) corpo.alto = tondo(Math.min(Math.max(corpo.alto, AS().MASSIMO), corpo.alto * (M.alto[a.look.alto] || 1)));
     // sotto una tunica le braccia nude non si vedono, sotto una corazza nemmeno le fasce del monaco
     const pezzi = c.pezzi.filter((p) => !(veste === 0 && p === 'fasce_mani') && !(veste === 2 && p === 'braccia_nude'));
     return { corpo, abito: { base: BASI[veste], pezzi, tinta: c.tinta }, mani: mani(a.armi || (a.arma ? [a.arma] : []), a.scudo) };

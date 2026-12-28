@@ -6,8 +6,11 @@
   /* proporzioni della razza: [altezza, larghezza, testa] */
   const RAZZE = {
     umano: [1, 1, 1], nano: [0.8, 1.14, 1.04], elfo: [1.05, 0.93, 0.97], halfling: [0.72, 0.88, 0.98], tiefling: [1.02, 0.97, 1],
-    orco: [1.1, 1.14, 1.06], gnomo: [0.68, 0.86, 0.98], dragonide: [1.08, 1.08, 1.06], mezzelfo: [1.01, 0.96, 1]
+    orco: [1.1, 1.14, 1.06], gnomo: [0.68, 0.86, 0.98], dragonide: [1.08, 1.08, 1.06], mezzelfo: [1.01, 0.96, 1],
+    goliath: [1.24, 1.2, 1], aasimar: [1.02, 0.95, 1], duergar: [0.79, 1.08, 1.04],
+    goblin: [0.73, 0.9, 1.04], hobgoblin: [1.03, 1.06, 1], changeling: [1, 0.94, 1]
   };
+  const TESTA = { goliath: 'umano', aasimar: 'umano', duergar: 'nano', goblin: 'gnomo', hobgoblin: 'orco', changeling: 'umano' }; // razze senza una testa propria tra le miniature
   const CORPO = { ecomante: 'warlock' }; // classi senza una miniatura propria
   const BOSS = new Set(['tsathoggua', 'nyarlathotep']);
 
@@ -23,9 +26,9 @@
     const r = RAZZE[a.razza];
     if (!r || !a.classe) return null;
     const corpo = CORPO[a.classe] || a.classe;
-    const testa = a.razza + (a.genere === 'f' ? '_f' : '');
+    const f = a.genere === 'f' ? '_f' : '', testa = (TESTA[a.razza] || a.razza) + f;
     return {
-      gruppo: 'eroi', chiave: a.classe + '_' + testa,
+      gruppo: 'eroi', chiave: a.classe + '_' + a.razza + f,
       pezzi: [{ n: corpo, s: [r[1], r[0], r[1]], p: [0, 0, 0] }, { n: testa, s: [r[2], r[2], r[2]], su: corpo, k: r }]
     };
   }
