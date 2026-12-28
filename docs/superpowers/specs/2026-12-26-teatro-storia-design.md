@@ -25,7 +25,7 @@ Sostituisce le parti sopra su `posti`, coordinate `{x, z}`, `grande` e `sulPalco
 - Un disegno senza quadro usa `VICINO`: figure in primo piano, piedi fuori dall'inquadratura. Nessuno galleggia.
 - Disegno nuovo: `python3 scripts/quadro-griglia.py uscita.jpg nome` stampa la griglia al 10%; si leggono i punti, si aggiunge il quadro e `test/teatro.test.js` controlla pavimento, posti da 1 a 8 e strade.
 - Le cantine (`js/luogo.js`) usano lo stesso pavimento. I punti da toccare sono un riflesso di luce, senza cerchi.
-- Limite: le figure sono disegni fermi, quindi camminando non muovono le gambe. Servono i film o i disegni di passo.
+- Dal 28 dic gli eroi muovono le gambe, vedi «Le gambe che camminano».
 
 ## Camminare nel luogo (27 dic 2026)
 Chiesto da Pietro: «tocchi in un punto e cammina fino a quel punto, tipo Machinarium», solo sul pavimento e con la grandezza che cambia con la profondità.
@@ -35,4 +35,12 @@ Chiesto da Pietro: «tocchi in un punto e cammina fino a quel punto, tipo Machin
 - «Esplora» porta il luogo a tutto schermo; una scelta decisa o una scena nuova riporta alla storia.
 - `orlo` nel quadro: quanto bordo di carta si taglia. Lì non si cammina.
 - Senza pavimento (non si cammina): sfondo_04, sfondo_05, sfondo_citta, cap_03, c01_cassa, c02_ferri, c03_porto.
-- Le gambe non si muovono: le figure sono disegni fermi.
+- Le gambe si muovono solo agli eroi: chi non cammina (i personaggi della storia) resta un disegno fermo.
+
+## Le gambe che camminano (28 dic)
+- Da un solo disegno: `js/gambe.js` piega la metà bassa della figura come una gamba vera (anca al 54% dell'altezza, ginocchio al 77%), una gamba per volta. La veste segue, armi e bastoni restano fermi. Nessuna immagine generata, nessuna libreria nel gioco.
+- La cadenza viene dai metri percorsi, non dall'orologio: i piedi non pattinano a velocità diverse. Il corpo scende a gambe aperte, così il piede che regge resta sulla sua ombra.
+- Vale per i 59 eroi, davanti e di schiena (118 figure). `scripts/asset/gambe.py` prepara `art/passi/` (1,8 MB in tutto, si scaricano solo gli eroi al tavolo) e `js/content/passi_figure.js`.
+- Eroe nuovo: aggiungere in `gambe.py` dove si dividono i piedi e dove finisce la veste; se la cucitura tra i piedi sbaglia, segnarla a mano in `A_MANO`. La prova in `test/teatro.test.js` dice chi manca.
+- Senza scheda grafica o prima che le immagini siano pronte si torna al vecchio dondolio. Con «riduci movimento» non si anima niente.
+- Limiti: le braccia non oscillano; l'ombra non muove le gambe; con le vesti lunghe si vedono solo i piedi; non provato su un telefono vero.

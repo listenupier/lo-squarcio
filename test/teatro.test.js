@@ -101,3 +101,22 @@ test('sotto il dito conta il corpo di chi è più vicino, non il riquadro del di
   const L = T.luogoDi('x', 'sfondo_07'), f = [{ k: 'a', p: [45, 86], metri: 1.75 }, { k: 'b', p: [46, 94], metri: 1.75 }];
   assert.equal(T.sotto(L, [45.5, 80], f).k, 'b'); assert.equal(T.sotto(L, [60, 80], f), null); assert.equal(T.sotto(L, [45, 99], f), null);
 });
+
+test('ogni eroe dipinto ha le gambe per camminare, davanti e di schiena', () => {
+  const G = require('../js/gambe.js'), radice = path.join(__dirname, '..');
+  const eroi = [['', '^(borin|lyra|maren|pip|vesper)-(fronte|retro)\\.webp$'], ['generici/', '-(fronte|retro)\\.webp$']]
+    .flatMap(([d, re]) => fs.readdirSync(path.join(radice, 'art/scontro', d)).filter((f) => new RegExp(re).test(f)).map((f) => d + f.replace('.webp', '')));
+  assert.equal(eroi.length, 118);
+  for (const n of eroi) {
+    const m = G.FIGURE[n]; assert.ok(m, n + ': manca in passi_figure.js'); assert.ok(fs.existsSync(path.join(radice, 'art/passi', n + '.webp')), n + ': manca art/passi');
+    assert.equal(m.s.length, 32, n); assert.ok(m.ys > 0.5 && m.ys < 1 && m.s.every((x) => x > 0 && x < 1), n + ': misure fuori dal disegno');
+  }
+});
+
+test('il passo parte e finisce a piedi uniti, e il piede che regge resta a terra', () => {
+  const { passo, giro, affonda } = require('../js/gambe.js');
+  assert.equal(passo(0, 4, 1.75, 1, false).apre, 0); assert.equal(passo(4, 4, 1.75, 1, false).apre, 0);
+  assert.ok(passo(2, 4, 1.75, 1, false).apre > passo(2, 4, 1.75, 0, false).apre, 'di lato la gamba si vede aprire di più');
+  assert.ok(giro(1.2, false) < giro(1.8, false), 'chi è basso fa passi più corti'); assert.ok(giro(1.8, true) > giro(1.8, false));
+  assert.equal(affonda([0, 0], [0, 0]), 0); assert.ok(affonda([0.3, 0], [-0.3, 0.4]) < 0, 'a gambe aperte il corpo scende');
+});
