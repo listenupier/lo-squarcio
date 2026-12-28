@@ -477,6 +477,24 @@ function attesaTurno(v){
  if(!qui.length)return `<p class="sv4-nota">${esc(aParole(chi.map(x=>x.nome)))}: via dal tavolo. Tra poco il turno lo gioca il gioco.</p>`;
  return `<p class="sv4-nota">${conta4(st.turnoT+L5.limite(s),'Passa')}</p>${mio()?`<button type="button" class="sv4-voce sv4-chiama" data-a='${esc(JSON.stringify({type:'sollecita',pid:qui[0].id}))}'><span class="sv4-et">Chiama ${esc(qui[0].nome)}</span></button>`:''}`;
 }
+/* luoghi a stanze: il cartello che annuncia la fase. Sta fuori da #app, così un ridisegno non lo fa ripartire, e non ferma i tocchi */
+let fase5eVista=null,cartelli5e=[],cartello5eT=0;
+function apriCartello5e(){
+ clearTimeout(cartello5eT);$('#cartello-fase')?.remove();
+ const c=cartelli5e.shift();if(!c||!scontro5eAttivo()?.esplora)return;
+ const el=document.createElement('div');el.id='cartello-fase';el.className='di-'+c.fase;el.setAttribute('role','status');
+ el.innerHTML=`${c.sopra?`<small>${esc(c.sopra)}</small>`:''}<b>${esc(c.titolo)}</b>${c.testo?`<p>${esc(c.testo)}</p>`:''}`;
+ const dura=c.testo?3600:c.fase==='mostri'?1000:1300;el.style.setProperty('--dura',dura+'ms');document.body.appendChild(el);cartello5eT=setTimeout(apriCartello5e,dura)}
+function annunciaFase5e(v,fase){
+ const di=v.luogo&&scontro5eAttivo()?.mappa?.id;
+ if(!di||v.esito){fase5eVista=null;cartelli5e=[];return}
+ const V4=window.SQ_SCONTRO_V4,ora=V4.chiaveFase(v,fase),nuovi=fase5eVista?.di===di?V4.cartelli(fase5eVista.ora,v,fase):[];
+ const detti=fase5eVista?.di===di?fase5eVista.detti:0; /* il giro per cui i mostri sono già stati annunciati */
+ fase5eVista={di,ora,detti};
+ /* il dado di un mostro arriva un attimo dopo il cambio di giro: gli eroi aspettano che abbia finito */
+ if(fase==='mostri'){cartelli5e=cartelli5e.filter(c=>c.fase!=='eroi');if($('#cartello-fase.di-eroi')){$('#cartello-fase').remove();clearTimeout(cartello5eT);cartello5eT=0}}
+ for(const c of nuovi){if(c.fase==='mostri'){if(fase5eVista.detti===v.round)continue;fase5eVista.detti=v.round}cartelli5e.push(c)}
+ if(cartelli5e.length&&!$('#cartello-fase')){clearTimeout(cartello5eT);cartello5eT=setTimeout(apriCartello5e,cartelli5e[0].fase==='mostri'?0:250)}}
 function vScontro5e(){
  const v=vista5();if(!v)return '';
  const r=v.risorse||{};
@@ -487,11 +505,13 @@ function vScontro5e(){
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
  const lez=APP.lezione&&!live5()?lezione5e(v):null;
  const nuoveDa=righeNuove5e(v.log);
+ const fase5e=dadoNem&&!v.esito||passi5e.some(x=>scontro5eAttivo()?.creature?.[x.a]?.lato!=='pg')?'mostri':'eroi';
+ if(window.SQ_SCONTRO_V4)annunciaFase5e(v,fase5e);
  /* v4: «Vittoria» solo quando l'ultimo dado si è fermato */
  const dadiInVolo=document.documentElement.dataset.ui==='aaa'&&v.esito&&!live5()&&window.SQ_DADO3D?.inCoda?.()>0;
  if(dadiInVolo){window.SQ_DADO3D.soloUltimi?.(2);clearTimeout(vScontro5e.t);vScontro5e.t=setTimeout(render,400)}
  if(NG&&mio())v.borsa=NG.borsa(mio().lumite);
- if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,dadoNemico:!!dadoNem&&!v.esito,ultimo:dadiInVolo||statoTit==='Ultimo colpo',div,pan,piana:!window.SQ_SCENA4?.acceso?.(scontro5eAttivo()?.mappa?.strato??0,location.search),sc:scontro5eAttivo(),
+ if(document.documentElement.dataset.ui==='aaa'&&window.SQ_SCONTRO_V4){try{return SQ_SCONTRO_V4.vista(dadiInVolo?{...v,esito:null,tuoTurno:false,turnoDiPg:false}:v,{titolo:dadiInVolo?'Ultimo colpo':statoTit,dadoNemico:!!dadoNem&&!v.esito,fase:fase5e,ultimo:dadiInVolo||statoTit==='Ultimo colpo',div,pan,piana:!window.SQ_SCENA4?.acceso?.(scontro5eAttivo()?.mappa?.strato??0,location.search),sc:scontro5eAttivo(),
   messaggio:v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio||v.avviso?`<div class="arena-msg${v.messaggio?'':' arena-avviso'}">${esc(v.messaggio||v.avviso)}</div>`:visioneLotta(v)||(!dadoNem&&!ai&&!lez&&SQ_SCONTRO_V4.guida(v)?`<div class="arena-msg arena-guida" role="status">${esc(SQ_SCONTRO_V4.guida(v))}</div>`:''),
   consiglio:lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} <button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:'',
   fine:v.esito&&!dadiInVolo&&!live5()?(lez?`<button type="button" class="sv4-fine" data-u="${v.esito==='vittoria'?'s5e_esci':'tutorial'}">${v.esito==='vittoria'?'Scegli il tuo eroe':'Riprova'}</button>`:`<button type="button" class="sv4-fine" data-u="s5e_nuovo">Nuovo scontro</button>`):'',
