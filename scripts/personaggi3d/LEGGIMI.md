@@ -57,3 +57,11 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 
 ## Carte e figure piatte dei mostri
 Dopo ogni mostro nuovo o ritoccato: `NODE_PATH=$(npm root -g) node scripts/personaggi3d/carte.js /tmp/carte nome…`, poi `python3 scripts/personaggi3d/carte.py /tmp/carte`. Fanno `art/nemico_NN_nome.webp` (schede, ordine di turno) e `art/scontro/nome-fronte|retro.webp` (telefoni lenti); le righe stampate vanno in `DIPINTE` di `js/scena4.js` al posto di quelle vecchie, e si alza `VERSIONE`. Senza nomi le rifà tutte.
+
+## Teste prese dai volti dipinti (in prova, `?volti=nuovi`)
+`python3 teste.py umano_m` mostra la testa da cinque lati, `python3 esporta.py testa_umano_m testa_elfo_f` la esporta. I ritagli dei dipinti sono in `volti/`.
+- Come funziona: coppie di punti (maglia, dipinto) in `TESTE`; `ritratto.py` ne ricava il punto di vista, tira la maglia finché combacia col dipinto e ne legge i colori. La forma vera segue il dipinto solo in parte (`forma`): seguirlo del tutto di fronte dava un viso smunto.
+- Un dipinto di tre quarti si specchia. Vicino alla mezzeria non si legge il dipinto (è già l'altro sopracciglio): si continua dai lati. Dove il dipinto non arriva (nuca, sotto il mento) si allungano i suoi toni, con la grana di una foto CC0.
+- `Vista` accetta anche una vista di fronte o dell'altro lato: serve ancora unire più viste in `immagine()`.
+- Capelli: la stessa pelle della testa rialzata, piena; al bordo rientra, quindi l'attaccatura è quella dipinta e non seghetta. Mai lamine trasparenti.
+- Il collo non si muove: l'orlo resta sul corpo e lì il colore torna a quello del corpo. I pochi triangoli del collo che sparirebbero con la testa vecchia li ridisegna il pezzo.

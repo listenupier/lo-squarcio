@@ -8,7 +8,8 @@ import immagini as I
 import nostri as X
 import drago
 import tuniche
-X.NOSTRI.update(tuniche.PEZZI, testa_drago=(drago.testa, 1024))
+import teste
+X.NOSTRI.update(tuniche.PEZZI, **teste.PEZZI, testa_drago=(drago.testa, 1024))
 from snellisci import snellisci
 
 FUORI = os.environ.get('FUORI', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/persona3d/'))

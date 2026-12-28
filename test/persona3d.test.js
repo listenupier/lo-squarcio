@@ -61,3 +61,21 @@ test('il viso ha gli stessi punti a destra e a sinistra: se si taglia, bocca e n
     for (const v of viso) assert.ok([...usati].some((w) => Math.hypot(pos[v * 3] + pos[w * 3], pos[v * 3 + 1] - pos[w * 3 + 1], pos[v * 3 + 2] - pos[w * 3 + 2]) < 0.004), nome + ' manca lo specchio di ' + v);
   }
 });
+
+test('teste prese dai dipinti: un pezzo solo al posto di viso, occhi e capelli, senza buchi sul collo e leggere', () => {
+  P.volti = true;
+  try {
+    let n = 0;
+    tutti((a) => {
+      if (!['umano_m', 'elfo_f'].includes(a.razza + '_' + a.genere)) return;
+      for (let seme = 0; seme < 3; seme++) {
+        const c = P.veste(a, R.ricetta(a), seme), nomi = c.pezzi.map((p) => p.nome), chi = JSON.stringify(a);
+        assert.equal(nomi.filter((x) => x === 'testa_' + a.razza + '_' + a.genere).length, 1, chi); assert.ok(!nomi.some((x) => /^(occhi|capelli|barba|baffi)/.test(x)), chi);
+        const g = P.monta(corpo(c.corpo), [pezzo('corpo'), ...nomi.map(pezzo)].map((pz, i) => ({ pezzo: pz, testa: /^testa_/.test(nomi[i - 1] || '') })));
+        assert.ok(g.ind.length / 3 < 32000, chi); n++;
+      }
+    });
+    assert.equal(n, 2 * 13 * 3 * 3);
+  } finally { delete P.volti; }
+  assert.ok(P.veste({ razza: 'umano', genere: 'm', classe: 'guerriero' }, R.ricetta({ razza: 'umano', genere: 'm', classe: 'guerriero' }), 1).pezzi.some((p) => p.nome === 'occhi'), 'senza richiesta restano i volti di prima');
+});
