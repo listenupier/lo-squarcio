@@ -12,9 +12,9 @@ const R = path.join(__dirname, '..'), FOTO = TEL === 3 ? '/tmp/partita' : '/tmp/
 fs.mkdirSync(FOTO, { recursive: true });
 
 /* il tempo del gioco corre: timer, orologio e fotogrammi vanno tutti alla stessa velocità */
-const CORRI = (k) => {
-  const D = Date.now.bind(Date), P = performance.now.bind(performance), d0 = D(), p0 = P(), st = window.setTimeout.bind(window), si = window.setInterval.bind(window), raf = window.requestAnimationFrame.bind(window);
-  Date.now = () => Math.round(d0 + (D() - d0) * k); performance.now = () => p0 + (P() - p0) * k;
+const CORRI = ([k, inizio]) => { // tutti dallo stesso istante: chi apre dopo non deve restare indietro di minuti, i giochi a tempo si guardano l'orologio
+  const D = Date.now.bind(Date), P = performance.now.bind(performance), p0 = P(), st = window.setTimeout.bind(window), si = window.setInterval.bind(window), raf = window.requestAnimationFrame.bind(window);
+  Date.now = () => Math.round(inizio + (D() - inizio) * k); performance.now = () => p0 + (P() - p0) * k;
   window.setTimeout = (f, t, ...a) => st(f, (t || 0) / k, ...a); window.setInterval = (f, t, ...a) => si(f, Math.max(4, (t || 0) / k), ...a); window.requestAnimationFrame = (f) => st(() => raf(() => f(performance.now())), 120); // otto disegni al secondo: tre schermi nello stesso computer, e qui contano le regole
   window.__vero = si;
 };
@@ -85,7 +85,7 @@ srv.listen(0, async () => {
   /* oltre tre telefoni la mappa 3D resta spenta: otto disegnate insieme finiscono la memoria del computer, e qui contano le regole */
   const b = await chromium.launch(TEL > 3 ? { args: ['--disable-3d-apis'] } : {}), U = `http://localhost:${srv.address().port}/index.html?campagna=v2${VERA ? '' : '&locale'}`, errori = new Map(), t0 = Date.now();
   const uno = VERA ? null : await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
-  const apri = async (i, x = '') => { const p = await (uno || await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => errori.set(`telefono ${i + 1}: ${e.message}`, e.stack)); await p.addInitScript(CORRI, VELOCE); await p.goto(`${U}&slot=t${i}${x}`); await p.waitForFunction(() => window.__x); return p; };
+  const apri = async (i, x = '') => { const p = await (uno || await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => errori.set(`telefono ${i + 1}: ${e.message}`, e.stack)); await p.addInitScript(CORRI, [VELOCE, t0]); await p.goto(`${U}&slot=t${i}${x}`); await p.waitForFunction(() => window.__x); return p; };
   const tel = [], premi = (p, q) => p.locator(q).first().click({ timeout: 15000 });
   const foto = (p, n) => p.screenshot({ path: `${FOTO}/${n}.jpg`, type: 'jpeg', quality: 70 }).catch(() => {});
   /* 1. ognuno crea il suo eroe, passo per passo; il primo apre il tavolo, gli altri entrano dal link d'invito */
@@ -112,17 +112,18 @@ srv.listen(0, async () => {
   }
   /* 2. tutti giocano finché non finisce */
   await Promise.all(tel.map((p, i) => p.evaluate(PERSONA, i))); await Promise.all(tel.map((p) => p.evaluate(MANI)));
-  const STATO = () => { const S = window.__x.APP.S, c = S.c, q = S.combat5e; return { cap: c.cap + 1, fase: c.fase, scena: c.scena, esito: !!c.esito, s5: q ? q.scontro.round + '/' + q.scontro.indice : '', rev: S.rev, titolo: S.c.finale || null, voti: Object.keys(c.voti).length, pronti: Object.keys(c.pronti || {}).length, conta: window.__conta, tab: window.__x.APP.tab, guai: window.__guai, viste: c.percorso?.length, vita: S.membri.map((i) => S.pgs[i].hp).join('/'), livello: S.pgs[S.membri[0]]?.livello }; };
+  const STATO = () => { const S = window.__x.APP.S, c = S.c, q = S.combat5e; return { cap: c.cap + 1, fase: c.fase, scena: c.scena, esito: !!c.esito, s5: q ? q.scontro.round + '/' + q.scontro.indice : '', rev: S.rev, titolo: S.c.finale || null, voti: Object.keys(c.voti).length, mosse: (window.__x.APP.S.c.gioco||{}).n, pronti: Object.keys(c.pronti || {}).length, conta: window.__conta, tab: window.__x.APP.tab, guai: window.__guai, viste: c.percorso?.length, vita: S.membri.map((i) => S.pgs[i].hp).join('/'), livello: S.pgs[S.membri[0]]?.livello }; };
   let prima = '', fermo = Date.now(), cap = 0, visto = '', ko = 0, fine = null;
   while (Date.now() - t0 < MINUTI * 60000) {
     await new Promise((r) => setTimeout(r, 500));
-    const s = await Promise.all(tel.map((p) => p.evaluate(STATO))), k = JSON.stringify([s[0].cap, s[0].fase, s[0].scena, s[0].esito, s[0].s5, s[0].voti, s[0].pronti, s[0].conta]);
+    const s = await Promise.all(tel.map((p) => p.evaluate(STATO))), k = JSON.stringify([s[0].cap, s[0].fase, s[0].scena, s[0].esito, s[0].s5, s[0].voti, s[0].pronti, s[0].mosse, s[0].conta]);
     if (process.env.PARLA && s[0].scena !== visto) { visto = s[0].scena; console.log('  ', Math.round((Date.now() - t0) / 1000) + 's', visto, s[0].fase, s[0].vita); }
     if (s[0].cap !== cap) { cap = s[0].cap; fs.writeFileSync(`${FOTO}/cap-${String(cap).padStart(2, '0')}.json`, await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S))); console.log(`capitolo ${cap}  ${Math.round((Date.now() - t0) / 1000)}s  livello ${s[0].livello}  vita ${s[0].vita}  ${JSON.stringify(s[0].conta)}`); await Promise.all(tel.map((p, i) => foto(p, `cap-${String(cap).padStart(2, '0')}-${i + 1}`))); }
     if (s[0].fase === 'epilogo' || cap > FINE) { fine = s; break; }
     if (k !== prima) { prima = k; fermo = Date.now(); }
     else if (Date.now() - fermo > 60000) {
       ko++; console.log('KO  tutto fermo', JSON.stringify(s));
+      for (const p of tel) console.log('   gioco e assenti:', await p.evaluate(() => { const x = window.__x.APP; return JSON.stringify([x.S.c.gioco, x.S.assenti, x.mio, Date.now()]).slice(0, 900); }));
       for (const [i, p] of tel.entries()) { await foto(p, `fermo-${i + 1}`); console.log(`   telefono ${i + 1}:`, await p.evaluate(() => [...document.querySelectorAll('button')].filter((e) => !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map((e) => (e.dataset.a || e.dataset.u || e.dataset.l || e.dataset.g || e.className) + '=' + e.textContent.trim().slice(0, 24)).slice(0, 14).join(' | '))); }
       break;
     }
