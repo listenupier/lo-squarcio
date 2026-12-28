@@ -120,3 +120,16 @@ test('il passo parte e finisce a piedi uniti, e il piede che regge resta a terra
   assert.ok(giro(1.2, false) < giro(1.8, false), 'chi è basso fa passi più corti'); assert.ok(giro(1.8, true) > giro(1.8, false));
   assert.equal(affonda([0, 0], [0, 0]), 0); assert.ok(affonda([0.3, 0], [-0.3, 0.4]) < 0, 'a gambe aperte il corpo scende');
 });
+
+test('in ogni scena della campagna c\'è una cosa da toccare, con una riga breve e sua', () => {
+  const viste = new Map();
+  for (const s of scene) {
+    const riga = (R.SCENE[s.id] || {}).guarda || (s.ambiente || [])[0]; assert.ok(riga, s.id + ': niente da guardare');
+    assert.ok(riga.length < 160, s.id + ': riga troppo lunga'); assert.ok(!viste.has(riga), s.id + ': stessa riga di ' + viste.get(riga)); viste.set(riga, s.id);
+  }
+});
+
+test('chi rifiuta parla, chi parte cammina, chi lascia fare aspetta', () => {
+  const casi = { 'Rifiutate il tè': 'parla', 'Andate verso Dhurgaal': 'va', 'Andate via senza rispondere': 'lascia', 'Lasciate che bruci': 'aspetta', 'Tornate a guardare la gabbia': 'esamina', 'Date fuoco alla tavola': 'brucia', 'Lasciate la torre subito': 'lascia' };
+  for (const [t, atto] of Object.entries(casi)) assert.equal(T.attoDi(t), atto, t);
+});

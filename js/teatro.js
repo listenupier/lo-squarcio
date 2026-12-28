@@ -15,13 +15,16 @@
     ['nasconde', /nascond|nascost|^spia|fingetevi|^coprite/i],
     ['fila', /uno alla volta|in fila|senza (un )?rumore/i],
     ['fugge', /\bfugg|scappat|ritirat|dal retro|allontanat/i],
-    ['brucia', /^(bruciat|accendet|riaccendet)/i],
+    ['brucia', /^(bruciat|accendet|riaccendet|date fuoco)/i],
+    ['va', /^andate (?!via|vene)/i],
+    ['esamina', /^tornate a guardare/i],
+    ['aspetta', /^lasciate che\b/i],
     ['colpisce', /^(colpi|attacc|affront|combatt|spacc|spezz|rompet|abbatt|impugn|sfidat|strapp|tagliat|distrugg|tirate(gli|le)?\b(?! dritto)|fermatel|bloccat|intervenit|rovesciat|lanciat)/i],
-    ['lascia', /^(lasciat|rifiut|evitat|ignorat|uscit|tornat|voltat|rinviat|andate|andatevene|risalit)/i],
+    ['lascia', /^(lasciat|evitat|ignorat|uscit|tornat|voltat|rinviat|andate|andatevene|risalit)/i],
     ['va', /^(scendet|proseguit|seguit|salit|entrat|attraversat|avanzat|camminat|guadat|esplorat|tirate dritto|passat)/i],
     ['avvicina', /^(avvicinat|accettat|stringet|offri|aiutat|date|dategli|slegat|curat|abbracci|consegnat|portat|sedet)/i],
     ['aspetta', /^(aspettat|restat|dormit|vegliat|tacet|ascoltat|non |resistet|riposat|contat|pensat)/i],
-    ['parla', /^(chiedet|dite|dit|parlat|rispondet|raccontat|provate a parlar|ringraziat|promettet|giurat|chiamat|gridat|pronunciat|recitat|interrogat|spiegat|convincet|salutat|mentit|accusat|cantat|ordinat|provate a)/i]
+    ['parla', /^(rifiut|chiedet|dite|dit|parlat|rispondet|raccontat|provate a parlar|ringraziat|promettet|giurat|chiamat|gridat|pronunciat|recitat|interrogat|spiegat|convincet|salutat|mentit|accusat|cantat|ordinat|provate a)/i]
   ];
   const ATTI = ['dietro', 'davanti', 'nasconde', 'fila', 'fugge', 'brucia', 'colpisce', 'lascia', 'va', 'avvicina', 'aspetta', 'parla', 'esamina'];
   /* chi guarda, legge, prende o tocca va verso il punto della scena: è anche il caso di chi non rientra altrove */

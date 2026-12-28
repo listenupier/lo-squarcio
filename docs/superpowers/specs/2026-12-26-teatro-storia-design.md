@@ -44,3 +44,7 @@ Chiesto da Pietro: «tocchi in un punto e cammina fino a quel punto, tipo Machin
 - Eroe nuovo: aggiungere in `gambe.py` dove si dividono i piedi e dove finisce la veste; se la cucitura tra i piedi sbaglia, segnarla a mano in `A_MANO`. La prova in `test/teatro.test.js` dice chi manca.
 - Senza scheda grafica o prima che le immagini siano pronte si torna al vecchio dondolio. Con «riduci movimento» non si anima niente.
 - Limiti: le braccia non oscillano; l'ombra non muove le gambe; con le vesti lunghe si vedono solo i piedi; non provato su un telefono vero.
+
+## Una cosa da toccare in ogni scena, e la recita giusta (28 dic)
+- Tutte le 203 scene hanno ora una riga da scoprire toccando il riflesso: quella d'ambiente del copione, oppure `guarda` in `js/content/teatro_v2.js` (88 scene nuove: incontri, missioni, scene personali, reperti, scene di bivio).
+- Lette a mano le 594 scelte dei capitoli 4-24: 189 recitavano un'azione che non era quella scritta (chi rifiutava il tè faceva uscire tutto il gruppo). Regole nuove: chi rifiuta parla, «andate verso» cammina, «lasciate che» aspetta; il resto è in `atti`, scena per scena.
