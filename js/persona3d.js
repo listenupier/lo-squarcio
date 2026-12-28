@@ -130,14 +130,21 @@
     if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); metti('barba_corta', crini); metti('baffi', crini); }
     else if (!donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
     if (tratti.includes('corna')) metti('corna_toro'); else if (a.razza === 'dragonide') metti('corna_curve');
-    if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); }
-    else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); }
-    else {
-      if (b === 'corazza') metti('maglia'); else if (a.classe === 'monaco') metti('camicia', tinta); else metti('maglia', a.classe === 'bardo' ? '#c98a8a' : '#d8cfc4', 'farsetto');
-      metti('calzoni', b === 'corazza' ? '#a89c94' : '#b8a898'); metti('stivali', bruno);
-      if (a.classe !== 'monaco') metti('guanti', bruno);
-    }
-    if (su) metti('cappuccio', tinta); else if (b === 'tunica' || ha('cappuccio_basso')) metti('cappuccio_giu', tinta);
+    const ferro = '#b9b6b0', cotta = () => metti('maglia', '#cfcac4'), gambe = () => { metti('calzoni', b === 'corazza' ? '#a89c94' : '#b8a898'); metti('stivali', bruno); };
+    if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); if (['mago', 'warlock', 'ecomante'].includes(a.classe)) metti('cintura'); }
+    else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); metti('tracolla'); }
+    else if (a.classe === 'monaco') { metti('camicia', tinta); gambe(); metti('fusciacca', '#7a3b34'); }
+    else if (b === 'corazza') { cotta(); gambe(); metti('guanti', bruno); }
+    else { metti('maglia', a.classe === 'bardo' ? '#c98a8a' : '#d8cfc4', 'farsetto'); gambe(); metti('guanti', bruno); }
+    // il ferro va sopra la cotta; chi ha scelto cuoio o tunica non lo porta
+    if (b === 'corazza') { if (ha('spallacci') || a.classe === 'guerriero') metti('spallacci', ferro); if (a.classe === 'guerriero') { metti('pettorale', ferro); metti('bracciali', ferro); } if (a.classe === 'paladino') { metti('schinieri', '#c9c2b2'); metti('bracciali', '#c9c2b2'); } }
+    if (ha('tabarro') || ha('stola')) { if (b !== 'tunica') metti('tabarro', tinta); }
+    if (ha('pelliccia')) metti('pelliccia', a.classe === 'druido' ? '#8a7a62' : '#8c7f74');
+    const telo = { guerriero: '#6f3d3a', paladino: '#e0d6c2', ranger: '#7d8262', bardo: '#8a4a58', ecomante: '#66707a' }[a.classe];
+    if (ha('mantello_lungo')) metti('mantello_lungo', telo); else if (ha('mantello_corto') || ha('mantellina')) metti('mantello_corto', telo);
+    if (ha('faretra')) metti('faretra');
+    if (['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
+    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia')) || ha('cappuccio_basso')) metti('cappuccio_giu', tinta);
     return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s }, pezzi };
   }
 
@@ -153,7 +160,7 @@
   async function carica(cosa) {
     const [corpo, base, pelle, ...resto] = await Promise.all([numeri('corpi/' + cosa.corpo + '.bin', leggiCorpo), numeri('pezzi/corpo.bin', leggiPezzo), foto('pelle/' + cosa.pelle.file + '.webp'),
       ...cosa.pezzi.map((p) => Promise.all([numeri('pezzi/' + p.nome + '.bin', leggiPezzo), foto('pezzi/' + (p.immagine || p.nome) + '.webp')]))]);
-    const strati = [{ pezzo: base, immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia)/.test(cosa.pezzi[i].nome) }))];
+    const strati = [{ pezzo: base, immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia)/.test(cosa.pezzi[i].nome) }))];
     const g = monta(corpo, strati);
     return { ...g, immagine: dipingi(g.foglio, strati), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri } };
   }
