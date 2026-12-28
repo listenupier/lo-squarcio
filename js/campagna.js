@@ -352,11 +352,13 @@ function donoDi(S){
 /* Spente finché non hanno i disegni (Pietro, 23 dicembre). Per provarle: ?armi=1 nell'indirizzo di chi ospita.
    Per accenderle per tutti: true qui sotto. Chi ne ha già trovata una la tiene. */
 C.armiAccese=typeof location!=='undefined'&&(/[?&]armi=1(&|$)/.test(location.search||'')||!!globalThis.SQ_ASSET4?.armiComplete); // si accendono da sole quando l'importatore ha montato tutti i disegni
+/* Pietro, 28 dicembre: armi strane e potenti che si vedano. Quelle che hanno il loro modello 3D (SP.PRONTE) si trovano sempre;
+   dal terzo capitolo il mercante vende quelle che il tavolo non ha ancora incontrato. Le altre restano spente. */
+C.specialiInVendita=S=>S.c&&S.c.cap>=2&&SP5()?SP5().PRONTE.filter(id=>!((S.c.armi||{}).viste||{})[id]&&!membri(S).some(p=>SP5().possiede(p,id))):[];
 function ritrovamento(S){
- if(!C.armiAccese)return null;
  const c=S.c,SP=SP5(),m=membri(S);if(!SP||!m.length||!m.every(p=>p.v5e)||c.cap>=C.CAP.length-1||!Object.keys(C.ARMI||{}).length)return null;
  const t=c.armi=c.armi||{viste:{},cap:{}};if((t.cap[c.cap]||0)>=(m.length>=4?2:1))return null;
- const tutte=Object.keys(SP.SPECIALI).filter(id=>C.ARMI[id]&&!t.viste[id]),d=id=>SP.def(id),qualcuno=f=>m.some(f);
+ const tutte=(C.armiAccese?Object.keys(SP.SPECIALI):SP.PRONTE).filter(id=>C.ARMI[id]&&!t.viste[id]&&!m.some(p=>SP.possiede(p,id))),d=id=>SP.def(id),qualcuno=f=>m.some(f);
  const mancano=tutte.filter(id=>d(id).rar<4&&qualcuno(p=>SP.adatto(p,id)));
  /* prima chi ha ricevuto meno: ogni arma di classe o di razza ha il suo destinatario */
  const quante=p=>Object.keys(t.viste).filter(id=>d(id)&&d(id).rar<4&&SP.adatto(p,id)).length;
@@ -364,7 +366,9 @@ function ritrovamento(S){
  const di=r=>mancano.filter(id=>d(id).rar===r).sort((a,b)=>meno(a)-meno(b))[0];
  const id=tutte.find(k=>d(k).posto==='arma'&&d(k).strato===S.strato)||di(2)
   ||tutte.find(k=>d(k).rar===4&&d(k).posto!=='arma'&&d(k).strato<=S.strato&&qualcuno(p=>SP.adatto(p,k)))||di(3)
-  ||tutte.find(k=>d(k).rar===4&&d(k).posto!=='arma'&&d(k).strato<=S.strato&&qualcuno(p=>SP.saUsare(p,k)));
+  ||tutte.find(k=>d(k).rar===4&&d(k).posto!=='arma'&&d(k).strato<=S.strato&&qualcuno(p=>SP.saUsare(p,k)))
+  /* da sole, senza le altre: dal secondo capitolo, una ogni due, a chi la sa usare */
+  ||(!C.armiAccese&&c.cap>=1&&!(t.cap[c.cap-1]||0)?tutte.find(k=>qualcuno(p=>SP.saUsare(p,k))):null);
  if(!id)return null;
  t.viste[id]=1;t.cap[c.cap]=(t.cap[c.cap]||0)+1;return C.ARMI[id];
 }
@@ -632,8 +636,8 @@ C.applica=(S,a,ctx)=>{
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}
  case 'compra5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si compra in città o al campo';if(!p.v5e)return 'Solo per i personaggi 5e';
-  const campo=C.cap(S,c.cap)?.sosta==='campo',e=MC5().compra(p,a.k,{campo});if(e)return e;
-  const v=MC5().catalogo(p,{campo}).find(x=>x.k===a.k);_.log(S,`compra ${v?v.nome:'equipaggiamento'}.`,'',p.nome);return}
+  const campo=C.cap(S,c.cap)?.sosta==='campo',opz={campo,speciali:C.specialiInVendita(S)},v=MC5().catalogo(p,opz).find(x=>x.k===a.k),e=MC5().compra(p,a.k,opz);if(e)return e;
+  if(v.tipo==='speciale'){S.c.armi=S.c.armi||{viste:{},cap:{}};S.c.armi.viste[v.id]=1}_.log(S,`compra ${v?v.nome:'equipaggiamento'}.`,'',p.nome);return}
  case 'impugna5e':{if(!mio)return 'Non tuo';if(S.combat5e)return 'Nello scontro si cambia arma dai comandi';const e=MC5().tieni(p,a.id);return e||undefined}
  case 'vendi5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si vende in città o al campo';const e=MC5().vendi(p,a.k);if(e)return e;
   _.log(S,`vende ${D5().ARMI[a.k.slice(5)].nome}: ${MC5().valore(a.k)} lumite.`,'',p.nome);return}

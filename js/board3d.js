@@ -974,7 +974,7 @@
       if (!K || !chi || senza3d.has('corpo/' + chi)) return false;
       const alto = mostro ? mostro.alto : noto ? d.alto : root.SQ_RICETTA3D.ricetta(aspetto).corpo.alto;
       const arma = K.armaDi(aspetto.arma), Z = root.SQ_SCUDO3D, sin = Z && root.SQ_RICETTA3D ? (root.SQ_RICETTA3D.ricetta(aspetto) || { mani: {} }).mani.sinistra : null, scudo = sin && sin.id === 'scudo' ? Z.forma(aspetto.classe) : '';
-      const T = root.SQ_TENUTA3D, tiene = mostro || !T ? '' : T.tenuta(arma.id), conArco = tiene === 'arco';
+      const T = root.SQ_TENUTA3D, tiene = mostro || !T ? '' : T.tenuta(K.baseDi(arma.id)), conArco = tiene === 'arco';
       const altra = conArco ? null : sin && !scudo && K.armaDi(sin).id === sin.id ? K.armaDi(sin) : null; // la seconda arma si vede solo quando ha il suo modello
       const chiave = ['corpo3d', chi, arma.id, arma.grado, arma.tempra, scudo, altra ? altra.id + altra.grado + altra.tempra : ''].join('/');
       if (entry.chiaveFigura === chiave) { cerchioSopra(entry, Boolean(mostro && mostro.basso)); return true; }
@@ -1022,7 +1022,7 @@
         cerchioSopra(entry, steso);
         const g = new THREE.Group();
         g.add(corpo, dietro, ...pezzi, ...(manca ? manca.pezzi : []), ...(corda ? [corda.dardo] : []));
-        g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro && !conArco ? ferro.presa2 : null, scorre: tiene === 'asta' ? T.scorre(-codaDi(ferro), dati.chi ? dati.chi.metri : K.CHI[chi].metri) : 0 }, mostro, corda, tenuta: tiene, ossa, pezzi: ombraArma ? [...pezzi, ombraArma] : [], manca: roba, sinistra: manca ? (conArco ? 'arco' : scudo ? 'scudo' : 'lama') : null, scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(arma.id) : 'calata' };
+        g.userData.corpo = { chi: { ...(cosa ? dati.chi : K.CHI[chi]), presa2: ferro && !conArco ? ferro.presa2 : null, scorre: tiene === 'asta' ? T.scorre(-codaDi(ferro), dati.chi ? dati.chi.metri : K.CHI[chi].metri) : 0 }, mostro, corda, tenuta: tiene, ossa, pezzi: ombraArma ? [...pezzi, ombraArma] : [], manca: roba, sinistra: manca ? (conArco ? 'arco' : scudo ? 'scudo' : 'lama') : null, scala: alto * 1.07, memoria: {}, mossa: root.SQ_RICETTA3D ? root.SQ_RICETTA3D.famiglia(K.baseDi(arma.id)) : 'calata' };
         g.userData.altezza = alto * 1.2;
         [...pezzi, ...(ombraArma ? [ombraArma] : []), ...roba].forEach((m) => { m.matrixAutoUpdate = false; m.renderOrder = 6; });
         g.traverse((m) => { m.frustumCulled = false; });

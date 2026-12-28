@@ -869,6 +869,14 @@
         emetti(s, eventi, { tipo: 'impugna', id: c.id, testo: `${c.nome} impugna: ${a.nome}.` });
         return ok(eventi);
       }
+      // un'arma che cambia forma (armi-speciali5e.js, forme): gratis, una volta per turno
+      case 'forma': {
+        if (!SP.forma(c)) return ko('nessun_attacco');
+        const f = SP.cambiaForma(c);
+        if (!f) return ko('forma_usata');
+        emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: f.poi.n.toLowerCase(), testo: `${c.nome} cambia forma a ${SP.inMano(c).nome}: ${f.poi.n.toLowerCase()}.` });
+        return ok(eventi);
+      }
       case 'incantesimo':
         return MG.lancia(s, c, mossa, eventi, rng, { emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'potere':

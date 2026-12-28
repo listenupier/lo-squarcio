@@ -78,6 +78,12 @@
       const p = s.pezzo, pos = indossa(p, corpo), nor = normali(p, pos);
       let tri = p.tri;
       if (!i && abiti.size + capo.size) { const t = []; for (let k = 0; k < tri.length; k += 3) { const v = [p.di[tri[k]], p.di[tri[k + 1]], p.di[tri[k + 2]]]; if (!tutti(abiti, ...v) && !tutti(capo, ...v)) t.push(tri[k], tri[k + 1], tri[k + 2]); } tri = t; }
+      if (s.corta) { // sotto un'armatura la cotta resta solo su collo e maniche: il resto non si vede, e muovendosi la bucherebbe
+        const spalla = corpo.ossa.braccioD[1][1] + 0.01, tronco = [0, 1, 10, 13], t = []; // bacino, busto, cosce
+        const coperto = (v) => { let w = 0; for (let j = 0; j < 4; j++) if (tronco.includes(p.ossa[v * 4 + j])) w += p.pesi[v * 4 + j]; return w > 215 && pos[v * 3 + 1] < spalla; };
+        for (let k = 0; k < tri.length; k += 3) if (![0, 1, 2].every((j) => coperto(p.di[tri[k + j]]))) t.push(tri[k], tri[k + 1], tri[k + 2]);
+        tri = t;
+      }
       return { p, pos, nor, tri, posto: foglio.posti[i] };
     });
     const n = parti.reduce((s, q) => s + q.p.n, 0), nt = parti.reduce((s, q) => s + q.tri.length, 0);
@@ -161,32 +167,38 @@
      In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */
   const nuovi = () => API.volti || /[?&]volti=nuovi/.test(root.location ? root.location.search : ''), RITRATTI = { umano_m: 'testa_umano_m', elfo_f: 'testa_elfo_f' };
   /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
+  /* le armature che si vedono addosso (scripts/personaggi3d/armature.py); con le altre resta l'abito della classe */
+  const ARMATURE = { armatura_piastre: 'piastre', piastre_concilio: 'piastre', cuoio_borchiato: 'cuoio', corteccia_corvenne: 'cuoio' };
   function veste(a, ric, seme = 0) {
     if (!ric || !TESTE[a.razza]) return null;
     const drago = a.razza === 'dragonide', scaglia = drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
     const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], ritratto = nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
     if (drago) metti('testa_drago', scaglia); // le sopracciglia sono dipinte sulla pelle (scripts/personaggi3d/volto.py)
-    const b = ric.abito.base, bruno = '#a3988f', su = ha('cappuccio') && b !== 'corazza' && !drago, dorso = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia', 'collo_alto'].some(ha), // capelli lunghi e mantello si bucano a vicenda
+    const arm = ARMATURE[a.armatura], elmo = arm === 'piastre' && !drago, b = arm === 'piastre' ? 'corazza' : arm || ric.abito.base, bruno = '#a3988f', su = ha('cappuccio') && !elmo && b !== 'corazza' && !drago, dorso = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia', 'collo_alto'].some(ha), // capelli lunghi e mantello si bucano a vicenda
       liberi = dorso ? T[s].filter((c) => !/treccia|lunghi/.test(c)) : T[s], chioma = scegli(liberi.length ? liberi : ['capelli_coda'], 1);
-    if (chioma && !su && !ritratto) metti(chioma, crini);
-    if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); metti('barba_corta', crini); metti('baffi', crini); }
-    else if (!ritratto && !donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
+    if (chioma && !su && !ritratto && !elmo) metti(chioma, crini);
+    if (tratti.includes('barba_lunga')) { metti('barba_lunga', crini); if (!elmo) metti('barba_corta', crini); metti('baffi', crini); }
+    else if (!ritratto && !elmo && !donna && ['umano', 'mezzelfo', 'gnomo'].includes(a.razza) && seme % 3 === 1) metti('barba_corta', crini);
     if (tratti.includes('corna')) metti('corna_toro', '#8a7a6c'); 
     const ferro = '#b9b6b0', cotta = () => metti('maglia', '#cfcac4'), gambe = () => { metti('calzoni', b === 'corazza' ? '#b9bac4' : '#c2c0ca'); metti('stivali', bruno); };
     if (b === 'tunica') { metti('saio', tinta); metti('scarpe'); if (a.classe === 'mago') metti('cintura'); const sopra = { mago: ['stola_rune'], stregone: ['stola_brace', 'collo_alto'], warlock: ['catene'], druido: ['talismani'], ecomante: ['campanelle'] }[a.classe] || []; for (const p of sopra) metti(p, p === 'stola_rune' ? '#e6dcc4' : undefined); }
+    else if (arm) { metti('maglia', arm === 'piastre' ? '#cfcac4' : '#b7a893', arm === 'piastre' ? undefined : 'farsetto'); pezzi[pezzi.length - 1].corta = true; gambe(); metti('guanti', bruno); }
     else if (a.classe === 'barbaro') { if (donna) metti('corpetto', '#8f7560'); metti('calzoni', tinta); metti('stivali', bruno); metti('guanti', bruno); metti('tracolla'); metti('fusciacca', '#6a5442'); }
     else if (a.classe === 'monaco') { metti('camicia', tinta); gambe(); metti('fusciacca', '#7a3b34'); }
     else if (b === 'corazza') { cotta(); gambe(); metti('guanti', bruno); }
     else { metti('maglia', a.classe === 'bardo' ? '#b08482' : '#d8cfc4', 'farsetto'); gambe(); metti('guanti', bruno); }
     // il ferro va sopra la cotta; chi ha scelto cuoio o tunica non lo porta
-    if (b === 'corazza') { if (ha('spallacci') || a.classe === 'guerriero') metti('spallacci', ferro); if (a.classe === 'guerriero') { metti('pettorale', ferro); metti('bracciali', ferro); } if (a.classe === 'paladino') { metti('schinieri', '#c9c2b2'); metti('bracciali', '#c9c2b2'); } }
-    if (ha('tabarro') || ha('stola')) { if (b !== 'tunica') metti(ha('mantello_lungo') ? 'tabarro_davanti' : 'tabarro', tinta); }
-    if (ha('pelliccia')) metti('pelliccia', a.classe === 'druido' ? '#8a7a62' : '#8c7f74');
+    if (arm === 'piastre') { const acciaio = { paladino: '#d6d0c2', chierico: '#cfc8b8', barbaro: '#a39c94' }[a.classe] || '#bfc1c6'; for (const p of ['piastre_busto', 'piastre_spalle', 'piastre_cosce']) metti(p, acciaio); for (const p of ['schinieri', 'bracciali']) metti(p, '#a2a3a8'); if (elmo) metti('piastre_elmo', acciaio); }
+    else if (arm === 'cuoio') { const pelle2 = a.armatura === 'corteccia_corvenne' ? '#a5b08a' : { ladro: '#a8a09c', ranger: '#b9b495', bardo: '#d09c8c', warlock: '#9c8fa6', druido: '#b4b08c' }[a.classe] || '#d8c4ac'; for (const p of ['cuoio_busto', 'cuoio_spalle', 'cuoio_bracci']) metti(p, pelle2); }
+    else if (b === 'corazza') { if (ha('spallacci') || a.classe === 'guerriero') metti('spallacci', ferro); if (a.classe === 'guerriero') { metti('pettorale', ferro); metti('bracciali', ferro); } if (a.classe === 'paladino') { metti('schinieri', '#c9c2b2'); metti('bracciali', '#c9c2b2'); } }
+    if (!arm && (ha('tabarro') || ha('stola'))) { if (b !== 'tunica') metti(ha('mantello_lungo') ? 'tabarro_davanti' : 'tabarro', tinta); }
+    if (ha('pelliccia') && arm !== 'piastre') metti('pelliccia', a.classe === 'druido' ? '#8a7a62' : '#8c7f74');
     const telo = { guerriero: '#6f3d3a', paladino: '#4a5a72', ranger: '#7d8262', bardo: '#8a4a58', ecomante: '#66707a' }[a.classe];
-    if (ha('mantello_lungo')) metti('mantello_lungo', telo); else if (ha('mantello_corto') || ha('mantellina')) metti('mantello_corto', telo);
+    const manto = ha('mantello_lungo') ? 'mantello_lungo' : ha('mantello_corto') || ha('mantellina') ? 'mantello_corto' : '';
+    if (manto && arm) metti(manto + '_arm', telo, manto); else if (manto) metti(manto, telo);
     if (ha('faretra')) metti('faretra');
-    if (['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
-    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia') && !ha('collo_alto')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra'))) metti('cappuccio_giu', tinta);
+    if (!arm && ['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
+    if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia') && !ha('collo_alto')) || (drago && ha('cappuccio') && b !== 'corazza') || (ha('cappuccio_basso') && !ha('faretra') && !elmo)) metti('cappuccio_giu', tinta);
     return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: { elfo: '#e2d2c6', dragonide: scaglia }[a.razza] }, pezzi };
   }
 
@@ -204,7 +216,7 @@
   async function carica(cosa) {
     const [corpo, base, pelle, ...resto] = await Promise.all([numeri('corpi/' + cosa.corpo + '.bin', leggiCorpo), numeri('pezzi/' + (cosa.base || 'corpo') + '.bin', leggiPezzo), foto('pelle/' + cosa.pelle.file + '.webp'),
       ...cosa.pezzi.map((p) => Promise.all([numeri('pezzi/' + p.nome + '.bin', leggiPezzo), foto('pezzi/' + (p.immagine || p.nome) + '.webp')]))]);
-    const strati = [{ pezzo: cosa.pezzi.some((p) => /^testa_/.test(p.nome)) ? { ...base, lato: 512 } : base, /* con una testa sua, del corpo si vedono solo collo e mani */ immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, testa: /^testa_/.test(cosa.pezzi[i].nome), tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia|catene|stola_brace)/.test(cosa.pezzi[i].nome) }))];
+    const strati = [{ pezzo: cosa.pezzi.some((p) => /^testa_/.test(p.nome)) ? { ...base, lato: 512 } : base, /* con una testa sua, del corpo si vedono solo collo e mani */ immagine: pelle, tinta: cosa.pelle.tinta }, ...resto.map(([pezzo, immagine], i) => ({ pezzo, immagine, testa: /^testa_/.test(cosa.pezzi[i].nome), corta: cosa.pezzi[i].corta, tinta: cosa.pezzi[i].tinta, pelo: /^(capelli|barba|baffi|ciglia|mantello|pelliccia|catene|stola_brace)/.test(cosa.pezzi[i].nome) }))];
     const g = monta(corpo, strati);
     return { ...g, immagine: dipingi(g.foglio, strati, piccolo() ? 0.5 : 1), chi: { ossa: corpo.ossa, gambe: corpo.gambe, presa: corpo.presa, arma: corpo.arma, metri: corpo.metri, nomi: corpo.nomi } };
   }

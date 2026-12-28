@@ -275,17 +275,18 @@ ARMI = {
  'falcetto': dict(fa=falcetto, asta=.20, lama=(.06, .50)), 'mazzafrusto': dict(fa=mazzafrusto, asta=.44), 'frusta': dict(fa=frusta, asta=.22), 'guanti_ferrati': dict(fa=guanti_ferrati, asta=.2), 'fionda': dict(fa=fionda, asta=.2, lama=(.04, .15)),
 }
 
-def fai(nome, g):
-    d = ARMI[nome]; rng = np.random.default_rng(sum(map(ord, nome))); N = L * SS; S = {k: np.zeros((N, N) + ((3,) if k == 'col' else ()), np.float32) for k in ('col', 'met', 'ruv', 'luce', 'occ', 'nx', 'ny', 'pietra')}; S['occ'] += 1; S['ruv'] += .5; tg, tl = d.get('testa', (.20, .10)); lw, ll = d.get('lama', (.03, .15)); giro = lambda U, Z: np.minimum(np.abs((Z / .034) % 1 - .5) * .034, 9)
-    P = {'legno': foglio('legno', .11, d['asta'], legno(g), rng), 'presa': foglio('presa', .11, .22, cuoio(g, .22), rng), 'barra': foglio('barra', .08, .05, ferro(g, orlo=True), rng), 'pietra': pietra_foglio(rng), 'ferro': foglio('ferro', .12, .16, ferro(g, segno=giro), rng), 'lama': foglio('lama', lw * 4, ll, lama(g, lw, ll, rng), rng), 'testa': foglio('testa', tg, tl, testa(g, tg, tl), rng), 'corda': foglio('corda', .016, .5, corda(g), rng)}
+def fai(nome, g, m=None):
+    """m: il grado dei materiali, se non è quello dell'arma (armi_mutanti.py)"""
+    d = ARMI[nome]; m = g if m is None else m; rng = np.random.default_rng(sum(map(ord, nome))); N = L * SS; S = {k: np.zeros((N, N) + ((3,) if k == 'col' else ()), np.float32) for k in ('col', 'met', 'ruv', 'luce', 'occ', 'nx', 'ny', 'pietra')}; S['occ'] += 1; S['ruv'] += .5; tg, tl = d.get('testa', (.20, .10)); lw, ll = d.get('lama', (.03, .15)); giro = lambda U, Z: np.minimum(np.abs((Z / .034) % 1 - .5) * .034, 9)
+    P = {'legno': foglio('legno', .11, d['asta'], legno(m), rng), 'presa': foglio('presa', .11, .22, cuoio(m, .22), rng), 'barra': foglio('barra', .08, .05, ferro(m, orlo=True), rng), 'pietra': pietra_foglio(rng), 'ferro': foglio('ferro', .12, .16, ferro(m, segno=giro), rng), 'lama': foglio('lama', lw * 4, ll, lama(m, lw, ll, rng), rng), 'testa': foglio('testa', tg, tl, testa(m, tg, tl), rng), 'corda': foglio('corda', .016, .5, corda(m), rng)}
     for n, p in P.items():
         x, y, w, h = (q * SS for q in V.FOGLI[n]); o = 5 * SS
         for k in S: S[k][y - o:y + h + o, x - o:x + w + o] = np.pad(p[k], ((o, o), (o, o)) + ((0, 0),) * (p[k].ndim - 2), mode='edge')
     nn = np.stack([S['nx'], S['ny'], np.ones_like(S['nx'])], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); nn = giu(nn); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
     foto = {'colore': srgb(giu(S['col'])), 'rilievo': nn * .5 + .5, 'orm': np.concatenate([giu(S['occ']), np.clip(giu(S['ruv']), .05, 1), np.clip(giu(S['met']), 0, 1)], -1)}
-    if g >= 2: foto['luce'] = np.concatenate([np.repeat(srgb(giu(S['luce'])), 3, -1), giu(np.clip(S['pietra'], 0, 1))], -1)
+    if m >= 2: foto['luce'] = np.concatenate([np.repeat(srgb(giu(S['luce'])), 3, -1), giu(np.clip(S['pietra'], 0, 1))], -1)
     foto = {k: np.stack([np.asarray(Image.fromarray(a[..., i].astype(np.float32)).resize((FINE, FINE), Image.LANCZOS)) for i in range(a.shape[-1])], -1) for k, a in foto.items()}
-    F = Arma(g); d['fa'](F, g); f = tuple(np.float32(v) for v in (F.P, F.N, F.UV)) + (np.array(F.I),); A.scrivi(g, f, A.comprimi(foto, {'colore': 80, 'rilievo': 72, 'orm': 66, 'luce': 74}), nome, 0., d.get('presa2') if d.get('presa2') != 0. else 0., 'aste_vive.py')
+    F = Arma(m); d['fa'](F, g); f = tuple(np.float32(v) for v in (F.P, F.N, F.UV)) + (np.array(F.I),); A.scrivi(g, f, A.comprimi(foto, {'colore': 80, 'rilievo': 72, 'orm': 66, 'luce': 74}), nome, 0., d.get('presa2') if d.get('presa2') != 0. else 0., 'aste_vive.py')
 
 if __name__ == '__main__':
     for q in sys.argv[1:] or ARMI:

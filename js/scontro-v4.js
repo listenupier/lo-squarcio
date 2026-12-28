@@ -7,7 +7,7 @@
   /* icona per ogni azione: chiave del motore -> file in art/comandi */
   const ICONE = {
     attacca: 'attacca', scatto: 'scatto', disimpegno: 'disimpegno', schivata: 'schivata', poteri: 'poteri', altro: 'altro',
-    afferra: 'afferra', spingi_via: 'spingi-via', spingi_giu: 'butta-a-terra', aiuto: 'aiuta', nascondi: 'nascondi', prepara: 'prepara'
+    afferra: 'afferra', spingi_via: 'spingi-via', spingi_giu: 'butta-a-terra', aiuto: 'aiuta', nascondi: 'nascondi', prepara: 'prepara', forma: '../icone/poteri/nodo-catene'
   };
   const IC = () => root.SQ_ICONE_COND || (typeof require === 'function' ? require('./icone-condizioni.js') : null);
   const condHtml = (l) => (IC() ? IC().lista(l) : e(l.join(', ')));
@@ -168,7 +168,7 @@
   }
 
   /* le armi: quella in mano si vede coi suoi potenziamenti, le altre si prendono senza spendere niente */
-  const figArma = (a) => { const N = root.SQ_NEGOZIO; /* subito, non in ritardo: il pannello si apre e si tocca in un attimo */ return N ? N.immagine(a.base && root.SQ_IMG && !root.SQ_IMG.ha('o_' + a.id) ? a.base : a.id, 'sv4-arma', a.grado, a.tempra).replace(' loading="lazy"', '') : icona('attacca'); };
+  const figArma = (a) => { const N = root.SQ_NEGOZIO; /* subito, non in ritardo: il pannello si apre e si tocca in un attimo */ return N ? N.immagine(a.base && root.SQ_IMG && !root.SQ_IMG.ha('o_' + a.id) ? a.base : a.id + (a.forma && a.forma.i ? '_b' : ''), 'sv4-arma', a.grado, a.tempra).replace(' loading="lazy"', '') : icona('attacca'); };
   const nomeArma = (a) => e(a.nome) + (a.grado ? ` +${a.grado}` : '');
   function pannelloArmi(v) {
     return (v.armi || []).map((a) => `<button type="button" class="sv4-voce sv4-pot sv4-armi" data-u="s5e:arm:${e(a.id)}" aria-pressed="${!!a.mano}">${figArma(a)}<span class="sv4-et">${nomeArma(a)}<small>${a.mano ? 'in mano' : a.tratto ? e(a.tratto.n) : ''}</small></span></button>`).join('');
@@ -209,6 +209,7 @@ ${v.scopo ? `<button type="button" class="sv4-voce sv4-scopo" data-u="s5e_pannel
 ${luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : ''}
 ${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
+${mano && mano.forma ? `<button type="button" class="sv4-voce sv4-forma" data-u="s5e:forma" ${mano.forma.puo ? '' : 'disabled'}>${figArma({ ...mano, forma: { i: mano.forma.i ? 0 : 1 } })}<span class="sv4-et">${e(mano.forma.mossa)}<small>${mano.forma.puo ? `ora ${e(mano.forma.ora.n.toLowerCase())}, non costa niente` : `ora ${e(mano.forma.ora.n.toLowerCase())}, di nuovo al prossimo turno`}</small></span></button>` : ''}
 ${doni.length ? `<span class="sv4-tel-pot sv4-dono">${pannelloPoteri({ prioritarie: doni }, v)}</span>` : ''}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione || r.gesto, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}

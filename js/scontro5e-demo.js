@@ -35,6 +35,7 @@
     aiuto: { nome: 'Aiuta', mossa: { tipo: 'aiuto' } }
   };
   const ERRORI = {
+    forma_usata: 'Hai già cambiato forma in questo turno.',
     nessuna_azione: 'Hai già usato l\'azione in questo turno.',
     porta_serrata: 'Non ha maniglia: bisogna lavorare alla serratura.',
     enigma_fermo: 'Hai finito le mosse: serve un altro gesto.',
@@ -85,7 +86,7 @@
     stordito: 'stordito', paralizzato: 'paralizzato', avvelenato: 'avvelenato', accecato: 'accecato', spaventato: 'spaventato',
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', silenziato: 'senza voce', scudo_magico: 'scudo',
     ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato',
-    fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina',
+    fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina', incatenato: 'incatenato',
     dado_in_piu: 'due dadi', riparato: 'riparato', slancio: 'passi in più', punto_debole: 'punto debole'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
@@ -779,6 +780,13 @@
       demo.messaggio = a ? `In mano: ${a.nome}. ${(SP.trattoDi(a) || {}).t || ''}` : ERRORI[r.errore] || 'Non si può.';
       return { demo, messaggio: demo.messaggio };
     }
+    if (tipo === 'forma') {
+      demo.modo = null;
+      const r = CB.azione(demo.scontro, { tipo: 'forma' }, { rng }), f = r.ok ? SP.forma(CB.attivo(demo.scontro)) : null;
+      aggiungiLog(demo, r.eventi);
+      demo.messaggio = f ? `${f.ora.n}. ${f.ora.t}` : ERRORI[r.errore] || 'Non si può.';
+      return { demo, messaggio: demo.messaggio };
+    }
     if (tipo.startsWith('inc:')) {
       const sp = D5I.INCANTESIMI[tipo.slice(4)];
       if (!sp) return { demo, messaggio: ERRORI.incantesimo_sconosciuto };
@@ -906,7 +914,7 @@
   function armiDi(s, c) {
     if (!c || c.lato !== 'pg' || c.stato !== 'attivo' || s.finito) return [];
     const mano = SP.inMano(c);
-    return (c.attacchi || []).filter((a) => a.speciale || D5I.ARMI[a.id]).map((a) => ({ id: a.id, base: a.base || a.id, nome: a.nome, grado: a.speciale ? 0 : ALB.grado(c, a.id), tempra: a.speciale ? '' : ALB.tempraDi(c, a.id) || '', mano: a === mano, lontano: !!(a.gittata && a.tipo === 'distanza'), tratto: SP.trattoDi(a) }));
+    return (c.attacchi || []).filter((a) => a.speciale || D5I.ARMI[a.id]).map((a) => ({ id: a.id, base: a.base || a.id, nome: a.nome, grado: a.speciale && !SP.PRONTE.includes(a.speciale) ? 0 : ALB.grado(c, a.id), tempra: a.speciale ? '' : ALB.tempraDi(c, a.id) || '', mano: a === mano, lontano: !!(a.gittata && a.tipo === 'distanza'), tratto: SP.trattoDi(a), ...(a === mano && SP.forma(c) ? { forma: SP.forma(c) } : {}) }));
   }
 
   function vista(demo) {

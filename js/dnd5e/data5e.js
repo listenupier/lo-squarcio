@@ -417,14 +417,16 @@ const ARMI={
 
 const ARMATURE={
  armatura_cuoio:{id:'armatura_cuoio',nome:'Armatura di cuoio',caBase:11,maxDes:null,tipo:'leggera'},
- cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera'},
+ cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera',
+  tratto:{pregio:'Sei più svelto: un passo in più nel tuo turno.',difetto:'Con due nemici o più accanto, i fianchi restano scoperti: −1 alla Classe Armatura.',fx:[{fa:'vel',n:1},{fa:'accerchiato'}]}},
  giaco_maglia:{id:'giaco_maglia',nome:'Giaco di maglia',caBase:13,maxDes:2,tipo:'media'},
  corazza_scaglie:{id:'corazza_scaglie',nome:'Corazza a scaglie',caBase:14,maxDes:2,tipo:'media'},
  corazza_piastre:{id:'corazza_piastre',nome:'Corazza di piastre',caBase:14,maxDes:2,tipo:'media'},
  mezza_piastra:{id:'mezza_piastra',nome:'Mezza piastra',caBase:15,maxDes:2,tipo:'media'},
  cotta_maglia:{id:'cotta_maglia',nome:'Cotta di maglia',caBase:16,maxDes:0,tipo:'pesante'},
  corazza_strisce:{id:'corazza_strisce',nome:'Corazza a strisce',caBase:17,maxDes:0,tipo:'pesante'},
- armatura_piastre:{id:'armatura_piastre',nome:'Armatura a piastre',caBase:18,maxDes:0,tipo:'pesante'},
+ armatura_piastre:{id:'armatura_piastre',nome:'Armatura a piastre',caBase:18,maxDes:0,tipo:'pesante',
+  tratto:{pregio:'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.',difetto:'Pesa: un passo in meno, e −2 per decidere chi comincia.',fx:[{fa:'dimezza'},{fa:'vel',n:-1},{fa:'iniziativa',n:-2}]}},
  scudo:{id:'scudo',nome:'Scudo',caBase:2,maxDes:null,tipo:'scudo'}
 };
 

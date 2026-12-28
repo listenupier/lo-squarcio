@@ -388,8 +388,12 @@
   const RIFATTE = new Set(['ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone',
     'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante',
     'ascia_bipenne', 'ascia_lancio', 'alabarda', 'falce_guerra', 'falcetto', 'mazzafrusto', 'frusta', 'guanti_ferrati', 'fionda']);
+  /* i pezzi unici che cambiano forma (scripts/oggetti3d/armi_mutanti.py): due modelli, uno per forma, e l'arma comune di cui hanno la presa */
+  const UNICHE = { ultima_consegna: 'spada_lunga', mazza_di_ceppi: 'mazza', vena_aperta: 'bastone' };
+  for (const id in UNICHE) { RIFATTE.add(id); RIFATTE.add(id + '_b'); }
+  const baseDi = (id) => UNICHE[String(id).replace(/_b$/, '')] || id;
   /* lame a due fili: in mano stanno un po' girate, così dall'alto si vede il piatto e non il taglio */
-  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7 };
+  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7, ultima_consegna: 0.7, ultima_consegna_b: 0.7, mazza_di_ceppi_b: 0.7 };
   const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
   const armi = {}, armiAttese = {};
   function caricaArma(id, grado = 0) {
@@ -484,7 +488,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
   const LUMITE = { nuda: [1, 0.30, 0.045], brace: [1, 0.10, 0.015], sete: [0.80, 0.02, 0.035], filo: [0.42, 0.62, 0.85], fiele: [0.26, 0.60, 0.07] };
   const ARMI = new Set(RIFATTE);
   /* l'arma che il personaggio porta davvero; finché il suo modello manca, l'ascia del disegno */
-  const armaDi = (a) => ({ id: a && ARMI.has(a.id) ? a.id : 'ascia_battaglia', grado: Math.max(0, Math.min(3, (a && a.grado) || 0)), tempra: (a && a.tempra) || 'nuda' });
+  const armaDi = (a) => ({ id: a && UNICHE[a.unica] ? a.unica + (a.forma ? '_b' : '') : a && ARMI.has(a.id) ? a.id : 'ascia_battaglia', grado: Math.max(0, Math.min(3, (a && a.grado) || 0)), tempra: (a && a.unica === 'vena_aperta' && a.forma && 'sete') || (a && a.tempra) || 'nuda' });
 
   /* stato: { now, seme, su: gradi in più per la testa quando la telecamera guarda più dall'alto, moto:{fatta, lunga} in altezze del modello o null, gesto:{nome, ms, avanti, dMax} o null }
      m = memoria di questa pedina: serve alle parti che arrivano in ritardo (manto, testa con la barba) */
@@ -521,7 +525,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     return p;
   }
 
-  const API = { gestoMostro, DI_PIATTO, TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
+  const API = { gestoMostro, UNICHE, baseDi, DI_PIATTO, TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_CORPO3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

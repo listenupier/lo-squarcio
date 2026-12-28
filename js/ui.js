@@ -23,7 +23,7 @@ const nomeProva=(pr,t,sc,m)=>{const B=window.SQ_BRIDGE5E,A=window.SQ_DND5E?.ABIL
 const descrConsumo5e=o=>String(descrOgg(o)).replace(/Toglie (\d+) Eco/g,(_,n)=>`+${3*n} Eco`);
 /* Negozio per gli eroi 5e (js/negozio.js): si apre dalla schermata di campo e città */
 const NG=window.SQ_NEGOZIO;
-const datiNegozio=(p,s,campo)=>({p,S:s,campo:!!campo,tab:APP.negozioTab||'arma',scelta:APP.negozioK,SQ,OGGETTI});
+const datiNegozio=(p,s,campo)=>({p,S:s,campo:!!campo,tab:APP.negozioTab||'arma',scelta:APP.negozioK,SQ,OGGETTI,speciali:C.specialiInVendita?.(s)||[]});
 const alCampo=s=>C.cap(s,s.c.cap)?.sosta==='campo';
 function vNegozio(p,s){const campo=alCampo(s),st=campo?C.cap(s,s.c.cap-1)?.strato??0:null,f=st==null?'sfondo_citta':'sfondo_'+String(st+1).padStart(2,'0');return NG.vista({...datiNegozio(p,s,campo),fondo:IMG?.url?new URL(IMG.url(f),document.baseURI).href:''})}
 /* Regole in breve per la campagna v2 (lobby) */
@@ -1001,7 +1001,7 @@ function vTavoloGioco(){
 const emb5e=(cl,cls='')=>{const svg=ART.emblema('cavatore','em-svg');const n=IMG?.files?.['em_'+cl.id]?'em_'+cl.id:cl.emblema;return IMG?.wrap?IMG.wrap(n,svg,'em-slot '+cls,cl.gilda||cl.nome):svg};
 const razzaThumb=(k,genere)=>{const n='pg_'+k+(genere==='f'?'_f':'');return IMG?.files?.[n]?`<img class="razza-thumb" src="${esc(IMG.url(n))}" alt="" loading="lazy" onerror="this.remove()">`:''};
 /* Zaino con «Usa», «Equipaggia» e «Vendi»: uguale per i PG 5e (consumabili, reperti da vendere) e per quelli vecchi */
-const descrSpeciale=(p,id)=>{const x=SQ_SPECIALI5E.descrivi(id,p);return `${esc([x.base,x.tutti].filter(Boolean).join(' '))}<br><b>${x.adatto?'Per te vale anche:':`Per ${esc(x.chi.join(', '))}:`}</b> ${esc(x.extra)}${x.cresce?'<br>I dadi in più diventano 2 dal livello 5 e 3 dal livello 11.':''}${x.nota?`<br>${esc(x.nota)}`:''}`};
+const descrSpeciale=(p,id)=>{const x=SQ_SPECIALI5E.descrivi(id,p);return `${esc([x.base,x.tutti].filter(Boolean).join(' '))}${(x.forme||[]).map(f=>`<br><b>${esc(f.n)}.</b> ${esc(f.t)}`).join('')}<br><b>${x.adatto?'Per te vale anche:':`Per ${esc(x.chi.join(', '))}:`}</b> ${esc(x.extra)}${x.cresce?'<br>I dadi in più diventano 2 dal livello 5 e 3 dal livello 11.':''}${x.nota?`<br>${esc(x.nota)}`:''}`};
 /* Armi e armature speciali in uso: cosa fanno, e se rendono di più in mano a questo personaggio */
 function specialiBox(p,al){const SP=window.SQ_SPECIALI5E,s=S(),ids=SP?SP.portate(p):[];
  return ids.map(id=>{const o=OGGETTI[id],l=(p.potenz||{})[id]||0;return `<div class="carta rar-b r${o.rar}" style="grid-column:1/-1;text-align:left;align-items:flex-start">${ico('o_'+id)}${rarita(o)}<b>${esc(o.n)}${l?' +'+l:''}</b><span class="xs" style="font-weight:500;color:var(--mut)">${descrSpeciale(p,id)}</span>${al&&!s.combat5e?bt({type:'riponi',pid:p.id,item:id},'Riponi','leg'):''}</div>`}).join('')}
@@ -1298,7 +1298,7 @@ function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!pedine)return pedine;
  return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];let img='',aspetto=null; // aspetto = chi disegnare come miniatura (js/pedine3d.js)
   if(p.tipo!=='mostro'&&c&&c.alleato){img=c.img;aspetto={alleato:String(p.id).replace(/^alleato_/,'')}}
-  else if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id);if(sch){img=chiavePg(sch);aspetto={razza:sch.razza,classe:sch.classe,genere:sch.genere,veste:sch.veste};/* le armi nell'ordine dello scontro: la prima è quella in mano adesso, anche se l'ha cambiata nel suo turno */const D=window.SQ_DND5E,mie=(c.attacchi||[]).filter(x=>x.speciale||D?.ARMI?.[x.id]).map(x=>[x.id,x.base||x.id]);aspetto.armi=(mie.length?mie:(sch.armi||[]).map(x=>[x,x])).map(([a,base])=>({id:base,grado:(sch.potenz||{})[a]||0,tempra:(sch.tempre||{})[a]||'',speciale:a!==base}));if(aspetto.armi[0])aspetto.arma=aspetto.armi[0];aspetto.scudo=Boolean(sch.scudo||sch.speciali?.scudo)}}
+  else if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id);if(sch){img=chiavePg(sch);aspetto={razza:sch.razza,classe:sch.classe,genere:sch.genere,veste:sch.veste,armatura:sch.speciali?.armatura||sch.armatura||''};/* le armi nell'ordine dello scontro: la prima è quella in mano adesso, anche se l'ha cambiata nel suo turno */const D=window.SQ_DND5E,mie=(c.attacchi||[]).filter(x=>x.speciale||D?.ARMI?.[x.id]).map(x=>[x.id,x.base||x.id]);aspetto.armi=(mie.length?mie:(sch.armi||[]).map(x=>[x,x])).map(([a,base])=>({id:base,grado:(sch.potenz||{})[a]||0,tempra:(sch.tempre||{})[a]||'',speciale:a!==base,...(a!==base&&window.SQ_SPECIALI5E?.PRONTE.includes(a)?{unica:a,forma:c.forma?1:0}:{})}));if(aspetto.armi[0])aspetto.arma=aspetto.armi[0];aspetto.scudo=Boolean(sch.scudo||sch.speciali?.scudo)}}
   else{const n=c&&NV?.scheda(c.tipoMostro);if(n){img=n.img;aspetto={nemico:n.id,strato:n.strato}}}
   return{...p,...(aspetto?{aspetto}:{}),...(img&&IM?.files?.[img]?{imgUrl:IM.url(img)}:{})}})}
 /* Numeri di danno dagli eventi strutturati della vista (v.eventi): ognuno una volta sola, mai al ridisegno.
