@@ -9,8 +9,8 @@ grande = lambda P: CG + (np.array(P) - CP) * 1.34
 
 
 def corpo():
-    ossa = {'bacino': (None, grande((0, .10, 0))), 'campana': ('bacino', (0, .28, 0)), 'costeD': ('bacino', grande((-.030, .10, -.095))), 'costeS': ('bacino', grande((.030, .10, -.095))), 'nebbia0': ('bacino', grande((0, .0, .0))), 'nebbia1': ('nebbia0', grande((0, -.02, .10))), 'nebbia2': ('nebbia1', grande((0, -.03, .20)))}
-    A = [.80 + (G - 1.60) * k / (T - 1) for k in range(T)]; fine = dict(campana=(0, .47, 0), nebbia2=grande((0, -.04, .34))); via = []
+    ossa = {'bacino': (None, grande((0, .10, 0))), 'campana': ('bacino', (0, .28, 0)), 'mandibola': ('campana', (0, .215, .165)), 'costeD': ('bacino', grande((-.030, .10, -.095))), 'costeS': ('bacino', grande((.030, .10, -.095))), 'nebbia0': ('bacino', grande((0, .0, .0))), 'nebbia1': ('nebbia0', grande((0, -.02, .10))), 'nebbia2': ('nebbia1', grande((0, -.03, .20)))}
+    A = [.80 + (G - 1.60) * k / (T - 1) for k in range(T)]; fine = dict(campana=(0, .47, 0), mandibola=(0, .07, .24), nebbia2=grande((0, -.04, .34))); via = []
     for k, a in enumerate(A):
         d = np.array([np.sin(a), 0, np.cos(a)]); r = .115 + .03 * (k % 2); r *= 1.42; p = [d * r + [0, .27, 0], d * r * 1.12 + [0, .05, 0], d * r * 1.0 + [0, -.15, 0], d * r * 1.10 + [0, -.33, 0]]; f = d * r * 1.32 + [0, -.488, 0]; via.append(p + [f])
         for i in range(4): ossa[f't{k}{i}'] = (f't{k}{i - 1}' if i else 'campana', p[i])
@@ -18,10 +18,11 @@ def corpo():
     c = Creatura(ossa, fine); g = np.random.default_rng(141)
     # campana: cupola a pieghe, orlo sfrangiato che rientra. fuori e dentro
     th = np.linspace(-np.pi, np.pi, 73); H = [(.001, .455), (.055, .450), (.115, .425), (.170, .375), (.205, .310), (.220, .240), (.222, .175), (.208, .130), (.196, .105)]; H = [(R, .455 - (.455 - y) * .62) for R, y in H]
-    def cupola(k, giu=0): return np.array([[np.array([np.sin(t) * R, y, np.cos(t) * R * .95]) * [1, 1, 1] + np.array([np.sin(t), 0, np.cos(t)]) * R * (.055 * np.cos(9 * t) + .025 * np.sin(4 * t + 1)) * min(1, i / 4) * k + [0, (-.035 * (.5 + .5 * np.cos(9 * t)) - .022 * abs(np.sin(13.5 * t + 1))) * (max(0, i - 5) / 3) ** 1.4 + giu, 0] for t in th] for i, (R, y) in enumerate(H)])
+    def cupola(k, giu=0): return np.array([[np.array([np.sin(t) * R, y, np.cos(t) * R * .95]) * [1, 1, 1] + np.array([np.sin(t), 0, np.cos(t)]) * R * (.018 * np.cos(9 * t) + .040 * np.sin(4 * t + 1) + .022 * np.sin(17 * t + 2) + .028 * np.sin(6 * t + 1.1 * i)) * min(1, i / 4) * k + [0, (-.050 * (.5 + .5 * np.cos(5 * t + 1)) - .060 * abs(np.sin(11.5 * t + 1)) ** 3 - .025 * abs(np.sin(19 * t))) * (max(0, i - 5) / 3) ** 1.4 + giu, 0] for t in th] for i, (R, y) in enumerate(H)])
     P = cupola(1); c.metti(foglio(P, 0), 'campana'); c.metti(foglio(P * [.93, 1, .93] + [0, -.012, 0], 1, (0, 0, .5, .5), True), 'campana')
-    for k in range(9): # creste d'osso sotto la pelle della campana
-        t = G * (k + .5) / 9; p = [np.array([np.sin(t) * R * .97, y + .001, np.cos(t) * R * .92]) for R, y in H[1:8]]; c.metti(tubo(p, [.004, .0075, .010, .011, .010, .008, .003], n=7, passi=18, q=2, dorso=(np.sin(t), .3, np.cos(t))), 'campana')
+    for k in range(7): # vene gonfie sulla campana: storte, mai tutte uguali
+        t = G * (k + .5) / 7 + .3 * g.normal() + .4; p = [np.array([np.sin(t + .13 * np.sin(i * 1.3 + k)) * R * 1.0, y + .001, np.cos(t + .13 * np.sin(i * 1.3 + k)) * R * .95]) for i, (R, y) in enumerate(H[2:8])]; c.metti(tubo(p, [.001, .0045, .0060, .0065, .0055, .002], n=6, passi=16, q=1, dorso=(np.sin(t), .3, np.cos(t))), 'campana')
+    testa_morta(c, (0, .225, .200), 1.55, 'campana', 'mandibola', q=0, osso=2, nero=(1, (.72, .72, .98, .98)), brace=(3, (.1, .1, .4, .4)), denti=8) # la faccia, spinta fuori dalla campana
     lega = c.metti; c.metti = lambda p, o, netto=5.: lega((grande(p[0]),) + tuple(p[1:]), o, netto)
     # spina dorsale e cassa toracica aperta davanti
     c.metti(tubo([(0, .22, -.07), (0, .13, -.095), (0, .02, -.100), (0, -.09, -.075), (0, -.18, -.035), (0, -.235, .01)], [.020, .022, .021, .018, .012, .002], n=9, passi=60, q=2, dorso=(0, 0, -1), forma=lambda P, S, A, C: C + (P - C) * (1 + .32 * np.cos(S * 11 * G))[..., None]), 'bacino')
@@ -33,8 +34,8 @@ def corpo():
     for s, o in ((-1, 'costeD'), (1, 'costeS')): # brandelli di pelle tesi fra le costole, solo verso la schiena
         Q = np.array([[(s * R * np.sin(u) * 1.02, .135 - .042 * i - .012 * u - .010 * abs(np.sin(6 * u + i)), -.030 - .072 * np.cos(u)) for u in np.linspace(.15, 1.55 - .35 * (i % 2), 9)] for i, R in enumerate([.105, .130, .140, .138, .126, .105, .078])]); c.metti(foglio(Q, 0, (0, .4, .6, 1), s < 0), o); c.metti(foglio(Q * [.97, 1, .97], 1, (0, 0, .5, .5), s > 0), o)
     # nebbia: un gomitolo di volute fredde nel petto, che si allunga fuori
-    for j in range(11):
-        f = G * j / 11; p = [np.array([np.sin(f + 2.6 * u) * (.050 - .012 * u) * (1 + .3 * np.sin(5 * u + j)), .035 - .10 * u + .045 * np.cos(f + 2.6 * u), -.045 + .33 * u * (.55 + .45 * ((j * 3) % 7) / 6)]) for u in np.linspace(0, 1, 9)]; c.metti(tubo(p, [.008, .020, .025, .024, .021, .017, .012, .006, .001], [.006, .014, .017, .017, .014, .011, .008, .004, .001], n=10, passi=30, q=3, dorso=(0, 1, 0), forma=lambda P, S, A, C, j=j: C + (P - C) * (1 + .16 * np.sin(3 * A + 9 * S + j))[..., None]), ['nebbia0', 'nebbia1', 'nebbia2'], 4)
+    for j in range(15):
+        f = G * j / 15 + .2; l_ = .30 + .16 * (((j * 7) % 5) / 4); p = [np.array([np.sin(f + 3.4 * u) * (.046 + .030 * u), .010 - .13 * u + .050 * np.cos(f + 3.4 * u), -.045 + l_ * u]) for u in np.linspace(0, 1, 9)]; c.metti(tubo(p, [.002, .007, .0105, .0115, .0105, .0085, .006, .0035, .0006], [.0015, .004, .0055, .006, .0055, .0045, .003, .002, .0005], n=6, passi=22, q=3, dorso=(0, 1, 0)), ['nebbia0', 'nebbia1', 'nebbia2'], 4)
     c.metti = lega
     # tentacoli sottili, alcuni con noduli; due più larghi, a nastro
     for k, p in enumerate(via):
@@ -45,8 +46,8 @@ def corpo():
 
 
 def quadri():
-    L = 512; y, x = np.mgrid[0:L, 0:L].astype('f4') / L; c, n = macchie((146, 144, 138), 1401, .06, .02); c = mescola(c, (98, 100, 106), cv2.GaussianBlur(np.clip(n[0] * .8 + .1, 0, 1).astype('f4'), (0, 0), 14) * .7); v = np.abs(np.sin((y * 9 + .45 * n[0] + .12 * n[1]) * np.pi)); c = mescola(c, (96, 84, 108), np.clip(1 - v * 7, 0, 1) * .6); c = mescola(c, (74, 80, 96), np.clip(x * 3 - 2.1, 0, 1) * .6)
-    d, m = macchie((70, 74, 90), 1411, .22, .04); d = mescola(d, (36, 36, 50), np.clip(m[0] + .1, 0, 1) * .7); e = osso(1421, (182, 178, 164)); f, k = macchie((160, 164, 164), 1431, .06, .02); f = mescola(f, (118, 126, 132), np.clip(k[0] * .8 + .1, 0, 1) * .7); return [c, d, e, f]
+    L = 512; y, x = np.mgrid[0:L, 0:L].astype('f4') / L; c, n = macchie((146, 144, 138), 1401, .06, .02); c = mescola(c, (98, 100, 106), cv2.GaussianBlur(np.clip(n[0] * .8 + .1, 0, 1).astype('f4'), (0, 0), 14) * .7); v = np.abs(np.sin((y * 9 + .45 * n[0] + .12 * n[1]) * np.pi)); c = mescola(c, (96, 84, 108), np.clip(1 - v * 7, 0, 1) * .6); c = mescola(c, (74, 80, 96), np.clip(x * 3 - 2.1, 0, 1) * .6); c = mescola(c, (92, 72, 78), np.clip(n[1] * .9 - .15, 0, 1) * .5)
+    d, m = macchie((70, 74, 90), 1411, .22, .04); d = mescola(d, (36, 36, 50), np.clip(m[0] + .1, 0, 1) * .7); e = osso(1421, (182, 178, 164)); f, k = macchie((132, 138, 142), 1431, .06, .02); f = mescola(f, (118, 126, 132), np.clip(k[0] * .8 + .1, 0, 1) * .7); d[:L // 4, int(L * .7):] = (11, 11, 16); return [c, d, e, f]
 
 
 if __name__ == '__main__': corpo().scrivi('aelwyn', quadri(), 1.9)
