@@ -1,4 +1,4 @@
-/* Baratro D&D 5e — Sanità (SAN) lovecraftiana: tiro alla prima vista, follie, dissoluzione. Staccabile dallo scontro.
+/* Baratro D&D 5e — Eco (SAN) lovecraftiana: tiro alla prima vista, follie, dissoluzione. Staccabile dallo scontro.
    Numeri dalla bibbia del progetto, sez. 2.1-2.2. */
 (function (root) {
   'use strict';
@@ -14,7 +14,7 @@
   // Follia temporanea (1d10 round): d4 sulla tabella
   const FOLLIE_TEMPORANEE = [
     { id: 'paralisi', nome: 'paralisi del terrore', condizione: 'stordito' },
-    { id: 'paura', nome: 'paura cieca', condizione: 'spaventato' },
+    { id: 'paura', nome: 'terrore', condizione: 'spaventato' },
     { id: 'furia', nome: 'furia paranoica: attacca chiunque gli sia vicino', condizione: null },
     { id: 'fuga', nome: 'fuga disperata', condizione: 'spaventato' }
   ];
@@ -98,6 +98,7 @@
 
   // Prima vista di ogni tipo di mostro in ogni scontro: ogni PG che lo vede tira una volta
   function controlla(s, opts = {}) {
+    if (s.esplora) return []; // nei luoghi a stanze gli orrori si affrontano a fine giro (ferite5e.js)
     const rng = opts.rng || Math.random;
     const vede = (s.sanita && s.sanita.vede) || vedeDefault;
     if (!s.sanita) s.sanita = { visti: {} };
@@ -128,7 +129,7 @@
         emetti({ tipo: 'sanita', id: p.id, mostro: m.id, cd: r.cd, tot: r.tot, perdita: r.perdita, san: p.san,
           testo: r.riuscito
             ? `${p.nome} vede ${nomeM} e regge: tiro di Saggezza ${r.tot} contro una Difficoltà di ${r.cd}.`
-            : `${p.nome} vede ${nomeM}: tiro di Saggezza ${r.tot}, serviva ${r.cd}. Perde ${r.perdita} di Sanità.` });
+            : `${p.nome} vede ${nomeM}: tiro di Saggezza ${r.tot}, serviva ${r.cd}. Perde ${r.perdita} di Eco.` });
         if (r.follia) emetti({ tipo: 'follia', id: p.id, effetto: r.follia.effetto, turni: r.follia.turni, testo: `${p.nome} impazzisce: ${r.follia.nome}, per ${r.follia.turni} ${r.follia.turni === 1 ? 'giro' : 'giri'}.` });
         if (r.indefinita) emetti({ tipo: 'follia_indefinita', id: p.id, follia: r.indefinita.id, testo: `Qualcosa si rompe in ${p.nome} per sempre: ${r.indefinita.nome}.` });
         if (r.perduto) emetti({ tipo: 'perduto', id: p.id, testo: `${p.nome} non è più se stesso: la sua mente si dissolve.` });
@@ -138,7 +139,7 @@
     return eventi;
   }
 
-  // Aggancia la Sanità allo scontro: dopo ogni mossa riuscita il motore chiama s.orrore
+  // Aggancia l'Eco allo scontro: dopo ogni mossa riuscita il motore chiama s.orrore
   function collega(s, opts = {}) {
     // Le funzioni sono NON enumerabili: lo stato resta clonabile (BroadcastChannel) e serializzabile (JSON)
     s.sanita = { visti: (s.sanita && s.sanita.visti) || {}, inizio: (s.sanita && s.sanita.inizio) || {} };

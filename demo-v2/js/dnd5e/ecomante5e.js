@@ -1,6 +1,6 @@
 /* Baratro D&D 5e — Ecomante: niente cariche magiche, parla con chi è morto qui.
    Voci: ne ha poche all'inizio dello scontro e ne raccoglie una ogni volta che qualcuno cade (una sola per ogni creatura, amico o nemico).
-   I suoi poteri costano Voci; quelle che mancano le paga con la Sanità. Sotto 10 di Sanità i morti non accettano più:
+   I suoi poteri costano Voci; quelle che mancano le paga con l\'Eco. Sotto 10 di Eco i morti non accettano più:
    così nessuno può perdersi da solo. Fuori dallo scontro le sue visioni non mentono (visioni5e.js).
    Dati e conti qui; i pulsanti sono in privilegi5e.js, che chiama anche usa(). */
 (function (root) {
@@ -19,7 +19,7 @@
   const sag = (c) => R5.mod((c.stats && c.stats.SAG) || 10);
   const dadi = (lv) => 1 + (lv >= 5) + (lv >= 11);
   const cd = (c) => 8 + R5.pb(c.livello || 1) + sag(c);
-  // Voci in più e sconto sulla Sanità: dalla strada e dai nodi dell'albero
+  // Voci in più e sconto sull'Eco: dalla strada e dai nodi dell'albero
   const inPiu = (c, fa) => { const x = STR.di(c); return AL.daNodi(c, fa) + (x ? x.tre.fx.filter((f) => f.fa === fa).reduce((t, f) => t + f.n, 0) : 0); };
 
   const POTERI = [
@@ -29,13 +29,13 @@
       desc: 'Azione bonus: un morto cede il respiro che gli restava. Tu o un compagno entro 12 caselle recuperate 1 dado da 8 + Saggezza + metà del tuo livello in Vita, anche da terra.' },
     { id: 'eco_falso', nome: 'Falso compagno', lv: 3, costo: 'azione', usi: null, voci: 2, bersaglio: 'nemico_lontano', breve: 'colpisce i suoi',
       desc: 'Azione: il nemico non riconosce più nessuno e colpisce il suo vicino, oppure se stesso se è solo. Il danno è quello del suo attacco, più 1 dado da 8 per ogni dado del tuo Sussurro; metà se resiste con la Saggezza.' },
-    { id: 'eco_coro', nome: 'Coro dei caduti', lv: 5, costo: 'azione', usi: null, voci: 3, bersaglio: 'nemico_lontano', breve: 'danni in un\'area',
+    { id: 'eco_coro', nome: 'Coro dei caduti', lv: 5, costo: 'azione', usi: null, voci: 3, bersaglio: 'nemico_lontano', breve: 'toglie Sangue in un\'area',
       desc: 'Azione: tutti i morti gridano insieme. Il bersaglio e i nemici entro 2 caselle da lui subiscono 5 dadi da 8 di danni psichici (7 dal livello 9), metà se resistono con la Saggezza.' }
   ];
   const PASSIVI = [
-    { lv: 1, nome: 'Voci', desc: `Cominci ogni scontro con 1 Voce (2 dal livello 5) e ne raccogli una quando qualcuno cade, fino a ${MASSIMO}. Le Voci pagano i tuoi poteri. Se non bastano, ognuna che manca costa ${SANITA_PER_VOCE} di Sanità; sotto ${SANITA_MINIMA} non puoi più pagare così.` },
+    { lv: 1, nome: 'Voci', desc: `Cominci ogni scontro con 1 Voce (2 dal livello 5) e ne raccogli una quando qualcuno cade, fino a ${MASSIMO}. Le Voci pagano i tuoi poteri. Se non bastano, ognuna che manca costa ${SANITA_PER_VOCE} di Eco; sotto ${SANITA_MINIMA} non puoi più pagare così.` },
     { lv: 1, nome: 'Sussurro', desc: 'Il tuo attacco, fino a 12 caselle: 1 dado da 8 + Saggezza di danni psichici (2 dadi dal livello 5, 3 dall\'11). Funziona anche con un nemico accanto.' },
-    { lv: 1, nome: 'Orecchio dei morti', desc: 'Senti le voci sotto metà Sanità invece che sotto il 30%, e quando parlano di una scelta ti dicono il vero.' }
+    { lv: 1, nome: 'Orecchio dei morti', desc: 'Senti le voci sotto metà Eco invece che sotto il 30%, e quando parlano di una scelta ti dicono il vero.' }
   ];
 
   const inizio = (c) => Math.min(MASSIMO, 1 + (livE(c) >= 5) + inPiu(c, 'voci'));
@@ -57,7 +57,7 @@
   const nVoci = (n) => `${n} ${n === 1 ? 'Voce' : 'Voci'}`;
   function etichetta(c, p) {
     const q = prezzo(c, p);
-    return [q.voci ? `${nVoci(q.voci)} di ${c.voci}` : '', q.san ? `${q.san} Sanità` : ''].filter(Boolean).join(' + ');
+    return [q.voci ? `${nVoci(q.voci)} di ${c.voci}` : '', q.san ? `${q.san} Eco` : ''].filter(Boolean).join(' + ');
   }
   function paga(c, p) { const q = prezzo(c, p); c.voci = (c.voci || 0) - q.voci; if (q.san) c.san -= q.san; return q; }
 
@@ -77,7 +77,7 @@
   function resiste(t, c, rng, contro) { return CO.tiroSalvezza(t, 'SAG', cd(c), { rng, ...(contro ? { contro } : {}) }); }
   function usa(s, c, p, t, eventi, rng, H, cura) {
     const q = paga(c, p), lv = livE(c), d = cd(c);
-    H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, su: t.id, testo: `${c.nome}: ${p.nome}${q.san ? `. I morti vogliono altro in cambio: perde ${q.san} di Sanità` : ''}.` });
+    H.emetti(s, eventi, { tipo: 'buff', id: c.id, potere: p.id, su: t.id, testo: `${c.nome}: ${p.nome}${q.san ? `. I morti vogliono altro in cambio: perde ${q.san} di Eco` : ''}.` });
     if (p.id === 'eco_nota') {
       const r = resiste(t, c, rng, 'spaventato');
       if (!r.ok) {
@@ -91,14 +91,14 @@
       const altro = Object.values(s.creature).filter((o) => o.id !== t.id && o.lato === t.lato && o.stato === 'attivo' && G.distanza(o, t) <= 1).sort((a, b) => a.hp - b.hp || (a.id < b.id ? -1 : 1))[0] || t;
       const a = (t.attacchi || [])[0], r = resiste(t, c, rng);
       const pieno = Math.max(1, (a ? R5.tiraDadi(a.danno, { rng }).tot : 0) + R5.tiraDadi([dadi(lv), 8, 0], { rng }).tot), danno = r.ok ? Math.floor(pieno / 2) : pieno;
-      H.infliggi(s, c, altro, danno, a ? a.tipoDanno : 'psichico', eventi, rng, `${t.nome} ${r.ok ? 'esita, ma' : 'non riconosce più nessuno e'} colpisce ${altro === t ? 'se stesso' : altro.nome} (${r.tot} contro ${d}): ${danno} danni`);
+      H.infliggi(s, c, altro, danno, a ? a.tipoDanno : 'psichico', eventi, rng, `${t.nome} ${r.ok ? 'esita, ma' : 'non riconosce più nessuno e'} colpisce ${altro === t ? 'se stesso' : altro.nome} (${r.tot} contro ${d}): ${danno} Sangue`);
     } else if (p.id === 'eco_coro') {
       const centro = { x: t.x, y: t.y }, pieno = R5.tiraDadi([lv >= 9 ? 7 : 5, 8, 0], { rng }).tot;
       for (const o of Object.values(s.creature)) {
         if (s.finito) break;
         if (o.lato === c.lato || o.stato !== 'attivo' || G.distanza(o, centro) > 2 || G.copertura(s.mappa, [], centro, o).livello >= 3) continue;
         const r = resiste(o, c, rng), danno = r.ok ? Math.floor(pieno / 2) : pieno;
-        H.infliggi(s, c, o, danno, 'psichico', eventi, rng, `${o.nome} ${r.ok ? 'resiste in parte' : 'non resiste'} (${r.tot} contro ${d}): ${danno} danni`);
+        H.infliggi(s, c, o, danno, 'psichico', eventi, rng, `${o.nome} ${r.ok ? 'resiste in parte' : 'non resiste'} (${r.tot} contro ${d}): ${danno} Sangue`);
       }
     }
   }

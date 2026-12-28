@@ -31,9 +31,9 @@
     },
     {
       id: 'lumite_eco',
-      titolo: 'Passo 4 · Lumite e Sanità',
-      istruzione: 'Accendi la lumite per illuminare il buio e osserva quanto pesa il buio sulla Sanità.',
-      consiglio: 'Senza luce o Scurovisione negli strati profondi sei Accecato. La Sanità scende: sotto metà compare uno Stigma, sotto 20 una follia, a zero la mente si spezza.',
+      titolo: 'Passo 4 · Lumite e Eco',
+      istruzione: 'Accendi la lumite per illuminare il buio e osserva quanto pesa il buio sull\'Eco.',
+      consiglio: 'Senza luce o Scurovisione negli strati profondi sei Accecato. L\'Eco scende: sotto metà compare uno Stigma, sotto 20 una follia, a zero la mente si spezza.',
       azioneRichiesta: 'lumite_eco'
     }
   ];
@@ -207,13 +207,13 @@
         tiro: res.tiro,
         danni: res.danni,
         messaggio: res.colpito
-          ? `Colpisci ${bersaglio.nome} (d20 ${res.tiro}${res.crit ? ' CRITICO' : ''}) per ${res.danni} danni!`
+          ? `Colpisci ${bersaglio.nome} (d20 ${res.tiro}${res.crit ? ' CRITICO' : ''}) per ${res.danni} Sangue!`
           : `Manchi ${bersaglio.nome} (tiro ${res.tiro}, serviva almeno ${bersaglio.ca}: la sua Classe Armatura).`
       };
     } else if (azione === 'lumite_eco') {
       const luce = RULES.verificaLuceStrato(pg, 0, true, false);
       const ecoRes = RULES.applicaEco(pg, 1);
-      // 1 punto Eco del vecchio motore = 3 di Sanità, come in partita
+      // 1 punto Eco del vecchio motore = 3 di Eco, come in partita
       const sanMax = pg.sanMax || Math.min(100, (pg.stats.SAG || 10) * 5);
       pg.sanMax = sanMax;
       pg.san = Math.max(0, (Number.isFinite(pg.san) ? pg.san : sanMax) - 3);
@@ -222,7 +222,7 @@
         azione: 'lumite_eco',
         luce,
         eco: ecoRes,
-        messaggio: `Lumite accesa (${luce.accecato ? 'accecato' : 'visibilità chiara'}). Il buio ti ha già tolto 3 punti di Sanità: ora ne hai ${pg.san} su ${sanMax}.`
+        messaggio: `Lumite accesa (${luce.accecato ? 'accecato' : 'visibilità chiara'}). Il buio ti ha già tolto 3 punti di Eco: ora ne hai ${pg.san} su ${sanMax}.`
       };
     }
 

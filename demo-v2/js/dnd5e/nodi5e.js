@@ -35,14 +35,14 @@
     primi: 'All\'inizio dello scontro agisci quasi sempre tra i primi (+4 all\'iniziativa).',
     ca: '+1 alla tua Classe Armatura.',
     regge: 'La prima volta che cadresti in ogni scontro resti in piedi con 1 di Vita.',
-    dimezza: 'Il primo colpo che ricevi in ogni scontro fa metà danni.',
+    dimezza: 'Il primo colpo che ricevi in ogni scontro toglie metà Sangue.',
     ricresce: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.',
     scorza: 'Quando abbatti un nemico prendi Vita temporanea pari a 2 + il tuo livello.',
     ancora: 'Una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.',
-    sanita: 'Perdi un terzo di Sanità in meno.',
-    primo: 'Il primo colpo a segno di ogni tuo turno fa danni in più.',
-    primaMagia: 'La prima magia che ferisce in ogni tuo turno fa danni in più.',
-    magia: 'Le tue magie fanno 1 danno in più, che cresce ai livelli 5 e 11.',
+    sanita: 'Perdi un terzo di Eco in meno.',
+    primo: 'Il primo colpo a segno di ogni tuo turno toglie più Sangue.',
+    primaMagia: 'La prima magia che ferisce in ogni tuo turno toglie più Sangue.',
+    magia: 'Le tue magie fanno 1 Sangue in più, che cresce ai livelli 5 e 11.',
     certa: 'Le tue magie colpiscono meglio e resisterti è più difficile: +1 a entrambi.',
     gratis: 'La prima magia con una carica che lanci in ogni scontro non la consuma.',
     critico: 'Fai un colpo critico con un numero in meno sul dado.',
@@ -89,7 +89,7 @@
         ['Ira', [
           ['pelle_di_furia', 'Pelle di furia', 'cuore', 'Quando vai in Ira prendi anche Vita temporanea pari a 4 + il tuo livello.', piu('ira', scorza('me'))],
           ['testa_rossa', 'Testa rossa', 'testa', 'Andare in Ira ti toglie anche paura e veleno.', piu('ira', calma)],
-          ['bestia_ferita', 'Bestia ferita', 'goccia', 'Quando sei sotto metà Vita i tuoi colpi fanno danni in più.', dado(6, 'rabbia')]]],
+          ['bestia_ferita', 'Bestia ferita', 'goccia', 'Quando sei sotto metà Vita i tuoi colpi tolgono più Sangue.', dado(6, 'rabbia')]]],
         ['Urlo', [
           ['urlo', 'Urlo', 'giro', 'Pulsante nuovo: urli in faccia ai nemici vicini, li ferisci e li spaventi.',
             pulsante('spaventa i vicini', 'Azione bonus: ogni nemico entro 2 caselle subisce 1 dado da 6 e ha paura; se resiste con la Saggezza subisce metà e non ha paura.', 'bonus', vicini(2, 'SAG', [1, 6], 'psichico', 'spaventato'))],
@@ -100,12 +100,12 @@
           ['spaccaossa', 'Spaccaossa', 'mira', T.critico, critico('arma')],
           ['avanti_il_prossimo', 'Avanti un altro', 'doppio', T.ancora, si('ancora')]]],
         ['Cuoio', [
-          ['pelle_conciata', 'Pelle conciata', 'fuoco', 'Fuoco, freddo e veleno ti fanno metà danni.', resiste('fuoco', 'freddo', 'veleno')],
+          ['pelle_conciata', 'Pelle conciata', 'fuoco', 'Fuoco, freddo e veleno ti tolgono metà Sangue.', resiste('fuoco', 'freddo', 'veleno')],
           ['cicatrici', 'Cicatrici', 'scudo', T.ca, uno('ca')],
           ['non_l_ho_sentito', 'Non l\'ho sentito', 'corona', T.dimezza, si('dimezza')]]]],
       strade: {
         frana: [
-          ['peso_morto', 'Peso morto', 'terra', 'Fai danni in più a chi è a terra.', dado(4, 'terra')],
+          ['peso_morto', 'Peso morto', 'terra', 'Togli più Sangue a chi è a terra.', dado(4, 'terra')],
           ['due_crolli', 'Due crolli', 'clessidra', T.due('Crollo'), usi('str_frana')],
           ['crollo_largo', 'Tutta la parete', 'giro', ...largo('str_frana', 'Crollo')]],
         ceppo: [
@@ -139,7 +139,7 @@
           ['due_volte_nessuno', 'Due volte nessuno', 'clessidra', T.due('Sparire'), usi('str_senza_volto')],
           ['mai_stato_qui', 'Mai stato qui', 'corona', T.dimezza, si('dimezza')]],
         fiele: [
-          ['dose_grossa', 'Dose grossa', 'goccia', 'Fai danni in più ai capi.', dado(6, 'capo')],
+          ['dose_grossa', 'Dose grossa', 'goccia', 'Togli più Sangue ai capi.', dado(6, 'capo')],
           ['due_fiale', 'Due fiale', 'clessidra', T.due('Fiala rotta'), usi('str_fiele')],
           ['nube', 'Nube', 'veleno', ...largo('str_fiele', 'Fiala rotta')]] }
     },
@@ -161,7 +161,7 @@
           ['radicato', 'Radicato', 'corona', T.regge, si('regge')]]],
         ['Sangue', [
           ['caccia_calda', 'Caccia calda', 'goccia', 'Una volta per turno, quando ferisci un nemico, recuperi un po\' di Vita.', si('cura_colpo', { chi: 'me', per: 'arma' })],
-          ['notti_all_aperto', 'Notti all\'aperto', 'fuoco', 'Freddo, veleno e buio che ti prosciuga ti fanno metà danni.', resiste('freddo', 'veleno', 'necrotico')],
+          ['notti_all_aperto', 'Notti all\'aperto', 'fuoco', 'Freddo, veleno e buio che ti prosciuga ti tolgono metà Sangue.', resiste('freddo', 'veleno', 'necrotico')],
           ['cuoio_vecchio', 'Cuoio vecchio', 'cuore', T.dimezza, si('dimezza')]]]],
       strade: {
         branco: [
@@ -169,7 +169,7 @@
           ['due_cacce', 'Due cacce', 'clessidra', T.due('Accerchiate'), usi('str_branco')],
           ['ultima_caccia', 'Ultima caccia', 'doppio', T.ancora, si('ancora')]],
         lungo_tiro: [
-          ['prima_ferita', 'Prima ferita', 'mira', 'Fai danni in più a chi non è ancora ferito.', dado(6, 'illeso')],
+          ['prima_ferita', 'Prima ferita', 'mira', 'Togli più Sangue a chi non è ancora ferito.', dado(6, 'illeso')],
           ['due_piogge', 'Due piogge', 'clessidra', T.due('Pioggia di frecce'), usi('str_lungo_tiro')],
           ['cielo_nero', 'Cielo nero', 'giro', ...largo('str_lungo_tiro', 'Pioggia di frecce')]] }
     },
@@ -285,7 +285,7 @@
           ['offre_il_baratro', 'Offre il Baratro', 'libro', T.gratis, si('gratis')]]]],
       strade: {
         sangue_caldo: [
-          ['non_mi_bruci', 'Non mi bruci', 'fuoco', 'Fuoco, freddo e fulmine ti fanno metà danni.', resiste('fuoco', 'freddo', 'fulmine')],
+          ['non_mi_bruci', 'Non mi bruci', 'fuoco', 'Fuoco, freddo e fulmine ti tolgono metà Sangue.', resiste('fuoco', 'freddo', 'fulmine')],
           ['bolle_ancora', 'Bolle ancora', 'clessidra', T.due('Il sangue bolle'), usi('str_sangue_caldo')],
           ['trabocca', 'Trabocca', 'giro', ...largo('str_sangue_caldo', 'Il sangue bolle')]],
         vena_storta: [
@@ -299,7 +299,7 @@
         ['Voce', [
           ['parla_ancora', 'Parla ancora', 'doppio', T.due('Voce del patto'), usi('patto_oscuro')],
           ['mentre_ascolti', 'Mentre ascolti', 'passo', 'Con Voce del patto ti muovi anche di 3 caselle in più, e chi lasci non può colpirti.', piu('patto_oscuro', passi(3))],
-          ['la_voce_morde', 'La voce morde', 'goccia', 'Voce del patto ferisce anche: 2 dadi da 6, e metà di quei danni ti cura.', piu('patto_oscuro', { f: 'drena', ts: 'SAG', dadi: [2, 6], tipo: 'necrotico' })]]],
+          ['la_voce_morde', 'La voce morde', 'goccia', 'Voce del patto ferisce anche: 2 dadi da 6, e metà di quel Sangue ti cura.', piu('patto_oscuro', { f: 'drena', ts: 'SAG', dadi: [2, 6], tipo: 'necrotico' })]]],
         ['Raggio', [
           ['raggio_nero', 'Raggio nero', 'fuoco', T.magia, danno('magia')],
           ['occhio_del_patto', 'Occhio del patto', 'mira', T.certa, magiaCerta()],
@@ -342,7 +342,7 @@
         ['Passo', [
           ['a_tempo', 'A tempo', 'occhio', T.primi, uno('iniziativa', 4)],
           ['giacca_buona', 'Giacca buona', 'scudo', T.ca, uno('ca')],
-          ['entrata_in_scena', 'Entrata in scena', 'stella', 'Il primo colpo o la prima magia che ferisce in ogni tuo turno fa danni in più.', dado(6, 'primo', 'tutto')]]]],
+          ['entrata_in_scena', 'Entrata in scena', 'stella', 'Il primo colpo o la prima magia che ferisce in ogni tuo turno toglie più Sangue.', dado(6, 'primo', 'tutto')]]]],
       strade: {
         canto_guerra: [
           ['in_mezzo_a_loro', 'In mezzo a loro', 'gruppo', T.spalla, uno('spalla')],
@@ -357,7 +357,7 @@
     druido: {
       rami: [
         ['Bestia', [
-          ['zanne', 'Zanne', 'lama', 'Il primo colpo o la prima magia che ferisce in ogni tuo turno fa danni in più.', dado(4, 'primo', 'tutto')],
+          ['zanne', 'Zanne', 'lama', 'Il primo colpo o la prima magia che ferisce in ogni tuo turno toglie più Sangue.', dado(4, 'primo', 'tutto')],
           ['altra_pelle', 'Altra pelle', 'doppio', T.due('Forma selvatica'), usi('forma')],
           ['sangue_caldo_in_bocca', 'Sangue in bocca', 'goccia', 'Una volta per turno, quando ferisci un nemico, recuperi un po\' di Vita.', si('cura_colpo', { chi: 'me', per: 'tutto' })]]],
         ['Rovi', [
@@ -370,7 +370,7 @@
           ['vento_giusto', 'Vento giusto', 'mira', T.certa, magiaCerta()],
           ['la_terra_paga', 'Paga la terra', 'libro', T.gratis, si('gratis')]]],
         ['Terra', [
-          ['pelle_di_inverno', 'Pelle d\'inverno', 'stella', 'Freddo, veleno e fulmine ti fanno metà danni.', resiste('freddo', 'veleno', 'fulmine')],
+          ['pelle_di_inverno', 'Pelle d\'inverno', 'stella', 'Freddo, veleno e fulmine ti tolgono metà Sangue.', resiste('freddo', 'veleno', 'fulmine')],
           ['corteccia_viva', 'Corteccia viva', 'scudo', T.ca, uno('ca')],
           ['ceppo_vecchio', 'Ceppo vecchio', 'corona', T.regge, si('regge')]]]],
       strade: {
@@ -418,12 +418,12 @@
       rami: [
         ['Voci', [
           ['una_voce_in_piu', 'Una voce in più', 'gruppo', 'Cominci ogni scontro con una Voce in più.', uno('voci')],
-          ['a_credito', 'A credito', 'testa', 'Quando paghi con la Sanità, ogni Voce che manca ti costa 1 in meno.', uno('sconto')],
+          ['a_credito', 'A credito', 'testa', 'Quando paghi con l\'Eco, ogni Voce che manca ti costa 1 in meno.', uno('sconto')],
           ['folla', 'La folla', 'doppio', 'Cominci ogni scontro con un\'altra Voce in più.', uno('voci')]]],
         ['Sussurro', [
-          ['sussurro_freddo', 'Sussurro freddo', 'fuoco', 'Sussurro e poteri che feriscono fanno 1 danno in più, che cresce ai livelli 5 e 11.', danno('magia')],
+          ['sussurro_freddo', 'Sussurro freddo', 'fuoco', 'Sussurro e poteri che feriscono fanno 1 Sangue in più, che cresce ai livelli 5 e 11.', danno('magia')],
           ['dentro_l_orecchio', 'Dentro l\'orecchio', 'mira', 'Con il Sussurro fai un colpo critico con un numero in meno sul dado.', critico('magia')],
-          ['prima_voce', 'La prima voce', 'stella', 'Il primo Sussurro a segno di ogni tuo turno fa danni in più.', dado(6, 'primo', 'magia')]]],
+          ['prima_voce', 'La prima voce', 'stella', 'Il primo Sussurro a segno di ogni tuo turno toglie più Sangue.', dado(6, 'primo', 'magia')]]],
         ['Grido', [
           ['nome_gridato', 'Nome gridato', 'giro', 'Pulsante nuovo: gridi il nome di un morto, e i nemici vicini arretrano.',
             pulsante('spaventa i vicini', 'Azione bonus: ogni nemico entro 2 caselle subisce 1 dado da 8 e ha paura; se resiste con la Saggezza subisce metà e non ha paura.', 'bonus', vicini(2, 'SAG', [1, 8], 'psichico', 'spaventato'))],

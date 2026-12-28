@@ -7,8 +7,8 @@
   const NEM = isNode ? require('../dnd5e/nemici-v2.js') : root.SQ_NEMICI5E;
 
   const STRATI = ['Haldrim', 'Vessarak', 'Corvenne', 'Dolmor', 'Ymrath', 'Selvane', 'Noruun', 'Thessalor', 'Xhorneth', 'Aumeril', 'Dhurgaal', 'Il Baratro'];
-  const SAN_MAX = 20; // Sanità del Versus: scala corta, leggibile su telefono
-  const SAN_RITORNO = 10; // il Perduto torna a metà Sanità
+  const SAN_MAX = 20; // Eco del Versus: scala corta, leggibile su telefono
+  const SAN_RITORNO = 10; // il Perduto torna a metà Eco
   const MANO_MAX = 5;
   const CARICO_MAX = 10; // quanto può pesare al massimo, in tutto, ciò che gli altri mettono sul prossimo scontro di qualcuno
   const VENN_FONDO = 9; // Venn non vende oltre questo strato: gli ultimi si conquistano
@@ -34,7 +34,7 @@
     return [{ tipo: 'san', n: 4 }, { tipo: 'strato', n: 1 }, { tipo: 'oggetto', n: 2 }, { tipo: 'strato', n: 2 }][f];
   }
   const TESTO_FERITA = {
-    san: (f) => `perdi ${f.n} Sanità`,
+    san: (f) => `perdi ${f.n} Eco`,
     oggetto: (f) => (f.n > 1 ? `perdi i tuoi ${f.n} oggetti migliori` : 'perdi il tuo oggetto migliore'),
     strato: (f) => (f.n > 1 ? `risali di ${f.n} strati` : 'risali di uno strato'),
     stigma: () => 'ricevi uno Stigma',
@@ -100,15 +100,15 @@
   const base = { tipo: 'creatura', mazzo: 'soglie', ruolo: 'capo', strato: 11, premio: 0, strati: 1, guardiano: true, ferita: { tipo: 'strato', n: 1 } };
   const GUARDIANI = [GUARDIANO,
     { ...base, id: 'g_tsathoggua', nome: 'Tsathoggua', titolo: 'il Dormiente', img: 'm_caigo_che_cammina', forza: 15, orrore: 5, cd: 16, sigillo: 2, perdita: 'precipita',
-      regola: 'Forza 15, più debole degli altri. Ma chi lo sfida e perde non fugge: precipita di 2 strati e perde 4 Sanità. Ogni sigillo spezzato allo strato 11: +2.', testo: 'Dorme sul fondo. Il suo risveglio costa caro.' },
+      regola: 'Forza 15, più debole degli altri. Ma chi lo sfida e perde non fugge: precipita di 2 strati e perde 4 Eco. Ogni sigillo spezzato allo strato 11: +2.', testo: 'Dorme sul fondo. Il suo risveglio costa caro.' },
     { ...base, id: 'g_nyarlathotep', nome: 'Nyarlathotep', titolo: 'il Regista', img: 'm_l_appello', forza: 13, perRivale: 1, cresce: 2, orrore: 4, cd: 18, sigillo: 3,
       regola: 'Forza 13, più 1 per ogni rivale al tavolo. Ogni sfida fallita lo rafforza di 2 per tutti. Ogni sigillo spezzato allo strato 11 vale +3.', testo: 'Ha scritto lui questa corsa. Ride di chi cade.' }
   ];
 
   /* ---------- Altre Soglie ---------- */
   const SUSSURRI = [
-    { id: 'eco_dei_morti', nome: 'Eco dei morti', effetto: { tipo: 'san', n: 4 }, testo: 'I nomi dei morti ti chiamano tutti insieme. Perdi 4 Sanità.' },
-    { id: 'voce_nel_pozzo', nome: 'Voce nel pozzo', effetto: { tipo: 'san', n: 6 }, testo: 'Qualcosa sotto di te conosce il tuo nome. Perdi 6 Sanità.' },
+    { id: 'eco_dei_morti', nome: 'Eco dei morti', effetto: { tipo: 'san', n: 4 }, testo: 'I nomi dei morti ti chiamano tutti insieme. Perdi 4 Eco.' },
+    { id: 'voce_nel_pozzo', nome: 'Voce nel pozzo', effetto: { tipo: 'san', n: 6 }, testo: 'Qualcosa sotto di te conosce il tuo nome. Perdi 6 Eco.' },
     { id: 'corda_spezzata', nome: 'Corda spezzata', effetto: { tipo: 'strato', n: 1 }, testo: 'La fune cede. Risali di uno strato.' },
     { id: 'ruggine_lumite', nome: 'Ruggine di lumite', effetto: { tipo: 'oggetto' }, testo: 'Il metallo marcisce. Perdi il tuo oggetto migliore.' },
     { id: 'mani_vuote', nome: 'Mani vuote', effetto: { tipo: 'scarta', n: 2 }, testo: 'Ti svegli con le tasche cucite. Scarta 2 carte a caso.' },
@@ -120,7 +120,7 @@
     { id: 'tasche_bucate', nome: 'Tasche bucate', effetto: { tipo: 'dona' }, testo: 'La tua carta migliore scivola nella mano di chi è più indietro.' },
     { id: 'volto_sbagliato', nome: 'Volto sbagliato', effetto: { tipo: 'vocazione' }, testo: 'Allo specchio c\'è un altro. La tua Vocazione cambia a caso.' },
     { id: 'sete_di_lumite', nome: 'Sete di lumite', effetto: { tipo: 'meta' }, testo: 'La bevi, e non basta. Perdi metà della tua lumite.' },
-    { id: 'catena_spezzata', nome: 'Catena spezzata', effetto: { tipo: 'bestia', n: 4 }, testo: 'Il guinzaglio si apre. Perdi la tua bestia, o 4 Sanità se non ne hai.' }
+    { id: 'catena_spezzata', nome: 'Catena spezzata', effetto: { tipo: 'bestia', n: 4 }, testo: 'Il guinzaglio si apre. Perdi la tua bestia, o 4 Eco se non ne hai.' }
   ].map((c) => ({ ...c, tipo: 'sussurro', mazzo: 'soglie' }));
 
   const POTENZIAMENTI = [
@@ -142,15 +142,15 @@
   /* Eventi: succedono a tutto il tavolo. Dietro la Soglia accadono subito; dalla mano si giocano nel proprio turno. */
   const EVENTI = [
     { id: 'fiera_dei_morti', nome: 'Fiera dei morti', ev: 'fiera', testo: 'I morti svendono: tutti pescano un Reliquiario.' },
-    { id: 'notte_lunga', nome: 'Notte lunga', ev: 'notte', testo: 'I lumi si spengono. Tutti perdono 2 Sanità.' },
-    { id: 'canto_lontano', nome: 'Canto lontano', ev: 'canto', testo: 'Per un attimo il buio tace. Tutti recuperano 4 Sanità.' },
+    { id: 'notte_lunga', nome: 'Notte lunga', ev: 'notte', testo: 'I lumi si spengono. Tutti perdono 2 Eco.' },
+    { id: 'canto_lontano', nome: 'Canto lontano', ev: 'canto', testo: 'Per un attimo il buio tace. Tutti recuperano 4 Eco.' },
     { id: 'frana', nome: 'Frana', ev: 'frana', testo: 'Il pozzo cede sotto chi è più in fondo: risale di uno strato.' },
     { id: 'corda_lanciata', nome: 'Corda lanciata', ev: 'corda', testo: 'Qualcuno getta una fune a chi è più indietro: scende di uno strato.' },
     { id: 'mani_scambiate', nome: 'Mani scambiate', ev: 'mani', testo: 'Ognuno passa tutte le carte che ha in mano a chi gioca dopo di lui.' },
     { id: 'gabella', nome: 'La gabella', ev: 'gabella', testo: 'Caldrith Venn tassa il più ricco: metà della sua lumite va divisa fra gli altri.' },
     { id: 'nomi_confusi', nome: 'Nomi confusi', ev: 'nomi', testo: 'Ognuno si sveglia con la Vocazione di chi gioca dopo di lui.' },
     { id: 'schianto', nome: 'Lo schianto', ev: 'crepa', testo: 'Si apre una crepa: la Legge cambia.' },
-    { id: 'conto_aperto', nome: 'Conto aperto', ev: 'conto', testo: 'Chi scopre questa carta pesca 2 Reliquiari, ma perde 3 Sanità.' }
+    { id: 'conto_aperto', nome: 'Conto aperto', ev: 'conto', testo: 'Chi scopre questa carta pesca 2 Reliquiari, ma perde 3 Eco.' }
   ].map((c) => ({ ...c, tipo: 'evento', mazzo: 'soglie', valore: 0 }));
 
   /* ---------- Reliquiari ---------- */
@@ -199,11 +199,11 @@
     { id: 'fiala_di_icore', nome: 'Fiala di icore', bonus: 2, valore: 100, testo: 'In uno scontro: +2 a una parte, a tua scelta.' },
     { id: 'sale_benedetto', nome: 'Sale benedetto', bonus: 4, valore: 200, testo: 'In uno scontro: +4 a una parte, a tua scelta.' },
     { id: 'fumo_di_ambra', nome: 'Fumo d\'ambra', fugaCerta: true, valore: 200, testo: 'Se perdi lo scontro, fuggi senza tirare.' },
-    { id: 'tintura_di_papavero', nome: 'Tintura di papavero', cura: 6, valore: 200, testo: 'Fuori dallo scontro: recuperi 6 Sanità.' },
-    { id: 'preghiera_spezzata', nome: 'Preghiera spezzata', cura: 10, valore: 300, testo: 'Fuori dallo scontro: recuperi 10 Sanità.' },
+    { id: 'tintura_di_papavero', nome: 'Tintura di papavero', cura: 6, valore: 200, testo: 'Fuori dallo scontro: recuperi 6 Eco.' },
+    { id: 'preghiera_spezzata', nome: 'Preghiera spezzata', cura: 10, valore: 300, testo: 'Fuori dallo scontro: recuperi 10 Eco.' },
     { id: 'sigillo_antico', nome: 'Sigillo antico', annulla: true, valore: 300, testo: 'Annulla un Sussurro appena giocato su di te (si usa da solo).' },
-    { id: 'sangue_per_sangue', nome: 'Sangue per sangue', bonus: 5, costoSan: 3, valore: 150, testo: 'Nel tuo scontro: +5 alla tua parte, ma perdi 3 Sanità.' },
-    { id: 'bende_pulite', nome: 'Bende pulite', cura: 4, valore: 100, testo: 'Fuori dallo scontro: recuperi 4 Sanità.' },
+    { id: 'sangue_per_sangue', nome: 'Sangue per sangue', bonus: 5, costoSan: 3, valore: 150, testo: 'Nel tuo scontro: +5 alla tua parte, ma perdi 3 Eco.' },
+    { id: 'bende_pulite', nome: 'Bende pulite', cura: 4, valore: 100, testo: 'Fuori dallo scontro: recuperi 4 Eco.' },
     { id: 'ascia_da_lancio', nome: 'Ascia da lancio', bonus: 3, valore: 100, testo: 'In uno scontro: +3 a una parte, a tua scelta.' },
     { id: 'dado_limato', nome: 'Dado limato', dadoMin: 4, valore: 200, testo: 'Nel tuo scontro: il tuo dado fa almeno 4.' }
   ].map((c) => ({ ...c, tipo: 'monouso', mazzo: 'reliquiari' }));
@@ -220,7 +220,7 @@
     branchie: { id: 'branchie', nome: 'Branchie del Giuramento', fuga: 3, forza: -1, testo: '+3 per fuggire, -1 in scontro.' },
     occhio: { id: 'occhio', nome: 'Occhio Calcificato', forza: 1, orrore: 1, testo: '+1 in scontro, Orrore +1 contro di te.' },
     arto: { id: 'arto', nome: 'Arto Protoplasmatico', forza: 3, fuga: -2, testo: '+3 in scontro, -2 per fuggire.' },
-    laringe: { id: 'laringe', nome: 'Laringe Alterata', sussurroPesca: true, sanTurno: 1, testo: 'Quando giochi un Sussurro peschi una Soglia; perdi 1 Sanità a inizio turno.' },
+    laringe: { id: 'laringe', nome: 'Laringe Alterata', sussurroPesca: true, sanTurno: 1, testo: 'Quando giochi un Sussurro peschi una Soglia; perdi 1 Eco a inizio turno.' },
     spergiuro: { id: 'spergiuro', nome: 'Spergiuro', forzaAiuto: -2, testo: 'Hai tradito un patto: -2 quando aiuti. Tutti lo vedono.' }
   };
   const STIGMI_CASUALI = ['branchie', 'occhio', 'arto', 'laringe'];
@@ -230,7 +230,7 @@
   const VOCAZIONI = {
     archivista: { id: 'archivista', nome: "L'Archivista di Velmar", testo: 'Conosce i nomi: Orrore -1 in ogni scontro.', orrore: -1 },
     cacciatore: { id: 'cacciatore', nome: 'Il Cacciatore Ghorun', testo: '+1 in scontro quando combatti da solo.', forzaSolo: 1 },
-    chirurgo: { id: 'chirurgo', nome: 'Il Chirurgo Sethis', testo: 'A inizio turno recupera 1 Sanità.', sanTurno: -1 },
+    chirurgo: { id: 'chirurgo', nome: 'Il Chirurgo Sethis', testo: 'A inizio turno recupera 1 Eco.', sanTurno: -1 },
     esule: { id: 'esule', nome: "L'Esule Iluen", testo: '+2 per fuggire.', fuga: 2 },
     sangue: { id: 'sangue', nome: 'Il Sangue Morrel', testo: 'Quando aiuti e si vince, peschi un Reliquiario in più.', premioAiuto: 1 },
     predone: { id: 'predone', nome: 'Il Predone Drakan', testo: 'Da Caldrith Venn vende a valore pieno anche le carte in eccesso.', pegnoPieno: true }
@@ -246,7 +246,7 @@
 
   /* ---------- Le Leggi del Baratro: ne vale sempre una, per tutti. Ogni crepa la cambia ---------- */
   const LEGGI = [
-    { id: 'marea', nome: 'Marea nera', testo: 'Chi perde uno scontro perde 2 Sanità in più. Chi vince pesca un Reliquiario in più.', fugaSan: 2, premio: 1 },
+    { id: 'marea', nome: 'Marea nera', testo: 'Chi perde uno scontro perde 2 Eco in più. Chi vince pesca un Reliquiario in più.', fugaSan: 2, premio: 1 },
     { id: 'fame', nome: 'Il pozzo ha fame', testo: 'Le creature hanno +3. Ma chi vince scende di uno strato in più.', forzaCreature: 3, strati: 1 },
     { id: 'corde', nome: 'Corde gemelle', testo: 'Chi aiuta e vince scende anche lui di uno strato.', alleatoScende: true },
     { id: 'svendita', nome: 'Venn svende', testo: 'Uno strato costa 600 lumite invece di 1000.', costoStrato: 600 },

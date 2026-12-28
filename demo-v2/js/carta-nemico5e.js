@@ -38,7 +38,7 @@
     if (multi > 1) azioni.push({ nome: 'Multiattacco', testo: `${multi} attacchi per azione` });
     for (const a of fonte.attacchi || []) {
       const tipo = a.tipoDanno || a.tipo || '';
-      const parti = [`per colpire ${segno(a.bonus || 0)}`, `danni ${dadi(a.danno)}${tipo ? ', ' + tipo : ''}`];
+      const parti = [`per colpire ${segno(a.bonus || 0)}`, `Sangue ${dadi(a.danno)}${tipo ? ', ' + tipo : ''}`];
       if (Array.isArray(a.gittata)) parti.push(`a distanza ${a.gittata[0]} caselle (fino a ${a.gittata[1]} con svantaggio)`);
       azioni.push({ nome: a.nome || 'Attacco', testo: parti.join(' · ') });
     }

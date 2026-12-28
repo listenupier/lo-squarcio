@@ -13,6 +13,7 @@
   const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const DO = isNode ? require('./doni5e.js') : root.SQ_DONI5E;
+  const FE = isNode ? require('./ferite5e.js') : root.SQ_FERITE5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
@@ -95,7 +96,7 @@
   function turnoDi(c) {
     const t = nuovoTurno(c);
     if (CO.ha(c, 'slancio')) DO.piuPassi(t); // un compagno gli ha dato il passo (doni5e.js)
-    const meno = Math.min(t.movimento, SP.passiInMeno(c));
+    const meno = Math.min(Math.max(0, t.movimento - (FE.passi(c) ? 2 : 0)), SP.passiInMeno(c) + FE.passi(c)); // le ferite non inchiodano: due passi restano sempre
     if (meno) { t.movimento -= meno; t.movimentoTot -= meno; }
     return CO.ha(c, 'velocizzato') ? { ...t, movimento: t.movimento * 2, movimentoTot: t.movimento * 2, attaccoVeloce: true } : t;
   }
@@ -144,6 +145,16 @@
     s.esito = 'vittoria';
     emetti(s, eventi, { tipo: 'fine', esito: 'vittoria', obiettivo: true, testo });
     return true;
+  }
+  // sconfitta decisa dal luogo (esplora5e.js): si è fatto troppo tardi
+  function perdiSe(s, eventi, testo) {
+    s.finito = true;
+    s.esito = 'sconfitta';
+    emetti(s, eventi, { tipo: 'fine', esito: 'sconfitta', testo });
+  }
+  // danno che viene dal luogo e non da una creatura
+  function ferisci(s, bers, quantita, tipo, eventi, rng, testo) {
+    return infliggi(s, { id: null, nome: 'Il luogo', lato: 'luogo' }, bers, quantita, tipo, eventi, rng, testo);
   }
   function controllaFine(s, eventi) {
     if (s.finito) return true;
@@ -204,15 +215,15 @@
     if (!r.colpito) {
       emetti(s, eventi, { ...base, difesa: difesaDi(bers, r), testo: `${pre}${att.nome} manca ${bers.nome}: ${perche(bers, r)}` });
       const graffio = r.fumble ? 0 : SP.striscio(att, attacco);
-      if (graffio) infliggi(s, att, bers, graffio, r.tipoDanno, eventi, rng, `${attacco.nome} lo prende di striscio: ${graffio} ${graffio === 1 ? 'danno' : 'danni'}`);
+      if (graffio) infliggi(s, att, bers, graffio, r.tipoDanno, eventi, rng, `${attacco.nome} lo prende di striscio: ${graffio} Sangue`);
       return r;
     }
     const d = DN.applicaDanno(bers, SP.dimezza(s, bers, RP.dazio(s, bers, r.danni, eventi, { emetti }), eventi, { emetti }), r.tipoDanno, { crit: r.crit });
     impara(s, att, bers, r.tipoDanno, eventi);
     emetti(s, eventi, { ...base, inflitti: d.inflitti, dadiDanno: r.dadiDanno, tipoDanno: r.tipoDanno,
-      testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} ${d.inflitti === 1 ? 'danno' : 'danni'}${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
+      testo: `${pre}${att.nome} colpisce ${bers.nome}${r.crit ? ' con un colpo critico' : ''}: ${d.inflitti} Sangue${r.note && r.note.length ? ` (${r.note.join(', ')})` : ''}.` });
     MC.ferito(s, att, bers, d.inflitti);
-    dopoDanno(s, bers, d, eventi, rng);
+    dopoDanno(s, bers, d, eventi, rng, { crit: r.crit });
     trattiAlColpo(s, att, bers, attacco, d, eventi, rng);
     RP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
     SP.dopoColpo(s, att, bers, attacco, r, d, eventi, rng, { emetti, infliggi });
@@ -233,7 +244,7 @@
   function trattiAlColpo(s, att, bers, attacco, d, eventi, rng) {
     if (bers.tratto === 'spine' && attacco.tipo === 'mischia' && att.stato === 'attivo' && d.inflitti > 0) {
       const q = potenzaTratto(bers);
-      infliggi(s, bers, att, q, 'perforante', eventi, rng, `Le spine di ${bers.nome} feriscono ${att.nome}: ${q} danni`);
+      infliggi(s, bers, att, q, 'perforante', eventi, rng, `Le spine di ${bers.nome} feriscono ${att.nome}: ${q} Sangue`);
     }
     if (!att.tratto || att.stato !== 'attivo' || d.inflitti <= 0) return;
     if (att.tratto === 'drena' && att.hp < att.hpMax) {
@@ -292,7 +303,7 @@
     for (const x of lista(s).filter((c) => c !== m && c.stato === 'attivo' && G.distanza(c, m) <= 1)) {
       const ts = CO.tiroSalvezza(x, 'DES', cdTratto(m), { rng });
       const danni = ts.ok ? Math.floor(q / 2) : q;
-      infliggi(s, m, x, danni, m.attacchi[0].tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'si ripara in parte' : 'è investito in pieno'}: ${danni} danni`);
+      infliggi(s, m, x, danni, m.attacchi[0].tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'si ripara in parte' : 'è investito in pieno'}: ${danni} Sangue`);
     }
   }
 
@@ -328,9 +339,10 @@
   }
 
   // Dopo un danno: morte, caduta, concentrazione, prese
-  function dopoDanno(s, bers, d, eventi, rng) {
+  function dopoDanno(s, bers, d, eventi, rng, opts = {}) {
     if (trattiAlDanno(s, bers, d, eventi)) return;
     if (!RP.regge(s, bers, d, eventi, { emetti }) && !SP.regge(s, bers, d, eventi, { emetti })) RZ.regge(s, bers, d, eventi, { emetti });
+    if (FE.danno(s, bers, d, Boolean(opts.crit), eventi, rng, { emetti })) d = { ...d, stato: bers.stato }; // luoghi a stanze: il primo crollo non mette fuori gioco
     if (d.stato === 'morto') {
       emetti(s, eventi, { tipo: 'morte', id: bers.id, testo: `${bers.nome} ${bers.lato === 'pg' ? 'muore' : 'cade e non si rialza'}.` });
     } else if (d.stato === 'privo_di_sensi' && bers.hp === 0) {
@@ -699,7 +711,7 @@
     for (const t of bersagli) {
       const ts = CO.tiroSalvezza(t, rc.stat, rc.cd, { rng });
       const q = ts.ok ? Math.floor(danno / 2) : danno;
-      infliggi(s, c, t, q, rc.tipo, eventi, rng, `${t.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${rc.cd}): ${q} danni`);
+      infliggi(s, c, t, q, rc.tipo, eventi, rng, `${t.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${rc.cd}): ${q} Sangue`);
       if (s.finito) break;
     }
     controllaFine(s, eventi);
@@ -721,7 +733,7 @@
         const ts = CO.tiroSalvezza(x, t.stat, t.cd, { rng, contro: t.condizione });
         if (t.tipo === 'danno') {
           const q = ts.ok ? Math.floor(danno / 2) : danno;
-          infliggi(s, b, x, q, t.tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${t.cd}): ${q} danni`);
+          infliggi(s, b, x, q, t.tipoDanno, eventi, rng, `${x.nome} ${ts.ok ? 'resiste in parte' : 'non resiste'} (${ts.tot} contro ${t.cd}): ${q} Sangue`);
           if (s.finito) return;
         } else if (!ts.ok && t.condizione) {
           CO.aggiungi(x, t.condizione, { fonte: b.id, scade: { quando: 'fine', di: x.id } });
@@ -754,7 +766,7 @@
         if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'corrente', testo }));
         azioneTana(s, eventi, rng);
         if (s.finito) return;
-        ES.fineGiro(s, eventi, rng, { emetti }); // scontri a stanze: il luogo reagisce
+        ES.fineGiro(s, eventi, rng, { emetti, ferisci, perdi: perdiSe }); // scontri a stanze: il luogo reagisce
         if (controllaFine(s, eventi)) return;
       }
       const c = attivo(s);
@@ -790,7 +802,7 @@
     controllaFine(s, eventi);
   }
 
-  // Dopo ogni mossa riuscita: gancio dell'orrore (Sanità), se collegato
+  // Dopo ogni mossa riuscita: gancio dell'orrore (Eco), se collegato
   function azione(s, mossa, opts = {}) {
     const chi = attivo(s);
     const r = eseguiAzione(s, mossa, opts);
@@ -817,11 +829,21 @@
   /* luoghi a stanze: ogni eroe ha anche un gesto, una seconda azione che non può essere un attacco. Si spende prima dell'azione */
   function eseguiAzione(s, mossa, opts = {}) {
     const t = s.turno, prima = t && s.esplora && t.gesto && ES.GESTI.has(mossa.tipo) ? { azione: t.azione, attacchiRimasti: t.attacchiRimasti } : null;
-    if (!prima) return esegui(s, mossa, opts);
-    t.azione = true;
-    const r = esegui(s, mossa, opts);
+    if (prima) t.azione = true;
+    const r = conSfuggita(s, mossa, opts);
+    if (!prima) return r;
     if (r.ok && !t.azione) t.gesto = false;
     Object.assign(t, prima);
+    return r;
+  }
+  // con un mostro addosso ogni gesto, tranne correre e abbassare gli occhi, chiede prima di sfuggirgli. Una mossa sbagliata non fa tirare niente
+  function conSfuggita(s, mossa, opts) {
+    const deve = s.esplora && !s.finito && s.turno && s.turno.azione && ES.GESTI.has(mossa.tipo) && !['scatto', 'occhi'].includes(mossa.tipo) && ES.puo(s, attivo(s), mossa);
+    if (!deve) return esegui(s, mossa, opts);
+    const ev = [];
+    if (!ES.sfugge(s, attivo(s), ev, opts.rng || Math.random, { emetti })) return ok(ev);
+    const r = esegui(s, mossa, opts);
+    if (ev.length) r.eventi.unshift(...ev);
     return r;
   }
   function esegui(s, mossa, opts = {}) {
@@ -856,6 +878,13 @@
         return ES.apri(s, c, mossa, eventi, rng, { emetti, ok, ko });
       case 'esamina':
         return ES.esamina(s, c, mossa, eventi, rng, { emetti, vinci: vinciSe, ok, ko });
+      case 'parla':
+        return ES.parla(s, c, mossa, eventi, rng, { emetti, ok, ko });
+      case 'indizio':
+        return ES.indizio(s, c, mossa, eventi, rng, { emetti, ok, ko });
+      case 'copri':
+      case 'cura':
+      case 'occhi':
       case 'origlia':
       case 'sbarra':
       case 'assisti':

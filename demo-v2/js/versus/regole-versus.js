@@ -134,11 +134,11 @@
     daiDebito(S, g);
   }
 
-  /* ---------- Sanità, Stigmi, Perduto ---------- */
+  /* ---------- Eco, Stigmi, Perduto ---------- */
   function perdiSan(S, g, n, perche) {
     if (n <= 0 || g.perduto) return;
     g.san = Math.max(0, g.san - n);
-    log(S, `${g.nome} perde ${n} Sanità${perche ? ' (' + perche + ')' : ''}.`, 'ko');
+    log(S, `${g.nome} perde ${n} Eco${perche ? ' (' + perche + ')' : ''}.`, 'ko');
     if (g.san <= 0) diventaPerduto(S, g);
   }
   function diventaPerduto(S, g) {
@@ -453,7 +453,7 @@
       const g = gioc(S, S.turno.chi);
       if (g.perduto) {
         g.perduto = false; g.san = K.SAN_RITORNO;
-        log(S, `${g.nome} torna in sé, con ${K.SAN_RITORNO} Sanità e un segno nuovo. Salta il turno.`, 'perduto');
+        log(S, `${g.nome} torna in sé, con ${K.SAN_RITORNO} Eco e un segno nuovo. Salta il turno.`, 'perduto');
         daiStigma(S, g); continue;
       }
       inizioTurno(S, g, ora);
@@ -612,7 +612,7 @@
     if (!g || (!fuoriScontro(S, ctx.dev) && !(S.prep && c && c.tipo === 'vocazione'))) return 'Si usa nel tuo turno, fuori dagli scontri'; if (!c || !g.mano.includes(a.uid)) return 'Non hai quella carta';
     if (c.tipo === 'vocazione') { if (c.voc === g.vocazione) return 'È già la tua Vocazione'; g.vocazione = c.voc; log(S, `${g.nome} cambia Vocazione: ora è ${c.nome}.`, 'stigma'); }
     else if (c.tipo === 'evento') { togliDaMano(g, a.uid); scarta(S, a.uid); mostra(S, g, a.uid, null); accade(S, g, c); return null; }
-    else if (c.cura) { g.san = Math.min(K.SAN_MAX, g.san + c.cura); log(S, `${g.nome} usa ${c.nome}: Sanità ${g.san}.`, 'ok'); }
+    else if (c.cura) { g.san = Math.min(K.SAN_MAX, g.san + c.cura); log(S, `${g.nome} usa ${c.nome}: Eco ${g.san}.`, 'ok'); }
     else if (c.tipo === 'lumite') { g.lumite += c.lumite; log(S, `${g.nome} apre ${c.nome}: +${c.lumite} lumite.`, 'ok'); }
     else if (c.tipo === 'scendi') { if (g.strato >= 11) return 'Il fondo non si raggiunge così'; if (S.turno.scorciatoia) return 'Una sola scorciatoia per turno'; S.turno.scorciatoia = true; g.strato++; log(S, `${g.nome} prende una scorciatoia: strato ${g.strato}.`, 'scendi'); }
     else return 'Questa carta non si usa così';

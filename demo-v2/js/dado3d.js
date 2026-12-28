@@ -294,20 +294,20 @@ const dadiTiro=t=>{
 const modelloTiro=(e,nome,lato)=>{
  const t=e.tiro||null,attacco=ATTACCO.includes(e.tipo),inf=+e.inflitti||0;
  const dd=Array.isArray(e.dadiDanno)?e.dadiDanno:[],tipo=e.tipoDanno?` · ${e.tipoDanno}`:'';
- const danno=e.colpito!==false&&inf>0?(dd.length?`${dd.join(' + ')} → `:'')+`${inf} ${inf===1?'danno':'danni'}${tipo}`:'';
+ const danno=e.colpito!==false&&inf>0?(dd.length?`${dd.join(' + ')} → `:'')+`${inf} Sangue${tipo}`:'';
  const v=t&&t.vantaggio;
  const nDa=typeof nome==='function'&&e.da!=null?nome(e.da):'';
  const nA=typeof nome==='function'&&e.a!=null?nome(e.a):'';
  const chi=nDa&&nA&&nDa!==nA?`${nDa} → ${nA}`:(nDa||nA||'');
- /* detto a parole: «Harkul attacca Borin», «Borin perde 3 Vita». Senza, un colpo nemico sembrava proprio */
+ /* detto a parole: «Harkul attacca Borin», «Borin perde 3 Sangue». Senza, un colpo nemico sembrava proprio */
  const nemico=Boolean(attacco&&typeof lato==='function'&&e.da!=null&&lato(e.da)!=='pg');
  const frase=attacco&&nDa&&nA&&nDa!==nA?`${nDa} attacca ${nA}`:chi;
- const subisce=attacco&&nA&&e.colpito!==false?(inf>0?`${nA} perde ${inf} Vita`:`${nA} non perde Vita`):'';
+ const subisce=attacco&&nA&&e.colpito!==false?(inf>0?`${nA} perde ${inf} Sangue`:`${nA} non perde Sangue`):'';
  return {
   chi,frase,subisce,nemico,
   dadi:dadiTiro(t),
   numero:t&&t.valore!=null?t.valore:(danno?inf:null),
-  sotto:t&&t.valore!=null?'':(danno?'danni':''),
+  sotto:t&&t.valore!=null?'':(danno?'Sangue':''),
   riga:rigaTiro(t,attacco,e.tipo==='salvezza'),
   rigaGl:attacco?'ca':'cd',
   modo:v?(String(v).toLowerCase().startsWith('sv')?'Svantaggio':'Vantaggio'):(t&&Array.isArray(t.dadi)&&t.dadi.length===2&&t.dadi[0]!==t.dadi[1]?(t.valore===Math.max(...t.dadi)?'Vantaggio':'Svantaggio'):''),

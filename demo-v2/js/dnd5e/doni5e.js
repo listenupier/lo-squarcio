@@ -23,7 +23,7 @@
     { id: 'dono_fiato', nome: 'Stringere i denti', icona: 'recupera-fiato', breve: 'Vita temporanea',
       desc: 'Tu o un compagno vicino: qualche punto di Vita temporanea, che si perde prima di quella vera. Cresce con il livello.' },
     { id: 'dono_voce', nome: 'Voce calma', icona: 'preghiera-di-vita', breve: 'via la paura', aScontro: 3,
-      desc: 'Tu o un compagno vicino: la paura passa e torna un po\' di Sanità, 1 dado da 4. Al massimo tre volte a scontro.' },
+      desc: 'Tu o un compagno vicino: la paura passa e torna un po\' di Eco, 1 dado da 4. Al massimo tre volte a scontro.' },
     { id: 'dono_debole', nome: 'Punto debole', icona: 'preda', breve: 'colpo più forte', nemico: true,
       desc: 'Indichi un nemico che vedi entro 8 caselle: il prossimo colpo che lo prende, di chiunque, fa 1 dado in più di danni.' }
   ].map((d) => ({ lv: 1, costo: null, dono: true, usi: d.aScontro ? () => d.aScontro : null, bersaglio: d.nemico ? 'nemico_lontano' : 'alleato', raggio: d.nemico ? OCCHIO : VICINO, ...d }));
@@ -48,7 +48,7 @@
       const max = Number.isFinite(t.sanMax) ? t.sanMax : 0, q = Number.isFinite(t.san) ? Math.max(0, Math.min(R5().tiraDadi([1, 4, 0], { rng }).tot, max - t.san)) : 0;
       CO().togli(t, 'spaventato');
       if (q) t.san += q;
-      di(`${c.nome} parla piano a ${chi}: la paura passa${q ? `, ${q} di Sanità in più` : ''}.`);
+      di(`${c.nome} parla piano a ${chi}: la paura passa${q ? `, ${q} di Eco in più` : ''}.`);
     } else { CO().aggiungi(t, 'punto_debole', { fonte: 'dono', dati: { dado: dado(l), lato: c.lato } }); di(`${c.nome} vede il punto debole di ${t.nome}.`); }
   }
 

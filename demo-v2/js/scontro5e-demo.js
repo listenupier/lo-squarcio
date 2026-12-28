@@ -54,7 +54,7 @@
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
     potere_finito: 'L\'hai già usato: torna al prossimo scontro.',
     dono_usato: 'L\'hai già usata in questo giro: torna al prossimo.',
-    mancano_voci: 'Non hai abbastanza Voci, e di Sanità te ne resta troppo poca.',
+    mancano_voci: 'Non hai abbastanza Voci, e di Eco te ne resta troppo poca.',
     hai_ancora_azione: 'Usa prima l\'azione che hai.',
     sei_illeso: 'Non sei ferito.',
     ti_sei_mosso: 'Solo se in questo turno non ti sei ancora mosso.',
@@ -259,6 +259,11 @@
           || (vicini[0] || tutte().find((o) => o.lato !== 'pg' && o.stato === 'attivo') ? IA.passoVerso(s, c, vicini[0] || tutte().find((o) => o.lato !== 'pg' && o.stato === 'attivo'), r) : null);
         if (!q || ST.preso(s, c, q) || !fai({ tipo: 'muovi', a: { x: q.x, y: q.y } })) break;
       }
+      // luoghi a stanze: il gesto rimasto serve a non spaventarsi, poi a rimettersi in sesto
+      if (mio() && s.esplora && (s.turno.gesto || s.turno.azione)) {
+        const g = ES.gesti(s, c), quale = ['copri', 'occhi', 'cura', 'respira'].map((t) => g.find((x) => x.tipo === t)).find(Boolean);
+        if (quale) fai({ tipo: quale.tipo, id: quale.id });
+      }
       if (mio() && s.turno.azione) fai({ tipo: 'schivata' });
     }
     if (!s.finito && CB.attivo(s) === c) bottone(demo, 'fine', { rng });
@@ -267,12 +272,13 @@
   /* L'eroe che gioca da solo in un luogo a stanze: fa quello che ha accanto, poi va verso la meta più vicina.
      Con un nemico in campo pensa prima a quello, a meno che non sia già accanto alla grata. */
   function esploraDaSolo(demo, c, fai, mio) {
-    const s = demo.scontro, pericolo = () => lista(demo).some((o) => o.lato !== 'pg' && o.stato === 'attivo');
+    const s = demo.scontro, chiuso = (o) => !G.raggiungibili(s.mappa, [], c, s.mappa.cols * s.mappa.rows * 2).has(G.chiave(o.x, o.y)), pericolo = () => lista(demo).some((o) => o.lato !== 'pg' && o.stato === 'attivo' && !chiuso(o)); // dietro una porta chiusa non fa paura
     for (let k = 0; k < 6 && mio(); k++) {
+      if (ES.salvabile(s, c) && fai({ tipo: 'indizio' })) continue;
       const meta = ES.cose(s).find((o) => o.tipo === 'meta' && o.pronta && ES.accanto(c, o.celle));
       if (meta && (s.turno.azione || s.turno.gesto)) { if (fai({ tipo: 'esamina', id: meta.id })) continue; return; }
       if (pericolo()) { // l'azione serve per colpire, ma col gesto si può ancora cercare
-        const lì = s.turno.gesto && ES.cose(s).find((o) => (o.segnato || o.tipo === 'guida') && ES.accanto(c, o.celle));
+        const lì = s.turno.gesto && ES.cose(s).find((o) => o.segnato && ES.accanto(c, o.celle));
         if (lì && fai({ tipo: 'esamina', id: lì.id })) continue;
         return;
       }
@@ -281,7 +287,7 @@
       for (const gruppo of ES.mete(s)) {
         const qui = gruppo.find((o) => ES.accanto(c, o.celle) && (o.tipo === 'porta' ? !s.turno.porta : s.turno.azione || s.turno.gesto));
         if (qui && qui.tipo === 'porta' && s.turno.gesto && ES.gesti(s, c).some((g) => g.tipo === 'origlia' && g.id === qui.id)) fai({ tipo: 'origlia', id: qui.id });
-        if (qui) { fatto = fai(qui.tipo === 'porta' ? { tipo: 'apri', id: qui.id } : { tipo: 'esamina', id: qui.id, ...(qui.tipo === 'scelta' ? { via: 0 } : {}) }); break; }
+        if (qui) { fatto = fai(qui.tipo === 'porta' ? { tipo: 'apri', id: qui.id } : qui.tipo === 'persona' ? { tipo: 'parla', id: qui.id, via: qui.domande[0].i } : { tipo: 'esamina', id: qui.id, ...(qui.tipo === 'scelta' ? { via: 0 } : {}) }); break; }
         const verso = gruppo.filter((o) => !ES.accanto(c, o.celle)).map((o) => vicinoA(s, c, o.celle, raggiunte)).filter(Boolean).sort((a, b) => a.quanto - b.quanto)[0];
         if (verso) { fatto = fai({ tipo: 'muovi', a: { x: verso.x, y: verso.y } }); break; }
       }
@@ -296,7 +302,7 @@
   // I nemici seguono i giocatori in partita. Dal sesto in poi non aumentano: diventano più forti (tempra), così il giro non si allunga
   const mostriPerGiocatori = (n) => Math.max(2, Math.min(6, n + 1));
 
-  // Sanità: vede solo ciò che la luce dei PG mostra (o chi gli sta addosso). Si ricollega a ogni caricamento.
+  // Eco: vede solo ciò che la luce dei PG mostra (o chi gli sta addosso). Si ricollega a ogni caricamento.
   function collegaSanita(demo) {
     SA.collega(demo.scontro, { vede: (s, p, m) => m.stato === 'attivo' && visibile(demo, visibilitaPg(demo).visibilita, m) &&
       G.copertura(s.mappa, [], p, m).livello < 3 });
@@ -447,7 +453,7 @@
     }
     const a = MG.anteprima(s, c, id, cella);
     const nomi = a.bersagli.map((o) => o.nome).join(', ') || 'nessuno';
-    const det = [a.attacco != null ? `per colpire +${a.attacco}` : '', a.cd != null ? `Difficoltà ${a.cd}` : '', a.dannoMedio != null ? `circa ${a.dannoMedio} danni` : ''].filter(Boolean).join(', ');
+    const det = [a.attacco != null ? `per colpire +${a.attacco}` : '', a.cd != null ? `Difficoltà ${a.cd}` : '', a.dannoMedio != null ? `circa ${a.dannoMedio} Sangue` : ''].filter(Boolean).join(', ');
     demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: chi && chi.id };
     return fine(`${sp.nome}: colpisce ${nomi}${det ? ` (${det})` : ''}. Tocca di nuovo per lanciare.`);
   }
@@ -572,12 +578,13 @@
   function dilloCosa(s, c, o) {
     if (o.tipo === 'punto') return `${o.nome}: ${D5I.ABILITA[o.ab].nome}, ${perCento(ES.probabile(c, o, s))} di riuscire con calma. In fretta è sicuro, ma l'allarme sale di 2.`;
     if (o.tipo === 'scelta') return `${o.nome}. ${o.testo}`;
-    if (o.tipo === 'guida') return `${o.nome} ${o.breve}. Chiederglielo costa un gesto.`;
+    if (o.tipo === 'persona') return `${o.nome}. ${o.chi}`;
     return o.pronta ? `${o.nome}: ${o.breve}. Costa un gesto.` : o.senza;
   }
   function toccaLuogo(demo, c, cella, rng, fine) {
     const s = demo.scontro, qui = (celle) => celle.some((q) => q.x === cella.x && q.y === cella.y);
     const porta = s.esplora.porte.find((p) => !p.aperta && ES.visibilePorta(s, p) && qui([p])), cosa = !porta && ES.cose(s).find((o) => qui(o.celle));
+    if (!porta && !cosa && ES.pauraIn(s, cella.x, cella.y)) return fine(`${ES.pauraIn(s, cella.x, cella.y).nome}. A fine giro fa paura a chi è entro 3 caselle. Da accanto, coprirla costa un gesto e vale per tutti.`);
     if (!porta && !cosa) return ES.scoperta(s, cella.x, cella.y) ? null : fine('Lì non siete ancora entrati.');
     const celle = porta ? [porta] : cosa.celle, dice = porta ? `La porta è chiusa. ${ES.dietro(s, porta)}` : dilloCosa(s, c, cosa);
     if (ES.accanto(c, celle)) {
@@ -590,7 +597,7 @@
       }
       if (porta ? s.turno.porta : !s.turno.azione && !s.turno.gesto) { demo.selezione = null; return fine(porta ? ERRORI.porta_usata : ERRORI.nessuna_azione); }
       if (cosa && cosa.tipo === 'meta' && !cosa.pronta) { demo.selezione = null; return fine(dice); }
-      if (cosa && cosa.tipo === 'scelta') { demo.selezione = null; return fine(`${dice} Scegliete fra i comandi.`); }
+      if (cosa && (cosa.tipo === 'scelta' || cosa.tipo === 'persona')) { demo.selezione = null; return fine(`${dice} Scegliete fra i comandi.`); }
       demo.selezione = { x: cella.x, y: cella.y, tipo: 'luogo' };
       return fine(`${dice} Tocca di nuovo per ${porta ? 'aprirla' : cosa.tipo === 'punto' ? 'esaminare' : 'farlo'}.`);
     }
@@ -625,7 +632,7 @@
     if (c.lato !== 'pg') return fine('Tocca ai mostri.');
     if (c.stato !== 'attivo') {
       demo.selezione = null;
-      return fine(c.stato === 'perduto' ? `${c.nome} ha perso la mente: tocca «Fine turno».` : `${c.nome} è a terra: tocca «Fine turno».`);
+      return fine(c.fuori ? `${c.nome} è fuori fino a fine capitolo: tocca «Fine turno».` : c.stato === 'perduto' ? `${c.nome} ha perso la mente: tocca «Fine turno».` : `${c.nome} è a terra: tocca «Fine turno».`);
     }
     const { visibilita } = visibilitaPg(demo);
     const visto = (o) => mostrato(demo, visibilita, o);
@@ -727,11 +734,11 @@
       if (!c || c.lato !== 'pg' || c.stato !== 'attivo') return { demo, messaggio: demo.messaggio = ERRORI.non_puo_agire };
       return provaOggetto(demo, c, tipo.slice(4), rng, (messaggio) => { demo.messaggio = messaggio; return { demo, messaggio }; });
     }
-    if (/^(por|esa|fre|sce):/.test(tipo)) {
+    if (/^(por|esa|fre|sce|dom|ind):/.test(tipo)) {
       demo.modo = null;
-      const [cosa, id, via] = tipo.split(':'), r = CB.azione(demo.scontro, cosa === 'por' ? { tipo: 'apri', id } : { tipo: 'esamina', id, fretta: cosa === 'fre', ...(via ? { via: Number(via) } : {}) }, { rng });
+      const [cosa, id, via] = tipo.split(':'), r = CB.azione(demo.scontro, cosa === 'por' ? { tipo: 'apri', id } : cosa === 'ind' ? { tipo: 'indizio' } : cosa === 'dom' ? { tipo: 'parla', id, via: Number(via) } : { tipo: 'esamina', id, fretta: cosa === 'fre', ...(via ? { via: Number(via) } : {}) }, { rng });
       aggiungiLog(demo, r.eventi);
-      demo.messaggio = r.ok ? r.eventi.filter((e) => e.testo).slice(tipo.startsWith('por:') ? 1 : 0).map((e) => e.testo).slice(0, 2).join(' ') : ERRORI[r.errore] || 'Non si può.';
+      demo.messaggio = r.ok ? r.eventi.filter((e) => e.testo && e.tipo !== 'capito').slice(tipo.startsWith('por:') ? 1 : 0).map((e) => e.testo).slice(0, 2).join(' ') : ERRORI[r.errore] || 'Non si può.';
       return { demo, messaggio: demo.messaggio };
     }
     if (tipo.startsWith('ges:')) {
@@ -816,7 +823,10 @@
     origlia: ['Origlia alla porta', 'chi c\'è di là, e lo cogli di sorpresa'],
     sbarra: ['Sbarra la porta', 'li ferma per due giri'],
     assisti: ['Fai luce a chi cerca', 'due dadi alla prossima ricerca'],
-    respira: ['Riprendi fiato', 'Sanità +3, una volta sola']
+    respira: ['Riprendi fiato', '+5 Eco, una volta sola'],
+    copri: ['Copri quella cosa', 'non farà più paura a nessuno'],
+    cura: ['Cura', 'allarme +1'],
+    occhi: ['Abbassa gli occhi', 'due dadi contro la paura a fine giro']
   };
   function azioniDisponibili(s, c) {
     if (!c || c.lato !== 'pg' || c.stato !== 'attivo' || s.finito) return [];
@@ -845,13 +855,16 @@
     for (const o of ST.elenco(s, c).filter((x) => x.vicino)) out.unshift({ k: 'ogg:' + o.id, n: o.nome, ok: o.ok, oggetto: true, bonus: o.bonus, d: o.bersagli.length ? `ora colpisce ${o.bersagli.length === 1 ? o.bersagli[0].nome : o.bersagli.length}` : 'ora non colpisce nessuno', desc: o.breve });
     if (s.esplora) {
       const puoGesto = az || s.turno.gesto;
-      for (const g of ES.gesti(s, c)) out.unshift({ k: `ges:${g.tipo}:${g.id}`, n: GESTI_NOMI[g.tipo][0], ok: puoGesto, luogo: true, d: GESTI_NOMI[g.tipo][1] });
+      for (const g of ES.gesti(s, c)) out.unshift({ k: `ges:${g.tipo}:${g.id}`, n: GESTI_NOMI[g.tipo][0], ok: puoGesto, luogo: true, d: GESTI_NOMI[g.tipo][1], ...(g.che ? { n: g.id === c.id ? `Togli ${g.che}` : `Aiuta ${g.chi}`, d: `via ${g.che}, allarme +1` } : {}), ...(g.nome ? { n: g.nome } : {}) });
       for (const o of ES.cose(s).filter((x) => ES.accanto(c, x.celle)).reverse()) {
         const si = puoGesto && (o.tipo !== 'meta' || o.pronta);
         if (o.tipo === 'punto') out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: `con calma: ${perCento(ES.probabile(c, o, s))}` }, { k: 'fre:' + o.id, n: 'Rovista in fretta', ok: si, luogo: true, d: 'sicuro, ma allarme +2' });
         else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: puoGesto, luogo: true, d: v.d })));
+        else if (o.tipo === 'persona') out.unshift(...o.domande.map((q) => ({ k: `dom:${o.id}:${q.i}`, n: q.n, ok: puoGesto, luogo: true, d: q.d })));
         else out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: o.breve });
       }
+      const sal = ES.salvabile(s, c);
+      if (sal) out.unshift({ k: 'ind:', n: sal.costo > 1 ? `Spendi ${sal.costo} indizi` : 'Spendi un indizio', ok: true, luogo: true, d: sal.cosa });
       for (const p of s.esplora.porte.filter((q) => !q.aperta && ES.accanto(c, [q]))) out.unshift({ k: 'por:' + p.id, n: 'Apri la porta', ok: !s.turno.porta, luogo: true, d: 'non costa l\'azione', desc: ES.dietro(s, p) });
     }
     if (SR.lanterna(s) === c) for (const a of Object.values(s.creature).filter((o) => SR.puoPassare(s, c, o)).sort((p, q) => G.distanza(p, c) - G.distanza(q, c)).slice(0, 4)) out.push({ k: 'lan:' + a.id, n: `Lanterna a ${a.nome}`, ok: s.turno.bonus, bonus: true });

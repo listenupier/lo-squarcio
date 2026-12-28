@@ -52,7 +52,7 @@
   const MAX = 3, COSTI = [70, 120, 170], LIVELLI = [1, 4, 8];
   const TEMPRA = { liv: 5, da: 2, costo: 300 };
   const TEMPRE = {
-    brace: { n: 'Brace', ico: 'fuoco', t: 'I colpi sono di fuoco, e il primo di ogni tuo turno fa danni in più.', cresce: 4, fx: [dado(4, 'primo')], tipo: 'fuoco' },
+    brace: { n: 'Brace', ico: 'fuoco', t: 'I colpi sono di fuoco, e il primo di ogni tuo turno toglie più Sangue.', cresce: 4, fx: [dado(4, 'primo')], tipo: 'fuoco' },
     sete: { n: 'Sete', ico: 'goccia', t: 'Una volta per turno, quando ferisci un nemico recuperi un po\' di Vita.', fx: [{ fa: 'cura_colpo', chi: 'me' }] },
     filo: { n: 'Filo', ico: 'lama', t: 'Fai un colpo critico con un numero in meno sul dado.', fx: [{ fa: 'critico' }] },
     fiele: { n: 'Fiele', ico: 'veleno', t: 'La prima volta che ferisci un nemico lo avveleni: nel suo turno attacca con svantaggio.', fx: [{ fa: 'avvelena' }] }

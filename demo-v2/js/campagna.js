@@ -188,7 +188,7 @@ C.applicaIA=(S,ris)=>{
   if(riuscito===true&&e.hp<0)e.hp=0;
   e.hp=Math.max(-8,Math.min(8,e.hp|0));e.lumite=Math.max(-10,Math.min(10,e.lumite|0));e.eco=Math.max(0,Math.min(2,e.eco|0));
   if(e.hp>0||e.lumite>0)lim.premio=true;
-  if(riuscito===false&&capo&&e.eco===0){_.eco(S,capo,1);out.push('+1 Eco')}
+  if(riuscito===false&&capo&&e.eco===0){_.eco(S,capo,1);out.push(SQ.testoMente(capo,-1))}
   const r=applicaEffetti(S,e,capo);if(r)out.push(r);
  }
  return out;
@@ -370,7 +370,7 @@ function ritrovamento(S){
 }
 C.iniziaCapitolo=S=>{
  const c=S.c,cap=C.cap(S,c.cap);if(!cap)return 'La campagna è finita';
- _.nonMorti(S).forEach(p=>{if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}if(p.v5e&&p.stats&&p.stato==='ok')p.hp=SQ.hpMax(p); /* l'accampamento cura: si riparte con tutti i PF */SQ.slotRipristina(p,1);if(p.v5e&&p.stats){p.san=Math.min(p.sanMax||50,(p.san==null?p.sanMax||50:p.san)+Math.round((p.sanMax||50)*0.2));SQ.sanSync&&SQ.sanSync(p)}});
+ _.nonMorti(S).forEach(p=>{if(p.ferite)p.ferite=[]; /* ferite e traumi guariscono al campo */if(p.stato==='recuperato'||p.stato==='terra'){p.stato='ok';p.hp=Math.max(p.hp,Math.ceil(SQ.hpMax(p)/2))}if(p.v5e&&p.stats&&p.stato==='ok')p.hp=SQ.hpMax(p); /* l'accampamento cura: si riparte con tutti i PF */SQ.slotRipristina(p,1);if(p.v5e&&p.stats){p.san=Math.min(p.sanMax||50,(p.san==null?p.sanMax||50:p.san)+Math.round((p.sanMax||50)*0.2));SQ.sanSync&&SQ.sanSync(p)}});
  const m=membri(S);if(!m.length)return 'Nessuno al tavolo';
  if(CONF){if(c.cap>0)m.forEach(p=>{CONF.pesa(p);SQ.sanSync&&SQ.sanSync(p)});CONF.assegna(m,(k=>()=>(k=(k*16807)%2147483647)/2147483647)([...String(c.seme)+c.cap].reduce((t,x)=>(t*31+x.charCodeAt(0))%2147483646,7)+1))}
  S.strato=cap.strato;S.mappa=SQ.generaMappa(cap.strato,false);S.fase='mappa';S.stanza=null;S.giorno++;
@@ -458,7 +458,7 @@ const D5=()=>node?require('./dnd5e/data5e.js'):root.SQ_DND5E;
 const MC5=()=>node?require('./dnd5e/mercato5e.js'):root.SQ_MERCATO5E;
 const MENTALI=['INT','SAG','CAR'];
 const statProva=(D,abilita,stat5e)=>abilita?D.ABILITA[abilita].stat:stat5e;
-/* Una follia indefinita pesa sulle prove mentali (−2): è la Sanità 5e, non l'Eco, a contare. */
+/* Una follia indefinita pesa sulle prove mentali (−2): è l'Eco 5e, non l'Eco, a contare. */
 const MALUS_FOLLIA=-2;
 const extra5e=(p,k)=>(MENTALI.includes(k)&&(p.follieIndefinite||[]).length?MALUS_FOLLIA:0)+SQ.passiva(p,'eventi');
 /* chi conosce Individuazione del Magico sente la magia attorno a sé (magia5e.js, SEMPRE) */
@@ -507,7 +507,7 @@ C.probabilita=(S,o,pid)=>{
 C.saputo=s=>{const c=s&&s.c;if(!c)return [];const viste=c.saputo||[],l=viste.concat((c.percorso||[]).filter(id=>!viste.some(x=>x[1]===id)).map(id=>[c.cap,id])),out=[];
  for(const [n,id] of l){const v=C.SCENE[id]?.log?.scoperto;if(!v)continue;let g=out.find(x=>x.n===n);if(!g)out.push(g={n,titolo:C.CAP[n]?.titolo||'',voci:[]});if(!g.voci.includes(v))g.voci.push(v)}
  return out.sort((a,b)=>a.n-b.n)};
-C.prezzo=o=>{const e=o&&o.via&&o.ok;return e?e.lumite?`costa ${-e.lumite} lumite a testa`:e.hp?`costa ${-e.hp} Vita a testa`:e.eco?`costa ${3*e.eco} Sanità a testa`:'':''};
+C.prezzo=o=>{const e=o&&o.via&&o.ok;return e?e.lumite?`costa ${-e.lumite} lumite a testa`:e.hp?`costa ${-e.hp} Vita a testa`:e.eco?`costa ${3*e.eco} Eco a testa`:'':''};
 /* ---------- luoghi da frugare (js/luogo5e.js) ----------
    La scena ha «luogo»: finché non c'è un esito ognuno agisce dal suo telefono, senza voto; il voto serve solo per andarsene. */
 C.luogo=S=>{const c=S&&S.c,sc=c&&c.fase==='scena'&&!c.esito&&c.scena&&C.SCENE[c.scena],m=sc&&sc.luogo&&LU?membri(S):null;return m&&m.length&&m.every(p=>p.v5e&&p.stats)&&LU.def(sc.luogo)?sc.luogo:null};

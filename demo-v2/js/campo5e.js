@@ -25,13 +25,13 @@
         x.hp = x.hpMax; x.scorza = 4 + (p.livello || 1);
         return x === p ? 'si ricuce da solo le ferite.' : `ricuce le ferite di ${x.nome}.`;
       } },
-    fuoco: { nome: 'Parla accanto al fuoco', desc: (p, tutti) => `${tutti.length > 1 ? 'Tu e il compagno più scosso ritrovate' : 'Ritrovi'} ${SANITA_FUOCO} di Sanità.`,
+    fuoco: { nome: 'Parla accanto al fuoco', desc: (p, tutti) => `${tutti.length > 1 ? 'Tu e il compagno più scosso ritrovate' : 'Ritrovi'} ${SANITA_FUOCO} di Eco.`,
       fa: (p, tutti) => {
         const x = peggiore(p, tutti, menteDi);
         calma(p); if (x !== p) calma(x);
         return x === p ? 'parla da solo al fuoco, finché la voce smette di tremare.' : `resta a parlare con ${x.nome} finché il fuoco si abbassa.`;
       } },
-    fuori: { nome: 'Cerca lumite', desc: (p, tutti, strato) => `Ne trovi ${bottino(strato)}, ma perdi ${SANITA_FUORI} di Sanità.`,
+    fuori: { nome: 'Cerca lumite', desc: (p, tutti, strato) => `Ne trovi ${bottino(strato)}, ma perdi ${SANITA_FUORI} di Eco.`,
       no: (p) => ((Number.isFinite(p.san) ? p.san : p.sanMax || 50) - SANITA_FUORI < SANITA_MINIMA ? 'La tua mente non reggerebbe un\'altra notte là fuori' : ''),
       fa: (p, tutti, strato) => {
         p.lumite = (p.lumite || 0) + bottino(strato);

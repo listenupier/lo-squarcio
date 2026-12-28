@@ -93,13 +93,33 @@
       for (let k = -w / 2 + 0.28; k < w / 2 - 0.2; k += 0.22) c.blocco(x + k, 0.3 - k * 0.05, z - 0.05, 0.05, 0.05, 0.72, FERRO, 0.06, 0.01);
       for (const k of [-0.24, 0.12]) c.blocco(x, 0.32, z + k, w - 0.36, 0.05, 0.06, FERRO, 0.05, 0.01);
     },
+    /* un corpo avvolto nella tela, appeso per i piedi a una trave */
+    appeso(c, x, z) {
+      c.blocco(x, 1.02, z, 0.9, 0.09, 0.1, LEGNO2); for (const k of [-0.42, 0.42]) c.blocco(x + k, 0, z, 0.09, 1.04, 0.09, LEGNO2);
+      c.blocco(x, 0.86, z, 0.04, 0.18, 0.04, CUOIO, 0, 0); c.blocco(x, 0.62, z, 0.2, 0.26, 0.18, TELA, 0.2, 0.06); c.blocco(x, 0.32, z, 0.34, 0.34, 0.26, TELA, 0.2, 0.1);
+      c.blocco(x + 0.02, 0.14, z + 0.02, 0.19, 0.2, 0.19, OSSO, 0.2, 0.08); for (const h of [0.42, 0.62]) c.blocco(x, h, z, 0.37, 0.03, 0.29, CUOIO, 0.2, 0);
+    },
+    specchio(c, x, z) {
+      c.blocco(x, 0.02, z - 0.2, 0.72, 1, 0.08, LEGNO2, 0, 0.03); c.blocco(x, 0.1, z - 0.15, 0.56, 0.82, 0.03, ACQUA, 0, 0);
+      for (const k of [-0.34, 0.34]) c.blocco(x + k, 0, z - 0.1, 0.09, 0.1, 0.4, LEGNO);
+    },
+    coperto(c, x, z) { c.blocco(x, 0.02, z - 0.16, 0.8, 1, 0.24, STOFFA, 0, 0.09); c.blocco(x, 0, z - 0.1, 0.92, 0.12, 0.42, STOFFA, 0.05, 0.05); },
+    /* due persone sedute, ferme come chi ha smesso di aspettare */
+    copista(c, x, z) {
+      c.blocco(x, 0, z + 0.16, 0.84, 0.34, 0.34, LEGNO); c.blocco(x - 0.08, 0.34, z + 0.16, 0.4, 0.05, 0.26, CARTA, 0.1, 0.01); c.blocco(x + 0.26, 0.34, z + 0.14, 0.09, 0.12, 0.09, NERO, 0, 0.02);
+      c.blocco(x, 0.1, z - 0.2, 0.42, 0.42, 0.3, CUOIO, 0, 0.12); c.blocco(x, 0.52, z - 0.14, 0.22, 0.23, 0.22, OSSO, 0, 0.09); c.blocco(x, 0.68, z - 0.18, 0.25, 0.1, 0.22, NERO, 0, 0.05); c.blocco(x + 0.2, 0.36, z, 0.09, 0.08, 0.34, CUOIO, 0.3, 0.03);
+    },
+    lavandaia(c, x, z) {
+      c.blocco(x, 0, z, 0.56, 0.4, 0.5, STOFFA, 0.1, 0.14); c.blocco(x, 0.36, z - 0.04, 0.4, 0.34, 0.28, TELA, 0.1, 0.12); c.blocco(x, 0.68, z, 0.22, 0.22, 0.22, OSSO, 0, 0.09); c.blocco(x, 0.8, z - 0.03, 0.26, 0.12, 0.26, CARTA, 0, 0.06);
+      c.blocco(x, 0.34, z + 0.28, 0.34, 0.07, 0.1, CARTA, 0.3, 0.03);
+    },
     botola(c, x, z) { c.blocco(x, 0, z, 0.86, 0.035, 0.86, FERRO, 0, 0.01); for (const k of [-0.27, 0, 0.27]) c.blocco(x + k, 0.03, z, 0.24, 0.025, 0.74, LEGNO, 0, 0.01); c.blocco(x + 0.27, 0.055, z + 0.2, 0.12, 0.03, 0.05, FERRO, 0, 0.01); }
   };
 
   const camera = (stanze, x, y) => (stanze[y] || [])[x];
   const eStanza = (k) => /[a-z]/.test(k || '');
   /* firma: quando cambia, la mappa va ridisegnata (una porta aperta, una stanza scoperta) */
-  const firma = (l) => (l ? l.scoperte.join('') + '|' + l.porte.map((p) => (p.aperta ? 1 : p.vista ? 2 : 0)).join('') : '');
+  const firma = (l) => (l ? l.scoperte.join('') + '|' + l.porte.map((p) => (p.aperta ? 1 : p.vista ? 2 : 0)).join('') + '|' + (l.coperte || []).join() : '');
   const nota = (l, stanze, x, y) => {
     const k = camera(stanze, x, y);
     if (eStanza(k)) return l.scoperte.includes(k);
@@ -110,7 +130,7 @@
   /* la mappa come la deve vedere chi mette casse e lampioni: 3 = qui non mettere niente */
   function perArredi(mappa, l) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], tolte = new Set();
-    for (const p of [...L.punti, ...(L.scelte || []), L.guida, L.meta, L.botola].filter(Boolean)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
+    for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta, L.botola].filter(Boolean)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
     const libera = (x, y) => eStanza(camera(mappa.stanze, x, y)) && l.scoperte.includes(camera(mappa.stanze, x, y)) && !tolte.has(x + ',' + y);
     return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
   }
@@ -121,7 +141,7 @@
     const { cols, rows, stanze, celle } = mappa, qui = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (camera(stanze, x, y) === k) qui.push({ x, y });
     const alta = Math.min(...qui.map((q) => q.y)), mx = qui.reduce((t, q) => t + q.x, 0) / qui.length;
-    const cose = new Set([...L.punti, ...(L.scelte || []), L.guida, L.meta].filter(Boolean).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
+    const cose = new Set([...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta].filter(Boolean).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
     return qui.filter((q) => q.y === alta && !celle[q.y][q.x] && !cose.has(q.x + ',' + q.y) && !/\d/.test(camera(stanze, q.x, q.y - 1) || '')).sort((a, b) => Math.abs(a.x - mx) - Math.abs(b.x - mx))[0] || null;
   }
   /* la parte di mappa da inquadrare: le stanze scoperte coi loro muri. Cresce man mano che si aprono le porte */
@@ -168,7 +188,8 @@
       const x = q.reduce((t, k) => t + X(k.x), 0) / q.length, z = q.reduce((t, k) => t + Z(k.y), 0) / q.length;
       (FORME[forma] || FORME.cassa)(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
     };
-    for (const p of [...L.punti, ...(L.scelte || []), L.guida, L.meta].filter(Boolean)) metti(p, p.forma || p.id);
+    for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), L.meta].filter(Boolean)) metti(p, p.forma || p.id);
+    for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
     metti(L.botola, 'botola');
     for (const k of l.scoperte.slice(-LUMI)) {
       const q = lanterna(mappa, L, k);
@@ -228,9 +249,10 @@
     m.renderOrder = 5;
     return m;
   }
-  /* che cosa si può toccare: ottone le cose, osso le porte chiuse, rosso la botola quando sta per aprirsi */
+  /* che cosa si può toccare: ottone le cose, osso le porte chiuse, azzurro ciò che fa paura, rosso la botola quando sta per aprirsi */
   function segnali(l) {
     const out = l.cose.map((o) => ({ id: o.id, celle: o.celle, colore: 0xe6b35c, forte: o.segnato }));
+    for (const p of l.paure || []) out.push({ id: 'paura' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0x7fb2e6, forte: true });
     for (const p of l.porte) if (p.vista && !p.aperta) out.push({ id: 'porta' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0xe9e2c8, forte: false });
     if (l.botola) out.push({ id: 'botola', celle: [{ x: l.botola.x, y: l.botola.y }], colore: 0xff4a4a, forte: l.botola.acceso });
     return out.filter((o) => o.id !== 'botola' || o.forte);

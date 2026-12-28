@@ -1,5 +1,5 @@
 /* Il Baratro — che cosa sa ogni telefono. Il telefono che ospita ha lo stato vero; agli altri manda una copia in cui ciò che
-   non li riguarda non c'è (la Sanità altrui e il segreto personale, content/confidenze_v2.js). Le parti tolte viaggiano chiuse in S.sigillo, perché se il tavolo si spegne
+   non li riguarda non c'è (l\'Eco altrui e il segreto personale, content/confidenze_v2.js). Le parti tolte viaggiano chiuse in S.sigillo, perché se il tavolo si spegne
    un altro telefono deve poter continuare senza perdere niente: si riaprono solo in quel momento.
    È una busta chiusa, non una cassaforte: chi smonta il codice può aprirla. Basta a non leggerla per caso. */
 (function (root) {

@@ -20,7 +20,7 @@ const APP={mode:'home',code:null,S:null,miei:LS.get('sq_miei',{}),mio:LS.get('sq
 const is5e=p=>!!(p&&(p.v5e||p.stats)&&p.stats);
 /* etichetta della prova di una scelta: con un gruppo tutto 5e il nome dell'abilità (Percezione, Atletica...), altrimenti la vecchia caratteristica */
 const nomeProva=(pr,t,sc,m)=>{const B=window.SQ_BRIDGE5E,A=window.SQ_DND5E?.ABILITA;if(B&&A&&m.length&&m.every(is5e)){const k=B.mappaProvaLegacy(pr,[t,sc&&sc.testo].filter(Boolean).join(' '));if(k.abilita&&A[k.abilita])return esc(A[k.abilita].nome)}return STAT[pr.stat]};
-const descrConsumo5e=o=>String(descrOgg(o)).replace(/Toglie (\d+) Eco/g,(_,n)=>`+${3*n} Sanità`);
+const descrConsumo5e=o=>String(descrOgg(o)).replace(/Toglie (\d+) Eco/g,(_,n)=>`+${3*n} Eco`);
 /* Negozio per gli eroi 5e (js/negozio.js): si apre dalla schermata di campo e città */
 const NG=window.SQ_NEGOZIO;
 const datiNegozio=(p,s,campo)=>({p,S:s,campo:!!campo,tab:APP.negozioTab||'arma',scelta:APP.negozioK,SQ,OGGETTI});
@@ -30,10 +30,10 @@ function vNegozio(p,s){const campo=alCampo(s),st=campo?C.cap(s,s.c.cap-1)?.strat
 const comeSiGiocaV2=()=>`<p><b>Il Master.</b> La storia la racconta il gioco; se chi ospita mette la chiave di Gemini, un Master IA la arricchisce. A ogni scena un giocatore la legge ad alta voce, poi ognuno vota una scelta. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
  <p><b>Prove.</b> Tra chi ha votato tira il più bravo nell'abilità che serve (Percezione, Atletica, Persuasione…): d20 più caratteristica e competenza, contro la difficoltà scritta sulla scelta. Un 20 riesce sempre, un 1 fallisce sempre.</p>
  <p><b>Combattimento.</b> Al tuo turno tocca una casella chiara per muoverti e un nemico per attaccare; le altre azioni sono in basso. Il tuo dado lo lanci tu, anche scuotendo il telefono. I mostri agiscono da soli.</p>
- <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza. Si recupera meditando al riposo e al santuario.</p>
+ <p><b>Sangue e Vita, Paura ed Eco.</b> Un colpo ti toglie Sangue e la Vita scende. Una paura ti toglie Eco: è quanto resta di te. Riti e scelte pesanti fanno lo stesso. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza. Si recupera meditando al riposo e al santuario.</p>
  <p><b>Vita a zero.</b> Cadi e tiri contro la morte: tre successi e ti stabilizzi, tre fallimenti e muori. Un alleato può rialzarti. Al santuario di Aldrenn si può riportare indietro chi è morto, pagando dalla cassa comune.</p>
  <p><b>La discesa.</b> Non si risale: tra un capitolo e l'altro ci si accampa nello strato. Ad Aldrenn si torna solo alla fine di ogni atto.</p>`;
-/* Scheda PG 5e: Stigmi e follie indefinite sotto la Sanità */
+/* Scheda PG 5e: Stigmi e follie indefinite sotto l'Eco */
 const FOLLIE_NOMI={fobia:'Fobia',allucinazione:'Allucinazione',ossessione:'Ossessione'};
 const menteScheda=p=>{const st=(p.stigmi||[]).map(id=>SQ.STIGMI.find(s=>s.id===id)).filter(Boolean),fo=(p.follieIndefinite||[]).map(id=>FOLLIE_NOMI[id]||id);
  if(!st.length&&!fo.length)return '';
@@ -265,7 +265,7 @@ async function capoPensa(){
   if(piano&&x&&IA5.comanda(x)&&(x.turni||0)===giro){x.piano=piano;salvaAuto()}
  }catch(e){console.error('capo',e)}
 }
-/* a ogni telefono la sua copia: la Sanità degli altri viaggia chiusa (segreti.js) */
+/* a ogni telefono la sua copia: l'Eco degli altri viaggia chiusa (segreti.js) */
 const perChi=d=>({type:'stato',ver:window.SQ_VERSIONE,ora:Date.now(),S:SQ_SEGRETI.perTelefono(APP.S,d)});
 function cambiato(){salvaAuto();sync();render();capoPensa();NET.diffondiPer(perChi);
  if(APP.S?.combat5e?.scontro?.finito){clearTimeout(cambiato.t);cambiato.t=setTimeout(()=>{if(APP.S&&!C.applica(APP.S,{type:'tick'},{dev:'host'}))cambiato()},SQ.attesaFine+60)}}
@@ -321,7 +321,7 @@ function segretoScheda(p,s,al){
  const x=CONF&&al&&p.segreto&&CONF.di(p.segreto.id);if(!x)return '';const ab=D5?.ABILITA?.[x.abilita]?.nome||'';
  if(p.segreto.detto)return `<div class="sussurro"><small>Il tuo segreto, raccontato</small><p>${esc(x.testo)}</p></div>`;
  return `<details class="sussurro" data-k="segreto-${esc(p.id)}" ${APP.aperti.has('segreto-'+p.id)?'open':''}><summary>Il tuo segreto: tocca per leggere</summary><b>${esc(x.nome)}</b><p>${esc(x.testo)}</p>
- <p class="xs">Finché taci: +2 in ${esc(ab)}, 1 di Sanità in meno a ogni capitolo, e in tre momenti della storia saprai qualcosa che gli altri non sanno. Se lo racconti: ${CONF.SOLLIEVO} di Sanità, +2 alla prossima prova di tutti, e quello che sai lo leggeranno tutti.</p>
+ <p class="xs">Finché taci: +2 in ${esc(ab)}, 1 di Eco in meno a ogni capitolo, e in tre momenti della storia saprai qualcosa che gli altri non sanno. Se lo racconti: ${CONF.SOLLIEVO} di Eco, +2 alla prossima prova di tutti, e quello che sai lo leggeranno tutti.</p>
  ${s.combat||s.combat5e?'':bt({type:'racconta',pid:p.id},'Raccontalo a tutti','leg')}</details>`}
 function visioneLotta(v){
  if(!VISIONI||!live5()||v.esito)return '';const s=S(),p=mio(),c=p&&s.combat5e.scontro.creature[p.id];if(!c||c.stato!=='attivo')return '';
@@ -329,8 +329,8 @@ function visioneLotta(v){
  return x?`<div class="arena-msg arena-visione">${VISIONI.html(x,inDue(s)?p.nome:'',true)}</div>`:'';
 }
 function mio(){const s=S();if(!s)return null;const p=Object.values(APP.miei).find(x=>s.membri.includes(x.id));return p?s.pgs[p.id]:null}
-const eco=p=>is5e(p)?`<div class="san" aria-label="Sanità ${p.san??p.sanMax} su ${p.sanMax}"><i style="width:${Math.max(0,Math.min(100,Math.round((p.san??p.sanMax)/(p.sanMax||1)*100)))}%"></i></div>`:`<div class="eco" aria-label="Eco ${p.eco} su 10">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`;
-/* la Sanità degli altri non si vede: chi sta per cedere lo dice, se vuole */
+const eco=p=>is5e(p)?`<div class="san" aria-label="Eco ${p.san??p.sanMax} su ${p.sanMax}"><i style="width:${Math.max(0,Math.min(100,Math.round((p.san??p.sanMax)/(p.sanMax||1)*100)))}%"></i></div>`:`<div class="eco" aria-label="Eco ${p.eco} su 10">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`;
+/* l'Eco degli altri non si vede: chi sta per cedere lo dice, se vuole */
 const mente=p=>is5e(p)&&p.owner!==DEV?'':eco(p);
 function pedina(p,{turno,capo,lett}={}){
  const giu=p.stato!=='ok';
@@ -422,13 +422,13 @@ function prologo(){
 function vTutorial(){
  const t=APP.tutorial;if(!t||!TUT)return '';
  const step=TUT.STEP[t.step],tot=TUT.STEP.length;
- const lbl={muovi:'Muovi la pedina',prova:'Tira d20 (Percezione)',attacca:'Attacca il Ratto',lumite_eco:'Accendi la lumite e controlla la Sanità'};
+ const lbl={muovi:'Muovi la pedina',prova:'Tira d20 (Percezione)',attacca:'Attacca il Ratto',lumite_eco:'Accendi la lumite e controlla l\'Eco'};
  let h=`<div class="hero">${heroArt('prologo')}<div class="tx"><p>Capitolo 0 · ${t.completato?'Completato':`Passo ${t.step+1} di ${tot}`}</p><h1>Tutorial guidato</h1></div></div>`;
  h+=`<div class="board3d-wrap"><div id="board3d-tut" style="width:100%;height:100%"></div></div>${barraB3D()}`;
  if(!t.completato&&step){
   h+=`<div class="carta mt"><div class="nm">${esc(step.titolo)}</div><p class="sm" style="margin:6px 0">${esc(step.istruzione)}</p><p class="xs mut" style="margin:0;color:var(--mut)"><b>Come funziona:</b> ${esc(step.consiglio)}</p><button class="bt sang full mt" data-u="tut_step:${esc(step.azioneRichiesta)}">${esc(lbl[step.azioneRichiesta]||step.azioneRichiesta)}</button></div>`;
  }else{
-  h+=`<div class="carta storia mt"><div class="nm">Capitolo 0 completato</div><div class="tx">Sai muoverti, tirare il dado a 20 facce, colpire superando la Classe Armatura e tenere d'occhio lumite e Sanità. Ora puoi sederti al tavolo.</div></div>`;
+  h+=`<div class="carta storia mt"><div class="nm">Capitolo 0 completato</div><div class="tx">Sai muoverti, tirare il dado a 20 facce, colpire superando la Classe Armatura e tenere d'occhio lumite e Eco. Ora puoi sederti al tavolo.</div></div>`;
  }
  if(t.ultimoEsito){
   h+=`<div class="carta mt" style="border-left:4px solid ${t.ultimoEsito.ok?'var(--sage)':'var(--sangl)'}"><div class="sm"><b>Esito:</b> ${esc(t.ultimoEsito.messaggio)}</div></div>`;
@@ -448,7 +448,7 @@ const obiettivo5e=v=>v.obiettivo||'Abbatteteli tutti';
 /* Tutorial: uno scontro vero, piccolo, con una frase alla volta che segue quello che fate davvero. */
 function avviaLezione(){APP.lezione={};APP.scontro5e=S5D.avvia({strato:0,seed:Date.now()%100000,archetipi:['muro'],nMostri:1,cols:7,rows:5,vitaMostri:.7});const c=Object.values(APP.scontro5e.scontro.creature).find(c=>c.lato==='pg');if(c)c.nome='Borin';APP.tab='gioco'}
 function lezione5e(v){
- if(v.esito==='vittoria')return {titolo:'Fatto.',testo:'Muoversi, colpire, passare il turno: il resto lo scoprite giù. Nella partita vera tenete d\'occhio anche la Sanità: certe cose costano solo a guardarle.'};
+ if(v.esito==='vittoria')return {titolo:'Fatto.',testo:'Muoversi, colpire, passare il turno: il resto lo scoprite giù. Nella partita vera tenete d\'occhio anche l\'Eco: certe cose costano solo a guardarle.'};
  if(v.esito)return {titolo:'Succede.',testo:'Il dado non perdona sempre. Uscite e riprovate: i nemici cambiano posto ogni volta.'};
  if(!v.tuoTurno)return {titolo:'Tocca al nemico',testo:'Si avvicina e tira il suo dado contro la vostra Difesa.'};
  const r=v.risorse||{},sel=APP.scontro5e?.selezione,puo=r.azione||r.attacchiRimasti>0;
@@ -478,7 +478,7 @@ function attesaTurno(v){
  return `<p class="sv4-nota">${conta4(st.turnoT+L5.limite(s),'Passa')}</p>${mio()?`<button type="button" class="sv4-voce sv4-chiama" data-a='${esc(JSON.stringify({type:'sollecita',pid:qui[0].id}))}'><span class="sv4-et">Chiama ${esc(qui[0].nome)}</span></button>`:''}`;
 }
 /* luoghi a stanze: il cartello che annuncia la fase. Sta fuori da #app, così un ridisegno non lo fa ripartire, e non ferma i tocchi */
-let fase5eVista=null,cartelli5e=[],cartello5eT=0;
+let fase5eVista=null,avvisi5e={},cartelli5e=[],cartello5eT=0;
 function apriCartello5e(){
  clearTimeout(cartello5eT);$('#cartello-fase')?.remove();
  const c=cartelli5e.shift();if(!c||!scontro5eAttivo()?.esplora)return;
@@ -493,6 +493,7 @@ function annunciaFase5e(v,fase){
  fase5eVista={di,ora,detti};
  /* il dado di un mostro arriva un attimo dopo il cambio di giro: gli eroi aspettano che abbia finito */
  if(fase==='mostri'){cartelli5e=cartelli5e.filter(c=>c.fase!=='eroi');if($('#cartello-fase.di-eroi')){$('#cartello-fase').remove();clearTimeout(cartello5eT);cartello5eT=0}}
+ {const l=v.luogo.avvisi||[],visto=avvisi5e.di===di?avvisi5e.n:l.at(-1)?.n||0;cartelli5e.push(...V4.avvisiNuovi(v,visto));avvisi5e={di,n:l.at(-1)?.n||0}}
  for(const c of nuovi){if(c.fase==='mostri'){if(fase5eVista.detti===v.round)continue;fase5eVista.detti=v.round}cartelli5e.push(c)}
  if(cartelli5e.length&&!$('#cartello-fase')){clearTimeout(cartello5eT);cartello5eT=setTimeout(apriCartello5e,cartelli5e[0].fase==='mostri'?0:250)}}
 function vScontro5e(){
@@ -619,7 +620,7 @@ if(is5e(p)&&window.SQ_ALBERO)h+=`<div class="sec">${campo?"L'incudine da campo":
   const caduti=s.membri.map(id=>s.pgs[id]).filter(x=>x&&x.stato==='caduto');
   const pt=SQ.ecoPt(p),ct=Math.round(pt*8*[1,.7,.4,0][sede.infermeria||0]);
   if(caduti.length)h+=`<div class="sec">I caduti</div>${caduti.map(x=>`<div class="carta"><div class="row sp"><span><b>${esc(x.nome)}</b> non respira. ${V2?'Il santuario':'Il tempio'} lo può chiamare indietro per nome.</span>${bt({type:'resuscita',pid:x.id},`Riporta indietro · ${40*SQ.lvl(x)} dalla cassa`,'sang',cassa<40*SQ.lvl(x))}</div></div>`).join('')}`;
-  h+=`<div class="sec">${campo?'Il fuoco del campo':(V2?'Il santuario di Aldrenn':'Il tempio della Corda')}</div><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('s_riposo','ic')}<p class="sm" style="margin:0">${is5e(p)?'Cura le ferite e riporta la Sanità al massimo: 8 lumite ogni 3 punti di Sanità persi.':"Cura le ferite. Togliere l'Eco costa 8 lumite a punto."} Hai <b>${p.lumite}</b> lumite.</p></div><div class="row mt">${bt({type:'tempio',pid:p.id},`Riposa · ${ct}`,'')}${p.cicatrice?bt({type:'cicatrice',pid:p.id},`Purifica cicatrice · ${60*p.cicatrice}`,'leg'):''}</div></div>`;
+  h+=`<div class="sec">${campo?'Il fuoco del campo':(V2?'Il santuario di Aldrenn':'Il tempio della Corda')}</div><div class="carta"><div class="row" style="flex-wrap:nowrap">${ico('s_riposo','ic')}<p class="sm" style="margin:0">${is5e(p)?'Cura le ferite e riporta l\'Eco al massimo: 8 lumite ogni 3 punti di Eco persi.':"Cura le ferite. Togliere l'Eco costa 8 lumite a punto."} Hai <b>${p.lumite}</b> lumite.</p></div><div class="row mt">${bt({type:'tempio',pid:p.id},`Riposa · ${ct}`,'')}${p.cicatrice?bt({type:'cicatrice',pid:p.id},`Purifica cicatrice · ${60*p.cicatrice}`,'leg'):''}</div></div>`;
   if(!is5e(p)||!NG){
   const T={arma:'Armi',armatura:'Armature',consumo:'Consumabili',reliquia:'Reliquie'},lista=SQ.negozio(s);
   h+=`<div class="sec">${campo?'Il mercante del campo':'Il mercato dei debiti'}</div><div class="schede">${Object.keys(T).map(t=>`<button data-u="neg:${t}" aria-pressed="${APP.negozio===t}">${T[t]}</button>`).join('')}</div>`;
@@ -1059,11 +1060,11 @@ function datiCrea(){
   origini:D5.BACKGROUND,origine:{...(D5.BACKGROUND.find(b=>b.id===N.background)||D5.BACKGROUND[0]),storia:contaStoria('bg',N.background)},paure:D5.SEMI_PAURA,paura:D5.SEMI_PAURA.find(b=>b.id===N.semePaura)||D5.SEMI_PAURA[0],
   doni:DO.DONI.map(x=>({id:x.id,nome:x.nome,breve:x.breve,icona:`art/icone/poteri/${x.icona}.svg`})),dono:DO.def(N.dono)||DO.DONI[0],
   stat:CZ.STAT.map(id=>({id,v:d.stats[id],pri:id===pri})),presa:N.presa,avviso:d.stats[pri]<max?`Con la tua classe conta soprattutto ${glN(pri)}: con un numero più basso manchi più spesso.`:'',
-  armi:o.armi.map(a=>({nome:a.nome,nota:a.nota,fig:NG?.immagine(a.armi[0]),danno:'danni '+dadi(D5.ARMI[a.armi[0]])+(a.scudo?', con scudo':'')})),arma:armi,
+  armi:o.armi.map(a=>({nome:a.nome,nota:a.nota,fig:NG?.immagine(a.armi[0]),danno:'Sangue '+dadi(D5.ARMI[a.armi[0]])+(a.scudo?', con scudo':'')})),arma:armi,
   magie:o.magie.map(g=>({livello:g.livello,quante:g.quante,voci:g.lista.map(i=>({id:i,nome:INC[i].nome,on:noteMagie.includes(i),icona:/src="([^"]+)"/.exec(window.SQ_SCONTRO_V4?.iconaPotere?.('inc:'+i,INC[i].nome)||'')?.[1]}))})),
   competenze:{quante:o.competenze.quante,voci:o.competenze.lista.map(i=>({id:i,nome:D5.ABILITA[i].nome,on:noteComp.includes(i)}))},
   cambiato:Object.keys(sc).length>0,voce:N.voce,
-  numeri:[['Vita',pg.hpMax],['Difesa',pg.ca],['Sanità',pg.sanMax]],figura:figuraGrande(chi),
+  numeri:[['Vita',pg.hpMax],['Difesa',pg.ca],['Eco',pg.sanMax]],figura:figuraGrande(chi),
   riepilogo:[['Razza',`${Rn}, ${N.genere==='f'?'donna':'uomo'}`],['Classe',Kn],['Passato',(D5.BACKGROUND.find(b=>b.id===N.background)||{}).nome],['Paura',(D5.SEMI_PAURA.find(b=>b.id===N.semePaura)||{}).nome],['Abilità',(DO.def(N.dono)||DO.DONI[0]).nome],['Arma',o.armi[armi].nome],...(d.incantesimi.length?[['Magie',d.incantesimi.map(i=>INC[i].nome).join(', ')]]:[])],
   alTavolo:!!S()&&APP.mode!=='home',annulla:Object.keys(APP.miei).length>0,
   scena:`<div class="c4-palco"><img class="c4-fondo" src="${CREA_ART}fondo.webp" alt=""><img class="hv-velo" src="${HOME_ART}nebbia.svg" alt=""></div>`};
@@ -1112,7 +1113,7 @@ function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.nomeRazza(p.razza,p.genere),hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
  const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:x.dono?'abilità speciale, una volta a giro':'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.nomeRazza(p.razza,p.genere),desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
- const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map((x,i)=>({mano:i===0,id:x.id,nome:x.nome+((p.potenz||{})[x.id]?' +'+p.potenz[x.id]:''),fig:NG?.immagine(x.id,'',(p.potenz||{})[x.id],window.SQ_ALBERO5E?.tempraDi(p,x.id)),ico:'attacca',tratto:x.tratto,nota:(i?'':'in mano, ')+'danni '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
+ const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map((x,i)=>({mano:i===0,id:x.id,nome:x.nome+((p.potenz||{})[x.id]?' +'+p.potenz[x.id]:''),fig:NG?.immagine(x.id,'',(p.potenz||{})[x.id],window.SQ_ALBERO5E?.tempraDi(p,x.id)),ico:'attacca',tratto:x.tratto,nota:(i?'':'in mano, ')+'Sangue '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome+((p.potenz||{}).armatura?' +'+p.potenz.armatura:''),fig:NG?.immagine(p.armatura),ico:'armatura'}]:[];if(p.scudo)arm.push({nome:'Scudo',fig:NG?.immagine('scudo'),ico:'armatura'});
  const volto=imgVolto(p,1)||ritratto(p,'');
  return {nome:p.nome,chi:`${razzaNm}, ${SQ.nomeClassi(p)}`,livello:liv,stats:p.stats,hp:p.hp,hpMax:hpTot,san:p.san??p.sanMax,sanMax:p.owner===DEV?p.sanMax:0,lumite:p.lumite,ca:R5.calcolaCA(p),oggetti:armi.concat(arm),poteri,volto};
@@ -1144,7 +1145,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   if(e5&&document.documentElement.dataset.ui==='aaa'&&window.SQ_SCHEDA_V4){try{return vSchedaV4(p,s,al,citta,lista)}catch(e){console.error('scheda v4',e)}}
   h+='<div class="sch-l"><div class="sch-c1">';
   h+=`<div class="carta" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><div class="sch-rt">${ritratto(e5?{...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}:p,'')}</div><div style="flex:1"><h2 style="margin:0">${esc(p.nome)}</h2><div class="meta">${e5?'':ico('r_'+p.razza,'')}${esc(razzaNm)} ${e5?'· ':ico('g_'+p.gilda,'')}${esc(gildaNm)}</div><div class="meta mt">${ico('c_livello','')}Livello ${liv} · ${p.xp||0} punti esperienza${e5?glQ('xp'):''}</div>${p.stato==='morto'?`<div class="meta" style="color:var(--sang)">${ico('u_morte','')}Smarrito per sempre</div>`:''}</div></div>
-  <div class="row sp sm mt"><b>${ico('c_vita','')} Vita ${p.hp}/${hpTot}${e5?glQ('pf'):''}</b>${e5?`<b>${ico('c_eco','')} Sanità ${p.san??p.sanMax}/${p.sanMax}</b>`:`<b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b>`}</div>${e5?menteScheda(p):''}<div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div>${e5?`<div class="bar sanita"><i style="width:${Math.max(0,Math.min(100,Math.round((p.san??p.sanMax)/(p.sanMax||1)*100)))}%"></i></div>`:`<div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`}<div class="row sp sm mt"><b>${ico('c_lumite','')} Lumite ${p.lumite??20}</b>${s?.cassa?`<span class="xs">Cassa comune ${s.cassa}</span>`:''}</div>${!e5&&p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:var(--mut)">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
+  <div class="row sp sm mt"><b>${ico('c_vita','')} Vita ${p.hp}/${hpTot}${e5?glQ('pf'):''}</b>${e5?`<b>${ico('c_eco','')} Eco ${p.san??p.sanMax}/${p.sanMax}</b>`:`<b>${ico('c_eco','')} Eco ${p.eco}/10 · ${SQ.eco(p.eco)[0]}</b>`}</div>${e5?menteScheda(p):''}<div class="bar"><i style="width:${Math.min(100,Math.round(p.hp/hpTot*100))}%"></i></div>${e5?`<div class="bar sanita"><i style="width:${Math.max(0,Math.min(100,Math.round((p.san??p.sanMax)/(p.sanMax||1)*100)))}%"></i></div>`:`<div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<(p.cicatrice||0)?'sc':i<p.eco?'on':''}"></i>`).join('')}</div>`}<div class="row sp sm mt"><b>${ico('c_lumite','')} Lumite ${p.lumite??20}</b>${s?.cassa?`<span class="xs">Cassa comune ${s.cassa}</span>`:''}</div>${!e5&&p.cicatrice?`<p class="xs" style="margin:6px 0 0;color:var(--mut)">${p.cicatrice} cicatrici: l'Eco non scende più sotto ${p.cicatrice}.</p>`:''}</div>`;
   h+='</div><div class="sch-c2">';
   h+='<!--scelte-->';
   if(e5){
@@ -1169,7 +1170,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
   if(e5){
    const armi5e=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean);
    const arm5e=p.armatura?D5.ARMATURE[p.armatura]:null;
-   h+=`<div class="sec">Equipaggiamento</div><div class="zaino">${specialiBox(p,al)}${armi5e.map(a=>`<div class="carta"><b>${esc(a.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">danni ${window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(a.danno[0],a.danno[1]):a.danno[0]+'d'+a.danno[1]}, ${esc(a.dannoTipo)}</span></div>`).join('')}${arm5e?`<div class="carta"><b>${esc(arm5e.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">Classe Armatura ${arm5e.caBase}</span></div>`:''}</div>`;
+   h+=`<div class="sec">Equipaggiamento</div><div class="zaino">${specialiBox(p,al)}${armi5e.map(a=>`<div class="carta"><b>${esc(a.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">Sangue ${window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(a.danno[0],a.danno[1]):a.danno[0]+'d'+a.danno[1]}, ${esc(a.dannoTipo)}</span></div>`).join('')}${arm5e?`<div class="carta"><b>${esc(arm5e.nome)}</b><span class="xs" style="font-weight:500;color:var(--mut)">Classe Armatura ${arm5e.caBase}</span></div>`:''}</div>`;
    h+=zainoBox(p,al,citta);
   }else{
    h+=`<div class="sec">Addosso</div><div class="zaino">${[p.arma,p.armatura].filter(id=>id&&OGGETTI[id]).map(id=>`<div class="carta rar-b r${OGGETTI[id].rar||0} ${SQ.affine(p,OGGETTI[id])?'affine':''}">${ico('o_'+id)}${rarita(OGGETTI[id])}${esc(OGGETTI[id].n)}<span class="xs" style="font-weight:500;color:var(--mut)">${esc(descrOgg(OGGETTI[id]))}</span></div>`).join('')}</div>`;
@@ -1253,7 +1254,7 @@ function vTavoloClassico(){
  <p><b>Prove.</b> La tenta chi tra i votanti ha la caratteristica più alta: d20 più la caratteristica, contro il numero sulla carta.</p>
  <p><b>Tabellone.</b> Votate la stanza dove muovere la pedina rossa. Si gira la carta: mostro, evento, reperto, trappola, riposo o mercante. In fondo finisce il capitolo.</p>
  <p><b>Combattimento.</b> Al tuo turno trascina una carta azione su un nemico. Il dado lo tira il telefono che ospita. Poi attaccano i mostri.</p>
- <p><b>Sanità.</b> È la tenuta della mente. Orrori, riti e scelte pesanti la fanno scendere. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza e il personaggio torna in superficie svuotato. Si recupera meditando al riposo e al tempio.</p>
+ <p><b>Sangue e Vita, Paura ed Eco.</b> Un colpo ti toglie Sangue e la Vita scende. Una paura ti toglie Eco: è quanto resta di te. Riti e scelte pesanti fanno lo stesso. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza e il personaggio torna in superficie svuotato. Si recupera meditando al riposo e al tempio.</p>
  <p><b>Vita a zero.</b> Sei a terra: un alleato può rialzarti. Se lo scontro finisce prima, l'Ordine della Corda ti riporta su senza zaino.</p>`}
  <p class="xs" style="color:var(--mut)">Icone: game-icons.net (Lorc, Delapouite e altri, CC BY 3.0). Suoni fatti con earshot e da registrazioni libere: Sonic Pi, Minetest Game (CC0) e FluidR3 di Frank Wen (MIT).</p></div>`;
 }

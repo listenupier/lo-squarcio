@@ -1,6 +1,6 @@
 /* Il Baratro v2 — segreti personali: una cosa che un eroe ha fatto prima e che gli altri non sanno. Uno a testa, dal primo capitolo.
-   Finché tace: +2 in un'abilità, 1 di Sanità in meno a ogni capitolo, e in tre scene il suo telefono dice qualcosa di VERO sulle scelte.
-   Se lo racconta (dalla scheda): 5 di Sanità, +2 alla prossima prova di tutti, e quelle righe da lì in poi le leggono tutti.
+   Finché tace: +2 in un'abilità, 1 di Eco in meno a ogni capitolo, e in tre scene il suo telefono dice qualcosa di VERO sulle scelte.
+   Se lo racconta (dalla scheda): 5 di Eco, +2 alla prossima prova di tutti, e quelle righe da lì in poi le leggono tutti.
    Viaggia chiuso verso gli altri telefoni (js/segreti.js). Regole dei testi: parlare a «tu», mai dire se è uomo o donna;
    ogni sussurro deve restare vero: test/confidenze_v2.test.js controlla scene e scelte citate. */
 (function(root){
