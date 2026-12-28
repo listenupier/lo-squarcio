@@ -55,7 +55,7 @@ test('danni in più solo quando dice il testo',()=>{
 });
 test('getta a terra, avvelena, spaventa, scopre il fianco, rimbalza, brucia',()=>{
  const c=(cl,rz,id,rng)=>{const s=scontro(eroe(pg(cl,rz,[id])),nemico(3,2),nemico(3,3,'m2'));colpo(s,'m1',rng);return s},ha=(s,k)=>s.creature.m1.condizioni.some(x=>x.id===k);
- assert.ok(ha(c('barbaro','umano','argano'),'prono'));assert.ok(ha(c('barbaro','umano','lisca'),'avvelenato'));assert.ok(ha(c('bardo','umano','corda_muta',()=>.99),'spaventato'));assert.ok(ha(c('bardo','umano','corda_muta'),'aiuto'));
+ assert.ok(ha(c('barbaro','nano','peso_debito'),'prono'));assert.ok(ha(c('barbaro','umano','lisca'),'avvelenato'));assert.ok(ha(c('bardo','umano','corda_muta',()=>.99),'spaventato'));assert.ok(ha(c('bardo','umano','corda_muta'),'aiuto'));
  assert.ok(ha(c('paladino','umano','campana_sommersa'),'spaventato'));assert.ok(perso(c('mago','gnomo','ingranaggio_quieto'),'m2')>0);assert.equal(perso(c('mago','umano','nome_intero'),'m2'),0);
  assert.equal(CR.daPg(pg('guerriero','tiefling',['cenere_casa']),{x:0,y:0}).attacchi[0].tipoDanno,'fuoco');
 });
@@ -116,7 +116,7 @@ const giocaCampagna=gruppo=>{
 };
 test('di norma si trovano solo le armi che hanno il loro modello, tutte, e solo in mano a chi le sa usare',()=>{
  assert.equal(C.armiAccese,false);assert.deepEqual(giocaCampagna([['guerriero','nano']]).trovate.sort(),[...SP.PRONTE].sort());
- assert.deepEqual(giocaCampagna([['ladro','elfo']]).trovate.sort(),['mazza_di_ceppi','vena_aperta']);
+ assert.deepEqual(giocaCampagna([['ladro','elfo']]).trovate.sort(),['lunga_attesa','mazza_di_ceppi','vena_aperta','voce_ilvane'].filter(id=>SP.saUsare({classe:'ladro',razza:'elfo'},id)));
 });
 test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
  C.armiAccese=true;
@@ -148,6 +148,24 @@ test('Ceppo Spezzato sciolto: nemico ed eroe restano fermi, il nemico attacca ma
  const m=s.creature.m1,cre=Object.values(s.creature),v=b=>DN.fontiVantaggio(m,b,m.attacchi[0],{creature:cre}).svantaggio;
  assert.equal(s.turno.movimento,0);assert.ok(SP.passiInMeno(m)>=99);assert.ok(v(s.creature.b));assert.ok(!v(s.creature.a));
  const g=scontro(eroe(pg('chierico','umano',['mazza_di_ceppi'])),nemico(3,2,'m1',{ruolo:'boss'}));muta(g);colpo(g);assert.ok(!g.creature.m1.condizioni.some(x=>x.id==='incatenato'));assert.ok(g.turno.movimento>0);
+});
+test('Argano: in carica conta i colpi dati e presi, sganciato li libera in uno solo e scaglia via; un capo non si sposta',()=>{
+ const fai=(b={})=>{const s=scontro(eroe(pg('barbaro','umano',['argano'])),nemico(3,2,'m1',b));colpo(s);colpo(s);colpo(s);colpo(s);return s};
+ const s=fai(),a=s.creature.a;assert.equal(SP.giri(a),3,'mai più di tre');assert.equal(SP.caInPiu(a,[a]),-1);assert.match(SP.forma(a).mossa,/3 di 3/);
+ const prima=perso(s);colpo(s);const uno=perso(s)-prima;muta(s);assert.equal(SP.caInPiu(a,[a]),0);const q=perso(s);colpo(s);assert.ok(perso(s)-q>uno);assert.equal(SP.giri(a),0);assert.ok(s.creature.m1.x>3||s.creature.m1.condizioni.some(x=>x.id==='prono'));
+ const g=fai({ruolo:'boss'});muta(g);colpo(g);assert.equal(g.creature.m1.x,3);
+ const p=scontro(nemico(3,2),eroe(pg('barbaro','umano',['argano'])));colpo(p,'a');assert.equal(SP.giri(p.creature.a),1);
+});
+test('Lunga Attesa: chi aspetta non cammina, e ferma il primo nemico che fa un passo; il secondo e i capi passano',()=>{
+ const fai=(b)=>{const s=scontro(eroe(pg('ranger','umano',['lunga_attesa']),1,2),nemico(7,2,'m1',b),nemico(7,4,'m2'));muta(s);assert.equal(CB.passiDisponibili(s,s.creature.a),0);assert.ok(!CB.azione(s,{tipo:'muovi',a:{x:1,y:3}}).ok);CB.azione(s,{tipo:'fine'},{rng:()=>.7});return s};
+ const s=fai(),k=()=>CB.attivo(s).id,va=()=>{const m=s.creature[k()];s.turno.movimento=6;return CB.azione(s,{tipo:'muovi',a:{x:m.x-3,y:m.y}},{rng:()=>.7})};
+ const uno=k();assert.ok(va().ok);assert.equal(s.creature[uno].x,6);assert.ok(s.creature[uno].hp<s.creature[uno].hpMax);CB.azione(s,{tipo:'fine'},{rng:()=>.7});const due=k();assert.notEqual(due,'a');va();assert.equal(s.creature[due].x,4);assert.equal(s.creature[due].hp,s.creature[due].hpMax);
+ const g=fai({ruolo:'boss'}),m=g.creature.m1;while(CB.attivo(g).id!=='m1')CB.azione(g,{tipo:'fine'},{rng:()=>.7});g.creature.a.reazione=true;g.turno.movimento=6;CB.azione(g,{tipo:'muovi',a:{x:4,y:2}},{rng:()=>.7});assert.equal(m.x,4);assert.ok(m.hp<m.hpMax);
+});
+test('Voce di Ilvane: fasciata cura il compagno, slegata intontisce i nemici vicini e non cura',()=>{
+ const fai=()=>scontro(eroe(pg('chierico','umano',['voce_ilvane'])),nemico(3,2),nemico(3,3,'m2'),nemico(7,7,'m3'),Object.assign(eroe(pg('mago','umano'),2,3),{id:'b',nome:'Bo',hp:5})),int=(s,id)=>s.creature[id].condizioni.some(x=>x.id==='fiaccato');
+ const c=fai();colpo(c);assert.ok(c.creature.b.hp>5);assert.ok(!int(c,'m2'));
+ const s=fai();muta(s);colpo(s);assert.equal(s.creature.b.hp,5);assert.ok(int(s,'m1')&&int(s,'m2')&&!int(s,'m3'));
 });
 test('Vena Aperta: aperta fa più Sangue e beve Vita una volta per turno, mai l\'ultima',()=>{
  const da=(hp,apri)=>{const s=scontro(eroe(pg('mago','umano',['vena_aperta']),2,2,{hp}),nemico(3,2));if(apri)muta(s);colpo(s);return s};

@@ -414,7 +414,7 @@
   }
 
   function muovi(s, c, dest, eventi, rng) {
-    if (CO.velocita(c) === 0) return ko('velocita_zero');
+    if (CO.velocita(c) === 0 || SP.ferma(c)) return ko('velocita_zero');
     const molt = moltiplicatoreMovimento(s, c);
     const raggiunte = G.raggiungibili(s.mappa, lista(s), c, Math.floor(s.turno.movimento / molt));
     const k = G.chiave(dest.x, dest.y);
@@ -470,9 +470,17 @@
         colpisci(s, e, c, a, eventi, rng, 'preparato');
         if (c.stato !== 'attivo') break;
       }
+      // Lunga Attesa: la freccia parte al primo passo che si vede, da qualunque distanza dell'arco
+      for (const e of c.stato === 'attivo' && !CO.ha(c, 'invisibile') ? lista(s) : []) {
+        if (e.lato === c.lato || e.stato !== 'attivo' || !e.reazione || CO.incapacitato(e)) continue;
+        const w = SP.inAttesa(e);
+        if (!w || !inPortataPreparata(e, w.arma, p, s)) continue;
+        e.reazione = false;
+        if (SP.agguato(s, e, c, eventi, rng, { emetti, infliggi })) { fermo = true; break; }
+      }
       const inciampa = c.stato === 'attivo' && SG.scatta(s, c, prev, p, dopo, rng, conSegni);
       prev = p;
-      if (c.stato !== 'attivo' || inciampa) break;
+      if (c.stato !== 'attivo' || inciampa || fermo) break;
     }
     if (fermo) s.turno.movimento = 0;
     if (costoPrev > 0) {
@@ -965,6 +973,7 @@
       case 'scatto':
       case 'disimpegno':
       case 'schivata':
+        if (mossa.tipo === 'scatto' && SP.ferma(c)) return ko('velocita_zero'); // con l'arco in attesa non si cammina
         if (!s.turno.azione) return ko('nessuna_azione');
         s.turno.azione = false;
         s.turno.attacchiRimasti = 0;
@@ -1054,7 +1063,7 @@
   }
 
   function passiDisponibili(s, c) {
-    if (CO.velocita(c) === 0) return 0;
+    if (CO.velocita(c) === 0 || SP.ferma(c)) return 0;
     return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
   }
 
