@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20271228e', CASA = 'art/persona3d/';
+  const VERSIONE = '20271228f', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -169,12 +169,12 @@
     if (ha('faretra')) metti('faretra');
     if (['ladro', 'bardo'].includes(a.classe) && b !== 'tunica') { metti('cintura'); if (a.classe === 'ladro') metti('tracolla'); }
     if (su) metti('cappuccio', tinta); else if ((b === 'tunica' && !ha('pelliccia')) || (ha('cappuccio_basso') && !ha('faretra'))) metti('cappuccio_giu', tinta);
-    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s }, pezzi };
+    return { corpo: a.razza + '_' + s, pelle: { file: pelle + '_' + s, tinta: { elfo: '#e2d2c6', dragonide: scegli(['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'], 2) }[a.razza] }, pezzi };
   }
 
   /* un numero dal nome: gli stessi capelli e la stessa barba a ogni scontro, su tutti i telefoni */
   const seme = (nome) => { let h = 7; for (const c of String(nome || '')) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
-  const nome = (cosa) => [cosa.corpo, cosa.pelle.file, ...cosa.pezzi.map((p) => p.nome + (p.immagine ? '~' + p.immagine : '') + (p.tinta || ''))].join('+');
+  const nome = (cosa) => [cosa.corpo, cosa.pelle.file + (cosa.pelle.tinta || ''), ...cosa.pezzi.map((p) => p.nome + (p.immagine ? '~' + p.immagine : '') + (p.tinta || ''))].join('+');
 
   const attese = new Map();
   const una = (f, fa) => { if (!attese.has(f)) { const p = fa(CASA + f + '?v=' + VERSIONE); p.catch(() => attese.delete(f)); attese.set(f, p); } return attese.get(f); };
