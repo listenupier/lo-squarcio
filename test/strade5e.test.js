@@ -25,7 +25,7 @@ const nemico = (x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(NV.sc
 const scontro = (...creature) => { let i = 0; return CB.creaScontro({ mappa: mappa(), creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
 const potere = (s, strada, bersaglio, tiro = 0.5) => CB.azione(s, { tipo: 'potere', id: 'str_' + strada, bersaglio }, { rng: () => tiro });
 
-const TRE = ['guerriero', 'ladro', 'mago', 'barbaro', 'ranger', 'warlock', 'chierico', 'stregone', 'bardo']; // la terza strada lavora con i segni per terra (test/segni5e.test.js)
+const TRE = ['guerriero', 'ladro', 'mago', 'barbaro', 'ranger', 'warlock', 'chierico', 'stregone', 'bardo', 'paladino', 'druido', 'monaco', 'ecomante']; // la terza strada lavora con i segni per terra (test/segni5e.test.js)
 test('due strade per ogni classe, tre per chi ha quella dei segni, complete, con testi per chi non conosce D&D e un\'animazione per ogni potere', () => {
   for (const cl of Object.keys(D5.CLASSI)) assert.equal(STR.perClasse(cl).length, TRE.includes(cl) ? 3 : 2, cl);
   for (const x of Object.values(STR.STRADE)) {
@@ -49,6 +49,7 @@ test('tutti i poteri delle strade si usano una volta, costano il giusto e lascia
     for (const k in a.slot) a.slot[k] = 0;
     if (x.id === 'scriba_luoghi') SG.metti(s, 'brace', [[5, 4]], a, 2);
     if (x.id === 'filo_teso') SG.metti(s, 'laccio', [[6, 4]], a, 9);
+    if (x.id === 'semina') SG.metti(s, 'seme', [[5, 4]], a, 9);
     if (x.id === 'miccia') m.cariche = { n: 2, di: a.id };
     const el = PV.elenco(s, a).find((p) => p.id === 'str_' + x.id);
     assert.ok(el && el.ok, x.id + ' ' + (el && el.motivo));

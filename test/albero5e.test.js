@@ -45,7 +45,7 @@ test('una regola sola: ogni classe ha quattro rami e le sue strade, e la riga de
     assert.deepEqual(Object.keys(a.strade).sort(), STR.perClasse(k).map((s) => s.id).sort(), k);
     for (const l of Object.values(a.strade)) assert.deepEqual(l.map((x) => [x.liv, x.c]), [[3, 1], [6, 2], [10, 3]], k);
   }
-  assert.equal(Object.keys(AL.TUTTI).length, 13 * 18 + 9 * 3, 'nessun id ripetuto');
+  assert.equal(Object.keys(AL.TUTTI).length, 13 * 21, 'nessun id ripetuto');
 });
 
 test('un nodo che migliora un potere arriva quando quel potere c\'è già', () => {

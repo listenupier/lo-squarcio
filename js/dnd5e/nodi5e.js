@@ -253,7 +253,11 @@
         castigo: [
           ['in_ginocchio', 'In ginocchio', 'terra', 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', si('atterra')],
           ['due_condanne', 'Due condanne', 'clessidra', T.due('Condanna'), usi('str_castigo')],
-          ['chi_manca', 'Chi manca?', 'doppio', T.ancora, si('ancora')]] }
+          ['chi_manca', 'Chi manca?', 'doppio', T.ancora, si('ancora')]],
+        confine: [
+          ['linea_lunga', 'Da parete a parete', 'passo', 'La linea è lunga 7 caselle invece di 5.', si('linea_lunga')],
+          ['finche_reggo', 'Finché reggo', 'cuore', 'Il confine resta 5 giri invece di 3.', si('finche_reggo')],
+          ['altra_linea', 'Un\'altra linea', 'clessidra', T.due('Di qui no'), usi('str_confine')]] }
     },
 
     mago: {
@@ -420,7 +424,11 @@
         artiglio: [
           ['addosso', 'Addosso', 'terra', 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', si('atterra')],
           ['altro_morso', 'Altro morso', 'clessidra', T.due('Morso'), usi('str_artiglio')],
-          ['alla_gola', 'Alla gola', 'lama', 'Da vicino fai un colpo critico con un numero in meno sul dado.', critico('corpo')]] }
+          ['alla_gola', 'Alla gola', 'lama', 'Da vicino fai un colpo critico con un numero in meno sul dado.', critico('corpo')]],
+        semina: [
+          ['radici_lunghe', 'Radici lunghe', 'terra', 'I semi prendono chi sta entro 2 caselle invece di 1.', si('radici_lunghe')],
+          ['semi_vivi', 'Concime buono', 'goccia', 'Dove cade un nemico, chiunque l\'abbia abbattuto, resta un tuo seme.', si('semi_vivi')],
+          ['altra_stagione', 'Un\'altra stagione', 'clessidra', T.due('Sboccia'), usi('str_semina')]] }
     },
 
     monaco: {
@@ -450,7 +458,11 @@
         mille_mani: [
           ['aprire_la_strada', 'Aprire la strada', 'gruppo', 'Una volta per turno chi ferisci resta scoperto: il prossimo compagno che lo attacca ha vantaggio.', si('apre')],
           ['altro_giro', 'Un altro giro', 'clessidra', T.due('Turbine'), usi('str_mille_mani')],
-          ['tempesta', 'Tempesta', 'giro', ...largo('str_mille_mani', 'Turbine')]] }
+          ['tempesta', 'Tempesta', 'giro', ...largo('str_mille_mani', 'Turbine')]],
+        corrente: [
+          ['vento_largo', 'Vento largo', 'giro', 'Attraversa ferisce anche chi sta accanto alla tua strada, per metà.', si('vento_largo')],
+          ['porta_fuoco', 'Il vento porta il fuoco', 'fuoco', 'Se Attraversa passa sul fuoco non ti bruci, e lo lasci sotto tutti i nemici attraversati.', si('porta_fuoco')],
+          ['controvento', 'Controvento', 'clessidra', T.due('Attraversa'), usi('str_corrente')]] }
     },
 
     ecomante: {
@@ -480,7 +492,11 @@
         bocca_vuota: [
           ['quello_che_avanza', 'Quello che avanza', 'cuore', T.scorza, si('scorza')],
           ['altro_urlo', 'Un altro urlo', 'clessidra', T.due('Urlo vuoto'), usi('str_bocca_vuota')],
-          ['gola_aperta', 'Gola aperta', 'giro', ...largo('str_bocca_vuota', 'Urlo vuoto')]] }
+          ['gola_aperta', 'Gola aperta', 'giro', ...largo('str_bocca_vuota', 'Urlo vuoto')]],
+        ferita_resa: [
+          ['in_solido', 'In solido', 'gruppo', 'Il conto lo porta anche il nemico più vicino a quello che scegli.', si('in_solido')],
+          ['interessi', 'Con gli interessi', 'lama', 'Ogni ferita che torna fa 1 dado da 6 in più.', si('interessi')],
+          ['secondo_conto', 'Un secondo conto', 'clessidra', T.due('Il conto'), usi('str_ferita_resa')]] }
     }
   };
 
