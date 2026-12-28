@@ -1,4 +1,4 @@
-/* Baratro D&D 5e — Le strade: al livello 3 ogni classe sceglie una strada (due per classe; guerriero, ladro, mago, barbaro, ranger e warlock ne hanno tre).
+/* Baratro D&D 5e — Le strade: al livello 3 ogni classe sceglie una strada (due per classe; chi lavora con i segni di segni5e.js ne ha tre).
    Livello 3 e 10: effetti sempre attivi, fatti con gli stessi mattoni delle armi speciali (armi-speciali5e.js, SPECIALI: fa, se, per).
    Livello 6: un potere con pulsante, una volta a scontro (privilegi5e.js lo mostra, qui c'è cosa fa).
    La scelta sta sulla scheda (pg.strada); si cambia solo al campo. */
@@ -18,7 +18,7 @@
 
   /* tre: effetto dal livello 3. sei: potere {nome, breve, desc, costo, bersaglio, raggio, fai:[…]}. dieci: effetto dal livello 10.
      fai: scoppio {r, su:'me'|'bersaglio', ts, dadi, tipo, cond}, scorza {chi, x}, cura {chi, x, soloGiu}, mira {chi}, ispira, sparisci, slot, segna, drena, colpo {dadi, prono}.
-     Con i segni per terra (segni5e.js): spallata {n}, richiama {dadi}, strappa, ai_piedi, balzo {dadi}, lega, strattone, scambio. */
+     Con i segni per terra (segni5e.js): spallata {n}, richiama {dadi}, strappa, ai_piedi, balzo {dadi}, lega, strattone, scambio, campana, detona {dadi per carica}, balla. */
   const STRADE = {
     muraglia: { classe: 'guerriero', nome: 'Muraglia', breve: 'Tieni in piedi chi ti sta accanto.',
       tre: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] },
@@ -103,6 +103,11 @@
       sei: { nome: 'Giudizio', breve: 'luce su un\'area', desc: 'Azione: il bersaglio entro 12 caselle e i nemici fino a 2 caselle da lui subiscono 4 dadi da 8 radiosi, metà se resistono con la Destrezza.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 2, su: 'bersaglio', ts: 'DES', dadi: [4, 8], tipo: 'radioso' }] },
       dieci: { t: 'Alle tue magie si resiste peggio (+1 alla Difficoltà).', fx: [{ fa: 'magia_cd', n: 1 }] } },
 
+    rintocco: { classe: 'chierico', nome: 'Rintocco', breve: 'Dove suona, non si cade.',
+      tre: { t: 'La prima magia di cura di ogni tuo turno lascia terra sacra sotto chi curi, per 2 giri: i nemici attaccano con svantaggio chi ci sta sopra.', fx: [{ fa: 'sacro' }] },
+      sei: { nome: 'Campana', breve: 'suona a ogni fine giro', desc: 'Azione bonus: pianti una campana dove sei, e resta lì per 3 giri. A ogni fine giro, entro 2 caselle, i compagni recuperano Vita pari a 2 + metà del tuo livello e i nemici subiscono 1 dado da 8 radioso.', costo: 'bonus', fai: [{ f: 'campana' }] },
+      dieci: { t: 'Chi sente la campana da nemico e non resiste con la Saggezza ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'campana_paura' }] } },
+
     scriba_scudi: { classe: 'mago', nome: 'Scriba di scudi', breve: 'Hai scritto anche la tua difesa.',
       tre: { t: '+1 alla tua Classe Armatura.', fx: [{ fa: 'ca', n: 1 }] },
       sei: { nome: 'Pagina bianca', breve: 'Vita temporanea a tutti', desc: 'Azione bonus: tu e i compagni entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }] },
@@ -124,6 +129,11 @@
       tre: { t: 'Il primo attacco magico che sbagli in ogni scontro si ritira da solo.', fx: [{ fa: 'ritira', ogni: 'scontro', per: 'magia' }] },
       sei: { nome: 'Dado rubato', breve: 'ricarica una magia', desc: 'Azione bonus: recuperi la carica magica spesa più alta, fino a metà del tuo livello.', costo: 'bonus', fai: [{ f: 'slot' }] },
       dieci: { t: 'La prima magia di ogni tuo turno toglie più Sangue.', fx: [dado(6, 'primo', 'magia')] } },
+
+    miccia: { classe: 'stregone', nome: 'Miccia', breve: 'Prima li carichi, poi scegli quando.',
+      tre: { t: 'La prima magia che ferisce un nemico in ogni tuo turno gli lascia addosso una carica, fino a 3 sullo stesso nemico. Restano finché non le fai esplodere.', fx: [{ fa: 'carica' }] },
+      sei: { nome: 'Adesso', breve: 'esplodono tutte le cariche', desc: 'Azione bonus: tutte le cariche esplodono insieme, a qualunque distanza. Ogni nemico carico subisce 2 dadi da 8 da fulmine per carica, e chi gli sta accanto la metà. Chi resiste con la Destrezza dimezza.', costo: 'bonus', fai: [{ f: 'detona', dadi: [2, 8] }] },
+      dieci: { t: 'Quando un nemico carico cade, le sue cariche saltano sul nemico più vicino.', fx: [{ fa: 'cariche_saltano' }] } },
 
     patto_sete: { classe: 'warlock', nome: 'Patto della sete', breve: 'Quello che togli a loro resta a te.',
       tre: { t: 'Una volta per turno, quando ferisci un nemico, recuperi un po\' di Vita.', fx: [{ fa: 'cura_colpo', chi: 'me', per: 'tutto' }] },
@@ -147,6 +157,11 @@
       tre: { t: 'Le tue magie fanno un po\' di Sangue in più.', fx: [{ fa: 'danno', n: 1, per: 'magia' }] },
       sei: { nome: 'Lamento', breve: 'Sangue e terrore in un\'area', desc: 'Azione: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 psichici e, se non resistono con la Saggezza, hanno paura. Chi resiste subisce metà.', costo: 'azione', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
       dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
+
+    canto_storto: { classe: 'bardo', nome: 'Canto storto', breve: 'Balla chi non vorrebbe.',
+      tre: { t: 'Il primo nemico che ferisci in ogni tuo turno resta confuso fino al suo: chi gli sta accanto può andarsene senza essere colpito.', fx: [{ fa: 'stona' }] },
+      sei: { nome: 'Balla', breve: 'un nemico colpisce i suoi', desc: 'Azione bonus: un nemico entro 8 caselle, se non resiste con la Saggezza, fa fino a 4 passi verso il nemico più vicino e lo colpisce. Chi resiste subisce 1 dado da 8 psichico. I capi non ballano, ma si possono far colpire.', costo: 'bonus', bersaglio: 'nemico_lontano', raggio: 8, fai: [{ f: 'balla' }] },
+      dieci: { t: 'Se chi balla va a segno, tu e i compagni entro 6 caselle avete vantaggio sul prossimo attacco.', fx: [{ fa: 'applauso' }] } },
 
     custode_nomi: { classe: 'ecomante', nome: 'Custode dei nomi', breve: 'I morti ti seguono perché li chiami per nome.',
       tre: { t: 'Cominci ogni scontro con una Voce in più.', fx: [{ fa: 'voci', n: 1 }] },
@@ -194,7 +209,7 @@
   const cdDi = (c) => 8 + R5.pb(c.livello || 1) + R5.mod(Math.max(...['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'].map((k) => (k === D5.CLASSI[(di(c) || c).classe].statPri ? (c.stats || {})[k] || 10 : 0))));
   const piuDadi = (c, d) => [d[0] + ((c.livello || 1) >= 11 ? 1 : 0), d[1], 0];
   const attornoA = (s, c, r) => Object.values(s.creature).filter((o) => o.lato === c.lato && o.stato !== 'morto' && o.stato !== 'perduto' && (o.id === c.id || (r !== 'me' && G.distanza(o, c) <= r)));
-  const SEGNI = new Set(['richiama', 'strappa', 'ai_piedi', 'balzo', 'lega', 'strattone', 'scambio']); // passi che stanno in segni5e.js
+  const SEGNI = new Set(['richiama', 'strappa', 'ai_piedi', 'balzo', 'lega', 'strattone', 'scambio', 'campana', 'detona', 'balla']); // passi che stanno in segni5e.js
   const COSA = { prono: 'cade a terra', avvelenato: 'è avvelenato', spaventato: 'ha paura' };
 
   // un potere con azione d'area non si spreca a vuoto
@@ -244,7 +259,7 @@
       else if (f.f === 'slot') {
         const max = Math.ceil(lv / 2), k = Object.keys(c.slotMax || {}).map(Number).filter((l) => l <= max && (c.slot[l] || 0) < c.slotMax[l]).sort((a, b) => b - a)[0];
         if (k) c.slot[k] = (c.slot[k] || 0) + 1;
-      } else if (SEGNI.has(f.f)) { SG().potere(s, c, f, t, cd, f.dadi && piuDadi(c, f.dadi), eventi, rng, H); if (H.verificaPrese) H.verificaPrese(s, eventi); }
+      } else if (SEGNI.has(f.f)) { SG().potere(s, c, f, t, cd, f.dadi && (f.f === 'detona' ? f.dadi : piuDadi(c, f.dadi)), eventi, rng, H); if (H.verificaPrese) H.verificaPrese(s, eventi); }
       else if (f.f === 'spallata') {
         const a = c.attacchi.find((x) => x.tipo === 'mischia') || c.attacchi[0];
         s.turno.spinto = true; // la spinta di Argine è questa

@@ -61,6 +61,7 @@
     if (att.furia) va('è infuriato');
     if (ha(att, 'incitato')) va('è incitato dal capo');
     if (contesto.mappa && SG.vantaggio(contesto.mappa, att, bers)) va(SG.vantaggio(contesto.mappa, att, bers));
+    if (contesto.mappa && SG.svantaggio(contesto.mappa, att, bers)) sv(SG.svantaggio(contesto.mappa, att, bers));
     // condizioni del bersaglio
     if (CO.trova(bers, 'incalzato').some((x) => x.fonte === att.id)) va('lo stai incalzando');
     if (ha(bers, 'sbilanciato')) va('ha perso l\'equilibrio');
