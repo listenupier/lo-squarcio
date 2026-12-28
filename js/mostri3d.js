@@ -4,7 +4,7 @@
   'use strict';
   const K = () => root.SQ_CORPO3D || (typeof require === 'function' ? require('./corpo3d.js') : null);
   const MOSTRI = { harkul: { cosa: { corpo: 'harkul_m', pelle: { file: 'harkul' }, pezzi: [{ nome: 'harkul_testa' }, { nome: 'harkul_gancio' }, { nome: 'harkul_artigli' }] }, alto: 1.5 },
-    sodd: { cosa: { corpo: 'sodd_m', pelle: { file: 'sodd' }, pezzi: [{ nome: 'sodd_testa' }, { nome: 'sodd_sacche' }] }, alto: 1.62 },
+    sodd: { cosa: { corpo: 'sodd_m', pelle: { file: 'sodd' }, pezzi: [{ nome: 'sodd_testa' }, { nome: 'sodd_sacche', tinta: '#86706a' }] }, alto: 1.62 },
     gruvar: { cosa: { corpo: 'gruvar_m', pelle: { file: 'gruvar' }, pezzi: [{ nome: 'gruvar_testa' }, { nome: 'gruvar_catene' }, { nome: 'gruvar_cinta' }, { nome: 'spallacci', tinta: '#7d5f4e' }] }, alto: 2.0 } };
   const meno = (a, b) => a.map((v, i) => v - b[i]), per = (a, k) => a.map((v) => v * k), piu = (a, b) => a.map((v, i) => v + b[i]);
   const gira = (q, v) => { const [x, y, z, w] = q, t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])]; return [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2], v[2] + w * t[2] + x * t[1] - y * t[0]]; };
