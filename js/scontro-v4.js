@@ -102,6 +102,8 @@
   for (const i of ASSET.icone) { const [dove, n] = i.split('/'); if (dove === 'poteri') POTERI.add(n); if (dove === 'incantesimi') INCANTESIMI.add(n); }
   const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function iconaPotere(k, nome) {
+    const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca' }[String(k || '').split(':')[0]];
+    if (dove) return `<img class="sv4-ico" src="art/icone/menu/${dove}.svg" alt="" width="24" height="24">`;
     const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');
     const inc = slug(nome);
     /* alcuni poteri hanno un id corto nel motore (impeto, mani, raffica): vale il nome mostrato */
@@ -161,6 +163,9 @@
     if (v.esito) {
       return `<div class="sv4-lista"><p class="sv4-nota">${v.esito === 'vittoria' ? 'Scontro vinto.' : 'Scontro perso.'}</p></div>${ctx.fine || ''}`;
     }
+    // porte e cose da esaminare stanno per prime e in vista, mai dietro «Poteri»
+    const luogo = div.prioritarie.filter((a) => a.luogo);
+    if (luogo.length) div = { ...div, prioritarie: div.prioritarie.filter((a) => !a.luogo) };
     const zaino = ctx.zaino ? `<button type="button" class="sv4-voce sv4-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><img class="sv4-ico" src="art/icone/menu/zaino.svg" alt="" width="24" height="24"><span class="sv4-et">Zaino</span></button>` : '';
     if (!v.tuoTurno) {
       const fa = v.turnoDiPg ? cheFa(v) : '';
@@ -178,7 +183,8 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     const mano = (v.armi || []).find((a) => a.mano);
     const inVista = div.prioritarie.length > 0 && div.prioritarie.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
-${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
+${luogo.length ? pannelloPoteri({ prioritarie: luogo }, v) : ''}
+${luogo.length && !puoColpire ? '' : voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}

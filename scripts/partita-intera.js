@@ -23,7 +23,7 @@ const CORRI = (k) => {
 const PERSONA = (seme) => {
   const X = window.__x, C = window.SQ_C, L5 = window.SQ_LIVE5E, vede = (e) => e && !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
   const $ = (s) => [...document.querySelectorAll(s)].find(vede), tocca = (s) => { const e = typeof s === 'string' ? $(s) : s; if (!e) return false; e.click(); return true; };
-  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0 }), gia = {};
+  const conta = (window.__conta = { voti: 0, scontri: 0, turni: 0, giochi: 0, luoghi: 0, sconfitte: 0, colpi: 0, passi: 0, porte: 0, cose: 0 }), gia = {};
   const dado = (n, t) => { let h = seme; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % n; };
   let ultimo = 0, turnoMio = '';
   const mossa = () => {
@@ -61,6 +61,13 @@ const PERSONA = (seme) => {
     const G = window.SQ_GRIGLIA5E, nem = Object.values(s.creature).filter((o) => o.lato === 'mostri' && o.stato === 'attivo').sort((a, b) => G.distanza(a, me) - G.distanza(b, me)), at = v.celleAttacco || [], mv = v.celleMovimento || [];
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
     if (bersaglio) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
+    // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
+    if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {
+      const E5 = window.SQ_ESPLORA5E, qui = gruppo.filter((o) => E5.accanto(me, o.celle));
+      for (const o of qui) if (tocca(`[data-u="s5e:${o.tipo === 'porta' ? 'por' : o.tipo === 'scelta' ? 'sce' : 'esa'}:${o.id}${o.tipo === 'scelta' ? ':' + dado(2, k) : ''}"]`)) { conta[o.tipo === 'porta' ? 'porte' : 'cose']++; return; }
+      const o = gruppo.filter((q) => !qui.includes(q)).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
+      if (o && s.turno.movimento > 0) return su({ x: o.celle[0].x, y: o.celle[0].y });
+    }
     const d = nem[0] && G.distanza(nem[0], me), casella = nem[0] && mv.map((q) => ({ x: q.x, y: q.y, d: G.distanza(q, nem[0]) })).sort((a, b) => a.d - b.d)[0];
     if (casella && casella.d < d && (s.turno.azione || s.turno.attacchiRimasti > 0)) { conta.passi++; return su(gia.cas = casella); }
     tocca('[data-u="s5e:fine"]');

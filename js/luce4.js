@@ -523,7 +523,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       const uv = geo.attributes.uv, q = uv.array instanceof Uint16Array ? 65535 : 1;
       geo.setAttribute('materia', new THREE.BufferAttribute(materie(Float32Array.from(uv.array, (x) => x / q), geo.index.array, g.getImageData(0, 0, 1024, 1024)), 1));
     };
-    V.mappa = (mesh, cols, rows) => {
+    V.mappa = (mesh, cols, rows, altri = []) => { // altri: muri e cose dei luoghi a stanze, che fanno ombra come gli arredi
       V.misura = [cols, rows];
       const w = cols + MARGINE * 2, h = rows + MARGINE * 2;
       uniformi.uArea.value.set(-w / 2, -h / 2, 1 / w, 1 / h);
@@ -533,10 +533,13 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       if (!mesh) { uniformi.uQuote.value = vuota; uniformi.uOmbre.value = uniformi.uChiuso.value = piena; return; }
       if (!quote) quote = new THREE.WebGLRenderTarget(768, 768, { depthBuffer: true });
       inquadra(w, h);
-      const s = new THREE.Scene(), copia = new THREE.Mesh(mesh.geometry, matQuote);
-      copia.scale.copy(mesh.scale);
-      copia.frustumCulled = false;
-      s.add(copia);
+      const s = new THREE.Scene();
+      for (const m of [mesh, ...altri]) {
+        const copia = new THREE.Mesh(m.geometry, matQuote);
+        copia.scale.copy(m.scale);
+        copia.frustumCulled = false;
+        s.add(copia);
+      }
       const daPrima = renderer.getRenderTarget(), ombre = renderer.shadowMap.needsUpdate;
       renderer.setRenderTarget(quote);
       renderer.clear();
@@ -545,7 +548,8 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       renderer.shadowMap.needsUpdate = ombre;
       uniformi.uQuote.value = quote.texture;
       const a = mesh.geometry.attributes;
-      if (a.lume) lampade = trovaLampade(a.position.array, a.lume.array, mesh.scale.y, LAMPADE, [cols / 2 + 1.5, rows / 2 + 1.5]);
+      if (altri.length) lampade = altri.flatMap((m) => trovaLampade(m.geometry.attributes.position.array, m.geometry.attributes.lume.array, m.scale.y, LAMPADE)).slice(0, LAMPADE);
+      else if (a.lume) lampade = trovaLampade(a.position.array, a.lume.array, mesh.scale.y, LAMPADE, [cols / 2 + 1.5, rows / 2 + 1.5]);
       cuoci();
       lampade.forEach((l, i) => {
         const m = cartello(i + 3, 0.95, 0.95);

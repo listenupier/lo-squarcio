@@ -62,6 +62,7 @@
   /* evidenza di una pedina (tocco sulla fascia del gruppo): anello d'ottone che pulsa 3 volte e si spegne */
   const EVIDENZA_MS = 1200;
   const CENTRA_MS = 350;
+  const CASELLA_DITO = 48; // lato minimo di una casella sul telefono nei luoghi a stanze, in pixel
   function anelloEvidenza(t) {
     const u = clamp01(t);
     return { scala: 1 + 0.3 * Math.abs(Math.sin(3 * Math.PI * u)), opacita: 0.95 * (1 - u * u) };
@@ -586,6 +587,14 @@
       return { sopra: m('sopra', h), sotto: m('sotto', h), sinistra: m('sinistra', w), destra: m('destra', w) };
     }
 
+    /* luoghi a stanze (js/esplora3d.js): si guardano più dall'alto, così i muri non coprono chi sta dietro */
+    const E3 = () => root.SQ_ESPLORA3D;
+    const aStanze = () => Boolean(state.v4 && state.luogo && E3() && state.mappa && state.mappa.stanze);
+    const inPiu = () => (aStanze() ? E3().INCLINA : 0);
+    const inclina = () => S4().INCLINAZIONE + inPiu();
+    /* che cosa inquadrare: di solito tutta la mappa, nei luoghi a stanze solo la parte scoperta */
+    const inquadrato = () => (aStanze() ? E3().quadro(state.mappa, state.luogo) : { cols: (state.mappa && state.mappa.cols) || 10, rows: (state.mappa && state.mappa.rows) || 10, x: 0, z: 0 });
+
     // Zoom che fa entrare tutta la mappa nel riquadro (anche in verticale sul telefono)
     function zoomAdatto() {
       if (!state.mappa) return 1;
@@ -596,7 +605,10 @@
       const rows = state.mappa.rows || 10;
       if (state.v4) {
         state.margini = leggiMargini(w, h);
-        const z = S4().zoomAdatto(asp, frustumSize, cols, rows, state.giro, state.margini, CAMPO);
+        const q = inquadrato();
+        let z = S4().zoomAdatto(asp, frustumSize, q.cols, q.rows, state.giro, state.margini, CAMPO, inclina());
+        // un luogo a stanze tutto scoperto non sta su un telefono: le caselle restano grandi quanto un dito e la vista segue chi tocca
+        if (aStanze() && h < 520) z = Math.max(z, Math.min(CASELLA_DITO, h * 0.16) * frustumSize / h);
         state.ingrandita = (h * z) / frustumSize < 62 ? 1.14 : 1; // caselle piccole (telefono): figure un po' più grandi
         return z;
       }
@@ -637,10 +649,9 @@
         // telecamera unica delle tavole v4: 40 gradi, sempre dallo stesso lato
         const S = S4();
         const a = S.assi(state.giro);
-        const cols = (state.mappa && state.mappa.cols) || 10;
-        const rows = (state.mappa && state.mappa.rows) || 10;
-        const u = limitaPan(state.panX * a.dx + state.panZ * a.dz, (state.giro ? rows : cols) / 2 + 0.6, halfW);
-        const v = limitaPan(state.panX * a.vx + state.panZ * a.vz, (state.giro ? cols : rows) / 2 + 0.6, halfH / S.SIN);
+        const { cols, rows, x: qx, z: qz } = inquadrato();
+        const u = qx * a.dx + qz * a.dz + limitaPan((state.panX - qx) * a.dx + (state.panZ - qz) * a.dz, (state.giro ? rows : cols) / 2 + 0.6, halfW);
+        const v = qx * a.vx + qz * a.vz + limitaPan((state.panX - qx) * a.vx + (state.panZ - qz) * a.vz, (state.giro ? cols : rows) / 2 + 0.6, halfH / Math.sin(inclina()));
         state.panX = u * a.dx + v * a.vx;
         state.panZ = u * a.dz + v * a.vz;
         // la ripresa si muove appena: gira di un grado o due e si stringe sui colpi, così i volumi si sentono
@@ -650,7 +661,7 @@
         camera.projectionMatrix.makePerspective((lato - halfW) * k, (lato + halfW) * k, (halfH - su) * k, (-halfH - su) * k, vicino, D + 34);
         camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
         const alza = 0.3; // le figure salgono oltre l'ultima fila: il campo sta un filo più in basso
-        const g = state.giro + r.gira, su2 = S.INCLINAZIONE + r.alza, px = state.panX + r.x, pz = state.panZ + r.z;
+        const g = state.giro + r.gira, su2 = inclina() + r.alza, px = state.panX + r.x, pz = state.panZ + r.z;
         camera.position.set(px + Math.sin(g) * D * Math.cos(su2), alza + D * Math.sin(su2), pz + Math.cos(g) * D * Math.cos(su2));
         camera.lookAt(px, alza, pz);
         return;
@@ -752,6 +763,7 @@
           davanti.material.userData.lato = davanti.material.userData.lato || { value: 1 };
           davanti.material.userData.lato.value = q.specchiata ? -1 : 1; // il filo di luce resta a destra anche se la figura si gira
         }
+        f.children[0].rotation.x = f.children[1].rotation.x = -inPiu(); // vista più dall'alto: la lastra si piega all'indietro e resta intera
         piegaDipinta(f, posa);
         const vela = entry.vela === undefined ? 1 : entry.vela;
         if (f.userData.vela !== vela) { f.userData.vela = vela; [1, 0.4, viva ? 1 : 0.62].forEach((o, i) => { f.children[i].material.opacity = o * vela; }); }
@@ -789,7 +801,7 @@
       }
       const alto = f.userData.altezza * (d ? 1 : f.userData.eroe || f.userData.corpo ? state.ingrandita || 1 : SCALA_ISO);
       entry.standee.position.y = alto * 0.5;
-      const y = (alto * 0.5) * S.COS + 0.13;
+      const y = (alto * 0.5) * Math.cos(inclina()) + 0.13;
       entry.hpBg.position.y = y;
       entry.hpFill.position.y = y;
       if (entry.punta) entry.punta.position.y = y + 0.2;
@@ -1417,6 +1429,11 @@
       });
 
       // celle raggiungibili: compaiono a onda dal personaggio
+      if (state.svelo) {
+        const t = clamp01((now - state.svelo.start) / 900);
+        state.svelo.velo.material.opacity = (1 - t) * (1 - t);
+        if (t < 1) active = true; else { state.svelo.velo.visible = false; state.svelo = null; }
+      }
       if (state.onda) {
         let fatte = true;
         for (const c of state.onda.celle) {
@@ -1469,6 +1486,7 @@
         const e = c.ms > 0 ? easeOut((now - c.start) / c.ms) : 1;
         state.panX = c.daX + (c.aX - c.daX) * e;
         state.panZ = c.daZ + (c.aZ - c.daZ) * e;
+        if (c.aZoom) state.zoom = c.daZoom + (c.aZoom - c.daZoom) * e;
         updateCameraTransform();
         if (e >= 1) state.centra = null; else active = true;
       }
@@ -1702,9 +1720,11 @@
     }
 
     const tempoLiquido = { value: 0 };
-    function caricaMappa(mappa, stratoIdx = 0) {
+    function caricaMappa(mappa, stratoIdx = 0, luogo = null) {
       if (!mappa) return;
       state.mappa = mappa;
+      state.luogo = luogo;
+      state.svelo = null;
       state.mappaNuova = true; // chi non c'è più è rimasto nell'altra stanza, non è morto
       state.morenti.splice(0).forEach((m) => buttaPedina(m.entry));
       state.visibilita = null;
@@ -1716,6 +1736,7 @@
       state.panZ = 0;
       state.zoomManuale = false;
       preparaV4(mappa, stratoIdx);
+      if (aStanze()) { const q = inquadrato(); state.panX = q.x; state.panZ = q.z; }
       state.zoom = zoomAdatto();
       const cols = mappa.cols || 10;
       const rows = mappa.rows || 10;
@@ -1757,6 +1778,8 @@
       dirLight.color.setHex(amb.sole);
       state.strato = stratoIdx;
       if (attesa.manca.size) return; // manca ancora qualcosa: ci pensa arrivato()
+      const stanze = aStanze() ? state.luogo : null;
+      if (stanze) mappa = E3().perArredi(mappa, stanze);
       const celle = mappa.celle || [];
 
       if (A) {
@@ -1770,7 +1793,7 @@
           : A.conBuio(grezzo, state.buio, cols, rows, { sfuma: true, strato: stratoIdx });
         const largo = cols + A.ANELLO * 2, alto = rows + A.ANELLO * 2;
         // con i materiali fotografici ogni strato ha anche una forma sua: molo, gola, dune… (js/luoghi4.js)
-        const luogo = state.v4 && viva && viva.foto && root.SQ_LUOGHI4 ? root.SQ_LUOGHI4.attorno(stratoIdx, mappa, state.giro) : null;
+        const luogo = !stanze && state.v4 && viva && viva.foto && root.SQ_LUOGHI4 ? root.SQ_LUOGHI4.attorno(stratoIdx, mappa, state.giro) : null;
         const floor = new THREE.Mesh(state.v4 ? root.SQ_TERRA4.geometria(THREE, mappa, { giro: state.giro, unito: Boolean(viva && viva.foto && !viva.foto.lastre), attorno: luogo }, largo, alto) : new THREE.PlaneGeometry(largo, alto), mat);
         if (!state.v4) floor.rotation.x = -Math.PI / 2;
         floor.receiveShadow = QUALITA === 'alta';
@@ -1797,8 +1820,10 @@
       mapGroup.add(grid);
 
       let arrediVivi = null;
+      const muri = stanze ? mettiStanze(mappa, stanze) : [];
       if (kit) {
-        const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6, vista: state.v4 ? (state.giro ? 'ovest' : 'sud') : null, specchio: state.v4 ? quotaPozza(amb.pericolo) : 0 });
+        const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6, vista: state.v4 ? (state.giro ? 'ovest' : 'sud') : null, specchio: state.v4 ? quotaPozza(amb.pericolo) : 0 })
+          .filter((p) => !stanze || (Math.abs(p.x) < halfW && Math.abs(p.z) < halfH)); // fuori dalle stanze non c'è niente: è tutto nero
         if (state.v4 && viva && viva.foto && root.SQ_LUOGHI4) posaSulTerreno(posti, stratoIdx, mappa);
         const tex = new THREE.Texture(kit.atlante);
         tex.anisotropy = 2;
@@ -1847,9 +1872,36 @@
         lightGroup.add(light);
       }
 
-      if (viva) viva.mappa(arrediVivi, cols, rows);
+      if (viva) viva.mappa(arrediVivi, cols, rows, muri);
       renderer.shadowMap.needsUpdate = true;
       lightGroup.children.forEach((luce, i) => { luce.visible = i < LIVELLI[regola.livello].luci && !viva; });
+      requestRender();
+    }
+
+    /* muri, porte e cose delle stanze scoperte, più il nero sopra quelle che non lo sono ancora */
+    function mettiStanze(mappa, l) {
+      const { cols, rows } = mappa, tela = new THREE.CanvasTexture(E3().tela(isMobile ? 64 : 128));
+      tela.anisotropy = 4;
+      const mat = S4().vesteScena(new THREE.MeshLambertMaterial({ map: tela, transparent: true }), { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva });
+      const mesh = new THREE.Mesh(E3().geometria(THREE, mappa, l), mat);
+      if (viva) viva.materie(mesh.geometry, tela.image, true);
+      mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
+      mesh.frustumCulled = false;
+      mapGroup.add(mesh, E3().coperchi(THREE, mappa, l));
+      return [mesh];
+    }
+    /* si apre una porta: la mappa si ridisegna e il nero sopra la stanza nuova si dissolve */
+    function aggiornaLuogo(l) {
+      const prima = state.luogo;
+      state.luogo = l || null;
+      if (!aStanze() || !prima || E3().firma(prima) === E3().firma(l)) return;
+      const kit = arredi() && arredi().pronto(state.strato, veste());
+      costruisciMappa(state.mappa, state.strato, kit);
+      const velo = RID ? null : E3().velo(THREE, state.mappa, prima, l);
+      // la vista si allarga fino a comprendere la stanza nuova
+      const chi = state.turnoId && state.tokenEntries.get(state.turnoId), q = inquadrato();
+      state.centra = { daX: state.panX, daZ: state.panZ, aX: chi ? chi.targetX : q.x, aZ: chi ? chi.targetZ : q.z, daZoom: state.zoom, aZoom: state.zoomManuale ? 0 : zoomAdatto(), start: performance.now(), ms: RID ? 0 : 700 };
+      if (velo) { mapGroup.add(velo); state.svelo = { velo, start: performance.now() }; }
       requestRender();
     }
 
@@ -1876,9 +1928,10 @@
       const origine = attivo ? { x: attivo.x, y: attivo.y } : null;
       const sel = opz && opz.selezione && Number.isFinite(opz.selezione.x) ? opz.selezione : null;
       state.utili = { mov: celleMovimento || [], att: celleAttacco || [], sel };
-      const pericolo = (opz && opz.pericolo) || [], oggetti = (opz && opz.oggetti) || [], meta = (opz && opz.meta) || [];
+      const pericolo = (opz && opz.pericolo) || [], oggetti = (opz && opz.oggetti) || [], meta = (opz && opz.meta) || [], segnali = aStanze() ? E3().segnali(state.luogo) : [];
       const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '')
-        + '|m' + meta.map((c) => c.x + ',' + c.y).join(' ') + '|p' + pericolo.map((c) => c.x + ',' + c.y).join(' ') + '|o' + oggetti.map((o) => o.id + (o.scelto ? '!' : '')).join(' ');
+        + '|m' + meta.map((c) => c.x + ',' + c.y).join(' ') + '|p' + pericolo.map((c) => c.x + ',' + c.y).join(' ') + '|o' + oggetti.map((o) => o.id + (o.scelto ? '!' : '')).join(' ')
+        + '|l' + segnali.map((o) => o.id + (o.forte ? '!' : '')).join(' ');
       if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
       state.chiaveCelle = chiave;
       disposeGroup(highlightGroup);
@@ -1927,6 +1980,10 @@
         if (o.scelto) riempi(o.zona, 0xd9a24a, 0.3, cols, rows);
         disegnaConfine(o.celle, cols, rows, { colore: 0xe6b35c, opacita: 0.95, spesso: 0.06 });
         disegnaConfine(o.zona, cols, rows, { colore: 0xe6b35c, opacita: o.scelto ? 0.95 : 0.5, spesso: 0.05, tratteggio: true });
+      }
+      for (const o of segnali) {
+        if (o.forte) riempi(o.celle, o.colore, 0.16, cols, rows);
+        disegnaConfine(o.celle, cols, rows, { colore: o.colore, opacita: o.forte ? 0.95 : 0.6, spesso: o.forte ? 0.07 : 0.045, tratteggio: !o.forte });
       }
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
@@ -2244,7 +2301,7 @@
       if (idTurno && idTurno !== state.turnoId) {
         const e = state.tokenEntries.get(idTurno);
         const rect = renderer.domElement.getBoundingClientRect();
-        if (e && rect.width && fuoriQuadro(posizioneSchermo(idTurno), rect)) {
+        if (e && rect.width && (aStanze() || fuoriQuadro(posizioneSchermo(idTurno), rect))) {
           state.centra = { daX: state.panX, daZ: state.panZ, aX: e.targetX, aZ: e.targetZ, start: performance.now(), ms: RID ? 0 : CENTRA_MS };
         }
       }
@@ -2564,7 +2621,7 @@
         const scale = (frustumSize / state.zoom) / (containerEl.clientHeight || 320);
         if (state.v4) {
           const a = S4().assi(state.giro);
-          const ky = scale / S4().SIN;
+          const ky = scale / Math.sin(inclina());
           state.panX -= dx * scale * a.dx + dy * ky * a.vx;
           state.panZ -= dx * scale * a.dz + dy * ky * a.vz;
         } else if (state.vista === 'iso') {
@@ -2666,6 +2723,7 @@
       caricaMappa,
       aggiornaPedine,
       aggiornaFog,
+      aggiornaLuogo,
       evidenziaCelle,
       posizioneSchermo,
       gesto: mostraGesto,

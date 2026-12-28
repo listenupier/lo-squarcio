@@ -34,10 +34,10 @@
 
   /* ---- Costruttore di blocchi: spigoli smussati in alto, così la luce li disegna ---- */
   function cantiere() {
-    const pos = [], nor = [], uv = [], ind = [];
+    const pos = [], nor = [], uv = [], ind = [], lume = [], C = { acceso: 0 };
     const faccia = (p, n, t) => {
       const v = pos.length / 3, u0 = ((t % LATO) + 0.06) / LATO, v0 = (Math.floor(t / LATO) + 0.06) / LATO, q = 0.88 / LATO;
-      p.forEach((a, i) => { pos.push(...a); nor.push(...n); uv.push(u0 + (i === 1 || i === 2 ? q : 0), 1 - (v0 + (i > 1 ? q : 0))); });
+      p.forEach((a, i) => { lume.push(C.acceso); pos.push(...a); nor.push(...n); uv.push(u0 + (i === 1 || i === 2 ? q : 0), 1 - (v0 + (i > 1 ? q : 0))); });
       ind.push(v, v + 1, v + 2, v, v + 2, v + 3);
     };
     /* centro (x,z), base y, misure l×h×p, giro r attorno a y, smusso s */
@@ -51,7 +51,7 @@
         if (a > 0) faccia([P(A[0], H - a, A[1]), P(B[0], H - a, B[1]), P(E[0], H, E[1]), P(C[0], H, C[1])], N(m[0] * k, k, m[1] * k), t);
       }
     }
-    return { blocco, pos, nor, uv, ind };
+    return Object.assign(C, { blocco, pos, nor, uv, ind, lume });
   }
 
   /* ---- Le cose ----  c = cantiere, (x,z) centro, r = dado, l = quante caselle prende in larghezza */
@@ -115,6 +115,22 @@
     return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
   }
 
+  /* una lanterna per stanza, appesa al muro di fondo e lontana dalle cose. Luce vera solo alle ultime scoperte: di più il telefono non regge */
+  const LUMI = 4;
+  function lanterna(mappa, L, k) {
+    const { cols, rows, stanze, celle } = mappa, qui = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (camera(stanze, x, y) === k) qui.push({ x, y });
+    const alta = Math.min(...qui.map((q) => q.y)), mx = qui.reduce((t, q) => t + q.x, 0) / qui.length;
+    const cose = new Set([...L.punti, ...(L.scelte || []), L.guida, L.meta].filter(Boolean).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
+    return qui.filter((q) => q.y === alta && !celle[q.y][q.x] && !cose.has(q.x + ',' + q.y) && !/\d/.test(camera(stanze, q.x, q.y - 1) || '')).sort((a, b) => Math.abs(a.x - mx) - Math.abs(b.x - mx))[0] || null;
+  }
+  /* la parte di mappa da inquadrare: le stanze scoperte coi loro muri. Cresce man mano che si aprono le porte */
+  function quadro(mappa, l) {
+    let a = 99, b = 99, c = 0, d = 0;
+    for (let y = 0; y < mappa.rows; y++) for (let x = 0; x < mappa.cols; x++) if (nota(l, mappa.stanze, x, y)) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x + 1); d = Math.max(d, y + 1); }
+    return { cols: Math.max(8, c - a), rows: Math.max(6, d - b + 0.7), x: (a + c - mappa.cols) / 2, z: (b + d - 0.7 - mappa.rows) / 2 }; // un po' di posto in fondo per le teste
+  }
+
   function costruisci(mappa, l) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], c = cantiere(), r = dado(mappa.id), { cols, rows, stanze } = mappa;
     const X = (x) => x - (cols - 1) / 2, Z = (y) => y - (rows - 1) / 2;
@@ -151,17 +167,26 @@
       const x = q.reduce((t, k) => t + X(k.x), 0) / q.length, z = q.reduce((t, k) => t + Z(k.y), 0) / q.length;
       (FORME[forma] || FORME.cassa)(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
     };
-    for (const p of [...L.punti, ...(L.scelte || []), L.guida, L.meta].filter(Boolean)) metti(p, p.forma);
+    for (const p of [...L.punti, ...(L.scelte || []), L.guida, L.meta].filter(Boolean)) metti(p, p.forma || p.id);
     metti(L.botola, 'botola');
+    for (const k of l.scoperte.slice(-LUMI)) {
+      const q = lanterna(mappa, L, k);
+      if (!q) continue;
+      const x = X(q.x), z = Z(q.y) - 0.5;
+      c.blocco(x, 0.3, z + 0.05, 0.1, 0.24, 0.08, FERRO, 0, 0.01); c.blocco(x, 0.5, z + 0.14, 0.05, 0.05, 0.22, FERRO, 0, 0.01);
+      c.blocco(x, 0.5, z + 0.2, 0.2, 0.05, 0.2, FERRO, 0, 0.02);
+      c.acceso = 255; c.blocco(x, 0.55, z + 0.2, 0.13, 0.17, 0.13, CARTA, 0, 0.03); c.acceso = 0;
+      c.blocco(x, 0.72, z + 0.2, 0.19, 0.05, 0.19, FERRO, 0, 0.03);
+    }
     return c;
   }
   function geometria(THREE, mappa, l) {
-    const c = costruisci(mappa, l), g = new THREE.BufferGeometry(), n = c.pos.length / 3;
+    const c = costruisci(mappa, l), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(c.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(c.nor, 3));
     g.setAttribute('liscia', new THREE.Float32BufferAttribute(c.nor, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(c.uv, 2));
-    g.setAttribute('lume', new THREE.BufferAttribute(new Uint8Array(n), 1, true));
+    g.setAttribute('lume', new THREE.BufferAttribute(new Uint8Array(c.lume), 1, true));
     g.setIndex(c.ind);
     return g;
   }
@@ -172,7 +197,7 @@
     const mx = cols / 2, mz = rows / 2, f = FUORI, basso = 0.03;
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!nota(l, stanze, x, y)) {
       // sul bordo il nero copre anche il muro di fuori
-      piano(x - mx - (x ? 0 : f), y - mz - (y ? 0 : f), x + 1 - mx + (x === cols - 1 ? f : 0), y + 1 - mz + (y === rows - 1 ? f : 0), ALTO * 0.5);
+      piano(x - mx - (x ? 0 : f), y - mz - (y ? 0 : f), x + 1 - mx + (x === cols - 1 ? f : 0), y + 1 - mz + (y === rows - 1 ? f : 0), basso);
     }
     piano(-mx - M, -mz - M, mx + M, -mz - f, basso); piano(-mx - M, mz + f, mx + M, mz + M, basso);
     piano(-mx - M, -mz - f, -mx - f, mz + f, basso); piano(mx + f, -mz - f, mx + M, mz + f, basso);
@@ -185,7 +210,32 @@
     return m;
   }
 
-  const SQ_ESPLORA3D = { ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
+  /* il nero che se ne va: solo sulle caselle scoperte adesso */
+  function velo(THREE, mappa, prima, dopo) {
+    const { cols, rows, stanze } = mappa, pos = [], ind = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      if (nota(prima, stanze, x, y) || !nota(dopo, stanze, x, y)) continue;
+      const v = pos.length / 3, a = x - cols / 2, b = y - rows / 2, h = ALTO + 0.06;
+      pos.push(a, h, b + 1, a + 1, h, b + 1, a + 1, h, b, a, h, b);
+      ind.push(v, v + 1, v + 2, v, v + 2, v + 3);
+    }
+    if (!ind.length) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(ind);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x050506, transparent: true, depthWrite: false }));
+    m.renderOrder = 5;
+    return m;
+  }
+  /* che cosa si può toccare: ottone le cose, osso le porte chiuse, rosso la botola quando sta per aprirsi */
+  function segnali(l) {
+    const out = l.cose.map((o) => ({ id: o.id, celle: o.celle, colore: 0xe6b35c, forte: o.segnato }));
+    for (const p of l.porte) if (p.vista && !p.aperta) out.push({ id: 'porta' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0xe9e2c8, forte: false });
+    if (l.botola) out.push({ id: 'botola', celle: [{ x: l.botola.x, y: l.botola.y }], colore: 0xff4a4a, forte: l.botola.acceso });
+    return out.filter((o) => o.id !== 'botola' || o.forte);
+  }
+
+  const SQ_ESPLORA3D = { velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
   if (typeof module !== 'undefined') module.exports = SQ_ESPLORA3D;
   else root.SQ_ESPLORA3D = SQ_ESPLORA3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
