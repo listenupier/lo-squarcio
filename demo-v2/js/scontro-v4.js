@@ -104,6 +104,8 @@
   function iconaPotere(k, nome) {
     const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca' }[String(k || '').split(':')[0]];
     if (dove) return `<img class="sv4-ico" src="art/icone/menu/${dove}.svg" alt="" width="24" height="24">`;
+    const dono = (root.SQ_DONI5E || (typeof require === 'function' ? require('./dnd5e/doni5e.js') : null))?.def(String(k || '').slice(4));
+    if (dono) return `<img class="sv4-ico" src="${ICO_POT}${dono.icona}.svg" alt="" width="24" height="24">`;
     const id = String(k || '').replace(/^[a-z]+:/, '').replace(/_/g, '-');
     const inc = slug(nome);
     /* alcuni poteri hanno un id corto nel motore (impeto, mani, raffica): vale il nome mostrato */
@@ -181,18 +183,22 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     const puoColpire = (r.azione || r.attacchiRimasti > 0) && (v.celleAttacco || []).length > 0;
     const premuto = (k) => `aria-pressed="${v.modo === k}"`;
     const mano = (v.armi || []).find((a) => a.mano);
-    const inVista = div.prioritarie.length > 0 && div.prioritarie.length <= POTERI_IN_VISTA;
+    // l'abilità speciale è la firma del personaggio: sempre in vista, subito dopo l'arma
+    const doni = div.prioritarie.filter((a) => a.dono).map((a) => (a.ok ? a : { ...a, d: 'usata, torna al prossimo giro' }));
+    const altri = div.prioritarie.filter((a) => !a.dono);
+    const inVista = altri.length > 0 && altri.length <= POTERI_IN_VISTA;
     return `<div class="sv4-lista">
 ${luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : ''}
 ${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
+${doni.length ? `<span class="sv4-tel-pot sv4-dono">${pannelloPoteri({ prioritarie: doni }, v)}</span>` : ''}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
 ${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}
-${inVista ? `<span class="sv4-tel-pot">${pannelloPoteri(div, v)}</span>` : div.prioritarie.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : ''}
+${inVista ? `<span class="sv4-tel-pot">${pannelloPoteri({ prioritarie: altri }, v)}</span>` : altri.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : ''}
 ${div.manovre.length ? voce('s5e_pannello:altro', { k: 'altro', t: 'Altro' }, true) : ''}
 ${zaino}
-</div>${luogo.length || div.prioritarie.length ? `<div class="sv4-pc-pot"><b>${luogo.length ? 'Qui' : 'Poteri'}</b>${pannelloPoteri({ prioritarie: luogo.concat(div.prioritarie) }, v)}</div>` : ''}${fine}`;
+</div>${luogo.length || div.prioritarie.length ? `<div class="sv4-pc-pot"><b>${luogo.length ? 'Qui' : 'Poteri'}</b>${pannelloPoteri({ prioritarie: luogo.concat(doni, altri) }, v)}</div>` : ''}${fine}`;
   }
 
   function menu(ctx) {

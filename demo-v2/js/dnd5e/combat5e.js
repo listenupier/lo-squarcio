@@ -12,6 +12,7 @@
   const EC = isNode ? require('./ecomante5e.js') : root.SQ_ECOMANTE5E;
   const MG = isNode ? require('./magia5e.js') : root.SQ_MAGIA5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
+  const DO = isNode ? require('./doni5e.js') : root.SQ_DONI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
   const SP = isNode ? require('./armi-speciali5e.js') : root.SQ_SPECIALI5E;
 
@@ -93,6 +94,7 @@
   // il turno appena cominciato di una creatura. Velocità: movimento doppio e un attacco in più con l'azione
   function turnoDi(c) {
     const t = nuovoTurno(c);
+    if (CO.ha(c, 'slancio')) DO.piuPassi(t); // un compagno gli ha dato il passo (doni5e.js)
     const meno = Math.min(t.movimento, SP.passiInMeno(c));
     if (meno) { t.movimento -= meno; t.movimentoTot -= meno; }
     return CO.ha(c, 'velocizzato') ? { ...t, movimento: t.movimento * 2, movimentoTot: t.movimento * 2, attaccoVeloce: true } : t;
@@ -179,7 +181,7 @@
       emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'si ritira', testo: `${att.nome} manca (${r.tot}), ma stringe i denti e ritira.` });
       r = DN.tiraAttacco(att, bers, attacco, { creature: lista(s), mappa: s.mappa, rng });
     }
-    PV.dopoAttacco(att, r);
+    PV.dopoAttacco(att, r, bers);
     RP.dopoTiro(att, bers);
     SP.dopoTiro(att, bers, attacco);
     if (reazioneScudo(s, bers, r, eventi)) r = { ...r, colpito: false, danni: 0, ca: r.ca + 5 };
