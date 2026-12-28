@@ -458,6 +458,7 @@
     if (costoPrev > 0) {
       emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, da: partenza, via, testo: `${c.nome} si muove.` });
     }
+    if (via.length) ES.calpesta(s, c, via, eventi, rng, { emetti, ferisci });
     spostaSeSovrapposto(s, c);
     verificaPrese(s, eventi);
     controllaFine(s, eventi);
@@ -882,6 +883,10 @@
         return ES.parla(s, c, mossa, eventi, rng, { emetti, ok, ko });
       case 'indizio':
         return ES.indizio(s, c, mossa, eventi, rng, { emetti, ok, ko });
+      case 'stacca':
+      case 'appicca':
+      case 'secchio':
+      case 'spegni':
       case 'copri':
       case 'cura':
       case 'occhi':
@@ -889,7 +894,9 @@
       case 'sbarra':
       case 'assisti':
       case 'respira':
-        return ES.gesto(s, c, mossa, eventi, rng, { emetti, ok, ko });
+        return ES.gesto(s, c, mossa, eventi, rng, { emetti, ferisci, ok, ko });
+      case 'umore':
+        return ES.faUmore(s, c, eventi, rng, { emetti, ferisci, ok, ko });
       case 'annuncia':
         return ST.annuncia(s, c, eventi, { emetti, ok, ko });
       case 'colpo_annunciato':

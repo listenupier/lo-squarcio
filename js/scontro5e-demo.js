@@ -261,7 +261,7 @@
       }
       // luoghi a stanze: il gesto rimasto serve a non spaventarsi, poi a rimettersi in sesto
       if (mio() && s.esplora && (s.turno.gesto || s.turno.azione)) {
-        const g = ES.gesti(s, c), quale = ['copri', 'occhi', 'cura', 'respira'].map((t) => g.find((x) => x.tipo === t)).find(Boolean);
+        const g = ES.gesti(s, c), quale = ['spegni', 'copri', 'occhi', 'cura', 'respira'].map((t) => g.find((x) => x.tipo === t)).find(Boolean);
         if (quale) fai({ tipo: quale.tipo, id: quale.id });
       }
       if (mio() && s.turno.azione) fai({ tipo: 'schivata' });
@@ -826,6 +826,10 @@
     respira: ['Riprendi fiato', '+5 Eco, una volta sola'],
     copri: ['Copri quella cosa', 'non farà più paura a nessuno'],
     cura: ['Cura', 'allarme +1'],
+    stacca: ['Stacca la lanterna', 'fa luce dove vai, qui resta buio'],
+    appicca: ['Tira la lanterna', '1d8 + fuoco che resta'],
+    secchio: ['Riempi il secchio', 'per spegnere il fuoco'],
+    spegni: ['Soffoca il fuoco', 'Destrezza 12, o ti bruci'],
     occhi: ['Abbassa gli occhi', 'due dadi contro la paura a fine giro']
   };
   function azioniDisponibili(s, c) {
@@ -855,7 +859,7 @@
     for (const o of ST.elenco(s, c).filter((x) => x.vicino)) out.unshift({ k: 'ogg:' + o.id, n: o.nome, ok: o.ok, oggetto: true, bonus: o.bonus, d: o.bersagli.length ? `ora colpisce ${o.bersagli.length === 1 ? o.bersagli[0].nome : o.bersagli.length}` : 'ora non colpisce nessuno', desc: o.breve });
     if (s.esplora) {
       const puoGesto = az || s.turno.gesto;
-      for (const g of ES.gesti(s, c)) out.unshift({ k: `ges:${g.tipo}:${g.id}`, n: GESTI_NOMI[g.tipo][0], ok: puoGesto, luogo: true, d: GESTI_NOMI[g.tipo][1], ...(g.che ? { n: g.id === c.id ? `Togli ${g.che}` : `Aiuta ${g.chi}`, d: `via ${g.che}, allarme +1` } : {}), ...(g.nome ? { n: g.nome } : {}) });
+      for (const g of ES.gesti(s, c)) out.unshift({ k: `ges:${g.tipo}:${g.id}`, n: GESTI_NOMI[g.tipo][0], ok: puoGesto, luogo: true, d: GESTI_NOMI[g.tipo][1], ...(g.che ? { n: g.id === c.id ? `Togli ${g.che}` : `Aiuta ${g.chi}`, d: `via ${g.che}, allarme +1` } : {}), ...(g.nome ? { n: g.nome } : {}), ...(g.d ? { d: g.d } : {}) });
       for (const o of ES.cose(s).filter((x) => ES.accanto(c, x.celle)).reverse()) {
         const si = puoGesto && (o.tipo !== 'meta' || o.pronta);
         if (o.tipo === 'punto') out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: `con calma: ${perCento(ES.probabile(c, o, s))}` }, { k: 'fre:' + o.id, n: 'Rovista in fretta', ok: si, luogo: true, d: 'sicuro, ma allarme +2' });
