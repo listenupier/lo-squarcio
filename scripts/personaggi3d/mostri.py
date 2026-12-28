@@ -13,7 +13,7 @@ ly = lambda z, k: Pc(*zip(*k))(z)
 MOSTRI = {
     'harkul': dict(metri=2.05, massa=.06, muscoli=1., vecchio=.25, statura=1.32, pugni=.22,
                    det={'armslegs/x-hand-fingers-length-incr': 1., 'armslegs/x-hand-fingers-diameter-incr': .5, 'neck/neck-scale-vert-incr': .8, 'torso/torso-vshape-incr': .7},
-                   lungo=dict(braccio=1.42, avamb=1.52, mano=1.42, testa=1.16, busto=1.10, coscia=.98, gamba=1.0, piede=1.34), grosso=dict(braccio=1.12, avamb=1.24, coscia=.94, gamba=.92, bacino=.90, busto=1.10)),
+                   lungo=dict(braccio=1.78, avamb=1.92, mano=1.55, testa=1.55, busto=1.22, coscia=1.02, gamba=1.16, piede=1.45), grosso=dict(braccio=1.0, avamb=1.12, coscia=.84, gamba=.72, bacino=.74, busto=1.16)),
     'sodd': dict(metri=2.4, massa=.95, muscoli=1., vecchio=.2, statura=1.62, pugni=1., det={'neck/neck-scale-horiz-incr': 1., 'torso/torso-vshape-incr': 1.},
                  lungo=dict(braccio=1.44, avamb=1.50, mano=1.45, testa=1.18, busto=1.0, coscia=.72, gamba=.70, piede=1.2), grosso=dict(braccio=1.42, avamb=1.62, coscia=1.10, gamba=1.10, bacino=1.10, busto=1.22)),
     'gruvar': dict(metri=3.0, massa=.80, muscoli=1., vecchio=.3, statura=2.0, pugni=.55, det={'neck/neck-scale-horiz-incr': 1., 'torso/torso-vshape-incr': 1.},
@@ -97,7 +97,7 @@ def artigli():
     for L, l in (('S', '.L'), ('D', '.R')):
         for f in range(1, 6):
             n = f'toe{f}-{2 if f == 1 else 3}{l}'; b = U.giunto(N.RIF, n, 'tail'); a = U.giunto(N.RIF, n); d = (b - a) / np.linalg.norm(b - a); k = 1.25 if f == 1 else 1; metti(D.corno([b - d * .12, b + d * .12 + [0, .05, 0], b + d * .40, b + d * .55 + [0, -.16, 0]], [.075 * k, .09 * k, .05, .005], 7, 6), 'piede' + L, b)
-    for y in np.linspace(2.4, 6.9, 12): v = V[(np.abs(V[:, 0]) < .3) & (np.abs(V[:, 1] - y) < .25) & (N.N_PELLE[:, 2] < -.3)]; o = np.array([0, y, v[:, 2].min()]); h = .30 + .34 * np.sin((y - 2.4) / 4.5 * np.pi); metti(D.corno([o + [0, 0, .18], o + [0, .06, -h * .5], o + [0, .22, -h]], [.17, .12, .006], 6, 6, piatto=1.5), ('busto', 'bacino'), o)
+    for y in np.linspace(2.4, 6.9, 12): v = V[(np.abs(V[:, 0]) < .3) & (np.abs(V[:, 1] - y) < .25) & (N.N_PELLE[:, 2] < -.3)]; o = np.array([0, y, v[:, 2].min()]); h = .55 + 1.15 * np.sin((y - 2.4) / 4.5 * np.pi); metti(D.corno([o + [0, 0, .18], o + [0, .06, -h * .5], o + [0, .22, -h]], [.22, .15, .006], 6, 7, piatto=1.5), ('busto', 'bacino'), o)
     P, UV, F = N.unisci(pz); im = pelle_im(); L = 1024; k = slice(int(.62 * L), int(.80 * L)); im[k, :512] = np.uint8(im[k, :512] * .62); return dict(R=np.concatenate(R), W=np.concatenate(W), O=np.concatenate(O), S=N.S, togli=set(), UV=UV, F=F, foto=None, pesi=np.concatenate(Q), quadro=im)
 
 
