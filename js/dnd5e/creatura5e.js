@@ -106,6 +106,7 @@
       sanMax: Number.isFinite(pg.sanMax) ? pg.sanMax : Math.min(100, ((pg.stats && pg.stats.SAG) || 10) * 5),
       follieIndefinite: [...(pg.follieIndefinite || [])],
       stigmi: [...(pg.stigmi || [])],
+      ...((pg.ferite || []).length ? { ferite: [...pg.ferite] } : {}),
       ref: pg
     })), pg), pg), pg);
   }

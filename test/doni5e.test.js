@@ -44,7 +44,7 @@ test('Dare il passo: due caselle, subito a sé e al prossimo turno a un compagno
   assert.equal(CB.attivo(z.s).id, 'Bea'); assert.equal(z.s.turno.movimento, z.b.vel + 2);
   CB.azione(z.s, { tipo: 'fine' }, { rng: () => 0.5 }); assert.equal(CO.ha(z.b, 'slancio'), false);
 });
-test('Voce calma: ridà Sanità senza superare il massimo, toglie la paura, tre volte a scontro', () => {
+test('Voce calma: ridà Eco senza superare il massimo, toglie la paura, tre volte a scontro', () => {
   const q = scena('dono_voce'); q.b.san = q.b.sanMax - 1; CO.aggiungi(q.b, 'spaventato'); q.usa('Bea');
   assert.equal(q.b.san, q.b.sanMax); assert.equal(CO.ha(q.b, 'spaventato'), false);
   for (let i = 0; i < 2; i++) { q.s.round++; assert.equal(q.usa('Bea').ok, true); }

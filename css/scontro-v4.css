@@ -122,10 +122,10 @@
  .sv4-azioni .sv4-pan-h{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
  .sv4-azioni .sv4-pan-h b{font:400 20px var(--sv-t)}
  .sv4-lista{flex-direction:column;align-items:stretch;gap:0;overflow:auto}
- .sv4-voce{min-height:44px;font-size:17px!important;border-bottom:1px solid var(--sv-linea)!important;padding:0 2px!important}
+ .sv4-voce{min-height:48px;font-size:17px!important;border-bottom:1px solid var(--sv-linea)!important;padding:0 2px!important}
  .sv4-pot{padding:4px 2px!important}
  .sv4-indietro{justify-content:center;border-bottom:0!important}
- .sv4-fine{min-width:0;width:100%;min-height:46px;margin-top:6px;font-size:21px!important;padding:0 12px!important}
+ .sv4-fine{min-width:0;width:100%;min-height:48px;margin-top:4px;font-size:21px!important;padding:0 12px!important}
  .sv4-piede{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:12px;min-height:0;padding:4px 8px max(4px,env(safe-area-inset-bottom)) 0;border-top:1px solid var(--sv-linea)}
  .sv4-log p{font-size:12px}
  .sv4-tiro{font-size:14px;gap:7px}
@@ -274,7 +274,7 @@
 }
 @media (orientation:landscape) and (max-height:560px){
  :root[data-ui=aaa] .sv4 .sv4-tel-pot{display:contents}
- :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:44px!important}
+ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:48px!important}
  :root[data-ui=aaa] .sv4 .sv4-voce .sv4-ico{width:24px;height:24px}
  :root[data-ui=aaa] .sv4 .sv4-et small{font-size:10px}
  :root[data-ui=aaa] .sv4 .sv4-tel-pot .sv4-et small{display:none}
@@ -482,3 +482,40 @@
 @keyframes cartello-fase{0%{opacity:0;transform:translateY(8px)}12%,82%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cartello-fase{animation:none}}
 @media (orientation:landscape) and (max-height:560px){.sv4-tit .sv4-fasi{justify-content:flex-start} #cartello-fase{right:160px}}
+
+/* ---- due binari uguali: Sangue e Vita in rosso, Paura ed Eco in azzurro ---- */
+:root{--sv-eco:#7fb2e6;--ico-eco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 12C5 5 19 5 23 12 19 19 5 19 1 12Zm11-4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z' fill-rule='evenodd'/%3E%3C/svg%3E");--ico-sangue:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C8 8 4.500 11.500 4.500 15.500a7.500 7.500 0 0 0 15 0C19.500 11.500 16 8 12 1Z'/%3E%3C/svg%3E")}
+#fascia5e .fg-eco[hidden],#fascia5e .fg-san[hidden]{display:none!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-eco>i{background:var(--sv-eco)!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-san{color:var(--sv-eco);font-weight:400}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) :is(.fg-num,.fg-san)::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.15em;vertical-align:-.06em;background:currentColor;-webkit-mask:var(--ico-sangue) center/contain no-repeat;mask:var(--ico-sangue) center/contain no-repeat;font-size:clamp(13px,1.15vw,19px)}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) .fg-num::before{background:#ff6a60}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) .fg-dati .fg-san.fg-san::before{-webkit-mask-image:var(--ico-eco);mask-image:var(--ico-eco)}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-via.fg-paura{left:auto;right:0;color:#9ccbff}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) .fg-pf.fg-pf{background:#e5483b!important}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) .fg-barra{background:#0b0a09!important;box-shadow:0 0 0 1px #0b0a09!important}
+.fg-segni{display:flex;flex-wrap:wrap;gap:2px 8px;font:400 13px/1.25 var(--sv-f,serif)}
+.fg-segni i{font-style:normal;color:#ff9c92}.fg-segni i.mente{color:#9ccbff}
+:root[data-ui=aaa] .sv4 #fascia5e .fg-pg.folle .fg-rt{filter:hue-rotate(170deg) saturate(.7)}
+.sv4-ind{color:#e6b35c}
+.sv4-occhio{display:inline-block;width:24px;height:24px;flex:none;background:var(--sv-eco);-webkit-mask:var(--ico-eco) center/contain no-repeat;mask:var(--ico-eco) center/contain no-repeat}
+.sv4-scopo-t{font:400 clamp(19px,2vw,28px)/1.3 var(--sv-t)}
+#cartello-fase.di-paura b{color:#9ccbff}#cartello-fase.di-sangue b{color:#ff8a80}
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) .fg-dati{width:70px}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) .fg-riga{justify-content:flex-start;gap:6px!important}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) :is(.fg-num,.fg-san)::before{font-size:11px}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg:has(.fg-san:not([hidden])) .fg-barra{background:#0b0a09!important;box-shadow:0 0 0 1px #0b0a09!important;margin:0 0 2px;overflow:hidden}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-pg:has(.fg-san:not([hidden])) .fg-rt{width:27px!important;height:27px!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-pg:has(.fg-san:not([hidden])) .fg-dati{width:58px;display:block!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-pg:has(.fg-san:not([hidden])) .fg-barra{height:3px!important;margin:0 0 1px!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-pg:has(.fg-san:not([hidden])) .fg-barra.fg-eco.fg-eco{grid-area:3/1/4/3}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-pg:has(.fg-san:not([hidden])){row-gap:1px!important}
+ #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-segni{position:absolute;left:32px;top:10px}
+ .sv4:has(.sv4-fasi) .sv4-ob{width:max-content;max-width:min(340px,42vw)}
+ /* nei luoghi a stanze l'obiettivo sta in alto: il consiglio va in basso, e aspetta se c'è un messaggio */
+ :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:auto!important;bottom:6px!important;left:88px}
+ :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa:has(.arena-msg) .arena-ai.arena-ai{display:none!important}
+ .fg-segni{gap:3px;margin-top:1px}.fg-segni i{width:9px;height:5px;font-size:0;background:#ff6a60}.fg-segni i.mente{background:var(--sv-eco)}
+ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:48px!important}
+}

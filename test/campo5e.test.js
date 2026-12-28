@@ -38,7 +38,7 @@ test('guardia, primo colpo e ferite passano al primo scontro e poi finiscono', (
   assert.equal(d.p0.sveglio, undefined); assert.ok(!CO.ha(d.p1, 'mira')); assert.equal(d.p1.hpTemp, 0);
 });
 
-test('il fuoco calma i due più scossi, la ricerca costa Sanità e non svuota la mente', () => {
+test('il fuoco calma i due più scossi, la ricerca costa Eco e non svuota la mente', () => {
   const S = campo(3), [a, b, c] = ['p0', 'p1', 'p2'].map((k) => S.pgs[k]);
   a.san = 20; b.san = b.sanMax; c.san = 10;
   CA.scegli(S, a, 'fuoco'); assert.equal(a.san, 26); assert.equal(c.san, 16); assert.equal(b.san, b.sanMax);

@@ -15,7 +15,7 @@ const RAZZE={
   id:'nano',nome:'Nano',ruoloOrlo:'Minatore delle Discenderie',vel:6,scurovisione:18,bonusHpLivello:1,
   skinDefault:'cavatori',
   tratti:[
-   {id:'tempra_nanica',nome:'Tempra Nanica',desc:'+1 Vita massima per livello; i veleni ti fanno metà danni e resisti meglio all’avvelenamento (tiri due dadi e tieni il migliore).'},
+   {id:'tempra_nanica',nome:'Tempra Nanica',desc:'+1 Vita massima per livello; i veleni ti tolgono metà Sangue e resisti meglio all’avvelenamento (tiri due dadi e tieni il migliore).'},
    {id:'percezione_pietra',nome:'Occhi di miniera',desc:'Al buio vedi più lontano degli altri.'}
   ]
  },
@@ -40,7 +40,7 @@ const RAZZE={
   id:'tiefling',nome:'Tiefling',ruoloOrlo:'Segnato dal Baratro',vel:6,scurovisione:18,bonusHpLivello:0,
   skinDefault:'falenidi',
   tratti:[
-   {id:'res_fuoco',nome:'Resistenza Infernale',desc:'Il fuoco ti fa metà danni.'},
+   {id:'res_fuoco',nome:'Resistenza Infernale',desc:'Il fuoco ti toglie metà Sangue.'},
    {id:'magia_innata',nome:'Eredità del Fondo',desc:'Sai lanciare Dardo di Fuoco quante volte vuoi, qualunque sia la tua classe.'}
   ]
  },
@@ -65,7 +65,7 @@ const RAZZE={
   skinDefault:'innestati',
   tratti:[
    {id:'soffio_elementale',nome:'Soffio Elementale',desc:'Due volte a scontro, al posto di un attacco: un cono di gelo lungo 3 caselle. 1 dado da 10 di danni (cresce con il livello), metà a chi resiste con la Destrezza.'},
-   {id:'res_elementale',nome:'Resistenza Draconica',desc:'Il freddo ti fa metà danni.'}
+   {id:'res_elementale',nome:'Resistenza Draconica',desc:'Il freddo ti toglie metà Sangue.'}
   ]
  },
  mezzelfo:{
@@ -103,7 +103,7 @@ const CLASSI={
   abilitaScelta:['atletica','intimidire','natura','percezione','sopravvivenza','addestrare_animali'],numAbilita:2,
   armaturaMax:'media',scudo:true,armi:['semplici','da_guerra'],incantatore:null,
   privilegi:[
-   {lv:1,nome:'Ira & Difesa Senza Armatura',desc:'Azione Bonus: i danni fisici ti fanno metà male e fai +2 danni in mischia. Senza armatura la tua Classe Armatura è 10 + bonus di Destrezza + bonus di Costituzione.'},
+   {lv:1,nome:'Ira & Difesa Senza Armatura',desc:'Azione Bonus: i danni fisici ti fanno metà male e fai +2 Sangue in mischia. Senza armatura la tua Classe Armatura è 10 + bonus di Destrezza + bonus di Costituzione.'},
    {lv:2,nome:'Attacco Irruento & Senso del Pericolo',desc:'Negli attacchi di Forza tiri due dadi e tieni il migliore, ma i nemici fanno lo stesso contro di te. Resisti meglio con la Destrezza (due dadi, tieni il migliore).'},
    {lv:3,nome:'Cammino del Berserker',desc:'Danno extra in Ira durante il turno.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
@@ -195,7 +195,7 @@ const CLASSI={
    {lv:3,nome:'Tradizione (Invocazione)',desc:'Proteggi gli alleati dagli effetti ad area dei tuoi incantesimi di Invocazione.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Incantesimi Lv 3 & Trucchetti ×2',desc:'Sblocchi Palla di Fuoco e Controincantesimo.'},
-   {lv:6,nome:'Trucchetti Potenziati',desc:'I tuoi trucchetti fanno metà danni anche a chi riesce a resistere.'},
+   {lv:6,nome:'Trucchetti Potenziati',desc:'I tuoi trucchetti tolgono metà Sangue anche a chi riesce a resistere.'},
    {lv:8,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:10,nome:'Invocazione Potenziata',desc:'Aggiungi il bonus di Intelligenza ai danni degli incantesimi di Invocazione.'},
    {lv:12,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'}
@@ -238,7 +238,7 @@ const CLASSI={
   abilitaScelta:['arcano','indagare','inganno','intuizione','medicina','percezione','religione','storia'],numAbilita:2,
   armaturaMax:'leggera',scudo:false,armi:['semplici'],incantatore:null,
   privilegi:[
-   {lv:1,nome:'Voci & Sussurro',desc:'Attacchi con la voce dei morti e paghi i poteri con le Voci di chi cade, o con la tua Sanità.'},
+   {lv:1,nome:'Voci & Sussurro',desc:'Attacchi con la voce dei morti e paghi i poteri con le Voci di chi cade, o con il tuo Eco.'},
    {lv:3,nome:'Falso compagno',desc:'Un nemico colpisce chi gli sta accanto.'},
    {lv:4,nome:'Aumento Caratteristica',desc:'+2 a una caratteristica o +1 a due.'},
    {lv:5,nome:'Coro dei caduti',desc:'Tutti i morti gridano insieme: danni psichici in un’area. Il Sussurro tira 2 dadi.'},
@@ -341,7 +341,7 @@ const EFFETTI_MAGICI={
  guidato:{id:'guidato',nome:'Guidato',desc:'Aggiunge 1 dado da 4 alla prossima prova di abilità.'},
  velocizzato:{id:'velocizzato',nome:'Velocizzato',desc:'Movimento doppio, +2 alla Classe Armatura, Vantaggio ai tiri di Destrezza per resistere, un attacco in più.'},
  silenziato:{id:'silenziato',nome:'Silenziato',desc:'Non può preparare colpi annunciati. Alla fine del suo turno può liberarsi con la Saggezza.'},
- segnato:{id:'segnato',nome:'Segnato',desc:'Chi lo ha segnato gli fa 1 dado da 6 di danni in più a ogni colpo.'},
+ segnato:{id:'segnato',nome:'Segnato',desc:'Chi lo ha segnato gli fa 1 dado da 6 di Sangue in più a ogni colpo.'},
  scudo_magico:{id:'scudo_magico',nome:'Scudo',desc:'+5 alla Classe Armatura fino al suo prossimo turno.'},
 };
 
@@ -350,7 +350,7 @@ const EFFETTI_MAGICI={
 const D=(f,se)=>({fa:'dado',f,se,per:'arma'});
 const ARMI={
  pugnale:{id:'pugnale',nome:'Pugnale',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'perforante',stat:'DES',proprieta:['accurata','leggera','lancio'],gittata:[4,12],
-  tratto:{n:'Fra le costole',t:'1 dado da 4 di danni in più a chi ha accanto un tuo compagno.',fx:[D(4,'compagno')]}},
+  tratto:{n:'Fra le costole',t:'1 dado da 4 di Sangue in più a chi ha accanto un tuo compagno.',fx:[D(4,'compagno')]}},
  falcetto:{id:'falcetto',nome:'Falcetto',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'tagliente',stat:'DES',proprieta:['accurata','leggera'],
   tratto:{n:'Taglio che non chiude',t:'Chi ferisci sanguina: all’inizio del suo turno perde altra Vita.',fx:[{fa:'sanguina',n:1}]}},
  bastone:{id:'bastone',nome:'Bastone ferrato',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'contundente',stat:'FOR',proprieta:['versatile'],
@@ -362,11 +362,11 @@ const ARMI={
  randello:{id:'randello',nome:'Randello',tipo:'mischia',cat:'semplici',danno:[1,8],dannoTipo:'contundente',stat:'FOR',proprieta:['due_mani'],
   tratto:{n:'Giù',t:'Il primo colpo a segno di ogni scontro getta a terra il nemico.',fx:[{fa:'atterra'}]}},
  lancia:{id:'lancia',nome:'Lancia',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'FOR',proprieta:['lancio','versatile'],gittata:[4,12],
-  tratto:{n:'Rincorsa',t:'1 dado da 6 di danni in più se in questo turno hai fatto almeno 3 passi.',fx:[D(6,'rincorsa')]}},
+  tratto:{n:'Rincorsa',t:'1 dado da 6 di Sangue in più se in questo turno hai fatto almeno 3 passi.',fx:[D(6,'rincorsa')]}},
  ascia_lancio:{id:'ascia_lancio',nome:'Ascia da lancio',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'tagliente',stat:'FOR',proprieta:['leggera','lancio'],gittata:[4,12],
   tratto:{n:'Apre la guardia',t:'Una volta per turno chi ferisci resta scoperto: il prossimo compagno lo attacca con vantaggio.',fx:[{fa:'apre'}]}},
  guanti_ferrati:{id:'guanti_ferrati',nome:'Guanti ferrati',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'contundente',stat:'DES',proprieta:['accurata','leggera'],
-  tratto:{n:'Mani pesanti',t:'Il primo colpo a segno di ogni tuo turno fa 1 dado da 4 di danni in più.',fx:[D(4,'primo')]}},
+  tratto:{n:'Mani pesanti',t:'Il primo colpo a segno di ogni tuo turno fa 1 dado da 4 di Sangue in più.',fx:[D(4,'primo')]}},
  giavellotto:{id:'giavellotto',nome:'Giavellotto',tipo:'distanza',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'FOR',proprieta:['lancio'],gittata:[6,24],
   tratto:{n:'Resta piantato',t:'Chi colpisci nel suo turno fa 2 passi in meno.',fx:[{fa:'rallenta',n:2}]}},
  fionda:{id:'fionda',nome:'Fionda',tipo:'distanza',cat:'semplici',danno:[1,4],dannoTipo:'contundente',stat:'DES',proprieta:['munizioni'],gittata:[8,32],
@@ -374,7 +374,7 @@ const ARMI={
  arco_corto:{id:'arco_corto',nome:'Arco corto',tipo:'distanza',cat:'semplici',danno:[1,6],dannoTipo:'perforante',stat:'DES',proprieta:['due_mani','munizioni'],gittata:[16,64],
   tratto:{n:'Un’altra freccia',t:'Dopo un colpo a segno, il tuo prossimo attacco contro lo stesso nemico ha vantaggio.',fx:[{fa:'incalza'}]}},
  balestra_leggera:{id:'balestra_leggera',nome:'Balestra leggera',tipo:'distanza',cat:'semplici',danno:[1,8],dannoTipo:'perforante',stat:'DES',proprieta:['due_mani','ricarica'],gittata:[16,64],
-  tratto:{n:'Mira appoggiata',t:'1 dado da 4 di danni in più se in questo turno non ti sei mosso.',fx:[D(4,'fermo')]}},
+  tratto:{n:'Mira appoggiata',t:'1 dado da 4 di Sangue in più se in questo turno non ti sei mosso.',fx:[D(4,'fermo')]}},
  spada_corta:{id:'spada_corta',nome:'Spada corta',tipo:'mischia',cat:'da_guerra',danno:[1,6],dannoTipo:'perforante',stat:'DES',proprieta:['accurata','leggera'],
   tratto:{n:'Incalza',t:'Dopo un colpo a segno, il tuo prossimo attacco contro lo stesso nemico ha vantaggio.',fx:[{fa:'incalza'}]}},
  scimitarra:{id:'scimitarra',nome:'Scimitarra',tipo:'mischia',cat:'da_guerra',danno:[1,6],dannoTipo:'tagliente',stat:'DES',proprieta:['accurata','leggera'],
@@ -386,7 +386,7 @@ const ARMI={
  spada_lunga:{id:'spada_lunga',nome:'Spada lunga',tipo:'mischia',cat:'da_guerra',danno:[1,8],dannoTipo:'tagliente',stat:'FOR',proprieta:['versatile'],
   tratto:{n:'Guardia chiusa',t:'Dopo un colpo a segno hai +1 alla Classe Armatura fino al tuo prossimo turno.',fx:[{fa:'in_guardia'}]}},
  ascia_battaglia:{id:'ascia_battaglia',nome:'Ascia da battaglia',tipo:'mischia',cat:'da_guerra',danno:[1,8],dannoTipo:'tagliente',stat:'FOR',proprieta:['versatile'],
-  tratto:{n:'Colpo di grazia',t:'1 dado da 4 di danni in più a chi ha già perso metà della Vita.',fx:[D(4,'ferito')]}},
+  tratto:{n:'Colpo di grazia',t:'1 dado da 4 di Sangue in più a chi ha già perso metà della Vita.',fx:[D(4,'ferito')]}},
  martello_guerra:{id:'martello_guerra',nome:'Martello da guerra',tipo:'mischia',cat:'da_guerra',danno:[1,8],dannoTipo:'contundente',stat:'FOR',proprieta:['versatile'],
   tratto:{n:'Ammacca',t:'Una volta per turno chi colpisci perde 1 di Classe Armatura per tutto lo scontro, fino a 2.',fx:[{fa:'ammacca',n:2}]}},
  mazzafrusto:{id:'mazzafrusto',nome:'Mazzafrusto',tipo:'mischia',cat:'da_guerra',danno:[1,8],dannoTipo:'contundente',stat:'FOR',proprieta:[],
@@ -404,11 +404,11 @@ const ARMI={
  falce_guerra:{id:'falce_guerra',nome:'Falce da guerra',tipo:'mischia',cat:'da_guerra',danno:[1,10],dannoTipo:'tagliente',stat:'FOR',proprieta:['pesante','due_mani','portata'],prezzo:55,
   tratto:{n:'Raccolto',t:'Arriva a 2 caselle. Una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.',fx:[{fa:'ancora'}]}},
  picca:{id:'picca',nome:'Picca',tipo:'mischia',cat:'da_guerra',danno:[1,10],dannoTipo:'perforante',stat:'FOR',proprieta:['pesante','due_mani','portata'],prezzo:45,
-  tratto:{n:'Contro i grossi',t:'Arriva a 2 caselle. 1 dado da 6 di danni in più a capi e nemici grandi.',fx:[D(6,'grande')]}},
+  tratto:{n:'Contro i grossi',t:'Arriva a 2 caselle. 1 dado da 6 di Sangue in più a capi e nemici grandi.',fx:[D(6,'grande')]}},
  balestra_mano:{id:'balestra_mano',nome:'Balestra a mano',tipo:'distanza',cat:'da_guerra',danno:[1,6],dannoTipo:'perforante',stat:'DES',proprieta:['leggera','ricarica'],gittata:[8,32],
   tratto:{n:'A bruciapelo',t:'Tiri senza svantaggio anche con un nemico accanto o da molto lontano.',fx:[{fa:'tiro_pulito'}]}},
  arco_lungo:{id:'arco_lungo',nome:'Arco lungo',tipo:'distanza',cat:'da_guerra',danno:[1,8],dannoTipo:'perforante',stat:'DES',proprieta:['pesante','due_mani','munizioni'],gittata:[30,120],
-  tratto:{n:'Da lontano',t:'1 dado da 4 di danni in più a chi è ad almeno 4 caselle da te.',fx:[D(4,'lontano')]}},
+  tratto:{n:'Da lontano',t:'1 dado da 4 di Sangue in più a chi è ad almeno 4 caselle da te.',fx:[D(4,'lontano')]}},
  arco_composito:{id:'arco_composito',nome:'Arco composito',tipo:'distanza',cat:'da_guerra',danno:[1,8],dannoTipo:'perforante',stat:'FOR',proprieta:['pesante','due_mani','munizioni'],gittata:[20,80],prezzo:50,
   tratto:{n:'Braccia forti',t:'Usa la Forza invece della Destrezza. +2 per colpire chi ha Classe Armatura 15 o più.',fx:[{fa:'fora',n:2}]}},
  balestra_pesante:{id:'balestra_pesante',nome:'Balestra pesante',tipo:'distanza',cat:'da_guerra',danno:[1,10],dannoTipo:'perforante',stat:'DES',proprieta:['pesante','due_mani','ricarica'],gittata:[20,80],
@@ -522,10 +522,10 @@ const ECO_FOLLIA_BREVE=[
 const ECO_FOLLIA_LUNGA=[
  {tiro:1,id:'voce_altrui',nome:'Voce Altrui',desc:'Svantaggio alle prove di Carisma finché non riposi ad Aldrenn.'},
  {tiro:2,id:'fame_lumite',nome:'Fame di Lumite',desc:'Se vedi lumite non raccolta, per ignorarla devi fare almeno 13 con un tiro di Saggezza.'},
- {tiro:3,id:'insonnia',nome:'Insonnia',desc:'Il prossimo Riposo Breve non ti ridà Sanità.'},
+ {tiro:3,id:'insonnia',nome:'Insonnia',desc:'Il prossimo Riposo Breve non ti ridà Eco.'},
  {tiro:4,id:'ombra_storta',nome:'Ombra Storta',desc:'Al primo giro del prossimo scontro vedi un alleato come un nemico (tiro di Saggezza: con almeno 12 lo eviti).'},
  {tiro:5,id:'pelle_cristallo',nome:'Pelle di Cristallo',desc:'+1 alla Classe Armatura, ma se subisci un critico prendi 1 dado da 4 di danni necrotici.'},
- {tiro:6,id:'eco_persistente',nome:'Voce Persistente',desc:'Ogni volta che il dado da 20 fa 1, perdi 3 Sanità.'}
+ {tiro:6,id:'eco_persistente',nome:'Voce Persistente',desc:'Ogni volta che il dado da 20 fa 1, perdi 3 Eco.'}
 ];
 
 /* Background v2 (nomi dal file «Nomi scelti v2»). posizione = dove sta nella storia (Tono e storia). */

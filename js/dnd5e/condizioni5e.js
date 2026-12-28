@@ -82,7 +82,7 @@
     return { ...r, ok: true, leggendaria: true };
   }
 
-  // opts.contro: la condizione da cui ci si difende (alcune razze tirano due dadi). opts.sanita: tiro di Sanità, qui l'umano non spende l'Ispirazione
+  // opts.contro: la condizione da cui ci si difende (alcune razze tirano due dadi). opts.sanita: tiro di Eco, qui l'umano non spende l'Ispirazione
   function tiroSalvezza(c, stat, cd, opts = {}) {
     if ((stat === 'FOR' || stat === 'DES') && FALLISCE_FOR_DES.some((id) => ha(c, id))) {
       return conResistenzaLeggendaria(c, { ok: false, autoFallito: true, tot: 0, tiro: 0 });

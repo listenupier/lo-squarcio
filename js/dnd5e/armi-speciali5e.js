@@ -27,40 +27,40 @@
     /* ---- Di classe ---- */
     ultima_consegna: { n: 'Ultima Consegna', posto: 'arma', base: 'spada_lunga', rar: 2, per: { classe: ['guerriero'] },
       fx: [{ fa: 'portata' }], aff: [dado(6, 'primo')],
-      t: 'La lama spezzata si allunga sulle sue catene: colpisci anche a 2 caselle di distanza.', ta: `il primo colpo di ogni tuo turno fa ${d(6)} di danni in più.` },
+      t: 'La lama spezzata si allunga sulle sue catene: colpisci anche a 2 caselle di distanza.', ta: `il primo colpo di ogni tuo turno fa ${d(6)} di Sangue in più.` },
     argano: { n: 'Argano', posto: 'arma', base: 'ascia_bipenne', rar: 2, per: { classe: ['barbaro'] },
       fx: [{ fa: 'atterra' }], aff: [dado(6, 'rabbia')],
-      t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `quando sei sotto metà Vita ogni colpo fa ${d(6)} di danni in più.` },
+      t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `quando sei sotto metà Vita ogni colpo fa ${d(6)} di Sangue in più.` },
     debito_breve: { n: 'Debito Breve', posto: 'arma', base: 'pugnale', rar: 2, per: { classe: ['ladro'] },
       fx: [{ fa: 'critico', per: 'arma' }], aff: [dado(6, 'illeso')],
-      t: 'Fai un critico con un numero in meno sul dado.', ta: `${d(6)} di danni in più a chi non è ancora stato ferito.` },
+      t: 'Fai un critico con un numero in meno sul dado.', ta: `${d(6)} di Sangue in più a chi non è ancora stato ferito.` },
     lunga_attesa: { n: 'Lunga Attesa', posto: 'arma', base: 'arco_lungo', rar: 2, per: { classe: ['ranger'] },
       fx: [{ fa: 'tiro_pulito' }], aff: [dado(6, 'lontano')],
-      t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: `${d(6)} di danni in più a chi è ad almeno 4 caselle da te.` },
+      t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: `${d(6)} di Sangue in più a chi è ad almeno 4 caselle da te.` },
     voce_ilvane: { n: 'Voce di Ilvane', posto: 'arma', base: 'mazza', rar: 2, per: { classe: ['chierico'] },
       fx: [{ fa: 'cura_colpo', chi: 'compagno', per: 'tutto' }], aff: [{ fa: 'magia_cd', n: 1 }, { fa: 'cura_piu', n: 3 }],
       t: 'Una volta per turno, quando ferisci un nemico, il compagno più ferito vicino a te recupera un po\' di Vita.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e le tue cure ridanno più Vita.' },
     giuramento_brond: { n: 'Giuramento di Brond', posto: 'arma', base: 'martello_guerra', rar: 2, per: { classe: ['paladino'] },
       fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'guardia', n: 1 }, dado(6, 'primo')],
-      t: '+1 alla Classe Armatura finché lo impugni.', ta: `anche i compagni accanto a te hanno +1, e il primo colpo di ogni tuo turno fa ${d(6)} di danni in più.` },
+      t: '+1 alla Classe Armatura finché lo impugni.', ta: `anche i compagni accanto a te hanno +1, e il primo colpo di ogni tuo turno fa ${d(6)} di Sangue in più.` },
     registro_bruciato: { n: 'Registro Bruciato', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['mago'] },
       fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [{ fa: 'magia_cd', n: 1 }, { fa: 'gratis' }],
-      t: 'Le tue magie fanno un po\' di danni in più.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e la prima di ogni scontro non consuma la carica.' },
+      t: 'Le tue magie fanno un po\' di Sangue in più.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e la prima di ogni scontro non consuma la carica.' },
     vena_aperta: { n: 'Vena Aperta', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['stregone'] },
       fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [{ fa: 'critico', per: 'magia' }, dado(6, 'primo', 'magia')],
-      t: 'Le tue magie fanno un po\' di danni in più.', ta: `la prima magia di ogni tuo turno fa ${d(6)} di danni in più, e i critici magici arrivano con un numero in meno sul dado.` },
+      t: 'Le tue magie fanno un po\' di Sangue in più.', ta: `la prima magia di ogni tuo turno fa ${d(6)} di Sangue in più, e i critici magici arrivano con un numero in meno sul dado.` },
     lingua_bronzo: { n: 'Lingua di Bronzo', posto: 'arma', base: 'pugnale', rar: 2, per: { classe: ['ecomante'] },
       fx: [{ fa: 'danno', n: 1, per: 'magia' }], aff: [dado(6, 'primo', 'tutto')],
-      t: 'Le tue magie, e il Sussurro dell\'Ecomante, fanno un po\' di danni in più.', ta: `il primo attacco di ogni tuo turno, Sussurro compreso, fa ${d(6)} di danni in più.` },
+      t: 'Le tue magie, e il Sussurro dell\'Ecomante, fanno un po\' di Sangue in più.', ta: `il primo attacco di ogni tuo turno, Sussurro compreso, fa ${d(6)} di Sangue in più.` },
     mano_tesa: { n: 'Mano Tesa', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['warlock'] },
       fx: [{ fa: 'scorza' }], aff: [{ fa: 'magia_colpire', n: 1 }, dado(6, 'primo', 'magia')],
-      t: 'Quando abbatti un nemico la mano si chiude su di te: Vita temporanea pari a 2 + il tuo livello.', ta: `+1 per colpire con le magie, e la prima di ogni tuo turno fa ${d(6)} di danni in più.` },
+      t: 'Quando abbatti un nemico la mano si chiude su di te: Vita temporanea pari a 2 + il tuo livello.', ta: `+1 per colpire con le magie, e la prima di ogni tuo turno fa ${d(6)} di Sangue in più.` },
     innesto: { n: 'Innesto', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['druido'] },
       fx: [{ fa: 'ricresce', n: 1 }], aff: [{ fa: 'danno', n: 1, per: 'tutto' }, { fa: 'cura_piu', n: 3 }],
-      t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', ta: 'magie, artigli e colpi fanno un po\' di danni in più, e le tue cure ridanno più Vita.' },
+      t: 'All\'inizio del tuo turno, se sei sotto metà Vita, ne recuperi un po\'.', ta: 'magie, artigli e colpi fanno un po\' di Sangue in più, e le tue cure ridanno più Vita.' },
     passo_fasciato: { n: 'Passo Fasciato', posto: 'arma', base: 'bastone', rar: 2, per: { classe: ['monaco'] },
       fx: [{ fa: 'vel', n: 1 }], aff: [{ fa: 'vel', n: 1 }, { fa: 'danno', n: 1, per: 'corpo' }],
-      t: 'Ti muovi di una casella in più.', ta: 'un\'altra casella in più, e ogni tuo colpo da vicino fa un po\' di danni in più, anche quelli a mani nude.' },
+      t: 'Ti muovi di una casella in più.', ta: 'un\'altra casella in più, e ogni tuo colpo da vicino fa un po\' di Sangue in più, anche quelli a mani nude.' },
     corda_muta: { n: 'Corda Muta', posto: 'arma', base: 'stocco', rar: 2, per: { classe: ['bardo'] },
       fx: [{ fa: 'paura_critico' }], aff: [{ fa: 'apre' }, { fa: 'magia_cd', n: 1 }],
       t: 'Chi subisce un tuo critico ha paura: nel suo turno attacca con svantaggio.', ta: 'una volta per turno chi ferisci resta scoperto (il prossimo compagno lo attacca con vantaggio), e alle tue magie si resiste peggio.' },
@@ -68,22 +68,22 @@
     /* ---- Di razza ---- */
     lama_senza_nome: { n: 'Lama senza Nome', posto: 'arma', base: 'spada_lunga', rar: 3, per: { razza: ['umano'] },
       fx: [{ fa: 'colpire', n: 1 }, { fa: 'danno', n: 0, per: 'arma' }], aff: [{ fa: 'ritira', ogni: 'scontro' }, dado(4, 'primo')],
-      t: '+1 per colpire e un po\' di danni in più.', ta: `il primo attacco che sbagli in ogni scontro si ritira da solo, e il primo colpo di ogni turno fa ${d(4)} di danni in più.` },
+      t: '+1 per colpire e un po\' di Sangue in più.', ta: `il primo attacco che sbagli in ogni scontro si ritira da solo, e il primo colpo di ogni turno fa ${d(4)} di Sangue in più.` },
     peso_debito: { n: 'Peso del Debito', posto: 'arma', base: 'martello_guerra', rar: 3, per: { razza: ['nano'] },
       fx: [{ fa: 'atterra' }], aff: [dado(6, 'offeso')],
-      t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `${d(6)} di danni in più a chi ti ha ferito in questo scontro.` },
+      t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `${d(6)} di Sangue in più a chi ti ha ferito in questo scontro.` },
     ramo_esilio: { n: 'Ramo d\'Esilio', posto: 'arma', base: 'arco_lungo', rar: 3, per: { razza: ['elfo'] },
       fx: [dado(4, 'primo')], aff: [{ fa: 'vantaggio', se: 'nuovo' }],
-      t: `Le spine restano dentro: il primo colpo di ogni tuo turno fa ${d(4)} di danni in più.`, ta: 'il tuo primo attacco contro ogni nemico ha vantaggio.' },
+      t: `Le spine restano dentro: il primo colpo di ogni tuo turno fa ${d(4)} di Sangue in più.`, ta: 'il tuo primo attacco contro ogni nemico ha vantaggio.' },
     chiodo_storto: { n: 'Chiodo Storto', posto: 'arma', base: 'spada_corta', rar: 3, per: { razza: ['halfling'] },
       fx: [dado(4, 'grande')], aff: [{ fa: 'ritira', ogni: 'turno' }],
-      t: `${d(4)} di danni in più a capi e nemici grandi.`, ta: 'la fortuna è storta dalla tua parte: una volta per turno, un attacco sbagliato si ritira da solo.' },
+      t: `${d(4)} di Sangue in più a capi e nemici grandi.`, ta: 'la fortuna è storta dalla tua parte: una volta per turno, un attacco sbagliato si ritira da solo.' },
     cenere_casa: { n: 'Cenere di Casa', posto: 'arma', base: 'spadone', rar: 3, per: { razza: ['tiefling'] },
       fx: [{ fa: 'tipo', tipo: 'fuoco' }, dado(4, 'primo')], aff: [dado(4, 'primo'), { fa: 'resiste', tipi: ['fuoco'] }],
       t: `Brucia ancora: i danni sono da fuoco e il primo colpo di ogni turno fa ${d(4)} in più.`, ta: `quel dado raddoppia, e il fuoco ti fa metà male.` },
     mazza_di_ceppi: { n: 'Ceppo Spezzato', posto: 'arma', base: 'mazza', rar: 3, per: { razza: ['orco'] },
       fx: [dado(4, 'primo')], aff: [{ fa: 'ancora' }],
-      t: `Il primo colpo di ogni tuo turno fa ${d(4)} di danni in più.`, ta: 'una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.' },
+      t: `Il primo colpo di ogni tuo turno fa ${d(4)} di Sangue in più.`, ta: 'una volta a scontro, quando abbatti un nemico nel tuo turno puoi agire ancora.' },
     ingranaggio_quieto: { n: 'Ingranaggio Quieto', posto: 'arma', base: 'balestra_leggera', rar: 3, per: { razza: ['gnomo'] },
       fx: [{ fa: 'tiro_pulito' }], aff: [{ fa: 'rimbalzo', n: 2 }],
       t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: 'il dardo rimbalza: ferisce anche un altro nemico accanto al bersaglio.' },
@@ -92,45 +92,45 @@
       t: 'Uno scudo che dà +3 alla Classe Armatura invece di +2.', ta: 'la scaglia si scalda: chi ti ferisce da vicino subisce danni da fuoco.' },
     due_sponde: { n: 'Due Sponde', posto: 'arma', base: 'stocco', rar: 3, per: { razza: ['mezzelfo'] },
       fx: [dado(4, 'compagno')], aff: [{ fa: 'spalla', n: 2 }],
-      t: `${d(4)} di danni in più ai nemici che hanno accanto un tuo compagno.`, ta: '+2 alla Classe Armatura quando hai un compagno accanto.' },
+      t: `${d(4)} di Sangue in più ai nemici che hanno accanto un tuo compagno.`, ta: '+2 alla Classe Armatura quando hai un compagno accanto.' },
 
     /* ---- Leggendarie, una per strato ---- */
     ultimo_gancio: { n: 'L\'Ultimo Gancio', posto: 'arma', base: 'lancia', rar: 4, strato: 0, per: { classe: ['guerriero', 'paladino', 'monaco'] },
       fx: [{ fa: 'portata' }, { fa: 'atterra' }], aff: [dado(8, 'terra')],
-      t: 'Colpisce anche a 2 caselle, e il primo colpo a segno di ogni scontro tira a terra il nemico.', ta: `${d(8)} di danni in più a chi è a terra.` },
+      t: 'Colpisce anche a 2 caselle, e il primo colpo a segno di ogni scontro tira a terra il nemico.', ta: `${d(8)} di Sangue in più a chi è a terra.` },
     stadera: { n: 'La Stadera', posto: 'arma', base: 'mazza', rar: 4, strato: 1, per: { classe: ['chierico', 'paladino', 'bardo'] },
       fx: [dado(6, 'piu_vivo', 'tutto')], aff: [{ fa: 'cura_colpo', chi: 'me', per: 'tutto' }],
-      t: `Pareggia i conti: colpi e magie fanno ${d(6)} di danni in più a chi ha più Vita di te.`, ta: 'una volta per turno, quando ferisci un nemico recuperi un po\' di Vita.' },
+      t: `Pareggia i conti: colpi e magie fanno ${d(6)} di Sangue in più a chi ha più Vita di te.`, ta: 'una volta per turno, quando ferisci un nemico recuperi un po\' di Vita.' },
     potatrice: { n: 'La Potatrice', posto: 'arma', base: 'ascia_bipenne', rar: 4, strato: 2, per: { classe: ['barbaro', 'guerriero', 'druido'] },
       fx: [dado(8, 'ferito')], aff: [{ fa: 'scorza' }, { fa: 'danno', n: 0, per: 'arma' }],
-      t: `${d(8)} di danni in più a chi ha già perso metà della Vita.`, ta: 'ogni colpo fa un po\' di danni in più, e quando abbatti un nemico guadagni Vita temporanea: 2 + il tuo livello.' },
+      t: `${d(8)} di Sangue in più a chi ha già perso metà della Vita.`, ta: 'ogni colpo fa un po\' di Sangue in più, e quando abbatti un nemico guadagni Vita temporanea: 2 + il tuo livello.' },
     prima_discesa: { n: 'Corda della Prima Discesa', posto: 'arma', base: 'arco_lungo', rar: 4, strato: 3, per: { classe: ['ranger', 'ladro', 'guerriero'] },
       fx: [{ fa: 'tiro_pulito' }, { fa: 'vantaggio', se: 'nuovo' }], aff: [dado(8, 'primo')],
-      t: 'Tiri senza svantaggio da lontano o con un nemico accanto; il primo tiro contro ogni nemico ha vantaggio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più.` },
+      t: 'Tiri senza svantaggio da lontano o con un nemico accanto; il primo tiro contro ogni nemico ha vantaggio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di Sangue in più.` },
     campana_sommersa: { n: 'Campana Sommersa', posto: 'arma', base: 'martello_guerra', rar: 4, strato: 4, per: { classe: ['paladino', 'chierico', 'barbaro'] },
       fx: [{ fa: 'rimbalzo', n: 2 }], aff: [dado(8, 'primo'), { fa: 'paura_primo' }],
-      t: 'Il rintocco si allarga: ogni colpo ferisce anche un altro nemico accanto al bersaglio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più, e il primo nemico che ferisci in ogni scontro ha paura.` },
+      t: 'Il rintocco si allarga: ogni colpo ferisce anche un altro nemico accanto al bersaglio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di Sangue in più, e il primo nemico che ferisci in ogni scontro ha paura.` },
     lama_di_lumite: { n: 'Lama di Lumite', posto: 'arma', base: 'spada_lunga', rar: 4, strato: 5, per: { classe: ['guerriero', 'bardo', 'stregone'] },
       fx: [{ fa: 'tipo', tipo: 'radioso' }, dado(8, 'primo', 'tutto')], aff: [{ fa: 'critico', per: 'tutto' }, { fa: 'magia_cd', n: 1 }],
-      t: `I danni sono di luce, e il primo colpo o la prima magia di ogni tuo turno fa ${d(8)} di danni in più.`, ta: 'fai un critico con un numero in meno sul dado, e alle tue magie si resiste peggio.' },
+      t: `I danni sono di luce, e il primo colpo o la prima magia di ogni tuo turno fa ${d(8)} di Sangue in più.`, ta: 'fai un critico con un numero in meno sul dado, e alle tue magie si resiste peggio.' },
     ammutolita: { n: 'L\'Ammutolita', posto: 'arma', base: 'pugnale', rar: 4, strato: 6, per: { classe: ['ladro', 'warlock', 'monaco', 'ecomante'] },
       fx: [{ fa: 'vantaggio', se: 'nuovo', per: 'tutto' }], aff: [dado(8, 'illeso', 'tutto'), { fa: 'danno', n: 0, per: 'tutto' }],
-      t: 'Nessuno la sente arrivare: il tuo primo attacco contro ogni nemico, anche magico, ha vantaggio.', ta: `ogni attacco fa un po' di danni in più, più ${d(8)} a chi non è ancora stato ferito.` },
+      t: 'Nessuno la sente arrivare: il tuo primo attacco contro ogni nemico, anche magico, ha vantaggio.', ta: `ogni attacco fa un po' di Sangue in più, più ${d(8)} a chi non è ancora stato ferito.` },
     lisca: { n: 'La Lisca', posto: 'arma', base: 'giavellotto', rar: 4, strato: 7, per: { classe: ['barbaro', 'ranger', 'druido'] },
       fx: [{ fa: 'tiro_pulito' }, { fa: 'avvelena' }], aff: [dado(8, 'primo')],
-      t: 'Torna sempre in mano. La prima volta che ferisci un nemico lo avveleni: nel suo turno attacca con svantaggio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più.` },
+      t: 'Torna sempre in mano. La prima volta che ferisci un nemico lo avveleni: nel suo turno attacca con svantaggio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di Sangue in più.` },
     cento_anelli: { n: 'Cento Anelli', posto: 'arma', base: 'spadone', rar: 4, strato: 8, per: { classe: ['barbaro', 'guerriero', 'paladino'] },
       fx: [{ fa: 'portata' }, { fa: 'rimbalzo', n: 1 }], aff: [dado(8, 'primo')],
-      t: 'Colpisce anche a 2 caselle, e ogni colpo ferisce un altro nemico accanto al bersaglio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di danni in più.` },
+      t: 'Colpisce anche a 2 caselle, e ogni colpo ferisce un altro nemico accanto al bersaglio.', ta: `il primo colpo di ogni tuo turno fa ${d(8)} di Sangue in più.` },
     postilla: { n: 'La Postilla', posto: 'arma', base: 'stocco', rar: 4, strato: 9, per: { classe: ['bardo', 'ladro', 'mago'] },
       fx: [{ fa: 'ritira', ogni: 'turno', per: 'tutto' }], aff: [{ fa: 'magia_cd', n: 1 }, dado(8, 'primo', 'tutto')],
-      t: 'Corregge gli errori: una volta per turno, un attacco sbagliato si ritira da solo.', ta: `alle tue magie si resiste peggio, e il primo colpo o la prima magia di ogni turno fa ${d(8)} di danni in più.` },
+      t: 'Corregge gli errori: una volta per turno, un attacco sbagliato si ritira da solo.', ta: `alle tue magie si resiste peggio, e il primo colpo o la prima magia di ogni turno fa ${d(8)} di Sangue in più.` },
     primo_gettato: { n: 'Il Primo Gettato', posto: 'arma', base: 'ascia_battaglia', rar: 4, strato: 10, per: { classe: ['barbaro', 'paladino', 'chierico'] },
       fx: [{ fa: 'regge' }], aff: [dado(8, 'rabbia', 'tutto'), { fa: 'danno', n: 0, per: 'tutto' }],
-      t: 'Una volta a scontro, il colpo che ti farebbe cadere ti lascia con 1 di Vita.', ta: `ogni colpo fa un po' di danni in più, più ${d(8)} quando sei sotto metà Vita.` },
+      t: 'Una volta a scontro, il colpo che ti farebbe cadere ti lascia con 1 di Vita.', ta: `ogni colpo fa un po' di Sangue in più, più ${d(8)} quando sei sotto metà Vita.` },
     nome_intero: { n: 'Il Nome Intero', posto: 'arma', base: 'bastone', rar: 4, strato: 11, per: { classe: ['mago', 'stregone', 'warlock', 'druido', 'ecomante'] },
       fx: [dado(8, 'capo', 'tutto')], aff: [{ fa: 'magia_colpire', n: 1 }, { fa: 'magia_cd', n: 1 }, { fa: 'danno', n: 1, per: 'magia' }],
-      t: `Colpi e magie fanno ${d(8)} di danni in più ai capi e a ciò che sta in fondo.`, ta: 'le tue magie colpiscono meglio (+1), ci si resiste peggio e fanno un po\' di danni in più.' },
+      t: `Colpi e magie fanno ${d(8)} di Sangue in più ai capi e a ciò che sta in fondo.`, ta: 'le tue magie colpiscono meglio (+1), ci si resiste peggio e fanno un po\' di Sangue in più.' },
 
     /* ---- Armature leggendarie ---- */
     corteccia_corvenne: { n: 'Corteccia di Corvenne', posto: 'armatura', base: 'cuoio_borchiato', rar: 4, strato: 2, per: { classe: ['ladro', 'ranger', 'druido', 'bardo', 'warlock'] },
@@ -138,13 +138,13 @@
       t: 'Un cuoio leggero più duro degli altri: Classe Armatura 13 + Destrezza.', ta: 'ricresce: all\'inizio del turno, se sei sotto metà Vita, ne recuperi un po\'; i veleni ti fanno metà male.' },
     elmo_campane: { n: 'Corona di Campane', posto: 'elmo', base: null, rar: 4, strato: 4, per: { classe: ['chierico', 'paladino', 'monaco', 'bardo'] },
       fx: [{ fa: 'sanita' }], aff: [{ fa: 'ca', n: 1 }, { fa: 'iniziativa', n: 4 }],
-      t: 'Copre le altre voci: negli scontri perdi un terzo di Sanità in meno.', ta: '+1 alla Classe Armatura e +4 all\'iniziativa: agisci quasi sempre tra i primi.' },
+      t: 'Copre le altre voci: negli scontri perdi un terzo di Eco in meno.', ta: '+1 alla Classe Armatura e +4 all\'iniziativa: agisci quasi sempre tra i primi.' },
     manto_cancellati: { n: 'Manto dei Cancellati', posto: 'armatura', base: 'veste', rar: 4, strato: 6, per: { classe: ['mago', 'stregone', 'warlock', 'monaco', 'ecomante'] },
       fx: [], aff: [{ fa: 'sfugge' }],
       t: 'Una veste che protegge come un\'armatura: Classe Armatura 13 + Destrezza.', ta: 'nessuno ricorda bene dove sei: il primo attacco di ogni nemico contro di te ha svantaggio.' },
     piastre_concilio: { n: 'Piastre del Concilio', posto: 'armatura', base: 'armatura_piastre', rar: 4, strato: 9, per: { classe: ['guerriero', 'paladino'] },
       fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'dimezza' }],
-      t: 'La migliore armatura pesante: Classe Armatura 19.', ta: 'il primo colpo che ricevi in ogni scontro fa metà danni.' }
+      t: 'La migliore armatura pesante: Classe Armatura 19.', ta: 'il primo colpo che ricevi in ogni scontro toglie metà Sangue.' }
   };
   // non è in vendita e non sta tra le armature comuni: vale solo per il Manto
   const VESTE = { id: 'veste', nome: 'Veste', caBase: 13, maxDes: null, tipo: 'veste' };
@@ -448,7 +448,7 @@
   function sanguina(s, c, eventi, rng, H) {
     for (const x of CO.trova(c, 'sanguina')) {
       CO.togli(c, 'sanguina', x.fonte);
-      if (c.stato === 'attivo' && s.creature[x.fonte]) H.infliggi(s, s.creature[x.fonte], c, x.dati.n, 'tagliente', eventi, rng, `${c.nome} sanguina: ${x.dati.n} danni`);
+      if (c.stato === 'attivo' && s.creature[x.fonte]) H.infliggi(s, s.creature[x.fonte], c, x.dati.n, 'tagliente', eventi, rng, `${c.nome} sanguina: ${x.dati.n} Sangue`);
     }
   }
   const passiInMeno = (c) => CO.trova(c, 'rallentato').reduce((t, x) => t + x.dati.n, 0);
@@ -461,7 +461,7 @@
       const rit = di(bers, 'ritorsione')[0];
       if (rit && attacco.tipo === 'mischia' && !attacco.magia && att.stato === 'attivo') {
         const q = cresce(bers, rit);
-        H.infliggi(s, bers, att, q, rit.tipo, eventi, rng, `${voce(rit.id).n} scotta ${att.nome}: ${q} danni`);
+        H.infliggi(s, bers, att, q, rit.tipo, eventi, rng, `${voce(rit.id).n} scotta ${att.nome}: ${q} Sangue`);
       }
     }
     if (!att.speciali) return;
@@ -495,7 +495,7 @@
     const rim = mia('rimbalzo');
     if (rim && !s.finito) {
       const altro = Object.values(s.creature).filter((o) => o.id !== bers.id && o.lato !== att.lato && o.stato === 'attivo' && G.distanza(o, bers) <= 1).sort((a, b) => a.hp - b.hp || (a.id < b.id ? -1 : 1))[0];
-      if (altro) { const q = cresce(att, rim); H.infliggi(s, att, altro, q, attacco.tipoDanno, eventi, rng, `${attacco.nome} raggiunge anche ${altro.nome}: ${q} danni`); }
+      if (altro) { const q = cresce(att, rim); H.infliggi(s, att, altro, q, attacco.tipoDanno, eventi, rng, `${attacco.nome} raggiunge anche ${altro.nome}: ${q} Sangue`); }
     }
   }
 

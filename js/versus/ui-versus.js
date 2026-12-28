@@ -267,7 +267,7 @@
     return V.ordine.map((id) => {
       const g = gioc(id); if (!g) return '';
       const ruolo = sc && sc.eroe === id ? 'combatte' : sc && sc.alleato === id && !sc.traditore ? 'aiuta' : sc && sc.traditore === id ? 'tradisce' : g.assente ? 'assente' : V.prep && V.prep.pronti.includes(id) ? 'pronto' : '';
-      return `<li class="${V.turno.chi === id && !V.prep ? 'turno' : ''}${g.perduto ? ' perduto' : ''}"><button type="button" data-a="foglio" data-v="rivale:${esc(id)}"><img src="${esc(volto(g))}" alt=""><span class="rv-t"><b>${esc(corto(id))}</b>${id === V.io ? '<em>tu</em>' : ruolo ? `<em>${ruolo}</em>` : ''}${g.stigmi.length ? `<u title="${quanti(g.stigmi.length, 'Stigma', 'Stigmi')}">${'<s></s>'.repeat(g.stigmi.length)}</u>` : ''}</span><span class="rv-d">${g.perduto ? '<i>Perduto</i>' : `<span aria-label="Sanità ${g.san} su ${K.SAN_MAX}">${g.san}/${K.SAN_MAX}</span>`}<span class="rv-f" aria-label="Forza ${V.forze[id]}"><img src="art/comandi/attacca.svg" alt="">${V.forze[id]}${segno(g)}</span></span><span class="barra"><i style="--q:${g.san / K.SAN_MAX}"></i></span></button></li>`;
+      return `<li class="${V.turno.chi === id && !V.prep ? 'turno' : ''}${g.perduto ? ' perduto' : ''}"><button type="button" data-a="foglio" data-v="rivale:${esc(id)}"><img src="${esc(volto(g))}" alt=""><span class="rv-t"><b>${esc(corto(id))}</b>${id === V.io ? '<em>tu</em>' : ruolo ? `<em>${ruolo}</em>` : ''}${g.stigmi.length ? `<u title="${quanti(g.stigmi.length, 'Stigma', 'Stigmi')}">${'<s></s>'.repeat(g.stigmi.length)}</u>` : ''}</span><span class="rv-d">${g.perduto ? '<i>Perduto</i>' : `<span aria-label="Eco ${g.san} su ${K.SAN_MAX}">${g.san}/${K.SAN_MAX}</span>`}<span class="rv-f" aria-label="Forza ${V.forze[id]}"><img src="art/comandi/attacca.svg" alt="">${V.forze[id]}${segno(g)}</span></span><span class="barra"><i style="--q:${g.san / K.SAN_MAX}"></i></span></button></li>`;
     }).join('');
   }
 
@@ -408,7 +408,7 @@
         if (c.tipo === 'potenziamento') out.push(c.bonus > 0 ? pen('gioca', 'Trappola: ' + meno, uid) : pen('gioca', 'Aiuto: ' + piu, uid));
         else out.push(pen('gioca_lato', 'Aiuto: ' + piu, uid + '|eroe'), via('gioca_lato', 'Trappola: ' + meno, uid + '|creature'));
       } else if (x.azione === 'gioca') {
-        if (c.tipo === 'monouso' && c.costoSan) out.push(pen('gioca_lato', `+${c.bonus} a te, −${c.costoSan} Sanità`, uid + '|eroe'));
+        if (c.tipo === 'monouso' && c.costoSan) out.push(pen('gioca_lato', `+${c.bonus} a te, −${c.costoSan} Eco`, uid + '|eroe'));
         else if (c.tipo === 'monouso' && c.bonus) out.push(pen('gioca_lato', `+${c.bonus} a ${esc(sc.eroe === V.io ? 'te' : corto(sc.eroe))}`, uid + '|eroe'), via('gioca_lato', `+${c.bonus} alle creature`, uid + '|creature'));
         else if (c.tipo === 'potenziamento' && sc.creature.length > 1) sc.creature.forEach((cr, i) => out.push(via('gioca_i', 'Su ' + esc(K.carta(cr.uid).nome), uid + '|' + i)));
         else out.push(pen('gioca', 'Gioca', uid));
@@ -433,7 +433,7 @@
   function fRivale(id) {
     const V = APP.V, g = gioc(id), v = K.VOCAZIONI[g.vocazione];
     return `<div class="fo-carta"><div class="fo-fig fo-volto"><img src="${esc(volto(g))}" alt=""></div><div><p class="fo-tipo">Strato ${g.strato}, ${esc(K.STRATI[g.strato - 1])}</p><h2>${esc(corto(id))}</h2><p><b>${esc(v.nome)}.</b> ${esc(v.testo)}${g.carattere ? '<br>' + CARATTERI[g.carattere] : ''}</p>
-      <dl><div><dt>Forza</dt><dd>${V.forze[id]}</dd></div><div><dt>Sanità</dt><dd>${g.san}/${K.SAN_MAX}</dd></div><div><dt>Carte</dt><dd>${g.nMano}</dd></div><div><dt>Lumite</dt><dd>${g.lumite}</dd></div></dl>
+      <dl><div><dt>Forza</dt><dd>${V.forze[id]}</dd></div><div><dt>Eco</dt><dd>${g.san}/${K.SAN_MAX}</dd></div><div><dt>Carte</dt><dd>${g.nMano}</dd></div><div><dt>Lumite</dt><dd>${g.lumite}</dd></div></dl>
       ${g.equip.length ? `<ul class="fo-eq">${g.equip.map((u) => { const c = K.carta(u); return `<li>${F.arte(c)}<span>${esc(c.nome)}</span><b>+${c.bonus}</b></li>`; }).join('')}</ul>` : '<p class="fo-nota">Non indossa niente.</p>'}
       ${g.bestia ? `<p class="fo-ferita">Al guinzaglio: <b>${esc(K.carta(g.bestia).nome)}</b>, +${K.bonusBestia(g.bestia)}.</p>` : ''}${id !== V.io && g.mano.length ? `<p class="fo-ferita"><b>Occhi nel buio, in mano ha:</b> ${g.mano.map((u) => esc(K.carta(u).nome)).join(', ')}.</p>` : ''}
       ${g.stigmi.map((s) => `<p class="fo-ferita"><b>${esc(K.STIGMI[s]?.nome)}.</b> ${esc(K.STIGMI[s]?.testo)}</p>`).join('')}</div></div>`;
@@ -482,8 +482,8 @@
     ['La bestia al guinzaglio', 'Vinto uno scontro puoi incatenare la creatura, una sola alla volta: aggiunge forza. Se in uno scontro il tuo dado fa 1, spezza la catena e si rivolta contro di te.'],
     ['Scambi', 'Fuori dagli scontri puoi offrire un oggetto a un rivale: contro uno che indossa, contro lumite o in regalo. Tocca la carta e scegli a chi.'],
     ['Chi si assenta', 'Se chi deve giocare perde il collegamento, o sta fermo due minuti nel suo turno, il Baratro gioca per lui finché non torna. Le sue carte restano sue.'],
-    ['Inganni', 'Cappio reciso taglia fuori l\'alleato. Lusinga ti fa prendere il posto di chi ha ricevuto un patto. Mano lesta ruba una carta a caso. Sangue per sangue dà +5 e costa 3 Sanità.'],
-    ['Sanità', 'Ogni creatura toglie Sanità, e anche fuggire costa. A 0 sei Perduto: salti il turno e fino ad allora puoi entrare nelle creature che gli altri combattono, e strappi carte a chi vince. Poi torni con 10 Sanità e uno Stigma.'],
+    ['Inganni', 'Cappio reciso taglia fuori l\'alleato. Lusinga ti fa prendere il posto di chi ha ricevuto un patto. Mano lesta ruba una carta a caso. Sangue per sangue dà +5 e costa 3 Eco.'],
+    ['Eco', 'Ogni creatura toglie Eco, e anche fuggire costa. A 0 sei Perduto: salti il turno e fino ad allora puoi entrare nelle creature che gli altri combattono, e strappi carte a chi vince. Poi torni con 10 Eco e uno Stigma.'],
     ['Caldrith Venn', 'Nel tuo turno compra gli oggetti a lumite. Con 1000 lumite scendi di uno strato: uno solo per turno, ogni volta il prezzo sale di 500, e oltre lo strato 9 non vende più. Una sola Scorciatoia per turno.'],
     ['I bot', 'Lo Sciacallo ostacola chi è avanti e accetta patti per tradirli. Il Mercante aiuta chi paga. Il Cauto gioca per sé.']
   ];

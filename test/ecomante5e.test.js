@@ -34,11 +34,11 @@ test('comincia con le sue Voci e il Sussurro davanti alle armi; nessuna carica m
   assert.equal(g.voci, undefined); assert.equal(g.attacchi[0].id, 'pugnale');
 });
 
-test('i poteri costano Voci; quelle che mancano le paga la Sanità, mai sotto 10', () => {
+test('i poteri costano Voci; quelle che mancano le paga l\'Eco, mai sotto 10', () => {
   const s = scena(eco(5, { san: 40, sanMax: 80 }), [nem('m1', 5, 2), nem('m2', 6, 2)]), c = s.creature.a;
   assert.ok(usa(s, 'eco_nota', 'm1').ok); assert.equal(c.voci, 1); assert.equal(c.san, 40);
   const r = usa(s, 'eco_coro', 'm1'); assert.ok(r.ok, r.errore);
-  assert.equal(c.voci, 0); assert.equal(c.san, 34); assert.match(r.eventi.map((e) => e.testo).join(' '), /perde 6 di Sanità/);
+  assert.equal(c.voci, 0); assert.equal(c.san, 34); assert.match(r.eventi.map((e) => e.testo).join(' '), /perde 6 di Eco/);
   s.turno.azione = s.turno.bonus = true; c.san = 12;
   assert.equal(usa(s, 'eco_nota', 'm1').errore, 'mancano_voci'); assert.equal(c.san, 12); assert.equal(s.turno.bonus, true);
   c.san = 13; assert.ok(usa(s, 'eco_nota', 'm1').ok); assert.equal(c.san, 10);
@@ -82,7 +82,7 @@ test('Appello rialza chi è a terra e dà forza agli altri', () => {
 test('i pulsanti dicono il prezzo, ogni potere ha il suo gesto, i testi hanno un errore leggibile', () => {
   const s = scena(eco(5, { san: 60 }), [nem('m1', 5, 2)]), l = PV.elenco(s, s.creature.a);
   assert.equal(l.find((p) => p.id === 'eco_nota').prezzo, '1 Voce di 2');
-  assert.equal(l.find((p) => p.id === 'eco_coro').prezzo, '2 Voci di 2 + 3 Sanità');
+  assert.equal(l.find((p) => p.id === 'eco_coro').prezzo, '2 Voci di 2 + 3 Eco');
   for (const p of EC.POTERI) assert.ok(G4.POTERI[p.id], p.id);
   assert.ok(PV.passivi('ecomante', 1).length >= 3); assert.equal(D5.CLASSI.ecomante.incantatore, null);
 });

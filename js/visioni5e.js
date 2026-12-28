@@ -1,4 +1,4 @@
-/* Visioni private: sotto il 30% di Sanità un eroe vede e sente cose che gli altri non hanno.
+/* Visioni private: sotto il 30% di Eco un eroe vede e sente cose che gli altri non hanno.
    Le calcola il suo telefono, sempre uguali per la stessa scena (niente passa in rete, gli altri vedono la scena vera).
    Portano un occhio e «solo tu lo vedi», e possono mentire. Il segno che si impara: chi mente ha l'occhio crepato e le
    lettere che tremano; chi dice il vero ha l'occhio intero e le lettere ferme. Il gioco lo suggerisce, non lo spiega.

@@ -41,7 +41,7 @@ test('tiro: riga in italiano semplice («Tiro … + bonus … Per colpire serviv
   uguale(m.dadi, [{ n: 14, spento: false }]);
   assert.equal(m.riga, 'Tiro 14 + bonus 5 = 19. Per colpire servivano 15 (la Classe Armatura del bersaglio).');
   uguale(m.esito, { testo: 'Colpito', cls: 'ok' });
-  assert.equal(m.danno, '4 + 3 → 7 danni · tagliente');
+  assert.equal(m.danno, '4 + 3 → 7 Sangue · tagliente');
 });
 
 test('tiro: malus e tiro per resistere', () => {
@@ -76,7 +76,7 @@ test('tiro: senza campo tiro non si inventa il d20, si mostra il danno e l\'esit
   const m = D3.modelloTiro({ tipo: 'colpo', da: 'm1', a: 'p1', inflitti: 9, crit: true, colpito: true });
   uguale(m.dadi, []);
   assert.equal(m.numero, 9);
-  assert.equal(m.sotto, 'danni');
+  assert.equal(m.sotto, 'Sangue');
   assert.equal(m.riga, '');
   assert.equal(m.esito.cls, 'crit');
   const x = D3.modelloTiro({ tipo: 'mancato', colpito: false, inflitti: 0 });
@@ -671,7 +671,7 @@ test('tiro di un nemico: a parole chi attacca e chi perde Vita', () => {
   const D3 = carica(), nome = (id) => ({ m1: 'Harkul', p1: 'Borin' })[id], lato = (id) => (id === 'p1' ? 'pg' : 'mostri');
   const m = D3.modelloTiro({ tipo: 'colpo', da: 'm1', a: 'p1', inflitti: 3, colpito: true, tiro: { valore: 13, mod: 2, totale: 15, contro: 14 } }, nome, lato);
   assert.equal(m.frase, 'Harkul attacca Borin');
-  assert.equal(m.subisce, 'Borin perde 3 Vita');
+  assert.equal(m.subisce, 'Borin perde 3 Sangue');
   assert.equal(m.nemico, true);
   assert.equal(D3.modelloTiro({ tipo: 'mancato', da: 'p1', a: 'm1', colpito: false, tiro: { valore: 3 } }, nome, lato).nemico, false);
 });

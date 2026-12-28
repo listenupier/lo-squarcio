@@ -8,6 +8,7 @@
   const CO = isNode ? require('./condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
+  const FE = isNode ? require('./ferite5e.js') : root.SQ_FERITE5E;
   const DO = isNode ? require('./doni5e.js') : root.SQ_DONI5E;
   const PV = isNode ? require('./privilegi5e.js') : root.SQ_PRIVILEGI5E;
   const RP = isNode ? require('./reperti5e.js') : root.SQ_REPERTI5E;
@@ -94,7 +95,7 @@
       sfinimento: att.sfinimento || 0,
       fortunato: RZ.fortunato(att),
       // Benedizione: +1d4 al tiro per colpire
-      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng) + SP.fora(att, bers, attacco),
+      bonus: attacco.bonus + (CO.ha(att, 'benedetto') ? R5.tiraDadi([1, 4, 0], { rng: opts.rng }).tot : 0) + PV.bonusColpire(att, opts.rng) + SP.fora(att, bers, attacco) - FE.colpire(att),
       rng: opts.rng
     });
     let crit = esito.crit || esito.scelto >= PV.criticoDa(att) - RP.somma(att, 'critico') - SP.critico(att, attacco);

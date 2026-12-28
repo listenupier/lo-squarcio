@@ -56,6 +56,10 @@
         hp,
         hpMax,
         ca: c.ca ?? null,
+        // luoghi a stanze: accanto alla Vita c'è l'Eco, e sotto le ferite e i traumi
+        eco: sc && sc.esplora && Number.isFinite(c.san) ? { ora: c.san, max: num(c.sanMax, c.san), quota: quota(c.san, num(c.sanMax, c.san)) } : null,
+        segni: root.SQ_FERITE5E && sc && sc.esplora ? root.SQ_FERITE5E.di(c).map((f) => ({ nome: f.nome, mente: root.SQ_FERITE5E.trauma(f.id) })) : [],
+        folle: Boolean(c.scopo),
         quota: quota(hp, hpMax),
         pf: formattaPf(hp, hpMax),
         stato: statoPf(hp, hpMax, c.stato),
@@ -86,6 +90,7 @@
   let box = null;
   let prima = {};
   let statoPrima = {};
+  let primaEco = {};
   let opzioni = {};
 
   function riquadro(m, ritratto) {
@@ -95,8 +100,8 @@
     b.dataset.id = String(m.id);
     b.innerHTML = `<span class="fg-rt">${ritratto || `<span class="fg-iniz">${esc(m.nome.charAt(0).toUpperCase())}</span>`}<i class="fg-x" aria-hidden="true"></i></span>
 <span class="fg-dati"><span class="fg-nome">${esc(m.nome)}</span>
-<span class="fg-barra"><i class="fg-perso"></i><i class="fg-pf"></i></span>
-<span class="fg-riga"><b class="fg-num"></b><span class="fg-ca"></span></span><span class="fg-cond"></span></span>`;
+<span class="fg-barra"><i class="fg-perso"></i><i class="fg-pf"></i></span><span class="fg-barra fg-eco" hidden><i></i></span>
+<span class="fg-riga"><b class="fg-num"></b><b class="fg-san" hidden></b><span class="fg-ca"></span></span><span class="fg-segni"></span><span class="fg-cond"></span></span>`;
     b.addEventListener('click', () => { if (opzioni.onTocco) opzioni.onTocco(m.id); });
     return b;
   }
@@ -118,6 +123,12 @@
     }, RITARDO_PERSO_MS);
   }
 
+  // quanto hai perso, accanto al tuo ritratto: rosso il Sangue, azzurro l'Eco
+  function volaVia(b, testo, classe) {
+    const via = root.document.createElement('b');
+    via.className = classe; via.textContent = testo;
+    b.appendChild(via); setTimeout(() => via.remove(), VIA_MS);
+  }
   function aggiornaRiquadro(b, m) {
     const perso = b.querySelector('.fg-perso');
     const n = b.querySelector('.fg-num');
@@ -139,13 +150,25 @@
       const IC = root.SQ_ICONE_COND;
       cnd.innerHTML = IC ? IC.lista(m.cond) : (m.cond || []).map(esc).join(', ');
     }
+    const be = b.querySelector('.fg-eco'), ne = b.querySelector('.fg-san');
+    if (be && ne && be.firstElementChild) {
+      be.hidden = ne.hidden = !m.eco;
+      if (m.eco) {
+        be.firstElementChild.style.transform = `scaleX(${m.eco.quota})`;
+        ne.textContent = m.eco.ora;
+        b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, Eco ${m.eco.ora} su ${m.eco.max}${m.segni.length ? ', ' + m.segni.map((x) => x.nome).join(', ') : ''}${m.folle ? ', folle' : ''}`);
+        const e0 = primaEco[m.id];
+        if (e0 != null && m.eco.ora < e0) volaVia(b, `−${e0 - m.eco.ora}`, 'fg-via fg-paura');
+      }
+      b.classList.toggle('folle', Boolean(m.folle));
+      const k = m.segni.map((x) => x.nome).join('|'), sg = b.querySelector('.fg-segni');
+      if (sg && sg.dataset && sg.dataset.k !== k) { sg.dataset.k = k; sg.innerHTML = m.segni.map((x) => `<i class="${x.mente ? 'mente' : ''}">${esc(x.nome)}</i>`).join(''); }
+    }
     b.querySelector('.fg-pf').style.transform = `scaleX(${m.quota})`;
     if (h0 != null && m.hp < h0) {
       b.classList.remove('colpito'); void b.offsetWidth; b.classList.add('colpito');
       perso.classList.add('flash');
-      const via = root.document.createElement('b'); // quanto hai perso, accanto al tuo ritratto
-      via.className = 'fg-via'; via.textContent = `−${h0 - m.hp}`;
-      b.appendChild(via); setTimeout(() => via.remove(), VIA_MS);
+      volaVia(b, `−${h0 - m.hp}`, 'fg-via');
       scorriPerso(perso, m.quota);
       setTimeout(() => { perso.classList.remove('flash'); b.classList.remove('colpito'); }, RITARDO_PERSO_MS + SCORRE_MS);
       anima(n, [{ transform: 'none' }, { transform: 'translateY(-3px) scale(1.18)', offset: 0.4 }, { transform: 'none' }], SCATTO_MS);
@@ -177,6 +200,7 @@
     if (box) { box.remove(); box = null; }
     root.document.body.classList.remove('fascia5e');
     prima = {};
+    primaEco = {};
     statoPrima = {};
   }
 
@@ -205,6 +229,7 @@
     });
     for (const [id, b] of vecchi) if (!visti.has(id)) b.remove();
     prima = Object.fromEntries(lista.map((m) => [m.id, m.hp]));
+    primaEco = Object.fromEntries(lista.map((m) => [m.id, m.eco ? m.eco.ora : null]));
     statoPrima = Object.fromEntries(lista.map((m) => [m.id, m.stato]));
   }
 

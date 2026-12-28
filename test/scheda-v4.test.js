@@ -16,7 +16,7 @@ test('vista mostra nome, sei caratteristiche, vita e potere', () => {
   assert.match(h, /Forza<\/span><b>16/);
   assert.match(h, /Destrezza<\/span><b>10/);
   assert.match(h, /14 \/ 14/);
-  assert.match(h, /Sanità/);
+  assert.match(h, /Eco/);
   assert.match(h, /<h2>Potere<\/h2>/);
   assert.match(h, /Ascia da battaglia/);
 });
@@ -29,7 +29,7 @@ test('vista scappa il testo del giocatore', () => {
 
 test('senza sanità e senza poteri le sezioni spariscono', () => {
   const h = SK.vista({ nome: 'X', chi: '', livello: 2, hp: 3, hpMax: 9, ca: 12 });
-  assert.ok(!h.includes('Sanità'));
+  assert.ok(!h.includes('Eco'));
   assert.ok(!h.includes('sk4-poteri'));
 });
 

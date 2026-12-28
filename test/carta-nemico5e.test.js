@@ -25,8 +25,8 @@ test('datiCarta: azioni brevi da attacchi, multiattacco e manovre', () => {
   const t = d.azioni.map((a) => a.nome + ': ' + a.testo);
   assert.deepEqual(t, [
     'Multiattacco: 2 attacchi per azione',
-    'Morso: per colpire +4 · danni 1 dado da 6 +2, perforante',
-    'Fionda: per colpire +3 · danni 1 dado da 4, contundente · a distanza 6 caselle (fino a 24 con svantaggio)',
+    'Morso: per colpire +4 · Sangue 1 dado da 6 +2, perforante',
+    'Fionda: per colpire +3 · Sangue 1 dado da 4, contundente · a distanza 6 caselle (fino a 24 con svantaggio)',
     'Spingi via: manovra'
   ]);
 });
@@ -79,7 +79,7 @@ test('carta alleato: PF e CA dalla creatura, attacchi e incantesimi con nomi dal
   assert.equal(d.ca, 17);
   assert.deepEqual(d.condizioni, ['a terra']);
   assert.deepEqual(d.azioni.map((a) => a.nome), ['Spada lunga', "Colpo senz'armi", 'Dardo di fuoco', 'Ignoto']);
-  assert.equal(d.azioni[1].testo, 'per colpire +4 · danni 3, contundente');
+  assert.equal(d.azioni[1].testo, 'per colpire +4 · Sangue 3, contundente');
   assert.equal(d.azioni[2].testo, 'trucchetto (gratis, a volontà)');
 });
 

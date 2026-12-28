@@ -36,7 +36,7 @@
   <ul class="sk4-car" aria-label="Caratteristiche">${car}</ul>
   <div class="sk4-destra">
    ${barra('vita', 'Vita', d.hp, d.hpMax)}
-   ${d.sanMax ? barra('san', 'Sanità', d.san, d.sanMax) : ''}
+   ${d.sanMax ? barra('san', 'Eco', d.san, d.sanMax) : ''}
    <p class="sk4-riga"><span>Lumite</span><b>${e(d.lumite ?? 0)}</b></p>
    <p class="sk4-riga sk4-ca"><img src="${ICO}armatura.svg" alt="" width="24" height="24"><span>Classe Armatura</span><b>${e(d.ca)}</b></p>
    ${ogg ? `<ul class="sk4-oggetti" aria-label="Equipaggiamento">${ogg}</ul>` : ''}

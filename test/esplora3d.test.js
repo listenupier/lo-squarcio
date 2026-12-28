@@ -14,7 +14,7 @@ const luogo = (id, scoperte, aperte = []) => {
 };
 
 test('ogni cosa di ogni luogo ha una forma disegnata', () => {
-  for (const [id, L] of Object.entries(LUOGHI)) for (const p of [...L.punti, ...(L.scelte || []), L.guida, L.meta].filter(Boolean)) assert.ok(E3.FORME[p.forma], id + ': ' + p.id);
+  for (const [id, L] of Object.entries(LUOGHI)) for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta].filter(Boolean)) assert.ok(E3.FORME[p.forma], id + ': ' + p.id);
 });
 
 test('la geometria cresce a ogni stanza scoperta e non ha numeri rotti', () => {

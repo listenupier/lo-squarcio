@@ -45,7 +45,7 @@ test('il punto nascosto lo vede uno solo',()=>{
  const S=tavolo(4),chi=[0,1,2,3].filter(i=>C.vistaLuogo(S,['p'+i]).punti.some(p=>p.segreto));assert.equal(chi.length,1);
  assert.match(cerca(S,(chi[0]+1)%4,'arcata'),/Non vedi/);assert.equal(cerca(S,chi[0],'arcata'),null);assert.ok(S.pgs['p'+chi[0]].lumite>=30);
 });
-test('la cassa: ordine giusto la apre, sbagliato fa rumore e costa Sanità; la guardia abbassa il rumore',()=>{
+test('la cassa: ordine giusto la apre, sbagliato fa rumore e costa Eco; la guardia abbassa il rumore',()=>{
  const S=tavolo(3),o=LU.ordine(ID,7).buoni,san=S.pgs.p0.san;
  fa(S,0,{k:'sigilli',ordine:o.slice().reverse()});assert.equal(S.c.luogo.rumore,2);assert.ok(S.pgs.p0.san<san);
  fa(S,1,{k:'guardia'});assert.equal(S.c.luogo.rumore,0);

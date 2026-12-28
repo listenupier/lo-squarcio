@@ -112,7 +112,7 @@ test('sconfitta: si torna in città, PG recuperati', () => {
   assert.ok(S.fase !== 'combattimento');
 });
 
-test('PG con Sanità a 0 torna con poca Sanità', () => {
+test('PG con Eco a 0 torna con poco Eco', () => {
   const S = gruppo(2);
   SQ.applica(S, { type: 'm.nemico', id: 'ratto' }, M);
   const c = S.combat5e.scontro.creature.p0;
@@ -144,7 +144,7 @@ test('durante lo scontro: niente nuovo mostro, lascia o unisci', () => {
   assert.equal(S.combat5e.scontro, sc);
 });
 
-test('Eco legacy sui PG 5e = Sanità (1 Eco = 3 SAN), niente morte da Eco', () => {
+test('Eco legacy sui PG 5e = Eco (1 Eco = 3 SAN), niente morte da Eco', () => {
   const S = gruppo(2);
   const p = S.pgs.p0, m = p.sanMax;
   SQ._.eco(S, p, 2);
@@ -159,7 +159,7 @@ test('Eco legacy sui PG 5e = Sanità (1 Eco = 3 SAN), niente morte da Eco', () =
   assert.equal(S.smarriti.length, 0);
 });
 
-test('tempio ripristina la Sanità dei PG 5e', () => {
+test('tempio ripristina l\'Eco dei PG 5e', () => {
   const S = gruppo(2);
   const p = S.pgs.p0;
   SQ._.eco(S, p, 3);
