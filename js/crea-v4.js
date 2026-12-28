@@ -1,9 +1,9 @@
-/* Creazione del personaggio in cinque passi (css/crea-v4.css). Solo HTML: i dati li prepara datiCrea() in ui.js,
+/* Creazione del personaggio in sei passi (css/crea-v4.css). Solo HTML: i dati li prepara datiCrea() in ui.js,
    le regole stanno in js/dnd5e/creazione5e.js. A destra la figura intera, che cambia a ogni scelta. */
 (function (root) {
   'use strict';
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PASSI = ['Razza', 'Classe', 'Passato', 'Doti', 'Nome'];
+  const PASSI = ['Razza', 'Classe', 'Passato', 'Abilità', 'Doti', 'Nome'];
   const NOMI_STAT = { FOR: 'Forza', DES: 'Destrezza', COS: 'Costituzione', INT: 'Intelligenza', SAG: 'Saggezza', CAR: 'Carisma' };
   const A_COSA = { FOR: 'colpi pesanti, spinte, corde', DES: 'archi e lame leggere, schivare', COS: 'quanta Vita hai', INT: 'magia da libro, indagare', SAG: 'fede, istinto, e quanta Sanità hai', CAR: 'parlare, patti, magia di sangue' };
 
@@ -12,8 +12,7 @@
 
   function stirpe(d) {
     return `<div class="c5-due" role="group" aria-label="Genere">${tasto('genere:m', d.genere !== 'f', 'Uomo', 'c5-pillola')}${tasto('genere:f', d.genere === 'f', 'Donna', 'c5-pillola')}</div>
-<div class="c5-razze" role="group" aria-label="Razza">${d.razze.map((r) => tasto('razza5e:' + r.id, r.id === d.razza.id, `<img src="${e(r.volto)}" alt="" loading="lazy" decoding="async"><span>${e(r.nome)}</span>`, 'c5-razza')).join('')}</div>
-<details class="c5-pronti" data-k="c5pronti"><summary>Non hai tempo? Prendi un eroe pronto</summary><div>${(d.pronti || []).map((p) => `<button type="button" data-u="pronto:${e(p.id)}"><img src="${e(p.volto)}" alt="" loading="lazy"><b>${e(p.nome)}</b><small>${e(p.chi)}</small></button>`).join('')}</div></details>`;
+<div class="c5-razze" role="group" aria-label="Razza">${d.razze.map((r) => tasto('razza5e:' + r.id, r.id === d.razza.id, `<img src="${e(r.volto)}" alt="" loading="lazy" decoding="async"><span>${e(r.nome)}</span>`, 'c5-razza')).join('')}</div>`;
   }
   function mestiere(d) {
     return `<div class="c5-classi" role="group" aria-label="Classe">${d.classi.map((c) => tasto('classe5e:' + c.id, c.id === d.classe.id, `<img src="${e(c.icona)}" alt=""><span><b>${e(c.nome)}</b><small>${e(c.ruolo)}</small></span>`, 'c5-classe')).join('')}</div>
@@ -23,6 +22,11 @@ ${d.vesti.length > 1 ? `<h3>Abito <small>solo aspetto</small></h3><div class="c5
   function passato(d) {
     return `<h3>Chi eri</h3><div class="c5-lista" role="group" aria-label="Chi eri">${d.origini.map((b) => tasto('bg:' + b.id, b.id === d.origine.id, `<b>${e(b.nome)}</b><small>${e(b.desc)}</small>`, 'c5-voce')).join('')}</div>
 <h3>Che cosa ti fa paura <small>torna quando la mente cede</small></h3><div class="c5-lista" role="group" aria-label="Paura">${d.paure.map((b) => tasto('seme:' + b.id, b.id === d.paura.id, `<b>${e(b.nome)}</b><small>${e(b.desc)}</small>`, 'c5-voce')).join('')}</div>`;
+  }
+  /* una sola abilità speciale: si usa una volta a giro, su di sé o su chi è vicino (js/dnd5e/doni5e.js) */
+  function abilita(d) {
+    return `<h3>La tua abilità speciale <small>una volta a giro, gratis</small></h3>
+<div class="c5-doni" role="group" aria-label="Abilità speciale">${d.doni.map((x) => tasto('dono:' + x.id, x.id === d.dono.id, `<img src="${e(x.icona)}" alt=""><span><b>${e(x.nome)}</b><small>${e(x.breve)}</small></span>`, 'c5-classe')).join('')}</div>`;
   }
   function doti(d) {
     const gruppo = (tit, quante, voci, u) => (voci.length > quante ? `<h3>${e(tit)} <small>${quante === 1 ? 'una' : quante} a scelta${voci.filter((v) => v.on).length < quante ? `, ne manca${quante - voci.filter((v) => v.on).length === 1 ? ' una' : 'no ' + (quante - voci.filter((v) => v.on).length)}` : ''}</small></h3><div class="c5-gettoni">${voci.map((v) => tasto(`${u}:${v.id}`, v.on, `${v.icona ? `<img src="${e(v.icona)}" alt="">` : ''}<span>${e(v.nome)}</span>`, 'c5-gettone')).join('')}</div>` : '');
@@ -38,13 +42,14 @@ ${d.cambiato ? '<button type="button" class="c5-link" data-u="consigliato">Rimet
     return `<label class="c5-nome"><span>Come ti chiami?</span><input id="pn" maxlength="30" placeholder="Scrivi un nome" autocomplete="off" value="${e(d.nome)}"></label>
 <dl class="c5-riepilogo">${d.riepilogo.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
   }
-  const CORPO = [stirpe, mestiere, passato, doti, nome];
+  const CORPO = [stirpe, mestiere, passato, abilita, doti, nome];
 
   function nota(d) {
     if (d.passo === 0) return spiega(d.razza.nome, d.razza.tratti.map((t) => `<em>${e(t.nome)}.</em> ${e(t.desc)}`).join(' '), d.razza.storia);
     if (d.passo === 1) return spiega(`${d.classe.nome}: ${d.classe.ruolo}`, d.classe.poteri.map((t) => `<em>${e(t.nome)}.</em> ${e(t.desc)}`).join(' '), d.classe.storia);
     if (d.passo === 2) return spiega(d.origine.nome, e(d.origine.desc), d.origine.storia);
-    if (d.passo === 3) return d.presa ? spiega(NOMI_STAT[d.presa], `Serve per: ${e(A_COSA[d.presa])}. Tocca un altro numero per scambiarli.`) : d.voce ? spiega(d.voce.nome, e(d.voce.desc)) : '';
+    if (d.passo === 3) return spiega(d.dono.nome, e(d.dono.desc));
+    if (d.passo === 4) return d.presa ? spiega(NOMI_STAT[d.presa], `Serve per: ${e(A_COSA[d.presa])}. Tocca un altro numero per scambiarli.`) : d.voce ? spiega(d.voce.nome, e(d.voce.desc)) : '';
     return '';
   }
 

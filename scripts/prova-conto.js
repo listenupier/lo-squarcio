@@ -1,6 +1,7 @@
 /* Prova completa dell'account, con Firebase finto (emulatori) e PeerJS vero su questa macchina.
    Si lancia con scripts/prova-conto.sh. Uso diretto: node scripts/prova-conto.js <cartella della demo> <config.json> [cartella foto] */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const creaPg = require('./crea-personaggio.js');
 const [, , DIR, CONF, FOTO] = process.argv, PORTA = 8093, PEER = 9093, U = `http://localhost:${PORTA}/`;
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 const server = http.createServer((q, a) => { let p = path.join(DIR, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': MIME[p.split('.').pop()] || 'application/octet-stream' }); a.end(e ? '' : b); }); });
@@ -47,11 +48,11 @@ const GIORNO = 864e5;
   dici('password sbagliata: lo dice in italiano', await attendi(pietro, () => /sbagliata/.test(document.querySelector('.ct-msg').textContent)));
   await pietro.click('[data-c="chiudi"]');
   dici('Pietro crea l\'account', await accedi(pietro, 'pietro@prova.it', true));
-  await tocca(pietro, '[data-u="rapida:muro"]'); dici('Pietro apre il tavolo', await tavolo(pietro));
+  await creaPg(pietro); dici('Pietro apre il tavolo', await tavolo(pietro));
   const codice = await mem(pietro, 'sq_hostcode');
   const luca = await telefono('luca'); await accedi(luca, 'luca@prova.it', true);
   await luca.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click()); await luca.waitForSelector('#pn', { state: 'attached' });
-  await luca.evaluate(() => { document.querySelector('[data-u="arch:scintilla"]')?.click(); document.querySelector('#pn').value = 'Lyra'; document.querySelector('[data-u="crea"]').click(); });
+  await luca.evaluate(() => { document.querySelector('[data-u="passo5e:5"]')?.click(); document.querySelector('#pn').value = 'Lyra'; document.querySelector('[data-u="crea"]').click(); });
   await luca.evaluate((c) => { document.querySelector('[data-u="tab:gioco"]').click(); document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, codice);
   dici('Luca entra al tavolo', await collegato(luca));
   await luca.waitForSelector('[data-u^="unisci:"]', { state: 'attached', timeout: 15000 }).then(() => tocca(luca, '[data-u^="unisci:"]'), () => {});
@@ -99,7 +100,7 @@ const GIORNO = 864e5;
   dici('un altro account non vede le partite', await zoe.evaluate(() => !document.querySelector('.pt-riga')));
   /* senza account: due partite sullo stesso telefono, nessuna si perde */
   const senza = await telefono('senza');
-  for (const e of ['muro', 'ombra']) { await tocca(senza, `[data-u="rapida:${e}"]`); await tavolo(senza); await senza.waitForTimeout(800); await senza.evaluate(() => document.querySelector('#prologo button')?.click()); await senza.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await senza.waitForSelector('[data-u="chiudi"]', { state: 'attached' }); await tocca(senza, '[data-u="chiudi"]'); await tocca(senza, '[data-u="chiudi"]'); await senza.waitForSelector('.pt-riga', { state: 'attached' }); }
+  for (const e of ['Borin', 'Pip']) { await creaPg(senza, e); await tavolo(senza); await senza.waitForTimeout(800); await senza.evaluate(() => document.querySelector('#prologo button')?.click()); await senza.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await senza.waitForSelector('[data-u="chiudi"]', { state: 'attached' }); await tocca(senza, '[data-u="chiudi"]'); await tocca(senza, '[data-u="chiudi"]'); await senza.waitForSelector('.pt-riga', { state: 'attached' }); }
   dici('senza account: due partite, tutte e due nell\'elenco', await senza.evaluate(() => document.querySelectorAll('.pt-riga').length === 2)); await foto(senza, '5-senza-account');
   /* si entra a metà partita, senza perderla */
   const nelGioco = async (p, mail, nuovo) => {
@@ -108,20 +109,20 @@ const GIORNO = 864e5;
     return attendi(p, () => !document.querySelector('dialog.ct') && !document.querySelector('.tab-conto') && window.__S);
   };
   const mia = async (p) => { const s = await S(p), d = await mem(p, 'sq_dev'); return s && s.owner.includes(d) ? s : null; };
-  const sola = await telefono('sola'); await tocca(sola, '[data-u="rapida:muro"]'); await tavolo(sola); await sola.waitForTimeout(800); await sola.evaluate(() => document.querySelector('#prologo button')?.click()); await sola.waitForTimeout(6000); const s1 = await S(sola);
+  const sola = await telefono('sola'); await creaPg(sola); await tavolo(sola); await sola.waitForTimeout(800); await sola.evaluate(() => document.querySelector('#prologo button')?.click()); await sola.waitForTimeout(6000); const s1 = await S(sola);
   await foto(sola, '6-accedi-in-partita');
   dici('accesso a metà partita: si resta nella partita', await nelGioco(sola, 'sola@prova.it', true) && (await mia(sola))?.id === s1.id && await tavolo(sola));
   const terzo = await telefono('terzo'); await accedi(terzo, 'sola@prova.it');
   dici('la partita aperta è salita nell\'account', await attendi(terzo, () => /Giochi Borin/.test(document.querySelector('.pt')?.textContent || '')));
   await sola.waitForTimeout(3000); await foto(sola, '8-dentro-la-partita'); await sola.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await sola.waitForTimeout(600); await foto(sola, '9-lobby');
-  const sola2 = await telefono('sola2'); await tocca(sola2, '[data-u="rapida:ombra"]'); await tavolo(sola2); await sola2.waitForTimeout(800); const s2 = await S(sola2);
+  const sola2 = await telefono('sola2'); await creaPg(sola2, 'Pip', ['razza5e:halfling', 'classe5e:ladro']); await tavolo(sola2); await sola2.waitForTimeout(800); const s2 = await S(sola2);
   await sola2.evaluate(() => document.querySelector('#prologo button')?.click());
   await nelGioco(sola2, 'sola@prova.it'); await sola2.waitForTimeout(4000); await tavolo(sola2); const s3 = await mia(sola2);
   dici('secondo telefono, accesso a metà di un\'altra partita: stessa partita e stesso eroe', s3?.id === s2.id && s3.eroi[0] === s2.eroi[0], JSON.stringify(s3));
   /* un ospite entra nel suo account, già usato altrove, a metà partita */
   const cod = await mem(sola2, 'sq_hostcode'), osp = await telefono('ospite');
   await osp.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click()); await osp.waitForSelector('#pn', { state: 'attached' });
-  await osp.evaluate(() => { document.querySelector('[data-u="arch:scintilla"]')?.click(); document.querySelector('#pn').value = 'Ivo'; document.querySelector('[data-u="crea"]').click(); });
+  await osp.evaluate(() => { document.querySelector('[data-u="passo5e:5"]')?.click(); document.querySelector('#pn').value = 'Ivo'; document.querySelector('[data-u="crea"]').click(); });
   await osp.evaluate((c) => { document.querySelector('[data-u="tab:gioco"]').click(); document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, cod);
   await collegato(osp); await osp.waitForSelector('[data-u^="unisci:"]', { state: 'attached', timeout: 15000 }).then(() => tocca(osp, '[data-u^="unisci:"]'), () => {});
   await attendi(sola2, () => window.__S.membri.length === 2);
