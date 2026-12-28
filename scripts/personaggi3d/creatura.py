@@ -150,3 +150,30 @@ def catena(punti, lungo, largo, r, q=1, lato=(1, 0, 0), dentro=(0, 0, 1, 1), pas
 def ferro(seme, base=(74, 62, 54), ruggine=(92, 54, 34), chiaro=(112, 106, 98)):
     """ferro vecchio: bruno, con la ruggine a chiazze larghe e pochi graffi chiari"""
     c, n = macchie(base, seme, .11, .05); c = mescola(c, ruggine, np.clip(n[0] * .9 + n[1] * .5 - .1, 0, 1) * .7); c = mescola(c, (40, 35, 33), np.clip(-n[0] * .8, 0, 1) * .5); return mescola(c, chiaro, np.clip(n[1] * .8 - .62, 0, 1) * .6)
+
+
+def scritte(c, seme, righe=9, inchiostro=(26, 24, 30), forza=.85, tratto=(3, 6)):
+    """righe di segni inventati: sembrano numeri, non se ne legge nessuno"""
+    L = c.shape[0]; g = np.random.default_rng(seme); m = np.zeros((L, L), np.uint8); h = L / righe
+    for r in range(righe):
+        x = g.uniform(0, h); y = (r + .5) * h
+        while x < L - h * .5:
+            w = h * g.uniform(.25, .55); k = g.integers(3, 6); p = np.stack([x + w * g.uniform(0, 1, k), y + h * g.uniform(-.33, .33, k)], 1); t = np.linspace(0, 1, k); q = Pc(t, p)(np.linspace(0, 1, 14)) if g.random() < .6 else p
+            cv2.polylines(m, [np.int32(q)], False, 255, int(g.integers(*tratto)), cv2.LINE_AA)
+            if g.random() < .3: cv2.circle(m, (int(x + w / 2), int(y + h * .36)), 3, 255, -1, cv2.LINE_AA)
+            x += w + h * (.12 if g.random() < .8 else .7)
+    return mescola(c, inchiostro, m.astype('f4') / 255 * forza)
+
+
+def teschio(C, r, avanti=(0, 0, 1), q=2, buio=(3, (0, 0, .4, .4))):
+    """teschio piccolo, da pallina: [pezzi]. avanti = dove guarda"""
+    f = uno(avanti); s = uno(np.cross([0, 1., 0], f)); u = np.cross(f, s); C = np.array(C, float); mm = lambda p, c, k: ((p[0] - c) @ np.array([s, u, f]) * 1 + c, *p[1:]) if k else p
+    P = [mm(palla(C, (r * .92, r, r * 1.08), q, 9), C, 1), tubo([C + f * r * .55 - u * r * .35, C + f * r * .72 - u * r * .85, C + f * r * .62 - u * r * 1.25], [r * .55, r * .46, r * .30], n=6, passi=5, q=q, dorso=f, squadro=3)]
+    for e in (-1, 1): c = C + f * r * .86 + s * e * r * .38 - u * r * .05; P.append(mm(palla(c, (r * .27, r * .30, r * .20), buio[0], 6, buio[1]), c, 1))
+    return P
+
+
+def penna(b, v, n, L_, W, q, dentro, curva=.12, colonne=3):
+    """una penna: foglio a punta, due facce. b = attacco, v = verso, n = lato di fuori"""
+    v = uno(v); n = np.array(n, float); n = uno(n - v * (n @ v)); t = np.cross(v, n); b = np.array(b, float)
+    P = np.array([[b + v * L_ * u - n * curva * L_ * u * u + t * W * e * (.55 + 1.3 * u - 1.75 * u ** 3) + n * W * .25 * (1 - abs(e)) for e in np.linspace(-1, 1, colonne)] for u in (0, .35, .72, 1.)]); return [faccia(P, q, n, dentro), faccia(P - n * .0025, q, -n, dentro)]
