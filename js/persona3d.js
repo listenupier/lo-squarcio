@@ -160,9 +160,14 @@
   /* teste intere prese dai volti dipinti (scripts/personaggi3d/teste.py): viso, capelli e occhi in un pezzo solo, al posto della testa del corpo.
      In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */
   const nuovi = () => API.volti || /[?&]volti=nuovi/.test(root.location ? root.location.search : ''), RITRATTI = { umano_m: 'testa_umano_m', elfo_f: 'testa_elfo_f' };
+  /* figure intere fatte con l'IA dal nostro dipinto (scripts/modelli-ai): corpo, abito e volto in un pezzo solo.
+     In prova: si vedono con ?interi=nuovi, solo l'umano guerriero */
+  const interi = () => API.interi || /[?&]interi=nuovi/.test(root.location ? root.location.search : ''), INTERI = { umano_m_guerriero: 'intero_umano_m_guerriero' };
   /* a = aspetto (razza, classe, genere, veste…); ric = SQ_RICETTA3D.ricetta(a); seme = un numero che resta uguale per quel personaggio */
   function veste(a, ric, seme = 0) {
     if (!ric || !TESTE[a.razza]) return null;
+    const intero = interi() && INTERI[a.razza + '_' + (ric.corpo.donna ? 'f' : 'm') + '_' + a.classe];
+    if (intero) return { corpo: intero, base: intero, pelle: { file: intero }, pezzi: [] };
     const drago = a.razza === 'dragonide', scaglia = drago ? ['#9fc08c', '#d08a74', '#93b0cc', '#d8b06c'][Math.abs(seme + 2) % 4] : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, tinta = TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
     const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano' }[a.razza] || a.razza, crini = CRINI[scegli(T.crini, 0)], ritratto = nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi' }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
     if (drago) metti('testa_drago', scaglia); // le sopracciglia sono dipinte sulla pelle (scripts/personaggi3d/volto.py)
