@@ -242,15 +242,16 @@
     const dita = (x, apri = 0) => Object.fromEntries(L2.flatMap(([l, s]) => DITA.flatMap((k) => [[`dito${k}${l}`, [x, (k - 1.5) * apri, 0]], [`unghia${k}${l}`, [x * 1.1, 0, 0]]])));
     const nubi = (t) => Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => ['nube' + i, [14 * Math.sin(t * 0.7 + i), t * (i % 2 ? 1 : -1) * (70 + 17 * i), 12 * Math.cos(t * 0.6 + i * 2)]]));
     const trema = (t, k) => [0.006 * Math.sin(t * 9 + k * 2), 0.006 * Math.sin(t * 11 + k), 0.006 * Math.sin(t * 8 + k * 3)]; // gli spicchi non stanno mai del tutto fermi
+    const scia = (x, y) => ({ coda0: [x, y, 0], coda1: [x * 0.8, y * 1.2, 0], coda2: [x * 0.6, y * 1.5, 0] });
     function attesa(ms, seme) {
       const t = ms / 1000 + seme * 2.7, r = Math.sin(t * 1.6), f = Math.max(0, Math.sin(t * 0.6)) ** 10;
-      return { alza: [0.02 * Math.sin(t * 0.9), 0.02 + 0.022 * r, 0], r: { bacino: [0, 5 * Math.sin(t * 0.5), 0], testa: [-27 + 4 * r, 12 * Math.sin(t * 0.63), 7 * Math.sin(t * 0.8)], mandibola: [20 + 6 * r + 20 * f, 0, 0], manoD: [-14 + 9 * Math.sin(t * 1.3), 12, 10], manoS: [-14 + 9 * Math.sin(t * 1.3 + 2), -12, -10], ...dita(14 + 10 * Math.sin(t * 1.7), 6), ...nubi(t) },
+      return { alza: [0.02 * Math.sin(t * 0.9), 0.02 + 0.022 * r, 0], r: { bacino: [0, 5 * Math.sin(t * 0.5), 0], testa: [-27 + 4 * r, 12 * Math.sin(t * 0.63), 7 * Math.sin(t * 0.8)], mandibola: [20 + 6 * r + 20 * f, 0, 0], manoD: [-14 + 9 * Math.sin(t * 1.3), 12, 10], manoS: [-14 + 9 * Math.sin(t * 1.3 + 2), -12, -10], ...dita(14 + 10 * Math.sin(t * 1.7), 6), ...nubi(t), ...scia(4 * Math.sin(t * 1.1), 9 * Math.sin(t * 0.9)) },
         s: { testa: [0, 0, 0], mandibola: [0, 0, 0], manoD: [-0.01, 0.035 * Math.sin(t * 1.1), 0.02 * r], manoS: [0.01, 0.035 * Math.sin(t * 1.1 + 2.2), -0.02 * r], ...Object.fromEntries([0, 1, 2, 3].map((k) => ['fetta' + k, trema(t, k)])) } };
     }
-    function corri(c) { const g = Math.sin(c * 2 * Math.PI), h = Math.cos(c * 4 * Math.PI); return { alza: [0.03 * g, 0.03 + 0.02 * h, 0], r: { bacino: [16, 0, 6 * g], testa: [-34 - 6 * h, 0, 6 * g], mandibola: [24 + 8 * h, 0, 0], manoD: [-30 - 22 * g, 0, 0], manoS: [-30 + 22 * g, 0, 0], ...dita(16 + 8 * h, 8) }, s: { manoD: [0.02, 0.04 + 0.05 * g, 0.12 * g], manoS: [-0.02, 0.04 - 0.05 * g, -0.12 * g] } }; }
+    function corri(c) { const g = Math.sin(c * 2 * Math.PI), h = Math.cos(c * 4 * Math.PI); return { alza: [0.03 * g, 0.03 + 0.02 * h, 0], r: { bacino: [16, 0, 6 * g], testa: [-34 - 6 * h, 0, 6 * g], mandibola: [24 + 8 * h, 0, 0], manoD: [-30 - 22 * g, 0, 0], manoS: [-30 + 22 * g, 0, 0], ...dita(16 + 8 * h, 8), ...scia(5 + 4 * h, 10 * g) }, s: { manoD: [0.02, 0.04 + 0.05 * g, 0.12 * g], manoS: [-0.02, 0.04 - 0.05 * g, -0.12 * g] } }; }
     function colpo(u) { // si gonfia e spalanca gli artigli, poi tutto si stringe in un punto: urto a 0,37
       const c = c_(u), a = c([[0, 0], [0.24, 1], [0.32, 1.08], [0.37, 0], [1, 0]]), v = c([[0, 0], [0.32, 0], [0.37, 1], [0.58, 0.92], [0.84, 0], [1, 0]]), st = Math.sin(u * 150) * v;
-      return { alza: [0, 0.03 + 0.10 * a - 0.10 * v, -0.10 * a + 0.24 * v], r: { bacino: [-14 * a + 16 * v, 0, 0], testa: [-30 + 14 * v, 0, 7 * st], mandibola: [10 + 34 * a + 8 * v + 8 * st, 0, 0], manoD: [-14 - 62 * a + 38 * v, 12 - 20 * a + 40 * v, 10], manoS: [-14 - 62 * a + 38 * v, -12 + 20 * a - 40 * v, -10], ...dita(14 - 30 * a + 34 * v, 6 + 9 * a) },
+      return { alza: [0, 0.03 + 0.10 * a - 0.10 * v, -0.10 * a + 0.24 * v], r: { bacino: [-14 * a + 16 * v, 0, 0], testa: [-30 + 14 * v, 0, 7 * st], mandibola: [10 + 34 * a + 8 * v + 8 * st, 0, 0], manoD: [-14 - 62 * a + 38 * v, 12 - 20 * a + 40 * v, 10], manoS: [-14 - 62 * a + 38 * v, -12 + 20 * a - 40 * v, -10], ...dita(14 - 30 * a + 34 * v, 6 + 9 * a), ...scia(-14 * a + 13 * v, 5 * st) },
         s: { manoD: [-0.06 * a + 0.17 * v, 0.24 * a + 0.03 * v, -0.10 * a + 0.13 * v], manoS: [0.06 * a - 0.17 * v, 0.24 * a - 0.02 * v, -0.10 * a + 0.13 * v], fetta0: [-0.02 * a, 0.01 * a, 0], fetta1: [0.02 * a, 0.01 * a, 0], fetta2: [-0.03 * a, 0, -0.03 * a], fetta3: [0.03 * a, 0, -0.03 * a] } };
     }
     function urto(w, ora, seme) { // il colpo ci passa attraverso: gli spicchi si aprono e si richiudono
@@ -259,7 +260,7 @@
     function caduta(t) {
       const c = c_(t), a = c([[0, 0], [120, 1], [300, 0.7], [1500, 0.7]]), f = (d, n = 0) => { const k = fra((t - 150 - d) / (430 + n)); return k * k; }, g = f(0), k0 = f(60), k1 = f(130), k2 = f(20), k3 = f(190), m = f(0);
       const giu = (w, x, y, z) => [x * (0.35 * a + 0.65 * w), y * w + 0.05 * a * (1 - w), z * (0.35 * a + 0.65 * w)];
-      return { alza: [0, 0.02 - 0.42 * g, 0], r: { bacino: [0, 0, 0], testa: [4 * (1 - g), 0, 0], mandibola: [10 + 30 * a - 34 * m, 24 * m, 0], fetta0: [-66 * k0, 0, 26 * k0], fetta1: [-58 * k1, 0, -34 * k1], fetta2: [70 * k2, 0, 30 * k2], fetta3: [74 * k3, 0, -22 * k3], manoD: [-14 + 10 * g, 30 * g, 0], manoS: [-14 + 12 * g, -44 * g, 0], ...dita(14 + 6 * g, 6 + 8 * g), ...nubi(t / 1000 * (1 - 0.6 * g)) },
+      return { alza: [0, 0.02 - 0.42 * g, 0], r: { bacino: [0, 0, 0], testa: [4 * (1 - g), 0, 0], mandibola: [10 + 30 * a - 34 * m, 24 * m, 0], fetta0: [-66 * k0, 0, 26 * k0], fetta1: [-58 * k1, 0, -34 * k1], fetta2: [70 * k2, 0, 30 * k2], fetta3: [74 * k3, 0, -22 * k3], manoD: [-14 + 10 * g, 30 * g, 0], manoS: [-14 + 12 * g, -44 * g, 0], ...dita(14 + 6 * g, 6 + 8 * g), ...nubi(t / 1000 * (1 - 0.6 * g)), coda0: [15 * g, 10 * g, 0], coda1: [6 * g, 16 * g, 0], coda2: [-8 * g, 20 * g, 0] },
         s: { manoD: [-0.06 * g, -0.055 * g, 0.03 * g], manoS: [0.05 * g, -0.055 * g, -0.06 * g], mandibola: giu(m, 0.03, -0.075, 0.16), fetta0: giu(k0, -0.13, -0.245, 0.08), fetta1: giu(k1, 0.12, -0.245, 0.05), fetta2: giu(k2, -0.12, -0.225, -0.13), fetta3: giu(k3, 0.14, -0.225, -0.10), ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => ['nube' + i, [0, -0.175 * f(20 * i, 500), 0]])) } };
     }
     return { cosa: { corpo: 'moroth', base: 'moroth', pelle: { file: 'moroth' }, pezzi: [] }, alto: 1.75, petto: 'testa', fa: fabbrica({ arti: {}, attesa, corri, colpo, urto, caduta, falcata: 1.2 }) };
@@ -411,7 +412,7 @@
       return { alza: [-0.10 * k, -0.125 * g * (1 - k) - 0.215 * k, 0], r: { bacino: [-6 * a + 7 * g * (1 - k), 0, -83 * k], petto: [3 - 12 * a + 14 * g * (1 - k) + 6 * k, 0, -5 * k], collo: [5 - 18 * a + 20 * g * (1 - k), -6 * k, -13 * b], testa: [4 - 18 * a + 14 * g - 6 * k, 0, -9 * b], mandibola: [5 + 24 * a + 9 * k, 0, 0], corno1: [6 * g, 0, 0], corno2: [6 * g, 0, 0], coda: [10 * g, 0, 0], ...orecchie(18 * g) },
         arti: { zD: gamba('zD'), zS: gamba('zS'), bD: mano('bD', [-0.02 * k, 0.04 * g, 0.05 * k], 35 * g), bS: mano('bS', [-0.03 * k, 0.05 * g, 0.02 * k], 35 * g) } };
     }
-    return { cosa: { corpo: 'mirak', base: 'mirak', pelle: { file: 'mirak' }, pezzi: [] }, alto: 2.3, petto: 'petto', fa: fabbrica({ arti, attesa, corri, colpo, urto, caduta, falcata: 1.1 }) };
+    return { cosa: { corpo: 'mirak', base: 'mirak', pelle: { file: 'mirak' }, pezzi: [] }, alto: 1.95, petto: 'petto', fa: fabbrica({ arti, attesa, corri, colpo, urto, caduta, falcata: 1.1 }) };
   })();
 
   /* ---------- Nuvren: granchio eremita. Alza la chela grande e la cala; morto, la campana gli cade addosso ---------- */
