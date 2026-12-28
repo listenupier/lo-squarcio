@@ -48,6 +48,7 @@
     niente_posto: 'Lì non c\'è posto: scegli una casella libera.',
     prezzo_troppo_alto: 'Ti costerebbe più di quello che hai.',
     niente_fuochi: 'Nessun nemico è accanto a un fuoco.',
+    niente_semi: 'Nessun nemico e nessun compagno ferito è accanto a un tuo seme.',
     niente_cariche: 'Nessun nemico ha addosso una carica.',
     niente_coppia: 'Serve un secondo nemico.',
     niente_corda: 'Prima lega due nemici insieme.',
