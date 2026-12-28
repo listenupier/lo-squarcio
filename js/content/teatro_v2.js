@@ -5,24 +5,27 @@
   'use strict';
   /* nome nel dialogo -> figura in art/storia (mezzo busto: alto = altezza in centesimi del palco; intera: metri = statura, sta nel luogo con gli altri) */
   /* parla: stesso corpo con la bocca aperta e una mano mossa, si alterna a file mentre dice la battuta.
+     colore: quanto è saturo (1.25 se manca, come gli eroi).
      provvisoria: il disegno è ancora quello vecchio a china. Accanto agli eroi dipinti stona (Pietro, 27 dic): di chi è intero si vede solo la sagoma in controluce, i mezzi busti non si mostrano.
      Quando arriva la figura dipinta si cambia il file e si toglie la parola. */
   const FIGURE = {
     'Caldrith Venn': { file: 'storia/caldrith', parla: 'storia/caldrith-parla', intera: true, metri: 1.82 },
     'Ysolde Marrenth': { file: 'storia/ysolde', parla: 'storia/ysolde-parla', intera: true, metri: 1.45 },
     'Aldous Marr': { file: 'storia/aldous', parla: 'storia/aldous-parla', intera: true, metri: 1.8 },
-    'Aldric Vael': { file: 'storia/aldric', alto: 70, provvisoria: true },
+    'Aldric Vael': { file: 'storia/aldric', parla: 'storia/aldric-parla', intera: true, metri: 1.84, colore: 1 },
     'Ilwen Marr': { file: 'storia/ilwen', parla: 'storia/ilwen-parla', intera: true, metri: 1.68 },
     'Maelis Ornavane': { file: 'storia/maelis', alto: 68, provvisoria: true },
+    'La lampionaia': { file: 'storia/lampionaia', parla: 'storia/lampionaia-parla', intera: true, metri: 1.66, colore: 1 },
     'Nello scolo': { file: 'scontro/sodd-fronte', intera: true, metri: 1.9, buio: true },
     'Ysmera Tolle': { file: 'storia/ysmera', alto: 68, provvisoria: true }
   };
   /* chi: personaggio in scena (null = nessuno, è già dipinto nel fondo); npc: dove poggia i piedi, se non è il posto del quadro;
      punto: la cosa che si tocca; guarda: che cosa si legge toccandola, se la prima frase d'ambiente parla di una cosa che nel disegno non si vede;
+     dice: che cosa risponde chi è in scena quando lo si tocca, se nel copione non ha una battuta;
      atti: per indice della scelta scritta nel copione, quando il verbo non basta */
   const SCENE = {
     c01_sala: { chi: 'Caldrith Venn', punto: [42, 36], guarda: 'Le monete uscite dalla borsa sono tutte uguali. Nessuna ha un graffio.' },
-    c01_anticipo: { chi: null, npc: [64, 90], punto: [79, 16], atti: { 0: 'parla', 1: 'esamina', 2: 'va' } },
+    c01_anticipo: { chi: 'La lampionaia', dice: 'Non fissatela, la luce. Dopo la vedete anche a occhi chiusi.', punto: [66.3, 23], atti: { 0: 'parla', 1: 'esamina', 2: 'va' } },
     c01_lampade: { chi: null, npc: [56, 77.5], punto: [30, 71], atti: { 0: 'davanti', 1: 'parla', 2: 'aspetta' } },
     c01_scale: { chi: null, npc: [63, 92], punto: [58, 62], atti: { 0: 'parla', 1: 'esamina', 2: 'davanti', 3: 'fila' } },
     c01_scolo: { chi: 'Nello scolo', guarda: 'L\'acqua porta giù trucioli di pietra. Su uno si legge ancora mezza lettera.', atti: { 0: 'dietro', 1: 'colpisce', 2: 'colpisce' } },
@@ -92,6 +95,7 @@
     c18_iscrizione: { atti: { 2: 'va', 5: 'va' } },
     c19_citta: { atti: { 3: 'va' } },
     c19_incrinatura: { atti: { 5: 'parla' } },
+    c19_vael: { npc: [71, 79], punto: [66, 66] },
     c19_dopo: { atti: { 3: 'va' } },
     c20_offerta: { atti: { 5: 'parla' } },
     c20_prezzo: { atti: { 0: 'parla', 3: 'esamina' } },

@@ -10,7 +10,7 @@ test('ordine di turno parte da chi agisce e salta i caduti', () => {
 });
 
 test('ultimo tiro: numero ed esito leggibili', () => {
-  assert.equal(V4.ultimoTiro({ eventi: [{ tipo: 'colpo', tiro: { tot: 17 }, inflitti: 4, colpito: true }] }), '17 · −4 vita');
+  assert.equal(V4.ultimoTiro({ eventi: [{ tipo: 'colpo', tiro: { tot: 17 }, inflitti: 4, colpito: true }] }), '17 · −4 Sangue');
   assert.equal(V4.ultimoTiro({ eventi: [{ tipo: 'mancato', tiro: 9 }] }), '9 · mancato');
   assert.equal(V4.ultimoTiro({ eventi: [] }), '');
 });
@@ -107,5 +107,5 @@ test('mentre tira un nemico non si leggono passi e azione propri; l\'ultimo tiro
   const v = { round: 1, tuoTurno: true, risorse: { movimento: 6, movimentoTot: 6, azione: true }, pedine: [], celleAttacco: [], log: [], eventi: [{ tipo: 'colpo', a: 'p', tiro: { tot: 15 }, inflitti: 3, colpito: true }] };
   const sc = { creature: { p: { nome: 'Borin' } } };
   assert.ok(!V4.vista(v, { titolo: 'Harkul attacca Borin', dadoNemico: true, div: { prioritarie: [], manovre: [] } }).includes('Passi'));
-  assert.equal(V4.ultimoTiro(v, sc), '15 · Borin −3 vita');
+  assert.equal(V4.ultimoTiro(v, sc), '15 · Borin −3 Sangue');
 });

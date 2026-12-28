@@ -23,7 +23,7 @@
 #teatro .te-giro{transition:transform .26s ease-in-out}
 #teatro .te-gira .te-giro{transform:scaleX(-1)}
 #teatro .te-im{height:100%;width:auto;max-width:none;display:block}
-#teatro .te-corpo .te-im{filter:brightness(calc(var(--lume,.8)*.98)) contrast(1.3) sepia(var(--caldo,0)) saturate(1.25) drop-shadow(0 0 1.5px rgba(0,0,0,.9));transition:filter .3s}
+#teatro .te-corpo .te-im{filter:brightness(calc(var(--lume,.8)*.98)) contrast(1.3) sepia(var(--caldo,0)) saturate(var(--colore,1.25)) drop-shadow(0 0 1.5px rgba(0,0,0,.9));transition:filter .3s}
 #teatro .te-re{display:none}
 #teatro .te-giro{position:relative}
 #teatro .te-pa{position:absolute;left:0;top:0;opacity:0}

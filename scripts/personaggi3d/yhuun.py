@@ -50,4 +50,4 @@ def quadri():
     e = np.zeros((L, L, 3), 'f4') + (16, 12, 13); br = np.exp(-(np.abs(f) / .25) ** 2); e[H:, H:] = mescola(np.zeros((L, L, 3), 'f4') + (168, 62, 24), (255, 172, 78), br)[H:, H:]; return [p, k, t, e]
 
 
-if __name__ == '__main__': corpo().scrivi('yhuun', quadri(), 1.95)
+if __name__ == '__main__': corpo().scrivi('yhuun', quadri(), 1.75)

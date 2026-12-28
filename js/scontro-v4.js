@@ -75,7 +75,7 @@
     const n = typeof ev.tiro === 'object' ? (ev.tiro.tot != null ? ev.tiro.tot : ev.tiro.totale) : ev.tiro;
     if (n == null) return '';
     const chi = sc && sc.creature && sc.creature[ev.a] ? sc.creature[ev.a].nome : '';
-    const esito = ev.tipo === 'mancato' ? `mancato${chi ? ' ' + chi : ''}` : ev.inflitti ? `${chi ? chi + ' ' : ''}−${ev.inflitti} vita` : ev.colpito ? 'a segno' : 'resiste';
+    const esito = ev.tipo === 'mancato' ? `mancato${chi ? ' ' + chi : ''}` : ev.inflitti ? `${chi ? chi + ' ' : ''}−${ev.inflitti} Sangue` : ev.colpito ? 'a segno' : 'resiste';
     return `${n} · ${esito}`;
   }
 
