@@ -8,7 +8,7 @@ const RAZZE={
   skinDefault:'calatini',
   tratti:[
    {id:'versatile',nome:'Ispirazione eroica',desc:'Una volta a scontro, il primo attacco che manchi o il primo colpo a cui non resisti si ritira da solo.'},
-   {id:'talento_origine',nome:'Sempre all’erta',desc:'Tiri l’iniziativa con un bonus (+2, cresce con il livello) e sai una cosa in più: 1 competenza extra.'}
+   {id:'talento_origine',nome:'Sempre all’erta',desc:'+2 all’iniziativa, cresce con il livello. Una competenza in più.'}
   ]
  },
  nano:{
@@ -122,6 +122,30 @@ const RAZZE={
   tratti:[
    {id:'faccia_rubata',nome:'Faccia rubata',desc:'Una volta a scontro, azione bonus: per un giro i nemici non ti attaccano. Se colpisci hai vantaggio, ma ti riconoscono.'},
    {id:'mille_voci',nome:'Mille Voci',desc:'Competenza in Inganno e Persuasione.'}
+  ]
+ },
+ ferrato:{
+  id:'ferrato',nome:'Ferrato',ruoloOrlo:'Chi Fu Costruito per Scendere',vel:6,scurovisione:0,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'serrarsi',nome:'Serrarsi',desc:'Una volta a scontro, azione bonus: per un giro le armi ti fanno metà danno, ma non puoi muoverti.'},
+   {id:'corpo_di_ferro',nome:'Corpo di Ferro',desc:'Hai 1 di Difesa in più e il veleno ti fa metà danno.'}
+  ]
+ },
+ bugbear:{
+  id:'bugbear',nome:'Bugbear',ruoloOrlo:'Chi Aspetta Dietro la Porta',vel:6,scurovisione:18,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'tirare_a_se',nome:'Tirare a sé',desc:'Due volte a scontro, azione bonus: afferri un nemico entro 3 caselle e te lo trascini davanti.'},
+   {id:'braccia_lunghe',nome:'Braccia Lunghe',desc:'Con ogni arma da mischia colpisci fino a 2 caselle.'}
+  ]
+ },
+ lucertola:{
+  id:'lucertola',nome:'Uomo lucertola',ruoloOrlo:'Gente delle Acque Ferme',vel:6,scurovisione:0,bonusHpLivello:0,
+  skinDefault:'cavatori',
+  tratti:[
+   {id:'morso',nome:'Morso',desc:'Due volte a scontro, azione bonus: mordi chi ti è accanto. Se lo prendi, guadagni Vita temporanea.'},
+   {id:'scaglie_spesse',nome:'Scaglie Spesse',desc:'Anche senza armatura la tua Difesa parte da 13, più la Destrezza.'}
   ]
  }
 };

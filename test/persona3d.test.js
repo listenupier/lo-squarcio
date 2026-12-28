@@ -1,5 +1,6 @@
 /* I corpi 3D dei personaggi creati: ogni combinazione di razza, genere, classe e abito deve avere tutti i suoi file, vestirsi senza strappi e pesare poco. */
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const { MUSI } = require('../js/dnd5e/aspetto5e.js');
 const P = require('../js/persona3d.js'), R = require('../js/ricetta3d.js'), K = require('../js/corpo3d.js');
 const CASA = path.join(__dirname, '../art/persona3d/'), memo = {};
 const apri = (f, leggi) => memo[f] || (memo[f] = leggi((b => b.buffer.slice(b.byteOffset, b.byteOffset + b.length))(fs.readFileSync(CASA + f))));
@@ -43,7 +44,7 @@ test('le armature si vedono addosso a ogni corpo, stanno nel conto dei triangoli
         if (x.veste) return;
         const a = { ...x, armatura }, c = P.veste(a, R.ricetta(a), 1), nomi = c.pezzi.map((p) => p.nome), dove = JSON.stringify(a);
         assert.ok(nomi.includes(segno), dove); assert.ok(!nomi.some((p) => ['pettorale', 'spallacci', 'mantello_lungo', 'mantello_corto'].includes(p)), dove + nomi);
-        if (elmo) { assert.equal(nomi.some((p) => /_elmo$|^cotta_cappuccio$/.test(p)), a.razza !== 'dragonide', dove); if (a.razza !== 'dragonide') assert.ok(!nomi.some((p) => /^capelli|^cappuccio/.test(p)), dove + nomi); }
+        if (elmo) { assert.equal(nomi.some((p) => /_elmo$|^cotta_cappuccio$/.test(p)), !MUSI.includes(a.razza), dove); if (!MUSI.includes(a.razza)) assert.ok(!nomi.some((p) => /^capelli|^cappuccio/.test(p)), dove + nomi); }
         const g = P.monta(corpo(c.corpo), [{ pezzo: pezzo('corpo') }, ...c.pezzi.map((p) => ({ ...p, pezzo: pezzo(p.nome) }))]);
         assert.ok(g.ind.length / 3 < 32000, dove + ' triangoli ' + g.ind.length / 3); n++;
       });

@@ -53,17 +53,17 @@ def dipingi(a, nome, rumore):
     L = np.clip((g(0, 7.565, .17, .075) - .45) * 3, 0, 1); gr = (a @ np.array([.3, .59, .11], 'f4'))[..., None]; a = a * (1 - .6 * L[..., None]) + .6 * L[..., None] * (gr * np.array([1.16, .80, .74] if donna else [1.04, .82, .74], 'f4')); scurisci(np.exp(-.5 * ((y - (7.585 + .02 * np.cos(x * 9))) / .012) ** 2) * np.clip((.17 - x) / .05, 0, 1) * davanti, .7, (.35, .2, .2))
     f = rumore(lato, 400, 21, 1); macchie = rumore(lato, 14, 33, 4)
     # barba rasata
-    if not donna and razza != 'dragonide':
+    if not donna and razza not in ('dragonide', 'ferrato'):
         b = np.clip((7.80 - .22 * np.clip(.35 - x, 0, .35) / .35 + .55 * np.clip(x - .45, 0, .5) - y) / .12, 0, 1) * np.clip((y - 6.95) / .22, 0, 1) * np.clip((Z - .45) / .25, 0, 1) * (1 - np.clip(g(0, 7.565, .19, .085) * 1.5, 0, 1)); b = cv2.GaussianBlur(b.astype('f4'), (0, 0), 3); scurisci(b * (.86 + .14 * np.clip(f, -1, 1)), .60 if razza not in ('elfo', 'goliath', 'goblin', 'changeling') else .20 if razza == 'goliath' else .08, (.60, .55, .54))
     # sopracciglia: peli in fila, piu' fitte verso il naso
-    t = np.clip((x - .085) / (.50 if donna else .53), 0, 1); riga = (8.375 if donna else 8.335) + (.105 if donna else .11) * np.sin(t * 1.9) - .055 * t ** 2; sp = (.030 if donna else .044) * (1 - .72 * t ** 1.5) * (1.35 if razza in ('nano', 'orco', 'duergar', 'hobgoblin') else .8 if razza == 'changeling' else 1); peli = .86 + .14 * np.clip(f, -1, 1)
+    t = np.clip((x - .085) / (.50 if donna else .53), 0, 1); riga = (8.375 if donna else 8.335) + (.105 if donna else .11) * np.sin(t * 1.9) - .055 * t ** 2; sp = (.030 if donna else .044) * (1 - .72 * t ** 1.5) * (1.35 if razza in ('nano', 'orco', 'duergar', 'hobgoblin', 'bugbear') else .8 if razza == 'changeling' else 1); peli = .86 + .14 * np.clip(f, -1, 1)
     c = np.clip(1.6 - np.abs(y - riga) / sp, 0, 1) * np.clip((x - .075) / .035, 0, 1) * np.clip((.64 - x) / .06, 0, 1) * davanti * peli
-    if razza != 'dragonide': c = c[..., None] * .80; a = a * (1 - c) + c * np.array([96, 88, 82] if razza in ('aasimar', 'changeling') else [38, 28, 23], 'f4')
+    if razza not in ('dragonide', 'ferrato'): c = c[..., None] * .80; a = a * (1 - c) + c * np.array([96, 88, 82] if razza in ('aasimar', 'changeling') else [38, 28, 23], 'f4')
     # riga delle ciglia: scura attorno all'occhio
     r = np.hypot((x - .305) / .185, (y - 8.205) / .085); scurisci(np.exp(-.5 * ((r - 1.0) / .13) ** 2) * davanti * np.clip((y - 8.14) / .06, .25, 1), .70, (.34, .25, .23))
     # ombra dei capelli, sfumata sull'attaccatura
     alto = 8.93 - .10 * np.clip(x / .4, 0, 1) ** 2 - 1.5 * np.clip(x - .50, 0, .45); capo = np.clip((np.where(Z > .55, y - alto, y - 8.05) + .02 * f) / .30, 0, 1) * dentro * (y > 7.5); capo = np.where((Z < .3) & (y > 7.75), np.maximum(capo, np.clip((y - 7.75) / .2, 0, 1)), capo)
-    scurisci(capo * (.85 + .15 * np.clip(f, -1, 1)), .80 if razza not in ('orco', 'goliath', 'duergar', 'aasimar', 'goblin', 'changeling') else .35 if razza != 'goliath' else .16, (.34, .28, .26))
+    if razza != 'ferrato': scurisci(capo * (.85 + .15 * np.clip(f, -1, 1)), .80 if razza not in ('orco', 'goliath', 'duergar', 'aasimar', 'goblin', 'changeling') else .35 if razza != 'goliath' else .16, (.34, .28, .26))
     # vita vissuta: sporco e macchie, cicatrici per chi le porta
     scurisci(np.clip(macchie * .5 - .15, 0, 1) * dentro, .22, (.66, .56, .50))
     for (x0, y0, x1, y1) in {'orco_m': [(.12, 8.62, .46, 7.72), (-.55, 7.70, -.22, 7.45)], 'nano_m': [(.20, 8.75, .42, 8.30)], 'goliath_m': [(-.42, 8.70, -.20, 7.95)], 'duergar_m': [(-.10, 8.95, -.38, 8.45), (.50, 8.05, .28, 7.70)], 'hobgoblin_m': [(-.50, 8.20, -.24, 7.55)], 'hobgoblin_f': [(.34, 7.98, .56, 7.62)], 'tiefling_f': [(-.30, 7.95, -.52, 7.72)]}.get(nome, []):

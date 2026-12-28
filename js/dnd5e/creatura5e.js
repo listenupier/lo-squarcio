@@ -73,7 +73,7 @@
   function daPg(pg, pos) {
     const attacchi = (pg.armi || []).map((a) => attaccoDaArma(pg, a)).filter(Boolean);
     if (!attacchi.length) attacchi.push(colpoSenzArmi(pg));
-    return SP.applica(RP.applica(RZ.applica(EC.applica(base({
+    return RZ.braccia(SP.applica(RP.applica(RZ.applica(EC.applica(base({
       lato: 'pg',
       id: pg.id,
       nome: pg.nome,
@@ -108,7 +108,7 @@
       stigmi: [...(pg.stigmi || [])],
       ...((pg.ferite || []).length ? { ferite: [...pg.ferite] } : {}),
       ref: pg
-    })), pg), pg), pg);
+    })), pg), pg), pg));
   }
 
   function daMostro(scheda, pos, uid) {

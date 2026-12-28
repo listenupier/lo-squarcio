@@ -43,6 +43,12 @@ NUOVE = {
  'goblin-uomo': [(.325,.74),(.35,.90),(.275,.75),(.285,.81),(.35,.92),(.24,.75),(.147,.686,.356,.962,.042),(.132,.74,.272,.875,.034)],
  'hobgoblin-donna': [(.27,.75),(.225,.86),(.21,.75),(.235,.81),(.20,.90),(.177,.78),(.10,.647,.298,.96,.03),None],
  'hobgoblin-uomo': [(.275,.74),(.28,.84),(.255,.73),(.265,.80),(.24,.85),(.247,.77),(.118,.63,.34,.953,.034),(.065,.62,.178,.80,.024)],
+ 'ferrato-donna': [(.215,.75),(.195,.88),(.20,.72),(.212,.77),(.164,.92),(.16,.71),(.093,.61,.264,.893,.024),(.064,.60,.139,.77,.018)],
+ 'ferrato-uomo': [(.24,.76),(.28,.87),(.216,.71),(.26,.73),(.227,.91),(.214,.70),(.125,.636,.318,.918,.024),(.073,.603,.207,.773,.02)],
+ 'bugbear-donna': [(.36,.86),(.335,.87),(.365,.86),(.29,.86),(.30,.94),(.285,.81),(.18,.693,.373,.897,.035),(.092,.65,.212,.83,.03)],
+ 'bugbear-uomo': [(.36,.855),(.39,.885),(.37,.82),(.313,.855),(.28,.94),(.28,.82),(.193,.661,.513,.934,.036),(.164,.673,.34,.83,.03)],
+ 'lucertola-donna': [(.22,.79),(.26,.875),(.231,.77),(.246,.78),(.20,.917),(.1875,.76),(.115,.604,.2875,.854,.024),None],
+ 'lucertola-uomo': [(.267,.76),(.3125,.89),(.267,.75),(.30,.777),(.245,.93),(.27,.75),(.115,.61,.34,.885,.026),(.10,.58,.225,.74,.022)],
  'goliath-donna': [(.24,.76),(.235,.92),(.225,.78),(.265,.80),(.145,.93),(.17,.80),(.092,.625,.288,.872,.026),None],
  'goliath-uomo': [(.265,.78),(.28,.91),(.235,.76),(.28,.78),(.235,.86),(.245,.78),(.12,.625,.352,.874,.028),(.077,.65,.185,.826,.024)]}
 for n, (*m, spada, pugnale) in NUOVE.items():
@@ -50,8 +56,33 @@ for n, (*m, spada, pugnale) in NUOVE.items():
     ARMI[f'generici/{n}-corazzato-fronte'] = [spada]
     if pugnale: ARMI[f'generici/{n}-leggero-fronte'] = [pugnale]
 
+# la coda dell'uomo lucertola resta ferma mentre le gambe vanno: una fila di punti (x, y, mezza larghezza), e tutto ciò che sta a sinistra del suo bordo è coda
+CODE = {
+ 'donna-corazzato-fronte': [(0.04,0.66,0.035),(0.04,0.71,0.035),(0.047,0.81,0.033),(0.07,0.885,0.027),(0.108,0.927,0.016)],
+ 'donna-incantatore-fronte': [(0.045,0.66,0.036),(0.045,0.71,0.036),(0.048,0.81,0.034),(0.067,0.885,0.027),(0.1,0.94,0.016)],
+ 'donna-leggero-fronte': [(0.045,0.66,0.035),(0.045,0.71,0.035),(0.048,0.81,0.032),(0.07,0.885,0.03),(0.11,0.93,0.018)],
+ 'uomo-corazzato-fronte': [(0.05,0.66,0.036),(0.047,0.704,0.036),(0.05,0.81,0.034),(0.078,0.89,0.027),(0.12,0.9375,0.016)],
+ 'uomo-incantatore-fronte': [(0.09,0.66,0.032),(0.09,0.704,0.032),(0.083,0.81,0.033),(0.1,0.89,0.028),(0.147,0.95,0.018)],
+ 'uomo-leggero-fronte': [(0.055,0.66,0.036),(0.053,0.704,0.036),(0.048,0.81,0.032),(0.069,0.89,0.027),(0.12,0.95,0.019)],
+ 'donna-corazzato-retro': [(0.155,0.66,0.05),(0.137,0.708,0.055),(0.133,0.81,0.046),(0.167,0.896,0.038),(0.215,0.948,0.018)],
+ 'donna-incantatore-retro': [(0.075,0.66,0.045),(0.064,0.708,0.045),(0.054,0.81,0.041),(0.074,0.896,0.035),(0.135,0.9625,0.017)],
+ 'donna-leggero-retro': [(0.065,0.66,0.048),(0.053,0.708,0.047),(0.041,0.81,0.041),(0.064,0.896,0.037),(0.12,0.9625,0.018)],
+ 'uomo-corazzato-retro': [(0.17,0.66,0.055),(0.156,0.704,0.06),(0.1375,0.81,0.051),(0.162,0.89,0.043),(0.23,0.965,0.018)],
+ 'uomo-incantatore-retro': [(0.125,0.66,0.053),(0.116,0.704,0.055),(0.103,0.81,0.047),(0.124,0.89,0.042),(0.19,0.975,0.018)],
+ 'uomo-leggero-retro': [(0.147,0.66,0.055),(0.12,0.746,0.051),(0.107,0.83,0.046),(0.126,0.89,0.042),(0.195,0.975,0.018)]}
+CODE = {f'generici/lucertola-{n}': p for n, p in CODE.items()}
+
 # dove la ricerca da sola sbaglia piede, la cucitura è segnata a mano: [y, x]
 A_MANO = {
+ 'generici/ferrato-donna-corazzato-retro': [(0.77, 0.217),(1, 0.214)],
+ 'generici/ferrato-donna-leggero-retro': [(0.71, 0.166),(1, 0.162)],
+ 'generici/bugbear-donna-leggero-fronte': [(0.86, 0.32),(0.9, 0.32),(0.95, 0.335),(1, 0.345)],
+ 'generici/bugbear-uomo-incantatore-retro': [(0.94, 0.28),(1, 0.28)],
+ 'generici/lucertola-donna-incantatore-fronte': [(0.875, 0.245),(0.95, 0.25),(1, 0.262)],
+ 'generici/lucertola-donna-corazzato-retro': [(0.78, 0.243),(1, 0.24)],
+ 'generici/lucertola-donna-leggero-fronte': [(0.77, 0.248),(0.88, 0.245),(0.93, 0.25),(0.97, 0.265),(1, 0.27)],
+ 'generici/lucertola-uomo-corazzato-retro': [(0.777, 0.302),(1, 0.302)],
+ 'generici/lucertola-uomo-leggero-retro': [(0.75, 0.27),(1, 0.27)],
  'generici/gnomo-donna-leggero-fronte': [(.80,.265),(.86,.252),(.90,.255),(.93,.27),(.95,.285),(.965,.292),(.975,.30),(1,.31)],
  'generici/halfling-uomo-leggero-fronte': [(.76,.285),(.82,.27),(.88,.262),(.91,.272),(.94,.295),(.96,.313),(.975,.325),(1,.33)],
  'generici/tiefling-donna-leggero-fronte': [(.78,.205),(.84,.193),(.90,.195),(.92,.203),(.945,.218),(.96,.23),(.98,.24),(1,.245)],
@@ -139,6 +170,9 @@ def prepara(nome):
     if A.any():
         al = cv2.inpaint(im[..., 3], m, 5, cv2.INPAINT_TELEA); rgb = cv2.inpaint(im[..., :3].copy(), m, 5, cv2.INPAINT_TELEA)
         sotto[m > 0] = np.dstack([rgb, al])[m > 0]
+    if nome in CODE:
+        x, y, l = zip(*CODE[nome]); r = np.arange(h) / h; K = (np.arange(w)[None] / h <= (np.interp(r, y, x) + np.interp(r, y, l) + .004)[:, None]) & (r >= y[0])[:, None]
+        sotto[..., 3] = (sotto[..., 3] * gaussian_filter((~K).astype(float), .6)).astype('uint8'); A = A | K
     arma[..., 3] = (arma[..., 3] * gaussian_filter(A.astype(float), .6)).astype('uint8')
     meta = h // 2; foglio = np.vstack([sotto[meta:], arma[meta:]]); foglio[foglio[..., 3] == 0] = 0
     f = f'{QUI}/art/passi/{nome}.webp'; os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray(foglio).save(f, quality=80, method=6)

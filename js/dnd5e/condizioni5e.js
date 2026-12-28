@@ -9,7 +9,7 @@
   const RZ = isNode ? require('./razze5e.js') : root.SQ_RAZZE5E;
 
   const INCAPACITANTI = ['incapacitato', 'paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
-  const VELOCITA_ZERO = ['afferrato', 'trattenuto', 'paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
+  const VELOCITA_ZERO = ['afferrato', 'trattenuto', 'paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi', 'serrato'];
   const FALLISCE_FOR_DES = ['paralizzato', 'stordito', 'pietrificato', 'privo_di_sensi'];
 
   function lista(c) {

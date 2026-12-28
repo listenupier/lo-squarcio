@@ -9,7 +9,7 @@
   const pb = (l) => 2 + Math.floor(((l || 1) - 1) / 4);
   const MENTALI = ['INT', 'SAG', 'CAR'];
 
-  const RESISTE = { nano: 'veleno', tiefling: 'fuoco', dragonide: 'freddo', aasimar: 'necrotico' };
+  const RESISTE = { nano: 'veleno', tiefling: 'fuoco', dragonide: 'freddo', aasimar: 'necrotico', ferrato: 'veleno' };
   const PICCOLE = ['halfling', 'gnomo', 'goblin'];
   // contro quali condizioni si tirano due dadi
   const CONTRO = { nano: 'avvelenato', halfling: 'spaventato', duergar: 'spaventato' };
@@ -33,7 +33,13 @@
     hobgoblin: [{ id: 'ordine_secco', nome: 'Ordine secco', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', breve: 'un compagno lo colpisce subito',
       desc: 'Azione bonus: indichi un nemico. Il compagno che lo ha a portata della sua arma da mischia lo colpisce subito, e per questo giro non può reagire.' }],
     changeling: [{ id: 'faccia_rubata', nome: 'Faccia rubata', lv: 1, costo: 'bonus', usi: () => 1, breve: 'per un giro ti credono dei loro',
-      desc: 'Azione bonus: prendi la faccia di un nemico. Fino al tuo prossimo turno non ti attaccano e il tuo primo attacco ha vantaggio, poi ti riconoscono.' }]
+      desc: 'Azione bonus: prendi la faccia di un nemico. Fino al tuo prossimo turno non ti attaccano e il tuo primo attacco ha vantaggio, poi ti riconoscono.' }],
+    ferrato: [{ id: 'serrarsi', nome: 'Serrarsi', lv: 1, costo: 'bonus', usi: () => 1, breve: 'metà danno, ma non ti muovi',
+      desc: 'Azione bonus: chiudi le giunture. Fino al tuo prossimo turno le armi ti fanno metà danno, ma non puoi muoverti.' }],
+    bugbear: [{ id: 'tirare_a_se', nome: 'Tirare a sé', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico_lontano', raggio: 3, breve: 'trascini un nemico davanti a te',
+      desc: 'Azione bonus: un nemico entro 3 caselle resiste con la Forza, o te lo trascini accanto. Serve a toglierlo di dosso a un compagno.' }],
+    lucertola: [{ id: 'morso', nome: 'Morso', lv: 1, costo: 'bonus', usi: () => 2, bersaglio: 'nemico', breve: 'mordi e riprendi fiato',
+      desc: 'Azione bonus: un morso da 1 dado da 6 più la Forza o la Destrezza. Se va a segno guadagni Vita temporanea.' }]
   };
   const poteri = (razza) => POTERI[razza] || [];
 
@@ -63,6 +69,8 @@
     return c;
   }
 
+  // Bugbear: arriva a 2 caselle con ogni arma da mischia. Da richiamare quando gli attacchi cambiano
+  function braccia(c) { if (c.razza === 'bugbear') for (const a of c.attacchi || []) if (a.tipo === 'mischia') a.portata = Math.max(2, a.portata || 1); return c; }
   const iniziativa = (c) => (c.razza === 'umano' ? pb(c.livello) : 0);
   // Hobgoblin: la fila tiene. creature = tutte quelle dello scontro
   const difesa = (c, creature) => (c.razza === 'hobgoblin' && (creature || []).some((o) => o.id !== c.id && o.lato === c.lato && o.stato === 'attivo' && Math.max(Math.abs(o.x - c.x), Math.abs(o.y - c.y)) <= 1) ? 1 : 0);
@@ -93,7 +101,7 @@
   }
   const dadiSoffio = (l) => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 
-  const SQ_RAZZE5E = { POTERI, poteri, competenze, applica, iniziativa, difesa, agliOrdini, fortunato, vantaggioTs, ispirazione, regge, dadiSoffio, pb };
+  const SQ_RAZZE5E = { POTERI, poteri, competenze, applica, braccia, iniziativa, difesa, agliOrdini, fortunato, vantaggioTs, ispirazione, regge, dadiSoffio, pb };
   if (isNode) module.exports = SQ_RAZZE5E;
   else root.SQ_RAZZE5E = SQ_RAZZE5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
