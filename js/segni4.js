@@ -31,6 +31,13 @@
       c.fillStyle = s; c.fillRect(0, 0, N, N); c.lineCap = 'round';
       for (let i = 0; i < 4; i++) { c.beginPath(); for (let k = 0; k < 26; k++) { const a = i * 1.571 + k * 0.13, g = 52 - k * 1.8; c.lineTo(64 + Math.cos(a) * g, 64 + Math.sin(a) * g); } c.strokeStyle = 'rgba(206,150,255,.95)'; c.lineWidth = 4; c.stroke(); }
     },
+    // un cerchio d'oro inciso, con la croce di raggi al centro
+    sacro(c) {
+      const s = c.createRadialGradient(64, 64, 6, 64, 64, 64); s.addColorStop(0, 'rgba(255,220,130,.4)'); s.addColorStop(1, 'rgba(120,80,20,.12)');
+      c.fillStyle = s; c.fillRect(0, 0, N, N); c.strokeStyle = 'rgba(255,216,130,.95)'; c.lineWidth = 4;
+      for (const r of [54, 42]) { c.beginPath(); c.arc(64, 64, r, 0, 6.283); c.stroke(); }
+      for (let i = 0; i < 8; i++) { const a = i * 0.785; c.beginPath(); c.moveTo(64 + Math.cos(a) * 12, 64 + Math.sin(a) * 12); c.lineTo(64 + Math.cos(a) * (i % 2 ? 26 : 40), 64 + Math.sin(a) * (i % 2 ? 26 : 40)); c.stroke(); }
+    },
     luce(c) {
       const s = c.createRadialGradient(64, 64, 4, 64, 64, 90); s.addColorStop(0, 'rgba(255,226,160,.42)'); s.addColorStop(1, 'rgba(255,196,104,.22)');
       c.fillStyle = s; c.fillRect(0, 0, N, N);
@@ -87,7 +94,24 @@
     return g;
   }
 
-  const chiave = (segni) => (segni || []).map((q) => q.t.slice(0, 2) + q.x + ',' + q.y + (q.a ? '>' + q.a : '')).join(' ');
+  // la campana appesa tra due pali
+  function campana(THREE) {
+    const g = new THREE.Group(), legno = new THREE.MeshStandardMaterial({ color: 0x5a3d26, roughness: 0.9 }), bronzo = new THREE.MeshStandardMaterial({ color: 0xc08a3e, roughness: 0.38, metalness: 0.55, side: THREE.DoubleSide });
+    const asse = (l, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...l), legno); m.position.set(x, y, z); m.castShadow = true; g.add(m); };
+    asse([0.09, 1.25, 0.09], -0.4, 0.62, 0); asse([0.09, 1.25, 0.09], 0.4, 0.62, 0); asse([1, 0.1, 0.11], 0, 1.24, 0);
+    const forma = [[0.02, 0.52], [0.13, 0.5], [0.18, 0.4], [0.2, 0.2], [0.25, 0.07], [0.32, 0]].map(([x, y]) => new THREE.Vector2(x, y));
+    const m = new THREE.Mesh(new THREE.LatheGeometry(forma, 18), bronzo); m.position.y = 0.64; m.castShadow = true; g.add(m);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), bronzo); b.position.y = 0.62; g.add(b);
+    return g;
+  }
+  // le cariche: una scheggia di fulmine per ognuna, attorno alla testa del nemico
+  function fulmini(THREE, n) {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0x9fd8ff, toneMapped: false, depthTest: false, transparent: true });
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.1), mat); m.scale.y = 2; m.position.set((i - (n - 1) / 2) * 0.27, 1.75, 0.1); m.renderOrder = 9; g.add(m); }
+    return g;
+  }
+
+  const chiave = (segni) => (segni || []).map((q) => q.t.slice(0, 2) + q.x + ',' + q.y + (q.a ? '>' + q.a : '') + (q.n || '')).join(' ');
   /* un gruppo con tutti i segni; i fuochi sono gli stessi dei luoghi a stanze (esplora3d.js) */
   function gruppo(THREE, mappa, segni) {
     const g = new THREE.Group(), E3 = root.SQ_ESPLORA3D, posto = (q) => [q.x - (mappa.cols - 1) / 2, q.y - (mappa.rows - 1) / 2];
@@ -96,6 +120,7 @@
     for (const q of segni) {
       const [x, z] = posto(q), k = (q.x * 7 + q.y * 13) % 4;
       if (q.t === 'pietra') { const m = pietra(THREE, caso(q.x * 31 + q.y * 17 + 3)); m.position.x = x; m.position.z = z; g.add(m); }
+      if (q.t === 'campana' || q.t === 'fulmine') { const c = q.t === 'campana', m = c ? campana(THREE) : fulmini(THREE, q.n); if (c) m.scale.setScalar(1.25); m.position.x = x; m.position.z = z - (c ? 0.3 : 0); g.add(m); continue; }
       if (q.t === 'corda') { // tesa tra i due nemici legati, all'altezza della vita
         const [x2, z2] = posto({ x: q.a[0], y: q.a[1] }), l = Math.hypot(x2 - x, z2 - z) || 0.01;
         for (const [g2, colore] of [[0.055, 0x1a0c08], [0.032, 0xff5a3c]]) {

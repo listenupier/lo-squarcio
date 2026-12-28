@@ -277,7 +277,7 @@
       const q = R5.tiraDadi([n, d, b], { rng }).tot + extra(principale);
       const e = infliggi(s, c, principale, q, sp.dannoTipo, eventi, rng, `${sp.nome} colpisce ${principale.nome} senza bisogno di tiri: ${nDanni(q)}`);
       SP.dopoDanno(s, c, principale, magico, e.inflitti, eventi, H);
-      SG.dopoMagia(s, c, principale, eventi, H);
+      SG.dopoMagia(s, c, principale, eventi, H, rng);
     } else if (sp.tipo === 'ts') {
       const bersagli = mod === 'nemico' ? [principale] : creatureInArea(s, c, sp, mod === 'nessuno' ? c : cella)
         .filter((o) => o.stato === 'attivo' && (sp.id === 'fiamma_sacra' || !coperto(s, c, o) || o.id === c.id));
@@ -303,7 +303,7 @@
       }
       if (ferito) {
         SP.dopoDanno(s, c, ferito, magico, 1, eventi, H);
-        SG.dopoMagia(s, c, ferito, eventi, H);
+        SG.dopoMagia(s, c, ferito, eventi, H, rng);
       }
     } else if (sp.id === 'rinascita') {
       Object.assign(principale, { stato: 'attivo', hp: 1, morte: { successi: 0, fallimenti: 0 } });
@@ -328,6 +328,7 @@
             CO.aggiungi(t, 'prono');
           }
           emetti(s, eventi, { tipo: 'cura', id: t.id, cura: q, testo: `${t.nome} recupera ${q} di Vita${eraGiu ? ' e si rialza a fatica' : ''}.` });
+          if (t.lato === c.lato) SG.benedice(s, c, t, eventi, H);
         }
         if (sp.id === 'stabilizzare' && t.hp === 0 && t.stato === 'privo_di_sensi') {
           t.stato = 'stabilizzato';
