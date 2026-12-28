@@ -10,6 +10,7 @@
    ZOOM=6 avvicina la mappa con sei scatti di rotella.
    Con TRATTO='5,10' registra solo quei secondi: più tratti insieme, poi uniti con ffmpeg, fanno prima.
    ARMA='ascia_battaglia,3,brace' mette quell'arma, grado e tempra in mano ai corpi 3D (con QUERY='&eroe=vero').
+   EROI='umano,m,guerriero;elfo,f,mago' cambia razza, genere e classe degli eroi in campo (corpi dei personaggi creati, con QUERY='&eroe=vero').
    Con SCENA=home registra invece la home e la discesa: dopo un secondo e mezzo si tocca il primo volto.
    La cartella è quella fatta da scripts/demo-pages.sh. Serve Playwright con Chromium, e ffmpeg.
    L'orologio della pagina è finto e avanza di un fotogramma per volta: il video è fluido anche se il computer è lento.
@@ -34,7 +35,7 @@ const server=http.createServer((q,a)=>{
 /* il tabellone fa sapere quali caselle sono utili e quali pedine ci sono */
 function spiaTabellone(){const B=window.SQ_BOARD3D,i=B.init;B.init=(el,o)=>{const c=i(el,o);const R=window.__reg={o,muovi:[],attacca:[],pedine:[]};
   const e=c.evidenziaCelle;c.evidenziaCelle=(m,a,s)=>{R.muovi=m||[];R.attacca=a||[];R.scelta=s&&s.selezione;return e.call(c,m,a,s)};
-  const p=c.aggiornaPedine;c.aggiornaPedine=t=>{R.pedine=t;return p.call(c,t)};return c}}
+  const p=c.aggiornaPedine;c.aggiornaPedine=t=>{const V=window.__eroi;if(V){let k=0;t=t.map(x=>x.tipo==='mostro'||!x.aspetto?x:{...x,aspetto:{...x.aspetto,...V[k++%V.length]}})}R.pedine=t;return p.call(c,t)};return c}}
 function spiaScontro(){const D=window.SQ_SCONTRO5E_DEMO,a=D.avvia;D.avvia=o=>window.__demo=a({...o,archetipi:['muro','ombra'],giocatori:2,nMostri:2,cols:7,rows:6,vitaMostri:.5})}
 /* orologio finto: niente avanza finché non lo dice __passo(ms) */
 function orologio(seme){
@@ -103,15 +104,16 @@ if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
   const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:+process.env.DENSITA||(TEL?2:1),isMobile:TEL,hasTouch:TEL,reducedMotion:'no-preference'});
   const p=await c.newPage();const errori=[];p.on('pageerror',e=>errori.push(e.message));p.on('console',m=>m.type()==='error'&&errori.push(m.text()));
   await p.addInitScript(orologio,+seme);
+if(process.env.EROI)await p.addInitScript(v=>{window.__eroi=v.split(';').map(x=>{const [razza,genere,classe,veste]=x.split(',');return {razza,genere,classe,veste:veste?+veste:undefined}})},process.env.EROI);
   await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3${process.env.QUERY||''}`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
   if(process.env.ARMA)await p.evaluate(v=>{const [id,grado,tempra]=v.split(','),K=window.SQ_CORPO3D;K.armaDi=()=>({id,grado:+grado||0,tempra:tempra||'nuda'})},process.env.ARMA); // mette in mano ai corpi 3D un'arma scelta
   const dorme=ms=>new Promise(r=>setTimeout(r,ms)),passo=()=>p.evaluate(dt=>window.__passo(dt),DT);
-  for(let i=0;i<60;i++){await passo();await dorme(60)} // immagini e modelli si caricano nel tempo vero
+  for(let i=0;i<60;i++){await p.evaluate(s=>{window.__salta=s},i%12!==11);await passo();await dorme(60)} // immagini e modelli si caricano nel tempo vero
   await p.evaluate(()=>document.querySelector('#ov.on')?.click());for(let i=0;i<15;i++)await passo();
-  if(MOSSE){await p.evaluate(recita,VOCI[0]);for(let i=0;i<120;i++)await passo()} // il primo attacco vero finisce fuori campo
+  if(MOSSE){await p.evaluate(recita,VOCI[0]);await p.evaluate(()=>{window.__salta=true});for(let i=0;i<120;i++)await passo()} await p.evaluate(()=>{window.__salta=false}); // il primo attacco vero finisce fuori campo
   if(process.env.SCENA==='ascia')await p.evaluate(()=>{const e=[...document.querySelectorAll('*')].reverse().find(x=>/^\s*Puoi fare/.test(x.textContent)&&x.className);const st=document.createElement('style');st.textContent=e?'.'+String(e.className).trim().split(/\s+/)[0]+'{visibility:hidden!important}':'';document.head.appendChild(st)}); // il suggerimento coprirebbe la scena
   if(process.env.ZOOM)await p.evaluate(z=>{for(const c of document.querySelectorAll('canvas'))for(let i=0;i<z;i++)c.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,bubbles:true,cancelable:true,clientX:640,clientY:330}))},+process.env.ZOOM); // la rotella, come un giocatore che si avvicina
-  if(process.env.FOTO){ /* con SCENA=mosse: solo questi istanti, in secondi */ for(let i=0,k=process.env.FOTO.split(',').map(s=>Math.round(+s*FPS));i<=Math.max(...k);i++){const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);await passo();if(k.includes(i))await p.screenshot({path:uscita+'-'+(i/FPS).toFixed(2)+'.png'})}console.log([...new Set(errori)]);process.exit()}
+  if(process.env.FOTO){ /* con SCENA=mosse: solo questi istanti, in secondi */ for(let i=0,k=process.env.FOTO.split(',').map(s=>Math.round(+s*FPS));i<=Math.max(...k);i++){await p.evaluate(s=>{window.__salta=s},!k.includes(i)&&!k.includes(i+1));const v=VOCI.find(v=>Math.round(v[0]*FPS)===i);if(v)await p.evaluate(recita,v);await passo();if(k.includes(i))await p.screenshot({path:uscita+'-'+(i/FPS).toFixed(2)+'.png'})}console.log([...new Set(errori)]);process.exit()}
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scontro-')),tot=Math.round(+secondi*FPS),[DA,FINO]=(process.env.TRATTO||`0,${secondi}`).split(',').map(x=>Math.round(+x*FPS));let attesa=20;
   const saltaA=(PROVE||MOSSE)?DA-FPS*2:0; // nelle scene recitate, fino a due secondi prima del pezzo si avanza a passi lunghi
   for(let i=0;i<tot;i++){

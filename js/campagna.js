@@ -614,7 +614,8 @@ C.applica=(S,a,ctx)=>{
  const r=(()=>{switch(a.type){
  /* nella stessa stanza bastano i suoni di un telefono: on = questo, altrimenti di nuovo tutti */
  case 'altoparlante':{if(!ctx.dev)return 'Telefono sconosciuto';S.altoparlante=a.on?ctx.dev:null;return}
- case 'voto':{if(!mio||p.stato!=='ok')return 'Non puoi votare';const v=C.votazione(S);if(!v||!['scena','strada','riposo'].includes(v.tipo))return 'Niente da votare';
+ /* da = la scena in cui si è toccata la scelta: in tanti, un tocco arrivato tardi non deve valere per la scena dopo */
+ case 'voto':{if(!mio||p.stato!=='ok')return 'Non puoi votare';if(a.da&&(a.da!==c.scena||c.esito))return 'Gli altri hanno già scelto';const v=C.votazione(S);if(!v||!['scena','strada','riposo'].includes(v.tipo))return 'Niente da votare';
   if(v.tipo==='scena'&&!C.scelte(S,C.scena(S)).some(o=>o.i===a.v))return 'Scelta non valida';
   if(v.tipo==='strada'&&!SQ.raggiungibili(S).includes(a.v))return 'Strada non valida';
   if(v.tipo==='riposo'&&![0,1].includes(a.v))return 'Scelta non valida';
@@ -625,7 +626,8 @@ C.applica=(S,a,ctx)=>{
  case 'passo':{if(!mio||['morto','caduto'].includes(p.stato))return 'Non puoi farlo adesso';if(c.fase!=='scena'||!c.scena||S.combat||S.combat5e)return 'Non siete in una scena';
   const q=[a.x,a.y].map(n=>typeof n==='number'&&isFinite(n)?Math.round(Math.max(-20,Math.min(140,n))*10)/10:null);if(q.includes(null))return 'Punto non valido';
   if(!c.passi||c.passi.scena!==c.scena)c.passi={scena:c.scena,p:{}};c.passi.p[p.id]=q;return}
- case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'Niente da fare';const e=c.esito;
+ /* due persone premono «avanti» insieme: la seconda trova già fatto, e non è un errore */
+ case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return;const e=c.esito;
   if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0,da:e.da||null,alleato:e.alleato||null};return avviaScontro(S)}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}

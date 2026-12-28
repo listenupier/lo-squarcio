@@ -167,3 +167,27 @@ test('una scelta sulla mappa costa, si fa una volta sola, e lascia un segno che 
     assert.deepEqual(ES.segni(s), [via ? 'c02_sacco_chiuso' : 'c02_sacco_aperto', 'c02_in_silenzio']);
   }
 });
+
+test('un telefono cade a metà e la partita si riapre da una copia: il luogo si finisce lo stesso', () => {
+  const L5 = require('../js/scontro5e-live.js'), R5 = require('../js/dnd5e/rules5e.js'), DEMO = require('../js/scontro5e-demo.js'), CB = require('../js/dnd5e/combat5e.js');
+  const va = require('../js/content/ritmo_v2.js').OBIETTIVI.c02;
+  let S = { strato: 0, membri: [], pgs: {}, log: [], assenti: {} };
+  ['muro', 'ombra', 'corda'].forEach((a, i) => { const p = Object.assign(R5.creaDaArchetipo(a, { id: 'p' + i, livello: 2 }), { v5e: true, stato: 'ok', owner: 'd' + i }); S.membri.push(p.id); S.pgs[p.id] = p; });
+  L5.avvia(S, [['sodd']], 'evento', { seed: 5, variante: va });
+  let ora = 1e6, mossePresenti = 0, mosseAssente = 0;
+  for (let i = 0; i < 4000 && !S.combat5e.scontro.finito; i++) {
+    ora += 5000;
+    if (i === 6) S.assenti = { p1: ora - 60000 }; // il telefono di p1 si spegne
+    if (i % 7 === 0) S = JSON.parse(JSON.stringify(S)); // chi ospita chiude e riapre
+    const st = S.combat5e, liberi = CB.blocco(st.scontro).filter((id) => !S.assenti[id]);
+    if (liberi.length) {
+      const rng = L5.rngDi(st), d = { scontro: st.scontro, log: st.log, eventi: st.eventi, selezione: null, modo: null };
+      if (liberi[0] !== CB.attivo(st.scontro).id) CB.passaA(st.scontro, liberi[0], { rng });
+      DEMO.giocaAssente(d, rng);
+      if (!st.scontro.finito && CB.attivo(st.scontro).lato !== 'pg') DEMO.giocaMostri(d, rng);
+      mossePresenti++;
+    } else { const prima = JSON.stringify(st.scontro); L5.tick(S, ora); if (JSON.stringify(S.combat5e.scontro) !== prima) mosseAssente++; }
+  }
+  assert.ok(S.combat5e.scontro.finito, 'non finisce');
+  assert.ok(mossePresenti > 3 && mosseAssente > 0, mossePresenti + ' ' + mosseAssente);
+});
