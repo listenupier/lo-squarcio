@@ -25,3 +25,9 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 - I legami fra abito e corpo con numeri enormi (triangoli quasi piatti) sparano punte lontano: `lega()` li rifà sui tre punti di pelle più vicini.
 - Sotto un'immagine senza trasparenza il fondo del foglio deve essere opaco, altrimenti la luce di contorno accende le cuciture.
 - La figura è accesa solo con `?eroe=vero`.
+
+## Pezzi fatti da noi e scudi
+- `nostri.py`: corazza, spallacci, bracciali, schinieri, mantelli, pelliccia, tabarro, faretra, tracolla, cintura, fusciacca. Forma e immagine nascono in codice; si esportano come gli altri: `python3 esporta.py pettorale faretra`.
+- `scudi.py`: due immagini (tondo; goccia per paladino e chierico). Forma, posto sull'avambraccio e guardia sono in `js/scudo3d.js`.
+- Capelli lunghi e mantello si bucano a vicenda: `veste()` non li mette insieme. Sotto il mantello lungo il tabarro ha solo il davanti.
+- Lo scudo si gira col polso perche' guardi sempre avanti: non e' fissato rigido all'osso, altrimenti in parata guarda il soffitto.
