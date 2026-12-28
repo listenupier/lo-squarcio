@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..'), [FUORI, ...NOMI] = process.argv.slice(2);
 /* giro: di quanto si volta il mostro sulla carta; su: da quanto in alto si guarda; ora: che momento dell'attesa */
-const VISTA = { base: { giro: 32, su: 10, ora: 900 }, ombrell: { giro: 40, su: 34, ora: 900 }, marchak: { giro: 50, su: 14, ora: 900 }, isvar: { giro: 52, su: 8, ora: 900 }, lurr: { giro: 40, su: 12, ora: 900 }, sodd: { giro: 38, su: 6, ora: 900 } };
+const VISTA = { tuul: { giro: 20, su: 4, ora: 3300 }, base: { giro: 32, su: 10, ora: 900 }, ombrell: { giro: 40, su: 34, ora: 900 }, marchak: { giro: 50, su: 14, ora: 900 }, isvar: { giro: 52, su: 8, ora: 900 }, lurr: { giro: 40, su: 12, ora: 900 }, sodd: { giro: 38, su: 6, ora: 900 } };
 
 const FOTO = async ([nome, vista]) => {
   const THREE = window.THREE, K = window.SQ_CORPO3D, P = window.SQ_PERSONA3D, M = window.SQ_MOSTRI3D, mostro = M.MOSTRI[nome], dati = await P.carica(mostro.cosa);
