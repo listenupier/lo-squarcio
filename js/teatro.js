@@ -5,7 +5,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const REGIA = node ? require('./content/teatro_v2.js') : root.SQ_TEATRO_V2;
-  const QUADRI = node ? require('./content/quadri_v2.js') : root.SQ_QUADRI, PASSI = node ? require('./passi.js') : root.SQ_PASSI;
+  const QUADRI = node ? require('./content/quadri_v2.js') : root.SQ_QUADRI, PASSI = node ? require('./passi.js') : root.SQ_PASSI, GAMBE = node ? null : root.SQ_GAMBE;
 
   /* ---------- puro: dal testo della scelta all'azione ---------- */
   /* l'ordine conta: «passate dietro» prima di «passate», «restate nascosti» prima di «restate» */
@@ -268,6 +268,8 @@
       f.p = m.p;
       if (Math.hypot(m.dx, m.dz) > 0.05) guarda(f, { gira: Math.abs(m.sx) > 1.5 ? m.sx < 0 : f.gira, spalle: m.dz > Math.abs(m.dx) * 0.55 });
       f.el.classList.add('te-passo');
+      f.verso = f.verso === undefined ? Math.abs(m.dx) : f.verso + (Math.abs(m.dx) / (Math.hypot(m.dx, m.dz) || 1) - f.verso) * 0.12;
+      gambe(f, q < 1 && passoDi(f, e * s.lunga, s));
       if (s.svanisce) f.el.style.opacity = Math.min(1, (1 - q) * 4);
       if (q >= 1) { f.strada = null; f.el.classList.remove('te-passo', 'te-corre'); if (s.svanisce) f.via_ = true; else if (!s.resta) mira(f); if (s.poi) s.poi(); } else vivo = true;
       posa(f);
@@ -276,6 +278,14 @@
     const k = 1 - Math.exp(-dt / 420), d = Math.abs(cam.ax - cam.x) + Math.abs(cam.ay - cam.y) + Math.abs(cam.az - cam.z) * 60;
     if (d > 0.15) { cam.x += (cam.ax - cam.x) * k; cam.y += (cam.ay - cam.y) * k; cam.z += (cam.az - cam.z) * k; inquadra(); vivo = true; }
     if (vivo) giro = root.requestAnimationFrame(batti);
+  }
+  /* le gambe si muovono con la strada fatta, non con l'orologio: chi va piano fa passi lenti */
+  const passoDi = (f, d, s) => GAMBE.passo(d, s.lunga, f.metri, Math.min(1, f.verso), f.el.classList.contains('te-corre'));
+  function gambe(f, p) {
+    const e = GAMBE && p && vista.eroi.find((x) => x.k === f.k), file = e && (f.el.classList.contains('te-spalle') && e.retro ? e.retro : e.fronte);
+    let c = f.tela; if (e && !c) { c = f.tela = doc.createElement('canvas'); c.className = 'te-im te-ga'; f.el.querySelector('.te-corpo .te-giro').append(c); }
+    const alta = (L.pav.alta(f.p[1]) * f.metri * H) / PASSI.UOMO / 100;
+    f.el.classList.toggle('te-gambe', !!(e && GAMBE.disegna(c, file, alta * cam.z * Math.min(2, root.devicePixelRatio || 1), p.fase, p.apre)));
   }
   function avvia(f, via, ms, o) {
     o = o || {};
@@ -297,6 +307,8 @@
     if (vista.ambiente) h += `<button type="button" class="te-punto" aria-label="Guarda meglio" style="left:${L.punto[0]}%;top:${L.punto[1]}%"><i></i></button>`;
     $('.te-figure').innerHTML = h;
     $('.te-primo').innerHTML = busto ? figuraHtml({ ...vista.npc, busto: true, fronte: vista.npc.file }) : '';
+    /* i disegni per camminare si chiedono subito: al primo tocco sono pronti */
+    if (GAMBE && !L.q.vicino && !ridotto()) vista.eroi.forEach((e) => { GAMBE.pronta(e.fronte); if (e.retro) GAMBE.pronta(e.retro); });
     segui(); inquadra(true);
     const orlo = Math.max(...L.q.pav.map((p) => p[1])), pp = postiEroi(L, vista.eroi), nuova = (el, k, metri, p) => {
       const f = { el, k, metri, p, base: (L.pav.alta(orlo) * metri) / PASSI.UOMO, stesa: el.querySelector('.te-stesa'), gira: false };
@@ -370,7 +382,7 @@
   function cammina(f, q, fine) {
     f.meta = null; f.el.style.opacity = '';
     const via = L.pav.percorso(f.p, q), m = L.pav.lunga(via);
-    if (ridotto() || m < 0.08) { f.strada = null; f.p = q; f.el.classList.remove('te-passo', 'te-corre'); posa(f); if (fine) fine(); return muovi(); }
+    if (ridotto() || m < 0.08) { f.strada = null; f.p = q; f.el.classList.remove('te-passo', 'te-corre', 'te-gambe'); posa(f); if (fine) fine(); return muovi(); }
     /* lontano si va di corsa: nessuno aspetta dieci secondi */
     const corre = m > 6; avvia(f, via, Math.max(320, (m / (corre ? 3.4 : PASSO)) * 1000), { corre, resta: true, poi: fine });
   }
@@ -400,7 +412,7 @@
     doc.body.classList.remove('te-recita');
     /* chi stava camminando è già arrivato */
     figure.forEach((f) => {
-      const s = f.strada; f.el.classList.remove('te-passo', 'te-corre');
+      const s = f.strada; f.el.classList.remove('te-passo', 'te-corre', 'te-gambe');
       if (f.meta) { f.p = f.meta; f.meta = null; f.el.style.opacity = ''; mira(f); }
       if (!s) return;
       f.strada = null; f.p = s.via[s.via.length - 1]; f.via_ = !!s.svanisce; f.el.style.opacity = f.via_ ? 0 : ''; mira(f);

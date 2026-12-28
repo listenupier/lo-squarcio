@@ -56,6 +56,11 @@
 /* camminata: un passo è un piccolo rimbalzo con il peso che cambia lato */
 #teatro .te-passo .te-corpo{animation:te-passo .62s ease-in-out infinite}
 #teatro .te-corre .te-corpo{animation-duration:.38s}
+/* con le gambe vere (js/gambe.js) il rimbalzo lo fa il disegno */
+#teatro .te-gambe .te-corpo{animation:none}
+#teatro .te-ga{position:absolute;left:50%;top:0;transform:translateX(-50%);visibility:hidden}
+#teatro .te-gambe .te-giro>.te-im{visibility:hidden}
+#teatro .te-gambe .te-giro>.te-ga{visibility:visible}
 @keyframes te-passo{0%,100%{transform:rotate(-1.3deg)}25%{transform:translateY(-2.4%)}50%{transform:rotate(1.3deg)}75%{transform:translateY(-2.4%)}}
 
 /* gesti */
