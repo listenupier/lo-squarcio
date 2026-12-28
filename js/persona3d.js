@@ -3,7 +3,7 @@
    Qui si leggono, si montano in un corpo solo e si uniscono le immagini, così un personaggio costa quanto uno disegnato a mano. Lo muove js/corpo3d.js. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20290103a', CASA = 'art/persona3d/';
+  const VERSIONE = '20290104b', CASA = 'art/persona3d/';
 
   function testa(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -176,6 +176,9 @@
     tiefling: { m: ['capelli_indietro', 'capelli_lisci'], f: ['capelli_lunghi', 'capelli_coda'], crini: ['nero', 'bruno'] },
     dragonide: { m: [''], f: [''], crini: ['nero'] },
     lucertola: { m: [''], f: [''], crini: ['nero'] },
+    coboldo: { m: [''], f: [''], crini: ['nero'] },
+    kenku: { m: [''], f: [''], crini: ['nero'] },
+    tabaxi: { m: [''], f: [''], crini: ['nero'] },
     ferrato: { m: [''], f: ['', 'capelli_coda'], crini: ['cenere', 'nero'] },
     bugbear: { m: ['capelli_lisci', 'capelli_ricci'], f: ['capelli_treccia', 'capelli_lunghi', 'capelli_ricci'], crini: ['nero'] },
     goliath: { m: [''], f: ['', 'capelli_coda'], crini: ['nero', 'cenere'] },
@@ -200,7 +203,7 @@
   /* che cosa nasconde l'abito: il cappuccio alzato copre i capelli; ciò che sta sulle spalle si buca con quelli lunghi */
   const DORSO = ['mantello_lungo', 'mantello_corto', 'mantellina', 'cappuccio_basso', 'faretra', 'pelliccia', 'collo_alto'];
   /* chi ha una testa di bestia al posto del viso: un pezzo solo, senza elmo né cappuccio */
-  const MUSO = { dragonide: 'testa_drago', lucertola: 'testa_lucertola' };
+  const MUSO = { dragonide: 'testa_drago', lucertola: 'testa_lucertola', coboldo: 'testa_coboldo', kenku: 'testa_kenku', tabaxi: 'testa_tabaxi' };
   function copre(a, ric) {
     const ha = (p) => ric.abito.pezzi.includes(p), arm = ARMATURE[a.armatura], drago = Boolean(MUSO[a.razza]), cappuccio = ha('cappuccio') && !ELMI[arm] && (arm || ric.abito.base !== 'corazza') && !drago;
     return { cappuccio, dorso: cappuccio || DORSO.some(ha), elmo: Boolean(ELMI[arm]) && !drago };
@@ -216,8 +219,8 @@
     const intero = interi() && INTERI[a.razza + '_' + (ric.corpo.donna ? 'f' : 'm') + '_' + a.classe];
     if (intero) return { corpo: intero, base: intero, pelle: { file: intero }, pezzi: [] };
     const drago = MUSO[a.razza], look = a.look, scaglia = drago ? AS().tintaPelle(a.razza, look ? look.pelle : Math.abs(seme + 2) % 4) : null, donna = ric.corpo.donna, s = donna ? 'f' : 'm', T = TESTE[a.razza], scegli = (l, k) => l[Math.abs(seme + k) % l.length], tratti = ric.corpo.tratti, stoffa = look ? AS().tintaStoffa(look.stoffa) : '', tinta = stoffa || TINTE[ric.abito.tinta], ha = (p) => ric.abito.pezzi.includes(p);
-    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano', lucertola: 'dragonide' }[a.razza] || a.razza, crini = CRINI[look ? look.crini : scegli(T.crini, 0)], ritratto = !look && nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi', tinta: a.razza === 'ferrato' ? '#ffd08a' : undefined }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
-    if (drago) metti(drago, scaglia); if (a.razza === 'lucertola') metti('coda_rettile', scaglia); if (a.razza === 'bugbear') metti('zanne'); // le sopracciglia sono dipinte sulla pelle (scripts/personaggi3d/volto.py)
+    const pelle = { halfling: 'umano', gnomo: 'nano', mezzelfo: 'umano', lucertola: 'dragonide', coboldo: 'dragonide' }[a.razza] || a.razza, crini = CRINI[look ? look.crini : scegli(T.crini, 0)], ritratto = !look && nuovi() && RITRATTI[a.razza + '_' + s], pezzi = drago ? [] : [{ nome: ritratto || 'occhi', tinta: a.razza === 'ferrato' ? '#ffd08a' : undefined }], metti = (nome, t, immagine) => pezzi.push({ nome, tinta: t, immagine });
+    if (drago) metti(drago, scaglia); if (a.razza === 'lucertola') metti('coda_rettile', scaglia); if (a.razza === 'tabaxi') metti('coda_gatto', scaglia); if (a.razza === 'bugbear') metti('zanne'); // le sopracciglia sono dipinte sulla pelle (scripts/personaggi3d/volto.py)
     const arm = ARMATURE[a.armatura], elmo = Boolean(ELMI[arm]) && !drago, C = CORAZZE[arm], b = arm === 'piastre' ? 'corazza' : arm || ric.abito.base, bruno = '#a3988f', sotto = copre(a, ric), su = sotto.cappuccio && !(look && look.cappuccio === false), dorso = look ? sotto.dorso : DORSO.some(ha), // capelli lunghi e mantello si bucano a vicenda
       liberi = dorso ? T[s].filter((c) => !/treccia|lunghi/.test(c)) : T[s], scelta = look && (dorso && /treccia|lunghi/.test(look.capelli) ? 'coda' : look.capelli), chioma = drago ? '' : look ? (scelta === 'rasati' ? '' : 'capelli_' + scelta) : scegli(liberi.length ? liberi : ['capelli_coda'], 1);
     if (chioma && !su && !ritratto && !elmo) metti(chioma, crini);

@@ -18,7 +18,7 @@
 
   /* tre: effetto dal livello 3. sei: potere {nome, breve, desc, costo, bersaglio, raggio, fai:[…]}. dieci: effetto dal livello 10.
      fai: scoppio {r, su:'me'|'bersaglio', ts, dadi, tipo, cond}, scorza {chi, x}, cura {chi, x, soloGiu}, mira {chi}, ispira, sparisci, slot, segna, drena, colpo {dadi, prono}.
-     Con i segni per terra (segni5e.js): spallata {n}, richiama {dadi}, strappa, ai_piedi, balzo {dadi}, lega, strattone, scambio, campana, detona {dadi per carica}, balla. */
+     Con i segni per terra (segni5e.js): spallata {n}, richiama {dadi}, strappa, ai_piedi, balzo {dadi}, lega, strattone, scambio, campana, detona {dadi per carica}, balla, confine, sboccia, attraversa, conto. */
   const STRADE = {
     muraglia: { classe: 'guerriero', nome: 'Muraglia', breve: 'Tieni in piedi chi ti sta accanto.',
       tre: { t: 'I compagni accanto a te hanno +1 alla Classe Armatura.', fx: [{ fa: 'guardia', n: 1 }] },
@@ -70,6 +70,10 @@
       tre: { t: 'Ti muovi di una casella in più e il primo colpo di ogni turno toglie più Sangue.', fx: [{ fa: 'vel', n: 1 }, dado(4, 'primo', 'corpo')] },
       sei: { nome: 'Turbine', breve: 'colpisci tutti i vicini', desc: 'Azione bonus: ogni nemico accanto a te subisce 2 dadi da 8, metà se resiste con la Destrezza.', costo: 'bonus', fai: [{ f: 'scoppio', r: 1, su: 'me', ts: 'DES', dadi: [2, 8], tipo: 'contundente' }] },
       dieci: { t: 'Una volta per turno un attacco sbagliato si ritira da solo.', fx: [{ fa: 'ritira', ogni: 'turno', per: 'corpo' }] } },
+    corrente: { classe: 'monaco', nome: 'Corrente', breve: 'Il vento non gira attorno alle cose.',
+      tre: { t: 'Dopo il primo colpo a segno di ogni tuo turno hai 2 passi in più, e nessuno ti colpisce mentre te ne vai.', fx: [{ fa: 'scivola' }] },
+      sei: { nome: 'Attraversa', breve: 'passi in mezzo ai nemici', desc: 'Azione bonus: corri in linea retta attraverso un nemico entro 5 caselle ed esci dall\'altra parte. Ogni nemico sulla strada subisce 2 dadi da 10, metà se resiste con la Destrezza. Serve una casella libera dietro di lui e nessun muro in mezzo.', costo: 'bonus', bersaglio: 'nemico_lontano', raggio: 5, fai: [{ f: 'attraversa', dadi: [2, 10] }] },
+      dieci: { t: 'Chi attraversi ti viene trascinato dietro di 2 caselle, passando su quello che c\'è per terra. I capi no.', fx: [{ fa: 'risucchio' }] } },
 
     custodia: { classe: 'paladino', nome: 'Voto di custodia', breve: 'Giuri di riportarli tutti indietro.',
       tre: { t: 'Una volta per turno, quando ferisci un nemico, il compagno più ferito vicino a te recupera un po\' di Vita.', fx: [{ fa: 'cura_colpo', chi: 'compagno', per: 'tutto' }] },
@@ -79,6 +83,10 @@
       tre: { t: 'Togli più Sangue a chi ti ha ferito in questo scontro.', fx: [dado(6, 'offeso')] },
       sei: { nome: 'Condanna', breve: '+2d6 a ogni tuo colpo su di lui', desc: 'Azione bonus: condanni un nemico entro 12 caselle. Per tutto lo scontro ogni tuo colpo gli fa 2 dadi da 6 di Sangue in più.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'segna', dadi: [2, 6] }] },
       dieci: { t: 'Chi subisce un tuo colpo critico ha paura: nel suo turno attacca con svantaggio.', fx: [{ fa: 'paura_critico' }] } },
+    confine: { classe: 'paladino', nome: 'Voto del confine', breve: 'Di qui non passano.',
+      tre: { t: 'Il primo colpo a segno di ogni tuo turno accende il pavimento sotto il nemico: fino a fine giro chi lo attacca ha vantaggio.', fx: [{ fa: 'illumina' }] },
+      sei: { nome: 'Di qui no', breve: 'una linea che ferma i nemici', desc: 'Azione bonus: tracci davanti a te una linea di 5 caselle, dalla parte del nemico che tocchi, per 3 giri. I compagni passano. Un nemico che ci entra, o ci viene spinto, subisce 2 dadi da 8 radioso e si ferma lì; se resiste con la Saggezza subisce metà e passa. I capi si feriscono ma non si fermano.', costo: 'bonus', bersaglio: 'nemico_lontano', raggio: 12, fai: [{ f: 'confine' }] },
+      dieci: { t: 'Chi si ferma sul confine cade a terra.', fx: [{ fa: 'ginocchio' }] } },
 
     branco: { classe: 'ranger', nome: 'Branco', breve: 'Non cacci mai da solo.',
       tre: { t: 'Togli più Sangue ai nemici che hanno accanto un tuo compagno.', fx: [dado(4, 'compagno')] },
@@ -163,6 +171,11 @@
       sei: { nome: 'Balla', breve: 'un nemico colpisce i suoi', desc: 'Azione bonus: un nemico entro 8 caselle, se non resiste con la Saggezza, fa fino a 4 passi verso il nemico più vicino e lo colpisce. Chi resiste subisce 1 dado da 8 psichico. I capi non ballano, ma si possono far colpire.', costo: 'bonus', bersaglio: 'nemico_lontano', raggio: 8, fai: [{ f: 'balla' }] },
       dieci: { t: 'Se chi balla va a segno, tu e i compagni entro 6 caselle avete vantaggio sul prossimo attacco.', fx: [{ fa: 'applauso' }] } },
 
+    ferita_resa: { classe: 'ecomante', nome: 'Ferita resa', breve: 'Quello che tolgono, lo pagano.',
+      tre: { t: 'La prima volta che tu o un compagno perdete Vita in ogni giro, raccogli una Voce.', fx: [{ fa: 'raccoglie' }] },
+      sei: { nome: 'Il conto', breve: 'le vostre ferite tornano a lui', desc: 'Azione bonus: scegli un nemico entro 12 caselle, anche un capo. Per 2 giri tutto il Sangue che tu e i compagni perdete lo perde anche lui, fino a 10 + il doppio del tuo livello in tutto.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'conto' }] },
+      dieci: { t: 'Se chi porta il conto cade, il conto ricomincia da capo sul nemico più vicino.', fx: [{ fa: 'eredita' }] } },
+
     custode_nomi: { classe: 'ecomante', nome: 'Custode dei nomi', breve: 'I morti ti seguono perché li chiami per nome.',
       tre: { t: 'Cominci ogni scontro con una Voce in più.', fx: [{ fa: 'voci', n: 1 }] },
       sei: { nome: 'Appello', breve: 'rialza chi è a terra', desc: 'Azione bonus: tu e i compagni in piedi entro 6 caselle prendete Vita temporanea pari a 4 + il tuo livello; quelli a terra si rialzano con altrettanta Vita.', costo: 'bonus', fai: [{ f: 'scorza', chi: 6, x: 1 }, { f: 'cura', chi: 6, x: 1, soloGiu: 1, anche: 1 }] },
@@ -171,6 +184,10 @@
       tre: { t: 'Quando paghi con l\'Eco, ogni Voce che manca ti costa 2 invece di 3.', fx: [{ fa: 'sconto', n: 1 }] },
       sei: { nome: 'Urlo vuoto', breve: 'Sangue e terrore in un\'area', desc: 'Azione bonus: il bersaglio entro 12 caselle e chi gli sta accanto subiscono 3 dadi da 8 di danni psichici e hanno paura. Chi resiste con la Saggezza subisce metà e non ha paura.', costo: 'bonus', bersaglio: 'nemico_lontano', fai: [{ f: 'scoppio', r: 1, su: 'bersaglio', ts: 'SAG', dadi: [3, 8], tipo: 'psichico', cond: 'spaventato' }] },
       dieci: { t: 'Togli più Sangue a chi è sotto metà Vita, anche con il Sussurro.', fx: [dado(8, 'ferito', 'tutto')] } },
+    semina: { classe: 'druido', nome: 'Semina', breve: 'Prima semini. Poi aspetti che ci passino.',
+      tre: { t: 'Il primo nemico che ferisci in ogni tuo turno si ritrova un seme sotto i piedi. Il seme resta lì: ne puoi avere 4 a terra.', fx: [{ fa: 'semina' }] },
+      sei: { nome: 'Sboccia', breve: 'i semi afferrano e curano', desc: 'Azione bonus: tutti i tuoi semi sbocciano. I nemici sopra o accanto a un seme subiscono 2 dadi da 8 e non possono muoversi fino alla fine del loro turno; chi resiste con la Forza subisce metà e resta libero. I compagni feriti lì accanto recuperano Vita pari a 4 + metà del tuo livello. I capi non si fermano.', costo: 'bonus', fai: [{ f: 'sboccia', dadi: [2, 8] }] },
+      dieci: { t: 'Dove un seme è sbocciato restano i rovi per 2 giri: rallentano tutti e a fine giro tolgono 1 dado da 8 ai nemici.', fx: [{ fa: 'rovi_restano' }] } },
 
     radice: { classe: 'druido', nome: 'Radice', breve: 'Quello che tagliano ricresce.',
       tre: { t: 'Le tue cure ridanno più Vita.', fx: [{ fa: 'cura_piu', n: 3 }] },
@@ -209,7 +226,7 @@
   const cdDi = (c) => 8 + R5.pb(c.livello || 1) + R5.mod(Math.max(...['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'].map((k) => (k === D5.CLASSI[(di(c) || c).classe].statPri ? (c.stats || {})[k] || 10 : 0))));
   const piuDadi = (c, d) => [d[0] + ((c.livello || 1) >= 11 ? 1 : 0), d[1], 0];
   const attornoA = (s, c, r) => Object.values(s.creature).filter((o) => o.lato === c.lato && o.stato !== 'morto' && o.stato !== 'perduto' && (o.id === c.id || (r !== 'me' && G.distanza(o, c) <= r)));
-  const SEGNI = new Set(['richiama', 'strappa', 'ai_piedi', 'balzo', 'lega', 'strattone', 'scambio', 'campana', 'detona', 'balla']); // passi che stanno in segni5e.js
+  const SEGNI = new Set(['richiama', 'strappa', 'ai_piedi', 'balzo', 'lega', 'strattone', 'scambio', 'campana', 'detona', 'balla', 'confine', 'sboccia', 'attraversa', 'conto']); // passi che stanno in segni5e.js
   const COSA = { prono: 'cade a terra', avvelenato: 'è avvelenato', spaventato: 'ha paura' };
 
   // un potere con azione d'area non si spreca a vuoto

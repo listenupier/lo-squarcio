@@ -48,6 +48,7 @@
     niente_posto: 'Lì non c\'è posto: scegli una casella libera.',
     prezzo_troppo_alto: 'Ti costerebbe più di quello che hai.',
     niente_fuochi: 'Nessun nemico è accanto a un fuoco.',
+    niente_semi: 'Nessun nemico e nessun compagno ferito è accanto a un tuo seme.',
     niente_cariche: 'Nessun nemico ha addosso una carica.',
     niente_coppia: 'Serve un secondo nemico.',
     niente_corda: 'Prima lega due nemici insieme.',
@@ -70,6 +71,7 @@
     serve_altra_arma_leggera: 'Per la seconda arma serve un\'altra arma leggera.',
     serve_attacco_leggero: 'Prima attacca con un\'arma leggera.',
     potere_finito: 'L\'hai già usato: torna al prossimo scontro.',
+    nessuno_vicino: 'Nessun nemico è abbastanza vicino.',
     nessuno_a_portata: 'Nessun compagno lo ha a portata della sua arma.',
     dono_usato: 'L\'hai già usata in questo giro: torna al prossimo.',
     mancano_voci: 'Non hai abbastanza Voci, e di Eco te ne resta troppo poca.',
@@ -98,7 +100,7 @@
     benedetto: 'benedetto', guidato: 'guidato', velocizzato: 'veloce', segnato: 'segnato', silenziato: 'senza voce', scudo_magico: 'scudo',
     ira: 'in Ira', mira: 'mira', ispirato: 'ispirato', punizione: 'lama di luce', incitato: 'incitato', innata: 'magia piena', forma: 'forma selvatica', sbilanciato: 'sbilanciato',
     fiaccato: 'intontito', incalzato: 'incalzato', in_guardia: 'in guardia', rallentato: 'rallentato', sanguina: 'sanguina', incatenato: 'incatenato',
-    dado_in_piu: 'due dadi', riparato: 'riparato', slancio: 'passi in più', punto_debole: 'punto debole', cresciuto: 'cresciuto', serrato: 'serrato'
+    dado_in_piu: 'due dadi', riparato: 'riparato', slancio: 'passi in più', punto_debole: 'punto debole', cresciuto: 'cresciuto', serrato: 'serrato', frastornato: 'frastornato', ingannato: 'ingannato'
   };
   const condizioniDi = (c) => (c.condizioni || []).map((x) => NOMI_CONDIZIONE[x.id] || x.id)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -941,7 +943,7 @@
     for (const g of GU.effetti(s, c).reverse()) out.unshift({ k: 'pie:' + g.id, n: g.n, ok: true, luogo: true, d: g.d, desc: `Colpo pieno su ${g.chi}.` });
     if (SR.lanterna(s) === c) for (const a of Object.values(s.creature).filter((o) => SR.puoPassare(s, c, o)).sort((p, q) => G.distanza(p, c) - G.distanza(q, c)).slice(0, 4)) out.push({ k: 'lan:' + a.id, n: `Lanterna a ${a.nome}`, ok: s.turno.bonus, bonus: true });
     if (s.regola === 'rumore') out.unshift({ k: 'chiama', n: 'Fatti sentire', ok: s.turno.bonus && SR.sentito(s) !== c, potere: true, bonus: true, d: 'i nemici cercano te' });
-    if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && s.turno.movimento >= Math.ceil(c.vel / 2) });
+    if (CO.ha(c, 'prono')) out.unshift({ k: 'rialzati', n: 'Rialzati', ok: CO.velocita(c) > 0 && (c.razza === 'tabaxi' || s.turno.movimento >= Math.ceil(c.vel / 2)) });
     if (CO.ha(c, 'afferrato')) out.unshift({ k: 'liberati', n: 'Liberati', ok: az });
     return out;
   }

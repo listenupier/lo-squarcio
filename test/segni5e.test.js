@@ -16,7 +16,7 @@ const SG = require('../js/dnd5e/segni5e.js');
 const DEMO = require('../js/scontro5e-demo.js');
 
 const mappa = () => ({ cols: 12, rows: 9, celle: Array.from({ length: 9 }, () => Array(12).fill(0)) });
-const ARMI = { mago: ['bastone'], ladro: ['stocco'], guerriero: ['mazza'], barbaro: ['mazza'], ranger: ['arco_lungo'], warlock: ['pugnale'], chierico: ['mazza'], stregone: ['pugnale'], bardo: ['stocco'] };
+const ARMI = { mago: ['bastone'], ladro: ['stocco'], guerriero: ['mazza'], barbaro: ['mazza'], ranger: ['arco_lungo'], warlock: ['pugnale'], chierico: ['mazza'], stregone: ['pugnale'], bardo: ['stocco'], paladino: ['mazza'], druido: ['bastone'], monaco: ['bastone'], ecomante: ['pugnale'] };
 const eroe = (classe, livello, x, y, extra = {}, id = 'a') => CR.daPg(Object.assign(R5.creaPg({ id, nome: id, razza: 'nano', classe, livello, stats: { FOR: 16, DES: 16, COS: 14, INT: 16, SAG: 14, CAR: 16 }, armi: ARMI[classe], incantesimi: extra.incantesimi || [] }), extra), { x, y });
 const nemico = (x, y, uid = 'm1', extra = {}) => Object.assign(CR.daMostro(NV.scheda('sodd'), { x, y }, uid), { tratto: null, hp: 200, hpMax: 200, ca: 5, taglia: 'media' }, extra);
 const scontro = (...creature) => { let i = 0; return CB.creaScontro({ mappa: mappa(), creature, rng: () => (i++ === 0 ? 0.99 : 0.02) }); };
@@ -263,4 +263,49 @@ test('Canto storto: la nota toglie la reazione e fa barcollare; chi balla cammin
   let i = 0; const h = [z.hp, y.hp]; r = CB.azione(s, { tipo: 'potere', id: 'str_canto_storto', bersaglio: 'm1' }, { rng: () => (i++ ? 0.8 : 0.02) }); assert.ok(r.ok, r.errore); pulito(r);
   assert.ok(m.x > 3, 'si è mosso'); assert.ok(z.hp < h[0] || y.hp < h[1]); assert.ok(CO.ha(a, 'mira'));
   a.poteri.str_canto_storto = 1; s.turno.bonus = true; m.ruolo = 'capo'; assert.equal(fai(s, { tipo: 'potere', id: 'str_canto_storto', bersaglio: 'm1' }).errore, 'bersaglio_non_valido');
+});
+
+test('Voto del confine: accende il nemico colpito, la linea ferma chi passa anche se spinto, i capi si feriscono e basta', () => {
+  const a = eroe('paladino', 10, 3, 4, { strada: 'confine', nodi: ['linea_lunga', 'finche_reggo'] }), g = eroe('guerriero', 5, 6, 4, {}, 'g'), m = nemico(7, 4), s = scontro(a, m, g);
+  let r = fai(s, { tipo: 'potere', id: 'str_confine', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r);
+  const l = SG.tutti(s).filter((q) => q.t === 'confine'); assert.equal(l.length, 7); assert.ok(l.every((q) => q.x === 4)); assert.equal(m.hp, 200);
+  while (CB.attivo(s) !== m) fai(s, { tipo: 'fine' }); g.x = 9; g.y = 8;
+  r = fai(s, { tipo: 'muovi', a: { x: 3, y: 5 } }, 0.02); assert.ok(r.ok, r.errore); pulito(r); assert.equal(m.x, 4); assert.ok(m.hp < 200 && CO.ha(m, 'prono'));
+  while (CB.attivo(s) !== a) fai(s, { tipo: 'fine' });
+  r = fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: 'mazza' }); assert.ok(r.ok, r.errore); pulito(r); assert.ok(SG.vantaggio(s.mappa, a, m));
+  m.condizioni = []; m.x = 5; m.y = 4; const h = m.hp, ev = [], H = { emetti: (z, e, x) => e.push(x), infliggi: (z, c, o, q) => { o.hp -= q; }, calpesta: () => {}, ferisci: () => {} };
+  SG.spingi(s, a, m, 2, ev, () => 0.02, H, { x: 6, y: 4 }); assert.equal(m.x, 4); assert.ok(m.hp < h);
+  m.ruolo = 'capo'; m.condizioni = []; assert.equal(SG.scatta(s, m, { x: 5, y: 4 }, { x: 4, y: 4 }, ev, () => 0.02, H), false);
+});
+
+test('Semina: un seme a turno, sbocciano insieme, tengono i nemici e curano i compagni, poi restano i rovi', () => {
+  const a = eroe('druido', 10, 1, 1, { strada: 'semina', nodi: ['semi_vivi'], ...inc('dardo_fuoco') }), b = eroe('ladro', 5, 7, 5, {}, 'b'), m = nemico(6, 4), z = nemico(10, 7, 'm2'), s = scontro(a, m, z, b);
+  assert.equal(fai(s, { tipo: 'potere', id: 'str_semina' }).errore, 'niente_semi');
+  let r = fai(s, { tipo: 'incantesimo', id: 'dardo_fuoco', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r); assert.ok(SG.qui(s.mappa, 'seme', 6, 4));
+  b.hp = 5; const h = [m.hp, z.hp]; r = fai(s, { tipo: 'potere', id: 'str_semina' }, 0.02); assert.ok(r.ok, r.errore); pulito(r);
+  assert.ok(m.hp < h[0] && CO.ha(m, 'trattenuto')); assert.equal(z.hp, h[1]); assert.equal(b.hp, 14); assert.ok(!SG.qui(s.mappa, 'seme', 6, 4));
+  assert.equal(SG.tutti(s).filter((q) => q.t === 'rovo').length, 5); assert.ok(G.difficile(s.mappa, '6,4'));
+  m.condizioni.push({ id: 'stordito' }); const k = m.hp; passa(s); assert.ok(m.hp < k); passa(s); passa(s); assert.ok(!G.difficile(s.mappa, '6,4'));
+  while (CB.attivo(s) !== a) fai(s, { tipo: 'fine' });
+  m.hp = 1; m.x = 8; m.y = 2; s.turno.seme = true; fai(s, { tipo: 'incantesimo', id: 'dardo_fuoco', bersaglio: 'm1' }, 0.7); assert.equal(m.stato, 'morto'); assert.ok(SG.qui(s.mappa, 'seme', 8, 2));
+});
+
+test('Corrente: attraversa chi è in fila, porta il fuoco, se li trascina dietro; un muro lo ferma', () => {
+  const a = eroe('monaco', 10, 2, 4, { strada: 'corrente', nodi: ['vento_largo', 'porta_fuoco'] }), m = nemico(4, 4), z = nemico(5, 5, 'm2'), s = scontro(a, m, z);
+  SG.metti(s, 'brace', [[3, 4]], a, 3);
+  let r = fai(s, { tipo: 'potere', id: 'str_corrente', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r);
+  assert.deepEqual([a.x, a.y], [5, 4]); assert.equal(a.hp, a.hpMax); assert.ok(m.hp < 200 && z.hp < 200); assert.ok(SG.qui(s.mappa, 'brace', 4, 4));
+  const passi = s.turno.movimento; r = fai(s, { tipo: 'attacca', bersaglio: 'm1', attacco: 'bastone' }); assert.ok(r.ok, r.errore); assert.equal(s.turno.movimento, passi + 2); assert.ok(s.turno.disimpegno);
+  a.poteri.str_corrente = 1; s.turno.bonus = true; s.mappa.celle[4][3] = 1; assert.equal(fai(s, { tipo: 'potere', id: 'str_corrente', bersaglio: 'm1' }).errore, 'bersaglio_non_valido');
+  s.mappa.celle[4][3] = 0; SG.togli(s, () => true); a.x = 1; m.x = 4; z.x = 5; z.y = 4; r = fai(s, { tipo: 'potere', id: 'str_corrente', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r); assert.equal(a.x, 6, 'passa anche il secondo');
+});
+
+test('Ferita resa: le ferite degli eroi tornano a chi porta il conto, fino al tetto; se cade passa a un altro', () => {
+  const a = eroe('ecomante', 10, 1, 4, { strada: 'ferita_resa', nodi: [] }), m = nemico(2, 4), z = nemico(9, 4, 'm2'), s = scontro(a, m, z);
+  const voci = a.voci; let r = fai(s, { tipo: 'potere', id: 'str_ferita_resa', bersaglio: 'm1' }); assert.ok(r.ok, r.errore); pulito(r); assert.equal(SG.vista(s).filter((q) => q.t === 'conto').length, 1); assert.doesNotThrow(() => JSON.stringify(s));
+  while (CB.attivo(s) !== m) fai(s, { tipo: 'fine' });
+  const h = [a.hp, m.hp]; r = fai(s, { tipo: 'attacca', bersaglio: 'a', attacco: m.attacchi[0].id }, 0.8); assert.ok(r.ok, r.errore); pulito(r);
+  assert.ok(a.hp < h[0]); assert.equal(h[1] - m.hp, Math.min(30, h[0] - a.hp)); assert.equal(a.voci, Math.min(5, voci + 1));
+  m.hp = 1; a.hp = a.hpMax; m.conto.resto = 9; s.turno.azione = true; s.turno.attacchiRimasti = 0; r = fai(s, { tipo: 'attacca', bersaglio: 'a', attacco: m.attacchi[0].id }, 0.8); pulito(r);
+  assert.equal(m.stato, 'morto'); assert.equal(z.conto.di, 'a');
 });

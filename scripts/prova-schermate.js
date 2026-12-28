@@ -36,6 +36,9 @@ const ST={
  'crea-ferrato':['',async p=>{await passo(p,0);await ck(p,'[data-u="razza5e:ferrato"]');await w(p,900)}],
  'crea-bugbear':['',async p=>{await passo(p,0);await ck(p,'[data-u="razza5e:bugbear"]');await w(p,900)}],
  'crea-lucertola':['',async p=>{await passo(p,0);await ck(p,'[data-u="razza5e:lucertola"]');await w(p,900)}],
+ 'crea-coboldo':['',async p=>{await passo(p,0);await ck(p,'[data-u="razza5e:coboldo"]');await w(p,900)}],
+ 'crea-kenku':['',async p=>{await passo(p,0);await ck(p,'[data-u="razza5e:kenku"]');await w(p,900)}],
+ 'crea-tabaxi':['',async p=>{await passo(p,0);await ck(p,'[data-u="razza5e:tabaxi"]');await w(p,900)}],
  'crea-aasimar':['',async p=>{await passo(p,0);await ck(p,'[data-u="razza5e:aasimar"]');await w(p,900)}],
  'crea-2':['',async p=>{await passo(p,1)}],
  'crea-3':['',async p=>{await passo(p,3)}],
@@ -101,6 +104,8 @@ const ST={
  lottaPoteri:[demo('scontro5e','&strato=0&seed=7&giocatori=5'),async p=>{await w(p,3500);await p.evaluate(()=>{document.querySelector('.sv4-lista').scrollTop=9999});await w(p,500)}],
  campoCap:[demo('negozio','&fuori&lumite=1180&cap=6'),async p=>{await S(p,"(S)=>{S.flash={k:'capitolo',t:Date.now(),tit:'Capitolo 7',sub:'Il debito che cammina da solo',strato:2}}")}],
  versus:['VERSUS',null],
+ 'versus-stirpe':['VERSUS',async p=>{await p.evaluate(()=>localStorage.clear());await ck(p,'[data-v=stirpe]');await w(p,900)}],
+ 'versus-tabaxi':['VERSUS',async p=>{await ck(p,'[data-v=stirpe]');await w(p,400);await ck(p,'[data-v="stirpe:tabaxi"]');await w(p,600)}],
 };
 async function passo(p,n){await ck(p,'[data-u=nuovo_pg]');await p.evaluate(n=>{Object.assign(__A.nuovo,{passo:n,razza:'elfo',genere:'f',classe:'mago',veste:2,scelte:{}});__r()},n);await w(p,900)}
 async function vie(p){await p.evaluate(()=>{document.querySelector('#ov').click()});await w(p,1500)}

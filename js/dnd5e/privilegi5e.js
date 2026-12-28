@@ -137,11 +137,15 @@
     if (p.id === 'ira' && CO.ha(c, 'ira')) return 'gia_attivo';
     if (p.id === 'farsi_grande' && CO.ha(c, 'cresciuto')) return 'gia_attivo';
     if (p.id === 'sgusciare' && s.turno.disimpegno) return 'gia_attivo';
+    if (p.id === 'agguato' && CO.velocita(c) === 0) return 'velocita_zero';
+    if (p.id === 'urlo_del_branco' && !vicini(s, c, 2).length) return 'nessuno_vicino';
     if (p.id === 'faccia_rubata' && CO.ha(c, 'invisibile')) return 'gia_attivo';
     if (p.id === 'recupero_arcano' && slotDaRidare(c, livP(c, p)) === null) return 'cariche_piene';
     if (p.strada) return p.id === 'str_vena_storta' && slotDaRidare(c) === null ? 'cariche_piene' : STR.motivoNo(s, c, p);
     return null;
   }
+
+  const vicini = (s, c, n) => Object.values(s.creature).filter((o) => o.lato !== c.lato && o.stato === 'attivo' && G.distanza(c, o) <= n);
 
   function elenco(s, c) {
     return diPg(c).map((p) => {
@@ -161,6 +165,7 @@
     if (!t || t.stato === 'morto' || (p.fai && !p.fai.every((f) => SG.puo(s, c, f, t)))) return false;
     if (p.bersaglio === 'alleato') return t.lato === c.lato && (!p.dono || t.stato === 'attivo') && G.distanza(c, t) <= (p.id === 'mani' ? 1 : p.raggio || GITTATA_GRIDO);
     if (t.lato === c.lato || t.stato !== 'attivo') return false;
+    if (p.id === 'agguato' && !SG.atterra(s, c, t)) return false;
     if (p.bersaglio === 'nemico') return G.distanza(c, t) <= 1;
     return G.distanza(c, t) <= (p.raggio || GITTATA_GRIDO) && G.copertura(s.mappa, [], c, t).livello < 3;
   }
@@ -285,6 +290,22 @@
         const forte = Math.max(m(c, 'FOR'), m(c, 'DES')), prima = t.hp + (t.hpTemp || 0);
         H.colpisci(s, c, t, { id: 'morso', nome: 'Morso', tipo: 'mischia', bonus: forte + pb, danno: [1, 6, forte], tipoDanno: 'perforante', portata: 1, gittata: null }, eventi, rng, 'attacco');
         if (t.hp + (t.hpTemp || 0) < prima && c.stato === 'attivo') { c.hpTemp = Math.max(c.hpTemp || 0, 2 + pb); di1(`${c.nome} riprende fiato: ${vita(c.hpTemp)} temporanea.`); }
+        break;
+      }
+      case 'urlo_del_branco': for (const o of vicini(s, c, 2)) CO.aggiungi(o, 'frastornato', { fonte: c.id, scade: { quando: 'inizio', di: c.id } }); di1(`${c.nome} urla, e i nemici intorno non sanno più da che parte guardare.`); break;
+      case 'voce_rubata': {
+        const cd = 8 + pb + Math.max(m(c, 'CAR'), m(c, 'SAG'), m(c, 'DES')), ts = CO.tiroSalvezza(t, 'SAG', cd, { rng });
+        if (!ts.ok) CO.aggiungi(t, 'ingannato', { fonte: c.id, scade: { quando: 'inizio', di: c.id } });
+        di1(ts.ok ? `${t.nome} sente una voce che conosce, e non ci casca (${ts.tot} contro ${cd}).` : `${t.nome} si volta: qualcuno l'ha chiamato con la voce di un amico (${ts.tot} contro ${cd}).`, { su: t.id });
+        break;
+      }
+      case 'agguato': {
+        const q = SG.atterra(s, c, t), da = [c.x, c.y];
+        c.x = q.x; c.y = q.y;
+        H.emetti(s, eventi, { tipo: 'muovi', id: c.id, x: q.x, y: q.y, da, via: [[q.x, q.y]], testo: `${c.nome} salta accanto a ${t.nome} senza un rumore.` });
+        H.verificaPrese(s, eventi);
+        H.calpesta(s, c, [[q.x, q.y]], eventi, rng);
+        if (c.stato === 'attivo') segna(c, 'dado_in_piu');
         break;
       }
       case 'sgusciare': s.turno.disimpegno = true; di1(`${c.nome} passa fra le gambe e le lame: nessuno riesce a colpirlo mentre se ne va.`); break;

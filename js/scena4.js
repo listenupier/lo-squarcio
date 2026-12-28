@@ -23,7 +23,7 @@
   const FIGURE_PREDEFINITE = 'auto';        // dipinta per chi ce l'ha, miniatura per gli altri: ognuno per conto suo
   const INCLINAZIONE = (40 * Math.PI) / 180;
   const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE);
-  const VERSIONE = '20290103a';
+  const VERSIONE = '20290104b';
   const COLORI = { nero: 0x0b0a09, pietra: 0x5c5852, osso: 0xddd6c8, rosso: 0xb3262b, rossoVivo: 0xd2343a };
   const LUCE = { destra: 6, alto: 11, fondo: 5 }; // da dove arriva, rispetto a chi guarda
   const OMBRA = { x: -LUCE.destra / LUCE.alto, z: LUCE.fondo / LUCE.alto }; // dove cade un punto alto 1
@@ -111,7 +111,7 @@
     tiefling: [[0.521, 0.439, 0.576, 0.535], [0.483, 0.458, 0.506, 0.521], [0.528, 0.45, 0.536, 0.507], [0.467, 0.488, 0.509, 0.549], [0.399, 0.508, 0.448, 0.478], [0.453, 0.501, 0.452, 0.467]],
     umano: [[0.55, 0.456, 0.552, 0.515], [0.448, 0.393, 0.458, 0.484], [0.51, 0.434, 0.495, 0.481], [0.502, 0.488, 0.511, 0.556], [0.424, 0.512, 0.403, 0.514], [0.499, 0.489, 0.448, 0.486]]
   };
-  const STATURA = { umano: 1.24, nano: 1.05, elfo: 1.3, halfling: 0.93, tiefling: 1.28, orco: 1.34, gnomo: 0.9, dragonide: 1.34, mezzelfo: 1.27, goliath: 1.55, aasimar: 1.28, duergar: 1.04, goblin: 0.96, hobgoblin: 1.28, changeling: 1.24, ferrato: 1.4, bugbear: 1.5, lucertola: 1.3 };
+  const STATURA = { umano: 1.24, nano: 1.05, elfo: 1.3, halfling: 0.93, tiefling: 1.28, orco: 1.34, gnomo: 0.9, dragonide: 1.34, mezzelfo: 1.27, goliath: 1.55, aasimar: 1.28, duergar: 1.04, goblin: 0.96, hobgoblin: 1.28, changeling: 1.24, ferrato: 1.4, bugbear: 1.5, lucertola: 1.3, coboldo: 0.94, kenku: 1.16, tabaxi: 1.26 };
   const VESTE = { guerriero: 0, barbaro: 0, paladino: 0, chierico: 0, ladro: 1, ranger: 1, monaco: 1, bardo: 1, mago: 2, stregone: 2, warlock: 2, druido: 2, ecomante: 2 };
   for (const c of Object.keys(VESTE)) if (DIPINTE[c]) EROI['umano|' + c] = c; // classe con un personaggio suo, come l'ecomante
   /* una razza o una classe nuova non tocca questo file: basta che l'importatore abbia montato <razza>-<uomo|donna>-<equipaggiamento o classe> */

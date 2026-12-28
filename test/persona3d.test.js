@@ -17,7 +17,7 @@ test('ogni personaggio che si può creare ha corpo, pelle e abiti', () => {
   } });
   assert.equal(n, Object.keys(R.RAZZE).length * 2 * 13 * 3 * 4);
 });
-test('chi non è una scheda completa resta alla figura dipinta', () => { assert.equal(P.veste({ razza: 'coboldo', classe: 'mago' }, R.ricetta({ razza: 'coboldo', classe: 'mago' })), null); });
+test('chi non è una scheda completa resta alla figura dipinta', () => { assert.equal(P.veste({ razza: 'centauro', classe: 'mago' }, R.ricetta({ razza: 'centauro', classe: 'mago' })), null); });
 test('stesso nome, stesso aspetto; un cambio d\'abito cambia il corpo', () => {
   const a = { razza: 'elfo', genere: 'f', classe: 'mago' }, v = (x, n) => P.nome(P.veste(x, R.ricetta(x), P.seme(n)));
   assert.equal(v(a, 'Ilma'), v(a, 'Ilma')); assert.notEqual(v(a, 'Ilma'), v({ ...a, veste: 0 }, 'Ilma')); assert.notEqual(v(a, 'Ilma'), v({ ...a, genere: 'm' }, 'Ilma'));

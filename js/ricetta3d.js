@@ -27,7 +27,10 @@
     changeling: { alto: 1.24, gambe: 0.52, spalle: 0.42, massa: 0.32, muscoli: 0.42, testa: 0.5, tratti: ['pelle_chiara'] },
     ferrato: { alto: 1.4, gambe: 0.55, spalle: 0.65, massa: 0.4, muscoli: 0.7, testa: 0.42, tratti: ['calvo', 'pelle_grigia'] },
     bugbear: { alto: 1.5, gambe: 0.3, spalle: 1, massa: 0.9, muscoli: 1, testa: 0.6, tratti: ['barba_lunga', 'zanne', 'orecchie_lunghe'] },
-    lucertola: { alto: 1.3, gambe: 0.48, spalle: 0.7, massa: 0.5, muscoli: 0.75, testa: 0.6, tratti: ['muso', 'scaglie', 'coda'] }
+    lucertola: { alto: 1.3, gambe: 0.48, spalle: 0.7, massa: 0.5, muscoli: 0.75, testa: 0.6, tratti: ['muso', 'scaglie', 'coda'] },
+    coboldo: { alto: 0.94, gambe: 0.2, spalle: 0.42, massa: 0.35, muscoli: 0.45, testa: 0.9, tratti: ['muso', 'scaglie'] },
+    kenku: { alto: 1.16, gambe: 0.42, spalle: 0.45, massa: 0.35, muscoli: 0.45, testa: 0.6, tratti: ['becco', 'piume'] },
+    tabaxi: { alto: 1.26, gambe: 0.58, spalle: 0.45, massa: 0.25, muscoli: 0.65, testa: 0.5, tratti: ['muso', 'pelo'] }
   };
   /* le differenze tra uomo e donna si sommano alla razza; la barba è solo degli uomini */
   const DONNA = { alto: 0.97, spalle: -0.14, massa: -0.04, muscoli: -0.12 };
