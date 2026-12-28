@@ -1,5 +1,6 @@
 """Cuoce gli arredi 3D di uno strato: geometria leggera + atlante a inchiostro, in un file js per strato.
-Uso: python cuoci.py <strato 0..11> [--prova cartella] [--lato 2048]
+Uso: python cuoci.py <strato 0..11> [--prova cartella] [--lato 2048] [--ricco]
+--ricco: gli stessi pezzi con volumi veri per la luce viva (ricco.py), in art/arredi/strato_NNr.js, senza pavimento
 Serve `pip install bpy pillow` (Python 3.13). Uscita: art/arredi/strato_NN.js"""
 import bpy, sys, os, math, json, base64, io, struct, random, types
 import numpy as np
@@ -9,6 +10,8 @@ QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI); sys.d
 import pezzi, strati, strati_b
 
 ARG = sys.argv[1:]; S = int(ARG[0]) if ARG and ARG[0].isdigit() else 0; PROVA = ARG[ARG.index('--prova') + 1] if '--prova' in ARG else None
+RICCO = '--ricco' in ARG
+if RICCO: import ricco; pezzi.RICCO = ricco
 LATO = int(ARG[ARG.index('--lato') + 1]) if '--lato' in ARG else 2048
 USCITA = os.path.join(QUI, '..', '..', 'art', 'arredi')
 
@@ -57,6 +60,7 @@ def materiale(toro=0):
     def eq(k): return N.m('COMPARE', tip.outputs['Fac'], k), None
     def ism(k):
         x = N.n('ShaderNodeMath', operation='COMPARE'); N.l(tip.outputs['Fac'], x.inputs[0]); x.inputs[1].default_value = k; x.inputs[2].default_value = .3; return x.outputs[0]
+    if RICCO and not toro: return ricco.materiale(N, col, tip, lc, geo, ism, rum, mat)
     legno, luce, pietra = ism(1), ism(5), ism(0)
     if toro:   # rumore che si ripete ogni `toro` caselle (toro in 4D)
         sx = N.n('ShaderNodeSeparateXYZ'); N.l(geo.outputs['Position'], sx.inputs[0]); w = 2 * math.pi / toro
@@ -129,9 +133,9 @@ def oggetto(nome, modelli, mat, passo=0):
     V, F, col, tipo, loc, chi = [], [], [], [], [], []
     for k, M in enumerate(modelli):
         n0 = len(V); dx = Vector((k * passo, 0, 0))
-        V += [v + dx for v in M.v]; F += [[n0 + i for i in f] for f in M.f]; col += [lin(c) for c in M.col]; tipo += M.tipo; loc += M.loc; chi += [k] * len(M.f)
+        V += [v + dx for v in M.v]; F += [[n0 + i for i in f] for f in M.f]; col += [lin(ricco.tinta(c, t) if RICCO else c) for c, t in zip(M.col, M.tipo)]; tipo += M.tipo; loc += M.loc; chi += [k] * len(M.f)
     me = bpy.data.meshes.new(nome); me.from_pydata(V, [], F); me.update()
-    for n, t, d, dati, k in (('tinta', 'FLOAT_VECTOR', 'FACE', col, 'vector'), ('tipo', 'FLOAT', 'FACE', tipo, 'value'), ('loc', 'FLOAT_VECTOR', 'POINT', loc, 'vector'), ('chi', 'INT', 'FACE', chi, 'value')):
+    for n, t, d, dati, k in (('tinta', 'FLOAT_VECTOR', 'FACE', col, 'vector'), ('tipo', 'FLOAT', 'FACE', tipo, 'value'), ('loc', 'FLOAT_VECTOR', 'POINT', loc, 'vector'), ('chi', 'INT', 'FACE', chi, 'value'), ('mt', 'INT', 'FACE', [ricco.materia(c, t) if RICCO else 0 for M in modelli for c, t in zip(M.col, M.tipo)], 'value')):
         me.attributes.new(n, t, d).data.foreach_set(k, np.array(dati, dtype='i4' if t == 'INT' else 'f4').ravel())
     me.materials.append(mat); o = bpy.data.objects.new(nome, me); bpy.context.scene.collection.objects.link(o); return o
 
@@ -145,7 +149,15 @@ def webp(img_px, w, h, q):
 def cuoci_modelli(sc, modelli, LATO=LATO, q=74, liscio=38, prova=None):
     """cuoce i modelli in un atlante e li esporta: (intestazioni, geometria, webp dell'atlante, oggetto, piano d'appoggio)"""
     for M in modelli: pulisci(M)
-    mat = materiale(); o = oggetto('arredi', modelli, mat, 12.0)
+    mat = materiale()
+    if RICCO:   # un oggetto per volta, per alleggerirlo da solo; poi tutti insieme come sempre
+        parti = []
+        for k, M in enumerate(modelli):
+            pz = oggetto(M.nome, [M], mat); ricco.alleggerisci(pz, ricco.TETTO[M.uso]); pz.data.attributes['chi'].data.foreach_set('value', np.full(len(pz.data.polygons), k, 'i4')); pz.location.x = 12 * k; parti.append(pz)
+        bpy.ops.object.select_all(action='DESELECT')
+        for pz in parti: pz.select_set(True)
+        bpy.context.view_layer.objects.active = parti[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+    else: o = oggetto('arredi', modelli, mat, 12.0)
     bpy.context.view_layer.objects.active = o; o.select_set(True)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
@@ -162,20 +174,23 @@ def cuoci_modelli(sc, modelli, LATO=LATO, q=74, liscio=38, prova=None):
     px = np.empty(LATO * LATO * 4, 'f4'); img.pixels.foreach_get(px); atl, im = webp(px, LATO, LATO, q)
     if prova: im.save(prova)
     # esportazione: posizioni int16 (1/2000 di casella), normali int8, uv uint16, luce uint8, indici uint16
-    me.set_sharp_from_angle(angle=math.radians(liscio)); me.calc_loop_triangles()
+    me.set_sharp_from_angle(angle=math.radians(50 if RICCO else liscio))
+    if RICCO: bpy.context.view_layer.objects.active = o; w = o.modifiers.new('peso', 'WEIGHTED_NORMAL'); w.keep_sharp = True; bpy.ops.object.modifier_apply(modifier='peso'); me = o.data
+    me.calc_loop_triangles()
     nl = np.empty(len(me.loops) * 3, 'f4'); me.corner_normals.foreach_get('vector', nl); nl = nl.reshape(-1, 3)
     uv = np.empty(len(me.loops) * 2, 'f4'); me.uv_layers[0].uv.foreach_get('vector', uv); uv = uv.reshape(-1, 2)
     vi = np.empty(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', vi); co = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
     chi = np.empty(len(me.polygons), 'i4'); me.attributes['chi'].data.foreach_get('value', chi); tp = np.empty(len(me.polygons), 'f4'); me.attributes['tipo'].data.foreach_get('value', tp)
+    mt = np.empty(len(me.polygons), 'i4'); me.attributes['mt'].data.foreach_get('value', mt)
     tri = [[] for _ in modelli]
-    for t in me.loop_triangles: tri[chi[t.polygon_index]].append((tuple(t.loops), tp[t.polygon_index]))
+    for t in me.loop_triangles: tri[chi[t.polygon_index]].append((tuple(t.loops), 255 if tp[t.polygon_index] == 5 else int(mt[t.polygon_index]) * 16))
     testa, corpo = [], b''
     for k, M in enumerate(modelli):
         tab, righe, ind = {}, [], []
         for ls, tt in tri[k]:
             for l in ls:
                 p = co[vi[l]]; q = (round((p[0] - 12 * k) * 2000), round(p[2] * 2000), round(-p[1] * 2000)); n = nl[l]
-                r = tuple(max(-32767, min(32767, x)) for x in q) + (round(n[0] * 127), round(n[2] * 127), round(-n[1] * 127), 255 if tt == 5 else 0) + (round(uv[l][0] * 65535), round(uv[l][1] * 65535))
+                r = tuple(max(-32767, min(32767, x)) for x in q) + (round(n[0] * 127), round(n[2] * 127), round(-n[1] * 127), tt) + (round(uv[l][0] * 65535), round(uv[l][1] * 65535))
                 if r not in tab: tab[r] = len(righe); righe.append(r)
                 ind.append(tab[r])
         assert len(righe) < 65536, M.nome
@@ -186,9 +201,22 @@ def cuoci_modelli(sc, modelli, LATO=LATO, q=74, liscio=38, prova=None):
     return testa, corpo, atl, o, terra
 
 
+def scrivi(nome, testa, corpo, atl, pav=None):
+    d64 = lambda x: base64.b64encode(x).decode(); os.makedirs(USCITA, exist_ok=True); f = f'{USCITA}/strato_{S + 1:02d}{"r" if RICCO else ""}.js'
+    dati = dict(nome=nome, modelli=testa, geo=d64(corpo), atlante='data:image/webp;base64,' + d64(atl))
+    if pav: dati['pavimento'] = 'data:image/webp;base64,' + d64(pav)
+    if RICCO: dati['materia'] = 1      # il lume di ogni vertice dice anche la materia: 16 per il suo numero; 255 = vetro acceso
+    with open(f, 'w') as h:
+        h.write('/* Arredi 3D originali de Il Baratro, generati da scripts/arredi3d (non modificare a mano) */\n(function(r){(r.SQ_ARREDI_DATI=r.SQ_ARREDI_DATI||{})[' + (f'"{S}r"' if RICCO else str(S)) + ']=' + json.dumps(dati, separators=(',', ':')) + '})(typeof globalThis!=="undefined"?globalThis:this);\n')
+    import subprocess; subprocess.run(['node', os.path.join(QUI, 'comprimi.mjs'), f], check=True)  # stringe la geometria, senza perdite
+    print('STRATO', S, 'modelli', len(testa), 'tri', sum(t['i'] for t in testa) // 3, 'geo KB', len(corpo) // 1024, 'atlante KB', len(atl) // 1024, 'file KB', os.path.getsize(f) // 1024)
+    for t in testa: print('  ', t['uso'], t['n'], t['i'] // 3, t['alt'])
+
+
 def main():
     sc = scena(); K = strati.STRATI[S](); random.seed(S); modelli = K['modelli']
     testa, corpo, atl, o, terra = cuoci_modelli(sc, modelli, prova=f'{PROVA}/atlante_{S}.jpg' if PROVA else None)
+    if RICCO: scrivi(K['nome'], testa, corpo, atl); return
     # pavimento ripetibile, visto dall'alto
     o.hide_render = True; terra.hide_render = True; LP = 4
     P = K['pavimento'](); mp = materiale(LP); base = oggetto('pav', [P], mp)
@@ -200,12 +228,7 @@ def main():
     from PIL import Image
     ip = Image.open(tmp).convert('RGB'); b = io.BytesIO(); ip.save(b, 'WEBP', quality=72, method=6); pav = b.getvalue()
     if PROVA: ip.save(f'{PROVA}/pav_{S}.jpg')
-    d64 = lambda x: base64.b64encode(x).decode(); os.makedirs(USCITA, exist_ok=True); f = f'{USCITA}/strato_{S + 1:02d}.js'
-    with open(f, 'w') as h:
-        h.write('/* Arredi 3D originali de Il Baratro, generati da scripts/arredi3d (non modificare a mano) */\n(function(r){(r.SQ_ARREDI_DATI=r.SQ_ARREDI_DATI||{})[' + str(S) + ']=' + json.dumps(dict(nome=K['nome'], modelli=testa, geo=d64(corpo), atlante='data:image/webp;base64,' + d64(atl), pavimento='data:image/webp;base64,' + d64(pav)), separators=(',', ':')) + '})(typeof globalThis!=="undefined"?globalThis:this);\n')
-    import subprocess; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'comprimi.mjs'), f], check=True)  # stringe la geometria, senza perdite
-    print('STRATO', S, 'modelli', len(testa), 'tri', sum(t['i'] for t in testa) // 3, 'geo KB', len(corpo) // 1024, 'atlante KB', len(atl) // 1024, 'pav KB', len(pav) // 1024, 'file KB', os.path.getsize(f) // 1024)
-    for t in testa: print('  ', t['uso'], t['n'], t['i'] // 3)
+    scrivi(K['nome'], testa, corpo, atl, pav)
     if PROVA: anteprima(sc, o, modelli)
 
 

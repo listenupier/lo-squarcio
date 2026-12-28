@@ -1,5 +1,5 @@
 """Strati 7-12 (vedi strati.py per le regole d'uso)."""
-import math
+import math, pezzi
 from pezzi import *
 from strati import strato, lastre, assito, roccioso, sparsi, zoccolo
 
@@ -144,8 +144,10 @@ def scaffale(M, w, h, d, pos, rz=0, ripiani=4, pieno=.85, col='legno'):
         z = .1 + i * p; box(M, (w, d - .02, .035), R @ Vector((0, 0, z)), (0, 0, rz), col, LEGNO); x = -w / 2 + .07
         while x < w / 2 - .1:
             sp = M.r.uniform(.045, .09); hh = p * M.r.uniform(.6, .84)
-            if M.r.random() < pieno: box(M, (sp - .006, d * .72, hh), R @ Vector((x + sp / 2, -d * .1, z + .02 + hh / 2)), (0, M.r.choice([0, 0, 0, .12]), rz), M.r.choice(['sangue2', 'legno2', 'pietra3', 'stoffa2', 'pietra2', 'stoffa']), STOFFA, 0, .002)
+            if M.r.random() < pieno: box(M, (sp - .006, d * .72, hh), R @ Vector((x + sp / 2, -d * .1, z + .02 + hh / 2)), (0, M.r.choice([0, 0, 0, .12]), rz), (lambda c: M.q.choice(pezzi.RICCO.COPERTINE) if pezzi.RICCO and M.q.random() < .8 else c)(M.r.choice(['sangue2', 'legno2', 'pietra3', 'stoffa2', 'pietra2', 'stoffa'])), STOFFA, 0, .002)
             x += sp
+    if pezzi.RICCO:      # sopra lo scaffale non resta una tavola nuda: libri stesi e carte
+        for i in range(max(2, round(w * 3.2))): libro(M, R @ Vector((-w * .42 + w * .84 * (i + M.q.random()) / max(2, round(w * 3.2)), M.q.uniform(-.2, .2) * d, h + .085 + .02 * (i % 2))), rz + M.q.uniform(-.9, .9), (M.q.uniform(.17, .24), M.q.uniform(.12, .17), M.q.uniform(.035, .06)))
 
 
 @strato(9, 'Aumeril')

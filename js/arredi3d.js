@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
 
-  const VERSIONE = '20261225b';
+  const VERSIONE = '20261228a';
   const stile = () => root.SQ_STILE3D || (typeof require !== 'undefined' ? require('./stile3d.js') : null);
   const ANELLO = 6; // caselle di scenario disegnate attorno al tabellone
   /* luce e materia di ogni strato: pietra quasi neutra, un solo accento spento per strato */
@@ -170,8 +170,10 @@
       return { ...m, pos, uv, nor, lume, ind };
     });
   }
+  /* arredi ricchi (strato_NNr.js): il lume di ogni vertice dice anche di che cosa è fatto, 16 per il numero della materia di js/luce4.js */
+  const conMateria = (m) => ({ ...m, materia: Uint8Array.from(m.lume, (l) => (l > 127 ? 4 : l >> 4)), lume: Uint8Array.from(m.lume, (l) => (l > 127 ? 255 : 0)) });
   const immagine = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  /* veste: '' = arredi di sempre, 'v4' = quelli rifatti sulle tavole v4 (solo per gli strati che li hanno) */
+  /* veste: '' = arredi di sempre, 'v4' = quelli rifatti sulle tavole v4, 'r' = quelli ricchi di scripts/arredi3d (cuoci.py --ricco) */
   function carica(idx, veste = '') {
     const s = strato(idx) + veste;
     if (attese[s]) return attese[s];
@@ -185,7 +187,7 @@
     }).then(async () => {
       const d = root.SQ_ARREDI_DATI[s];
       const [atlante, pavimento] = await Promise.all([immagine(d.atlante), d.pavimento ? immagine(d.pavimento) : null, pronto3d()]);
-      pronti[s] = { modelli: sciogli(d), atlante, pavimento };
+      pronti[s] = { modelli: d.materia ? sciogli(d).map(conMateria) : sciogli(d), atlante, pavimento };
       delete root.SQ_ARREDI_DATI[s]; // il testo in base64 non serve più
       return pronti[s];
     });
@@ -198,6 +200,7 @@
     let nv = 0, ni = 0;
     for (const p of posti) { nv += modelli[p.m].v; ni += modelli[p.m].i; }
     const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 3), uv = new Uint16Array(nv * 2), lume = new Uint8Array(nv), ind = new Uint32Array(ni), lis = new Int8Array(nv * 3);
+    const materia = posti.length && posti.every((p) => modelli[p.m].materia) ? new Float32Array(nv) : null;
     let v = 0, k = 0;
     const pezzi = [];
     for (const p of posti) {
@@ -209,6 +212,7 @@
         lis[j] = L[i * 3] * c + L[i * 3 + 2] * s; lis[j + 1] = L[i * 3 + 1]; lis[j + 2] = L[i * 3 + 2] * c - L[i * 3] * s;
       }
       uv.set(m.uv, v * 2); lume.set(m.lume, v);
+      if (materia) materia.set(m.materia, v);
       for (let i = 0; i < m.i; i++) ind[k + i] = m.ind[i] + v;
       pezzi.push({ n: m.n, da: v, v: m.v });
       v += m.v; k += m.i;
@@ -219,6 +223,7 @@
     g.setAttribute('liscia', new THREE.BufferAttribute(lis, 3, true));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true));
     g.setAttribute('lume', new THREE.BufferAttribute(lume, 1, true));
+    if (materia) g.setAttribute('materia', new THREE.BufferAttribute(materia, 1));
     g.setIndex(new THREE.BufferAttribute(ind, 1));
     g.userData.pezzi = pezzi;
     return g;
@@ -337,7 +342,7 @@
     return c;
   }
 
-  const SQ_ARREDI3D = { ANELLO, AMBIENTI, ambiente: (s) => AMBIENTI[strato(s)], disponi, sciogli, pronto3d, PASSO_VERTICE, carica, pronto: (s, veste = '') => pronti[strato(s) + veste] || null, fondi, conBuio, dipingiPavimento };
+  const SQ_ARREDI3D = { ANELLO, AMBIENTI, ambiente: (s) => AMBIENTI[strato(s)], disponi, sciogli, conMateria, pronto3d, PASSO_VERTICE, carica, pronto: (s, veste = '') => pronti[strato(s) + veste] || null, fondi, conBuio, dipingiPavimento };
   if (typeof module !== 'undefined') module.exports = SQ_ARREDI3D;
   else root.SQ_ARREDI3D = SQ_ARREDI3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

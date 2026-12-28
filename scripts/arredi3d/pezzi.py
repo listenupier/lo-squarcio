@@ -6,6 +6,7 @@ from mathutils import Vector, Matrix, Euler, noise
 
 PIETRA, LEGNO, FERRO, OSSO, STOFFA, LUCE = 0, 1, 2, 3, 4, 5
 SMUSSI = False   # gli spigoli consumati li disegna il materiale a inchiostro: geometria leggera
+RICCO = None     # con `cuoci.py --ricco` è il modulo ricco.py: spigoli veri, assi, conci, superfici mosse
 # tinte neutre (sRGB): ossidiana, ardesia, osso, sangue rappreso. Niente marrone, niente blu.
 C = dict(pietra=(.47, .46, .45), pietra2=(.38, .375, .37), pietra3=(.28, .275, .275), chiara=(.60, .585, .56),
          legno=(.43, .415, .395), legno2=(.335, .325, .31), ferro=(.27, .265, .26), ferro2=(.38, .375, .37),
@@ -18,7 +19,7 @@ class Modello:
     def __init__(s, nome, uso, peso=1, base=1, seme=1, emette=(1, .55, .25), scala_uv=1.0):
         s.nome, s.uso, s.peso, s.base, s.scala_uv, s.emette = nome, uso, peso, base, scala_uv, emette
         s.v, s.f, s.col, s.tipo, s.loc = [], [], [], [], []
-        s.r = random.Random(seme * 7919 + len(nome) * 31 + sum(map(ord, nome)))
+        s.r = random.Random(seme * 7919 + len(nome) * 31 + sum(map(ord, nome))); s.q = random.Random(seme * 104729 + len(nome))   # q: solo per i dettagli di ricco.py
 
     def agg(s, bm, mat, col, tipo, loc=None):
         """aggiunge un bmesh (in coordinate locali) trasformato da mat"""
@@ -26,10 +27,13 @@ class Modello:
         c = tuple(min(1, x * k) for x in (C[col] if isinstance(col, str) else col))
         off = Vector((s.r.uniform(0, 50), s.r.uniform(0, 50), s.r.uniform(0, 50)))
         n0 = len(s.v)
+        if RICCO:
+            q = RICCO.arricchisci(bm, tipo, loc, s, col)
+            loc = None
         bm.verts.index_update()
         for v in bm.verts:
             s.v.append(mat @ v.co)
-            s.loc.append((loc(v.co) if loc else v.co) + off)
+            s.loc.append((v[q] if RICCO else loc(v.co) if loc else v.co) + off)
         for f in bm.faces:
             s.f.append([n0 + v.index for v in f.verts]); s.col.append(c); s.tipo.append(tipo)
         bm.free()
@@ -47,6 +51,7 @@ def _m(pos, rot=(0, 0, 0)):
 
 def box(M, dim, pos, rot=(0, 0, 0), col='pietra', tipo=PIETRA, bev=.03, jit=.012, asse=None):
     """parallelepipedo smussato e irregolare; pos = centro"""
+    if RICCO and RICCO.spezza(M, dim, pos, rot, col, tipo, bev, jit, asse): return
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
     for v in bm.verts:
         v.co = Vector((v.co.x * dim[0], v.co.y * dim[1], v.co.z * dim[2])) + Vector([M.r.uniform(-jit, jit) for _ in range(3)])
@@ -57,6 +62,7 @@ def box(M, dim, pos, rot=(0, 0, 0), col='pietra', tipo=PIETRA, bev=.03, jit=.012
 
 def cil(M, r1, r2, h, pos, rot=(0, 0, 0), n=10, col='pietra', tipo=PIETRA, jit=0, bev=0):
     """tronco di cono con base in pos"""
+    if RICCO and n > 6 and max(r1, r2) > .04: n = max(n, 14)
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r1, radius2=max(r2, .001), depth=h)
     if r2 <= .001: bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.003)
@@ -69,6 +75,7 @@ def cil(M, r1, r2, h, pos, rot=(0, 0, 0), n=10, col='pietra', tipo=PIETRA, jit=0
 
 def tornio(M, prof, pos=(0, 0, 0), rot=(0, 0, 0), n=12, col='pietra', tipo=PIETRA, jit=0, da=0, a=2 * math.pi):
     """profilo [(raggio, z)...] fatto girare"""
+    if RICCO and n > 6: n = max(n, 12) if max(r for r, _ in prof) < .15 else max(n, 18)
     bm = bmesh.new(); giri = []
     chiuso = abs(a - da - 2 * math.pi) < 1e-6
     k = n if chiuso else n + 1
@@ -86,6 +93,7 @@ def tornio(M, prof, pos=(0, 0, 0), rot=(0, 0, 0), n=12, col='pietra', tipo=PIETR
 
 def roccia(M, dim, pos, det=2, rug=.35, rot=None, col='pietra', tipo=PIETRA, piatta=True):
     """masso sfaccettato: icosfera deformata con rumore, facce a scaglia"""
+    if RICCO: det = max(1, min(4, det + 1)) if max(dim) > .12 else det
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=det, radius=.5)
     off = Vector((M.r.uniform(0, 99), M.r.uniform(0, 99), M.r.uniform(0, 99)))
     piani = [(Vector((M.r.uniform(-1, 1), M.r.uniform(-1, 1), M.r.uniform(-.3, 1))).normalized(), M.r.uniform(.30, .43)) for _ in range(6)]
@@ -103,6 +111,7 @@ def tubo(M, punti, raggi, n=6, col='legno', tipo=LEGNO, nodi=0, chiudi=True):
     """tubo lungo una spezzata: rami, corde, tentacoli, ossa"""
     P = [Vector(p) for p in punti]
     if not isinstance(raggi, (list, tuple)): raggi = [raggi] * len(P)
+    if RICCO and max(raggi) > .012: P, raggi = RICCO.ammorbidisci(P, raggi); n = max(n, 6 if max(raggi) < .03 else 9); nodi *= .6
     bm = bmesh.new(); giri = []; lung = 0; Ls = {}
     su = Vector((0, 0, 1))
     t0 = (P[1] - P[0]).normalized()
@@ -287,6 +296,7 @@ def telo(M, w, h, pos, rz=0, col='stoffa2', onde=3, strappi=.25, amp=.05, nx=9, 
 
 def libro(M, pos, rz=0, dim=(.16, .12, .035), col=None, rot=None):
     c = col or M.r.choice(['sangue2', 'legno2', 'pietra3', 'stoffa2', 'nero'])
+    if RICCO and not col: c = M.q.choice(RICCO.COPERTINE)
     R = _m(pos, rot or (0, 0, rz)); e = R.to_euler()
     box(M, (dim[0] * .94, dim[1] * .92, dim[2] * .7), R @ Vector((.004, 0, 0)), e, 'carta', STOFFA, 0, 0)
     for s in (-1, 1): box(M, (dim[0], dim[1], dim[2] * .16), R @ Vector((0, 0, s * dim[2] * .42)), e, c, STOFFA, 0, 0)

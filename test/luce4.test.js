@@ -82,3 +82,16 @@ test('ogni strato ha luce del luogo, lumi e umidità; i lumi sono tanti quanti i
   assert.equal(L.LAMPADE, 4);
   assert.equal(L.FUOCHI, L.LAMPADE + 2);
 });
+
+test('chi guarda: nessuno shader della luce usa cameraPosition, che three lascia a zero nei materiali Lambert', () => {
+  for (const c of [L.GLSL, L.FISICA, L.LUCE_SCENA(true, null), L.LUCE_SCENA(false, null), L.LUCE_FIGURA, L.LUCE_MODELLO, L.LUCE_CORPO, L.LUCE_FISICA, L.LUCE_ACQUA]) assert.ok(!/cameraPosition/.test(String(c).replace(/\/\/.*/g, '')));
+  assert.ok(L.GLSL.includes('#define OCCHIO'));
+});
+
+test('ogni segno del suolo scelto da materiali4 esiste nello shader', () => {
+  const M = require('../js/materiali4.js');
+  for (const s of M.SUOLI.filter((x) => x.segno)) {
+    const c = L.LUCE_SCENA(true, { due: s.suolo.length > 1, pezze: s.pezze || null, segno: s.segno });
+    assert.ok(c.length > L.LUCE_SCENA(true, { due: s.suolo.length > 1, pezze: s.pezze || null }).length + 200, s.segno);
+  }
+});

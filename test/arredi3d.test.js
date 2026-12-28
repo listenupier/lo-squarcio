@@ -111,3 +111,26 @@ test('arredi stretti: tutti i file lo sono, e il lettore ridà gli stessi numeri
   delete globalThis.X;
   assert.deepEqual([...m.ind].map(angolo).sort(), ['-2000,0,5,0,65535,0,0,127,0', '0,1500,5,32768,0,0,0,127,255', '2000,0,5,65535,65535,0,0,127,0'].sort());
 });
+
+test('arredi ricchi: stessi pezzi e stessi usi di quelli di sempre, ogni vertice sa di che cosa è fatto, sotto il tetto di triangoli', async () => {
+  const S = require('../js/scena4.js');
+  await A.pronto3d();
+  for (const s of S.RICCHI) {
+    const nome = (veste) => path.join(__dirname, '..', 'art', 'arredi', `strato_${String(s + 1).padStart(2, '0')}${veste}.js`);
+    assert.ok(fs.statSync(nome('r')).size < 1.7e6, 'troppo pesante per il telefono');
+    delete globalThis.SQ_ARREDI_DATI;
+    for (const v of ['', 'r']) { delete require.cache[nome(v)]; require(nome(v)); }
+    const base = globalThis.SQ_ARREDI_DATI[s], ricco = globalThis.SQ_ARREDI_DATI[s + 'r'];
+    assert.equal(ricco.materia, 1);
+    assert.deepEqual(ricco.modelli.map((m) => [m.n, m.uso, m.peso, m.base]), base.modelli.map((m) => [m.n, m.uso, m.peso, m.base]));
+    for (const m of A.sciogli(ricco).map(A.conMateria)) {
+      assert.ok(m.i / 3 <= 3500, `${m.n}: ${m.i / 3} triangoli`);
+      assert.ok(m.materia.every((k) => k <= 6) && m.lume.every((l) => l === 0 || l === 255), m.n);
+      if (m.uso === 'minuto') assert.ok(m.alt <= 0.32, m.n);
+      assert.equal(Boolean(m.luce), m.lume.some((l) => l === 255), m.n);
+    }
+    delete globalThis.SQ_ARREDI_DATI;
+  }
+  assert.equal(S.veste(0, true), 'v4');
+  for (let s = 2; s < 12; s++) { assert.equal(S.veste(s, false), ''); assert.equal(S.veste(s, true), S.RICCHI.includes(s) ? 'r' : ''); }
+});
