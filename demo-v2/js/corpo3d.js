@@ -3,7 +3,7 @@
    Le misure sono in altezze del modello: piedi a -0,5, testa a +0,5, guarda verso +z, la sua destra è -x. */
 (function (root) {
   'use strict';
-  const VERSIONE = '20280116a';
+  const VERSIONE = '20290102b';
   const TAU = Math.PI * 2, GR = Math.PI / 180;
   /* osso: [padre, dove sta l'articolazione] */
   const OSSA = {
@@ -389,7 +389,7 @@
     'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante',
     'ascia_bipenne', 'ascia_lancio', 'alabarda', 'falce_guerra', 'falcetto', 'mazzafrusto', 'frusta', 'guanti_ferrati', 'fionda']);
   /* i pezzi unici che cambiano forma (scripts/oggetti3d/armi_mutanti.py): due modelli, uno per forma, e l'arma comune di cui hanno la presa */
-  const UNICHE = { ultima_consegna: 'spada_lunga', mazza_di_ceppi: 'mazza', vena_aperta: 'bastone' };
+  const UNICHE = { ultima_consegna: 'spada_lunga', mazza_di_ceppi: 'mazza', vena_aperta: 'bastone', argano: 'ascia_bipenne', lunga_attesa: 'arco_lungo', voce_ilvane: 'mazza' };
   for (const id in UNICHE) { RIFATTE.add(id); RIFATTE.add(id + '_b'); }
   const baseDi = (id) => UNICHE[String(id).replace(/_b$/, '')] || id;
   /* lame a due fili: in mano stanno un po' girate, così dall'alto si vede il piatto e non il taglio */

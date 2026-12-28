@@ -48,6 +48,8 @@
     niente_posto: 'Lì non c\'è posto: scegli una casella libera.',
     prezzo_troppo_alto: 'Ti costerebbe più di quello che hai.',
     niente_fuochi: 'Nessun nemico è accanto a un fuoco.',
+    niente_coppia: 'Serve un secondo nemico da legare.',
+    niente_corda: 'Prima lega due nemici insieme.',
     niente_lacci: 'Nessun nemico è abbastanza vicino a un tuo laccio.',
     casella_occupata: 'Lì non puoi ricomparire: la casella è occupata.',
     non_puo_agire: 'Sei a terra: puoi solo finire il turno.',

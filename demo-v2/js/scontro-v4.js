@@ -93,7 +93,7 @@
 
   /* icone dei poteri (art/icone/poteri, da scripts/icone/simboli.json): chiave del motore pot:nome_potere */
   const ICO_POT = 'art/icone/poteri/';
-  const POTERI = new Set(['recupera-fiato', 'azione-impetuosa', 'ira', 'mira-ferma', 'sfuggi', 'scatto-rapido', 'raffica-di-colpi', 'punizione-divina', 'imposizione-delle-mani', 'preda', 'preghiera-di-vita', 'recupero-arcano', 'stregoneria-innata', 'voce-del-patto', 'ispirazione', 'forma-selvatica', 'campione', 'attacco-extra', 'attacco-furtivo', 'patto-feroce', 'eco-nota', 'eco-presta', 'eco-falso', 'eco-coro', 'nodo-spazzata', 'nodo-respinta', 'nodo-urlo', 'nodo-manciata', 'nodo-freccia-in-canna', 'nodo-luce-che-respinge', 'nodo-cerchio-di-luce', 'nodo-scarica', 'nodo-catene', 'nodo-nota-rotta', 'nodo-rovi', 'nodo-onda', 'nodo-nome-gridato', 'str-muraglia', 'str-boia', 'str-frana', 'str-ceppo', 'str-senza-volto', 'str-fiele', 'str-pietra', 'str-mille-mani', 'str-custodia', 'str-castigo', 'str-branco', 'str-lungo-tiro', 'str-mano-viva', 'str-cenere', 'str-scriba-scudi', 'str-scriba-roghi', 'str-sangue-caldo', 'str-vena-storta', 'str-patto-sete', 'str-patto-coro', 'str-canto-guerra', 'str-canto-funebre', 'str-custode-nomi', 'str-bocca-vuota', 'str-radice', 'str-artiglio', 'str-argine', 'str-filo-teso', 'str-scriba-luoghi', 'nodo-ai-suoi-piedi']);
+  const POTERI = new Set(['recupera-fiato', 'azione-impetuosa', 'ira', 'mira-ferma', 'sfuggi', 'scatto-rapido', 'raffica-di-colpi', 'punizione-divina', 'imposizione-delle-mani', 'preda', 'preghiera-di-vita', 'recupero-arcano', 'stregoneria-innata', 'voce-del-patto', 'ispirazione', 'forma-selvatica', 'campione', 'attacco-extra', 'attacco-furtivo', 'patto-feroce', 'eco-nota', 'eco-presta', 'eco-falso', 'eco-coro', 'nodo-spazzata', 'nodo-respinta', 'nodo-urlo', 'nodo-manciata', 'nodo-freccia-in-canna', 'nodo-luce-che-respinge', 'nodo-cerchio-di-luce', 'nodo-scarica', 'nodo-catene', 'nodo-nota-rotta', 'nodo-rovi', 'nodo-onda', 'nodo-nome-gridato', 'str-muraglia', 'str-boia', 'str-frana', 'str-ceppo', 'str-senza-volto', 'str-fiele', 'str-pietra', 'str-mille-mani', 'str-custodia', 'str-castigo', 'str-branco', 'str-lungo-tiro', 'str-mano-viva', 'str-cenere', 'str-scriba-scudi', 'str-scriba-roghi', 'str-sangue-caldo', 'str-vena-storta', 'str-patto-sete', 'str-patto-coro', 'str-canto-guerra', 'str-canto-funebre', 'str-custode-nomi', 'str-bocca-vuota', 'str-radice', 'str-artiglio', 'str-argine', 'str-filo-teso', 'str-scriba-luoghi', 'nodo-ai-suoi-piedi', 'str-crepa', 'str-corda-corta', 'str-patto-soglia', 'nodo-strattone', 'nodo-porta-fuori']);
   /* incantesimi: icona cercata dal nome italiano (Dardo di Fuoco → dardo-di-fuoco) */
   const ICO_INC = 'art/icone/incantesimi/';
   const INCANTESIMI = new Set(['arma-spirituale','armatura-di-agathys','beffa-crudele','benedizione','blocca-persone','calmare-emozioni','controincantesimo','cura-ferite-di-massa','cura-ferite','dardo-di-fuoco','dardo-incantato','deflagrazione-occulta','disintegrazione','dissolvi-magie','fiamma-sacra','guida','individuazione-del-magico','invisibilita','luce','mani-brucianti','mano-magica','marchio-del-cacciatore','muro-di-fuoco','onda-tonante','palla-di-fuoco','parola-guaritrice','passo-velato','porta-dimensionale','raggio-di-gelo','raggio-rovente','rinascita','ristorare-inferiore','ristorare-superiore','scudo','silenzio','sonno','sortilegio','spiriti-guardiani','stabilizzare','tocco-gelido','velocita','cenere-viva','luce-che-ricorda','terra-che-beve','pietre-in-piedi']);
@@ -206,9 +206,10 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     // l'abilità speciale è la firma del personaggio: sempre in vista, subito dopo l'arma
     const doni = div.prioritarie.filter((a) => a.dono).map((a) => (a.ok ? a : { ...a, d: 'usata, torna al prossimo giro' }));
     let altri = div.prioritarie.filter((a) => !a.dono);
-    if (luogo.length) altri = altri.filter((a) => a.ok).concat(altri.filter((a) => !a.ok)); // poco posto: prima quelli che si possono usare
+    altri = altri.filter((a) => a.ok).concat(altri.filter((a) => !a.ok)); // prima quelli che si possono usare
     const inVista = altri.length > 0 && altri.length <= POTERI_IN_VISTA;
-    // con guardia o porte in cima la lista scorre: i poteri salgono subito dopo l'arma, se no non si vedono
+    // con guardia o porte in cima, o coi poteri scritti uno per uno, la lista scorre: salgono subito dopo l'arma, se no non si vedono
+    const su = luogo.length > 0 || inVista;
     const poteri = inVista ? `<span class="sv4-tel-pot">${pannelloPoteri({ prioritarie: altri }, v)}</span>` : altri.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : '';
     return `<div class="sv4-lista">
 ${v.scopo ? `<button type="button" class="sv4-voce sv4-scopo" data-u="s5e_pannello:scopo" aria-pressed="${pan === 'scopo'}">${OCCHIO}<span class="sv4-et">Il tuo scopo<small>segreto, tocca per leggere</small></span></button>` : ''}
@@ -217,11 +218,11 @@ ${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && ma
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
 ${mano && mano.forma ? `<button type="button" class="sv4-voce sv4-forma" data-u="s5e:forma" ${mano.forma.puo ? '' : 'disabled'}>${figArma({ ...mano, forma: { i: mano.forma.i ? 0 : 1 } })}<span class="sv4-et">${e(mano.forma.mossa)}<small>${mano.forma.puo ? `ora ${e(mano.forma.ora.n.toLowerCase())}, non costa niente` : `ora ${e(mano.forma.ora.n.toLowerCase())}, di nuovo al prossimo turno`}</small></span></button>` : ''}
 ${doni.length ? `<span class="sv4-tel-pot sv4-dono">${pannelloPoteri({ prioritarie: doni }, v)}</span>` : ''}
-${luogo.length ? poteri : ''}
+${su ? poteri : ''}
 ${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione || r.gesto, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
 ${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}
-${luogo.length ? '' : poteri}
+${su ? '' : poteri}
 ${div.manovre.length ? voce('s5e_pannello:altro', { k: 'altro', t: 'Altro' }, true) : ''}
 ${zaino}
 </div>${luogo.length || div.prioritarie.length ? `<div class="sv4-pc-pot"><b>${luogo.length ? 'Qui' : 'Poteri'}</b>${pannelloPoteri({ prioritarie: luogo.concat(doni, altri) }, v)}</div>` : ''}${fine}`;

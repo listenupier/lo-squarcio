@@ -31,17 +31,23 @@
         { n: 'Distesa', t: 'Colpisci fino a 3 caselle, e il primo colpo del turno ti trascina il nemico addosso. −1 alla Classe Armatura.', fx: [{ fa: 'portata', n: 3 }, { fa: 'aggancia' }, { fa: 'chiusa', n: -1 }] }],
       t: 'Cambia forma: raccolta ti copre (+1 alla Classe Armatura), distesa sulle catene colpisce a 3 caselle e trascina a te il nemico, ma ti scopre (−1).', ta: `il primo colpo di ogni tuo turno fa ${d(6)} di Sangue in più.` },
     argano: { n: 'Argano', posto: 'arma', base: 'ascia_bipenne', rar: 2, per: { classe: ['barbaro'] },
-      fx: [{ fa: 'atterra' }], aff: [dado(6, 'rabbia')],
-      t: 'Il primo colpo a segno di ogni scontro getta a terra il nemico.', ta: `quando sei sotto metà Vita ogni colpo fa ${d(6)} di Sangue in più.` },
+      fx: [], aff: [dado(6, 'rabbia')], mossa: ['Lascia la molla', 'Ricarica la molla'],
+      forme: [{ n: 'In carica', t: 'Ogni colpo che dai con l\'ascia, e ogni colpo che ricevi da vicino, avvolge la catena di un giro, fino a tre. −1 alla Classe Armatura.', fx: [{ fa: 'avvolge' }, { fa: 'chiusa', n: -1 }] },
+        { n: 'Sganciata', t: `Il primo colpo a segno libera tutti i giri: per ogni giro ${d(8)} di Sangue in più e il nemico vola indietro di una casella. Se sbatte contro qualcosa cade a terra. I capi e i giganti non si spostano.`, fx: [dado(8, 'giri'), { fa: 'scarica' }] }],
+      t: 'Cambia forma: in carica raccoglie forza a ogni colpo dato o preso, ma ti scopre; sganciata la libera tutta in un colpo che scaglia via il nemico.', ta: `quando sei sotto metà Vita ogni colpo fa ${d(6)} di Sangue in più.` },
     debito_breve: { n: 'Debito Breve', posto: 'arma', base: 'pugnale', rar: 2, per: { classe: ['ladro'] },
       fx: [{ fa: 'critico', per: 'arma' }], aff: [dado(6, 'illeso')],
       t: 'Fai un critico con un numero in meno sul dado.', ta: `${d(6)} di Sangue in più a chi non è ancora stato ferito.` },
     lunga_attesa: { n: 'Lunga Attesa', posto: 'arma', base: 'arco_lungo', rar: 2, per: { classe: ['ranger'] },
-      fx: [{ fa: 'tiro_pulito' }], aff: [dado(6, 'lontano')],
-      t: 'Tiri senza svantaggio anche da molto lontano o con un nemico accanto.', ta: `${d(6)} di Sangue in più a chi è ad almeno 4 caselle da te.` },
+      fx: [{ fa: 'tiro_pulito' }], aff: [dado(6, 'lontano')], mossa: ['Mettiti in attesa', 'Riprendi il cammino'],
+      forme: [{ n: 'In cammino', t: 'Ti muovi e tiri come vuoi, senza svantaggio anche da molto lontano o con un nemico accanto.', fx: [] },
+        { n: 'In attesa', t: `Non ti muovi. Il primo nemico che fa un passo sotto i tuoi occhi, prima del tuo prossimo turno, prende una freccia che non sbaglia (${d(6)} di Sangue) e si ferma lì. I capi e i giganti la prendono, ma non si fermano.`, fx: [{ fa: 'agguato', f: 6 }, { fa: 'fermo' }] }],
+      t: 'Cambia forma: in cammino tiri bene da ogni distanza; in attesa non ti muovi, ma il primo nemico che fa un passo prende una freccia e si ferma.', ta: `${d(6)} di Sangue in più a chi è ad almeno 4 caselle da te.` },
     voce_ilvane: { n: 'Voce di Ilvane', posto: 'arma', base: 'mazza', rar: 2, per: { classe: ['chierico'] },
-      fx: [{ fa: 'cura_colpo', chi: 'compagno', per: 'tutto' }], aff: [{ fa: 'magia_cd', n: 1 }, { fa: 'cura_piu', n: 3 }],
-      t: 'Una volta per turno, quando ferisci un nemico, il compagno più ferito vicino a te recupera un po\' di Vita.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e le tue cure ridanno più Vita.' },
+      fx: [], aff: [{ fa: 'magia_cd', n: 1 }, { fa: 'cura_piu', n: 3 }], mossa: ['Slega la campana', 'Fascia la campana'],
+      forme: [{ n: 'Fasciata', t: 'Una volta per turno, quando ferisci un nemico anche con una magia, il compagno più ferito vicino a te recupera un po\' di Vita.', fx: [{ fa: 'cura_colpo', chi: 'compagno', per: 'tutto' }] },
+        { n: 'Slegata', t: 'Una volta per turno, il colpo a segno suona: tutti i nemici entro 2 caselle da te fanno il prossimo attacco con svantaggio. Non cura nessuno, e hai −1 alla Classe Armatura.', fx: [{ fa: 'rintocca', n: 2 }, { fa: 'chiusa', n: -1 }] }],
+      t: 'Cambia forma: fasciata ridà Vita a un compagno quando ferisci; slegata suona e intontisce tutti i nemici vicini, ma non cura e ti scopre.', ta: 'alle tue magie si resiste peggio (+1 alla Difficoltà) e le tue cure ridanno più Vita.' },
     giuramento_brond: { n: 'Giuramento di Brond', posto: 'arma', base: 'martello_guerra', rar: 2, per: { classe: ['paladino'] },
       fx: [{ fa: 'ca', n: 1 }], aff: [{ fa: 'guardia', n: 1 }, dado(6, 'primo')],
       t: '+1 alla Classe Armatura finché lo impugni.', ta: `anche i compagni accanto a te hanno +1, e il primo colpo di ogni tuo turno fa ${d(6)} di Sangue in più.` },
@@ -299,7 +305,7 @@
     const a = inMano(c), s = a && def(a.speciale);
     if (!s || !s.forme) return null;
     const i = c.forma ? 1 : 0;
-    return { id: a.speciale, i, ora: s.forme[i], poi: s.forme[1 - i], mossa: s.mossa[i], puo: libera(c, 't', 'forma') };
+    return { id: a.speciale, i, ora: s.forme[i], poi: s.forme[1 - i], mossa: s.mossa[i] + (a.speciale === 'argano' && !i ? ` (${giri(c)} di ${GIRI})` : ''), puo: libera(c, 't', 'forma') };
   }
   function cambiaForma(c) {
     const f = forma(c);
@@ -334,9 +340,12 @@
 
   // quanta Vita beve la vena aperta; se non basta resta asciutta
   const costoVena = (c) => 1 + 2 * grado(c.livello);
+  // Argano: i giri di catena raccolti in questo scontro
+  const GIRI = 3, giri = (c) => (c.usiSpeciali || {}).giri || 0;
 
   const QUANDO = {
     pagato: (a) => a.hp > costoVena(a) && libera(a, 't', 'paga'),
+    giri: (a) => giri(a) > 0,
     primo: (a, b, x, e) => libera(a, 't', 'primo:' + e.id),
     rabbia: (a) => a.hp <= a.hpMax / 2,
     illeso: (a, b) => b.hp >= b.hpMax,
@@ -385,7 +394,7 @@
     for (const e of effetti(att)) {
       if (!['dado', 'danno'].includes(e.fa) || !riguarda(e, attacco, att)) continue;
       if (e.fa === 'danno') per[e.id] = (per[e.id] || 0) + cresce(att, e);
-      else if (QUANDO[e.se](att, bers, creature, e)) per[e.id] = (per[e.id] || 0) + R5.tiraDadi([grado(att.livello), e.f, 0], { crit, rng }).tot;
+      else if (QUANDO[e.se](att, bers, creature, e)) per[e.id] = (per[e.id] || 0) + R5.tiraDadi([grado(att.livello) * (e.se === 'giri' ? giri(att) : 1), e.f, 0], { crit, rng }).tot;
     }
     for (const [id, q] of Object.entries(per)) { out.danni += q; out.note.push(`${voce(id).n} +${q}`); }
     return out;
@@ -497,6 +506,25 @@
   }
   const passiInMeno = (c) => CO.trova(c, 'rallentato').reduce((t, x) => t + x.dati.n, 0);
 
+  // Argano in carica: un giro di catena per ogni colpo dato o preso da vicino
+  function avvolge(s, c, vicino, eventi, H) {
+    if (!vicino || !c.speciali || c.stato !== 'attivo' || giri(c) >= GIRI || !di(c, 'avvolge').some((e) => (inMano(c) || {}).speciale === e.id)) return;
+    usi(c).giri = giri(c) + 1;
+    H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: `giro ${giri(c)}`, testo: `L'argano di ${c.nome} prende un giro: ${giri(c)} su ${GIRI}.` });
+  }
+  // Lunga Attesa: chi la tiene pronta non cammina
+  const ferma = (c) => di(c, 'fermo').some((e) => (inMano(c) || {}).speciale === e.id);
+  // chi: { arma, f } se questa creatura aspetta con l'arco pronto, e null se no
+  const inAttesa = (c) => { const e = di(c, 'agguato')[0], a = inMano(c); return e && a && a.speciale === e.id ? { arma: a, e } : null; };
+  // la freccia non sbaglia. Vero se chi camminava si ferma
+  function agguato(s, att, c, eventi, rng, H) {
+    const { arma, e } = inAttesa(att), q = R5.tiraDadi([grado(att.livello), e.f, 0], { rng }).tot, si = !immobile(c);
+    H.infliggi(s, att, c, q, arma.tipoDanno, eventi, rng, `${att.nome} aspettava: la freccia prende ${c.nome}, ${q} Sangue`);
+    if (c.stato !== 'attivo') return true;
+    if (si) H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'fermo lì', testo: `${c.nome} si ferma dov'è.` });
+    return si;
+  }
+
   // dopo un colpo con tiro (combat5e.colpisci)
   function dopoColpo(s, att, bers, attacco, r, d, eventi, rng, H) {
     if (d.inflitti <= 0) return;
@@ -508,10 +536,19 @@
         H.infliggi(s, bers, att, q, rit.tipo, eventi, rng, `${voce(rit.id).n} scotta ${att.nome}: ${q} Sangue`);
       }
     }
+    avvolge(s, bers, attacco.tipo === 'mischia' && !attacco.magia, eventi, H);
     if (!att.speciali) return;
     dopoDanno(s, att, bers, attacco, d.inflitti, eventi, H);
     const mia = (fa) => di(att, fa).find((e) => riguarda(e, attacco));
     const parola = (p, testo) => H.emetti(s, eventi, { tipo: 'tratto', id: bers.id, parola: p, testo });
+    if (mia('avvolge')) avvolge(s, att, true, eventi, H);
+    const n = mia('scarica') ? giri(att) : 0;
+    if (n) usi(att).giri = 0;
+    if (mia('rintocca') && una(att, 't', 'rintocca')) {
+      const chi = Object.values(s.creature).filter((o) => o.lato !== att.lato && o.stato === 'attivo' && G.distanza(o, att) <= mia('rintocca').n);
+      for (const o of chi) if (!CO.ha(o, 'fiaccato')) CO.aggiungi(o, 'fiaccato', { fonte: att.id, scade: { quando: 'fine', di: o.id } });
+      if (chi.length) H.emetti(s, eventi, { tipo: 'tratto', id: att.id, parola: 'rintocco', testo: `La campana di ${att.nome} suona: ${chi.map((o) => o.nome).join(', ')} ${chi.length === 1 ? 'farà' : 'faranno'} il prossimo attacco con svantaggio.` });
+    }
     if (bers.stato === 'attivo') {
       const paura = () => {
         CO.aggiungi(bers, 'spaventato', { fonte: att.id, scade: { quando: 'fine', di: bers.id } });
@@ -523,6 +560,12 @@
         let mosso = false;
         while (G.distanza(att, bers) > 1 && sposta(s, att, bers, -1)) mosso = true;
         if (mosso) parola('trascinato', `Le catene riportano la lama a ${att.nome}, e con la lama ${bers.nome}.`);
+      }
+      if (n && !immobile(bers)) {
+        let k = 0;
+        while (k < n && sposta(s, att, bers, 1)) k++;
+        if (k < n && !CO.ha(bers, 'prono')) CO.aggiungi(bers, 'prono');
+        parola(k < n ? 'a terra' : 'scagliato', `La molla scatta: ${bers.nome} vola indietro${k < n ? ', sbatte e cade a terra' : ` di ${k} ${k === 1 ? 'casella' : 'caselle'}`}.`);
       }
       if (mia('incatena') && s.ordine[s.idx] === att.id && una(att, 't', 'incatena')) {
         if (immobile(bers)) parola('catena spezzata', `${bers.nome} spezza la catena come niente.`);
@@ -589,7 +632,7 @@
   const sanita = (c, n) => (di(c, 'sanita').length ? Math.ceil(n * 2 / 3) : n);
 
   const SQ_SPECIALI5E = { di, SPECIALI, PRONTE, forma, cambiaForma, POSTI, NOMI_POSTO, def, grado, adatto, saUsare, portate, possiede, pulisci, impugna, riponi, trovata, nomiAdatti, descrivi, attaccoDaArma, armaturaDi,
-    applica, inMano, trattoDi, fora, striscio, seconda, sanguina, passiInMeno, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
+    applica, inMano, trattoDi, fora, striscio, seconda, sanguina, passiInMeno, giri, ferma, inAttesa, agguato, tiroPulito, vantaggio, svantaggio, critico, caInPiu, danniExtra, ritira, dopoTiro, dimezza, regge, dopoDanno, dopoColpo, abbattuto, inizioTurno, cd, colpireMagia, curaPiu, gratis, iniziativa, sanita, CRESCE };
   if (isNode) module.exports = SQ_SPECIALI5E;
   else root.SQ_SPECIALI5E = SQ_SPECIALI5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

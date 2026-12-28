@@ -163,7 +163,7 @@
     ES.calpesta(s, c, via, eventi, rng, { emetti, ferisci });
     SG.calpesta(s, c, via, eventi, rng, { emetti, ferisci });
   }
-  const conSegni = { emetti, infliggi, ferisci, calpesta };
+  const conSegni = { emetti, infliggi, ferisci, calpesta, scatta: SG.scatta };
   function controllaFine(s, eventi) {
     if (s.finito) return true;
     const tutte = lista(s);
@@ -354,6 +354,7 @@
   // Dopo un danno: morte, caduta, concentrazione, prese
   function dopoDanno(s, bers, d, eventi, rng, opts = {}) {
     SG.beve(s, bers, d.inflitti, eventi, conSegni);
+    SG.tende(s, bers, d, eventi, rng, conSegni);
     if (trattiAlDanno(s, bers, d, eventi)) return;
     if (!RP.regge(s, bers, d, eventi, { emetti }) && !SP.regge(s, bers, d, eventi, { emetti })) RZ.regge(s, bers, d, eventi, { emetti });
     if (FE.danno(s, bers, d, Boolean(opts.crit), eventi, rng, { emetti })) d = { ...d, stato: bers.stato }; // luoghi a stanze: il primo crollo non mette fuori gioco
@@ -415,7 +416,7 @@
   }
 
   function muovi(s, c, dest, eventi, rng) {
-    if (CO.velocita(c) === 0) return ko('velocita_zero');
+    if (CO.velocita(c) === 0 || SP.ferma(c)) return ko('velocita_zero');
     const molt = moltiplicatoreMovimento(s, c);
     const raggiunte = G.raggiungibili(s.mappa, lista(s), c, Math.floor(s.turno.movimento / molt));
     const k = G.chiave(dest.x, dest.y);
@@ -471,13 +472,22 @@
         colpisci(s, e, c, a, eventi, rng, 'preparato');
         if (c.stato !== 'attivo') break;
       }
-      const inciampa = c.stato === 'attivo' && SG.scatta(s, c, prev, p, dopo, rng, conSegni);
+      // Lunga Attesa: la freccia parte al primo passo che si vede, da qualunque distanza dell'arco
+      for (const e of c.stato === 'attivo' && !CO.ha(c, 'invisibile') ? lista(s) : []) {
+        if (e.lato === c.lato || e.stato !== 'attivo' || !e.reazione || CO.incapacitato(e)) continue;
+        const w = SP.inAttesa(e);
+        if (!w || !inPortataPreparata(e, w.arma, p, s)) continue;
+        e.reazione = false;
+        if (SP.agguato(s, e, c, eventi, rng, { emetti, infliggi })) { fermo = true; break; }
+      }
+      const inciampa = c.stato === 'attivo' && SG.scatta(s, c, prev, p, dopo, rng, conSegni, partenza);
       prev = p;
-      if (c.stato !== 'attivo' || inciampa) break;
+      if (c.stato !== 'attivo' || inciampa || fermo) break;
     }
     if (fermo) s.turno.movimento = 0;
     if (costoPrev > 0) {
-      emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, da: partenza, via, testo: `${c.nome} si muove.` });
+      const [fx, fy] = via[via.length - 1]; // una soglia può averlo già riportato indietro
+      emetti(s, eventi, { tipo: 'muovi', id: c.id, x: fx, y: fy, da: partenza, via, testo: `${c.nome} si muove.` });
     }
     eventi.push(...dopo); // il laccio scatta quando si è già visto arrivare chi ci cade
     if (via.length) calpesta(s, c, via, eventi, rng);
@@ -966,6 +976,7 @@
       case 'scatto':
       case 'disimpegno':
       case 'schivata':
+        if (mossa.tipo === 'scatto' && SP.ferma(c)) return ko('velocita_zero'); // con l'arco in attesa non si cammina
         if (!s.turno.azione) return ko('nessuna_azione');
         s.turno.azione = false;
         s.turno.attacchiRimasti = 0;
@@ -1055,7 +1066,7 @@
   }
 
   function passiDisponibili(s, c) {
-    if (CO.velocita(c) === 0) return 0;
+    if (CO.velocita(c) === 0 || SP.ferma(c)) return 0;
     return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
   }
 
