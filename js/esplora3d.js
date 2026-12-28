@@ -367,7 +367,9 @@
     for (let x = m.x; x <= m.x + m.l; x++) if (x === m.x + m.l || /\d/.test(camera(mappa.stanze, x, m.y - 1) || '')) { if (x - da > meglio.l) meglio = { l: x - da, x: da }; da = x + 1; }
     return { x: meglio.x + meglio.l / 2, y: m.y, l: meglio.l };
   }
-  function nomi(THREE, mappa, l) {
+  /* tetto: quanto in alto può stare un nome sullo schermo (1 = bordo). Sul telefono lì sopra c'è la riga dell'obiettivo: il nome scende lungo la sua stanza, e se non c'è posto non si vede */
+  function nomi(THREE, mappa, l, tetto = () => 0.94) {
+    const v = new THREE.Vector3();
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')];
     return l.scoperte.map((k) => {
       const testo = (L.stanze[k] || {}).nome || '', p = posaNome(mappa, k), alto = 72, font = `600 48px "Playfair Display", Georgia, serif`;
@@ -376,6 +378,13 @@
       const h = Math.min(0.46, ((p.l + 0.9) * alto) / w);
       s.scale.set((h * w) / alto, h, 1); s.renderOrder = 5;
       s.position.set(p.x - mappa.cols / 2, ALTO + 0.42, p.y - mappa.rows / 2 - 0.45);
+      const nord = s.position.z, giu = misure(mappa, k).h;
+      s.onBeforeRender = (r, sc, cam) => {
+        let d = 0;
+        for (; d <= giu; d = d ? d + 0.25 : 1.6) if (v.set(s.position.x, s.position.y - Math.min(d, 1) * 0.5, nord + d).project(cam).y <= tetto()) break;
+        s.matrixWorld.elements[13] = s.position.y - Math.min(d, 1) * 0.5; s.matrixWorld.elements[14] = nord + d;
+        s.material.opacity = d > giu ? 0 : 1;
+      };
       return s;
     });
   }
