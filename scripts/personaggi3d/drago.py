@@ -33,7 +33,7 @@ def loft(z, largo, su, giu, n=30, quadro=2.3, rilievo=None):
 
 
 def corno(punti, raggi, n=9, passi=13, nome='corno', piatto=1.):
-    q = np.linspace(0, 1, len(punti)); f = Pc(q, np.array(punti, float)); g = Pc(q, raggi); t = np.linspace(0, 1, passi); C = f(t); D = np.gradient(C, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; T = np.linspace(0, 2 * np.pi, n, endpoint=False); a = np.cross(D[0], [0, 1., 0]); a /= np.linalg.norm(a); O = []
+    q = np.linspace(0, 1, len(punti)); f = Pc(q, np.array(punti, float)); g = Pc(q, raggi); t = np.linspace(0, 1, passi); C = f(t); D = np.gradient(C, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; T = np.linspace(0, 2 * np.pi, n, endpoint=False); a = np.cross(D[0], [0, 1., 0]); a = a if np.linalg.norm(a) > 1e-3 else np.array([1., 0, 0]); a /= np.linalg.norm(a); O = []
     for k in range(passi): a = a - D[k] * (a @ D[k]); a /= np.linalg.norm(a); b = np.cross(D[k], a); O.append(C[k] + (np.cos(T)[:, None] * a + np.sin(T)[:, None] * b * piatto) * max(g(t[k]), .004))
     return anelli(np.array(O), nome)
 

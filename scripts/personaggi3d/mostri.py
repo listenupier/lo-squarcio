@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 from scipy.interpolate import PchipInterpolator as Pc
 from scipy.spatial import cKDTree
-import umano as U, corpi as C, immagini as I, nostri as N, drago as D, esporta as E, sodd
+import umano as U, corpi as C, immagini as I, nostri as N, drago as D, esporta as E, sodd, gruvar
 from immagini import rumore
 
 J, O16, V = N.J, N.O16, N.PELLE
@@ -16,6 +16,8 @@ MOSTRI = {
                    lungo=dict(braccio=1.42, avamb=1.52, mano=1.42, testa=1.16, busto=1.10, coscia=.98, gamba=1.0, piede=1.34), grosso=dict(braccio=1.12, avamb=1.24, coscia=.94, gamba=.92, bacino=.90, busto=1.10)),
     'sodd': dict(metri=2.4, massa=.95, muscoli=1., vecchio=.2, statura=1.62, pugni=1., det={'neck/neck-scale-horiz-incr': 1., 'torso/torso-vshape-incr': 1.},
                  lungo=dict(braccio=1.44, avamb=1.50, mano=1.45, testa=.84, busto=1.0, coscia=.72, gamba=.70, piede=1.2), grosso=dict(braccio=1.42, avamb=1.62, coscia=1.10, gamba=1.10, bacino=1.10, busto=1.22)),
+    'gruvar': dict(metri=3.0, massa=.80, muscoli=1., vecchio=.3, statura=2.0, pugni=.55, det={'neck/neck-scale-horiz-incr': 1., 'torso/torso-vshape-incr': 1.},
+                   lungo=dict(braccioD=1.34, avambD=1.36, manoD=2.7, braccioS=1.12, avambS=1.12, manoS=1.25, testa=1.22, busto=1.06, coscia=.66, gamba=.64, piede=1.3), grosso=dict(braccioD=1.62, avambD=2.05, braccioS=1.22, avambS=1.25, coscia=1.16, gamba=1.18, bacino=1.12, busto=1.50)),
 }
 
 
@@ -99,8 +101,9 @@ def artigli():
     P, UV, F = N.unisci(pz); im = pelle_im(); L = 1024; k = slice(int(.62 * L), int(.80 * L)); im[k, :512] = np.uint8(im[k, :512] * .62); return dict(R=np.concatenate(R), W=np.concatenate(W), O=np.concatenate(O), S=N.S, togli=set(), UV=UV, F=F, foto=None, pesi=np.concatenate(Q), quadro=im)
 
 
-PEZZI = {'harkul': {'testa': (testa_harkul, 1024), 'gancio': (gancio, 256), 'artigli': (artigli, 256)}, 'sodd': {'testa': (lambda: sodd.testa(rigido), 512), 'sacche': (sodd.sacche, 1024)}}
-PELLE = {'harkul': lambda: carne('harkul'), 'sodd': sodd.carne}
+PEZZI = {'harkul': {'testa': (testa_harkul, 1024), 'gancio': (gancio, 256), 'artigli': (artigli, 256)}, 'sodd': {'testa': (lambda: sodd.testa(rigido), 512), 'sacche': (sodd.sacche, 1024)},
+         'gruvar': {'testa': (lambda: gruvar.testa(rigido), 512), 'catene': (gruvar.catene, 512), 'cinta': (gruvar.cinta, 256)}}
+PELLE = {'harkul': lambda: carne('harkul'), 'sodd': sodd.carne, 'gruvar': gruvar.carne}
 if __name__ == '__main__':
     for nome in sys.argv[1:] or MOSTRI:
         r = MOSTRI[nome]; B, info = C.fai(nome, 'm', r); info['alto_casella'] = r['statura']; E.scrivi(f'corpi/{nome}_m.bin', dict(v=len(E.usati), **info), [np.round(B[E.usati] * 30000).astype('<i2')]); I.salva(PELLE[nome](), f'{E.FUORI}pelle/{nome}.webp', 86)
