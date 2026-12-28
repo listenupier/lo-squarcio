@@ -97,7 +97,7 @@
   function scelta(search, ui, strato) {
     if (ui !== 'aaa' || !acceso(strato, search)) return null;
     const q = new URLSearchParams(search || ''), f = q.get('figure');
-    return { figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d', corpo3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === 'vero', otto: f !== 'modelli' && q.get('eroe') === '8lati' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
+    return { mostri3d: q.get('mostri') === 'vero', figure: f === 'dipinte' || f === 'modelli' ? f : FIGURE_PREDEFINITE, eroe3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === '3d', corpo3d: !['dipinte', 'modelli'].includes(f) && q.get('eroe') === 'vero', otto: f !== 'modelli' && q.get('eroe') === '8lati' }; // di norma le figure dipinte (bocciati i modelli fatti a mano, 23 dic); eroe=3d li mostra ancora
   }
   const PRESTITO = { guerriero: 'borin', barbaro: 'borin', paladino: 'borin', chierico: 'maren', druido: 'maren', monaco: 'maren', ladro: 'pip', ranger: 'pip', bardo: 'pip', mago: 'lyra', stregone: 'lyra', warlock: 'vesper', ecomante: 'maren' };
   /* figura dipinta di un personaggio, o null se non esiste ancora; prestito = solo per provare lo stile */

@@ -33,3 +33,6 @@ Il ferro dell'elmo è fatto in codice: l'immagine originale portava l'indirizzo 
 - Lo scudo si gira col polso perche' guardi sempre avanti: non e' fissato rigido all'osso, altrimenti in parata guarda il soffitto.
 - `drago.py`: la testa del dragonide, un pezzo solo al posto di quella umana (sezioni lungo il muso, corna, cresta, denti, occhi), rigida: tutti i punti legati agli stessi tre.
 - `tuniche.py`: cosa sta sopra la tunica (stola con le rune, crepe accese, collo alto, catene, talismani, campanelle). Una striscia sul davanti va legata alla sua gamba, mai all'altra: se no a ogni passo si strappa.
+
+## Mostri
+`python3 mostri.py harkul` rifà corpo, pelle e pezzi del mostro di prova (testa, gancio, artigli modellati in codice). Quali pezzi porta e come si muove: `js/mostri3d.js`. Si vede solo con `?eroe=vero&mostri=vero`. Un mostro nuovo: una voce in `MOSTRI` di `mostri.py` e una in `js/mostri3d.js`; se non sta a quattro zampe servono pose sue.

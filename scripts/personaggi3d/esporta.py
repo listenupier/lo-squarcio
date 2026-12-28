@@ -85,7 +85,7 @@ def un_pezzo(n):
     if n != 'corpo':
         c = np.zeros(13380, bool)
         if n in COPRONO: c = coperto if n in SNELLI else coperti(p, r, PZ['corpo']['F']); c[[i for i in p['togli'] if i < 13380]] = True
-        if n == 'testa_drago': c[list(p['togli'])] = True
+        if n == 'testa_drago' or p.get('pesi') is not None and p['togli']: c[list(p['togli'])] = True
         if n == 'saio': L = [U.OSSA16.index(x) for x in ('cosciaD', 'cosciaS', 'gambaD', 'gambaS', 'bacino')]; c |= (U.pesi16()[:13380][:, L].sum(1) > .7) & (r[:13380, 1] > U.giunto(r, 'foot.L')[1] + 1.1) # la veste arriva alle caviglie
         if n in ('calzoni', 'stivali'): # fra calzoni e stivali non deve affacciarsi la pelle
             L = [U.OSSA16.index(x) for x in (('cosciaD', 'cosciaS', 'gambaD', 'gambaS') if n == 'calzoni' else ('piedeD', 'piedeS', 'gambaD', 'gambaS'))]; y = r[:13380, 1]; c |= (U.pesi16()[:13380][:, L].sum(1) > .6) & ((y > U.giunto(r, 'lowerleg01.L')[1] - 2.2) & (y < U.giunto(r, 'upperleg01.L')[1] - .4) if n == 'calzoni' else y < U.giunto(r, 'lowerleg01.L')[1] - 1.6)

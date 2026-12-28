@@ -21,3 +21,12 @@ test('gli aiuti compaiono quando servono', () => {
 test('«niente aiuti» spegne tutto', () => {
   assert.equal(A.prossimo(base, { tutti: true }), null);
 });
+
+test('nei luoghi a stanze il primo consiglio parla di porte e cose, non di nemici che non ci sono', () => {
+  const v = { tuoTurno: true, luogo: {}, nemici: 0, azioni: [], celleAttacco: [] };
+  assert.equal(A.prossimo(v).id, 'stanze');
+  assert.equal(A.prossimo(v, { stanze: true }), null);
+  assert.equal(A.prossimo({ ...v, azioni: [{ k: 'fre:x', ok: true }] }, { stanze: true }).id, 'frugare');
+  assert.equal(A.prossimo({ ...v, nemici: 1 }, { stanze: true }).id, 'benvenuto');
+  assert.equal(A.prossimo({ ...v, luogo: null }).id, 'benvenuto');
+});
