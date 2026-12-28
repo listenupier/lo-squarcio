@@ -11,7 +11,7 @@ test('lo stile v4 vale solo con ?ui=aaa e solo sugli strati in prova', () => {
   for (let s = 0; s < 12; s++) assert.equal(Boolean(S.scelta('?strati=pronti', 'aaa', s)), S.STRATI.includes(s)); // si riempie da solo man mano che arrivano i disegni
   assert.ok(S.scelta('?strati=pronti', 'aaa', 1));
   assert.equal(S.scelta('', 'classica', 9), null);
-  assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false, corpo3d: false, otto: false });
+  assert.deepEqual(S.scelta('', 'aaa', 0), { figure: 'auto', eroe3d: false, corpo3d: false, mostri3d: false, otto: false });
   assert.equal(S.scelta('?eroe=vero', 'aaa', 0).corpo3d, true);
   assert.equal(S.scelta('?eroe=8lati', 'aaa', 0).otto, true);
   assert.equal(S.scelta('?figure=modelli&eroe=8lati', 'aaa', 0).otto, false);
