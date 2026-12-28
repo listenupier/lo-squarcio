@@ -4,6 +4,7 @@
 (function (root) {
   'use strict';
   const nodo = typeof module !== 'undefined' && module.exports;
+  const AS = () => (nodo ? require('./dnd5e/aspetto5e.js') : root.SQ_ASPETTO5E);
   const D5 = () => (nodo ? require('./dnd5e/data5e.js') : root.SQ_DND5E);
 
   /* corpo: alto = caselle (come STATURA in js/scena4.js); il resto va da 0 a 1, 0,5 = un umano medio.
@@ -84,6 +85,10 @@
     const donna = a.genere === 'f', veste = [0, 1, 2].includes(a.veste) ? a.veste : VESTE[a.classe];
     const corpo = { razza: a.razza, donna, ...r, tratti: r.tratti.filter((t) => !(donna && t.startsWith('barba'))) };
     if (donna) { corpo.alto = tondo(corpo.alto * DONNA.alto); for (const k of ['spalle', 'massa', 'muscoli']) corpo[k] = tondo(fra(corpo[k] + DONNA[k])); }
+    // statura e corporatura scelte alla creazione
+    const M = a.look && AS() ? AS().MISURE : null;
+    corpo.largo = M ? M.largo[a.look.largo] || 1 : 1;
+    if (M) corpo.alto = tondo(Math.min(Math.max(corpo.alto, AS().MASSIMO), corpo.alto * (M.alto[a.look.alto] || 1)));
     // sotto una tunica le braccia nude non si vedono, sotto una corazza nemmeno le fasce del monaco
     const pezzi = c.pezzi.filter((p) => !(veste === 0 && p === 'fasce_mani') && !(veste === 2 && p === 'braccia_nude'));
     return { corpo, abito: { base: BASI[veste], pezzi, tinta: c.tinta }, mani: mani(a.armi || (a.arma ? [a.arma] : []), a.scudo) };

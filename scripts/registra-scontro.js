@@ -12,6 +12,7 @@
    ARMA='ascia_battaglia,3,brace' mette quell'arma, grado e tempra in mano ai corpi 3D (con QUERY='&eroe=vero').
    EROI='umano,m,guerriero;elfo,f,mago' cambia razza, genere e classe degli eroi in campo; facoltativi: abito 0-2, scudo e arma, es. 'elfo,f,ranger,,,arco_lungo'; da tre a cinque eroi la mappa si allarga (corpi dei personaggi creati, con QUERY='&eroe=vero').
    Con SCENA=armi: uno tira da lontano, l'altro va, colpisce e poi lancia.
+   Con LOOK (uno per eroe, come EROI) si dà l'aspetto: LOOK='capelli=corti+crini=rame+pelle=2;stoffa=viola+largo=1'.
    Con SCENA=razze: il primo eroe dà una spallata (goliath), il secondo si fa grande e colpisce (duergar).
    Con SCENA=mostro: il nemico arriva, colpisce, incassa e muore.
    MOSTRO=harkul mette quella figura a tutti i nemici (con QUERY='&eroe=vero&mostri=vero').
@@ -113,7 +114,7 @@ if(PROVE)VOCI.splice(0,VOCI.length,...VOCI_PROVE);
   const p=await c.newPage();const errori=[];p.on('pageerror',e=>errori.push(e.message));p.on('console',m=>m.type()==='error'&&errori.push(m.text()));
   await p.addInitScript(orologio,+seme);
 if(process.env.MOSTRO)await p.addInitScript(v=>{window.__mostro=v},process.env.MOSTRO);
-  if(process.env.EROI)await p.addInitScript(v=>{window.__eroi=v.split(';').map(x=>{const [razza,genere,classe,veste,mano,arma]=x.split(',');return {razza,genere,classe,veste:veste?+veste:undefined,...(mano==='scudo'?{scudo:true}:{}),...(arma?{arma:{id:arma,grado:1,tempra:'nuda'},armi:[{id:arma,grado:1,tempra:'nuda'}],scudo:mano==='scudo'}:{})}})},process.env.EROI);
+  if(process.env.EROI)await p.addInitScript(([v,L])=>{const look=(L||'').split(';').map(x=>x&&Object.fromEntries(x.split('+').map(y=>{const [k,q]=y.split('=');return [k,q==='false'?false:isNaN(q)?q:+q]})));window.__eroi=v.split(';').map((x,i)=>{const [razza,genere,classe,veste,mano,arma]=x.split(',');return {razza,genere,classe,veste:veste?+veste:undefined,...(look[i]?{look:window.SQ_ASPETTO5E?.pulisci(look[i],razza)||look[i]}:{}),...(mano==='scudo'?{scudo:true}:{}),...(arma?{arma:{id:arma,grado:1,tempra:'nuda'},armi:[{id:arma,grado:1,tempra:'nuda'}],scudo:mano==='scudo'}:{})}})},[process.env.EROI,process.env.LOOK]);
   await p.goto(`http://127.0.0.1:${server.address().port}/?locale${HOME?'':`&demo=scontro5e&strato=${strato}&seed=7&giocatori=3${process.env.QUERY||''}`}&ui=${process.env.UI||'aaa'}`,{waitUntil:'load'});
   if(process.env.ARMA)await p.evaluate(v=>{const [id,grado,tempra]=v.split(','),K=window.SQ_CORPO3D;K.armaDi=()=>({id,grado:+grado||0,tempra:tempra||'nuda'})},process.env.ARMA); // mette in mano ai corpi 3D un'arma scelta
   const dorme=ms=>new Promise(r=>setTimeout(r,ms)),passo=()=>p.evaluate(dt=>window.__passo(dt),DT);
