@@ -1385,7 +1385,7 @@ function numeriDanno5e(v){if(!Array.isArray(v.eventi))return;const V=window.SQ_V
  /* il dado è sparito dalla fila senza cadere (tavolo chiuso, turno saltato): resta solo l'ultimo suono */
  const persi=suoni5eAttesa.filter(e=>!inFila.has(e.dopo));if(persi.length){suoni5eAttesa=suoni5eAttesa.filter(e=>inFila.has(e.dopo));lanciaVfx(persi[persi.length-1])}
  /* danno senza tiro (una magia dopo il tiro salvezza): aspetta quel dado, prima il numero usciva mentre ancora rotolava */
- const danniDi=orig=>nuovi.filter(e=>e.tipo==='colpo'&&!e.tiro&&e.dopo===orig.id).forEach((e,i)=>setTimeout(()=>lanciaVfx(e,i),i*180));
+ const danniDi=orig=>nuovi.filter(e=>e.tipo==='colpo'&&!e.tiro&&e.dopo===orig.id).forEach((e,i)=>setTimeout(()=>lanciaVfx(e,i),(e.da===orig.a?1100:0)+i*180)); /* chi restituisce il colpo lo fa dopo averlo preso */
  /* il danno senza dado è già uscito col tiro che l'ha causato (danniDi): il suo cartellino non lo ripete e scorre da solo */
  const giaVisto=e=>e.tipo==='colpo'&&!e.tiro&&nuovi.some(x=>x.tiro&&x.id===e.dopo);
  for(const e of nuovi){if(e.tipo==='passo'){passi5e.push({...e,dopo:inFila.has(e.dopo)?e.dopo:null,nuovo:tiriSet.has(e.dopo)});continue}if((e.tipo==='parola'||e.tipo==='colpo'&&!e.tiro)&&tiriSet.has(e.dopo))continue;if(e.tipo==='suono'&&inFila.has(e.dopo)){suoni5eAttesa.push(e);continue}if(!tiriSet.has(e.id)){const d=k++;setTimeout(()=>lanciaVfx(e,d),d*180)}}
