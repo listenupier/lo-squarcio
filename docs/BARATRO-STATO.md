@@ -1,5 +1,5 @@
 # Il Baratro: stato e registro dei requisiti
-Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 28 dicembre 2026, 08:40.
+Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 28 dicembre 2026, 10:15.
 Fonti che cambiano il mandato: fino a 8 giocatori (Pietro, 23 dic); la demo `demo-v2` si pubblica senza chiedere (Pietro, 27 dic); `main` solo con ok.
 
 ## Registro
@@ -7,18 +7,18 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 
 | Esperienza attesa | Stato | Prova / cosa manca |
 |---|---|---|
-| Campagna di 24 capitoli dall'inizio a un finale | PROVATO con telefoni simulati | 28 dic: tre telefoni, a tocchi, dalla creazione al finale 13, 53 scontri, nessun errore di pagina (`scripts/partita-intera.js`); in tre riprese dalla stessa partita salvata; mai giocata intera da persone |
+| Campagna di 24 capitoli dall'inizio a un finale | PROVATO con telefoni simulati | 28 dic: tre telefoni, a tocchi, dalla creazione al finale 13, 53 scontri; poi otto telefoni, dall'inizio al finale in più riprese, nessun errore di pagina (`scripts/partita-intera.js`); in tre riprese dalla stessa partita salvata; mai giocata intera da persone |
 | Finale che chiude la storia | FATTO, da leggere con Pietro | `js/content/epilogo_v2.js`: chi avete incontrato, una riga per eroe, numeri, racconto da mandare; 31 finali con testo breve |
-| Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche, difficoltà misurata; animazioni in rifacimento (altro thread) |
+| Scontri su griglia, 12 capi con una regola loro | PROVATO | prove automatiche; rimisurata il 28 dic: capi persi 1-5% da chi potenzia tutto, 6-17% da chi non potenzia mai (bersaglio 5-10%, non ritarata finché non giocano persone); animazioni in rifacimento (altro thread) |
 | Scelte che si ritrovano più avanti | FATTO, da provare con persone | «Che gente siete» (`js/content/indole_v2.js`): il tavolo che chiede, agisce, tace o ha cura viene riconosciuto in 8 scene, apre 8 scelte sue, compare in Diario ed epilogo; 101 scelte piccole tornano in una scena dopo. Senza traccia restano soprattutto i passaggi obbligati («scendete», «avvicinatevi») e le vie che evitano uno scontro |
 | Cose da fare insieme oltre a voto, dado e scontro | PARZIALE | in gioco in tutti i 24 capitoli, un tipo diverso ogni volta; provate da 1 a 8 con compagni finti e da tre telefoni simulati collegati; divertimento e difficoltà mai provati con persone |
 | Creare il proprio personaggio come strada principale | PARZIALE | online dal 27 dic; aspetta il parere di Pietro |
-| Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa cambia arma solo nel primo strato, dove è in 3D |
-| Scontri con personaggi 3D animati | PARZIALE | dal 28 dic nel primo strato: personaggi creati con abiti e arma, quattro nemici; se il telefono rallenta tornano dipinti. Mancano gli altri strati e la prova su telefono vero (con otto eroi circa 600 mila triangoli contro 69 mila) |
+| Albero, più classi, armi che cambiano aspetto | PARZIALE | online dal 27 dic; la figura sulla mappa cambia arma solo nei primi tre strati, dove è in 3D |
+| Scontri con personaggi 3D animati | PARZIALE | dal 28 dic nei primi tre strati: personaggi creati con abiti e arma, dodici nemici; se il telefono rallenta tornano dipinti. Mancano gli strati 4-12 e la prova su telefono vero (con otto eroi circa 600 mila triangoli contro 69 mila) |
 | Luoghi in cui si cammina toccando un punto, con profondità credibile | PARZIALE | primi luoghi pronti il 27 dic sera, provati con tre schede collegate; mancano altri fondali e il parere di Pietro; thread «Aggiungi immagini interattive alla storia» |
 | Sfida tra amici stile Munchkin | PARZIALE | mano iniziale casuale e regole nuove online dal 27 dic; mai giocata su telefoni veri |
 | Interrompere, riprendere, rientrare da un altro telefono | PARZIALE | telefoni simulati; primo accesso vero con account mai fatto |
-| 1-8 giocatori su telefoni e reti diverse | PARZIALE | solo simulati; telefoni veri: serve Pietro |
+| 1-8 giocatori su telefoni e reti diverse | PARZIALE | capitolo 1 in otto con PeerJS vero (28 dic), ma tutti sullo stesso computer; telefoni e reti diverse: serve Pietro |
 | Stile dipinto uguale ovunque | ESTERNO | Pietro (27 dic): i nemici devono essere mostri realistici. 16 su 48 hanno un mostro dipinto provvisorio, ritagliato con `scripts/asset/ritaglia.py`; 26 sono ancora a china; il resto aspetta ChatGPT |
 | Suono riconoscibile per luogo | PARZIALE | ambienti ed effetti montati; sei brani di musica originale dal 27 dic (`scripts/suoni/musica.py`); mai ascoltati a orecchio né su altoparlante di telefono |
 | Bersagli da 48 punti a 844×390 | FATTO | 73 schermate misurate, `css/dito.css`; eccezione: facce dell'ordine di turno |
