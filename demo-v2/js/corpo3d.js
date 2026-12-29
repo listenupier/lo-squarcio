@@ -397,6 +397,13 @@
   const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7, ultima_consegna: 0.7, ultima_consegna_b: 0.7, debito_breve: 0.7, debito_breve_b: 0.7, giuramento_brond_b: 0.7, lingua_bronzo: 0.7, lingua_bronzo_b: 0.7, corda_muta: 0.7, corda_muta_b: 0.7, mazza_di_ceppi_b: 0.7 };
   const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
   const armi = {}, armiAttese = {};
+  /* sul telefono un'arma è lunga cento punti: mezza misura occupa un quarto della memoria. «luce» resta intera: nella sua trasparenza c'è la maschera della pietra, e una tela la rovinerebbe */
+  function perTelefono(im, nome) {
+    if (nome === 'luce' || !root.matchMedia || !root.matchMedia('(pointer: coarse)').matches || im.naturalWidth <= 512) return im;
+    const c = root.document.createElement('canvas'), k = c.getContext('2d'); c.width = im.naturalWidth >> 1; c.height = im.naturalHeight >> 1;
+    k.imageSmoothingQuality = 'high'; k.drawImage(im, 0, 0, c.width, c.height);
+    return c;
+  }
   function caricaArma(id, grado = 0) {
     const f = fileArma(id, grado);
     if (armiAttese[f]) return armiAttese[f];
@@ -405,7 +412,7 @@
       a.file = f; a.immagini = {};
       await Promise.all(Object.entries(a.foto).map(([nome, x]) => new Promise((ok, no) => {
         const i = new Image(), u = URL.createObjectURL(new Blob([x.dati], { type: x.mime }));
-        i.onload = () => { URL.revokeObjectURL(u); a.immagini[nome] = i; ok(); }; i.onerror = no; i.src = u;
+        i.onload = () => { URL.revokeObjectURL(u); a.immagini[nome] = perTelefono(i, nome); ok(); }; i.onerror = no; i.src = u;
       })));
       a.immagine = a.immagini.colore; a.foto = null;
       return (armi[f] = a);
@@ -526,7 +533,7 @@ pan(-6, 3, 4, 4, 6, 5.2, 3.5, 2.1); pan(6, 2.5, -4, 4, 7, 2, 3.1, 5); pan(2, 8, 
     return p;
   }
 
-  const API = { gestoMostro, UNICHE, baseDi, DI_PIATTO, TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
+  const API = { perTelefono, gestoMostro, UNICHE, baseDi, DI_PIATTO, TEMPRE, armaDi, CHI, OSSA, NOMI, DOVE, COLPO, colpoDi, schiva, curva, scheletro, matrici, riposo, cammina, colpo, colpoVero, attesa, corri, registrata, quanti, avanza, preso, para, CADUTA, RIALZA, caduta, rialzata, chino, unisci, mossa, carica, leggi, leggiArma, caricaArma, geometriaArma, fileArma, RIFATTE, LUMITE, ambiente, materialeArma, matriceArma, geometria, ossatura, pelle, pronto: (c) => pronti[c] || null };
   if (typeof module !== 'undefined') module.exports = API;
   else root.SQ_CORPO3D = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

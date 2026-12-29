@@ -34,7 +34,7 @@
   const attese = {};
   function carica(f) {
     if (!attese[f]) {
-      attese[f] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok({ forma: f, immagine: i }); i.onerror = no; i.src = 'art/persona3d/scudi/' + f + '.webp?v=' + VERSIONE; });
+      attese[f] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok({ forma: f, immagine: root.SQ_CORPO3D ? root.SQ_CORPO3D.perTelefono(i) : i }); i.onerror = no; i.src = 'art/persona3d/scudi/' + f + '.webp?v=' + VERSIONE; });
       attese[f].catch(() => { delete attese[f]; });
     }
     return attese[f];
