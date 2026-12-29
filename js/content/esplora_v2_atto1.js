@@ -296,14 +296,181 @@ const c03_buio={...PORTO,
  vinto:'Vessarak si sveglia. Sul molo ci sono undici paia di impronte bagnate, tutte rivolte verso la taverna.'
 };
 
+/* ---- Capitolo 4. La mattina: la piazza piena, il portico, il vicolo della dogana. Si parla e si decide, nessuno vi cerca ---- */
+const YSMERA={razza:'umano',genere:'f',classe:'druido',veste:1,look:{pelle:0,capelli:'treccia',crini:'argento',barba:'nessuna',stoffa:'ocra',segno:'nessuno',alto:0,largo:0,cappuccio:false}};
+const CENERE={razza:'umano',genere:'m',classe:'ladro',veste:1,look:{pelle:0,capelli:'rasati',crini:'nero',barba:'nessuna',stoffa:'fumo',segno:'nessuno',alto:1,largo:0,cappuccio:true}};
+const LEGATO={razza:'umano',genere:'m',classe:'barbaro',veste:0,look:{pelle:1,capelli:'corti',crini:'castano',barba:'corta',stoffa:'avorio',segno:'nessuno',alto:0,largo:0,cappuccio:false}};
+const RAGAZZO={razza:'halfling',genere:'m',classe:'ladro',veste:0,look:{pelle:1,capelli:'ricci',crini:'bruno',barba:'nessuna',stoffa:'petrolio',segno:'nessuno',alto:0,largo:0,cappuccio:false}};
+const c04_mattina={
+ nome:'Vessarak, la mattina',calmo:true,partenza:'p',inizio:{x:4,y:4},luce:1,
+ pianta:[
+  'PpppPpppP#OooOo',
+  'ppppPpPpp#ooooo',
+  'ppppppppp1ooooO',
+  'ppppppppp#ooooo',
+  'PpppppppP#OoooO',
+  '####2######3###',
+  'MmmmmmM#VvvvvvV',
+  'mmmmmmm4vvvvvvv',
+  'MmmMmmM#VvvVvvV'],
+ stanze:{
+  p:{nome:'La piazza',suolo:'selciato',dietro:'Molta gente che non parla.',entra:'La piazza è piena, e tace. Al centro c\'è un palo di legno scuro, e a terra una macchia fresca. Sette maschere di ceramica leggono un\'accusa senza voce: ha frequentato la Maestra.'},
+  o:{nome:'Il portico',suolo:'lastre',dietro:'Una penna che punge la carta, un punto per volta.',entra:'Ombra, finalmente. Una donna anziana con gli occhi lattiginosi tiene una cartella di cuoio sulle ginocchia. Si volta prima che facciate rumore.'},
+  m:{nome:'Il vicolo della dogana',suolo:'melma',dietro:'Acqua che gocciola, e uno che si strizza i pantaloni.',entra:'Il vicolo scende fino all\'acqua. In fondo si vede la dogana vecchia, sotto fino alle finestre. Due piatti d\'ottone oscillano sopra la porta, senza vento.'},
+  v:{nome:'Il cortile degli avvisi',suolo:'terra',dietro:'Carta che si stacca dal muro.',entra:'Un muro intero di fogli, uno sull\'altro. In basso i più vecchi, in alto quelli di stamattina.'}},
+ arredi:[{id:'palo0',forma:'pilastro',x:4,y:0},{id:'l1',forma:'lampione',x:0,y:0},{id:'l2',forma:'lampione',x:8,y:0},{id:'l3',forma:'lampione',x:0,y:4},{id:'l4',forma:'lampione',x:8,y:4},
+  {id:'col1',forma:'pilastro',x:10,y:0},{id:'col2',forma:'pilastro',x:10,y:4},{id:'col3',forma:'pilastro',x:14,y:4},
+  {id:'casse1',forma:'cassa',x:0,y:6},{id:'vasca1',forma:'vasca',x:6,y:6},{id:'sacchi1',forma:'sacchi',x:0,y:8},{id:'gancio1',forma:'gancio',x:6,y:8},
+  {id:'botti1',forma:'vasca',x:8,y:6},{id:'armadio1',forma:'armadio',x:14,y:6},{id:'sacchi2',forma:'sacchi',x:8,y:8},{id:'cassa2',forma:'cassa',x:14,y:8}],
+ passi:[
+  {tipo:'scelta',id:'piazza',testo:'In piazza puniscono un uomo: andate accanto al Cenere, e decidete'},
+  {tipo:'scelta',id:'ysmera',guida:true,testo:'Sotto il portico una donna cieca vi aspetta: andatele accanto',titolo:'La piazza torna a respirare',annuncio:'Il palo è a due passi: se uno di voi ha alzato la voce, i Ceneri adesso vi lasciano avvicinare. Sotto il portico, intanto, qualcuno chiede dei «quelli di Haldrim» senza alzare la testa.'}],
+ persone:[],
+ sapute:[
+  {segno:'c02_maestra_pietosa',testo:'Sotto il portico una donna dice: «Vi hanno visto le mani. Quello che avete fatto alla Maestra lo chiamano omicidio. Io lo chiamo l\'unica cortesia che ha avuto.»'},
+  {segno:'c03_reti_r1',testo:'In fondo al portico tre donne aspettano i mariti. Lavoravano di notte, al magazzino delle reti.'}],
+ scelte:[
+  {id:'piazza',x:6,y:1,aspetto:CENERE,nome:'Un Cenere con la maschera',testo:'Tiene il coltello lungo la gamba, come si tiene un ombrello. Aspetta che qualcuno dica qualcosa. Non lo dice nessuno.',vie:[
+   {n:'Fatevi avanti e fermatelo',d:'se tiene, potrete arrivare al palo',prova:{ab:'intimidire',cd:14},segno:'c04_piazza_parlato',xp:20,san:2,parola:'si fa avanti',testo:'Vi guarda con calma. «Sì. Se volete prendere il suo posto.» Poi si fa da parte, e vi porge il coltello dal manico.',ko:{segno:'c04_piazza_parlato',san:4,testo:'Due Ceneri vi posano le mani sulle spalle, e le lasciano lì il tempo di farvi capire. Però vi hanno sentiti tutti.'}},
+   {n:'Restate in silenzio come gli altri',d:'nessuno vi noterà, costa 2 di Eco',segno:'c04_piazza_taciuta',san:2,parola:'tace',testo:'La piazza vi avvolge come un consenso. Qualcuno singhiozza, poi smette.'},
+   {n:'Contate le maschere, senza dare nell\'occhio',d:'qualcuno perde sempre qualcosa',prova:{ab:'percezione',cd:13},segno:'c04_piazza_r2',oggetto:'x_guanto',xp:15,parola:'conta',testo:'Sette. Una ha il bordo spezzato: lo ricorderete. Uno, voltandosi, perde un guanto di cuoio cotto, e non torna a prenderlo.',ko:{san:3,testo:'Un Cenere si volta di scatto: hai incrociato il suo sguardo vuoto.'}}]},
+  {id:'palo',da:1,x:4,y:1,aspetto:LEGATO,sparisce:true,nome:'L\'uomo al palo',testo:'Vi guarda, e scuote appena la testa: no. Avete il tempo di un respiro, prima che i sette si ricordino di essere sette.',vie:[
+   {n:'Tagliate i lacci e correte',d:'se va male, qualcosa vi seguirà',se:'c04_piazza_parlato',prova:{ab:'acrobazia',cd:13},segno:'c04_palo_libero',xp:45,parola:'taglia',testo:'La folla si apre davanti a voi e si richiude dietro. Nessuno ha visto niente. Lo giureranno tutti.',ko:{segno:'c04_palo_libero',segni:['c04_inseguiti'],san:3,testo:'I lacci cedono, ma la folla è lenta. L\'uomo scappa. Tra le gambe della gente, qualcosa di basso si mette a seguire voi.'}},
+   {n:'Comprate la sua vita',d:'−30 lumite a testa',se:'c04_piazza_parlato',segno:'c04_palo_libero',lumite:-30,parola:'paga',testo:'Il Cenere pesa la lumite nel palmo. «Per oggi», dice. L\'uomo viene slegato, e non riesce a stare in piedi.'},
+   {n:'Abbassate gli occhi, tornate tra la folla',d:'costa 4 di Eco',segno:'c04_palo_r2',san:4,parola:'abbassa gli occhi',testo:'Il coltello riprende. Il suono non cambia, ma adesso lo riconoscete.'},
+   {n:'«È mio. Lo cerco da due inverni.»',d:'solo chi è stato cacciatore',solo:{background:'cacciatore'},segno:'c04_palo_libero',xp:45,parola:'reclama',testo:'Lo dice con la voce del mestiere, e i Ceneri slegano l\'uomo e glielo consegnano. Lui trema fino al portico. Non sa ancora che era una bugia.'}]},
+  {id:'ysmera',da:1,x:12,y:0,celle:[{x:12,y:0}],aspetto:YSMERA,volto:'art/storia/ysmera.webp',nome:'Ysmera Tolle',testo:'«La strada per Corvenne la conosco. Gli occhi non servono per questo. Servono i nomi.» Poi, più piano: «Alla dogana vecchia qualcuno sta scrivendo i vostri.»',vie:[
+   {n:'Chiedetele che cosa vuole in cambio',d:'meglio saperlo prima',segno:'c04_prezzo_saputo',parola:'chiede',testo:'«Un nome da bruciare. Non adesso. Quando sarete alla porta.» Lo dice come si ordina una tazza.'},
+   {n:'Interrogatela su Haldrim, strada per strada',d:'se dice il vero, conosce anche Dovren',prova:{ab:'storia',cd:12},segno:'c04_strada_saputa',xp:15,parola:'interroga',testo:'Descrive la cantina passo per passo, e le scale, e persino l\'uomo senza ombra. Poi inclina la testa verso il molo: «E lassù c\'è Dovren. Pesa chi passa. Se siete tutti dalla stessa parte, vi trova pesanti.»',ko:{san:3,testo:'Tace. «Le mappe non si leggono in fretta.»'}},
+   {n:'Allontanatevi senza ascoltarla',d:'vi ritroverà lei',segno:'c04_ysmera_ignorata',parola:'si allontana',testo:'Dice dietro di voi, a voce normale: «A Corvenne nessuno vi dirà la stessa cosa due volte.» Quando girate l\'angolo è già seduta lì.'}]},
+  {id:'ragazzo',x:3,y:8,aspetto:RAGAZZO,sparisce:true,nome:'Il ragazzo della dogana',testo:'Ha i pantaloni bagnati fino al ginocchio, e oggi non ha piovuto. «Là dentro ci sono casse con il sigillo intatto. Nessuno ci va più.»',vie:[
+   {n:'Fatevi dire dove sono le casse',d:'saprete dove cercare',segno:'c04_casse_sapute',parola:'chiede',testo:'«Sul soppalco, a destra. Di notte sulle travi si muovono dei segni roventi. Di giorno anche.»'},
+   {n:'Dategli qualcosa per tacere di voi',d:'−6 lumite: qualcuno vi aspetterà di meno',segno:'c04_ragazzo_muto',lumite:-6,xp:10,parola:'paga',testo:'Fa sparire le monete in bocca, una guancia per parte. Per un po\' non potrà parlare con nessuno.'},
+   {n:'Mandatelo a casa',d:'non è posto per lui',xp:10,parola:'congeda',testo:'«Casa è quella», dice, e indica la dogana. Poi se ne va davvero, dalla parte opposta.'}]},
+  {id:'avvisi',x:11,y:8,forma:'registri',nome:'Il muro degli avvisi',testo:'Facce, nomi, prezzi. Qualcuno ha lasciato uno spazio bianco, grande quanto voi.',vie:[
+   {n:'Cercate i vostri nomi',d:'meglio trovarli per primi',prova:{ab:'indagare',cd:12},xp:15,parola:'legge',testo:'Ci siete. Scritti bene, senza errori, con l\'inchiostro ancora umido. Il foglio viene dalla dogana.',ko:{san:2,testo:'Trovi un nome che conosci. Non è di nessuno di voi, e il prezzo è già barrato.'}},
+   {n:'Strappate i fogli di stamattina',d:'costa 2 di Eco, sarà servito a qualcuno',xp:15,san:2,parola:'strappa',testo:'Dietro i fogli ce ne sono altri, più vecchi. E dietro ancora. Smettete quando trovate quello di vostro padre, o di uno che gli somiglia.'}]}],
+ vinto:'Ysmera si alza senza bastone. «Prima la mappa, poi la dogana», dice. «Se la imparate, non potranno portarvela via.»'
+};
+
+/* ---- La dogana allagata: una Sivane scrive i vostri nomi, Ysmera ne chiede uno, e la bilancia sopra la porta si sveglia ---- */
+const rettangolo=(x0,x1,y0,y1)=>{const l=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)l.push({x,y});return l};
+const c04_dogana={
+ nome:'La dogana allagata',partenza:'a',inizio:{x:4,y:7},
+ pianta:[
+  'UuuU#TttttT#DdD',
+  'uuuu#ttTttt#ddd',
+  'uuuu3tttttt#ddd',
+  '#1####2#####4##',
+  'SssssssSSssssss',
+  'sssssssssssssss',
+  '#####5####6####',
+  'AaaaaaA#bbbbbbB',
+  'aaaaaaa#bbbbbbb',
+  'AaaaaaA#BbbbbbB'],
+ stanze:{
+  a:{nome:'La piazza vuota',suolo:'selciato',dietro:'Un secchio, e una spazzola sulla pietra.',entra:'Hanno già lavato la macchia. Il palo è ancora lì. Oltre la porta della dogana qualcuno detta i vostri nomi, lettera per lettera, senza fretta.'},
+  s:{nome:'La sala della pesa',suolo:'melma',dietro:'Ottone che oscilla. Un piatto, poi l\'altro.',entra:'L\'acqua arriva alle caviglie. Ai due lati della sala ci sono due piatti d\'ottone, grandi come tavoli. In mezzo, sopra il pilastro, un occhio chiuso.'},
+  t:{nome:'La stanza delle tavolette',suolo:'piastrelle',dietro:'Uno stilo che scrive sulla cera. Si ferma, chiede una lettera, riprende.',entra:'Tavolette di cera fino al soffitto. Una donna con la bocca cucita scrive senza guardare la mano. L\'ultima parola è il nome di uno di voi, a metà.'},
+  u:{nome:'Lo sportello',suolo:'legno',dietro:'Un campanello, e nessuno che risponde.',entra:'Un banco, uno sportello, una fila di sedie. Le sedie sono bagnate della forma di chi ha aspettato.'},
+  d:{nome:'Il soppalco delle casse',suolo:'paglia',dietro:'Legno bagnato che scricchiola, e odore di bruciato.',entra:'Casse con il sigillo di cera ancora rosso. Sulle travi ci sono segni bruciati: non sono graffi, sono numeri di cassa.'},
+  b:{nome:'La porta bassa',suolo:'lastre',dietro:'Aria tiepida, da sotto.',entra:'In fondo c\'è una porta alta come un bambino, senza insegna e senza maniglia. Per aprirla, dice Ysmera, bisogna pesare giusto.'}},
+ passi:[
+  {tipo:'ferma',giri:(n)=>(n===1?9:n<=3?7:6),testo:'Fermate chi scrive i vostri nomi'},
+  {tipo:'scelta',id:'nome',guida:true,respiro:10,testo:'Ysmera chiede un nome: andatele accanto, nella sala della pesa',titolo:'Il prezzo della strada',annuncio:'Ysmera è già nella sala della pesa, con i piedi nell\'acqua. «Per il passaggio, un nome. Non il mio, non il vostro: uno che avete già.»'},
+  {tipo:'arriva',guida:true,respiro:10,giri:1,scarto:(n)=>(n<=5?1:2),tiene:'I piatti sono pari, e Dovren trattiene il colpo',piatti:[{nome:'a sinistra',celle:rettangolo(1,4,4,5)},{nome:'a destra',celle:rettangolo(10,13,4,5)}],celle:[...rettangolo(1,4,4,5),...rettangolo(10,13,4,5)],testo:'Pareggiate i piatti',titolo:'Dovren apre l\'occhio',annuncio:'I due piatti si abbassano, e in mezzo si apre un occhio. Dovren ha smesso di fare l\'insegna. Non dovete abbatterlo: salite sui piatti, metà di voi a sinistra e metà a destra, e restateci fino a fine giro. Allora la porta bassa si aprirà.'},
+  {tipo:'scelta',id:'porta',guida:true,quiete:true,apre:'6',testo:'La porta bassa è aperta: decidete da dove partire',titolo:'Pari',annuncio:'I piatti si fermano alla stessa altezza. L\'occhio vi guarda ancora un momento, poi si chiude, offeso. In fondo alla sala scatta un chiavistello.'}],
+ rito:{id:'tavolette',forma:'scrivania',x:7,y:1,nome:'Il tavolo delle tavolette',comando:'Rovinate una tavoletta',serve:(n)=>(n===1?2:n<=3?3:n<=5?4:5),
+  prova:{ab:['rapidita_mano','religione','storia','atletica'],cd:12,san:2,si:'{eroe} passa il pollice sulla cera, e una riga sparisce.',no:'{eroe} cancella la riga sbagliata: era di qualcun altro, e adesso non è di nessuno.'},
+  officiante:{id:'sivane',x:7,y:0,vita:1.1,nome:'La Sivane che scrive'},
+  avanza:'Lo stilo riprende. Alla fine dei vostri nomi {giri}.',
+  fermo:{segno:'c04_tavoletta_spezzata',xp:25,titolo:'Lo stilo cade',testo:'La tavoletta si spezza a metà di un nome. Le altre posano lo stilo, tutte insieme, e se ne vanno senza guardarvi: non siete più di loro competenza.'},
+  compiuto:{segno:'c04_nomi_scritti',san:5,allarme:2,titolo:'Siete scritti',testo:'Lo stilo si ferma. La cera indurisce sui vostri nomi, uno per uno, e ognuno lo sente. Chi scriveva posa lo stilo, si alza, e adesso ha le mani libere.'}},
+ tane:['t','u','b'],quanti:(n)=>(n>=5?2:1),arrivi:(n)=>(n>=6?5:n>=4?4:n>=3?3:2),
+ pesoXp:1.4,
+ botola:{x:12,y:8,nome:'la grata del molo',esce:'solleva la grata ed esce dall\'acqua del molo'},
+ agguato:{x:7,y:5,vita:1.3,danno:.5,spavento:1,posa:{ora:'legge i nomi: in questo giro non colpisce, correte',parola:'legge',testo:'Dovren abbassa l\'occhio sul registro e legge, un nome alla volta. Finché legge non colpisce.'},parola:'pesa',testo:'Due piatti d\'ottone si abbassano, e in mezzo si apre un occhio. Dovren pesa il lato con più eroi: dividetevi.'},
+ persone:[],
+ sapute:[
+  {segno:'c04_inseguiti',allarme:3,testo:'Quello che vi segue dalla piazza è arrivato prima di voi. L\'allarme parte da 3.'},
+  {segno:'c04_ragazzo_muto',indizi:1,testo:'Il ragazzo della dogana ha la bocca piena di monete. Con le dita vi mostra quante sono: un indizio in più.'},
+  {segno:'c04_strada_a_mente',debole:.88,testo:'Avete la mappa in testa, e l\'ultimo avviso di Ysmera: quei piatti pendono sempre a sinistra. Dovren avrà meno Vita.'},
+  {segno:'c04_strada_saputa',debole:.88,testo:'Ysmera vi ha parlato di Dovren prima di Dovren. Sapete dove colpirlo: avrà meno Vita.'},
+  {segno:'c04_palo_libero',indizi:1,testo:'L\'uomo che avete slegato vi aspetta appoggiato al muro. Non parla: vi stringe il polso, indica una finestra, e sparisce. Un indizio in più.'},
+  {segno:'c03_aldric_debito',indizi:1,testo:'Aldric ha già mandato avanti qualcuno: il debito serve anche a questo. Un indizio in più.'}],
+ scelte:[
+  {id:'mappa',fino:0,x:6,y:7,aspetto:YSMERA,volto:'art/storia/ysmera.webp',sparisce:true,nome:'Ysmera, con la mappa',testo:'«Ogni punto è un nome, e ogni nome è una casa. Qui qualcuno vi aspetta. Là qualcuno vi cerca. E là dentro, adesso, qualcuno vi scrive.»',vie:[
+   {n:'Seguite i punti con il dito',d:'+1 indizio, se li leggi',prova:{ab:'indagare',cd:13},segno:'c04_mappa_r0',xp:20,fa:'indizio',parola:'segue i punti',testo:'I punti sono luci minuscole: ognuna ha un nome, e vi riconoscete in tre di loro.',ko:{san:3,testo:'Il foglio si rovescia da solo: hai letto un nome che non era tuo.'}},
+   {n:'Chiedete chi ha scritto il vostro nome',d:'forse lo dice',segno:'c04_mappa_r1',xp:10,parola:'chiede',testo:'«Il Concilio. E un mercante.» Smette. «Non dico altro.»'},
+   {n:'Copiate la mappa',d:'servirà più avanti',prova:{ab:'rapidita_mano',cd:12},segno:'c04_mappa_r2',xp:15,parola:'copia',testo:'Le dita ricordano più degli occhi. Avrete una copia sbiadita ma giusta.',ko:{testo:'La mano scivola, e il foglio si macchia di cenere.'}},
+   {n:'«Qui manca un punto»',d:'solo chi è esule e l\'ha già sognata',solo:{background:'esule'},xp:25,fa:'indizio',parola:'sogna',testo:'Mette il dito dove il foglio è vuoto. Ysmera resta ferma a lungo, poi bagna la penna e lo segna. «Quello», dice, «non l\'avevo detto a nessuno.»'}]},
+  {id:'palo',x:0,y:7,forma:'pilastro',nome:'Il palo',testo:'È asciutto: qualcuno lo ha ripulito troppo in fretta.',vie:[
+   {n:'Guardate il legno da vicino',d:'qualcuno ci ha scritto con un\'unghia',prova:{ab:'percezione',cd:12},segno:'c04_tre_nomi',xp:40,parola:'legge',testo:'Tre nomi, incisi con un\'unghia. Non sono del prigioniero.',ko:{san:3,testo:'Il palo ha già un\'ombra più lunga della tua.'}}]},
+  {id:'formule',x:3,y:0,forma:'banco',nome:'Lo sportello delle formule',testo:'Tavolette da completare, una pila per ogni persona in fila. Se la pratica è in ordine, la dogana non scrive: archivia.',vie:[
+   {n:'Completate le formule di dogana',d:'−18 lumite: se riesce, smettono di scrivere',prova:{ab:'storia',cd:13},segno:'c04_portico_r3',lumite:-18,xp:15,fa:'placa',parola:'completa',testo:'Sono formule vecchie di cent\'anni, e le completate tutti, a turno. Dall\'altra stanza una mano senza voce riscuote la tassa.',ko:{lumite:-18,allarme:1,testo:'Una formula è sbagliata. Un pollice la cancella, da dietro lo sportello, e segna chi l\'ha scritta.'}},
+   {n:'Mescolate le pratiche',d:'2 giri in più',prova:{ab:'rapidita_mano',cd:12},allunga:2,xp:10,parola:'mescola',testo:'Le tavolette tornano nella pila sbagliata. Nella stanza accanto lo stilo si ferma, e ricomincia dalla prima lettera.',ko:{allunga:1,allarme:2,testo:'La pila cade. Lo stilo si ferma un momento, e poi si ferma anche qualcos\'altro, sulle travi.'}}]},
+  {id:'casse',x:12,y:0,forma:'cassa',nome:'Le casse sigillate',testo:'La cera è intatta. Il soppalco no.',vie:[
+   {n:'Prendete quelle che ha detto il ragazzo',d:'+45 lumite a testa: sapete quale trave evitare',se:'c04_casse_sapute',lumite:45,xp:30,allarme:1,parola:'va a colpo sicuro',testo:'La terza a destra, quella con il nodo doppio. Scende da sola, come se aspettasse. Dentro c\'è lumite in barre, avvolta nella tela cerata.'},
+   {n:'Calatele in silenzio',d:'+45 lumite a testa, se la trave tiene',prova:{ab:'furtivita',cd:13},lumite:45,xp:30,parola:'cala',testo:'Tre casse scendono senza un rumore. Dentro c\'è lumite in barre, avvolta nella tela cerata.',ko:{lumite:45,allarme:4,testo:'Una trave cede sotto il peso. La lumite è vostra. I segni roventi si voltano tutti verso di voi.'}},
+   {n:'Spaccatene una e correte',d:'+25 lumite a testa, allarme +2',lumite:25,xp:10,allarme:2,parola:'spacca',testo:'Il coperchio salta. Prendete quello che sta in due mani, e il rumore corre per tutta la dogana.'},
+   {n:'Lasciatele dove sono',d:'allarme −2: niente si muove',allarme:-2,parola:'lascia',testo:'I segni sulle travi si spengono uno a uno, come occhi che perdono interesse.'}]},
+  {id:'nome',da:1,compare:true,sparisce:true,x:8,y:4,aspetto:YSMERA,volto:'art/storia/ysmera.webp',nome:'Ysmera Tolle',testo:'«Un nome è la cosa che si perde meno quando si dà via.» Sopra di voi, l\'ottone ha smesso di oscillare. Ascolta.',vie:[
+   {n:'Date un nome che vi pesa',d:'+15 XP, costa 3 di Eco. Dovren si sveglia',segno:'c04_nome_dato',xp:15,san:3,fa:'sveglia',parola:'dà un nome',testo:'Lei lo prende senza guardarti, lo piega nel palmo, e ti tocca la mano. Il vuoto che resta è pulito.'},
+   {n:'Rifiutate il baratto',d:'Dovren si sveglia lo stesso',segno:'c04_nome_negato',fa:'sveglia',parola:'rifiuta',testo:'«Come volete.» Ripiega la mappa. «Corvenne è senza di me, allora.» E guarda in su, con quegli occhi.'},
+   {n:'Date il nome di un nemico',d:'+20 XP, se riuscite a ricordarlo',prova:{ab:'religione',cd:12},segno:'c04_nome_dato',xp:20,fa:'sveglia',parola:'dà un nemico',testo:'Un nome che avevate dimenticato di odiare. Brucia più facilmente.',ko:{san:3,fa:'sveglia',testo:'Il nome non ti esce. Resta in gola come una scheggia.'}}]},
+  {id:'porta',da:3,x:14,y:7,forma:'portale',nome:'La porta bassa',testo:'Si è aperta di una spanna. Ne esce aria tiepida. Dall\'altra parte della sala, sul molo, Aldric Vael vi fa un cenno con il cappello.',vie:[
+   {n:'Prendete la porta di Ysmera',d:'da soli, e di nascosto',segno:'c04_porta_bassa',parola:'scende',testo:'Scendete. Dietro di voi la cartografa ricomincia a mormorare numeri.'},
+   {n:'Chiedete una scorta ad Aldric',d:'più sicuri, più in debito',segno:'c03_aldric_debito',parola:'chiede',testo:'Aldric annuisce: la scorta sarà pronta all\'alba. Il debito aumenta.'},
+   {n:'Portate via la tavoletta spezzata',d:'+15 XP: i vostri nomi non restano qui',se:'c04_tavoletta_spezzata',segno:'c04_porta_bassa',xp:15,parola:'raccoglie',testo:'Due pezzi di cera, e su uno c\'è mezzo nome. Passate dalla porta bassa con quello in tasca. Nessuno di voi dice di chi è.'},
+   {n:'Passa sotto, e apri da dentro',d:'solo un goblin ci passa',solo:{razza:'goblin'},segno:'c04_porta_bassa',xp:35,parola:'striscia',testo:'Un respiro, una spalla, poi l\'altra. Il chiavistello scatta da dentro. Ysmera conta i cardini e non dice niente.'}]}],
+ paure:[{id:'manto',forma:'appeso',x:10,y:0,peso:1,nome:'Quella con la bocca cucita',cosa:'quella con la bocca cucita',gesto:'Coprile il viso',copri:'le tira il cappuccio sul viso. È cera anche lei. Quasi tutta.'}],
+ punti:[
+  {id:'scaffale',forma:'libreria',x:5,y:0,nome:'Lo scaffale delle tavolette',ab:'indagare',cd:11,perno:'',altro:{t:'Le tavolette finite hanno tutte un difetto: l\'ultima lettera non tiene. Basta premere lì.',fa:'calma'}},
+  {id:'sedie',forma:'sedia',x:0,y:0,nome:'La sedia in fondo alla fila',ab:'percezione',cd:11,perno:'',altro:{t:'Sotto la seduta c\'è un involto di bende, e un numero: il prossimo sareste stati voi.',fa:'cura'}},
+  {id:'giacca',forma:'armadio',x:14,y:0,nome:'L\'armadio del doganiere',ab:'atletica',cd:11,perno:'',altro:{t:'Una giacca con troppe tasche. In una c\'è la paga di un anno, mai spesa.',fa:'premio',lumite:14}},
+  {id:'colonna',forma:'banco',x:0,y:4,nome:'Il registro dei pesi',ab:'storia',cd:12,perno:'',altro:{t:'Date, nomi, chili. Quando i due lati fanno pari c\'è scritto: «aperto». È scritto tre volte in trent\'anni.',fa:'calma'}},
+  {id:'stracci',forma:'sacchi',x:8,y:9,nome:'I sacchi accanto alla porta',ab:'percezione',cd:11,perno:'',altro:{t:'Qualcuno aveva preparato la fuga. Bende, pane, un nome cucito nella fodera.',fa:'cura'}}],
+ arredi:[{id:'pesa',forma:'pilastro',x:7,y:4},{id:'l1',forma:'lampione',x:0,y:9},{id:'l2',forma:'lampione',x:6,y:9}],
+ roba:['unguento','sali','olio','cuneo','moneta','torcia'],
+ enigmi:[{id:'cassetta',forma:'banco',x:14,y:9,nome:'La cassetta della porta',tipi:['bilancia','anelli','scrigno'],ab:'indagare',liv:1,premio:{indizi:2},dice:'2 indizi',vinto:'La cassetta si apre. Dentro c\'è un peso di piombo, limato da una parte: la bilancia bara, e adesso sapete di quanto.'}],
+ acqua:[{x:9,y:5}],
+ eventi:[
+  {a:3,fa:'arrivo',prima:'qualcosa spinge la grata del molo',testo:'La grata del molo si alza di un palmo. Le dita che la tengono sono troppe.'},
+  {a:6,fa:'buio',prima:'l\'acqua spegne le lanterne basse',testo:'L\'acqua sale di un dito, e le lanterne più basse si spengono.'},
+  {a:8,fa:'arrivo',da:{x:14,y:5,nome:'l\'acqua della sala',esce:'si alza dall\'acqua della sala'},prima:'qualcosa si muove sotto l\'acqua della sala',testo:'Nella sala della pesa l\'acqua si gonfia, e sta in piedi.'},
+  {a:13,fa:'buio',prima:'l\'acqua spegne le lanterne basse',testo:'Un\'altra lanterna affoga. Si vedono solo i segni roventi sulle travi.'},
+  {a:16,fa:'arrivo',prima:'qualcosa spinge la grata del molo',testo:'La grata cade di lato. Non la rimette a posto nessuno.'},
+  {a:24,fa:'arrivo',da:{x:14,y:5,nome:'l\'acqua della sala',esce:'si alza dall\'acqua della sala'},prima:'qualcosa si muove sotto l\'acqua della sala',testo:'L\'acqua restituisce tutto quello che non era stato pagato.'},
+  {a:40,fa:'perso',prima:'l\'acqua arriva alla porta',testo:'L\'acqua copre la porta della dogana, piano, come una firma.'}],
+ umori:[
+  {id:'attacca',peso:7},
+  {id:'avvicina',peso:1,parola:'si avvicina',testo:'{m} si avvicina e muove le labbra. Ripassa come vi scrivete.'},
+  {id:'fissa',peso:1,parola:'vi guarda',testo:'{m} non si muove. Vi sta leggendo.'},
+  {id:'sfonda',peso:1,parola:'la porta',testo:'{m} non cerca voi: va alla porta.'}],
+ voglie:[
+  {id:'vicino',peso:4,n:'chi gli è più vicino'},
+  {id:'luce',peso:1,n:'chi porta una luce'},
+  {id:'carico',peso:2,n:'chi porta più cose'},
+  {id:'ferito',peso:1,n:'chi ha perso più Vita'}],
+ segnali:[
+  {id:'nome',fa:'voce',peso:1,da:2,cosa:'chi detta i nomi',prima:'qualcuno detta un nome: chi è solo sente il suo',testo:'«Con la lettera maiuscola», dice una voce accanto a chi è rimasto solo.'},
+  {id:'cera',fa:'riga',stanza:'t',peso:1,cosa:'la riga sulla cera',prima:'sulla cera si forma una riga nuova: chi è nella stanza la legge',testo:'La riga nuova dice che cosa farete domani. È scritta al passato.'},
+  {id:'marchi',fa:'paura',stanza:'d',peso:1,cosa:'i segni sulle travi',prima:'sulle travi i segni roventi si muovono: chi è sul soppalco li vede',testo:'I numeri bruciati cambiano. Adesso contano le persone, non le casse.'},
+  {id:'colpo',fa:'chiude',prima:'una porta sta per chiudersi',testo:'Una porta sbatte, senza vento.'},
+  {id:'niente',fa:'niente',prima:'tutto tace',testo:'I piatti si fermano. Per un respiro, nessuno pesa niente.'}],
+ vinto:'Vi lasciate la dogana alle spalle. Sopra la porta, i due piatti pendono di nuovo a sinistra. La gente del molo ci passa sotto in punta di piedi.'
+};
+
 /* quale scena apre quale luogo. copre = le scene che il luogo racconta; vai = dove si va dopo */
 const STORIA={
  c01_sala:{luogo:'c01_aldrenn',scontro:[],vai:'c01_scale',copre:['c01_sala','c01_anticipo','c01_lampade']},
  c01_scale:{luogo:'c01_haldrim',scontro:['veyrn','harkul'],vai:'c01_risalita',copre:['c01_scale','c01_cantine','c01_cassa']},
  c01_risalita:{luogo:'c01_ritorno',scontro:[],vai:'fine_capitolo',copre:['c01_risalita']},
  c03_porto:{luogo:'c03_sera',scontro:[],vai:'c03_notte',copre:['c03_porto','c03_taverna','c03_aldous','c03_lumite'],soglia:{t:'Andate alla banchina',testo:'La gente vi fa largo. In fondo alla banchina, un uomo con le ali pallide e un cappello con la piuma bruciata vi stava già aspettando.'}},
- c03_notte:{luogo:'c03_buio',scontro:['ombrell','marchak','sivane'],vai:'fine_capitolo',copre:['c03_notte']}
+ c03_notte:{luogo:'c03_buio',scontro:['ombrell','marchak','sivane'],vai:'fine_capitolo',copre:['c03_notte']},
+ c04_piazza:{luogo:'c04_mattina',scontro:[],vai:'c04_mappa',copre:['c04_piazza','c04_palo','c04_portico','m1_voce']},
+ c04_mappa:{luogo:'c04_dogana',scontro:['ombrell','sivane','dovren'],vai:'fine_capitolo',copre:['c04_mappa','m1_luogo','c04_nome','c04_partenza'],soglia:{t:'Andate alla dogana',testo:'Ysmera cammina davanti, senza toccare i muri. Alla porta della dogana si ferma e alza un dito: da dentro, qualcuno sta dettando i vostri nomi.'}}
 };
-const API={LUOGHI:{c01_aldrenn,c01_haldrim,c01_ritorno,c03_sera,c03_buio},STORIA};
+const API={LUOGHI:{c01_aldrenn,c01_haldrim,c01_ritorno,c03_sera,c03_buio,c04_mattina,c04_dogana},STORIA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_ESPLORA_V2_ATTO1=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

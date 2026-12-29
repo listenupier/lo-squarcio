@@ -126,7 +126,7 @@ for(const a of ATTI)Object.assign(LUOGHI,a.LUOGHI);
 /* le scene che aprono un luogo invece di mostrarsi (js/campagna.js, vaiA) */
 const conStanze=scene=>scene.map(sc=>STORIA[sc.id]?{...sc,dentro:STORIA[sc.id]}:sc);
 /* tutti i segni che un luogo può lasciare */
-const segni=()=>Object.values(LUOGHI).flatMap(L=>[...(L.scelte||[]).flatMap(s=>s.vie.flatMap(v=>[v.segno,v.ko&&v.ko.segno])),...(L.punti||[]).map(p=>p.segno),...(L.andata||[]).map(a=>a.segno)]).filter(Boolean);
+const segni=()=>Object.values(LUOGHI).flatMap(L=>[...(L.scelte||[]).flatMap(s=>s.vie.flatMap(v=>[v.segno,v.ko&&v.ko.segno])),...(L.punti||[]).map(p=>p.segno),...(L.rito?[L.rito.fermo.segno,L.rito.compiuto.segno]:[]),...(L.andata||[]).map(a=>a.segno)]).filter(Boolean);
 const SQ_ESPLORA_V2={LUOGHI,STORIA,conStanze,segni};
 if(typeof module!=='undefined')module.exports=SQ_ESPLORA_V2;else root.SQ_ESPLORA_V2=SQ_ESPLORA_V2;
 })(typeof globalThis!=='undefined'?globalThis:this);

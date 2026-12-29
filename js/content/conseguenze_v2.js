@@ -130,6 +130,7 @@ const TESTI=[
  {scena:'c04_piazza',req:{segno:'c03_ilwen_sveglia'},testo:'Ilwen cammina accanto a suo padre, stamattina. Non si parlano, ma tengono lo stesso passo.'},
  {scena:'c04_nome',req:{segno:'c04_prezzo_saputo'},testo:'«Ve lo avevo detto prima», aggiunge. «È già più di quanto dica chi vi vende il pane.»'},
  {scena:'c04_nome',req:{segno:'c04_ysmera_ignorata'},testo:'Le avevate voltato le spalle. Lei ha soltanto aspettato all\'angolo dopo: sapeva da che parte sareste andati.'},
+ {scena:'c05_biblioteca',req:{segno:'c04_nomi_scritti'},testo:'Sul tavolo c\'è una tavoletta di cera, con i vostri nomi. Tutti, senza un errore. «È arrivata ieri», dice Maelis. «Voi no.»'},
  {scena:'c05_biblioteca',req:{segno:'c04_porta_bassa'},testo:'«Siete passati dalla porta senza insegna», osserva. «Allora Ysmera vi ha già presentato il conto. Io uso tazze più belle.»'},
  {scena:'c07_archivio',req:{segno:'c04_tre_nomi'},testo:'Su uno scaffale, tre nomi vi fermano. Li avevate letti sul palo di Vessarak, incisi con un\'unghia.'},
  {scena:'c16_tavolo',req:{segno:'c05_patto_rifiutato'},testo:'Davanti a voi c\'è una tazza sola, ed è vuota. «Non vi offendo due volte», dice.'},

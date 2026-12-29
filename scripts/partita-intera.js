@@ -55,6 +55,8 @@ const PERSONA = (seme) => {
   };
   const scontro = (S, io) => {
     const v = L5.vista(S, X.DEV), st = S.combat5e, k = 's' + S.c.scena + S.c.cap + (S.c.ritorno?.volte || 0); if (!gia[k]) { gia[k] = 1; conta.scontri++; if (S.c.ritorno?.volte) conta.sconfitte++; }
+    if (S.c.ritorno?.volte && gia.dove && gia.dove.k !== k) (conta.persi = conta.persi || []).push(gia.dove.t); // dove si è perso: scopo, giro, chi era in piedi e quanta vita
+    { const q = st && st.scontro; if (q) gia.dove = { k, t: `${q.esplora ? q.esplora.luogo + ' scopo ' + q.esplora.passo + ' allarme ' + q.esplora.allarme : 'scontro'} giro ${q.round}: ${Object.values(q.creature).map((o) => (o.lato === 'pg' ? 'eroe ' : o.id + ' ') + Math.max(0, o.hp) + '/' + o.hpMax).join(', ')}` }; }
     if (!v || !v.tuoTurno) return; const s = st.scontro, me = s.creature[io] || Object.values(s.creature).find((q) => q.id === io), g = s.round + ':' + s.turno?.id + ':' + s.indice;
     if (g !== turnoMio) { turnoMio = g; conta.turni++; gia.mosse = 0; }
     if (gia.mosse++ > 14) return void tocca('[data-u="s5e:fine"]');
@@ -88,6 +90,8 @@ const PERSONA = (seme) => {
     if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {
       const E5 = window.SQ_ESPLORA5E, su1 = (o) => o.celle.some((c) => c.x === me.x && c.y === me.y), qui = gruppo.filter((o) => (o.tipo === 'arrivo' ? su1(o) : E5.accanto(me, o.celle)));
       for (const o of qui) if (o.tipo === 'persona' && s.turno.azione && tocca(`[data-u="s5e:dom:${o.id}:${dado(2, g)}"]`)) { conta.domande++; return; }
+      /* a una scelta si risponde con una delle vie che si vedono: quante sono cambia da un luogo all'altro */
+      for (const o of qui) if (o.tipo === 'scelta') { const b = [...document.querySelectorAll(`[data-u^="s5e:sce:${o.id}:"]`)].filter(vede); if (b.length && tocca(b[dado(b.length, k)])) { conta.cose++; return; } }
       for (const o of qui) if (tocca(`[data-u="s5e:${o.tipo === 'porta' ? 'por' : o.tipo === 'scelta' ? 'sce' : 'esa'}:${o.id}${o.tipo === 'scelta' ? ':' + dado(4, k) : ''}"]`)) { conta[o.tipo === 'porta' ? 'porte' : 'cose']++; return; }
       if (qui.some((o) => o.tipo !== 'porta')) break; // gli serve un'azione del prossimo giro: aspetta lì, non va avanti e indietro
       /* una porta può sbattere alle spalle: se sei tocchi non lo muovono, quella meta è chiusa fuori e si passa alla prossima */

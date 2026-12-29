@@ -706,6 +706,7 @@ SQ.applica=(S,a,ctx)=>{
 /* quello che le scelte in un luogo a stanze hanno lasciato: a tutti, una volta sola */
 function incassa(S,f){
  attivi(S).forEach(p=>{if(f.xp)daiXp(S,p,f.xp);if(f.lumite)lumite(p,f.lumite)});
+ (f.oggetti||[]).forEach(it=>{const p=attivi(S).slice().sort((a,b)=>(a.zaino||[]).length-(b.zaino||[]).length)[0];if(p&&OGGETTI[it]&&!p.zaino.includes(it)){p.zaino.push(it);log(S,`${p.nome} mette nello zaino: ${OGGETTI[it].n}.`,'mst','')}});
  if(S.c)f.scelte.forEach(o=>{const I=typeof module!=='undefined'?require('./content/indole_v2.js'):root.SQ_INDOLE_V2,n=I&&I.segna(S.c.indole,o.fatta,o.tra);if(n)S.c.indole=n});
  const t=[f.lumite?`${f.lumite>0?'+':''}${f.lumite} lumite`:'',f.xp?`+${f.xp} XP`:''].filter(Boolean).join(', ');if(t)log(S,`Per quello che avete scelto: ${t} a testa.`,'mst','');
 }

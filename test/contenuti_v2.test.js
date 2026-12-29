@@ -49,6 +49,12 @@ test('reperto di un capo: una volta sola, lo prende chi decide il tavolo, e una 
  vinci();assert.equal(S.c.scena,'c06_giorno');
  SQ._.recupero(S,S.pgs.p1);assert.ok(S.pgs.p1.zaino.includes('r_cesoie'));
 });
+test('evento prima del capitolo, scontro vinto e un\'arma trovata: poi il capitolo comincia lo stesso, senza saltare l\'apertura',()=>{
+ const S=tavolo();S.strato=2;S.c.cap=5;S.fase='mappa';S.mappa=SQ.generaMappa(2,false);
+ const vinci=(dopo)=>{S.c.ritorno={cap:5,scontro:['sarvik'],vai:dopo,volte:0};S.c.dopo=dopo;S.c.fase='gioco';S.c.scena=null;SQ._.flash(S,{k:'vittoria',sub:''});C.applica(S,{type:'tick'},{dev:'host'})};
+ S.c.ripresa='c06_giorno';vinci('continua');assert.equal(S.c.scena,'dono_r_cesoie');vota(S,'p0',1);vota(S,'p1',1);avanti(S);
+ assert.equal(S.c.scena||S.c.ritorno?.da,'c06_giorno');
+});
 test('bottino 5e: niente armi e armature vecchie, niente cose che nello scontro non si usano',()=>{
  let k=0;SQ.rng=()=>(k=(k*7+.137)%1);for(let i=0;i<300;i++){const o=SQ_DATA.OGGETTI[SQ._.oggettoCasuale(i%12,i%2,true)];assert.ok(['consumo','reliquia'].includes(o.tipo)&&!o.combat&&!o.aff,o.n)}
 });
