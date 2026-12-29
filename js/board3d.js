@@ -2849,6 +2849,8 @@
         disposeGroup(fxGroup);
         state.tokenEntries.clear();
         renderer.dispose();
+        /* senza questo la memoria video resta occupata: circa 50 MB a scontro, che si sommano per tutta la serata */
+        if (renderer.forceContextLoss) renderer.forceContextLoss();
         if (dom.parentNode) dom.parentNode.removeChild(dom);
       }
     };

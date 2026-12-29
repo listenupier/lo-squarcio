@@ -54,7 +54,7 @@
   /* le immagini dei pezzi in un foglio solo: dalle più grandi, a scaffali. Torna [x, y, lato] per ognuna e la misura del foglio */
   function disponi(lati) {
     const area = lati.reduce((s, l) => s + l * l, 0);
-    for (const [W, H] of [[1024, 1024], [2048, 1024], [2048, 2048], [4096, 2048], [4096, 4096]]) {
+    for (const [W, H] of [[1024, 1024], [2048, 1024], [2048, 1536], [2048, 2048], [2560, 2048], [3072, 2048], [3584, 2048], [4096, 2048], [4096, 3072], [4096, 4096]]) {
       if (area > W * H) continue;
       const posti = [], ordine = lati.map((l, i) => i).sort((a, b) => lati[b] - lati[a] || a - b);
       let x = 0, y = 0, alto = 0, entra = true;
