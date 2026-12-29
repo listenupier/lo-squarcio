@@ -771,7 +771,9 @@
   /* ---- Il luogo reagisce, a fine giro ---- */
   // in tre o più si cerca in più stanze insieme: il luogo reagisce prima
   /* in tanti gli arrivi sono più fitti, ma la fine no: otto persone ci mettono di più a passare dalle porte */
-  const prossimo = (s) => { const v = (luogo(s).eventi || [])[s.esplora.evento]; return v ? { ...v, a: Math.round(v.a * (v.fa === 'perso' ? Math.min(1.35, Math.max(1, s.esplora.ritmo || 1)) : s.esplora.ritmo || 1)) } : null; };
+  /* caduto il capo del luogo, il tempo non può più far perdere: resta solo da finire */
+  const capoCaduto = (s) => !s.esplora.agguato.length && Object.values(s.creature).some((m) => m.capo5) && !lista(s).some((m) => m.capo5 && m.stato === 'attivo');
+  const prossimo = (s) => { const v = (luogo(s).eventi || [])[s.esplora.evento]; return v && !(v.fa === 'perso' && capoCaduto(s)) ? { ...v, a: Math.round(v.a * (v.fa === 'perso' ? Math.min(1.35, Math.max(1, s.esplora.ritmo || 1)) : s.esplora.ritmo || 1)) } : null; };
   function arrivo(s, eventi, rng, H, da) {
     const e = s.esplora, b = da || luogo(s).botola, k = s.mappa.stanze[b.y][b.x], n = INSIEME(eroi(s).length);
     // se il corridoio è ancora chiuso, chi sale apre la porta da solo
@@ -951,7 +953,7 @@
     if (tace(s)) return `${pausa(s).ora} · Allarme ${e.allarme}`;
     if (pausa(s, s.round + 1)) return `Allarme ${e.allarme}: ${pausa(s, s.round + 1).prima}`;
     if (corno(s)) { const l = chiamati(s), q = corno(s); return `${q.ora}: ${l.length ? `${l.length > 2 ? `in ${l.length}` : l.map((c) => c.nome).join(' e ')} ${l.length > 1 ? 'sono soli e risponderanno' : 'è solo e risponderà'}` : q.nessuno} · Allarme ${e.allarme}`; }
-    if (!v) return `Allarme ${e.allarme}`;
+    if (!v) return capoCaduto(s) ? 'Il peggio è caduto: nessuno vi mette più fretta' : `Allarme ${e.allarme}`;
     const x = annunciato(s);
     if (x) return `Allarme ${e.allarme}. A fine giro: ${x.prima}`;
     const tra = v.a - e.allarme;

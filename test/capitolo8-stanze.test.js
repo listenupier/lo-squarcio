@@ -110,3 +110,18 @@ test('nessun segno del capitolo vecchio va perso', () => {
   const { segni } = require('../js/content/esplora_v2.js'), ho = new Set(segni());
   for (const x of ['c08_lutto_noto', 'c08_lutto_negato', 'c08_pagina_r0', 'c08_pagina_r2', 'c08_corpo_r0', 'c08_corpo_r1', 'c08_corpo_r2', 'c08_bruciare_mai', 'c08_bruciare_forse', 'c08_lampade_spente', 'c08_giuramento_rotto', 'c08_avviso', 'c08_nome_inciso']) assert.ok(ho.has(x), x);
 });
+
+test('caduto il capo, il tempo non fa più perdere; finché è in piedi o deve ancora arrivare sì', () => {
+  for (const id of Object.keys(LUOGHI).filter((k) => LUOGHI[k].agguato && (LUOGHI[k].eventi || []).some((v) => v.fa === 'perso'))) {
+    const prova = (capo) => {
+      const s = partita(2, id).combat5e.scontro; let perso = 0;
+      s.esplora.evento = LUOGHI[id].eventi.findIndex((v) => v.fa === 'perso'); s.esplora.allarme = 99; s.round = 50;
+      if (capo) { const m = mostro(s, 0, 0, 'capo'); m.capo5 = true; m.stato = capo; if (capo === 'morto') m.hp = 0; s.esplora.agguato = []; }
+      ES.fineGiro(s, [], () => 0.99, { ...H, perdi() { perso++; } });
+      return { perso, dice: ES.allarme(s) };
+    };
+    assert.equal(prova('morto').perso, 0, id);
+    assert.equal(prova('attivo').perso, 1, id + ' con il capo in piedi');
+    assert.equal(prova(null).perso, 1, id + ' con il capo ancora da arrivare');
+  }
+});
