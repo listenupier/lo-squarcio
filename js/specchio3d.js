@@ -18,7 +18,7 @@
     tela.addEventListener('pointerdown', (e) => { x = e.clientX; try { tela.setPointerCapture(e.pointerId); } catch (_) { /* dito già alzato */ } });
     tela.addEventListener('pointermove', (e) => { if (x === null) return; V.angolo += (e.clientX - x) * 0.011; x = e.clientX; });
     for (const n of ['pointerup', 'pointercancel']) tela.addEventListener(n, () => { x = null; });
-    tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); guasto = true; chiudi(); });
+    tela.addEventListener('webglcontextlost', (e) => { if (!V || V.tela !== tela) return; /* chiuso da noi */ e.preventDefault(); guasto = true; chiudi(); });
     return V;
   }
   function via() {
@@ -27,7 +27,7 @@
   }
   function chiudi() {
     if (!V) return;
-    const v = V; root.cancelAnimationFrame(v.giri); via(); V = null; segnala(v.dove, false); v.tela.remove(); v.r.dispose();
+    const v = V; root.cancelAnimationFrame(v.giri); via(); V = null; segnala(v.dove, false); v.tela.remove(); v.r.dispose(); if (v.r.forceContextLoss) v.r.forceContextLoss(); /* i telefoni tengono pochi disegni 3D aperti insieme */
   }
   /* la figura dipinta si nasconde solo quando il corpo c'è davvero */
   const segnala = (dove, si) => { const s = dove && dove.closest('.c5-scena'); if (s) { s.classList.toggle('viva', si); s.classList.toggle('vicina', Boolean(si && V && V.vista === 'viso')); } };
