@@ -196,7 +196,8 @@
       s.finito = true;
       s.esito = !mostriVivi ? 'vittoria' : 'sconfitta';
       emetti(s, eventi, { tipo: 'fine', esito: s.esito, testo: s.esito === 'vittoria' ? 'Lo scontro è vinto.' : 'La compagnia è caduta.' });
-    } else vinciSe(s, eventi, OB.caduto(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })));
+    } else if (s.esplora) ES.caduto(s, eventi, { emetti });
+    else vinciSe(s, eventi, OB.caduto(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })));
     return s.finito;
   }
 
@@ -978,6 +979,7 @@
       case 'spegni':
       case 'copri':
       case 'cura':
+      case 'solleva':
       case 'occhi':
       case 'spartisci': case 'rimetti': case 'prendi': case 'passa': case 'usa': case 'tira': case 'varco':
       case 'origlia':

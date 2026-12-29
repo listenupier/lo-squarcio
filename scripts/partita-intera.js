@@ -69,6 +69,9 @@ const PERSONA = (seme) => {
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
     if (s.esplora && tocca('[data-u^="s5e:pie:"]')) { conta.pieni = (conta.pieni || 0) + 1; return; } // il colpo pieno si sceglie subito
     if (s.esplora && gia.ind !== g && tocca('[data-u="s5e:ind:"]')) { gia.ind = g; conta.indizi++; return; } // un indizio del gruppo salva la prova appena mancata
+    if (s.esplora && s.turno.azione && tocca('[data-u^="s5e:ges:solleva"]')) { conta.gesti++; return; } // chi va tenuto in piedi viene prima di tutto
+    const giu = s.esplora && s.esplora.giu && s.turno.azione && Object.values(s.creature).find((o) => o.protetto), corri = giu && G.distanza(giu, me) > 1 && mv.filter((q) => G.distanza(q, giu) <= 1)[0];
+    if (corri) return su({ x: corri.x, y: corri.y });
     const fuga = s.esplora && (window.SQ_ESPLORA5E.passo(s) || {}).tipo === 'arriva'; // quando si deve scappare si scappa: chi non è ancora arrivato si muove prima di colpire
     if (bersaglio && !(fuga && !gia['via' + g + s.round] && (gia['via' + g + s.round] = 1) && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0)) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
@@ -155,6 +158,7 @@ srv.listen(0, async () => {
   if (process.env.PARLA) console.log(`   allineati in ${Date.now() - t1} ms, copie`, u.map((x) => x.rev).join(' '), 'stato di', await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S).length), 'caratteri');
   await Promise.all(tel.map((p, i) => foto(p, `fine-${i + 1}`)));
   if (new Set(u.map(dove)).size > 1) { ko++; console.log('KO  i telefoni non vedono la stessa partita', JSON.stringify(u)); }
+  if (!fine) fs.writeFileSync(`${FOTO}/ultima.json`, await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S))); // per capire dove si è rimasti
   if (!fine && !ko) { ko++; console.log(`KO  ${MINUTI} minuti non bastano`, JSON.stringify(u[0])); }
   for (const x of u) for (const [m, st] of Object.entries(x.guai || {})) { ko++; console.log('KO  mano:', m, String(st).slice(0, 300)); }
   for (const [e, s] of errori) { ko++; console.log('KO ', e, String(s).slice(0, 400)); }

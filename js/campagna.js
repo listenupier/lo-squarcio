@@ -69,7 +69,7 @@ C.requisito=(S,r)=>{
 };
 /* una scelta d'identità porta il nome di chi la apre: apre = {id,nome}, ed è lui o lei ad agire */
 const conNome=(S,o)=>{const p=o.identita&&chiApre(S,o.req);return p?{...o,t:o.t.replace(/\{eroe\}/g,p.nome),apre:{id:p.id,nome:p.nome}}:o};
-C.scelte=(S,sc)=>{const l=(sc?.scelte||[]).map((o,i)=>({...o,i})).filter(o=>C.requisito(S,o.req)).map(o=>conNome(S,o));return l.length?l:(sc?.scelte||[]).slice(0,1).map((o,i)=>({...o,i}))};
+C.scelte=(S,sc)=>{if(sc&&S.c.soglia===sc.id&&sc.dentro&&!C.gioco(S))return[{t:sc.dentro.soglia.t,i:0,prova:null,ok:{testo:sc.dentro.soglia.testo,vai:sc.id}}];const l=(sc?.scelte||[]).map((o,i)=>({...o,i})).filter(o=>C.requisito(S,o.req)).map(o=>conNome(S,o));return l.length?l:(sc?.scelte||[]).slice(0,1).map((o,i)=>({...o,i}))};
 /* Varietà: a ogni nuova partita si estraggono la versione di ogni capitolo e le varianti dei testi.
    Un capitolo può avere versioni:[{apertura,chiave,boss,chiusura,sinossi,...}]; una scena testi:["…","…"]. */
 const hash=(str)=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -321,12 +321,14 @@ function vaiA(S,dest){
  if(dest==='fine_campagna'&&C.CAP[c.cap+1])return fineCapitolo(S);
  if(dest==='fine_campagna'){c.fase='epilogo';c.scena=null;_.log(S,'Fine della campagna.','morte','');return}
  if(!C.SCENE[dest]){_.log(S,'(scena mancante: '+dest+')','mst','');return vaiA(S,'continua')}
- if(entraNelLuogo(S,dest))return;
+ /* prima il gioco di squadra della scena, poi il suo luogo: la soglia dice che si è lì per questo (chi ha salvato prima non ce l'ha) */
+ if(c.soglia!==dest&&giocoPrima(S,dest))c.soglia=dest;else{delete c.soglia;if(entraNelLuogo(S,dest))return}
  if(C.SCENE[dest].log?.scoperto){c.saputo=c.saputo||[];if(!c.saputo.some(x=>x[1]===dest))c.saputo.push([c.cap,dest])} // per il Diario: resta dopo la fine del capitolo
  c.scena=dest;c.fase='scena';c.lettore++;c.percorso=(c.percorso||[]).concat(dest).slice(-40);
  const sc=C.SCENE[dest];_.flash(S,{k:'scena',tit:sc.titolo,vis:sc.vis});
 }
 /* Le scene con «dentro» non si mostrano: aprono il loro luogo a stanze (js/content/esplora_v2.js, STORIA). Chi è già in una scena salvata la finisce com'era. */
+const giocoPrima=(S,dest)=>{const sc=C.SCENE[dest],m=membri(S);return !!(sc.dentro&&sc.dentro.soglia&&sc.gioco&&GI&&GI.def(sc.gioco)&&!(S.c.giochi||{})[sc.gioco]&&m.length&&m.every(p=>p.v5e&&p.stats))};
 function entraNelLuogo(S,dest){
  const c=S.c,d=C.SCENE[dest].dentro,m=membri(S);if(!d||!m.length||!m.every(p=>p.v5e&&p.stats))return false;
  c.saputo=c.saputo||[];for(const id of d.copre)if(C.SCENE[id]?.log?.scoperto&&!c.saputo.some(x=>x[1]===id))c.saputo.push([c.cap,id]);

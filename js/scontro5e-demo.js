@@ -262,6 +262,10 @@
         if (cura) fai({ tipo: 'incantesimo', id: cura.id, bersaglio: aTerra.id, x: aTerra.x, y: aTerra.y });
       }
       const O = s.obiettivo && !s.obiettivo.perso ? s.obiettivo : null;
+      if (mio() && s.esplora && s.esplora.giu) { // chi va tenuto in piedi è a terra: prima si corre a rialzarlo
+        const p = tutte().find((o) => o.protetto), su = () => { const g = ES.gesti(s, c).find((x) => x.tipo === 'solleva'); return Boolean(g && s.turno.azione && fai({ tipo: 'solleva', id: g.id })); };
+        if (p && !su()) { const q = vie().celle.filter((o) => G.distanza(o, p) <= 1).sort((a, b) => a.costo - b.costo)[0]; if (q && fai({ tipo: 'muovi', a: { x: q.x, y: q.y } })) su(); }
+      }
       if (mio() && s.esplora) esploraDaSolo(demo, c, fai, mio, rng);
       const corre = O && O.tipo === 'raggiungi', arrivato = (q) => O.celle.some((z) => z.x === q.x && z.y === q.y);
       if (mio() && corre && !arrivato(c)) {
@@ -294,7 +298,7 @@
       }
       // luoghi a stanze: l'azione rimasta serve a non spaventarsi, poi a rimettersi in sesto
       for (let k = 0; k < 2 && mio() && s.esplora && s.turno.azione; k++) {
-        const g = ES.gesti(s, c), quale = ['spegni', 'copri', 'occhi', 'cura', 'respira'].map((t) => g.find((x) => x.tipo === t)).find(Boolean);
+        const g = ES.gesti(s, c), quale = ['solleva', 'spegni', 'copri', 'occhi', 'cura', 'respira'].map((t) => g.find((x) => x.tipo === t)).find(Boolean);
         if (!quale || !fai({ tipo: quale.tipo, id: quale.id })) break;
       }
       if (mio() && s.turno.azione) fai({ tipo: 'schivata' });
@@ -927,6 +931,7 @@
     respira: ['Riprendi fiato', '+5 Eco, una volta sola'],
     copri: ['Copri quella cosa', 'non farà più paura a nessuno'],
     cura: ['Cura', 'allarme +1'],
+    solleva: ['Rialza', 'torna in piedi a metà Vita'],
     stacca: ['Stacca la lanterna', 'fa luce dove vai, qui resta buio'],
     appicca: ['Tira la lanterna', '1d8 + fuoco che resta'],
     secchio: ['Riempi il secchio', 'per spegnere il fuoco'],
@@ -968,7 +973,7 @@
         const si = puoGesto && (o.tipo !== 'meta' || o.pronta);
         if (o.tipo === 'punto') out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: `con calma: ${perCento(ES.probabile(c, o, s))}` }, { k: 'fre:' + o.id, n: 'Rovista in fretta', ok: si, luogo: true, d: `sicuro, ma allarme +${RO.ha(s, c, 'piano') ? 1 : 2}` });
         else if (o.tipo === 'enigma') { const n = passiEnigma(s, c, o); out.unshift({ k: 'eni:' + o.id, n: n ? 'Torna al rompicapo' : o.cominciato ? 'Riprendi il rompicapo' : 'Risolvi il rompicapo', ok: Boolean(n || puoGesto), luogo: true, d: `${n || EN.passi(c, o.ab)} mosse: ${o.dice}` }); }
-        else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ v, i })).filter(({ v }) => !v.solo || ES.viaPer(s, c, { solo: v.solo })).map(({ v, i }) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: puoGesto && ES.viaPer(s, c, v), luogo: true, d: v.prova ? `${D5I.ABILITA[v.prova.ab].nome} ${perCento(ES.probabile(c, { ab: v.prova.ab, cd: v.prova.cd, celle: o.celle }))}: ${v.d}` : v.d })));
+        else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ v, i })).filter(({ v }) => ES.viaPer(s, c, { solo: v.solo, se: v.se })).map(({ v, i }) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: puoGesto && ES.viaPer(s, c, v), luogo: true, d: v.prova ? `${D5I.ABILITA[v.prova.ab].nome} ${perCento(ES.probabile(c, { ab: v.prova.ab, cd: v.prova.cd, celle: o.celle }))}: ${v.d}` : v.d })));
         else if (o.tipo === 'persona') out.unshift(...o.domande.map((q) => ({ k: `dom:${o.id}:${q.i}`, n: q.n, ok: puoGesto, luogo: true, d: q.d })));
         else out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: o.breve });
       }

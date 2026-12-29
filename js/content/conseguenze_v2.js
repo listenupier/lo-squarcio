@@ -14,6 +14,8 @@ const TESTI=[
  {scena:'c01_scale',req:{segno:'c01_anticipo_preso'},testo:'«Vi hanno già pagati», dice, e indica la tasca giusta. «Allora non mi serve contare voi.»'},
  {scena:'c01_risalita',req:{segno:'c01_svegliato'},testo:'«Vi siete fatti sentire», dice. «Per qualche giorno, là sotto, nessuno potrà lavorare.»'},
  {scena:'c01_risalita',req:{segno:'c01_travi_viste'},testo:'«E vi siete fermati a guardarlo, sulle travi. Di solito non ne lascia il tempo.»'},
+ {scena:'c19_vael',req:{segno:'c03_conto_pari'},testo:'«Per la nave eravamo pari», dice. «Ho bruciato il foglio davanti a voi. Questo è un conto nuovo.»'},
+ {scena:'c18_decisione',req:{segno:'c03_lumite_intatta'},testo:'A Vessarak ne avevate rifiutata una, piccola come una prugna. Aveva fatto freddo tutta la notte, e nessuno si era lamentato.'},
  {scena:'c02_diario',req:{segno:'c01_sigilli'},testo:'I segni agli angoli della pagina li avete già toccati: erano nella cera nera di Haldrim.'},
  {scena:'c02_cella',req:{segno:'c01_nome_moneta'},testo:'Sul bracciolo qualcuno ha inciso il suo nome: Ysolde. Lo stesso che avevate in tasca, su una moneta.'},
  {scena:'c02_cella',req:{segno:'c01_cassa_aperta'},testo:'«Avete aperto la cassa», dice. «Allora il mio nome lo avete già sentito cantare.»'},

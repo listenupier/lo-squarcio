@@ -121,7 +121,7 @@
     if (luogo) nem.length = Math.min(nem.length, ES().quanti(luogo, attivi.length)); // quasi vuoto: gli altri arrivano dopo, annunciati
     // scontri a stanze: i nemici aspettano dietro le porte, e in fondo alla lista c'è chi salirà dalla botola
     const esplora = luogo ? ES().stato(luogo, mappa, attivi.length, rng) : null, inAttesa = nem.length;
-    if (luogo && !L.calmo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < ES().ARRIVI(attivi.length); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
+    if (luogo && !L.calmo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < ES().ARRIVI(attivi.length, luogo); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
     if (capoLuogo) nem.push(capoLuogo);
     const postiM = luogo ? nem.map((_, i) => { if (i >= inAttesa) return { x: -1, y: -1 }; const st = ES().tana(luogo, i), q = ES().posto({ ...esplora }, mappa, st, rng); (esplora.nascosti[st] = esplora.nascosti[st] || []).push({ id: `m${i + 1}`, ...q }); return q; }) : D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
@@ -172,6 +172,10 @@
       const posto = D.celleLibere(mappa, mappa.spawnPg, 1, occupate)[0], l = attivi.reduce((t, p) => t + (p.livello || 1), 0) / attivi.length;
       const vita = Math.round((8 + 4 * l) * (1 + attivi.length * 0.2));
       if (posto) creature.push(Object.assign(CR().daMostro({ id: 'protetto', nome: va.protetto.nome, ca: 13 + Math.floor(l / 5), hp: vita, vel: 5, stats: { FOR: 10, DES: 12, COS: 14, INT: 10, SAG: 12, CAR: 10 }, cr: 0.25, attacchi: [] }, posto, 'protetto'), { lato: 'pg', alleato: true, protetto: true, img: va.protetto.img || null, tipoMostro: null }));
+    }
+    if (L && L.protetto) { // chi va tenuto in piedi in un luogo a stanze: sta fermo, non combatte, i nemici lo cercano (esplora5e.js, «proteggi»)
+      const P = L.protetto, l = attivi.reduce((t, p) => t + (p.livello || 1), 0) / attivi.length, vita = Math.round((12 + 4 * l) * (1 + attivi.length * 0.2) * (P.vita || 1));
+      creature.push(Object.assign(CR().daMostro({ id: 'protetto', nome: P.nome, ca: 13 + Math.floor(l / 5), hp: vita, vel: 0, stats: { FOR: 10, DES: 12, COS: 14, INT: 10, SAG: 12, CAR: 10 }, cr: 0.25, attacchi: [] }, { x: P.x, y: P.y }, 'protetto'), { lato: 'pg', alleato: true, protetto: true, aspetto: P.aspetto, volto: P.volto || null, img: null, tipoMostro: null }));
     }
     if (luogo) for (const c of creature) c.sveglio = ES().PRONTI + (c.sveglio || 0);
     st.scontro = CB().creaScontro({ mappa, creature, rng });

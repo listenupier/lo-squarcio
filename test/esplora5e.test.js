@@ -152,7 +152,9 @@ test('giocato da solo dal gioco si arriva in fondo da uno a otto eroi, anche rip
 });
 
 test('una scelta sulla mappa costa, si fa una volta sola, e lascia un segno che torna nel racconto', () => {
-  const testi = [...require('../js/content/conseguenze_v2.js').TESTI, ...require('../js/content/luoghi_v2.js').poi('testi'), ...require('../js/content/indole_v2.js').RICORDI.map((r) => ({ req: { segno: r.segno } })), ...require('../js/content/bivi_v2.js').PESI.map((p) => ({ req: p.se || {} }))];
+  const testi = [...require('../js/content/conseguenze_v2.js').TESTI, ...require('../js/content/luoghi_v2.js').poi('testi'), ...require('../js/content/indole_v2.js').RICORDI.map((r) => ({ req: { segno: r.segno } })), ...require('../js/content/bivi_v2.js').PESI.map((p) => ({ req: p.se || {} })),
+    ...require('../js/content/bivi_v2.js').REGOLE.map((p) => ({ req: p.se || {} })), ...Object.values(LUOGHI).flatMap((L) => (L.scelte || []).flatMap((q) => q.vie)).filter((v) => v.se).map((v) => ({ req: { segno: v.se } })), // chi avete aiutato combatte con voi; una via in più in un luogo dopo
+    ...require('../js/content/promesse_v2.js').VOCI.map((v) => ({ req: { segno: v.segno } }))];
   for (const x of require('../js/content/esplora_v2.js').segni()) assert.ok(testi.some((t) => (t.req || {}).segno === x), x + ' non torna da nessuna parte');
   for (const via of [0, 1]) {
     const s = partita(2).combat5e.scontro, e = s.esplora;
