@@ -99,7 +99,6 @@
 }
 /* PC: scorrendo la Lobby il testo passava dentro la riga delle lumite */
 @media (min-height:561px){:root[data-ui=aaa] body:has(.lv4) header.top{background:linear-gradient(#0b0a09 40%,rgba(11,10,9,.75) 72%,transparent)!important}}
-:root[data-ui=aaa] #suoni .su-testa button{padding:0 12px;margin-right:-12px}
 /* «Accedi» nel menu e nella Lobby: con cinque voci il menu arrivava sopra lo stato, e il tasto nella griglia spostava «giocatori» sotto il menu */
 @media (max-height:560px){
  :root[data-ui=aaa] nav.tabs:has(.tab-conto) button{padding-inline:7px!important}

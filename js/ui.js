@@ -275,7 +275,7 @@ function manda(a){if(host()){const e=C.applica(APP.S,a,{dev:DEV,master:false});i
 function esci(){
  CONTO?.invia().then(()=>CONTO.sincronizza()).then(()=>{if(APP.mode==='home')render()});
  const e=host()&&!NET.LOCALE?eredi(APP.S)[0]:null;if(e)return cediTavolo(e,fuori);fuori()}
-function fuori(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
+function fuori(){NET.chiudi();clearInterval(tick);if(APP.mode==='client')LS.del('sq_join');APP.mode='home';APP.imp=null;APP.tab='gioco';APP.S=null;SFX.ferma();stato(NET.LOCALE?'Un solo telefono':'Non collegato',NET.LOCALE||undefined);render()}
 function sync(){const s=S();if(!s)return;for(const id in s.pgs){const p=s.pgs[id];if(p.owner===DEV)APP.miei[id]=p}salvaMiei();
  /* entrato nell'account mentre ero ospite: al tavolo il mio eroe porta ancora il nome di prima, lo si riprende una volta sola */
  const rp=APP.mode==='client'&&LS.get('sq_riprendo');if(rp){LS.del('sq_riprendo');const p=s.pgs[rp];if(p&&p.owner!==DEV)setTimeout(()=>manda({type:'riprendi',pid:rp,forza:true}),200)}
@@ -375,7 +375,6 @@ const LOGO={lungo:'art/logo/logo-il-baratro.svg',corto:'art/logo/logo-il-baratro
 /* Home dalle tavole di Pietro (stile v4). L'aspetto segue le immagini di riferimento: qui solo struttura e azioni. */
 const HOME_ART='art/home/';
 function vHomeTitolo({pre,haSalv,salv,bk,ora}){
- const sc=!!window.SQ_DADO3D?.scossaAttiva?.();
  const riprendi=vPartite();
  const copie=haSalv&&bk.length?`<p class="hv-sotto">Copie di sicurezza</p>${bk.map((b,i)=>`<button type="button" class="hv-riga" data-u="ripristina:${i}">Capitolo ${b.cap+1} · ${esc(C.SCENE[b.scena]?.titolo||(b.scena==='citta'?'sosta':b.scena==='gioco'?'scontro':String(b.scena)))} · ${ora(b.t)}</button>`).join('')}`:'';
  const entra=NET.LOCALE?'':`<details class="hv-entra" data-k="tt_entra" ${pre||APP.aperti.has('tt_entra')?'open':''}><summary>Hai un codice? Entra al tavolo</summary><div class="hv-form"><input id="jc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Codice, es. K7QX" aria-label="Codice del tavolo" value="${esc(pre)}"><button type="button" class="hv-pennellata" data-u="entra">Siediti</button></div></details>`;
@@ -397,7 +396,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora}){
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
    ${SQ_APP.modo?.()?'<button type="button" class="hv-link" data-u="installa">Installa il gioco</button>':''}
-   <button type="button" class="hv-scossa" data-u="toggle_scossa" aria-pressed="${sc}">Dadi con lo scuotimento: ${sc?'sì':'no'}</button>
+   <button type="button" class="hv-link" data-u="impostazioni">Impostazioni</button>
   </div>
   </div>
  </section>
@@ -691,9 +690,9 @@ function aiPersoneInScena(){
  inScena.forEach(p=>push(C.PNG[p.id]?C.PNG[p.id].nome:p.nome,false,p.id));
  return out.slice(0,8);}
 const AI_KEY_URL='https://aistudio.google.com/apikey';
-function chiaveBox(){
+function chiaveBox(breve){
  const k=getGeminiKey(),err=APP.aiProva;
- return `<p class="xs" style="margin:6px 0;color:var(--mut)">Stato: <b>${k?(APP.aiProva&&!APP.aiProva.ok?'Chiave salvata ma non funziona':'Chiave salvata: Master IA attivo'):'Regista offline (nessuna chiave)'}</b>. Serve solo sul telefono di chi apre il tavolo. Resta su questo telefono, non va online. Con la chiave il Master parla, risponde e muove i capi.</p>`
+ return (breve?'':`<p class="xs" style="margin:6px 0;color:var(--mut)">Stato: <b>${k?(APP.aiProva&&!APP.aiProva.ok?'Chiave salvata ma non funziona':'Chiave salvata: Master IA attivo'):'Regista offline (nessuna chiave)'}</b>. Serve solo sul telefono di chi apre il tavolo. Resta su questo telefono, non va online. Con la chiave il Master parla, risponde e muove i capi.</p>`)
  +`<ol class="xs" style="margin:4px 0 8px 18px;padding:0;color:var(--mut);line-height:1.5"><li>Apri <a href="${AI_KEY_URL}" target="_blank" rel="noopener">aistudio.google.com/apikey</a> col tuo account Google.</li><li>Premi «Create API key» (gratis, niente carta).</li><li>Copia la chiave (inizia con AIza) e incollala qui sotto.</li></ol>`
  +`<label for="gemini-key" style="color:var(--mut)">Chiave API Gemini</label><input type="password" id="gemini-key" autocomplete="off" placeholder="AIza..." value="${esc(k)}" style="color:var(--carta)">`
  +`<div class="row mt" style="flex-wrap:wrap;gap:6px"><button class="bt" data-u="salva_key">Salva</button><button class="bt" data-u="prova_key" ${APP.aiProvaIn?'disabled':''}>${APP.aiProvaIn?'Provo…':'Prova chiave'}</button><button class="bt leg" data-u="cancella_key">Rimuovi</button></div>`
@@ -1305,24 +1304,23 @@ function vTavolo(){
  let bottone=null,nota='';
  if(s&&c.fase==='citta'&&p){const pr=!!c.pronti?.[p.id];bottone={attr:`data-a='${esc(JSON.stringify({type:'pronto',pid:p.id}))}'`,testo:pr?'Riprendi il gettone':c.cap?'Riprendi la discesa':'Comincia la discesa',scelto:pr};const qui=m.filter(x=>!C.assente(s,x.id)||c.pronti?.[x.id]),no=qui.filter(x=>!c.pronti?.[x.id]);nota=pr&&no.length?`Si aspetta ${aParole(no.map(x=>x.nome))}`:`${qui.length-no.length} di ${qui.length} pronti: si scende quando tutti hanno posato il gettone`}
  else if(s&&!p)bottone={attr:'data-u="tab:gioco"',testo:'Siediti al tavolo'};
+ else if(s)bottone={attr:'data-u="tab:gioco"',testo:'Torna al gioco'};
  if(bottone&&s&&!p&&!Object.keys(APP.miei).length)bottone={attr:'data-u="tab:scheda"',testo:'Crea il personaggio'};
  else if(!s)nota='Aspetto il telefono che ha aperto la partita.';
- return SQ_LOBBY_V4.vista({codice:APP.code,qr:NET.LOCALE?'':qrTavolo(),righe,bottone,nota,sotto:`${s?chiManca(s):''}${HA_CONTO?`<button type="button" class="bt leg full mt" data-u="conto">${entrato()?'Il tuo account':'Accedi: ritrovi questa partita su ogni telefono'}</button>`:''}<details class="lv4-altro" data-k="lv4altro" ${APP.aperti.has('lv4altro')?'open':''}><summary>Invito, salvataggio e Master</summary>${vTavoloClassico()}</details>`});
+ return SQ_LOBBY_V4.vista({codice:APP.code,qr:NET.LOCALE?'':qrTavolo(),righe,bottone,nota,sotto:`${s?chiManca(s):''}<div class="lv4-voci"><button type="button" data-u="impostazioni:partita">Impostazioni</button><button type="button" data-u="esci">Esci dalla partita</button></div>`,nome:s?.nome});
 }
-function vTavoloClassico(){
- const link=linkTavolo();
- const qr=NET.LOCALE?'':qrTavolo(),altri=host()&&!NET.LOCALE&&S()?S().membri.map(id=>S().pgs[id]).filter(x=>x&&x.owner!==DEV&&!C.assente(S(),x.id)):[];
- return `<div class="mat"><div class="tit">Fate sedere gli altri</div><div class="carta" style="text-align:center"><div class="code">${esc(APP.code)}</div><button type="button" class="qr mt" data-u="qr" aria-label="Mostra il codice QR grande">${qr}</button><p class="xs" style="overflow-wrap:anywhere;color:var(--mut)">${esc(link)}</p><button class="bt full" data-u="copialink">${ico('u_copia','')}Copia il link</button>${host()&&!NET.LOCALE?`<p class="xs" style="color:var(--mut)">${NET.collegati} telefoni collegati a questo.</p>`:''}</div></div>
- ${host()?`<div class="carta"><h3>Salvataggio</h3><p class="sm" style="color:var(--mut)">La partita si salva da sola su questo telefono. Per spostarla, copia il salvataggio e incollalo sull'altro.</p><div class="row">${`<button class="bt" data-u="copiasave">${ico('u_salva','')}Copia salvataggio</button>`}<button class="bt leg" data-u="chiudi">${altri.length?'Esci: continuano gli altri':'Chiudi la lobby'}</button></div></div>${altri.length?`<div class="carta"><h3>Chi tiene il tavolo</h3><p class="sm" style="color:var(--mut)">Adesso lo tiene questo telefono. Se si spegne, la partita continua da sola su un altro. Puoi anche passarlo tu, per esempio a chi è collegato alla corrente.</p><div class="row">${altri.map(x=>`<button class="bt leg" data-u="passa_tavolo:${esc(x.id)}">Passa a ${esc(x.nome)}</button>`).join('')}</div></div>`:''}
- <details class="carta mt" data-k="aigm" ${APP.aperti.has('aigm')?'open':''}><summary><h3 style="margin:0">Master IA (Gemini)</h3></summary>${chiaveBox()}</details>`:`<button class="bt leg full" data-u="esci">Alzati e lascia la lobby</button>`}
- <div class="sec">Come si gioca</div><div class="carta sm" style="line-height:1.55">
- ${V2?comeSiGiocaV2():`<p><b>Nessun master.</b> La storia la racconta il gioco. A ogni scena un giocatore la legge ad alta voce, poi ognuno trascina una carta sul tappeto per votare. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
+const comeSiGioca=()=>`${V2?comeSiGiocaV2():`<p><b>Nessun master.</b> La storia la racconta il gioco. A ogni scena un giocatore la legge ad alta voce, poi ognuno trascina una carta sul tappeto per votare. Vince la maggioranza; 45 secondi dopo il primo voto si decide comunque.</p>
  <p><b>Prove.</b> La tenta chi tra i votanti ha la caratteristica più alta: d20 più la caratteristica, contro il numero sulla carta.</p>
  <p><b>Tabellone.</b> Votate la stanza dove muovere la pedina rossa. Si gira la carta: mostro, evento, reperto, trappola, riposo o mercante. In fondo finisce il capitolo.</p>
  <p><b>Combattimento.</b> Al tuo turno trascina una carta azione su un nemico. Il dado lo tira il telefono che ospita. Poi attaccano i mostri.</p>
  <p><b>Sangue e Vita, Paura ed Eco.</b> Un colpo ti toglie Sangue e la Vita scende. Una paura ti toglie Eco: è quanto resta di te. Riti e scelte pesanti fanno lo stesso. Sotto metà compare uno <b>Stigma</b>, un segno sul corpo che non va più via. Sotto 20 arriva una follia che pesa sulle prove mentali. Sotto il 30% <b>vedi cose che gli altri non vedono</b>: a volte dicono il vero, a volte mentono. L'occhio che le accompagna non è sempre uguale: imparate a guardarlo. A zero la mente si spezza e il personaggio torna in superficie svuotato. Si recupera meditando al riposo e al tempio.</p>
  <p><b>Vita a zero.</b> Sei a terra: un alleato può rialzarti. Se lo scontro finisce prima, l'Ordine della Corda ti riporta su senza zaino.</p>`}
- <p class="xs" style="color:var(--mut)">Icone: game-icons.net (Lorc, Delapouite e altri, CC BY 3.0). Suoni fatti con earshot e da registrazioni libere: Sonic Pi, Minetest Game (CC0) e FluidR3 di Frank Wen (MIT).</p></div>`;
+ <p class="xs" style="color:var(--mut)">Icone: game-icons.net (Lorc, Delapouite e altri, CC BY 3.0). Suoni fatti con earshot e da registrazioni libere: Sonic Pi, Minetest Game (CC0) e FluidR3 di Frank Wen (MIT).</p>`;
+function vTavoloClassico(){
+ const qr=NET.LOCALE?'':qrTavolo();
+ return `<div class="mat"><div class="tit">Fate sedere gli altri</div><div class="carta" style="text-align:center"><div class="code">${esc(APP.code)}</div><button type="button" class="qr mt" data-u="qr" aria-label="Mostra il codice QR grande">${qr}</button><button class="bt full mt" data-u="copialink">${ico('u_copia','')}Copia il link</button></div></div>
+ <button class="bt full mt" data-u="impostazioni:partita">Impostazioni</button><button class="bt leg full mt" data-u="esci">Esci dalla partita</button>
+ <div class="sec">Come si gioca</div><div class="carta sm" style="line-height:1.55">${comeSiGioca()}</div>`;
 }
 
 /* ---------- suoni dal diario ---------- */
@@ -1562,13 +1560,12 @@ function render(){
  for(const k in keep){const e=$('#'+k);if(e&&keep[k])e.value=keep[k]}if(act&&$('#'+act)&&['pn','jc','tn','imp','gemini-key','ai-ask'].includes(act))$('#'+act).focus({preventScroll:true});
  const mp=$('#meeple');if(mp){requestAnimationFrame(()=>requestAnimationFrame(()=>mp.setAttribute('transform',`translate(${mp.dataset.x} ${mp.dataset.y})`)))}
  try{window.SQ_VFX&&window.SQ_VFX.processa(s);window.SQ_VFX&&window.SQ_VFX.dopoRender(s,p)}catch(e){}
- $('#audio').innerHTML=ico(SFX.on?'u_suono':'u_muto','');$('#audio').setAttribute('aria-label',SFX.on?'Suoni e volume':'Suoni e volume, ora spenti');
  montaBoard3D();enigma5e();
  /* finito lo scontro, o aperti Scheda, Diario e Tavolo, i dadi ancora in coda non devono rotolarci sopra. I tiri fatti nel frattempo si leggono in Cronaca */
  if(APP.tab!=='gioco'){const v5=vista5(),u=v5?.eventi?.length?v5.eventi[v5.eventi.length-1].id:0;if(u&&ev5eDi)ev5eVisto=u;window.SQ_ESITO_V4?.togli()}
  if((!vista5()||APP.tab!=='gioco')&&window.SQ_DADO3D?.inCoda?.())window.SQ_DADO3D.chiudiTiro();
  const v5f=APP.tab==='gioco'?vista5():null;window.SQ_FASCIA5E?.aggiorna(v5f&&pedine5ePrima.length?{...v5f,pedine:pedine5ePrima}:v5f,scontro5eAttivo(),{ritratto:ritrattoPg5e,onTocco:alleato5e,assenti:live5()?s.assenti:null,contenitore:document.getElementById('fascia5e-slot')});
- rientroLotta();mostraQr();chiamata(s);prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);quasiTuo();
+ rientroLotta();impostazioni();mostraQr();chiamata(s);prologo();mostraFlash();portaInVista();suoniNuovi();feritePg();avvisa(dafare);quasiTuo();
  document.body.style.setProperty('--buio',String(s&&s.c&&['scena','gioco'].includes(s.c.fase)?Math.min(1,(s.strato||0)/11):0));
  const zitto=!!altoparlante();if(SFX.zitto!==zitto)SFX.zitto=zitto;
  suonaVisione();
@@ -1677,26 +1674,36 @@ $('#ov').addEventListener('click',()=>{
 /* ---------- suoni: volumi di questo telefono, e chi suona al tavolo ---------- */
 const altoparlante=()=>{const s=S();return s&&s.altoparlante&&s.altoparlante!==DEV?s.altoparlante:null};
 const nomeTelefono=d=>Object.values(S()?.pgs||{}).find(p=>p.owner===d)?.nome||'chi ospita';
-function pannelloSuoni(apri){
- let el=$('#suoni');if(apri===undefined)apri=!el;if(el)el.remove();$('#audio').setAttribute('aria-expanded',String(!!apri));if(!apri)return;
- const s=S(),altro=altoparlante(),solo=s&&s.altoparlante===DEV,tavolo=APP.mode!=='home'&&s;
- const riga=(k,n)=>`<label class="su-riga"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${SFX.volume(k)}" style="--p:${SFX.volume(k)}%" data-vol="${k}" ${SFX.on?'':'disabled'}><output>${SFX.volume(k)}</output></label>`;
- el=document.createElement('div');el.id='suoni';el.setAttribute('role','dialog');el.setAttribute('aria-label','Suoni');
- el.innerHTML=`<div class="su-box"><div class="su-testa"><b>Suoni</b><button type="button" data-su="chiudi" aria-label="Chiudi">Chiudi</button></div>
- <button type="button" class="su-scelta su-val" data-su="acceso" aria-pressed="${SFX.on}" aria-label="${SFX.on?'Spegni i suoni su questo telefono':'Riaccendi i suoni su questo telefono'}"><span>Suoni su questo telefono</span><i>${SFX.on?'accesi':'spenti'}</i></button>
- ${riga('effetti','Dadi e colpi')}${riga('ambiente','Ambiente')}${riga('musica','Musica')}
- ${tavolo?`<p>${altro?`Al tavolo suona il telefono di ${esc(nomeTelefono(altro))}. Qui senti solo i tuoi tocchi e il tuo turno.`:solo?'Al tavolo suona solo questo telefono.':'Siete nella stessa stanza? Fate suonare un telefono solo.'}</p>
- <button type="button" class="su-scelta" data-su="${altro||solo?'tutti':'solo'}">${altro||solo?'Fate suonare tutti i telefoni':'Suona solo questo telefono'}</button>`:''}</div>`;
- document.body.appendChild(el);
- el.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;SFX.volumi(k,e.target.value);e.target.style.setProperty('--p',e.target.value+'%');e.target.nextElementSibling.textContent=e.target.value});
- el.addEventListener('change',e=>{const k=e.target.dataset.vol;if(k==='effetti')SFX.play('dado_ferma');if(k)render()});
- el.addEventListener('click',e=>{const q=e.target.closest('[data-su]')?.dataset.su;if(e.target===el||q==='chiudi')return pannelloSuoni(false);if(!q)return;
-  if(q==='acceso'){SFX.on=!SFX.on;render()}else manda({type:'altoparlante',on:q==='solo'});
-  setTimeout(()=>$('#suoni')&&pannelloSuoni(true),q==='acceso'?0:250)});
- el.querySelector('button').focus({preventScroll:true});
+/* tutte le impostazioni in una pagina (js/impostazioni.js): qui si raccolgono i dati, lì c'è l'aspetto */
+const inLotta=()=>!!(S()?.combat5e||S()?.combat);
+function datiImpostazioni(){
+ const s=APP.mode!=='home'?S():null,altro=altoparlante(),d={};
+ if(APP.mode!=='home'&&!NET.LOCALE&&!s)d.partita={nome:'Tavolo '+APP.code,cap:1,capitoli:C.CAP.length,codice:APP.code,ospito:false,eroi:[]};
+ if(s){d.partita={nome:s.nome,cap:Math.min(C.CAP.length,(s.c?.cap||0)+1),capitoli:C.CAP.length,codice:NET.LOCALE?'':APP.code,ospito:host(),solo:!!NET.LOCALE||s.membri.length<2&&host(),
+   eroi:s.membri.map(id=>s.pgs[id]).filter(Boolean).map(x=>({id:x.id,nome:x.nome,mio:x.owner===DEV,tiene:x.owner===s.ospite,via:C.assente(s,x.id),passa:host()&&!NET.LOCALE&&x.owner!==DEV&&NET.presente(x.owner)}))};
+  if(C.REGOLE)d.turni={ospito:host(),regole:Object.entries(C.REGOLE).map(([k,r])=>({k,...r,ora:C.regola(s,k)}))}}
+ d.suoni={accesi:SFX.on,volumi:Object.fromEntries(['effetti','ambiente','musica'].map(k=>[k,SFX.volume(k)])),scossa:!!window.SQ_DADO3D?.scossaAttiva?.(),tavolo:s&&!NET.LOCALE?{uno:!!(altro||s.altoparlante===DEV),altro:altro&&nomeTelefono(altro)}:null};
+ d.account=HA_CONTO?{entrato:entrato(),nome:CONTO?.utente?.nome||''}:null;
+ if(AIGM)d.master={attivo:!!getGeminiKey(),html:chiaveBox(true)};
+ d.gioco={installa:!!SQ_APP.modo?.(),copia:!!s&&host(),come:comeSiGioca(),aperto:APP.aperti.has('im_come'),versione:window.SQ_VERSIONE?.v?new Date(window.SQ_VERSIONE.v).toLocaleDateString('it-IT')==='Invalid Date'?String(window.SQ_VERSIONE.v):new Date(window.SQ_VERSIONE.v).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):''};
+ return d;
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#suoni')){pannelloSuoni(false);$('#audio').focus()}});
-$('#audio').addEventListener('click',()=>pannelloSuoni());
+let impHtml='';
+function impostazioni(){
+ let el=$('#impostazioni');if(!APP.imp){if(el){el.remove();impHtml='';$('#audio').focus({preventScroll:true})}return}
+ const h=SQ_IMPOSTAZIONI.vista(datiImpostazioni(),APP.imp);if(el&&(h===impHtml||el.querySelector('input[type=range]:active')))return;
+ const nuovo=!el;if(nuovo){el=document.createElement('div');el.id='impostazioni';document.body.appendChild(el)}
+ /* la partita va avanti sotto: chi scrive la chiave o ha scorso la pagina non perde il punto */
+ const attivo=document.activeElement,fuoco=el.contains(attivo)&&(attivo.id?'#'+attivo.id:['u','a','vol'].map(k=>attivo.dataset[k]&&`[data-${k}="${CSS.escape(attivo.dataset[k])}"]`).find(Boolean)),chiave=el.querySelector('#gemini-key')?.value,stessa=APP.imp===el.dataset.v,su=stessa&&el.querySelector('.im-corpo')?.scrollTop;
+ el.innerHTML=impHtml=h;el.dataset.v=APP.imp;
+ const c=el.querySelector('#gemini-key');if(c&&chiave)c.value=chiave;if(su)el.querySelector('.im-corpo').scrollTop=su;
+ (nuovo?el.querySelector('[aria-current]'):fuoco&&el.querySelector(fuoco))?.focus({preventScroll:true});
+}
+function apriImpostazioni(v){APP.imp=v||(APP.mode==='home'?'suoni':inLotta()&&C.REGOLE?'turni':'partita');APP.s5ePannello=null;render()}
+document.addEventListener('input',e=>{const k=e.target.dataset?.vol;if(!k)return;SFX.volumi(k,e.target.value);e.target.style.setProperty('--p',e.target.value+'%');e.target.nextElementSibling.textContent=e.target.value});
+document.addEventListener('change',e=>{const k=e.target.dataset?.vol;if(k==='effetti')SFX.play('dado_ferma');if(k)render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&APP.imp&&!document.querySelector('dialog[open]')&&!APP.qr){APP.imp=null;render()}});
+$('#audio').addEventListener('click',()=>apriImpostazioni());
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);
 document.addEventListener('input',e=>{if(e.target.id!=='pn'||!APP.nuovo.v4)return;APP.nuovo.nome=e.target.value;
@@ -1754,7 +1761,6 @@ document.addEventListener('click',e=>{
   case 'avanti':{const a=APP.avanti;if(!a)return;if(v==='si'){a.chiesta=true;NET.diffondiPer(d=>d===a.dev?{type:'dammi'}:null);toast('Prendo la partita…')}else{APP.S.rev=a.rev;APP.avanti=null;mostraAvanti();cambiato()}return}
   case 'importa':{try{const x=JSON.parse($('#imp').value);if(x?.v!==3||!x.c||!x.pgs)throw 0;APP.S=x;LS.set('sq_lobby',x);apriLobby(codice())}catch(z){toast('Salvataggio non valido')}return}
   case 'esci':return esci();
-  case 'chiudi':if(u.textContent!=='Sicuro? Tocca di nuovo'){u.textContent='Sicuro? Tocca di nuovo';return}return esci();
   case 'lascia':return manda({type:'lascia',pid:v});
   case 'unisci':{const p=APP.miei[v];if(p){APP.mio=v;LS.set('sq_mio',v);SFX.play('gettone');siediti5(p)}return}
   case 'usa':APP.albero=null;APP.mio=v;LS.set('sq_mio',v);return render();
@@ -1775,7 +1781,9 @@ document.addEventListener('click',e=>{
   case 'stanza_di':return chiediStanza(v);
   case 's5e':{if(v.startsWith('ges:libero')){APP.s5ePannello=null;APP.aiRisposta=null}if(v.startsWith('eni:'))apriEnigma5e(v.slice(4));APP.s5ePannello=v!=='fine'&&['poteri','altro'].includes(APP.s5ePannello)?APP.s5ePannello:null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
   case 's5e_attacca':{const q=vista5()?.celleAttacco?.[0];if(q)tocca5e(q);return}
-  case 's5e_suono':return pannelloSuoni(true);
+  case 'impostazioni':SFX.play('pagina',.4);return apriImpostazioni(v);
+  case 'impostazioni_via':APP.imp=null;return render();
+  case 'suoni_accesi':SFX.on=!SFX.on;return render();
   case 's5e_conferma':{const q=vista5()?.selezione;if(q)tocca5e(q);return}
   case 's5e_pannello':{APP.s5ePannello=APP.s5ePannello===v?null:v;return render()}
   case 'installa':{const sv=LS.get('sq_lobby');return SQ_APP.installa(sv?.v===3?JSON.stringify(sv):'')}
@@ -1861,12 +1869,20 @@ if(NET.LOCALE&&APP.mode==='home')stato('Un solo telefono',true); /* prova su un 
 SQ_APP.contesto=()=>({casa:APP.mode==='home',scrive:['jc','tn','imp'].some(i=>document.getElementById(i)?.value&&document.getElementById(i).value!==(Q.get('t')||''))});
 SQ_APP.prima=()=>NET.chiudi();
 SQ_APP.cambiato=()=>{if(APP.mode==='home')render()};
+/* Chi apre il gioco resta nella schermata iniziale e rientra con un tocco (Pietro, 29 dic). Al tavolo si torna da soli
+   soltanto con un link o un QR, oppure se la pagina si è appena ricaricata mentre si giocava. */
+const SEDUTO=SL+'sq_seduto',segnaSeduto=()=>{try{APP.mode==='home'?sessionStorage.removeItem(SEDUTO):sessionStorage.setItem(SEDUTO,Date.now())}catch(e){}};
+const ricaricato=(()=>{try{const t=+sessionStorage.getItem(SEDUTO);sessionStorage.removeItem(SEDUTO);return SQ_IMPOSTAZIONI.ricaricoFresco(t)}catch(e){return false}})();
+addEventListener('pagehide',segnaSeduto);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')segnaSeduto()});
 function siediti(){
  if(APP.mode!=='home')return; /* nell'attesa ha già toccato qualcosa: decide chi gioca */
- const t0=(Q.get('t')||'').toUpperCase();
+ const t0=(Q.get('t')||'').toUpperCase(),mio=LS.get('sq_hostcode');
+ /* il link vale una volta: se restasse nell'indirizzo, ogni riapertura riporterebbe al tavolo */
+ if(t0&&!NET.LOCALE){const u=new URL(location.href);u.searchParams.delete('t');history.replaceState(null,'',u)}
+ if(!t0&&!ricaricato)return;
  if(LS.get('sq_join')&&(!t0||t0===LS.get('sq_join')))entra(LS.get('sq_join'));
  /* anche dal proprio link o QR: chi ospitava riapre il suo tavolo, gli altri entrano senza passare dalla home */
- else if((!t0||t0===LS.get('sq_hostcode'))&&LS.get('sq_hostcode')&&LS.get('sq_lobby')?.v===3){APP.S=partitaMia();apriLobby(LS.get('sq_hostcode'))}
+ else if((!t0||t0===mio)&&mio&&LS.get('sq_lobby')?.v===3){APP.S=partitaMia();apriLobby(mio)}
  else if(/^[A-Z0-9]{4,6}$/.test(t0)&&!NET.LOCALE)entra(t0);
 }
 if(SQ_APP.pronto)SQ_APP.pronto.then(siediti);else siediti();

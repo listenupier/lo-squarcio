@@ -38,12 +38,6 @@
 @media (hover:hover){.lv4-via:hover{transform:translateX(4px)}}
 
 /* invito, salvataggio e Master: il vecchio pannello resta qui, chiuso */
-.lv4-altro{margin-top:calc(26 * var(--lu));border-top:1px solid rgba(228,218,194,.22);padding-top:10px}
-.lv4-altro>summary{cursor:pointer;font:italic 400 max(13px,calc(19 * var(--lu))) var(--hv-f);color:var(--hv-osso-2);list-style:none}
-.lv4-altro>summary::-webkit-details-marker{display:none}
-.lv4-altro>summary::before{content:"+ "}
-.lv4-altro[open]>summary::before{content:"− "}
-.lv4-altro[open]{background:rgba(11,10,9,.86);padding:10px 12px 14px;margin-left:-12px;margin-right:-12px}
 
 /* telefono orizzontale: la colonna prende più spazio, le aree di tocco restano grandi */
 @media (orientation:landscape) and (max-height:560px){
@@ -56,11 +50,8 @@
 /* la lobby occupa tutto lo schermo e scorre da sola: niente margini del contenitore della pagina */
 :root[data-ui=aaa] .lv4{position:fixed;inset:0;z-index:1;overflow-y:auto;overscroll-behavior:contain}
 :root[data-ui=aaa] .lv4 h1.lv4-tit{font-family:var(--hv-t)!important;font-variant:normal!important;font-feature-settings:normal!important;font-weight:400!important}
-:root[data-ui=aaa] .lv4 .lv4-altro>summary{font-family:var(--hv-f)!important;font-style:italic!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
-:root[data-ui=aaa] .lv4 .lv4-altro>summary>*{display:none}
 @media (orientation:landscape) and (max-height:560px){ .lv4-col{padding-bottom:calc(16px + env(safe-area-inset-bottom))} }
 .lv4-solo{margin-bottom:calc(22 * var(--lu))!important;font-style:italic;color:var(--hv-osso-2)}
-:root[data-ui=aaa] .lv4 .lv4-altro>summary::after{display:none!important}
 
 /* schermi bassi (barre del browser aperte): un posto libero solo, così il pulsante per scendere si vede senza scorrere */
 @media (orientation:landscape) and (max-height:560px){
@@ -121,7 +112,8 @@
  .lv4-riga.libero ~ .lv4-riga.libero{display:none!important}
  .lv4-nota{position:fixed;right:max(64px,env(safe-area-inset-right));bottom:max(52px,env(safe-area-inset-bottom));max-width:34vw;margin:0;text-align:right;z-index:2;text-shadow:0 1px 6px #000}
  .lv4-via{grid-area:via;margin:12px 0 0 -6px;width:min(330px,100%);height:52px;min-height:48px;font-size:20px}
- .lv4-altro{grid-area:altro;margin-top:4px;padding-top:4px;border:0}
+ .lv4-voci{grid-area:altro;margin-top:6px}
+ .lv4-nome{display:none}
 }
 @media (orientation:landscape) and (max-height:560px){
  .lv4-col{grid-template-areas:"tit conto" "lbl copia" "cod copia" "lista lista" "via via" "altro altro"}
@@ -158,5 +150,13 @@
 .qr.mt{display:block;width:min(220px,70%);margin:12px auto;padding:0;border:1px solid #8a7c5f;background:#e4dac2;cursor:zoom-in}
 @media (orientation:landscape) and (max-height:560px){
  .lv4-col{position:relative}
- .lv4-qr{position:static;grid-column:2;grid-row:1/4;justify-self:end;align-self:center;width:92px;min-width:0;margin-right:36px}
+ .lv4-qr{left:calc(100% + 6px);right:auto;top:52px;width:104px;min-width:0} /* accanto alla colonna: non toglie altezza al pulsante per partire */
 }
+
+/* sotto il pulsante: le due cose che si cercano in lobby, impostazioni e uscita */
+.lv4-voci{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:calc(22 * var(--lu))}
+.lv4-voci button{min-height:44px;padding:0;background:none;border:0;color:var(--hv-osso);font:400 max(15px,calc(20 * var(--lu))) var(--hv-f);text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px;cursor:pointer}
+.lv4-voci button:last-child{color:var(--hv-osso-2)}
+.lv4-voci button:focus-visible{outline:2px solid var(--hv-osso);outline-offset:3px}
+.lv4-nome{margin:0 0 calc(18 * var(--lu));font:400 max(15px,calc(22 * var(--lu))) var(--hv-f);color:var(--hv-osso-2);overflow-wrap:anywhere}
+@media (orientation:landscape) and (max-height:560px){.lv4-voci{margin-top:6px}}

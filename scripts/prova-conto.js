@@ -41,7 +41,8 @@ const GIORNO = 864e5;
   const collegato = (p) => attendi(p, () => /Collegato al tavolo/.test(document.querySelector('#stato').textContent));
   // un ospite: prima entra al tavolo, poi crea il suo personaggio e si siede
   const siediti = async (p, codice, nome) => {
-    await p.evaluate((c) => { document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, codice); await collegato(p);
+    if (codice) { await p.evaluate((c) => { document.querySelector('#jc').value = c; document.querySelector('[data-u="entra"]').click(); }, codice); await collegato(p); }
+    else { await tocca(p, '[data-u="nuova"]'); await tavolo(p); } // senza codice: apre lui la lobby
     if (!await p.$('[data-u="nuovo_pg"], [data-u="passo5e:6"]')) await p.evaluate(() => document.querySelector('[data-u="tab:scheda"]').click());
     await p.waitForSelector('[data-u="nuovo_pg"], [data-u="passo5e:6"]', { state: 'attached' });
     await p.evaluate((nome) => { document.querySelector('[data-u="nuovo_pg"]')?.click(); document.querySelector('[data-u="passo5e:6"]').click(); document.querySelector('#pn').value = nome; document.querySelector('[data-u="crea"]').click(); }, nome);
@@ -55,7 +56,7 @@ const GIORNO = 864e5;
   dici('password sbagliata: lo dice in italiano', await attendi(pietro, () => /sbagliata/.test(document.querySelector('.ct-msg').textContent)));
   await pietro.click('[data-c="chiudi"]');
   dici('Pietro crea l\'account', await accedi(pietro, 'pietro@prova.it', true));
-  await creaPg(pietro); dici('Pietro apre il tavolo', await tavolo(pietro));
+  await siediti(pietro, null, 'Borin'); dici('Pietro apre il tavolo', await tavolo(pietro));
   const codice = await mem(pietro, 'sq_hostcode');
   const luca = await telefono('luca'); await accedi(luca, 'luca@prova.it', true);
   await siediti(luca, codice, 'Lyra');
@@ -78,10 +79,9 @@ const GIORNO = 864e5;
   dici('stesso capitolo, stessi eroi, Eco di tutti intatta', JSON.stringify([mezzo.cap, mezzo.eroi, mezzo.san, mezzo.id]) === JSON.stringify([prima.cap, prima.eroi, prima.san, prima.id]), JSON.stringify(mezzo));
   dici('Lyra è sua', mezzo.owner[1] === await mem(luca2, 'sq_dev'));
   await foto(luca2, '4-riaperta');
-  // si gioca: un capitolo avanti, e Luca vota
-  await luca2.evaluate(() => { document.querySelector('#prologo button')?.click(); document.querySelector('[data-u="tab:gioco"]').click(); });
-  await luca2.waitForSelector(`#app [data-a*='"voto"']`, { state: 'attached' });
-  await luca2.evaluate(() => { const s = window.__S; s.c.cap = 3; s.nube = false; document.querySelector(`#app [data-a*='"voto"']`).click(); });
+  // si gioca: un capitolo avanti, e Luca posa il gettone
+  await tocca(luca2, '[data-u="tab:tavolo"]'); await luca2.waitForSelector(`#app [data-a*='"pronto"']`, { state: 'attached' });
+  await luca2.evaluate(() => { const s = window.__S; s.c.cap = 3; s.nube = false; document.querySelector(`#app [data-a*='"pronto"']`).click(); });
   dici('quello che ha giocato è nell\'account', await sulCloud(luca2)); const dopo = await S(luca2);
 
   /* Pietro torna mentre Luca ha ancora il tavolo aperto, poi quando è chiuso */
@@ -100,18 +100,27 @@ const GIORNO = 864e5;
   await pietro3.reload(); await tavolo(pietro3);
   dici('una copia vecchia sul telefono si aggiorna da sola', await attendi(pietro3, () => window.__S && window.__S.c.cap === 3));
 
+  /* il gioco riaperto: si resta nella schermata iniziale, si rientra con un tocco; con il link si entra subito */
+  await pietro3.close(); const p4 = await telefono('pietro4', 15 * GIORNO, pietro3.c); await p4.waitForTimeout(2500);
+  dici('riaperto il gioco si resta nella schermata iniziale, con «Rientra»', await p4.evaluate(() => !!document.querySelector('.hv') && document.querySelector('.pt-vai').textContent === 'Rientra')); await foto(p4, '10-riaperto');
+  await tocca(p4, '.pt-vai'); dici('un tocco e si è di nuovo al tavolo', await tavolo(p4));
+  await tocca(p4, '[data-u="tab:tavolo"]'); await p4.waitForSelector('[data-u="esci"]', { state: 'attached' }); await tocca(p4, '[data-u="esci"]'); await p4.waitForSelector('.pt-riga', { state: 'attached' });
+  await p4.reload(); await p4.waitForTimeout(2500); dici('uscito e ricaricato: si resta fuori', await p4.evaluate(() => !!document.querySelector('.hv')));
+  const cod4 = await mem(p4, 'sq_hostcode'); await p4.goto(U + '?t=' + cod4); dici('con il proprio link si rientra subito', await tavolo(p4));
+  dici('il link non resta nell\'indirizzo', !/t=/.test(p4.url()), p4.url());
+
   /* un estraneo con un account non vede niente */
   const zoe = await telefono('zoe'); await accedi(zoe, 'zoe@prova.it', true); await zoe.waitForTimeout(1500);
   dici('un altro account non vede le partite', await zoe.evaluate(() => !document.querySelector('.pt-riga')));
   /* senza account: due partite sullo stesso telefono, nessuna si perde */
   const senza = await telefono('senza');
-  for (const e of ['Borin', 'Pip']) { await creaPg(senza, e); await tavolo(senza); await senza.waitForTimeout(800); await senza.evaluate(() => document.querySelector('#prologo button')?.click()); await senza.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await senza.waitForSelector('[data-u="chiudi"]', { state: 'attached' }); await tocca(senza, '[data-u="chiudi"]'); await tocca(senza, '[data-u="chiudi"]'); await senza.waitForSelector('.pt-riga', { state: 'attached' }); }
+  for (const e of ['Borin', 'Pip']) { await creaPg(senza, e); await tavolo(senza); await senza.waitForTimeout(800); await senza.evaluate(() => document.querySelector('#prologo button')?.click()); await senza.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await senza.waitForSelector('[data-u="esci"]', { state: 'attached' }); await tocca(senza, '[data-u="esci"]'); await senza.waitForSelector('.pt-riga', { state: 'attached' }); }
   dici('senza account: due partite, tutte e due nell\'elenco', await senza.evaluate(() => document.querySelectorAll('.pt-riga').length === 2)); await foto(senza, '5-senza-account');
   /* si entra a metà partita, senza perderla */
   const nelGioco = async (p, mail, nuovo) => {
-    await p.waitForSelector('#tabs .tab-conto', { state: 'attached' }); await tocca(p, '#tabs .tab-conto'); await p.waitForSelector('dialog.ct');
+    await tocca(p, '#audio'); await tocca(p, '[data-imp="account"]'); await tocca(p, '#impostazioni [data-u="conto"]'); await p.waitForSelector('dialog.ct'); // dalle impostazioni, anche dentro le stanze
     await p.fill('#ct-mail', mail); await p.fill('#ct-pw', 'segreta1'); await p.click(`[data-c="${nuovo ? 'registra' : 'email'}"]`);
-    return attendi(p, () => !document.querySelector('dialog.ct') && !document.querySelector('.tab-conto') && window.__S);
+    return attendi(p, () => !document.querySelector('dialog.ct') && window.__S && (document.querySelector('#impostazioni') || document.querySelector('#audio').click() || 1) && (document.querySelector('[data-imp="account"]').click(), /^Sei /.test(document.querySelector('.im-corpo h3').textContent)));
   };
   const mia = async (p) => { const s = await S(p), d = await mem(p, 'sq_dev'); return s && s.owner.includes(d) ? s : null; };
   const sola = await telefono('sola'); await creaPg(sola); await tavolo(sola); await sola.waitForTimeout(800); await sola.evaluate(() => document.querySelector('#prologo button')?.click()); await sola.waitForTimeout(6000); const s1 = await S(sola);
@@ -120,7 +129,7 @@ const GIORNO = 864e5;
   const terzo = await telefono('terzo'); await accedi(terzo, 'sola@prova.it');
   dici('la partita aperta è salita nell\'account', await attendi(terzo, () => /Giochi Borin/.test(document.querySelector('.pt')?.textContent || '')));
   await sola.waitForTimeout(3000); await foto(sola, '8-dentro-la-partita'); await sola.evaluate(() => document.querySelector('[data-u="tab:tavolo"]').click()); await sola.waitForTimeout(600); await foto(sola, '9-lobby');
-  const sola2 = await telefono('sola2'); await creaPg(sola2, 'Pip', ['razza5e:halfling', 'classe5e:ladro']); await tavolo(sola2); await sola2.waitForTimeout(800); const s2 = await S(sola2);
+  const sola2 = await telefono('sola2'); await siediti(sola2, null, 'Pip'); await tavolo(sola2); await sola2.waitForTimeout(800); const s2 = await S(sola2);
   await sola2.evaluate(() => document.querySelector('#prologo button')?.click());
   await nelGioco(sola2, 'sola@prova.it'); await sola2.waitForTimeout(4000); await tavolo(sola2); const s3 = await mia(sola2);
   dici('secondo telefono, accesso a metà di un\'altra partita: stessa partita e stesso eroe', s3?.id === s2.id && s3.eroi[0] === s2.eroi[0], JSON.stringify(s3));

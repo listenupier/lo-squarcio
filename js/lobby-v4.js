@@ -40,7 +40,7 @@
     return `<section class="lv4" aria-labelledby="lv4-tit">
 ${SCENA}
 <div class="lv4-col">
- <h1 id="lv4-tit" class="lv4-tit">Lobby</h1>
+ <h1 id="lv4-tit" class="lv4-tit">Lobby</h1>${d.nome ? `<p class="lv4-nome">${e(d.nome)}</p>` : ''}
  ${d.codice ? `<p class="lv4-cod-lbl">Codice della partita</p>
  <button type="button" class="lv4-cod" data-u="copialink" aria-label="Codice ${e(d.codice)}: tocca per copiare il link">${codiceSpaziato(d.codice)}</button>` : '<p class="lv4-cod-lbl lv4-solo">Partita su questo telefono</p>'}
  ${d.codice ? `<button type="button" class="lv4-copia" data-u="copialink">Copia codice</button>` : ''}

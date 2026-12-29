@@ -12,3 +12,9 @@ Causa: chi rientrava da un browser senza memoria (quello dentro WhatsApp, una fi
 - **QR**: `js/qr-tavolo.js`; dopo ogni ritocco al disegno lanciare `scripts/prova-qr.js`.
 
 Provato solo con telefoni simulati (3 e 8). Non provato: telefoni veri, reti mobili, iPhone che sospende il gioco.
+
+## Aggiornamento del 29 dic 2026: niente rientro automatico, una pagina di impostazioni
+- Pietro: «ogni volta che entro mi entra automaticamente nell'ultima lobby, ma non dovrebbe essere così». Aprendo il gioco si resta nella schermata iniziale; «Rientra» riporta al tavolo con un tocco.
+- Si torna al tavolo da soli in due casi: con un link o un QR (`?t=`, che poi sparisce dall'indirizzo), oppure se la pagina si è ricaricata da meno di un minuto mentre si giocava (aggiornamento, ingresso nell'account, ricarico per sbaglio). Il segno sta in `sessionStorage` (`segnaSeduto` in js/ui.js, `ricaricoFresco` in js/impostazioni.js).
+- Impostazioni in un posto solo: `js/impostazioni.js` (aspetto) e `datiImpostazioni()` in js/ui.js (dati). Si aprono con `data-u="impostazioni"` o `impostazioni:<voce>`: ingranaggio, schermata iniziale, lobby, menu dello scontro.
+- La voce «Turni» compare da sola quando esistono `C.REGOLE` (`{ chiave: { titolo, nota, voci: [{ v, n }] } }`) e `C.regola(S, chiave)` in js/campagna.js; manda `{ type: 'regola', k, v }`, che solo chi ospita può usare.
