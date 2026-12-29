@@ -70,7 +70,6 @@
 .hv-pop .hv-pennellata{align-self:stretch}
 .hv-sotto{margin:.4em 0 0;font-size:.78em;font-style:italic;color:var(--hv-osso-3)}
 .hv-riga{background:none;border:0;border-bottom:1px solid var(--hv-linea);text-align:left;padding:.35em 0;font-size:.85em;cursor:pointer;min-height:40px}
-.hv-scossa{flex-basis:100%;background:none;border:0;font-size:.7em;font-style:italic;color:var(--hv-osso-3);cursor:pointer;min-height:32px}
 
 /* ingresso: il logo affiora, i volti salgono uno dopo l'altro */
 @media (prefers-reduced-motion:no-preference){
@@ -111,7 +110,6 @@
 :root[data-ui=aaa] .hv summary::before,:root[data-ui=aaa] .hv summary::after{display:none!important;content:none!important}
 :root[data-ui=aaa] .hv summary{font-size:1em!important;color:var(--hv-osso)!important;padding:0 .3em!important;background:none!important;border:0!important}
 :root[data-ui=aaa] .hv .hv-entra>summary{font-size:1em!important;font-style:italic;color:var(--hv-osso-2)!important}
-:root[data-ui=aaa] .hv .hv-scossa{font-size:.7em!important;color:var(--hv-osso-3)!important}
 :root[data-ui=aaa] .hv .hv-pennellata,:root[data-ui=aaa] .hv .hv-link{font-style:italic}
 :root[data-ui=aaa] .hv .hv-link{font-style:normal}
 /* spazio per la testata */
@@ -142,7 +140,6 @@
 :root[data-ui=aaa] body:has(.hv,.lv4,.sk4,.ng) #audio::after,:root[data-ui=aaa] body:has(.hv,.lv4,.sk4,.ng) #audio::before{display:none!important}
 @media (max-aspect-ratio:6/5),(max-width:760px){
  .hv-sfondo::before{height:110px}
- :root[data-ui=aaa] .hv .hv-scossa{display:inline-block;flex-basis:auto;margin-top:.3em;padding:.2em .8em;background:rgba(11,10,9,.78)!important;font-size:.78em!important;color:var(--hv-osso-2)!important}
 }
 :root[data-ui=aaa] body:has(.hv,.lv4,.sk4,.ng) header.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 :root[data-ui=aaa] body:has(.hv,.lv4,.sk4,.ng) #tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -194,8 +191,6 @@
 .hv-cue::before,.hv-cue::after{content:"";display:inline-block;vertical-align:middle;width:2.2em;height:1px;margin:0 .7em;background:var(--hv-linea)}
 :root[data-ui=aaa] .hv .hv-form input{border:1px solid rgba(228,218,194,.45)!important;background:rgba(11,10,9,.55)!important;box-shadow:inset 0 1px 6px rgba(0,0,0,.6)!important}
 :root[data-ui=aaa] .hv .hv-form input:focus-visible{border-color:var(--hv-osso)!important;background:rgba(11,10,9,.75)!important}
-:root[data-ui=aaa] .hv .hv-scossa{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;padding:0 .4em!important}
-:root[data-ui=aaa] .hv .hv-scossa::before,:root[data-ui=aaa] .hv .hv-scossa::after{display:none!important}
 
 /* telefono in orizzontale: tutto in un'altezza di schermo (circa 390 px con le barre del browser) */
 @media (orientation:landscape) and (max-height:560px){
@@ -212,7 +207,6 @@
  .hv-entra>summary{min-height:32px}
  .hv-piede{margin-top:2px;gap:0 .8em}
  .hv-piede>details>summary,.hv-link{min-height:40px}
- .hv-scossa{flex-basis:auto;min-height:40px}
  .hv-ponte{width:38%!important;height:62%!important}
 }
 /* PC: il piede resta dentro lo schermo anche a 1440×810 */
@@ -273,7 +267,6 @@
  .hv .hv-entra{text-align:center}
  .hv .hv-piede{flex-direction:column;align-items:stretch;gap:0;margin-top:auto;padding-top:clamp(8px,1vw,18px)}
  .hv .hv-piede>details>summary,.hv .hv-piede>.hv-link{width:100%;justify-content:center;border-bottom:1px solid var(--hv-linea)}
- .hv .hv-scossa{flex-basis:auto;margin-top:4px}
  .hv .hv-pop{left:auto;right:0}
 }
 /* telefono orizzontale: pannello più stretto, tutto dentro un'altezza */
@@ -284,7 +277,6 @@
  .hv .hv-apri>.hv-form{gap:6px;margin-top:6px}
  .hv .hv-apri>.hv-form .hv-pennellata{font-size:1.15em;padding:.2em}
  .hv .hv-piede>details>summary,.hv .hv-piede>.hv-link{min-height:34px}
- .hv .hv-scossa{min-height:30px}
 }
 @media (min-aspect-ratio:6/5){
  .hv .hv-pannello{align-self:start}
@@ -296,7 +288,6 @@
  .hv .hv-pannello{margin-top:58px;padding:8px 12px}
  .hv .hv-piede{margin-top:8px;padding-top:0}
  .hv .hv-piede>details>summary,.hv .hv-piede>.hv-link{min-height:32px}
- .hv .hv-scossa{min-height:28px;margin-top:2px}
 }
 
 /* PC: niente vuoto sotto i volti. Colonna sinistra e pannello centrati in altezza, volti più grandi */
