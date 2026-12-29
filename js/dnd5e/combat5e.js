@@ -877,6 +877,7 @@
     allinea(s);
     const chi = attivo(s);
     const r = eseguiAzione(s, mossa, opts);
+    if (r.ok && s.esplora && (mossa.tipo === 'attacca' || SR.rumorosa(mossa))) ES.rompe(s, chi, r.eventi, { emetti });
     if (r.ok && chi && SR.rumorosa(mossa, (chi.attacchi || []).find((a) => a.id === mossa.attacco) || (chi.attacchi || [])[0]) && SR.rumore(s, chi)) {
       emetti(s, r.eventi, { tipo: 'tratto', id: chi.id, parola: 'ti sentono', testo: `Hanno sentito ${chi.nome}: ora vanno da quella parte.` });
     }

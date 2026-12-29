@@ -86,6 +86,10 @@ const PERSONA = (seme) => {
     if (corri) return su({ x: corri.x, y: corri.y });
     const fuga = s.esplora && (window.SQ_ESPLORA5E.passo(s) || {}).tipo === 'arriva'; // quando si deve scappare si scappa: chi non è ancora arrivato si muove prima di colpire
     if (bersaglio && !(fuga && !gia['via' + g + s.round] && (gia['via' + g + s.round] = 1) && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0)) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
+    /* dove si arriva a piedi adesso: una cosa dietro una porta che si è richiusa non è una meta, prima si riapre la porta */
+    const piedi = new Set([me.x + ',' + me.y]), onda = [[me.x, me.y]];
+    if (s.esplora) while (onda.length) { const [x, y] = onda.pop(); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const h = (x + i) + ',' + (y + j); if ((s.mappa.celle[y + j] || [])[x + i] === 0 && !piedi.has(h)) { piedi.add(h); onda.push([x + i, y + j]); } } }
+    const ciSiArriva = (o) => o.celle.some((c) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => piedi.has((c.x + i) + ',' + (c.y + j)))));
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
     if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {
       const E5 = window.SQ_ESPLORA5E, su1 = (o) => o.celle.some((c) => c.x === me.x && c.y === me.y), qui = gruppo.filter((o) => (o.tipo === 'arrivo' ? su1(o) : E5.accanto(me, o.celle)));
@@ -95,7 +99,7 @@ const PERSONA = (seme) => {
       for (const o of qui) if (tocca(`[data-u="s5e:${o.tipo === 'porta' ? 'por' : o.tipo === 'scelta' ? 'sce' : 'esa'}:${o.id}${o.tipo === 'scelta' ? ':' + dado(4, k) : ''}"]`)) { conta[o.tipo === 'porta' ? 'porte' : 'cose']++; return; }
       if (qui.some((o) => o.tipo !== 'porta')) break; // gli serve un'azione del prossimo giro: aspetta lì, non va avanti e indietro
       /* una porta può sbattere alle spalle: se sei tocchi non lo muovono, quella meta è chiusa fuori e si passa alla prossima */
-      const prova = (q) => `ferma${s.round}${me.x},${me.y}${q.tipo}${q.id}`, o = gruppo.filter((q) => !qui.includes(q) && (gia[prova(q)] || 0) < 6).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
+      const prova = (q) => `ferma${s.round}${me.x},${me.y}${q.tipo}${q.id}`, o = gruppo.filter((q) => !qui.includes(q) && ciSiArriva(q) && (gia[prova(q)] || 0) < 6).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
       if (o && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) {
         /* un arrivo è una zona: si va sulla sua casella libera più vicina, un passo alla volta se è lontana */
         const libera = o.tipo === 'arrivo' && o.celle.filter((c) => !Object.values(s.creature).some((x) => x.x === c.x && x.y === c.y)).sort((q, r) => G.distanza(q, me) - G.distanza(r, me))[0];
