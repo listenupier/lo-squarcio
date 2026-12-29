@@ -12,6 +12,9 @@
     sacchi: [['sacco', -0.2, -0.24, 0, 84, 1.05], ['sacco', 0.22, -0.22, 0, 98, 1.05], ['sacco', -0.2, 0.16, 0, 12], ['sacco', 0, -0.22, 0.14, 78, 1.05], ['sacco', -0.2, -0.06, 0.14, 20], ['sacco', -0.02, -0.18, 0.28, 100], ['secchio', 0.26, 0.24, 0, -12, 0.8]],
     registri: [['scaffale', -0.66, -0.26], ['scaffale', 0, -0.26], ['scaffale', 0.66, -0.26], ['libri', -0.66, -0.24, 0.03, 0, 0.66], ['libri', -0.66, -0.24, 0.35, 0, 0.66], ['libri', -0.66, -0.24, 0.67, 0, 0.66], ['libri', 0, -0.24, 0.19, 0, 0.66], ['libri', 0, -0.24, 0.51, 0, 0.66], ['libri', 0.66, -0.24, 0.03, 0, 0.66], ['libri', 0.66, -0.24, 0.19, 0, 0.66], ['libri', 0.66, -0.24, 0.51, 0, 0.66], ['libri', 0.66, -0.24, 0.67, 0, 0.66],
       ['cassetta', -0.3, 0.16, 0, 80, 0.9], ['libri', -0.3, 0.16, 0.18, 8, 0.5], ['libri', 0.34, 0.24, 0, 24, 0.6], ['libri', 0.62, 0.12, 0, -70, 0.5]],
+    libreria: [['scaffale', 0, -0.26, 0, 0, 1.1], ['libri', 0, -0.24, 0.04, 0, 0.8], ['libri', 0, -0.24, 0.42, 0, 0.8], ['libri', 0.22, 0.24, 0, 30, 0.5]],
+    scrivania: [['tavolo', 0, 0.02, 0, 0, 1.15], ['candela', 0.36, -0.1, 0.32, 0, 0.8], ['libri', 0.12, 0.02, 0.32, 14, 0.45]],
+    monete: [['cassa', 0, 0, 0, 12, 0.9]],
     cassa: [['forziere', 0, 0, 0, 10]],
     armadio: [['armadio', 0, -0.2, 0, 0], ['secchio', 0.32, 0.28, 0, 30, 0.72]],
     specchio: [['specchio', 0, -0.2, 0.02, 0, 1, -7]],
@@ -39,7 +42,7 @@
   function elenco(mappa, L, l) {
     const X = (x) => x - (mappa.cols - 1) / 2, Z = (y) => y - (mappa.rows - 1) / 2, out = [], prese = new Set();
     const note = (q) => E3().nota(l, mappa.stanze, q.x, q.y);
-    for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), ...(L.enigmi || []).filter((q) => q.forma), L.meta, L.botola].filter(Boolean)) {
+    for (const p of E3().COSE(L)) {
       const q = p.celle || [p];
       for (const k of q) prese.add(k.x + ',' + k.y);
       if (!RICETTE[p.forma] || !note(q[0]) || (l.coperte || []).includes(p.id)) continue;

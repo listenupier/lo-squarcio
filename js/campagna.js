@@ -310,7 +310,8 @@ C.aiPersona=(nome,S)=>{
 /* ---------- flusso ---------- */
 function vaiA(S,dest){
  const c=S.c;c.esito=null;c.voti={};c.votoT=0;
- if((!dest||dest==='continua')&&c.ripresa){dest=c.ripresa;c.ripresa=null} /* finita la parentesi (evento, scena personale, reperto) si riprende il copione */
+ if((!dest||dest==='continua')&&c.inCoda&&C.SCENE[c.inCoda]){dest=c.inCoda;c.inCoda=null}
+ else if((!dest||dest==='continua')&&c.ripresa){dest=c.ripresa;c.ripresa=null} /* finita la parentesi (evento, scena personale, reperto) si riprende il copione */
  if(!dest||dest==='continua'){
   const ev=c.inStanza;c.inStanza=null;c.scena=null;c.fase='gioco';
   if(ev&&S.stanza){S.stanza.risolta=true;S.fase='stanza'}
@@ -320,10 +321,21 @@ function vaiA(S,dest){
  if(dest==='fine_campagna'&&C.CAP[c.cap+1])return fineCapitolo(S);
  if(dest==='fine_campagna'){c.fase='epilogo';c.scena=null;_.log(S,'Fine della campagna.','morte','');return}
  if(!C.SCENE[dest]){_.log(S,'(scena mancante: '+dest+')','mst','');return vaiA(S,'continua')}
+ if(entraNelLuogo(S,dest))return;
  if(C.SCENE[dest].log?.scoperto){c.saputo=c.saputo||[];if(!c.saputo.some(x=>x[1]===dest))c.saputo.push([c.cap,dest])} // per il Diario: resta dopo la fine del capitolo
  c.scena=dest;c.fase='scena';c.lettore++;c.percorso=(c.percorso||[]).concat(dest).slice(-40);
  const sc=C.SCENE[dest];_.flash(S,{k:'scena',tit:sc.titolo,vis:sc.vis});
 }
+/* Le scene con «dentro» non si mostrano: aprono il loro luogo a stanze (js/content/esplora_v2.js, STORIA). Chi è già in una scena salvata la finisce com'era. */
+function entraNelLuogo(S,dest){
+ const c=S.c,d=C.SCENE[dest].dentro,m=membri(S);if(!d||!m.length||!m.every(p=>p.v5e&&p.stats))return false;
+ c.saputo=c.saputo||[];for(const id of d.copre)if(C.SCENE[id]?.log?.scoperto&&!c.saputo.some(x=>x[1]===id))c.saputo.push([c.cap,id]);
+ c.percorso=(c.percorso||[]).concat(d.copre).slice(-40);
+ c.ritorno={cap:c.cap,scontro:d.scontro.slice(),variante:{tipo:'esplora',luogo:d.luogo,nemiciInMeno:0,richiami:[...(CONS?CONS.richiami(dest,r=>C.requisito(S,r)):[]),...(C.SCENE[dest].seguiti||[]).filter(x=>C.requisito(S,x.req)).map(x=>x.testo)].slice(0,3).map(t=>C.testo(S,t)),testo:C.testo(S,C.SCENE[dest].testo)},vai:d.vai,volte:0,da:dest,alleato:null};
+ avviaScontro(S);return true;
+}
+/* per le prove (?demo=scena&id=...): apre subito il luogo di una scena */
+C.apriLuogo=(S,id)=>{S.c.cap=Math.max(0,C.CAP.findIndex(x=>x.id===C.SCENE[id].cap));return entraNelLuogo(S,id)};
 /* Scontro nato da una scena. c.ritorno lo ricorda: dopo una sconfitta si riprova questo, non tutto il capitolo.
    Dalla seconda sconfitta di fila il gruppo sa cosa aspettarsi: un nemico in meno e un po' meno vita (mai un muro). */
 function avviaScontro(S){
@@ -672,7 +684,9 @@ C.applica=(S,a,ctx)=>{
  if(!S.combat&&!S.combat5e){
   if(c.onoreCaduta){c.fase='epilogo';c.scena=null;c.esito=null;c.dopo=null;c.ritorno=null;c.voti={}} // Onore: la disfatta chiude, il copione non riprende
   else if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
-  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null,dono=vinto&&(donoDi(S)||(eCapo(S)?null:ritrovamento(S)));c.dopo=null;c.ritorno=null;if(dono)c.ripresa=d;vaiA(S,dono||d);
+  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null,stanze=(c.ritorno?.variante||{}).tipo==='esplora',capo=vinto&&donoDi(S),arma=vinto&&(!eCapo(S)||stanze&&capo)?ritrovamento(S):null,dono=capo||arma;c.dopo=null;c.ritorno=null;if(dono)c.ripresa=d;
+   if(capo&&arma)c.inCoda=arma; /* un luogo a stanze racconta anche lo scontro di prima del capo: l'arma che si trovava lì viene subito dopo il reperto */
+   vaiA(S,dono||d);
    if(vinto&&S.flash&&S.flash!==vinto)S.flash.vinto=vinto.sub} // il titolo della scena dopo non cancella la vittoria
   else if(c.fase==='gioco'&&S.stanza?.risolta)dopoStanza(S);
  }

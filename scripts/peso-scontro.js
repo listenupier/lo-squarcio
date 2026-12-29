@@ -1,5 +1,5 @@
 /* Peso degli scontri 3D: memoria video, scaricamento e memoria che resta a scontro chiuso, otto eroi, finto telefono.
-   Uso: node scripts/peso-scontro.js <nome foto> <quanti scontri> <strati, da 0: 0,1,2>   (CHI=1 dice da dove viene ogni immagine; foto in /tmp/peso) */
+   Uso: node scripts/peso-scontro.js <nome foto> <quanti scontri> <strati, da 0: 0,1,2>   (CHI=1 dice da dove viene ogni immagine; LUOGO=c01_haldrim pesa un luogo a stanze; foto in /tmp/peso) */
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const R=process.env.REPO||path.join(__dirname,'..'),T={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',json:'application/json',webp:'image/webp',png:'image/png',woff2:'font/woff2'};
 const O=process.argv[2]||'a',GIRI=+process.argv[3]||3,STR=(process.argv[4]||'0').split(',').map(Number);let rete={};
@@ -30,8 +30,8 @@ const EROI=[['umano','guerriero','m','armatura_piastre'],['tabaxi','ranger','f']
  await p.route(/board3d\.js/,async r=>{const s=await r.fetch();r.fulfill({response:s,body:(await s.text()).replace('mediana <= LENTO_MS','true')})});
  await p.goto(U);await p.waitForTimeout(2500);rete={};
  for(let g=0;g<GIRI;g++){const st=STR[g%STR.length];
-  await p.evaluate(([E,st,g])=>{const S=__A.S,own=S.__own||(S.__own=Object.values(S.pgs)[0].owner);if(!g){S.pgs={};__A.miei={};E.forEach(([razza,classe,ge,arm],i)=>{const q=SQ_RULES5E.creaEroe({id:'d'+i,owner:own,nome:'E'+i,razza,classe});Object.assign(q,{v5e:true,genere:ge,livello:5,gilda:'cavatore',zaino:[],creato:true});if(arm)q.armatura=arm;q.hpMax=q.hp=SQ_RULES5E.hpMax(q);S.pgs[q.id]=q;__A.miei[q.id]=q});S.membri=Object.keys(S.pgs)}
-   S.c.fase='gioco';S.c.scena=null;S.strato=st;const N={0:['harkul','sodd','veyrn'],1:['marchak','ombrell','sivane'],2:['isvar','pellun','sarvik']}[st]||['harkul','sodd'];S.combat5e=SQ_LIVE5E.avvia(S,N.map(x=>[x]),'scena',{seed:5});__A.inNegozio=false;__A.tab='gioco';__r()},[EROI,st,g]);
+  await p.evaluate(([E,st,g,LUOGO])=>{const S=__A.S,own=S.__own||(S.__own=Object.values(S.pgs)[0].owner);if(!g){S.pgs={};__A.miei={};E.forEach(([razza,classe,ge,arm],i)=>{const q=SQ_RULES5E.creaEroe({id:'d'+i,owner:own,nome:'E'+i,razza,classe});Object.assign(q,{v5e:true,genere:ge,livello:5,gilda:'cavatore',zaino:[],creato:true});if(arm)q.armatura=arm;q.hpMax=q.hp=SQ_RULES5E.hpMax(q);S.pgs[q.id]=q;__A.miei[q.id]=q});S.membri=Object.keys(S.pgs)}
+   S.c.fase='gioco';S.c.scena=null;S.strato=st;const N={0:['harkul','sodd','veyrn'],1:['marchak','ombrell','sivane'],2:['isvar','pellun','sarvik']}[st]||['harkul','sodd'];S.combat5e=SQ_LIVE5E.avvia(S,N.map(x=>[x]),'scena',{seed:5,...(LUOGO?{variante:{tipo:'esplora',luogo:LUOGO}}:{})});__A.inNegozio=false;__A.tab='gioco';__r()},[EROI,st,g,process.env.LUOGO||'']);
   await p.waitForTimeout(+process.env.ATT||30000);await p.evaluate(()=>{document.querySelector('#ov.on')?.click();const v=[...document.querySelectorAll('button')].find(e=>/Basta consigli/.test(e.innerText));v&&v.click()});await p.waitForTimeout(6000);
   await p.evaluate(()=>{__gl.tri=0;__gl.dis=0});console.log('scontro',g+1,'strato',st+1,JSON.stringify(await p.evaluate(()=>__conto()),null,1));
   console.log(' rete KB',Object.entries(rete).filter(x=>x[1]>50000).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(v/1024|0)).join(', '));rete={};

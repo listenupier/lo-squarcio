@@ -615,7 +615,7 @@
         const q = inquadrato();
         let z = S4().zoomAdatto(asp, frustumSize, q.cols, q.rows, state.giro, state.margini, CAMPO, inclina());
         // un luogo a stanze tutto scoperto non sta su un telefono: le caselle restano grandi quanto un dito e la vista segue chi tocca
-        if (aStanze() && telefonoSdraiato()) z = Math.max(z, Math.min(CASELLA_DITO, h * 0.16) * frustumSize / h);
+        if (aStanze() && telefonoSdraiato()) z = Math.max(z, Math.min(state.luogo.scoperte.length > 1 ? CASELLA_DITO : CASELLA_DITO * 1.2, h * 0.19) * frustumSize / h); // con una stanza sola ci si avvicina: attorno è tutto nero
         state.ingrandita = (h * z) / frustumSize < 62 ? 1.14 : 1; // caselle piccole (telefono): figure un po' più grandi
         return z;
       }
@@ -799,6 +799,7 @@
           corpo.manca.forEach((m) => (corpo.sinistra === 'scudo' ? root.SQ_SCUDO3D.matrice(sk, corpo.chi, m.matrix.elements) : K.matriceArma(sk, corpo.chi, 'S', 1 / corpo.chi.metri, m.matrix.elements)));
           if (corpo.corda) tendiCorda(corpo, sk, posa.corpo || {});
         } else f.children.forEach((m) => { m.rotation.y = g + entry.verso * 0.5; });
+        if (entry.ombraVera) entry.ombraVera.visible = !entry.token.senzaOmbra;
         if (entry.ombraVera) {
           const a = S.assi(g);
           f.updateMatrix();
@@ -886,7 +887,8 @@
     function guardaAvversario(entry, tok) {
       let meta = null, vicino = Infinity;
       for (const t of state.tokens) {
-        if ((t.tipo === 'mostro') === (tok.tipo === 'mostro') || t.hp <= 0) continue;
+        if (tok.tipo === 'png' ? t.tipo !== 'pg' : (t.tipo === 'mostro') === (tok.tipo === 'mostro')) continue; // chi è lì per parlare guarda l'eroe più vicino
+        if (t.hp <= 0) continue;
         const dist = Math.hypot(t.x - tok.x, t.y - tok.y);
         if (dist < vicino) { vicino = dist; meta = t; }
       }
@@ -973,10 +975,10 @@
       const chi = noto || (cosa && P.nome(cosa));
       if (!K || !chi || senza3d.has('corpo/' + chi)) return false;
       const misure = mostro || noto ? null : root.SQ_RICETTA3D.ricetta(aspetto).corpo, alto = mostro ? mostro.alto : noto ? d.alto : misure.alto, largo = (misure && misure.largo) || 1;
-      const arma = K.armaDi(aspetto.arma), Z = root.SQ_SCUDO3D, sin = Z && root.SQ_RICETTA3D ? (root.SQ_RICETTA3D.ricetta(aspetto) || { mani: {} }).mani.sinistra : null, scudo = sin && sin.id === 'scudo' ? Z.forma(aspetto.classe, aspetto.armatura) : '';
+      const arma = K.armaDi(aspetto.arma), Z = root.SQ_SCUDO3D, sin = Z && root.SQ_RICETTA3D && !aspetto.disarmato ? (root.SQ_RICETTA3D.ricetta(aspetto) || { mani: {} }).mani.sinistra : null, scudo = sin && sin.id === 'scudo' ? Z.forma(aspetto.classe, aspetto.armatura) : '';
       const T = root.SQ_TENUTA3D, tiene = mostro || !T ? '' : T.tenuta(K.baseDi(arma.id)), conArco = tiene === 'arco';
       const altra = conArco ? null : sin && !scudo && K.armaDi(sin).id === sin.id ? K.armaDi(sin) : null; // la seconda arma si vede solo quando ha il suo modello
-      const chiave = ['corpo3d', chi, alto, largo, arma.id, arma.grado, arma.tempra, scudo, altra ? altra.id + altra.grado + altra.tempra : ''].join('/');
+      const chiave = ['corpo3d', aspetto.disarmato ? 'mani' : '', chi, alto, largo, arma.id, arma.grado, arma.tempra, scudo, altra ? altra.id + altra.grado + altra.tempra : ''].join('/');
       if (entry.chiaveFigura === chiave) { cerchioSopra(entry, Boolean(mostro && mostro.basso)); return true; }
       entry.chiaveFigura = chiave;
       Promise.all([cosa ? P.carica(cosa) : K.carica(chi), mostro ? null : K.caricaArma(arma.id, arma.grado), scudo && !conArco ? Z.carica(scudo) : altra ? K.caricaArma(altra.id, altra.grado) : null]).then(([dati, ferro, ferro2]) => {
@@ -1001,7 +1003,7 @@
           if (arma.grado > 1 && !rifatta) pezzi.push(new THREE.Mesh(tieni('lumite3d/' + arma.id + '/' + arma.grado, () => K.geometriaArma(THREE, ferro, nomiArma.slice(2))), new THREE.MeshBasicMaterial({ color: K.TEMPRE[arma.tempra] || K.TEMPRE.nuda, transparent: true, side: THREE.DoubleSide })));
           return { pezzi, ombra: new THREE.Mesh(gArma, nero()) };
         };
-        const { pezzi, ombra: ombraArma } = mostro || conArco ? { pezzi: [], ombra: null } : inMano(arma, ferro);
+        const { pezzi, ombra: ombraArma } = mostro || conArco || aspetto.disarmato ? { pezzi: [], ombra: null } : inMano(arma, ferro);
         // la sinistra: lo scudo legato all'avambraccio, o la seconda arma leggera
         let manca = null, corda = null;
         if (conArco) { // l'arco sta nella sinistra; ogni pedina ha la sua corda, che segue la destra, e una freccia
@@ -2368,7 +2370,7 @@
         if (entry.punta) {
           // v4: chi è di turno ha l'anello acceso e la punta sopra la testa, gli altri un filo spento
           entry.punta.visible = Boolean(tok.turno);
-          entry.ring.material.opacity = tok.turno ? 1 : tok.tipo === 'mostro' ? 0.8 : 0.42;
+          entry.ring.material.opacity = tok.turno ? 1 : tok.tipo === 'mostro' ? 0.8 : tok.tipo === 'png' ? 0 : 0.42;
           entry.alone.material.color.setHex(tok.tipo === 'mostro' ? S4().COLORI.rossoVivo : 0xfff8ea);
         }
         if (tok.turno && torcia.parent !== entry.root) entry.root.add(torcia);

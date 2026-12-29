@@ -319,6 +319,14 @@
       const passi = CB.passiDisponibili(s, c), raggiunte = G.raggiungibili(s.mappa, lista(demo), c, passi);
       let fatto = false;
       for (const gruppo of ES.mete(s)) {
+        if (gruppo[0] && gruppo[0].tipo === 'arrivo') { // ci si deve stare sopra
+          const li = (q) => gruppo[0].celle.some((z) => z.x === q.x && z.y === q.y);
+          if (li(c)) break;
+          const tutte = G.raggiungibili(s.mappa, lista(demo), c, 999), fine = [...tutte].map(([k, v]) => { const [x, y] = k.split(',').map(Number); return { x, y, costo: v.costo }; }).filter(li).sort((a, b) => a.costo - b.costo)[0];
+          const via = fine ? G.percorso(tutte, fine) : [], q = via.slice().reverse().find((z) => raggiunte.has(G.chiave(z.x, z.y)));
+          if (q) { fatto = fai({ tipo: 'muovi', a: { x: q.x, y: q.y } }); break; }
+          continue;
+        }
         const qui = gruppo.find((o) => ES.accanto(c, o.celle) && s.turno.azione);
         if (qui && qui.tipo === 'porta' && s.turno.azioni > 1 && ES.gesti(s, c).some((g) => g.tipo === 'origlia' && g.id === qui.id)) fai({ tipo: 'origlia', id: qui.id });
         if (qui) { fatto = fai(qui.tipo === 'porta' ? { tipo: 'apri', id: qui.id } : qui.tipo === 'persona' ? { tipo: 'parla', id: qui.id, via: qui.domande[0].i } : { tipo: 'esamina', id: qui.id, ...(qui.tipo === 'scelta' ? { via: 0 } : {}) }); break; }
@@ -960,7 +968,7 @@
         const si = puoGesto && (o.tipo !== 'meta' || o.pronta);
         if (o.tipo === 'punto') out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: `con calma: ${perCento(ES.probabile(c, o, s))}` }, { k: 'fre:' + o.id, n: 'Rovista in fretta', ok: si, luogo: true, d: `sicuro, ma allarme +${RO.ha(s, c, 'piano') ? 1 : 2}` });
         else if (o.tipo === 'enigma') { const n = passiEnigma(s, c, o); out.unshift({ k: 'eni:' + o.id, n: n ? 'Torna al rompicapo' : o.cominciato ? 'Riprendi il rompicapo' : 'Risolvi il rompicapo', ok: Boolean(n || puoGesto), luogo: true, d: `${n || EN.passi(c, o.ab)} mosse: ${o.dice}` }); }
-        else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: puoGesto, luogo: true, d: v.d })));
+        else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ v, i })).filter(({ v }) => !v.solo || ES.viaPer(s, c, { solo: v.solo })).map(({ v, i }) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: puoGesto && ES.viaPer(s, c, v), luogo: true, d: v.prova ? `${D5I.ABILITA[v.prova.ab].nome} ${perCento(ES.probabile(c, { ab: v.prova.ab, cd: v.prova.cd, celle: o.celle }))}: ${v.d}` : v.d })));
         else if (o.tipo === 'persona') out.unshift(...o.domande.map((q) => ({ k: `dom:${o.id}:${q.i}`, n: q.n, ok: puoGesto, luogo: true, d: q.d })));
         else out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: o.breve });
       }

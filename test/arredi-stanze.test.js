@@ -26,7 +26,7 @@ test('nelle stanze chiuse non c\'è niente; le caselle piene hanno il loro ripar
   assert.equal(V.elenco(mappa, L, stato([])).length, 0);
   const una = V.elenco(mappa, L, stato(['a'])), z0 = 7 - (mappa.rows - 1) / 2;
   assert.ok(una.length && una.every((c) => c.z >= z0 && c.x < 5 - (mappa.cols - 1) / 2 + 0.01));
-  const cose = V.elenco(mappa, L, stato(tutte)), prese = new Set([...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), ...(L.enigmi || []).filter((q) => q.forma), L.meta, L.botola].filter(Boolean).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
+  const cose = V.elenco(mappa, L, stato(tutte)), prese = new Set(require('../js/esplora3d.js').COSE(L).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
   let piene = 0;
   mappa.celle.forEach((r, y) => r.forEach((v, x) => { if (v === 1 && /[a-z]/.test(mappa.stanze[y][x]) && !prese.has(x + ',' + y)) piene++; }));
   assert.equal(cose.filter((c) => c.riparo).length, piene);

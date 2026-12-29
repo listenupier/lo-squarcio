@@ -69,15 +69,21 @@ const PERSONA = (seme) => {
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
     if (s.esplora && tocca('[data-u^="s5e:pie:"]')) { conta.pieni = (conta.pieni || 0) + 1; return; } // il colpo pieno si sceglie subito
     if (s.esplora && gia.ind !== g && tocca('[data-u="s5e:ind:"]')) { gia.ind = g; conta.indizi++; return; } // un indizio del gruppo salva la prova appena mancata
-    if (bersaglio) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
+    const fuga = s.esplora && (window.SQ_ESPLORA5E.passo(s) || {}).tipo === 'arriva'; // quando si deve scappare si scappa: chi non è ancora arrivato si muove prima di colpire
+    if (bersaglio && !(fuga && !gia['via' + g + s.round] && (gia['via' + g + s.round] = 1) && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0)) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
     if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {
-      const E5 = window.SQ_ESPLORA5E, qui = gruppo.filter((o) => E5.accanto(me, o.celle));
+      const E5 = window.SQ_ESPLORA5E, su1 = (o) => o.celle.some((c) => c.x === me.x && c.y === me.y), qui = gruppo.filter((o) => (o.tipo === 'arrivo' ? su1(o) : E5.accanto(me, o.celle)));
       for (const o of qui) if (o.tipo === 'persona' && s.turno.azione && tocca(`[data-u="s5e:dom:${o.id}:${dado(2, g)}"]`)) { conta.domande++; return; }
-      for (const o of qui) if (tocca(`[data-u="s5e:${o.tipo === 'porta' ? 'por' : o.tipo === 'scelta' ? 'sce' : 'esa'}:${o.id}${o.tipo === 'scelta' ? ':' + dado(2, k) : ''}"]`)) { conta[o.tipo === 'porta' ? 'porte' : 'cose']++; return; }
+      for (const o of qui) if (tocca(`[data-u="s5e:${o.tipo === 'porta' ? 'por' : o.tipo === 'scelta' ? 'sce' : 'esa'}:${o.id}${o.tipo === 'scelta' ? ':' + dado(4, k) : ''}"]`)) { conta[o.tipo === 'porta' ? 'porte' : 'cose']++; return; }
       if (qui.some((o) => o.tipo !== 'porta')) break; // gli serve un'azione del prossimo giro: aspetta lì, non va avanti e indietro
       const o = gruppo.filter((q) => !qui.includes(q)).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
-      if (o && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) return su({ x: o.celle[0].x, y: o.celle[0].y });
+      if (o && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) {
+        /* un arrivo è una zona: si va sulla sua casella libera più vicina, un passo alla volta se è lontana */
+        const libera = o.tipo === 'arrivo' && o.celle.filter((c) => !Object.values(s.creature).some((x) => x.x === c.x && x.y === c.y)).sort((q, r) => G.distanza(q, me) - G.distanza(r, me))[0];
+        const c = libera ? mv.find((q) => q.x === libera.x && q.y === libera.y) || mv.slice().sort((q, r) => G.distanza(q, libera) - G.distanza(r, libera))[0] : o.celle[0];
+        if (c) return su({ x: c.x, y: c.y });
+      }
     }
     // i gesti dei luoghi a stanze: uno a caso fra quelli proposti (sbarra la porta solo chi è malconcio, se no chiude fuori i compagni), una volta per turno, come farebbe chi li prova
     const ges = s.turno.azione && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter((e) => vede(e) && (!/sbarra/.test(e.dataset.u) || me.hp < me.hpMax / 2)); gia['ges' + g] = 1;

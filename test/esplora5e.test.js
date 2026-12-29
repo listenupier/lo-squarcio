@@ -32,15 +32,17 @@ test('ogni luogo è disegnato bene: righe pari, porte fra due stanze, punti su u
     const porte = ES.porteDi(m);
     assert.equal(new Set(porte.map((p) => p.id)).size, porte.length);
     for (const p of porte) assert.equal(new Set(p.tra).size, 2, `${id}: porta ${p.id}`);
-    for (const p of [...L.punti, ...(L.persone || [])]) for (const q of p.celle || [p]) assert.match(L.pianta[q.y][q.x], /[A-Z]/, `${id}: ${p.id}`);
-    for (const q of L.meta.celle) assert.match(L.pianta[q.y][q.x], /[A-Z]/);
+    for (const p of [...(L.punti || []), ...(L.persone || [])]) for (const q of p.celle || [p]) assert.match(L.pianta[q.y][q.x], /[A-Z]/, `${id}: ${p.id}`);
+    for (const q of L.meta ? L.meta.celle : []) assert.match(L.pianta[q.y][q.x], /[A-Z]/);
     for (const k of new Set(m.stanze.flat().filter((x) => /[a-z]/.test(x)))) assert.ok(L.stanze[k], `${id}: stanza ${k}`);
-    assert.equal(m.celle[L.botola.y][L.botola.x], 0);
+    m.stanze.forEach((r, y) => r.forEach((k, x) => { for (const [a, b] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) { const q = (m.stanze[y + b] || [])[x + a]; if (/[a-z]/.test(k) && /[a-z]/.test(q || '') && !m.celle[y][x] && !m.celle[y + b][x + a]) assert.equal(k, q, `${id}: da ${x},${y} si passa a ${x + a},${y + b} senza porta`); } }));
+    if (L.botola) assert.equal(m.celle[L.botola.y][L.botola.x], 0);
+    assert.ok(L.meta || (L.passi && L.passi.length), `${id}: serve uno scopo`);
     assert.ok(m.spawnPg.length >= 8, 'ci stanno otto eroi');
     for (const p of porte) m.celle[p.y][p.x] = 0;
     const da = { id: 'x', ...m.spawnPg[0], lato: 'pg' }, vie = G.raggiungibili(m, [], da, 999);
     m.celle.forEach((r, y) => r.forEach((v, x) => { if (v === 0 && (x !== da.x || y !== da.y)) assert.ok(vie.has(`${x},${y}`), `${id}: ${x},${y} non si raggiunge`); }));
-    for (const p of L.punti) assert.ok(ES.accanto && [...vie.keys()].some((k) => { const [x, y] = k.split(',').map(Number); return ES.accanto({ x, y }, p.celle || [p]); }), `${id}: ${p.id}`);
+    for (const p of [...(L.punti || []), ...(L.scelte || [])]) assert.ok(ES.accanto && [...vie.keys()].some((k) => { const [x, y] = k.split(',').map(Number); return ES.accanto({ x, y }, p.celle || [p]); }), `${id}: ${p.id}`);
   }
 });
 
@@ -150,8 +152,8 @@ test('giocato da solo dal gioco si arriva in fondo da uno a otto eroi, anche rip
 });
 
 test('una scelta sulla mappa costa, si fa una volta sola, e lascia un segno che torna nel racconto', () => {
-  const testi = require('../js/content/conseguenze_v2.js').TESTI;
-  for (const x of require('../js/content/esplora_v2.js').segni()) assert.ok(testi.some((t) => t.req.segno === x), x + ' non torna da nessuna parte');
+  const testi = [...require('../js/content/conseguenze_v2.js').TESTI, ...require('../js/content/luoghi_v2.js').poi('testi'), ...require('../js/content/indole_v2.js').RICORDI.map((r) => ({ req: { segno: r.segno } })), ...require('../js/content/bivi_v2.js').PESI.map((p) => ({ req: p.se || {} }))];
+  for (const x of require('../js/content/esplora_v2.js').segni()) assert.ok(testi.some((t) => (t.req || {}).segno === x), x + ' non torna da nessuna parte');
   for (const via of [0, 1]) {
     const s = partita(2).combat5e.scontro, e = s.esplora;
     e.scoperte.push('c', 'd'); e.nascosti = { f: e.nascosti.f || [] };

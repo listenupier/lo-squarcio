@@ -4,7 +4,8 @@ const {scene}=require('../scripts/controlla-contenuti.js').carica();
 const SQ=require('../js/rules.js'),C=require('../js/campagna.js'),R5=require('../js/dnd5e/rules5e.js'),D=require('../js/dnd5e/data5e.js'),K=require('../js/content/confidenze_v2.js'),SG=require('../js/segreti.js'),RP=require('../js/dnd5e/reperti5e.js'),CR=require('../js/dnd5e/creatura5e.js');
 const di=id=>Object.values(scene).find(s=>s.id===id);
 function tavolo(n=4){const S=C.nuova('Segreti');['muro','corda','ombra','scintilla','muro','corda','ombra','scintilla'].slice(0,n).forEach((a,i)=>{const p=R5.creaDaArchetipo(a,{id:'p'+i,owner:'d'+i,nome:'P'+i});p.v5e=true;p.lumite=500;p.zaino=[];C.applica(S,{type:'unisci',pg:p},{dev:'d'+i})});return S}
-const via=S=>{for(const p of Object.values(S.pgs))C.applica(S,{type:'pronto',pid:p.id},{dev:p.owner});return S};
+/* il primo capitolo si apre in un luogo a stanze: qui si guarda la storia fuori da quello */
+const via=S=>{for(const p of Object.values(S.pgs))C.applica(S,{type:'pronto',pid:p.id},{dev:p.owner});if(S.combat5e){S.combat5e=null;S.c.dopo=null;S.c.ritorno=null;S.c.fase='scena';S.c.scena='c01_sala'}return S};
 
 test('ogni sussurro parla di una scelta che esiste, in una scena che esiste',()=>{
  assert.equal(K.VOCI.length,8);

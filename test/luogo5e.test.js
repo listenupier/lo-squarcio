@@ -55,7 +55,7 @@ test('la cassa: ordine giusto la apre, sbagliato fa rumore e costa Eco; la guard
  C.applica(S,{type:'avanti',pid:'p0'},{dev:'d0'});assert.equal(S.c.scena,'c01_cassa');
  const via=C.scelte(S,C.scena(S)).find(x=>x.t.startsWith('Fatela tacere'));assert.ok(via);
  const xp=S.pgs.p0.xp;for(let i=0;i<3;i++)C.applica(S,{type:'voto',pid:'p'+i,v:via.i},{dev:'d'+i});
- assert.equal(S.c.esito.scontro,null);assert.ok(Object.values(S.pgs).some(p=>p.xp>xp));C.applica(S,{type:'avanti',pid:'p0'},{dev:'d0'});assert.ok(!S.combat5e);assert.equal(S.c.scena,'c01_risalita');
+ assert.equal(S.c.esito.scontro,null);assert.ok(Object.values(S.pgs).some(p=>p.xp>xp));C.applica(S,{type:'avanti',pid:'p0'},{dev:'d0'});assert.equal(S.combat5e.scontro.esplora.luogo,'c01_ritorno','la risalita adesso è un luogo a stanze, senza mostri');
 });
 test('troppo rumore: il luogo finisce, si va avanti lo stesso e lo scontro dopo è più duro',()=>{
  const S=tavolo(1);for(const p of ['ganci','pilastro','muro'])cerca(S,0,p);

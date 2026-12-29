@@ -9,8 +9,8 @@
   const LUOGHI = () => (typeof module !== 'undefined' ? require('./content/esplora_v2.js') : root.SQ_ESPLORA_V2).LUOGHI;
 
   /* campioni della tela, 4 per riga: [colore, grana, venature] */
-  const TINTE = ['#8a857c', '#6d6860', '#5a4632', '#3f3125', '#47484c', '#9a8b6c', '#b8a988', '#1d3136', '#7a3b2c', '#2a2420', '#c9bfa6', '#746a58', '#100f12'];
-  const [PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, CIMA] = TINTE.map((_, i) => i);
+  const TINTE = ['#8a857c', '#6d6860', '#5a4632', '#3f3125', '#47484c', '#9a8b6c', '#b8a988', '#1d3136', '#7a3b2c', '#2a2420', '#c9bfa6', '#746a58', '#100f12', '#c6b29e'];
+  const [PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, CIMA, FELTRO] = TINTE.map((_, i) => i);
   const LATO = 4;
   function dado(testo) {
     let h = 2166136261;
@@ -55,7 +55,12 @@
     return Object.assign(C, { blocco, pos, nor, uv, ind, lume });
   }
 
+  /* tutto ciò che in un luogo ha un posto suo. corpi: le persone con una figura vera (js/ui.js), che qui non si costruiscono */
+  const COSE = (L) => [...(L.punti || []), ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), ...(L.paure || []), ...(L.arredi || []), L.meta, L.botola].filter(Boolean);
+  const FERME = (L) => [...(L.arredi || []), ...(L.punti || []), ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), L.meta].filter((p) => p && !p.aspetto && p.forma !== '');
   const ENIGMI = (L) => (L.enigmi || []).filter((q) => q.forma); // quelli senza forma stanno su una porta
+  const borsa = (c, x, y, z) => { c.blocco(x, y, z, 0.2, 0.15, 0.18, CUOIO, 0.3, 0.06); c.blocco(x, y + 0.14, z, 0.09, 0.05, 0.09, TELA, 0.3, 0.02); };
+  const mucchio = (c, x, y, z, r) => { for (let k = 0; k < 9; k++) c.blocco(x + 0.06 + (r() - 0.5) * 0.34, y + (k > 5 ? 0.02 : 0), z + 0.08 + (r() - 0.5) * 0.3, 0.075, 0.022, 0.075, OSSO, r() * 3, 0.01); };
   /* ---- Le cose ----  c = cantiere, (x,z) centro, r = dado, l = quante caselle prende in larghezza */
   const FORME = {
     /* i rompicapo: lo scolo con il suo canale di pietra, il banco con la cassetta di ferro */
@@ -127,6 +132,32 @@
       c.blocco(x, 0, z, 0.56, 0.4, 0.5, STOFFA, 0.1, 0.14); c.blocco(x, 0.36, z - 0.04, 0.4, 0.34, 0.28, TELA, 0.1, 0.12); c.blocco(x, 0.68, z, 0.22, 0.22, 0.22, OSSO, 0, 0.09); c.blocco(x, 0.8, z - 0.03, 0.26, 0.12, 0.26, CARTA, 0, 0.06);
       c.blocco(x, 0.34, z + 0.28, 0.34, 0.07, 0.1, CARTA, 0.3, 0.03);
     },
+    /* capitolo 1: la sala, la via, le cantine */
+    scrivania(c, x, z) { for (const k of [-0.36, 0.36]) c.blocco(x + k, 0, z, 0.16, 0.36, 0.6, LEGNO2); c.blocco(x, 0.36, z, 0.98, 0.07, 0.72, LEGNO); borsa(c, x - 0.2, 0.43, z + 0.05); c.blocco(x + 0.2, 0.43, z + 0.08, 0.28, 0.015, 0.36, CARTA, 0.15, 0); },
+    libreria(c, x, z, r) { FORME.registri(c, x, z, r, 1); },
+    monete(c, x, z, r) { c.blocco(x, 0, z, 0.62, 0.34, 0.62, LEGNO, 0, 0.04); mucchio(c, x, 0.34, z, r); borsa(c, x - 0.14, 0.34, z - 0.12); },
+    lampione(c, x, z) {
+      c.blocco(x, 0, z, 0.36, 0.12, 0.36, PIETRA2, 0, 0.03); c.blocco(x, 0.12, z, 0.09, 1.02, 0.09, FERRO, 0, 0.02); c.blocco(x, 1.08, z, 0.26, 0.05, 0.26, FERRO, 0, 0.02);
+      const a = c.acceso; c.acceso = 255; c.blocco(x, 1.13, z, 0.19, 0.24, 0.19, CARTA, 0, 0.03); c.acceso = a; c.blocco(x, 1.37, z, 0.27, 0.06, 0.27, FERRO, 0, 0.03); c.blocco(x, 1.43, z, 0.08, 0.08, 0.08, FERRO, 0, 0.03);
+    },
+    portale(c, x, z) {
+      for (const k of [-0.42, 0.42]) c.blocco(x + 0.24, 0, z + k, 0.4, 1.06, 0.16, PIETRA2, 0, 0.03); c.blocco(x + 0.24, 1.02, z, 0.44, 0.18, 1, PIETRA, 0, 0.04);
+      c.blocco(x + 0.3, 0, z, 0.12, 1.02, 0.7, LEGNO2, 0, 0.02); for (const h of [0.22, 0.72]) c.blocco(x + 0.23, h, z, 0.05, 0.08, 0.68, FERRO, 0, 0.01); c.blocco(x + 0.21, 0.5, z + 0.22, 0.06, 0.09, 0.09, FERRO, 0, 0.02); c.blocco(x - 0.1, 0, z, 0.34, 0.07, 0.86, PIETRA, 0, 0.02);
+    },
+    /* i gradini salgono verso il fondo della stanza */
+    scale(c, x, z) { for (let k = 0; k < 9; k++) c.blocco(x, 0, z + 1.32 - k * 0.33, 0.94, 0.1 + k * 0.1, 0.34, k % 2 ? PIETRA : PIETRA2, 0, 0.025); c.blocco(x - 0.44, 0, z, 0.1, 1.06, 2.96, PIETRA2, 0, 0.03); },
+    gancio(c, x, z) {
+      for (const k of [-0.4, 0.4]) c.blocco(x + k, 0, z - 0.26, 0.1, 1.24, 0.1, LEGNO2, 0, 0.02); c.blocco(x, 1.2, z - 0.26, 0.98, 0.1, 0.14, LEGNO, 0, 0.02);
+      for (const [k, h] of [[-0.18, 0.4], [0.14, 0.62]]) { for (let y = 1.16; y > h + 0.14; y -= 0.1) c.blocco(x + k, y, z - 0.24, 0.045, 0.08, 0.03, FERRO, y * 9, 0.01); c.blocco(x + k, h, z - 0.24, 0.045, 0.16, 0.045, FERRO, 0, 0.01); c.blocco(x + k, h - 0.02, z - 0.17, 0.045, 0.05, 0.18, FERRO, 0, 0.01); c.blocco(x + k, h, z - 0.09, 0.045, 0.1, 0.04, FERRO, 0, 0.01); }
+    },
+    pilastro(c, x, z) { c.blocco(x, 0, z, 0.86, 0.12, 0.86, PIETRA2, 0, 0.03); c.blocco(x, 0.12, z, 0.6, 1.02, 0.6, PIETRA, 0, 0.05); c.blocco(x, 1.14, z, 0.8, 0.14, 0.8, PIETRA2, 0, 0.04); for (const [k, h] of [[-0.18, 0.7], [-0.1, 0.72], [-0.02, 0.69]]) c.blocco(x + k, h, z + 0.3, 0.025, 0.18, 0.015, NERO, 0, 0); c.blocco(x + 0.14, 0.72, z + 0.3, 0.14, 0.14, 0.015, NERO, 0.7, 0); },
+    pietra(c, x, z, r) { for (let h = 0, i = 0; h < 0.78; h += 0.26, i++) for (let k = -0.33 + (i % 2) * 0.16; k < 0.44; k += 0.33) c.blocco(x + k, h, z - 0.3, 0.31, 0.25, 0.26, r() < 0.5 ? PIETRA : PIETRA2, 0, 0.03); c.blocco(x + 0.02, 0.27, z - 0.16, 0.3, 0.23, 0.3, OSSO, 0.12, 0.04); c.blocco(x + 0.2, 0, z + 0.2, 0.22, 0.12, 0.18, PIETRA, 0.5, 0.04); },
+    canaletta(c, x, z) { c.blocco(x, 0, z - 0.3, 0.94, 0.62, 0.3, PIETRA2, 0, 0.04); c.blocco(x, 0.06, z - 0.14, 0.42, 0.3, 0.06, NERO, 0, 0); for (const k of [-0.13, 0, 0.13]) c.blocco(x + k, 0.05, z - 0.1, 0.035, 0.32, 0.035, FERRO, 0, 0.01); for (const k of [-0.3, 0.3]) c.blocco(x + k, 0, z + 0.16, 0.14, 0.12, 0.66, PIETRA, 0, 0.02); c.blocco(x, 0, z + 0.16, 0.46, 0.05, 0.66, ACQUA, 0, 0); },
+    cassa_nera(c, x, z) {
+      for (const k of [-0.36, 0.36]) c.blocco(x + k, 0, z, 0.12, 0.34, 0.56, LEGNO2); c.blocco(x, 0.34, z, 0.96, 0.06, 0.66, LEGNO);
+      c.blocco(x, 0.4, z, 0.7, 0.3, 0.44, LEGNO2, 0, 0.03); c.blocco(x, 0.7, z, 0.74, 0.08, 0.48, NERO, 0, 0.03); c.blocco(x, 0.58, z + 0.22, 0.74, 0.1, 0.05, NERO, 0, 0.02);
+      const a = c.acceso; c.acceso = 200; for (const k of [-0.24, -0.08, 0.08, 0.24]) c.blocco(x + k, 0.78, z + 0.04, 0.07, 0.02, 0.09, OSSO, k * 3, 0); c.acceso = a;
+    },
     botola(c, x, z) { c.blocco(x, 0, z, 0.86, 0.035, 0.86, FERRO, 0, 0.01); for (const k of [-0.27, 0, 0.27]) c.blocco(x + k, 0.03, z, 0.24, 0.025, 0.74, LEGNO, 0, 0.01); c.blocco(x + 0.27, 0.055, z + 0.2, 0.12, 0.03, 0.05, FERRO, 0, 0.01); }
   };
 
@@ -135,6 +166,7 @@
     sedia(c, x, z) { c.blocco(x, 0.4, z + 0.02, 0.26, 0.34, 0.2, NERO, 0, 0.09); c.blocco(x, 0.71, z, 0.18, 0.2, 0.18, OSSO, 0, 0.07); c.blocco(x, 0.86, z - 0.03, 0.2, 0.07, 0.17, CARTA, 0, 0.03); c.blocco(x, 0.36, z + 0.14, 0.26, 0.12, 0.24, NERO, 0, 0.05); c.blocco(x, 0.02, z + 0.24, 0.24, 0.36, 0.1, NERO, 0, 0.04); },
     copista(c, x, z) { c.blocco(x, 0.16, z - 0.2, 0.42, 0.4, 0.3, CUOIO, 0, 0.12); c.blocco(x, 0.55, z - 0.14, 0.22, 0.23, 0.22, OSSO, 0, 0.09); c.blocco(x, 0.71, z - 0.18, 0.25, 0.1, 0.22, NERO, 0, 0.05); },
     grata(c, x, z, r, l) { const w = l * 0.98; c.blocco(x, 0.004, z, w, 0.012, 0.8, NERO, 0, 0); for (const k of [-w / 2 + 0.07, w / 2 - 0.07]) c.blocco(x + k, 0, z, 0.16, 0.5, 0.98, PIETRA2); c.blocco(x, 0.5, z - 0.38, w, 0.16, 0.2, PIETRA); },
+    scrivania(c, x, z) { borsa(c, x - 0.24, 0.32, z + 0.08); }, monete(c, x, z, r) { mucchio(c, x, 0.31, z, r); },
     vasca: FORME.vasca, lavandaia: FORME.lavandaia
   };
   const VERI = () => { const V = typeof module !== 'undefined' ? null : root.SQ_ARREDI_STANZE; return V && V.pronti() ? V : null; };
@@ -153,7 +185,7 @@
   /* la mappa come la deve vedere chi mette casse e lampioni: 3 = qui non mettere niente */
   function perArredi(mappa, l) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], tolte = new Set();
-    for (const p of [...L.punti, ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), ...(L.paure || []), L.meta, L.botola].filter(Boolean)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
+    for (const p of COSE(L)) for (const q of p.celle || [p]) tolte.add(q.x + ',' + q.y);
     const libera = (x, y) => eStanza(camera(mappa.stanze, x, y)) && l.scoperte.includes(camera(mappa.stanze, x, y)) && !tolte.has(x + ',' + y);
     return { ...mappa, celle: mappa.celle.map((r, y) => r.map((v, x) => (libera(x, y) && !(v === 1 && VERI()) ? v : 3))), luci: (L.luci || []).filter((q) => libera(q.x, q.y)) };
   }
@@ -174,7 +206,7 @@
     const { cols, rows, stanze, celle } = mappa, qui = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (camera(stanze, x, y) === k) qui.push({ x, y });
     const alta = Math.min(...qui.map((q) => q.y)), mx = qui.reduce((t, q) => t + q.x, 0) / qui.length;
-    const cose = new Set([...L.punti, ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), ...(L.paure || []), L.meta].filter(Boolean).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
+    const cose = new Set(COSE(L).filter((p) => p !== L.botola).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
     return qui.filter((q) => q.y === alta && !celle[q.y][q.x] && !cose.has(q.x + ',' + q.y) && !/\d/.test(camera(stanze, q.x, q.y - 1) || '')).sort((a, b) => Math.abs(a.x - mx) - Math.abs(b.x - mx))[0] || null;
   }
   /* la parte di mappa da inquadrare: le stanze scoperte coi loro muri. Cresce man mano che si aprono le porte */
@@ -220,9 +252,14 @@
       const disegna = veri && veri.RICETTE[forma] ? RESTI[forma] : FORME[forma] || FORME.cassa;
       if (disegna) disegna(c, x, z, dado(mappa.id + (o.id || forma)), q.length);
     };
-    for (const p of [...L.punti, ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), L.meta].filter(Boolean)) metti(p, p.forma || p.id);
+    /* sotto il tappeto dipinto c'è un feltro vero: senza, si vedrebbero le pietre della foto del pavimento */
+    for (const k of l.scoperte) if ((SUOLI[(L.stanze[k] || {}).suolo] || {}).stuoia) {
+      const t = tappeto(mappa, k);
+      c.blocco(t.x, 0, t.z, t.w, 0.007, t.h, FELTRO, 0, 0);
+    }
+    for (const p of FERME(L)) metti(p, p.forma || p.id);
     for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
-    metti(L.botola, 'botola');
+    if (L.botola) metti(L.botola, 'botola');
     for (const k of l.scoperte.filter((z) => !(l.tolte || []).includes(z)).slice(-LUMI)) {
       const q = lanterna(mappa, L, k);
       if (!q) continue;
@@ -267,16 +304,24 @@
   /* ---- I pavimenti: una tela sola per tutto il luogo, stesa sopra la pietra. Grigio medio = lascia com'è, più chiaro schiarisce, più scuro scurisce,
      così luce, ombre e buio restano quelli della scena. Una stanza ha «suolo» in js/content/esplora_v2.js ---- */
   const SUOLI = {
+    /* pietre di strada bagnate: file sfalsate, una diversa dall'altra, e qualche pozza che prende la luce */
+    selciato: { base: '#7f8794', segna(g, r, w, h, u) {
+      const a = u / 4.5; for (let y = 0, i = 0; y < h; y += a, i++) for (let x = -(i % 2) * a * 0.6; x < w;) { const b = a * (0.9 + r() * 0.7); g.fillStyle = r() < 0.55 ? `rgba(14,18,28,${0.08 + r() * 0.36})` : `rgba(214,226,246,${r() * 0.26})`; g.fillRect(x, y, b, a); g.strokeStyle = 'rgba(8,10,16,.8)'; g.lineWidth = u * 0.03; g.strokeRect(x, y, b, a); x += b; }
+      for (let k = 0; k < (w * h) / (u * u) / 5; k++) { g.fillStyle = 'rgba(190,206,232,.16)'; macchia(g, r() * w, r() * h, u * (0.2 + r() * 0.5)); } } },
     paglia: { base: '#8391a6', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 26; k++) { const x = r() * w, y = r() * h, a = r() * 6.3, d = u * (0.1 + r() * 0.2), v = Math.pow(Math.abs(x / w - 0.5) + Math.abs(y / h - 0.5), 1.4); if (r() > v) continue; riga(g, x, y, x + Math.cos(a) * d, y + Math.sin(a) * d, `rgba(255,214,120,${0.5 + r() * 0.5})`, u * 0.035); } } },
+    /* la piazzetta: lastroni larghi, consumati al centro dal passaggio */
+    lastre: { base: '#9a968a', segna(g, r, w, h, u) { for (let y = 0; y < h; y += u) for (let x = 0; x < w; x += u * 1.5) { g.fillStyle = r() < 0.5 ? `rgba(26,22,16,${0.05 + r() * 0.3})` : `rgba(255,244,214,${r() * 0.2})`; g.fillRect(x, y, u * 1.5, u); g.strokeStyle = 'rgba(12,10,8,.8)'; g.lineWidth = u * 0.045; g.strokeRect(x, y, u * 1.5, u); if (r() < 0.3) riga(g, x + r() * u, y, x + r() * u * 1.4, y + u, 'rgba(14,10,8,.6)', u * 0.025); } g.fillStyle = 'rgba(255,240,206,.12)'; macchia(g, w / 2, h / 2, w * 0.36); } },
+    /* calce lavata e rilavata: chiara, a chiazze, con quello che non è venuto via */
+    calce: { base: '#b9b2a4', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 7; k++) { g.fillStyle = r() < 0.5 ? `rgba(60,48,40,${r() * 0.26})` : `rgba(255,250,236,${r() * 0.3})`; macchia(g, r() * w, r() * h, u * (0.2 + r() * 0.5)); } for (let k = 0; k < w / u * 1.6; k++) { g.fillStyle = `rgba(122,16,14,${0.16 + r() * 0.3})`; macchia(g, r() * w, h / 2 + (r() - 0.5) * u * 0.9, u * (0.08 + r() * 0.3)); } for (let y = u; y < h; y += u) riga(g, 0, y, w, y, 'rgba(40,30,26,.5)', u * 0.03); } },
     mattoni: { base: '#b0705a', segna(g, r, w, h, u) {
       const a = u / 4, b = u / 2;
       for (let y = 0, i = 0; y < h; y += a, i++) for (let x = -(i % 2) * b / 2; x < w; x += b) { g.fillStyle = r() < 0.5 ? `rgba(40,14,8,${r() * 0.35})` : `rgba(255,190,150,${r() * 0.2})`; g.fillRect(x, y, b, a); g.strokeStyle = 'rgba(20,10,8,.75)'; g.lineWidth = u * 0.03; g.strokeRect(x, y, b, a); }
       // lo scolo in mezzo: è lì che gocciolano i ganci
       g.fillStyle = 'rgba(14,10,10,.8)'; g.fillRect(0, h / 2 - u * 0.09, w, u * 0.18); g.fillStyle = 'rgba(150,20,16,.4)'; for (let k = 0; k < w / u * 3; k++) { const q = u * (0.06 + r() * 0.2); macchia(g, r() * w, h / 2 + (r() - 0.5) * u * 0.7, q); } } },
-    terra: { base: '#a58a4e', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 40; k++) { g.fillStyle = r() < 0.55 ? `rgba(40,26,10,${r() * 0.35})` : `rgba(255,226,160,${r() * 0.28})`; macchia(g, r() * w, r() * h, u * (0.03 + r() * 0.13)); } for (const k of [0.3, 0.38]) riga(g, 0, h * (k + 0.3), w, h * k, 'rgba(30,18,8,.55)', u * 0.06); } },
+    terra: { base: '#94805c', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 40; k++) { g.fillStyle = r() < 0.55 ? `rgba(40,26,10,${r() * 0.35})` : `rgba(255,226,160,${r() * 0.28})`; macchia(g, r() * w, r() * h, u * (0.03 + r() * 0.13)); } for (const k of [0.3, 0.38]) riga(g, 0, h * (k + 0.3), w, h * k, 'rgba(30,18,8,.55)', u * 0.06); } },
     tappeto: { base: '#8a5a38', segna(g, r, w, h, u) {
       for (let y = 0; y < h; y += u / 4) { g.fillStyle = `rgba(${r() < 0.5 ? '30,12,4' : '255,196,130'},${r() * 0.24})`; g.fillRect(0, y, w, u / 4); riga(g, 0, y, w, y, 'rgba(18,8,4,.8)', u * 0.025); for (let x = r() * u * 2; x < w; x += u * (1.4 + r())) riga(g, x, y, x, y + u / 4, 'rgba(18,8,4,.8)', u * 0.025); }
-      const m = u * 1.12; g.fillStyle = '#a3182c'; g.fillRect(m, m * 1.35, w - m * 2, h - m * 2.4); for (const [k, c] of [[0.1, '#e8b85a'], [0.2, '#5a0c18']]) { g.strokeStyle = c; g.lineWidth = u * 0.05; g.strokeRect(m + u * k, m * 1.35 + u * k, w - m * 2 - u * k * 2, h - m * 2.4 - u * k * 2); } } },
+      const m = u * 1.12; g.fillStyle = '#7f2230'; g.fillRect(m, m * 1.35, w - m * 2, h - m * 2.4); for (const [k, c] of [[0.1, '#e8b85a'], [0.2, '#5a0c18']]) { g.strokeStyle = c; g.lineWidth = u * 0.05; g.strokeRect(m + u * k, m * 1.35 + u * k, w - m * 2 - u * k * 2, h - m * 2.4 - u * k * 2); } }, stuoia: true },
     piastrelle: { base: '#8fc0ac', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) for (let x = 0; x < w; x += a) { g.fillStyle = (Math.round(x / a) + Math.round(y / a)) % 2 ? 'rgba(20,60,58,.5)' : `rgba(240,255,246,${0.1 + r() * 0.3})`; g.fillRect(x, y, a, a); g.strokeStyle = 'rgba(10,30,30,.6)'; g.lineWidth = u * 0.02; g.strokeRect(x, y, a, a); } for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(16,58,72,.45)'; macchia(g, r() * w, r() * h, u * (0.3 + r() * 0.5)); } } },
     melma: { base: '#4c6250', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 9; k++) { g.fillStyle = r() < 0.6 ? `rgba(6,12,8,${0.2 + r() * 0.5})` : `rgba(150,190,96,${r() * 0.34})`; macchia(g, r() * w, r() * h, u * (0.1 + r() * 0.42)); } for (let k = 0; k < 9; k++) { let x = r() * w, y = 0; for (let i = 0; i < 9; i++) { const X = x + (r() - 0.5) * u * 0.4, Y = y + h / 9 * (0.6 + r() * 0.8); riga(g, x, y, X, Y, 'rgba(120,10,10,.55)', u * (0.05 + r() * 0.05)); x = X; y = Y; } } } }
   };
@@ -323,6 +368,7 @@
       g.fillStyle = 'rgba(255,250,235,.22)'; macchia(g, 0, 0, u * 0.2); g.restore();
     }
   }
+  const tappeto = (mappa, k) => { const m = misure(mappa, k); return { w: m.l - 1.24, h: m.h - 1.688, x: m.x + m.l / 2 - mappa.cols / 2, z: m.y + m.h / 2 - mappa.rows / 2 + 0.156 }; };
   function suoli(THREE, mappa, l, u) {
     const { cols, rows, stanze } = mappa, c = root.document.createElement('canvas'), pos = [], uv = [], ind = [], righe = rows + 1;
     c.width = cols * u; c.height = righe * u;
@@ -338,6 +384,17 @@
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor }));
     m.frustumCulled = false; m.renderOrder = -1.5;
+    /* i tappeti si tingono dopo il loro feltro, che è un pezzo della stanza */
+    const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], p2 = [], u2 = [], i2 = [];
+    for (const k of l.scoperte) if ((SUOLI[(L.stanze[k] || {}).suolo] || {}).stuoia) {
+      const t = tappeto(mappa, k), v = p2.length / 3;
+      for (const [a, b] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const x = t.x + a * t.w / 2, z = t.z + b * t.h / 2; p2.push(x, 0.012, z); u2.push((x + cols / 2) / cols, 1 - (z + rows / 2) / righe); }
+      i2.push(v, v + 1, v + 2, v, v + 2, v + 3);
+    }
+    if (p2.length) {
+      const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); h.setAttribute('uv', new THREE.Float32BufferAttribute(u2, 2)); h.setIndex(i2);
+      const q = new THREE.Mesh(h, m.material); q.frustumCulled = false; q.renderOrder = 0.5; m.add(q);
+    }
     return m;
   }
 
@@ -352,7 +409,7 @@
   /* che segno va su ogni cosa: tipo, posto, forte (in evidenza) */
   function gettoni(l) {
     const mezzo = (q) => ({ x: q.reduce((t, k) => t + k.x, 0) / q.length, y: q.reduce((t, k) => t + k.y, 0) / q.length });
-    const out = l.cose.filter((o) => GLIFI[o.tipo]).map((o) => ({ id: o.id, tipo: o.tipo, forte: Boolean(o.segnato), ...mezzo(o.celle) }));
+    const out = l.cose.filter((o) => GLIFI[o.tipo]).map((o) => ({ id: o.id, tipo: o.tipo, forte: Boolean(o.segnato), corpo: Boolean(o.corpo), ...mezzo(o.celle) }));
     for (const p of l.paure || []) out.push({ id: 'paura' + p.id, tipo: 'paura', forte: false, x: p.x, y: p.y });
     for (const p of l.porte) if (p.vista && !p.aperta && !p.serrata) out.push({ id: 'porta' + p.id, tipo: p.sbarrata ? 'sbarrata' : 'porta', forte: Boolean(p.segnata), x: p.x, y: p.y });
     if (l.botola && l.botola.acceso) out.push({ id: 'botola', tipo: 'botola', forte: true, x: l.botola.x, y: l.botola.y });
@@ -372,9 +429,9 @@
       g.beginPath(); g.arc(0, 0, 52, 0, 6.3); g.fillStyle = o.forte ? tinta : 'rgba(10,9,10,.92)'; g.fill(); g.lineWidth = 6; g.strokeStyle = tinta; g.stroke();
       g.strokeStyle = o.forte ? '#120d0a' : tinta; g.lineWidth = 2.9; g.lineCap = g.lineJoin = 'round'; g.scale(2.15, 2.15); g.translate(-16, -16.5); g.stroke(new root.Path2D(GLIFI[o.tipo]));
     });
-    const q = o.forte ? 0.74 : 0.6;
+    const q = o.corpo ? 0.5 : o.forte ? 0.74 : 0.6;
     s.scale.set(q, q, 1); s.renderOrder = 6;
-    s.position.y = alzata[o.tipo] || 1;
+    s.position.y = o.corpo ? 1.92 : alzata[o.tipo] || 1; // sopra la testa di chi ha una figura vera
     return s;
   }
   /* il nome sta sul muro di fondo, nel tratto più lungo senza porte: così non copre nessuno */
@@ -458,7 +515,7 @@
     return out.filter((o) => o.id !== 'botola' || o.forte);
   }
 
-  const SQ_ESPLORA3D = { RESTI, TINTA_SEGNO, fuochi, SUOLI, GLIFI, dipingiSuoli, suoli, gettoni, gettone, nomi, posaNome, misure, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
+  const SQ_ESPLORA3D = { COSE, RESTI, TINTA_SEGNO, fuochi, SUOLI, GLIFI, dipingiSuoli, suoli, gettoni, gettone, nomi, posaNome, misure, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
   if (typeof module !== 'undefined') module.exports = SQ_ESPLORA3D;
   else root.SQ_ESPLORA3D = SQ_ESPLORA3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

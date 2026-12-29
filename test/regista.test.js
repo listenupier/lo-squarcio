@@ -4,7 +4,7 @@ const SQ=require('../js/rules.js'),C=require('../js/campagna.js'),R5=require('..
 const ctx={};vm.createContext(ctx);for(const f of ['vault_v2_storia','png','varie'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/content/'+f+'.js'),'utf8'),ctx);
 const A=V2.adatta(ctx.SQ_VAULT_V2,NV);ctx.SQ_STORIA1={capitoli:A.capitoli,scene:A.scene};ctx.SQ_STORIA2={capitoli:[],scene:[],finali:A.finali};ctx.SQ_STORIA3={capitoli:[],scene:[]};C.carica(ctx);
 const scena={titolo:'La sala',testo:'Una sala.',scelte:[{t:'Accettate'},{t:'Uscite'}]};
-function tavolo(){const S=C.nuova('P');const p=R5.creaDaArchetipo('muro',{id:'p0',owner:'d',nome:'B'});Object.assign(p,{v5e:true,genere:'m',gilda:'cavatore',lumite:20,zaino:[]});const app=a=>C.applica(S,{pid:'p0',...a},{dev:'d'});app({type:'unisci',pg:p});app({type:'pronto'});return {S,app}}
+function tavolo(){const S=C.nuova('P');const p=R5.creaDaArchetipo('muro',{id:'p0',owner:'d',nome:'B'});Object.assign(p,{v5e:true,genere:'m',gilda:'cavatore',lumite:20,zaino:[]});const app=a=>C.applica(S,{pid:'p0',...a},{dev:'d'});app({type:'unisci',pg:p});app({type:'pronto'});S.combat5e=null;S.c.dopo=null;S.c.ritorno=null;S.c.fase='scena';S.c.scena='c01_sala';return {S,app}}
 
 test('il Regista offline capisce il verbo e chiede la prova giusta, senza ripetere la scena',()=>{
  for(const [t,ab] of [['Cerco impronte vicino alla corda','Sopravvivenza'],['Ascolto alla porta','Percezione'],['Forzo la porta','Atletica'],['Minaccio il mercante','Intimidire'],['Esamino il foglio','Indagare']]){

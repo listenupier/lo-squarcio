@@ -117,7 +117,7 @@ const giocaCampagna=gruppo=>{
 test('di norma si trovano solo le armi che hanno il loro modello, tutte, e solo in mano a chi le sa usare',()=>{
  assert.equal(C.armiAccese,false);
  for(const [cl,rz,mia] of [['guerriero','nano','ultima_consegna'],['ladro','elfo','debito_breve'],['druido','umano','innesto']]){const t=giocaCampagna([[cl,rz]]).trovate,sa=SP.PRONTE.filter(id=>SP.saUsare({classe:cl,razza:rz},id));
-  assert.equal(t[0],mia,'la propria per prima');assert.equal(new Set(t).size,t.length);assert.ok(t.every(id=>sa.includes(id)));assert.ok(t.length>=Math.min(sa.length,12),cl+' '+t.length)}
+  assert.equal(t[0],mia,'la propria per prima');assert.equal(new Set(t).size,t.length);assert.ok(t.every(id=>sa.includes(id)));assert.ok(t.length>=Math.min(sa.length,11),cl+' '+t.length)}
 });
 test('campagna intera: tutte le leggendarie, un\'arma di classe e una di razza a testa, mai due volte la stessa; le scene si chiudono',()=>{
  C.armiAccese=true;

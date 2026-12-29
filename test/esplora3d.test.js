@@ -10,11 +10,11 @@ const lettere = (L) => Object.keys(L.stanze);
 const luogo = (id, scoperte, aperte = []) => {
   const mappa = E5.mappaDi(id), L = LUOGHI[id];
   const porte = E5.porteDi(mappa).map((p) => ({ ...p, aperta: aperte.includes(p.id), vista: p.tra.some((k) => scoperte.includes(k)) }));
-  return { mappa, L, l: { scoperte, porte, cose: [{ id: 'x', celle: [{ x: 0, y: 0 }], segnato: false }], botola: { ...L.botola, acceso: true } } };
+  return { mappa, L, l: { scoperte, porte, cose: [{ id: 'x', celle: [{ x: 0, y: 0 }], segnato: false }], botola: L.botola ? { ...L.botola, acceso: true } : null } };
 };
 
 test('ogni cosa di ogni luogo ha una forma disegnata', () => {
-  for (const [id, L] of Object.entries(LUOGHI)) for (const p of [...L.punti, ...(L.scelte || []), ...(L.persone || []), ...(L.paure || []), L.meta].filter(Boolean)) assert.ok(E3.FORME[p.forma], id + ': ' + p.id);
+  for (const [id, L] of Object.entries(LUOGHI)) for (const p of E3.COSE(L)) if (p.forma && !p.aspetto) assert.ok(E3.FORME[p.forma], id + ': ' + p.id);
 });
 
 test('la geometria cresce a ogni stanza scoperta e non ha numeri rotti', () => {

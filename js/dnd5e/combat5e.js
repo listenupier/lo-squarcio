@@ -835,7 +835,7 @@
         if (s.finito) return;
         SG.fineGiro(s, eventi, rng, conSegni);
         if (controllaFine(s, eventi)) return;
-        ES.fineGiro(s, eventi, rng, { emetti, ferisci, perdi: perdiSe }); // scontri a stanze: il luogo reagisce
+        ES.fineGiro(s, eventi, rng, { emetti, ferisci, perdi: perdiSe, vinci: vinciSe }); // scontri a stanze: il luogo reagisce
         if (controllaFine(s, eventi)) return;
       }
       const c = attivo(s);
@@ -890,6 +890,7 @@
       s.turno.azione = true;
       s.turno.ancora = false;
     }
+    if (r.ok && !s.finito && s.esplora) ES.arrivati(s, r.eventi, { emetti, vinci: vinciSe }); // chi è arrivato è arrivato: non si aspetta la fine del giro
     if (r.ok && !s.finito && typeof s.orrore === 'function') {
       s.orrore(s, r.eventi, opts.rng || Math.random);
       controllaFine(s, r.eventi);

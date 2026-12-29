@@ -119,8 +119,13 @@ const LUOGHI={
    {id:'niente',fa:'niente',prima:'tutto tace',testo:'Per un momento non si muove niente. Contate i respiri: ce n\'è uno in più.'}],
   vinto:'La grata scende di colpo e i perni tengono. Sotto, qualcosa spinge una volta sola. Poi se ne va.'}
 };
+/* i luoghi degli altri capitoli stanno nei file del loro atto */
+const ATTI=[typeof module!=='undefined'?require('./esplora_v2_atto1.js'):root.SQ_ESPLORA_V2_ATTO1].filter(Boolean),STORIA=Object.assign({},...ATTI.map(a=>a.STORIA));
+for(const a of ATTI)Object.assign(LUOGHI,a.LUOGHI);
+/* le scene che aprono un luogo invece di mostrarsi (js/campagna.js, vaiA) */
+const conStanze=scene=>scene.map(sc=>STORIA[sc.id]?{...sc,dentro:STORIA[sc.id]}:sc);
 /* tutti i segni che un luogo può lasciare */
-const segni=()=>Object.values(LUOGHI).flatMap(L=>[...(L.scelte||[]).flatMap(s=>s.vie.map(v=>v.segno)),...(L.andata||[]).map(a=>a.segno)]);
-const SQ_ESPLORA_V2={LUOGHI,segni};
+const segni=()=>Object.values(LUOGHI).flatMap(L=>[...(L.scelte||[]).flatMap(s=>s.vie.flatMap(v=>[v.segno,v.ko&&v.ko.segno])),...(L.punti||[]).map(p=>p.segno),...(L.andata||[]).map(a=>a.segno)]).filter(Boolean);
+const SQ_ESPLORA_V2={LUOGHI,STORIA,conStanze,segni};
 if(typeof module!=='undefined')module.exports=SQ_ESPLORA_V2;else root.SQ_ESPLORA_V2=SQ_ESPLORA_V2;
 })(typeof globalThis!=='undefined'?globalThis:this);

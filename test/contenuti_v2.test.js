@@ -24,7 +24,7 @@ test('scene personali: tre passi per ogni background, ogni segno torna più avan
  for(const p of PE)for(const q of p.seguiti)assert.ok(PE.some(x=>x.passo<p.passo&&x.sfondo===p.sfondo&&esiti(x).some(e=>e.segno===q.req.segno)),p.id+' '+q.req.segno);
 });
 test('intermezzo: tra il campo e il capitolo succede qualcosa, poi riprende il copione; mai nel primo e negli ultimi due',()=>{
- for(const cap of[0,22,23]){const S=tavolo();inizia(S,cap);assert.equal(S.c.scena,A.capitoli[cap].apertura)}
+ for(const cap of[0,22,23]){const S=tavolo();inizia(S,cap);assert.equal(S.c.scena||S.c.ritorno.da,A.capitoli[cap].apertura)}
  SQ.rng=()=>.1;const S=tavolo(['guerriero']);inizia(S,4);assert.match(S.c.scena,/^v2_ev02/);const via=C.scena(S).scelte.findIndex(o=>!o.prova&&!o.ok.scontro);
  vota(S,'p0',via);avanti(S);assert.equal(S.c.scena,A.capitoli[4].apertura);
  S.c.cap=5;S.c.fase='citta';const primo=S.c.visti[0];C.iniziaCapitolo(S);assert.notEqual(S.c.scena,primo,'non si ripete');

@@ -493,7 +493,7 @@ function annunciaFase5e(v,fase){
  fase5eVista={di,ora,detti};
  /* il dado di un mostro arriva un attimo dopo il cambio di giro: gli eroi aspettano che abbia finito */
  if(fase==='mostri'){cartelli5e=cartelli5e.filter(c=>c.fase!=='eroi');if($('#cartello-fase.di-eroi')){$('#cartello-fase').remove();clearTimeout(cartello5eT);cartello5eT=0}}
- {const l=v.luogo.avvisi||[],visto=avvisi5e.di===di?avvisi5e.n:l.at(-1)?.n||0;cartelli5e.push(...V4.avvisiNuovi(v,visto));avvisi5e={di,n:l.at(-1)?.n||0}}
+ {const l=v.luogo.avvisi||[],visto=avvisi5e.di===di?avvisi5e.n:v.round===1&&v.luogo.scoperte.length===1?0:l.at(-1)?.n||0;cartelli5e.push(...V4.avvisiNuovi(v,visto));avvisi5e={di,n:l.at(-1)?.n||0}}
  for(const c of nuovi){if(c.fase==='mostri'){if(fase5eVista.detti===v.round)continue;fase5eVista.detti=v.round}cartelli5e.push(c)}
  if(cartelli5e.length&&!$('#cartello-fase')){clearTimeout(cartello5eT);cartello5eT=setTimeout(apriCartello5e,cartelli5e[0].fase==='mostri'?0:250)}}
 function vScontro5e(){
@@ -502,7 +502,7 @@ function vScontro5e(){
  const div=window.SQ_FASCIA5E?.separaAzioni?window.SQ_FASCIA5E.separaAzioni(v.azioni||[]):{prioritarie:v.azioni||[],manovre:[]};
  const pan=APP.s5ePannello||null;
  const dadoNem=dadoNemico5e(v);
- const statoTit=v.esito&&live5()?'Ultimo colpo':dadoNem&&!v.esito?esc(dadoNem):v.esito?(v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno||v.turnoDiPg?esc(window.SQ_SCONTRO_V4?.titolo?SQ_SCONTRO_V4.titolo(v):(v.tuoTurno?'Tocca a ':'Attendi: ')+v.turnoDi):'Turno dei mostri';
+ const statoTit=v.esito&&live5()?'Ultimo colpo':dadoNem&&!v.esito?esc(dadoNem):v.esito?(v.luogo?.calmo?'Si prosegue':v.esito==='vittoria'?'Vittoria':'Sconfitta'):v.tuoTurno||v.turnoDiPg?esc(window.SQ_SCONTRO_V4?.titolo?SQ_SCONTRO_V4.titolo(v):(v.tuoTurno?'Tocca a ':'Attendi: ')+v.turnoDi):'Turno dei mostri';
  const ai=AIUTI&&!v.esito&&live5()?AIUTI.prossimo(v,LS.get('sq_aiuti',{})):null;
  const lez=APP.lezione&&!live5()?lezione5e(v):null;
  const nuoveDa=righeNuove5e(v.log);
@@ -1306,8 +1306,10 @@ const barraB3D=()=>`<div class="b3d-barra"><div class="b3d-leg"><span><i class="
 const schedaPg5e=id=>scontro5eAttivo()?.creature?.[id]?.ref||S()?.pgs?.[id]||null;
 function ritrattoPg5e(id){const al=scontro5eAttivo()?.creature?.[id];if(al?.alleato)return al.img?`<span class="pg-wrap">${IMG.wrap(al.img,'','pg-slot',esc(al.nome))}</span>`:'';const p=schedaPg5e(id);const vd=imgVolto(p);if(vd)return vd;try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
 function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
+/* le persone dei luoghi a stanze: figure vere come gli eroi, ma non sono in campo. Non si colpiscono e non hanno turno */
+const gente5e=()=>(vista5()?.luogo?.gente||[]).map(q=>({id:'png_'+q.id,tipo:'png',nome:q.nome,x:q.x,y:q.y,hp:1,maxHp:1,aspetto:{...q.aspetto,disarmato:!q.aspetto.arma},senzaOmbra:q.senzaOmbra}));
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!pedine)return pedine;
- return pedine.map(p=>{const c=sc.creature&&sc.creature[p.id];let img='',aspetto=null; // aspetto = chi disegnare come miniatura (js/pedine3d.js)
+ return gente5e().concat(pedine).map(p=>{if(p.tipo==='png')return p;const c=sc.creature&&sc.creature[p.id];let img='',aspetto=null; // aspetto = chi disegnare come miniatura (js/pedine3d.js)
   if(p.tipo!=='mostro'&&c&&c.alleato){img=c.img;aspetto={alleato:String(p.id).replace(/^alleato_/,'')}}
   else if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id);if(sch){img=chiavePg(sch);aspetto={razza:sch.razza,classe:sch.classe,genere:sch.genere,veste:sch.veste,look:sch.look,armatura:sch.speciali?.armatura||sch.armatura||''};/* le armi nell'ordine dello scontro: la prima è quella in mano adesso, anche se l'ha cambiata nel suo turno */const D=window.SQ_DND5E,mie=(c.attacchi||[]).filter(x=>x.speciale||D?.ARMI?.[x.id]).map(x=>[x.id,x.base||x.id]);aspetto.armi=(mie.length?mie:(sch.armi||[]).map(x=>[x,x])).map(([a,base])=>({id:base,grado:(sch.potenz||{})[a]||0,tempra:(sch.tempre||{})[a]||'',speciale:a!==base,...(a!==base&&window.SQ_SPECIALI5E?.PRONTE.includes(a)?{unica:a,forma:c.forma?1:0}:{})}));if(aspetto.armi[0])aspetto.arma=aspetto.armi[0];aspetto.scudo=Boolean(sch.scudo||sch.speciali?.scudo)}}
   else{const n=c&&NV?.scheda(c.tipoMostro);if(n){img=n.img;aspetto={nemico:n.id,strato:n.strato}}}
@@ -1422,7 +1424,7 @@ function montaBoard3D(){
   b3dMode=mode;b3dMapKey='';
   b3dBox=document.createElement('div');b3dBox.style.cssText='width:100%;height:100%';
   el.appendChild(b3dBox);
-  b3dCtrl=B3D.init(b3dBox,{...(mode==='s5e'?{onCellClick:tocca5e,onTokenClick:t=>{tocca5e(t);window.SQ_CARTA5E?.dalTocco(t,scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}}:{}),vista:vista3d||undefined});
+  b3dCtrl=B3D.init(b3dBox,{...(mode==='s5e'?{onCellClick:tocca5e,onTokenClick:t=>{tocca5e(t);if(t.tipo!=='png')window.SQ_CARTA5E?.dalTocco(t,scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}}:{}),vista:vista3d||undefined});
  }else if(b3dBox&&b3dBox.parentNode!==el){
   el.appendChild(b3dBox);
  }
@@ -1837,11 +1839,13 @@ if(HA_CONTO&&LS.get('sq_dev_di'))accendiConto().catch(()=>{});
  if(Q.get('demo')==='citta'){S0.cassa=420;S0.sede={fucina:1,armeria:1};S0.legami={[['d0','d1'].sort().join('|')]:5};const p=S0.pgs.d0;p.xp=450;p.lumite=260;p.arma='picco_ribasso';p.gilda='cavatore';p.zaino.push('corona_campane','stadera_ferrata','spada_lunga+2','tonico');S0.pgs.d2.stato='caduto';if(Q.get('cap'))S0.c.cap=Math.max(0,+Q.get('cap')-1);}
  /* ?demo=scena: una scena con almeno tre scelte, per provare la grafica della storia */
  if((Q.get('demo')==='scena'||Q.get('demo')==='negozio')&&V2&&R5){const ARC=['muro','corda','ombra','scintilla','segnato'],n=Math.max(1,Math.min(8,+Q.get('giocatori')||3));S0.membri=[];S0.pgs={};
-  for(let i=0;i<n;i++)C.applica(S0,{type:'unisci',pg:Object.assign(R5.creaDaArchetipo(ARC[i%5],{id:'d'+i,owner:i?'x'+i:DEV,nome:['Borin','Maren','Pip','Lyra','Vesper','Orla','Dunn','Kessa'][i]}),{v5e:true,genere:[1,3,5,7].includes(i)?'f':'m',gilda:'cavatore',lumite:20,zaino:[]})},{dev:i?'x'+i:DEV});
+  for(let i=0;i<n;i++)C.applica(S0,{type:'unisci',pg:Object.assign(R5.creaDaArchetipo(ARC[i%5],{id:'d'+i,owner:i?'x'+i:DEV,nome:['Borin','Maren','Pip','Lyra','Vesper','Orla','Dunn','Kessa'][i]}),{v5e:true,genere:[1,3,5,7].includes(i)?'f':'m',veste:i%3,gilda:'cavatore',lumite:20,zaino:[]})},{dev:i?'x'+i:DEV}); /* con un abito scelto sono personaggi creati, in 3D: gli eroi pronti nella storia non ci sono più */
   APP.miei={d0:S0.pgs.d0}}
  /* ?demo=negozio[&lumite=180][&cap=3][&classe=muro|corda|ombra|scintilla|segnato]: il campo e il suo mercante */
  if(Q.get('demo')==='negozio'&&V2&&R5){const p=S0.pgs.d0,a=Q.get('classe');if(a){Object.assign(p,R5.creaDaArchetipo(a,{id:'d0',owner:DEV,nome:p.nome}),{v5e:true,zaino:[]})}p.lumite=+Q.get('lumite')||180;S0.c.cap=Math.max(0,(+Q.get('cap')||1)-1);S0.fama=S0.c.cap*2;p.zaino.push('tonico','bende','bende');APP.inNegozio=!Q.has('fuori')}
  if(Q.get('demo')==='scena'){const k=Q.get('id')&&C.SCENE[Q.get('id')]?Q.get('id'):Object.keys(C.SCENE).find(k=>C.scelte(S0,C.SCENE[k]).length>=3);if(k){S0.c.scena=k;S0.c.fase='scena';S0.fase='mappa';S0.strato=C.CAP.find(x=>x.id===C.SCENE[k].cap)?.strato||0;/* &indole=chiede|agisce|tace|cura: un tavolo che sceglie sempre così */if(Q.get('indole'))S0.c.indole={[Q.get('indole')]:9};S0.c.voti=C.SCENE[k].luogo||C.SCENE[k].gioco&&!Q.has('scelte')?{}:{d1:C.scelte(S0,C.SCENE[k])[0].i,d0:C.scelte(S0,C.SCENE[k])[1].i};
+ /* le scene che adesso sono un luogo a stanze si aprono lì; &vecchia le mostra com'erano, per chi aveva salvato a metà */
+  if(C.SCENE[k]?.dentro&&!Q.has('vecchia')){for(const id of S0.membri){S0.pgs[id].owner=DEV;S0.pgs[id].livello=+Q.get('livello')||1;APP.miei[id]=S0.pgs[id]}C.apriLuogo(S0,k)}
   /* &lotta=N: tutti scelgono la risposta N e si va dritti allo scontro, con ogni eroe in mano a questo telefono */
   if(Q.has('lotta')){for(const id of S0.membri){S0.pgs[id].owner=DEV;S0.pgs[id].livello=+Q.get('livello')||2;APP.miei[id]=S0.pgs[id]}for(const id of S0.membri)C.applica(S0,{type:'voto',pid:id,v:+Q.get('lotta')||0},{dev:DEV});C.applica(S0,{type:'avanti',pid:'d0'},{dev:DEV})}
   /* &segui: gli altri votano come te, così una scelta si vede subito fino in fondo */

@@ -32,7 +32,7 @@
   /* ---- Che cosa c'è nel posto: qualcosa in vista a terra, qualcosa nei punti dove non c'è il pezzo ---- */
   function sparge(L, mappa, punti, n, rng) {
     if (!L.roba) return [];
-    const sacco = L.roba.slice(), out = [], usate = new Set([L.partenza, mappa.stanze[L.meta.celle[0].y][L.meta.celle[0].x]]);
+    const sacco = L.roba.slice(), out = [], usate = new Set([L.partenza, L.meta && mappa.stanze[L.meta.celle[0].y][L.meta.celle[0].x]]);
     const pesca = () => (sacco.length ? sacco.splice(Math.floor(rng() * sacco.length), 1)[0] : null);
     const nuovo = (che, di) => { const r = { id: 'r' + (out.length + 1), che, di: null, ...di }; out.push(r); return r; };
     for (const p of punti) if (!p.pieno) { const d = L.punti.find((q) => q.id === p.id).altro.fa, che = d === 'cura' ? 'unguento' : pesca(); if (che) nuovo(che, { dentro: p.id, x: p.x, y: p.y }); }

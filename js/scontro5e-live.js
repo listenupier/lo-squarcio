@@ -114,13 +114,15 @@
     const mappa = luogo ? ES().mappaDi(luogo, S.strato) : MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), ...mis });
     const occupate = new Set();
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
-    const tutti = listaNemici(S, lista, attivi, rng, origine);
+    const L = luogo && ES().luogoDi(luogo), tutti = L && L.calmo ? [] : listaNemici(S, lista, attivi, rng, origine);
     const meno = va ? (va.nemiciInMeno || 0) + (attivi.length === 1 ? va.menoDaSolo || 0 : 0) : 0;
     const nem = meno ? tutti.slice(0, Math.max(1, tutti.length - meno)) : tutti.slice(), xpPieni = luogo ? nem.slice() : null;
+    const capoLuogo = L && L.agguato ? nem.splice(Math.max(0, nem.findIndex((x) => x.id === lista[lista.length - 1][0])), 1)[0] : null; // il capo del capitolo non aspetta in una stanza: scende se lo svegliano
     if (luogo) nem.length = Math.min(nem.length, ES().quanti(luogo, attivi.length)); // quasi vuoto: gli altri arrivano dopo, annunciati
     // scontri a stanze: i nemici aspettano dietro le porte, e in fondo alla lista c'è chi salirà dalla botola
     const esplora = luogo ? ES().stato(luogo, mappa, attivi.length, rng) : null, inAttesa = nem.length;
-    if (luogo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < ES().ARRIVI(attivi.length); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
+    if (luogo && !L.calmo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < ES().ARRIVI(attivi.length); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
+    if (capoLuogo) nem.push(capoLuogo);
     const postiM = luogo ? nem.map((_, i) => { if (i >= inAttesa) return { x: -1, y: -1 }; const st = ES().tana(luogo, i), q = ES().posto({ ...esplora }, mappa, st, rng); (esplora.nascosti[st] = esplora.nascosti[st] || []).push({ id: `m${i + 1}`, ...q }); return q; }) : D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
     const creature = attivi.map((p, i) => {
@@ -144,18 +146,20 @@
       if (luogo) { const f = ES().FORZA(attivi.length); tp.vita *= f.vita; tp.danno *= f.danno; }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
+      if (capoLuogo && i === nem.length - 1) { c.hpMax = c.hp = Math.max(1, Math.round(c.hpMax * (L.agguato.vita || 1))); }
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
       // il numero serve solo a distinguere due nemici uguali
       const uguali = nem.filter((x) => x.id === n.id).length;
       c.nome = uguali > 1 ? `${scheda.nome} ${nem.slice(0, i + 1).filter((x) => x.id === n.id).length}` : scheda.nome;
       c.tipoMostro = n.id;
       if (!luogo) creature.push(c);
+      else if (capoLuogo && i === nem.length - 1) esplora.agguato.push(c);
       else if (i >= inAttesa) esplora.arrivi.push(c);
       else { const l = Object.values(esplora.nascosti).find((x) => x.some((o) => o.id === c.id)); l[l.findIndex((o) => o.id === c.id)] = c; }
       if (!luogo && i < inAttesa) totaleXp += xpPerGs(scheda.cr);
       st.nemici.push({ id: n.id, elite: n.elite });
     });
-    if (luogo) totaleXp = xpPieni.reduce((t, n) => { const v = NV2().scheda(n.id); return t + (v ? xpPerGs(v.cr) : 0); }, 0); // l'esperienza resta quella dello scontro intero
+    if (luogo) totaleXp = xpPieni.reduce((t, n) => { const v = NV2().scheda(n.id); return t + (v ? xpPerGs(v.cr) : 0); }, 0) * (L.pesoXp || 1); // l'esperienza resta quella dello scontro intero
     // alleato di una scelta passata (js/content/bivi_v2.js): sta dalla parte del gruppo, lo muove il gioco
     const al = va && va.alleato;
     if (al) {
@@ -171,12 +175,12 @@
     }
     if (luogo) for (const c of creature) c.sveglio = ES().PRONTI + (c.sveglio || 0);
     st.scontro = CB().creaScontro({ mappa, creature, rng });
-    if (luogo) { st.scontro.esplora = esplora; CB().dueAzioni(st.scontro.turno); }
+    if (luogo) { st.scontro.esplora = esplora; for (const t of [...ES().ricorda(st.scontro, (S.c && S.c.segni) || {}), ...((va && va.richiami) || [])]) { st.log.push(t); ES().avvisa(st.scontro, 'stanza', 'Quello che avete fatto', t); } CB().dueAzioni(st.scontro.turno); }
     st.scontro.insieme = attivi.length >= INSIEME_DA || !!luogo; // in un luogo a stanze tutto il gruppo si muove insieme, in qualunque numero
     OB().imposta(st.scontro, va);
     SR().imposta(st.scontro);
     BE().incontra(S, st.scontro);
-    st.log.push(luogo ? 'La porta è chiusa. Per ora non c\'è nessuno.' : "Lo scontro comincia. Tira l'iniziativa.");
+    st.log.push(L && L.calmo ? 'Nessuno vi corre dietro. Muovetevi, e parlate con chi trovate.' : luogo ? 'La porta è chiusa. Per ora non c\'è nessuno.' : "Lo scontro comincia. Tira l'iniziativa.");
     if (va && va.testo) st.log.push(va.testo);
     if (al && al.entra) st.log.push(al.entra);
     S.combat5e = st;
@@ -192,7 +196,9 @@
   function trattiInCampo(st) {
     const NV = NV2(), visti = new Set();
     // in un luogo a stanze non si dice chi c'è dietro le porte: si spiega come ci si muove
-    if (st.scontro.esplora) return [{ chi: 'Porte', nome: 'Una a turno', testo: 'Aprirne una non costa l\'azione. Toccatela: si sente che cosa c\'è dietro.' },
+    if (ES().calmo(st.scontro)) return [{ chi: 'Il turno', nome: 'Due azioni a testa', testo: 'Muoversi è un\'azione. Aprire una porta, parlare o esaminare qualcosa è l\'altra.' },
+      { chi: 'Le cose', nome: 'Da toccare', testo: 'Ogni segno sulla mappa è una persona o una cosa. Una scelta vale per tutti: parlatene prima.' }];
+    if (st.scontro.esplora) return [{ chi: 'Il turno', nome: 'Due azioni a testa', testo: 'Muoversi, aprire una porta, cercare, colpire: ognuna ne costa una. Toccate una porta e si sente che cosa c\'è dietro.' },
       { chi: 'Cose', nome: 'Da esaminare', testo: 'Con calma può andare male. In fretta riesce sempre, ma fa rumore.' },
       { chi: 'Allarme', nome: 'Sale a ogni giro', testo: 'Il prossimo guaio è scritto in alto. Restate vicini quando si spengono le lampade.' }];
     return [SR().carta(st.scontro)].filter(Boolean).concat(st.nemici.map((n) => NV.scheda(n.id)).filter((n) => n && n.tratto && !visti.has(n.id) && visti.add(n.id))

@@ -105,12 +105,13 @@
   /* lo stesso segno che la cosa ha sulla mappa: si legge una volta e vale per tutt'e due */
   function segnoDi(k) {
     const E3 = root.SQ_ESPLORA3D || (typeof require === 'function' ? require('./esplora3d.js') : null), [a, b] = String(k || '').split(':');
-    const t = { por: 'porta', esa: 'punto', fre: 'punto', sce: 'scelta', dom: 'persona', eni: 'enigma' }[a] || (a === 'ges' && { spartisci: 'roba', rimetti: 'roba', prendi: 'roba', passa: 'roba', usa: 'roba', varco: 'varco', tira: 'persona', origlia: 'porta', sbarra: 'sbarrata', assisti: 'lanterna', stacca: 'lanterna', appicca: 'fuoco', secchio: 'acqua', spegni: 'acqua' }[b]);
+    const t = { por: 'porta', esa: 'punto', fre: 'punto', sce: 'scelta', dom: 'persona', eni: 'enigma' }[a] || (a === 'ges' && { spartisci: 'roba', rimetti: 'roba', prendi: 'roba', passa: 'roba', usa: 'roba', varco: 'varco', origlia: 'porta', sbarra: 'sbarrata', assisti: 'lanterna', stacca: 'lanterna', appicca: 'fuoco', secchio: 'acqua', spegni: 'acqua' }[b]);
     return t && E3 ? `<svg class="sv4-ico" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="color:${E3.TINTA_SEGNO[t]}"><path d="${E3.GLIFI[t]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '';
   }
   function iconaPotere(k, nome) {
     if (/^(ind:|ges:(occhi|copri|respira))/.test(k || '')) return OCCHIO;
     if (/^(gua|pie):/.test(k || '')) return `<svg class="sv4-ico" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="color:${k[0] === 'g' ? '#a9c6e8' : '#ff8f6a'}"><path d="${k[0] === 'g' ? 'M16 4l10 4v8c0 6-4 10-10 12C10 26 6 22 6 16V8z' : 'M16 3l3 9 9-3-6 7 6 7-9-3-3 9-3-9-9 3 6-7-6-7 9 3z'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+    if (/^ges:tira/.test(k || '')) return `<svg class="sv4-ico" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="color:#bfe3d2"><path d="M22 6a3 3 0 1 0 .01 0M20 14l-6 3-6-2M20 14v7l4 6M20 21l-5 6M12 9l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const segno = segnoDi(k);
     if (segno) return segno;
     const dove = { por: 'porta', esa: 'cerca', fre: 'cerca', sce: 'cerca', dom: 'scheda', ind: 'cerca', ges: /sbarra|origlia/.test(k) ? 'porta' : 'cerca' }[String(k || '').split(':')[0]];
@@ -175,7 +176,7 @@
     if (r.azioni !== undefined) { // luoghi a stanze: due azioni, e muoversi è una di queste
       const acc = r.eludi ? ` ${r.eludi.nome} ti sta addosso: per andartene o fare altro devi eluderlo (${Math.round(r.eludi.p * 100)}%). Colpirlo no.` : cerca4(v);
       if (r.mucchio) return r.mucchio === 1 ? 'C\'è ancora una cosa da spartire: chi la prende? Non costa niente.' : `Prima spartitevi le cose: ne restano ${r.mucchio}. Prendere, rimettere e passarsele adesso non costa niente.`;
-      if (r.azioni === r.azioniTot && !p) return v.round === 1 ? `Hai ${r.azioni} azioni: muoverti (${r.movimentoTot} passi), aprire, cercare, parlare, colpire. Anche due volte la stessa.` : (acc + paura).trim();
+      if (r.azioni === r.azioniTot && !p) return v.luogo && v.luogo.calmo ? '' : v.round === 1 ? `Hai ${r.azioni} azioni: muoverti (${r.movimentoTot} passi), aprire, cercare, parlare, colpire. Anche due volte la stessa.` : (acc + paura).trim();
       const ho = [r.azioni ? (r.azioni === 1 ? '1 azione' : `${r.azioni} azioni`) : '', r.attacchiRimasti > 0 ? (r.attacchiRimasti === 1 ? '1 attacco' : `${r.attacchiRimasti} attacchi`) : '', p ? (p === 1 ? '1 passo' : `${p} passi`) : ''].filter(Boolean);
       return ho.length ? `Ti restano: ${ho.join(', ')}.${r.azioni === 1 && paura ? paura : acc}` : `Hai fatto tutto: fine turno.${paura}`;
     }
@@ -222,17 +223,22 @@ ${v.turnoDiPg && ctx.alleato ? `<button type="button" class="sv4-voce" data-u="s
     const doni = div.prioritarie.filter((a) => a.dono).map((a) => (a.ok ? a : { ...a, d: 'usata, torna al prossimo giro' }));
     let altri = div.prioritarie.filter((a) => !a.dono);
     altri = altri.filter((a) => a.ok).concat(altri.filter((a) => !a.ok)); // prima quelli che si possono usare
+    // dove nessuno vi cerca non ci sono armi in mano: solo quello che si può fare qui, e lo zaino
+    if (v.luogo && v.luogo.calmo) return `<div class="sv4-lista">${luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : '<p class="sv4-nota">Tocca una persona, una cosa o una porta con il segno. Tocca di nuovo per andarci accanto.</p>'}${zaino}</div>${luogo.length ? `<div class="sv4-pc-pot"><b>Qui</b>${pannelloPoteri({ prioritarie: luogo }, v)}</div>` : ''}${fine}`;
     const inVista = altri.length > 0 && altri.length <= POTERI_IN_VISTA;
     // con guardia o porte in cima, o coi poteri scritti uno per uno, la lista scorre: salgono subito dopo l'arma, se no non si vedono
     const su = luogo.length > 0 || inVista;
     const poteri = inVista ? `<span class="sv4-tel-pot">${pannelloPoteri({ prioritarie: altri }, v)}</span>` : altri.length ? voce('s5e_pannello:poteri', { k: 'poteri', t: 'Poteri' }, true) : '';
+    // porte e cose per prime, ma se c'è un nemico a portata viene prima l'attacco
+    const quiVicino = luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : '';
     return `<div class="sv4-lista">
 ${v.scopo ? `<button type="button" class="sv4-voce sv4-scopo" data-u="s5e_pannello:scopo" aria-pressed="${pan === 'scopo'}">${OCCHIO}<span class="sv4-et">Il tuo scopo<small>segreto, tocca per leggere</small></span></button>` : ''}
 ${r.porti && r.porti.length ? `<p class="sv4-nota sv4-porti">Porti: ${r.porti.map((x) => `<b title="${e(x.d)}">${e(x.n)}</b>`).join(', ')}</p>` : ''}
-${luogo.length ? `<span class="sv4-tel-pot sv4-qui">${pannelloPoteri({ prioritarie: luogo }, v)}</span>` : ''}
+${puoColpire ? '' : quiVicino}
 ${voce('s5e_attacca', { k: 'attacca', t: 'Attacca', sp: puoColpire ? (mano && mano.lontano ? 'colpisci da lontano' : '') : r.azione || r.attacchiRimasti > 0 ? 'nessuno a portata' : 'azione già usata' }, puoColpire, premuto('attacca'))}
 ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannello:armi">${figArma(mano)}<span class="sv4-et">${nomeArma(mano)}<small>${v.armi.length > 1 ? 'in mano, tocca per cambiare' : 'in mano'}</small></span></button>` : ''}
 ${mano && mano.forma ? `<button type="button" class="sv4-voce sv4-forma" data-u="s5e:forma" ${mano.forma.puo ? '' : 'disabled'}>${figArma({ ...mano, forma: { i: mano.forma.i ? 0 : 1 } })}<span class="sv4-et">${e(mano.forma.mossa)}<small>${mano.forma.puo ? `ora ${e(mano.forma.ora.n.toLowerCase())}, non costa niente` : `ora ${e(mano.forma.ora.n.toLowerCase())}, di nuovo al prossimo turno`}</small></span></button>` : ''}
+${puoColpire ? quiVicino : ''}
 ${doni.length ? `<span class="sv4-tel-pot sv4-dono">${pannelloPoteri({ prioritarie: doni }, v)}</span>` : ''}
 ${su ? poteri : ''}
 ${r.azioni !== undefined ? '' : `${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
@@ -298,7 +304,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     return `<div class="arena5e sv4${ctx.piana ? ' sv4-piana' : ''}${pan ? ' sv4-con-' + pan : ''}">
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}${v.borsa || ''}</span>
- <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${v.luogo && !v.esito ? strisciaFasi(ctx.fase || 'eroi') : ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
+ <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${v.luogo && v.luogo.calmo ? '' : v.luogo && !v.esito ? strisciaFasi(ctx.fase || 'eroi') : ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
  ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${r.azioni !== undefined ? conto(r) : `${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span>`}${v.luogo && v.luogo.indizi ? `<span class="sv4-ind">${v.luogo.indizi === 1 ? '1 indizio' : v.luogo.indizi + ' indizi'}</span>` : ''}</div>` : '<div class="sv4-ris"></div>'}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>
 </header>
@@ -313,7 +319,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
  <div class="sv4-log">${(v.log || []).slice(-2).map((t) => `<p>${e(t)}</p>`).join('')}</div>
  <div class="sv4-tiro">${tiro ? `<img src="${ICO}d20.svg" alt="" width="24" height="24"><span>${e(tiro)}</span>` : ''}</div>
  <div class="sv4-nem-riga">${nemTxt}</div>
- ${!v.esito && v.tuoTurno && ctx.div.manovre.length ? `<div class="sv4-pc-altro"><b>Altro</b>${pannelloAltro(ctx.div, v)}${ctx.zaino ? `<button type="button" class="sv4-voce sv4-pc-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><span>Zaino</span></button>` : ''}</div>` : ''}
+ ${!v.esito && v.tuoTurno && ctx.div.manovre.length && !(v.luogo && v.luogo.calmo) ? `<div class="sv4-pc-altro"><b>Altro</b>${pannelloAltro(ctx.div, v)}${ctx.zaino ? `<button type="button" class="sv4-voce sv4-pc-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><span>Zaino</span></button>` : ''}</div>` : ''}
 </footer>
 ${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan === 'zaino' && ctx.zaino ? foglio('zaino', 'Zaino', ctx.zaino) : ''}${pan === 'scopo' && v.scopo ? foglio('scopo', `Lo scopo di ${e(v.scopo.nome)}`, scopo(v.scopo)) : ''}${pan === 'alleato' && ctx.alleato ? foglio('alleato', e(v.turnoDi || 'Alleato'), ctx.alleato) : ''}
 </div>`;

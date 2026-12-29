@@ -18,3 +18,7 @@ test('ogni modulo preso all\'avvio è già stato caricato, nell\'ordine di index
   assert.ok(file.length > 30 && Object.keys(chi).length > 20);
   assert.deepEqual(guai, []);
 });
+test('i luoghi a stanze ci sono già quando si costruisce la campagna: se no la storia resta quella vecchia', () => {
+  const h = require('node:fs').readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8'), a = (f) => h.indexOf('js/content/' + f + '.js');
+  assert.ok(a('esplora_v2_atto1') > 0 && a('esplora_v2_atto1') < a('esplora_v2') && a('esplora_v2') < a('campagna_v2'));
+});
