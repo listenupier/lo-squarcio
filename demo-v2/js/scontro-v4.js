@@ -204,7 +204,7 @@
     // porte e cose da esaminare stanno per prime e in vista, mai dietro «Poteri»
     const luogo = div.prioritarie.filter((a) => a.luogo);
     if (luogo.length) div = { ...div, prioritarie: div.prioritarie.filter((a) => !a.luogo) };
-    const zaino = ctx.zaino ? `<button type="button" class="sv4-voce sv4-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><img class="sv4-ico" src="art/icone/menu/zaino.svg" alt="" width="24" height="24"><span class="sv4-et">Zaino</span></button>` : '';
+    const zaino = ctx.zaino ? `<button type="button" class="sv4-voce sv4-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><img class="sv4-ico" src="art/icone/menu/zaino.svg" alt="" width="24" height="24"><span class="sv4-et">Zaino</span></button>${tastoMaster(ctx, pan, 'sv4-master')}` : '';
     if (!v.tuoTurno) {
       const fa = v.turnoDiPg ? cheFa(v) : '';
       return `<div class="sv4-lista sv4-attesa"><p class="sv4-nota">${v.turnoDiPg ? `Tocca a <b>${e(v.turnoDi)}</b>.` : 'Tocca ai nemici.'}</p>${fa ? `<p class="sv4-fa">${e(fa)}</p>` : ''}
@@ -250,6 +250,8 @@ ${zaino}
 </div>${luogo.length || div.prioritarie.length ? `<div class="sv4-pc-pot"><b>${luogo.length ? 'Qui' : 'Poteri'}</b>${pannelloPoteri({ prioritarie: luogo.concat(doni, altri) }, v)}</div>` : ''}${fine}`;
   }
 
+  /* dentro le stanze: scrivere al Master che cosa si fa, e leggere quello che solo il proprio eroe sa */
+  const tastoMaster = (ctx, pan, cls) => (ctx.master ? `<button type="button" class="sv4-voce ${cls}" data-u="s5e_pannello:master" aria-pressed="${pan === 'master'}">${icona('altro')}<span class="sv4-et">Altra idea<small>${ctx.sussurro ? 'e solo tu sai una cosa' : 'scrivila al Master'}</small></span></button>` : '');
   function menu(ctx) {
     return `<div class="sv4-menu-pan" role="dialog" aria-label="Menu">
 <div class="sv4-pan-h"><b>Menu</b><button type="button" class="sv4-x" data-u="s5e_pannello:menu" aria-label="Chiudi">×</button></div>
@@ -321,7 +323,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
  <div class="sv4-nem-riga">${nemTxt}</div>
  ${!v.esito && v.tuoTurno && ctx.div.manovre.length && !(v.luogo && v.luogo.calmo) ? `<div class="sv4-pc-altro"><b>Altro</b>${pannelloAltro(ctx.div, v)}${ctx.zaino ? `<button type="button" class="sv4-voce sv4-pc-zaino" data-u="s5e_pannello:zaino" aria-pressed="${pan === 'zaino'}"><span>Zaino</span></button>` : ''}</div>` : ''}
 </footer>
-${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan === 'zaino' && ctx.zaino ? foglio('zaino', 'Zaino', ctx.zaino) : ''}${pan === 'scopo' && v.scopo ? foglio('scopo', `Lo scopo di ${e(v.scopo.nome)}`, scopo(v.scopo)) : ''}${pan === 'alleato' && ctx.alleato ? foglio('alleato', e(v.turnoDi || 'Alleato'), ctx.alleato) : ''}
+${pan === 'menu' ? menu(ctx) : ''}${pan === 'cronaca' ? cronaca(v) : ''}${pan === 'zaino' && ctx.zaino ? foglio('zaino', 'Zaino', ctx.zaino) : ''}${pan === 'master' && ctx.master ? foglio('master', 'Che cosa fate?', ctx.master) : ''}${pan === 'scopo' && v.scopo ? foglio('scopo', `Lo scopo di ${e(v.scopo.nome)}`, scopo(v.scopo)) : ''}${pan === 'alleato' && ctx.alleato ? foglio('alleato', e(v.turnoDi || 'Alleato'), ctx.alleato) : ''}
 </div>`;
   }
 

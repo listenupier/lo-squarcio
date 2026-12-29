@@ -280,6 +280,27 @@
     return ris;
   }
 
+  /* azione libera dentro un luogo a stanze: il Master propone una prova e un premio da una lista chiusa, il motore fa il resto (esplora5e.js, proponi) */
+  const PREMIO_DI = { Percezione: 'indizio', Indagare: 'indizio', Arcano: 'indizio', Storia: 'indizio', Natura: 'indizio', Religione: 'indizio', Sopravvivenza: 'indizio', Intuizione: 'indizio', Medicina: 'cura', Persuasione: 'respiro', Intrattenere: 'respiro', 'Addestrare Animali': 'respiro' };
+  function fallbackStanza({ azioneGiocatore, rng } = {}) {
+    const m = trovaRegista(azioneGiocatore), rand = typeof rng === 'function' ? rng : Math.random;
+    return { sorgente: 'fallback', canale: 'stanza', narrazione: m ? m[4] : REGISTA_LIBERO[Math.floor(rand() * 0.999999 * REGISTA_LIBERO.length)], abilita: m ? m[1] : null, cd: m ? m[3] : 13, premio: m ? PREMIO_DI[m[1]] || 'calma' : 'niente', ok: m ? m[5] : '', ko: m ? m[6] : '' };
+  }
+  async function chiediStanza(opts = {}) {
+    const richiesta = [
+      'Un eroe, nella stanza descritta sopra, fa questo: «' + (opts.azioneGiocatore || '') + '»',
+      'In "narrazione" racconta in 1-3 frasi SOLO il tentativo, senza dire se riesce. In "ok" e "ko" una frase per ciascun esito.',
+      'Scegli UNA abilità 5e in italiano (Atletica, Acrobazia, Furtività, Rapidità di Mano, Arcano, Storia, Indagare, Natura, Religione, Addestrare Animali, Intuizione, Medicina, Percezione, Sopravvivenza, Inganno, Intimidire, Intrattenere, Persuasione) e una difficoltà: 10 facile, 13 media, 15 difficile, 18 molto difficile.',
+      'Scegli UN premio: "indizio" se così può capire qualcosa, "calma" se fa perdere le tracce o confonde chi li cerca, "respiro" se rincuora, "cura" se medica, "niente" se è solo un gesto.',
+      'Il dado e il premio li gestisce il gioco. Non aprire porte, non far trovare oggetti, chiavi o pezzi, non far comparire né morire nessuno, non spostare il gruppo, non svelare stanze chiuse o segreti.',
+      'Se l\'azione è impossibile o fuori luogo raccontalo in "narrazione" e metti abilita: null.'
+    ].join('\n');
+    const schema = '{"narrazione":"string","abilita":"string|null","cd":10..18,"premio":"indizio|calma|respiro|cura|niente","ok":"string","ko":"string"}';
+    const raw = await chiamaProvider(Object.assign({}, opts, { prompt: POLICY.promptCanale({ contesto: costruisciContesto(opts), richiesta, schema }), sistema: POLICY.promptSistema(), temperatura: 0.7 }));
+    const v = raw ? SCHEMA.validaStanza(raw) : { ok: false };
+    return v.ok ? Object.assign({ sorgente: 'gemini', canale: 'stanza' }, v.dati) : fallbackStanza(opts);
+  }
+
   async function narraScena(opts = {}) {
     const fb = () => fallbackNarrativa(opts);
     const contesto = costruisciContesto(opts);
@@ -397,7 +418,7 @@
   const SQ_AIGM = {
     PAROLE_VIETATE: POLICY.PAROLE_VIETATE,
     costruisciContesto,
-    chiediDialogo, chiediAzione, narraScena, chiediMossa, validaMossa,
+    chiediDialogo, chiediAzione, chiediStanza, narraScena, chiediMossa, validaMossa,
     fallbackAzione, fallbackDialogo, fallbackNarrativa,
     validaRisposta, costruisciPrompt, fallbackProcedurale, chiediAlMaster
   };

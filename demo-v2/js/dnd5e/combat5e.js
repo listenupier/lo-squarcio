@@ -980,6 +980,7 @@
       case 'copri':
       case 'cura':
       case 'solleva':
+      case 'libero':
       case 'occhi':
       case 'spartisci': case 'rimetti': case 'prendi': case 'passa': case 'usa': case 'tira': case 'varco':
       case 'origlia':
