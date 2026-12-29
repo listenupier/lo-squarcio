@@ -202,6 +202,24 @@
       for (let k = 0; k < 10; k++) { const q = k * 0.6283, p = (d, y) => [x + Math.cos(q) * d, y, z + Math.sin(q) * d]; c.ramo(p(R, 0.08), p(R, 0.86), 0.018, 0.018, FERRO); c.ramo(p(R, 0.86), p(0.04, 1.14), 0.018, 0.014, FERRO); }
       for (let y = 1.14; y < 1.5; y += 0.09) c.palla(x, y, z, 0.032, FERRO, 1.3);
     },
+    /* capitolo 7: il ripiano con le schegge accese, la fessura che respira, la parete incisa con le vene calde */
+    schegge(c, x, z, r) {
+      c.blocco(x, 0, z - 0.12, 0.92, 0.1, 0.5, PIETRA2, 0, 0.03); for (const k of [-0.43, 0.43]) c.blocco(x + k, 0.1, z - 0.12, 0.08, 1.02, 0.46, PIETRA, 0, 0.02); c.blocco(x, 0.1, z - 0.32, 0.8, 1, 0.07, PIETRA2, 0, 0.01);
+      for (const h of [0.4, 0.74, 1.08]) c.blocco(x, h, z - 0.12, 0.92, 0.05, 0.46, PIETRA, 0, 0.02);
+      const era = c.acceso;
+      for (const h of [0.1, 0.45, 0.79, 1.13]) for (let k = -0.32; k < 0.36; k += 0.13) { if (r() < 0.16) continue; const X = x + k + (r() - 0.5) * 0.03, a = 0.12 + r() * 0.13, Z = z - 0.08 + (r() - 0.5) * 0.12; c.acceso = r() < 0.4 ? 90 + r() * 110 : 0; c.ramo([X, h, Z], [X + (r() - 0.5) * 0.05, h + a, Z - 0.02], 0.042, 0.008, OSSO); }
+      c.acceso = era;
+    },
+    fumarola(c, x, z, r) {
+      const era = c.acceso; c.acceso = 190; c.blocco(x, 0.01, z, 0.3, 0.04, 0.16, BUCCIA, 0.5, 0); c.acceso = era;
+      for (let k = 0; k < 11; k++) { const q = k * 0.571 + r() * 0.2, d = 0.27 + r() * 0.08; c.ramo([x + Math.cos(q) * (d + 0.08), 0, z + Math.sin(q) * (d + 0.08)], [x + Math.cos(q) * d * 0.62, 0.2 + r() * 0.28, z + Math.sin(q) * d * 0.62], 0.13, 0.05, k % 3 ? PIETRA2 : PIETRA); }
+    },
+    parete(c, x, z, r) {
+      for (let k = 0; k < 7; k++) { const X = x - 0.39 + k * 0.13, h = 0.95 + r() * 0.4; c.ramo([X, 0, z - 0.18 + r() * 0.06], [X + (r() - 0.5) * 0.08, h, z - 0.26], 0.17, 0.1, k % 2 ? PIETRA : PIETRA2); }
+      const era = c.acceso; c.acceso = 170;
+      for (let k = 0; k < 3; k++) { let a = [x - 0.3 + k * 0.28, 0.12 + r() * 0.1, z + 0.02]; for (let j = 0; j < 4; j++) { const b = [a[0] + (r() - 0.5) * 0.2, a[1] + 0.2, z + 0.02 - (j + 1) * 0.03]; c.ramo(a, b, 0.018, 0.013, BUCCIA); a = b; } }
+      c.acceso = era;
+    },
     argano(c, x, z) {
       for (const k of [-0.34, 0.34]) { c.blocco(x + k, 0, z, 0.12, 0.72, 0.5, LEGNO2, 0, 0.03); c.blocco(x + k, 0, z, 0.18, 0.1, 0.74, LEGNO, 0, 0.03); }
       c.blocco(x, 0.44, z - 0.14, 0.62, 0.28, 0.28, LEGNO, 0, 0.1); for (let k = -0.24; k < 0.28; k += 0.08) c.blocco(x + k, 0.42, z - 0.14, 0.05, 0.33, 0.33, FERRO, 0, 0.12);
@@ -379,6 +397,10 @@
     /* assi di taverna: larghe, scure, lisciate dai passi */
     legno: { base: '#8a6a48', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) { g.fillStyle = `rgba(${r() < 0.6 ? '34,18,8' : '255,206,146'},${r() * 0.26})`; g.fillRect(0, y, w, a); riga(g, 0, y, w, y, 'rgba(16,8,4,.85)', u * 0.03); for (let x = r() * u * 3; x < w; x += u * (1.8 + r() * 1.6)) riga(g, x, y, x, y + a, 'rgba(16,8,4,.85)', u * 0.03); } for (let k = 0; k < (w * h) / (u * u) / 3; k++) { g.fillStyle = `rgba(30,12,6,${0.1 + r() * 0.2})`; macchia(g, r() * w, r() * h, u * (0.12 + r() * 0.3)); } } },
     piastrelle: { base: '#8fc0ac', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) for (let x = 0; x < w; x += a) { g.fillStyle = (Math.round(x / a) + Math.round(y / a)) % 2 ? 'rgba(20,60,58,.5)' : `rgba(240,255,246,${0.1 + r() * 0.3})`; g.fillRect(x, y, a, a); g.strokeStyle = 'rgba(10,30,30,.6)'; g.lineWidth = u * 0.02; g.strokeRect(x, y, a, a); } for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(16,58,72,.45)'; macchia(g, r() * w, r() * h, u * (0.3 + r() * 0.5)); } } },
+    /* roccia scura con le vene accese: il calore sta sotto, e si vede dalle crepe */
+    brace: { base: '#5b5452', segna(g, r, w, h, u) {
+      for (let k = 0; k < (w * h) / (u * u) * 7; k++) { g.fillStyle = r() < 0.6 ? `rgba(8,6,8,${0.12 + r() * 0.4})` : `rgba(210,180,160,${r() * 0.16})`; macchia(g, r() * w, r() * h, u * (0.12 + r() * 0.4)); }
+      for (let k = 0; k < (w + h) / u * 0.9; k++) { let x = r() * w, y = r() * h, q = r() * 6.3; for (let i = 0; i < 9; i++) { q += (r() - 0.5) * 1.3; const X = x + Math.cos(q) * u * 0.3, Y = y + Math.sin(q) * u * 0.3; riga(g, x, y, X, Y, 'rgba(255,70,20,.16)', u * 0.2); riga(g, x, y, X, Y, 'rgba(255,96,30,.6)', u * 0.06); riga(g, x, y, X, Y, 'rgba(255,214,130,.85)', u * 0.018); x = X; y = Y; } } } },
     melma: { base: '#4c6250', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 9; k++) { g.fillStyle = r() < 0.6 ? `rgba(6,12,8,${0.2 + r() * 0.5})` : `rgba(150,190,96,${r() * 0.34})`; macchia(g, r() * w, r() * h, u * (0.1 + r() * 0.42)); } for (let k = 0; k < 9; k++) { let x = r() * w, y = 0; for (let i = 0; i < 9; i++) { const X = x + (r() - 0.5) * u * 0.4, Y = y + h / 9 * (0.6 + r() * 0.8); riga(g, x, y, X, Y, 'rgba(120,10,10,.55)', u * (0.05 + r() * 0.05)); x = X; y = Y; } } } }
   };
   function riga(g, x, y, X, Y, c, s) { g.strokeStyle = c; g.lineWidth = s; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); }

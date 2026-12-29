@@ -1,4 +1,4 @@
-/* Il Baratro v2 — luoghi a stanze dell'atto I, seconda parte: capitolo 5 (com'è fatto un luogo: js/content/esplora_v2.js e docs/superpowers/specs/2026-12-29-capitolo-5-a-stanze-design.md).
+/* Il Baratro v2 — luoghi a stanze dell'atto I, seconda parte: capitoli 5 e 7 (com'è fatto un luogo: js/content/esplora_v2.js e docs/superpowers/specs/2026-12-29-capitolo-5-a-stanze-design.md).
    I segni sono quelli delle scene che il luogo racconta: i capitoli dopo li leggono (js/content/conseguenze_v2.js, indole_v2.js). */
 (function(root){
 const rettangolo=(x0,x1,y0,y1)=>{const l=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)l.push({x,y});return l};
@@ -167,11 +167,178 @@ const c05_frutteto={
  vinto:'Il ponte di legno regge. Dietro di voi, a Corvenne, qualcuno raddrizza le tazze e apre una pagina nuova.'
 };
 
+/* ---- Capitolo 7. Le gallerie calde: una corda, la nebbia, una parete che batte. Nessuno vi cerca, qui: dormono ---- */
+const ILWEN={razza:'umano',genere:'f',classe:'ranger',veste:0,look:{pelle:1,capelli:'coda',crini:'bruno',barba:'nessuna',stoffa:'fumo',segno:'nessuno',alto:0,largo:0,cappuccio:false}};
+const ALDOUS={razza:'umano',genere:'m',classe:'chierico',veste:1,look:{pelle:0,capelli:'corti',crini:'cenere',barba:'corta',stoffa:'fumo',segno:'nessuno',alto:0,largo:1,cappuccio:false},arma:{id:'ascia',grado:0,tempra:''}};
+const CORDAIA={razza:'umano',genere:'f',classe:'barbaro',veste:1,look:{pelle:1,capelli:'corti',crini:'cenere',barba:'nessuna',stoffa:'ocra',segno:'nessuno',alto:0,largo:1,cappuccio:false}};
+const c07_gallerie={
+ nome:'Dolmor, le gallerie calde',calmo:true,partenza:'i',inizio:{x:3,y:6},luce:1,
+ pianta:[
+  'FffFffF#PpPppPp',
+  'fffffff#ppppppp',
+  'fffffff2ppppppp',
+  'FfffffF#PpppppP',
+  '###1#######3###',
+  'IiiiiiI#OoooooO',
+  'iiiiiii#ooooooo',
+  'IiiIiiI#OooOooO'],
+ stanze:{
+  i:{nome:'La galleria della corda',suolo:'terra',dietro:'Una corda che si tende.',entra:'A Dolmor la roccia è calda al tatto, come una fronte con la febbre. Chi vive qui sta legato a una corda per non perdersi. I vostri passi risuonano, le vostre voci no.'},
+  f:{nome:'La galleria della nebbia',suolo:'lastre',dietro:'Niente. Nemmeno i vostri passi.',entra:'La nebbia sa di ferro tiepido. Entra e esce dalla galleria, tutta insieme, come da una bocca.'},
+  p:{nome:'La parete che batte',suolo:'brace',dietro:'Un colpo. Poi una pausa troppo lunga.',entra:'Sotto la pietra corrono vene rosse. Si accendono e si spengono piano, e fra una volta e l\'altra passa molto tempo.'},
+  o:{nome:'La soglia tagliata',suolo:'calce',dietro:'Aria ferma, e polvere.',entra:'Qui i tagli sono netti, fatti a mano. Qualcuno ha scavato per anni e non ha lasciato nemmeno un\'impronta.'}},
+ arredi:[{id:'lamp1',forma:'lampione',x:0,y:5},{id:'cas1',forma:'cassa',x:6,y:5},{id:'sac1',forma:'sacchi',x:6,y:7},
+  {id:'pie1',forma:'pietra',x:0,y:0},{id:'pie2',forma:'pietra',x:6,y:0},{id:'pil1',forma:'pilastro',x:0,y:3},{id:'pil2',forma:'pilastro',x:6,y:3},
+  {id:'fum1',forma:'fumarola',x:8,y:0},{id:'fum2',forma:'fumarola',x:14,y:3},{id:'pie3',forma:'pietra',x:8,y:3},
+  {id:'pil3',forma:'pilastro',x:8,y:5},{id:'pil4',forma:'pilastro',x:14,y:5},{id:'sch1',forma:'schegge',x:8,y:7},{id:'lamp2',forma:'lampione',x:14,y:7}],
+ passi:[
+  {tipo:'scelta',id:'parete',testo:'Qualcosa batte dentro la roccia: trovate la parete, e andatele accanto'},
+  {tipo:'arriva',guida:true,celle:rettangolo(8,14,6,6),testo:'Raggiungete insieme la soglia tagliata',titolo:'Un taglio netto',annuncio:'Oltre la parete la galleria cambia: qualcuno l\'ha scavata a mano. Tenetevi vicini, e andateci insieme.'}],
+ persone:[],
+ sapute:[],
+ scelte:[
+  {id:'cordaia',x:3,y:7,celle:[{x:3,y:7}],aspetto:CORDAIA,sparisce:true,nome:'Quella che tiene la corda',testo:'Ha la corda avvolta al polso, e la pelle sotto è liscia come vetro. Muove le labbra. Ci mettete un po\' a sentirla.',vie:[
+   {n:'Chiedete perché non si sentono le voci',d:'servirà, più avanti',xp:10,parola:'chiede',testo:'«Le voci le tiene lui. Dorme, e quando inspira non sente niente.» Conta tre dita. «Uno, due, e al terzo state zitti. Al terzo anche gli altri dormono.»'},
+   {n:'Fatevi legare alla corda',d:'tutti riprendono un po\' di Vita',fa:'medica',parola:'si lega',testo:'Stringe il nodo due volte. Dall\'altra parte della corda qualcuno tira, piano, per dirvi che c\'è.'},
+   {n:'Guardate dove finisce la corda',d:'+15 XP, costa 3 di Eco',xp:15,san:3,parola:'segue',testo:'La seguite con gli occhi fin dentro la nebbia. È tesa. Dall\'altro capo non c\'è nessuno, e qualcosa la tiene tesa lo stesso.'}]},
+  {id:'nebbia',x:3,y:0,forma:'fumarola',nome:'Dove nasce la nebbia',testo:'Esce da una fessura, resta un momento, e rientra.',vie:[
+   {n:'Cercate un passaggio nella nebbia',d:'sulla soglia c\'è qualcosa di freddo',prova:{ab:'sopravvivenza',cd:13},oggetto:'x_fibbia',xp:15,parola:'cerca',testo:'Una galleria scavata dall\'uomo, a tagli netti. Per terra c\'è una fibbia di piombo, grande come un palmo. È l\'unica cosa fredda di tutto Dolmor.',ko:{san:2,testo:'Vi staccate dalla corda per un attimo. Il silenzio vi mangia due passi.'}},
+   {n:'Cammina controvento',d:'solo un ranger sa quando muoversi',solo:{classe:'ranger'},oggetto:'x_fibbia',xp:25,parola:'aspetta',testo:'La nebbia non si muove a caso: entra ed esce. Aspetti che entri, e li fai muovere quando esce. Arrivate asciutti. Per terra, dove la nebbia girava intorno, c\'è una fibbia di piombo.'},
+   {n:'Lasciatela respirare',d:'non è nebbia vostra',parola:'lascia',testo:'Vi passa sulla faccia, tiepida. Quando rientra porta via l\'odore di casa.'}]},
+  {id:'parete',x:10,y:0,forma:'parete',nome:'La parete che batte',testo:'La roccia è calda come una fronte. Sotto, qualcosa va a tempo.',vie:[
+   {n:'Toccate la parete',d:'+10 XP, costa 2 di Eco',segno:'c07_roccia_r0',san:2,xp:10,parola:'tocca',testo:'Il calore sale lungo il braccio. Sotto il polpastrello c\'è un ritmo lento.'},
+   {n:'Ascoltate il respiro della roccia',d:'e contate',prova:{ab:'percezione',cd:12},segno:'c07_roccia_r2',xp:15,parola:'ascolta',testo:'Non è un respiro. È un conto.',ko:{san:2,testo:'Ascoltate troppo. Una voce che non è di nessuno ripete un nome che avevate perso.'}},
+   {n:'Posate una mano e non dite niente',d:'a volte basta',parola:'tace',testo:'La vena sotto la vostra mano si accende un po\' prima delle altre. Poi torna in fila, come se si fosse scusata.'}]},
+  {id:'vena',x:13,y:0,forma:'pietra',nome:'Una crepa nella vena',testo:'Dentro c\'è un dito di lumite, ancora molle.',vie:[
+   {n:'Staccatene un pezzo',d:'+12 lumite a testa, costa 3 di Eco',lumite:12,san:3,parola:'stacca',testo:'Viene via come cera. Per un colpo intero la parete resta spenta.'},
+   {n:'Richiudetela con il fango',d:'+10 XP',xp:10,parola:'richiude',testo:'Il fango secca subito. Il battito, sotto, torna regolare.'}]},
+  {id:'segni',x:11,y:7,forma:'schegge',nome:'Un ripiano di prova',testo:'Il primo che hanno scavato: è storto. Ci sono tre schegge, e tre nomi sbagliati e corretti.',vie:[
+   {n:'Leggete le correzioni',d:'chi lavorava qui imparava',prova:{ab:'storia',cd:12},xp:15,parola:'legge',testo:'Prima metteva i nomi per data. Poi per famiglia. Poi ha capito che pesavano, e li ha messi per peso.',ko:{testo:'Le lettere sono piccole, e la luce scappa quando vi chinate.'}},
+   {n:'Soffiate via la polvere',d:'e basta',parola:'soffia',testo:'Sotto la polvere non c\'è niente. È la polvere che teneva la forma delle lettere.'}]}],
+ vinto:'Oltre la soglia l\'aria è ferma. Alle pareti si accende una scheggia, poi quella accanto, poi un\'altra: la luce vi ha visti.'
+};
+
+/* ---- L'archivio: si rimettono a posto i nomi caduti, si passa l'arco, si dorme dall'altra parte. Ogni terzo giro lui trattiene il respiro ---- */
+const c07_archivio={
+ nome:'L\'archivio di Dolmor',partenza:'a',inizio:{x:7,y:7},
+ pianta:[
+  'NnnN#GgGgG#SssS',
+  'nnnn#ggggg2ssss',
+  'nnnn1ggggg#sSss',
+  'NnnN#GgggG#ssss',
+  '#######6####7##',
+  'RrrR#AaaaA#CccC',
+  'rrrr#aaaaa#cccc',
+  'rRrr3aaaaa4cccc',
+  'rrrr#aaaaa#ccCc',
+  'RrrR#AaAaA#CccC'],
+ stanze:{
+  a:{nome:'La sala dei nomi',suolo:'lastre',dietro:'',entra:'Ripiani di lumite grigia fino al soffitto. Su ogni bordo un nome, inciso a mano: migliaia, in file fitte. La luce segue chi legge. Per terra ci sono dei posti vuoti senza polvere.'},
+  r:{nome:'I ripiani bassi',suolo:'legno',dietro:'Schegge che si accendono una dopo l\'altra.',entra:'Questi nomi sono corti. Sono all\'altezza giusta per chi non arriva più in alto.'},
+  c:{nome:'La cava',suolo:'terra',dietro:'Un sassolino che rotola in salita.',entra:'Qui scavavano. Gli attrezzi sono in fila, puliti. Manca chi li ha puliti.'},
+  s:{nome:'La sala dei nomi spenti',suolo:'calce',dietro:'Molta gente che trattiene il fiato.',entra:'Le schegge qui sono scure. Quando passate non si accendono: si voltano.'},
+  g:{nome:'La galleria dell\'arco',suolo:'brace',dietro:'Unghie sulla pietra. Poi silenzio.',entra:'In fondo c\'è un arco di pietra grezza. Tutta la parete è incisa con un\'unghia, sempre la stessa frase: non svegliarlo. In mezzo, uno scaffale è vuoto.'},
+  n:{nome:'La nicchia',suolo:'tappeto',dietro:'Qualcuno che conta, sottovoce.',entra:'Una nicchia asciutta, lontana dall\'arco. Odora di cera consumata. Qualcuno ci ha già dormito, e ha rifatto il letto.'}},
+ /* ogni terzo giro. Se nessun eroe colpisce o lancia una magia, i mostri restano fermi e l'allarme non sale */
+ pausa:{ogni:3,prima:'al prossimo giro la roccia trattiene il respiro',ora:'La roccia trattiene il respiro: se nessuno colpisce, i mostri dormono',inizia:'La roccia trattiene il respiro. Se nessuno di voi colpisce, in questo giro non si muove niente.',rotta:'{eroe} rompe il silenzio. Là intorno, tutti aprono gli occhi.',parola:'dorme',testo:'{m} resta a metà di un passo, con gli occhi chiusi.'},
+ passi:[
+  {tipo:'scelta',id:'nomi',testo:'Decidete che cosa fare dei nomi: andate accanto al ripiano acceso'},
+  {tipo:'pezzi',titolo:'Posti vuoti',annuncio:'Alcune schegge sono cadute dai ripiani, e chi c\'è scritto sopra non riesce a dormire. Trovatele, e rimettetele nello scaffale vuoto davanti all\'arco.'},
+  {tipo:'scelta',id:'arco',guida:true,respiro:12,testo:'La scritta sull\'arco è incompiuta: andatele accanto',titolo:'«Non sve»',annuncio:'Lo scaffale è pieno, e la luce si abbassa. Resta accesa solo l\'ultima riga incisa sull\'arco: «non sve». Qualcuno si è fermato lì.'},
+  {tipo:'arriva',guida:true,apre:'1',respiro:12,celle:rettangolo(0,3,0,3).filter((q)=>!((q.x===0||q.x===3)&&(q.y===0||q.y===3))),testo:'Passate l\'arco, e raggiungete la nicchia',titolo:'Sotto l\'arco',annuncio:'La pietra si apre di una spalla. Oltre l\'arco c\'è una nicchia, e lì non arriva. Non serve abbatterlo: aspettate che trattenga il respiro, e passate.'},
+  {tipo:'scelta',id:'vuoto',guida:true,quiete:true,testo:'Uno di voi si è fermato: andate accanto a Ilwen',titolo:'Il primo vuoto',annuncio:'Oltre l\'arco uno di voi si ferma. Non ha paura, non è ferito. Ha solo smesso di riconoscere il suono del proprio nome. Ilwen lo dice due volte, poi una terza.'},
+  {tipo:'scelta',id:'veglia',guida:true,quiete:true,testo:'Aldous resta sveglio: decidete come passare la notte',titolo:'La veglia',annuncio:'Vi sistemate contro la parete. Aldous si siede con la schiena alla roccia calda. Fuori la nebbia ha un battito, e dentro di voi qualcosa risponde, in ritardo, per cortesia.'}],
+ agguato:{x:7,y:2,vita:1.2,danno:.6,spavento:1,parola:'esce dalla pietra',testo:'La nebbia rientra tutta insieme nell\'arco, e ne esce Aelwyn. Non dovete abbatterlo: passate sotto l\'arco. Quando la roccia trattiene il respiro, si ferma anche lui.'},
+ meta:{id:'scaffale',forma:'schegge',celle:[{x:7,y:0}],nome:'Lo scaffale vuoto',comando:'Rimettete una scheggia al suo posto',messo:'{eroe} posa la scheggia, e la scheggia smette di tremare:',senza:'Lo scaffale aspetta. Mancano le schegge: cercatele nelle altre stanze.'},
+ pezzi:(n)=>(n>=5?3:2),
+ pezzo:{uno:'scheggia',tutti:'schegge',tutte:true,avete:'Avete le schegge: portatele allo scaffale vuoto, davanti all\'arco'},
+ spia:{uno:'Davanti all\'arco ne contate {n}.',zero:'Davanti all\'arco non si muove niente.'},
+ tane:['s','r','c'],quanti:(n)=>(n>=6?2:1),arrivi:(n)=>(n>=6?3:n>=4?2:1),
+ pesoXp:1.4,
+ botola:{x:12,y:8,nome:'il pozzo della cava',esce:'sale dal pozzo della cava senza una corda'},
+ persone:[],
+ sapute:[
+  {segno:'c07_maestra_letta',indizi:1,testo:'I due nomi della Maestra sono accesi, e fanno luce solo dove serve: un indizio in più.'},
+  {segno:'c07_nomi_svegli',allarme:3,testo:'Troppi nomi sono svegli, e la luce corre davanti a voi. L\'allarme parte da 3.'},
+  {segno:'c07_roccia_r2',indizi:1,testo:'Avete contato con la roccia, e sapete quando tace: un indizio in più.'}],
+ scelte:[
+  {id:'nomi',x:7,y:9,forma:'schegge',nome:'Il ripiano acceso',testo:'La luce sale lungo le vostre dita e si ferma dove si fermano i vostri occhi.',vie:[
+   {n:'Leggete i nomi ad alta voce',d:'+20 XP, costa 2 di Eco',segno:'c07_nomi_letti',xp:20,san:2,parola:'legge',testo:'La roccia assorbe ogni sillaba, come se avesse fame. Lontano, Ilwen smette di contare.'},
+   {n:'Cercate il nome della Maestra',d:'è fra gli ultimi',prova:{ab:'indagare',cd:13},segno:'c07_nomi_letti',xp:25,parola:'cerca',testo:'Ysolde Marrenth è in fondo a un ripiano. Il nome è fresco, ancora caldo.',ko:{san:3,testo:'Leggete troppi nomi. Quando alzate gli occhi non sapete più chi cercavate.'}},
+   {n:'Non toccate niente',d:'+1 indizio',segno:'c07_nomi_ignorati',fa:'indizio',parola:'aspetta',testo:'Il silenzio è più largo di prima. Sentite i nomi guardarvi. Poi guardano un\'altra cosa, e voi guardate dove guardano loro.'},
+   {n:'Voltate le schegge verso il muro',d:'allarme −3, se restano voltate',prova:{ab:'arcano',cd:12},segno:'c07_archivio_r3',allarme:-3,xp:15,parola:'volta',testo:'La luce segue chi legge. Girate cento nomi, uno dopo l\'altro, e la luce se ne va nella galleria sbagliata. Dietro alla luce va anche qualcos\'altro.',ko:{allarme:2,testo:'Una scheggia resta girata. Basta una.'}},
+   {n:'Lasciate la luce tra i suoi due nomi',d:'allarme −5: chi la segue resta lì',se:'c07_maestra_letta',segno:'c07_nomi_letti',allarme:-5,xp:30,parola:'lascia',testo:'La luce resta ferma dove l\'avete messa. Qualcosa di lungo scivola giù dai ripiani e le si raccoglie intorno, come un gatto a una stufa.'},
+   {n:'Vai allo scaffale giusto',d:'solo un archivista sa com\'è ordinato',solo:{background:'archivista'},segno:'c07_nomi_letti',xp:30,parola:'trova',testo:'Non per nome. Non per data. Per peso. Ci arrivi come a un vecchio banco di lavoro, e la Maestra è lì, in ordine, tra due sconosciuti.'}]},
+  {id:'conto',x:3,y:5,forma:'fumarola',nome:'Una fessura calda',testo:'L\'aria entra ed esce. Se ci si mette davanti, spettina.',vie:[
+   {n:'Tappatela con un mantello',d:'allarme −3',prova:{ab:'atletica',cd:12},allarme:-3,xp:10,parola:'tappa',testo:'La stoffa si gonfia, si sgonfia, e si rassegna. Per un po\' la galleria respira da un\'altra parte.',ko:{san:2,testo:'La fessura inspira, e il mantello non c\'è più.'}},
+   {n:'Respirate insieme a lei',d:'+1 indizio, costa 3 di Eco',fa:'indizio',san:3,parola:'respira',testo:'Al terzo respiro sapete dove sono tutti. Anche quelli che non si muovono. Vi serve uno sforzo per tornare al vostro.'}]},
+  {id:'spenti',x:11,y:0,forma:'schegge',nome:'I nomi spenti',testo:'Si voltano quando li guardate. Uno, in basso, non fa in tempo.',vie:[
+   {n:'Leggete quello che non si è voltato',d:'+20 XP, costa 4 di Eco',xp:20,san:4,parola:'legge',testo:'È il vostro cognome. Il nome davanti non lo conoscete ancora.'},
+   {n:'Accendetene uno con la lanterna',d:'attira qualcuno: Aelwyn uscirà più debole',prova:{ab:'arcano',cd:12},fa:'debole',xp:10,parola:'accende',testo:'La scheggia si scalda, e nella galleria la nebbia perde colore. Un nome in meno su cui contare.',ko:{allarme:2,testo:'Se ne accendono trenta, tutti insieme.'}}]},
+  {id:'attrezzi',x:14,y:9,forma:'armadio',nome:'Gli attrezzi in fila',testo:'Mazze fasciate di stracci, per non fare rumore. Le hanno lavate.',vie:[
+   {n:'Prendete gli stracci per gli stivali',d:'allarme −3',allarme:-3,parola:'fascia',testo:'I passi diventano passi di qualcun altro, molto più leggero.'},
+   {n:'Frugate nella cassetta della paga',d:'+15 lumite a testa, costa 3 di Eco',lumite:15,san:3,parola:'fruga',testo:'La paga di una squadra intera, contata e mai ritirata.'}]},
+  {id:'arco',da:2,x:5,y:3,forma:'parete',nome:'La scritta incompiuta',testo:'«Non sve». L\'unghia si è spezzata qui: ce n\'è ancora un pezzo nella pietra.',vie:[
+   {n:'Toccate la scritta incompiuta',d:'+20 XP, costa 2 di Eco. Aelwyn si sveglia',segno:'c07_arco_r0',xp:20,san:2,fa:'sveglia',parola:'tocca',testo:'La pietra è tiepida. Un fremito cammina nella galleria, come di qualcosa che si gira nel sonno.'},
+   {n:'Chiedete ad Aldous dove ha già visto parole così',d:'Aelwyn si sveglia lo stesso',prova:{ab:'storia',cd:12},segno:'c07_arco_r1',xp:15,fa:'sveglia',parola:'chiede',testo:'«Ho già sentito scrivere così. Lo faceva chi non aveva più nessuno da avvisare.» Lo dice piano. Non abbastanza.',ko:{san:2,fa:'sveglia',testo:'Aldous non risponde. Guarda l\'arco come se potesse sentirlo. E può.'}},
+   {n:'Finite la scritta',d:'+25 XP: l\'allarme scende, Aelwyn si sveglia',segno:'c07_arco_inciso',xp:25,allarme:-3,fa:'sveglia',parola:'incide',testo:'La pietra si lascia graffiare. «Non svegliarlo.» Per un attimo il battito rallenta. Poi qualcuno, dall\'altra parte dell\'arco, legge quello che avete scritto.'}]},
+  {id:'vuoto',da:4,compare:true,x:1,y:1,celle:[{x:1,y:1}],aspetto:ILWEN,volto:'art/storia/volto-ilwen.webp',nome:'Ilwen Marr',testo:'Tiene per il polso uno di voi. Lui sorride, sereno, e non sa a chi. «Quattro», dice lei. «Poi manca uno.»',vie:[
+   {n:'Aiutate il compagno a ricordare',d:'con pazienza',prova:{ab:'medicina',cd:13},segno:'c07_sanita_persa',xp:20,parola:'aiuta',testo:'Ritrova il proprio nome, ma lo dice come una frase imparata.',ko:{segno:'c07_sanita_persa',san:3,testo:'Il nome resta lontano. Lui sorride con calma.'}},
+   {n:'Lasciate che riposi',d:'tutti riprendono un po\' di Vita',segno:'c07_sanita_persa',fa:'medica',parola:'copre',testo:'Dorme tre ore senza sognare. Quando si sveglia chiede quanto manca, e non quanto è passato.'},
+   {n:'Fate un passo indietro',d:'costa 2 di Eco',segno:'c07_compagno_solo',san:2,parola:'si allontana',testo:'La nicchia sembra restringersi. Nessuno vi segue, ma vi sentite osservati. È lui, e sorride ancora.'}]},
+  {id:'veglia',da:5,compare:true,x:2,y:2,celle:[{x:2,y:2}],aspetto:ALDOUS,nome:'Aldous Marr',testo:'«Resto sveglio io», dice. Lo diceva anche l\'altra volta. Ilwen conta i vostri respiri, piano.',vie:[
+   {n:'Fate i turni di guardia',d:'+10 XP',segno:'c07_guardia',xp:10,parola:'veglia',testo:'Il turno passa in silenzio. Qualcuno nota che la nebbia segue il vostro ritmo, e non il contrario.'},
+   {n:'Dormite tutti insieme',d:'tutti riprendono un po\' di Vita',segno:'c07_vigilia_r1',san:2,fa:'medica',parola:'dorme',testo:'Il sonno è leggero. Sotto c\'è una voce, a mezza altezza.'},
+   {n:'Ascoltate Ilwen mentre conta',d:'conta all\'indietro',prova:{ab:'percezione',cd:12},segno:'c07_vigilia_r2',xp:15,parola:'ascolta',testo:'Arriva a zero e ricomincia da dieci. Sta aspettando un nome.',ko:{san:2,testo:'Il conto vi culla, e vi addormentate senza volerlo.'}},
+   {n:'Assegna i turni di guardia',d:'solo un hobgoblin sa farlo in quattro parole',solo:{razza:'hobgoblin'},segno:'c07_guardia',xp:35,parola:'ordina',testo:'Quattro parole a testa: chi, quando, dove, con cosa. Nessuno discute. Aldous si ritrova coricato con la coperta addosso. «Chi veglia sempre non veglia mai.» Ilwen smette di contare, e dorme.'}]}],
+ paure:[{id:'cavatore',forma:'coperto',x:14,y:5,peso:1,nome:'Il cavatore seduto',cosa:'il cavatore seduto',gesto:'Coprigli gli occhi',copri:'gli chiude gli occhi con due dita. Le palpebre sono calde.'}],
+ punti:[
+  {id:'rip1',forma:'schegge',x:0,y:5,nome:'Il ripiano dei nomi corti',ab:'indagare',cd:10,perno:'Dietro la fila c\'è una scheggia caduta di piatto. Trema, come chi ha freddo.',altro:{t:'I nomi qui sono tutti in ordine. Uno ha una piccola stella accanto. Vi fa bene saperlo.',fa:'calma'}},
+  {id:'rip2',forma:'registri',x:1,y:7,nome:'Il registro dei posti',ab:'storia',cd:10,perno:'Tra due pagine, usata come segnalibro, c\'è una scheggia con un nome.',altro:{t:'Un elenco di posti vuoti. In fondo c\'è una benda pulita, piegata nel libro come una lettera.',fa:'cura'}},
+  {id:'rip3',forma:'cassa',x:0,y:9,nome:'La cassa delle schegge grezze',ab:'rapidita_mano',cd:10,perno:'Sono tutte lisce. Una no: ha già un nome, e qualcuno l\'aveva nascosta tra quelle che non ce l\'hanno.',altro:{t:'Schegge lisce, senza nome. In mezzo, qualche lumite buona.',fa:'premio',lumite:14}},
+  {id:'spe1',forma:'schegge',x:14,y:0,nome:'L\'ultimo ripiano',ab:'percezione',cd:10,perno:'Una scheggia è girata al contrario. Quando la prendete, le altre si rilassano.',altro:{t:'Da qui, tra due file di nomi, si vede l\'arco.',fa:'spia'}},
+  {id:'spe2',forma:'pietra',x:12,y:2,nome:'Il masso con la mano',ab:'atletica',cd:10,perno:'Sotto il masso c\'è una scheggia. L\'impronta della mano, sopra, è della misura della vostra.',altro:{t:'Sotto il masso l\'aria è fresca. Ci restate un momento più del necessario.',fa:'calma'}},
+  {id:'cav1',forma:'sacchi',x:13,y:8,nome:'I sacchi della cava',ab:'indagare',cd:10,perno:'In un sacco di polvere c\'è una scheggia intera, avvolta in una camicia da bambino.',altro:{t:'Polvere, e un cestino con il pranzo. È ancora buono, e questo non dovrebbe consolarvi.',fa:'cura'}}],
+ arredi:[{id:'cam1',forma:'cassa',x:0,y:0},{id:'cam2',forma:'coperto',x:3,y:0},{id:'cam3',forma:'sacchi',x:0,y:3},{id:'cam4',forma:'lampione',x:3,y:3},
+  {id:'gal1',forma:'fumarola',x:5,y:0},{id:'gal2',forma:'pilastro',x:9,y:0},{id:'gal3',forma:'pilastro',x:9,y:3},
+  {id:'sal1',forma:'schegge',x:5,y:5},{id:'sal2',forma:'schegge',x:9,y:5},{id:'sal3',forma:'schegge',x:5,y:9},{id:'rip9',forma:'schegge',x:3,y:9},{id:'cav9',forma:'lampione',x:11,y:5},{id:'cav8',forma:'fumarola',x:11,y:9}],
+ roba:['unguento','corda','sali','feltro','lente','olio'],
+ enigmi:[{id:'cassetta',forma:'banco',x:9,y:9,nome:'Il banco di chi incideva',tipi:['combinazione','anelli','lampade'],ab:'storia',liv:1,premio:{indizi:2},dice:'2 indizi',vinto:'Il banco si apre. Dentro c\'è uno scalpello consumato fino al manico, e una lista di nomi ancora da incidere. Gli ultimi sono i vostri, a matita.'}],
+ acqua:[],
+ eventi:[
+  {a:5,fa:'arrivo',prima:'qualcosa sale dal pozzo della cava',testo:'Dal pozzo della cava esce qualcosa che non ha usato la corda.'},
+  {a:8,fa:'buio',prima:'le schegge si voltano verso il muro',testo:'Le schegge si voltano tutte insieme. Resta la luce che avete in mano.'},
+  {a:12,fa:'arrivo',da:{x:1,y:6,nome:'i ripiani bassi',esce:'scivola giù dai ripiani bassi'},prima:'qualcosa si muove dietro i ripiani bassi',testo:'Qualcosa di lungo scivola giù dai ripiani, dietro a una luce piccola.'},
+  {a:17,fa:'arrivo',prima:'qualcosa sale dal pozzo della cava',testo:'Un altro sale dal pozzo. Ha ancora la corda in mano, tagliata.'},
+  {a:21,fa:'buio',prima:'le schegge si voltano verso il muro',testo:'Un\'altra fila di nomi si spegne. Non vogliono vedere.'},
+  {a:26,fa:'arrivo',da:{x:1,y:6,nome:'i ripiani bassi',esce:'scivola giù dai ripiani bassi'},prima:'qualcosa si muove dietro i ripiani bassi',testo:'I ripiani bassi si svuotano dalla parte sbagliata.'},
+  {a:38,fa:'perso',prima:'il battito accelera',testo:'Il battito accelera, poi si ferma. Per la prima volta da secoli, qualcuno sotto Dolmor apre un occhio.'}],
+ umori:[
+  {id:'attacca',peso:7},
+  {id:'avvicina',peso:1,parola:'si avvicina',testo:'{m} si avvicina e solleva la sua luce, per leggervi in faccia.'},
+  {id:'fissa',peso:1,parola:'ascolta',testo:'{m} si ferma e ascolta. Cerca il vostro nome tra quelli che sa.'},
+  {id:'spegne',peso:1,parola:'spegne',testo:'{m} passa la mano sulle schegge, e la stanza si spegne.'}],
+ voglie:[
+  {id:'vicino',peso:4,n:'chi gli è più vicino'},
+  {id:'eco',peso:2,n:'chi ha meno Eco'},
+  {id:'luce',peso:1,n:'chi porta una luce'},
+  {id:'solo',peso:1,n:'chi è più lontano dagli altri'}],
+ segnali:[
+  {id:'nome',fa:'voce',peso:1,da:2,cosa:'il nome detto piano',prima:'una scheggia prova una voce: chi è solo sente il proprio nome',testo:'Una scheggia dice un nome, piano. Lo dice bene. È quello di chi è rimasto solo.'},
+  {id:'righe',fa:'riga',stanza:'g',peso:1,cosa:'la scritta che continua',prima:'sulla parete dell\'arco la scritta va avanti da sola: chi è lì la legge',testo:'L\'unghia che non c\'è riprende a scrivere. Questa volta la frase è diversa.'},
+  {id:'volti',fa:'paura',stanza:'s',peso:1,cosa:'i nomi che si girano',prima:'nella sala spenta i nomi si girano: chi è lì li vede',testo:'Si girano tutti, senza fretta. Dietro ogni nome c\'è un po\' di faccia.'},
+  {id:'colpo',fa:'chiude',prima:'una porta sta per chiudersi',testo:'Una lastra scivola al suo posto, da sola, con un rumore di denti.'},
+  {id:'niente',fa:'niente',prima:'tutto tace',testo:'Nessuna scheggia brilla. Poi ricominciano, da un\'altra parte.'}],
+ vinto:'All\'alba, se è l\'alba, la roccia è un po\' meno calda. Sull\'arco la frase è finita. Nessuno di voi si ricorda di averla scritta tutta.'
+};
+
 /* quale scena apre quale luogo. copre = le scene che il luogo racconta; vai = dove si va dopo */
 const STORIA={
  c05_biblioteca:{luogo:'c05_padiglione',scontro:[],vai:'c05_prigione',copre:['c05_biblioteca','c05_tazza'],soglia:{t:'Alzatevi da tavola',testo:'Maelis raccoglie le tazze, una per una, e guarda dove avete appoggiato le labbra. Poi ne prende una pulita.'}},
- c05_prigione:{luogo:'c05_frutteto',scontro:['pellun','pellun'],vai:'fine_capitolo',copre:['c05_prigione','c05_alba','c05_dopo']}
+ c05_prigione:{luogo:'c05_frutteto',scontro:['pellun','pellun'],vai:'fine_capitolo',copre:['c05_prigione','c05_alba','c05_dopo']},
+ c07_roccia:{luogo:'c07_gallerie',scontro:[],vai:'c07_archivio',copre:['c07_roccia']},
+ c07_archivio:{luogo:'c07_archivio',scontro:['lurr','lurr','aelwyn'],vai:'fine_capitolo',copre:['c07_archivio','c07_arco','c07_sanita','c07_vigilia'],soglia:{t:'Entrate nell\'archivio',testo:'Ilwen posa l\'ultima scheggia e resta un momento con la mano aperta. «Qui dentro qualcuno respira piano», dice. «E non è nessuno dei nomi.»'}}
 };
-const API={LUOGHI:{c05_padiglione,c05_frutteto},STORIA};
+const API={LUOGHI:{c05_padiglione,c05_frutteto,c07_gallerie,c07_archivio},STORIA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_ESPLORA_V2_ATTO1B=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
