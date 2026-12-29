@@ -29,7 +29,7 @@
   /* il «gesto»: la seconda azione di ogni eroe. Paga queste mosse prima dell'azione vera, e non può mai essere un attacco */
   const RO = isNode ? require('./roba5e.js') : root.SQ_ROBA5E;
   const BA = isNode ? require('./baratro5e.js') : root.SQ_BARATRO5E;
-  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'apri', 'spartisci', 'rimetti', 'prendi', 'passa', 'usa', 'tira', 'varco', 'parla', 'copri', 'cura', 'occhi', 'enigma', 'solleva']);
+  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'apri', 'spartisci', 'rimetti', 'prendi', 'passa', 'usa', 'tira', 'varco', 'parla', 'copri', 'cura', 'occhi', 'enigma', 'solleva', 'libero']);
   const TENUTA = 2;        // giri che regge una porta sbarrata, se qualcuno spinge
   const RESPIRO = 5;       // Eco ripreso riprendendo fiato, una volta a testa
 
@@ -253,8 +253,10 @@
   const nemiciIn = (s, k) => lista(s).some((o) => o.lato !== 'pg' && o.stato === 'attivo' && stanzaDi(s, o) === k);
   /* le altre cose che si possono fare con un gesto, invece di colpire. Ognuna: chi può, adesso, e su che cosa */
   function gesti(s, c) {
-    if (!attivoQui(s) || !c || c.lato !== 'pg' || c.alleato || calmo(s)) return [];
-    const e = s.esplora, out = [], qui = stanzaDi(s, c), pericolo = incombe(s) || lista(s).some((o) => o.lato !== 'pg' && o.stato === 'attivo');
+    if (!attivoQui(s) || !c || c.lato !== 'pg' || c.alleato) return [];
+    const suo = libero(s, c);
+    if (calmo(s)) return suo;
+    const e = s.esplora, out = suo, qui = stanzaDi(s, c), pericolo = incombe(s) || lista(s).some((o) => o.lato !== 'pg' && o.stato === 'attivo');
     for (const p of e.porte.filter((q) => accanto(c, [q]))) {
       if (!p.aperta && !p.origliata && oltre(s, p)) out.push({ tipo: 'origlia', id: p.id });
       if (pericolo && p.aperta && !p.rotta && !lista(s).some((o) => o.stato !== 'morto' && o.x === p.x && o.y === p.y)) out.push({ tipo: 'sbarra', id: p.id });
@@ -270,6 +272,52 @@
     if (Number.isFinite(c.san) && c.san < (c.sanMax || c.san) && !c.haRespirato && !nemiciIn(s, qui)) out.push({ tipo: 'respira', id: '' });
     out.push(...RO.gesti(s, c, luogo(s)));
     return out;
+  }
+  /* ---- Il Master (js/ai-gm.js) propone, il gioco decide ----
+     Dal Master si prendono parole, un'abilità, una difficoltà e un premio da questa lista. Il dado, il premio e il danno sono di qui.
+     Un premio per stanza, di tutto il gruppo: chi riprova nello stesso posto ha solo il racconto. */
+  const PREMI = { indizio: 'un indizio', calma: 'allarme −2', respiro: `+${RESPIRO} Eco`, cura: 'un po\' di Vita a chi sta peggio qui accanto', niente: '' };
+  const abilitaDi = (nome) => { const A = (isNode ? require('./data5e.js') : root.SQ_DND5E).ABILITA, n = String(nome || '').trim().toLowerCase(); return Object.keys(A).find((k) => k === n || A[k].nome.toLowerCase() === n) || null; };
+  /* una proposta a testa, perché più eroi possono pensare nello stesso momento */
+  const togliLibero = (e, c) => { const { [c.id]: _, ...altri } = e.libero || {}; e.libero = altri; };
+  function proponi(s, c, p) {
+    const e = s.esplora;
+    if (!attivoQui(s) || !c || c.lato !== 'pg' || c.alleato || c.stato !== 'attivo' || s.finito) return false; // se tocca a lui lo guarda chi chiama: il gruppo gioca insieme
+    const ab = p && abilitaDi(p.abilita), t = (x, n) => String(x || '').trim().slice(0, n), stanza = stanzaDi(s, c);
+    togliLibero(e, c);
+    if (!ab) return false;
+    let premio = Object.hasOwn(PREMI, p.premio) ? p.premio : 'niente';
+    if (premio === 'calma' && (calmo(s) || !e.allarme)) premio = 'respiro';
+    if ((e.liberi || []).includes(stanza)) premio = 'niente';
+    e.libero = { ...e.libero, [c.id]: { stanza, ab, cd: Math.max(10, Math.min(18, Math.round(Number(p.cd)) || 13)), premio, testo: t(p.testo, 60), ok: t(p.ok, 300), ko: t(p.ko, 300) } };
+    return true;
+  }
+  function libero(s, c) {
+    const l = (s.esplora.libero || {})[c.id];
+    if (!l || l.stanza !== stanzaDi(s, c)) return [];
+    const nome = (isNode ? require('./data5e.js') : root.SQ_DND5E).ABILITA[l.ab].nome, q = Math.round(100 * probabile(c, { ab: l.ab, cd: l.cd }));
+    return [{ tipo: 'libero', id: '', nome: `Provateci: «${l.testo}»`, d: `${nome} ${q}%: ${PREMI[l.premio] || 'qui nessun premio, solo il racconto'}` }];
+  }
+  function tentaLibero(s, c, eventi, rng, H) {
+    const e = s.esplora, l = e.libero[c.id], r = R5.provaAbilita(c, l.ab, l.cd, { rng }), ok = r.tiro !== 1 && (r.tiro === 20 || r.tot >= l.cd);
+    togliLibero(e, c);
+    if ((e.liberi || []).includes(l.stanza)) l.premio = 'niente'; // un compagno ci ha già provato mentre lui pensava
+    if (l.premio !== 'niente') e.liberi = [...(e.liberi || []), l.stanza];
+    H.emetti(s, eventi, { tipo: 'prova', id: c.id, ok, testo: `${c.nome}, «${l.testo}»: ${r.tot}, serviva ${l.cd}.` });
+    H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: ok ? 'riesce' : 'non riesce', testo: (ok ? l.ok : l.ko) || (ok ? 'Funziona.' : 'Non succede niente.') });
+    if (!ok) allarma(s, 1, c, eventi, H);
+    else if (l.premio === 'indizio') prendiIndizio(s, c, eventi, H);
+    else if (l.premio === 'calma') allarma(s, -2, c, eventi, H);
+    else if (l.premio === 'respiro') riprendi(s, c, eventi, H);
+    else if (l.premio === 'cura') fascia(s, eroi(s).filter((o) => G.distanza(o, c) <= 1).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0] || c, eventi, rng, H);
+  }
+  /* quello che il Master deve sapere per rispondere da qui dentro. Mai ciò che il gruppo non vede ancora */
+  function contesto(s, c) {
+    const e = completa(s.esplora), L = luogo(s), qui = stanzaDi(s, c), st = L.stanze[qui] || {}, g = gente(s);
+    const vedono = cose(s).filter((o) => !['roba', 'varco', 'arrivo'].includes(o.tipo) && o.celle.some((q) => s.mappa.stanze[q.y][q.x] === qui)), m = lista(s).filter((o) => o.lato !== 'pg' && o.stato === 'attivo');
+    const righe = [st.entra, `${c.nome} è qui: ${st.nome || L.nome}. Stanze aperte: ${e.scoperte.map((k) => (L.stanze[k] || {}).nome).filter(Boolean).join(', ')}.`, `Scopo: ${testo(s)}.`,
+      vedono.length && `In vista: ${vedono.map((o) => o.nome).filter(Boolean).join(', ')}.`, g.length && `Persone: ${g.map((q) => q.nome).join(', ')}.`, m.length ? `Mostri in campo: ${m.map((o) => o.nome).join(', ')}.` : 'Nessun mostro in campo.', calmo(s) ? 'Qui nessuno li cerca.' : `Allarme ${e.allarme}.`];
+    return { titolo: `${L.nome}, ${st.nome || ''}`.replace(/, $/, ''), testo: righe.filter(Boolean).join(' '), scelte: vedono.map((o) => o.comando || o.nome).filter(Boolean), accanto: g.filter((q) => G.distanza(q, c) <= 1).map((q) => q.nome) };
   }
   /* spartirsi le cose nel primo giro, e continuare uno scambio cominciato, non costa niente */
   const gratuito = (s, mossa) => ['spartisci', 'rimetti'].includes(mossa.tipo) || (['prendi', 'passa'].includes(mossa.tipo) && RO.libero(s));
@@ -306,6 +354,8 @@
       const o = s.creature[mossa.id], f = FE.cura(o);
       H.emetti(s, eventi, { tipo: 'tratto', id: o.id, parola: 'via ' + minuscola(f.nome), testo: `${c.nome} ${o === c ? (FE.trauma(f.id) ? 'chiude gli occhi e respira' : 'si medica come può') : `${FE.trauma(f.id) ? 'parla piano con' : 'fascia'} ${o.nome}`}: via ${f.nome}.` });
       allarma(s, 1, c, eventi, H);
+    } else if (mossa.tipo === 'libero') {
+      tentaLibero(s, c, eventi, rng, H);
     } else if (mossa.tipo === 'solleva') {
       const o = s.creature[mossa.id];
       o.hp = Math.ceil(o.hpMax / 2); o.stato = 'attivo'; o.morte = { successi: 0, fallimenti: 0 }; e.giu = 0;
@@ -479,7 +529,7 @@
   function probabile(c, o, s) {
     const D = isNode ? require('./data5e.js') : root.SQ_DND5E, ab = D.ABILITA[o.ab];
     const b = R5.mod((c.stats || {})[ab.stat] || 10) + ((c.competenze || []).includes(o.ab) ? R5.pb(c.livello || 1) : 0) - FE.cercare(c);
-    const q = Math.max(0.05, Math.min(0.95, (21 - (o.cd - b)) / 20)), aiuta = s && ((s.esplora.aiuti || {})[s.mappa.stanze[o.celle[0].y][o.celle[0].x]]);
+    const q = Math.max(0.05, Math.min(0.95, (21 - (o.cd - b)) / 20)), aiuta = s && o.celle && ((s.esplora.aiuti || {})[s.mappa.stanze[o.celle[0].y][o.celle[0].x]]);
     return CO.ha(c, 'dado_in_piu') || (aiuta && aiuta !== c.id) || (s && RO.ha(s, c, 'cerca')) ? 1 - (1 - q) * (1 - q) : q;
   }
   function trova(s, c, p, eventi, rng, H) {
@@ -757,6 +807,10 @@
     const q = passo(s);
     if (q && q.tipo === 'arriva') return `${q.testo}: ${dentro(s, q)} di ${quota(s)}${chiPorta(s, q) && eroi(s).length > 1 ? `, e ce l'ha ${chiPorta(s, q).nome}` : ''}`;
     if (q && q.tipo === 'proteggi') { const c = caro(s); return c && c.stato !== 'attivo' ? `${c.nome} è a terra: rialzatela, ${quantiGiri(s.esplora.giu)}` : `${q.testo}: ${quantiGiri(s.esplora.mancano)}`; }
+    if (q && q.tipo === 'scelta') { // chi è di turno ci è già accanto: non gli si dice di andarci
+      const c = s.creature[(s.ordine || [])[s.idx]], o = c && c.lato === 'pg' && cose(s).find((x) => x.id === q.id);
+      if (o && accanto(c, o.celle)) return q.testo.replace(/: andate\S* accanto.*$/, ': scegliete che cosa fare');
+    }
     if (q && q.testo) return q.testo;
     if (!q) return luogo(s).vinto;
     if (!s.esplora.capito) return luogo(s).mistero;
@@ -776,7 +830,7 @@
   const incombe = (s) => { const v = prossimo(s); return Boolean(v && v.a - s.esplora.allarme <= 1); };
   /* una partita salvata prima che ci fossero indizi e paura: si completa da sola, con l'obiettivo già noto */
   function completa(e) {
-    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], mancano: 0, giu: 0, noti: [] };
+    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], mancano: 0, giu: 0, noti: [], libero: {}, liberi: [] };
     for (const k in base) if (e[k] === undefined) e[k] = base[k];
     return e;
   }
@@ -826,7 +880,7 @@
     return out;
   }
   const avvisa = (s, tipo, titolo, testo) => { const l = s.esplora.avvisi || []; s.esplora.avvisi = [...l, { n: l.length ? l.at(-1).n + 1 : 1, tipo, titolo, testo }].slice(-4); };
-  const SQ_ESPLORA5E = { caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
+  const SQ_ESPLORA5E = { proponi, contesto, caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
   if (isNode) module.exports = SQ_ESPLORA5E;
   else root.SQ_ESPLORA5E = SQ_ESPLORA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

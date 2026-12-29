@@ -925,6 +925,7 @@
   }
 
   const GESTI_NOMI = {
+    libero: ['Provateci', ''],
     origlia: ['Origlia alla porta', 'chi c\'è di là, e lo cogli di sorpresa'],
     sbarra: ['Sbarra la porta', 'li ferma per due giri'],
     assisti: ['Fai luce a chi cerca', 'due dadi alla prossima ricerca'],

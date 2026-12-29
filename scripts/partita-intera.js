@@ -66,6 +66,16 @@ const PERSONA = (seme) => {
       const q = at.find((o) => o.x !== me.x || o.y !== me.y) || at[0]; if (!q) return;
       gia.donoAmico = Object.values(s.creature).some((o) => o.lato === 'pg' && o.id !== io && o.x === q.x && o.y === q.y); return X.toccaMappa({ x: q.x, y: q.y });
     }
+    // una volta per luogo si scrive al Master, si aspetta che risponda e si tira: come farebbe chi ha un'idea sua
+    const st5 = s.esplora && !s.finito && (gia['idea' + s.esplora.luogo] = gia['idea' + s.esplora.luogo] || { fase: 0, t: 0 });
+    if (st5 && st5.fase < 3 && s.turno.azione) {
+      if (st5.fase === 0) { if (tocca('[data-u="s5e_pannello:master"]')) st5.fase = 1; else st5.fase = 3; return; }
+      const casella = document.querySelector('#ai-ask');
+      if (st5.fase === 1) { if (!casella) { st5.fase = 3; return; } casella.value = 'ascolto se arriva qualcuno'; st5.fase = 2; conta.idee = (conta.idee || 0) + 1; return void tocca('[data-u="stanza_fai"]'); }
+      if (tocca('.sv4-foglio [data-u^="s5e:ges:libero"]')) { conta.idee2 = (conta.idee2 || 0) + 1; st5.fase = 3; return; }
+      if (st5.t++ < 25) return; st5.fase = 3;
+    }
+    if (document.querySelector('.sv4-foglio')) { tocca('.sv4-foglio .sv4-x'); return; }
     const su = (q) => X.toccaMappa(q), bersaglio = nem.find((n) => at.some((q) => q.x === n.x && q.y === n.y));
     if (s.esplora && tocca('[data-u^="s5e:pie:"]')) { conta.pieni = (conta.pieni || 0) + 1; return; } // il colpo pieno si sceglie subito
     if (s.esplora && gia.ind !== g && tocca('[data-u="s5e:ind:"]')) { gia.ind = g; conta.indizi++; return; } // un indizio del gruppo salva la prova appena mancata

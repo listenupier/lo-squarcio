@@ -82,6 +82,15 @@
     return out;
   }
 
+  /* ---------- schema: azione libera dentro una stanza. Il premio è una lista chiusa, il resto lo fa il motore ---------- */
+  const PREMI = ['indizio', 'calma', 'respiro', 'cura', 'niente'];
+  function validaStanza(raw) {
+    const r = parse(raw), narrazione = r && testo(r.narrazione, 400);
+    if (!narrazione) return { ok: false, errore: 'racconto mancante' };
+    const abilita = testo(r.abilita, 40) || null;
+    return { ok: true, dati: { narrazione, abilita, cd: clampInt(r.cd, 10, 18, 13), premio: PREMI.includes(r.premio) ? r.premio : 'niente', ok: testo(r.ok, 300), ko: testo(r.ko, 300) } };
+  }
+
   /* ---------- schema: dialogo con un PNG ---------- */
   function validaDialogo(raw) {
     const r = parse(raw);
@@ -238,7 +247,7 @@
   const SQ_AISCHEMA = {
     LIMITE, CD_MIN, CD_MAX, MAX_NARRAZIONE,
     parse, clampInt, validaEffetti, validaTiro, validaScelte,
-    validaDialogo, validaAzione, validaNarrativa, validaControCanone
+    validaDialogo, validaAzione, validaStanza, validaNarrativa, validaControCanone
   };
 
   if (isNode) module.exports = SQ_AISCHEMA;

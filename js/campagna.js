@@ -142,7 +142,7 @@ C.applicaIA=(S,ris)=>{
  const c=S.c,out=[];let capo=SQ.capo(S);
  if(!ris)return out;
  /* Limiti per scena: l'IA non deve poter essere «munta» ripetendo azioni o domande */
- if(!c.aiLim||c.aiLim.scena!==c.scena)c.aiLim={scena:c.scena,premio:false,rel:{}};
+ const dove=c.scena||(S.combat5e&&(S.combat5e.scontro.esplora||{}).luogo)||null;if(!c.aiLim||c.aiLim.scena!==dove)c.aiLim={scena:dove,premio:false,rel:{}};
  const lim=c.aiLim;
  let riuscito=null;
  if(ris.richiesta_tiro){
@@ -336,6 +336,14 @@ function entraNelLuogo(S,dest){
  c.ritorno={cap:c.cap,scontro:d.scontro.slice(),variante:{tipo:'esplora',luogo:d.luogo,nemiciInMeno:0,richiami:[...(CONS?CONS.richiami(dest,r=>C.requisito(S,r)):[]),...(C.SCENE[dest].seguiti||[]).filter(x=>C.requisito(S,x.req)).map(x=>x.testo)].slice(0,3).map(t=>C.testo(S,t)),testo:C.testo(S,C.SCENE[dest].testo)},vai:d.vai,volte:0,da:dest,alleato:null};
  avviaScontro(S);return true;
 }
+/* dentro un luogo a stanze dove nessuno cerca il gruppo si ha il tempo di parlare e di guardare le cose, come tra una scena e l'altra */
+const inCalma=S=>{const s=S.combat5e&&S.combat5e.scontro,ES=node?require('./dnd5e/esplora5e.js'):root.SQ_ESPLORA5E;return !!(s&&s.esplora&&!s.finito&&ES.calmo(s))};
+C.inCalma=inCalma;
+/* i sussurri sono scritti per scena: un luogo a stanze li porta tutti, delle scene che racconta */
+const copreQui=S=>{const s=S.combat5e&&S.combat5e.scontro,id=s&&s.esplora&&s.esplora.luogo,sc=id&&Object.values(C.SCENE).find(x=>x.dentro&&x.dentro.luogo===id);return sc?sc.dentro.copre:[]};
+C.sussurriQui=(S,p)=>CONF&&p?copreQui(S).flatMap(k=>CONF.sussurri(S,k,p)):[];
+/* chi si ha accanto in un luogo a stanze, con le battute che ha in tutte le scene di lì */
+C.personaQui=(S,nome)=>C.vaultPersona(nome,{dialogo:copreQui(S).flatMap(k=>(C.SCENE[k]||{}).dialogo||[])})||{nome};
 /* per le prove (?demo=scena&id=...): apre subito il luogo di una scena */
 C.apriLuogo=(S,id)=>{S.c.cap=Math.max(0,C.CAP.findIndex(x=>x.id===C.SCENE[id].cap));return entraNelLuogo(S,id)};
 /* Scontro nato da una scena. c.ritorno lo ricorda: dopo una sconfitta si riprova questo, non tutto il capitolo.
@@ -656,9 +664,9 @@ C.applica=(S,a,ctx)=>{
  case 'vendi5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si vende in città o al campo';const e=MC5().vendi(p,a.k);if(e)return e;
   _.log(S,`vende ${D5().ARMI[a.k.slice(5)].nome}: ${MC5().valore(a.k)} lumite.`,'',p.nome);return}
  case 'notte':{if(!mio)return 'Non tuo';const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E,r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
- case 'racconta':{if(!mio||!CONF)return 'Non tuo';if(S.combat||S.combat5e)return 'Non durante uno scontro';const e=CONF.racconta(S,p);if(e)return e;SQ.sanSync&&SQ.sanSync(p);if(c.fase==='scena'&&!c.esito)c.spunto=c.scena;
+ case 'racconta':{if(!mio||!CONF)return 'Non tuo';if(S.combat||S.combat5e&&!inCalma(S))return 'Non durante uno scontro';const e=CONF.racconta(S,p);if(e)return e;{const q=S.combat5e&&S.combat5e.scontro.creature[p.id];if(q&&Number.isFinite(q.san))q.san=Math.min(q.sanMax||100,q.san+CONF.SOLLIEVO)}SQ.sanSync&&SQ.sanSync(p);if(c.fase==='scena'&&!c.esito)c.spunto=c.scena;
   _.log(S,'racconta: «'+c.confidati[c.confidati.length-1].testo+'»','mst',p.nome);return}
- case 'identifica':case 'sciogli':{const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,x=RP.DUBBI[a.item];if(!mio)return 'Non tuo';if(S.combat||S.combat5e)return 'Non durante uno scontro';if(!x||!p.zaino.includes(a.item))return 'Non ce l\'hai';
+ case 'identifica':case 'sciogli':{const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,x=RP.DUBBI[a.item];if(!mio)return 'Non tuo';if(S.combat||S.combat5e&&!inCalma(S))return 'Non durante uno scontro';if(!x||!p.zaino.includes(a.item))return 'Non ce l\'hai';
   const noto=RP.capito(p,a.item);p.capiti=p.capiti||{};
   if(a.type==='sciogli'){const q=RP.costoTogliere(S.strato);if(noto!==1)return noto?'Il difetto non c\'è più':'Prima bisogna capire che cos\'ha';if((p.lumite||0)<q)return 'Non hai abbastanza lumite';p.lumite-=q;p.capiti[a.item]=2;_.log(S,`toglie il difetto da ${x.n}.`,'',p.nome);return}
   if(noto)return 'Lo conosci già';p.tentati=p.tentati||{};if(p.tentati[a.item]===c.cap)return 'Ci avete già provato in questo capitolo';
