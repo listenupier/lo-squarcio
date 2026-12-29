@@ -8,10 +8,10 @@
   const FUORI = 0.3;          // spessore del muro che gira attorno al luogo
   const LUOGHI = () => (typeof module !== 'undefined' ? require('./content/esplora_v2.js') : root.SQ_ESPLORA_V2).LUOGHI;
 
-  /* campioni della tela, 4 per riga: [colore, grana, venature] */
-  const TINTE = ['#8a857c', '#6d6860', '#5a4632', '#3f3125', '#47484c', '#9a8b6c', '#b8a988', '#1d3136', '#7a3b2c', '#2a2420', '#c9bfa6', '#746a58', '#100f12', '#c6b29e', '#4c5a2a', '#8c3524'];
-  const [PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, CIMA, FELTRO, FOGLIA, BUCCIA] = TINTE.map((_, i) => i);
-  const LATO = 4;
+  /* campioni della tela, 5 per riga: [colore, grana, venature] */
+  const TINTE = ['#8a857c', '#6d6860', '#5a4632', '#3f3125', '#47484c', '#9a8b6c', '#b8a988', '#1d3136', '#7a3b2c', '#2a2420', '#c9bfa6', '#746a58', '#100f12', '#c6b29e', '#4c5a2a', '#8c3524', '#a07a36'];
+  const [PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, CIMA, FELTRO, FOGLIA, BUCCIA, BRONZO] = TINTE.map((_, i) => i);
+  const LATO = 5;
   function dado(testo) {
     let h = 2166136261;
     for (const c of String(testo)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -242,6 +242,40 @@
       for (const h of [0.24, 0.72]) c.ramo([x - 0.5, h, z + 0.32], [x + 0.5, h, z + 0.32], 0.028, 0.028, FERRO);
       c.ramo([x - 0.12, 0.76, z + 0.36], [x + 0.2, 0.5, z + 0.4], 0.035, 0.03, TELA); c.ramo([x + 0.2, 0.5, z + 0.4], [x + 0.16, 0.12, z + 0.42], 0.03, 0.022, TELA);
     },
+    /* capitolo 9: la campana nel suo castello, la campanella del pontile, la ruota con chi c'è legato, le assi, la nicchia di un santo */
+    campana(c, x, z, r, l) {
+      for (const g of [-1, 1]) { c.ramo([x + g * 0.44, 0, z + 0.26], [x + g * 0.4, 1.3, z - 0.02], 0.06, 0.05, LEGNO2); c.ramo([x + g * 0.44, 0, z - 0.32], [x + g * 0.4, 1.3, z - 0.04], 0.06, 0.05, LEGNO2); }
+      c.ramo([x - 0.54, 1.3, z - 0.03], [x + 0.54, 1.3, z - 0.03], 0.07, 0.07, LEGNO);
+      const giri = [[1.2, 0.1], [1.1, 0.2], [0.85, 0.24], [0.6, 0.29], [0.44, 0.38], [0.38, 0.4]];
+      for (let k = 0; k < giri.length - 1; k++) c.ramo([x, giri[k][0], z - 0.03], [x, giri[k + 1][0], z - 0.03], giri[k][1], giri[k + 1][1], BRONZO);
+      c.palla(x, 1.19, z - 0.03, 0.1, BRONZO, 0.6); for (const h of [0.46, 0.83, 1.05]) c.ramo([x, h, z - 0.03], [x, h + 0.025, z - 0.03], h < 0.5 ? 0.385 : h < 1 ? 0.255 : 0.225, h < 0.5 ? 0.375 : h < 1 ? 0.25 : 0.22, LEGNO2);
+      c.palla(x, 0.36, z - 0.03, 0.09, FERRO); c.ramo([x + 0.06, 0.34, z], [x + 0.2, 0.02, z + 0.3], 0.02, 0.02, TELA);
+    },
+    campanella(c, x, z) {
+      c.blocco(x - 0.2, 0, z - 0.1, 0.3, 0.09, 0.3, PIETRA2, 0, 0.03); c.ramo([x - 0.2, 0.05, z - 0.1], [x - 0.2, 1.18, z - 0.1], 0.05, 0.04, LEGNO2); c.ramo([x - 0.24, 1.14, z - 0.1], [x + 0.26, 1.14, z - 0.1], 0.04, 0.035, LEGNO); c.ramo([x - 0.19, 0.86, z - 0.1], [x + 0.06, 1.12, z - 0.1], 0.028, 0.028, LEGNO2);
+      const era = c.acceso; c.acceso = 60; for (const [a, b, p, q] of [[1.06, 0.94, 0.05, 0.12], [0.94, 0.76, 0.12, 0.14], [0.76, 0.68, 0.14, 0.2]]) c.ramo([x + 0.16, a, z - 0.1], [x + 0.16, b, z - 0.1], p, q, BRONZO); c.acceso = era;
+      c.palla(x + 0.16, 0.67, z - 0.1, 0.045, FERRO); c.ramo([x + 0.16, 0.64, z - 0.1], [x + 0.2, 0.16, z + 0.04], 0.016, 0.022, TELA); c.palla(x + 0.2, 0.15, z + 0.04, 0.04, STOFFA);
+    },
+    ruota(c, x, z) {
+      const cy = 0.74, R = 0.62, Z = z - 0.06;
+      for (const g of [-1, 1]) { c.ramo([x - 0.3, 0, Z + g * 0.2], [x, cy, Z + g * 0.16], 0.05, 0.045, LEGNO2); c.ramo([x + 0.3, 0, Z + g * 0.2], [x, cy, Z + g * 0.16], 0.05, 0.045, LEGNO2); }
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = (k + 1) / 14 * Math.PI * 2; c.ramo([x + Math.cos(a) * R, cy + Math.sin(a) * R, Z], [x + Math.cos(b) * R, cy + Math.sin(b) * R, Z], 0.05, 0.05, k % 2 ? LEGNO : LEGNO2); }
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + 0.2; c.ramo([x - Math.cos(a) * R, cy - Math.sin(a) * R, Z], [x + Math.cos(a) * R, cy + Math.sin(a) * R, Z], 0.028, 0.028, LEGNO2); }
+      c.ramo([x, cy, Z - 0.22], [x, cy, Z + 0.24], 0.07, 0.07, FERRO);
+      c.palla(x + 0.03, cy + 0.36, Z + 0.1, 0.1, OSSO, 1.15); c.ramo([x + 0.02, cy + 0.24, Z + 0.1], [x - 0.03, cy - 0.14, Z + 0.1], 0.12, 0.1, TELA); // chi è legato ai raggi
+      for (const g of [-1, 1]) { c.ramo([x, cy + 0.2, Z + 0.1], [x + g * 0.4, cy + 0.34, Z + 0.08], 0.045, 0.032, OSSO); c.ramo([x - 0.03, cy - 0.12, Z + 0.1], [x + g * 0.26, cy - 0.48, Z + 0.08], 0.055, 0.035, OSSO); c.ramo([x + g * 0.37, cy + 0.27, Z + 0.06], [x + g * 0.4, cy + 0.4, Z + 0.12], 0.055, 0.055, CUOIO); }
+    },
+    passerella(c, x, z, r, l) {
+      const w = l || 1; c.blocco(x, 0.01, z, w * 0.96, 0.02, 0.9, NERO, 0, 0);
+      for (const g of [-1, 1]) for (const b of [-0.4, 0.4]) { c.ramo([x + g * (w / 2 - 0.08), 0, z + b], [x + g * (w / 2 - 0.08), 0.62 + r() * 0.12, z + b], 0.055, 0.045, LEGNO2); }
+      for (let k = 0; k < 3 * w; k++) if (k % 3 !== 1) c.blocco(x - w / 2 + 0.2 + k * 0.33, 0.06, z + (r() - 0.5) * 0.1, 0.24, 0.05, 0.82 - r() * 0.3, k % 2 ? LEGNO : LEGNO2, (r() - 0.5) * 0.2, 0.012);
+      for (const b of [-0.4, 0.4]) c.ramo([x - w / 2 + 0.08, 0.56, z + b], [x + w / 2 - 0.08, 0.5, z + b], 0.022, 0.022, TELA);
+    },
+    nicchia(c, x, z, r) {
+      c.blocco(x, 0, z - 0.28, 0.92, 1.24, 0.3, PIETRA, 0, 0.05); c.blocco(x, 0.4, z - 0.12, 0.56, 0.7, 0.04, NERO, 0, 0); c.blocco(x, 0.28, z - 0.02, 0.8, 0.1, 0.36, PIETRA2, 0, 0.03);
+      c.ramo([x, 0.38, z - 0.08], [x, 0.78, z - 0.08], 0.13, 0.08, CARTA); c.palla(x, 0.86, z - 0.08, 0.08, OSSO, 1.15); for (const g of [-1, 1]) c.ramo([x + g * 0.07, 0.72, z - 0.06], [x + g * 0.17, 0.52, z + 0.04], 0.035, 0.026, OSSO);
+      const era = c.acceso; for (const g of [-0.28, 0.27]) { const h = 0.1 + r() * 0.12; c.ramo([x + g, 0.38, z + 0.06], [x + g, 0.38 + h, z + 0.06], 0.035, 0.03, CARTA); c.acceso = c.spento ? 0 : 255; c.palla(x + g, 0.43 + h, z + 0.06, 0.028, CARTA, 1.7); c.acceso = era; }
+    },
     argano(c, x, z) {
       for (const k of [-0.34, 0.34]) { c.blocco(x + k, 0, z, 0.12, 0.72, 0.5, LEGNO2, 0, 0.03); c.blocco(x + k, 0, z, 0.18, 0.1, 0.74, LEGNO, 0, 0.03); }
       c.blocco(x, 0.44, z - 0.14, 0.62, 0.28, 0.28, LEGNO, 0, 0.1); for (let k = -0.24; k < 0.28; k += 0.08) c.blocco(x + k, 0.42, z - 0.14, 0.05, 0.33, 0.33, FERRO, 0, 0.12);
@@ -263,7 +297,7 @@
   const camera = (stanze, x, y) => (stanze[y] || [])[x];
   const eStanza = (k) => /[a-z]/.test(k || '');
   /* firma: quando cambia, la mappa va ridisegnata (una porta aperta, una stanza scoperta) */
-  const firma = (l) => (l ? l.scoperte.join('') + '|' + l.porte.map((p) => (p.aperta ? 1 : p.vista ? 2 : 0)).join('') + '|' + (l.coperte || []).join() + '|' + (l.buie || []).join('') + '|' + (l.tolte || []).join('') + '|' + (l.fuochi || []).concat(l.gonfi || []).map((f) => f.x + ',' + f.y).join(' ') : '');
+  const firma = (l) => (l ? l.scoperte.join('') + '|' + l.porte.map((p) => (p.aperta ? 1 : p.vista ? 2 : 0)).join('') + '|' + (l.coperte || []).join() + '|' + (l.buie || []).join('') + '|' + (l.tolte || []).join('') + '|' + (l.fuochi || []).concat(l.gonfi || []).map((f) => f.x + ',' + f.y).join(' ') + '|' + (l.sommerse || []).join('') : '');
   const nota = (l, stanze, x, y) => {
     const k = camera(stanze, x, y);
     if (eStanza(k)) return l.scoperte.includes(k);
@@ -423,6 +457,11 @@
     brace: { base: '#5b5452', segna(g, r, w, h, u) {
       for (let k = 0; k < (w * h) / (u * u) * 7; k++) { g.fillStyle = r() < 0.6 ? `rgba(8,6,8,${0.12 + r() * 0.4})` : `rgba(210,180,160,${r() * 0.16})`; macchia(g, r() * w, r() * h, u * (0.12 + r() * 0.4)); }
       for (let k = 0; k < (w + h) / u * 0.9; k++) { let x = r() * w, y = r() * h, q = r() * 6.3; for (let i = 0; i < 9; i++) { q += (r() - 0.5) * 1.3; const X = x + Math.cos(q) * u * 0.3, Y = y + Math.sin(q) * u * 0.3; riga(g, x, y, X, Y, 'rgba(255,70,20,.16)', u * 0.2); riga(g, x, y, X, Y, 'rgba(255,96,30,.6)', u * 0.06); riga(g, x, y, X, Y, 'rgba(255,214,130,.85)', u * 0.018); x = X; y = Y; } } } },
+    assi: { base: '#3a4440', segna(g, r, w, h, u) { // tavole sopra l'acqua: tra una e l'altra si vede il nero
+      g.fillStyle = '#060b0e'; g.fillRect(0, 0, w, h);
+      for (let k = 0; k < (w * h) / (u * u) * 2; k++) { g.strokeStyle = `rgba(120,170,176,${0.1 + r() * 0.25})`; g.lineWidth = u * 0.02; g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.quadraticCurveTo(x + u * 0.15, y - u * 0.05, x + u * 0.34, y); g.stroke(); }
+      const a = u / 3; for (let y = 0; y < h; y += a) for (let x = -r() * u * 2; x < w; ) { const l = u * (1.6 + r() * 1.5), s = r() * 0.07 * u; g.fillStyle = ['#8f7f68', '#7b6d5b', '#a08c70', '#6c6255'][Math.floor(r() * 4)]; g.fillRect(x + u * 0.03, y + s, l - u * 0.06, a * 0.82); for (let k = 0; k < 4; k++) riga(g, x + r() * l, y + s + r() * a * 0.8, x + r() * l, y + s + r() * a * 0.8, 'rgba(24,16,10,.4)', u * 0.018); g.fillStyle = 'rgba(12,8,6,.8)'; g.fillRect(x + u * 0.08, y + s + a * 0.34, u * 0.035, u * 0.035); g.fillRect(x + l - u * 0.12, y + s + a * 0.34, u * 0.035, u * 0.035); x += l; }
+    } },
     melma: { base: '#4c6250', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 9; k++) { g.fillStyle = r() < 0.6 ? `rgba(6,12,8,${0.2 + r() * 0.5})` : `rgba(150,190,96,${r() * 0.34})`; macchia(g, r() * w, r() * h, u * (0.1 + r() * 0.42)); } for (let k = 0; k < 9; k++) { let x = r() * w, y = 0; for (let i = 0; i < 9; i++) { const X = x + (r() - 0.5) * u * 0.4, Y = y + h / 9 * (0.6 + r() * 0.8); riga(g, x, y, X, Y, 'rgba(120,10,10,.55)', u * (0.05 + r() * 0.05)); x = X; y = Y; } } } }
   };
   function riga(g, x, y, X, Y, c, s) { g.strokeStyle = c; g.lineWidth = s; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); }
@@ -604,9 +643,29 @@
       }
     }
   }
+  /* le stanze allagate: un velo d'acqua scura alto fino al ginocchio, con le increspature chiare. Un piano solo per tutte */
+  let onda = null;
+  function allaga(THREE, mappa, l, g) {
+    const { cols, rows, stanze } = mappa, giu = (l.sommerse || []).filter((k) => l.scoperte.includes(k)), pos = [], uv = [], ind = [];
+    if (!giu.length) return;
+    if (!onda) {
+      const c = root.document.createElement('canvas'), r = dado('onda'); c.width = c.height = 256; const q = c.getContext('2d'); q.fillStyle = '#0d2a33'; q.fillRect(0, 0, 256, 256);
+      for (let k = 0; k < 26; k++) { q.fillStyle = `rgba(3,10,14,${0.15 + r() * 0.3})`; const x = r() * 256, y = r() * 256, a = 20 + r() * 40; for (const i of [-256, 0, 256]) for (const j of [-256, 0, 256]) { q.beginPath(); q.ellipse(x + i, y + j, a, a * 0.4, 0, 0, 6.3); q.fill(); } }
+      for (let k = 0; k < 60; k++) { const x = r() * 256, y = r() * 256, a = 10 + r() * 30; q.strokeStyle = `rgba(150,214,220,${0.18 + r() * 0.5})`; q.lineWidth = 1 + r() * 1.8; for (const i of [-256, 0, 256]) for (const j of [-256, 0, 256]) { q.beginPath(); q.moveTo(x + i - a, y + j); q.quadraticCurveTo(x + i - a / 2, y + j - 6, x + i, y + j); q.quadraticCurveTo(x + i + a / 2, y + j + 6, x + i + a, y + j); q.stroke(); } }
+      onda = new THREE.CanvasTexture(c); onda.wrapS = onda.wrapT = THREE.RepeatWrapping; onda.colorSpace = THREE.SRGBColorSpace || '';
+    }
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (giu.includes(camera(stanze, x, y))) {
+      const m = (a, b) => eMuro(camera(stanze, x + a, y + b)) ? 0.36 : 0, v = pos.length / 3, x0 = x - m(-1, 0), x1 = x + 1 + m(1, 0), y0 = y - m(0, -1), y1 = y + 1 + m(0, 1);
+      for (const [a, b] of [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]) { pos.push(a - cols / 2, 0.2, b - rows / 2); uv.push(a / 3, b / 3); }
+      ind.push(v, v + 1, v + 2, v, v + 2, v + 3);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ind);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: onda, transparent: true, opacity: 0.66, depthWrite: false, toneMapped: false })); m.renderOrder = 1; m.frustumCulled = false; g.add(m);
+  }
   function fuochi(THREE, mappa, l) {
     const g = new THREE.Group();
     gonfi(THREE, mappa, l, g);
+    allaga(THREE, mappa, l, g);
     for (const f of l.fuochi || []) {
       const r = dado('fuoco' + f.x + ',' + f.y), x = f.x - (mappa.cols - 1) / 2, z = f.y - (mappa.rows - 1) / 2;
       const alone = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: macchiaDiLuce(THREE), color: 0xff6a1c, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
