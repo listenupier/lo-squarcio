@@ -1954,7 +1954,7 @@
       const mesh = new THREE.Mesh(E3().geometria(THREE, mappa, l), mat);
       if (viva) viva.materie(mesh.geometry, tela.image, true);
       mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
-      mesh.frustumCulled = false;
+      mesh.frustumCulled = false; mesh.renderOrder = -0.95; // prima della tinta dei tappeti (-0.9) e dei bordi del movimento, che altrimenti restavano sotto il feltro
       mapGroup.add(mesh, E3().coperchi(THREE, mappa, l), E3().suoli(THREE, mappa, l, isMobile ? 48 : 72), E3().fuochi(THREE, mappa, l), ...E3().nomi(THREE, mappa, l, () => (root.innerHeight < 560 ? 0.26 : 0.94)));
       const cose = viva && mettiCoseVere(mappa, l);
       return cose ? [mesh, cose] : [mesh];

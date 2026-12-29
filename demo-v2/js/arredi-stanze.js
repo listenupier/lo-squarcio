@@ -27,9 +27,15 @@
     botti: [['botte', -0.17, -0.18, 0, 20, 0.82], ['botte', 0.25, 0.1, 0, 140, 0.72], ['secchio', -0.24, 0.32, 0, 8, 0.7]],
     casse: [['cassa', 0, -0.12, 0, 6, 1.05], ['cassetta', -0.06, -0.12, 0.34, 78, 0.95], ['lanterna', 0.3, 0.28, 0, 25, 0.75]],
     branda: [['cassa', 0, -0.2, 0, 0, 1.05], ['sgabello', 0.24, 0.26, 0, 40], ['tinozza', -0.22, 0.26, 0, 0, 0.7], ['pentola', -0.12, -0.2, 0.35, 0, 0.7]],
+    librone: [['scaffale', 0, -0.2, 0, 0, 1.1], ['libri', 0, -0.18, 0.04, 0, 0.8], ['libri', 0, -0.18, 0.42, 0, 0.8], ['libri', 0.2, 0.3, 0, 30, 0.5], ['sgabello', -0.24, 0.28, 0, 15, 0.8]],
+    baule: [['forziere', 0, -0.05, 0, -8, 0.95], ['libri', 0.05, -0.05, 0.5, 20, 0.45]],
+    credenza: [['armadio', 0, -0.2, 0, 0, 0.95], ['sgabello', -0.26, 0.28, 0, 25, 0.85], ['secchio', 0.3, 0.28, 0, 30, 0.7]],
+    scranni: [['scranno', -0.2, -0.12, 0, 12, 0.85], ['scranno', 0.22, -0.08, 0, -18, 0.85], ['candela', 0, 0.32, 0, 0, 0.8]],
+    tini: [['tinozza', -0.14, -0.12, 0, 15, 1.1], ['secchio', 0.3, -0.12, 0, 40, 0.8], ['pentola', 0.2, 0.28, 0, 0, 0.8]],
     massi: [['massi', 0, -0.05, 0, 20, 1.02], ['sasso', -0.2, -0.2, 0.24, 60, 0.9], ['sasso', 0.24, 0.3, 0, 120, 0.7], ['ratto', -0.24, 0.36, 0, 70]]
   };
-  const RIPARI = { a: ['branda'], f: ['massi', 'botti'] }, ALTRI = ['botti', 'casse'];
+  /* secondo il pavimento della stanza: un dormitorio non ha le stesse cose di una cava */
+  const RIPARI = { paglia: ['branda'], tappeto: ['librone', 'baule'], legno: ['botti', 'credenza'], calce: ['massi', 'scranni'], lastre: ['casse', 'massi'], terra: ['massi', 'sacchi'], brace: ['massi'], piastrelle: ['tini', 'credenza'], mattoni: ['tini', 'casse'], melma: ['botti', 'tini'] }, ALTRI = ['botti', 'casse'];
 
   function leggi(b) {
     const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -51,7 +57,7 @@
     let n = 0;
     for (let y = 0; y < mappa.rows; y++) for (let x = 0; x < mappa.cols; x++) {
       if (mappa.celle[y][x] !== 1 || !/[a-z]/.test(mappa.stanze[y][x]) || prese.has(x + ',' + y)) continue;
-      const scelte = RIPARI[mappa.stanze[y][x]] || ALTRI, forma = scelte[n++ % scelte.length];
+      const scelte = RIPARI[(L.stanze[mappa.stanze[y][x]] || {}).suolo] || ALTRI, forma = scelte[n++ % scelte.length];
       if (note({ x, y })) out.push({ forma, x: X(x), z: Z(y), riparo: true });
     }
     return out;

@@ -388,6 +388,7 @@
     for (const p of FERME(L)) { c.spento = (l.buie || []).includes(camera(stanze, p.x, p.y)); metti(p, p.forma || p.id); }
     for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
     if (L.botola) metti(L.botola, 'botola');
+    vestiMuri(c, mappa, L, l);
     for (const k of l.scoperte.filter((z) => !(l.tolte || []).includes(z)).slice(-LUMI)) {
       const q = lanterna(mappa, L, k);
       if (!q) continue;
@@ -398,6 +399,36 @@
       c.blocco(x, 0.72, z + 0.2, 0.19, 0.05, 0.19, FERRO, 0, 0.03);
     }
     return c;
+  }
+  /* le pareti delle stanze scoperte (js/veste-stanze.js). Mai davanti alla lanterna, a una porta o a una cosa da toccare */
+  const TINTA = { PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, FELTRO, FOGLIA, BUCCIA, BRONZO };
+  function vestiMuri(c, mappa, L, l) {
+    const V = typeof module !== 'undefined' ? require('./veste-stanze.js') : root.SQ_VESTE_STANZE, { stanze, celle, cols, rows } = mappa, rientro = (1 - SPESSO) / 2;
+    if (!V) return;
+    const cose = new Set(COSE(L).flatMap((p) => p.celle || [p]).map((q) => q.x + ',' + q.y));
+    for (const k of l.scoperte) {
+      const S = V.VESTI[(L.stanze[k] || {}).suolo], lume = S && lanterna(mappa, L, k), r = dado(mappa.id + 'muri' + k), luce = !(l.buie || []).includes(k);
+      let n = Math.floor(r() * 4);
+      c.acceso = luce ? 11 : 0; // un filo di luce sua: la parete di fondo è la più lontana dalle lanterne
+      if (S) for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if (camera(stanze, x, y) !== k || celle[y][x] || cose.has(x + ',' + y)) continue;
+        const X = x - (cols - 1) / 2, su = camera(stanze, x, y - 1), Zm = y - (rows - 1) / 2 - 0.5 - (y ? rientro : 0);
+        if ((y === 0 || su === '#') && !(lume && lume.x === x && lume.y === y)) {
+          V.PEZZI[S.muro[n++ % S.muro.length]](c, TINTA, { x: X, z: Zm, h: y ? ALTO : ALTO + 0.2, r, luce });
+          if (r() < 0.4) V.PIEDI[S.terra](c, TINTA, X, Zm + 0.1, r);
+        }
+        // i fianchi: lo stesso pezzo girato, uno sì e uno no
+        for (const g of [-1, 1]) if ((x + g < 0 || x + g >= cols || camera(stanze, x + g, y) === '#') && ((x + y) % 2 || S.fianco === 'pannelli')) {
+          const fuori = x + g < 0 || x + g >= cols, xm = X + g * (0.5 + (fuori ? 0 : rientro)), da = c.pos.length;
+          V.PEZZI[S.fianco](c, TINTA, { x: 0, z: 0, h: ALTO, r, luce });
+          for (let i = da; i < c.pos.length; i += 3) { // da «davanti al muro di fondo» a «davanti al fianco»
+            const a = c.pos[i], b = c.pos[i + 2], m = c.nor[i], q = c.nor[i + 2];
+            c.pos[i] = xm - g * b; c.pos[i + 2] = y - (rows - 1) / 2 + g * a; c.nor[i] = -g * q; c.nor[i + 2] = g * m;
+          }
+        }
+      }
+    }
+    c.acceso = 0;
   }
   function geometria(THREE, mappa, l) {
     const c = costruisci(mappa, l), g = new THREE.BufferGeometry();
@@ -546,7 +577,7 @@
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], p2 = [], u2 = [], i2 = [];
     for (const k of l.scoperte) if ((SUOLI[(L.stanze[k] || {}).suolo] || {}).stuoia) {
       const t = tappeto(mappa, k), v = p2.length / 3;
-      for (const [a, b] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const x = t.x + a * t.w / 2, z = t.z + b * t.h / 2; p2.push(x, 0.012, z); u2.push((x + cols / 2) / cols, 1 - (z + rows / 2) / righe); }
+      for (const [a, b] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const x = t.x + a * t.w / 2, z = t.z + b * t.h / 2; p2.push(x, 0.022, z); u2.push((x + cols / 2) / cols, 1 - (z + rows / 2) / righe); }
       i2.push(v, v + 1, v + 2, v, v + 2, v + 3);
     }
     if (p2.length) {
