@@ -171,7 +171,7 @@
     }
     if (luogo) for (const c of creature) c.sveglio = ES().PRONTI + (c.sveglio || 0);
     st.scontro = CB().creaScontro({ mappa, creature, rng });
-    if (luogo) { st.scontro.esplora = esplora; st.scontro.turno.gesto = true; }
+    if (luogo) { st.scontro.esplora = esplora; CB().dueAzioni(st.scontro.turno); }
     st.scontro.insieme = attivi.length >= INSIEME_DA || !!luogo; // in un luogo a stanze tutto il gruppo si muove insieme, in qualunque numero
     OB().imposta(st.scontro, va);
     SR().imposta(st.scontro);
@@ -488,7 +488,7 @@
     v.turnoDiMio = mio;
     v.turnoDiPg = !!pg && !st.scontro.finito;
     if (!mio) {
-      v.celleMovimento = [];
+      v.celleMovimento = v.celleVicine = [];
       v.celleAttacco = [];
       v.azioni = [];
     }

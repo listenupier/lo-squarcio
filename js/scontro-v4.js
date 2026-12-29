@@ -142,7 +142,7 @@
   }
 
   /* turno senza più niente da fare: né passi né azione né un potere pronto */
-  const finito = (v) => { const r = v.risorse || {}; return Boolean(v.tuoTurno && !v.esito && !r.azione && !r.gesto && !(r.attacchiRimasti > 0) && !(r.movimento > 0) && !(v.azioni || []).some((a) => a.ok && !/^gua:/.test(a.k || ''))); };
+  const finito = (v) => { const r = v.risorse || {}; return Boolean(v.tuoTurno && !v.esito && !r.azione && !(r.attacchiRimasti > 0) && !(r.movimento > 0) && !(v.azioni || []).some((a) => a.ok && !/^gua:/.test(a.k || ''))); };
 
   /* i passi: quanti ne restano su quanti, con un segno per ciascuno finché ci stanno */
   function passi(r) {
@@ -150,6 +150,12 @@
     if (!(tot > 0)) return `<span class="sv4-passi">Passi ${ora}</span>`;
     const segni = tot <= 12 ? `<i class="sv4-pd" aria-hidden="true">${Array.from({ length: tot }, (_, i) => `<i${i < ora ? ' class="on"' : ''}></i>`).join('')}</i>` : '';
     return `<span class="sv4-passi${ora ? '' : ' speso0'}">Passi ${ora} di ${tot}${segni}</span>`;
+  }
+
+  /* luoghi a stanze: due tacche per le due azioni; i passi si contano solo quando un movimento è a metà */
+  function conto(r) {
+    const segni = `<i class="sv4-pd sv4-az" aria-hidden="true">${Array.from({ length: Math.max(r.azioniTot, r.azioni) }, (_, i) => `<i${i < r.azioni ? ' class="on"' : ''}></i>`).join('')}</i>`;
+    return `<span class="sv4-passi${r.azioni ? '' : ' speso0'}">Azioni ${r.azioni}${segni}</span>${r.movimento ? `<span>${r.movimento === 1 ? '1 passo' : r.movimento + ' passi'}</span>` : ''}${r.attacchiRimasti > 0 ? `<span>${r.attacchiRimasti === 1 ? '1 attacco' : r.attacchiRimasti + ' attacchi'}</span>` : ''}`;
   }
 
   /* cosa si può ancora fare, a parole: quando non c'è altro da dire */
@@ -160,9 +166,11 @@
     if (pi) return `${pi.desc} Scegli che cosa gli fa.`;
     if (finito(v)) return 'Hai usato tutto: tocca «Fine turno».';
     const p = r.movimento || 0, puo = r.azione || r.attacchiRimasti > 0;
-    if (r.gesto !== undefined) {
-      const ho = [p ? (p === 1 ? '1 passo' : `${p} passi`) : '', puo ? 'l\'azione' : '', r.gesto ? 'il gesto (cercare, origliare, correre: non colpire)' : ''].filter(Boolean);
-      return p === r.movimentoTot && r.azione && r.gesto && v.round > 1 ? '' : ho.length ? `Ti restano: ${ho.join(', ')}.` : 'Hai fatto tutto: fine turno.';
+    if (r.azioni !== undefined) { // luoghi a stanze: due azioni, e muoversi è una di queste
+      const acc = r.eludi ? ` ${r.eludi.nome} ti sta addosso: per andartene o fare altro devi eluderlo (${Math.round(r.eludi.p * 100)}%). Colpirlo no.` : '';
+      if (r.azioni === r.azioniTot && !p) return v.round === 1 ? `Hai ${r.azioni} azioni: muoverti (${r.movimentoTot} passi), aprire, cercare, parlare, colpire. Anche due volte la stessa.` : acc.trim();
+      const ho = [r.azioni ? (r.azioni === 1 ? '1 azione' : `${r.azioni} azioni`) : '', r.attacchiRimasti > 0 ? (r.attacchiRimasti === 1 ? '1 attacco' : `${r.attacchiRimasti} attacchi`) : '', p ? (p === 1 ? '1 passo' : `${p} passi`) : ''].filter(Boolean);
+      return ho.length ? `Ti restano: ${ho.join(', ')}.${acc}` : 'Hai fatto tutto: fine turno.';
     }
     if (p === r.movimentoTot && r.azione && v.round === 1) return `Puoi fare ${p === 1 ? '1 passo' : p + ' passi'} (una casella l'uno, anche in diagonale) e un'azione, nell'ordine che vuoi.`;
     if (p === r.movimentoTot && r.azione) return '';
@@ -219,9 +227,9 @@ ${mano ? `<button type="button" class="sv4-voce sv4-in-mano" data-u="s5e_pannell
 ${mano && mano.forma ? `<button type="button" class="sv4-voce sv4-forma" data-u="s5e:forma" ${mano.forma.puo ? '' : 'disabled'}>${figArma({ ...mano, forma: { i: mano.forma.i ? 0 : 1 } })}<span class="sv4-et">${e(mano.forma.mossa)}<small>${mano.forma.puo ? `ora ${e(mano.forma.ora.n.toLowerCase())}, non costa niente` : `ora ${e(mano.forma.ora.n.toLowerCase())}, di nuovo al prossimo turno`}</small></span></button>` : ''}
 ${doni.length ? `<span class="sv4-tel-pot sv4-dono">${pannelloPoteri({ prioritarie: doni }, v)}</span>` : ''}
 ${su ? poteri : ''}
-${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione || r.gesto, premuto('scatto'))}
+${r.azioni !== undefined ? '' : `${voce('s5e:scatto', { k: 'scatto', t: 'Scatto' }, r.azione, premuto('scatto'))}
 ${voce('s5e:disimpegno', { k: 'disimpegno', t: 'Disimpegno' }, r.azione, premuto('disimpegno'))}
-${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}
+`}${voce('s5e:schivata', { k: 'schivata', t: 'Schivata' }, r.azione, premuto('schivata'))}
 ${su ? '' : poteri}
 ${div.manovre.length ? voce('s5e_pannello:altro', { k: 'altro', t: 'Altro' }, true) : ''}
 ${zaino}
@@ -283,7 +291,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
 <header class="sv4-top">
  <span class="sv4-giro">Giro ${v.round || 1}${v.borsa || ''}</span>
  <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${v.luogo && !v.esito ? strisciaFasi(ctx.fase || 'eroi') : ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
- ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span>${r.gesto === undefined ? '' : `<span class="${r.gesto ? '' : 'speso'}">Gesto</span>`}${v.luogo && v.luogo.indizi ? `<span class="sv4-ind">${v.luogo.indizi === 1 ? '1 indizio' : v.luogo.indizi + ' indizi'}</span>` : ''}</div>` : '<div class="sv4-ris"></div>'}
+ ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${r.azioni !== undefined ? conto(r) : `${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span>`}${v.luogo && v.luogo.indizi ? `<span class="sv4-ind">${v.luogo.indizi === 1 ? '1 indizio' : v.luogo.indizi + ' indizi'}</span>` : ''}</div>` : '<div class="sv4-ris"></div>'}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>
 </header>
 <aside class="sv4-gruppo"><div id="fascia5e-slot"></div></aside>

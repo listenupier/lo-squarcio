@@ -15,7 +15,7 @@
     if (v.guarda) return { ok: false, perche: `Adesso ci lavora ${v.guarda}.` };
     const r = E5.muovi(JSON.parse(JSON.stringify(v.e)), m);
     if (!r.ok) return { ok: false, perche: TX.NO[r.errore] || '' };
-    if (v.passi !== null && r.costo > v.passi) return { ok: false, perche: `Hai finito le mosse. Il rompicapo resta così: si riprende ${v.puoGesto ? 'con un altro gesto' : 'al prossimo turno'}${v.puoIndizio ? ', o con un indizio' : ''}.` };
+    if (v.passi !== null && r.costo > v.passi) return { ok: false, perche: `Hai finito le mosse. Il rompicapo resta così: si riprende ${v.puoGesto ? 'con un\'altra azione' : 'al prossimo turno'}${v.puoIndizio ? ', o con un indizio' : ''}.` };
     return { ok: true, r };
   }
   if (node) { module.exports = { prova }; return; }

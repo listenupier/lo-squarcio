@@ -20,15 +20,14 @@
   const INSIEME = (n) => (n >= 6 ? 3 : n >= 3 ? 2 : 1); // quanti salgono dalla botola ogni volta
   const ARRIVI = (n) => 2 * INSIEME(n);                 // e in tutto lo scontro
   // vita e danno in più dei nemici in un luogo a stanze, per numero di eroi (tarato con le simulazioni)
-  const PESO = [null, { vita: 1, danno: 1.1 }, { vita: 1.5, danno: 2 }, { vita: 1.9, danno: 2.6 }, { vita: 2.4, danno: 3.2 }, { vita: 2.5, danno: 3.5 }];
+  const PESO = [null, { vita: 0.9, danno: 1.0 }, { vita: 2, danno: 2 }, { vita: 2.6, danno: 2.6 }, { vita: 3.2, danno: 3.2 }, { vita: 3.4, danno: 3.5 }];
   const FORZA = (n) => PESO[Math.min(PESO.length - 1, Math.max(1, n))];
   const VICINI = 3;        // entro quante caselle un compagno basta a non essere soli
-  const CD_SFUGGI = 11;    // Destrezza, per fare altro con un mostro addosso
   const QUASI = 5;         // una ricerca mancata di così poco si salva con un indizio; di più, con due
   const PAURA_ENTRO = 3;   // a quante caselle un mostro o una cosa ferma fanno paura
   /* il «gesto»: la seconda azione di ogni eroe. Paga queste mosse prima dell'azione vera, e non può mai essere un attacco */
   const BA = isNode ? require('./baratro5e.js') : root.SQ_BARATRO5E;
-  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'scatto', 'parla', 'copri', 'cura', 'occhi', 'enigma']);
+  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'apri', 'parla', 'copri', 'cura', 'occhi', 'enigma']);
   const TENUTA = 2;        // giri che regge una porta sbarrata, se qualcuno spinge
   const RESPIRO = 5;       // Eco ripreso riprendendo fiato, una volta a testa
 
@@ -69,7 +68,7 @@
     }
     const enigmi = {};
     for (const q of L.enigmi || []) enigmi[q.id] = { tipo: q.tipi[Math.floor(rng() * q.tipi.length)], liv: q.liv + (n >= 5 ? 1 : 0), seme: 1 + Math.floor(rng() * 1e6), e: null, mani: {}, finito: false };
-    return { luogo: id, enigmi, scoperte: [L.partenza], porte: porteDi(mappa), serve: pezzi(n), trovati: 0, messi: 0, allarme: 0, ritmo: n >= 3 ? 0.85 : n === 1 ? 1.35 : 1, evento: 0, nascosti: {}, arrivi: [], indizi: 0, capito: !L.mistero, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [],
+    return { luogo: id, enigmi, scoperte: [L.partenza], porte: porteDi(mappa), serve: pezzi(n), trovati: 0, messi: 0, allarme: 0, ritmo: n >= 3 ? 0.85 : n === 1 ? 1.6 : 1, evento: 0, nascosti: {}, arrivi: [], indizi: 0, capito: !L.mistero, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [],
       punti: L.punti.map((p) => ({ id: p.id, x: p.x, y: p.y, celle: celleDi(p), stanza: mappa.stanze[p.y][p.x], pieno: con.includes(p.id), fatto: false, meno: 0 })) };
   }
   /* dove aspetta un nemico: lontano dalle porte della sua stanza, mai sopra un altro */
@@ -131,13 +130,17 @@
 
   /* ---- Mosse ---- */
   const attivoQui = (s) => Boolean(s.esplora && !s.finito);
+  /* uno spazio è metà di quanto si fa con un'azione: due spazi per ogni Muoviti */
+  const spazio = (t) => Math.ceil((t.corsa || 0) / 2);
   function apri(s, c, mossa, eventi, rng, H) {
     const p = attivoQui(s) && s.esplora.porte.find((q) => q.id === mossa.id);
     if (!p || p.aperta || c.lato !== 'pg') return H.ko('mossa_sconosciuta');
     if (!accanto(c, [p])) return H.ko('oggetto_lontano');
     if (serratura(s, p)) return H.ko('porta_serrata');
-    if (s.turno.porta) return H.ko('porta_usata');
-    s.turno.porta = true;
+    if (!s.turno.azione) return H.ko('nessuna_azione');
+    s.turno.azione = false;
+    s.turno.attacchiRimasti = 0;
+    if (s.turno.corsa) s.turno.movimento += spazio(s.turno); // chi apre può entrare: uno spazio compreso nell'azione
     FE.conta(c, 'porta');
     H.emetti(s, eventi, { tipo: 'porta', id: c.id, porta: p.id, parola: 'apre', testo: `${c.nome} apre la porta.` });
     spalanca(s, p, eventi, rng, H, Boolean(p.origliata));
@@ -202,20 +205,33 @@
     }
     return H.ok(eventi);
   }
-  /* un mostro addosso: per fare altro che muoversi o colpire bisogna sfuggirgli. Chi non ci riesce ha perso il gesto */
-  const addosso = (s, c) => lista(s).find((o) => o.lato !== 'pg' && o.stato === 'attivo' && !o.colto && G.distanza(o, c) <= 1);
-  function sfugge(s, c, eventi, rng, H) {
-    const m = attivoQui(s) && s.turno.azione && c.lato === 'pg' && addosso(s, c);
+  /* Eludere. Serve per uscire dalla portata di un mostro e per fare altro standogli accanto. Si tira una volta sola, contro il più attento,
+     con Destrezza o Forza (la migliore). Riesce: libero da tutti loro fino a fine turno. Fallisce: lui colpisce subito; se prende, l'azione è persa,
+     se manca si va avanti. Un mostro ci prova una volta per giro (la sua reazione): chi si prende il colpo libera la strada agli altri. */
+  const allerta = (m) => Math.max(9, Math.min(14, 10 + (m.modDes || 0)));
+  const braccio = (c) => (CO.bonusTs(c, 'FOR') > CO.bonusTs(c, 'DES') ? 'FOR' : 'DES');
+  const vigili = (s, c, vicino) => (!attivoQui(s) || c.lato !== 'pg' || s.turno.disimpegno || CO.ha(c, 'invisibile') ? [] : lista(s).filter((m) => m.lato !== 'pg' && m.stato === 'attivo' && !m.colto && m.reazione && !CO.incapacitato(m)
+    && !(s.turno.elusi || []).includes(m.id) && vicino(m))).sort((a, b) => allerta(b) - allerta(a));
+  function elude(s, c, vicino, eventi, rng, H) {
+    const tutti = vigili(s, c, vicino), m = tutti[0];
     if (!m) return true;
-    const t = CO.tiroSalvezza(c, 'DES', CD_SFUGGI, { rng });
-    H.emetti(s, eventi, { tipo: 'prova', id: c.id, ok: t.ok, testo: t.ok ? `${c.nome} si scrolla di dosso ${m.nome} (${t.tot} contro ${CD_SFUGGI}).` : `${m.nome} è addosso a ${c.nome} e non lo lascia fare: ${t.tot}, serviva ${CD_SFUGGI}. Tentativo perso.` });
-    if (!t.ok) { s.turno.azione = false; s.turno.attacchiRimasti = 0; }
-    return t.ok;
+    const cd = allerta(m), t = CO.tiroSalvezza(c, braccio(c), cd, { rng }), liberi = () => { s.turno.elusi = [...(s.turno.elusi || []), ...tutti.map((q) => q.id)]; return true; };
+    H.emetti(s, eventi, { tipo: 'prova', id: c.id, ok: t.ok, testo: t.ok ? `${c.nome} elude ${m.nome}: ${t.tot}, serviva ${cd}.` : `${c.nome} non elude ${m.nome}: ${t.tot}, serviva ${cd}. ${m.nome} colpisce.` });
+    if (t.ok) return liberi();
+    m.reazione = false;
+    const a = (m.attacchi || []).find((x) => x.tipo === 'mischia'), r = a && H.colpisci(s, m, c, a, eventi, rng, 'opportunita');
+    return r && !r.colpito && c.stato === 'attivo' ? liberi() : false;
+  }
+  /* per lo schermo: chi c'è da eludere e quante probabilità ci sono */
+  function daEludere(s, c, vicino = (m) => G.distanza(m, c) <= 1) {
+    const m = vigili(s, c, vicino)[0];
+    return m ? { id: m.id, nome: m.nome, p: Math.max(0.05, Math.min(1, (21 - allerta(m) + CO.bonusTs(c, braccio(c))) / 20)) } : null;
   }
 
   /* la mossa si può fare davvero? serve a non far tirare per niente chi ha un mostro addosso */
   function puo(s, c, mossa) {
     if (!attivoQui(s) || c.lato !== 'pg') return false;
+    if (mossa.tipo === 'apri') { const p = s.esplora.porte.find((q) => q.id === mossa.id); return Boolean(p && !p.aperta && accanto(c, [p]) && !serratura(s, p)); }
     if (mossa.tipo === 'enigma') { const o = !mossa.m && !mossa.indizio && cose(s).find((q) => q.id === mossa.id && q.tipo === 'enigma'); return Boolean(o && accanto(c, o.celle) && !passiDi(s, c, o.id)); } // solo mettersi al lavoro costa il gesto
     if (mossa.tipo !== 'esamina' && mossa.tipo !== 'parla') return gesti(s, c).some((g) => g.tipo === mossa.tipo && g.id === (mossa.id || ''));
     const o = cose(s).find((q) => q.id === mossa.id);
@@ -458,7 +474,7 @@
     const w = s.esplora && (s.esplora.enigmi || {})[id], d = w && luogo(s).enigmi.find((q) => q.id === id);
     if (!w || !w.e || !d || !c) return null;
     const mio = w.mani[c.id], vivo = !w.finito && Boolean(mio) && mio.giro === s.round;
-    return { id, e: w.e, luogo: d.nome, passi: passiDi(s, c, id), passiMax: E5.passi(c, d.ab), indizi: s.esplora.indizi, puoIndizio: vivo && s.esplora.indizi > 0 && !BA.scuro(s, c), puoGesto: !w.finito && Boolean(s.turno && (s.turno.gesto || s.turno.azione)), premio: d.dice, vinto: d.vinto };
+    return { id, e: w.e, luogo: d.nome, passi: passiDi(s, c, id), passiMax: E5.passi(c, d.ab), indizi: s.esplora.indizi, puoIndizio: vivo && s.esplora.indizi > 0 && !BA.scuro(s, c), puoGesto: !w.finito && Boolean(s.turno && s.turno.azione), premio: d.dice, vinto: d.vinto };
   }
 
   /* ---- Il luogo reagisce, a fine giro ---- */
@@ -614,7 +630,7 @@
     return [tutte.filter((o) => (o.tipo === 'persona' && !(e.parlato[o.id] || []).length) || o.tipo === 'scelta' || o.segnato), tutte.filter((o) => o.tipo === 'punto' && !e.punti.some((p) => p.segnato && !p.fatto)).concat(porte), porte, tutte.filter((o) => o.tipo === 'punto'), richiuse];
   }
 
-  const SQ_ESPLORA5E = { enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, GESTI, pauraIn, puo, sfugge, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
+  const SQ_ESPLORA5E = { enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
   if (isNode) module.exports = SQ_ESPLORA5E;
   else root.SQ_ESPLORA5E = SQ_ESPLORA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

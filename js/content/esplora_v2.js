@@ -32,7 +32,7 @@ const LUOGHI={
   tane:['d','f','f','e','f','g','f'],
   botola:{x:8,y:4,nome:'la botola del corridoio'},
   quanti:(n)=>(n>=5?2:1), /* nemici già dentro quando si comincia: gli altri arrivano, uno alla volta e annunciati */
-  /* persone: ogni domanda costa un gesto e si fa una volta. dopo = numero della domanda che la sblocca.
+  /* persone: ogni domanda costa un'azione e si fa una volta. dopo = numero della domanda che la sblocca.
      fa: indica (segna un pezzo) | indizio (+1 indizio al gruppo) | calma (+Eco a chi chiede) | cura (+Vita a chi chiede). peso = chi ascolta affronta una paura; allarme = rumore */
   persone:[
    {id:'maestra',forma:'sedia',x:4,y:8,nome:'La Maestra',chi:'Ysolde, legata alla sedia. Ha gli occhi aperti.',domande:[
@@ -47,7 +47,7 @@ const LUOGHI={
     {n:'Stai bene?',d:'ti calma: +Eco',fa:'calma',testo:'«Meglio di te.» Ti prende le mani e le lava, un dito alla volta. L\'acqua è tiepida.'},
     {n:'Fasciami, per favore',d:'+Vita a chi chiede',fa:'cura',testo:'Strappa il panno in tre strisce uguali. Stringe forte, senza chiedere scusa.'},
     {n:'Di chi sono questi grembiuli?',d:'+1 indizio, ma fa paura',dopo:0,fa:'indizio',peso:1,testo:'«Di quelli che scendono.» Conta sulle dita, poi conta voi.'}]}],
-  /* paure ferme: a fine giro chi è entro 3 caselle nella stessa stanza le affronta. Coprirle costa un gesto e salva tutti */
+  /* paure ferme: a fine giro chi è entro 3 caselle nella stessa stanza le affronta. Coprirle costa un'azione e salva tutti */
   paure:[
    {id:'appeso',forma:'appeso',x:9,y:5,peso:1,nome:'Quello che è appeso',cosa:'quello che è appeso',gesto:'Voltalo verso il muro',copri:'gli gira la testa verso il muro. Adesso sembra solo un cappotto.'},
    {id:'specchio',forma:'specchio',x:9,y:7,peso:2,nome:'Lo specchio sopra lo scolo',cosa:'lo specchio, che è in ritardo',gesto:'Copri lo specchio',copri:'gli butta sopra un grembiule. Sotto la stoffa, il riflesso ci mette un attimo a fermarsi.'}],
@@ -66,7 +66,7 @@ const LUOGHI={
    {id:'uomo',forma:'uomo',x:2,y:0,nome:'Il sacco che respira',testo:'Dentro c\'è un uomo vivo, cucito fino al collo.',vie:[
     {n:'Tagliate la cucitura',d:'sa qualcosa, ma tossisce: allarme +1',allarme:1,fa:'indica',segno:'c02_sacco_aperto',testo:'Tossisce così forte che i ganci del corridoio rispondono. Poi indica: «Uno lo hanno nascosto lì.» E sparisce su per la scala.'},
     {n:'Richiudete il sacco',d:'nessun rumore, ma perdi 4 di Eco',san:4,segno:'c02_sacco_chiuso',testo:'Lui capisce prima di voi. Smette di respirare forte, per farvi un favore.'}]}],
-  /* rompicapo (regole js/dnd5e/enigmi5e.js, testi js/content/enigmi_v2.js). Ogni partita ne pesca uno per posto da «tipi». Un gesto dà alcune mosse, e il lavoro resta.
+  /* rompicapo (regole js/dnd5e/enigmi5e.js, testi js/content/enigmi_v2.js). Ogni partita ne pesca uno per posto da «tipi». Un'azione dà alcune mosse, e il lavoro resta.
      Non sono mai obbligatori: con «porta» tengono chiusa una porta, ma alla meta si deve arrivare anche da un'altra strada */
   enigmi:[
    {id:'scolo',forma:'scolo',x:6,y:9,nome:'Lo scolo del lavatoio',tipi:['tubi','ampolle'],ab:'percezione',liv:1,premio:{indizi:2,allarme:-2},dice:'2 indizi, allarme −2',vinto:'L\'acqua scura se ne va tutta insieme. Il rumore copre i vostri passi, e sul fondo restano due cose da leggere. Due indizi in più, e l\'allarme scende di 2.'},

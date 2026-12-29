@@ -38,6 +38,28 @@
 
 
 
+  /* luoghi a stanze: ogni eroe ha due azioni. Muoversi è un'azione e dà i suoi passi (t.corsa), che si comprano da soli camminando e si possono
+     interrompere per fare altro. t.azione resta «ha ancora un'azione»: tutto il motore la spende come sempre, il conto lo tiene eseguiAzione */
+  const AZIONI = 2;
+  function dueAzioni(t) {
+    Object.assign(t, { azioni: AZIONI, azione: true, corsa: t.movimento, movimento: 0, movimentoTot: t.movimento });
+    return t;
+  }
+  // un turno salvato quando c'erano ancora azione e gesto
+  const allinea = (s) => {
+    const t = s.turno, c = s.esplora && t && t.azioni == null && 'gesto' in t && s.creature[s.ordine[s.idx]];
+    if (!c || c.lato !== 'pg' || c.alleato) return;
+    Object.assign(t, { azioni: (t.azione ? 1 : 0) + (t.gesto ? 1 : 0), corsa: c.vel, movimentoTot: c.vel });
+    t.azione = t.azioni > 0;
+    delete t.gesto;
+  };
+  // passi che mancano: si prendono spendendo un'azione alla volta. Falso, e niente speso, se non bastano
+  function conPassi(t, n) {
+    if (t.azioni && t.movimento + t.azioni * t.corsa >= n) while (t.movimento < n) { t.azioni -= 1; t.movimento += t.corsa; t.azione = t.azioni > 0; }
+    return t.movimento >= n;
+  }
+  const passiInTutto = (t) => t.movimento + (t.azioni ? t.azioni * t.corsa : 0);
+
   const perIniziativa = (a, b) => (b.iniziativa - a.iniziativa) || (b.modDes - a.modDes) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
   function creaScontro({ mappa, creature, rng = Math.random }) {
@@ -418,7 +440,7 @@
   function muovi(s, c, dest, eventi, rng) {
     if (CO.velocita(c) === 0 || SP.ferma(c)) return ko('velocita_zero');
     const molt = moltiplicatoreMovimento(s, c);
-    const raggiunte = G.raggiungibili(s.mappa, lista(s), c, Math.floor(s.turno.movimento / molt));
+    const raggiunte = G.raggiungibili(s.mappa, lista(s), c, Math.floor(passiInTutto(s.turno) / molt));
     const k = G.chiave(dest.x, dest.y);
     if (!raggiunte.has(k)) return ko('non_raggiungibile');
     const passi = G.percorso(raggiunte, dest);
@@ -427,8 +449,13 @@
     const dopo = [], partenza = [c.x, c.y], via = []; // la strada davvero fatta: la mappa la fa vedere casella per casella
     let costoPrev = 0, fermo = false;
     c.passi = (c.passi || 0) + passi.length;
+    const stanze = s.esplora && eroe(c); // qui i mostri si eludono: niente colpo sicuro a chi se ne va
     for (const p of passi) {
-      if (!s.turno.disimpegno && !SP.silenzioso(c)) {
+      conPassi(s.turno, (raggiunte.tutti.get(G.chiave(p.x, p.y)).costo - costoPrev) * molt);
+      if (stanze && !SP.silenzioso(c)) {
+        const lascia = (e) => { const a = (e.attacchi || []).find((x) => x.tipo === 'mischia'), q = a ? a.portata || 1 : 1; return !tirati.includes(e) && G.distanza(e, prev) <= q && G.distanza(e, p) > q; };
+        if (!ES.elude(s, c, lascia, eventi, rng, { emetti, colpisci })) { fermo = true; break; }
+      } else if (!s.turno.disimpegno && !SP.silenzioso(c)) {
         for (const e of lista(s)) {
           if (e.lato === c.lato || e.stato !== 'attivo' || !e.reazione || CO.incapacitato(e)) continue;
           if (tirati.includes(e) || CO.ha(c, 'invisibile')) continue;
@@ -678,7 +705,7 @@
     CO.scadenze(lista(s), 'inizio', c.id);
     PV.nuovoTurno(lista(s).filter((x) => !(s.sospesi && s.sospesi[x.id]))); // chi ha il turno a metà non ricomincia
     s.turno = turnoDi(c);
-    if (s.esplora && eroe(c)) s.turno.gesto = true;
+    if (s.esplora && eroe(c)) dueAzioni(s.turno);
     emetti(s, eventi, { tipo: 'turno', id: c.id, round: s.round });
     RP.inizioTurno(s, c, eventi, { emetti });
     SP.inizioTurno(s, c, eventi, { emetti });
@@ -843,6 +870,7 @@
 
   // Dopo ogni mossa riuscita: gancio dell'orrore (Eco), se collegato
   function azione(s, mossa, opts = {}) {
+    allinea(s);
     const chi = attivo(s);
     const r = eseguiAzione(s, mossa, opts);
     if (r.ok && chi && SR.rumorosa(mossa, (chi.attacchi || []).find((a) => a.id === mossa.attacco) || (chi.attacchi || [])[0]) && SR.rumore(s, chi)) {
@@ -854,7 +882,8 @@
       emetti(s, r.eventi, { tipo: 'tratto', id: c.id, parola: 'si ritira', testo: c.avviso });
       delete c.avviso;
     }
-    if (r.ok && s.turno && s.turno.ancora && !s.turno.azione) {
+    if (r.ok && s.turno && s.turno.ancora && (!s.turno.azione || s.turno.azioni)) {
+      if (s.turno.azioni != null) s.turno.azioni += 1;
       s.turno.azione = true;
       s.turno.ancora = false;
     }
@@ -865,22 +894,28 @@
     return r;
   }
 
-  /* luoghi a stanze: ogni eroe ha anche un gesto, una seconda azione che non può essere un attacco. Si spende prima dell'azione */
+  /* luoghi a stanze: chi ha speso «l'azione» ne ha spesa una delle sue */
   function eseguiAzione(s, mossa, opts = {}) {
-    const t = s.turno, prima = t && s.esplora && t.gesto && ES.GESTI.has(mossa.tipo) ? { azione: t.azione, attacchiRimasti: t.attacchiRimasti } : null;
-    if (prima) t.azione = true;
-    const r = conSfuggita(s, mossa, opts);
-    if (!prima) return r;
-    if (r.ok && !t.azione) t.gesto = false;
-    Object.assign(t, prima);
+    const t = s.turno, prima = t && t.azioni != null && { ...t };
+    const r = conEludi(s, mossa, opts);
+    if (!prima || s.turno !== t) return r;
+    if (prima.azione && !t.azione && t.azioni === prima.azioni) {
+      t.azioni = Math.max(0, t.azioni - 1);
+      t.azione = t.azioni > 0;
+      if (prima.attacchiRimasti > 0) t.attacchiRimasti = prima.attacchiRimasti; // i colpi che restavano non si perdono facendo altro in mezzo
+    } else if (!prima.azione && t.azione) t.azioni = Math.max(1, t.azioni); // un'azione ridata da un potere
     return r;
   }
-  // con un mostro addosso ogni gesto, tranne correre e abbassare gli occhi, chiede prima di sfuggirgli. Una mossa sbagliata non fa tirare niente
-  function conSfuggita(s, mossa, opts) {
-    const deve = s.esplora && !s.finito && s.turno && s.turno.azione && ES.GESTI.has(mossa.tipo) && !['scatto', 'occhi'].includes(mossa.tipo) && ES.puo(s, attivo(s), mossa);
+  // con un mostro accanto tutto ciò che non è combattere o muoversi chiede prima di eluderlo. Una mossa sbagliata non fa tirare niente
+  function conEludi(s, mossa, opts) {
+    const c = attivo(s), deve = s.esplora && !s.finito && s.turno && s.turno.azione && ES.GESTI.has(mossa.tipo) && mossa.tipo !== 'occhi' && ES.puo(s, c, mossa);
     if (!deve) return esegui(s, mossa, opts);
     const ev = [];
-    if (!ES.sfugge(s, attivo(s), ev, opts.rng || Math.random, { emetti })) return ok(ev);
+    if (!ES.elude(s, c, (m) => G.distanza(m, c) <= 1, ev, opts.rng || Math.random, { emetti, colpisci })) {
+      s.turno.azione = false;
+      controllaFine(s, ev);
+      return ok(ev);
+    }
     const r = esegui(s, mossa, opts);
     if (ev.length) r.eventi.unshift(...ev);
     return r;
@@ -978,6 +1013,7 @@
       case 'scatto':
       case 'disimpegno':
       case 'schivata':
+        if (s.turno.azioni != null && mossa.tipo !== 'schivata') return ko('mossa_sconosciuta'); // nelle stanze si corre muovendosi due volte, e i mostri si eludono
         if (mossa.tipo === 'scatto' && SP.ferma(c)) return ko('velocita_zero'); // con l'arco in attesa non si cammina
         if (!s.turno.azione) return ko('nessuna_azione');
         s.turno.azione = false;
@@ -990,7 +1026,7 @@
       case 'rialzati': {
         if (!CO.ha(c, 'prono')) return ko('non_sei_a_terra');
         const costo = c.razza === 'tabaxi' ? 0 : Math.ceil(c.vel / 2);
-        if (CO.velocita(c) === 0 || s.turno.movimento < costo) return ko('movimento_insufficiente');
+        if (CO.velocita(c) === 0 || !conPassi(s.turno, costo)) return ko('movimento_insufficiente');
         s.turno.movimento -= costo;
         CO.togli(c, 'prono');
         emetti(s, eventi, { tipo: 'rialzati', id: c.id, testo: `${c.nome} si rialza.` });
@@ -1069,10 +1105,17 @@
 
   function passiDisponibili(s, c) {
     if (CO.velocita(c) === 0 || SP.ferma(c)) return 0;
-    return Math.floor(s.turno.movimento / moltiplicatoreMovimento(s, c));
+    allinea(s);
+    return Math.floor(passiInTutto(s.turno) / moltiplicatoreMovimento(s, c));
   }
 
-  const SQ_COMBAT5E = { infliggi, lanciata, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, passiTotali, controllaFine };
+  // luoghi a stanze: quanto lontano si arriva spendendo al massimo un'azione sola
+  function passiVicini(s, c) {
+    const t = s.turno;
+    return t.azioni ? Math.floor((t.movimento || t.corsa) / moltiplicatoreMovimento(s, c)) : passiDisponibili(s, c);
+  }
+
+  const SQ_COMBAT5E = { AZIONI, dueAzioni, passiVicini, infliggi, lanciata, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, passiTotali, controllaFine };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;
