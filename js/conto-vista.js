@@ -11,7 +11,7 @@
   function riga(x, capitoli, ora) {
     const chi = [x.mio && `Giochi ${x.mio}`, x.compagni.length && `${x.mio ? 'con' : 'Al tavolo'} ${nomi(x.compagni)}`].filter(Boolean).join(' ');
     return `<li class="pt-riga"><div class="pt-chi"><strong>${esc(x.nome)}</strong><small>${chi ? esc(chi) + '. ' : ''}${x.finita ? 'Finita' : `Capitolo ${Math.min(capitoli, x.cap + 1)} di ${capitoli}`}, ${quando(x.t, ora)}</small></div>
- <button type="button" class="pt-vai" data-u="partita:${esc(x.id)}">${x.finita ? 'Rivedi' : 'Riprendi'}</button><button type="button" class="pt-togli" data-u="togli_partita:${esc(x.id)}" aria-label="Togli ${esc(x.nome)}">Togli</button></li>`;
+ <button type="button" class="pt-vai" data-u="partita:${esc(x.id)}">${x.finita ? 'Rivedi' : 'Rientra'}</button><button type="button" class="pt-togli" data-u="togli_partita:${esc(x.id)}" aria-label="Togli ${esc(x.nome)}">Togli</button></li>`;
   }
   /* la più recente in vista, le altre dietro un tocco */
   function elenco(voci, { capitoli, aperto, ora = Date.now() }) {

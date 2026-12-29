@@ -256,8 +256,7 @@ ${zaino}
     return `<div class="sv4-menu-pan" role="dialog" aria-label="Menu">
 <div class="sv4-pan-h"><b>Menu</b><button type="button" class="sv4-x" data-u="s5e_pannello:menu" aria-label="Chiudi">×</button></div>
 <button type="button" class="sv4-riga" data-u="s5e_pannello:cronaca">Cronaca dello scontro</button>
-<button type="button" class="sv4-riga sv4-val" data-u="toggle_scossa" aria-pressed="${!!ctx.scossa}"><span>Scuoti il telefono per tirare</span><i>${ctx.scossa ? 'sì' : 'no'}</i></button>
-<button type="button" class="sv4-riga sv4-val" data-u="s5e_suono"><span>Suoni e volume</span><i>${ctx.suono ? 'accesi' : 'spenti'}</i></button>
+<button type="button" class="sv4-riga" data-u="impostazioni">Impostazioni</button>
 ${ctx.codice ? `<button type="button" class="sv4-riga sv4-val" data-u="qr"><span>Fai entrare o rientrare qualcuno</span><i>${e(ctx.codice)}</i></button>
 ` : ''}<button type="button" class="sv4-riga" data-u="tab:scheda">Scheda</button>
 <button type="button" class="sv4-riga" data-u="tab:diario">Diario</button>

@@ -15,22 +15,22 @@
 <meta name="description" content="Gioco di ruolo dark fantasy horror da tavolo, da giocare insieme a voce, ognuno dal proprio telefono. Nessun master: la storia la racconta il gioco.">
 <link rel="preload" href="fonts/grenze-gotisch-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/tavolo.css?v=20261227c">
+<link rel="stylesheet" href="css/tavolo.css?v=20290106a">
 <link rel="stylesheet" href="css/registro.css?v=20261221d">
 <link rel="stylesheet" href="css/baratro.css?v=20261222d">
 <link rel="stylesheet" href="css/aaa.css?v=20261223v">
 <link rel="stylesheet" href="css/titolo.css?v=20261223d">
-<link rel="stylesheet" href="css/home-v2.css?v=20270113a">
+<link rel="stylesheet" href="css/home-v2.css?v=20290106a">
 <link rel="stylesheet" href="css/conto.css?v=20261226f">
 <link rel="stylesheet" href="css/scontro-v4.css?v=20281235a">
 <link rel="stylesheet" href="css/storia-v4.css?v=20261231h">
-<link rel="stylesheet" href="css/menu-v4.css?v=20261230a">
+<link rel="stylesheet" href="css/menu-v4.css?v=20290106a">
 <link rel="stylesheet" href="css/crea-v4.css?v=20290104b">
-<link rel="stylesheet" href="css/lobby-v4.css?v=20270101r">
+<link rel="stylesheet" href="css/lobby-v4.css?v=20290106a">
 <link rel="stylesheet" href="css/scheda-v4.css?v=20270120a">
 <link rel="stylesheet" href="css/albero-v4.css?v=20281231a">
 <link rel="stylesheet" href="css/esito-v4.css?v=20261225b">
-<link rel="stylesheet" href="css/orizzontale.css?v=20270102c">
+<link rel="stylesheet" href="css/orizzontale.css?v=20290106a">
 <link rel="stylesheet" href="css/app.css?v=20261224a">
 <link rel="stylesheet" href="css/teatro.css?v=20270120a">
 <link rel="stylesheet" href="css/negozio.css?v=20281230a">
@@ -41,13 +41,14 @@
 <link rel="stylesheet" href="css/squadra-terza.css?v=20270118a">
 <link rel="stylesheet" href="css/squadra-quarta.css?v=20270118a">
 <link rel="stylesheet" href="css/epilogo.css?v=20270121a">
-<link rel="stylesheet" href="css/dito.css?v=20270113a">
+<link rel="stylesheet" href="css/impostazioni.css?v=20261229a">
+<link rel="stylesheet" href="css/dito.css?v=20290106a">
 <script src="js/tema-ui.js?v=20280118a"></script>
 <script src="js/ui-fx.js?v=20261223b" defer></script>
 <script src="js/home-discesa.js?v=20270113a" defer></script>
 </head>
 <body>
-<header class="top"><div class="in"><svg class="logo-mark" viewBox="0 0 18 24" aria-hidden="true"><path d="M9 1L11.8 9.2L10.2 12L11.8 14.8L9 23L6.2 14.8L7.8 12L6.2 9.2Z" fill="#0e0e10" stroke="#ea7d84" stroke-width="1.2"/><path d="M9 4.5L9.9 12L9 19.5L8.1 12Z" fill="#8f1920"/></svg><b>Il Baratro</b><span id="stato"><i></i>Non collegato</span><button id="audio" aria-pressed="true" aria-label="Suono acceso"></button></div></header>
+<header class="top"><div class="in"><svg class="logo-mark" viewBox="0 0 18 24" aria-hidden="true"><path d="M9 1L11.8 9.2L10.2 12L11.8 14.8L9 23L6.2 14.8L7.8 12L6.2 9.2Z" fill="#0e0e10" stroke="#ea7d84" stroke-width="1.2"/><path d="M9 4.5L9.9 12L9 19.5L8.1 12Z" fill="#8f1920"/></svg><b>Il Baratro</b><span id="stato"><i></i>Non collegato</span><button type="button" id="audio" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 4.9L10.5 2.3L13.5 2.3L13.9 4.9L15.6 5.7L17.8 4.1L19.9 6.2L18.3 8.3L19.1 10.1L21.7 10.5L21.7 13.5L19.1 13.9L18.3 15.6L19.9 17.8L17.8 19.9L15.6 18.3L13.9 19.1L13.5 21.7L10.5 21.7L10.1 19.1L8.3 18.3L6.2 19.9L4.1 17.8L5.7 15.7L4.9 13.9L2.3 13.5L2.3 10.5L4.9 10.1L5.7 8.3L4.1 6.2L6.2 4.1L8.3 5.7Z"/><circle cx="12" cy="12" r="3.1"/></svg></button></div></header>
 <main class="wrap" id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Sezioni"></nav>
 <div id="ov" role="dialog" aria-live="assertive"></div>
@@ -113,7 +114,7 @@
 <script src="js/partite.js?v=20261226f"></script>
 <script src="js/conto-config.js?v=20261226d"></script>
 <script src="js/conto.js?v=20261226c"></script>
-<script src="js/conto-vista.js?v=20261226c"></script>
+<script src="js/conto-vista.js?v=20281242a"></script>
 <script src="js/net.js?v=20270101r"></script>
 <script src="lib/three.min.js"></script>
 <script src="lib/meshopt_decoder.js"></script>
@@ -214,14 +215,15 @@
 <script src="js/carta-nemico5e.js?v=20261231g"></script>
 <script src="js/fascia-gruppo5e.js?v=20280113a"></script>
 <script src="js/mappa-strato.js?v=20261221d"></script>
-<script src="js/scontro-v4.js?v=20281240a"></script>
+<script src="js/scontro-v4.js?v=20281242a"></script>
 <script src="js/qr-tavolo.js?v=20270101r"></script>
 <script src="js/crea-v4.js?v=20281231c"></script>
-<script src="js/lobby-v4.js?v=20270101r"></script>
+<script src="js/lobby-v4.js?v=20281242a"></script>
 <script src="js/scheda-v4.js?v=20270120a"></script>
 <script src="js/albero-v4.js?v=20281231a"></script>
 <script src="js/negozio.js?v=20281230a"></script>
+<script src="js/impostazioni.js?v=20261229a"></script>
 <script src="js/app.js?v=20261224a"></script>
-<script src="js/ui.js?v=20281235a"></script>
+<script src="js/ui.js?v=20281242a"></script>
 </body>
 </html>
