@@ -85,10 +85,14 @@ const PERSONA = (seme) => {
     const giu = s.esplora && s.esplora.giu && s.turno.azione && Object.values(s.creature).find((o) => o.protetto), corri = giu && G.distanza(giu, me) > 1 && mv.filter((q) => G.distanza(q, giu) <= 1)[0];
     if (corri) return su({ x: corri.x, y: corri.y });
     const fuga = s.esplora && (window.SQ_ESPLORA5E.passo(s) || {}).tipo === 'arriva'; // quando si deve scappare si scappa: chi non è ancora arrivato si muove prima di colpire
-    if (bersaglio && !(fuga && !gia['via' + g + s.round] && (gia['via' + g + s.round] = 1) && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0)) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
+    /* nelle stanze metà del gruppo pensa allo scopo (cerca, lavora, porta) e colpisce solo chi gli sta addosso; l'altra metà copre. Tutti a picchiare il capo non è come giocano le persone */
+    const scopo = s.esplora && Object.values(s.creature).filter((o) => o.lato === 'pg' && !o.protetto && o.stato === 'attivo').findIndex((o) => o.id === me.id) % 2 === 0 && !(nem[0] && G.distanza(nem[0], me) <= 1);
+    if (bersaglio && !scopo && !(fuga && !gia['via' + g + s.round] && (gia['via' + g + s.round] = 1) && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0)) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     /* dove si arriva a piedi adesso: una cosa dietro una porta che si è richiusa non è una meta, prima si riapre la porta */
     const piedi = new Set([me.x + ',' + me.y]), onda = [[me.x, me.y]];
     if (s.esplora) while (onda.length) { const [x, y] = onda.pop(); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const h = (x + i) + ',' + (y + j); if ((s.mappa.celle[y + j] || [])[x + i] === 0 && !piedi.has(h)) { piedi.add(h); onda.push([x + i, y + j]); } } }
+    /* quanta strada c'è a piedi, non in linea d'aria: oltre un muro si è vicini ma non si arriva mai */
+    const strade = {}, lungo = (q, a) => { const k = a.x + ',' + a.y, l = strade[k] = strade[k] || (() => { const d = { [k]: 0 }, f = [a]; for (const c of f) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const h = (c.x + i) + ',' + (c.y + j); if (!(h in d) && (s.mappa.celle[c.y + j] || [])[c.x + i] === 0) { d[h] = d[c.x + ',' + c.y] + 1; f.push({ x: c.x + i, y: c.y + j }); } } return d; })(); return l[q.x + ',' + q.y] ?? 99; };
     const ciSiArriva = (o) => o.celle.some((c) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => piedi.has((c.x + i) + ',' + (c.y + j)))));
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
     if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {
@@ -103,10 +107,11 @@ const PERSONA = (seme) => {
       if (o && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) {
         /* un arrivo è una zona: si va sulla sua casella libera più vicina, un passo alla volta se è lontana */
         const libera = o.tipo === 'arrivo' && o.celle.filter((c) => !Object.values(s.creature).some((x) => x.x === c.x && x.y === c.y)).sort((q, r) => G.distanza(q, me) - G.distanza(r, me))[0];
-        const c = libera ? mv.find((q) => q.x === libera.x && q.y === libera.y) || mv.slice().sort((q, r) => G.distanza(q, libera) - G.distanza(r, libera))[0] : o.celle[0];
+        const c = libera ? mv.find((q) => q.x === libera.x && q.y === libera.y) || mv.slice().sort((q, r) => lungo(q, libera) - lungo(r, libera))[0] : o.celle[0];
         if (c) { gia[prova(o)] = (gia[prova(o)] || 0) + 1; return su({ x: c.x, y: c.y }); }
       }
     }
+    if (bersaglio && scopo) { conta.colpi++; return su({ x: bersaglio.x, y: bersaglio.y }); }
     // i gesti dei luoghi a stanze: uno a caso fra quelli proposti (sbarra la porta solo chi è malconcio, se no chiude fuori i compagni), una volta per turno, come farebbe chi li prova
     const ges = s.turno.azione && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter((e) => vede(e) && (!/sbarra/.test(e.dataset.u) || me.hp < me.hpMax / 2)); gia['ges' + g] = 1;
     if (ges && ges.length) { conta.gesti++; return void ges[dado(ges.length, g)].click(); }

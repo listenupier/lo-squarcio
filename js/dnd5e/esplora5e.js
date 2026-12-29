@@ -30,7 +30,7 @@
   /* il «gesto»: la seconda azione di ogni eroe. Paga queste mosse prima dell'azione vera, e non può mai essere un attacco */
   const RO = isNode ? require('./roba5e.js') : root.SQ_ROBA5E;
   const BA = isNode ? require('./baratro5e.js') : root.SQ_BARATRO5E;
-  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'cogli', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'apri', 'spartisci', 'rimetti', 'prendi', 'passa', 'usa', 'tira', 'varco', 'parla', 'copri', 'cura', 'occhi', 'enigma', 'solleva', 'libero']);
+  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'cogli', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'apri', 'spartisci', 'rimetti', 'prendi', 'passa', 'usa', 'tira', 'varco', 'parla', 'copri', 'cura', 'occhi', 'enigma', 'solleva', 'libero', 'rintocca']);
   const TENUTA = 2;        // giri che regge una porta sbarrata, se qualcuno spinge
   const RESPIRO = 5;       // Eco ripreso riprendendo fiato, una volta a testa
 
@@ -48,7 +48,7 @@
     const posti = [];
     stanze.forEach((r, y) => r.forEach((k, x) => { if (k === L.partenza && !celle[y][x]) posti.push({ x, y }); }));
     if (L.inizio) posti.sort((p, q) => G.distanza(p, L.inizio) - G.distanza(q, L.inizio) || p.y - q.y || p.x - q.x); // da dove si comincia
-    return { id: `luogo-${id}`, strato, cols, rows, celle, stanze, muri: [], luci: [], difficile: (L.frutti || []).map((q) => G.chiave(q.x, q.y)), oggetti: [], spawnPg: posti, spawnMostri: [], partenza: 'stanza', bioma: 'luogo' };
+    return { id: `luogo-${id}`, strato, ...(L.marea ? { senzaRegola: true } : {}), cols, rows, celle, stanze, muri: [], luci: [], difficile: (L.frutti || []).map((q) => G.chiave(q.x, q.y)), oggetti: [], spawnPg: posti, spawnMostri: [], partenza: 'stanza', bioma: 'luogo' };
   }
   function porteDi(mappa) {
     const out = [];
@@ -156,6 +156,7 @@
     if (p.giri) e.mancano = perQuanti(p.giri, tuttiGliEroi(s));
     if (p.sveglia) piomba(s, eventi, Math.random, H); // il capo arriva con lo scopo, non per una scelta
     if (p.quiete) ritirano(s);
+    if (p.asciuga && e.acqua) { e.acqua = 0; bagna(s); }
     const porta = p.apre && e.porte.find((q) => q.id === p.apre && !q.aperta); // si apre da sola: chi è a terra davanti alla soglia non deve bloccare gli altri
     if (porta) spalanca(s, porta, eventi, Math.random, H);
     if (p.respiro != null && e.allarme > p.respiro) { // arrivati tardi, il tempo per l'ultimo scopo resta comunque
@@ -347,6 +348,8 @@
     if (!c.occhiBassi && spavento(s, c)) out.push({ tipo: 'occhi', id: '' });
     out.push(...BA.gesti(s, c, (luogo(s).acqua || []).filter((q) => e.scoperte.includes(s.mappa.stanze[q.y][q.x]))));
     if (Number.isFinite(c.san) && c.san < (c.sanMax || c.san) && !c.haRespirato && !nemiciIn(s, qui)) out.push({ tipo: 'respira', id: '' });
+    const M = luogo(s).marea;
+    if (M && e.acqua && e.rintocco !== s.round && accanto(c, [M.campana])) out.push({ tipo: 'rintocca', id: '', nome: M.campana.comando });
     out.push(...RO.gesti(s, c, luogo(s)));
     return out;
   }
@@ -430,6 +433,11 @@
     } else if (mossa.tipo === 'cura') {
       const o = s.creature[mossa.id], f = FE.cura(o);
       H.emetti(s, eventi, { tipo: 'tratto', id: o.id, parola: 'via ' + minuscola(f.nome), testo: `${c.nome} ${o === c ? (FE.trauma(f.id) ? 'chiude gli occhi e respira' : 'si medica come può') : `${FE.trauma(f.id) ? 'parla piano con' : 'fascia'} ${o.nome}`}: via ${f.nome}.` });
+      allarma(s, 1, c, eventi, H);
+    } else if (mossa.tipo === 'rintocca') {
+      const M = luogo(s).marea, k = sommerse(s).at(-1);
+      e.rintocco = s.round; e.acqua -= 1; bagna(s);
+      H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'rintocco', testo: M.campana.suona.replace('{eroe}', c.nome).replace('{dove}', e.scoperte.includes(k) ? minuscola(luogo(s).stanze[k].nome) : 'una stanza che non avete ancora visto') });
       allarma(s, 1, c, eventi, H);
     } else if (mossa.tipo === 'libero') {
       tentaLibero(s, c, eventi, rng, H);
@@ -836,6 +844,8 @@
     RO.cadono(s, eventi, H);
     for (const c of vivi) { c.mancata = null; if (!solo(s, c, 1)) FE.conta(c, 'vicino'); if (vivi.length > 1 && solo(s, c)) FE.conta(c, 'solo'); }
     suona(s, eventi, rng, H);
+    sale(s, eventi, rng, H);
+    if (s.finito) return;
     spingono(s, eventi, rng, H);
     for (const c of lista(s)) delete c.colto;
     spaventa(s, eventi, rng, H);
@@ -855,6 +865,7 @@
     } else if (x) succede(s, x, eventi, rng, H);
     for (const c of lista(s)) { delete c.fissa; if (c.lato !== 'pg' && c.stato === 'attivo') sceglieVoglia(s, c, rng); }
     if (pausa(s)) { const q = pausa(s); e.detto = { giro: s.round, testo: q.inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'pausa', testo: q.inizia }); }
+    if (marea(s)) { e.detto = { giro: s.round, testo: luogo(s).marea.inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'marea', testo: luogo(s).marea.inizia }); }
     if (corno(s)) { e.detto = { giro: s.round, testo: corno(s).inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'corno', testo: corno(s).inizia }); }
     else if (!incombe(s)) annuncia(s, rng); // un annuncio solo per volta: quando sta per succedere una cosa grossa il resto tace
   }
@@ -905,6 +916,25 @@
       BA.calpesta(s, c, via, eventi, rng, H);
     }
   }
+  /* «marea»: ogni tanti giri l'acqua prende la stanza dopo, nell'ordine scritto nel luogo. Dove c'è l'acqua si cammina a metà e a fine giro il freddo toglie Vita;
+     chi suona la campana la fa scendere di una stanza, una volta per giro, e si fa sentire. Dove si è in quiete non sale */
+  const marea = (s, giro = s.round) => { const q = attivoQui(s) && !calmo(s) && luogo(s).marea; return q && giro % q.ogni === 0 && (s.esplora.acqua || 0) < q.stanze.length ? q.stanze[s.esplora.acqua || 0] : null; };
+  const sommerse = (s) => (luogo(s).marea ? luogo(s).marea.stanze.slice(0, s.esplora.acqua || 0) : []);
+  function bagna(s) {
+    const e = s.esplora, vecchie = new Set(e.bagnate || []), ora = sommerse(s), k = [];
+    s.mappa.stanze.forEach((r, y) => [...r].forEach((q, x) => { if (ora.includes(q) && !(s.mappa.difficile || []).some((z) => z === G.chiave(x, y) && !vecchie.has(z))) k.push(G.chiave(x, y)); }));
+    s.mappa.difficile = [...(s.mappa.difficile || [])].filter((z) => !vecchie.has(z)).concat(k); e.bagnate = k;
+  }
+  function sale(s, eventi, rng, H) {
+    const e = s.esplora, q = luogo(s).marea, k = q && marea(s, s.round - 1);
+    if (!q) return;
+    if (k) {
+      e.acqua = (e.acqua || 0) + 1; bagna(s);
+      if (e.scoperte.includes(k)) H.emetti(s, eventi, { tipo: 'luogo', fa: 'marea', testo: q.sale.replace('{dove}', minuscola(luogo(s).stanze[k].nome)) });
+      e.fuochi = e.fuochi.filter((f) => s.mappa.stanze[f.y][f.x] !== k);
+    }
+    for (const c of eroi(s)) if (sommerse(s).includes(stanzaDi(s, c))) H.ferisci(s, c, q.danno, 'freddo', eventi, rng, q.gelo.replace('{eroe}', c.nome));
+  }
   function umore(s, m, rng) {
     if (!attivoQui(s) || m.lato === 'pg') return 'attacca';
     if (tace(s) && !(Number.isFinite(m.hpPrima) && m.hp < m.hpPrima)) return (m.umore = 'dorme');
@@ -952,6 +982,7 @@
     const e = s.esplora, v = prossimo(s);
     if (tace(s)) return `${pausa(s).ora} · Allarme ${e.allarme}`;
     if (pausa(s, s.round + 1)) return `Allarme ${e.allarme}: ${pausa(s, s.round + 1).prima}`;
+    if (marea(s)) { const k = marea(s); return `A fine giro l'acqua ${e.scoperte.includes(k) ? `entra: ${minuscola(luogo(s).stanze[k].nome)}` : 'prende un\'altra stanza'} · Allarme ${e.allarme}`; }
     if (corno(s)) { const l = chiamati(s), q = corno(s); return `${q.ora}: ${l.length ? `${l.length > 2 ? `in ${l.length}` : l.map((c) => c.nome).join(' e ')} ${l.length > 1 ? 'sono soli e risponderanno' : 'è solo e risponderà'}` : q.nessuno} · Allarme ${e.allarme}`; }
     if (!v) return capoCaduto(s) ? 'Il peggio è caduto: nessuno vi mette più fretta' : `Allarme ${e.allarme}`;
     const x = annunciato(s);
@@ -962,7 +993,7 @@
   const incombe = (s) => { const v = prossimo(s); return Boolean(v && v.a - s.esplora.allarme <= 1); };
   /* una partita salvata prima che ci fossero indizi e paura: si completa da sola, con l'obiettivo già noto */
   function completa(e) {
-    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], gonfi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], mancano: 0, giu: 0, noti: [], libero: {}, liberi: [] };
+    const base = { ritmo: 1, acqua: 0, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], gonfi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], mancano: 0, giu: 0, noti: [], libero: {}, liberi: [] };
     for (const k in base) if (e[k] === undefined) e[k] = base[k];
     return e;
   }
@@ -993,7 +1024,7 @@
   function vista(s) {
     if (!s.esplora) return null;
     const e = completa(s.esplora), L = luogo(s), v = calmo(s) ? null : prossimo(s), b = (v && v.da) || L.botola;
-    return { nome: L.nome, calmo: calmo(s), gente: gente(s), scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), gonfi: e.gonfi.filter((f) => scoperta(s, f.x, f.y)), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
+    return { nome: L.nome, calmo: calmo(s), gente: gente(s), scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), sommerse: sommerse(s), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), gonfi: e.gonfi.filter((f) => scoperta(s, f.x, f.y)), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
       porte: e.porte.map((p) => ({ id: p.id, x: p.x, y: p.y, coricata: p.coricata, aperta: p.aperta, sbarrata: Boolean(p.sbarrata), segnata: versoSegnato(s) === p.id, vista: visibilePorta(s, p), serrata: Boolean(serratura(s, p)) })),
       cose: cose(s).map((o) => ({ id: o.id, tipo: o.volto ? 'persona' : o.tipo, corpo: Boolean(o.volto), celle: o.celle, segnato: Boolean(o.segnato || (o.tipo === 'meta' && o.pronta)) })),
       botola: b && scoperta(s, b.x, b.y) ? { x: b.x, y: b.y, acceso: Boolean(v && incombe(s) && v.fa === 'arrivo') } : null };
@@ -1023,7 +1054,7 @@
     return out;
   }
   const avvisa = (s, tipo, titolo, testo) => { const l = s.esplora.avvisi || []; s.esplora.avvisi = [...l, { n: l.length ? l.at(-1).n + 1 : 1, tipo, titolo, testo }].slice(-4); };
-  const SQ_ESPLORA5E = { corno, chiamati, pausa, tace, rompe, migliore, proponi, contesto, caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, posa, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, COLPO, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
+  const SQ_ESPLORA5E = { marea, sommerse, bagna, corno, chiamati, pausa, tace, rompe, migliore, proponi, contesto, caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, posa, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, COLPO, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
   if (isNode) module.exports = SQ_ESPLORA5E;
   else root.SQ_ESPLORA5E = SQ_ESPLORA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

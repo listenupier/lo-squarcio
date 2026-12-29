@@ -148,10 +148,11 @@
       if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; if (k.rapidi) c.azioniLeggendarie = c.azioniLeggendarieMax = k.rapidi; }
       if (v2 && (v2.ruolo === 'capo' || v2.ruolo === 'boss')) { const f = freno(S.strato, n.id, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
       // luoghi a stanze: pochi nemici in campo per volta, quindi ognuno deve pesare
-      if (luogo) { const f = ES().FORZA(attivi.length); tp.vita *= f.vita; tp.danno *= f.danno * (capoLuogo && i === nem.length - 1 ? L.agguato.danno || 1 : 1); }
+      if (luogo) { const f = ES().FORZA(attivi.length); if (L.gregari && !(capoLuogo && i === nem.length - 1)) { tp.vita *= L.gregari.vita; tp.danno *= L.gregari.danno; } tp.vita *= f.vita; tp.danno *= f.danno * (capoLuogo && i === nem.length - 1 ? L.agguato.danno || 1 : 1); }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
       frena(c);
+      if (luogo && L.gregari && L.gregari.spavento && !(capoLuogo && i === nem.length - 1)) c.spavento = L.gregari.spavento;
       if (capoLuogo && i === nem.length - 1 && L.agguato.spavento) c.spavento = L.agguato.spavento; // un capo che si sveglia per forza spaventa meno di uno che si va a cercare
       if (capoLuogo && i === nem.length - 1) { c.hpMax = c.hp = Math.max(1, Math.round(c.hpMax * (L.agguato.vita || 1))); }
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
@@ -159,6 +160,7 @@
       const uguali = nem.filter((x) => x.id === n.id).length;
       c.nome = uguali > 1 ? `${scheda.nome} ${nem.slice(0, i + 1).filter((x) => x.id === n.id).length}` : scheda.nome;
       c.tipoMostro = n.id;
+      if (luogo && L.marea && (L.marea.nuota || []).includes(n.id)) c.passoLieve = true; // in acqua ci vive
       if (!luogo) creature.push(c);
       else if (capoLuogo && i === nem.length - 1) esplora.agguato.push(c);
       else if (i >= inAttesa) esplora.arrivi.push(c);

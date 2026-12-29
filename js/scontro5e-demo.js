@@ -313,6 +313,7 @@
     for (let k = 0; k < 8 && mio(); k++) {
       if (ES.salvabile(s, c) && fai({ tipo: 'indizio' })) continue;
       if (s.turno.azione && !ES.daEludere(s, c) && ES.gesti(s, c).some((g) => g.tipo === 'prendi') && fai({ tipo: 'prendi', id: '' })) continue;
+      if (s.turno.azione && ES.sommerse(s).length > 1 && ES.gesti(s, c).some((g) => g.tipo === 'rintocca') && fai({ tipo: 'rintocca', id: '' })) continue;
       const meta = ES.cose(s).find((o) => o.tipo === 'meta' && o.pronta && ES.accanto(c, o.celle));
       if (meta && s.turno.azione) { if (fai({ tipo: 'esamina', id: meta.id })) continue; return; }
       if (pericolo()) { // un'azione serve per colpire; con l'altra, se niente lo tiene, si può ancora cercare
@@ -334,7 +335,7 @@
         }
         const qui = gruppo.find((o) => ES.accanto(c, o.celle) && s.turno.azione);
         if (qui && qui.tipo === 'porta' && s.turno.azioni > 1 && ES.gesti(s, c).some((g) => g.tipo === 'origlia' && g.id === qui.id)) fai({ tipo: 'origlia', id: qui.id });
-        if (qui) { fatto = fai(qui.tipo === 'porta' ? { tipo: 'apri', id: qui.id } : qui.tipo === 'persona' ? { tipo: 'parla', id: qui.id, via: qui.domande[0].i } : { tipo: 'esamina', id: qui.id, ...(qui.tipo === 'scelta' ? { via: 0 } : {}) }); break; }
+        if (qui) { fatto = fai(qui.tipo === 'porta' ? { tipo: 'apri', id: qui.id } : qui.tipo === 'persona' ? { tipo: 'parla', id: qui.id, via: qui.domande[0].i } : { tipo: 'esamina', id: qui.id, ...(qui.tipo === 'scelta' ? { via: Math.max(0, qui.vie.findIndex((v) => ES.viaPer(s, c, v))) } : {}) }); break; }
         const verso = gruppo.filter((o) => !ES.accanto(c, o.celle)).map((o) => vicinoA(s, c, o.celle, raggiunte)).filter(Boolean).sort((a, b) => a.quanto - b.quanto)[0];
         if (verso) { fatto = fai({ tipo: 'muovi', a: { x: verso.x, y: verso.y } }); break; }
       }
@@ -935,6 +936,7 @@
     respira: ['Riprendi fiato', '+5 Eco, una volta sola'],
     copri: ['Copri quella cosa', 'non farà più paura a nessuno'],
     cura: ['Cura', 'allarme +1'],
+    rintocca: ['Suona la campana', 'l\'acqua scende di una stanza, allarme +1'],
     solleva: ['Rialza', 'torna in piedi a metà Vita'],
     stacca: ['Stacca la lanterna', 'fa luce dove vai, qui resta buio'],
     appicca: ['Tira la lanterna', '1d8 + fuoco che resta'],

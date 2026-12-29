@@ -22,7 +22,7 @@
   };
   const DI_STRATO = { 3: 'nebbia', 4: 'corrente', 6: 'rumore', 7: 'corrente', 8: 'lanterna', 10: 'lanterna' };
   const lista = (s) => Object.values(s.creature);
-  const regolaDi = (s) => DI_STRATO[s && s.mappa && s.mappa.strato] || null;
+  const regolaDi = (s) => (s && s.mappa && s.mappa.senzaRegola ? null : DI_STRATO[s && s.mappa && s.mappa.strato] || null); // un luogo a stanze con la sua marea non ha anche la corrente
 
   function imposta(s) {
     s.regola = regolaDi(s);

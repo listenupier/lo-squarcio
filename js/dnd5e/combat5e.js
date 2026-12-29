@@ -983,6 +983,7 @@
       case 'cura':
       case 'solleva':
       case 'libero':
+      case 'rintocca':
       case 'occhi':
       case 'spartisci': case 'rimetti': case 'prendi': case 'passa': case 'usa': case 'tira': case 'varco':
       case 'origlia':
