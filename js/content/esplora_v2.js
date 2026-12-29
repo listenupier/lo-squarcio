@@ -77,6 +77,7 @@ const LUOGHI={
    {id:'scolo',forma:'scolo',x:6,y:9,nome:'Lo scolo del lavatoio',tipi:['tubi','ampolle'],ab:'percezione',liv:1,premio:{indizi:2,allarme:-2},dice:'2 indizi, allarme −2',vinto:'L\'acqua scura se ne va tutta insieme. Il rumore copre i vostri passi, e sul fondo restano due cose da leggere. Due indizi in più, e l\'allarme scende di 2.'},
    {id:'banco',forma:'banco',x:5,y:0,nome:'Il banco dell\'archivista',tipi:['combinazione','scrigno','bilancia','mosaico','lampade'],ab:'storia',liv:1,premio:{indizi:2},dice:'2 indizi',vinto:'Il cassetto si apre da solo. Dentro ci sono due pagine strappate dal registro, e parlano di qui sotto. Due indizi in più.'},
    {id:'chiusa',porta:'1',x:10,y:2,nome:'La porta senza maniglia',tipi:['catenaccio','ingranaggi','anelli'],ab:'rapidita_mano',liv:1,premio:{apre:true},dice:'apre la via breve per il condotto',vinto:'La serratura cede con un rumore piccolo. La porta si apre sul condotto.'}],
+  sapute:[{segno:'c02_inosservati',indizi:2,testo:'Seduti tra i sacchi avete ascoltato i passi: due indizi in più.'}],
   /* come è andata: il primo che vale lascia il suo segno */
   andata:[{sotto:6,segno:'c02_in_silenzio'},{sopra:10,segno:'c02_tutti_svegli'}],
   /* il luogo reagisce quando l'allarme arriva a «a» */
