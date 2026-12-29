@@ -29,7 +29,7 @@
   /* il «gesto»: la seconda azione di ogni eroe. Paga queste mosse prima dell'azione vera, e non può mai essere un attacco */
   const RO = isNode ? require('./roba5e.js') : root.SQ_ROBA5E;
   const BA = isNode ? require('./baratro5e.js') : root.SQ_BARATRO5E;
-  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'apri', 'spartisci', 'rimetti', 'prendi', 'passa', 'usa', 'tira', 'varco', 'parla', 'copri', 'cura', 'occhi', 'enigma', 'solleva', 'libero']);
+  const GESTI = new Set(['stacca', 'appicca', 'secchio', 'cogli', 'spegni', 'esamina', 'origlia', 'sbarra', 'assisti', 'respira', 'apri', 'spartisci', 'rimetti', 'prendi', 'passa', 'usa', 'tira', 'varco', 'parla', 'copri', 'cura', 'occhi', 'enigma', 'solleva', 'libero']);
   const TENUTA = 2;        // giri che regge una porta sbarrata, se qualcuno spinge
   const RESPIRO = 5;       // Eco ripreso riprendendo fiato, una volta a testa
 
@@ -47,7 +47,7 @@
     const posti = [];
     stanze.forEach((r, y) => r.forEach((k, x) => { if (k === L.partenza && !celle[y][x]) posti.push({ x, y }); }));
     if (L.inizio) posti.sort((p, q) => G.distanza(p, L.inizio) - G.distanza(q, L.inizio) || p.y - q.y || p.x - q.x); // da dove si comincia
-    return { id: `luogo-${id}`, strato, cols, rows, celle, stanze, muri: [], luci: [], difficile: [], oggetti: [], spawnPg: posti, spawnMostri: [], partenza: 'stanza', bioma: 'luogo' };
+    return { id: `luogo-${id}`, strato, cols, rows, celle, stanze, muri: [], luci: [], difficile: (L.frutti || []).map((q) => G.chiave(q.x, q.y)), oggetti: [], spawnPg: posti, spawnMostri: [], partenza: 'stanza', bioma: 'luogo' };
   }
   function porteDi(mappa) {
     const out = [];
@@ -60,7 +60,8 @@
   }
   /* ---- Gli scopi, uno dopo l'altro ---- */
   const passiDiLuogo = (L) => L.passi || [{ tipo: 'pezzi' }];
-  const passo = (s) => passiDiLuogo(luogo(s))[s.esplora.passo || 0] || null;
+  /* «bivio»: lo stesso scopo cambia posto e parole secondo quello che si è deciso qui */
+  const passo = (s) => { const p = passiDiLuogo(luogo(s))[s.esplora.passo || 0] || null, b = p && p.bivio && p.bivio.find((q) => segni(s).includes(q.se)); return b ? { ...p, ...b } : p; };
   const calmo = (s) => Boolean(s && s.esplora && (luogo(s).calmo || (passo(s) || {}).quiete));
   /* quanti pezzi servono: di più in tanti, perché si cerca in più stanze insieme */
   const pezzi = (n) => (n >= 5 ? 4 : n >= 2 ? 3 : 2);
@@ -75,7 +76,7 @@
     }
     const enigmi = {};
     for (const q of L.enigmi || []) enigmi[q.id] = { tipo: q.tipi[Math.floor(rng() * q.tipi.length)], liv: q.liv + (n >= 5 ? 1 : 0), seme: 1 + Math.floor(rng() * 1e6), e: null, mani: {}, finito: false };
-    const e = { luogo: id, enigmi, scoperte: [L.partenza], porte: porteDi(mappa), serve, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], trovati: 0, messi: 0, allarme: 0, ritmo: n >= 3 ? 0.85 : n === 1 ? 1.9 : 1, evento: 0, nascosti: {}, arrivi: [], indizi: 0, capito: !L.mistero, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [],
+    const e = { luogo: id, enigmi, scoperte: [L.partenza], porte: porteDi(mappa), serve, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], trovati: 0, messi: 0, allarme: 0, ritmo: n >= 3 ? 0.85 : n === 1 ? 1.9 : 1, evento: 0, nascosti: {}, arrivi: [], indizi: 0, capito: !L.mistero, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], gonfi: (L.frutti || []).map((q) => ({ x: q.x, y: q.y })), annuncio: null, usciti: [],
       punti: punti.map((p) => ({ id: p.id, x: p.x, y: p.y, celle: celleDi(p), stanza: mappa.stanze[p.y][p.x], pieno: con.includes(p.id), fatto: false, meno: 0 })) };
     e.roba = RO.sparge(L, mappa, e.punti, n, rng);
     e.varco = false;
@@ -181,8 +182,18 @@
     if (e.mancano <= 0) avanti(s, eventi, H);
     else H.emetti(s, eventi, { tipo: 'luogo', fa: 'pari', testo: `${p.tiene}: ${quantiGiri(e.mancano)}.` });
   }
+  /* «lavora»: lo stesso tavolo di «ferma», ma non c'è nessuno da fermare e nessun tempo: si finisce il lavoro */
+  function lavorato(s, eventi, H) {
+    const F = luogo(s).rito.fatto;
+    lascia(s, F);
+    FE.avvisa(s, 'capito', F.titolo, F.testo);
+    H.emetti(s, eventi, { tipo: 'luogo', fa: 'lavoro', testo: F.testo });
+    avanti(s, eventi, H);
+  }
+  const alTavolo = (s) => ['ferma', 'lavora'].includes((passo(s) || {}).tipo);
   function arrivati(s, eventi, H) {
     const p = attivoQui(s) && passo(s);
+    if (p && p.tipo === 'lavora' && eroi(s).length && (s.esplora.rotti || 0) >= servono(s)) { lavorato(s, eventi, H); return; }
     if (p && p.tipo === 'arriva' && !p.giri && ciSono(s, p)) avanti(s, eventi, H);
     else if (p && p.tipo === 'ferma' && eroi(s).length && ((s.esplora.rotti || 0) >= servono(s) || !scriba(s))) fermato(s, eventi, H);
   }
@@ -222,6 +233,7 @@
     H.emetti(s, eventi, { tipo: 'prova', id: c.id, ok, testo: `${c.nome}, ${(isNode ? require('./data5e.js') : root.SQ_DND5E).ABILITA[m.ab].nome}: ${t.tot}, serviva ${m.cd}.` });
     H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: ok ? `${e.rotti} di ${servono(s)}` : 'non riesce', testo: ok ? `${R.prova.si.replace('{eroe}', c.nome)} ${e.rotti} di ${servono(s)}.` : R.prova.no.replace('{eroe}', c.nome) });
     if (!ok && R.prova.san && Number.isFinite(c.san)) FE.perdi(s, c, R.prova.san, eventi, rng, H);
+    if (!ok && R.prova.allarme) allarma(s, R.prova.allarme, c, eventi, H);
   }
   /* le caselle da segnare sulla mappa, se le stanze sono scoperte */
   const arrivo5 = (s) => { const p = attivoQui(s) && passo(s); return p && p.tipo === 'arriva' ? p.celle.filter((q) => s.esplora.scoperte.includes(s.mappa.stanze[q.y][q.x])) : []; };
@@ -288,7 +300,7 @@
     s.idx = Math.max(0, s.ordine.indexOf(ora));
     for (const c of lista(s)) c.condizioni = (c.condizioni || []).filter((x) => !via.includes(x.fonte));
     e.annuncio = null;
-    if (tutto) { e.nascosti = {}; e.arrivi = []; e.fuochi = []; e.buie = []; }
+    if (tutto) { e.nascosti = {}; e.arrivi = []; e.fuochi = []; e.buie = []; BA.spoglia(s); }
   }
   /* una via è di tutti, o solo di chi ha quella storia, razza o classe */
   const viaPer = (s, c, v) => (!v.se || (s.esplora.noti || []).includes(v.se) || segni(s).includes(v.se)) && (!v.solo || Object.keys(v.solo).every((k) => c[k] === v.solo[k])) && (s.esplora.indizi >= (v.indizi || 0));
@@ -583,7 +595,7 @@
     }
     const m = L.meta;
     const R = L.rito;
-    if (R && (passo(s) || {}).tipo === 'ferma' && e.scoperte.includes(s.mappa.stanze[R.y][R.x])) out.push({ id: R.id, tipo: 'meta', rito: true, nome: R.nome, comando: R.comando, breve: `${e.rotti || 0} di ${servono(s)}`, celle: celleDi(R), pronta: true });
+    if (R && alTavolo(s) && e.scoperte.includes(s.mappa.stanze[R.y][R.x])) out.push({ id: R.id, tipo: 'meta', rito: true, nome: R.nome, comando: R.comando, breve: `${e.rotti || 0} di ${servono(s)}`, celle: celleDi(R), pronta: true });
     if (m && (passo(s) || {}).tipo === 'pezzi' && m.celle.some((q) => e.scoperte.includes(s.mappa.stanze[q.y][q.x]))) out.push({ id: m.id, tipo: 'meta', nome: m.nome, comando: m.comando, breve: `${e.messi} di ${e.serve} messi`, celle: m.celle, senza: m.senza, pronta: e.trovati > e.messi });
     for (const r of RO.visibili(s)) out.push({ id: r.id, tipo: 'roba', nome: RO.def(r.che).n, d: RO.def(r.che).d, celle: [{ x: r.x, y: r.y }] });
     if (e.varco) RO.capi(L).forEach((q, i) => { if (e.scoperte.includes(s.mappa.stanze[q.y][q.x])) out.push({ id: 'varco' + i, tipo: 'varco', nome: L.varco.nome, chi: L.varco.chi, celle: [{ x: q.x, y: q.y }] }); });
@@ -657,6 +669,8 @@
     if (v.allarme) allarma(s, v.allarme, c, eventi, H);
     if (v.allunga && (passo(s) || {}).tipo === 'ferma') { e.mancano += v.allunga; H.emetti(s, eventi, { tipo: 'luogo', fa: 'rito', piccolo: true, testo: luogo(s).rito.avanza.replace('{giri}', quantiGiri(e.mancano)) }); }
     if (v.fa === 'placa' && (passo(s) || {}).tipo === 'ferma') e.rotti = servono(s); // si chiude in «arrivati», come le tavolette rovinate
+    if (v.fa === 'spoglia') BA.spoglia(s);
+    if (v.lavoro && (passo(s) || {}).tipo === 'lavora') e.rotti = (e.rotti || 0) + v.lavoro;
     if (v.accorcia) accorcia(s, v.accorcia, eventi, H);
     if ((passo(s) || {}).tipo === 'scelta' && passo(s).id === o.id && !s.finito) { e.porta = c.id; avanti(s, eventi, H); }
   }
@@ -877,7 +891,8 @@
     const q = passo(s);
     if (q && q.piatti) { const n = sui(s, q); return `${q.testo}: ${q.piatti.map((z, i) => `${n[i]} ${z.nome}`).join(', ')} (almeno ${quota(s)} in tutto${scarto(s, q) > 1 ? `, con ${scarto(s, q)} di differenza al massimo` : ''}${s.esplora.mancano > 1 ? `, per ${s.esplora.mancano} giri` : ', a fine giro'})`; }
     if (q && q.tipo === 'ferma') return `${q.testo}: ${s.esplora.rotti ? `${s.esplora.rotti} di ${servono(s)}, ` : ''}${quantiGiri(s.esplora.mancano)}`;
-    if (q && q.tipo === 'arriva') return `${q.testo}: ${dentro(s, q)} di ${quota(s)}${chiPorta(s, q) && eroi(s).length > 1 ? `, e ce l'ha ${chiPorta(s, q).nome}` : ''}`;
+    if (q && q.tipo === 'lavora') return `${q.testo}: ${s.esplora.rotti || 0} di ${servono(s)}`;
+    if (q && q.tipo === 'arriva') return `${q.testo}: ${dentro(s, q)} di ${quota(s)}${chiPorta(s, q) && eroi(s).length > 1 ? `, e ${q.conChi || 'ce l\'ha'} ${chiPorta(s, q).nome}` : ''}`;
     if (q && q.tipo === 'proteggi') { const c = caro(s); return c && c.stato !== 'attivo' ? `${c.nome} è a terra: rialzatela, ${quantiGiri(s.esplora.giu)}` : `${q.testo}: ${quantiGiri(s.esplora.mancano)}`; }
     if (q && q.tipo === 'scelta') { // chi è di turno ci è già accanto: non gli si dice di andarci
       const c = s.creature[(s.ordine || [])[s.idx]], o = c && c.lato === 'pg' && cose(s).find((x) => x.id === q.id);
@@ -902,13 +917,13 @@
   const incombe = (s) => { const v = prossimo(s); return Boolean(v && v.a - s.esplora.allarme <= 1); };
   /* una partita salvata prima che ci fossero indizi e paura: si completa da sola, con l'obiettivo già noto */
   function completa(e) {
-    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], mancano: 0, giu: 0, noti: [], libero: {}, liberi: [] };
+    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], gonfi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], mancano: 0, giu: 0, noti: [], libero: {}, liberi: [] };
     for (const k in base) if (e[k] === undefined) e[k] = base[k];
     return e;
   }
   /* qualcuno ha indicato un posto dove non siete ancora entrati: si accende la prima porta della strada, non la stanza */
   function versoSegnato(s) {
-    const e = s.esplora, w = passo(s), chiesto = w && w.guida && (w.tipo === 'arriva' ? w.celle[0] : (luogo(s).scelte || []).find((q) => q.id === w.id)), là = chiesto && s.mappa.stanze[chiesto.y][chiesto.x];
+    const e = s.esplora, w = passo(s), chiesto = w && w.guida && (w.tipo === 'arriva' ? w.celle[0] : w.tipo === 'lavora' ? luogo(s).rito : (luogo(s).scelte || []).find((q) => q.id === w.id)), là = chiesto && s.mappa.stanze[chiesto.y][chiesto.x];
     const p = e.punti.find((q) => q.segnato && !q.fatto && !e.scoperte.includes(q.stanza)) || (là && !e.scoperte.includes(là) ? { stanza: là } : null);
     if (!p) return null;
     const coda = e.scoperte.map((k) => ({ k, da: null })), visti = new Set(e.scoperte);
@@ -920,11 +935,20 @@
     return null;
   }
   /* le persone con un corpo vero: chi le disegna le mette in campo come figure (js/ui.js) */
-  const gente = (s) => (luogo(s).scelte || []).concat(luogo(s).persone || []).filter((q) => q.aspetto && s.esplora.scoperte.includes(s.mappa.stanze[q.y][q.x]) && !(q.sparisce && (s.esplora.scelti || {})[q.id]) && (!q.compare || (q.da || 0) <= (s.esplora.passo || 0)) && !(q.fino < (s.esplora.passo || 0))).map((q) => ({ id: q.id, nome: q.chiama || q.nome, x: q.x, y: q.y, aspetto: q.aspetto, senzaOmbra: Boolean(q.senzaOmbra) }));
+  /* «segue»: chi si porta via sta un passo dietro a chi lo guida */
+  function dietroA(s, q) {
+    const w = passo(s), c = w && w.porta && w.segue === q.id && (chiPorta(s, w) || eroi(s)[0]);
+    if (!c) return null;
+    const piene = new Set(lista(s).filter((o) => o.stato !== 'morto').map((o) => G.chiave(o.x, o.y)));
+    for (const [dx, dy] of [[-1, 0], [0, 1], [1, 0], [0, -1], [-1, 1], [1, 1], [-1, -1], [1, -1]]) { const x = c.x + dx, y = c.y + dy; if (G.libera(s.mappa, x, y) && scoperta(s, x, y) && !piene.has(G.chiave(x, y))) return { x, y }; }
+    return null;
+  }
+  const gente = (s) => persone(s).map((q) => ({ ...q, ...(dietroA(s, q) || {}) }));
+  const persone = (s) => (luogo(s).scelte || []).concat(luogo(s).persone || []).filter((q) => q.aspetto && s.esplora.scoperte.includes(s.mappa.stanze[q.y][q.x]) && !(q.sparisce && (s.esplora.scelti || {})[q.id]) && (!q.compare || (q.da || 0) <= (s.esplora.passo || 0)) && !(q.fino < (s.esplora.passo || 0))).map((q) => ({ id: q.id, nome: q.chiama || q.nome, x: q.x, y: q.y, aspetto: q.aspetto, senzaOmbra: Boolean(q.senzaOmbra) }));
   function vista(s) {
     if (!s.esplora) return null;
     const e = completa(s.esplora), L = luogo(s), v = calmo(s) ? null : prossimo(s), b = (v && v.da) || L.botola;
-    return { nome: L.nome, calmo: calmo(s), gente: gente(s), scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
+    return { nome: L.nome, calmo: calmo(s), gente: gente(s), scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), gonfi: e.gonfi.filter((f) => scoperta(s, f.x, f.y)), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
       porte: e.porte.map((p) => ({ id: p.id, x: p.x, y: p.y, coricata: p.coricata, aperta: p.aperta, sbarrata: Boolean(p.sbarrata), segnata: versoSegnato(s) === p.id, vista: visibilePorta(s, p), serrata: Boolean(serratura(s, p)) })),
       cose: cose(s).map((o) => ({ id: o.id, tipo: o.volto ? 'persona' : o.tipo, corpo: Boolean(o.volto), celle: o.celle, segnato: Boolean(o.segnato || (o.tipo === 'meta' && o.pronta)) })),
       botola: b && scoperta(s, b.x, b.y) ? { x: b.x, y: b.y, acceso: Boolean(v && incombe(s) && v.fa === 'arrivo') } : null };
@@ -940,7 +964,7 @@
     if (w && w.tipo === 'arriva') return arr.length ? [[{ id: 'arrivo', tipo: 'arrivo', celle: arr }], richiuse] : [porte, richiuse];
     if (w && w.tipo === 'scelta') { const l = tutte.filter((o) => o.id === w.id); return l.length ? [l, porte, richiuse] : [porte, richiuse]; }
     if (meta.length) return [meta, porte, richiuse];
-    if (w && w.tipo === 'ferma') return [porte, richiuse];
+    if (w && (w.tipo === 'ferma' || w.tipo === 'lavora')) return [porte, richiuse];
     if (pieni) return [porte, richiuse];
     return [tutte.filter((o) => (o.tipo === 'persona' && !(e.parlato[o.id] || []).length) || o.tipo === 'scelta' || o.segnato), tutte.filter((o) => o.tipo === 'punto' && !e.punti.some((p) => p.segnato && !p.fatto)).concat(porte), porte, tutte.filter((o) => o.tipo === 'punto'), richiuse];
   }
@@ -950,7 +974,7 @@
   function ricorda(s, segniStoria) {
     const out = [];
     s.esplora.noti = [...new Set((luogo(s).scelte || []).flatMap((o) => o.vie.map((v) => v.se)).filter((x) => x && segniStoria[x]))];
-    for (const q of luogo(s).sapute || []) if (segniStoria[q.segno]) { s.esplora.indizi += q.indizi || 0; if (q.varco) s.esplora.varco = true; if (q.allarme) s.esplora.allarme += q.allarme; if (q.debole) for (const m of s.esplora.agguato) m.hp = m.hpMax = Math.max(1, Math.round(m.hpMax * q.debole)); if (q.accorcia) s.esplora.mancano = Math.max(1, s.esplora.mancano - q.accorcia); out.push(q.testo); }
+    for (const q of luogo(s).sapute || []) if (segniStoria[q.segno]) { s.esplora.indizi += q.indizi || 0; if (q.varco) s.esplora.varco = true; if (q.allarme) s.esplora.allarme += q.allarme; if (q.lavoro) s.esplora.rotti = (s.esplora.rotti || 0) + q.lavoro; if (q.debole) for (const m of s.esplora.agguato) m.hp = m.hpMax = Math.max(1, Math.round(m.hpMax * q.debole)); if (q.accorcia) s.esplora.mancano = Math.max(1, s.esplora.mancano - q.accorcia); out.push(q.testo); }
     return out;
   }
   const avvisa = (s, tipo, titolo, testo) => { const l = s.esplora.avvisi || []; s.esplora.avvisi = [...l, { n: l.length ? l.at(-1).n + 1 : 1, tipo, titolo, testo }].slice(-4); };

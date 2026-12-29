@@ -13,7 +13,7 @@
   const BA = isNode ? require('./baratro5e.js') : root.SQ_BARATRO5E;
   const { ROBA, INIZIO } = isNode ? require('../content/roba_v2.js') : root.SQ_ROBA_V2;
 
-  const TIRO = 4, OLIO = [1, 8, 0], CALMA = 8, COMPAGNI = 3, TRASCINA = 3; // lancio, danno, Eco dei sali, compagni proposti per volta, caselle (uno spazio)
+  const TIRO = 4, OLIO = [1, 8, 0], ACIDO = [1, 8, 2], SCHIZZI = [1, 4, 0], CALMA = 8, COMPAGNI = 3, TRASCINA = 3; // lancio, danno, Eco dei sali, compagni proposti per volta, caselle (uno spazio)
   const lista = (s) => Object.values(s.creature);
   const eroi = (s) => lista(s).filter((c) => c.lato === 'pg' && !c.alleato);
   const mostri = (s) => lista(s).filter((c) => c.lato !== 'pg' && c.stato === 'attivo');
@@ -27,6 +27,7 @@
   const libero = (s) => Boolean(s.turno && s.turno.scambio) || (s.round === PRIMO && roba(s).some((r) => r.gruppo));
   const occupata = (s, x, y) => lista(s).some((o) => o.stato !== 'morto' && o.x === x && o.y === y);
   const stanza = (s, q) => (s.mappa.stanze[q.y] || [])[q.x];
+  const tira = (D) => ['olio', 'acido'].includes(D.fa); // si tira addosso a un mostro
   const nome = (r) => def(r.che).n;
 
   /* ---- Che cosa c'è nel posto: qualcosa in vista a terra, qualcosa nei punti dove non c'è il pezzo ---- */
@@ -97,7 +98,7 @@
     for (const r of mie) {
       const D = def(r.che);
       if (!D.usa) continue;
-      const m = D.fa === 'olio' ? bersaglio(s, c) : perChi(s, c, D.fa);
+      const m = tira(D) ? bersaglio(s, c) : perChi(s, c, D.fa);
       if (m) out.push({ tipo: 'usa', id: r.id, nome: m === c ? D.usa : `${D.usa}: ${m.nome}`, d: D.d });
     }
     for (const o of vicini.filter((q) => q.stato === 'attivo').slice(0, COMPAGNI)) for (const r of mie) out.push({ tipo: 'passa', id: `${r.id}.${o.id}`, nome: `Dai a ${o.nome}: ${nome(r)}`, d: gratis ? 'state già scambiando: gratis' : 'poi scambiate quanto volete', gratis });
@@ -124,11 +125,15 @@
       s.turno.scambio = true;
       dice(nome(r).toLowerCase(), `${c.nome} passa a ${o.nome}: ${nome(r)} (${def(r.che).d}).`, o.id);
     } else if (mossa.tipo === 'usa') {
-      const r = roba(s).find((q) => q.id === mossa.id), D = def(r.che), m = D.fa === 'olio' ? bersaglio(s, c) : perChi(s, c, D.fa);
+      const r = roba(s).find((q) => q.id === mossa.id), D = def(r.che), m = tira(D) ? bersaglio(s, c) : perChi(s, c, D.fa);
       s.esplora.roba = roba(s).filter((q) => q !== r);
       H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: nome(r).toLowerCase(), testo: D.testo.replace('{eroe}', c.nome).replace('{chi}', m === c ? 'sé stesso' : m.nome).replace('sotto il naso di sé stesso', 'sotto il proprio naso') });
       if (D.fa === 'olio') { BA.accendi(s, m.x, m.y); H.ferisci(s, m, R5.tiraDadi(OLIO, { rng }).tot, 'fuoco', eventi, rng, `L'olio brucia addosso a ${m.nome}`); }
-      else if (D.fa === 'cura') {
+      else if (D.fa === 'acido') {
+        const vicini = mostri(s).filter((o) => o !== m && G.distanza(o, m) <= 1);
+        H.ferisci(s, m, R5.tiraDadi(ACIDO, { rng }).tot, 'acido', eventi, rng, `Il frutto scoppia addosso a ${m.nome}`);
+        for (const o of vicini) if (o.stato === 'attivo') H.ferisci(s, o, R5.tiraDadi(SCHIZZI, { rng }).tot, 'acido', eventi, rng, `Il succo arriva a ${o.nome}`);
+      } else if (D.fa === 'cura') {
         const q = Math.min(m.hpMax - Math.max(0, m.hp), R5.tiraDadi([1, 8, m.livello || 1], { rng }).tot), giu = m.stato !== 'attivo';
         m.hp = Math.max(0, m.hp) + q;
         if (giu) { m.stato = 'attivo'; m.morte = { successi: 0, fallimenti: 0 }; CO.aggiungi(m, 'prono'); }
