@@ -90,9 +90,9 @@
   // tiro contro un orrore. peso 1-3. Torna { ok, persa }
   function orrore(s, c, peso, cosa, eventi, rng, H, opts = {}) {
     const serve = cd(c, peso), t = CO().tiroSalvezza(c, 'SAG', serve, { rng, sanita: true, vantaggio: opts.vantaggio });
-    if (t.ok) { H.emetti(s, eventi, { tipo: 'orrore', id: c.id, parola: 'regge', testo: `${c.nome} guarda ${cosa} e regge (${t.tot} contro ${serve}).` }); return { ok: true, persa: 0 }; }
+    if (t.ok) { H.emetti(s, eventi, { tipo: 'orrore', id: c.id, parola: 'regge', testo: `Prova d'orrore: ${c.nome} guarda ${cosa} e regge. ${t.tot}, serviva ${serve}.` }); return { ok: true, persa: 0 }; }
     const q = costa(c, peso), c0 = Boolean(c.crolli && c.crolli.mente);
-    H.emetti(s, eventi, { tipo: 'orrore', id: c.id, persa: q, parola: `−${q} Eco`, testo: `${c.nome} guarda ${cosa}: ${t.tot}, serviva ${serve}. Perde ${q} di Eco.` });
+    H.emetti(s, eventi, { tipo: 'orrore', id: c.id, persa: q, parola: `−${q} Eco`, testo: `Prova d'orrore: ${c.nome} guarda ${cosa}. ${t.tot}, serviva ${serve}. Perde ${q} di Eco.` });
     const persa = perdi(s, c, q, eventi, rng, H);
     if (c.fuori || Boolean(c.crolli && c.crolli.mente) !== c0) return { ok: false, persa };
     const id = t.tot <= serve - FORTE ? segna(s, c, T().TRAUMI, eventi, rng, H) : null;

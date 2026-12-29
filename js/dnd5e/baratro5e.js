@@ -23,7 +23,7 @@
   function scuro(s, c) {
     const e = s.esplora, k = stanza(s, c);
     if (!e.buie.includes(k)) return false;
-    return !vivi(s, 'pg').some((o) => o.lume && G.distanza(o, c) <= LUCE) && !e.fuochi.some((f) => stanza(s, f) === k && G.distanza(f, c) <= LUCE);
+    return !vivi(s, 'pg').some((o) => (o.lume || o.torcia) && G.distanza(o, c) <= LUCE) && !e.fuochi.some((f) => stanza(s, f) === k && G.distanza(f, c) <= LUCE);
   }
   function accendi(s, x, y) {
     if (!prende(s, x, y) || s.esplora.fuochi.length >= MASSIMO) return false;

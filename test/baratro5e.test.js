@@ -37,7 +37,7 @@ test('il fuoco si spegne: a mani nude con un tiro, col secchio sempre', () => {
   const s = scontro(), c = CB.attivo(s); c.x = 0; c.y = 7; c.hp = c.hpMax = 60;
   BA.accendi(s, 1, 7);
   assert.equal(CB.azione(s, { tipo: 'spegni' }, sempre(0.01)).ok, true); assert.equal(s.esplora.fuochi.length, 1); assert.ok(c.hp < 60);
-  Object.assign(s.turno, { azione: true, gesto: true }); c.secchio = true; BA.accendi(s, 2, 7);
+  Object.assign(s.turno, { azione: true, azioni: 2 }); c.secchio = true; BA.accendi(s, 2, 7);
   assert.equal(CB.azione(s, { tipo: 'spegni' }, sempre(0.01)).ok, true); assert.equal(s.esplora.fuochi.length, 0); assert.equal(c.secchio, false);
 });
 
@@ -47,7 +47,7 @@ test('la lanterna staccata lascia la stanza al buio ma fa luce a chi la porta; t
   assert.equal(CB.azione(s, { tipo: 'stacca' }).ok, true);
   assert.deepEqual(s.esplora.buie, ['a']); assert.equal(BA.scuro(s, c), false); assert.equal(BA.scuro(s, altro), false, 'è entro tre caselle');
   altro.x = 4; assert.equal(BA.scuro(s, altro), true);
-  const m = mostro(s, 2, 8), hp = m.hp; Object.assign(s.turno, { azione: true, gesto: true });
+  const m = mostro(s, 2, 8), hp = m.hp; Object.assign(s.turno, { azione: true, azioni: 2 });
   assert.equal(CB.azione(s, { tipo: 'appicca', id: m.id }, sempre(0.5)).ok, true);
   assert.ok(m.hp < hp); assert.ok(BA.brucia(s, 2, 8)); assert.equal(c.lume, false); assert.equal(BA.scuro(s, altro), false, 'il fuoco fa luce');
 });

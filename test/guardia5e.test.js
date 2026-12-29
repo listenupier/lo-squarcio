@@ -30,7 +30,7 @@ test('la guardia si sceglie gratis, resta, e si vede solo quando c\'è un nemico
   const { s, pg } = campo();
   assert.ok(CB.azione(s, { tipo: 'guardia', id: 'contrattacca' }).ok);
   assert.equal(pg[0].guardia, 'contrattacca');
-  assert.ok(s.turno.azione && s.turno.gesto);
+  assert.ok(s.turno.azioni === 2);
   assert.ok(D.vista({ scontro: s, log: [], eventi: [] }).azioni.find((a) => /^gua:/.test(a.k)).n === GU.GUARDIE.contrattacca.n);
   assert.equal(GU.guardie(campo(1).s, campo(1).pg[0]).some((g) => g.id === 'copri'), false);
 });

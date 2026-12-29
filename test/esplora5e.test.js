@@ -61,10 +61,8 @@ test('la porta chiusa ferma passi e vista; aperta scopre la stanza e chi c\'è d
   assert.equal(CB.azione(s, { tipo: 'apri', id: '4' }).ok, true);
   assert.ok(s.esplora.scoperte.includes('c'));
   assert.equal(G.raggiungibili(s.mappa, [], c, 99).has('2,5'), true);
-  assert.equal(s.turno.azione, true, 'aprire non costa l\'azione');
+  assert.equal(s.turno.azioni, 1, 'aprire costa un\'azione'); assert.equal(s.turno.movimento, ES.spazio(s.turno), 'e fa entrare');
   eroe(s, 1, 4);
-  assert.equal(CB.azione(s, { tipo: 'apri', id: '2' }).errore, 'porta_usata');
-  s.turno.porta = false;
   assert.equal(mostri(s).length, 0);
   assert.equal(CB.azione(s, { tipo: 'apri', id: '2' }).ok, true);
   assert.equal(mostri(s).length, 1);
@@ -82,10 +80,10 @@ test('esaminare: con calma si può sbagliare ma non ci si blocca, in fretta ries
   assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi' }, { rng: dado(0.01) }).ok, true);
   assert.equal(p.fatto, false); assert.equal(e.allarme, a0 + 1);
   assert.equal(ES.cose(s).find((o) => o.id === 'sacchi').cd, cd0 - 5);
-  assert.equal(s.turno.gesto, false); assert.equal(s.turno.azione, true, 'prima si spende il gesto');
-  s.turno.azione = false;
+  assert.equal(s.turno.azioni, 1);
+  Object.assign(s.turno, { azioni: 0, azione: false });
   assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi' }).errore, 'nessuna_azione');
-  s.turno.azione = true;
+  Object.assign(s.turno, { azioni: 1, azione: true });
   assert.equal(CB.azione(s, { tipo: 'esamina', id: 'sacchi', fretta: true }, { rng: dado(0.01) }).ok, true);
   assert.equal(p.fatto, true); assert.equal(e.trovati, 1); assert.equal(e.allarme, a0 + 3);
 });
@@ -194,18 +192,16 @@ test('un telefono cade a metà e la partita si riapre da una copia: il luogo si 
 const spalancata = (s, id, stanze) => { const p = s.esplora.porte.find((q) => q.id === id); p.aperta = true; s.mappa.celle[p.y][p.x] = 0; s.esplora.scoperte.push(...stanze); return p; };
 const sodd = (s, id, x, y) => { const m = Object.values(s.esplora.nascosti).flat()[0]; s.creature[id] = { ...m, id, x, y }; s.ordine.push(id); return s.creature[id]; };
 
-test('ogni eroe ha un\'azione e un gesto: il gesto non può colpire e non si spende due volte', () => {
+test('ogni eroe ha due azioni, anche uguali; correre è muoversi due volte e il disimpegno non serve', () => {
   const s = partita(3).combat5e.scontro, c = eroe(s, 2, 8);
-  assert.equal(s.turno.gesto, true);
-  assert.equal(CB.azione(s, { tipo: 'scatto' }).ok, true);
-  assert.equal(s.turno.gesto, false); assert.equal(s.turno.azione, true);
-  assert.equal(CB.azione(s, { tipo: 'schivata' }).ok, true);
-  assert.equal(s.turno.azione, false);
-  assert.equal(CB.azione(s, { tipo: 'scatto' }).errore, 'nessuna_azione');
+  assert.equal(s.turno.azioni, 2);
+  for (const tipo of ['scatto', 'disimpegno']) assert.equal(CB.azione(s, { tipo }).ok, false);
+  assert.equal(CB.azione(s, { tipo: 'schivata' }).ok, true); assert.equal(s.turno.azioni, 1);
+  assert.equal(CB.azione(s, { tipo: 'schivata' }).ok, true); assert.equal(s.turno.azione, false);
+  assert.equal(CB.azione(s, { tipo: 'schivata' }).errore, 'nessuna_azione');
   const altro = CB.blocco(s).find((id) => id !== c.id);
-  assert.equal(CB.conAttivo(s, altro).turno.gesto, true, 'anche a chi gioca dopo');
-  assert.equal(new Set(['attacca', 'incantesimo', 'potere', 'schivata']).has([...ES.GESTI][0]), false);
-  for (const no of ['attacca', 'incantesimo', 'potere', 'schivata', 'disimpegno', 'nascondi']) assert.equal(ES.GESTI.has(no), false, no);
+  assert.equal(CB.conAttivo(s, altro).turno.azioni, 2, 'anche a chi gioca dopo');
+  for (const no of ['attacca', 'incantesimo', 'potere', 'schivata', 'nascondi']) assert.equal(ES.GESTI.has(no), false, no);
 });
 
 test('origliare dice quanti sono, e chi viene sentito prima salta la sua prima fase', () => {
@@ -276,11 +272,11 @@ test('i cartelli delle fasi: uno per cambio, i mostri prima degli eroi, il luogo
   assert.equal(nomi(c), 'eroi'); assert.equal(c[0].testo, 'Buio.');
 });
 
-test('l\'abilità speciale torna a ogni giro anche nei luoghi a stanze, e non spende né azione né gesto', () => {
+test('l\'abilità speciale torna a ogni giro anche nei luoghi a stanze, e non spende azioni', () => {
   const s = partita(1).combat5e.scontro, c = CB.attivo(s), usa = () => CB.azione(s, { tipo: 'potere', id: 'dono_riparo', bersaglio: c.id }).ok;
   c.dono = 'dono_riparo';
   assert.equal(usa(), true); assert.equal(usa(), false, 'una volta a giro');
-  assert.equal(s.turno.azione, true); assert.equal(s.turno.gesto, true);
+  assert.equal(s.turno.azioni, 2);
   CB.azione(s, { tipo: 'fine' });
   assert.equal(usa(), true);
 });

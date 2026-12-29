@@ -132,7 +132,7 @@
     if (p.voci && !EC.prezzo(c, p).ok) return 'mancano_voci';
     if (p.id === 'impeto' && s.turno.azione) return 'hai_ancora_azione';
     if (p.id === 'recupera_fiato' && c.hp >= c.hpMax) return 'sei_illeso';
-    if (p.id === 'mira_ferma' && (s.turno.movimento < c.vel || CO.ha(c, 'mira'))) return 'ti_sei_mosso';
+    if (p.id === 'mira_ferma' && ((s.turno.azioni != null ? c.passi > 0 : s.turno.movimento < c.vel) || CO.ha(c, 'mira'))) return 'ti_sei_mosso';
     if (p.id === 'punizione' && CO.ha(c, 'punizione')) return 'gia_attivo';
     if (p.id === 'ira' && CO.ha(c, 'ira')) return 'gia_attivo';
     if (p.id === 'farsi_grande' && CO.ha(c, 'cresciuto')) return 'gia_attivo';
@@ -205,7 +205,7 @@
       case 'recupera_fiato': di1(`${c.nome} riprende fiato.`); cura(s, c, R5.tiraDadi([1, 10, lv], { rng }).tot, eventi, H); break;
       case 'impeto': s.turno.azione = true; di1(`${c.nome} non si ferma: un'altra azione!`); break;
       case 'ira': segna(c, 'ira'); di1(`${c.nome} va in Ira: il dolore non conta più.`); break;
-      case 'mira_ferma': s.turno.movimento = 0; segna(c, 'mira'); di1(`${c.nome} si ferma e prende la mira.`); break;
+      case 'mira_ferma': s.turno.movimento = s.turno.corsa = 0; segna(c, 'mira'); di1(`${c.nome} si ferma e prende la mira.`); break;
       case 'sfuggi': s.turno.disimpegno = true; di1(`${c.nome} scivola via: nessuno riesce a colpirlo mentre si allontana.`); break;
       case 'scatto_scaltro': passiInPiu(s, c); di1(`${c.nome} scatta.`); break;
       case 'raffica': {

@@ -107,6 +107,8 @@
     const a = mischia(m);
     const attaccabili = pg.filter((p) =>
       (a && G.distanza(m, p) <= a.portata) || puoTirare(s, m, p) || celleDiAttacco(s, m, p, raggiunte).length);
+    const voglia = s.esplora && ES.cercato(s, m), brama = voglia && pg.find((p) => p.id === voglia.id); // luoghi a stanze: va da chi ha dichiarato, se una strada c'è
+    if (brama && (attaccabili.includes(brama) || passoVerso(s, m, brama, raggiunte))) return brama;
     if (attaccabili.length) {
       if (caro && dispari && attaccabili.includes(caro)) return caro;
       const voluto = m.piano && comanda(m) && scelte(s, m).attacco.includes(m.piano.attacco) && attaccabili.find((p) => p.id === m.piano.attacco);
@@ -206,6 +208,8 @@
         const r = CB.azione(s, { tipo: 'liberati' }, { rng });
         eventi.push(...r.eventi);
       }
+      const voglia = bers && s.esplora && ES.cercato(s, m);
+      if (voglia && voglia.id === bers.id) { const t = `${m.nome} cerca ${voglia.n}: va da ${bers.nome}.`; s.log.push(t); eventi.push({ tipo: 'tratto', id: m.id, parola: `cerca ${bers.nome}`, testo: t }); }
       if (bers) {
         if (comanda(m)) m.ultimo = { id: bers.id, volte: m.ultimo && m.ultimo.id === bers.id ? m.ultimo.volte + 1 : 1 };
         const a = mischia(m);
@@ -224,6 +228,9 @@
           }
           if (!s.finito && m.stato === 'attivo' && a && G.distanza(m, bers) <= a.portata) {
             attaccaFinchePuo(s, m, bers, a, eventi, rng);
+          } else if (!s.finito && m.stato === 'attivo' && a && s.esplora) { // non ci arriva: se la prende con chi gli sbarra la strada
+            const altro = lista(s).filter((c) => c.lato === 'pg' && c.stato === 'attivo' && !CO.ha(c, 'invisibile') && G.distanza(m, c) <= a.portata).sort((p, q) => presi(s, p) - presi(s, q) || perId(p, q))[0];
+            if (altro) attaccaFinchePuo(s, m, altro, a, eventi, rng);
           }
         }
       }

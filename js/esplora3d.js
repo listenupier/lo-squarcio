@@ -343,11 +343,12 @@
 
   /* ---- I segni: un gettone sopra ogni cosa che si può toccare, e il nome sopra ogni stanza scoperta ---- */
   const GLIFI = {
+    roba: 'M9 12h14l3 15H6zM12 12V9a4 4 0 0 1 8 0v3', varco: 'M13 4l-3 9 4 5-3 10M20 4l-3 9 4 5-3 10',
     enigma: 'M6 12h7a3.6 3.6 0 1 1 6 0h7v7a3.6 3.6 0 1 0 0 6v3H6z',
     porta: 'M8 27V6h13v21M4 27h24M17.5 17v2', sbarrata: 'M8 27V6h13v21M4 27h24M5 11l20 5M5 21l20-5', punto: 'M14 5a8.5 8.5 0 1 0 .01 0M20.5 20.5L27 27', persona: 'M5 6h22v15H15l-6 6v-6H5zM11 13.5h.1M16 13.5h.1M21 13.5h.1',
     paura: 'M3 16C9 7 23 7 29 16 23 25 9 25 3 16zM16 12a4 4 0 1 0 .01 0', scelta: 'M16 28V17M16 17L7 7M16 17l9-10M7 14V7h7M25 14V7h-7', meta: 'M16 4v17M9 14l7 8 7-8M6 28h20', botola: 'M16 27V10M9 17l7-8 7 8M6 5h20', lanterna: 'M11 11h10v14H11zM9 25h14M11 11l5-5 5 5M16 6V3M16 21v-5', fuoco: 'M16 4c1 6 8 8 8 15a8 8 0 0 1-16 0c0-4 3-5 4-9 3 2 4 4 4 6 1-3 1-7 0-12z', acqua: 'M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z'
   };
-  const TINTA_SEGNO = { enigma: '#c9a2f5', porta: '#f4ecd0', sbarrata: '#f4ecd0', punto: '#f0bd62', scelta: '#f0bd62', persona: '#9fdca0', paura: '#8fc2f2', meta: '#ffffff', botola: '#ff5a50', lanterna: '#ffd27a', fuoco: '#ff8a3c', acqua: '#7fd0e6' };
+  const TINTA_SEGNO = { roba: '#f2a6c8', varco: '#b8e07a', enigma: '#c9a2f5', porta: '#f4ecd0', sbarrata: '#f4ecd0', punto: '#f0bd62', scelta: '#f0bd62', persona: '#9fdca0', paura: '#8fc2f2', meta: '#ffffff', botola: '#ff5a50', lanterna: '#ffd27a', fuoco: '#ff8a3c', acqua: '#7fd0e6' };
   /* che segno va su ogni cosa: tipo, posto, forte (in evidenza) */
   function gettoni(l) {
     const mezzo = (q) => ({ x: q.reduce((t, k) => t + k.x, 0) / q.length, y: q.reduce((t, k) => t + k.y, 0) / q.length });
@@ -357,7 +358,7 @@
     if (l.botola && l.botola.acceso) out.push({ id: 'botola', tipo: 'botola', forte: true, x: l.botola.x, y: l.botola.y });
     return out;
   }
-  const alzata = { enigma: 1.08, porta: 1.08, sbarrata: 1.08, punto: 1.05, scelta: 0.8, persona: 1.45, paura: 1.5, meta: 1.05, botola: 0.6 };
+  const alzata = { roba: 0.5, varco: 0.9, enigma: 1.08, porta: 1.08, sbarrata: 1.08, punto: 1.05, scelta: 0.8, persona: 1.45, paura: 1.5, meta: 1.05, botola: 0.6 };
   function figurina(THREE, w, h, disegna) {
     const c = root.document.createElement('canvas'); c.width = w; c.height = h; disegna(c.getContext('2d'));
     const t = new THREE.CanvasTexture(c); t.anisotropy = 2;
@@ -450,7 +451,7 @@
   }
   /* che cosa si può toccare: ottone le cose, osso le porte chiuse, azzurro ciò che fa paura, rosso la botola quando sta per aprirsi */
   function segnali(l) {
-    const out = l.cose.map((o) => ({ id: o.id, celle: o.celle, colore: o.tipo === 'enigma' ? 0xc9a2f5 : 0xe6b35c, forte: o.segnato }));
+    const out = l.cose.map((o) => ({ id: o.id, celle: o.celle, colore: { enigma: 0xc9a2f5, roba: 0xf2a6c8, varco: 0xb8e07a }[o.tipo] || 0xe6b35c, forte: o.segnato }));
     for (const p of l.paure || []) out.push({ id: 'paura' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0x7fb2e6, forte: true });
     for (const p of l.porte) if (p.vista && !p.aperta && !p.serrata) out.push({ id: 'porta' + p.id, celle: [{ x: p.x, y: p.y }], colore: 0xe9e2c8, forte: false });
     if (l.botola) out.push({ id: 'botola', celle: [{ x: l.botola.x, y: l.botola.y }], colore: 0xff4a4a, forte: l.botola.acceso });

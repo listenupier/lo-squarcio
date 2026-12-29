@@ -73,14 +73,14 @@ const PERSONA = (seme) => {
     // luoghi a stanze: prima il pulsante di quello che si ha accanto, poi due tocchi su dove si vuole andare
     if (s.esplora) for (const gruppo of window.SQ_ESPLORA5E.mete(s)) {
       const E5 = window.SQ_ESPLORA5E, qui = gruppo.filter((o) => E5.accanto(me, o.celle));
-      for (const o of qui) if (o.tipo === 'persona' && s.turno.gesto && tocca(`[data-u="s5e:dom:${o.id}:${dado(2, g)}"]`)) { conta.domande++; return; }
+      for (const o of qui) if (o.tipo === 'persona' && s.turno.azione && tocca(`[data-u="s5e:dom:${o.id}:${dado(2, g)}"]`)) { conta.domande++; return; }
       for (const o of qui) if (tocca(`[data-u="s5e:${o.tipo === 'porta' ? 'por' : o.tipo === 'scelta' ? 'sce' : 'esa'}:${o.id}${o.tipo === 'scelta' ? ':' + dado(2, k) : ''}"]`)) { conta[o.tipo === 'porta' ? 'porte' : 'cose']++; return; }
-      if (qui.some((o) => o.tipo !== 'porta')) break; // gli serve l'azione o il gesto del prossimo giro: aspetta lì, non va avanti e indietro
+      if (qui.some((o) => o.tipo !== 'porta')) break; // gli serve un'azione del prossimo giro: aspetta lì, non va avanti e indietro
       const o = gruppo.filter((q) => !qui.includes(q)).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
-      if (o && s.turno.movimento > 0) return su({ x: o.celle[0].x, y: o.celle[0].y });
+      if (o && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) return su({ x: o.celle[0].x, y: o.celle[0].y });
     }
     // i gesti dei luoghi a stanze: uno a caso fra quelli proposti (sbarra la porta solo chi è malconcio, se no chiude fuori i compagni), una volta per turno, come farebbe chi li prova
-    const ges = s.turno.gesto && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter((e) => vede(e) && (!/sbarra/.test(e.dataset.u) || me.hp < me.hpMax / 2)); gia['ges' + g] = 1;
+    const ges = s.turno.azione && !gia['ges' + g] && [...document.querySelectorAll('[data-u^="s5e:ges:"]')].filter((e) => vede(e) && (!/sbarra/.test(e.dataset.u) || me.hp < me.hpMax / 2)); gia['ges' + g] = 1;
     if (ges && ges.length) { conta.gesti++; return void ges[dado(ges.length, g)].click(); }
     const d = nem[0] && G.distanza(nem[0], me), casella = nem[0] && mv.map((q) => ({ x: q.x, y: q.y, d: G.distanza(q, nem[0]) })).sort((a, b) => a.d - b.d)[0];
     if (casella && casella.d < d && (s.turno.azione || s.turno.attacchiRimasti > 0)) { conta.passi++; return su(gia.cas = casella); }
