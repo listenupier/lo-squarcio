@@ -2,7 +2,7 @@
    I segni sono quelli delle scene che il luogo racconta: i capitoli dopo li leggono (js/content/conseguenze_v2.js, indole_v2.js). */
 (function(root){
 /* ---- Capitolo 1. Sopra: la sala di Caldrith Venn, la via dei lampioni, la porta bassa. Nessun pericolo: si impara a muoversi, aprire, parlare ---- */
-const CALDRITH={razza:'umano',genere:'m',classe:'stregone',veste:2,look:{pelle:0,capelli:'corti',crini:'neri',barba:'nessuna',stoffa:'notte',segno:'nessuno',alto:1,largo:0,cappuccio:false}};
+const CALDRITH={razza:'umano',genere:'m',classe:'stregone',veste:2,look:{pelle:0,capelli:'corti',crini:'nero',barba:'nessuna',stoffa:'notte',segno:'nessuno',alto:1,largo:0,cappuccio:false}};
 const SOPRA={
  pianta:[
   'AaaAaaA#BbbbbbB',
@@ -156,12 +156,154 @@ const c01_ritorno={...SOPRA,
  vinto:'Ci sarà un altro incarico, più giù. La porta si chiude da sola.'
 };
 
+/* ---- Capitolo 3. Un posto solo in due momenti: la sera si conosce, la notte si difende ---- */
+const ALDRIC={razza:'aasimar',genere:'m',classe:'bardo',veste:1,look:{pelle:0,capelli:'indietro',crini:'argento',barba:'nessuna',stoffa:'notte',segno:'nessuno',alto:1,largo:0,cappuccio:false}};
+const ILWEN={razza:'umano',genere:'f',classe:'ranger',veste:0,look:{pelle:1,capelli:'coda',crini:'bruno',barba:'nessuna',stoffa:'fumo',segno:'nessuno',alto:0,largo:0,cappuccio:false}};
+const ALDOUS={razza:'umano',genere:'m',classe:'chierico',veste:1,look:{pelle:0,capelli:'corti',crini:'cenere',barba:'corta',stoffa:'fumo',segno:'nessuno',alto:0,largo:1,cappuccio:false},arma:{id:'ascia',grado:0,tempra:''}};
+const PORTUALE={razza:'umano',genere:'m',classe:'barbaro',veste:0};
+const PORTO={
+ pianta:[
+  'MmmmMmmmM#RrrRr',
+  'mmmmmmmmm1rrrrr',
+  'mmmmmmmmm#rrrrR',
+  '####2########3#',
+  'TttttttTT#CccCc',
+  'ttttttttt4ccccc',
+  'tttTtttTt###5##',
+  'ttttttttt#kkkkk',
+  'Ttttttttt6kkkkK',
+  'TttTtttTt#KkkKk'],
+ stanze:{
+  m:{nome:'Il molo',suolo:'lastre',dietro:'Catene che si tendono, tutte insieme.',entra:'Il porto non guarda il mare: guarda una parete d\'acqua nera, a picco. Le navi pendono dalle catene. Aldric Vael aspetta con il cappello in mano.'},
+  t:{nome:'La taverna',suolo:'legno',dietro:'Un cucchiaio nel piatto. Qualcuno che conta.',entra:'Odore di zuppa e di sale. Una donna con le mani rosse di nodi conta sottovoce, con una borsa da medica aperta davanti.'},
+  r:{nome:'Il magazzino delle reti',suolo:'melma',dietro:'Tela bagnata che si strizza da sola.',entra:'Reti appese fino al soffitto, e un palmo d\'acqua. Tre portuali vi guardano le tasche. Non si sono accorti che una rete, dietro, si muove.'},
+  c:{nome:'La cucina',suolo:'piastrelle',dietro:'Un coperchio che batte, piano.',entra:'Pentole tiepide. Sul muro qualcuno ha segnato i giorni, poi le persone.'},
+  k:{nome:'La dispensa',suolo:'terra',dietro:'Acqua, sotto le assi.',entra:'Botti e sacchi di sale. Nel pavimento c\'è una botola, e sotto la botola c\'è il porto.'}},
+ arredi:[{id:'lm',forma:'lampione',x:0,y:0},{id:'focolare',forma:'armadio',x:0,y:4},{id:'banco2',forma:'banco',x:8,y:4},{id:'botti',forma:'vasca',x:14,y:8},{id:'sacchi2',forma:'sacchi',x:13,y:9}]
+};
+const c03_sera={...PORTO,
+ nome:'Vessarak, la sera',calmo:true,partenza:'m',inizio:{x:3,y:2},luce:1,
+ passi:[
+  {tipo:'scelta',id:'aldric',testo:'Aldric Vael vi tende la mano: andategli accanto'},
+  {tipo:'scelta',id:'ilwen',guida:true,testo:'Entrate nella taverna: una donna sta contando',titolo:'Dentro fa più caldo',annuncio:'Uno di voi sanguina ancora. Nella taverna c\'è una medica. Prima, se volete, il porto è vostro: guardatelo.'},
+  {tipo:'scelta',id:'aldous',guida:true,testo:'Un uomo anziano fissa Ilwen: andategli accanto',titolo:'La porta si apre',annuncio:'Entra un uomo con la schiena dritta. Ilwen smette di contare. È Aldous Marr: dieci anni fa tagliò la corda, con undici persone sotto.'},
+  {tipo:'scelta',id:'frammento',guida:true,testo:'Aldric ha posato qualcosa sul tavolo: decidete',titolo:'Una prugna grigia',annuncio:'La notte è fredda e il braciere è uno solo. Aldric posa sul tavolo un frammento di lumite, grande quanto una prugna. «Si accende, e dura giorni.»'}],
+ scelte:[
+  {id:'aldric',x:4,y:0,aspetto:ALDRIC,sparisce:true,nome:'Aldric Vael',testo:'«Mezza luce, mezza fama. La Compagnia ha un motto, ma io lo dico per primo.»',vie:[
+   {n:'Stringetegli la mano',d:'un amico al porto, con un prezzo',segno:'c03_aldric_mano',parola:'stringe',testo:'La mano è asciutta e calda. «Amici ne servono, e a Vessarak costano meno degli alleati.» Fa un cenno, e sui tetti qualcuno risponde.'},
+   {n:'Chiedetegli che cosa vuole',d:'forse lo dice',prova:{ab:'persuasione',cd:12},segno:'c03_porto_r1',xp:10,parola:'chiede',testo:'«La cassa. Non adesso. Più tardi.» Il sorriso non cambia.',ko:{san:3,testo:'Ride, ma è una risata studiata. «Un amico non fa conti.»'}},
+   {n:'Rifiutate la sua protezione',d:'stanotte sarete soli',segno:'c03_aldric_rifiutato',parola:'rifiuta',testo:'«Come volete. A Vessarak le cose cambiano in fretta.» Si rimette il cappello.'}]},
+  {id:'sacchi',x:8,y:0,forma:'sacchi',nome:'I sacchi da affondare',testo:'Li pesano, li segnano, li calano giù. Uno respira.',vie:[
+   {n:'Slegatelo mentre nessuno guarda',d:'o ve ne accorgete tardi',prova:{ab:'rapidita_mano',cd:12},xp:15,parola:'slega',testo:'Dentro c\'è un ragazzo. Non ringrazia: corre. L\'addetto conta i sacchi, li riconta, e scrive lo stesso numero.',ko:{san:3,testo:'Il nodo è fatto bene. Quando lo aprite, dentro c\'è solo acqua.'}},
+   {n:'Leggete il registro dei pesi',d:'+10 lumite: le mance sono sotto',lumite:10,parola:'legge',testo:'Ogni riga ha un peso, e nessuna ha un nome. Le mance le tengono sotto l\'ultima pagina.'}]},
+  {id:'portuali',x:13,y:0,aspetto:PORTUALE,sparisce:true,nome:'I tre portuali',testo:'Un coltello solo e molta fame. Dietro di loro una rete si gonfia, senza vento.',vie:[
+   {n:'Avvertiteli: «Dietro di voi»',d:'vi dovranno un favore',segno:'c03_portuali',parola:'avverte',testo:'Il più vecchio si volta, vede, e tira la corda del tramaglio. La cosa resta giù, per adesso. «Stanotte dormiamo in taverna», dice. «Se serve, battete tre colpi.»'},
+   {n:'Tagliate le reti addosso a tutti',d:'o tutto, o niente',prova:{ab:'acrobazia',cd:13},segno:'c03_portuali',xp:20,parola:'taglia',testo:'Cadono in un solo mucchio, uomini e cosa. Gli uomini ne escono di corsa. La cosa no.',ko:{san:4,testo:'Le reti prendono i tre. La cosa scivola nell\'acqua, e vi guarda mentre lo fa.'}},
+   {n:'Lasciate che li prenda',d:'+35 lumite, costa 6 di Eco',segno:'c03_reti_r1',lumite:35,san:6,parola:'lascia',testo:'Le reti si chiudono. In una giacca abbandonata c\'è di che pagare una settimana. Nessuno vi chiede com\'è arrivata a voi.'}]},
+  {id:'ilwen',da:1,x:7,y:6,aspetto:ILWEN,nome:'Ilwen Marr',testo:'Cuce la ferita di uno di voi senza chiedere niente. «Cinque. Sei.»',vie:[
+   {n:'Ringraziatela e chiedete il prezzo',d:'tutti riprendono un po\' di Vita',segno:'c03_ilwen_con_voi',fa:'medica',parola:'ringrazia',testo:'«Niente. Avevo bisogno di contare qualcosa che finisse.»'},
+   {n:'Chiedetele perché conta',d:'è una domanda delicata',prova:{ab:'persuasione',cd:12},segno:'c03_ilwen_con_voi',xp:15,parola:'chiede',testo:'«Perché quando ho smesso, ho perso qualcuno.» Poi riprende: «Quattro. Cinque.»',ko:{segno:'c03_ilwen_con_voi',san:3,testo:'Lei smette, vi guarda, e riprende da capo senza rispondere.'}},
+   {n:'Lasciatela lavorare in silenzio',d:'a volte basta',segno:'c03_ilwen_con_voi',parola:'aspetta',testo:'Finisce e vi lascia un\'ultima benda. «Sette», dice, a nessuno.'},
+   {n:'Prendi un ago e cuci dall\'altro lato',d:'solo chi è stato chirurgo',solo:{background:'chirurgo'},segno:'c03_ilwen_con_voi',xp:20,fa:'medica',parola:'cuce',testo:'Cucite in due, uno per lato, senza parlarvi. Alla fine confronta i punti. «I tuoi sono più piccoli», ammette.'}]},
+  {id:'nodi',da:1,x:7,y:4,forma:'monete',nome:'La cima dei nodi',testo:'Un nodo diverso per ogni persona che Ilwen ha curato.',vie:[
+   {n:'Contate i nodi',d:'e guardate l\'ultimo',prova:{ab:'indagare',cd:12},xp:10,parola:'conta',testo:'Undici sono tutti uguali, fatti lo stesso giorno. Il dodicesimo l\'ha cominciato e non l\'ha chiuso.',ko:{testo:'Perdete il conto. Lei, senza voltarsi, dice: «Trentuno».'}},
+   {n:'Aggiungete un nodo vostro',d:'costa 3 di Eco a chi lo fa',san:3,xp:10,parola:'annoda',testo:'Lo stringi, e per un momento sai con esattezza quante persone respirano in questa stanza. Una in più di quelle che vedi.'}]},
+  {id:'balla',da:1,x:10,y:4,forma:'sacchi',nome:'Una balla di stoffa',testo:'Respira solo quando ha fame.',vie:[
+   {n:'Datele da mangiare',d:'−14 lumite di provviste a testa',segno:'c03_taverna_r3',lumite:-14,xp:15,parola:'nutre',testo:'Le svuotate davanti le provviste, e lei ci si chiude sopra, piano. Quando ha finito, si sposta un po\' verso di voi.'},
+   {n:'Lasciatela stare',d:'non è affar vostro',parola:'lascia',testo:'Respira più piano. Forse dorme. Forse è educata.'}]},
+  {id:'aldous',da:2,compare:true,x:0,y:8,aspetto:ALDOUS,nome:'Aldous Marr',testo:'Metà del viso è di cristallo pallido. «Ho fatto il conto più grande che si possa fare. Non ne sono uscito in pari.»',vie:[
+   {n:'Chiedete della corda',d:'non gli piacerà',prova:{ab:'intuizione',cd:13},segno:'c03_aldous_r0',xp:20,parola:'chiede',testo:'«La corda tirava. Reggeva il peso di più persone di quante ce ne fossero. Ho tagliato per quelli sopra.» Non si giustifica.',ko:{san:3,testo:'Sposta lo sguardo. «Non qui.»'}},
+   {n:'Offritegli di scendere con voi',d:'stanotte veglierà anche lui',segno:'c03_aldous_con_voi',parola:'offre',testo:'Annuisce. «Scendo con voi. Non per voi.» Slega un\'ascia corta dalla cintura e la posa sul tavolo.'},
+   {n:'Evitate di parlargli',d:'non dice niente nemmeno lui',segno:'c03_aldous_r2',parola:'evita',testo:'Resta dov\'è, a guardare la schiena della figlia.'}]},
+  {id:'frammento',da:3,compare:true,x:3,y:6,aspetto:ALDRIC,nome:'Il frammento di Aldric',testo:'È tiepido anche prima di accenderlo. Sapete che cosa c\'è dentro, o iniziate a sospettarlo.',vie:[
+   {n:'Bruciate il frammento',d:'luce tutta la notte, costa 4 di Eco',segno:'c03_lumite_bruciata',xp:15,san:4,parola:'brucia',testo:'La stanza si riempie di una luce pulita, quasi gentile. Qualcuno, lontano, si addormenta senza saperlo.'},
+   {n:'Rifiutate di accenderlo',d:'farà freddo',segno:'c03_lumite_intatta',parola:'rifiuta',testo:'Il freddo entra dalle fessure. Ilwen vi guarda a lungo, poi si avvicina al braciere con le mani vuote.'},
+   {n:'Chiedete che cos\'è davvero',d:'e guardatelo negli occhi',prova:{ab:'intuizione',cd:14},segno:'c03_lumite_r2',xp:20,parola:'chiede',testo:'Aldric abbassa gli occhi. «Non lo so, gloria. So che brucia bene.»',ko:{san:3,testo:'«È lumite.» Non aggiunge altro.'}}]}],
+ vinto:'Ci si sistema per dormire. Ilwen si siede accanto al muro e conta, a occhi chiusi. Fuori la nebbia sale lungo i vetri.'
+};
+
+/* La notte: Ilwen conta nel sonno, e qualcosa nell'acqua conta con lei */
+const c03_buio={...PORTO,
+ nome:'Vessarak, la notte',partenza:'t',inizio:{x:5,y:7},
+ stanze:{...PORTO.stanze,
+  t:{...PORTO.stanze.t,entra:'Vi sveglia il silenzio. Ilwen dorme seduta e conta. Sotto le assi, a ogni numero, qualcosa risponde con un colpo.'},
+  m:{...PORTO.stanze.m,entra:'Il molo è bagnato fino alla porta. Le impronte arrivano dall\'acqua, e nessuna torna indietro.'},
+  r:{...PORTO.stanze.r,entra:'Le reti sono vuote, e tutte tagliate dall\'interno.'},
+  c:{...PORTO.stanze.c,entra:'Le pentole sono fredde. Sul muro c\'è una tacca nuova.'},
+  k:{...PORTO.stanze.k,entra:'La botola si solleva di un dito e ricade. Aspetta il numero dopo.'}},
+ passi:[
+  {tipo:'proteggi',giri:9,testo:'Tenete Ilwen in piedi fino all\'alba'},
+  {tipo:'scelta',id:'conto',quiete:true,testo:'È l\'alba: Aldric Vael aspetta una risposta',titolo:'L\'alba',annuncio:'Al nono colpo Ilwen apre gli occhi e smette di contare. Nell\'acqua, qualcosa perde il segno e se ne va. Aldric scende le scale con il cappello in mano: la protezione costa.'}],
+ perso:'Ilwen non conta più. Nell\'acqua, qualcosa finisce il numero per lei.',
+ protetto:{nome:'Ilwen',x:2,y:7,aspetto:ILWEN,volto:'art/storia/volto-ilwen.webp',vita:1.5},
+ tane:['k','r','k'],quanti:(n)=>(n>=5?2:1),arrivi:(n)=>(n>=6?9:n>=4?6:3),
+ pesoXp:1.2,
+ botola:{x:12,y:7,nome:'la botola sull\'acqua',esce:'solleva la botola ed esce dall\'acqua'},
+ persone:[],
+ sapute:[
+  {segno:'c03_portuali',accorcia:1,testo:'I portuali del magazzino dormono di sopra, con un occhio solo. La notte sarà più corta di un giro.'},
+  {segno:'c03_aldous_con_voi',indizi:1,testo:'Aldous Marr siede contro la porta, con l\'ascia sulle ginocchia. Vi dice che cosa ascoltare: un indizio in più.'},
+  {segno:'c03_lumite_bruciata',indizi:1,testo:'Il frammento arde ancora nel braciere. Nella sua luce vedete ombre che dovrebbero essere altrove: un indizio in più.'}],
+ scelte:[
+  {id:'campana',x:4,y:0,forma:'gancio',nome:'La campana del molo',testo:'Batte le ore per chi è sott\'acqua. Se suona l\'alba, ci credono.',vie:[
+   {n:'Suonate l\'alba prima del tempo',d:'la notte si accorcia di 2 giri',prova:{ab:'atletica',cd:12},accorcia:2,xp:15,parola:'suona',testo:'Nove rintocchi, tirati con tutto il peso. L\'acqua si abbassa di un palmo, confusa.',ko:{allarme:2,accorcia:1,testo:'La corda scappa di mano a metà. Cinque rintocchi: qualcuno sotto ci crede, qualcun altro viene a vedere.'}},
+   {n:'Fermate il battaglio con uno straccio',d:'allarme −3',allarme:-3,parola:'zittisce',testo:'Senza la campana, quelli in fondo perdono il conto delle ore.'}]},
+  {id:'conta',x:3,y:6,forma:'monete',nome:'La cima dei nodi di Ilwen',testo:'Nel sonno le sue dita la cercano. Un nodo per ogni numero.',vie:[
+   {n:'Sciogliete l\'ultimo nodo',d:'1 giro in meno',prova:{ab:'rapidita_mano',cd:12},accorcia:1,xp:10,parola:'scioglie',testo:'Il conto salta un numero. Sotto le assi, il colpo arriva in ritardo.',ko:{san:4,testo:'Il nodo si stringe da solo. Attorno al tuo dito.'}},
+   {n:'Contate con lei, ma al contrario',d:'spende 2 indizi: 2 giri in meno',indizi:2,accorcia:2,xp:15,parola:'conta',testo:'Nove, otto, sette. A metà strada vi incontrate sullo stesso numero, e per un momento non lo dice nessuno.'}]},
+  {id:'patto',x:8,y:4,aspetto:ALDRIC,sparisce:true,nome:'Aldric Vael, sveglio',testo:'Sta seduto al buio con il cappello sulle ginocchia. Non sembra sorpreso.',vie:[
+   {n:'«Avevamo stretto la mano»',d:'2 giri in meno',se:'c03_aldric_mano',accorcia:2,parola:'ricorda',testo:'Fischia una volta. Sui tetti si aprono delle ali, e per un pezzo di notte nell\'acqua cade di tutto.'},
+   {n:'Pagatelo',d:'−20 lumite a testa: 1 giro in meno',lumite:-20,accorcia:1,parola:'paga',testo:'Conta le monete con calma, mentre la botola batte. «Gloria», dice, e fischia.'},
+   {n:'Chiedetegli che cosa c\'è là sotto',d:'+1 indizio, costa 3 di Eco',fa:'indizio',san:3,parola:'chiede',testo:'«Quelli che pesiamo troppo poco.» Guarda Ilwen. «Lei li conta. Loro vogliono essere contati.»'}]},
+  {id:'grata',x:10,y:9,forma:'grata',nome:'La sbarra della botola',testo:'È di ferro, ed è appoggiata al muro. Qualcuno l\'ha tolta da sotto.',vie:[
+   {n:'Rimettetela al suo posto',d:'allarme −4',prova:{ab:'atletica',cd:13},allarme:-4,xp:10,parola:'sbarra',testo:'La sbarra entra nei ganci con un colpo solo. Sotto, qualcuno la prova. Poi prova un\'altra strada.',ko:{san:3,testo:'Pesa troppo, e da sotto una mano la tira dall\'altra parte.'}}]},
+  {id:'conto',da:1,compare:true,x:7,y:6,aspetto:ALDRIC,nome:'Aldric Vael',testo:'«Il conto arriva più tardi. Ma arriva.» Ilwen e suo padre sono svegli, in angoli opposti.',vie:[
+   {n:'Accettate il debito',d:'+15 XP: verrà a riscuoterlo',segno:'c03_aldric_debito',xp:15,parola:'accetta',testo:'Annuisce senza vantarsene. «Non lo dimenticherò.»'},
+   {n:'Rinviate ogni accordo',d:'nessuno si offende, per ora',segno:'c03_notte_r1',parola:'rinvia',testo:'Fa spallucce. «A domani, allora. A Vessarak non c\'è fretta di morire.»'},
+   {n:'Guardate Ilwen e suo padre',d:'e non rispondetegli',prova:{ab:'percezione',cd:12},segno:'c03_ilwen_sveglia',xp:10,parola:'guarda',testo:'Ilwen guarda il padre. Lui era sveglio da un\'ora. Nessuno dei due lo dice.',ko:{testo:'Una tavola scricchiola, e tutti e due guardano altrove.'}},
+   {n:'Ricordategli chi ha salvato la nave',d:'il conto è pari',se:'c03_nave_salva',segno:'c03_conto_pari',xp:15,parola:'ricorda',testo:'Fa per parlare, poi ci ripensa. Strappa un foglio dal registro e lo brucia alla candela. «Siamo pari. Non fateci l\'abitudine.»'}]}],
+ paure:[{id:'rete',forma:'appeso',x:14,y:2,peso:1,nome:'Quello che è nella rete',cosa:'quello che è nella rete',gesto:'Copri la rete',copri:'ci butta sopra un telo. Smette di gocciolare.'}],
+ punti:[
+  {id:'borsa',forma:'cassa',x:0,y:4,nome:'La borsa da medica',ab:'medicina',cd:10,perno:'',altro:{t:'Bende pulite, piegate in nove.',fa:'cura'}},
+  {id:'dispensa',forma:'sacchi',x:13,y:4,nome:'Gli scaffali della cucina',ab:'percezione',cd:11,perno:'',altro:{t:'Dietro la farina c\'è una fiasca. Qualcuno la teneva per una notte così.',fa:'calma'}},
+  {id:'registro',forma:'registri',x:10,y:0,nome:'Il registro delle reti',ab:'indagare',cd:12,perno:'',altro:{t:'Pesi, date, e una colonna in più: «quanti tornano». L\'ultima riga è di stanotte.',fa:'calma'}},
+  {id:'giacca',forma:'armadio',x:13,y:0,nome:'Una giacca abbandonata',ab:'percezione',cd:11,perno:'',altro:{t:'In tasca c\'è la paga di qualcuno.',fa:'premio',lumite:12}}],
+ roba:['unguento','cuneo','torcia','sali','olio','corda'],
+ enigmi:[{id:'cassetta',forma:'banco',x:13,y:9,nome:'La cassetta del sale',tipi:['scrigno','anelli','bilancia'],ab:'indagare',liv:1,premio:{indizi:2},dice:'2 indizi',vinto:'La cassetta si apre. Il sale è disposto in file, come una tabellina: chi l\'ha fatto sapeva contare al contrario.'}],
+ acqua:[{x:10,y:7}],
+ eventi:[
+  {a:2,fa:'arrivo',prima:'la botola della dispensa si solleva',testo:'La botola della dispensa si spalanca. Un numero, un colpo, un passo.'},
+  {a:4,fa:'arrivo',da:{x:4,y:1,nome:'l\'acqua del molo',esce:'esce dall\'acqua nera e sale sul molo'},prima:'qualcosa sale sul molo',testo:'Le catene suonano tutte insieme. Dal molo arrivano passi bagnati.'},
+  {a:6,fa:'buio',prima:'il braciere si abbassa',testo:'Il braciere si abbassa. Al buio, Ilwen conta più forte.'},
+  {a:8,fa:'arrivo',prima:'la botola della dispensa si solleva',testo:'La botola non fa in tempo a richiudersi.'},
+  {a:11,fa:'arrivo',da:{x:4,y:1,nome:'l\'acqua del molo',esce:'esce dall\'acqua nera e sale sul molo'},prima:'qualcosa sale sul molo',testo:'L\'acqua arriva alla soglia, e porta su qualcuno.'}],
+ umori:[
+  {id:'attacca',peso:7},
+  {id:'avvicina',peso:1,parola:'si avvicina',testo:'{m} si avvicina e inclina la testa. Ascolta il conto.'},
+  {id:'sfonda',peso:2,parola:'la porta',testo:'{m} non cerca voi: va alla porta.'},
+  {id:'spegne',peso:1,parola:'spegne',testo:'{m} chiude la mano su una fiamma. La stanza resta al buio.'}],
+ voglie:[
+  {id:'caro',peso:5,n:'chi conta nel sonno'},
+  {id:'vicino',peso:4,n:'chi gli è più vicino'},
+  {id:'luce',peso:1,n:'chi porta una luce'},
+  {id:'solo',peso:1,n:'chi è più lontano dagli altri'}],
+ segnali:[
+  {id:'numero',fa:'voce',peso:1,da:2,cosa:'il numero sbagliato',prima:'Ilwen salta un numero: chi è solo sente dire il suo nome',testo:'«Otto», dice Ilwen. Un\'altra voce, accanto a chi è rimasto solo, dice: «Tu».'},
+  {id:'reti',fa:'riga',stanza:'r',peso:1,cosa:'quello che scrivono le reti',prima:'nel magazzino le reti formano una parola: chi è lì la legge',testo:'Le maglie si tendono tutte insieme, e per un attimo c\'è scritto qualcosa.'},
+  {id:'acqua',fa:'paura',stanza:'k',peso:1,cosa:'la faccia sotto le assi',prima:'sotto le assi della dispensa passa una faccia: chi è lì la vede',testo:'Una faccia passa sotto le assi, lenta, e conta con le labbra.'},
+  {id:'colpo',fa:'chiude',prima:'una porta sta per chiudersi',testo:'Una porta sbatte, senza vento.'},
+  {id:'niente',fa:'niente',prima:'tutto tace',testo:'Le catene si fermano. Anche il conto, per un respiro.'}],
+ vinto:'Vessarak si sveglia. Sul molo ci sono undici paia di impronte bagnate, tutte rivolte verso la taverna.'
+};
+
 /* quale scena apre quale luogo. copre = le scene che il luogo racconta; vai = dove si va dopo */
 const STORIA={
  c01_sala:{luogo:'c01_aldrenn',scontro:[],vai:'c01_scale',copre:['c01_sala','c01_anticipo','c01_lampade']},
  c01_scale:{luogo:'c01_haldrim',scontro:['veyrn','harkul'],vai:'c01_risalita',copre:['c01_scale','c01_cantine','c01_cassa']},
- c01_risalita:{luogo:'c01_ritorno',scontro:[],vai:'fine_capitolo',copre:['c01_risalita']}
+ c01_risalita:{luogo:'c01_ritorno',scontro:[],vai:'fine_capitolo',copre:['c01_risalita']},
+ c03_porto:{luogo:'c03_sera',scontro:[],vai:'c03_notte',copre:['c03_porto','c03_taverna','c03_aldous','c03_lumite'],soglia:{t:'Andate alla banchina',testo:'La gente vi fa largo. In fondo alla banchina, un uomo con le ali pallide e un cappello con la piuma bruciata vi stava già aspettando.'}},
+ c03_notte:{luogo:'c03_buio',scontro:['ombrell','marchak','sivane'],vai:'fine_capitolo',copre:['c03_notte']}
 };
-const API={LUOGHI:{c01_aldrenn,c01_haldrim,c01_ritorno},STORIA};
+const API={LUOGHI:{c01_aldrenn,c01_haldrim,c01_ritorno,c03_sera,c03_buio},STORIA};
 if(typeof module!=='undefined')module.exports=API;else root.SQ_ESPLORA_V2_ATTO1=API;
 })(typeof globalThis!=='undefined'?globalThis:this);

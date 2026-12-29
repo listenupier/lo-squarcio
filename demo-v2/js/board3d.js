@@ -918,6 +918,8 @@
     const tutti3d = () => { const M = root.SQ_MOSTRI3D; return Boolean(M) && !regola.piatte && state.tokens.every((t) => !t.aspetto || (!t.aspetto.alleato && (t.tipo !== 'mostro' || M.MOSTRI[t.aspetto.nemico]))); };
     const cerchioSopra = (entry, si) => { const r = entry.ring; if (!r || !state.v4) return; r.renderOrder = si ? 5.7 : 4; r.material.depthTest = !si; };
     function vestiPedina(entry, aspetto) {
+      // mentre uno scontro lascia il posto al prossimo la pedina può restare un istante senza scheda: tiene l'aspetto che aveva
+      aspetto = entry.aspetto = aspetto || entry.aspetto;
       cerchioSopra(entry, false);
       if (state.v4 && state.v4.corpo3d && (!state.v4.seTutti || tutti3d()) && vestiCorpo(entry, aspetto)) return;
       if (state.v4 && state.v4.eroe3d && vestiEroe(entry, aspetto)) return;
@@ -968,6 +970,7 @@
     }
     /* corpo 3D vero (js/corpo3d.js): pelle, sagoma dietro gli ostacoli e ombra usano le stesse ossa; l'arma in mano è un modello a parte */
     function vestiCorpo(entry, aspetto) {
+      if (!aspetto) return false;
       const K = root.SQ_CORPO3D, d = S4().dipinta(aspetto, false), noto = K && d && K.CHI[d.file] && d.file, P = root.SQ_PERSONA3D;
       // chi non ha un corpo suo lo riceve dalla scheda: razza, genere, classe e abito (js/persona3d.js)
       const M = root.SQ_MOSTRI3D, mostro = (M && P && state.v4.mostri3d && M.MOSTRI[aspetto.nemico]) || null; // prova: i mostri veri si vedono con ?mostri=vero

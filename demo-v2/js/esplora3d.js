@@ -322,6 +322,8 @@
     tappeto: { base: '#8a5a38', segna(g, r, w, h, u) {
       for (let y = 0; y < h; y += u / 4) { g.fillStyle = `rgba(${r() < 0.5 ? '30,12,4' : '255,196,130'},${r() * 0.24})`; g.fillRect(0, y, w, u / 4); riga(g, 0, y, w, y, 'rgba(18,8,4,.8)', u * 0.025); for (let x = r() * u * 2; x < w; x += u * (1.4 + r())) riga(g, x, y, x, y + u / 4, 'rgba(18,8,4,.8)', u * 0.025); }
       const m = u * 1.12; g.fillStyle = '#7f2230'; g.fillRect(m, m * 1.35, w - m * 2, h - m * 2.4); for (const [k, c] of [[0.1, '#e8b85a'], [0.2, '#5a0c18']]) { g.strokeStyle = c; g.lineWidth = u * 0.05; g.strokeRect(m + u * k, m * 1.35 + u * k, w - m * 2 - u * k * 2, h - m * 2.4 - u * k * 2); } }, stuoia: true },
+    /* assi di taverna: larghe, scure, lisciate dai passi */
+    legno: { base: '#8a6a48', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) { g.fillStyle = `rgba(${r() < 0.6 ? '34,18,8' : '255,206,146'},${r() * 0.26})`; g.fillRect(0, y, w, a); riga(g, 0, y, w, y, 'rgba(16,8,4,.85)', u * 0.03); for (let x = r() * u * 3; x < w; x += u * (1.8 + r() * 1.6)) riga(g, x, y, x, y + a, 'rgba(16,8,4,.85)', u * 0.03); } for (let k = 0; k < (w * h) / (u * u) / 3; k++) { g.fillStyle = `rgba(30,12,6,${0.1 + r() * 0.2})`; macchia(g, r() * w, r() * h, u * (0.12 + r() * 0.3)); } } },
     piastrelle: { base: '#8fc0ac', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) for (let x = 0; x < w; x += a) { g.fillStyle = (Math.round(x / a) + Math.round(y / a)) % 2 ? 'rgba(20,60,58,.5)' : `rgba(240,255,246,${0.1 + r() * 0.3})`; g.fillRect(x, y, a, a); g.strokeStyle = 'rgba(10,30,30,.6)'; g.lineWidth = u * 0.02; g.strokeRect(x, y, a, a); } for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(16,58,72,.45)'; macchia(g, r() * w, r() * h, u * (0.3 + r() * 0.5)); } } },
     melma: { base: '#4c6250', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 9; k++) { g.fillStyle = r() < 0.6 ? `rgba(6,12,8,${0.2 + r() * 0.5})` : `rgba(150,190,96,${r() * 0.34})`; macchia(g, r() * w, r() * h, u * (0.1 + r() * 0.42)); } for (let k = 0; k < 9; k++) { let x = r() * w, y = 0; for (let i = 0; i < 9; i++) { const X = x + (r() - 0.5) * u * 0.4, Y = y + h / 9 * (0.6 + r() * 0.8); riga(g, x, y, X, Y, 'rgba(120,10,10,.55)', u * (0.05 + r() * 0.05)); x = X; y = Y; } } } }
   };
@@ -393,7 +395,7 @@
     }
     if (p2.length) {
       const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); h.setAttribute('uv', new THREE.Float32BufferAttribute(u2, 2)); h.setIndex(i2);
-      const q = new THREE.Mesh(h, m.material); q.frustumCulled = false; q.renderOrder = 0.5; m.add(q);
+      const q = new THREE.Mesh(h, m.material); q.frustumCulled = false; q.renderOrder = -0.9; m.add(q); // subito dopo il feltro: più tardi tingerebbe di rosso anche i bordi del movimento
     }
     return m;
   }
