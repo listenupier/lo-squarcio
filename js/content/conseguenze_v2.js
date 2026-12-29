@@ -37,6 +37,7 @@ const TESTI=[
  {scena:'c06_sonno',req:{segno:'c05_prigioniero_salvato'},testo:'In tutti i sogni, in un angolo, un uomo con la camicia strappata tiene aperta una porta per voi.'},
  {scena:'c07_sanita',req:{segno:'c06_nome_perso'},testo:'Il nome che avevate lasciato andare a Corvenne non era l\'ultimo. Era il primo.'},
  {scena:'c08_lettura',req:{segno:'c04_nome_negato'},testo:'Ysmera vi ha raggiunti da sola, tastando la roccia con la canna. «Non mi avete dato un nome», dice sedendosi. «Mi avete dato una ragione per seguirvi.»'},
+ {scena:'c08_lettura',req:{segno:'c02_maestra_ascoltata'},testo:'«Qualcuno, una volta, mi ha chiesto che cosa volevo», dice la voce. «Gli ho dato questo.»'},
  {scena:'c08_lettura',req:{segno:'c02_diario_lasciato'},testo:'Il diario era già qui, nella nicchia, avvolto nella tela della Maestra. Nessuno di voi lo ha portato. Nessuno lo dice.'},
  {scena:'c09_valle',req:{segno:'c08_bruciare_mai'},testo:'Avete giurato di non bruciare più lumite. Qui ne versano la cenere in acqua, a ciotole, e il giuramento vi pesa in tasca.'},
  {scena:'c10_piazza',req:{segno:'c09_ferita_curata'},testo:'Tra i nomi cantati ce n\'è uno che vi fa voltare tutti insieme. Nessuno di voi sa più di chi fosse.'},
