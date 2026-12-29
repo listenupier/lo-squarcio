@@ -629,9 +629,15 @@
     for (let x = m.x; x <= m.x + m.l; x++) if (x === m.x + m.l || /\d/.test(camera(mappa.stanze, x, m.y - 1) || '')) { if (x - da > meglio.l) meglio = { l: x - da, x: da }; da = x + 1; }
     return { x: meglio.x + meglio.l / 2, y: m.y, l: meglio.l };
   }
-  /* tetto: quanto in alto può stare un nome sullo schermo (1 = bordo). Sul telefono lì sopra c'è la riga dell'obiettivo: il nome scende lungo la sua stanza, e se non c'è posto non si vede */
-  function nomi(THREE, mappa, l, tetto = () => 0.94) {
-    const v = new THREE.Vector3();
+  /* tetto: quanto in alto può stare un nome sullo schermo (1 = bordo). Sul telefono lì sopra c'è la riga dell'obiettivo: il nome scende lungo la sua stanza, e se non c'è posto non si vede.
+     ingombri: chi e che cosa non va coperto, [{x, z, da, a}] in coordinate del tabellone. Il nome si sposta di lato o più giù finché li lascia liberi */
+  const libero = (posti, urti) => { let meglio = null, n = Infinity; for (const p of posti) { const q = urti(p); if (q < n) { meglio = p; n = q; } if (!n) break; } return meglio; };
+  function ingombri(mappa, pedine, l) {
+    const P = (q, da, a) => ({ x: q.x - (mappa.cols - 1) / 2, z: q.y - (mappa.rows - 1) / 2, da, a });
+    return [...pedine.map((q) => P(q, 0, 1.25)), ...gettoni(l).map((q) => { const y = q.corpo ? 1.92 : alzata[q.tipo] || 1; return P(q, q.corpo ? 0 : y - 0.3, y + 0.3); })];
+  }
+  function nomi(THREE, mappa, l, tetto = () => 0.94, roba = () => [], bordo = () => -1) {
+    const v = new THREE.Vector3(), lato = new THREE.Vector3();
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')];
     return l.scoperte.map((k) => {
       const testo = (L.stanze[k] || {}).nome || '', p = posaNome(mappa, k), alto = 72, font = `600 48px "Playfair Display", Georgia, serif`;
@@ -640,12 +646,18 @@
       const h = Math.min(0.46, ((p.l + 0.9) * alto) / w);
       s.scale.set((h * w) / alto, h, 1); s.renderOrder = 5;
       s.position.set(p.x - mappa.cols / 2, ALTO + 0.42, p.y - mappa.rows / 2 - 0.45);
-      const nord = s.position.z, giu = misure(mappa, k).h;
+      const nord = s.position.z, st = misure(mappa, k), giu = st.h, W = (h * w) / alto, X0 = s.position.x;
+      const lasco = Math.max(0, (st.l + 0.6 - W) / 2), mezzo = st.x + st.l / 2 - mappa.cols / 2, passi = [];
+      for (let q = -lasco; q < lasco; q += 0.4) passi.push(mezzo + q);
+      passi.push(mezzo + lasco); passi.sort((p, q) => Math.abs(p - X0) - Math.abs(q - X0)); passi.unshift(X0);
       s.onBeforeRender = (r, sc, cam) => {
-        let d = 0;
-        for (; d <= giu; d = d ? d + 0.25 : 1.6) if (v.set(s.position.x, s.position.y - Math.min(d, 1) * 0.5, nord + d).project(cam).y <= tetto()) break;
-        s.matrixWorld.elements[13] = s.position.y - Math.min(d, 1) * 0.5; s.matrixWorld.elements[14] = nord + d;
-        s.material.opacity = d > giu ? 0 : 1;
+        const posti = [], schermo = (x, y, z) => { v.set(x, y, z).project(cam); return [v.x, v.y]; };
+        for (let d = 0; d <= giu; d = d ? d + 0.25 : 1.6) { const y = s.position.y - Math.min(d, 1) * 0.5; if (schermo(X0, y, nord + d)[1] <= tetto()) for (const x of passi) posti.push({ x, y, z: nord + d }); }
+        lato.setFromMatrixColumn(cam.matrixWorld, 0);
+        const cose = roba().map((o) => { const g = schermo(o.x - lato.x * 0.34, o.da, o.z - lato.z * 0.34), u = schermo(o.x + lato.x * 0.34, o.a, o.z + lato.z * 0.34); return [Math.min(g[0], u[0]), Math.min(g[1], u[1]), Math.max(g[0], u[0]), Math.max(g[1], u[1])]; });
+        const p = libero(posti, (q) => { const c = schermo(q.x, q.y, q.z), e = schermo(q.x + lato.x * W / 2, q.y + lato.y * W / 2, q.z + lato.z * W / 2), mx = Math.abs(e[0] - c[0]), my = mx * h / W * cam.projectionMatrix.elements[5] / cam.projectionMatrix.elements[0]; return cose.filter((o) => o[0] < c[0] + mx && o[2] > c[0] - mx && o[1] < c[1] + my && o[3] > c[1] - my).length + (c[0] - mx < bordo()) + (c[0] + mx > 1); }); // bordo: a sinistra, sul telefono, ci sono i volti del gruppo
+        s.material.opacity = p ? 1 : 0;
+        if (p) { const M = s.matrixWorld.elements; M[12] = p.x; M[13] = p.y; M[14] = p.z; }
       };
       return s;
     });
@@ -746,7 +758,7 @@
     return out.filter((o) => o.id !== 'botola' || o.forte);
   }
 
-  const SQ_ESPLORA3D = { COSE, RESTI, TINTA_SEGNO, fuochi, SUOLI, GLIFI, dipingiSuoli, suoli, gettoni, gettone, nomi, posaNome, misure, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
+  const SQ_ESPLORA3D = { COSE, RESTI, TINTA_SEGNO, fuochi, SUOLI, GLIFI, dipingiSuoli, suoli, gettoni, gettone, nomi, libero, ingombri, posaNome, misure, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
   if (typeof module !== 'undefined') module.exports = SQ_ESPLORA3D;
   else root.SQ_ESPLORA3D = SQ_ESPLORA3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

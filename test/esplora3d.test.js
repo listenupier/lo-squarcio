@@ -66,3 +66,11 @@ test('si segnalano le porte chiuse, le cose e la botola solo quando sta per apri
   assert.deepEqual(id(l), ['x', 'porta4', 'botola']);
   assert.deepEqual(id({ ...l, botola: { ...l.botola, acceso: false } }), ['x', 'porta4']);
 });
+
+test('i nomi delle stanze scelgono un posto che non copre nessuno, e se non c\'è quello che copre meno', () => {
+  assert.equal(E3.libero(['a', 'b', 'c'], (p) => ({ a: 2, b: 0, c: 0 })[p]), 'b');
+  assert.equal(E3.libero(['a', 'b', 'c'], (p) => ({ a: 2, b: 1, c: 3 })[p]), 'b');
+  assert.equal(E3.libero([], () => 0), null);
+  const { mappa, l } = luogo('c01_aldrenn', ['a']), q = E3.ingombri(mappa, [{ x: 0, y: 0 }], { ...l, cose: [] });
+  assert.deepEqual(q[0], { x: -(mappa.cols - 1) / 2, z: -(mappa.rows - 1) / 2, da: 0, a: 1.25 });
+});
