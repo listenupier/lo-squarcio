@@ -6,6 +6,7 @@ const ROBA={
  unguento:{n:'Unguento',fa:'cura',usa:'Spalma l\'unguento',d:'+Vita a te o a chi hai accanto',testo:'{eroe} spalma l\'unguento. Brucia, poi smette.'},
  sali:{n:'Sali amari',fa:'calma',usa:'Annusa i sali',d:'+Eco a te o a chi hai accanto',testo:'{eroe} rompe la boccetta sotto il naso di {chi}. Il mondo torna al suo posto.'},
  olio:{n:'Fiasca d\'olio',fa:'olio',usa:'Tira l\'olio',d:'1d8 + fuoco che resta',testo:'{eroe} tira la fiasca. Il vetro si rompe, e la fiamma arriva subito dopo.'},
+ frutto:{n:'Frutto gonfio',fa:'acido',usa:'Tira il frutto',d:'1d8+2, e schizza chi è accanto',testo:'{eroe} tira il frutto. Prima di arrivare, ha già aperto la bocca.'},
  mannaia:{n:'Mannaia dei ferri',fa:'colpo',piu:2,d:'+2 Sangue in mischia'},
  grembiule:{n:'Grembiule bagnato',fa:'elude',d:'due dadi per eludere: scivola dalle mani'},
  moneta:{n:'Moneta senza faccia',fa:'coraggio',d:'due dadi contro la paura'},

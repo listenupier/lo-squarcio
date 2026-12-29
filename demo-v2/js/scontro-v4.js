@@ -105,7 +105,7 @@
   /* lo stesso segno che la cosa ha sulla mappa: si legge una volta e vale per tutt'e due */
   function segnoDi(k) {
     const E3 = root.SQ_ESPLORA3D || (typeof require === 'function' ? require('./esplora3d.js') : null), [a, b] = String(k || '').split(':');
-    const t = { por: 'porta', esa: 'punto', fre: 'punto', sce: 'scelta', dom: 'persona', eni: 'enigma' }[a] || (a === 'ges' && { spartisci: 'roba', rimetti: 'roba', prendi: 'roba', passa: 'roba', usa: 'roba', varco: 'varco', origlia: 'porta', sbarra: 'sbarrata', assisti: 'lanterna', stacca: 'lanterna', appicca: 'fuoco', secchio: 'acqua', spegni: 'acqua' }[b]);
+    const t = { por: 'porta', esa: 'punto', fre: 'punto', sce: 'scelta', dom: 'persona', eni: 'enigma' }[a] || (a === 'ges' && { spartisci: 'roba', rimetti: 'roba', prendi: 'roba', passa: 'roba', usa: 'roba', varco: 'varco', origlia: 'porta', sbarra: 'sbarrata', assisti: 'lanterna', stacca: 'lanterna', appicca: 'fuoco', secchio: 'acqua', cogli: 'roba', spegni: 'acqua' }[b]);
     return t && E3 ? `<svg class="sv4-ico" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="color:${E3.TINTA_SEGNO[t]}"><path d="${E3.GLIFI[t]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '';
   }
   function iconaPotere(k, nome) {

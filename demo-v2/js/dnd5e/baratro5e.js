@@ -12,7 +12,7 @@
   const SG = isNode ? require('./segni5e.js') : root.SQ_SEGNI5E;
 
   const DURA = 5, MASSIMO = 10, CD_SPEGNI = 12, LUCE = 3, TIRO = 4; // giri di vita di una fiamma, fiamme insieme, prova a mani nude, raggio di luce, lancio della lanterna
-  const BRUCIA = [1, 4, 0], LANCIO = [1, 8, 1];
+  const BRUCIA = [1, 4, 0], SUCCO = [1, 4, 0], LANCIO = [1, 8, 1];
   const lista = (s) => Object.values(s.creature);
   const stanza = (s, o) => (s.mappa.stanze[o.y] || [])[o.x];
   const vivi = (s, lato) => lista(s).filter((c) => (c.lato === 'pg') === (lato === 'pg') && c.stato === 'attivo');
@@ -30,8 +30,18 @@
     s.esplora.fuochi.push({ x, y, eta: 0 });
     return true;
   }
+  /* frutti gonfi: s.esplora.gonfi [{x,y}]. Chi ci passa li fa scoppiare: ferisce lui e chi è entro una casella, e si sente */
+  const togli = (s, f) => { s.esplora.gonfi = s.esplora.gonfi.filter((q) => q !== f); s.mappa.difficile = (s.mappa.difficile || []).filter((k) => k !== G.chiave(f.x, f.y)); };
+  const spoglia = (s) => { for (const f of s.esplora.gonfi || []) togli(s, f); };
+  function scoppia(s, f, c, eventi, rng, H) {
+    togli(s, f);
+    if (c.lato === 'pg') s.esplora.allarme += 1;
+    H.emetti(s, eventi, { tipo: 'luogo', fa: 'frutto', x: f.x, y: f.y, testo: `Un frutto gonfio scoppia sotto ${c.nome}.${c.lato === 'pg' ? ` Si è sentito: allarme a ${s.esplora.allarme}.` : ''}` });
+    for (const o of lista(s)) if (o.stato === 'attivo' && (o === c || G.distanza(o, f) <= 1)) H.ferisci(s, o, R5.tiraDadi(SUCCO, { rng }).tot, 'acido', eventi, rng, `Il succo brucia ${o.nome}`);
+  }
   /* chi attraversa o si ferma su una casella che brucia: una volta sola per mossa */
   function calpesta(s, c, via, eventi, rng, H) {
+    for (const f of ((s.esplora || {}).gonfi || []).filter((q) => via.some(([x, y]) => x === q.x && y === q.y))) scoppia(s, f, c, eventi, rng, H);
     if (!s.esplora || !(s.esplora.fuochi || []).length || c.stato !== 'attivo' || SG.alSicuro(s, c) || !via.some(([x, y]) => brucia(s, x, y))) return;
     H.ferisci(s, c, R5.tiraDadi(BRUCIA, { rng }).tot, 'fuoco', eventi, rng, `${c.nome} passa nel fuoco`);
   }
@@ -64,6 +74,7 @@
     const m = c.lume && bersaglio(s, c);
     if (m) out.push({ tipo: 'appicca', id: m.id, nome: `Tira la lanterna a ${m.nome}` });
     if (!c.secchio && acqua.some((q) => G.distanza(q, c) <= 1)) out.push({ tipo: 'secchio', id: '' });
+    if ((e.gonfi || []).some((f) => G.distanza(f, c) <= 1)) out.push({ tipo: 'cogli', id: '' });
     if (e.fuochi.some((f) => G.distanza(f, c) <= (c.secchio ? 2 : 1))) out.push({ tipo: 'spegni', id: '', ...(c.secchio ? { nome: 'Svuota il secchio sul fuoco', d: 'spegne tutto entro 2 caselle' } : {}) });
     return out;
   }
@@ -79,6 +90,12 @@
       accendi(s, m.x, m.y);
       di('fuoco', `${c.nome} tira la lanterna. L'olio corre, e la fiamma gli va dietro.`);
       H.ferisci(s, m, R5.tiraDadi(LANCIO, { rng }).tot, 'fuoco', eventi, rng, `La lanterna si rompe addosso a ${m.nome}`);
+    } else if (mossa.tipo === 'cogli') {
+      const f = e.gonfi.find((q) => G.distanza(q, c) <= 1);
+      togli(s, f);
+      e.colti = (e.colti || 0) + 1;
+      e.roba = [...(e.roba || []), { id: 'f' + e.colti, che: 'frutto', di: c.id }];
+      di('frutto gonfio', `${c.nome} stacca il frutto dal picciolo, piano, e se lo mette in tasca. Si muove ancora.`);
     } else if (mossa.tipo === 'secchio') {
       c.secchio = true;
       di('secchio', `${c.nome} riempie il secchio fino all'orlo.`);
@@ -103,7 +120,7 @@
     return m.umore;
   }
 
-  const SQ_BARATRO5E = { DURA, MASSIMO, scuro, accendi, brucia, calpesta, divampa, cade, gesti, gesto, umore };
+  const SQ_BARATRO5E = { DURA, MASSIMO, scuro, accendi, brucia, calpesta, divampa, spoglia, cade, gesti, gesto, umore };
   if (isNode) module.exports = SQ_BARATRO5E;
   else root.SQ_BARATRO5E = SQ_BARATRO5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

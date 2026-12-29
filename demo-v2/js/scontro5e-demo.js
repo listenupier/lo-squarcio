@@ -277,7 +277,7 @@
       if (mio1) fai({ tipo: 'spartisci', id: mio1.id });
       if (mio() && s.esplora) for (const g of ES.gesti(s, c)) { // cose in mano: l'unguento a chi sta male, l'olio addosso al mostro
         const x = g.tipo === 'usa' && RO.inMano(s, c).find((r) => r.id === g.id);
-        if (x && s.turno.azione && !ES.daEludere(s, c) && (x.che === 'olio' || tutte().some((o) => o.lato === 'pg' && G.distanza(o, c) <= 1 && (x.che === 'unguento' ? o.hp <= o.hpMax * 0.5 : o.san <= o.sanMax * 0.6)))) { fai({ tipo: 'usa', id: g.id }); break; }
+        if (x && s.turno.azione && !ES.daEludere(s, c) && (['olio', 'frutto'].includes(x.che) || tutte().some((o) => o.lato === 'pg' && G.distanza(o, c) <= 1 && (x.che === 'unguento' ? o.hp <= o.hpMax * 0.5 : o.san <= o.sanMax * 0.6)))) { fai({ tipo: 'usa', id: g.id }); break; }
       }
       const conCosa = (da, o) => { const a = attaccoUtile(da, o, s.mappa), t = trucchettoMigliore(s, da, o, a); return t ? { tipo: 'incantesimo', id: t.id, bersaglio: o.id, x: o.x, y: o.y } : a ? { tipo: 'attacca', bersaglio: o.id, attacco: a.id } : null; };
       let mosso = false;
@@ -939,6 +939,7 @@
     stacca: ['Stacca la lanterna', 'fa luce dove vai, qui resta buio'],
     appicca: ['Tira la lanterna', '1d8 + fuoco che resta'],
     secchio: ['Riempi il secchio', 'per spegnere il fuoco'],
+    cogli: ['Stacca il frutto gonfio', 'non scoppia più, e si può tirare'],
     spegni: ['Soffoca il fuoco', 'Destrezza 12, o ti bruci'],
     spartisci: ['Prendi tu', ''], rimetti: ['Rimetti', ''], prendi: ['Prendi', ''], passa: ['Passa', ''], usa: ['Usa', ''], tira: ['Tira via', ''], varco: ['Passa di qui', ''],
     occhi: ['Abbassa gli occhi', 'due dadi contro la paura a fine giro']

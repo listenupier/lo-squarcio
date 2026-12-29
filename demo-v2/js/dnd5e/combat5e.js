@@ -976,6 +976,7 @@
       case 'stacca':
       case 'appicca':
       case 'secchio':
+      case 'cogli':
       case 'spegni':
       case 'copri':
       case 'cura':
