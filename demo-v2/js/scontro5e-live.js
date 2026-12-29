@@ -121,7 +121,7 @@
     if (luogo) nem.length = Math.min(nem.length, ES().quanti(luogo, attivi.length)); // quasi vuoto: gli altri arrivano dopo, annunciati
     // scontri a stanze: i nemici aspettano dietro le porte, e in fondo alla lista c'è chi salirà dalla botola
     const esplora = luogo ? ES().stato(luogo, mappa, attivi.length, rng) : null, inAttesa = nem.length;
-    if (luogo && !L.calmo) { const pool = D.mostriDelloStrato(S.strato).filter((x) => !capoLuogo || x.id !== capoLuogo.id); for (let i = 0; i < ES().ARRIVI(attivi.length, luogo); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
+    if (luogo && !L.calmo) { const pool = L.salgono ? L.salgono.map((id) => ({ id })) : D.mostriDelloStrato(S.strato).filter((x) => !capoLuogo || x.id !== capoLuogo.id); for (let i = 0; i < ES().ARRIVI(attivi.length, luogo); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
     if (capoLuogo) nem.push(capoLuogo);
     const officia = L && L.rito && L.rito.officiante, stR = officia && mappa.stanze[officia.y][officia.x]; // chi compie il rito aspetta al suo posto (esplora5e.js, «ferma»)
     if (officia) (esplora.nascosti[stR] = []).push({ id: 'officiante', x: officia.x, y: officia.y });

@@ -120,8 +120,18 @@ const LUOGHI={
    {id:'niente',fa:'niente',prima:'tutto tace',testo:'Per un momento non si muove niente. Contate i respiri: ce n\'è uno in più.'}],
   vinto:'La grata scende di colpo e i perni tengono. Sotto, qualcosa spinge una volta sola. Poi se ne va.'}
 };
+/* La stessa cantina, aperta dalla storia senza passare dall'illustrazione: quello che si sceglieva nella scena si sceglie al tavolo.
+   È un luogo a parte: chi ha salvato a metà nella cantina vecchia, o nella scena, la ritrova com'era */
+LUOGHI.c02_sotto={...LUOGHI.cantina_ferri,
+ pianta:LUOGHI.cantina_ferri.pianta.map((r,y)=>y===7?'A'+r.slice(1):r),
+ scelte:[{id:'tavolo',forma:'scrivania',x:0,y:7,nome:'Il tavolo degli strumenti',testo:'Un martelletto da calzolaio, tenaglie lunghe, e un registro: una colonna di domande scritta fitta, una di risposte quasi vuota. Ysolde vi guarda guardarlo.',vie:[
+   {n:'Chiedetele cosa vuole che facciate',d:'+10 XP',segno:'c02_maestra_ascoltata',xp:10,parola:'chiede',testo:'«Che non mi lasciate qui.» Poi: «Anzi. Lasciatemi. Prendete quello che vi darò dopo.»'},
+   {n:'Leggete il registro dell\'interrogatorio',d:'+15 XP',prova:{ab:'indagare',cd:12},segno:'c02_ferri_r1',xp:15,parola:'legge',testo:'Le domande sono sempre le stesse: dove vanno i nomi, chi li brucia, chi li compra. Le risposte sono sempre: non lo so.',ko:{san:1,testo:'Le righe si accavallano. Leggete troppo e capite poco.'}},
+   {n:'Fate cessare la sua pena con una lama',d:'nessuno ve lo ha chiesto',segno:'c02_maestra_pietosa',parola:'alza la lama',testo:'Lei vi guarda un istante, poi socchiude gli occhi. «No. Non ancora. Prima il libro.»'},
+   {n:'Fingetevi sacchi tra i sacchi',d:'+1 indizio, allarme −2, se reggete',prova:{ab:'intrattenere',cd:11},fa:'indizio',allarme:-2,segno:'c02_inosservati',parola:'si finge un sacco',testo:'Vi sedete contro il muro, curvi, con i mantelli sulla testa. Qualcuno passa, vi conta, ne solleva uno per provare il peso. Poi lo posa. Adesso sapete che passo ha.',ko:{allarme:1,testo:'Uno dei sacchi starnutisce. Gli altri, quelli veri, si voltano.'}},
+   {n:'Strappa la pagina con i vostri nomi',d:'solo un archivista sa dove guardare',solo:{background:'archivista'},segno:'id_arch_pagina',xp:20,parola:'strappa',testo:'Ultima colonna, in fondo, «da sentire». Ci siete tutti. La pagina viene via senza rumore, come vengono via le pagine a chi lo ha fatto di mestiere.'}]},...LUOGHI.cantina_ferri.scelte]};
 /* i luoghi degli altri capitoli stanno nei file del loro atto */
-const ATTI=(typeof module!=='undefined'?[require('./esplora_v2_atto1.js'),require('./esplora_v2_atto1b.js')]:[root.SQ_ESPLORA_V2_ATTO1,root.SQ_ESPLORA_V2_ATTO1B]).filter(Boolean),STORIA=Object.assign({},...ATTI.map(a=>a.STORIA));
+const ATTI=(typeof module!=='undefined'?[require('./esplora_v2_atto1.js'),require('./esplora_v2_atto1b.js'),require('./esplora_v2_atto1c.js')]:[root.SQ_ESPLORA_V2_ATTO1,root.SQ_ESPLORA_V2_ATTO1B,root.SQ_ESPLORA_V2_ATTO1C]).filter(Boolean),STORIA=Object.assign({c02_ferri:{luogo:'c02_sotto',scontro:['sodd'],vai:'c02_diario',copre:['c02_ferri']}},...ATTI.map(a=>a.STORIA));
 for(const a of ATTI)Object.assign(LUOGHI,a.LUOGHI);
 /* le scene che aprono un luogo invece di mostrarsi (js/campagna.js, vaiA) */
 const conStanze=scene=>scene.map(sc=>STORIA[sc.id]?{...sc,dentro:STORIA[sc.id]}:sc);

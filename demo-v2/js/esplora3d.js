@@ -161,7 +161,7 @@
     monete(c, x, z, r) { c.blocco(x, 0, z, 0.62, 0.34, 0.62, LEGNO, 0, 0.04); mucchio(c, x, 0.34, z, r); borsa(c, x - 0.14, 0.34, z - 0.12); },
     lampione(c, x, z) {
       c.blocco(x, 0, z, 0.36, 0.12, 0.36, PIETRA2, 0, 0.03); c.blocco(x, 0.12, z, 0.09, 1.02, 0.09, FERRO, 0, 0.02); c.blocco(x, 1.08, z, 0.26, 0.05, 0.26, FERRO, 0, 0.02);
-      const a = c.acceso; c.acceso = 255; c.blocco(x, 1.13, z, 0.19, 0.24, 0.19, CARTA, 0, 0.03); c.acceso = a; c.blocco(x, 1.37, z, 0.27, 0.06, 0.27, FERRO, 0, 0.03); c.blocco(x, 1.43, z, 0.08, 0.08, 0.08, FERRO, 0, 0.03);
+      const a = c.acceso; c.acceso = c.spento ? 0 : 255; c.blocco(x, 1.13, z, 0.19, 0.24, 0.19, CARTA, 0, 0.03); c.acceso = a; c.blocco(x, 1.37, z, 0.27, 0.06, 0.27, FERRO, 0, 0.03); c.blocco(x, 1.43, z, 0.08, 0.08, 0.08, FERRO, 0, 0.03);
     },
     portale(c, x, z) {
       for (const k of [-0.42, 0.42]) c.blocco(x + 0.24, 0, z + k, 0.4, 1.06, 0.16, PIETRA2, 0, 0.03); c.blocco(x + 0.24, 1.02, z, 0.44, 0.18, 1, PIETRA, 0, 0.04);
@@ -219,6 +219,28 @@
       const era = c.acceso; c.acceso = 170;
       for (let k = 0; k < 3; k++) { let a = [x - 0.3 + k * 0.28, 0.12 + r() * 0.1, z + 0.02]; for (let j = 0; j < 4; j++) { const b = [a[0] + (r() - 0.5) * 0.2, a[1] + 0.2, z + 0.02 - (j + 1) * 0.03]; c.ramo(a, b, 0.018, 0.013, BUCCIA); a = b; } }
       c.acceso = era;
+    },
+    /* capitolo 8: il leggio con il libro aperto, la sedia voltata, la ringhiera sulla nebbia */
+    leggio(c, x, z) {
+      for (const q of [0.5, 2.6, 4.7]) c.ramo([x, 0.16, z - 0.04], [x + Math.cos(q) * 0.3, 0.02, z - 0.04 + Math.sin(q) * 0.3], 0.045, 0.035, LEGNO2);
+      c.ramo([x, 0.08, z - 0.04], [x, 0.7, z - 0.04], 0.06, 0.045, LEGNO2); c.palla(x, 0.34, z - 0.04, 0.085, LEGNO, 0.8); c.palla(x, 0.68, z - 0.04, 0.075, LEGNO, 0.8);
+      for (let k = 0; k < 5; k++) c.blocco(x, 0.68 + k * 0.045, z + 0.2 - k * 0.1, 0.74, 0.05, 0.12, LEGNO, 0, 0.012);
+      const era = c.acceso; c.acceso = 70;
+      for (const g of [-1, 1]) for (let k = 0; k < 4; k++) c.blocco(x + g * 0.165, 0.74 + k * 0.045, z + 0.16 - k * 0.1, 0.31, 0.045, 0.115, CARTA, 0, 0.012);
+      c.acceso = era; c.blocco(x, 0.7, z + 0.27, 0.76, 0.07, 0.05, LEGNO2, 0, 0.015); c.ramo([x + 0.02, 0.9, z - 0.16], [x + 0.03, 0.56, z + 0.3], 0.014, 0.012, STOFFA);
+    },
+    sedia_vuota(c, x, z, r) {
+      const g = z < 0 ? 1 : -1; // guarda sempre il muro
+      for (const a of [-0.2, 0.2]) for (const b of [-0.18, 0.18]) c.ramo([x + a, 0, z + b], [x + a * 0.92, 0.4, z + b * 0.92], 0.034, 0.04, LEGNO2);
+      c.blocco(x, 0.39, z, 0.5, 0.055, 0.46, LEGNO, 0, 0.02); c.blocco(x, 0.44, z, 0.38, 0.045, 0.34, STOFFA, r() * 0.2, 0.02);
+      for (const a of [-0.2, 0.2]) c.ramo([x + a, 0.42, z + g * 0.2], [x + a, 0.98, z + g * 0.26], 0.036, 0.028, LEGNO2);
+      for (const h of [0.62, 0.78, 0.93]) c.ramo([x - 0.2, h, z + g * (0.2 + (h - 0.42) * 0.1)], [x + 0.2, h, z + g * (0.2 + (h - 0.42) * 0.1)], 0.026, 0.026, LEGNO);
+    },
+    parapetto(c, x, z) {
+      c.blocco(x, 0, z + 0.3, 1, 0.09, 0.3, PIETRA2, 0, 0.03);
+      for (let k = 0; k < 7; k++) { const X = x - 0.45 + k * 0.15; c.ramo([X, 0.08, z + 0.32], [X, 0.72, z + 0.32], 0.02, 0.016, FERRO); if (k % 3 === 0) { c.ramo([X, 0.08, z + 0.32], [X, 0.8, z + 0.32], 0.04, 0.034, FERRO); c.palla(X, 0.85, z + 0.32, 0.06, FERRO); } }
+      for (const h of [0.24, 0.72]) c.ramo([x - 0.5, h, z + 0.32], [x + 0.5, h, z + 0.32], 0.028, 0.028, FERRO);
+      c.ramo([x - 0.12, 0.76, z + 0.36], [x + 0.2, 0.5, z + 0.4], 0.035, 0.03, TELA); c.ramo([x + 0.2, 0.5, z + 0.4], [x + 0.16, 0.12, z + 0.42], 0.03, 0.022, TELA);
     },
     argano(c, x, z) {
       for (const k of [-0.34, 0.34]) { c.blocco(x + k, 0, z, 0.12, 0.72, 0.5, LEGNO2, 0, 0.03); c.blocco(x + k, 0, z, 0.18, 0.1, 0.74, LEGNO, 0, 0.03); }
@@ -329,7 +351,7 @@
       const x = X(q.x) - 0.5 + i, z = Z(q.y) - 0.5 + j;
       c.blocco(x, 0, z, 0.16, 0.1, 0.16, FERRO, 0, 0.03); c.blocco(x, 0.08, z, 0.06, 0.34, 0.06, FERRO, 0.4, 0.02); c.blocco(x, 0.38, z, 0.13, 0.07, 0.13, FERRO, 0, 0.03);
     }
-    for (const p of FERME(L)) metti(p, p.forma || p.id);
+    for (const p of FERME(L)) { c.spento = (l.buie || []).includes(camera(stanze, p.x, p.y)); metti(p, p.forma || p.id); }
     for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
     if (L.botola) metti(L.botola, 'botola');
     for (const k of l.scoperte.filter((z) => !(l.tolte || []).includes(z)).slice(-LUMI)) {
@@ -449,6 +471,11 @@
       for (const q of [[-u, -u, (cols + 2) * u, u], [-u, rows * u, (cols + 2) * u, u], [-u, 0, u, rows * u], [cols * u, 0, u, rows * u]]) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
       g.shadowBlur = 0; g.shadowColor = 'transparent';
       if ((l.buie || []).includes(k)) { g.fillStyle = 'rgba(6,8,16,.74)'; g.fillRect(0, 0, w, h); }
+      else if (L.corno) for (const q of (L.arredi || []).filter((o) => o.forma === 'lampione' && camera(stanze, o.x, o.y) === k)) { // fin dove una lampada tiene lontano il richiamo
+        const cx = (q.x + 0.5 - X) * u, cy = (q.y + 0.5 - Y) * u, a = g.createRadialGradient(cx, cy, u * 0.2, cx, cy, u * 1.9);
+        a.addColorStop(0, 'rgba(255,214,130,.85)'); a.addColorStop(0.7, 'rgba(255,186,90,.5)'); a.addColorStop(1, 'rgba(255,170,70,0)'); g.fillStyle = a; g.fillRect(cx - u * 1.5, cy - u * 1.5, u * 3, u * 3);
+        g.strokeStyle = 'rgba(255,226,160,.95)'; g.lineWidth = u * 0.07; g.setLineDash([u * 0.16, u * 0.12]); g.strokeRect(cx - u * 1.46, cy - u * 1.46, u * 2.92, u * 2.92); g.setLineDash([]);
+      }
       g.restore();
     }
     for (const q of piatti(L)) if (nota(l, stanze, q.x, q.y)) dipingiPiatto(g, q, u);
