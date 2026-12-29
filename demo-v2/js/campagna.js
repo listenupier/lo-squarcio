@@ -694,7 +694,7 @@ C.applica=(S,a,ctx)=>{
  if(!S.combat&&!S.combat5e){
   if(c.onoreCaduta){c.fase='epilogo';c.scena=null;c.esito=null;c.dopo=null;c.ritorno=null;c.voti={}} // Onore: la disfatta chiude, il copione non riprende
   else if(S.fase==='citta'&&c.fase!=='citta'&&c.fase!=='epilogo'){c.fase='citta';c.scena=null;c.esito=null;c.dopo=null;c.voti={}}
-  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null,stanze=(c.ritorno?.variante||{}).tipo==='esplora',capo=vinto&&donoDi(S),arma=vinto&&(!eCapo(S)||stanze&&capo)?ritrovamento(S):null,dono=capo||arma;c.dopo=null;c.ritorno=null;if(dono)c.ripresa=d;
+  else if(c.dopo){const d=c.dopo,vinto=S.flash?.k==='vittoria'?S.flash:null,stanze=(c.ritorno?.variante||{}).tipo==='esplora',capo=vinto&&donoDi(S),arma=vinto&&(!eCapo(S)||stanze&&capo)?ritrovamento(S):null,dono=capo||arma;c.dopo=null;c.ritorno=null;if(dono&&(d!=='continua'||!c.ripresa))c.ripresa=d; /* un evento prima del capitolo ha già lì l'apertura: non si perde */
    if(capo&&arma)c.inCoda=arma; /* un luogo a stanze racconta anche lo scontro di prima del capo: l'arma che si trovava lì viene subito dopo il reperto */
    vaiA(S,dono||d);
    if(vinto&&S.flash&&S.flash!==vinto)S.flash.vinto=vinto.sub} // il titolo della scena dopo non cancella la vittoria

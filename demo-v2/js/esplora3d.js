@@ -56,8 +56,8 @@
   }
 
   /* tutto ciò che in un luogo ha un posto suo. corpi: le persone con una figura vera (js/ui.js), che qui non si costruiscono */
-  const COSE = (L) => [...(L.punti || []), ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), ...(L.paure || []), ...(L.arredi || []), L.meta, L.botola].filter(Boolean);
-  const FERME = (L) => [...(L.arredi || []), ...(L.punti || []), ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), L.meta].filter((p) => p && !p.aspetto && p.forma !== '');
+  const COSE = (L) => [...(L.punti || []), ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), ...(L.paure || []), ...(L.arredi || []), L.meta, L.rito, L.botola].filter(Boolean);
+  const FERME = (L) => [...(L.arredi || []), ...(L.punti || []), ...(L.scelte || []), ...ENIGMI(L), ...(L.persone || []), L.meta, L.rito].filter((p) => p && !p.aspetto && p.forma !== '');
   const ENIGMI = (L) => (L.enigmi || []).filter((q) => q.forma); // quelli senza forma stanno su una porta
   const borsa = (c, x, y, z) => { c.blocco(x, y, z, 0.2, 0.15, 0.18, CUOIO, 0.3, 0.06); c.blocco(x, y + 0.14, z, 0.09, 0.05, 0.09, TELA, 0.3, 0.02); };
   const mucchio = (c, x, y, z, r) => { for (let k = 0; k < 9; k++) c.blocco(x + 0.06 + (r() - 0.5) * 0.34, y + (k > 5 ? 0.02 : 0), z + 0.08 + (r() - 0.5) * 0.3, 0.075, 0.022, 0.075, OSSO, r() * 3, 0.01); };
@@ -257,6 +257,11 @@
       const t = tappeto(mappa, k);
       c.blocco(t.x, 0, t.z, t.w, 0.007, t.h, FELTRO, 0, 0);
     }
+    /* i ganci agli angoli dei piatti (l'ottone è dipinto a terra, in dipingiSuoli) */
+    for (const q of piatti(L)) if (nota(l, stanze, q.x, q.y)) for (const i of [0.07, q.w - 0.07]) for (const j of [0.09, q.h - 0.09]) {
+      const x = X(q.x) - 0.5 + i, z = Z(q.y) - 0.5 + j;
+      c.blocco(x, 0, z, 0.16, 0.1, 0.16, FERRO, 0, 0.03); c.blocco(x, 0.08, z, 0.06, 0.34, 0.06, FERRO, 0.4, 0.02); c.blocco(x, 0.38, z, 0.13, 0.07, 0.13, FERRO, 0, 0.03);
+    }
     for (const p of FERME(L)) metti(p, p.forma || p.id);
     for (const p of L.paure || []) metti(p, (l.coperte || []).includes(p.id) ? 'coperto' : p.forma);
     if (L.botola) metti(L.botola, 'botola');
@@ -340,6 +345,19 @@
     const letti = [camera(stanze, x + sx, y), camera(stanze, x, y + sy), camera(stanze, x + sx, y + sy)].filter(eStanza);
     return letti.find((k) => l.scoperte.includes(k)) && !(letti[0] && !l.scoperte.includes(letti[0])) ? letti.find((k) => l.scoperte.includes(k)) : letti.length ? '' : null;
   }
+  /* i piatti di una bilancia, larghi quanto le caselle che pesano */
+  const piatti = (L) => (L.passi || []).flatMap((p) => p.piatti || []).map((q) => { const xs = q.celle.map((k) => k.x), ys = q.celle.map((k) => k.y), x = Math.min(...xs), y = Math.min(...ys); return { x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 }; });
+  function dipingiPiatto(g, q, u) {
+    const m = u * 0.05, w = q.w * u - 2 * m, h = q.h * u - 2 * m, r = dado('piatto' + q.x), cx = w / 2, cy = h / 2;
+    g.save(); g.translate(q.x * u + m, q.y * u + m); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+    const s = g.createLinearGradient(0, 0, w, h); for (const [k, c] of [[0, '#8a5f1c'], [0.3, '#e0ab49'], [0.5, '#b57f2b'], [0.72, '#f0c063'], [1, '#7d5417']]) s.addColorStop(k, c);
+    g.fillStyle = s; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 16; k++) { g.fillStyle = `rgba(28,64,48,${0.08 + r() * 0.2})`; macchia(g, r() * w, r() * h, u * (0.05 + r() * 0.22)); } // verderame
+    for (let k = 0; k < 40; k++) { const x = r() * w, y = r() * h; riga(g, x, y, x + (r() - 0.5) * u * 0.7, y + (r() - 0.5) * u * 0.3, `rgba(${r() < 0.5 ? '50,30,6' : '255,232,170'},.28)`, u * 0.012); }
+    g.strokeStyle = 'rgba(52,30,6,.75)'; for (const k of [0.92, 0.84, 0.3]) { g.lineWidth = u * 0.035; g.beginPath(); g.ellipse(cx, cy, cx * k, cy * k, 0, 0, 6.3); g.stroke(); }
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, c = Math.cos(a), d = Math.sin(a); riga(g, cx + c * cx * 0.84, cy + d * cy * 0.84, cx + c * cx * 0.74, cy + d * cy * 0.74, 'rgba(52,30,6,.7)', u * 0.03); }
+    g.lineWidth = u * 0.14; g.strokeStyle = 'rgba(44,25,5,.85)'; g.strokeRect(0, 0, w, h); g.restore();
+  }
   function dipingiSuoli(g, mappa, l, u) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], { stanze, cols, rows } = mappa, muri = [];
     g.fillStyle = '#000'; g.fillRect(0, 0, cols * u, rows * u);
@@ -362,6 +380,7 @@
       if ((l.buie || []).includes(k)) { g.fillStyle = 'rgba(6,8,16,.74)'; g.fillRect(0, 0, w, h); }
       g.restore();
     }
+    for (const q of piatti(L)) if (nota(l, stanze, q.x, q.y)) dipingiPiatto(g, q, u);
     // le soglie: una lastra consumata che tiene insieme i due pavimenti. Da chiusa si vede solo la metà vostra
     for (const p of l.porte) if (p.vista) {
       g.save(); g.translate((p.x + 0.5) * u, (p.y + 0.5) * u); if (!p.coricata) g.rotate(Math.PI / 2);

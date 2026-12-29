@@ -156,7 +156,7 @@
   /* chi cercano i mostri, adesso: cambia mentre ci si muove */
   function cerca4(v) {
     const l = (v.luogo && v.luogo.voglie) || [];
-    return l.length ? ' ' + l.slice(0, 2).map((x) => `${x.chi} cerca ${x.n}: adesso è ${x.nome}.`).join(' ') + (l.length > 2 ? ` E altri ${l.length - 2}.` : '') : '';
+    return l.length ? ' ' + l.slice(0, 2).map((x) => (x.posa ? `${x.chi} ${x.posa}.` : `${x.chi} cerca ${x.n}: adesso è ${x.nome}.`)).join(' ') + (l.length > 2 ? ` E altri ${l.length - 2}.` : '') : '';
   }
   /* luoghi a stanze: due tacche per le due azioni; i passi si contano solo quando un movimento è a metà */
   function conto(r) {

@@ -123,6 +123,8 @@
     const esplora = luogo ? ES().stato(luogo, mappa, attivi.length, rng) : null, inAttesa = nem.length;
     if (luogo && !L.calmo) { const pool = D.mostriDelloStrato(S.strato); for (let i = 0; i < ES().ARRIVI(attivi.length, luogo); i++) nem.push({ id: pool[Math.floor(rng() * pool.length)].id, mod: null, elite: false }); }
     if (capoLuogo) nem.push(capoLuogo);
+    const officia = L && L.rito && L.rito.officiante, stR = officia && mappa.stanze[officia.y][officia.x]; // chi compie il rito aspetta al suo posto (esplora5e.js, «ferma»)
+    if (officia) (esplora.nascosti[stR] = []).push({ id: 'officiante', x: officia.x, y: officia.y });
     const postiM = luogo ? nem.map((_, i) => { if (i >= inAttesa) return { x: -1, y: -1 }; const st = ES().tana(luogo, i), q = ES().posto({ ...esplora }, mappa, st, rng); (esplora.nascosti[st] = esplora.nascosti[st] || []).push({ id: `m${i + 1}`, ...q }); return q; }) : D.celleLibere(mappa, mappa.spawnMostri, nem.length, occupate);
     const M = (root.SQ_DATA || (isNode ? require('./data.js') : {})).MOSTRI || {};
     const creature = attivi.map((p, i) => {
@@ -143,9 +145,10 @@
       if (v2 && v2.ruolo === 'capo') { const k = capo(S.strato, attivi.length); tp.vita *= k.vita; tp.danno *= k.danno; c.forzaColpo = k.colpo; if (k.rapidi) c.azioniLeggendarie = c.azioniLeggendarieMax = k.rapidi; }
       if (v2 && (v2.ruolo === 'capo' || v2.ruolo === 'boss')) { const f = freno(S.strato, n.id, attivi.length); tp.danno *= f; tp.vita *= 1 - (1 - f) * 0.6; }
       // luoghi a stanze: pochi nemici in campo per volta, quindi ognuno deve pesare
-      if (luogo) { const f = ES().FORZA(attivi.length); tp.vita *= f.vita; tp.danno *= f.danno; }
+      if (luogo) { const f = ES().FORZA(attivi.length); tp.vita *= f.vita; tp.danno *= f.danno * (capoLuogo && i === nem.length - 1 ? L.agguato.danno || 1 : 1); }
       c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita)); c.hp = c.hpMax;
       for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno - 1));
+      if (capoLuogo && i === nem.length - 1 && L.agguato.spavento) c.spavento = L.agguato.spavento; // un capo che si sveglia per forza spaventa meno di uno che si va a cercare
       if (capoLuogo && i === nem.length - 1) { c.hpMax = c.hp = Math.max(1, Math.round(c.hpMax * (L.agguato.vita || 1))); }
       if (va && va.vita) { c.hpMax = Math.max(1, Math.round(c.hpMax * va.vita)); c.hp = c.hpMax; }
       // il numero serve solo a distinguere due nemici uguali
@@ -159,6 +162,13 @@
       if (!luogo && i < inAttesa) totaleXp += xpPerGs(scheda.cr);
       st.nemici.push({ id: n.id, elite: n.elite });
     });
+    if (officia) {
+      const v2 = NV2().scheda(officia.id), sch = NV2().perGiocatori(v2, attivi.length), c = CR().daMostro(sch, { x: officia.x, y: officia.y }, 'officiante'), tp = tempra(S.strato, attivi.length, false, attivi.map((p) => p.classe)), f = ES().FORZA(attivi.length);
+      c.hp = c.hpMax = Math.max(1, Math.round(c.hpMax * tp.vita * f.vita * (officia.vita || 1)));
+      for (const a of c.attacchi) a.danno[2] = (a.danno[2] || 0) + Math.round((a.danno[0] * (a.danno[1] + 1) / 2 + (a.danno[2] || 0)) * (tp.danno * f.danno - 1));
+      Object.assign(c, { nome: officia.nome || sch.nome, tipoMostro: officia.id, officia: true });
+      const l = esplora.nascosti[stR]; l[l.findIndex((o) => o.id === 'officiante')] = c;
+    }
     if (luogo) totaleXp = xpPieni.reduce((t, n) => { const v = NV2().scheda(n.id); return t + (v ? xpPerGs(v.cr) : 0); }, 0) * (L.pesoXp || 1); // l'esperienza resta quella dello scontro intero
     // alleato di una scelta passata (js/content/bivi_v2.js): sta dalla parte del gruppo, lo muove il gioco
     const al = va && va.alleato;

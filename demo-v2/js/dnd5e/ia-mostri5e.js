@@ -175,6 +175,8 @@
     const eventi = [];
     const m = CB.attivo(s);
     if (s.finito || !m) return eventi;
+    const posa = s.esplora && m.stato === 'attivo' && m.lato !== 'pg' && ES.posa(s, m); // c'è chi colpisce un giro sì e uno no (esplora5e.js)
+    if (posa) { s.log.push(posa.testo); return [{ tipo: 'tratto', id: m.id, parola: posa.parola, testo: posa.testo }, ...CB.azione(s, { tipo: 'fine' }, { rng }).eventi]; }
     if (m.stato === 'attivo' && (m.lato !== 'pg' || m.alleato) && !m.protetto && !m.officia && !CO.incapacitato(m)) {
       if (CO.ha(m, 'prono')) {
         const r = CB.azione(s, { tipo: 'rialzati' }, { rng });

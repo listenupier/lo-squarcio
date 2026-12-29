@@ -318,7 +318,8 @@
       if (pericolo()) { // un'azione serve per colpire; con l'altra, se niente lo tiene, si può ancora cercare
         const lì = s.turno.azioni > 1 && !ES.daEludere(s, c) && ES.cose(s).find((o) => o.segnato && ES.accanto(c, o.celle));
         if (lì && fai({ tipo: 'esamina', id: lì.id })) continue;
-        return;
+        const via = (ES.mete(s)[0] || [])[0]; // quando basta arrivare, prima si arriva e poi si colpisce
+        if (!(via && via.tipo === 'arrivo' && s.turno.azione)) return;
       }
       const passi = CB.passiDisponibili(s, c), raggiunte = G.raggiungibili(s.mappa, lista(demo), c, passi);
       let fatto = false;
@@ -651,12 +652,14 @@
   /* ---- Scontri a stanze: porte, punti da esaminare, meta (js/dnd5e/esplora5e.js) ----
      Primo tocco: che cosa si sa e che cosa costa. Secondo: si fa. Da lontano il secondo tocco porta lì accanto. */
   const perCento = (p) => `${Math.round(p * 100)}%`;
+  const diRito = (s, c) => { const m = ES.migliore(s, c); return `${D5I.ABILITA[m.ab].nome} ${perCento(ES.probabile(c, m, s))}`; };
   function dilloCosa(s, c, o) {
     if (o.tipo === 'punto') return `${o.nome}: ${D5I.ABILITA[o.ab].nome}, ${perCento(ES.probabile(c, o, s))} di riuscire con calma. In fretta è sicuro, ma l'allarme sale di 2.`;
     if (o.tipo === 'scelta') return `${o.nome}. ${o.testo}`;
     if (o.tipo === 'persona' || o.tipo === 'varco') return `${o.nome}. ${o.chi}`;
     if (o.tipo === 'roba') return `${o.nome}: ${o.d}. Raccogliere costa un'azione.`;
     if (o.tipo === 'enigma') return `${o.nome}. È un rompicapo: un'azione dà ${EN.passi(c, o.ab)} mosse, e il lavoro resta fatto. Premio: ${o.dice}.`;
+    if (o.rito) return `${o.nome}: ${o.breve}. ${diRito(s, c)}. Costa un'azione.`;
     return o.pronta ? `${o.nome}: ${o.breve}. Costa un'azione.` : o.senza;
   }
   const passiEnigma = (s, c, o) => (o && o.tipo === 'enigma' ? (ES.enigmaDi(s, c, o.id) || { passi: 0 }).passi : 0);
@@ -976,7 +979,7 @@
         else if (o.tipo === 'enigma') { const n = passiEnigma(s, c, o); out.unshift({ k: 'eni:' + o.id, n: n ? 'Torna al rompicapo' : o.cominciato ? 'Riprendi il rompicapo' : 'Risolvi il rompicapo', ok: Boolean(n || puoGesto), luogo: true, d: `${n || EN.passi(c, o.ab)} mosse: ${o.dice}` }); }
         else if (o.tipo === 'scelta') out.unshift(...o.vie.map((v, i) => ({ v, i })).filter(({ v }) => ES.viaPer(s, c, { solo: v.solo, se: v.se })).map(({ v, i }) => ({ k: `sce:${o.id}:${i}`, n: v.n, ok: puoGesto && ES.viaPer(s, c, v), luogo: true, d: v.prova ? `${D5I.ABILITA[v.prova.ab].nome} ${perCento(ES.probabile(c, { ab: v.prova.ab, cd: v.prova.cd, celle: o.celle }))}: ${v.d}` : v.d })));
         else if (o.tipo === 'persona') out.unshift(...o.domande.map((q) => ({ k: `dom:${o.id}:${q.i}`, n: q.n, ok: puoGesto, luogo: true, d: q.d })));
-        else out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: o.breve });
+        else out.unshift({ k: 'esa:' + o.id, n: o.comando, ok: si, luogo: true, d: o.rito ? `${diRito(s, c)}: ${o.breve}` : o.breve });
       }
       const sal = ES.salvabile(s, c);
       if (sal) out.unshift({ k: 'ind:', n: sal.costo > 1 ? `Spendi ${sal.costo} indizi` : 'Spendi un indizio', ok: true, luogo: true, d: sal.cosa });
