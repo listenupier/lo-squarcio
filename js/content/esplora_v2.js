@@ -121,7 +121,7 @@ const LUOGHI={
   vinto:'La grata scende di colpo e i perni tengono. Sotto, qualcosa spinge una volta sola. Poi se ne va.'}
 };
 /* i luoghi degli altri capitoli stanno nei file del loro atto */
-const ATTI=(typeof module!=='undefined'?[require('./esplora_v2_atto1.js'),require('./esplora_v2_atto1b.js')]:[root.SQ_ESPLORA_V2_ATTO1,root.SQ_ESPLORA_V2_ATTO1B]).filter(Boolean),STORIA=Object.assign({},...ATTI.map(a=>a.STORIA));
+const ATTI=(typeof module!=='undefined'?[require('./esplora_v2_atto1.js'),require('./esplora_v2_atto1b.js'),require('./esplora_v2_atto1c.js')]:[root.SQ_ESPLORA_V2_ATTO1,root.SQ_ESPLORA_V2_ATTO1B,root.SQ_ESPLORA_V2_ATTO1C]).filter(Boolean),STORIA=Object.assign({},...ATTI.map(a=>a.STORIA));
 for(const a of ATTI)Object.assign(LUOGHI,a.LUOGHI);
 /* le scene che aprono un luogo invece di mostrarsi (js/campagna.js, vaiA) */
 const conStanze=scene=>scene.map(sc=>STORIA[sc.id]?{...sc,dentro:STORIA[sc.id]}:sc);

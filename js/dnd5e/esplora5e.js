@@ -154,6 +154,7 @@
     if (p.annuncio) { FE.avvisa(s, 'capito', p.titolo || 'E adesso', p.annuncio); H.emetti(s, eventi, { tipo: 'capito', testo: p.annuncio }); }
     if (p.allarme) e.allarme += p.allarme;
     if (p.giri) e.mancano = perQuanti(p.giri, tuttiGliEroi(s));
+    if (p.sveglia) piomba(s, eventi, Math.random, H); // il capo arriva con lo scopo, non per una scelta
     if (p.quiete) ritirano(s);
     const porta = p.apre && e.porte.find((q) => q.id === p.apre && !q.aperta); // si apre da sola: chi è a terra davanti alla soglia non deve bloccare gli altri
     if (porta) spalanca(s, porta, eventi, Math.random, H);
@@ -254,6 +255,7 @@
       if (!q) { e.agguato.push(c); return; }
       c.x = q.x; c.y = q.y;
       entra(s, c, rng);
+      c.capo5 = true;
       if (a.posa) c.sveglio = s.round;
       FE.avvisa(s, 'paura', c.nome, a.testo);
       H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: a.parola, testo: a.testo });
@@ -831,6 +833,7 @@
     const e = s.esplora, vivi = eroi(s);
     RO.cadono(s, eventi, H);
     for (const c of vivi) { c.mancata = null; if (!solo(s, c, 1)) FE.conta(c, 'vicino'); if (vivi.length > 1 && solo(s, c)) FE.conta(c, 'solo'); }
+    suona(s, eventi, rng, H);
     spingono(s, eventi, rng, H);
     for (const c of lista(s)) delete c.colto;
     spaventa(s, eventi, rng, H);
@@ -850,7 +853,8 @@
     } else if (x) succede(s, x, eventi, rng, H);
     for (const c of lista(s)) { delete c.fissa; if (c.lato !== 'pg' && c.stato === 'attivo') sceglieVoglia(s, c, rng); }
     if (pausa(s)) { const q = pausa(s); e.detto = { giro: s.round, testo: q.inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'pausa', testo: q.inizia }); }
-    if (!incombe(s)) annuncia(s, rng); // un annuncio solo per volta: quando sta per succedere una cosa grossa il resto tace
+    if (corno(s)) { e.detto = { giro: s.round, testo: corno(s).inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'corno', testo: corno(s).inizia }); }
+    else if (!incombe(s)) annuncia(s, rng); // un annuncio solo per volta: quando sta per succedere una cosa grossa il resto tace
   }
   /* ---- Chi cerca: ogni mostro ha una voglia dichiarata, valida fino alla prossima fase. Il bersaglio si ricalcola a ogni passo degli eroi ---- */
   const VOTI = {
@@ -879,6 +883,25 @@
     if (!c || c.lato !== 'pg' || !tace(s)) return;
     s.esplora.desti = s.round;
     H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'vi sentono', testo: pausa(s).rotta.replace('{eroe}', c.nome) });
+  }
+  /* «corno»: ogni tanti giri, a fine giro, il luogo chiama. Chi è solo e non è accanto a una lampada accesa gli va incontro: niente danno, solo passi.
+     Lo si sa dall'inizio del giro. In uno solo contano le lampade, o la lanterna che si porta in mano */
+  const corno = (s, giro = s.round) => { const q = attivoQui(s) && !calmo(s) && luogo(s).corno; return q && giro % q.ogni === 0 ? q : null; };
+  const alLume = (s, c) => Boolean(c.lume || c.torcia) || (luogo(s).arredi || []).some((q) => q.forma === 'lampione' && G.distanza(q, c) <= 1 && s.mappa.stanze[q.y][q.x] === stanzaDi(s, c) && !s.esplora.buie.includes(stanzaDi(s, c)));
+  const chiamati = (s, giro) => { const q = corno(s, giro); return q ? eroi(s).filter((c) => !CO.incapacitato(c) && !CO.ha(c, 'trattenuto') && solo(s, c, q.vicini) && !alLume(s, c)) : []; };
+  function suona(s, eventi, rng, H) {
+    const giro = s.round - 1, q = corno(s, giro), b = q && (lista(s).find((m) => m.lato !== 'pg' && m.capo5 && m.stato === 'attivo') || luogo(s).botola), vanno = chiamati(s, giro);
+    if (!q) return;
+    H.emetti(s, eventi, { tipo: 'luogo', fa: 'corno', testo: vanno.length ? q.suona : q.tutti });
+    const strada = G.raggiungibili(s.mappa, [], { id: '', x: b.x, y: b.y }, 99), quanto = (z) => { const v = strada.get(G.chiave(z.x, z.y)); return v ? v.costo : 99 + G.distanza(z, b); };
+    for (const c of vanno) {
+      const r = G.raggiungibili(s.mappa, lista(s), c, q.passi), celle = [...r.keys()].map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; }).sort((x, y) => quanto(x) - quanto(y) || r.get(G.chiave(x.x, x.y)).costo - r.get(G.chiave(y.x, y.y)).costo), z = celle[0];
+      if (!z || quanto(z) >= quanto(c)) continue;
+      const da = [c.x, c.y], via = G.percorso(r, z).map((o) => [o.x, o.y]);
+      c.x = z.x; c.y = z.y;
+      H.emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, da, via, testo: q.va.replace('{eroe}', c.nome) });
+      BA.calpesta(s, c, via, eventi, rng, H);
+    }
   }
   function umore(s, m, rng) {
     if (!attivoQui(s) || m.lato === 'pg') return 'attacca';
@@ -927,6 +950,7 @@
     const e = s.esplora, v = prossimo(s);
     if (tace(s)) return `${pausa(s).ora} · Allarme ${e.allarme}`;
     if (pausa(s, s.round + 1)) return `Allarme ${e.allarme}: ${pausa(s, s.round + 1).prima}`;
+    if (corno(s)) { const l = chiamati(s), q = corno(s); return `${q.ora}: ${l.length ? `${l.length > 2 ? `in ${l.length}` : l.map((c) => c.nome).join(' e ')} ${l.length > 1 ? 'sono soli e risponderanno' : 'è solo e risponderà'}` : q.nessuno} · Allarme ${e.allarme}`; }
     if (!v) return `Allarme ${e.allarme}`;
     const x = annunciato(s);
     if (x) return `Allarme ${e.allarme}. A fine giro: ${x.prima}`;
@@ -997,7 +1021,7 @@
     return out;
   }
   const avvisa = (s, tipo, titolo, testo) => { const l = s.esplora.avvisi || []; s.esplora.avvisi = [...l, { n: l.length ? l.at(-1).n + 1 : 1, tipo, titolo, testo }].slice(-4); };
-  const SQ_ESPLORA5E = { pausa, tace, rompe, migliore, proponi, contesto, caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, posa, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, COLPO, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
+  const SQ_ESPLORA5E = { corno, chiamati, pausa, tace, rompe, migliore, proponi, contesto, caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, posa, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, COLPO, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
   if (isNode) module.exports = SQ_ESPLORA5E;
   else root.SQ_ESPLORA5E = SQ_ESPLORA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
