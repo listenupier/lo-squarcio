@@ -1685,7 +1685,7 @@ function datiImpostazioni(){
  d.suoni={accesi:SFX.on,volumi:Object.fromEntries(['effetti','ambiente','musica'].map(k=>[k,SFX.volume(k)])),scossa:!!window.SQ_DADO3D?.scossaAttiva?.(),tavolo:s&&!NET.LOCALE?{uno:!!(altro||s.altoparlante===DEV),altro:altro&&nomeTelefono(altro)}:null};
  d.account=HA_CONTO?{entrato:entrato(),nome:CONTO?.utente?.nome||''}:null;
  if(AIGM)d.master={attivo:!!getGeminiKey(),html:chiaveBox(true)};
- d.gioco={installa:!!SQ_APP.modo?.(),copia:!!s&&host(),come:comeSiGioca(),aperto:APP.aperti.has('im_come'),versione:window.SQ_VERSIONE?.v?new Date(window.SQ_VERSIONE.v).toLocaleDateString('it-IT')==='Invalid Date'?String(window.SQ_VERSIONE.v):new Date(window.SQ_VERSIONE.v).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):''};
+ d.gioco={installa:!!SQ_APP.modo?.(),copia:!!s&&host(),come:comeSiGioca(),aperto:APP.aperti.has('im_come'),versione:SQ_IMPOSTAZIONI.versione(window.SQ_VERSIONE?.v)};
  return d;
 }
 let impHtml='';

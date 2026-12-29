@@ -46,7 +46,7 @@ ${interruttore('data-u="toggle_scossa"', 'Scuoti il telefono per tirare i dadi',
     master: (m) => `<h3>${m.attivo ? 'Il Master IA è attivo' : 'Il Master IA è spento'}</h3><p>${m.attivo ? 'Parla, risponde e muove i capi.' : 'Si gioca lo stesso, con risposte più semplici.'} La chiave serve solo a chi tiene la partita e resta su questo telefono.</p>${m.html}`,
     gioco: (g) => `${g.installa ? `<h3>Installa il gioco</h3><p>Si apre a tutto schermo, come un'app.</p>${tasto('installa', 'Installa')}` : ''}
 ${g.copia ? `<h3>Copia del salvataggio</h3><p>Un testo da incollare su un altro telefono, in «Carica un salvataggio». Con un account non serve.</p>${tasto('copiasave', 'Copia il salvataggio')}` : ''}
-<details data-k="im_come" ${g.aperto ? 'open' : ''}><summary>Come si gioca</summary>${g.come}</details>${g.versione ? `<p>Versione ${e(g.versione)}</p>` : ''}`,
+<details data-k="im_come" ${g.aperto ? 'open' : ''}><summary>Come si gioca</summary>${g.come}</details>${g.versione ? `<p>Versione del ${e(g.versione)}</p>` : ''}`,
   };
 
   function vista(d, scelta) {
@@ -60,7 +60,13 @@ ${g.copia ? `<h3>Copia del salvataggio</h3><p>Un testo da incollare su un altro 
   const RICARICO = 60000;
   const ricaricoFresco = (t, ora = Date.now()) => t > 0 && ora - t >= 0 && ora - t < RICARICO;
 
-  const M = { vista, voci, ricaricoFresco, NOMI };
+  /* la versione pubblicata è l'ora di uscita in UTC (AAAAMMGGhhmmss): si legge come data */
+  function versione(v) {
+    const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v || '');
+    return m ? new Date(Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5])).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : String(v || '');
+  }
+
+  const M = { vista, voci, ricaricoFresco, versione, NOMI };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else root.SQ_IMPOSTAZIONI = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

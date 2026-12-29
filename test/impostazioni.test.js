@@ -28,3 +28,6 @@ test('si torna al tavolo da soli solo subito dopo un ricarico', () => {
   assert.equal(I.ricaricoFresco(ora - 61000, ora), false);
   for (const t of [0, NaN, ora + 5000]) assert.equal(I.ricaricoFresco(t, ora), false);
 });
+test('la versione si legge come data; senza versione non si scrive niente', () => {
+  assert.match(I.versione('20261229113000'), /29 dicembre.*\d\d:30/); assert.equal(I.versione(undefined), '');
+});
