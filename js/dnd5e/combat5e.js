@@ -104,6 +104,27 @@
     while (j + 1 < s.ordine.length && eroe(s.creature[s.ordine[j + 1]])) j += 1;
     return j;
   }
+  /* L'ordine del giro che comincia, secondo la regola del tavolo (s.ordineTurni):
+     'caso' = gli eroi si scambiano i posti a sorte e giocano uno alla volta, i mostri restano al loro posto; 'insieme' = eroi vicini nello stesso momento.
+     Dove nessuno vi cerca non si fa la fila: lì sempre insieme. */
+  function giroNuovo(s, rng) {
+    s.insieme = s.ordineTurni === 'insieme' || ES.calmo(s);
+    if (s.insieme) { s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b])); return; }
+    const posti = s.ordine.map((id, i) => i).filter((i) => eroe(s.creature[s.ordine[i]])), chi = posti.map((i) => s.ordine[i]);
+    for (let i = chi.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [chi[i], chi[j]] = [chi[j], chi[i]]; }
+    posti.forEach((p, i) => { s.ordine[p] = chi[i]; });
+  }
+  // il primo giro: chi apre lo scontro è appena cambiato, il suo turno si prepara da capo
+  function primoGiro(s, rng = Math.random) {
+    const prima = s.ordine[0];
+    giroNuovo(s, rng);
+    if (s.ordine[0] === prima) return;
+    const c = attivo(s);
+    c.reazione = true;
+    c.schivata = false;
+    s.turno = nuovoTurno(c);
+    if (s.esplora && eroe(c)) dueAzioni(s.turno);
+  }
   // chi può agire adesso, il primo è l'attivo
   function blocco(s) {
     const c = attivo(s);
@@ -829,7 +850,8 @@
         s.idx = 0;
         s.round += 1;
         s.sospesi = null;
-        if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
+        if (s.ordineTurni) giroNuovo(s, rng);
+        else if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
         if (vinciSe(s, eventi, OB.fineGiro(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })))) return;
         if ((s.round - 1) % 2 === 0) SR.corrente(s, (testo) => emetti(s, eventi, { tipo: 'corrente', testo }));
         azioneTana(s, eventi, rng);
@@ -878,6 +900,7 @@
     const chi = attivo(s);
     const r = eseguiAzione(s, mossa, opts);
     if (r.ok && s.esplora && (mossa.tipo === 'attacca' || SR.rumorosa(mossa))) ES.rompe(s, chi, r.eventi, { emetti });
+    if (r.ok && s.esplora && mossa.tipo === 'muovi') ES.siMuove(s, chi, r.eventi, { emetti });
     if (r.ok && chi && SR.rumorosa(mossa, (chi.attacchi || []).find((a) => a.id === mossa.attacco) || (chi.attacchi || [])[0]) && SR.rumore(s, chi)) {
       emetti(s, r.eventi, { tipo: 'tratto', id: chi.id, parola: 'ti sentono', testo: `Hanno sentito ${chi.nome}: ora vanno da quella parte.` });
     }
@@ -1126,7 +1149,7 @@
     return t.azioni ? Math.floor((t.movimento || t.corsa) / moltiplicatoreMovimento(s, c)) : passiDisponibili(s, c);
   }
 
-  const SQ_COMBAT5E = { AZIONI, dueAzioni, passiVicini, infliggi, lanciata, creaScontro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, passiTotali, controllaFine };
+  const SQ_COMBAT5E = { AZIONI, dueAzioni, passiVicini, infliggi, lanciata, creaScontro, primoGiro, attivo, blocco, fineBlocco, conAttivo, passaA, azione, chiudi, vistoDa, cdManovra, passiDisponibili, passiTotali, controllaFine };
 
   if (isNode) module.exports = SQ_COMBAT5E;
   else root.SQ_COMBAT5E = SQ_COMBAT5E;

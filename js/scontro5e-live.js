@@ -22,15 +22,31 @@
   const ES = () => req('./dnd5e/esplora5e.js', 'SQ_ESPLORA5E');
   const MAP = () => req('./mapgen.js', 'SQ_MAPGEN');
 
-  const TEMPO_TURNO = 90000;
-  // in tanti si aspetta meno chi è distratto: dopo questo tempo il personaggio si difende e passa
-  const tempoTurno = (n) => (n >= 5 ? 60000 : TEMPO_TURNO);
+  const RIPRESA = 1800000; // una partita ripresa dopo mezz'ora: l'orologio riparte
   // eroi che giocano insieme: si pensa nello stesso momento, quindi bastano 20 secondi in più a testa
   const PER_COMPAGNO = 20000;
   const TEMPO_ENIGMA = 45000; // quanto resta almeno, sul turno, dopo ogni mossa a un rompicapo
   const TEMPO_LENTO = 30000; // chi ha già lasciato scadere un turno senza fare niente
   const RIENTRO = 10000, RITMO_ASSENTE = 1500; // chi si stacca: tempo per rientrare, poi ritmo delle mosse automatiche
-  const INSIEME_DA = 5;
+  /* Le regole del tavolo: le sceglie chi ospita, valgono per tutti e viaggiano con la partita (S.regole). La pagina delle impostazioni si disegna da qui. */
+  const REGOLE = {
+    tempoTurno: { titolo: 'Tempo per turno', nota: 'Quando scade ti difendi e passi.', voci: [{ v: 0, n: 'Senza tempo' }, { v: 30, n: '30 secondi' }, { v: 45, n: '45 secondi' }, { v: 60, n: '1 minuto' }, { v: 90, n: '1 minuto e mezzo' }, { v: 120, n: '2 minuti' }] },
+    ordineTurni: { titolo: 'Chi gioca prima', nota: 'Cambia dal round dopo. Nei luoghi tranquilli ci si muove sempre insieme.', voci: [{ v: 'caso', n: 'A caso, ogni round' }, { v: 'insieme', n: 'Tutti insieme' }] }
+  };
+  const voceDi = (k, v) => Object.hasOwn(REGOLE, k) && REGOLE[k].voci.some((x) => x.v === v);
+  // quello che vale adesso: la scelta di chi ospita, o il valore di partenza (da soli nessuno aspetta: niente tempo)
+  function regola(S, k) {
+    const v = S && S.regole && S.regole[k];
+    if (voceDi(k, v)) return v;
+    return k === 'ordineTurni' ? 'caso' : k === 'tempoTurno' ? ((S && S.membri) || []).length > 1 ? 60 : 0 : undefined;
+  }
+  function cambiaRegola(S, k, v) {
+    if (!voceDi(k, v)) return 'Regola sconosciuta';
+    S.regole = { ...S.regole, [k]: v };
+    const st = S.combat5e;
+    if (st && st.scontro && k === 'tempoTurno') { st.turnoT = Date.now(); delete st.lenti; } // acceso a metà turno: nessuno si trova già scaduto
+    return null;
+  }
   // in tanti la stanza si allarga (di lato: il telefono sta in orizzontale)
   const misuraMappa = (n, cols, rows) => (n >= 5 ? { cols: cols + 2, rows: rows < 8 ? rows + 1 : rows } : { cols, rows });
   const MAX_LOG = 40;
@@ -197,7 +213,8 @@
     if (luogo) for (const c of creature) c.sveglio = ES().PRONTI + (c.sveglio || 0);
     st.scontro = CB().creaScontro({ mappa, creature, rng });
     if (luogo) { st.scontro.esplora = esplora; for (const t of [...ES().ricorda(st.scontro, (S.c && S.c.segni) || {}), ...((va && va.richiami) || [])]) { st.log.push(t); ES().avvisa(st.scontro, 'stanza', 'Quello che avete fatto', t); } CB().dueAzioni(st.scontro.turno); }
-    st.scontro.insieme = attivi.length >= INSIEME_DA || !!luogo; // in un luogo a stanze tutto il gruppo si muove insieme, in qualunque numero
+    st.scontro.ordineTurni = regola(S, 'ordineTurni');
+    CB().primoGiro(st.scontro, rng);
     OB().imposta(st.scontro, va);
     SR().imposta(st.scontro);
     BE().incontra(S, st.scontro);
@@ -363,6 +380,7 @@
     const chi = chiAgisce(S, s, dev) || (ctx.master ? att.id : null);
     if (!chi) return 'Non è il tuo turno';
     if (st.lenti) delete st.lenti[chi];
+    s.ordineTurni = regola(S, 'ordineTurni');
     const rng = rngDi(st);
     const demo = demoDi(st, dev);
     if (chi !== att.id) DEMO().aggiungiLog(demo, CB().passaA(s, chi, { rng }).eventi);
@@ -391,15 +409,17 @@
   /* quanto si aspetta il turno in corso: meno se chi manca ha già lasciato scadere il turno prima */
   function limite(S) {
     const st = S.combat5e, s = st.scontro, b = CB().blocco(s);
-    if (b.length && b.every((id) => st.lenti && st.lenti[id])) return TEMPO_LENTO;
-    const eroi = Object.values(s.creature).filter((c) => c.lato === 'pg' && !c.alleato).length;
-    return tempoTurno(eroi) + PER_COMPAGNO * (Math.max(1, st.turnoN || 1) - 1);
+    const tempo = regola(S, 'tempoTurno') * 1000;
+    if (!tempo) return Infinity; // chi si stacca lo gioca comunque il gioco (tick)
+    if (b.length && b.every((id) => st.lenti && st.lenti[id])) return Math.min(tempo, TEMPO_LENTO);
+    return tempo + PER_COMPAGNO * (Math.max(1, st.turnoN || 1) - 1);
   }
 
   // Dopo 90 secondi (60 da cinque giocatori in su) il PG di turno fa Schivata e passa (come nel vecchio combattimento)
   function tick(S, ora = Date.now()) {
     const st = pronto(S);
     if (!st || st.scontro.finito) return 'nulla';
+    st.scontro.ordineTurni = regola(S, 'ordineTurni');
     const k = chiaveTurno(st);
     if (st.turnoK !== k) {
       segnaTurno(st, ora);
@@ -419,7 +439,7 @@
       return null;
     }
     // salvataggio ripreso dopo una lunga pausa: l'orologio riparte, nessuno perde il turno
-    if (ora - st.turnoT > TEMPO_TURNO * 20) { st.turnoT = ora; return null; }
+    if (ora - st.turnoT > RIPRESA) { st.turnoT = ora; return null; }
     const att = CB().attivo(st.scontro);
     if (!att || att.lato !== 'pg') return 'nulla';
     const eroi = Object.values(st.scontro.creature).filter((c) => c.lato === 'pg' && !c.alleato).length;
@@ -523,7 +543,7 @@
     return v;
   }
 
-  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, trattiInCampo, TEMPO_TURNO, tempoTurno, limite, RIENTRO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
+  const SQ_LIVE5E = { stimaXp, tempra, presagio, freno, trattiInCampo, REGOLE, regola, cambiaRegola, limite, RIENTRO, XP_PER_GS, xpPerGs, puoUsare, avvia, applica, tick, finito, riportaNeiPg, vista, pronto, rngDi };
 
   if (isNode) module.exports = SQ_LIVE5E;
   else root.SQ_LIVE5E = SQ_LIVE5E;

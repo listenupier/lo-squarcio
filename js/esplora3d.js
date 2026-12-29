@@ -276,6 +276,19 @@
       c.ramo([x, 0.38, z - 0.08], [x, 0.78, z - 0.08], 0.13, 0.08, CARTA); c.palla(x, 0.86, z - 0.08, 0.08, OSSO, 1.15); for (const g of [-1, 1]) c.ramo([x + g * 0.07, 0.72, z - 0.06], [x + g * 0.17, 0.52, z + 0.04], 0.035, 0.026, OSSO);
       const era = c.acceso; for (const g of [-0.28, 0.27]) { const h = 0.1 + r() * 0.12; c.ramo([x + g, 0.38, z + 0.06], [x + g, 0.38 + h, z + 0.06], 0.035, 0.03, CARTA); c.acceso = c.spento ? 0 : 255; c.palla(x + g, 0.43 + h, z + 0.06, 0.028, CARTA, 1.7); c.acceso = era; }
     },
+    /* capitolo 6: il letto di legno chiaro, il telaio con i fili bianchi */
+    letto(c, x, z, r) {
+      for (const [a, h] of [[-0.42, 0.72], [0.42, 0.46]]) { c.blocco(x, 0.1, z + a, 0.8, h - 0.1, 0.07, OSSO, 0, 0.03); for (const g of [-0.38, 0.38]) { c.ramo([x + g, 0, z + a], [x + g, h + 0.06, z + a], 0.04, 0.035, OSSO); c.palla(x + g, h + 0.08, z + a, 0.05, OSSO); } }
+      c.blocco(x, 0.16, z, 0.74, 0.18, 0.8, TELA, 0, 0.05); c.blocco(x, 0.32, z - 0.26, 0.5, 0.12, 0.22, CARTA, (r() - 0.5) * 0.3, 0.05); c.blocco(x, 0.3, z + 0.12, 0.8, 0.1, 0.52, CARTA, 0, 0.05);
+      c.blocco(x, 0.36, z - 0.1, 0.78, 0.07, 0.12, STOFFA, 0, 0.03);
+    },
+    telaio(c, x, z, r, l) {
+      const w = l || 1; for (const g of [-1, 1]) { c.ramo([x + g * (w / 2 - 0.08), 0, z - 0.2], [x + g * (w / 2 - 0.08), 1.3, z - 0.2], 0.055, 0.045, LEGNO2); c.blocco(x + g * (w / 2 - 0.08), 0, z - 0.1, 0.12, 0.08, 0.5, LEGNO2, 0, 0.02); }
+      for (const h of [0.18, 1.24]) c.ramo([x - w / 2 + 0.02, h, z - 0.2], [x + w / 2 - 0.02, h, z - 0.2], 0.05, 0.05, LEGNO);
+      const era = c.acceso; c.acceso = 90; for (let k = 0, n = Math.round(w * 9); k < n; k++) { const a = x - w / 2 + 0.16 + k * (w - 0.32) / (n - 1), giu = Math.abs(k - n / 2) < 1.6 ? 0.62 + r() * 0.2 : 0.18; c.ramo([a, 1.24, z - 0.2], [a + (r() - 0.5) * 0.04, giu, z - 0.18], 0.013, 0.013, CARTA); }
+      for (let k = 0; k < 3; k++) c.ramo([x - w / 2 + 0.2 + k * 0.2, 0.2, z - 0.18], [x - w / 2 + 0.1 + k * 0.34, 0.02, z + 0.4], 0.012, 0.012, CARTA);
+      c.acceso = era; c.blocco(x, 0.5, z - 0.14, w * 0.7, 0.05, 0.05, LEGNO, 0, 0.02);
+    },
     argano(c, x, z) {
       for (const k of [-0.34, 0.34]) { c.blocco(x + k, 0, z, 0.12, 0.72, 0.5, LEGNO2, 0, 0.03); c.blocco(x + k, 0, z, 0.18, 0.1, 0.74, LEGNO, 0, 0.03); }
       c.blocco(x, 0.44, z - 0.14, 0.62, 0.28, 0.28, LEGNO, 0, 0.1); for (let k = -0.24; k < 0.28; k += 0.08) c.blocco(x + k, 0.42, z - 0.14, 0.05, 0.33, 0.33, FERRO, 0, 0.12);
@@ -461,6 +474,11 @@
       g.fillStyle = '#060b0e'; g.fillRect(0, 0, w, h);
       for (let k = 0; k < (w * h) / (u * u) * 2; k++) { g.strokeStyle = `rgba(120,170,176,${0.1 + r() * 0.25})`; g.lineWidth = u * 0.02; g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.quadraticCurveTo(x + u * 0.15, y - u * 0.05, x + u * 0.34, y); g.stroke(); }
       const a = u / 3; for (let y = 0; y < h; y += a) for (let x = -r() * u * 2; x < w; ) { const l = u * (1.6 + r() * 1.5), s = r() * 0.07 * u; g.fillStyle = ['#8f7f68', '#7b6d5b', '#a08c70', '#6c6255'][Math.floor(r() * 4)]; g.fillRect(x + u * 0.03, y + s, l - u * 0.06, a * 0.82); for (let k = 0; k < 4; k++) riga(g, x + r() * l, y + s + r() * a * 0.8, x + r() * l, y + s + r() * a * 0.8, 'rgba(24,16,10,.4)', u * 0.018); g.fillStyle = 'rgba(12,8,6,.8)'; g.fillRect(x + u * 0.08, y + s + a * 0.34, u * 0.035, u * 0.035); g.fillRect(x + l - u * 0.12, y + s + a * 0.34, u * 0.035, u * 0.035); x += l; }
+    } },
+    /* le stesse assi della locanda, viste sotto un braccio d'acqua chiara: la luce fa la rete */
+    sommerso: { base: '#4f7d84', segna(g, r, w, h, u) {
+      const a = u / 3; for (let y = 0; y < h; y += a) { g.fillStyle = `rgba(${r() < 0.6 ? '10,34,44' : '190,226,214'},${0.06 + r() * 0.2})`; g.fillRect(0, y, w, a); riga(g, 0, y, w, y, 'rgba(6,24,32,.55)', u * 0.025); }
+      for (let k = 0; k < (w * h) / (u * u) * 5; k++) { const x = r() * w, y = r() * h, q = u * (0.18 + r() * 0.3); g.strokeStyle = `rgba(206,246,238,${0.12 + r() * 0.3})`; g.lineWidth = u * (0.02 + r() * 0.03); g.beginPath(); for (let i = 0; i <= 6; i++) { const b = i / 6 * 6.28, d = q * (0.75 + 0.25 * Math.sin(b * 3 + x)); g[i ? 'lineTo' : 'moveTo'](x + Math.cos(b) * d, y + Math.sin(b) * d * 0.7); } g.stroke(); }
     } },
     melma: { base: '#4c6250', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 9; k++) { g.fillStyle = r() < 0.6 ? `rgba(6,12,8,${0.2 + r() * 0.5})` : `rgba(150,190,96,${r() * 0.34})`; macchia(g, r() * w, r() * h, u * (0.1 + r() * 0.42)); } for (let k = 0; k < 9; k++) { let x = r() * w, y = 0; for (let i = 0; i < 9; i++) { const X = x + (r() - 0.5) * u * 0.4, Y = y + h / 9 * (0.6 + r() * 0.8); riga(g, x, y, X, Y, 'rgba(120,10,10,.55)', u * (0.05 + r() * 0.05)); x = X; y = Y; } } } }
   };
@@ -660,7 +678,7 @@
       ind.push(v, v + 1, v + 2, v, v + 2, v + 3);
     }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ind);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: onda, transparent: true, opacity: 0.66, depthWrite: false, toneMapped: false })); m.renderOrder = 1; m.frustumCulled = false; g.add(m);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: onda, color: l.chiara ? 0xd8fff0 : 0xffffff, transparent: true, opacity: l.chiara ? 0.4 : 0.66, depthWrite: false, toneMapped: false })); m.renderOrder = 1; m.frustumCulled = false; g.add(m);
   }
   function fuochi(THREE, mappa, l) {
     const g = new THREE.Group();

@@ -845,6 +845,7 @@
     for (const c of vivi) { c.mancata = null; if (!solo(s, c, 1)) FE.conta(c, 'vicino'); if (vivi.length > 1 && solo(s, c)) FE.conta(c, 'solo'); }
     suona(s, eventi, rng, H);
     sale(s, eventi, rng, H);
+    guarda(s, eventi, rng, H);
     if (s.finito) return;
     spingono(s, eventi, rng, H);
     for (const c of lista(s)) delete c.colto;
@@ -866,6 +867,7 @@
     for (const c of lista(s)) { delete c.fissa; if (c.lato !== 'pg' && c.stato === 'attivo') sceglieVoglia(s, c, rng); }
     if (pausa(s)) { const q = pausa(s); e.detto = { giro: s.round, testo: q.inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'pausa', testo: q.inizia }); }
     if (marea(s)) { e.detto = { giro: s.round, testo: luogo(s).marea.inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'marea', testo: luogo(s).marea.inizia }); }
+    if (sguardo(s)) { e.detto = { giro: s.round, testo: sguardo(s).inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'sguardo', testo: sguardo(s).inizia }); }
     if (corno(s)) { e.detto = { giro: s.round, testo: corno(s).inizia }; H.emetti(s, eventi, { tipo: 'luogo', fa: 'corno', testo: corno(s).inizia }); }
     else if (!incombe(s)) annuncia(s, rng); // un annuncio solo per volta: quando sta per succedere una cosa grossa il resto tace
   }
@@ -915,6 +917,23 @@
       H.emetti(s, eventi, { tipo: 'muovi', id: c.id, x: c.x, y: c.y, da, via, testo: q.va.replace('{eroe}', c.nome) });
       BA.calpesta(s, c, via, eventi, rng, H);
     }
+  }
+  /* «sguardo»: ogni tanti giri il luogo guarda. Chi in quel giro fa un passo di sua volontà è visto: perde Eco, e l'allarme sale di uno in tutto.
+     Chi resta dov'è (e può colpire, cercare, aprire) riprende un po' di Eco. Essere spinti o tirati non conta */
+  const sguardo = (s, giro = s.round) => { const q = attivoQui(s) && !calmo(s) && luogo(s).sguardo; return q && giro % q.ogni === 0 ? q : null; };
+  function siMuove(s, c, eventi, H) { // un passo di un eroe (combat5e.js)
+    if (!c || c.lato !== 'pg' || !sguardo(s) || c.visto === s.round) return;
+    c.visto = s.round;
+    H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'visto', testo: sguardo(s).visto.replace('{eroe}', c.nome) });
+  }
+  function guarda(s, eventi, rng, H) {
+    const giro = s.round - 1, q = sguardo(s, giro);
+    if (!q) return;
+    const mossi = eroi(s).filter((c) => c.visto === giro), fermi = eroi(s).filter((c) => c.visto !== giro && !CO.incapacitato(c));
+    H.emetti(s, eventi, { tipo: 'luogo', fa: 'sguardo', testo: mossi.length ? q.trova : q.passa });
+    for (const c of fermi) if (Number.isFinite(c.san)) c.san = Math.min(c.sanMax || c.san, c.san + q.riposo);
+    if (mossi.length) s.esplora.allarme += 1;
+    for (const c of mossi) if (Number.isFinite(c.san)) { H.emetti(s, eventi, { tipo: 'orrore', id: c.id, persa: q.san, parola: `−${q.san} Eco`, testo: q.paga.replace('{eroe}', c.nome) }); FE.perdi(s, c, q.san, eventi, rng, H); }
   }
   /* «marea»: ogni tanti giri l'acqua prende la stanza dopo, nell'ordine scritto nel luogo. Dove c'è l'acqua si cammina a metà e a fine giro il freddo toglie Vita;
      chi suona la campana la fa scendere di una stanza, una volta per giro, e si fa sentire. Dove si è in quiete non sale */
@@ -982,6 +1001,8 @@
     const e = s.esplora, v = prossimo(s);
     if (tace(s)) return `${pausa(s).ora} · Allarme ${e.allarme}`;
     if (pausa(s, s.round + 1)) return `Allarme ${e.allarme}: ${pausa(s, s.round + 1).prima}`;
+    if (sguardo(s)) return `${sguardo(s).ora} · Allarme ${e.allarme}`;
+    if (sguardo(s, s.round + 1)) return `${sguardo(s, s.round + 1).prima} · Allarme ${e.allarme}`;
     if (marea(s)) { const k = marea(s); return `A fine giro l'acqua ${e.scoperte.includes(k) ? `entra: ${minuscola(luogo(s).stanze[k].nome)}` : 'prende un\'altra stanza'} · Allarme ${e.allarme}`; }
     if (corno(s)) { const l = chiamati(s), q = corno(s); return `${q.ora}: ${l.length ? `${l.length > 2 ? `in ${l.length}` : l.map((c) => c.nome).join(' e ')} ${l.length > 1 ? 'sono soli e risponderanno' : 'è solo e risponderà'}` : q.nessuno} · Allarme ${e.allarme}`; }
     if (!v) return capoCaduto(s) ? 'Il peggio è caduto: nessuno vi mette più fretta' : `Allarme ${e.allarme}`;
@@ -1024,7 +1045,7 @@
   function vista(s) {
     if (!s.esplora) return null;
     const e = completa(s.esplora), L = luogo(s), v = calmo(s) ? null : prossimo(s), b = (v && v.da) || L.botola;
-    return { nome: L.nome, calmo: calmo(s), gente: gente(s), scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), sommerse: sommerse(s), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), gonfi: e.gonfi.filter((f) => scoperta(s, f.x, f.y)), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
+    return { nome: L.nome, calmo: calmo(s), gente: gente(s), scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), sommerse: sommerse(s).concat(L.velo || []), chiara: Boolean(L.velo), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), gonfi: e.gonfi.filter((f) => scoperta(s, f.x, f.y)), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
       porte: e.porte.map((p) => ({ id: p.id, x: p.x, y: p.y, coricata: p.coricata, aperta: p.aperta, sbarrata: Boolean(p.sbarrata), segnata: versoSegnato(s) === p.id, vista: visibilePorta(s, p), serrata: Boolean(serratura(s, p)) })),
       cose: cose(s).map((o) => ({ id: o.id, tipo: o.volto ? 'persona' : o.tipo, corpo: Boolean(o.volto), celle: o.celle, segnato: Boolean(o.segnato || (o.tipo === 'meta' && o.pronta)) })),
       botola: b && scoperta(s, b.x, b.y) ? { x: b.x, y: b.y, acceso: Boolean(v && incombe(s) && v.fa === 'arrivo') } : null };
@@ -1054,7 +1075,7 @@
     return out;
   }
   const avvisa = (s, tipo, titolo, testo) => { const l = s.esplora.avvisi || []; s.esplora.avvisi = [...l, { n: l.length ? l.at(-1).n + 1 : 1, tipo, titolo, testo }].slice(-4); };
-  const SQ_ESPLORA5E = { marea, sommerse, bagna, corno, chiamati, pausa, tace, rompe, migliore, proponi, contesto, caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, posa, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, COLPO, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
+  const SQ_ESPLORA5E = { sguardo, siMuove, marea, sommerse, bagna, corno, chiamati, pausa, tace, rompe, migliore, proponi, contesto, caduto, accorcia, daProteggere, avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, posa, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, COLPO, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
   if (isNode) module.exports = SQ_ESPLORA5E;
   else root.SQ_ESPLORA5E = SQ_ESPLORA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

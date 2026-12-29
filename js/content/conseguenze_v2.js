@@ -35,6 +35,7 @@ const TESTI=[
  {scena:'c05_biblioteca',req:{segno:'c04_piazza_taciuta'},testo:'«In piazza avete taciuto», dice, versando. «È la prima cosa sensata che leggo di voi.»'},
  {scena:'c06_sonno',req:{segno:'c05_prigioniero_ceduto'},testo:'In tutti i sogni, in un angolo, c\'è una gabbia vuota che dondola.'},
  {scena:'c06_sonno',req:{segno:'c05_prigioniero_salvato'},testo:'In tutti i sogni, in un angolo, un uomo con la camicia strappata tiene aperta una porta per voi.'},
+ {scena:'c07_sanita',req:{segno:'c06_nome_tenuto'},testo:'Il nome che avevate tenuto stretto a Corvenne lo ripetete adesso, a turno. È consumato ai bordi, come una moneta. Vale ancora.'},
  {scena:'c07_sanita',req:{segno:'c06_nome_perso'},testo:'Il nome che avevate lasciato andare a Corvenne non era l\'ultimo. Era il primo.'},
  {scena:'c08_lettura',req:{segno:'c04_nome_negato'},testo:'Ysmera vi ha raggiunti da sola, tastando la roccia con la canna. «Non mi avete dato un nome», dice sedendosi. «Mi avete dato una ragione per seguirvi.»'},
  {scena:'c08_lettura',req:{segno:'c02_maestra_ascoltata'},testo:'«Qualcuno, una volta, mi ha chiesto che cosa volevo», dice la voce. «Gli ho dato questo.»'},

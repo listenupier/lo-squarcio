@@ -104,7 +104,7 @@ const PERSONA = (seme) => {
       if (qui.some((o) => o.tipo !== 'porta')) break; // gli serve un'azione del prossimo giro: aspetta lì, non va avanti e indietro
       /* una porta può sbattere alle spalle: se sei tocchi non lo muovono, quella meta è chiusa fuori e si passa alla prossima */
       const prova = (q) => `ferma${s.round}${me.x},${me.y}${q.tipo}${q.id}`, o = gruppo.filter((q) => !qui.includes(q) && ciSiArriva(q) && (gia[prova(q)] || 0) < 6).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
-      if (o && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) {
+      if (o && !(E5.sguardo(s) && dado(3, 'fermo' + g)) && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) { // quando il luogo guarda due su tre si ricordano di stare fermi
         /* un arrivo è una zona: si va sulla sua casella libera più vicina, un passo alla volta se è lontana */
         const libera = o.tipo === 'arrivo' && o.celle.filter((c) => !Object.values(s.creature).some((x) => x.x === c.x && x.y === c.y)).sort((q, r) => G.distanza(q, me) - G.distanza(r, me))[0];
         const c = libera ? mv.find((q) => q.x === libera.x && q.y === libera.y) || mv.slice().sort((q, r) => lungo(q, libera) - lungo(r, libera))[0] : o.celle[0];

@@ -244,6 +244,7 @@
     const s = demo.scontro, c = CB.attivo(s);
     if (s.finito || !c || c.lato !== 'pg' || c.alleato) return;
     const fai = (m) => {
+      if (m.tipo === 'muovi' && s.esplora && ES.sguardo(s)) return false; // quando il luogo guarda si resta dove si è
       const r = CB.azione(s, m, { rng }); aggiungiLog(demo, r.eventi);
       const p = r.ok && !s.finito && CB.attivo(s) === c && GU.consiglia(s, c); // un colpo pieno non si spreca
       if (p) aggiungiLog(demo, CB.azione(s, { tipo: 'pieno', id: p }, { rng }).eventi);

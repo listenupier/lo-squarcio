@@ -19,9 +19,9 @@
   function ordine(sc) {
     if (!sc || !Array.isArray(sc.ordine)) return [];
     const vivo = (c) => c && c.stato !== 'morto' && (c.lato === 'pg' || c.stato === 'attivo');
-    const n = sc.ordine.length, posti = [];
+    const n = sc.ordine.length, posti = [], fin = sc.ordineTurni === 'caso' ? n - sc.idx : n; // a caso: il round dopo non è ancora deciso
     let prima = -1;
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < fin; k++) {
       const i = (sc.idx + k) % n, c = sc.creature[sc.ordine[i]];
       if (!vivo(c)) continue;
       const u = posti[posti.length - 1];
@@ -36,6 +36,8 @@
   function prossimiEroi(sc) {
     if (!sc || sc.finito || !Array.isArray(sc.ordine)) return [];
     const n = sc.ordine.length, cr = (k) => sc.creature[sc.ordine[(sc.idx + k) % n]];
+    // a caso: si sa solo chi resta in questo round
+    if (sc.ordineTurni === 'caso' && !sc.insieme) return sc.ordine.slice(sc.idx + 1).filter((id) => eroe(sc.creature[id]) && sc.creature[id].stato === 'attivo').slice(0, 1);
     let k = 1;
     if (sc.insieme && eroe(cr(0))) while (sc.idx + k < n && eroe(cr(k))) k++;
     const out = [];

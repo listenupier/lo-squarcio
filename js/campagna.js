@@ -634,12 +634,16 @@ function risolvi(S){
 
 /* ---------- unico ingresso: azioni dei giocatori + ticchettio dell'host ---------- */
 const TEMPO_VOTO=45000,TEMPO_TURNO=90000;C.TEMPO_VOTO=TEMPO_VOTO;
+const L5R=()=>node?require('./scontro5e-live.js'):root.SQ_LIVE5E;
+C.regola=(S,k)=>L5R().regola(S,k);Object.defineProperty(C,'REGOLE',{get:()=>L5R().REGOLE});
 C.applica=(S,a,ctx)=>{
  if(!S.c)return SQ.applica(S,a,ctx);
  const c=S.c,p=a.pid?S.pgs[a.pid]:null,mio=p&&p.owner===ctx.dev;
  const r=(()=>{switch(a.type){
  /* nella stessa stanza bastano i suoni di un telefono: on = questo, altrimenti di nuovo tutti */
  case 'altoparlante':{if(!ctx.dev)return 'Telefono sconosciuto';S.altoparlante=a.on?ctx.dev:null;return}
+ /* le regole del tavolo (tempo per turno, ordine degli eroi): solo chi ospita */
+ case 'regola':{if(S.ospite&&ctx.dev!==S.ospite)return 'Lo cambia chi ospita';return L5R().cambiaRegola(S,a.k,a.v)||undefined}
  /* da = la scena in cui si è toccata la scelta: in tanti, un tocco arrivato tardi non deve valere per la scena dopo */
  case 'voto':{if(!mio||p.stato!=='ok')return 'Non puoi votare';if(a.da&&(a.da!==c.scena||c.esito))return 'Gli altri hanno già scelto';const v=C.votazione(S);if(!v||!['scena','strada','riposo'].includes(v.tipo))return 'Niente da votare';
   if(v.tipo==='scena'&&!C.scelte(S,C.scena(S)).some(o=>o.i===a.v))return 'Scelta non valida';
