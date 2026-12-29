@@ -94,6 +94,7 @@
   }
   /* cosa segnare sulla mappa: le caselle da raggiungere, o quella di chi conta */
   function segni(s) {
+    if (s.esplora) return ES().arrivo(s);
     const o = s.obiettivo;
     if (s.finito || !o || o.perso) return [];
     if (o.tipo === 'raggiungi') return o.celle;

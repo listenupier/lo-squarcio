@@ -22,6 +22,7 @@
   // vita e danno in più dei nemici in un luogo a stanze, per numero di eroi (tarato con le simulazioni)
   const PESO = [null, { vita: 0.6, danno: 0.8 }, { vita: 2, danno: 2 }, { vita: 2.6, danno: 2.6 }, { vita: 3.2, danno: 3.2 }, { vita: 3.4, danno: 3.5 }];
   const FORZA = (n) => PESO[Math.min(PESO.length - 1, Math.max(1, n))];
+  const DEBOLE = 0.8;      // Vita che resta al capo quando si è scoperto dove colpirlo
   const VICINI = 3;        // entro quante caselle un compagno basta a non essere soli
   const QUASI = 5;         // una ricerca mancata di così poco si salva con un indizio; di più, con due
   const PAURA_ENTRO = 3;   // a quante caselle un mostro o una cosa ferma fanno paura
@@ -45,6 +46,7 @@
     const stanze = L.pianta.map((r) => [...r].map((k) => (/[a-z]/i.test(k) ? k.toLowerCase() : k)));
     const posti = [];
     stanze.forEach((r, y) => r.forEach((k, x) => { if (k === L.partenza && !celle[y][x]) posti.push({ x, y }); }));
+    if (L.inizio) posti.sort((p, q) => G.distanza(p, L.inizio) - G.distanza(q, L.inizio) || p.y - q.y || p.x - q.x); // da dove si comincia
     return { id: `luogo-${id}`, strato, cols, rows, celle, stanze, muri: [], luci: [], difficile: [], oggetti: [], spawnPg: posti, spawnMostri: [], partenza: 'stanza', bioma: 'luogo' };
   }
   function porteDi(mappa) {
@@ -56,23 +58,28 @@
     }));
     return out;
   }
+  /* ---- Gli scopi, uno dopo l'altro ---- */
+  const passiDiLuogo = (L) => L.passi || [{ tipo: 'pezzi' }];
+  const passo = (s) => passiDiLuogo(luogo(s))[s.esplora.passo || 0] || null;
+  const calmo = (s) => Boolean(s && s.esplora && luogo(s).calmo);
   /* quanti pezzi servono: di più in tanti, perché si cerca in più stanze insieme */
   const pezzi = (n) => (n >= 5 ? 4 : n >= 2 ? 3 : 2);
   const pesca = (l, rng) => l.splice(Math.floor(rng() * l.length), 1)[0];
   function stato(id, mappa, n, rng) {
-    const L = LUOGHI()[id], sacco = L.punti.map((p) => p.id), con = [];
-    while (con.length < pezzi(n)) {
+    const L = LUOGHI()[id], punti = L.punti || [], sacco = punti.map((p) => p.id), con = [], serve = passiDiLuogo(L).some((p) => p.tipo === 'pezzi') ? pezzi(n) : 0;
+    while (con.length < serve) {
       // mai due nella stessa stanza finché ce n'è un'altra: il gruppo deve poter scegliere come dividersi
-      const p = pesca(sacco, rng), st = (q) => { const z = L.punti.find((y) => y.id === q); return mappa.stanze[z.y][z.x]; };
+      const p = pesca(sacco, rng), st = (q) => { const z = punti.find((y) => y.id === q); return mappa.stanze[z.y][z.x]; };
       if (con.some((q) => st(q) === st(p)) && sacco.some((q) => !con.some((z) => st(z) === st(q)))) { sacco.unshift(p); continue; }
       con.push(p);
     }
     const enigmi = {};
     for (const q of L.enigmi || []) enigmi[q.id] = { tipo: q.tipi[Math.floor(rng() * q.tipi.length)], liv: q.liv + (n >= 5 ? 1 : 0), seme: 1 + Math.floor(rng() * 1e6), e: null, mani: {}, finito: false };
-    const e = { luogo: id, enigmi, scoperte: [L.partenza], porte: porteDi(mappa), serve: pezzi(n), trovati: 0, messi: 0, allarme: 0, ritmo: n >= 3 ? 0.85 : n === 1 ? 1.9 : 1, evento: 0, nascosti: {}, arrivi: [], indizi: 0, capito: !L.mistero, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [],
-      punti: L.punti.map((p) => ({ id: p.id, x: p.x, y: p.y, celle: celleDi(p), stanza: mappa.stanze[p.y][p.x], pieno: con.includes(p.id), fatto: false, meno: 0 })) };
+    const e = { luogo: id, enigmi, scoperte: [L.partenza], porte: porteDi(mappa), serve, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [], trovati: 0, messi: 0, allarme: 0, ritmo: n >= 3 ? 0.85 : n === 1 ? 1.9 : 1, evento: 0, nascosti: {}, arrivi: [], indizi: 0, capito: !L.mistero, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [],
+      punti: punti.map((p) => ({ id: p.id, x: p.x, y: p.y, celle: celleDi(p), stanza: mappa.stanze[p.y][p.x], pieno: con.includes(p.id), fatto: false, meno: 0 })) };
     e.roba = RO.sparge(L, mappa, e.punti, n, rng);
     e.varco = false;
+    e.avvisi = L.stanze[L.partenza].entra ? [{ n: 1, tipo: 'stanza', titolo: L.stanze[L.partenza].nome, testo: L.stanze[L.partenza].entra }] : [];
     return e;
   }
   /* dove aspetta un nemico: lontano dalle porte della sua stanza, mai sopra un altro */
@@ -83,7 +90,7 @@
     const lontane = celle.filter((c) => c.d >= 3), tra = lontane.length ? lontane : celle;
     return tra[Math.floor(rng() * tra.length)] || null;
   }
-  const quanti = (id, n) => LUOGHI()[id].quanti(n);
+  const quanti = (id, n) => (LUOGHI()[id].calmo ? 0 : LUOGHI()[id].quanti(n));
   const tana = (id, i) => { const t = LUOGHI()[id].tane; return t[i % t.length]; };
 
   /* ---- Scoprire ---- */
@@ -108,7 +115,7 @@
     delete e.nascosti[stanza];
     FE.avvisa(s, 'stanza', def.nome, '');
     H.emetti(s, eventi, { tipo: 'stanza', stanza, testo: def.entra });
-    if (luogo(s).meta.celle.some((q) => s.mappa.stanze[q.y][q.x] === stanza)) capisci(s, eventi, H);
+    if (luogo(s).meta && luogo(s).meta.celle.some((q) => s.mappa.stanze[q.y][q.x] === stanza)) capisci(s, eventi, H);
     for (const c of chi) { entra(s, c, rng); if (colti) c.colto = true; }
     if (chi.length && colti) H.emetti(s, eventi, { tipo: 'tratto', id: chi[0].id, parola: 'di sorpresa', testo: `${def.nome}: li avete sentiti prima voi. In questo giro non si muovono.` });
     else if (chi.length) H.emetti(s, eventi, { tipo: 'tratto', id: chi[0].id, parola: 'vi ha visti', testo: chi.length > 1 ? `${def.nome}: vi aspettavano in ${chi.length}.` : `${def.nome}: ${chi[0].nome} vi stava aspettando.` });
@@ -133,6 +140,59 @@
     H.emetti(s, eventi, { tipo: 'capito', testo: luogo(s).capito });
   }
 
+  /* uno scopo è fatto: si passa al prossimo, e dopo l'ultimo il luogo è vinto */
+  function avanti(s, eventi, H) {
+    const e = s.esplora;
+    e.passo = (e.passo || 0) + 1;
+    const p = passo(s);
+    if (!p) { if (!calmo(s)) FE.svela(s, eventi, H); H.vinci(s, eventi, luogo(s).vinto); return; }
+    e.capito = true;
+    if (p.annuncio) { FE.avvisa(s, 'capito', p.titolo || 'E adesso', p.annuncio); H.emetti(s, eventi, { tipo: 'capito', testo: p.annuncio }); }
+    if (p.allarme) e.allarme += p.allarme;
+    if (p.respiro != null && e.allarme > p.respiro) { // arrivati tardi, il tempo per l'ultimo scopo resta comunque
+      e.allarme = p.respiro;
+      H.emetti(s, eventi, { tipo: 'luogo', fa: 'respiro', testo: `Per un momento tutto tace: l'allarme scende a ${e.allarme}.` });
+    }
+    arrivati(s, eventi, H);
+  }
+  /* «arriva»: due eroi in piedi su tre dentro le caselle */
+  const quota = (s) => Math.max(1, Math.ceil(eroi(s).length * 2 / 3));
+  const dentro = (s, p) => eroi(s).filter((c) => p.celle.some((q) => q.x === c.x && q.y === c.y)).length;
+  /* «porta»: chi ha fatto l'ultima scelta ha la cosa in mano, e deve arrivarci anche lui. Se cade la raccoglie un altro */
+  const chiPorta = (s, p) => (p && p.porta && eroi(s).find((c) => c.id === s.esplora.porta)) || null;
+  const portato = (s, p) => { const c = chiPorta(s, p); return !c || p.celle.some((q) => q.x === c.x && q.y === c.y); };
+  function arrivati(s, eventi, H) {
+    const p = attivoQui(s) && passo(s);
+    if (p && p.tipo === 'arriva' && eroi(s).length && dentro(s, p) >= quota(s) && portato(s, p)) avanti(s, eventi, H);
+  }
+  /* le caselle da segnare sulla mappa, se le stanze sono scoperte */
+  const arrivo5 = (s) => { const p = attivoQui(s) && passo(s); return p && p.tipo === 'arriva' ? p.celle.filter((q) => s.esplora.scoperte.includes(s.mappa.stanze[q.y][q.x])) : []; };
+  /* ciò che una scelta o una risposta lascia. I premi si contano qui e si incassano solo se il luogo si vince */
+  function lascia(s, x) {
+    const f = s.esplora.frutti;
+    f.xp += x.xp || 0; f.lumite += x.lumite || 0;
+    if (x.segno && !f.segni.includes(x.segno)) f.segni.push(x.segno);
+  }
+  /* il capo del capitolo scende dov'è il suo posto, se una scelta l'ha svegliato */
+  function piomba(s, eventi, rng, H) {
+    const e = s.esplora, a = luogo(s).agguato;
+    for (const c of e.agguato.splice(0)) {
+      const q = vicinaLibera(s, a, s.mappa.stanze[a.y][a.x]);
+      if (!q) { e.agguato.push(c); return; }
+      c.x = q.x; c.y = q.y;
+      entra(s, c, rng);
+      FE.avvisa(s, 'paura', c.nome, a.testo);
+      H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: a.parola, testo: a.testo });
+    }
+  }
+  function vicinaLibera(s, b, k) {
+    const piene = new Set(lista(s).filter((o) => o.stato !== 'morto').map((o) => G.chiave(o.x, o.y)));
+    return [].concat(...s.mappa.celle.map((r, y) => r.map((_, x) => ({ x, y })))).filter((z) => G.libera(s.mappa, z.x, z.y) && s.mappa.stanze[z.y][z.x] === k && !piene.has(G.chiave(z.x, z.y)))
+      .sort((x, y) => G.distanza(x, b) - G.distanza(y, b))[0];
+  }
+  /* una via è di tutti, o solo di chi ha quella storia, razza o classe */
+  const viaPer = (s, c, v) => (!v.solo || Object.keys(v.solo).every((k) => c[k] === v.solo[k])) && (s.esplora.indizi >= (v.indizi || 0));
+
   /* ---- Mosse ---- */
   const attivoQui = (s) => Boolean(s.esplora && !s.finito);
   /* uno spazio è metà di quanto si fa con un'azione: due spazi per ogni Muoviti */
@@ -155,7 +215,7 @@
   const nemiciIn = (s, k) => lista(s).some((o) => o.lato !== 'pg' && o.stato === 'attivo' && stanzaDi(s, o) === k);
   /* le altre cose che si possono fare con un gesto, invece di colpire. Ognuna: chi può, adesso, e su che cosa */
   function gesti(s, c) {
-    if (!attivoQui(s) || !c || c.lato !== 'pg' || c.alleato) return [];
+    if (!attivoQui(s) || !c || c.lato !== 'pg' || c.alleato || calmo(s)) return [];
     const e = s.esplora, out = [], qui = stanzaDi(s, c), pericolo = incombe(s) || lista(s).some((o) => o.lato !== 'pg' && o.stato === 'attivo');
     for (const p of e.porte.filter((q) => accanto(c, [q]))) {
       if (!p.aperta && !p.origliata && oltre(s, p)) out.push({ tipo: 'origlia', id: p.id });
@@ -249,7 +309,7 @@
     if (mossa.tipo === 'enigma') { const o = !mossa.m && !mossa.indizio && cose(s).find((q) => q.id === mossa.id && q.tipo === 'enigma'); return Boolean(o && accanto(c, o.celle) && !passiDi(s, c, o.id)); } // solo mettersi al lavoro costa il gesto
     if (mossa.tipo !== 'esamina' && mossa.tipo !== 'parla') return gesti(s, c).some((g) => g.tipo === mossa.tipo && g.id === (mossa.id || ''));
     const o = cose(s).find((q) => q.id === mossa.id);
-    return Boolean(o && accanto(c, o.celle) && (o.tipo !== 'meta' || o.pronta) && (o.tipo !== 'scelta' || o.vie[mossa.via]) && (o.tipo === 'persona') === (mossa.tipo === 'parla'));
+    return Boolean(o && accanto(c, o.celle) && (o.tipo !== 'meta' || o.pronta) && (o.tipo !== 'scelta' || (o.vie[mossa.via] && viaPer(s, c, o.vie[mossa.via]))) && (o.tipo === 'persona') === (mossa.tipo === 'parla'));
   }
 
   /* ---- Persone e indizi ---- */
@@ -274,6 +334,7 @@
     else if (d.fa === 'indizio') prendiIndizio(s, c, eventi, H);
     else if (d.fa === 'calma') riprendi(s, c, eventi, H);
     else if (d.fa === 'cura') fascia(s, c, eventi, rng, H);
+    lascia(s, d);
     if (d.peso) FE.orrore(s, c, d.peso, 'chi parla', eventi, rng, H);
     if (d.allarme) allarma(s, d.allarme, c, eventi, H);
     return H.ok(eventi);
@@ -357,14 +418,14 @@
     if (!attivoQui(s)) return [];
     const e = s.esplora, L = luogo(s), out = [];
     for (const P of L.persone || []) if (e.scoperte.includes(s.mappa.stanze[P.y][P.x]) && domande(s, P).length) out.push({ id: P.id, tipo: 'persona', nome: P.nome, chi: P.chi, domande: domande(s, P), celle: celleDi(P) });
-    for (const p of e.punti) if (!p.fatto && e.scoperte.includes(p.stanza)) { const d = L.punti.find((q) => q.id === p.id); out.push({ id: p.id, tipo: 'punto', nome: d.nome, comando: `Esamina ${minuscola(d.nome)}`, celle: p.celle, segnato: Boolean(p.segnato), ab: d.ab, cd: d.cd - p.meno }); }
-    for (const q of L.scelte || []) if (!(e.scelti || {})[q.id] && e.scoperte.includes(s.mappa.stanze[q.y][q.x])) out.push({ id: q.id, tipo: 'scelta', nome: q.nome, testo: q.testo, vie: q.vie, celle: celleDi(q) });
+    for (const p of e.punti) if (!p.fatto && e.scoperte.includes(p.stanza)) { const d = L.punti.find((q) => q.id === p.id); if ((d.da || 0) > (e.passo || 0)) continue; out.push({ id: p.id, tipo: 'punto', nome: d.nome, comando: `Esamina ${minuscola(d.nome)}`, celle: p.celle, segnato: Boolean(p.segnato), ab: d.ab, cd: d.cd - p.meno }); }
+    for (const q of L.scelte || []) if (!(e.scelti || {})[q.id] && (q.da || 0) <= (e.passo || 0) && e.scoperte.includes(s.mappa.stanze[q.y][q.x])) out.push({ id: q.id, tipo: 'scelta', nome: q.nome, testo: q.testo, vie: q.vie, volto: Boolean(q.aspetto), segnato: (passo(s) || {}).id === q.id, celle: celleDi(q) });
     for (const q of L.enigmi || []) {
       const w = (e.enigmi || {})[q.id], p = q.porta && e.porte.find((z) => z.id === q.porta);
       if (w && !w.finito && (p ? !p.aperta && visibilePorta(s, p) : e.scoperte.includes(s.mappa.stanze[q.y][q.x]))) out.push({ id: q.id, tipo: 'enigma', nome: q.nome, rompicapo: w.tipo, dice: q.dice, ab: q.ab, cominciato: Boolean(w.e), celle: celleDi(q) });
     }
     const m = L.meta;
-    if (m.celle.some((q) => e.scoperte.includes(s.mappa.stanze[q.y][q.x]))) out.push({ id: m.id, tipo: 'meta', nome: m.nome, comando: m.comando, breve: `${e.messi} di ${e.serve} messi`, celle: m.celle, senza: m.senza, pronta: e.trovati > e.messi });
+    if (m && (passo(s) || {}).tipo === 'pezzi' && m.celle.some((q) => e.scoperte.includes(s.mappa.stanze[q.y][q.x]))) out.push({ id: m.id, tipo: 'meta', nome: m.nome, comando: m.comando, breve: `${e.messi} di ${e.serve} messi`, celle: m.celle, senza: m.senza, pronta: e.trovati > e.messi });
     for (const r of RO.visibili(s)) out.push({ id: r.id, tipo: 'roba', nome: RO.def(r.che).n, d: RO.def(r.che).d, celle: [{ x: r.x, y: r.y }] });
     if (e.varco) RO.capi(L).forEach((q, i) => { if (e.scoperte.includes(s.mappa.stanze[q.y][q.x])) out.push({ id: 'varco' + i, tipo: 'varco', nome: L.varco.nome, chi: L.varco.chi, celle: [{ x: q.x, y: q.y }] }); });
     return out;
@@ -380,6 +441,7 @@
   function trova(s, c, p, eventi, rng, H) {
     const e = s.esplora, d = luogo(s).punti.find((q) => q.id === p.id);
     p.fatto = true;
+    lascia(s, d);
     const V = luogo(s).varco;
     if (V && V.punto === p.id && !e.varco) { e.varco = true; H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: 'un passaggio', testo: V.trovato }); }
     const r = !p.pieno && RO.trovata(s, c, p.id), porta = r ? ` ${c.nome} ora ha: ${RO.def(r.che).n} (${RO.def(r.che).d}).` : '';
@@ -396,6 +458,9 @@
       H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: r ? RO.def(r.che).n.toLowerCase() : 'legge', testo: d.altro.t + porta });
       riprendi(s, c, eventi, H);
       prendiIndizio(s, c, eventi, H);
+    } else if (d.altro.fa === 'premio') {
+      lascia(s, d.altro);
+      H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: r ? RO.def(r.che).n.toLowerCase() : d.altro.lumite ? `+${d.altro.lumite} lumite a testa` : 'capisce', testo: d.altro.t + porta });
     } else {
       const k = s.mappa.stanze[luogo(s).meta.celle[0].y][luogo(s).meta.celle[0].x], n = (e.nascosti[k] || []).length;
       H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'ascolta', testo: `${d.altro.t} ${e.scoperte.includes(k) ? '' : n ? luogo(s).spia.uno.replace('{n}', n) : luogo(s).spia.zero}`.trim() + porta });
@@ -403,23 +468,40 @@
     }
   }
   function allarma(s, q, c, eventi, H) {
+    if (calmo(s)) return;
+    if (q < 0) { s.esplora.allarme = Math.max(0, s.esplora.allarme + q); H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: `allarme ${q}`, testo: `Vi cercano altrove: l'allarme scende a ${s.esplora.allarme}.` }); return; }
     s.esplora.allarme += q;
     H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'ti sentono', testo: `Il rumore corre per le stanze: allarme a ${s.esplora.allarme}.` });
   }
   function scegli(s, c, o, via, eventi, rng, H) {
-    const e = s.esplora, v = o.vie[via];
+    const e = s.esplora, scelta = o.vie[via];
+    let v = scelta;
     e.scelti = { ...(e.scelti || {}), [o.id]: via + 1 };
-    H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: v.n.split(' ')[0].toLowerCase(), testo: v.testo });
+    if (v.indizi) e.indizi -= v.indizi;
+    if (v.prova) {
+      const cd = v.prova.cd, r = R5.provaAbilita(c, v.prova.ab, cd, { rng }), ok = r.tiro !== 1 && (r.tiro === 20 || r.tot >= cd);
+      H.emetti(s, eventi, { tipo: 'prova', id: c.id, ok, testo: `${c.nome}, «${v.n}»: ${r.tot}, serviva ${cd}.` });
+      e.esiti = { ...(e.esiti || {}), [o.id]: ok ? 1 : -1 };
+      if (!ok) v = v.ko || { testo: 'Non succede niente.' };
+    }
+    H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: v.parola || scelta.n.split(' ')[0].toLowerCase(), testo: v.testo });
+    if (scelta.prova || v.xp || v.lumite) lascia(s, v);
+    if (calmo(s) || v.mostra) FE.avvisa(s, 'capito', o.nome, v.testo);
     if (v.fa === 'indica') {
       const p = e.punti.find((q) => q.pieno && !q.fatto && !q.segnato) || e.punti.find((q) => q.pieno && !q.fatto);
       if (p) { p.segnato = true; H.emetti(s, eventi, { tipo: 'indizio', id: c.id, testo: `Ha indicato ${minuscola(luogo(s).stanze[p.stanza].nome)}.` }); }
-    }
+    } else if (v.fa === 'indizio') prendiIndizio(s, c, eventi, H);
+    else if (v.fa === 'debole') for (const m of e.agguato) m.hp = m.hpMax = Math.max(1, Math.round(m.hpMax * DEBOLE));
+    else if (v.fa === 'sveglia') piomba(s, eventi, rng, H);
     if (v.san && Number.isFinite(c.san)) { H.emetti(s, eventi, { tipo: 'orrore', id: c.id, persa: v.san, parola: `−${v.san} Eco`, testo: `${c.nome} perde ${v.san} di Eco.` }); FE.perdi(s, c, v.san, eventi, rng, H); }
     if (v.allarme) allarma(s, v.allarme, c, eventi, H);
+    if ((passo(s) || {}).tipo === 'scelta' && passo(s).id === o.id && !s.finito) { e.porta = c.id; avanti(s, eventi, H); }
   }
+  /* i premi delle scelte, e le scelte stesse (js/content/indole_v2.js guarda che gente siete) */
+  const incasso = (s) => ({ ...(s.esplora.frutti || { xp: 0, lumite: 0 }), scelte: (luogo(s).scelte || []).filter((q) => (s.esplora.scelti || {})[q.id]).map((q) => ({ fatta: q.vie[s.esplora.scelti[q.id] - 1].n, tra: q.vie.map((v) => v.n) })) });
   /* ciò che resta alla storia: le scelte fatte e com'è andata */
   function segni(s) {
-    const e = s.esplora, L = luogo(s), out = (L.scelte || []).filter((q) => (e.scelti || {})[q.id]).map((q) => q.vie[e.scelti[q.id] - 1].segno);
+    const e = s.esplora, L = luogo(s), dai = (e.frutti || { segni: [] }).segni, out = (L.scelte || []).filter((q) => (e.scelti || {})[q.id]).map((q) => q.vie[e.scelti[q.id] - 1]).filter((v) => !v.prova && v.segno && !dai.includes(v.segno)).map((v) => v.segno).concat(dai);
     const a = (L.andata || []).find((x) => (x.sotto != null && e.allarme < x.sotto) || (x.sopra != null && e.allarme > x.sopra));
     return a ? out.concat(a.segno) : out;
   }
@@ -430,7 +512,7 @@
     if (!s.turno.azione) return H.ko('nessuna_azione');
     const e = s.esplora, L = luogo(s);
     if (o.tipo === 'meta' && !o.pronta) return H.ko('manca_pezzo');
-    if (o.tipo === 'scelta' && !o.vie[mossa.via]) return H.ko('scegli');
+    if (o.tipo === 'scelta' && !(o.vie[mossa.via] && viaPer(s, c, o.vie[mossa.via]))) return H.ko('scegli');
     s.turno.azione = false;
     s.turno.attacchiRimasti = 0;
     if (o.tipo === 'scelta') { scegli(s, c, o, mossa.via, eventi, rng, H); return H.ok(eventi); }
@@ -438,7 +520,7 @@
       e.messi += 1;
       FE.conta(c, 'pezzo');
       H.emetti(s, eventi, { tipo: 'trovato', id: c.id, parola: `${e.messi} di ${e.serve}`, testo: `${L.meta.messo.replace('{eroe}', c.nome)} ${e.messi} di ${e.serve}.` });
-      if (e.messi >= e.serve) { FE.svela(s, eventi, H); H.vinci(s, eventi, L.vinto); }
+      if (e.messi >= e.serve) avanti(s, eventi, H);
       return H.ok(eventi);
     }
     const p = e.punti.find((q) => q.id === o.id);
@@ -505,19 +587,17 @@
   /* ---- Il luogo reagisce, a fine giro ---- */
   // in tre o più si cerca in più stanze insieme: il luogo reagisce prima
   /* in tanti gli arrivi sono più fitti, ma la fine no: otto persone ci mettono di più a passare dalle porte */
-  const prossimo = (s) => { const v = luogo(s).eventi[s.esplora.evento]; return v ? { ...v, a: Math.round(v.a * (v.fa === 'perso' ? Math.min(1.35, Math.max(1, s.esplora.ritmo || 1)) : s.esplora.ritmo || 1)) } : null; };
+  const prossimo = (s) => { const v = (luogo(s).eventi || [])[s.esplora.evento]; return v ? { ...v, a: Math.round(v.a * (v.fa === 'perso' ? Math.min(1.35, Math.max(1, s.esplora.ritmo || 1)) : s.esplora.ritmo || 1)) } : null; };
   function arrivo(s, eventi, rng, H) {
     const e = s.esplora, b = luogo(s).botola, k = s.mappa.stanze[b.y][b.x], n = INSIEME(eroi(s).length);
     // se il corridoio è ancora chiuso, chi sale apre la porta da solo
     if (!e.scoperte.includes(k)) { const p = e.porte.find((q) => !q.aperta && q.tra.includes(k) && visibilePorta(s, q)); if (p) spalanca(s, p, eventi, rng, H); }
     for (let i = 0; i < n && e.arrivi.length; i++) {
-      const c = e.arrivi.shift(), piene = new Set(lista(s).filter((o) => o.stato !== 'morto').map((o) => G.chiave(o.x, o.y)));
-      const q = [].concat(...s.mappa.celle.map((r, y) => r.map((_, x) => ({ x, y })))).filter((z) => G.libera(s.mappa, z.x, z.y) && s.mappa.stanze[z.y][z.x] === k && !piene.has(G.chiave(z.x, z.y)))
-        .sort((x, y) => G.distanza(x, b) - G.distanza(y, b))[0];
+      const c = e.arrivi.shift(), q = vicinaLibera(s, b, k);
       if (!q) { e.arrivi.unshift(c); return; }
       c.x = q.x; c.y = q.y;
       entra(s, c, rng);
-      H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'sale', testo: `${c.nome} esce dalla botola.` });
+      H.emetti(s, eventi, { tipo: 'tratto', id: c.id, parola: 'sale', testo: `${c.nome} ${b.esce || 'esce dalla botola'}.` });
     }
   }
   const solo = (s, c, entro = VICINI) => !eroi(s).some((o) => o !== c && G.distanza(o, c) <= entro);
@@ -560,6 +640,8 @@
   }
   function fineGiro(s, eventi, rng, H) {
     if (!attivoQui(s)) return;
+    arrivati(s, eventi, H);
+    if (s.finito || calmo(s)) return;
     const e = s.esplora, vivi = eroi(s);
     RO.cadono(s, eventi, H);
     for (const c of vivi) { c.mancata = null; if (!solo(s, c, 1)) FE.conta(c, 'vicino'); if (vivi.length > 1 && solo(s, c)) FE.conta(c, 'solo'); }
@@ -623,12 +705,17 @@
 
   /* ---- Parole e mappa ---- */
   function testo(s) {
+    const q = passo(s);
+    if (q && q.tipo === 'arriva') return `${q.testo}: ${dentro(s, q)} di ${quota(s)}${chiPorta(s, q) && eroi(s).length > 1 ? `, e ce l'ha ${chiPorta(s, q).nome}` : ''}`;
+    if (q && q.testo) return q.testo;
+    if (!q) return luogo(s).vinto;
     if (!s.esplora.capito) return luogo(s).mistero;
     const e = s.esplora, P = luogo(s).pezzo, nome = minuscola(luogo(s).meta.nome);
     if (e.messi) return `Chiudete ${nome}: ${e.messi} di ${e.serve} ${P.tutti}`;
     return e.trovati >= e.serve ? P.avete : `Trovate i ${P.tutti}: ${e.trovati} di ${e.serve}`;
   }
   function allarme(s) {
+    if (calmo(s)) return 'Qui nessuno vi cerca';
     const e = s.esplora, v = prossimo(s);
     if (!v) return `Allarme ${e.allarme}`;
     const x = annunciato(s);
@@ -639,13 +726,14 @@
   const incombe = (s) => { const v = prossimo(s); return Boolean(v && v.a - s.esplora.allarme <= 1); };
   /* una partita salvata prima che ci fossero indizi e paura: si completa da sola, con l'obiettivo già noto */
   function completa(e) {
-    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false };
+    const base = { ritmo: 1, indizi: 0, capito: true, parlato: {}, coperte: [], buie: [], tolte: [], fuochi: [], annuncio: null, usciti: [], enigmi: {}, roba: [], varco: false, passo: 0, frutti: { xp: 0, lumite: 0, segni: [] }, esiti: {}, agguato: [] };
     for (const k in base) if (e[k] === undefined) e[k] = base[k];
     return e;
   }
   /* qualcuno ha indicato un posto dove non siete ancora entrati: si accende la prima porta della strada, non la stanza */
   function versoSegnato(s) {
-    const e = s.esplora, p = e.punti.find((q) => q.segnato && !q.fatto && !e.scoperte.includes(q.stanza));
+    const e = s.esplora, w = passo(s), chiesto = w && w.guida && (w.tipo === 'arriva' ? w.celle[0] : (luogo(s).scelte || []).find((q) => q.id === w.id)), là = chiesto && s.mappa.stanze[chiesto.y][chiesto.x];
+    const p = e.punti.find((q) => q.segnato && !q.fatto && !e.scoperte.includes(q.stanza)) || (là && !e.scoperte.includes(là) ? { stanza: là } : null);
     if (!p) return null;
     const coda = e.scoperte.map((k) => ({ k, da: null })), visti = new Set(e.scoperte);
     while (coda.length) {
@@ -655,13 +743,15 @@
     }
     return null;
   }
+  /* le persone con un corpo vero: chi le disegna le mette in campo come figure (js/ui.js) */
+  const gente = (s) => (luogo(s).scelte || []).concat(luogo(s).persone || []).filter((q) => q.aspetto && s.esplora.scoperte.includes(s.mappa.stanze[q.y][q.x]) && !(q.sparisce && (s.esplora.scelti || {})[q.id]) && (!q.compare || (q.da || 0) <= (s.esplora.passo || 0))).map((q) => ({ id: q.id, nome: q.chiama || q.nome, x: q.x, y: q.y, aspetto: q.aspetto, senzaOmbra: Boolean(q.senzaOmbra) }));
   function vista(s) {
     if (!s.esplora) return null;
     const e = completa(s.esplora), L = luogo(s), v = prossimo(s), b = L.botola;
-    return { nome: L.nome, scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
+    return { nome: L.nome, calmo: Boolean(L.calmo), gente: gente(s), scoperte: e.scoperte.slice(), allarme: e.allarme, soglia: v ? v.a : null, prima: v ? v.prima : '', incombe: incombe(s), detto: e.detto || null, avvisi: (e.avvisi || []).slice(), indizi: e.indizi, voglie: voglie(s), buie: e.buie.slice(), tolte: e.tolte.slice(), fuochi: e.fuochi.map((f) => ({ x: f.x, y: f.y })), annuncio: (annunciato(s) || {}).prima || '', paure: paure(s).map((p) => ({ id: p.id, x: p.x, y: p.y })), coperte: e.coperte.slice(),
       porte: e.porte.map((p) => ({ id: p.id, x: p.x, y: p.y, coricata: p.coricata, aperta: p.aperta, sbarrata: Boolean(p.sbarrata), segnata: versoSegnato(s) === p.id, vista: visibilePorta(s, p), serrata: Boolean(serratura(s, p)) })),
-      cose: cose(s).map((o) => ({ id: o.id, tipo: o.tipo, celle: o.celle, segnato: Boolean(o.segnato || (o.tipo === 'meta' && o.pronta)) })),
-      botola: scoperta(s, b.x, b.y) ? { x: b.x, y: b.y, acceso: incombe(s) && v.fa === 'arrivo' } : null };
+      cose: cose(s).map((o) => ({ id: o.id, tipo: o.volto ? 'persona' : o.tipo, corpo: Boolean(o.volto), celle: o.celle, segnato: Boolean(o.segnato || (o.tipo === 'meta' && o.pronta)) })),
+      botola: b && scoperta(s, b.x, b.y) ? { x: b.x, y: b.y, acceso: incombe(s) && v.fa === 'arrivo' } : null };
   }
   /* cosa conviene fare a chi gioca da solo (eroe staccato, simulazioni): mete ordinate per gruppo */
   function mete(s) {
@@ -669,12 +759,23 @@
     const e = s.esplora, tutte = cose(s), porte = e.porte.filter((p) => !p.aperta && !serratura(s, p) && visibilePorta(s, p) && oltre(s, p)).map((p) => ({ id: p.id, tipo: 'porta', celle: [p] }));
     const richiuse = e.porte.filter((p) => !p.aperta && !p.sbarrata && !serratura(s, p) && !oltre(s, p)).map((p) => ({ id: p.id, tipo: 'porta', celle: [p] })); // il luogo richiude le porte: si riaprono solo se non c'è altra strada
     const meta = tutte.filter((o) => o.tipo === 'meta' && o.pronta), pieni = e.trovati >= e.serve;
+    const w = passo(s), arr = arrivo5(s);
+    if (w && w.tipo === 'arriva') return arr.length ? [[{ id: 'arrivo', tipo: 'arrivo', celle: arr }], richiuse] : [porte, richiuse];
+    if (w && w.tipo === 'scelta') { const l = tutte.filter((o) => o.id === w.id); return l.length ? [l, porte, richiuse] : [porte, richiuse]; }
     if (meta.length) return [meta, porte, richiuse];
     if (pieni) return [porte, richiuse];
     return [tutte.filter((o) => (o.tipo === 'persona' && !(e.parlato[o.id] || []).length) || o.tipo === 'scelta' || o.segnato), tutte.filter((o) => o.tipo === 'punto' && !e.punti.some((p) => p.segnato && !p.fatto)).concat(porte), porte, tutte.filter((o) => o.tipo === 'punto'), richiuse];
   }
 
-  const SQ_ESPLORA5E = { cercato, voglie, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
+  const luogoDi = (id) => LUOGHI()[id];
+  /* quello che la storia sa già vale anche qui dentro. Torna le righe da scrivere nella cronaca */
+  function ricorda(s, segniStoria) {
+    const out = [];
+    for (const q of luogo(s).sapute || []) if (segniStoria[q.segno]) { s.esplora.indizi += q.indizi || 0; if (q.varco) s.esplora.varco = true; out.push(q.testo); }
+    return out;
+  }
+  const avvisa = (s, tipo, titolo, testo) => { const l = s.esplora.avvisi || []; s.esplora.avvisi = [...l, { n: l.length ? l.at(-1).n + 1 : 1, tipo, titolo, testo }].slice(-4); };
+  const SQ_ESPLORA5E = { avvisa, incasso, luogoDi, ricorda, passo, calmo, arrivati, arrivo: arrivo5, viaPer, cercato, voglie, gratuito, provaOrrore, enigma, enigmaDi, serratura, umore, faUmore, portaDi, calpesta, versoSegnato, PRONTI, ARRIVI, FORZA, GESTI, pauraIn, puo, elude, daEludere, spazio, parla, indizio, salvabile, spavento, gesti, gesto, quanti, mappaDi, porteDi, stato, posto, tana, scoperta, segni, apri, esamina, cose, probabile, dietro, fineGiro, ancora, testo, allarme, vista, mete, visibilePorta, accanto };
   if (isNode) module.exports = SQ_ESPLORA5E;
   else root.SQ_ESPLORA5E = SQ_ESPLORA5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -703,12 +703,20 @@ SQ.applica=(S,a,ctx)=>{
  }})();
  return err||null;
 };
+/* quello che le scelte in un luogo a stanze hanno lasciato: a tutti, una volta sola */
+function incassa(S,f){
+ attivi(S).forEach(p=>{if(f.xp)daiXp(S,p,f.xp);if(f.lumite)lumite(p,f.lumite)});
+ if(S.c)f.scelte.forEach(o=>{const I=typeof module!=='undefined'?require('./content/indole_v2.js'):root.SQ_INDOLE_V2,n=I&&I.segna(S.c.indole,o.fatta,o.tra);if(n)S.c.indole=n});
+ const t=[f.lumite?`${f.lumite>0?'+':''}${f.lumite} lumite`:'',f.xp?`+${f.xp} XP`:''].filter(Boolean).join(', ');if(t)log(S,`Per quello che avete scelto: ${t} a testa.`,'mst','');
+}
+/* un luogo calmo non è una vittoria: niente bottino, la storia va avanti */
+function passaOltre(S,L){S.combat5e=null;S.combat=null;S.fase='mappa';log(S,L.vinto,'mst','')}
 /* fine dello scontro tattico: riporta PF, Eco e stati nei PG, poi premi e punizioni come nel vecchio combattimento */
 function fine5e(S){
  const st=S.combat5e;if(!st)return;
  const vinto=st.scontro.esito==='vittoria';
  L5().riportaNeiPg(S);Object.values(S.pgs).forEach(p=>{if(is5ePg(p))ecoDaSan(p)});
- if(vinto&&st.scontro.esplora&&S.c&&S.c.segni){const E5=typeof module!=='undefined'?require('./dnd5e/esplora5e.js'):root.SQ_ESPLORA5E;E5.segni(st.scontro).forEach(x=>S.c.segni[x]=1)}
+ if(vinto&&st.scontro.esplora&&S.c&&S.c.segni){const E5=typeof module!=='undefined'?require('./dnd5e/esplora5e.js'):root.SQ_ESPLORA5E;E5.segni(st.scontro).forEach(x=>S.c.segni[x]=1);incassa(S,E5.incasso(st.scontro));if(E5.calmo(st.scontro))return passaOltre(S,E5.luogoDi(st.scontro.esplora.luogo))}
  S.combat5e=null;
  /* «resistete»: chi si ritira non lascia bottino, e l'esperienza dipende da quanti ne avete abbattuti */
  const mostri=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg'),vivi=mostri.filter(c=>c.stato==='attivo').length,ritirati=vinto&&(vivi>0||!!st.scontro.esplora);

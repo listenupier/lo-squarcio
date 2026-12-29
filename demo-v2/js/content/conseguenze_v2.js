@@ -11,6 +11,10 @@ const TESTI=[
  {scena:'c01_scale',req:{segno:'c01_domanda_fatta'},testo:'«Voi siete quelli che fanno domande», aggiunge. Vi avevano sentito soltanto in due, lassù.'},
  {scena:'c01_risalita',req:{segno:'c01_cassa_aperta'},testo:'Il suo pollice trova la cera spezzata e ci passa sopra due volte. «Avete guardato», dice. Non è una domanda, e non sembra un rimprovero.'},
  {scena:'c01_risalita',req:{segno:'c01_cassa_sigillata'},testo:'Accarezza il coperchio chiuso. «Non avete voluto sapere. È raro. È anche comodo, per me.»'},
+ {scena:'c01_scale',req:{segno:'c01_anticipo_preso'},testo:'«Vi hanno già pagati», dice, e indica la tasca giusta. «Allora non mi serve contare voi.»'},
+ {scena:'c01_risalita',req:{segno:'c01_svegliato'},testo:'«Vi siete fatti sentire», dice. «Per qualche giorno, là sotto, nessuno potrà lavorare.»'},
+ {scena:'c01_risalita',req:{segno:'c01_travi_viste'},testo:'«E vi siete fermati a guardarlo, sulle travi. Di solito non ne lascia il tempo.»'},
+ {scena:'c02_diario',req:{segno:'c01_sigilli'},testo:'I segni agli angoli della pagina li avete già toccati: erano nella cera nera di Haldrim.'},
  {scena:'c02_cella',req:{segno:'c01_nome_moneta'},testo:'Sul bracciolo qualcuno ha inciso il suo nome: Ysolde. Lo stesso che avevate in tasca, su una moneta.'},
  {scena:'c02_cella',req:{segno:'c01_cassa_aperta'},testo:'«Avete aperto la cassa», dice. «Allora il mio nome lo avete già sentito cantare.»'},
  {scena:'c02_uscita',req:{segno:'c02_in_silenzio'},testo:'Accanto ai vostri nomi c\'è uno spazio bianco. «L\'ora», spiega quello con il registro. «Là sotto non vi ha sentito nessuno.»'},
@@ -191,6 +195,8 @@ function testoScena(sc,ok){
  return [intero?intero.testo:sc.testo,...l.filter(t=>!t.intero).slice(0,4).map(t=>t.testo)] /* al massimo quattro richiami: oltre, sul telefono è un muro */
  .join('\n\n');
 }
+/* Gli stessi richiami, da soli: li dice il luogo a stanze che racconta quella scena. */
+function richiami(id,ok){return TESTI.filter(t=>t.scena===id&&!t.intero&&ok(t.req)).slice(0,4).map(t=>t.testo)}
 /* Scelte in più, condizioni e segni: applicati una volta sola quando si costruisce la campagna. */
 function conScelte(scene){
  return scene.map(sc=>{const m=SCELTE[sc.id];if(!m)return sc;
@@ -202,6 +208,6 @@ function conScelte(scene){
   const piu=(m.aggiunte||[]).map(o=>({...o,vai,ok:{...o.ok,...ered,vai},...(o.ko?{ko:{...o.ko,...ered,vai}}:{})}));
   return{...sc,scelte:[...base,...piu]}});
 }
-const SQ_CONSEGUENZE_V2={TESTI,SCELTE,CITTA,ART,testoScena,conScelte};
+const SQ_CONSEGUENZE_V2={TESTI,SCELTE,CITTA,ART,testoScena,richiami,conScelte};
 if(node)module.exports=SQ_CONSEGUENZE_V2;else root.SQ_CONSEGUENZE_V2=SQ_CONSEGUENZE_V2;
 })(typeof globalThis!=='undefined'?globalThis:this);

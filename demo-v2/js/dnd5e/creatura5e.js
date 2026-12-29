@@ -86,6 +86,7 @@
       stats: { ...pg.stats },
       livello: pg.livello || 1,
       classe: pg.classe,
+      ...(pg.background ? { background: pg.background } : {}),
       ...(pg.classi ? { classi: { ...pg.classi } } : {}),
       ...(pg.strada ? { strada: pg.strada } : {}),
       ...(pg.dono ? { dono: pg.dono } : {}),

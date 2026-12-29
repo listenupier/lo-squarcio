@@ -10,8 +10,8 @@ const VIE=[
   'La fune attorno alla gru si gonfia, annusa, e si riavvolge. A metà strada una borsa scivola nel pozzo, e nessuno si sporge a guardare dove.',
   'Qualcuno pesta un gradino non ancora contato. L\'uomo smette di contare. La fune no.',{lumite:-8}],
  ['c02','c02_ferri','Fingetevi sacchi tra i sacchi','intrattenere',11,
-  'Vi sedete contro il muro, curvi, con i mantelli sulla testa. Sodd vi passa accanto, vi conta, ne solleva uno per provare il peso. Poi lo posa. Stanotte nessuno di voi dormirà bene.',
-  'Uno dei sacchi starnutisce. Gli altri, quelli veri, si voltano.',{eco:2}],
+  'Vi sedete contro il muro, curvi, con i mantelli sulla testa. Sodd vi passa accanto, vi conta, ne solleva uno per provare il peso. Poi lo posa e torna a girare per le stanze. Adesso sapete che passo ha.',
+  'Uno dei sacchi starnutisce. Gli altri, quelli veri, si voltano.',{eco:2},{segno:'c02_inosservati'}],
  ['c03','c03_taverna','Date da mangiare alla balla di stoffa che respira','natura',12,
   'Respira solo quando ha fame. Le svuotate davanti le vostre provviste e lei ci si chiude sopra, piano. Uscite dalla porta della cucina, a pancia vuota.',
   'Mangia tutto in un boccone. Poi si gira verso chi ha ancora le mani unte.',{lumite:-14}],
@@ -85,10 +85,11 @@ function conVie(scene){
   const [,,t,abilita,cd,ok,ko,prezzo,altro={}]=v;
   const esiti=(sc.scelte||[]).flatMap(o=>[o.ok,o.ko].filter(e=>e&&Array.isArray(e.scontro)).map(e=>({e,vai:e.vai||o.vai})));
   const m=esiti.find(x=>(!altro.vai||x.vai===altro.vai)&&(!altro.scontro||x.e.scontro[0]===altro.scontro[0]))||esiti[0];if(!m)return sc;
+  const stanze=(m.e.variante||{}).tipo==='esplora'; // un luogo a stanze è il capitolo: non si salta, chi riesce ci entra in vantaggio (il segno sta in «sapute»)
   const vai=altro.vai||m.vai,lotta={scontro:m.e.scontro.slice(),variante:m.e.variante?{...m.e.variante}:undefined};
   return{...sc,scelte:[...sc.scelte,{t,via:true,vai,prova:{stat:STAT[ABI[abilita]||'INT'],cd,abilita,gruppo:true},
-   ok:{testo:ok,...prezzo,tutti:1,vai,evitato:{scontro:lotta.scontro,variante:lotta.variante},...(altro.segno?{segno:altro.segno}:{})},
-   ko:{testo:ko,vai,...lotta,...(altro.segno?{segno:altro.segno}:{})}}]}});
+   ok:{testo:ok,...prezzo,tutti:1,vai,...(stanze?lotta:{evitato:{scontro:lotta.scontro,variante:lotta.variante}}),...(altro.segno?{segno:altro.segno}:{})},
+   ko:{testo:ko,vai,...lotta,...(altro.segno&&!stanze?{segno:altro.segno}:{})}}]}});
 }
 const P={VIE,conVie};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;
