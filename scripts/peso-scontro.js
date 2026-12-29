@@ -36,5 +36,5 @@ const EROI=[['umano','guerriero','m','armatura_piastre'],['tabaxi','ranger','f']
   await p.evaluate(()=>{__gl.tri=0;__gl.dis=0});console.log('scontro',g+1,'strato',st+1,JSON.stringify(await p.evaluate(()=>__conto()),null,1));
   console.log(' rete KB',Object.entries(rete).filter(x=>x[1]>50000).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(v/1024|0)).join(', '));rete={};
   await p.screenshot({path:'/tmp/peso/'+O+g+'.png'});
-  await p.evaluate(()=>{const S=__A.S;S.combat5e=null;S.c.fase='citta';__r()});await p.waitForTimeout(2500);const d=await p.evaluate(()=>__conto());console.log(' a scontro chiuso: tex',d.texMB,'buf',d.bufMB,'rb',d.rbMB,'n',d.nTex)}
+  await p.evaluate(()=>{const S=__A.S;S.combat5e=null;S.c.fase='citta';__r()});await p.waitForTimeout(2500);const d=await p.evaluate(()=>__conto());const H=await c.newCDPSession(p);await H.send('HeapProfiler.collectGarbage');await H.send('HeapProfiler.collectGarbage');const h=await H.send('Runtime.getHeapUsage');await H.detach();console.log(' a scontro chiuso: codice',(h.usedSize/1048576).toFixed(1),'dati',((h.backingStorageSize||0)/1048576).toFixed(1),'nodi',await p.evaluate(()=>document.querySelectorAll('*').length),'tex',d.texMB,'buf',d.bufMB,'rb',d.rbMB,'n',d.nTex)}
  await b.close();srv.close()})();
