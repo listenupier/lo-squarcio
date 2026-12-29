@@ -1429,7 +1429,7 @@ function montaBoard3D(){
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
   if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0,v.luogo)}else b3dCtrl.aggiornaLuogo?.(v.luogo);
-  b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);const inPiedi=conPassi5e(conCaduti5e(v.pedine,tiri5e,v.eventi)),indietro=passi5e.length>0;b3dCtrl.aggiornaPedine(pedineConRitratto5e(inPiedi),{celati:Object.values(sc.creature||{}).filter(c=>c.stato==='attivo').map(c=>c.id)});b3dCtrl.evidenziaCelle(indietro?[]:v.celleMovimento,indietro?[]:v.celleAttacco,{selezione:v.selezione,pericolo:v.pericolo,oggetti:v.oggetti,meta:v.meta,segni:v.segni});
+  b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);const inPiedi=conPassi5e(conCaduti5e(v.pedine,tiri5e,v.eventi)),indietro=passi5e.length>0;b3dCtrl.aggiornaPedine(pedineConRitratto5e(inPiedi),{celati:Object.values(sc.creature||{}).filter(c=>c.stato==='attivo').map(c=>c.id)});b3dCtrl.evidenziaCelle(indietro?[]:v.celleMovimento,indietro?[]:v.celleAttacco,{vicine:v.celleVicine,selezione:v.selezione,pericolo:v.pericolo,oggetti:v.oggetti,meta:v.meta,segni:v.segni});
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
   if(b3dMapKey!=='tut'){b3dMapKey='tut';b3dCtrl.caricaMappa(t.mappa,0)}

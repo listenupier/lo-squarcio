@@ -2013,7 +2013,7 @@
       const pericolo = (opz && opz.pericolo) || [], oggetti = (opz && opz.oggetti) || [], meta = (opz && opz.meta) || [], segnali = aStanze() ? E3().segnali(state.luogo) : [];
       const chiave = chiaveCelle(celleMovimento, celleAttacco, origine) + (sel ? '|sel:' + sel.tipo + ':' + sel.x + ',' + sel.y : '')
         + '|m' + meta.map((c) => c.x + ',' + c.y).join(' ') + '|p' + pericolo.map((c) => c.x + ',' + c.y).join(' ') + '|o' + oggetti.map((o) => o.id + (o.scelto ? '!' : '')).join(' ')
-        + '|l' + segnali.map((o) => o.id + (o.forte ? '!' : '')).join(' ') + '|s' + (root.SQ_SEGNI4 ? root.SQ_SEGNI4.chiave(opz && opz.segni) : '');
+        + '|v' + ((opz && opz.vicine) || []).length + '|l' + segnali.map((o) => o.id + (o.forte ? '!' : '')).join(' ') + '|s' + (root.SQ_SEGNI4 ? root.SQ_SEGNI4.chiave(opz && opz.segni) : '');
       if (chiave === state.chiaveCelle) return; // stesso insieme: niente da ridisegnare, niente onda
       state.chiaveCelle = chiave;
       disposeGroup(highlightGroup);
@@ -2071,7 +2071,11 @@
       for (const o of aStanze() ? E3().gettoni(state.luogo) : []) { const s = E3().gettone(THREE, o), wp = gridToWorld(o.x, o.y, cols, rows, TILE_SIZE); s.position.x = wp.x; s.position.z = wp.z; highlightGroup.add(s); }
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
-      else disegnaConfine(celleMovimento, cols, rows);
+      else {
+        const vicine = (opz && opz.vicine) || []; // luoghi a stanze: la linea piena è un'azione, quella sottile due
+        disegnaConfine(celleMovimento, cols, rows, vicine.length ? { colore: S4().COLORI.osso, opacita: 0.45, spesso: 0.03, tratteggio: true } : null);
+        if (vicine.length) disegnaConfine(vicine, cols, rows, { colore: S4().COLORI.osso, opacita: 0.95, spesso: 0.055, tratteggio: false });
+      }
       if (sel) disegnaCornice(sel, sel.tipo === 'muovi' ? 0xf4f0ea : 0xec7a7e, cols, rows);
       state.onda = celleOnda.length ? { start: performance.now(), celle: celleOnda } : null;
       requestRender();

@@ -32,7 +32,7 @@ const LUOGHI={
   tane:['d','f','f','e','f','g','f'],
   botola:{x:8,y:4,nome:'la botola del corridoio'},
   quanti:(n)=>(n>=5?2:1), /* nemici già dentro quando si comincia: gli altri arrivano, uno alla volta e annunciati */
-  /* persone: ogni domanda costa un gesto e si fa una volta. dopo = numero della domanda che la sblocca.
+  /* persone: ogni domanda costa un'azione e si fa una volta. dopo = numero della domanda che la sblocca.
      fa: indica (segna un pezzo) | indizio (+1 indizio al gruppo) | calma (+Eco a chi chiede) | cura (+Vita a chi chiede). peso = chi ascolta affronta una paura; allarme = rumore */
   persone:[
    {id:'maestra',forma:'sedia',x:4,y:8,nome:'La Maestra',chi:'Ysolde, legata alla sedia. Ha gli occhi aperti.',domande:[
@@ -47,7 +47,7 @@ const LUOGHI={
     {n:'Stai bene?',d:'ti calma: +Eco',fa:'calma',testo:'«Meglio di te.» Ti prende le mani e le lava, un dito alla volta. L\'acqua è tiepida.'},
     {n:'Fasciami, per favore',d:'+Vita a chi chiede',fa:'cura',testo:'Strappa il panno in tre strisce uguali. Stringe forte, senza chiedere scusa.'},
     {n:'Di chi sono questi grembiuli?',d:'+1 indizio, ma fa paura',dopo:0,fa:'indizio',peso:1,testo:'«Di quelli che scendono.» Conta sulle dita, poi conta voi.'}]}],
-  /* paure ferme: a fine giro chi è entro 3 caselle nella stessa stanza le affronta. Coprirle costa un gesto e salva tutti */
+  /* paure ferme: a fine giro chi è entro 3 caselle nella stessa stanza le affronta. Coprirle costa un'azione e salva tutti */
   paure:[
    {id:'appeso',forma:'appeso',x:9,y:5,peso:1,nome:'Quello che è appeso',cosa:'quello che è appeso',gesto:'Voltalo verso il muro',copri:'gli gira la testa verso il muro. Adesso sembra solo un cappotto.'},
    {id:'specchio',forma:'specchio',x:9,y:7,peso:2,nome:'Lo specchio sopra lo scolo',cosa:'lo specchio, che è in ritardo',gesto:'Copri lo specchio',copri:'gli butta sopra un grembiule. Sotto la stoffa, il riflesso ci mette un attimo a fermarsi.'}],
@@ -55,10 +55,10 @@ const LUOGHI={
   pezzo:{uno:'perno',tutti:'perni',avete:'Avete i perni: portateli alla grata'},
   spia:{uno:'Nel condotto ne contate {n}.',zero:'Nel condotto non si muove niente.'},
   punti:[
-   {id:'sacchi',forma:'sacchi',x:0,y:0,nome:'I sacchi',ab:'indagare',cd:12,perno:'Il perno è cucito in fondo a un sacco, tra le pietre che dovevano farlo affondare.',altro:{t:'Nel sacco ci sono bende pulite e un vasetto di unguento.',fa:'cura'}},
+   {id:'sacchi',forma:'sacchi',x:0,y:0,nome:'I sacchi',ab:'indagare',cd:12,perno:'Il perno è cucito in fondo a un sacco, tra le pietre che dovevano farlo affondare.',altro:{t:'Nel sacco ci sono bende pulite.',fa:'cura'}},
    {id:'ganciera',forma:'ganciera',x:3,y:0,nome:'La rastrelliera',ab:'atletica',cd:12,perno:'Uno dei ganci non è un gancio: è il perno, piegato a forza nel legno.',altro:{t:'Dietro la rastrelliera c\'è una fessura. Da lì si vede il condotto.',fa:'spia'}},
    {id:'registri',forma:'registri',x:6,y:0,celle:[{x:6,y:0},{x:7,y:0}],nome:'I registri',ab:'storia',cd:12,perno:'L\'ultimo registro è troppo pesante. Tra le pagine hanno scavato il posto per il perno.',altro:{t:'Una pagina non parla di voi, né di nessuno che conoscete. Leggerla vi fa bene.',fa:'calma'}},
-   {id:'argano_rotto',forma:'cassa',x:3,y:5,nome:'La cassa dei ferri',ab:'rapidita_mano',cd:12,perno:'Sotto le tenaglie, avvolto in uno straccio, c\'è il perno.',altro:{t:'Tenaglie, chiodi, e in fondo una fiaschetta di unguento ancora sigillata.',fa:'cura'}},
+   {id:'argano_rotto',forma:'cassa',x:3,y:5,nome:'La cassa dei ferri',ab:'rapidita_mano',cd:12,perno:'Sotto le tenaglie, avvolto in uno straccio, c\'è il perno.',altro:{t:'Tenaglie, chiodi, e in fondo un vasetto ancora sigillato.',fa:'cura'}},
    {id:'vasca',forma:'vasca',x:7,y:8,nome:'La vasca',ab:'percezione',cd:12,perno:'Il braccio entra fino alla spalla. Sul fondo, tra le monete, le dita trovano il perno.',altro:{t:'Sul fondo non c\'è niente. L\'acqua però è pulita, e fredda.',fa:'calma'}},
    {id:'armadio',forma:'armadio',x:8,y:9,nome:'L\'armadio dei grembiuli',ab:'percezione',cd:12,perno:'Nella tasca dell\'ultimo grembiule c\'è il perno. Il grembiule è ancora umido.',altro:{t:'I grembiuli sono sei. I ganci sono sette. Dal condotto arriva un passo.',fa:'spia'}}],
   /* scelte sulla mappa: due vie, ognuna con il suo prezzo. Il segno torna nel racconto (js/content/conseguenze_v2.js) */
@@ -66,7 +66,12 @@ const LUOGHI={
    {id:'uomo',forma:'uomo',x:2,y:0,nome:'Il sacco che respira',testo:'Dentro c\'è un uomo vivo, cucito fino al collo.',vie:[
     {n:'Tagliate la cucitura',d:'sa qualcosa, ma tossisce: allarme +1',allarme:1,fa:'indica',segno:'c02_sacco_aperto',testo:'Tossisce così forte che i ganci del corridoio rispondono. Poi indica: «Uno lo hanno nascosto lì.» E sparisce su per la scala.'},
     {n:'Richiudete il sacco',d:'nessun rumore, ma perdi 4 di Eco',san:4,segno:'c02_sacco_chiuso',testo:'Lui capisce prima di voi. Smette di respirare forte, per farvi un favore.'}]}],
-  /* rompicapo (regole js/dnd5e/enigmi5e.js, testi js/content/enigmi_v2.js). Ogni partita ne pesca uno per posto da «tipi». Un gesto dà alcune mosse, e il lavoro resta.
+  /* cose da trovare (js/content/roba_v2.js): alcune a terra, altre nei punti dove non c'è un pezzo. Una per ogni partita, prese a caso */
+  roba:['sali','olio','mannaia','grembiule','moneta','lente','olio','sali'],
+  /* passaggio segreto: si scopre esaminando «punto», qualunque cosa ci sia dentro. a e b sono le due bocche, su caselle libere */
+  varco:{punto:'ganciera',a:{x:3,y:1},b:{x:11,y:2},nome:'La fessura',comando:'Infilati nella fessura',chi:'Una fessura nel muro, larga quanto una spalla. Porta dall\'altra parte.',
+   trovato:'Dietro la rastrelliera il muro è finto: una fessura sbuca dritta nel condotto.',passa:'{eroe} si infila di fianco, trattiene il fiato, e sbuca dall\'altra parte.'},
+  /* rompicapo (regole js/dnd5e/enigmi5e.js, testi js/content/enigmi_v2.js). Ogni partita ne pesca uno per posto da «tipi». Un'azione dà alcune mosse, e il lavoro resta.
      Non sono mai obbligatori: con «porta» tengono chiusa una porta, ma alla meta si deve arrivare anche da un'altra strada */
   enigmi:[
    {id:'scolo',forma:'scolo',x:6,y:9,nome:'Lo scolo del lavatoio',tipi:['tubi','ampolle'],ab:'percezione',liv:1,premio:{indizi:2,allarme:-2},dice:'2 indizi, allarme −2',vinto:'L\'acqua scura se ne va tutta insieme. Il rumore copre i vostri passi, e sul fondo restano due cose da leggere. Due indizi in più, e l\'allarme scende di 2.'},
@@ -94,6 +99,14 @@ const LUOGHI={
    {id:'spegne',peso:1,parola:'buio',testo:'{m} chiude la mano sulla lampada. Si sente friggere, poi non si vede più niente.'},
    {id:'chiama',peso:1,parola:'allarme +1',testo:'{m} batte tre volte sul muro. Da sotto rispondono.'},
    {id:'beve',peso:2,parola:'si richiude',testo:'{m} si infila le dita nel taglio e lo richiude.'}],
+  /* chi cerca un mostro: lo si dice a tutti all'inizio del giro, e il nome cambia mentre vi muovete. peso: quanto spesso */
+  voglie:[
+   {id:'vicino',peso:3,n:'chi gli è più vicino'},
+   {id:'ferito',peso:2,n:'chi ha perso più Vita'},
+   {id:'eco',peso:2,n:'chi ha meno Eco'},
+   {id:'luce',peso:2,n:'chi porta una luce'},
+   {id:'solo',peso:2,n:'chi è più lontano dagli altri'},
+   {id:'carico',peso:1,n:'chi porta più cose'}],
   /* tra un allarme e l'altro il luogo prepara qualcosa di piccolo: si annuncia un giro prima (prima), succede a fine giro. da = in quanti bisogna essere */
   segnali:[
    {id:'ganci',fa:'ganci',stanza:'c',danno:[1,4,1],cd:12,prima:'i ganci falciano il corridoio',testo:'I ganci del corridoio partono tutti insieme.'},
