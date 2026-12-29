@@ -52,7 +52,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
     for (; n < 40 && uguali < 3; n++) {
       const e = await p.evaluate(() => JSON.parse(JSON.stringify(window.__e))); if (e.fatto) break;
       /* mosse finite: un altro gesto (quello del giro dopo lo dà la prova) */
-      if (GIOCO && await p.evaluate((id) => { const x = window.__x, s = x.S().combat5e.scontro, w = s.esplora.enigmi[id].mani[x.APP.enigma?.chi], serve = !w || !w.n; if (serve && !s.turno.gesto && !s.turno.azione) { s.turno.gesto = true; x.render(); } return serve; }, posto.id)) { await p.screenshot({ path: `${OUT}/${tipo}-f.png` }); await p.locator('[data-en="gesto"]').click(); gesti++; continue; }
+      if (GIOCO && await p.evaluate((id) => { const x = window.__x, s = x.S().combat5e.scontro, w = s.esplora.enigmi[id].mani[x.APP.enigma?.chi], serve = !w || !w.n; if (serve && !s.turno.azione) { s.turno.azioni = 1; s.turno.azione = true; x.render(); } return serve; }, posto.id)) { await p.screenshot({ path: `${OUT}/${tipo}-f.png` }); await p.locator('[data-en="gesto"]').click(); gesti++; continue; }
       await mano[tipo](E.prossima(e), e.d); await p.waitForTimeout(tipo === 'ampolle' ? 1700 : 500);
       if (n === 1) await p.screenshot({ path: `${OUT}/${tipo}-2.png` });
       if (await p.evaluate((x) => JSON.stringify(window.__e.d) === x, JSON.stringify(e.d))) uguali++; else uguali = 0;

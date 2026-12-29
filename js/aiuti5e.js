@@ -6,7 +6,7 @@
   const AIUTI = [
     // luoghi a stanze: all'inizio non c'è nessuno da colpire, si aprono porte e si cerca
     { id: 'stanze', quando: (v) => v.tuoTurno && Boolean(v.luogo),
-      titolo: 'Che cosa c\'è di là?', testo: 'Tocca una porta chiusa o una cosa cerchiata d\'oro, poi di nuovo per andarci accanto. Aprire è gratis. Ogni giro hai un\'azione e un gesto: il gesto serve a cercare, origliare o correre, non a colpire.' },
+      titolo: 'Che cosa c\'è di là?', testo: 'Tocca una porta chiusa o una cosa cerchiata d\'oro, poi di nuovo per andarci accanto. Ogni giro hai due azioni: muoverti, aprire, cercare, parlare, colpire. Le caselle dentro la linea chiara costano un\'azione, le altre due.' },
     { id: 'frugare', quando: (v) => v.tuoTurno && Boolean(v.luogo) && (v.azioni || []).some((a) => /^fre:/.test(a.k || '') && a.ok),
       titolo: 'Con calma o in fretta', testo: 'Con calma si tira un dado: se va male, l\'allarme sale di 1. In fretta si trova di sicuro, ma l\'allarme sale di 2.' },
     { id: 'benvenuto', quando: (v) => v.tuoTurno && (!v.luogo || v.nemici > 0),

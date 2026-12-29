@@ -33,7 +33,7 @@ function risolvi(s, c, id) {
   let r;
   for (let k = 0; k < 40 && !s.esplora.enigmi[id].finito; k++) {
     const x = ES.enigmaDi(s, c, id);
-    if (!x || !x.passi || EN.prossima(x.e) == null) { s.turno.gesto = true; r = az(s, { tipo: 'enigma', id }); assert.ok(r.ok, r.errore); const w = s.esplora.enigmi[id]; w.mani[c.id].n = 7; continue; }
+    if (!x || !x.passi || EN.prossima(x.e) == null) { Object.assign(s.turno, { azioni: 2, azione: true }); r = az(s, { tipo: 'enigma', id }); assert.ok(r.ok, r.errore); const w = s.esplora.enigmi[id]; w.mani[c.id].n = 7; continue; }
     r = az(s, { tipo: 'enigma', id, m: EN.prossima(x.e) });
     assert.ok(r.ok, r.errore);
   }
@@ -59,11 +59,10 @@ test('cambiano da una partita all\'altra', () => {
   assert.ok(visti.size > 8, String(visti.size));
 });
 
-test('mettersi al lavoro costa il gesto, non l\'azione; le mosse sono contate e il lavoro resta', () => {
+test('mettersi al lavoro costa un\'azione sola; le mosse sono contate e il lavoro resta', () => {
   const { s, c, w } = inizia(partita(), 'scolo');
   assert.ok(az(s, { tipo: 'enigma', id: 'scolo' }).ok);
-  assert.equal(s.turno.gesto, false);
-  assert.equal(s.turno.azione, true);
+  assert.equal(s.turno.azioni, 1);
   const n = ES.enigmaDi(s, c, 'scolo').passi;
   assert.ok(n >= 2 && n <= 7);
   assert.ok(az(s, { tipo: 'enigma', id: 'scolo' }).ok, 'riaprirlo non costa');
@@ -121,7 +120,7 @@ test('la porta serrata non si apre a mano; risolta si apre, e aperta da altri no
   risolvi(a.s, a.c, 'chiusa');
   assert.equal(p.aperta, true);
   assert.ok(a.s.esplora.scoperte.includes('f'));
-  p.aperta = false; a.s.mappa.celle[p.y][p.x] = 1; a.s.turno.porta = false;
+  p.aperta = false; a.s.mappa.celle[p.y][p.x] = 1; Object.assign(a.s.turno, { azioni: 2, azione: true });
   assert.ok(az(a.s, { tipo: 'apri', id: '1' }).ok, 'se poi sbatte, si riapre come le altre');
   const b = inizia(partita(), 'chiusa'), H = { emetti: (s, ev, x) => ev.push(x), ok: () => 0, ko: () => 0, perdi() {} };
   b.s.esplora.evento = 4; b.s.esplora.allarme = 20; // l'assalto apre tutte le porte
@@ -135,9 +134,9 @@ test('con un mostro addosso bisogna sfuggirgli per mettersi al lavoro, non a ogn
   s.creature.m = { id: 'm', nome: 'M', lato: 'mostri', stato: 'attivo', x: 7, y: 7, hp: 9, hpMax: 9, stats: {} };
   const r = CB.azione(s, { tipo: 'enigma', id: 'scolo' }, { rng: () => 0.01 });
   assert.ok(r.ok);
-  assert.equal(s.turno.gesto, false);
-  assert.equal(ES.enigmaDi(s, c, 'scolo'), null, 'gesto perso, niente aperto');
-  s.turno.gesto = true;
+  assert.equal(s.turno.azioni, 1);
+  assert.equal(ES.enigmaDi(s, c, 'scolo'), null, 'azione persa, niente aperto');
+  Object.assign(s.turno, { azioni: 2, azione: true });
   CB.azione(s, { tipo: 'enigma', id: 'scolo' }, { rng: () => 0.99 });
   const m = EN.prossima(s.esplora.enigmi.scolo.e), q = CB.azione(s, { tipo: 'enigma', id: 'scolo', m }, { rng: () => 0.01 });
   assert.ok(q.ok && !q.eventi.some((e) => e.tipo === 'prova'));

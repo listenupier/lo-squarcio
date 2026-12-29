@@ -46,7 +46,7 @@ test('un colpo forte lascia una ferita con un nome, mai più di due, e le ferite
   c.ferite = ['grave', 'gamba', 'passo']; c.vel = 3;
   CB.azione(s, { tipo: 'fine' }, { rng: dado(0.5) });
   while (CB.attivo(s).id !== c.id) CB.azione(s, { tipo: 'fine' }, { rng: dado(0.5) });
-  assert.ok(s.turno.movimento >= 2);
+  assert.ok(s.turno.corsa >= 2);
 });
 
 test('la mente: chi crolla riceve uno scopo che vede solo lui; al secondo crollo è fuori', () => {
@@ -82,7 +82,7 @@ test('la paura si può evitare: coprire quella cosa vale per tutti, abbassare gl
   spalanca(s, '4', 'c'); s.esplora.nascosti = {};
   assert.equal(ES.spavento(s, c).id, 'appeso');
   assert.equal(CB.azione(s, { tipo: 'occhi' }).ok, true); assert.equal(c.occhiBassi, true);
-  s.turno.gesto = true;
+  Object.assign(s.turno, { azioni: 2, azione: true });
   assert.equal(CB.azione(s, { tipo: 'copri', id: 'appeso' }).ok, true);
   assert.equal(ES.spavento(s, c), null);
 });
@@ -95,7 +95,7 @@ test('parlare: ogni domanda una volta sola, alcune si sbloccano, e la prima svel
   assert.equal(CB.azione(s, { tipo: 'parla', id: 'maestra', via: 0 }).ok, true);
   assert.equal(e.capito, true); assert.match(ES.testo(s), /perni/);
   assert.equal(e.punti.filter((p) => p.segnato && p.pieno).length, 1);
-  s.turno.gesto = true;
+  Object.assign(s.turno, { azioni: 2, azione: true });
   assert.equal(CB.azione(s, { tipo: 'parla', id: 'maestra', via: 1 }).ok, true);
   assert.equal(e.indizi, 1); assert.deepEqual(qui(), [2]);
   assert.ok(c);
@@ -126,15 +126,16 @@ test('un indizio annulla l\'ultima paura, trauma compreso', () => {
   assert.equal(c.san, san); assert.equal(c.ferite.length, 0);
 });
 
+const poi = (primo, resto) => { let n = 0; return () => (n++ ? resto : primo); }; // sbaglia a eludere, poi il mostro colpisce
 test('con un mostro addosso un gesto si può perdere, ma colpire no, e una mossa sbagliata non fa tirare', () => {
   const s = campo(1), c = metti(s, 3, 8);
   mostro(s, 3, 7);
-  const r = CB.azione(s, { tipo: 'parla', id: 'maestra', via: 0 }, { rng: dado(0.01) });
-  assert.equal(r.ok, true); assert.equal(s.turno.gesto, false); assert.equal(s.turno.azione, true);
+  const r = CB.azione(s, { tipo: 'parla', id: 'maestra', via: 0 }, { rng: poi(0.01, 0.9) });
+  assert.equal(r.ok, true); assert.equal(s.turno.azioni, 1);
   assert.equal(s.esplora.capito, false, 'non ha potuto parlare');
-  s.turno.gesto = true;
+  Object.assign(s.turno, { azioni: 2, azione: true });
   assert.equal(CB.azione(s, { tipo: 'copri', id: 'niente' }, { rng: dado(0.01) }).ok, false);
-  assert.equal(s.turno.gesto, true);
+  assert.equal(s.turno.azioni, 2);
   assert.equal(CB.azione(s, { tipo: 'attacca', bersaglio: 'mx' }, { rng: dado(0.5) }).ok, true);
   assert.ok(c);
 });
