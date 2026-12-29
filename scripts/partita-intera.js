@@ -90,12 +90,13 @@ const PERSONA = (seme) => {
       for (const o of qui) if (o.tipo === 'persona' && s.turno.azione && tocca(`[data-u="s5e:dom:${o.id}:${dado(2, g)}"]`)) { conta.domande++; return; }
       for (const o of qui) if (tocca(`[data-u="s5e:${o.tipo === 'porta' ? 'por' : o.tipo === 'scelta' ? 'sce' : 'esa'}:${o.id}${o.tipo === 'scelta' ? ':' + dado(4, k) : ''}"]`)) { conta[o.tipo === 'porta' ? 'porte' : 'cose']++; return; }
       if (qui.some((o) => o.tipo !== 'porta')) break; // gli serve un'azione del prossimo giro: aspetta lì, non va avanti e indietro
-      const o = gruppo.filter((q) => !qui.includes(q)).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
+      /* una porta può sbattere alle spalle: se sei tocchi non lo muovono, quella meta è chiusa fuori e si passa alla prossima */
+      const prova = (q) => `ferma${s.round}${me.x},${me.y}${q.tipo}${q.id}`, o = gruppo.filter((q) => !qui.includes(q) && (gia[prova(q)] || 0) < 6).sort((q, r) => G.distanza(q.celle[0], me) - G.distanza(r.celle[0], me))[0];
       if (o && window.SQ_COMBAT5E.passiDisponibili(s, me) > 0) {
         /* un arrivo è una zona: si va sulla sua casella libera più vicina, un passo alla volta se è lontana */
         const libera = o.tipo === 'arrivo' && o.celle.filter((c) => !Object.values(s.creature).some((x) => x.x === c.x && x.y === c.y)).sort((q, r) => G.distanza(q, me) - G.distanza(r, me))[0];
         const c = libera ? mv.find((q) => q.x === libera.x && q.y === libera.y) || mv.slice().sort((q, r) => G.distanza(q, libera) - G.distanza(r, libera))[0] : o.celle[0];
-        if (c) return su({ x: c.x, y: c.y });
+        if (c) { gia[prova(o)] = (gia[prova(o)] || 0) + 1; return su({ x: c.x, y: c.y }); }
       }
     }
     // i gesti dei luoghi a stanze: uno a caso fra quelli proposti (sbarra la porta solo chi è malconcio, se no chiude fuori i compagni), una volta per turno, come farebbe chi li prova
@@ -168,7 +169,7 @@ srv.listen(0, async () => {
   if (process.env.PARLA) console.log(`   allineati in ${Date.now() - t1} ms, copie`, u.map((x) => x.rev).join(' '), 'stato di', await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S).length), 'caratteri');
   await Promise.all(tel.map((p, i) => foto(p, `fine-${i + 1}`)));
   if (new Set(u.map(dove)).size > 1) { ko++; console.log('KO  i telefoni non vedono la stessa partita', JSON.stringify(u)); }
-  if (!fine) fs.writeFileSync(`${FOTO}/ultima.json`, await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S))); // per capire dove si è rimasti
+  if (!fine) fs.writeFileSync(`${FOTO}/ultima${arg("seme", 0) || ""}.json`, await tel[0].evaluate(() => JSON.stringify(window.__x.APP.S))); // per capire dove si è rimasti
   if (!fine && !ko) { ko++; console.log(`KO  ${MINUTI} minuti non bastano`, JSON.stringify(u[0])); }
   for (const x of u) for (const [m, st] of Object.entries(x.guai || {})) { ko++; console.log('KO  mano:', m, String(st).slice(0, 300)); }
   for (const [e, s] of errori) { ko++; console.log('KO ', e, String(s).slice(0, 400)); }
