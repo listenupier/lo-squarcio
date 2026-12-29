@@ -22,7 +22,8 @@ test('stesso nome, stesso aspetto; un cambio d\'abito cambia il corpo', () => {
   const a = { razza: 'elfo', genere: 'f', classe: 'mago' }, v = (x, n) => P.nome(P.veste(x, R.ricetta(x), P.seme(n)));
   assert.equal(v(a, 'Ilma'), v(a, 'Ilma')); assert.notEqual(v(a, 'Ilma'), v({ ...a, veste: 0 }, 'Ilma')); assert.notEqual(v(a, 'Ilma'), v({ ...a, genere: 'm' }, 'Ilma'));
 });
-test('gli abiti seguono ogni corpo: niente punte, piedi a terra, pesi giusti', () => {
+test('gli abiti seguono ogni corpo: niente punte, piedi a terra, pesi giusti', async () => {
+  await P.pronto3d();
   for (const razza of Object.keys(R.RAZZE)) for (const genere of 'mf') for (const classe of ['guerriero', 'mago', 'barbaro', 'ladro', 'warlock']) {
     const a = { razza, genere, classe }, c = P.veste(a, R.ricetta(a), 1), g = P.monta(corpo(c.corpo), [pezzo('corpo'), ...c.pezzi.map((p) => pezzo(p.nome))].map((pz) => ({ pezzo: pz }))), dove = razza + genere + classe;
     let giu = 9, su = -9, lato = 0;

@@ -122,7 +122,7 @@ Non ce n'è un secondo né un terzo. Material Maker resta di riserva.
 
 ## 7. Prova isolata per il numero 1 (realizzata il 28 dicembre, con l'ok di Pietro)
 
-**Esito: riuscita.** `mirak.bin` con gzip da 333 a 210 KB (-37%); numeri riletti identici; due fotogrammi dello stesso scontro identici punto per punto; lettura da 0,5 a 3 ms su PC; 1564 prove verdi. Gli altri 99 pezzi sono com'erano. Non provato su un telefono vero.
+**Esito: riuscita.** `mirak.bin` con gzip da 333 a 210 KB (-37%); numeri riletti identici; due fotogrammi dello stesso scontro identici punto per punto; lettura da 0,5 a 3 ms su PC; 1564 prove verdi. Il 29 dicembre, con un nuovo ok di Pietro, compressi anche gli altri (130 su 131, tutti tranne `corpo.bin`). Non provato su un telefono vero.
 
 - **Scopo**: far leggere al gioco un pezzo stretto, uguale all'originale, e misurare quanto si risparmia.
 - **File**: nuovo `scripts/personaggi3d/comprimi.mjs`; lettura in `js/persona3d.js` (`leggiPezzo`), che riconosce dal suo inizio se il file è stretto e altrimenti legge come oggi; un solo mostro, `art/persona3d/pezzi/mirak.bin`; una prova nuova in `test/`.

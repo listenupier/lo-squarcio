@@ -26,3 +26,8 @@ test('Mirak nel gioco è stretto e pesa meno di 230 KB con gzip', () => {
   assert.match(b.subarray(0, 300).toString('latin1'), /"forma":"meshopt1"/);
   assert.ok(zlib.gzipSync(b).length < 230e3, zlib.gzipSync(b).length + ' byte');
 });
+
+test('nel gioco tutti i pezzi sono stretti, tranne il corpo', async () => { await P.pronto3d(); // corpo.bin lo legge anche scripts/personaggi3d/teste.py, che conosce solo il tipo largo
+  const larghi = fs.readdirSync(PEZZI).filter((f) => f.endsWith('.bin') && f !== 'corpo.bin' && !leggi(PEZZI + f).forma);
+  assert.deepEqual(larghi, [], 'da stringere: node scripts/personaggi3d/comprimi.mjs art/persona3d/pezzi/{' + larghi + '}');
+});

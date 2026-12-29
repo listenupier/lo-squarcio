@@ -76,7 +76,7 @@ Le carte di questi tre usano i disegni di ChatGPT, quindi il 3D deve somigliare 
 - Pelo: ciocche a due colonne (3 triangoli l'una), circa 1500 per Sodd.
 
 ## Pezzi stretti con meshoptimizer
-`node scripts/personaggi3d/comprimi.mjs art/persona3d/pezzi/mirak.bin` stringe un pezzo senza perdite; `--prima file.bin > x` lo ridà com'era. Per ora solo Mirak. Il gioco legge tutti e due i tipi.
+`node scripts/personaggi3d/comprimi.mjs art/persona3d/pezzi/mirak.bin` stringe un pezzo senza perdite; `--prima file.bin > x` lo ridà com'era. Dal 29 dicembre lo sono tutti tranne `corpo.bin`. Il gioco legge tutti e due i tipi, ma una prova diventa rossa se un pezzo resta largo.
 - Chi rifà un pezzo lo riscrive largo: va stretto di nuovo, poi si alza `VERSIONE` in `js/persona3d.js`.
 - `teste.py` legge `corpo.bin` da sé e conosce solo il tipo largo: quello non va stretto.
 
