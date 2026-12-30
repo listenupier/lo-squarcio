@@ -141,7 +141,7 @@ const RAZZE={
   ]
  },
  lucertola:{
-  id:'lucertola',nome:'Uomo lucertola',ruoloOrlo:'Gente delle Acque Ferme',vel:6,scurovisione:0,bonusHpLivello:0,
+  id:'lucertola',nome:'Lucertola',ruoloOrlo:'Gente delle Acque Ferme',vel:6,scurovisione:0,bonusHpLivello:0,
   skinDefault:'cavatori',
   tratti:[
    {id:'morso',nome:'Morso',desc:'Due volte a scontro, azione bonus: mordi chi ti è accanto. Se lo prendi, guadagni Vita temporanea.'},
@@ -677,7 +677,7 @@ const XP_LIVELLI=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000
 
 /* Razza e classe seguono il genere scelto; chi qui non c'è (halfling, tiefling, dragonide, ranger, warlock, ecomante) non cambia. */
 const FEMMINILI={
- umano:'Umana',nano:'Nana',elfo:'Elfa',orco:'Orchessa',gnomo:'Gnoma',mezzelfo:'Mezzelfa',ferrato:'Ferrata',lucertola:'Donna lucertola',
+ umano:'Umana',nano:'Nana',elfo:'Elfa',orco:'Orchessa',gnomo:'Gnoma',mezzelfo:'Mezzelfa',ferrato:'Ferrata',lucertola:'Lucertola',
  guerriero:'Guerriera',barbaro:'Barbara',ladro:'Ladra',chierico:'Chierica',paladino:'Paladina',mago:'Maga',stregone:'Stregona',bardo:'Barda',druido:'Druida',monaco:'Monaca'
 };
 const nomeRazza=(id,genere)=>(genere==='f'&&FEMMINILI[id])||RAZZE[id]?.nome||id;
