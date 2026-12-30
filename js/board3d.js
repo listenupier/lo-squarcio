@@ -2384,7 +2384,7 @@
         entry.alone.visible = Boolean(tok.turno);
         if (entry.punta) {
           // v4: chi è di turno ha l'anello acceso e la punta sopra la testa, gli altri un filo spento
-          entry.punta.visible = Boolean(tok.turno);
+          entry.punta.visible = Boolean(tok.turno) && (!aStanze() || E3().puntaLibera(tok, state.luogo));
           entry.ring.material.opacity = tok.turno ? 1 : tok.tipo === 'mostro' ? 0.8 : tok.tipo === 'png' ? 0 : 0.42;
           entry.alone.material.color.setHex(tok.tipo === 'mostro' ? S4().COLORI.rossoVivo : 0xfff8ea);
         }
