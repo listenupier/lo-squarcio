@@ -638,7 +638,7 @@
     const P = (q, da, a) => ({ x: q.x - (mappa.cols - 1) / 2, z: q.y - (mappa.rows - 1) / 2, da, a });
     return [...pedine.map((q) => P(q, 0, 1.25)), ...gettoni(l).map((q) => { const y = q.corpo ? 1.92 : alzata[q.tipo] || 1; return P(q, q.corpo ? 0 : y - 0.3, y + 0.3); })];
   }
-  function nomi(THREE, mappa, l, tetto = () => 0.94, roba = () => [], bordo = () => -1) {
+  function nomi(THREE, mappa, l, tetto = () => 0.94, roba = () => [], bordo = () => -1, sponda = () => 1) {
     const v = new THREE.Vector3(), lato = new THREE.Vector3();
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')];
     return l.scoperte.map((k) => {
@@ -657,7 +657,7 @@
         for (let d = 0; d <= giu; d = d ? d + 0.25 : 1.6) { const y = s.position.y - Math.min(d, 1) * 0.5; if (schermo(X0, y, nord + d)[1] <= tetto()) for (const x of passi) posti.push({ x, y, z: nord + d }); }
         lato.setFromMatrixColumn(cam.matrixWorld, 0);
         const cose = roba().map((o) => { const g = schermo(o.x - lato.x * 0.34, o.da, o.z - lato.z * 0.34), u = schermo(o.x + lato.x * 0.34, o.a, o.z + lato.z * 0.34); return [Math.min(g[0], u[0]), Math.min(g[1], u[1]), Math.max(g[0], u[0]), Math.max(g[1], u[1])]; });
-        const p = libero(posti, (q) => { const c = schermo(q.x, q.y, q.z), e = schermo(q.x + lato.x * W / 2, q.y + lato.y * W / 2, q.z + lato.z * W / 2), mx = Math.abs(e[0] - c[0]), my = mx * h / W * cam.projectionMatrix.elements[5] / cam.projectionMatrix.elements[0]; return cose.filter((o) => o[0] < c[0] + mx && o[2] > c[0] - mx && o[1] < c[1] + my && o[3] > c[1] - my).length + (c[0] - mx < bordo()) + (c[0] + mx > 1); }); // bordo: a sinistra, sul telefono, ci sono i volti del gruppo
+        const p = libero(posti, (q) => { const c = schermo(q.x, q.y, q.z), e = schermo(q.x + lato.x * W / 2, q.y + lato.y * W / 2, q.z + lato.z * W / 2), mx = Math.abs(e[0] - c[0]), my = mx * h / W * cam.projectionMatrix.elements[5] / cam.projectionMatrix.elements[0]; return cose.filter((o) => o[0] < c[0] + mx && o[2] > c[0] - mx && o[1] < c[1] + my && o[3] > c[1] - my).length + (c[0] - mx < bordo()) + (c[0] + mx > sponda()); }); // bordo: a sinistra, sul telefono, ci sono i volti del gruppo
         s.material.opacity = p ? 1 : 0;
         if (p) { const M = s.matrixWorld.elements; M[12] = p.x; M[13] = p.y; M[14] = p.z; }
       };
