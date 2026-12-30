@@ -74,3 +74,13 @@ test('i nomi delle stanze scelgono un posto che non copre nessuno, e se non c\'Ã
   const { mappa, l } = luogo('c01_aldrenn', ['a']), q = E3.ingombri(mappa, [{ x: 0, y: 0 }], { ...l, cose: [] });
   assert.deepEqual(q[0], { x: -(mappa.cols - 1) / 2, z: -(mappa.rows - 1) / 2, da: 0, a: 1.25 });
 });
+
+test('la punta del turno lascia scoperto il segno subito dietro a chi tocca', () => {
+  const l = { cose: [], paure: [], porte: [{ id: 'p', vista: true, aperta: false, x: 3, y: 1 }] };
+  assert.equal(E3.puntaLibera({ x: 3, y: 2 }, l), false);
+  assert.equal(E3.puntaLibera({ x: 3, y: 3 }, l), false);
+  assert.equal(E3.puntaLibera({ x: 4, y: 2 }, l), true);
+  assert.equal(E3.puntaLibera({ x: 3, y: 5 }, l), true);
+  l.porte[0].aperta = true;
+  assert.equal(E3.puntaLibera({ x: 3, y: 2 }, l), true);
+});
