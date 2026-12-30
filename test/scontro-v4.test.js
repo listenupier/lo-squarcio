@@ -109,3 +109,22 @@ test('mentre tira un nemico non si leggono passi e azione propri; l\'ultimo tiro
   assert.ok(!V4.vista(v, { titolo: 'Harkul attacca Borin', dadoNemico: true, div: { prioritarie: [], manovre: [] } }).includes('Passi'));
   assert.equal(V4.ultimoTiro(v, sc), '15 · Borin −3 Sangue');
 });
+
+test('mappa a schermo intero: «Solo la mappa» toglie i comandi e si può tornare indietro', () => {
+  const v = { round: 1, tuoTurno: true, risorse: { movimento: 6, azione: true }, pedine: [], celleAttacco: [], log: [], eventi: [] };
+  const ctx = { titolo: 'Tocca a Borin', div: { prioritarie: [], manovre: [] }, sc: null };
+  assert.match(V4.vista(v, { ...ctx, pan: null }), /s5e_pannello:mappa" aria-pressed="false".*Solo la mappa/);
+  const h = V4.vista(v, { ...ctx, pan: 'mappa' });
+  assert.match(h, /sv4-con-mappa/);
+  assert.match(h, /Mostra i comandi/);
+  assert.match(h, /data-u="s5e:fine"/); // il turno si chiude anche così
+  assert.doesNotMatch(V4.vista({ ...v, esito: 'vittoria' }, { ...ctx, pan: null }), /s5e_pannello:mappa/);
+});
+
+test('«Schermo intero» sta nel menu solo dove il telefono o il PC lo permette', () => {
+  const v = { round: 1, tuoTurno: true, risorse: {}, pedine: [], celleAttacco: [], log: [], eventi: [] };
+  const ctx = { titolo: 'x', div: { prioritarie: [], manovre: [] }, sc: null, pan: 'menu' };
+  assert.match(V4.vista(v, { ...ctx, intero: false }), /s5e_intero">Schermo intero/);
+  assert.match(V4.vista(v, { ...ctx, intero: true }), /Esci dallo schermo intero/);
+  assert.doesNotMatch(V4.vista(v, { ...ctx, intero: null }), /s5e_intero/);
+});

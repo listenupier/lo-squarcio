@@ -530,3 +530,108 @@
  .fg-segni{gap:3px;margin-top:1px}.fg-segni i{width:9px;height:5px;font-size:0;background:#ff6a60}.fg-segni i.mente{background:var(--sv-eco)}
  :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:48px!important}
 }
+
+/* ---- mappa a schermo intero (30 dicembre, chiesto da Pietro) ----
+   Il campo occupa tutto lo schermo; volti, titolo, mosse e diario ci stanno appoggiati sopra.
+   --mappa-* dicono a js/board3d.js quanti pixel sono coperti: il campo si centra in quel che resta. */
+/* dichiarate come misure: così il codice legge i pixel veri e non la scritta «clamp(…)» */
+@property --mappa-sopra{syntax:'<length>';inherits:true;initial-value:0px}
+@property --mappa-sotto{syntax:'<length>';inherits:true;initial-value:0px}
+@property --mappa-sinistra{syntax:'<length>';inherits:true;initial-value:0px}
+@property --mappa-destra{syntax:'<length>';inherits:true;initial-value:0px}
+:root[data-ui=aaa] .arena5e.sv4 .sv4-mappa.arena-mappa.sv4-mappa{grid-column:1/-1!important;grid-row:1/-1!important;z-index:auto;overflow:hidden!important;margin:0 calc(-1 * max(18px,env(safe-area-inset-right))) 0 calc(-1 * max(18px,env(safe-area-inset-left)))!important}
+:root[data-ui=aaa][data-mappa=v4] .arena5e.sv4 .sv4-mappa .board3d-wrap{inset:0!important;-webkit-mask-image:none;mask-image:none}
+.sv4 :is(.sv4-top,.sv4-gruppo,.sv4-nemico,.sv4-azioni,.sv4-piede){position:relative;z-index:6}
+.sv4 :is(.sv4-top,.sv4-gruppo,.sv4-nemico){pointer-events:none}
+.sv4 :is(.sv4-top button,.sv4-gruppo .fg-pg,.sv4-gruppo button){pointer-events:auto}
+.sv4-top{grid-template-columns:auto 1fr auto auto auto}
+.sv4-sola{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 6px!important;background:none!important;border:0!important;cursor:pointer;font:italic 400 clamp(14px,1.15vw,18px)/1.1 var(--sv-t)!important;color:var(--sv-osso);filter:drop-shadow(0 1px 3px #000)}
+.sv4-sola:focus-visible{outline:1px solid var(--sv-osso);outline-offset:2px}
+:root[data-ui=aaa] .sv4.sv4-con-mappa :is(.sv4-gruppo,.sv4-nemico,.sv4-log,.sv4-tiro,.sv4-nem-riga,.sv4-pc-pot,.sv4-pc-altro,.sv4-lista,.arena-ai,.sv4-ob){display:none!important}
+
+@media (min-height:561px){
+ :root[data-ui=aaa] .arena5e.sv4{grid-template-columns:clamp(170px,15vw,250px) minmax(0,1fr) clamp(170px,15vw,250px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "gruppo . nemico" "azioni azioni azioni"}
+ :root[data-ui=aaa] .arena5e.sv4 .sv4-mappa.arena-mappa.sv4-mappa{--mappa-sopra:84px;--mappa-sotto:92px;--mappa-sinistra:clamp(120px,12vw,210px);--mappa-destra:clamp(120px,12vw,210px)}
+ .sv4-top{padding:8px 0 0;text-shadow:0 1px 4px #000,0 0 10px #000}
+ :root[data-ui=aaa] .sv4 .sv4-tit h2{font-size:clamp(24px,2.1vw,36px)!important}
+ .sv4-tit p{margin-top:0;font-size:clamp(13px,1vw,16px)}
+ .sv4-ob{margin-top:.15em;font-size:clamp(13.5px,1.05vw,17px)}
+ /* il gruppo: volto piccolo, nome e numeri su due righe; in otto ci stanno tutti */
+ .sv4-gruppo{padding:4px 0;overflow:auto;margin-left:calc(-1 * max(18px,env(safe-area-inset-left)));padding-left:max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(9,8,7,.8),rgba(9,8,7,.5) 65%,transparent)}
+ :root[data-ui=aaa] .sv4 #fascia5e.in-flusso{gap:clamp(2px,.9vh,10px)!important}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-pg{grid-template-columns:clamp(44px,min(4vw,7.4vh),64px) minmax(0,1fr);gap:9px;padding:1px 0!important;text-shadow:0 1px 3px #000}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-nome{font-size:clamp(16px,1.35vw,22px)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-barra{height:4px!important;margin:2px 0}
+ :root[data-ui=aaa] .sv4 #fascia5e .fg-riga{gap:.7em}
+ :root[data-ui=aaa] .sv4 #fascia5e :is(.fg-num,.fg-ca)[data-v]::after,:root[data-ui=aaa] .sv4 #fascia5e .fg-riga{font-size:clamp(12px,.95vw,15px)!important}
+ /* nemico guardato: in alto a destra */
+ .sv4-nemico{align-self:start;margin-top:12px;padding:8px 10px;background:rgba(9,8,7,.62)}
+ .sv4-nemico:empty{display:none}
+ /* mosse: una riga sola in fondo. «Altro» e «Zaino» si aprono da lì */
+ .sv4-azioni{margin:0 calc(-1 * max(18px,env(safe-area-inset-right))) 0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:4px max(18px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border-top:0;background:linear-gradient(transparent,rgba(9,8,7,.86) 24%,#0b0a09)}
+ .sv4-pc-altro.sv4-pc-altro{display:none}
+ :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce[data-u="s5e_pannello:altro"],:root[data-ui=aaa] .sv4:has(.sv4-pc-zaino) .sv4-lista>.sv4-zaino{display:flex}
+ .sv4-fine{min-height:52px}
+ /* diario: l'ultima riga, sopra le mosse, senza fermare i tocchi */
+ .sv4-piede.sv4-piede{position:absolute;z-index:5;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;justify-content:center;gap:16px;width:min(62vw,900px);min-height:0;padding:0;border:0;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
+ .sv4-log p{font-size:clamp(13px,1vw,16px)}
+ .sv4-log p:not(:last-child){display:none}
+ .sv4-tiro{font-size:clamp(13px,1vw,16px);gap:7px}
+ .sv4:has(.arena-msg,.arena-ai) .sv4-piede{display:none}
+ :root[data-ui=aaa] .arena5e.sv4 .sv4-mappa.arena-mappa.sv4-mappa :is(.arena-msg,.arena-ai.arena-ai){top:auto;bottom:calc(74px + env(safe-area-inset-bottom))!important}
+ :root[data-ui=aaa] .arena5e.sv4:not(:has(.sv4-ob)) .sv4-mappa.arena-mappa.sv4-mappa:has(.arena-msg) .arena-ai.arena-ai{top:88px;bottom:auto!important}
+}
+/* PC: quello che si può fare qui e i poteri stanno in colonna a destra, sopra «Fine turno» */
+@media (min-width:1000px) and (min-height:561px){
+ :root[data-ui=aaa] .sv4 .sv4-azioni{flex-wrap:nowrap}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista{flex:1 1 0!important;min-width:0;overflow:auto hidden}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-pc-pot.sv4-pc-pot{position:absolute;right:0;bottom:100%;flex-direction:column;align-items:stretch;gap:2px;box-sizing:border-box;width:clamp(188px,16.4vw,268px);max-height:calc(100dvh - 330px);margin:0!important;padding:8px max(18px,env(safe-area-inset-right)) 8px 14px;border:0;overflow:auto;background:linear-gradient(90deg,transparent,rgba(9,8,7,.66) 22%,rgba(9,8,7,.8));-webkit-mask-image:none;mask-image:none}
+ :root[data-ui=aaa] .sv4 .sv4-pc-pot>b{position:static;padding:0;background:none;font-size:15px;color:var(--sv-osso-2)}
+ :root[data-ui=aaa] .sv4 .sv4-pc-pot .sv4-voce{width:100%;white-space:normal;font-size:clamp(15px,1.2vw,20px)!important}
+ :root[data-ui=aaa] .sv4 .sv4-pc-pot .sv4-et small{white-space:normal;max-width:none}
+}
+/* telefono: la mappa passa anche sotto le mosse e il diario */
+@media (orientation:landscape) and (max-height:560px){
+ :root[data-ui=aaa] .arena5e.sv4 .sv4-mappa.arena-mappa.sv4-mappa{--mappa-sopra:58px;--mappa-sotto:30px;--mappa-sinistra:calc(62px + env(safe-area-inset-left));--mappa-destra:calc(clamp(138px,19vw,170px) + env(safe-area-inset-right));margin:0 calc(-1 * env(safe-area-inset-right)) 0 calc(-1 * max(10px,env(safe-area-inset-left)))!important}
+ .sv4-top{grid-template-columns:1fr auto auto}
+ .sv4-azioni{border-left:0;margin-right:calc(-1 * env(safe-area-inset-right));padding-right:env(safe-area-inset-right);background:linear-gradient(90deg,transparent,rgba(9,8,7,.86) 16%,rgba(9,8,7,.93))}
+ :root[data-ui=aaa] .sv4 .sv4-lista.sv4-lista{background:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),rgba(0,0,0,.35));mask-image:linear-gradient(#000 calc(100% - 14px),rgba(0,0,0,.35))}
+ .sv4-piede{border-top:0;pointer-events:none;background:linear-gradient(transparent,rgba(9,8,7,.8) 45%);text-shadow:0 1px 3px #000}
+ .sv4-apri-menu{right:2px}
+ .sv4-sola{position:absolute;right:46px;top:0;width:44px;min-height:44px;justify-content:center;padding:0!important}
+ .sv4-sola span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .sv4-ris{margin-right:86px}
+ .sv4.sv4-con-mappa .sv4-azioni{justify-content:flex-end;background:none;pointer-events:none}
+ .sv4.sv4-con-mappa .sv4-azioni>*{pointer-events:auto}
+ :root[data-ui=aaa] .arena5e.sv4 .sv4-mappa.arena-mappa.sv4-mappa .arena-msg:not(.arena-scelta){bottom:44px!important}
+ :root[data-ui=aaa] .arena5e.sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa.sv4-mappa .arena-ai.arena-ai{bottom:0!important;right:calc(clamp(138px,19vw,170px) + 6px)}
+ :root[data-ui=aaa] .arena5e.sv4:not(:has(.sv4-fasi)) .sv4-mappa.arena-mappa.sv4-mappa .arena-ai.arena-ai{right:calc(clamp(138px,19vw,170px) + 6px)}
+}
+:root[data-ui=aaa] .arena5e.sv4.sv4-con-mappa .sv4-mappa.arena-mappa.sv4-mappa{--mappa-sopra:52px;--mappa-sotto:14px;--mappa-sinistra:0px;--mappa-destra:0px}
+@media (min-height:561px){
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(7)) .fg-pg{grid-template-columns:clamp(38px,6vh,56px) minmax(0,1fr);min-height:0;padding:0!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(7)).in-flusso{gap:clamp(0px,calc((100dvh - 700px) * .1),10px)!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(7)) .fg-nome{font-size:clamp(15px,2.2vh,21px)!important;line-height:1.05!important}
+ :root[data-ui=aaa] .sv4 #fascia5e:has(.fg-pg:nth-of-type(7)) .fg-barra{height:3px!important;margin:1px 0}
+}
+:root[data-ui=aaa] .sv4.sv4-con-mappa .sv4-mappa .arena-msg:not(.arena-scelta,.arena-avviso,.arena-visione){display:none!important}
+@media (orientation:landscape) and (max-height:560px){
+ /* il messaggio prende il posto del diario, non della stanza */
+ :root[data-ui=aaa] .arena5e.sv4 .sv4-mappa.arena-mappa.sv4-mappa .arena-msg:not(.arena-scelta){bottom:max(4px,env(safe-area-inset-bottom))!important;left:calc(50% - clamp(138px,19vw,170px) / 2 + 36px);max-width:min(560px,calc(100vw - 270px));background:rgba(11,10,9,.94)!important}
+ .sv4:has(.sv4-mappa .arena-msg) .sv4-piede{visibility:hidden}
+}
+@media (min-height:561px){
+ :root[data-ui=aaa] .arena5e.sv4:not(:has(.sv4-fasi)) .sv4-mappa.arena-mappa.sv4-mappa{--mappa-sopra:108px}
+ .sv4-pc-pot.sv4-pc-pot,.sv4-nemico{text-shadow:0 1px 3px #000}
+}
+@media (min-width:1000px) and (min-height:561px){
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista{gap:clamp(8px,.95vw,26px)}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista .sv4-voce{font-size:clamp(15px,1.3vw,24px)!important;gap:7px}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista .sv4-et small{white-space:normal;max-width:18ch}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista .sv4-ico{width:24px;height:24px}
+ :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-fine{min-width:clamp(160px,14vw,260px)}
+}
+/* «Solo la mappa»: anche la fascia in basso si toglie, resta il tasto, e i tocchi arrivano alle caselle */
+:root[data-ui=aaa] .sv4.sv4-con-mappa .sv4-azioni{background:none;pointer-events:none;justify-content:flex-end}
+.sv4.sv4-con-mappa .sv4-azioni>*{pointer-events:auto}
+.sv4.sv4-con-mappa .sv4-fine{margin-left:auto}

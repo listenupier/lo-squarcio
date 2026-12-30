@@ -516,7 +516,7 @@ function vScontro5e(){
   messaggio:v.tuoTurno&&!v.esito&&v.selezione?`<div class="arena-msg arena-scelta"><span>${esc(v.messaggio||'Tocca di nuovo per confermare.')}</span><button class="bt sang" data-u="s5e_conferma">${v.selezione.tipo==='muovi'?'Vai qui':v.selezione.tipo==='attacca'?'Colpisci':'Conferma'}</button></div>`:v.messaggio||v.avviso?`<div class="arena-msg${v.messaggio?'':' arena-avviso'}">${esc(v.messaggio||v.avviso)}</div>`:visioneLotta(v)||(!dadoNem&&!ai&&!lez&&SQ_SCONTRO_V4.guida(v)?`<div class="arena-msg arena-guida" role="status">${esc(SQ_SCONTRO_V4.guida(v))}</div>`:''),
   consiglio:lez?`<div class="arena-ai lezione" role="status"><b>${esc(lez.titolo)}</b> ${esc(lez.testo)}</div>`:ai?`<div class="arena-ai"><span><b>${esc(ai.titolo)}</b> ${esc(ai.testo)} </span><button class="bt-mini" data-u="aiuto_ok:${ai.id}">Capito</button><button class="bt-mini" data-u="aiuto_off">Basta consigli</button></div>`:'',
   fine:v.esito&&!dadiInVolo&&!live5()?(lez?`<button type="button" class="sv4-fine" data-u="${v.esito==='vittoria'?'s5e_esci':'tutorial'}">${v.esito==='vittoria'?'Scegli il tuo eroe':'Riprova'}</button>`:`<button type="button" class="sv4-fine" data-u="s5e_nuovo">Nuovo scontro</button>`):'',
-  attesa:attesaTurno(v),codice:live5()&&!NET.LOCALE?APP.code:'',scossa:!!window.SQ_DADO3D?.scossaAttiva?.(),suono:SFX.on,esci:!live5(),zaino:zainoScontroV4(scontro5eAttivo(),v),master:foglioMaster(v),sussurro:sussurriStanza().length>0,alleato:v.tuoTurno?'':alleatoScontroV4(scontro5eAttivo())})}catch(e){console.error('scontro v4',e)}}
+  attesa:attesaTurno(v),codice:live5()&&!NET.LOCALE?APP.code:'',scossa:!!window.SQ_DADO3D?.scossaAttiva?.(),suono:SFX.on,esci:!live5(),intero:document.fullscreenEnabled?!!document.fullscreenElement:null,zaino:zainoScontroV4(scontro5eAttivo(),v),master:foglioMaster(v),sussurro:sussurriStanza().length>0,alleato:v.tuoTurno?'':alleatoScontroV4(scontro5eAttivo())})}catch(e){console.error('scontro v4',e)}}
  let h=`<div class="arena5e">`;
  h+=`<div class="arena-top">
   <div class="arena-chi"><span class="arena-giro">${glT('round','Giro '+v.round)}</span><b>${statoTit}</b>${!v.esito?`<span class="arena-ob">${obiettivo5e(v)}</span>`:''}${!v.esito&&v.tuoTurno?`<span class="arena-ris">${glT('movimento','Passi')} <b>${r.movimento}</b> · ${glT('azione','Azione')} <b>${r.azione?'✓':r.attacchiRimasti>0?r.attacchiRimasti+'×':'—'}</b></span>`:''}</div>
@@ -1472,6 +1472,7 @@ function montaBoard3D(){
  if(mode==='s5e'&&vista5()){
   const sc=scontro5eAttivo(),v=vista5(),key='s5e:'+(sc.mappa.id||'');
   if(b3dMapKey!==key){b3dMapKey=key;b3dCtrl.caricaMappa(sc.mappa,sc.mappa.strato||S()?.strato||0,v.luogo)}else b3dCtrl.aggiornaLuogo?.(v.luogo);
+  b3dCtrl.rileggiMargini?.();
   b3dCtrl.aggiornaFog(v.visibilita);const tiri5e=numeriDanno5e(v);const inPiedi=conPassi5e(conCaduti5e(v.pedine,tiri5e,v.eventi)),indietro=passi5e.length>0;b3dCtrl.aggiornaPedine(pedineConRitratto5e(inPiedi),{celati:Object.values(sc.creature||{}).filter(c=>c.stato==='attivo').map(c=>c.id)});b3dCtrl.evidenziaCelle(indietro?[]:v.celleMovimento,indietro?[]:v.celleAttacco,{vicine:v.celleVicine,selezione:v.selezione,pericolo:v.pericolo,oggetti:v.oggetti,meta:v.meta,segni:v.segni});
  }else if(mode==='tut'&&APP.tutorial){
   const t=APP.tutorial;
@@ -1779,7 +1780,7 @@ document.addEventListener('click',e=>{
   case 'tut_esci':{APP.tutorial=null;return render()}
   case 'stanza_fai':return chiediStanza('');
   case 'stanza_di':return chiediStanza(v);
-  case 's5e':{if(v.startsWith('ges:libero')){APP.s5ePannello=null;APP.aiRisposta=null}if(v.startsWith('eni:'))apriEnigma5e(v.slice(4));APP.s5ePannello=v!=='fine'&&['poteri','altro'].includes(APP.s5ePannello)?APP.s5ePannello:null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
+  case 's5e':{if(v.startsWith('ges:libero')){APP.s5ePannello=null;APP.aiRisposta=null}if(v.startsWith('eni:'))apriEnigma5e(v.slice(4));APP.s5ePannello=v!=='fine'&&['poteri','altro','mappa'].includes(APP.s5ePannello)?APP.s5ePannello:null;if(live5()){manda({type:'s5e',k:'bottone',tipo:v});return render()}if(!S5D||!APP.scontro5e)return;S5D.bottone(APP.scontro5e,v);return render()}
   case 's5e_attacca':{const q=vista5()?.celleAttacco?.[0];if(q)tocca5e(q);return}
   case 'impostazioni':SFX.play('pagina',.4);return apriImpostazioni(v);
   case 'impostazioni_via':APP.imp=null;return render();
@@ -1795,6 +1796,7 @@ document.addEventListener('click',e=>{
    return;
   }
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
+  case 's5e_intero':{APP.s5ePannello=null;(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{});return render()}
   case 's5e_esci':{APP.scontro5e=null;APP.lezione=null;scrollTo(0,0);return render()}
   case 'impara':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'impara',pid,inc:id})}
   case 'albero':{const [pid,pagina]=v.split(':');if(APP.miei[pid]){APP.mio=pid;LS.set('sq_mio',pid)}APP.albero={pid,pagina:pagina||'albero',sel:'',da:APP.inNegozio?APP.tab:null};APP.tab='scheda';SFX.play('pagina');scrollTo(0,0);return render()}

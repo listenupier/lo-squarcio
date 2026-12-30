@@ -257,7 +257,8 @@ ${zaino}
 <div class="sv4-pan-h"><b>Menu</b><button type="button" class="sv4-x" data-u="s5e_pannello:menu" aria-label="Chiudi">×</button></div>
 <button type="button" class="sv4-riga" data-u="s5e_pannello:cronaca">Cronaca dello scontro</button>
 <button type="button" class="sv4-riga" data-u="impostazioni">Impostazioni</button>
-${ctx.codice ? `<button type="button" class="sv4-riga sv4-val" data-u="qr"><span>Fai entrare o rientrare qualcuno</span><i>${e(ctx.codice)}</i></button>
+${typeof ctx.intero === 'boolean' ? `<button type="button" class="sv4-riga" data-u="s5e_intero">${ctx.intero ? 'Esci dallo schermo intero' : 'Schermo intero'}</button>
+` : ''}${ctx.codice ? `<button type="button" class="sv4-riga sv4-val" data-u="qr"><span>Fai entrare o rientrare qualcuno</span><i>${e(ctx.codice)}</i></button>
 ` : ''}<button type="button" class="sv4-riga" data-u="tab:scheda">Scheda</button>
 <button type="button" class="sv4-riga" data-u="tab:diario">Diario</button>
 ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dallo scontro</button>' : ''}
@@ -295,6 +296,9 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
     if (era === 'mostri' || Number(giro) === v.round) return [eroi(d)];
     return [baratro(d || (v.nemici > 0 ? '' : 'Non si muove niente.')), eroi('')];
   }
+  /* «Solo la mappa»: volti, mosse e diario si tolgono finché non si ritocca */
+  const segno4 = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="${d}"/></svg>`;
+  const OCCHIO_APERTO = segno4('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'), OCCHIO_CHIUSO = segno4('M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5');
   function vista(v, ctx) {
     const r = v.risorse || {};
     const nem = nemicoInVista(v, ctx.sc);
@@ -307,6 +311,7 @@ ${ctx.esci ? '<button type="button" class="sv4-riga" data-u="s5e_esci">Esci dall
  <span class="sv4-giro">Giro ${v.round || 1}${v.borsa || ''}</span>
  <div class="sv4-tit${ctx.dadoNemico ? ' sv4-sotto' : ''}"><h2>${ctx.titolo}</h2>${v.luogo && v.luogo.calmo ? '' : v.luogo && !v.esito ? strisciaFasi(ctx.fase || 'eroi') : ord.length > 1 ? `<p>${ord.map(e).join(' › ')}</p>` : ''}${!v.esito && avviso4(v) ? `<b class="sv4-ob" role="status">${e(avviso4(v))}</b>` : ''}</div>
  ${!v.esito && v.tuoTurno && !ctx.dadoNemico ? `<div class="sv4-ris">${r.azioni !== undefined ? conto(r) : `${passi(r)}<span class="${r.azione ? '' : 'speso'}">${r.azione ? 'Azione' : r.attacchiRimasti > 0 ? r.attacchiRimasti + ' attacchi' : 'Azione usata'}</span>`}${v.luogo && v.luogo.indizi ? `<span class="sv4-ind">${v.luogo.indizi === 1 ? '1 indizio' : v.luogo.indizi + ' indizi'}</span>` : ''}</div>` : '<div class="sv4-ris"></div>'}
+ ${v.esito ? '' : `<button type="button" class="sv4-sola" data-u="s5e_pannello:mappa" aria-pressed="${pan === 'mappa'}">${pan === 'mappa' ? OCCHIO_CHIUSO : OCCHIO_APERTO}<span>${pan === 'mappa' ? 'Mostra i comandi' : 'Solo la mappa'}</span></button>`}
  <button type="button" class="sv4-apri-menu" data-u="s5e_pannello:menu" aria-label="Menu" aria-expanded="${pan === 'menu'}"><i></i><i></i><i></i></button>
 </header>
 <aside class="sv4-gruppo"><div id="fascia5e-slot"></div></aside>

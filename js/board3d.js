@@ -602,6 +602,16 @@
     const mira = (x, z) => ({ aX: x, aZ: aStanze() ? sottoIlTitolo({ z, rows: 0 }).z : z });
     const inquadrato = () => (aStanze() ? sottoIlTitolo(E3().quadro(state.mappa, state.luogo)) : { cols: (state.mappa && state.mappa.cols) || 10, rows: (state.mappa && state.mappa.rows) || 10, x: 0, z: 0 });
 
+    /* i comandi sopra la mappa sono comparsi o spariti: il campo si rimette in quel che resta libero */
+    function rileggiMargini() {
+      if (state.disposed || !state.v4 || !state.mappa || !containerEl.clientWidth) return;
+      const m = leggiMargini(containerEl.clientWidth, containerEl.clientHeight || 320), k = Object.values(m).join();
+      if (k === Object.values(state.margini || {}).join()) return;
+      if (state.zoomManuale) state.margini = m; else state.zoom = zoomAdatto();
+      updateCameraTransform();
+      requestRender();
+    }
+
     // Zoom che fa entrare tutta la mappa nel riquadro (anche in verticale sul telefono)
     function zoomAdatto() {
       if (!state.mappa) return 1;
@@ -657,8 +667,10 @@
         const S = S4();
         const a = S.assi(state.giro);
         const { cols, rows, x: qx, z: qz } = inquadrato();
-        const u = qx * a.dx + qz * a.dz + limitaPan((state.panX - qx) * a.dx + (state.panZ - qz) * a.dz, (state.giro ? rows : cols) / 2 + 0.6, halfW);
-        const v = qx * a.vx + qz * a.vz + limitaPan((state.panX - qx) * a.vx + (state.panZ - qz) * a.vz, (state.giro ? cols : rows) / 2 + 0.6, halfH / Math.sin(inclina()));
+        // conta lo spazio libero dai comandi: anche le caselle di bordo si possono portare fuori da sotto i volti e le mosse
+        const mg = state.margini || { sopra: 0, sotto: 0, sinistra: 0, destra: 0 }, liberoW = halfW * (1 - mg.sinistra - mg.destra), liberoH = halfH * (1 - mg.sotto - (telefonoSdraiato() ? 0 : mg.sopra));
+        const u = qx * a.dx + qz * a.dz + limitaPan((state.panX - qx) * a.dx + (state.panZ - qz) * a.dz, (state.giro ? rows : cols) / 2 + 0.6, liberoW);
+        const v = qx * a.vx + qz * a.vz + limitaPan((state.panX - qx) * a.vx + (state.panZ - qz) * a.vz, (state.giro ? cols : rows) / 2 + 0.6, liberoH / Math.sin(inclina()));
         state.panX = u * a.dx + v * a.vx;
         state.panZ = u * a.dz + v * a.vz;
         // la ripresa si muove appena: gira di un grado o due e si stringe sui colpi, così i volumi si sentono
@@ -1955,7 +1967,7 @@
       if (viva) viva.materie(mesh.geometry, tela.image, true);
       mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
       mesh.frustumCulled = false; mesh.renderOrder = -0.95; // prima della tinta dei tappeti (-0.9) e dei bordi del movimento, che altrimenti restavano sotto il feltro
-      mapGroup.add(mesh, E3().coperchi(THREE, mappa, l), E3().suoli(THREE, mappa, l, isMobile ? 48 : 72), E3().fuochi(THREE, mappa, l), ...E3().nomi(THREE, mappa, l, () => (root.innerHeight < 560 ? 0.26 : 0.94), () => E3().ingombri(mappa, state.tokens || [], state.luogo || l), () => (root.innerHeight < 560 ? -0.72 : -1)));
+      mapGroup.add(mesh, E3().coperchi(THREE, mappa, l), E3().suoli(THREE, mappa, l, isMobile ? 48 : 72), E3().fuochi(THREE, mappa, l), ...E3().nomi(THREE, mappa, l, () => 0.94 - 2 * state.margini.sopra - (root.innerHeight < 560 && state.margini.sopra ? 0.3 : 0), () => E3().ingombri(mappa, state.tokens || [], state.luogo || l), () => 2 * state.margini.sinistra - 1, () => 1 - 2 * state.margini.destra));
       const cose = viva && mettiCoseVere(mappa, l);
       return cose ? [mesh, cose] : [mesh];
     }
@@ -2817,6 +2829,7 @@
       aggiornaPedine,
       aggiornaFog,
       aggiornaLuogo,
+      rileggiMargini,
       evidenziaCelle,
       posizioneSchermo,
       gesto: mostraGesto,
