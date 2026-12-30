@@ -519,7 +519,13 @@
  #fascia5e:has(.fg-pg:nth-of-type(5)) .fg-segni{position:absolute;left:32px;top:10px}
  .sv4:has(.sv4-fasi) .sv4-ob{width:max-content;max-width:min(340px,42vw)}
  /* nei luoghi a stanze l'obiettivo sta in alto: il consiglio va in basso, e aspetta se c'è un messaggio */
- :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa .arena-ai.arena-ai{top:auto!important;bottom:6px!important;left:88px}
+ :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa .arena-ai.arena-ai{display:flex!important;align-items:center;top:auto!important;bottom:-40px!important;left:88px;min-height:48px;background:#0b0a09!important}
+ /* il consiglio copre le due righe del diario, non la stanza: tornano appena lo si chiude */
+ .sv4:has(.sv4-fasi):has(.arena-ai):not(:has(.arena-msg)) .sv4-log{visibility:hidden}
+ .sv4:has(.sv4-fasi) .sv4-mappa .arena-ai>span{flex:1;min-width:0}
+ :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa:has(.arena-ai):not(:has(.arena-msg)){overflow:visible!important}
+ .sv4:has(.sv4-fasi) .sv4-mappa:has(.arena-ai) .board3d-wrap{overflow:hidden}
+ @media (max-width:740px){:root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa .arena-ai.arena-ai{display:grid!important;grid-template-columns:1fr auto;gap:8px} .sv4:has(.sv4-fasi) .sv4-mappa .arena-ai>span{grid-row:1/3}}
  :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa:has(.arena-msg) .arena-ai.arena-ai{display:none!important}
  .fg-segni{gap:3px;margin-top:1px}.fg-segni i{width:9px;height:5px;font-size:0;background:#ff6a60}.fg-segni i.mente{background:var(--sv-eco)}
  :root[data-ui=aaa] .sv4 .sv4-lista>.sv4-voce,:root[data-ui=aaa] .sv4 .sv4-tel-pot>.sv4-voce{min-height:48px!important}

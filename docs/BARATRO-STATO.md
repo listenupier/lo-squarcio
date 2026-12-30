@@ -1,5 +1,5 @@
 # Il Baratro: stato e registro dei requisiti
-Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 28 dicembre 2026, 14:15.
+Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 30 dicembre 2026.
 Fonti che cambiano il mandato: fino a 8 giocatori (Pietro, 23 dic); la demo `demo-v2` si pubblica senza chiedere (Pietro, 27 dic); `main` solo con ok.
 
 ## Registro
@@ -38,7 +38,9 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 10. CAPITOLO 2 ONLINE, dal 28 dic a fasi (eroi, mostri, il luogo), aspetta il parere di Pietro (28 dic): avvicinare gli scontri sulla mappa a Case della Follia (stanze coperte, punti da esaminare, minaccia che sale) e adattare anche la storia a quel ritmo. Prima un capitolo solo, il 2 (`c02_ferri`), nel thread «Rendi la mappa stile Case della Follia». Gli altri capitoli si decidono dopo che Pietro lo ha provato: la campagna non si riscrive adesso. Si prendono le dinamiche, mai testi, nomi o immagini di quel gioco.
 
 11. ONLINE (Pietro, 28 dic: più razze, aspetto, armi strane, armature, incantesimi, albero): 21 razze, anche nella Sfida come solo aspetto; passo «Aspetto» nella creazione; armature e scudi visibili; 14 armi uniche a due forme, almeno una per classe; quattro magie sul luogo; tre strade per tutte le 13 classi. Mancano le altre armi speciali.
-12. IN CORSO (Pietro, 29 dic): tutta la storia a stanze 3D, un capitolo alla volta. Online i capitoli 1 e 2 (gh-pages 9e80b52); il 3 in lavorazione. Prima del 4: Master IA a testo libero, sussurri e identificazione dentro le stanze. Una via d'uscita non salta mai un luogo a stanze: chi riesce ci entra in vantaggio (`js/content/vie_v2.js`). Dopo ogni capitolo si rigioca la campagna. Memoria degli scontri: si libera tutta alla chiusura, si pesa con `scripts/peso-scontro.js`.
+12. FERMO A METÀ PER SCELTA (Pietro, 29 dic): storia a stanze 3D online per i capitoli 1, 2, 3, 4, 5, 7, 8, 9, con Master IA a testo libero, sussurri e identificazione nelle stanze. Il 6 e i 10-24 usano ancora lo scontro e le scene di prima. Bozza del 6 sul ramo `claude/project-thread-fzjdmq`, da non unire: lì `docs/superpowers/specs/2026-12-29-lavoro-fermo-turni-e-capitolo-6.md` dice che cosa manca. Una via d'uscita non salta mai un luogo a stanze (`js/content/vie_v2.js`).
+13. REGOLE A CODEX (Pietro, 29 dic): caselle, dadi, turni e la via di mezzo fra D&D e Case della Follia li rifà Codex. Qui niente lavoro su regole e difficoltà finché non carica. Da guardare per primi: Kordath al capitolo 10 abbatte tre eroi di livello 4 in 2-4 giri (giocatore finto, che non cura); la torre del capitolo 9 dura 33-42 giri.
+14. Vanno avanti: aspetto delle stanze (`js/veste-stanze.js`), ambientazioni con Megascans, carte dei mostri sui disegni di ChatGPT, impostazioni, collaudo, pubblicazione.
 
 ## Per dopo, senza lavorarci ora
 Gioco riusabile (Pietro, 28 dic: «non ora»): stesse dinamiche, storie diverse. Per non chiudere la strada, chi scrive regole nuove tiene i testi e le scene in `js/content` e le regole fuori.
