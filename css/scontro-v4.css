@@ -521,7 +521,7 @@
  /* nei luoghi a stanze l'obiettivo sta in alto: il consiglio va in basso, e aspetta se c'è un messaggio */
  :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa .arena-ai.arena-ai{display:flex!important;align-items:center;top:auto!important;bottom:-40px!important;left:88px;min-height:48px;background:#0b0a09!important}
  /* il consiglio copre le due righe del diario, non la stanza: tornano appena lo si chiude */
- .sv4:has(.sv4-fasi):has(.arena-ai):not(:has(.arena-msg)) .sv4-log{visibility:hidden}
+ .sv4:has(.sv4-fasi):has(.arena-ai):not(:has(.arena-msg)) .sv4-piede{visibility:hidden}
  .sv4:has(.sv4-fasi) .sv4-mappa .arena-ai>span{flex:1;min-width:0}
  :root[data-ui=aaa] .sv4:has(.sv4-fasi) .sv4-mappa.arena-mappa:has(.arena-ai):not(:has(.arena-msg)){overflow:visible!important}
  .sv4:has(.sv4-fasi) .sv4-mappa:has(.arena-ai) .board3d-wrap{overflow:hidden}
@@ -587,7 +587,7 @@
  :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-lista{flex:1 1 0!important;min-width:0;overflow:auto hidden}
  :root[data-ui=aaa] .sv4 .sv4-azioni>.sv4-pc-pot.sv4-pc-pot{position:absolute;right:0;bottom:100%;flex-direction:column;align-items:stretch;gap:2px;box-sizing:border-box;width:clamp(188px,16.4vw,268px);max-height:calc(100dvh - 330px);margin:0!important;padding:8px max(18px,env(safe-area-inset-right)) 8px 14px;border:0;overflow:auto;background:linear-gradient(90deg,transparent,rgba(9,8,7,.66) 22%,rgba(9,8,7,.8));-webkit-mask-image:none;mask-image:none}
  :root[data-ui=aaa] .sv4 .sv4-pc-pot>b{position:static;padding:0;background:none;font-size:15px;color:var(--sv-osso-2)}
- :root[data-ui=aaa] .sv4 .sv4-pc-pot .sv4-voce{width:100%;white-space:normal;font-size:clamp(15px,1.2vw,20px)!important}
+ :root[data-ui=aaa] .sv4 .sv4-pc-pot .sv4-voce{flex:none;justify-content:flex-start;width:100%;white-space:normal;font-size:clamp(15px,1.2vw,20px)!important}
  :root[data-ui=aaa] .sv4 .sv4-pc-pot .sv4-et small{white-space:normal;max-width:none}
 }
 /* telefono: la mappa passa anche sotto le mosse e il diario */
