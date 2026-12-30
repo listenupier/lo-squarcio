@@ -605,6 +605,8 @@
     return out;
   }
   const alzata = { roba: 0.5, varco: 0.9, enigma: 1.08, porta: 1.08, sbarrata: 1.08, punto: 1.05, scelta: 0.8, persona: 1.45, paura: 1.5, meta: 1.05, botola: 0.6 };
+  /* la punta sopra chi tocca copre il segno (porta, parola, prova) che sta subito dietro di lui: lì basta l'anello */
+  const puntaLibera = (q, l) => !l || !gettoni(l).some((g) => Math.abs(g.x - q.x) <= 0.6 && q.y - g.y >= 0.5 && q.y - g.y <= 2);
   function figurina(THREE, w, h, disegna) {
     const c = root.document.createElement('canvas'); c.width = w; c.height = h; disegna(c.getContext('2d'));
     const t = new THREE.CanvasTexture(c); t.anisotropy = 2;
@@ -758,7 +760,7 @@
     return out.filter((o) => o.id !== 'botola' || o.forte);
   }
 
-  const SQ_ESPLORA3D = { COSE, RESTI, TINTA_SEGNO, fuochi, SUOLI, GLIFI, dipingiSuoli, suoli, gettoni, gettone, nomi, libero, ingombri, posaNome, misure, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
+  const SQ_ESPLORA3D = { COSE, RESTI, TINTA_SEGNO, fuochi, SUOLI, GLIFI, dipingiSuoli, suoli, gettoni, gettone, nomi, libero, ingombri, puntaLibera, posaNome, misure, velo, segnali, quadro, lanterna, ALTO, FORME, TINTE, tela, firma, nota, perArredi, costruisci, geometria, coperchi, INCLINA: (14 * Math.PI) / 180 };
   if (typeof module !== 'undefined') module.exports = SQ_ESPLORA3D;
   else root.SQ_ESPLORA3D = SQ_ESPLORA3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
