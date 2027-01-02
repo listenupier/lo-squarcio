@@ -34,11 +34,24 @@ Lavorazione: rimpicciolite a 512×512, portate ai toni del gioco, pendenza, ruvi
 | [Weathered Planks](https://polyhaven.com/a/weathered_planks) | Dario Barresi, Dimitrios Savva | CC0 1.0 | `weathered_planks-c.webp`, `weathered_planks-r.webp` | suolo di Ymrath |
 <!-- /foto -->
 
+## Pezzi 3D di Corvenne (`art/arredi/polyhaven/`)
+
+Da Poly Haven, stessa licenza CC0 1.0. Scaricati il 29 dicembre 2026 a 1K. Lavorazione in `scripts/arredi3d/cuoci_polyhaven.py`: meno triangoli, toni del gioco, un atlante solo.
+Spenti di norma: si vedono con `?polyhaven=1`.
+
+| Pezzo | Autore | Licenza | Dove si vede |
+|---|---|---|---|
+| [Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk) | Rob Tuytel | CC0 1.0 | tronchi a terra, radici degli alberi |
+| [Dead Tree Trunk 02](https://polyhaven.com/a/dead_tree_trunk_02) | Jenelle van Heerden, Rico Cilliers | CC0 1.0 | alberi morti, ceppi, tronco caduto |
+| [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01) | Rico Cilliers | CC0 1.0 | rami |
+| [Fern 02](https://polyhaven.com/a/fern_02) | Rob Tuytel, Rico Cilliers | CC0 1.0 | felci |
+| [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) | Kless Gyzen | CC0 1.0 | massi e muretti con il muschio |
+
 ## Tutto il resto
 
 | Cosa | Fonte | Licenza |
 |---|---|---|
-| Arredi, pedine e terreno 3D (`art/arredi/`, `art/pedine/`) | originali, fatti con gli script in `scripts/arredi3d` e `scripts/pedine3d` | del progetto |
+| Arredi, pedine e terreno 3D (`art/arredi/`, `art/pedine/`) | originali, fatti con gli script in `scripts/arredi3d` e `scripts/pedine3d`, tranne i pezzi di Corvenne qui sopra | del progetto |
 | Arredi v4 di Haldrim e Vessarak (`strato_01v4.js`, `strato_02v4.js`) | modelli consegnati da ChatGPT nei pacchetti di Pietro | uso secondo i termini del servizio, NON VERIFICATO |
 | Illustrazioni, ritratti, figure, sfondi, icone dei poteri (`art/`) | generati con l'IA (Gemini, ChatGPT) su richiesta di Pietro | uso secondo i termini dei servizi, NON VERIFICATO |
 | Icone game-icons.net | elenco e autori in `CREDITS.md` | CC BY 3.0 |

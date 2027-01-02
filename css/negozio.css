@@ -16,7 +16,7 @@
 
 /* ---------- la schermata ---------- */
 .ng{--o:#e4dac2;--o2:#c9bda6;--o3:#a0957f;--l:rgba(228,218,194,.17);--s:#a3231d;--t:"Playfair Display","Noto Serif",Georgia,serif;--f:"Noto Serif",Georgia,serif;
- position:fixed;inset:0;z-index:7;box-sizing:border-box;padding:66px max(34px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(34px,env(safe-area-inset-left));
+ position:fixed;top:0;bottom:0;left:0;right:0;inset:0;z-index:7;box-sizing:border-box;padding:66px max(34px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(34px,env(safe-area-inset-left));
  display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) clamp(300px,33vw,500px);grid-template-areas:"testa lato" "tab lato" "banco lato";column-gap:clamp(20px,3vw,52px);
  color:var(--o);font-family:var(--f);background:#0b0a09}
 .ng::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(11,10,9,.5) 45%,rgba(11,10,9,.88) 78%),linear-gradient(90deg,rgba(11,10,9,.9),rgba(11,10,9,.8) 55%,rgba(11,10,9,.62)),var(--ng-fondo,none) center/cover}
@@ -214,3 +214,10 @@ body:has(.ng) header.top .in{max-width:none;padding-left:22px}
 .ng-gradi .poi .ng-fig{opacity:.62}
 .ng-gradi .ora{color:#f3ead4;border-color:#a3211c}
 .ng-gradi{margin-bottom:12px}
+
+.ng button:focus-visible {outline:2px solid #e4dac2;outline-offset:-3px}
+@media (orientation:landscape) and (max-height:560px){
+ .ng .ng-esci,.ng .ng-tab button,.ng .ng-bt{min-height:48px;min-width:48px}
+}
+body.mercato-aperto #tabs{display:none!important}
+.ng .ng-tab button{min-height:48px;min-width:48px}

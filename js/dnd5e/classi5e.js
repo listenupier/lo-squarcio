@@ -102,6 +102,7 @@
     if (p.strada && !STR.di(p)) delete p.strada;
     equipaggia(p, nuovaPrima);
     magie(p, nuove);
+    MG.ripristinaFonti(p, p.fontiMagie);
     p.hpMax = R5.hpMax(p);
     p.hp = Math.max(1, Math.min(p.hpMax, Math.round(p.hpMax * quota)));
     p.ca = R5.calcolaCA(p);

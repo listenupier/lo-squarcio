@@ -235,19 +235,19 @@
      pavimento e arredi: la tinta del vecchio atlante sparisce, resta il chiaroscuro, con sopra la pietra dipinta */
   function vesteScena(mat, o) {
     mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uLastre: { value: o.pietra.lastre }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } }, o.viva && o.viva.uniformi);
+      Object.assign(sh.uniforms, { uBuio: { value: o.buio }, uMisura: { value: [o.cols, o.rows] }, uPietra: { value: o.pietra.dipinta }, uIntero: { value: o.pietra.intero }, uRotto: { value: o.pietra.rotto }, uLastre: { value: o.pietra.lastre }, uAssi: assiUniform(o.giro), uVivo: { value: 1 } }, o.viva && o.viva.uniformi, o.mega && { uMega: { value: o.mega } });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'attribute float tinta;varying float vTinta;' : 'attribute float lume;' + (o.viva ? 'attribute float materia;varying float vMat;' : '')))
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMondo=(modelMatrix*vec4(position,1.)).xyz;vNorma=mat3(modelMatrix)*normal;vLume=${o.pavimento ? '0.;vTinta=tinta' : o.viva ? 'lume;vMat=materia' : 'lume'};`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'varying float vTinta;float pietraA(vec2 q,vec2 l,float u){return mix(texture2D(uPietra,q/vec2(7.,8.6)).r,mix(texture2D(uIntero,l).r,texture2D(uRotto,l).r,u),.5);}' : o.viva ? 'varying float vMat;' : '') + GLSL + (o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA + (o.viva.foto ? root.SQ_LUCE4.FOTO_GLSL : '') : ''))
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBuio;uniform sampler2D uPietra;uniform sampler2D uIntero;uniform sampler2D uRotto;uniform float uLastre;uniform vec2 uMisura;varying vec3 vMondo;varying vec3 vNorma;varying float vLume;' + (o.pavimento ? 'varying float vTinta;float pietraA(vec2 q,vec2 l,float u){return mix(texture2D(uPietra,q/vec2(7.,8.6)).r,mix(texture2D(uIntero,l).r,texture2D(uRotto,l).r,u),.5);}' : o.viva ? 'varying float vMat;' : '') + GLSL + (o.viva ? root.SQ_LUCE4.GLSL + root.SQ_LUCE4.FISICA + (o.viva.foto ? root.SQ_LUCE4.FOTO_GLSL : '') : '') + (o.mega ? 'uniform sampler2D uMega;' : ''))
         // con le foto i giunti neri dipinti sulla mappa non devono spegnere la luce, tranne dove il pavimento è a lastre
         .replace('#include <map_fragment>', '#include <map_fragment>' + (o.pavimento && o.viva && o.viva.foto ? '\nif(uMatS.z<.01)diffuseColor.rgb=max(diffuseColor.rgb,vec3(.12));' : ''))
         .replace('#include <output_fragment>', `
           vec2 qC=vMondo.xz/uMisura+.5;vec2 qD=clamp(qC,vec2(.5)/uMisura,1.-vec2(.5)/uMisura);
           vec2 qF=(qC-clamp(qC,0.,1.))*uMisura;float fuori=length(qF);
           float chiaro=1.-texture2D(uBuio,qD).r;float dietro=smoothstep(.15,-.9,dot(qF,uAssi.zw));chiaro=mix(chiaro,max(chiaro,mix(.34,1.25,dietro)),smoothstep(0.,1.2,fuori));
-          float tono=chiaroreV(diffuseColor.rgb),arriva=chiaroreV(outgoingLight)/max(tono,.02);
+          float tono=max(chiaroreV(diffuseColor.rgb),0.),arriva=chiaroreV(outgoingLight)/max(tono,.02);
           ${o.pavimento
             ? '// la luce arriva da dietro: senza questo i muri di fondo butterebbero davanti a sé una striscia nera e netta\narriva=mix(arriva,max(arriva,1.),dietro*smoothstep(0.,.8,fuori));'
             : '// ostacoli sempre leggibili, anche dove è buio; i muri di fondo si sciolgono nella nebbia verso l\'alto\nchiaro=max(chiaro,.8);float sfuma=max(dietro*smoothstep(1.,2.5,vMondo.y),smoothstep(2.6,4.2,fuori)*(1.-dietro));if(sfuma>.98)discard;diffuseColor.a*=1.-sfuma;'}
@@ -266,7 +266,7 @@
             : 'vec3 nA=abs(vNorma);vec2 qP=nA.y>max(nA.x,nA.z)?vMondo.xz:(nA.x>nA.z?vMondo.zy:vMondo.xy);tono=pow(tono,.62)*(.88+.2*nA.y)*(.75+2.*texture2D(uPietra,qP/3.1).r);'}
           float v=tono*arriva*fascio(vMondo.xz)*chiaro;
           float via=smoothstep(mix(.4,-1.5,dietro),4.6,fuori);
-          outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto, o.vero) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
+          outgoingLight=rampa(v);${o.viva ? root.SQ_LUCE4.LUCE_SCENA(o.pavimento, o.viva.foto, o.vero, o.mega) : ''}${o.pavimento ? `outgoingLight=mix(outgoingLight,${rgb(0x0a0908)},fondo);` : ''}
           outgoingLight=mix(outgoingLight,${o.viva ? 'sqrt(uCalda)*vec3(1.35,1.08,.7)' : rgb(COLORI.osso)}*(.5+.5*tono),vLume*.8);${o.viva ? 'outgoingLight=mix(outgoingLight,sqrt(uCalda)*(uHdr>.5?vec3(2.6,1.95,1.05):vec3(1.,1.06,.75)),vLume);' : ''} // i vetri accesi superano il bianco: il passaggio finale li fa brillare
 
           // lontano si perde nella nebbia, il primo piano affonda nel nero
@@ -275,7 +275,7 @@
           ${o.pavimento ? 'diffuseColor.a*=1.-smoothstep(2.4,4.6,fuori);' : ''}
           #include <output_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : o.vero ? 'M' : 'A') + (o.viva ? 'V' + (o.viva.foto ? 'F' + (o.viva.foto.due ? 2 : '') + (o.viva.foto.pezze || '') + (o.viva.foto.segno || '') : '') : '');
+    mat.customProgramCacheKey = () => 'scena4' + (o.pavimento ? 'P' : o.vero ? 'M' : 'A') + (o.viva ? 'V' + (o.viva.foto ? 'F' + (o.viva.foto.due ? 2 : '') + (o.viva.foto.pezze || '') + (o.viva.foto.segno || '') : '') : '') + (o.mega ? 'G' : '');
     return mat;
   }
 

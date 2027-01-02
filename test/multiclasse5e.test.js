@@ -125,3 +125,27 @@ test('ogni coppia di classi entra in uno scontro e usa ogni potere senza errori'
     assert.ok(Number.isFinite(c.hpMax) && Number.isFinite(c.ca), a + b);
   }
 });
+
+
+test('un vecchio piano di crescita non introduce una terza classe al prossimo livello',()=>{
+ const s=tavolo(eroe({guerriero:2,mago:1},{xp:D5.XP_LIVELLI[2],prossima:'ladro'}))
+ const p=s.pgs.p0
+ SQ._.daiXp(s,p,D5.XP_LIVELLI[3]-p.xp)
+ assert.deepEqual(p.classi,{guerriero:3,mago:1})
+})
+test('anteprima di crescita immutabile e identica al passaggio reale di livello',()=>{
+ for(const id of Object.keys(D5.CLASSI)){
+  const s=tavolo(eroe({guerriero:1})),p=s.pgs.p0
+  if(!SQ.classiPossibili(p).find(x=>x.id===id).ok)continue
+  const prima=JSON.stringify(p),v=SQ.anteprimaCrescita(p,id)
+  assert.equal(JSON.stringify(p),prima)
+  if(id!=='guerriero')assert.equal(SQ.applica(s,{type:'crescita',pid:p.id,classe:id},{dev:'d0'}),null)
+  SQ._.daiXp(s,p,D5.XP_LIVELLI[1])
+  assert.equal(v.vita,p.hpMax)
+  assert.equal(v.nome,SQ.nomeClassi(p))
+  assert.deepEqual(v.slot,MG.slotDi(p))
+  assert.equal(v.magie,SQ.magiePendenti(p))
+ }
+ assert.equal(SQ.anteprimaCrescita(eroe({guerriero:20}),'mago'),null)
+ assert.equal(SQ.anteprimaCrescita(eroe({guerriero:2,mago:1}),'ladro'),null)
+})

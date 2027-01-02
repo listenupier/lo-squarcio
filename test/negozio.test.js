@@ -36,15 +36,15 @@ test('vendi5e passa dalla campagna: solo il proprietario, solo in città o al ca
   assert.match(C.applica(S, { type: 'vendi5e', pid: 'p0', k: 'arma:spada_lunga' }, { dev: 'd0' }), /città/);
 });
 
-test('pozioni: due all\'inizio, due dopo due capitoli, due dopo cinque; niente che non serve a un eroe 5e', () => {
+test('pozioni: assortimento con scorte a inizio partita e dopo due e cinque capitoli; niente che non serve a un eroe 5e', () => {
   const dopo = (fama) => SQ.pozioni5e({ fama, sede: {} });
   const ora = (l) => l.filter((x) => !x.tra).map((x) => x.id);
-  assert.deepEqual(ora(dopo(0)), ['bende', 'tonico']);
-  assert.deepEqual(dopo(0).filter((x) => x.tra).map((x) => [x.id, x.tra]), [['incenso', 2], ['fiala_aria', 2], ['elisir', 5], ['sale_nero', 5]]);
+  assert.deepEqual(ora(dopo(0)), ['impacco_scolo', 'bende', 'tonico']);
+  assert.deepEqual(dopo(0).filter((x) => x.tra).map((x) => [x.id, x.tra]), [['sigillo_cera', 2], ['razione_minatori', 2], ['incenso', 2], ['fiala_aria', 2], ['rosario_sale', 5], ['elisir', 5], ['sale_nero', 5]]);
   assert.equal(dopo(2).find((x) => x.id === 'incenso').tra, 1);
-  assert.deepEqual(ora(dopo(10)).length, 6);
+  assert.deepEqual(ora(dopo(10)).length, 10);
   // quello che è in vetrina si può davvero comprare
-  for (const f of [0, 4, 10]) for (const id of ora(dopo(f))) assert.ok(SQ.negozio({ fama: f, sede: {} }).includes(id));
+  for (const f of [0, 4, 10]) for (const id of ora(dopo(f))) assert.ok(SQ.negozio({ fama: f, sede: {} }, true).includes(id));
 });
 
 test('altrui: le armi e le armature che la classe non sa usare, e nessuna in tutti e due gli elenchi', () => {

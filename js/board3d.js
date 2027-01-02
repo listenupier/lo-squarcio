@@ -238,6 +238,8 @@
     let salta = 2;
     // le animazioni sono brevi: i campioni si sommano da una all'altra, si scarta solo il primo intervallo di ognuna
     r.nuovaSerie = () => { salta = Math.max(salta, 1); };
+    // scena nuova con uno shader in più: i primi fotogrammi misurano la preparazione, non il telefono
+    r.scaldati = (n) => { campioni = []; salta = Math.max(salta, n); };
     r.misura = (ms) => {
       if (r.fermo || !(ms > 0) || ms > 1000) return false;
       if (salta > 0) { salta -= 1; return false; }
@@ -1611,7 +1613,7 @@
       billboardTokens();
       const ora = now || performance.now();
       if (!RID) tempoLiquido.value = (ora / 1000) % 3600;
-      if (state.ultimoFotogramma && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
+      if (state.ultimoFotogramma && !attesa.manca.size && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
       if (viva) {
         viva.assi = S4().assi(state.giro);
         viva.muovi(ora, figureViva(), camera);
@@ -1672,7 +1674,8 @@
       v.fotoDi = stratoIdx;
       v.senzaFoto = false;
       v.materiali(null);
-      M.carica(THREE, stratoIdx).then((m) => {
+      const altro = scansioni(stratoIdx) && root.SQ_MEGASCANS.suoli(root.location.search, stratoIdx);
+      (altro ? M.carica(THREE, stratoIdx, altro).catch(() => M.carica(THREE, stratoIdx)) : M.carica(THREE, stratoIdx)).then((m) => {
         if (state.disposed || viva !== v || v.fotoDi !== stratoIdx) { m.butta(); return; }
         v.materiali(m);
         arrivato('foto');
@@ -1692,7 +1695,7 @@
       const aspettava = attesa.manca.delete(cosa) || !cosa;
       if (state.disposed || attesa.manca.size || !state.mappa) return;
       root.clearTimeout(attesa.timer);
-      costruisciMappa(state.mappa, state.strato, arredi() && arredi().pronto(state.strato, veste()));
+      costruisciMappa(state.mappa, state.strato, kitPronto(state.strato));
       if (state.visibilita) aggiornaFog(state.visibilita);
       if (aspettava) dom.style.opacity = '1';
       requestRender();
@@ -1731,6 +1734,24 @@
       }
       return out;
     }
+    /* arredi scansionati (js/megascans.js): solo se richiesti e con la luce viva */
+    const scansioni = (s) => Boolean(viva && root.SQ_MEGASCANS && root.SQ_MEGASCANS.attivo(root.location && root.location.search, s));
+    const leggere = () => QUALITA !== 'alta' || isMobile;
+    const kitPronto = (s) => (scansioni(s) ? root.SQ_MEGASCANS.pronto(s, leggere()) : arredi() && arredi().pronto(s, veste()));
+    const kitCarica = (s) => (scansioni(s) ? root.SQ_MEGASCANS.carica(s, leggere()) : arredi().carica(s, veste()));
+    /* le scansioni hanno un atlante loro: una mesh in più accanto a quella degli arredi di sempre */
+    function meshScansioni(kit, posti, cols, rows) {
+      const tex = new THREE.Texture(kit.atlante);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      const mat = S4().vesteScena(new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, alphaTest: 0.45 }), { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva, mega: kit.trama || (kit.trama = root.SQ_MEGASCANS.trama(THREE, kit.rilievo)) });
+      const mesh = new THREE.Mesh(arredi().fondi(THREE, kit.modelli, posti), mat);
+      viva.materie(mesh.geometry, kit.atlante, false);
+      mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
+      mesh.frustumCulled = false;
+      mesh.scale.y = 0.8;
+      return mesh;
+    }
     const veste = () => (state.v4 ? S4().veste(state.stratoV4, Boolean(viva)) : ''); // strato non ancora disegnato: arredi ricchi se ci sono, o quelli di sempre vestiti di pietra
     /* verso chi guarda; dall'alto le figure sono già sdraiate e svaniscono soltanto */
     function asseCaduta() {
@@ -1758,7 +1779,7 @@
       if (g === state.giro) return;
       scartaPedine();
       preparaV4(state.mappa, state.strato);
-      costruisciMappa(state.mappa, state.strato, arredi() && arredi().pronto(state.strato, veste()));
+      costruisciMappa(state.mappa, state.strato, kitPronto(state.strato));
       if (state.visibilita) aggiornaFog(state.visibilita);
       aggiornaPedine(state.tokens);
     }
@@ -1829,12 +1850,12 @@
       state.buio.minFilter = THREE.LinearFilter;
       state.buio.needsUpdate = true;
       const A = arredi();
-      const kit = A && A.pronto(stratoIdx, veste());
+      const kit = kitPronto(stratoIdx);
       const M = root.SQ_MATERIALI4;
       mettiInAttesa(viva ? [!state.pietra.pronta && 'pietra', M && M.attivi(root.location.search) && renderer.capabilities.isWebGL2 && !viva.foto && !viva.senzaFoto && 'foto', A && !kit && 'arredi'].filter(Boolean) : []);
       costruisciMappa(mappa, stratoIdx, kit);
       if (A && !kit) {
-        A.carica(stratoIdx, veste()).then((k) => {
+        kitCarica(stratoIdx).then((k) => {
           if (state.disposed || state.mappa !== mappa) return;
           if (viva) { arrivato('arredi'); return; }
           costruisciMappa(mappa, stratoIdx, k);
@@ -1905,20 +1926,27 @@
         const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6, vista: state.v4 ? (state.giro ? 'ovest' : 'sud') : null, specchio: state.v4 ? quotaPozza(amb.pericolo) : 0 })
           .filter((p) => !stanze || (Math.abs(p.x) < halfW && Math.abs(p.z) < halfH)); // fuori dalle stanze non c'è niente: è tutto nero
         if (state.v4 && viva && viva.foto && root.SQ_LUOGHI4) posaSulTerreno(posti, stratoIdx, mappa);
-        const tex = new THREE.Texture(kit.atlante);
+        const G = kit.quanti ? root.SQ_MEGASCANS : null, [scansiti, soliti] = G ? G.spartisci(G.conTerra(posti, kit.modelli), kit.quanti) : [[], posti];
+        const tex = new THREE.Texture(G ? kit.base.atlante : kit.atlante);
         tex.anisotropy = 2;
         tex.needsUpdate = true;
         const grezzo = new THREE.MeshLambertMaterial({ map: tex, color: state.v4 ? 0xffffff : amb.tinta, transparent: Boolean(state.v4) });
         const mat = state.v4
           ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva })
           : A.conBuio(grezzo, state.buio, cols, rows, { lume: true, strato: stratoIdx });
-        const mesh = new THREE.Mesh(A.fondi(THREE, kit.modelli, posti), mat);
+        const mesh = new THREE.Mesh(A.fondi(THREE, G ? kit.modelli.slice(kit.quanti) : kit.modelli, soliti), mat);
         if (viva) viva.materie(mesh.geometry, kit.atlante, !S4().scena(state.stratoV4).prestito);
         mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
         mesh.frustumCulled = false;
         if (state.v4) mesh.scale.y = 0.8; // dalla telecamera bassa le casse alte nasconderebbero la casella dietro
         mapGroup.add(mesh);
         arrediVivi = mesh;
+        if (G) {
+          const m = meshScansioni(kit, [...scansiti, ...G.crepe(mappa, kit.modelli)], cols, rows);
+          mapGroup.add(m);
+          arrediVivi = [mesh, m];
+          regola.scaldati(20);
+        }
         state.contorno = null;
         if (!state.v4) {
           const bordo = new THREE.Mesh(mesh.geometry, root.SQ_STILE3D.contorno(THREE, stratoIdx, [cols, rows]));

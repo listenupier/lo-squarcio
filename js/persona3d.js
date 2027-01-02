@@ -192,7 +192,7 @@
      In prova: si vedono con ?volti=nuovi, finché non ce l'hanno tutte le razze (due stili di viso nella stessa partita stonano) */
   const AS = () => (typeof module !== 'undefined' && module.exports ? require('./dnd5e/aspetto5e.js') : root.SQ_ASPETTO5E);
   /* le armature che si vedono addosso (scripts/personaggi3d/armature.py); con le altre resta l'abito della classe */
-  const ARMATURE = { armatura_piastre: 'piastre', piastre_concilio: 'piastre', cuoio_borchiato: 'cuoio', corteccia_corvenne: 'cuoio', armatura_cuoio: 'conciato', giaco_maglia: 'giaco', corazza_scaglie: 'scaglie', corazza_piastre: 'petto', mezza_piastra: 'mezza', cotta_maglia: 'cotta', corazza_strisce: 'strisce' };
+  const ARMATURE = { farsetto_argano: 'conciato', maglia_fonditore: 'petto', guscio_pozzo: 'piastre', giubba_scolo: 'conciato', brigantina: 'scaglie', armatura_piastre: 'piastre', piastre_concilio: 'piastre', cuoio_borchiato: 'cuoio', corteccia_corvenne: 'cuoio', armatura_cuoio: 'conciato', giaco_maglia: 'giaco', corazza_scaglie: 'scaglie', corazza_piastre: 'petto', mezza_piastra: 'mezza', cotta_maglia: 'cotta', corazza_strisce: 'strisce' };
   const ELMI = { piastre: 'piastre_elmo', mezza: 'mezza_elmo', cotta: 'cotta_cappuccio', strisce: 'strisce_elmo' }, GAMBE = ['schinieri', 'bracciali'];
   /* pezzi: che cosa si mette; tinta: quella del metallo o della pelle (manca: quella della classe, schiarita); maniche: la stoffa che spunta sulle braccia (manca: maglia di ferro) */
   const CORAZZE = {

@@ -46,6 +46,7 @@
     enigma_mossa: 'Così non si può.',
     indizio_al_buio: 'Al buio non si leggono gli indizi.',
     niente_indizi: 'Non avete più indizi.',
+    richiamo_attivo: 'Hai già un’evocazione in campo.',
     niente_posto: 'Lì non c\'è posto: scegli una casella libera.',
     prezzo_troppo_alto: 'Ti costerebbe più di quello che hai.',
     niente_fuochi: 'Nessun nemico è accanto a un fuoco.',
@@ -510,6 +511,12 @@
       aggiungiLog(demo, r.eventi);
       return fine(r.ok ? '' : ERRORI[r.errore] || 'Non si può.');
     }
+    if (sp.evocato) {
+      const motivo=MG.bloccoRichiamo(s,c,sp,cella);
+      if(motivo){demo.selezione=null;return fine(ERRORI[motivo]||ERRORI.niente_posto);}
+      demo.selezione={x:cella.x,y:cella.y,tipo:demo.modo,bersaglio:null};
+      return fine(sp.nome+' apparirà qui per tre giri. Tocca di nuovo per evocare.');
+    }
     if (sp.tipo === 'utilita' && mod === 'cella') {
       demo.selezione = { x: cella.x, y: cella.y, tipo: demo.modo, bersaglio: null };
       return fine(`${sp.nome}: ricompari qui. Tocca di nuovo per lanciare.`);
@@ -875,7 +882,7 @@
         return { demo, messaggio: demo.messaggio };
       }
       demo.modo = demo.modo === tipo ? null : tipo;
-      demo.messaggio = demo.modo ? `${sp.nome}: ${sp.tipo === 'luogo' ? 'tocca dove, anche dove non c\'è nessuno' : 'tocca il bersaglio'}.` : '';
+      demo.messaggio = demo.modo ? `${sp.nome}: ${sp.evocato ? 'tocca una casella libera per il richiamo' : sp.tipo === 'luogo' ? 'tocca dove, anche dove non c\'è nessuno' : 'tocca il bersaglio'}.` : '';
       return { demo, messaggio: demo.messaggio };
     }
     if (tipo.startsWith('lan:')) {
@@ -915,6 +922,11 @@
 
   // riga breve sotto il nome di una magia
   function breveInc(c, sp) {
+    if (sp.evocato) return 'alleato per 3 giri';
+    if (sp.paga && sp.tipo!=='luogo') {
+      const prezzo=sp.paga.vita?'-'+sp.paga.vita+' Vita':'-'+sp.paga.eco+' Eco';
+      return prezzo+' · '+breveInc(c,{...sp,paga:null});
+    }
     if (sp.tipo === 'luogo') return `${sp.paga ? (sp.paga.vita ? `−${sp.paga.vita} Vita: ` : `−${sp.paga.eco} Eco: `) : ''}${SG.MAGIE[sp.id].breve}`;
     if (sp.danno) { const [n, d, b] = MG.dadiDanno(c, sp); return `${n * (sp.raggi || 1)}d${d}${b ? `+${b}` : ''} ${sp.dannoTipo || 'danni'}${sp.area ? ' · area' : ''}`; }
     if (sp.cura) return `cura ${sp.cura[0]}d${sp.cura[1]}${sp.tutti ? ' · tutti' : ''}`;
@@ -968,7 +980,7 @@
     for (const e of MG.elenco(s, c)) {
       if (e.motivo === 'presto') continue;
       const sp = D5I.INCANTESIMI[e.id];
-      (e.livello > 0 ? conCariche : out).push({ k: 'inc:' + e.id, n: e.nome, ok: e.ok, incantesimo: true, livello: e.livello, d: breveInc(c, sp), desc: sp.desc, bonus: sp.tempo === 'bonus',
+      (e.livello > 0 ? conCariche : out).push({ k: 'inc:' + e.id, n: e.nome, ok: e.ok, incantesimo: true, livello: e.livello, d: e.motivo==='richiamo'?'evocazione già attiva':breveInc(c, sp), desc: sp.desc, bonus: sp.tempo === 'bonus',
         resto: e.livello > 0 ? Object.entries(c.slot || {}).reduce((t, [l, q]) => t + (Number(l) >= e.livello ? q : 0), 0) : null });
     }
     out.push(...poteri, ...conCariche);
@@ -1053,6 +1065,12 @@
           celleMovimento = [];
           for (let y = 0; y < s.mappa.rows; y++) for (let x = 0; x < s.mappa.cols; x++) if (G.distanza(att, { x, y }) <= sp.gittata && G.copertura(s.mappa, [], att, { x, y }).livello < 3 && SG.valide(s, att, sp.id, x, y).some(([a, b]) => a === x && b === y)) celleMovimento.push({ x, y });
           celleAttacco = [];
+        } else if (sp.evocato) {
+          celleMovimento=[];
+          for(let y=0;y<s.mappa.rows;y++)for(let x=0;x<s.mappa.cols;x++){
+            if(!MG.bloccoRichiamo(s,att,sp,{x,y}))celleMovimento.push({x,y});
+          }
+          celleAttacco=[];
         } else if (sp.tipo === 'utilita' && MG.bersaglioDi(sp) === 'cella') {
           // teletrasporto: le caselle libere a portata al posto del movimento
           celleMovimento = [];

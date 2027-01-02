@@ -263,7 +263,7 @@ Poly Haven (https://polyhaven.com), licenza CC0 1.0. Autori e indirizzo di ogni 
 
 ## Arredi 3D del tabellone
 
-I modelli, le texture e i pavimenti in `art/arredi/` sono originali, creati per Il Baratro con gli script in `scripts/arredi3d/` (Blender via Python, pacchetto `bpy`). Non contengono modelli o texture di terzi: nessuna licenza esterna da citare e nessun vincolo all'uso commerciale. Blender (GPL) è solo lo strumento: la licenza non si estende alle opere prodotte.
+Tranne `art/arredi/polyhaven/` (Poly Haven, CC0 1.0, autori in `ASSETS.md`), i modelli, le texture e i pavimenti in `art/arredi/` sono originali, creati per Il Baratro con gli script in `scripts/arredi3d/` (Blender via Python, pacchetto `bpy`). Non contengono modelli o texture di terzi: nessuna licenza esterna da citare e nessun vincolo all'uso commerciale. Blender (GPL) è solo lo strumento: la licenza non si estende alle opere prodotte.
 
 Librerie nel gioco: three.js (MIT).
 

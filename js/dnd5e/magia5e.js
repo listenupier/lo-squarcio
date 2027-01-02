@@ -49,17 +49,45 @@
     return out;
   }
 
-  // chi non lancia magie di mestiere (tiefling guerriero, ladro…) usa la migliore tra le tre
-  // due classi che lanciano: vale la caratteristica più alta delle due
-  const statInc = (c) => {
+  // Gli slot si condividono. La caratteristica dipende dalla classe che ha insegnato la magia.
+  function fonti(p, sp) {
+    if (!sp || !Array.isArray(sp.classi)) return [];
+    return R5.classiDi(p).map(([k]) => k).filter(k => {
+      if (!STAT_INC[k] || !sp.classi.includes(k)) return false;
+      const slot = slotsMassimi(k, R5.forza(p, k));
+      return sp.livello <= Math.max(0, ...Object.keys(slot).map(Number));
+    });
+  }
+  function fonte(p, sp) {
+    const possibili = fonti(p, sp);
+    const scelta = sp && p.fontiMagie?.[sp.id];
+    if (possibili.includes(scelta)) return scelta;
+    // Schede precedenti e poteri iniziali. A parità prevale la prima classe.
+    return possibili.sort((a,b) => (p.stats?.[STAT_INC[b]] || 0) - (p.stats?.[STAT_INC[a]] || 0))[0];
+  }
+  function ripristinaFonti(p, dati) {
+    const valide = {};
+    if (dati && typeof dati === 'object' && p.classi) {
+      for (const id of p.incantesimi || []) {
+        const sp = D5.INCANTESIMI[id];
+        if (sp && sp.id === id && fonti(p, sp).includes(dati[id])) valide[id] = dati[id];
+      }
+    }
+    if (Object.keys(valide).length) p.fontiMagie = valide;
+    else delete p.fontiMagie;
+  }
+  const statInc = (c, sp) => {
+    const origine = sp && fonte(c, sp);
+    if (origine) return STAT_INC[origine];
+    // Tratti di razza e prove generiche mantengono la regola precedente.
     const sue = R5.classiDi(c).map(([k]) => STAT_INC[k]).filter(Boolean);
     return (sue.length ? sue : ['INT', 'SAG', 'CAR']).sort((a, b) => ((c.stats || {})[b] || 0) - ((c.stats || {})[a] || 0))[0];
   };
-  const modInc = (c) => R5.mod((c.stats && c.stats[statInc(c)]) || 10);
+  const modInc = (c, sp) => R5.mod((c.stats && c.stats[statInc(c, sp)]) || 10);
   const pbDi = (c) => R5.pb(c.livello || 1);
   // sp: la magia che si lancia, per contare i gradi presi alla fucina (albero5e.js)
-  const cdIncantesimi = (c, sp) => 8 + pbDi(c) + modInc(c) + SP.cd(c) + (sp ? AL.grado(c, sp.id) : 0);
-  const bonusAttacco = (c, sp) => pbDi(c) + modInc(c) + SP.colpireMagia(c) + (sp ? AL.grado(c, sp.id) : 0);
+  const cdIncantesimi = (c, sp) => 8 + pbDi(c) + modInc(c, sp) + SP.cd(c) + (sp ? AL.grado(c, sp.id) : 0);
+  const bonusAttacco = (c, sp) => pbDi(c) + modInc(c, sp) + SP.colpireMagia(c) + (sp ? AL.grado(c, sp.id) : 0);
 
   const MODO_BERSAGLIO = {
     // chi serve toccare: 'nemico', 'alleato', 'cella' (area), 'nessuno' (su di sé / tutti)
@@ -69,6 +97,7 @@
   function lanciabile(sp) {
     if (!sp) return false;
     if (sp.tempo !== 'azione' && sp.tempo !== 'bonus') return false;
+    if (sp.tipo === 'evocazione') return Boolean(sp.evocato);
     if (['attacco', 'automatico', 'ts'].includes(sp.tipo)) return true;
     if (sp.tipo === 'cura') return true;
     if (sp.tipo === 'buff') return Boolean(sp.pfTemp || sp.condizione);
@@ -89,7 +118,7 @@
   const mortoVicino = (s, c) => Object.values(s.creature).some((o) => o.lato === c.lato && o.stato === 'morto' && G.distanza(o, c) <= 1);
 
   function bersaglioDi(sp) {
-    if (sp.tipo === 'luogo') return 'cella';
+    if (sp.tipo === 'luogo' || sp.tipo === 'evocazione') return 'cella';
     if (sp.tipo === 'ts') return sp.area && ['cono', 'cubo', 'aura'].includes(sp.area) ? (sp.area === 'aura' ? 'nessuno' : 'cella') : sp.area ? 'cella' : 'nemico';
     if (sp.tipo === 'cura' && sp.tutti) return 'nessuno';
     if (sp.tipo === 'buff' && (sp.gittata === 0 || sp.bersagli)) return 'nessuno';
@@ -107,6 +136,15 @@
   }
 
   // Elenco per l'interfaccia: ogni incantesimo conosciuto, con motivo se ora non si può lanciare
+  const haEco = (s,c) => Object.values(s.creature).some(o => o.evocatoda === c.id && o.stato !== 'morto');
+  function bloccoRichiamo(s,c,sp,cella) {
+    if (haEco(s,c)) return 'richiamo_attivo';
+    if (!Number.isInteger(cella.x) || !Number.isInteger(cella.y) || !G.libera(s.mappa,cella.x,cella.y) ||
+        Object.values(s.creature).some(o=>o.stato!=='morto' && o.x===cella.x && o.y===cella.y)) return 'casella_occupata';
+    if (G.distanza(c,cella)>sp.gittata) return 'fuori_gittata';
+    if (coperto(s,c,cella)) return 'copertura_totale';
+    return '';
+  }
   function elenco(s, c) {
     const out = [];
     for (const id of c.incantesimi || []) {
@@ -117,6 +155,7 @@
       else if (sp.tempo === 'bonus' ? !s.turno.bonus : !s.turno.azione) motivo = 'azione';
       else if (slotLibero(c, sp.livello) === null) motivo = 'slot';
       else if (!puoPagare(c, sp)) motivo = 'prezzo';
+      else if (sp.evocato && haEco(s,c)) motivo = 'richiamo';
       else if (id === 'mano_magica' && !oggettoPerMano(s, c, sp)) motivo = 'oggetto';
       else if (id === 'silenzio' && !Object.values(s.creature).some((o) => daZittire(o) && G.distanza(o, c) <= sp.gittata)) motivo = 'voce';
       else if (id === 'rinascita' && !mortoVicino(s, c)) motivo = 'caduto';
@@ -134,7 +173,7 @@
   function dadiDanno(c, sp) {
     let [n, d, b] = [sp.danno[0], sp.danno[1], sp.bonus || 0];
     if (sp.scalaCantrip) n *= scalaCantrip(c);
-    if (sp.aggMod) b += modInc(c);
+    if (sp.aggMod) b += modInc(c, sp);
     b += AL.forzaMagia(c, sp);
     return [n, d, b];
   }
@@ -195,7 +234,7 @@
     else if (mod === 'cella') bersagli = creatureInArea(s, c, sp, cella);
     else if (mod === 'nessuno') bersagli = sp.tipo === 'ts' ? creatureInArea(s, c, sp, c) : [c];
     else if (bers) bersagli = [bers];
-    const dm = sp.danno ? (() => { const [n, d, b] = dadiDanno(c, sp); return Math.round(n * (d + 1) / 2 + b); })() : null;
+    const dm = sp.danno ? (() => { const [n, d, b] = dadiDanno(c, sp); return Math.round((n * (d + 1) / 2 + b) * (sp.raggi || 1)); })() : null;
     return { sp, bersagli, cd: sp.tipo === 'ts' || (sp.tipo === 'luogo' && sp.danno) ? cdIncantesimi(c, sp) : null, dannoMedio: dm,
       attacco: sp.tipo === 'attacco' ? bonusAttacco(c, sp) : null };
   }
@@ -237,6 +276,10 @@
         segni = SG.valide(s, c, sp.id, cella.x, cella.y);
         if (!segni.length) return ko('niente_posto');
       }
+      if (sp.evocato) {
+        const motivo = bloccoRichiamo(s,c,sp,cella);
+        if (motivo) return ko(motivo);
+      }
       if (sp.tipo === 'utilita') {
         // teletrasporto: solo su una casella libera e non occupata
         const occupata = tutte.some((o) => o !== c && o.stato !== 'morto' && o.x === cella.x && o.y === cella.y);
@@ -263,7 +306,9 @@
     const magico = { id: sp.id, magia: true, tipo: 'distanza' };
     const extra = (t) => SP.danniExtra(c, t, magico, { rng, creature: tutte }).danni;
 
-    if (sp.tipo === 'luogo') {
+    if (sp.evocato) {
+      H.evoca(s,c,sp,cella,eventi);
+    } else if (sp.tipo === 'luogo') {
       SG.lancia(s, c, sp, cella, segni, sp.danno ? { danno: dadiDanno(c, sp), cd: cdIncantesimi(c, sp) } : null, eventi, rng, H);
     } else if (sp.tipo === 'attacco') {
       const raggi = sp.scalaRaggi ? scalaCantrip(c) : (sp.raggi || 1);
@@ -316,7 +361,7 @@
       const bers = sp.tutti
         ? tutte.filter((o) => o.lato === c.lato && o.stato !== 'morto' && G.distanza(o, c) <= sp.gittata).slice(0, 6)
         : [principale];
-      const tiro = sp.cura ? R5.tiraDadi([sp.cura[0], sp.cura[1], sp.aggMod ? modInc(c) : 0], { rng }).tot + SP.curaPiu(c) + AL.forzaMagia(c, sp) : 0;
+      const tiro = sp.cura ? R5.tiraDadi([sp.cura[0], sp.cura[1], sp.aggMod ? modInc(c, sp) : 0], { rng }).tot + SP.curaPiu(c) + AL.forzaMagia(c, sp) : 0;
       for (const t of bers) {
         if (sp.cura) {
           const q = Math.max(1, tiro);
@@ -354,7 +399,7 @@
       emetti(s, eventi, { tipo: 'condizione', id: principale.id, testo: `${principale.nome} è segnato: ogni colpo di ${c.nome} gli farà più male.` });
     } else if (sp.id === 'silenzio') {
       // niente tiro: il colpo che sta preparando si spegne di sicuro. Poi, alla fine di ogni suo turno, prova a liberarsi
-      CO.aggiungi(principale, 'silenziato', { fonte: c.id, dati: { turni: 10, conc: true, rs: { stat: 'SAG', cd: cdIncantesimi(c) } } });
+      CO.aggiungi(principale, 'silenziato', { fonte: c.id, dati: { turni: 10, conc: true, rs: { stat: 'SAG', cd: cdIncantesimi(c, sp) } } });
       emetti(s, eventi, { tipo: 'condizione', id: principale.id, testo: `Attorno a ${principale.nome} non c'è più nessun suono.` });
       ST.interrompi(s, principale, eventi, H);
     } else if (sp.tipo === 'utilita' && mod === 'cella') {
@@ -449,7 +494,7 @@
     return di(0, 2).concat(di(1, 3));
   }
 
-  const SQ_MAGIA5E = { REAZIONI, SEMPRE, utile, imparabili, guadagnate, imparabiliDi, guadagnateDi, slotDi, iniziali, trucchettoDi, dadiDanno, slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
+  const SQ_MAGIA5E = { bloccoRichiamo, fonti, fonte, ripristinaFonti, REAZIONI, SEMPRE, utile, imparabili, guadagnate, imparabiliDi, guadagnateDi, slotDi, iniziali, trucchettoDi, dadiDanno, slotsMassimi, statInc, cdIncantesimi, bonusAttacco, elenco, lancia, anteprima, rompiConcentrazione,
     ritiraSalvezze, ripulisci, lanciabile, bersaglioDi, creatureInArea, slotLibero };
 
   if (isNode) module.exports = SQ_MAGIA5E;

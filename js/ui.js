@@ -362,7 +362,7 @@ function vHome(){
  const tut=TUT||S5D?`<div class="mat"><div class="tit">Mai giocato di ruolo?</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">Uno scontro vero, piccolo, spiegato una mossa alla volta. Due minuti.</p><button class="bt full" data-u="tutorial">Prova il tutorial</button></div></div>`:'';
  if(document.documentElement.dataset.ui==='aaa'){try{return vHomeTitolo({pre,haSalv,salv,bk,ora})}catch(e){return '<pre>'+e.stack+'</pre>'}}
  return `<div class="home-l"><div class="home-c1"><div class="hero">${heroArt('prologo','hero-key')}<div class="tx"><h1>Il Baratro</h1><p>${V2?'Aldrenn brucia lumite senza chiedersi cosa sia. Sotto le cantine, qualcosa conosce i vostri nomi.':'Siete condannati al Taglio. Dal fondo qualcuno chiama i vostri nomi.'}</p></div></div></div><div class="home-c2">
- ${pre?entra:''}${riprendi}${subito}
+ ${pre?entra:''}${riprendi}${V2?"":'<a class="bt full" href="?campagna=v2&ui=aaa&locale">Campagna locale · Haldrim</a>'}<a class="bt leg full" href="spedizione.html?locale=${NET.LOCALE?1:0}${V2?"&campagna=v2":""}${Q.has("slot")?"&slot="+encodeURIComponent(Q.get("slot").replace(/\W/g,"")):""}">Spedizione breve · Haldrim</a>${subito}
  <div class="home-grid">${pre?'':entra}${apri}${tut}<div class="mat"><div class="tit">Sfida tra amici</div><div class="home-flat"><p class="sm" style="margin:0 0 8px;color:var(--mut)">La Corsa al Fondo: tutti contro tutti, un telefono a testa. Alleanze comprate, tradimenti, il primo che tocca il fondo vince.</p><a class="bt full" href="versus.html${NET.LOCALE?'?locale':''}" style="text-decoration:none;display:flex;width:100%;justify-content:center">Apri la Corsa al Fondo</a></div></div></div>
  <div class="row sp" style="justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap">
   <button type="button" class="bt-mini${window.SQ_DADO3D?.scossaAttiva?.()?' on':''}" data-u="toggle_scossa" aria-pressed="${window.SQ_DADO3D?.scossaAttiva?.()?'true':'false'}">Scuotere il telefono per lanciare i dadi: ${window.SQ_DADO3D?.scossaAttiva?.()?'sì':'no'}</button>
@@ -391,7 +391,7 @@ function vHomeTitolo({pre,haSalv,salv,bk,ora}){
    <div class="hv-form"><input id="tn" maxlength="40" placeholder="Nome della compagnia" aria-label="Nome della compagnia"><button type="button" class="hv-pennellata" data-u="nuova">Apri la lobby</button></div>
    ${entra}
   </div>
-  <div class="hv-piede">
+  <div class="hv-piede">${V2?"":'<a class="hv-link" href="?campagna=v2&ui=aaa&locale">Campagna locale · Haldrim</a>'}<a class="hv-link" href="spedizione.html?ui=aaa&locale=${NET.LOCALE?1:0}${V2?"&campagna=v2":""}${Q.has("slot")?"&slot="+encodeURIComponent(Q.get("slot").replace(/\W/g,"")):""}">Spedizione breve</a>
    <details class="hv-carica" data-k="imp" ${APP.aperti.has('imp')?'open':''}><summary><img src="${HOME_ART}carica.svg" alt="">Carica un salvataggio</summary><div class="hv-pop"><textarea id="imp" rows="3" placeholder="Incolla qui il testo copiato" aria-label="Testo del salvataggio"></textarea><button type="button" class="hv-pennellata" data-u="importa">Carica e apri</button>${copie}</div></details>
    <a class="hv-link" href="versus.html${NET.LOCALE?'?locale':''}"><img src="${HOME_ART}carte.svg" alt="">Sfida tra amici</a>
    ${TUT||S5D?'<button type="button" class="hv-link" data-u="tutorial">Tutorial</button>':''}
@@ -895,6 +895,17 @@ function chiManca(s){
  const via=s.membri.map(id=>s.pgs[id]).filter(x=>x&&C.congedabile(s,x.id)),campo=Object.values(s.pgs).filter(x=>!s.membri.includes(x.id)&&x.stato!=='morto'&&x.riposa);
  return via.map(x=>`<div class="attesa4"><span><b>${esc(x.nome)}</b> manca dal tavolo. Volete giocare senza, stasera? L'eroe resta al campo e non perde niente.</span>${bt({type:'congeda',pid:x.id},'Giochiamo senza','leg')}</div>`).join('')+(campo.length?`<p class="xs" style="color:var(--mut)">Al campo, in attesa del suo giocatore: ${esc(aParole(campo.map(x=>x.nome)))}.</p>`:'');
 }
+function vCrepa(s,p){
+ const nota=C.indizioCrepa(s,p),attivo=p?.stato==='ok';
+ if(!nota)return attivo&&C.puoIndagareCrepa(s)?bt({type:'indagaCrepa',pid:p.id},'Sfiora la crepa','leg full crepa-azione'):'';
+ const parti=['<div class="mat crepa-nota"><h3>La crepa di Haldrim</h3>',esc(nota.comune)];
+ for(const frase of nota.pubbliche)parti.push('<p>'+esc(frase)+'</p>');
+ if(nota.personale){
+  parti.push('<p><em>La tua osservazione</em><br>'+esc(nota.personale)+'</p>');
+  if(attivo)parti.push(bt({type:'condividiCrepa',pid:p.id},'Condividi con il gruppo','leg full crepa-azione'));
+ }
+ return parti.join('')+'</div>';
+}
 function vScena(){
  const s=S(),c=s.c,sc=C.scena(s),p=mio(),lett=C.lettore(s);if(!sc)return '<p>…</p>';
  if(window.SQ_GIOCHI&&C.gioco(s))return st4('scena',`<h2>${esc(sc.titolo)}</h2><p>${esc(SQ_GIOCHI5E.def(sc.id).titolo)}: il tavolo sta giocando.</p>`+(p?'':entraBox()));
@@ -905,7 +916,7 @@ function vScena(){
  if(inScena.length)h+=`<div class="row mt" style="gap:6px;flex-wrap:wrap">${inScena.map(p=>`<button class="bt leg" style="font-size:12px;padding:5px 9px" data-u="ai-parla:${esc(p.chiave)}">Parla con ${esc(p.nome)}</button>`).join('')}</div>`;
  if(c.esito){const e=c.esito;
   h+=`<div class="giro mt" id="esito"><div class="carta" style="${e.ok?'':'box-shadow:0 0 0 2px var(--sangl),inset 0 0 0 5px var(--carta),0 14px 28px -10px #000'}"><div class="meta">${e.prova?`${ico(SI[e.prova.stat],'')} ${e.prova.gruppo?`Prova di gruppo, ${e.prova.gruppo.si} su ${e.prova.gruppo.n} ce la fanno (ne servono ${e.prova.gruppo.serve}). ${esc(e.chi)}`:esc(e.chi)}${e.prova.abilita&&D5?.ABILITA?.[e.prova.abilita]?` (${esc(D5.ABILITA[e.prova.abilita].nome)})`:''}: ${e.prova.d} → ${e.prova.tot} su ${e.prova.cd}`:''}</div><div class="nm">${esc(e.scelta)}</div><div class="tx">${esc(e.testo)}</div>${e.res?`<div class="meta" style="margin-top:6px">${esc(e.res)}</div>`:''}</div></div></div></div><div class="scena-col-scelte">`;
-  return st4('scena',h+(p?bt({type:'avanti',pid:p.id},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`);
+  return st4('scena',h+(sc.id==='c01_scale'?vCrepa(s,p):'')+(p?bt({type:'avanti',pid:p.id,da:c.scena},e.mostro?`${ico('m_attacca','')}Combattete`:`${ico('u_avanti','')}Avanti`,'sang full'):entraBox())+aigmBox()+`</div></div>`);
  }
  h+='</div></div><div class="scena-col-scelte">'+visioneScena(s,sc,p)+sussurroScena(s,sc,p);
  /* la scelta aperta da chi sei sta in cima: in fondo finirebbe fuori dallo schermo del telefono */
@@ -1016,10 +1027,29 @@ h+=`<div class="sec">Zaino</div><div class="zaino">${zaino.map((id,j)=>`<button 
 const STRADE=window.SQ_STRADE5E;
 const scelteDaFare=(s,p)=>s&&p&&is5e(p)?SQ.puntiPendenti(p)+SQ.magiePendenti(p)+(STRADE?.pendente(p)?1:0):0;
 /* una cosa sola per notte, a testa: js/campo5e.js */
+function ritiBox(s,p,fatta){
+ const o=window.SQ_CAMPO5E.offerta(s,p);if(!o)return '';
+ const animale=window.SQ_CAMPO5E.legame(p);
+ const stato=`Debito ${o.debito}/100 · ${o.titolo}${animale?' · '+animale[0]:''}${p.evoca?' · Richiamo pronto · '+window.SQ_CAMPO5E.nomeEco(p):''}`;
+ const pronto=p.presidio==='corpo'?' · Stecca pronta':p.presidio==='mente'?' · Nodo pronto':'';
+ const traccia=p.ritoCancello==='ritmo'?' · Ritmo di Ilwen già usato':p.ritoCancello==='cenere'?' · Nome bruciato invocato':'';
+ if(fatta)return '<p class="xs">'+stato+pronto+traccia+'</p>';
+ const cmd=(id,t)=>bt({type:'notte',pid:p.id,id,cap:s.c.cap},t,'leg full crepa-azione');
+ return `<details class="carta mt punti" data-k="riti"><summary style="min-height:48px">Patto del guardiano · ${stato}${pronto}${traccia}</summary>
+ ${o.cancello?'<p>'+(o.cancello==='ritmo'?'Ilwen batte due dita sul polso. Per una volta il Fondo perde il conto. Riduci il Debito fino a 20 punti senza spendere scaglie.':'Dove il nome è bruciato, la cenere tiene ancora caldo. Ogni eroe attivo avrà almeno 5 Vita temporanea nel prossimo scontro.')+' Una notte, una volta per eroe.</p>'+(o.impedimento?'<p>'+o.impedimento+'</p>':cmd(o.cancello,o.cancello==='ritmo'?'Ritmo di Ilwen · −'+Math.min(20,o.debito)+' Debito':'Patto del nome bruciato · +'+o.costo+' Debito, −'+o.perdita+' Eco')):''}
+ <p>«Lasciami vegliare al tuo posto.» Nel prossimo scontro agisci fra i primi e ottieni 8 Vita temporanea. Conta solo il bonus più alto.</p>
+ <p>Il Debito resta fra i capitoli. Ogni 20 punti aumenta il prezzo. Il rito occupa la notte.</p>
+ ${o.blocco?'<p>'+o.blocco+'</p>':cmd('patto','Accetta · +'+o.costo+' Debito, −'+o.perdita+' Eco')}
+ <p>Patto della fame · Gli eroi in piedi recuperano subito 5 Vita. Hai vantaggio al primo attacco del prossimo scontro. La cenere riduce il Debito ma non restituisce Eco.</p>
+ ${o.blocco?'':cmd('morso','Sazia la fame · +'+o.costo+' Debito, −'+o.perdita+' Eco')}
+ ${o.puoPurificare?cmd('purifica','Purifica · −'+Math.min(8,o.debito)+' Debito, −1 scaglia'):o.debito?'<p>Raccogli una scaglia per purificarti.</p>':''}</details>`;
+}
 function notteBox(s,p){
  const N=p&&window.SQ_CAMPO5E?.elenco(s,p);if(!N)return '';
- if(N.fatta)return `<div class="carta mt"><b>Questa notte: ${esc(N.fatta.toLowerCase())}.</b></div>`;
- return `<div class="carta mt punti"><b>Come passi la notte?</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Una cosa sola a testa. Non si cambia.</p><div class="magie-lista">${N.voci.map(x=>`<button class="bt leg magia" data-u="notte:${esc(p.id)}:${x.id}" ${x.motivo?'disabled':''}><b>${esc(x.nome)}</b><span class="xs">${esc(x.motivo||x.desc)}</span></button>`).join('')}</div></div>`;
+ const materiali=window.SQ_CAMPO5E.dotazione(p);
+ const borsa=materiali?'<p class="xs" style="overflow-wrap:anywhere">Banco personale · '+esc(materiali)+'</p>':'';
+ if(N.fatta)return ritiBox(s,p,true)+borsa+`<div class="carta mt"><b>Questa notte: ${esc(N.fatta.toLowerCase())}.</b></div>`;
+ return ritiBox(s,p,false)+borsa+`<div class="carta mt punti"><b>Come passi la notte?</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Una cosa sola a testa. Non si cambia. ${p.scaglie?'Scaglie di lumite · '+Number(p.scaglie):''}</p><div class="magie-lista">${N.voci.map(x=>`<button class="bt leg magia" style="min-width:48px;min-height:48px;max-width:100%;overflow-wrap:anywhere" data-cap="${s.c.cap}" data-u="notte:${esc(p.id)}:${x.id}" ${x.motivo?'disabled':''}><b>${esc(x.nome)}</b><span class="xs">${esc(x.motivo&&(x.id.startsWith('prepara_')||x.id.startsWith('attrezzo_'))?x.desc+' · '+x.motivo:x.motivo||x.desc)}</span></button>`).join('')}</div></div>`;
 }
 /* chi è nato prima delle abilità speciali la sceglie qui; al campo si può cambiare */
 function donoBox(p,al,citta){
@@ -1037,7 +1067,7 @@ function poteriScheda(p,liv){
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;if(!PV||!MG)return '';
  const riga=(n,sub,d)=>`<div class="carta potere"><b>${esc(n)}</b><span class="xs">${esc(sub)}</span><p class="xs">${esc(d)}</p></div>`;
  const pot=PV.diPg({...p,livello:liv}).map(x=>riga(x.nome,x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:x.dono?'abilità speciale, una volta a giro':'sempre',x.desc)).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>riga(x.nome,'sempre attivo',x.desc))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>riga(x.nome,D5.RAZZE[p.razza].nome,x.desc)));
- const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+(MG.REAZIONI.includes(sp.id)?' · parte da sola':MG.SEMPRE.includes(sp.id)?' · sempre attiva':''),sp.desc));
+ const mag=(p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((a,b)=>a.livello-b.livello).map(sp=>riga(sp.nome,(sp.livello?'livello '+sp.livello:'trucchetto')+origineMagia(p,sp)+(MG.REAZIONI.includes(sp.id)?' · parte da sola':MG.SEMPRE.includes(sp.id)?' · sempre attiva':''),sp.desc));
  const sl=MG.slotDi({...p,livello:liv}),car=Object.entries(sl).map(([l,n])=>`liv. ${l}: ${p.slot?.[l]??n}/${n}`).join(' · ');
  return (pot.length?`<div class="sec">Poteri di classe</div><div class="poteri">${pot.join('')}</div>`:'')+(mag.length?`<div class="sec">Magie</div>${car?`<p class="xs mut" style="margin:0 2px 6px">Cariche magiche: ${car}</p>`:''}<div class="poteri">${mag.join('')}</div>`:'');
 }
@@ -1122,10 +1152,48 @@ function partiCon(p,amici){
  APP.S=C.nuova('La compagnia di '+p.nome);LS.set('sq_lobby',APP.S);APP.tab=amici?'tavolo':'gioco';apriLobby(codice());manda({type:'unisci',pg:p});if(!amici)manda({type:'pronto',pid:p.id});scrollTo(0,0);
 }
 /* scelte di livello (punti, aumento di caratteristica, nuove magie): usate dalla scheda classica e dalla v4 */
+function crescitaBox(p,s,al){
+ if(!al||!is5e(p)||s.combat||s.combat5e||p.livello>=20)return '';const ora=p.prossima||p.classe,nome=k=>esc(D5.CLASSI[k]?.nome||k),V=SQ.classiPossibili(p);
+ const benefici=c=>{
+  const v=SQ.anteprimaCrescita(p,c.id);
+  if(!v)return '';
+  const slot=Object.entries(v.slot||{}).filter(([,n])=>n).map(([l,n])=>n+' di '+l+'°');
+  const parti=[v.nome+' · Vita '+v.vita];
+  if(slot.length)parti.push('Slot '+slot.join(', '));
+  if(v.magie)parti.push('Magie da scegliere '+v.magie);
+  if(v.trucchetti.length)parti.push('Impari '+v.trucchetti.map(id=>D5.INCANTESIMI[id].nome).join(', '));
+  return '<span class="xs">'+parti.map(esc).join('<br>')+'</span>';
+ };
+ const tasto=c=>`<button class="bt ${c.id===ora?'sang':'leg'} magia" data-u="crescita:${esc(p.id)}:${c.id}" aria-pressed="${c.id===ora}" ${c.ok&&c.id!==ora?'':'disabled'}><b>${nome(c.id)}</b><span class="xs">${c.id===ora?'i prossimi livelli vanno qui':c.ok?esc(RUOLO5[c.id]||''):esc(c.motivo.replace(/\b(FOR|DES|COS|INT|SAG|CAR)\b/g,x=>glN(x)))}</span>${c.ok?benefici(c):''}</button>`;
+ return `<details class="carta mt punti" data-k="crescita"><summary>Prossimo livello: ${nome(ora)}</summary><p class="xs" style="margin:4px 0 8px;color:var(--mut)">Puoi crescere in una seconda classe: hai i poteri di tutte e due, ma arrivano sempre un po\' dopo rispetto a chi ne ha una sola. I livelli presi non si cambiano.</p><div class="magie-lista">${V.sort((a,b)=>(b.mia-a.mia)||(b.ok-a.ok)).map(tasto).join('')}</div></details>`;
+}
 function scelteLivello(p,s,al){
  if(!is5e(p)||!window.SQ_ALBERO)return '';const n=al?scelteDaFare(s,p):0;
  return `<button type="button" class="al4-porta${n?' ne-ha':''}" data-u="albero:${esc(p.id)}">${n?`<b>${n}</b>`:''}<span>L'albero dei potenziamenti<small>${n?(n===1?'una scelta ti aspetta':'scelte ti aspettano'):'poteri, corpo, armi e magie'}</small></span></button>`}
-function magieNuove(p,s,al){const mg=SQ.magiePendenti(p);return mg>0&&al&&!s.combat&&!s.combat5e?`<details class="al4-nuove" data-k="magie" ${APP.aperti.has('magie')?'open':''}><summary>${mg===1?'Una magia nuova da imparare':mg+' magie nuove da imparare'}</summary><div class="al4-imp">${SQ.magieImparabili(p).map(sp=>`<button type="button" class="al4-magia" data-u="impara:${p.id}:${sp.id}"><b>${esc(sp.nome)}</b><span >${sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto'}</span><span >${esc(sp.desc)}</span></button>`).join('')}</div></details>`:''}
+function origineMagia(p,sp){
+ if(!p.classi)return '';
+ const k=window.SQ_MAGIA5E.fonte(p,sp);
+ return k?' · '+D5.CLASSI[k].nome+' ('+D5.CLASSI[k].statInc+')':'';
+}
+function magieNuove(p,s,al){
+ const mg=SQ.magiePendenti(p);
+ if(!mg||!al||s.combat||s.combat5e)return '';
+ const MG=window.SQ_MAGIA5E;
+ const riga=sp=>{
+  const fonti=MG.fonti(p,sp);
+  const livello=sp.livello?'livello '+sp.livello:'trucchetto, sempre pronto';
+  const comando=k=>'impara:'+p.id+':'+sp.id+':'+k;
+  const titolo='<b>'+esc(sp.nome)+'</b><span>'+esc(livello+ (fonti.length===1?origineMagia(p,sp):''))+'</span><span>'+esc(sp.desc)+'</span>';
+  if(fonti.length===1)return '<button type="button" class="al4-magia" data-u="'+esc(comando(fonti[0]))+'">'+titolo+'</button>';
+  const bottoni=fonti.map(k=>{
+   const d=D5.CLASSI[k],mod=R5.mod(p.stats[d.statInc]||10);
+   const voce=d.nome+' · '+d.statInc+' '+(mod>=0?'+':'')+mod;
+   return '<button type="button" class="bt leg full" style="min-height:48px;min-width:48px;width:100%;margin-top:5px" aria-label="'+esc('Impara '+sp.nome+' come '+voce)+'" data-u="'+esc(comando(k))+'">'+esc(voce)+'</button>';
+  });
+  return '<div class="al4-magia" role="group" aria-label="'+esc(sp.nome)+'">'+titolo+bottoni.join('')+'</div>';
+ };
+ return `<details class="al4-nuove" data-k="magie" ${APP.aperti.has('magie')?'open':''}><summary>${mg===1?'Una magia nuova da imparare':mg+' magie nuove da imparare'}</summary>${p.classi?'<p style="padding:0 16px">Scegli da quale classe imparare la magia. Userai la sua caratteristica a ogni lancio. Gli slot restano condivisi.</p>':''}<div class="al4-imp">${SQ.magieImparabili(p).map(riga).join('')}</div></details>`
+}
 /* l'albero dei potenziamenti (js/albero-v4.js): si apre sopra la scheda. APP.albero = {pid, pagina, sel, tempra, nuovo} */
 function vAlbero(p,s,al){
  const A=APP.albero,puoi=!!(al&&!s.combat&&!s.combat5e),neg=window.SQ_NEGOZIO,mg=al?SQ.magiePendenti(p):0,punti=al?SQ.puntiPendenti(p):0;
@@ -1136,7 +1204,7 @@ function vAlbero(p,s,al){
 function datiSchedaV4(p){
  const liv=p.livello||R5.livelloDaXp(p.xp||0),classeObj=D5.CLASSI[p.classe],razzaNm=D5.nomeRazza(p.razza,p.genere),hpTot=p.hpMax||R5.hpMax(p);
  const PV=window.SQ_PRIVILEGI5E,MG=window.SQ_MAGIA5E;
- const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:x.dono?'abilità speciale, una volta a giro':'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.nomeRazza(p.razza,p.genere),desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:sp.livello?'magia di livello '+sp.livello:'trucchetto',desc:sp.desc}))):[];
+ const poteri=PV&&MG?PV.diPg({...p,livello:liv}).map(x=>({nome:x.nome,sub:x.usi?`${x.usi(PV.livP({livello:liv},x))} ${x.usi(PV.livP({livello:liv},x))===1?'volta':'volte'} a scontro`:x.dono?'abilità speciale, una volta a giro':'sempre',desc:x.desc})).concat(PV.passiviDi({...p,livello:liv}).concat(window.SQ_STRADE5E?.passivi({...p,livello:liv})||[]).concat(window.SQ_ALBERO5E?.passivi(p)||[]).map(x=>({nome:x.nome,sub:'sempre attivo',desc:x.desc}))).concat((D5.RAZZE[p.razza]?.tratti||[]).filter(x=>!RZPOT(p.razza,x)).map(x=>({nome:x.nome,sub:D5.nomeRazza(p.razza,p.genere),desc:x.desc}))).concat((p.incantesimi||[]).map(id=>D5.INCANTESIMI[id]).filter(sp=>sp&&MG.utile(sp)).sort((x,y)=>x.livello-y.livello).map(sp=>({nome:sp.nome,sub:(sp.livello?'magia di livello '+sp.livello:'trucchetto')+origineMagia(p,sp),desc:sp.desc}))):[];
  const armi=(p.armi||[]).map(id=>D5.ARMI[id]).filter(Boolean).map((x,i)=>({mano:i===0,id:x.id,nome:x.nome+((p.potenz||{})[x.id]?' +'+p.potenz[x.id]:''),fig:NG?.immagine(x.id,'',(p.potenz||{})[x.id],window.SQ_ALBERO5E?.tempraDi(p,x.id)),ico:'attacca',tratto:x.tratto,nota:(i?'':'in mano, ')+'Sangue '+(window.SQ_GLOSSARIO5E?SQ_GLOSSARIO5E.dadiChiari(x.danno[0],x.danno[1]):x.danno[0]+'d'+x.danno[1])+', '+x.dannoTipo}));
  const arm=p.armatura&&D5.ARMATURE[p.armatura]?[{nome:D5.ARMATURE[p.armatura].nome+((p.potenz||{}).armatura?' +'+p.potenz.armatura:''),fig:NG?.immagine(p.armatura),ico:'armatura'}]:[];if(p.scudo)arm.push({nome:'Scudo',fig:NG?.immagine('scudo'),ico:'armatura'});
  const volto=imgVolto(p,1)||ritratto(p,'');
@@ -1149,7 +1217,7 @@ function vSchedaV4(p,s,al,citta,lista){
  if(lista.length>1)sotto+=`<div class="sk4-altri"><h2>I tuoi personaggi</h2><div>${lista.map(x=>`<button type="button" class="sk4-altro" data-u="usa:${esc(x.id)}" aria-pressed="${x.id===p.id}">${esc(x.nome)}</button>`).join('')}</div></div>`;
  if(!APP.creaNuovo)sotto+=`<button class="sk4-link" data-u="nuovo_pg">Aggiungi un altro personaggio</button>`;
  const d=datiSchedaV4(p);if(al&&!s.combat&&!s.combat5e)d.oggetti.forEach(o=>{if(o.mano===false)o.prendi={type:'impugna5e',pid:p.id,id:o.id}});
- return SQ_SCHEDA_V4.vista({...d,scelte:(p.dono?'':donoBox(p,al,citta))+scelteLivello(p,s,al),sotto:(p.dono?donoBox(p,al,citta):'')+sotto});
+ return SQ_SCHEDA_V4.vista({...d,scelte:(p.dono?'':donoBox(p,al,citta))+crescitaBox(p,s,al)+scelteLivello(p,s,al),sotto:(p.dono?donoBox(p,al,citta):'')+sotto});
 }
 /* scontro v4: zaino del proprio personaggio e scheda di chi è di turno */
 function zainoScontroV4(sc,v){const id=v?.tuoTurno?v.turnoId:mio()?.id,p=(id&&schedaPg5e(id))||mio();if(!p||!is5e(p)||!window.SQ_SCHEDA_V4)return '';try{const d=datiSchedaV4(p);return SQ_SCHEDA_V4.compatta({...d,poteri:[],primo:zainoBox(p,!!(live5()&&C.inCalma?.(S())&&APP.miei[p.id]),false)})}catch(e){console.error('zaino v4',e);return ''}}
@@ -1229,7 +1297,7 @@ if(p){const al=s&&s.membri.includes(p.id),citta=!s||s.c?.fase==='citta',e5=is5e(
    if(s&&s.legami){const L=s.membri.filter(id=>id!==p.id&&s.pgs[id]).map(id=>[s.pgs[id].nome,SQ.legame(s,p.id,id)]).filter(x=>x[1]>0);if(L.length)h+=`<p class="sm legami">Legami: ${L.map(([n,v])=>`${esc(n)} ${'●'.repeat(Math.min(10,v))}${v>=10?' (fratelli di corda: +2 al tiro)':v>=4?' (+1 al tiro)':''}`).join(' · ')}</p>`}
   }
    const hBase=h;h='';/* le scelte di livello vanno in cima, subito sotto il ritratto */
-   h+=scelteLivello(p,s,al);
+   h+=crescitaBox(p,s,al)+scelteLivello(p,s,al);
    h=hBase.replace('<!--scelte-->',()=>h);
   h+='</div><div class="sch-c3">';
   if(e5){
@@ -1278,14 +1346,33 @@ function vCreature(s){
  const B=window.SQ_BESTIARIO5E,NV=window.SQ_NEMICI5E,l=B&&NV&&s?B.pagine(s,NV,window.SQ_CARTA5E?.trattoDi):[];
  if(!l.length)return '<p class="mut">Qui finiscono i nemici che incontrate. Punti deboli e resistenze li scoprite colpendo.</p>';
  let h='',strato=-1;for(const c of l){if(c.strato!==strato){h+=`${strato<0?'':'</ul>'}<h3>${esc(STRATI[c.strato]?.n||'')}</h3><ul class="creature">`;strato=c.strato}
-  h+=`<li>${IMG?.ha?.(c.img)?`<img src="${esc(IMG.url(c.img))}" alt="" loading="lazy" decoding="async">`:'<span class="cr-vuoto" aria-hidden="true"></span>'}<div><b>${esc(c.nome)}</b>${c.capo?' <small>capo</small>':''}<small class="cr-n">${c.battuti?`Abbattuti: ${c.battuti}`:'Mai abbattuto'}</small>${c.tratto?`<p><i>${esc(c.tratto.nome)}.</i> ${esc(c.tratto.testo)}</p>`:''}${c.note.map(t=>`<p class="cr-dif">${esc(t)}</p>`).join('')}${c.manca?'<p class="mut">C\'è ancora qualcosa da scoprire.</p>':''}</div></li>`}
+  h+=`<li>${IMG?.ha?.(c.img)?`<img src="${esc(IMG.url(c.img))}" alt="" loading="lazy" decoding="async">`:'<span class="cr-vuoto" aria-hidden="true"></span>'}<div><b>${esc(c.nome)}</b>${c.capo?' <small>capo</small>':''}<small class="cr-n">${c.battuti?`Abbattuti: ${c.battuti}`:'Mai abbattuto'}</small><p>Incontri · ${c.incontri} ${c.provati.length?' · Danni provati · '+esc(c.provati.join(', ')):''}</p>${c.tratto?`<p><i>${esc(c.tratto.nome)}.</i> ${esc(c.tratto.testo)}</p>`:''}${c.note.map(t=>`<p class="cr-dif">${esc(t)}</p>`).join('')}${c.manca?'<p class="mut">C\'è ancora qualcosa da scoprire.</p>':''}</div></li>`}
  return h+'</ul>'}
 function vSappiamo(s){
  const l=(s?.c?.confidati||[]).length?[{titolo:'Tra di voi',voci:s.c.confidati.map(x=>x.testo)}]:[],ind=C.indole&&s?.c?C.indole(s):null;if(ind)l.unshift({titolo:'Come vi conoscono',voci:[SQ_INDOLE_V2.MODI[ind].diario]});if(C.saputo)l.push(...C.saputo(s));if(!l.length)return '<p class="mut">Quello che capite della storia resta scritto qui, capitolo per capitolo.</p>';
  return l.map(x=>`<h3>${esc(x.titolo)}</h3><ul class="saputo">${x.voci.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`).join('')}
+function registraCodice(s,p){
+ if(!V2||!s?.c||!window.SQ_CODICE5E)return;
+ const prima=LS.get('sq_codice',[]),dopo=SQ_CODICE5E.raccogli(prima,s,p);
+ if(JSON.stringify(prima)!==JSON.stringify(dopo))LS.set('sq_codice',dopo);
+}
+function codiceBox(){
+ if(!V2||!window.SQ_CODICE5E)return '';
+ const voci=SQ_CODICE5E.pagine(LS.get('sq_codice',[]));
+ return '<details class="carta mt punti" data-k="codice"><summary style="min-height:48px;cursor:pointer">Codice delle scoperte · '+voci.length+' / '+SQ_CODICE5E.totale+'</summary><p>Le pagine restano su questo dispositivo tra campagne dello stesso profilo. Nessun bonus di gioco.</p>'+voci.map(v=>'<h3>'+esc(v.titolo)+'</h3><p>'+esc(v.testo)+'</p>').join('')+'</details>';
+}
+function legameDiario(p){
+ if(p?.famiglio==='nebbia')return '<p>Il gatto di nebbia ti segue. +2 a Indagare e Percezione nelle scene.</p>';
+ const f=window.SQ_CAMPO5E?.legame(p);
+ return f?'<p>'+esc(f[0])+' · +2 a '+esc(f[1])+' nelle scene.</p>':'';
+}
+function ricordiDiario(s){
+ const righe=s?.c&&window.SQ_CAMPO5E?.memoria(s);
+ return righe?.length?'<section class="carta mt" data-ricordi><h3>Ricordi del campo</h3>'+righe.map(t=>'<p>'+esc(t)+'</p>').join('')+'</section>':'';
+}
 function vDiario(){const s=S(),k=PAGINE_DIARIO[APP.diario]?APP.diario:'promesse',pr=s?vPromesse(s):'';
- const corpo=k==='creature'?vCreature(s):k==='sappiamo'?vSappiamo(s):`${pr}${pr?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`;
- return st4('diario',`<h2>Diario</h2><div class="schede" role="group" aria-label="Pagine del diario">${Object.entries(PAGINE_DIARIO).map(([i,n])=>`<button data-u="diario:${i}" aria-pressed="${k===i}">${n}</button>`).join('')}</div>${corpo}`)}
+ const corpo=k==='creature'?vCreature(s):k==='sappiamo'?vSappiamo(s):`${ricordiDiario(s)}${pr}${pr?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`;
+ return st4('diario',`<h2>Diario</h2>${codiceBox()}${s&&legameDiario(mio())||''}${s?.c?.crepa?vCrepa(s,mio()):''}<div class="schede" role="group" aria-label="Pagine del diario">${Object.entries(PAGINE_DIARIO).map(([i,n])=>`<button data-u="diario:${i}" aria-pressed="${k===i}">${n}</button>`).join('')}</div>${corpo}`)}
 const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2&&window.SQ_ANTEPRIMA?.campagna!=='v2'?'&campagna=v2':''); /* nella demo la campagna è già quella: link più corto, QR più grosso */
 let qrDi='',qrSvg='';
 function qrTavolo(){const l=linkTavolo();if(l!==qrDi){qrDi=l;qrSvg=window.SQ_QR4?.disegna(l)||''}return qrSvg}
@@ -1552,9 +1639,13 @@ function render(){
  const keep={};['pn','jc','tn','imp','gemini-key','ai-ask'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});const act=document.activeElement?.id;
  const tabs=['gioco','scheda','diario'].concat(APP.mode!=='home'?['tavolo']:[]);if(!tabs.includes(APP.tab))APP.tab='gioco';
  const s=S(),p=mio(),v=s&&C.votazione(s),dafare=!!(s&&p&&((s.combat&&SQ.diTurno(s)===p.id)||(s.combat5e&&L5&&L5.vista(s,DEV)?.tuoTurno)||(v&&['scena','strada','riposo'].includes(v.tipo)&&!(p.id in s.c.voti))));
+ registraCodice(s,p);
  $('#tabs').innerHTML=tabs.map(t=>`<button data-u="tab:${t}" ${APP.tab===t?'aria-current="page"':''}>${ico(TI[t],'')}${NOMI[t]}${t==='scheda'&&scelteDaFare(s,p)&&!s.combat5e?'<span class="dot" aria-label="hai scelte da fare"></span>':''}${t==='gioco'&&dafare&&APP.tab!=='gioco'?'<span class="dot" aria-label="tocca a te"></span>':''}</button>`).join('')+(HA_CONTO&&APP.mode!=='home'&&!entrato()&&!s?.combat5e&&!s?.combat?'<button type="button" class="tab-conto" data-u="conto">Accedi</button>':'');
+ const focusMercato=document.activeElement?.closest?.('.ng button')?.dataset.u;
  NG?.prima();
  scriviApp(APP.tab==='gioco'?(APP.scontro5e?vScontro5e():APP.tutorial?vTutorial():vTavoloGioco()):APP.tab==='scheda'?vScheda():APP.tab==='diario'?vDiario():vTavolo());
+ document.body.classList.toggle('mercato-aperto',!!document.querySelector('#app .ng'));
+ if(focusMercato)Array.from(document.querySelectorAll('.ng button[data-u]')).find(el=>el.dataset.u===focusMercato)?.focus({preventScroll:true});
  NG?.dopo(s&&APP.mode!=='home'&&p?p:null,id=>D5?.ARMI?.[id]?.nome||D5?.ARMATURE?.[id]?.nome||OGGETTI[id]?.n||'');
  animaRender();
  window.SQ_TEATRO?.aggiorna(vistaTeatro(),mandaPasso);voceTeatro();window.SQ_LUOGO?.aggiorna(vistaLuogo(),mandaLuogo);window.SQ_GIOCHI?.aggiorna(vistaGioco(),mandaGioco);
@@ -1703,7 +1794,7 @@ function impostazioni(){
 function apriImpostazioni(v){APP.imp=v||(APP.mode==='home'?'suoni':inLotta()&&C.REGOLE?'turni':'partita');APP.s5ePannello=null;render()}
 document.addEventListener('input',e=>{const k=e.target.dataset?.vol;if(!k)return;SFX.volumi(k,e.target.value);e.target.style.setProperty('--p',e.target.value+'%');e.target.nextElementSibling.textContent=e.target.value});
 document.addEventListener('change',e=>{const k=e.target.dataset?.vol;if(k==='effetti')SFX.play('dado_ferma');if(k)render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&APP.imp&&!document.querySelector('dialog[open]')&&!APP.qr){APP.imp=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&APP.imp&&!document.querySelector('dialog[open]')&&!APP.qr){e.preventDefault();APP.imp=null;render()}});
 $('#audio').addEventListener('click',()=>apriImpostazioni());
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const sm=e.target.closest('summary');const d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.open)return;d.classList.add('apre');setTimeout(()=>d.classList.remove('apre'),600)},true);
@@ -1721,6 +1812,10 @@ setInterval(()=>{const l=document.querySelectorAll('.hv-fig');if(l.length!==3||!
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?APP.aperti.add(k):APP.aperti.delete(k)},true);
 /* tastiera: Invio e Spazio attivano anche ciò che si tocca ma non è un pulsante (dado a schermo, carte, bersagli) */
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&!APP.imp&&!APP.qr&&!document.querySelector('dialog[open],#ov.on')&&document.querySelector('.ng .ng-esci')){
+  e.preventDefault();document.querySelector('.ng .ng-esci').click();
+  document.querySelector('[data-u="negozio:apri"]')?.focus();return;
+ }
  if(e.key!=='Enter'&&e.key!==' ')return;
  const el=e.target.closest&&e.target.closest('#ov.on,.mano .carta,[data-t]');
  if(!el||/^(BUTTON|INPUT|TEXTAREA|SELECT|A|SUMMARY)$/.test(e.target.tagName))return;
@@ -1798,7 +1893,7 @@ document.addEventListener('click',e=>{
   case 's5e_nuovo':{if(!S5D)return;const st=APP.scontro5e?.scontro?.mappa?.strato||0;APP.scontro5e=S5D.avvia({strato:st,seed:Date.now()%100000,giocatori:APP.scontro5e?.giocatori||2});return render()}
   case 's5e_intero':{APP.s5ePannello=null;(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{});return render()}
   case 's5e_esci':{APP.scontro5e=null;APP.lezione=null;scrollTo(0,0);return render()}
-  case 'impara':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'impara',pid,inc:id})}
+  case 'impara':{const [pid,id,classe]=v.split(':');SFX.play('pagina');return manda({type:'impara',pid,inc:id,classe})}
   case 'albero':{const [pid,pagina]=v.split(':');if(APP.miei[pid]){APP.mio=pid;LS.set('sq_mio',pid)}APP.albero={pid,pagina:pagina||'albero',sel:'',da:APP.inNegozio?APP.tab:null};APP.tab='scheda';SFX.play('pagina');scrollTo(0,0);return render()}
   case 'albero_via':{if(APP.albero?.da)APP.tab=APP.albero.da;APP.albero=null;scrollTo(0,0);return render()}
   case 'albero_p':{if(!APP.albero)return;Object.assign(APP.albero,{pagina:v,sel:'',tempra:null,nuovo:null,piano:null,posto:null});SFX.play('pagina',.6);return render()}
@@ -1809,7 +1904,7 @@ document.addEventListener('click',e=>{
   case 'aiuto_ok':{const a=LS.get('sq_aiuti',{});a[v]=true;LS.set('sq_aiuti',a);return render()}
   case 'aiuto_off':{const a=LS.get('sq_aiuti',{});a.tutti=true;LS.set('sq_aiuti',a);return render()}
   case 'punto5e':{const [pid,st]=v.split(':');return manda({type:'punto5e',pid,stat:st})}
-  case 'notte':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'notte',pid,id})}
+  case 'notte':{const [pid,id]=v.split(':');SFX.play('pagina');return manda({type:'notte',pid,id,cap:Number(u.dataset.cap)})}
   case 'crescita':{const [pid,classe]=v.split(':');SFX.play('pagina');return manda({type:'crescita',pid,classe})}
   case 'strada':{const [pid,strada]=v.split(':');return manda({type:'strada',pid,strada})}
   case 'vista3d':{if(b3dCtrl){const m=b3dCtrl.toggleVista();vista3d=m;u.textContent=etichettaVista(m)}return}

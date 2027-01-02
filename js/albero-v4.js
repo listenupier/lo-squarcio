@@ -49,7 +49,7 @@
       if (sp.tipo === 'attacco') m.set(`${sp.nome}: per colpire`, fmt(MG.bonusAttacco(c, sp)));
       if (sp.tipo === 'ts') m.set(`${sp.nome}: Difficoltà`, MG.cdIncantesimi(c, sp));
       if (sp.danno) m.set(`${sp.nome}: Sangue`, fascia(MG.dadiDanno(c, sp)));
-      if (sp.cura) m.set(`${sp.nome}: cura`, fascia([sp.cura[0], sp.cura[1], (sp.aggMod ? R5.mod(q.stats[MG.statInc(c)]) : 0) + SP.curaPiu(c) + AL.forzaMagia(c, sp)]));
+      if (sp.cura) m.set(`${sp.nome}: cura`, fascia([sp.cura[0], sp.cura[1], (sp.aggMod ? R5.mod(q.stats[MG.statInc(c, sp)]) : 0) + SP.curaPiu(c) + AL.forzaMagia(c, sp)]));
       if (sp.pfTemp) m.set(`${sp.nome}: Vita temporanea`, sp.pfTemp + AL.forzaMagia(c, sp));
     }
     for (const x of PV.diPg(c)) if (x.usi) m.set(`${x.nome}: volte a scontro`, x.usi(PV.livP(c, x)));

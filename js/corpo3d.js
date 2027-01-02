@@ -387,14 +387,14 @@
   /* le armi rifatte hanno un modello intero per grado, con metallo e rilievo veri (scripts/oggetti3d/ascia_viva.py); le altre hanno i gradi che si sommano e solo il colore */
   const RIFATTE = new Set(['ascia_battaglia', 'pugnale', 'spada_corta', 'scimitarra', 'stocco', 'spada_lunga', 'spadone',
     'bastone', 'scettro', 'mazza', 'randello', 'martello_guerra', 'maglio', 'lancia', 'giavellotto', 'picca', 'tridente', 'arco_corto', 'arco_lungo', 'arco_composito', 'balestra_mano', 'balestra_leggera', 'balestra_pesante',
-    'ascia_bipenne', 'ascia_lancio', 'alabarda', 'falce_guerra', 'falcetto', 'mazzafrusto', 'frusta', 'guanti_ferrati', 'fionda']);
+    'ascia_bipenne', 'ascia_lancio', 'alabarda', 'falce_guerra', 'falcetto', 'mazzafrusto', 'frusta', 'guanti_ferrati', 'fionda', 'falce_corta', 'mannaia', 'sciabola']);
   /* i pezzi unici che cambiano forma (scripts/oggetti3d/armi_mutanti.py): due modelli, uno per forma, e l'arma comune di cui hanno la presa */
   const UNICHE = { ultima_consegna: 'spada_lunga', mazza_di_ceppi: 'mazza', vena_aperta: 'bastone', argano: 'ascia_bipenne', lunga_attesa: 'arco_lungo', voce_ilvane: 'mazza', debito_breve: 'pugnale', giuramento_brond: 'martello_guerra', registro_bruciato: 'bastone',
     lingua_bronzo: 'pugnale', mano_tesa: 'bastone', innesto: 'bastone', passo_fasciato: 'bastone', corda_muta: 'stocco' };
   for (const id in UNICHE) { RIFATTE.add(id); RIFATTE.add(id + '_b'); }
   const baseDi = (id) => UNICHE[String(id).replace(/_b$/, '')] || id;
   /* lame a due fili: in mano stanno un po' girate, così dall'alto si vede il piatto e non il taglio */
-  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7, ultima_consegna: 0.7, ultima_consegna_b: 0.7, debito_breve: 0.7, debito_breve_b: 0.7, giuramento_brond_b: 0.7, lingua_bronzo: 0.7, lingua_bronzo_b: 0.7, corda_muta: 0.7, corda_muta_b: 0.7, mazza_di_ceppi_b: 0.7 };
+  const DI_PIATTO = { pugnale: 0.7, spada_corta: 0.7, stocco: 0.7, spada_lunga: 0.7, spadone: 0.7, sciabola: 0.45, scimitarra: 0.45, lancia: 0.7, giavellotto: 0.7, picca: 0.7, tridente: 0.7, ultima_consegna: 0.7, ultima_consegna_b: 0.7, debito_breve: 0.7, debito_breve_b: 0.7, giuramento_brond_b: 0.7, lingua_bronzo: 0.7, lingua_bronzo_b: 0.7, corda_muta: 0.7, corda_muta_b: 0.7, mazza_di_ceppi_b: 0.7 };
   const fileArma = (id, grado) => (RIFATTE.has(id) ? id + '_' + grado : id);
   const armi = {}, armiAttese = {};
   /* sul telefono un'arma è lunga cento punti: mezza misura occupa un quarto della memoria. «luce» resta intera: nella sua trasparenza c'è la maschera della pietra, e una tela la rovinerebbe */
