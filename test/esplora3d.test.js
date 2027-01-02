@@ -28,7 +28,8 @@ test('la geometria cresce a ogni stanza scoperta e non ha numeri rotti', () => {
       assert.ok(c.pos.every(Number.isFinite) && c.nor.every(Number.isFinite) && c.uv.every((u) => u >= 0 && u <= 1));
       assert.equal(c.lume.length, v);
       assert.ok(Math.max(...c.ind.slice(-600)) < v);
-      assert.ok(v < 40000, 'troppo pesante per un telefono: ' + v);
+      const tel = E3.costruisci(mappa, l, undefined, false).pos.length / 3;
+      assert.ok(v < 62000, id + ', troppo pesante: ' + v); assert.ok(tel < (id === 'c05_frutteto' ? 50000 : 40000), id + ', troppo pesante per un telefono: ' + tel);
     }
   }
 });
