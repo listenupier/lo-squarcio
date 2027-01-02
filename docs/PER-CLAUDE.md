@@ -1,3 +1,5 @@
+> Documento storico. Lo stato di oggi è in `docs/BARATRO-STATO.md`.
+
 # IL BARATRO · Ripresa privata 007 · 1 gennaio 2027
 
 Base di riferimento listenupier/lo-squarcio, dnd5e-merge, f19d6f630829192aa07ec1b4bdb923654ca65e10. Niente costi, accesso al desktop, invii, pubblicazioni o modifiche agli originali. Verifica prima se esiste un checkpoint successivo e rispetta le istruzioni del repository. Le patch SPEDIZIONI-006 e CODICE-006 sono già integrate. Non sovrapporle.

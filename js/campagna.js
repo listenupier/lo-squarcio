@@ -546,7 +546,7 @@ const MALUS_FOLLIA=-2;
 const extra5e=(p,k)=>(MENTALI.includes(k)&&(p.follieIndefinite||[]).length?MALUS_FOLLIA:0)+SQ.passiva(p,'eventi');
 /* chi conosce Individuazione del Magico sente la magia attorno a sé (magia5e.js, SEMPRE) */
 const fiutoMagico=(p,ab)=>['arcano','indagare','religione'].includes(ab)&&(p.incantesimi||[]).includes('individuazione_magico')?2:0;
-const fiutoFamiglio=(p,ab)=>p.famiglio?((node?require('./campo5e.js'):root.SQ_CAMPO5E)?.fiuto?.(p,ab)||0):0;
+const fiutoFamiglio=(p,ab)=>p.famiglio||p.medaglia?((node?require('./campo5e.js'):root.SQ_CAMPO5E)?.fiuto?.(p,ab)||0):0;
 /* il segreto che si tace aiuta in un'abilità (content/confidenze_v2.js) */
 const extraAbilita=(p,ab)=>fiutoMagico(p,ab)+fiutoFamiglio(p,ab)+(CONF?CONF.bonus(p,ab):0);
 function bonus5e(D,p,abilita,stat5e){
@@ -740,6 +740,7 @@ C.applica=(S,a,ctx)=>{
   const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E;
   if((a.cap!=null||CA.richiedeCapitolo(a.id))&&a.cap!==c.cap)return 'Sosta conclusa';
   const r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
+ case 'medaglia':{if(!mio)return 'Non tuo';if(S.combat||S.combat5e)return 'Non durante uno scontro';const ME=node?require('./medaglioni5e.js'):root.SQ_MEDAGLIONI5E,e=ME.indossa(p,a.id??null);if(e)return e;_.log(S,a.id?`si mette al collo «${ME.TUTTI[a.id].n}».`:'si toglie il medaglione.','',p.nome);return}
  case 'racconta':{if(!mio||!CONF)return 'Non tuo';if(S.combat||S.combat5e&&!inCalma(S))return 'Non durante uno scontro';const e=CONF.racconta(S,p);if(e)return e;{const q=S.combat5e&&S.combat5e.scontro.creature[p.id];if(q&&Number.isFinite(q.san))q.san=Math.min(q.sanMax||100,q.san+CONF.SOLLIEVO)}SQ.sanSync&&SQ.sanSync(p);if(c.fase==='scena'&&!c.esito)c.spunto=c.scena;
   _.log(S,'racconta: «'+c.confidati[c.confidati.length-1].testo+'»','mst',p.nome);return}
  case 'identifica':case 'sciogli':{const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,x=RP.DUBBI[a.item];if(!mio)return 'Non tuo';if(S.combat||S.combat5e&&!inCalma(S))return 'Non durante uno scontro';if(!x||!p.zaino.includes(a.item))return 'Non ce l\'hai';

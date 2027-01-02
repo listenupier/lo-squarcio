@@ -1,3 +1,5 @@
+> Documento storico. Lo stato di oggi è in `docs/BARATRO-STATO.md`.
+
 # IL BARATRO 2.0 | Checkpoint cloud 004 del 31 dicembre 2026
 
 Catalogo integrato di 35 armi base, 12 difese e 48 incantesimi. Conservate 13 classi e 21 razze. Il checkpoint 004 aggiunge la correzione dello scorrimento per le WebView prive di inset e un minimo di 48 px sul comando di crescita. La distribuzione giocabile contiene un accesso diretto alla campagna locale.
