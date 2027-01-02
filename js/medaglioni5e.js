@@ -13,7 +13,7 @@
     selvane: { n: 'Medaglione di Selvane', da: 'giunco', costo: 26, segno: 'c12_selvana_con_voi', chi: 'La donna Selvana intreccia con voi', prove: ['medicina', 'natura'], t: '+2 a Medicina e Natura nelle scene.' },
     bracieri: { n: 'Medaglione dei bracieri', da: 'rame', costo: 28, segno: 'c13_testimone_liberato', chi: 'Il testimone ricambia', prove: ['persuasione', 'intuizione'], t: '+2 a Persuasione e Intuizione nelle scene.' },
     stella: { n: 'Medaglione stellare', da: 'meteorite', costo: 32, segno: 'c17_stelle_lette', chi: 'Avete letto le stelle', prove: ['arcano', 'storia'], t: '+2 ad Arcano e Storia nelle scene.' },
-    vasche: { n: 'Medaglione delle vasche', da: 'argento_coppa', costo: 34, segno: 'c21_ilwen_salvata', chi: 'Ilwen lavora con voi', avvio: 1, scudo: 6, t: 'Cominci ogni scontro con almeno 6 Vita temporanea e +1 per decidere chi comincia.' }
+    vasche: { n: 'Medaglione delle vasche', da: 'argento_coppa', costo: 34, segno: 'c21_aldous_portato', chi: 'Aldous annoda la catena con voi', avvio: 1, scudo: 6, t: 'Cominci ogni scontro con almeno 6 Vita temporanea e +1 per decidere chi comincia.' }
   };
   const ha = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(TUTTI, k);
   const posseduti = (p) => [...new Set(Array.isArray(p && p.medaglie) ? p.medaglie : [])].filter(ha);

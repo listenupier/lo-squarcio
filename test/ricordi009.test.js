@@ -23,10 +23,10 @@ for(const n of [1,3,5])for(const v of [1,2])test('Haldrim, '+n+' giocatori, ramo
  assert(notte(S,id));assert.equal(CA.memoria(S).length,1);S.c.cap++;assert(notte(S,id));
  assert.equal(S.pgs['p'+(n-1)].zaino.at(-1),v===1?'sigillo_cera':'impacco_scolo');
 });
-for(const [id,segno,cap] of [['ciotola','c09_ferita_curata',9],['respiro','c12_conchiglia_presa',12],['pane','c13_testimone_liberato',13],['voce','c13_testimone_ascoltato',13],['incisione','c18_iscrizione_letta',18],['posto','c21_ilwen_salvata',21]]){
+for(const [id,segno,cap] of [['ciotola','c09_ferita_curata',9],['respiro','c12_conchiglia_presa',12],['pane','c13_testimone_liberato',13],['voce','c13_testimone_ascoltato',13],['incisione','c18_iscrizione_letta',18],['posto','c21_nome_tenuto',21]]){
  test('Ricordo '+id+' dipende dal segno e dalla sosta',()=>{
  const s=tavolo();s.c.cap=cap;assert(notte(s,id));s.c.segni[segno]=1;s.c.cap--;assert(notte(s,id));s.c.cap++;
- if(id==='posto'){s.c.segni.c21_nome_bruciato=1;assert(notte(s,id));delete s.c.segni.c21_nome_bruciato}
+ if(id==='posto'){delete s.c.segni[segno];Object.assign(s.c.segni,{c21_ilwen_salvata:1,c21_nome_bruciato:1});assert(notte(s,id));delete s.c.segni.c21_nome_bruciato;/* partita vecchia: era uscita viva */assert(CA.elenco(s,s.pgs.p0).voci.some(x=>x.id===id));delete s.c.segni.c21_ilwen_salvata;Object.assign(s.c.segni,{c21_nome_bruciato:1,c21_nome_tenuto:1})}
  assert(CA.elenco(s,s.pgs.p0).voci.some(x=>x.id===id));assert(!notte(s,id));assert(notte(s,id,1));assert(!notte(s,'guardia',1));
  assert.equal(s.pgs.p0.lumite,20);assert(!CA.SCELTE[id]);assert.equal(CA.memoria(copia(s)).length,1)
  }) }

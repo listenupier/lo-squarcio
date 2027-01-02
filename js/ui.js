@@ -1036,7 +1036,7 @@ function ritiBox(s,p,fatta){
  if(fatta)return '<p class="xs">'+stato+pronto+traccia+'</p>';
  const cmd=(id,t)=>bt({type:'notte',pid:p.id,id,cap:s.c.cap},t,'leg full crepa-azione');
  return `<details class="carta mt punti" data-k="riti"><summary style="min-height:48px">Patto del guardiano · ${stato}${pronto}${traccia}</summary>
- ${o.cancello?'<p>'+(o.cancello==='ritmo'?'Ilwen batte due dita sul polso. Per una volta il Fondo perde il conto. Riduci il Debito fino a 20 punti senza spendere scaglie.':'Dove il nome è bruciato, la cenere tiene ancora caldo. Ogni eroe attivo avrà almeno 5 Vita temporanea nel prossimo scontro.')+' Una notte, una volta per eroe.</p>'+(o.impedimento?'<p>'+o.impedimento+'</p>':cmd(o.cancello,o.cancello==='ritmo'?'Ritmo di Ilwen · −'+Math.min(20,o.debito)+' Debito':'Patto del nome bruciato · +'+o.costo+' Debito, −'+o.perdita+' Eco')):''}
+ ${o.cancello?'<p>'+(o.cancello==='ritmo'?'Due dita sul polso, come faceva Ilwen. Per una volta il Fondo perde il conto. Riduci il Debito fino a 20 punti senza spendere scaglie.':'Dove il nome è bruciato, la cenere tiene ancora caldo. Ogni eroe attivo avrà almeno 5 Vita temporanea nel prossimo scontro.')+' Una notte, una volta per eroe.</p>'+(o.impedimento?'<p>'+o.impedimento+'</p>':cmd(o.cancello,o.cancello==='ritmo'?'Ritmo di Ilwen · −'+Math.min(20,o.debito)+' Debito':'Patto del nome bruciato · +'+o.costo+' Debito, −'+o.perdita+' Eco')):''}
  <p>«Lasciami vegliare al tuo posto.» Nel prossimo scontro agisci fra i primi e ottieni 8 Vita temporanea. Conta solo il bonus più alto.</p>
  <p>Il Debito resta fra i capitoli. Ogni 20 punti aumenta il prezzo. Il rito occupa la notte.</p>
  ${o.blocco?'<p>'+o.blocco+'</p>':cmd('patto','Accetta · +'+o.costo+' Debito, −'+o.perdita+' Eco')}
@@ -1350,7 +1350,15 @@ function vPromesse(s){
  return `<section class="promesse" aria-label="Debiti e promesse"><h3>Debiti e promesse</h3>${g.map(x=>`<h4>${esc(x.titolo)}</h4><ul>${x.voci.map(v=>`<li class="pr-${v.esito}"><span class="pr-st">${E[v.esito]}</span><b>${esc(v.chi)}</b><p>${esc(v.testo)}</p>${v.fine?`<p class="pr-fine">${esc(v.fine)}</p>`:''}${v.cap?`<small>Capitolo ${v.cap}</small>`:''}</li>`).join('')}</ul>`).join('')}</section>`;
 }
 /* Diario: tre pagine. Promesse e fatti, creature incontrate (js/bestiario5e.js), quello che si è capito della storia (log.scoperto delle scene) */
-const PAGINE_DIARIO={promesse:'Promesse',creature:'Creature',sappiamo:'Che cosa sappiamo'};
+const PAGINE_DIARIO={promesse:'Promesse',nomi:'Nomi',creature:'Creature',sappiamo:'Che cosa sappiamo'};
+/* Il registro dei nomi (js/dnd5e/nomi5e.js): cancellati e custoditi, con chi se li è dimenticati */
+function vNomi(s){
+ const r=window.SQ_NOMI5E&&s?.c?SQ_NOMI5E.elenco(s):{cancellati:[],custoditi:[]};
+ if(!r.cancellati.length&&!r.custoditi.length)return '<p class="mut">Un nome bruciato si paga due volte: chi lo dà perde il ricordo, chi lo conosceva lo dimentica. Qui resta la lista.</p>';
+ const riga=(x,st)=>`<li class="pr-${st}"><b>${st==='rotto'?`<s>${esc(x.chi)}</s>`:esc(x.chi)}</b><p>${esc(x.ricordo)}</p>${x.altri?`<p class="pr-fine">${esc(x.altri)}</p>`:''}<small>Capitolo ${x.cap}</small></li>`;
+ const parte=(t,l,st)=>l.length?`<h4>${t} · ${l.length}</h4><ul>${l.map(x=>riga(x,st)).join('')}</ul>`:'';
+ return `<section class="promesse registro" aria-label="Registro dei nomi"><h3>Registro dei nomi</h3>${parte('Cancellati',r.cancellati,'rotto')}${parte('Custoditi',r.custoditi,'saldato')}</section>`;
+}
 function vCreature(s){
  const B=window.SQ_BESTIARIO5E,NV=window.SQ_NEMICI5E,l=B&&NV&&s?B.pagine(s,NV,window.SQ_CARTA5E?.trattoDi):[];
  if(!l.length)return '<p class="mut">Qui finiscono i nemici che incontrate. Punti deboli e resistenze li scoprite colpendo.</p>';
@@ -1380,7 +1388,7 @@ function ricordiDiario(s){
  return righe?.length?'<section class="carta mt" data-ricordi><h3>Ricordi del campo</h3>'+righe.map(t=>'<p>'+esc(t)+'</p>').join('')+'</section>':'';
 }
 function vDiario(){const s=S(),k=PAGINE_DIARIO[APP.diario]?APP.diario:'promesse',pr=s?vPromesse(s):'';
- const corpo=k==='creature'?vCreature(s):k==='sappiamo'?vSappiamo(s):`${ricordiDiario(s)}${pr}${pr?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`;
+ const corpo=k==='nomi'?vNomi(s):k==='creature'?vCreature(s):k==='sappiamo'?vSappiamo(s):`${ricordiDiario(s)}${pr}${pr?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`;
  return st4('diario',`<h2>Diario</h2>${codiceBox()}${s&&legameDiario(mio())||''}${s?medaglioniBox(s,mio()):''}${s?.c?.crepa?vCrepa(s,mio()):''}<div class="schede" role="group" aria-label="Pagine del diario">${Object.entries(PAGINE_DIARIO).map(([i,n])=>`<button data-u="diario:${i}" aria-pressed="${k===i}">${n}</button>`).join('')}</div>${corpo}`)}
 const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2&&window.SQ_ANTEPRIMA?.campagna!=='v2'?'&campagna=v2':''); /* nella demo la campagna è già quella: link più corto, QR più grosso */
 let qrDi='',qrSvg='';

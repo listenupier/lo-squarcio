@@ -212,7 +212,7 @@ function eco(S,p,n){
  if(!p||p.stato==='morto')return;
  if(is5ePg(p)){
   const m=p.sanMax||50;p.san=clamp((p.san==null?m:p.san)-n*3,0,m);
-  if(n>0&&p.san<m/2)stigma(S,p);
+  if(n>0&&p.san<m*(p.background==='sangue'?.65:.5))stigma(S,p); /* il sangue dei Morrel (Innsmouth) lo mostra prima */
   if(n>0&&p.san>0&&p.san<SOGLIA_FOLLIA)folliaIndefinita(S,p);
   if(p.san<=0&&p.stato!=='recuperato'){p.san=Math.max(5,Math.round(m*0.1));p.stato='recuperato';p.hp=Math.max(1,p.hp||0);log(S,'La mente si spezza. Viene riportato in superficie, svuotato, con pochissimo Eco.','fail',p.nome);togliDaOrdine(S,p.id)}
   ecoDaSan(p);return;
@@ -778,7 +778,7 @@ function fine5e(S){
  const st=S.combat5e;if(!st)return;
  const vinto=st.scontro.esito==='vittoria';
  L5().riportaNeiPg(S);Object.values(S.pgs).forEach(p=>{if(is5ePg(p))ecoDaSan(p)});
- if(vinto&&st.scontro.esplora&&S.c&&S.c.segni){const E5=typeof module!=='undefined'?require('./dnd5e/esplora5e.js'):root.SQ_ESPLORA5E;E5.segni(st.scontro).forEach(x=>S.c.segni[x]=1);incassa(S,E5.incasso(st.scontro));if(E5.calmo(st.scontro))return passaOltre(S,E5.luogoDi(st.scontro.esplora.luogo))}
+ if(vinto&&st.scontro.esplora&&S.c&&S.c.segni){const E5=typeof module!=='undefined'?require('./dnd5e/esplora5e.js'):root.SQ_ESPLORA5E;E5.segni(st.scontro).forEach(x=>{if(x==='c07_sanita_persa'&&!S.c.segni[x]){const t=(typeof module!=='undefined'?require('./dnd5e/nomi5e.js'):root.SQ_NOMI5E).vuoto(S);if(t)log(S,'Il primo vuoto. '+t+'.','fail','')}S.c.segni[x]=1});incassa(S,E5.incasso(st.scontro));if(E5.calmo(st.scontro))return passaOltre(S,E5.luogoDi(st.scontro.esplora.luogo))}
  S.combat5e=null;
  /* «resistete»: chi si ritira non lascia bottino, e l'esperienza dipende da quanti ne avete abbattuti */
  const mostri=Object.values(st.scontro.creature).filter(c=>c.lato!=='pg'),vivi=mostri.filter(c=>c.stato==='attivo').length,ritirati=vinto&&(vivi>0||!!st.scontro.esplora);

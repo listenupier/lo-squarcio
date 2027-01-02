@@ -412,7 +412,7 @@ const GIOCHI={
    testi:[{scena:'c21_cancello',req:{segno:'c21_conto_tenuto'},testo:'State ancora contando, tutti, senza accorgervene. L\'arco si apre sul vostro tempo, non sul suo.'},
     {scena:'c21_cancello',req:{segno:'c21_conto_perso'},testo:'L\'arco si apre a scatti, un battito sì e uno no. Ilwen li conta anche per voi.'}],
    scelte:[{scena:'c21_ossa',t:'Prendete il conto al posto suo, un numero a testa',req:{segno:'c21_conto_tenuto'},prova:null,
-    ok:{testo:'Lei dice uno. Due lo dite voi. Al tre Ilwen tace, e il conto va avanti lo stesso, da una bocca all\'altra, come l\'avete imparato fuori. Le mani le si aprono da sole. A trecento le ossa si chiudono, e dentro non c\'è rimasto nessuno.',xp:180,eco:1,segno:'c21_ilwen_salvata',scontro:['ymrik'],vai:'c21_dopo'}}],
+    ok:{testo:'Lei dice uno. Due lo dite voi. Al tre Ilwen tace, e il conto va avanti lo stesso, da una bocca all\'altra, come l\'avete imparato fuori. Così non deve scordarsi niente: la strada di casa, la voce di sua madre, il nodo. Le mani, però, sono ancora le sue. A trecento le ossa si chiudono. Fuori, l\'ultimo numero che dite è il suo nome, e lo sapete tutti.',xp:180,eco:1,segni:['c21_nome_bruciato','c21_nome_tenuto'],scontro:['ymrik'],vai:'c21_dopo'}}],
    pesi:[{scene:['c21_ritmo'],se:{segno:'c21_conto_tenuto'},vita:.88,testo:'Gaul striscia fuori tempo. Voi no.'}]}
  },
  c22_archivio:{

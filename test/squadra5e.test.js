@@ -89,7 +89,7 @@ test('ritmo: fuori tempo o in silenzio il conto cede; i battiti degli altri, i d
  avanti(15000);batti(S);assert.equal(q().errori,3);avanti(15000);batti(S);assert.equal(S.c.giochi.c21_ritmo,'male');assert.ok(S.c.segni.c21_conto_perso);
  const T=tavolo(2,'c21_ritmo',4);for(let i=0;i<2;i++)fa(T,i,{k:'pronto'});T.assenti={p1:Date.now()};colpisci(T,(b,pid)=>{if(pid==='p0')fa(T,pid,{k:'colpo',v:b,scarto:0,da:T.c.gioco.prova})});avanti(15000);batti(T);assert.equal(T.c.gioco.errori,0,'chi esce non fa sbagliare gli altri');
 }));
-test('il conto tenuto salva Ilwen senza tirare un dado',()=>{const S=tavolo(2,'c21_ossa'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c21_conto_tenuto=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=(l.find(x=>/un numero a testa/.test((x.o||x).t))||{});assert.ok(!(o.o||o).prova);assert.equal((o.o||o).ok.segno,'c21_ilwen_salvata')});
+test('il conto tenuto salva il nome di Ilwen senza tirare un dado',()=>{const S=tavolo(2,'c21_ossa'),n=C.scelte(S,C.scena(S)).length;S.c.segni.c21_conto_tenuto=1;const l=C.scelte(S,C.scena(S));assert.equal(l.length,n+1);const o=(l.find(x=>/un numero a testa/.test((x.o||x).t))||{});assert.ok(!(o.o||o).prova);assert.deepEqual((o.o||o).ok.segni,['c21_nome_bruciato','c21_nome_tenuto'])});
 test('ritmo, schermo: il dito va al battito più vicino dei miei, e un tocco lontano non conta',()=>{const {colpoVicino}=require('../js/squadra.js'),v={attacco:4,passo:800,battute:[0,1,2,3,4,5,6,7].map(b=>({b,mia:b===1||b===5,colpo:null}))};
  assert.deepEqual(colpoVicino(4040,v,new Set()),{b:1,s:0});assert.deepEqual(colpoVicino(7340,v,new Set()),{b:5,s:100});assert.equal(colpoVicino(1000,v,new Set()),null);assert.equal(colpoVicino(4040,v,new Set([1])),null)});
 

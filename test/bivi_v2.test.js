@@ -55,10 +55,10 @@ test('svolte: chi avete salvato torna a combattere capitoli dopo',()=>{
  S=tavolo();scegli(S,'c19_nomi',18,'Inginocchiatevi e cercate con lui');assert.ok(S.c.segni.c19_vael_con_voi);assert.equal(S.c.cap,19);
  scegli(S,'c24_scontro_mente',23,'Tacete e restate in piedi');assert.deepEqual(alleati(S),['Aldric Vael']);
 });
-test('svolte: Ilwen si può salvare restando con lei, a un prezzo',()=>{
+test('svolte: restando con Ilwen si tiene il suo nome, a un prezzo',()=>{
  const S=tavolo();scegli(S,'c21_cancello',20,'Restate con Ilwen');assert.equal(S.c.scena,'c21_ossa');assert.ok(!S.c.segni.c21_nome_bruciato);
  scegli(S,'c21_ossa',20,'Mettete il vostro nome al posto del suo');
- assert.ok(S.c.segni.c21_ilwen_salvata&&S.c.segni.c21_nome_prestato&&!S.c.segni.c21_nome_bruciato);
+ assert.ok(S.c.segni.c21_nome_tenuto&&S.c.segni.c21_nome_prestato&&S.c.segni.c21_nome_bruciato&&!S.c.segni.c21_ilwen_salvata);
  assert.ok(C.SEGNI.c21_nome_prestato,'il canone conosce anche i segni doppi');
 });
 test('svolte: il giuramento di Dolmor, se mantenuto, congeda il dio-rospo',()=>{

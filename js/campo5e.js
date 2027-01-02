@@ -215,12 +215,13 @@
     pane:['testimone',13,'c13_testimone_liberato','Mani libere','Il testimone ha impastato il pane. Resta a vegliare il forno.','razione_minatori'],
     voce:['testimone',13,'c13_testimone_ascoltato','La ricetta del testimone','Hai ascoltato il testimone. Prova il suo impacco.','impacco_scolo'],
     incisione:['iscrizione',18,'c18_iscrizione_letta','La vena chiusa','Ricopia nella cera la scritta della Maestra.','sigillo_cera'],
-    posto:['ilwen',21,'c21_ilwen_salvata','Il posto di Ilwen','Ilwen è viva. Dividi con lei il lavoro in cucina.','razione_minatori']
+    posto:['ilwen',21,'c21_nome_tenuto','Il posto di Ilwen','Cucina contando le porzioni come faceva lei: una in più.','razione_minatori']
   };
   function ricordo(S,id){
     const [gruppo,cap,segno,nome,storia,item]=ricordi[id], c=S.c;
-    if(!(c.cap>=cap && c.segni?.[segno])||c.ricordi?.[gruppo]||
-       (id==='posto'&&c.segni.c21_nome_bruciato))return null;
+    // «posto» vale anche per le partite in cui Ilwen era uscita viva (prima del 2 gennaio 2027)
+    const g=c.segni||{},vale=g[segno]||(id==='posto'&&g.c21_ilwen_salvata&&!g.c21_nome_bruciato);
+    if(!(c.cap>=cap && vale)||c.ricordi?.[gruppo])return null;
     const o=(isNode?require('./data.js'):root.SQ_DATA).OGGETTI[item];
     return {gruppo,item,id,nome,desc:storia+' '+o.n+' · '+o.t+'. Una notte, senza spese. Una sola volta per il gruppo.'+(scorte['prepara_'+id]?' Imparate la ricetta per le prossime soste.':'')};
   }
@@ -247,7 +248,7 @@
     // Il primo segno di salvezza può precedere il sacrificio al Cancello.
     const segni=S.c.segni||{};
     const cancello=S.c.cap>=21&&!p.ritoCancello?
-      (segni.c21_nome_bruciato?'cenere':segni.c21_ilwen_salvata?'ritmo':null):null;
+      (segni.c21_nome_tenuto?'ritmo':segni.c21_nome_bruciato?'cenere':segni.c21_ilwen_salvata?'ritmo':null):null;
     const impedimento=cancello==='ritmo'?(debito?'':'Non hai Debito'):
       blocco||(!compagni(S).some(x=>(x.scorza||0)<5)?'Tutti hanno già almeno 5 Vita temporanea':'');
     return {cancello,impedimento,debito,costo,perdita,titolo,blocco,puoPurificare:debito>0&&Number.isSafeInteger(p.scaglie)&&p.scaglie>0};

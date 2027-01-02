@@ -118,7 +118,7 @@ const c09_campane={
   {segno:'c09_santi_ascoltati',indizi:1,testo:'Conoscete il canto, e a quale strofa prendono fiato: un indizio in più.'},
   {segno:'c09_volto_macchiato',allarme:2,testo:'Sul bronzo è rimasta una macchia con due occhi, e la seguono tutti. L\'allarme parte da 2.'}],
  scelte:[
-  {id:'volto',x:7,y:9,forma:'campana',nome:'Il bronzo liscio',testo:'Non è un\'amnesia. Il nome è andato, e con il nome il resto. Nel bronzo vi specchiate tutti, e c\'è un posto vuoto.',vie:[
+  {id:'volto',x:7,y:9,forma:'campana',nome:'Il bronzo liscio',testo:'Qui manca un volto. Non è un\'amnesia: un nome è andato, e con il nome il resto. Nel bronzo vi specchiate tutti, e c\'è un posto vuoto.',vie:[
    {n:'Provate a ricostruire il volto',d:'partendo da quello che resta',prova:{ab:'indagare',cd:14},segno:'c09_volto_tenuto',xp:20,parola:'ricostruisce',testo:'Un profilo, un taglio di capelli. Poco. Ma resta.',ko:{san:2,testo:'Il volto non si forma. Al suo posto c\'è una porta.'}},
    {n:'Chiedete agli altri se se lo ricordano',d:'costa 2 di Eco',segno:'c09_guarigione_r1',san:2,xp:10,parola:'chiede',testo:'Nessuno. Ilwen conta in fretta. Aldous distoglie lo sguardo.'},
    {n:'Lasciate perdere',d:'fa meno male',segno:'c09_volto_perso',xp:10,parola:'lascia',testo:'Il vuoto si chiude come una ferita. Strano: fa meno male di prima.'},

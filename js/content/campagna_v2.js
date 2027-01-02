@@ -62,6 +62,8 @@ function adatta(V,NV,RITMO){
   /* sosta prima del capitolo: Aldrenn all'inizio di ogni atto (C01, C09, C17), altrimenti l'accampamento nello strato */
   sosta:SOSTA_CITTA.includes(c.id)?'citta':'campo'}));
  let scene=(V.scene||[]).filter(s=>s&&s.id);
+ const CAN=node?require('./canone_v2.js'):root.SQ_CANONE_V2;
+ if(CAN)scene=CAN.conCanone(scene);
  const conScontro={};
  (V.capitoli||[]).forEach((c,i)=>{const k=(c.chiave||[])[1]||(c.chiave||[])[0];const ids=k&&nemiciCapitolo(c,i,capitoli[i].strato,NV);if(ids)conScontro[k.scena]=ids});
  scene=scene.map(sc=>{const ids=conScontro[sc.id];if(!ids)return sc;

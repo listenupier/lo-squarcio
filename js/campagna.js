@@ -46,6 +46,7 @@ C.carica=(src)=>{
    if(typeof e.togliSegno==='string')C.SEGNI[e.togliSegno]=1;});}));
  if(LUC)LUC.segni().forEach(s=>C.SEGNI[s]=1);
  const ESV=node?require('./content/esplora_v2.js'):root.SQ_ESPLORA_V2;if(ESV)ESV.segni().forEach(s=>C.SEGNI[s]=1);
+ C.SEGNI.c21_ilwen_salvata=1; /* nessuna scena lo dà più (Ilwen muore sempre), ma le partite vecchie ce l'hanno */
  const V=src.SQ_VAULT||null;
  C.VAULT={capitoli:(V&&V.capitoli)||[],scene:{},finali:(V&&V.finali)||[],eventi:(V&&V.eventi)||[],segni:(V&&V.segni)||[],personaggi:(V&&V.personaggi)||[],strati:(V&&V.strati)||[]};
  (V&&V.scene||[]).forEach(sc=>{C.VAULT.scene[sc.id]=sc});
@@ -160,6 +161,8 @@ function applicaEffetti(S,e,p){
  if(e.togliStigma){const con=membri(S).filter(x=>(x.stigmi||[]).length);con.forEach(x=>{x.stigmi=[]});if(con.length)out.push('Stigma cancellato')}
  if(e.tutti&&out.length)out[out.length-1]+=' a tutti';
  if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato,0,p.v5e):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1,p.v5e):OGGETTI[e.oggetto]?e.oggetto:null;if(it){if(OGGETTI[it].tipo==='speciale'&&p.v5e)out.push(OGGETTI[it].n+(SP5().trovata(p,it)?' (già in uso)':' (nello zaino)'));else{p.zaino.push(it);out.push(OGGETTI[it].n)}}}
+ if(e.segno==='c07_sanita_persa'&&!c.segni[e.segno]){const t=(node?require('./dnd5e/nomi5e.js'):root.SQ_NOMI5E).vuoto(S,p);if(t)out.push(t)}
+ if(p&&/^c24_(nome_|varco_|sigillo_pietra|tutti)/.test(e.segno||''))c.decide=p.id; /* il finale guarda la posizione di chi ha deciso */
  if(e.segno)c.segni[e.segno]=1;(e.segni||[]).forEach(s=>c.segni[s]=1);if(e.togliSegno)delete c.segni[e.togliSegno];
  if(e.png?.id){c.png[e.png.id]=(c.png[e.png.id]||0)+(e.png.rel||0)}
  return out.join(', ');

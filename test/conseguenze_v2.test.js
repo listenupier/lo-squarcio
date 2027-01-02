@@ -4,7 +4,8 @@ const NV=require('../js/dnd5e/nemici-v2.js'),K=require('../js/content/conseguenz
 const D5=require('../js/dnd5e/data5e.js');
 const camp=adatta(V,NV),scena=Object.fromEntries(camp.scene.map(s=>[s.id,s]));
 const segniDi=sc=>sc.scelte.flatMap(o=>[o.ok,o.ko]).filter(Boolean).flatMap(e=>[e.segno,...(e.segni||[])]).filter(Boolean);
-const creabili=new Set([...camp.scene.flatMap(segniDi),...require('../js/content/esplora_v2.js').segni()]);
+/* c21_ilwen_salvata: dal 2 gennaio 2027 Ilwen muore sempre; resta solo nelle partite già salvate */
+const creabili=new Set(['c21_ilwen_salvata',...camp.scene.flatMap(segniDi),...require('../js/content/esplora_v2.js').segni()]);
 
 test('ogni conseguenza punta a una scena vera e a segni che il gioco crea davvero',()=>{
  for(const t of K.TESTI){assert.ok(scena[t.scena],t.scena);
@@ -28,11 +29,12 @@ test('i testi cambiano secondo le scelte passate',()=>{
 
 test('tutti i 31 finali si raggiungono con segni e background che esistono nel gioco',()=>{
  const usati=['c24_sigillo_condiviso','c23_nomi_detti','c21_ilwen_salvata','c16_maelis_tradita','c19_debito_pagato','c24_inganno'];
+ const custoditi={c03_lumite_intatta:1,c07_nomi_letti:1,c09_nome_tenuto:1,c13_testimone_liberato:1,c18_nome_pronunciato:1};
  const nome=segniDi(scena.c24_nome);
  for(const s of [...usati,...nome])assert.ok(creabili.has(s),s);
  const visti=new Set();
  for(const bg of D5.BACKGROUND)for(const n of new Set(nome))for(let m=0;m<64;m++)for(const st of [0,2])for(const san of [10,60]){
-  const segni={[n]:1};usati.forEach((u,i)=>{if(m>>i&1)segni[u]=1});
+  const segni={[n]:1,...custoditi};usati.forEach((u,i)=>{if(m>>i&1)segni[u]=1});
   visti.add(F.selezionaFinale({c:{segni},membri:['a'],pgs:{a:{stato:'ok',background:bg.id,san,stigmi:Array(st).fill('x')}}}).n)}
  const mancano=F.FINALI.map(f=>f.n).filter(n=>!visti.has(n));
  assert.deepEqual(mancano,[]);
