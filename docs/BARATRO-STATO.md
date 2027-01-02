@@ -1,6 +1,35 @@
 # Il Baratro: stato e registro dei requisiti
-Punto di ripresa. Mandato: `docs/BARATRO-DIREZIONE.md`. Aggiornato: 30 dicembre 2026.
-Fonti che cambiano il mandato: fino a 8 giocatori (Pietro, 23 dic); la demo `demo-v2` si pubblica senza chiedere (Pietro, 27 dic); `main` solo con ok.
+Punto di ripresa, unico registro. Mandato: `docs/MASTERPLAN.md` (2 gennaio 2027). Aggiornato: 2 gennaio 2027.
+Decisioni che valgono sopra il mandato: in `CLAUDE.md`.
+
+## Ultima versione verificata
+- **012 Medaglioni** di Codex (`d68771f`, albero identico all'originale), unita su `dnd5e-merge` il 2 gennaio. Contiene tutto il lavoro di Codex dalla 004 alla 011. Prove 2121 su 2121, contenuti 0 errori e 34 avvisi, capitolo 1 rigiocato a tocchi da uno e da tre telefoni simulati.
+- La 013 si costruisce da qui, in questo ramo. Codex non ha altro lavoro non caricato (cartella `dnd` del PC controllata tutta il 2 gennaio). Resta fuori solo un prototipo mai collegato di scontro a zone per le cantine (`zone5e.js`, copia nei file del progetto).
+
+## In lavorazione per la 013
+| Lavoro | Chi | Stato |
+|---|---|---|
+| Otto medaglioni permanenti, riquadri della notte al campo | direzione | fatto, `js/medaglioni5e.js`, `css/campo.css` |
+| Mappa 3D di Haldrim rifatta (scala, geometria, luce, zoom, luoghi aperti) | thread della mappa; sono suoi `board3d`, `scena4`, `luce4`, `materiali4`, `esplora3d`, `arredi-stanze`, `veste-stanze`, `css/scontro-v4.css` | in corso |
+| Ordine dei turni a caso e tempo per turno (Pietro, 29 dicembre) | direzione | bozza su `claude/project-thread-fzjdmq` |
+| Capitolo 6 a stanze | direzione | bozza sullo stesso ramo |
+| Capitoli 10-24 a stanze | direzione | da fare |
+
+## Problemi aperti conosciuti
+- Scontri troppo lunghi: galleria del capitolo 8 (60 giri), torre del 9 (33-42), cantine dell'1 in tre (28). Misure con un giocatore finto che non cura.
+- Kordath, capitolo 10: abbatte tre eroi di livello 4 in 2-4 giri. Da soli, capitolo 6: molte sconfitte con ogni strategia (bot di Codex).
+- Le Spedizioni sono un gioco di scelte a testo: funzionano, ma sono superficiali rispetto al resto.
+- Compagni reclutabili provati solo mettendoli a mano, non arrivandoci dalla storia.
+- Mai provati: telefoni veri, reti diverse, audio a orecchio, Gemini con chiave vera, primo accesso con account.
+
+## Materiali grafici che mancano
+| Che cosa | Formato | Dove si usa | Riferimento |
+|---|---|---|---|
+| Nyarlathotep, figura intera ferma | png trasparente, 1200×1200 | scontro finale, carta, modello 3D | stile delle carte di Harkul, Sodd, Veyrn |
+| Otto medaglioni | png trasparente, 512×512, un oggetto ciascuno | campo, diario | stile di `art/o_rosario_sale.webp` |
+| Scorte nuove (stecca, nodo, guscio, maglia e altre) che oggi riusano icone di altri oggetti | png trasparente, 512×512 | mercato, zaino | come sopra |
+| Carte dei mostri, 45 | png, come le tre già fatte | carta nemico, pelle del modello 3D | `orchestrazione/revisione/nemici-…` sul PC |
+| Fondali di capitoli che hanno ancora la china | 16:9, almeno 1920×1080 | scene della storia | Masterplan, appendice B |
 
 ## Registro
 Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERNO = dipende da altri.
@@ -20,6 +49,11 @@ Stato: PROVATO = visto funzionare nel percorso normale; PARZIALE; APERTO; ESTERN
 | Interrompere, riprendere, rientrare da un altro telefono | PARZIALE | telefoni simulati; primo accesso vero con account mai fatto |
 | 1-8 giocatori su telefoni e reti diverse | PARZIALE | capitolo 1 in otto con PeerJS vero (28 dic), ma tutti sullo stesso computer; telefoni e reti diverse: serve Pietro |
 | Stile dipinto uguale ovunque | ESTERNO | Pietro (27 dic): i nemici devono essere mostri realistici. strati 1-12: carta e figura ricavate dal mostro 3D (`scripts/personaggi3d/carte.js`); Nyarlathotep e il resto aspettano ChatGPT |
+| Campo: ricette, patti, purificazione, strumenti, ricordi, medaglioni | FATTO, da provare con persone | `js/campo5e.js`, `js/medaglioni5e.js`; costi proposti da Codex e da noi, mai bilanciati con persone |
+| Compagni, famigli, evocazioni | PARZIALE | dieci personaggi, tre animali, tre evocazioni; manca la prova dei percorsi naturali |
+| Codice delle scoperte tra campagne, senza bonus | FATTO | 47 pagine, `js/codice5e.js` |
+| Spedizioni brevi da soli | PARZIALE | tre luoghi, tredici carte, `spedizione.html`; da rendere un gioco e non un elenco di scelte |
+| Catalogo verso gli obiettivi delle espansioni | PARZIALE | 35 armi più 14 uniche, 12 difese, 60 magie su 120, 90 e 150 indicativi |
 | Suono riconoscibile per luogo | PARZIALE | ambienti ed effetti montati; sei brani di musica originale dal 27 dic (`scripts/suoni/musica.py`); mai ascoltati a orecchio né su altoparlante di telefono |
 | Bersagli da 48 punti a 844×390 | FATTO | 73 schermate misurate, `css/dito.css`; eccezione: facce dell'ordine di turno |
 | Master IA con chiave vera | PARZIALE | provato solo con risposte finte |
@@ -38,8 +72,8 @@ Pietro, 27 dic: non fermarsi, continuare da soli a ogni ritorno dei crediti, anc
 10. CAPITOLO 2 ONLINE, dal 28 dic a fasi (eroi, mostri, il luogo), aspetta il parere di Pietro (28 dic): avvicinare gli scontri sulla mappa a Case della Follia (stanze coperte, punti da esaminare, minaccia che sale) e adattare anche la storia a quel ritmo. Prima un capitolo solo, il 2 (`c02_ferri`), nel thread «Rendi la mappa stile Case della Follia». Gli altri capitoli si decidono dopo che Pietro lo ha provato: la campagna non si riscrive adesso. Si prendono le dinamiche, mai testi, nomi o immagini di quel gioco.
 
 11. ONLINE (Pietro, 28 dic: più razze, aspetto, armi strane, armature, incantesimi, albero): 21 razze, anche nella Sfida come solo aspetto; passo «Aspetto» nella creazione; armature e scudi visibili; 14 armi uniche a due forme, almeno una per classe; quattro magie sul luogo; tre strade per tutte le 13 classi. Mancano le altre armi speciali.
-12. FERMO A METÀ PER SCELTA (Pietro, 29 dic): storia a stanze 3D online per i capitoli 1, 2, 3, 4, 5, 7, 8, 9, con Master IA a testo libero, sussurri e identificazione nelle stanze. Il 6 e i 10-24 usano ancora lo scontro e le scene di prima. Bozza del 6 sul ramo `claude/project-thread-fzjdmq`, da non unire: lì `docs/superpowers/specs/2026-12-29-lavoro-fermo-turni-e-capitolo-6.md` dice che cosa manca. Una via d'uscita non salta mai un luogo a stanze (`js/content/vie_v2.js`).
-13. REGOLE A CODEX (Pietro, 29 dic): caselle, dadi, turni e la via di mezzo fra D&D e Case della Follia li rifà Codex. Qui niente lavoro su regole e difficoltà finché non carica. Da guardare per primi: Kordath al capitolo 10 abbatte tre eroi di livello 4 in 2-4 giri (giocatore finto, che non cura); la torre del capitolo 9 dura 33-42 giri.
+12. RIPRESO IL 2 GENNAIO: storia a stanze 3D online per i capitoli 1, 2, 3, 4, 5, 7, 8, 9, con Master IA a testo libero, sussurri e identificazione nelle stanze. Il 6 e i 10-24 usano ancora lo scontro e le scene di prima. Bozza del 6 sul ramo `claude/project-thread-fzjdmq`, da finire prima di unire: lì `docs/superpowers/specs/2026-12-29-lavoro-fermo-turni-e-capitolo-6.md` dice che cosa manca. Una via d'uscita non salta mai un luogo a stanze (`js/content/vie_v2.js`).
+13. REGOLE DI NUOVO QUI (Pietro, 2 gennaio: Codex ha finito il limite): caselle, dadi, turni, difficoltà e la via di mezzo fra D&D e i giochi da tavola a stanze. Si riprendono il ramo fermo e i problemi elencati sopra.
 14. Vanno avanti: aspetto delle stanze (`js/veste-stanze.js`), ambientazioni con Megascans, carte dei mostri sui disegni di ChatGPT, impostazioni, collaudo, pubblicazione.
 
 ## Per dopo, senza lavorarci ora

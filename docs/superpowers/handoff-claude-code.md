@@ -1,3 +1,5 @@
+> Documento storico. Lo stato di oggi è in `docs/BARATRO-STATO.md`.
+
 # Handoff: Il Baratro, ripresa in Claude Code (14 dicembre 2026)
 
 Leggi questo file e CLAUDE.md prima di agire. Il lavoro finora era in una sessione cloud di Claude; qui c'è tutto lo stato che serve.

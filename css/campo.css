@@ -1,0 +1,21 @@
+/* La notte al campo: voci a riquadri, gruppi che si aprono, medaglioni. Sopra il foglio storia-v4 (le regole con data-ui=aaa vincono sullo stile generale). */
+.notte-voci{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.notte-voci .notte-voce{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:3px;min-height:64px;padding:10px 12px;border:0;border-left:2px solid #6d5a45;background:rgba(16,14,13,.82);color:#ded3c0;text-align:left;text-transform:none;letter-spacing:0;font:400 13px/1.45 'Noto Serif',serif;overflow-wrap:anywhere;cursor:pointer;transition:background-color .15s,border-color .15s}
+.notte-voce b{font:400 16px/1.2 'Playfair Display',serif;color:#f0e6d4}
+.notte-voce span{color:#b8ad9b}
+.notte-voce i{font-style:normal;color:#d9906f}
+.notte-voce:hover:not(:disabled),.notte-voce:focus-visible{background:rgba(44,24,20,.9);border-left-color:#b3322c}
+.notte-voce:active:not(:disabled){background:rgba(74,24,22,.9)}
+.notte-voci .notte-voce:disabled{cursor:default;opacity:1;border-left-color:#3a332c;background:rgba(14,13,12,.6)}
+.notte-voce:disabled b{color:#a89d8c}.notte-voce:disabled span{color:#8f8677}
+.notte-voce.su{border-left-color:#b3322c;background:rgba(56,20,18,.72)}.notte-voce.su i{color:#f0e6d4}
+.notte-gruppo{margin-top:10px;border-top:1px solid rgba(222,211,192,.16)}
+.notte-gruppo>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none;font:400 16px/1.2 'Playfair Display',serif;color:#f0e6d4}
+.notte-gruppo>summary::-webkit-details-marker{display:none}
+:root[data-ui] .notte-gruppo>summary::before{content:none}
+.notte-gruppo>summary::after{content:'';flex:none;width:8px;height:8px;margin:0 6px 4px 0;border:solid #b8ad9b;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.notte-gruppo[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.notte-gruppo>summary small{margin-left:auto;font:400 13px/1.2 'Noto Serif',serif;color:#b8ad9b}
+@media (min-width:1200px){.notte-voci{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.notte-voci{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.notte-voce{transition:none}}

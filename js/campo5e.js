@@ -6,13 +6,15 @@
   const isNode = typeof module !== 'undefined';
   const CO = isNode ? require('./dnd5e/condizioni5e.js') : root.SQ_CONDIZIONI5E;
 
+  const ME = isNode ? require('./medaglioni5e.js') : root.SQ_MEDAGLIONI5E;
+
   const SANITA_FUOCO = 6, SANITA_FUORI = 3, SANITA_MINIMA = 10, INIZIATIVA = 10;
   const quota = (v, max) => (max ? (Number.isFinite(v) ? v : max) / max : 1);
   const viteDi = (p) => quota(p.hp, p.hpMax), menteDi = (p) => quota(p.san, p.sanMax);
   // il compagno messo peggio; da soli vale per sé
   const peggiore = (p, tutti, come) => tutti.filter((x) => x.id !== p.id).sort((a, b) => come(a) - come(b))[0] || p;
   const bottino = (strato) => 10 + 5 * ((strato || 0) + 1);
-  const resa = (p,strato) => bottino(strato)*(p.venaDoppia===true?2:1);
+  const resa = (p,strato) => Math.round(bottino(strato)*(p.venaDoppia===true?2:1)*ME.raccolta(p));
   const calma = (p) => { const m = p.sanMax || 50; p.san = Math.min(m, (Number.isFinite(p.san) ? p.san : m) + SANITA_FUOCO); };
 
   // Un reperto di lavorazione per strato. Le due destinazioni sono alternative.
@@ -72,7 +74,7 @@
     rospo: ['Rospo di salina','Medicina e Sopravvivenza',['medicina','sopravvivenza']]
   };
   const legame = p => Object.prototype.hasOwnProperty.call(famigli,p?.famiglio) ? famigli[p.famiglio] : null;
-  const fiuto = (p,ab) => legame(p)?.[2].includes(ab) ? 2 : 0;
+  const fiuto = (p,ab) => (legame(p)?.[2].includes(ab) ? 2 : 0) + ME.prova(p,ab);
   const nomeEco = p => p.formaEco==='brina'?'Arciere di brina':p.formaEco==='baluardo'?'Baluardo di sale':'Eco';
   const ricette = {
     falena: ['Lega la falena del velo','Ti segue nella campagna. +2 a Furtività e Inganno nelle scene.',p=>{p.famiglio='falena'}],
@@ -138,6 +140,23 @@
       desc:()=>ricette[tipo][1]+' Consuma «'+n+'» al posto della scaglia.',
       no:p=>manca(p)?'Manca '+n:SCELTE[tipo].no({...p,scaglie:1}),
       fa:(p,t)=>{consuma(p);ricette[tipo][2](p,t);return 'usa «'+n+'» per «'+ricette[tipo][0]+'».'}
+    };
+  }
+  // Medaglioni: un reperto preciso e una notte, per un aiuto che resta tutta la campagna.
+  for(const [k,m] of Object.entries(ME.TUTTI)){
+    const id='medaglia_'+k,reperto=materie.find(x=>x[0]===m.da)[1];
+    const manca=p=>!Number.isSafeInteger(quanti(p,m.da))||quanti(p,m.da)<1;
+    lavori.add(id);
+    SCELTE[id]={
+      nome:m.n,visibile:(S,p)=>!manca(p)&&!ME.posseduti(p).includes(k),
+      desc:(p,t,strato,S)=>{const q=ME.prezzo(S,k);return m.t+' Consuma «'+reperto+'» e '+q+' lumite.'+(q<m.costo?' '+m.chi+': metà prezzo.':'')+' Resta tuo; al collo se ne porta uno solo.'},
+      no:(p,S)=>manca(p)?'Manca '+reperto:ME.posseduti(p).includes(k)?'Ce l\'hai già':
+        !Number.isSafeInteger(p.lumite)||p.lumite<ME.prezzo(S,k)?'Servono '+ME.prezzo(S,k)+' lumite':'',
+      fa:(p,t,strato,S)=>{
+        p.materie[m.da]--;if(!p.materie[m.da])delete p.materie[m.da];
+        p.lumite-=ME.prezzo(S,k);ME.ottieni(p,k);
+        return 'chiude «'+reperto+'» in «'+m.n+'».';
+      }
     };
   }
   // Un'intera notte per produrre una scorta trasportabile.
@@ -264,11 +283,16 @@
     S.c.notte={cap:S.c.cap,fatte:{...fatte(S),[p.id]:id}};
     return {testo:riti[id]+' · Debito '+o.debito+' → '+p.debitoFondo};
   }
+  // in che riquadro del campo sta ogni voce; l'ordine è quello della schermata
+  const GRUPPI=['La notte','Ricordi','Medaglioni','Preparazioni','Compagni e richiami','Scorte per lo zaino','Al banco'];
+  const gruppo=id=>ha(ricordi,id)?'Ricordi':id.startsWith('medaglia_')?'Medaglioni':lavori.has(id)?'Al banco':
+    ha(scorte,id)?'Scorte per lo zaino':['famiglio','falena','rospo','evoca','brina','baluardo'].includes(id)?'Compagni e richiami':
+    ha(ricette,id)?'Preparazioni':'La notte';
   function elenco(S, p) {
     if (!aperta(S, p)) return null;
     const mia = fatte(S)[p.id] || null, tutti = compagni(S);
     return { fatta: mia ? (riti[mia]||ricordi[mia]?.[3]||SCELTE[mia]?.nome||null) : null,
-      voci: Object.keys(ricordi).map(id=>ricordo(S,id)).filter(Boolean).map(x=>({...x,motivo:p.zaino!=null&&!Array.isArray(p.zaino)?'Zaino non disponibile':''})).concat(Object.entries(SCELTE).filter(([id,x])=>x.visibile?.(S,p)!==false&&(!preparazione(id)||p.scaglie>0||scorte[id]?.[4])).map(([id, x]) => ({ id, nome: x.nome, desc: x.desc(p, tutti, S.strato,S), motivo: x.no ? x.no(p,S) : '' }))) };
+      voci: Object.keys(ricordi).map(id=>ricordo(S,id)).filter(Boolean).map(x=>({...x,motivo:p.zaino!=null&&!Array.isArray(p.zaino)?'Zaino non disponibile':''})).concat(Object.entries(SCELTE).filter(([id,x])=>x.visibile?.(S,p)!==false&&(!preparazione(id)||p.scaglie>0||scorte[id]?.[4])).map(([id, x]) => ({ id, nome: x.nome, desc: x.desc(p, tutti, S.strato,S), motivo: x.no ? x.no(p,S) : '' }))).map(v=>({...v,gruppo:gruppo(v.id)})) };
   }
 
   // ritorna { errore } oppure { testo }
@@ -304,10 +328,11 @@
     if (p.notte && ['guardia','runa'].includes(p.notte.tipo)) c.sveglio = INIZIATIVA;
     if (p.notte && ['lama','runa'].includes(p.notte.tipo)) CO.aggiungi(c, 'mira', { fonte: c.id });
     delete p.scorza; delete p.notte;
+    ME.entra(p, c);
   }
 
   const richiedeCapitolo = id => typeof id!=='string'||ha(ricordi,id)||preparazione(id)||lavori.has(id)||ha(riti,id)||id==='fuori'||id==='ferite';
-  const SQ_CAMPO5E = { dotazione, memoria, legame, fiuto, nomeEco, richiedeCapitolo, SCELTE, elenco, scegli, entra, bottino, offerta };
+  const SQ_CAMPO5E = { GRUPPI, dotazione, memoria, legame, fiuto, nomeEco, richiedeCapitolo, SCELTE, elenco, scegli, entra, bottino, offerta };
   if (isNode) module.exports = SQ_CAMPO5E;
   else root.SQ_CAMPO5E = SQ_CAMPO5E;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

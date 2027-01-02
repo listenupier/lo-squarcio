@@ -1048,8 +1048,17 @@ function notteBox(s,p){
  const N=p&&window.SQ_CAMPO5E?.elenco(s,p);if(!N)return '';
  const materiali=window.SQ_CAMPO5E.dotazione(p);
  const borsa=materiali?'<p class="xs" style="overflow-wrap:anywhere">Banco personale · '+esc(materiali)+'</p>':'';
- if(N.fatta)return ritiBox(s,p,true)+borsa+`<div class="carta mt"><b>Questa notte: ${esc(N.fatta.toLowerCase())}.</b></div>`;
- return ritiBox(s,p,false)+borsa+`<div class="carta mt punti"><b>Come passi la notte?</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Una cosa sola a testa. Non si cambia. ${p.scaglie?'Scaglie di lumite · '+Number(p.scaglie):''}</p><div class="magie-lista">${N.voci.map(x=>`<button class="bt leg magia" style="min-width:48px;min-height:48px;max-width:100%;overflow-wrap:anywhere" data-cap="${s.c.cap}" data-u="notte:${esc(p.id)}:${x.id}" ${x.motivo?'disabled':''}><b>${esc(x.nome)}</b><span class="xs">${esc(x.motivo&&(x.id.startsWith('prepara_')||x.id.startsWith('attrezzo_'))?x.desc+' · '+x.motivo:x.motivo||x.desc)}</span></button>`).join('')}</div></div>`;
+ if(N.fatta)return ritiBox(s,p,true)+borsa+`<div class="carta mt"><b>Questa notte: ${esc(N.fatta.toLowerCase())}.</b></div>`+medaglioniBox(s,p);
+ return ritiBox(s,p,false)+borsa+`<div class="carta mt punti"><b>Come passi la notte?</b><p class="xs" style="margin:2px 0 8px;color:var(--mut)">Una cosa sola a testa. Non si cambia. ${p.scaglie?'Scaglie di lumite · '+Number(p.scaglie):''}</p>${window.SQ_CAMPO5E.GRUPPI.map(g=>{
+  const voci=N.voci.filter(x=>x.gruppo===g);if(!voci.length)return '';
+  const pronte=voci.filter(x=>!x.motivo).length,lista=`<div class="notte-voci">${voci.map(x=>`<button class="notte-voce" data-cap="${s.c.cap}" data-u="notte:${esc(p.id)}:${x.id}" ${x.motivo?'disabled':''}><b>${esc(x.nome)}</b><span>${esc(x.desc)}</span>${x.motivo?`<i>${esc(x.motivo)}</i>`:''}</button>`).join('')}</div>`;
+  return g==='La notte'?lista:`<details class="notte-gruppo" data-k="notte_${esc(g)}" ${APP.aperti.has('notte_'+g)?'open':''}><summary>${esc(g)}<small>${pronte?pronte+(pronte===1?' pronta':' pronte'):'manca qualcosa'}</small></summary>${lista}</details>`}).join('')}</div>${medaglioniBox(s,p)}`;
+}
+/* accessori permanenti: uno al collo, gli altri in borsa (js/medaglioni5e.js) */
+function medaglioniBox(s,p){
+ const ME=window.SQ_MEDAGLIONI5E,miei=p?ME?.posseduti(p)||[]:[];if(!miei.length)return '';
+ const su=ME.alCollo(p),fermo=s.combat||s.combat5e||p.owner!==DEV;
+ return `<section class="carta mt medaglioni"><b>Medaglioni</b><p class="xs">${su?'Al collo: '+esc(su.n)+'.':'Non ne porti nessuno.'} Se ne porta uno alla volta${fermo?'':', si cambia quando non si combatte'}.</p><div class="notte-voci">${miei.map(k=>{const m=ME.TUTTI[k],x=m===su;return `<button class="notte-voce${x?' su':''}" aria-pressed="${x}" ${fermo?'disabled':''} data-a='${esc(JSON.stringify({type:'medaglia',pid:p.id,id:x?null:k}))}'><b>${esc(m.n)}</b><span>${esc(m.t)}</span><i>${x?'Al collo':'In borsa'}</i></button>`}).join('')}</div></section>`;
 }
 /* chi è nato prima delle abilità speciali la sceglie qui; al campo si può cambiare */
 function donoBox(p,al,citta){
@@ -1372,7 +1381,7 @@ function ricordiDiario(s){
 }
 function vDiario(){const s=S(),k=PAGINE_DIARIO[APP.diario]?APP.diario:'promesse',pr=s?vPromesse(s):'';
  const corpo=k==='creature'?vCreature(s):k==='sappiamo'?vSappiamo(s):`${ricordiDiario(s)}${pr}${pr?'<h3 class="pr-log">Che cosa è successo</h3>':''}${s?`<ul class="log">${s.log.map(li).join('')}</ul>`:'<p class="mut">Il diario si riempie durante la partita.</p>'}`;
- return st4('diario',`<h2>Diario</h2>${codiceBox()}${s&&legameDiario(mio())||''}${s?.c?.crepa?vCrepa(s,mio()):''}<div class="schede" role="group" aria-label="Pagine del diario">${Object.entries(PAGINE_DIARIO).map(([i,n])=>`<button data-u="diario:${i}" aria-pressed="${k===i}">${n}</button>`).join('')}</div>${corpo}`)}
+ return st4('diario',`<h2>Diario</h2>${codiceBox()}${s&&legameDiario(mio())||''}${s?medaglioniBox(s,mio()):''}${s?.c?.crepa?vCrepa(s,mio()):''}<div class="schede" role="group" aria-label="Pagine del diario">${Object.entries(PAGINE_DIARIO).map(([i,n])=>`<button data-u="diario:${i}" aria-pressed="${k===i}">${n}</button>`).join('')}</div>${corpo}`)}
 const linkTavolo=()=>location.origin+location.pathname+'?t='+APP.code+(NET.LOCALE?'&locale':'')+(window.SQ_CAMPAGNA_V2&&window.SQ_ANTEPRIMA?.campagna!=='v2'?'&campagna=v2':''); /* nella demo la campagna è già quella: link più corto, QR più grosso */
 let qrDi='',qrSvg='';
 function qrTavolo(){const l=linkTavolo();if(l!==qrDi){qrDi=l;qrSvg=window.SQ_QR4?.disegna(l)||''}return qrSvg}
