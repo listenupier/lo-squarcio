@@ -635,3 +635,11 @@
 :root[data-ui=aaa] .sv4.sv4-con-mappa .sv4-azioni{background:none;pointer-events:none;justify-content:flex-end}
 .sv4.sv4-con-mappa .sv4-azioni>*{pointer-events:auto}
 .sv4.sv4-con-mappa .sv4-fine{margin-left:auto}
+
+/* avvicinarsi alla mappa: dentro la stanza e fuori (js/board3d.js) */
+.b3d-tasti{position:absolute;left:14px;bottom:calc(var(--mappa-sotto,0px) - 8px);z-index:2;display:flex;gap:4px;align-items:center}
+.b3d-tasti[hidden]{display:none}
+:root[data-ui=aaa] .b3d-tasti button{min-width:48px;min-height:48px;padding:0 12px!important;border:0!important;border-radius:0!important;background:rgba(8,7,8,.72)!important;color:var(--sv-osso,#e9e2c8)!important;font:italic 400 15px/1 var(--sv-serif,"Playfair Display",Georgia,serif)!important;letter-spacing:0;text-transform:none;cursor:pointer}
+:root[data-ui=aaa] .b3d-tasti button:hover{background:rgba(40,16,18,.88)!important}
+.b3d-tasti button:focus-visible{outline:1px solid var(--sv-osso,#e9e2c8);outline-offset:2px}
+@media (max-height:520px){.b3d-tasti{left:calc(var(--mappa-sinistra,0px) + 4px);bottom:calc(var(--mappa-sotto,0px) + 2px)} .b3d-tasti button:not([data-z=stanza]){display:none}}

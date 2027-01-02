@@ -3,7 +3,7 @@
   'use strict';
 
   const TILE_SIZE = 1;
-  const CAMPO = 11;            // v4: apertura della telecamera, in gradi
+  const CAMPO = 24;            // v4: apertura della telecamera, in gradi
   /* ---------- animazioni leggere del tabellone (pure, testabili) ----------
      Entrate con ease-out; durate brevi; con "riduci movimento" niente onde né rimbalzi. */
   const ONDA_PASSO_MS = 90;    // ritardo per ogni passo di distanza dal personaggio
@@ -238,6 +238,8 @@
     let salta = 2;
     // le animazioni sono brevi: i campioni si sommano da una all'altra, si scarta solo il primo intervallo di ognuna
     r.nuovaSerie = () => { salta = Math.max(salta, 1); };
+    // scena nuova con uno shader in più: i primi fotogrammi misurano la preparazione, non il telefono
+    r.scaldati = (n) => { campioni = []; salta = Math.max(salta, n); };
     r.misura = (ms) => {
       if (r.fermo || !(ms > 0) || ms > 1000) return false;
       if (salta > 0) { salta -= 1; return false; }
@@ -414,7 +416,11 @@
         ctx.beginPath();
         ctx.arc(64, 64, 55, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 6, 6, 116, 116);
+        if (token.sigillo) {
+          ctx.fillStyle = '#142328';
+          ctx.fillRect(0, 0, 128, 128);
+          ctx.drawImage(img, 16, 16, 96, 96);
+        } else ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 6, 6, 116, 116);
         ctx.restore();
         ctx.beginPath();
         ctx.arc(64, 64, 58, 0, Math.PI * 2);
@@ -594,12 +600,24 @@
     const E3 = () => root.SQ_ESPLORA3D;
     const aStanze = () => Boolean(state.v4 && state.luogo && E3() && state.mappa && state.mappa.stanze);
     const inPiu = () => (aStanze() ? E3().INCLINA : 0);
-    const inclina = () => S4().INCLINAZIONE + inPiu();
+    /* da lontano si guarda dall'alto, per leggere la mappa; avvicinandosi la vista scende e i volumi si vedono di fianco. 0 = lontano, 1 = dentro */
+    const vicinanza = () => clamp01((state.zoom / (state.zoomBase || state.zoom) - 1) / 0.9);
+    const inclinaPiena = () => S4().INCLINAZIONE + inPiu();
+    const inclina = () => inclinaPiena() - vicinanza() * (inPiu() + 0.05);
+    const girata = () => state.giro + (state.orbita || 0);
     /* che cosa inquadrare: di solito tutta la mappa, nei luoghi a stanze solo la parte scoperta */
     const telefonoSdraiato = () => (root.innerHeight || 720) < 520;
     const TITOLO = 2; // sul telefono titolo e allarme coprono due file: si deve poter portare la prima fila sotto di loro
     const sottoIlTitolo = (q) => (telefonoSdraiato() ? { ...q, rows: q.rows + TITOLO, z: q.z - TITOLO / 2 } : q);
-    const mira = (x, z) => ({ aX: x, aZ: aStanze() ? sottoIlTitolo({ z, rows: 0 }).z : z });
+    /* da dentro una stanza: chi si muove lì non sposta la vista, chi cambia stanza se la porta dietro */
+    const mira = (x, z) => {
+      if (!state.dentro || state.dentro === 'punto' || !aStanze()) return miraA(x, z);
+      const g = worldToGrid(x, z, state.mappa.cols, state.mappa.rows, TILE_SIZE), k = letteraDi(g.x, g.y);
+      if (k) state.dentro = k;
+      const m = E3().misure(state.mappa, state.dentro);
+      return { aX: m.x + m.l / 2 - state.mappa.cols / 2, aZ: m.y + m.h / 2 - state.mappa.rows / 2 - (telefonoSdraiato() ? 0.8 : 0.3) };
+    };
+    const miraA = (x, z) => ({ aX: x, aZ: aStanze() ? sottoIlTitolo({ z, rows: 0 }).z : z });
     const inquadrato = () => (aStanze() ? sottoIlTitolo(E3().quadro(state.mappa, state.luogo)) : { cols: (state.mappa && state.mappa.cols) || 10, rows: (state.mappa && state.mappa.rows) || 10, x: 0, z: 0 });
 
     /* i comandi sopra la mappa sono comparsi o spariti: il campo si rimette in quel che resta libero */
@@ -623,9 +641,10 @@
       if (state.v4) {
         state.margini = leggiMargini(w, h);
         const q = inquadrato();
-        let z = S4().zoomAdatto(asp, frustumSize, q.cols, q.rows, state.giro, state.margini, CAMPO, inclina());
+        let z = S4().zoomAdatto(asp, frustumSize, q.cols, q.rows, state.giro, state.margini, CAMPO, inclinaPiena());
         // un luogo a stanze tutto scoperto non sta su un telefono: le caselle restano grandi quanto un dito e la vista segue chi tocca
         if (aStanze() && telefonoSdraiato()) z = Math.max(z, Math.min(state.luogo.scoperte.length > 1 ? CASELLA_DITO : CASELLA_DITO * 1.2, h * 0.19) * frustumSize / h); // con una stanza sola ci si avvicina: attorno è tutto nero
+        state.zoomBase = z;
         state.ingrandita = (h * z) / frustumSize < 62 ? 1.14 : 1; // caselle piccole (telefono): figure un po' più grandi
         return z;
       }
@@ -648,7 +667,20 @@
       return Math.max(0.3, Math.min(1.4, z));
     }
 
+    /* segni e nomi: avvicinandosi crescono meno della stanza, se no la coprono. Da dentro si legge solo il nome della stanza in cui si è */
+    function misuraSegni() {
+      const k = Math.pow(Math.max(1, state.zoom / (state.zoomBase || state.zoom)), -0.72);
+      if (k === state.segniK && state.dentro === state.segniDentro && !state.segniNuovi) return;
+      state.segniK = k; state.segniDentro = state.dentro; state.segniNuovi = false;
+      for (const g of [mapGroup, highlightGroup]) for (const s of g.children) {
+        if (!s.isSprite) continue;
+        const b = s.userData.base || (s.userData.base = s.scale.clone());
+        s.scale.set(b.x * k, b.y * k, 1);
+        if (s.userData.stanza) s.visible = !state.dentro || state.dentro === 'punto' || state.dentro === s.userData.stanza;
+      }
+    }
     function updateCameraTransform() {
+      if (state.v4) misuraSegni();
       camera = state.v4 ? profonda : piatta;
       const w = containerEl.clientWidth || 360;
       const h = containerEl.clientHeight || 320;
@@ -680,7 +712,7 @@
         camera.projectionMatrix.makePerspective((lato - halfW) * k, (lato + halfW) * k, (halfH - su) * k, (-halfH - su) * k, vicino, D + 34);
         camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
         const alza = 0.3; // le figure salgono oltre l'ultima fila: il campo sta un filo più in basso
-        const g = state.giro + r.gira, su2 = inclina() + r.alza, px = state.panX + r.x, pz = state.panZ + r.z;
+        const g = girata() + r.gira, su2 = inclina() + r.alza, px = state.panX + r.x, pz = state.panZ + r.z;
         camera.position.set(px + Math.sin(g) * D * Math.cos(su2), alza + D * Math.sin(su2), pz + Math.cos(g) * D * Math.cos(su2));
         camera.lookAt(px, alza, pz);
         return;
@@ -1566,6 +1598,7 @@
         state.panX = c.daX + (c.aX - c.daX) * e;
         state.panZ = c.daZ + (c.aZ - c.daZ) * e;
         if (c.aZoom) state.zoom = c.daZoom + (c.aZoom - c.daZoom) * e;
+        if (c.aGiro !== undefined) state.orbita = c.daGiro + (c.aGiro - c.daGiro) * e;
         updateCameraTransform();
         if (e >= 1) state.centra = null; else active = true;
       }
@@ -1611,7 +1644,7 @@
       billboardTokens();
       const ora = now || performance.now();
       if (!RID) tempoLiquido.value = (ora / 1000) % 3600;
-      if (state.ultimoFotogramma && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
+      if (state.ultimoFotogramma && !attesa.manca.size && regola.misura(ora - state.ultimoFotogramma)) applicaLivello();
       if (viva) {
         viva.assi = S4().assi(state.giro);
         viva.muovi(ora, figureViva(), camera);
@@ -1672,7 +1705,8 @@
       v.fotoDi = stratoIdx;
       v.senzaFoto = false;
       v.materiali(null);
-      M.carica(THREE, stratoIdx).then((m) => {
+      const altro = scansioni(stratoIdx) && root.SQ_MEGASCANS.suoli(root.location.search, stratoIdx);
+      (altro ? M.carica(THREE, stratoIdx, altro).catch(() => M.carica(THREE, stratoIdx)) : M.carica(THREE, stratoIdx)).then((m) => {
         if (state.disposed || viva !== v || v.fotoDi !== stratoIdx) { m.butta(); return; }
         v.materiali(m);
         arrivato('foto');
@@ -1692,7 +1726,7 @@
       const aspettava = attesa.manca.delete(cosa) || !cosa;
       if (state.disposed || attesa.manca.size || !state.mappa) return;
       root.clearTimeout(attesa.timer);
-      costruisciMappa(state.mappa, state.strato, arredi() && arredi().pronto(state.strato, veste()));
+      costruisciMappa(state.mappa, state.strato, kitPronto(state.strato));
       if (state.visibilita) aggiornaFog(state.visibilita);
       if (aspettava) dom.style.opacity = '1';
       requestRender();
@@ -1731,6 +1765,24 @@
       }
       return out;
     }
+    /* arredi scansionati (js/megascans.js): solo se richiesti e con la luce viva */
+    const scansioni = (s) => Boolean(viva && root.SQ_MEGASCANS && root.SQ_MEGASCANS.attivo(root.location && root.location.search, s));
+    const leggere = () => QUALITA !== 'alta' || isMobile;
+    const kitPronto = (s) => (scansioni(s) ? root.SQ_MEGASCANS.pronto(s, leggere()) : arredi() && arredi().pronto(s, veste()));
+    const kitCarica = (s) => (scansioni(s) ? root.SQ_MEGASCANS.carica(s, leggere()) : arredi().carica(s, veste()));
+    /* le scansioni hanno un atlante loro: una mesh in più accanto a quella degli arredi di sempre */
+    function meshScansioni(kit, posti, cols, rows) {
+      const tex = new THREE.Texture(kit.atlante);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      const mat = S4().vesteScena(new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, alphaTest: 0.45 }), { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva, mega: kit.trama || (kit.trama = root.SQ_MEGASCANS.trama(THREE, kit.rilievo)) });
+      const mesh = new THREE.Mesh(arredi().fondi(THREE, kit.modelli, posti), mat);
+      viva.materie(mesh.geometry, kit.atlante, false);
+      mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
+      mesh.frustumCulled = false;
+      mesh.scale.y = 0.8;
+      return mesh;
+    }
     const veste = () => (state.v4 ? S4().veste(state.stratoV4, Boolean(viva)) : ''); // strato non ancora disegnato: arredi ricchi se ci sono, o quelli di sempre vestiti di pietra
     /* verso chi guarda; dall'alto le figure sono già sdraiate e svaniscono soltanto */
     function asseCaduta() {
@@ -1758,7 +1810,7 @@
       if (g === state.giro) return;
       scartaPedine();
       preparaV4(state.mappa, state.strato);
-      costruisciMappa(state.mappa, state.strato, arredi() && arredi().pronto(state.strato, veste()));
+      costruisciMappa(state.mappa, state.strato, kitPronto(state.strato));
       if (state.visibilita) aggiornaFog(state.visibilita);
       aggiornaPedine(state.tokens);
     }
@@ -1815,6 +1867,8 @@
       state.panX = 0;
       state.panZ = 0;
       state.zoomManuale = false;
+      state.dentro = null;
+      state.orbita = 0;
       preparaV4(mappa, stratoIdx);
       if (aStanze()) { const q = inquadrato(); state.panX = q.x; state.panZ = q.z; }
       state.zoom = zoomAdatto();
@@ -1829,12 +1883,12 @@
       state.buio.minFilter = THREE.LinearFilter;
       state.buio.needsUpdate = true;
       const A = arredi();
-      const kit = A && A.pronto(stratoIdx, veste());
+      const kit = kitPronto(stratoIdx);
       const M = root.SQ_MATERIALI4;
       mettiInAttesa(viva ? [!state.pietra.pronta && 'pietra', M && M.attivi(root.location.search) && renderer.capabilities.isWebGL2 && !viva.foto && !viva.senzaFoto && 'foto', A && !kit && 'arredi'].filter(Boolean) : []);
       costruisciMappa(mappa, stratoIdx, kit);
       if (A && !kit) {
-        A.carica(stratoIdx, veste()).then((k) => {
+        kitCarica(stratoIdx).then((k) => {
           if (state.disposed || state.mappa !== mappa) return;
           if (viva) { arrivato('arredi'); return; }
           costruisciMappa(mappa, stratoIdx, k);
@@ -1842,6 +1896,7 @@
         }).catch(() => { if (viva && state.mappa === mappa) arrivato('arredi'); }); // senza arredi restano i blocchi semplici: si gioca lo stesso
       }
       updateCameraTransform();
+      aggiornaTasti();
       requestRender();
     }
 
@@ -1905,20 +1960,27 @@
         const posti = A.disponi(mappa, kit.modelli, { densita: QUALITA === 'alta' ? 1 : 0.6, vista: state.v4 ? (state.giro ? 'ovest' : 'sud') : null, specchio: state.v4 ? quotaPozza(amb.pericolo) : 0 })
           .filter((p) => !stanze || (Math.abs(p.x) < halfW && Math.abs(p.z) < halfH)); // fuori dalle stanze non c'è niente: è tutto nero
         if (state.v4 && viva && viva.foto && root.SQ_LUOGHI4) posaSulTerreno(posti, stratoIdx, mappa);
-        const tex = new THREE.Texture(kit.atlante);
+        const G = kit.quanti ? root.SQ_MEGASCANS : null, [scansiti, soliti] = G ? G.spartisci(G.conTerra(posti, kit.modelli), kit.quanti) : [[], posti];
+        const tex = new THREE.Texture(G ? kit.base.atlante : kit.atlante);
         tex.anisotropy = 2;
         tex.needsUpdate = true;
         const grezzo = new THREE.MeshLambertMaterial({ map: tex, color: state.v4 ? 0xffffff : amb.tinta, transparent: Boolean(state.v4) });
         const mat = state.v4
           ? S4().vesteScena(grezzo, { buio: state.buio, cols, rows, pietra: state.pietra, giro: state.giro, viva })
           : A.conBuio(grezzo, state.buio, cols, rows, { lume: true, strato: stratoIdx });
-        const mesh = new THREE.Mesh(A.fondi(THREE, kit.modelli, posti), mat);
+        const mesh = new THREE.Mesh(A.fondi(THREE, G ? kit.modelli.slice(kit.quanti) : kit.modelli, soliti), mat);
         if (viva) viva.materie(mesh.geometry, kit.atlante, !S4().scena(state.stratoV4).prestito);
         mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
         mesh.frustumCulled = false;
         if (state.v4) mesh.scale.y = 0.8; // dalla telecamera bassa le casse alte nasconderebbero la casella dietro
         mapGroup.add(mesh);
         arrediVivi = mesh;
+        if (G) {
+          const m = meshScansioni(kit, [...scansiti, ...G.crepe(mappa, kit.modelli)], cols, rows);
+          mapGroup.add(m);
+          arrediVivi = [mesh, m];
+          regola.scaldati(20);
+        }
         state.contorno = null;
         if (!state.v4) {
           const bordo = new THREE.Mesh(mesh.geometry, root.SQ_STILE3D.contorno(THREE, stratoIdx, [cols, rows]));
@@ -1952,6 +2014,7 @@
         lightGroup.add(light);
       }
 
+      if (viva) viva.chiuso = stanze && root.SQ_ESTERNI ? root.SQ_ESTERNI.chiuso(mappa, stanze) : 0;
       if (viva) viva.mappa(arrediVivi, cols, rows, muri);
       renderer.shadowMap.needsUpdate = true;
       lightGroup.children.forEach((luce, i) => { luce.visible = i < LIVELLI[regola.livello].luci && !viva; });
@@ -1968,7 +2031,14 @@
       mesh.castShadow = mesh.receiveShadow = QUALITA === 'alta';
       mesh.frustumCulled = false; mesh.renderOrder = -0.95; // prima della tinta dei tappeti (-0.9) e dei bordi del movimento, che altrimenti restavano sotto il feltro
       mapGroup.add(mesh, E3().coperchi(THREE, mappa, l), E3().suoli(THREE, mappa, l, isMobile ? 48 : 72), E3().fuochi(THREE, mappa, l), ...E3().nomi(THREE, mappa, l, () => 0.94 - 2 * state.margini.sopra - (root.innerHeight < 560 && state.margini.sopra ? 0.3 : 0), () => E3().ingombri(mappa, state.tokens || [], state.luogo || l), () => 2 * state.margini.sinistra - 1, () => 1 - 2 * state.margini.destra));
+      state.segniNuovi = true;
       const cose = viva && mettiCoseVere(mappa, l);
+      // fuori dai luoghi aperti: acqua o nebbia fin dove si vede (js/esterni.js)
+      for (const [nome, d] of Object.entries(root.SQ_ESTERNI ? root.SQ_ESTERNI.distese(mappa, l) : {})) {
+        const acqua = new THREE.Mesh(root.SQ_TERRA4.geometriaSpecchio(THREE, mappa, 0, d), S4().vesteLiquido(THREE, S4().liquido(nome), { tempo: tempoLiquido, buio: state.buio, cols, rows, giro: state.giro, viva, quota: 0.03 }));
+        acqua.renderOrder = -1.8; acqua.frustumCulled = false;
+        mapGroup.add(acqua);
+      }
       return cose ? [mesh, cose] : [mesh];
     }
     /* i modelli veri delle cose: finché non sono arrivati restano i blocchi, poi la mappa si ridisegna una volta sola */
@@ -2085,6 +2155,7 @@
         if (o.forte) riempi(o.celle, o.colore, 0.16, cols, rows);
         disegnaConfine(o.celle, cols, rows, { colore: o.colore, opacita: o.forte ? 0.95 : 0.6, spesso: o.forte ? 0.07 : 0.045, tratteggio: !o.forte });
       }
+      state.segniNuovi = true;
       for (const o of aStanze() ? E3().gettoni(state.luogo) : []) { const s = E3().gettone(THREE, o), wp = gridToWorld(o.x, o.y, cols, rows, TILE_SIZE); s.position.x = wp.x; s.position.z = wp.z; highlightGroup.add(s); }
       geo.dispose();
       if (percorso) disegnaPercorso(celleMovimento, cols, rows);
@@ -2607,8 +2678,17 @@
       else onCellClick(cell);
     }
 
-    function handleTap(clientX, clientY) {
-      const cell = casellaDa(clientX, clientY);
+    let ultimoTocco = null;
+    function handleTap(clientX, clientY, ora = performance.now()) {
+      const nome = state.v4 ? nomeSotto(clientX, clientY) : null;
+      if (nome) { if (state.dentro === nome) esci(); else entra(nome); return; }
+      const cell = casellaDa(clientX, clientY), due = ultimoTocco && ora - ultimoTocco.ora < 340 && Math.hypot(clientX - ultimoTocco.x, clientY - ultimoTocco.y) < 26;
+      ultimoTocco = due ? null : { ora, x: clientX, y: clientY };
+      const utile = cell && (state.utili.mov.concat(state.utili.att).some((c) => c.x === cell.x && c.y === cell.y) || state.tokens.some((t) => t.x === cell.x && t.y === cell.y));
+      if (due && state.v4 && !utile) { // due tocchi dove non c'è niente da fare: dentro la stanza, o di nuovo fuori
+        if (vicinanza() > 0.2 || !cell) esci(); else entra(letteraDi(cell.x, cell.y), cell);
+        return;
+      }
       if (cell) scegliCella(cell);
     }
 
@@ -2689,12 +2769,13 @@
       g.stroke();
     }
 
+    let torsione = 0;
     let gesto = null; // { x, y, tipo: 'tocco' | 'sposta' | 'pizzico' }
 
     function onPointerDown(e) {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1) {
-        gesto = { x: e.clientX, y: e.clientY, tipo: 'tocco' };
+        gesto = { x: e.clientX, y: e.clientY, tipo: state.v4 && e.pointerType === 'mouse' && e.button === 2 ? 'gira' : 'tocco' };
         // fuori dal riquadro il dito continua a essere seguito: niente lente o trascinamenti rimasti a metà
         try { dom.setPointerCapture(e.pointerId); } catch (_) { /* puntatore già sparito */ }
         if (e.pointerType !== 'mouse') lente.timer = root.setTimeout(() => apriLente(e.clientX, e.clientY), LENTE_MS);
@@ -2705,6 +2786,7 @@
       if (pointers.size === 2) {
         const pts = Array.from(pointers.values());
         lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        torsione = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
       }
     }
 
@@ -2722,10 +2804,13 @@
       const dy = e.clientY - prev.y;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-      if (pointers.size === 1) {
+      if (pointers.size === 1 && gesto && gesto.tipo === 'gira') {
+        ruota(dx * 0.006);
+      } else if (pointers.size === 1) {
+        state.centra = null;
         const scale = (frustumSize / state.zoom) / (containerEl.clientHeight || 320);
         if (state.v4) {
-          const a = S4().assi(state.giro);
+          const a = S4().assi(girata());
           const ky = scale / Math.sin(inclina());
           state.panX -= dx * scale * a.dx + dy * ky * a.vx;
           state.panZ -= dx * scale * a.dz + dy * ky * a.vz;
@@ -2741,13 +2826,15 @@
       } else if (pointers.size === 2) {
         const pts = Array.from(pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const gira = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x), cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
         if (lastPinchDist > 0) {
-          state.zoomManuale = true;
-          state.zoom = Math.max(0.3, Math.min(2.8, state.zoom * (dist / lastPinchDist)));
-          updateCameraTransform();
-          requestRender();
+          // il punto fra le dita resta fra le dita: si entra dove si pizzica, non al centro dello schermo
+          zoomSu(cx, cy, dist / lastPinchDist, { dx: dx / 2, dy: dy / 2 });
+          const d = Math.atan2(Math.sin(gira - torsione), Math.cos(gira - torsione));
+          if (state.v4 && Math.abs(d) < 0.5) ruota(-d);
         }
         lastPinchDist = dist;
+        torsione = gira;
       }
     }
 
@@ -2763,7 +2850,7 @@
         // dalla lente si sceglie soltanto: non conferma mai un'azione già pronta
         const sel = state.utili.sel;
         if (!(sel && sel.x === mirata.x && sel.y === mirata.y)) scegliCella(mirata);
-      } else if (g && g.tipo === 'tocco') handleTap(g.x, g.y);
+      } else if (g && g.tipo === 'tocco') handleTap(g.x, g.y, e.timeStamp); // l’ora del dito, non del disegno: un telefono lento non perde il doppio tocco
     }
 
     function onPointerCancel(e) {
@@ -2775,11 +2862,96 @@
 
     function onWheel(e) {
       e.preventDefault();
-      const factor = e.deltaY > 0 ? 0.9 : 1.1;
+      zoomSu(e.clientX, e.clientY, Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0011));
+    }
+
+    /* ---------- avvicinarsi: la rotella e le dita entrano dove puntano; un tocco sul nome di una stanza, o due su una casella libera, la inquadrano ---------- */
+    const ZOOM_MAX = 4, ORBITA_MAX = 0.7;
+    const pianta = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), raggio = new THREE.Raycaster(), puntaXY = new THREE.Vector2();
+    function aTerra(clientX, clientY) {
+      const r = dom.getBoundingClientRect(), q = new THREE.Vector3();
+      if (!r.width) return null;
+      camera.updateMatrixWorld();
+      raggio.setFromCamera(puntaXY.set(((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2), camera);
+      return raggio.ray.intersectPlane(pianta, q);
+    }
+    function zoomSu(clientX, clientY, fattore, sposta) {
+      const prima = aTerra(clientX - (sposta ? sposta.dx : 0), clientY - (sposta ? sposta.dy : 0));
+      state.centra = null;
       state.zoomManuale = true;
-      state.zoom = Math.max(0.3, Math.min(2.8, state.zoom * factor));
+      state.zoom = Math.max(0.3, Math.min(ZOOM_MAX, state.zoom * fattore));
+      if (vicinanza() < 0.15) state.dentro = null;
+      updateCameraTransform();
+      for (let k = 0; prima && k < 2; k++) { // due giri: con la prospettiva il primo non basta
+        const dopo = aTerra(clientX, clientY);
+        if (!dopo) break;
+        state.panX += prima.x - dopo.x; state.panZ += prima.z - dopo.z;
+        updateCameraTransform();
+      }
+      aggiornaTasti();
+      requestRender();
+    }
+    function ruota(d) {
+      if (!state.v4) return;
+      state.orbita = Math.max(-ORBITA_MAX, Math.min(ORBITA_MAX, (state.orbita || 0) + d));
       updateCameraTransform();
       requestRender();
+    }
+    const letteraDi = (x, y) => { const k = aStanze() ? (state.mappa.stanze[y] || [])[x] : ''; return /[a-z]/.test(k || '') && state.luogo.scoperte.includes(k) ? k : null; };
+    const chiTocca = () => { const e = state.turnoId && state.tokenEntries.get(state.turnoId); return e && e.token; };
+    /* inquadra una stanza coi suoi muri, o nelle mappe senza stanze sei caselle attorno a un punto */
+    function entra(k, punto) {
+      const { cols, rows } = state.mappa; let q;
+      if (k) { const m = E3().misure(state.mappa, k); q = { cols: m.l + 1, rows: m.h + 1.2, x: m.x + m.l / 2 - cols / 2, z: m.y + m.h / 2 - rows / 2 - 0.3 }; }
+      else { const w = gridToWorld(punto.x, punto.y, cols, rows, TILE_SIZE); q = { cols: 6, rows: 4, x: w.x, z: w.z }; }
+      const w = containerEl.clientWidth || 360, h = containerEl.clientHeight || 320, alto = S4().INCLINAZIONE - 0.05;
+      const z = Math.min(ZOOM_MAX, Math.max((state.zoomBase || 1) * 1.25, S4().zoomAdatto(w / h, frustumSize, q.cols, q.rows, state.giro, state.margini, CAMPO, alto)));
+      state.dentro = k || 'punto';
+      state.zoomManuale = true;
+      plana(q.x, telefonoSdraiato() ? q.z - 0.5 : q.z, z, 0);
+    }
+    function esci() {
+      const q = inquadrato();
+      state.dentro = null;
+      state.zoomManuale = false;
+      plana(q.x, q.z, zoomAdatto(), 0);
+    }
+    function plana(x, z, zoom, orbita) {
+      state.centra = { daX: state.panX, daZ: state.panZ, aX: x, aZ: z, daZoom: state.zoom, aZoom: zoom, daGiro: state.orbita || 0, aGiro: orbita, start: performance.now(), ms: RID ? 0 : 620 };
+      aggiornaTasti();
+      requestRender();
+    }
+    const entraDaChiTocca = () => { const t = chiTocca() || { x: Math.floor(state.mappa.cols / 2), y: Math.floor(state.mappa.rows / 2) }; entra(letteraDi(t.x, t.y), t); };
+    /* il nome di stanza sotto il dito */
+    function nomeSotto(clientX, clientY) {
+      const r = dom.getBoundingClientRect(), v = new THREE.Vector3(), px = latoCasella();
+      for (const s of mapGroup.children) {
+        if (!s.userData.stanza || !s.material.opacity) continue;
+        v.setFromMatrixPosition(s.matrixWorld).project(camera);
+        const x = r.left + (v.x * 0.5 + 0.5) * r.width, y = r.top + (0.5 - v.y * 0.5) * r.height;
+        if (Math.abs(clientX - x) < Math.max(24, s.scale.x * px / 2) && Math.abs(clientY - y) < Math.max(16, s.scale.y * px / 2)) return s.userData.stanza;
+      }
+      return null;
+    }
+    /* i tasti sulla mappa: dentro e fuori, più e meno */
+    const tasti = root.document && root.document.createElement ? root.document.createElement('div') : null;
+    if (tasti && containerEl.appendChild) {
+      tasti.className = 'b3d-tasti';
+      tasti.innerHTML = '<button type="button" data-z="stanza"></button><button type="button" data-z="piu" aria-label="Avvicina">+</button><button type="button" data-z="meno" aria-label="Allontana">−</button>';
+      tasti.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b || !state.mappa) return;
+        e.stopPropagation();
+        if (b.dataset.z === 'stanza') { if (vicinanza() > 0.2) esci(); else entraDaChiTocca(); return; }
+        const r = dom.getBoundingClientRect(), m = state.margini || { sopra: 0, sotto: 0, sinistra: 0, destra: 0 };
+        zoomSu(r.left + r.width * (m.sinistra + 1 - m.destra) / 2, r.top + r.height * (m.sopra + 1 - m.sotto) / 2, b.dataset.z === 'piu' ? 1.3 : 1 / 1.3);
+      });
+      containerEl.appendChild(tasti);
+    }
+    function aggiornaTasti() {
+      if (!tasti) return;
+      tasti.hidden = !state.v4;
+      const dentro = state.centra && state.centra.aZoom ? state.centra.aZoom > (state.zoomBase || 1) * 1.15 : vicinanza() > 0.2, b = tasti.firstChild, testo = dentro ? 'Tutta la mappa' : aStanze() ? 'Entra nella stanza' : 'Avvicina';
+      if (b && b.textContent !== testo) { b.textContent = testo; b.setAttribute('aria-pressed', String(dentro)); }
     }
 
     function onResize() {
@@ -2829,6 +3001,8 @@
       aggiornaPedine,
       aggiornaFog,
       aggiornaLuogo,
+      entra: (x, y) => entra(letteraDi(x, y), { x, y }),
+      esci,
       rileggiMargini,
       evidenziaCelle,
       posizioneSchermo,
@@ -2874,6 +3048,7 @@
         /* senza questo la memoria video resta occupata: circa 50 MB a scontro, che si sommano per tutta la serata */
         if (renderer.forceContextLoss) renderer.forceContextLoss();
         if (dom.parentNode) dom.parentNode.removeChild(dom);
+        if (tasti && tasti.parentNode) tasti.parentNode.removeChild(tasti);
       }
     };
   }

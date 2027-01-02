@@ -59,9 +59,9 @@
       // non è peggio della difesa senza armatura di barbari e monaci
       ca = Math.max(armatura.caBase + desMod, 10 + desMod + difesaNuda(pg, scudo));
     } else if (armatura.tipo === 'leggera') {
-      ca = armatura.caBase + desMod;
+      ca = armatura.caBase + Math.min(armatura.maxDes ?? Infinity, desMod);
     } else if (armatura.tipo === 'media') {
-      ca = armatura.caBase + Math.min(2, desMod);
+      ca = armatura.caBase + Math.min(armatura.maxDes ?? 2, desMod);
     } else {
       ca = armatura.caBase;
     }

@@ -78,13 +78,13 @@
 
     // E. Tradimento e conflitto (5)
     { id: 'f22_lutto', n: 22, gruppo: 'E', titolo: 'Il Lutto si ripete',
-      testo: 'Aldrenn torna a bruciare i nomi per conto del Concilio. Nulla nel ciclo è cambiato.',
+      testo: 'Il varco si chiude sul nome di qualcun altro, come si è sempre fatto. Aldrenn torna a bruciare i nomi per conto del Concilio. Nulla nel ciclo è cambiato.',
       perdita: 'La Maestra, già morta, ridotta a un simbolo.' },
     { id: 'f23_concilio', n: 23, gruppo: 'E', titolo: 'Il Concilio vince',
-      testo: 'I nomi cancellati restano cancellati. All\'uscita delle cantine, i Ceneri arrestano Ilwen Marr.',
+      testo: 'Il nome di Aldous Marr apre le ossa quanto basta perché Ilwen risalga. Ma l\'uomo che avevate venduto a Corvenne ha parlato, e i nomi cancellati restano cancellati. All\'uscita delle cantine, i Ceneri arrestano Ilwen Marr.',
       perdita: 'Ilwen Marr.' },
     { id: 'f24_ilwen_viva', n: 24, gruppo: 'E', titolo: 'Ilwen viva, Aldous morto',
-      testo: 'Aldous Marr prende il posto della figlia sul bordo del Cancello. Ilwen risale da sola.',
+      testo: 'Aldous Marr prende il posto della figlia sul bordo del Cancello. Le ossa si aprono il tempo di un conto, e Ilwen risale da sola. Non sa chi ringraziare.',
       perdita: 'Aldous Marr.' },
     { id: 'f25_maelis_tradisce', n: 25, gruppo: 'E', titolo: 'Maelis tradisce',
       testo: 'Maelis Ornavane consegna la compagnia ai Ceneri del Concilio prima che possiate raggiungere la superficie.',
@@ -126,7 +126,9 @@
     const membri = (S && S.membri) || [];
     const pgs = (S && S.pgs) || {};
     const vivi = membri.map((id) => pgs[id]).filter((p) => p && p.stato !== 'morto');
-    const p = vivi[0] || Object.values(pgs)[0];
+    // chi ha detto il nome (o deciso il varco), se è ancora al tavolo; altrimenti il primo in piedi
+    const attore = S && S.c && S.c.decide && vivi.find((x) => x.id === S.c.decide);
+    const p = attore || vivi[0] || Object.values(pgs)[0];
     const raw = String((p && (p.bg || p.background || p.archetipo)) || '').toLowerCase();
     for (const k of Object.keys(BG_RUOLO)) if (raw.includes(k)) return k;
     for (const k of Object.keys(ALIAS_BG)) if (raw.includes(k)) return ALIAS_BG[k];
@@ -139,6 +141,7 @@
     return pgs.reduce((a, p) => a + p.san, 0) / pgs.length;
   }
 
+  const CUSTODITI = ['c03_lumite_intatta', 'c07_nomi_letti', 'c08_bruciare_mai', 'c09_nome_tenuto', 'c13_testimone_liberato', 'c18_nome_pronunciato', 'c21_nome_tenuto'];
   /* I segni lasciati dalle scene (c16-c24, vedi conseguenze_v2.js) tradotti nelle condizioni dei finali. */
   function condizioni(S) {
     const g = { ...((S && S.c && S.c.segni) || {}) };
@@ -146,9 +149,11 @@
     const pgs = Object.values((S && S.pgs) || {}).filter((p) => p && p.stato !== 'morto');
     const stigmi = pgs.reduce((a, p) => a + ((p.stigmi || []).length), 0);
     const alleato = g.c24_nome_ilwen || g.c24_nome_ysmera;
+    /* il nascosto chiede scelte coerenti su tutto il gioco: cinque nomi custoditi su sette, e nessuno venduto */
+    const custoditi = CUSTODITI.filter((s) => g[s]).length - (g.c08_giuramento_rotto && g.c08_bruciare_mai ? 1 : 0), degni = custoditi >= 5 && !g.c05_prigioniero_ceduto;
     if (g.c24_tutti_nomi) g.sacrificio_totale = 1;
-    else if (alleato && g.c24_sigillo_condiviso && (g.c23_nomi_detti || g.c23_tsathoggua_chiuso)) g.sigillo_condiviso = 1;
-    else if (g.c24_nome_aldous) g.ilwen_viva_aldous_morto = 1;
+    else if (alleato && degni && g.c24_sigillo_condiviso && (g.c23_nomi_detti || g.c23_tsathoggua_chiuso)) g.sigillo_condiviso = 1;
+    else if (g.c24_nome_aldous) { if (g.c05_prigioniero_ceduto) g.concilio_vince = 1; else g.ilwen_viva_aldous_morto = 1; }
     else if (alleato) { if (ilwenViva) g.concilio_vince = 1; else g.lutto_ripete = 1; }
     else if (g.c24_nome_proprio) g.scelta_finale = 'chiudi';
     else if (g.c24_sigillo_pietra) { if (g.c16_maelis_tradita) g.maelis_tradisce = 1; else g.scelta_finale = 'sigillo'; }

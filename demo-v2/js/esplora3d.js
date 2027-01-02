@@ -5,6 +5,10 @@
   'use strict';
   const ALTO = 0.62;          // muri più bassi delle figure: dall'alto non coprono la fila dietro
   const SPESSO = 0.56;       // i muri fra due stanze: più sottili della casella, così il pavimento arriva fino al muro e la soglia unisce
+  const PARETE = 1.2;         // la parete di fondo: non ha nessuno dietro, può salire
+  const EST = () => (typeof module !== 'undefined' ? require('./esterni.js') : root.SQ_ESTERNI);
+  const MURA = () => (typeof module !== 'undefined' ? require('./mura.js') : root.SQ_MURA);
+  const RICCO = () => typeof module !== 'undefined' || !root.matchMedia || !root.matchMedia('(max-height:520px),(max-width:700px)').matches; // sul telefono meno pietre, più grandi
   const FUORI = 0.3;          // spessore del muro che gira attorno al luogo
   const LUOGHI = () => (typeof module !== 'undefined' ? require('./content/esplora_v2.js') : root.SQ_ESPLORA_V2).LUOGHI;
 
@@ -52,6 +56,15 @@
         if (a > 0) faccia([P(A[0], H - a, A[1]), P(B[0], H - a, B[1]), P(E[0], H, E[1]), P(C[0], H, C[1])], N(m[0] * k, k, m[1] * k), t);
       }
     }
+    /* una pietra murata: sporge di `sp` da una faccia che guarda a sud (giro r la volta). Solo quello che si vede: 24 vertici invece di 36 */
+    function pietra(x, y, z, l, h, sp, t, r) {
+      const c = Math.cos(r), n = Math.sin(r), L = l / 2, a = Math.min(0.028, sp * 0.8, L, h / 2), P = (u, b, d) => [x + u * c + d * n, b, z - u * n + d * c], N = (u, b, d) => [u * c + d * n, b, -u * n + d * c], k = Math.SQRT1_2;
+      const A = [-L, y], B = [L, y + h], f = (u, v) => P(u, v, sp), b = (u, v) => P(u, v, 0);
+      faccia([f(A[0] + a, A[1] + a), f(B[0] - a, A[1] + a), f(B[0] - a, B[1] - a), f(A[0] + a, B[1] - a)], N(0, 0, 1), t);
+      faccia([f(A[0] + a, B[1] - a), f(B[0] - a, B[1] - a), b(B[0], B[1]), b(A[0], B[1])], N(0, k, k), t);
+      faccia([b(A[0], A[1]), f(A[0] + a, A[1] + a), f(A[0] + a, B[1] - a), b(A[0], B[1])], N(-k, 0, k), t);
+      faccia([f(B[0] - a, A[1] + a), b(B[0], A[1]), b(B[0], B[1]), f(B[0] - a, B[1] - a)], N(k, 0, k), t);
+    }
     /* un ramo che si assottiglia da (a) a (b), tondo, e una palla: per le cose cresciute e non costruite */
     const punti = (lista, t, passo) => { // lista di anelli [punto, normale]; normali morbide
       const v = pos.length / 3, u0 = ((t % LATO) + 0.1) / LATO, v0 = (Math.floor(t / LATO) + 0.1) / LATO, q = 0.8 / LATO, righe = lista.length / (passo + 1);
@@ -75,7 +88,7 @@
       const p = [P(0, 0, 0), P(l * 0.5, -l * 0.26, -cade * 0.3), P(l, 0, -cade), P(l * 0.5, l * 0.26, -cade * 0.3)], m = Math.hypot(cade, l), w = [c * cade / m, l / m, n * cade / m];
       faccia([p[3], p[2], p[1], p[0]], w, t); faccia(p, w.map((k) => -k), t);
     }
-    return Object.assign(C, { blocco, ramo, palla, foglia, pos, nor, uv, ind, lume });
+    return Object.assign(C, { blocco, pietra, faccia, ramo, palla, foglia, pos, nor, uv, ind, lume });
   }
 
   /* tutto ciò che in un luogo ha un posto suo. corpi: le persone con una figura vera (js/ui.js), che qui non si costruiscono */
@@ -324,7 +337,7 @@
   }
 
   /* una lanterna per stanza, appesa al muro di fondo e lontana dalle cose. Luce vera solo alle ultime scoperte: di più il telefono non regge */
-  const LUMI = 4;
+  const LUMI = (typeof module === 'undefined' && root.SQ_LUCE4 && root.SQ_LUCE4.LAMPADE) || 4;
   function lanterna(mappa, L, k) {
     const { cols, rows, stanze, celle } = mappa, qui = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (camera(stanze, x, y) === k) qui.push({ x, y });
@@ -339,22 +352,26 @@
     return { cols: Math.max(8, c - a), rows: Math.max(6, d - b + 0.7), x: (a + c - mappa.cols) / 2, z: (b + d - 0.7 - mappa.rows) / 2 }; // un po' di posto in fondo per le teste
   }
 
-  function costruisci(mappa, l, veri = VERI()) {
+  function costruisci(mappa, l, veri = VERI(), ricco = RICCO()) {
     const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], c = cantiere(), r = dado(mappa.id), { cols, rows, stanze } = mappa;
     const X = (x) => x - (cols - 1) / 2, Z = (y) => y - (rows - 1) / 2;
     // muri: un corpo per casella e le pietre di testa, una diversa dall'altra
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const sale = [r(), r(), r(), r(), r()];
       if (camera(stanze, x, y) !== '#' || !nota(l, stanze, x, y)) continue;
-      for (const [i, q] of pezziMuro(stanze, x, y).entries()) {
-        c.blocco(X(x) + q.x, 0, Z(y) + q.z, q.l, ALTO - 0.1, q.p, PIETRA2, 0, 0);
-        c.blocco(X(x) + q.x, ALTO - 0.1, Z(y) + q.z, q.l + (q.l > q.p ? -0.02 : 0.05), 0.1 + sale[i % 5] * 0.05, q.p + (q.p > q.l ? -0.02 : 0.05), CIMA, 0, 0.035);
-      }
+      if (EST().confine(c, TINTA, mappa, x, y, dado(mappa.id + 'aperto' + x + ',' + y), ricco)) continue;
+      const M = MURA(), rm = dado(mappa.id + 'muro' + x + ',' + y), eM = (a, b) => { const k = camera(stanze, x + a, y + b); return k === undefined || eMuro(k); }, ow = eM(-1, 0) || eM(1, 0), ns = eM(0, -1) || eM(0, 1);
+      for (const q of pezziMuro(stanze, x, y)) M.pezzo(c, TINTA, { x: X(x) + q.x, z: Z(y) + q.z, l: q.l, p: q.p }, ALTO + sale[0] * 0.05, rm, x + y, ricco, { s: !eM(0, 1) || q.p < SPESSO + 0.01 && q.z <= 0 && q.l > SPESSO, o: !eM(-1, 0), e: !eM(1, 0) });
+      if (ow && ns && x > 0 && x < cols - 1 && y > 0 && y < rows - 1) M.pilastro(c, TINTA, X(x), Z(y), ALTO + 0.3, rm);
     }
     // il muro attorno: basso dalla parte di chi guarda
-    const giro = (x, y, mx, mz, largo, fondo, alto) => { if (nota(l, stanze, x, y)) c.blocco(mx, 0, mz, largo, alto * (0.94 + r() * 0.12), fondo, r() < 0.7 ? PIETRA : PIETRA2, 0, 0.035); };
-    for (let x = 0; x < cols; x++) { giro(x, 0, X(x), Z(0) - 0.5 - FUORI / 2, 0.985, FUORI, ALTO + 0.25); giro(x, rows - 1, X(x), Z(rows - 1) + 0.5 + FUORI / 2, 0.985, FUORI, 0.16); }
-    for (let y = 0; y < rows; y++) { giro(0, y, X(0) - 0.5 - FUORI / 2, Z(y), FUORI, 0.985, ALTO); giro(cols - 1, y, X(cols - 1) + 0.5 + FUORI / 2, Z(y), FUORI, 0.985, ALTO); }
+    const giro = (x, y, verso, h) => {
+      const rm = dado(mappa.id + verso + x + ',' + y); r(); r();
+      if (nota(l, stanze, x, y) && !EST().cinta(c, TINTA, mappa, l, x, y, verso, rm, ricco)) MURA().esterno(c, TINTA, X(x), Z(y), verso, h, rm, verso === 'n' || verso === 's' ? x : y, FUORI, ricco, verso === 'n' ? 0 : (PARETE - 0.5) / Math.max(1, rows - 1));
+    };
+    const fianco = (y) => PARETE - (PARETE - 0.5) * (y / Math.max(1, rows - 1)); // i fianchi scendono verso chi guarda, come in uno spaccato
+    for (let x = 0; x < cols; x++) { giro(x, 0, 'n', PARETE); giro(x, rows - 1, 's', 0.16); }
+    for (let y = 0; y < rows; y++) { giro(0, y, 'o', fianco(y)); giro(cols - 1, y, 'e', fianco(y)); }
     // porte: chiusa sbarra il vano, aperta sta contro lo stipite
     for (const p of l.porte) {
       if (!p.vista) continue;
@@ -393,6 +410,7 @@
       const q = lanterna(mappa, L, k);
       if (!q) continue;
       const x = X(q.x), z = Z(q.y) - 0.5 - (q.y ? (1 - SPESSO) / 2 : 0);
+      if (q.y ? EST().bordo(mappa, q.x, q.y - 1) : EST().fuori(mappa, l, q.x, 0)) c.ramo([x, 0, z + 0.06], [x, 0.56, z + 0.06], 0.045, 0.035, LEGNO2);
       c.blocco(x, 0.3, z + 0.05, 0.1, 0.24, 0.08, FERRO, 0, 0.01); c.blocco(x, 0.5, z + 0.14, 0.05, 0.05, 0.22, FERRO, 0, 0.01);
       c.blocco(x, 0.5, z + 0.2, 0.2, 0.05, 0.2, FERRO, 0, 0.02);
       c.acceso = (l.buie || []).includes(k) ? 0 : 255; c.blocco(x, 0.55, z + 0.2, 0.13, 0.17, 0.13, CARTA, 0, 0.03); c.acceso = 0;
@@ -401,7 +419,7 @@
     return c;
   }
   /* le pareti delle stanze scoperte (js/veste-stanze.js). Mai davanti alla lanterna, a una porta o a una cosa da toccare */
-  const TINTA = { PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, FELTRO, FOGLIA, BUCCIA, BRONZO };
+  const TINTA = { PIETRA, PIETRA2, LEGNO, LEGNO2, FERRO, TELA, CARTA, ACQUA, CUOIO, NERO, OSSO, STOFFA, FELTRO, FOGLIA, CIMA, BUCCIA, BRONZO };
   function vestiMuri(c, mappa, L, l) {
     const V = typeof module !== 'undefined' ? require('./veste-stanze.js') : root.SQ_VESTE_STANZE, { stanze, celle, cols, rows } = mappa, rientro = (1 - SPESSO) / 2;
     if (!V) return;
@@ -413,12 +431,12 @@
       if (S) for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         if (camera(stanze, x, y) !== k || celle[y][x] || cose.has(x + ',' + y)) continue;
         const X = x - (cols - 1) / 2, su = camera(stanze, x, y - 1), Zm = y - (rows - 1) / 2 - 0.5 - (y ? rientro : 0);
-        if ((y === 0 || su === '#') && !(lume && lume.x === x && lume.y === y)) {
-          V.PEZZI[S.muro[n++ % S.muro.length]](c, TINTA, { x: X, z: Zm, h: y ? ALTO : ALTO + 0.2, r, luce });
+        if ((y === 0 ? !EST().fuori(mappa, l, x, 0) : su === '#' && !EST().bordo(mappa, x, y - 1)) && !(lume && lume.x === x && lume.y === y)) {
+          V.PEZZI[S.muro[n++ % S.muro.length]](c, TINTA, { x: X, z: Zm, h: y ? ALTO : PARETE - 0.1, r, luce });
           if (r() < 0.4) V.PIEDI[S.terra](c, TINTA, X, Zm + 0.1, r);
         }
         // i fianchi: lo stesso pezzo girato, uno sì e uno no
-        for (const g of [-1, 1]) if ((x + g < 0 || x + g >= cols || camera(stanze, x + g, y) === '#') && ((x + y) % 2 || S.fianco === 'pannelli')) {
+        for (const g of [-1, 1]) if ((x + g < 0 || x + g >= cols ? !EST().fuori(mappa, l, x, y) : camera(stanze, x + g, y) === '#' && !EST().bordo(mappa, x + g, y)) && ((x + y) % 2 || S.fianco === 'pannelli')) {
           const fuori = x + g < 0 || x + g >= cols, xm = X + g * (0.5 + (fuori ? 0 : rientro)), da = c.pos.length;
           V.PEZZI[S.fianco](c, TINTA, { x: 0, z: 0, h: ALTO, r, luce });
           for (let i = da; i < c.pos.length; i += 3) { // da «davanti al muro di fondo» a «davanti al fianco»
@@ -449,12 +467,23 @@
       // sul bordo il nero copre anche il muro di fuori
       piano(x - mx - (x ? 0 : f), y - mz - (y ? 0 : f), x + 1 - mx + (x === cols - 1 ? f : 0), y + 1 - mz + (y === rows - 1 ? f : 0), basso);
     }
-    piano(-mx - M, -mz - M, mx + M, -mz - f, basso); piano(-mx - M, mz + f, mx + M, mz + M, basso);
-    piano(-mx - M, -mz - f, -mx - f, mz + f, basso); piano(mx + f, -mz - f, mx + M, mz + f, basso);
+    const E = EST(), ap = E.aperto(mappa), A = ap ? E.ANELLO : 0, fx = ap ? A : f;
+    piano(-mx - M, -mz - M, mx + M, -mz - fx, basso); piano(-mx - M, mz + fx, mx + M, mz + M, basso);
+    piano(-mx - M, -mz - fx, -mx - fx, mz + fx, basso); piano(mx + fx, -mz - fx, mx + M, mz + fx, basso);
+    const tinte = new Array(pos.length / 3).fill(1);
+    if (ap) { // all'aperto il nero si dirada: dove il mondo si vede, sfuma in lontananza
+      const V = E.velo(mappa, l), bordo = (i, j) => { const x = i - A, y = j - A; return [x === 0 && y >= 0 && y <= rows && V.a[j * V.w + i] >= 1 ? -mx - f : x === cols && y >= 0 && y <= rows && V.a[j * V.w + i] >= 1 ? mx + f : x - mx, y === 0 && x >= 0 && x <= cols && V.a[j * V.w + i] >= 1 ? -mz - f : y === rows && x >= 0 && x <= cols && V.a[j * V.w + i] >= 1 ? mz + f : y - mz]; };
+      for (let j = 0; j < V.h - 1; j++) for (let i = 0; i < V.w - 1; i++) {
+        if (i >= A && i < A + cols && j >= A && j < A + rows) continue;
+        const v = pos.length / 3; for (const [p, q] of [[0, 1], [1, 1], [1, 0], [0, 0]]) { const [x, z] = bordo(i + p, j + q); pos.push(x, 0.045, z); tinte.push(V.a[(j + q) * V.w + i + p]); }
+        ind.push(v, v + 1, v + 2, v, v + 2, v + 3);
+      }
+    }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(tinte.flatMap((a) => [1, 1, 1, a]), 4));
     g.setIndex(ind);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x050506 }));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x050506, vertexColors: true, transparent: ap, depthWrite: !ap }));
     m.frustumCulled = false;
     m.renderOrder = -1;
     return m;
@@ -480,7 +509,7 @@
     terra: { base: '#94805c', segna(g, r, w, h, u) { for (let k = 0; k < (w * h) / (u * u) * 40; k++) { g.fillStyle = r() < 0.55 ? `rgba(40,26,10,${r() * 0.35})` : `rgba(255,226,160,${r() * 0.28})`; macchia(g, r() * w, r() * h, u * (0.03 + r() * 0.13)); } for (const k of [0.3, 0.38]) riga(g, 0, h * (k + 0.3), w, h * k, 'rgba(30,18,8,.55)', u * 0.06); } },
     tappeto: { base: '#8a5a38', segna(g, r, w, h, u) {
       for (let y = 0; y < h; y += u / 4) { g.fillStyle = `rgba(${r() < 0.5 ? '30,12,4' : '255,196,130'},${r() * 0.24})`; g.fillRect(0, y, w, u / 4); riga(g, 0, y, w, y, 'rgba(18,8,4,.8)', u * 0.025); for (let x = r() * u * 2; x < w; x += u * (1.4 + r())) riga(g, x, y, x, y + u / 4, 'rgba(18,8,4,.8)', u * 0.025); }
-      const m = u * 1.12; g.fillStyle = '#7f2230'; g.fillRect(m, m * 1.35, w - m * 2, h - m * 2.4); for (const [k, c] of [[0.1, '#e8b85a'], [0.2, '#5a0c18']]) { g.strokeStyle = c; g.lineWidth = u * 0.05; g.strokeRect(m + u * k, m * 1.35 + u * k, w - m * 2 - u * k * 2, h - m * 2.4 - u * k * 2); } }, stuoia: true },
+      const m = u * 1.12; g.fillStyle = '#5c1f28'; g.fillRect(m, m * 1.35, w - m * 2, h - m * 2.4); for (const [k, c] of [[0.1, '#a98447'], [0.2, '#5a0c18']]) { g.strokeStyle = c; g.lineWidth = u * 0.05; g.strokeRect(m + u * k, m * 1.35 + u * k, w - m * 2 - u * k * 2, h - m * 2.4 - u * k * 2); } }, stuoia: true },
     /* assi di taverna: larghe, scure, lisciate dai passi */
     legno: { base: '#8a6a48', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) { g.fillStyle = `rgba(${r() < 0.6 ? '34,18,8' : '255,206,146'},${r() * 0.26})`; g.fillRect(0, y, w, a); riga(g, 0, y, w, y, 'rgba(16,8,4,.85)', u * 0.03); for (let x = r() * u * 3; x < w; x += u * (1.8 + r() * 1.6)) riga(g, x, y, x, y + a, 'rgba(16,8,4,.85)', u * 0.03); } for (let k = 0; k < (w * h) / (u * u) / 3; k++) { g.fillStyle = `rgba(30,12,6,${0.1 + r() * 0.2})`; macchia(g, r() * w, r() * h, u * (0.12 + r() * 0.3)); } } },
     piastrelle: { base: '#8fc0ac', segna(g, r, w, h, u) { const a = u / 3; for (let y = 0; y < h; y += a) for (let x = 0; x < w; x += a) { g.fillStyle = (Math.round(x / a) + Math.round(y / a)) % 2 ? 'rgba(20,60,58,.5)' : `rgba(240,255,246,${0.1 + r() * 0.3})`; g.fillRect(x, y, a, a); g.strokeStyle = 'rgba(10,30,30,.6)'; g.lineWidth = u * 0.02; g.strokeRect(x, y, a, a); } for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(16,58,72,.45)'; macchia(g, r() * w, r() * h, u * (0.3 + r() * 0.5)); } } },
@@ -538,7 +567,7 @@
       // ombra ai piedi dei muri: quelli interni e quello che gira attorno al luogo
       g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = u * 0.36; g.fillStyle = '#000';
       for (const q of muri) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
-      for (const q of [[-u, -u, (cols + 2) * u, u], [-u, rows * u, (cols + 2) * u, u], [-u, 0, u, rows * u], [cols * u, 0, u, rows * u]]) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
+      if (!EST().di(mappa)[k]) for (const q of [[-u, -u, (cols + 2) * u, u], [-u, rows * u, (cols + 2) * u, u], [-u, 0, u, rows * u], [cols * u, 0, u, rows * u]]) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
       g.shadowBlur = 0; g.shadowColor = 'transparent';
       if ((l.buie || []).includes(k)) { g.fillStyle = 'rgba(6,8,16,.74)'; g.fillRect(0, 0, w, h); }
       else if (L.corno) for (const q of (L.arredi || []).filter((o) => o.forma === 'lampione' && camera(stanze, o.x, o.y) === k)) { // fin dove una lampada tiene lontano il richiamo
@@ -566,7 +595,6 @@
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       if (!nota(l, stanze, x, y)) continue;
       piano(x, y, 1, 1, 0.012);
-      if (camera(stanze, x, y) === '#') for (const q of pezziMuro(stanze, x, y)) piano(x + 0.5 + q.x - q.l / 2, y + 0.5 + q.z - q.p / 2, q.l, q.p, ALTO + 0.06, true);
     }
     const g = new THREE.BufferGeometry(), tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
@@ -646,7 +674,7 @@
       const misura = root.document.createElement('canvas').getContext('2d'); misura.font = font;
       const w = Math.ceil(misura.measureText(testo).width) + 36, s = figurina(THREE, w, alto, (g) => { g.fillStyle = 'rgba(8,7,8,.82)'; g.fillRect(0, 0, w, alto); g.font = font; g.textBaseline = 'middle'; g.fillStyle = '#f3ead2'; g.fillText(testo, 18, alto / 2 + 2); });
       const h = Math.min(0.46, ((p.l + 0.9) * alto) / w);
-      s.scale.set((h * w) / alto, h, 1); s.renderOrder = 5;
+      s.scale.set((h * w) / alto, h, 1); s.renderOrder = 5; s.userData.stanza = k;
       s.position.set(p.x - mappa.cols / 2, ALTO + 0.42, p.y - mappa.rows / 2 - 0.45);
       const nord = s.position.z, st = misure(mappa, k), giu = st.h, W = (h * w) / alto, X0 = s.position.x;
       const lasco = Math.max(0, (st.l + 0.6 - W) / 2), mezzo = st.x + st.l / 2 - mappa.cols / 2, passi = [];

@@ -24,7 +24,7 @@ v('promesso','c15_finto_adepto','I Thessali','Avete detto di sì, e non era vero
 v('promesso','c20_offerta_accettata','Caldrith Venn','Un nome per chiudere il varco: il vostro.',
  f('c24_nome_proprio','saldato','Lo avete dato.')),
 v('devono','c03_ilwen_con_voi','Ilwen Marr','Cuce le vostre ferite e non chiede il prezzo.',
- f('c21_ilwen_salvata','saldato','L\'avete riportata fuori dal Cancello.'),f('c21_nome_bruciato','rotto','Qualcuno vi cuciva le ferite. Nessuno ricorda chi.')),
+ f('c21_ilwen_salvata','saldato','L\'avete riportata fuori dal Cancello.'),f('c21_nome_tenuto','saldato','È rimasta al Cancello. Il suo nome lo sapete ancora, tutti.'),f('c21_nome_bruciato','rotto','Qualcuno vi cuciva le ferite. Nessuno ricorda chi.')),
 v('devono','c03_portuali','I portuali di Vessarak','Tre uomini vivi, in un magazzino di reti.'),
 v('devono','c03_aldous_con_voi','Aldous Marr','Gli avete offerto un posto nella cordata. Nessuno lo faceva da dieci anni.',
  f('c21_aldous_dimentica','rotto','Non ricorda più di avere avuto una figlia, né perché è sceso.')),

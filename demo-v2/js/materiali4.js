@@ -26,13 +26,13 @@
   /* piani della pila: 0 e 1 suolo, 2 muri e oggetti di pietra, 3 legno, 4 ferro, 5 corda e tela */
   const COMUNI = ['broken_wall', 'rough_wood', 'metal_plate_02', 'hessian_230'];
   const attivi = (search) => new URLSearchParams(search || '').get('materiali') !== 'calcolati';
-  const pila = (strato) => { const s = (SUOLI[strato] || SUOLI[0]).suolo; return [s[0], s[1] || s[0], ...COMUNI]; };
+  const pila = (strato, altro) => { const s = (altro || SUOLI[strato] || SUOLI[0]).suolo; return [s[0], s[1] || s[0], ...COMUNI]; };
 
   const immagine = (nome) => new Promise((ok, no) => {
     const i = new Image();
     i.onload = () => ok(i);
     i.onerror = () => no(new Error('materiale non trovato: ' + nome));
-    i.src = 'art/materiali/' + nome + '.webp?v=' + VERSIONE;
+    i.src = (nome.includes('/') ? '' : 'art/materiali/') + nome + '.webp?v=' + VERSIONE;
   });
   /* quattro riquadri grigi affiancati → un'immagine sola: r, g pendenza, b ruvidezza, a altezza */
   function ricomponi(quattro, lato) {
@@ -48,8 +48,8 @@
     return g.getImageData(0, 0, w, h).data;
   }
   /* le foto di uno strato, già sulla scheda grafica: { colore, rilievo, passo, due, pezze, lastre, vene, butta } */
-  async function carica(THREE, strato) {
-    const nomi = pila(strato), unici = [...new Set(nomi)];
+  async function carica(THREE, strato, altro) { // altro: un suolo diverso da quello dello strato, stessa forma di SUOLI
+    const nomi = pila(strato, altro), unici = [...new Set(nomi)];
     const img = await Promise.all(unici.flatMap((n) => [immagine(n + '-c'), immagine(n + '-r')]));
     const uno = LATO * LATO * 4, colore = new Uint8Array(uno * nomi.length), rilievo = new Uint8Array(uno * nomi.length);
     unici.forEach((n, i) => {
@@ -67,7 +67,7 @@
       t.needsUpdate = true;
       return t;
     });
-    const s = SUOLI[strato] || SUOLI[0];
+    const s = altro || SUOLI[strato] || SUOLI[0];
     return { colore: a, rilievo: b, passo: s.passo, due: s.suolo.length > 1, pezze: s.pezze || null, lastre: s.lastre || 0, vene: s.vene || 0, segno: s.segno || '', butta() { a.dispose(); b.dispose(); } };
   }
 

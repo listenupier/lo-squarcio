@@ -445,6 +445,9 @@ const EFFETTI_MAGICI={
    (per lo scettro: le magie, finché è l'arma in mano). Due armi non fanno mai la stessa cosa allo stesso modo (test/armi5e.test.js). prezzo: solo se diverso da quello della categoria. */
 const D=(f,se)=>({fa:'dado',f,se,per:'arma'});
 const ARMI={
+ falce_corta:{id:'falce_corta',nome:'Falce corta',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'tagliente',stat:'FOR',proprieta:['leggera'],tratto:{n:'Gancio al tallone',t:'Chi colpisci fa un passo in meno nel suo turno.',fx:[{fa:'rallenta',n:1}]}},
+ mannaia:{id:'mannaia',nome:'Mannaia da lancio',tipo:'mischia',cat:'semplici',danno:[1,6],dannoTipo:'tagliente',stat:'FOR',proprieta:['leggera','lancio'],gittata:[4,12],tratto:{n:'Spaccaossa',t:'1 dado da 4 di Sangue in più contro i nemici grandi.',fx:[D(4,'grande')]}},
+ sciabola:{id:'sciabola',nome:'Sciabola del molo',tipo:'mischia',cat:'da_guerra',danno:[1,6],dannoTipo:'tagliente',stat:'DES',proprieta:['accurata','leggera'],tratto:{n:'Piede saldo',t:'1 dado da 4 di Sangue in più se non ti sei mosso in questo turno.',fx:[D(4,'fermo')]}},
  pugnale:{id:'pugnale',nome:'Pugnale',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'perforante',stat:'DES',proprieta:['accurata','leggera','lancio'],gittata:[4,12],
   tratto:{n:'Fra le costole',t:'1 dado da 4 di Sangue in più a chi ha accanto un tuo compagno.',fx:[D(4,'compagno')]}},
  falcetto:{id:'falcetto',nome:'Falcetto',tipo:'mischia',cat:'semplici',danno:[1,4],dannoTipo:'tagliente',stat:'DES',proprieta:['accurata','leggera'],
@@ -512,6 +515,17 @@ const ARMI={
 };
 
 const ARMATURE={
+ farsetto_argano:{id:'farsetto_argano',nome:'Farsetto dell’argano',caBase:11,maxDes:null,tipo:'leggera',
+  tratto:{pregio:'Le corde cucite sul petto frenano i proiettili. +1 alla Classe Armatura contro attacchi a distanza.',difetto:'Le lame recidono le corde. −1 alla Classe Armatura contro i tagli.',fx:[{fa:'ca_se',se:'lontano',n:1},{fa:'ca_se',se:'tagliente',n:-1}]}},
+ maglia_fonditore:{id:'maglia_fonditore',nome:'Maglia del fonditore',caBase:14,maxDes:2,tipo:'media',
+  tratto:{pregio:'Le placche curve assorbono gli urti. +1 alla Classe Armatura contro i colpi contundenti.',difetto:'Le punte trovano le giunture. −1 alla Classe Armatura contro i colpi di punta.',fx:[{fa:'ca_se',se:'contundente',n:1},{fa:'ca_se',se:'perforante',n:-1}]}},
+ guscio_pozzo:{id:'guscio_pozzo',nome:'Guscio del pozzo',caBase:17,maxDes:0,tipo:'pesante',
+  tratto:{pregio:'Il pettorale regge la carica. +1 alla Classe Armatura contro i colpi di punta.',difetto:'La visiera ti rallenta. −2 per decidere chi comincia.',fx:[{fa:'ca_se',se:'perforante',n:1},{fa:'iniziativa',n:-2}]}},
+
+ giubba_scolo:{id:'giubba_scolo',nome:'Giubba dello scolo',caBase:12,maxDes:1,tipo:'leggera',
+  tratto:{pregio:'La fodera attutisce gli urti. +1 alla Classe Armatura contro i colpi contundenti.',difetto:'Le punte passano fra le cuciture. −1 alla Classe Armatura contro i colpi di punta.',fx:[{fa:'ca_se',se:'contundente',n:1},{fa:'ca_se',se:'perforante',n:-1}]}},
+ brigantina:{id:'brigantina',nome:'Brigantina dei ganci',caBase:15,maxDes:1,tipo:'media',
+  tratto:{pregio:'Le placche deviano le lame. +1 alla Classe Armatura contro i tagli.',difetto:'I ganci rallentano i movimenti. Un passo in meno.',fx:[{fa:'ca_se',se:'tagliente',n:1},{fa:'vel',n:-1}]}},
  armatura_cuoio:{id:'armatura_cuoio',nome:'Armatura di cuoio',caBase:11,maxDes:null,tipo:'leggera',
   tratto:{pregio:'Non pesa niente: +2 per decidere chi comincia.',difetto:'Una freccia la passa: −1 alla Classe Armatura contro chi attacca da lontano.',fx:[{fa:'iniziativa',n:2},{fa:'ca_se',se:'lontano',n:-1}]}},
  cuoio_borchiato:{id:'cuoio_borchiato',nome:'Cuoio borchiato',caBase:12,maxDes:null,tipo:'leggera',
@@ -534,6 +548,21 @@ const ARMATURE={
 };
 
 const INCANTESIMI={
+ segugio_cenere:{"id":"segugio_cenere","nome":"Segugio di cenere","livello":1,"scuola":"Evocazione","tempo":"azione","gittata":4,"concentrazione":false,"classi":["ranger","druido","warlock"],"tipo":"evocazione","desc":"Un segugio veloce raggiunge i nemici lontani. Morso da 1d4 + 1. Scegli una casella libera. Agisce da solo per tre giri o finché resti in piedi. Un solo richiamo attivo.","evocato":{"ca":12,"hp":6,"vel":9,"attacchi":[{"id":"segugio_cenere","nome":"Morso","danno":[1,4,1],"tipo":"perforante"}],"ruolo":null}},
+ vedetta_sale:{"id":"vedetta_sale","nome":"Vedetta di sale","livello":2,"scuola":"Evocazione","tempo":"azione","gittata":4,"concentrazione":false,"classi":["mago","stregone","bardo"],"tipo":"evocazione","desc":"Un arciere fragile tira da sei caselle, fino a dodici con svantaggio. Freccia da 1d6. Scegli una casella libera. Agisce da solo per tre giri o finché resti in piedi. Un solo richiamo attivo.","evocato":{"ca":11,"hp":5,"vel":4,"attacchi":[{"id":"vedetta_sale","nome":"Freccia di sale","danno":[1,6,0],"tipo":"perforante","gittata":[6,12]}],"ruolo":"artigliere"}},
+ guscio_ferro:{"id":"guscio_ferro","nome":"Guscio di ferro","livello":3,"scuola":"Evocazione","tempo":"azione","gittata":4,"concentrazione":false,"classi":["paladino","chierico","mago"],"tipo":"evocazione","desc":"Un custode lento con Armatura 17 blocca un passaggio. Pugno da 1d6 + 1. Scegli una casella libera. Agisce da solo per tre giri o finché resti in piedi. Un solo richiamo attivo.","evocato":{"ca":17,"hp":17,"vel":3,"attacchi":[{"id":"guscio_ferro","nome":"Pugno","danno":[1,6,1],"tipo":"contundente"}],"ruolo":null}},
+ bende_luce:{"id":"bende_luce","nome":"Bende di luce","livello":2,"scuola":"Abiurazione","tempo":"azione","gittata":2,"concentrazione":false,"classi":["chierico","ranger","druido"],"tipo":"cura","desc":"Curi 2d4 Vita e rimuovi il veleno a due caselle.","cura":[2,4],"rimuoveCond":["avvelenato"]},
+ patto_ferita:{"id":"patto_ferita","nome":"Patto della ferita","livello":1,"scuola":"Necromanzia","tempo":"bonus","gittata":4,"concentrazione":false,"classi":["warlock","bardo","paladino"],"tipo":"cura","desc":"Spendi anche 3 Eco per curare 1d6 Vita come azione bonus.","paga":{"eco":3},"cura":[1,6]},
+ coro_argano:{"id":"coro_argano","nome":"Coro degli argani","livello":3,"scuola":"Ammaliamento","tempo":"azione","gittata":3,"concentrazione":false,"classi":["bardo","paladino","chierico"],"tipo":"cura","desc":"Tu e gli alleati entro tre caselle recuperate 2d6 Vita e superate la paura. Fino a sei bersagli.","cura":[2,6],"tutti":true,"rimuoveCond":["spaventato"]},
+ sale_occhi:{"id":"sale_occhi","nome":"Sale negli occhi","livello":1,"scuola":"Illusione","tempo":"azione","gittata":3,"concentrazione":true,"classi":["bardo","mago","stregone"],"tipo":"ts","desc":"Accechi un nemico vicino se fallisce il tiro di Costituzione. Ritenta a fine turno.","ts":"COS","condizione":"accecato"},
+ presa_radici:{"id":"presa_radici","nome":"Presa delle radici","livello":2,"scuola":"Evocazione","tempo":"azione","gittata":6,"concentrazione":true,"classi":["ranger","druido"],"tipo":"ts","desc":"Infliggi 2d6 danni perforanti e trattieni il bersaglio. Un tiro di Forza riuscito dimezza i danni e lo libera.","ts":"FOR","danno":[2,6],"dannoTipo":"perforante","condizione":"trattenuto"},
+ scheggia_fonda:{"id":"scheggia_fonda","nome":"Scheggia del fondo","livello":2,"scuola":"Invocazione","tempo":"azione","gittata":10,"concentrazione":false,"classi":["mago","stregone","warlock"],"tipo":"attacco","desc":"Due schegge da 2d4 danni da freddo ciascuna. Ogni scheggia richiede un tiro per colpire.","danno":[2,4],"dannoTipo":"freddo","raggi":2},
+ debito_ossa:{"id":"debito_ossa","nome":"Debito delle ossa","livello":3,"scuola":"Necromanzia","tempo":"azione","gittata":5,"concentrazione":false,"classi":["warlock","stregone","chierico"],"tipo":"automatico","desc":"Sacrifichi 4 Vita. Infliggi 4d6 danni necrotici senza tiro per colpire.","danno":[4,6],"dannoTipo":"necrotico","paga":{"vita":4}},
+ manto_quiete:{"id":"manto_quiete","nome":"Manto di quiete","livello":1,"scuola":"Abiurazione","tempo":"azione","gittata":3,"concentrazione":false,"classi":["bardo","paladino","druido"],"tipo":"buff","desc":"Conferisci 4 Vita temporanea a un alleato. Ogni livello di slot aggiunge 4 al totale. Vale la protezione più alta.","pfTemp":4},
+ fiato_forgia:{"id":"fiato_forgia","nome":"Fiato della forgia","livello":4,"scuola":"Invocazione","tempo":"azione","gittata":3,"concentrazione":false,"classi":["mago","druido","stregone"],"tipo":"ts","desc":"Un cono di tre caselle infligge 7d6 danni da fuoco. Destrezza dimezza. Attenzione agli alleati.","danno":[7,6],"dannoTipo":"fuoco","area":"cono","ts":"DES"},
+ filo_vitale:{id:'filo_vitale',nome:'Filo vitale',livello:1,scuola:'Abiurazione',tempo:'azione',gittata:6,concentrazione:false,classi:['ranger','paladino','chierico','druido'],tipo:'cura',cura:[2,6],aggMod:true,desc:'Ricuci a distanza una ferita. Recuperi 2d6 + il bonus da incantatore in Vita.'},
+ ago_sale:{id:'ago_sale',nome:'Ago di sale',livello:0,scuola:'Invocazione',tempo:'azione',gittata:12,concentrazione:false,classi:['druido','stregone','mago'],tipo:'attacco',danno:[1,8],dannoTipo:'perforante',scalaCantrip:true,desc:'Una scheggia di sale infligge 1d8 danni perforanti.'},
+ rintocco:{id:'rintocco',nome:'Rintocco cavo',livello:1,scuola:'Invocazione',tempo:'azione',gittata:8,concentrazione:false,classi:['bardo','warlock','mago'],tipo:'attacco',danno:[3,8],dannoTipo:'tuono',desc:'Una campana invisibile infligge 3d8 danni da tuono.'},
  // Livello 0 — Trucchetti
  luce:{id:'luce',nome:'Luce',livello:0,scuola:'Invocazione',tempo:'azione',gittata:1,concentrazione:false,classi:['chierico','mago','stregone','bardo'],tipo:'utilita',desc:'Tu o un compagno accanto fate luce per tutto lo scontro: si vede molto più lontano nel buio.'},
  dardo_fuoco:{id:'dardo_fuoco',nome:'Dardo di Fuoco',livello:0,scuola:'Invocazione',tempo:'azione',gittata:24,concentrazione:false,classi:['mago','stregone'],tipo:'attacco',danno:[1,10],dannoTipo:'fuoco',scalaCantrip:true,desc:'Attacco magico a distanza: 1 dado da 10 di danni da fuoco.'},
@@ -667,7 +696,7 @@ const STRATI_LUCE=[
  {strato:5,nome:'Selvane',luce:'buio'},
  {strato:6,nome:'Noruun',luce:'buio'},
  {strato:7,nome:'Thessalor',luce:'buio'},
- {strato:8,nome:"L'Ergastolo",luce:'buio'},
+ {strato:8,nome:'Xhorneth',luce:'buio'},
  {strato:9,nome:'Aumeril',luce:'buio_eco'},
  {strato:10,nome:'Dhurgaal',luce:'buio_eco'},
  {strato:11,nome:'Il Baratro',luce:'buio_eco'}

@@ -128,6 +128,7 @@
     c14_nicchie: { guarda: 'I morti hanno le mani giunte. Uno solo le ha aperte, come per far passare qualcuno.', atti: { 0: 'nasconde', 1: 'colpisce', 2: 'fila' } },
     c14_numero: { guarda: 'Intorno alla bocca della maschera la ceramica è consumata dal fiato.' },
     c16_chiusa: { guarda: 'La leva della chiusa è verde di anni, ma l\'impugnatura luccica. L\'hanno toccata da poco.', atti: { 1: 'avvicina', 3: 'parla', 4: 'parla' } },
+    c16_foglio: { guarda: 'Intorno a un punto solo la carta è più sottile. Ci è tornata sopra con il dito, tante volte.', atti: { 0: 'avvicina', 2: 'parla' } },
     c18_vene: { guarda: 'Intorno ai tagli l\'osso è annerito, come il soffitto sopra una candela.' },
     c19_nomi: { guarda: 'Alcune righe sono più chiare delle altre: qualcuno ci è passato sopra con le dita, tante volte.' },
     c21_ossa: { guarda: 'Fra un osso e l\'altro è rimasto un filo rosso, annodato come i nodi di Ilwen.', atti: { 1: 'parla', 2: 'aspetta', 3: 'parla' } },

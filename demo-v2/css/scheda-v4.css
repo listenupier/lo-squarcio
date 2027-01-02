@@ -81,3 +81,9 @@ button.sk4-ogg:hover .sk4-prendi,button.sk4-ogg:focus-visible .sk4-prendi{text-d
 :root[data-ui=aaa] .sk4 .sk4-piu>summary{font-family:var(--hv-f,'Noto Serif',serif)!important;font-variant:normal!important;text-transform:none!important;letter-spacing:0!important;font-weight:400}
 :root[data-ui=aaa] .sk4 .sk4-piu>summary::before{display:none!important}
 :root[data-ui=aaa] .sk4 h2{font-variant:normal}
+
+/* WebView senza inset: rendi scorrevole la scheda anche sui telefoni meno recenti. */
+@supports not (inset:0){
+ .sk4,.sk4::before{top:0;right:0;bottom:0;left:0}
+}
+html body details[data-k="crescita"]>summary{min-height:48px!important}

@@ -24,7 +24,7 @@
     for (const t of tipi) {
       const v = B[t] || (B[t] = { n: 0, b: 0, d: [] });
       v.n += 1;
-      sc.noti[t] = { n: v.n, b: v.b, d: [...v.d] };
+      sc.noti[t] = { n: v.n, b: v.b, d: [...noti(v)] };
     }
   }
   /* un eroe ha appena colpito con questo tipo di danno: vero se ha scoperto qualcosa */
@@ -38,10 +38,11 @@
   // a scontro finito, vinto o perso: quello che si è capito resta
   function chiudi(S, sc) {
     const B = S.bestiario;
-    if (!B || !sc.noti) return;
+    if (!B || !sc.noti || sc.bestiarioChiuso) return;
+    sc.bestiarioChiuso=true;
     for (const t of Object.keys(sc.noti)) {
       if (!B[t]) continue;
-      B[t].d = [...new Set([...B[t].d, ...sc.noti[t].d])];
+      B[t].d = [...new Set([...noti(B[t]), ...noti(sc.noti[t])])];
       B[t].b += Object.values(sc.creature).filter((c) => c.tipoMostro === t && c.stato === 'morto').length;
     }
   }
@@ -53,7 +54,7 @@
       if (!f) return null;
       const vere = f.ruolo === 'boss' ? { immunita: f.immunita } : f; // ai boss finali le resistenze si tolgono (nemici-v2.js, perGiocatori)
       const t = tratto ? tratto(f) : NV.TRATTI[f.tratto];
-      return { id, nome: f.nome, img: f.img, strato: f.strato, capo: f.ruolo === 'capo' || f.ruolo === 'boss', incontri: v.n, battuti: v.b, tratto: t ? { nome: t.nome, testo: t.testo } : null, ...difese(vere, v) };
+      return { id, nome: f.nome, img: f.img, strato: f.strato, capo: f.ruolo === 'capo' || f.ruolo === 'boss', incontri: v.n, provati: [...new Set(noti(v))], battuti: v.b, tratto: t ? { nome: t.nome, testo: t.testo } : null, ...difese(vere, v) };
     }).filter(Boolean).sort((a, b) => a.strato - b.strato || a.capo - b.capo || (a.nome < b.nome ? -1 : 1));
   }
 

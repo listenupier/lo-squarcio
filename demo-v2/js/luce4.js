@@ -7,7 +7,8 @@
 (function (root) {
   'use strict';
   const STRATI = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  const LAMPADE = 4;         // lumi che si vedono: le loro ombre sono cotte in una texture, un canale per ciascuno
+  /* otto sul computer, quattro sul telefono: ogni lume in più si paga in ogni punto dello schermo */
+  const LAMPADE = root.innerWidth && root.matchMedia && !root.matchMedia('(pointer:coarse)').matches ? 8 : 4;         // lumi che si vedono: le loro ombre sono cotte in una texture, un canale per ciascuno
   const FUOCHI = LAMPADE + 2; // 0 la luce del luogo, poi le lampade, per ultimo il lampo di un colpo o di una magia
   const CORPI = 12;          // figure che fanno ombra
   const OMBRE = 5;           // strato di three per le sagome d'ombra: la telecamera del gioco non le vede
@@ -86,11 +87,13 @@
   const GLSL = `
     // dove sta chi guarda. three.js 149 lascia cameraPosition a zero nei MeshLambertMaterial: riflessi e nebbia nascerebbero dal centro del campo
     #define OCCHIO (-(viewMatrix[3].xyz*mat3(viewMatrix)))
-    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform sampler2D uOmbre;uniform sampler2D uChiuso;uniform sampler2D uVive;uniform vec4 uArea;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;uniform vec3 uChiave;uniform vec3 uCalda;uniform vec3 uFredda;uniform vec3 uLampo;uniform float uAria;uniform float uBagna;uniform float uPortata;uniform float uVecchi;uniform float uGrana;uniform float uHdr;
+    uniform vec4 uFuochi[${FUOCHI}];uniform vec4 uCorpi[${CORPI}];uniform sampler2D uQuote;uniform sampler2D uOmbre;${LAMPADE > 4 ? 'uniform sampler2D uOmbre2;' : ''}uniform sampler2D uChiuso;uniform sampler2D uVive;uniform vec4 uArea;uniform float uCorpiSi;uniform float uTempoF;uniform float uFine;uniform vec3 uChiave;uniform vec3 uCalda;uniform vec3 uFredda;uniform vec3 uLampo;uniform float uAria;uniform float uBagna;uniform float uPortata;uniform float uVecchi;uniform float uGrana;uniform float uHdr;
     ${RUMORE}
     vec2 areaF(vec2 p){return (p-uArea.xy)*uArea.zw;}
     // ombre degli arredi davanti alle quattro lampade: già calcolate, una lettura sola
-    float cottaF(vec4 o,int i){return i==1?o.r:i==2?o.g:i==3?o.b:i==4?o.a:1.;}
+    struct Cotte{vec4 a;vec4 b;};
+    Cotte cotteF(vec2 p){Cotte c;c.a=texture2D(uOmbre,areaF(p));c.b=${LAMPADE > 4 ? 'texture2D(uOmbre2,areaF(p))' : 'vec4(1.)'};return c;}
+    float cottaF(Cotte c,int i){return i==1?c.a.r:i==2?c.a.g:i==3?c.a.b:i==4?c.a.a:i==5?c.b.r:i==6?c.b.g:i==7?c.b.b:i==8?c.b.a:1.;}
     // chi sta in piedi tra la luce l e il punto p
     float corpiF(vec3 p,vec3 l){float chiuso=0.;if(uCorpiSi<.5)return 1.;
       vec2 d=l.xz-p.xz;float lungo=length(d),dd=max(dot(d,d),1e-4);
@@ -198,8 +201,14 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     vec2 qM=vec2(dot(vMondo,mU),-dot(vMondo,mV))/passo;vec4 mR=texture(uMatR,vec3(qM,piano));vec3 mC=fotoC(qM,piano);
     colore=mix(colore,mC*(.92+.16*grana)*(1.+.5*metallo*(1.-ruggine)),ha);ruvido=mix(ruvido,mix(mR.b,.42,metallo*(1.-ruggine)*.7),ha);
     nR=normalize(mix(nR,fotoN(mR.xy,mU,mV,nB,1.),ha*.7));}`;
-  /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight. foto: null o { due } */
-  const LUCE_SCENA = (pavimento, foto, vero) => `
+  /* scansioni con le loro texture (js/megascans.js): colore dall'atlante, normale, ruvidezza e ombra da uMega */
+  const SCANSIONE = `
+    {vec4 gR=texture2D(uMega,vUv);vec2 gN=(gR.xy*2.-1.)*(gl_FrontFacing?1.:-1.),s0=dFdx(vUv),s1=dFdy(vUv);
+    vec3 a0=cross(nB,dFdx(vMondo)),a1=cross(dFdy(vMondo),nB),T=a1*s0.x+a0*s1.x,B=a1*s0.y+a0*s1.y;float q=max(dot(T,T),dot(B,B));q=q>0.?inversesqrt(q):0.;
+    nR=normalize((T*gN.x+B*gN.y)*q+nB*sqrt(max(.05,1.-dot(gN,gN))));
+    colore=lineare(diffuseColor.rgb)*(.82+.36*macchia);ruvido=clamp(gR.b,.35,1.);ao=.25+.75*gR.a;ferro=0.;}`;
+  /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight. foto: null o { due }; mega: scansioni */
+  const LUCE_SCENA = (pavimento, foto, vero, mega) => `
     {vec3 nB=normalize(vNorma+1e-5),vista=normalize(OCCHIO-vMondo),nR=nB,colore;float ruvido,ferro=0.,ao=1.;
     vec2 qG=nP3(nB,vMondo);float macchia=strati(qG),grana=nF(qG*41.)*.6+nF(qG*97.)*.4;
     ${pavimento ? `
@@ -246,7 +255,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     float tinge=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),accento=smoothstep(.45,.75,(tinge-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(tinge,.02));colore=mix(colore,lineare(diffuseColor.rgb)*1.3,accento*step(3.5,vMat+step(.5,uVecchi)*9.));
     ferro=metallo*(1.-ruggine);
     ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+osso*(.62+.2*grana)+carne*(.34+.3*grana)+verde*.82+metallo*mix(.30+.2*grana,.85,ruggine);
-    ${foto ? FOTO_ARREDI : ''}
+    ${mega ? SCANSIONE : foto ? FOTO_ARREDI : ''}
     ${vero ? `// modelli con la loro foto: colore e disegno restano i loro, qui si aggiungono solo rilievo, ruvidezza e metallo
     colore=min(lineare(diffuseColor.rgb)*2.1+.012,vec3(.62))*(.9+.2*grana);ao=1.;ferro=metallo*.55;ruvido=mix(ruvido,.62,metallo*.6);
     nR=normalize(abs(det)*nB-sign(det)*(dFdx(lume0)*r1+dFdy(lume0)*r2)*.022);` : ''}
@@ -261,7 +270,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     vec3 luce=opaco*uFredda*ombra*(.45+.55*nR.y)*ao*3.;
     vec3 rif=reflect(-vista,nR);float nv=max(dot(nR,vista),0.);
     ${vero ? `luce+=opaco*mix(uFredda,vec3(1.,.86,.7),.7)*${n(GRAFICA.schiarita)}*3.2*nv*mix(.5,1.,chiaro); // la luce viene da dietro: senza questo il lato verso chi guarda sarebbe nero` : ''}
-        vec4 cotte=texture2D(uOmbre,areaF(vMondo.xz${pavimento ? '' : '+nB.xz*.22'}));
+        Cotte cotte=cotteF(vMondo.xz${pavimento ? '' : '+nB.xz*.22'});
     // quanta luce del luogo passa davvero: la mappa delle ombre, ripulita dalla luce piatta
     float sole=smoothstep(.12,.8,chiaroreV(reflectedLight.directDiffuse)/max(chiaroreV(diffuseColor.rgb)*max(dot(nB,normalize(uFuochi[0].xyz)),.08),.002));${pavimento ? '\n    sole*=mix(1.,texture2D(uVive,areaF(vMondo.xz)).r,dritto); // chi sta in piedi toglie solo la luce del luogo: accanto a una lanterna la sua ombra si riempie' : ''}
     luce+=attornoF(rif,ruvido)*(f0+(max(vec3(1.-ruvido),f0)-f0)*pow(1.-nv,5.))*ao*${n(GRAFICA.specchi)}*(${pavimento ? '1.' : '1.+2.*ferro'})*mix(.15,1.,sole);
@@ -292,7 +301,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     float gira=clamp((s2-s1)*.55+(s4-s3)*.45+piega*1.1,-1.,1.);
     float tinta0=chiaroreV(pittura);pittura=max(mix(vec3(tinta0),pittura*(.8+tinta0*1.3),1.15),0.);
     float pelle=smoothstep(.12,.32,(pittura.r-pittura.b)/max(pittura.r,.01))*smoothstep(.05,.16,tinta0);
-    float alto=smoothstep(-.02,.45,vQuota);vec4 cotte=texture2D(uOmbre,areaF(vPiede));
+    float alto=smoothstep(-.02,.45,vQuota);Cotte cotte=cotteF(vPiede);
     vec3 luce=pittura*(uFredda*.30*(.7+.3*su)+mix(uFredda,vec3(1.,.86,.7),.6)*${n(GRAFICA.schiarita)}*2.2*(1.-.4*abs(gira)));
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
       float c=i==0?chiaveF(qui,f):morbidaF(caloF(qui,f.xyz,f.w));if(c<.004)continue;vec2 d=normalize(f.xz-vPiede+1e-4);
@@ -311,7 +320,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     ${corpo ? `// il chiaroscuro del disegno dà il rilievo di pelliccia, pieghe e barba
     float h0=chiaroreV(texture2D(map,vUv).rgb);vec3 pX=dFdx(vPosto),pY=dFdy(vPosto),r1=cross(pY,nM),r2=cross(nM,pX);float det=dot(pX,r1);
     nM=normalize(abs(det)*nM-sign(det)*(dFdx(h0)*r1+dFdy(h0)*r2)*.010);base=pow(mix(vec3(chiaroreV(base)),max(base,0.),1.2),vec3(1.25))*1.55+.002;` : 'base=mix(chiaroreV(base)*vec3(1.05,1.,.92),base,.6)*.85+.012;'}
-    float alto=smoothstep(-.02,.5,vQuota);vec4 cotte=texture2D(uOmbre,areaF(vPiede));
+    float alto=smoothstep(-.02,.5,vQuota);Cotte cotte=cotteF(vPiede);
     vec3 luce=base*(uFredda*.30*(.6+.4*nM.y)+mix(uFredda,vec3(1.,.86,.7),.6)*${n(GRAFICA.schiarita)}*3.8*max(dot(nM,vistaM),0.));
     for(int i=0;i<${FUOCHI};i++){vec4 f=uFuochi[i];if(f.w<=0.)continue;
       float c=i==0?chiaveF(vPosto,f):morbidaF(caloF(vPosto,f.xyz,f.w));if(c<.004)continue;c*=mix(.35,1.,cottaF(cotte,i));
@@ -402,12 +411,12 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     const uniformi = {
       uFuochi: { value: Array.from({ length: FUOCHI }, () => new THREE.Vector4()) },
       uCorpi: { value: Array.from({ length: CORPI }, () => new THREE.Vector4()) },
-      uQuote: { value: vuota }, uOmbre: { value: piena }, uChiuso: { value: piena }, uVive: { value: piena }, uArea: { value: new THREE.Vector4(0, 0, 1, 1) },
+      uQuote: { value: vuota }, uOmbre: { value: piena }, uOmbre2: { value: piena }, uChiuso: { value: piena }, uVive: { value: piena }, uArea: { value: new THREE.Vector4(0, 0, 1, 1) },
       uCorpiSi: { value: 1 }, uTempoF: { value: 0 }, uFine: { value: 2 },
       uChiave: { value: new THREE.Vector3() }, uLampo: { value: new THREE.Vector3(1, 0.6, 0.3) }, uHdr: { value: 1 }, uBagna: { value: 1 }, uCalda: { value: new THREE.Vector3() }, uFredda: { value: new THREE.Vector3() }, uAria: { value: 1 }, uPortata: { value: 7 }, uVecchi: { value: 0 }, uGrana: { value: 0 },
       uMatC: { value: null }, uMatR: { value: null }, uMatS: { value: new THREE.Vector4(4, 4, 0, 0) }
     };
-    const V = { uniformi, foto: null, gradino: GRADINI[0], dove: LUOGHI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 }, misura: [10, 10] };
+    const V = { uniformi, foto: null, gradino: GRADINI[0], dove: LUOGHI[0], assi: { dx: 1, dz: 0, vx: 0, vz: 1 }, misura: [10, 10], chiuso: 0 };
     V.luogo = (strato) => {
       const l = V.dove = LUOGHI[strato] || LUOGHI[0];
       uniformi.uChiave.value.fromArray(l.chiave); uniformi.uBagna.value = l.bagnato; buttaAmbiente();
@@ -422,7 +431,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     };
     const gruppo = new THREE.Group();
     scena.add(gruppo);
-    let lampade = [], quote = null, cotte = null, chiusi = null, lampo = null, ambiente = null;
+    let lampade = [], quote = null, cotte = null, cotte2 = null, chiusi = null, lampo = null, ambiente = null;
     const buttaAmbiente = () => { if (ambiente) ambiente.dispose(); ambiente = null; };
 
     /* ---------- aloni dei lumi ---------- */
@@ -527,18 +536,20 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       const uv = geo.attributes.uv, q = uv.array instanceof Uint16Array ? 65535 : 1;
       geo.setAttribute('materia', new THREE.BufferAttribute(materie(Float32Array.from(uv.array, (x) => x / q), geo.index.array, g.getImageData(0, 0, 1024, 1024)), 1));
     };
-    V.mappa = (mesh, cols, rows, altri = []) => { // altri: muri e cose dei luoghi a stanze, che fanno ombra come gli arredi
+    /* arredi: una mesh o più d'una, o null; altri: muri e cose dei luoghi a stanze, che fanno ombra come gli arredi */
+    V.mappa = (arredi, cols, rows, altri = []) => {
+      const tutti = [].concat(arredi || []);
       V.misura = [cols, rows];
       const w = cols + MARGINE * 2, h = rows + MARGINE * 2;
       uniformi.uArea.value.set(-w / 2, -h / 2, 1 / w, 1 / h);
       for (const p of [polvere, scintille]) p.material.uniforms.uCampo.value.set(cols + 1.5, rows + 1.5);
       aloni.splice(0).forEach((m) => { gruppo.remove(m); m.material.dispose(); });
       lampade = [];
-      if (!mesh) { uniformi.uQuote.value = vuota; uniformi.uOmbre.value = uniformi.uChiuso.value = piena; return; }
+      if (!tutti.length) { uniformi.uQuote.value = vuota; uniformi.uOmbre.value = uniformi.uOmbre2.value = uniformi.uChiuso.value = piena; return; }
       if (!quote) quote = new THREE.WebGLRenderTarget(768, 768, { depthBuffer: true });
       inquadra(w, h);
       const s = new THREE.Scene();
-      for (const m of [mesh, ...altri]) {
+      for (const m of [...tutti, ...altri]) {
         const copia = new THREE.Mesh(m.geometry, matQuote);
         copia.scale.copy(m.scale);
         copia.frustumCulled = false;
@@ -551,9 +562,9 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       renderer.setRenderTarget(daPrima);
       renderer.shadowMap.needsUpdate = ombre;
       uniformi.uQuote.value = quote.texture;
-      const a = mesh.geometry.attributes;
+      const conLumi = tutti.find((m) => m.geometry.attributes.lume && m.geometry.attributes.lume.array.some((x) => x)), a = conLumi && conLumi.geometry.attributes;
       if (altri.length) lampade = altri.flatMap((m) => trovaLampade(m.geometry.attributes.position.array, m.geometry.attributes.lume.array, m.scale.y, LAMPADE)).slice(0, LAMPADE);
-      else if (a.lume) lampade = trovaLampade(a.position.array, a.lume.array, mesh.scale.y, LAMPADE, [cols / 2 + 1.5, rows / 2 + 1.5]);
+      else if (a) lampade = trovaLampade(a.position.array, a.lume.array, conLumi.scale.y, LAMPADE, [cols / 2 + 1.5, rows / 2 + 1.5]);
       cuoci();
       lampade.forEach((l, i) => {
         const m = cartello(i + 3, 0.95, 0.95);
@@ -569,11 +580,11 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       uniformi.uTempoF.value = t;
       // la luce del luogo: a destra e dietro, fuori dal campo; respira appena
       const lungo = Math.hypot(V.misura[0], V.misura[1]) * 0.5 + 2.6, k = (lungo * 1.25) / Math.hypot(sole.destra, sole.alto, sole.fondo);
-      f[0].set((a.dx * sole.destra - a.vx * sole.fondo) * k, sole.alto * k, (a.dz * sole.destra - a.vz * sole.fondo) * k, GRAFICA.chiave * V.dove.forza * (fermo ? 1 : 0.6 + 0.4 * tremolio(t * 0.7, 1)));
+      f[0].set((a.dx * sole.destra - a.vx * sole.fondo) * k, sole.alto * k, (a.dz * sole.destra - a.vz * sole.fondo) * k, GRAFICA.chiave * (1 - 0.72 * V.chiuso) * V.dove.forza * (fermo ? 1 : 0.6 + 0.4 * tremolio(t * 0.7, 1)));
       uniformi.uPortata.value = lungo * 1.45;
       for (let i = 1; i <= LAMPADE; i++) {
         const l = lampade[i - 1], vivo = fermo ? 1 : tremolio(t * 0.8, i + 2);
-        if (l) { f[i].set(l.x, Math.max(l.y, BASSO), l.z, GRAFICA.lampioni * V.dove.lumi * vivo); aloni[i - 1].material.uniforms.uF.value = 0.9 * vivo; } else f[i].set(0, -9, 0, 0);
+        if (l) { f[i].set(l.x, Math.max(l.y, BASSO), l.z, GRAFICA.lampioni * (1 + 0.5 * V.chiuso) * V.dove.lumi * vivo); aloni[i - 1].material.uniforms.uF.value = 0.9 * vivo; } else f[i].set(0, -9, 0, 0);
       }
       const L = f[FUOCHI - 1], eta = lampo ? (ora - lampo.da) / lampo.ms : 1;
       if (lampo && eta < 1 && !fermo) L.set(lampo.x, lampo.y, lampo.z, eta < 0 ? 0 : lampo.forza * Math.min(1, eta * 12) * (1 - eta) * (1 - eta)); else { L.set(0, -9, 0, 0); if (eta >= 1) lampo = null; }
@@ -624,7 +635,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     /* ---------- cotte una volta per mappa ---------- */
     const quotaG = 'uniform sampler2D tQ;uniform vec4 uA;float q(vec2 p){return texture2D(tQ,(p-uA.xy)*uA.zw).r*' + n(ALTO) + ';}';
     // ombre degli arredi davanti a ogni lampada: 7 punti della fiamma per 22 passi, così il bordo si allarga con la distanza
-    const mOmbre = passata({ tQ: { value: null }, uA: uniformi.uArea, uL: { value: Array.from({ length: LAMPADE }, () => new THREE.Vector4()) } }, `${quotaG}uniform vec4 uL[${LAMPADE}];
+    const mOmbre = passata({ tQ: { value: null }, uA: uniformi.uArea, uL: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } }, `${quotaG}uniform vec4 uL[4];
       float una(vec2 p,vec4 l){if(l.w<=0.)return 1.;float s=0.,caso=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
         for(int k=0;k<7;k++){float a=float(k)*.8976;vec3 m=l.xyz+(k==6?vec3(0.):vec3(cos(a)*.2,0.,sin(a)*.2));m.y+=.12;float ch=0.,lungo=distance(p,m.xz);
           for(int i=0;i<22;i++){float t=(float(i)+caso)/22.;vec2 v=mix(p,m.xz,t);if(distance(v,l.xz)<.5||t*lungo<.04)continue;ch=max(ch,smoothstep(.0,.10,q(v)-mix(.02,m.y,t))*smoothstep(0.,.6,distance(v,l.xz)-.45));}
@@ -639,9 +650,11 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       const o = { type: THREE.UnsignedByteType, depthBuffer: false };
       if (!cotte) { cotte = new THREE.WebGLRenderTarget(640, 640, o); chiusi = new THREE.WebGLRenderTarget(512, 512, o); }
       mOmbre.uniforms.tQ.value = mChiuso.uniforms.tQ.value = quote.texture;
-      for (let i = 0; i < LAMPADE; i++) { const l = lampade[i]; mOmbre.uniforms.uL.value[i].set(l ? l.x : 0, l ? Math.max(l.y, BASSO) : 0, l ? l.z : 0, l ? 1 : 0); }
+      const quattro = (da) => { for (let i = 0; i < 4; i++) { const l = lampade[da + i]; mOmbre.uniforms.uL.value[i].set(l ? l.x : 0, l ? Math.max(l.y, BASSO) : 0, l ? l.z : 0, l ? 1 : 0); } };
       const prima = renderer.getRenderTarget();
-      stendi(mOmbre, cotte); stendi(mChiuso, chiusi);
+      quattro(0); stendi(mOmbre, cotte);
+      if (LAMPADE > 4) { if (!cotte2) cotte2 = new THREE.WebGLRenderTarget(640, 640, o); quattro(4); stendi(mOmbre, cotte2); uniformi.uOmbre2.value = cotte2.texture; }
+      stendi(mChiuso, chiusi);
       renderer.setRenderTarget(prima);
       uniformi.uOmbre.value = cotte.texture; uniformi.uChiuso.value = chiusi.texture;
     }
@@ -746,7 +759,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       buttaTele();
       V.materiali(null);
       buttaAmbiente();
-      [quote, cotte, chiusi, vive, vive2].forEach((t) => t && t.dispose());
+      [quote, cotte, cotte2, chiusi, vive, vive2].forEach((t) => t && t.dispose());
       [mOmbre, mChiuso, mCopia, piena, mFuoco, mSfoca, mFine, matQuote, tela.geometry, vuota].forEach((x) => x.dispose());
     };
     return V;

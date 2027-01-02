@@ -21,6 +21,23 @@ C.carica=(src)=>{
  C.CAP=[...S1.capitoli,...S2.capitoli,...S3.capitoli].sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
  C.SCENE={};[...S1.scene,...S2.scene,...S3.scene,...(src.SQ_PERSONALI||[]),...(src.SQ_EVENTI2||[])].forEach(s=>C.SCENE[s.id]=s);
  C.FINALI=[...(S2.finali||[]),...(S3.finali||[])];C.SORTEGGI={...(S1.sorteggi||{}),...(S2.sorteggi||{}),...(S3.sorteggi||{})};C.EVENTI=src.SQ_EVENTI2||[];C.PERSONALI=src.SQ_PERSONALI||[];C.DONI={};(src.SQ_DONI||[]).forEach(s=>{C.SCENE[s.id]=s;C.DONI[s.dono]=s.id});C.ARMI={};(src.SQ_ARMI||[]).forEach(s=>{C.SCENE[s.id]=s;C.ARMI[s.arma]=s.id});C.PNG={};(src.SQ_PNG||[]).forEach(p=>C.PNG[p.id]=p);
+ if(C.SCENE.c01_risalita&&C.SCENE.c02_cella){
+  C.SCENE.haldrim_uscite={
+   id:'haldrim_uscite',titolo:'Le due uscite',vis:'scala',
+   testo:'Dietro di voi la porta si chiude. La via alta porta al riparo. Sotto i gradini, un filo di lumite brilla fra le sbarre dello scolo.',
+   scelte:[
+    {t:'Prendete la via alta. Ognuno avrà 4 Vita temporanea nel prossimo scontro.',ok:{testo:'All’asciutto avete tempo di fasciare le ferite.',viaHaldrim:'alto',vai:'fine_capitolo'}},
+    {t:'Scendete alla grata. Se la aprite, avrete una scaglia a testa per il campo.',ok:{testo:'Sotto il ferro luccicano frammenti di lumite. Il meccanismo è ancora in presa.',vai:'haldrim_grata'}}
+   ]};
+  C.SCENE.haldrim_grata={
+   id:'haldrim_grata',titolo:'Il contrappeso',vis:'lama',
+   testo:'Tre catene reggono la grata. Per aprirla bisogna tirare quella che si tende per seconda. La catena di rame si tende prima di quella di ferro. Quella d’osso si tende dopo quella di ferro. Avete un solo tentativo.',
+   scelte:['rame','ferro','osso'].map((materiale,i)=>({
+    t:i===2?'Tirate la catena d’osso':'Tirate la catena di '+materiale,
+    ok:{testo:i===1?'La grata sale. Ciascuno raccoglie una scaglia di lumite da lavorare al campo.':'Il contrappeso cede. Le scaglie scivolano nello scolo. Risalite a mani vuote.',
+     viaHaldrim:i===1?'scolo':'persa',vai:'fine_capitolo'}
+   }))};
+ }
  C.STANZE=src.SQ_STANZE||[];C.VAR=src.SQ_VARIANTI||{stanze:[],mostri:[]};C.LUOGHI=src.SQ_LUOGHI||{citta:[],taglio:[]};
  C.SEGNI={};Object.values(C.SCENE).forEach(sc=>(sc.scelte||[]).forEach(o=>{
   ['ok','ko'].forEach(k=>{const e=o[k];if(!e||typeof e!=='object')return;
@@ -29,6 +46,7 @@ C.carica=(src)=>{
    if(typeof e.togliSegno==='string')C.SEGNI[e.togliSegno]=1;});}));
  if(LUC)LUC.segni().forEach(s=>C.SEGNI[s]=1);
  const ESV=node?require('./content/esplora_v2.js'):root.SQ_ESPLORA_V2;if(ESV)ESV.segni().forEach(s=>C.SEGNI[s]=1);
+ C.SEGNI.c21_ilwen_salvata=1; /* nessuna scena lo dà più (Ilwen muore sempre), ma le partite vecchie ce l'hanno */
  const V=src.SQ_VAULT||null;
  C.VAULT={capitoli:(V&&V.capitoli)||[],scene:{},finali:(V&&V.finali)||[],eventi:(V&&V.eventi)||[],segni:(V&&V.segni)||[],personaggi:(V&&V.personaggi)||[],strati:(V&&V.strati)||[]};
  (V&&V.scene||[]).forEach(sc=>{C.VAULT.scene[sc.id]=sc});
@@ -74,6 +92,26 @@ C.scelte=(S,sc)=>{if(sc&&S.c.soglia===sc.id&&sc.dentro&&!C.gioco(S))return[{t:sc
    Un capitolo può avere versioni:[{apertura,chiave,boss,chiusura,sinossi,...}]; una scena testi:["…","…"]. */
 const hash=(str)=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 C.cap=(S,i)=>{const b=C.CAP[i];if(!b)return b;const v=b.versioni;if(!v||!v.length)return b;const k=(S.c.estr&&S.c.estr['v_'+b.id])|0;return k?{...b,...v[k-1]}:b};
+// Un solo ritrovamento comune. La lettura personale si ricava dall'origine.
+const lettureCrepa={
+ archivista:'Un profilo umano. Lo stesso tratto ricorre sui registri quando si cancella un nome.',
+ cacciatore:'La traccia finisce sul soffitto, proprio sopra i piedi di chi vi parlava.',
+ chirurgo:'La fessura si stringe e si allarga al ritmo di un polso.',
+ esule:'A Iluen si incideva quel segno sulla soglia per chi moriva lontano da casa.',
+ sangue:'Da bambino hai sentito dire che i Morrel inchiodavano le ombre sotto le scale.',
+ predone:'Dietro il muro suona vuoto. Il vuoto si sposta quando cambi gradino.'
+};
+C.puoIndagareCrepa=s=>{
+ const c=s.c;
+ return !!(c?.fase==='scena'&&c.scena==='c01_scale'&&c.esito?.da===c.scena&&c.esito.ok&&c.segni?.c01_uomo_senza_ombra&&!c.crepa);
+};
+C.indizioCrepa=(s,p)=>{
+ const nota=s?.c?.crepa;if(!nota)return null;
+ const bg=p?.background,condivise=nota.condivise;
+ return {comune:'Sfiorate la crepa. La polvere si stacca dal muro e cade verso l’alto.',
+  personale:Object.prototype.hasOwnProperty.call(lettureCrepa,bg)&&!condivise.includes(bg)?lettureCrepa[bg]:null,
+  pubbliche:condivise.map(k=>lettureCrepa[k]).filter(Boolean)};
+};
 C.scena=S=>{const sc0=C.SCENE[S.c.scena];if(!sc0)return sc0;
  const k=sc0.testi&&sc0.testi.length?hash((S.c.seme||0)+':'+sc0.id)%(sc0.testi.length+1):0,sc=k?{...sc0,testo:sc0.testi[k-1]}:sc0;
  if(sc0.dono)return scenaDono(S,sc0);
@@ -81,7 +119,9 @@ C.scena=S=>{const sc0=C.SCENE[S.c.scena];if(!sc0)return sc0;
  /* v2: le scelte passate tornano nel testo (js/content/conseguenze_v2.js) */
  const testo=CONS?CONS.testoScena(sc,r=>C.requisito(S,r)):sc.testo;
  const segue=(sc.seguiti||[]).filter(x=>C.requisito(S,x.req)).map(x=>x.testo),e=sc.sfondo&&eroe(S);
- const tutto=[testo,...segue,...(e?[`Decide ${e.nome}.`]:[])].join('\n\n');
+ const richiamo=sc.id==='c24_maschera'&&S.c.crepa&&S.c.segni.c01_uomo_senza_ombra?
+  'Sul bordo della maschera la polvere risale. Come sulle scale di Haldrim.':'';
+ const tutto=[...(richiamo?[richiamo]:[]),testo,...segue,...(e?[`Decide ${e.nome}.`]:[])].join('\n\n');
  return tutto===sc.testo?sc:{...sc,testo:tutto}};
 /* Reperto lasciato da un capo: il tavolo decide chi lo porta, o se lasciarlo dov'è (js/content/reperti_v2.js). */
 function scenaDono(S,sc){
@@ -108,12 +148,21 @@ C.testo=(S,t)=>String(t||'').replace(/\{(archivista|cacciatore|chirurgo|esule|sa
 /* ---------- effetti ---------- */
 function applicaEffetti(S,e,p){
  const c=S.c,out=[];if(!e)return '';
+ if(e.viaHaldrim&&c.cap===0&&!c.viaHaldrim&&['haldrim_grata','haldrim_uscite'].includes(c.scena)){
+  c.viaHaldrim=e.viaHaldrim;
+  for(const pg of _.nonMorti(S)){
+   if(c.viaHaldrim==='alto')pg.scorza=Math.max(pg.scorza||0,4);
+   if(c.viaHaldrim==='scolo')pg.scaglie=(pg.scaglie||0)+1;
+  }
+ }
  const tgt=e.tutti?membri(S):[p].filter(Boolean);
  tgt.forEach(x=>{if(e.hp){if(e.hp>0)_.cura(x,e.hp);else if(!e.evitato||x.hp>1)_.ferisci(S,x,e.evitato?Math.min(-e.hp,x.hp-1):-e.hp)}if(e.eco)_.eco(S,x,e.eco);if(e.lumite)_.lumite(x,e.lumite);if(e.xp)_.daiXp(S,x,e.xp)});
  if(e.hp)out.push((e.hp>0?'+':'')+e.hp+' vita');if(e.eco)out.push(SQ.testoMente(tgt[0]||membri(S)[0],e.eco));if(e.lumite)out.push((e.lumite>0?'+':'')+e.lumite+' lumite');if(e.xp)out.push('+'+e.xp+' XP');
  if(e.togliStigma){const con=membri(S).filter(x=>(x.stigmi||[]).length);con.forEach(x=>{x.stigmi=[]});if(con.length)out.push('Stigma cancellato')}
  if(e.tutti&&out.length)out[out.length-1]+=' a tutti';
  if(e.oggetto&&p){const it=e.oggetto==='caso'?_.oggettoCasuale(S.strato,0,p.v5e):e.oggetto==='raro'?_.oggettoCasuale(S.strato,1,p.v5e):OGGETTI[e.oggetto]?e.oggetto:null;if(it){if(OGGETTI[it].tipo==='speciale'&&p.v5e)out.push(OGGETTI[it].n+(SP5().trovata(p,it)?' (già in uso)':' (nello zaino)'));else{p.zaino.push(it);out.push(OGGETTI[it].n)}}}
+ if(e.segno==='c07_sanita_persa'&&!c.segni[e.segno]){const t=(node?require('./dnd5e/nomi5e.js'):root.SQ_NOMI5E).vuoto(S,p);if(t)out.push(t)}
+ if(p&&/^c24_(nome_|varco_|sigillo_pietra|tutti)/.test(e.segno||''))c.decide=p.id; /* il finale guarda la posizione di chi ha deciso */
  if(e.segno)c.segni[e.segno]=1;(e.segni||[]).forEach(s=>c.segni[s]=1);if(e.togliSegno)delete c.segni[e.togliSegno];
  if(e.png?.id){c.png[e.png.id]=(c.png[e.png.id]||0)+(e.png.rel||0)}
  return out.join(', ');
@@ -385,7 +434,15 @@ function ritrovamento(S){
  /* prima chi ha ricevuto meno: ogni arma di classe o di razza ha il suo destinatario */
  const quante=p=>Object.keys(t.viste).filter(id=>d(id)&&d(id).rar<4&&SP.adatto(p,id)).length;
  const meno=id=>Math.min(...m.filter(p=>SP.adatto(p,id)).map(quante));
- const di=r=>mancano.filter(id=>d(id).rar===r).sort((a,b)=>meno(a)-meno(b))[0];
+ const di=r=>{
+  const candidati=mancano.filter(id=>d(id).rar===r);
+  if(!candidati.length)return;
+  const minimo=Math.min(...candidati.map(meno));
+  const pari=candidati.filter(id=>meno(id)===minimo);
+  if(pari.length===1||!Number.isSafeInteger(c.seme))return pari[0];
+  const chiave=[c.seme,'bottino',c.cap,t.cap[c.cap]||0,r].join(':');
+  return pari.sort()[hash(chiave)%pari.length];
+ };
  const id=tutte.find(k=>d(k).posto==='arma'&&d(k).strato===S.strato)||di(2)
   ||tutte.find(k=>d(k).rar===4&&d(k).posto!=='arma'&&d(k).strato<=S.strato&&qualcuno(p=>SP.adatto(p,k)))||di(3)
   ||tutte.find(k=>d(k).rar===4&&d(k).posto!=='arma'&&d(k).strato<=S.strato&&qualcuno(p=>SP.saUsare(p,k)))
@@ -430,6 +487,9 @@ function intermezzo(S){
 }
 function fineCapitolo(S){
  const c=S.c,cap=C.cap(S,c.cap);
+ if(c.cap===0&&C.SCENE.haldrim_uscite&&!c.viaHaldrim&&membri(S).length&&membri(S).every(p=>p.v5e)){
+  return vaiA(S,'haldrim_uscite');
+ }
  /* riepilogo del capitolo appena chiuso: la schermata tra i capitoli mostra questo, non il prossimo (niente anticipazioni) */
  c.ultimo={n:c.cap+1,titolo:cap?.titolo||'',scoperte:[...new Set((c.percorso||[]).map(id=>C.SCENE[id]?.log?.scoperto).filter(Boolean))].slice(0,8),
   caduti:Object.values(S.pgs||{}).filter(p=>S.membri.includes(p.id)&&p.stato==='morto').map(p=>p.nome)};
@@ -489,8 +549,9 @@ const MALUS_FOLLIA=-2;
 const extra5e=(p,k)=>(MENTALI.includes(k)&&(p.follieIndefinite||[]).length?MALUS_FOLLIA:0)+SQ.passiva(p,'eventi');
 /* chi conosce Individuazione del Magico sente la magia attorno a sé (magia5e.js, SEMPRE) */
 const fiutoMagico=(p,ab)=>['arcano','indagare','religione'].includes(ab)&&(p.incantesimi||[]).includes('individuazione_magico')?2:0;
+const fiutoFamiglio=(p,ab)=>p.famiglio||p.medaglia?((node?require('./campo5e.js'):root.SQ_CAMPO5E)?.fiuto?.(p,ab)||0):0;
 /* il segreto che si tace aiuta in un'abilità (content/confidenze_v2.js) */
-const extraAbilita=(p,ab)=>fiutoMagico(p,ab)+(CONF?CONF.bonus(p,ab):0);
+const extraAbilita=(p,ab)=>fiutoMagico(p,ab)+fiutoFamiglio(p,ab)+(CONF?CONF.bonus(p,ab):0);
 function bonus5e(D,p,abilita,stat5e){
  const k=statProva(D,abilita,stat5e),mod=Math.floor(((p.stats[k]||10)-10)/2);
  const pb=abilita&&Array.isArray(p.competenze)&&p.competenze.includes(abilita)?2+Math.floor(((p.livello||1)-1)/4):0;
@@ -639,9 +700,23 @@ C.applica=(S,a,ctx)=>{
  const c=S.c,p=a.pid?S.pgs[a.pid]:null,mio=p&&p.owner===ctx.dev;
  const r=(()=>{switch(a.type){
  /* nella stessa stanza bastano i suoni di un telefono: on = questo, altrimenti di nuovo tutti */
+ case 'indagaCrepa':
+ case 'condividiCrepa':{
+  if(!ctx.dev||!mio||!membri(S).includes(p))return 'Personaggio non disponibile';
+  if(a.type==='indagaCrepa'){
+   if(!C.puoIndagareCrepa(S))return 'La crepa non è accessibile';
+   c.crepa={condivise:[]};
+   _.log(S,'Le scale di Haldrim • Un nuovo indizio nel diario.','mst','');
+  }else{
+   if(!C.indizioCrepa(S,p)?.personale)return 'Nessuna nuova osservazione';
+   c.crepa.condivise.push(p.background);
+   _.log(S,'Condivide una lettura della crepa nel diario.','',p.nome);
+  }
+  return;
+ }
  case 'altoparlante':{if(!ctx.dev)return 'Telefono sconosciuto';S.altoparlante=a.on?ctx.dev:null;return}
  /* da = la scena in cui si è toccata la scelta: in tanti, un tocco arrivato tardi non deve valere per la scena dopo */
- case 'voto':{if(!mio||p.stato!=='ok')return 'Non puoi votare';if(a.da&&(a.da!==c.scena||c.esito))return 'Gli altri hanno già scelto';const v=C.votazione(S);if(!v||!['scena','strada','riposo'].includes(v.tipo))return 'Niente da votare';
+ case 'voto':{if(!mio||p.stato!=='ok'||!S.membri.includes(p.id))return 'Non puoi votare';if(a.da&&(a.da!==c.scena||c.esito))return 'Gli altri hanno già scelto';const v=C.votazione(S);if(!v||!['scena','strada','riposo'].includes(v.tipo))return 'Niente da votare';
   if(v.tipo==='scena'&&!C.scelte(S,C.scena(S)).some(o=>o.i===a.v))return 'Scelta non valida';
   if(v.tipo==='strada'&&!SQ.raggiungibili(S).includes(a.v))return 'Strada non valida';
   if(v.tipo==='riposo'&&![0,1].includes(a.v))return 'Scelta non valida';
@@ -653,7 +728,7 @@ C.applica=(S,a,ctx)=>{
   const q=[a.x,a.y].map(n=>typeof n==='number'&&isFinite(n)?Math.round(Math.max(-20,Math.min(140,n))*10)/10:null);if(q.includes(null))return 'Punto non valido';
   if(!c.passi||c.passi.scena!==c.scena)c.passi={scena:c.scena,p:{}};c.passi.p[p.id]=q;return}
  /* due persone premono «avanti» insieme: la seconda trova già fatto, e non è un errore */
- case 'avanti':{if(!mio)return 'Non tuo';if(c.fase!=='scena'||!c.esito)return 'nulla';const e=c.esito;
+ case 'avanti':{if(!mio||!S.membri.includes(p.id))return 'Non tuo';if(a.da!=null&&a.da!==c.scena)return 'nulla';if(c.fase!=='scena'||!c.esito)return 'nulla';const e=c.esito;
   if(Array.isArray(e.scontro)&&e.scontro.length){c.ritorno={cap:c.cap,scontro:e.scontro.map(String),variante:e.variante||null,vai:e.vai,volte:0,da:e.da||null,alleato:e.alleato||null};return avviaScontro(S)}
   if(e.mostro){c.dopo=e.vai;c.esito=null;c.scena=null;c.fase='gioco';const pool=Object.keys(SQ.D.MOSTRI).filter(k=>SQ.D.MOSTRI[k].s===S.strato&&!SQ.D.MOSTRI[k].elite);_.iniziaCombattimento(S,[[SQ.D.MOSTRI[e.mostro]?e.mostro:_.pick(pool)]],'evento');variante(S);return}
   return vaiA(S,e.vai)}
@@ -663,7 +738,12 @@ C.applica=(S,a,ctx)=>{
  case 'impugna5e':{if(!mio)return 'Non tuo';if(S.combat5e)return 'Nello scontro si cambia arma dai comandi';const e=MC5().tieni(p,a.id);return e||undefined}
  case 'vendi5e':{if(!mio)return 'Non tuo';if(c.fase!=='citta'||S.combat5e)return 'Si vende in città o al campo';const e=MC5().vendi(p,a.k);if(e)return e;
   _.log(S,`vende ${D5().ARMI[a.k.slice(5)].nome}: ${MC5().valore(a.k)} lumite.`,'',p.nome);return}
- case 'notte':{if(!mio)return 'Non tuo';const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E,r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
+ case 'notte':{
+  if(!mio)return 'Non tuo';
+  const CA=node?require('./campo5e.js'):root.SQ_CAMPO5E;
+  if((a.cap!=null||CA.richiedeCapitolo(a.id))&&a.cap!==c.cap)return 'Sosta conclusa';
+  const r=CA.scegli(S,p,a.id);if(r.errore)return r.errore;if(SQ.sanSync)membri(S).forEach(SQ.sanSync);_.log(S,r.testo,'',p.nome);return}
+ case 'medaglia':{if(!mio)return 'Non tuo';if(S.combat||S.combat5e)return 'Non durante uno scontro';const ME=node?require('./medaglioni5e.js'):root.SQ_MEDAGLIONI5E,e=ME.indossa(p,a.id??null);if(e)return e;_.log(S,a.id?`si mette al collo «${ME.TUTTI[a.id].n}».`:'si toglie il medaglione.','',p.nome);return}
  case 'racconta':{if(!mio||!CONF)return 'Non tuo';if(S.combat||S.combat5e&&!inCalma(S))return 'Non durante uno scontro';const e=CONF.racconta(S,p);if(e)return e;{const q=S.combat5e&&S.combat5e.scontro.creature[p.id];if(q&&Number.isFinite(q.san))q.san=Math.min(q.sanMax||100,q.san+CONF.SOLLIEVO)}SQ.sanSync&&SQ.sanSync(p);if(c.fase==='scena'&&!c.esito)c.spunto=c.scena;
   _.log(S,'racconta: «'+c.confidati[c.confidati.length-1].testo+'»','mst',p.nome);return}
  case 'identifica':case 'sciogli':{const RP=node?require('./dnd5e/reperti5e.js'):root.SQ_REPERTI5E,x=RP.DUBBI[a.item];if(!mio)return 'Non tuo';if(S.combat||S.combat5e&&!inCalma(S))return 'Non durante uno scontro';if(!x||!p.zaino.includes(a.item))return 'Non ce l\'hai';
