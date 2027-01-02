@@ -2679,10 +2679,10 @@
     }
 
     let ultimoTocco = null;
-    function handleTap(clientX, clientY) {
+    function handleTap(clientX, clientY, ora = performance.now()) {
       const nome = state.v4 ? nomeSotto(clientX, clientY) : null;
       if (nome) { if (state.dentro === nome) esci(); else entra(nome); return; }
-      const cell = casellaDa(clientX, clientY), ora = performance.now(), due = ultimoTocco && ora - ultimoTocco.ora < 340 && Math.hypot(clientX - ultimoTocco.x, clientY - ultimoTocco.y) < 26;
+      const cell = casellaDa(clientX, clientY), due = ultimoTocco && ora - ultimoTocco.ora < 340 && Math.hypot(clientX - ultimoTocco.x, clientY - ultimoTocco.y) < 26;
       ultimoTocco = due ? null : { ora, x: clientX, y: clientY };
       const utile = cell && (state.utili.mov.concat(state.utili.att).some((c) => c.x === cell.x && c.y === cell.y) || state.tokens.some((t) => t.x === cell.x && t.y === cell.y));
       if (due && state.v4 && !utile) { // due tocchi dove non c'è niente da fare: dentro la stanza, o di nuovo fuori
@@ -2850,7 +2850,7 @@
         // dalla lente si sceglie soltanto: non conferma mai un'azione già pronta
         const sel = state.utili.sel;
         if (!(sel && sel.x === mirata.x && sel.y === mirata.y)) scegliCella(mirata);
-      } else if (g && g.tipo === 'tocco') handleTap(g.x, g.y);
+      } else if (g && g.tipo === 'tocco') handleTap(g.x, g.y, e.timeStamp); // l’ora del dito, non del disegno: un telefono lento non perde il doppio tocco
     }
 
     function onPointerCancel(e) {

@@ -40,14 +40,15 @@
   }
 
   /* si costruisce come se si fosse davanti al bordo nord: a = lungo il bordo, f = quanto in fuori */
-  function voltato(c, x, z, verso) {
+  function voltato(c, x, z, verso, ricco = true) {
+    let n = 0; // sul telefono una foglia su due, più grande: la chioma resta piena e pesa la metà
     const P = { n: (a, f) => [x + a, z - f], s: (a, f) => [x + a, z + f], o: (a, f) => [x - f, z + a], e: (a, f) => [x + f, z + a] }[verso], g = verso === 'o' || verso === 'e' ? Math.PI / 2 : 0;
     const q = ([a, y, f]) => { const [X, Z] = P(a, f); return [X, y, Z]; };
     return {
       blocco: (a, y, f, l, h, p, t, r = 0, s = 0.03) => { const [X, Z] = P(a, f); c.blocco(X, y, Z, l, h, p, t, g + r, s); },
       ramo: (da, a, ra, rb, t) => c.ramo(q(da), q(a), ra, rb, t),
       palla: (a, y, f, r, t, alta) => { const [X, Z] = P(a, f); c.palla(X, y, Z, r, t, alta); },
-      foglia: (a, y, f, l, giro, cade, t) => { const [X, Z] = P(a, f); c.foglia(X, y, Z, l, giro, cade, t); },
+      foglia: (a, y, f, l, giro, cade, t) => { if (!ricco && n++ % 2) return; const [X, Z] = P(a, f); c.foglia(X, y, Z, ricco ? l : l * 1.35, giro, cade, t); },
       acceso: (n, fa) => { const era = c.acceso; c.acceso = n; fa(); c.acceso = era; }
     };
   }
@@ -145,17 +146,17 @@
     }
   };
   /* tutto il giro di fuori del lato `verso` nella casella (x,y); torna false se lì c'è il muro di una stanza chiusa */
-  function cinta(c, T, mappa, l, x, y, verso, r) {
+  function cinta(c, T, mappa, l, x, y, verso, r, ricco) {
     const tipo = fuori(mappa, l, x, y); if (!tipo) return false;
     const X = x - (mappa.cols - 1) / 2, Z = y - (mappa.rows - 1) / 2, m = { n: [X, Z - 0.5], s: [X, Z + 0.5], o: [X - 0.5, Z], e: [X + 0.5, Z] }[verso];
-    CINTE[tipo](voltato(c, m[0], m[1], verso), T, r, verso === 's', verso === 'n' || verso === 's' ? x : y);
+    CINTE[tipo](voltato(c, m[0], m[1], verso, ricco), T, r, verso === 's', verso === 'n' || verso === 's' ? x : y);
     return true;
   }
-  function confine(c, T, mappa, x, y, r) {
+  function confine(c, T, mappa, x, y, r, ricco) {
     const tipo = bordo(mappa, x, y); if (!tipo) return false;
     const muro = (i, j) => { const k = cella(mappa.stanze, x + i, y + j); return k === undefined || !eStanza(k); };
     const inPiedi = !(muro(-1, 0) || muro(1, 0)) && (muro(0, -1) || muro(0, 1));
-    CONFINI[tipo](voltato(c, x - (mappa.cols - 1) / 2, y - (mappa.rows - 1) / 2, inPiedi ? 'e' : 's'), T, r);
+    CONFINI[tipo](voltato(c, x - (mappa.cols - 1) / 2, y - (mappa.rows - 1) / 2, inPiedi ? 'e' : 's', ricco), T, r);
     return true;
   }
 

@@ -45,10 +45,26 @@
     const n = 4 + Math.floor(r() * 2), R = 1.15;
     for (let k = 0; k < n; k++) { const a = k * 0.2, f = R * (1 - Math.cos(a)), u = R * Math.sin(a), s = 0.17 - k * 0.008; c.blocco(x + dx * (0.1 + f), y + u, z + dz * (0.1 + f), dx ? 0.2 : s, 0.25, dz ? 0.2 : s, k % 2 ? T.PIETRA : T.PIETRA2, 0, 0.035); }
   }
-  /* la roccia in cui è scavato: lastre larghe e storte, scure, che si perdono nel nero */
-  const scheggia = (c, T, x, z, l, h, r, t) => c.blocco(x, 0, z, l, h, l * (0.55 + r() * 0.3), t, (r() - 0.5) * 0.9, l * 0.16);
+  /* la roccia in cui è scavato: una superficie sola, spezzata, che parte dalla cima del muro e sale verso il buio.
+     L'altezza dipende solo dal punto, così due caselle vicine combaciano */
+  const caso = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
+  function roccia(c, T, mx, mz, dx, dz, alto, passi, scende) {
+    const su = 0.5, fuori = [0.1, 0.5, 1, 1.6, 2.4, 3.3].slice(0, passi + 1);
+    const P = (a, i) => {
+      const f = fuori[i], h = alto - scende * a, x = mx + (dx ? dx * f : a), z = mz + (dz ? dz * f : a), gx = Math.round(x * 2), gz = Math.round(z * 2), q = caso(gx, gz);
+      return [x + (i ? (caso(gz, gx) - 0.5) * 0.3 : 0), i ? Math.max(0.1, h - 0.22 + f * 0.24 * (0.4 + q) + (q - 0.5) * 0.55) : h - 0.16, z + (i ? (caso(gx + 9, gz) - 0.5) * 0.3 : 0)];
+    };
+    for (let i = 0; i < passi; i++) for (const a of [-0.5, 0]) {
+      const A = P(a, i), B = P(a + su, i), C = P(a + su, i + 1), D = P(a, i + 1);
+      for (const t of (i + a * 2) % 2 ? [[A, B, C], [A, C, D]] : [[A, B, D], [B, C, D]]) {
+        const u = [0, 1, 2].map((k) => t[1][k] - t[0][k]), v = [0, 1, 2].map((k) => t[2][k] - t[0][k]); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], m = Math.hypot(...n) || 1, giu = n[1] < 0;
+        n = n.map((k) => (giu ? -k : k) / m); const [p, q, r] = giu ? [t[0], t[2], t[1]] : t;
+        c.faccia([p, q, r, r], n, i < 2 ? T.PIETRA2 : T.CIMA);
+      }
+    }
+  }
   /* il muro che gira attorno e la roccia dietro. i: numero della casella lungo il lato; h: quanto è alto lì */
-  function esterno(c, T, x, z, verso, h, r, i, spesso, ricco) {
+  function esterno(c, T, x, z, verso, h, r, i, spesso, ricco, scende = 0) {
     const dx = { o: -1, e: 1 }[verso] || 0, dz = { n: -1, s: 1 }[verso] || 0, mx = x + dx * (0.5 + spesso / 2), mz = z + dz * (0.5 + spesso / 2), l = dx ? spesso : 1, p = dz ? spesso : 1;
     if (verso === 's') { for (let k = 0; k < 2; k++) c.blocco(mx - 0.25 + k * 0.5, 0, mz, 0.48, 0.1 + r() * 0.09, spesso * (0.9 + r() * 0.3), r() < 0.5 ? T.PIETRA : T.PIETRA2, (r() - 0.5) * 0.08, 0.04); return; }
     c.blocco(mx, 0, mz, l, h - 0.1, p, T.PIETRA2, 0, 0);
@@ -58,9 +74,7 @@
       c.blocco(x + dx * 0.47, 0, z + dz * 0.47, dx ? 0.16 : 0.3, h + 0.04, dz ? 0.16 : 0.3, T.PIETRA, 0, 0.04); c.blocco(x + dx * 0.44, h - 0.12, z + dz * 0.44, dx ? 0.26 : 0.42, 0.13, dz ? 0.26 : 0.42, T.PIETRA2, 0, 0.04);
       if (h > 1) costolone(c, T, x + dx * 0.5, h, z + dz * 0.5, -dx, -dz, r);
     }
-    for (const [f, su, t] of ricco ? [[0.5, -0.12, T.CIMA], [1.15, 0.2, T.NERO], [1.9, 0.5, T.NERO]] : [[0.5, -0.12, T.CIMA], [1.3, 0.3, T.NERO]]) {
-      const a = (r() - 0.5) * 0.3; scheggia(c, T, mx + (dx ? dx * f : a), mz + (dz ? dz * f : a), 1.15 + r() * 0.4, h * 0.85 + su + r() * 0.3, r, t);
-    }
+    roccia(c, T, mx, mz, dx, dz, h, ricco ? 5 : 3, scende);
   }
   const API = { faccia, pezzo, testa, pilastro, costolone, esterno };
   if (typeof module !== 'undefined') module.exports = API; else root.SQ_MURA = API;
