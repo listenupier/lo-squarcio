@@ -3,7 +3,7 @@
   'use strict';
 
   const TILE_SIZE = 1;
-  const CAMPO = 11;            // v4: apertura della telecamera, in gradi
+  const CAMPO = 24;            // v4: apertura della telecamera, in gradi
   /* ---------- animazioni leggere del tabellone (pure, testabili) ----------
      Entrate con ease-out; durate brevi; con "riduci movimento" niente onde né rimbalzi. */
   const ONDA_PASSO_MS = 90;    // ritardo per ogni passo di distanza dal personaggio
@@ -1969,6 +1969,12 @@
       mesh.frustumCulled = false; mesh.renderOrder = -0.95; // prima della tinta dei tappeti (-0.9) e dei bordi del movimento, che altrimenti restavano sotto il feltro
       mapGroup.add(mesh, E3().coperchi(THREE, mappa, l), E3().suoli(THREE, mappa, l, isMobile ? 48 : 72), E3().fuochi(THREE, mappa, l), ...E3().nomi(THREE, mappa, l, () => 0.94 - 2 * state.margini.sopra - (root.innerHeight < 560 && state.margini.sopra ? 0.3 : 0), () => E3().ingombri(mappa, state.tokens || [], state.luogo || l), () => 2 * state.margini.sinistra - 1, () => 1 - 2 * state.margini.destra));
       const cose = viva && mettiCoseVere(mappa, l);
+      // fuori dai luoghi aperti: acqua o nebbia fin dove si vede (js/esterni.js)
+      for (const [nome, d] of Object.entries(root.SQ_ESTERNI ? root.SQ_ESTERNI.distese(mappa, l) : {})) {
+        const acqua = new THREE.Mesh(root.SQ_TERRA4.geometriaSpecchio(THREE, mappa, 0, d), S4().vesteLiquido(THREE, S4().liquido(nome), { tempo: tempoLiquido, buio: state.buio, cols, rows, giro: state.giro, viva, quota: 0.03 }));
+        acqua.renderOrder = -1.8; acqua.frustumCulled = false;
+        mapGroup.add(acqua);
+      }
       return cose ? [mesh, cose] : [mesh];
     }
     /* i modelli veri delle cose: finché non sono arrivati restano i blocchi, poi la mappa si ridisegna una volta sola */

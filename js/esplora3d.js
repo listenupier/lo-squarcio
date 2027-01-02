@@ -5,6 +5,8 @@
   'use strict';
   const ALTO = 0.62;          // muri più bassi delle figure: dall'alto non coprono la fila dietro
   const SPESSO = 0.56;       // i muri fra due stanze: più sottili della casella, così il pavimento arriva fino al muro e la soglia unisce
+  const PARETE = 1.2;         // la parete di fondo: non ha nessuno dietro, può salire
+  const EST = () => (typeof module !== 'undefined' ? require('./esterni.js') : root.SQ_ESTERNI);
   const FUORI = 0.3;          // spessore del muro che gira attorno al luogo
   const LUOGHI = () => (typeof module !== 'undefined' ? require('./content/esplora_v2.js') : root.SQ_ESPLORA_V2).LUOGHI;
 
@@ -346,15 +348,16 @@
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const sale = [r(), r(), r(), r(), r()];
       if (camera(stanze, x, y) !== '#' || !nota(l, stanze, x, y)) continue;
+      if (EST().confine(c, TINTA, mappa, x, y, dado(mappa.id + 'aperto' + x + ',' + y))) continue;
       for (const [i, q] of pezziMuro(stanze, x, y).entries()) {
         c.blocco(X(x) + q.x, 0, Z(y) + q.z, q.l, ALTO - 0.1, q.p, PIETRA2, 0, 0);
         c.blocco(X(x) + q.x, ALTO - 0.1, Z(y) + q.z, q.l + (q.l > q.p ? -0.02 : 0.05), 0.1 + sale[i % 5] * 0.05, q.p + (q.p > q.l ? -0.02 : 0.05), CIMA, 0, 0.035);
       }
     }
     // il muro attorno: basso dalla parte di chi guarda
-    const giro = (x, y, mx, mz, largo, fondo, alto) => { if (nota(l, stanze, x, y)) c.blocco(mx, 0, mz, largo, alto * (0.94 + r() * 0.12), fondo, r() < 0.7 ? PIETRA : PIETRA2, 0, 0.035); };
-    for (let x = 0; x < cols; x++) { giro(x, 0, X(x), Z(0) - 0.5 - FUORI / 2, 0.985, FUORI, ALTO + 0.25); giro(x, rows - 1, X(x), Z(rows - 1) + 0.5 + FUORI / 2, 0.985, FUORI, 0.16); }
-    for (let y = 0; y < rows; y++) { giro(0, y, X(0) - 0.5 - FUORI / 2, Z(y), FUORI, 0.985, ALTO); giro(cols - 1, y, X(cols - 1) + 0.5 + FUORI / 2, Z(y), FUORI, 0.985, ALTO); }
+    const giro = (x, y, verso, mx, mz, largo, fondo, alto) => { const a = 0.94 + r() * 0.12, t = r(); if (nota(l, stanze, x, y) && !EST().cinta(c, TINTA, mappa, l, x, y, verso, dado(mappa.id + verso + x + ',' + y))) c.blocco(mx, 0, mz, largo, alto * a, fondo, t < 0.7 ? PIETRA : PIETRA2, 0, 0.035); };
+    for (let x = 0; x < cols; x++) { giro(x, 0, 'n', X(x), Z(0) - 0.5 - FUORI / 2, 0.985, FUORI, PARETE); giro(x, rows - 1, 's', X(x), Z(rows - 1) + 0.5 + FUORI / 2, 0.985, FUORI, 0.16); }
+    for (let y = 0; y < rows; y++) { giro(0, y, 'o', X(0) - 0.5 - FUORI / 2, Z(y), FUORI, 0.985, ALTO + 0.2); giro(cols - 1, y, 'e', X(cols - 1) + 0.5 + FUORI / 2, Z(y), FUORI, 0.985, ALTO + 0.2); }
     // porte: chiusa sbarra il vano, aperta sta contro lo stipite
     for (const p of l.porte) {
       if (!p.vista) continue;
@@ -393,6 +396,7 @@
       const q = lanterna(mappa, L, k);
       if (!q) continue;
       const x = X(q.x), z = Z(q.y) - 0.5 - (q.y ? (1 - SPESSO) / 2 : 0);
+      if (q.y ? EST().bordo(mappa, q.x, q.y - 1) : EST().fuori(mappa, l, q.x, 0)) c.ramo([x, 0, z + 0.06], [x, 0.56, z + 0.06], 0.045, 0.035, LEGNO2);
       c.blocco(x, 0.3, z + 0.05, 0.1, 0.24, 0.08, FERRO, 0, 0.01); c.blocco(x, 0.5, z + 0.14, 0.05, 0.05, 0.22, FERRO, 0, 0.01);
       c.blocco(x, 0.5, z + 0.2, 0.2, 0.05, 0.2, FERRO, 0, 0.02);
       c.acceso = (l.buie || []).includes(k) ? 0 : 255; c.blocco(x, 0.55, z + 0.2, 0.13, 0.17, 0.13, CARTA, 0, 0.03); c.acceso = 0;
@@ -413,12 +417,12 @@
       if (S) for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         if (camera(stanze, x, y) !== k || celle[y][x] || cose.has(x + ',' + y)) continue;
         const X = x - (cols - 1) / 2, su = camera(stanze, x, y - 1), Zm = y - (rows - 1) / 2 - 0.5 - (y ? rientro : 0);
-        if ((y === 0 || su === '#') && !(lume && lume.x === x && lume.y === y)) {
-          V.PEZZI[S.muro[n++ % S.muro.length]](c, TINTA, { x: X, z: Zm, h: y ? ALTO : ALTO + 0.2, r, luce });
+        if ((y === 0 ? !EST().fuori(mappa, l, x, 0) : su === '#' && !EST().bordo(mappa, x, y - 1)) && !(lume && lume.x === x && lume.y === y)) {
+          V.PEZZI[S.muro[n++ % S.muro.length]](c, TINTA, { x: X, z: Zm, h: y ? ALTO : PARETE - 0.1, r, luce });
           if (r() < 0.4) V.PIEDI[S.terra](c, TINTA, X, Zm + 0.1, r);
         }
         // i fianchi: lo stesso pezzo girato, uno sì e uno no
-        for (const g of [-1, 1]) if ((x + g < 0 || x + g >= cols || camera(stanze, x + g, y) === '#') && ((x + y) % 2 || S.fianco === 'pannelli')) {
+        for (const g of [-1, 1]) if ((x + g < 0 || x + g >= cols ? !EST().fuori(mappa, l, x, y) : camera(stanze, x + g, y) === '#' && !EST().bordo(mappa, x + g, y)) && ((x + y) % 2 || S.fianco === 'pannelli')) {
           const fuori = x + g < 0 || x + g >= cols, xm = X + g * (0.5 + (fuori ? 0 : rientro)), da = c.pos.length;
           V.PEZZI[S.fianco](c, TINTA, { x: 0, z: 0, h: ALTO, r, luce });
           for (let i = da; i < c.pos.length; i += 3) { // da «davanti al muro di fondo» a «davanti al fianco»
@@ -449,12 +453,23 @@
       // sul bordo il nero copre anche il muro di fuori
       piano(x - mx - (x ? 0 : f), y - mz - (y ? 0 : f), x + 1 - mx + (x === cols - 1 ? f : 0), y + 1 - mz + (y === rows - 1 ? f : 0), basso);
     }
-    piano(-mx - M, -mz - M, mx + M, -mz - f, basso); piano(-mx - M, mz + f, mx + M, mz + M, basso);
-    piano(-mx - M, -mz - f, -mx - f, mz + f, basso); piano(mx + f, -mz - f, mx + M, mz + f, basso);
+    const E = EST(), ap = E.aperto(mappa), A = ap ? E.ANELLO : 0, fx = ap ? A : f;
+    piano(-mx - M, -mz - M, mx + M, -mz - fx, basso); piano(-mx - M, mz + fx, mx + M, mz + M, basso);
+    piano(-mx - M, -mz - fx, -mx - fx, mz + fx, basso); piano(mx + fx, -mz - fx, mx + M, mz + fx, basso);
+    const tinte = new Array(pos.length / 3).fill(1);
+    if (ap) { // all'aperto il nero si dirada: dove il mondo si vede, sfuma in lontananza
+      const V = E.velo(mappa, l), bordo = (i, j) => { const x = i - A, y = j - A; return [x === 0 && y >= 0 && y <= rows && V.a[j * V.w + i] >= 1 ? -mx - f : x === cols && y >= 0 && y <= rows && V.a[j * V.w + i] >= 1 ? mx + f : x - mx, y === 0 && x >= 0 && x <= cols && V.a[j * V.w + i] >= 1 ? -mz - f : y === rows && x >= 0 && x <= cols && V.a[j * V.w + i] >= 1 ? mz + f : y - mz]; };
+      for (let j = 0; j < V.h - 1; j++) for (let i = 0; i < V.w - 1; i++) {
+        if (i >= A && i < A + cols && j >= A && j < A + rows) continue;
+        const v = pos.length / 3; for (const [p, q] of [[0, 1], [1, 1], [1, 0], [0, 0]]) { const [x, z] = bordo(i + p, j + q); pos.push(x, 0.045, z); tinte.push(V.a[(j + q) * V.w + i + p]); }
+        ind.push(v, v + 1, v + 2, v, v + 2, v + 3);
+      }
+    }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(tinte.flatMap((a) => [1, 1, 1, a]), 4));
     g.setIndex(ind);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x050506 }));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x050506, vertexColors: true, transparent: ap, depthWrite: !ap }));
     m.frustumCulled = false;
     m.renderOrder = -1;
     return m;
@@ -538,7 +553,7 @@
       // ombra ai piedi dei muri: quelli interni e quello che gira attorno al luogo
       g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = u * 0.36; g.fillStyle = '#000';
       for (const q of muri) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
-      for (const q of [[-u, -u, (cols + 2) * u, u], [-u, rows * u, (cols + 2) * u, u], [-u, 0, u, rows * u], [cols * u, 0, u, rows * u]]) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
+      if (!EST().di(mappa)[k]) for (const q of [[-u, -u, (cols + 2) * u, u], [-u, rows * u, (cols + 2) * u, u], [-u, 0, u, rows * u], [cols * u, 0, u, rows * u]]) g.fillRect(q[0] - X * u, q[1] - Y * u, q[2], q[3]);
       g.shadowBlur = 0; g.shadowColor = 'transparent';
       if ((l.buie || []).includes(k)) { g.fillStyle = 'rgba(6,8,16,.74)'; g.fillRect(0, 0, w, h); }
       else if (L.corno) for (const q of (L.arredi || []).filter((o) => o.forma === 'lampione' && camera(stanze, o.x, o.y) === k)) { // fin dove una lampada tiene lontano il richiamo
@@ -566,7 +581,7 @@
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       if (!nota(l, stanze, x, y)) continue;
       piano(x, y, 1, 1, 0.012);
-      if (camera(stanze, x, y) === '#') for (const q of pezziMuro(stanze, x, y)) piano(x + 0.5 + q.x - q.l / 2, y + 0.5 + q.z - q.p / 2, q.l, q.p, ALTO + 0.06, true);
+      if (camera(stanze, x, y) === '#' && !EST().bordo(mappa, x, y)) for (const q of pezziMuro(stanze, x, y)) piano(x + 0.5 + q.x - q.l / 2, y + 0.5 + q.z - q.p / 2, q.l, q.p, ALTO + 0.06, true);
     }
     const g = new THREE.BufferGeometry(), tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
