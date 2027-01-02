@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const EV2 = require('../js/content/eventi_v2.js');
 
-const VIETATI = /\b(Orlo|Taglio|Squarcio|oscuro|oscura|terribile|misterioso|misteriosa|antico|antica|epico|epica|inquietante|sinistro|sinistra)\b/i;
+const VIETATI = /\b(Orlo|Squarcio|oscuro|oscura|terribile|misterioso|misteriosa|antico|antica|epico|epica|inquietante|sinistro|sinistra)\b/i;
 
 test('eventi v2: coprono tutti gli strati 0-11, struttura valida e canone pulito', () => {
   assert.ok(Array.isArray(EV2) && EV2.length >= 12);

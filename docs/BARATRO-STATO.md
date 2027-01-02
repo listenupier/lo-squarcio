@@ -1,6 +1,6 @@
 # Il Baratro: stato e registro dei requisiti
 Punto di ripresa, unico registro. Mandato: `docs/MASTERPLAN.md` (2 gennaio 2027). Aggiornato: 2 gennaio 2027.
-Decisioni che valgono sopra il mandato: in `CLAUDE.md`.
+Canone, regole, decisioni e proposte: `docs/fonte-di-verita/README.md`. Decisioni che valgono sopra il mandato: in `CLAUDE.md`.
 
 ## Ultima versione verificata
 - **012 Medaglioni** di Codex (`d68771f`, albero identico all'originale), unita su `dnd5e-merge` il 2 gennaio. Contiene tutto il lavoro di Codex dalla 004 alla 011. Prove 2121 su 2121, contenuti 0 errori e 34 avvisi, capitolo 1 rigiocato a tocchi da uno e da tre telefoni simulati.
@@ -13,6 +13,7 @@ Decisioni che valgono sopra il mandato: in `CLAUDE.md`.
 | Mappa 3D di Haldrim rifatta (scala, geometria, luce, zoom, luoghi aperti) | thread della mappa; sono suoi `board3d`, `scena4`, `luce4`, `materiali4`, `esplora3d`, `arredi-stanze`, `veste-stanze`, `css/scontro-v4.css` | in corso |
 | Ordine dei turni a caso e tempo per turno (Pietro, 29 dicembre) | direzione | bozza su `claude/project-thread-fzjdmq` |
 | Capitolo 6 a stanze | direzione | bozza sullo stesso ramo |
+| Fedeltà alla storia approvata (elenco in `fonte-di-verita/02`) | direzione | prossimo lavoro |
 | Capitoli 10-24 a stanze | direzione | da fare |
 
 ## Problemi aperti conosciuti

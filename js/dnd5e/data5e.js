@@ -696,7 +696,7 @@ const STRATI_LUCE=[
  {strato:5,nome:'Selvane',luce:'buio'},
  {strato:6,nome:'Noruun',luce:'buio'},
  {strato:7,nome:'Thessalor',luce:'buio'},
- {strato:8,nome:"L'Ergastolo",luce:'buio'},
+ {strato:8,nome:'Xhorneth',luce:'buio'},
  {strato:9,nome:'Aumeril',luce:'buio_eco'},
  {strato:10,nome:'Dhurgaal',luce:'buio_eco'},
  {strato:11,nome:'Il Baratro',luce:'buio_eco'}
