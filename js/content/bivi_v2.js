@@ -159,7 +159,7 @@ const SCENE=[
     ok:{testo:'Si stacca bene, a scaglie. Riempite due borse prima che Vael capisca il rumore. Vi guarda le mani. Una di quelle righe, dice, non l\'aveva ancora letta.',lumite:120,eco:3,segno:'c19_vael_al_muro',scontro:['lisaeu'],vai:'fine_capitolo'}}]},
  /* il tradimento di Ysmera (approvato: «mente per necessità, aiuta e tradisce; la scelta del gruppo decide»): che cosa ha venduto dipende dal nome chiesto al 4, che cosa farà da questa scelta */
  {id:'c16_foglio',img:'sfondo_08',cap:'c16',titolo:'Un punto in più',vis:'mappa',
-  testo:'Sul primo gradino c\'è Ysmera, con la cartella chiusa sulle ginocchia. «I Ceneri sono arrivati prima di voi», dice. «Sapevano il giorno e la scala. Gliel\'ho detto io.» Non abbassa la voce. «Mi hanno trovata a Corvenne. Volevano un punto sulla mappa, o i miei quaranta nomi nel forno. Ho dato il punto.» Tende la cartella verso di voi, e aspetta.',
+  testo:'Sul primo gradino c\'è Ysmera, con la cartella chiusa sulle ginocchia. «I Ceneri sono arrivati prima di voi», dice. «Sapevano il giorno e la scala. Gliel\'ho detto io.» Non abbassa la voce. «Mi hanno trovata a Corvenne. Volevano un punto sulla mappa, o la mia cartella nel forno. Ho dato il punto.» Tende la cartella verso di voi, e aspetta.',
   scelte:[
    {t:'Tenetela con voi, sapendolo',prova:null,
     ok:{testo:'Si alza da sola, appoggiandosi alla canna. «Allora ve ne dico un\'altra», fa. «Aspettano anche a Xhorneth. Vi farò passare da dove non c\'è nessun punto.»',eco:1,segno:'c16_ysmera_tenuta',vai:'fine_capitolo'}},

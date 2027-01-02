@@ -41,7 +41,7 @@ Codex e Claude li hanno costruiti fra il 30 dicembre e il 2 gennaio. **Pietro ha
 | Notte al campo | una scelta per eroe; Alambicco, Banco delle rune, Forgia, Cucina | `js/campo5e.js` |
 | Ricette | 12 reperti di lavorazione, 4 strumenti, scorte a 1 scaglia più lumite; 8 ricette legate a una scelta fatta | `js/campo5e.js` |
 | Patti | guardiano, fame, nome bruciato, Ritmo di Ilwen; contatore **Debito** 0-100; purificare −8 per scaglia | `js/campo5e.js` |
-| Medaglioni | otto, uno al collo, metà prezzo con la scelta giusta. Valori in attesa della scheda del 2 gennaio | `js/medaglioni5e.js` |
+| Medaglioni | otto, uno al collo, metà prezzo con la scelta giusta. **APPROVATI** da Pietro il 2 gennaio 2027 | `js/medaglioni5e.js` |
 | Compagni | dieci personaggi, tre animali, tre evocazioni; arrivarci dalla storia non è mai stato provato | `js/campo5e.js` |
 | Codice | 47 pagine fra una campagna e l'altra, nessun bonus | `js/codice5e.js` |
 | Spedizioni | tre luoghi a testo, tredici carte, quattro classi, salvataggio a parte | `js/dnd5e/spedizione.js` |

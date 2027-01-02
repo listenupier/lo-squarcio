@@ -10,10 +10,10 @@ Canone, regole, decisioni e proposte: `docs/fonte-di-verita/README.md`. Decision
 | Lavoro | Chi | Stato |
 |---|---|---|
 | Otto medaglioni permanenti, riquadri della notte al campo | direzione | fatto, `js/medaglioni5e.js`, `css/campo.css` |
-| Mappa 3D di Haldrim rifatta (scala, geometria, luce, zoom, luoghi aperti) | thread della mappa; sono suoi `board3d`, `scena4`, `luce4`, `materiali4`, `esplora3d`, `arredi-stanze`, `veste-stanze`, `css/scontro-v4.css` | in corso |
+| Mappa 3D di Haldrim rifatta (scala, geometria, luce, zoom, luoghi aperti) | thread della mappa; sono suoi `board3d`, `scena4`, `luce4`, `materiali4`, `esplora3d`, `arredi-stanze`, `veste-stanze`, `css/scontro-v4.css` | primo pezzo unito (muri, esterni, zoom in tutte le stanze); in corso le sale più grandi |
 | Ordine dei turni a caso e tempo per turno (Pietro, 29 dicembre) | direzione | bozza su `claude/project-thread-fzjdmq` |
 | Capitolo 6 a stanze | direzione | bozza sullo stesso ramo |
-| Fedeltà alla storia approvata (elenco in `fonte-di-verita/02`) | direzione | prossimo lavoro |
+| Fedeltà alla storia approvata (elenco in `fonte-di-verita/02`) | direzione | fatti i punti 1-4 e mezzo 6; restano gli Antichi negli strati 5-8 e 11, la magia dai nomi, «chi si ricorda di te» |
 | Capitoli 10-24 a stanze | direzione | da fare |
 
 ## Problemi aperti conosciuti

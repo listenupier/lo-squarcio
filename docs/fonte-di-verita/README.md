@@ -27,8 +27,6 @@ Un file più recente non supera una decisione più recente. Una proposta di un'I
 ## Domande aperte
 | Domanda | Da quando | Intanto |
 |---|---|---|
-| Prigioniero (c5), rogo (c10) e morte di Ilwen (c21): fatti fissi o scelte? | 2 gennaio, scheda | il gioco resta com'è |
-| Gli otto medaglioni, con questi effetti? | 2 gennaio, scheda | non si pubblicano |
 | Ricette, patti e Debito, compagni, spedizioni: mai approvati | 2 gennaio | restano, segnati come proposte |
 | Quarantuno nomi di personaggi secondari | 14 dicembre | non compaiono nelle scene |
 | Volti 3D | 28 dicembre | bocciati quelli di oggi, nessuna soluzione scelta |

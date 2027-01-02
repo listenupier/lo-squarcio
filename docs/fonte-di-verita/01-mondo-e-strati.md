@@ -16,10 +16,10 @@ Fatti approvati salvo dove è scritto altro. Chi sa che cosa e quando: `../barat
 |---|---|---|
 | Caldrith Venn | mercante che ingaggia il gruppo, maschera di Nyarlathotep | si rivela al 16, offre al 20, si affronta al 24 |
 | Ysolde Marrenth, la Maestra | mentore, autrice del diario | muore al capitolo 2 per mano del Concilio |
-| Ilwen Marr | compagna di viaggio | muore per il sigillo al 21 (nel gioco è evitabile: domanda aperta) |
+| Ilwen Marr | compagna di viaggio | muore sempre per il sigillo al 21 (Pietro, 2 gennaio 2027); cambia solo se il suo nome viene ricordato |
 | Aldous Marr | fratello, tagliò la corda | il gruppo lo capisce al 3 |
 | Aldric Vael | Compagnia Grigia, creditore | riappare al 19 e chiede di aprire il Cancello |
-| Ysmera Tolle | Cenere ambigua: mente, aiuta e tradisce | MANCA il tradimento |
+| Ysmera Tolle | Cenere ambigua: mente, aiuta e tradisce | tradimento al 16 (`c16_foglio`): scena scritta da noi, da rileggere con Pietro |
 | Maelis Ornavane | archivista di Corvenne, offre il patto | può tradire al 16 |
 
 Santi del rito: Ilvane, Brond, Hael. Culti: Ymrathi, Selvani, Noruuni, Thessali. PROPOSTA: Edran Sole e Tessa Orvane, nomi nati nelle scene personali, e i 41 nomi secondari.

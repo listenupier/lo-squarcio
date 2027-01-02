@@ -35,4 +35,8 @@ Regole con data in `03-regole-e-sistemi.md`; arte in `05-arte-e-asset.md`; stori
 | vecchia vault da 18 capitoli, `docs/storia/bibbia.md` | 24 capitoli |
 
 ## Proposte mai approvate
-Medaglioni, ricette, patti e Debito, compagni, spedizioni, Codice, regole dei sei strati, tratti e armi uniche, valori delle abilità speciali, prezzi del Santuario, 41 nomi secondari, obiettivi del catalogo (120 armi, 90 difese, 150 magie, 80 accessori), «Notti storte». La vecchia bibbia lovecraftiana (effetti numerici degli Stigmi) è una fonte di idee, non canone. Il documento del 30 dicembre parla di «contratti approvati» senza dire da chi: non vale come approvazione. Lo scontro a zone di Codex è un prototipo scartato a favore delle stanze.
+Ricette, patti e Debito, compagni, spedizioni, Codice, regole dei sei strati, tratti e armi uniche, valori delle abilità speciali, prezzi del Santuario, 41 nomi secondari, obiettivi del catalogo (120 armi, 90 difese, 150 magie, 80 accessori), «Notti storte». La vecchia bibbia lovecraftiana (effetti numerici degli Stigmi) è una fonte di idee, non canone. Il documento del 30 dicembre parla di «contratti approvati» senza dire da chi: non vale come approvazione. Lo scontro a zone di Codex è un prototipo scartato a favore delle stanze.
+
+## 2 gennaio 2027, schede delle 12:42
+- «Ilwen muore, il resto si sceglie»: al 21 Ilwen muore sempre; prigioniero (5) e rogo (10) restano scelte.
+- «Sì, tienili così»: gli otto medaglioni, con questi effetti.
