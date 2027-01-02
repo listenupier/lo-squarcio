@@ -3,9 +3,10 @@
 Gioco di ruolo tattico dark fantasy cooperativo in italiano, a voce tra amici. Web app in HTML e JS statico, per PC e telefono **solo in orizzontale** (riferimento 844×390). Niente master umano: motore di regole deterministico ispirato a D&D 5e, più un Master IA facoltativo (Gemini). Mondo: Aldrenn, il Taglio, la lumite, 12 strati, 24 capitoli.
 
 ## Da dove si riparte
+0. `docs/fonte-di-verita/README.md`: che cosa è approvato, proposto, nel gioco, mancante. Si legge prima di toccare storia, regole o mappe. Non si inventano regole né canone: se manca qualcosa si cerca lì, poi in `docs/fonte-di-verita/fonti/` (Bibbia v0.1, provvisoria), poi si chiede a Pietro.
 1. `docs/BARATRO-STATO.md`: stato vero, problemi aperti, ultima versione verificata, prossima priorità. È l'unico registro: si aggiorna lì, non si aprono altri file di stato.
 2. `docs/MASTERPLAN.md`: mandato completo di Pietro (2 gennaio 2027). Dove contrasta, valgono le sue decisioni più recenti, elencate sotto.
-3. `docs/superpowers/plans/2026-12-30-espansioni.md`: espansioni approvate (ricette, patti, legami, spedizioni, catalogo).
+3. `docs/superpowers/plans/2026-12-30-espansioni.md`: espansioni (ricette, patti, legami, spedizioni, catalogo). Piano di Codex: contenuti e valori NON sono mai stati approvati da Pietro.
 4. Prima di ogni blocco di lavoro: `git fetch`, confronto con `origin/dnd5e-merge`. Codex può avere versioni sul PC di Pietro (`Documents\ChatGPT\dnd`) non ancora su GitHub: confrontare, mai sovrascrivere.
 I documenti più vecchi in `docs/` (handoff, AVANZAMENTO, PER-CLAUDE) sono storia: non descrivono lo stato di oggi.
 

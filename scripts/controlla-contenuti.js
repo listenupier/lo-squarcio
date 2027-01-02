@@ -22,7 +22,7 @@ function carica() {
 }
 
 const SPECIALI = ['continua', 'fine_capitolo', 'fine_campagna'];
-const VIETATE = /\b(Orlo|Taglio|Squarcio|terribile|misterios[oaie]|epic[oaie]|inquietant[ei])\b/;
+const VIETATE = /\b(Orlo|Squarcio|terribile|misterios[oaie]|epic[oaie]|inquietant[ei])\b/;
 const rami = (o) => [['ok', o.ok], ['ko', o.ko]].filter(([, e]) => e && typeof e === 'object');
 const segniDi = (e) => [e.segno, ...(e.segni || [])].filter((x) => typeof x === 'string');
 const elenco = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);

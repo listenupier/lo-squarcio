@@ -1,6 +1,6 @@
 # Canone di Il Baratro
 
-Una riga sola per ogni fatto. Se un altro documento dice il contrario, vale questo. Aggiornato il 24 dicembre 2026.
+Una riga sola per ogni fatto. Se un altro documento dice il contrario, vale questo. Aggiornato il 2 gennaio 2027. Il quadro completo è in `../fonte-di-verita/README.md`.
 
 **Stati.** *Approvato*: lo ha scelto Pietro. *Dedotto*: è già nel gioco, ma Pietro non lo ha mai scelto in modo esplicito. *Proposto*: scritto, non ancora nel gioco. *Contrasto*: due fonti dicono cose diverse. *Aperto*: nessuno lo ha deciso.
 
@@ -15,6 +15,8 @@ Una riga sola per ogni fatto. Se un altro documento dice il contrario, vale ques
 | La regia di tutto è di Nyarlathotep, sotto la maschera del mercante Caldrith Venn | Approvato | c16, c24 |
 | Sanità e Stigmi, al posto dell'Eco | Approvato | regole |
 | Il sangue dei Selvani toglie uno Stigma, e chi lo ha dato vi segue in sogno | Dedotto | c11 |
+| Le sei posizioni di partenza: due complici, due mercenari, un profeta, una vittima | Approvato | tono e storia, punto 25 |
+| Il Taglio è la condanna a scendere | Approvato (Bibbia v0.1) | non ancora nelle scene |
 | Chi cede un nome perde il ricordo di quella persona | Dedotto | c09 |
 
 ## I luoghi
@@ -46,6 +48,5 @@ Le illustrazioni dei capitoli 6-24 non esistono ancora. Le richieste vecchie in 
 | Numero dei culti che bruciano nomi | c09 li brucia per purificare, il Concilio per scaldare la città | Due motivi diversi, stesso danno al sigillo |
 
 ## Aperto
-- Le posizioni morali dei sei background sono state dedotte, non scelte da Pietro.
 - Quarantuno personaggi secondari hanno un nome proposto e mai approvato.
 - Che cosa succede ad Aldrenn quando la lumite finisce.
