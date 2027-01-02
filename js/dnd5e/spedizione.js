@@ -55,6 +55,42 @@ const Spedizione=(()=>{
    :(pari?'Le lame si aprono.':'Le lame si chiudono. Puoi schivare e preparare il prossimo colpo.')
   return [titolo,segno+' '+testo]
  }
+ // Una carta sostituisce la ricetta. I modificatori immediati sono già nel salvataggio.
+ const carte={
+  doppio:['La doppia firma','Raddoppia i punti se vinci. Perdi 4 Vita attuale e massima.',t=>{t.vita-=4;t.max-=4}],
+  uncino:['Il gancio cieco','+4 danni al primo attacco e +1 al riparo.',t=>t.riparo++],
+  contrappeso:['Il contrappeso','Ogni colpo fisico guadagna danni pari al tuo riparo più 1.'],
+  ruggine:['Ruggine viva','Gruvar perde 5 Vita. I suoi contrattacchi infliggono 1 danno in più.',t=>t.nemico-=5],
+  fango:['La mano nel fango','Recuperi 3 Vita. I tuoi attacchi infliggono 3 danni in più sotto metà Vita.',t=>t.vita=Math.min(t.max,t.vita+3)],
+  campana:['La campana vuota','+4 danni quando la catena risale.'],
+  rete:['La rete tesa','Riduci di 6 i danni del piatto in caduta.'],
+  sale:['Il sale dei morti','La zeppa infligge 10 danni invece di 5.'],
+  dogana:['Il dazio inverso','Perdi 2 Vita. Ottieni una scarica e +2 danni a ogni scarica.',t=>{t.vita-=2;t.cariche++}],
+  vimini:['La scala spezzata','+5 danni quando le lame sono aperte.'],
+  nido:['Il nido vuoto','Se hai meno di metà Vita, annulli i contrattacchi.'],
+  linfa:['Linfa rossa','Ogni scarto ti restituisce fino a 4 Vita.'],
+  forbici:['Le cesoie gemelle','Ogni scarto aggiunge 10 danni al prossimo attacco invece di 5.']
+ }
+ const coppie={ganci:['uncino','contrappeso'],scolo:['ruggine','fango'],funi:['campana','rete'],molo:['sale','dogana'],scala:['vimini','nido'],filari:['linfa','forbici']}
+ const percorsi={haldrim:['ganci','scolo'],vessarak:['funi','molo'],corvenne:['scala','filari']}
+ function offerte(s){
+  if(!percorsi[s.luogo??'haldrim']?.includes(s.via))return []
+  return [...coppie[s.via],'doppio']
+ }
+ function mazzo(s){
+  if(s.fase!=='banco'||s.lumite!==1||s.carta!==undefined)return []
+  return offerte(s).filter(id=>s.vita>(id==='doppio'?4:id==='dogana'?2:0)).map(id=>({id,nome:carte[id][0],nota:carte[id][1]}))
+ }
+ function incidi(s,id){
+  const c=mazzo(s).find(x=>x.id===id)
+  if(!c)throw Error('Carta non disponibile')
+  const t={...s,carta:id,lumite:0,fase:'alleato',codice:[...s.codice,c.nome]}
+  carte[id][2]?.(t)
+  return t
+ }
+ function punti(s){
+  return s.fase==='vittoria'?(100+10*(6-s.turno)+s.vita)*(s.carta==='doppio'?2:1):0
+ }
  function opzioni(s){
   const elenco=[]
   function voce(id,nome,nota,applica){elenco.push({id,nome,nota,applica})}
@@ -104,21 +140,30 @@ const Spedizione=(()=>{
    case 'lotta':{
     const pesante=s.turno%2===1
     const base=s.luogo==='vessarak'?(pesante?9:3):s.luogo==='corvenne'?(pesante?3:8):4+s.turno
-    const danno=s.scudo?0:Math.max(0,base-s.riparo)
+    const extra=s.carta==='ruggine'?1:s.carta==='rete'&&pesante?-6:0
+    const danno=s.scudo||(s.carta==='nido'&&2*s.vita<s.max)?0:Math.max(0,base+extra-s.riparo)
     if(s.turno<5&&!pesante&&s.luogo==='corvenne'){
-     voce('passo','Scarta fra le lame',(s.laccio?'3 danni. ':'')+'Eviti il colpo. Usi un turno e aggiungi 5 danni al prossimo attacco.',t=>{
-      t.turno++;t.slancio=5
+     const spinta=s.carta==='forbici'?10:5, cura=s.carta==='linfa'?Math.min(4,s.max-s.vita):0
+     voce('passo','Scarta fra le lame',(cura?'Recuperi '+cura+' Vita. ':'')+(s.laccio?'3 danni. ':'')+'Eviti il colpo. Usi un turno e aggiungi '+spinta+' danni al prossimo attacco.',t=>{
+      t.turno++;t.slancio=spinta;t.vita+=cura
       if(t.laccio){t.laccio=false;t.nemico=Math.max(0,t.nemico-3);if(!t.nemico)t.fase='vittoria'}
      })
     }
     if(pesante&&s.luogo==='vessarak'&&s.zeppa){
-     voce('zeppa','Blocca il piatto','5 danni senza contrattacco. Consumi la zeppa e un turno.',t=>{
-      t.zeppa=false;t.turno++;t.nemico=Math.max(0,t.nemico-5)
+     const urto=s.carta==='sale'?10:5
+     voce('zeppa','Blocca il piatto',urto+' danni senza contrattacco. Consumi la zeppa e un turno.',t=>{
+      t.zeppa=false;t.turno++;t.nemico=Math.max(0,t.nemico-urto)
       if(!t.nemico)t.fase='vittoria'
       else if(t.turno>=6)t.fase='sconfitta'
      })
     }
     function attacca(id,nome,n){
+     if(s.carta==='uncino'&&!s.turno)n+=4
+     if(s.carta==='contrappeso'&&id==='colpo')n+=1+s.riparo
+     if(s.carta==='fango'&&2*s.vita<s.max)n+=3
+     if(s.carta==='campana'&&!pesante)n+=4
+     if(s.carta==='dogana'&&id==='magia')n+=2
+     if(s.carta==='vimini'&&pesante)n+=5
      n+=(s.bonus||0)+(s.slancio||0)
      voce(id,nome,n+' danni'+(n>=s.nemico?' · decisivo':' · subisci '+danno),t=>{
       if(t.luogo)t.attaccato=true
@@ -163,8 +208,9 @@ const Spedizione=(()=>{
   const s=dati?.run
   if(s?.versione!==1||
    (s.luogo!==undefined&&!['vessarak','corvenne'].includes(s.luogo))||
+   (s.carta!==undefined&&(!offerte(s).includes(s.carta)||s.lumite!==0||!['alleato','prezzo','lotta','vittoria','sconfitta'].includes(s.fase)))||
    (s.attaccato!==undefined&&typeof s.attaccato!=='boolean')||
-   (s.slancio!==undefined&&(s.luogo!=='corvenne'||![0,5].includes(s.slancio)))||
+   (s.slancio!==undefined&&(s.luogo!=='corvenne'||![0,s.carta==='forbici'?10:5].includes(s.slancio)))||
    (s.zeppa!==undefined&&(s.via!=='molo'||s.luogo!=='vessarak'||typeof s.zeppa!=='boolean'))||
    (s.laccio!==undefined&&(s.via!=='filari'||s.luogo!=='corvenne'||typeof s.laccio!=='boolean'))||
    (s.fase==='lotta'&&(s.turno>=6||!s.vita||!s.nemico))||!Object.prototype.hasOwnProperty.call(scene,s.fase)||!Array.isArray(s.classi)||
@@ -175,6 +221,6 @@ const Spedizione=(()=>{
    (!['vittoria','sconfitta'].includes(s.fase)&&!opzioni(s).length))return null
   return {run:s,note:new Set(dati.note)}
  }
- return {parti,meta,luoghi,descrivi,nuova,opzioni,scegli,scene,classi,riprendi}
+ return {mazzo,incidi,punti,parti,meta,luoghi,descrivi,nuova,opzioni,scegli,scene,classi,riprendi}
 })()
 if(typeof module!=='undefined')module.exports=Spedizione
