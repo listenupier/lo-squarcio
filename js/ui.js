@@ -1431,12 +1431,20 @@ const barraB3D=()=>`<div class="b3d-barra"><div class="b3d-leg"><span><i class="
 /* fascia del gruppo e carta alleato (js/fascia-gruppo5e.js, js/carta-nemico5e.js): ritratto del PG e tocco = evidenza + carta */
 /* nella partita vera la creatura non porta con sé la scheda (ref): si prende dal gruppo */
 const schedaPg5e=id=>scontro5eAttivo()?.creature?.[id]?.ref||S()?.pgs?.[id]||null;
-function ritrattoPg5e(id){const al=scontro5eAttivo()?.creature?.[id];if(al?.volto)return `<img src="${esc(al.volto)}" alt="" decoding="async">`;if(al?.alleato)return al.img?`<span class="pg-wrap">${IMG.wrap(al.img,'','pg-slot',esc(al.nome))}</span>`:'';const p=schedaPg5e(id);const vd=imgVolto(p);if(vd)return vd;try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
+// Il primo attacco identifica anche i richiami salvati prima dei medaglioni.
+function sigilloEco5e(c){
+ if(!c?.evocatoda)return '';
+ const id=c.attacchi?.[0]?.id;
+ const nome=new Map([['segugio_cenere','segugio-di-cenere'],['vedetta_sale','vedetta-di-sale'],['guscio_ferro','guscio-di-ferro']]).get(id);
+ return nome?'art/icone/incantesimi/'+nome+'.svg':''
+}
+function ritrattoPg5e(id){const al=scontro5eAttivo()?.creature?.[id];const sigillo=sigilloEco5e(al);if(sigillo)return `<img src="${sigillo}" alt="" style="object-fit:contain;padding:5px">`;if(al?.volto)return `<img src="${esc(al.volto)}" alt="" decoding="async">`;if(al?.alleato)return al.img?`<span class="pg-wrap">${IMG.wrap(al.img,'','pg-slot',esc(al.nome))}</span>`:'';const p=schedaPg5e(id);const vd=imgVolto(p);if(vd)return vd;try{return p?ritratto({...p,gilda:GILDE[p.gilda]?p.gilda:'cavatore'}):''}catch(e){return ''}}
 function alleato5e(id){$('#board3d-s5e')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b3dCtrl?.evidenziaPedina?.(id);window.SQ_CARTA5E?.dalTocco({id,tipo:'pg'},scontro5eAttivo(),vista5(),{ritratto:ritrattoPg5e})}
 /* le persone dei luoghi a stanze: figure vere come gli eroi, ma non sono in campo. Non si colpiscono e non hanno turno */
 const gente5e=()=>(vista5()?.luogo?.gente||[]).map(q=>({id:'png_'+q.id,tipo:'png',nome:q.nome,x:q.x,y:q.y,hp:1,maxHp:1,aspetto:{...q.aspetto,disarmato:!q.aspetto.arma},senzaOmbra:q.senzaOmbra}));
 function pedineConRitratto5e(pedine){const sc=scontro5eAttivo(),NV=window.SQ_NEMICI5E,IM=window.SQ_IMG;if(!sc||!pedine)return pedine;
  return gente5e().concat(pedine).map(p=>{if(p.tipo==='png')return p;const c=sc.creature&&sc.creature[p.id];let img='',aspetto=null; // aspetto = chi disegnare come miniatura (js/pedine3d.js)
+  const sigillo=sigilloEco5e(c);if(sigillo)return {...p,imgUrl:sigillo,sigillo:true};
   if(p.tipo!=='mostro'&&c&&c.aspetto){img=c.img;aspetto={...c.aspetto,disarmato:!c.aspetto.arma}}
   else if(p.tipo!=='mostro'&&c&&c.alleato){img=c.img;aspetto={alleato:String(p.id).replace(/^alleato_/,'')}}
   else if(p.tipo!=='mostro'){const sch=schedaPg5e(p.id);if(sch){img=chiavePg(sch);aspetto={razza:sch.razza,classe:sch.classe,genere:sch.genere,veste:sch.veste,look:sch.look,armatura:sch.speciali?.armatura||sch.armatura||''};/* le armi nell'ordine dello scontro: la prima è quella in mano adesso, anche se l'ha cambiata nel suo turno */const D=window.SQ_DND5E,mie=(c.attacchi||[]).filter(x=>x.speciale||D?.ARMI?.[x.id]).map(x=>[x.id,x.base||x.id]);aspetto.armi=(mie.length?mie:(sch.armi||[]).map(x=>[x,x])).map(([a,base])=>({id:base,grado:(sch.potenz||{})[a]||0,tempra:(sch.tempre||{})[a]||'',speciale:a!==base,...(a!==base&&window.SQ_SPECIALI5E?.PRONTE.includes(a)?{unica:a,forma:c.forma?1:0}:{})}));if(aspetto.armi[0])aspetto.arma=aspetto.armi[0];aspetto.scudo=Boolean(sch.scudo||sch.speciali?.scudo)}}

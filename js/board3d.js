@@ -416,7 +416,11 @@
         ctx.beginPath();
         ctx.arc(64, 64, 55, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 6, 6, 116, 116);
+        if (token.sigillo) {
+          ctx.fillStyle = '#142328';
+          ctx.fillRect(0, 0, 128, 128);
+          ctx.drawImage(img, 16, 16, 96, 96);
+        } else ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 6, 6, 116, 116);
         ctx.restore();
         ctx.beginPath();
         ctx.arc(64, 64, 58, 0, Math.PI * 2);
