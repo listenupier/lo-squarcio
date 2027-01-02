@@ -309,9 +309,11 @@ const CHI={
  vael:{nome:'Aldric Vael',ca:15,vita:1.1,vel:7,attacco:'Sciabola del capitano',dado:10,tipo:'tagliente',img:'pg_falenidi',entra:'Aldric Vael apre le ali pallide. Muove le labbra: ripete un nome.'}
 };
 const REGOLE=[
- {scene:['c03_taverna'],se:{segno:'c03_aldric_mano'},chi:'falenide'},
+ // Nella versione a stanze la taverna è calma. Il favore si riscuote al buio.
+ {scene:['c03_notte'],se:{segno:'c03_portuali'},chi:'portuale'},
+ {scene:['c03_taverna','c03_notte'],se:{segno:'c03_aldric_mano'},chi:'falenide'},
  {scene:['c05_alba','c06_tela'],se:{segno:'c05_prigioniero_salvato'},chi:'cantiniere'},
- {scene:['c03_lumite','c04_nome','c07_arco','c08_corpo','c12_','c15_'],se:{segno:'c03_aldous_con_voi'},chi:'aldous'},
+ {scene:['c03_lumite','c04_nome','c04_mappa','c07_arco','c07_archivio','c08_corpo','c12_','c15_'],se:{segno:'c03_aldous_con_voi'},chi:'aldous'},
  {scene:['c11_stigma','c11_cura'],se:{segno:'c10_uomo_armato'},chi:'condannato'},
  {scene:['c15_','c17_accampamento'],se:{segno:'c12_selvana_con_voi'},chi:'selvana'},
  {scene:['c23_fase_nomi','c23_cerchi','c24_scontro_mente'],se:{segno:'c22_servo_con_voi'},chi:'servo'},

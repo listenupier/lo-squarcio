@@ -99,6 +99,7 @@
       ...(pg.scudo || (pg.speciali && pg.speciali.scudo) ? { conScudo: true } : {}),
       poteri: PV.usiIniziali(pg),
       incantesimi: [...(pg.incantesimi || [])],
+      ...(pg.fontiMagie ? { fontiMagie: { ...pg.fontiMagie } } : {}),
       slotMax: MG.slotDi(pg),
       slot: pg.slot ? { ...pg.slot } : MG.slotDi(pg),
       scurovisione: quadrettiDaMetri(pg.scurovisione),

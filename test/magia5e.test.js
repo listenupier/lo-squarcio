@@ -180,3 +180,26 @@ test('perdere la concentrazione toglie gli effetti; slot del client limitati; pa
   SQ.slotRipristina(w, 0.5);
   assert.deepEqual(w.slot, { 3: 2 });
 });
+
+for(const [id,classe] of [['filo_vitale','chierico'],['ago_sale','mago'],['rintocco','mago']]){
+ test(id+' dalla selezione al combattimento con ricarica',()=>{
+  const CZ=require('../js/dnd5e/creazione5e.js')
+  const d=CZ.dotazione(classe,{incantesimi:[id]})
+  assert.ok(d.incantesimi.includes(id))
+  const pg=R5.creaPg({...d,classe,razza:'umano',livello:1,id:'prova',nome:'Luce'})
+  const eroe=CR.daPg(JSON.parse(JSON.stringify(pg)),{x:2,y:2})
+  const {m1,mappa}=scenario(alto,1)
+  Object.assign(m1,{x:3,y:2})
+  const s=CB.creaScontro({mappa,creature:[eroe,m1],rng:seq(.99,.01)})
+  assert.equal(CB.attivo(s).id,'prova')
+  const h=m1.hp,slot=eroe.slot[1]
+  eroe.hp=1
+  const cura=id==='filo_vitale'
+  const r=CB.azione(s,{tipo:'incantesimo',id,bersaglio:cura?'prova':'m1'},{rng:alto})
+  assert.ok(r.ok,r.errore)
+  assert.equal(eroe.slot[1],slot-(id==='ago_sale'?0:1))
+  assert.equal(s.turno.azione,false)
+  if(cura)assert.ok(eroe.hp>1&&eroe.hp<=eroe.hpMax)
+  else assert.ok(m1.hp<h)
+ })
+}

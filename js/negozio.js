@@ -140,7 +140,9 @@
     else {
       const cambia = v.tipo !== 'speciale' ? '' : v.inUso ? az({ type: 'riponi', pid: p.id, item: v.id }, 'Riponi') : v.sa ? az({ type: 'impugna', pid: p.id, item: v.id }, 'Usa questa', 'ng-si') : '<p class="ng-no">La tua classe non sa usarla.</p>';
       const mano = v.tipo === 'arma' && !v.mano ? az({ type: 'impugna5e', pid: p.id, id: v.id }, 'Tieni in mano', 'ng-si') : v.mano ? '<p class="ng-no">La tieni in mano: nello scontro usi questa per prima.</p>' : '';
-      const usa = v.usa ? az({ type: 'usa', pid: p.id, item: v.id }, 'Usa ora', 'ng-si') : '';
+      const effettoOra = v.usa && c.SQ.anteprimaScorta(c.S,p,v.id);
+      const usa = v.usa ? az({ type: 'usa', pid: p.id, item: v.id }, 'Usa ora', 'ng-si', effettoOra && !effettoOra.utile) : '';
+      if(effettoOra) righe.push(effettoOra.testo);
       const vendi = v.vale ? az(v.tipo === 'arma' ? { type: 'vendi5e', pid: p.id, k: v.k } : { type: 'vendi', pid: p.id, item: v.id }, `Vendi ${moneta}${v.vale}`, usa || v.tipo === 'arma' ? '' : 'ng-si') : '';
       const perde = v.tipo === 'arma' && piu(p, v.id) ? '<p class="ng-poi">Venduta, perdi anche il potenziamento.</p>' : '';
       const migliora = root.SQ_ALBERO && v.tipo !== 'zaino' && v.tipo !== 'scudo' && (v.tipo !== 'speciale' || v.inUso) ? `<button type="button" class="ng-bt" data-u="albero:${e(p.id)}:armi">Potenzia</button>` : '';
@@ -161,7 +163,7 @@
 
   const NOTE = {
     arma: 'Le armi che sai usare sono tutte in vendita da subito.', armatura: 'Le armature che sai usare sono tutte in vendita da subito.',
-    consumo: 'Le pozioni più forti arrivano andando avanti nella discesa.', mie: 'Quello che porti con te. Il mercante paga metà prezzo.'
+    consumo: 'Pozioni e scorte. Usale fuori dallo scontro da «Le tue cose».', mie: 'Quello che porti con te. Il mercante paga metà prezzo.'
   };
   /* c: { p, S, campo, tab, scelta, SQ, OGGETTI, fondo } */
   function vista(c) {

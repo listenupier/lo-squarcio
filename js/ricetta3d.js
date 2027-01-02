@@ -57,8 +57,8 @@
   /* come colpisce ogni arma. calata: dall'alto; taglio: in diagonale; ampio: a due mani, da un lato all'altro; affondo: di punta */
   const FAMIGLIE = {
     affondo: ['pugnale', 'stocco', 'spada_corta', 'lancia', 'tridente', 'picca', 'guanti_ferrati'],
-    taglio: ['spada_lunga', 'scimitarra', 'falcetto', 'frusta'],
-    calata: ['ascia_battaglia', 'ascia_lancio', 'mazza', 'martello_guerra', 'mazzafrusto', 'scettro', 'bastone'],
+    taglio: ['falce_corta', 'sciabola', 'spada_lunga', 'scimitarra', 'falcetto', 'frusta'],
+    calata: ['mannaia', 'ascia_battaglia', 'ascia_lancio', 'mazza', 'martello_guerra', 'mazzafrusto', 'scettro', 'bastone'],
     ampio: ['spadone', 'ascia_bipenne', 'maglio', 'alabarda', 'falce_guerra', 'randello'],
     arco: ['arco_corto', 'arco_lungo', 'arco_composito'],
     balestra: ['balestra_leggera', 'balestra_pesante', 'balestra_mano'],

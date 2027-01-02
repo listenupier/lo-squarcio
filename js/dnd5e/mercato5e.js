@@ -9,7 +9,7 @@
   const MAX_ARMI = 4;
   const PREZZO_ARMA = { semplici: 15, da_guerra: 35 };
   const PREZZO_ARMATURA = {
-    armatura_cuoio: 20, cuoio_borchiato: 45, giaco_maglia: 50, corazza_scaglie: 70, corazza_piastre: 80,
+    farsetto_argano: 24, maglia_fonditore: 78, guscio_pozzo: 205, giubba_scolo: 25, brigantina: 95, armatura_cuoio: 20, cuoio_borchiato: 45, giaco_maglia: 50, corazza_scaglie: 70, corazza_piastre: 80,
     mezza_piastra: 150, cotta_maglia: 90, corazza_strisce: 200, armatura_piastre: 320, scudo: 25
   };
   /* le armi che cambiano forma (armi-speciali5e.js, PRONTE): pezzi unici, il mercante ne ha solo se nessuno del tavolo l'ha già trovata */
@@ -39,7 +39,7 @@
 
   function descArmatura(a) {
     if (a.tipo === 'scudo') return '+2 alla Classe Armatura';
-    const des = a.maxDes === 0 ? '' : a.maxDes ? ' + Destrezza (max 2)' : ' + Destrezza';
+    const des = a.maxDes === 0 ? '' : a.maxDes ? ' + Destrezza (max ' + a.maxDes + ')' : ' + Destrezza';
     return `Classe Armatura ${a.caBase}${des}`;
   }
 

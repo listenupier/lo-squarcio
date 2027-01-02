@@ -342,7 +342,7 @@
   }
 
   /* magia ad area: caselle = punti dello schermo dentro la zona. Il fuoco corre dal centro (o da chi lancia) verso l'esterno */
-  const ZONE = { palla_fuoco: 'fuoco', muro_fuoco: 'fuoco', mani_brucianti: 'fuoco', onda_tonante: 'tuono', spiriti_guardiani: 'radioso' };
+  const ZONE = { fiato_forgia: 'fuoco', palla_fuoco: 'fuoco', muro_fuoco: 'fuoco', mani_brucianti: 'fuoco', onda_tonante: 'tuono', spiriti_guardiani: 'radioso' };
   const VIVA = { chiaro: '#ffe9ae', medio: '#f59a3a', scuro: '#c04a16' }, FUMO = { fumo: true, chiaro: '#3a251a', medio: '#2a1a12', scuro: '#1b110c' };
   const FIAMMA = { chiaro: '#f6a04a', medio: '#d8601f', scuro: '#6d200c' }, BRACE = { chiaro: '#c9551d', medio: '#93300f', scuro: '#3a1208' };
   function zona(elem, centro, caselle, k) {

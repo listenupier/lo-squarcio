@@ -89,7 +89,14 @@ test('una partita salvata a metà del capitolo vecchio continua fino in fondo', 
   for (const id of ['c09_valle', 'c09_cappella', 'c09_offerta', 'c09_guarigione', 'c09_sera']) {
     let S = campagna(); S.combat5e = null; Object.assign(S.c, { dopo: null, ritorno: null, fase: 'scena', scena: id, voti: {}, esito: null, giochi: { c09_guarigione: 'bene' } }); delete S.c.soglia; S = JSON.parse(JSON.stringify(S));
     assert.ok(C.scelte(S, C.scena(S)).length > 1, id + ': le scelte di prima');
-    for (let g = 0; S.c.cap === 8 && g < 40; g++) S.combat5e ? chiudi(S) : passa(S);
+    for (let g = 0; S.c.cap === 8 && g < 40; g++) {
+      // I Nuvren possono abbattere i due eroi al primo giro, prima del comando di chiusura.
+      if (S.c.fase === 'citta') {
+        assert.ok(S.disfatte && S.c.ritorno, 'ritorno inatteso senza scontro da riprendere');
+        for (const pid of S.membri) C.applica(S, {type:'pronto',pid}, {dev:S.pgs[pid].owner});
+      } else if (S.combat5e) chiudi(S);
+      else passa(S);
+    }
     assert.equal(S.c.cap, 9, id + ' si è fermata in ' + dove(S));
   }
 });

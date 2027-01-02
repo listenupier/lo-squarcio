@@ -113,6 +113,8 @@
     const luogo = va && va.tipo === 'esplora' ? va.luogo : null;
     const mappa = luogo ? ES().mappaDi(luogo, S.strato) : MAP().generaStanza({ strato: S.strato, seed: Math.floor(rng() * 1e9), ...mis });
     const occupate = new Set();
+    const protettoFisso=luogo&&ES().luogoDi(luogo).protetto;
+    if(protettoFisso)occupate.add(protettoFisso.x+','+protettoFisso.y);
     const postiPg = D.celleLibere(mappa, mappa.spawnPg, attivi.length, occupate);
     const L = luogo && ES().luogoDi(luogo), tutti = L && L.calmo ? [] : listaNemici(S, lista, attivi, rng, origine);
     const meno = va ? (va.nemiciInMeno || 0) + (attivi.length === 1 ? va.menoDaSolo || 0 : 0) : 0;
@@ -131,6 +133,10 @@
       const c = CR().daPg(p, postiPg[i]);
       delete c.ref;
       CA().entra(p, c);
+      if(esplora && !L.calmo && ['corpo','mente'].includes(p.presidio)){
+        c.presidio=p.presidio;
+        delete p.presidio;
+      }
       return c;
     });
     let totaleXp = 0;
@@ -194,6 +200,29 @@
       const P = L.protetto, l = attivi.reduce((t, p) => t + (p.livello || 1), 0) / attivi.length, vita = Math.round((12 + 4 * l) * (1 + attivi.length * 0.2) * (P.vita || 1));
       creature.push(Object.assign(CR().daMostro({ id: 'protetto', nome: P.nome, ca: 13 + Math.floor(l / 5), hp: vita, vel: 0, stats: { FOR: 10, DES: 12, COS: 14, INT: 10, SAG: 12, CAR: 10 }, cr: 0.25, attacchi: [] }, { x: P.x, y: P.y }, 'protetto'), { lato: 'pg', alleato: true, protetto: true, aspetto: P.aspetto, volto: P.volto || null, img: null, tipoMostro: null }));
     }
+    // Ultime a entrare: nessuna evocazione può sottrarre il posto a un PNG di storia.
+    for(const p of attivi){
+      if(!p.evoca)continue;
+      const id='eco_'+p.id;
+      if(creature.some(c=>c.id===id))continue;
+      const posto=D.celleLibere(mappa,mappa.spawnPg,1,occupate)[0];
+      if(!posto)continue; // conserva il richiamo per il prossimo incontro
+      const l=p.livello||1;
+      const scheda={id,nome:'Eco di '+p.nome,ca:12,hp:6+2*l,vel:6,cr:0,
+        stats:{FOR:10,DES:14,COS:10,INT:8,SAG:12,CAR:8},
+        attacchi:[{id:'eco',nome:'Graffio',bonus:4+Math.floor(l/4),danno:[1,6,1],tipo:'necrotico'}]};
+      if(p.formaEco==='brina')Object.assign(scheda,{
+        nome:'Arciere di brina di '+p.nome,ruolo:'artigliere',ca:11,hp:3+2*l,vel:5,
+        attacchi:[{id:'brina',nome:'Dardo di gelo',bonus:4+Math.floor(l/4),danno:[1,6,0],tipo:'freddo',gittata:[5,10]}]
+      });
+      if(p.formaEco==='baluardo')Object.assign(scheda,{
+        nome:'Baluardo di sale di '+p.nome,ca:16,hp:9+3*l,vel:3,
+        attacchi:[{id:'sale',nome:'Pugno di sale',bonus:3+Math.floor(l/4),danno:[1,4,0],tipo:'contundente'}]
+      });
+      creature.push(Object.assign(CR().daMostro(scheda,posto,id),
+        {lato:'pg',alleato:true,evocatoda:p.id,tipoMostro:null}));
+      delete p.evoca;delete p.formaEco;
+    }
     if (luogo) for (const c of creature) c.sveglio = ES().PRONTI + (c.sveglio || 0);
     st.scontro = CB().creaScontro({ mappa, creature, rng });
     if (luogo) { st.scontro.esplora = esplora; for (const t of [...ES().ricorda(st.scontro, (S.c && S.c.segni) || {}), ...((va && va.richiami) || [])]) { st.log.push(t); ES().avvisa(st.scontro, 'stanza', 'Quello che avete fatto', t); } CB().dueAzioni(st.scontro.turno); }
@@ -202,6 +231,7 @@
     SR().imposta(st.scontro);
     BE().incontra(S, st.scontro);
     st.log.push(L && L.calmo ? 'Nessuno vi corre dietro. Muovetevi, e parlate con chi trovate.' : luogo ? 'La porta è chiusa. Per ora non c\'è nessuno.' : "Lo scontro comincia. Tira l'iniziativa.");
+    for(const c of creature)if(c.evocatoda)st.log.push(c.nome+' combatterà per tre round.');
     if (va && va.testo) st.log.push(va.testo);
     if (al && al.entra) st.log.push(al.entra);
     S.combat5e = st;

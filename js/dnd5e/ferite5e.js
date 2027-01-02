@@ -27,6 +27,13 @@
     const mie = c.ferite || [], libere = banco.filter((f) => !mie.includes(f.id));
     if (!libere.length || mie.filter((id) => banco.some((f) => f.id === id)).length >= MASSIMO) return null;
     const f = pesca(libere, rng);
+    // Consuma il tiro ordinario anche quando interviene il presidio.
+    if(c.presidio===(trauma(f.id)?'mente':'corpo')){
+      const nome=c.presidio==='mente'?'Nodo di quiete':'Stecca d’argano';
+      delete c.presidio;
+      H.emetti(s,eventi,{tipo:'presidio',id:c.id,parola:nome,testo:c.nome+' evita «'+f.nome+'». '+nome+' consumato.'});
+      return null;
+    }
     c.ferite = [...mie, f.id];
     H.emetti(s, eventi, { tipo: 'ferita', id: c.id, ferita: f.id, mente: trauma(f.id), parola: f.nome, testo: `${f.testo.replace('{eroe}', c.nome)} ${f.nome}: ${f.breve}.` });
     return f.id;

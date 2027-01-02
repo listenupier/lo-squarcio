@@ -7,7 +7,7 @@
     const g = Math.round((giorno(ora) - giorno(t)) / 864e5);
     return g <= 0 ? 'oggi' : g === 1 ? 'ieri' : g < 14 ? g + ' giorni fa' : 'il ' + new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
   }
-  const nomi = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0] || '');
+  const nomi = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length-1] : l[0] || '');
   function riga(x, capitoli, ora) {
     const chi = [x.mio && `Giochi ${x.mio}`, x.compagni.length && `${x.mio ? 'con' : 'Al tavolo'} ${nomi(x.compagni)}`].filter(Boolean).join(' ');
     return `<li class="pt-riga"><div class="pt-chi"><strong>${esc(x.nome)}</strong><small>${chi ? esc(chi) + '. ' : ''}${x.finita ? 'Finita' : `Capitolo ${Math.min(capitoli, x.cap + 1)} di ${capitoli}`}, ${quando(x.t, ora)}</small></div>

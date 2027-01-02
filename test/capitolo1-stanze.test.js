@@ -109,7 +109,15 @@ test('il capitolo intero: la sala, le cantine, il ritorno; quello che si trova p
   assert.equal(dove(S), 'c01_haldrim');
   assert.ok(S.combat5e.scontro.esplora.avvisi.some((a) => /Ysolde/.test(a.testo)), 'la moneta torna sulle scale');
   chiudi(S); for (let i = 0; i < 4 && S.c.scena; i++) { const sc = C.scena(S), v = C.votazione(S); if (v.tipo === 'avanti') C.applica(S, { type: 'avanti', pid: 'p0' }, { dev: 'd0' }); else for (const k of ['0', '1']) C.applica(S, { type: 'voto', pid: 'p' + k, v: C.scelte(S, sc)[0].i }, { dev: 'd' + k }); }
-  assert.equal(dove(S), 'c01_ritorno'); chiudi(S); assert.equal(S.c.cap, 1); assert.equal(S.c.fase, 'citta');
+  assert.equal(dove(S), 'c01_ritorno'); chiudi(S);
+  assert.equal(dove(S), 'haldrim_uscite');
+  assert.equal(S.c.cap, 0);
+  for (const k of ['0','1']) assert.ok(!C.applica(S, {type:'voto', pid:'p'+k, v:0, da:'haldrim_uscite'}, {dev:'d'+k}));
+  assert.equal(C.votazione(S).tipo, 'avanti');
+  assert.ok(!C.applica(S, {type:'avanti',pid:'p0'}, {dev:'d0'}));
+  assert.equal(S.c.viaHaldrim, 'alto');
+  for (const id of S.membri) assert.equal(S.pgs[id].scorza, 4);
+  assert.equal(S.c.cap, 1); assert.equal(S.c.fase, 'citta');
 });
 test('una partita salvata a metà del capitolo vecchio continua, scena per scena, fino in fondo', () => {
   for (const id of ['c01_sala', 'c01_anticipo', 'c01_lampade', 'c01_scale', 'c01_cantine', 'c01_cassa', 'c01_risalita']) {

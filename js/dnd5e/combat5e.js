@@ -368,7 +368,7 @@
     const liv = MG.slotLibero(mago, 3);
     mago.slot[liv] -= 1;
     mago.reazione = false;
-    const mod = R5.mod((mago.stats && mago.stats[MG.statInc(mago)]) || 10);
+    const mod = R5.mod((mago.stats && mago.stats[MG.statInc(mago, D5.INCANTESIMI.controincantesimo)]) || 10);
     const tiro = Math.floor(rng() * 20) + 1;
     const ok = tiro + mod >= CD_CONTROINCANTESIMO;
     emetti(s, eventi, { tipo: 'reazione', id: mago.id, ok,
@@ -812,9 +812,34 @@
     }
   }
 
+  function evoca(s,c,sp,cella,eventi) {
+    // Si inserisce dopo l'evocatore senza spostare il turno in corso.
+    let seriale=1;
+    while (s.creature['eco_magica_'+seriale]) seriale++;
+    const id='eco_magica_'+seriale;
+    const scheda={...sp.evocato,id,nome:sp.nome,cr:0,stats:{FOR:10,DES:12,COS:10,INT:8,SAG:10,CAR:8},
+      attacchi:sp.evocato.attacchi.map(a=>({...a,bonus:MG.bonusAttacco(c,sp)}))};
+    const eco=Object.assign(CR.daMostro(scheda,cella,id),{
+      lato:'pg',alleato:true,evocatoda:c.id,tipoMostro:null,fineEco:s.round+2,
+      iniziativa:c.iniziativa,modDes:c.modDes
+    });
+    s.creature[id]=eco;
+    s.ordine.splice(s.idx+1,0,id);
+    emetti(s,eventi,{tipo:'richiamo',id,fonte:c.id,testo:sp.nome+' seguirà '+c.nome+' fino al termine del giro '+eco.fineEco+'.'});
+  }
+
+  function sciogliEchi(s,eventi){
+    for(const c of lista(s)){
+      if(!c.evocatoda||c.stato==='morto')continue;
+      if(s.round<=(c.fineEco||3)&&s.creature[c.evocatoda]?.stato==='attivo'&&c.stato==='attivo')continue;
+      c.hp=0;c.stato='morto';c.reazione=false;
+      emetti(s,eventi,{tipo:'fine_eco',id:c.id,testo:c.nome+' si dissolve.'});
+    }
+  }
   function passa(s, eventi, rng) {
     const uscente = attivo(s);
     if (uscente) azioniLeggendarie(s, uscente, eventi, rng);
+    sciogliEchi(s,eventi);
     if (s.finito) return;
     if (uscente) {
       CO.scadenze(lista(s), 'fine', uscente.id);
@@ -828,6 +853,7 @@
       if (s.idx >= s.ordine.length) {
         s.idx = 0;
         s.round += 1;
+        if(s.round>=4)sciogliEchi(s,eventi);
         s.sospesi = null;
         if (s.insieme) s.ordine.sort((a, b) => perIniziativa(s.creature[a], s.creature[b]));
         if (vinciSe(s, eventi, OB.fineGiro(s, (testo) => emetti(s, eventi, { tipo: 'obiettivo', testo })))) return;
@@ -845,7 +871,7 @@
         CO.scadenze(lista(s), 'inizio', c.id);
         CO.tickTurni(c); // anche a terra il tempo della follia scorre
       }
-      if (c.lato !== 'pg' && c.stato === 'morto') {
+      if ((c.lato !== 'pg'||c.evocatoda) && c.stato === 'morto') {
         s.ordine.splice(s.idx, 1);
         s.idx -= 1;
         continue;
@@ -959,7 +985,7 @@
         return ok(eventi);
       }
       case 'incantesimo':
-        return MG.lancia(s, c, mossa, eventi, rng, { ...conSegni, emetti, colpisci, infliggi, controllaFine, ok, ko });
+        return MG.lancia(s, c, mossa, eventi, rng, { ...conSegni, evoca, emetti, colpisci, infliggi, controllaFine, ok, ko });
       case 'potere':
         return PV.usa(s, c, mossa, eventi, rng, { ...conSegni, emetti, colpisci, infliggi, consumaAttacco, controllaFine, verificaPrese, ok, ko });
       case 'oggetto':

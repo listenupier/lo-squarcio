@@ -12,8 +12,8 @@ const perso=(s,id='m1')=>s.creature[id].hpMax-s.creature[id].hp;
 const ha=(s,k,id='m1')=>CO.ha(s.creature[id],k);
 const uno=(arma,{x=3,b={},e={},su={},rng}={})=>{const s=scontro(eroe(arma,2,2,e,su),nemico(x,2,'m1',b));colpo(s,'m1',rng);return s};
 
-test('32 armi, ognuna con un tratto suo: due armi non fanno la stessa cosa allo stesso modo',()=>{
- const A=Object.values(D5.ARMI);assert.equal(A.length,32);const visti={},nomi=new Set();
+test('35 armi, ognuna con un tratto suo: due armi non fanno la stessa cosa allo stesso modo',()=>{
+ const A=Object.values(D5.ARMI);assert.equal(A.length,35);const visti={},nomi=new Set();
  for(const a of A){assert.ok(a.tratto&&a.tratto.n&&a.tratto.t&&a.tratto.fx.length,a.id);assert.ok(a.tratto.t.length<=150,a.id+' '+a.tratto.t.length);
   assert.ok(!nomi.has(a.tratto.n)||a.tratto.n==='Incalza',a.tratto.n);nomi.add(a.tratto.n);
   const k=JSON.stringify(a.tratto.fx)+a.tipo+(a.proprieta.includes('portata')?'lunga':'');assert.ok(!visti[k],a.id+' è uguale a '+visti[k]);visti[k]=a.id}
@@ -97,3 +97,13 @@ test('mercato: l\'arma comprata va in mano se è più forte; «tieni in mano» e
  assert.equal(MC.compra(p,'arma:maglio'),null);assert.equal(p.armi[0],'spadone');assert.equal(p.lumite,410);
  assert.equal(MC.tieni(p,'ascia_battaglia'),null);assert.equal(p.armi[0],'ascia_battaglia');assert.equal(p.armi.length,4);assert.match(MC.tieni(p,'picca'),/Non/);
 });
+
+test('falce, mannaia e sciabola applicano i tratti dichiarati',()=>{
+ assert.equal(SP.passiInMeno(uno('falce_corta').creature.m1),1)
+ assert.ok(perso(uno('mannaia',{b:{taglia:'grande'}}))>perso(uno('mannaia')))
+ const fermo=uno('sciabola')
+ const mosso=scontro(eroe('sciabola'),nemico(3,2))
+ mosso.creature.a.passi=1
+ colpo(mosso)
+ assert.ok(perso(fermo)>perso(mosso))
+})

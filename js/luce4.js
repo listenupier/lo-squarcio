@@ -198,8 +198,14 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     vec2 qM=vec2(dot(vMondo,mU),-dot(vMondo,mV))/passo;vec4 mR=texture(uMatR,vec3(qM,piano));vec3 mC=fotoC(qM,piano);
     colore=mix(colore,mC*(.92+.16*grana)*(1.+.5*metallo*(1.-ruggine)),ha);ruvido=mix(ruvido,mix(mR.b,.42,metallo*(1.-ruggine)*.7),ha);
     nR=normalize(mix(nR,fotoN(mR.xy,mU,mV,nB,1.),ha*.7));}`;
-  /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight. foto: null o { due } */
-  const LUCE_SCENA = (pavimento, foto, vero) => `
+  /* scansioni con le loro texture (js/megascans.js): colore dall'atlante, normale, ruvidezza e ombra da uMega */
+  const SCANSIONE = `
+    {vec4 gR=texture2D(uMega,vUv);vec2 gN=(gR.xy*2.-1.)*(gl_FrontFacing?1.:-1.),s0=dFdx(vUv),s1=dFdy(vUv);
+    vec3 a0=cross(nB,dFdx(vMondo)),a1=cross(dFdy(vMondo),nB),T=a1*s0.x+a0*s1.x,B=a1*s0.y+a0*s1.y;float q=max(dot(T,T),dot(B,B));q=q>0.?inversesqrt(q):0.;
+    nR=normalize((T*gN.x+B*gN.y)*q+nB*sqrt(max(.05,1.-dot(gN,gN))));
+    colore=lineare(diffuseColor.rgb)*(.82+.36*macchia);ruvido=clamp(gR.b,.35,1.);ao=.25+.75*gR.a;ferro=0.;}`;
+  /* usa: vMondo, vNorma, tono, arriva, fuori, chiaro, dietro; scrive outgoingLight. foto: null o { due }; mega: scansioni */
+  const LUCE_SCENA = (pavimento, foto, vero, mega) => `
     {vec3 nB=normalize(vNorma+1e-5),vista=normalize(OCCHIO-vMondo),nR=nB,colore;float ruvido,ferro=0.,ao=1.;
     vec2 qG=nP3(nB,vMondo);float macchia=strati(qG),grana=nF(qG*41.)*.6+nF(qG*97.)*.4;
     ${pavimento ? `
@@ -246,7 +252,7 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
     float tinge=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),accento=smoothstep(.45,.75,(tinge-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(tinge,.02));colore=mix(colore,lineare(diffuseColor.rgb)*1.3,accento*step(3.5,vMat+step(.5,uVecchi)*9.));
     ferro=metallo*(1.-ruggine);
     ruvido=legno*(.80-.22*smoothstep(.55,.8,macchia))+corda*.96+sasso*.90+osso*(.62+.2*grana)+carne*(.34+.3*grana)+verde*.82+metallo*mix(.30+.2*grana,.85,ruggine);
-    ${foto ? FOTO_ARREDI : ''}
+    ${mega ? SCANSIONE : foto ? FOTO_ARREDI : ''}
     ${vero ? `// modelli con la loro foto: colore e disegno restano i loro, qui si aggiungono solo rilievo, ruvidezza e metallo
     colore=min(lineare(diffuseColor.rgb)*2.1+.012,vec3(.62))*(.9+.2*grana);ao=1.;ferro=metallo*.55;ruvido=mix(ruvido,.62,metallo*.6);
     nR=normalize(abs(det)*nB-sign(det)*(dFdx(lume0)*r1+dFdy(lume0)*r2)*.022);` : ''}
@@ -527,18 +533,20 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       const uv = geo.attributes.uv, q = uv.array instanceof Uint16Array ? 65535 : 1;
       geo.setAttribute('materia', new THREE.BufferAttribute(materie(Float32Array.from(uv.array, (x) => x / q), geo.index.array, g.getImageData(0, 0, 1024, 1024)), 1));
     };
-    V.mappa = (mesh, cols, rows, altri = []) => { // altri: muri e cose dei luoghi a stanze, che fanno ombra come gli arredi
+    /* arredi: una mesh o più d'una, o null; altri: muri e cose dei luoghi a stanze, che fanno ombra come gli arredi */
+    V.mappa = (arredi, cols, rows, altri = []) => {
+      const tutti = [].concat(arredi || []);
       V.misura = [cols, rows];
       const w = cols + MARGINE * 2, h = rows + MARGINE * 2;
       uniformi.uArea.value.set(-w / 2, -h / 2, 1 / w, 1 / h);
       for (const p of [polvere, scintille]) p.material.uniforms.uCampo.value.set(cols + 1.5, rows + 1.5);
       aloni.splice(0).forEach((m) => { gruppo.remove(m); m.material.dispose(); });
       lampade = [];
-      if (!mesh) { uniformi.uQuote.value = vuota; uniformi.uOmbre.value = uniformi.uChiuso.value = piena; return; }
+      if (!tutti.length) { uniformi.uQuote.value = vuota; uniformi.uOmbre.value = uniformi.uChiuso.value = piena; return; }
       if (!quote) quote = new THREE.WebGLRenderTarget(768, 768, { depthBuffer: true });
       inquadra(w, h);
       const s = new THREE.Scene();
-      for (const m of [mesh, ...altri]) {
+      for (const m of [...tutti, ...altri]) {
         const copia = new THREE.Mesh(m.geometry, matQuote);
         copia.scale.copy(m.scale);
         copia.frustumCulled = false;
@@ -551,9 +559,9 @@ return mix(vec3(.006,.006,.007),uFredda*.055,smoothstep(.3,1.,su))+uChiave*.55*p
       renderer.setRenderTarget(daPrima);
       renderer.shadowMap.needsUpdate = ombre;
       uniformi.uQuote.value = quote.texture;
-      const a = mesh.geometry.attributes;
+      const conLumi = tutti.find((m) => m.geometry.attributes.lume && m.geometry.attributes.lume.array.some((x) => x)), a = conLumi && conLumi.geometry.attributes;
       if (altri.length) lampade = altri.flatMap((m) => trovaLampade(m.geometry.attributes.position.array, m.geometry.attributes.lume.array, m.scale.y, LAMPADE)).slice(0, LAMPADE);
-      else if (a.lume) lampade = trovaLampade(a.position.array, a.lume.array, mesh.scale.y, LAMPADE, [cols / 2 + 1.5, rows / 2 + 1.5]);
+      else if (a) lampade = trovaLampade(a.position.array, a.lume.array, conLumi.scale.y, LAMPADE, [cols / 2 + 1.5, rows / 2 + 1.5]);
       cuoci();
       lampade.forEach((l, i) => {
         const m = cartello(i + 3, 0.95, 0.95);
