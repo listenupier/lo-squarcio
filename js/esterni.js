@@ -183,6 +183,8 @@
     return out;
   }
   const aperto = (mappa) => Boolean(APERTI[idDi(mappa)]);
-  const API = { APERTI, ANELLO, di, aperto, bordo, fuori, cinta, confine, velo, distese };
+  /* quanto è chiuso quello che si vede: 1 cantina, 0 tutto all'aperto. Decide quanta luna entra */
+  function chiuso(mappa, l) { const A = di(mappa), n = l.scoperte.length; return n ? l.scoperte.filter((k) => !A[k]).length / n : 1; }
+  const API = { chiuso, APERTI, ANELLO, di, aperto, bordo, fuori, cinta, confine, velo, distese };
   if (typeof module !== 'undefined') module.exports = API; else root.SQ_ESTERNI = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

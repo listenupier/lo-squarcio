@@ -7,6 +7,8 @@
   const SPESSO = 0.56;       // i muri fra due stanze: più sottili della casella, così il pavimento arriva fino al muro e la soglia unisce
   const PARETE = 1.2;         // la parete di fondo: non ha nessuno dietro, può salire
   const EST = () => (typeof module !== 'undefined' ? require('./esterni.js') : root.SQ_ESTERNI);
+  const MURA = () => (typeof module !== 'undefined' ? require('./mura.js') : root.SQ_MURA);
+  const RICCO = () => typeof module !== 'undefined' || !root.matchMedia || !root.matchMedia('(max-height:520px),(max-width:700px)').matches; // sul telefono meno pietre, più grandi
   const FUORI = 0.3;          // spessore del muro che gira attorno al luogo
   const LUOGHI = () => (typeof module !== 'undefined' ? require('./content/esplora_v2.js') : root.SQ_ESPLORA_V2).LUOGHI;
 
@@ -54,6 +56,15 @@
         if (a > 0) faccia([P(A[0], H - a, A[1]), P(B[0], H - a, B[1]), P(E[0], H, E[1]), P(C[0], H, C[1])], N(m[0] * k, k, m[1] * k), t);
       }
     }
+    /* una pietra murata: sporge di `sp` da una faccia che guarda a sud (giro r la volta). Solo quello che si vede: 24 vertici invece di 36 */
+    function pietra(x, y, z, l, h, sp, t, r) {
+      const c = Math.cos(r), n = Math.sin(r), L = l / 2, a = Math.min(0.028, sp * 0.8, L, h / 2), P = (u, b, d) => [x + u * c + d * n, b, z - u * n + d * c], N = (u, b, d) => [u * c + d * n, b, -u * n + d * c], k = Math.SQRT1_2;
+      const A = [-L, y], B = [L, y + h], f = (u, v) => P(u, v, sp), b = (u, v) => P(u, v, 0);
+      faccia([f(A[0] + a, A[1] + a), f(B[0] - a, A[1] + a), f(B[0] - a, B[1] - a), f(A[0] + a, B[1] - a)], N(0, 0, 1), t);
+      faccia([f(A[0] + a, B[1] - a), f(B[0] - a, B[1] - a), b(B[0], B[1]), b(A[0], B[1])], N(0, k, k), t);
+      faccia([b(A[0], A[1]), f(A[0] + a, A[1] + a), f(A[0] + a, B[1] - a), b(A[0], B[1])], N(-k, 0, k), t);
+      faccia([f(B[0] - a, A[1] + a), b(B[0], A[1]), b(B[0], B[1]), f(B[0] - a, B[1] - a)], N(k, 0, k), t);
+    }
     /* un ramo che si assottiglia da (a) a (b), tondo, e una palla: per le cose cresciute e non costruite */
     const punti = (lista, t, passo) => { // lista di anelli [punto, normale]; normali morbide
       const v = pos.length / 3, u0 = ((t % LATO) + 0.1) / LATO, v0 = (Math.floor(t / LATO) + 0.1) / LATO, q = 0.8 / LATO, righe = lista.length / (passo + 1);
@@ -77,7 +88,7 @@
       const p = [P(0, 0, 0), P(l * 0.5, -l * 0.26, -cade * 0.3), P(l, 0, -cade), P(l * 0.5, l * 0.26, -cade * 0.3)], m = Math.hypot(cade, l), w = [c * cade / m, l / m, n * cade / m];
       faccia([p[3], p[2], p[1], p[0]], w, t); faccia(p, w.map((k) => -k), t);
     }
-    return Object.assign(C, { blocco, ramo, palla, foglia, pos, nor, uv, ind, lume });
+    return Object.assign(C, { blocco, pietra, ramo, palla, foglia, pos, nor, uv, ind, lume });
   }
 
   /* tutto ciò che in un luogo ha un posto suo. corpi: le persone con una figura vera (js/ui.js), che qui non si costruiscono */
@@ -326,7 +337,7 @@
   }
 
   /* una lanterna per stanza, appesa al muro di fondo e lontana dalle cose. Luce vera solo alle ultime scoperte: di più il telefono non regge */
-  const LUMI = 4;
+  const LUMI = (typeof module === 'undefined' && root.SQ_LUCE4 && root.SQ_LUCE4.LAMPADE) || 4;
   function lanterna(mappa, L, k) {
     const { cols, rows, stanze, celle } = mappa, qui = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (camera(stanze, x, y) === k) qui.push({ x, y });
@@ -342,22 +353,25 @@
   }
 
   function costruisci(mappa, l, veri = VERI()) {
-    const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], c = cantiere(), r = dado(mappa.id), { cols, rows, stanze } = mappa;
+    const L = LUOGHI()[mappa.id.replace(/^luogo-/, '')], c = cantiere(), r = dado(mappa.id), { cols, rows, stanze } = mappa, ricco = RICCO();
     const X = (x) => x - (cols - 1) / 2, Z = (y) => y - (rows - 1) / 2;
     // muri: un corpo per casella e le pietre di testa, una diversa dall'altra
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const sale = [r(), r(), r(), r(), r()];
       if (camera(stanze, x, y) !== '#' || !nota(l, stanze, x, y)) continue;
       if (EST().confine(c, TINTA, mappa, x, y, dado(mappa.id + 'aperto' + x + ',' + y))) continue;
-      for (const [i, q] of pezziMuro(stanze, x, y).entries()) {
-        c.blocco(X(x) + q.x, 0, Z(y) + q.z, q.l, ALTO - 0.1, q.p, PIETRA2, 0, 0);
-        c.blocco(X(x) + q.x, ALTO - 0.1, Z(y) + q.z, q.l + (q.l > q.p ? -0.02 : 0.05), 0.1 + sale[i % 5] * 0.05, q.p + (q.p > q.l ? -0.02 : 0.05), CIMA, 0, 0.035);
-      }
+      const M = MURA(), rm = dado(mappa.id + 'muro' + x + ',' + y), eM = (a, b) => { const k = camera(stanze, x + a, y + b); return k === undefined || eMuro(k); }, ow = eM(-1, 0) || eM(1, 0), ns = eM(0, -1) || eM(0, 1);
+      for (const q of pezziMuro(stanze, x, y)) M.pezzo(c, TINTA, { x: X(x) + q.x, z: Z(y) + q.z, l: q.l, p: q.p }, ALTO + sale[0] * 0.05, rm, x + y, ricco, { s: !eM(0, 1) || q.p < SPESSO + 0.01 && q.z <= 0 && q.l > SPESSO, o: !eM(-1, 0), e: !eM(1, 0) });
+      if (ow && ns && x > 0 && x < cols - 1 && y > 0 && y < rows - 1) M.pilastro(c, TINTA, X(x), Z(y), ALTO + 0.3, rm);
     }
     // il muro attorno: basso dalla parte di chi guarda
-    const giro = (x, y, verso, mx, mz, largo, fondo, alto) => { const a = 0.94 + r() * 0.12, t = r(); if (nota(l, stanze, x, y) && !EST().cinta(c, TINTA, mappa, l, x, y, verso, dado(mappa.id + verso + x + ',' + y))) c.blocco(mx, 0, mz, largo, alto * a, fondo, t < 0.7 ? PIETRA : PIETRA2, 0, 0.035); };
-    for (let x = 0; x < cols; x++) { giro(x, 0, 'n', X(x), Z(0) - 0.5 - FUORI / 2, 0.985, FUORI, PARETE); giro(x, rows - 1, 's', X(x), Z(rows - 1) + 0.5 + FUORI / 2, 0.985, FUORI, 0.16); }
-    for (let y = 0; y < rows; y++) { giro(0, y, 'o', X(0) - 0.5 - FUORI / 2, Z(y), FUORI, 0.985, ALTO + 0.2); giro(cols - 1, y, 'e', X(cols - 1) + 0.5 + FUORI / 2, Z(y), FUORI, 0.985, ALTO + 0.2); }
+    const giro = (x, y, verso, h) => {
+      const rm = dado(mappa.id + verso + x + ',' + y); r(); r();
+      if (nota(l, stanze, x, y) && !EST().cinta(c, TINTA, mappa, l, x, y, verso, rm)) MURA().esterno(c, TINTA, X(x), Z(y), verso, h, rm, verso === 'n' || verso === 's' ? x : y, FUORI, ricco);
+    };
+    const fianco = (y) => PARETE - (PARETE - 0.5) * (y / Math.max(1, rows - 1)); // i fianchi scendono verso chi guarda, come in uno spaccato
+    for (let x = 0; x < cols; x++) { giro(x, 0, 'n', PARETE); giro(x, rows - 1, 's', 0.16); }
+    for (let y = 0; y < rows; y++) { giro(0, y, 'o', fianco(y)); giro(cols - 1, y, 'e', fianco(y)); }
     // porte: chiusa sbarra il vano, aperta sta contro lo stipite
     for (const p of l.porte) {
       if (!p.vista) continue;
@@ -581,7 +595,6 @@
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       if (!nota(l, stanze, x, y)) continue;
       piano(x, y, 1, 1, 0.012);
-      if (camera(stanze, x, y) === '#' && !EST().bordo(mappa, x, y)) for (const q of pezziMuro(stanze, x, y)) piano(x + 0.5 + q.x - q.l / 2, y + 0.5 + q.z - q.p / 2, q.l, q.p, ALTO + 0.06, true);
     }
     const g = new THREE.BufferGeometry(), tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
@@ -661,7 +674,7 @@
       const misura = root.document.createElement('canvas').getContext('2d'); misura.font = font;
       const w = Math.ceil(misura.measureText(testo).width) + 36, s = figurina(THREE, w, alto, (g) => { g.fillStyle = 'rgba(8,7,8,.82)'; g.fillRect(0, 0, w, alto); g.font = font; g.textBaseline = 'middle'; g.fillStyle = '#f3ead2'; g.fillText(testo, 18, alto / 2 + 2); });
       const h = Math.min(0.46, ((p.l + 0.9) * alto) / w);
-      s.scale.set((h * w) / alto, h, 1); s.renderOrder = 5;
+      s.scale.set((h * w) / alto, h, 1); s.renderOrder = 5; s.userData.stanza = k;
       s.position.set(p.x - mappa.cols / 2, ALTO + 0.42, p.y - mappa.rows / 2 - 0.45);
       const nord = s.position.z, st = misure(mappa, k), giu = st.h, W = (h * w) / alto, X0 = s.position.x;
       const lasco = Math.max(0, (st.l + 0.6 - W) / 2), mezzo = st.x + st.l / 2 - mappa.cols / 2, passi = [];
